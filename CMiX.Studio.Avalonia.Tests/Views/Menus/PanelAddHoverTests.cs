@@ -5,6 +5,7 @@ using System.Diagnostics;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Headless.XUnit;
+using Avalonia.Input;
 using Avalonia.Layout;
 using Avalonia.Threading;
 using CMiX.Studio.Avalonia.Tests.Support;
@@ -21,13 +22,15 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Menus
         private static readonly TimeSpan WaitLimit = TimeSpan.FromSeconds(5);
 
         private readonly Window window;
+        private readonly Button item;
+        private readonly MenuItemAddPanel addPanel;
         private readonly PanelAdd panel;
         private readonly PanelAddHover hover;
 
         public PanelAddHoverTests()
         {
             var scene = TreeFixtures.CreateScene([2]);
-            var item = new Button
+            item = new Button
             {
                 Content = "Add", Width = 80, Height = 24,
                 HorizontalAlignment = HorizontalAlignment.Left,
@@ -39,7 +42,22 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Menus
             Dispatcher.UIThread.RunJobs();
             panel = PanelAdd.Of(item)!;
             hover = new PanelAddHover(panel, item, Delay, () => hover!.Open(scene.Tree.GetAddGroups(scene.LayerNode)));
+            addPanel = new MenuItemAddPanel(panel, () => scene.Tree.GetAddGroups(scene.LayerNode), true);
         }
+
+        // An open menu with the Add entry and one other entry, wired by WireTo.
+        private MenuItem OpenWiredMenu(out ContextMenu menu)
+        {
+            var addItem = new MenuItem { Header = "Add", StaysOpenOnClick = true };
+            menu = new ContextMenu { ItemsSource = new[] { addItem, new MenuItem { Header = "Rename" } } };
+            PanelAddHover.WireTo(menu, addItem, addPanel);
+            menu.Open(item);
+            window.Settle();
+            return addItem;
+        }
+
+        private static void PressRight(MenuItem entry) =>
+            entry.RaiseEvent(new KeyEventArgs { RoutedEvent = InputElement.KeyDownEvent, Key = Key.Right, Source = entry });
 
         public void Dispose()
         {
@@ -82,6 +100,31 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Menus
             hover.Schedule();
             hover.Stop();
             WaitPastTheDelay();
+
+            Assert.False(panel.IsOpen);
+        }
+
+        [AvaloniaFact]
+        public void WireTo_RightKeyOnTheAddEntryOfAnOpenMenu_OpensThePanel()
+        {
+            var addItem = OpenWiredMenu(out var menu);
+
+            PressRight(addItem);
+            window.Settle();
+
+            Assert.True(panel.IsOpen);
+            menu.Close();
+        }
+
+        [AvaloniaFact]
+        public void WireTo_TheMenuCloses_ClosesThePanel()
+        {
+            var addItem = OpenWiredMenu(out var menu);
+            PressRight(addItem);
+            window.Settle();
+
+            menu.Close();
+            window.Settle();
 
             Assert.False(panel.IsOpen);
         }

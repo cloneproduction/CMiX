@@ -3,11 +3,15 @@
 
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using Avalonia.Controls;
+using Avalonia.Input;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using CMiX.Studio.Avalonia.Tree.Add;
+using CMiX.UI.Menus;
 using CMiX.UI.Popups.Frames;
+using CMiX.UI.Popups.Input;
 using CMiX.UI.Popups.Placement;
 
 namespace CMiX.Studio.Avalonia.Views.Menus
@@ -29,6 +33,49 @@ namespace CMiX.Studio.Avalonia.Views.Menus
             _due = due;
         }
 
+        // Wires the Add entry of a built menu to the Add panel. The pointer resting on the entry, a click and the Right key open the panel.
+        // The panel is a child of the menu in PopupClose: a pick in the panel closes the menu too, and the pointer on the panel is near
+        // the menu. The pointer on another entry closes only the panel. The menu looks after the panel only while it is open, because
+        // one panel serves many menus.
+        public static void WireTo(ContextMenu menu, MenuItem addItem, MenuItemAddPanel addPanel)
+        {
+            PanelAddHover? hover = null;
+            hover = new PanelAddHover(addPanel.Panel, addItem, PopupSubmenu.OpenDelay, () => hover!.OpenBesideMenu(menu, addPanel));
+            addItem.Click += (_, _) => hover.OpenBesideMenu(menu, addPanel);
+            addItem.PointerEntered += (_, _) => hover.Schedule();
+            addItem.PointerExited += (_, _) =>
+            {
+                if (!addPanel.Panel.IsOpen)
+                    hover.Stop();
+            };
+            addItem.KeyDown += (_, e) =>
+            {
+                if (e.Key == Key.Right)
+                {
+                    hover.OpenBesideMenu(menu, addPanel);
+                    e.Handled = true;
+                }
+            };
+
+            foreach (var item in menu.ItemsSource?.OfType<MenuItem>() ?? Enumerable.Empty<MenuItem>())
+            {
+                if (!ReferenceEquals(item, addItem))
+                    item.PointerEntered += (_, _) => hover.Close();
+            }
+
+            // The Add entry can open under the pointer (see MenuAnchor), and then no enter comes.
+            menu.Opened += (_, _) =>
+            {
+                if (MenuAnchor.GetIsAnchor(addItem))
+                    hover.Schedule();
+            };
+            menu.Closed += (_, _) =>
+            {
+                hover.Close();
+                hover.Dispose();
+            };
+        }
+
         public void Schedule()
         {
             if (_timer == null)
@@ -48,6 +95,20 @@ namespace CMiX.Studio.Avalonia.Views.Menus
         {
             var anchor = PopupAnchor.Entry(_item, PopupAnchoring.CardAround(_item) ?? _item);
             _panel.Open(PopupPlace.BesideEntry, anchor, groups, new PanelAddOptions(null) { ShowsTip = true, PassThrough = _item.FindAncestorOfType<PopupFrame>() });
+        }
+
+        // Opens the panel beside the menu, with its search field on the Add entry.
+        private void OpenBesideMenu(ContextMenu menu, MenuItemAddPanel addPanel)
+        {
+            Stop();
+            if (!menu.IsOpen || _panel.IsOpen)
+                return;
+
+            var groups = addPanel.Groups();
+            if (groups.Count == 0)
+                return;
+
+            Open(groups);
         }
 
         public void Close()

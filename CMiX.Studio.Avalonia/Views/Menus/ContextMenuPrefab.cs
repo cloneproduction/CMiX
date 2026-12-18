@@ -21,7 +21,6 @@ using CMiX.UI.Controls.Collection;
 using CMiX.UI.Controls.Texts;
 using CMiX.UI.Menus;
 using CMiX.UI.Modes;
-using CMiX.UI.Popups.Input;
 
 namespace CMiX.Studio.Avalonia.Views.Menus
 {
@@ -62,7 +61,6 @@ namespace CMiX.Studio.Avalonia.Views.Menus
         private MenuItem? _savePresetEntry;
         private Card? _card;
         private ContextMenu? _menu;
-        private PanelAddHover? _hover;
 
         private ContextMenuPrefab(Control entry, string menuKey, Func<TextBoxEditable?> nameBox, Func<TargetPlace?> target,
                               Func<string>? title, MenuItemAddPanel? addPanel, Func<string, KeyGesture?>? gestureOf)
@@ -199,43 +197,13 @@ namespace CMiX.Studio.Avalonia.Views.Menus
             return Build();
         }
 
-        // The Add entry opens the Add panel beside the menu. The pointer resting on the entry, a click, Enter and the Right key open it.
+        // The Add entry opens the Add panel beside the menu (see PanelAddHover.WireTo).
         // The menu stays open while the panel is open. The entry does not close the menu itself.
         private void AddPanelEntry()
         {
             _addItem = Iconed(_builder.Action(AddId, new MenuItem { Header = "Add", StaysOpenOnClick = true }), "Add");
             _addItem.Classes.Add("opens");
             ShowShortcut(_addItem, ShortcutCommands.ListAdd);
-            _hover = new PanelAddHover(_addPanel!.Panel, _addItem, PopupSubmenu.OpenDelay, OpenAddPanel);
-            _addItem.Click += (_, _) => OpenAddPanel();
-            _addItem.PointerEntered += (_, _) => _hover?.Schedule();
-            _addItem.PointerExited += (_, _) =>
-            {
-                if (_addPanel?.Panel.IsOpen != true)
-                    _hover?.Stop();
-            };
-            _addItem.KeyDown += (_, e) =>
-            {
-                if (e.Key == Key.Right)
-                {
-                    OpenAddPanel();
-                    e.Handled = true;
-                }
-            };
-        }
-
-        // Opens the panel beside the menu, with its search field on the Add entry.
-        private void OpenAddPanel()
-        {
-            _hover?.Stop();
-            if (_addPanel == null || _hover == null || _menu is not { IsOpen: true } || _addPanel.Panel.IsOpen)
-                return;
-
-            var groups = _addPanel.Groups();
-            if (groups.Count == 0)
-                return;
-
-            _hover.Open(groups);
         }
 
         // The shortcut of a command, on the right of its entry. Only a menu that is given the gestures shows them (the menus of the tree and of the cards).
@@ -293,34 +261,10 @@ namespace CMiX.Studio.Avalonia.Views.Menus
 
             _menu = menu;
             menu.Opening += (_, _) => RefreshEntries();
-            if (_addPanel != null)
-                WireAddPanel(menu);
+            if (_addPanel != null && _addItem != null)
+                PanelAddHover.WireTo(menu, _addItem, _addPanel);
 
             return menu;
-        }
-
-        // The panel is a child of the menu in PopupClose: a pick in the panel closes the menu too, and the pointer on the panel is near
-        // the menu. The pointer on another entry closes only the panel. The menu looks after the panel only while it is open, because
-        // one panel serves many menus.
-        private void WireAddPanel(ContextMenu menu)
-        {
-            foreach (var item in menu.ItemsSource?.OfType<MenuItem>() ?? Enumerable.Empty<MenuItem>())
-            {
-                if (!ReferenceEquals(item, _addItem))
-                    item.PointerEntered += (_, _) => _hover?.Close();
-            }
-
-            // The Add entry can open under the pointer (see MenuAnchor), and then no enter comes.
-            menu.Opened += (_, _) =>
-            {
-                if (_addItem != null && MenuAnchor.GetIsAnchor(_addItem))
-                    _hover?.Schedule();
-            };
-            menu.Closed += (_, _) =>
-            {
-                _hover?.Close();
-                _hover?.Dispose();
-            };
         }
 
         private MenuItem Entry(string id, string header, string icon, Action<TargetPlace> action)
