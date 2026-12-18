@@ -7,88 +7,18 @@ window.CMIX_TOKENS = {
                        "source":  "CMiX.UI/Themes/Tokens/Colors.axaml",
                        "tokens":  [
                                       {
-                                          "name":  "Grey100",
+                                          "name":  "Shade",
                                           "type":  "Color",
-                                          "raw":  "#FF0F0F0F",
-                                          "css":  "#0F0F0F",
-                                          "note":  ""
-                                      },
-                                      {
-                                          "name":  "Grey150",
-                                          "type":  "Color",
-                                          "raw":  "#FF181818",
-                                          "css":  "#181818",
-                                          "note":  ""
-                                      },
-                                      {
-                                          "name":  "Grey200",
-                                          "type":  "Color",
-                                          "raw":  "#FF212121",
-                                          "css":  "#212121",
-                                          "note":  ""
-                                      },
-                                      {
-                                          "name":  "Grey300",
-                                          "type":  "Color",
-                                          "raw":  "#FF2B2B2B",
-                                          "css":  "#2B2B2B",
-                                          "note":  ""
-                                      },
-                                      {
-                                          "name":  "Grey400",
-                                          "type":  "Color",
-                                          "raw":  "#FF363636",
-                                          "css":  "#363636",
-                                          "note":  ""
-                                      },
-                                      {
-                                          "name":  "Grey500",
-                                          "type":  "Color",
-                                          "raw":  "#FF414141",
-                                          "css":  "#414141",
-                                          "note":  ""
-                                      },
-                                      {
-                                          "name":  "Grey600",
-                                          "type":  "Color",
-                                          "raw":  "#FF4C4C4C",
-                                          "css":  "#4C4C4C",
-                                          "note":  ""
-                                      },
-                                      {
-                                          "name":  "Grey700",
-                                          "type":  "Color",
-                                          "raw":  "#FF606060",
-                                          "css":  "#606060",
-                                          "note":  ""
-                                      },
-                                      {
-                                          "name":  "Grey800",
-                                          "type":  "Color",
-                                          "raw":  "#FF808080",
-                                          "css":  "#808080",
-                                          "note":  ""
-                                      },
-                                      {
-                                          "name":  "Grey900",
-                                          "type":  "Color",
-                                          "raw":  "#FFB1B1B1",
-                                          "css":  "#B1B1B1",
-                                          "note":  ""
-                                      },
-                                      {
-                                          "name":  "PanelSideOutline",
-                                          "type":  "Color",
-                                          "raw":  "#0FFFFFFF",
-                                          "css":  "#FFFFFF0F",
-                                          "note":  ""
+                                          "raw":  "#FF000000",
+                                          "css":  "#000000",
+                                          "note":  "The black of a shadow and of a shade that darkens the surface under it."
                                       },
                                       {
                                           "name":  "CategoryComposable",
                                           "type":  "Color",
                                           "raw":  "#FFDC89D5",
                                           "css":  "#DC89D5",
-                                          "note":  "The colors of the kinds of row in the project tree, one for each TreeCategory. A composable takes a hue by its depth of nesting from a wheel of six (CategoryComposable0 to 5, 60 degrees apart), so a container and the containers in it never share a hue. The other kinds keep their own colour inside any container. CategoryComposable is the first hue of the wheel, for the places that ask for the kind by name. The tree reads them by the name Category + kind, and shows them as tones over the panel background."
+                                          "note":  "The colors of the kinds of entry in the project tree, one for each TreeCategory. A composable takes a hue by its depth of nesting from a wheel of six (CategoryComposable0 to 5, 60 degrees apart), so a container and the containers in it never share a hue. The other kinds keep their own colour inside any container. CategoryComposable is the first hue of the wheel, for the places that ask for the kind by name. The tree reads them by the name Category + kind, and shows them as tones over the panel background."
                                       },
                                       {
                                           "name":  "CategoryComposable0",
@@ -210,56 +140,70 @@ window.CMIX_TOKENS = {
                                           "note":  ""
                                       },
                                       {
-                                          "name":  "RowRestBand",
+                                          "name":  "Red",
+                                          "type":  "Color",
+                                          "raw":  "#FFE06C6C",
+                                          "css":  "#E06C6C",
+                                          "note":  "Plain colors with no role: the red, green and blue channels of a color, as the curves of ColorCurves."
+                                      },
+                                      {
+                                          "name":  "Green",
+                                          "type":  "Color",
+                                          "raw":  "#FF6CC27A",
+                                          "css":  "#6CC27A",
+                                          "note":  ""
+                                      },
+                                      {
+                                          "name":  "Blue",
+                                          "type":  "Color",
+                                          "raw":  "#FF6C9CE0",
+                                          "css":  "#6C9CE0",
+                                          "note":  ""
+                                      },
+                                      {
+                                          "name":  "EntryRestBand",
                                           "type":  "Color",
                                           "raw":  "#0DFFFFFF",
                                           "css":  "#FFFFFF0D",
-                                          "note":  "The rows of the tree, the lists, the menus and the cards. A row is a white band with alpha over its surface."
+                                          "note":  "The entries of the tree, the lists, the menus and the cards. An entry is a white band with alpha over its surface."
                                       },
                                       {
-                                          "name":  "RowHover",
+                                          "name":  "EntryHover",
                                           "type":  "Color",
                                           "raw":  "#17FFFFFF",
                                           "css":  "#FFFFFF17",
                                           "note":  ""
                                       },
                                       {
-                                          "name":  "RowSelected",
+                                          "name":  "EntrySelected",
                                           "type":  "Color",
                                           "raw":  "#1FFFFFFF",
                                           "css":  "#FFFFFF1F",
                                           "note":  ""
                                       },
                                       {
-                                          "name":  "RowSelectedHover",
+                                          "name":  "EntrySelectedHover",
                                           "type":  "Color",
                                           "raw":  "#29FFFFFF",
                                           "css":  "#FFFFFF29",
                                           "note":  ""
                                       },
                                       {
-                                          "name":  "ListTreeRowDragged",
+                                          "name":  "TreeEntryDragged",
                                           "type":  "Color",
                                           "raw":  "#FF424242",
                                           "css":  "#424242",
-                                          "note":  "The new list tree. An opaque surface is white at a strength over SurfaceSide. A band is white with alpha over what is under it."
+                                          "note":  "The tree. An opaque surface is white at a strength over SurfaceSide. A band is white with alpha over what is under it."
                                       },
                                       {
-                                          "name":  "ListTreeRowDimmedBand",
+                                          "name":  "TreeEntryDimmedBand",
                                           "type":  "Color",
                                           "raw":  "#05FFFFFF",
                                           "css":  "#FFFFFF05",
                                           "note":  ""
                                       },
                                       {
-                                          "name":  "ListTreeRowCursorFrame",
-                                          "type":  "Color",
-                                          "raw":  "#73FFFFFF",
-                                          "css":  "#FFFFFF73",
-                                          "note":  ""
-                                      },
-                                      {
-                                          "name":  "ListTreeCardDropTarget",
+                                          "name":  "TreeCardDropTarget",
                                           "type":  "Color",
                                           "raw":  "#FF292929",
                                           "css":  "#292929",
@@ -277,7 +221,7 @@ window.CMIX_TOKENS = {
                                           "type":  "Color",
                                           "raw":  "#FF1E1E1E",
                                           "css":  "#1E1E1E",
-                                          "note":  "The surface of a side panel and of the project tree. The palette of the rows mixes against it."
+                                          "note":  "The surface of a side panel and of the project tree. The palette of the entries mixes against it."
                                       },
                                       {
                                           "name":  "SurfacePanel",
@@ -292,6 +236,13 @@ window.CMIX_TOKENS = {
                                           "raw":  "#FF282828",
                                           "css":  "#282828",
                                           "note":  ""
+                                      },
+                                      {
+                                          "name":  "SurfaceToolbar",
+                                          "type":  "Color",
+                                          "raw":  "#FF282828",
+                                          "css":  "#282828",
+                                          "note":  "The fill of a toolbar: the toolbar of the project tree and a hint strip."
                                       },
                                       {
                                           "name":  "SurfaceRaised",
@@ -338,9 +289,9 @@ window.CMIX_TOKENS = {
                                       {
                                           "name":  "SurfaceSelected",
                                           "type":  "StaticResource",
-                                          "raw":  "RowSelected",
-                                          "css":  "var(--RowSelected)",
-                                          "note":  "The fill of a selected row of a list: the band of a selected row."
+                                          "raw":  "EntrySelected",
+                                          "css":  "var(--EntrySelected)",
+                                          "note":  "The fill of a selected entry of a list: the band of a selected entry."
                                       },
                                       {
                                           "name":  "OutlineWidget",
@@ -378,6 +329,20 @@ window.CMIX_TOKENS = {
                                           "note":  ""
                                       },
                                       {
+                                          "name":  "OutlineActive",
+                                          "type":  "Color",
+                                          "raw":  "#73FFFFFF",
+                                          "css":  "#FFFFFF73",
+                                          "note":  "The frame of the thing the user acts on: the cursor entry of the tree, the active area."
+                                      },
+                                      {
+                                          "name":  "OutlineHover",
+                                          "type":  "Color",
+                                          "raw":  "#26FFFFFF",
+                                          "css":  "#FFFFFF26",
+                                          "note":  "The frame of the area under the pointer."
+                                      },
+                                      {
                                           "name":  "Separator",
                                           "type":  "Color",
                                           "raw":  "#FF414141",
@@ -389,7 +354,7 @@ window.CMIX_TOKENS = {
                                           "type":  "Color",
                                           "raw":  "#FFCCCCCC",
                                           "css":  "#CCCCCC",
-                                          "note":  "The text of a row of the tree at rest: a step under Text, so the white of the cursor row and of the selected row stands out."
+                                          "note":  "The text of an entry of the tree at rest: a step under Text, so the white of the cursor entry and of the selected entry stands out."
                                       },
                                       {
                                           "name":  "TextMuted",
@@ -406,25 +371,32 @@ window.CMIX_TOKENS = {
                                           "note":  ""
                                       },
                                       {
+                                          "name":  "IconMuted",
+                                          "type":  "Color",
+                                          "raw":  "#FF808080",
+                                          "css":  "#808080",
+                                          "note":  "A Category icon in a muted entry or card, a dimmed icon of the tree and the dot of a pending sync."
+                                      },
+                                      {
                                           "name":  "Accent",
                                           "type":  "Color",
                                           "raw":  "#FF5680C2",
                                           "css":  "#5680C2",
-                                          "note":  "The one accent: the lines, such as the focus line and the drop line."
+                                          "note":  "The one accent: the lines, such as the drop line."
                                       },
                                       {
                                           "name":  "AccentMuted",
                                           "type":  "Color",
                                           "raw":  "#FF4d6490",
                                           "css":  "#4D6490",
-                                          "note":  "The fill of a checked check box. A control that is on reads SurfaceOn, a selected row SurfaceSelected."
+                                          "note":  "The fill of a checked check box. A control that is on reads SurfaceOn, a selected entry SurfaceSelected."
                                       },
                                       {
                                           "name":  "StatusDanger",
                                           "type":  "Color",
                                           "raw":  "#FFE97871",
                                           "css":  "#E97871",
-                                          "note":  "The text of a row of a menu that takes something away, such as Delete."
+                                          "note":  "The text of an entry of a menu that takes something away, such as Delete."
                                       },
                                       {
                                           "name":  "StatusWarning",
@@ -441,10 +413,31 @@ window.CMIX_TOKENS = {
                                           "note":  "A good status, such as a connection that is up. With StatusDanger (a bad status) and StatusWarning (a status that needs attention), it is one of the three status colors. It has a contrast of 3:1 or more on every panel."
                                       },
                                       {
+                                          "name":  "SoloOn",
+                                          "type":  "StaticResource",
+                                          "raw":  "StatusWarning",
+                                          "css":  "var(--StatusWarning)",
+                                          "note":  "The fill of a solo toggle that is on: a solo is a state that needs attention, so it has the warning color."
+                                      },
+                                      {
                                           "name":  "SliderFill",
                                           "type":  "Color",
                                           "raw":  "#FF555555",
                                           "css":  "#555555",
+                                          "note":  ""
+                                      },
+                                      {
+                                          "name":  "CheckerLight",
+                                          "type":  "Color",
+                                          "raw":  "#FF2B2B2B",
+                                          "css":  "#2B2B2B",
+                                          "note":  "The two squares of the checkerboard behind a transparent image."
+                                      },
+                                      {
+                                          "name":  "CheckerDark",
+                                          "type":  "Color",
+                                          "raw":  "#FF0F0F0F",
+                                          "css":  "#0F0F0F",
                                           "note":  ""
                                       }
                                   ]
@@ -455,11 +448,11 @@ window.CMIX_TOKENS = {
                        "source":  "CMiX.UI/Themes/Tokens/Brushes.axaml",
                        "tokens":  [
                                       {
-                                          "name":  "Shadow",
+                                          "name":  "ShadeBrush",
                                           "type":  "SolidColorBrush",
-                                          "raw":  "Black, Opacity 0.2",
-                                          "css":  "color-mix(in srgb, #000000 20%, transparent)",
-                                          "note":  ""
+                                          "raw":  "{DynamicResource Shade}, Opacity 0.2",
+                                          "css":  "color-mix(in srgb, var(--Shade) 20%, transparent)",
+                                          "note":  "The shade of the track of a scroll bar."
                                       },
                                       {
                                           "name":  "AccentBrush",
@@ -518,172 +511,60 @@ window.CMIX_TOKENS = {
                                           "note":  ""
                                       },
                                       {
-                                          "name":  "PanelBackgroundLevel1Brush",
-                                          "type":  "SolidColorBrush",
-                                          "raw":  "{DynamicResource Grey200}",
-                                          "css":  "var(--Grey200)",
-                                          "note":  ""
-                                      },
-                                      {
-                                          "name":  "PanelBackgroundLevel2Brush",
-                                          "type":  "SolidColorBrush",
-                                          "raw":  "{DynamicResource Grey300}",
-                                          "css":  "var(--Grey300)",
-                                          "note":  ""
-                                      },
-                                      {
-                                          "name":  "PanelBackgroundLevel3Brush",
-                                          "type":  "SolidColorBrush",
-                                          "raw":  "{DynamicResource Grey400}",
-                                          "css":  "var(--Grey400)",
-                                          "note":  ""
-                                      },
-                                      {
-                                          "name":  "PanelSideOutlineBrush",
-                                          "type":  "SolidColorBrush",
-                                          "raw":  "{DynamicResource PanelSideOutline}",
-                                          "css":  "var(--PanelSideOutline)",
-                                          "note":  ""
-                                      },
-                                      {
-                                          "name":  "Grey100Brush",
-                                          "type":  "SolidColorBrush",
-                                          "raw":  "{DynamicResource Grey100}",
-                                          "css":  "var(--Grey100)",
-                                          "note":  ""
-                                      },
-                                      {
-                                          "name":  "Grey200Brush",
-                                          "type":  "SolidColorBrush",
-                                          "raw":  "{DynamicResource Grey200}",
-                                          "css":  "var(--Grey200)",
-                                          "note":  ""
-                                      },
-                                      {
-                                          "name":  "Grey300Brush",
-                                          "type":  "SolidColorBrush",
-                                          "raw":  "{DynamicResource Grey300}",
-                                          "css":  "var(--Grey300)",
-                                          "note":  ""
-                                      },
-                                      {
-                                          "name":  "Grey400Brush",
-                                          "type":  "SolidColorBrush",
-                                          "raw":  "{DynamicResource Grey400}",
-                                          "css":  "var(--Grey400)",
-                                          "note":  ""
-                                      },
-                                      {
-                                          "name":  "Grey500Brush",
-                                          "type":  "SolidColorBrush",
-                                          "raw":  "{DynamicResource Grey500}",
-                                          "css":  "var(--Grey500)",
-                                          "note":  ""
-                                      },
-                                      {
-                                          "name":  "Grey600Brush",
-                                          "type":  "SolidColorBrush",
-                                          "raw":  "{DynamicResource Grey600}",
-                                          "css":  "var(--Grey600)",
-                                          "note":  ""
-                                      },
-                                      {
-                                          "name":  "Grey700Brush",
-                                          "type":  "SolidColorBrush",
-                                          "raw":  "{DynamicResource Grey700}",
-                                          "css":  "var(--Grey700)",
-                                          "note":  ""
-                                      },
-                                      {
-                                          "name":  "Grey800Brush",
-                                          "type":  "SolidColorBrush",
-                                          "raw":  "{DynamicResource Grey800}",
-                                          "css":  "var(--Grey800)",
-                                          "note":  ""
-                                      },
-                                      {
-                                          "name":  "Grey900Brush",
-                                          "type":  "SolidColorBrush",
-                                          "raw":  "{DynamicResource Grey900}",
-                                          "css":  "var(--Grey900)",
-                                          "note":  ""
-                                      },
-                                      {
                                           "name":  "IconMutedBrush",
                                           "type":  "SolidColorBrush",
-                                          "raw":  "{DynamicResource Grey800}",
-                                          "css":  "var(--Grey800)",
-                                          "note":  "A Category icon in a muted row or card."
+                                          "raw":  "{DynamicResource IconMuted}",
+                                          "css":  "var(--IconMuted)",
+                                          "note":  "A Category icon in a muted entry or card."
                                       },
                                       {
-                                          "name":  "RowRestBandBrush",
+                                          "name":  "EntryRestBandBrush",
                                           "type":  "SolidColorBrush",
-                                          "raw":  "{DynamicResource RowRestBand}",
-                                          "css":  "var(--RowRestBand)",
-                                          "note":  "The rows of the tree, the lists, the menus and the cards. RowHoverBrush is with the state brushes."
+                                          "raw":  "{DynamicResource EntryRestBand}",
+                                          "css":  "var(--EntryRestBand)",
+                                          "note":  "The entries of the tree, the lists, the menus and the cards. EntryHoverBrush is with the state brushes."
                                       },
                                       {
-                                          "name":  "RowSelectedBrush",
+                                          "name":  "EntrySelectedBrush",
                                           "type":  "SolidColorBrush",
-                                          "raw":  "{DynamicResource RowSelected}",
-                                          "css":  "var(--RowSelected)",
+                                          "raw":  "{DynamicResource EntrySelected}",
+                                          "css":  "var(--EntrySelected)",
                                           "note":  ""
                                       },
                                       {
-                                          "name":  "RowSelectedHoverBrush",
+                                          "name":  "EntrySelectedHoverBrush",
                                           "type":  "SolidColorBrush",
-                                          "raw":  "{DynamicResource RowSelectedHover}",
-                                          "css":  "var(--RowSelectedHover)",
+                                          "raw":  "{DynamicResource EntrySelectedHover}",
+                                          "css":  "var(--EntrySelectedHover)",
                                           "note":  ""
                                       },
                                       {
-                                          "name":  "ListTreeToolbarBackgroundBrush",
+                                          "name":  "TreeEntryDraggedBrush",
                                           "type":  "SolidColorBrush",
-                                          "raw":  "{DynamicResource Grey300}",
-                                          "css":  "var(--Grey300)",
-                                          "note":  "The new list tree. The dimmed icon is Grey800."
+                                          "raw":  "{DynamicResource TreeEntryDragged}",
+                                          "css":  "var(--TreeEntryDragged)",
+                                          "note":  "The tree."
                                       },
                                       {
-                                          "name":  "ListTreeRowDraggedBrush",
+                                          "name":  "TreeEntryDimmedBandBrush",
                                           "type":  "SolidColorBrush",
-                                          "raw":  "{DynamicResource ListTreeRowDragged}",
-                                          "css":  "var(--ListTreeRowDragged)",
+                                          "raw":  "{DynamicResource TreeEntryDimmedBand}",
+                                          "css":  "var(--TreeEntryDimmedBand)",
                                           "note":  ""
                                       },
                                       {
-                                          "name":  "ListTreeRowDimmedBandBrush",
+                                          "name":  "TreeCardDropTargetBrush",
                                           "type":  "SolidColorBrush",
-                                          "raw":  "{DynamicResource ListTreeRowDimmedBand}",
-                                          "css":  "var(--ListTreeRowDimmedBand)",
+                                          "raw":  "{DynamicResource TreeCardDropTarget}",
+                                          "css":  "var(--TreeCardDropTarget)",
                                           "note":  ""
                                       },
                                       {
-                                          "name":  "ListTreeRowCursorFrameBrush",
+                                          "name":  "EntryHoverBrush",
                                           "type":  "SolidColorBrush",
-                                          "raw":  "{DynamicResource ListTreeRowCursorFrame}",
-                                          "css":  "var(--ListTreeRowCursorFrame)",
-                                          "note":  ""
-                                      },
-                                      {
-                                          "name":  "ListTreeCardDropTargetBrush",
-                                          "type":  "SolidColorBrush",
-                                          "raw":  "{DynamicResource ListTreeCardDropTarget}",
-                                          "css":  "var(--ListTreeCardDropTarget)",
-                                          "note":  ""
-                                      },
-                                      {
-                                          "name":  "ListTreeIconDimmedBrush",
-                                          "type":  "SolidColorBrush",
-                                          "raw":  "{DynamicResource Grey800}",
-                                          "css":  "var(--Grey800)",
-                                          "note":  ""
-                                      },
-                                      {
-                                          "name":  "RowHoverBrush",
-                                          "type":  "SolidColorBrush",
-                                          "raw":  "{DynamicResource RowHover}",
-                                          "css":  "var(--RowHover)",
-                                          "note":  "The states of the controls. Surface controls (buttons, toggles, combo boxes) read SurfaceRaisedBrush at rest, SurfaceRaisedHoverBrush under the pointer and SurfaceRaisedPressedBrush while pressed. A value, a slider and a text box read SurfaceInputBrush and its Hover and Pressed brushes in the same way. ThemeBrushes derives the hover and pressed brushes of every role with HoverRules. The on state is SurfaceOnBrush, under the pointer too, with ActiveForegroundBrush text. Rows (the tree, list items, menu items, tabs): transparent, then RowHover under the pointer, a white band with alpha."
+                                          "raw":  "{DynamicResource EntryHover}",
+                                          "css":  "var(--EntryHover)",
+                                          "note":  "The states of the controls. Surface controls (buttons, toggles, combo boxes) read SurfaceRaisedBrush at rest, SurfaceRaisedHoverBrush under the pointer and SurfaceRaisedPressedBrush while pressed. A value, a slider and a text box read SurfaceInputBrush and its Hover and Pressed brushes in the same way. ThemeBrushes derives the hover and pressed brushes of every role with HoverRules. The on state is SurfaceOnBrush, under the pointer too, with ActiveForegroundBrush text. Entries (the tree, list items, menu items, tabs): transparent, then EntryHover under the pointer, a white band with alpha."
                                       },
                                       {
                                           "name":  "WarningMutedBrush",
@@ -707,25 +588,25 @@ window.CMIX_TOKENS = {
                                           "note":  ""
                                       },
                                       {
-                                          "name":  "ShortcutTextHoverBrush",
+                                          "name":  "CheckerLightBrush",
                                           "type":  "SolidColorBrush",
-                                          "raw":  "{DynamicResource Grey900}",
-                                          "css":  "var(--Grey900)",
-                                          "note":  "The text of a shortcut on a hovered or selected menu row (RowHoverBrush)."
-                                      },
-                                      {
-                                          "name":  "KeyCapBorderBrush",
-                                          "type":  "SolidColorBrush",
-                                          "raw":  "{DynamicResource Grey600}",
-                                          "css":  "var(--Grey600)",
+                                          "raw":  "{DynamicResource CheckerLight}",
+                                          "css":  "var(--CheckerLight)",
                                           "note":  ""
                                       },
                                       {
-                                          "name":  "HintStripBackgroundBrush",
+                                          "name":  "CheckerDarkBrush",
                                           "type":  "SolidColorBrush",
-                                          "raw":  "{DynamicResource Grey200}",
-                                          "css":  "var(--Grey200)",
-                                          "note":  "A hint strip (KeyHintStrip): a quiet fill, and the words in TextMutedBrush."
+                                          "raw":  "{DynamicResource CheckerDark}",
+                                          "css":  "var(--CheckerDark)",
+                                          "note":  ""
+                                      },
+                                      {
+                                          "name":  "ShortcutTextHoverBrush",
+                                          "type":  "SolidColorBrush",
+                                          "raw":  "{DynamicResource TextQuiet}",
+                                          "css":  "var(--TextQuiet)",
+                                          "note":  "The text of a shortcut on a hovered or selected menu entry (EntryHoverBrush)."
                                       },
                                       {
                                           "name":  "SurfaceWindowBrush",
@@ -753,6 +634,13 @@ window.CMIX_TOKENS = {
                                           "type":  "SolidColorBrush",
                                           "raw":  "{DynamicResource SurfaceCard}",
                                           "css":  "var(--SurfaceCard)",
+                                          "note":  ""
+                                      },
+                                      {
+                                          "name":  "SurfaceToolbarBrush",
+                                          "type":  "SolidColorBrush",
+                                          "raw":  "{DynamicResource SurfaceToolbar}",
+                                          "css":  "var(--SurfaceToolbar)",
                                           "note":  ""
                                       },
                                       {
@@ -840,6 +728,20 @@ window.CMIX_TOKENS = {
                                           "note":  ""
                                       },
                                       {
+                                          "name":  "OutlineActiveBrush",
+                                          "type":  "SolidColorBrush",
+                                          "raw":  "{DynamicResource OutlineActive}",
+                                          "css":  "var(--OutlineActive)",
+                                          "note":  ""
+                                      },
+                                      {
+                                          "name":  "OutlineHoverBrush",
+                                          "type":  "SolidColorBrush",
+                                          "raw":  "{DynamicResource OutlineHover}",
+                                          "css":  "var(--OutlineHover)",
+                                          "note":  ""
+                                      },
+                                      {
                                           "name":  "SeparatorBrush",
                                           "type":  "SolidColorBrush",
                                           "raw":  "{DynamicResource Separator}",
@@ -875,6 +777,27 @@ window.CMIX_TOKENS = {
                                           "note":  ""
                                       },
                                       {
+                                          "name":  "RedBrush",
+                                          "type":  "SolidColorBrush",
+                                          "raw":  "{DynamicResource Red}",
+                                          "css":  "var(--Red)",
+                                          "note":  "The red, green and blue channels of a color."
+                                      },
+                                      {
+                                          "name":  "GreenBrush",
+                                          "type":  "SolidColorBrush",
+                                          "raw":  "{DynamicResource Green}",
+                                          "css":  "var(--Green)",
+                                          "note":  ""
+                                      },
+                                      {
+                                          "name":  "BlueBrush",
+                                          "type":  "SolidColorBrush",
+                                          "raw":  "{DynamicResource Blue}",
+                                          "css":  "var(--Blue)",
+                                          "note":  ""
+                                      },
+                                      {
                                           "name":  "AccentMutedBrush",
                                           "type":  "SolidColorBrush",
                                           "raw":  "{DynamicResource AccentMuted}",
@@ -886,7 +809,7 @@ window.CMIX_TOKENS = {
                                           "type":  "SolidColorBrush",
                                           "raw":  "{DynamicResource StatusDanger}",
                                           "css":  "var(--StatusDanger)",
-                                          "note":  "The text of a menu row that takes something away, and the line of a tooltip that says why a control is disabled."
+                                          "note":  "The text of a menu entry that takes something away, such as Delete, and the icon of an Error in the footer."
                                       },
                                       {
                                           "name":  "StatusWarningBrush",
@@ -900,6 +823,13 @@ window.CMIX_TOKENS = {
                                           "type":  "SolidColorBrush",
                                           "raw":  "{DynamicResource StatusSuccess}",
                                           "css":  "var(--StatusSuccess)",
+                                          "note":  ""
+                                      },
+                                      {
+                                          "name":  "SoloOnBrush",
+                                          "type":  "SolidColorBrush",
+                                          "raw":  "{DynamicResource SoloOn}",
+                                          "css":  "var(--SoloOn)",
                                           "note":  ""
                                       },
                                       {
@@ -928,70 +858,14 @@ window.CMIX_TOKENS = {
                                           "type":  "CornerRadius",
                                           "raw":  "3",
                                           "css":  "3px",
-                                          "note":  "The one radius: 3. Every corner that is round has it."
-                                      },
-                                      {
-                                          "name":  "CornerRadiusTop",
-                                          "type":  "CornerRadius",
-                                          "raw":  "3,3,0,0",
-                                          "css":  "3px 3px 0 0",
-                                          "note":  ""
-                                      },
-                                      {
-                                          "name":  "CornerRadiusBottom",
-                                          "type":  "CornerRadius",
-                                          "raw":  "0,0,3,3",
-                                          "css":  "0 0 3px 3px",
-                                          "note":  ""
-                                      },
-                                      {
-                                          "name":  "CornerRadiusLeft",
-                                          "type":  "CornerRadius",
-                                          "raw":  "3,0,0,3",
-                                          "css":  "3px 0 0 3px",
-                                          "note":  ""
-                                      },
-                                      {
-                                          "name":  "CornerRadiusRight",
-                                          "type":  "CornerRadius",
-                                          "raw":  "0,3,3,0",
-                                          "css":  "0 3px 3px 0",
-                                          "note":  ""
-                                      },
-                                      {
-                                          "name":  "CornerRadiusPanelSide",
-                                          "type":  "CornerRadius",
-                                          "raw":  "4",
-                                          "css":  "4px",
-                                          "note":  "The one exception: a side panel of the window."
-                                      },
-                                      {
-                                          "name":  "ControlHeightXS",
-                                          "type":  "Double",
-                                          "raw":  "14",
-                                          "css":  "14px",
-                                          "note":  "Control heights"
+                                          "note":  "The one radius of a control. BorderPositioned gives each place its corners."
                                       },
                                       {
                                           "name":  "ControlHeightMD",
                                           "type":  "Double",
                                           "raw":  "24",
                                           "css":  "24px",
-                                          "note":  ""
-                                      },
-                                      {
-                                          "name":  "ControlHeightXL",
-                                          "type":  "Double",
-                                          "raw":  "28",
-                                          "css":  "28px",
-                                          "note":  ""
-                                      },
-                                      {
-                                          "name":  "ControlHeightXXL",
-                                          "type":  "Double",
-                                          "raw":  "32",
-                                          "css":  "32px",
-                                          "note":  ""
+                                          "note":  "Control heights"
                                       },
                                       {
                                           "name":  "IndicatorSize",
@@ -1022,13 +896,6 @@ window.CMIX_TOKENS = {
                                           "note":  "A horizontal splitter lies over the edge between two rows: half of its height in each row."
                                       },
                                       {
-                                          "name":  "SplitterColumnOverlap",
-                                          "type":  "Thickness",
-                                          "raw":  "-2,0",
-                                          "css":  "0 -2px",
-                                          "note":  "A vertical splitter fills a gap column of SpacingSM: it goes past each side by half of SplitterSize less SpacingSM."
-                                      },
-                                      {
                                           "name":  "ScrollBarSize",
                                           "type":  "Double",
                                           "raw":  "8",
@@ -1045,9 +912,9 @@ window.CMIX_TOKENS = {
                                       {
                                           "name":  "ScrollBarMargin",
                                           "type":  "Thickness",
-                                          "raw":  "2,0,2,0",
-                                          "css":  "0 2px 0 2px",
-                                          "note":  "The space at the two sides of a bar."
+                                          "raw":  "2,4,2,4",
+                                          "css":  "4px 2px 4px 2px",
+                                          "note":  "The space at the two sides of a bar, and at its two ends: the bar stays off the outline of a list."
                                       },
                                       {
                                           "name":  "ScrollBarGutter",
@@ -1068,7 +935,21 @@ window.CMIX_TOKENS = {
                                           "type":  "Double",
                                           "raw":  "200",
                                           "css":  "200px",
-                                          "note":  "The least width of the visible panel of every menu and popup, without the margin of the shadow. More content makes it wider. A popup can follow the width of its toggle instead: TogglePopup.MatchesToggleWidth."
+                                          "note":  "The least width of the visible panel of every menu and popup, without the margin of the shadow. More content makes it wider. A popup can follow the width of its button instead: PopupWidth.MatchesButton."
+                                      },
+                                      {
+                                          "name":  "PopupMaxWidth",
+                                          "type":  "Double",
+                                          "raw":  "400",
+                                          "css":  "400px",
+                                          "note":  "The most width of the visible panel of a menu or a dropdown (see PopupWidth). A longer entry ends with an ellipsis. A popup at CenterOfWindow has no most width."
+                                      },
+                                      {
+                                          "name":  "DialogMinWidth",
+                                          "type":  "Double",
+                                          "raw":  "380",
+                                          "css":  "380px",
+                                          "note":  "The least width of the visible panel of a message dialog."
                                       },
                                       {
                                           "name":  "ColorWheelSize",
@@ -1076,6 +957,13 @@ window.CMIX_TOKENS = {
                                           "raw":  "200",
                                           "css":  "200px",
                                           "note":  ""
+                                      },
+                                      {
+                                          "name":  "ColorWheelSliderWidth",
+                                          "type":  "Double",
+                                          "raw":  "16",
+                                          "css":  "16px",
+                                          "note":  "The width of the brightness slider at the side of the color wheel."
                                       },
                                       {
                                           "name":  "TextAreaHeight2",
@@ -1094,29 +982,64 @@ window.CMIX_TOKENS = {
                                       {
                                           "name":  "IconSize",
                                           "type":  "Double",
-                                          "raw":  "14",
-                                          "css":  "14px",
+                                          "raw":  "16",
+                                          "css":  "16px",
                                           "note":  "The one size of every icon of CMiX. ControlHeight sizes the box of a control, not the icon."
+                                      },
+                                      {
+                                          "name":  "ControlHeightXS",
+                                          "type":  "StaticResource",
+                                          "raw":  "IconSize",
+                                          "css":  "var(--IconSize)",
+                                          "note":  "The box of an icon button, a toggle and a check mark: an alias of IconSize."
+                                      },
+                                      {
+                                          "name":  "RampHandleOverhang",
+                                          "type":  "Double",
+                                          "raw":  "8",
+                                          "css":  "8px",
+                                          "note":  "Half of ControlHeightXS: the height of the tip of a ramp handle, inside the lower edge of the bar."
+                                      },
+                                      {
+                                          "name":  "PaddingContent",
+                                          "type":  "Thickness",
+                                          "raw":  "4,0",
+                                          "css":  "0 4px",
+                                          "note":  "The space from the edge of a box of ControlHeightMD to its first part."
+                                      },
+                                      {
+                                          "name":  "SpacingContent",
+                                          "type":  "Double",
+                                          "raw":  "4",
+                                          "css":  "4px",
+                                          "note":  "The space between two parts of a box."
+                                      },
+                                      {
+                                          "name":  "PaddingText",
+                                          "type":  "Thickness",
+                                          "raw":  "1,0,1,2",
+                                          "css":  "0 1px 2px 1px",
+                                          "note":  "A text part: 1 free at the sides, and the bottom 2 lifts the text 1 up."
+                                      },
+                                      {
+                                          "name":  "MarginHitArea",
+                                          "type":  "Thickness",
+                                          "raw":  "-4",
+                                          "css":  "-4px",
+                                          "note":  "Minus SpacingContent on every side: an icon button of ControlHeightMD inside a field takes IconSize of layout and keeps its hit area."
                                       },
                                       {
                                           "name":  "ListVisibleItems",
                                           "type":  "Int32",
                                           "raw":  "5",
                                           "css":  "5",
-                                          "note":  "Lists and drop downs. The height of each is a number of rows of ControlHeightMD, plus the margins and the spaces around the rows. No other file holds one of these numbers. ListBoxCMiX: ListVisibleItems rows + the top and bottom of ListScrollMargin. ListBoxEditable: ListEditableVisibleItems rows + the spaces of SpacingItem + ListEditablePadding. ComboBox: ComboBoxVisibleItems rows."
+                                          "note":  "Lists and drop downs. The height of each is a number of entries of ControlHeightMD, plus the margins and the spaces around the entries. No other file holds one of these numbers. ListBoxCMiX: ListVisibleItems entries + the top and bottom of ListScrollMargin. ListBoxEditable: ListEditableVisibleItems entries + the spaces of SpacingItem + ListEditablePadding. ComboBox: ComboBoxVisibleItems entries. The preset list of a filter: PresetListVisibleEntries entries."
                                       },
                                       {
                                           "name":  "ListScrollMargin",
                                           "type":  "Thickness",
-                                          "raw":  "2",
-                                          "css":  "2px",
-                                          "note":  ""
-                                      },
-                                      {
-                                          "name":  "ListResizeHandleHeight",
-                                          "type":  "Double",
-                                          "raw":  "12",
-                                          "css":  "12px",
+                                          "raw":  "4",
+                                          "css":  "4px",
                                           "note":  ""
                                       },
                                       {
@@ -1141,25 +1064,25 @@ window.CMIX_TOKENS = {
                                           "note":  ""
                                       },
                                       {
-                                          "name":  "FontSizeMD",
-                                          "type":  "Double",
-                                          "raw":  "12",
-                                          "css":  "12px",
-                                          "note":  "The size of the text: about half a row of ControlHeightMD, rounded."
+                                          "name":  "PresetListVisibleEntries",
+                                          "type":  "Int32",
+                                          "raw":  "20",
+                                          "css":  "20",
+                                          "note":  ""
                                       },
                                       {
-                                          "name":  "SpacingXXS",
+                                          "name":  "ComboBoxDropDownWidth",
                                           "type":  "Double",
-                                          "raw":  "1",
-                                          "css":  "1px",
-                                          "note":  "Spacing scale for Margin/Padding"
+                                          "raw":  "266",
+                                          "css":  "266px",
+                                          "note":  "The least width of the list of ComboBoxWithButton."
                                       },
                                       {
                                           "name":  "SpacingXS",
                                           "type":  "Double",
                                           "raw":  "2",
                                           "css":  "2px",
-                                          "note":  ""
+                                          "note":  "Spacing scale for Margin/Padding"
                                       },
                                       {
                                           "name":  "SpacingSM",
@@ -1178,8 +1101,8 @@ window.CMIX_TOKENS = {
                                       {
                                           "name":  "SpacingLG",
                                           "type":  "Double",
-                                          "raw":  "12",
-                                          "css":  "12px",
+                                          "raw":  "16",
+                                          "css":  "16px",
                                           "note":  ""
                                       },
                                       {
@@ -1192,23 +1115,23 @@ window.CMIX_TOKENS = {
                                       {
                                           "name":  "SpacingItem",
                                           "type":  "Double",
-                                          "raw":  "1",
-                                          "css":  "1px",
+                                          "raw":  "2",
+                                          "css":  "2px",
                                           "note":  "The gap between two items of every stack: rows of a list, a tree, a menu, a drop down, and joined controls."
                                       },
                                       {
                                           "name":  "SpacingStitched",
                                           "type":  "Double",
-                                          "raw":  "0",
-                                          "css":  "0",
-                                          "note":  "No gap: the fields of a group that is one value (a vector, a range) share one line."
+                                          "raw":  "-1",
+                                          "css":  "-1px",
+                                          "note":  "Minus OutlineThickness: the fields of a group that is one value (a vector, a range) overlap by one line, so they share it. An attached dropdown lies on the bottom line of its toggle by the same value."
                                       },
                                       {
                                           "name":  "SpacingIcons",
                                           "type":  "Double",
                                           "raw":  "4",
                                           "css":  "4px",
-                                          "note":  "The gap between two icon buttons at the end of a row. Each button is a box of ControlHeightXS."
+                                          "note":  "The gap between two icon buttons at the end of an entry. Each button is a box of ControlHeightXS."
                                       },
                                       {
                                           "name":  "PaddingPanel",
@@ -1222,14 +1145,14 @@ window.CMIX_TOKENS = {
                                           "type":  "Thickness",
                                           "raw":  "8",
                                           "css":  "8px",
-                                          "note":  "The content of a section card: ExpanderIndented, PanelFilter, PanelModulatable."
+                                          "note":  "The content of a card: a section card, such as the body of an ExpanderIndented, and a popup card of text, such as a tooltip."
                                       },
                                       {
                                           "name":  "PaddingControl",
                                           "type":  "Thickness",
-                                          "raw":  "8,0",
-                                          "css":  "0 8px",
-                                          "note":  "The text inside a control: a header, a menu item, a combo box item."
+                                          "raw":  "7,0,7,2",
+                                          "css":  "0 7px 2px 7px",
+                                          "note":  "The text inside a control of height 24: a header, a menu item, a combo box item. The bottom 2 moves the text 1 up."
                                       },
                                       {
                                           "name":  "PaddingControlTight",
@@ -1243,14 +1166,14 @@ window.CMIX_TOKENS = {
                                           "type":  "Thickness",
                                           "raw":  "4",
                                           "css":  "4px",
-                                          "note":  "The space on every side inside a small box: a check mark, a toolbar, a text area, the content of a tab."
+                                          "note":  "The space on every side inside a small box: a toolbar, a text area, the content of a tab, a line of text under the tree."
                                       },
                                       {
                                           "name":  "PaddingPopup",
                                           "type":  "Thickness",
                                           "raw":  "4",
                                           "css":  "4px",
-                                          "note":  "The space inside every popup of rows: a menu, a context menu, a menu flyout, a drop down, the Add panel."
+                                          "note":  "The space inside every popup of entries: a menu, a context menu, a menu flyout, a drop down, the Add panel."
                                       },
                                       {
                                           "name":  "PaddingRule",
@@ -1258,6 +1181,27 @@ window.CMIX_TOKENS = {
                                           "raw":  "0,4",
                                           "css":  "4px 0",
                                           "note":  "The space above and below a line that parts a menu or a tooltip."
+                                      },
+                                      {
+                                          "name":  "PaddingCardGapHalf",
+                                          "type":  "Thickness",
+                                          "raw":  "0,4",
+                                          "css":  "4px 0",
+                                          "note":  "Half of SpacingMD above and below a card of a list and its add button, so the gap takes the press."
+                                      },
+                                      {
+                                          "name":  "MarginGapHalfOut",
+                                          "type":  "Thickness",
+                                          "raw":  "0,-1",
+                                          "css":  "-1px 0",
+                                          "note":  "The hit area of a header goes into the half gap above and below it. The box does not move."
+                                      },
+                                      {
+                                          "name":  "MarginGapHalfOutTop",
+                                          "type":  "Thickness",
+                                          "raw":  "0,-1,0,0",
+                                          "css":  "-1px 0 0 0",
+                                          "note":  "The hit area of the header of an open card goes into the half gap above it only."
                                       },
                                       {
                                           "name":  "GapStartSM",
@@ -1274,17 +1218,10 @@ window.CMIX_TOKENS = {
                                           "note":  ""
                                       },
                                       {
-                                          "name":  "GapStartLG",
+                                          "name":  "GapEndSM",
                                           "type":  "Thickness",
-                                          "raw":  "12,0,0,0",
-                                          "css":  "0 0 0 12px",
-                                          "note":  ""
-                                      },
-                                      {
-                                          "name":  "GapStartControl",
-                                          "type":  "Thickness",
-                                          "raw":  "24,0,0,0",
-                                          "css":  "0 0 0 24px",
+                                          "raw":  "0,0,4,0",
+                                          "css":  "0 4px 0 0",
                                           "note":  ""
                                       },
                                       {
@@ -1292,13 +1229,6 @@ window.CMIX_TOKENS = {
                                           "type":  "Thickness",
                                           "raw":  "0,0,8,0",
                                           "css":  "0 8px 0 0",
-                                          "note":  ""
-                                      },
-                                      {
-                                          "name":  "GapEndControl",
-                                          "type":  "Thickness",
-                                          "raw":  "0,0,24,0",
-                                          "css":  "0 24px 0 0",
                                           "note":  ""
                                       },
                                       {
@@ -1311,16 +1241,16 @@ window.CMIX_TOKENS = {
                                       {
                                           "name":  "PaddingPanels",
                                           "type":  "Thickness",
-                                          "raw":  "2",
-                                          "css":  "2px",
-                                          "note":  "The space of the window around the side panels: SpacingXS. Two panels are SpacingSM apart."
+                                          "raw":  "8",
+                                          "css":  "8px",
+                                          "note":  "The space of the window around the areas: SpacingMD, the same as the gap between two areas."
                                       },
                                       {
-                                          "name":  "PanelSideOutlineThickness",
+                                          "name":  "PaddingPanelSideContent",
                                           "type":  "Thickness",
-                                          "raw":  "1",
-                                          "css":  "1px",
-                                          "note":  ""
+                                          "raw":  "0,0,0,2",
+                                          "css":  "0 0 2px 0",
+                                          "note":  "The inner radius of a side panel at the bottom, so the content never covers its round bottom line. A test pins it."
                                       },
                                       {
                                           "name":  "OutlineThickness",
@@ -1328,6 +1258,13 @@ window.CMIX_TOKENS = {
                                           "raw":  "1",
                                           "css":  "1px",
                                           "note":  "The one pixel line around a widget: a button, a toggle, a combo box, a text box, a value or a slider."
+                                      },
+                                      {
+                                          "name":  "OutlineStrokeThickness",
+                                          "type":  "Double",
+                                          "raw":  "1",
+                                          "css":  "1px",
+                                          "note":  "The same line as a stroke of a shape."
                                       },
                                       {
                                           "name":  "SeparatorThicknessTop",
@@ -1344,39 +1281,32 @@ window.CMIX_TOKENS = {
                                           "note":  ""
                                       },
                                       {
-                                          "name":  "WindowGapThickness",
+                                          "name":  "TabUnderlineThickness",
                                           "type":  "Thickness",
-                                          "raw":  "2,0,2,2",
-                                          "css":  "0 2px 2px 2px",
-                                          "note":  "The gaps between two regions: around the window content, between two panels and between two tabs."
-                                      },
-                                      {
-                                          "name":  "PanelGapThickness",
-                                          "type":  "Thickness",
-                                          "raw":  "2,0",
-                                          "css":  "0 2px",
-                                          "note":  ""
+                                          "raw":  "0,0,0,3",
+                                          "css":  "0 0 3px 0",
+                                          "note":  "The line under the selected tab."
                                       },
                                       {
                                           "name":  "TabGapThickness",
                                           "type":  "Thickness",
                                           "raw":  "0,2",
                                           "css":  "2px 0",
-                                          "note":  ""
+                                          "note":  "The gap between two tabs."
+                                      },
+                                      {
+                                          "name":  "ShadowMargin",
+                                          "type":  "Thickness",
+                                          "raw":  "8",
+                                          "css":  "8px",
+                                          "note":  "The room of the shadow around a popup. The popup is this much larger than its visible panel on every side."
                                       },
                                       {
                                           "name":  "IconCellMargin",
                                           "type":  "Thickness",
-                                          "raw":  "5,0",
-                                          "css":  "0 5px",
+                                          "raw":  "4,0",
+                                          "css":  "0 4px",
                                           "note":  "The space at the two sides of an icon in its cell."
-                                      },
-                                      {
-                                          "name":  "PopupCardPadding",
-                                          "type":  "Thickness",
-                                          "raw":  "10,8",
-                                          "css":  "8px 10px",
-                                          "note":  "The space inside the card of a tooltip and of the Add panel: SpacingMD above and below, 10 at the sides."
                                       },
                                       {
                                           "name":  "TipMaxWidth",
@@ -1386,6 +1316,34 @@ window.CMIX_TOKENS = {
                                           "note":  "The widest line of a tooltip. A longer description wraps."
                                       },
                                       {
+                                          "name":  "DialogTextMaxWidth",
+                                          "type":  "Double",
+                                          "raw":  "420",
+                                          "css":  "420px",
+                                          "note":  "The widest line of the title and of the text of a message dialog. A longer text wraps."
+                                      },
+                                      {
+                                          "name":  "PreferencesWidth",
+                                          "type":  "Double",
+                                          "raw":  "640",
+                                          "css":  "640px",
+                                          "note":  "The size of the content of the Preferences window, without the frame of the popup. The pages scroll inside it."
+                                      },
+                                      {
+                                          "name":  "PreferencesHeight",
+                                          "type":  "Double",
+                                          "raw":  "420",
+                                          "css":  "420px",
+                                          "note":  ""
+                                      },
+                                      {
+                                          "name":  "TabStripWidth",
+                                          "type":  "Double",
+                                          "raw":  "140",
+                                          "css":  "140px",
+                                          "note":  "The width of the strip of text tabs of a TabControlVertical with the class text."
+                                      },
+                                      {
                                           "name":  "AddPanelWidth",
                                           "type":  "Double",
                                           "raw":  "200",
@@ -1393,38 +1351,45 @@ window.CMIX_TOKENS = {
                                           "note":  "The width of the list inside the Add panel, without the card around it."
                                       },
                                       {
-                                          "name":  "TreeRowGap",
+                                          "name":  "PanelSyncPeersMinHeight",
                                           "type":  "Double",
-                                          "raw":  "1",
-                                          "css":  "1px",
-                                          "note":  "The space between two rows at a screen of 100%. The view sets it again in whole pixels."
+                                          "raw":  "50",
+                                          "css":  "50px",
+                                          "note":  "The sync views. The least height of the list of peers, and the room for an error message, so the popup does not resize."
+                                      },
+                                      {
+                                          "name":  "SettingsSyncErrorMinHeight",
+                                          "type":  "Double",
+                                          "raw":  "40",
+                                          "css":  "40px",
+                                          "note":  ""
+                                      },
+                                      {
+                                          "name":  "TempoTapMinWidth",
+                                          "type":  "Double",
+                                          "raw":  "64",
+                                          "css":  "64px",
+                                          "note":  "The tempo strip. The Tap slot and the two Nudge buttons have one width, so a change of source moves no control."
                                       },
                                       {
                                           "name":  "TreeKindSquareSize",
-                                          "type":  "Double",
-                                          "raw":  "14",
-                                          "css":  "14px",
-                                          "note":  "The square of a kind after the name of a collapsed row, and the sign of a missing asset: the icon (IconSize) sits in it with the same margin on every side, so every kind shows the same way."
-                                      },
-                                      {
-                                          "name":  "BadgeCountFontSize",
-                                          "type":  "Double",
-                                          "raw":  "9",
-                                          "css":  "9px",
-                                          "note":  "The count on the icon of a badge or a group: its size, its outline in the background under it, and the margin that puts it at the bottom right."
+                                          "type":  "StaticResource",
+                                          "raw":  "IconSize",
+                                          "css":  "var(--IconSize)",
+                                          "note":  "The square of a kind after the name of a collapsed entry, and the sign of a missing asset: the icon (IconSize) sits in it with the same margin on every side, so every kind shows the same way."
                                       },
                                       {
                                           "name":  "BadgeCountOutline",
                                           "type":  "Double",
                                           "raw":  "2.5",
                                           "css":  "2.5px",
-                                          "note":  ""
+                                          "note":  "The count on the icon of a badge or a group: its outline in the background under it, and the margin that puts it at the bottom right."
                                       },
                                       {
                                           "name":  "BadgeCountOffset",
                                           "type":  "Thickness",
-                                          "raw":  "0,0,-5,-4",
-                                          "css":  "0 -5px -4px 0",
+                                          "raw":  "0,0,-4,-4",
+                                          "css":  "0 -4px -4px 0",
                                           "note":  ""
                                       },
                                       {
@@ -1435,38 +1400,10 @@ window.CMIX_TOKENS = {
                                           "note":  "The width of the search field of the tree, in the bar of the panel, at the right."
                                       },
                                       {
-                                          "name":  "TreeRowHeight",
-                                          "type":  "StaticResource",
-                                          "raw":  "ControlHeightXS",
-                                          "css":  "var(--ControlHeightXS)",
-                                          "note":  "The toggle slots of a tree row and of the inspector header: the size and the gap of ListTreeToggleSize and ListTreeToggleGap."
-                                      },
-                                      {
-                                          "name":  "TreeRowSpacing",
-                                          "type":  "StaticResource",
-                                          "raw":  "SpacingIcons",
-                                          "css":  "var(--SpacingIcons)",
-                                          "note":  ""
-                                      },
-                                      {
                                           "name":  "TreeDropLineThickness",
                                           "type":  "Double",
                                           "raw":  "1",
                                           "css":  "1px",
-                                          "note":  ""
-                                      },
-                                      {
-                                          "name":  "TreeDropLineGapMargin",
-                                          "type":  "Thickness",
-                                          "raw":  "0,25,0,0",
-                                          "css":  "25px 0 0 0",
-                                          "note":  ""
-                                      },
-                                      {
-                                          "name":  "TreeDropLineTopMargin",
-                                          "type":  "Thickness",
-                                          "raw":  "0,-2,0,0",
-                                          "css":  "-2px 0 0 0",
                                           "note":  ""
                                       },
                                       {
@@ -1479,156 +1416,51 @@ window.CMIX_TOKENS = {
                                       {
                                           "name":  "TreeToggleWidth",
                                           "type":  "Double",
-                                          "raw":  "36",
-                                          "css":  "36px",
-                                          "note":  "The gap before the first slot and the toggle column. A test keeps it in step."
+                                          "raw":  "80",
+                                          "css":  "80px",
+                                          "note":  "The toggles at the right of an entry: four slots of ControlHeightXS, each SpacingIcons after the part before it. A test keeps it in step."
                                       },
                                       {
-                                          "name":  "TreeDimOpacity",
+                                          "name":  "TreeIndent",
                                           "type":  "Double",
-                                          "raw":  "0.6",
-                                          "css":  "0.6",
-                                          "note":  "The cover of a row that can not take a drag, and the half cover of a collapsed row with a target deeper."
+                                          "raw":  "20",
+                                          "css":  "20px",
+                                          "note":  "The tree. An entry is ControlHeightMD high. The corners are CornerRadiusAll."
                                       },
                                       {
-                                          "name":  "TreeHintCoverOpacity",
-                                          "type":  "Double",
-                                          "raw":  "0.3",
-                                          "css":  "0.3",
-                                          "note":  ""
+                                          "name":  "ExpanderIndent",
+                                          "type":  "Int32",
+                                          "raw":  "4",
+                                          "css":  "4",
+                                          "note":  "The indentation of the toggle of an ExpanderIndented in a group of the inspector. It is an int, as the property."
                                       },
                                       {
-                                          "name":  "RowContentMargin",
-                                          "type":  "Thickness",
-                                          "raw":  "0,0,4,0",
-                                          "css":  "0 4px 0 0",
-                                          "note":  "The last icon of a row ends SpacingIcons before the end of the row."
+                                          "name":  "TreeEntryGap",
+                                          "type":  "StaticResource",
+                                          "raw":  "SpacingItem",
+                                          "css":  "var(--SpacingItem)",
+                                          "note":  "An alias of SpacingItem between two entries of the tree. Each entry takes half of the gap above and below its box."
                                       },
                                       {
-                                          "name":  "RowNamePadding",
-                                          "type":  "Thickness",
-                                          "raw":  "4,0,6,0",
-                                          "css":  "0 6px 0 4px",
-                                          "note":  "A name after the icon cell: SpacingSM before the text, so the text starts the same distance after every icon."
-                                      },
-                                      {
-                                          "name":  "RowNameBoxPadding",
-                                          "type":  "Thickness",
-                                          "raw":  "0,0,6,0",
-                                          "css":  "0 6px 0 0",
-                                          "note":  "A name box after the icon cell: the box has its own SpacingSM before the text."
-                                      },
-                                      {
-                                          "name":  "ListTreeIndent",
-                                          "type":  "Double",
-                                          "raw":  "16",
-                                          "css":  "16px",
-                                          "note":  "The new list tree. A row is ControlHeightMD high. The corners are CornerRadiusAll."
-                                      },
-                                      {
-                                          "name":  "ListTreeMargin",
+                                          "name":  "TreeMargin",
                                           "type":  "Thickness",
                                           "raw":  "8,8,0,8",
                                           "css":  "8px 0 8px 8px",
-                                          "note":  "The space around the rows: SpacingMD at the left, top and bottom. The scroll bar gutter is at the right."
+                                          "note":  "The space around the entries: SpacingMD at the left, top and bottom. The scroll bar gutter is at the right."
                                       },
                                       {
-                                          "name":  "ListTreeToolbarPadding",
-                                          "type":  "Thickness",
-                                          "raw":  "4",
-                                          "css":  "4px",
-                                          "note":  "The space inside the toolbar: SpacingSM."
-                                      },
-                                      {
-                                          "name":  "ListTreeToolbarPaddingSides",
-                                          "type":  "Thickness",
-                                          "raw":  "4,0",
-                                          "css":  "0 4px",
-                                          "note":  "The space at the two sides of the toolbar of the tree. The toolbar is one row of ControlHeightMD."
-                                      },
-                                      {
-                                          "name":  "ListTreeDropOutlineThickness",
+                                          "name":  "TreeDropOutlineThickness",
                                           "type":  "Double",
                                           "raw":  "1.5",
                                           "css":  "1.5px",
                                           "note":  "The outline of the current drop target, inside the card at its edge."
                                       },
                                       {
-                                          "name":  "ListTreeToggleSize",
-                                          "type":  "StaticResource",
-                                          "raw":  "ControlHeightXS",
-                                          "css":  "var(--ControlHeightXS)",
-                                          "note":  "The size and the gap are aliases of ControlHeightXS and SpacingIcons. A test keeps the column width in step."
-                                      },
-                                      {
-                                          "name":  "ListTreeToggleGap",
-                                          "type":  "StaticResource",
-                                          "raw":  "SpacingIcons",
-                                          "css":  "var(--SpacingIcons)",
-                                          "note":  ""
-                                      },
-                                      {
-                                          "name":  "ListTreeToggleColumnWidth",
-                                          "type":  "Double",
-                                          "raw":  "32",
-                                          "css":  "32px",
-                                          "note":  ""
-                                      },
-                                      {
-                                          "name":  "DragScrollEdge",
-                                          "type":  "Double",
-                                          "raw":  "28",
-                                          "css":  "28px",
-                                          "note":  "The height of the zone at the top and the bottom edge that scrolls the view."
-                                      },
-                                      {
-                                          "name":  "DragScrollStep",
-                                          "type":  "Double",
-                                          "raw":  "18",
-                                          "css":  "18px",
-                                          "note":  "The largest scroll of one step of the timer."
-                                      },
-                                      {
                                           "name":  "CursorFrameThickness",
                                           "type":  "Thickness",
                                           "raw":  "2",
                                           "css":  "2px",
-                                          "note":  "The accent frame around the rows of the tree during a grab."
-                                      },
-                                      {
-                                          "name":  "OpacityDisabled",
-                                          "type":  "Double",
-                                          "raw":  "0.5",
-                                          "css":  "0.5",
-                                          "note":  "A disabled control."
-                                      },
-                                      {
-                                          "name":  "OpacityFlash",
-                                          "type":  "Double",
-                                          "raw":  "0.55",
-                                          "css":  "0.55",
-                                          "note":  "The accent colour over a row at the start of its flash after a drop."
-                                      },
-                                      {
-                                          "name":  "OpacityIconIdle",
-                                          "type":  "Double",
-                                          "raw":  "0.6",
-                                          "css":  "0.6",
-                                          "note":  "An icon has one of two opacities. OpacityIconIdle: a quiet icon. An icon only control that is not under the pointer and not on, a chevron, the arrow of a menu row, the icon before a name. OpacityIconAction: the icon of a raised button, of a button of a field and of a drag handle. A flat button rests at OpacityIconIdle."
-                                      },
-                                      {
-                                          "name":  "OpacityIconAction",
-                                          "type":  "Double",
-                                          "raw":  "0.9",
-                                          "css":  "0.9",
-                                          "note":  ""
-                                      },
-                                      {
-                                          "name":  "OpacityIconLow",
-                                          "type":  "Double",
-                                          "raw":  "0.25",
-                                          "css":  "0.25",
-                                          "note":  "OpacityIconLow: a grip that shows only a hint, the resize grip of a list."
+                                          "note":  "The accent frame around the entries of the tree during a grab."
                                       },
                                       {
                                           "name":  "KeyCapBorderThickness",
@@ -1645,25 +1477,11 @@ window.CMIX_TOKENS = {
                                           "note":  ""
                                       },
                                       {
-                                          "name":  "HintStripHeight",
-                                          "type":  "Double",
-                                          "raw":  "22",
-                                          "css":  "22px",
-                                          "note":  "A hint strip (KeyHintStrip): its height, the space at its two sides (SpacingMD), and the space between two hints."
-                                      },
-                                      {
                                           "name":  "HintStripPadding",
                                           "type":  "Thickness",
                                           "raw":  "8,0",
                                           "css":  "0 8px",
-                                          "note":  ""
-                                      },
-                                      {
-                                          "name":  "HintStripSpacing",
-                                          "type":  "Double",
-                                          "raw":  "12",
-                                          "css":  "12px",
-                                          "note":  ""
+                                          "note":  "A hint strip (KeyHintStrip): the space at its two sides (SpacingMD)."
                                       }
                                   ]
                    },
@@ -1673,25 +1491,32 @@ window.CMIX_TOKENS = {
                        "source":  "CMiX.UI/Themes/Tokens/Typography.axaml",
                        "tokens":  [
                                       {
-                                          "name":  "DefaultFontSize",
-                                          "type":  "Double",
-                                          "raw":  "10",
-                                          "css":  "10px",
-                                          "note":  ""
-                                      },
-                                      {
                                           "name":  "FontFamilyMono",
                                           "type":  "FontFamily",
                                           "raw":  "Cascadia Mono,Consolas,Menlo,monospace",
                                           "css":  "Cascadia Mono,Consolas,Menlo,monospace",
                                           "note":  "The font of a shortcut and of a command name in a tooltip."
+                                      },
+                                      {
+                                          "name":  "FontSizeMD",
+                                          "type":  "Double",
+                                          "raw":  "12",
+                                          "css":  "12px",
+                                          "note":  "The size of the text: about half an entry of ControlHeightMD, rounded."
+                                      },
+                                      {
+                                          "name":  "FontSizeXS",
+                                          "type":  "Double",
+                                          "raw":  "9",
+                                          "css":  "9px",
+                                          "note":  "The size of the count on the icon of a badge or a group."
                                       }
                                   ]
                    },
                    {
                        "id":  "0.5",
                        "name":  "Motion",
-                       "source":  "CMiX.UI/Themes/Motion.cs",
+                       "source":  "CMiX.UI/Themes/ThemeMotion.cs",
                        "tokens":  [
                                       {
                                           "name":  "MotionDuration",
@@ -1713,6 +1538,265 @@ window.CMIX_TOKENS = {
                                           "raw":  "CubicEaseOut",
                                           "css":  "cubic-bezier(0.215, 0.61, 0.355, 1)",
                                           "note":  "Motion.Easing"
+                                      }
+                                  ]
+                   },
+                   {
+                       "id":  "0.6",
+                       "name":  "Opacity",
+                       "source":  "CMiX.UI/Themes/Tokens/Opacity.axaml",
+                       "tokens":  [
+                                      {
+                                          "name":  "OpacityDisabled",
+                                          "type":  "Double",
+                                          "raw":  "0.5",
+                                          "css":  "0.5",
+                                          "note":  "A disabled control."
+                                      },
+                                      {
+                                          "name":  "OpacityPlaceholder",
+                                          "type":  "Double",
+                                          "raw":  "0.5",
+                                          "css":  "0.5",
+                                          "note":  "The text that shows while a box or a panel is empty."
+                                      },
+                                      {
+                                          "name":  "OpacityShadow",
+                                          "type":  "Double",
+                                          "raw":  "0.5",
+                                          "css":  "0.5",
+                                          "note":  "The drop shadow of a window."
+                                      },
+                                      {
+                                          "name":  "OpacityTextShadow",
+                                          "type":  "Double",
+                                          "raw":  "0.5",
+                                          "css":  "0.5",
+                                          "note":  "The shadow under the text of the UI (EffectTextShadow)."
+                                      },
+                                      {
+                                          "name":  "OpacityDimmed",
+                                          "type":  "Double",
+                                          "raw":  "0.5",
+                                          "css":  "0.5",
+                                          "note":  "A part that the user sees but does not work on now: the header of a group in which no item is enabled, a curve that the editor shows but does not edit."
+                                      },
+                                      {
+                                          "name":  "OpacityFlash",
+                                          "type":  "Double",
+                                          "raw":  "0.55",
+                                          "css":  "0.55",
+                                          "note":  "The accent colour over an entry at the start of its flash after a drop."
+                                      },
+                                      {
+                                          "name":  "OpacityIconIdle",
+                                          "type":  "Double",
+                                          "raw":  "0.6",
+                                          "css":  "0.6",
+                                          "note":  "An icon has one of two opacities. OpacityIconIdle: a quiet icon. An icon only control that is not under the pointer and not on, a chevron, the arrow of a menu entry, the icon before a name. OpacityIconAction: the icon of a raised button, of a button of a field and of a drag handle. A flat button rests at OpacityIconIdle."
+                                      },
+                                      {
+                                          "name":  "OpacityIconAction",
+                                          "type":  "Double",
+                                          "raw":  "0.9",
+                                          "css":  "0.9",
+                                          "note":  ""
+                                      },
+                                      {
+                                          "name":  "OpacityIconLow",
+                                          "type":  "Double",
+                                          "raw":  "0.25",
+                                          "css":  "0.25",
+                                          "note":  "OpacityIconLow: a grip that shows only a hint, the resize grip of a list."
+                                      },
+                                      {
+                                          "name":  "OpacityTreeDim",
+                                          "type":  "Double",
+                                          "raw":  "0.6",
+                                          "css":  "0.6",
+                                          "note":  "The cover of an entry of the tree that can not take a drag, and the half cover of a collapsed entry with a target deeper."
+                                      },
+                                      {
+                                          "name":  "OpacityTreeHintCover",
+                                          "type":  "Double",
+                                          "raw":  "0.3",
+                                          "css":  "0.3",
+                                          "note":  ""
+                                      }
+                                  ]
+                   },
+                   {
+                       "id":  "0.7",
+                       "name":  "Hover",
+                       "source":  "CMiX.UI/Themes/ThemeBrushes.cs",
+                       "tokens":  [
+                                      {
+                                          "name":  "SurfaceRaisedHover",
+                                          "type":  "Derived",
+                                          "raw":  "HoverRules.Fill(SurfaceRaised)",
+                                          "css":  "hsl(from var(--SurfaceRaised) h min(100, s * 1.15) min(100, l * 1.2))",
+                                          "note":  "ThemeBrushes"
+                                      },
+                                      {
+                                          "name":  "SurfaceRaisedHoverBrush",
+                                          "type":  "Derived",
+                                          "raw":  "SurfaceRaisedHover",
+                                          "css":  "var(--SurfaceRaisedHover)",
+                                          "note":  "ThemeBrushes"
+                                      },
+                                      {
+                                          "name":  "SurfaceRaisedPressed",
+                                          "type":  "Derived",
+                                          "raw":  "HoverRules.Pressed(SurfaceRaised)",
+                                          "css":  "hsl(from var(--SurfaceRaised) h min(100, s * 1.15) min(100, l * 0.85))",
+                                          "note":  "ThemeBrushes"
+                                      },
+                                      {
+                                          "name":  "SurfaceRaisedPressedBrush",
+                                          "type":  "Derived",
+                                          "raw":  "SurfaceRaisedPressed",
+                                          "css":  "var(--SurfaceRaisedPressed)",
+                                          "note":  "ThemeBrushes"
+                                      },
+                                      {
+                                          "name":  "SurfaceInputHover",
+                                          "type":  "Derived",
+                                          "raw":  "HoverRules.Fill(SurfaceInput)",
+                                          "css":  "hsl(from var(--SurfaceInput) h min(100, s * 1.15) min(100, l * 1.2))",
+                                          "note":  "ThemeBrushes"
+                                      },
+                                      {
+                                          "name":  "SurfaceInputHoverBrush",
+                                          "type":  "Derived",
+                                          "raw":  "SurfaceInputHover",
+                                          "css":  "var(--SurfaceInputHover)",
+                                          "note":  "ThemeBrushes"
+                                      },
+                                      {
+                                          "name":  "SurfaceInputPressed",
+                                          "type":  "Derived",
+                                          "raw":  "HoverRules.Pressed(SurfaceInput)",
+                                          "css":  "hsl(from var(--SurfaceInput) h min(100, s * 1.15) min(100, l * 0.85))",
+                                          "note":  "ThemeBrushes"
+                                      },
+                                      {
+                                          "name":  "SurfaceInputPressedBrush",
+                                          "type":  "Derived",
+                                          "raw":  "SurfaceInputPressed",
+                                          "css":  "var(--SurfaceInputPressed)",
+                                          "note":  "ThemeBrushes"
+                                      },
+                                      {
+                                          "name":  "AccentHover",
+                                          "type":  "Derived",
+                                          "raw":  "HoverRules.Fill(Accent)",
+                                          "css":  "hsl(from var(--Accent) h min(100, s * 1.15) min(100, l * 1.2))",
+                                          "note":  "ThemeBrushes"
+                                      },
+                                      {
+                                          "name":  "AccentHoverBrush",
+                                          "type":  "Derived",
+                                          "raw":  "AccentHover",
+                                          "css":  "var(--AccentHover)",
+                                          "note":  "ThemeBrushes"
+                                      },
+                                      {
+                                          "name":  "AccentPressed",
+                                          "type":  "Derived",
+                                          "raw":  "HoverRules.Pressed(Accent)",
+                                          "css":  "hsl(from var(--Accent) h min(100, s * 1.15) min(100, l * 0.85))",
+                                          "note":  "ThemeBrushes"
+                                      },
+                                      {
+                                          "name":  "AccentPressedBrush",
+                                          "type":  "Derived",
+                                          "raw":  "AccentPressed",
+                                          "css":  "var(--AccentPressed)",
+                                          "note":  "ThemeBrushes"
+                                      },
+                                      {
+                                          "name":  "SliderFillHover",
+                                          "type":  "Derived",
+                                          "raw":  "HoverRules.Fill(SliderFill)",
+                                          "css":  "hsl(from var(--SliderFill) h min(100, s * 1.15) min(100, l * 1.2))",
+                                          "note":  "ThemeBrushes"
+                                      },
+                                      {
+                                          "name":  "SliderFillHoverBrush",
+                                          "type":  "Derived",
+                                          "raw":  "SliderFillHover",
+                                          "css":  "var(--SliderFillHover)",
+                                          "note":  "ThemeBrushes"
+                                      },
+                                      {
+                                          "name":  "SliderFillPressed",
+                                          "type":  "Derived",
+                                          "raw":  "HoverRules.Pressed(SliderFill)",
+                                          "css":  "hsl(from var(--SliderFill) h min(100, s * 1.15) min(100, l * 0.85))",
+                                          "note":  "ThemeBrushes"
+                                      },
+                                      {
+                                          "name":  "SliderFillPressedBrush",
+                                          "type":  "Derived",
+                                          "raw":  "SliderFillPressed",
+                                          "css":  "var(--SliderFillPressed)",
+                                          "note":  "ThemeBrushes"
+                                      },
+                                      {
+                                          "name":  "OutlineWidgetHover",
+                                          "type":  "Derived",
+                                          "raw":  "HoverRules.Outline(OutlineWidget)",
+                                          "css":  "hsl(from var(--OutlineWidget) h min(100, s * 1.15) min(100, l * 1.15))",
+                                          "note":  "ThemeBrushes"
+                                      },
+                                      {
+                                          "name":  "OutlineWidgetHoverBrush",
+                                          "type":  "Derived",
+                                          "raw":  "OutlineWidgetHover",
+                                          "css":  "var(--OutlineWidgetHover)",
+                                          "note":  "ThemeBrushes"
+                                      },
+                                      {
+                                          "name":  "OutlineInputHover",
+                                          "type":  "Derived",
+                                          "raw":  "HoverRules.Outline(OutlineInput)",
+                                          "css":  "hsl(from var(--OutlineInput) h min(100, s * 1.15) min(100, l * 1.15))",
+                                          "note":  "ThemeBrushes"
+                                      },
+                                      {
+                                          "name":  "OutlineInputHoverBrush",
+                                          "type":  "Derived",
+                                          "raw":  "OutlineInputHover",
+                                          "css":  "var(--OutlineInputHover)",
+                                          "note":  "ThemeBrushes"
+                                      },
+                                      {
+                                          "name":  "TextHover",
+                                          "type":  "Derived",
+                                          "raw":  "HoverRules.Text(Text)",
+                                          "css":  "hsl(from var(--Text) h min(100, s * 1.15) min(100, l * 1.25))",
+                                          "note":  "ThemeBrushes"
+                                      },
+                                      {
+                                          "name":  "TextHoverBrush",
+                                          "type":  "Derived",
+                                          "raw":  "TextHover",
+                                          "css":  "var(--TextHover)",
+                                          "note":  "ThemeBrushes"
+                                      },
+                                      {
+                                          "name":  "ModulatorHighlight",
+                                          "type":  "Derived",
+                                          "raw":  "HoverRules.Fill(Modulator)",
+                                          "css":  "hsl(from var(--Modulator) h min(100, s * 1.15) min(100, l * 1.2))",
+                                          "note":  "ThemeBrushes"
+                                      },
+                                      {
+                                          "name":  "ModulatorHighlightBrush",
+                                          "type":  "Derived",
+                                          "raw":  "ModulatorHighlight",
+                                          "css":  "var(--ModulatorHighlight)",
+                                          "note":  "ThemeBrushes"
                                       }
                                   ]
                    }

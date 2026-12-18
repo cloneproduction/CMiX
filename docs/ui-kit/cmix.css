@@ -10,9 +10,82 @@
 
 :root {
     /* CheckerboardBrush of Brushes.axaml. The generator does not read a DrawingBrush. */
-    --CheckerboardBrush: conic-gradient(var(--Grey300) 25%, var(--Grey100) 0 50%, var(--Grey300) 0 75%, var(--Grey100) 0) 0 0 / 16px 16px;
+    --CheckerboardBrush: conic-gradient(var(--CheckerLight) 25%, var(--CheckerDark) 0 50%, var(--CheckerLight) 0 75%, var(--CheckerDark) 0) 0 0 / 16px 16px;
     /* The application sets no font. Avalonia uses the font of the system. */
     --FontFamilyDefault: "Segoe UI", system-ui, sans-serif;
+}
+
+/* The old names of the kit. Each one takes the token that CMiX uses today in the same place. */
+:root {
+    --Grey100Brush: var(--SurfaceWindowBrush);
+    --Grey200: var(--SurfacePanel);
+    --Grey200Brush: var(--SurfacePanelBrush);
+    --Grey300Brush: var(--SurfaceCardBrush);
+    --Grey400Brush: var(--OutlineWidgetBrush);
+    --Grey500Brush: var(--SeparatorBrush);
+    --Grey600Brush: var(--SeparatorBrush);
+    --Grey700Brush: var(--OutlineHoverBrush);
+    --Grey800: var(--IconMuted);
+    --Grey900Brush: var(--TextMutedBrush);
+    --StateIdleBrush: var(--SurfaceRaisedBrush);
+    --StateHoverBrush: var(--SurfaceRaisedHoverBrush);
+    --StatePressedBrush: var(--SurfaceRaisedPressedBrush);
+    --StateOnHoverBrush: var(--SurfaceOnBrush);
+    --AccentInactiveBrush: var(--SurfaceOnBrush);
+    --AccentHighlightBrush: var(--AccentHoverBrush);
+    --AccentPrimary: var(--Accent);
+    --PopupBackgroundBrush: var(--SurfacePopupBrush);
+    --PopupCardDangerBrush: var(--StatusDangerBrush);
+    --PopupCardWarningBrush: var(--StatusWarningBrush);
+    --PopupCardPadding: var(--PaddingSection);
+    --ShortcutTextBrush: var(--TextMutedBrush);
+    --HintStripTextBrush: var(--TextMutedBrush);
+    --HintStripBackgroundBrush: var(--SurfacePanelBrush);
+    --HintStripSpacing: var(--SpacingLG);
+    --KeyCapBorderBrush: var(--OutlineWidgetBrush);
+    --TreeTextRestBrush: var(--TextQuietBrush);
+    --PanelSideBackgroundBrush: var(--SurfaceSideBrush);
+    --PanelSideOutlineBrush: var(--OutlinePanelBrush);
+    --PanelSideOutlineThickness: var(--OutlineThickness);
+    --PanelBackgroundLevel1Brush: var(--SurfaceCardBrush);
+    --PanelBackgroundLevel2Brush: var(--SurfaceRaisedBrush);
+    --PanelBackgroundLevel3Brush: var(--SurfaceRaisedHoverBrush);
+    --ListTreeBackgroundBrush: var(--SurfacePanelBrush);
+    --ListTreeToolbarBackgroundBrush: var(--SurfaceToolbarBrush);
+    --ListTreeCardDropTargetBrush: var(--TreeCardDropTargetBrush);
+    --ListTreeRowDraggedBrush: var(--TreeEntryDraggedBrush);
+    --ListTreeRowDimmedBandBrush: var(--TreeEntryDimmedBandBrush);
+    --ListTreeRowCursorFrameBrush: var(--OutlineActiveBrush);
+    --ListTreeIconDimmedBrush: var(--IconMutedBrush);
+    --ListTreeIndent: var(--TreeIndent);
+    --ListTreeMargin: var(--TreeMargin);
+    --ListTreeDropOutlineThickness: var(--TreeDropOutlineThickness);
+    --ListTreeToolbarPadding: var(--PaddingTight);
+    --ListTreeToolbarPaddingSides: var(--PaddingContent);
+    --RowHoverBrush: var(--EntryHoverBrush);
+    --RowRestBandBrush: var(--EntryRestBandBrush);
+    --RowSelectedBrush: var(--EntrySelectedBrush);
+    --RowSelectedHoverBrush: var(--EntrySelectedHoverBrush);
+    --RowContentMargin: var(--GapEndSM);
+    --RowNamePadding: var(--PaddingContent);
+    --RowNameBoxPadding: var(--PaddingContent);
+    --TreeRowHeight: var(--ControlHeightXS);
+    --TreeRowSpacing: var(--SpacingIcons);
+    --BadgeCountFontSize: var(--FontSizeXS);
+    --CornerRadiusPanelSide: var(--CornerRadiusAll);
+    --CornerRadiusTop: var(--CornerRadiusAll) var(--CornerRadiusAll) 0 0;
+    --CornerRadiusBottom: 0 0 var(--CornerRadiusAll) var(--CornerRadiusAll);
+    --CornerRadiusLeft: var(--CornerRadiusAll) 0 0 var(--CornerRadiusAll);
+    --CornerRadiusRight: 0 var(--CornerRadiusAll) var(--CornerRadiusAll) 0;
+    --GapStartLG: 0 0 0 var(--SpacingLG);
+    --GapStartControl: 0 0 0 var(--ControlHeightMD);
+    --GapEndControl: 0 var(--ControlHeightMD) 0 0;
+    --SpacingXXS: var(--SpacingItem);
+    /* No token in CMiX. */
+    --ControlHeightXL: 28px;
+    --HintStripHeight: 22px;
+    --ListResizeHandleHeight: 12px;
+    --SplitterColumnOverlap: 0 -2px;
 }
 
 /* TopLevel.axaml and TextBlock.axaml: the text of the whole UI. */
@@ -361,15 +434,16 @@
         height: var(--ControlHeightMD);
         overflow: hidden;
         border-radius: var(--Position, var(--CornerRadiusAll));
-        --Decrease: var(--AccentInactiveBrush);
-        --Increase: var(--StateIdleBrush);
+        --Decrease: var(--SliderFillBrush);
+        --Increase: var(--SurfaceInputBrush);
         background: linear-gradient(to right, var(--Decrease) calc(var(--Fraction, 0) * 100%), var(--Increase) 0);
+        box-shadow: inset 0 0 0 var(--OutlineThickness) var(--OutlineInputBrush);
         white-space: nowrap;
 
         .sliderName { padding: var(--PaddingControl); pointer-events: none; }
         .textDisplay { padding: var(--PaddingControl); pointer-events: none; }
-        &:hover, &.pointerover { --Decrease: var(--AccentBrush); --Increase: var(--StateHoverBrush); }
-        &:active, &.pressed { --Increase: var(--StatePressedBrush); }
+        &:hover, &.pointerover { --Decrease: var(--SliderFillHoverBrush); --Increase: var(--SurfaceInputHoverBrush); box-shadow: inset 0 0 0 var(--OutlineThickness) var(--OutlineInputHoverBrush); }
+        &:active, &.pressed { --Decrease: var(--SliderFillPressedBrush); --Increase: var(--SurfaceInputPressedBrush); }
 
         .NumericInput { display: none; position: absolute; inset: 0; height: auto; }
         &.editing {

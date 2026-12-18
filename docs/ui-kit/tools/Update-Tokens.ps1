@@ -107,7 +107,7 @@ function Read-Dictionary([string]$file) {
 }
 
 function Read-Motion {
-    $text = [IO.File]::ReadAllText((Join-Path $themes 'Motion.cs'))
+    $text = [IO.File]::ReadAllText((Join-Path $themes 'ThemeMotion.cs'))
     $tokens = New-Object System.Collections.ArrayList
     foreach ($m in [regex]::Matches($text, '(\w+)\s*=\s*TimeSpan\.FromMilliseconds\((\d+)\)')) {
         [void]$tokens.Add([ordered]@{
@@ -123,8 +123,42 @@ function Read-Motion {
             })
     }
     else {
-        [void]$skipped.Add([ordered]@{ name = 'MotionEasing'; type = 'Easing'; source = 'Motion.cs' })
+        [void]$skipped.Add([ordered]@{ name = 'MotionEasing'; type = 'Easing'; source = 'ThemeMotion.cs' })
     }
+    return , $tokens
+}
+
+# The roles of ThemeBrushes.cs, for example "SurfaceRaised" of FillRoles.
+function Read-Roles([string]$text, [string]$array) {
+    $m = [regex]::Match($text, $array + '\s*=\s*\{([^}]*)\}')
+    return [regex]::Matches($m.Groups[1].Value, '"(\w+)"') | ForEach-Object { $_.Groups[1].Value }
+}
+
+# The lightness factor of one rule of HoverRules.cs, for example 1.2 of Fill.
+function Read-Lightness([string]$text, [string]$rule) {
+    return [regex]::Match($text, $rule + '\(Color rest\)\s*=>\s*Lighten\(rest,\s*SaturationGain,\s*([\d.]+)\)').Groups[1].Value
+}
+
+# The hover, pressed and highlight colors that ThemeBrushes writes in code, with the rules of HoverRules.
+function Read-Derived {
+    $brushes = [IO.File]::ReadAllText((Join-Path $themes 'ThemeBrushes.cs'))
+    $rules = [IO.File]::ReadAllText((Join-Path $repo 'CMiX.UI\ColorMath\HoverRules.cs'))
+    $saturation = [regex]::Match($rules, 'SaturationGain\s*=\s*([\d.]+)').Groups[1].Value
+    $tokens = New-Object System.Collections.ArrayList
+    $add = {
+        param($role, $key, $rule)
+        $lightness = Read-Lightness $rules $rule
+        $css = 'hsl(from var(--' + $role + ') h min(100, s * ' + $saturation + ') min(100, l * ' + $lightness + '))'
+        [void]$tokens.Add([ordered]@{ name = $key; type = 'Derived'; raw = 'HoverRules.' + $rule + '(' + $role + ')'; css = $css; note = 'ThemeBrushes' })
+        [void]$tokens.Add([ordered]@{ name = $key + 'Brush'; type = 'Derived'; raw = $key; css = 'var(--' + $key + ')'; note = 'ThemeBrushes' })
+    }
+    foreach ($role in (Read-Roles $brushes 'FillRoles')) {
+        & $add $role ($role + 'Hover') 'Fill'
+        & $add $role ($role + 'Pressed') 'Pressed'
+    }
+    foreach ($role in (Read-Roles $brushes 'OutlineRoles')) { & $add $role ($role + 'Hover') 'Outline' }
+    & $add 'Text' 'TextHover' 'Text'
+    foreach ($role in (Read-Roles $brushes 'HighlightRoles')) { & $add $role ($role + 'Highlight') 'Fill' }
     return , $tokens
 }
 
@@ -133,7 +167,9 @@ $groups = @(
     [ordered]@{ id = '0.2'; name = 'Brushes'; source = 'CMiX.UI/Themes/Tokens/Brushes.axaml'; tokens = (Read-Dictionary 'Tokens\Brushes.axaml') },
     [ordered]@{ id = '0.3'; name = 'Geometry'; source = 'CMiX.UI/Themes/Tokens/Geometry.axaml'; tokens = (Read-Dictionary 'Tokens\Geometry.axaml') },
     [ordered]@{ id = '0.4'; name = 'Typography'; source = 'CMiX.UI/Themes/Tokens/Typography.axaml'; tokens = (Read-Dictionary 'Tokens\Typography.axaml') },
-    [ordered]@{ id = '0.5'; name = 'Motion'; source = 'CMiX.UI/Themes/Motion.cs'; tokens = (Read-Motion) }
+    [ordered]@{ id = '0.5'; name = 'Motion'; source = 'CMiX.UI/Themes/ThemeMotion.cs'; tokens = (Read-Motion) },
+    [ordered]@{ id = '0.6'; name = 'Opacity'; source = 'CMiX.UI/Themes/Tokens/Opacity.axaml'; tokens = (Read-Dictionary 'Tokens\Opacity.axaml') },
+    [ordered]@{ id = '0.7'; name = 'Hover'; source = 'CMiX.UI/Themes/ThemeBrushes.cs'; tokens = (Read-Derived) }
 )
 
 $css = New-Object System.Text.StringBuilder
