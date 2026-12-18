@@ -10,7 +10,7 @@ namespace CMiX.Core.Modulation.Modulators
 {
     // A modulator on the beat with a list of values. The user adds, removes and moves the BeatSteps
     // of the StepManager. The current step moves on at the middle of each beat and starts again at a Resync.
-    public class BeatStepModulator : BeatTimedModulatorBase
+    public class BeatStepModulator : TimedModulatorBase
     {
         public BeatStepModulator(PartFactory parts, MasterBeat masterBeat, TransactionManager transactions)
             : base(parts, masterBeat, transactions)

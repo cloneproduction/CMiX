@@ -7,7 +7,7 @@ using CMiX.Core.Tempo;
 
 namespace CMiX.Core.Modulation.Modulators
 {
-    // The model part that the modulators of BeatTimedModulatorBase share. The JSON keys are fixed.
+    // The model part that the modulators of TimedModulatorBase share. The JSON keys are fixed.
     public abstract record BeatTimedModulatorModelBase : ItemModel
     {
         public EasingModel Easing { get; set; } = new();
