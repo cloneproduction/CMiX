@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 using System;
+using System.Collections.Generic;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
@@ -10,14 +11,34 @@ using Avalonia.Input;
 using Avalonia.Media;
 using CMiX.UI.Controls.Curves;
 using CMiX.UI.Controls.Graphs;
+using CMiX.UI.Drag;
+using CMiX.UI.KeyHints;
 using CMiX.UI.Themes;
+using CMiX.UI.Values;
+using CMiX.UI.Wheel;
 
 namespace CMiX.UI.Controls.Steps
 {
     // Shows the values of the steps as bars in a graph, with the look of a slider for each bar.
     // The control draws the bands, the bars and the outline in Render, with Y up.
-    public class EditorSteps : TemplatedControl
+    public class EditorSteps : TemplatedControl, IDragTarget
     {
+        private const double Minimum = 0;
+        private const double Maximum = 1;
+        private const string AltDrag = "Alt+Drag";
+
+        // The editor shows the actions on a bar. A drag shows its modifiers and the cancel.
+        private static readonly IReadOnlyList<KeyHint> IdleHints = new[]
+        {
+            new KeyHint(ValueKeyHints.Drag, "change"),
+            new KeyHint(AltDrag, "paint") { Modifiers = KeyModifiers.Alt },
+            new KeyHint(ValueKeyHints.Click, "select"),
+            new KeyHint(ValueKeyHints.CtrlWheel, "step") { Modifiers = KeyModifiers.Control },
+            ValueKeyHints.Menu,
+        };
+
+        private static readonly IReadOnlyList<KeyHint> DragHints = new[] { ValueKeyHints.Fine, ValueKeyHints.Snap, ValueKeyHints.Cancel };
+
         private const string LineThicknessKey = "OutlineStrokeThickness";
         private const string FillBrushKey = "SliderFillBrush";
         private const string FillHoverBrushKey = "SliderFillHoverBrush";
@@ -30,6 +51,10 @@ namespace CMiX.UI.Controls.Steps
         private StepsEdit? _subscribed;
         private int _hoveredIndex = -1;
         private int _pressedIndex = -1;
+        private readonly DragRun _run = new();
+        private DragGesture? _gesture;
+        // The bar of the last press. It stays after the drag ends, for the click and the cancel.
+        private int _dragIndex = -1;
 
         static EditorSteps()
         {
@@ -41,6 +66,7 @@ namespace CMiX.UI.Controls.Steps
         public EditorSteps()
         {
             SetCurrentValue(StepsProperty, new StepsEdit());
+            ShowKeyHints();
         }
 
         public static readonly StyledProperty<StepsEdit?> StepsProperty =
@@ -139,6 +165,89 @@ namespace CMiX.UI.Controls.Steps
         {
             base.OnPointerExited(e);
             HoveredIndex = -1;
+        }
+
+        private void ShowKeyHints()
+        {
+            if (_gesture != null)
+            {
+                KeyHintSource.SetHints(this, DragHints);
+                return;
+            }
+
+            KeyHintSource.SetHints(this, IdleHints);
+        }
+
+        // A left press on a bar starts a drag of that bar only, as a slider: the value does not jump to the press.
+        protected override void OnPointerPressed(PointerPressedEventArgs e)
+        {
+            base.OnPointerPressed(e);
+            var steps = Steps;
+            if (e.Handled || steps == null || !e.GetCurrentPoint(this).Properties.IsLeftButtonPressed)
+                return;
+
+            var index = ColumnAt(e.GetPosition(this).X);
+            if (index < 0)
+                return;
+
+            e.Handled = true;
+            _gesture?.CommitMode();
+            _dragIndex = index;
+            PressedIndex = index;
+            _run.Begin(steps.Values[index]);
+            _gesture = DragGesture.Start(this, this, this, e);
+            ShowKeyHints();
+        }
+
+        // A move up raises the value. The full height of the graph is the full range.
+        void IDragTarget.DragBy(global::Avalonia.Vector delta, KeyModifiers modifiers)
+        {
+            var steps = Steps;
+            var height = GraphBox().Height;
+            if (steps == null || height <= 0)
+                return;
+
+            steps.SetValue(_dragIndex, (float)_run.MoveAlong(-delta.Y, height, Minimum, Maximum, modifiers));
+        }
+
+        void IDragTarget.Click() => Steps?.Select(_dragIndex);
+
+        void IDragTarget.Restore() => Steps?.SetValue(_dragIndex, (float)_run.Restore());
+
+        // After a drag the cursor goes on the top of the fill of the bar, inside the graph.
+        Point IDragTarget.CursorHome()
+        {
+            var steps = Steps;
+            var box = GraphBox();
+            if (steps == null || _dragIndex < 0 || _dragIndex >= Count)
+                return box.Center;
+
+            var top = new Point(ColumnBox(_dragIndex).Center.X, box.Bottom - steps.Values[_dragIndex] * box.Height);
+            return DragStepRules.InsideTheTrack(top, box);
+        }
+
+        void IDragTarget.DragEnded()
+        {
+            _gesture = null;
+            PressedIndex = -1;
+            ShowKeyHints();
+        }
+
+        // Ctrl and the wheel step the value of the bar under the pointer once per wheel event. A plain wheel goes on to the panel around.
+        protected override void OnPointerWheelChanged(PointerWheelEventArgs e)
+        {
+            base.OnPointerWheelChanged(e);
+            var steps = Steps;
+            if (steps == null || !WheelStepRules.IsStepFor(this, e))
+                return;
+
+            var index = ColumnAt(e.GetPosition(this).X);
+            if (index < 0)
+                return;
+
+            var step = WheelStepRules.SignedStep(e, (Maximum - Minimum) / WheelStepRules.WheelStepsPerRange);
+            steps.SetValue(index, (float)Math.Clamp(steps.Values[index] + step, Minimum, Maximum));
+            e.Handled = true;
         }
 
         // The graph takes the width it gets and the height of the Time axis of the curve editor, for every count of steps.

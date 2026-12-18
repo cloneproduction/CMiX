@@ -6,19 +6,24 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
+using Avalonia.Input;
 using Avalonia.Media;
 using Avalonia.Threading;
 using CMiX.UI.Controls.Steps;
+using CMiX.UI.KeyHints;
 using CMiX.UI.Tests.Support;
+using CMiX.UI.Values;
 using Xunit;
 
 namespace CMiX.UI.Tests.Controls.Steps
 {
-    // The step graph: the aspect of the curve editor, one bar for each step, and the brushes of the hover, the press and the current step.
+    // The step graph: the aspect of the curve editor, one bar for each step, the brushes of the hover, the press and the current step,
+    // and the drag, the click and the wheel on a bar.
     public class EditorStepsTests
     {
         private const double EditorWidth = 320;
         private const int Precision = 6;
+        private const float Near = 0.001f;
 
         private sealed record Shown(Window Window, EditorSteps Editor);
 
@@ -172,6 +177,195 @@ namespace CMiX.UI.Tests.Controls.Steps
             var shown = Show(Ramp(16));
 
             Assert.All(Enumerable.Range(0, 16), index => Assert.Equal(Tokens.Color("SliderFillBrush"), ColorOf(shown.Editor.BarBrush(index))));
+        }
+
+        // Every bar at the same value.
+        private static StepsEdit Flat(float value)
+        {
+            var steps = new StepsEdit();
+            steps.Load(Enumerable.Repeat(value, StepsEdit.ValueCount).ToArray());
+            return steps;
+        }
+
+        // The place in the window at the middle of a column, at a part of the height from the bottom.
+        private static Point At(Shown shown, int index, double height)
+        {
+            var column = shown.Editor.ColumnBox(index);
+            var y = column.Bottom - height * column.Height;
+            return shown.Editor.TranslatePoint(new Point(column.Center.X, y), shown.Window)!.Value;
+        }
+
+        private static void Hold(Shown shown, Point at)
+        {
+            shown.Window.MouseMove(at);
+            shown.Window.MouseDown(at, MouseButton.Left);
+            Dispatcher.UIThread.RunJobs();
+        }
+
+        private static void MoveTo(Shown shown, Point to, RawInputModifiers modifiers)
+        {
+            shown.Window.MouseMove(to, RawInputModifiers.LeftMouseButton | modifiers);
+            Dispatcher.UIThread.RunJobs();
+        }
+
+        private static void MoveTo(Shown shown, Point to) => MoveTo(shown, to, RawInputModifiers.None);
+
+        private static void Release(Shown shown, Point at)
+        {
+            shown.Window.MouseUp(at, MouseButton.Left);
+            Dispatcher.UIThread.RunJobs();
+        }
+
+        private static string[] WordsOf(EditorSteps editor) => KeyHintSource.GetHints(editor)!.Select(hint => hint.Words).ToArray();
+
+        [AvaloniaFact]
+        public void Drag_UpByHalfTheHeight_AddsAHalfToThePressedBar()
+        {
+            var steps = Flat(0.25f);
+            var shown = Show(steps);
+
+            Hold(shown, At(shown, 3, 0.1));
+            Assert.Equal(0.25f, steps.Values[3], Near);
+            MoveTo(shown, At(shown, 3, 0.35));
+            MoveTo(shown, At(shown, 3, 0.6));
+            Assert.Equal(3, shown.Editor.PressedIndex);
+            Release(shown, At(shown, 3, 0.6));
+
+            Assert.Equal(0.75f, steps.Values[3], Near);
+            Assert.Equal(-1, shown.Editor.PressedIndex);
+        }
+
+        [AvaloniaFact]
+        public void Drag_WithShift_AddsATenthOfTheMove()
+        {
+            var steps = Flat(0.25f);
+            var shown = Show(steps);
+
+            Hold(shown, At(shown, 3, 0.1));
+            MoveTo(shown, At(shown, 3, 0.6), RawInputModifiers.Shift);
+            Release(shown, At(shown, 3, 0.6));
+
+            Assert.Equal(0.3f, steps.Values[3], Near);
+        }
+
+        [AvaloniaFact]
+        public void Drag_WithCtrl_SnapsToATenth()
+        {
+            var steps = Flat(0.25f);
+            var shown = Show(steps);
+
+            Hold(shown, At(shown, 3, 0.1));
+            MoveTo(shown, At(shown, 3, 0.22), RawInputModifiers.Control);
+            Release(shown, At(shown, 3, 0.22));
+
+            Assert.Equal(0.4f, steps.Values[3], Near);
+        }
+
+        [AvaloniaFact]
+        public void Drag_OverOtherBars_ChangesOnlyThePressedBar()
+        {
+            var steps = Flat(0.25f);
+            var shown = Show(steps);
+
+            Hold(shown, At(shown, 3, 0.1));
+            MoveTo(shown, At(shown, 5, 0.35));
+            MoveTo(shown, At(shown, 8, 0.6));
+            Release(shown, At(shown, 8, 0.6));
+
+            Assert.Equal(0.75f, steps.Values[3], Near);
+            Assert.All(Enumerable.Range(0, 16).Where(index => index != 3), index => Assert.Equal(0.25f, steps.Values[index]));
+        }
+
+        [AvaloniaFact]
+        public void RightPress_DuringADrag_PutsTheValueBack()
+        {
+            var steps = Flat(0.25f);
+            var shown = Show(steps);
+
+            Hold(shown, At(shown, 3, 0.1));
+            MoveTo(shown, At(shown, 3, 0.6));
+            Assert.Equal(0.75f, steps.Values[3], Near);
+            var at = At(shown, 3, 0.6);
+            shown.Window.MouseDown(at, MouseButton.Right);
+            shown.Window.MouseUp(at, MouseButton.Right);
+            Dispatcher.UIThread.RunJobs();
+            MoveTo(shown, At(shown, 3, 0.9));
+            Release(shown, At(shown, 3, 0.9));
+
+            Assert.Equal(0.25f, steps.Values[3]);
+            Assert.Equal(-1, shown.Editor.PressedIndex);
+        }
+
+        [AvaloniaFact]
+        public void Click_OnABar_SelectsItAndKeepsItsValue()
+        {
+            var steps = Flat(0.25f);
+            var shown = Show(steps);
+
+            Hold(shown, At(shown, 5, 0.8));
+            Release(shown, At(shown, 5, 0.8));
+
+            Assert.Equal(5, steps.ActiveIndex);
+            Assert.Equal(0.25f, steps.Values[5]);
+        }
+
+        [AvaloniaFact]
+        public void CtrlWheel_OverABar_StepsItsValue()
+        {
+            var steps = Flat(0.25f);
+            var shown = Show(steps);
+            var at = At(shown, 2, 0.5);
+
+            shown.Window.MouseMove(at);
+            shown.Window.MouseWheel(at, new Vector(0, 1), RawInputModifiers.Control);
+            Dispatcher.UIThread.RunJobs();
+            Assert.Equal(0.26f, steps.Values[2], Near);
+
+            shown.Window.MouseWheel(at, new Vector(0, -1), RawInputModifiers.Control);
+            shown.Window.MouseWheel(at, new Vector(0, -1), RawInputModifiers.Control);
+            Dispatcher.UIThread.RunJobs();
+            Assert.Equal(0.24f, steps.Values[2], Near);
+            Assert.Equal(0.25f, steps.Values[3]);
+        }
+
+        [AvaloniaFact]
+        public void Wheel_WithoutCtrl_KeepsTheValue()
+        {
+            var steps = Flat(0.25f);
+            var shown = Show(steps);
+            var at = At(shown, 2, 0.5);
+
+            shown.Window.MouseMove(at);
+            shown.Window.MouseWheel(at, new Vector(0, 1), RawInputModifiers.None);
+            Dispatcher.UIThread.RunJobs();
+
+            Assert.Equal(0.25f, steps.Values[2]);
+        }
+
+        [AvaloniaFact]
+        public void Hints_Idle_ShowTheActionsOnABar()
+        {
+            var editor = new EditorSteps();
+
+            Assert.Equal(new[] { "change", "paint", "select", "step", "menu" }, WordsOf(editor));
+            Assert.Equal(new[] { ValueKeyHints.Drag, "Alt+Drag", ValueKeyHints.Click, ValueKeyHints.CtrlWheel, ValueKeyHints.RightClick },
+                KeyHintSource.GetHints(editor)!.SelectMany(hint => hint.Keys));
+        }
+
+        [AvaloniaFact]
+        public void Drag_ABar_ShowsTheDragHintsUntilTheRelease()
+        {
+            var shown = Show(Flat(0.25f));
+
+            Hold(shown, At(shown, 3, 0.1));
+            MoveTo(shown, At(shown, 3, 0.3));
+            var during = KeyHintSource.GetHints(shown.Editor)!;
+            Release(shown, At(shown, 3, 0.3));
+
+            Assert.Equal(new[] { "fine", "snap", "cancel" }, during.Select(hint => hint.Words));
+            Assert.Equal(new[] { ValueKeyHints.Shift, ValueKeyHints.Ctrl, ValueKeyHints.RightClick, ValueKeyHints.Escape },
+                during.SelectMany(hint => hint.Keys));
+            Assert.Equal(new[] { "change", "paint", "select", "step", "menu" }, WordsOf(shown.Editor));
         }
     }
 }
