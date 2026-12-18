@@ -79,7 +79,7 @@ namespace CMiX.UI.Menus
             return entry;
         }
 
-        // The click posts the run, so the menu closes first.
+        // The click posts the run after the close of the menu, so the menu gives the focus back before the run. A greyed entry does not run.
         public MenuItem Add(MenuAction action)
         {
             var entry = Action(action.Id, new MenuItem { Header = action.Label, InputGesture = action.Gesture, IsEnabled = action.CanRun });
@@ -87,7 +87,11 @@ namespace CMiX.UI.Menus
             if (action.ReplacesData)
                 MenuAnchor.SetReplacesData(entry, true);
 
-            entry.Click += (_, _) => Dispatcher.UIThread.Post(action.Run);
+            entry.Click += (_, _) =>
+            {
+                if (action.CanRun)
+                    Dispatcher.UIThread.Post(action.Run, DispatcherPriority.Background);
+            };
             return entry;
         }
 

@@ -38,12 +38,11 @@ namespace CMiX.Studio.Avalonia.Views.Menus
             }
 
             var context = new EntryMenuContext(ContextMenuPrefab.ListTarget(card), card.GetVisualDescendants().OfType<TextBoxEditable>().FirstOrDefault(), card);
-            var action = EntryMenuActions.Of(kind).FirstOrDefault(entry => entry != null && entry.Shows(context) && shortcuts[entry.Command]?.Matches(e) == true);
-            if (action == null || !action.CanRun(context))
+            var action = EntryMenuActions.Of(kind, context).FirstOrDefault(entry => entry != null && shortcuts[entry.Id]?.Matches(e) == true);
+            if (action == null || !action.CanRun)
                 return;
 
-            if (context.Place != null)
-                Dispatcher.UIThread.Post(() => action.Run(context));
+            Dispatcher.UIThread.Post(action.Run);
             e.Handled = true;
         }
 

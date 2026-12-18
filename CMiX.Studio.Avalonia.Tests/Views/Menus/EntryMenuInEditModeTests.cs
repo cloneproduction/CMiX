@@ -95,7 +95,7 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Menus
 
             RequestMenuFrom(entry);
 
-            Assert.False(entry.ContextMenu!.IsOpen);
+            Assert.Null(entry.ContextMenu);
         }
     }
 }
