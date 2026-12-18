@@ -23,7 +23,7 @@ using ViewEasing = CMiX.Studio.Avalonia.Views.Easing;
 using ViewLFOModulator = CMiX.Studio.Avalonia.Views.LFOModulator;
 using ViewQuantize = CMiX.Studio.Avalonia.Views.Quantize;
 
-namespace CMiX.Studio.Avalonia.Tests.Views.Modulation.Modulators.Signal
+namespace CMiX.Studio.Avalonia.Tests.Views.Modulation.Modulators.Beat
 {
     // The card of an LFO: the read-only graph of its wave, its Timing, Center and Width, Wave Type, Easing, Phase and Quantize.
     public class LFOModulatorViewTests : IDisposable
