@@ -16,6 +16,7 @@ using CMiX.UI.Areas;
 using CMiX.UI.Areas.Menus;
 using CMiX.UI.Areas.Splitting;
 using CMiX.UI.Areas.Tree;
+using CMiX.UI.KeyHints;
 using CMiX.UI.Menus;
 using CMiX.UI.Popups.Frames;
 using CMiX.UI.Tests.Support;
@@ -443,6 +444,37 @@ namespace CMiX.UI.Tests.Areas
 
             PointerInput.Drag(window, start, end);
             Assert.NotEqual(ratio, areas.Root.Ratio);
+        }
+
+        [AvaloniaFact]
+        public void Move_OverAnEdge_ShowsTheHintsOfTheEdge()
+        {
+            using var areas = ShowWithPointer();
+            var window = areas.Window;
+
+            window.MouseMove(PointerInput.CenterOf(window, areas.EdgeOf(areas.Root)));
+            Dispatcher.UIThread.RunJobs();
+
+            Assert.Same(GridSplitterEdge.IdleHints, KeyHintPointer.GetContent(window)?.Hints);
+        }
+
+        [AvaloniaFact]
+        public void Drag_AnEdge_ShowsTheCancelHintsUntilTheRelease()
+        {
+            using var areas = ShowWithPointer();
+            var window = areas.Window;
+            var start = PointerInput.CenterOf(window, areas.EdgeOf(areas.Root));
+            var end = start + new Point(LineOffset, 0);
+
+            window.MouseDown(start, MouseButton.Left);
+            window.MouseMove(end, RawInputModifiers.LeftMouseButton);
+            Dispatcher.UIThread.RunJobs();
+            Assert.Same(GridSplitterEdge.DraggingHints, KeyHintPointer.GetContent(window)?.Hints);
+
+            window.MouseUp(end, MouseButton.Left);
+            window.MouseMove(end);
+            Dispatcher.UIThread.RunJobs();
+            Assert.Same(GridSplitterEdge.IdleHints, KeyHintPointer.GetContent(window)?.Hints);
         }
 
         [AvaloniaFact]

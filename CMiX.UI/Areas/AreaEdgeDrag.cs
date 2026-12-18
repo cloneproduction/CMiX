@@ -26,6 +26,7 @@ namespace CMiX.UI.Areas
         {
             startRatio = split.Ratio;
             press = PressEndsMode.StartTakingClick(edge, this);
+            edge.ShowDraggingHints();
         }
 
         // After a cancel, the rest of the drag does nothing. A room with no place for both areas gives no share.
@@ -41,6 +42,7 @@ namespace CMiX.UI.Areas
         {
             press?.Dispose();
             press = null;
+            edge.ShowIdleHints();
         }
 
         public void CancelMode()
