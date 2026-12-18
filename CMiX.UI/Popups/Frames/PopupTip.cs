@@ -3,7 +3,6 @@
 
 using Avalonia;
 using Avalonia.Controls;
-using Avalonia.Layout;
 using Avalonia.Media;
 using CMiX.UI.Popups.Placement;
 
@@ -70,89 +69,36 @@ namespace CMiX.UI.Popups.Frames
         }
 
         // The size of the tip for an edge: wide on the top and the bottom edge, high on the left and the right edge.
-        public static Size SizeOf(PopupSide edge) =>
-            edge.IsVertical()
-                ? new Size(Base, Depth + Overlap)
-                : new Size(Depth + Overlap, Base);
+        public static Size SizeOf(PopupSide edge) => PopupTipShape.Of(edge).Size;
 
         // The corners of the tip in its own box: the end of the base on the card, the point, then the other end of the base.
         // The first and the last point are on the line of the border of the card.
-        internal static Point[] Outline(PopupSide edge)
-        {
-            var size = SizeOf(edge);
-            var middle = Base / 2;
-            return edge switch
-            {
-                PopupSide.Top => new[] { new Point(0, Depth), new Point(middle, 0), new Point(Base, Depth) },
-                PopupSide.Bottom => new[] { new Point(0, Overlap), new Point(middle, Depth + Overlap), new Point(Base, Overlap) },
-                PopupSide.Left => new[] { new Point(Depth, 0), new Point(0, middle), new Point(Depth, Base) },
-                _ => new[] { new Point(Overlap, 0), new Point(Depth + Overlap, middle), new Point(Overlap, Base) },
-            };
-        }
+        internal static Point[] Outline(PopupSide edge) => PopupTipShape.Of(edge).Outline();
 
         // Puts the tip on the outside of an edge of the card box, with its base on the border. The offset is the distance from the start
         // of the edge (its left or its top end) to the middle of the tip. The tip must be a child of the card box.
         public void Place(PopupSide edge, double offset)
         {
-            var along = offset - Base / 2;
-            var outside = -Depth;
             Edge = edge;
-            switch (edge)
-            {
-                case PopupSide.Top:
-                    HorizontalAlignment = HorizontalAlignment.Left;
-                    VerticalAlignment = VerticalAlignment.Top;
-                    Margin = new Thickness(along, outside, 0, 0);
-                    break;
-                case PopupSide.Bottom:
-                    HorizontalAlignment = HorizontalAlignment.Left;
-                    VerticalAlignment = VerticalAlignment.Bottom;
-                    Margin = new Thickness(along, 0, 0, outside);
-                    break;
-                case PopupSide.Left:
-                    HorizontalAlignment = HorizontalAlignment.Left;
-                    VerticalAlignment = VerticalAlignment.Top;
-                    Margin = new Thickness(outside, along, 0, 0);
-                    break;
-                default:
-                    HorizontalAlignment = HorizontalAlignment.Right;
-                    VerticalAlignment = VerticalAlignment.Top;
-                    Margin = new Thickness(0, along, outside, 0);
-                    break;
-            }
+            PopupTipShape.Of(edge).Place(this, offset - Base / 2);
         }
 
         protected override Size MeasureOverride(Size availableSize) => SizeOf(Edge);
 
         public override void Render(DrawingContext context)
         {
-            var edge = Edge;
-            var size = SizeOf(edge);
-            var points = Outline(edge);
+            var shape = PopupTipShape.Of(Edge);
+            var points = shape.Outline();
 
             // The fill covers the border of the card under the base of the tip.
             var geometry = new StreamGeometry();
             using (var ctx = geometry.Open())
             {
-                var cover = edge switch
-                {
-                    PopupSide.Top => new Point(0, size.Height),
-                    PopupSide.Bottom => new Point(0, 0),
-                    PopupSide.Left => new Point(size.Width, 0),
-                    _ => new Point(0, 0),
-                };
-                var coverEnd = edge switch
-                {
-                    PopupSide.Top => new Point(Base, size.Height),
-                    PopupSide.Bottom => new Point(Base, 0),
-                    PopupSide.Left => new Point(size.Width, Base),
-                    _ => new Point(0, Base),
-                };
-                ctx.BeginFigure(cover, true);
+                ctx.BeginFigure(shape.Cover, true);
                 ctx.LineTo(points[0]);
                 ctx.LineTo(points[1]);
                 ctx.LineTo(points[2]);
-                ctx.LineTo(coverEnd);
+                ctx.LineTo(shape.CoverEnd);
                 ctx.EndFigure(true);
             }
 
