@@ -3,6 +3,7 @@
 
 using Avalonia.Controls;
 using Avalonia.Input;
+using CMiX.UI.Areas.Layout;
 using CMiX.UI.Areas.Tree;
 
 namespace CMiX.UI.Areas
@@ -22,14 +23,7 @@ namespace CMiX.UI.Areas
         // The bar follows the direction of the split.
         internal void Turn(SplitDirection direction)
         {
-            if (direction == SplitDirection.Horizontal)
-            {
-                ResizeDirection = GridResizeDirection.Columns;
-            }
-            else
-            {
-                ResizeDirection = GridResizeDirection.Rows;
-            }
+            ResizeDirection = SplitDirectionAxis.Of(direction).ResizeDirection;
         }
     }
 }

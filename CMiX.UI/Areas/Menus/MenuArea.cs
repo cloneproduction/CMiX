@@ -5,6 +5,7 @@ using System;
 using System.Collections.Generic;
 using Avalonia.Controls;
 using Avalonia.Threading;
+using CMiX.UI.Areas.Layout;
 using CMiX.UI.Menus;
 using CMiX.UI.Areas.Tree;
 
@@ -45,13 +46,9 @@ namespace CMiX.UI.Areas.Menus
         internal static List<MenuItem> EdgeEntries(PanelAreas panel, AreaSplit split)
         {
             var tree = panel.Tree!;
-            var growFirst = "Down";
-            var growSecond = "Up";
-            if (split.Direction == SplitDirection.Horizontal)
-            {
-                growFirst = "Right";
-                growSecond = "Left";
-            }
+            var axis = SplitDirectionAxis.Of(split.Direction);
+            var growFirst = axis.JoinFirstWord;
+            var growSecond = axis.JoinSecondWord;
 
             return new List<MenuItem>
             {

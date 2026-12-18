@@ -2,6 +2,8 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 using Avalonia;
+using Avalonia.Controls;
+using Avalonia.Input;
 using CMiX.UI.Areas.Layout;
 using CMiX.UI.Areas.Tree;
 using Xunit;
@@ -53,6 +55,32 @@ namespace CMiX.UI.Tests.Areas.Layout
         {
             Assert.Equal(0, SplitDirectionAxis.Of(SplitDirection.Horizontal).LeastLength(50));
             Assert.Equal(50, SplitDirectionAxis.Of(SplitDirection.Vertical).LeastLength(50));
+        }
+
+        [Fact]
+        public void ResizeDirection_EachDirection_ResizesColumnsSideBySideAndRowsStacked()
+        {
+            Assert.Equal(GridResizeDirection.Columns, SplitDirectionAxis.Of(SplitDirection.Horizontal).ResizeDirection);
+            Assert.Equal(GridResizeDirection.Rows, SplitDirectionAxis.Of(SplitDirection.Vertical).ResizeDirection);
+        }
+
+        [Fact]
+        public void Cursor_EachDirection_IsWestEastSideBySideAndNorthSouthStacked()
+        {
+            Assert.Equal(StandardCursorType.SizeWestEast, SplitDirectionAxis.Of(SplitDirection.Horizontal).Cursor);
+            Assert.Equal(StandardCursorType.SizeNorthSouth, SplitDirectionAxis.Of(SplitDirection.Vertical).Cursor);
+        }
+
+        [Fact]
+        public void JoinWords_EachDirection_NameTheGrowthOfTheFirstAndTheSecondArea()
+        {
+            var horizontal = SplitDirectionAxis.Of(SplitDirection.Horizontal);
+            var vertical = SplitDirectionAxis.Of(SplitDirection.Vertical);
+
+            Assert.Equal("Right", horizontal.JoinFirstWord);
+            Assert.Equal("Left", horizontal.JoinSecondWord);
+            Assert.Equal("Down", vertical.JoinFirstWord);
+            Assert.Equal("Up", vertical.JoinSecondWord);
         }
     }
 }

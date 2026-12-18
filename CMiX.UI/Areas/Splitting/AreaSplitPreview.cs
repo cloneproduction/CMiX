@@ -48,14 +48,7 @@ namespace CMiX.UI.Areas.Splitting
         {
             this.direction = direction;
             IsVisible = true;
-            if (direction == SplitDirection.Horizontal)
-            {
-                Highlight.Cursor = new Cursor(StandardCursorType.SizeWestEast);
-            }
-            else
-            {
-                Highlight.Cursor = new Cursor(StandardCursorType.SizeNorthSouth);
-            }
+            Highlight.Cursor = new Cursor(SplitDirectionAxis.Of(direction).Cursor);
         }
 
         internal void Show(Rect area, double position)

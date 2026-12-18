@@ -3,6 +3,8 @@
 
 using System;
 using Avalonia;
+using Avalonia.Controls;
+using Avalonia.Input;
 using CMiX.UI.Areas.Tree;
 
 namespace CMiX.UI.Areas.Layout
@@ -30,6 +32,17 @@ namespace CMiX.UI.Areas.Layout
         // The least length of an area along the split, from its least height.
         public abstract double LeastLength(double leastHeight);
 
+        // The direction that the edge of the split resizes.
+        public abstract GridResizeDirection ResizeDirection { get; }
+
+        // The cursor of the edge of the split.
+        public abstract StandardCursorType Cursor { get; }
+
+        // The word of the join that grows the first area, and of the join that grows the second area.
+        public abstract string JoinFirstWord { get; }
+
+        public abstract string JoinSecondWord { get; }
+
         private sealed class SplitDirectionAxisHorizontal : SplitDirectionAxis
         {
             public override Rect Turn(Rect rect) => rect;
@@ -39,6 +52,14 @@ namespace CMiX.UI.Areas.Layout
             public override double LeastHeight(double first, double edge, double second) => Math.Max(first, second);
 
             public override double LeastLength(double leastHeight) => 0;
+
+            public override GridResizeDirection ResizeDirection => GridResizeDirection.Columns;
+
+            public override StandardCursorType Cursor => StandardCursorType.SizeWestEast;
+
+            public override string JoinFirstWord => "Right";
+
+            public override string JoinSecondWord => "Left";
         }
 
         private sealed class SplitDirectionAxisVertical : SplitDirectionAxis
@@ -50,6 +71,14 @@ namespace CMiX.UI.Areas.Layout
             public override double LeastHeight(double first, double edge, double second) => first + edge + second;
 
             public override double LeastLength(double leastHeight) => leastHeight;
+
+            public override GridResizeDirection ResizeDirection => GridResizeDirection.Rows;
+
+            public override StandardCursorType Cursor => StandardCursorType.SizeNorthSouth;
+
+            public override string JoinFirstWord => "Down";
+
+            public override string JoinSecondWord => "Up";
         }
     }
 }
