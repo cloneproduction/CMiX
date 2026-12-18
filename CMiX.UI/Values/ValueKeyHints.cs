@@ -39,7 +39,8 @@ namespace CMiX.UI.Values
 
         private static readonly IReadOnlyList<KeyHint> IdleDecimalNotEditable = new[] { Change, Fine, Snap, Step, Menu };
 
-        private static readonly IReadOnlyList<KeyHint> DraggingDecimal = new[] { Fine, Snap, Cancel };
+        // The drag of a decimal value: Shift makes it fine and Ctrl snaps it.
+        public static readonly IReadOnlyList<KeyHint> Dragging = new[] { Fine, Snap, Cancel };
 
         private static readonly IReadOnlyList<KeyHint> DraggingInteger = new[] { Snap, Cancel };
 
@@ -73,7 +74,7 @@ namespace CMiX.UI.Values
                 case ValueKeyHintState.Dragging:
                     if (kind == ValueKeyHintKind.Integer)
                         return DraggingInteger;
-                    return DraggingDecimal;
+                    return Dragging;
                 case ValueKeyHintState.Editing:
                     return Editing;
                 case ValueKeyHintState.ReadOnly:

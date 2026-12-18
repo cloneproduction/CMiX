@@ -21,12 +21,16 @@ namespace CMiX.UI.Controls.Graphs
         private const string LabelFontSizeKey = "FontSizeXS";
         private const string LabelInsetKey = "SpacingSM";
 
+        // The count of rows of the value axis of a graph on the Time axis.
+        public const int Rows = 4;
+
         // Every other band is darker. A faint line marks each cell, and a stronger line starts each band after the first.
         public static void DrawBands(TemplatedControl control, DrawingContext context, Rect box, TimeGrid grid, int columns, int rows, double thickness)
         {
             var bands = Bands(grid, box);
             for (var index = 1; index < bands.Count; index += 2)
-                context.DrawRectangle(ThemeResource.Find<IBrush>(control, BandBrushKey), null, BandShape(control, bands[index], index == bands.Count - 1));
+                context.DrawRectangle(ThemeResource.Find<IBrush>(control, BandBrushKey), null,
+                    new RoundedRect(bands[index], GraphFrame.CornersAt(control.CornerRadius, index, bands.Count, bands[index], box, 0)));
 
             var cellPen = new Pen(ThemeResource.Find<IBrush>(control, CellLineBrushKey), thickness);
             for (var i = 1; i < columns; i++)
@@ -74,16 +78,6 @@ namespace CMiX.UI.Controls.Graphs
         // The start unit of a band, the text of its label.
         public static string Label(TimeGrid grid, int index) =>
             (index * grid.UnitsPerBand).ToString(CultureInfo.InvariantCulture);
-
-        // The last band takes the right corners of the graph, so its fill stays inside the round outline.
-        private static RoundedRect BandShape(TemplatedControl control, Rect band, bool isLast)
-        {
-            if (!isLast)
-                return new RoundedRect(band);
-
-            var corners = control.CornerRadius;
-            return new RoundedRect(band, new CornerRadius(0, corners.TopRight, corners.BottomRight, 0));
-        }
 
         private static void DrawLabel(TemplatedControl control, DrawingContext context, Rect band, string text)
         {

@@ -6,6 +6,7 @@ using System.Linq;
 using Avalonia;
 using Avalonia.Input;
 using Avalonia.Media;
+using CMiX.UI.Controls.Graphs;
 
 namespace CMiX.UI.Controls.Curves
 {
@@ -47,25 +48,21 @@ namespace CMiX.UI.Controls.Curves
 
         private sealed class CurveAxisStrategyTime : CurveAxisStrategy
         {
-            private const int Rows = 4;
             private const int BigStepColumns = 4;
-            private const double AspectEditable = 0.5;
-            private const double AspectReadOnly = 0.25;
             private static readonly int[] CellsPerUnitSteps = { 1, 2, 3, 4, 6, 8 };
 
             // The snap has one column for each cell of the grid.
             public override void ApplyGrid(EditorCurve editor, CurveEdit curve)
             {
                 curve.GridColumns = editor.Grid.Columns;
-                curve.GridRows = Rows;
+                curve.GridRows = GraphBands.Rows;
             }
 
-            // A read-only graph takes no input, so it is flatter.
             public override double Aspect(bool isReadOnly)
             {
                 if (isReadOnly)
-                    return AspectReadOnly;
-                return AspectEditable;
+                    return GraphFrame.AspectTimeReadOnly;
+                return GraphFrame.AspectTime;
             }
 
             public override void DrawGrid(EditorCurve editor, DrawingContext context, CurveEdit curve, Rect box, double thickness) =>

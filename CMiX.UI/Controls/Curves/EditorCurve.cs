@@ -80,9 +80,6 @@ namespace CMiX.UI.Controls.Curves
             ShowKeyHints();
         }
 
-        // The drag of a point: Shift makes it fine and Ctrl snaps it to the grid.
-        private static readonly IReadOnlyList<KeyHint> MoveDragHints = new[] { ValueKeyHints.Fine, ValueKeyHints.Snap, ValueKeyHints.Cancel };
-
         // The drag of a bend: Shift makes it fine. A bend does not snap.
         private static readonly IReadOnlyList<KeyHint> BendDragHints = new[] { ValueKeyHints.Fine, ValueKeyHints.Cancel };
 
@@ -98,7 +95,7 @@ namespace CMiX.UI.Controls.Curves
 
             if (_gesture != null)
             {
-                var dragHints = MoveDragHints;
+                var dragHints = ValueKeyHints.Dragging;
                 if (_dragKind == DragKind.Bend)
                     dragHints = BendDragHints;
                 KeyHintSource.SetHints(this, dragHints);
@@ -401,22 +398,14 @@ namespace CMiX.UI.Controls.Curves
             InvalidateVisual();
         }
 
-        // The graph takes the width it gets and the height of its aspect.
         protected override Size MeasureOverride(Size availableSize)
         {
-            var aspect = CurveAxisStrategy.Of(Axis).Aspect(IsReadOnly);
-            var width = availableSize.Width;
-            if (double.IsInfinity(width))
-                width = availableSize.Height / aspect;
-            if (double.IsInfinity(width))
-                width = 0;
-
-            var size = new Size(width, width * aspect);
+            var size = GraphFrame.SizeOf(availableSize, CurveAxisStrategy.Of(Axis).Aspect(IsReadOnly));
             base.MeasureOverride(size);
             return size;
         }
 
-        private Rect GraphBox() => new Rect(Bounds.Size);
+        private Rect GraphBox() => GraphFrame.BoxOf(this);
 
         // X goes right and Y goes up, from 0 to 1 over the box.
         private static Point ToPlace(Rect box, float x, float y) =>
@@ -431,7 +420,7 @@ namespace CMiX.UI.Controls.Curves
                 return;
 
             var thickness = ThemeResource.Get(this, LineThicknessKey, 0d);
-            context.DrawRectangle(Background, null, new RoundedRect(box, CornerRadius));
+            GraphFrame.DrawBackground(this, context, box);
             CurveAxisStrategy.Of(Axis).DrawGrid(this, context, curve, box, thickness);
 
             DrawGhosts(context, box, thickness);

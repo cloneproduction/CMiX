@@ -11,7 +11,6 @@ using Avalonia.Controls.Primitives;
 using Avalonia.Data;
 using Avalonia.Input;
 using Avalonia.Media;
-using CMiX.UI.Controls.Curves;
 using CMiX.UI.Controls.Graphs;
 using CMiX.UI.Drag;
 using CMiX.UI.KeyHints;
@@ -38,8 +37,6 @@ namespace CMiX.UI.Controls.Steps
             ValueKeyHints.Step,
             ValueKeyHints.Menu,
         };
-
-        private static readonly IReadOnlyList<KeyHint> DragHints = new[] { ValueKeyHints.Fine, ValueKeyHints.Snap, ValueKeyHints.Cancel };
 
         private static readonly IReadOnlyList<KeyHint> PaintHints = new[] { ValueKeyHints.Cancel };
 
@@ -248,7 +245,7 @@ namespace CMiX.UI.Controls.Steps
 
             if (_gesture != null)
             {
-                KeyHintSource.SetHints(this, DragHints);
+                KeyHintSource.SetHints(this, ValueKeyHints.Dragging);
                 return;
             }
 
@@ -381,22 +378,15 @@ namespace CMiX.UI.Controls.Steps
             e.Handled = true;
         }
 
-        // The graph takes the width it gets and the height of the Time axis of the curve editor, for every count of steps.
+        // The graph has the height of the Time axis of the curve editor, for every count of steps.
         protected override Size MeasureOverride(Size availableSize)
         {
-            var aspect = CurveAxisStrategy.Of(CurveAxis.Time).Aspect(false);
-            var width = availableSize.Width;
-            if (double.IsInfinity(width))
-                width = availableSize.Height / aspect;
-            if (double.IsInfinity(width))
-                width = 0;
-
-            var size = new Size(width, width * aspect);
+            var size = GraphFrame.SizeOf(availableSize, GraphFrame.AspectTime);
             base.MeasureOverride(size);
             return size;
         }
 
-        private Rect GraphBox() => new Rect(Bounds.Size);
+        private Rect GraphBox() => GraphFrame.BoxOf(this);
 
         private int Count => Steps?.Count ?? 0;
 
@@ -482,9 +472,11 @@ namespace CMiX.UI.Controls.Steps
                 return;
 
             var thickness = ThemeResource.Get(this, LineThicknessKey, 0d);
-            context.DrawRectangle(Background, null, new RoundedRect(box, CornerRadius));
-            GraphBands.DrawBands(this, context, box, TimeGrid.Steps(Count), 0, 0, thickness);
+            var grid = TimeGrid.Steps(Count);
+            GraphFrame.DrawBackground(this, context, box);
+            GraphBands.DrawBands(this, context, box, grid, grid.Columns, GraphBands.Rows, thickness);
             DrawColumns(context, box);
+            // The middle line covers the middle row line.
             if (IsBipolar)
             {
                 var middle = new Pen(ThemeResource.Find<IBrush>(this, MiddleLineBrushKey), thickness);
@@ -502,7 +494,7 @@ namespace CMiX.UI.Controls.Steps
                 if (brush == null)
                     continue;
                 var column = ColumnBox(index);
-                context.DrawRectangle(brush, null, new RoundedRect(column, CornersAt(index, column, box, 0)));
+                context.DrawRectangle(brush, null, new RoundedRect(column, GraphFrame.CornersAt(CornerRadius, index, Count, column, box, 0)));
             }
         }
 
@@ -513,33 +505,8 @@ namespace CMiX.UI.Controls.Steps
                 var bar = BarBox(index);
                 if (bar.Width <= 0 || bar.Height <= 0)
                     continue;
-                context.DrawRectangle(BarBrush(index), null, new RoundedRect(bar, CornersAt(index, bar, box, thickness)));
+                context.DrawRectangle(BarBrush(index), null, new RoundedRect(bar, GraphFrame.CornersAt(CornerRadius, index, Count, bar, box, thickness)));
             }
-        }
-
-        // A part at the first or the last column takes the round corner of the graph where it touches the top or the bottom.
-        // The inset of the part makes its radius smaller by the same amount, so it follows the outline.
-        private CornerRadius CornersAt(int index, Rect part, Rect box, double inset)
-        {
-            var isFirst = index == 0;
-            var isLast = index == Count - 1;
-            var touchesTop = part.Top <= box.Top;
-            var touchesBottom = part.Bottom >= box.Bottom;
-            var corners = CornerRadius;
-
-            var topLeft = 0d;
-            if (isFirst && touchesTop)
-                topLeft = Math.Max(0, corners.TopLeft - inset);
-            var topRight = 0d;
-            if (isLast && touchesTop)
-                topRight = Math.Max(0, corners.TopRight - inset);
-            var bottomRight = 0d;
-            if (isLast && touchesBottom)
-                bottomRight = Math.Max(0, corners.BottomRight - inset);
-            var bottomLeft = 0d;
-            if (isFirst && touchesBottom)
-                bottomLeft = Math.Max(0, corners.BottomLeft - inset);
-            return new CornerRadius(topLeft, topRight, bottomRight, bottomLeft);
         }
     }
 }
