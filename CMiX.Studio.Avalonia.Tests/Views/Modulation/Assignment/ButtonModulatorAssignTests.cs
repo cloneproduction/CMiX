@@ -17,6 +17,7 @@ using CMiX.Core.Modulation.Modulators;
 using CMiX.Core.Texturing.Filters;
 using CMiX.Studio.Avalonia.Tests.Support;
 using CMiX.Studio.Avalonia.Views.Modulation;
+using CMiX.UI.KeyHints;
 using CMiX.UI.Panels;
 using CMiX.UI.Popups.Frames;
 using CMiX.UI.Popups.Input;
@@ -125,6 +126,19 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Modulation.Assignment
         {
             blur.Amount.SetModulatorCommand.Execute(new ModulatorOutputSelection(modulator, modulator.Outputs.Single(o => o.Name == outputName)));
             TestServiceProviderFactory.Pump();
+        }
+
+        [AvaloniaFact]
+        public void Move_OverTheDot_ShowsTheHintsOfTheButtonAndNotOfItsValue()
+        {
+            var (_, button, inner) = ShowForTooltip();
+            var window = (Window)TopLevel.GetTopLevel(button)!;
+
+            window.Hover(inner);
+
+            Assert.Same(button, KeyHintSource.Nearest(inner));
+            Assert.Same(ButtonModulatorAssign.Hints, KeyHintPointer.GetContent(window)?.Hints);
+            Assert.Equal(new[] { "assign" }, ButtonModulatorAssign.Hints.Select(hint => hint.Words));
         }
 
         [AvaloniaFact]

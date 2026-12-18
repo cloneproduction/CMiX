@@ -1,9 +1,11 @@
 // SPDX-FileCopyrightText: 2017-2026 CloneProduction Shanghai Company Limited and CMiX contributors
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
+using System.Collections.Generic;
 using Avalonia;
 using Avalonia.Controls;
 using CMiX.Core.Modulation;
+using CMiX.UI.KeyHints;
 
 namespace CMiX.Studio.Avalonia.Views.Modulation
 {
@@ -14,10 +16,14 @@ namespace CMiX.Studio.Avalonia.Views.Modulation
             ModulatorManagerProperty.Changed.AddClassHandler<ButtonModulatorAssign>((c, e) => c.Menu.Watch(c.ModulatorManager));
         }
 
+        // A click opens the menu that assigns a modulator.
+        public static readonly IReadOnlyList<KeyHint> Hints = new[] { new KeyHint("Click", "assign") };
+
         public ButtonModulatorAssign()
         {
             InitializeComponent();
             ((MenuFlyout)assignButton.Flyout!).Opening += (s, e) => Menu.Rebuild();
+            KeyHintSource.SetHints(this, Hints);
         }
 
         // The entries of the menu. The menu binds them.
