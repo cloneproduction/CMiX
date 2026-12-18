@@ -169,16 +169,8 @@ namespace CMiX.UI.Areas
         }
 
         // The hints of the empty part of an area: the right click opens the Area menu, and the gesture maximizes the area.
-        private static IReadOnlyList<KeyHint> HintsFor(KeyGesture? maximize)
-        {
-            var found = new List<KeyHint> { new(ValueKeyHints.RightClick, "area menu") };
-            if (KeyHint.Of("maximize", maximize) is { } maximizeHint)
-            {
-                found.Add(maximizeHint);
-            }
-
-            return found;
-        }
+        private static IReadOnlyList<KeyHint> HintsFor(KeyGesture? maximize) =>
+            new[] { new KeyHint(ValueKeyHints.RightClick, "area menu"), KeyHint.Of("maximize", maximize) }.OfType<KeyHint>().ToArray();
 
         // Every host shares the one list of hints.
         private void ShowHints()
