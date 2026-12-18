@@ -87,11 +87,7 @@ csharp_style_namespace_declarations = file_scoped:suggestion
 dotnet_style_prefer_collection_expression = when_types_loosely_match:suggestion
 # A LINQ chain keeps .ToArray() and .ToList(), and new List<T>(x) stays.
 dotnet_diagnostic.IDE0305.severity = none
-dotnet_diagnostic.IDE0306.severity = none
-# Short type names.
-dotnet_diagnostic.IDE0001.severity = suggestion
-dotnet_diagnostic.IDE0002.severity = suggestion
-csharp_style_deconstructed_variable_declaration = true:suggestion
+dotnet_diagnostic.IDE0306.severity = nonecsharp_style_deconstructed_variable_declaration = true:suggestion
 csharp_prefer_simple_default_expression = true:suggestion
 csharp_style_pattern_local_over_anonymous_function = true:suggestion
 csharp_style_inlined_variable_declaration = true:suggestion
