@@ -28,7 +28,7 @@
                 </MultiBinding>
             </ViewsCurves:EditorCurveValue.Grid>
             <ViewsCurves:EditorCurveValue.Playhead>
-                <MultiBinding Converter="{StaticResource CurvePlayhead}">
+                <MultiBinding Converter="{StaticResource TimedPlayhead}">
                     <Binding Path="AnimatedDouble.ElapsedMilliseconds" />
                     <Binding Path="." />
                     <Binding Path="Mode.Value" />

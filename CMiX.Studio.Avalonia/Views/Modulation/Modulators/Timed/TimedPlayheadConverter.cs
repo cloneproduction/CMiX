@@ -11,7 +11,7 @@ namespace CMiX.Studio.Avalonia.Views.Modulation
 {
     // Gives the playhead of a timed modulator from the time of the clock of the Studio (the first value) and the modulator (the second).
     // The other values only make the binding read it again when they change.
-    public class CurvePlayheadConverter : IMultiValueConverter
+    public class TimedPlayheadConverter : IMultiValueConverter
     {
         public object? Convert(IList<object?> values, Type targetType, object? parameter, CultureInfo culture)
         {

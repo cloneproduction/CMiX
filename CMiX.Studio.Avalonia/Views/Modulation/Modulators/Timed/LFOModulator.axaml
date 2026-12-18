@@ -34,7 +34,7 @@
             </ui:EditorCurve.Grid>
             <!-- The playhead runs on the clock of the Studio. Phase, Timebase, Seconds and the beat clock make it read again when they change. -->
             <ui:EditorCurve.Playhead>
-                <MultiBinding Converter="{StaticResource CurvePlayhead}">
+                <MultiBinding Converter="{StaticResource TimedPlayhead}">
                     <Binding Path="AnimatedDouble.ElapsedMilliseconds" />
                     <Binding Path="." />
                     <Binding Path="Phase.Value" />
