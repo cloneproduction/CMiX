@@ -180,6 +180,60 @@ namespace CMiX.UI.Tests.Controls.Steps
             Assert.All(Enumerable.Range(0, 16), index => Assert.Equal(Tokens.Color("SliderFillBrush"), ColorOf(shown.Editor.BarBrush(index))));
         }
 
+        // The drawings of one Render of the editor.
+        private static GeometryDrawing[] DrawingsOf(EditorSteps editor)
+        {
+            var group = new DrawingGroup();
+            using (var context = group.Open())
+                editor.Render(context);
+            return group.Children.OfType<GeometryDrawing>().ToArray();
+        }
+
+        private static GeometryDrawing[] StrokedWith(GeometryDrawing[] drawings, string brushKey) =>
+            drawings.Where(drawing => ColorOf(drawing.Pen?.Brush) == Tokens.Color(brushKey)).ToArray();
+
+        [AvaloniaFact]
+        public void ColumnOutlinePen_TheActiveBar_HasTheActiveOutlineAndAnotherBarHasNone()
+        {
+            var steps = Ramp(16);
+            var shown = Show(steps);
+
+            steps.Select(5);
+
+            var pen = shown.Editor.ColumnOutlinePen(5);
+            Assert.NotNull(pen);
+            Assert.Equal(Tokens.Color("OutlineActiveBrush"), ColorOf(pen!.Brush));
+            Assert.Equal(Tokens.Get<double>("OutlineStrokeThickness"), pen.Thickness);
+            Assert.Null(shown.Editor.ColumnOutlinePen(4));
+        }
+
+        [AvaloniaFact]
+        public void Select_AnotherBar_MovesTheOutlineToItsColumn()
+        {
+            var steps = Ramp(16);
+            var shown = Show(steps);
+            steps.Select(5);
+
+            var before = Assert.Single(StrokedWith(DrawingsOf(shown.Editor), "OutlineActiveBrush"));
+            steps.Select(9);
+            var after = Assert.Single(StrokedWith(DrawingsOf(shown.Editor), "OutlineActiveBrush"));
+
+            Assert.True(shown.Editor.ColumnBox(5).Contains(before.Geometry!.Bounds));
+            Assert.True(shown.Editor.ColumnBox(9).Contains(after.Geometry!.Bounds));
+            Assert.Null(shown.Editor.ColumnOutlinePen(5));
+        }
+
+        [AvaloniaFact]
+        public void Render_SixteenSteps_DrawsACellLineBetweenTheStepsAndFourRows()
+        {
+            var shown = Show(Ramp(16));
+
+            var lines = StrokedWith(DrawingsOf(shown.Editor), "OutlinePanelBrush").Select(drawing => drawing.Geometry!.Bounds).ToArray();
+
+            Assert.Equal(15, lines.Count(line => line.Width == 0));
+            Assert.Equal(3, lines.Count(line => line.Height == 0));
+        }
+
         // Every bar at the same value.
         private static StepsEdit Flat(float value)
         {

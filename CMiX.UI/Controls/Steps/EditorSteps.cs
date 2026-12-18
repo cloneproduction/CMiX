@@ -48,6 +48,7 @@ namespace CMiX.UI.Controls.Steps
         private const string ColumnHoverBrushKey = "SurfaceInputHoverBrush";
         private const string ColumnPressedBrushKey = "SurfaceInputPressedBrush";
         private const string MiddleLineBrushKey = "OutlineInputBrush";
+        private const string ActiveOutlineBrushKey = "OutlineActiveBrush";
 
         private StepsEdit? _subscribed;
         private int _hoveredIndex = -1;
@@ -456,6 +457,14 @@ namespace CMiX.UI.Controls.Steps
             return ThemeResource.Find<IBrush>(this, FillBrushKey);
         }
 
+        // The pen of the outline of the column at the index. Only the active bar has an outline.
+        internal IPen? ColumnOutlinePen(int index)
+        {
+            if (Steps == null || index != Steps.ActiveIndex)
+                return null;
+            return new Pen(ThemeResource.Find<IBrush>(this, ActiveOutlineBrushKey), ThemeResource.Get(this, LineThicknessKey, 0d));
+        }
+
         private int LitIndex()
         {
             var steps = Steps;
@@ -483,6 +492,7 @@ namespace CMiX.UI.Controls.Steps
                 context.DrawLine(middle, new Point(box.Left, box.Center.Y), new Point(box.Right, box.Center.Y));
             }
             DrawBars(context, box, thickness);
+            DrawActiveOutline(context, box, thickness);
             context.DrawRectangle(null, new Pen(BorderBrush, thickness), new RoundedRect(box.Deflate(thickness / 2), CornerRadius));
         }
 
@@ -507,6 +517,19 @@ namespace CMiX.UI.Controls.Steps
                     continue;
                 context.DrawRectangle(BarBrush(index), null, new RoundedRect(bar, GraphFrame.CornersAt(CornerRadius, index, Count, bar, box, thickness)));
             }
+        }
+
+        // The outline of the active bar stays inside the outline of the graph, so the outline of the graph does not cover it.
+        private void DrawActiveOutline(DrawingContext context, Rect box, double thickness)
+        {
+            var index = Steps!.ActiveIndex;
+            var pen = ColumnOutlinePen(index);
+            if (pen == null || index < 0 || index >= Count)
+                return;
+
+            var column = ColumnBox(index);
+            var area = column.Intersect(box.Deflate(thickness)).Deflate(thickness / 2);
+            context.DrawRectangle(null, pen, new RoundedRect(area, GraphFrame.CornersAt(CornerRadius, index, Count, column, box, thickness)));
         }
     }
 }
