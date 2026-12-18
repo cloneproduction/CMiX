@@ -5,6 +5,7 @@ using System.Collections.Generic;
 using Material.Icons;
 using CMiX.Core;
 using CMiX.Core.Assets.Mesh;
+using CMiX.Core.Modulation.Modulators;
 using CMiX.Core.Text;
 using CMiX.UI.Themes;
 
@@ -88,6 +89,14 @@ namespace CMiX.Studio.Avalonia.Themes
                 [MeshType.Cylinder] = MaterialIconKind.Cylinder,
                 [MeshType.FromFile] = MaterialIconKind.FileOutline,
                 [MeshType.Text] = MaterialIconKind.FormatText,
+            });
+
+            Icons.RegisterValues(new Dictionary<StepDirection, MaterialIconKind>
+            {
+                [StepDirection.Forward] = MaterialIconKind.ArrowRight,
+                [StepDirection.Backward] = MaterialIconKind.ArrowLeft,
+                [StepDirection.PingPong] = MaterialIconKind.SwapHorizontal,
+                [StepDirection.Random] = MaterialIconKind.Shuffle,
             });
         }
     }

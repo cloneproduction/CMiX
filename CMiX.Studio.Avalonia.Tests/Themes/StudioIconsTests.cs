@@ -5,6 +5,7 @@ using Avalonia.Headless.XUnit;
 using Xunit;
 using CMiX.Core;
 using CMiX.Core.Assets.Mesh;
+using CMiX.Core.Modulation.Modulators;
 using CMiX.Core.Text;
 using CMiX.Studio.Avalonia.Themes;
 using CMiX.UI.Themes;
@@ -41,6 +42,12 @@ namespace CMiX.Studio.Avalonia.Tests.Themes
         public void Register_EveryValueOfMeshType_HasARegisteredIcon()
         {
             AssertEveryValueHasAnIcon<MeshType>();
+        }
+
+        [AvaloniaFact]
+        public void Register_EveryValueOfStepDirection_HasARegisteredIcon()
+        {
+            AssertEveryValueHasAnIcon<StepDirection>();
         }
 
         private static void AssertEveryValueHasAnIcon<T>() where T : struct, Enum
