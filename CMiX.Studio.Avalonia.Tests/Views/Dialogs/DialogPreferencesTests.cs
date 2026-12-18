@@ -135,13 +135,15 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Dialogs
         }
 
         [AvaloniaFact]
-        public void Show_TheInterfacePage_HoldsTheKeyHintsToggleInAnOpenCardTree()
+        public void Show_TheInterfacePage_HoldsTheKeyHintsToggleInAnOpenCardFooter()
         {
             var (_, dialog) = Show();
 
             var card = KeyHintsToggle(dialog).FindAncestorOfType<ExpanderIndented>()!;
 
-            Assert.Equal("Tree", card.Header);
+            Assert.Equal("footerCard", card.Name);
+            Assert.Equal("Footer", card.Header);
+            Assert.Equal("Show key hints", KeyHintsToggle(dialog).Caption);
             Assert.True(card.IsExpanded);
         }
 

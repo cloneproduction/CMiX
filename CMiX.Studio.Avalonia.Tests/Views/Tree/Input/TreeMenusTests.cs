@@ -15,6 +15,7 @@ using CMiX.Studio.Avalonia.Tree.Nodes;
 using CMiX.Studio.Avalonia.Views.Menus;
 using CMiX.Studio.Avalonia.Views.Tree;
 using CMiX.Studio.Avalonia.Views.Tree.Input;
+using CMiX.UI.KeyHints;
 using CMiX.UI.Menus;
 using CMiX.UI.Popups.Frames;
 using CMiX.UI.Popups.Placement;
@@ -413,20 +414,23 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Tree.Input
         }
 
         [AvaloniaFact]
-        public void Show_TheNewTree_HasTheToolbarOverTheEntriesAndTheIdleHintsUnderThem()
+        public void Show_TheNewTree_HasTheToolbarOverTheEntriesAndTheIdleHintsInTheFooterUnderThem()
         {
             var screen = Show();
             var toolbar = screen.View.GetVisualDescendants().OfType<ToolbarProjectTree>().Single();
             var entries = screen.View.Entries;
+            var strip = screen.Window.GetVisualDescendants().OfType<KeyHintStrip>().Single();
 
             Assert.True(toolbar.TranslatePoint(new Point(0, toolbar.Bounds.Height), screen.Window)!.Value.Y
                         <= entries.TranslatePoint(default, screen.Window)!.Value.Y);
             Assert.Equal(TreeHintMode.Idle, screen.View.HintMode);
-            Assert.Equal(new[] { "move", "select", "open", "menu", "add", "inspect", "undo" },
-                screen.View.HintStrip.Content!.Hints.Select(hint => hint.Words).ToArray());
-            Assert.True(screen.View.HintStrip.TranslatePoint(default, screen.Window)!.Value.Y
-                        >= entries.TranslatePoint(new Point(0, entries.Bounds.Height), screen.Window)!.Value.Y);
+            Assert.Equal(new[] { "move", "select", "open", "menu", "add", "inspect", "undo" }, Words(screen));
+            Assert.False(screen.View.IsVisualAncestorOf(strip));
+            Assert.True(strip.TranslatePoint(default, screen.Window)!.Value.Y
+                        >= screen.View.TranslatePoint(new Point(0, screen.View.Bounds.Height), screen.Window)!.Value.Y);
         }
+
+        private static string[] Words(Scene screen) => KeyHintSource.GetHints(screen.View)!.Select(hint => hint.Words).ToArray();
 
         [AvaloniaFact]
         public void W_TheMenuOpens_ShowsEscCloseThenTheIdleHintsAgain()
@@ -435,13 +439,13 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Tree.Input
 
             screen.Window.Press(PhysicalKey.W);
             Assert.Equal(TreeHintMode.Menu, screen.View.HintMode);
-            Assert.Equal(new[] { "close" }, screen.View.HintStrip.Content!.Hints.Select(hint => hint.Words).ToArray());
+            Assert.Equal(new[] { "close" }, Words(screen));
 
             screen.Menu!.Close();
             Settle(screen.Window);
 
             Assert.Equal(TreeHintMode.Idle, screen.View.HintMode);
-            Assert.Equal("move", screen.View.HintStrip.Content!.Hints[0].Words);
+            Assert.Equal("move", Words(screen)[0]);
         }
 
         [Fact]

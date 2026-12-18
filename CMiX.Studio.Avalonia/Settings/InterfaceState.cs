@@ -30,7 +30,7 @@ namespace CMiX.Studio.Avalonia.Settings
         // The part of the width that the Tree area takes next to the Inspector area in the default tree.
         private const double SidePanelShare = 0.5;
 
-        // The hint strip of the keys under the tree. On by default.
+        // The key hints in the footer of the main window. On by default.
         [ObservableProperty]
         private bool showKeyHints = Defaults.ShowKeyHints;
 

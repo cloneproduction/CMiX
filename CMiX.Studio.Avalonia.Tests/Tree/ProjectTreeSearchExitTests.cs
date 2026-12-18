@@ -12,6 +12,7 @@ using CMiX.Studio.Avalonia.Views.Areas;
 using CMiX.Studio.Avalonia.Views.Tree;
 using CMiX.Studio.Avalonia.Views.Windows;
 using CMiX.Studio.Avalonia.Windows;
+using CMiX.UI.KeyHints;
 using CMiX.UI.Panels;
 using Xunit;
 using static CMiX.Studio.Avalonia.Tests.Support.TreeTestScreen;
@@ -277,7 +278,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree
             screen.Window.Press(PhysicalKey.ArrowDown);
 
             Assert.Equal(TreeHintMode.Filter, screen.View.HintMode);
-            var hints = screen.View.HintStrip.Content!.Hints;
+            var hints = KeyHintSource.GetHints(screen.View)!;
             Assert.Equal(new[] { "clear search", "edit search" }, hints.Take(2).Select(hint => hint.Words));
             Assert.Equal(TreeKeyHints.Escape, hints[0].Keys.Single());
             Assert.Equal("Ctrl+F", hints[1].Keys.Single());
@@ -285,7 +286,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree
             screen.Window.Press(PhysicalKey.Escape);
 
             Assert.Equal(TreeHintMode.Idle, screen.View.HintMode);
-            Assert.Equal("move", screen.View.HintStrip.Content!.Hints[0].Words);
+            Assert.Equal("move", KeyHintSource.GetHints(screen.View)![0].Words);
         }
     }
 }

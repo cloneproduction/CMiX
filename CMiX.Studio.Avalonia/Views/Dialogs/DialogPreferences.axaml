@@ -21,10 +21,10 @@
             Theme="{StaticResource TabControlVertical}">
             <TabItem Header="Interface">
                 <StackPanel Spacing="{DynamicResource SpacingItem}">
-                    <ui:ExpanderIndented x:Name="treeCard" Header="Tree" Background="{DynamicResource SurfaceCardBrush}">
+                    <ui:ExpanderIndented x:Name="footerCard" Header="Footer" Background="{DynamicResource SurfaceCardBrush}">
                         <ui:ToggleButtonCaptioned
                             x:Name="showKeyHintsToggle"
-                            Caption="Show key hints under the tree"
+                            Caption="Show key hints"
                             IsChecked="{Binding Interface.ShowKeyHints, Mode=TwoWay}" />
                     </ui:ExpanderIndented>
                 </StackPanel>

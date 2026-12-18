@@ -526,7 +526,7 @@ namespace CMiX.UI.Gallery
             return Frame("Shortcut text", "shortcuts", row);
         }
 
-        // The hint strip (KeyHintStrip) under a panel, with the hints of the tree: idle, search, menu and grab.
+        // The hint strip (KeyHintStrip) in a footer, with the hints of the tree: idle, search, menu and grab.
         private Control HintStrips()
         {
             Control Strip(string name, params KeyHint[] hints)
@@ -535,7 +535,7 @@ namespace CMiX.UI.Gallery
                 pair.Children.Add(Header(name));
                 var strip = new KeyHintStrip { Content = new KeyHintContent(string.Empty, hints) };
                 strip.Bind(HeightProperty, strip.GetResourceObservable("ControlHeightMD"));
-                strip.Bind(Border.PaddingProperty, strip.GetResourceObservable("HintStripPadding"));
+                strip.Bind(Border.PaddingProperty, strip.GetResourceObservable("PaddingContent"));
                 strip.Bind(Border.BackgroundProperty, strip.GetResourceObservable("SurfaceToolbarBrush"));
                 pair.Children.Add(strip);
                 return pair;

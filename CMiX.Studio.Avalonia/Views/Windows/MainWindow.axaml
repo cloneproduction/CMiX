@@ -99,9 +99,15 @@
             <Menus:MenuMain DataContext="{Binding MainMenu}" />
         </DockPanel>
 
-        <!-- The footer: the latest notice and the log of the notices. -->
+        <!-- The footer: the key hints of the control under the pointer (KeyHintPointer), and the latest notice at the right end. -->
         <Border Padding="{DynamicResource PaddingContent}" DockPanel.Dock="Bottom">
-            <ViewsNotices:PanelNotices DataContext="{Binding Notices}" />
+            <DockPanel HorizontalSpacing="{DynamicResource SpacingLG}">
+                <ViewsNotices:PanelNotices DataContext="{Binding Notices}" DockPanel.Dock="Right" />
+                <ui:KeyHintStrip
+                    x:Name="hintStrip"
+                    Content="{Binding #mainWindow.(ui:KeyHintPointer.Content)}"
+                    IsVisible="{Binding Interface.ShowKeyHints}" />
+            </DockPanel>
         </Border>
 
         <!-- The tree of areas (InterfaceState.Areas). Each area shows the PanelChoice that the user picks with the icon button at its top.

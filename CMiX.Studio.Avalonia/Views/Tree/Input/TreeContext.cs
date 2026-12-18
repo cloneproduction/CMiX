@@ -10,7 +10,6 @@ using CMiX.Studio.Avalonia.Tree.Layout;
 using CMiX.Studio.Avalonia.Tree.Entries;
 using CMiX.Studio.Avalonia.Views.Menus;
 using CMiX.Studio.Avalonia.Views.Tree.Input.Focus;
-using CMiX.UI.KeyHints;
 
 namespace CMiX.Studio.Avalonia.Views.Tree.Input
 {
@@ -22,7 +21,6 @@ namespace CMiX.Studio.Avalonia.Views.Tree.Input
             Owner = owner;
             Entries = owner.Entries;
             Scroller = owner.Scroller;
-            HintStrip = owner.HintStrip;
             EndRoomSpace = owner.EndRoomSpace;
             DragNote = owner.DragNote;
             Lifetime = new TreeViewLifetime();
@@ -37,8 +35,6 @@ namespace CMiX.Studio.Avalonia.Views.Tree.Input
         public PanelTreeEntries Entries { get; }
 
         public ScrollViewer Scroller { get; }
-
-        public KeyHintStrip HintStrip { get; }
 
         public Control EndRoomSpace { get; }
 

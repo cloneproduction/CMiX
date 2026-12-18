@@ -14,7 +14,7 @@ using CMiX.UI.KeyHints;
 
 namespace CMiX.Studio.Avalonia.Views.Tree.Input
 {
-    // The key hint strip under the entries of the tree, one set of hints per mode (TreeHintMode).
+    // The key hints of the tree view, one set of hints per mode (TreeHintMode). The footer of the main window shows them.
     internal sealed class TreeHints : TreeBehavior
     {
         private ProjectTree? tree;
@@ -87,13 +87,13 @@ namespace CMiX.Studio.Avalonia.Views.Tree.Input
         private void Show(ProjectTree shown, TreeHintMode mode)
         {
             shownMode = mode;
-            Context.HintStrip.Content = new KeyHintContent(string.Empty, TreeKeyHints.For(mode, shown.Shortcuts));
+            KeyHintSource.SetHints(Context.Owner, TreeKeyHints.For(mode, shown.Shortcuts));
         }
 
         // The focus moves before the next control is known, so the check runs after the event.
         private void OnWindowFocusChanged(object? sender, RoutedEventArgs e) => Context.Lifetime.Post(Update, DispatcherPriority.Input);
 
-        // The grab and the Add panel end while the view leaves the visual tree. The strip then takes no new hints.
+        // The grab and the Add panel end while the view leaves the visual tree. The view then takes no new hints.
         private void OnModeSourceChanged(object? sender, EventArgs e)
         {
             if (Context.Lifetime.IsAttached)

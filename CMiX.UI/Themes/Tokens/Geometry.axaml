@@ -183,7 +183,4 @@
     <!-- The accent frame around the entries of the tree during a grab. -->
     <Thickness x:Key="CursorFrameThickness">2</Thickness>
 
-    <!-- A hint strip (KeyHintStrip): the space at its two sides (SpacingMD). -->
-    <Thickness x:Key="HintStripPadding">8,0</Thickness>
-
 </ResourceDictionary>

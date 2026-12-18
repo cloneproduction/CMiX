@@ -2,7 +2,6 @@
     x:Class="CMiX.Studio.Avalonia.Views.Tree.PanelProjectTree"
     xmlns="https://github.com/avaloniaui"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-    xmlns:ui="https://github.com/cloneproduction/CMiX.UI"
     xmlns:ViewsTree="clr-namespace:CMiX.Studio.Avalonia.Views.Tree"
     xmlns:ViewsTreeInput="clr-namespace:CMiX.Studio.Avalonia.Views.Tree.Input"
     xmlns:ViewsTreeInputDrag="clr-namespace:CMiX.Studio.Avalonia.Views.Tree.Input.Drag"
@@ -60,15 +59,6 @@
             Background="{DynamicResource SurfaceToolbarBrush}"
             DockPanel.Dock="Top"
             Padding="{DynamicResource PaddingContent}" />
-
-        <!-- The keys of the mode of the tree, under the entries. -->
-        <ui:KeyHintStrip
-            x:Name="hintStrip"
-            Height="{DynamicResource ControlHeightMD}"
-            Padding="{DynamicResource HintStripPadding}"
-            Background="{DynamicResource SurfaceToolbarBrush}"
-            DockPanel.Dock="Bottom"
-            IsVisible="{Binding Interface.ShowKeyHints}" />
 
         <!-- One line during a drag: where the entry goes (TreeDragSession). -->
         <TextBlock

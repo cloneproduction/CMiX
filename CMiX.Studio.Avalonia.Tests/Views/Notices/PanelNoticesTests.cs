@@ -34,21 +34,32 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Notices
         }
 
         [AvaloniaFact]
-        public void Show_TheFooter_StandsAtTheBottomOverTheWholeWidthUnderTheAreas()
+        public void Show_TheFooter_StandsAtTheBottomUnderTheAreasWithTheNoticeAtTheRightEnd()
         {
-            var (_, window, _) = windows.ShowMainWindow();
+            var (_, window, viewModel) = windows.ShowMainWindow();
+            viewModel.Notices.Warning("The file is missing.");
             window.Settle();
             var panel = PanelOf(window);
+            var footer = (Border)panel.GetVisualParent()!.GetVisualParent()!;
             var areas = window.GetVisualDescendants().OfType<PanelAreas>().Single();
             var padding = (Thickness)window.FindResource("PaddingContent")!;
 
-            var top = panel.TranslatePoint(new Point(0, 0), window)!.Value;
-            Assert.Equal(window.Bounds.Height - padding.Bottom, top.Y + panel.Bounds.Height, 1);
-            Assert.Equal(window.Bounds.Width - padding.Left - padding.Right, panel.Bounds.Width, 1);
-            Assert.Equal((double)window.FindResource("ControlHeightMD")!, panel.Bounds.Height, 1);
+            // The footer Border has the whole width of the window, at its bottom.
+            var footerTop = footer.TranslatePoint(new Point(0, 0), window)!.Value;
+            Assert.Equal(0, footerTop.X, 1);
+            Assert.Equal(window.Bounds.Width, footer.Bounds.Width, 1);
+            Assert.Equal(window.Bounds.Height, footerTop.Y + footer.Bounds.Height, 1);
+            Assert.Equal((double)window.FindResource("ControlHeightMD")! + padding.Top + padding.Bottom, footer.Bounds.Height, 1);
+
+            // The notice ends at the right end of the footer, inside its padding.
+            var noticeRight = panel.TranslatePoint(new Point(panel.Bounds.Width, 0), window)!.Value.X;
+            Assert.Equal(window.Bounds.Width - padding.Right, noticeRight, 1);
+            var text = Find<Control>(window, "latestNotice");
+            Assert.Equal(noticeRight, text.TranslatePoint(new Point(text.Bounds.Width, 0), window)!.Value.X, 1);
+            Assert.True(panel.Bounds.Width < footer.Bounds.Width / 2, "The notice takes more than its own width.");
 
             var areasBottom = areas.TranslatePoint(new Point(0, areas.Bounds.Height), window)!.Value.Y;
-            Assert.True(areasBottom <= top.Y, "The areas do not end above the footer.");
+            Assert.True(areasBottom <= footerTop.Y, "The areas do not end above the footer.");
         }
 
         [AvaloniaFact]

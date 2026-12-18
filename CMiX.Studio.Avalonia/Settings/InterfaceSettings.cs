@@ -11,7 +11,7 @@ namespace CMiX.Studio.Avalonia.Settings
     // { "Interface": { "ShowKeyHints": true, "Areas": { ... } } }
     public class InterfaceSettings
     {
-        // The hint strip of the keys under the tree (KeyHintStrip).
+        // The key hints in the footer of the main window (KeyHintStrip).
         public bool ShowKeyHints { get; set; } = true;
 
         // The tree of areas of the window. With no tree, InterfaceState makes the default tree.

@@ -13,7 +13,6 @@ using CMiX.Studio.Avalonia.Views.Menus;
 using CMiX.Studio.Avalonia.Views.Tree.Input;
 using CMiX.Studio.Avalonia.Views.Tree.Input.Drag;
 using CMiX.Studio.Avalonia.Views.Tree.Input.Scroll;
-using CMiX.UI.KeyHints;
 
 namespace CMiX.Studio.Avalonia.Views.Tree
 {
@@ -84,8 +83,6 @@ namespace CMiX.Studio.Avalonia.Views.Tree
         internal PanelAdd MenuAddPanel => Context.PanelAdd;
 
         internal ContextMenu? Menu => scroller.ContextMenu;
-
-        internal KeyHintStrip HintStrip => hintStrip;
 
         internal TextBlock DragNote => dragNote;
 

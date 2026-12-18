@@ -2,7 +2,6 @@ using System.IO;
 using System.Text.Json;
 using Avalonia;
 using Avalonia.Controls;
-using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
 using Avalonia.Input;
 using Avalonia.Threading;
@@ -11,6 +10,7 @@ using CMiX.Studio.Avalonia.Settings;
 using CMiX.Studio.Avalonia.Tests.Support;
 using CMiX.Studio.Avalonia.Views.Tree;
 using CMiX.UI.Controls.Toggles;
+using CMiX.UI.KeyHints;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 using CMiX.Core.Tests.Support;
@@ -18,9 +18,9 @@ using static CMiX.Studio.Avalonia.Tests.Support.TreeFixtures;
 
 namespace CMiX.Studio.Avalonia.Tests.Views.Tree
 {
-    // The hint strip under the tree: the keys of the mode of the tree (idle, search, menu), with the gestures of the shortcut map.
-    // The setting InterfaceState.ShowKeyHints hides it. It takes no click and no focus.
-    public class TreeKeyHintStripTests : IDisposable
+    // The key hints of the tree view: the keys of the mode of the tree (idle, search, menu), with the gestures of the shortcut map.
+    // The footer of the main window shows them (MainWindowFooterTests).
+    public class TreeKeyHintsTests : IDisposable
     {
         private sealed record Shown(Window Window, TextBoxSearchTree Box, PanelProjectTree View);
 
@@ -51,9 +51,11 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Tree
             TreeTestScreen.Settle(screen.Window);
         }
 
-        private static string[] Words(Shown screen) => screen.View.HintStrip.Content!.Hints.Select(hint => hint.Words).ToArray();
+        private static IReadOnlyList<KeyHint> Hints(Shown screen) => KeyHintSource.GetHints(screen.View)!;
 
-        private static string[] Keys(Shown screen) => screen.View.HintStrip.Content!.Hints.SelectMany(hint => hint.Keys).ToArray();
+        private static string[] Words(Shown screen) => Hints(screen).Select(hint => hint.Words).ToArray();
+
+        private static string[] Keys(Shown screen) => Hints(screen).SelectMany(hint => hint.Keys).ToArray();
 
         private static void FocusEntry(Shown screen, CMiX.Studio.Avalonia.Tree.Nodes.TreeNode node)
         {
@@ -62,31 +64,25 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Tree
         }
 
         [AvaloniaFact]
-        public void Show_TheTree_ShowsTheIdleHintsUnderTheEntries()
+        public void Show_TheTree_GivesTheIdleHintsToTheView()
         {
             var (screen, _) = Show();
-            var strip = screen.View.HintStrip;
 
             Assert.Equal(TreeHintMode.Idle, screen.View.HintMode);
             Assert.Equal(new[] { "move", "select", "open", "menu", "add", "inspect", "undo" }, Words(screen));
             Assert.Equal(new[] { TreeKeyHints.Arrows, TreeKeyHints.Enter, "E", "W", "Shift+A", "Space", "Ctrl+Z" }, Keys(screen));
-            Assert.True(strip.IsEffectivelyVisible);
-
-            // The strip is at the bottom of the view, under the entries.
-            var entriesArea = screen.View.Scroller;
-            var stripTop = strip.TranslatePoint(default, screen.View)!.Value.Y;
-            Assert.True(stripTop >= entriesArea.TranslatePoint(new Point(0, entriesArea.Bounds.Height), screen.View)!.Value.Y - 0.5);
-            Assert.Equal(screen.View.Bounds.Height, stripTop + strip.Bounds.Height, 0.5);
         }
 
         [AvaloniaFact]
-        public void Show_TheIdleHints_FitOneLineOfASidePanel()
+        public void Show_TheTree_ShowsNoStripInTheView()
         {
             var (screen, _) = Show();
-            var strip = screen.View.HintStrip;
 
-            Assert.True(strip.Child!.DesiredSize.Width + strip.Padding.Left + strip.Padding.Right <= PanelWidth,
-                $"The idle hints are {strip.Child.DesiredSize.Width} wide.");
+            Assert.Empty(screen.View.GetVisualDescendants().OfType<KeyHintStrip>());
+
+            // The entries reach the bottom of the view.
+            var entriesArea = screen.View.Scroller;
+            Assert.Equal(screen.View.Bounds.Height, entriesArea.TranslatePoint(new Point(0, entriesArea.Bounds.Height), screen.View)!.Value.Y, 0.5);
         }
 
         [AvaloniaFact]
@@ -158,49 +154,7 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Tree
             Pump(screen);
 
             Assert.Equal(new[] { "move", "select", "open", "add", "inspect", "undo" }, Words(screen));
-            Assert.Equal("Ctrl+U", screen.View.HintStrip.Content!.Hints.Single(hint => hint.Words == "undo").Keys.Single());
-            Assert.Contains(screen.View.HintStrip.GetVisualDescendants().OfType<TextBlock>(), text => text.Text == "CTRL+U");
-        }
-
-        [AvaloniaFact]
-        public void ShowKeyHints_Off_HidesTheStripAndOnShowsItAgain()
-        {
-            var (screen, scene) = Show();
-
-            scene.Tree.Interface.ShowKeyHints = false;
-            Pump(screen);
-
-            // The entries take the room of the strip.
-            Assert.False(screen.View.HintStrip.IsVisible);
-            var entriesArea = screen.View.Scroller;
-            Assert.Equal(screen.View.Bounds.Height, entriesArea.TranslatePoint(new Point(0, entriesArea.Bounds.Height), screen.View)!.Value.Y, 0.5);
-
-            scene.Tree.Interface.ShowKeyHints = true;
-            Pump(screen);
-
-            Assert.True(screen.View.HintStrip.IsEffectivelyVisible);
-        }
-
-        [AvaloniaFact]
-        public void Click_OnTheStrip_TakesNoFocusAndNoClick()
-        {
-            var (screen, scene) = Show();
-            FocusEntry(screen, scene.NodeA);
-            var focused = screen.Window.FocusManager!.GetFocusedElement();
-            var strip = screen.View.HintStrip;
-
-            Assert.False(strip.IsHitTestVisible);
-            Assert.All(strip.GetSelfAndVisualDescendants().OfType<InputElement>(), element => Assert.False(element.Focusable));
-
-            AvaloniaHeadlessPlatform.ForceRenderTimerTick();
-            var center = strip.TranslatePoint(new Point(strip.Bounds.Width / 2, strip.Bounds.Height / 2), screen.Window)!.Value;
-            var hit = screen.Window.InputHitTest(center) as Visual;
-            Assert.False(hit != null && (ReferenceEquals(hit, strip) || strip.IsVisualAncestorOf(hit)));
-            screen.Window.MouseDown(center, MouseButton.Left);
-            screen.Window.MouseUp(center, MouseButton.Left);
-            Pump(screen);
-
-            Assert.Same(focused, screen.Window.FocusManager!.GetFocusedElement());
+            Assert.Equal("Ctrl+U", Hints(screen).Single(hint => hint.Words == "undo").Keys.Single());
         }
 
         [Fact]

@@ -19,11 +19,10 @@
         </Style>
     </UserControl.Styles>
 
-    <!-- The footer of the main window. It shows the latest notice in the middle, and nothing when there is none. -->
+    <!-- The notice of the footer of the main window, at its right end. It shows the latest notice, and nothing when there is none. -->
     <Panel Height="{DynamicResource ControlHeightMD}">
         <ui:DockPanelContent
             x:Name="latestNotice"
-            HorizontalAlignment="Center"
             IsVisible="{Binding Latest, Converter={x:Static ObjectConverters.IsNotNull}}">
             <ui:AppIcon x:Name="levelIcon" Classes="level" IconKey="{Binding Latest.Level, FallbackValue=Info, TargetNullValue=Info}" />
             <TextBlock
