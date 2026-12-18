@@ -40,7 +40,6 @@ namespace CMiX.Studio.Avalonia.Tree
         private readonly TreeDrop drop;
         private readonly TreeSearch search;
         private readonly TreeOpenState openState;
-        private IReadOnlyList<TreeAdd> targetAdds;
         private bool isAnySoloOn;
 
         public ProjectTree(Project project, TransactionManager transactions, NoticeLog notices,
@@ -65,7 +64,6 @@ namespace CMiX.Studio.Avalonia.Tree
             // The one entry under the root is the group of the compositions.
             root = new TreeNode(this, null, null, null, "Project", null, group: null);
             root.AddGroups(project);
-            targetAdds = adds.ChoicesFor(null);
             isAnySoloOn = soloRules.IsAnyOn;
             visibility.Changed += OnVisibilityChanged;
         }
@@ -104,10 +102,6 @@ namespace CMiX.Studio.Avalonia.Tree
         public ObservableCollection<TreeNode> Roots => root.Children;
 
         public IReadOnlyList<TreeAddGroup> GetAddGroups(TreeNode? node) => adds.GroupsFor(node);
-
-        public IReadOnlyList<TreeAdd> GetAddChoices(TreeNode? node) => adds.ChoicesFor(node);
-
-        public IReadOnlyList<TreeAdd> TargetAdds => targetAdds;
 
         private TargetPlace? PlaceOfTarget() => TargetPlace.Of(TargetNode?.Owner, TargetNode?.Item);
 

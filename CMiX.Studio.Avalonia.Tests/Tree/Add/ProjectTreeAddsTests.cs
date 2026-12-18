@@ -21,7 +21,7 @@ using CMiX.Studio.Avalonia.Tests.Support;
 
 namespace CMiX.Studio.Avalonia.Tests.Tree.Add
 {
-    // ProjectTree.GetAddGroups feeds the Add panel of the menu of an entry, of the menu of the space and of the toolbar. GetAddChoices feeds the toolbar enablement.
+    // ProjectTree.GetAddGroups feeds the Add panel of the menu of an entry, of the menu of the space and of the toolbar.
     public class ProjectTreeAddsTests : IDisposable
     {
         private readonly List<Window> windows = new();
@@ -83,7 +83,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Add
         {
             var screen = Show();
             var node = screen.LayerNode;
-            var model = screen.Tree.GetAddChoices(node).Select(add => add.Header).ToList();
+            var model = screen.Tree.GetAddGroups(node).Single(group => group.Header == "Content").Items.Where(add => add.Enabled).Select(add => add.Header).ToList();
 
             // The Add entry of the menu of the entry opens a panel with the groups of the entry.
             var entry = screen.EntryOf(node);
@@ -103,15 +103,13 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Add
             Assert.NotEmpty(model);
             Assert.Equal(new[] { "Composable", "Content", "Filter", "Modifier" }, entryGroups);
             Assert.Equal(entryGroups, groups.Select(group => group.Header));
-            Assert.Equal(model.Take(5), groups.Single(group => group.Header == "Content").Items.Where(item => item.IsEnabled).Select(item => item.Text));
+            Assert.Equal(model, groups.Single(group => group.Header == "Content").Items.Where(item => item.IsEnabled).Select(item => item.Text));
         }
 
         [AvaloniaFact]
-        public void GetAddChoices_NoNode_OffersAddComposition()
+        public void GetAddGroups_NoNode_EnablesOnlyTheComposition()
         {
             var screen = Show();
-
-            Assert.Equal(new[] { "Add Composition" }, screen.Tree.GetAddChoices(null).Select(add => add.Header));
 
             screen.View.Scroller.RaiseEvent(new ContextRequestedEventArgs { Source = screen.View.Scroller });
             Dispatcher.UIThread.RunJobs();
@@ -120,19 +118,6 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Add
             Assert.Equal(new[] { "Add" }, screen.View.Menu!.Items.OfType<MenuItem>().Take(1).Select(item => item.Header?.ToString()));
             var entries = screen.Tree.GetAddGroups(null).SelectMany(group => group.Items).Where(item => item.Enabled).Select(item => item.Header);
             Assert.Equal(new[] { "Composition" }, entries);
-        }
-
-        [AvaloniaFact]
-        public void GetAddChoices_AnEntityEntry_OffersAddCompositionOnlyLast()
-        {
-            var screen = Show();
-            var entity = screen.Tree.CompositionNodes()[0].Children[0].Children[0].Children.Single(group => group.Group is EntitiesGroup).Children[0];
-
-            var adds = screen.Tree.GetAddChoices(entity);
-
-            Assert.NotEmpty(adds.SkipLast(1));
-            Assert.DoesNotContain(adds.SkipLast(1), add => add.Header == "Add Composition");
-            Assert.Equal("Add Composition", adds[^1].Header);
         }
 
         [AvaloniaFact]

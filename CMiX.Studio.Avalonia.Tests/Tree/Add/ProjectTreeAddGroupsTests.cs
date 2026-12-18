@@ -266,27 +266,6 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Add
         }
 
         [Fact]
-        public void GetAddGroups_ForEveryNode_EnablesTheSameAddsAsGetAddChoices()
-        {
-            var scene = SceneWithContent();
-
-            foreach (var node in scene.All())
-            {
-                var choices = scene.Tree.GetAddChoices(node).Where(add => add.Id != "entry.add-composition").ToList();
-                var expectedIds = choices.Where(add => add.Execute != null).Select(add => add.Id).OrderBy(id => id, StringComparer.Ordinal).ToList();
-                var expectedKinds = choices.Where(add => add.Execute == null).Select(add => add.Header["Add ".Length..]).OrderBy(kind => kind, StringComparer.Ordinal).ToList();
-                var enabled = scene.Tree.GetAddGroups(node)
-                    .SelectMany(group => group.Leaves.Where(item => item.Enabled && item.Id != "entry.add-composition").Select(item => new { group.Header, item.Id }))
-                    .ToList();
-                var enabledIds = enabled.Where(entry => !expectedKinds.Contains(entry.Header)).Select(entry => entry.Id).OrderBy(id => id, StringComparer.Ordinal).ToList();
-                var enabledKinds = enabled.Where(entry => expectedKinds.Contains(entry.Header)).Select(entry => entry.Header).Distinct().OrderBy(kind => kind, StringComparer.Ordinal).ToList();
-
-                Assert.Equal(expectedIds, enabledIds);
-                Assert.Equal(expectedKinds, enabledKinds);
-            }
-        }
-
-        [Fact]
         public void Execute_TheEntriesOfALayerNode_AddWhatTheyName()
         {
             var scene = CreateScene();
@@ -332,7 +311,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Add
 
             Assert.Equal(new[] { true, false, false, false, false }, CommandsEnabled(scene.Tree));
 
-            scene.Tree.AddItemCommand.Execute(scene.Tree.TargetAdds.Single());
+            scene.Tree.AddItemCommand.Execute(EntryOf(scene.Tree, null, TreeAddIds.Composition));
 
             Assert.Equal(3, scene.Project.CompositionManager.ManagerData.Items.Count);
             Assert.IsType<Composition>(scene.Project.CompositionManager.ManagerData.Items[2]);
@@ -378,8 +357,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Add
             var scene = TreeFixtures.CreateScene();
             scene.Tree.SelectedNode = scene.Tree.CompositionNodes()[1];
 
-            // The toolbar opens a menu for a selected node. Its first entry is the layer.
-            scene.Tree.GetAddChoices(scene.Tree.SelectedNode).Single(choice => choice.Header == "Add Layer").Execute!.Invoke();
+            EntryOf(scene.Tree, scene.Tree.SelectedNode, TreeAddIds.Layer).Execute!.Invoke();
 
             Assert.Equal(2, scene.B.LayerManager.ManagerData.Items.Count);
             Assert.Equal(2, scene.A.LayerManager.ManagerData.Items.Count);
@@ -397,130 +375,9 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Add
             Assert.Equal(new[] { true, true, true, false, true }, CommandsEnabled(scene.Tree));
         }
 
-        [Fact]
-        public void GetAdds_ALayerSelected_OffersFiveThings()
-        {
-            var scene = TreeFixtures.CreateScene();
-            scene.Tree.SelectedNode = scene.LayerNodeOfA(0);
-
-            var choices = scene.Tree.GetAddChoices(scene.Tree.SelectedNode);
-            scene.Tree.AddItemCommand.Execute(null);
-
-            Assert.Equal(new[] { "Entity", "Fullscreen Quad", "Text", "Camera", "Light", "Add Filter", "Add Modifier", "Add Composition" }, choices.Select(choice => choice.Header));
-            Assert.True(scene.Tree.AddItemCommand.CanExecute(null));
-            Assert.Empty(scene.LayerOfA(0).ModelEntityManager.ManagerData.Items);
-            Assert.Empty(scene.LayerOfA(0).CameraManager.ManagerData.Items);
-        }
-
-        [Fact]
-        public void GetAdds_TheEntitiesGroup_OffersThreeThings()
-        {
-            var scene = TreeFixtures.CreateScene();
-
-            var choices = scene.Tree.GetAddChoices(scene.Group<EntitiesGroup>(0));
-
-            Assert.Equal(new[] { "Add Entity", "Add Fullscreen Quad", "Add Text", "Add Composition" }, choices.Select(choice => choice.Header));
-        }
-
-        [Fact]
-        public void GetAdds_AnySelection_PutsTheCompositionLast()
-        {
-            var scene = TreeFixtures.CreateScene();
-            scene.A.LayerManager.AddItem(typeof(Layer));
-            scene.LayerOfA(0).ModelEntityManager.AddItem(typeof(Entity));
-            string[] Headers(CMiX.Studio.Avalonia.Tree.Nodes.TreeNode? node) => scene.Tree.GetAddChoices(node).Select(choice => choice.Header).ToArray();
-
-            Assert.Equal(new[] { "Add Composition" }, Headers(null));
-            Assert.Equal(new[] { "Add Layer", "Add Filter", "Add Modifier", "Add Composition" }, Headers(scene.Tree.CompositionNodes()[0]));
-            Assert.Equal("Add Composition", Headers(scene.LayerNodeOfA(0)).Last());
-            Assert.Equal(new[] { "Add Camera", "Add Composition" }, Headers(scene.Group<CamerasGroup>(0)));
-            Assert.Equal(new[] { "Add Texture", "Add Modifier", "Add Composition" }, Headers(scene.Group<EntitiesGroup>(0).Children[0]));
-        }
-
-        // The ids of the types of a group, in order, then the composition that every node offers last.
-        private static string[] IdsThenComposition(IEnumerable<System.Type> types) =>
-            types.Select(TreeAddIds.ForType).Append(TreeAddIds.Composition).ToArray();
-
-        private static string[] LabelsThenComposition(IEnumerable<System.Type> types) =>
-            types.Select(AddableTypes.LabelOf).Append("Add Composition").ToArray();
-
-        [Fact]
-        public void GetAdds_TheCompositionsEntry_OffersTheCompositionTwice()
-        {
-            var scene = CreateScene();
-            var group = scene.Tree.Roots[0];
-
-            var choices = scene.Tree.GetAddChoices(group);
-
-            Assert.IsType<CompositionsGroup>(group.Group);
-            Assert.Equal(new[] { "entry.add-composition", "entry.add-composition" }, choices.Select(choice => choice.Id));
-            Assert.Equal(new[] { "Add Composition", "Add Composition" }, choices.Select(choice => choice.Header));
-        }
-
-        [Fact]
-        public void GetAdds_TheLayersEntry_OffersALayerThenTheComposition()
-        {
-            var scene = CreateScene();
-
-            var choices = scene.Tree.GetAddChoices(Scene.LayersOf(scene.NodeA));
-
-            Assert.Equal(new[] { "entry.add-layer", "entry.add-composition" }, choices.Select(choice => choice.Id));
-            Assert.Equal(new[] { "Add Layer", "Add Composition" }, choices.Select(choice => choice.Header));
-        }
-
-        [Fact]
-        public void GetAdds_TheTexturesEntry_OffersEveryTextureSourceThenTheComposition()
-        {
-            var scene = CreateScene();
-            scene.LayerOfA(0).ModelEntityManager.AddItem(typeof(Entity));
-            var types = AddableTypes.ForInterface(typeof(ITextureSource));
-
-            var choices = scene.Tree.GetAddChoices(Scene.Group<TexturesGroup>(scene.Group<EntitiesGroup>(0).Children[0]));
-
-            Assert.Equal(IdsThenComposition(types), choices.Select(choice => choice.Id));
-            Assert.Equal(LabelsThenComposition(types), choices.Select(choice => choice.Header));
-            Assert.Equal(new[] { "Bubble Noise", "Checker Board", "Electricity" }, choices.Take(3).Select(choice => choice.Header));
-        }
-
-        [Fact]
-        public void GetAdds_TheFiltersEntry_OffersEveryFilterThenTheComposition()
-        {
-            var scene = CreateScene();
-            var types = AddableTypes.ForInterface(typeof(ITextureFilter));
-
-            var choices = scene.Tree.GetAddChoices(scene.Group<FiltersGroup>(0));
-
-            Assert.Equal(IdsThenComposition(types), choices.Select(choice => choice.Id));
-            Assert.Equal(LabelsThenComposition(types), choices.Select(choice => choice.Header));
-            Assert.Equal(new[] { "Anaglyph", "Ascii", "Background Subtraction" }, choices.Take(3).Select(choice => choice.Header));
-        }
-
-        [Fact]
-        public void GetAdds_TheModifiersEntryOfALayer_OffersItsModifiersThenTheComposition()
-        {
-            var scene = CreateScene();
-
-            var choices = scene.Tree.GetAddChoices(scene.Group<ModifiersGroup>(0));
-
-            Assert.Equal(new[] { "entry.add-AlphaModifier", "entry.add-ComposableVisibilityModifier", "entry.add-composition" }, choices.Select(choice => choice.Id));
-            Assert.Equal(new[] { "Alpha", "Visibility", "Add Composition" }, choices.Select(choice => choice.Header));
-        }
-
-        [Fact]
-        public void GetAdds_TheModifiersEntryOfAnEntity_OffersItsModifiersThenTheComposition()
-        {
-            var scene = CreateScene();
-            scene.LayerOfA(0).ModelEntityManager.AddItem(typeof(Entity));
-
-            var choices = scene.Tree.GetAddChoices(Scene.Group<ModifiersGroup>(scene.Group<EntitiesGroup>(0).Children[0]));
-
-            Assert.Equal(new[]
-            {
-                "Circular Spread", "Color", "Color Palette", "Flip", "Grid", "Linear", "Random", "Rotation", "Scale", "Tex Coord",
-                "Transform SRT", "Translate", "Visibility", "Add Composition",
-            }, choices.Select(choice => choice.Header));
-            Assert.Equal(IdsThenComposition(AddableTypes.ForOwner(typeof(Entity))), choices.Select(choice => choice.Id));
-        }
+        // The entry of the Add panel of a node, by id.
+        private static TreeAdd EntryOf(ProjectTree tree, TreeNode? node, string id) =>
+            tree.GetAddGroups(node).SelectMany(group => group.Leaves).Single(item => item.Id == id);
 
         [Fact]
         public void Add_WithTheCamerasOrLightsGroupSelected_AddsACameraOrALight()
@@ -528,9 +385,8 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Add
             var scene = TreeFixtures.CreateScene();
             var layer = scene.LayerOfA(0);
 
-            // The toolbar opens a menu for a group, so the test takes the entry of the kind from the choices.
-            scene.Tree.GetAddChoices(scene.Group<CamerasGroup>(0)).Single(choice => choice.Header == "Add Camera").Execute!.Invoke();
-            scene.Tree.GetAddChoices(scene.Group<LightsGroup>(0)).Single(choice => choice.Header == "Add Light").Execute!.Invoke();
+            EntryOf(scene.Tree, scene.Group<CamerasGroup>(0), AddableTypes.ContentEntryOf(typeof(Camera)).Id).Execute!.Invoke();
+            EntryOf(scene.Tree, scene.Group<LightsGroup>(0), AddableTypes.ContentEntryOf(typeof(LightEntity)).Id).Execute!.Invoke();
 
             Assert.IsType<Camera>(Assert.Single(layer.CameraManager.ManagerData.Items));
             Assert.IsType<LightEntity>(Assert.Single(layer.LightManager.ManagerData.Items));
@@ -648,30 +504,28 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Add
         }
 
         [Fact]
-        public void TargetAdds_TheCursorOnAGroup_FollowTheCursorEntry()
+        public void TargetNode_TheCursorOnAGroup_FollowsTheCursorEntry()
         {
             var scene = TreeFixtures.CreateScene();
             scene.Tree.SelectedNode = scene.LayerNodeOfA(0);
 
             scene.Tree.CursorNode = scene.Group<CamerasGroup>(0);
 
-            Assert.Equal(new[] { "Add Camera", "Add Composition" }, scene.Tree.TargetAdds.Select(add => add.Header));
+            Assert.Same(scene.Group<CamerasGroup>(0), scene.Tree.TargetNode);
             Assert.Equal(new[] { true, false, false, false, false }, CommandsEnabled(scene.Tree));
         }
 
         [Fact]
-        public void TargetAdds_SelectionChanges_FollowsTheAddsOfTheSelectedNode()
+        public void TargetNode_SelectionChanges_FollowsTheSelectedNode()
         {
             var provider = TestServiceProviderFactory.Create();
             var project = provider.GetRequiredService<Project>();
             project.CompositionManager.AddItem(typeof(Composition));
             var tree = TreeFixtures.CreateTree(provider);
 
-            Assert.Equal(new[] { "Add Composition" }, tree.TargetAdds.Select(add => add.Header));
-
             tree.SelectedNode = tree.CompositionNodes()[0];
 
-            Assert.Equal(tree.GetAddChoices(tree.CompositionNodes()[0]).Select(add => add.Header), tree.TargetAdds.Select(add => add.Header));
+            Assert.Same(tree.CompositionNodes()[0], tree.TargetNode);
             Assert.True(tree.AddItemCommand.CanExecute(null));
         }
     }

@@ -4,7 +4,6 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using CMiX.Core;
 using CMiX.Core.Compositing;
 using CMiX.Core.Entities;
 using CMiX.Core.Prefabs.Managers;
@@ -95,26 +94,6 @@ namespace CMiX.Studio.Avalonia.Tree.Add
                 .Select(CategoryEntry)
                 .ToList();
         }
-
-        // The composition can be added whatever the target is, so it comes last for every target.
-        public IReadOnlyList<TreeAdd> ChoicesFor(TreeNode? target)
-        {
-            var choices = target == null ? new List<TreeAdd>() : OwnChoicesOf(target).ToList();
-            choices.Add(CompositionChoice());
-            return choices;
-        }
-
-        private static IReadOnlyList<TreeAdd> OwnChoicesOf(TreeNode node)
-        {
-            if (node.Group != null)
-                return node.Group.GroupChoices().ToList();
-
-            var groups = TreeGroup.GroupsOf(node.Item);
-            return groups.SelectMany(group => group.ContentChoices()).Concat(groups.SelectMany(group => group.KindChoices())).ToList();
-        }
-
-        private TreeAdd CompositionChoice() =>
-            TreeAdd.Of(TreeAddIds.Composition, "Add Composition", compositions, typeof(Composition));
 
         private Dictionary<string, TreeAdd> AvailableFor(TreeNode? target)
         {

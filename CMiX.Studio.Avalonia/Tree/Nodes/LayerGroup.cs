@@ -20,11 +20,5 @@ namespace CMiX.Studio.Avalonia.Tree.Nodes
         public Layer Layer { get; }
 
         public override IEnumerable<TreeAdd> Adds() => AddableTypes.Select(type => TreeAdd.Content(this, type));
-
-        public override IEnumerable<TreeAdd> ContentChoices() => AddableTypes.Select(type => TreeAdd.Content(this, type));
-
-        public override IEnumerable<TreeAdd> KindChoices() => Enumerable.Empty<TreeAdd>();
-
-        public override IEnumerable<TreeAdd> GroupChoices() => AddableTypes.Select(type => TreeAdd.ContentWithAdd(this, type));
     }
 }

@@ -190,21 +190,23 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Nodes
             Assert.Same(node.Item, entity.ModifierManager.SelectedItem);
         }
 
-        // The choices of a node without the composition that every node offers last.
-        private static List<TreeAdd> OwnChoicesOf(ProjectTree tree, TreeNode node) =>
-            tree.GetAddChoices(node).Where(add => add.Id != TreeAddIds.Composition).ToList();
+        // The enabled entries of the Add panel of a node, without the composition that every node enables.
+        private static List<TreeAdd> OwnAddsOf(ProjectTree tree, TreeNode node) =>
+            tree.GetAddGroups(node).SelectMany(group => group.Leaves).Where(add => add.Enabled && add.Id != TreeAddIds.Composition).ToList();
+
+        private static IEnumerable<string> Sorted(IEnumerable<string> labels) => labels.OrderBy(label => label, StringComparer.Ordinal);
 
         [Fact]
-        public void GetAddChoices_TheGroupOfModifiers_OffersAndAddsTheModifiersOfItsOwner()
+        public void GetAddGroups_TheGroupOfModifiers_OffersAndAddsTheModifiersOfItsOwner()
         {
             var scene = CreateScene();
             scene.Layer.ModelEntityManager.AddItem(typeof(Entity));
             var entity = (Entity)scene.Layer.ModelEntityManager.ManagerData.Items[0];
             var group = Scene.Group<ModifiersGroup>(Scene.Group<EntitiesGroup>(scene.LayerNode).Children[0]);
 
-            var adds = OwnChoicesOf(scene.Tree, group);
+            var adds = OwnAddsOf(scene.Tree, group);
 
-            Assert.Equal(AddableTypes.ForOwner(typeof(Entity)).Select(AddableTypes.LabelOf), adds.Select(add => add.Header));
+            Assert.Equal(Sorted(AddableTypes.ForOwner(typeof(Entity)).Select(AddableTypes.LabelOf)), Sorted(adds.Select(add => add.Header)));
             Assert.Contains(adds, add => add.Header == AddableTypes.LabelOf(typeof(TranslateModifier)));
             adds.Single(add => add.Header == AddableTypes.LabelOf(typeof(TranslateModifier))).Execute!();
             Assert.IsType<TranslateModifier>(Assert.Single(entity.ModifierManager.ManagerData.Items));
@@ -212,27 +214,27 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Nodes
         }
 
         [Fact]
-        public void GetAddChoices_TheGroupOfFilters_OffersAndAddsTheFilters()
+        public void GetAddGroups_TheGroupOfFilters_OffersAndAddsTheFilters()
         {
             var scene = CreateScene();
             var group = Scene.Group<FiltersGroup>(scene.LayerNode);
 
-            var adds = OwnChoicesOf(scene.Tree, group);
+            var adds = OwnAddsOf(scene.Tree, group);
 
-            Assert.Equal(AddableTypes.ForInterface(typeof(ITextureFilter)).Select(AddableTypes.LabelOf), adds.Select(add => add.Header));
+            Assert.Equal(Sorted(AddableTypes.ForInterface(typeof(ITextureFilter)).Select(AddableTypes.LabelOf)), Sorted(adds.Select(add => add.Header)));
             adds.Single(add => add.Header == AddableTypes.LabelOf(typeof(Blur))).Execute!();
             Assert.IsType<Blur>(Assert.Single(scene.Layer.TextureModifierManager.ManagerData.Items));
         }
 
         [Fact]
-        public void GetAddChoices_TheGroupOfTextures_OffersAndAddsTheTextureSources()
+        public void GetAddGroups_TheGroupOfTextures_OffersAndAddsTheTextureSources()
         {
             var scene = CreateScene();
             scene.Layer.ModelEntityManager.AddItem(typeof(Entity));
             var entity = (Entity)scene.Layer.ModelEntityManager.ManagerData.Items[0];
             var group = Scene.Group<TexturesGroup>(Scene.Group<EntitiesGroup>(scene.LayerNode).Children[0]);
 
-            var adds = OwnChoicesOf(scene.Tree, group);
+            var adds = OwnAddsOf(scene.Tree, group);
 
             Assert.Contains(adds, add => add.Header == AddableTypes.LabelOf(typeof(CMiX.Core.Texturing.Sources.Image)));
             adds.Single(add => add.Header == AddableTypes.LabelOf(typeof(CMiX.Core.Texturing.Sources.Image))).Execute!();
@@ -261,21 +263,16 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Nodes
                 ((CMiX.Core.Modulation.IModulatable)node.Item!).ModulatorManager.AddItem(typeof(LFOModulator));
 
                 Assert.DoesNotContain(node.Children, child => child.Category == TreeCategory.Modulator || child.Item is IModulator);
-                Assert.DoesNotContain(scene.Tree.GetAddChoices(node), add => add.Header == "Add Modulator");
+                Assert.DoesNotContain(scene.Tree.GetAddGroups(node), group => group.Category == TreeCategory.Modulator);
             }
         }
 
         [Fact]
-        public void GetAddChoices_AnItem_OffersTheKindsThatItHolds()
+        public void Execute_TheModifierEntryOfAnEntity_AddsTheModifierToTheEntity()
         {
             var scene = CreateScene();
             scene.Layer.ModelEntityManager.AddItem(typeof(Entity));
             var entityNode = Scene.Group<EntitiesGroup>(scene.LayerNode).Children[0];
-
-            var adds = OwnChoicesOf(scene.Tree, entityNode);
-            Assert.Equal(new[] { "Add Texture", "Add Modifier" }, adds.Select(add => add.Header));
-
-            Assert.Equal(new[] { "Add Layer", "Add Filter", "Add Modifier" }, OwnChoicesOf(scene.Tree, scene.CompositionNode).Select(add => add.Header));
 
             var modifier = scene.Tree.GetAddGroups(entityNode).Single(group => group.Header == "Modifier").Items
                 .Single(add => add.Enabled && add.Header == AddableTypes.LabelOf(typeof(ScaleModifier)));
@@ -364,12 +361,12 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Nodes
 
 
         [Fact]
-        public void GetAddChoices_TheLayersEntry_OffersALayerAndAddsItToItsComposition()
+        public void GetAddGroups_TheLayersEntry_OffersALayerAndAddsItToItsComposition()
         {
             var scene = CreateScene();
             var layers = Scene.LayersOf(scene.CompositionNode);
 
-            var add = Assert.Single(OwnChoicesOf(scene.Tree, layers));
+            var add = Assert.Single(OwnAddsOf(scene.Tree, layers));
             add.Execute!.Invoke();
 
             Assert.Equal("entry.add-layer", add.Id);

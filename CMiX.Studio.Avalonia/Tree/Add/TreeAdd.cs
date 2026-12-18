@@ -20,11 +20,5 @@ namespace CMiX.Studio.Avalonia.Tree.Add
             var entry = AddableTypes.ContentEntryOf(type);
             return Of(entry.Id, entry.Label, group.Manager, type);
         }
-
-        public static TreeAdd ContentWithAdd(LayerGroup group, Type type)
-        {
-            var entry = AddableTypes.ContentEntryOf(type);
-            return Of(entry.Id, "Add " + entry.Label, group.Manager, type);
-        }
     }
 }

@@ -25,11 +25,5 @@ namespace CMiX.Studio.Avalonia.Tree.Nodes
 
         // The id of the Layer add is not the id of its type.
         public override IEnumerable<TreeAdd> Adds() => new[] { TreeAdd.Of(TreeAddIds.Layer, "Layer", Manager, typeof(Layer)) };
-
-        public override IEnumerable<TreeAdd> ContentChoices() => new[] { LayerChoice() };
-
-        public override IEnumerable<TreeAdd> GroupChoices() => new[] { LayerChoice() };
-
-        private TreeAdd LayerChoice() => TreeAdd.Of(TreeAddIds.Layer, AddCaption, Manager, typeof(Layer));
     }
 }

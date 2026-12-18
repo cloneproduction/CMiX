@@ -100,8 +100,6 @@ namespace CMiX.Studio.Avalonia.Tree
 
         private void OnTargetChanged()
         {
-            targetAdds = adds.ChoicesFor(TargetNode);
-            OnPropertyChanged(nameof(TargetAdds));
             OnPropertyChanged(nameof(TargetNode));
             RefreshCommands();
         }

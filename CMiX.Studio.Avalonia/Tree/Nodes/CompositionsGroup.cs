@@ -25,7 +25,5 @@ namespace CMiX.Studio.Avalonia.Tree.Nodes
         public override IReadOnlyList<Type> AddableTypes => addable;
 
         public override IEnumerable<TreeAdd> Adds() => Enumerable.Empty<TreeAdd>();
-
-        public override IEnumerable<TreeAdd> GroupChoices() => new[] { TreeAdd.Of(TreeAddIds.Composition, AddCaption, Manager, typeof(Composition)) };
     }
 }
