@@ -107,13 +107,13 @@ namespace CMiX.UI.Controls.Curves
                 KeyHint.Of("nudge", NudgeLeftGesture, NudgeRightGesture, NudgeUpGesture, NudgeDownGesture),
                 KeyHint.Of("copy", CopyGesture),
                 KeyHint.Of("paste", PasteGesture),
-                new KeyHint(ValueKeyHints.ShiftDrag, "fine"),
-                new KeyHint(ValueKeyHints.CtrlDrag, "snap"),
-                new KeyHint(CtrlClick, "add on grid"),
-                new KeyHint(ShiftClick, "select also"),
+                new KeyHint(ValueKeyHints.ShiftDrag, "fine") { Modifiers = KeyModifiers.Shift },
+                new KeyHint(ValueKeyHints.CtrlDrag, "snap") { Modifiers = KeyModifiers.Control },
+                new KeyHint(CtrlClick, "add on grid") { Modifiers = KeyModifiers.Control },
+                new KeyHint(ShiftClick, "select also") { Modifiers = KeyModifiers.Shift },
             };
             if (CurveAxisStrategy.Of(Axis).BendsOnAlt)
-                hints.Add(new KeyHint(AltDrag, "bend"));
+                hints.Add(new KeyHint(AltDrag, "bend") { Modifiers = KeyModifiers.Alt });
             hints.Add(KeyHint.Of("finer grid", GridFinerGesture));
             hints.Add(KeyHint.Of("coarser grid", GridCoarserGesture));
             hints.Add(new KeyHint(ValueKeyHints.RightClick, "menu"));

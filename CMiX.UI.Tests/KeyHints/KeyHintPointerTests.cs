@@ -244,6 +244,24 @@ namespace CMiX.UI.Tests.KeyHints
             Assert.Equal(new[] { key }, keys);
         }
 
+        [AvaloniaFact]
+        public void KeyDown_Shift_SetsTheHeldModifiersOfTheWindowAndKeyUpClearsThem()
+        {
+            KeyHintPointer.Start();
+            var box = new TextBox { Width = 200 };
+            var window = TestWindow.Show(box, 400, 200);
+            box.Focus();
+            Dispatcher.UIThread.RunJobs();
+
+            window.KeyPress(Key.LeftShift, RawInputModifiers.None, PhysicalKey.ShiftLeft, null);
+            Dispatcher.UIThread.RunJobs();
+            Assert.Equal(KeyModifiers.Shift, KeyHintPointer.GetHeldModifiers(window));
+
+            window.KeyRelease(Key.LeftShift, RawInputModifiers.Shift, PhysicalKey.ShiftLeft, null);
+            Dispatcher.UIThread.RunJobs();
+            Assert.Equal(KeyModifiers.None, KeyHintPointer.GetHeldModifiers(window));
+        }
+
         private static readonly IReadOnlyList<KeyHint> GrabHints = new[] { new KeyHint("G", "grab") };
         private static readonly IReadOnlyList<KeyHint> TreeHints = new[] { new KeyHint("Ctrl+F", "search") };
 

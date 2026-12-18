@@ -98,6 +98,37 @@ namespace CMiX.UI.Tests.KeyHints
         }
 
         [AvaloniaFact]
+        public void HeldModifiers_Shift_DrawsTheHintsOfShiftInTheActiveBrush()
+        {
+            var (strip, _, _) = Show(
+                new KeyHint("Drag", "change"),
+                new KeyHint("Shift+Drag", "fine") { Modifiers = KeyModifiers.Shift },
+                new KeyHint("Ctrl+Shift+Wheel", "fine step") { Modifiers = KeyModifiers.Control | KeyModifiers.Shift });
+
+            strip.HeldModifiers = KeyModifiers.Shift;
+            Dispatcher.UIThread.RunJobs();
+
+            var active = Tokens.Color("ActiveForegroundBrush");
+            Assert.All(new[] { "SHIFT+DRAG", "fine" }, text => Assert.Equal(active, ((ISolidColorBrush)TextOf(strip, text).Foreground!).Color));
+            Assert.All(new[] { "change", "fine step" }, word => Assert.Equal(Tokens.Get<Color>("TextMuted"), ((ISolidColorBrush)TextOf(strip, word).Foreground!).Color));
+            Assert.All(new[] { "DRAG", "CTRL+SHIFT+WHEEL" }, key => Assert.Equal(Tokens.Get<Color>("Text"), ((ISolidColorBrush)TextOf(strip, key).Foreground!).Color));
+
+            strip.HeldModifiers = KeyModifiers.None;
+            Dispatcher.UIThread.RunJobs();
+
+            Assert.Equal(Tokens.Get<Color>("TextMuted"), ((ISolidColorBrush)TextOf(strip, "fine").Foreground!).Color);
+        }
+
+        [AvaloniaFact]
+        public void Of_GesturesWithCtrl_GivesTheSharedModifiers()
+        {
+            var hint = KeyHint.Of("undo", new KeyGesture(Key.Z, KeyModifiers.Control), new KeyGesture(Key.Y, KeyModifiers.Control | KeyModifiers.Shift));
+
+            Assert.Equal(KeyModifiers.Control, hint!.Modifiers);
+            Assert.Equal(KeyModifiers.None, KeyHint.Of("open", new KeyGesture(Key.E))!.Modifiers);
+        }
+
+        [AvaloniaFact]
         public void Show_WithTheFocusBehind_KeepsTheFocusAndLetsTheClickThrough()
         {
             var (strip, behind, window) = Show(new KeyHint("E", "open"));

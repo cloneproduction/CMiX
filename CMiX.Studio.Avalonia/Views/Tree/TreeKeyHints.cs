@@ -32,7 +32,7 @@ namespace CMiX.Studio.Avalonia.Views.Tree
                 TreeHintMode.Search => new[]
                 {
                     new KeyHint(Enter, "next"),
-                    new KeyHint(ShiftEnter, "previous"),
+                    new KeyHint(ShiftEnter, "previous") { Modifiers = KeyModifiers.Shift },
                     new KeyHint(Down, "to tree"),
                     new KeyHint(Escape, "clear")
                 },

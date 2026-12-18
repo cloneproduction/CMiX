@@ -5,6 +5,7 @@ using System;
 using System.Collections.Generic;
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Input;
 using Avalonia.Layout;
 
 namespace CMiX.UI.KeyHints
@@ -27,6 +28,16 @@ namespace CMiX.UI.KeyHints
             set => SetValue(ContentProperty, value);
         }
 
+        // The modifiers that the user holds. A hint whose modifiers are all held shows in the active brush.
+        public static readonly StyledProperty<KeyModifiers> HeldModifiersProperty =
+            AvaloniaProperty.Register<KeyHintStrip, KeyModifiers>(nameof(HeldModifiers));
+
+        public KeyModifiers HeldModifiers
+        {
+            get => GetValue(HeldModifiersProperty);
+            set => SetValue(HeldModifiersProperty, value);
+        }
+
         private readonly StackPanel line = new() { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center };
 
         public KeyHintStrip()
@@ -46,9 +57,11 @@ namespace CMiX.UI.KeyHints
         protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
         {
             base.OnPropertyChanged(change);
-            if (change.Property == ContentProperty)
+            if (change.Property == ContentProperty || change.Property == HeldModifiersProperty)
                 ShowHints();
         }
+
+        private bool IsHeld(KeyHint hint) => hint.Modifiers != KeyModifiers.None && (HeldModifiers & hint.Modifiers) == hint.Modifiers;
 
         private void ShowHints()
         {
@@ -60,24 +73,34 @@ namespace CMiX.UI.KeyHints
             {
                 var item = new StackPanel { Orientation = Orientation.Horizontal };
                 item.Bind(StackPanel.SpacingProperty, item.GetResourceObservable("SpacingSM"));
+                // A key keeps the foreground of the strip. A hint of the held modifiers shows its keys and its words in the active brush.
+                string? keyBrush = null;
+                var wordsBrush = "TextMutedBrush";
+                if (IsHeld(hint))
+                {
+                    keyBrush = "ActiveForegroundBrush";
+                    wordsBrush = "ActiveForegroundBrush";
+                }
+
                 for (var i = 0; i < hint.Keys.Count; i++)
                 {
                     if (i > 0)
-                        item.Children.Add(Words(KeySeparator));
+                        item.Children.Add(Text(KeySeparator, wordsBrush));
 
-                    item.Children.Add(new TextBlock { Text = hint.Keys[i].ToUpperInvariant() });
+                    item.Children.Add(Text(hint.Keys[i].ToUpperInvariant(), keyBrush));
                 }
 
-                item.Children.Add(Words(hint.Words));
+                item.Children.Add(Text(hint.Words, wordsBrush));
                 line.Children.Add(item);
             }
         }
 
-        private static TextBlock Words(string text)
+        private static TextBlock Text(string text, string? brush)
         {
-            var words = new TextBlock { Text = text };
-            words.Bind(TextBlock.ForegroundProperty, words.GetResourceObservable("TextMutedBrush"));
-            return words;
+            var block = new TextBlock { Text = text };
+            if (brush != null)
+                block.Bind(TextBlock.ForegroundProperty, block.GetResourceObservable(brush));
+            return block;
         }
     }
 }

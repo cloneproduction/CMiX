@@ -106,6 +106,7 @@
                 <ui:KeyHintStrip
                     x:Name="hintStrip"
                     Content="{Binding #mainWindow.(ui:KeyHintPointer.Content)}"
+                    HeldModifiers="{Binding #mainWindow.(ui:KeyHintPointer.HeldModifiers)}"
                     IsVisible="{Binding Interface.ShowKeyHints}" />
             </DockPanel>
         </Border>

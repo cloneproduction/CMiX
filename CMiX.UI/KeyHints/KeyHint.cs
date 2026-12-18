@@ -16,11 +16,19 @@ namespace CMiX.UI.KeyHints
         {
         }
 
+        // The modifiers that the keys of the hint need. While the user holds all of them, the strip draws the hint brighter.
+        public KeyModifiers Modifiers { get; init; }
+
         // A hint from gestures, for example from a shortcut map. A missing gesture gives no key. With no gesture at all, it gives null.
+        // The modifiers of the hint are the modifiers that all the gestures share.
         public static KeyHint? Of(string words, params KeyGesture?[] gestures)
         {
-            var keys = (gestures ?? Array.Empty<KeyGesture?>()).OfType<KeyGesture>().Select(KeyGestureToTextConverter.TextOf).ToArray();
-            return keys.Length == 0 ? null : new KeyHint(keys, words);
+            var found = (gestures ?? Array.Empty<KeyGesture?>()).OfType<KeyGesture>().ToArray();
+            if (found.Length == 0)
+                return null;
+
+            var modifiers = found.Aggregate(found[0].KeyModifiers, (shared, gesture) => shared & gesture.KeyModifiers);
+            return new KeyHint(found.Select(KeyGestureToTextConverter.TextOf).ToArray(), words) { Modifiers = modifiers };
         }
     }
 }

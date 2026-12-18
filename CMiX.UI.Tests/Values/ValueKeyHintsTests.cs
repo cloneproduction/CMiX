@@ -34,6 +34,23 @@ namespace CMiX.UI.Tests.Values
         }
 
         [Fact]
+        public void For_EveryKindAndState_GivesTheModifiersOfEachKey()
+        {
+            foreach (var kind in Enum.GetValues<ValueKeyHintKind>())
+            {
+                foreach (var state in Enum.GetValues<ValueKeyHintState>())
+                {
+                    foreach (var hint in ValueKeyHints.For(kind, state))
+                    {
+                        var key = hint.Keys[0];
+                        Assert.Equal(key.Contains(ValueKeyHints.Shift), hint.Modifiers.HasFlag(KeyModifiers.Shift));
+                        Assert.Equal(key.Contains(ValueKeyHints.Ctrl), hint.Modifiers.HasFlag(KeyModifiers.Control));
+                    }
+                }
+            }
+        }
+
+        [Fact]
         public void For_ADecimal_GivesEveryGesture()
         {
             Assert.Equal(new[]

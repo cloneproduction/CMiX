@@ -6,6 +6,7 @@ using Avalonia.Controls;
 using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
 using Avalonia.Input;
+using Avalonia.Input.Raw;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using CMiX.Studio.Avalonia.Areas;
@@ -197,6 +198,21 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Windows
 
             Assert.True(strip.Line.DesiredSize.Width <= strip.Bounds.Width,
                 $"The idle hints are {strip.Line.DesiredSize.Width} wide, the strip is {strip.Bounds.Width} wide.");
+        }
+
+        [AvaloniaFact]
+        public void KeyDown_Shift_GivesTheHeldModifiersToTheStrip()
+        {
+            var shown = Show();
+            HoverTree(shown);
+
+            shown.Window.KeyPress(Key.LeftShift, RawInputModifiers.None, PhysicalKey.ShiftLeft, null);
+            shown.Window.Settle();
+            Assert.Equal(KeyModifiers.Shift, StripOf(shown).HeldModifiers);
+
+            shown.Window.KeyRelease(Key.LeftShift, RawInputModifiers.Shift, PhysicalKey.ShiftLeft, null);
+            shown.Window.Settle();
+            Assert.Equal(KeyModifiers.None, StripOf(shown).HeldModifiers);
         }
 
         [AvaloniaFact]

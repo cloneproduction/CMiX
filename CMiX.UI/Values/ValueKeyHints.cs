@@ -27,43 +27,43 @@ namespace CMiX.UI.Values
         private static readonly IReadOnlyList<KeyHint> IdleDecimal = new[]
         {
             new KeyHint(Drag, "change"),
-            new KeyHint(ShiftDrag, "fine"),
-            new KeyHint(CtrlDrag, "snap"),
+            new KeyHint(ShiftDrag, "fine") { Modifiers = KeyModifiers.Shift },
+            new KeyHint(CtrlDrag, "snap") { Modifiers = KeyModifiers.Control },
             new KeyHint(Click, "type"),
-            new KeyHint(CtrlWheel, "step"),
-            new KeyHint(CtrlShiftWheel, "fine step"),
+            new KeyHint(CtrlWheel, "step") { Modifiers = KeyModifiers.Control },
+            new KeyHint(CtrlShiftWheel, "fine step") { Modifiers = KeyModifiers.Control | KeyModifiers.Shift },
             new KeyHint(RightClick, "menu"),
         };
 
         private static readonly IReadOnlyList<KeyHint> IdleInteger = new[]
         {
             new KeyHint(Drag, "change"),
-            new KeyHint(CtrlDrag, "snap"),
+            new KeyHint(CtrlDrag, "snap") { Modifiers = KeyModifiers.Control },
             new KeyHint(Click, "type"),
-            new KeyHint(CtrlWheel, "step"),
+            new KeyHint(CtrlWheel, "step") { Modifiers = KeyModifiers.Control },
             new KeyHint(RightClick, "menu"),
         };
 
         private static readonly IReadOnlyList<KeyHint> IdleDecimalNotEditable = new[]
         {
             new KeyHint(Drag, "change"),
-            new KeyHint(ShiftDrag, "fine"),
-            new KeyHint(CtrlDrag, "snap"),
-            new KeyHint(CtrlWheel, "step"),
-            new KeyHint(CtrlShiftWheel, "fine step"),
+            new KeyHint(ShiftDrag, "fine") { Modifiers = KeyModifiers.Shift },
+            new KeyHint(CtrlDrag, "snap") { Modifiers = KeyModifiers.Control },
+            new KeyHint(CtrlWheel, "step") { Modifiers = KeyModifiers.Control },
+            new KeyHint(CtrlShiftWheel, "fine step") { Modifiers = KeyModifiers.Control | KeyModifiers.Shift },
             new KeyHint(RightClick, "menu"),
         };
 
         private static readonly IReadOnlyList<KeyHint> DraggingDecimal = new[]
         {
-            new KeyHint(Shift, "fine"),
-            new KeyHint(Ctrl, "snap"),
+            new KeyHint(Shift, "fine") { Modifiers = KeyModifiers.Shift },
+            new KeyHint(Ctrl, "snap") { Modifiers = KeyModifiers.Control },
             new KeyHint(new[] { RightClick, Escape }, "cancel"),
         };
 
         private static readonly IReadOnlyList<KeyHint> DraggingInteger = new[]
         {
-            new KeyHint(Ctrl, "snap"),
+            new KeyHint(Ctrl, "snap") { Modifiers = KeyModifiers.Control },
             new KeyHint(new[] { RightClick, Escape }, "cancel"),
         };
 

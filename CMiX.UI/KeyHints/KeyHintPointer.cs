@@ -21,6 +21,12 @@ namespace CMiX.UI.KeyHints
 
         public static KeyHintContent? GetContent(TopLevel window) => window.GetValue(ContentProperty);
 
+        // The modifiers that the user holds, on the window. The footer draws the hints of these modifiers brighter.
+        public static readonly AttachedProperty<KeyModifiers> HeldModifiersProperty =
+            AvaloniaProperty.RegisterAttached<TopLevel, KeyModifiers>("HeldModifiers", typeof(KeyHintPointer));
+
+        public static KeyModifiers GetHeldModifiers(TopLevel window) => window.GetValue(HeldModifiersProperty);
+
         // The key hints of a window, on the window.
         private static readonly AttachedProperty<KeyHintPointer?> PointerProperty =
             AvaloniaProperty.RegisterAttached<TopLevel, KeyHintPointer?>("Pointer", typeof(KeyHintPointer));
@@ -33,6 +39,8 @@ namespace CMiX.UI.KeyHints
         {
             InputElement.PointerMovedEvent.AddClassHandler<TopLevel>(OnMoved, RoutingStrategies.Tunnel, handledEventsToo: true);
             InputElement.PointerExitedEvent.AddClassHandler<TopLevel>(OnExited, handledEventsToo: true);
+            InputElement.KeyDownEvent.AddClassHandler<TopLevel>(OnKeyDown, RoutingStrategies.Tunnel, handledEventsToo: true);
+            InputElement.KeyUpEvent.AddClassHandler<TopLevel>(OnKeyUp, RoutingStrategies.Tunnel, handledEventsToo: true);
             KeyHintSource.HintsProperty.Changed.AddClassHandler<Control>(OnHintsChanged);
         }
 
@@ -82,7 +90,41 @@ namespace CMiX.UI.KeyHints
 
         private static void OnMoved(TopLevel topLevel, PointerEventArgs e)
         {
-            Of(topLevel)?.Point((e.Pointer.Captured ?? e.Source) as Visual);
+            if (Of(topLevel) is not { } pointer)
+                return;
+
+            pointer.window.SetValue(HeldModifiersProperty, e.KeyModifiers);
+            pointer.Point((e.Pointer.Captured ?? e.Source) as Visual);
+        }
+
+        // The modifiers of a key event can miss the modifier key of the event itself. The key adds its modifier when it goes down.
+        private static void OnKeyDown(TopLevel topLevel, KeyEventArgs e)
+        {
+            Of(topLevel)?.window.SetValue(HeldModifiersProperty, e.KeyModifiers | ModifierOf(e.Key));
+        }
+
+        // The key removes its modifier when it goes up.
+        private static void OnKeyUp(TopLevel topLevel, KeyEventArgs e)
+        {
+            Of(topLevel)?.window.SetValue(HeldModifiersProperty, e.KeyModifiers & ~ModifierOf(e.Key));
+        }
+
+        private static KeyModifiers ModifierOf(Key key)
+        {
+            switch (key)
+            {
+                case Key.LeftShift:
+                case Key.RightShift:
+                    return KeyModifiers.Shift;
+                case Key.LeftCtrl:
+                case Key.RightCtrl:
+                    return KeyModifiers.Control;
+                case Key.LeftAlt:
+                case Key.RightAlt:
+                    return KeyModifiers.Alt;
+                default:
+                    return KeyModifiers.None;
+            }
         }
 
         // A move from a popup back to the window raises the exit on the popup. Only the exit of the top level of the pointed control clears it.
