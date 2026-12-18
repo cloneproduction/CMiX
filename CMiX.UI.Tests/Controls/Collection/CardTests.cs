@@ -13,6 +13,7 @@ using CMiX.UI.Controls.Parts;
 using CMiX.UI.Controls.Texts;
 using CMiX.UI.Drag;
 using CMiX.UI.KeyHints;
+using CMiX.UI.Menus;
 using CMiX.UI.Positioning;
 using CMiX.UI.Tests.Support;
 using CMiX.UI.Panels;
@@ -573,12 +574,17 @@ namespace CMiX.UI.Tests.Controls.Collection
             var list = new ItemsControl
             {
                 ItemsSource = new[] { "Grid" },
-                ItemTemplate = new FuncDataTemplate<string>((text, _) => new Card
+                ItemTemplate = new FuncDataTemplate<string>((text, _) =>
                 {
-                    Title = text,
-                    IsExpanded = true,
-                    ContextMenu = menu,
-                    Content = new Border { Height = 40, Background = Brushes.Gray },
+                    var card = new Card
+                    {
+                        Title = text,
+                        IsExpanded = true,
+                        Content = new Border { Height = 40, Background = Brushes.Gray },
+                    };
+                    if (menu != null)
+                        ContextMenuOpener.Attach(card, () => menu);
+                    return card;
                 }),
             };
             ListBoxReorder.SetTarget(list, new FakeReorder());
