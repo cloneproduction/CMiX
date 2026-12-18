@@ -73,6 +73,56 @@ server, so composing and rendering can run on separate machines.
     dotnet test CMiX.UI.Tests\CMiX.UI.Tests.csproj
     dotnet test CMiX.Studio.Avalonia.Tests\CMiX.Studio.Avalonia.Tests.csproj
 
+## Code style
+
+`.editorconfig` holds the formatting: CRLF, four spaces, a brace on its own line. The rules below make
+the code short and easy to read.
+
+### The order of the members
+
+A class keeps its members by kind: the properties, then the fields, the constructors, the overrides
+and the methods.
+
+An Avalonia property is the one exception. Its `...Property` field is directly above its C# property,
+with the `Get...` and `Set...` methods of an attached property between them. The two are one property,
+so they stay together. The Avalonia source puts all the fields at the top; CMiX does not.
+
+    public static readonly StyledProperty<double> EdgeSizeProperty =
+        AvaloniaProperty.Register<PanelAreas, double>(nameof(EdgeSize));
+
+    public double EdgeSize
+    {
+        get => GetValue(EdgeSizeProperty);
+        set => SetValue(EdgeSizeProperty, value);
+    }
+
+### The body of a method
+
+- A body of one statement has no braces. The body is on its own line, under its `if`, `else`,
+  `for`, `foreach` or `while`.
+- When one block of an `if` and `else` chain needs braces, every block of the chain has braces.
+- A blank line separates the steps of a method: after a guard `return`, and between two groups of
+  lines that do different things. Never two blank lines.
+- A null check is `is null` or `is not null`, never `== null` or `!= null`. No type of CMiX overrides `==`.
+
+        if (icon is null)
+            return;
+
+        var key = IconKey;
+        if (IsChecked && !string.IsNullOrEmpty(IconKeyChecked))
+            key = IconKeyChecked;
+
+        icon.IconKey = key;
+        icon.IsVisible = !string.IsNullOrEmpty(key);
+
+### Collections, namespaces and names
+
+- An empty or written collection is a collection expression: `return [];`, `views = []`,
+  `[new(ValueKeyHints.Click, "mask")]`. Not `Array.Empty<T>()`, `new List<T>()` or `new[] { ... }`.
+- A LINQ chain ends with `.ToArray()` or `.ToList()`, not with `[.. ]`: the type stays visible.
+- A file has a file-scoped namespace: `namespace CMiX.UI.Areas;`.
+- A type has its short name when its namespace is in the usings: `Type`, not `System.Type`.
+
 ## Distribution
 
 The Fallout pipeline in `build/Build.cs` publishes the Studio for distribution. The script `build.ps1` restores the tool and runs it. The pipeline needs the .NET 10 SDK. The targets `Pack` and `Push` also need Chocolatey.
