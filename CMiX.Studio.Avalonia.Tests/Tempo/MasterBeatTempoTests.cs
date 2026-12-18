@@ -63,31 +63,22 @@ namespace CMiX.Studio.Avalonia.Tests.Tempo
             Assert.Equal(0, tempo.BarFlash);
         }
 
-        [Fact]
-        public void Resync_JustBeforeAPulse_StaysOnBeatOneAtThatPulse()
+        // A Resync starts the beat clock again: the first tick after it is a little into beat 1.
+        [Theory]
+        [InlineData(0.01)]
+        [InlineData(0.3)]
+        [InlineData(0.9)]
+        public void Resync_AnywhereInABeat_StartsBeatOneNowAndBeatTwoAtTheNextPulse(double done)
         {
             MoveTo(0);
-            MoveTo(0.9);
+            MoveTo(done);
 
             tempo.ResyncCommand.Execute(null);
-            Assert.Equal(1, tempo.BarFlash);
-            MoveTo(0);
+            MoveTo(0.03);
 
             Assert.Equal(0, tempo.CurrentBeat);
-            Assert.True(tempo.BarFlash > 0);
+            Assert.True(tempo.BarFlash > 0.9);
             NextBeat();
-            Assert.Equal(1, tempo.CurrentBeat);
-        }
-
-        [Fact]
-        public void Resync_JustAfterAPulse_GoesToBeatTwoAtTheNextPulse()
-        {
-            MoveTo(0);
-            MoveTo(0.1);
-
-            tempo.ResyncCommand.Execute(null);
-            NextBeat();
-
             Assert.Equal(1, tempo.CurrentBeat);
         }
     }

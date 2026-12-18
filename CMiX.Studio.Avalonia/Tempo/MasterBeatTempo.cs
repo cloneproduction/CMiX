@@ -23,10 +23,6 @@ namespace CMiX.Studio.Avalonia.Tempo
         private int beat;
         private double barFlash;
 
-        // The part of the beat at which the bar started. A Resync gives a value that is not 0.
-        private double barStart;
-        private bool startsOnNextPulse;
-
         public MasterBeatTempo(MasterBeat masterBeat)
         {
             this.masterBeat = masterBeat;
@@ -115,14 +111,12 @@ namespace CMiX.Studio.Avalonia.Tempo
         public IRelayCommand MultiplyCommand => masterBeat.MultiplyCommand;
         public IRelayCommand DivideCommand => masterBeat.DivideCommand;
 
-        // The press can come just before the next pulse. That pulse then starts the same beat 1.
+        // A Resync starts the beat clock again, so beat 1 starts now. The highest pulse makes the next tick no new beat.
         private void Resync()
         {
             masterBeat.Resync.ClickCommand.Execute(null);
 
-            barStart = BeatDone();
-            startsOnNextPulse = barStart > 0.5;
-
+            lastPulse = 1;
             ShowBeat(0);
             ShowFlash(1);
         }
@@ -175,19 +169,7 @@ namespace CMiX.Studio.Avalonia.Tempo
 
         private void StartBeat()
         {
-            // The bar started before this pulse: the pulse is the one of beat 1.
-            if (startsOnNextPulse)
-            {
-                startsOnNextPulse = false;
-                barStart -= 1;
-                return;
-            }
-
-            var next = (beat + 1) % BarLength;
-            if (next == 0)
-                barStart = 0;
-
-            ShowBeat(next);
+            ShowBeat((beat + 1) % BarLength);
         }
 
         // The flash falls to 0 in half a beat.
@@ -196,8 +178,7 @@ namespace CMiX.Studio.Avalonia.Tempo
             if (beat != 0)
                 return 0;
 
-            var sinceStart = BeatDone() - barStart;
-            return Math.Clamp(1 - sinceStart * 2, 0, 1);
+            return Math.Clamp(1 - BeatDone() * 2, 0, 1);
         }
 
         // The part of the beat that is done, from 0 to 1.
