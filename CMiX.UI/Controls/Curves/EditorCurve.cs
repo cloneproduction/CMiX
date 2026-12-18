@@ -57,6 +57,8 @@ namespace CMiX.UI.Controls.Curves
         private const double TimeAspectReadOnly = 0.25;
 
         private CurveEdit? _subscribed;
+        private StreamGeometry? _curveGeometry;
+        private Size _curveGeometrySize;
         private DragGesture? _gesture;
         private DragKind _dragKind;
         private global::Avalonia.Vector _dragged;
@@ -304,6 +306,7 @@ namespace CMiX.UI.Controls.Curves
         {
             base.OnAttachedToVisualTree(e);
             Subscribe(Curve);
+            _curveGeometry = null;
             InvalidateVisual();
         }
 
@@ -316,6 +319,9 @@ namespace CMiX.UI.Controls.Curves
         protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
         {
             base.OnPropertyChanged(change);
+            if (change.Property == AxisProperty || change.Property == CurveProperty)
+                _curveGeometry = null;
+
             if (change.Property == AxisProperty || change.Property == GridProperty)
             {
                 ApplyTimeGrid();
@@ -354,7 +360,11 @@ namespace CMiX.UI.Controls.Curves
                 _subscribed.Changed += Curve_Changed;
         }
 
-        private void Curve_Changed(object? sender, EventArgs e) => InvalidateVisual();
+        private void Curve_Changed(object? sender, EventArgs e)
+        {
+            _curveGeometry = null;
+            InvalidateVisual();
+        }
 
         // The graph takes the width it gets and the height of its aspect.
         protected override Size MeasureOverride(Size availableSize)
@@ -408,7 +418,7 @@ namespace CMiX.UI.Controls.Curves
             }
 
             DrawGhosts(context, box, thickness);
-            DrawCurve(context, curve.Points, box, new Pen(CurveBrush, thickness));
+            context.DrawGeometry(null, new Pen(CurveBrush, thickness), CurveGeometry(curve.Points, box));
             if (!IsReadOnly)
                 DrawPoints(context, curve, box, thickness);
             DrawPlayhead(context, box, thickness);
@@ -496,7 +506,7 @@ namespace CMiX.UI.Controls.Curves
             {
                 var ghost = ghosts[index];
                 if (ghost != null && ghost.Count >= CurveEdit.MinimumCount)
-                    DrawCurve(context, ghost, box, new Pen(GhostBrushAt(index), thickness));
+                    context.DrawGeometry(null, new Pen(GhostBrushAt(index), thickness), BuildCurveGeometry(ghost, box));
             }
         }
 
@@ -557,8 +567,19 @@ namespace CMiX.UI.Controls.Curves
             context.DrawLine(pen, box.BottomLeft, box.TopRight);
         }
 
+        // The line of the curve, built again only when the curve, the axis or the size changes. A move of the playhead keeps it.
+        internal StreamGeometry CurveGeometry(IReadOnlyList<CurvePoint> points, Rect box)
+        {
+            if (_curveGeometry == null || _curveGeometrySize != box.Size)
+            {
+                _curveGeometry = BuildCurveGeometry(points, box);
+                _curveGeometrySize = box.Size;
+            }
+            return _curveGeometry;
+        }
+
         // One sample for each pixel of the width.
-        private void DrawCurve(DrawingContext context, IReadOnlyList<CurvePoint> points, Rect box, IPen pen)
+        private StreamGeometry BuildCurveGeometry(IReadOnlyList<CurvePoint> points, Rect box)
         {
             var count = Math.Max(2, (int)Math.Ceiling(box.Width) + 1);
             var geometry = new StreamGeometry();
@@ -574,7 +595,7 @@ namespace CMiX.UI.Controls.Curves
                 figure.EndFigure(false);
             }
 
-            context.DrawGeometry(null, pen, geometry);
+            return geometry;
         }
 
         private float ValueAt(IReadOnlyList<CurvePoint> points, float x)
