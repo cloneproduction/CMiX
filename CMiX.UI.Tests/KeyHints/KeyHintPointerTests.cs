@@ -400,7 +400,6 @@ namespace CMiX.UI.Tests.KeyHints
         public void Drag_AValueOutOfItsControl_KeepsItsContent()
         {
             var drag = new DragValue { Width = 200, Height = 30, Value = 0 };
-            KeyHintSource.SetHints(drag, GrabHints);
             var plain = Part(null);
             var window = ShowAll(drag, plain);
             var border = Parts.Find<Border>(drag, "borderValueDisplay");
@@ -417,8 +416,31 @@ namespace CMiX.UI.Tests.KeyHints
             window.MouseMove(new Point(away.X + 1, away.Y));
             Dispatcher.UIThread.RunJobs();
 
-            Assert.Same(GrabHints, during?.Hints);
+            Assert.Same(ValueKeyHints.For(ValueKeyHintKind.Decimal, ValueKeyHintState.Dragging), during?.Hints);
             Assert.Null(KeyHintPointer.GetContent(window));
+        }
+
+        [AvaloniaFact]
+        public void Drag_ADragValue_ShowsTheDragHints()
+        {
+            var drag = new DragValue { Width = 200, Height = 30, Value = 0 };
+            var window = ShowAll(drag);
+            var border = Parts.Find<Border>(drag, "borderValueDisplay");
+            var start = border.TranslatePoint(new Point(border.Bounds.Width / 2, border.Bounds.Height / 2), window)!.Value;
+
+            window.MouseMove(start);
+            Dispatcher.UIThread.RunJobs();
+            var idle = KeyHintPointer.GetContent(window);
+            window.MouseDown(start, MouseButton.Left);
+            window.MouseMove(new Point(start.X + 20, start.Y), RawInputModifiers.LeftMouseButton);
+            Dispatcher.UIThread.RunJobs();
+            var during = KeyHintPointer.GetContent(window);
+            window.MouseUp(new Point(start.X + 20, start.Y), MouseButton.Left);
+            Dispatcher.UIThread.RunJobs();
+
+            Assert.Same(ValueKeyHints.For(ValueKeyHintKind.Decimal, ValueKeyHintState.Idle), idle?.Hints);
+            Assert.Same(ValueKeyHints.For(ValueKeyHintKind.Decimal, ValueKeyHintState.Dragging), during?.Hints);
+            Assert.Same(ValueKeyHints.For(ValueKeyHintKind.Decimal, ValueKeyHintState.Idle), KeyHintPointer.GetContent(window)?.Hints);
         }
 
         [AvaloniaFact]

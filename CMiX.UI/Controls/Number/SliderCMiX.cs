@@ -12,6 +12,7 @@ using Avalonia.Interactivity;
 using Avalonia.Layout;
 using CMiX.UI.Controls.Parts;
 using CMiX.UI.Drag;
+using CMiX.UI.KeyHints;
 using CMiX.UI.Menus;
 using CMiX.UI.Positioning;
 using CMiX.UI.Values;
@@ -120,6 +121,7 @@ namespace CMiX.UI.Controls.Number
             _contextMenuGuard = ContextMenuGuard.InstallWithEditModeAndSideContent(this, () => IsEditing, () => new[] { TrailingContent });
             ValueMenu.Follow(this, ResetCommandProperty);
             this.Bind(RadiusTokenProperty, this.GetResourceObservable("CornerRadiusAll"));
+            ShowKeyHints();
         }
 
         protected override void OnApplyTemplate(TemplateAppliedEventArgs e)
@@ -141,6 +143,26 @@ namespace CMiX.UI.Controls.Number
             base.OnPropertyChanged(change);
             if (change.Property == RadiusTokenProperty || change.Property == IsDirectionReversedProperty)
                 UpdateFillCorners();
+            if (change.Property == IsEditingProperty || change.Property == IsReadOnlyProperty || change.Property == IsEditableProperty)
+                ShowKeyHints();
+        }
+
+        // The control is the one writer of its key hints.
+        private void ShowKeyHints()
+        {
+            var kind = ValueKeyHintKind.Decimal;
+            if (!IsEditable)
+                kind = ValueKeyHintKind.DecimalNotEditable;
+
+            var state = ValueKeyHintState.Idle;
+            if (IsReadOnly)
+                state = ValueKeyHintState.ReadOnly;
+            if (_press.IsPressed)
+                state = ValueKeyHintState.Dragging;
+            if (IsEditing)
+                state = ValueKeyHintState.Editing;
+
+            KeyHintSource.SetHints(this, ValueKeyHints.For(kind, state));
         }
 
         private void OnIncreaseButtonSizeChanged(object? sender, SizeChangedEventArgs e) => UpdateFillCorners();
@@ -173,6 +195,7 @@ namespace CMiX.UI.Controls.Number
                 return;
 
             _press.Begin(Value);
+            ShowKeyHints();
         }
 
         void IDragTarget.DragBy(global::Avalonia.Vector delta, KeyModifiers modifiers)
@@ -220,7 +243,11 @@ namespace CMiX.UI.Controls.Number
             return InsideTheTrack(thumb);
         }
 
-        void IDragTarget.DragEnded() => _press.End();
+        void IDragTarget.DragEnded()
+        {
+            _press.End();
+            ShowKeyHints();
+        }
 
         // Ctrl and the wheel step the value by this part of the range. Ctrl and Shift give a tenth of the step.
         private const double WheelStepsPerRange = 100;

@@ -27,6 +27,9 @@ namespace CMiX.UI.Values
             _pseudoClasses = pseudoClasses;
         }
 
+        // True from the start of a drag in TryStart to the end of the gesture.
+        public bool IsPressed { get; private set; }
+
         public static ValuePress Of<T>(T owner, IPseudoClasses pseudoClasses) where T : Control, IDragTarget, IEditableValue =>
             new(owner, owner, owner, pseudoClasses);
 
@@ -36,6 +39,7 @@ namespace CMiX.UI.Values
             if (!e.GetCurrentPoint(area).Properties.IsLeftButtonPressed || _editable.IsEditing || !body.IsPointerOver)
                 return false;
 
+            IsPressed = true;
             _pseudoClasses.Set(":pressed", true);
             DragGesture.Start(_owner, area, _target, e);
             e.Handled = true;
@@ -45,6 +49,7 @@ namespace CMiX.UI.Values
         // The gesture ended in any way.
         public void End()
         {
+            IsPressed = false;
             _pseudoClasses.Set(":pressed", false);
         }
 

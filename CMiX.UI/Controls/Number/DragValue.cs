@@ -13,6 +13,7 @@ using Avalonia.Interactivity;
 using Avalonia.VisualTree;
 using CMiX.UI.Controls.Parts;
 using CMiX.UI.Drag;
+using CMiX.UI.KeyHints;
 using CMiX.UI.Menus;
 using CMiX.UI.Values;
 using CMiX.UI.Wheel;
@@ -37,6 +38,32 @@ namespace CMiX.UI.Controls.Number
             AddHandler(PointerWheelChangedEvent, Control_PointerWheelChanged, RoutingStrategies.Tunnel);
             _contextMenuGuard = ContextMenuGuard.InstallWithEditModeAndSideContent(this, () => IsEditing, () => new[] { LeadingContent, TrailingContent });
             ValueMenu.FollowWithResetAll(this, ResetCommandProperty, ResetAllCommandProperty);
+            ShowKeyHints();
+        }
+
+        protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
+        {
+            base.OnPropertyChanged(change);
+            if (change.Property == IsEditingProperty || change.Property == IsReadOnlyProperty || change.Property == IsIntegerProperty)
+                ShowKeyHints();
+        }
+
+        // The control is the one writer of its key hints.
+        private void ShowKeyHints()
+        {
+            var kind = ValueKeyHintKind.Decimal;
+            if (IsInteger)
+                kind = ValueKeyHintKind.Integer;
+
+            var state = ValueKeyHintState.Idle;
+            if (IsReadOnly)
+                state = ValueKeyHintState.ReadOnly;
+            if (_press.IsPressed)
+                state = ValueKeyHintState.Dragging;
+            if (IsEditing)
+                state = ValueKeyHintState.Editing;
+
+            KeyHintSource.SetHints(this, ValueKeyHints.For(kind, state));
         }
 
         protected override void OnApplyTemplate(TemplateAppliedEventArgs e)
@@ -95,6 +122,7 @@ namespace CMiX.UI.Controls.Number
 
             _pressPoint = e.GetPosition(_borderValueDisplay);
             _press.Begin(Value);
+            ShowKeyHints();
         }
 
         private bool IsInSideButton(object? source)
@@ -140,7 +168,11 @@ namespace CMiX.UI.Controls.Number
         // After a drag the cursor goes back to the place of the press.
         Point IDragTarget.CursorHome() => _pressPoint;
 
-        void IDragTarget.DragEnded() => _press.End();
+        void IDragTarget.DragEnded()
+        {
+            _press.End();
+            ShowKeyHints();
+        }
 
         private void Control_PointerPressed(object? sender, PointerPressedEventArgs e)
         {
