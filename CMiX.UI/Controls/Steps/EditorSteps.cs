@@ -1,0 +1,297 @@
+﻿// SPDX-FileCopyrightText: 2017-2026 CloneProduction Shanghai Company Limited and CMiX contributors
+// SPDX-License-Identifier: LGPL-3.0-or-later
+
+using System;
+using Avalonia;
+using Avalonia.Controls;
+using Avalonia.Controls.Primitives;
+using Avalonia.Data;
+using Avalonia.Input;
+using Avalonia.Media;
+using CMiX.UI.Controls.Curves;
+using CMiX.UI.Controls.Graphs;
+using CMiX.UI.Themes;
+
+namespace CMiX.UI.Controls.Steps
+{
+    // Shows the values of the steps as bars in a graph, with the look of a slider for each bar.
+    // The control draws the bands, the bars and the outline in Render, with Y up.
+    public class EditorSteps : TemplatedControl
+    {
+        private const string LineThicknessKey = "OutlineStrokeThickness";
+        private const string FillBrushKey = "SliderFillBrush";
+        private const string FillHoverBrushKey = "SliderFillHoverBrush";
+        private const string FillPressedBrushKey = "SliderFillPressedBrush";
+        private const string FillLitBrushKey = "TextMutedBrush";
+        private const string ColumnHoverBrushKey = "SurfaceInputHoverBrush";
+        private const string ColumnPressedBrushKey = "SurfaceInputPressedBrush";
+        private const string MiddleLineBrushKey = "OutlineInputBrush";
+
+        private StepsEdit? _subscribed;
+        private int _hoveredIndex = -1;
+        private int _pressedIndex = -1;
+
+        static EditorSteps()
+        {
+            AffectsRender<EditorSteps>(StepsProperty, PlayheadProperty, IsBipolarProperty, BackgroundProperty, BorderBrushProperty,
+                CornerRadiusProperty);
+        }
+
+        // The default steps are made per control, so two editors never share them.
+        public EditorSteps()
+        {
+            SetCurrentValue(StepsProperty, new StepsEdit());
+        }
+
+        public static readonly StyledProperty<StepsEdit?> StepsProperty =
+            AvaloniaProperty.Register<EditorSteps, StepsEdit?>(nameof(Steps), defaultBindingMode: BindingMode.TwoWay);
+        public StepsEdit? Steps
+        {
+            get => GetValue(StepsProperty);
+            set => SetValue(StepsProperty, value);
+        }
+
+        // The phase from 0 to 1 that lights the bar of its step. NaN or a negative value lights none.
+        public static readonly StyledProperty<double> PlayheadProperty =
+            AvaloniaProperty.Register<EditorSteps, double>(nameof(Playhead), double.NaN);
+        public double Playhead
+        {
+            get => GetValue(PlayheadProperty);
+            set => SetValue(PlayheadProperty, value);
+        }
+
+        // A bipolar graph shows the middle line, and each bar grows from it.
+        public static readonly StyledProperty<bool> IsBipolarProperty =
+            AvaloniaProperty.Register<EditorSteps, bool>(nameof(IsBipolar));
+        public bool IsBipolar
+        {
+            get => GetValue(IsBipolarProperty);
+            set => SetValue(IsBipolarProperty, value);
+        }
+
+        // The index of the column under the pointer, or -1.
+        internal int HoveredIndex
+        {
+            get => _hoveredIndex;
+            private set
+            {
+                if (_hoveredIndex == value)
+                    return;
+                _hoveredIndex = value;
+                InvalidateVisual();
+            }
+        }
+
+        // The index of the pressed bar, or -1.
+        internal int PressedIndex
+        {
+            get => _pressedIndex;
+            set
+            {
+                if (_pressedIndex == value)
+                    return;
+                _pressedIndex = value;
+                InvalidateVisual();
+            }
+        }
+
+        protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
+        {
+            base.OnAttachedToVisualTree(e);
+            Subscribe(Steps);
+            InvalidateVisual();
+        }
+
+        protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
+        {
+            base.OnDetachedFromVisualTree(e);
+            Subscribe(null);
+        }
+
+        protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
+        {
+            base.OnPropertyChanged(change);
+            if (change.Property == StepsProperty && VisualRoot != null)
+                Subscribe(Steps);
+        }
+
+        private void Subscribe(StepsEdit? steps)
+        {
+            if (ReferenceEquals(_subscribed, steps))
+                return;
+
+            if (_subscribed != null)
+                _subscribed.Changed -= Steps_Changed;
+            _subscribed = steps;
+            if (_subscribed != null)
+                _subscribed.Changed += Steps_Changed;
+        }
+
+        private void Steps_Changed(object? sender, EventArgs e) => InvalidateVisual();
+
+        protected override void OnPointerMoved(PointerEventArgs e)
+        {
+            base.OnPointerMoved(e);
+            HoveredIndex = ColumnAt(e.GetPosition(this).X);
+        }
+
+        protected override void OnPointerExited(PointerEventArgs e)
+        {
+            base.OnPointerExited(e);
+            HoveredIndex = -1;
+        }
+
+        // The graph takes the width it gets and the height of the Time axis of the curve editor, for every count of steps.
+        protected override Size MeasureOverride(Size availableSize)
+        {
+            var aspect = CurveAxisStrategy.Of(CurveAxis.Time).Aspect(false);
+            var width = availableSize.Width;
+            if (double.IsInfinity(width))
+                width = availableSize.Height / aspect;
+            if (double.IsInfinity(width))
+                width = 0;
+
+            var size = new Size(width, width * aspect);
+            base.MeasureOverride(size);
+            return size;
+        }
+
+        private Rect GraphBox() => new Rect(Bounds.Size);
+
+        private int Count => Steps?.Count ?? 0;
+
+        // The index of the column at a place along X, or -1 outside the graph.
+        internal int ColumnAt(double x)
+        {
+            var width = Bounds.Width;
+            if (Count <= 0 || width <= 0 || x < 0 || x >= width)
+                return -1;
+            return Math.Min(Count - 1, (int)Math.Floor(x / width * Count));
+        }
+
+        // The full height box of the step at the index.
+        internal Rect ColumnBox(int index)
+        {
+            var box = GraphBox();
+            var left = box.X + box.Width * index / Count;
+            var right = box.X + box.Width * (index + 1) / Count;
+            return new Rect(left, box.Top, right - left, box.Height);
+        }
+
+        // The box of the fill of the bar at the index: inside its column, from the bottom, or from the middle line when bipolar.
+        internal Rect BarBox(int index)
+        {
+            var steps = Steps;
+            if (steps == null)
+                return default;
+
+            var box = GraphBox();
+            var column = ColumnBox(index);
+            var inset = ThemeResource.Get(this, LineThicknessKey, 0d);
+            var top = box.Bottom - steps.Values[index] * box.Height;
+            var start = box.Bottom;
+            if (IsBipolar)
+                start = box.Center.Y;
+
+            return new Rect(column.Left + inset, Math.Min(top, start), Math.Max(0, column.Width - 2 * inset), Math.Abs(start - top));
+        }
+
+        // The brush of the column at the index, or null when the column shows the graph.
+        internal IBrush? ColumnBrush(int index)
+        {
+            if (index == PressedIndex)
+                return ThemeResource.Find<IBrush>(this, ColumnPressedBrushKey);
+            if (index == HoveredIndex)
+                return ThemeResource.Find<IBrush>(this, ColumnHoverBrushKey);
+            return null;
+        }
+
+        // The brush of the fill of the bar at the index. The bar of the current step is lighter.
+        internal IBrush? BarBrush(int index)
+        {
+            if (index == LitIndex())
+                return ThemeResource.Find<IBrush>(this, FillLitBrushKey);
+            if (index == PressedIndex)
+                return ThemeResource.Find<IBrush>(this, FillPressedBrushKey);
+            if (index == HoveredIndex)
+                return ThemeResource.Find<IBrush>(this, FillHoverBrushKey);
+            return ThemeResource.Find<IBrush>(this, FillBrushKey);
+        }
+
+        private int LitIndex()
+        {
+            var steps = Steps;
+            if (steps == null)
+                return -1;
+            return steps.PlayheadIndexAt(Playhead);
+        }
+
+        public override void Render(DrawingContext context)
+        {
+            base.Render(context);
+            var box = GraphBox();
+            if (Steps == null || box.Width <= 0 || box.Height <= 0)
+                return;
+
+            var thickness = ThemeResource.Get(this, LineThicknessKey, 0d);
+            context.DrawRectangle(Background, null, new RoundedRect(box, CornerRadius));
+            GraphBands.DrawBands(this, context, box, TimeGrid.Steps(Count), 0, 0, thickness);
+            DrawColumns(context, box);
+            if (IsBipolar)
+            {
+                var middle = new Pen(ThemeResource.Find<IBrush>(this, MiddleLineBrushKey), thickness);
+                context.DrawLine(middle, new Point(box.Left, box.Center.Y), new Point(box.Right, box.Center.Y));
+            }
+            DrawBars(context, box, thickness);
+            context.DrawRectangle(null, new Pen(BorderBrush, thickness), new RoundedRect(box.Deflate(thickness / 2), CornerRadius));
+        }
+
+        private void DrawColumns(DrawingContext context, Rect box)
+        {
+            for (var index = 0; index < Count; index++)
+            {
+                var brush = ColumnBrush(index);
+                if (brush == null)
+                    continue;
+                var column = ColumnBox(index);
+                context.DrawRectangle(brush, null, new RoundedRect(column, CornersAt(index, column, box, 0)));
+            }
+        }
+
+        private void DrawBars(DrawingContext context, Rect box, double thickness)
+        {
+            for (var index = 0; index < Count; index++)
+            {
+                var bar = BarBox(index);
+                if (bar.Width <= 0 || bar.Height <= 0)
+                    continue;
+                context.DrawRectangle(BarBrush(index), null, new RoundedRect(bar, CornersAt(index, bar, box, thickness)));
+            }
+        }
+
+        // A part at the first or the last column takes the round corner of the graph where it touches the top or the bottom.
+        // The inset of the part makes its radius smaller by the same amount, so it follows the outline.
+        private CornerRadius CornersAt(int index, Rect part, Rect box, double inset)
+        {
+            var isFirst = index == 0;
+            var isLast = index == Count - 1;
+            var touchesTop = part.Top <= box.Top;
+            var touchesBottom = part.Bottom >= box.Bottom;
+            var corners = CornerRadius;
+
+            var topLeft = 0d;
+            if (isFirst && touchesTop)
+                topLeft = Math.Max(0, corners.TopLeft - inset);
+            var topRight = 0d;
+            if (isLast && touchesTop)
+                topRight = Math.Max(0, corners.TopRight - inset);
+            var bottomRight = 0d;
+            if (isLast && touchesBottom)
+                bottomRight = Math.Max(0, corners.BottomRight - inset);
+            var bottomLeft = 0d;
+            if (isFirst && touchesBottom)
+                bottomLeft = Math.Max(0, corners.BottomLeft - inset);
+            return new CornerRadius(topLeft, topRight, bottomRight, bottomLeft);
+        }
+    }
+}
