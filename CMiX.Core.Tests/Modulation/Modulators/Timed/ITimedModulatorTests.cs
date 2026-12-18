@@ -8,7 +8,7 @@ using CMiX.Core.Tests.Support;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 
-namespace CMiX.Core.Tests.Modulation.Modulators.Beat
+namespace CMiX.Core.Tests.Modulation.Modulators.Timed
 {
     public class ITimedModulatorTests
     {

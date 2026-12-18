@@ -18,7 +18,7 @@ using Xunit;
 using ViewEasing = CMiX.Studio.Avalonia.Views.Easing;
 using ViewRandomModulator = CMiX.Studio.Avalonia.Views.RandomModulator;
 
-namespace CMiX.Studio.Avalonia.Tests.Views.Modulation.Modulators.Beat
+namespace CMiX.Studio.Avalonia.Tests.Views.Modulation.Modulators.Timed
 {
     // The card of a Random: its Timing, Center and Width, Seed and Easing.
     public class RandomModulatorViewTests : IDisposable

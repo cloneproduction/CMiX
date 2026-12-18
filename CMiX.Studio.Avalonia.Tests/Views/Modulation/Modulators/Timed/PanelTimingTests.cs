@@ -17,7 +17,7 @@ using CMiX.UI.Controls.Number;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 
-namespace CMiX.Studio.Avalonia.Tests.Views.Modulation.Modulators.Beat
+namespace CMiX.Studio.Avalonia.Tests.Views.Modulation.Modulators.Timed
 {
     // The Timing of a modulator: the Timebase list, then the beat panel in Beats or the Seconds field in Seconds.
     public class PanelTimingTests : IDisposable

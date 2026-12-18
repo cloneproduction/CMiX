@@ -13,7 +13,7 @@ using CMiX.UI.Controls.Number;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 
-namespace CMiX.Studio.Avalonia.Tests.Views.Modulation.Modulators.Beat
+namespace CMiX.Studio.Avalonia.Tests.Views.Modulation.Modulators.Timed
 {
     // The Center and the Width of a beat-timed modulator, in one RangeValue.
     public class PanelCenterWidthTests : IDisposable

@@ -22,7 +22,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 using ViewCurveModulator = CMiX.Studio.Avalonia.Views.CurveModulator;
 
-namespace CMiX.Studio.Avalonia.Tests.Views.Modulation.Modulators.Beat
+namespace CMiX.Studio.Avalonia.Tests.Views.Modulation.Modulators.Timed
 {
     // The card of a CurveModulator: the time editor of its curve, the loop rule of its mode, its length and its playhead.
     public class CurveModulatorViewTests : IDisposable

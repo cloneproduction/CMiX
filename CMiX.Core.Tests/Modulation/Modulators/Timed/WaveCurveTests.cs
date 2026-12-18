@@ -10,7 +10,7 @@ using Microsoft.Extensions.DependencyInjection;
 using VL.Lib.Mathematics;
 using Xunit;
 
-namespace CMiX.Core.Tests.Modulation.Modulators.Beat
+namespace CMiX.Core.Tests.Modulation.Modulators.Timed
 {
     public class WaveCurveTests
     {

@@ -22,7 +22,7 @@ namespace CMiX.Core.Tests
             ("Modulation/Modifiers/Layer/", "CMiX.Core.Modulation.Modifiers", "one namespace holds all the modifiers"),
             ("Modulation/Modifiers/Text/", "CMiX.Core.Modulation.Modifiers", "one namespace holds all the modifiers"),
             ("Modulation/Modifiers/Transform/", "CMiX.Core.Modulation.Modifiers", "one namespace holds all the modifiers"),
-            ("Modulation/Modulators/Beat/", "CMiX.Core.Modulation.Modulators", "one namespace holds all the modulators"),
+            ("Modulation/Modulators/Timed/", "CMiX.Core.Modulation.Modulators", "one namespace holds all the modulators"),
             ("Modulation/Modulators/Signal/", "CMiX.Core.Modulation.Modulators", "one namespace holds all the modulators"),
             ("Modulation/Modulators/Redis/", "CMiX.Core.Modulation.Modulators", "one namespace holds all the modulators"),
             ("Modulation/Modulators/Tracking/", "CMiX.Core.Modulation.Modulators", "one namespace holds all the modulators"),

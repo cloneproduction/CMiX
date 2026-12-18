@@ -9,7 +9,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 using CMiX.Core.Tests.Support;
 
-namespace CMiX.Core.Tests.Modulation.Modulators.Beat
+namespace CMiX.Core.Tests.Modulation.Modulators.Timed
 {
     public class CurveModulatorTests
     {
