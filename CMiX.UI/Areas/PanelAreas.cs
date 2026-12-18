@@ -17,6 +17,8 @@ using CMiX.UI.Areas.Layout;
 using CMiX.UI.Areas.Menus;
 using CMiX.UI.Areas.Splitting;
 using CMiX.UI.Areas.Tree;
+using CMiX.UI.KeyHints;
+using CMiX.UI.Values;
 using CommunityToolkit.Mvvm.Input;
 
 namespace CMiX.UI.Areas
@@ -39,6 +41,7 @@ namespace CMiX.UI.Areas
 
         private readonly Dictionary<AreaNode, Control> views = new();
         private readonly AreaMenuOpener menus = new();
+        private IReadOnlyList<KeyHint> hints = HintsFor(null);
         private AreaLayout layout;
         private Point? lastPointer;
         private AreaSplitMode? splitMode;
@@ -158,6 +161,32 @@ namespace CMiX.UI.Areas
                 {
                     host.Child = BuildContent((AreaLeaf)host.DataContext!);
                 }
+            }
+            else if (change.Property == MaximizeGestureProperty)
+            {
+                ShowHints();
+            }
+        }
+
+        // The hints of the empty part of an area: the right click opens the Area menu, and the gesture maximizes the area.
+        private static IReadOnlyList<KeyHint> HintsFor(KeyGesture? maximize)
+        {
+            var found = new List<KeyHint> { new(ValueKeyHints.RightClick, "area menu") };
+            if (KeyHint.Of("maximize", maximize) is { } maximizeHint)
+            {
+                found.Add(maximizeHint);
+            }
+
+            return found;
+        }
+
+        // Every host shares the one list of hints.
+        private void ShowHints()
+        {
+            hints = HintsFor(MaximizeGesture);
+            foreach (var host in views.Values.OfType<Border>())
+            {
+                KeyHintSource.SetHints(host, hints);
             }
         }
 
@@ -329,6 +358,8 @@ namespace CMiX.UI.Areas
         {
             var host = new Border { DataContext = leaf, Child = BuildContent(leaf) };
             host.PointerEntered += (_, _) => AreaUnderPointer = leaf;
+            KeyHintSource.SetHints(host, hints);
+            KeyHintSource.SetSkipsTextBoxes(host, true);
             menus.Attach(host, () => MenuArea.AreaEntries(this, leaf));
             menus.AttachToMenusIn(host, () => MenuArea.AreaEntries(this, leaf));
             return host;

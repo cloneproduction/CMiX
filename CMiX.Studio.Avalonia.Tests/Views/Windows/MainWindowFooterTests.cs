@@ -11,6 +11,7 @@ using Avalonia.Threading;
 using Avalonia.VisualTree;
 using CMiX.Studio.Avalonia.Areas;
 using CMiX.Studio.Avalonia.Tests.Support;
+using CMiX.Studio.Avalonia.Views.Areas;
 using CMiX.Studio.Avalonia.Views.Notices;
 using CMiX.Studio.Avalonia.Views.Tree;
 using CMiX.UI.Controls.Curves;
@@ -272,6 +273,19 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Windows
 
             var focused = window.FocusManager!.GetFocusedElement() as Visual;
             Assert.False(focused != null && (ReferenceEquals(focused, strip) || strip.IsVisualAncestorOf(focused)));
+        }
+
+        // The bottom of the inspector is empty: no entry is inspected and the content is short.
+        [AvaloniaFact]
+        public void Move_OverTheEmptyPartOfTheInspector_ShowsTheAreaHints()
+        {
+            var shown = Show();
+            var inspector = shown.Window.GetVisualDescendants().OfType<PanelInspector>().Single();
+            var bottom = inspector.TranslatePoint(new Point(inspector.Bounds.Width / 2, inspector.Bounds.Height - 2), shown.Window)!.Value;
+
+            shown.Window.Hover(bottom);
+
+            Assert.Equal(new[] { "area menu", "maximize" }, Words(shown));
         }
     }
 }

@@ -16,10 +16,13 @@ using CMiX.UI.Areas;
 using CMiX.UI.Areas.Menus;
 using CMiX.UI.Areas.Splitting;
 using CMiX.UI.Areas.Tree;
+using CMiX.UI.Controls.Number;
+using CMiX.UI.Converters;
 using CMiX.UI.KeyHints;
 using CMiX.UI.Menus;
 using CMiX.UI.Popups.Frames;
 using CMiX.UI.Tests.Support;
+using CMiX.UI.Values;
 using Xunit;
 
 namespace CMiX.UI.Tests.Areas
@@ -475,6 +478,87 @@ namespace CMiX.UI.Tests.Areas
             window.MouseMove(end);
             Dispatcher.UIThread.RunJobs();
             Assert.Same(GridSplitterEdge.IdleHints, KeyHintPointer.GetContent(window)?.Hints);
+        }
+
+        private static readonly KeyGesture MaximizeKey = new(Key.Space, KeyModifiers.Control);
+
+        private static string[]? WordsOf(AreaScreen shown) => KeyHintPointer.GetContent(shown.Window)?.Hints.Select(hint => hint.Words).ToArray();
+
+        private static void MoveOver(AreaScreen shown, Control control)
+        {
+            PointerInput.Move(shown.Window, PointerInput.CenterOf(shown.Window, control));
+            Dispatcher.UIThread.RunJobs();
+        }
+
+        [AvaloniaFact]
+        public void Move_OverTheEmptyPartOfAnArea_ShowsTheAreaHints()
+        {
+            using var shown = ShowWithContent(() => new Border { Background = Brushes.Transparent });
+            shown.Panel.MaximizeGesture = MaximizeKey;
+            var content = ContentOf(shown, shown.Inspector);
+
+            MoveOver(shown, content);
+
+            Assert.Equal(new[] { "area menu", "maximize" }, WordsOf(shown));
+            Assert.Same(KeyHintSource.GetHints(shown.HostOf(shown.Tree)), KeyHintSource.GetHints(shown.HostOf(shown.Inspector)));
+            shown.RightClick(content);
+            var menu = Assert.IsType<ContextMenu>(shown.Panel.OpenMenuOf(shown.HostOf(shown.Inspector)));
+            menu.Close();
+            Dispatcher.UIThread.RunJobs();
+        }
+
+        [AvaloniaFact]
+        public void Hints_AChangedMaximizeKey_ShowsTheNewKey()
+        {
+            using var shown = ShowWithContent(() => new Border { Background = Brushes.Transparent });
+            MoveOver(shown, ContentOf(shown, shown.Inspector));
+            Assert.Equal(new[] { "area menu" }, WordsOf(shown));
+
+            shown.Panel.MaximizeGesture = MaximizeKey;
+            Dispatcher.UIThread.RunJobs();
+
+            var maximize = KeyHintPointer.GetContent(shown.Window)!.Hints.Single(hint => hint.Words == "maximize");
+            Assert.Equal(new[] { KeyGestureToTextConverter.TextOf(MaximizeKey) }, maximize.Keys);
+        }
+
+        [AvaloniaFact]
+        public void Move_OverAControlWithHintsInAnArea_ShowsItsOwnHints()
+        {
+            var own = new[] { new KeyHint(ValueKeyHints.Click, "own") };
+            using var shown = ShowWithContent(() =>
+            {
+                var content = new Border { Background = Brushes.Transparent };
+                KeyHintSource.SetHints(content, own);
+                return content;
+            });
+
+            MoveOver(shown, ContentOf(shown, shown.Inspector));
+
+            Assert.Same(own, KeyHintPointer.GetContent(shown.Window)?.Hints);
+        }
+
+        [AvaloniaFact]
+        public void Move_OverATextBoxInAnArea_ShowsNoHints()
+        {
+            using var shown = ShowWithContent(() => new Border { Background = Brushes.Transparent, Child = new TextBox() });
+            var text = Assert.IsType<TextBox>(ContentOf(shown, shown.Inspector).Child);
+
+            MoveOver(shown, text);
+
+            Assert.Null(KeyHintPointer.GetContent(shown.Window));
+        }
+
+        [AvaloniaFact]
+        public void Move_OverADragValueInEditInAnArea_ShowsItsEditingHints()
+        {
+            using var shown = ShowWithContent(() => new Border { Background = Brushes.Transparent, Child = new DragValue { Width = 200, Height = 30 } });
+            var drag = Assert.IsType<DragValue>(ContentOf(shown, shown.Inspector).Child);
+            drag.IsEditing = true;
+            Dispatcher.UIThread.RunJobs();
+
+            MoveOver(shown, Parts.Find<TextBox>(drag, "PART_TextBox"));
+
+            Assert.Same(ValueKeyHints.For(ValueKeyHintKind.Decimal, ValueKeyHintState.Editing), KeyHintPointer.GetContent(shown.Window)?.Hints);
         }
 
         [AvaloniaFact]
