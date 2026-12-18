@@ -15,6 +15,7 @@ using CMiX.Studio.Avalonia.Tree.Nodes;
 using CMiX.Studio.Avalonia.Views.Menus;
 using CMiX.Studio.Avalonia.Views.Tree;
 using CMiX.Studio.Avalonia.Views.Tree.Input;
+using CMiX.UI.Areas.Menus;
 using CMiX.UI.KeyHints;
 using CMiX.UI.Menus;
 using CMiX.UI.Popups.Frames;
@@ -303,6 +304,55 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Tree.Input
 
             Assert.True(screen.Menu?.IsOpen);
             Assert.Equal("Project", MenuTitle(screen));
+        }
+
+        // The entries that ContextMenuPrefab builds: no line, and not the Area entry that every menu gets.
+        private static MenuItem[] PrefabEntries(Scene screen) =>
+            screen.Menu!.Items.OfType<MenuItem>().Where(item => !Equals(item.Header, "-") && !Equals(item.Header, MenuArea.Title)).ToArray();
+
+        // Every entry but Add is greyed. A click on a greyed entry changes no item of the project.
+        private static void AssertGreysEveryEntryButAdd(Scene screen)
+        {
+            Assert.True(screen.Menu?.IsOpen);
+            Assert.True(AddEntryOfMenu(screen).IsEffectivelyEnabled);
+            var greyed = PrefabEntries(screen).Where(item => !Equals(item.Header, "Add")).ToArray();
+            Assert.NotEmpty(greyed);
+            Assert.All(greyed, item => Assert.False(item.IsEffectivelyEnabled));
+
+            var compositions = screen.ViewModel.Project.CompositionManager.ManagerData.Items.ToArray();
+            var layers = screen.Composition.LayerManager.ManagerData.Items.ToArray();
+            greyed.Single(item => Equals(item.Header, "Duplicate")).RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));
+            Dispatcher.UIThread.RunJobs();
+            Settle(screen.Window);
+
+            Assert.Equal(compositions, screen.ViewModel.Project.CompositionManager.ManagerData.Items);
+            Assert.Equal(layers, screen.Composition.LayerManager.ManagerData.Items);
+        }
+
+        [AvaloniaFact]
+        public void Open_TheMenuOfAGroup_GreysEveryEntryButAdd()
+        {
+            var screen = Show();
+            var group = screen.CompositionNode.Children[0];
+            Assert.Null(group.Item);
+
+            screen.Window.RightClick(screen.Window.CenterOf(screen.EntryOf(group)));
+
+            Assert.Equal(group.Header, MenuTitle(screen));
+            AssertGreysEveryEntryButAdd(screen);
+        }
+
+        [AvaloniaFact]
+        public void Open_TheSpaceMenu_GreysEveryEntryButAdd()
+        {
+            var screen = Show();
+            var last = screen.EntryOf(screen.LayerNode(2));
+            var under = last.TranslatePoint(new Point(last.Bounds.Width / 2, last.Bounds.Height * 3), screen.Window)!.Value;
+
+            screen.Window.RightClick(under);
+
+            Assert.Equal("Project", MenuTitle(screen));
+            AssertGreysEveryEntryButAdd(screen);
         }
 
         [AvaloniaFact]
