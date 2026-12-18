@@ -384,16 +384,26 @@ namespace CMiX.UI.Tests.Controls.Curves
         private static KeyHint HintOf(EditorCurve editor, string words) =>
             KeyHintSource.GetHints(editor)!.Single(hint => hint.Words == words);
 
-        [AvaloniaFact]
-        public void Hints_TheDefaultGestures_GiveTheKeysOfTheGestures()
-        {
-            var editor = new EditorCurve();
+        private static string[] WordsOf(EditorCurve editor) => KeyHintSource.GetHints(editor)!.Select(hint => hint.Words).ToArray();
 
-            Assert.Equal(new[] { KeyGestureToTextConverter.TextOf(editor.RemoveGesture!) }, HintOf(editor, "remove").Keys);
-            Assert.Equal(4, HintOf(editor, "nudge").Keys.Count);
-            Assert.Equal(new[] { KeyGestureToTextConverter.TextOf(editor.CopyGesture!) }, HintOf(editor, "copy").Keys);
-            Assert.Equal(new[] { KeyGestureToTextConverter.TextOf(editor.PasteGesture!) }, HintOf(editor, "paste").Keys);
+        [AvaloniaFact]
+        public void Move_OverTheCurve_ShowsTheIdleHints()
+        {
+            var shown = Show(CurveEdit.Identity());
+            var editor = shown.Editor;
+
+            shown.Window.MouseMove(At(shown, 0.5, 0.25));
+            Dispatcher.UIThread.RunJobs();
+
+            var hints = KeyHintPointer.GetContent(shown.Window)!.Hints;
+            Assert.Equal(new[] { "add", "move", "remove", "move point", "copy / paste", "menu" }, hints.Select(hint => hint.Words));
             Assert.Equal(new[] { ValueKeyHints.Click }, HintOf(editor, "add").Keys);
+            Assert.Equal(new[] { ValueKeyHints.Drag }, HintOf(editor, "move").Keys);
+            Assert.Equal(new[] { KeyGestureToTextConverter.TextOf(editor.RemoveGesture!) }, HintOf(editor, "remove").Keys);
+            Assert.Equal(new[] { editor.NudgeLeftGesture!, editor.NudgeRightGesture!, editor.NudgeUpGesture!, editor.NudgeDownGesture! }
+                .Select(KeyGestureToTextConverter.TextOf), HintOf(editor, "move point").Keys);
+            Assert.Equal(new[] { KeyGestureToTextConverter.TextOf(editor.CopyGesture!), KeyGestureToTextConverter.TextOf(editor.PasteGesture!) },
+                HintOf(editor, "copy / paste").Keys);
             Assert.Equal(new[] { ValueKeyHints.RightClick }, HintOf(editor, "menu").Keys);
         }
 
@@ -406,7 +416,48 @@ namespace CMiX.UI.Tests.Controls.Curves
             Assert.Equal(new[] { "X" }, HintOf(editor, "remove").Keys);
             editor.CopyGesture = null;
 
-            Assert.DoesNotContain(KeyHintSource.GetHints(editor)!, hint => hint.Words == "copy");
+            Assert.Equal(new[] { KeyGestureToTextConverter.TextOf(editor.PasteGesture!) }, HintOf(editor, "copy / paste").Keys);
+        }
+
+        [AvaloniaFact]
+        public void Hints_AChangedNudgeKey_ShowsTheNewKey()
+        {
+            var editor = new EditorCurve();
+
+            editor.NudgeLeftGesture = new KeyGesture(Key.J);
+
+            Assert.Equal("J", HintOf(editor, "move point").Keys[0]);
+            Assert.Equal(4, HintOf(editor, "move point").Keys.Count);
+        }
+
+        [AvaloniaFact]
+        public void Drag_APoint_ShowsTheDragHintsUntilTheRelease()
+        {
+            var shown = Show(WithMiddlePoint());
+
+            Hold(shown, At(shown, 0.5, 0.5));
+            MoveTo(shown, At(shown, 0.6, 0.6));
+            var during = KeyHintSource.GetHints(shown.Editor)!;
+            Release(shown, At(shown, 0.6, 0.6));
+
+            Assert.Equal(new[] { "fine", "snap", "cancel" }, during.Select(hint => hint.Words));
+            Assert.Equal(new[] { ValueKeyHints.Shift, ValueKeyHints.Ctrl, ValueKeyHints.RightClick, ValueKeyHints.Escape },
+                during.SelectMany(hint => hint.Keys));
+            Assert.Equal(new[] { "add", "move", "remove", "move point", "copy / paste", "menu" }, WordsOf(shown.Editor));
+        }
+
+        [AvaloniaFact]
+        public void Drag_ABend_ShowsNoSnap()
+        {
+            var shown = Show(CornerLine(), CurveAxis.Time);
+
+            AltHold(shown, At(shown, 0.5, 0.25));
+            MoveTo(shown, At(shown, 0.5, 0.2));
+            var during = WordsOf(shown.Editor);
+            Release(shown, At(shown, 0.5, 0.2));
+
+            Assert.Equal(new[] { "fine", "cancel" }, during);
+            Assert.Contains("bend", WordsOf(shown.Editor));
         }
 
         [AvaloniaFact]

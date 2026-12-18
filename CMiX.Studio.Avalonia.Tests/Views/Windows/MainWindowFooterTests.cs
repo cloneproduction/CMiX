@@ -13,6 +13,7 @@ using CMiX.Studio.Avalonia.Areas;
 using CMiX.Studio.Avalonia.Tests.Support;
 using CMiX.Studio.Avalonia.Views.Notices;
 using CMiX.Studio.Avalonia.Views.Tree;
+using CMiX.UI.Controls.Curves;
 using CMiX.UI.KeyHints;
 using Xunit;
 
@@ -213,6 +214,22 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Windows
 
             Assert.True(strip.Line.DesiredSize.Width <= strip.Bounds.Width,
                 $"The idle hints are {strip.Line.DesiredSize.Width} wide, the strip is {strip.Bounds.Width} wide.");
+        }
+
+        // The Time axis gives the longest list of the curve editor: it adds the bend.
+        [AvaloniaFact]
+        public void Show_TheIdleHintsOfTheCurve_FitTheFooterOfTheDefaultWindow()
+        {
+            var shown = Show();
+            var curve = new EditorCurve { Axis = CurveAxis.Time };
+            var strip = StripOf(shown);
+
+            strip.Content = new KeyHintContent("Curve", KeyHintSource.GetHints(curve)!);
+            shown.Window.Settle();
+
+            Assert.Contains("bend", strip.Content.Hints.Select(hint => hint.Words));
+            Assert.True(strip.Line.DesiredSize.Width <= strip.Bounds.Width,
+                $"The idle hints of the curve are {strip.Line.DesiredSize.Width} wide, the strip is {strip.Bounds.Width} wide.");
         }
 
         [AvaloniaFact]

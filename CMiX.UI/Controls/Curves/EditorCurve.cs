@@ -86,11 +86,24 @@ namespace CMiX.UI.Controls.Curves
             ShowKeyHints();
         }
 
-        private const string ShiftClick = "Shift+Click";
-        private const string CtrlClick = "Ctrl+Click";
         private const string AltDrag = "Alt+Drag";
 
+        private static readonly KeyHint FineHint = new(ValueKeyHints.Shift, "fine") { Modifiers = KeyModifiers.Shift };
+        private static readonly KeyHint CancelHint = new(new[] { ValueKeyHints.RightClick, ValueKeyHints.Escape }, "cancel");
+
+        // The drag of a point: Shift makes it fine and Ctrl snaps it to the grid.
+        private static readonly IReadOnlyList<KeyHint> MoveDragHints = new[]
+        {
+            FineHint,
+            new KeyHint(ValueKeyHints.Ctrl, "snap") { Modifiers = KeyModifiers.Control },
+            CancelHint,
+        };
+
+        // The drag of a bend: Shift makes it fine. A bend does not snap.
+        private static readonly IReadOnlyList<KeyHint> BendDragHints = new[] { FineHint, CancelHint };
+
         // The control is the one writer of its key hints. A read only editor takes no gesture.
+        // A drag shows its modifiers and the cancel. Else the editor shows the actions on a point.
         private void ShowKeyHints()
         {
             if (IsReadOnly)
@@ -99,23 +112,25 @@ namespace CMiX.UI.Controls.Curves
                 return;
             }
 
+            if (_gesture != null)
+            {
+                var dragHints = MoveDragHints;
+                if (_dragKind == DragKind.Bend)
+                    dragHints = BendDragHints;
+                KeyHintSource.SetHints(this, dragHints);
+                return;
+            }
+
             var hints = new List<KeyHint?>
             {
                 new KeyHint(ValueKeyHints.Click, "add"),
                 new KeyHint(ValueKeyHints.Drag, "move"),
-                KeyHint.Of("remove", RemoveGesture),
-                KeyHint.Of("nudge", NudgeLeftGesture, NudgeRightGesture, NudgeUpGesture, NudgeDownGesture),
-                KeyHint.Of("copy", CopyGesture),
-                KeyHint.Of("paste", PasteGesture),
-                new KeyHint(ValueKeyHints.ShiftDrag, "fine") { Modifiers = KeyModifiers.Shift },
-                new KeyHint(ValueKeyHints.CtrlDrag, "snap") { Modifiers = KeyModifiers.Control },
-                new KeyHint(CtrlClick, "add on grid") { Modifiers = KeyModifiers.Control },
-                new KeyHint(ShiftClick, "select also") { Modifiers = KeyModifiers.Shift },
             };
             if (CurveAxisStrategy.Of(Axis).BendsOnAlt)
                 hints.Add(new KeyHint(AltDrag, "bend") { Modifiers = KeyModifiers.Alt });
-            hints.Add(KeyHint.Of("finer grid", GridFinerGesture));
-            hints.Add(KeyHint.Of("coarser grid", GridCoarserGesture));
+            hints.Add(KeyHint.Of("remove", RemoveGesture));
+            hints.Add(KeyHint.Of("move point", NudgeLeftGesture, NudgeRightGesture, NudgeUpGesture, NudgeDownGesture));
+            hints.Add(KeyHint.Of("copy / paste", CopyGesture, PasteGesture));
             hints.Add(new KeyHint(ValueKeyHints.RightClick, "menu"));
 
             KeyHintSource.SetHints(this, hints.OfType<KeyHint>().ToList());
@@ -124,8 +139,7 @@ namespace CMiX.UI.Controls.Curves
         private static bool IsHintProperty(AvaloniaProperty property) =>
             property == IsReadOnlyProperty || property == AxisProperty || property == RemoveGestureProperty
             || property == NudgeLeftGestureProperty || property == NudgeRightGestureProperty || property == NudgeUpGestureProperty
-            || property == NudgeDownGestureProperty || property == CopyGestureProperty || property == PasteGestureProperty
-            || property == GridFinerGestureProperty || property == GridCoarserGestureProperty;
+            || property == NudgeDownGestureProperty || property == CopyGestureProperty || property == PasteGestureProperty;
 
         public static readonly StyledProperty<CurveEdit?> CurveProperty =
             AvaloniaProperty.Register<EditorCurve, CurveEdit?>(nameof(Curve), defaultBindingMode: BindingMode.TwoWay);
@@ -739,6 +753,7 @@ namespace CMiX.UI.Controls.Curves
             KeepPress(curve, DragKind.Move, index, e);
             curve.BeginMove();
             _gesture = DragGesture.Start(this, this, this, e);
+            ShowKeyHints();
         }
 
         // The drag bends the segment that starts at the point on the left of the press. Only a Corner point has a bend.
@@ -753,6 +768,7 @@ namespace CMiX.UI.Controls.Curves
             KeepPress(curve, DragKind.Bend, index, e);
             _pressBend = curve.Points[index].Bend;
             _gesture = DragGesture.Start(this, this, this, e);
+            ShowKeyHints();
         }
 
         // Ends a gesture that is still open and keeps the state of the press, for a cancel.
@@ -842,6 +858,7 @@ namespace CMiX.UI.Controls.Curves
         {
             _gesture = null;
             Curve?.EndMove();
+            ShowKeyHints();
         }
 
         // A key in a part of the editor is for the part.
