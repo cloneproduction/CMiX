@@ -135,7 +135,7 @@ namespace CMiX.Studio.Avalonia.Views.Tree.Input
         private void OnMenuOpenedOrClosed(object? sender, RoutedEventArgs e) => Part<TreeHints>().Update();
 
         private ContextMenu CreateSpaceMenu(ProjectTree project) =>
-            ContextMenuPrefab.Create(Host, EntryMenuKind.Group, () => null, Array.Empty<MenuItemAdd>(), () => "Project",
+            ContextMenuPrefab.Create(Host, EntryMenuKind.Group, () => null, () => "Project",
                 addPanel: new MenuItemAddPanel(PanelAdd, () => project.GetAddGroups(null), Primary: true),
                 gestureOf: command => project.Shortcuts[command]);
 
@@ -145,7 +145,6 @@ namespace CMiX.Studio.Avalonia.Views.Tree.Input
                 entry,
                 TreeMenuKind.Of(node),
                 () => TargetPlace.Reached(node.Owner, node.Item),
-                Array.Empty<MenuItemAdd>(),
                 () => node.Header,
                 addPanel: new MenuItemAddPanel(PanelAdd, () => project.GetAddGroups(node), Primary: true),
                 gestureOf: command => project.Shortcuts[command]);

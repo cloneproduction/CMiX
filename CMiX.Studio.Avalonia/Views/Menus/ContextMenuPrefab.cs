@@ -48,7 +48,6 @@ namespace CMiX.Studio.Avalonia.Views.Menus
 
         private readonly Func<TextBoxEditable?> _nameBox;
         private readonly Func<TargetPlace?> _target;
-        private readonly IReadOnlyList<MenuItemAdd> _adds;
         private readonly MenuItemAddPanel? _addPanel;
         private readonly Func<string, KeyGesture?>? _gestureOf;
         private readonly ContextMenuTitled _builder;
@@ -66,18 +65,16 @@ namespace CMiX.Studio.Avalonia.Views.Menus
         private PanelAddHover? _hover;
 
         private ContextMenuPrefab(Control entry, string menuKey, Func<TextBoxEditable?> nameBox, Func<TargetPlace?> target,
-                              IReadOnlyList<MenuItemAdd> adds, Func<string>? title, MenuItemAddPanel? addPanel = null, Func<string, KeyGesture?>? gestureOf = null)
+                              Func<string>? title, MenuItemAddPanel? addPanel, Func<string, KeyGesture?>? gestureOf)
         {
             _nameBox = nameBox;
             _target = target;
-            _adds = adds;
             _addPanel = addPanel;
             _gestureOf = gestureOf;
-            // The menu opens on the entry that was used last, if it has it. Before that it opens on the first entry that adds, so a click
-            // right after the creation of an item can add what goes in it (a layer in a composition). Entries without such an add open on Duplicate.
-            // The Add entry of the panel counts as such an add.
+            // The menu opens on the entry that was used last, if it has it. Before that it opens on the Add entry of the panel,
+            // so a click right after the creation of an item can add what goes in it (a layer in a composition). Else it opens on Duplicate.
             _builder = new ContextMenuTitled(entry, menuKey, title ?? (() => (entry.DataContext as IPrefab)?.Name.Value?.Trim() ?? string.Empty),
-                                             addPanel is { Primary: true } ? AddId : adds.FirstOrDefault()?.Id ?? DuplicateId);
+                                             addPanel is { Primary: true } ? AddId : DuplicateId);
         }
 
         // Gives an entry of a list the menu of the kind of the list. Rename edits the first name box of the entry.
@@ -93,9 +90,9 @@ namespace CMiX.Studio.Avalonia.Views.Menus
 
             var menuKey = kind.ToString().ToLowerInvariant();
             if (entry.IsAttachedToVisualTree())
-                entry.ContextMenu = new ContextMenuPrefab(entry, menuKey, nameBox, () => ListTarget(entry), Array.Empty<MenuItemAdd>(), null).BuildFor(kind);
+                entry.ContextMenu = new ContextMenuPrefab(entry, menuKey, nameBox, () => ListTarget(entry), null, null, null).BuildFor(kind);
             else
-                entry.AttachedToVisualTree += (_, _) => entry.ContextMenu ??= new ContextMenuPrefab(entry, menuKey, nameBox, () => ListTarget(entry), Array.Empty<MenuItemAdd>(), null).BuildFor(kind);
+                entry.AttachedToVisualTree += (_, _) => entry.ContextMenu ??= new ContextMenuPrefab(entry, menuKey, nameBox, () => ListTarget(entry), null, null, null).BuildFor(kind);
         }
 
         // Gives a card of a ListCard the menu of the kind of the list, with the shortcuts of the window.
@@ -105,7 +102,7 @@ namespace CMiX.Studio.Avalonia.Views.Menus
             if (kind == EntryMenuKind.None || card.ContextMenu != null) return;
 
             var builder = new ContextMenuPrefab(card, CardMenuKey, () => card.GetVisualDescendants().OfType<TextBoxEditable>().FirstOrDefault(), () => ListTarget(card),
-                                            Array.Empty<MenuItemAdd>(), null, gestureOf: command => ShortcutsOf(card)?[command]);
+                                            null, null, command => ShortcutsOf(card)?[command]);
             builder._card = card;
             if (card.IsAttachedToVisualTree())
                 card.ContextMenu = builder.BuildFor(kind);
@@ -151,13 +148,12 @@ namespace CMiX.Studio.Avalonia.Views.Menus
             || card.GetVisualDescendants().OfType<IModeTemporary>().Any(mode => mode.IsInMode);
 
         // Makes the menu of an entry that is not in a list box, such as an entry of the project tree. The target says which item
-        // the menu acts on, and in which list it is. The adds are the entries at the top. The title is the first line of the menu.
-        public static ContextMenu Create(Control entry, EntryMenuKind kind, Func<TargetPlace?> target,
-                                         IReadOnlyList<MenuItemAdd> adds, Func<string> title, Func<TextBoxEditable?>? nameBox = null,
-                                         MenuItemAddPanel? addPanel = null, Func<string, KeyGesture?>? gestureOf = null)
+        // the menu acts on, and in which list it is. The title is the first line of the menu.
+        public static ContextMenu Create(Control entry, EntryMenuKind kind, Func<TargetPlace?> target, Func<string> title,
+                                         MenuItemAddPanel? addPanel, Func<string, KeyGesture?>? gestureOf)
         {
-            nameBox ??= () => entry.GetVisualDescendants().OfType<TextBoxEditable>().FirstOrDefault();
-            var builder = new ContextMenuPrefab(entry, TreeMenuKey, nameBox, target, adds, title, addPanel, gestureOf);
+            Func<TextBoxEditable?> nameBox = () => entry.GetVisualDescendants().OfType<TextBoxEditable>().FirstOrDefault();
+            var builder = new ContextMenuPrefab(entry, TreeMenuKey, nameBox, target, title, addPanel, gestureOf);
             var menu = builder.BuildFor(kind);
 
             // The caller opens the menu in code, which does not raise Opening, and builds a new menu for each opening.
@@ -170,10 +166,7 @@ namespace CMiX.Studio.Avalonia.Views.Menus
             if (_addPanel != null)
                 AddPanelEntry();
 
-            foreach (var add in _adds)
-                Add(add);
-
-            if (_adds.Count > 0 || _addPanel != null)
+            if (_addPanel != null)
                 Line();
 
             // A group has no item of its own, so it shows the entries of an item greyed, and they do nothing.
@@ -205,10 +198,6 @@ namespace CMiX.Studio.Avalonia.Views.Menus
             }
             return Build();
         }
-
-        // An entry that adds one thing. Posted so the popup closes before the bound list changes.
-        private void Add(MenuItemAdd add) =>
-            Iconed(_builder.Action(add.Id, add.Header, () => Dispatcher.UIThread.Post(() => add.Execute?.Invoke())), "Add");
 
         // The Add entry opens the Add panel beside the menu. The pointer resting on the entry, a click, Enter and the Right key open it.
         // The menu stays open while the panel is open. The entry does not close the menu itself.
