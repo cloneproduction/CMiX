@@ -8,12 +8,10 @@ using CMiX.UI.KeyHints;
 
 namespace CMiX.UI.Values
 {
-    // The key hints of a DragValue and of a SliderCMiX. The controls of one kind and one state share one list.
+    // The key hints of a DragValue and of a SliderCMiX, and the hints that many controls share. The controls of one kind and one state share one list.
     public static class ValueKeyHints
     {
         public const string Drag = "Drag";
-        public const string ShiftDrag = "Shift+Drag";
-        public const string CtrlDrag = "Ctrl+Drag";
         public const string Click = "Click";
         public const string CtrlWheel = "Ctrl+Wheel";
         public const string RightClick = "Right click";
@@ -23,47 +21,27 @@ namespace CMiX.UI.Values
         public static readonly string Enter = KeyGestureToTextConverter.TextOf(new KeyGesture(Key.Enter));
         public static readonly string Tab = KeyGestureToTextConverter.TextOf(new KeyGesture(Key.Tab));
 
+        public static readonly KeyHint Cancel = new(new[] { RightClick, Escape }, "cancel");
+        public static readonly KeyHint Fine = new(Shift, "fine") { Modifiers = KeyModifiers.Shift };
+        public static readonly KeyHint Snap = new(Ctrl, "snap") { Modifiers = KeyModifiers.Control };
+        public static readonly KeyHint Menu = new(RightClick, "menu");
+        public static readonly KeyHint Move = new(Drag, "move");
+        public static readonly KeyHint Close = new(Escape, "close");
+
+        private static readonly KeyHint Change = new(Drag, "change");
+        private static readonly KeyHint TypeValue = new(Click, "type");
+        private static readonly KeyHint Step = new(CtrlWheel, "step") { Modifiers = KeyModifiers.Control };
+
         // Shift makes the drag and the wheel step fine. Ctrl snaps the drag.
-        private static readonly IReadOnlyList<KeyHint> IdleDecimal = new[]
-        {
-            new KeyHint(Drag, "change"),
-            new KeyHint(Shift, "fine") { Modifiers = KeyModifiers.Shift },
-            new KeyHint(Ctrl, "snap") { Modifiers = KeyModifiers.Control },
-            new KeyHint(Click, "type"),
-            new KeyHint(CtrlWheel, "step") { Modifiers = KeyModifiers.Control },
-            new KeyHint(RightClick, "menu"),
-        };
+        private static readonly IReadOnlyList<KeyHint> IdleDecimal = new[] { Change, Fine, Snap, TypeValue, Step, Menu };
 
-        private static readonly IReadOnlyList<KeyHint> IdleInteger = new[]
-        {
-            new KeyHint(Drag, "change"),
-            new KeyHint(Ctrl, "snap") { Modifiers = KeyModifiers.Control },
-            new KeyHint(Click, "type"),
-            new KeyHint(CtrlWheel, "step") { Modifiers = KeyModifiers.Control },
-            new KeyHint(RightClick, "menu"),
-        };
+        private static readonly IReadOnlyList<KeyHint> IdleInteger = new[] { Change, Snap, TypeValue, Step, Menu };
 
-        private static readonly IReadOnlyList<KeyHint> IdleDecimalNotEditable = new[]
-        {
-            new KeyHint(Drag, "change"),
-            new KeyHint(Shift, "fine") { Modifiers = KeyModifiers.Shift },
-            new KeyHint(Ctrl, "snap") { Modifiers = KeyModifiers.Control },
-            new KeyHint(CtrlWheel, "step") { Modifiers = KeyModifiers.Control },
-            new KeyHint(RightClick, "menu"),
-        };
+        private static readonly IReadOnlyList<KeyHint> IdleDecimalNotEditable = new[] { Change, Fine, Snap, Step, Menu };
 
-        private static readonly IReadOnlyList<KeyHint> DraggingDecimal = new[]
-        {
-            new KeyHint(Shift, "fine") { Modifiers = KeyModifiers.Shift },
-            new KeyHint(Ctrl, "snap") { Modifiers = KeyModifiers.Control },
-            new KeyHint(new[] { RightClick, Escape }, "cancel"),
-        };
+        private static readonly IReadOnlyList<KeyHint> DraggingDecimal = new[] { Fine, Snap, Cancel };
 
-        private static readonly IReadOnlyList<KeyHint> DraggingInteger = new[]
-        {
-            new KeyHint(Ctrl, "snap") { Modifiers = KeyModifiers.Control },
-            new KeyHint(new[] { RightClick, Escape }, "cancel"),
-        };
+        private static readonly IReadOnlyList<KeyHint> DraggingInteger = new[] { Snap, Cancel };
 
         private static readonly IReadOnlyList<KeyHint> Editing = new[]
         {
@@ -72,10 +50,7 @@ namespace CMiX.UI.Values
             new KeyHint(Tab, "next"),
         };
 
-        private static readonly IReadOnlyList<KeyHint> ReadOnly = new[]
-        {
-            new KeyHint(RightClick, "menu"),
-        };
+        private static readonly IReadOnlyList<KeyHint> ReadOnly = new[] { Menu };
 
         // The hints of the state of a value control. Editing wins over a press, and a press wins over read only.
         internal static IReadOnlyList<KeyHint> Of(ValueKeyHintKind kind, IEditableValue value, ValuePress press)

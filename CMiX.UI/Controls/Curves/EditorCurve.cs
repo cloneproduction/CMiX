@@ -88,19 +88,11 @@ namespace CMiX.UI.Controls.Curves
 
         private const string AltDrag = "Alt+Drag";
 
-        private static readonly KeyHint FineHint = new(ValueKeyHints.Shift, "fine") { Modifiers = KeyModifiers.Shift };
-        private static readonly KeyHint CancelHint = new(new[] { ValueKeyHints.RightClick, ValueKeyHints.Escape }, "cancel");
-
         // The drag of a point: Shift makes it fine and Ctrl snaps it to the grid.
-        private static readonly IReadOnlyList<KeyHint> MoveDragHints = new[]
-        {
-            FineHint,
-            new KeyHint(ValueKeyHints.Ctrl, "snap") { Modifiers = KeyModifiers.Control },
-            CancelHint,
-        };
+        private static readonly IReadOnlyList<KeyHint> MoveDragHints = new[] { ValueKeyHints.Fine, ValueKeyHints.Snap, ValueKeyHints.Cancel };
 
         // The drag of a bend: Shift makes it fine. A bend does not snap.
-        private static readonly IReadOnlyList<KeyHint> BendDragHints = new[] { FineHint, CancelHint };
+        private static readonly IReadOnlyList<KeyHint> BendDragHints = new[] { ValueKeyHints.Fine, ValueKeyHints.Cancel };
 
         // The control is the one writer of its key hints. A read only editor takes no gesture.
         // A drag shows its modifiers and the cancel. Else the editor shows the actions on a point.
@@ -124,14 +116,14 @@ namespace CMiX.UI.Controls.Curves
             var hints = new List<KeyHint?>
             {
                 new KeyHint(ValueKeyHints.Click, "add"),
-                new KeyHint(ValueKeyHints.Drag, "move"),
+                ValueKeyHints.Move,
             };
             if (CurveAxisStrategy.Of(Axis).BendsOnAlt)
                 hints.Add(new KeyHint(AltDrag, "bend") { Modifiers = KeyModifiers.Alt });
             hints.Add(KeyHint.Of("remove", RemoveGesture));
             hints.Add(KeyHint.Of("move point", NudgeLeftGesture, NudgeRightGesture, NudgeUpGesture, NudgeDownGesture));
             hints.Add(KeyHint.Of("copy / paste", CopyGesture, PasteGesture));
-            hints.Add(new KeyHint(ValueKeyHints.RightClick, "menu"));
+            hints.Add(ValueKeyHints.Menu);
 
             KeyHintSource.SetHints(this, hints.OfType<KeyHint>().ToList());
         }

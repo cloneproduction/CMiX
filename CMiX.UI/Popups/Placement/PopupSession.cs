@@ -57,7 +57,7 @@ namespace CMiX.UI.Popups.Placement
         internal static readonly IReadOnlyList<KeyHint> MenuHints = new[]
         {
             new KeyHint(ValueKeyHints.Click, "pick"),
-            new KeyHint(ValueKeyHints.Escape, "close"),
+            ValueKeyHints.Close,
         };
 
         private PopupSession(PopupSource source, PopupPlaceStrategy strategy, PopupAnchor anchor, Control target, Rect anchorRect,

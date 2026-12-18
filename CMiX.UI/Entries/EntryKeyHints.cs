@@ -27,9 +27,7 @@ namespace CMiX.UI.Entries
         private static readonly KeyHint Open = new(ValueKeyHints.Click, "open");
         private static readonly KeyHint Select = new(ValueKeyHints.Click, "select");
         private static readonly KeyHint SelectAndOpen = new(ValueKeyHints.Click, "select and open");
-        private static readonly KeyHint Move = new(ValueKeyHints.Drag, "move");
         private static readonly KeyHint Rename = new(DoubleClick, "rename");
-        private static readonly KeyHint Menu = new(ValueKeyHints.RightClick, "menu");
 
         // What the item can do. A part takes some of them.
         [Flags]
@@ -96,11 +94,11 @@ namespace CMiX.UI.Entries
             var hints = new List<KeyHint> { click };
             var taken = facts & takes;
             if (taken.HasFlag(Facts.CanMove))
-                hints.Add(Move);
+                hints.Add(ValueKeyHints.Move);
             if (taken.HasFlag(Facts.CanRename))
                 hints.Add(Rename);
             if (facts.HasFlag(Facts.HasMenu))
-                hints.Add(Menu);
+                hints.Add(ValueKeyHints.Menu);
 
             return hints.ToArray();
         }

@@ -7,6 +7,7 @@ using Avalonia.Input;
 using CMiX.Studio.Avalonia.Settings.Shortcuts;
 using CMiX.UI.Converters;
 using CMiX.UI.KeyHints;
+using CMiX.UI.Values;
 
 namespace CMiX.Studio.Avalonia.Views.Tree
 {
@@ -15,10 +16,8 @@ namespace CMiX.Studio.Avalonia.Views.Tree
     public static class TreeKeyHints
     {
         public const string Arrows = "Arrows";
-        public const string Click = "Click";
-        public const string RightClick = "Right click";
-        public static readonly string Escape = TextOf(Key.Escape);
-        public static readonly string Enter = TextOf(Key.Enter);
+        public static readonly string Escape = ValueKeyHints.Escape;
+        public static readonly string Enter = ValueKeyHints.Enter;
         public static readonly string ShiftEnter = TextOf(Key.Enter, KeyModifiers.Shift);
         public static readonly string Down = TextOf(Key.Down);
 
@@ -44,11 +43,11 @@ namespace CMiX.Studio.Avalonia.Views.Tree
                     KeyHint.Of("select", shortcuts["Tree.Open"]),
                     KeyHint.Of("menu", shortcuts["Tree.Menu"])
                 },
-                TreeHintMode.Menu => new[] { new KeyHint(Escape, "close") },
+                TreeHintMode.Menu => new[] { ValueKeyHints.Close },
                 TreeHintMode.Grab => new[]
                 {
-                    new KeyHint(new[] { Click, Enter }, "place"),
-                    new KeyHint(new[] { RightClick, Escape }, "cancel"),
+                    new KeyHint(new[] { ValueKeyHints.Click, Enter }, "place"),
+                    ValueKeyHints.Cancel,
                     new KeyHint(Arrows, "valid places"),
                     KeyHint.Of("open entry", shortcuts["Tree.Expand"])
                 },

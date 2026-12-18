@@ -18,13 +18,10 @@ namespace CMiX.UI.Areas
         public static readonly IReadOnlyList<KeyHint> IdleHints = new[]
         {
             new KeyHint(ValueKeyHints.Drag, "resize"),
-            new KeyHint(ValueKeyHints.RightClick, "menu"),
+            ValueKeyHints.Menu,
         };
 
-        public static readonly IReadOnlyList<KeyHint> DraggingHints = new[]
-        {
-            new KeyHint(new[] { ValueKeyHints.RightClick, ValueKeyHints.Escape }, "cancel"),
-        };
+        public static readonly IReadOnlyList<KeyHint> DraggingHints = new[] { ValueKeyHints.Cancel };
 
         public GridSplitterEdge()
         {

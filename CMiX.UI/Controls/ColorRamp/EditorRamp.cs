@@ -53,9 +53,9 @@ namespace CMiX.UI.Controls.ColorRamp
         public static readonly IReadOnlyList<KeyHint> Hints = new[]
         {
             new KeyHint(ValueKeyHints.Click, "select"),
-            new KeyHint(ValueKeyHints.Drag, "move"),
+            ValueKeyHints.Move,
             new KeyHint(KeyGestureToTextConverter.TextOf(new KeyGesture(Key.Delete)), "remove"),
-            new KeyHint(ValueKeyHints.RightClick, "menu"),
+            ValueKeyHints.Menu,
         };
 
         // The default stops are made per control, so two editors never share one.

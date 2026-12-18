@@ -72,7 +72,7 @@ namespace CMiX.UI.Controls.Texts
         public static readonly IReadOnlyList<KeyHint> EditingHints = new[]
         {
             new KeyHint(ValueKeyHints.Enter, "confirm"),
-            new KeyHint(new[] { ValueKeyHints.RightClick, ValueKeyHints.Escape }, "cancel"),
+            ValueKeyHints.Cancel,
         };
 
         private TopLevel? _topLevel;
