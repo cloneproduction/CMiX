@@ -20,15 +20,9 @@ namespace CMiX.Core.Modulation.Modulators
             Quantize = parts.Make<Quantize>();
         }
 
-        // The place of the dot on the wave, from 0 to 1, at a time of the clock of the Studio: the place in the loop plus the Phase, wrapped.
-        // NaN when the length of the loop is not known.
-        public double PlayheadAt(double elapsedMilliseconds)
-        {
-            var loopPhase = Timing.LoopPhaseAt(AnimatedDouble, elapsedMilliseconds);
-            if (double.IsNaN(loopPhase))
-                return double.NaN;
-            return Fraction(loopPhase + Phase.Value);
-        }
+        // The place in the loop plus the Phase, wrapped. A NaN place stays NaN.
+        public double PlayheadAt(double elapsedMilliseconds) =>
+            Fraction(Timing.LoopPhaseAt(AnimatedDouble, elapsedMilliseconds) + Phase.Value);
 
         private static double Fraction(double value) => value - Math.Floor(value);
 

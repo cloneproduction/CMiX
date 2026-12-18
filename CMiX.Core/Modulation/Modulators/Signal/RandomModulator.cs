@@ -18,6 +18,8 @@ namespace CMiX.Core.Modulation.Modulators
             Seed = parts.Value<int>().Labeled(nameof(Seed));
         }
 
+        public double PlayheadAt(double elapsedMilliseconds) => Timing.LoopPhaseAt(AnimatedDouble, elapsedMilliseconds);
+
         public Timing Timing { get; set; }
         public GenericValue<int> Seed { get; set; }
 

@@ -51,12 +51,12 @@ namespace CMiX.Core.Modulation.Modulators
         // Once runs from the last Play to the end and holds there; before the first Play it is at the end.
         public double PlayheadAt(double elapsedMilliseconds)
         {
+            if (Mode.Value == CurvePlayMode.Loop)
+                return Timing.LoopPhaseAt(AnimatedDouble, elapsedMilliseconds);
+
             var length = Timing.LengthMilliseconds(AnimatedDouble);
             if (double.IsNaN(length) || length <= 0)
                 return double.NaN;
-
-            if (Mode.Value == CurvePlayMode.Loop)
-                return Timing.LoopPhaseAt(AnimatedDouble, elapsedMilliseconds);
 
             if (double.IsNaN(_playStartMilliseconds))
                 return 1;
