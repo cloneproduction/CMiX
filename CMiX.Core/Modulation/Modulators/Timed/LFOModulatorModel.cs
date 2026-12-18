@@ -7,7 +7,7 @@ using CMiX.Core.Tempo;
 
 namespace CMiX.Core.Modulation.Modulators
 {
-    public record LFOModulatorModel : BeatTimedModulatorModelBase
+    public record LFOModulatorModel : TimedModulatorModelBase
     {
         public QuantizeModel Quantize { get; set; } = new();
         public TimingModel Timing { get; set; } = new();

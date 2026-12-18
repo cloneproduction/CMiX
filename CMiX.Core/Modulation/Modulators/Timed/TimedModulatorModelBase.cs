@@ -8,7 +8,7 @@ using CMiX.Core.Tempo;
 namespace CMiX.Core.Modulation.Modulators
 {
     // The model part that the modulators of TimedModulatorBase share. The JSON keys are fixed.
-    public abstract record BeatTimedModulatorModelBase : ItemModel
+    public abstract record TimedModulatorModelBase : ItemModel
     {
         public EasingModel Easing { get; set; } = new();
         public GenericValueModel<int> BeatIndex { get; set; } = new(0);

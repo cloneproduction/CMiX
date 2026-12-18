@@ -8,7 +8,7 @@ using CMiX.Core.Tempo;
 
 namespace CMiX.Core.Modulation.Modulators
 {
-    public record CurveModulatorModel : BeatTimedModulatorModelBase
+    public record CurveModulatorModel : TimedModulatorModelBase
     {
         public GenericValueModel<Curve> Curve { get; set; } = new(CurvePresets.Time.Single(preset => preset.Name == "Triangle").Curve);
         public GenericValueModel<CurvePlayMode> Mode { get; set; } = new(CurvePlayMode.Loop);

@@ -8,7 +8,7 @@ using CMiX.Core.Tempo;
 
 namespace CMiX.Core.Modulation.Modulators
 {
-    public record BeatStepModulatorModel : BeatTimedModulatorModelBase
+    public record BeatStepModulatorModel : TimedModulatorModelBase
     {
         public BeatStepsModel BeatSteps { get; set; } = new();
         public PrefabManagerModel StepManager { get; set; } = new();

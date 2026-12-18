@@ -7,7 +7,7 @@ using CMiX.Core.Tempo;
 
 namespace CMiX.Core.Modulation.Modulators
 {
-    public record RandomModulatorModel : BeatTimedModulatorModelBase
+    public record RandomModulatorModel : TimedModulatorModelBase
     {
         public TimingModel Timing { get; set; } = new();
         public GenericValueModel<int> Seed { get; set; } = new(0);
