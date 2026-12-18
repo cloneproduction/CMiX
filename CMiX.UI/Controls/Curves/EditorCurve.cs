@@ -3,7 +3,6 @@
 
 using System;
 using System.Collections.Generic;
-using System.Globalization;
 using System.Linq;
 using System.Windows.Input;
 using Avalonia;
@@ -40,12 +39,6 @@ namespace CMiX.UI.Controls.Curves
         private const string LineThicknessKey = "OutlineStrokeThickness";
         private const string GridBrushKey = "SeparatorBrush";
         private const string DiagonalBrushKey = "OutlineWidgetBrush";
-        private const string CellLineBrushKey = "OutlinePanelBrush";
-        private const string BandBrushKey = "SurfaceSubBandBrush";
-        private const string BandLineBrushKey = "OutlineInputBrush";
-        private const string BandLabelBrushKey = "TextMutedBrush";
-        private const string BandLabelFontSizeKey = "FontSizeXS";
-        private const string BandLabelInsetKey = "SpacingSM";
         private const string GhostBrushKey = "OutlineHoverBrush";
         private const string GhostOpacityKey = "OpacityDimmed";
         private const string PlayheadBrushKey = "OutlineActiveBrush";
@@ -451,76 +444,21 @@ namespace CMiX.UI.Controls.Curves
             context.DrawRectangle(null, new Pen(BorderBrush, thickness), new RoundedRect(box.Deflate(thickness / 2), CornerRadius));
         }
 
-        // Every other band is darker. A faint line marks each cell, and a stronger line starts each band after the first.
-        // Each band shows its start unit at its bottom left.
         internal void DrawBandGrid(DrawingContext context, CurveEdit curve, Rect box, double thickness)
         {
-            var bands = Bands();
-            for (var index = 1; index < bands.Count; index += 2)
-                context.DrawRectangle(ThemeResource.Find<IBrush>(this, BandBrushKey), null, BandShape(bands[index], index == bands.Count - 1));
-
-            var cellPen = new Pen(ThemeResource.Find<IBrush>(this, CellLineBrushKey), thickness);
-            for (var i = 1; i < curve.GridColumns; i++)
-            {
-                var x = box.X + box.Width * i / curve.GridColumns;
-                context.DrawLine(cellPen, new Point(x, box.Top), new Point(x, box.Bottom));
-            }
-
-            for (var i = 1; i < curve.GridRows; i++)
-            {
-                var y = box.Y + box.Height * i / curve.GridRows;
-                context.DrawLine(cellPen, new Point(box.Left, y), new Point(box.Right, y));
-            }
-
-            var bandPen = new Pen(ThemeResource.Find<IBrush>(this, BandLineBrushKey), thickness);
-            for (var index = 0; index < bands.Count; index++)
-            {
-                if (index > 0)
-                    context.DrawLine(bandPen, bands[index].TopLeft, bands[index].BottomLeft);
-                DrawBandLabel(context, bands[index], BandLabel(index));
-            }
+            GraphBands.DrawBands(this, context, box, Grid, curve.GridColumns, curve.GridRows, thickness);
+            GraphBands.DrawLabels(this, context, box, Grid);
         }
 
-        // The last band takes the right corners of the graph, so its fill stays inside the round outline.
-        private RoundedRect BandShape(Rect band, bool isLast)
-        {
-            if (!isLast)
-                return new RoundedRect(band);
-
-            var corners = CornerRadius;
-            return new RoundedRect(band, new CornerRadius(0, corners.TopRight, corners.BottomRight, 0));
-        }
-
-        private void DrawBandLabel(DrawingContext context, Rect band, string text)
-        {
-            var inset = ThemeResource.Get(this, BandLabelInsetKey, 0d);
-            var label = new FormattedText(text, CultureInfo.CurrentCulture, FlowDirection.LeftToRight, new Typeface(FontFamily),
-                ThemeResource.Get(this, BandLabelFontSizeKey, 0d), ThemeResource.Find<IBrush>(this, BandLabelBrushKey));
-            context.DrawText(label, new Point(band.Left + inset, band.Bottom - inset - label.Height));
-        }
-
-        // The box of each band of the Time axis, from the left. The last band ends at the length, so it can be a part of a band.
+        // The box of each band of the Time axis, from the left.
         internal IReadOnlyList<Rect> Bands()
         {
-            var bands = new List<Rect>();
-            var grid = Grid;
-            if (!CurveAxisStrategy.Of(Axis).HasBands || !grid.HasLength)
-                return bands;
-
-            var box = GraphBox();
-            var perBand = grid.UnitsPerBand;
-            for (var index = 0; index * perBand < grid.Length; index++)
-            {
-                var left = box.X + box.Width * index * perBand / grid.Length;
-                var right = box.X + box.Width * Math.Min(1, (index + 1) * perBand / grid.Length);
-                bands.Add(new Rect(left, box.Top, right - left, box.Height));
-            }
-            return bands;
+            if (!CurveAxisStrategy.Of(Axis).HasBands)
+                return Array.Empty<Rect>();
+            return GraphBands.Bands(Grid, GraphBox());
         }
 
-        // The start unit of a band, the text of its label.
-        internal string BandLabel(int index) =>
-            (index * Grid.UnitsPerBand).ToString(CultureInfo.InvariantCulture);
+        internal string BandLabel(int index) => GraphBands.Label(Grid, index);
 
         private void DrawGhosts(DrawingContext context, Rect box, double thickness)
         {
