@@ -42,7 +42,10 @@ namespace CMiX.UI.Tests.Entries
         [AvaloniaFact]
         public void OfCard_AMenu_AddsTheMenuToEveryPart()
         {
-            var hints = EntryKeyHints.OfCard(new Card { ContextMenu = new ContextMenu() });
+            var card = new Card();
+            ContextMenuOpener.Attach(card, () => new ContextMenu());
+
+            var hints = EntryKeyHints.OfCard(card);
 
             Assert.All(new[] { hints.Disclosure, hints.KindIcon, hints.Name, hints.Empty }, part => Assert.Equal("menu", part[^1].Words));
         }

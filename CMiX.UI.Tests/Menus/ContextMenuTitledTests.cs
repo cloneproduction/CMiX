@@ -50,7 +50,7 @@ namespace CMiX.UI.Tests.Menus
             var builder = new ContextMenuTitled(owner, "test", () => "Owner");
             builder.Action("test.one", "One", () => { });
             var menu = builder.Build();
-            owner.ContextMenu = menu;
+            ContextMenuOpener.Attach(owner, () => menu);
             var parent = new StackPanel { Children = { owner } };
             var window = new Window { Content = parent, Width = 400, Height = 300 };
             var shown = new Shown(window, owner, menu);
@@ -293,7 +293,7 @@ namespace CMiX.UI.Tests.Menus
             var builder = new ContextMenuTitled(owner, "test", () => "Owner");
             builder.Action("test.wide", new MenuItem { Header = "Wide", Width = 600 });
             var menu = builder.Build();
-            owner.ContextMenu = menu;
+            ContextMenuOpener.Attach(owner, () => menu);
             var point = new Point(PopupAnchoring.WorkingAreaOf(owner).Right - 20, 200);
 
             RequestAt(window, owner, point);
@@ -312,7 +312,7 @@ namespace CMiX.UI.Tests.Menus
             builder.Action("test.one", "One", () => { });
             var two = builder.Action("test.two", "Two", () => { });
             var menu = builder.Build();
-            owner.ContextMenu = menu;
+            ContextMenuOpener.Attach(owner, () => menu);
             RequestAt(window, owner, new Point(300, 150));
             two.RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));
             Close(menu);
@@ -335,7 +335,7 @@ namespace CMiX.UI.Tests.Menus
             MenuAnchor.SetReplacesData(replace, true);
             var keep = builder.Action("test.keep", "Keep", () => { });
             var menu = builder.Build();
-            owner.ContextMenu = menu;
+            ContextMenuOpener.Attach(owner, () => menu);
             var point = new Point(600, 200);
 
             RequestAt(window, owner, point);
@@ -353,7 +353,7 @@ namespace CMiX.UI.Tests.Menus
             var builder = new ContextMenuTitled(owner, "test", () => "Owner");
             var one = builder.Action("test.one", "One", () => { });
             var menu = builder.Build();
-            owner.ContextMenu = menu;
+            ContextMenuOpener.Attach(owner, () => menu);
             owner.Focus();
             Dispatcher.UIThread.RunJobs();
             var point = CursorPoint.OfFocus(owner, owner);

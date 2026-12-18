@@ -63,10 +63,9 @@ namespace CMiX.UI.Entries
             return null;
         }
 
-        // The item has a menu when it has a context menu or a menu of the ContextMenuOpener.
         private static KeyHint? MenuOf(Control item)
         {
-            if (item.ContextMenu != null || ContextMenuOpener.HasMenu(item))
+            if (ContextMenuOpener.HasMenu(item))
                 return ValueKeyHints.Menu;
 
             return null;

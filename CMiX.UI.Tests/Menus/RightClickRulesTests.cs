@@ -20,12 +20,12 @@ namespace CMiX.UI.Tests.Menus
         }
 
         [AvaloniaFact]
-        public void IsKeptBelow_APartInAControlWithAMenuBelowTheHost_IsTrue()
+        public void IsKeptBelow_APartInAControlWithASetContextMenuAndNoOpenerBelowTheHost_IsFalse()
         {
             var part = new Border();
             var host = new Border { Child = new Border { ContextMenu = new ContextMenu(), Child = part } };
 
-            Assert.True(RightClickRules.IsKeptBelow(part, host));
+            Assert.False(RightClickRules.IsKeptBelow(part, host));
         }
 
         [AvaloniaFact]
@@ -43,7 +43,8 @@ namespace CMiX.UI.Tests.Menus
         public void IsKeptBelow_AHostWithAMenuAndAPlainPart_IsFalse()
         {
             var part = new Border();
-            var host = new Border { ContextMenu = new ContextMenu(), Child = new Border { Child = part } };
+            var host = new Border { Child = new Border { Child = part } };
+            ContextMenuOpener.Attach(host, () => new ContextMenu());
 
             Assert.False(RightClickRules.IsKeptBelow(part, host));
             Assert.False(RightClickRules.IsKeptBelow(host, host));

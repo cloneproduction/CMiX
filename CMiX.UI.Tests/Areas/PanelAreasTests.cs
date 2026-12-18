@@ -551,10 +551,11 @@ namespace CMiX.UI.Tests.Areas
         [AvaloniaFact]
         public void Move_OverAControlWithItsOwnMenuInAnArea_ShowsNoHints()
         {
-            using var shown = ShowWithContent(() => new Border
+            using var shown = ShowWithContent(() =>
             {
-                Background = Brushes.Transparent,
-                Child = new Border { Background = Brushes.Transparent, ContextMenu = new ContextMenu { ItemsSource = new[] { new MenuItem { Header = "own" } } } },
+                var own = new Border { Background = Brushes.Transparent };
+                ContextMenuOpener.Attach(own, () => new ContextMenu { ItemsSource = new[] { new MenuItem { Header = "own" } } });
+                return new Border { Background = Brushes.Transparent, Child = own };
             });
             var own = Assert.IsType<Border>(ContentOf(shown, shown.Inspector).Child);
 
@@ -836,7 +837,8 @@ namespace CMiX.UI.Tests.Areas
             var builder = new ContextMenuTitled(content, "content", () => "Content");
             builder.Action("content.one", "One", () => { });
             builder.Action("content.two", "Two", () => { });
-            content.ContextMenu = builder.Build();
+            var menu = builder.Build();
+            ContextMenuOpener.Attach(content, () => menu);
             return content;
         }
 

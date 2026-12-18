@@ -28,7 +28,7 @@ namespace CMiX.UI.Menus
         public static readonly RoutedEvent<MenuEntriesRequestedEventArgs> EntriesRequestedEvent =
             RoutedEvent.Register<ContextMenuTitled, MenuEntriesRequestedEventArgs>("EntriesRequested", RoutingStrategies.Bubble);
 
-        // The builder of a menu, so a context request can place the menu.
+        // The builder of a menu, so OpenUnderCursor can place the menu.
         private static readonly AttachedProperty<ContextMenuTitled?> BuilderProperty =
             AvaloniaProperty.RegisterAttached<ContextMenu, ContextMenuTitled?>("Builder", typeof(ContextMenuTitled));
 
@@ -39,12 +39,6 @@ namespace CMiX.UI.Menus
         private readonly AvaloniaList<object> items = new();
         private readonly List<MenuItem> actionEntries = new();
         private readonly List<MenuItem> requestedEntries = new();
-
-        // The tunnel runs before the menu of Avalonia opens on the bubble.
-        static ContextMenuTitled()
-        {
-            Control.ContextRequestedEvent.AddClassHandler<Control>(OnContextRequested, RoutingStrategies.Tunnel);
-        }
 
         // The menus with the same key share the entry used last, such as "value" for every value editor.
         // The title is a function, so a rename of the owner shows in the next menu.
@@ -133,13 +127,6 @@ namespace CMiX.UI.Menus
                 builder.PlaceUnderCursor(menu, point, target);
 
             menu.Open(target);
-        }
-
-        // A context request places the menu of each control on its route before the menu opens.
-        private static void OnContextRequested(Control control, ContextRequestedEventArgs e)
-        {
-            if (control.ContextMenu is { } menu && menu.GetValue(BuilderProperty) is { } builder)
-                builder.PlaceUnderCursor(menu, CursorPoint.Of(e, control, control), control);
         }
 
         private void PlaceUnderCursor(ContextMenu menu, Point point, Control target) =>

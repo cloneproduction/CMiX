@@ -37,7 +37,7 @@ namespace CMiX.UI.Menus
                 return false;
             }
 
-            return control.ContextMenu != null || ContextMenuOpener.HasMenu(control);
+            return ContextMenuOpener.HasMenu(control);
         }
     }
 }
