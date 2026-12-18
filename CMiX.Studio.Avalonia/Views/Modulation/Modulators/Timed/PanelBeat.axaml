@@ -28,15 +28,9 @@
                 <Panel>
                     <ui:BorderPositioned
                         ui:PositionedControl.Position="{Binding (ui:PositionedControl.Position), ElementName=mainBorder}"
-                        Background="{DynamicResource SurfaceOnBrush}">
-                        <ui:BorderPositioned.Opacity>
-                            <MultiBinding Converter="{StaticResource MultiPeriodToBeatAnimation}">
-                                <Binding Path="BeatIndex.Value" />
-                                <Binding Path="." />
-                                <Binding Path="MasterBeat.AnimatedDouble.AnimationPosition" />
-                            </MultiBinding>
-                        </ui:BorderPositioned.Opacity>
-                    </ui:BorderPositioned>
+                        x:Name="borderPulse"
+                        Background="{DynamicResource SurfaceOnBrush}"
+                        Opacity="{Binding AnimatedDouble.AnimationPosition}" />
                     <TextBlock
                         HorizontalAlignment="Center"
                         Text="{Binding BPM, StringFormat=F2}" />
