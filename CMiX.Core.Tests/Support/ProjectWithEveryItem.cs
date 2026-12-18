@@ -104,7 +104,7 @@ namespace CMiX.Core.Tests.Support
         {
             foreach (var type in modulators)
             {
-                if (Add(owner.ModulatorManager, type) is BeatStepModulator steps)
+                if (Add(owner.ModulatorManager, type) is StepModulator steps)
                     Add(steps.StepManager, typeof(BeatStep));
             }
         }

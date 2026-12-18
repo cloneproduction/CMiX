@@ -44,7 +44,7 @@ namespace CMiX.Studio.Avalonia.Tests.Prefabs
         [Fact]
         public void Convert_AModulator_GivesNoTarget()
         {
-            var modulator = TestServiceProviderFactory.Create().GetRequiredService<ControlFactory>().Create(typeof(BeatStepModulator));
+            var modulator = TestServiceProviderFactory.Create().GetRequiredService<ControlFactory>().Create(typeof(StepModulator));
 
             Assert.Null(Convert(modulator));
         }

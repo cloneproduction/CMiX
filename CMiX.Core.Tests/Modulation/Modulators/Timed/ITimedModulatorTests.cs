@@ -26,9 +26,9 @@ namespace CMiX.Core.Tests.Modulation.Modulators.Timed
         }
 
         [Fact]
-        public void BeatStepModulator_HasNoTiming_IsNotATimedModulator()
+        public void StepModulator_HasNoTiming_IsNotATimedModulator()
         {
-            Assert.False(typeof(ITimedModulator).IsAssignableFrom(typeof(BeatStepModulator)));
+            Assert.False(typeof(ITimedModulator).IsAssignableFrom(typeof(StepModulator)));
         }
     }
 }

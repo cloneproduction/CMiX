@@ -99,7 +99,7 @@ namespace CMiX.Core.Tests
         [Fact]
         public void Reset_OfABeatStep_RestoresTheModelDefault()
         {
-            var beat = (BeatStepModulator)CreateFactory().Create(typeof(BeatStepModulator));
+            var beat = (StepModulator)CreateFactory().Create(typeof(StepModulator));
 
             Assert.All(beat.BeatSteps.Steps, step => Assert.True(step.Value));
             beat.BeatSteps.Steps[3].Value = false;

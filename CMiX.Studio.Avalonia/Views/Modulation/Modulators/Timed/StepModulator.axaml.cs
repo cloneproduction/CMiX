@@ -5,9 +5,9 @@ using Avalonia.Controls;
 
 namespace CMiX.Studio.Avalonia.Views
 {
-    public partial class BeatStepModulator : UserControl
+    public partial class StepModulator : UserControl
     {
-        public BeatStepModulator()
+        public StepModulator()
         {
             InitializeComponent();
         }

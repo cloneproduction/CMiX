@@ -6,7 +6,7 @@ using CMiX.Core.Persistence;
 
 namespace CMiX.Core.Tempo
 {
-    // One value of the list of a BeatStepModulator.
+    // One value of the list of a StepModulator.
     public class BeatStep : GenericValue<float>
     {
         public BeatStep(IValueSync sync, ControlRegistry registry)

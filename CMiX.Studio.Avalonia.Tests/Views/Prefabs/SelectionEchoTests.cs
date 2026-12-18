@@ -16,11 +16,11 @@ using CMiX.Studio.Avalonia.Tests.Support;
 using CMiX.Studio.Avalonia.Views.Prefabs;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
-using BeatStepModulator = CMiX.Core.Modulation.Modulators.BeatStepModulator;
+using StepModulator = CMiX.Core.Modulation.Modulators.StepModulator;
 using Composition = CMiX.Core.Compositing.Composition;
 using Entity = CMiX.Core.Entities.Entity;
 using Layer = CMiX.Core.Compositing.Layer;
-using ViewBeatStepModulator = CMiX.Studio.Avalonia.Views.BeatStepModulator;
+using ViewStepModulator = CMiX.Studio.Avalonia.Views.StepModulator;
 
 namespace CMiX.Studio.Avalonia.Tests.Views.Prefabs
 {
@@ -86,9 +86,9 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Prefabs
                         view = new ListRepository { DataContext = manager, ItemsSource = manager.ManagerData.Items };
                         break;
                     default:
-                        var modulator = (BeatStepModulator)provider.GetRequiredService<ControlFactory>().Create(typeof(BeatStepModulator));
+                        var modulator = (StepModulator)provider.GetRequiredService<ControlFactory>().Create(typeof(StepModulator));
                         manager = modulator.StepManager;
-                        view = new ViewBeatStepModulator { DataContext = modulator };
+                        view = new ViewStepModulator { DataContext = modulator };
                         itemType = typeof(BeatStep);
                         break;
                 }
