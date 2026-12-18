@@ -137,12 +137,12 @@ namespace CMiX.Engine.Modulation;    // after
 | From | To `Modulation.Modulators` |
 |---|---|
 | `Animations` | `LFOModulator`, `RandomModulator`, `FFTModulator`, `IntegratorModulator`, `TrackingModulator` |
-| `Animations` | `BeatLFOModulator`, `BeatRandomModulator`, `BeatStepModulator` |
+| `Animations` | `BeatStepModulator`, `CurveModulator` |
 | `Animations` | `RedisFloatModulator`, `RedisBoolModulator`, `RedisIntModulator` |
 | `Animations` | `IEngineModulator`, `IModulatorOutput`, `IModulatorOutputValue`, `ModulatorOutputValue`, `Waves` |
 | root | `Cons (IModulatorOutput)` |
 
-- Check in the Studio: add an LFO and a Beat LFO, and assign each one to the opacity of a layer. The value moves.
+- Check in the Studio: add an LFO and a Beat Step, and assign each one to the opacity of a layer. The value moves.
 - Commit: `Moves the modulators of the engine patch to Modulation`
 
 ### 1.4 The texture sources (script)
