@@ -20,7 +20,7 @@ namespace CMiX.Studio.Avalonia.Tests
         {
             var readLists = SourceTree.AxamlFiles()
                 .SelectMany(file => ComboBoxCaptioned.Matches(File.ReadAllText(file))
-                    .Where(match => match.Value.Contains("{x:Static Views:EnumValues.Read}"))
+                    .Where(match => match.Value.Contains("{Views:EnumValues {x:Type Shaders:Read}}"))
                     .Select(match => (File: SourceTree.Relative(file), Tag: match.Value)))
                 .ToList();
             var notSearchable = readLists

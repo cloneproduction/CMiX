@@ -5,6 +5,7 @@
     xmlns:ui="https://github.com/cloneproduction/CMiX.UI"
     xmlns:Modulation="clr-namespace:CMiX.Studio.Avalonia.Views.Modulation"
     xmlns:Views="clr-namespace:CMiX.Studio.Avalonia.Views"
+    xmlns:Shaders="clr-namespace:CMiX.Shaders;assembly=CMiX.Core"
     xmlns:ViewsTexturing="clr-namespace:CMiX.Studio.Avalonia.Views.Texturing">
 
   <ui:StackPanelSections>
@@ -51,14 +52,14 @@
 
           <ui:ComboBoxCaptioned
               Caption="{Binding ReduceBy.Label}"
-              ItemsSource="{x:Static Views:EnumValues.ReduceBy}"
+              ItemsSource="{Views:EnumValues {x:Type Shaders:ReduceBy}}"
               ResetCommand="{Binding ReduceBy.ResetCommand}"
               SelectedItem="{Binding ReduceBy.Value}" />
 
           <ui:ComboBoxCaptioned
               Caption="{Binding Read.Label}"
               IsSearchable="True"
-              ItemsSource="{x:Static Views:EnumValues.Read}"
+              ItemsSource="{Views:EnumValues {x:Type Shaders:Read}}"
               ResetCommand="{Binding Read.ResetCommand}"
               SelectedItem="{Binding Read.Value}" />
 

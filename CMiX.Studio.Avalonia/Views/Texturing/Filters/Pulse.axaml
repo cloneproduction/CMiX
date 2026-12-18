@@ -5,6 +5,7 @@
     xmlns:ui="https://github.com/cloneproduction/CMiX.UI"
     xmlns:Modulation="clr-namespace:CMiX.Studio.Avalonia.Views.Modulation"
     xmlns:Views="clr-namespace:CMiX.Studio.Avalonia.Views"
+    xmlns:Filters="clr-namespace:CMiX.Core.Texturing.Filters;assembly=CMiX.Core"
     xmlns:ViewsTexturing="clr-namespace:CMiX.Studio.Avalonia.Views.Texturing">
 
     <ui:StackPanelSections>
@@ -29,7 +30,7 @@
 
         <ui:ComboBoxCaptioned
             Caption="{Binding Channel.Label}"
-            ItemsSource="{x:Static Views:EnumValues.PulseChannel}"
+            ItemsSource="{Views:EnumValues {x:Type Filters:PulseChannel}}"
             ResetCommand="{Binding Channel.ResetCommand}"
             SelectedItem="{Binding Channel.Value}" />
 

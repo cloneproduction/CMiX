@@ -6,6 +6,7 @@
     xmlns:Modulation="clr-namespace:CMiX.Studio.Avalonia.Views.Modulation"
     xmlns:ui="https://github.com/cloneproduction/CMiX.UI"
     xmlns:Views="clr-namespace:CMiX.Studio.Avalonia.Views"
+    xmlns:Shaders="clr-namespace:CMiX.Shaders;assembly=CMiX.Core"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     d:DesignWidth="400">
 
@@ -15,7 +16,7 @@
 
       <ui:ComboBoxCaptioned
           Caption="{Binding Mode.Label}"
-          ItemsSource="{x:Static Views:EnumValues.DisplaceMode}"
+          ItemsSource="{Views:EnumValues {x:Type Shaders:DisplaceMode}}"
           ResetCommand="{Binding Mode.ResetCommand}"
           SelectedItem="{Binding Mode.Value}" />
 
@@ -46,7 +47,7 @@
           <ui:ComboBoxCaptioned
               Caption="{Binding MapRead.Label}"
               IsSearchable="True"
-              ItemsSource="{x:Static Views:EnumValues.Read}"
+              ItemsSource="{Views:EnumValues {x:Type Shaders:Read}}"
               ResetCommand="{Binding MapRead.ResetCommand}"
               SelectedItem="{Binding MapRead.Value}" />
 

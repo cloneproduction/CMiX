@@ -5,6 +5,7 @@
     xmlns:Modulation="clr-namespace:CMiX.Studio.Avalonia.Views.Modulation"
     xmlns:ui="https://github.com/cloneproduction/CMiX.UI"
     xmlns:Views="clr-namespace:CMiX.Studio.Avalonia.Views"
+    xmlns:Shaders="clr-namespace:CMiX.Shaders;assembly=CMiX.Core"
     xmlns:ViewsTexturing="clr-namespace:CMiX.Studio.Avalonia.Views.Texturing"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     d:DesignWidth="400">
@@ -13,7 +14,7 @@
 
         <ui:ComboBoxCaptioned
             Caption="{Binding Kind.Label}"
-            ItemsSource="{x:Static Views:EnumValues.LomographKind}"
+            ItemsSource="{Views:EnumValues {x:Type Shaders:LomographKind}}"
             ResetCommand="{Binding Kind.ResetCommand}"
             SelectedItem="{Binding Kind.Value}" />
 

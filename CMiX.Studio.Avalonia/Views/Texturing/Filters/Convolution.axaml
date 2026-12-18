@@ -14,7 +14,7 @@
 
         <ui:ComboBoxCaptioned
             Caption="{Binding Kernel.Label}"
-            ItemsSource="{x:Static Views:EnumValues.ConvolutionKernel}"
+            ItemsSource="{Views:EnumValues {x:Type Shaders:ConvolutionKernel}}"
             ResetCommand="{Binding Kernel.ResetCommand}"
             SelectedItem="{Binding Kernel.Value}" />
 
