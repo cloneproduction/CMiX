@@ -15,7 +15,7 @@
       </p:NodeReference>
       <Patch Id="BjnNngzXQuqQR82LV9HIT9">
         <Canvas Id="JfmXxCYustaPonif9cOSKH" CanvasType="Group">
-          <Node Bounds="93,1597,417,367" Id="JKutNzeJ7m2MHlBlFzCGca">
+          <Node Bounds="93,1597,417,369" Id="JKutNzeJ7m2MHlBlFzCGca">
             <p:NodeReference LastCategoryFullName="Primitive" LastDependency="Builtin">
               <Choice Kind="StatefulRegion" Name="Region (Stateful)" Fixed="true" />
               <CategoryReference Kind="Category" Name="Primitive" />
@@ -312,6 +312,27 @@
                 <Pin Id="NOi0Q86MVdwPdFjwblma3B" Name="ViewModel" Kind="InputPin" />
                 <Pin Id="N6QoJpIkytUNYmQnhL9PuJ" Name="ICMiXServiceBeatSource" Kind="InputPin" />
                 <Pin Id="RTEx8nlAmb5MgWPTyPHVE1" Name="Output" Kind="StateOutputPin" />
+              </Node>
+              <Node Bounds="110,1920,88,26" Id="Qfmf5TPujHuMRs4icr7Fso">
+                <p:NodeReference LastCategoryFullName="CMiX.Engine.Modulation.Modulators.IntegratorModulator" LastDependency="CMiX_ENGINE.Definitions.vl">
+                  <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
+                  <CategoryReference Kind="ClassType" Name="IntegratorModulator" />
+                  <Choice Kind="OperationCallFlag" Name="Create" />
+                </p:NodeReference>
+                <Pin Id="DDnIrDaSETvLcBPT08epUv" Name="Node Context" Kind="InputPin" IsHidden="true" />
+                <Pin Id="I2YQHjbiX1bPHDk2PpXley" Name="ViewModel" Kind="InputPin" />
+                <Pin Id="DMYMUaulROnOkIW0AS0uYl" Name="Output" Kind="StateOutputPin" />
+              </Node>
+              <Node Bounds="232,1901,83,26" Id="DMuYV1j2y3JMH9SGGJtVIT">
+                <p:NodeReference LastCategoryFullName="CMiX.Engine.Modulation.Modulators.BeatStepModulator" LastDependency="CMiX_ENGINE.Definitions.vl">
+                  <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
+                  <CategoryReference Kind="ClassType" Name="BeatStepModulator" />
+                  <Choice Kind="OperationCallFlag" Name="Create" />
+                </p:NodeReference>
+                <Pin Id="LaYhgHCWAh3QDSbHShZB72" Name="Node Context" Kind="InputPin" IsHidden="true" />
+                <Pin Id="NhfQZi64RVQMB1sqxrcFbt" Name="ViewModel" Kind="InputPin" />
+                <Pin Id="UZVMZoCO3jBL3HCQ8q97nf" Name="ICMiXServiceBeatSource" Kind="InputPin" />
+                <Pin Id="JfiQYCYyR29OwLPWUoexh5" Name="Output" Kind="StateOutputPin" />
               </Node>
             </Patch>
           </Node>

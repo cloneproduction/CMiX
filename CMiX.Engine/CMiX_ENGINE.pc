@@ -102,6 +102,7 @@
   <Channel Name="ModulatorOutput.79b4ac1e-06a1-4db6-9138-eadaf96d84ae.Y" Type="Spread [Collections]&lt;Float32 [Primitive]&gt;" />
   <Channel Name="ModulatorOutput.7e48749e-08f5-40d5-aafb-a7ed433bfb06.Cycles" Type="Integer32 [Primitive]" />
   <Channel Name="ModulatorOutput.7e48749e-08f5-40d5-aafb-a7ed433bfb06.Phase" Type="Spread [Collections]&lt;Float32 [Primitive]&gt;" />
+  <Channel Name="ModulatorOutput.802586e2-0555-4f66-bfea-630472d13614.Value" Type="Spread [Collections]&lt;Float32 [Primitive]&gt;" />
   <Channel Name="ModulatorOutput.8074e377-7042-4294-a0bb-dcf1072f3fc5.Value" Type="Spread [Collections]&lt;Float32 [Primitive]&gt;" />
   <Channel Name="ModulatorOutput.8623a166-b908-4596-881e-577e06dc2c4f.Value" Type="Spread [Collections]&lt;Float32 [Primitive]&gt;" />
   <Channel Name="ModulatorOutput.87376a6a-a551-4a03-b6ac-42a2a4aadc93.Value" Type="Spread [Collections]&lt;Float32 [Primitive]&gt;" />
