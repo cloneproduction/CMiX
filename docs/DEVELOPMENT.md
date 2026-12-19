@@ -270,7 +270,7 @@ public GenericValueModel<float> Speed { get; set; } = new(1.0f);        // BlurM
 ## Presets
 
 A preset is a set of settings of one filter. The user picks it in the preset list
-of the card. A pick and a reset change the live filter in place: the engine keeps
+of the card. A pick changes the live filter in place: the engine keeps
 the filter, so the output does not blink.
 
 A filter loads a model in two ways. `TextureFilterBase` holds both, and `ModelMapper`
