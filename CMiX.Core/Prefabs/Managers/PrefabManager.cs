@@ -90,7 +90,11 @@ public partial class PrefabManager : ReceivableControl, IControl, IDisposable
         {
             if (ReferenceEquals(value, ManagerData.SelectedItem))
                 return;
-            if (value is null) { ManagerData.ClearSelection(); return; }
+            if (value is null)
+            {
+                ManagerData.ClearSelection();
+                return;
+            }
             EnsureItemInCollection(value);
             if (Collection.ManagerData.Items.Contains(value))
                 SelectAt(Collection.ManagerData.Items.IndexOf(value));

@@ -160,6 +160,21 @@ public class SelectionEchoTests : IDisposable
 
     [AvaloniaTheory]
     [MemberData(nameof(Kinds))]
+    public void SelectedItem_SetToNull_RecordsNoStepAndSendsNoMessage(ListKind kind)
+    {
+        var harness = Create(kind, 3);
+        harness.Do(() => harness.UserSelects(1));
+        harness.Undo.Clear();
+
+        harness.Do(() => harness.Manager.SelectedItem = null!);
+
+        Assert.Equal(-1, harness.Selected);
+        Assert.Equal(0, harness.UndoSteps);
+        Assert.Empty(harness.Recorder.Sent);
+    }
+
+    [AvaloniaTheory]
+    [MemberData(nameof(Kinds))]
     public void UndoAndRedo_TwoSelects_MoveTheSelectionAndRecordNothingNew(ListKind kind)
     {
         var harness = Create(kind, 3);
