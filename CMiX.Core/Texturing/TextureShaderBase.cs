@@ -7,6 +7,7 @@ using CMiX.Core.Modulation;
 using CMiX.Core.Persistence;
 using CMiX.Core.Prefabs;
 using CMiX.Core.Prefabs.Managers;
+using CMiX.Core.Presets;
 using CMiX.Core.Transformation;
 using CommunityToolkit.Mvvm.ComponentModel;
 
@@ -61,5 +62,5 @@ public abstract partial class TextureShaderBase : Item, IModulatable, IDisposabl
 
     // Changes the settings of a live shader. The ID, the name, the visibility, the solo, the modulators and the textures stay.
     // The model comes from ControlCloner.CloneForLive, so each value keeps its modulator assignment.
-    public virtual void ApplyFrom(IControlModel model) => ModelMapper.LoadSettings(this, model);
+    public virtual void ApplyFrom(IControlModel model) => ModelMapper.LoadPartsExcept(this, model, PresetRules.KeptByPreset);
 }

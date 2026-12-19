@@ -3,7 +3,6 @@
 
 using CMiX.Core.Prefabs;
 using CMiX.Core.Prefabs.Managers;
-using CMiX.Core.Texturing;
 
 namespace CMiX.Core.Persistence;
 
@@ -67,16 +66,13 @@ public static class ModelMapper
             LoadProperty(property, control, property.Model.GetValue(model));
     }
 
-    // Changes the settings of a live control. The ID, the lists, the name and the preset name, with all that belongs to them, stay.
-    public static void LoadSettings(IControl control, IControlModel model)
+    // Changes the parts of a live control. The ID, the lists and the kept parts stay.
+    public static void LoadPartsExcept(IControl control, IControlModel model, IReadOnlyCollection<string> kept)
     {
-        foreach (var property in MapOf(control).Properties.Where(IsSetting))
-            LoadProperty(property, control, property.Model.GetValue(model));
+        foreach (var property in MapOf(control).Properties)
+            if (property.IsPart && !property.IsList && !kept.Contains(property.Name))
+                LoadProperty(property, control, property.Model.GetValue(model));
     }
-
-    private static bool IsSetting(MappedProperty property) =>
-        property.IsPart && !property.IsList && typeof(IPrefab).GetProperty(property.Name) is null
-        && property.Name != nameof(TextureShaderBase.PresetName);
 
     private static void LoadProperty(MappedProperty property, IControl control, object saved)
     {

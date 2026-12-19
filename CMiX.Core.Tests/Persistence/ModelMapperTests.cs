@@ -7,6 +7,7 @@ using CMiX.Core.Modulation.Modifiers;
 using CMiX.Core.Modulation.Modulators;
 using CMiX.Core.Persistence;
 using CMiX.Core.Prefabs;
+using CMiX.Core.Presets;
 using CMiX.Core.Tests.Support;
 using CMiX.Core.Texturing.Filters;
 using CMiX.Core.Transformation;
@@ -77,7 +78,7 @@ public class ModelMapperTests
     }
 
     [Fact]
-    public void LoadSettings_OfAFilter_KeepsItsIdItsNameAndItsModulators()
+    public void LoadPartsExcept_OfAFilter_KeepsItsIdItsNameAndItsModulators()
     {
         var factory = CreateFactory();
         var filter = (Displace)factory.Create(typeof(Displace));
@@ -86,7 +87,7 @@ public class ModelMapperTests
         var name = filter.Name.Value;
         var model = new DisplaceModel { Amount = ModulatableOf(5f), PresetName = new("Other") };
 
-        ModelMapper.LoadSettings(filter, model);
+        ModelMapper.LoadPartsExcept(filter, model, PresetRules.KeptByPreset);
 
         Assert.Equal(5f, filter.Amount.Value);
         Assert.Equal(id, filter.ID);
@@ -96,7 +97,7 @@ public class ModelMapperTests
     }
 
     [Fact]
-    public void LoadSettings_OfAFilter_KeepsItsHiddenAndItsSolo()
+    public void LoadPartsExcept_OfAFilter_KeepsItsHiddenAndItsSolo()
     {
         var factory = CreateFactory();
         var filter = (Displace)factory.Create(typeof(Displace));
@@ -104,7 +105,7 @@ public class ModelMapperTests
         filter.Solo.Value = true;
         var model = new DisplaceModel { Hidden = new(false), Solo = new(false) };
 
-        ModelMapper.LoadSettings(filter, model);
+        ModelMapper.LoadPartsExcept(filter, model, PresetRules.KeptByPreset);
 
         Assert.True(filter.Hidden.Value);
         Assert.True(filter.Solo.Value);
