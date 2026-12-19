@@ -11,7 +11,7 @@ using CMiX.Core.Prefabs.Managers;
 using CMiX.Core.Tests.Support;
 using CMiX.Core.Texturing.Sources;
 using CMiX.Studio.Avalonia.Logs;
-using CMiX.Studio.Avalonia.Prompts;
+using CMiX.Studio.Avalonia.Shell.Prompts;
 using CMiX.Studio.Avalonia.Tests.Support;
 using CMiX.Studio.Avalonia.Views.Menus;
 using CMiX.Studio.Avalonia.Views.Prefabs;

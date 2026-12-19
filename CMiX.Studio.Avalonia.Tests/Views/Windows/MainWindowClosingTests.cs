@@ -4,7 +4,7 @@ using CMiX.Core.Compositing;
 using CMiX.Core.Tests.Support;
 using CMiX.Studio.Avalonia.Logs;
 using CMiX.Studio.Avalonia.Persistence;
-using CMiX.Studio.Avalonia.Prompts;
+using CMiX.Studio.Avalonia.Shell.Prompts;
 using CMiX.Studio.Avalonia.Tests.Integration;
 using CMiX.Studio.Avalonia.Tests.Support;
 using CommunityToolkit.Mvvm.Input;

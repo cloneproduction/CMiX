@@ -7,7 +7,7 @@ using System.IO;
 using System.Threading.Tasks;
 using CMiX.Core.Compositing;
 using CMiX.Studio.Avalonia.Logs;
-using CMiX.Studio.Avalonia.Prompts;
+using CMiX.Studio.Avalonia.Shell.Prompts;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using HanumanInstitute.MvvmDialogs;
