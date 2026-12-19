@@ -3,7 +3,7 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:ViewsPrefabs="clr-namespace:CMiX.Studio.Avalonia.Views.Prefabs"
     xmlns:ViewsEntities="clr-namespace:CMiX.Studio.Avalonia.Views.Entities"
-    xmlns:ViewsBadges="clr-namespace:CMiX.Studio.Avalonia.Views.Badges"
+    xmlns:ViewsBadges="clr-namespace:CMiX.Studio.Avalonia.Views.Tree.Badges"
     xmlns:Views="clr-namespace:CMiX.Studio.Avalonia.Views"
     xmlns:ui="https://github.com/cloneproduction/CMiX.UI">
 

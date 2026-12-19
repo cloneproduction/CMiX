@@ -19,8 +19,8 @@ using CMiX.Core.Modulation.Modulators;
 using CMiX.Studio.Avalonia.Tests.Support;
 using CMiX.Studio.Avalonia.Tree.Badges;
 using CMiX.Studio.Avalonia.Tree.Kinds;
-using CMiX.Studio.Avalonia.Views.Badges;
 using CMiX.Studio.Avalonia.Views.Modulation;
+using CMiX.Studio.Avalonia.Views.Tree.Badges;
 using CMiX.UI.Controls.Collection;
 using CMiX.UI.Controls.Parts;
 using CMiX.UI.Controls.Texts;
@@ -30,7 +30,7 @@ using Xunit;
 using KaleidoscopeFilter = CMiX.Core.Texturing.Filters.Kaleidoscope;
 using KaleidoscopeView = CMiX.Studio.Avalonia.Views.Kaleidoscope;
 
-namespace CMiX.Studio.Avalonia.Tests.Views.Badges;
+namespace CMiX.Studio.Avalonia.Tests.Views.Tree.Badges;
 
 // A closed section or card shows the badges of the tree: the icon of the kind with the number of items or of modulated values.
 public class SectionBadgesTests : IDisposable

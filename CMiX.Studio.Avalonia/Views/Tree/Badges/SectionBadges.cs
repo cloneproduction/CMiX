@@ -20,7 +20,7 @@ using CMiX.Studio.Avalonia.Views.Modulation;
 using CMiX.UI.Controls.Collection;
 using CMiX.UI.Panels;
 
-namespace CMiX.Studio.Avalonia.Views.Badges;
+namespace CMiX.Studio.Avalonia.Views.Tree.Badges;
 
 // Shows the badges of the tree after the name of a closed section (ExpanderIndented) or a closed Card.
 // Items gives the count of the kind Category. CountsModulated adds the count of the modulated values:
