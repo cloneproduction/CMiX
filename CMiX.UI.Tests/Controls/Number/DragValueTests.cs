@@ -423,4 +423,17 @@ public class DragValueTests
         Assert.False(add.IsFocused);
         Assert.DoesNotContain(add.GetVisualDescendants().OfType<InputElement>(), element => element.IsFocused);
     }
+
+    [AvaloniaFact]
+    public void PasteValueText_Expression_KeepsTheValue()
+    {
+        var drag = new DragValue { Minimum = 0, Maximum = 10, Value = 3 };
+        TestWindow.Show(drag, 300, 100);
+        var text = (IValueText)drag;
+
+        Assert.False(text.CanPasteValueText("2*3"));
+        text.PasteValueText("2*3");
+
+        Assert.Equal(3, drag.Value);
+    }
 }

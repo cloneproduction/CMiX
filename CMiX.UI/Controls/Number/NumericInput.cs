@@ -15,7 +15,7 @@ using CMiX.UI.Values;
 
 namespace CMiX.UI.Controls.Number;
 
-// The box of a value: TextEdit commits the typed text to Text, and Text gives the value when it is a number.
+// The box of a value: TextEdit commits the typed text to Text, and Text gives the value when it is a number or an expression.
 [TemplatePart("PART_TextBox", typeof(TextBox))]
 public class NumericInput : TemplatedControl, IModeTemporary
 {
@@ -167,13 +167,13 @@ public class NumericInput : TemplatedControl, IModeTemporary
         _edit?.CancelMode();
     }
 
-    // Only a commit of the edit changes Value. A text that is not a number keeps the value.
+    // Only a commit of the edit changes Value. A text that is not a number or an expression keeps the value.
     private void OnTextChanged()
     {
         if (_edit is not { IsInMode: true })
             return;
 
-        if (!ValueText.TryParse(Text, out double result))
+        if (!ValueText.TryParse(Text, out double result) && !ValueExpression.TryEvaluate(Text, out result))
             return;
 
         if (IsInteger)

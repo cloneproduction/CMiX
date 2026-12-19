@@ -67,6 +67,52 @@ public class NumericInputTests
     }
 
     [AvaloniaFact]
+    public void Commit_Expression_SetsTheResult()
+    {
+        var input = StartEdit(1, isInteger: false);
+
+        EditBox(input).Text = "2*3";
+        input.Commit();
+
+        Assert.Equal(6, input.Value);
+        Assert.False(input.IsEditing);
+    }
+
+    [AvaloniaFact]
+    public void Commit_ExpressionInAnIntegerField_RoundsTheResult()
+    {
+        var input = StartEdit(1, isInteger: true);
+
+        EditBox(input).Text = "7/2";
+        input.Commit();
+
+        Assert.Equal(4, input.Value);
+    }
+
+    [AvaloniaFact]
+    public void Commit_ExpressionOutOfRange_ClampsTheResult()
+    {
+        var input = StartEdit(1, isInteger: false);
+
+        EditBox(input).Text = "25*2";
+        input.Commit();
+
+        Assert.Equal(10, input.Value);
+    }
+
+    [AvaloniaFact]
+    public void Commit_InvalidExpression_KeepsTheValue()
+    {
+        var input = StartEdit(4, isInteger: false);
+
+        EditBox(input).Text = "2*";
+        input.Commit();
+
+        Assert.Equal(4, input.Value);
+        Assert.False(input.IsEditing);
+    }
+
+    [AvaloniaFact]
     public void Detach_WhileEditing_KeepsTheValueAndStopsEditing()
     {
         var input = StartEdit(4, isInteger: false);
