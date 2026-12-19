@@ -120,4 +120,34 @@ public class WindowOwnedTests : IDisposable
         Assert.Equal(Token("WindowOwnedWidth"), content.Bounds.Width);
         Assert.Equal(Token("WindowOwnedHeight"), content.Bounds.Height);
     }
+
+    [AvaloniaFact]
+    public void Resize_AnOwnedWindowLarger_GrowsItsContent()
+    {
+        var content = new Border();
+        var window = Show(content);
+
+        window.SizeToContent = SizeToContent.Manual;
+        window.Width = 1000;
+        window.Height = 700;
+        TestServiceProviderFactory.Pump();
+
+        Assert.True(content.Bounds.Width > Token("WindowOwnedWidth"));
+        Assert.True(content.Bounds.Height > Token("WindowOwnedHeight"));
+    }
+
+    [AvaloniaFact]
+    public void Resize_AnOwnedWindowSmaller_KeepsTheLeastSize()
+    {
+        var content = new Border();
+        var window = Show(content);
+
+        window.SizeToContent = SizeToContent.Manual;
+        window.Width = 300;
+        window.Height = 200;
+        TestServiceProviderFactory.Pump();
+
+        Assert.Equal(Token("WindowOwnedWidth"), content.Bounds.Width);
+        Assert.Equal(Token("WindowOwnedHeight"), content.Bounds.Height);
+    }
 }
