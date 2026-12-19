@@ -291,7 +291,7 @@ public partial class PrefabManager : ReceivableControl, IControl, IDisposable
         control ??= SelectedItem;
         using (Transactions.Begin())
         {
-            foreach (var collectionManager in Collection.ControlRepository.GetCollectionManagers(control))
+            foreach (var collectionManager in ControlRepository.GetCollectionManagers(control))
                 RemoveFrom(collectionManager, control);
         }
     }
@@ -397,7 +397,7 @@ public partial class PrefabManager : ReceivableControl, IControl, IDisposable
             SelectedIndex = ManagerData.SelectedIndex,
             Items = new Collection<IControlModel>(
                 ManagerData.Items
-                    .Where(c => Collection.ControlRepository.HasCollectionManagers(c))
+                    .Where(c => ControlRepository.HasCollectionManagers(c))
                     .Select(c => c.ToModel())
                     .ToList()
             )
