@@ -92,6 +92,7 @@ public class FolderWordsTests
     [InlineData("CMiX.Studio.Avalonia.Tests", Studio)]
     [InlineData("CMiX.Studio.Avalonia.Tests/Views", Views)]
     [InlineData("CMiX.Studio.Avalonia.Tests/Shell", Studio + "/Shell")]
+    [InlineData("CMiX.Studio.Avalonia.Tests/Views/Shell", Views + "/Shell")]
     public void Folders_OfTheTests_AreTheFoldersOfTheCode(string tests, string code)
     {
         var wrong = OtherFolders(tests, FoldersOf(code).Union(TestFolders.Select(exception => exception.Folder)));

@@ -13,7 +13,7 @@ using Avalonia.Xaml.Interactivity;
 using CMiX.Studio.Avalonia.Shell.Logs;
 using CMiX.Studio.Avalonia.Shell.Settings;
 using CMiX.Studio.Avalonia.Shell.Windows;
-using CMiX.Studio.Avalonia.Views.Keyboard;
+using CMiX.Studio.Avalonia.Views.Shell.Keyboard;
 using CMiX.UI.Drag;
 
 namespace CMiX.Studio.Avalonia.Views.Windows;

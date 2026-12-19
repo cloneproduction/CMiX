@@ -20,7 +20,7 @@ using CMiX.UI.Positioning;
 using Xunit;
 using static CMiX.Studio.Avalonia.Tests.Support.TreeTestScreen;
 
-namespace CMiX.Studio.Avalonia.Tests.Views.Keyboard;
+namespace CMiX.Studio.Avalonia.Tests.Views.Shell.Keyboard;
 
 // Ctrl+Tab and Ctrl+Shift+Tab move the keyboard focus between the side panels and make the panel active. Each panel keeps its
 // last focused control. The panels are in the reading order of the area tree, and a press in a panel gives it the focus.

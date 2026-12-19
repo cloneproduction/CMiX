@@ -17,7 +17,7 @@ using CMiX.UI.Areas;
 using CMiX.UI.Areas.Tree;
 using CommunityToolkit.Mvvm.Input;
 
-namespace CMiX.Studio.Avalonia.Views.Keyboard;
+namespace CMiX.Studio.Avalonia.Views.Shell.Keyboard;
 
 // Moves the keyboard focus between the panels of the main window (Window.NextPanel, Window.PreviousPanel) and to the tree
 // (Tree.Focus). The panels are the visible side panels (PanelSide), in the reading order of the area tree. A press in a panel

@@ -9,7 +9,7 @@ using Avalonia.Interactivity;
 using Avalonia.Threading;
 using CMiX.UI.VisualTree;
 
-namespace CMiX.Studio.Avalonia.Views.Keyboard;
+namespace CMiX.Studio.Avalonia.Views.Shell.Keyboard;
 
 // Avalonia runs the key bindings of the parents before a text box gets the key, so a text box under the owner loses Delete, Enter or Ctrl+Z.
 // While a text box under the owner has the focus, the owner has no key bindings. They come back when the focus leaves the text box.

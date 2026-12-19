@@ -535,7 +535,7 @@ public class SelectorPresetTests : IDisposable
         var screen = Show(typeof(Mosaic));
         var shortcuts = 0;
         screen.Window.KeyBindings.Add(new KeyBinding { Gesture = new KeyGesture(Key.A), Command = new CommunityToolkit.Mvvm.Input.RelayCommand(() => shortcuts++) });
-        CMiX.Studio.Avalonia.Views.Keyboard.KeyBindingTextGuard.Install(screen.Window);
+        CMiX.Studio.Avalonia.Views.Shell.Keyboard.KeyBindingTextGuard.Install(screen.Window);
         TypeNewName(screen, "Mine");
         var highlighted = screen.Selector.List.HighlightedIndex;
         var host = TopLevel.GetTopLevel(screen.Selector.NewName)!;
