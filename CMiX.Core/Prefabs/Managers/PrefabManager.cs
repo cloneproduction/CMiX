@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 using System.Collections.ObjectModel;
+using System.ComponentModel;
 using System.Windows.Input;
 using CMiX.Core.BaseControls;
 using CMiX.Core.Compositing;
@@ -48,11 +49,7 @@ public partial class PrefabManager : ReceivableControl, IControl, IDisposable
         _messageHandler = messageHandler;
         _listFor = listFor;
         _list = listFor(collection);
-        Collection.ManagerData.PropertyChanged += (s, e) =>
-        {
-            if (e.PropertyName == nameof(ManagerData.SelectedItem))
-                OnPropertyChanged(nameof(SelectedItem));
-        };
+        collection.ManagerData.PropertyChanged += OnManagerDataChanged;
 
         AddItemCommand = new RelayCommand<Type>(AddItem);
         AddExistingItemCommand = new RelayCommand<IControl>(AddExistingItem);
@@ -104,6 +101,12 @@ public partial class PrefabManager : ReceivableControl, IControl, IDisposable
         Registry.Rekey(this, _lastManagerId, ManagerData.ID);
         _lastManagerId = ManagerData.ID;
         UpdateHiddenId();
+    }
+
+    private void OnManagerDataChanged(object sender, PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName == nameof(ManagerData.SelectedItem))
+            OnPropertyChanged(nameof(SelectedItem));
     }
 
     public ICommand AddItemCommand { get; }
@@ -278,6 +281,7 @@ public partial class PrefabManager : ReceivableControl, IControl, IDisposable
     public void Dispose()
     {
         Collection.ManagerData.IdChanged -= OnManagerIdChanged;
+        Collection.ManagerData.PropertyChanged -= OnManagerDataChanged;
         using (_origins.Enter(ChangeOrigin.Load))
             ClearItems();
     }
