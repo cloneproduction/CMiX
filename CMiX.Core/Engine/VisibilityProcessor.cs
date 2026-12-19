@@ -7,7 +7,7 @@ using System.Linq;
 using CMiX.Core.Prefabs;
 using CMiX.Core.Prefabs.Managers;
 
-namespace CMiX.Core.Processors;
+namespace CMiX.Core.Engine;
 
 // Keeps the ids of the visible controls. It reads the repository and does not change it.
 // A control is hidden when its Hidden is true, or when a list that holds it has a soloed item and the control is not soloed.

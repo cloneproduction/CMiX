@@ -1,14 +1,14 @@
 using CMiX.Core.Compositing;
+using CMiX.Core.Engine;
 using CMiX.Core.Factories;
 using CMiX.Core.Prefabs;
 using CMiX.Core.Prefabs.Managers;
-using CMiX.Core.Processors;
 using CMiX.Core.Tests.Support;
 using CMiX.Core.Texturing.Filters;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 
-namespace CMiX.Core.Tests.Processors;
+namespace CMiX.Core.Tests.Engine;
 
 public class VisibilityProcessorTests
 {

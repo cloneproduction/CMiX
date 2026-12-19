@@ -10,7 +10,7 @@ using CMiX.Core.Rendering.Cameras;
 using CMiX.Core.Rendering.Lights;
 using CMiX.Core.Texturing.Sources;
 
-namespace CMiX.Core.Processors;
+namespace CMiX.Core.Engine;
 
 // Keeps the ids of the prefabs that must update, in the order of the update.
 // A control that is no prefab is not in the list. A hidden prefab is not in the list. OrderedIds is a new array after each change, so another thread can read it without a lock.

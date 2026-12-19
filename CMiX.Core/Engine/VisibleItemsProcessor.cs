@@ -4,7 +4,7 @@
 using System.Runtime.CompilerServices;
 using CMiX.Core.Prefabs.Managers;
 
-namespace CMiX.Core.Processors;
+namespace CMiX.Core.Engine;
 
 // Gives the ids of the visible items of a list, in its order. A hidden list gives none. Call it on the thread that changes the controls.
 public class VisibleItemsProcessor

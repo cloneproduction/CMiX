@@ -6,7 +6,7 @@ using CMiX.Core.Prefabs;
 using CMiX.Core.Prefabs.Managers;
 using CMiX.Core.Texturing.Sources;
 
-namespace CMiX.Core.Processors;
+namespace CMiX.Core.Engine;
 
 // Gives the texture sources that a composition shows.
 public class TextureListProcessor

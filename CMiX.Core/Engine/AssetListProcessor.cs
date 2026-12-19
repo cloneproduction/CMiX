@@ -4,7 +4,7 @@
 using CMiX.Core.Prefabs;
 using CMiX.Core.Texturing.Sources;
 
-namespace CMiX.Core.Processors;
+namespace CMiX.Core.Engine;
 
 // Gives the texture sources that load a file, in the order of the repository.
 // A hidden source is in the list, because its file must load too.

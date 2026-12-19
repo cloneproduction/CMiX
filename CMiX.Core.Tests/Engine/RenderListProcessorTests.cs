@@ -1,8 +1,8 @@
 ﻿using CMiX.Core.Compositing;
+using CMiX.Core.Engine;
 using CMiX.Core.Entities;
 using CMiX.Core.Prefabs;
 using CMiX.Core.Prefabs.Managers;
-using CMiX.Core.Processors;
 using CMiX.Core.Rendering.Cameras;
 using CMiX.Core.Rendering.Lights;
 using CMiX.Core.Tests.Support;
@@ -13,7 +13,7 @@ using CMiX.Core.Undo;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 
-namespace CMiX.Core.Tests.Processors;
+namespace CMiX.Core.Tests.Engine;
 
 public class RenderListProcessorTests
 {

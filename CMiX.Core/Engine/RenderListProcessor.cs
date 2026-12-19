@@ -4,7 +4,7 @@
 using CMiX.Core.Compositing;
 using CMiX.Core.Prefabs.Managers;
 
-namespace CMiX.Core.Processors;
+namespace CMiX.Core.Engine;
 
 // Gives the lists that the render stage draws.
 public class RenderListProcessor
