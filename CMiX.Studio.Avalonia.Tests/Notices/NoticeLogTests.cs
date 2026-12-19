@@ -93,13 +93,24 @@ public class NoticeLogTests
     }
 
     [AvaloniaFact]
-    public void Error_AfterTheDuration_Stays()
+    public void Error_AfterTheErrorDuration_LeavesTheFooter()
     {
         var log = new NoticeLog(time);
 
         log.Info("saved");
         log.Error("failed");
-        Pass(NoticeLog.LatestDuration.TotalSeconds * 10);
+        Pass(NoticeLog.LatestErrorDuration.TotalSeconds);
+
+        Assert.Null(log.Latest);
+    }
+
+    [AvaloniaFact]
+    public void Error_BeforeTheErrorDuration_Stays()
+    {
+        var log = new NoticeLog(time);
+
+        log.Error("failed");
+        Pass(NoticeLog.LatestErrorDuration.TotalSeconds - 1);
 
         Assert.Equal("failed", log.Latest?.Text);
     }

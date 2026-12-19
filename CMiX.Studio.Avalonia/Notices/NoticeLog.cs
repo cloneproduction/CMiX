@@ -12,12 +12,13 @@ namespace CMiX.Studio.Avalonia.Notices;
 public sealed partial class NoticeLog : ObservableObject
 {
     public static readonly TimeSpan LatestDuration = TimeSpan.FromSeconds(5);
+    public static readonly TimeSpan LatestErrorDuration = TimeSpan.FromSeconds(10);
 
     private readonly TimeProvider time;
     private ITimer? latestTimer;
     private int latestVersion;
 
-    // The notice that the footer shows. An Info or a Warning goes away after LatestDuration. An Error stays until the next notice.
+    // The notice that the footer shows. An Info or a Warning goes away after LatestDuration. An Error goes away after LatestErrorDuration.
     [ObservableProperty]
     private Notice? latest;
 
@@ -42,14 +43,21 @@ public sealed partial class NoticeLog : ObservableObject
             Latest = new Notice(level, text);
 
         StopLatestTimer();
-        if (level != NoticeLevel.Error)
-            StartLatestTimer();
+        StartLatestTimer(DurationOf(level));
     }
 
-    private void StartLatestTimer()
+    private static TimeSpan DurationOf(NoticeLevel level)
+    {
+        if (level == NoticeLevel.Error)
+            return LatestErrorDuration;
+
+        return LatestDuration;
+    }
+
+    private void StartLatestTimer(TimeSpan duration)
     {
         var version = ++latestVersion;
-        latestTimer = time.CreateTimer(_ => RunOnUiThread(() => EndLatest(version)), null, LatestDuration, Timeout.InfiniteTimeSpan);
+        latestTimer = time.CreateTimer(_ => RunOnUiThread(() => EndLatest(version)), null, duration, Timeout.InfiniteTimeSpan);
     }
 
     private void StopLatestTimer()
