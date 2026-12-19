@@ -12,7 +12,7 @@ using Avalonia.VisualTree;
 using CMiX.Studio.Avalonia.Shell.Areas;
 using CMiX.Studio.Avalonia.Tests.Support;
 using CMiX.Studio.Avalonia.Views.Areas;
-using CMiX.Studio.Avalonia.Views.Logs;
+using CMiX.Studio.Avalonia.Views.Shell.Logs;
 using CMiX.Studio.Avalonia.Views.Tree;
 using CMiX.UI.Controls.Curves;
 using CMiX.UI.KeyHints;

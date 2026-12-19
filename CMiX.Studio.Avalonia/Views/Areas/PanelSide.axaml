@@ -6,7 +6,7 @@
     xmlns:Areas="clr-namespace:CMiX.Studio.Avalonia.Views.Areas"
     xmlns:ViewsTree="clr-namespace:CMiX.Studio.Avalonia.Views.Tree"
     xmlns:ViewsNetworking="clr-namespace:CMiX.Studio.Avalonia.Views.Networking"
-    xmlns:ViewsLogs="clr-namespace:CMiX.Studio.Avalonia.Views.Logs"
+    xmlns:ViewsLogs="clr-namespace:CMiX.Studio.Avalonia.Views.Shell.Logs"
     xmlns:ViewsTempo="clr-namespace:CMiX.Studio.Avalonia.Views.Tempo"
     xmlns:Views="clr-namespace:CMiX.Studio.Avalonia.Views"
     xmlns:StudioAreas="clr-namespace:CMiX.Studio.Avalonia.Shell.Areas"

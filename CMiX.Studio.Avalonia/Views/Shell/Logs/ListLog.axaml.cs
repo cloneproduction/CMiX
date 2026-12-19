@@ -9,7 +9,7 @@ using Avalonia.Interactivity;
 using Avalonia.Threading;
 using CMiX.Studio.Avalonia.Shell.Logs;
 
-namespace CMiX.Studio.Avalonia.Views.Logs;
+namespace CMiX.Studio.Avalonia.Views.Shell.Logs;
 
 // The list of all the entries of a Log. It scrolls to the newest when it opens and when an entry is added.
 public partial class ListLog : UserControl

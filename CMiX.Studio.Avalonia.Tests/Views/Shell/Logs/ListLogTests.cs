@@ -11,13 +11,13 @@ using Avalonia.VisualTree;
 using CMiX.Core.Tests.Support;
 using CMiX.Studio.Avalonia.Shell.Logs;
 using CMiX.Studio.Avalonia.Tests.Support;
-using CMiX.Studio.Avalonia.Views.Logs;
+using CMiX.Studio.Avalonia.Views.Shell.Logs;
 using CMiX.UI.Controls.Buttons;
 using CMiX.UI.Controls.Parts;
 using CMiX.UI.Positioning;
 using Xunit;
 
-namespace CMiX.Studio.Avalonia.Tests.Views.Logs;
+namespace CMiX.Studio.Avalonia.Tests.Views.Shell.Logs;
 
 // The list of the entries shows every entry of the log, the oldest first, with its full text and a Copy button.
 public class ListLogTests : IDisposable

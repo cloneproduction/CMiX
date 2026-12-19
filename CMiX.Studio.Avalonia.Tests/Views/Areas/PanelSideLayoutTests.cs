@@ -11,7 +11,7 @@ using CMiX.Studio.Avalonia.Shell.Windows;
 using CMiX.Studio.Avalonia.Tests.Support;
 using CMiX.Studio.Avalonia.Views;
 using CMiX.Studio.Avalonia.Views.Areas;
-using CMiX.Studio.Avalonia.Views.Logs;
+using CMiX.Studio.Avalonia.Views.Shell.Logs;
 using CMiX.Studio.Avalonia.Views.Tree;
 using CMiX.Studio.Avalonia.Views.Windows;
 using CMiX.UI.Controls.Parts;

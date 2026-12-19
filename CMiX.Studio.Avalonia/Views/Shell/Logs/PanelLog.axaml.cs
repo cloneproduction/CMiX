@@ -7,7 +7,7 @@ using Avalonia.Controls.Primitives;
 using Avalonia.Threading;
 using CMiX.Studio.Avalonia.Shell.Logs;
 
-namespace CMiX.Studio.Avalonia.Views.Logs;
+namespace CMiX.Studio.Avalonia.Views.Shell.Logs;
 
 public partial class PanelLog : UserControl
 {

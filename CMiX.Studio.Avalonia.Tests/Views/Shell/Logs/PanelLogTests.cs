@@ -9,7 +9,7 @@ using Avalonia.Media;
 using Avalonia.VisualTree;
 using CMiX.Studio.Avalonia.Shell.Logs;
 using CMiX.Studio.Avalonia.Tests.Support;
-using CMiX.Studio.Avalonia.Views.Logs;
+using CMiX.Studio.Avalonia.Views.Shell.Logs;
 using CMiX.Studio.Avalonia.Views.Windows;
 using CMiX.UI.Areas;
 using CMiX.UI.Controls.Parts;
@@ -18,7 +18,7 @@ using CMiX.UI.Positioning;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 
-namespace CMiX.Studio.Avalonia.Tests.Views.Logs;
+namespace CMiX.Studio.Avalonia.Tests.Views.Shell.Logs;
 
 // The footer of the main window shows the latest entry of the Log after the key hints, with the icon and the color of its level.
 public class PanelLogTests : IDisposable
