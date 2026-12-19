@@ -11324,8 +11324,8 @@
                   <Pin Id="LhU738MKna2MmoBacarGRR" Name="Compute Alpha" Kind="InputPin" />
                   <Pin Id="RAyng4pu4HOOSeYdma7iKE" Name="Levels" Kind="InputPin" />
                   <Pin Id="DjxXennDAkcNQWS9qV2w9w" Name="Bias" Kind="InputPin" />
-                  <Pin Id="GJr2WW4UdZtLlgb16XH3g3" Name="Dither" Kind="InputPin" />
-                  <Pin Id="MkzlFsMLKanLkKvtv4o9fs" Name="Dither Noise" Kind="InputPin" />
+                  <Pin Id="JE8WOl3ur8vLfssRWi1mTs" Name="Amount" Kind="InputPin" />
+                  <Pin Id="EgdDl3qOKtiP3m3WkPyarP" Name="Noise" Kind="InputPin" />
                   <Pin Id="UWLtDdjSyZ2QYoFWcSmcow" Name="Offset" Kind="InputPin" />
                   <Pin Id="KosDYvWbIYyOnAj6vsF0R7" Name="Size" Kind="InputPin" />
                   <Pin Id="IGNnJYMOhC3PpkDFNSV828" Name="Softness" Kind="InputPin" />
@@ -11440,8 +11440,6 @@
               <Link Id="UYeTFgmQCTIOVZNpYNWA8n" Ids="UtAl2D8D7hOMv58tkJQrGD,DBxp0jUVbyHPt8KAnhUlwM" />
               <Link Id="UsC0g7NoLxSNv7P5nDgDbF" Ids="J1D7ceBTI1VQAPPuDHlmlZ,RAyng4pu4HOOSeYdma7iKE" />
               <Link Id="J966He9dXYzNcy53Oe7iDs" Ids="UTWgScAUMXsPFUlskhJGl1,DjxXennDAkcNQWS9qV2w9w" />
-              <Link Id="SiGODs2vYsVPoW4QdkbS5o" Ids="CueHiBkSPa2LoUyVvZiJU4,GJr2WW4UdZtLlgb16XH3g3" />
-              <Link Id="MScmlGjJG01MKvTKdxBaFZ" Ids="G9IuWWRZwWpMdQFrLdPD2X,MkzlFsMLKanLkKvtv4o9fs" />
               <Link Id="QRqEpqOFdtwPSNTYgO74E6" Ids="CsIDNT8yRi4O1OYnDMkWGt,UWLtDdjSyZ2QYoFWcSmcow" />
               <Link Id="Um7sDsel77XNHHmdI8CY6X" Ids="Nm01pdZm7gcMQBeVU5HK0F,SSp5INws3UQNNQoUxDVa0n" />
               <Link Id="NAWLE3el7AKOka70uOsJVX" Ids="A4YjNhyKb3YN8bRBbCnWe9,HQcCvMW2TUuPzY3elSRvSB" />
@@ -11449,6 +11447,8 @@
               <Link Id="Fzg0t6dgZ15QEfimmFoEpK" Ids="B2xTZCXqIrhNieVNLCknYV,IGNnJYMOhC3PpkDFNSV828" />
               <Link Id="STZ3JMmK6IdNOob9dRJA6Q" Ids="IVKcy5FMVCvMmTkao0cWCF,EtscLjlRpOVQSCbn34QgLe" />
               <Link Id="RoLL7sQyWX0OBRxLy0Hzd0" Ids="RJd4b6CRnCbOVPdawjfONR,ADURwLeYYCzLPmjUr8xs10" />
+              <Link Id="PXSkefQA4X0M3HwootrgdV" Ids="CueHiBkSPa2LoUyVvZiJU4,JE8WOl3ur8vLfssRWi1mTs" />
+              <Link Id="Knn75LFrgrGOTZAYfqBRcp" Ids="G9IuWWRZwWpMdQFrLdPD2X,EgdDl3qOKtiP3m3WkPyarP" />
             </Patch>
           </Node>
           <!--
