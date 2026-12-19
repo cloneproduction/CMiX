@@ -45,6 +45,15 @@ public sealed partial class NoticeLog : ObservableObject
 
     public void Error(string text) => Add(NoticeLevel.Error, text);
 
+    // An error of an action of the user, shown in the footer and in a popup.
+    public event EventHandler<Notice>? ErrorOfActionAdded;
+
+    public void ErrorOfAction(string text) => RunOnUiThread(() =>
+    {
+        AddOnUiThread(NoticeLevel.Error, text);
+        ErrorOfActionAdded?.Invoke(this, Latest!);
+    });
+
     private void Add(NoticeLevel level, string text) => RunOnUiThread(() => AddOnUiThread(level, text));
 
     private void AddOnUiThread(NoticeLevel level, string text)

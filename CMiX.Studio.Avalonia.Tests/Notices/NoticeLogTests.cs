@@ -145,6 +145,54 @@ public class NoticeLogTests
     }
 
     [AvaloniaFact]
+    public void ErrorOfAction_AText_AddsAnErrorAndRaisesTheEvent()
+    {
+        var log = new NoticeLog(time);
+        var raised = new List<Notice>();
+        log.ErrorOfActionAdded += (_, notice) => raised.Add(notice);
+
+        log.ErrorOfAction("failed");
+        log.ErrorOfAction("failed");
+
+        var notice = Assert.Single(log.All);
+        Assert.Equal(NoticeLevel.Error, notice.Level);
+        Assert.Equal(2, notice.Count);
+        Assert.Equal([notice, notice], raised);
+    }
+
+    [AvaloniaFact]
+    public void Error_AText_RaisesNoEvent()
+    {
+        var log = new NoticeLog(time);
+        var raised = 0;
+        log.ErrorOfActionAdded += (_, _) => raised++;
+
+        log.Error("failed");
+
+        Assert.Equal("failed", log.Latest?.Text);
+        Assert.Equal(0, raised);
+    }
+
+    [AvaloniaFact]
+    public void ErrorOfAction_FromAWorkerThread_RaisesTheEventOnTheUiThread()
+    {
+        var log = new NoticeLog(time);
+        var raisedOnUiThread = new List<bool>();
+        log.ErrorOfActionAdded += (_, _) => raisedOnUiThread.Add(Dispatcher.UIThread.CheckAccess());
+
+        // A thread of its own: Task.Wait can run the task inline on the UI thread.
+        var worker = new Thread(() => log.ErrorOfAction("failed"));
+        worker.Start();
+        worker.Join();
+        Assert.Empty(raisedOnUiThread);
+
+        Dispatcher.UIThread.RunJobs();
+
+        Assert.Equal([true], raisedOnUiThread);
+        Assert.Equal("failed", log.Latest?.Text);
+    }
+
+    [AvaloniaFact]
     public void Add_ThreeNotices_KeepsThemInOrder()
     {
         var log = new NoticeLog(time);

@@ -114,7 +114,7 @@ public sealed partial class ProjectFile : ObservableObject
         // The load sends nothing, so a failed load pushes too. A push failure shows in the sync status.
         await _session.PushToPeersAsync();
 
-        // The notice goes to the footer after the push.
+        // The notice goes to the footer and the popup after the push.
         if (failure is not null)
             NoticeOpenFailure(path, failure);
         else
@@ -122,7 +122,7 @@ public sealed partial class ProjectFile : ObservableObject
     }
 
     private void NoticeOpenFailure(string path, Exception ex) =>
-        _notices.Error($"Open Project: {Path.GetFileName(path)}: {ex.Message}");
+        _notices.ErrorOfAction($"Open Project: {Path.GetFileName(path)}: {ex.Message}");
 
     [RelayCommand]
     private Task SaveProject() => WriteOrAskForPath();
@@ -152,7 +152,7 @@ public sealed partial class ProjectFile : ObservableObject
         return true;
     }
 
-    // True when the file was written. A success adds an info to the notice log, a failure adds an error and returns false.
+    // True when the file was written. A success adds an info to the notice log. A failure adds an error to the footer and the popup and returns false.
     private async Task<bool> WriteProjectGuarded(string path)
     {
         try
@@ -165,7 +165,7 @@ public sealed partial class ProjectFile : ObservableObject
         }
         catch (Exception ex)
         {
-            _notices.Error($"Save Project: {Path.GetFileName(path)}: {ex.Message}");
+            _notices.ErrorOfAction($"Save Project: {Path.GetFileName(path)}: {ex.Message}");
             return false;
         }
     }

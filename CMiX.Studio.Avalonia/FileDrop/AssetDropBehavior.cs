@@ -60,7 +60,7 @@ public class AssetDropBehavior : FileDropBehavior
         }
         catch (Exception ex)
         {
-            Notices?.Error($"Add Assets: {ex.Message}");
+            Notices?.ErrorOfAction($"Add Assets: {ex.Message}");
         }
     }
 }

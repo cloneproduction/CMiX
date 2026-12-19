@@ -44,12 +44,16 @@ public class ProjectFileTests : IDisposable
         AddFourCompositions(viewModel);
         await StartAndJoinStudio(provider);
         Assert.Equal(4, await CompositionsIn(store));
+        var notices = provider.GetRequiredService<NoticeLog>();
+        var raised = new List<Notice>();
+        notices.ErrorOfActionAdded += (_, added) => raised.Add(added);
 
         await viewModel.ProjectFile.OpenProjectFromPath(path);
 
         Assert.Equal(0, await CompositionsIn(store));
-        var notice = Assert.IsType<Notice>(provider.GetRequiredService<NoticeLog>().Latest);
+        var notice = Assert.IsType<Notice>(notices.Latest);
         Assert.Equal(NoticeLevel.Error, notice.Level);
+        Assert.Same(notice, Assert.Single(raised));
         Assert.EndsWith("The apply failed.", notice.Text);
         Assert.Null(viewModel.ProjectFile.ProjectPath);
         Assert.False(viewModel.ProjectFile.HasUnsavedChanges);
@@ -106,9 +110,12 @@ public class ProjectFileTests : IDisposable
         var (provider, _, viewModel) = windows.ShowMainWindow(services =>
             services.AddSingleton<IDialogService>(_ => new DialogService(new FakeFileDialogManager(badPath))));
         var notices = provider.GetRequiredService<NoticeLog>();
+        var raised = new List<Notice>();
+        notices.ErrorOfActionAdded += (_, added) => raised.Add(added);
         await viewModel.ProjectFile.OpenProjectFromPath(path);
         await ((IAsyncRelayCommand)viewModel.ProjectFile.SaveAsProjectCommand).ExecuteAsync(null);
         Assert.Equal(NoticeLevel.Error, notices.Latest?.Level);
+        Assert.Same(notices.Latest, Assert.Single(raised));
 
         await ((IAsyncRelayCommand)viewModel.ProjectFile.SaveProjectCommand).ExecuteAsync(null);
 
