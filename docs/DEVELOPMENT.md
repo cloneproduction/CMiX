@@ -291,7 +291,6 @@ The rules of an apply:
 - `PresetApplier.ApplyPreset` puts the apply into one `TransactionManager.Begin()`, so
   one undo gives the filter back and one message goes out. The preset name is a value of
   the filter and goes last, after the values.
-- A reset applies the first factory preset of the filter.
 - `PresetComparer` leaves out the textures and the modulators, so they do not mark
   a preset as changed.
 
