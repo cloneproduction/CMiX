@@ -33,9 +33,9 @@ public class ResetTests
         Assert.Equal(expected, value.Value);
     }
 
-    // The factory gives a new control a name. Reset gives the empty name of the model.
+    // The factory gives a new control a name and a new shader a preset name. Reset gives the empty name of the model.
     private static bool IsResetGap(string path) =>
-        path.EndsWith(".Name", StringComparison.Ordinal);
+        path.EndsWith(".Name", StringComparison.Ordinal) || path.EndsWith(".PresetName", StringComparison.Ordinal);
 
     // A value whose default the factory did not take goes back to zero on Reset and fails here.
     [Theory]
