@@ -985,7 +985,7 @@ A press on the entry of a submenu, or on the entry that a flyout opens beside (t
 
 ### Move a menu by its title
 
-A popup that opens `UnderCursor` and has a title moves by a drag of its title, as a window does. `PopupMove` holds this rule. The application installs it once. Its handlers sit on `PopupSurface`, the control that holds the title. A move past `DragStartRules.Distance` starts the drag. Then the title holds the pointer and the open submenus close. `PopupMove` calls `MoveBy` of the `PopupSession` of the popup, in device independent pixels. The card stays inside the working area of the screen, as it does on open. A click on the title does nothing. `Close` clears the move, so the next open is at the cursor. `PopupMoveTests` keeps the contract.
+A popup that opens `UnderCursor` or `CenterOfWindow` and has a title moves by a drag of its title, as a window does. `PopupMove` holds this rule. The application installs it once. Its handlers sit on `PopupSurface`, the control that holds the title. A move past `DragStartRules.Distance` starts the drag. Then the title holds the pointer and the open submenus close. `PopupMove` calls `MoveBy` of the `PopupSession` of the popup, in device independent pixels. The card stays inside the working area of the screen, as it does on open. A click on the title does nothing. `Close` clears the move, so the next open is at the cursor or in the middle of the window. `PopupMoveTests` keeps the contract.
 
 ### Test a press on a popup
 
@@ -1001,7 +1001,7 @@ Every popup, flyout, menu and context menu opens with `PopupAnchoring` at one `P
 | `UnderButton` | `PopupAnchor.Button` | Joined under the button, its left edge on the left edge of the button (`PopupAnchoring.Alignment` End: the right edges). Up only when there is no room below. With `PopupTip.Shows`, the card is not joined: it keeps its corners and its tip points at the middle of the button. | ComboBox lists, toggle popups, the main menu bar, the + of the tree, the modulator dot (with a tip) |
 | `UnderCursor` | `PopupAnchor.Point` | The anchor entry on the point: the entry used last (`MenuAnchor`), else the default entry. | Context menus, Shift+A, W, Resolve Sync |
 | `BesideEntry` | `PopupAnchor.Entry` | Beside the card that holds the entry, the first entry (or the search field) at the height of the entry. Left when there is no room on the right. | Submenus, the Add panel of an entry, Ctrl+Right |
-| `CenterOfWindow` | `PopupAnchor.Button` | The middle of the card on the middle of the window of the anchor. For a control in a popup, the window is the window that opened the popup. A press outside closes it and does nothing else (`OutsideClick`). | The About screen |
+| `CenterOfWindow` | `PopupAnchor.Button` | The middle of the card on the middle of the window of the anchor. For a control in a popup, the window is the window that opened the popup. A press outside closes it and does nothing else (`OutsideClick`). With a title, a drag of the title moves it (`PopupMove`). | The About screen |
 
 The options are set per use: `PopupTitle.Text` (a title row), `PopupWidth` (`MatchesButton`, `LeastWidth`, at most
 `PopupMaxWidth`), `PopupTip.Shows` (a tip that points at the anchor; the gap grows by `PopupTip.Depth`) and the close

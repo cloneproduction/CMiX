@@ -19,6 +19,8 @@ internal sealed class CenterOfWindowStrategy : PopupPlaceStrategy
     // The middle of the window of the anchor.
     public override Rect AnchorRectOf(PopupAnchor anchor, Control target) => WindowAreaOf(anchor.ScreenOf(target));
 
+    public override bool MovesByItsTitle => true;
+
     // The client area of the window under a control, in the coordinates of the top level of the control. For a control in a popup,
     // it is the window that opened the popup.
     private static Rect WindowAreaOf(Visual visual)

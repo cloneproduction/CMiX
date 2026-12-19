@@ -16,7 +16,7 @@ using CMiX.UI.VisualTree;
 
 namespace CMiX.UI.Popups.Input;
 
-// A drag of the title of a popup UnderCursor moves the popup, as a window moves by its title bar. A move of DragStartRules.Distance
+// A drag of the title of a popup UnderCursor or CenterOfWindow moves the popup, as a window moves by its title bar. A move of DragStartRules.Distance
 // starts the drag: the title shows the move cursor and holds the pointer, and the open submenus of the popup close. The release ends the drag. A click does nothing.
 // The handlers are on PopupSurface, the control that holds the title. Install it once for the application.
 public static class PopupMove

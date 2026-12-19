@@ -120,6 +120,26 @@ public class DialogAboutTests : IDisposable
     }
 
     [AvaloniaFact]
+    public void Drag_AnAboutWithNoTitle_MovesNothing()
+    {
+        var (window, flyout, dialog) = ShowAbout();
+        Assert.DoesNotContain(dialog.GetVisualAncestors().Concat(dialog.GetVisualDescendants()).OfType<Control>(),
+            part => part.Name == "PART_Title" && part.IsEffectivelyVisible);
+        var before = dialog.TranslatePoint(default, window)!.Value;
+        var at = dialog.TranslatePoint(new Point(dialog.Bounds.Width / 2, 4), window)!.Value;
+
+        window.MouseMove(at);
+        window.MouseDown(at, MouseButton.Left);
+        window.MouseMove(at + new Vector(20, 0), RawInputModifiers.LeftMouseButton);
+        window.MouseMove(at + new Vector(40, 30), RawInputModifiers.LeftMouseButton);
+        window.MouseUp(at + new Vector(40, 30), MouseButton.Left);
+        TestServiceProviderFactory.Pump();
+
+        Assert.True(flyout.IsOpen);
+        Assert.Equal(before, dialog.TranslatePoint(default, window)!.Value);
+    }
+
+    [AvaloniaFact]
     public void Move_ThePointerAway_KeepsTheAboutOpen()
     {
         var (window, flyout, _) = ShowAbout();

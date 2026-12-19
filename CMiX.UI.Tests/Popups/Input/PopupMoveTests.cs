@@ -18,7 +18,7 @@ using Xunit;
 
 namespace CMiX.UI.Tests.Popups.Input;
 
-// A menu UnderCursor with a title moves when the user drags its title. The pointer events go to the title or the entry,
+// A menu UnderCursor or a popup CenterOfWindow with a title moves when the user drags its title. The pointer events go to the title or the entry,
 // in the coordinates of its own top level, from a point on the screen.
 public class PopupMoveTests
 {
@@ -176,8 +176,15 @@ public class PopupMoveTests
         Close(shown.Menu);
     }
 
-    [AvaloniaFact]
-    public void Drag_TheTitleOfAPopupUnderAButton_DoesNotMoveIt()
+    private sealed class ShownPopup
+    {
+        public Popup Popup { get; init; } = null!;
+        public PopupFrame Frame { get; init; } = null!;
+        public PopupAnchoring Anchoring { get; init; } = null!;
+    }
+
+    // A titled popup at a place, anchored on a button at the top left of the window.
+    private static ShownPopup OpenTitledPopup(PopupPlace place)
     {
         var button = new Button
         {
@@ -189,18 +196,59 @@ public class PopupMoveTests
         PopupTitle.SetText(frame, "Title");
         var popup = new Popup { Child = frame, PlacementTarget = button, IsLightDismissEnabled = false };
         TestWindow.Show(new Panel { Children = { button, popup } }, 600, 400);
-        var anchoring = PopupAnchoring.Use(popup, PopupPlace.UnderButton, PopupAnchor.Button(button));
+        var anchoring = PopupAnchoring.Use(popup, place, PopupAnchor.Button(button));
         popup.Open();
         Dispatcher.UIThread.RunJobs();
-        var placed = Placed(anchoring);
+        return new ShownPopup { Popup = popup, Frame = frame, Anchoring = anchoring };
+    }
 
-        var gesture = Drag(TitleOf(frame), Distance);
-        gesture.Release();
-
-        Assert.Equal(placed, Placed(anchoring));
-        Assert.True(popup.IsOpen);
+    private static void Close(Popup popup)
+    {
         popup.Close();
         Dispatcher.UIThread.RunJobs();
+    }
+
+    [AvaloniaFact]
+    public void Drag_TheTitleOfAPopupUnderAButton_DoesNotMoveIt()
+    {
+        var shown = OpenTitledPopup(PopupPlace.UnderButton);
+        var placed = Placed(shown.Anchoring);
+
+        var gesture = Drag(TitleOf(shown.Frame), Distance);
+        gesture.Release();
+
+        Assert.Equal(placed, Placed(shown.Anchoring));
+        Assert.True(shown.Popup.IsOpen);
+        Close(shown.Popup);
+    }
+
+    [AvaloniaFact]
+    public void Drag_TheTitleOfAPopupAtTheCenterOfTheWindow_MovesIt()
+    {
+        var shown = OpenTitledPopup(PopupPlace.CenterOfWindow);
+        var placed = Placed(shown.Anchoring);
+
+        var gesture = Drag(TitleOf(shown.Frame), Distance);
+        gesture.Release();
+
+        Assert.Equal(placed + Distance, Placed(shown.Anchoring));
+        Assert.True(shown.Popup.IsOpen);
+        Close(shown.Popup);
+    }
+
+    [AvaloniaFact]
+    public void Open_APopupAtTheCenterAfterAMove_OpensInTheMiddleAgain()
+    {
+        var shown = OpenTitledPopup(PopupPlace.CenterOfWindow);
+        var placed = Placed(shown.Anchoring);
+        Drag(TitleOf(shown.Frame), Distance).Release();
+        Close(shown.Popup);
+
+        shown.Popup.Open();
+        Dispatcher.UIThread.RunJobs();
+
+        Assert.Equal(placed, Placed(shown.Anchoring));
+        Close(shown.Popup);
     }
 
     [AvaloniaFact]
