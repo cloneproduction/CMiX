@@ -4,6 +4,7 @@
 using System;
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Controls.Presenters;
 using Avalonia.Controls.Primitives;
 using Avalonia.Input;
 using Avalonia.Interactivity;
@@ -28,6 +29,8 @@ public class WindowOwned : Window
 
     private Button? closeWindowButton;
 
+    private ContentPresenter? contentPresenter;
+
     public WindowOwned()
     {
         WindowStartupLocation = WindowStartupLocation.CenterOwner;
@@ -46,11 +49,24 @@ public class WindowOwned : Window
         base.OnApplyTemplate(e);
 
         titleBar = e.NameScope.Find<Border>("titleBar");
+        contentPresenter = e.NameScope.Find<ContentPresenter>("PART_ContentPresenter");
         closeWindowButton = e.NameScope.Find<Button>("closeWindowButton");
         if (titleBar is not null)
             titleBar.PointerPressed += OnTitleBarPointerPressed;
         if (closeWindowButton is not null)
             closeWindowButton.Click += OnCloseWindowClick;
+    }
+
+    // The window opens at the first size of its content. Then the content grows with the window.
+    protected override void OnOpened(EventArgs e)
+    {
+        base.OnOpened(e);
+        SizeToContent = SizeToContent.Manual;
+        if (contentPresenter is null)
+            return;
+
+        contentPresenter.Width = double.NaN;
+        contentPresenter.Height = double.NaN;
     }
 
     private void OnCloseWindowClick(object? sender, RoutedEventArgs e) => Close();

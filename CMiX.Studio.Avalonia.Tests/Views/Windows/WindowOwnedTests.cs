@@ -127,7 +127,6 @@ public class WindowOwnedTests : IDisposable
         var content = new Border();
         var window = Show(content);
 
-        window.SizeToContent = SizeToContent.Manual;
         window.Width = 1000;
         window.Height = 700;
         TestServiceProviderFactory.Pump();
@@ -142,7 +141,6 @@ public class WindowOwnedTests : IDisposable
         var content = new Border();
         var window = Show(content);
 
-        window.SizeToContent = SizeToContent.Manual;
         window.Width = 300;
         window.Height = 200;
         TestServiceProviderFactory.Pump();

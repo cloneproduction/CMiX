@@ -3,6 +3,7 @@
 
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Controls.Presenters;
 using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
 using Avalonia.Input;
@@ -110,6 +111,26 @@ public class WindowNoticesTests : IDisposable
 
         Assert.True(closed);
         Assert.Null(NoticesOf(window));
+    }
+
+    [AvaloniaFact]
+    public void Open_ALongNotice_OpensTheWindowAtItsFirstSize()
+    {
+        var (window, viewModel) = ShowWithANotice();
+        var text = new string('a', 9) + string.Concat(Enumerable.Repeat(" word", 98)) + ".";
+        viewModel.Notices.Error(text);
+        window.Settle();
+
+        ClickTheNotice(window);
+        var notices = NoticesOf(window)!;
+        notices.Settle();
+
+        var presenter = notices.GetVisualDescendants().OfType<ContentPresenter>().Single(part => part.Name == "PART_ContentPresenter" && part.TemplatedParent == notices);
+        Assert.Equal((double)Application.Current!.FindResource("WindowOwnedWidth")!, presenter.Bounds.Width);
+        Assert.Equal((double)Application.Current!.FindResource("WindowOwnedHeight")!, presenter.Bounds.Height);
+        Assert.True(notices.ClientSize.Width < 700, $"The window is {notices.ClientSize.Width} wide.");
+        var block = notices.GetVisualDescendants().OfType<TextBlock>().Single(part => part.Text == text);
+        Assert.True(block.TextLayout.TextLines.Count > 1, "The long notice stays on one line.");
     }
 
     [AvaloniaFact]

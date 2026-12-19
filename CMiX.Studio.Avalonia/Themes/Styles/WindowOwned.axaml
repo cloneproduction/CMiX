@@ -48,6 +48,8 @@
                             <Border Padding="{DynamicResource PaddingPanel}">
                                 <ContentPresenter
                                     Name="PART_ContentPresenter"
+                                    Width="{DynamicResource WindowOwnedWidth}"
+                                    Height="{DynamicResource WindowOwnedHeight}"
                                     MinWidth="{DynamicResource WindowOwnedWidth}"
                                     MinHeight="{DynamicResource WindowOwnedHeight}"
                                     Content="{TemplateBinding Content}"
