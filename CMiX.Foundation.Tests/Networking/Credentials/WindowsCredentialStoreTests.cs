@@ -1,7 +1,7 @@
 using CMiX.Foundation.Networking.Credentials;
 using Xunit;
 
-namespace CMiX.Core.Tests.Networking.Credentials;
+namespace CMiX.Foundation.Tests.Networking.Credentials;
 
 // These tests only read. They never write to the Credential Manager.
 public class WindowsCredentialStoreTests

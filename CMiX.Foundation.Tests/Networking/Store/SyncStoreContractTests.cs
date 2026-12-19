@@ -10,7 +10,7 @@ using CMiX.Foundation.Networking;
 using CMiX.Foundation.Networking.Store;
 using Xunit;
 
-namespace CMiX.Core.Tests.Networking.Store;
+namespace CMiX.Foundation.Tests.Networking.Store;
 
 // The test double must behave as the real store. Every test runs against InMemorySyncStore and,
 // when a server answers on 127.0.0.1:6379, against RedisSyncStore.

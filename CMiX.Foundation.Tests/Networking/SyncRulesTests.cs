@@ -6,7 +6,7 @@ using CMiX.Foundation.Networking.Status;
 using CMiX.Foundation.Networking.Store;
 using Xunit;
 
-namespace CMiX.Core.Tests.Networking;
+namespace CMiX.Foundation.Tests.Networking;
 
 public class SyncRulesTests
 {

@@ -1,0 +1,35 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>disable</Nullable>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.9.0" />
+    <PackageReference Include="xunit" Version="2.9.3" />
+    <PackageReference Include="Xunit.SkippableFact" Version="1.5.85" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="2.8.2">
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+      <PrivateAssets>all</PrivateAssets>
+    </PackageReference>
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\CMiX.Foundation\CMiX.Foundation.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Compile Include="..\CMiX.Core.Tests\TestNameTests.cs" Link="TestNameTests.cs" />
+    <Compile Include="..\CMiX.Core.Tests\Support\FakeCredentialStore.cs" Link="Support\FakeCredentialStore.cs" />
+    <Compile Include="..\CMiX.Core.Tests\Support\FakeItemList.cs" Link="Support\FakeItemList.cs" />
+    <Compile Include="..\CMiX.Core.Tests\Support\FileNamespace.cs" Link="Support\FileNamespace.cs" />
+    <Compile Include="..\CMiX.Core.Tests\Support\InMemorySyncStore.cs" Link="Support\InMemorySyncStore.cs" />
+    <Compile Include="..\CMiX.Core.Tests\Support\RedisFixture.cs" Link="Support\RedisFixture.cs" />
+    <Compile Include="..\CMiX.Core.Tests\Support\RepositoryRoot.cs" Link="Support\RepositoryRoot.cs" />
+  </ItemGroup>
+
+</Project>

@@ -1,7 +1,7 @@
 using CMiX.Foundation;
 using Xunit;
 
-namespace CMiX.Core.Tests;
+namespace CMiX.Foundation.Tests;
 
 public class DerivedIdTests
 {

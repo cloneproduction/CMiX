@@ -122,6 +122,7 @@ public class FolderWordsTests
 
     [Theory]
     [InlineData("CMiX.Core.Tests", Core)]
+    [InlineData("CMiX.Foundation.Tests", Foundation)]
     [InlineData("CMiX.UI.Tests", "CMiX.UI")]
     [InlineData("CMiX.Studio.Avalonia.Tests", Studio)]
     [InlineData("CMiX.Studio.Avalonia.Tests/Views", Views)]

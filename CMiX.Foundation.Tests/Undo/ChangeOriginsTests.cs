@@ -4,7 +4,7 @@
 using CMiX.Foundation.Undo;
 using Xunit;
 
-namespace CMiX.Core.Tests.Undo;
+namespace CMiX.Foundation.Tests.Undo;
 
 public class ChangeOriginsTests
 {

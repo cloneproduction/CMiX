@@ -16,6 +16,7 @@
 
   <ItemGroup>
     <InternalsVisibleTo Include="CMiX.Core.Tests" />
+    <InternalsVisibleTo Include="CMiX.Foundation.Tests" />
   </ItemGroup>
 
 </Project>

@@ -10,7 +10,7 @@ internal static class SourceTree
 {
     private static readonly string[] Projects = ["CMiX.Studio.Avalonia", "CMiX.UI"];
     private static readonly string[] CSharpProjects = ["CMiX.Studio.Avalonia", "CMiX.UI", "CMiX.Core", "CMiX.Foundation"];
-    private static readonly string[] CSharpTestProjects = ["CMiX.Studio.Avalonia.Tests", "CMiX.UI.Tests", "CMiX.Core.Tests"];
+    private static readonly string[] CSharpTestProjects = ["CMiX.Studio.Avalonia.Tests", "CMiX.UI.Tests", "CMiX.Core.Tests", "CMiX.Foundation.Tests"];
 
     // The compiler writes the path of this file into the test assembly. The tests then find the source files
     // from any output folder, not only from a folder under the project.
@@ -32,7 +32,7 @@ internal static class SourceTree
     // Every C# file of the Studio, of CMiX.UI, of CMiX.Core and of CMiX.Foundation, without the build folders.
     public static IEnumerable<string> CSharpFiles() => FilesOf(CSharpProjects, "*.cs");
 
-    // Every C# file of CSharpFiles and of the three test projects, without the build folders.
+    // Every C# file of CSharpFiles and of the four test projects, without the build folders.
     public static IEnumerable<string> CSharpFilesWithTests() => FilesOf(CSharpProjects.Concat(CSharpTestProjects), "*.cs");
 
     private static IEnumerable<string> FilesOf(IEnumerable<string> projects, string pattern)

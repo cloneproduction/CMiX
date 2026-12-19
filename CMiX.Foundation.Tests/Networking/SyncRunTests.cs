@@ -8,7 +8,7 @@ using System.Threading.Tasks;
 using CMiX.Foundation.Networking;
 using Xunit;
 
-namespace CMiX.Core.Tests.Networking;
+namespace CMiX.Foundation.Tests.Networking;
 
 public class SyncRunTests
 {

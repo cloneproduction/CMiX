@@ -7,7 +7,7 @@ using System.Threading.Tasks;
 using CMiX.Foundation.Networking.Workers;
 using Xunit;
 
-namespace CMiX.Core.Tests.Networking.Workers;
+namespace CMiX.Foundation.Tests.Networking.Workers;
 
 public class WakeSignalTests
 {

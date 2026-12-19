@@ -7,7 +7,7 @@ using Xunit;
 
 namespace CMiX.Tests;
 
-// A test method is Method_Scenario_Result. The three test projects link this one file.
+// A test method is Method_Scenario_Result. The other test projects link this one file.
 public class TestNameTests
 {
     private static readonly Regex NameRule = new Regex("^[A-Z][A-Za-z0-9]*_[A-Z][A-Za-z0-9]*_[A-Z][A-Za-z0-9]*$");

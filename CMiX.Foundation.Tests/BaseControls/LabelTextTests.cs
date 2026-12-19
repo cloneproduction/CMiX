@@ -4,7 +4,7 @@
 using CMiX.Foundation.BaseControls;
 using Xunit;
 
-namespace CMiX.Core.Tests.BaseControls;
+namespace CMiX.Foundation.Tests.BaseControls;
 
 public class LabelTextTests
 {

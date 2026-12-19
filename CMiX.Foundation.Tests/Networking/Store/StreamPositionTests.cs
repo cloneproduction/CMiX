@@ -1,7 +1,7 @@
 using CMiX.Foundation.Networking.Store;
 using Xunit;
 
-namespace CMiX.Core.Tests.Networking.Store;
+namespace CMiX.Foundation.Tests.Networking.Store;
 
 public class StreamPositionTests
 {

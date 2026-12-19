@@ -4,7 +4,7 @@
 using CMiX.Foundation.Factories;
 using Xunit;
 
-namespace CMiX.Core.Tests.Factories;
+namespace CMiX.Foundation.Tests.Factories;
 
 public class UniqueNameRulesTests
 {
