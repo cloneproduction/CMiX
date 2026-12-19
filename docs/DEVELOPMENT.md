@@ -1721,8 +1721,8 @@ It is a window and not a popup, so the user can copy a value from another applic
   `Preferences` holds these three and the selected `PreferencesPage`. A change applies at once. There is no OK.
 - The rules of the window: `MainWindow` shows one `WindowPreferences` on `Preferences.OpenRequested`, or activates the
   open one. A button in a page never closes it. The close button of its title bar and Escape close it. A drag of the
-  title bar moves it. `WindowOwned` gives the title bar, the moves and the first and least size of the pages, `WindowOwnedWidth` and
-  `WindowOwnedHeight`. `WindowOwnedOpener` keeps one window open. `WindowNotices` uses the same two types.
+  title bar moves it. `WindowOwned` gives the title bar, the moves and the first size of the pages, `WindowOwnedWidth` and
+  `WindowOwnedHeight`. The window keeps it as its least size. `WindowOwnedOpener` keeps one window open. `WindowNotices` uses the same two types.
 - The look: the section strip is on `SurfaceWindowBrush`. The class `text` of `TabControlVertical` gives the page
   `SurfacePanelBrush`. Each page groups its settings in `ExpanderIndented` cards on `SurfaceCardBrush`.
 - The load rule of the Sync page: `SyncSetup.LoadConnectionOnce` loads the saved values at the first show of the page.

@@ -4,7 +4,7 @@
     xmlns:ui="https://github.com/cloneproduction/CMiX.UI"
     xmlns:Windows="clr-namespace:CMiX.Studio.Avalonia.Views.Windows">
 
-    <!-- A window that the main window owns: the title bar of the main window, then the content at its first and least size. -->
+    <!-- A window that the main window owns: the title bar of the main window, then the content at its first size. The window keeps it as its least size. -->
     <ControlTheme
         x:Key="{x:Type Windows:WindowOwned}"
         BasedOn="{StaticResource {x:Type Window}}"
@@ -50,8 +50,6 @@
                                     Name="PART_ContentPresenter"
                                     Width="{DynamicResource WindowOwnedWidth}"
                                     Height="{DynamicResource WindowOwnedHeight}"
-                                    MinWidth="{DynamicResource WindowOwnedWidth}"
-                                    MinHeight="{DynamicResource WindowOwnedHeight}"
                                     Content="{TemplateBinding Content}"
                                     ContentTemplate="{TemplateBinding ContentTemplate}" />
                             </Border>

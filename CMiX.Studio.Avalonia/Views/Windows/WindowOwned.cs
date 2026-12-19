@@ -62,6 +62,9 @@ public class WindowOwned : Window
     {
         base.OnOpened(e);
         SizeToContent = SizeToContent.Manual;
+        // The window never gets smaller than its first size.
+        MinWidth = ClientSize.Width;
+        MinHeight = ClientSize.Height;
         if (contentPresenter is null)
             return;
 

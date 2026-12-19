@@ -136,7 +136,18 @@ public class WindowOwnedTests : IDisposable
     }
 
     [AvaloniaFact]
-    public void Resize_AnOwnedWindowSmaller_KeepsTheLeastSize()
+    public void Open_AnOwnedWindow_KeepsItsFirstSizeAsItsLeastSize()
+    {
+        var window = Show(new Border());
+
+        Assert.True(window.ClientSize.Width > Token("WindowOwnedWidth"), "The window is not at its first size.");
+        Assert.True(window.ClientSize.Height > Token("WindowOwnedHeight"), "The window is not at its first size.");
+        Assert.Equal(window.ClientSize.Width, window.MinWidth);
+        Assert.Equal(window.ClientSize.Height, window.MinHeight);
+    }
+
+    [AvaloniaFact]
+    public void Resize_AnOwnedWindowSmaller_StopsAtItsLeastSize()
     {
         var content = new Border();
         var window = Show(content);
@@ -145,6 +156,8 @@ public class WindowOwnedTests : IDisposable
         window.Height = 200;
         TestServiceProviderFactory.Pump();
 
+        Assert.Equal(window.MinWidth, window.Bounds.Width);
+        Assert.Equal(window.MinHeight, window.Bounds.Height);
         Assert.Equal(Token("WindowOwnedWidth"), content.Bounds.Width);
         Assert.Equal(Token("WindowOwnedHeight"), content.Bounds.Height);
     }
