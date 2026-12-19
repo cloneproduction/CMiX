@@ -57,7 +57,6 @@ namespace CMiX.UI.Panels
 
         public static readonly DirectProperty<ExpanderIndented, Thickness> IndentationMarginProperty =
             AvaloniaProperty.RegisterDirect<ExpanderIndented, Thickness>(nameof(IndentationMargin), o => o.IndentationMargin);
-        private Thickness _indentationMargin;
         public Thickness IndentationMargin
         {
             get => _indentationMargin;
@@ -72,6 +71,7 @@ namespace CMiX.UI.Panels
         }
 
         private ToggleButton? _toggle;
+        private Thickness _indentationMargin;
 
         protected override void OnApplyTemplate(TemplateAppliedEventArgs e)
         {

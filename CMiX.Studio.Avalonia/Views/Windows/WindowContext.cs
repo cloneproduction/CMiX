@@ -17,6 +17,10 @@ namespace CMiX.Studio.Avalonia.Views.Windows
         public static readonly AttachedProperty<WindowContext?> ContextProperty =
             AvaloniaProperty.RegisterAttached<WindowContext, TopLevel, WindowContext?>("Context");
 
+        public static WindowContext? GetContext(TopLevel window) => window.GetValue(ContextProperty);
+
+        public static void SetContext(TopLevel window, WindowContext? context) => window.SetValue(ContextProperty, context);
+
         public WindowContext(PathDropRules pathDropRules, NoticeLog notices, ShortcutMap shortcuts,
                              PresetRepository presets)
         {
@@ -33,10 +37,6 @@ namespace CMiX.Studio.Avalonia.Views.Windows
         public ShortcutMap Shortcuts { get; }
 
         public PresetRepository Presets { get; }
-
-        public static WindowContext? GetContext(TopLevel window) => window.GetValue(ContextProperty);
-
-        public static void SetContext(TopLevel window, WindowContext? context) => window.SetValue(ContextProperty, context);
 
         // The context of the window of the control. Null when the control is not in a window with a context.
         public static WindowContext? Of(Control? control)

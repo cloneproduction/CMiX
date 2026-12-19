@@ -16,14 +16,14 @@ namespace CMiX.UI.Drag
         public static readonly AttachedProperty<string?> GroupProperty =
             AvaloniaProperty.RegisterAttached<ToggleButton, string?>("Group", typeof(ToggleDrag));
 
+        public static string? GetGroup(ToggleButton button) => button.GetValue(GroupProperty);
+
+        public static void SetGroup(ToggleButton button, string? value) => button.SetValue(GroupProperty, value);
+
         static ToggleDrag()
         {
             GroupProperty.Changed.AddClassHandler<ToggleButton>((button, e) =>
                 button.ClickMode = string.IsNullOrEmpty(e.NewValue as string) ? ClickMode.Release : ClickMode.Press);
         }
-
-        public static string? GetGroup(ToggleButton button) => button.GetValue(GroupProperty);
-
-        public static void SetGroup(ToggleButton button, string? value) => button.SetValue(GroupProperty, value);
     }
 }

@@ -15,6 +15,12 @@ namespace CMiX.UI.Areas.Splitting
         public static readonly StyledProperty<double> LineSizeProperty =
             AvaloniaProperty.Register<AreaSplitPreview, double>(nameof(LineSize));
 
+        public double LineSize
+        {
+            get => GetValue(LineSizeProperty);
+            set => SetValue(LineSizeProperty, value);
+        }
+
         private Rect area;
         private SplitDirection direction;
         private double position;
@@ -31,12 +37,6 @@ namespace CMiX.UI.Areas.Splitting
             Children.Add(Highlight);
             Children.Add(Line);
             IsVisible = false;
-        }
-
-        public double LineSize
-        {
-            get => GetValue(LineSizeProperty);
-            set => SetValue(LineSizeProperty, value);
         }
 
         internal Border Highlight { get; } = new();

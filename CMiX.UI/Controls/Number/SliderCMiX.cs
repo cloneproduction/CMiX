@@ -77,8 +77,6 @@ namespace CMiX.UI.Controls.Number
         public static readonly DirectProperty<SliderCMiX, CornerSide> FillCornersProperty =
             AvaloniaProperty.RegisterDirect<SliderCMiX, CornerSide>(nameof(FillCorners), slider => slider.FillCorners);
 
-        private CornerSide fillCorners = CornerSide.Start;
-
         // The corners of the fill: the start side, or every corner of the place when the rest of the field is narrower than the radius.
         public CornerSide FillCorners
         {
@@ -111,6 +109,7 @@ namespace CMiX.UI.Controls.Number
         private readonly ContextMenuGuard _contextMenuGuard;
         private readonly ValueEdit _edit;
         private readonly ValuePress _press;
+        private CornerSide fillCorners = CornerSide.Start;
 
         public SliderCMiX()
         {

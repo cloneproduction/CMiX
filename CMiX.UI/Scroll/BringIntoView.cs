@@ -14,14 +14,14 @@ namespace CMiX.UI.Scroll
         public static readonly AttachedProperty<bool> WhenProperty =
             AvaloniaProperty.RegisterAttached<Control, bool>("When", typeof(BringIntoView));
 
+        public static bool GetWhen(Control control) => control.GetValue(WhenProperty);
+
+        public static void SetWhen(Control control, bool value) => control.SetValue(WhenProperty, value);
+
         static BringIntoView()
         {
             WhenProperty.Changed.AddClassHandler<Control>(OnWhenChanged);
         }
-
-        public static bool GetWhen(Control control) => control.GetValue(WhenProperty);
-
-        public static void SetWhen(Control control, bool value) => control.SetValue(WhenProperty, value);
 
         private static void OnWhenChanged(Control control, AvaloniaPropertyChangedEventArgs e)
         {

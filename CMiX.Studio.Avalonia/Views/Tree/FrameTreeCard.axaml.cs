@@ -17,15 +17,15 @@ namespace CMiX.Studio.Avalonia.Views.Tree
         public static readonly StyledProperty<TreePlace?> PlaceProperty =
             AvaloniaProperty.Register<FrameTreeCard, TreePlace?>(nameof(Place));
 
-        public FrameTreeCard()
-        {
-            InitializeComponent();
-        }
-
         public TreePlace? Place
         {
             get => GetValue(PlaceProperty);
             set => SetValue(PlaceProperty, value);
+        }
+
+        public FrameTreeCard()
+        {
+            InitializeComponent();
         }
 
         internal Border Surface => surface;
