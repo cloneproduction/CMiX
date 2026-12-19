@@ -273,7 +273,7 @@ A preset is a set of settings of one filter. The user picks it in the preset lis
 of the card. A pick changes the live filter in place: the engine keeps
 the filter, so the output does not blink.
 
-A filter loads a model in two ways. `TextureFilterBase` holds both, and `ModelMapper`
+A filter loads a model in two ways. `TextureShaderBase` holds both, and `ModelMapper`
 finds the values.
 
 - `FromModel` loads every part of a new instance: the ID, the name, the
@@ -288,6 +288,7 @@ The rules of an apply:
   are not applied.
 - `ControlCloner.CloneForLive` gives the preset the modulator assignments of the
   live filter.
+- `PresetRules.KeptByPreset` names the parts that an apply keeps. `ModelMapper.LoadPartsExcept` loads the others.
 - `PresetApplier.ApplyPreset` puts the apply into one `TransactionManager.Begin()`, so
   one undo gives the filter back and one message goes out. The preset name is a value of
   the filter and goes last, after the values.
