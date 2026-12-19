@@ -1,0 +1,43 @@
+<UserControl
+    x:Class="CMiX.Studio.Avalonia.Views.Notices.ListNotices"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:ui="https://github.com/cloneproduction/CMiX.UI"
+    xmlns:notices="clr-namespace:CMiX.Studio.Avalonia.Notices"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    d:DesignWidth="400"
+    x:DataType="notices:NoticeLog"
+    x:CompileBindings="True">
+
+    <!-- The log of the notices of the session, the newest at the bottom. Each row shows the full text and copies it. -->
+    <ScrollViewer x:Name="scrollNotices" Theme="{DynamicResource ScrollViewerOverlayVertical}">
+        <ItemsControl x:Name="rows" ItemsSource="{Binding All}">
+            <ItemsControl.ItemsPanel>
+                <ItemsPanelTemplate>
+                    <StackPanel Spacing="{DynamicResource SpacingItem}" />
+                </ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="notices:Notice">
+                    <Border Padding="{DynamicResource PaddingTight}">
+                        <ui:DockPanelContent
+                            Classes.level-error="{Binding Level, Converter={x:Static ObjectConverters.Equal}, ConverterParameter={x:Static notices:NoticeLevel.Error}}"
+                            Classes.level-warning="{Binding Level, Converter={x:Static ObjectConverters.Equal}, ConverterParameter={x:Static notices:NoticeLevel.Warning}}">
+                            <ui:AppIcon Classes="level" VerticalAlignment="Top" IconKey="{Binding Level}" />
+                            <ui:StackPanelIcons DockPanel.Dock="Right" VerticalAlignment="Top">
+                                <ui:ButtonIcon Click="OnCopyClick" IconKey="Copy" />
+                            </ui:StackPanelIcons>
+                            <TextBlock
+                                DockPanel.Dock="Right"
+                                VerticalAlignment="Top"
+                                IsVisible="{Binding Count, Converter={StaticResource CountToBool}}"
+                                Text="{Binding Count, StringFormat='× {0}'}" />
+                            <TextBlock VerticalAlignment="Top" Text="{Binding Text}" TextWrapping="Wrap" />
+                        </ui:DockPanelContent>
+                    </Border>
+                </DataTemplate>
+            </ItemsControl.ItemTemplate>
+        </ItemsControl>
+    </ScrollViewer>
+
+</UserControl>

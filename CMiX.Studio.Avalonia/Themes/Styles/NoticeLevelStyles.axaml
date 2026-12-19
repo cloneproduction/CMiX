@@ -1,0 +1,27 @@
+<Styles
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:ui="https://github.com/cloneproduction/CMiX.UI">
+
+    <!-- The colors of the level of a notice. A container sets the class level-error or level-warning. An Info sets no class and keeps the color of the text. -->
+
+    <!-- An icon that is a direct child of the container has the color of the level, on no box. -->
+    <Style Selector=".level-error > ui|AppIcon.level">
+        <Setter Property="Foreground" Value="{DynamicResource StatusDangerBrush}" />
+    </Style>
+    <Style Selector=".level-warning > ui|AppIcon.level">
+        <Setter Property="Foreground" Value="{DynamicResource StatusWarningBrush}" />
+    </Style>
+
+    <!-- A box of the level is painted in the color of the level, and the icon on it is in the active foreground. -->
+    <Style Selector=".level-error ui|BorderPositioned.level">
+        <Setter Property="Background" Value="{DynamicResource StatusDangerBrush}" />
+    </Style>
+    <Style Selector=".level-warning ui|BorderPositioned.level">
+        <Setter Property="Background" Value="{DynamicResource StatusWarningBrush}" />
+    </Style>
+    <Style Selector=".level-error ui|BorderPositioned.level > ui|AppIcon.level, .level-warning ui|BorderPositioned.level > ui|AppIcon.level">
+        <Setter Property="Foreground" Value="{DynamicResource ActiveForegroundBrush}" />
+    </Style>
+
+</Styles>
