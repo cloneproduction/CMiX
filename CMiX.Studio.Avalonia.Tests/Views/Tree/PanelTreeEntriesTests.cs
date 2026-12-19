@@ -291,7 +291,7 @@ public class PanelTreeEntriesTests : IDisposable
         screen.Close();
 
         Assert.Same(Visual.RenderTransformProperty, transition.Property);
-        Assert.Equal(TimeSpan.FromMilliseconds(160), transition.Duration);
+        Assert.Equal(TimeSpan.FromMilliseconds(120), transition.Duration);
         Assert.True(top < before);
         Assert.True(shown > top);
     }
