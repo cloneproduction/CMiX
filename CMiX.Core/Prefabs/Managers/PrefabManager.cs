@@ -83,7 +83,7 @@ public partial class PrefabManager : ReceivableControl, IControl, IDisposable
         set => ManagerData.ID = value;
     }
 
-    public CollectionManager Collection { get; set; }
+    public CollectionManager Collection { get; }
 
     [ObservableProperty]
     private bool isExpanded = true;
