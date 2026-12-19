@@ -37,6 +37,7 @@ using CMiX.UI.Panels;
 using CMiX.UI.Popups.Input;
 using CMiX.UI.Popups.Placement;
 using CMiX.UI.Positioning;
+using CMiX.UI.Tests.Support;
 using CMiX.UI.Wheel;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
@@ -750,10 +751,13 @@ public class CornerPixelTests
         window.Show();
         Dispatcher.UIThread.RunJobs();
         combo.IsDropDownOpen = true;
-        Dispatcher.UIThread.RunJobs();
+        PopupFade.Wait();
 
         var frame = (Control)combo.GetVisualDescendants().OfType<Popup>().First(popup => popup.Name == "PART_Popup").Child!;
         Assert.Equal(expectedSide, PopupAnchoring.GetJoinedSide(frame));
+        // The test measures the shape of the corners only. PopupSurfaceTests proves the shadow.
+        frame.GetVisualDescendants().OfType<Border>().First(border => border.Name == "PART_Surface").BoxShadow = default;
+        Dispatcher.UIThread.RunJobs();
         var box = MeasureIn(window, combo, []);
         var list = MeasureIn(TopLevel.GetTopLevel(frame)!, frame, []);
         window.Close();

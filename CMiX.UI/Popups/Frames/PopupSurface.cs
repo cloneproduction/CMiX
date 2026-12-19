@@ -64,4 +64,17 @@ public class PopupSurface : ContentControl
         base.OnApplyTemplate(e);
         Card = e.NameScope.Find<Control>("PART_Surface");
     }
+
+    // The theme fades the surface in when :shown starts: on each open of the popup.
+    protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
+    {
+        base.OnAttachedToVisualTree(e);
+        PseudoClasses.Set(":shown", true);
+    }
+
+    protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
+    {
+        base.OnDetachedFromVisualTree(e);
+        PseudoClasses.Set(":shown", false);
+    }
 }

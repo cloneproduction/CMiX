@@ -12,4 +12,7 @@
         OffsetY="1"
         Opacity="{DynamicResource OpacityTextShadow}" />
 
+    <!-- The shadow of a popup: Shade at OpacityShadow, 2 down and a blur of 6, so it stays inside ShadowMargin (8) on every side. -->
+    <BoxShadows x:Key="ShadowPopup">0 2 6 0 #80000000</BoxShadows>
+
 </ResourceDictionary>

@@ -3,7 +3,7 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:ui="https://github.com/cloneproduction/CMiX.UI">
 
-    <!-- The one surface of a popup: an outline and no shadow. The outer padding is the room around the fill, for the tip of a card. -->
+    <!-- The one surface of a popup: an outline and a shadow. The outer padding is the room around the fill, for the shadow and the tip of a card. -->
     <ControlTheme x:Key="{x:Type ui:PopupSurface}" TargetType="ui:PopupSurface">
         <Setter Property="Background" Value="{DynamicResource SurfacePopupBrush}" />
         <Setter Property="BorderBrush" Value="{DynamicResource OutlinePopupBrush}" />
@@ -23,6 +23,7 @@
                             Background="{TemplateBinding Background}"
                             BorderBrush="{TemplateBinding BorderBrush}"
                             BorderThickness="{TemplateBinding BorderThickness}"
+                            BoxShadow="{DynamicResource ShadowPopup}"
                             Padding="{TemplateBinding Padding}">
                             <DockPanel VerticalSpacing="{DynamicResource SpacingItem}">
                                 <!-- The title row and its line have the look of the title row and of a line of a context menu. -->
@@ -56,6 +57,20 @@
                 </Border>
             </ControlTemplate>
         </Setter>
+
+        <!-- The popup fades in each time it opens: the surface enters the visual tree and gets :shown. -->
+        <Style Selector="^:shown">
+            <Style.Animations>
+                <Animation Duration="{x:Static ui:ThemeMotion.Duration}" Easing="CubicEaseOut" FillMode="Forward">
+                    <KeyFrame Cue="0%">
+                        <Setter Property="Opacity" Value="0" />
+                    </KeyFrame>
+                    <KeyFrame Cue="100%">
+                        <Setter Property="Opacity" Value="1" />
+                    </KeyFrame>
+                </Animation>
+            </Style.Animations>
+        </Style>
     </ControlTheme>
 
 </ResourceDictionary>
