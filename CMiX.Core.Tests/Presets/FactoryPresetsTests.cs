@@ -469,8 +469,8 @@ public class FactoryPresetsTests
         var noise = (DitherModel)DitherPresets.All().Single(p => p.Name == "Noise Dithering").Model;
 
         Assert.Equal(256f, noise.Levels.Value.Value);
-        Assert.Equal(1f, noise.Dither.Value.Value);
-        Assert.Equal(1f, noise.DitherNoise.Value.Value);
+        Assert.Equal(1f, noise.Amount.Value.Value);
+        Assert.Equal(1f, noise.Noise.Value.Value);
     }
 
     [Fact]

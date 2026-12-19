@@ -13,7 +13,6 @@ public class ModelNamesTests
     {
         "AssetManagerModel.AssetPaths",
         "DiffuseTextureModel.TextureFilterManager",
-        "DitherModel.Dither",
     };
 
     private static IEnumerable<(Type Control, Type Model)> Pairs() =>

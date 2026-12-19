@@ -12,16 +12,16 @@ namespace CMiX.Core.Tests.Texturing.Filters;
 public class DitherTests
 {
     [Fact]
-    public void ApplyFrom_TheQuantizePreset_SetsTheDitherValueAndTheLevels()
+    public void ApplyFrom_TheQuantizePreset_SetsTheAmountAndTheLevels()
     {
         var factory = TestServiceProviderFactory.Create().GetRequiredService<ControlFactory>();
         var live = (Dither)factory.Create(typeof(Dither));
-        live.DitherAmount.Value = 1f;
+        live.Amount.Value = 1f;
         var preset = DitherPresets.All().Single(p => p.Name == "Quantize");
 
         live.ApplyFrom(ControlCloner.CloneForLive(preset.Model, live.ToModel()));
 
-        Assert.Equal(0f, live.DitherAmount.Value);
+        Assert.Equal(0f, live.Amount.Value);
         Assert.Equal(11f, live.Levels.Value);
     }
 }

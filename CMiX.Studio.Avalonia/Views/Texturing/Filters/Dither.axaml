@@ -24,13 +24,13 @@
 
             <Modulation:DragValueModulatable
                 Caption="{Binding Label}"
-                DataContext="{Binding DitherAmount}"
+                DataContext="{Binding Amount}"
                 Maximum="1"
                 Minimum="0" />
 
             <Modulation:DragValueModulatable
                 Caption="{Binding Label}"
-                DataContext="{Binding DitherNoise}"
+                DataContext="{Binding Noise}"
                 Maximum="1"
                 Minimum="0" />
 

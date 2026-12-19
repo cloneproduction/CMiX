@@ -3,54 +3,31 @@
 
 using CMiX.Core.Factories;
 using CMiX.Core.Modulation;
-using CMiX.Core.Persistence;
 
 namespace CMiX.Core.Texturing.Filters;
 
 [FilterCategory(FilterCategory.Color)]
-public class Dither : TextureFilterBase, IHasParts
+public class Dither : TextureFilterBase
 {
     public Dither(PartFactory parts) : base(parts)
     {
         Levels = parts.Modulatable<float>().Labeled(nameof(Levels));
         Bias = parts.Modulatable<float>().Labeled(nameof(Bias));
-        DitherAmount = parts.Modulatable<float>().Labeled(nameof(DitherAmount));
-        DitherNoise = parts.Modulatable<float>().Labeled(nameof(DitherNoise));
+        Amount = parts.Modulatable<float>().Labeled(nameof(Amount));
+        Noise = parts.Modulatable<float>().Labeled(nameof(Noise));
         Offset = parts.Make<ModulatableVector2>().Labeled(nameof(Offset));
         Size = parts.Modulatable<float>().Labeled(nameof(Size));
         Softness = parts.Modulatable<float>().Labeled(nameof(Softness));
 
         // The order of the shader pins.
-        Bindables = [Levels, Bias, DitherAmount, DitherNoise, Size, Softness, Offset.X, Offset.Y];
+        Bindables = [Levels, Bias, Amount, Noise, Size, Softness, Offset.X, Offset.Y];
     }
 
     public ModulatableValue<float> Levels { get; }
     public ModulatableValue<float> Bias { get; }
-    // The pin Dither has the name of the type, so the property carries one more word.
-    public ModulatableValue<float> DitherAmount { get; }
-    public ModulatableValue<float> DitherNoise { get; }
+    public ModulatableValue<float> Amount { get; }
+    public ModulatableValue<float> Noise { get; }
     public ModulatableValue<float> Softness { get; }
     public ModulatableVector2 Offset { get; }
     public ModulatableValue<float> Size { get; }
-
-    IEnumerable<ControlPart> IHasParts.Parts => [new ControlPart(nameof(DitherModel.Dither), DitherAmount)];
-
-    public override IControlModel ToModel() => (DitherModel)base.ToModel() with
-    {
-        Dither = (ModulatableValueModel<float>)DitherAmount.ToModel()
-    };
-
-    public override void FromModel(IControlModel model)
-    {
-        base.FromModel(model);
-        LoadDither(model);
-    }
-
-    public override void ApplyFrom(IControlModel model)
-    {
-        base.ApplyFrom(model);
-        LoadDither(model);
-    }
-
-    private void LoadDither(IControlModel model) => DitherAmount.FromModel(((DitherModel)model).Dither);
 }

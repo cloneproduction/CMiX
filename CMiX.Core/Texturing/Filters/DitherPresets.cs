@@ -19,15 +19,15 @@ public static class DitherPresets
         }),
         Preset.Named("Quantize", new DitherModel
         {
-            Levels = Of(11f), Dither = Of(0f),
+            Levels = Of(11f), Amount = Of(0f),
         }),
         Preset.Named("Posterize", new DitherModel
         {
-            Levels = Of(5f), Dither = Of(0f), Softness = Of(0.1f),
+            Levels = Of(5f), Amount = Of(0f), Softness = Of(0.1f),
         }),
         Preset.Named("Noise Dithering", new DitherModel
         {
-            Levels = Of(256f), DitherNoise = Of(1f),
+            Levels = Of(256f), Noise = Of(1f),
         }),
     ];
 }

@@ -14,8 +14,8 @@ public record DitherModel : TextureFilterModel
 {
     public ModulatableValueModel<float> Levels { get; set; } = ModulatableValueModel<float>.Of(2.0f);
     public ModulatableValueModel<float> Bias { get; set; } = ModulatableValueModel<float>.Of(0.5f);
-    public ModulatableValueModel<float> Dither { get; set; } = ModulatableValueModel<float>.Of(1.0f);
-    public ModulatableValueModel<float> DitherNoise { get; set; } = ModulatableValueModel<float>.Of(0.0f);
+    public ModulatableValueModel<float> Amount { get; set; } = ModulatableValueModel<float>.Of(1.0f);
+    public ModulatableValueModel<float> Noise { get; set; } = ModulatableValueModel<float>.Of(0.0f);
     public ModulatableVector2Model Offset { get; set; } = ModulatableVector2Model.Of(0.0f, 0.0f);
     public ModulatableValueModel<float> Size { get; set; } = ModulatableValueModel<float>.Of(1.0f);
     public ModulatableValueModel<float> Softness { get; set; } = ModulatableValueModel<float>.Of(0.0f);

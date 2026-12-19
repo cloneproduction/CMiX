@@ -139,7 +139,7 @@ public class ModulatedReadOnlyTests : IDisposable
     {
         var (dither, view) = Show<Dither, CMiX.Studio.Avalonia.Views.Dither>();
 
-        foreach (var bindable in new[] { dither.Levels, dither.Bias, dither.DitherAmount, dither.DitherNoise, dither.Size, dither.Softness })
+        foreach (var bindable in new[] { dither.Levels, dither.Bias, dither.Amount, dither.Noise, dither.Size, dither.Softness })
         {
             var floatValue = Find<DragValueModulatable>(view, bindable);
             var dragValue = Find<DragValue>(floatValue, bindable);
