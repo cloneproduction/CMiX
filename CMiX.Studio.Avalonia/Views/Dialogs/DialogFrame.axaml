@@ -5,13 +5,15 @@
     xmlns:ui="https://github.com/cloneproduction/CMiX.UI">
 
     <!-- The frame of the menus and the flyouts: the same panel color and the same window shadow. -->
-    <ui:PopupFrame PanelMinWidth="{DynamicResource DialogMinWidth}">
+    <ui:PopupFrame x:Name="popupFrame" PanelMinWidth="{DynamicResource DialogMinWidth}">
 
         <StackPanel Spacing="{DynamicResource SpacingMD}">
 
-            <DockPanel HorizontalSpacing="{DynamicResource SpacingIcon}">
+            <!-- A class of a notice level on this row colors the icon (see NoticeLevelStyles.axaml). -->
+            <DockPanel x:Name="messageRow" HorizontalSpacing="{DynamicResource SpacingIcon}">
                 <ui:AppIcon
                     x:Name="icon"
+                    Classes="level"
                     VerticalAlignment="Top"
                     DockPanel.Dock="Left" />
                 <StackPanel x:Name="linePanel" VerticalAlignment="Center" Spacing="{DynamicResource SpacingSM}" />

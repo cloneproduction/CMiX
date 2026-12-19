@@ -3,6 +3,7 @@
 
 using Avalonia.Controls;
 using Avalonia.Layout;
+using CMiX.UI.Popups.Frames;
 
 namespace CMiX.Studio.Avalonia.Views.Dialogs;
 
@@ -19,6 +20,16 @@ public partial class DialogFrame : UserControl
         get => icon.IconKey;
         set => icon.IconKey = value;
     }
+
+    // The title row of the frame. No title, no title row.
+    public string? Title
+    {
+        get => PopupTitle.GetText(popupFrame);
+        set => PopupTitle.SetText(popupFrame, value);
+    }
+
+    // The classes of the row of the icon and the lines. A class of a notice level colors the icon.
+    public Classes MessageRowClasses => messageRow.Classes;
 
     // The lines of text beside the icon, from top to bottom.
     public global::Avalonia.Controls.Controls Lines => linePanel.Children;

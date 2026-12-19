@@ -4,10 +4,21 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:ui="https://github.com/cloneproduction/CMiX.UI"
     xmlns:notices="clr-namespace:CMiX.Studio.Avalonia.Notices"
+    xmlns:Dialogs="clr-namespace:CMiX.Studio.Avalonia.Views.Dialogs"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     d:DesignWidth="600"
     x:DataType="notices:NoticeLog"
     x:CompileBindings="True">
+
+    <!-- The error of a user action, in the middle of the window. A press outside or Escape closes it. -->
+    <FlyoutBase.AttachedFlyout>
+        <Flyout
+            FlyoutPresenterTheme="{StaticResource FlyoutPresenterCard}"
+            ui:PopupAnchoring.Place="CenterOfWindow"
+            ui:PopupClose.ClosesOnPointerAway="False">
+            <Dialogs:DialogError x:Name="dialogError" />
+        </Flyout>
+    </FlyoutBase.AttachedFlyout>
 
     <!-- The notice of the footer of the main window, after the key hints. It shows the latest notice, and nothing when there is none. -->
     <Panel Height="{DynamicResource ControlHeightMD}" MaxWidth="{DynamicResource NoticeMaxWidth}">

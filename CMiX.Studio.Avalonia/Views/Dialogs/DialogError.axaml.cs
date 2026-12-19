@@ -1,0 +1,22 @@
+// SPDX-FileCopyrightText: 2017-2026 CloneProduction Shanghai Company Limited and CMiX contributors
+// SPDX-License-Identifier: LGPL-3.0-or-later
+
+using Avalonia.Controls;
+
+namespace CMiX.Studio.Avalonia.Views.Dialogs;
+
+// The error of a user action: the title Error, the error icon and the full text. No button: it closes as every popup.
+public partial class DialogError : UserControl
+{
+    public DialogError()
+    {
+        InitializeComponent();
+        frame.MessageRowClasses.Add("level-error");
+    }
+
+    public string? Text
+    {
+        get => messageText.Text;
+        set => messageText.Text = value;
+    }
+}

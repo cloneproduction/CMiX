@@ -120,6 +120,17 @@ public class DialogAboutTests : IDisposable
     }
 
     [AvaloniaFact]
+    public void Show_NoTitle_ShowsNoTitleRow()
+    {
+        var (_, flyout, dialog) = ShowAbout();
+
+        Assert.Null(dialog.GetVisualDescendants().OfType<DialogFrame>().Single().Title);
+        Assert.DoesNotContain(dialog.GetVisualDescendants().OfType<Control>(), part => part.Name == "PART_Title" && part.IsEffectivelyVisible);
+        flyout.Hide();
+        TestServiceProviderFactory.Pump();
+    }
+
+    [AvaloniaFact]
     public void Drag_AnAboutWithNoTitle_MovesNothing()
     {
         var (window, flyout, dialog) = ShowAbout();
