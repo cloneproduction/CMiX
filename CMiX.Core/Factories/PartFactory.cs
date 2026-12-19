@@ -2,7 +2,6 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 using CMiX.Core.BaseControls;
-using CMiX.Core.Modulation;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace CMiX.Core.Factories;
@@ -19,9 +18,5 @@ public sealed class PartFactory
 
     public GenericValue<T> Value<T>() => Make<GenericValue<T>>();
 
-    public ModulatableValue<T> Modulatable<T>() => Make<ModulatableValue<T>>();
-
-    public T Make<T>() where T : IControl => _services.GetRequiredService<T>();
-
-    public ModulatorHost MakeModulators() => _services.GetRequiredService<ModulatorHost>();
+    public T Make<T>() where T : class => _services.GetRequiredService<T>();
 }
