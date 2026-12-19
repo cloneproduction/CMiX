@@ -6,7 +6,6 @@ using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
 using CMiX.Core.Factories;
 using CMiX.Core.Persistence;
-using CMiX.Core.Prefabs;
 using CMiX.Core.Prefabs.Managers;
 using CMiX.Core.Texturing;
 
@@ -26,10 +25,8 @@ public static class PresetComparer
     private static string TextOf(IControlModel model)
     {
         var root = JsonSerializer.SerializeToNode(model, typeof(IControlModel), ProjectSerializer.Options)!.AsObject();
-        root.Remove(nameof(ItemModel.Name));
-        root.Remove(nameof(ItemModel.Hidden));
-        root.Remove(nameof(ItemModel.Solo));
-        root.Remove(nameof(TextureShaderModel.PresetName));
+        foreach (var key in PresetRules.KeptByPreset)
+            root.Remove(key);
         root.Remove(nameof(TextureShaderModel.ModulatorManager));
         RemoveState(root);
 
