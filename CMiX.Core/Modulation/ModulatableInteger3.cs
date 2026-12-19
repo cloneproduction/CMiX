@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2017-2026 CloneProduction Shanghai Company Limited and CMiX contributors
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
+using CMiX.Core.BaseControls;
 using CMiX.Core.Factories;
 
 namespace CMiX.Core.Modulation;
@@ -23,7 +24,7 @@ public class ModulatableInteger3
     // Labels the vector with the name, and the parts with Name X, Name Y, Name Z.
     public ModulatableInteger3 Labeled(string name)
     {
-        Label = LabelText.OfParts(name, X, Y, Z);
+        Label = LabelText.OfParts(name, X.ValueSource, Y.ValueSource, Z.ValueSource);
         return this;
     }
 

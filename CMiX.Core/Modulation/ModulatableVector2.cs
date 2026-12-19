@@ -22,7 +22,7 @@ public class ModulatableVector2 : ControlBase
     // Labels the vector with the name, and the parts with Name X, Name Y.
     public ModulatableVector2 Labeled(string name)
     {
-        Label = LabelText.OfParts(name, X, Y);
+        Label = LabelText.OfParts(name, X.ValueSource, Y.ValueSource);
         return this;
     }
 }

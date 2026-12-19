@@ -26,7 +26,7 @@ public class ModulatableVector4 : ControlBase
     // Labels the vector with the name, and the parts with Name X, Name Y, Name Z, Name W.
     public ModulatableVector4 Labeled(string name)
     {
-        Label = LabelText.OfParts(name, X, Y, Z, W);
+        Label = LabelText.OfParts(name, X.ValueSource, Y.ValueSource, Z.ValueSource, W.ValueSource);
         return this;
     }
 }
