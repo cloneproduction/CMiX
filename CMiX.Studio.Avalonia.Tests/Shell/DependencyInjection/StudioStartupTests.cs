@@ -12,7 +12,7 @@ using CMiX.Studio.Avalonia.Shell.Persistence;
 using CMiX.Studio.Avalonia.Shell.Settings;
 using CMiX.Studio.Avalonia.Shell.Windows;
 using CMiX.Studio.Avalonia.Tests.Support;
-using CMiX.Studio.Avalonia.Views.Windows;
+using CMiX.Studio.Avalonia.Views.Shell.Windows;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 

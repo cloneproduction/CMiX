@@ -26,7 +26,7 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Shell.Keyboard;
 // last focused control. The panels are in the reading order of the area tree, and a press in a panel gives it the focus.
 public class PanelFocusCycleTests : IDisposable
 {
-    private sealed record Scene(CMiX.Studio.Avalonia.Views.Windows.MainWindow Window, Main ViewModel, PanelSide Left, PanelSide Right)
+    private sealed record Scene(CMiX.Studio.Avalonia.Views.Shell.Windows.MainWindow Window, Main ViewModel, PanelSide Left, PanelSide Right)
     {
         public ProjectTree Tree => ViewModel.ProjectTree;
         public PanelProjectTree View => Left.GetVisualDescendants().OfType<PanelProjectTree>().Single();

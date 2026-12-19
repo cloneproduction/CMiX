@@ -11,13 +11,13 @@ using CMiX.Studio.Avalonia.Shell.Persistence;
 using CMiX.Studio.Avalonia.Shell.Settings;
 using CMiX.Studio.Avalonia.Tests.Support;
 using CMiX.Studio.Avalonia.Views.Shell.Dialogs;
-using CMiX.Studio.Avalonia.Views.Windows;
+using CMiX.Studio.Avalonia.Views.Shell.Windows;
 using CMiX.UI.Controls.Buttons;
 using CMiX.UI.Controls.Parts;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 
-namespace CMiX.Studio.Avalonia.Tests.Views.Windows;
+namespace CMiX.Studio.Avalonia.Tests.Views.Shell.Windows;
 
 // The Preferences window: a title bar with the icon Settings, the text Preferences and a Close button, and the pages of Preferences.
 public class WindowPreferencesTests : IDisposable

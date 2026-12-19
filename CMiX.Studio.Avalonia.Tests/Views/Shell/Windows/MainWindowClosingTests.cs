@@ -14,7 +14,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 using Composition = CMiX.Core.Compositing.Composition;
 
-namespace CMiX.Studio.Avalonia.Tests.Views.Windows;
+namespace CMiX.Studio.Avalonia.Tests.Views.Shell.Windows;
 
 // The cross button, Alt+F4 and the close command all close the window. With unsaved changes the user is asked first.
 // The New and the Open commands ask in the same way.
@@ -24,9 +24,9 @@ public class MainWindowClosingTests : IDisposable
 
     public void Dispose() => windows.Dispose();
 
-    private static Task<bool> ClosesWithin(CMiX.Studio.Avalonia.Views.Windows.MainWindow window, TimeSpan time) => ClosesWithin(window, window.Close, time);
+    private static Task<bool> ClosesWithin(CMiX.Studio.Avalonia.Views.Shell.Windows.MainWindow window, TimeSpan time) => ClosesWithin(window, window.Close, time);
 
-    private static async Task<bool> ClosesWithin(CMiX.Studio.Avalonia.Views.Windows.MainWindow window, Action close, TimeSpan time)
+    private static async Task<bool> ClosesWithin(CMiX.Studio.Avalonia.Views.Shell.Windows.MainWindow window, Action close, TimeSpan time)
     {
         var closed = false;
         window.Closed += (_, _) => closed = true;
@@ -42,7 +42,7 @@ public class MainWindowClosingTests : IDisposable
         return closed;
     }
 
-    private (CMiX.Studio.Avalonia.Views.Windows.MainWindow Window, FakeUnsavedChangesPrompt Prompt, CMiX.Studio.Avalonia.Shell.Windows.Main ViewModel) ShowWithChanges(UnsavedChangesChoice answer)
+    private (CMiX.Studio.Avalonia.Views.Shell.Windows.MainWindow Window, FakeUnsavedChangesPrompt Prompt, CMiX.Studio.Avalonia.Shell.Windows.Main ViewModel) ShowWithChanges(UnsavedChangesChoice answer)
     {
         var (provider, window, viewModel) = windows.ShowMainWindow();
         var prompt = provider.GetRequiredService<FakeUnsavedChangesPrompt>();

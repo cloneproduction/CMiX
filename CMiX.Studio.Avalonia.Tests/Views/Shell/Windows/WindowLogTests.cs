@@ -12,11 +12,11 @@ using Avalonia.VisualTree;
 using CMiX.Studio.Avalonia.Shell.Windows;
 using CMiX.Studio.Avalonia.Tests.Support;
 using CMiX.Studio.Avalonia.Views.Shell.Logs;
-using CMiX.Studio.Avalonia.Views.Windows;
+using CMiX.Studio.Avalonia.Views.Shell.Windows;
 using CMiX.UI.Areas;
 using Xunit;
 
-namespace CMiX.Studio.Avalonia.Tests.Views.Windows;
+namespace CMiX.Studio.Avalonia.Tests.Views.Shell.Windows;
 
 // A click on the entry of the footer opens the Log window: one window, owned by the main window, that a press outside keeps open.
 public class WindowLogTests : IDisposable

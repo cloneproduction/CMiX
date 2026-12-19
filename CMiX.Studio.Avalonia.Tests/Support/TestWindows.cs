@@ -64,13 +64,13 @@ internal sealed class TestWindows : IDisposable
     }
 
     // The Preferences window that a window owns, or null when it is not open.
-    public static CMiX.Studio.Avalonia.Views.Windows.WindowPreferences? PreferencesOf(Window window) =>
-        window.OwnedWindows.OfType<CMiX.Studio.Avalonia.Views.Windows.WindowPreferences>().SingleOrDefault();
+    public static CMiX.Studio.Avalonia.Views.Shell.Windows.WindowPreferences? PreferencesOf(Window window) =>
+        window.OwnedWindows.OfType<CMiX.Studio.Avalonia.Views.Shell.Windows.WindowPreferences>().SingleOrDefault();
 
-    public (IServiceProvider Provider, CMiX.Studio.Avalonia.Views.Windows.MainWindow Window, Main ViewModel) ShowMainWindow() =>
+    public (IServiceProvider Provider, CMiX.Studio.Avalonia.Views.Shell.Windows.MainWindow Window, Main ViewModel) ShowMainWindow() =>
         ShowMainWindow(_ => { });
 
-    public (IServiceProvider Provider, CMiX.Studio.Avalonia.Views.Windows.MainWindow Window, Main ViewModel) ShowMainWindow(Action<IServiceCollection> replace)
+    public (IServiceProvider Provider, CMiX.Studio.Avalonia.Views.Shell.Windows.MainWindow Window, Main ViewModel) ShowMainWindow(Action<IServiceCollection> replace)
     {
         var shown = TestServiceProviderFactory.ShowMainWindow(replace);
         // The main window does not close while the project has unsaved changes.

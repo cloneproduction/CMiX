@@ -1,9 +1,9 @@
 using Avalonia;
 using CMiX.Studio.Avalonia.Views;
-using CMiX.Studio.Avalonia.Views.Windows;
+using CMiX.Studio.Avalonia.Views.Shell.Windows;
 using Xunit;
 
-namespace CMiX.Studio.Avalonia.Tests.Views.Windows;
+namespace CMiX.Studio.Avalonia.Tests.Views.Shell.Windows;
 
 // The main window opens on the right edge of the screen, as high as the working area.
 public class WindowDockTests

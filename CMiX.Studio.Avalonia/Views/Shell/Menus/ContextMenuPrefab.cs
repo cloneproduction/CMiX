@@ -11,7 +11,7 @@ using CMiX.Core.Prefabs;
 using CMiX.Core.Prefabs.Managers;
 using CMiX.Studio.Avalonia.Prefabs;
 using CMiX.Studio.Avalonia.Shell.Settings.Shortcuts;
-using CMiX.Studio.Avalonia.Views.Windows;
+using CMiX.Studio.Avalonia.Views.Shell.Windows;
 using CMiX.UI.Controls.Collection;
 using CMiX.UI.Controls.Texts;
 using CMiX.UI.Menus;

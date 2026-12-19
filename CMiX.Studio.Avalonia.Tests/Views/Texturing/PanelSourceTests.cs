@@ -37,7 +37,7 @@ public class PanelSourceTests : IDisposable
         texture.TextureManager.AddItem(sourceType);
         var view = new SelectedTexture { DataContext = texture.TextureManager };
         var window = windows.Add(new Window { Content = view, Width = 500, Height = 1600 });
-        CMiX.Studio.Avalonia.Views.Windows.WindowContext.SetContext(window, provider.GetRequiredService<CMiX.Studio.Avalonia.Views.Windows.WindowContext>());
+        CMiX.Studio.Avalonia.Views.Shell.Windows.WindowContext.SetContext(window, provider.GetRequiredService<CMiX.Studio.Avalonia.Views.Shell.Windows.WindowContext>());
         window.Show();
         Dispatcher.UIThread.RunJobs();
         return view.GetVisualDescendants().OfType<PanelSource>().Single();

@@ -10,7 +10,7 @@ using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.LogicalTree;
 
-namespace CMiX.Studio.Avalonia.Views.Windows;
+namespace CMiX.Studio.Avalonia.Views.Shell.Windows;
 
 // A window that the main window owns, as Preferences: a title bar with an icon, the title and a close button.
 // A press on the title bar moves the window. Escape closes it. Its theme is in Themes/Styles/WindowOwned.axaml.

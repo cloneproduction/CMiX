@@ -19,7 +19,7 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Areas;
 // another panel takes it over. The panel under the pointer shows a subtle frame.
 public class PanelFocusFrameTests : IDisposable
 {
-    private sealed record Scene(CMiX.Studio.Avalonia.Views.Windows.MainWindow Window, Main ViewModel, PanelSide Left, PanelSide Right)
+    private sealed record Scene(CMiX.Studio.Avalonia.Views.Shell.Windows.MainWindow Window, Main ViewModel, PanelSide Left, PanelSide Right)
     {
         public ComboBox RightPicker => Right.FindControl<ComboBox>("picker")!;
     }

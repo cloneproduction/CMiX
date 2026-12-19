@@ -15,7 +15,7 @@ using CMiX.Studio.Avalonia.Tests.Support;
 using CMiX.Studio.Avalonia.Views.Networking;
 using CMiX.Studio.Avalonia.Views.Shell.Dialogs;
 using CMiX.Studio.Avalonia.Views.Shell.Settings;
-using CMiX.Studio.Avalonia.Views.Windows;
+using CMiX.Studio.Avalonia.Views.Shell.Windows;
 using CMiX.UI.Controls.Texts;
 using CMiX.UI.Controls.Toggles;
 using CMiX.UI.Panels;

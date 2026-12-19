@@ -5,7 +5,7 @@ using System.Collections.Generic;
 using Avalonia;
 using CMiX.Core.Assets;
 using CMiX.Core.Prefabs.Managers;
-using CMiX.Studio.Avalonia.Views.Windows;
+using CMiX.Studio.Avalonia.Views.Shell.Windows;
 using CMiX.UI.FileDrop;
 
 namespace CMiX.Studio.Avalonia.Shell.FileDrop;

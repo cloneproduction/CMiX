@@ -10,7 +10,7 @@ using Avalonia.Threading;
 using CMiX.Core.Presets;
 using CMiX.Core.Texturing;
 using CMiX.Studio.Avalonia.Presets;
-using CMiX.Studio.Avalonia.Views.Windows;
+using CMiX.Studio.Avalonia.Views.Shell.Windows;
 using CMiX.UI.Controls.Buttons;
 using CMiX.UI.Controls.Pickers;
 using CMiX.UI.Controls.Toggles;

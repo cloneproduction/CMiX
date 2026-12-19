@@ -3,7 +3,7 @@
 
 using Avalonia.Controls;
 
-namespace CMiX.Studio.Avalonia.Views.Windows;
+namespace CMiX.Studio.Avalonia.Views.Shell.Windows;
 
 public partial class ToolbarWindow : UserControl
 {

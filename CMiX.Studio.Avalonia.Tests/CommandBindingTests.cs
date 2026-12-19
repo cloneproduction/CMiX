@@ -291,7 +291,7 @@ public class CommandBindingTests : IDisposable
     public void Show_TheWindowButtons_HoldTheWindowCommands()
     {
         var (_, window, viewModel) = windows.ShowMainWindow();
-        var buttons = window.GetVisualDescendants().OfType<CMiX.Studio.Avalonia.Views.Windows.ToolbarWindow>().Single();
+        var buttons = window.GetVisualDescendants().OfType<CMiX.Studio.Avalonia.Views.Shell.Windows.ToolbarWindow>().Single();
         var commands = viewModel.WindowCommands;
 
         Assert.Equal(
@@ -323,7 +323,7 @@ public class CommandBindingTests : IDisposable
         filters.AddItem(typeof(Mosaic));
         var view = new CMiX.Studio.Avalonia.Views.Modulation.ListCardModifier { DataContext = filters, Caption = "Add", AddContent = new Button() };
         var window = windows.Add(new Window { Content = view, Width = 400, Height = 800 });
-        CMiX.Studio.Avalonia.Views.Windows.WindowContext.SetContext(window, provider.GetRequiredService<CMiX.Studio.Avalonia.Views.Windows.WindowContext>());
+        CMiX.Studio.Avalonia.Views.Shell.Windows.WindowContext.SetContext(window, provider.GetRequiredService<CMiX.Studio.Avalonia.Views.Shell.Windows.WindowContext>());
         window.Show();
         Dispatcher.UIThread.RunJobs();
         var selector = view.GetVisualDescendants().OfType<CMiX.Studio.Avalonia.Views.Presets.SelectorPreset>().Single();
@@ -350,7 +350,7 @@ public class CommandBindingTests : IDisposable
         filters.AddItem(typeof(Mosaic));
         var view = new CMiX.Studio.Avalonia.Views.Modulation.ListCardModifier { DataContext = filters, Caption = "Add", AddContent = new Button() };
         var window = windows.Add(new Window { Content = view, Width = 400, Height = 800 });
-        CMiX.Studio.Avalonia.Views.Windows.WindowContext.SetContext(window, provider.GetRequiredService<CMiX.Studio.Avalonia.Views.Windows.WindowContext>());
+        CMiX.Studio.Avalonia.Views.Shell.Windows.WindowContext.SetContext(window, provider.GetRequiredService<CMiX.Studio.Avalonia.Views.Shell.Windows.WindowContext>());
         window.Show();
         Dispatcher.UIThread.RunJobs();
         var selector = view.GetVisualDescendants().OfType<CMiX.Studio.Avalonia.Views.Presets.SelectorPreset>().Single();

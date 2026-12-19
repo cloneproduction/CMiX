@@ -78,7 +78,7 @@ public class SelectorPresetTests : IDisposable
     private Window ShowInWindow(Control content, IServiceProvider provider)
     {
         var window = windows.Add(new Window { Content = content, Width = 400, Height = 800 });
-        CMiX.Studio.Avalonia.Views.Windows.WindowContext.SetContext(window, provider.GetRequiredService<CMiX.Studio.Avalonia.Views.Windows.WindowContext>());
+        CMiX.Studio.Avalonia.Views.Shell.Windows.WindowContext.SetContext(window, provider.GetRequiredService<CMiX.Studio.Avalonia.Views.Shell.Windows.WindowContext>());
         window.Show();
         Dispatcher.UIThread.RunJobs();
         return window;

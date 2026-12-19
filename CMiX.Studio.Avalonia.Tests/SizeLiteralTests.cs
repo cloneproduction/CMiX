@@ -38,8 +38,8 @@ public class SizeLiteralTests
         ("CMiX.UI/Themes/ControlThemes/ColorPicker.axaml", "Width=\"12\"", "The drawing of the color wheel, not a layout."),
         ("CMiX.UI/Themes/ControlThemes/ColorPicker.axaml", "StrokeThickness=\"0.2\"", "The drawing of the color wheel, not a layout."),
         ("CMiX.UI/Themes/ControlThemes/ColorPicker.axaml", "StrokeThickness=\"0.5\"", "The drawing of the color wheel, not a layout."),
-        ("CMiX.Studio.Avalonia/Views/Windows/MainWindow.axaml", "Width=\"908\"", "The first size of the window."),
-        ("CMiX.Studio.Avalonia/Views/Windows/MainWindow.axaml", "Height=\"1000\"", "The first size of the window."),
+        ("CMiX.Studio.Avalonia/Views/Shell/Windows/MainWindow.axaml", "Width=\"908\"", "The first size of the window."),
+        ("CMiX.Studio.Avalonia/Views/Shell/Windows/MainWindow.axaml", "Height=\"1000\"", "The first size of the window."),
         ("CMiX.UI/Themes/ControlThemes/ColorPicker.axaml", "Margin=\"5\"", "room for the cursor that lies over the edge of the wheel"),
         ("CMiX.UI/Themes/ControlThemes/ColorPicker.axaml", "Margin=\"-1,-5\"", "the thumb of the brightness slider is larger than the track"),
     ];

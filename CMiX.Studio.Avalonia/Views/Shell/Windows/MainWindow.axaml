@@ -1,5 +1,5 @@
 <Window
-    x:Class="CMiX.Studio.Avalonia.Views.Windows.MainWindow"
+    x:Class="CMiX.Studio.Avalonia.Views.Shell.Windows.MainWindow"
     xmlns="https://github.com/avaloniaui"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:i="clr-namespace:Avalonia.Xaml.Interactivity;assembly=Avalonia.Xaml.Interactivity"
@@ -12,7 +12,7 @@
     xmlns:ViewsNetworking="clr-namespace:CMiX.Studio.Avalonia.Views.Networking"
     xmlns:ViewsLogs="clr-namespace:CMiX.Studio.Avalonia.Views.Shell.Logs"
     xmlns:Menus="clr-namespace:CMiX.Studio.Avalonia.Views.Shell.Menus"
-    xmlns:Windows="clr-namespace:CMiX.Studio.Avalonia.Views.Windows"
+    xmlns:Windows="clr-namespace:CMiX.Studio.Avalonia.Views.Shell.Windows"
     x:Name="mainWindow"
 
     Title="CMiX"

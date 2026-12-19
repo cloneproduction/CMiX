@@ -31,12 +31,12 @@ public static class StudioServiceCollectionExtensions
 {
     public static IServiceCollection AddCMiXStudio(this IServiceCollection services, string settingsPath, string shortcutsPath)
     {
-        services.AddSingleton<Views.Windows.MainWindow>();
+        services.AddSingleton<Views.Shell.Windows.MainWindow>();
         services.AddSingleton<Main>();
         services.AddSingleton<MasterBeatTempo>();
         services.AddSingleton<BeatAnimations>();
-        services.AddSingleton<Views.Windows.WindowCommands>();
-        services.AddSingleton<Views.Windows.WindowCloseRules>();
+        services.AddSingleton<Views.Shell.Windows.WindowCommands>();
+        services.AddSingleton<Views.Shell.Windows.WindowCloseRules>();
         services.AddSingleton<MainMenu>();
         services.AddSingleton<ProjectFile>();
         services.AddSingleton<SyncSetup>();
@@ -49,7 +49,7 @@ public static class StudioServiceCollectionExtensions
         services.AddSingleton<IUnsavedChangesPrompt, UnsavedChangesPrompt>();
         services.AddSingleton<Log>();
         services.AddSingleton<LutErrorWatcher>();
-        services.AddSingleton<Views.Windows.WindowContext>();
+        services.AddSingleton<Views.Shell.Windows.WindowContext>();
         services.AddSingleton<ProjectTree>();
         services.AddSingleton<PanelFocusCycle>();
         services.AddSingleton(_ => new StudioSettingsFile(settingsPath));

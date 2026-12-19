@@ -701,7 +701,7 @@ public class ListCardModifierTests : IDisposable
             manager.AddItem(typeof(ScaleModifier));
         var view = new CMiX.Studio.Avalonia.Views.Modulation.ListCardModifier { DataContext = manager, Caption = "Add", AddContent = new Button { Content = "the panel" } };
         var window = windows.Add(new Window { Content = view, Width = 400, Height = 600 });
-        CMiX.Studio.Avalonia.Views.Windows.WindowContext.SetContext(window, provider.GetRequiredService<CMiX.Studio.Avalonia.Views.Windows.WindowContext>());
+        CMiX.Studio.Avalonia.Views.Shell.Windows.WindowContext.SetContext(window, provider.GetRequiredService<CMiX.Studio.Avalonia.Views.Shell.Windows.WindowContext>());
         var screen = new KeyScreen(manager, view, window, provider.GetRequiredService<UndoManager>(), provider.GetRequiredService<ShortcutMap>());
         window.Show();
         Dispatcher.UIThread.RunJobs();

@@ -14,7 +14,7 @@ using CMiX.Studio.Avalonia.Tests.Support;
 using CMiX.Studio.Avalonia.Views.Shell.Dialogs;
 using CMiX.Studio.Avalonia.Views.Shell.Logs;
 using CMiX.Studio.Avalonia.Views.Shell.Menus;
-using CMiX.Studio.Avalonia.Views.Windows;
+using CMiX.Studio.Avalonia.Views.Shell.Windows;
 using CMiX.UI.Controls.Parts;
 using CMiX.UI.Popups.Input;
 using CMiX.UI.Popups.Placement;

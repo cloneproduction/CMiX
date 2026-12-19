@@ -29,7 +29,7 @@ using static CMiX.Studio.Avalonia.Tests.Support.TreeTestScreen;
 using Composition = CMiX.Core.Compositing.Composition;
 using Layer = CMiX.Core.Compositing.Layer;
 
-namespace CMiX.Studio.Avalonia.Tests.Views.Windows;
+namespace CMiX.Studio.Avalonia.Tests.Views.Shell.Windows;
 
 // The tree of the project stands in its own column, left of the tabs, and is always visible.
 // The tree has the whole height of that column. The master beat is under the tabs only.
@@ -294,7 +294,7 @@ public class MainWindowLayoutTests : IDisposable
     }
 
     // The interface settings read from and saved to a file in the temp folder.
-    private (CMiX.Studio.Avalonia.Views.Windows.MainWindow Window, SidePanels Sides, StudioSettingsFile File) ShowWithSettingsFile(StudioSettings settings)
+    private (CMiX.Studio.Avalonia.Views.Shell.Windows.MainWindow Window, SidePanels Sides, StudioSettingsFile File) ShowWithSettingsFile(StudioSettings settings)
     {
         var file = new StudioSettingsFile(temp.PathOf(StudioSettings.FileName));
         file.Save(settings);
@@ -472,7 +472,7 @@ public class MainWindowLayoutTests : IDisposable
             Assert.True(Brightness(brush) <= windowBrightness, "AssetManager paints a color lighter than the window.");
     }
 
-    private CMiX.Studio.Avalonia.Views.Windows.MainWindow? window;
+    private CMiX.Studio.Avalonia.Views.Shell.Windows.MainWindow? window;
     private readonly TestWindows windows = new();
     private readonly TempFolder temp = TempFolder.Create("panellayout");
 
@@ -511,7 +511,7 @@ public class MainWindowLayoutTests : IDisposable
         Assert.Same(layerItem, window.FocusManager!.GetFocusedElement());
     }
     // A drag of the edge far up, then layout passes as the pointer moves in the Studio.
-    private static void DragUp(CMiX.Studio.Avalonia.Views.Windows.MainWindow window, GridSplitterEdge edge)
+    private static void DragUp(CMiX.Studio.Avalonia.Views.Shell.Windows.MainWindow window, GridSplitterEdge edge)
     {
         var start = edge.TranslatePoint(new Point(edge.Bounds.Width / 2, edge.Bounds.Height / 2), window)!.Value;
         window.MouseDown(start, MouseButton.Left);

@@ -65,7 +65,7 @@ public class MeshViewTests : IDisposable
         source.DisplacementTextureManager.AddItem(typeof(BubbleNoise));
         var view = new CMiX.Studio.Avalonia.Views.Mesh { DataContext = source };
         var window = windows.Add(new Window { Content = view, Width = 500, Height = 3000 });
-        CMiX.Studio.Avalonia.Views.Windows.WindowContext.SetContext(window, provider.GetRequiredService<CMiX.Studio.Avalonia.Views.Windows.WindowContext>());
+        CMiX.Studio.Avalonia.Views.Shell.Windows.WindowContext.SetContext(window, provider.GetRequiredService<CMiX.Studio.Avalonia.Views.Shell.Windows.WindowContext>());
         window.Show();
         Dispatcher.UIThread.RunJobs();
         foreach (var expander in view.GetVisualDescendants().OfType<ExpanderIndented>().ToList())

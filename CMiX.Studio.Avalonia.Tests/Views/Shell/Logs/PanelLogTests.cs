@@ -10,7 +10,7 @@ using Avalonia.VisualTree;
 using CMiX.Studio.Avalonia.Shell.Logs;
 using CMiX.Studio.Avalonia.Tests.Support;
 using CMiX.Studio.Avalonia.Views.Shell.Logs;
-using CMiX.Studio.Avalonia.Views.Windows;
+using CMiX.Studio.Avalonia.Views.Shell.Windows;
 using CMiX.UI.Areas;
 using CMiX.UI.Controls.Parts;
 using CMiX.UI.Controls.Texts;

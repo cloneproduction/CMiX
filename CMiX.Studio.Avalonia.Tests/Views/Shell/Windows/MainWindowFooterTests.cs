@@ -18,7 +18,7 @@ using CMiX.UI.Controls.Curves;
 using CMiX.UI.KeyHints;
 using Xunit;
 
-namespace CMiX.Studio.Avalonia.Tests.Views.Windows;
+namespace CMiX.Studio.Avalonia.Tests.Views.Shell.Windows;
 
 // The footer of the main window: the key hints of the control under the pointer at the left, then the latest entry, centered in the rest.
 // The setting InterfaceState.ShowKeyHints hides the hints. The strip takes no click and no focus.

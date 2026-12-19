@@ -43,16 +43,16 @@ public static class TestServiceProviderFactory
         return serviceCollection.BuildServiceProvider();
     }
 
-    public static CMiX.Studio.Avalonia.Views.Windows.MainWindow CreateMainWindow(IServiceProvider provider) =>
+    public static CMiX.Studio.Avalonia.Views.Shell.Windows.MainWindow CreateMainWindow(IServiceProvider provider) =>
         provider.GetRequiredService<StudioStartup>().CreateMainWindow();
 
     // The common starting point for a test that exercises the app through its real window:
     // build a provider, resolve and show MainWindow, and pump once so the initial layout and
     // binding pass settles before the test starts driving it.
-    public static (IServiceProvider Provider, CMiX.Studio.Avalonia.Views.Windows.MainWindow Window, Main ViewModel) ShowMainWindow() =>
+    public static (IServiceProvider Provider, CMiX.Studio.Avalonia.Views.Shell.Windows.MainWindow Window, Main ViewModel) ShowMainWindow() =>
         ShowMainWindow(_ => { });
 
-    public static (IServiceProvider Provider, CMiX.Studio.Avalonia.Views.Windows.MainWindow Window, Main ViewModel) ShowMainWindow(Action<IServiceCollection> replace)
+    public static (IServiceProvider Provider, CMiX.Studio.Avalonia.Views.Shell.Windows.MainWindow Window, Main ViewModel) ShowMainWindow(Action<IServiceCollection> replace)
     {
         var provider = Create(replace);
         var window = CreateMainWindow(provider);
@@ -95,7 +95,7 @@ public static class TestServiceProviderFactory
     // The app has exactly one top level TabControl, the same one every test that drives the
     // real window through its tabs needs to find first.
     // The tabs of the main window. When no side shows them, the right side shows them from now on.
-    public static TabControl MainTabControl(CMiX.Studio.Avalonia.Views.Windows.MainWindow window)
+    public static TabControl MainTabControl(CMiX.Studio.Avalonia.Views.Shell.Windows.MainWindow window)
     {
         if (!window.GetVisualDescendants().OfType<CMiX.Studio.Avalonia.Views.Areas.PanelMainTabs>().Any())
             ShowChoice(window, PanelChoice.Tabs, PanelSidePosition.Right);
@@ -105,7 +105,7 @@ public static class TestServiceProviderFactory
     }
 
     // Shows the tab of the main window whose icon has this key, as the user does with a click on its header.
-    public static TabItem SelectMainTab(CMiX.Studio.Avalonia.Views.Windows.MainWindow window, string iconKey)
+    public static TabItem SelectMainTab(CMiX.Studio.Avalonia.Views.Shell.Windows.MainWindow window, string iconKey)
     {
         var tabs = MainTabControl(window);
         var tab = tabs.Items.OfType<TabItem>().Single(item => item.Header is CMiX.UI.Controls.Parts.AppIcon icon && icon.IconKey == iconKey);
@@ -115,7 +115,7 @@ public static class TestServiceProviderFactory
     }
 
     // Makes this side of the main window show this choice, as the user does with a pick in the list of the side.
-    public static void ShowChoice(CMiX.Studio.Avalonia.Views.Windows.MainWindow window, PanelChoice choice, PanelSidePosition position) =>
+    public static void ShowChoice(CMiX.Studio.Avalonia.Views.Shell.Windows.MainWindow window, PanelChoice choice, PanelSidePosition position) =>
         ShowChoice((Main)window.DataContext!, choice, position);
 
     // The area of the side is the leaf at the index of the side, in reading order: Left is the second leaf, Right the third.
@@ -130,7 +130,7 @@ public static class TestServiceProviderFactory
         PanelChoice.OfAreaKey(viewModel.Areas.Leaves()[(int)position].Key);
 
     // The PanelSide of the area of the side.
-    public static CMiX.Studio.Avalonia.Views.Areas.PanelSide PanelSideAt(CMiX.Studio.Avalonia.Views.Windows.MainWindow window, PanelSidePosition position)
+    public static CMiX.Studio.Avalonia.Views.Areas.PanelSide PanelSideAt(CMiX.Studio.Avalonia.Views.Shell.Windows.MainWindow window, PanelSidePosition position)
     {
         var viewModel = (Main)window.DataContext!;
         var areas = window.FindControl<CMiX.UI.Areas.PanelAreas>("panelAreas")!;

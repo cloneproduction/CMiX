@@ -16,7 +16,7 @@ using CMiX.Studio.Avalonia.Shell.Windows;
 using CMiX.Studio.Avalonia.Views.Shell.Keyboard;
 using CMiX.UI.Drag;
 
-namespace CMiX.Studio.Avalonia.Views.Windows;
+namespace CMiX.Studio.Avalonia.Views.Shell.Windows;
 
 public partial class MainWindow : Window
 {

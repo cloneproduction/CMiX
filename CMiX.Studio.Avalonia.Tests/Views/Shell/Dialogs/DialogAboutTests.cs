@@ -48,7 +48,7 @@ public class DialogAboutTests : IDisposable
         return block.Text ?? string.Empty;
     }
 
-    private static string ExpectedVersion() => "v" + typeof(CMiX.Studio.Avalonia.Views.Windows.MainWindow).Assembly.GetName().Version!.ToString(3);
+    private static string ExpectedVersion() => "v" + typeof(CMiX.Studio.Avalonia.Views.Shell.Windows.MainWindow).Assembly.GetName().Version!.ToString(3);
 
     private static Button CloseButton(DialogAbout dialog) =>
         dialog.GetVisualDescendants().OfType<Button>().Single(button => button.Name == "CloseButton");
@@ -90,7 +90,7 @@ public class DialogAboutTests : IDisposable
         var version = title.Inlines!.OfType<Run>().Single(run => run.Name == "versionRun");
 
         Assert.Equal(ExpectedVersion(), version.Text);
-        Assert.Equal(ExpectedVersion(), DialogAbout.VersionOf(typeof(CMiX.Studio.Avalonia.Views.Windows.MainWindow).Assembly));
+        Assert.Equal(ExpectedVersion(), DialogAbout.VersionOf(typeof(CMiX.Studio.Avalonia.Views.Shell.Windows.MainWindow).Assembly));
     }
 
     [AvaloniaFact]

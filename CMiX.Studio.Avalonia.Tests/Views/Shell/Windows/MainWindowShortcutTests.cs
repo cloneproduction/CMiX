@@ -8,15 +8,15 @@ using Avalonia.VisualTree;
 using CMiX.Core.Compositing;
 using CMiX.Studio.Avalonia.Tests.Support;
 using CMiX.Studio.Avalonia.Views;
+using CMiX.Studio.Avalonia.Views.Shell.Windows;
 using CMiX.Studio.Avalonia.Views.Tree;
-using CMiX.Studio.Avalonia.Views.Windows;
 using CMiX.UI.Areas;
 using CMiX.UI.Areas.Tree;
 using Xunit;
 using Composition = CMiX.Core.Compositing.Composition;
 using Layer = CMiX.Core.Compositing.Layer;
 
-namespace CMiX.Studio.Avalonia.Tests.Views.Windows;
+namespace CMiX.Studio.Avalonia.Tests.Views.Shell.Windows;
 
 // The keys of the main window: undo, redo, the panels and the maximize of an area. The gestures come from the shortcut map.
 public class MainWindowShortcutTests : IDisposable

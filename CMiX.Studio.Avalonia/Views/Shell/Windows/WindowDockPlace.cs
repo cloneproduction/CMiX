@@ -3,7 +3,7 @@
 
 using Avalonia;
 
-namespace CMiX.Studio.Avalonia.Views.Windows;
+namespace CMiX.Studio.Avalonia.Views.Shell.Windows;
 
 // The place of a docked window: the position in screen pixels, the size in device independent pixels.
 public readonly record struct WindowDockPlace(PixelPoint Position, double Width, double Height);

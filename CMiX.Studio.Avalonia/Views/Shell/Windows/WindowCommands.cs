@@ -6,7 +6,7 @@ using Avalonia.Controls;
 using CMiX.Studio.Avalonia.Views.Shell.Dialogs;
 using CommunityToolkit.Mvvm.Input;
 
-namespace CMiX.Studio.Avalonia.Views.Windows;
+namespace CMiX.Studio.Avalonia.Views.Shell.Windows;
 
 // The commands of the buttons at the top right of the main window. Each takes the window as its parameter.
 public sealed class WindowCommands

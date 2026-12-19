@@ -9,7 +9,7 @@ using Avalonia.Input;
 using Avalonia.Threading;
 using CMiX.Studio.Avalonia.Shell.Logs;
 using CMiX.Studio.Avalonia.Views.Shell.Dialogs;
-using CMiX.Studio.Avalonia.Views.Windows;
+using CMiX.Studio.Avalonia.Views.Shell.Windows;
 using CMiX.UI.FileDrop;
 
 namespace CMiX.Studio.Avalonia.Shell.FileDrop;

@@ -32,7 +32,7 @@ public class PanelSideTests : IDisposable
 
     public void Dispose() => windows.Dispose();
 
-    private sealed record Scene(CMiX.Studio.Avalonia.Views.Windows.MainWindow Window, Main ViewModel, PanelSide Left)
+    private sealed record Scene(CMiX.Studio.Avalonia.Views.Shell.Windows.MainWindow Window, Main ViewModel, PanelSide Left)
     {
         public PanelChoice LeftChoice => TestServiceProviderFactory.ChoiceAt(ViewModel, PanelSidePosition.Left);
     }

@@ -8,7 +8,7 @@ using CMiX.Studio.Avalonia.Presets;
 using CMiX.Studio.Avalonia.Shell.Logs;
 using CMiX.Studio.Avalonia.Shell.Settings.Shortcuts;
 
-namespace CMiX.Studio.Avalonia.Views.Windows;
+namespace CMiX.Studio.Avalonia.Views.Shell.Windows;
 
 // The parts of the window that a behavior or a menu of a view needs. XAML builds these types, so they cannot take a constructor.
 // The main window holds the one instance. Of finds it from any control of the window.

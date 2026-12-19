@@ -294,7 +294,7 @@ public class ListCardComposableTests : IDisposable
     private (PrefabManager Layers, ListCardComposable View) ShowWithKeys(int count, out Window window)
     {
         var (layers, view) = Show(count, out window);
-        CMiX.Studio.Avalonia.Views.Windows.WindowContext.SetContext(window, TestServiceProviderFactory.Create().GetRequiredService<CMiX.Studio.Avalonia.Views.Windows.WindowContext>());
+        CMiX.Studio.Avalonia.Views.Shell.Windows.WindowContext.SetContext(window, TestServiceProviderFactory.Create().GetRequiredService<CMiX.Studio.Avalonia.Views.Shell.Windows.WindowContext>());
         Dispatcher.UIThread.RunJobs();
         return (layers, view);
     }

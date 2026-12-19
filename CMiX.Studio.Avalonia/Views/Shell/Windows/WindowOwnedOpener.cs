@@ -5,7 +5,7 @@ using System;
 using Avalonia.Controls;
 using Avalonia.Threading;
 
-namespace CMiX.Studio.Avalonia.Views.Windows;
+namespace CMiX.Studio.Avalonia.Views.Shell.Windows;
 
 // Shows one owned window of a kind. When it is open, it comes to the front.
 public sealed class WindowOwnedOpener
