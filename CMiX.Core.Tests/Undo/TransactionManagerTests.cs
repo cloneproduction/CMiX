@@ -106,6 +106,22 @@ public class TransactionManagerTests
     }
 
     [Fact]
+    public void Begin_WithTwoValueChanges_SendsTheMessagesInTheOrderOfTheChanges()
+    {
+        var peer = new Peer();
+
+        using (peer.Transactions.Begin())
+        {
+            peer.SecondValue.Value = 2d;
+            peer.FirstValue.Value = 1d;
+        }
+
+        var transaction = Assert.IsType<MessageTransaction>(Assert.Single(peer.Sender.Outgoing));
+        Assert.Equal([peer.SecondValue.ID, peer.FirstValue.ID],
+                     transaction.Messages.Cast<MessageValueChanged>().Select(message => message.ID));
+    }
+
+    [Fact]
     public void Begin_InAnotherTransaction_JoinsTheOuterOne()
     {
         var peer = new Peer();

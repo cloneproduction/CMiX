@@ -1,4 +1,5 @@
 ﻿using CMiX.Core.BaseControls;
+using CMiX.Core.Networking.Messages;
 using CMiX.Core.Tests.Support;
 using CMiX.Core.Undo;
 using Microsoft.Extensions.DependencyInjection;
@@ -402,6 +403,22 @@ public class UndoManagerTests
         Assert.Equal(1, undoManager.StepCount);
         undoManager.Undo();
         Assert.Equal(new[] { 3, 2, 1 }, executed);
+    }
+
+    [Fact]
+    public void Suspend_WithAValueChange_RecordsNoStepAndSendsTheMessage()
+    {
+        var provider = TestServiceProviderFactory.Create();
+        var undoManager = provider.GetRequiredService<UndoManager>();
+        var sender = new RecordingMessageSender();
+        provider.GetRequiredService<ControlMessenger>().Register(sender);
+        var control = CreateActiveDouble(provider);
+
+        using (undoManager.Suspend())
+            control.Value = 42d;
+
+        Assert.Equal(0, undoManager.StepCount);
+        Assert.Equal(control.ID, Assert.IsType<MessageValueChanged>(Assert.Single(sender.Sent)).ID);
     }
 
     [Fact]
