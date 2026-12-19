@@ -4,11 +4,13 @@
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Headless.XUnit;
+using Avalonia.Input;
 using Avalonia.Media;
 using Avalonia.VisualTree;
 using CMiX.Studio.Avalonia.Notices;
 using CMiX.Studio.Avalonia.Tests.Support;
 using CMiX.Studio.Avalonia.Views.Notices;
+using CMiX.Studio.Avalonia.Views.Windows;
 using CMiX.UI.Areas;
 using CMiX.UI.Controls.Parts;
 using CMiX.UI.Controls.Texts;
@@ -89,7 +91,7 @@ public class PanelNoticesTests : IDisposable
     }
 
     [AvaloniaFact]
-    public void Add_ANoticeOfThreeLines_ShowsOneLineAndTheFullTextOnHover()
+    public void Add_ANoticeOfThreeLines_ShowsOneLineAndTheFullTextInTheWindow()
     {
         var (_, window, viewModel) = windows.ShowMainWindow();
         const string text = "The item cannot move.\nThe target is a child.\r\nPick another target.";
@@ -99,7 +101,32 @@ public class PanelNoticesTests : IDisposable
 
         var latestText = Find<TextBlockTrimmed>(window, "latestText");
         Assert.Equal("The item cannot move. The target is a child. Pick another target.", latestText.Text);
-        Assert.Equal(text, ToolTip.GetTip(latestText));
+
+        PopupMouse.Click(window, Find<Button>(window, "latestNotice"), MouseButton.Left);
+        TestServiceProviderFactory.Pump();
+
+        var notices = Assert.Single(window.OwnedWindows.OfType<WindowNotices>());
+        notices.Settle();
+        Assert.Single(notices.GetVisualDescendants().OfType<TextBlock>(), block => block.Text == text && block.IsEffectivelyVisible);
+    }
+
+    [AvaloniaFact]
+    public void Hover_TheCutText_ShowsTheTipOfTheButton()
+    {
+        var (_, window, viewModel) = windows.ShowMainWindow();
+        viewModel.Notices.Warning(string.Concat(Enumerable.Repeat("The file is missing. ", 80)));
+        window.Settle();
+        var notice = Find<Button>(window, "latestNotice");
+        var latestText = Find<TextBlockTrimmed>(window, "latestText");
+        Assert.True(latestText.Bounds.Width < (double)window.FindResource("NoticeMaxWidth")!, "The text is not cut.");
+        ToolTip.SetShowDelay(latestText, 0);
+
+        window.Hover(latestText);
+
+        Assert.Equal("Show the notices", ToolTip.GetTip(notice));
+        Assert.Equal(ToolTip.GetTip(notice), ToolTip.GetTip(latestText));
+        Assert.True(ToolTip.GetIsOpen(latestText));
+        ToolTip.SetIsOpen(latestText, false);
     }
 
     [AvaloniaTheory]

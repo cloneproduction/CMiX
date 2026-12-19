@@ -12,6 +12,8 @@ using CMiX.Studio.Avalonia.Notices;
 using CMiX.Studio.Avalonia.Tests.Support;
 using CMiX.Studio.Avalonia.Views.Notices;
 using CMiX.UI.Controls.Buttons;
+using CMiX.UI.Controls.Parts;
+using CMiX.UI.Positioning;
 using Xunit;
 
 namespace CMiX.Studio.Avalonia.Tests.Views.Notices;
@@ -89,6 +91,20 @@ public class ListNoticesTests : IDisposable
         PopupMouse.Click(window, copy, MouseButton.Left);
 
         Assert.Equal(LongText, await window.Clipboard!.GetTextAsync());
+    }
+
+    [AvaloniaFact]
+    public void Show_AnErrorRow_ColorsItsIconInTheColorOfTheLevel()
+    {
+        log.Error("An error.");
+
+        var window = Show(400, 300);
+
+        var icon = window.GetVisualDescendants().OfType<AppIcon>()
+            .Single(part => part.Classes.Contains("level") && part.DataContext is Notice { Level: NoticeLevel.Error });
+        Assert.Equal("Error", icon.IconKey);
+        Assert.Equal(((ISolidColorBrush)window.FindResource("StatusDangerBrush")!).Color, ((ISolidColorBrush)icon.Foreground!).Color);
+        Assert.IsNotType<BorderPositioned>(icon.GetVisualParent());
     }
 
     private Window Show(double width, double height)

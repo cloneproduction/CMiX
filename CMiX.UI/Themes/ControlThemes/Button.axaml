@@ -236,6 +236,32 @@
         </Style>
     </ControlTheme>
 
+    <!-- A flat button that holds its own shapes, as the notice of the footer: no fill at rest, the fill of ButtonWindow under the pointer and while pressed. -->
+    <ControlTheme x:Key="ButtonFlat" TargetType="Button">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+        <Setter Property="VerticalContentAlignment" Value="Stretch" />
+        <Setter Property="Template">
+            <ControlTemplate>
+                <Panel>
+                    <ui:BorderPositioned Name="border" Background="{TemplateBinding Background}" />
+                    <ContentPresenter
+                        Name="PART_ContentPresenter"
+                        HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
+                        VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}"
+                        Content="{TemplateBinding Content}"
+                        ContentTemplate="{TemplateBinding ContentTemplate}" />
+                </Panel>
+            </ControlTemplate>
+        </Setter>
+        <Style Selector="^:pointerover /template/ ui|BorderPositioned#border">
+            <Setter Property="Background" Value="{DynamicResource SurfaceRaisedHoverBrush}" />
+        </Style>
+        <Style Selector="^:pressed /template/ ui|BorderPositioned#border">
+            <Setter Property="Background" Value="{DynamicResource SurfaceRaisedPressedBrush}" />
+        </Style>
+    </ControlTheme>
+
     <ControlTheme x:Key="{x:Type ui:ButtonMomentary}"
         BasedOn="{StaticResource {x:Type Button}}"
         TargetType="ui:ButtonMomentary">

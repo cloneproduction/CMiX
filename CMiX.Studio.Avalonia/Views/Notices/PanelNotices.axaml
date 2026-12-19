@@ -11,27 +11,32 @@
 
     <!-- The notice of the footer of the main window, after the key hints. It shows the latest notice, and nothing when there is none. -->
     <Panel Height="{DynamicResource ControlHeightMD}" MaxWidth="{DynamicResource NoticeMaxWidth}">
-        <!-- One shape: the icon box at the start, the text band at the end. -->
-        <DockPanel
+        <!-- One shape: the icon box at the start, the text band at the end. A click opens the Notices window. -->
+        <Button
             x:Name="latestNotice"
+            Theme="{StaticResource ButtonFlat}"
+            Command="{Binding ShowNoticesCommand}"
             Classes.level-error="{Binding Latest.Level, Converter={x:Static ObjectConverters.Equal}, ConverterParameter={x:Static notices:NoticeLevel.Error}, FallbackValue=False}"
             Classes.level-warning="{Binding Latest.Level, Converter={x:Static ObjectConverters.Equal}, ConverterParameter={x:Static notices:NoticeLevel.Warning}, FallbackValue=False}"
-            IsVisible="{Binding Latest, Converter={x:Static ObjectConverters.IsNotNull}}">
-            <ui:BorderPositioned x:Name="levelBox" Classes="level" Corners="Start" Width="{DynamicResource ControlHeightMD}">
-                <ui:AppIcon x:Name="levelIcon" Classes="level" HorizontalAlignment="Center" IconKey="{Binding Latest.Level, FallbackValue=Info, TargetNullValue=Info}" />
-            </ui:BorderPositioned>
-            <Panel>
-                <ui:BorderPositioned x:Name="textBand" Classes="level" Corners="End" Opacity="{DynamicResource OpacityLow}" />
-                <ui:DockPanelContent>
-                    <TextBlock
-                        x:Name="countText"
-                        DockPanel.Dock="Right"
-                        IsVisible="{Binding Latest.Count, Converter={StaticResource CountToBool}, FallbackValue=False}"
-                        Text="{Binding Latest.Count, StringFormat='× {0}'}" />
-                    <ui:TextBlockTrimmed x:Name="latestText" Text="{Binding Latest.Line}" ToolTipText="{Binding Latest.Text}" />
-                </ui:DockPanelContent>
-            </Panel>
-        </DockPanel>
+            IsVisible="{Binding Latest, Converter={x:Static ObjectConverters.IsNotNull}}"
+            ToolTip.Tip="Show the notices">
+            <DockPanel>
+                <ui:BorderPositioned x:Name="levelBox" Classes="level" Corners="Start" Width="{DynamicResource ControlHeightMD}">
+                    <ui:AppIcon x:Name="levelIcon" Classes="level" HorizontalAlignment="Center" IconKey="{Binding Latest.Level, FallbackValue=Info, TargetNullValue=Info}" />
+                </ui:BorderPositioned>
+                <Panel>
+                    <ui:BorderPositioned x:Name="textBand" Classes="level" Corners="End" Opacity="{DynamicResource OpacityLow}" />
+                    <ui:DockPanelContent>
+                        <TextBlock
+                            x:Name="countText"
+                            DockPanel.Dock="Right"
+                            IsVisible="{Binding Latest.Count, Converter={StaticResource CountToBool}, FallbackValue=False}"
+                            Text="{Binding Latest.Count, StringFormat='× {0}'}" />
+                        <ui:TextBlockTrimmed x:Name="latestText" Text="{Binding Latest.Line}" ToolTipText="{Binding #latestNotice.(ToolTip.Tip)}" />
+                    </ui:DockPanelContent>
+                </Panel>
+            </DockPanel>
+        </Button>
     </Panel>
 
 </UserControl>

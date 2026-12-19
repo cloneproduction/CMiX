@@ -300,6 +300,18 @@ public class CommandBindingTests : IDisposable
     }
 
     [AvaloniaFact]
+    public void PanelNotices_TheNotice_HoldsTheShowNoticesCommand()
+    {
+        var log = TestServiceProviderFactory.Create().GetRequiredService<CMiX.Studio.Avalonia.Notices.NoticeLog>();
+        var view = new CMiX.Studio.Avalonia.Views.Notices.PanelNotices { DataContext = log };
+        Show(view);
+
+        var notice = view.FindControl<Button>("latestNotice")!;
+
+        Assert.Same(log.ShowNoticesCommand, notice.Command);
+    }
+
+    [AvaloniaFact]
     public void SelectorPreset_PickOfAnEntry_AppliesThePreset()
     {
         var provider = TestServiceProviderFactory.Create();

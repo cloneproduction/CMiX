@@ -6,6 +6,7 @@ using System.Collections.ObjectModel;
 using System.Threading;
 using Avalonia.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
 
 namespace CMiX.Studio.Avalonia.Notices;
 
@@ -31,6 +32,12 @@ public sealed partial class NoticeLog : ObservableObject
 
     // The notices of the session, newest last. Over AllLimit the oldest goes.
     public ObservableCollection<Notice> All { get; } = [];
+
+    // The main window opens the Notices window.
+    public event EventHandler? ShowNoticesRequested;
+
+    [RelayCommand]
+    private void ShowNotices() => ShowNoticesRequested?.Invoke(this, EventArgs.Empty);
 
     public void Info(string text) => Add(NoticeLevel.Info, text);
 

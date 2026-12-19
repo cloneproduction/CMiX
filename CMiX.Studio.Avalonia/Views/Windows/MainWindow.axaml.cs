@@ -8,9 +8,9 @@ using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.LogicalTree;
-using Avalonia.Threading;
 using Avalonia.VisualTree;
 using Avalonia.Xaml.Interactivity;
+using CMiX.Studio.Avalonia.Notices;
 using CMiX.Studio.Avalonia.Settings;
 using CMiX.Studio.Avalonia.Views.Keyboard;
 using CMiX.Studio.Avalonia.Windows;
@@ -105,6 +105,11 @@ public partial class MainWindow : Window
     // One Preferences window, owned by this window.
     private readonly WindowOwnedOpener preferencesWindow = new();
 
+    private NoticeLog? _notices;
+
+    // One Notices window, owned by this window.
+    private readonly WindowOwnedOpener noticesWindow = new();
+
     // The Quit entry of the menu closes the window through OnClosing, so unsaved changes are asked about first.
     protected override void OnDataContextChanged(EventArgs e)
     {
@@ -113,12 +118,17 @@ public partial class MainWindow : Window
             _menu.QuitRequested -= OnQuitRequested;
         if (_preferences is not null)
             _preferences.OpenRequested -= OnPreferencesOpenRequested;
+        if (_notices is not null)
+            _notices.ShowNoticesRequested -= OnShowNoticesRequested;
         _menu = (DataContext as Main)?.MainMenu;
         _preferences = (DataContext as Main)?.Preferences;
+        _notices = (DataContext as Main)?.Notices;
         if (_menu is not null)
             _menu.QuitRequested += OnQuitRequested;
         if (_preferences is not null)
             _preferences.OpenRequested += OnPreferencesOpenRequested;
+        if (_notices is not null)
+            _notices.ShowNoticesRequested += OnShowNoticesRequested;
     }
 
     private void OnQuitRequested(object? sender, EventArgs e) => Close();
@@ -131,6 +141,16 @@ public partial class MainWindow : Window
             return null;
 
         return new WindowPreferences { DataContext = _preferences };
+    }
+
+    private void OnShowNoticesRequested(object? sender, EventArgs e) => noticesWindow.Open(this, CreateNotices);
+
+    private WindowOwned? CreateNotices()
+    {
+        if (_notices is null)
+            return null;
+
+        return new WindowNotices { DataContext = _notices };
     }
 
     private void TitleBar_PointerPressed(object? sender, PointerPressedEventArgs e)
