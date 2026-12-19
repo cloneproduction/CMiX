@@ -4,13 +4,13 @@
 using System.Collections.Generic;
 using System.Linq;
 using CMiX.Core.Curves;
-using CMiX.Studio.Avalonia.Editing;
+using CMiX.Studio.Avalonia.Shell.Editing;
 using CMiX.UI.Controls.Curves;
 using Xunit;
 using CoreCurvePoint = CMiX.Core.Curves.CurvePoint;
 using CoreCurvePointShape = CMiX.Core.Curves.CurvePointShape;
 
-namespace CMiX.Studio.Avalonia.Tests.Editing;
+namespace CMiX.Studio.Avalonia.Tests.Shell.Editing;
 
 // CurveEditMath in CMiX.UI is a copy of CurveMath in Core. The editor draws what the engine plays only when the two agree.
 public class CurveMathParityTests

@@ -16,7 +16,7 @@ using CoreCurvePoint = CMiX.Core.Curves.CurvePoint;
 using CoreCurvePointShape = CMiX.Core.Curves.CurvePointShape;
 using CoreCurvePreset = CMiX.Core.Curves.CurvePreset;
 
-namespace CMiX.Studio.Avalonia.Editing;
+namespace CMiX.Studio.Avalonia.Shell.Editing;
 
 // Keeps the points of the editor and the Core curve value the same, in both directions.
 // The edit writes only a curve that differs from the value, so a change of the selection writes nothing.

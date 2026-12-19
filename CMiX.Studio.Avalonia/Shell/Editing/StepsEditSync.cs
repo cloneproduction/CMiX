@@ -14,7 +14,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CoreStepPatternPreset = CMiX.Core.Modulation.Modulators.StepPatternPreset;
 using StepPatternPreset = CMiX.UI.Controls.Steps.StepPatternPreset;
 
-namespace CMiX.Studio.Avalonia.Editing;
+namespace CMiX.Studio.Avalonia.Shell.Editing;
 
 // Keeps the values of the step editor and the Core pattern value the same, in both directions.
 // The edit writes only a pattern that differs from the value. A load writes nothing back.

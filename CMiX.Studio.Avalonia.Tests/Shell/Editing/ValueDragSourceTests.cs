@@ -6,7 +6,7 @@ using CMiX.UI.Values;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 
-namespace CMiX.Studio.Avalonia.Tests.Editing;
+namespace CMiX.Studio.Avalonia.Tests.Shell.Editing;
 
 // App.Initialize sets the handler. The tests do not reset it, because other tests use it.
 public class ValueDragSourceTests

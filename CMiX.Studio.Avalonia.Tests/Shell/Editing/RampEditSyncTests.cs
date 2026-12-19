@@ -8,12 +8,12 @@ using CMiX.Core;
 using CMiX.Core.BaseControls;
 using CMiX.Core.Colors;
 using CMiX.Core.Undo;
-using CMiX.Studio.Avalonia.Editing;
+using CMiX.Studio.Avalonia.Shell.Editing;
 using CMiX.Studio.Avalonia.Tests.Support;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 
-namespace CMiX.Studio.Avalonia.Tests.Editing;
+namespace CMiX.Studio.Avalonia.Tests.Shell.Editing;
 
 public class RampEditSyncTests
 {

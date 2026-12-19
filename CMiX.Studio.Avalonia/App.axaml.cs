@@ -8,7 +8,7 @@ using Avalonia.Markup.Xaml;
 using CMiX.Core.BaseControls;
 using CMiX.Core.DependencyInjection;
 using CMiX.Studio.Avalonia.Shell.DependencyInjection;
-using CMiX.Studio.Avalonia.Editing;
+using CMiX.Studio.Avalonia.Shell.Editing;
 using CMiX.Studio.Avalonia.Shell.Persistence;
 using CMiX.Studio.Avalonia.Shell.Settings;
 using CMiX.Studio.Avalonia.Shell.Settings.Shortcuts;

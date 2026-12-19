@@ -209,7 +209,7 @@ public class CommandBindingTests : IDisposable
         Show(view);
 
         var editor = view.GetVisualDescendants().OfType<CMiX.Studio.Avalonia.Views.Curves.EditorCurveValue>().Single();
-        var sync = Assert.IsType<CMiX.Studio.Avalonia.Editing.CurveEditSync>(editor.GetVisualDescendants().OfType<CMiX.UI.Controls.Curves.EditorCurve>().Single().DataContext);
+        var sync = Assert.IsType<CMiX.Studio.Avalonia.Shell.Editing.CurveEditSync>(editor.GetVisualDescendants().OfType<CMiX.UI.Controls.Curves.EditorCurve>().Single().DataContext);
         var button = editor.FindControl<Button>("removeButton")!;
 
         Assert.Same(sync.RemoveSelectionCommand, button.Command);

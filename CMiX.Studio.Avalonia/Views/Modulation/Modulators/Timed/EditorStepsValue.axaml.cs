@@ -6,7 +6,7 @@ using Avalonia;
 using Avalonia.Controls;
 using CMiX.Core.BaseControls;
 using CMiX.Core.Modulation.Modulators;
-using CMiX.Studio.Avalonia.Editing;
+using CMiX.Studio.Avalonia.Shell.Editing;
 using CMiX.UI.Controls.Steps;
 
 namespace CMiX.Studio.Avalonia.Views.Modulation;

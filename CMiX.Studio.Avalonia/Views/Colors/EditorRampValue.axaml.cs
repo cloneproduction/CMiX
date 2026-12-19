@@ -6,7 +6,7 @@ using Avalonia;
 using Avalonia.Controls;
 using CMiX.Core.BaseControls;
 using CMiX.Core.Colors;
-using CMiX.Studio.Avalonia.Editing;
+using CMiX.Studio.Avalonia.Shell.Editing;
 
 namespace CMiX.Studio.Avalonia.Views.Colors;
 
