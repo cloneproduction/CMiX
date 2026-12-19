@@ -4,13 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Step sequencer</title>
-<!-- Mockup: the Step modulator. Before: a list of DragValue, one per step. Upright: one upright DragValue per step, side by side.
-     Stacked: the DragValue of today, one row per step, with no add, remove or move. The current step moves down the rows.
-     Slider: the rows of Stacked with the look of the slider of CMiX. The fill scales from the lowest to the highest value of the pattern.
-     A step holds a value of the target, as a parameter lock of Elektron. It has no range: a drag up or down changes it by the distance.
-     A step with no value gives the Base value (the dashed line). A double click types the value. A right press takes the value away.
-     The thin bar scales from the lowest to the highest value of the pattern, so the shape shows with no Min or Max.
-     It links the kit and copies nothing. -->
+<!-- Mockup: the Step modulator as Steps of Bitwig, in the order of the Curve modulator: the graph, Center and Width, Timing.
+     The graph has the look of EditorCurve: SurfaceInput, the input outline, a darker band every other group of 4 steps.
+     No playhead line: the current bar is lighter.
+     Each bar has the look of SliderCMiX: the fill is SliderFill, the hover lights the column and the fill.
+     Under the graph, as the X and Y of the curve editor: Direction as icon buttons with no caption, then Step n and Steps. CMiX has no Random icon: the Shuffle shape of Material is drawn here.
+     A step is 0 to 1, or -1 to 1 with Bipolar. Center and Width map it to the value of the target.
+     The graph keeps its height for every count of steps. A drag moves the pressed bar only. Alt and a drag draws across the bars. A right press sets a step to 0.
+     Steps is an integer DragValue from 2 to 64. It links the kit and copies nothing. -->
 <link rel="stylesheet" href="../tokens.css">
 <link rel="stylesheet" href="../cmix.css">
 <script src="../tokens.js"></script>
@@ -21,230 +22,238 @@
     .switches { display: flex; gap: var(--SpacingLG); margin-bottom: var(--SpacingLG); }
     .switches label { display: flex; gap: var(--SpacingSM); align-items: center; }
     .frame { width: 320px; padding: var(--PaddingPanel); background: var(--SurfacePanelBrush); }
-    .before, .upright, .stacked, .slider { display: none; }
-    [data-version="before"] .before, [data-version="upright"] .upright, [data-version="stacked"] .stacked, [data-version="slider"] .slider { display: flex; }
-    .before, .upright, .stacked, .slider { flex-direction: column; }
-    [data-version="before"] .after { display: none; }
-    .StepSliders { gap: var(--SpacingItem); }
-    .StepSliders > .SliderCMiX { cursor: ew-resize; }
-    .StepSliders > .SliderCMiX.current { box-shadow: inset 0 0 0 var(--OutlineThickness) var(--OutlineActiveBrush); }
-    .StepSliders > .SliderCMiX.empty .textDisplay { color: var(--TextMutedBrush); }
-    .StepRows { gap: var(--SpacingItem); }
-    .StepRows > .DragValue { border-radius: var(--CornerRadiusAll); cursor: ew-resize; }
-    .StepRows > .DragValue.current { background: var(--EntrySelectedBrush); }
-    .StepRows > .DragValue.current > .caption { color: var(--TextOnBrush); }
-    .StepRows > .DragValue.empty .valueDisplay { color: var(--TextMutedBrush); }
 
-    .StepColumns { position: relative; display: flex; gap: var(--SpacingItem); height: calc(var(--ControlHeightMD) * 3); user-select: none; }
-    .StepColumns > .base { position: absolute; left: 0; right: 0; border-top: var(--OutlineThickness) dashed var(--TextMutedBrush); pointer-events: none; }
-    .StepColumns > .step { position: relative; flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: flex-end;
-                           background: var(--SurfaceInputBrush); border: var(--OutlineThickness) solid var(--OutlineInputBrush);
-                           border-radius: var(--CornerRadiusAll); cursor: ns-resize; }
-    .StepColumns > .step:hover { background: var(--SurfaceInputHoverBrush); border-color: var(--OutlineInputHoverBrush); }
-    .StepColumns > .step.current { border-color: var(--OutlineActiveBrush); }
-    .StepColumns > .step > .fill { position: absolute; left: 50%; width: var(--SpacingXS); bottom: 0; transform: translateX(-50%);
-                                   border-radius: var(--CornerRadiusAll); background: var(--ModulatorBrush); }
-    .StepColumns > .step.current > .fill { background: var(--ModulatorHighlightBrush); }
-    .StepColumns > .step > .value { position: relative; padding: var(--PaddingText); text-align: center; font-size: var(--FontSizeXS); color: var(--TextBrush);
-                                    background: var(--SurfaceInputBrush); border-radius: var(--CornerRadiusAll); }
-    .StepColumns > .step.empty > .value { color: var(--TextMutedBrush); }
-    .StepColumns > .step > input { position: relative; width: 100%; min-width: 0; padding: 0; border: 0; text-align: center; font: inherit;
-                                   font-size: var(--FontSizeXS); color: var(--TextBrush); background: var(--SurfaceInputPressedBrush); }
-    .StepNumbers { display: flex; gap: var(--SpacingItem); }
-    .StepNumbers > span { flex: 1; text-align: center; color: var(--TextMutedBrush); font-size: var(--FontSizeXS); }
-    .StepNumbers > span.current { color: var(--TextBrush); }
+    .GraphSteps { position: relative; aspect-ratio: 2 / 1; display: flex; overflow: hidden; user-select: none; cursor: crosshair;
+                  background: var(--SurfaceInputBrush); border-radius: var(--CornerRadiusAll); }
+    .GraphSteps::after { content: ""; position: absolute; inset: 0; border: var(--OutlineThickness) solid var(--OutlineInputBrush);
+                         border-radius: var(--CornerRadiusAll); pointer-events: none; }
+    .GraphSteps:hover::after { border-color: var(--OutlineInputHoverBrush); }
+    .GraphSteps > .band { position: absolute; top: 0; bottom: 0; pointer-events: none; }
+    .GraphSteps > .band.dark { background: var(--SurfaceSubBandBrush); }
+    .GraphSteps > .band.line { border-left: var(--OutlineThickness) solid var(--OutlineInputBrush); }
+    .GraphSteps > .row { position: absolute; left: 0; right: 0; border-top: var(--OutlineThickness) solid var(--OutlinePanelBrush); pointer-events: none; }
+    .GraphSteps > .row.zero { border-top-color: var(--OutlineInputBrush); }
+    .GraphSteps > .bar { position: relative; flex: 1; min-width: 0; }
+    .GraphSteps > .bar.cell { border-left: var(--OutlineThickness) solid var(--OutlinePanelBrush); }
+    .GraphSteps > .bar > .fill { position: absolute; left: var(--OutlineThickness); right: var(--OutlineThickness); background: var(--SliderFillBrush); }
+    .GraphSteps > .bar:hover { background: var(--SurfaceInputHoverBrush); }
+    .GraphSteps > .bar:hover > .fill { background: var(--SliderFillHoverBrush); }
+    .GraphSteps > .bar:active { background: var(--SurfaceInputPressedBrush); }
+    .GraphSteps > .bar:active > .fill { background: var(--SliderFillPressedBrush); }
+    .GraphSteps > .bar.current > .fill { background: var(--TextMutedBrush); }
+    #stepValue { cursor: ew-resize; }
+    /* As EditorCurveValue: the graph, then the tools under it, SpacingSM apart. */
+    .EditorStepsValue { display: flex; flex-direction: column; gap: var(--SpacingSM); }
+    .ToolsSteps { display: flex; gap: var(--SpacingSM); }
+    .ToolsSteps .ListBoxItemInline { width: var(--ControlHeightMD); cursor: pointer; }
+    .ToolsSteps svg { width: var(--IconSize); height: var(--IconSize); fill: currentColor; }
+    .ToolsSteps .values { flex: 1; min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: var(--SpacingItem); }
+    #stepCount { cursor: ew-resize; }
 </style>
 </head>
 <body class="cmix">
 <div class="switches">
-  <label><input type="radio" name="version" value="before"> Before</label>
-  <label><input type="radio" name="version" value="upright" checked> Upright</label>
-  <label><input type="radio" name="version" value="stacked"> Stacked</label>
-  <label><input type="radio" name="version" value="slider"> Slider</label>
   <label><input type="checkbox" id="playing" checked> Playing</label>
 </div>
-<div class="frame" id="frame" data-version="upright">
+<div class="frame">
   <div class="PanelItem" data-title="Step" data-icon-key="Modulator">
     <div class="StackPanelSections">
+      <div class="EditorStepsValue">
+        <div class="GraphSteps" id="graph"></div>
+        <div class="ToolsSteps">
+          <div class="ListBoxInline" id="direction">
+            <div class="ListBoxItemInline selected" data-tooltip="Forward"><i class="AppIcon" data-icon-key="ArrowRight"></i></div>
+            <div class="ListBoxItemInline" data-tooltip="Backward"><i class="AppIcon" data-icon-key="ArrowLeft"></i></div>
+            <div class="ListBoxItemInline" data-tooltip="Ping-pong"><i class="AppIcon" data-icon-key="Swap"></i></div>
+            <div class="ListBoxItemInline" data-tooltip="Random"><svg viewBox="0 0 24 24"><path d="M17,3L22.25,7.5L17,12L22.25,16.5L17,21V18H14.26L11.44,15.18L13.56,13.06L15.5,15H17V12L17,9H15.5L6.5,18H2V15H5.26L14.26,6H17V3M2,6H6.5L9.32,8.82L7.2,10.94L5.26,9H2V6Z"/></svg></div>
+          </div>
+          <div class="values">
+            <div class="DragValueInlineCaption" id="stepValue" data-position="Left" data-caption="Step 1" data-value="0.5"></div>
+            <div class="DragValueInlineCaption" id="stepCount" data-position="Right" data-caption="Steps" data-value="16" data-is-integer></div>
+          </div>
+        </div>
+      </div>
+      <div class="RangeValue" id="range" data-left-caption="Center" data-right-caption="Width" data-left-value="6" data-right-value="8"></div>
+      <div class="ContentCaptioned" data-caption="Timebase">
+        <div class="ListBoxInline"><div class="ListBoxItemInline selected">Beats</div><div class="ListBoxItemInline">Seconds</div></div>
+      </div>
       <div class="ContentCaptioned" data-caption="Beat"><div class="DragValue" data-value="1" data-is-integer></div></div>
-
-      <div class="before">
-        <div class="ListBoxEditable">
-          <div class="ListBoxItemBasic"><div class="DragValue" data-caption="Step 1" data-value="0.2"></div></div>
-          <div class="ListBoxItemBasic"><div class="DragValue" data-caption="Step 2" data-value="0.8"></div></div>
-          <div class="ListBoxItemBasic"><div class="DragValue" data-caption="Step 3" data-value="0.5"></div></div>
-          <div class="ListBoxItemBasic"><div class="DragValue" data-caption="Step 4" data-value="1"></div></div>
-        </div>
+      <div class="ToggleButtonCaptioned" id="bipolar" data-caption="Bipolar"></div>
+      <div class="StackPanelSections">
         <div class="ToggleButtonCaptioned checked" data-caption="Easing"></div>
         <div class="StackPanelPositioned">
           <div class="ComboBoxCaptioned" data-caption="Function"><div class="ComboBoxItem">Linear</div><div class="ComboBoxItem">Sine</div><div class="ComboBoxItem">Cubic</div></div>
           <div class="ComboBoxCaptioned" data-caption="Mode" data-selected-index="2"><div class="ComboBoxItem">In</div><div class="ComboBoxItem">Out</div><div class="ComboBoxItem">InOut</div></div>
         </div>
       </div>
-
-      <div class="after ComboBoxCaptioned" id="stepCount" data-caption="Steps" data-selected-index="1"><div class="ComboBoxItem">4</div><div class="ComboBoxItem">8</div><div class="ComboBoxItem">16</div></div>
-      <div class="after ComboBoxCaptioned" data-caption="Direction"><div class="ComboBoxItem">Forward</div><div class="ComboBoxItem">Backward</div><div class="ComboBoxItem">Ping-pong</div><div class="ComboBoxItem">Random</div></div>
-      <div class="after DragValue" data-caption="Base" data-value="3"></div>
-      <div class="after StackPanelSections">
-        <div class="ToggleButtonCaptioned checked" data-caption="Easing"></div>
-        <div class="StackPanelPositioned">
-          <div class="ComboBoxCaptioned" data-caption="Function"><div class="ComboBoxItem">Linear</div><div class="ComboBoxItem">Sine</div><div class="ComboBoxItem">Cubic</div></div>
-          <div class="ComboBoxCaptioned" data-caption="Mode" data-selected-index="2"><div class="ComboBoxItem">In</div><div class="ComboBoxItem">Out</div><div class="ComboBoxItem">InOut</div></div>
-        </div>
-      </div>
-
-      <div class="upright">
-        <div class="StepColumns" id="bars"><div class="base" id="base"></div></div>
-        <div class="StepNumbers" id="numbers"></div>
-      </div>
-      <div class="stacked StepRows" id="rows"></div>
-      <div class="slider StepSliders" id="sliders"></div>
     </div>
   </div>
 </div>
 <script>
-    var frame = document.getElementById('frame');
-    var bars, numbers, baseLine, rows = [], sliders = [];
-    var base = 3;
-    var locks = [2, null, 4.5, 10, null, 7.5, null, 6];
-    var current = 0;
-    var drag = null;
+    var stepsPerBand = 4;
+    var rows = 4;
+    var graph, steps = [], bipolar = false, current = 0, selected = 0;
 
-    function valueOf(i) { return locks[i] === null ? base : locks[i]; }
-
-    function text(value) { return value.toPrecision(3).replace(/\.?0+$/, '') || '0'; }
-
-    function render() {
-        var values = locks.map(function (lock, i) { return valueOf(i); });
-        var low = Math.min.apply(null, values), high = Math.max.apply(null, values);
-        var span = high - low || 1;
-        bars.querySelectorAll('.step').forEach(function (s) { s.remove(); });
-        numbers.innerHTML = '';
-        locks.forEach(function (lock, i) {
-            var step = document.createElement('div');
-            step.className = 'step' + (i === current ? ' current' : '') + (lock === null ? ' empty' : '');
-            step.dataset.index = i;
-            step.innerHTML = '<div class="fill" style="height:' + (valueOf(i) - low) / span * 100 + '%"></div><span class="value">' + text(valueOf(i)) + '</span>';
-            bars.appendChild(step);
-            numbers.insertAdjacentHTML('beforeend', '<span class="' + (i === current ? 'current' : '') + '">' + (i + 1) + '</span>');
-        });
-        baseLine.style.bottom = (base - low) / span * 100 + '%';
-        sliders.forEach(function (row, i) {
-            row.classList.toggle('current', i === current);
-            row.classList.toggle('empty', locks[i] === null);
-            row.style.setProperty('--Fraction', String((valueOf(i) - low) / span));
-            row.querySelectorAll('.textDisplay, .NumericInput').forEach(function (t) { t.textContent = valueOf(i).toFixed(3); });
-        });
-        rows.forEach(function (row, i) {
-            row.classList.toggle('current', i === current);
-            row.classList.toggle('empty', locks[i] === null);
-            row.querySelectorAll('.valueDisplay, .NumericInput').forEach(function (t) { t.textContent = valueOf(i).toFixed(3); });
-        });
+    function patternOf(count) {
+        var values = [];
+        for (var i = 0; i < count; i++) values.push(0.5 + 0.5 * Math.sin(i / count * Math.PI * 2));
+        return values;
     }
 
-    function type(i) {
-        var step = bars.querySelector('.step[data-index="' + i + '"]');
-        step.querySelector('.value').outerHTML = '<input value="' + text(valueOf(i)) + '">';
-        var input = step.querySelector('input');
-        input.focus();
-        input.select();
-        input.addEventListener('keydown', function (e) {
-            if (e.key === 'Enter') { var v = parseFloat(input.value); if (!isNaN(v)) locks[i] = v; render(); }
-            if (e.key === 'Escape') render();
-        });
-        input.addEventListener('blur', render);
+    function rangeValue(position) {
+        return parseFloat(document.querySelector('#range [data-position="' + position + '"] .valueDisplay').textContent);
     }
 
-    function buildRows() {
-        var list = document.getElementById('rows'), sliderList = document.getElementById('sliders');
-        list.innerHTML = '';
-        sliderList.innerHTML = '';
-        locks.forEach(function (lock, i) {
-            list.insertAdjacentHTML('beforeend', '<div class="DragValue" data-caption="Step ' + (i + 1) + '"></div>');
-            sliderList.insertAdjacentHTML('beforeend', '<div class="SliderCMiX" data-caption="Step ' + (i + 1) + '"></div>');
-        });
-        window.CMiX.apply(list);
-        window.CMiX.apply(sliderList);
+    // Bipolar -1 to 1 and unipolar 0 to 1 both reach Center - Width / 2 at the bottom and Center + Width / 2 at the top.
+    function output(v) {
+        var unit = v;
+        if (bipolar) unit = (v + 1) / 2;
+        return rangeValue('Left') + (unit - 0.5) * rangeValue('Right');
     }
 
-    function setStepCount(count) {
-        var pattern = [2, null, 4.5, 10, null, 7.5, null, 6];
-        locks = [];
-        for (var i = 0; i < count; i++) locks.push(pattern[i % pattern.length]);
-        current = current % count;
-        buildRows();
-        wireRows();
+    function topOf(v) {
+        if (bipolar) return (1 - v) * 50;
+        return (1 - v) * 100;
+    }
+
+    function build() {
+        graph.innerHTML = '';
+        var count = steps.length;
+        for (var b = 0; b * stepsPerBand < count; b++) {
+            var left = b * stepsPerBand / count * 100, width = Math.min(stepsPerBand, count - b * stepsPerBand) / count * 100;
+            graph.insertAdjacentHTML('beforeend', '<div class="band' + (b % 2 ? ' dark' : '') + (b > 0 ? ' line' : '') + '" style="left:' + left + '%;width:' + width + '%"></div>');
+        }
+        for (var r = 1; r < rows; r++) graph.insertAdjacentHTML('beforeend', '<div class="row' + (bipolar && r === rows / 2 ? ' zero' : '') + '" style="top:' + r / rows * 100 + '%"></div>');
+        steps.forEach(function (v, i) {
+            var cell = i % stepsPerBand !== 0 && count <= 16;
+            graph.insertAdjacentHTML('beforeend', '<div class="bar' + (cell ? ' cell' : '') + '" data-index="' + i + '"><div class="fill"></div></div>');
+        });
         render();
     }
 
-    function wireRows() {
-        rows = Array.prototype.slice.call(document.querySelectorAll('#rows > .DragValue'));
-        sliders = Array.prototype.slice.call(document.querySelectorAll('#sliders > .SliderCMiX'));
-        rows.concat(sliders).forEach(function (row, n) {
-            var i = n % locks.length;
-            row.addEventListener('contextmenu', function (e) { e.preventDefault(); });
-            row.addEventListener('pointerdown', function (e) {
-                e.stopPropagation();
-                if (e.button === 2) { locks[i] = null; render(); return; }
-                drag = { row: row, index: i, x: e.clientX, start: valueOf(i), moved: false };
-                row.setPointerCapture(e.pointerId);
-            });
-            row.addEventListener('pointermove', function (e) {
-                if (!drag || drag.row !== row) return;
-                var dx = e.clientX - drag.x;
-                if (!drag.moved && Math.abs(dx) < 3) return;
-                drag.moved = true;
-                locks[i] = Math.round((drag.start + dx * (e.shiftKey ? 0.01 : 0.1)) * 1000) / 1000;
-                render();
-            });
-            row.addEventListener('pointerup', function () { drag = null; });
+    function render() {
+        var zero = topOf(0);
+        graph.querySelectorAll('.bar').forEach(function (bar, i) {
+            var v = steps[i], top = topOf(v), fill = bar.querySelector('.fill');
+            bar.classList.toggle('current', i === current);
+            fill.style.top = Math.min(top, zero) + '%';
+            fill.style.bottom = (100 - Math.max(top, zero)) + '%';
+            bar.setAttribute('data-tooltip', 'Step ' + (i + 1) + ': ' + output(v).toFixed(2));
         });
+        showSelected();
+    }
+
+    // The field under the graph shows the clicked bar.
+    function showSelected() {
+        var field = document.getElementById('stepValue');
+        field.querySelector('.captionDisplay').textContent = 'Step ' + (selected + 1);
+        field.querySelectorAll('.valueDisplay, .NumericInput').forEach(function (t) { t.textContent = steps[selected].toFixed(3); });
+    }
+
+    function paint(e) {
+        var box = graph.getBoundingClientRect();
+        var i = Math.min(steps.length - 1, Math.max(0, Math.floor((e.clientX - box.left) / box.width * steps.length)));
+        var unit = Math.min(1, Math.max(0, (box.bottom - e.clientY) / box.height));
+        steps[i] = bipolar ? unit * 2 - 1 : unit;
+        render();
+    }
+
+    function setCount(count) {
+        var old = steps;
+        steps = patternOf(count).map(function (v, i) {
+            if (i < old.length) return old[i];
+            return bipolar ? v * 2 - 1 : v;
+        });
+        current = current % count;
+        selected = Math.min(selected, count - 1);
+        document.querySelectorAll('#stepCount .valueDisplay, #stepCount .NumericInput').forEach(function (t) { t.textContent = count; });
+        build();
     }
 
     function wire() {
-        bars = document.getElementById('bars');
-        numbers = document.getElementById('numbers');
-        baseLine = document.getElementById('base');
-        document.getElementById('stepCount').addEventListener('click', function (e) {
-            var item = e.target.closest('.ComboBoxItem');
-            if (item) setTimeout(function () { setStepCount(parseInt(item.textContent, 10)); }, 0);
+        graph = document.getElementById('graph');
+        steps = patternOf(16);
+        build();
+
+        var painting = false, slide = null;
+
+        // A plain drag moves only the pressed bar, as SliderCMiX: Shift is fine, Ctrl snaps to a tenth. Alt and a drag draws.
+        function slideTo(e) {
+            var low = bipolar ? -1 : 0, factor = e.shiftKey ? 0.1 : 1;
+            var v = slide.start + (slide.y - e.clientY) / graph.getBoundingClientRect().height * (1 - low) * factor;
+            if (e.ctrlKey) v = Math.round(v * 10) / 10;
+            steps[selected] = Math.min(1, Math.max(low, v));
+            render();
+        }
+        graph.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+        graph.addEventListener('pointerdown', function (e) {
+            var bar = e.target.closest('.bar');
+            if (e.button === 2) {
+                if (bar) { steps[+bar.dataset.index] = 0; render(); }
+                return;
+            }
+            if (bar) selected = +bar.dataset.index;
+            try { graph.setPointerCapture(e.pointerId); } catch (x) { }
+            if (e.altKey) { painting = true; paint(e); return; }
+            slide = { y: e.clientY, start: steps[selected] };
         });
-        buildRows();
-        wireRows();
-        bars.addEventListener('contextmenu', function (e) { e.preventDefault(); });
-        bars.addEventListener('pointerdown', function (e) {
-            var step = e.target.closest('.step');
-            if (!step || e.target.tagName === 'INPUT') return;
-            var i = +step.dataset.index;
-            if (e.button === 2) { locks[i] = null; render(); return; }
-            drag = { index: i, y: e.clientY, start: valueOf(i), moved: false };
-            bars.setPointerCapture(e.pointerId);
+        graph.addEventListener('pointermove', function (e) {
+            if (painting) paint(e);
+            if (slide) slideTo(e);
         });
-        bars.addEventListener('pointermove', function (e) {
-            if (!drag) return;
-            var dy = drag.y - e.clientY;
-            if (!drag.moved && Math.abs(dy) < 3) return;
-            drag.moved = true;
-            var step = e.shiftKey ? 0.01 : 0.1;
-            locks[drag.index] = Math.round((drag.start + dy * step) * 1000) / 1000;
+        graph.addEventListener('pointerup', function () { painting = false; slide = null; });
+
+        // The Step field: a drag right raises the clicked bar, 0.005 for each pixel.
+        var valueDrag = null;
+        var field = document.getElementById('stepValue');
+        field.addEventListener('pointerdown', function (e) {
+            valueDrag = { x: e.clientX, start: steps[selected] };
+            try { field.setPointerCapture(e.pointerId); } catch (x) { }
+        });
+        field.addEventListener('pointermove', function (e) {
+            if (!valueDrag) return;
+            var low = bipolar ? -1 : 0;
+            steps[selected] = Math.min(1, Math.max(low, valueDrag.start + (e.clientX - valueDrag.x) * 0.005));
             render();
         });
-        bars.addEventListener('pointerup', function () { drag = null; });
-        bars.addEventListener('dblclick', function (e) {
-            var step = e.target.closest('.step');
-            if (step) type(+step.dataset.index);
+        field.addEventListener('pointerup', function () { valueDrag = null; });
+
+        // Steps: one step for each 8 pixels of a drag, from 2 to 64, as the integer DragValue of CMiX.
+        var countDrag = null;
+        var count = document.getElementById('stepCount');
+        count.addEventListener('pointerdown', function (e) {
+            countDrag = { x: e.clientX, start: steps.length };
+            try { count.setPointerCapture(e.pointerId); } catch (x) { }
         });
-        render();
+        count.addEventListener('pointermove', function (e) {
+            if (!countDrag) return;
+            var next = Math.min(64, Math.max(2, countDrag.start + Math.round((e.clientX - countDrag.x) / 8)));
+            if (next !== steps.length) setCount(next);
+        });
+        count.addEventListener('pointerup', function () { countDrag = null; });
+
+        document.getElementById('direction').addEventListener('click', function (e) {
+            var item = e.target.closest('.ListBoxItemInline');
+            if (!item) return;
+            this.querySelectorAll('.ListBoxItemInline').forEach(function (i) { i.classList.toggle('selected', i === item); });
+        });
+
+        document.getElementById('bipolar').addEventListener('click', function () {
+            setTimeout(function () {
+                var on = document.getElementById('bipolar').classList.contains('checked');
+                if (on === bipolar) return;
+                steps = steps.map(function (v) { return on ? v * 2 - 1 : (v + 1) / 2; });
+                bipolar = on;
+                build();
+            }, 0);
+        });
     }
 
-    document.querySelectorAll('input[name="version"]').forEach(function (r) {
-        r.addEventListener('change', function () { frame.dataset.version = r.value; });
-    });
     setInterval(function () {
-        if (!bars || !document.getElementById('playing').checked || drag || bars.querySelector('input')) return;
-        current = (current + 1) % locks.length;
+        if (!graph || !document.getElementById('playing').checked) return;
+        current = (current + 1) % steps.length;
         render();
-    }, 500);
+    }, 250);
     window.addEventListener('load', wire);
 </script>
 </body>

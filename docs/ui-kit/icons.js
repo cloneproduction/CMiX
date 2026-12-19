@@ -63,6 +63,18 @@ window.CMIX_ICONS = {
                       "path":  "M19,13H5V11H19V13Z"
                   },
                   {
+                      "key":  "Swap",
+                      "kind":  "SwapHorizontal",
+                      "source":  "CMiX.UI/Themes/Icons.cs",
+                      "path":  "M21,9L17,5V8H10V10H17V13M7,11L3,15L7,19V16H14V14H7V11Z"
+                  },
+                  {
+                      "key":  "Pause",
+                      "kind":  "Pause",
+                      "source":  "CMiX.UI/Themes/Icons.cs",
+                      "path":  "M14,19H18V5H14M6,19H10V5H6V19Z"
+                  },
+                  {
                       "key":  "Remove",
                       "kind":  "Delete",
                       "source":  "CMiX.UI/Themes/Icons.cs",
@@ -97,6 +109,42 @@ window.CMIX_ICONS = {
                       "kind":  "WindowMaximize",
                       "source":  "CMiX.UI/Themes/Icons.cs",
                       "path":  "M4,4H20V20H4V4M6,8V18H18V8H6Z"
+                  },
+                  {
+                      "key":  "SplitVertical",
+                      "kind":  "ViewSplitVertical",
+                      "source":  "CMiX.UI/Themes/Icons.cs",
+                      "path":  "M13,5H21V19H13V5M3,5H11V7H3V5M3,11V9H11V11H3M3,19V17H11V19H3M3,15V13H11V15H3Z"
+                  },
+                  {
+                      "key":  "SplitHorizontal",
+                      "kind":  "ViewSplitHorizontal",
+                      "source":  "CMiX.UI/Themes/Icons.cs",
+                      "path":  "M3,5H21V7H3V5M3,11V9H21V11H3M3,19V13H21V19H3Z"
+                  },
+                  {
+                      "key":  "JoinLeft",
+                      "kind":  "ArrowCollapseLeft",
+                      "source":  "CMiX.UI/Themes/Icons.cs",
+                      "path":  "M11.92,19.92L4,12L11.92,4.08L13.33,5.5L7.83,11H22V13H7.83L13.34,18.5L11.92,19.92M4,12V2H2V22H4V12Z"
+                  },
+                  {
+                      "key":  "JoinRight",
+                      "kind":  "ArrowCollapseRight",
+                      "source":  "CMiX.UI/Themes/Icons.cs",
+                      "path":  "M12.08,4.08L20,12L12.08,19.92L10.67,18.5L16.17,13H2V11H16.17L10.67,5.5L12.08,4.08M20,12V22H22V2H20V12Z"
+                  },
+                  {
+                      "key":  "JoinUp",
+                      "kind":  "ArrowCollapseUp",
+                      "source":  "CMiX.UI/Themes/Icons.cs",
+                      "path":  "M4.08,11.92L12,4L19.92,11.92L18.5,13.33L13,7.83V22H11V7.83L5.5,13.33L4.08,11.92M12,4H22V2H2V4H12Z"
+                  },
+                  {
+                      "key":  "JoinDown",
+                      "kind":  "ArrowCollapseDown",
+                      "source":  "CMiX.UI/Themes/Icons.cs",
+                      "path":  "M19.92,12.08L12,20L4.08,12.08L5.5,10.67L11,16.17V2H13V16.17L18.5,10.66L19.92,12.08M12,20H2V22H22V20H12Z"
                   },
                   {
                       "key":  "Minimize",
@@ -169,6 +217,18 @@ window.CMIX_ICONS = {
                       "kind":  "Stop",
                       "source":  "CMiX.UI/Themes/Icons.cs",
                       "path":  "M18,18H6V6H18V18Z"
+                  },
+                  {
+                      "key":  "Loop",
+                      "kind":  "Infinity",
+                      "source":  "CMiX.UI/Themes/Icons.cs",
+                      "path":  "M18.6,6.62C21.58,6.62 24,9 24,12C24,14.96 21.58,17.37 18.6,17.37C17.15,17.37 15.8,16.81 14.78,15.8L12,13.34L9.17,15.85C8.2,16.82 6.84,17.38 5.4,17.38C2.42,17.38 0,14.96 0,12C0,9.04 2.42,6.62 5.4,6.62C6.84,6.62 8.2,7.18 9.22,8.2L12,10.66L14.83,8.15C15.8,7.18 17.16,6.62 18.6,6.62M7.8,14.39L10.5,12L7.84,9.65C7.16,8.97 6.31,8.62 5.4,8.62C3.53,8.62 2,10.13 2,12C2,13.87 3.53,15.38 5.4,15.38C6.31,15.38 7.16,15.03 7.8,14.39M16.2,9.61L13.5,12L16.16,14.35C16.84,15.03 17.7,15.38 18.6,15.38C20.47,15.38 22,13.87 22,12C22,10.13 20.47,8.62 18.6,8.62C17.69,8.62 16.84,8.97 16.2,9.61Z"
+                  },
+                  {
+                      "key":  "Trigger",
+                      "kind":  "Flash",
+                      "source":  "CMiX.UI/Themes/Icons.cs",
+                      "path":  "M7,2V13H10V22L17,10H13L17,2H7Z"
                   },
                   {
                       "key":  "Visible",
@@ -247,6 +307,114 @@ window.CMIX_ICONS = {
                       "kind":  "Magnify",
                       "source":  "CMiX.UI/Themes/Icons.cs",
                       "path":  "M9.5,3A6.5,6.5 0 0,1 16,9.5C16,11.11 15.41,12.59 14.44,13.73L14.71,14H15.5L20.5,19L19,20.5L14,15.5V14.71L13.73,14.44C12.59,15.41 11.11,16 9.5,16A6.5,6.5 0 0,1 3,9.5A6.5,6.5 0 0,1 9.5,3M9.5,5C7,5 5,7 5,9.5C5,12 7,14 9.5,14C12,14 14,12 14,9.5C14,7 12,5 9.5,5Z"
+                  },
+                  {
+                      "key":  "AlignLeft",
+                      "kind":  "FormatAlignLeft",
+                      "source":  "CMiX.UI/Themes/Icons.cs",
+                      "path":  "M3,3H21V5H3V3M3,7H15V9H3V7M3,11H21V13H3V11M3,15H15V17H3V15M3,19H21V21H3V19Z"
+                  },
+                  {
+                      "key":  "AlignCenter",
+                      "kind":  "FormatAlignCenter",
+                      "source":  "CMiX.UI/Themes/Icons.cs",
+                      "path":  "M3,3H21V5H3V3M7,7H17V9H7V7M3,11H21V13H3V11M7,15H17V17H7V15M3,19H21V21H3V19Z"
+                  },
+                  {
+                      "key":  "AlignRight",
+                      "kind":  "FormatAlignRight",
+                      "source":  "CMiX.UI/Themes/Icons.cs",
+                      "path":  "M3,3H21V5H3V3M9,7H21V9H9V7M3,11H21V13H3V11M9,15H21V17H9V15M3,19H21V21H3V19Z"
+                  },
+                  {
+                      "key":  "AlignJustify",
+                      "kind":  "FormatAlignJustify",
+                      "source":  "CMiX.UI/Themes/Icons.cs",
+                      "path":  "M3,3H21V5H3V3M3,7H21V9H3V7M3,11H21V13H3V11M3,15H21V17H3V15M3,19H21V21H3V19Z"
+                  },
+                  {
+                      "key":  "AnchorTopLeft",
+                      "kind":  "ArrowTopLeft",
+                      "source":  "CMiX.UI/Themes/Icons.cs",
+                      "path":  "M19,17.59L17.59,19L7,8.41V15H5V5H15V7H8.41L19,17.59Z"
+                  },
+                  {
+                      "key":  "AnchorTop",
+                      "kind":  "ArrowUp",
+                      "source":  "CMiX.UI/Themes/Icons.cs",
+                      "path":  "M13,20H11V8L5.5,13.5L4.08,12.08L12,4.16L19.92,12.08L18.5,13.5L13,8V20Z"
+                  },
+                  {
+                      "key":  "AnchorTopRight",
+                      "kind":  "ArrowTopRight",
+                      "source":  "CMiX.UI/Themes/Icons.cs",
+                      "path":  "M5,17.59L15.59,7H9V5H19V15H17V8.41L6.41,19L5,17.59Z"
+                  },
+                  {
+                      "key":  "AnchorLeft",
+                      "kind":  "ArrowLeft",
+                      "source":  "CMiX.UI/Themes/Icons.cs",
+                      "path":  "M20,11V13H8L13.5,18.5L12.08,19.92L4.16,12L12.08,4.08L13.5,5.5L8,11H20Z"
+                  },
+                  {
+                      "key":  "AnchorCenter",
+                      "kind":  "CircleSmall",
+                      "source":  "CMiX.UI/Themes/Icons.cs",
+                      "path":  "M12,10A2,2 0 0,0 10,12C10,13.11 10.9,14 12,14C13.11,14 14,13.11 14,12A2,2 0 0,0 12,10Z"
+                  },
+                  {
+                      "key":  "AnchorRight",
+                      "kind":  "ArrowRight",
+                      "source":  "CMiX.UI/Themes/Icons.cs",
+                      "path":  "M4,11V13H16L10.5,18.5L11.92,19.92L19.84,12L11.92,4.08L10.5,5.5L16,11H4Z"
+                  },
+                  {
+                      "key":  "AnchorBottomLeft",
+                      "kind":  "ArrowBottomLeft",
+                      "source":  "CMiX.UI/Themes/Icons.cs",
+                      "path":  "M19,6.41L17.59,5L7,15.59V9H5V19H15V17H8.41L19,6.41Z"
+                  },
+                  {
+                      "key":  "AnchorBottom",
+                      "kind":  "ArrowDown",
+                      "source":  "CMiX.UI/Themes/Icons.cs",
+                      "path":  "M11,4H13V16L18.5,10.5L19.92,11.92L12,19.84L4.08,11.92L5.5,10.5L11,16V4Z"
+                  },
+                  {
+                      "key":  "AnchorBottomRight",
+                      "kind":  "ArrowBottomRight",
+                      "source":  "CMiX.UI/Themes/Icons.cs",
+                      "path":  "M5,6.41L6.41,5L17,15.59V9H19V19H9V17H15.59L5,6.41Z"
+                  },
+                  {
+                      "key":  "Bold",
+                      "kind":  "FormatBold",
+                      "source":  "CMiX.UI/Themes/Icons.cs",
+                      "path":  "M13.5,15.5H10V12.5H13.5A1.5,1.5 0 0,1 15,14A1.5,1.5 0 0,1 13.5,15.5M10,6.5H13A1.5,1.5 0 0,1 14.5,8A1.5,1.5 0 0,1 13,9.5H10M15.6,10.79C16.57,10.11 17.25,9 17.25,8C17.25,5.74 15.5,4 13.25,4H7V18H14.04C16.14,18 17.75,16.3 17.75,14.21C17.75,12.69 16.89,11.39 15.6,10.79Z"
+                  },
+                  {
+                      "key":  "Italic",
+                      "kind":  "FormatItalic",
+                      "source":  "CMiX.UI/Themes/Icons.cs",
+                      "path":  "M10,4V7H12.21L8.79,15H6V18H14V15H11.79L15.21,7H18V4H10Z"
+                  },
+                  {
+                      "key":  "CurveSmooth",
+                      "kind":  "VectorCurve",
+                      "source":  "CMiX.UI/Themes/Icons.cs",
+                      "path":  "M18.5,2A1.5,1.5 0 0,1 20,3.5A1.5,1.5 0 0,1 18.5,5C18.27,5 18.05,4.95 17.85,4.85L14.16,8.55L14.5,9C16.69,7.74 19.26,7 22,7L23,7.03V9.04L22,9C19.42,9 17,9.75 15,11.04A3.96,3.96 0 0,1 11.04,15C9.75,17 9,19.42 9,22L9.04,23H7.03L7,22C7,19.26 7.74,16.69 9,14.5L8.55,14.16L4.85,17.85C4.95,18.05 5,18.27 5,18.5A1.5,1.5 0 0,1 3.5,20A1.5,1.5 0 0,1 2,18.5A1.5,1.5 0 0,1 3.5,17C3.73,17 3.95,17.05 4.15,17.15L7.84,13.45C7.31,12.78 7,11.92 7,11A4,4 0 0,1 11,7C11.92,7 12.78,7.31 13.45,7.84L17.15,4.15C17.05,3.95 17,3.73 17,3.5A1.5,1.5 0 0,1 18.5,2M11,9A2,2 0 0,0 9,11A2,2 0 0,0 11,13A2,2 0 0,0 13,11A2,2 0 0,0 11,9Z"
+                  },
+                  {
+                      "key":  "CurveCorner",
+                      "kind":  "VectorPolyline",
+                      "source":  "CMiX.UI/Themes/Icons.cs",
+                      "path":  "M2 3V9H4.95L6.95 15H6V21H12V16.41L17.41 11H22V5H16V9.57L10.59 15H9.06L7.06 9H8V3M4 5H6V7H4M18 7H20V9H18M8 17H10V19H8Z"
+                  },
+                  {
+                      "key":  "CurveHold",
+                      "kind":  "SquareWave",
+                      "source":  "CMiX.UI/Themes/Icons.cs",
+                      "path":  "M2 2V12H4V4H11V22H22V12H20V20H13V2H2Z"
                   },
                   {
                       "key":  "NewLayer",
@@ -430,9 +598,9 @@ window.CMIX_ICONS = {
                   },
                   {
                       "key":  "Filter",
-                      "kind":  "FilterVariant",
+                      "kind":  "ImageFilterBlackWhite",
                       "source":  "CMiX.Studio.Avalonia/Themes/StudioIcons.cs",
-                      "path":  "M6,13H18V11H6M3,6V8H21V6M10,18H14V16H10V18Z"
+                      "path":  "M19,19L12,11V19H5L12,11V5H19M19,3H5A2,2 0 0,0 3,5V19A2,2 0 0,0 5,21H19A2,2 0 0,0 21,19V5A2,2 0 0,0 19,3Z"
                   },
                   {
                       "key":  "Modifier",
@@ -457,6 +625,72 @@ window.CMIX_ICONS = {
                       "kind":  "Information",
                       "source":  "CMiX.Studio.Avalonia/Themes/StudioIcons.cs",
                       "path":  "M13,9H11V7H13M13,17H11V11H13M12,2A10,10 0 0,0 2,12A10,10 0 0,0 12,22A10,10 0 0,0 22,12A10,10 0 0,0 12,2Z"
+                  },
+                  {
+                      "key":  "Lock",
+                      "kind":  "Lock",
+                      "source":  "CMiX.Studio.Avalonia/Themes/StudioIcons.cs",
+                      "path":  "M12,17A2,2 0 0,0 14,15C14,13.89 13.1,13 12,13A2,2 0 0,0 10,15A2,2 0 0,0 12,17M18,8A2,2 0 0,1 20,10V20A2,2 0 0,1 18,22H6A2,2 0 0,1 4,20V10C4,8.89 4.9,8 6,8H7V6A5,5 0 0,1 12,1A5,5 0 0,1 17,6V8H18M12,3A3,3 0 0,0 9,6V8H15V6A3,3 0 0,0 12,3Z"
+                  },
+                  {
+                      "key":  "ClockLink",
+                      "kind":  "LinkVariant",
+                      "source":  "CMiX.Studio.Avalonia/Themes/StudioIcons.cs",
+                      "path":  "M10.59,13.41C11,13.8 11,14.44 10.59,14.83C10.2,15.22 9.56,15.22 9.17,14.83C7.22,12.88 7.22,9.71 9.17,7.76V7.76L12.71,4.22C14.66,2.27 17.83,2.27 19.78,4.22C21.73,6.17 21.73,9.34 19.78,11.29L18.29,12.78C18.3,11.96 18.17,11.14 17.89,10.36L18.36,9.88C19.54,8.71 19.54,6.81 18.36,5.64C17.19,4.46 15.29,4.46 14.12,5.64L10.59,9.17C9.41,10.34 9.41,12.24 10.59,13.41M13.41,9.17C13.8,8.78 14.44,8.78 14.83,9.17C16.78,11.12 16.78,14.29 14.83,16.24V16.24L11.29,19.78C9.34,21.73 6.17,21.73 4.22,19.78C2.27,17.83 2.27,14.66 4.22,12.71L5.71,11.22C5.7,12.04 5.83,12.86 6.11,13.65L5.64,14.12C4.46,15.29 4.46,17.19 5.64,18.36C6.81,19.54 8.71,19.54 9.88,18.36L13.41,14.83C14.59,13.66 14.59,11.76 13.41,10.59C13,10.2 13,9.56 13.41,9.17Z"
+                  },
+                  {
+                      "key":  "ClockMidi",
+                      "kind":  "Midi",
+                      "source":  "CMiX.Studio.Avalonia/Themes/StudioIcons.cs",
+                      "path":  "M20.15 8.26H22V15.74H20.15M13 8.26H18.43C19 8.26 19.3 8.74 19.3 9.3V14.81C19.3 15.5 19 15.74 18.38 15.74H13V11H14.87V13.91H17.5V9.95H13M10.32 8.26H12.14V15.74H10.32M2 8.26H8.55C9.1 8.26 9.41 8.74 9.41 9.3V15.74H7.59V10.15H6.5V15.74H4.87V10.15H3.83V15.74H2Z"
+                  },
+                  {
+                      "key":  "MeshPlane",
+                      "kind":  "Square",
+                      "source":  "CMiX.Studio.Avalonia/Themes/StudioIcons.cs",
+                      "path":  "M3,3V21H21V3"
+                  },
+                  {
+                      "key":  "MeshBox",
+                      "kind":  "Cube",
+                      "source":  "CMiX.Studio.Avalonia/Themes/StudioIcons.cs",
+                      "path":  "M21,16.5C21,16.88 20.79,17.21 20.47,17.38L12.57,21.82C12.41,21.94 12.21,22 12,22C11.79,22 11.59,21.94 11.43,21.82L3.53,17.38C3.21,17.21 3,16.88 3,16.5V7.5C3,7.12 3.21,6.79 3.53,6.62L11.43,2.18C11.59,2.06 11.79,2 12,2C12.21,2 12.41,2.06 12.57,2.18L20.47,6.62C20.79,6.79 21,7.12 21,7.5V16.5M12,4.15L6.04,7.5L12,10.85L17.96,7.5L12,4.15Z"
+                  },
+                  {
+                      "key":  "MeshSphere",
+                      "kind":  "Sphere",
+                      "source":  "CMiX.Studio.Avalonia/Themes/StudioIcons.cs",
+                      "path":  "M12 2C6.5 2 2 6.5 2 12C2 17.5 6.5 22 12 22C17.5 22 22 17.5 22 12C22 6.5 17.5 2 12 2M12 14C7.58 14 4 13.11 4 12C4 10.9 7.58 10 12 10S20 10.9 20 12C20 13.11 16.42 14 12 14M12 4C15.37 4 18.25 6.09 19.43 9.05C17.93 8.43 15.61 8 12 8C9.8 8 6.73 8.19 4.57 9.05C5.75 6.09 8.63 4 12 4M12 20C8.63 20 5.75 17.91 4.57 14.95C6.07 15.57 8.39 16 12 16C14.2 16 17.27 15.81 19.43 14.95C18.25 17.91 15.37 20 12 20Z"
+                  },
+                  {
+                      "key":  "MeshTorus",
+                      "kind":  "CircleOutline",
+                      "source":  "CMiX.Studio.Avalonia/Themes/StudioIcons.cs",
+                      "path":  "M12,20A8,8 0 0,1 4,12A8,8 0 0,1 12,4A8,8 0 0,1 20,12A8,8 0 0,1 12,20M12,2A10,10 0 0,0 2,12A10,10 0 0,0 12,22A10,10 0 0,0 22,12A10,10 0 0,0 12,2Z"
+                  },
+                  {
+                      "key":  "MeshCone",
+                      "kind":  "Cone",
+                      "source":  "CMiX.Studio.Avalonia/Themes/StudioIcons.cs",
+                      "path":  "M21.62 16.68H21.62L12.85 2.5C12.66 2.16 12.33 2 12 2C11.67 2 11.34 2.16 11.15 2.47L2.38 16.65H2.4C2.15 17.04 2 17.5 2 18C2 19.5 3.3 22 12 22C15.74 22 22 21.5 22 18C22 17.61 21.91 17.15 21.62 16.68M12 4.9L18 14.58C16.53 14.23 14.6 14 12 14C10.25 14 7.96 14.12 6 14.6L12 4.9M12 20C7.58 20 4 19.11 4 18C4 16.9 7.58 16 12 16S20 16.9 20 18C20 19.11 16.42 20 12 20Z"
+                  },
+                  {
+                      "key":  "MeshCylinder",
+                      "kind":  "Cylinder",
+                      "source":  "CMiX.Studio.Avalonia/Themes/StudioIcons.cs",
+                      "path":  "M12 2C9.89 2 3 2.29 3 6V18C3 21.71 9.89 22 12 22C14.11 22 21 21.71 21 18V6C21 2.29 14.11 2 12 2M12 10C13.38 10 16.8 9.87 19 8.75V15.25C16.8 14.13 13.38 14 12 14S7.2 14.13 5 15.25V8.75C7.2 9.87 10.62 10 12 10M12 4C15.87 4 19 4.89 19 6C19 7.11 15.87 8 12 8C8.13 8 5 7.11 5 6C5 4.89 8.13 4 12 4M12 20C8.13 20 5 19.11 5 18C5 16.9 8.13 16 12 16C15.87 16 19 16.9 19 18C19 19.11 15.87 20 12 20Z"
+                  },
+                  {
+                      "key":  "MeshFromFile",
+                      "kind":  "FileOutline",
+                      "source":  "CMiX.Studio.Avalonia/Themes/StudioIcons.cs",
+                      "path":  "M14,2H6A2,2 0 0,0 4,4V20A2,2 0 0,0 6,22H18A2,2 0 0,0 20,20V8L14,2M18,20H6V4H13V9H18V20Z"
+                  },
+                  {
+                      "key":  "MeshText",
+                      "kind":  "FormatText",
+                      "source":  "CMiX.Studio.Avalonia/Themes/StudioIcons.cs",
+                      "path":  "M18.5,4L19.66,8.35L18.7,8.61C18.25,7.74 17.79,6.87 17.26,6.43C16.73,6 16.11,6 15.5,6H13V16.5C13,17 13,17.5 13.33,17.75C13.67,18 14.33,18 15,18V19H9V18C9.67,18 10.33,18 10.67,17.75C11,17.5 11,17 11,16.5V6H8.5C7.89,6 7.27,6 6.74,6.43C6.21,6.87 5.75,7.74 5.3,8.61L4.34,8.35L5.5,4H18.5Z"
                   },
                   {
                       "key":  "Disclosure",
