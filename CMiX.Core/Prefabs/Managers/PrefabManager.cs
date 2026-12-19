@@ -43,14 +43,7 @@ public partial class PrefabManager : ReceivableControl, IControl, IDisposable
         _list = listFor(collection);
         collection.ManagerData.PropertyChanged += OnManagerDataChanged;
 
-        AddItemCommand = new RelayCommand<Type>(AddItem);
-        AddExistingItemCommand = new RelayCommand<IControl>(AddExistingItem);
-        RemoveItemCommand = new RelayCommand<IControl>(RemoveItem);
         DuplicateItemCommand = new RelayCommand<IControl>(item => DuplicateItem(item));
-        ClearSelectionCommand = new RelayCommand(ClearSelection);
-        MoveItemUpCommand = new RelayCommand<IControl>(MoveItemUp);
-        MoveItemDownCommand = new RelayCommand<IControl>(MoveItemDown);
-        RemoveEverywhereCommand = new RelayCommand<IControl>(RemoveEverywhere);
     }
 
     private readonly ControlFactory _controlFactory;
@@ -97,14 +90,7 @@ public partial class PrefabManager : ReceivableControl, IControl, IDisposable
             OnPropertyChanged(nameof(SelectedItem));
     }
 
-    public ICommand AddItemCommand { get; }
-    public ICommand AddExistingItemCommand { get; }
-    public ICommand RemoveItemCommand { get; }
     public ICommand DuplicateItemCommand { get; }
-    public ICommand ClearSelectionCommand { get; }
-    public ICommand MoveItemUpCommand { get; }
-    public ICommand MoveItemDownCommand { get; }
-    public ICommand RemoveEverywhereCommand { get; }
 
     public IControl SelectedItem
     {
@@ -135,6 +121,7 @@ public partial class PrefabManager : ReceivableControl, IControl, IDisposable
 
     public void ClearItems() => _list.ClearItems();
 
+    [RelayCommand]
     public void AddItem(Type type) => AddItem(type, _ => { });
 
     public void AddItemFromModel(IControlModel model) => _list.AddItemFromModel(model);
@@ -187,6 +174,7 @@ public partial class PrefabManager : ReceivableControl, IControl, IDisposable
         }
     }
 
+    [RelayCommand]
     public void AddExistingItem(IControl control)
     {
         EnsureItemInCollection(control);
@@ -195,6 +183,7 @@ public partial class PrefabManager : ReceivableControl, IControl, IDisposable
             SelectAt(index);
     }
 
+    [RelayCommand]
     public void RemoveItem(IControl control) => RemoveFrom(Collection, control);
 
     private void RemoveFrom(CollectionManager collectionManager, IControl control)
@@ -213,6 +202,7 @@ public partial class PrefabManager : ReceivableControl, IControl, IDisposable
             ClearItems();
     }
 
+    [RelayCommand]
     public void RemoveEverywhere(IControl control)
     {
         control ??= SelectedItem;
@@ -227,8 +217,10 @@ public partial class PrefabManager : ReceivableControl, IControl, IDisposable
     public void MoveItemTo(IControl item, int newIndex) =>
         MoveItem(ManagerData.Items.IndexOf(item), newIndex);
 
+    [RelayCommand]
     public void MoveItemUp(IControl item) => MoveItemTo(item, ManagerData.Items.IndexOf(item) - 1);
 
+    [RelayCommand]
     public void MoveItemDown(IControl item) => MoveItemTo(item, ManagerData.Items.IndexOf(item) + 1);
 
     public bool CanMoveItemUp(IControl item) => ManagerData.Items.IndexOf(item) > 0;
@@ -273,6 +265,7 @@ public partial class PrefabManager : ReceivableControl, IControl, IDisposable
         return MoveResult.Done;
     }
 
+    [RelayCommand]
     public void ClearSelection()
     {
         if (ManagerData.SelectedIndex < 0) { _list.ClearSelection(); return; }
