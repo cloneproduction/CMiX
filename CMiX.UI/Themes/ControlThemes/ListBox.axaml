@@ -30,7 +30,7 @@
                             Theme="{StaticResource BorderListBoxResize}">
                             <ui:AppIcon
                                 IsHitTestVisible="False"
-                                Opacity="{DynamicResource OpacityIconLow}"
+                                Opacity="{DynamicResource OpacityLow}"
                                 IconKey="DragHandle" />
                         </Border>
 

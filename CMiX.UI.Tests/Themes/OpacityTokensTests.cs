@@ -101,9 +101,9 @@ public class OpacityTokensTests
     }
 
     [AvaloniaFact]
-    public void OpacityIconLow_Token_IsAQuarter()
+    public void OpacityLow_Token_IsAQuarter()
     {
-        Assert.Equal(0.25, Tokens.Get<double>("OpacityIconLow"));
+        Assert.Equal(0.25, Tokens.Get<double>("OpacityLow"));
     }
 
     // The styles take their opacities from the tokens: a disabled control has OpacityDisabled, a dim icon has OpacityIconIdle.
