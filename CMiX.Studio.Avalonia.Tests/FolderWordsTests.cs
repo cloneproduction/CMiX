@@ -33,6 +33,11 @@ public class FolderWordsTests
     // Folders of CMiX.UI that name a kind of class and not a subject.
     private static readonly string[] KindsOfClass = ["Controls", "Converters", "Panels"];
 
+    private static readonly string[] FirstLevelOfStudio = ["Shell", "Prefabs", "Presets", "Tempo", "Tree", "Views"];
+
+    private static readonly string[] FirstLevelOfViews = ["Shell", "Assets", "Colors", "Compositing", "Curves", "Entities",
+        "Materials", "Modulation", "Prefabs", "Presets", "Rendering", "Tempo", "Text", "Texturing", "Transformation", "Tree"];
+
     private static readonly (string Folder, string Reason)[] TestFolders =
     [
         ("Support", "it holds what the tests share"),
@@ -83,6 +88,25 @@ public class FolderWordsTests
         var stale = Exceptions.Select(exception => exception.Folder).Except(needed).ToList();
 
         Assert.True(stale.Count == 0, Lines("Take these out of the exceptions, they are not needed:", stale));
+    }
+
+    [Theory]
+    [InlineData(Studio)]
+    [InlineData(Views)]
+    public void FirstLevel_OfTheStudioAndOfViews_IsTheAgreedSet(string parent)
+    {
+        var agreed = FirstLevelOfViews;
+        if (parent == Studio)
+            agreed = FirstLevelOfStudio;
+
+        var found = FoldersOf(parent);
+
+        var extra = found.Except(agreed).Select(folder => $"extra: {parent}/{folder}");
+        var missing = agreed.Except(found).Select(folder => $"missing: {parent}/{folder}");
+        var wrong = extra.Concat(missing).ToList();
+
+        Assert.True(wrong.Count == 0, Lines(
+            "A new folder at the first level is a question for the owner. A part that runs the application goes into Shell:", wrong));
     }
 
     [Theory]
