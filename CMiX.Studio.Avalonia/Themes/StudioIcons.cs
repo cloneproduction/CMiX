@@ -54,6 +54,7 @@ public static class StudioIcons
         Icons.Register("Lock", MaterialIconKind.Lock);
         Icons.Register("ClockLink", MaterialIconKind.LinkVariant);
         Icons.Register("ClockMidi", MaterialIconKind.Midi);
+        Icons.Register("Bipolar", MaterialIconKind.PlusMinusVariant);
 
         Icons.RegisterValue(TextHorizontalAlignment.Left, "AlignLeft");
         Icons.RegisterValue(TextHorizontalAlignment.Center, "AlignCenter");

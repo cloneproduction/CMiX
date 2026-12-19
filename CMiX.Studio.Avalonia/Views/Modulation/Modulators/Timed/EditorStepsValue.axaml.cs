@@ -11,7 +11,7 @@ using CMiX.UI.Controls.Steps;
 
 namespace CMiX.Studio.Avalonia.Views.Modulation;
 
-// Edits one step pattern with an EditorSteps, and under it the direction, the value of the active bar and the count.
+// Edits one step pattern with an EditorSteps, and under it the direction, the value of the active bar, the count and Bipolar.
 // The sync of the pattern lives while the control is in the visual tree.
 public partial class EditorStepsValue : UserControl
 {
@@ -51,12 +51,12 @@ public partial class EditorStepsValue : UserControl
         set => SetValue(DirectionProperty, value);
     }
 
-    public static readonly StyledProperty<bool> IsBipolarProperty =
-        EditorSteps.IsBipolarProperty.AddOwner<EditorStepsValue>();
-    public bool IsBipolar
+    public static readonly StyledProperty<GenericValue<bool>?> BipolarProperty =
+        AvaloniaProperty.Register<EditorStepsValue, GenericValue<bool>?>(nameof(Bipolar));
+    public GenericValue<bool>? Bipolar
     {
-        get => GetValue(IsBipolarProperty);
-        set => SetValue(IsBipolarProperty, value);
+        get => GetValue(BipolarProperty);
+        set => SetValue(BipolarProperty, value);
     }
 
     public static readonly StyledProperty<double> PlayheadProperty =

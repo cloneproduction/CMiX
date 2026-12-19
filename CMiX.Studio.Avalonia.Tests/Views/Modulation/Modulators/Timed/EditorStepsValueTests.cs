@@ -4,6 +4,7 @@
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Headless.XUnit;
+using Avalonia.Input;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using CMiX.Core.Factories;
@@ -15,14 +16,16 @@ using CMiX.Studio.Avalonia.Tempo;
 using CMiX.Studio.Avalonia.Tests.Support;
 using CMiX.Studio.Avalonia.Views.Modulation;
 using CMiX.UI.Controls.Number;
+using CMiX.UI.Controls.Parts;
 using CMiX.UI.Controls.Steps;
+using CMiX.UI.Controls.Toggles;
 using CMiX.UI.Tests.Support;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 
 namespace CMiX.Studio.Avalonia.Tests.Views.Modulation.Modulators.Timed;
 
-// The step editor of a value: the graph, then the direction, the value of the active bar and the count on one line.
+// The step editor of a value: the graph, then the direction, the value of the active bar, the count and Bipolar on one line.
 public class EditorStepsValueTests : IDisposable
 {
     private const float Near = 0.001f;
@@ -45,7 +48,7 @@ public class EditorStepsValueTests : IDisposable
 
     private Shown Show(StepModulator modulator)
     {
-        var view = new EditorStepsValue { Value = modulator.Steps, Count = modulator.StepCount, Direction = modulator.Direction, Width = 300 };
+        var view = new EditorStepsValue { Value = modulator.Steps, Count = modulator.StepCount, Direction = modulator.Direction, Bipolar = modulator.Bipolar, Width = 300 };
         var window = windows.Add(new Window { Content = new Border { Padding = new Thickness(20), Child = view }, Width = 340, Height = 500 });
         window.Show();
         Dispatcher.UIThread.RunJobs();
@@ -55,6 +58,8 @@ public class EditorStepsValueTests : IDisposable
     private static DragValue FieldOf(Shown shown, string name) => shown.View.FindControl<DragValue>(name)!;
 
     private static ListBox DirectionOf(Shown shown) => shown.View.FindControl<ListBox>("listBoxDirection")!;
+
+    private static ToggleButtonCMiX BipolarOf(Shown shown) => shown.View.FindControl<ToggleButtonCMiX>("toggleBipolar")!;
 
     private static Rect BoundsIn(Shown shown, Control control) =>
         new(control.TranslatePoint(new Point(), shown.View)!.Value, control.Bounds.Size);
@@ -78,7 +83,41 @@ public class EditorStepsValueTests : IDisposable
         Assert.True(active.X >= direction.Right);
         Assert.True(count.X > active.X);
         Assert.Equal(graph.X, direction.X, 1);
-        Assert.Equal(graph.Right, count.Right, 1);
+        Assert.True(count.Right < graph.Right);
+    }
+
+    [AvaloniaFact]
+    public void Show_AModulator_PutsTheSquareBipolarToggleAtTheRightEndOfTheTools()
+    {
+        var shown = Show(NewModulator());
+
+        var bipolar = BipolarOf(shown);
+        var box = BoundsIn(shown, bipolar);
+        var count = BoundsIn(shown, FieldOf(shown, "dragValueCount"));
+        var size = (double)Application.Current!.FindResource("ControlHeightMD")!;
+
+        Assert.Equal(size, box.Width, 1);
+        Assert.Equal(size, box.Height, 1);
+        Assert.Equal(count.Center.Y, box.Center.Y, 1);
+        Assert.True(box.X > count.Right);
+        Assert.Equal(BoundsIn(shown, shown.Editor).Right, box.Right, 1);
+        Assert.Equal("Bipolar", Assert.IsType<AppIcon>(bipolar.Content).IconKey);
+        Assert.Equal("Bipolar", ToolTip.GetTip(bipolar));
+    }
+
+    [AvaloniaFact]
+    public void Click_OnTheBipolarToggle_SetsBipolarOnTheModelAndTheGraph()
+    {
+        var modulator = NewModulator();
+        var shown = Show(modulator);
+        Assert.False(shown.Editor.IsBipolar);
+
+        PointerInput.Click(shown.Window, BipolarOf(shown), MouseButton.Left);
+        Dispatcher.UIThread.RunJobs();
+
+        Assert.True(modulator.Bipolar.Value);
+        Assert.True(shown.Editor.IsBipolar);
+        Assert.Same(modulator.Bipolar.ResetCommand, BipolarOf(shown).ResetCommand);
     }
 
     [AvaloniaFact]

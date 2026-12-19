@@ -12,12 +12,12 @@
         <ui:EditorSteps
             x:Name="editor"
             ui:ControlTitle.Text="Steps"
-            IsBipolar="{Binding IsBipolar, ElementName=editorStepsValue}"
+            IsBipolar="{Binding Bipolar.Value, ElementName=editorStepsValue}"
             Playhead="{Binding Playhead, ElementName=editorStepsValue}"
             ResetCommand="{Binding ResetCommand}"
             Steps="{Binding Editor, Mode=OneWay}" />
 
-        <!-- The tools under the graph: the direction, the value of the active bar and the count. The code gives the sync as the data. -->
+        <!-- The tools under the graph: the direction, the value of the active bar, the count and Bipolar. The code gives the sync as the data. -->
         <DockPanel
             x:Name="panelStep"
             HorizontalSpacing="{DynamicResource SpacingSM}"
@@ -29,6 +29,18 @@
                 Theme="{StaticResource ListBoxInlineIcons}"
                 ItemsSource="{Views:EnumValues {x:Type Modulators:StepDirection}}"
                 SelectedItem="{Binding Direction.Value, ElementName=editorStepsValue}" />
+
+            <ui:ToggleButtonCMiX
+                x:Name="toggleBipolar"
+                Width="{DynamicResource ControlHeightMD}"
+                DataContext="{Binding Bipolar, ElementName=editorStepsValue}"
+                DockPanel.Dock="Right"
+                IsChecked="{Binding Value}"
+                ResetCommand="{Binding ResetCommand}"
+                Theme="{DynamicResource ToggleButtonIconBoxed}"
+                ToolTip.Tip="Bipolar">
+                <ui:AppIcon IconKey="Bipolar" />
+            </ui:ToggleButtonCMiX>
 
             <ui:UniformGridPositioned
                 Rows="1"

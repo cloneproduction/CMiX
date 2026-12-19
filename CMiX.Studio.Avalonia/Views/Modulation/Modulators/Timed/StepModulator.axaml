@@ -14,7 +14,7 @@
         <Modulation:EditorStepsValue
             Count="{Binding StepCount}"
             Direction="{Binding Direction}"
-            IsBipolar="{Binding Bipolar.Value}"
+            Bipolar="{Binding Bipolar}"
             Value="{Binding Steps}">
             <Modulation:EditorStepsValue.Playhead>
                 <MultiBinding Converter="{StaticResource TimedPlayhead}">
@@ -32,11 +32,6 @@
         <Modulation:PanelCenterWidth />
 
         <Modulation:PanelTiming />
-
-        <ui:ToggleButtonCaptioned
-            Caption="Bipolar"
-            IsChecked="{Binding Bipolar.Value}"
-            ResetCommand="{Binding Bipolar.ResetCommand}" />
 
         <Views:Easing DataContext="{Binding Easing}" />
 

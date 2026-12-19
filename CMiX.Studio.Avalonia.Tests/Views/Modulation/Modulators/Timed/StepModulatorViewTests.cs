@@ -22,7 +22,7 @@ using ViewStepModulator = CMiX.Studio.Avalonia.Views.StepModulator;
 
 namespace CMiX.Studio.Avalonia.Tests.Views.Modulation.Modulators.Timed;
 
-// The card of a StepModulator: the step editor, Center and Width, the timing, Bipolar and the easing.
+// The card of a StepModulator: the step editor with Bipolar in its tools, Center and Width, the timing and the easing.
 public class StepModulatorViewTests : IDisposable
 {
     private readonly IServiceProvider _provider = TestServiceProviderFactory.Create();
@@ -48,23 +48,23 @@ public class StepModulatorViewTests : IDisposable
     }
 
     [AvaloniaFact]
-    public void Show_AStepModulator_PutsTheGraphCenterWidthTimingBipolarAndEasingInOrder()
+    public void Show_AStepModulator_PutsTheGraphCenterWidthTimingAndEasingInOrder()
     {
         var modulator = NewModulator();
 
         var view = Show(modulator);
         var sections = view.GetVisualDescendants().OfType<StackPanelSections>().First().Children;
 
-        Assert.Equal(5, sections.Count);
+        Assert.Equal(4, sections.Count);
         var editor = Assert.IsType<EditorStepsValue>(sections[0]);
         Assert.IsType<PanelCenterWidth>(sections[1]);
         Assert.IsType<PanelTiming>(sections[2]);
-        var bipolar = Assert.IsType<ToggleButtonCaptioned>(sections[3]);
-        Assert.IsType<ViewEasing>(sections[4]);
+        Assert.IsType<ViewEasing>(sections[3]);
         Assert.Same(modulator.Steps, editor.Value);
         Assert.Same(modulator.StepCount, editor.Count);
         Assert.Same(modulator.Direction, editor.Direction);
-        Assert.Equal("Bipolar", bipolar.Caption);
+        Assert.Same(modulator.Bipolar, editor.Bipolar);
+        Assert.DoesNotContain(view.GetVisualDescendants().OfType<ToggleButtonCaptioned>(), t => t.Caption == "Bipolar");
     }
 
     [AvaloniaFact]
@@ -72,7 +72,7 @@ public class StepModulatorViewTests : IDisposable
     {
         var modulator = NewModulator();
         var view = Show(modulator);
-        var bipolar = view.GetVisualDescendants().OfType<ToggleButtonCaptioned>().Single(t => t.Caption == "Bipolar");
+        var bipolar = view.GetVisualDescendants().OfType<ToggleButtonCMiX>().Single(t => t.Name == "toggleBipolar");
         var editor = view.GetVisualDescendants().OfType<EditorSteps>().Single();
         Assert.False(editor.IsBipolar);
 
