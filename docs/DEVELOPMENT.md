@@ -360,15 +360,17 @@ The folders of `Views` are:
 - `Views/Assets`: the view of the asset manager. `Mesh` holds the views of a mesh and of a 3D text (`SettingsMeshBox`).
 - `Views/Colors`: the ramp editor. `Views/Text`: the toggles of the text style. `Views/Presets`: the preset list.
 - `Views/Tempo`: the tempo panel, the clock states, the easing and the quantize.
-- `Views/Networking`: the panels, the settings and the converters of the sync.
 - `Views/Prefabs`: the lists of prefabs and of the repository, for example `ListPrefabSlot` and `SelectorPrefab`.
 - `Views/Tree`: the view `PanelProjectTree` and its parts. See "The project tree" below.
-- `Views/Areas`: the side panel `PanelSide`, the inspector `PanelInspector`, the main tabs `PanelMainTabs` and their tabs.
-- `Views/Menus`: the main menu, the Add panels, the entry menu `ContextMenuPrefab` and its table of entries `EntryMenuActions`.
-- `Views/Keyboard`: the keys and the focus between the panels.
-- `Views/Dialogs`: the dialog window, its owner and its view locator.
-- `Views/Windows`: the main window, the toolbar window and the window dock.
-- `Views/Settings`: the settings of the shortcuts.
+- `Views/Shell`: the views of the parts that run the application:
+  - `Views/Shell/Networking`: the panels, the settings and the converters of the sync.
+  - `Views/Shell/Areas`: the side panel `PanelSide`, the inspector `PanelInspector`, the main tabs `PanelMainTabs` and their tabs.
+  - `Views/Shell/Menus`: the main menu, the Add panels, the entry menu `ContextMenuPrefab` and its table of entries `EntryMenuActions`.
+  - `Views/Shell/Keyboard`: the keys and the focus between the panels.
+  - `Views/Shell/Dialogs`: the dialog window, its owner and its view locator.
+  - `Views/Shell/Windows`: the main window, the toolbar window and the window dock.
+  - `Views/Shell/Settings`: the settings of the shortcuts.
+  - `Views/Shell/Logs`: the log of the session.
 
 The generic controls are in CMiX.UI.
 
@@ -380,27 +382,28 @@ The test `EditorDataContextTests` pins this rule. The one exception is the `BPM`
 The other folders of CMiX.Studio.Avalonia are below. The rules for a new type
 are in `.claude/CLAUDE.md`, section Folders and names of the Studio.
 
-- `Logs`: what the Studio tells the user: `Log` keeps the latest entry for the footer and the log of the session (`All`, 100 entries), and it has `Info`, `Warning`, `Error` and `ErrorOfAction`.
-- `Prompts`: what the Studio asks the user: the save prompt `UnsavedChangesPrompt`.
-- `Settings`: the files of the user: `studio-settings.json` and, in `Shortcuts`, the shortcut file. `Theme` reads `theme.json`.
-- `Persistence`: the running project: load, save, unsaved changes, the emergency save.
-- `Networking`: the settings of the sync panel (`SyncSetup`).
+- `Shell`: the parts that run the application. A subject of a show is at the first level of the Studio. A part that runs the application is in `Shell`. `FolderWordsTests` pins the first level. `Shell` holds:
+  - `Shell/Logs`: what the Studio tells the user: `Log` keeps the latest entry for the footer and the log of the session (`All`, 100 entries), and it has `Info`, `Warning`, `Error` and `ErrorOfAction`.
+  - `Shell/Prompts`: what the Studio asks the user: the save prompt `UnsavedChangesPrompt`.
+  - `Shell/Settings`: the files of the user: `studio-settings.json` and, in `Shortcuts`, the shortcut file. `Theme` reads `theme.json`.
+  - `Shell/Persistence`: the running project: load, save, unsaved changes, the emergency save.
+  - `Shell/Networking`: the settings of the sync panel (`SyncSetup`).
+  - `Shell/FileDrop`: the files that the user drops from disk: the rules of the tree (`TreeFileDropRules`) and the drop behaviors. The rules of a path (`PathDropRules`) are in `CMiX.Core/Assets`.
+  - `Shell/Areas`: what each area of the main window can show (`PanelChoice`).
+  - `Shell/Windows`: what the main window and the main menu bind (`Main`, `MainMenu`).
+  - `Shell/Editing`: the types that join an edit of a CMiX.UI control to Core: the undo scope of a stroke (`StrokeUndoScope`), the ramp sync (`RampEditSync`), the value drag of an editor (`ValueDragOfEditor`).
+  - `Shell/Themes`: `Generic.axaml`, the shared styles in `Styles`, the icons in `StudioIcons` and the converters in `Converters.axaml`.
+    The control theme of a Studio control is next to its class, for example `Views/Assets/Mesh/FrameMeshShape.axaml`.
+  - `Shell/DependencyInjection`: `AddCMiXStudio`, the one registration of the Studio graph that the app and the tests call.
 - `Prefabs`: the edits of a list (`ListEdit`) and the reorder of a manager (`ManagerReorder`, made by `PrefabManagerToReorderTargetConverter`).
 - `Presets`: the preset files of the user (`PresetFiles`), the presets of each shader type (`PresetRepository`) and the preset of one filter or shader source (`ShaderPreset`).
-- `FileDrop`: the files that the user drops from disk: the rules of the tree (`TreeFileDropRules`) and the drop behaviors. The rules of a path (`PathDropRules`) are in `CMiX.Core/Assets`.
-- `Areas`: what each area of the main window can show (`PanelChoice`).
-- `Windows`: what the main window and the main menu bind (`Main`, `MainMenu`).
-- `Editing`: the types that join an edit of a CMiX.UI control to Core: the undo scope of a stroke (`StrokeUndoScope`), the ramp sync (`RampEditSync`), the value drag of an editor (`ValueDragOfEditor`).
 - `Views`: the controls and the code that reads the visual tree.
   `EnumValuesExtension` lists the values of an enum for a list (`{Views:EnumValues {x:Type P:T}}`).
   A list with its own order is a static class next to its view, as `Text3DAlignments`.
   A behavior is next to the views it serves, for example `ModulatorHoverBehavior` in `Views/Modulation`.
 - `Tempo`: the master beat of the Studio: the clock sources, the tempo strip and the beat animation
   (`BeatAnimations`, `AnimatedDouble` and the beat converter).
-- `Tree`: the hub, the rules, the layout math and the drag snapshots of the project tree.
-- `Themes`: `Generic.axaml`, the shared styles in `Styles`, the icons in `StudioIcons` and the converters in `Converters.axaml`.
-  The control theme of a Studio control is next to its class, for example `Views/Assets/Mesh/FrameMeshShape.axaml`.
-- `DependencyInjection`: `AddCMiXStudio`, the one registration of the Studio graph that the app and the tests call.
+- `Tree`: the hub, the rules, the layout math and the drag snapshots of the project tree. `Tree/Badges` holds the badges of the entries.
 
 ## The UI library
 
@@ -726,7 +729,7 @@ control in every state, and its four lists of greys change the tokens while it r
 ### The theme file
 
 The Studio reads `theme.json` from the directory of its executable, next to `studio-settings.json`. The shape is
-`ThemeSettings` and the reader is `ThemeSettingsFile`, both in `CMiX.Studio.Avalonia/Settings/Theme`. Each value is a color as
+`ThemeSettings` and the reader is `ThemeSettingsFile`, both in `CMiX.Studio.Avalonia/Shell/Settings/Theme`. Each value is a color as
 Avalonia parses it, `#RRGGBB` or `#AARRGGBB`. Each key is one role of `Themes/Tokens/Colors.axaml`:
 
 ```json
@@ -1234,7 +1237,7 @@ An entry has small types: `EntryCounts` (the kind counts, the hidden count and t
 
 - `Tree`: the hub `ProjectTree` and its parts. The rules, the layout math and the drag snapshots have one subfolder for each job. `Nodes` holds `TreeNode`, the groups and the counts. `Kinds` holds the kinds, their colours and icons, and their converters. `Add` holds the add catalogue. `Drag` holds one drag, its entries, its look, its note and the steps of a grab. `Drop` holds the drop rules. `Layout`, `Move` and `Entries` are the pure core of the view.
 - `FileDrop`: the rules of the files from disk (`TreeFileDropRules`). The behavior, `TreeFileDropInput`, is in `Views/Tree/Input`.
-- `Views/Tree`: the view `PanelProjectTree`, the entry `EntryTree`, the toolbar, the search field, the panel of the entries and the shared parts. `Views/Tree/Input`: the behaviors, with `Drag` (the drag, the grab and the drop of entries), `Focus` (the focus, the keys and the clicks) and `Scroll` (the scroll and the reveal of entries); the shared parts, the menus and the hints stay at its root. `Views/Menus`: the Add panel.
+- `Views/Tree`: the view `PanelProjectTree`, the entry `EntryTree`, the toolbar, the search field, the panel of the entries and the shared parts. `Views/Tree/Input`: the behaviors, with `Drag` (the drag, the grab and the drop of entries), `Focus` (the focus, the keys and the clicks) and `Scroll` (the scroll and the reveal of entries); the shared parts, the menus and the hints stay at its root. `Views/Shell/Menus`: the Add panel.
 
 The hub, `ProjectTree`, in six partial files:
 
@@ -1447,7 +1450,7 @@ The shape of a point is a [`CurvePointShape`](../CMiX.Core/Curves/CurvePointShap
 
 [`EditorCurve`](../CMiX.UI/Controls/Curves/EditorCurve.cs) draws the graph and reads the input. [`CurveEdit`](../CMiX.UI/Controls/Curves/CurveEdit.cs) holds the points and the selection. [`CurveText`](../CMiX.UI/Controls/Curves/CurveText.cs) makes the text of copy and paste.
 
-CMiX.UI cannot reference Core. So the control has its own [`CurvePoint`](../CMiX.UI/Controls/Curves/CurvePoint.cs) and its own math in [`CurveEditMath`](../CMiX.UI/Controls/Curves/CurveEditMath.cs). [`CurveMathParityTests`](../CMiX.Studio.Avalonia.Tests/Editing/CurveMathParityTests.cs) keeps the two maths equal.
+CMiX.UI cannot reference Core. So the control has its own [`CurvePoint`](../CMiX.UI/Controls/Curves/CurvePoint.cs) and its own math in [`CurveEditMath`](../CMiX.UI/Controls/Curves/CurveEditMath.cs). [`CurveMathParityTests`](../CMiX.Studio.Avalonia.Tests/Shell/Editing/CurveMathParityTests.cs) keeps the two maths equal.
 
 The input of the editor:
 
@@ -1463,7 +1466,7 @@ The keys are in the shortcut scope `Curve`. [`CurveGestureDefaults`](../CMiX.UI/
 
 ### The bridge
 
-[`CurveEditSync`](../CMiX.Studio.Avalonia/Editing/CurveEditSync.cs) keeps the points of the editor and the Core value equal in both directions. [`EditorCurveValue`](../CMiX.Studio.Avalonia/Views/Curves/EditorCurveValue.axaml) takes the value in its `Value` property. It builds the sync, and it adds the row of shape toggles. The views [`ColorCurves`](../CMiX.Studio.Avalonia/Views/Texturing/Filters/ColorCurves.axaml) and [`CurveModulator`](../CMiX.Studio.Avalonia/Views/Modulation/Modulators/Timed/CurveModulator.axaml) use it.
+[`CurveEditSync`](../CMiX.Studio.Avalonia/Shell/Editing/CurveEditSync.cs) keeps the points of the editor and the Core value equal in both directions. [`EditorCurveValue`](../CMiX.Studio.Avalonia/Views/Curves/EditorCurveValue.axaml) takes the value in its `Value` property. It builds the sync, and it adds the row of shape toggles. The views [`ColorCurves`](../CMiX.Studio.Avalonia/Views/Texturing/Filters/ColorCurves.axaml) and [`CurveModulator`](../CMiX.Studio.Avalonia/Views/Modulation/Modulators/Timed/CurveModulator.axaml) use it.
 
 The ghost curves of Red, Green and Blue have the dimmed color of their channel (`ColorCurvesGhostBrushesConverter`). The ghost curves of Master and Alpha are gray. The `Channel` of the filter is view state. It writes no undo step and no message.
 
@@ -1491,7 +1494,7 @@ The chain is the chain of the Curve:
 |---|---|---|
 | Core | [`StepPattern`](../CMiX.Core/Modulation/Modulators/Timed/StepPattern.cs), [`StepPatternMath`](../CMiX.Core/Modulation/Modulators/Timed/StepPatternMath.cs) | The value, and the math that the engine and the Studio both call. |
 | CMiX.UI | [`StepsEdit`](../CMiX.UI/Controls/Steps/StepsEdit.cs), [`EditorSteps`](../CMiX.UI/Controls/Steps/EditorSteps.cs) | The values, the count and the active bar. The control draws the bars and reads the input. |
-| Studio | [`StepsEditSync`](../CMiX.Studio.Avalonia/Editing/StepsEditSync.cs), [`EditorStepsValue`](../CMiX.Studio.Avalonia/Views/Modulation/Modulators/Timed/EditorStepsValue.axaml) | The sync of both directions, and the view with the tools under the graph. |
+| Studio | [`StepsEditSync`](../CMiX.Studio.Avalonia/Shell/Editing/StepsEditSync.cs), [`EditorStepsValue`](../CMiX.Studio.Avalonia/Views/Modulation/Modulators/Timed/EditorStepsValue.axaml) | The sync of both directions, and the view with the tools under the graph. |
 
 The input of the editor:
 

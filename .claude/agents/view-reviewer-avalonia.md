@@ -9,7 +9,7 @@ Read .claude/CLAUDE.md first. Then read only the files of the folder. Use Grep t
 
 Angle: XAML and bindings.
 - A binding to a name that the DataContext does not have. The DataContext is often a Core type, for example PrefabManager: Grep the name in CMiX.Core and CMiX.Studio.Avalonia/ViewModels before you flag it.
-- A style or a resource in a view that repeats a ControlTheme or a token of CMiX.UI/Themes or CMiX.Studio.Avalonia/Themes.
+- A style or a resource in a view that repeats a ControlTheme or a token of CMiX.UI/Themes or CMiX.Studio.Avalonia/Shell/Themes.
 - A hard coded size, margin or color where a token exists.
 - A break of the section "Layout and spacing" of .claude/CLAUDE.md: a margin on a child where the parent must set Spacing or Padding, or an outer Margin in a control theme.
 - A pseudo class or a class name that no style uses.
