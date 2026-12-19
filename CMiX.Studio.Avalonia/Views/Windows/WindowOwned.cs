@@ -57,14 +57,11 @@ public class WindowOwned : Window
             closeWindowButton.Click += OnCloseWindowClick;
     }
 
-    // The window opens at the first size of its content. Then the content grows with the window.
+    // The window opens at the first size of its content, then the content follows the window.
     protected override void OnOpened(EventArgs e)
     {
         base.OnOpened(e);
         SizeToContent = SizeToContent.Manual;
-        // The window never gets smaller than its first size.
-        MinWidth = ClientSize.Width;
-        MinHeight = ClientSize.Height;
         if (contentPresenter is null)
             return;
 

@@ -134,6 +134,27 @@ public class WindowNoticesTests : IDisposable
     }
 
     [AvaloniaFact]
+    public void Resize_TheWindowNarrower_WrapsTheTextOnMoreLines()
+    {
+        var (window, viewModel) = ShowWithANotice();
+        var text = new string('a', 9) + string.Concat(Enumerable.Repeat(" word", 40)) + ".";
+        viewModel.Notices.Error(text);
+        window.Settle();
+        ClickTheNotice(window);
+        var notices = NoticesOf(window)!;
+        notices.Settle();
+        var block = notices.GetVisualDescendants().OfType<TextBlock>().Single(part => part.Text == text);
+        var linesAtOpen = block.TextLayout.TextLines.Count;
+
+        notices.Width = 400;
+        notices.Settle();
+
+        Assert.True(block.TextLayout.TextLines.Count > linesAtOpen, "The text does not wrap on more lines.");
+        var right = block.TranslatePoint(new Point(block.Bounds.Width, 0), notices)!.Value.X;
+        Assert.True(right <= notices.ClientSize.Width, "The text goes out of the window.");
+    }
+
+    [AvaloniaFact]
     public void Open_TheWindow_ShowsTheNewestAtTheBottom()
     {
         var (window, viewModel) = ShowWithANotice();
