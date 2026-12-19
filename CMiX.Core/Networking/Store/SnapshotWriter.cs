@@ -1,7 +1,6 @@
 // SPDX-FileCopyrightText: 2017-2026 CloneProduction Shanghai Company Limited and CMiX contributors
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
-using CMiX.Core.Compositing;
 using VL.Serialization.MessagePack;
 
 namespace CMiX.Core.Networking.Store;
@@ -18,7 +17,7 @@ internal sealed class SnapshotWriter
         _peerId = peerId;
     }
 
-    public Task WriteAsync(ProjectModel model, StreamPosition position)
+    public Task WriteAsync(IControlModel model, StreamPosition position)
     {
         var bytes = MessagePackSerialization.Serialize(model);
         return _store.WriteSnapshotAsync(new Snapshot(bytes, position, _peerId, DateTime.UtcNow, SyncProtocol.Version));

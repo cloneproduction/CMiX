@@ -70,13 +70,13 @@ public static class SyncWaits
 
     // A snapshot of the model at the stream position, as another peer writes it.
     public static Snapshot SnapshotOf(ProjectModel model, StreamPosition id) =>
-        new Snapshot(MessagePackSerialization.Serialize(model), id, "other", DateTime.UtcNow, SyncProtocol.Version);
+        new Snapshot(MessagePackSerialization.Serialize<IControlModel>(model), id, "other", DateTime.UtcNow, SyncProtocol.Version);
 
     public static Snapshot OlderSnapshotOf(ProjectModel model, StreamPosition id) =>
         SnapshotOf(model, id) with { Protocol = SyncProtocol.Version - 1 };
 
     public static ProjectModel ModelOf(Snapshot snapshot) =>
-        MessagePackSerialization.Deserialize<ProjectModel>(new ReadOnlyMemory<byte>(snapshot.Model));
+        (ProjectModel)MessagePackSerialization.Deserialize<IControlModel>(new ReadOnlyMemory<byte>(snapshot.Model));
 
     // Writes a project with one composition as the snapshot that an engine joins.
     public static async Task WriteProjectSnapshotAsync(InMemorySyncStore store)

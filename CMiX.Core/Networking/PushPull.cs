@@ -2,12 +2,10 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 using System.Diagnostics;
-using CMiX.Core.Compositing;
 using CMiX.Core.Networking.Messages;
 using CMiX.Core.Networking.Status;
 using CMiX.Core.Networking.Store;
 using CMiX.Core.Networking.Workers;
-using CMiX.Core.Persistence;
 using VL.Serialization.MessagePack;
 
 namespace CMiX.Core.Networking;
@@ -139,7 +137,7 @@ internal sealed class PushPull
 
         var local = await _dispatcher.DispatchAsync(() => _target.Capture()).ConfigureAwait(false);
         var stored = MessageApplier.DecodeModel(snapshot);
-        var same = ProjectStateHash.Compute(local) == ProjectStateHash.Compute(stored);
+        var same = _target.AreSame(local, stored);
         return new StartEvaluation(same ? StartCheck.AlreadyInSync : StartCheck.NotInSync, snapshot.StreamId);
     }
 

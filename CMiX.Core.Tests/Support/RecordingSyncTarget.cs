@@ -4,6 +4,7 @@
 using CMiX.Core.Compositing;
 using CMiX.Core.Networking;
 using CMiX.Core.Networking.Messages;
+using CMiX.Core.Persistence;
 
 namespace CMiX.Core.Tests.Support;
 
@@ -25,13 +26,13 @@ public class RecordingSyncTarget : ISyncTarget
         }
     }
 
-    public ProjectModel Capture() => Model;
+    public IControlModel Capture() => Model;
 
-    public void ApplySnapshot(ProjectModel model)
+    public void ApplySnapshot(IControlModel model)
     {
         lock (_gate)
         {
-            Model = model;
+            Model = (ProjectModel)model;
             SnapshotsApplied++;
         }
     }
@@ -42,10 +43,13 @@ public class RecordingSyncTarget : ISyncTarget
         {
             if (message is MessageProjectSnapshot snapshot)
             {
-                Model = snapshot.Model;
+                Model = (ProjectModel)snapshot.Model;
                 SnapshotsApplied++;
             }
             _applied.Add(message);
         }
     }
+
+    public bool AreSame(IControlModel local, IControlModel stored)
+        => ProjectStateHash.Compute((ProjectModel)local) == ProjectStateHash.Compute((ProjectModel)stored);
 }

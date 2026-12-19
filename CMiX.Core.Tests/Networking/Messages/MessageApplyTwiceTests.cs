@@ -57,7 +57,7 @@ public class MessageApplyTwiceTests
         var provider = TestServiceProviderFactory.Create();
         var target = provider.GetRequiredService<ISyncTarget>();
         provider.GetRequiredService<Project>().CompositionManager.AddItem(typeof(Composition));
-        return target.Capture();
+        return (ProjectModel)target.Capture();
     }
 
     private static readonly Dictionary<string, Func<Scene, IMessage>> Messages = new(StringComparer.Ordinal)

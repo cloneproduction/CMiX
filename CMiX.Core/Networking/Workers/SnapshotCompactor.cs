@@ -3,7 +3,6 @@
 
 using System.ComponentModel;
 using System.Diagnostics;
-using CMiX.Core.Compositing;
 using CMiX.Core.Networking.Messages;
 using CMiX.Core.Networking.Status;
 using CMiX.Core.Networking.Store;
@@ -72,7 +71,7 @@ internal sealed class SnapshotCompactor : IDisposable
     // Captures the model and the positions on the dispatcher thread, then writes and trims.
     public async Task CompactAsync()
     {
-        ProjectModel model = null;
+        IControlModel model = null;
         var lastAppliedId = StreamPosition.Zero;
         var tailId = StreamPosition.Zero;
 

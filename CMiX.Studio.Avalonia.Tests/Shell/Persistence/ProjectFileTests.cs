@@ -3,6 +3,7 @@
 
 using Avalonia.Headless.XUnit;
 using Avalonia.Threading;
+using CMiX.Core;
 using CMiX.Core.Compositing;
 using CMiX.Core.Networking;
 using CMiX.Core.Networking.Messages;
@@ -184,7 +185,7 @@ public class ProjectFileTests : IDisposable
     private static async Task<int> CompositionsIn(InMemorySyncStore store)
     {
         var snapshot = await store.ReadSnapshotAsync();
-        var model = MessagePackSerialization.Deserialize<ProjectModel>(new ReadOnlyMemory<byte>(snapshot.Model));
+        var model = (ProjectModel)MessagePackSerialization.Deserialize<IControlModel>(new ReadOnlyMemory<byte>(snapshot.Model));
         return model.CompositionManager.ManagerData.Items.Count();
     }
 
@@ -195,16 +196,18 @@ public class ProjectFileTests : IDisposable
 
         public FailingLoadTarget(Project project) => _project = project;
 
-        public ProjectModel Capture() => (ProjectModel)_project.ToModel();
+        public IControlModel Capture() => _project.ToModel();
 
-        public void ApplySnapshot(ProjectModel model)
+        public void ApplySnapshot(IControlModel model)
         {
-            _project.ApplySnapshot(model);
+            _project.ApplySnapshot((ProjectModel)model);
             throw new InvalidOperationException("The apply failed.");
         }
 
         public void Apply(IMessage message)
         {
         }
+
+        public bool AreSame(IControlModel local, IControlModel stored) => false;
     }
 }

@@ -240,8 +240,8 @@ public class SyncPeerJoinTests
 
         var captured = targetB.Capture();
         var bytes = VL.Serialization.MessagePack.MessagePackSerialization.Serialize(captured);
-        var roundTripped = VL.Serialization.MessagePack.MessagePackSerialization.Deserialize<ProjectModel>(new ReadOnlyMemory<byte>(bytes));
-        Assert.Equal(expected, ProjectStateHash.Compute(roundTripped));
+        var roundTripped = VL.Serialization.MessagePack.MessagePackSerialization.Deserialize<IControlModel>(new ReadOnlyMemory<byte>(bytes));
+        Assert.Equal(expected, ProjectStateHash.Compute((ProjectModel)roundTripped));
     }
 
     [Fact]

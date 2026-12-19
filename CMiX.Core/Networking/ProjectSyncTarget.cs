@@ -4,6 +4,7 @@
 using System.Runtime.ExceptionServices;
 using CMiX.Core.Compositing;
 using CMiX.Core.Networking.Messages;
+using CMiX.Core.Persistence;
 using CMiX.Core.Undo;
 
 namespace CMiX.Core.Networking;
@@ -24,14 +25,14 @@ public sealed class ProjectSyncTarget : ISyncTarget
         _origins = origins;
     }
 
-    public ProjectModel Capture() => (ProjectModel)_project.ToModel();
+    public IControlModel Capture() => _project.ToModel();
 
     // A snapshot apply sends no message and records no step. The clear of the stack comes last.
-    public void ApplySnapshot(ProjectModel model)
+    public void ApplySnapshot(IControlModel model)
     {
         using (_origins.Enter(ChangeOrigin.Load))
         {
-            _project.ApplySnapshot(model);
+            _project.ApplySnapshot((ProjectModel)model);
             _undoManager.Clear();
         }
     }
@@ -73,4 +74,7 @@ public sealed class ProjectSyncTarget : ISyncTarget
 
         firstError?.Throw();
     }
+
+    public bool AreSame(IControlModel local, IControlModel stored)
+        => ProjectStateHash.Compute((ProjectModel)local) == ProjectStateHash.Compute((ProjectModel)stored);
 }

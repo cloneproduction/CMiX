@@ -2,7 +2,6 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 using System.Collections.Concurrent;
-using CMiX.Core.Compositing;
 using CMiX.Core.Networking;
 using CMiX.Core.Networking.Messages;
 
@@ -25,14 +24,14 @@ public sealed class ThreadRecordingSyncTarget : ISyncTarget
     // Throws the error of the message. Null lets the message pass.
     public Func<IMessage, Exception> ApplyError { get; set; }
 
-    public ProjectModel Capture()
+    public IControlModel Capture()
     {
         Threads.Enqueue(Environment.CurrentManagedThreadId);
         Interlocked.Increment(ref _captures);
         return Inner.Capture();
     }
 
-    public void ApplySnapshot(ProjectModel model)
+    public void ApplySnapshot(IControlModel model)
     {
         Threads.Enqueue(Environment.CurrentManagedThreadId);
         if (ApplySnapshotError is not null)
@@ -50,4 +49,6 @@ public sealed class ThreadRecordingSyncTarget : ISyncTarget
 
         Inner.Apply(message);
     }
+
+    public bool AreSame(IControlModel local, IControlModel stored) => Inner.AreSame(local, stored);
 }

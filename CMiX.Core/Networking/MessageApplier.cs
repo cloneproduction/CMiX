@@ -2,7 +2,6 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 using System.Diagnostics;
-using CMiX.Core.Compositing;
 using CMiX.Core.Networking.Messages;
 using CMiX.Core.Networking.Status;
 using CMiX.Core.Networking.Store;
@@ -33,8 +32,8 @@ internal sealed class MessageApplier
     // Raised on the dispatcher thread after the target applied a snapshot.
     public event EventHandler SnapshotApplied;
 
-    public static ProjectModel DecodeModel(Snapshot snapshot)
-        => MessagePackSerialization.Deserialize<ProjectModel>(new ReadOnlyMemory<byte>(snapshot.Model));
+    public static IControlModel DecodeModel(Snapshot snapshot)
+        => MessagePackSerialization.Deserialize<IControlModel>(new ReadOnlyMemory<byte>(snapshot.Model));
 
     // The project holds the edits of the own peer already.
     public Task ReplayAsync(SyncRun run, StreamPosition position)
@@ -146,7 +145,7 @@ internal sealed class MessageApplier
     }
 
     // Runs on the dispatcher thread.
-    public void ApplySnapshot(ProjectModel model, StreamPosition position)
+    public void ApplySnapshot(IControlModel model, StreamPosition position)
     {
         _target.ApplySnapshot(model);
         ForgetAppliedAndRaise();
