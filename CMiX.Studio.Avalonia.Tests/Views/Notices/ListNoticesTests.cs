@@ -3,6 +3,7 @@
 
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Controls.Presenters;
 using Avalonia.Headless.XUnit;
 using Avalonia.Input;
 using Avalonia.Media;
@@ -105,6 +106,53 @@ public class ListNoticesTests : IDisposable
         Assert.Equal("Error", icon.IconKey);
         Assert.Equal(((ISolidColorBrush)window.FindResource("StatusDangerBrush")!).Color, ((ISolidColorBrush)icon.Foreground!).Color);
         Assert.IsNotType<BorderPositioned>(icon.GetVisualParent());
+    }
+
+    [AvaloniaFact]
+    public void Show_FourNotices_PaintsEverySecondRow()
+    {
+        log.Info("one");
+        log.Info("two");
+        log.Info("three");
+        log.Info("four");
+
+        var window = Show(400, 300);
+
+        AssertAlternation(window, 4);
+    }
+
+    [AvaloniaFact]
+    public void Add_ANotice_KeepsTheAlternation()
+    {
+        log.Info("one");
+        log.Info("two");
+        log.Info("three");
+        var window = Show(400, 300);
+
+        log.Info("four");
+        log.Info("five");
+        window.Settle();
+
+        AssertAlternation(window, 5);
+    }
+
+    private static void AssertAlternation(Window window, int count)
+    {
+        var list = window.GetVisualDescendants().OfType<ItemsControl>().Single(items => items.Name == "rows");
+        var rows = list.GetRealizedContainers().Cast<ContentPresenter>().OrderBy(row => row.Bounds.Y).ToList();
+        var band = ((ISolidColorBrush)window.FindResource("SurfacePanelBrush")!).Color;
+
+        Assert.Equal(count, rows.Count);
+        for (var i = 0; i < rows.Count; i++)
+        {
+            if (i % 2 == 1)
+                Assert.Equal(band, ((ISolidColorBrush)rows[i].Background!).Color);
+            else
+                Assert.Null(rows[i].Background);
+            Assert.Equal(list.Bounds.Width, rows[i].Bounds.Width);
+        }
+        for (var i = 1; i < rows.Count; i++)
+            Assert.Equal(rows[i - 1].Bounds.Bottom, rows[i].Bounds.Top);
     }
 
     private Window Show(double width, double height)
