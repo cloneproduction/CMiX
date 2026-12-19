@@ -15,7 +15,7 @@
       </p:NodeReference>
       <Patch Id="BjnNngzXQuqQR82LV9HIT9">
         <Canvas Id="JfmXxCYustaPonif9cOSKH" CanvasType="Group">
-          <Node Bounds="93,1597,417,369" Id="JKutNzeJ7m2MHlBlFzCGca">
+          <Node Bounds="93,1597,417,399" Id="JKutNzeJ7m2MHlBlFzCGca">
             <p:NodeReference LastCategoryFullName="Primitive" LastDependency="Builtin">
               <Choice Kind="StatefulRegion" Name="Region (Stateful)" Fixed="true" />
               <CategoryReference Kind="Category" Name="Primitive" />
@@ -95,7 +95,7 @@
               <Node Bounds="105,1828,83,26" Id="VcmnSwDVmI7Lhr3Kg0yUhx">
                 <p:NodeReference LastCategoryFullName="CMiX.Engine.Modulation.Modulators.BeatStepModulator" LastDependency="CMiX.Extensions.vl">
                   <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
-                  <CategoryReference Kind="ClassType" Name="BeatStepModulator" />
+                  <CategoryReference Kind="ClassType" Name="StepModulator" />
                   <Choice Kind="OperationCallFlag" Name="Create" />
                 </p:NodeReference>
                 <Pin Id="PjMU59p5x6VQElTA9z3HMm" Name="Node Context" Kind="InputPin" IsHidden="true" />
@@ -313,7 +313,7 @@
                 <Pin Id="N6QoJpIkytUNYmQnhL9PuJ" Name="ICMiXServiceBeatSource" Kind="InputPin" />
                 <Pin Id="RTEx8nlAmb5MgWPTyPHVE1" Name="Output" Kind="StateOutputPin" />
               </Node>
-              <Node Bounds="110,1920,88,26" Id="Qfmf5TPujHuMRs4icr7Fso">
+              <Node Bounds="105,1920,88,26" Id="Qfmf5TPujHuMRs4icr7Fso">
                 <p:NodeReference LastCategoryFullName="CMiX.Engine.Modulation.Modulators.IntegratorModulator" LastDependency="CMiX_ENGINE.Definitions.vl">
                   <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
                   <CategoryReference Kind="ClassType" Name="IntegratorModulator" />
@@ -323,10 +323,10 @@
                 <Pin Id="I2YQHjbiX1bPHDk2PpXley" Name="ViewModel" Kind="InputPin" />
                 <Pin Id="DMYMUaulROnOkIW0AS0uYl" Name="Output" Kind="StateOutputPin" />
               </Node>
-              <Node Bounds="232,1901,83,26" Id="DMuYV1j2y3JMH9SGGJtVIT">
+              <Node Bounds="105,1950,83,26" Id="DMuYV1j2y3JMH9SGGJtVIT">
                 <p:NodeReference LastCategoryFullName="CMiX.Engine.Modulation.Modulators.BeatStepModulator" LastDependency="CMiX_ENGINE.Definitions.vl">
                   <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
-                  <CategoryReference Kind="ClassType" Name="BeatStepModulator" />
+                  <CategoryReference Kind="ClassType" Name="StepModulator" />
                   <Choice Kind="OperationCallFlag" Name="Create" />
                 </p:NodeReference>
                 <Pin Id="LaYhgHCWAh3QDSbHShZB72" Name="Node Context" Kind="InputPin" IsHidden="true" />
