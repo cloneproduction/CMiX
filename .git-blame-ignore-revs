@@ -1,0 +1,10 @@
+# Removes the braces of one-statement bodies
+e3220c164360d753ddd53967a70e01df70d7fb8b
+# Writes the null checks with is null
+7db9119afc651bcc2b0cfab10bfdc454f0f87f2f
+# Sorts the usings
+a54ebd8f9d6f8bccbbe4e27b47dffa9c1754cce0
+# Writes the collections as collection expressions
+83fe47485a45139503e40c704cb5f9602c2616c8
+# Uses file-scoped namespaces
+71540b4667301af59c3dd83f3c9f0c4e801afb50
