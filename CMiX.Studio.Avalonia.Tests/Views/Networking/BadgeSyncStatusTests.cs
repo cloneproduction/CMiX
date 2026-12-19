@@ -13,8 +13,8 @@ using CMiX.Core.Networking;
 using CMiX.Studio.Avalonia.Shell.Networking;
 using CMiX.Studio.Avalonia.Tests.Support;
 using CMiX.Studio.Avalonia.Views;
-using CMiX.Studio.Avalonia.Views.Menus;
 using CMiX.Studio.Avalonia.Views.Networking;
+using CMiX.Studio.Avalonia.Views.Shell.Menus;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 

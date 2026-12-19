@@ -65,7 +65,7 @@ public class ComposableVisibilityModifierViewTests : IDisposable
     [InlineData(typeof(CMiX.Core.Compositing.Layer))]
     public void Show_TheAddList_OffersAlphaAndVisibility(System.Type owner)
     {
-        var panel = new CMiX.Studio.Avalonia.Views.Menus.PanelAddTypes { PanelOwner = owner };
+        var panel = new CMiX.Studio.Avalonia.Views.Shell.Menus.PanelAddTypes { PanelOwner = owner };
         var window = windows.Add(new Window { Content = panel, Width = 400, Height = 400 });
         window.Show();
         Dispatcher.UIThread.RunJobs();

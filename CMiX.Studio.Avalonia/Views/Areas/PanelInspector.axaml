@@ -9,7 +9,7 @@
     xmlns:Lights="clr-namespace:CMiX.Core.Rendering.Lights;assembly=CMiX.Core"
     xmlns:Filters="clr-namespace:CMiX.Core.Texturing.Filters;assembly=CMiX.Core"
     xmlns:ViewsEntities="clr-namespace:CMiX.Studio.Avalonia.Views.Entities"
-    xmlns:Menus="clr-namespace:CMiX.Studio.Avalonia.Views.Menus"
+    xmlns:Menus="clr-namespace:CMiX.Studio.Avalonia.Views.Shell.Menus"
     xmlns:Areas="clr-namespace:CMiX.Studio.Avalonia.Views.Areas"
     xmlns:Modulation="clr-namespace:CMiX.Studio.Avalonia.Views.Modulation"
     xmlns:ViewsCompositing="clr-namespace:CMiX.Studio.Avalonia.Views.Compositing"

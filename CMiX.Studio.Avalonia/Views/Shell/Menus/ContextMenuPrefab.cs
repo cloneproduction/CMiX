@@ -16,7 +16,7 @@ using CMiX.UI.Controls.Collection;
 using CMiX.UI.Controls.Texts;
 using CMiX.UI.Menus;
 
-namespace CMiX.Studio.Avalonia.Views.Menus;
+namespace CMiX.Studio.Avalonia.Views.Shell.Menus;
 
 // The menu of an entry of a list of prefabs, with the title of the item and the entries of EntryMenuActions. It acts on the item
 // of the entry, not on the selected item. The data context of the items control of the entry is the manager of the list.

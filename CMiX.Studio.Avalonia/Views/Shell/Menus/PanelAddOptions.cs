@@ -3,7 +3,7 @@
 
 using Avalonia.Input;
 
-namespace CMiX.Studio.Avalonia.Views.Menus;
+namespace CMiX.Studio.Avalonia.Views.Shell.Menus;
 
 // The options of one open of the Add panel. No title gives no title row. ShowsTip: a tip points at the anchor (see PopupTip.Shows).
 // PassThrough: the control that keeps the pointer while the panel is open, as the menu that opens the panel.

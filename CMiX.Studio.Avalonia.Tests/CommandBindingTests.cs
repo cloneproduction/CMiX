@@ -58,7 +58,7 @@ public class CommandBindingTests : IDisposable
     public void MenuMain_AboutEntry_HoldsTheShowAboutCommand()
     {
         var menu = TestServiceProviderFactory.Create().GetRequiredService<MainMenu>();
-        var view = new CMiX.Studio.Avalonia.Views.Menus.MenuMain { DataContext = menu };
+        var view = new CMiX.Studio.Avalonia.Views.Shell.Menus.MenuMain { DataContext = menu };
         Show(view);
 
         var about = EditEntry(view, "About CMiX");
@@ -66,7 +66,7 @@ public class CommandBindingTests : IDisposable
         Assert.Same(menu.ShowAboutCommand, about.Command);
     }
 
-    private static MenuItem EditEntry(CMiX.Studio.Avalonia.Views.Menus.MenuMain view, string header)
+    private static MenuItem EditEntry(CMiX.Studio.Avalonia.Views.Shell.Menus.MenuMain view, string header)
     {
         var edit = view.GetVisualDescendants().OfType<Menu>().Single().Items.OfType<MenuItem>().Single(item => (string?)item.Header == "Edit");
         return edit.Items.OfType<MenuItem>().Single(item => (string?)item.Header == header);
@@ -76,7 +76,7 @@ public class CommandBindingTests : IDisposable
     public void MenuMain_PreferencesEntry_HoldsTheOpenCommandOfThePreferences()
     {
         var menu = TestServiceProviderFactory.Create().GetRequiredService<MainMenu>();
-        var view = new CMiX.Studio.Avalonia.Views.Menus.MenuMain { DataContext = menu };
+        var view = new CMiX.Studio.Avalonia.Views.Shell.Menus.MenuMain { DataContext = menu };
         Show(view);
 
         var preferences = EditEntry(view, "Preferences");

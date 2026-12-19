@@ -6,7 +6,7 @@ using Avalonia.VisualTree;
 using CMiX.Studio.Avalonia.Tests.Support;
 using Xunit;
 
-namespace CMiX.Studio.Avalonia.Tests.Views.Menus;
+namespace CMiX.Studio.Avalonia.Tests.Views.Shell.Menus;
 
 // An entry of the main menu shows the gesture of the shortcut map through InputGesture, with the shortcut look of every menu.
 public class MenuMainShortcutTests : IDisposable

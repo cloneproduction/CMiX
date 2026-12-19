@@ -3,7 +3,7 @@
 
 using Avalonia.Controls;
 using Avalonia.Threading;
-using CMiX.Studio.Avalonia.Views.Menus;
+using CMiX.Studio.Avalonia.Views.Shell.Menus;
 
 namespace CMiX.Studio.Avalonia.Tests.Support;
 

@@ -9,15 +9,15 @@ using CMiX.Core.Prefabs.Managers;
 using CMiX.Studio.Avalonia.Tests.Support;
 using CMiX.Studio.Avalonia.Views;
 using CMiX.Studio.Avalonia.Views.Compositing;
-using CMiX.Studio.Avalonia.Views.Menus;
 using CMiX.Studio.Avalonia.Views.Prefabs;
+using CMiX.Studio.Avalonia.Views.Shell.Menus;
 using CMiX.UI.Controls.Texts;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 using Composition = CMiX.Core.Compositing.Composition;
 using Layer = CMiX.Core.Compositing.Layer;
 
-namespace CMiX.Studio.Avalonia.Tests.Views.Menus;
+namespace CMiX.Studio.Avalonia.Tests.Views.Shell.Menus;
 
 // The menu of an entry never opens while the name of the entry is in the edit mode. This holds for every kind of list.
 public class EntryMenuInEditModeTests : IDisposable

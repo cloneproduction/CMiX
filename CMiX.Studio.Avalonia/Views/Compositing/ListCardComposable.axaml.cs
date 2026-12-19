@@ -5,7 +5,7 @@ using System;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Media;
-using CMiX.Studio.Avalonia.Views.Menus;
+using CMiX.Studio.Avalonia.Views.Shell.Menus;
 
 namespace CMiX.Studio.Avalonia.Views.Compositing;
 

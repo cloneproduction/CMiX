@@ -6,7 +6,7 @@ using Avalonia.Controls;
 using Avalonia.Data;
 using Avalonia.Input;
 using Avalonia.Media;
-using CMiX.Studio.Avalonia.Views.Menus;
+using CMiX.Studio.Avalonia.Views.Shell.Menus;
 using CMiX.UI.Entries;
 
 namespace CMiX.Studio.Avalonia.Views.Compositing;

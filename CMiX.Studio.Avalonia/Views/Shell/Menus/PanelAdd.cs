@@ -20,7 +20,7 @@ using CMiX.UI.Popups.Frames;
 using CMiX.UI.Popups.Input;
 using CMiX.UI.Popups.Placement;
 
-namespace CMiX.Studio.Avalonia.Views.Menus;
+namespace CMiX.Studio.Avalonia.Views.Shell.Menus;
 
 // Beside an entry, the search field lines up with the entry, so the pointer moves only a little.
 // One panel serves a window: Of gives it from any control of the window.

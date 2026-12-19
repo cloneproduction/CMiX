@@ -20,7 +20,7 @@ using HanumanInstitute.MvvmDialogs.Avalonia;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 
-namespace CMiX.Studio.Avalonia.Tests.Views.Menus;
+namespace CMiX.Studio.Avalonia.Tests.Views.Shell.Menus;
 
 // An entry of the main menu holds the command of its source. The title bar shows the open project.
 public class MenuMainBindingTests : IDisposable

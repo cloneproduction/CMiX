@@ -10,10 +10,10 @@ using Avalonia.Layout;
 using Avalonia.Threading;
 using CMiX.Studio.Avalonia.Tests.Support;
 using CMiX.Studio.Avalonia.Views;
-using CMiX.Studio.Avalonia.Views.Menus;
+using CMiX.Studio.Avalonia.Views.Shell.Menus;
 using Xunit;
 
-namespace CMiX.Studio.Avalonia.Tests.Views.Menus;
+namespace CMiX.Studio.Avalonia.Tests.Views.Shell.Menus;
 
 // The hover of the Add entry: the panel opens after the delay, and not when the hover stops or goes before it.
 public class PanelAddHoverTests : IDisposable

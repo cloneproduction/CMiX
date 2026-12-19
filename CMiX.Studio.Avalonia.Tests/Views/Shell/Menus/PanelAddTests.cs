@@ -14,7 +14,7 @@ using CMiX.Studio.Avalonia.Tree.Add;
 using CMiX.Studio.Avalonia.Tree.Kinds;
 using CMiX.Studio.Avalonia.Tree.Nodes;
 using CMiX.Studio.Avalonia.Views;
-using CMiX.Studio.Avalonia.Views.Menus;
+using CMiX.Studio.Avalonia.Views.Shell.Menus;
 using CMiX.UI.Menus;
 using CMiX.UI.Popups.Frames;
 using CMiX.UI.Popups.Placement;
@@ -23,7 +23,7 @@ using static CMiX.Studio.Avalonia.Tests.Support.TreeFixtures;
 using Blur = CMiX.Core.Texturing.Filters.Blur;
 using Camera = CMiX.Core.Rendering.Cameras.Camera;
 
-namespace CMiX.Studio.Avalonia.Tests.Views.Menus;
+namespace CMiX.Studio.Avalonia.Tests.Views.Shell.Menus;
 
 // The Add panel: the groups it shows, where it opens next to an anchor, where its search field and its tip are, and what a pick does.
 public class PanelAddTests : IDisposable

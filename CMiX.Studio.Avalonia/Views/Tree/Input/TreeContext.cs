@@ -8,7 +8,7 @@ using Avalonia.Controls;
 using Avalonia.Xaml.Interactivity;
 using CMiX.Studio.Avalonia.Tree.Entries;
 using CMiX.Studio.Avalonia.Tree.Layout;
-using CMiX.Studio.Avalonia.Views.Menus;
+using CMiX.Studio.Avalonia.Views.Shell.Menus;
 using CMiX.Studio.Avalonia.Views.Tree.Input.Focus;
 
 namespace CMiX.Studio.Avalonia.Views.Tree.Input;

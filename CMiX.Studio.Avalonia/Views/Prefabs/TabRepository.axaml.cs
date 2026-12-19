@@ -4,7 +4,7 @@
 using System.Collections;
 using Avalonia;
 using Avalonia.Controls;
-using CMiX.Studio.Avalonia.Views.Menus;
+using CMiX.Studio.Avalonia.Views.Shell.Menus;
 using CMiX.UI.VisualTree;
 
 namespace CMiX.Studio.Avalonia.Views.Prefabs;

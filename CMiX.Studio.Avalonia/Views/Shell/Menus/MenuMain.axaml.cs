@@ -7,7 +7,7 @@ using Avalonia.Controls.Primitives;
 using Avalonia.Threading;
 using CMiX.Studio.Avalonia.Shell.Windows;
 
-namespace CMiX.Studio.Avalonia.Views.Menus;
+namespace CMiX.Studio.Avalonia.Views.Shell.Menus;
 
 public partial class MenuMain : UserControl
 {

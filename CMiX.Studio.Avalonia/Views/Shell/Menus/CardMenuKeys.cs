@@ -12,7 +12,7 @@ using CMiX.UI.Controls.Collection;
 using CMiX.UI.Controls.Texts;
 using CMiX.UI.Modes;
 
-namespace CMiX.Studio.Avalonia.Views.Menus;
+namespace CMiX.Studio.Avalonia.Views.Shell.Menus;
 
 // A key on the header of a card runs the entry of the menu of the card with that gesture. List.Add presses the add button of the list.
 public static class CardMenuKeys

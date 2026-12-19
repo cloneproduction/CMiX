@@ -24,7 +24,7 @@ using Camera = CMiX.Core.Rendering.Cameras.Camera;
 using Layer = CMiX.Core.Compositing.Layer;
 using LightEntity = CMiX.Core.Rendering.Lights.LightEntity;
 
-namespace CMiX.Studio.Avalonia.Tests.Views.Menus;
+namespace CMiX.Studio.Avalonia.Tests.Views.Shell.Menus;
 
 // The context menu of an entry in the lists of entities, cameras and lights of a layer.
 // It acts on the entry that owns it, as the menu of the layer list does.

@@ -5,7 +5,7 @@ using System;
 using Avalonia.Controls;
 using Avalonia.Threading;
 using CMiX.Studio.Avalonia.Tree;
-using CMiX.Studio.Avalonia.Views.Menus;
+using CMiX.Studio.Avalonia.Views.Shell.Menus;
 using CMiX.Studio.Avalonia.Views.Tree.Input.Focus;
 using CMiX.UI.Popups.Placement;
 

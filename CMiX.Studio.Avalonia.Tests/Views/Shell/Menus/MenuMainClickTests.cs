@@ -10,7 +10,7 @@ using CMiX.Studio.Avalonia.Shell.Settings;
 using CMiX.Studio.Avalonia.Tests.Support;
 using Xunit;
 
-namespace CMiX.Studio.Avalonia.Tests.Views.Menus;
+namespace CMiX.Studio.Avalonia.Tests.Views.Shell.Menus;
 
 // A top item of the main menu opens its menu on every click: also after a click outside the menu closed it (see OutsideClick).
 public class MenuMainClickTests : IDisposable
@@ -123,7 +123,7 @@ public class MenuMainClickTests : IDisposable
 
         ClickEntry(entry);
 
-        var menu = window.GetVisualDescendants().OfType<CMiX.Studio.Avalonia.Views.Menus.MenuMain>().Single();
+        var menu = window.GetVisualDescendants().OfType<CMiX.Studio.Avalonia.Views.Shell.Menus.MenuMain>().Single();
         var about = Assert.IsType<Flyout>(FlyoutBase.GetAttachedFlyout(menu));
         Assert.True(about.IsOpen);
         Assert.IsType<CMiX.Studio.Avalonia.Views.Shell.Dialogs.DialogAbout>(about.Content);
@@ -143,7 +143,7 @@ public class MenuMainClickTests : IDisposable
         Assert.True(preferences.IsVisible);
 
         ClickEntry(OpenEditEntry(window, "About CMiX"));
-        var menu = window.GetVisualDescendants().OfType<CMiX.Studio.Avalonia.Views.Menus.MenuMain>().Single();
+        var menu = window.GetVisualDescendants().OfType<CMiX.Studio.Avalonia.Views.Shell.Menus.MenuMain>().Single();
         var about = Assert.IsType<Flyout>(FlyoutBase.GetAttachedFlyout(menu));
         Assert.True(about.IsOpen);
         Assert.True(preferences.IsVisible);

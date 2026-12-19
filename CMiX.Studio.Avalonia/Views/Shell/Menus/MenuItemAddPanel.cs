@@ -6,7 +6,7 @@ using System.Collections.Generic;
 using CMiX.Studio.Avalonia.Tree.Add;
 using CMiX.UI.Menus;
 
-namespace CMiX.Studio.Avalonia.Views.Menus;
+namespace CMiX.Studio.Avalonia.Views.Shell.Menus;
 
 // The Add entry of a context menu. It opens the Add panel beside the menu with the groups of Groups. One panel serves many menus.
 // Primary is true when the menu opens on the Add entry (see MenuAnchor), false when the entry is more often duplicated or renamed.

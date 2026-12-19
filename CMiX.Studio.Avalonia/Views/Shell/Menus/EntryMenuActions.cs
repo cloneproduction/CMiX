@@ -11,7 +11,7 @@ using CMiX.Studio.Avalonia.Shell.Settings.Shortcuts;
 using CMiX.Studio.Avalonia.Views.Presets;
 using CMiX.UI.Menus;
 
-namespace CMiX.Studio.Avalonia.Views.Menus;
+namespace CMiX.Studio.Avalonia.Views.Shell.Menus;
 
 // The entries of the entry menu, and the entries that each kind of list shows. A null entry is a line.
 // The id of an entry is its command name: the key of its shortcut.

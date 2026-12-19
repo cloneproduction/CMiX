@@ -14,7 +14,7 @@ using CMiX.UI.Popups.Frames;
 using CMiX.UI.Popups.Input;
 using CMiX.UI.Popups.Placement;
 
-namespace CMiX.Studio.Avalonia.Views.Menus;
+namespace CMiX.Studio.Avalonia.Views.Shell.Menus;
 
 // Opens the Add panel beside the Add entry of a menu, after the pointer rests on the entry for the delay.
 internal sealed class PanelAddHover : IDisposable
