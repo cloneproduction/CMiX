@@ -1,6 +1,7 @@
 ﻿// SPDX-FileCopyrightText: 2017-2026 CloneProduction Shanghai Company Limited and CMiX contributors
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
+using CMiX.Core.BaseControls;
 using CMiX.Core.Factories;
 
 namespace CMiX.Core.Prefabs.Managers;
@@ -9,17 +10,24 @@ public class CollectionManager
 {
     public CollectionManager(ManagerData managerData,
                              ControlRepository controlRepository,
-                             ControlFactory controlFactory)
+                             ControlFactory controlFactory,
+                             GenericValue<bool> hidden)
     {
         ManagerData = managerData;
         ControlRepository = controlRepository;
         _controlFactory = controlFactory;
+        Hidden = hidden;
+        UpdateHiddenId();
+        managerData.IdChanged += UpdateHiddenId;
     }
 
     public ManagerData ManagerData { get; }
 
-    // True when the whole list is hidden. The manager of the list gives it (see PrefabManager.Hidden). It is null until then.
-    public BaseControls.GenericValue<bool> Hidden { get; set; }
+    // True when the whole list is hidden: nothing of it is drawn, and the items keep their own visibility (see VisibleItemsProcessor).
+    public GenericValue<bool> Hidden { get; }
+
+    // The ID of the hide value comes from the ID of the list, so every peer and every fresh project has the same one.
+    private void UpdateHiddenId() => Hidden.ID = DerivedId.Of(ManagerData.ID, nameof(PrefabManagerModel.Hidden));
 
     // The item that this list is a part of (see ItemIds). It is null for a list of no item.
     public IControl Owner { get; set; }

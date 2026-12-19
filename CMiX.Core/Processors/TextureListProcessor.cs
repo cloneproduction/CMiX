@@ -48,7 +48,7 @@ public class TextureListProcessor
     private bool IsInAListOf(ITextureSource texture, Guid compositionId)
     {
         foreach (var list in repository.ListsOf(texture))
-            if (list.Hidden?.Value != true && IsUnder(list, compositionId))
+            if (!list.Hidden.Value && IsUnder(list, compositionId))
                 return true;
 
         return false;

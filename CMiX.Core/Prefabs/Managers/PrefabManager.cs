@@ -20,7 +20,6 @@ public partial class PrefabManager : ReceivableControl, IControl, IDisposable
                          ControlFactory controlFactory,
                          ItemListFactory listFor,
                          ControlRegistry registry,
-                         GenericValue<bool> hidden,
                          ChangeOrigins origins,
                          TransactionManager transactions)
     {
@@ -35,9 +34,6 @@ public partial class PrefabManager : ReceivableControl, IControl, IDisposable
         Collection = collection;
         _controlFactory = controlFactory;
         _origins = origins;
-        Hidden = hidden;
-        collection.Hidden = hidden;
-        UpdateHiddenId();
         collection.ManagerData.IdChanged += OnManagerIdChanged;
         _listFor = listFor;
         _list = listFor(collection);
@@ -68,11 +64,7 @@ public partial class PrefabManager : ReceivableControl, IControl, IDisposable
 
     public ManagerData ManagerData => Collection.ManagerData;
 
-    // True when the whole list is hidden: nothing of it is drawn, and the items keep their own visibility (see VisibleItemsProcessor).
-    public GenericValue<bool> Hidden { get; }
-
-    // The ID of the hide value comes from the ID of the list, so every peer and every fresh project has the same one.
-    private void UpdateHiddenId() => Hidden.ID = DerivedId.Of(ManagerData.ID, nameof(PrefabManagerModel.Hidden));
+    public GenericValue<bool> Hidden => Collection.Hidden;
 
     private Guid _lastManagerId;
 
@@ -81,7 +73,6 @@ public partial class PrefabManager : ReceivableControl, IControl, IDisposable
     {
         Registry.Rekey(this, _lastManagerId, ManagerData.ID);
         _lastManagerId = ManagerData.ID;
-        UpdateHiddenId();
     }
 
     private void OnManagerDataChanged(object sender, PropertyChangedEventArgs e)
