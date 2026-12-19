@@ -25,7 +25,7 @@ public class FactoryPresetsTests
         var preset = Assert.Single(presets.For(typeof(EchoModel)));
 
         Assert.Equal("Default", preset.Name);
-        Assert.Equal("Default", ((EchoModel)preset.Model).PresetName);
+        Assert.Equal("Default", ((EchoModel)preset.Model).PresetName.Value);
         Assert.True(PresetComparer.AreSame(new EchoModel(), preset.Model));
     }
 
@@ -170,7 +170,7 @@ public class FactoryPresetsTests
     {
         var preset = PresetOf(modelType, name);
 
-        Assert.Equal(name, ((TextureShaderModel)preset.Model).PresetName);
+        Assert.Equal(name, ((TextureShaderModel)preset.Model).PresetName.Value);
     }
 
     [Theory]
@@ -198,7 +198,7 @@ public class FactoryPresetsTests
         var control = factory.Create(preset.Model);
 
         Assert.IsType(controlType, control);
-        Assert.Equal(name, ((TextureShaderModel)control.ToModel()).PresetName);
+        Assert.Equal(name, ((TextureShaderModel)control.ToModel()).PresetName.Value);
     }
 
     [Fact]

@@ -22,12 +22,12 @@ public sealed class WindowContext
     public static void SetContext(TopLevel window, WindowContext? context) => window.SetValue(ContextProperty, context);
 
     public WindowContext(PathDropRules pathDropRules, NoticeLog notices, ShortcutMap shortcuts,
-                         PresetRepository presets)
+                         ShaderPresetFactory shaderPresets)
     {
         PathDropRules = pathDropRules;
         Notices = notices;
         Shortcuts = shortcuts;
-        Presets = presets;
+        ShaderPresets = shaderPresets;
     }
 
     public PathDropRules PathDropRules { get; }
@@ -36,7 +36,7 @@ public sealed class WindowContext
 
     public ShortcutMap Shortcuts { get; }
 
-    public PresetRepository Presets { get; }
+    public ShaderPresetFactory ShaderPresets { get; }
 
     // The context of the window of the control. Null when the control is not in a window with a context.
     public static WindowContext? Of(Control? control)

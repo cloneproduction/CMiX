@@ -321,7 +321,7 @@ public class CommandBindingTests : IDisposable
         selector.List.Pick(group, group.Items.Single(item => item.Text == "Dots"));
         Dispatcher.UIThread.RunJobs();
 
-        Assert.Equal("Dots", ((Mosaic)filters.ManagerData.Items[0]).PresetName);
+        Assert.Equal("Dots", ((Mosaic)filters.ManagerData.Items[0]).PresetName.Value);
     }
 
     [AvaloniaFact]

@@ -32,6 +32,7 @@ public class TransactionManagerTests
             Transactions = provider.GetRequiredService<TransactionManager>();
             Undo = provider.GetRequiredService<UndoManager>();
             Presets = provider.GetRequiredService<FactoryPresets>();
+            Applier = provider.GetRequiredService<PresetApplier>();
             FirstValue = provider.GetRequiredService<GenericValue<double>>();
             SecondValue = provider.GetRequiredService<GenericValue<double>>();
             provider.GetRequiredService<ControlRegistry>().ActivateAll();
@@ -43,6 +44,7 @@ public class TransactionManagerTests
         public TransactionManager Transactions { get; }
         public UndoManager Undo { get; }
         public FactoryPresets Presets { get; }
+        public PresetApplier Applier { get; }
         public GenericValue<double> FirstValue { get; }
         public GenericValue<double> SecondValue { get; }
         public RecordingMessageSender Sender { get; } = new();
@@ -239,7 +241,7 @@ public class TransactionManagerTests
         using (var transaction = studio.Transactions.Begin())
         {
             layer.TextureModifierManager.AddItem(typeof(Blur));
-            layer.TextureModifierManager.ApplyPreset(filter, studio.Presets.For(typeof(ColorMatrixModel))[^1]);
+            studio.Applier.ApplyPreset(filter, studio.Presets.For(typeof(ColorMatrixModel))[^1]);
             transaction.Revert();
         }
 
@@ -265,7 +267,7 @@ public class TransactionManagerTests
         AssertEngineFollows(studio, engine);
 
         filter.Modulators.Floats[4].Value = 0.25f;
-        layer.TextureModifierManager.ApplyPreset(filter, ColorMatrixPresets.All().Single(preset => preset.Name == "Invert Lightness RGB"));
+        studio.Applier.ApplyPreset(filter, ColorMatrixPresets.All().Single(preset => preset.Name == "Invert Lightness RGB"));
         AssertEngineFollows(studio, engine);
 
         var copy = (Layer)first.LayerManager.DuplicateItem(layer);

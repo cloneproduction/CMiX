@@ -7,8 +7,6 @@ using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Threading;
-using CMiX.Core;
-using CMiX.Core.Prefabs.Managers;
 using CMiX.Core.Presets;
 using CMiX.Core.Texturing;
 using CMiX.Studio.Avalonia.Presets;
@@ -22,7 +20,6 @@ namespace CMiX.Studio.Avalonia.Views.Presets;
 
 // Shows the preset of a shader. Its dropdown applies a preset, saves the shader as a user preset and removes a user preset. The DataContext is the shader.
 // The shader preset lives while the control is in the visual tree. The control is hidden until it has a shader preset.
-// The list of the shader comes from PresetList.Manager.
 public partial class SelectorPreset : UserControl
 {
     private ShaderPreset? shaderPreset;
@@ -69,13 +66,6 @@ public partial class SelectorPreset : UserControl
         Release();
     }
 
-    protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
-    {
-        base.OnPropertyChanged(change);
-        if (change.Property == PresetList.ManagerProperty)
-            Rebuild();
-    }
-
     private void Rebuild()
     {
         Release();
@@ -83,11 +73,10 @@ public partial class SelectorPreset : UserControl
             return;
 
         var context = WindowContext.Of(this);
-        var manager = ManagerOf(item);
-        if (context is null || manager is null)
+        if (context is null)
             return;
 
-        shaderPreset = new ShaderPreset(item, manager, context.Presets);
+        shaderPreset = context.ShaderPresets(item);
         toggle.DataContext = shaderPreset;
         IsVisible = true;
     }
@@ -119,16 +108,6 @@ public partial class SelectorPreset : UserControl
 
         shaderPreset.Refresh();
         shaderPreset.ResetNewPresetName();
-    }
-
-    // The list above the selector, when it holds the shader.
-    private PrefabManager? ManagerOf(IControl item)
-    {
-        var manager = PresetList.GetManager(this);
-        if (manager is null || !manager.ManagerData.Items.Contains(item))
-            return null;
-
-        return manager;
     }
 
     // The button at the end of the entry of a user preset: a click removes the preset. A factory preset gets no button.

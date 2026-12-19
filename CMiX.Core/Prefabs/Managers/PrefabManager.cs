@@ -8,8 +8,6 @@ using CMiX.Core.BaseControls;
 using CMiX.Core.Compositing;
 using CMiX.Core.Factories;
 using CMiX.Core.Networking.Messages;
-using CMiX.Core.Presets;
-using CMiX.Core.Texturing;
 using CMiX.Core.Undo;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -218,36 +216,6 @@ public partial class PrefabManager : ReceivableControl, IControl, IDisposable
         Run(new RemoveItemUndoCommand(_listFor(collectionManager), control));
     }
 
-    // Changes the live shader to the preset as one undo step. The shader keeps its instance, its IDs, its name, its modulators and its textures.
-    public void ApplyPreset(TextureShaderBase item, Preset preset)
-    {
-        if (IndexToReplace(item) < 0)
-            return;
-
-        var model = ControlCloner.CloneForLive(preset.Model, item.ToModel());
-        using (Transactions.Begin())
-        {
-            // The name goes after the values, so a peer compares the preset with the new values.
-            item.ApplyFrom(model);
-            if (item.PresetName != preset.Name)
-                Run(new SetPresetNameUndoCommand(_list, item, preset.Name));
-        }
-    }
-
-    // Gives the shader a preset name with no undo step: its values are the values of the preset already.
-    public void SetPresetName(TextureShaderBase item, string name) => _list.SetPresetName(item, name);
-
-    // Gives -1 when the control is not in this list or when an undo or a redo runs.
-    private int IndexToReplace(IControl control)
-    {
-        if (control is null)
-            return -1;
-        if (UndoManager.IsApplying)
-            return -1;
-
-        return Collection.ManagerData.Items.IndexOf(control);
-    }
-
     // Ends the list together with the item that owns it.
     public void Dispose()
     {
@@ -355,7 +323,7 @@ public partial class PrefabManager : ReceivableControl, IControl, IDisposable
 
     public override void Receive(IMessage message)
     {
-        if (message is not (IListMessage or MessageSetPresetName))
+        if (message is not IListMessage)
             return;
         _messageHandler.Handle(Collection, message);
     }

@@ -20,7 +20,7 @@ public class ControlFactoryTests
 
         var mosaic = Assert.IsType<Mosaic>(factory.Create(typeof(Mosaic)));
 
-        Assert.Equal("Tiles", mosaic.PresetName);
+        Assert.Equal("Tiles", mosaic.PresetName.Value);
     }
 
     [Fact]
@@ -30,7 +30,7 @@ public class ControlFactoryTests
 
         var echo = Assert.IsType<Echo>(factory.Create(typeof(Echo)));
 
-        Assert.Equal("Default", echo.PresetName);
+        Assert.Equal("Default", echo.PresetName.Value);
     }
 
     [Theory]

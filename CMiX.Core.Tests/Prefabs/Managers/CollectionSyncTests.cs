@@ -196,14 +196,6 @@ public class CollectionSyncTests
         Assert.Equal(id, message.ID);
     }
 
-    [Fact]
-    public void Deserialize_OfASetPresetNameMessage_KeepsItsTypeAndValues()
-    {
-        var sent = new MessageSetPresetName(Guid.NewGuid(), Guid.NewGuid(), "Dots");
-
-        Assert.Equal(sent, Roundtrip(sent).Payload);
-    }
-
     // A late engine replays entries after a snapshot. An add of an item that the snapshot holds must not add it twice.
     private static CompositionModel CompositionModel()
     {

@@ -2,7 +2,6 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 using CMiX.Core.Networking.Messages;
-using CMiX.Core.Texturing;
 
 namespace CMiX.Core.Prefabs.Managers;
 
@@ -45,11 +44,6 @@ public class ListMessageApplier
 
             case MessageClearSelection:
                 collection.ManagerData.ClearSelection();
-                return true;
-
-            case MessageSetPresetName messageSetPresetName:
-                if (collection.ControlRepository.GetControl(messageSetPresetName.ControlID) is TextureShaderBase item)
-                    item.PresetName = messageSetPresetName.Name;
                 return true;
 
             default:

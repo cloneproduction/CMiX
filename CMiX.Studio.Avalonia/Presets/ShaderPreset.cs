@@ -8,9 +8,10 @@ using System.IO;
 using System.Linq;
 using System.Text.RegularExpressions;
 using CMiX.Core;
-using CMiX.Core.Prefabs.Managers;
+using CMiX.Core.BaseControls;
 using CMiX.Core.Presets;
 using CMiX.Core.Texturing;
+using CMiX.Core.Undo;
 using CMiX.UI.Controls.Pickers;
 using CMiX.UI.Wheel;
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -18,7 +19,7 @@ using CommunityToolkit.Mvvm.Input;
 
 namespace CMiX.Studio.Avalonia.Presets;
 
-// The preset of one shader in its list: the current preset, the modified state, the apply, the save and the remove.
+// The preset of one shader: the current preset, the modified state, the apply, the save and the remove.
 public sealed partial class ShaderPreset : ObservableObject, IDisposable
 {
     private const string NewPresetDefaultName = "New Preset";
@@ -27,7 +28,8 @@ public sealed partial class ShaderPreset : ObservableObject, IDisposable
     private static readonly Regex WindowsNames = new(@"^(con|prn|aux|nul|com\d|lpt\d) *(\.|$)", RegexOptions.IgnoreCase);
 
     private readonly TextureShaderBase item;
-    private readonly PrefabManager manager;
+    private readonly PresetApplier applier;
+    private readonly UndoManager undoManager;
     private readonly PresetRepository presets;
     private readonly Type modelType;
 
@@ -44,19 +46,20 @@ public sealed partial class ShaderPreset : ObservableObject, IDisposable
     [ObservableProperty]
     private string? nameWarning;
 
-    public ShaderPreset(TextureShaderBase item, PrefabManager manager, PresetRepository presets)
+    public ShaderPreset(TextureShaderBase item, PresetApplier applier, UndoManager undoManager, PresetRepository presets)
     {
         this.item = item;
-        this.manager = manager;
+        this.applier = applier;
+        this.undoManager = undoManager;
         this.presets = presets;
         modelType = item.ToModel().GetType();
         groups = ReadGroups();
         presets.Changed += OnPresetsChanged;
-        manager.UndoManager.Changed += Refresh;
-        item.PropertyChanged += OnItemPropertyChanged;
+        undoManager.Changed += Refresh;
+        item.PresetName.PropertyChanged += OnPresetNameChanged;
     }
 
-    public string? PresetName => item.PresetName;
+    public string? PresetName => item.PresetName.Value;
 
     // Null when the shader has no preset name or when its preset was removed.
     public Preset? CurrentPreset => presets.Find(modelType, PresetName);
@@ -124,11 +127,11 @@ public sealed partial class ShaderPreset : ObservableObject, IDisposable
             return false;
         }
 
-        manager.SetPresetName(item, trimmed);
+        applier.SetPresetName(item, trimmed);
         return true;
     }
 
-    public void ApplyPreset(Preset preset) => manager.ApplyPreset(item, preset);
+    public void ApplyPreset(Preset preset) => applier.ApplyPreset(item, preset);
 
     // Removes the file of the user preset. When it is the current preset, the shader then has no preset.
     [RelayCommand]
@@ -143,7 +146,7 @@ public sealed partial class ShaderPreset : ObservableObject, IDisposable
         }
 
         if (isCurrent)
-            manager.SetPresetName(item, null);
+            applier.SetPresetName(item, null);
     }
 
     // Applies the preset before or after the current preset in the list. At the first and the last preset a step changes nothing.
@@ -159,8 +162,8 @@ public sealed partial class ShaderPreset : ObservableObject, IDisposable
     public void Dispose()
     {
         presets.Changed -= OnPresetsChanged;
-        manager.UndoManager.Changed -= Refresh;
-        item.PropertyChanged -= OnItemPropertyChanged;
+        undoManager.Changed -= Refresh;
+        item.PresetName.PropertyChanged -= OnPresetNameChanged;
     }
 
     partial void OnNewPresetNameChanged(string value) => NameWarning = null;
@@ -193,9 +196,9 @@ public sealed partial class ShaderPreset : ObservableObject, IDisposable
         Refresh();
     }
 
-    private void OnItemPropertyChanged(object? sender, PropertyChangedEventArgs e)
+    private void OnPresetNameChanged(object? sender, PropertyChangedEventArgs e)
     {
-        if (e.PropertyName == nameof(TextureShaderBase.PresetName))
+        if (e.PropertyName == nameof(GenericValue<string>.Value))
             Refresh();
     }
 }

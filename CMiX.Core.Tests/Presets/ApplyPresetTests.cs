@@ -42,9 +42,15 @@ public class ApplyPresetTests
         return layer.TextureModifierManager;
     }
 
-    private sealed record Scene(PrefabManager Manager, Mosaic Mosaic, RecordingMessageSender Sent)
+    private sealed record Scene(PrefabManager Manager, Mosaic Mosaic, RecordingMessageSender Sent, PresetApplier Applier)
     {
         public LFOModulator AddLFO() => ApplyPresetTests.AddLFO(Mosaic);
+
+        // The preset names that the messages give to the Mosaic, in order.
+        public IEnumerable<string> SentPresetNames() =>
+            Sent.Sent.OfType<MessageValueChanged>()
+                .Where(message => message.ID == Mosaic.PresetName.ID)
+                .Select(message => ((GenericValueModel<string>)message.Value).Value);
     }
 
     private static Scene MosaicInAList()
@@ -53,7 +59,7 @@ public class ApplyPresetTests
         var manager = FilterListWithAMosaic(provider);
         var recorder = new RecordingMessageSender();
         provider.GetRequiredService<ControlMessenger>().Register(recorder);
-        return new Scene(manager, (Mosaic)manager.ManagerData.Items[0], recorder);
+        return new Scene(manager, (Mosaic)manager.ManagerData.Items[0], recorder, provider.GetRequiredService<PresetApplier>());
     }
 
     private static LFOModulator AddLFO(TextureFilterBase filter)
@@ -80,29 +86,31 @@ public class ApplyPresetTests
     [Fact]
     public void ApplyPreset_OfDots_ChangesTheMosaicInPlace()
     {
-        var manager = FilterListWithAMosaic(TestServiceProviderFactory.Create());
+        var provider = TestServiceProviderFactory.Create();
+        var manager = FilterListWithAMosaic(provider);
         var control = (Mosaic)manager.ManagerData.Items[0];
         var id = control.ID;
 
-        manager.ApplyPreset(control, Dots);
+        provider.GetRequiredService<PresetApplier>().ApplyPreset(control, Dots);
 
         Assert.Same(control, manager.ManagerData.Items[0]);
         Assert.Equal(id, control.ID);
         Assert.Equal(1f, control.Roundness.Value);
         Assert.Equal(Read.Max, control.SizeBy.Value);
-        Assert.Equal("Dots", control.PresetName);
+        Assert.Equal("Dots", control.PresetName.Value);
     }
 
     [Fact]
     public void ApplyPreset_OfAPreset_KeepsTheNameTheVisibilityAndTheSoloOfTheFilter()
     {
-        var manager = FilterListWithAMosaic(TestServiceProviderFactory.Create());
+        var provider = TestServiceProviderFactory.Create();
+        var manager = FilterListWithAMosaic(provider);
         var control = (Mosaic)manager.ManagerData.Items[0];
         control.Name.Value = "My Mosaic";
         control.Hidden.Value = true;
         var solo = control.Solo.Value;
 
-        manager.ApplyPreset(control, Dots);
+        provider.GetRequiredService<PresetApplier>().ApplyPreset(control, Dots);
 
         Assert.Equal("My Mosaic", control.Name.Value);
         Assert.True(control.Hidden.Value);
@@ -132,9 +140,10 @@ public class ApplyPresetTests
         var control = (Mosaic)manager.ManagerData.Items[0];
         var tilesRoundness = control.Roundness.Value;
         var steps = undoManager.StepCount;
+        var applier = provider.GetRequiredService<PresetApplier>();
 
-        manager.ApplyPreset(control, Dots);
-        manager.ApplyPreset(control, MosaicPreset);
+        applier.ApplyPreset(control, Dots);
+        applier.ApplyPreset(control, MosaicPreset);
 
         Assert.Equal(steps + 2, undoManager.StepCount);
 
@@ -142,11 +151,11 @@ public class ApplyPresetTests
         Assert.Same(control, manager.ManagerData.Items[0]);
         Assert.Equal(1f, control.Roundness.Value);
         Assert.Equal(Read.Max, control.SizeBy.Value);
-        Assert.Equal("Dots", control.PresetName);
+        Assert.Equal("Dots", control.PresetName.Value);
 
         undoManager.Undo();
         Assert.Equal(tilesRoundness, control.Roundness.Value);
-        Assert.Equal("Tiles", control.PresetName);
+        Assert.Equal("Tiles", control.PresetName.Value);
     }
 
     [Fact]
@@ -158,7 +167,7 @@ public class ApplyPresetTests
         var recorder = new RecordingMessageSender();
         provider.GetRequiredService<ControlMessenger>().Register(recorder);
 
-        manager.ApplyPreset(control, Dots);
+        provider.GetRequiredService<PresetApplier>().ApplyPreset(control, Dots);
 
         Assert.DoesNotContain(recorder.Sent.OfType<MessageRemoveItem>(), message => message.ModelID == control.ID);
         Assert.DoesNotContain(recorder.Sent.OfType<MessageAddItem>(), message => ((IItemModel)message.Model).ID == control.ID);
@@ -174,7 +183,7 @@ public class ApplyPresetTests
         var output = scene.Mosaic.Roundness.BoundOutputName;
         scene.Sent.Sent.Clear();
 
-        scene.Manager.ApplyPreset(scene.Mosaic, Dots);
+        scene.Applier.ApplyPreset(scene.Mosaic, Dots);
 
         Assert.Same(lfo, Assert.Single(scene.Mosaic.ModulatorManager.ManagerData.Items));
         Assert.Same(lfo, scene.Mosaic.Roundness.BoundModulator);
@@ -187,14 +196,15 @@ public class ApplyPresetTests
     [Fact]
     public void ApplyPreset_OfAFilterWithAnAssignedInteger_KeepsTheAssignment()
     {
-        var manager = TestServiceProviderFactory.Create().GetRequiredService<PrefabManager>();
+        var provider = TestServiceProviderFactory.Create();
+        var manager = provider.GetRequiredService<PrefabManager>();
         manager.AddItem(typeof(Ascii));
         var ascii = (Ascii)manager.SelectedItem;
         var lfo = AddLFO(ascii);
         Assign(ascii.GlyphCount, lfo);
         var preset = AsciiPresets.All().First(candidate => ((AsciiModel)candidate.Model).GlyphCount.Value.Value != ascii.GlyphCount.Value);
 
-        manager.ApplyPreset(ascii, preset);
+        provider.GetRequiredService<PresetApplier>().ApplyPreset(ascii, preset);
 
         Assert.Same(lfo, ascii.GlyphCount.BoundModulator);
         Assert.Equal("Cycles", ascii.GlyphCount.BoundOutputName);
@@ -206,7 +216,7 @@ public class ApplyPresetTests
     {
         var scene = MosaicInAList();
 
-        scene.Manager.ApplyPreset(scene.Mosaic, SavedPresetWithAnLFO());
+        scene.Applier.ApplyPreset(scene.Mosaic, SavedPresetWithAnLFO());
 
         Assert.Equal(1f, scene.Mosaic.Roundness.Value);
         Assert.Empty(scene.Mosaic.ModulatorManager.ManagerData.Items);
@@ -221,7 +231,7 @@ public class ApplyPresetTests
         var lfo = scene.AddLFO();
         var preset = SavedPresetWithAnLFO();
 
-        scene.Manager.ApplyPreset(scene.Mosaic, preset);
+        scene.Applier.ApplyPreset(scene.Mosaic, preset);
 
         Assert.Same(lfo, Assert.Single(scene.Mosaic.ModulatorManager.ManagerData.Items));
         Assert.Null(scene.Mosaic.Roundness.ModulatorID);
@@ -256,7 +266,7 @@ public class ApplyPresetTests
         control.Roundness.SetModulatorCommand.Execute(new ModulatorOutputSelection(lfo, lfo.Outputs[0]));
         var roundness = control.Roundness.Value;
 
-        manager.ApplyPreset(control, Dots);
+        provider.GetRequiredService<PresetApplier>().ApplyPreset(control, Dots);
         Assert.Same(lfo, control.Roundness.BoundModulator);
 
         undoManager.Undo();
@@ -264,7 +274,7 @@ public class ApplyPresetTests
         Assert.Same(lfo, Assert.Single(control.ModulatorManager.ManagerData.Items));
         Assert.Same(lfo, control.Roundness.BoundModulator);
         Assert.Equal(roundness, control.Roundness.Value);
-        Assert.Equal("Tiles", control.PresetName);
+        Assert.Equal("Tiles", control.PresetName.Value);
     }
 
     [Fact]
@@ -277,7 +287,7 @@ public class ApplyPresetTests
         var sender = new RecordingMessageSender();
         provider.GetRequiredService<ControlMessenger>().Register(sender);
 
-        manager.ApplyPreset((ColorMatrix)manager.SelectedItem, ColorMatrixPresets.All().Single(preset => preset.Name == "Invert Lightness RGB"));
+        provider.GetRequiredService<PresetApplier>().ApplyPreset((ColorMatrix)manager.SelectedItem, ColorMatrixPresets.All().Single(preset => preset.Name == "Invert Lightness RGB"));
 
         Assert.IsType<MessageTransaction>(Assert.Single(sender.Outgoing));
         Assert.True(sender.Sent.Count > 1);
@@ -288,9 +298,9 @@ public class ApplyPresetTests
     {
         var scene = MosaicInAList();
 
-        scene.Manager.ApplyPreset(scene.Mosaic, new Preset("Renamed", Dots.Model));
+        scene.Applier.ApplyPreset(scene.Mosaic, new Preset("Renamed", Dots.Model));
 
-        Assert.Equal("Renamed", scene.Mosaic.PresetName);
+        Assert.Equal("Renamed", scene.Mosaic.PresetName.Value);
     }
 
     [Fact]
@@ -299,8 +309,8 @@ public class ApplyPresetTests
         var scene = MosaicInAList();
         var steps = scene.Manager.UndoManager.StepCount;
 
-        scene.Manager.ApplyPreset(scene.Mosaic, Dots);
-        scene.Manager.ApplyPreset(scene.Mosaic, Dots);
+        scene.Applier.ApplyPreset(scene.Mosaic, Dots);
+        scene.Applier.ApplyPreset(scene.Mosaic, Dots);
 
         Assert.Equal(steps + 1, scene.Manager.UndoManager.StepCount);
     }
@@ -311,14 +321,16 @@ public class ApplyPresetTests
         var scene = MosaicInAList();
         scene.Sent.Sent.Clear();
 
-        scene.Manager.ApplyPreset(scene.Mosaic, Dots);
+        scene.Applier.ApplyPreset(scene.Mosaic, Dots);
 
-        Assert.Equal("Dots", Assert.IsType<MessageSetPresetName>(scene.Sent.Sent.Last()).Name);
+        var last = Assert.IsType<MessageValueChanged>(scene.Sent.Sent.Last());
+        Assert.Equal(scene.Mosaic.PresetName.ID, last.ID);
+        Assert.Equal("Dots", Assert.Single(scene.SentPresetNames()));
         scene.Sent.Sent.Clear();
 
         scene.Manager.UndoManager.Undo();
 
-        Assert.Equal("Tiles", Assert.Single(scene.Sent.Sent.OfType<MessageSetPresetName>()).Name);
+        Assert.Equal("Tiles", Assert.Single(scene.SentPresetNames()));
     }
 
     [Fact]
@@ -332,12 +344,12 @@ public class ApplyPresetTests
         var steps = undoManager.StepCount;
         undoManager.RecordAsOneStep(control, () => control.Roundness.Value = 0.3f);
 
-        manager.ApplyPreset(control, Dots);
+        provider.GetRequiredService<PresetApplier>().ApplyPreset(control, Dots);
 
         Assert.Equal(steps + 2, undoManager.StepCount);
         undoManager.Undo();
         Assert.Equal(0.3f, control.Roundness.Value);
-        Assert.Equal("Tiles", control.PresetName);
+        Assert.Equal("Tiles", control.PresetName.Value);
         undoManager.Undo();
         Assert.Equal(tilesRoundness, control.Roundness.Value);
     }
@@ -366,7 +378,7 @@ public class ApplyPresetTests
         var manager = FilterListWithAMosaic(provider);
         var control = manager.ManagerData.Items[0];
 
-        manager.ApplyPreset((Mosaic)control, Dots);
+        provider.GetRequiredService<PresetApplier>().ApplyPreset((Mosaic)control, Dots);
 
         Assert.True(PresetComparer.AreSame(Dots.Model, control.ToModel()));
     }

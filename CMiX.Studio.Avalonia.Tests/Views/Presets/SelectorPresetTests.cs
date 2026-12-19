@@ -8,8 +8,10 @@ using Avalonia.Headless.XUnit;
 using Avalonia.Input;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
+using CMiX.Core.BaseControls;
 using CMiX.Core.Compositing;
 using CMiX.Core.Factories;
+using CMiX.Core.Networking;
 using CMiX.Core.Networking.Messages;
 using CMiX.Core.Prefabs.Managers;
 using CMiX.Core.Presets;
@@ -188,24 +190,6 @@ public class SelectorPresetTests : IDisposable
         Assert.True(slots.GetVisualDescendants().OfType<Panel>().Single(cell => cell.Name == "cellTrailing").IsVisible);
     }
 
-    // No ListCardModifier is above the selector: the list comes from PresetList.Manager on an outer control.
-    [AvaloniaFact]
-    public void Selector_WhenItsPresetListManagerIsSet_ShowsThePresetOfItsShader()
-    {
-        var provider = CreateProvider();
-        var manager = AddFilter(provider, typeof(Mosaic));
-        var selector = new SelectorPreset { DataContext = manager.ManagerData.Items[0] };
-        var host = new Border { Child = selector };
-        ShowInWindow(host, provider);
-        Assert.False(selector.IsVisible);
-
-        PresetList.SetManager(host, manager);
-        Dispatcher.UIThread.RunJobs();
-
-        Assert.True(selector.IsVisible);
-        Assert.Equal("Tiles", selector.ShaderPreset!.PresetName);
-    }
-
     [AvaloniaFact]
     public void Selector_OnANewMosaic_ShowsTilesAndOneGroupWithNoHeader()
     {
@@ -261,7 +245,7 @@ public class SelectorPresetTests : IDisposable
 
         var applied = Assert.IsType<Mosaic>(screen.Manager.ManagerData.Items[0]);
         Assert.Same(before, applied);
-        Assert.Equal("Dots", applied.PresetName);
+        Assert.Equal("Dots", applied.PresetName.Value);
         Assert.Equal(steps + 1, screen.Manager.UndoManager.StepCount);
         Assert.Same(applied, screen.Selector.DataContext);
         Assert.Same(shaderPreset, screen.Selector.ShaderPreset);
@@ -273,9 +257,9 @@ public class SelectorPresetTests : IDisposable
     public void Receive_OfAPresetNameOfAPeer_ShowsTheName()
     {
         var screen = Show(typeof(Mosaic));
-        var filter = screen.Manager.ManagerData.Items[0];
+        var presetName = screen.Mosaic.PresetName;
 
-        screen.Manager.Receive(new CMiX.Core.Networking.Messages.MessageSetPresetName(screen.Manager.ManagerData.ID, filter.ID, "Dots"));
+        screen.Provider.GetRequiredService<ISyncTarget>().Apply(new MessageValueChanged(presetName.ID, new GenericValueModel<string>("Dots")));
         Dispatcher.UIThread.RunJobs();
 
         Assert.Equal("Dots", screen.Selector.ShaderPreset!.PresetName);
@@ -290,7 +274,7 @@ public class SelectorPresetTests : IDisposable
         screen.Manager.UndoManager.Undo();
         Dispatcher.UIThread.RunJobs();
 
-        Assert.Equal("Tiles", screen.Mosaic.PresetName);
+        Assert.Equal("Tiles", screen.Mosaic.PresetName.Value);
         Assert.Equal("Tiles", screen.Selector.ShaderPreset!.PresetName);
         Assert.Equal("Tiles", screen.ShownName);
         Assert.False(screen.Selector.ShaderPreset.IsModified);
@@ -309,12 +293,12 @@ public class SelectorPresetTests : IDisposable
 
         main.UndoCommand.Execute(null);
 
-        Assert.Equal("Tiles", screen.Mosaic.PresetName);
+        Assert.Equal("Tiles", screen.Mosaic.PresetName.Value);
         Assert.IsType<MessageTransaction>(Assert.Single(recorder.Outgoing));
 
         main.RedoCommand.Execute(null);
 
-        Assert.Equal("Dots", screen.Mosaic.PresetName);
+        Assert.Equal("Dots", screen.Mosaic.PresetName.Value);
         Assert.Equal(2, recorder.Outgoing.Count);
     }
 
@@ -327,7 +311,7 @@ public class SelectorPresetTests : IDisposable
         Pick(screen, "Dots");
         Pick(screen, "Tiles");
 
-        Assert.Equal("Tiles", screen.Mosaic.PresetName);
+        Assert.Equal("Tiles", screen.Mosaic.PresetName.Value);
         Assert.Equal(steps + 2, screen.Manager.UndoManager.StepCount);
         Assert.Equal("Tiles", screen.ShownName);
     }
@@ -373,7 +357,7 @@ public class SelectorPresetTests : IDisposable
 
         Assert.Contains(screen.Files.Read(typeof(MosaicModel)), preset => preset.Name == "Mine");
         Assert.True(File.Exists(FileOf("Mine")));
-        Assert.Equal("Mine", screen.Mosaic.PresetName);
+        Assert.Equal("Mine", screen.Mosaic.PresetName.Value);
         Assert.Equal("Mine", screen.ShownName);
         Assert.False(screen.Selector.ShaderPreset!.IsModified);
         Assert.False(screen.Selector.Toggle.IsChecked);
@@ -651,7 +635,7 @@ public class SelectorPresetTests : IDisposable
 
         Assert.Empty(screen.Files.Read(typeof(MosaicModel)));
         Assert.False(File.Exists(FileOf("Mine")));
-        Assert.Null(screen.Mosaic.PresetName);
+        Assert.Null(screen.Mosaic.PresetName.Value);
         Assert.Equal("No preset", screen.ShownName);
         Assert.Null(screen.Selector.ShaderPreset.CurrentPreset);
         Assert.DoesNotContain(Assert.Single(screen.Selector.ShaderPreset.Groups).Items, item => item.Text == "Mine");
@@ -709,11 +693,11 @@ public class SelectorPresetTests : IDisposable
         var shaderPreset = screen.Selector.ShaderPreset!;
         shaderPreset.TrySavePreset("Mine");
         var mosaic = screen.Mosaic;
-        screen.Manager.SetPresetName(mosaic, "mine");
+        screen.Provider.GetRequiredService<PresetApplier>().SetPresetName(mosaic, "mine");
 
         shaderPreset.RemovePresetCommand.Execute(shaderPreset.CurrentPreset);
 
-        Assert.Null(mosaic.PresetName);
+        Assert.Null(mosaic.PresetName.Value);
     }
 
     [AvaloniaFact]
@@ -898,7 +882,7 @@ public class SelectorPresetTests : IDisposable
 
         WheelOverBox(screen, -1, RawInputModifiers.Control);
         Assert.Equal(names[names.IndexOf("Dots") + 1], screen.ShownName);
-        Assert.Equal(screen.ShownName, screen.Mosaic.PresetName);
+        Assert.Equal(screen.ShownName, screen.Mosaic.PresetName.Value);
 
         WheelOverBox(screen, 1, RawInputModifiers.Control);
         Assert.Equal("Dots", screen.ShownName);

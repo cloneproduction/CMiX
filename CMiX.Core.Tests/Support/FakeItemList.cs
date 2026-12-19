@@ -2,7 +2,6 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 using CMiX.Core.Prefabs.Managers;
-using CMiX.Core.Texturing;
 using CMiX.Core.Undo;
 
 namespace CMiX.Core.Tests.Support;
@@ -68,8 +67,6 @@ internal sealed class FakeItemList : IItemList
         Calls.Add("ClearSelection");
         SelectedItem = null;
     }
-
-    public void SetPresetName(TextureShaderBase item, string name) => item.PresetName = name;
 
     public void AddItemFromModel(IControlModel model) => throw new NotSupportedException();
 

@@ -3,6 +3,8 @@
 
 using System.IO;
 using CMiX.Core.Networking.Credentials;
+using CMiX.Core.Presets;
+using CMiX.Core.Undo;
 using CMiX.Studio.Avalonia.FileDrop;
 using CMiX.Studio.Avalonia.Networking;
 using CMiX.Studio.Avalonia.Notices;
@@ -72,6 +74,10 @@ public static class StudioServiceCollectionExtensions
         var presetsPath = Path.Combine(Path.GetDirectoryName(shortcutsPath) ?? string.Empty, "Presets");
         services.AddSingleton(_ => new PresetFiles(presetsPath));
         services.AddSingleton<PresetRepository>();
+        services.AddSingleton<ShaderPresetFactory>(provider => item => new ShaderPreset(item,
+            provider.GetRequiredService<PresetApplier>(),
+            provider.GetRequiredService<UndoManager>(),
+            provider.GetRequiredService<PresetRepository>()));
         services.AddSingleton<IDialogService>(_ => new DialogService(
             new MainWindowDialogManager(new EmptyViewLocator(), new DialogFactory())));
         return services;

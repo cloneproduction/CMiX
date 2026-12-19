@@ -11,7 +11,7 @@ public sealed record Preset(string Name, IControlModel Model)
     // Gives the preset its name and writes the name into the model.
     public static Preset Named(string name, TextureShaderModel model)
     {
-        model.PresetName = name;
+        model.PresetName = new(name);
         return new Preset(name, model);
     }
 }

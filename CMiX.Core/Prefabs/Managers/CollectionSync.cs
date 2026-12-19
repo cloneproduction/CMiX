@@ -2,7 +2,6 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 using CMiX.Core.Networking.Messages;
-using CMiX.Core.Texturing;
 using CMiX.Core.Undo;
 
 namespace CMiX.Core.Prefabs.Managers;
@@ -58,12 +57,6 @@ public class CollectionSync : IItemList
         SendClearSelection();
     }
 
-    public void SetPresetName(TextureShaderBase item, string name)
-    {
-        item.PresetName = name;
-        SendSetPresetName(item, name);
-    }
-
     public void AddItemFromModel(IControlModel model)
     {
         Collection.AddItemFromModel(model);
@@ -101,9 +94,6 @@ public class CollectionSync : IItemList
 
     private void SendSelect(IControl item, int index) =>
         _messenger.SendMessage(new MessageSelectItem(Collection.ManagerData.ID, item?.ID ?? Guid.Empty, index));
-
-    private void SendSetPresetName(IControl item, string name) =>
-        _messenger.SendMessage(new MessageSetPresetName(Collection.ManagerData.ID, item.ID, name));
 
     private void SendClearSelection() =>
         _messenger.SendMessage(new MessageClearSelection(Collection.ManagerData.ID));

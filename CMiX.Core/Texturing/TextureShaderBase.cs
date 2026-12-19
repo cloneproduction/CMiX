@@ -18,6 +18,7 @@ public abstract partial class TextureShaderBase : Item, IModulatable, IDisposabl
     protected TextureShaderBase(PartFactory parts)
     {
         Transform2D = parts.Make<Transform2D>();
+        PresetName = parts.Value<string>();
         Modulators = parts.MakeModulators();
     }
 
@@ -28,8 +29,8 @@ public abstract partial class TextureShaderBase : Item, IModulatable, IDisposabl
 
     public Transform2D Transform2D { get; set; }
 
-    [ObservableProperty]
-    private string presetName;
+    // The name of the preset that the shader was applied from. Null when there is none.
+    public GenericValue<string> PresetName { get; }
 
     public ModulatorHost Modulators { get; }
     public PrefabManager ModulatorManager => Modulators.Manager;

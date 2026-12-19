@@ -72,12 +72,6 @@ public class MessageApplyTwiceTests
             var output = scene.CompositionAt(0).SelectedOutput;
             return new MessageValueChanged(output.ID, new GenericValueModel<int>(5));
         },
-        [nameof(MessageSetPresetName)] = scene =>
-        {
-            var filters = scene.CompositionAt(0).TextureModifierManager;
-            filters.AddItem(typeof(Mosaic));
-            return new MessageSetPresetName(filters.ManagerData.ID, filters.SelectedItem.ID, "Dots");
-        },
         [nameof(MessageProjectSnapshot)] = _ => new MessageProjectSnapshot(Guid.NewGuid(), NewProjectModel()),
     };
 

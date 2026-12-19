@@ -1,8 +1,6 @@
 ﻿// SPDX-FileCopyrightText: 2017-2026 CloneProduction Shanghai Company Limited and CMiX contributors
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
-using CMiX.Core.Texturing;
-
 namespace CMiX.Core.Prefabs.Managers;
 
 // A list of controls that sends every change to the engine.
@@ -30,9 +28,6 @@ public interface IItemList
 
     // Clears the selection, then sends MessageClearSelection.
     void ClearSelection();
-
-    // Sets the preset name of the shader, then sends MessageSetPresetName.
-    void SetPresetName(TextureShaderBase item, string name);
 
     // Adds a control from its model at the end, selects it, then sends MessageAddItem.
     void AddItemFromModel(IControlModel model);

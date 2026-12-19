@@ -96,7 +96,7 @@ public class ControlFactory
 
         // A new shader shows its first factory preset, which holds the defaults of its model.
         if (controlModel is TextureShaderModel shaderModel)
-            shaderModel.PresetName = _factoryPresets.For(modelType)[0].Name;
+            shaderModel.PresetName = new(_factoryPresets.For(modelType)[0].Name);
 
         return Create(controlModel);
     }

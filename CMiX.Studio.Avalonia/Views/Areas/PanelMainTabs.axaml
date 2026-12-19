@@ -10,8 +10,7 @@
     xmlns:Areas="clr-namespace:CMiX.Studio.Avalonia.Views.Areas"
     xmlns:Menus="clr-namespace:CMiX.Studio.Avalonia.Views.Menus"
     xmlns:Views="clr-namespace:CMiX.Studio.Avalonia.Views"
-    xmlns:ViewsPrefabs="clr-namespace:CMiX.Studio.Avalonia.Views.Prefabs"
-    xmlns:ViewsPresets="clr-namespace:CMiX.Studio.Avalonia.Views.Presets">
+    xmlns:ViewsPrefabs="clr-namespace:CMiX.Studio.Avalonia.Views.Prefabs">
 
     <!-- The tabs of the app. The DataContext is the Main.
          A side panel can show this (see PanelSide). -->
@@ -69,7 +68,7 @@
                     </ui:ToggleButtonPopup>
                 </ViewsPrefabs:TabRepository.AddContent>
                 <ViewsPrefabs:TabRepository.EditingPanel>
-                    <Views:Texture ViewsPresets:PresetList.Manager="{Binding $parent[ViewsPrefabs:TabRepository].DataContext}" />
+                    <Views:Texture />
                 </ViewsPrefabs:TabRepository.EditingPanel>
             </ViewsPrefabs:TabRepository>
 

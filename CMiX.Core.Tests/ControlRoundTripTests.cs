@@ -65,11 +65,11 @@ public class ControlRoundTripTests
     public void FromModel_WithAPresetName_KeepsIt()
     {
         var model = (MosaicModel)CreateFactory().Create(typeof(Mosaic)).ToModel();
-        model.PresetName = "X";
+        model.PresetName = new("X");
 
         var loaded = (MosaicModel)CreateFactory().Create(model).ToModel();
 
-        Assert.Equal("X", loaded.PresetName);
+        Assert.Equal("X", loaded.PresetName.Value);
     }
 
     [Fact]

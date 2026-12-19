@@ -40,7 +40,7 @@ public class PresetFilesTests
         Assert.Equal("Round", preset.Name);
         var model = Assert.IsType<MosaicModel>(preset.Model);
         Assert.Equal(1f, model.Roundness.Value.Value);
-        Assert.Equal("Round", model.PresetName);
+        Assert.Equal("Round", model.PresetName.Value);
         Assert.True(File.Exists(Path.Combine(root.Path, nameof(MosaicModel), "Round.json")));
     }
 
