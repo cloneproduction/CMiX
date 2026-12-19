@@ -14,7 +14,7 @@ using Avalonia.LogicalTree;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using CMiX.Core.Modulation;
-using CMiX.Studio.Avalonia.Badges;
+using CMiX.Studio.Avalonia.Tree.Badges;
 using CMiX.Studio.Avalonia.Tree.Kinds;
 using CMiX.Studio.Avalonia.Views.Modulation;
 using CMiX.UI.Controls.Collection;

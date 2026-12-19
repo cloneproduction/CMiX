@@ -6,7 +6,7 @@ using System.Collections.Generic;
 using System.Linq;
 using CommunityToolkit.Mvvm.ComponentModel;
 
-namespace CMiX.Studio.Avalonia.Badges;
+namespace CMiX.Studio.Avalonia.Tree.Badges;
 
 // What the badges of a tree entry, a section or a card show. The host sets the counts and IsOpen.
 public sealed partial class BadgesState : ObservableObject

@@ -3,7 +3,7 @@
     xmlns="https://github.com/avaloniaui"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:ui="https://github.com/cloneproduction/CMiX.UI"
-    xmlns:Badges="clr-namespace:CMiX.Studio.Avalonia.Badges"
+    xmlns:Badges="clr-namespace:CMiX.Studio.Avalonia.Tree.Badges"
     ClipToBounds="False"
     IsVisible="{Binding ShowsBadges}">
 
