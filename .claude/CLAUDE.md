@@ -202,7 +202,7 @@ A control never sets the space around itself. Its parent sets it.
     The entry used last is under the pointer. An entry that replaces data (`MenuAnchor.ReplacesData`) is never under it.
   - `BesideEntry`: beside the entry that opens it, as a submenu or the Add panel of an entry.
   - `CenterOfWindow`: a popup in the middle of the window, as the About screen. A press outside closes it and does nothing else.
-- A new place is a question for the owner.
+- A new place is a question for the owner. The question also says where the popup opens again after a move.
 - The options are set per use: the title (`PopupTitle.Text`), the width (`PopupWidth`), the tip (`PopupTip.Shows`)
   and the close rule (`PopupClose`). Never a `Placement` or an offset on a popup.
 - A control that opens a popup on a press declares it with `PopupPressDrag.Opens`. A press opens, a release after a move
@@ -213,7 +213,8 @@ A control never sets the space around itself. Its parent sets it.
   (`PopupTitle.Text`) and the close rule (`PopupClose`) are set on the toggle. No view writes a `Popup` by hand:
   `PopupWiringGuardTests` keeps it so. An add menu (`PanelAddTypes`) opens `UnderCursor`, with the caption as its title and
   the search field under the pointer. `Scan_EveryToggleOfAnAddMenu_OpensUnderCursor` keeps it so.
-- A popup UnderCursor or CenterOfWindow with a title moves by a drag of its title, as a window does (`PopupMove`). A click on the title does nothing, an open submenu closes, and the next open is at the cursor. `PopupMoveTests` keeps it so.
+- A popup UnderCursor or CenterOfWindow with a title moves by a drag of its title, as a window does (`PopupMove`). A click on the title does nothing, and an open submenu closes. A move is not kept: the next open is at the place
+  of its `PopupPlace` again. `PopupMoveTests` keeps it so.
 - A popup stays where it opens. `PopupSession` owns one open popup, and `PopupSessions` keeps the open popups of a window.
 - `PopupWiringGuardTests` keeps it so. The rules and the design are in docs/DEVELOPMENT.md.
 
