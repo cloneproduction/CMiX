@@ -7,8 +7,12 @@ server, so composing and rendering can run on separate machines.
 
 ## Repo layout
 
-- CMiX.Core: shared domain model and services (compositions, layers, prefabs,
-  networking, undo) used by both the Studio and the engine.
+- CMiX.Foundation: the base that uses no CMiX subject: the root types (`IControl`, `IControlModel`, `ControlRegistry`,
+  `DerivedId`, `ManagerIDs`, `ReceivableControl`), `BaseControls`, `Undo`, `Persistence` (`ModelMapper`), `Networking` (the
+  sync core), `Prefabs` (`IItemList`, `IItemModel`) and `Factories` (`PartFactory`). Its namespaces are `CMiX.Foundation.X`.
+  The rule: a type that uses no subject is in CMiX.Foundation. A subject is in CMiX.Core.
+- CMiX.Core: shared domain model and services (compositions, layers, prefabs, modulation) used by both the Studio
+  and the engine. It references CMiX.Foundation.
 - CMiX.UI: the controls, styles and helpers of the UI that do not need the
   model. It does not reference CMiX.Core. See "The UI library" below.
 - CMiX.Studio.Avalonia: the Studio UI, built on Avalonia. It holds the views of
@@ -19,13 +23,15 @@ server, so composing and rendering can run on separate machines.
   patch references CMiX.Core with a project dependency, so vvvv builds the
   project and gets its packages from it.
   - `CMiX.Core/Prefabs` holds the items of the lists and the index of all items (`ControlRepository`). `Prefabs/Managers`
-    holds the lists. `Factories` makes, copies and names an item. `Persistence` saves and loads it (`ModelMapper`).
+    holds the lists. `Factories` makes, copies and names an item. `Persistence` saves and loads it (`ProjectSerializer`;
+    `ModelMapper` is in `CMiX.Foundation/Persistence`).
     `Modulation/Modifiers` holds the modifiers and the labels of a modifier class (`ModifierPanelAttribute`).
-  - `CMiX.Core/Networking` holds the peer (`SyncPeer`) and its options. `Messages` holds what a peer sends and its senders.
+  - `CMiX.Foundation/Networking` holds the peer (`SyncPeer`) and its options. `Messages` holds what a peer sends and its senders.
     `Store` holds the data in Redis (`RedisSyncStore`). `Workers` holds the background work (`OutgoingQueue`,
     `StreamFollower`, `StoreCheck`, `ConnectionWatcher`, `SnapshotCompactor`). `PushPull` in the root holds the push, the pull and the start
     check. `MessageApplier` applies the messages. `SyncRules` holds the decisions, as pure functions. A part never names `SyncPeer`. `Status` holds the states that the sync panel shows. `Credentials` reads the Redis password.
     `SyncPeer`, `SyncOptions` and `MainloopQueue` stay in the root: the engine patches name them.
+    `ProjectSyncTarget` is in `CMiX.Core/Networking`: it knows the project.
   - In CMiX.Core, `Entities` holds the entities of a layer. `Compositing` holds the project, the compositions and
     the layers. `Tempo` holds the clock, the easing and the quantize. `Colors` holds the colors. `Text` holds the text style.
   - The namespaces of CMiX.Core follow the folders. `FolderTests` keeps it so. Three places keep another namespace:
@@ -56,9 +62,11 @@ server, so composing and rendering can run on separate machines.
     that has a project reference.
 - CMiX.Console: a headless engine. It joins the sync and applies the updates,
   without a window.
-- CMiX.Core.Tests, CMiX.UI.Tests and CMiX.Studio.Avalonia.Tests: automated
-  tests for the shared model, the UI library and the Studio views respectively. A test is in
+- CMiX.Foundation.Tests, CMiX.Core.Tests, CMiX.UI.Tests and CMiX.Studio.Avalonia.Tests: automated
+  tests for the base, the shared model, the UI library and the Studio views respectively. A test is in
   the folder of the type that it tests. A test of a rule of the whole project is in the root.
+  CMiX.Foundation.Tests references only CMiX.Foundation, so its build proves the cut. A test of the base that
+  needs a subject stays in CMiX.Core.Tests.
 - `build`: the Fallout pipeline that publishes the Studio (see Distribution).
 - `choco`: the Chocolatey package of the Studio.
 - `docs`: the notes for developers, the plans and the HTML copy of the UI (`docs/ui-kit`).
@@ -196,7 +204,7 @@ its Reset menu then has a Reset All entry. `ValueBindingTests` fails when a
 
 ## Transactions
 
-One action of the user is one undo step and one message. A `TransactionManager` (`CMiX.Core/Undo`) makes it so.
+One action of the user is one undo step and one message. A `TransactionManager` (`CMiX.Foundation/Undo`) makes it so.
 Every change has an origin (`ChangeOrigin`). `ChangeOrigins` holds the origin as a stack: the top is the origin of the change.
 With no scope open, the origin is `User`.
 
@@ -1633,6 +1641,9 @@ loads only a snapshot of its own version, and it ignores a message of another ve
 a version that it can load. On an
 older one it shows "Older data in Redis": the Studio can push over it and cannot pull, and
 an engine joins by itself after the push.
+
+**Type names on the wire.** MessagePack writes assembly-qualified type names. A move of a message type or a model type
+between projects changes the wire. Studio and engine update together, and `SyncProtocol.Version` goes up.
 
 **In sync.** A peer is in sync when it is connected, joined, and its position
 equals the tail.

@@ -33,16 +33,17 @@ In Part 1, a class counts as a Service when it is one capability with no UI stat
 
 | Project | Purpose | References | Size |
 |---|---|---|---|
-| `CMiX.Core` | The domain objects, their models, the lists, undo, the sync over Redis. The Studio and the engine both load it. | Packages only: CommunityToolkit.Mvvm, StackExchange.Redis, VL.Core, VL.Serialization.MessagePack, Scrutor | 402 files, 17,800 lines |
+| `CMiX.Foundation` | The base that uses no CMiX subject: undo, the sync core, the mapper of models, the base controls. The rule: a type that uses no subject is here. A subject is in `CMiX.Core`. | Packages only | not read |
+| `CMiX.Core` | The domain objects, their models, the lists, the sync target of the project. The Studio and the engine both load it. | `CMiX.Foundation` and packages: CommunityToolkit.Mvvm, StackExchange.Redis, VL.Core, VL.Serialization.MessagePack, Scrutor | 402 files, 17,800 lines |
 | `CMiX.UI` | Generic Avalonia controls, behaviors, converters and the theme. It knows no domain type. | Avalonia only. A test (`LibraryBoundaryTests`) keeps it free of Core. | 133 files, 10,800 lines, 68 AXAML |
 | `CMiX.Studio.Avalonia` | The Studio application: the views of the domain objects, the project tree, the main window. | `CMiX.Core`, `CMiX.UI` | 258 files, 13,700 lines, 176 AXAML |
 | `CMiX.Console` | An engine without a window. It joins the sync and applies the updates. | `CMiX.Core` | 2 files |
 | `CMiX.UI.Gallery` | A window that shows each control of `CMiX.UI` in each state. | `CMiX.UI` | 3 files |
 | `CMiX.Engine` | The vvvv patches (`*.vl`), the shaders, and the helper project `CMiX_ENGINEUtils`. The patch references `CMiX.Core` as a project. | `CMiX_ENGINEUtils` references VL.Core and VL.IO.Redis, not Core | 3 patches, 8 C# files |
-| `CMiX.Core.Tests`, `CMiX.UI.Tests`, `CMiX.Studio.Avalonia.Tests` | The tests of the project with the same name. | That project | 18,700, 13,800 and 32,900 lines |
+| `CMiX.Foundation.Tests`, `CMiX.Core.Tests`, `CMiX.UI.Tests`, `CMiX.Studio.Avalonia.Tests` | The tests of the project with the same name. `CMiX.Foundation.Tests` references only `CMiX.Foundation`, so its build proves the cut. | That project | 18,700, 13,800 and 32,900 lines |
 | `build` | The build script project. | Fallout.Common | not read |
 
-The reference graph has no cycle: `Studio` to `Core` and `UI`. `Core` and `UI` do not know each other.
+The reference graph has no cycle: `Studio` to `Core` and `UI`, and `Core` to `Foundation`. `Core` and `UI` do not know each other.
 
 ## 2. Shapes
 
@@ -59,7 +60,7 @@ The view `Blur.axaml` in the Studio binds straight to the Core `Blur`. There is 
 | Shape | Main classes |
 |---|---|
 | Model | All 125 `...Model` records: `ProjectModel`, `CompositionModel`, `LayerModel`, `EntityModel`, `GenericValueModel<T>`, `ModulatableValueModel<T>`, `PrefabManagerModel`, `ManagerDataModel`, each filter, source, modifier and modulator model. Also `SyncOptions`, `SyncTimings`, `StreamPosition`, `PeerInfo`. |
-| Message | `MessageValueChanged`, `MessageAddItem`, `MessageRemoveItem`, `MessageMoveItem`, `MessageSelectItem`, `MessageClearSelection`, `MessageTransaction` (the messages of one action), `MessageOnClick` (tests only), `MessageProjectSnapshot`, and the wrapper `MessageEnvelope` (all in `Networking/Messages`). |
+| Message | `MessageValueChanged`, `MessageAddItem`, `MessageRemoveItem`, `MessageMoveItem`, `MessageSelectItem`, `MessageClearSelection`, `MessageTransaction` (the messages of one action), `MessageOnClick` (tests only), `MessageProjectSnapshot`, and the wrapper `MessageEnvelope` (all in `CMiX.Foundation/Networking/Messages`). |
 | Service | `UndoManager`, `ControlFactory`, `ControlRepository`, `ControlMessenger`, `ModulatorHost` (the modulator list of one control, with the lookup and the unbinding), `ControlRegistry` (the registry of every receivable control, with `Find` by id), `AssetRepository`, the six processors (`VisibilityProcessor`, `VisibleItemsProcessor`, `UpdateOrderProcessor`, `TextureListProcessor`, `RenderListProcessor`, `AssetListProcessor`), `ProjectSyncTarget`, `RedisSyncStore`, `OutgoingQueue`, `StreamFollower`, `SnapshotCompactor`, `SnapshotWriter`, `StoreCheck`, `ConnectionWatcher`, `PushPull`, `MessageApplier`, `SyncDispatcher`, `MainloopQueue`, `EngineHost`, `WindowsCredentialStore`. |
 | ViewModel | None that is only a ViewModel. |
 | View | None. |
@@ -279,7 +280,8 @@ Projects. Keep the graph of today. It is good.
 
 | Project | May reference | Must not reference |
 |---|---|---|
-| `CMiX.Core` | Packages without UI | Avalonia, `CMiX.UI`, the Studio |
+| `CMiX.Foundation` | Packages without UI | `CMiX.Core`, Avalonia, `CMiX.UI`, the Studio |
+| `CMiX.Core` | `CMiX.Foundation`, packages without UI | Avalonia, `CMiX.UI`, the Studio |
 | `CMiX.UI` | Avalonia | `CMiX.Core`, the Studio |
 | `CMiX.Studio.Avalonia` | `CMiX.Core`, `CMiX.UI` | |
 | `CMiX.Console`, the engine patch | `CMiX.Core` | Any UI project |
