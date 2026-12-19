@@ -95,6 +95,21 @@ public class ModelMapperTests
         Assert.Single(filter.ModulatorManager.ManagerData.Items);
     }
 
+    [Fact]
+    public void LoadSettings_OfAFilter_KeepsItsHiddenAndItsSolo()
+    {
+        var factory = CreateFactory();
+        var filter = (Displace)factory.Create(typeof(Displace));
+        filter.Hidden.Value = true;
+        filter.Solo.Value = true;
+        var model = new DisplaceModel { Hidden = new(false), Solo = new(false) };
+
+        ModelMapper.LoadSettings(filter, model);
+
+        Assert.True(filter.Hidden.Value);
+        Assert.True(filter.Solo.Value);
+    }
+
     private static CMiX.Core.Modulation.ModulatableValueModel<float> ModulatableOf(float value) =>
         CMiX.Core.Modulation.ModulatableValueModel<float>.Of(value);
 }
