@@ -166,13 +166,12 @@ public partial class PrefabManager : ReceivableControl, IControl, IDisposable
         var index = ManagerData.Items.IndexOf(source);
         var insertAt = index < 0 ? ManagerData.Items.Count : index + 1;
 
-        var factory = _controlFactory;
-        var copy = factory.Create(CopyOf(source));
+        var copy = _controlFactory.Create(CopyOf(source));
         if (copy is IPrefab prefab)
         {
             // The rename is part of the copy: it sends no message and leaves no undo step of its own.
             var name = prefab.Name;
-            var newName = factory.UniqueName(name.Value);
+            var newName = _controlFactory.UniqueName(name.Value);
             using (_origins.Enter(ChangeOrigin.Load))
                 name.Value = newName;
         }
