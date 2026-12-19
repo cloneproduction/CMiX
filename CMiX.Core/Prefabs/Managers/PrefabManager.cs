@@ -8,13 +8,14 @@ using CMiX.Core.BaseControls;
 using CMiX.Core.Compositing;
 using CMiX.Core.Factories;
 using CMiX.Core.Networking.Messages;
+using CMiX.Core.Persistence;
 using CMiX.Core.Undo;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 
 namespace CMiX.Core.Prefabs.Managers;
 
-public partial class PrefabManager : ReceivableControl, IControl, IDisposable
+public partial class PrefabManager : ReceivableControl, IControl, ILoadableList, IDisposable
 {
     public PrefabManager(CollectionManager collection,
                          ControlFactory controlFactory,
@@ -286,6 +287,8 @@ public partial class PrefabManager : ReceivableControl, IControl, IDisposable
             LoadItem(item);
         ManagerData.SelectAt(model.ManagerData.SelectedIndex);
     }
+
+    void ILoadableList.LoadFrom(IControlModel saved) => LoadFrom((PrefabManagerModel)saved);
 
     public override void Receive(IMessage message) => ListMessageApplier.Handle(Collection, message);
 

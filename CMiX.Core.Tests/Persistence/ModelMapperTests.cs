@@ -3,10 +3,12 @@
 
 using CMiX.Core.Compositing;
 using CMiX.Core.Factories;
+using CMiX.Core.Modulation;
 using CMiX.Core.Modulation.Modifiers;
 using CMiX.Core.Modulation.Modulators;
 using CMiX.Core.Persistence;
 using CMiX.Core.Prefabs;
+using CMiX.Core.Prefabs.Managers;
 using CMiX.Core.Presets;
 using CMiX.Core.Tests.Support;
 using CMiX.Core.Texturing.Filters;
@@ -109,6 +111,63 @@ public class ModelMapperTests
 
         Assert.True(filter.Hidden.Value);
         Assert.True(filter.Solo.Value);
+    }
+
+    [Fact]
+    public void Load_OfAControlWithAList_LoadsTheItemsOfTheList()
+    {
+        var source = (ScaleModifier)CreateFactory().Create(typeof(ScaleModifier));
+        source.ModulatorManager.AddItem(typeof(LFOModulator));
+        source.ModulatorManager.AddItem(typeof(LFOModulator));
+
+        var loaded = (ScaleModifier)CreateFactory().Create(ModelMapper.Save(source));
+
+        Assert.Equal(
+            source.ModulatorManager.ManagerData.Items.Select(item => item.ID),
+            loaded.ModulatorManager.ManagerData.Items.Select(item => item.ID));
+    }
+
+    [Fact]
+    public void IsList_OfEveryMappedProperty_IsTrueForThePrefabManagersOnly()
+    {
+        var properties = MapsOfCore().SelectMany(map => map.Properties).ToArray();
+
+        Assert.Contains(properties, property => property.IsList);
+        Assert.All(properties, property =>
+            Assert.True(property.IsList == (property.Model.PropertyType == typeof(PrefabManagerModel)), property.Name));
+    }
+
+    [Fact]
+    public void Properties_OfEveryModulatableControl_StartWithTheModulators()
+    {
+        var modulatable = MapsOfCore()
+            .Where(map => map.Properties.Any(property => property.Name == nameof(IModulatable.ModulatorManager)))
+            .ToArray();
+
+        Assert.NotEmpty(modulatable);
+        Assert.All(modulatable, map =>
+            Assert.Equal(nameof(IModulatable.ModulatorManager), map.Properties[0].Name));
+    }
+
+    [Fact]
+    public void Save_OfAControlOfTheTestAssembly_HoldsItsValuesAndLoadsThemBack()
+    {
+        var model = (FakeControlModel)ModelMapper.Save(new FakeControl { Count = 3 });
+        var loaded = new FakeControl();
+        ModelMapper.Load(loaded, model);
+
+        Assert.Equal(3, model.Count);
+        Assert.Equal(3, loaded.Count);
+    }
+
+    private static IEnumerable<ModelMap> MapsOfCore()
+    {
+        var assembly = typeof(IControl).Assembly;
+        return assembly.GetTypes()
+            .Where(type => !type.IsAbstract && !type.IsGenericType && typeof(IControl).IsAssignableFrom(type))
+            .Select(type => (Control: type, Model: assembly.GetType(type.FullName + "Model")))
+            .Where(pair => pair.Model is not null)
+            .Select(pair => new ModelMap(pair.Control, pair.Model));
     }
 
     private static CMiX.Core.Modulation.ModulatableValueModel<float> ModulatableOf(float value) =>

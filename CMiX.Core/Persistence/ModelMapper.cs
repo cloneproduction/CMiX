@@ -1,8 +1,8 @@
 // SPDX-FileCopyrightText: 2017-2026 CloneProduction Shanghai Company Limited and CMiX contributors
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
+using System.Collections.Concurrent;
 using CMiX.Core.Prefabs;
-using CMiX.Core.Prefabs.Managers;
 
 namespace CMiX.Core.Persistence;
 
@@ -11,32 +11,35 @@ public static class ModelMapper
 {
     private const string ModelSuffix = "Model";
 
-    private static readonly Dictionary<Type, ModelMap> Maps = BuildMaps();
+    // The map of each control type, made on its first use. A control type with no model has null.
+    private static readonly ConcurrentDictionary<Type, ModelMap> Maps = new();
 
-    private static Dictionary<Type, ModelMap> BuildMaps()
+    private static ModelMap MapOrNull(Type controlType) => Maps.GetOrAdd(controlType, BuildMap);
+
+    // The model type is in the assembly of the control, with the full name of the control and the suffix Model.
+    private static ModelMap BuildMap(Type controlType)
     {
-        var assembly = typeof(ModelMapper).Assembly;
-        var maps = new Dictionary<Type, ModelMap>();
-        foreach (var type in assembly.GetTypes().Where(t => !t.IsAbstract && !t.IsGenericType && typeof(IControl).IsAssignableFrom(t)))
-        {
-            var modelType = assembly.GetType(type.FullName + ModelSuffix);
-            if (modelType is not null)
-                maps.Add(type, new ModelMap(type, modelType));
-        }
-        return maps;
+        if (controlType.IsGenericType)
+            return null;
+        var modelType = controlType.Assembly.GetType(controlType.FullName + ModelSuffix);
+        if (modelType is null)
+            return null;
+        return new ModelMap(controlType, modelType);
     }
 
     private static ModelMap MapOf(IControl control) =>
-        Maps.TryGetValue(control.GetType(), out var map)
-            ? map
-            : throw new InvalidOperationException($"No model type found for {control.GetType().Name}");
+        MapOrNull(control.GetType())
+            ?? throw new InvalidOperationException($"No model type found for {control.GetType().Name}");
 
     // The parts that the control and its model share. A control with no model of its own, as a value, has none.
-    public static IEnumerable<ControlPart> PartsOf(IControl control) =>
-        Maps.TryGetValue(control.GetType(), out var map)
-            ? map.Properties.Where(property => property.IsPart)
-                .Select(property => new ControlPart(property.Name, (IControl)property.Control.GetValue(control)))
-            : [];
+    public static IEnumerable<ControlPart> PartsOf(IControl control)
+    {
+        var map = MapOrNull(control.GetType());
+        if (map is null)
+            return [];
+        return map.Properties.Where(property => property.IsPart)
+            .Select(property => new ControlPart(property.Name, (IControl)property.Control.GetValue(control)));
+    }
 
     public static IControlModel Save(IControl control)
     {
@@ -88,7 +91,7 @@ public static class ModelMapper
 
         switch (property.Control.GetValue(control))
         {
-            case PrefabManager list: list.LoadFrom((PrefabManagerModel)saved); break;
+            case ILoadableList list: list.LoadFrom((IControlModel)saved); break;
             case IControl part: part.FromModel((IControlModel)saved); break;
         }
     }
