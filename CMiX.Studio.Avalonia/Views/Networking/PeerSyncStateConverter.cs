@@ -19,6 +19,10 @@ public sealed class PeerSyncStateConverter : IMultiValueConverter
         if (values.Count < 2 || values[0] is not StreamPosition peer || values[1] is not StreamPosition tail)
             return AvaloniaProperty.UnsetValue;
 
+        // A peer at position zero has read nothing yet, so it has no lag to show.
+        if (peer == StreamPosition.Zero)
+            return "";
+
         if (peer == tail)
             return "0";
 
