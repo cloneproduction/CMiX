@@ -222,7 +222,7 @@ A control never sets the space around itself. Its parent sets it.
 
   A word that fits any class is not a name: Services, Helpers, Utils, Common, Managers.
   Folders that exist keep their names.
-- In CMiX.Studio.Avalonia, `Notices` tells the user something. `Settings` reads and writes the files of the user. `Persistence` holds the running
+- In CMiX.Studio.Avalonia, `Logs` holds the log of the session. `Settings` reads and writes the files of the user. `Persistence` holds the running
   project. `Views` holds the controls and the code that reads the visual tree. `DependencyInjection` holds `AddCMiXStudio`.
 - One subject has one word in all the projects: CMiX.Core gives it, else CMiX.UI, else the Studio. The code of a
   subject is in `<Subject>`, its controls are in `Views/<Subject>` (`FolderWordsTests`).
@@ -237,7 +237,7 @@ A control never sets the space around itself. Its parent sets it.
   or internal nested type is not: it gets its own file.
   `OneTypePerFileTests` keeps it so in CMiX.UI, CMiX.Studio.Avalonia and CMiX.Core.
 - A class name says what the class does. Service, Helper and Util are not names. Manager
-  stays the word of the Core managers. A type that tells the user something is a `...Notice`.
+  stays the word of the Core managers. A type that tells the user something writes to the `Log`.
   A type that asks the user a question is a `...Prompt`. A type that holds the rules of one
   action is `...Rules`. A live observable copy of a setting is `...State`. The shape of a
   file is `...Settings` or `...File`.
