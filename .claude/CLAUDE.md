@@ -227,8 +227,13 @@ A control never sets the space around itself. Its parent sets it.
 
   A word that fits any class is not a name: Services, Helpers, Utils, Common, Managers.
   Folders that exist keep their names.
-- In CMiX.Studio.Avalonia, `Logs` holds the log of the session. `Settings` reads and writes the files of the user. `Persistence` holds the running
-  project. `Views` holds the controls and the code that reads the visual tree. `DependencyInjection` holds `AddCMiXStudio`.
+- In CMiX.Studio.Avalonia, a subject of a show is at the first level: `Prefabs`, `Presets`, `Tempo`, `Tree`. A part that runs
+  the application is in `Shell`: `Shell/Logs` holds the log of the session, `Shell/Settings` reads and writes the files of the
+  user, `Shell/Persistence` holds the running project, `Shell/DependencyInjection` holds `AddCMiXStudio`. Its controls are in
+  `Views/Shell`. `Views` holds the controls and the code that reads the visual tree. A new folder at the first level is a
+  question for the owner (`FolderWordsTests`).
+- A type that uses no subject is in CMiX.Foundation. A subject is in CMiX.Core. CMiX.Foundation.Tests references only
+  CMiX.Foundation, so its build proves it. A move of a message or a model type between the projects changes the wire.
 - One subject has one word in all the projects: CMiX.Core gives it, else CMiX.UI, else the Studio. The code of a
   subject is in `<Subject>`, its controls are in `Views/<Subject>` (`FolderWordsTests`).
 - A test is in the folder of the type that it tests. A test of a rule of the whole project is in the root.
@@ -370,7 +375,7 @@ The compiler does not check these names. Ask the owner before you change one.
      A step that changes a shared control (ExpanderIndented, Card, EntryContent) also runs the tests that name it.
      A step that adds or removes an expander also runs SectionColorTests and ExpanderLookTests.
      Core: the Redis class the step touches.
-  2. End of a plan, or before a push: the three suites once. Twice only when a
+  2. End of a plan, or before a push: the four suites once. Twice only when a
      test was flaky in this plan.
 - A mockup gets no tests (see UI kit). Tests come when it becomes a real feature.
 - Report the counts, not the log.
