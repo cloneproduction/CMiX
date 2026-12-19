@@ -9,7 +9,7 @@ using CMiX.Core.Prefabs.Managers;
 using CMiX.Core.Undo;
 using CMiX.Studio.Avalonia.Tree.Nodes;
 
-namespace CMiX.Studio.Avalonia.FileDrop;
+namespace CMiX.Studio.Avalonia.Shell.FileDrop;
 
 public sealed class TreeFileDropRules
 {

@@ -13,7 +13,7 @@ using CMiX.Core.Tests.Support;
 using CMiX.Core.Texturing;
 using CMiX.Core.Texturing.Sources;
 using CMiX.Core.Undo;
-using CMiX.Studio.Avalonia.FileDrop;
+using CMiX.Studio.Avalonia.Shell.FileDrop;
 using CMiX.Studio.Avalonia.Tests.Support;
 using CMiX.Studio.Avalonia.Views;
 using CMiX.Studio.Avalonia.Views.Compositing;
@@ -28,7 +28,7 @@ using SequencePlayer = CMiX.Core.Texturing.Sources.SequencePlayer;
 using TextEntity = CMiX.Core.Entities.TextEntity;
 using VideoPlayer = CMiX.Core.Texturing.Sources.VideoPlayer;
 
-namespace CMiX.Studio.Avalonia.Tests.FileDrop;
+namespace CMiX.Studio.Avalonia.Tests.Shell.FileDrop;
 
 // Files and folders dropped on an entity list become entities that point to them.
 public class EntityDropBehaviorTests : IDisposable

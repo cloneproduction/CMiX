@@ -6,7 +6,7 @@
     xmlns:ViewsPrefabs="clr-namespace:CMiX.Studio.Avalonia.Views.Prefabs"
     xmlns:Menus="clr-namespace:CMiX.Studio.Avalonia.Views.Menus"
     xmlns:ui="https://github.com/cloneproduction/CMiX.UI"
-    xmlns:FileDrop="clr-namespace:CMiX.Studio.Avalonia.FileDrop"
+    xmlns:FileDrop="clr-namespace:CMiX.Studio.Avalonia.Shell.FileDrop"
     xmlns:i="clr-namespace:Avalonia.Xaml.Interactivity;assembly=Avalonia.Xaml.Interactivity">
 
     <ViewsPrefabs:ListPrefabSlot

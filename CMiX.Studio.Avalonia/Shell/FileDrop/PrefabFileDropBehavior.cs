@@ -8,7 +8,7 @@ using CMiX.Core.Prefabs.Managers;
 using CMiX.Studio.Avalonia.Views.Windows;
 using CMiX.UI.FileDrop;
 
-namespace CMiX.Studio.Avalonia.FileDrop;
+namespace CMiX.Studio.Avalonia.Shell.FileDrop;
 
 // Files and folders dropped on the control become items of the prefab manager.
 // PathDropRules holds the rules. A drop of several paths is one undo step and one message.

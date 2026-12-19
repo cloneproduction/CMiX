@@ -6,7 +6,7 @@ using CMiX.Core.Prefabs;
 using CMiX.Core.Processors;
 using CMiX.Core.Texturing.Filters;
 using CMiX.Core.Undo;
-using CMiX.Studio.Avalonia.FileDrop;
+using CMiX.Studio.Avalonia.Shell.FileDrop;
 using CMiX.Studio.Avalonia.Shell.Logs;
 using CMiX.Studio.Avalonia.Shell.Settings;
 using CMiX.Studio.Avalonia.Shell.Settings.Shortcuts;

@@ -4,15 +4,15 @@ using CMiX.Core.Prefabs.Managers;
 using CMiX.Core.Tests.Support;
 using CMiX.Core.Texturing.Sources;
 using CMiX.Core.Undo;
-using CMiX.Studio.Avalonia.FileDrop;
+using CMiX.Studio.Avalonia.Shell.FileDrop;
 using CMiX.Studio.Avalonia.Tests.Support;
 using CMiX.UI.FileDrop;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 using Image = CMiX.Core.Texturing.Sources.Image;
-using TextureDropBehavior = CMiX.Studio.Avalonia.FileDrop.TextureDropBehavior;
+using TextureDropBehavior = CMiX.Studio.Avalonia.Shell.FileDrop.TextureDropBehavior;
 
-namespace CMiX.Studio.Avalonia.Tests.FileDrop;
+namespace CMiX.Studio.Avalonia.Tests.Shell.FileDrop;
 
 // Files dropped on a texture list become textures that point to the files.
 public class TextureDropBehaviorTests : IDisposable
