@@ -334,6 +334,16 @@
                 <Pin Id="UZVMZoCO3jBL3HCQ8q97nf" Name="ICMiXServiceBeatSource" Kind="InputPin" />
                 <Pin Id="JfiQYCYyR29OwLPWUoexh5" Name="Output" Kind="StateOutputPin" />
               </Node>
+              <Node Bounds="298,1931,46,26" Id="TreX4eewXX6PrXSb91OGFZ">
+                <p:NodeReference LastCategoryFullName="CMiX.Engine.Texturing.Filters.Dither" LastDependency="CMiX_ENGINE.Definitions.vl">
+                  <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
+                  <CategoryReference Kind="ClassType" Name="Dither" />
+                  <Choice Kind="OperationCallFlag" Name="Create" />
+                </p:NodeReference>
+                <Pin Id="CMGHKCvrk3VLtr0Y3YqfAY" Name="Node Context" Kind="InputPin" IsHidden="true" />
+                <Pin Id="TT2y2YHlVyKPvyMWCnGDqg" Name="ViewModel" Kind="InputPin" />
+                <Pin Id="G2khGFW54GCPbMuUtHzgb3" Name="Output" Kind="StateOutputPin" />
+              </Node>
             </Patch>
           </Node>
           <Node Bounds="218,859,78,19" Id="ACfocfb2zWJL1z3vlegnzx">
