@@ -138,13 +138,7 @@ public partial class PrefabManager : ReceivableControl, IControl, IDisposable
 
     public void ClearItems() => _list.ClearItems();
 
-    public void AddItem(Type type)
-    {
-        var item = _controlFactory.Create(type);
-        if (item is null)
-            return;
-        Run(new AddItemUndoCommand(_list, item, ManagerData.Items.Count));
-    }
+    public void AddItem(Type type) => AddItem(type, _ => { });
 
     public void AddItemFromModel(IControlModel model) => _list.AddItemFromModel(model);
 
