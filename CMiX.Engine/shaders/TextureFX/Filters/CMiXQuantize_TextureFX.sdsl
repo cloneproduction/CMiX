@@ -2,7 +2,7 @@
 [Summary("Cuts each channel into a number of levels, with a soft step and a Bayer or noise dither")]
 shader CMiXQuantize_TextureFX : CMiXFilterBase, CMiXColorSpaceMath, CMiXNoiseHash
 {
-    // The number of levels per channel. 256 and above with no Dither gives the exact input.
+    // The number of levels per channel. 256 and above with Amount 0 gives the exact input.
     [Default(256.0f)]
     compose ComputeFloat Levels;
 
@@ -12,11 +12,11 @@ shader CMiXQuantize_TextureFX : CMiXFilterBase, CMiXColorSpaceMath, CMiXNoiseHas
 
     // The amplitude of the dither in levels, 0 to 1.
     [Default(0.0f)]
-    compose ComputeFloat Dither;
+    compose ComputeFloat Amount;
 
     // 0 is the Bayer 8 by 8 pattern, 1 is the hash noise.
     [Default(0.0f)]
-    compose ComputeFloat DitherNoise;
+    compose ComputeFloat Noise;
 
     // Moves both dither patterns, in composition texels.
     [Default(0.0f, 0.0f)]
@@ -70,7 +70,7 @@ shader CMiXQuantize_TextureFX : CMiXFilterBase, CMiXColorSpaceMath, CMiXNoiseHas
     float4 Core(float2 cuv, float4 src)
     {
         float levels = Levels.Compute();
-        float dither = Dither.Compute();
+        float dither = Amount.Compute();
         if (levels >= 256 && dither <= 0)
             return src;
 
@@ -79,7 +79,7 @@ shader CMiXQuantize_TextureFX : CMiXFilterBase, CMiXColorSpaceMath, CMiXNoiseHas
         float3 q = ToPerceptual(src.rgb) * steps;
 
         int2 texel = int2(floor((float2(CompositionTexel()) + Offset.Compute()) / max(Size.Compute(), 1)));
-        float3 level = QuantizeLevels(q + DitherPattern(texel, DitherNoise.Compute()) * dither, Bias.Compute(), Softness.Compute());
+        float3 level = QuantizeLevels(q + DitherPattern(texel, Noise.Compute()) * dither, Bias.Compute(), Softness.Compute());
 
         // The dither never gives a level above the input range: a white pixel stays white.
         level = clamp(level, 0, max(steps, ceil(q)));
