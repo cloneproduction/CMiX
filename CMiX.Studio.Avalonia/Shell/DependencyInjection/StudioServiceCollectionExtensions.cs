@@ -24,7 +24,7 @@ using HanumanInstitute.MvvmDialogs;
 using HanumanInstitute.MvvmDialogs.Avalonia;
 using Microsoft.Extensions.DependencyInjection;
 
-namespace CMiX.Studio.Avalonia.DependencyInjection;
+namespace CMiX.Studio.Avalonia.Shell.DependencyInjection;
 
 // The object graph of the Studio. The app and the tests call it; a test registers its fakes after the call.
 public static class StudioServiceCollectionExtensions

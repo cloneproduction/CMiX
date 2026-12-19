@@ -7,7 +7,7 @@ using CMiX.Core.Networking.Credentials;
 using CMiX.Core.Tests;
 using CMiX.Core.Tests.Support;
 using CMiX.Studio.Avalonia.Areas;
-using CMiX.Studio.Avalonia.DependencyInjection;
+using CMiX.Studio.Avalonia.Shell.DependencyInjection;
 using CMiX.Studio.Avalonia.Prompts;
 using CMiX.Studio.Avalonia.Settings;
 using CMiX.Studio.Avalonia.Settings.Shortcuts;

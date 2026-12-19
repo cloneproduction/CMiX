@@ -19,6 +19,7 @@ public class FolderWordsTests
     private static readonly (string Folder, string Reason)[] Exceptions =
     [
         ("Views", "it holds the controls of all the subjects"),
+        ("Shell", "it holds the parts that run the application"),
         ("Tree", "the project tree is only in the Studio"),
         ("Windows", "the windows are only in the Studio"),
         ("Settings", "the files of the user are only in the Studio"),
@@ -67,7 +68,8 @@ public class FolderWordsTests
     {
         var words = WordsOfCoreAndUi().Union(Exceptions.Select(exception => exception.Folder)).ToList();
 
-        var wrong = OtherFolders(Studio, words).Concat(OtherFolders(Views, words)).ToList();
+        var wrong = OtherFolders(Studio, words).Concat(OtherFolders(Views, words))
+            .Concat(OtherFolders(Studio + "/Shell", words)).Concat(OtherFolders(Views + "/Shell", words)).ToList();
 
         Assert.True(FoldersOf(Views).Count > 10, "Too few folders were found. The scan is broken.");
         Assert.True(wrong.Count == 0, Lines("Give each folder the word of CMiX.Core or of CMiX.UI, or add it to the list with its reason:", wrong));
@@ -76,7 +78,8 @@ public class FolderWordsTests
     [Fact]
     public void Exceptions_EveryEntry_IsStillNeeded()
     {
-        var needed = FoldersOf(Studio).Union(FoldersOf(Views)).Except(WordsOfCoreAndUi());
+        var needed = FoldersOf(Studio).Union(FoldersOf(Views))
+            .Union(FoldersOf(Studio + "/Shell")).Union(FoldersOf(Views + "/Shell")).Except(WordsOfCoreAndUi());
 
         var stale = Exceptions.Select(exception => exception.Folder).Except(needed).ToList();
 

@@ -18,7 +18,7 @@ using CMiX.Studio.Avalonia.Windows;
 using CMiX.UI.Themes;
 using Microsoft.Extensions.DependencyInjection;
 
-namespace CMiX.Studio.Avalonia.DependencyInjection;
+namespace CMiX.Studio.Avalonia.Shell.DependencyInjection;
 
 // The start of the Studio. It gets each object from the container at its step, so the objects are made in this order.
 public sealed class StudioStartup

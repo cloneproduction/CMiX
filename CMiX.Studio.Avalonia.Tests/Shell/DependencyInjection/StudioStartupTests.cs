@@ -7,7 +7,7 @@ using CMiX.Core.Compositing;
 using CMiX.Core.Networking;
 using CMiX.Core.Networking.Store;
 using CMiX.Core.Tests.Support;
-using CMiX.Studio.Avalonia.DependencyInjection;
+using CMiX.Studio.Avalonia.Shell.DependencyInjection;
 using CMiX.Studio.Avalonia.Persistence;
 using CMiX.Studio.Avalonia.Settings;
 using CMiX.Studio.Avalonia.Tests.Support;
@@ -16,7 +16,7 @@ using CMiX.Studio.Avalonia.Windows;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 
-namespace CMiX.Studio.Avalonia.Tests.DependencyInjection;
+namespace CMiX.Studio.Avalonia.Tests.Shell.DependencyInjection;
 
 // The start of the Studio, with an in-memory store, so no test connects to Redis.
 public class StudioStartupTests : IDisposable
