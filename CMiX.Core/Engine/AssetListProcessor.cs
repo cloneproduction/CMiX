@@ -3,6 +3,7 @@
 
 using CMiX.Core.Prefabs;
 using CMiX.Core.Texturing.Sources;
+using CMiX.Foundation;
 
 namespace CMiX.Core.Engine;
 

@@ -62,7 +62,7 @@ public class OneTypePerFileTests
     // A nested type of a production file that is not private, and the reason it stays.
     private static readonly (string File, string Type, string Reason)[] AllowedNested =
     [
-        ("CMiX.Core/BaseControls/CMiXButton.cs", "ClickEventHandler", "The patch uses CMiXButton. The delegate moves after a live test of the engine."),
+        ("CMiX.Foundation/BaseControls/CMiXButton.cs", "ClickEventHandler", "The patch uses CMiXButton. The delegate moves after a live test of the engine."),
     ];
 
     private readonly ITestOutputHelper output;

@@ -2,7 +2,6 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 using System.Reflection;
-using CMiX.Core.BaseControls;
 using CMiX.Core.Factories;
 using CMiX.Core.Modulation;
 using CMiX.Core.Modulation.Modulators;
@@ -10,6 +9,7 @@ using CMiX.Core.Tests.Support;
 using CMiX.Core.Texturing;
 using CMiX.Core.Texturing.Filters;
 using CMiX.Core.Texturing.Sources;
+using CMiX.Foundation.BaseControls;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 

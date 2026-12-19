@@ -5,11 +5,12 @@ using CMiX.Core.Factories;
 using CMiX.Core.Modulation;
 using CMiX.Core.Modulation.Modifiers;
 using CMiX.Core.Modulation.Modulators;
-using CMiX.Core.Networking.Messages;
 using CMiX.Core.Tests.Support;
 using CMiX.Core.Texturing;
 using CMiX.Core.Texturing.Filters;
-using CMiX.Core.Undo;
+using CMiX.Foundation;
+using CMiX.Foundation.Networking.Messages;
+using CMiX.Foundation.Undo;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 

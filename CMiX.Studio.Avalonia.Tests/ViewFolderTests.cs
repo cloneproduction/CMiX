@@ -11,11 +11,11 @@ using Xunit;
 
 namespace CMiX.Studio.Avalonia.Tests;
 
-// A view with the name of a Core class is in the folder that the class has in CMiX.Core.
+// A view with the name of a Core class is in the folder that the class has in CMiX.Core or in CMiX.Foundation.
 public class ViewFolderTests
 {
     private const string ViewsFolder = "CMiX.Studio.Avalonia/Views/";
-    private const string CoreFolder = "CMiX.Core/";
+    private static readonly string[] CoreFolders = ["CMiX.Core/", "CMiX.Foundation/"];
 
     private static readonly Regex ViewClass = new(@"x:Class=""CMiX\.Studio\.Avalonia\.Views\.(\w+)""", RegexOptions.Compiled);
 
@@ -30,17 +30,29 @@ public class ViewFolderTests
         return file[..end];
     }
 
-    private static ILookup<string, string> CoreFolders() =>
+    // The path of a file of CMiX.Core or of CMiX.Foundation from its project folder, else null.
+    private static string? PathInCore(string file)
+    {
+        foreach (var folder in CoreFolders)
+        {
+            if (file.StartsWith(folder, StringComparison.Ordinal))
+                return file[folder.Length..];
+        }
+
+        return null;
+    }
+
+    private static ILookup<string, string> FoldersOfCoreClasses() =>
         SourceTree.CSharpFiles()
             .Select(Relative)
-            .Where(file => file.StartsWith(CoreFolder, StringComparison.Ordinal))
-            .Select(file => file[CoreFolder.Length..])
+            .Select(PathInCore)
+            .OfType<string>()
             .ToLookup(file => Path.GetFileNameWithoutExtension(file), FolderOf);
 
     // The views of a Core class: the path of each view from the folder Views, with the folders of its class.
     internal static Dictionary<string, List<string>> CoreFoldersOfViews()
     {
-        var coreFolders = CoreFolders();
+        var coreFolders = FoldersOfCoreClasses();
         var views = new Dictionary<string, List<string>>();
 
         foreach (var file in SourceTree.AxamlFiles())

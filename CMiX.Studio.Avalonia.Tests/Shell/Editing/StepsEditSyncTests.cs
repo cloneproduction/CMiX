@@ -4,12 +4,12 @@
 using System;
 using System.Linq;
 using Avalonia.Headless.XUnit;
-using CMiX.Core;
-using CMiX.Core.BaseControls;
 using CMiX.Core.Modulation.Modulators;
-using CMiX.Core.Networking;
-using CMiX.Core.Networking.Messages;
-using CMiX.Core.Undo;
+using CMiX.Foundation;
+using CMiX.Foundation.BaseControls;
+using CMiX.Foundation.Networking;
+using CMiX.Foundation.Networking.Messages;
+using CMiX.Foundation.Undo;
 using CMiX.Studio.Avalonia.Shell.Editing;
 using CMiX.Studio.Avalonia.Tests.Support;
 using Microsoft.Extensions.DependencyInjection;

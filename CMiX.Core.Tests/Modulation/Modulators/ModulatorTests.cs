@@ -8,6 +8,7 @@ using CMiX.Core.Modulation.Modulators;
 using CMiX.Core.Persistence;
 using CMiX.Core.Tests.Support;
 using CMiX.Core.Texturing.Filters;
+using CMiX.Foundation;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 

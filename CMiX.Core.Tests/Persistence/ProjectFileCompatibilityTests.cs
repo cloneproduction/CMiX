@@ -2,7 +2,7 @@
 using CMiX.Core.Persistence;
 using CMiX.Core.Prefabs;
 using CMiX.Core.Tests.Support;
-using CMiX.Core.Undo;
+using CMiX.Foundation.Undo;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 

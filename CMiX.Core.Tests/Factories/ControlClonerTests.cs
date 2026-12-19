@@ -5,11 +5,12 @@ using CMiX.Core.Factories;
 using CMiX.Core.Modulation;
 using CMiX.Core.Modulation.Modifiers;
 using CMiX.Core.Modulation.Modulators;
-using CMiX.Core.Networking;
 using CMiX.Core.Persistence;
 using CMiX.Core.Prefabs.Managers;
 using CMiX.Core.Tests.Support;
 using CMiX.Core.Texturing.Filters;
+using CMiX.Foundation;
+using CMiX.Foundation.Networking;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 
@@ -81,7 +82,7 @@ public class ControlClonerTests
     {
         var (provider, compositions, composition) = NewComposition();
         var copy = (Composition)compositions.DuplicateItem(composition);
-        var message = new CMiX.Core.Networking.Messages.MessageValueChanged { ID = copy.SelectedOutput.ID, Value = new CMiX.Core.BaseControls.GenericValueModel<int>(5) };
+        var message = new CMiX.Foundation.Networking.Messages.MessageValueChanged { ID = copy.SelectedOutput.ID, Value = new CMiX.Foundation.BaseControls.GenericValueModel<int>(5) };
         var before = composition.SelectedOutput.Value;
 
         provider.GetRequiredService<ISyncTarget>().Apply(message);

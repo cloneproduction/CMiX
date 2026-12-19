@@ -5,9 +5,9 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using System.Text;
 using System.Threading.Tasks;
-using CMiX.Core.Networking;
-using CMiX.Core.Networking.Store;
 using CMiX.Core.Tests.Support;
+using CMiX.Foundation.Networking;
+using CMiX.Foundation.Networking.Store;
 using Xunit;
 
 namespace CMiX.Core.Tests.Networking.Store;

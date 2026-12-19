@@ -2,10 +2,10 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 using CMiX.Core.Assets;
-using CMiX.Core.BaseControls;
 using CMiX.Core.Modulation;
 using CMiX.Core.Prefabs;
 using CMiX.Core.Prefabs.Managers;
+using CMiX.Foundation.BaseControls;
 
 namespace CMiX.Core.Texturing.Sources;
 

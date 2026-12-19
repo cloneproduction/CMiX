@@ -3,8 +3,8 @@
 
 using System;
 using System.Collections.Generic;
-using CMiX.Core;
 using CMiX.Core.Prefabs.Managers;
+using CMiX.Foundation;
 using CMiX.Studio.Avalonia.Tree.Kinds;
 
 namespace CMiX.Studio.Avalonia.Tree.Nodes;

@@ -1,4 +1,5 @@
 using CMiX.Core.Prefabs.Managers;
+using CMiX.Foundation;
 using Xunit;
 
 namespace CMiX.Core.Tests.Prefabs.Managers;

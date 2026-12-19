@@ -4,12 +4,14 @@
 using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Windows.Input;
-using CMiX.Core.BaseControls;
 using CMiX.Core.Compositing;
 using CMiX.Core.Factories;
-using CMiX.Core.Networking.Messages;
-using CMiX.Core.Persistence;
-using CMiX.Core.Undo;
+using CMiX.Foundation;
+using CMiX.Foundation.BaseControls;
+using CMiX.Foundation.Networking.Messages;
+using CMiX.Foundation.Persistence;
+using CMiX.Foundation.Prefabs;
+using CMiX.Foundation.Undo;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 

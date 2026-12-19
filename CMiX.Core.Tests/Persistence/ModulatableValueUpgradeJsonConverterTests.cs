@@ -8,6 +8,7 @@ using CMiX.Core.Rendering;
 using CMiX.Core.Tests.Support;
 using CMiX.Core.Texturing.Filters;
 using CMiX.Core.Texturing.Sources;
+using CMiX.Foundation;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 

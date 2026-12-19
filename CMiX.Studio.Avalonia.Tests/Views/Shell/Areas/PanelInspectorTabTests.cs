@@ -12,7 +12,7 @@ using Avalonia.VisualTree;
 using CMiX.Core;
 using CMiX.Core.Entities;
 using CMiX.Core.Prefabs;
-using CMiX.Core.Undo;
+using CMiX.Foundation.Undo;
 using CMiX.Studio.Avalonia.Shell.Areas;
 using CMiX.Studio.Avalonia.Tests.Support;
 using CMiX.Studio.Avalonia.Tree.Nodes;

@@ -3,8 +3,9 @@
 
 using CMiX.Core.Assets;
 using CMiX.Core.Assets.Mesh;
-using CMiX.Core.BaseControls;
 using CMiX.Core.Prefabs.Managers;
+using CMiX.Foundation;
+using CMiX.Foundation.BaseControls;
 
 namespace CMiX.Core;
 

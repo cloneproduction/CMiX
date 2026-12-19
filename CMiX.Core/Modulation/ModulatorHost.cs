@@ -4,6 +4,7 @@
 using System.Collections.Specialized;
 using CMiX.Core.Modulation.Modulators;
 using CMiX.Core.Prefabs.Managers;
+using CMiX.Foundation;
 
 namespace CMiX.Core.Modulation;
 

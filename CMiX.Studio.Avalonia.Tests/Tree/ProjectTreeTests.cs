@@ -1,13 +1,13 @@
-using CMiX.Core;
 using CMiX.Core.Compositing;
 using CMiX.Core.Entities;
-using CMiX.Core.Networking.Messages;
 using CMiX.Core.Prefabs;
 using CMiX.Core.Prefabs.Managers;
 using CMiX.Core.Rendering.Cameras;
 using CMiX.Core.Rendering.Lights;
 using CMiX.Core.Tests.Support;
-using CMiX.Core.Undo;
+using CMiX.Foundation;
+using CMiX.Foundation.Networking.Messages;
+using CMiX.Foundation.Undo;
 using CMiX.Studio.Avalonia.Tests.Support;
 using CMiX.Studio.Avalonia.Tree;
 using CMiX.Studio.Avalonia.Tree.Nodes;

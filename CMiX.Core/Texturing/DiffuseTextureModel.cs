@@ -3,6 +3,7 @@
 
 using CMiX.Core.Prefabs.Managers;
 using CMiX.Core.Transformation;
+using CMiX.Foundation;
 
 namespace CMiX.Core.Texturing;
 

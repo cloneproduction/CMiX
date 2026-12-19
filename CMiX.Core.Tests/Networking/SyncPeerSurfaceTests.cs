@@ -6,11 +6,11 @@ using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Reflection;
 using System.Windows.Input;
-using CMiX.Core.Networking;
-using CMiX.Core.Networking.Messages;
-using CMiX.Core.Networking.Status;
-using CMiX.Core.Networking.Store;
 using CMiX.Core.Tests.Support;
+using CMiX.Foundation.Networking;
+using CMiX.Foundation.Networking.Messages;
+using CMiX.Foundation.Networking.Status;
+using CMiX.Foundation.Networking.Store;
 using Xunit;
 using static CMiX.Core.Tests.Support.SyncWaits;
 
@@ -91,7 +91,7 @@ public class SyncPeerSurfaceTests
     {
         var type = typeof(SyncPeer);
 
-        Assert.Equal("CMiX.Core.Networking.SyncPeer", type.FullName);
+        Assert.Equal("CMiX.Foundation.Networking.SyncPeer", type.FullName);
         Assert.True(type.IsPublic);
         Assert.True(typeof(IMessageSender).IsAssignableFrom(type));
         Assert.True(typeof(INotifyPropertyChanged).IsAssignableFrom(type));

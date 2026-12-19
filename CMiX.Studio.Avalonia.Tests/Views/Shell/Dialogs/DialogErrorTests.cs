@@ -26,7 +26,7 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Shell.Dialogs;
 // A press outside or Escape closes it.
 public class DialogErrorTests : IDisposable
 {
-    private const string LongText = "Open Project: Pouet2.cmix: The JSON value could not be converted to CMiX.Core.BaseControls.GenericValueModel`1[System.String]. Path: $.PresetName | LineNumber: 0 | BytePositionInLine: 1234.";
+    private const string LongText = "Open Project: Pouet2.cmix: The JSON value could not be converted to CMiX.Foundation.BaseControls.GenericValueModel`1[System.String]. Path: $.PresetName | LineNumber: 0 | BytePositionInLine: 1234.";
 
     private readonly TestWindows windows = new();
 

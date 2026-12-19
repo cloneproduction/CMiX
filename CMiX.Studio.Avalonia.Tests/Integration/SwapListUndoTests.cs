@@ -7,7 +7,7 @@ using Avalonia.Threading;
 using Avalonia.VisualTree;
 using CMiX.Core.Compositing;
 using CMiX.Core.Entities;
-using CMiX.Core.Undo;
+using CMiX.Foundation.Undo;
 using CMiX.Studio.Avalonia.Tests.Support;
 using CMiX.Studio.Avalonia.Views.Prefabs;
 using Microsoft.Extensions.DependencyInjection;

@@ -4,8 +4,8 @@
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 using Avalonia.Threading;
-using CMiX.Core;
 using CMiX.Core.Prefabs.Managers;
+using CMiX.Foundation;
 
 namespace CMiX.Studio.Avalonia.Views.Prefabs;
 

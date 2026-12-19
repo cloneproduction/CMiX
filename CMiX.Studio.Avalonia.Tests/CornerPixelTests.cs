@@ -421,7 +421,7 @@ public class CornerPixelTests
     {
         var provider = TestServiceProviderFactory.Create();
         var viewModel = provider.GetRequiredService<Main>();
-        provider.GetRequiredService<CMiX.Core.ControlRegistry>().ActivateAll();
+        provider.GetRequiredService<CMiX.Foundation.ControlRegistry>().ActivateAll();
         viewModel.Project.CompositionManager.AddItem(typeof(Composition));
         ((Composition)viewModel.Project.CompositionManager.SelectedItem).LayerManager.AddItem(typeof(Layer));
         TestServiceProviderFactory.ExpandAll(viewModel.ProjectTree);
@@ -450,7 +450,7 @@ public class CornerPixelTests
     {
         var provider = TestServiceProviderFactory.Create();
         var viewModel = provider.GetRequiredService<Main>();
-        provider.GetRequiredService<CMiX.Core.ControlRegistry>().ActivateAll();
+        provider.GetRequiredService<CMiX.Foundation.ControlRegistry>().ActivateAll();
         viewModel.Project.CompositionManager.AddItem(typeof(Composition));
         var composition = (Composition)viewModel.Project.CompositionManager.SelectedItem;
         for (var i = 0; i < LayerCount; i++)

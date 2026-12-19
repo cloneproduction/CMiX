@@ -15,7 +15,7 @@ using Avalonia.Threading;
 using Avalonia.VisualTree;
 using CMiX.Core.Factories;
 using CMiX.Core.Prefabs.Managers;
-using CMiX.Core.Undo;
+using CMiX.Foundation.Undo;
 using CMiX.Studio.Avalonia.Tests.Support;
 using CMiX.Studio.Avalonia.Views;
 using CMiX.Studio.Avalonia.Views.Compositing;

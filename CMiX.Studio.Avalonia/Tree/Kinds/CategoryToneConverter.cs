@@ -7,7 +7,7 @@ using System.Globalization;
 using Avalonia.Data.Converters;
 using Avalonia.Media;
 using Avalonia.Media.Immutable;
-using CMiX.Core;
+using CMiX.Foundation;
 using CMiX.Studio.Avalonia.Shell.Themes;
 using CMiX.Studio.Avalonia.Tree.Badges;
 using CMiX.Studio.Avalonia.Tree.Nodes;

@@ -4,11 +4,11 @@
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using CMiX.Core.Compositing;
-using CMiX.Core.Networking.Messages;
 using CMiX.Core.Persistence;
 using CMiX.Core.Prefabs;
 using CMiX.Core.Tests.Support;
-using CMiX.Core.Undo;
+using CMiX.Foundation.Networking.Messages;
+using CMiX.Foundation.Undo;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 

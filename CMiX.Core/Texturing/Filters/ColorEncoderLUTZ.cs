@@ -5,9 +5,9 @@ using System.ComponentModel;
 using System.IO;
 using System.Threading;
 using CMiX.Core.Assets;
-using CMiX.Core.BaseControls;
-using CMiX.Core.Factories;
 using CMiX.Core.Texturing.Luts;
+using CMiX.Foundation.BaseControls;
+using CMiX.Foundation.Factories;
 using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace CMiX.Core.Texturing.Filters;

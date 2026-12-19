@@ -7,7 +7,7 @@ using System.ComponentModel;
 using System.Linq;
 using System.Windows.Input;
 using CMiX.Core;
-using CMiX.Core.BaseControls;
+using CMiX.Foundation.BaseControls;
 using CMiX.UI.Controls.Curves;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;

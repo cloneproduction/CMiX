@@ -4,8 +4,8 @@
 using System;
 using System.Globalization;
 using System.IO;
-using CMiX.Core.Networking;
-using CMiX.Core.Networking.Credentials;
+using CMiX.Foundation.Networking;
+using CMiX.Foundation.Networking.Credentials;
 using CMiX.Studio.Avalonia.Shell.Settings;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;

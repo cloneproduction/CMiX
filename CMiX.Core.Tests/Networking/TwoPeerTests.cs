@@ -2,10 +2,11 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 using CMiX.Core.Compositing;
-using CMiX.Core.Networking;
-using CMiX.Core.Networking.Messages;
 using CMiX.Core.Tests.Support;
-using CMiX.Core.Undo;
+using CMiX.Foundation;
+using CMiX.Foundation.Networking;
+using CMiX.Foundation.Networking.Messages;
+using CMiX.Foundation.Undo;
 using Microsoft.Extensions.DependencyInjection;
 using VL.Serialization.MessagePack;
 using Xunit;

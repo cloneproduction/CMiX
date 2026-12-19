@@ -4,9 +4,9 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using CMiX.Core;
 using CMiX.Core.Presets;
 using CMiX.Core.Texturing;
+using CMiX.Foundation;
 using CMiX.Studio.Avalonia.Shell.Settings;
 
 namespace CMiX.Studio.Avalonia.Presets;

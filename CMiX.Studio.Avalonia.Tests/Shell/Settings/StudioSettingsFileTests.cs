@@ -2,9 +2,9 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 using System.IO;
-using CMiX.Core.Networking.Credentials;
 using CMiX.Core.Tests;
 using CMiX.Core.Tests.Support;
+using CMiX.Foundation.Networking.Credentials;
 using CMiX.Studio.Avalonia.Shell.Settings;
 using CMiX.Studio.Avalonia.Tests.Support;
 using Microsoft.Extensions.DependencyInjection;

@@ -2,8 +2,9 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 using System.Diagnostics;
-using CMiX.Core.BaseControls;
-using CMiX.Core.Undo;
+using CMiX.Foundation;
+using CMiX.Foundation.BaseControls;
+using CMiX.Foundation.Undo;
 using CommunityToolkit.Mvvm.Input;
 
 namespace CMiX.Core.Tempo;

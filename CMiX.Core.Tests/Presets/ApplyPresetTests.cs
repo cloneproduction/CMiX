@@ -3,20 +3,21 @@
 
 using System.Text.Json;
 using System.Text.RegularExpressions;
-using CMiX.Core.BaseControls;
 using CMiX.Core.Compositing;
 using CMiX.Core.Factories;
 using CMiX.Core.Modulation;
 using CMiX.Core.Modulation.Modulators;
-using CMiX.Core.Networking.Messages;
 using CMiX.Core.Persistence;
-using CMiX.Core.Prefabs;
 using CMiX.Core.Prefabs.Managers;
 using CMiX.Core.Presets;
 using CMiX.Core.Tests.Support;
 using CMiX.Core.Texturing.Filters;
 using CMiX.Core.Texturing.Sources;
-using CMiX.Core.Undo;
+using CMiX.Foundation;
+using CMiX.Foundation.BaseControls;
+using CMiX.Foundation.Networking.Messages;
+using CMiX.Foundation.Prefabs;
+using CMiX.Foundation.Undo;
 using CMiX.Shaders;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;

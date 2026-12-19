@@ -5,8 +5,8 @@ using System;
 using System.Diagnostics;
 using System.Threading;
 using System.Threading.Tasks;
-using CMiX.Core.Networking;
-using CMiX.Core.Networking.Workers;
+using CMiX.Foundation.Networking;
+using CMiX.Foundation.Networking.Workers;
 using Xunit;
 
 namespace CMiX.Core.Tests.Networking.Workers;

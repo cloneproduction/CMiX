@@ -8,16 +8,16 @@ using Avalonia.Headless.XUnit;
 using Avalonia.Input;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
-using CMiX.Core.BaseControls;
 using CMiX.Core.Compositing;
 using CMiX.Core.Factories;
-using CMiX.Core.Networking;
-using CMiX.Core.Networking.Messages;
 using CMiX.Core.Prefabs.Managers;
 using CMiX.Core.Presets;
 using CMiX.Core.Tests.Support;
 using CMiX.Core.Texturing.Filters;
-using CMiX.Core.Undo;
+using CMiX.Foundation.BaseControls;
+using CMiX.Foundation.Networking;
+using CMiX.Foundation.Networking.Messages;
+using CMiX.Foundation.Undo;
 using CMiX.Studio.Avalonia.Presets;
 using CMiX.Studio.Avalonia.Shell.Windows;
 using CMiX.Studio.Avalonia.Tests.Support;
@@ -669,7 +669,7 @@ public class SelectorPresetTests : IDisposable
     {
         var screen = Show(typeof(Mosaic));
         var mosaic = screen.Mosaic;
-        using (screen.Provider.GetRequiredService<CMiX.Core.Undo.ChangeOrigins>().Enter(CMiX.Core.Undo.ChangeOrigin.Peer))
+        using (screen.Provider.GetRequiredService<CMiX.Foundation.Undo.ChangeOrigins>().Enter(CMiX.Foundation.Undo.ChangeOrigin.Peer))
             mosaic.Roundness.Value = 0.5f;
 
         screen.Selector.Toggle.Open();

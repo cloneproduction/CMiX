@@ -23,7 +23,7 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Shell.Logs;
 public class ListLogTests : IDisposable
 {
     private const string LongText =
-        "Open Project: Pouet2.cmix: The JSON value could not be converted to CMiX.Core.BaseControls.GenericValueModel. "
+        "Open Project: Pouet2.cmix: The JSON value could not be converted to CMiX.Foundation.BaseControls.GenericValueModel. "
         + "Path: $.PresetName | LineNumber: 0 | BytePositionInLine: 1234.";
 
     private readonly TestWindows windows = new();

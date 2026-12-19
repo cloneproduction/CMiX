@@ -1,10 +1,10 @@
 // SPDX-FileCopyrightText: 2017-2026 CloneProduction Shanghai Company Limited and CMiX contributors
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
-using CMiX.Core;
 using CMiX.Core.Entities;
 using CMiX.Core.Prefabs;
 using CMiX.Core.Rendering.Lights;
+using CMiX.Foundation;
 using CMiX.Studio.Avalonia.Tests.Support;
 using CMiX.Studio.Avalonia.Tree.Drop;
 using CMiX.Studio.Avalonia.Tree.Entries;

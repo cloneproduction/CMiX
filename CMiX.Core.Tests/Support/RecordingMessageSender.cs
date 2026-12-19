@@ -1,4 +1,4 @@
-﻿using CMiX.Core.Networking.Messages;
+﻿using CMiX.Foundation.Networking.Messages;
 
 namespace CMiX.Core.Tests.Support;
 

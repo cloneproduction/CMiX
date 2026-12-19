@@ -5,6 +5,7 @@ using CMiX.Core.Prefabs;
 using CMiX.Core.Prefabs.Managers;
 using CMiX.Core.Rendering;
 using CMiX.Core.Tempo;
+using CMiX.Foundation;
 
 namespace CMiX.Core.Compositing;
 

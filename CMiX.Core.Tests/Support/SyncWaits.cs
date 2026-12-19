@@ -3,10 +3,11 @@
 
 using System.Diagnostics;
 using CMiX.Core.Compositing;
-using CMiX.Core.Networking;
-using CMiX.Core.Networking.Messages;
-using CMiX.Core.Networking.Store;
-using CMiX.Core.Undo;
+using CMiX.Foundation;
+using CMiX.Foundation.Networking;
+using CMiX.Foundation.Networking.Messages;
+using CMiX.Foundation.Networking.Store;
+using CMiX.Foundation.Undo;
 using Microsoft.Extensions.DependencyInjection;
 using VL.Serialization.MessagePack;
 

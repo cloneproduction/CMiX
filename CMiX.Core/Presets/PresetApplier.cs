@@ -3,7 +3,7 @@
 
 using CMiX.Core.Factories;
 using CMiX.Core.Texturing;
-using CMiX.Core.Undo;
+using CMiX.Foundation.Undo;
 
 namespace CMiX.Core.Presets;
 

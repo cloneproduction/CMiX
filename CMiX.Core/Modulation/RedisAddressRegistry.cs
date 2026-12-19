@@ -3,11 +3,12 @@
 
 using System.Collections.Specialized;
 using System.Windows.Input;
-using CMiX.Core.Factories;
 using CMiX.Core.Modulation.Modulators;
 using CMiX.Core.Prefabs;
 using CMiX.Core.Prefabs.Managers;
-using CMiX.Core.Undo;
+using CMiX.Foundation;
+using CMiX.Foundation.Factories;
+using CMiX.Foundation.Undo;
 using CommunityToolkit.Mvvm.Input;
 
 namespace CMiX.Core.Modulation;

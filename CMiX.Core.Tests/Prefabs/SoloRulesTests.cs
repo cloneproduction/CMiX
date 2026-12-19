@@ -6,7 +6,7 @@ using CMiX.Core.Engine;
 using CMiX.Core.Prefabs;
 using CMiX.Core.Tests.Support;
 using CMiX.Core.Texturing.Filters;
-using CMiX.Core.Undo;
+using CMiX.Foundation.Undo;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 

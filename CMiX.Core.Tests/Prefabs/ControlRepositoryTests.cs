@@ -10,7 +10,8 @@ using CMiX.Core.Rendering.Lights;
 using CMiX.Core.Tests.Support;
 using CMiX.Core.Texturing.Filters;
 using CMiX.Core.Texturing.Sources;
-using CMiX.Core.Undo;
+using CMiX.Foundation;
+using CMiX.Foundation.Undo;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 
@@ -325,7 +326,7 @@ public class ControlRepositoryTests
     [Fact]
     public void TypedLists_OfEveryControlClass_HoldItInOneListAtMost()
     {
-        var controlClasses = typeof(IControl).Assembly.GetTypes()
+        var controlClasses = CoreAssemblies.Types()
             .Where(type => type.IsClass && !type.IsAbstract && typeof(IControl).IsAssignableFrom(type))
             .ToList();
 

@@ -10,7 +10,7 @@ using CMiX.Core.Modulation;
 using CMiX.Core.Modulation.Modulators;
 using CMiX.Core.Texturing.Filters;
 using CMiX.Core.Texturing.Sources;
-using CMiX.Core.Undo;
+using CMiX.Foundation.Undo;
 using CMiX.Studio.Avalonia.Tests.Support;
 using CMiX.UI.Controls.Choices;
 using CMiX.UI.Controls.Number;

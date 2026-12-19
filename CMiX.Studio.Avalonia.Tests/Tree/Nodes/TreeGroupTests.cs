@@ -1,9 +1,9 @@
 using System;
 using System.Linq;
-using CMiX.Core;
 using CMiX.Core.Entities;
 using CMiX.Core.Factories;
 using CMiX.Core.Prefabs.Managers;
+using CMiX.Foundation;
 using CMiX.Studio.Avalonia.Tests.Support;
 using CMiX.Studio.Avalonia.Shell.Themes;
 using CMiX.Studio.Avalonia.Tree.Nodes;

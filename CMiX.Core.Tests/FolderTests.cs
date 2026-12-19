@@ -10,7 +10,10 @@ public class FolderTests
 {
     private const string Project = "CMiX.Core";
 
-    // A file, or a folder that ends with a slash, and the namespace that its files keep.
+    // CMiX.Foundation is the base of CMiX.Core, and its files follow the same rule.
+    private const string Foundation = "CMiX.Foundation";
+
+    // A file of CMiX.Core, or a folder that ends with a slash, and the namespace that its files keep.
     private static readonly (string Path, string Namespace, string Reason)[] Exceptions =
     [
         ("Assets/Mesh/Mesh.cs", "CMiX.Core", "the engine patch loses Mesh when its namespace changes"),
@@ -29,29 +32,29 @@ public class FolderTests
         ("Shaders/", "CMiX.Shaders", "the VL patches and the shader files name it"),
     ];
 
-    // The C# files of CMiX.Core, as paths from its folder.
-    private static List<string> Files()
+    // The C# files of CMiX.Core and of CMiX.Foundation, as paths from the folder of the repository.
+    private static List<string> Files() => FilesOf(Project).Concat(FilesOf(Foundation)).ToList();
+
+    private static IEnumerable<string> FilesOf(string project)
     {
-        var root = ProjectFolder();
+        var root = Path.Combine(RepositoryRoot.Find(), project);
         return Directory.EnumerateFiles(root, "*.cs", SearchOption.AllDirectories)
             .Select(file => Path.GetRelativePath(root, file).Replace('\\', '/'))
             .Where(file => !file.StartsWith("bin/", StringComparison.Ordinal) && !file.StartsWith("obj/", StringComparison.Ordinal))
-            .ToList();
+            .Select(file => $"{project}/{file}");
     }
 
-    private static string ProjectFolder() => Path.Combine(RepositoryRoot.Find(), Project);
-
     private static string NamespaceOf(string file) =>
-        FileNamespace.Of(Path.Combine(ProjectFolder(), file));
+        FileNamespace.Of(Path.Combine(RepositoryRoot.Find(), file));
 
-    private static string FolderNamespaceOf(string file) => FileNamespace.OfFolder($"{Project}/{file}");
+    private static string FolderNamespaceOf(string file) => FileNamespace.OfFolder(file);
 
     private static bool Covers(string path, string file)
     {
         if (path.EndsWith('/'))
-            return file.StartsWith(path, StringComparison.Ordinal);
+            return file.StartsWith($"{Project}/{path}", StringComparison.Ordinal);
 
-        return file == path;
+        return file == $"{Project}/{path}";
     }
 
     private static string ExpectedNamespaceOf(string file)

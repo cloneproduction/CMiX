@@ -3,9 +3,11 @@
 
 using System.Runtime.ExceptionServices;
 using CMiX.Core.Compositing;
-using CMiX.Core.Networking.Messages;
 using CMiX.Core.Persistence;
-using CMiX.Core.Undo;
+using CMiX.Foundation;
+using CMiX.Foundation.Networking;
+using CMiX.Foundation.Networking.Messages;
+using CMiX.Foundation.Undo;
 
 namespace CMiX.Core.Networking;
 

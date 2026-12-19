@@ -2,11 +2,12 @@ using System.Text.Json;
 using CMiX.Core.Compositing;
 using CMiX.Core.Factories;
 using CMiX.Core.Persistence;
-using CMiX.Core.Prefabs;
 using CMiX.Core.Prefabs.Managers;
 using CMiX.Core.Tests.Support;
 using CMiX.Core.Texturing.Filters;
 using CMiX.Core.Texturing.Sources;
+using CMiX.Foundation;
+using CMiX.Foundation.Prefabs;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 
@@ -17,7 +18,7 @@ namespace CMiX.Core.Tests;
 public class ControlRoundTripTests
 {
     public static IEnumerable<object[]> Types() =>
-        typeof(ControlFactory).Assembly.GetTypes()
+        CoreAssemblies.Types()
             .Where(t => t.IsClass && !t.IsAbstract && !t.IsGenericTypeDefinition)
             .Where(t => typeof(IControl).IsAssignableFrom(t))
             .Where(t => t.Assembly.GetType(t.FullName + "Model") is not null)

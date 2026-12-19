@@ -10,7 +10,7 @@ using Avalonia.VisualTree;
 using CMiX.Core.Factories;
 using CMiX.Core.Modulation.Modulators;
 using CMiX.Core.Texturing.Filters;
-using CMiX.Core.Undo;
+using CMiX.Foundation.Undo;
 using CMiX.Studio.Avalonia.Shell.Editing;
 using CMiX.Studio.Avalonia.Tempo;
 using CMiX.Studio.Avalonia.Tests.Support;

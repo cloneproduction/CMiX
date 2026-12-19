@@ -7,9 +7,9 @@ using System.Globalization;
 using System.Linq;
 using Avalonia;
 using Avalonia.Data.Converters;
-using CMiX.Core.BaseControls;
 using CMiX.Core.Curves;
 using CMiX.Core.Texturing.Filters;
+using CMiX.Foundation.BaseControls;
 using CoreColorCurves = CMiX.Core.Texturing.Filters.ColorCurves;
 
 namespace CMiX.Studio.Avalonia.Views.Texturing.Filters;

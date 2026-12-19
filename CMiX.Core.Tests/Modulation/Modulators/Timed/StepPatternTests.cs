@@ -2,11 +2,11 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 using System.Text.Json;
-using CMiX.Core.BaseControls;
 using CMiX.Core.Modulation.Modulators;
-using CMiX.Core.Networking.Messages;
 using CMiX.Core.Persistence;
 using CMiX.Core.Tests.Support;
+using CMiX.Foundation.BaseControls;
+using CMiX.Foundation.Networking.Messages;
 using VL.Serialization.MessagePack;
 using Xunit;
 

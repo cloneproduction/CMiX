@@ -9,7 +9,8 @@ using CMiX.Core.Tests.Support;
 using CMiX.Core.Tests.Texturing.Filters;
 using CMiX.Core.Texturing.Filters;
 using CMiX.Core.Texturing.Sources;
-using CMiX.Core.Undo;
+using CMiX.Foundation;
+using CMiX.Foundation.Undo;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 

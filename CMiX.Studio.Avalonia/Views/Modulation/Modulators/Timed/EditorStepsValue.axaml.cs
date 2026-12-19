@@ -4,8 +4,8 @@
 using System.ComponentModel;
 using Avalonia;
 using Avalonia.Controls;
-using CMiX.Core.BaseControls;
 using CMiX.Core.Modulation.Modulators;
+using CMiX.Foundation.BaseControls;
 using CMiX.Studio.Avalonia.Shell.Editing;
 using CMiX.UI.Controls.Steps;
 

@@ -5,6 +5,7 @@ using Avalonia.VisualTree;
 using CMiX.Core;
 using CMiX.Core.Factories;
 using CMiX.Core.Tempo;
+using CMiX.Foundation;
 using CMiX.Studio.Avalonia.Tests.Support;
 using CMiX.Studio.Avalonia.Views;
 using CMiX.UI.Controls.Buttons;

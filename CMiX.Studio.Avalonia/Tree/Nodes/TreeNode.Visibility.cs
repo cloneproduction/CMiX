@@ -3,9 +3,9 @@
 
 using System.ComponentModel;
 using System.Linq;
-using CMiX.Core;
-using CMiX.Core.BaseControls;
 using CMiX.Core.Prefabs;
+using CMiX.Foundation;
+using CMiX.Foundation.BaseControls;
 
 namespace CMiX.Studio.Avalonia.Tree.Nodes;
 

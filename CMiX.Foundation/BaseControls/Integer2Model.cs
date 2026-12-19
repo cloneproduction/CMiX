@@ -1,0 +1,22 @@
+﻿// SPDX-FileCopyrightText: 2017-2026 CloneProduction Shanghai Company Limited and CMiX contributors
+// SPDX-License-Identifier: LGPL-3.0-or-later
+
+namespace CMiX.Foundation.BaseControls;
+
+public record Integer2Model : IControlModel
+{
+    public Integer2Model()
+    {
+        X = new GenericValueModel<int>(0);
+        Y = new GenericValueModel<int>(0);
+    }
+
+    public Integer2Model(int x, int y) : this()
+    {
+        X = new GenericValueModel<int>(x);
+        Y = new GenericValueModel<int>(y);
+    }
+
+    public GenericValueModel<int> X { get; set; }
+    public GenericValueModel<int> Y { get; set; }
+}

@@ -4,9 +4,9 @@
 using Avalonia.Controls;
 using Avalonia.Headless.XUnit;
 using CMiX.Core.Compositing;
-using CMiX.Core.Networking;
-using CMiX.Core.Networking.Store;
 using CMiX.Core.Tests.Support;
+using CMiX.Foundation.Networking;
+using CMiX.Foundation.Networking.Store;
 using CMiX.Studio.Avalonia.Shell.DependencyInjection;
 using CMiX.Studio.Avalonia.Shell.Persistence;
 using CMiX.Studio.Avalonia.Shell.Settings;

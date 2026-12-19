@@ -2,9 +2,9 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 using System.IO;
-using CMiX.Core.Networking.Credentials;
 using CMiX.Core.Presets;
-using CMiX.Core.Undo;
+using CMiX.Foundation.Networking.Credentials;
+using CMiX.Foundation.Undo;
 using CMiX.Studio.Avalonia.Presets;
 using CMiX.Studio.Avalonia.Shell.FileDrop;
 using CMiX.Studio.Avalonia.Shell.Logs;

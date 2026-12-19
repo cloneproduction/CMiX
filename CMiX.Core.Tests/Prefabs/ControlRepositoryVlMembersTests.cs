@@ -7,6 +7,7 @@ using CMiX.Core.Prefabs.Managers;
 using CMiX.Core.Tests.Support;
 using CMiX.Core.Texturing;
 using CMiX.Core.Texturing.Filters;
+using CMiX.Foundation;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 

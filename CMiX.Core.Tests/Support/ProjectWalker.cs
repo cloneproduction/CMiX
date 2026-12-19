@@ -3,10 +3,11 @@
 
 using System.Collections;
 using System.Reflection;
-using CMiX.Core.BaseControls;
 using CMiX.Core.Compositing;
 using CMiX.Core.Prefabs;
 using CMiX.Core.Prefabs.Managers;
+using CMiX.Foundation;
+using CMiX.Foundation.BaseControls;
 
 namespace CMiX.Core.Tests.Support;
 
@@ -113,7 +114,7 @@ internal sealed class ProjectWalker
     private void WalkProperties(string path, object o)
     {
         var type = o.GetType();
-        if (type.Namespace is null || !type.Namespace.StartsWith("CMiX.Core", StringComparison.Ordinal) || IsValue(type) && o is not IPrefab)
+        if (!CoreAssemblies.HasCoreNamespace(type) || IsValue(type) && o is not IPrefab)
             return;
 
         foreach (var property in type.GetProperties(BindingFlags.Public | BindingFlags.Instance).OrderBy(p => p.Name, StringComparer.Ordinal))

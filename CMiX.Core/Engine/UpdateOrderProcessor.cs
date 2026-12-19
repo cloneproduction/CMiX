@@ -9,6 +9,7 @@ using CMiX.Core.Prefabs;
 using CMiX.Core.Rendering.Cameras;
 using CMiX.Core.Rendering.Lights;
 using CMiX.Core.Texturing.Sources;
+using CMiX.Foundation;
 
 namespace CMiX.Core.Engine;
 

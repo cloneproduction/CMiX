@@ -4,7 +4,7 @@
 using System;
 using System.Globalization;
 using Avalonia.Data.Converters;
-using CMiX.Core;
+using CMiX.Foundation;
 using CMiX.Studio.Avalonia.Tree.Nodes;
 
 namespace CMiX.Studio.Avalonia.Tree.Kinds;

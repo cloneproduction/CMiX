@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 using System.Reflection;
+using CMiX.Foundation;
 
 namespace CMiX.Core.Tests.Support;
 
@@ -51,7 +52,7 @@ internal static class CoreNames
         return fullName is not null && (fullName == name || WithoutArity(fullName) == name);
     }
 
-    private static IEnumerable<Type> CoreTypes() => typeof(IControl).Assembly.GetTypes();
+    private static IEnumerable<Type> CoreTypes() => CoreAssemblies.Types();
 
     private static HashSet<string> CollectTypeNames()
     {

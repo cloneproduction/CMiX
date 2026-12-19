@@ -4,10 +4,10 @@
 using System;
 using CMiX.Core.Assets;
 using CMiX.Core.Compositing;
-using CMiX.Core.Networking;
 using CMiX.Core.Prefabs;
 using CMiX.Core.Prefabs.Managers;
-using CMiX.Core.Undo;
+using CMiX.Foundation.Networking;
+using CMiX.Foundation.Undo;
 using CMiX.Studio.Avalonia.Shell.Editing;
 using CMiX.Studio.Avalonia.Shell.Logs;
 using CMiX.Studio.Avalonia.Shell.Networking;

@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 using System.Reflection;
-using CMiX.Core.Undo;
+using CMiX.Foundation.Undo;
 
 namespace CMiX.Studio.Avalonia.Tests.Support;
 

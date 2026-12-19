@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 using CMiX.Core.Tests.Support;
-using CMiX.Core.Undo;
+using CMiX.Foundation.Undo;
 using Xunit;
 using FakeControl = CMiX.Core.Tests.Support.FakeItemList.FakeControl;
 

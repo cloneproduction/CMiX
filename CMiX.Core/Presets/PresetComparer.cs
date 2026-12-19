@@ -8,6 +8,7 @@ using CMiX.Core.Factories;
 using CMiX.Core.Persistence;
 using CMiX.Core.Prefabs.Managers;
 using CMiX.Core.Texturing;
+using CMiX.Foundation;
 
 namespace CMiX.Core.Presets;
 

@@ -40,14 +40,14 @@ public class TransactionRuleTests
     // no longer matches anything.
     private static readonly (string File, string Text, string Reason)[] Allowed =
     [
-        ("CMiX.Core/Undo/TransactionManager.cs", "return new Transaction(hold, _undoManager.Capture", "The transaction is the owner of the capture."),
-        ("CMiX.Core/Undo/TransactionManager.cs", "using (_messenger.Hold()) _undoManager.Undo", "Undo is one message."),
-        ("CMiX.Core/Undo/TransactionManager.cs", "using (_messenger.Hold()) _undoManager.Redo", "Redo is one message."),
-        ("CMiX.Core/Undo/TransactionManager.cs", "using (_messenger.Hold()) _undoManager.RecordAsOneStep", "The step is one message."),
-        ("CMiX.Core/Undo/TransactionManager.cs", ".Hold", "The transaction is the owner of the hold."),
+        ("CMiX.Foundation/Undo/TransactionManager.cs", "return new Transaction(hold, _undoManager.Capture", "The transaction is the owner of the capture."),
+        ("CMiX.Foundation/Undo/TransactionManager.cs", "using (_messenger.Hold()) _undoManager.Undo", "Undo is one message."),
+        ("CMiX.Foundation/Undo/TransactionManager.cs", "using (_messenger.Hold()) _undoManager.Redo", "Redo is one message."),
+        ("CMiX.Foundation/Undo/TransactionManager.cs", "using (_messenger.Hold()) _undoManager.RecordAsOneStep", "The step is one message."),
+        ("CMiX.Foundation/Undo/TransactionManager.cs", ".Hold", "The transaction is the owner of the hold."),
         ("CMiX.Studio.Avalonia/Shell/Windows/Main.cs", "public StrokeUndoScope BeginStrokeCapture() => new(_undoManager.Capture", "A stroke sends each write at once, and the undo step comes at the end."),
         ("CMiX.Studio.Avalonia/Shell/Windows/Main.cs", "public IDisposable BeginUndoCapture() => _undoManager.Capture", "A test uses it."),
-        ("CMiX.Core/Undo/UndoManager.cs", "Enter(ChangeOrigin.History)", "Undo, redo and revert send messages and record no step."),
+        ("CMiX.Foundation/Undo/UndoManager.cs", "Enter(ChangeOrigin.History)", "Undo, redo and revert send messages and record no step."),
         ("CMiX.Core/Networking/ProjectSyncTarget.cs", "Enter(ChangeOrigin.Peer)", "A message of a peer is not sent back and records no step."),
         ("CMiX.Core/Networking/ProjectSyncTarget.cs", "Enter(ChangeOrigin.Load)", "A snapshot replaces the project."),
         ("CMiX.Core/Prefabs/Managers/PrefabManager.cs", "Enter(ChangeOrigin.Load)", "The name of a copy is part of the copy, and a removed item ends with its list."),
@@ -212,7 +212,7 @@ public class TransactionRuleTests
     [InlineData("UndoCommand = new RelayCommand(transactions.Undo, () => undoManager.CanUndo);")]
     [InlineData("_undoManager.Clear();")]
     [InlineData("command.Undo();")]
-    [InlineData("using CMiX.Core.Undo;")]
+    [InlineData("using CMiX.Foundation.Undo;")]
     [InlineData("e.Pointer.Capture(_undoManager);")]
     [InlineData("// _undoManager.Capture()")]
     [InlineData("/* _undoManager\n.Capture() */")]

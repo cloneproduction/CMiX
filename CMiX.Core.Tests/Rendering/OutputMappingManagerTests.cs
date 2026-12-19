@@ -1,10 +1,10 @@
-﻿using CMiX.Core.BaseControls;
-using CMiX.Core.Compositing;
-using CMiX.Core.Networking.Messages;
+﻿using CMiX.Core.Compositing;
 using CMiX.Core.Persistence;
 using CMiX.Core.Rendering;
 using CMiX.Core.Tests.Support;
-using CMiX.Core.Undo;
+using CMiX.Foundation.BaseControls;
+using CMiX.Foundation.Networking.Messages;
+using CMiX.Foundation.Undo;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 

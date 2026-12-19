@@ -8,7 +8,7 @@ using System.Linq;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Media;
-using CMiX.Core.BaseControls;
+using CMiX.Foundation.BaseControls;
 using CMiX.Studio.Avalonia.Shell.Editing;
 using CMiX.UI.Controls.Curves;
 using CMiX.UI.Controls.Graphs;

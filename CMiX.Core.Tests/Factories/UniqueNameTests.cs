@@ -1,4 +1,3 @@
-using CMiX.Core.BaseControls;
 using CMiX.Core.Compositing;
 using CMiX.Core.Entities;
 using CMiX.Core.Factories;
@@ -7,6 +6,8 @@ using CMiX.Core.Prefabs;
 using CMiX.Core.Prefabs.Managers;
 using CMiX.Core.Tests.Support;
 using CMiX.Core.Texturing.Sources;
+using CMiX.Foundation;
+using CMiX.Foundation.BaseControls;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 

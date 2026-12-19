@@ -4,9 +4,10 @@
 using CMiX.Core.Compositing;
 using CMiX.Core.Factories;
 using CMiX.Core.Modulation.Modulators;
-using CMiX.Core.Networking.Messages;
 using CMiX.Core.Tests.Support;
 using CMiX.Core.Texturing.Filters;
+using CMiX.Foundation.Factories;
+using CMiX.Foundation.Networking.Messages;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 

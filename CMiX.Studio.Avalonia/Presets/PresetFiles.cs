@@ -6,10 +6,10 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Text.Json;
-using CMiX.Core;
 using CMiX.Core.Persistence;
 using CMiX.Core.Presets;
 using CMiX.Core.Texturing;
+using CMiX.Foundation;
 
 namespace CMiX.Studio.Avalonia.Presets;
 

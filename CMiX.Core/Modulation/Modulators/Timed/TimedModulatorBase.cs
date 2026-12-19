@@ -2,10 +2,10 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 using System.Windows.Input;
-using CMiX.Core.BaseControls;
-using CMiX.Core.Factories;
 using CMiX.Core.Tempo;
-using CMiX.Core.Undo;
+using CMiX.Foundation.BaseControls;
+using CMiX.Foundation.Factories;
+using CMiX.Foundation.Undo;
 using CommunityToolkit.Mvvm.Input;
 
 namespace CMiX.Core.Modulation.Modulators;

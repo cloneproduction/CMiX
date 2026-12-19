@@ -1,11 +1,11 @@
 // SPDX-FileCopyrightText: 2017-2026 CloneProduction Shanghai Company Limited and CMiX contributors
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
-using CMiX.Core.Networking;
-using CMiX.Core.Networking.Messages;
-using CMiX.Core.Networking.Status;
-using CMiX.Core.Networking.Workers;
 using CMiX.Core.Tests.Support;
+using CMiX.Foundation.Networking;
+using CMiX.Foundation.Networking.Messages;
+using CMiX.Foundation.Networking.Status;
+using CMiX.Foundation.Networking.Workers;
 using Xunit;
 using static CMiX.Core.Tests.Support.SyncWaits;
 

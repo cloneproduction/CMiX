@@ -1,6 +1,8 @@
 // SPDX-FileCopyrightText: 2017-2026 CloneProduction Shanghai Company Limited and CMiX contributors
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
+using CMiX.Core.Tests.Support;
+using CMiX.Foundation;
 using Xunit;
 
 namespace CMiX.Core.Tests;
@@ -16,7 +18,7 @@ public class ModelNamesTests
     };
 
     private static IEnumerable<(Type Control, Type Model)> Pairs() =>
-        typeof(IControl).Assembly.GetTypes()
+        CoreAssemblies.Types()
             .Where(type => !type.IsAbstract && !type.IsGenericType && typeof(IControl).IsAssignableFrom(type))
             .Select(type => (type, type.Assembly.GetType(type.FullName + "Model")))
             .Where(pair => pair.Item2 is not null);

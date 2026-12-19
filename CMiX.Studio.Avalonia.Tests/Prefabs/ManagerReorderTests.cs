@@ -1,7 +1,7 @@
-﻿using CMiX.Core;
-using CMiX.Core.Factories;
+﻿using CMiX.Core.Factories;
 using CMiX.Core.Prefabs.Managers;
 using CMiX.Core.Texturing.Sources;
+using CMiX.Foundation;
 using CMiX.Studio.Avalonia.Prefabs;
 using CMiX.Studio.Avalonia.Tests.Support;
 using Microsoft.Extensions.DependencyInjection;

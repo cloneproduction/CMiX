@@ -2,6 +2,8 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 using CMiX.Core.Persistence;
+using CMiX.Core.Tests.Support;
+using CMiX.Foundation;
 using Xunit;
 
 namespace CMiX.Core.Tests.Persistence;
@@ -10,7 +12,7 @@ public class ControlModelJsonConverterTests
 {
     private static bool IsModelOfToday(string name)
     {
-        var type = typeof(IControlModel).Assembly.GetType(name);
+        var type = CoreAssemblies.Find(name);
         return type is not null && !type.IsAbstract && typeof(IControlModel).IsAssignableFrom(type);
     }
 

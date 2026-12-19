@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 using System.Collections.ObjectModel;
+using CMiX.Foundation;
 using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace CMiX.Core.Prefabs.Managers;

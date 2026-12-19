@@ -2,8 +2,9 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 using System.Collections.Concurrent;
-using CMiX.Core.Networking;
-using CMiX.Core.Networking.Messages;
+using CMiX.Foundation;
+using CMiX.Foundation.Networking;
+using CMiX.Foundation.Networking.Messages;
 
 namespace CMiX.Core.Tests.Support;
 

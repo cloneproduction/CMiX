@@ -4,8 +4,8 @@
 using System.Runtime.CompilerServices;
 using System.Text.Json;
 using System.Text.Json.Serialization;
-using CMiX.Core.BaseControls;
 using CMiX.Core.Modulation;
+using CMiX.Foundation.BaseControls;
 
 namespace CMiX.Core.Persistence;
 

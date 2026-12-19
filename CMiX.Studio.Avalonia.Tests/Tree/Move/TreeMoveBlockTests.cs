@@ -2,12 +2,12 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 using Avalonia.Headless.XUnit;
-using CMiX.Core;
 using CMiX.Core.Entities;
-using CMiX.Core.Networking.Messages;
 using CMiX.Core.Prefabs;
 using CMiX.Core.Rendering.Lights;
 using CMiX.Core.Tests.Support;
+using CMiX.Foundation;
+using CMiX.Foundation.Networking.Messages;
 using CMiX.Studio.Avalonia.Shell.Logs;
 using CMiX.Studio.Avalonia.Tests.Support;
 using CMiX.Studio.Avalonia.Tree.Drop;

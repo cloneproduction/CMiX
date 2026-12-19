@@ -1,0 +1,196 @@
+﻿// SPDX-FileCopyrightText: 2017-2026 CloneProduction Shanghai Company Limited and CMiX contributors
+// SPDX-License-Identifier: LGPL-3.0-or-later
+
+namespace CMiX.Foundation.Undo;
+
+public class UndoManager
+{
+    public const int MaxSteps = 128;
+
+    private readonly TimeProvider _time;
+    private readonly ChangeOrigins _origins;
+    // Two value steps of one control inside this window become one step.
+    private readonly long _mergeWindowTicks;
+
+    // A linked list: the cap drops the oldest step at the head, and the newest step is at the tail.
+    private readonly LinkedList<IUndoCommand> _undoStack = new();
+    private readonly Stack<IUndoCommand> _redoStack = new();
+    private readonly DepthScope _suspension = new();
+    private readonly List<IUndoCommand> _captured = [];
+    private readonly Stack<int> _captureStarts = new();
+
+    public bool IsApplying => _origins.Current == ChangeOrigin.History;
+    public bool CanUndo => _undoStack.Count > 0;
+    public bool CanRedo => _redoStack.Count > 0;
+    public int StepCount => _undoStack.Count;
+    public int RedoStepCount => _redoStack.Count;
+
+    public UndoManager(TimeProvider time, ChangeOrigins origins)
+    {
+        _time = time;
+        _origins = origins;
+        _mergeWindowTicks = time.TimestampFrequency / 2;
+    }
+
+    // Fires once after each public operation that changes the undo or the redo stack.
+    public event Action Changed;
+
+    public DepthScope Suspend() => _suspension.Enter();
+
+    public CaptureScope Capture()
+    {
+        BeginCapture();
+        return new CaptureScope(this, _captureStarts.Count);
+    }
+
+    // Runs the action as one step of the control. The value steps inside the action are not recorded.
+    public void RecordAsOneStep(IControl control, Action action)
+    {
+        var before = control.ToModel();
+        using (Suspend())
+            action();
+        Push(new ValueChangedUndoCommand(control, before, control.ToModel()));
+    }
+
+    public void Push(IUndoCommand command)
+    {
+        if (!IsRecording) { DropCommand(command); return; }
+        if (_captureStarts.Count > 0) { _captured.Add(command); return; }
+        if (command is ValueChangedUndoCommand step)
+            MergeIntoTop(step);
+        AddStep(command);
+    }
+
+    private bool IsRecording => _origins.RecordsUndo && !_suspension.IsEntered;
+
+    // Two value steps of one control inside the merge window are one step: the older step leaves the stack and gives its Before to the new one.
+    private void MergeIntoTop(ValueChangedUndoCommand step)
+    {
+        var now = _time.GetTimestamp();
+        if (_undoStack.Last?.Value is ValueChangedUndoCommand top && top.ControlID == step.ControlID && now - top.PushedAt < _mergeWindowTicks)
+        {
+            step.MergeBefore(top.Before);
+            _undoStack.RemoveLast();
+        }
+        step.PushedAt = now;
+    }
+
+    private void AddStep(IUndoCommand command)
+    {
+        _undoStack.AddLast(command);
+        DropRedoStack();
+        TrimStack();
+        RaiseChanged();
+    }
+
+    // Nestable: only the outermost capture scope pushes the captured commands as one step.
+    private void BeginCapture() => _captureStarts.Push(_captured.Count);
+
+    internal void EndCaptureAt(int depth)
+    {
+        if (!TryCloseScope(depth, out _))
+            return;
+        if (_captureStarts.Count > 0)
+            return;
+        var commands = _captured.ToList();
+        _captured.Clear();
+        if (commands.Count == 0)
+            return;
+        Push(commands.Count == 1 ? commands[0] : new CompositeUndoCommand(commands));
+    }
+
+    // Closes the scope of this depth and every inner scope that is still open. False when the scope is already closed.
+    private bool TryCloseScope(int depth, out int start)
+    {
+        start = 0;
+        if (_captureStarts.Count == 0 || _captureStarts.Count < depth)
+            return false;
+        while (_captureStarts.Count >= depth)
+            start = _captureStarts.Pop();
+        return true;
+    }
+
+    internal void RevertCaptureAt(int depth)
+    {
+        if (!TryCloseScope(depth, out var start))
+            return;
+        var reverted = _captured.GetRange(start, _captured.Count - start);
+        _captured.RemoveRange(start, reverted.Count);
+
+        using (_origins.Enter(ChangeOrigin.History))
+        {
+            for (var i = reverted.Count - 1; i >= 0; i--)
+                reverted[i].Undo();
+        }
+
+        foreach (var command in reverted)
+            DropCommand(command);
+    }
+
+    public void Undo()
+    {
+        if (_captureStarts.Count > 0)
+            return;
+        if (!CanUndo)
+            return;
+        var command = _undoStack.Last.Value;
+        _undoStack.RemoveLast();
+
+        using (_origins.Enter(ChangeOrigin.History))
+            command.Undo();
+
+        _redoStack.Push(command);
+        RaiseChanged();
+    }
+
+    public void Redo()
+    {
+        if (_captureStarts.Count > 0)
+            return;
+        if (!CanRedo)
+            return;
+        var command = _redoStack.Pop();
+
+        using (_origins.Enter(ChangeOrigin.History))
+            command.Execute();
+
+        _undoStack.AddLast(command);
+        RaiseChanged();
+    }
+
+    public void Clear()
+    {
+        foreach (var command in _undoStack)
+            DropCommand(command);
+        _undoStack.Clear();
+        DropRedoStack();
+        RaiseChanged();
+    }
+
+    private void RaiseChanged() => Changed?.Invoke();
+
+    private void TrimStack()
+    {
+        while (_undoStack.Count > MaxSteps)
+        {
+            DropCommand(_undoStack.First.Value);
+            _undoStack.RemoveFirst();
+        }
+    }
+
+    private void DropRedoStack()
+    {
+        foreach (var command in _redoStack)
+            DropCommand(command);
+        _redoStack.Clear();
+    }
+
+    // A dropped step is permanent: it releases the control it owns, and the teardown records nothing.
+    private void DropCommand(IUndoCommand command)
+    {
+        if (command is not IDisposable disposable)
+            return;
+        using (Suspend())
+            disposable.Dispose();
+    }
+}

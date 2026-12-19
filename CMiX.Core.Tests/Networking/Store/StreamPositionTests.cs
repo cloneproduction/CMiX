@@ -1,4 +1,4 @@
-using CMiX.Core.Networking.Store;
+using CMiX.Foundation.Networking.Store;
 using Xunit;
 
 namespace CMiX.Core.Tests.Networking.Store;

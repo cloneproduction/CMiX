@@ -2,12 +2,12 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using System.Text;
 using System.Threading.Tasks;
-using CMiX.Core.Networking;
-using CMiX.Core.Networking.Store;
 using CMiX.Core.Tests.Support;
+using CMiX.Foundation.Networking;
+using CMiX.Foundation.Networking.Store;
 using StackExchange.Redis;
 using Xunit;
-using StreamPosition = CMiX.Core.Networking.Store.StreamPosition;
+using StreamPosition = CMiX.Foundation.Networking.Store.StreamPosition;
 
 namespace CMiX.Core.Tests.Networking.Store;
 

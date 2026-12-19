@@ -1,6 +1,6 @@
 using System.Collections;
 using System.Reflection;
-using CMiX.Core.BaseControls;
+using CMiX.Foundation.BaseControls;
 
 namespace CMiX.Core.Tests.Support;
 
@@ -56,7 +56,7 @@ internal static class ValueWalker
             return;
         }
 
-        if (t.Namespace is null || !t.Namespace.StartsWith("CMiX.Core"))
+        if (!CoreAssemblies.HasCoreNamespace(t))
             return;
         if (SkippedSuffixes.Any(s => t.Name.EndsWith(s)))
             return;

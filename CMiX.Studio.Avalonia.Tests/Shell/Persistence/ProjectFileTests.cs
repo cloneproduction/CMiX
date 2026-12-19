@@ -3,13 +3,13 @@
 
 using Avalonia.Headless.XUnit;
 using Avalonia.Threading;
-using CMiX.Core;
 using CMiX.Core.Compositing;
-using CMiX.Core.Networking;
-using CMiX.Core.Networking.Messages;
-using CMiX.Core.Networking.Status;
-using CMiX.Core.Networking.Store;
 using CMiX.Core.Tests.Support;
+using CMiX.Foundation;
+using CMiX.Foundation.Networking;
+using CMiX.Foundation.Networking.Messages;
+using CMiX.Foundation.Networking.Status;
+using CMiX.Foundation.Networking.Store;
 using CMiX.Studio.Avalonia.Shell.Logs;
 using CMiX.Studio.Avalonia.Shell.Windows;
 using CMiX.Studio.Avalonia.Tests.Support;

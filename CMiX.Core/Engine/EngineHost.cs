@@ -2,7 +2,8 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 using CMiX.Core.DependencyInjection;
-using CMiX.Core.Networking;
+using CMiX.Foundation;
+using CMiX.Foundation.Networking;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace CMiX.Core.Engine;

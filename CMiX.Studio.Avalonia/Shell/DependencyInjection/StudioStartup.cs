@@ -4,10 +4,10 @@
 using System;
 using Avalonia.Controls;
 using Avalonia.Threading;
-using CMiX.Core;
-using CMiX.Core.Networking;
-using CMiX.Core.Networking.Credentials;
-using CMiX.Core.Networking.Messages;
+using CMiX.Foundation;
+using CMiX.Foundation.Networking;
+using CMiX.Foundation.Networking.Credentials;
+using CMiX.Foundation.Networking.Messages;
 using CMiX.Studio.Avalonia.Shell.Logs;
 using CMiX.Studio.Avalonia.Shell.Persistence;
 using CMiX.Studio.Avalonia.Shell.Settings;

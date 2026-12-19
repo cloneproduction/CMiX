@@ -7,6 +7,7 @@ using CMiX.Core.Modulation.Modulators;
 using CMiX.Core.Persistence;
 using CMiX.Core.Tempo;
 using CMiX.Core.Tests.Support;
+using CMiX.Foundation;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 

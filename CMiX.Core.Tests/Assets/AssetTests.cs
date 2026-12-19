@@ -2,8 +2,8 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 using CMiX.Core.Assets;
-using CMiX.Core.BaseControls;
 using CMiX.Core.Tests.Support;
+using CMiX.Foundation.BaseControls;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 

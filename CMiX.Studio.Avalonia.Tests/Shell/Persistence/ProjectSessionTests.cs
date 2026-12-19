@@ -1,9 +1,9 @@
 using Avalonia.Headless.XUnit;
 using CMiX.Core.Compositing;
-using CMiX.Core.Networking.Messages;
 using CMiX.Core.Tests.Support;
 using CMiX.Core.Texturing.Sources;
-using CMiX.Core.Undo;
+using CMiX.Foundation.Networking.Messages;
+using CMiX.Foundation.Undo;
 using CMiX.Studio.Avalonia.Shell.Persistence;
 using CMiX.Studio.Avalonia.Shell.Windows;
 using CMiX.Studio.Avalonia.Tests.Support;

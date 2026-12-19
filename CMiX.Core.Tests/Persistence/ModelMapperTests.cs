@@ -6,13 +6,14 @@ using CMiX.Core.Factories;
 using CMiX.Core.Modulation;
 using CMiX.Core.Modulation.Modifiers;
 using CMiX.Core.Modulation.Modulators;
-using CMiX.Core.Persistence;
-using CMiX.Core.Prefabs;
 using CMiX.Core.Prefabs.Managers;
 using CMiX.Core.Presets;
 using CMiX.Core.Tests.Support;
 using CMiX.Core.Texturing.Filters;
 using CMiX.Core.Transformation;
+using CMiX.Foundation;
+using CMiX.Foundation.Persistence;
+using CMiX.Foundation.Prefabs;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 
@@ -47,12 +48,11 @@ public class ModelMapperTests
     [Fact]
     public void Id_OfEveryModel_IsOnTheModelsOfTheItemsOnly()
     {
-        var assembly = typeof(IItemModel).Assembly;
-        var withId = assembly.GetTypes()
+        var withId = CoreAssemblies.Types()
             .Where(type => type.IsClass && !type.IsAbstract && typeof(IControlModel).IsAssignableFrom(type))
             .Where(type => type.GetProperty(nameof(IItemModel.ID)) is not null);
         var ofItems = ProjectWithEveryItem.ItemTypes.Append(typeof(Project))
-            .Select(type => assembly.GetType(type.FullName + "Model"));
+            .Select(type => type.Assembly.GetType(type.FullName + "Model"));
 
         Assert.All(ofItems, type => Assert.True(typeof(IItemModel).IsAssignableFrom(type), $"{type} has no ID."));
         Assert.All(withId, type => Assert.True(typeof(IItemModel).IsAssignableFrom(type), $"{type} has an ID."));
@@ -162,10 +162,9 @@ public class ModelMapperTests
 
     private static IEnumerable<ModelMap> MapsOfCore()
     {
-        var assembly = typeof(IControl).Assembly;
-        return assembly.GetTypes()
+        return CoreAssemblies.Types()
             .Where(type => !type.IsAbstract && !type.IsGenericType && typeof(IControl).IsAssignableFrom(type))
-            .Select(type => (Control: type, Model: assembly.GetType(type.FullName + "Model")))
+            .Select(type => (Control: type, Model: type.Assembly.GetType(type.FullName + "Model")))
             .Where(pair => pair.Model is not null)
             .Select(pair => new ModelMap(pair.Control, pair.Model));
     }

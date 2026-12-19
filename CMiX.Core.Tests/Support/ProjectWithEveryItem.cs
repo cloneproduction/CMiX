@@ -13,6 +13,7 @@ using CMiX.Core.Rendering.Lights;
 using CMiX.Core.Texturing;
 using CMiX.Core.Texturing.Filters;
 using CMiX.Core.Texturing.Sources;
+using CMiX.Foundation;
 
 namespace CMiX.Core.Tests.Support;
 
@@ -112,7 +113,7 @@ internal static class ProjectWithEveryItem
     }
 
     private static IEnumerable<Type> TypesOf<T>() =>
-        typeof(IControl).Assembly.GetTypes()
+        CoreAssemblies.Types()
             .Where(type => type.IsClass && !type.IsAbstract && typeof(T).IsAssignableFrom(type))
             .OrderBy(type => type.FullName, StringComparer.Ordinal);
 }

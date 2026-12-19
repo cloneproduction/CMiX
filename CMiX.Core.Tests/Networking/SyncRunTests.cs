@@ -5,7 +5,7 @@ using System;
 using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
-using CMiX.Core.Networking;
+using CMiX.Foundation.Networking;
 using Xunit;
 
 namespace CMiX.Core.Tests.Networking;

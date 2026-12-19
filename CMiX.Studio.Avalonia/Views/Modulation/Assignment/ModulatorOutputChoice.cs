@@ -5,9 +5,9 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Windows.Input;
-using CMiX.Core;
 using CMiX.Core.Modulation;
 using CMiX.Core.Modulation.Modulators;
+using CMiX.Foundation;
 using CommunityToolkit.Mvvm.Input;
 
 namespace CMiX.Studio.Avalonia.Views.Modulation;

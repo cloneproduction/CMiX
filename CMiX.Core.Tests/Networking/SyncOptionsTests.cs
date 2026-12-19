@@ -1,5 +1,5 @@
-using CMiX.Core.Networking;
 using CMiX.Core.Tests.Support;
+using CMiX.Foundation.Networking;
 using Xunit;
 
 namespace CMiX.Core.Tests.Networking;

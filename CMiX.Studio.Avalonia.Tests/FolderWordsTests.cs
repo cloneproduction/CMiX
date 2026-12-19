@@ -14,6 +14,8 @@ public class FolderWordsTests
 {
     private const string Studio = "CMiX.Studio.Avalonia";
     private const string Views = "CMiX.Studio.Avalonia/Views";
+    private const string Core = "CMiX.Core";
+    private const string Foundation = "CMiX.Foundation";
 
     // The words that only the Studio has.
     private static readonly (string Folder, string Reason)[] Exceptions =
@@ -58,8 +60,17 @@ public class FolderWordsTests
             .Select(parts => parts[0])
             .ToHashSet();
 
+    // The folders of CMiX.Core include the folders of CMiX.Foundation, the base of Core.
+    private static HashSet<string> FoldersOfCode(string code)
+    {
+        if (code == Core)
+            return FoldersOf(Core).Union(FoldersOf(Foundation)).ToHashSet();
+
+        return FoldersOf(code);
+    }
+
     private static HashSet<string> WordsOfCoreAndUi() =>
-        FoldersOf("CMiX.Core").Union(FoldersOf("CMiX.UI").Except(KindsOfClass)).ToHashSet();
+        FoldersOfCode(Core).Union(FoldersOf("CMiX.UI").Except(KindsOfClass)).ToHashSet();
 
     private static List<string> OtherFolders(string parent, IEnumerable<string> words) =>
         FoldersOf(parent).Except(words).Select(folder => $"{parent}/{folder}").ToList();
@@ -110,7 +121,7 @@ public class FolderWordsTests
     }
 
     [Theory]
-    [InlineData("CMiX.Core.Tests", "CMiX.Core")]
+    [InlineData("CMiX.Core.Tests", Core)]
     [InlineData("CMiX.UI.Tests", "CMiX.UI")]
     [InlineData("CMiX.Studio.Avalonia.Tests", Studio)]
     [InlineData("CMiX.Studio.Avalonia.Tests/Views", Views)]
@@ -118,7 +129,7 @@ public class FolderWordsTests
     [InlineData("CMiX.Studio.Avalonia.Tests/Views/Shell", Views + "/Shell")]
     public void Folders_OfTheTests_AreTheFoldersOfTheCode(string tests, string code)
     {
-        var wrong = OtherFolders(tests, FoldersOf(code).Union(TestFolders.Select(exception => exception.Folder)));
+        var wrong = OtherFolders(tests, FoldersOfCode(code).Union(TestFolders.Select(exception => exception.Folder)));
 
         Assert.True(FoldersOf(tests).Count > 1, "Too few folders were found. The scan is broken.");
         Assert.True(wrong.Count == 0, Lines("Give each folder of tests the name of the folder of the code:", wrong));

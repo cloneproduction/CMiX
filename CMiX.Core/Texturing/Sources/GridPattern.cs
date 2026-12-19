@@ -2,9 +2,9 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 using System.ComponentModel;
-using CMiX.Core.BaseControls;
-using CMiX.Core.Factories;
 using CMiX.Core.Modulation;
+using CMiX.Foundation.BaseControls;
+using CMiX.Foundation.Factories;
 using CMiX.Shaders;
 
 namespace CMiX.Core.Texturing.Sources;

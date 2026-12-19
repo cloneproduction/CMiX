@@ -3,9 +3,10 @@
 
 using System.Text.Json;
 using CMiX.Core.Compositing;
-using CMiX.Core.Networking.Messages;
 using CMiX.Core.Persistence;
 using CMiX.Core.Tests.Support;
+using CMiX.Foundation;
+using CMiX.Foundation.Networking.Messages;
 using Microsoft.Extensions.DependencyInjection;
 using VL.Serialization.MessagePack;
 using Xunit;

@@ -32,7 +32,7 @@ public class FolderTests
         SourceTree.CSharpFiles()
             .Where(file => FileNamespace.Of(file) != "")
             .Select(file => SourceTree.Relative(file).Replace('\\', '/'))
-            .Where(file => !file.StartsWith("CMiX.Core/", StringComparison.Ordinal))
+            .Where(file => !file.StartsWith("CMiX.Core/", StringComparison.Ordinal) && !file.StartsWith("CMiX.Foundation/", StringComparison.Ordinal))
             .ToList();
 
     private static string NamespaceOf(string file) => FileNamespace.Of(Path.Combine(SourceTree.Root(), file));

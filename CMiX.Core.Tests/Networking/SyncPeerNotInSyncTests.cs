@@ -3,13 +3,13 @@
 
 using System.Collections.Concurrent;
 using CMiX.Core.Compositing;
-using CMiX.Core.Networking;
-using CMiX.Core.Networking.Messages;
-using CMiX.Core.Networking.Status;
-using CMiX.Core.Networking.Store;
 using CMiX.Core.Persistence;
 using CMiX.Core.Tests.Support;
-using CMiX.Core.Undo;
+using CMiX.Foundation.Networking;
+using CMiX.Foundation.Networking.Messages;
+using CMiX.Foundation.Networking.Status;
+using CMiX.Foundation.Networking.Store;
+using CMiX.Foundation.Undo;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 using static CMiX.Core.Tests.Support.SyncWaits;

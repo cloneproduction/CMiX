@@ -3,6 +3,7 @@
 
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using CMiX.Foundation;
 
 namespace CMiX.Core.Persistence;
 
@@ -50,6 +51,13 @@ public class ControlModelJsonConverter : JsonConverter<IControlModel>
         ["CMiX.Core.Modulation.Modulators.BeatRandomModulatorModel"] = "CMiX.Core.Modulation.Modulators.RandomModulatorModel",
         ["CMiX.Core.Modulation.Modulators.BeatStepModulatorModel"] = "CMiX.Core.Modulation.Modulators.StepModulatorModel",
         ["CMiX.Core.BaseControls.AssetSelectorModel"] = "CMiX.Core.Assets.AssetSelectorModel",
+        ["CMiX.Core.BaseControls.ButtonModel"] = "CMiX.Foundation.BaseControls.ButtonModel",
+        ["CMiX.Core.BaseControls.DirectionXYZModel"] = "CMiX.Foundation.BaseControls.DirectionXYZModel",
+        ["CMiX.Core.BaseControls.FloatRangeModel"] = "CMiX.Foundation.BaseControls.FloatRangeModel",
+        ["CMiX.Core.BaseControls.GenericValueModel`1"] = "CMiX.Foundation.BaseControls.GenericValueModel`1",
+        ["CMiX.Core.BaseControls.Integer2Model"] = "CMiX.Foundation.BaseControls.Integer2Model",
+        ["CMiX.Core.BaseControls.Vector2Model"] = "CMiX.Foundation.BaseControls.Vector2Model",
+        ["CMiX.Core.BaseControls.Vector3Model"] = "CMiX.Foundation.BaseControls.Vector3Model",
     };
 
     public override IControlModel Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)

@@ -2,7 +2,9 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 using CMiX.Core.Prefabs.Managers;
-using CMiX.Core.Undo;
+using CMiX.Foundation;
+using CMiX.Foundation.Prefabs;
+using CMiX.Foundation.Undo;
 
 namespace CMiX.Core.Tests.Support;
 

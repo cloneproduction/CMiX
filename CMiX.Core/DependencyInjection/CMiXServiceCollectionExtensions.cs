@@ -2,20 +2,23 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 using CMiX.Core.Assets;
-using CMiX.Core.BaseControls;
 using CMiX.Core.Compositing;
 using CMiX.Core.Engine;
 using CMiX.Core.Factories;
 using CMiX.Core.Modulation;
 using CMiX.Core.Networking;
-using CMiX.Core.Networking.Messages;
-using CMiX.Core.Networking.Store;
 using CMiX.Core.Prefabs;
 using CMiX.Core.Prefabs.Managers;
 using CMiX.Core.Presets;
 using CMiX.Core.Rendering;
 using CMiX.Core.Tempo;
-using CMiX.Core.Undo;
+using CMiX.Foundation;
+using CMiX.Foundation.BaseControls;
+using CMiX.Foundation.Factories;
+using CMiX.Foundation.Networking;
+using CMiX.Foundation.Networking.Messages;
+using CMiX.Foundation.Networking.Store;
+using CMiX.Foundation.Undo;
 using Microsoft.Extensions.DependencyInjection;
 using Scrutor;
 
@@ -67,7 +70,7 @@ public static class CMiXServiceCollectionExtensions
 
         // The scan is last, so it skips each type that has a registration above.
         services.Scan(selector => selector
-                .FromAssemblyOf<IControl>()
+                .FromAssemblies(typeof(IControl).Assembly, typeof(Project).Assembly)
                 .AddClasses(classes => classes.AssignableTo<IControl>())
                 .UsingRegistrationStrategy(RegistrationStrategy.Skip)
                 .AsSelf()

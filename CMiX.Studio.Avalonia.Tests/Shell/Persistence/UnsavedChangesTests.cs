@@ -48,7 +48,7 @@ public class UnsavedChangesTests : IDisposable
         var (provider, _, viewModel) = windows.ShowMainWindow();
         viewModel.Project.CompositionManager.AddItem(typeof(Composition));
 
-        provider.GetRequiredService<CMiX.Core.Undo.UndoManager>().Undo();
+        provider.GetRequiredService<CMiX.Foundation.Undo.UndoManager>().Undo();
 
         Assert.False(provider.GetRequiredService<UnsavedChanges>().HasChanges);
     }

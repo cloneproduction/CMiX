@@ -4,8 +4,8 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using CMiX.Core;
 using CMiX.Core.Prefabs.Managers;
+using CMiX.Foundation;
 using CMiX.Studio.Avalonia.Tree.Nodes;
 
 namespace CMiX.Studio.Avalonia.Tree.Entries;

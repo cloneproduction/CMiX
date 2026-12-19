@@ -4,7 +4,7 @@
 using System;
 using System.ComponentModel;
 using Avalonia.Controls;
-using CMiX.Core.Networking;
+using CMiX.Foundation.Networking;
 using CMiX.Studio.Avalonia.Shell.Networking;
 
 namespace CMiX.Studio.Avalonia.Views.Shell.Networking;

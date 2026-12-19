@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 using System.Text.Json.Serialization;
-using CMiX.Core.BaseControls;
+using CMiX.Foundation.BaseControls;
 
 namespace CMiX.Core.Modulation.Modulators;
 

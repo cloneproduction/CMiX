@@ -1,6 +1,7 @@
 using System.Collections.ObjectModel;
 using System.Collections.Specialized;
 using CMiX.Core.Prefabs;
+using CMiX.Foundation;
 using Xunit;
 
 namespace CMiX.Core.Tests.Prefabs;
