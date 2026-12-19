@@ -10,7 +10,7 @@ using CMiX.Core.Factories;
 using CMiX.Core.Text;
 using CMiX.Core.Texturing.Sources;
 using CMiX.Studio.Avalonia.Tests.Support;
-using CMiX.Studio.Avalonia.Themes;
+using CMiX.Studio.Avalonia.Shell.Themes;
 using CMiX.UI.Controls.Toggles;
 using CMiX.UI.Positioning;
 using Microsoft.Extensions.DependencyInjection;

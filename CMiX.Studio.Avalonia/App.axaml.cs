@@ -12,7 +12,7 @@ using CMiX.Studio.Avalonia.Shell.Editing;
 using CMiX.Studio.Avalonia.Shell.Persistence;
 using CMiX.Studio.Avalonia.Shell.Settings;
 using CMiX.Studio.Avalonia.Shell.Settings.Shortcuts;
-using CMiX.Studio.Avalonia.Themes;
+using CMiX.Studio.Avalonia.Shell.Themes;
 using CMiX.UI;
 using CMiX.UI.Values;
 using Microsoft.Extensions.DependencyInjection;

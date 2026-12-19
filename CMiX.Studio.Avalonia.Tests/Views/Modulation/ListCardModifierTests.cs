@@ -21,7 +21,7 @@ using CMiX.Core.Undo;
 using CMiX.Studio.Avalonia.Prefabs;
 using CMiX.Studio.Avalonia.Shell.Settings.Shortcuts;
 using CMiX.Studio.Avalonia.Tests.Support;
-using CMiX.Studio.Avalonia.Themes;
+using CMiX.Studio.Avalonia.Shell.Themes;
 using CMiX.Studio.Avalonia.Tree.Add;
 using CMiX.Studio.Avalonia.Tree.Kinds;
 using CMiX.Studio.Avalonia.Tree.Nodes;

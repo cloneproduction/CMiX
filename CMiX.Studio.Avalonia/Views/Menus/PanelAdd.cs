@@ -10,7 +10,7 @@ using Avalonia.Controls.Primitives;
 using Avalonia.Input;
 using Avalonia.Styling;
 using Avalonia.Threading;
-using CMiX.Studio.Avalonia.Themes;
+using CMiX.Studio.Avalonia.Shell.Themes;
 using CMiX.Studio.Avalonia.Tree.Add;
 using CMiX.Studio.Avalonia.Tree.Kinds;
 using CMiX.Studio.Avalonia.Views.Tree;

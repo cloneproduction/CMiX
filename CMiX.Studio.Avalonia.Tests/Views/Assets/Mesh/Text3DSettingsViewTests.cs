@@ -8,7 +8,7 @@ using Avalonia.VisualTree;
 using CMiX.Core.Assets.Mesh;
 using CMiX.Core.Factories;
 using CMiX.Studio.Avalonia.Tests.Support;
-using CMiX.Studio.Avalonia.Themes;
+using CMiX.Studio.Avalonia.Shell.Themes;
 using CMiX.UI.Controls.Choices;
 using CMiX.UI.Controls.Parts;
 using Microsoft.Extensions.DependencyInjection;

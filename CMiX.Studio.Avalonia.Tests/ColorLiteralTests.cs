@@ -13,10 +13,10 @@ namespace CMiX.Studio.Avalonia.Tests;
 // A view and a control read a role of the theme (Colors.axaml, Brushes.axaml), never a grey and never a color.
 // A Grey...Brush, a hex color or a named color in a Background, BorderBrush, Foreground, Fill, Stroke or Color of the AXAML
 // under Views and Controls fails this test, unless it is in the list below with its reason. Transparent is not a color and is not checked.
-// The styles and control themes of CMiX.UI/Themes and the styles of CMiX.Studio.Avalonia/Themes are checked too.
+// The styles and control themes of CMiX.UI/Themes and the styles of CMiX.Studio.Avalonia/Shell/Themes are checked too.
 public class ColorLiteralTests
 {
-    private static readonly string[] Folders = ["CMiX.Studio.Avalonia/Views", "CMiX.UI/Controls", "CMiX.UI/Themes/Styles", "CMiX.UI/Themes/ControlThemes", "CMiX.Studio.Avalonia/Themes"];
+    private static readonly string[] Folders = ["CMiX.Studio.Avalonia/Views", "CMiX.UI/Controls", "CMiX.UI/Themes/Styles", "CMiX.UI/Themes/ControlThemes", "CMiX.Studio.Avalonia/Shell/Themes"];
 
     private const string ColorProperty = "(?:Background|BorderBrush|Foreground|Fill|Stroke|Color)";
     private const string Literal = @"(?:#[0-9A-Fa-f]{6}|#[0-9A-Fa-f]{8}|[A-Za-z]+)";

@@ -10,7 +10,7 @@ using Avalonia.VisualTree;
 using CMiX.Core.Factories;
 using CMiX.Core.Text;
 using CMiX.Studio.Avalonia.Tests.Support;
-using CMiX.Studio.Avalonia.Themes;
+using CMiX.Studio.Avalonia.Shell.Themes;
 using CMiX.UI.Controls.Choices;
 using CMiX.UI.Controls.Parts;
 using CMiX.UI.Controls.Toggles;

@@ -1,5 +1,5 @@
 # Makes icons.js of the UI kit: the icon keys of CMiX with the shape of each icon.
-# The keys come from CMiX.UI/Themes/Icons.cs and CMiX.Studio.Avalonia/Themes/StudioIcons.cs.
+# The keys come from CMiX.UI/Themes/Icons.cs and CMiX.Studio.Avalonia/Shell/Themes/StudioIcons.cs.
 # The shapes come from the Material.Icons package of the version in CMiX.UI.csproj, or from Geometries of Icons.cs.
 # Run it after a change of an icon key:  powershell -File docs/ui-kit/tools/Update-Icons.ps1
 # Restore the packages of the solution first, so that the package is in the NuGet folder.
@@ -25,7 +25,7 @@ $getData = $provider.GetMethod('GetData', [Type[]]@($kindType))
 
 $sources = @(
     @{ file = 'CMiX.UI\Themes\Icons.cs'; pattern = '\{\s*"(\w+)"\s*,\s*MaterialIconKind\.(\w+)\s*\}'; source = 'CMiX.UI/Themes/Icons.cs' },
-    @{ file = 'CMiX.Studio.Avalonia\Themes\StudioIcons.cs'; pattern = 'Icons\.Register\(\s*"(\w+)"\s*,\s*MaterialIconKind\.(\w+)\s*\)'; source = 'CMiX.Studio.Avalonia/Themes/StudioIcons.cs' }
+    @{ file = 'CMiX.Studio.Avalonia\Shell\Themes\StudioIcons.cs'; pattern = 'Icons\.Register\(\s*"(\w+)"\s*,\s*MaterialIconKind\.(\w+)\s*\)'; source = 'CMiX.Studio.Avalonia/Shell/Themes/StudioIcons.cs' }
 )
 
 $icons = New-Object System.Collections.ArrayList

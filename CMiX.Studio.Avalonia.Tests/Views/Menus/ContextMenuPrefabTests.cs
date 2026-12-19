@@ -63,7 +63,7 @@ public class ContextMenuPrefabTests : IDisposable
     [AvaloniaFact]
     public void SlotMenu_EachEntry_HasAnIconOfItsAction()
     {
-        CMiX.Studio.Avalonia.Themes.StudioIcons.Register();
+        CMiX.Studio.Avalonia.Shell.Themes.StudioIcons.Register();
         var (_, list) = ShowSlotList(EntryMenuKind.Slot, 2);
 
         var entries = OpenMenu(EntryAt(list, 0)).Where(entry => entry.Header is string text && text.Length > 1 && entry.IsVisible).ToList();

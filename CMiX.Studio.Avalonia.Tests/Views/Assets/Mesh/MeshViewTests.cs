@@ -10,7 +10,7 @@ using CMiX.Core;
 using CMiX.Core.Factories;
 using CMiX.Core.Texturing.Sources;
 using CMiX.Studio.Avalonia.Tests.Support;
-using CMiX.Studio.Avalonia.Themes;
+using CMiX.Studio.Avalonia.Shell.Themes;
 using CMiX.Studio.Avalonia.Views.Presets;
 using CMiX.UI.Controls.Choices;
 using CMiX.UI.Controls.Parts;
