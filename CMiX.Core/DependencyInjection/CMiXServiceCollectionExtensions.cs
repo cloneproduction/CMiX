@@ -52,7 +52,6 @@ public static class CMiXServiceCollectionExtensions
         services.AddSingleton<RenderListProcessor>();
         services.AddSingleton<AssetListProcessor>();
         services.AddSingleton<AssetRepository>();
-        services.AddSingleton<ListMessageApplier>();
         services.AddTransient<ManagerData>();
         services.AddTransient<CollectionManager>();
         services.AddTransient<ModulatorHost>();

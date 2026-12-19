@@ -5,14 +5,9 @@ using CMiX.Core.Networking.Messages;
 
 namespace CMiX.Core.Prefabs.Managers;
 
-public class ListMessageApplier
+public static class ListMessageApplier
 {
-    public ListMessageApplier()
-    { 
-
-    }
-
-    public bool Handle(CollectionManager collection, IMessage message)
+    public static bool Handle(CollectionManager collection, IMessage message)
     {
         switch (message)
         {

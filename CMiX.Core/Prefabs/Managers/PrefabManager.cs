@@ -18,7 +18,6 @@ public partial class PrefabManager : ReceivableControl, IControl, IDisposable
 {
     public PrefabManager(CollectionManager collection,
                          ControlFactory controlFactory,
-                         ListMessageApplier messageHandler,
                          ItemListFactory listFor,
                          ControlRegistry registry,
                          GenericValue<bool> hidden,
@@ -42,7 +41,6 @@ public partial class PrefabManager : ReceivableControl, IControl, IDisposable
         collection.Hidden = hidden;
         UpdateHiddenId();
         collection.ManagerData.IdChanged += OnManagerIdChanged;
-        _messageHandler = messageHandler;
         _listFor = listFor;
         _list = listFor(collection);
         collection.ManagerData.PropertyChanged += OnManagerDataChanged;
@@ -59,7 +57,6 @@ public partial class PrefabManager : ReceivableControl, IControl, IDisposable
 
     private readonly ControlFactory _controlFactory;
     private readonly ChangeOrigins _origins;
-    private readonly ListMessageApplier _messageHandler;
     private readonly ItemListFactory _listFor;
     private readonly IItemList _list;
 
@@ -321,12 +318,7 @@ public partial class PrefabManager : ReceivableControl, IControl, IDisposable
         ManagerData.SelectAt(model.ManagerData.SelectedIndex);
     }
 
-    public override void Receive(IMessage message)
-    {
-        if (message is not IListMessage)
-            return;
-        _messageHandler.Handle(Collection, message);
-    }
+    public override void Receive(IMessage message) => ListMessageApplier.Handle(Collection, message);
 
     public IControlModel ToModel() => new PrefabManagerModel
     {
