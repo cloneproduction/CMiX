@@ -3,7 +3,7 @@
 
 using Avalonia.Controls;
 
-namespace CMiX.Studio.Avalonia.Views.Dialogs;
+namespace CMiX.Studio.Avalonia.Views.Shell.Dialogs;
 
 // The error of a user action: the title Error, the error icon and the full text. No button: it closes as every popup.
 public partial class DialogError : UserControl

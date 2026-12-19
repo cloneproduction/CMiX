@@ -11,7 +11,7 @@ using CMiX.Studio.Avalonia.Shell.Areas;
 using CMiX.Studio.Avalonia.Shell.Settings;
 using CMiX.Studio.Avalonia.Tests.Support;
 using CMiX.Studio.Avalonia.Views.Areas;
-using CMiX.Studio.Avalonia.Views.Dialogs;
+using CMiX.Studio.Avalonia.Views.Shell.Dialogs;
 using CMiX.UI.Controls.Collection;
 using CMiX.UI.Panels;
 using Microsoft.Extensions.DependencyInjection;

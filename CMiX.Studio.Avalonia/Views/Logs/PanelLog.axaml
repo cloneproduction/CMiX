@@ -4,7 +4,7 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:ui="https://github.com/cloneproduction/CMiX.UI"
     xmlns:logs="clr-namespace:CMiX.Studio.Avalonia.Shell.Logs"
-    xmlns:Dialogs="clr-namespace:CMiX.Studio.Avalonia.Views.Dialogs"
+    xmlns:Dialogs="clr-namespace:CMiX.Studio.Avalonia.Views.Shell.Dialogs"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     d:DesignWidth="600"
     x:DataType="logs:Log"

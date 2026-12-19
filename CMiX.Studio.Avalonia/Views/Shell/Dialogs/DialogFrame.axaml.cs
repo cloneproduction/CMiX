@@ -5,7 +5,7 @@ using Avalonia.Controls;
 using Avalonia.Layout;
 using CMiX.UI.Popups.Frames;
 
-namespace CMiX.Studio.Avalonia.Views.Dialogs;
+namespace CMiX.Studio.Avalonia.Views.Shell.Dialogs;
 
 // The look of every dialog: the frame of the menus, an icon, lines of text and a row of buttons at the right.
 public partial class DialogFrame : UserControl

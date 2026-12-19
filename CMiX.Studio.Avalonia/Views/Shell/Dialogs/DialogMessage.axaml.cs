@@ -8,7 +8,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
 
-namespace CMiX.Studio.Avalonia.Views.Dialogs;
+namespace CMiX.Studio.Avalonia.Views.Shell.Dialogs;
 
 // The one message window of the app: the frame of the menus, an icon, a text and a row of buttons.
 // The window closes with the result of the button.

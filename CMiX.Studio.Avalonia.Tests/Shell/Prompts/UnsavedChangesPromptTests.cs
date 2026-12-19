@@ -7,7 +7,7 @@ using Avalonia.VisualTree;
 using CMiX.Studio.Avalonia.Shell.Logs;
 using CMiX.Studio.Avalonia.Shell.Prompts;
 using CMiX.Studio.Avalonia.Tests.Support;
-using CMiX.Studio.Avalonia.Views.Dialogs;
+using CMiX.Studio.Avalonia.Views.Shell.Dialogs;
 using CMiX.UI.Controls.Parts;
 using CMiX.UI.Popups.Frames;
 using Xunit;

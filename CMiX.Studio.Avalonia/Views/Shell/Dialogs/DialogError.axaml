@@ -1,8 +1,8 @@
 <UserControl
-    x:Class="CMiX.Studio.Avalonia.Views.Dialogs.DialogError"
+    x:Class="CMiX.Studio.Avalonia.Views.Shell.Dialogs.DialogError"
     xmlns="https://github.com/avaloniaui"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-    xmlns:Dialogs="clr-namespace:CMiX.Studio.Avalonia.Views.Dialogs"
+    xmlns:Dialogs="clr-namespace:CMiX.Studio.Avalonia.Views.Shell.Dialogs"
     Focusable="True">
 
     <!-- The flyout gives the focus to the first focusable part on open, so Escape closes the popup. -->

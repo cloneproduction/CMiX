@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 using System.Threading.Tasks;
-using CMiX.Studio.Avalonia.Views.Dialogs;
+using CMiX.Studio.Avalonia.Views.Shell.Dialogs;
 
 namespace CMiX.Studio.Avalonia.Shell.Prompts;
 

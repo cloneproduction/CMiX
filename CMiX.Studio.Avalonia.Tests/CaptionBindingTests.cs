@@ -57,10 +57,10 @@ public class CaptionBindingTests
         ("Texturing/Filters/TransformTexture.axaml", "Sample Mode", NoLabelYet),
         ("Modulation/Modulators/", null, NoLabelYet),
         ("Areas/PanelInspector.axaml", null, NotACoreValue),
-        ("Dialogs/", null, NotACoreValue),
         ("Modulation/ListModulators.axaml", null, NotACoreValue),
         ("Modulation/SectionEntityModifiers.axaml", null, NotACoreValue),
         ("Networking/", null, NotACoreValue),
+        ("Shell/Dialogs/", null, NotACoreValue),
         ("Tempo/", null, NotACoreValue),
         ("Texturing/PanelFilter.axaml", null, NotACoreValue),
     ];

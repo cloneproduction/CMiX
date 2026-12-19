@@ -3,7 +3,7 @@
 
 using Avalonia.Controls;
 
-namespace CMiX.Studio.Avalonia.Views.Dialogs;
+namespace CMiX.Studio.Avalonia.Views.Shell.Dialogs;
 
 // The pages of Preferences, in the Preferences window (WindowPreferences).
 public partial class DialogPreferences : UserControl

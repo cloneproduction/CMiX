@@ -11,14 +11,14 @@ using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.VisualTree;
 using CMiX.Studio.Avalonia.Tests.Support;
-using CMiX.Studio.Avalonia.Views.Dialogs;
 using CMiX.Studio.Avalonia.Views.Menus;
+using CMiX.Studio.Avalonia.Views.Shell.Dialogs;
 using CMiX.UI.Controls.Parts;
 using CMiX.UI.Popups.Input;
 using CMiX.UI.Popups.Placement;
 using Xunit;
 
-namespace CMiX.Studio.Avalonia.Tests.Views.Dialogs;
+namespace CMiX.Studio.Avalonia.Tests.Views.Shell.Dialogs;
 
 // The About screen opens in the middle of the main window. A press outside, Escape or Close closes it.
 public class DialogAboutTests : IDisposable

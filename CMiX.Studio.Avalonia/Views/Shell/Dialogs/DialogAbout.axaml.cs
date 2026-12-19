@@ -6,7 +6,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Threading;
 
-namespace CMiX.Studio.Avalonia.Views.Dialogs;
+namespace CMiX.Studio.Avalonia.Views.Shell.Dialogs;
 
 // The About screen: the name and the version of CMiX, the credits and one Close button.
 // It shows in a popup, so a click on Close closes the popup (see PopupClose).

@@ -126,7 +126,7 @@ public class MenuMainClickTests : IDisposable
         var menu = window.GetVisualDescendants().OfType<CMiX.Studio.Avalonia.Views.Menus.MenuMain>().Single();
         var about = Assert.IsType<Flyout>(FlyoutBase.GetAttachedFlyout(menu));
         Assert.True(about.IsOpen);
-        Assert.IsType<CMiX.Studio.Avalonia.Views.Dialogs.DialogAbout>(about.Content);
+        Assert.IsType<CMiX.Studio.Avalonia.Views.Shell.Dialogs.DialogAbout>(about.Content);
         Assert.False(PopupOf(edit).IsOpen);
         about.Hide();
     }

@@ -12,9 +12,9 @@ using CMiX.Core.Networking;
 using CMiX.Studio.Avalonia.Shell.Settings;
 using CMiX.Studio.Avalonia.Shell.Settings.Shortcuts;
 using CMiX.Studio.Avalonia.Tests.Support;
-using CMiX.Studio.Avalonia.Views.Dialogs;
 using CMiX.Studio.Avalonia.Views.Networking;
 using CMiX.Studio.Avalonia.Views.Settings;
+using CMiX.Studio.Avalonia.Views.Shell.Dialogs;
 using CMiX.Studio.Avalonia.Views.Windows;
 using CMiX.UI.Controls.Texts;
 using CMiX.UI.Controls.Toggles;
@@ -22,7 +22,7 @@ using CMiX.UI.Panels;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 
-namespace CMiX.Studio.Avalonia.Tests.Views.Dialogs;
+namespace CMiX.Studio.Avalonia.Tests.Views.Shell.Dialogs;
 
 // The pages of Preferences: a strip of three text tabs that follows Preferences.Page. They show in the Preferences window.
 public class DialogPreferencesTests : IDisposable

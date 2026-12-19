@@ -3,7 +3,7 @@
 
 using HanumanInstitute.MvvmDialogs.Avalonia;
 
-namespace CMiX.Studio.Avalonia.Views.Dialogs;
+namespace CMiX.Studio.Avalonia.Views.Shell.Dialogs;
 
 // StrongViewLocator is abstract, so MainWindowDialogManager needs an instance. No dialog finds its view here.
 public class EmptyViewLocator : StrongViewLocator

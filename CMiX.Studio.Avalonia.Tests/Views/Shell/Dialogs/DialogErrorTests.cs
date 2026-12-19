@@ -11,16 +11,16 @@ using Avalonia.Media;
 using Avalonia.VisualTree;
 using CMiX.Studio.Avalonia.Shell.Windows;
 using CMiX.Studio.Avalonia.Tests.Support;
-using CMiX.Studio.Avalonia.Views.Dialogs;
 using CMiX.Studio.Avalonia.Views.Menus;
 using CMiX.Studio.Avalonia.Views.Logs;
+using CMiX.Studio.Avalonia.Views.Shell.Dialogs;
 using CMiX.Studio.Avalonia.Views.Windows;
 using CMiX.UI.Controls.Parts;
 using CMiX.UI.Popups.Input;
 using CMiX.UI.Popups.Placement;
 using Xunit;
 
-namespace CMiX.Studio.Avalonia.Tests.Views.Dialogs;
+namespace CMiX.Studio.Avalonia.Tests.Views.Shell.Dialogs;
 
 // An error of a user action opens a popup in the middle of the main window: the title Error, the error icon and the full text.
 // A press outside or Escape closes it.

@@ -10,7 +10,7 @@ using Avalonia.VisualTree;
 using CMiX.Studio.Avalonia.Shell.Persistence;
 using CMiX.Studio.Avalonia.Shell.Settings;
 using CMiX.Studio.Avalonia.Tests.Support;
-using CMiX.Studio.Avalonia.Views.Dialogs;
+using CMiX.Studio.Avalonia.Views.Shell.Dialogs;
 using CMiX.Studio.Avalonia.Views.Windows;
 using CMiX.UI.Controls.Buttons;
 using CMiX.UI.Controls.Parts;

@@ -3,7 +3,7 @@
 
 using System.Windows.Input;
 using Avalonia.Controls;
-using CMiX.Studio.Avalonia.Views.Dialogs;
+using CMiX.Studio.Avalonia.Views.Shell.Dialogs;
 using CommunityToolkit.Mvvm.Input;
 
 namespace CMiX.Studio.Avalonia.Views.Windows;

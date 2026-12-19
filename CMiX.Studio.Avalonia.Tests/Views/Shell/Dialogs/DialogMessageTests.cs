@@ -6,12 +6,12 @@ using Avalonia.Interactivity;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using CMiX.Studio.Avalonia.Tests.Support;
-using CMiX.Studio.Avalonia.Views.Dialogs;
+using CMiX.Studio.Avalonia.Views.Shell.Dialogs;
 using CMiX.UI.Controls.Parts;
 using CMiX.UI.Popups.Frames;
 using Xunit;
 
-namespace CMiX.Studio.Avalonia.Tests.Views.Dialogs;
+namespace CMiX.Studio.Avalonia.Tests.Views.Shell.Dialogs;
 
 // The one message window of the app: the frame of the menus, an icon, a text and a row of buttons.
 public class DialogMessageTests : IDisposable

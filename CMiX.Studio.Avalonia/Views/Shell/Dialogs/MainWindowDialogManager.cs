@@ -5,7 +5,7 @@ using System.ComponentModel;
 using HanumanInstitute.MvvmDialogs;
 using HanumanInstitute.MvvmDialogs.Avalonia;
 
-namespace CMiX.Studio.Avalonia.Views.Dialogs;
+namespace CMiX.Studio.Avalonia.Views.Shell.Dialogs;
 
 // Uses the main window when the view model is not the DataContext of a window.
 public class MainWindowDialogManager : DialogManager

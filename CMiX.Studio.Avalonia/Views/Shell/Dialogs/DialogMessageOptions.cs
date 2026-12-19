@@ -3,7 +3,7 @@
 
 using System.Collections.Generic;
 
-namespace CMiX.Studio.Avalonia.Views.Dialogs;
+namespace CMiX.Studio.Avalonia.Views.Shell.Dialogs;
 
 // What a message dialog shows.
 public sealed record DialogMessageOptions(string Text, string IconKey, IReadOnlyList<DialogMessageButton> Buttons);
