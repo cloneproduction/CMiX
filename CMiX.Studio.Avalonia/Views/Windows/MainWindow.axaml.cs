@@ -102,7 +102,8 @@ public partial class MainWindow : Window
 
     private Preferences? _preferences;
 
-    private WindowPreferences? preferencesWindow;
+    // One Preferences window, owned by this window.
+    private readonly WindowOwnedOpener preferencesWindow = new();
 
     // The Quit entry of the menu closes the window through OnClosing, so unsaved changes are asked about first.
     protected override void OnDataContextChanged(EventArgs e)
@@ -122,32 +123,14 @@ public partial class MainWindow : Window
 
     private void OnQuitRequested(object? sender, EventArgs e) => Close();
 
-    // Posted after the close of the menu, so the menu does not take the focus back from the Preferences window.
-    private void OnPreferencesOpenRequested(object? sender, EventArgs e) =>
-        Dispatcher.UIThread.Post(ShowPreferences, DispatcherPriority.Background);
+    private void OnPreferencesOpenRequested(object? sender, EventArgs e) => preferencesWindow.Open(this, CreatePreferences);
 
-    // One Preferences window, owned by this window. When it is open, it comes to the front.
-    private void ShowPreferences()
+    private WindowOwned? CreatePreferences()
     {
-        if (preferencesWindow is not null)
-        {
-            preferencesWindow.Activate();
-            return;
-        }
-
         if (_preferences is null)
-            return;
+            return null;
 
-        preferencesWindow = new WindowPreferences { DataContext = _preferences };
-        preferencesWindow.Closed += OnPreferencesClosed;
-        preferencesWindow.Show(this);
-    }
-
-    private void OnPreferencesClosed(object? sender, EventArgs e)
-    {
-        if (preferencesWindow is not null)
-            preferencesWindow.Closed -= OnPreferencesClosed;
-        preferencesWindow = null;
+        return new WindowPreferences { DataContext = _preferences };
     }
 
     private void TitleBar_PointerPressed(object? sender, PointerPressedEventArgs e)

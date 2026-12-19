@@ -98,14 +98,14 @@ public class DialogPreferencesTests : IDisposable
     }
 
     [AvaloniaFact]
-    public void Show_TheDialog_ThePagesHaveTheSizeOfThePreferencesTokens()
+    public void Show_TheDialogInItsWindow_ThePagesHaveTheFirstSizeOfAnOwnedWindow()
     {
-        var (_, dialog) = Show();
+        var (_, dialog) = ShowInWindow();
 
         var pages = Pages(dialog);
 
-        Assert.Equal(Token("PreferencesWidth"), pages.Bounds.Width);
-        Assert.Equal(Token("PreferencesHeight"), pages.Bounds.Height);
+        Assert.Equal(Token("WindowOwnedWidth"), pages.Bounds.Width);
+        Assert.Equal(Token("WindowOwnedHeight"), pages.Bounds.Height);
     }
 
     [AvaloniaFact]
@@ -179,10 +179,10 @@ public class DialogPreferencesTests : IDisposable
         Assert.True(box.IsFocused);
     }
 
-    // A left click in the padding of the dialog, outside the pages.
+    // A left click in the padding of the window, outside the pages.
     private static void ClickBesideThePages(WindowPreferences window, DialogPreferences dialog)
     {
-        var point = dialog.TranslatePoint(new Point(1, 1), window)!.Value;
+        var point = dialog.TranslatePoint(new Point(-1, -1), window)!.Value;
         window.MouseMove(point);
         window.MouseDown(point, MouseButton.Left);
         window.MouseUp(point, MouseButton.Left);

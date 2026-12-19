@@ -13,6 +13,7 @@
                 <ResourceInclude Source="avares://CMiX.Studio.Avalonia/Views/Assets/Mesh/FrameMeshShape.axaml" />
                 <ResourceInclude Source="avares://CMiX.Studio.Avalonia/Views/Entities/SectionEntityTexture.axaml" />
                 <ResourceInclude Source="avares://CMiX.Studio.Avalonia/Themes/Styles/CardComposable.axaml" />
+                <ResourceInclude Source="avares://CMiX.Studio.Avalonia/Themes/Styles/WindowOwned.axaml" />
             </ResourceDictionary.MergedDictionaries>
         </ResourceDictionary>
     </Styles.Resources>

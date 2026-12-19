@@ -9,41 +9,35 @@
     x:DataType="StudioSettings:Preferences"
     x:CompileBindings="True">
 
-    <Border Padding="{DynamicResource PaddingPanel}">
-
-        <!-- The order of the tabs is the order of PreferencesPage. -->
-        <TabControl
-            x:Name="pages"
-            Width="{DynamicResource PreferencesWidth}"
-            Height="{DynamicResource PreferencesHeight}"
-            Classes="text"
-            SelectedIndex="{Binding Page}"
-            Theme="{StaticResource TabControlVertical}">
-            <TabItem Header="Interface">
-                <StackPanel Spacing="{DynamicResource SpacingItem}">
-                    <ui:ExpanderIndented x:Name="footerCard" Header="Footer" Background="{DynamicResource SurfaceCardBrush}">
-                        <ui:ToggleButtonCaptioned
-                            x:Name="showKeyHintsToggle"
-                            Caption="Show key hints"
-                            IsChecked="{Binding Interface.ShowKeyHints, Mode=TwoWay}" />
-                    </ui:ExpanderIndented>
-                </StackPanel>
-            </TabItem>
-            <TabItem Header="Keymap">
-                <Settings:SettingsShortcut DataContext="{Binding Shortcuts}" />
-            </TabItem>
-            <TabItem Header="Sync">
-                <StackPanel Spacing="{DynamicResource SpacingItem}" DataContext="{Binding Sync}">
-                    <ui:ExpanderIndented x:Name="statusCard" Header="Status" Background="{DynamicResource SurfaceCardBrush}">
-                        <ViewsNetworking:SettingsSyncStatus />
-                    </ui:ExpanderIndented>
-                    <ui:ExpanderIndented x:Name="connectionCard" Header="Connection" Background="{DynamicResource SurfaceCardBrush}">
-                        <ViewsNetworking:SettingsSyncConnection />
-                    </ui:ExpanderIndented>
-                </StackPanel>
-            </TabItem>
-        </TabControl>
-
-    </Border>
+    <!-- The order of the tabs is the order of PreferencesPage. -->
+    <TabControl
+        x:Name="pages"
+        Classes="text"
+        SelectedIndex="{Binding Page}"
+        Theme="{StaticResource TabControlVertical}">
+        <TabItem Header="Interface">
+            <StackPanel Spacing="{DynamicResource SpacingItem}">
+                <ui:ExpanderIndented x:Name="footerCard" Header="Footer" Background="{DynamicResource SurfaceCardBrush}">
+                    <ui:ToggleButtonCaptioned
+                        x:Name="showKeyHintsToggle"
+                        Caption="Show key hints"
+                        IsChecked="{Binding Interface.ShowKeyHints, Mode=TwoWay}" />
+                </ui:ExpanderIndented>
+            </StackPanel>
+        </TabItem>
+        <TabItem Header="Keymap">
+            <Settings:SettingsShortcut DataContext="{Binding Shortcuts}" />
+        </TabItem>
+        <TabItem Header="Sync">
+            <StackPanel Spacing="{DynamicResource SpacingItem}" DataContext="{Binding Sync}">
+                <ui:ExpanderIndented x:Name="statusCard" Header="Status" Background="{DynamicResource SurfaceCardBrush}">
+                    <ViewsNetworking:SettingsSyncStatus />
+                </ui:ExpanderIndented>
+                <ui:ExpanderIndented x:Name="connectionCard" Header="Connection" Background="{DynamicResource SurfaceCardBrush}">
+                    <ViewsNetworking:SettingsSyncConnection />
+                </ui:ExpanderIndented>
+            </StackPanel>
+        </TabItem>
+    </TabControl>
 
 </UserControl>
