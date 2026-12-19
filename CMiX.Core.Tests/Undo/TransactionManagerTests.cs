@@ -155,6 +155,31 @@ public class TransactionManagerTests
         Assert.Equal(0d, peer.FirstValue.Value);
     }
 
+    // Counts how often the step runs and how often it is undone.
+    private sealed class CountingUndoCommand : IUndoCommand
+    {
+        public int Executed { get; private set; }
+        public int Undone { get; private set; }
+
+        public void Execute() => Executed++;
+        public void Undo() => Undone++;
+    }
+
+    [Fact]
+    public void Run_ACommand_ExecutesItAndRecordsOneUndoStep()
+    {
+        var peer = new Peer();
+        var command = new CountingUndoCommand();
+
+        peer.Transactions.Run(command);
+
+        Assert.Equal(1, command.Executed);
+        Assert.Equal(1, peer.Undo.StepCount);
+        peer.Transactions.Undo();
+        Assert.Equal(1, command.Undone);
+        Assert.False(peer.Undo.CanUndo);
+    }
+
     [Fact]
     public void Begin_ThatThrows_RecordsAndSendsWhatChanged()
     {

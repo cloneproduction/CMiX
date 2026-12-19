@@ -21,12 +21,10 @@ public partial class PrefabManager : ReceivableControl, IControl, IDisposable
                          ItemListFactory listFor,
                          ControlRegistry registry,
                          GenericValue<bool> hidden,
-                         UndoManager undoManager,
                          ChangeOrigins origins,
                          TransactionManager transactions)
     {
         ControlRepository = collection.ControlRepository;
-        UndoManager = undoManager;
         Transactions = transactions;
         Registry = registry;
         registry.Register(this);
@@ -61,7 +59,6 @@ public partial class PrefabManager : ReceivableControl, IControl, IDisposable
     private readonly IItemList _list;
 
     public ControlRepository ControlRepository { get; }
-    public UndoManager UndoManager { get; }
     public TransactionManager Transactions { get; }
     protected ControlRegistry Registry { get; }
     // The manager has the ID of its list.
@@ -133,7 +130,7 @@ public partial class PrefabManager : ReceivableControl, IControl, IDisposable
         if (CanAddExistingItem?.Invoke(control) == false)
             return;
 
-        Run(new AddItemUndoCommand(_list, control, ManagerData.Items.Count));
+        Transactions.Run(new AddItemUndoCommand(_list, control, ManagerData.Items.Count));
     }
 
     public void ClearItems() => _list.ClearItems();
@@ -163,7 +160,7 @@ public partial class PrefabManager : ReceivableControl, IControl, IDisposable
                 name.Value = newName;
         }
 
-        Run(new AddItemUndoCommand(_list, copy, insertAt));
+        Transactions.Run(new AddItemUndoCommand(_list, copy, insertAt));
         return copy;
     }
 
@@ -185,7 +182,7 @@ public partial class PrefabManager : ReceivableControl, IControl, IDisposable
             var item = _controlFactory.Create(type);
             if (item is null)
                 return;
-            Run(new AddItemUndoCommand(_list, item, ManagerData.Items.Count));
+            Transactions.Run(new AddItemUndoCommand(_list, item, ManagerData.Items.Count));
             afterAdd(item);
         }
     }
@@ -204,7 +201,7 @@ public partial class PrefabManager : ReceivableControl, IControl, IDisposable
     {
         if (!collectionManager.ManagerData.Items.Contains(control))
             return;
-        Run(new RemoveItemUndoCommand(_listFor(collectionManager), control));
+        Transactions.Run(new RemoveItemUndoCommand(_listFor(collectionManager), control));
     }
 
     // Ends the list together with the item that owns it.
@@ -248,7 +245,7 @@ public partial class PrefabManager : ReceivableControl, IControl, IDisposable
         if (oldIndex < 0 || oldIndex == newIndex || newIndex < 0 || newIndex >= count)
             return;
 
-        Run(new MoveItemUndoCommand(_list, oldIndex, newIndex));
+        Transactions.Run(new MoveItemUndoCommand(_list, oldIndex, newIndex));
     }
 
     // Moves an item from the source list into this list as one undo step. The result gives the items that block it.
@@ -269,27 +266,17 @@ public partial class PrefabManager : ReceivableControl, IControl, IDisposable
         using (Transactions.Begin())
         {
             // The item enters this list before it leaves the source, so it is never orphaned.
-            Run(new AddItemUndoCommand(_list, item, Math.Clamp(index, 0, ManagerData.Items.Count)));
+            Transactions.Run(new AddItemUndoCommand(_list, item, Math.Clamp(index, 0, ManagerData.Items.Count)));
             source.RemoveItem(item);
         }
 
         return MoveResult.Done;
     }
 
-    // What the command changes in other controls joins its step and its message.
-    private void Run(IUndoCommand command)
-    {
-        using (Transactions.Begin())
-        {
-            command.Execute();
-            UndoManager.Push(command);
-        }
-    }
-
     public void ClearSelection()
     {
         if (ManagerData.SelectedIndex < 0) { _list.ClearSelection(); return; }
-        Run(new ClearSelectionUndoCommand(_list));
+        Transactions.Run(new ClearSelectionUndoCommand(_list));
     }
 
     public void SelectAt(int index)
@@ -299,7 +286,7 @@ public partial class PrefabManager : ReceivableControl, IControl, IDisposable
         if (ReferenceEquals(previousItem, target))
             return;
         if (previousItem is null) { _list.SelectAt(index); return; }
-        Run(new SelectItemUndoCommand(_list, index));
+        Transactions.Run(new SelectItemUndoCommand(_list, index));
     }
 
     public void LoadItem(IControlModel controlModel) => Collection.LoadItem(controlModel);

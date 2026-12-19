@@ -42,7 +42,7 @@ public class ApplyPresetTests
         return layer.TextureModifierManager;
     }
 
-    private sealed record Scene(PrefabManager Manager, Mosaic Mosaic, RecordingMessageSender Sent, PresetApplier Applier)
+    private sealed record Scene(UndoManager UndoManager, Mosaic Mosaic, RecordingMessageSender Sent, PresetApplier Applier)
     {
         public LFOModulator AddLFO() => ApplyPresetTests.AddLFO(Mosaic);
 
@@ -59,7 +59,7 @@ public class ApplyPresetTests
         var manager = FilterListWithAMosaic(provider);
         var recorder = new RecordingMessageSender();
         provider.GetRequiredService<ControlMessenger>().Register(recorder);
-        return new Scene(manager, (Mosaic)manager.ManagerData.Items[0], recorder, provider.GetRequiredService<PresetApplier>());
+        return new Scene(provider.GetRequiredService<UndoManager>(), (Mosaic)manager.ManagerData.Items[0], recorder, provider.GetRequiredService<PresetApplier>());
     }
 
     private static LFOModulator AddLFO(TextureFilterBase filter)
@@ -307,12 +307,12 @@ public class ApplyPresetTests
     public void ApplyPreset_TwoTimesTheSame_IsOneUndoStep()
     {
         var scene = MosaicInAList();
-        var steps = scene.Manager.UndoManager.StepCount;
+        var steps = scene.UndoManager.StepCount;
 
         scene.Applier.ApplyPreset(scene.Mosaic, Dots);
         scene.Applier.ApplyPreset(scene.Mosaic, Dots);
 
-        Assert.Equal(steps + 1, scene.Manager.UndoManager.StepCount);
+        Assert.Equal(steps + 1, scene.UndoManager.StepCount);
     }
 
     [Fact]
@@ -328,7 +328,7 @@ public class ApplyPresetTests
         Assert.Equal("Dots", Assert.Single(scene.SentPresetNames()));
         scene.Sent.Sent.Clear();
 
-        scene.Manager.UndoManager.Undo();
+        scene.UndoManager.Undo();
 
         Assert.Equal("Tiles", Assert.Single(scene.SentPresetNames()));
     }

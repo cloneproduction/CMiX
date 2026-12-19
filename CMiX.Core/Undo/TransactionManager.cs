@@ -32,6 +32,16 @@ public sealed class TransactionManager
         }
     }
 
+    // Runs the command and records it, as one undo step and one message.
+    public void Run(IUndoCommand command)
+    {
+        using (Begin())
+        {
+            command.Execute();
+            _undoManager.Push(command);
+        }
+    }
+
     public void Undo()
     {
         using (_messenger.Hold())

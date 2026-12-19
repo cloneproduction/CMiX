@@ -17,6 +17,7 @@ using CMiX.Core.Prefabs.Managers;
 using CMiX.Core.Presets;
 using CMiX.Core.Tests.Support;
 using CMiX.Core.Texturing.Filters;
+using CMiX.Core.Undo;
 using CMiX.Studio.Avalonia.Presets;
 using CMiX.Studio.Avalonia.Tests.Support;
 using CMiX.Studio.Avalonia.Views.Presets;
@@ -48,6 +49,8 @@ public class SelectorPresetTests : IDisposable
     private sealed record Screen(PrefabManager Manager, CMiX.Studio.Avalonia.Views.Modulation.ListCardModifier View, Window Window, IServiceProvider Provider)
     {
         public PresetFiles Files => Provider.GetRequiredService<PresetFiles>();
+
+        public UndoManager UndoManager => Provider.GetRequiredService<UndoManager>();
 
         public Mosaic Mosaic => (Mosaic)Manager.ManagerData.Items[0];
 
@@ -239,14 +242,14 @@ public class SelectorPresetTests : IDisposable
         var screen = Show(typeof(Mosaic));
         var before = screen.Manager.ManagerData.Items[0];
         var shaderPreset = screen.Selector.ShaderPreset;
-        var steps = screen.Manager.UndoManager.StepCount;
+        var steps = screen.UndoManager.StepCount;
 
         Pick(screen, "Dots");
 
         var applied = Assert.IsType<Mosaic>(screen.Manager.ManagerData.Items[0]);
         Assert.Same(before, applied);
         Assert.Equal("Dots", applied.PresetName.Value);
-        Assert.Equal(steps + 1, screen.Manager.UndoManager.StepCount);
+        Assert.Equal(steps + 1, screen.UndoManager.StepCount);
         Assert.Same(applied, screen.Selector.DataContext);
         Assert.Same(shaderPreset, screen.Selector.ShaderPreset);
         Assert.Equal("Dots", screen.ShownName);
@@ -271,7 +274,7 @@ public class SelectorPresetTests : IDisposable
         var screen = Show(typeof(Mosaic));
         Pick(screen, "Dots");
 
-        screen.Manager.UndoManager.Undo();
+        screen.UndoManager.Undo();
         Dispatcher.UIThread.RunJobs();
 
         Assert.Equal("Tiles", screen.Mosaic.PresetName.Value);
@@ -306,13 +309,13 @@ public class SelectorPresetTests : IDisposable
     public void Pick_Twice_IsTwoUndoSteps()
     {
         var screen = Show(typeof(Mosaic));
-        var steps = screen.Manager.UndoManager.StepCount;
+        var steps = screen.UndoManager.StepCount;
 
         Pick(screen, "Dots");
         Pick(screen, "Tiles");
 
         Assert.Equal("Tiles", screen.Mosaic.PresetName.Value);
-        Assert.Equal(steps + 2, screen.Manager.UndoManager.StepCount);
+        Assert.Equal(steps + 2, screen.UndoManager.StepCount);
         Assert.Equal("Tiles", screen.ShownName);
     }
 
@@ -323,7 +326,7 @@ public class SelectorPresetTests : IDisposable
         Pick(screen, "Dots");
         var mosaic = screen.Mosaic;
 
-        screen.Manager.UndoManager.RecordAsOneStep(mosaic, () => mosaic.Roundness.Value = 0.5f);
+        screen.UndoManager.RecordAsOneStep(mosaic, () => mosaic.Roundness.Value = 0.5f);
         Dispatcher.UIThread.RunJobs();
 
         Assert.True(screen.Selector.ShaderPreset!.IsModified);
@@ -336,10 +339,10 @@ public class SelectorPresetTests : IDisposable
         var screen = Show(typeof(Mosaic));
         Pick(screen, "Dots");
         var mosaic = screen.Mosaic;
-        screen.Manager.UndoManager.RecordAsOneStep(mosaic, () => mosaic.Roundness.Value = 0.5f);
+        screen.UndoManager.RecordAsOneStep(mosaic, () => mosaic.Roundness.Value = 0.5f);
         Dispatcher.UIThread.RunJobs();
 
-        screen.Manager.UndoManager.Undo();
+        screen.UndoManager.Undo();
         Dispatcher.UIThread.RunJobs();
 
         Assert.Same(mosaic, screen.Manager.ManagerData.Items[0]);
@@ -584,7 +587,7 @@ public class SelectorPresetTests : IDisposable
         var screen = Show(typeof(Mosaic));
         Pick(screen, "Dots");
         var mosaic = screen.Mosaic;
-        screen.Manager.UndoManager.RecordAsOneStep(mosaic, () => mosaic.Roundness.Value = 0.5f);
+        screen.UndoManager.RecordAsOneStep(mosaic, () => mosaic.Roundness.Value = 0.5f);
         Dispatcher.UIThread.RunJobs();
         Assert.Equal("Dots*", screen.ShownName);
 
@@ -784,11 +787,11 @@ public class SelectorPresetTests : IDisposable
         secondMosaic.Roundness.Value = 0.5f;
         Assert.True(second.TrySavePreset("Warm"));
 
-        screen.Manager.UndoManager.RecordAsOneStep(firstMosaic, () => firstMosaic.Roundness.Value = 0f);
+        screen.UndoManager.RecordAsOneStep(firstMosaic, () => firstMosaic.Roundness.Value = 0f);
         Dispatcher.UIThread.RunJobs();
         Assert.True(first.IsModified);
 
-        screen.Manager.UndoManager.RecordAsOneStep(firstMosaic, () => firstMosaic.Roundness.Value = 0.5f);
+        screen.UndoManager.RecordAsOneStep(firstMosaic, () => firstMosaic.Roundness.Value = 0.5f);
         Dispatcher.UIThread.RunJobs();
         Assert.False(first.IsModified);
     }
@@ -878,7 +881,7 @@ public class SelectorPresetTests : IDisposable
         var screen = Show(typeof(Mosaic));
         Pick(screen, "Dots");
         var names = NamesOf(screen);
-        var steps = screen.Manager.UndoManager.StepCount;
+        var steps = screen.UndoManager.StepCount;
 
         WheelOverBox(screen, -1, RawInputModifiers.Control);
         Assert.Equal(names[names.IndexOf("Dots") + 1], screen.ShownName);
@@ -886,7 +889,7 @@ public class SelectorPresetTests : IDisposable
 
         WheelOverBox(screen, 1, RawInputModifiers.Control);
         Assert.Equal("Dots", screen.ShownName);
-        Assert.Equal(steps + 2, screen.Manager.UndoManager.StepCount);
+        Assert.Equal(steps + 2, screen.UndoManager.StepCount);
         Assert.False(screen.Selector.Toggle.IsChecked);
     }
 
@@ -908,7 +911,7 @@ public class SelectorPresetTests : IDisposable
         var first = NamesOf(screen)[0];
         Pick(screen, first);
         var mosaic = screen.Mosaic;
-        screen.Manager.UndoManager.RecordAsOneStep(mosaic, () => mosaic.Roundness.Value = 0.37f);
+        screen.UndoManager.RecordAsOneStep(mosaic, () => mosaic.Roundness.Value = 0.37f);
         Dispatcher.UIThread.RunJobs();
 
         WheelOverBox(screen, 1, RawInputModifiers.Control);
