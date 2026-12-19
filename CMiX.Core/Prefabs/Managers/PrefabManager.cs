@@ -163,7 +163,7 @@ public partial class PrefabManager : ReceivableControl, IControl, IDisposable
     // A source that is not in this list gives a copy at the end of the list.
     public IControl DuplicateItem(IControl source)
     {
-        if (source is null || UndoManager.IsApplying)
+        if (source is null)
             return null;
 
         var index = ManagerData.Items.IndexOf(source);
@@ -324,7 +324,7 @@ public partial class PrefabManager : ReceivableControl, IControl, IDisposable
     // Moves an item from the source list into this list as one undo step. The result gives the items that block it.
     public MoveResult MoveItemToManager(IControl item, PrefabManager source, int index)
     {
-        if (item is null || source is null || ReferenceEquals(source, this) || UndoManager.IsApplying
+        if (item is null || source is null || ReferenceEquals(source, this)
             || !source.ManagerData.Items.Contains(item)
             || CanAddExistingItem?.Invoke(item) == false)
             return MoveResult.None;
