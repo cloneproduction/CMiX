@@ -56,6 +56,8 @@ public class GeometryScaleTests
         ["PaddingControl"] = "owner question: 7, the last users are not boxes of the content panel",
         ["TipMaxWidth"] = "owner question: 260, a width of a tooltip",
         ["DialogTextMaxWidth"] = "owner question: 420, a width of a dialog text",
+        ["NoticeMaxWidth"] = "owner decision D3: 800, the banner width of Blender",
+        ["NoticeMinWidth"] = "owner decision D3: 240, about 30 characters",
         ["PreferencesWidth"] = "owner question: 640, a size of the Preferences window",
         ["PreferencesHeight"] = "owner question: 420, a size of the Preferences window",
         ["TabStripWidth"] = "owner question: 140, a width of a tab strip",

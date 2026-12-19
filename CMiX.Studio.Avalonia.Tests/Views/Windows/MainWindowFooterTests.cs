@@ -20,7 +20,7 @@ using Xunit;
 
 namespace CMiX.Studio.Avalonia.Tests.Views.Windows;
 
-// The footer of the main window: the key hints of the control under the pointer at the left, the latest notice at the right end.
+// The footer of the main window: the key hints of the control under the pointer at the left, then the latest notice, centered in the rest.
 // The setting InterfaceState.ShowKeyHints hides the hints. The strip takes no click and no focus.
 public class MainWindowFooterTests : IDisposable
 {
@@ -60,6 +60,10 @@ public class MainWindowFooterTests : IDisposable
     private static TextBoxSearchTree SearchFieldOf(TreeMainScreen shown) => shown.Window.GetVisualDescendants().OfType<TextBoxSearchTree>().Single();
 
     private static readonly string[] SearchWords = ["next", "previous", "to tree", "clear"];
+
+    private const string LongNotice =
+        "The project file of the show cannot open, because the folder of the media files is not in its place on this disk. " +
+        "Open the Preferences, set the folder of the media files, then open the project file again.";
 
     [AvaloniaFact]
     public void Move_OverTheTree_ShowsTheIdleHintsInTheFooter()
@@ -145,10 +149,9 @@ public class MainWindowFooterTests : IDisposable
     }
 
     [AvaloniaFact]
-    public void Show_TheFooter_HasTheHintsAtTheLeftAndTheNoticeAtTheRight()
+    public void Show_TheFooter_CentersTheNoticeAfterTheHints()
     {
         var shown = Show();
-        shown.ViewModel.Notices.Warning("The file is missing.");
         HoverTree(shown);
         var window = shown.Window;
         var strip = StripOf(shown);
@@ -157,9 +160,19 @@ public class MainWindowFooterTests : IDisposable
         var padding = (Thickness)window.FindResource("PaddingContent")!;
         var spacing = (double)window.FindResource("SpacingLG")!;
 
+        // With no notice, the notice has no width and the hints get the whole width of the footer.
+        Assert.Equal(0, notice.DesiredSize.Width, 1);
+        Assert.Equal(Right(footer, window) - padding.Right, Right(strip, window), 1);
+
+        shown.ViewModel.Notices.Warning("The file is missing.");
+        window.Settle();
+
+        var zoneLeft = Right(strip, window) + spacing;
+        var zoneRight = Right(footer, window) - padding.Right;
         Assert.Equal(Left(footer, window) + padding.Left, Left(strip, window), 1);
-        Assert.Equal(Right(footer, window) - padding.Right, Right(notice, window), 1);
-        Assert.Equal(Left(notice, window) - spacing, Right(strip, window), 1);
+        // The layout rounds the centered notice to the pixel.
+        Assert.Equal((zoneLeft + zoneRight) / 2, (Left(notice, window) + Right(notice, window)) / 2, tolerance: 1.0);
+        Assert.True(Left(notice, window) > zoneLeft, "The notice is not centered in the rest of the footer.");
         Assert.True(strip.Line.DesiredSize.Width <= strip.Bounds.Width, "The hints do not fit at the left of the notice.");
     }
 
@@ -184,7 +197,8 @@ public class MainWindowFooterTests : IDisposable
         window.Settle();
 
         Assert.True(NoticeOf(shown).FindControl<Control>("latestNotice")!.IsEffectivelyVisible);
-        Assert.Equal(Right(footer, window) - padding.Right, Right(NoticeOf(shown), window), 1);
+        var center = (Left(footer, window) + padding.Left + Right(footer, window) - padding.Right) / 2;
+        Assert.Equal(center, (Left(NoticeOf(shown), window) + Right(NoticeOf(shown), window)) / 2, tolerance: 1.0);
         Assert.Equal(height + padding.Top + padding.Bottom, footer.Bounds.Height, 1);
 
         shown.ViewModel.Interface.ShowKeyHints = true;
@@ -194,20 +208,63 @@ public class MainWindowFooterTests : IDisposable
     }
 
     [AvaloniaFact]
-    public void Show_ALongNotice_KeepsItsWidthAndCutsTheHints()
+    public void Show_ALongNotice_CutsItsTextAtTheMostWidth()
     {
         var shown = Show();
+        shown.Window.Width = 2000;
+        shown.Window.Settle();
         HoverTree(shown);
-        var strip = StripOf(shown);
-        var line = strip.Line.DesiredSize.Width;
+        var maxWidth = (double)shown.Window.FindResource("NoticeMaxWidth")!;
 
-        shown.ViewModel.Notices.Warning("The project file of the show cannot open, because the folder of the media files is not in its place on this disk.");
+        shown.ViewModel.Notices.Warning(LongNotice);
         shown.Window.Settle();
 
         var text = NoticeOf(shown).FindControl<TextBlock>("latestText")!;
-        Assert.DoesNotContain(text.TextLayout.TextLines, textLine => textLine.HasCollapsed);
-        Assert.True(strip.Bounds.Width < line, $"The hints ({line}) fit in the strip ({strip.Bounds.Width}): the notice is too short for the test.");
+        Assert.Equal(maxWidth, NoticeOf(shown).Bounds.Width, tolerance: 1.0);
+        Assert.Contains(text.TextLayout.TextLines, textLine => textLine.HasCollapsed);
+    }
+
+    // The Time axis gives the longest list of the curve editor. A window of 700 cuts these hints.
+    [AvaloniaFact]
+    public void Show_LongHintsAndALongNotice_KeepsTheMinimumWidthOfTheNotice()
+    {
+        var shown = Show();
+        shown.Window.Width = 700;
+        shown.Window.Settle();
+        var strip = StripOf(shown);
+        var minWidth = (double)shown.Window.FindResource("NoticeMinWidth")!;
+        strip.Content = new KeyHintContent("Curve", KeyHintSource.GetHints(new EditorCurve { Axis = CurveAxis.Time })!);
+        shown.Window.Settle();
+        var line = strip.Line.DesiredSize.Width;
+
+        shown.ViewModel.Notices.Warning(LongNotice);
+        shown.Window.Settle();
+
+        Assert.True(strip.Bounds.Width < line, $"The hints ({line}) fit in the strip ({strip.Bounds.Width}): the hints are too short for the test.");
+        Assert.True(NoticeOf(shown).Bounds.Width >= minWidth - 1, $"The notice is {NoticeOf(shown).Bounds.Width} wide.");
+        var text = NoticeOf(shown).FindControl<TextBlock>("latestText")!;
+        Assert.Contains(text.TextLayout.TextLines, textLine => textLine.HasCollapsed);
+        Assert.True(text.TextLayout.Width <= text.Bounds.Width + 1, $"The text is {text.TextLayout.Width} wide in a box of {text.Bounds.Width}.");
         Assert.True(strip.ClipToBounds);
+    }
+
+    [AvaloniaFact]
+    public void Move_ThePointerToTheFooter_KeepsTheNoticeInPlace()
+    {
+        var shown = Show();
+        HoverTree(shown);
+        shown.ViewModel.Notices.Warning("The file is missing.");
+        shown.Window.Settle();
+        var notice = NoticeOf(shown);
+        var left = Left(notice, shown.Window);
+        var width = notice.Bounds.Width;
+
+        shown.Window.Hover(FooterOf(shown));
+
+        Assert.Empty(Texts(StripOf(shown)));
+        Assert.Equal(0, StripOf(shown).DesiredSize.Width, 1);
+        Assert.Equal(left, Left(notice, shown.Window), 1);
+        Assert.Equal(width, notice.Bounds.Width, 1);
     }
 
     [AvaloniaFact]

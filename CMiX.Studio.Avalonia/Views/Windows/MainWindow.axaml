@@ -101,16 +101,16 @@
             <Menus:MenuMain DataContext="{Binding MainMenu}" />
         </DockPanel>
 
-        <!-- The footer: the key hints of the control under the pointer (KeyHintPointer), and the latest notice at the right end. -->
+        <!-- The footer: the key hints of the control under the pointer (KeyHintPointer), then the latest notice, centered in the rest. -->
         <Border Padding="{DynamicResource PaddingContent}" DockPanel.Dock="Bottom">
-            <DockPanel HorizontalSpacing="{DynamicResource SpacingLG}">
-                <ViewsNotices:PanelNotices DataContext="{Binding Notices}" DockPanel.Dock="Right" />
+            <ui:PanelFooter NoticeMinWidth="{DynamicResource NoticeMinWidth}" Spacing="{DynamicResource SpacingLG}">
                 <ui:KeyHintStrip
                     x:Name="hintStrip"
                     Content="{Binding #mainWindow.(ui:KeyHintPointer.Content)}"
                     HeldModifiers="{Binding #mainWindow.(ui:KeyHintPointer.HeldModifiers)}"
                     IsVisible="{Binding Interface.ShowKeyHints}" />
-            </DockPanel>
+                <ViewsNotices:PanelNotices DataContext="{Binding Notices}" />
+            </ui:PanelFooter>
         </Border>
 
         <!-- The tree of areas (InterfaceState.Areas). Each area shows the PanelChoice that the user picks with the icon button at its top.

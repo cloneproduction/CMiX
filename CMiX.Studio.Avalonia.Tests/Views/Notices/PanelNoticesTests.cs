@@ -17,7 +17,7 @@ using Xunit;
 
 namespace CMiX.Studio.Avalonia.Tests.Views.Notices;
 
-// The footer of the main window shows the latest notice of the NoticeLog, with the icon and the color of its level.
+// The footer of the main window shows the latest notice of the NoticeLog after the key hints, with the icon and the color of its level.
 public class PanelNoticesTests : IDisposable
 {
     private readonly TestWindows windows = new();
@@ -34,7 +34,7 @@ public class PanelNoticesTests : IDisposable
     }
 
     [AvaloniaFact]
-    public void Show_TheFooter_StandsAtTheBottomUnderTheAreasWithTheNoticeAtTheRightEnd()
+    public void Show_TheFooter_StandsAtTheBottomUnderTheAreas()
     {
         var (_, window, viewModel) = windows.ShowMainWindow();
         viewModel.Notices.Warning("The file is missing.");
@@ -51,9 +51,9 @@ public class PanelNoticesTests : IDisposable
         Assert.Equal(window.Bounds.Height, footerTop.Y + footer.Bounds.Height, 1);
         Assert.Equal((double)window.FindResource("ControlHeightMD")! + padding.Top + padding.Bottom, footer.Bounds.Height, 1);
 
-        // The notice ends at the right end of the footer, inside its padding.
+        // The notice stays inside the padding of the footer and takes only its own width.
         var noticeRight = panel.TranslatePoint(new Point(panel.Bounds.Width, 0), window)!.Value.X;
-        Assert.Equal(window.Bounds.Width - padding.Right, noticeRight, 1);
+        Assert.True(noticeRight <= window.Bounds.Width - padding.Right + 0.5, "The notice ends in the padding of the footer.");
         var text = Find<Control>(window, "latestNotice");
         Assert.Equal(noticeRight, text.TranslatePoint(new Point(text.Bounds.Width, 0), window)!.Value.X, 1);
         Assert.True(panel.Bounds.Width < footer.Bounds.Width / 2, "The notice takes more than its own width.");

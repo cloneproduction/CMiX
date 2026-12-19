@@ -19,8 +19,8 @@
         </Style>
     </UserControl.Styles>
 
-    <!-- The notice of the footer of the main window, at its right end. It shows the latest notice, and nothing when there is none. -->
-    <Panel Height="{DynamicResource ControlHeightMD}">
+    <!-- The notice of the footer of the main window, after the key hints. It shows the latest notice, and nothing when there is none. -->
+    <Panel Height="{DynamicResource ControlHeightMD}" MaxWidth="{DynamicResource NoticeMaxWidth}">
         <ui:DockPanelContent
             x:Name="latestNotice"
             IsVisible="{Binding Latest, Converter={x:Static ObjectConverters.IsNotNull}}">
