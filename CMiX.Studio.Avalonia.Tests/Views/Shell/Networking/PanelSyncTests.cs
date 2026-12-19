@@ -7,11 +7,11 @@ using Avalonia.VisualTree;
 using CMiX.Studio.Avalonia.Shell.Settings;
 using CMiX.Studio.Avalonia.Shell.Windows;
 using CMiX.Studio.Avalonia.Tests.Support;
-using CMiX.Studio.Avalonia.Views.Networking;
+using CMiX.Studio.Avalonia.Views.Shell.Networking;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 
-namespace CMiX.Studio.Avalonia.Tests.Views.Networking;
+namespace CMiX.Studio.Avalonia.Tests.Views.Shell.Networking;
 
 // The sync panel shows the status. The connection fields are on the Sync page of Preferences.
 public class PanelSyncTests : IDisposable

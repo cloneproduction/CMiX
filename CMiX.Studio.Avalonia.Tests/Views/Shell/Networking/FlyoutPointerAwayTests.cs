@@ -10,11 +10,11 @@ using CMiX.Studio.Avalonia.Shell.Networking;
 using CMiX.Studio.Avalonia.Tests.Support;
 using CMiX.Studio.Avalonia.Views;
 using CMiX.Studio.Avalonia.Views.Modulation;
-using CMiX.Studio.Avalonia.Views.Networking;
+using CMiX.Studio.Avalonia.Views.Shell.Networking;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 
-namespace CMiX.Studio.Avalonia.Tests.Views.Networking;
+namespace CMiX.Studio.Avalonia.Tests.Views.Shell.Networking;
 
 // The menu Resolve Sync of the sync settings closes when the pointer goes far away from it.
 public class FlyoutPointerAwayTests

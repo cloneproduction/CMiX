@@ -1,8 +1,8 @@
 <UserControl
-    x:Class="CMiX.Studio.Avalonia.Views.Networking.PanelSync"
+    x:Class="CMiX.Studio.Avalonia.Views.Shell.Networking.PanelSync"
     xmlns="https://github.com/avaloniaui"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-    xmlns:ViewsNetworking="clr-namespace:CMiX.Studio.Avalonia.Views.Networking"
+    xmlns:ViewsNetworking="clr-namespace:CMiX.Studio.Avalonia.Views.Shell.Networking"
     xmlns:ui="https://github.com/cloneproduction/CMiX.UI"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     d:DesignWidth="400"

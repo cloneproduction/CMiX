@@ -13,12 +13,12 @@ using CMiX.Core.Networking;
 using CMiX.Studio.Avalonia.Shell.Networking;
 using CMiX.Studio.Avalonia.Tests.Support;
 using CMiX.Studio.Avalonia.Views;
-using CMiX.Studio.Avalonia.Views.Networking;
 using CMiX.Studio.Avalonia.Views.Shell.Menus;
+using CMiX.Studio.Avalonia.Views.Shell.Networking;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 
-namespace CMiX.Studio.Avalonia.Tests.Views.Networking;
+namespace CMiX.Studio.Avalonia.Tests.Views.Shell.Networking;
 
 // The menu row of the main window shows the state of the connection and the state of the sync, as the Network panel does.
 // The sync dots have the same colors in the main window and in the sync settings.

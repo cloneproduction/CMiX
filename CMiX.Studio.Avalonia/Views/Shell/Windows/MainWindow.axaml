@@ -9,7 +9,7 @@
     xmlns:TextureSources="clr-namespace:CMiX.Core.Texturing.Sources;assembly=CMiX.Core"
     xmlns:ui="https://github.com/cloneproduction/CMiX.UI"
     xmlns:Areas="clr-namespace:CMiX.Studio.Avalonia.Views.Areas"
-    xmlns:ViewsNetworking="clr-namespace:CMiX.Studio.Avalonia.Views.Networking"
+    xmlns:ViewsNetworking="clr-namespace:CMiX.Studio.Avalonia.Views.Shell.Networking"
     xmlns:ViewsLogs="clr-namespace:CMiX.Studio.Avalonia.Views.Shell.Logs"
     xmlns:Menus="clr-namespace:CMiX.Studio.Avalonia.Views.Shell.Menus"
     xmlns:Windows="clr-namespace:CMiX.Studio.Avalonia.Views.Shell.Windows"

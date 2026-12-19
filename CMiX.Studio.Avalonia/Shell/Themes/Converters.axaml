@@ -5,7 +5,7 @@
     xmlns:Kinds="clr-namespace:CMiX.Studio.Avalonia.Tree.Kinds"
     xmlns:tempo="clr-namespace:CMiX.Studio.Avalonia.Tempo"
     xmlns:Areas="clr-namespace:CMiX.Studio.Avalonia.Views.Areas"
-    xmlns:ViewsNetworking="clr-namespace:CMiX.Studio.Avalonia.Views.Networking"
+    xmlns:ViewsNetworking="clr-namespace:CMiX.Studio.Avalonia.Views.Shell.Networking"
     xmlns:Modulation="clr-namespace:CMiX.Studio.Avalonia.Views.Modulation"
     xmlns:ViewsFilters="clr-namespace:CMiX.Studio.Avalonia.Views.Texturing.Filters">
 

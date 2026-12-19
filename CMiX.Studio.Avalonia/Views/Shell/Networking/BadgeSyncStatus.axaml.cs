@@ -3,7 +3,7 @@
 
 using Avalonia.Controls;
 
-namespace CMiX.Studio.Avalonia.Views.Networking;
+namespace CMiX.Studio.Avalonia.Views.Shell.Networking;
 
 public partial class BadgeSyncStatus : UserControl
 {

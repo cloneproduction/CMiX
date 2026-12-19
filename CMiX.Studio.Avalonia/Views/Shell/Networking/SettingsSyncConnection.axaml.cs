@@ -7,7 +7,7 @@ using Avalonia.Controls;
 using Avalonia.VisualTree;
 using CMiX.Studio.Avalonia.Shell.Networking;
 
-namespace CMiX.Studio.Avalonia.Views.Networking;
+namespace CMiX.Studio.Avalonia.Views.Shell.Networking;
 
 // The Redis connection of the sync peer: the edit boxes, Connect and Revert.
 // The first show loads the saved values. A later show keeps the typed values.

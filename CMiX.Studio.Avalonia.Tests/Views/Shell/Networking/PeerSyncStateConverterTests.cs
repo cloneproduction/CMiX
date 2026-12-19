@@ -3,10 +3,10 @@
 
 using System.Globalization;
 using CMiX.Core.Networking.Store;
-using CMiX.Studio.Avalonia.Views.Networking;
+using CMiX.Studio.Avalonia.Views.Shell.Networking;
 using Xunit;
 
-namespace CMiX.Studio.Avalonia.Tests.Views.Networking;
+namespace CMiX.Studio.Avalonia.Tests.Views.Shell.Networking;
 
 public class PeerSyncStateConverterTests
 {

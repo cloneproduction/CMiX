@@ -181,7 +181,7 @@ public class CommandBindingTests : IDisposable
     public void SettingsSyncConnection_ConnectButton_HoldsTheConnectCommand()
     {
         var viewModel = TestServiceProviderFactory.Create().GetRequiredService<SyncSetup>();
-        var view = new CMiX.Studio.Avalonia.Views.Networking.SettingsSyncConnection { DataContext = viewModel };
+        var view = new CMiX.Studio.Avalonia.Views.Shell.Networking.SettingsSyncConnection { DataContext = viewModel };
         Show(view);
 
         var button = view.FindControl<Button>("connectButton")!;
@@ -249,7 +249,7 @@ public class CommandBindingTests : IDisposable
     public void SettingsSyncConnection_RevertButton_HoldsTheLoadConnectionCommand()
     {
         var viewModel = TestServiceProviderFactory.Create().GetRequiredService<SyncSetup>();
-        var view = new CMiX.Studio.Avalonia.Views.Networking.SettingsSyncConnection { DataContext = viewModel };
+        var view = new CMiX.Studio.Avalonia.Views.Shell.Networking.SettingsSyncConnection { DataContext = viewModel };
         Show(view);
 
         var button = view.FindControl<Button>("revertButton")!;
@@ -261,7 +261,7 @@ public class CommandBindingTests : IDisposable
     public void SettingsSync_ConnectionButton_HoldsTheOpenPageCommandOfPreferencesWithSync()
     {
         var main = TestServiceProviderFactory.Create().GetRequiredService<Main>();
-        var view = new CMiX.Studio.Avalonia.Views.Networking.SettingsSync { DataContext = main.SettingsSync };
+        var view = new CMiX.Studio.Avalonia.Views.Shell.Networking.SettingsSync { DataContext = main.SettingsSync };
         windows.Add(new Window { DataContext = main, Content = view, Width = 400, Height = 400 }).Show();
         Dispatcher.UIThread.RunJobs();
 
@@ -275,7 +275,7 @@ public class CommandBindingTests : IDisposable
     public void SettingsSync_ResolveSyncEntries_HoldThePushAndPullCommands()
     {
         var viewModel = TestServiceProviderFactory.Create().GetRequiredService<SyncSetup>();
-        var view = new CMiX.Studio.Avalonia.Views.Networking.SettingsSync { DataContext = viewModel };
+        var view = new CMiX.Studio.Avalonia.Views.Shell.Networking.SettingsSync { DataContext = viewModel };
         Show(view);
         var syncButton = view.FindControl<Button>("syncButton")!;
         syncButton.Flyout!.ShowAt(syncButton);

@@ -7,7 +7,7 @@ using Avalonia.Data;
 using Avalonia.Data.Converters;
 using CMiX.Core.Networking.Status;
 
-namespace CMiX.Studio.Avalonia.Views.Networking;
+namespace CMiX.Studio.Avalonia.Views.Shell.Networking;
 
 // The text of the connect button from SyncPeer.Phase.
 public sealed class SyncPhaseToConnectTextConverter : IValueConverter

@@ -7,12 +7,12 @@ using Avalonia.Threading;
 using CMiX.Core.Networking;
 using CMiX.Studio.Avalonia.Shell.Networking;
 using CMiX.Studio.Avalonia.Tests.Support;
-using CMiX.Studio.Avalonia.Views.Networking;
+using CMiX.Studio.Avalonia.Views.Shell.Networking;
 using CMiX.UI.Controls.Toggles;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 
-namespace CMiX.Studio.Avalonia.Tests.Views.Networking;
+namespace CMiX.Studio.Avalonia.Tests.Views.Shell.Networking;
 
 public class SettingsSyncConnectionTests
 {
