@@ -4,7 +4,7 @@
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Linq;
-using CMiX.Core.BaseControls;
+using CMiX.Core.Assets;
 using CMiX.Core.Texturing.Sources;
 using CMiX.Studio.Avalonia.Tree.Badges;
 using CMiX.Studio.Avalonia.Tree.Kinds;

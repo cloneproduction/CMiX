@@ -2,9 +2,8 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 using System.Text;
-using CMiX.Core.Modulation;
 
-namespace CMiX.Core.BaseControls;
+namespace CMiX.Core.Modulation;
 
 // Makes the display name of a value from its property name.
 public static class LabelText

@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 using System.Windows.Input;
+using CMiX.Core.Modulation;
 using CMiX.Core.Networking.Messages;
 using CommunityToolkit.Mvvm.Input;
 

@@ -3,7 +3,7 @@
 
 using System.Text.Json;
 using System.Text.Json.Serialization;
-using CMiX.Core.BaseControls;
+using CMiX.Core.Assets;
 
 namespace CMiX.Core.Persistence;
 

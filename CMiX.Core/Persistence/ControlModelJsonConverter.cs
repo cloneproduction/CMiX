@@ -49,6 +49,7 @@ public class ControlModelJsonConverter : JsonConverter<IControlModel>
         ["CMiX.Core.Modulation.Modulators.BeatLFOModulatorModel"] = "CMiX.Core.Modulation.Modulators.LFOModulatorModel",
         ["CMiX.Core.Modulation.Modulators.BeatRandomModulatorModel"] = "CMiX.Core.Modulation.Modulators.RandomModulatorModel",
         ["CMiX.Core.Modulation.Modulators.BeatStepModulatorModel"] = "CMiX.Core.Modulation.Modulators.StepModulatorModel",
+        ["CMiX.Core.BaseControls.AssetSelectorModel"] = "CMiX.Core.Assets.AssetSelectorModel",
     };
 
     public override IControlModel Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
