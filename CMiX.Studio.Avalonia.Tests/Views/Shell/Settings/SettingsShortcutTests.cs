@@ -11,14 +11,14 @@ using CMiX.Studio.Avalonia.Shell.Settings;
 using CMiX.Studio.Avalonia.Shell.Settings.Shortcuts;
 using CMiX.Studio.Avalonia.Tests.Support;
 using CMiX.Studio.Avalonia.Views;
-using CMiX.Studio.Avalonia.Views.Settings;
+using CMiX.Studio.Avalonia.Views.Shell.Settings;
 using CMiX.UI.Controls.Texts;
 using CMiX.UI.Panels;
 using CMiX.UI.Tests.Support;
 using Xunit;
 using Ellipse = Avalonia.Controls.Shapes.Ellipse;
 
-namespace CMiX.Studio.Avalonia.Tests.Views.Settings;
+namespace CMiX.Studio.Avalonia.Tests.Views.Shell.Settings;
 
 // The Shortcuts view of the Keymap page of Preferences.
 public class SettingsShortcutTests : IDisposable

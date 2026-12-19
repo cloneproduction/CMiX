@@ -3,7 +3,7 @@
 
 using Avalonia.Controls;
 
-namespace CMiX.Studio.Avalonia.Views.Settings;
+namespace CMiX.Studio.Avalonia.Views.Shell.Settings;
 
 public partial class SettingsShortcut : UserControl
 {
