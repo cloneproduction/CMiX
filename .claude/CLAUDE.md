@@ -81,6 +81,10 @@ and they win over the first rule of Answers.
 - After the last phase, the main agent gives a short retrospective in the answer:
   what went wrong, and one change to CLAUDE.md or to memory that prevents it.
   The owner approves the change before it is written. No retrospective file.
+- Before a plan or a proposal names a token, a brush, a type or a control, a search finds it and the
+  agent reads its definition and one use. The plan names only a part whose role fits the need. When
+  no part fits, the plan says so and proposes the new part as a question for the owner.
+- The main agent does not edit the files of a step while its subagent runs.
 
 ## Approval
 
