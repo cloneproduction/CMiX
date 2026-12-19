@@ -5,7 +5,7 @@ using System.Linq;
 using Avalonia.Input;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
-using CMiX.Studio.Avalonia.Settings.Shortcuts;
+using CMiX.Studio.Avalonia.Shell.Settings.Shortcuts;
 using CMiX.Studio.Avalonia.Views.Tree.Input.Focus;
 using CMiX.Studio.Avalonia.Views.Windows;
 using CMiX.UI.Controls.Collection;

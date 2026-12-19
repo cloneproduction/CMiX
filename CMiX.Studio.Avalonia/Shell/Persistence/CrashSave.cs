@@ -6,7 +6,7 @@ using System.IO;
 using System.Threading.Tasks;
 using CMiX.Core.Compositing;
 using CMiX.Core.Persistence;
-using CMiX.Studio.Avalonia.Settings;
+using CMiX.Studio.Avalonia.Shell.Settings;
 
 namespace CMiX.Studio.Avalonia.Shell.Persistence;
 

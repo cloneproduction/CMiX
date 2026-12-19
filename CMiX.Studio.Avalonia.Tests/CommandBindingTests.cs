@@ -16,7 +16,7 @@ using CMiX.Core.Texturing.Filters;
 using CMiX.Studio.Avalonia.Networking;
 using CMiX.Studio.Avalonia.Prefabs;
 using CMiX.Studio.Avalonia.Presets;
-using CMiX.Studio.Avalonia.Settings;
+using CMiX.Studio.Avalonia.Shell.Settings;
 using CMiX.Studio.Avalonia.Shell.Windows;
 using CMiX.Studio.Avalonia.Tests.Support;
 using CMiX.UI.Controls.Collection;

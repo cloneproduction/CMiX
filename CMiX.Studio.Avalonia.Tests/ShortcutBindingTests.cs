@@ -3,7 +3,7 @@
 
 using System.Text.RegularExpressions;
 using CMiX.Core.Tests.Support;
-using CMiX.Studio.Avalonia.Settings.Shortcuts;
+using CMiX.Studio.Avalonia.Shell.Settings.Shortcuts;
 using CMiX.Studio.Avalonia.Tests.Support;
 using Xunit;
 

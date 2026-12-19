@@ -7,7 +7,7 @@ using System.Linq;
 using CMiX.Core;
 using CMiX.Core.Presets;
 using CMiX.Core.Texturing;
-using CMiX.Studio.Avalonia.Settings;
+using CMiX.Studio.Avalonia.Shell.Settings;
 
 namespace CMiX.Studio.Avalonia.Presets;
 

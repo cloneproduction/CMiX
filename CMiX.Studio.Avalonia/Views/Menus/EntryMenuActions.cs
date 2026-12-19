@@ -7,7 +7,7 @@ using System.Linq;
 using Avalonia.VisualTree;
 using CMiX.Core.Texturing;
 using CMiX.Studio.Avalonia.Prefabs;
-using CMiX.Studio.Avalonia.Settings.Shortcuts;
+using CMiX.Studio.Avalonia.Shell.Settings.Shortcuts;
 using CMiX.Studio.Avalonia.Views.Presets;
 using CMiX.UI.Menus;
 

@@ -14,7 +14,7 @@ using Avalonia.Threading;
 using Avalonia.VisualTree;
 using CMiX.Core.Entities;
 using CMiX.Core.Tests.Support;
-using CMiX.Studio.Avalonia.Settings;
+using CMiX.Studio.Avalonia.Shell.Settings;
 using CMiX.Studio.Avalonia.Tests.Support;
 using CMiX.Studio.Avalonia.Views;
 using CMiX.Studio.Avalonia.Views.Areas;

@@ -1,0 +1,87 @@
+// SPDX-FileCopyrightText: 2017-2026 CloneProduction Shanghai Company Limited and CMiX contributors
+// SPDX-License-Identifier: LGPL-3.0-or-later
+
+using System;
+using CMiX.Studio.Avalonia.Areas;
+using CMiX.UI.Areas.Tree;
+using CommunityToolkit.Mvvm.ComponentModel;
+
+namespace CMiX.Studio.Avalonia.Shell.Settings;
+
+// The interface settings of the Studio (StudioSettings.Interface), live, for the views and the Settings panel.
+// A change is kept in StudioSettingsFile.Current and saved when the window closes.
+public sealed partial class InterfaceState : ObservableObject
+{
+    private readonly StudioSettingsFile? file;
+
+    // With no file, nothing is read or saved.
+    public InterfaceState()
+    {
+    }
+
+    public InterfaceState(StudioSettingsFile file) => this.file = file;
+
+    // The default values come from InterfaceSettings.
+    private static readonly InterfaceSettings Defaults = new();
+
+    // The part of the height that the Tempo area takes in the default tree, from 0 to 1.
+    private const double TempoRowShare = 0.12;
+
+    // The part of the width that the Tree area takes next to the Inspector area in the default tree.
+    private const double SidePanelShare = 0.5;
+
+    // The key hints in the footer of the main window. On by default.
+    [ObservableProperty]
+    private bool showKeyHints = Defaults.ShowKeyHints;
+
+    // The tree of areas of the window. The Changed event of the tree writes the tree into the settings. Maximized is not saved.
+    // The default tree has no handler. Only a tree from Load writes into the settings.
+    [ObservableProperty]
+    private AreaTree areas = DefaultTree();
+
+    // A missing or broken file gives the defaults.
+    public void Load()
+    {
+        if (file is null)
+            return;
+
+        var settings = file.Load().Interface ?? new InterfaceSettings();
+        ShowKeyHints = settings.ShowKeyHints;
+        if (settings.Areas is not null)
+            Areas = new AreaTree(settings.Areas.ToNode(PanelChoice.Tree.Key));
+        else
+            Areas = DefaultTree();
+    }
+
+    // The Tempo area above the Tree area side by side with the Inspector area.
+    private static AreaTree DefaultTree()
+    {
+        var left = new AreaLeaf(PanelChoice.Tree.Key);
+        var right = new AreaLeaf(PanelChoice.Inspector.Key);
+        var sidePanels = new AreaSplit(SplitDirection.Horizontal, SidePanelShare, left, right);
+        var tempo = new AreaLeaf(PanelChoice.Tempo.Key);
+        return new AreaTree(new AreaSplit(SplitDirection.Vertical, TempoRowShare, tempo, sidePanels));
+    }
+
+    partial void OnAreasChanged(AreaTree? oldValue, AreaTree newValue)
+    {
+        if (oldValue is not null)
+            oldValue.Changed -= OnAreasTreeChanged;
+
+        newValue.Changed += OnAreasTreeChanged;
+    }
+
+    private void OnAreasTreeChanged(object? sender, EventArgs e) => Change(settings => settings.Areas = AreaSettings.From(Areas.Root));
+
+    partial void OnShowKeyHintsChanged(bool value) => Change(settings => settings.ShowKeyHints = value);
+
+    // Changes one key of the current interface settings. The other keys keep their values.
+    private void Change(Action<InterfaceSettings> change)
+    {
+        if (file is null)
+            return;
+
+        file.Current.Interface ??= new InterfaceSettings();
+        change(file.Current.Interface);
+    }
+}

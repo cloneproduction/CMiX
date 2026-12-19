@@ -7,7 +7,7 @@ using CMiX.Core.Networking.Credentials;
 using CMiX.Core.Tests;
 using CMiX.Core.Tests.Support;
 using CMiX.Studio.Avalonia.Networking;
-using CMiX.Studio.Avalonia.Settings;
+using CMiX.Studio.Avalonia.Shell.Settings;
 using CMiX.Studio.Avalonia.Tests.Support;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;

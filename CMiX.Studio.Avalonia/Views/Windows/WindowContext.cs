@@ -5,8 +5,8 @@ using Avalonia;
 using Avalonia.Controls;
 using CMiX.Core.Assets;
 using CMiX.Studio.Avalonia.Presets;
-using CMiX.Studio.Avalonia.Settings.Shortcuts;
 using CMiX.Studio.Avalonia.Shell.Logs;
+using CMiX.Studio.Avalonia.Shell.Settings.Shortcuts;
 
 namespace CMiX.Studio.Avalonia.Views.Windows;
 

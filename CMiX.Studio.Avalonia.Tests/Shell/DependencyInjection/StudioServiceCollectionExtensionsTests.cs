@@ -4,8 +4,8 @@
 using CMiX.Core.DependencyInjection;
 using CMiX.Core.Tests.Support;
 using CMiX.Studio.Avalonia.Shell.DependencyInjection;
-using CMiX.Studio.Avalonia.Settings;
-using CMiX.Studio.Avalonia.Settings.Shortcuts;
+using CMiX.Studio.Avalonia.Shell.Settings;
+using CMiX.Studio.Avalonia.Shell.Settings.Shortcuts;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 

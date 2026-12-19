@@ -15,7 +15,7 @@ using CMiX.Core;
 using CMiX.Core.BaseControls;
 using CMiX.Core.Undo;
 using CMiX.Studio.Avalonia.Editing;
-using CMiX.Studio.Avalonia.Settings.Shortcuts;
+using CMiX.Studio.Avalonia.Shell.Settings.Shortcuts;
 using CMiX.Studio.Avalonia.Tests.Support;
 using CMiX.Studio.Avalonia.Views.Curves;
 using CMiX.UI.Controls.Curves;
