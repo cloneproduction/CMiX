@@ -51,7 +51,7 @@ public class TransactionRuleTests
         ("CMiX.Core/Networking/ProjectSyncTarget.cs", "Enter(ChangeOrigin.Peer)", "A message of a peer is not sent back and records no step."),
         ("CMiX.Core/Networking/ProjectSyncTarget.cs", "Enter(ChangeOrigin.Load)", "A snapshot replaces the project."),
         ("CMiX.Core/Prefabs/Managers/PrefabManager.cs", "Enter(ChangeOrigin.Load)", "The name of a copy is part of the copy, and a removed item ends with its list."),
-        ("CMiX.Studio.Avalonia/Persistence/ProjectSession.cs", "Enter(ChangeOrigin.Load)", "A file or a snapshot replaces the session."),
+        ("CMiX.Studio.Avalonia/Shell/Persistence/ProjectSession.cs", "Enter(ChangeOrigin.Load)", "A file or a snapshot replaces the session."),
     ];
 
     private sealed record Finding(string File, string Text);

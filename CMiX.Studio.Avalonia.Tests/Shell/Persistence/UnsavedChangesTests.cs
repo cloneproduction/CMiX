@@ -3,8 +3,8 @@ using Avalonia.Headless.XUnit;
 using Avalonia.Threading;
 using CMiX.Core.Compositing;
 using CMiX.Core.Tests.Support;
-using CMiX.Studio.Avalonia.Persistence;
 using CMiX.Studio.Avalonia.Shell.Logs;
+using CMiX.Studio.Avalonia.Shell.Persistence;
 using CMiX.Studio.Avalonia.Shell.Prompts;
 using CMiX.Studio.Avalonia.Tests.Integration;
 using CMiX.Studio.Avalonia.Tests.Support;
@@ -15,7 +15,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 using Composition = CMiX.Core.Compositing.Composition;
 
-namespace CMiX.Studio.Avalonia.Tests.Persistence;
+namespace CMiX.Studio.Avalonia.Tests.Shell.Persistence;
 
 // The project has unsaved changes when it differs from the last time it was saved, opened or started new.
 public class UnsavedChangesTests : IDisposable

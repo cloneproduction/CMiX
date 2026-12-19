@@ -19,7 +19,7 @@ using Microsoft.Extensions.DependencyInjection;
 using VL.Serialization.MessagePack;
 using Xunit;
 
-namespace CMiX.Studio.Avalonia.Tests.Persistence;
+namespace CMiX.Studio.Avalonia.Tests.Shell.Persistence;
 
 // A file that opens while the Studio and the engine share one store.
 public class ProjectFileTests : IDisposable

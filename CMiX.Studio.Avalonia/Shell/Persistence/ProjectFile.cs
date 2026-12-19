@@ -13,7 +13,7 @@ using CommunityToolkit.Mvvm.Input;
 using HanumanInstitute.MvvmDialogs;
 using HanumanInstitute.MvvmDialogs.FrameworkDialogs;
 
-namespace CMiX.Studio.Avalonia.Persistence;
+namespace CMiX.Studio.Avalonia.Shell.Persistence;
 
 // The project file of the session: its path, the title bar text and the four file commands with their dialogs.
 public sealed partial class ProjectFile : ObservableObject

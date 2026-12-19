@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 using System.Threading.Tasks;
-using CMiX.Studio.Avalonia.Persistence;
+using CMiX.Studio.Avalonia.Shell.Persistence;
 
 namespace CMiX.Studio.Avalonia.Views.Windows;
 

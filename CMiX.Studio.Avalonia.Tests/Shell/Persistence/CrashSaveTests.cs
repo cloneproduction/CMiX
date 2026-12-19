@@ -5,13 +5,13 @@ using Avalonia.Headless.XUnit;
 using CMiX.Core.Compositing;
 using CMiX.Core.Persistence;
 using CMiX.Core.Tests.Support;
-using CMiX.Studio.Avalonia.Persistence;
 using CMiX.Studio.Avalonia.Settings;
+using CMiX.Studio.Avalonia.Shell.Persistence;
 using CMiX.Studio.Avalonia.Tests.Support;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 
-namespace CMiX.Studio.Avalonia.Tests.Persistence;
+namespace CMiX.Studio.Avalonia.Tests.Shell.Persistence;
 
 // An exception that ends the process leaves a line in the crash log and a copy of the project.
 public class CrashSaveTests : IDisposable

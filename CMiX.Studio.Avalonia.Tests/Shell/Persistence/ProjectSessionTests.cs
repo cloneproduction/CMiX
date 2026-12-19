@@ -4,13 +4,13 @@ using CMiX.Core.Networking.Messages;
 using CMiX.Core.Tests.Support;
 using CMiX.Core.Texturing.Sources;
 using CMiX.Core.Undo;
-using CMiX.Studio.Avalonia.Persistence;
+using CMiX.Studio.Avalonia.Shell.Persistence;
 using CMiX.Studio.Avalonia.Tests.Support;
 using CMiX.Studio.Avalonia.Windows;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 
-namespace CMiX.Studio.Avalonia.Tests.Persistence;
+namespace CMiX.Studio.Avalonia.Tests.Shell.Persistence;
 
 // The six repository lists are not part of a project. ProjectSession empties them on a peer snapshot,
 // on File > New and on File > Open, and the repository lets the items go.
