@@ -33,8 +33,9 @@ public abstract class PanelChoice
     public static PanelChoice Settings { get; } = new SettingsPanelChoice();
     public static PanelChoice Tempo { get; } = new TempoPanelChoice();
     public static PanelChoice Network { get; } = new NetworkPanelChoice();
+    public static PanelChoice Log { get; } = new LogPanelChoice();
 
-    public static IReadOnlyList<PanelChoice> All { get; } = [Tree, Tabs, Assets, Inspector, Settings, Tempo, Network];
+    public static IReadOnlyList<PanelChoice> All { get; } = [Tree, Tabs, Assets, Inspector, Settings, Tempo, Network, Log];
 
     // The choice with this Key. A key that no choice has gives the fallback.
     public static PanelChoice KeyedOr(string? key, PanelChoice fallback)
