@@ -144,6 +144,61 @@ public class NoticeLogTests
         Assert.Equal("failed", log.Latest?.Text);
     }
 
+    [AvaloniaFact]
+    public void Add_ThreeNotices_KeepsThemInOrder()
+    {
+        var log = new NoticeLog(time);
+
+        log.Info("one");
+        log.Warning("two");
+        log.Error("three");
+
+        Assert.Equal(["one", "two", "three"], log.All.Select(notice => notice.Text));
+        Assert.Same(log.Latest, log.All[^1]);
+    }
+
+    [AvaloniaFact]
+    public void Add_TheSameLevelAndText_CountsOneEntry()
+    {
+        var log = new NoticeLog(time);
+
+        log.Error("failed");
+        log.Error("failed");
+        log.Error("failed");
+
+        var notice = Assert.Single(log.All);
+        Assert.Equal(3, notice.Count);
+    }
+
+    [AvaloniaFact]
+    public void Add_MoreThanTheLimit_DropsTheOldest()
+    {
+        var log = new NoticeLog(time);
+
+        for (var index = 0; index <= NoticeLog.AllLimit; index++)
+            log.Info($"notice {index}");
+
+        Assert.Equal(NoticeLog.AllLimit, log.All.Count);
+        Assert.Equal("notice 1", log.All[0].Text);
+        Assert.Equal($"notice {NoticeLog.AllLimit}", log.All[^1].Text);
+    }
+
+    [AvaloniaFact]
+    public void End_TheLatest_KeepsItInAll()
+    {
+        var log = new NoticeLog(time);
+
+        log.Info("saved");
+        Pass(NoticeLog.LatestDuration.TotalSeconds);
+        Assert.Null(log.Latest);
+
+        log.Info("saved");
+
+        Assert.Equal(2, log.All.Count);
+        Assert.Equal(1, log.All[1].Count);
+        Assert.Same(log.Latest, log.All[1]);
+    }
+
     private void Pass(double seconds)
     {
         time.Now += (long)(seconds * time.TimestampFrequency);

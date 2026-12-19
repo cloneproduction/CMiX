@@ -2,15 +2,17 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 using System;
+using System.Collections.ObjectModel;
 using System.Threading;
 using Avalonia.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace CMiX.Studio.Avalonia.Notices;
 
-// Keeps the latest notice of the session. A caller on any thread can add; the add runs on the UI thread.
+// Keeps the notices of the session. The footer shows the latest. A caller on any thread can add; the add runs on the UI thread.
 public sealed partial class NoticeLog : ObservableObject
 {
+    public const int AllLimit = 100;
     public static readonly TimeSpan LatestDuration = TimeSpan.FromSeconds(5);
     public static readonly TimeSpan LatestErrorDuration = TimeSpan.FromSeconds(10);
 
@@ -27,6 +29,9 @@ public sealed partial class NoticeLog : ObservableObject
         this.time = time;
     }
 
+    // The notices of the session, newest last. Over AllLimit the oldest goes.
+    public ObservableCollection<Notice> All { get; } = [];
+
     public void Info(string text) => Add(NoticeLevel.Info, text);
 
     public void Warning(string text) => Add(NoticeLevel.Warning, text);
@@ -40,7 +45,12 @@ public sealed partial class NoticeLog : ObservableObject
         if (Latest is { } last && last.Level == level && last.Text == text)
             last.Count++;
         else
+        {
             Latest = new Notice(level, text);
+            All.Add(Latest);
+            if (All.Count > AllLimit)
+                All.RemoveAt(0);
+        }
 
         StopLatestTimer();
         StartLatestTimer(DurationOf(level));

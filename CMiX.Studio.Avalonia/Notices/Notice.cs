@@ -5,7 +5,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace CMiX.Studio.Avalonia.Notices;
 
-// One notice of the footer. A repeat of the same level and text adds to Count.
+// One notice of the session. The footer shows the latest. A repeat of the same level and text adds to Count.
 public sealed partial class Notice : ObservableObject
 {
     [ObservableProperty]
