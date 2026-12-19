@@ -464,7 +464,7 @@ public class FactoryPresetsTests
     }
 
     [Fact]
-    public void All_NoiseDithering_HasLevels256AndDitherNoiseOne()
+    public void All_NoiseDithering_HasLevels256AndNoiseOne()
     {
         var noise = (DitherModel)DitherPresets.All().Single(p => p.Name == "Noise Dithering").Model;
 

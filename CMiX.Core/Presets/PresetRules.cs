@@ -9,7 +9,7 @@ namespace CMiX.Core.Presets;
 // The names of the parts that the apply of a preset never changes.
 public static class PresetRules
 {
-    internal static readonly string[] KeptByPreset =
+    internal static readonly IReadOnlyList<string> KeptByPreset =
     [
         nameof(ItemModel.Name),
         nameof(ItemModel.Hidden),

@@ -60,7 +60,7 @@ public abstract partial class TextureShaderBase : Item, IModulatable, IDisposabl
         base.FromModel(model);
     }
 
-    // Changes the settings of a live shader. The ID, the name, the visibility, the solo, the modulators and the textures stay.
+    // Changes the settings of a live shader. The ID, the lists and the parts of PresetRules.KeptByPreset stay.
     // The model comes from ControlCloner.CloneForLive, so each value keeps its modulator assignment.
-    public virtual void ApplyFrom(IControlModel model) => ModelMapper.LoadPartsExcept(this, model, PresetRules.KeptByPreset);
+    public void ApplyFrom(IControlModel model) => ModelMapper.LoadPartsExcept(this, model, PresetRules.KeptByPreset);
 }
