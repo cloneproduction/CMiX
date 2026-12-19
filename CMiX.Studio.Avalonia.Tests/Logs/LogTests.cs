@@ -4,14 +4,14 @@
 using Avalonia.Headless.XUnit;
 using Avalonia.Threading;
 using CMiX.Core.Tests.Support;
-using CMiX.Studio.Avalonia.Notices;
+using CMiX.Studio.Avalonia.Logs;
 using CMiX.Studio.Avalonia.Tests.Support;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 
-namespace CMiX.Studio.Avalonia.Tests.Notices;
+namespace CMiX.Studio.Avalonia.Tests.Logs;
 
-public class NoticeLogTests
+public class LogTests
 {
     private readonly FakeTimeProvider time = new();
 
@@ -20,55 +20,55 @@ public class NoticeLogTests
     {
         var provider = TestServiceProviderFactory.Create();
 
-        Assert.Same(provider.GetRequiredService<NoticeLog>(), provider.GetRequiredService<NoticeLog>());
+        Assert.Same(provider.GetRequiredService<Log>(), provider.GetRequiredService<Log>());
     }
 
     [AvaloniaFact]
-    public void Add_ThreeNotices_ShowsTheNewest()
+    public void Add_ThreeEntries_ShowsTheNewest()
     {
-        var log = new NoticeLog(time);
+        var log = new Log(time);
 
         log.Info("one");
         log.Warning("two");
         log.Error("three");
 
         Assert.Equal("three", log.Latest?.Text);
-        Assert.Equal(NoticeLevel.Error, log.Latest?.Level);
+        Assert.Equal(LogLevel.Error, log.Latest?.Level);
     }
 
     [AvaloniaFact]
     public void Add_TheSameLevelAndText_CountsTheNewest()
     {
-        var log = new NoticeLog(time);
+        var log = new Log(time);
 
         log.Error("failed");
-        var notice = log.Latest;
+        var entry = log.Latest;
         log.Error("failed");
         log.Error("failed");
 
-        Assert.Same(notice, log.Latest);
-        Assert.Equal(3, notice?.Count);
+        Assert.Same(entry, log.Latest);
+        Assert.Equal(3, entry?.Count);
     }
 
     [AvaloniaFact]
     public void Add_TheSameTextAtAnotherLevel_ReplacesTheLatest()
     {
-        var log = new NoticeLog(time);
+        var log = new Log(time);
 
         log.Warning("failed");
         log.Error("failed");
 
-        Assert.Equal(NoticeLevel.Error, log.Latest?.Level);
+        Assert.Equal(LogLevel.Error, log.Latest?.Level);
         Assert.Equal(1, log.Latest?.Count);
     }
 
     [AvaloniaFact]
     public void Info_AfterTheDuration_LeavesTheFooter()
     {
-        var log = new NoticeLog(time);
+        var log = new Log(time);
 
         log.Info("saved");
-        Pass(NoticeLog.LatestDuration.TotalSeconds - 1);
+        Pass(Log.LatestDuration.TotalSeconds - 1);
         Assert.NotNull(log.Latest);
 
         Pass(1);
@@ -79,12 +79,12 @@ public class NoticeLogTests
     [AvaloniaFact]
     public void Warning_ARepeatBeforeTheDuration_StartsTheDurationAgain()
     {
-        var log = new NoticeLog(time);
+        var log = new Log(time);
 
         log.Warning("blocked");
-        Pass(NoticeLog.LatestDuration.TotalSeconds - 1);
+        Pass(Log.LatestDuration.TotalSeconds - 1);
         log.Warning("blocked");
-        Pass(NoticeLog.LatestDuration.TotalSeconds - 1);
+        Pass(Log.LatestDuration.TotalSeconds - 1);
         Assert.NotNull(log.Latest);
 
         Pass(1);
@@ -95,11 +95,11 @@ public class NoticeLogTests
     [AvaloniaFact]
     public void Error_AfterTheErrorDuration_LeavesTheFooter()
     {
-        var log = new NoticeLog(time);
+        var log = new Log(time);
 
         log.Info("saved");
         log.Error("failed");
-        Pass(NoticeLog.LatestErrorDuration.TotalSeconds);
+        Pass(Log.LatestErrorDuration.TotalSeconds);
 
         Assert.Null(log.Latest);
     }
@@ -107,31 +107,31 @@ public class NoticeLogTests
     [AvaloniaFact]
     public void Error_BeforeTheErrorDuration_Stays()
     {
-        var log = new NoticeLog(time);
+        var log = new Log(time);
 
         log.Error("failed");
-        Pass(NoticeLog.LatestErrorDuration.TotalSeconds - 1);
+        Pass(Log.LatestErrorDuration.TotalSeconds - 1);
 
         Assert.Equal("failed", log.Latest?.Text);
     }
 
     [AvaloniaFact]
-    public void Error_ANewNotice_ReplacesIt()
+    public void Error_ANewEntry_ReplacesIt()
     {
-        var log = new NoticeLog(time);
+        var log = new Log(time);
 
         log.Error("failed");
         log.Info("saved");
 
         Assert.Equal("saved", log.Latest?.Text);
-        Pass(NoticeLog.LatestDuration.TotalSeconds);
+        Pass(Log.LatestDuration.TotalSeconds);
         Assert.Null(log.Latest);
     }
 
     [AvaloniaFact]
     public void Error_FromAWorkerThread_AddsOnTheUiThread()
     {
-        var log = new NoticeLog(time);
+        var log = new Log(time);
 
         // A thread of its own: Task.Wait can run the task inline on the UI thread.
         var worker = new Thread(() => log.Error("failed"));
@@ -147,23 +147,23 @@ public class NoticeLogTests
     [AvaloniaFact]
     public void ErrorOfAction_AText_AddsAnErrorAndRaisesTheEvent()
     {
-        var log = new NoticeLog(time);
-        var raised = new List<Notice>();
-        log.ErrorOfActionAdded += (_, notice) => raised.Add(notice);
+        var log = new Log(time);
+        var raised = new List<LogEntry>();
+        log.ErrorOfActionAdded += (_, entry) => raised.Add(entry);
 
         log.ErrorOfAction("failed");
         log.ErrorOfAction("failed");
 
-        var notice = Assert.Single(log.All);
-        Assert.Equal(NoticeLevel.Error, notice.Level);
-        Assert.Equal(2, notice.Count);
-        Assert.Equal([notice, notice], raised);
+        var entry = Assert.Single(log.All);
+        Assert.Equal(LogLevel.Error, entry.Level);
+        Assert.Equal(2, entry.Count);
+        Assert.Equal([entry, entry], raised);
     }
 
     [AvaloniaFact]
     public void Error_AText_RaisesNoEvent()
     {
-        var log = new NoticeLog(time);
+        var log = new Log(time);
         var raised = 0;
         log.ErrorOfActionAdded += (_, _) => raised++;
 
@@ -176,7 +176,7 @@ public class NoticeLogTests
     [AvaloniaFact]
     public void ErrorOfAction_FromAWorkerThread_RaisesTheEventOnTheUiThread()
     {
-        var log = new NoticeLog(time);
+        var log = new Log(time);
         var raisedOnUiThread = new List<bool>();
         log.ErrorOfActionAdded += (_, _) => raisedOnUiThread.Add(Dispatcher.UIThread.CheckAccess());
 
@@ -193,51 +193,51 @@ public class NoticeLogTests
     }
 
     [AvaloniaFact]
-    public void Add_ThreeNotices_KeepsThemInOrder()
+    public void Add_ThreeEntries_KeepsThemInOrder()
     {
-        var log = new NoticeLog(time);
+        var log = new Log(time);
 
         log.Info("one");
         log.Warning("two");
         log.Error("three");
 
-        Assert.Equal(["one", "two", "three"], log.All.Select(notice => notice.Text));
+        Assert.Equal(["one", "two", "three"], log.All.Select(entry => entry.Text));
         Assert.Same(log.Latest, log.All[^1]);
     }
 
     [AvaloniaFact]
     public void Add_TheSameLevelAndText_CountsOneEntry()
     {
-        var log = new NoticeLog(time);
+        var log = new Log(time);
 
         log.Error("failed");
         log.Error("failed");
         log.Error("failed");
 
-        var notice = Assert.Single(log.All);
-        Assert.Equal(3, notice.Count);
+        var entry = Assert.Single(log.All);
+        Assert.Equal(3, entry.Count);
     }
 
     [AvaloniaFact]
     public void Add_MoreThanTheLimit_DropsTheOldest()
     {
-        var log = new NoticeLog(time);
+        var log = new Log(time);
 
-        for (var index = 0; index <= NoticeLog.AllLimit; index++)
-            log.Info($"notice {index}");
+        for (var index = 0; index <= Log.AllLimit; index++)
+            log.Info($"entry {index}");
 
-        Assert.Equal(NoticeLog.AllLimit, log.All.Count);
-        Assert.Equal("notice 1", log.All[0].Text);
-        Assert.Equal($"notice {NoticeLog.AllLimit}", log.All[^1].Text);
+        Assert.Equal(Log.AllLimit, log.All.Count);
+        Assert.Equal("entry 1", log.All[0].Text);
+        Assert.Equal($"entry {Log.AllLimit}", log.All[^1].Text);
     }
 
     [AvaloniaFact]
     public void End_TheLatest_KeepsItInAll()
     {
-        var log = new NoticeLog(time);
+        var log = new Log(time);
 
         log.Info("saved");
-        Pass(NoticeLog.LatestDuration.TotalSeconds);
+        Pass(Log.LatestDuration.TotalSeconds);
         Assert.Null(log.Latest);
 
         log.Info("saved");

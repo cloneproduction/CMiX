@@ -7,7 +7,7 @@ using CMiX.Core.Processors;
 using CMiX.Core.Texturing.Filters;
 using CMiX.Core.Undo;
 using CMiX.Studio.Avalonia.FileDrop;
-using CMiX.Studio.Avalonia.Notices;
+using CMiX.Studio.Avalonia.Logs;
 using CMiX.Studio.Avalonia.Settings;
 using CMiX.Studio.Avalonia.Settings.Shortcuts;
 using CMiX.Studio.Avalonia.Tree;
@@ -90,7 +90,7 @@ internal static class TreeFixtures
     public static ProjectTree CreateTree(IServiceProvider provider) =>
         new(provider.GetRequiredService<Project>(),
             provider.GetRequiredService<TransactionManager>(),
-            provider.GetRequiredService<NoticeLog>(),
+            provider.GetRequiredService<Log>(),
             provider.GetRequiredService<ShortcutMap>(),
             provider.GetRequiredService<PathDropRules>(),
             provider.GetRequiredService<InterfaceState>(),

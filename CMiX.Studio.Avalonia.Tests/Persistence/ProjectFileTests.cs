@@ -9,7 +9,7 @@ using CMiX.Core.Networking.Messages;
 using CMiX.Core.Networking.Status;
 using CMiX.Core.Networking.Store;
 using CMiX.Core.Tests.Support;
-using CMiX.Studio.Avalonia.Notices;
+using CMiX.Studio.Avalonia.Logs;
 using CMiX.Studio.Avalonia.Tests.Support;
 using CMiX.Studio.Avalonia.Windows;
 using CommunityToolkit.Mvvm.Input;
@@ -44,17 +44,17 @@ public class ProjectFileTests : IDisposable
         AddFourCompositions(viewModel);
         await StartAndJoinStudio(provider);
         Assert.Equal(4, await CompositionsIn(store));
-        var notices = provider.GetRequiredService<NoticeLog>();
-        var raised = new List<Notice>();
-        notices.ErrorOfActionAdded += (_, added) => raised.Add(added);
+        var log = provider.GetRequiredService<Log>();
+        var raised = new List<LogEntry>();
+        log.ErrorOfActionAdded += (_, added) => raised.Add(added);
 
         await viewModel.ProjectFile.OpenProjectFromPath(path);
 
         Assert.Equal(0, await CompositionsIn(store));
-        var notice = Assert.IsType<Notice>(notices.Latest);
-        Assert.Equal(NoticeLevel.Error, notice.Level);
-        Assert.Same(notice, Assert.Single(raised));
-        Assert.EndsWith("The apply failed.", notice.Text);
+        var entry = Assert.IsType<LogEntry>(log.Latest);
+        Assert.Equal(LogLevel.Error, entry.Level);
+        Assert.Same(entry, Assert.Single(raised));
+        Assert.EndsWith("The apply failed.", entry.Text);
         Assert.Null(viewModel.ProjectFile.ProjectPath);
         Assert.False(viewModel.ProjectFile.HasUnsavedChanges);
     }
@@ -109,19 +109,19 @@ public class ProjectFileTests : IDisposable
         var badPath = temp.PathOf(Path.Combine("missing", "project.cmix"));
         var (provider, _, viewModel) = windows.ShowMainWindow(services =>
             services.AddSingleton<IDialogService>(_ => new DialogService(new FakeFileDialogManager(badPath))));
-        var notices = provider.GetRequiredService<NoticeLog>();
-        var raised = new List<Notice>();
-        notices.ErrorOfActionAdded += (_, added) => raised.Add(added);
+        var log = provider.GetRequiredService<Log>();
+        var raised = new List<LogEntry>();
+        log.ErrorOfActionAdded += (_, added) => raised.Add(added);
         await viewModel.ProjectFile.OpenProjectFromPath(path);
         await ((IAsyncRelayCommand)viewModel.ProjectFile.SaveAsProjectCommand).ExecuteAsync(null);
-        Assert.Equal(NoticeLevel.Error, notices.Latest?.Level);
-        Assert.Same(notices.Latest, Assert.Single(raised));
+        Assert.Equal(LogLevel.Error, log.Latest?.Level);
+        Assert.Same(log.Latest, Assert.Single(raised));
 
         await ((IAsyncRelayCommand)viewModel.ProjectFile.SaveProjectCommand).ExecuteAsync(null);
 
-        var notice = Assert.IsType<Notice>(notices.Latest);
-        Assert.Equal(NoticeLevel.Info, notice.Level);
-        Assert.Equal("Saved project.cmix", notice.Text);
+        var entry = Assert.IsType<LogEntry>(log.Latest);
+        Assert.Equal(LogLevel.Info, entry.Level);
+        Assert.Equal("Saved project.cmix", entry.Text);
     }
 
     private static string WriteProject(TempFolder temp)

@@ -28,7 +28,7 @@ public partial class DialogFrame : UserControl
         set => PopupTitle.SetText(popupFrame, value);
     }
 
-    // The classes of the row of the icon and the lines. A class of a notice level colors the icon.
+    // The classes of the row of the icon and the lines. A class of a log level colors the icon.
     public Classes MessageRowClasses => messageRow.Classes;
 
     // The lines of text beside the icon, from top to bottom.

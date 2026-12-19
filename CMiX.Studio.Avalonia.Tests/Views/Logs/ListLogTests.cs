@@ -9,30 +9,30 @@ using Avalonia.Input;
 using Avalonia.Media;
 using Avalonia.VisualTree;
 using CMiX.Core.Tests.Support;
-using CMiX.Studio.Avalonia.Notices;
+using CMiX.Studio.Avalonia.Logs;
 using CMiX.Studio.Avalonia.Tests.Support;
-using CMiX.Studio.Avalonia.Views.Notices;
+using CMiX.Studio.Avalonia.Views.Logs;
 using CMiX.UI.Controls.Buttons;
 using CMiX.UI.Controls.Parts;
 using CMiX.UI.Positioning;
 using Xunit;
 
-namespace CMiX.Studio.Avalonia.Tests.Views.Notices;
+namespace CMiX.Studio.Avalonia.Tests.Views.Logs;
 
-// The list of the notices shows every notice of the log, the oldest first, with its full text and a Copy button.
-public class ListNoticesTests : IDisposable
+// The list of the entries shows every entry of the log, the oldest first, with its full text and a Copy button.
+public class ListLogTests : IDisposable
 {
     private const string LongText =
         "Open Project: Pouet2.cmix: The JSON value could not be converted to CMiX.Core.BaseControls.GenericValueModel. "
         + "Path: $.PresetName | LineNumber: 0 | BytePositionInLine: 1234.";
 
     private readonly TestWindows windows = new();
-    private readonly NoticeLog log = new(new FakeTimeProvider());
+    private readonly Log log = new(new FakeTimeProvider());
 
     public void Dispose() => windows.Dispose();
 
     [AvaloniaFact]
-    public void Show_ThreeNotices_ShowsThemOldestFirst()
+    public void Show_ThreeEntries_ShowsThemOldestFirst()
     {
         log.Info("one");
         log.Warning("two");
@@ -48,7 +48,7 @@ public class ListNoticesTests : IDisposable
     }
 
     [AvaloniaFact]
-    public void Show_ALongNotice_WrapsItsFullText()
+    public void Show_ALongEntry_WrapsItsFullText()
     {
         log.Error(LongText);
 
@@ -64,20 +64,20 @@ public class ListNoticesTests : IDisposable
     public void Open_AFullList_ScrollsToTheNewest()
     {
         for (var i = 0; i < 40; i++)
-            log.Info($"Notice {i}");
+            log.Info($"Entry {i}");
 
         var window = Show(300, 200);
-        var scroll = window.GetVisualDescendants().OfType<ListNotices>().Single().FindControl<ScrollViewer>("scrollNotices")!;
+        var scroll = window.GetVisualDescendants().OfType<ListLog>().Single().FindControl<ScrollViewer>("scrollLog")!;
 
         Assert.True(scroll.Extent.Height > scroll.Viewport.Height, "The list is not full.");
         Assert.Equal(scroll.Extent.Height - scroll.Viewport.Height, scroll.Offset.Y, 1);
 
-        log.Info("Notice 40");
+        log.Info("Entry 40");
         window.Settle();
 
         Assert.Equal(scroll.Extent.Height - scroll.Viewport.Height, scroll.Offset.Y, 1);
-        var newest = window.GetVisualDescendants().OfType<TextBlock>().Single(block => block.Text == "Notice 40");
-        Assert.True(newest.TranslatePoint(new Point(0, newest.Bounds.Height), scroll)!.Value.Y <= scroll.Viewport.Height + 0.5, "The newest notice is not in view.");
+        var newest = window.GetVisualDescendants().OfType<TextBlock>().Single(block => block.Text == "Entry 40");
+        Assert.True(newest.TranslatePoint(new Point(0, newest.Bounds.Height), scroll)!.Value.Y <= scroll.Viewport.Height + 0.5, "The newest entry is not in view.");
     }
 
     [AvaloniaFact]
@@ -87,7 +87,7 @@ public class ListNoticesTests : IDisposable
         log.Error(LongText);
 
         var window = Show(400, 300);
-        var copy = window.GetVisualDescendants().OfType<ButtonIcon>().Single(button => button.DataContext is Notice { Level: NoticeLevel.Error });
+        var copy = window.GetVisualDescendants().OfType<ButtonIcon>().Single(button => button.DataContext is LogEntry { Level: LogLevel.Error });
 
         PopupMouse.Click(window, copy, MouseButton.Left);
 
@@ -102,14 +102,14 @@ public class ListNoticesTests : IDisposable
         var window = Show(400, 300);
 
         var icon = window.GetVisualDescendants().OfType<AppIcon>()
-            .Single(part => part.Classes.Contains("level") && part.DataContext is Notice { Level: NoticeLevel.Error });
+            .Single(part => part.Classes.Contains("level") && part.DataContext is LogEntry { Level: LogLevel.Error });
         Assert.Equal("Error", icon.IconKey);
         Assert.Equal(((ISolidColorBrush)window.FindResource("StatusDangerBrush")!).Color, ((ISolidColorBrush)icon.Foreground!).Color);
         Assert.IsNotType<BorderPositioned>(icon.GetVisualParent());
     }
 
     [AvaloniaFact]
-    public void Show_FourNotices_PaintsEverySecondRow()
+    public void Show_FourEntries_PaintsEverySecondRow()
     {
         log.Info("one");
         log.Info("two");
@@ -122,7 +122,7 @@ public class ListNoticesTests : IDisposable
     }
 
     [AvaloniaFact]
-    public void Add_ANotice_KeepsTheAlternation()
+    public void Add_AnEntry_KeepsTheAlternation()
     {
         log.Info("one");
         log.Info("two");
@@ -157,7 +157,7 @@ public class ListNoticesTests : IDisposable
 
     private Window Show(double width, double height)
     {
-        var window = windows.Add(new Window { Content = new ListNotices { DataContext = log }, Width = width, Height = height });
+        var window = windows.Add(new Window { Content = new ListLog { DataContext = log }, Width = width, Height = height });
         window.Show();
         window.Settle();
         return window;

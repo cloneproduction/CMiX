@@ -23,7 +23,7 @@ public class FolderWordsTests
         ("Windows", "the windows are only in the Studio"),
         ("Settings", "the files of the user are only in the Studio"),
         ("Editing", "it joins a control of CMiX.UI to Core"),
-        ("Notices", "only the Studio tells the user something"),
+        ("Logs", "only the Studio keeps the log of the session"),
         ("Prompts", "only the Studio asks the user something"),
         ("Dialogs", "the dialogs are only in the Studio"),
         ("Keyboard", "the keys of the panels are only in the Studio"),

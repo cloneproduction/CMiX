@@ -10,7 +10,7 @@ using Avalonia.Interactivity;
 using Avalonia.LogicalTree;
 using Avalonia.VisualTree;
 using Avalonia.Xaml.Interactivity;
-using CMiX.Studio.Avalonia.Notices;
+using CMiX.Studio.Avalonia.Logs;
 using CMiX.Studio.Avalonia.Settings;
 using CMiX.Studio.Avalonia.Views.Keyboard;
 using CMiX.Studio.Avalonia.Windows;
@@ -105,10 +105,10 @@ public partial class MainWindow : Window
     // One Preferences window, owned by this window.
     private readonly WindowOwnedOpener preferencesWindow = new();
 
-    private NoticeLog? _notices;
+    private Log? _log;
 
-    // One Notices window, owned by this window.
-    private readonly WindowOwnedOpener noticesWindow = new();
+    // One Log window, owned by this window.
+    private readonly WindowOwnedOpener logWindow = new();
 
     // The Quit entry of the menu closes the window through OnClosing, so unsaved changes are asked about first.
     protected override void OnDataContextChanged(EventArgs e)
@@ -118,17 +118,17 @@ public partial class MainWindow : Window
             _menu.QuitRequested -= OnQuitRequested;
         if (_preferences is not null)
             _preferences.OpenRequested -= OnPreferencesOpenRequested;
-        if (_notices is not null)
-            _notices.ShowNoticesRequested -= OnShowNoticesRequested;
+        if (_log is not null)
+            _log.ShowLogRequested -= OnShowLogRequested;
         _menu = (DataContext as Main)?.MainMenu;
         _preferences = (DataContext as Main)?.Preferences;
-        _notices = (DataContext as Main)?.Notices;
+        _log = (DataContext as Main)?.Log;
         if (_menu is not null)
             _menu.QuitRequested += OnQuitRequested;
         if (_preferences is not null)
             _preferences.OpenRequested += OnPreferencesOpenRequested;
-        if (_notices is not null)
-            _notices.ShowNoticesRequested += OnShowNoticesRequested;
+        if (_log is not null)
+            _log.ShowLogRequested += OnShowLogRequested;
     }
 
     private void OnQuitRequested(object? sender, EventArgs e) => Close();
@@ -143,14 +143,14 @@ public partial class MainWindow : Window
         return new WindowPreferences { DataContext = _preferences };
     }
 
-    private void OnShowNoticesRequested(object? sender, EventArgs e) => noticesWindow.Open(this, CreateNotices);
+    private void OnShowLogRequested(object? sender, EventArgs e) => logWindow.Open(this, CreateLog);
 
-    private WindowOwned? CreateNotices()
+    private WindowOwned? CreateLog()
     {
-        if (_notices is null)
+        if (_log is null)
             return null;
 
-        return new WindowNotices { DataContext = _notices };
+        return new WindowLog { DataContext = _log };
     }
 
     private void TitleBar_PointerPressed(object? sender, PointerPressedEventArgs e)

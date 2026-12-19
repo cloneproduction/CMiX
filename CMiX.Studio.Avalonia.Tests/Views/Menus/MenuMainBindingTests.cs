@@ -8,7 +8,7 @@ using Avalonia.VisualTree;
 using CMiX.Core.Networking;
 using CMiX.Core.Tests.Support;
 using CMiX.Core.Texturing.Sources;
-using CMiX.Studio.Avalonia.Notices;
+using CMiX.Studio.Avalonia.Logs;
 using CMiX.Studio.Avalonia.Tests.Integration;
 using CMiX.Studio.Avalonia.Tests.Support;
 using CMiX.Studio.Avalonia.Windows;
@@ -184,7 +184,7 @@ public class MenuMainBindingTests : IDisposable
     }
 
     [AvaloniaFact]
-    public async Task SaveAsProjectCommand_AWriteFailure_KeepsTheOldPathAndShowsTheNotice()
+    public async Task SaveAsProjectCommand_AWriteFailure_KeepsTheOldPathAndShowsTheEntry()
     {
         using var temp = TempFolder.Create("mainmenu");
         var path = temp.PathOf("project.cmix");
@@ -198,15 +198,15 @@ public class MenuMainBindingTests : IDisposable
         await ((IAsyncRelayCommand)viewModel.ProjectFile.SaveAsProjectCommand).ExecuteAsync(null);
         TestServiceProviderFactory.Pump();
 
-        var notice = Assert.IsType<Notice>(provider.GetRequiredService<NoticeLog>().Latest);
-        Assert.Equal(NoticeLevel.Error, notice.Level);
-        Assert.StartsWith("Save Project: ", notice.Text);
+        var entry = Assert.IsType<LogEntry>(provider.GetRequiredService<Log>().Latest);
+        Assert.Equal(LogLevel.Error, entry.Level);
+        Assert.StartsWith("Save Project: ", entry.Text);
         Assert.Equal(path, viewModel.ProjectFile.ProjectPath);
         Assert.Equal($"CMiX - {Path.GetFileName(path)}", TitleBarText(window).Text);
     }
 
     [AvaloniaFact]
-    public async Task OpenProjectFromPath_AnApplyFailureAfterAGoodParse_LeavesThePathNullAndShowsTheNotice()
+    public async Task OpenProjectFromPath_AnApplyFailureAfterAGoodParse_LeavesThePathNullAndShowsTheEntry()
     {
         using var temp = TempFolder.Create("mainmenu");
         var path = temp.PathOf("project.cmix");
@@ -217,9 +217,9 @@ public class MenuMainBindingTests : IDisposable
 
         await viewModel.ProjectFile.OpenProjectFromPath(path);
 
-        var notice = Assert.IsType<Notice>(provider.GetRequiredService<NoticeLog>().Latest);
-        Assert.Equal(NoticeLevel.Error, notice.Level);
-        Assert.Equal($"Open Project: {Path.GetFileName(path)}: The apply failed.", notice.Text);
+        var entry = Assert.IsType<LogEntry>(provider.GetRequiredService<Log>().Latest);
+        Assert.Equal(LogLevel.Error, entry.Level);
+        Assert.Equal($"Open Project: {Path.GetFileName(path)}: The apply failed.", entry.Text);
         Assert.Null(viewModel.ProjectFile.ProjectPath);
         Assert.Empty(viewModel.Project.CompositionManager.ManagerData.Items);
         Assert.False(viewModel.ProjectFile.HasUnsavedChanges);

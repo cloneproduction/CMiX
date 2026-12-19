@@ -12,7 +12,7 @@ using CMiX.Core.Prefabs.Managers;
 using CMiX.Core.Processors;
 using CMiX.Core.Undo;
 using CMiX.Studio.Avalonia.FileDrop;
-using CMiX.Studio.Avalonia.Notices;
+using CMiX.Studio.Avalonia.Logs;
 using CMiX.Studio.Avalonia.Prefabs;
 using CMiX.Studio.Avalonia.Settings;
 using CMiX.Studio.Avalonia.Settings.Shortcuts;
@@ -42,7 +42,7 @@ public sealed partial class ProjectTree : ObservableObject, IDisposable, ITreeNo
     private readonly TreeOpenState openState;
     private bool isAnySoloOn;
 
-    public ProjectTree(Project project, TransactionManager transactions, NoticeLog notices,
+    public ProjectTree(Project project, TransactionManager transactions, Log log,
         ShortcutMap shortcuts, PathDropRules pathDrop, InterfaceState interfaceState, VisibilityProcessor visibility,
         SoloRules soloRules)
     {
@@ -58,7 +58,7 @@ public sealed partial class ProjectTree : ObservableObject, IDisposable, ITreeNo
         fileDrop = new TreeFileDropRules(pathDrop, compositions, transactions);
         edit = new TreeEdit(transactions);
         dragState = new TreeDragState(dropRules);
-        drop = new TreeDrop(dropRules, notices);
+        drop = new TreeDrop(dropRules, log);
         search = new TreeSearch();
         openState = new TreeOpenState(Views);
         // The one entry under the root is the group of the compositions.

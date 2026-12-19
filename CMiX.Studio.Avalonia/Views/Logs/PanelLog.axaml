@@ -1,13 +1,13 @@
 <UserControl
-    x:Class="CMiX.Studio.Avalonia.Views.Notices.PanelNotices"
+    x:Class="CMiX.Studio.Avalonia.Views.Logs.PanelLog"
     xmlns="https://github.com/avaloniaui"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:ui="https://github.com/cloneproduction/CMiX.UI"
-    xmlns:notices="clr-namespace:CMiX.Studio.Avalonia.Notices"
+    xmlns:logs="clr-namespace:CMiX.Studio.Avalonia.Logs"
     xmlns:Dialogs="clr-namespace:CMiX.Studio.Avalonia.Views.Dialogs"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     d:DesignWidth="600"
-    x:DataType="notices:NoticeLog"
+    x:DataType="logs:Log"
     x:CompileBindings="True">
 
     <!-- The error of a user action, in the middle of the window. A press outside or Escape closes it. -->
@@ -20,17 +20,17 @@
         </Flyout>
     </FlyoutBase.AttachedFlyout>
 
-    <!-- The notice of the footer of the main window, after the key hints. It shows the latest notice, and nothing when there is none. -->
-    <Panel Height="{DynamicResource ControlHeightMD}" MaxWidth="{DynamicResource NoticeMaxWidth}">
-        <!-- One shape: the icon box at the start, the text band at the end. A click opens the Notices window. -->
+    <!-- The entry of the footer of the main window, after the key hints. It shows the latest entry, and nothing when there is none. -->
+    <Panel Height="{DynamicResource ControlHeightMD}" MaxWidth="{DynamicResource LogEntryMaxWidth}">
+        <!-- One shape: the icon box at the start, the text band at the end. A click opens the Log window. -->
         <Button
-            x:Name="latestNotice"
+            x:Name="latestEntry"
             Theme="{StaticResource ButtonFlat}"
-            Command="{Binding ShowNoticesCommand}"
-            Classes.level-error="{Binding Latest.Level, Converter={x:Static ObjectConverters.Equal}, ConverterParameter={x:Static notices:NoticeLevel.Error}, FallbackValue=False}"
-            Classes.level-warning="{Binding Latest.Level, Converter={x:Static ObjectConverters.Equal}, ConverterParameter={x:Static notices:NoticeLevel.Warning}, FallbackValue=False}"
+            Command="{Binding ShowLogCommand}"
+            Classes.level-error="{Binding Latest.Level, Converter={x:Static ObjectConverters.Equal}, ConverterParameter={x:Static logs:LogLevel.Error}, FallbackValue=False}"
+            Classes.level-warning="{Binding Latest.Level, Converter={x:Static ObjectConverters.Equal}, ConverterParameter={x:Static logs:LogLevel.Warning}, FallbackValue=False}"
             IsVisible="{Binding Latest, Converter={x:Static ObjectConverters.IsNotNull}}"
-            ToolTip.Tip="Show the notices">
+            ToolTip.Tip="Show the log">
             <DockPanel>
                 <ui:BorderPositioned x:Name="levelBox" Classes="level" Corners="Start" Width="{DynamicResource ControlHeightMD}">
                     <ui:AppIcon x:Name="levelIcon" Classes="level" HorizontalAlignment="Center" IconKey="{Binding Latest.Level, FallbackValue=Info, TargetNullValue=Info}" />
@@ -43,7 +43,7 @@
                             DockPanel.Dock="Right"
                             IsVisible="{Binding Latest.Count, Converter={StaticResource CountToBool}, FallbackValue=False}"
                             Text="{Binding Latest.Count, StringFormat='× {0}'}" />
-                        <ui:TextBlockTrimmed x:Name="latestText" Text="{Binding Latest.Line}" ToolTipText="{Binding #latestNotice.(ToolTip.Tip)}" />
+                        <ui:TextBlockTrimmed x:Name="latestText" Text="{Binding Latest.Line}" ToolTipText="{Binding #latestEntry.(ToolTip.Tip)}" />
                     </ui:DockPanelContent>
                 </Panel>
             </DockPanel>

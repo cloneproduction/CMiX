@@ -3,7 +3,7 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:ui="https://github.com/cloneproduction/CMiX.UI">
 
-    <!-- The colors of the level of a notice. A container sets the class level-error or level-warning. An Info sets no class and keeps the color of the text. -->
+    <!-- The colors of the level of an entry. A container sets the class level-error or level-warning. An Info sets no class and keeps the color of the text. -->
 
     <!-- An icon that is a direct child of the container has the color of the level, on no box. -->
     <Style Selector=".level-error > ui|AppIcon.level">

@@ -7,16 +7,16 @@ using CMiX.Core.Compositing;
 using CMiX.Core.Factories;
 using CMiX.Core.Tests.Support;
 using CMiX.Core.Texturing.Filters;
-using CMiX.Studio.Avalonia.Notices;
+using CMiX.Studio.Avalonia.Logs;
 using CMiX.Studio.Avalonia.Tests.Support;
 using CMiX.Studio.Avalonia.Windows;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 
-namespace CMiX.Studio.Avalonia.Tests.Notices;
+namespace CMiX.Studio.Avalonia.Tests.Logs;
 
 // The Studio sends a new error of a .cube file to the footer, also when the card of the filter is not on screen.
-public class LutErrorNoticeTests : IDisposable
+public class LutErrorWatcherTests : IDisposable
 {
     private const string Identity2 =
         "LUT_3D_SIZE 2\n" +
@@ -33,7 +33,7 @@ public class LutErrorNoticeTests : IDisposable
         using var folder = TempFolder.Create("lut");
         var missing = folder.PathOf("missing.cube");
         var (provider, _, viewModel) = windows.ShowMainWindow();
-        var notices = provider.GetRequiredService<NoticeLog>();
+        var log = provider.GetRequiredService<Log>();
         var layer = AddLayer(viewModel);
         var model = (ColorEncoderLUTZModel)provider.GetRequiredService<ControlFactory>().Create(typeof(ColorEncoderLUTZ)).ToModel() with
         {
@@ -41,12 +41,12 @@ public class LutErrorNoticeTests : IDisposable
         };
 
         layer.TextureModifierManager.AddItemFromModel(model);
-        await WaitUntil(() => notices.Latest is not null);
+        await WaitUntil(() => log.Latest is not null);
 
-        var notice = Assert.IsType<Notice>(notices.Latest);
-        Assert.Equal(NoticeLevel.Error, notice.Level);
-        Assert.StartsWith("LUT: missing.cube: ", notice.Text);
-        Assert.Equal(1, notice.Count);
+        var entry = Assert.IsType<LogEntry>(log.Latest);
+        Assert.Equal(LogLevel.Error, entry.Level);
+        Assert.StartsWith("LUT: missing.cube: ", entry.Text);
+        Assert.Equal(1, entry.Count);
     }
 
     [AvaloniaFact]
@@ -54,7 +54,7 @@ public class LutErrorNoticeTests : IDisposable
     {
         using var folder = TempFolder.Create("lut");
         var (provider, _, viewModel) = windows.ShowMainWindow();
-        var notices = provider.GetRequiredService<NoticeLog>();
+        var log = provider.GetRequiredService<Log>();
         var layer = AddLayer(viewModel);
         layer.TextureModifierManager.AddItem(typeof(ColorEncoderLUTZ));
         var filter = (ColorEncoderLUTZ)layer.TextureModifierManager.ManagerData.Items.Last();
@@ -66,7 +66,7 @@ public class LutErrorNoticeTests : IDisposable
         await WaitUntil(() => filter.LutError.Length > 0);
         TestServiceProviderFactory.Pump();
 
-        Assert.Null(notices.Latest);
+        Assert.Null(log.Latest);
     }
 
     private static Layer AddLayer(Main viewModel)

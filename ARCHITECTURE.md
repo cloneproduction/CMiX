@@ -87,7 +87,7 @@ Classes that are several shapes at once, or none:
 |---|---|
 | View | Everything in `Views/`: one view for each Core control with the same name (`Blur`, `Layer`, `Camera`, ...), `MainWindow`, `PanelProjectTree`, `PanelInspector`, `PanelSync`, `AssetManager`, `MainMenu` (the view), `PanelFocusCycle` (moves the focus between the panels), `WindowCommands` (the window buttons), the tree parts (`PanelAdd`, `ContextMenuPrefab` with its table `EntryMenuActions`, `TogglesRow`, ...), the converters and the behaviors, among them the behaviors of the tree in `Views/Tree/Input`. |
 | ViewModel | `Main`, `MainMenu`, `ProjectFile`, `ShortcutTable`, `PanelChoice`, and the tree: `ProjectTree`, `TreeNode`, `TreeGroup`, `TreeAdd`, `TreeViewHooks`. |
-| Service | `ShortcutMap`, `ShortcutCommands` (the command names), `InterfaceState`, `StudioSettings`, `StudioSettingsFile`, `JsonSettingsFile`, `UnsavedChanges`, `UnsavedChangesPrompt`, `NoticeLog` (the latest notice, the log of the session and `ErrorOfAction`), `MainWindowDialogManager`, `MainWindowOwner`, `TreeDropRules`. They live in the folders `Notices`, `Prompts`, `Settings`, `Persistence`, `FileDrop`, `Tree/Drop` and `Views/Dialogs`, named for their job. |
+| Service | `ShortcutMap`, `ShortcutCommands` (the command names), `InterfaceState`, `StudioSettings`, `StudioSettingsFile`, `JsonSettingsFile`, `UnsavedChanges`, `UnsavedChangesPrompt`, `Log` (the latest entry, the log of the session and `ErrorOfAction`), `MainWindowDialogManager`, `MainWindowOwner`, `TreeDropRules`. They live in the folders `Logs`, `Prompts`, `Settings`, `Persistence`, `FileDrop`, `Tree/Drop` and `Views/Dialogs`, named for their job. |
 | Model, Message | None. |
 
 Several at once, or none:
@@ -230,7 +230,7 @@ Core has no Avalonia reference.
 | `ValueDragSource.BeginDragHandler`, `Icons.Register`, `StudioIcons.Register` | CMiX.UI, Studio | The library has no container. `App` sets them once. |
 | `GlobalInput.Install`, the `installed` flags of `OutsideClick`, `PopupPressDrag` and `PopupMove`, `PopupMove.moveCursor`, `ToolTipDefaults.applied` | CMiX.UI | One set of input handlers and one cursor per process. |
 | `CursorWin32` | CMiX.UI | The platform seam: one system cursor per process. A test replaces user32 by its statics. |
-| `Application.Current` | 2 converters, `CategoryPalette`, 3 notice services, `WindowCommands` | To find a resource or the main window. |
+| `Application.Current` | 2 converters, `CategoryPalette`, 3 log services, `WindowCommands` | To find a resource or the main window. |
 
 ### Optional and hidden dependencies
 
@@ -317,7 +317,7 @@ For a feature of the Studio with no domain object (the tree, the sync panel, the
 |---|---|---|
 | `FeatureViewModel.cs` | `Feature/` | State and commands. One class for one job: the tree, the search and the Add catalogue are three classes. |
 | `FeatureView.axaml` | `Views/Feature/` | The view. |
-| `IFeatureXxx.cs` and its class | `Notices/`, `Settings/` or `Persistence/` | What the ViewModel needs from the window or the disk. |
+| `IFeatureXxx.cs` and its class | `Logs/`, `Settings/` or `Persistence/` | What the ViewModel needs from the window or the disk. |
 
 The namespace follows the folder, with the one known exception of the domain views.
 
@@ -335,7 +335,7 @@ These add to the rules in `.claude/CLAUDE.md`. They do not replace them.
 - No `Delete` in code: `RemoveItemCommand`.
 - A flag says what true means: `IsHidden` or `IsVisible`, never `Visible` that means hidden.
 - **Sync** for the feature in the names of the views and the classes. Their folder is `Networking`.
-- **Notice** for a text to the user. **Message** only for the wire.
+- **Log** for a text to the user. **Message** only for the wire.
 
 ## 4. Order of the cleanup
 

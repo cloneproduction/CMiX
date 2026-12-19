@@ -4,7 +4,7 @@ using CMiX.Core.Entities;
 using CMiX.Core.Prefabs;
 using CMiX.Core.Prefabs.Managers;
 using CMiX.Core.Undo;
-using CMiX.Studio.Avalonia.Notices;
+using CMiX.Studio.Avalonia.Logs;
 using CMiX.Studio.Avalonia.Tests.Support;
 using CMiX.Studio.Avalonia.Tree;
 using CMiX.Studio.Avalonia.Tree.Drop;
@@ -13,13 +13,13 @@ using Xunit;
 
 namespace CMiX.Studio.Avalonia.Tests.Tree.Drop;
 
-// A move that shared items block is explained to the user by a warning in the notice log.
+// A move that shared items block is explained to the user by a warning in the log.
 public class MoveBlockedTests
 {
-    private static (ProjectTree Tree, NoticeLog Notices, Composition A, Composition B) CreateScene()
+    private static (ProjectTree Tree, Log Log, Composition A, Composition B) CreateScene()
     {
         var scene = TreeFixtures.CreateScene();
-        return (scene.Tree, scene.Provider.GetRequiredService<NoticeLog>(), scene.A, scene.B);
+        return (scene.Tree, scene.Provider.GetRequiredService<Log>(), scene.A, scene.B);
     }
 
     // The first layer of A shares an entity with the second.
@@ -33,25 +33,25 @@ public class MoveBlockedTests
     [AvaloniaFact]
     public void Drop_ABlockedMove_AddsAWarningThatTellsTheUserWhy()
     {
-        var (tree, notices, a, _) = CreateScene();
+        var (tree, log, a, _) = CreateScene();
         ShareAnEntity(a);
 
         tree.Drop(tree.CompositionNodes()[0].Children[0].Children[0], tree.CompositionNodes()[1], DropPosition.Inside);
 
-        var notice = Assert.IsType<Notice>(notices.Latest);
-        Assert.Equal(NoticeLevel.Warning, notice.Level);
-        Assert.Contains(a.Name.Value, notice.Text);
+        var entry = Assert.IsType<LogEntry>(log.Latest);
+        Assert.Equal(LogLevel.Warning, entry.Level);
+        Assert.Contains(a.Name.Value, entry.Text);
         Assert.Equal(2, a.LayerManager.ManagerData.Items.Count);
     }
 
     [AvaloniaFact]
     public void Drop_AMoveThatWorks_TellsNothing()
     {
-        var (tree, notices, a, b) = CreateScene();
+        var (tree, log, a, b) = CreateScene();
 
         tree.Drop(tree.CompositionNodes()[0].Children[0].Children[0], tree.CompositionNodes()[1], DropPosition.Inside);
 
-        Assert.Null(notices.Latest);
+        Assert.Null(log.Latest);
         Assert.Single(a.LayerManager.ManagerData.Items);
         Assert.Equal(2, b.LayerManager.ManagerData.Items.Count);
     }

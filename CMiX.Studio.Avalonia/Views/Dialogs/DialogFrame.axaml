@@ -9,7 +9,7 @@
 
         <StackPanel Spacing="{DynamicResource SpacingMD}">
 
-            <!-- A class of a notice level on this row colors the icon (see NoticeLevelStyles.axaml). -->
+            <!-- A class of a log level on this row colors the icon (see LogLevelStyles.axaml). -->
             <DockPanel x:Name="messageRow" HorizontalSpacing="{DynamicResource SpacingIcon}">
                 <ui:AppIcon
                     x:Name="icon"

@@ -12,7 +12,7 @@ using Avalonia.VisualTree;
 using CMiX.Studio.Avalonia.Tests.Support;
 using CMiX.Studio.Avalonia.Views.Dialogs;
 using CMiX.Studio.Avalonia.Views.Menus;
-using CMiX.Studio.Avalonia.Views.Notices;
+using CMiX.Studio.Avalonia.Views.Logs;
 using CMiX.Studio.Avalonia.Views.Windows;
 using CMiX.Studio.Avalonia.Windows;
 using CMiX.UI.Controls.Parts;
@@ -36,14 +36,14 @@ public class DialogErrorTests : IDisposable
     {
         var (_, window, viewModel) = windows.ShowMainWindow();
         TestServiceProviderFactory.Pump();
-        var panel = window.GetVisualDescendants().OfType<PanelNotices>().Single();
+        var panel = window.GetVisualDescendants().OfType<PanelLog>().Single();
         return (window, viewModel, Assert.IsType<Flyout>(FlyoutBase.GetAttachedFlyout(panel)));
     }
 
     private (MainWindow Window, Main ViewModel, Flyout Flyout, DialogError Dialog) ShowError(string text)
     {
         var (window, viewModel, flyout) = ShowWindow();
-        viewModel.Notices.ErrorOfAction(text);
+        viewModel.Log.ErrorOfAction(text);
         window.Settle();
         return (window, viewModel, flyout, Assert.IsType<DialogError>(flyout.Content));
     }
@@ -101,7 +101,7 @@ public class DialogErrorTests : IDisposable
     {
         var (window, viewModel, flyout) = ShowWindow();
 
-        viewModel.Notices.Error("The LUT file is broken.");
+        viewModel.Log.Error("The LUT file is broken.");
         window.Settle();
 
         Assert.False(flyout.IsOpen);
@@ -111,8 +111,8 @@ public class DialogErrorTests : IDisposable
     public void Press_Outside_ClosesThePopupAndDoesNothingElse()
     {
         var (window, _, flyout, _) = ShowError("Save Project: Pouet.cmix: access denied.");
-        var notice = window.GetVisualDescendants().OfType<PanelNotices>().Single().FindControl<Button>("latestNotice")!;
-        var outside = CenterOf(notice, window);
+        var entry = window.GetVisualDescendants().OfType<PanelLog>().Single().FindControl<Button>("latestEntry")!;
+        var outside = CenterOf(entry, window);
 
         window.MouseMove(outside);
         window.MouseDown(outside, MouseButton.Left);
@@ -120,7 +120,7 @@ public class DialogErrorTests : IDisposable
         TestServiceProviderFactory.Pump();
 
         Assert.False(flyout.IsOpen);
-        Assert.Empty(window.OwnedWindows.OfType<WindowNotices>());
+        Assert.Empty(window.OwnedWindows.OfType<WindowLog>());
     }
 
     [AvaloniaFact]
@@ -183,7 +183,7 @@ public class DialogErrorTests : IDisposable
     {
         var (window, viewModel, flyout, dialog) = ShowError("Save Project: Pouet.cmix: access denied.");
 
-        viewModel.Notices.ErrorOfAction(LongText);
+        viewModel.Log.ErrorOfAction(LongText);
         window.Settle();
 
         Assert.True(flyout.IsOpen);
@@ -202,7 +202,7 @@ public class DialogErrorTests : IDisposable
         TestServiceProviderFactory.Pump();
         Assert.True(about.IsOpen);
 
-        viewModel.Notices.ErrorOfAction("Save Project: Pouet.cmix: access denied.");
+        viewModel.Log.ErrorOfAction("Save Project: Pouet.cmix: access denied.");
         window.Settle();
 
         Assert.True(about.IsOpen);

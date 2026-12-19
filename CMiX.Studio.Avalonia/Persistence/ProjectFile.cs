@@ -6,7 +6,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Threading.Tasks;
 using CMiX.Core.Compositing;
-using CMiX.Studio.Avalonia.Notices;
+using CMiX.Studio.Avalonia.Logs;
 using CMiX.Studio.Avalonia.Prompts;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -19,20 +19,20 @@ namespace CMiX.Studio.Avalonia.Persistence;
 public sealed partial class ProjectFile : ObservableObject
 {
     public ProjectFile(ProjectSession session, UnsavedChanges unsavedChanges, IDialogService dialogService,
-                                IUnsavedChangesPrompt unsavedChangesPrompt, NoticeLog notices)
+                                IUnsavedChangesPrompt unsavedChangesPrompt, Log log)
     {
         _session = session;
         _unsavedChanges = unsavedChanges;
         _dialogService = dialogService;
         _unsavedChangesPrompt = unsavedChangesPrompt;
-        _notices = notices;
+        _log = log;
     }
 
     private readonly ProjectSession _session;
     private readonly UnsavedChanges _unsavedChanges;
     private readonly IDialogService _dialogService;
     private readonly IUnsavedChangesPrompt _unsavedChangesPrompt;
-    private readonly NoticeLog _notices;
+    private readonly Log _log;
     private static readonly List<FileFilter> ProjectFilters = [new FileFilter("CMiX Project", "cmix")];
 
     // One fingerprint of the whole project. A caller reads it once and then asks with AskToDiscardAsync.
@@ -90,7 +90,7 @@ public sealed partial class ProjectFile : ObservableObject
         }
         catch (Exception ex)
         {
-            NoticeOpenFailure(path, ex);
+            LogOpenFailure(path, ex);
             return;
         }
 
@@ -114,15 +114,15 @@ public sealed partial class ProjectFile : ObservableObject
         // The load sends nothing, so a failed load pushes too. A push failure shows in the sync status.
         await _session.PushToPeersAsync();
 
-        // The notice goes to the footer and the popup after the push.
+        // The entry goes to the footer and the popup after the push.
         if (failure is not null)
-            NoticeOpenFailure(path, failure);
+            LogOpenFailure(path, failure);
         else
-            _notices.Info($"Opened {Path.GetFileName(path)}");
+            _log.Info($"Opened {Path.GetFileName(path)}");
     }
 
-    private void NoticeOpenFailure(string path, Exception ex) =>
-        _notices.ErrorOfAction($"Open Project: {Path.GetFileName(path)}: {ex.Message}");
+    private void LogOpenFailure(string path, Exception ex) =>
+        _log.ErrorOfAction($"Open Project: {Path.GetFileName(path)}: {ex.Message}");
 
     [RelayCommand]
     private Task SaveProject() => WriteOrAskForPath();
@@ -152,7 +152,7 @@ public sealed partial class ProjectFile : ObservableObject
         return true;
     }
 
-    // True when the file was written. A success adds an info to the notice log. A failure adds an error to the footer and the popup and returns false.
+    // True when the file was written. A success adds an info to the log. A failure adds an error to the footer and the popup and returns false.
     private async Task<bool> WriteProjectGuarded(string path)
     {
         try
@@ -160,12 +160,12 @@ public sealed partial class ProjectFile : ObservableObject
             var model = _session.CaptureProject();
             await _session.WriteAsync(model, path);
             _unsavedChanges.MarkSaved(model);
-            _notices.Info($"Saved {Path.GetFileName(path)}");
+            _log.Info($"Saved {Path.GetFileName(path)}");
             return true;
         }
         catch (Exception ex)
         {
-            _notices.ErrorOfAction($"Save Project: {Path.GetFileName(path)}: {ex.Message}");
+            _log.ErrorOfAction($"Save Project: {Path.GetFileName(path)}: {ex.Message}");
             return false;
         }
     }

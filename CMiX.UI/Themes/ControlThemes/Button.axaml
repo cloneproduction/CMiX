@@ -236,7 +236,7 @@
         </Style>
     </ControlTheme>
 
-    <!-- A flat button that holds its own shapes, as the notice of the footer: no fill at rest, the fill of ButtonWindow under the pointer and while pressed. -->
+    <!-- A flat button that holds its own shapes, as the entry of the footer: no fill at rest, the fill of ButtonWindow under the pointer and while pressed. -->
     <ControlTheme x:Key="ButtonFlat" TargetType="Button">
         <Setter Property="Background" Value="Transparent" />
         <Setter Property="HorizontalContentAlignment" Value="Stretch" />

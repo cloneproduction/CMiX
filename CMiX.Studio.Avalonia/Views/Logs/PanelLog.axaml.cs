@@ -5,15 +5,15 @@ using System;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 using Avalonia.Threading;
-using CMiX.Studio.Avalonia.Notices;
+using CMiX.Studio.Avalonia.Logs;
 
-namespace CMiX.Studio.Avalonia.Views.Notices;
+namespace CMiX.Studio.Avalonia.Views.Logs;
 
-public partial class PanelNotices : UserControl
+public partial class PanelLog : UserControl
 {
-    private NoticeLog? log;
+    private Log? log;
 
-    public PanelNotices()
+    public PanelLog()
     {
         InitializeComponent();
     }
@@ -23,19 +23,19 @@ public partial class PanelNotices : UserControl
         base.OnDataContextChanged(e);
         if (log is not null)
             log.ErrorOfActionAdded -= OnErrorOfActionAdded;
-        log = DataContext as NoticeLog;
+        log = DataContext as Log;
         if (log is not null)
             log.ErrorOfActionAdded += OnErrorOfActionAdded;
     }
 
     // Posted after the close of a file dialog or a menu, so they do not take the focus back from the error.
-    private void OnErrorOfActionAdded(object? sender, Notice notice) =>
-        Dispatcher.UIThread.Post(() => ShowError(notice), DispatcherPriority.Background);
+    private void OnErrorOfActionAdded(object? sender, LogEntry entry) =>
+        Dispatcher.UIThread.Post(() => ShowError(entry), DispatcherPriority.Background);
 
     // A new error replaces the text of an open error. The popup does not open again, so it stays where it is.
-    private void ShowError(Notice notice)
+    private void ShowError(LogEntry entry)
     {
-        dialogError.Text = notice.Text;
+        dialogError.Text = entry.Text;
         if (FlyoutBase.GetAttachedFlyout(this) is { IsOpen: false })
             FlyoutBase.ShowAttachedFlyout(this);
     }

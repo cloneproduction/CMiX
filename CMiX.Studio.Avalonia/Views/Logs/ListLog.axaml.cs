@@ -7,16 +7,16 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Interactivity;
 using Avalonia.Threading;
-using CMiX.Studio.Avalonia.Notices;
+using CMiX.Studio.Avalonia.Logs;
 
-namespace CMiX.Studio.Avalonia.Views.Notices;
+namespace CMiX.Studio.Avalonia.Views.Logs;
 
-// The list of all the notices of a NoticeLog. It scrolls to the newest when it opens and when a notice is added.
-public partial class ListNotices : UserControl
+// The list of all the entries of a Log. It scrolls to the newest when it opens and when an entry is added.
+public partial class ListLog : UserControl
 {
     private INotifyCollectionChanged? watched;
 
-    public ListNotices()
+    public ListLog()
     {
         InitializeComponent();
     }
@@ -47,35 +47,35 @@ public partial class ListNotices : UserControl
 
     private void Watch()
     {
-        if (DataContext is not NoticeLog log)
+        if (DataContext is not Log log)
             return;
 
         watched = log.All;
-        watched.CollectionChanged += OnNoticesChanged;
+        watched.CollectionChanged += OnEntriesChanged;
     }
 
     private void StopWatch()
     {
         if (watched is not null)
-            watched.CollectionChanged -= OnNoticesChanged;
+            watched.CollectionChanged -= OnEntriesChanged;
         watched = null;
     }
 
-    private void OnNoticesChanged(object? sender, NotifyCollectionChangedEventArgs e)
+    private void OnEntriesChanged(object? sender, NotifyCollectionChangedEventArgs e)
     {
         if (e.Action == NotifyCollectionChangedAction.Add)
             ScrollToNewest();
     }
 
     // The scroll runs after the layout, when the extent holds the new rows.
-    private void ScrollToNewest() => Dispatcher.UIThread.Post(scrollNotices.ScrollToEnd, DispatcherPriority.Background);
+    private void ScrollToNewest() => Dispatcher.UIThread.Post(scrollLog.ScrollToEnd, DispatcherPriority.Background);
 
     private async void OnCopyClick(object? sender, RoutedEventArgs e)
     {
-        if (sender is not Control { DataContext: Notice notice })
+        if (sender is not Control { DataContext: LogEntry entry })
             return;
 
         if (TopLevel.GetTopLevel(this)?.Clipboard is { } clipboard)
-            await clipboard.SetTextAsync(notice.Text);
+            await clipboard.SetTextAsync(entry.Text);
     }
 }

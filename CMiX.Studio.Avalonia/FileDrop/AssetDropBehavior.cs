@@ -7,7 +7,7 @@ using System.Threading.Tasks;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Threading;
-using CMiX.Studio.Avalonia.Notices;
+using CMiX.Studio.Avalonia.Logs;
 using CMiX.Studio.Avalonia.Views.Dialogs;
 using CMiX.Studio.Avalonia.Views.Windows;
 using CMiX.UI.FileDrop;
@@ -25,7 +25,7 @@ public class AssetDropBehavior : FileDropBehavior
     }
 
     // The log of the window of the control. A control in a popup or in another window uses the log of the main window.
-    private NoticeLog? Notices
+    private Log? Log
     {
         get
         {
@@ -33,7 +33,7 @@ public class AssetDropBehavior : FileDropBehavior
             if (context is null && MainWindowOwner.Find() is { } mainWindow)
                 context = WindowContext.GetContext(mainWindow);
 
-            return context?.Notices;
+            return context?.Log;
         }
     }
 
@@ -60,7 +60,7 @@ public class AssetDropBehavior : FileDropBehavior
         }
         catch (Exception ex)
         {
-            Notices?.ErrorOfAction($"Add Assets: {ex.Message}");
+            Log?.ErrorOfAction($"Add Assets: {ex.Message}");
         }
     }
 }

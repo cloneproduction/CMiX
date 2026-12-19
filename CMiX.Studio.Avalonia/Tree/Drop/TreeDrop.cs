@@ -4,7 +4,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using CMiX.Studio.Avalonia.Notices;
+using CMiX.Studio.Avalonia.Logs;
 using CMiX.Studio.Avalonia.Tree.Nodes;
 
 namespace CMiX.Studio.Avalonia.Tree.Drop;
@@ -12,12 +12,12 @@ namespace CMiX.Studio.Avalonia.Tree.Drop;
 public sealed class TreeDrop
 {
     private readonly TreeDropRules dropRules;
-    private readonly NoticeLog notices;
+    private readonly Log log;
 
-    public TreeDrop(TreeDropRules dropRules, NoticeLog notices)
+    public TreeDrop(TreeDropRules dropRules, Log log)
     {
         this.dropRules = dropRules;
-        this.notices = notices;
+        this.log = log;
     }
 
     public DropMove Move(TreeNode root, TreeNode source, TreeNode target, DropPosition position)
@@ -73,12 +73,12 @@ public sealed class TreeDrop
         return !outcome.Moved && outcome.Blocking.Count == 0 && ReferenceEquals(source.Owner, list) ? source : null;
     }
 
-    public void NoticeBlock(TreeNode source, TreeNode target, DropOutcome outcome)
+    public void LogBlock(TreeNode source, TreeNode target, DropOutcome outcome)
     {
         if (outcome.Moved || outcome.Blocking.Count == 0)
             return;
 
-        notices.Warning(dropRules.DescribeBlock(source, target, outcome.Blocking));
+        log.Warning(dropRules.DescribeBlock(source, target, outcome.Blocking));
     }
 
     private static void OpenHolders(TreeNode? owner)

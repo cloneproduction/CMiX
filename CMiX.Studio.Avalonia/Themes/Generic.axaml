@@ -19,6 +19,6 @@
     </Styles.Resources>
 
     <StyleInclude Source="avares://CMiX.Studio.Avalonia/Themes/Styles/SectionBadges.axaml" />
-    <StyleInclude Source="avares://CMiX.Studio.Avalonia/Themes/Styles/NoticeLevelStyles.axaml" />
+    <StyleInclude Source="avares://CMiX.Studio.Avalonia/Themes/Styles/LogLevelStyles.axaml" />
 
 </Styles>

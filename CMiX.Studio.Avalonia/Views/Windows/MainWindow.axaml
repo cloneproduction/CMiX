@@ -10,7 +10,7 @@
     xmlns:ui="https://github.com/cloneproduction/CMiX.UI"
     xmlns:Areas="clr-namespace:CMiX.Studio.Avalonia.Views.Areas"
     xmlns:ViewsNetworking="clr-namespace:CMiX.Studio.Avalonia.Views.Networking"
-    xmlns:ViewsNotices="clr-namespace:CMiX.Studio.Avalonia.Views.Notices"
+    xmlns:ViewsLogs="clr-namespace:CMiX.Studio.Avalonia.Views.Logs"
     xmlns:Menus="clr-namespace:CMiX.Studio.Avalonia.Views.Menus"
     xmlns:Windows="clr-namespace:CMiX.Studio.Avalonia.Views.Windows"
     x:Name="mainWindow"
@@ -101,15 +101,15 @@
             <Menus:MenuMain DataContext="{Binding MainMenu}" />
         </DockPanel>
 
-        <!-- The footer: the key hints of the control under the pointer (KeyHintPointer), then the latest notice, centered in the rest. -->
+        <!-- The footer: the key hints of the control under the pointer (KeyHintPointer), then the latest entry, centered in the rest. -->
         <Border Padding="{DynamicResource PaddingContent}" DockPanel.Dock="Bottom">
-            <ui:PanelFooter NoticeMinWidth="{DynamicResource NoticeMinWidth}" Spacing="{DynamicResource SpacingLG}">
+            <ui:PanelFooter EntryMinWidth="{DynamicResource LogEntryMinWidth}" Spacing="{DynamicResource SpacingLG}">
                 <ui:KeyHintStrip
                     x:Name="hintStrip"
                     Content="{Binding #mainWindow.(ui:KeyHintPointer.Content)}"
                     HeldModifiers="{Binding #mainWindow.(ui:KeyHintPointer.HeldModifiers)}"
                     IsVisible="{Binding Interface.ShowKeyHints}" />
-                <ViewsNotices:PanelNotices DataContext="{Binding Notices}" />
+                <ViewsLogs:PanelLog DataContext="{Binding Log}" />
             </ui:PanelFooter>
         </Border>
 

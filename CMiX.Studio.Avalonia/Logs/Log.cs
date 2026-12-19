@@ -8,10 +8,10 @@ using Avalonia.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 
-namespace CMiX.Studio.Avalonia.Notices;
+namespace CMiX.Studio.Avalonia.Logs;
 
-// Keeps the notices of the session. The footer shows the latest. A caller on any thread can add; the add runs on the UI thread.
-public sealed partial class NoticeLog : ObservableObject
+// Keeps the entries of the session. The footer shows the latest. A caller on any thread can add; the add runs on the UI thread.
+public sealed partial class Log : ObservableObject
 {
     public const int AllLimit = 100;
     public static readonly TimeSpan LatestDuration = TimeSpan.FromSeconds(5);
@@ -21,48 +21,48 @@ public sealed partial class NoticeLog : ObservableObject
     private ITimer? latestTimer;
     private int latestVersion;
 
-    // The notice that the footer shows. An Info or a Warning goes away after LatestDuration. An Error goes away after LatestErrorDuration.
+    // The entry that the footer shows. An Info or a Warning goes away after LatestDuration. An Error goes away after LatestErrorDuration.
     [ObservableProperty]
-    private Notice? latest;
+    private LogEntry? latest;
 
-    public NoticeLog(TimeProvider time)
+    public Log(TimeProvider time)
     {
         this.time = time;
     }
 
-    // The notices of the session, newest last. Over AllLimit the oldest goes.
-    public ObservableCollection<Notice> All { get; } = [];
+    // The entries of the session, newest last. Over AllLimit the oldest goes.
+    public ObservableCollection<LogEntry> All { get; } = [];
 
-    // The main window opens the Notices window.
-    public event EventHandler? ShowNoticesRequested;
+    // The main window opens the Log window.
+    public event EventHandler? ShowLogRequested;
 
     [RelayCommand]
-    private void ShowNotices() => ShowNoticesRequested?.Invoke(this, EventArgs.Empty);
+    private void ShowLog() => ShowLogRequested?.Invoke(this, EventArgs.Empty);
 
-    public void Info(string text) => Add(NoticeLevel.Info, text);
+    public void Info(string text) => Add(LogLevel.Info, text);
 
-    public void Warning(string text) => Add(NoticeLevel.Warning, text);
+    public void Warning(string text) => Add(LogLevel.Warning, text);
 
-    public void Error(string text) => Add(NoticeLevel.Error, text);
+    public void Error(string text) => Add(LogLevel.Error, text);
 
     // An error of an action of the user, shown in the footer and in a popup.
-    public event EventHandler<Notice>? ErrorOfActionAdded;
+    public event EventHandler<LogEntry>? ErrorOfActionAdded;
 
     public void ErrorOfAction(string text) => RunOnUiThread(() =>
     {
-        AddOnUiThread(NoticeLevel.Error, text);
+        AddOnUiThread(LogLevel.Error, text);
         ErrorOfActionAdded?.Invoke(this, Latest!);
     });
 
-    private void Add(NoticeLevel level, string text) => RunOnUiThread(() => AddOnUiThread(level, text));
+    private void Add(LogLevel level, string text) => RunOnUiThread(() => AddOnUiThread(level, text));
 
-    private void AddOnUiThread(NoticeLevel level, string text)
+    private void AddOnUiThread(LogLevel level, string text)
     {
         if (Latest is { } last && last.Level == level && last.Text == text)
             last.Count++;
         else
         {
-            Latest = new Notice(level, text);
+            Latest = new LogEntry(level, text);
             All.Add(Latest);
             if (All.Count > AllLimit)
                 All.RemoveAt(0);
@@ -72,9 +72,9 @@ public sealed partial class NoticeLog : ObservableObject
         StartLatestTimer(DurationOf(level));
     }
 
-    private static TimeSpan DurationOf(NoticeLevel level)
+    private static TimeSpan DurationOf(LogLevel level)
     {
-        if (level == NoticeLevel.Error)
+        if (level == LogLevel.Error)
             return LatestErrorDuration;
 
         return LatestDuration;

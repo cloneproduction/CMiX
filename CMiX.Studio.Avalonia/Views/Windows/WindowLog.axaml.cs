@@ -3,10 +3,10 @@
 
 namespace CMiX.Studio.Avalonia.Views.Windows;
 
-// The Notices window: the list of the notices of the session in an owned window. Its data context is the NoticeLog.
-public partial class WindowNotices : WindowOwned
+// The Log window: the list of the entries of the session in an owned window. Its data context is the Log.
+public partial class WindowLog : WindowOwned
 {
-    public WindowNotices()
+    public WindowLog()
     {
         InitializeComponent();
     }

@@ -8,20 +8,20 @@ using System.IO;
 using CMiX.Core.Prefabs;
 using LutFilter = CMiX.Core.Texturing.Filters.ColorEncoderLUTZ;
 
-namespace CMiX.Studio.Avalonia.Notices;
+namespace CMiX.Studio.Avalonia.Logs;
 
 // Sends a new error of the .cube file of a LUT filter to the footer. It watches every LUT filter of the project,
 // also when the card of the filter is not on screen.
-public sealed class LutErrorNotice
+public sealed class LutErrorWatcher
 {
     private readonly ControlRepository repository;
-    private readonly NoticeLog notices;
+    private readonly Log log;
     private readonly HashSet<LutFilter> filters = [];
 
-    public LutErrorNotice(ControlRepository repository, NoticeLog notices)
+    public LutErrorWatcher(ControlRepository repository, Log log)
     {
         this.repository = repository;
-        this.notices = notices;
+        this.log = log;
     }
 
     // The host calls this once, before the project loads.
@@ -87,6 +87,6 @@ public sealed class LutErrorNotice
         if (string.IsNullOrEmpty(error))
             return;
 
-        notices.Error($"LUT: {Path.GetFileName(filter.LutFile.FilePath.Value)}: {error}");
+        log.Error($"LUT: {Path.GetFileName(filter.LutFile.FilePath.Value)}: {error}");
     }
 }

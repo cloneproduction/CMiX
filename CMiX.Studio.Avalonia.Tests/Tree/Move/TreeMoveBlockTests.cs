@@ -8,7 +8,7 @@ using CMiX.Core.Networking.Messages;
 using CMiX.Core.Prefabs;
 using CMiX.Core.Rendering.Lights;
 using CMiX.Core.Tests.Support;
-using CMiX.Studio.Avalonia.Notices;
+using CMiX.Studio.Avalonia.Logs;
 using CMiX.Studio.Avalonia.Tests.Support;
 using CMiX.Studio.Avalonia.Tree.Drop;
 using CMiX.Studio.Avalonia.Tree.Entries;
@@ -127,7 +127,7 @@ public class TreeMoveBlockTests
     public void DropBlock_ABlockWithASharedEntity_MovesNoEntryAndAddsAWarning()
     {
         var scene = CreateSharedScene();
-        var notices = scene.Provider.GetRequiredService<NoticeLog>();
+        var log = scene.Provider.GetRequiredService<Log>();
         var nodes = new[] { Entity(scene, 0), Entity(scene, 1) };
         var items = nodes.Select(node => node.Item!).ToArray();
         var header = nodes[1].Header;
@@ -137,9 +137,9 @@ public class TreeMoveBlockTests
 
         Assert.Equal(items, EntitiesOf(scene.LayerOfA(0)));
         Assert.Equal([other], EntitiesOf(LayerOfB(scene, 1)));
-        var notice = Assert.IsType<Notice>(notices.Latest);
-        Assert.Equal(NoticeLevel.Warning, notice.Level);
-        Assert.Contains(header, notice.Text);
+        var entry = Assert.IsType<LogEntry>(log.Latest);
+        Assert.Equal(LogLevel.Warning, entry.Level);
+        Assert.Contains(header, entry.Text);
     }
 
     [Fact]

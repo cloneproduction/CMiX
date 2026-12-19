@@ -1,12 +1,12 @@
 <Windows:WindowOwned
-    x:Class="CMiX.Studio.Avalonia.Views.Windows.WindowNotices"
+    x:Class="CMiX.Studio.Avalonia.Views.Windows.WindowLog"
     xmlns="https://github.com/avaloniaui"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:Windows="clr-namespace:CMiX.Studio.Avalonia.Views.Windows"
-    xmlns:ViewsNotices="clr-namespace:CMiX.Studio.Avalonia.Views.Notices"
+    xmlns:ViewsLogs="clr-namespace:CMiX.Studio.Avalonia.Views.Logs"
     IconKey="Info"
-    Title="Notices">
+    Title="Log">
 
-    <ViewsNotices:ListNotices />
+    <ViewsLogs:ListLog />
 
 </Windows:WindowOwned>

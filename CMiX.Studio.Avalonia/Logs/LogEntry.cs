@@ -3,22 +3,22 @@
 
 using CommunityToolkit.Mvvm.ComponentModel;
 
-namespace CMiX.Studio.Avalonia.Notices;
+namespace CMiX.Studio.Avalonia.Logs;
 
-// One notice of the session. The footer shows the latest. A repeat of the same level and text adds to Count.
-public sealed partial class Notice : ObservableObject
+// One entry of the session. The footer shows the latest. A repeat of the same level and text adds to Count.
+public sealed partial class LogEntry : ObservableObject
 {
     [ObservableProperty]
     private int count = 1;
 
-    public Notice(NoticeLevel level, string text)
+    public LogEntry(LogLevel level, string text)
     {
         Level = level;
         Text = text;
         Line = OneLine(text);
     }
 
-    public NoticeLevel Level { get; }
+    public LogLevel Level { get; }
 
     public string Text { get; }
 

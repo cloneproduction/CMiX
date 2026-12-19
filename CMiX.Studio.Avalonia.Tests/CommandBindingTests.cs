@@ -300,15 +300,15 @@ public class CommandBindingTests : IDisposable
     }
 
     [AvaloniaFact]
-    public void PanelNotices_TheNotice_HoldsTheShowNoticesCommand()
+    public void PanelLog_TheEntry_HoldsTheShowLogCommand()
     {
-        var log = TestServiceProviderFactory.Create().GetRequiredService<CMiX.Studio.Avalonia.Notices.NoticeLog>();
-        var view = new CMiX.Studio.Avalonia.Views.Notices.PanelNotices { DataContext = log };
+        var log = TestServiceProviderFactory.Create().GetRequiredService<CMiX.Studio.Avalonia.Logs.Log>();
+        var view = new CMiX.Studio.Avalonia.Views.Logs.PanelLog { DataContext = log };
         Show(view);
 
-        var notice = view.FindControl<Button>("latestNotice")!;
+        var entry = view.FindControl<Button>("latestEntry")!;
 
-        Assert.Same(log.ShowNoticesCommand, notice.Command);
+        Assert.Same(log.ShowLogCommand, entry.Command);
     }
 
     [AvaloniaFact]

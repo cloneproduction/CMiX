@@ -2,7 +2,7 @@ using Avalonia.Headless.XUnit;
 using Avalonia.Threading;
 using CMiX.Core.Compositing;
 using CMiX.Core.Tests.Support;
-using CMiX.Studio.Avalonia.Notices;
+using CMiX.Studio.Avalonia.Logs;
 using CMiX.Studio.Avalonia.Persistence;
 using CMiX.Studio.Avalonia.Prompts;
 using CMiX.Studio.Avalonia.Tests.Integration;

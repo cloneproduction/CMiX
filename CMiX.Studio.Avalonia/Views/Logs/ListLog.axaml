@@ -1,12 +1,12 @@
 <UserControl
-    x:Class="CMiX.Studio.Avalonia.Views.Notices.ListNotices"
+    x:Class="CMiX.Studio.Avalonia.Views.Logs.ListLog"
     xmlns="https://github.com/avaloniaui"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:ui="https://github.com/cloneproduction/CMiX.UI"
-    xmlns:notices="clr-namespace:CMiX.Studio.Avalonia.Notices"
+    xmlns:logs="clr-namespace:CMiX.Studio.Avalonia.Logs"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     d:DesignWidth="400"
-    x:DataType="notices:NoticeLog"
+    x:DataType="logs:Log"
     x:CompileBindings="True">
 
     <!-- Every second row has a band over the whole width of the list. -->
@@ -16,15 +16,15 @@
         </Style>
     </UserControl.Styles>
 
-    <!-- The log of the notices of the session, the newest at the bottom. Each row shows the full text and copies it. -->
-    <ScrollViewer x:Name="scrollNotices" Theme="{DynamicResource ScrollViewerOverlayVertical}">
+    <!-- The log of the entries of the session, the newest at the bottom. Each row shows the full text and copies it. -->
+    <ScrollViewer x:Name="scrollLog" Theme="{DynamicResource ScrollViewerOverlayVertical}">
         <ItemsControl x:Name="rows" ItemsSource="{Binding All}">
             <ItemsControl.ItemTemplate>
-                <DataTemplate x:DataType="notices:Notice">
+                <DataTemplate x:DataType="logs:LogEntry">
                     <Border Padding="{DynamicResource PaddingTight}">
                         <ui:DockPanelContent
-                            Classes.level-error="{Binding Level, Converter={x:Static ObjectConverters.Equal}, ConverterParameter={x:Static notices:NoticeLevel.Error}}"
-                            Classes.level-warning="{Binding Level, Converter={x:Static ObjectConverters.Equal}, ConverterParameter={x:Static notices:NoticeLevel.Warning}}">
+                            Classes.level-error="{Binding Level, Converter={x:Static ObjectConverters.Equal}, ConverterParameter={x:Static logs:LogLevel.Error}}"
+                            Classes.level-warning="{Binding Level, Converter={x:Static ObjectConverters.Equal}, ConverterParameter={x:Static logs:LogLevel.Warning}}">
                             <ui:AppIcon Classes="level" VerticalAlignment="Top" IconKey="{Binding Level}" />
                             <ui:StackPanelIcons DockPanel.Dock="Right" VerticalAlignment="Top">
                                 <ui:ButtonIcon Click="OnCopyClick" IconKey="Copy" />

@@ -16,7 +16,7 @@ using CMiX.Core.Rendering;
 using CMiX.Core.Tests.Support;
 using CMiX.Core.Texturing.Sources;
 using CMiX.Core.Undo;
-using CMiX.Studio.Avalonia.Notices;
+using CMiX.Studio.Avalonia.Logs;
 using CMiX.Studio.Avalonia.Prompts;
 using CMiX.Studio.Avalonia.Tests.Support;
 using Microsoft.Extensions.DependencyInjection;
@@ -89,11 +89,11 @@ public class OpenProjectTests : IDisposable
         var afterFirstLoad = Counts(repository);
         var loadedControls = repository.Controls.ToList();
 
-        // The failure goes to the notice log.
+        // The failure goes to the log.
         await viewModel.ProjectFile.OpenProjectFromPath(corruptPath);
         TestServiceProviderFactory.Pump();
 
-        Assert.Equal(NoticeLevel.Error, provider.GetRequiredService<NoticeLog>().Latest?.Level);
+        Assert.Equal(LogLevel.Error, provider.GetRequiredService<Log>().Latest?.Level);
 
         Assert.Equal(afterFirstLoad, Counts(repository));
         foreach (var control in loadedControls)
@@ -467,9 +467,9 @@ public class OpenProjectTests : IDisposable
 
             Assert.Equal(path, viewModel.ProjectFile.ProjectPath);
             Assert.Equal("The push failed.", peer.ErrorMessage);
-            var notice = Assert.IsType<Notice>(provider.GetRequiredService<NoticeLog>().Latest);
-            Assert.Equal(NoticeLevel.Info, notice.Level);
-            Assert.Equal("Opened project.cmix", notice.Text);
+            var entry = Assert.IsType<LogEntry>(provider.GetRequiredService<Log>().Latest);
+            Assert.Equal(LogLevel.Info, entry.Level);
+            Assert.Equal("Opened project.cmix", entry.Text);
         }
         finally
         {
@@ -488,9 +488,9 @@ public class OpenProjectTests : IDisposable
 
         await viewModel.ProjectFile.OpenProjectFromPath(path);
 
-        var notice = Assert.IsType<Notice>(provider.GetRequiredService<NoticeLog>().Latest);
-        Assert.Equal(NoticeLevel.Error, notice.Level);
-        Assert.StartsWith($"Open Project: {Path.GetFileName(path)}: ", notice.Text);
+        var entry = Assert.IsType<LogEntry>(provider.GetRequiredService<Log>().Latest);
+        Assert.Equal(LogLevel.Error, entry.Level);
+        Assert.StartsWith($"Open Project: {Path.GetFileName(path)}: ", entry.Text);
         Assert.Null(viewModel.ProjectFile.ProjectPath);
     }
 
@@ -503,14 +503,14 @@ public class OpenProjectTests : IDisposable
         File.WriteAllText(brokenPath, "{ this is not a project");
         ProjectFixtures.WriteProjectWithTextures(path);
         var (provider, _, viewModel) = windows.ShowMainWindow();
-        var notices = provider.GetRequiredService<NoticeLog>();
+        var log = provider.GetRequiredService<Log>();
         await viewModel.ProjectFile.OpenProjectFromPath(brokenPath);
-        Assert.Equal(NoticeLevel.Error, notices.Latest?.Level);
+        Assert.Equal(LogLevel.Error, log.Latest?.Level);
 
         await viewModel.ProjectFile.OpenProjectFromPath(path);
 
-        var notice = Assert.IsType<Notice>(notices.Latest);
-        Assert.Equal(NoticeLevel.Info, notice.Level);
-        Assert.Equal("Opened project.cmix", notice.Text);
+        var entry = Assert.IsType<LogEntry>(log.Latest);
+        Assert.Equal(LogLevel.Info, entry.Level);
+        Assert.Equal("Opened project.cmix", entry.Text);
     }
 }

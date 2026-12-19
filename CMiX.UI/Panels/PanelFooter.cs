@@ -7,24 +7,24 @@ using Avalonia.Controls;
 
 namespace CMiX.UI.Panels;
 
-// The footer of a window: the hints at the start, then the notice, centered in the zone at the right of the hints.
-// The notice keeps NoticeMinWidth and cuts the hints. While the hints are empty, the notice keeps its last zone.
+// The footer of a window: the hints at the start, then the entry, centered in the zone at the right of the hints.
+// The entry keeps EntryMinWidth and cuts the hints. While the hints are empty, the entry keeps its last zone.
 public class PanelFooter : Panel
 {
     public static readonly StyledProperty<double> SpacingProperty =
         AvaloniaProperty.Register<PanelFooter, double>(nameof(Spacing));
 
-    public static readonly StyledProperty<double> NoticeMinWidthProperty =
-        AvaloniaProperty.Register<PanelFooter, double>(nameof(NoticeMinWidth));
+    public static readonly StyledProperty<double> EntryMinWidthProperty =
+        AvaloniaProperty.Register<PanelFooter, double>(nameof(EntryMinWidth));
 
     private double hintsWidth;
-    private double noticeWidth;
+    private double entryWidth;
     private double? lastZone;
 
     static PanelFooter()
     {
-        AffectsMeasure<PanelFooter>(SpacingProperty, NoticeMinWidthProperty);
-        AffectsArrange<PanelFooter>(SpacingProperty, NoticeMinWidthProperty);
+        AffectsMeasure<PanelFooter>(SpacingProperty, EntryMinWidthProperty);
+        AffectsArrange<PanelFooter>(SpacingProperty, EntryMinWidthProperty);
     }
 
     public double Spacing
@@ -33,15 +33,15 @@ public class PanelFooter : Panel
         set => SetValue(SpacingProperty, value);
     }
 
-    public double NoticeMinWidth
+    public double EntryMinWidth
     {
-        get => GetValue(NoticeMinWidthProperty);
-        set => SetValue(NoticeMinWidthProperty, value);
+        get => GetValue(EntryMinWidthProperty);
+        set => SetValue(EntryMinWidthProperty, value);
     }
 
     private Control? Hints => ChildAt(0);
 
-    private Control? Notice => ChildAt(1);
+    private Control? Entry => ChildAt(1);
 
     private Control? ChildAt(int index)
     {
@@ -59,15 +59,15 @@ public class PanelFooter : Panel
     protected override Size MeasureOverride(Size availableSize)
     {
         var hints = Hints;
-        var notice = Notice;
-        if (hints is null || notice is null)
+        var entry = Entry;
+        if (hints is null || entry is null)
             return base.MeasureOverride(availableSize);
 
         var unbounded = new Size(double.PositiveInfinity, availableSize.Height);
         hints.Measure(unbounded);
-        notice.Measure(unbounded);
+        entry.Measure(unbounded);
         hintsWidth = hints.DesiredSize.Width;
-        noticeWidth = notice.DesiredSize.Width;
+        entryWidth = entry.DesiredSize.Width;
 
         var width = availableSize.Width;
         if (double.IsInfinity(width))
@@ -76,25 +76,25 @@ public class PanelFooter : Panel
         var layout = LayoutFor(width);
         UpdateLastZone(layout);
         hints.Measure(new Size(layout.Hints, availableSize.Height));
-        // A measure at the whole width lets a new notice lay out the footer again. The arrange gives the zone and cuts the text.
-        notice.Measure(new Size(width, availableSize.Height));
-        var height = Math.Max(hints.DesiredSize.Height, notice.DesiredSize.Height);
+        // A measure at the whole width lets a new entry lay out the footer again. The arrange gives the zone and cuts the text.
+        entry.Measure(new Size(width, availableSize.Height));
+        var height = Math.Max(hints.DesiredSize.Height, entry.DesiredSize.Height);
         return new Size(width, height);
     }
 
     protected override Size ArrangeOverride(Size finalSize)
     {
         var hints = Hints;
-        var notice = Notice;
-        if (hints is null || notice is null)
+        var entry = Entry;
+        if (hints is null || entry is null)
             return base.ArrangeOverride(finalSize);
 
         var layout = LayoutFor(finalSize.Width);
         hints.Arrange(new Rect(0, 0, layout.Hints, finalSize.Height));
-        var shown = Math.Min(notice.DesiredSize.Width, layout.Zone);
+        var shown = Math.Min(entry.DesiredSize.Width, layout.Zone);
         var zoneLeft = finalSize.Width - layout.Zone;
         var left = zoneLeft + (layout.Zone - shown) / 2;
-        notice.Arrange(new Rect(left, 0, shown, finalSize.Height));
+        entry.Arrange(new Rect(left, 0, shown, finalSize.Height));
         return finalSize;
     }
 
@@ -102,19 +102,19 @@ public class PanelFooter : Panel
     private double NaturalWidth()
     {
         if (!HasHints())
-            return noticeWidth;
-        if (!HasNotice())
+            return entryWidth;
+        if (!HasEntry())
             return hintsWidth;
-        return hintsWidth + Spacing + noticeWidth;
+        return hintsWidth + Spacing + entryWidth;
     }
 
     private bool HasHints() => Hints!.IsVisible;
 
-    private bool HasNotice() => Notice!.IsVisible && noticeWidth > 0;
+    private bool HasEntry() => Entry!.IsVisible && entryWidth > 0;
 
     private FooterLayout LayoutFor(double available)
     {
-        if (!HasNotice())
+        if (!HasEntry())
             return new FooterLayout { Hints = available, Zone = 0 };
         var zone = ZoneFor(available);
         if (!HasHints())
@@ -122,7 +122,7 @@ public class PanelFooter : Panel
         return new FooterLayout { Hints = Math.Max(0, available - zone - Spacing), Zone = zone };
     }
 
-    // The width of the zone of the notice, at the right end of the footer.
+    // The width of the zone of the entry, at the right end of the footer.
     private double ZoneFor(double available)
     {
         if (!HasHints())
@@ -133,15 +133,15 @@ public class PanelFooter : Panel
                 return Math.Min(last, available);
             return available;
         }
-        var notice = Math.Min(noticeWidth, available);
+        var entry = Math.Min(entryWidth, available);
         var rest = available - hintsWidth - Spacing;
-        var zone = Math.Max(rest, Math.Min(notice, NoticeMinWidth));
+        var zone = Math.Max(rest, Math.Min(entry, EntryMinWidth));
         return Math.Min(zone, available);
     }
 
     private void UpdateLastZone(FooterLayout layout)
     {
-        if (HasNotice())
+        if (HasEntry())
             lastZone = layout.Zone;
         else
             lastZone = null;

@@ -10,7 +10,7 @@ using CMiX.Core.Prefabs.Managers;
 using CMiX.Core.Undo;
 using CMiX.Studio.Avalonia.Editing;
 using CMiX.Studio.Avalonia.Networking;
-using CMiX.Studio.Avalonia.Notices;
+using CMiX.Studio.Avalonia.Logs;
 using CMiX.Studio.Avalonia.Persistence;
 using CMiX.Studio.Avalonia.Settings;
 using CMiX.Studio.Avalonia.Settings.Shortcuts;
@@ -39,10 +39,10 @@ public class Main : ObservableObject
                          InterfaceState interfaceState,
                          ProjectTree projectTree,
                          MasterBeatTempo tempo,
-                         NoticeLog notices)
+                         Log log)
     {
         Tempo = tempo;
-        Notices = notices;
+        Log = log;
         _session = session;
         _undoManager = undoManager;
         Project = project;
@@ -75,8 +75,8 @@ public class Main : ObservableObject
     // The tempo strip under the menu.
     public MasterBeatTempo Tempo { get; }
 
-    // The footer shows the latest notice of this log.
-    public NoticeLog Notices { get; }
+    // The footer shows the latest entry of this log.
+    public Log Log { get; }
     public PrefabManager ColorPaletteManager => _session.ColorPalettes;
     public PrefabManager BeatManager => _session.Beats;
     public PrefabManager LightManager => _session.Lights;

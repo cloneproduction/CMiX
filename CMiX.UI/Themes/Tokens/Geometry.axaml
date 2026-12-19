@@ -139,11 +139,11 @@
     <x:Double x:Key="TipMaxWidth">260</x:Double>
     <!-- The widest line of the title and of the text of a message dialog. A longer text wraps. -->
     <x:Double x:Key="DialogTextMaxWidth">420</x:Double>
-    <!-- The most width of the notice of the footer. A longer text ends with an ellipsis. -->
-    <x:Double x:Key="NoticeMaxWidth">800</x:Double>
-    <!-- The least width of the notice of the footer. Long key hints are cut before the notice is. -->
-    <x:Double x:Key="NoticeMinWidth">240</x:Double>
-    <!-- The first size of the content of an owned window: Preferences, Notices. -->
+    <!-- The most width of the entry of the footer. A longer text ends with an ellipsis. -->
+    <x:Double x:Key="LogEntryMaxWidth">800</x:Double>
+    <!-- The least width of the entry of the footer. Long key hints are cut before the entry is. -->
+    <x:Double x:Key="LogEntryMinWidth">240</x:Double>
+    <!-- The first size of the content of an owned window: Preferences, Log. -->
     <x:Double x:Key="WindowOwnedWidth">640</x:Double>
     <x:Double x:Key="WindowOwnedHeight">420</x:Double>
     <!-- The width of the strip of text tabs of a TabControlVertical with the class text. -->

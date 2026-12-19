@@ -35,7 +35,7 @@ public class WindowOwnedTests : IDisposable
     private WindowOwned Show(Control content)
     {
         var owner = ShowOwner();
-        var window = windows.Add(new WindowOwned { IconKey = "Info", Title = "Notices", Content = content });
+        var window = windows.Add(new WindowOwned { IconKey = "Info", Title = "Log", Content = content });
         window.Show(owner);
         TestServiceProviderFactory.Pump();
         return window;
@@ -63,7 +63,7 @@ public class WindowOwnedTests : IDisposable
         var text = title.GetVisualDescendants().OfType<TextBlock>().Single();
 
         Assert.Equal("Info", icon.IconKey);
-        Assert.Equal("Notices", text.Text);
+        Assert.Equal("Log", text.Text);
         Assert.False(window.ShowInTaskbar);
     }
 
