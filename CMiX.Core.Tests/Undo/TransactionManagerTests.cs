@@ -274,7 +274,7 @@ public class TransactionManagerTests
             studio.Transactions.Redo();
         AssertEngineFollows(studio, engine);
 
-        compositions.ResetItem(first);
+        compositions.DuplicateItem(first);
         compositions.ClearSelection();
         AssertEngineFollows(studio, engine);
     }

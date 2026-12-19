@@ -94,21 +94,6 @@ public class ApplyPresetTests
     }
 
     [Fact]
-    public void ResetItem_OfAMosaicWithAnotherPreset_ShowsTilesOnTheSameInstance()
-    {
-        var manager = FilterListWithAMosaic(TestServiceProviderFactory.Create());
-        var control = (Mosaic)manager.ManagerData.Items[0];
-        var tilesRoundness = control.Roundness.Value;
-        manager.ApplyPreset(control, Dots);
-
-        manager.ResetItem(control);
-
-        Assert.Same(control, manager.ManagerData.Items[0]);
-        Assert.Equal("Tiles", control.PresetName);
-        Assert.Equal(tilesRoundness, control.Roundness.Value);
-    }
-
-    [Fact]
     public void ApplyPreset_OfAPreset_KeepsTheNameTheVisibilityAndTheSoloOfTheFilter()
     {
         var manager = FilterListWithAMosaic(TestServiceProviderFactory.Create());
@@ -179,22 +164,8 @@ public class ApplyPresetTests
         Assert.DoesNotContain(recorder.Sent.OfType<MessageAddItem>(), message => ((IItemModel)message.Model).ID == control.ID);
     }
 
-    public static TheoryData<string> Applies => [nameof(PrefabManager.ApplyPreset), nameof(PrefabManager.ResetItem)];
-
-    private static void Apply(Scene scene, string apply)
-    {
-        if (apply == nameof(PrefabManager.ResetItem))
-            scene.Manager.ResetItem(scene.Mosaic);
-        else
-            scene.Manager.ApplyPreset(scene.Mosaic, Dots);
-    }
-
-    private static MosaicModel ModelOfApply(string apply) =>
-        (MosaicModel)(apply == nameof(PrefabManager.ResetItem) ? MosaicPresets.All()[0] : Dots).Model;
-
-    [Theory]
-    [MemberData(nameof(Applies))]
-    public void ApplyOrReset_OfAFilterWithAnAssignedLFO_KeepsTheLFOAndItsAssignmentAndChangesTheValue(string apply)
+    [Fact]
+    public void ApplyPreset_OfAFilterWithAnAssignedLFO_KeepsTheLFOAndItsAssignmentAndChangesTheValue()
     {
         var scene = MosaicInAList();
         var lfo = scene.AddLFO();
@@ -203,13 +174,13 @@ public class ApplyPresetTests
         var output = scene.Mosaic.Roundness.BoundOutputName;
         scene.Sent.Sent.Clear();
 
-        Apply(scene, apply);
+        scene.Manager.ApplyPreset(scene.Mosaic, Dots);
 
         Assert.Same(lfo, Assert.Single(scene.Mosaic.ModulatorManager.ManagerData.Items));
         Assert.Same(lfo, scene.Mosaic.Roundness.BoundModulator);
         Assert.Equal(output, scene.Mosaic.Roundness.BoundOutputName);
         Assert.NotEqual(0.3f, scene.Mosaic.Roundness.Value);
-        Assert.Equal(ModelOfApply(apply).Roundness.Value.Value, scene.Mosaic.Roundness.Value);
+        Assert.Equal(((MosaicModel)Dots.Model).Roundness.Value.Value, scene.Mosaic.Roundness.Value);
         Assert.Empty(scene.Sent.Sent.OfType<IListMessage>());
     }
 
@@ -340,7 +311,7 @@ public class ApplyPresetTests
         var scene = MosaicInAList();
         scene.Sent.Sent.Clear();
 
-        Apply(scene, nameof(PrefabManager.ApplyPreset));
+        scene.Manager.ApplyPreset(scene.Mosaic, Dots);
 
         Assert.Equal("Dots", Assert.IsType<MessageSetPresetName>(scene.Sent.Sent.Last()).Name);
         scene.Sent.Sent.Clear();
@@ -367,28 +338,6 @@ public class ApplyPresetTests
         undoManager.Undo();
         Assert.Equal(0.3f, control.Roundness.Value);
         Assert.Equal("Tiles", control.PresetName);
-        undoManager.Undo();
-        Assert.Equal(tilesRoundness, control.Roundness.Value);
-    }
-
-    [Fact]
-    public void ResetItem_OfAFilterRightAfterAValueChange_IsItsOwnUndoStep()
-    {
-        var provider = TestServiceProviderFactory.Create();
-        var undoManager = provider.GetRequiredService<UndoManager>();
-        var manager = FilterListWithAMosaic(provider);
-        var control = (Mosaic)manager.ManagerData.Items[0];
-        var tilesRoundness = control.Roundness.Value;
-        var steps = undoManager.StepCount;
-        undoManager.RecordAsOneStep(control, () => control.Roundness.Value = 0.3f);
-
-        manager.ResetItem(control);
-
-        Assert.Same(control, manager.ManagerData.Items[0]);
-        Assert.Equal(tilesRoundness, control.Roundness.Value);
-        Assert.Equal(steps + 2, undoManager.StepCount);
-        undoManager.Undo();
-        Assert.Equal(0.3f, control.Roundness.Value);
         undoManager.Undo();
         Assert.Equal(tilesRoundness, control.Roundness.Value);
     }

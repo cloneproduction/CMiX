@@ -25,7 +25,6 @@ public partial class PrefabManager : ReceivableControl, IControl, IDisposable
                          ControlRegistry registry,
                          GenericValue<bool> hidden,
                          UndoManager undoManager,
-                         FactoryPresets factoryPresets,
                          ChangeOrigins origins,
                          TransactionManager transactions)
     {
@@ -40,7 +39,6 @@ public partial class PrefabManager : ReceivableControl, IControl, IDisposable
 
         Collection = collection;
         _controlFactory = controlFactory;
-        _factoryPresets = factoryPresets;
         _origins = origins;
         Hidden = hidden;
         collection.Hidden = hidden;
@@ -56,14 +54,12 @@ public partial class PrefabManager : ReceivableControl, IControl, IDisposable
         RemoveItemCommand = new RelayCommand<IControl>(RemoveItem);
         DuplicateItemCommand = new RelayCommand<IControl>(item => DuplicateItem(item));
         ClearSelectionCommand = new RelayCommand(ClearSelection);
-        ResetItemCommand = new RelayCommand<IControl>(ResetItem);
         MoveItemUpCommand = new RelayCommand<IControl>(MoveItemUp);
         MoveItemDownCommand = new RelayCommand<IControl>(MoveItemDown);
         RemoveEverywhereCommand = new RelayCommand<IControl>(RemoveEverywhere);
     }
 
     private readonly ControlFactory _controlFactory;
-    private readonly FactoryPresets _factoryPresets;
     private readonly ChangeOrigins _origins;
     private readonly ListMessageApplier _messageHandler;
     private readonly ItemListFactory _listFor;
@@ -114,7 +110,6 @@ public partial class PrefabManager : ReceivableControl, IControl, IDisposable
     public ICommand RemoveItemCommand { get; }
     public ICommand DuplicateItemCommand { get; }
     public ICommand ClearSelectionCommand { get; }
-    public ICommand ResetItemCommand { get; }
     public ICommand MoveItemUpCommand { get; }
     public ICommand MoveItemDownCommand { get; }
     public ICommand RemoveEverywhereCommand { get; }
@@ -223,22 +218,6 @@ public partial class PrefabManager : ReceivableControl, IControl, IDisposable
         Run(new RemoveItemUndoCommand(_listFor(collectionManager), control));
     }
 
-    // A shader applies its first factory preset in place. Another control swaps in a fresh instance at the same position as one undoable remove and add.
-    public void ResetItem(IControl control)
-    {
-        if (control is TextureShaderBase item)
-        {
-            ApplyPreset(item, _factoryPresets.For(item.ToModel().GetType())[0]);
-            return;
-        }
-
-        var index = IndexToReplace(control);
-        if (index < 0)
-            return;
-
-        SwapAt(index, control, _controlFactory.Create(control.GetType()));
-    }
-
     // Changes the live shader to the preset as one undo step. The shader keeps its instance, its IDs, its name, its modulators and its textures.
     public void ApplyPreset(TextureShaderBase item, Preset preset)
     {
@@ -267,14 +246,6 @@ public partial class PrefabManager : ReceivableControl, IControl, IDisposable
             return -1;
 
         return Collection.ManagerData.Items.IndexOf(control);
-    }
-
-    private void SwapAt(int index, IControl control, IControl replacement)
-    {
-        if (replacement is null)
-            return;
-
-        Run(new ReplaceItemUndoCommand(_list, control, replacement, index));
     }
 
     // Ends the list together with the item that owns it.
