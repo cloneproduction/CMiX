@@ -7,11 +7,10 @@ using CMiX.Core.Prefabs.Managers;
 using CMiX.Core.Transformation;
 using CMiX.Shaders;
 
-namespace CMiX.Core.Texturing.Filters
+namespace CMiX.Core.Texturing.Filters;
+
+public record ConvertColorModel : TextureFilterModel
 {
-    public record ConvertColorModel : TextureFilterModel
-    {
-        public GenericValueModel<ColorSpace> From { get; set; } = new(ColorSpace.HSV);
-        public GenericValueModel<ColorSpace> To { get; set; } = new(ColorSpace.RGB);
-    }
+    public GenericValueModel<ColorSpace> From { get; set; } = new(ColorSpace.HSV);
+    public GenericValueModel<ColorSpace> To { get; set; } = new(ColorSpace.RGB);
 }

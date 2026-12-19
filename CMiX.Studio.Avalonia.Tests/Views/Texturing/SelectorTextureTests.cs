@@ -14,56 +14,55 @@ using CMiX.UI.Panels;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 
-namespace CMiX.Studio.Avalonia.Tests.Views.Texturing
+namespace CMiX.Studio.Avalonia.Tests.Views.Texturing;
+
+// Every texture input of a filter view is the shared SelectorTexture. A new filter is found by reflection.
+public class SelectorTextureTests : IDisposable
 {
-    // Every texture input of a filter view is the shared SelectorTexture. A new filter is found by reflection.
-    public class SelectorTextureTests : IDisposable
+    private readonly TestWindows windows = new();
+
+    public void Dispose() => windows.Dispose();
+
+    private static IEnumerable<Type> FilterTypes() =>
+        typeof(TextureFilterBase).Assembly.GetTypes()
+            .Where(type => type.IsClass && !type.IsAbstract && typeof(TextureFilterBase).IsAssignableFrom(type))
+            .OrderBy(type => type.Name, StringComparer.Ordinal);
+
+    private Control ShowFilterView(TextureFilterBase filter)
     {
-        private readonly TestWindows windows = new();
+        var view = (Control)Activator.CreateInstance(typeof(PanelFilter).Assembly.GetType("CMiX.Studio.Avalonia.Views." + filter.GetType().Name)!)!;
+        view.DataContext = filter;
+        windows.Add(new Window { Content = view, Width = 500, Height = 2000 }).Show();
+        Dispatcher.UIThread.RunJobs();
+        foreach (var expander in view.GetVisualDescendants().OfType<ExpanderIndented>().ToList())
+            expander.IsExpanded = true;
+        Dispatcher.UIThread.RunJobs();
+        return view;
+    }
 
-        public void Dispose() => windows.Dispose();
+    [AvaloniaFact]
+    public void Scan_EveryFilterViewWithASelector_UsesSelectorTexture()
+    {
+        var factory = TestServiceProviderFactory.Create().GetRequiredService<ControlFactory>();
+        var scanned = 0;
 
-        private static IEnumerable<Type> FilterTypes() =>
-            typeof(TextureFilterBase).Assembly.GetTypes()
-                .Where(type => type.IsClass && !type.IsAbstract && typeof(TextureFilterBase).IsAssignableFrom(type))
-                .OrderBy(type => type.Name, StringComparer.Ordinal);
-
-        private Control ShowFilterView(TextureFilterBase filter)
+        foreach (var type in FilterTypes())
         {
-            var view = (Control)Activator.CreateInstance(typeof(PanelFilter).Assembly.GetType("CMiX.Studio.Avalonia.Views." + filter.GetType().Name)!)!;
-            view.DataContext = filter;
-            windows.Add(new Window { Content = view, Width = 500, Height = 2000 }).Show();
-            Dispatcher.UIThread.RunJobs();
-            foreach (var expander in view.GetVisualDescendants().OfType<ExpanderIndented>().ToList())
-                expander.IsExpanded = true;
-            Dispatcher.UIThread.RunJobs();
-            return view;
+            var filter = (TextureFilterBase)factory.Create(type);
+            var selectors = filter.TextureSelectors.ToList();
+            if (selectors.Count == 0)
+                continue;
+
+            var view = ShowFilterView(filter);
+            var shown = view.GetVisualDescendants().OfType<SelectorTexture>().Select(selector => selector.DataContext).ToList();
+
+            Assert.True(selectors.Count == shown.Count, $"{type.Name} shows {shown.Count} SelectorTexture for {selectors.Count} selectors.");
+            Assert.All(selectors, selector => Assert.Contains(selector, shown));
+            Assert.All(view.GetVisualDescendants().OfType<SelectorPrefab>(),
+                prefab => Assert.True(prefab.FindAncestorOfType<SelectorTexture>() is not null, $"{type.Name} holds a SelectorPrefab outside a SelectorTexture."));
+            scanned++;
         }
 
-        [AvaloniaFact]
-        public void Scan_EveryFilterViewWithASelector_UsesSelectorTexture()
-        {
-            var factory = TestServiceProviderFactory.Create().GetRequiredService<ControlFactory>();
-            var scanned = 0;
-
-            foreach (var type in FilterTypes())
-            {
-                var filter = (TextureFilterBase)factory.Create(type);
-                var selectors = filter.TextureSelectors.ToList();
-                if (selectors.Count == 0)
-                    continue;
-
-                var view = ShowFilterView(filter);
-                var shown = view.GetVisualDescendants().OfType<SelectorTexture>().Select(selector => selector.DataContext).ToList();
-
-                Assert.True(selectors.Count == shown.Count, $"{type.Name} shows {shown.Count} SelectorTexture for {selectors.Count} selectors.");
-                Assert.All(selectors, selector => Assert.Contains(selector, shown));
-                Assert.All(view.GetVisualDescendants().OfType<SelectorPrefab>(),
-                    prefab => Assert.True(prefab.FindAncestorOfType<SelectorTexture>() is not null, $"{type.Name} holds a SelectorPrefab outside a SelectorTexture."));
-                scanned++;
-            }
-
-            Assert.Equal(11, scanned);
-        }
+        Assert.Equal(11, scanned);
     }
 }

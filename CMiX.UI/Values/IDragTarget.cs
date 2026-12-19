@@ -4,24 +4,23 @@
 using Avalonia;
 using Avalonia.Input;
 
-namespace CMiX.UI.Values
+namespace CMiX.UI.Values;
+
+// The control that a DragGesture drags. The points and the moves are in the units of the area of the gesture.
+internal interface IDragTarget
 {
-    // The control that a DragGesture drags. The points and the moves are in the units of the area of the gesture.
-    internal interface IDragTarget
-    {
-        // One move after the drag start, without the jump of the cursor wrap. The first move starts at the press point.
-        void DragBy(global::Avalonia.Vector delta, KeyModifiers modifiers);
+    // One move after the drag start, without the jump of the cursor wrap. The first move starts at the press point.
+    void DragBy(global::Avalonia.Vector delta, KeyModifiers modifiers);
 
-        // The release came before the drag start.
-        void Click();
+    // The release came before the drag start.
+    void Click();
 
-        // A right press cancelled the drag. The control puts back the value of the press.
-        void Restore();
+    // A right press cancelled the drag. The control puts back the value of the press.
+    void Restore();
 
-        // Where the cursor goes when a drag ends by a release or a cancel.
-        Point CursorHome();
+    // Where the cursor goes when a drag ends by a release or a cancel.
+    Point CursorHome();
 
-        // The gesture ended in any way. The control clears its state.
-        void DragEnded();
-    }
+    // The gesture ended in any way. The control clears its state.
+    void DragEnded();
 }

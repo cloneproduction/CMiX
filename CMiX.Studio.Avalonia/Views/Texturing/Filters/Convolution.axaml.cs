@@ -3,13 +3,12 @@
 
 using CMiX.Studio.Avalonia.Views.Texturing;
 
-namespace CMiX.Studio.Avalonia.Views
+namespace CMiX.Studio.Avalonia.Views;
+
+public partial class Convolution : PanelFilter
 {
-    public partial class Convolution : PanelFilter
+    public Convolution()
     {
-        public Convolution()
-        {
-            InitializeComponent();
-        }
+        InitializeComponent();
     }
 }

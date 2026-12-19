@@ -3,10 +3,9 @@
 
 using CMiX.Core.BaseControls;
 
-namespace CMiX.Core.Rendering.Cameras.Modifiers
+namespace CMiX.Core.Rendering.Cameras.Modifiers;
+
+public interface ICameraModifier
 {
-    public interface ICameraModifier
-    {
-        public GenericValue<CameraAxis> Axis { get; set; }
-    }
+    public GenericValue<CameraAxis> Axis { get; set; }
 }

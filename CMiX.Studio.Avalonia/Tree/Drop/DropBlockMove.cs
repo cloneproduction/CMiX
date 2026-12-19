@@ -4,8 +4,7 @@
 using System.Collections.Generic;
 using CMiX.Studio.Avalonia.Tree.Nodes;
 
-namespace CMiX.Studio.Avalonia.Tree.Drop
-{
-    // The refusal is null when every entry of the block moved or was in its place already.
-    public sealed record DropBlockMove(IReadOnlyList<TreeNode> MovedNodes, DropRefusal? Refusal);
-}
+namespace CMiX.Studio.Avalonia.Tree.Drop;
+
+// The refusal is null when every entry of the block moved or was in its place already.
+public sealed record DropBlockMove(IReadOnlyList<TreeNode> MovedNodes, DropRefusal? Refusal);

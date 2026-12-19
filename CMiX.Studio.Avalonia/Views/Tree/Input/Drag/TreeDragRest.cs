@@ -6,49 +6,48 @@ using Avalonia.Threading;
 using CMiX.Studio.Avalonia.Tree;
 using CMiX.Studio.Avalonia.Tree.Nodes;
 
-namespace CMiX.Studio.Avalonia.Views.Tree.Input.Drag
+namespace CMiX.Studio.Avalonia.Views.Tree.Input.Drag;
+
+// A rest of the pointer next to a closed card during a drag of the tree. After the delay the session opens the card.
+internal sealed class TreeDragRest : TreeBehavior
 {
-    // A rest of the pointer next to a closed card during a drag of the tree. After the delay the session opens the card.
-    internal sealed class TreeDragRest : TreeBehavior
+    public static readonly TimeSpan RestDelay = TimeSpan.FromMilliseconds(500);
+
+    private readonly DispatcherTimer timer = new() { Interval = RestDelay };
+
+    private TreeNode? resting;
+
+    public event EventHandler? Rested;
+
+    public TreeNode? RestingNode => resting;
+
+    public bool IsTimerRunning => timer.IsEnabled;
+
+    protected override void OnWatch(ProjectTree tree) => timer.Tick += OnTick;
+
+    protected override void OnUnwatch()
     {
-        public static readonly TimeSpan RestDelay = TimeSpan.FromMilliseconds(500);
-
-        private readonly DispatcherTimer timer = new() { Interval = RestDelay };
-
-        private TreeNode? resting;
-
-        public event EventHandler? Rested;
-
-        public TreeNode? RestingNode => resting;
-
-        public bool IsTimerRunning => timer.IsEnabled;
-
-        protected override void OnWatch(ProjectTree tree) => timer.Tick += OnTick;
-
-        protected override void OnUnwatch()
-        {
-            Rest(null);
-            timer.Tick -= OnTick;
-        }
-
-        public void Rest(TreeNode? near)
-        {
-            if (ReferenceEquals(near, resting))
-                return;
-
-            timer.Stop();
-            resting = near;
-            if (near is not null)
-                timer.Start();
-        }
-
-        public TreeNode? TakeResting()
-        {
-            var card = resting;
-            Rest(null);
-            return card;
-        }
-
-        private void OnTick(object? sender, EventArgs e) => Rested?.Invoke(this, EventArgs.Empty);
+        Rest(null);
+        timer.Tick -= OnTick;
     }
+
+    public void Rest(TreeNode? near)
+    {
+        if (ReferenceEquals(near, resting))
+            return;
+
+        timer.Stop();
+        resting = near;
+        if (near is not null)
+            timer.Start();
+    }
+
+    public TreeNode? TakeResting()
+    {
+        var card = resting;
+        Rest(null);
+        return card;
+    }
+
+    private void OnTick(object? sender, EventArgs e) => Rested?.Invoke(this, EventArgs.Empty);
 }

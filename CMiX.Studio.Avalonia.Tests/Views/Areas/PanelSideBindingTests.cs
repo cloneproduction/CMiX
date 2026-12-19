@@ -3,31 +3,30 @@ using CMiX.Studio.Avalonia.Tests.Support;
 using CMiX.Studio.Avalonia.Windows;
 using Xunit;
 
-namespace CMiX.Studio.Avalonia.Tests.Views.Areas
+namespace CMiX.Studio.Avalonia.Tests.Views.Areas;
+
+// A binding to a name that does not exist fails without a message and the panel stays empty.
+public class PanelSideBindingTests
 {
-    // A binding to a name that does not exist fails without a message and the panel stays empty.
-    public class PanelSideBindingTests
+    private static readonly Regex Comment = new("<!--.*?-->", RegexOptions.Singleline);
+    private static readonly Regex Path = new(@"Context\.([A-Za-z]+)");
+
+    [Fact]
+    public void Bind_EveryContextPathOfTheSidePanels_NamesAMemberOfMainViewModel()
     {
-        private static readonly Regex Comment = new("<!--.*?-->", RegexOptions.Singleline);
-        private static readonly Regex Path = new(@"Context\.([A-Za-z]+)");
+        var members = typeof(Main).GetProperties().Select(property => property.Name).ToHashSet();
+        var file = SourceTree.AxamlFiles().Single(f => System.IO.Path.GetFileName(f) == "PanelSide.axaml");
+        var text = Comment.Replace(File.ReadAllText(file), "");
+        var violations = new List<string>();
 
-        [Fact]
-        public void Bind_EveryContextPathOfTheSidePanels_NamesAMemberOfMainViewModel()
+        var matches = Path.Matches(text);
+        foreach (Match match in matches)
         {
-            var members = typeof(Main).GetProperties().Select(property => property.Name).ToHashSet();
-            var file = SourceTree.AxamlFiles().Single(f => System.IO.Path.GetFileName(f) == "PanelSide.axaml");
-            var text = Comment.Replace(File.ReadAllText(file), "");
-            var violations = new List<string>();
-
-            var matches = Path.Matches(text);
-            foreach (Match match in matches)
-            {
-                if (!members.Contains(match.Groups[1].Value))
-                    violations.Add($"Context.{match.Groups[1].Value} is not a public property of Main");
-            }
-
-            Assert.True(matches.Count >= 2, $"The scan found only {matches.Count} paths. The scan is broken.");
-            Assert.True(violations.Count == 0, string.Join(Environment.NewLine, violations));
+            if (!members.Contains(match.Groups[1].Value))
+                violations.Add($"Context.{match.Groups[1].Value} is not a public property of Main");
         }
+
+        Assert.True(matches.Count >= 2, $"The scan found only {matches.Count} paths. The scan is broken.");
+        Assert.True(violations.Count == 0, string.Join(Environment.NewLine, violations));
     }
 }

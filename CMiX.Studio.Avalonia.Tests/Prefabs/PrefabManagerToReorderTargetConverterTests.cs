@@ -12,47 +12,46 @@ using CMiX.UI.Drag;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 
-namespace CMiX.Studio.Avalonia.Tests.Prefabs
+namespace CMiX.Studio.Avalonia.Tests.Prefabs;
+
+public class PrefabManagerToReorderTargetConverterTests
 {
-    public class PrefabManagerToReorderTargetConverterTests
+    private static object? Convert(object? value) =>
+        new PrefabManagerToReorderTargetConverter().Convert(value, typeof(IReorderTarget), null, CultureInfo.InvariantCulture);
+
+    [Fact]
+    public void Convert_AList_GivesATargetThatMovesItsItems()
     {
-        private static object? Convert(object? value) =>
-            new PrefabManagerToReorderTargetConverter().Convert(value, typeof(IReorderTarget), null, CultureInfo.InvariantCulture);
+        var manager = TestServiceProviderFactory.Create().GetRequiredService<PrefabManager>();
+        manager.AddItem(typeof(TouchBlob));
+        manager.AddItem(typeof(TouchBlob));
+        var first = manager.ManagerData.Items[0];
 
-        [Fact]
-        public void Convert_AList_GivesATargetThatMovesItsItems()
-        {
-            var manager = TestServiceProviderFactory.Create().GetRequiredService<PrefabManager>();
-            manager.AddItem(typeof(TouchBlob));
-            manager.AddItem(typeof(TouchBlob));
-            var first = manager.ManagerData.Items[0];
+        var target = Assert.IsType<ManagerReorder>(Convert(manager));
+        target.Dropped(0, 2);
 
-            var target = Assert.IsType<ManagerReorder>(Convert(manager));
-            target.Dropped(0, 2);
+        Assert.Same(first, manager.ManagerData.Items[1]);
+    }
 
-            Assert.Same(first, manager.ManagerData.Items[1]);
-        }
+    [Fact]
+    public void Convert_AListTwice_GivesEachViewItsOwnTarget()
+    {
+        var manager = TestServiceProviderFactory.Create().GetRequiredService<PrefabManager>();
 
-        [Fact]
-        public void Convert_AListTwice_GivesEachViewItsOwnTarget()
-        {
-            var manager = TestServiceProviderFactory.Create().GetRequiredService<PrefabManager>();
+        Assert.NotSame(Convert(manager), Convert(manager));
+    }
 
-            Assert.NotSame(Convert(manager), Convert(manager));
-        }
+    [Fact]
+    public void Convert_AModulator_GivesNoTarget()
+    {
+        var modulator = TestServiceProviderFactory.Create().GetRequiredService<ControlFactory>().Create(typeof(StepModulator));
 
-        [Fact]
-        public void Convert_AModulator_GivesNoTarget()
-        {
-            var modulator = TestServiceProviderFactory.Create().GetRequiredService<ControlFactory>().Create(typeof(StepModulator));
+        Assert.Null(Convert(modulator));
+    }
 
-            Assert.Null(Convert(modulator));
-        }
-
-        [Fact]
-        public void Convert_Null_GivesNoTarget()
-        {
-            Assert.Null(Convert(null));
-        }
+    [Fact]
+    public void Convert_Null_GivesNoTarget()
+    {
+        Assert.Null(Convert(null));
     }
 }

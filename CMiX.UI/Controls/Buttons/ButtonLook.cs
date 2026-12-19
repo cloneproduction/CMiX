@@ -4,15 +4,14 @@
 using Avalonia;
 using Avalonia.Controls;
 
-namespace CMiX.UI.Controls.Buttons
-{
-    // A container sets Surface. Every icon button inside it takes that look.
-    public static class ButtonLook
-    {
-        public static readonly AttachedProperty<ButtonSurface> SurfaceProperty =
-            AvaloniaProperty.RegisterAttached<Control, ButtonSurface>("Surface", typeof(ButtonLook), ButtonSurface.Flat, inherits: true);
+namespace CMiX.UI.Controls.Buttons;
 
-        public static ButtonSurface GetSurface(Control control) => control.GetValue(SurfaceProperty);
-        public static void SetSurface(Control control, ButtonSurface value) => control.SetValue(SurfaceProperty, value);
-    }
+// A container sets Surface. Every icon button inside it takes that look.
+public static class ButtonLook
+{
+    public static readonly AttachedProperty<ButtonSurface> SurfaceProperty =
+        AvaloniaProperty.RegisterAttached<Control, ButtonSurface>("Surface", typeof(ButtonLook), ButtonSurface.Flat, inherits: true);
+
+    public static ButtonSurface GetSurface(Control control) => control.GetValue(SurfaceProperty);
+    public static void SetSurface(Control control, ButtonSurface value) => control.SetValue(SurfaceProperty, value);
 }

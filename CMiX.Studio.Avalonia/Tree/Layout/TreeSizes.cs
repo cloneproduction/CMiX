@@ -1,12 +1,11 @@
 // SPDX-FileCopyrightText: 2017-2026 CloneProduction Shanghai Company Limited and CMiX contributors
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
-namespace CMiX.Studio.Avalonia.Tree.Layout
-{
-    public sealed record TreeSizes(double EntryHeight, double Gap, double Indent)
-    {
-        public static TreeSizes Default { get; } = new(24, 2, 20);
+namespace CMiX.Studio.Avalonia.Tree.Layout;
 
-        public double Pitch => EntryHeight + Gap;
-    }
+public sealed record TreeSizes(double EntryHeight, double Gap, double Indent)
+{
+    public static TreeSizes Default { get; } = new(24, 2, 20);
+
+    public double Pitch => EntryHeight + Gap;
 }

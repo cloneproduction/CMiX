@@ -8,54 +8,53 @@ using CMiX.Core.Assets;
 using CMiX.Core.BaseControls;
 using CMiX.UI.Controls.Paths;
 
-namespace CMiX.Studio.Avalonia.Views.Assets
+namespace CMiX.Studio.Avalonia.Views.Assets;
+
+// The ComboBoxPath of the Studio. The DataContext is an AssetSelector: a path the user
+// chooses or drops becomes an asset of its repository.
+public class ComboBoxAssetPath : ComboBoxPath
 {
-    // The ComboBoxPath of the Studio. The DataContext is an AssetSelector: a path the user
-    // chooses or drops becomes an asset of its repository.
-    public class ComboBoxAssetPath : ComboBoxPath
+    public ComboBoxAssetPath()
     {
-        public ComboBoxAssetPath()
-        {
-            FileTypeName = "Assets";
-        }
+        FileTypeName = "Assets";
+    }
 
-        protected override void OnDataContextChanged(EventArgs e)
-        {
-            base.OnDataContextChanged(e);
+    protected override void OnDataContextChanged(EventArgs e)
+    {
+        base.OnDataContextChanged(e);
 
-            if (DataContext is AssetSelector assetSelector)
-                Extensions = AssetTypes.ExtensionsOf(assetSelector.Kind);
-        }
+        if (DataContext is AssetSelector assetSelector)
+            Extensions = AssetTypes.ExtensionsOf(assetSelector.Kind);
+    }
 
-        protected override void OnPathChosen(string path)
-        {
-            base.OnPathChosen(path);
+    protected override void OnPathChosen(string path)
+    {
+        base.OnPathChosen(path);
 
-            if (DataContext is AssetSelector assetSelector)
-                assetSelector.SetAssetFromPath(path);
-        }
+        if (DataContext is AssetSelector assetSelector)
+            assetSelector.SetAssetFromPath(path);
+    }
 
-        protected override void OnPathsDropped(IReadOnlyList<string> paths)
-        {
-            base.OnPathsDropped(paths);
+    protected override void OnPathsDropped(IReadOnlyList<string> paths)
+    {
+        base.OnPathsDropped(paths);
 
-            if (DataContext is not AssetSelector assetSelector)
-                return;
+        if (DataContext is not AssetSelector assetSelector)
+            return;
 
-            var assets = paths
-                .Select(assetSelector.CreateAssetFromPath)
-                .Where(asset => asset is not null)
-                .ToList();
+        var assets = paths
+            .Select(assetSelector.CreateAssetFromPath)
+            .Where(asset => asset is not null)
+            .ToList();
 
-            foreach (var asset in assets)
-                assetSelector.AssetRepository.Add(asset);
+        foreach (var asset in assets)
+            assetSelector.AssetRepository.Add(asset);
 
-            var first = assets.FirstOrDefault();
-            if (first is null)
-                return;
+        var first = assets.FirstOrDefault();
+        if (first is null)
+            return;
 
-            assetSelector.Asset = first;
-            assetSelector.FilePath.Value = first.FilePath;
-        }
+        assetSelector.Asset = first;
+        assetSelector.FilePath.Value = first.FilePath;
     }
 }

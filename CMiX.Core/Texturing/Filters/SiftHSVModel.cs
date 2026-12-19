@@ -7,19 +7,18 @@ using CMiX.Core.Prefabs;
 using CMiX.Core.Prefabs.Managers;
 using CMiX.Core.Transformation;
 
-namespace CMiX.Core.Texturing.Filters
+namespace CMiX.Core.Texturing.Filters;
+
+public record SiftHSVModel : TextureFilterModel
 {
-    public record SiftHSVModel : TextureFilterModel
-    {
-        public PrefabManagerModel MatchTextureSelector { get; set; } = new();
-        public PrefabManagerModel OtherTextureSelector { get; set; } = new();
-        public GenericValueModel<string> KeyColor { get; set; } = new("#FFFFFFFF");
-        public ModulatableValueModel<float> HueRange { get; set; } = ModulatableValueModel<float>.Of(1.0f);
-        public ModulatableValueModel<float> SaturationRange { get; set; } = ModulatableValueModel<float>.Of(1.0f);
-        public ModulatableValueModel<float> ValueRange { get; set; } = ModulatableValueModel<float>.Of(1.0f);
-        public GenericValueModel<string> MatchColor { get; set; } = new("#FF000000");
-        public GenericValueModel<string> OtherColor { get; set; } = new("#FF000000");
-        public ModulatableValueModel<float> MatchAmount { get; set; } = ModulatableValueModel<float>.Of(1.0f);
-        public ModulatableValueModel<float> OtherAmount { get; set; } = ModulatableValueModel<float>.Of(1.0f);
-    }
+    public PrefabManagerModel MatchTextureSelector { get; set; } = new();
+    public PrefabManagerModel OtherTextureSelector { get; set; } = new();
+    public GenericValueModel<string> KeyColor { get; set; } = new("#FFFFFFFF");
+    public ModulatableValueModel<float> HueRange { get; set; } = ModulatableValueModel<float>.Of(1.0f);
+    public ModulatableValueModel<float> SaturationRange { get; set; } = ModulatableValueModel<float>.Of(1.0f);
+    public ModulatableValueModel<float> ValueRange { get; set; } = ModulatableValueModel<float>.Of(1.0f);
+    public GenericValueModel<string> MatchColor { get; set; } = new("#FF000000");
+    public GenericValueModel<string> OtherColor { get; set; } = new("#FF000000");
+    public ModulatableValueModel<float> MatchAmount { get; set; } = ModulatableValueModel<float>.Of(1.0f);
+    public ModulatableValueModel<float> OtherAmount { get; set; } = ModulatableValueModel<float>.Of(1.0f);
 }

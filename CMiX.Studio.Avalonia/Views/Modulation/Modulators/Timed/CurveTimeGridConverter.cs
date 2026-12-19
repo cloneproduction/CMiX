@@ -10,20 +10,19 @@ using CMiX.Core.Tempo;
 using CMiX.UI.Controls.Curves;
 using CMiX.UI.Controls.Graphs;
 
-namespace CMiX.Studio.Avalonia.Views.Modulation
-{
-    // Gives the grid of the graph of a Curve modulator from its Timebase, its BeatIndex and its Seconds.
-    // In Beats the length is one beat at BeatIndex 0, doubled by each step up.
-    public class CurveTimeGridConverter : IMultiValueConverter
-    {
-        public object? Convert(IList<object?> values, Type targetType, object? parameter, CultureInfo culture)
-        {
-            if (values.Count < 3 || values[0] is not Timebase timebase || values[1] is not int beatIndex || values[2] is not float seconds)
-                return AvaloniaProperty.UnsetValue;
+namespace CMiX.Studio.Avalonia.Views.Modulation;
 
-            if (timebase == Timebase.Seconds)
-                return TimeGrid.Seconds(seconds);
-            return TimeGrid.Beats(Math.Pow(2, beatIndex));
-        }
+// Gives the grid of the graph of a Curve modulator from its Timebase, its BeatIndex and its Seconds.
+// In Beats the length is one beat at BeatIndex 0, doubled by each step up.
+public class CurveTimeGridConverter : IMultiValueConverter
+{
+    public object? Convert(IList<object?> values, Type targetType, object? parameter, CultureInfo culture)
+    {
+        if (values.Count < 3 || values[0] is not Timebase timebase || values[1] is not int beatIndex || values[2] is not float seconds)
+            return AvaloniaProperty.UnsetValue;
+
+        if (timebase == Timebase.Seconds)
+            return TimeGrid.Seconds(seconds);
+        return TimeGrid.Beats(Math.Pow(2, beatIndex));
     }
 }

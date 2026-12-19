@@ -5,22 +5,21 @@ using CMiX.Core.Modulation;
 using CMiX.Core.Presets;
 using static CMiX.Core.Modulation.ModulatableValueModel<float>;
 
-namespace CMiX.Core.Texturing.Filters
+namespace CMiX.Core.Texturing.Filters;
+
+// The factory presets of Motion. The values are for a 1080 composition.
+public static class MotionPresets
 {
-    // The factory presets of Motion. The values are for a 1080 composition.
-    public static class MotionPresets
-    {
-        public static IReadOnlyList<Preset> All() =>
-        [
-            Preset.Named("Blur Directional", new MotionModel()),
-            Preset.Named("Blur Radial Pass", new MotionModel
-            {
-                Length = Of(0f), Zoom = Of(-0.69f),
-            }),
-            Preset.Named("Blur Radial 3D", new MotionModel
-            {
-                Length = Of(0f), Samples = ModulatableValueModel<int>.Of(32),
-            }),
-        ];
-    }
+    public static IReadOnlyList<Preset> All() =>
+    [
+        Preset.Named("Blur Directional", new MotionModel()),
+        Preset.Named("Blur Radial Pass", new MotionModel
+        {
+            Length = Of(0f), Zoom = Of(-0.69f),
+        }),
+        Preset.Named("Blur Radial 3D", new MotionModel
+        {
+            Length = Of(0f), Samples = ModulatableValueModel<int>.Of(32),
+        }),
+    ];
 }

@@ -3,14 +3,13 @@
 
 using Avalonia.Controls;
 
-namespace CMiX.Studio.Avalonia.Views.Texturing
+namespace CMiX.Studio.Avalonia.Views.Texturing;
+
+// The texture input of a filter: a selector of the textures of the repository and a popup that adds a texture.
+public partial class SelectorTexture : UserControl
 {
-    // The texture input of a filter: a selector of the textures of the repository and a popup that adds a texture.
-    public partial class SelectorTexture : UserControl
+    public SelectorTexture()
     {
-        public SelectorTexture()
-        {
-            InitializeComponent();
-        }
+        InitializeComponent();
     }
 }

@@ -3,17 +3,16 @@
 
 using CMiX.Core.Factories;
 
-namespace CMiX.Core.Modulation.Modulators
-{
-    // A Redis modulator with one output of type T.
-    public abstract class RedisModulatorBase<T> : RedisModulatorBase
-    {
-        protected RedisModulatorBase(PartFactory parts, RedisAddressRegistry registry)
-            : base(parts, registry)
-        {
-        }
+namespace CMiX.Core.Modulation.Modulators;
 
-        protected override IModulatorOutput Output =>
-            new AddressedOutput<T>(OutputName, SelectedAddress?.Value ?? OutputName);
+// A Redis modulator with one output of type T.
+public abstract class RedisModulatorBase<T> : RedisModulatorBase
+{
+    protected RedisModulatorBase(PartFactory parts, RedisAddressRegistry registry)
+        : base(parts, registry)
+    {
     }
+
+    protected override IModulatorOutput Output =>
+        new AddressedOutput<T>(OutputName, SelectedAddress?.Value ?? OutputName);
 }

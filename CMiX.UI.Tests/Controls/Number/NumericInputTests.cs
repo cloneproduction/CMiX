@@ -11,90 +11,89 @@ using CMiX.UI.Controls.Number;
 using CMiX.UI.Tests.Support;
 using Xunit;
 
-namespace CMiX.UI.Tests.Controls.Number
+namespace CMiX.UI.Tests.Controls.Number;
+
+using Parts = CMiX.UI.Tests.Support.Parts;
+
+// The text editor of DragValue and SliderCMiX: the commit of a typed value and the end of an edit on detach.
+public class NumericInputTests
 {
-    using Parts = CMiX.UI.Tests.Support.Parts;
-
-    // The text editor of DragValue and SliderCMiX: the commit of a typed value and the end of an edit on detach.
-    public class NumericInputTests
+    private static NumericInput StartEdit(double value, bool isInteger)
     {
-        private static NumericInput StartEdit(double value, bool isInteger)
-        {
-            var input = new NumericInput { Value = value, Minimum = 0, Maximum = 10, IsInteger = isInteger };
-            var panel = new StackPanel();
-            panel.Children.Add(input);
-            TestWindow.Show(panel);
-            input.IsEditing = true;
-            Dispatcher.UIThread.RunJobs();
-            return input;
-        }
+        var input = new NumericInput { Value = value, Minimum = 0, Maximum = 10, IsInteger = isInteger };
+        var panel = new StackPanel();
+        panel.Children.Add(input);
+        TestWindow.Show(panel);
+        input.IsEditing = true;
+        Dispatcher.UIThread.RunJobs();
+        return input;
+    }
 
-        private static TextBox EditBox(NumericInput input) => Parts.Find<TextBox>(input, "PART_TextBox");
+    private static TextBox EditBox(NumericInput input) => Parts.Find<TextBox>(input, "PART_TextBox");
 
-        [AvaloniaFact]
-        public void Commit_IntegerText_RoundsTheValue()
-        {
-            var input = StartEdit(1, isInteger: true);
+    [AvaloniaFact]
+    public void Commit_IntegerText_RoundsTheValue()
+    {
+        var input = StartEdit(1, isInteger: true);
 
-            EditBox(input).Text = "2.7";
-            input.Commit();
+        EditBox(input).Text = "2.7";
+        input.Commit();
 
-            Assert.Equal(3, input.Value);
-            Assert.False(input.IsEditing);
-        }
+        Assert.Equal(3, input.Value);
+        Assert.False(input.IsEditing);
+    }
 
-        [AvaloniaFact]
-        public void Commit_TextOutOfRange_ClampsTheValue()
-        {
-            var input = StartEdit(1, isInteger: false);
+    [AvaloniaFact]
+    public void Commit_TextOutOfRange_ClampsTheValue()
+    {
+        var input = StartEdit(1, isInteger: false);
 
-            EditBox(input).Text = "25";
-            input.Commit();
+        EditBox(input).Text = "25";
+        input.Commit();
 
-            Assert.Equal(10, input.Value);
-        }
+        Assert.Equal(10, input.Value);
+    }
 
-        [AvaloniaFact]
-        public void Commit_TextNotANumber_KeepsTheValue()
-        {
-            var input = StartEdit(4, isInteger: false);
+    [AvaloniaFact]
+    public void Commit_TextNotANumber_KeepsTheValue()
+    {
+        var input = StartEdit(4, isInteger: false);
 
-            EditBox(input).Text = "abc";
-            input.Commit();
+        EditBox(input).Text = "abc";
+        input.Commit();
 
-            Assert.Equal(4, input.Value);
-            Assert.False(input.IsEditing);
-        }
+        Assert.Equal(4, input.Value);
+        Assert.False(input.IsEditing);
+    }
 
-        [AvaloniaFact]
-        public void Detach_WhileEditing_KeepsTheValueAndStopsEditing()
-        {
-            var input = StartEdit(4, isInteger: false);
-            EditBox(input).Text = "7";
-            input.Value = 6;
+    [AvaloniaFact]
+    public void Detach_WhileEditing_KeepsTheValueAndStopsEditing()
+    {
+        var input = StartEdit(4, isInteger: false);
+        EditBox(input).Text = "7";
+        input.Value = 6;
 
-            ((StackPanel)input.Parent!).Children.Remove(input);
-            Dispatcher.UIThread.RunJobs();
+        ((StackPanel)input.Parent!).Children.Remove(input);
+        Dispatcher.UIThread.RunJobs();
 
-            Assert.Equal(6, input.Value);
-            Assert.False(input.IsEditing);
-        }
+        Assert.Equal(6, input.Value);
+        Assert.False(input.IsEditing);
+    }
 
-        [AvaloniaFact]
-        public void EditBox_Text_StartsAtTheSameXAsThePlainTextBox()
-        {
-            var input = StartEdit(4, isInteger: false);
-            var plain = new TextBox { Width = EditBox(input).Bounds.Width, Text = "4" };
-            TestWindow.Show(plain);
-            Dispatcher.UIThread.RunJobs();
+    [AvaloniaFact]
+    public void EditBox_Text_StartsAtTheSameXAsThePlainTextBox()
+    {
+        var input = StartEdit(4, isInteger: false);
+        var plain = new TextBox { Width = EditBox(input).Bounds.Width, Text = "4" };
+        TestWindow.Show(plain);
+        Dispatcher.UIThread.RunJobs();
 
-            Assert.Equal(TextStartX(plain), TextStartX(EditBox(input)));
-        }
+        Assert.Equal(TextStartX(plain), TextStartX(EditBox(input)));
+    }
 
-        private static double TextStartX(TextBox box)
-        {
-            var presenter = box.GetVisualDescendants().OfType<TextPresenter>().First();
-            return presenter.TranslatePoint(new Point(0, 0), box)!.Value.X;
-        }
+    private static double TextStartX(TextBox box)
+    {
+        var presenter = box.GetVisualDescendants().OfType<TextPresenter>().First();
+        return presenter.TranslatePoint(new Point(0, 0), box)!.Value.X;
     }
 }

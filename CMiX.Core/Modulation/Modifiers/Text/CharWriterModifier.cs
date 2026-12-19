@@ -4,13 +4,12 @@
 using CMiX.Core.Entities;
 using CMiX.Core.Factories;
 
-namespace CMiX.Core.Modulation.Modifiers
+namespace CMiX.Core.Modulation.Modifiers;
+
+[ModifierPanel(typeof(TextEntity))]
+public class CharWriterModifier : Modifier
 {
-    [ModifierPanel(typeof(TextEntity))]
-    public class CharWriterModifier : Modifier
+    public CharWriterModifier(PartFactory parts) : base(parts)
     {
-        public CharWriterModifier(PartFactory parts) : base(parts)
-        {
-        }
     }
 }

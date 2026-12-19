@@ -9,34 +9,33 @@ using Avalonia.Media.Immutable;
 using CMiX.Studio.Avalonia.Themes;
 using CMiX.Studio.Avalonia.Tree.Nodes;
 
-namespace CMiX.Studio.Avalonia.Tree.Kinds
+namespace CMiX.Studio.Avalonia.Tree.Kinds;
+
+// The kind colour of a node of the tree for a tint or an outline, the name of a TreeKindColors member as the parameter.
+public sealed class TreeKindBrushConverter : IValueConverter
 {
-    // The kind colour of a node of the tree for a tint or an outline, the name of a TreeKindColors member as the parameter.
-    public sealed class TreeKindBrushConverter : IValueConverter
+    public const string DropOutline = nameof(TreeKindColors.DropOutline);
+    public const string Inspected = nameof(TreeKindColors.Inspected);
+    public const string InspectedHover = nameof(TreeKindColors.InspectedHover);
+
+    private CategoryPalette? palette;
+
+    public object? Convert(object? value, Type targetType, object? parameter, CultureInfo culture)
     {
-        public const string DropOutline = nameof(TreeKindColors.DropOutline);
-        public const string Inspected = nameof(TreeKindColors.Inspected);
-        public const string InspectedHover = nameof(TreeKindColors.InspectedHover);
+        if (value is not TreeNode { Category: { } category } node)
+            return Brushes.Transparent;
 
-        private CategoryPalette? palette;
-
-        public object? Convert(object? value, Type targetType, object? parameter, CultureInfo culture)
+        palette ??= CategoryPalette.FromApplication();
+        var colors = palette.ForListTree(category, node.ComposableDepth);
+        return parameter switch
         {
-            if (value is not TreeNode { Category: { } category } node)
-                return Brushes.Transparent;
-
-            palette ??= CategoryPalette.FromApplication();
-            var colors = palette.ForListTree(category, node.ComposableDepth);
-            return parameter switch
-            {
-                DropOutline => new ImmutableSolidColorBrush(colors.DropOutline),
-                Inspected => new ImmutableSolidColorBrush(colors.Inspected),
-                InspectedHover => new ImmutableSolidColorBrush(colors.InspectedHover),
-                _ => Brushes.Transparent
-            };
-        }
-
-        public object? ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture) =>
-            throw new NotSupportedException();
+            DropOutline => new ImmutableSolidColorBrush(colors.DropOutline),
+            Inspected => new ImmutableSolidColorBrush(colors.Inspected),
+            InspectedHover => new ImmutableSolidColorBrush(colors.InspectedHover),
+            _ => Brushes.Transparent
+        };
     }
+
+    public object? ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture) =>
+        throw new NotSupportedException();
 }

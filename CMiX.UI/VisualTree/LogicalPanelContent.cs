@@ -5,29 +5,28 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.LogicalTree;
 
-namespace CMiX.UI.VisualTree
+namespace CMiX.UI.VisualTree;
+
+// Makes a control set on a property a logical child of its owner, so its bindings apply also in a tab that is not open.
+public static class LogicalPanelContent
 {
-    // Makes a control set on a property a logical child of its owner, so its bindings apply also in a tab that is not open.
-    public static class LogicalPanelContent
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("AvaloniaProperty", "AVP1001")]
+    public static StyledProperty<Control?> Register<TOwner>(string name) where TOwner : Control
     {
-        [System.Diagnostics.CodeAnalysis.SuppressMessage("AvaloniaProperty", "AVP1001")]
-        public static StyledProperty<Control?> Register<TOwner>(string name) where TOwner : Control
-        {
-            var property = AvaloniaProperty.Register<TOwner, Control?>(name);
-            Track<TOwner>(property);
-            return property;
-        }
+        var property = AvaloniaProperty.Register<TOwner, Control?>(name);
+        Track<TOwner>(property);
+        return property;
+    }
 
-        public static void Track<TOwner>(AvaloniaProperty property) where TOwner : Control
+    public static void Track<TOwner>(AvaloniaProperty property) where TOwner : Control
+    {
+        property.Changed.AddClassHandler<TOwner>((owner, e) =>
         {
-            property.Changed.AddClassHandler<TOwner>((owner, e) =>
-            {
-                if (e.OldValue is ILogical oldChild && oldChild.LogicalParent == owner)
-                    ((ISetLogicalParent)oldChild).SetParent(null);
+            if (e.OldValue is ILogical oldChild && oldChild.LogicalParent == owner)
+                ((ISetLogicalParent)oldChild).SetParent(null);
 
-                if (e.NewValue is ILogical newChild && newChild.LogicalParent is null)
-                    ((ISetLogicalParent)newChild).SetParent(owner);
-            });
-        }
+            if (e.NewValue is ILogical newChild && newChild.LogicalParent is null)
+                ((ISetLogicalParent)newChild).SetParent(owner);
+        });
     }
 }

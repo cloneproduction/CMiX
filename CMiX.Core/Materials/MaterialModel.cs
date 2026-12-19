@@ -3,10 +3,9 @@
 
 using CMiX.Core.BaseControls;
 
-namespace CMiX.Core.Materials
+namespace CMiX.Core.Materials;
+
+public record MaterialModel : IControlModel
 {
-    public record MaterialModel : IControlModel
-    {
-        public MaterialSettingsModel MaterialSettings { get; set; } = new();
-    }
+    public MaterialSettingsModel MaterialSettings { get; set; } = new();
 }

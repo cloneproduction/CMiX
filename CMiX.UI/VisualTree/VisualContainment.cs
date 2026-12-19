@@ -4,11 +4,10 @@
 using Avalonia;
 using Avalonia.VisualTree;
 
-namespace CMiX.UI.VisualTree
+namespace CMiX.UI.VisualTree;
+
+// A visual contains itself and every visual under it.
+public static class VisualContainment
 {
-    // A visual contains itself and every visual under it.
-    public static class VisualContainment
-    {
-        public static bool Contains(Visual part, Visual visual) => ReferenceEquals(visual, part) || part.IsVisualAncestorOf(visual);
-    }
+    public static bool Contains(Visual part, Visual visual) => ReferenceEquals(visual, part) || part.IsVisualAncestorOf(visual);
 }

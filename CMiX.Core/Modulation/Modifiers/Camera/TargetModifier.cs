@@ -4,21 +4,20 @@
 using CMiX.Core.Factories;
 using CMiX.Core.Rendering.Cameras;
 
-namespace CMiX.Core.Modulation.Modifiers
-{
-    [ModifierPanel(typeof(Camera))]
-    public class TargetModifier : Modifier
-    {
-        public TargetModifier(PartFactory parts) : base(parts)
-        {
-            X = parts.Modulatable<float>().Labeled(nameof(X));
-            Y = parts.Modulatable<float>().Labeled(nameof(Y));
-            Z = parts.Modulatable<float>().Labeled(nameof(Z));
-            Bindables = [X, Y, Z];
-        }
+namespace CMiX.Core.Modulation.Modifiers;
 
-        public ModulatableValue<float> X { get; }
-        public ModulatableValue<float> Y { get; }
-        public ModulatableValue<float> Z { get; }
+[ModifierPanel(typeof(Camera))]
+public class TargetModifier : Modifier
+{
+    public TargetModifier(PartFactory parts) : base(parts)
+    {
+        X = parts.Modulatable<float>().Labeled(nameof(X));
+        Y = parts.Modulatable<float>().Labeled(nameof(Y));
+        Z = parts.Modulatable<float>().Labeled(nameof(Z));
+        Bindables = [X, Y, Z];
     }
+
+    public ModulatableValue<float> X { get; }
+    public ModulatableValue<float> Y { get; }
+    public ModulatableValue<float> Z { get; }
 }

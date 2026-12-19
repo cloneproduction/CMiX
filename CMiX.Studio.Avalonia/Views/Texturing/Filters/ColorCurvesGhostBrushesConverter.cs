@@ -10,35 +10,34 @@ using Avalonia.Data.Converters;
 using Avalonia.Media;
 using CMiX.Core.Texturing.Filters;
 
-namespace CMiX.Studio.Avalonia.Views.Texturing.Filters
+namespace CMiX.Studio.Avalonia.Views.Texturing.Filters;
+
+// Gives the brushes of the ghosts in the order of ColorCurvesGhostsConverter.GhostsOf. The binding value is the Channel.
+// Red, Green and Blue get their brush. Master and Alpha get null, so the editor draws them gray.
+public sealed class ColorCurvesGhostBrushesConverter : IValueConverter
 {
-    // Gives the brushes of the ghosts in the order of ColorCurvesGhostsConverter.GhostsOf. The binding value is the Channel.
-    // Red, Green and Blue get their brush. Master and Alpha get null, so the editor draws them gray.
-    public sealed class ColorCurvesGhostBrushesConverter : IValueConverter
+    public object? Convert(object? value, Type targetType, object? parameter, CultureInfo culture)
     {
-        public object? Convert(object? value, Type targetType, object? parameter, CultureInfo culture)
-        {
-            if (value is not ColorCurvesChannel channel)
-                return AvaloniaProperty.UnsetValue;
+        if (value is not ColorCurvesChannel channel)
+            return AvaloniaProperty.UnsetValue;
 
-            return BrushesOf(channel);
-        }
+        return BrushesOf(channel);
+    }
 
-        public object? ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture) =>
-            throw new NotSupportedException();
+    public object? ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture) =>
+        throw new NotSupportedException();
 
-        public static IReadOnlyList<IBrush?> BrushesOf(ColorCurvesChannel channel) =>
-            Enum.GetValues<ColorCurvesChannel>()
-                .Where(other => other != channel)
-                .Select(GhostBrushOf)
-                .ToList();
+    public static IReadOnlyList<IBrush?> BrushesOf(ColorCurvesChannel channel) =>
+        Enum.GetValues<ColorCurvesChannel>()
+            .Where(other => other != channel)
+            .Select(GhostBrushOf)
+            .ToList();
 
-        private static IBrush? GhostBrushOf(ColorCurvesChannel channel)
-        {
-            if (channel == ColorCurvesChannel.Master || channel == ColorCurvesChannel.Alpha)
-                return null;
+    private static IBrush? GhostBrushOf(ColorCurvesChannel channel)
+    {
+        if (channel == ColorCurvesChannel.Master || channel == ColorCurvesChannel.Alpha)
+            return null;
 
-            return ColorCurvesChannelToBrushConverter.BrushOf(channel);
-        }
+        return ColorCurvesChannelToBrushConverter.BrushOf(channel);
     }
 }

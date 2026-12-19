@@ -14,64 +14,63 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 
-namespace CMiX.Studio.Avalonia.Tests.Views.Texturing.Sources
+namespace CMiX.Studio.Avalonia.Tests.Views.Texturing.Sources;
+
+// EditorSourceField: Time and Seed of a source, each with its label. Only Seed has a range.
+public class EditorSourceFieldTests : IDisposable
 {
-    // EditorSourceField: Time and Seed of a source, each with its label. Only Seed has a range.
-    public class EditorSourceFieldTests : IDisposable
+    private readonly TestWindows windows = new();
+
+    public void Dispose() => windows.Dispose();
+
+    // A source with the field of the view.
+    private sealed class SourceWithField : ObservableObject
     {
-        private readonly TestWindows windows = new();
-
-        public void Dispose() => windows.Dispose();
-
-        // A source with the field of the view.
-        private sealed class SourceWithField : ObservableObject
+        public SourceWithField(PartFactory parts)
         {
-            public SourceWithField(PartFactory parts)
-            {
-                Time = parts.Modulatable<float>().Labeled(nameof(Time));
-                Seed = parts.Modulatable<float>().Labeled(nameof(Seed));
-            }
-
-            public ModulatableValue<float> Time { get; }
-            public ModulatableValue<float> Seed { get; }
+            Time = parts.Modulatable<float>().Labeled(nameof(Time));
+            Seed = parts.Modulatable<float>().Labeled(nameof(Seed));
         }
 
-        private (SourceWithField Source, EditorSourceField View) Show()
-        {
-            var source = new SourceWithField(TestServiceProviderFactory.Create().GetRequiredService<PartFactory>());
-            var view = new EditorSourceField { DataContext = source };
-            var window = windows.Add(new Window { Content = view, Width = 500, Height = 600 });
-            window.Show();
-            Dispatcher.UIThread.RunJobs();
-            return (source, view);
-        }
+        public ModulatableValue<float> Time { get; }
+        public ModulatableValue<float> Seed { get; }
+    }
 
-        private static List<DragValueModulatable> ValuesOf(EditorSourceField view) =>
-            view.GetVisualDescendants().OfType<DragValueModulatable>().ToList();
+    private (SourceWithField Source, EditorSourceField View) Show()
+    {
+        var source = new SourceWithField(TestServiceProviderFactory.Create().GetRequiredService<PartFactory>());
+        var view = new EditorSourceField { DataContext = source };
+        var window = windows.Add(new Window { Content = view, Width = 500, Height = 600 });
+        window.Show();
+        Dispatcher.UIThread.RunJobs();
+        return (source, view);
+    }
 
-        [AvaloniaFact]
-        public void Show_ASourceWithAField_BindsTimeAndSeedWithTheirLabels()
-        {
-            var (source, view) = Show();
+    private static List<DragValueModulatable> ValuesOf(EditorSourceField view) =>
+        view.GetVisualDescendants().OfType<DragValueModulatable>().ToList();
 
-            var values = ValuesOf(view);
+    [AvaloniaFact]
+    public void Show_ASourceWithAField_BindsTimeAndSeedWithTheirLabels()
+    {
+        var (source, view) = Show();
 
-            Assert.Equal([source.Time, source.Seed], values.Select(value => value.DataContext));
-            Assert.Equal(["Time", "Seed"], values.Select(value => value.Caption));
-        }
+        var values = ValuesOf(view);
 
-        [AvaloniaFact]
-        public void Show_ASourceWithAField_LimitsOnlyTheSeedToTheRangeOfTheHash()
-        {
-            var (source, view) = Show();
+        Assert.Equal([source.Time, source.Seed], values.Select(value => value.DataContext));
+        Assert.Equal(["Time", "Seed"], values.Select(value => value.Caption));
+    }
 
-            var seed = ValuesOf(view).Single(value => ReferenceEquals(value.DataContext, source.Seed));
-            var time = ValuesOf(view).Single(value => ReferenceEquals(value.DataContext, source.Time));
+    [AvaloniaFact]
+    public void Show_ASourceWithAField_LimitsOnlyTheSeedToTheRangeOfTheHash()
+    {
+        var (source, view) = Show();
 
-            Assert.Equal(0, seed.Minimum);
-            Assert.Equal(65535, seed.Maximum);
-            Assert.Equal(DragValueModulatable.MinimumProperty.GetDefaultValue(typeof(DragValueModulatable)), time.Minimum);
-            Assert.Equal(DragValueModulatable.MaximumProperty.GetDefaultValue(typeof(DragValueModulatable)), time.Maximum);
-        }
+        var seed = ValuesOf(view).Single(value => ReferenceEquals(value.DataContext, source.Seed));
+        var time = ValuesOf(view).Single(value => ReferenceEquals(value.DataContext, source.Time));
+
+        Assert.Equal(0, seed.Minimum);
+        Assert.Equal(65535, seed.Maximum);
+        Assert.Equal(DragValueModulatable.MinimumProperty.GetDefaultValue(typeof(DragValueModulatable)), time.Minimum);
+        Assert.Equal(DragValueModulatable.MaximumProperty.GetDefaultValue(typeof(DragValueModulatable)), time.Maximum);
     }
 }

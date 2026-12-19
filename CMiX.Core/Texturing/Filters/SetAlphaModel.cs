@@ -8,15 +8,14 @@ using CMiX.Core.Prefabs.Managers;
 using CMiX.Core.Transformation;
 using CMiX.Shaders;
 
-namespace CMiX.Core.Texturing.Filters
+namespace CMiX.Core.Texturing.Filters;
+
+public record SetAlphaModel : TextureFilterModel
 {
-    public record SetAlphaModel : TextureFilterModel
-    {
-        public PrefabManagerModel TextureSelector { get; set; } = new();
-        public GenericValueModel<Read> Read { get; set; } = new(Shaders.Read.Red);
-        public ModulatableValueModel<float> Invert { get; set; } = ModulatableValueModel<float>.Of(0.0f);
-        public ModulatableValueModel<float> Opacity { get; set; } = ModulatableValueModel<float>.Of(1.0f);
-        public GenericValueModel<AlphaBlend> AlphaBlend { get; set; } = new(Shaders.AlphaBlend.Normal);
-        public ModulatableValueModel<float> Premultiply { get; set; } = ModulatableValueModel<float>.Of(0.0f);
-    }
+    public PrefabManagerModel TextureSelector { get; set; } = new();
+    public GenericValueModel<Read> Read { get; set; } = new(Shaders.Read.Red);
+    public ModulatableValueModel<float> Invert { get; set; } = ModulatableValueModel<float>.Of(0.0f);
+    public ModulatableValueModel<float> Opacity { get; set; } = ModulatableValueModel<float>.Of(1.0f);
+    public GenericValueModel<AlphaBlend> AlphaBlend { get; set; } = new(Shaders.AlphaBlend.Normal);
+    public ModulatableValueModel<float> Premultiply { get; set; } = ModulatableValueModel<float>.Of(0.0f);
 }

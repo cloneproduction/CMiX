@@ -4,29 +4,28 @@
 using CMiX.Core.Text;
 using Xunit;
 
-namespace CMiX.Core.Tests.Text
-{
-    public class TextStyleRulesTests
-    {
-        [Theory]
-        [InlineData(TextStyle.Normal, false, false)]
-        [InlineData(TextStyle.Bold, true, false)]
-        [InlineData(TextStyle.Italic, false, true)]
-        [InlineData(TextStyle.BoldItalic, true, true)]
-        public void IsBoldAndIsItalic_EachStyle_ReadTheTwoParts(TextStyle style, bool bold, bool italic)
-        {
-            Assert.Equal(bold, TextStyleRules.IsBold(style));
-            Assert.Equal(italic, TextStyleRules.IsItalic(style));
-        }
+namespace CMiX.Core.Tests.Text;
 
-        [Theory]
-        [InlineData(false, false, TextStyle.Normal)]
-        [InlineData(true, false, TextStyle.Bold)]
-        [InlineData(false, true, TextStyle.Italic)]
-        [InlineData(true, true, TextStyle.BoldItalic)]
-        public void Combine_EachPair_GivesTheStyle(bool bold, bool italic, TextStyle style)
-        {
-            Assert.Equal(style, TextStyleRules.Combine(bold, italic));
-        }
+public class TextStyleRulesTests
+{
+    [Theory]
+    [InlineData(TextStyle.Normal, false, false)]
+    [InlineData(TextStyle.Bold, true, false)]
+    [InlineData(TextStyle.Italic, false, true)]
+    [InlineData(TextStyle.BoldItalic, true, true)]
+    public void IsBoldAndIsItalic_EachStyle_ReadTheTwoParts(TextStyle style, bool bold, bool italic)
+    {
+        Assert.Equal(bold, TextStyleRules.IsBold(style));
+        Assert.Equal(italic, TextStyleRules.IsItalic(style));
+    }
+
+    [Theory]
+    [InlineData(false, false, TextStyle.Normal)]
+    [InlineData(true, false, TextStyle.Bold)]
+    [InlineData(false, true, TextStyle.Italic)]
+    [InlineData(true, true, TextStyle.BoldItalic)]
+    public void Combine_EachPair_GivesTheStyle(bool bold, bool italic, TextStyle style)
+    {
+        Assert.Equal(style, TextStyleRules.Combine(bold, italic));
     }
 }

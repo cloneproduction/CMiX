@@ -6,73 +6,72 @@ using System.Collections.Generic;
 using System.Linq;
 using CMiX.Studio.Avalonia.Tree.Nodes;
 
-namespace CMiX.Studio.Avalonia.Tree
+namespace CMiX.Studio.Avalonia.Tree;
+
+// The search marks the entries and never changes IsExpanded: the filter of the view shows the parents of the matches open.
+public sealed class TreeSearch
 {
-    // The search marks the entries and never changes IsExpanded: the filter of the view shows the parents of the matches open.
-    public sealed class TreeSearch
+    private IReadOnlyList<TreeNode> matches = [];
+
+    public IReadOnlyList<TreeNode> Matches => matches;
+
+    public bool Refresh(string text, IEnumerable<TreeNode> roots)
     {
-        private IReadOnlyList<TreeNode> matches = [];
+        var found = text.Length == 0 ? ClearLooks(roots) : ShowLooks(text, roots);
+        if (found.SequenceEqual(matches))
+            return false;
 
-        public IReadOnlyList<TreeNode> Matches => matches;
+        matches = found;
+        return true;
+    }
 
-        public bool Refresh(string text, IEnumerable<TreeNode> roots)
+    private static List<TreeNode> ClearLooks(IEnumerable<TreeNode> roots)
+    {
+        foreach (var node in TreeWalk.AllEntries(roots))
+            node.ClearSearchLook();
+        return [];
+    }
+
+    private static List<TreeNode> ShowLooks(string text, IEnumerable<TreeNode> roots)
+    {
+        var found = new List<TreeNode>();
+        ShowLooksOf(text, roots, found);
+        return found;
+    }
+
+    // Adds the matches in tree order and returns true when a node of the list or a node below it matches.
+    private static bool ShowLooksOf(string text, IEnumerable<TreeNode> nodes, List<TreeNode> found)
+    {
+        var hasMatch = false;
+        foreach (var node in nodes)
         {
-            var found = text.Length == 0 ? ClearLooks(roots) : ShowLooks(text, roots);
-            if (found.SequenceEqual(matches))
-                return false;
+            var index = found.Count;
+            node.HasSearchMatchBelow = ShowLooksOf(text, node.Children, found);
 
-            matches = found;
-            return true;
-        }
-
-        private static List<TreeNode> ClearLooks(IEnumerable<TreeNode> roots)
-        {
-            foreach (var node in TreeWalk.AllEntries(roots))
+            // A group entry with no match below does not show, so it is no match.
+            if (node.Group is not null && !node.HasSearchMatchBelow)
                 node.ClearSearchLook();
-            return [];
+            else
+                node.ShowSearchLook(text);
+
+            if (node.IsSearchMatch)
+                found.Insert(index, node);
+
+            if (node.IsSearchMatch || node.HasSearchMatchBelow)
+                hasMatch = true;
         }
 
-        private static List<TreeNode> ShowLooks(string text, IEnumerable<TreeNode> roots)
-        {
-            var found = new List<TreeNode>();
-            ShowLooksOf(text, roots, found);
-            return found;
-        }
+        return hasMatch;
+    }
 
-        // Adds the matches in tree order and returns true when a node of the list or a node below it matches.
-        private static bool ShowLooksOf(string text, IEnumerable<TreeNode> nodes, List<TreeNode> found)
-        {
-            var hasMatch = false;
-            foreach (var node in nodes)
-            {
-                var index = found.Count;
-                node.HasSearchMatchBelow = ShowLooksOf(text, node.Children, found);
+    public TreeNode? MoveToMatch(TreeNode? cursor, int step)
+    {
+        var count = matches.Count;
+        if (count == 0 || step == 0)
+            return null;
 
-                // A group entry with no match below does not show, so it is no match.
-                if (node.Group is not null && !node.HasSearchMatchBelow)
-                    node.ClearSearchLook();
-                else
-                    node.ShowSearchLook(text);
-
-                if (node.IsSearchMatch)
-                    found.Insert(index, node);
-
-                if (node.IsSearchMatch || node.HasSearchMatchBelow)
-                    hasMatch = true;
-            }
-
-            return hasMatch;
-        }
-
-        public TreeNode? MoveToMatch(TreeNode? cursor, int step)
-        {
-            var count = matches.Count;
-            if (count == 0 || step == 0)
-                return null;
-
-            var index = cursor is null ? -1 : TreeWalk.IndexOf(matches, cursor);
-            var next = index < 0 ? (step > 0 ? 0 : count - 1) : ((index + step) % count + count) % count;
-            return matches[next];
-        }
+        var index = cursor is null ? -1 : TreeWalk.IndexOf(matches, cursor);
+        var next = index < 0 ? (step > 0 ? 0 : count - 1) : ((index + step) % count + count) % count;
+        return matches[next];
     }
 }

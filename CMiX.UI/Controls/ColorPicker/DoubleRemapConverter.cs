@@ -8,34 +8,33 @@ using Avalonia.Data.Converters;
 using Avalonia.Markup.Xaml;
 using CMiX.UI.Values;
 
-namespace CMiX.UI.Controls.ColorPicker
+namespace CMiX.UI.Controls.ColorPicker;
+
+internal class DoubleRemapConverter : MarkupExtension, IValueConverter
 {
-    internal class DoubleRemapConverter : MarkupExtension, IValueConverter
+    public double FromMin { get; set; }
+    public double FromMax { get; set; }
+    public double ToMin { get; set; }
+    public double ToMax { get; set; }
+
+    public object? Convert(object? value, Type targetType, object? parameter, CultureInfo culture)
     {
-        public double FromMin { get; set; }
-        public double FromMax { get; set; }
-        public double ToMin { get; set; }
-        public double ToMax { get; set; }
+        if (value is not double d)
+            return AvaloniaProperty.UnsetValue;
 
-        public object? Convert(object? value, Type targetType, object? parameter, CultureInfo culture)
-        {
-            if (value is not double d)
-                return AvaloniaProperty.UnsetValue;
+        return NumberRemap.Map(d, FromMin, FromMax, ToMin, ToMax);
+    }
 
-            return NumberRemap.Map(d, FromMin, FromMax, ToMin, ToMax);
-        }
+    public object? ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture)
+    {
+        if (value is not double d)
+            return AvaloniaProperty.UnsetValue;
 
-        public object? ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture)
-        {
-            if (value is not double d)
-                return AvaloniaProperty.UnsetValue;
+        return NumberRemap.Map(d, ToMin, ToMax, FromMin, FromMax);
+    }
 
-            return NumberRemap.Map(d, ToMin, ToMax, FromMin, FromMax);
-        }
-
-        public override object ProvideValue(IServiceProvider serviceProvider)
-        {
-            return this;
-        }
+    public override object ProvideValue(IServiceProvider serviceProvider)
+    {
+        return this;
     }
 }

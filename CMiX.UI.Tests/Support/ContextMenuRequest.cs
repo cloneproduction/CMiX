@@ -4,16 +4,15 @@
 using Avalonia.Controls;
 using Avalonia.Threading;
 
-namespace CMiX.UI.Tests.Support
+namespace CMiX.UI.Tests.Support;
+
+internal static class ContextMenuRequest
 {
-    internal static class ContextMenuRequest
+    // Raises a context request on the control, as a right click does, and gives the menu that it opened.
+    public static ContextMenu? Open(Control control)
     {
-        // Raises a context request on the control, as a right click does, and gives the menu that it opened.
-        public static ContextMenu? Open(Control control)
-        {
-            control.RaiseEvent(new ContextRequestedEventArgs { Source = control });
-            Dispatcher.UIThread.RunJobs();
-            return control.ContextMenu;
-        }
+        control.RaiseEvent(new ContextRequestedEventArgs { Source = control });
+        Dispatcher.UIThread.RunJobs();
+        return control.ContextMenu;
     }
 }

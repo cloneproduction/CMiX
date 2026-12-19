@@ -3,10 +3,9 @@
 
 using CMiX.Core.BaseControls;
 
-namespace CMiX.Core.Texturing.Sources
+namespace CMiX.Core.Texturing.Sources;
+
+public record SolidColorModel : TextureSourceShaderModel
 {
-    public record SolidColorModel : TextureSourceShaderModel
-    {
-        public GenericValueModel<string> Color { get; set; } = new("#FFFFFFFF");
-    }
+    public GenericValueModel<string> Color { get; set; } = new("#FFFFFFFF");
 }

@@ -4,15 +4,14 @@
 using CMiX.Core.BaseControls;
 using CMiX.Core.Modulation;
 
-namespace CMiX.Core.Texturing.Sources
+namespace CMiX.Core.Texturing.Sources;
+
+public record QuasiCrystalModel : TextureSourceShaderModel
 {
-    public record QuasiCrystalModel : TextureSourceShaderModel
-    {
-        public ModulatableValueModel<float> Time { get; set; } = ModulatableValueModel<float>.Of(0.0f);
-        public ModulatableValueModel<int> Waves { get; set; } = ModulatableValueModel<int>.Of(5);
-        public ModulatableValueModel<float> Contrast { get; set; } = ModulatableValueModel<float>.Of(1.0f);
-        public ModulatableValueModel<float> Bias { get; set; } = ModulatableValueModel<float>.Of(0.0f);
-        public GenericValueModel<string> ColorA { get; set; } = new("#FFFFFFFF");
-        public GenericValueModel<string> ColorB { get; set; } = new("#FF000000");
-    }
+    public ModulatableValueModel<float> Time { get; set; } = ModulatableValueModel<float>.Of(0.0f);
+    public ModulatableValueModel<int> Waves { get; set; } = ModulatableValueModel<int>.Of(5);
+    public ModulatableValueModel<float> Contrast { get; set; } = ModulatableValueModel<float>.Of(1.0f);
+    public ModulatableValueModel<float> Bias { get; set; } = ModulatableValueModel<float>.Of(0.0f);
+    public GenericValueModel<string> ColorA { get; set; } = new("#FFFFFFFF");
+    public GenericValueModel<string> ColorB { get; set; } = new("#FF000000");
 }

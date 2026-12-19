@@ -3,13 +3,12 @@
 
 using Avalonia.Controls;
 
-namespace CMiX.Studio.Avalonia.Views
+namespace CMiX.Studio.Avalonia.Views;
+
+public partial class LinkClockState : UserControl
 {
-    public partial class LinkClockState : UserControl
+    public LinkClockState()
     {
-        public LinkClockState()
-        {
-            InitializeComponent();
-        }
+        InitializeComponent();
     }
 }

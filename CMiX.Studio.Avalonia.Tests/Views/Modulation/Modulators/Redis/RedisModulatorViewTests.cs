@@ -20,165 +20,164 @@ using ViewRedisBoolModulator = CMiX.Studio.Avalonia.Views.RedisBoolModulator;
 using ViewRedisFloatModulator = CMiX.Studio.Avalonia.Views.RedisFloatModulator;
 using ViewRedisIntModulator = CMiX.Studio.Avalonia.Views.RedisIntModulator;
 
-namespace CMiX.Studio.Avalonia.Tests.Views.Modulation.Modulators.Redis
+namespace CMiX.Studio.Avalonia.Tests.Views.Modulation.Modulators.Redis;
+
+// The address combo box that the views of the three Redis modulators share, and the range of the float modulator.
+public class RedisModulatorViewTests : IDisposable
 {
-    // The address combo box that the views of the three Redis modulators share, and the range of the float modulator.
-    public class RedisModulatorViewTests : IDisposable
+    private readonly IServiceProvider _provider = TestServiceProviderFactory.Create();
+
+    private readonly TestWindows windows = new();
+
+    public void Dispose() => windows.Dispose();
+
+    private RedisAddressRegistry Registry => _provider.GetRequiredService<RedisAddressRegistry>();
+
+    // Adds the modulator to a control that has a value of the output type.
+    private RedisModulatorBase NewModulator(Type modulatorType)
     {
-        private readonly IServiceProvider _provider = TestServiceProviderFactory.Create();
+        var hostType = modulatorType == typeof(RedisFloatModulator) ? typeof(Blur) : typeof(SequencePlayer);
+        var host = (IModulatable)_provider.GetRequiredService<ControlFactory>().Create(hostType);
+        host.ModulatorManager.AddItem(modulatorType);
+        return (RedisModulatorBase)host.ModulatorManager.SelectedItem;
+    }
 
-        private readonly TestWindows windows = new();
+    private RedisAddress AddAddress(string text)
+    {
+        Registry.AddAddress();
+        var address = (RedisAddress)Registry.AddressManager.SelectedItem;
+        address.Value = text;
+        return address;
+    }
 
-        public void Dispose() => windows.Dispose();
+    private Control Show(Type viewType, RedisModulatorBase modulator)
+    {
+        var view = (Control)Activator.CreateInstance(viewType)!;
+        view.DataContext = modulator;
+        windows.Add(new Window { Content = view, Width = 400, Height = 400 }).Show();
+        Dispatcher.UIThread.RunJobs();
+        return view;
+    }
 
-        private RedisAddressRegistry Registry => _provider.GetRequiredService<RedisAddressRegistry>();
+    private static ComboBoxCaptioned AddressBox(Control view) =>
+        view.GetVisualDescendants().OfType<ComboBoxCaptioned>().Single(combo => combo.Caption == "Address");
 
-        // Adds the modulator to a control that has a value of the output type.
-        private RedisModulatorBase NewModulator(Type modulatorType)
-        {
-            var hostType = modulatorType == typeof(RedisFloatModulator) ? typeof(Blur) : typeof(SequencePlayer);
-            var host = (IModulatable)_provider.GetRequiredService<ControlFactory>().Create(hostType);
-            host.ModulatorManager.AddItem(modulatorType);
-            return (RedisModulatorBase)host.ModulatorManager.SelectedItem;
-        }
+    [AvaloniaTheory]
+    [InlineData(typeof(ViewRedisFloatModulator), typeof(RedisFloatModulator))]
+    [InlineData(typeof(ViewRedisBoolModulator), typeof(RedisBoolModulator))]
+    [InlineData(typeof(ViewRedisIntModulator), typeof(RedisIntModulator))]
+    public void Show_TheAddressBox_ListsTheAddressesOfTheProject(Type viewType, Type modulatorType)
+    {
+        var modulator = NewModulator(modulatorType);
+        var first = AddAddress("cmix:kick");
+        var second = AddAddress("cmix:snare");
 
-        private RedisAddress AddAddress(string text)
-        {
-            Registry.AddAddress();
-            var address = (RedisAddress)Registry.AddressManager.SelectedItem;
-            address.Value = text;
-            return address;
-        }
+        var view = Show(viewType, modulator);
 
-        private Control Show(Type viewType, RedisModulatorBase modulator)
-        {
-            var view = (Control)Activator.CreateInstance(viewType)!;
-            view.DataContext = modulator;
-            windows.Add(new Window { Content = view, Width = 400, Height = 400 }).Show();
-            Dispatcher.UIThread.RunJobs();
-            return view;
-        }
+        Assert.Equal([first, second], AddressBox(view).ItemsSource!.Cast<object>());
+    }
 
-        private static ComboBoxCaptioned AddressBox(Control view) =>
-            view.GetVisualDescendants().OfType<ComboBoxCaptioned>().Single(combo => combo.Caption == "Address");
+    [AvaloniaTheory]
+    [InlineData(typeof(ViewRedisFloatModulator), typeof(RedisFloatModulator))]
+    [InlineData(typeof(ViewRedisBoolModulator), typeof(RedisBoolModulator))]
+    [InlineData(typeof(ViewRedisIntModulator), typeof(RedisIntModulator))]
+    public void SelectedItem_PickingAnAddress_SetsTheSelectedAddressID(Type viewType, Type modulatorType)
+    {
+        var modulator = NewModulator(modulatorType);
+        AddAddress("cmix:kick");
+        var second = AddAddress("cmix:snare");
+        var view = Show(viewType, modulator);
 
-        [AvaloniaTheory]
-        [InlineData(typeof(ViewRedisFloatModulator), typeof(RedisFloatModulator))]
-        [InlineData(typeof(ViewRedisBoolModulator), typeof(RedisBoolModulator))]
-        [InlineData(typeof(ViewRedisIntModulator), typeof(RedisIntModulator))]
-        public void Show_TheAddressBox_ListsTheAddressesOfTheProject(Type viewType, Type modulatorType)
-        {
-            var modulator = NewModulator(modulatorType);
-            var first = AddAddress("cmix:kick");
-            var second = AddAddress("cmix:snare");
+        AddressBox(view).SelectedItem = second;
+        Dispatcher.UIThread.RunJobs();
 
-            var view = Show(viewType, modulator);
+        Assert.Equal(second.ID, modulator.SelectedAddressID.Value);
+    }
 
-            Assert.Equal([first, second], AddressBox(view).ItemsSource!.Cast<object>());
-        }
+    [AvaloniaTheory]
+    [InlineData(typeof(ViewRedisFloatModulator), typeof(RedisFloatModulator))]
+    [InlineData(typeof(ViewRedisBoolModulator), typeof(RedisBoolModulator))]
+    [InlineData(typeof(ViewRedisIntModulator), typeof(RedisIntModulator))]
+    public void Show_AModulatorWithASelection_ShowsItAsTheSelectedItem(Type viewType, Type modulatorType)
+    {
+        var modulator = NewModulator(modulatorType);
+        AddAddress("cmix:kick");
+        var second = AddAddress("cmix:snare");
+        modulator.SelectedAddress = second;
 
-        [AvaloniaTheory]
-        [InlineData(typeof(ViewRedisFloatModulator), typeof(RedisFloatModulator))]
-        [InlineData(typeof(ViewRedisBoolModulator), typeof(RedisBoolModulator))]
-        [InlineData(typeof(ViewRedisIntModulator), typeof(RedisIntModulator))]
-        public void SelectedItem_PickingAnAddress_SetsTheSelectedAddressID(Type viewType, Type modulatorType)
-        {
-            var modulator = NewModulator(modulatorType);
-            AddAddress("cmix:kick");
-            var second = AddAddress("cmix:snare");
-            var view = Show(viewType, modulator);
+        var view = Show(viewType, modulator);
 
-            AddressBox(view).SelectedItem = second;
-            Dispatcher.UIThread.RunJobs();
+        Assert.Same(second, AddressBox(view).SelectedItem);
+    }
 
-            Assert.Equal(second.ID, modulator.SelectedAddressID.Value);
-        }
+    [AvaloniaTheory]
+    [InlineData(typeof(ViewRedisFloatModulator), typeof(RedisFloatModulator))]
+    [InlineData(typeof(ViewRedisBoolModulator), typeof(RedisBoolModulator))]
+    [InlineData(typeof(ViewRedisIntModulator), typeof(RedisIntModulator))]
+    public void ResetCommand_OfTheAddressBox_ClearsTheSelection(Type viewType, Type modulatorType)
+    {
+        var modulator = NewModulator(modulatorType);
+        AddAddress("cmix:kick");
+        modulator.SelectedAddress = AddAddress("cmix:snare");
+        var view = Show(viewType, modulator);
+        var box = AddressBox(view);
 
-        [AvaloniaTheory]
-        [InlineData(typeof(ViewRedisFloatModulator), typeof(RedisFloatModulator))]
-        [InlineData(typeof(ViewRedisBoolModulator), typeof(RedisBoolModulator))]
-        [InlineData(typeof(ViewRedisIntModulator), typeof(RedisIntModulator))]
-        public void Show_AModulatorWithASelection_ShowsItAsTheSelectedItem(Type viewType, Type modulatorType)
-        {
-            var modulator = NewModulator(modulatorType);
-            AddAddress("cmix:kick");
-            var second = AddAddress("cmix:snare");
-            modulator.SelectedAddress = second;
+        box.ResetCommand!.Execute(null);
+        Dispatcher.UIThread.RunJobs();
 
-            var view = Show(viewType, modulator);
+        Assert.Null(modulator.SelectedAddressID.Value);
+        Assert.Null(box.SelectedItem);
+    }
 
-            Assert.Same(second, AddressBox(view).SelectedItem);
-        }
+    [AvaloniaTheory]
+    [InlineData(typeof(ViewRedisFloatModulator), typeof(RedisFloatModulator))]
+    [InlineData(typeof(ViewRedisBoolModulator), typeof(RedisBoolModulator))]
+    [InlineData(typeof(ViewRedisIntModulator), typeof(RedisIntModulator))]
+    public void Show_TheView_LeavesNothingOnTheUndoStack(Type viewType, Type modulatorType)
+    {
+        AddAddress("cmix:kick");
+        var modulator = NewModulator(modulatorType);
+        var undo = _provider.GetRequiredService<UndoManager>();
+        undo.Clear();
 
-        [AvaloniaTheory]
-        [InlineData(typeof(ViewRedisFloatModulator), typeof(RedisFloatModulator))]
-        [InlineData(typeof(ViewRedisBoolModulator), typeof(RedisBoolModulator))]
-        [InlineData(typeof(ViewRedisIntModulator), typeof(RedisIntModulator))]
-        public void ResetCommand_OfTheAddressBox_ClearsTheSelection(Type viewType, Type modulatorType)
-        {
-            var modulator = NewModulator(modulatorType);
-            AddAddress("cmix:kick");
-            modulator.SelectedAddress = AddAddress("cmix:snare");
-            var view = Show(viewType, modulator);
-            var box = AddressBox(view);
+        Show(viewType, modulator);
 
-            box.ResetCommand!.Execute(null);
-            Dispatcher.UIThread.RunJobs();
+        Assert.False(undo.CanUndo);
+    }
 
-            Assert.Null(modulator.SelectedAddressID.Value);
-            Assert.Null(box.SelectedItem);
-        }
+    [AvaloniaTheory]
+    [InlineData(typeof(ViewRedisBoolModulator), typeof(RedisBoolModulator))]
+    [InlineData(typeof(ViewRedisIntModulator), typeof(RedisIntModulator))]
+    public void Show_AViewWithoutARange_HasNoDragValue(Type viewType, Type modulatorType)
+    {
+        var view = Show(viewType, NewModulator(modulatorType));
 
-        [AvaloniaTheory]
-        [InlineData(typeof(ViewRedisFloatModulator), typeof(RedisFloatModulator))]
-        [InlineData(typeof(ViewRedisBoolModulator), typeof(RedisBoolModulator))]
-        [InlineData(typeof(ViewRedisIntModulator), typeof(RedisIntModulator))]
-        public void Show_TheView_LeavesNothingOnTheUndoStack(Type viewType, Type modulatorType)
-        {
-            AddAddress("cmix:kick");
-            var modulator = NewModulator(modulatorType);
-            var undo = _provider.GetRequiredService<UndoManager>();
-            undo.Clear();
+        Assert.Empty(view.GetVisualDescendants().OfType<DragValue>());
+    }
 
-            Show(viewType, modulator);
+    private static RangeValue RangeOf(Control view) => view.GetVisualDescendants().OfType<RangeValue>().Single();
 
-            Assert.False(undo.CanUndo);
-        }
+    [AvaloniaFact]
+    public void LeftValue_TheRangeValueOfAFloatModulator_ChangesTheMinimum()
+    {
+        var modulator = (RedisFloatModulator)NewModulator(typeof(RedisFloatModulator));
+        var view = Show(typeof(ViewRedisFloatModulator), modulator);
 
-        [AvaloniaTheory]
-        [InlineData(typeof(ViewRedisBoolModulator), typeof(RedisBoolModulator))]
-        [InlineData(typeof(ViewRedisIntModulator), typeof(RedisIntModulator))]
-        public void Show_AViewWithoutARange_HasNoDragValue(Type viewType, Type modulatorType)
-        {
-            var view = Show(viewType, NewModulator(modulatorType));
+        RangeOf(view).LeftValue = -2.0;
+        Dispatcher.UIThread.RunJobs();
 
-            Assert.Empty(view.GetVisualDescendants().OfType<DragValue>());
-        }
+        Assert.Equal(-2.0f, modulator.Range.Minimum.Value);
+    }
 
-        private static RangeValue RangeOf(Control view) => view.GetVisualDescendants().OfType<RangeValue>().Single();
+    [AvaloniaFact]
+    public void RightValue_TheRangeValueOfAFloatModulator_ChangesTheMaximum()
+    {
+        var modulator = (RedisFloatModulator)NewModulator(typeof(RedisFloatModulator));
+        var view = Show(typeof(ViewRedisFloatModulator), modulator);
 
-        [AvaloniaFact]
-        public void LeftValue_TheRangeValueOfAFloatModulator_ChangesTheMinimum()
-        {
-            var modulator = (RedisFloatModulator)NewModulator(typeof(RedisFloatModulator));
-            var view = Show(typeof(ViewRedisFloatModulator), modulator);
+        RangeOf(view).RightValue = 3.0;
+        Dispatcher.UIThread.RunJobs();
 
-            RangeOf(view).LeftValue = -2.0;
-            Dispatcher.UIThread.RunJobs();
-
-            Assert.Equal(-2.0f, modulator.Range.Minimum.Value);
-        }
-
-        [AvaloniaFact]
-        public void RightValue_TheRangeValueOfAFloatModulator_ChangesTheMaximum()
-        {
-            var modulator = (RedisFloatModulator)NewModulator(typeof(RedisFloatModulator));
-            var view = Show(typeof(ViewRedisFloatModulator), modulator);
-
-            RangeOf(view).RightValue = 3.0;
-            Dispatcher.UIThread.RunJobs();
-
-            Assert.Equal(3.0f, modulator.Range.Maximum.Value);
-        }
+        Assert.Equal(3.0f, modulator.Range.Maximum.Value);
     }
 }

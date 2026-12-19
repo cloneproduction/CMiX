@@ -7,26 +7,25 @@ using Avalonia.Headless.XUnit;
 using CMiX.Studio.Avalonia.Tree.Layout;
 using Xunit;
 
-namespace CMiX.Studio.Avalonia.Tests.Tree.Layout
+namespace CMiX.Studio.Avalonia.Tests.Tree.Layout;
+
+public class TreeSizesTests
 {
-    public class TreeSizesTests
+    [AvaloniaFact]
+    public void Default_EntryHeight_IsTheTokenControlHeightMD()
     {
-        [AvaloniaFact]
-        public void Default_EntryHeight_IsTheTokenControlHeightMD()
-        {
-            Assert.Equal((double)Application.Current!.FindResource("ControlHeightMD")!, TreeSizes.Default.EntryHeight);
-        }
+        Assert.Equal((double)Application.Current!.FindResource("ControlHeightMD")!, TreeSizes.Default.EntryHeight);
+    }
 
-        [AvaloniaFact]
-        public void Default_Gap_IsTheTokenTreeEntryGap()
-        {
-            Assert.Equal((double)Application.Current!.FindResource("TreeEntryGap")!, TreeSizes.Default.Gap);
-        }
+    [AvaloniaFact]
+    public void Default_Gap_IsTheTokenTreeEntryGap()
+    {
+        Assert.Equal((double)Application.Current!.FindResource("TreeEntryGap")!, TreeSizes.Default.Gap);
+    }
 
-        [AvaloniaFact]
-        public void Default_Indent_IsTheTokenTreeIndent()
-        {
-            Assert.Equal((double)Application.Current!.FindResource("TreeIndent")!, TreeSizes.Default.Indent);
-        }
+    [AvaloniaFact]
+    public void Default_Indent_IsTheTokenTreeIndent()
+    {
+        Assert.Equal((double)Application.Current!.FindResource("TreeIndent")!, TreeSizes.Default.Indent);
     }
 }

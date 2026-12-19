@@ -3,13 +3,12 @@
 
 using Avalonia.Controls;
 
-namespace CMiX.Studio.Avalonia.Views
+namespace CMiX.Studio.Avalonia.Views;
+
+public partial class Text3DSettings : UserControl
 {
-    public partial class Text3DSettings : UserControl
+    public Text3DSettings()
     {
-        public Text3DSettings()
-        {
-            InitializeComponent();
-        }
+        InitializeComponent();
     }
 }

@@ -5,18 +5,17 @@ using CMiX.Core.Entities;
 using CMiX.Core.Factories;
 using CMiX.Core.Rendering.Lights;
 
-namespace CMiX.Core.Modulation.Modifiers
-{
-    [ModifierPanel(typeof(LightEntity))]
-    [ModifierPanel(typeof(Entity))]
-    public class VisibilityModifier : Modifier
-    {
-        public VisibilityModifier(PartFactory parts) : base(parts)
-        {
-            Visible = parts.Modulatable<bool>().Labeled(nameof(Visible));
-            Modulators.Add(Visible);
-        }
+namespace CMiX.Core.Modulation.Modifiers;
 
-        public ModulatableValue<bool> Visible { get; }
+[ModifierPanel(typeof(LightEntity))]
+[ModifierPanel(typeof(Entity))]
+public class VisibilityModifier : Modifier
+{
+    public VisibilityModifier(PartFactory parts) : base(parts)
+    {
+        Visible = parts.Modulatable<bool>().Labeled(nameof(Visible));
+        Modulators.Add(Visible);
     }
+
+    public ModulatableValue<bool> Visible { get; }
 }

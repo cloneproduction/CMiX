@@ -14,198 +14,197 @@ using CMiX.UI.Popups.Frames;
 using CMiX.UI.Popups.Placement;
 using CMiX.UI.VisualTree;
 
-namespace CMiX.UI.Popups.Input
+namespace CMiX.UI.Popups.Input;
+
+// Makes a press outside the open popups only end them (the rule is in docs/DEVELOPMENT.md). Install it once for the application.
+public static class OutsideClick
 {
-    // Makes a press outside the open popups only end them (the rule is in docs/DEVELOPMENT.md). Install it once for the application.
-    public static class OutsideClick
+    // The input of a window and of its popups, on the window.
+    private static readonly AttachedProperty<Input?> InputProperty =
+        AvaloniaProperty.RegisterAttached<TopLevel, Input?>("Input", typeof(OutsideClick));
+
+    // True on an open popup whose light dismiss OutsideClick turned off. A flyout uses its popup again, so the popup gets it back at the close.
+    private static readonly AttachedProperty<bool> LightDismissOffProperty =
+        AvaloniaProperty.RegisterAttached<Popup, bool>("LightDismissOff", typeof(OutsideClick));
+
+    // True when the class handlers are added. They are added once for the application.
+    private static bool installed;
+
+    public static void Install()
     {
-        // The input of a window and of its popups, on the window.
-        private static readonly AttachedProperty<Input?> InputProperty =
-            AvaloniaProperty.RegisterAttached<TopLevel, Input?>("Input", typeof(OutsideClick));
+        if (installed)
+            return;
 
-        // True on an open popup whose light dismiss OutsideClick turned off. A flyout uses its popup again, so the popup gets it back at the close.
-        private static readonly AttachedProperty<bool> LightDismissOffProperty =
-            AvaloniaProperty.RegisterAttached<Popup, bool>("LightDismissOff", typeof(OutsideClick));
+        installed = true;
+        PopupSessions.OpenedEvent.AddClassHandler<TopLevel>((_, e) => TurnOffLightDismiss(e.Popup));
+        PopupSessions.ClosedEvent.AddClassHandler<TopLevel>(OnPopupClosed);
+        InputElement.PointerPressedEvent.AddClassHandler<TopLevel>(OnPressed, RoutingStrategies.Tunnel, handledEventsToo: true);
+        InputElement.PointerReleasedEvent.AddClassHandler<TopLevel>(OnReleased, RoutingStrategies.Tunnel, handledEventsToo: true);
+    }
 
-        // True when the class handlers are added. They are added once for the application.
-        private static bool installed;
+    private static void OnPopupClosed(TopLevel window, PopupEventArgs e)
+    {
+        GiveBackLightDismiss(e.Popup);
+        if (TakesPointer(e.Popup))
+            InputOf(window)?.MarkClosedNow();
+    }
 
-        public static void Install()
-        {
-            if (installed)
-                return;
-
-            installed = true;
-            PopupSessions.OpenedEvent.AddClassHandler<TopLevel>((_, e) => TurnOffLightDismiss(e.Popup));
-            PopupSessions.ClosedEvent.AddClassHandler<TopLevel>(OnPopupClosed);
-            InputElement.PointerPressedEvent.AddClassHandler<TopLevel>(OnPressed, RoutingStrategies.Tunnel, handledEventsToo: true);
-            InputElement.PointerReleasedEvent.AddClassHandler<TopLevel>(OnReleased, RoutingStrategies.Tunnel, handledEventsToo: true);
-        }
-
-        private static void OnPopupClosed(TopLevel window, PopupEventArgs e)
-        {
-            GiveBackLightDismiss(e.Popup);
-            if (TakesPointer(e.Popup))
-                InputOf(window)?.MarkClosedNow();
-        }
-
-        // Takes the press and its release, so no control sees them. A control uses it when a press only ends what the control does.
-        public static void Take(PointerPressedEventArgs e)
-        {
-            e.Handled = true;
-            if (InputOf(TopLevel.GetTopLevel(e.Source as Visual)) is { } input)
-                input.Taken = e.Pointer;
-        }
-
-        // True when a press of the pointer in the window of the visual was taken and its release has not come yet.
-        internal static bool Took(Visual visual, IPointer pointer) =>
-            InputOf(TopLevel.GetTopLevel(visual)) is { Taken: { } taken } && ReferenceEquals(taken, pointer);
-
-        // The input of the window under the top level. It is made on the first use.
-        private static Input? InputOf(TopLevel? topLevel)
-        {
-            if (PopupSessions.WindowOf(topLevel) is not { } window)
-                return null;
-
-            if (window.GetValue(InputProperty) is { } input)
-                return input;
-
-            input = new Input();
-            window.SetValue(InputProperty, input);
-            return input;
-        }
-
-        private static void OnPressed(TopLevel root, PointerPressedEventArgs e)
-        {
-            if (e.Handled || InputOf(root) is not { } input)
-                return;
-
-            var point = ScreenOf.Pointer(e, root);
-            var window = PopupSessions.WindowOf(root);
-
-            // A menu closes itself on the press, before the press reaches the windows. The press closed it, so it does nothing else.
-            if (input.ClosedNow)
-            {
-                Take(input, e);
-                return;
-            }
-
-            var popups = (PopupSessions.In(root)?.Open ?? []).Where(popup => Counts(popup) && ReferenceEquals(PopupSessions.WindowOf(popup), window)).ToList();
-            var inside = popups.FindLastIndex(popup => Holds(popup, point) || OpensFromEntryAt(popup, point));
-            var outside = popups.Skip(inside + 1).ToList();
-            if (outside.Count == 0)
-                return;
-
-            // A left press commits the modes and a right press cancels them. The popup stays open until the next press outside: the
-            // pointer going away does not close it any more.
-            Func<Control?, bool> endModes = PointerAwayCloser.CommitModes;
-            if (e.GetCurrentPoint(root).Properties.IsRightButtonPressed)
-                endModes = PointerAwayCloser.CancelModes;
-            var editing = outside.Where(popup => endModes(popup.Child)).ToList();
-            foreach (var popup in editing)
-                PopupSessions.Of(popup)?.StopPointerAway();
-
-            if (editing.Count == 0)
-            {
-                for (var i = outside.Count - 1; i >= 0; i--)
-                    Close(outside[i]);
-            }
-
-            Take(input, e);
-        }
-
-        // A popup at a place closes through its own host: a flyout hides, a menu closes.
-        private static void Close(Popup popup)
-        {
-            if (PopupSessions.Of(popup) is { } session)
-            {
-                session.Close();
-                return;
-            }
-
-            new PopupSourcePopup(popup).Close();
-        }
-
-        private static void Take(Input input, PointerPressedEventArgs e)
-        {
-            e.Handled = true;
+    // Takes the press and its release, so no control sees them. A control uses it when a press only ends what the control does.
+    public static void Take(PointerPressedEventArgs e)
+    {
+        e.Handled = true;
+        if (InputOf(TopLevel.GetTopLevel(e.Source as Visual)) is { } input)
             input.Taken = e.Pointer;
+    }
+
+    // True when a press of the pointer in the window of the visual was taken and its release has not come yet.
+    internal static bool Took(Visual visual, IPointer pointer) =>
+        InputOf(TopLevel.GetTopLevel(visual)) is { Taken: { } taken } && ReferenceEquals(taken, pointer);
+
+    // The input of the window under the top level. It is made on the first use.
+    private static Input? InputOf(TopLevel? topLevel)
+    {
+        if (PopupSessions.WindowOf(topLevel) is not { } window)
+            return null;
+
+        if (window.GetValue(InputProperty) is { } input)
+            return input;
+
+        input = new Input();
+        window.SetValue(InputProperty, input);
+        return input;
+    }
+
+    private static void OnPressed(TopLevel root, PointerPressedEventArgs e)
+    {
+        if (e.Handled || InputOf(root) is not { } input)
+            return;
+
+        var point = ScreenOf.Pointer(e, root);
+        var window = PopupSessions.WindowOf(root);
+
+        // A menu closes itself on the press, before the press reaches the windows. The press closed it, so it does nothing else.
+        if (input.ClosedNow)
+        {
+            Take(input, e);
+            return;
         }
 
-        private static void OnReleased(TopLevel root, PointerReleasedEventArgs e)
+        var popups = (PopupSessions.In(root)?.Open ?? []).Where(popup => Counts(popup) && ReferenceEquals(PopupSessions.WindowOf(popup), window)).ToList();
+        var inside = popups.FindLastIndex(popup => Holds(popup, point) || OpensFromEntryAt(popup, point));
+        var outside = popups.Skip(inside + 1).ToList();
+        if (outside.Count == 0)
+            return;
+
+        // A left press commits the modes and a right press cancels them. The popup stays open until the next press outside: the
+        // pointer going away does not close it any more.
+        Func<Control?, bool> endModes = PointerAwayCloser.CommitModes;
+        if (e.GetCurrentPoint(root).Properties.IsRightButtonPressed)
+            endModes = PointerAwayCloser.CancelModes;
+        var editing = outside.Where(popup => endModes(popup.Child)).ToList();
+        foreach (var popup in editing)
+            PopupSessions.Of(popup)?.StopPointerAway();
+
+        if (editing.Count == 0)
         {
-            if (InputOf(root) is not { Taken: { } taken } input || !ReferenceEquals(taken, e.Pointer))
+            for (var i = outside.Count - 1; i >= 0; i--)
+                Close(outside[i]);
+        }
+
+        Take(input, e);
+    }
+
+    // A popup at a place closes through its own host: a flyout hides, a menu closes.
+    private static void Close(Popup popup)
+    {
+        if (PopupSessions.Of(popup) is { } session)
+        {
+            session.Close();
+            return;
+        }
+
+        new PopupSourcePopup(popup).Close();
+    }
+
+    private static void Take(Input input, PointerPressedEventArgs e)
+    {
+        e.Handled = true;
+        input.Taken = e.Pointer;
+    }
+
+    private static void OnReleased(TopLevel root, PointerReleasedEventArgs e)
+    {
+        if (InputOf(root) is not { Taken: { } taken } input || !ReferenceEquals(taken, e.Pointer))
+            return;
+
+        input.Taken = null;
+        e.Handled = true;
+    }
+
+    // A tooltip and a popup that takes no pointer do not count.
+    private static bool Counts(Popup popup) => popup.IsOpen && TakesPointer(popup);
+
+    private static bool TakesPointer(Popup popup) =>
+        popup.Child is Control child && child is not ToolTip && child.IsHitTestVisible && child.IsEffectivelyVisible;
+
+    // The card holds the point. The room around the card is outside: under a dropdown it covers the edge of the toggle.
+    private static bool Holds(Popup popup, PixelPoint point)
+    {
+        if (popup.Child is not Control child || TopLevel.GetTopLevel(child) is null)
+            return false;
+
+        var card = PopupSurface.CardOf(child) ?? child;
+        return ScreenOf.Rect(card).Contains(point);
+    }
+
+    // The entry of a submenu or the entry that a flyout opens beside. A top entry of the menu bar is not an entry of a menu: a press on it
+    // still closes its menu, and its popup keeps its light dismiss.
+    private static MenuItem? EntryOf(Popup popup)
+    {
+        var entry = popup.TemplatedParent as MenuItem ?? popup.PlacementTarget as MenuItem;
+        if (entry is { Parent: Menu })
+            return null;
+
+        return entry;
+    }
+
+    private static void TurnOffLightDismiss(Popup popup)
+    {
+        if (EntryOf(popup) is null || !popup.IsLightDismissEnabled)
+            return;
+
+        popup.IsLightDismissEnabled = false;
+        popup.SetValue(LightDismissOffProperty, true);
+    }
+
+    private static void GiveBackLightDismiss(Popup popup)
+    {
+        if (!popup.GetValue(LightDismissOffProperty))
+            return;
+
+        popup.ClearValue(LightDismissOffProperty);
+        popup.IsLightDismissEnabled = true;
+    }
+
+    private static bool OpensFromEntryAt(Popup popup, PixelPoint point) =>
+        EntryOf(popup) is { } entry && ScreenOf.Rect(entry).Contains(point);
+
+    // The press input of one window and of its popups.
+    private sealed class Input
+    {
+        // The pointer of a press that was taken. Its release is taken too.
+        public IPointer? Taken { get; set; }
+
+        // True when a popup of the window closed in the input that runs now. It is cleared after that input.
+        public bool ClosedNow { get; private set; }
+
+        public void MarkClosedNow()
+        {
+            if (ClosedNow)
                 return;
 
-            input.Taken = null;
-            e.Handled = true;
-        }
-
-        // A tooltip and a popup that takes no pointer do not count.
-        private static bool Counts(Popup popup) => popup.IsOpen && TakesPointer(popup);
-
-        private static bool TakesPointer(Popup popup) =>
-            popup.Child is Control child && child is not ToolTip && child.IsHitTestVisible && child.IsEffectivelyVisible;
-
-        // The card holds the point. The room around the card is outside: under a dropdown it covers the edge of the toggle.
-        private static bool Holds(Popup popup, PixelPoint point)
-        {
-            if (popup.Child is not Control child || TopLevel.GetTopLevel(child) is null)
-                return false;
-
-            var card = PopupSurface.CardOf(child) ?? child;
-            return ScreenOf.Rect(card).Contains(point);
-        }
-
-        // The entry of a submenu or the entry that a flyout opens beside. A top entry of the menu bar is not an entry of a menu: a press on it
-        // still closes its menu, and its popup keeps its light dismiss.
-        private static MenuItem? EntryOf(Popup popup)
-        {
-            var entry = popup.TemplatedParent as MenuItem ?? popup.PlacementTarget as MenuItem;
-            if (entry is { Parent: Menu })
-                return null;
-
-            return entry;
-        }
-
-        private static void TurnOffLightDismiss(Popup popup)
-        {
-            if (EntryOf(popup) is null || !popup.IsLightDismissEnabled)
-                return;
-
-            popup.IsLightDismissEnabled = false;
-            popup.SetValue(LightDismissOffProperty, true);
-        }
-
-        private static void GiveBackLightDismiss(Popup popup)
-        {
-            if (!popup.GetValue(LightDismissOffProperty))
-                return;
-
-            popup.ClearValue(LightDismissOffProperty);
-            popup.IsLightDismissEnabled = true;
-        }
-
-        private static bool OpensFromEntryAt(Popup popup, PixelPoint point) =>
-            EntryOf(popup) is { } entry && ScreenOf.Rect(entry).Contains(point);
-
-        // The press input of one window and of its popups.
-        private sealed class Input
-        {
-            // The pointer of a press that was taken. Its release is taken too.
-            public IPointer? Taken { get; set; }
-
-            // True when a popup of the window closed in the input that runs now. It is cleared after that input.
-            public bool ClosedNow { get; private set; }
-
-            public void MarkClosedNow()
-            {
-                if (ClosedNow)
-                    return;
-
-                ClosedNow = true;
-                Dispatcher.UIThread.Post(() => ClosedNow = false, DispatcherPriority.Background);
-            }
+            ClosedNow = true;
+            Dispatcher.UIThread.Post(() => ClosedNow = false, DispatcherPriority.Background);
         }
     }
 }

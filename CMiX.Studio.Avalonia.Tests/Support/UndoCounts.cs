@@ -4,21 +4,20 @@
 using System.Reflection;
 using CMiX.Core.Undo;
 
-namespace CMiX.Studio.Avalonia.Tests.Support
+namespace CMiX.Studio.Avalonia.Tests.Support;
+
+// UndoManager gives no access to its last step, so LastStepOf reads its private stack.
+internal static class UndoCounts
 {
-    // UndoManager gives no access to its last step, so LastStepOf reads its private stack.
-    internal static class UndoCounts
-    {
-        public static int StepsOf(UndoManager undo) => undo.StepCount;
+    public static int StepsOf(UndoManager undo) => undo.StepCount;
 
-        public static int RedoStepsOf(UndoManager undo) => undo.RedoStepCount;
+    public static int RedoStepsOf(UndoManager undo) => undo.RedoStepCount;
 
-        public static IUndoCommand LastStepOf(UndoManager undo) => UndoStackOf(undo).Last!.Value;
+    public static IUndoCommand LastStepOf(UndoManager undo) => UndoStackOf(undo).Last!.Value;
 
-        private static LinkedList<IUndoCommand> UndoStackOf(UndoManager undo) =>
-            (LinkedList<IUndoCommand>)FieldOf("_undoStack").GetValue(undo)!;
+    private static LinkedList<IUndoCommand> UndoStackOf(UndoManager undo) =>
+        (LinkedList<IUndoCommand>)FieldOf("_undoStack").GetValue(undo)!;
 
-        private static FieldInfo FieldOf(string name) =>
-            typeof(UndoManager).GetField(name, BindingFlags.NonPublic | BindingFlags.Instance)!;
-    }
+    private static FieldInfo FieldOf(string name) =>
+        typeof(UndoManager).GetField(name, BindingFlags.NonPublic | BindingFlags.Instance)!;
 }

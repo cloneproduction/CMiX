@@ -9,23 +9,22 @@ using CMiX.UI.Controls.Texts;
 using CMiX.UI.Tests.Support;
 using Xunit;
 
-namespace CMiX.UI.Tests.Controls.Texts
-{
-    // TextOutlinedCount is the look of the count at the bottom right of an icon.
-    public class TextOutlinedCountTests
-    {
-        [AvaloniaFact]
-        public void Theme_Applied_HasTheBadgeTokens()
-        {
-            var count = new TextOutlined { Theme = Tokens.Theme("TextOutlinedCount"), Text = "3" };
-            TestWindow.Show(count, 100, 100);
+namespace CMiX.UI.Tests.Controls.Texts;
 
-            Assert.Equal(HorizontalAlignment.Right, count.HorizontalAlignment);
-            Assert.Equal(VerticalAlignment.Bottom, count.VerticalAlignment);
-            Assert.Equal(Tokens.Get<Thickness>("BadgeCountOffset"), count.Margin);
-            Assert.Equal(Tokens.Get<double>("FontSizeXS"), count.FontSize);
-            Assert.Equal(Tokens.Get<double>("BadgeCountOutline"), count.OutlineThickness);
-            Assert.Equal(Tokens.Color("ActiveForegroundBrush"), ((ISolidColorBrush)count.Foreground!).Color);
-        }
+// TextOutlinedCount is the look of the count at the bottom right of an icon.
+public class TextOutlinedCountTests
+{
+    [AvaloniaFact]
+    public void Theme_Applied_HasTheBadgeTokens()
+    {
+        var count = new TextOutlined { Theme = Tokens.Theme("TextOutlinedCount"), Text = "3" };
+        TestWindow.Show(count, 100, 100);
+
+        Assert.Equal(HorizontalAlignment.Right, count.HorizontalAlignment);
+        Assert.Equal(VerticalAlignment.Bottom, count.VerticalAlignment);
+        Assert.Equal(Tokens.Get<Thickness>("BadgeCountOffset"), count.Margin);
+        Assert.Equal(Tokens.Get<double>("FontSizeXS"), count.FontSize);
+        Assert.Equal(Tokens.Get<double>("BadgeCountOutline"), count.OutlineThickness);
+        Assert.Equal(Tokens.Color("ActiveForegroundBrush"), ((ISolidColorBrush)count.Foreground!).Color);
     }
 }

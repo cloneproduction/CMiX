@@ -8,50 +8,49 @@ using Avalonia.Controls;
 using Avalonia.Media;
 using CMiX.UI.ColorMath;
 
-namespace CMiX.UI.Themes
+namespace CMiX.UI.Themes;
+
+// Writes the hover and pressed Color and SolidColorBrush of every role from HoverRules. A missing role is skipped.
+public static class ThemeBrushes
 {
-    // Writes the hover and pressed Color and SolidColorBrush of every role from HoverRules. A missing role is skipped.
-    public static class ThemeBrushes
+    private static readonly string[] FillRoles = ["SurfaceRaised", "SurfaceInput", "Accent", "SliderFill"];
+    private static readonly string[] OutlineRoles = ["OutlineWidget", "OutlineInput"];
+    private static readonly string[] HighlightRoles = ["Modulator"];
+
+    // The keys that Derive writes, the Color and the Brush of each: for a test that scans the AXAML for definitions.
+    public static IEnumerable<string> Keys()
     {
-        private static readonly string[] FillRoles = ["SurfaceRaised", "SurfaceInput", "Accent", "SliderFill"];
-        private static readonly string[] OutlineRoles = ["OutlineWidget", "OutlineInput"];
-        private static readonly string[] HighlightRoles = ["Modulator"];
+        var colors = FillRoles.SelectMany(role => new[] { role + "Hover", role + "Pressed" })
+            .Concat(OutlineRoles.Select(role => role + "Hover"))
+            .Append("TextHover")
+            .Concat(HighlightRoles.Select(role => role + "Highlight"));
+        return colors.SelectMany(key => new[] { key, key + "Brush" });
+    }
 
-        // The keys that Derive writes, the Color and the Brush of each: for a test that scans the AXAML for definitions.
-        public static IEnumerable<string> Keys()
+    public static void Derive(IResourceDictionary resources)
+    {
+        foreach (var role in FillRoles)
         {
-            var colors = FillRoles.SelectMany(role => new[] { role + "Hover", role + "Pressed" })
-                .Concat(OutlineRoles.Select(role => role + "Hover"))
-                .Append("TextHover")
-                .Concat(HighlightRoles.Select(role => role + "Highlight"));
-            return colors.SelectMany(key => new[] { key, key + "Brush" });
+            Write(resources, role, role + "Hover", HoverRules.Fill);
+            Write(resources, role, role + "Pressed", HoverRules.Pressed);
         }
 
-        public static void Derive(IResourceDictionary resources)
-        {
-            foreach (var role in FillRoles)
-            {
-                Write(resources, role, role + "Hover", HoverRules.Fill);
-                Write(resources, role, role + "Pressed", HoverRules.Pressed);
-            }
+        foreach (var role in OutlineRoles)
+            Write(resources, role, role + "Hover", HoverRules.Outline);
 
-            foreach (var role in OutlineRoles)
-                Write(resources, role, role + "Hover", HoverRules.Outline);
+        Write(resources, "Text", "TextHover", HoverRules.Text);
 
-            Write(resources, "Text", "TextHover", HoverRules.Text);
+        foreach (var role in HighlightRoles)
+            Write(resources, role, role + "Highlight", HoverRules.Fill);
+    }
 
-            foreach (var role in HighlightRoles)
-                Write(resources, role, role + "Highlight", HoverRules.Fill);
-        }
+    private static void Write(IResourceDictionary resources, string role, string key, Func<Color, Color> rule)
+    {
+        if (!resources.TryGetResource(role, null, out var value) || value is not Color rest)
+            return;
 
-        private static void Write(IResourceDictionary resources, string role, string key, Func<Color, Color> rule)
-        {
-            if (!resources.TryGetResource(role, null, out var value) || value is not Color rest)
-                return;
-
-            var color = rule(rest);
-            resources[key] = color;
-            resources[key + "Brush"] = new SolidColorBrush(color);
-        }
+        var color = rule(rest);
+        resources[key] = color;
+        resources[key + "Brush"] = new SolidColorBrush(color);
     }
 }

@@ -17,43 +17,42 @@ using CMiX.UI;
 using CMiX.UI.Values;
 using Microsoft.Extensions.DependencyInjection;
 
-namespace CMiX.Studio.Avalonia
+namespace CMiX.Studio.Avalonia;
+
+public partial class App : Application
 {
-    public partial class App : Application
+    public override void Initialize()
     {
-        public override void Initialize()
+        StudioIcons.Register();
+        AvaloniaXamlLoader.Load(this);
+        // A value editor hands its value; the value opens its own drag.
+        ValueDragSource.BeginDragHandler = BeginDragOf;
+        GlobalInput.Install();
+        // Registered last so explicit templates declared in views win over the reflection locator.
+        DataTemplates.Add(new Views.ViewModelToViewTemplate());
+    }
+
+    public override void OnFrameworkInitializationCompleted()
+    {
+        if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
         {
-            StudioIcons.Register();
-            AvaloniaXamlLoader.Load(this);
-            // A value editor hands its value; the value opens its own drag.
-            ValueDragSource.BeginDragHandler = BeginDragOf;
-            GlobalInput.Install();
-            // Registered last so explicit templates declared in views win over the reflection locator.
-            DataTemplates.Add(new Views.ViewModelToViewTemplate());
+            var serviceCollection = new ServiceCollection();
+            serviceCollection.AddCMiXCore();
+            serviceCollection.AddCMiXStudio(StudioSettings.DefaultPath, ShortcutMap.DefaultPath);
+
+            IServiceProvider serviceProvider = serviceCollection.BuildServiceProvider();
+            serviceProvider.GetRequiredService<CrashSave>().Install();
+            desktop.MainWindow = serviceProvider.GetRequiredService<StudioStartup>().Start(Resources);
         }
 
-        public override void OnFrameworkInitializationCompleted()
-        {
-            if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
-            {
-                var serviceCollection = new ServiceCollection();
-                serviceCollection.AddCMiXCore();
-                serviceCollection.AddCMiXStudio(StudioSettings.DefaultPath, ShortcutMap.DefaultPath);
+        base.OnFrameworkInitializationCompleted();
+    }
 
-                IServiceProvider serviceProvider = serviceCollection.BuildServiceProvider();
-                serviceProvider.GetRequiredService<CrashSave>().Install();
-                desktop.MainWindow = serviceProvider.GetRequiredService<StudioStartup>().Start(Resources);
-            }
+    private static CMiX.UI.Values.IValueDrag? BeginDragOf(object? value)
+    {
+        if (value is not IDraggable draggable)
+            return null;
 
-            base.OnFrameworkInitializationCompleted();
-        }
-
-        private static CMiX.UI.Values.IValueDrag? BeginDragOf(object? value)
-        {
-            if (value is not IDraggable draggable)
-                return null;
-
-            return new ValueDragOfEditor(draggable.BeginDrag());
-        }
+        return new ValueDragOfEditor(draggable.BeginDrag());
     }
 }

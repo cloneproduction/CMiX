@@ -11,44 +11,43 @@ using CMiX.Studio.Avalonia.Tree.Kinds;
 using CMiX.Studio.Avalonia.Tree.Nodes;
 using Xunit;
 
-namespace CMiX.Studio.Avalonia.Tests.Themes
+namespace CMiX.Studio.Avalonia.Tests.Themes;
+
+// The keys that the code builds by name. The compiler does not check them, so this test pins them to the theme.
+public class ThemeKeyTests
 {
-    // The keys that the code builds by name. The compiler does not check them, so this test pins them to the theme.
-    public class ThemeKeyTests
+    // The keys of ModulatorStateToBrushConverter.
+    private static IEnumerable<string> ModulatorBrushKeys()
     {
-        // The keys of ModulatorStateToBrushConverter.
-        private static IEnumerable<string> ModulatorBrushKeys()
-        {
-            yield return "IconMutedBrush";
-            yield return "ModulatorBrush";
-            yield return "ModulatorHighlightBrush";
-        }
+        yield return "IconMutedBrush";
+        yield return "ModulatorBrush";
+        yield return "ModulatorHighlightBrush";
+    }
 
-        // The keys of CategoryPalette: Category + kind, and the wheel of the composables.
-        private static IEnumerable<string> CategoryColorKeys()
-        {
-            foreach (var category in Enum.GetValues<TreeCategory>())
-                yield return CategoryPalette.ColorKey(category, 0);
+    // The keys of CategoryPalette: Category + kind, and the wheel of the composables.
+    private static IEnumerable<string> CategoryColorKeys()
+    {
+        foreach (var category in Enum.GetValues<TreeCategory>())
+            yield return CategoryPalette.ColorKey(category, 0);
 
-            for (var depth = 0; depth < CategoryPalette.WheelSize; depth++)
-                yield return CategoryPalette.ColorKey(TreeCategory.Composable, depth);
-        }
+        for (var depth = 0; depth < CategoryPalette.WheelSize; depth++)
+            yield return CategoryPalette.ColorKey(TreeCategory.Composable, depth);
+    }
 
-        [AvaloniaFact]
-        public void Keys_BuiltByCode_ExistInTheTheme()
-        {
-            var application = Application.Current!;
+    [AvaloniaFact]
+    public void Keys_BuiltByCode_ExistInTheTheme()
+    {
+        var application = Application.Current!;
 
-            foreach (var key in ModulatorBrushKeys().Concat(CategoryColorKeys()).Distinct())
-                Assert.True(application.TryGetResource(key, application.ActualThemeVariant, out _), $"The theme has no resource named {key}.");
-        }
+        foreach (var key in ModulatorBrushKeys().Concat(CategoryColorKeys()).Distinct())
+            Assert.True(application.TryGetResource(key, application.ActualThemeVariant, out _), $"The theme has no resource named {key}.");
+    }
 
-        [AvaloniaFact]
-        public void FromApplication_OnTheTheme_FindsTheBackground()
-        {
-            var palette = CategoryPalette.FromApplication();
+    [AvaloniaFact]
+    public void FromApplication_OnTheTheme_FindsTheBackground()
+    {
+        var palette = CategoryPalette.FromApplication();
 
-            Assert.NotNull(palette);
-        }
+        Assert.NotNull(palette);
     }
 }

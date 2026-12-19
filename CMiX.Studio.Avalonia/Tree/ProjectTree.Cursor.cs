@@ -8,138 +8,137 @@ using System.Linq;
 using CMiX.Studio.Avalonia.Tree.Nodes;
 using CommunityToolkit.Mvvm.ComponentModel;
 
-namespace CMiX.Studio.Avalonia.Tree
+namespace CMiX.Studio.Avalonia.Tree;
+
+public sealed partial class ProjectTree
 {
-    public sealed partial class ProjectTree
+    public TreeNode? TargetNode => CursorNode ?? selectedNode;
+
+    // It does not select the chain: no undo step and no wire message.
+    [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(OpenSelectedCommand))]
+    private TreeNode? cursorNode;
+
+    partial void OnCursorNodeChanged(TreeNode? oldValue, TreeNode? newValue)
     {
-        public TreeNode? TargetNode => CursorNode ?? selectedNode;
+        if (oldValue is not null)
+            oldValue.IsCursor = false;
+        if (newValue is not null)
+            newValue.IsCursor = true;
+        TreeNode.ClearCursorBranch(oldValue);
+        TreeNode.MarkCursorBranch(newValue);
+        OnTargetChanged();
+    }
 
-        // It does not select the chain: no undo step and no wire message.
-        [ObservableProperty]
-        [NotifyCanExecuteChangedFor(nameof(OpenSelectedCommand))]
-        private TreeNode? cursorNode;
+    public IReadOnlyList<TreeNode> VisibleNodes() => TreeWalk.VisibleEntries(Roots);
 
-        partial void OnCursorNodeChanged(TreeNode? oldValue, TreeNode? newValue)
+    public void MoveCursor(int entries)
+    {
+        var nodes = VisibleNodes();
+        if (nodes.Count == 0)
+            return;
+
+        var index = CursorNode is null ? -1 : TreeWalk.IndexOf(nodes, CursorNode);
+        var next = index < 0 ? (entries >= 0 ? 0 : nodes.Count - 1) : Math.Clamp(index + entries, 0, nodes.Count - 1);
+        CursorNode = nodes[next];
+    }
+
+    // With no cursor, the cursor goes to the selected node, else to the first root.
+    public void EnsureCursor() => CursorNode ??= SelectedNode ?? Roots.FirstOrDefault();
+
+    public void MoveCursorToFirst()
+    {
+        var nodes = VisibleNodes();
+        if (nodes.Count > 0)
+            CursorNode = nodes[0];
+    }
+
+    public void MoveCursorToLast()
+    {
+        var nodes = VisibleNodes();
+        if (nodes.Count > 0)
+            CursorNode = nodes[^1];
+    }
+
+    public void MoveCursorOut()
+    {
+        if (CursorNode is not { } node)
+            return;
+
+        if (node.IsExpanded && node.Children.Count > 0)
+            node.IsExpanded = false;
+        else if (node.Parent is { } parent && !ReferenceEquals(parent, root))
+            CursorNode = parent;
+    }
+
+    public void MoveCursorIn()
+    {
+        if (CursorNode is not { Children.Count: > 0 } node)
+            return;
+
+        if (!node.IsExpanded)
+            node.IsExpanded = true;
+        else
+            CursorNode = node.Children[0];
+    }
+
+    protected override void OnPropertyChanged(PropertyChangedEventArgs e)
+    {
+        base.OnPropertyChanged(e);
+
+        if (e.PropertyName == nameof(SelectedNode))
         {
-            if (oldValue is not null)
-                oldValue.IsCursor = false;
-            if (newValue is not null)
-                newValue.IsCursor = true;
-            TreeNode.ClearCursorBranch(oldValue);
-            TreeNode.MarkCursorBranch(newValue);
-            OnTargetChanged();
+            ResetSelectedNodes();
+
+            // The target can change also when the cursor does not: the selection goes away with no cursor.
+            var before = CursorNode;
+            CursorNode = selectedNode;
+            if (ReferenceEquals(before, CursorNode))
+                OnTargetChanged();
         }
+    }
 
-        public IReadOnlyList<TreeNode> VisibleNodes() => TreeWalk.VisibleEntries(Roots);
+    private void OnTargetChanged()
+    {
+        OnPropertyChanged(nameof(TargetNode));
+        RefreshCommands();
+    }
 
-        public void MoveCursor(int entries)
+    // Only Tree.Inspect and a middle click set it: a selection never moves the inspector.
+    public TreeNode? InspectedNode
+    {
+        get => inspectedNode;
+        private set
         {
-            var nodes = VisibleNodes();
-            if (nodes.Count == 0)
+            var old = inspectedNode;
+            if (!SetProperty(ref inspectedNode, value))
                 return;
 
-            var index = CursorNode is null ? -1 : TreeWalk.IndexOf(nodes, CursorNode);
-            var next = index < 0 ? (entries >= 0 ? 0 : nodes.Count - 1) : Math.Clamp(index + entries, 0, nodes.Count - 1);
-            CursorNode = nodes[next];
+            if (old is not null)
+                old.IsInspected = false;
+            if (value is not null)
+                value.IsInspected = true;
         }
+    }
 
-        // With no cursor, the cursor goes to the selected node, else to the first root.
-        public void EnsureCursor() => CursorNode ??= SelectedNode ?? Roots.FirstOrDefault();
+    private TreeNode? inspectedNode;
 
-        public void MoveCursorToFirst()
-        {
-            var nodes = VisibleNodes();
-            if (nodes.Count > 0)
-                CursorNode = nodes[0];
-        }
+    public void Inspect(TreeNode? node) => InspectedNode = node;
 
-        public void MoveCursorToLast()
-        {
-            var nodes = VisibleNodes();
-            if (nodes.Count > 0)
-                CursorNode = nodes[^1];
-        }
+    private bool IsTop(TreeNode? node) => node is null || ReferenceEquals(node, root) || ReferenceEquals(node.Parent, root);
 
-        public void MoveCursorOut()
-        {
-            if (CursorNode is not { } node)
-                return;
+    void ITreeNodeOwner.NodeRemoved(TreeNode node)
+    {
+        ForgetSelectedUnder(node);
+        if (inspectedNode is not null && inspectedNode.IsOrIsUnder(node))
+            Inspect(IsTop(node.Parent) ? null : node.Parent);
+        if (CursorNode is not null && CursorNode.IsOrIsUnder(node))
+            CursorNode = selectedNode is not null && !selectedNode.IsOrIsUnder(node) ? selectedNode : null;
 
-            if (node.IsExpanded && node.Children.Count > 0)
-                node.IsExpanded = false;
-            else if (node.Parent is { } parent && !ReferenceEquals(parent, root))
-                CursorNode = parent;
-        }
+        if (selectedNode is null || !selectedNode.IsOrIsUnder(node))
+            return;
 
-        public void MoveCursorIn()
-        {
-            if (CursorNode is not { Children.Count: > 0 } node)
-                return;
-
-            if (!node.IsExpanded)
-                node.IsExpanded = true;
-            else
-                CursorNode = node.Children[0];
-        }
-
-        protected override void OnPropertyChanged(PropertyChangedEventArgs e)
-        {
-            base.OnPropertyChanged(e);
-
-            if (e.PropertyName == nameof(SelectedNode))
-            {
-                ResetSelectedNodes();
-
-                // The target can change also when the cursor does not: the selection goes away with no cursor.
-                var before = CursorNode;
-                CursorNode = selectedNode;
-                if (ReferenceEquals(before, CursorNode))
-                    OnTargetChanged();
-            }
-        }
-
-        private void OnTargetChanged()
-        {
-            OnPropertyChanged(nameof(TargetNode));
-            RefreshCommands();
-        }
-
-        // Only Tree.Inspect and a middle click set it: a selection never moves the inspector.
-        public TreeNode? InspectedNode
-        {
-            get => inspectedNode;
-            private set
-            {
-                var old = inspectedNode;
-                if (!SetProperty(ref inspectedNode, value))
-                    return;
-
-                if (old is not null)
-                    old.IsInspected = false;
-                if (value is not null)
-                    value.IsInspected = true;
-            }
-        }
-
-        private TreeNode? inspectedNode;
-
-        public void Inspect(TreeNode? node) => InspectedNode = node;
-
-        private bool IsTop(TreeNode? node) => node is null || ReferenceEquals(node, root) || ReferenceEquals(node.Parent, root);
-
-        void ITreeNodeOwner.NodeRemoved(TreeNode node)
-        {
-            ForgetSelectedUnder(node);
-            if (inspectedNode is not null && inspectedNode.IsOrIsUnder(node))
-                Inspect(IsTop(node.Parent) ? null : node.Parent);
-            if (CursorNode is not null && CursorNode.IsOrIsUnder(node))
-                CursorNode = selectedNode is not null && !selectedNode.IsOrIsUnder(node) ? selectedNode : null;
-
-            if (selectedNode is null || !selectedNode.IsOrIsUnder(node))
-                return;
-
-            Origin = SelectionOrigin.Program;
-            SetProperty(ref selectedNode, IsTop(node.Parent) ? null : node.Parent, nameof(SelectedNode));
-        }
+        Origin = SelectionOrigin.Program;
+        SetProperty(ref selectedNode, IsTop(node.Parent) ? null : node.Parent, nameof(SelectedNode));
     }
 }

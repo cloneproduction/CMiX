@@ -3,24 +3,23 @@
 
 using System;
 
-namespace CMiX.Core.Networking.Status
+namespace CMiX.Core.Networking.Status;
+
+// The text of a phase. The engine patch reads it through SyncPeer.Status.
+public static class SyncPhaseText
 {
-    // The text of a phase. The engine patch reads it through SyncPeer.Status.
-    public static class SyncPhaseText
+    public static string Of(SyncPhase phase) => phase switch
     {
-        public static string Of(SyncPhase phase) => phase switch
-        {
-            SyncPhase.NotStarted => "Not started",
-            SyncPhase.Connecting => "Connecting",
-            SyncPhase.Reconnecting => "Reconnecting",
-            SyncPhase.Checking => "Checking",
-            SyncPhase.Joining => "Joining",
-            SyncPhase.Pushing => "Pushing",
-            SyncPhase.NotInSync => "Not in sync",
-            SyncPhase.Connected => "Connected",
-            SyncPhase.UpdateNeeded => "Update needed",
-            SyncPhase.OlderStore => "Older data in Redis",
-            _ => throw new ArgumentOutOfRangeException(nameof(phase))
-        };
-    }
+        SyncPhase.NotStarted => "Not started",
+        SyncPhase.Connecting => "Connecting",
+        SyncPhase.Reconnecting => "Reconnecting",
+        SyncPhase.Checking => "Checking",
+        SyncPhase.Joining => "Joining",
+        SyncPhase.Pushing => "Pushing",
+        SyncPhase.NotInSync => "Not in sync",
+        SyncPhase.Connected => "Connected",
+        SyncPhase.UpdateNeeded => "Update needed",
+        SyncPhase.OlderStore => "Older data in Redis",
+        _ => throw new ArgumentOutOfRangeException(nameof(phase))
+    };
 }

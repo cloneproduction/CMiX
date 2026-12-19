@@ -3,13 +3,12 @@
 
 using Avalonia.Controls;
 
-namespace CMiX.Studio.Avalonia.Views
+namespace CMiX.Studio.Avalonia.Views;
+
+public partial class TrackingModulator : UserControl
 {
-    public partial class TrackingModulator : UserControl
+    public TrackingModulator()
     {
-        public TrackingModulator()
-        {
-            InitializeComponent();
-        }
+        InitializeComponent();
     }
 }

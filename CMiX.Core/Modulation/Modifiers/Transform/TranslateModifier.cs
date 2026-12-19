@@ -5,26 +5,25 @@ using CMiX.Core.Entities;
 using CMiX.Core.Factories;
 using CMiX.Core.Rendering.Lights;
 
-namespace CMiX.Core.Modulation.Modifiers
+namespace CMiX.Core.Modulation.Modifiers;
+
+[ModifierPanel(typeof(LightEntity))]
+[ModifierPanel(typeof(Entity))]
+public class TranslateModifier : Modifier, ISpreadableModifier
 {
-    [ModifierPanel(typeof(LightEntity))]
-    [ModifierPanel(typeof(Entity))]
-    public class TranslateModifier : Modifier, ISpreadableModifier
+    public TranslateModifier(PartFactory parts) : base(parts)
     {
-        public TranslateModifier(PartFactory parts) : base(parts)
-        {
-            ModifierModeSelector = parts.Make<ModifierModeSelector>();
-            Modulators.Add(ModifierModeSelector.Bindables);
-            X = parts.Modulatable<float>().Labeled(nameof(X));
-            Y = parts.Modulatable<float>().Labeled(nameof(Y));
-            Z = parts.Modulatable<float>().Labeled(nameof(Z));
-            Bindables = [X, Y, Z];
-        }
-
-        public ModulatableValue<float> X { get; }
-        public ModulatableValue<float> Y { get; }
-        public ModulatableValue<float> Z { get; }
-
-        public ModifierModeSelector ModifierModeSelector { get; set; }
+        ModifierModeSelector = parts.Make<ModifierModeSelector>();
+        Modulators.Add(ModifierModeSelector.Bindables);
+        X = parts.Modulatable<float>().Labeled(nameof(X));
+        Y = parts.Modulatable<float>().Labeled(nameof(Y));
+        Z = parts.Modulatable<float>().Labeled(nameof(Z));
+        Bindables = [X, Y, Z];
     }
+
+    public ModulatableValue<float> X { get; }
+    public ModulatableValue<float> Y { get; }
+    public ModulatableValue<float> Z { get; }
+
+    public ModifierModeSelector ModifierModeSelector { get; set; }
 }

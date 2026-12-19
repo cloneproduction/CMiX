@@ -3,23 +3,22 @@
 
 using System.Collections.Generic;
 
-namespace CMiX.Studio.Avalonia.Settings.Theme
+namespace CMiX.Studio.Avalonia.Settings.Theme;
+
+// The Text part of theme.json. Each value is a color as Avalonia parses it, #RRGGBB or #AARRGGBB.
+public class ThemeTexts
 {
-    // The Text part of theme.json. Each value is a color as Avalonia parses it, #RRGGBB or #AARRGGBB.
-    public class ThemeTexts
-    {
-        public string? Normal { get; set; }
+    public string? Normal { get; set; }
 
-        public string? Quiet { get; set; }
+    public string? Quiet { get; set; }
 
-        public string? Muted { get; set; }
+    public string? Muted { get; set; }
 
-        public string? On { get; set; }
+    public string? On { get; set; }
 
-        public IEnumerable<KeyValuePair<string, string>> Roles() => ThemeRoles.Named(
-            new("Text", Normal),
-            new("TextQuiet", Quiet),
-            new("TextMuted", Muted),
-            new("TextOn", On));
-    }
+    public IEnumerable<KeyValuePair<string, string>> Roles() => ThemeRoles.Named(
+        new("Text", Normal),
+        new("TextQuiet", Quiet),
+        new("TextMuted", Muted),
+        new("TextOn", On));
 }

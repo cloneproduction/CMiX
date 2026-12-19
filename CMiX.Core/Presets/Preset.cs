@@ -3,16 +3,15 @@
 
 using CMiX.Core.Texturing;
 
-namespace CMiX.Core.Presets
+namespace CMiX.Core.Presets;
+
+// A named model that a shader is applied from.
+public sealed record Preset(string Name, IControlModel Model)
 {
-    // A named model that a shader is applied from.
-    public sealed record Preset(string Name, IControlModel Model)
+    // Gives the preset its name and writes the name into the model.
+    public static Preset Named(string name, TextureShaderModel model)
     {
-        // Gives the preset its name and writes the name into the model.
-        public static Preset Named(string name, TextureShaderModel model)
-        {
-            model.PresetName = name;
-            return new Preset(name, model);
-        }
+        model.PresetName = name;
+        return new Preset(name, model);
     }
 }

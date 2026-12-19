@@ -10,51 +10,50 @@ using CMiX.Core.Texturing;
 using CMiX.UI.KeyHints;
 using CMiX.UI.Values;
 
-namespace CMiX.Studio.Avalonia.Views.Compositing
+namespace CMiX.Studio.Avalonia.Views.Compositing;
+
+// The filters, solo, mask and visibility toggles of an item. The DataContext is the item.
+public partial class TogglesComposable : UserControl
 {
-    // The filters, solo, mask and visibility toggles of an item. The DataContext is the item.
-    public partial class TogglesComposable : UserControl
+    public static readonly DirectProperty<TogglesComposable, IComposable?> ComposableProperty =
+        AvaloniaProperty.RegisterDirect<TogglesComposable, IComposable?>(nameof(Composable), toggles => toggles.Composable);
+
+    // The item that has a mask, or null.
+    public IComposable? Composable
     {
-        public static readonly DirectProperty<TogglesComposable, IComposable?> ComposableProperty =
-            AvaloniaProperty.RegisterDirect<TogglesComposable, IComposable?>(nameof(Composable), toggles => toggles.Composable);
+        get => composable;
+        private set => SetAndRaise(ComposableProperty, ref composable, value);
+    }
 
-        // The item that has a mask, or null.
-        public IComposable? Composable
-        {
-            get => composable;
-            private set => SetAndRaise(ComposableProperty, ref composable, value);
-        }
+    public static readonly DirectProperty<TogglesComposable, ITextureModifiable?> TextureModifiableProperty =
+        AvaloniaProperty.RegisterDirect<TogglesComposable, ITextureModifiable?>(nameof(TextureModifiable), toggles => toggles.TextureModifiable);
 
-        public static readonly DirectProperty<TogglesComposable, ITextureModifiable?> TextureModifiableProperty =
-            AvaloniaProperty.RegisterDirect<TogglesComposable, ITextureModifiable?>(nameof(TextureModifiable), toggles => toggles.TextureModifiable);
+    // The item that has filters, or null.
+    public ITextureModifiable? TextureModifiable
+    {
+        get => textureModifiable;
+        private set => SetAndRaise(TextureModifiableProperty, ref textureModifiable, value);
+    }
 
-        // The item that has filters, or null.
-        public ITextureModifiable? TextureModifiable
-        {
-            get => textureModifiable;
-            private set => SetAndRaise(TextureModifiableProperty, ref textureModifiable, value);
-        }
+    // A click switches the toggle. The words are the words of its tooltip.
+    public static readonly IReadOnlyList<KeyHint> FiltersHints = [new KeyHint(ValueKeyHints.Click, "filters")];
 
-        // A click switches the toggle. The words are the words of its tooltip.
-        public static readonly IReadOnlyList<KeyHint> FiltersHints = [new KeyHint(ValueKeyHints.Click, "filters")];
+    public static readonly IReadOnlyList<KeyHint> MaskHints = [new KeyHint(ValueKeyHints.Click, "mask")];
 
-        public static readonly IReadOnlyList<KeyHint> MaskHints = [new KeyHint(ValueKeyHints.Click, "mask")];
+    public static readonly IReadOnlyList<KeyHint> SoloHints = [new KeyHint(ValueKeyHints.Click, "solo")];
 
-        public static readonly IReadOnlyList<KeyHint> SoloHints = [new KeyHint(ValueKeyHints.Click, "solo")];
+    private IComposable? composable;
+    private ITextureModifiable? textureModifiable;
 
-        private IComposable? composable;
-        private ITextureModifiable? textureModifiable;
+    public TogglesComposable()
+    {
+        InitializeComponent();
+    }
 
-        public TogglesComposable()
-        {
-            InitializeComponent();
-        }
-
-        protected override void OnDataContextChanged(EventArgs e)
-        {
-            base.OnDataContextChanged(e);
-            Composable = DataContext as IComposable;
-            TextureModifiable = DataContext as ITextureModifiable;
-        }
+    protected override void OnDataContextChanged(EventArgs e)
+    {
+        base.OnDataContextChanged(e);
+        Composable = DataContext as IComposable;
+        TextureModifiable = DataContext as ITextureModifiable;
     }
 }

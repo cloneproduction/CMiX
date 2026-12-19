@@ -15,110 +15,109 @@ using CMiX.Studio.Avalonia.Tree.Kinds;
 using CMiX.Studio.Avalonia.Tree.Nodes;
 using CMiX.UI.Controls.Pickers;
 
-namespace CMiX.Studio.Avalonia.Tree.Add
+namespace CMiX.Studio.Avalonia.Tree.Add;
+
+public static class AddableTypes
 {
-    public static class AddableTypes
+    private static readonly Dictionary<Type, IReadOnlyList<Type>> cache = [];
+
+    public static IReadOnlyList<Type> ForOwner(Type ownerType) =>
+        Cached(ownerType, () => typeof(ModifierPanelAttribute).Assembly
+            .GetTypes()
+            .Concat(ownerType.Assembly.GetTypes())
+            .Distinct()
+            .Where(IsAddable)
+            .Where(type => type.IsDefined(typeof(ModifierPanelAttribute), true) && ListRules.CanHold(ownerType, type)));
+
+    public static IReadOnlyList<Type> AllModifiers() =>
+        Cached(typeof(ModifierPanelAttribute), () => typeof(ModifierPanelAttribute).Assembly
+            .GetTypes()
+            .Where(IsAddable)
+            .Where(type => type.IsDefined(typeof(ModifierPanelAttribute), true)));
+
+    public static IReadOnlyList<Type> ForInterface(Type interfaceType) =>
+        Cached(interfaceType, () => interfaceType.Assembly
+            .GetTypes()
+            .Where(IsAddable)
+            .Where(interfaceType.IsAssignableFrom));
+
+    // The modulators, the texture filters and the texture sources give one group for each category, in the order of their
+    // category enum. Other types give one group with no header.
+    // The value of an entry is its type. The entries keep the order of the types.
+    public static IReadOnlyList<PickerGroup> GroupsOf(IReadOnlyList<Type> types)
     {
-        private static readonly Dictionary<Type, IReadOnlyList<Type>> cache = [];
-
-        public static IReadOnlyList<Type> ForOwner(Type ownerType) =>
-            Cached(ownerType, () => typeof(ModifierPanelAttribute).Assembly
-                .GetTypes()
-                .Concat(ownerType.Assembly.GetTypes())
-                .Distinct()
-                .Where(IsAddable)
-                .Where(type => type.IsDefined(typeof(ModifierPanelAttribute), true) && ListRules.CanHold(ownerType, type)));
-
-        public static IReadOnlyList<Type> AllModifiers() =>
-            Cached(typeof(ModifierPanelAttribute), () => typeof(ModifierPanelAttribute).Assembly
-                .GetTypes()
-                .Where(IsAddable)
-                .Where(type => type.IsDefined(typeof(ModifierPanelAttribute), true)));
-
-        public static IReadOnlyList<Type> ForInterface(Type interfaceType) =>
-            Cached(interfaceType, () => interfaceType.Assembly
-                .GetTypes()
-                .Where(IsAddable)
-                .Where(interfaceType.IsAssignableFrom));
-
-        // The modulators, the texture filters and the texture sources give one group for each category, in the order of their
-        // category enum. Other types give one group with no header.
-        // The value of an entry is its type. The entries keep the order of the types.
-        public static IReadOnlyList<PickerGroup> GroupsOf(IReadOnlyList<Type> types)
-        {
-            if (types.Count == 0)
-                return [GroupOf(string.Empty, types, null)];
-
-            if (types.All(typeof(IModulator).IsAssignableFrom))
-                return GroupsByCategory(types, ModulatorCategoryAttribute.Of, TreeCategory.Modulator);
-
-            if (types.All(typeof(ITextureFilter).IsAssignableFrom))
-                return GroupsByCategory(types, FilterCategoryAttribute.Of, TreeCategory.Filter);
-
-            if (types.All(typeof(ITextureSource).IsAssignableFrom))
-                return GroupsByCategory(types, SourceCategoryAttribute.Of, TreeCategory.Texture);
-
+        if (types.Count == 0)
             return [GroupOf(string.Empty, types, null)];
-        }
 
-        private static IReadOnlyList<PickerGroup> GroupsByCategory<TCategory>(IEnumerable<Type> types, Func<Type, TCategory> categoryOf, TreeCategory kind)
-            where TCategory : struct, Enum =>
-            types
-                .GroupBy(categoryOf)
-                .OrderBy(group => group.Key)
-                .Select(group => GroupOf(group.Key.ToString(), group, kind))
-                .ToList();
+        if (types.All(typeof(IModulator).IsAssignableFrom))
+            return GroupsByCategory(types, ModulatorCategoryAttribute.Of, TreeCategory.Modulator);
 
-        private static PickerGroup GroupOf(string header, IEnumerable<Type> types, TreeCategory? kind) =>
-            new(header, types.Select(type => new PickerItem(LabelOf(type), type)).ToList(), kind);
+        if (types.All(typeof(ITextureFilter).IsAssignableFrom))
+            return GroupsByCategory(types, FilterCategoryAttribute.Of, TreeCategory.Filter);
 
-        private static readonly string[] Suffixes = ["Modifier", "Modulator"];
+        if (types.All(typeof(ITextureSource).IsAssignableFrom))
+            return GroupsByCategory(types, SourceCategoryAttribute.Of, TreeCategory.Texture);
 
-        // A modifier or a modulator drops the word Modifier or Modulator: TranslateModifier gives Translate.
-        public static string LabelOf(Type type)
+        return [GroupOf(string.Empty, types, null)];
+    }
+
+    private static IReadOnlyList<PickerGroup> GroupsByCategory<TCategory>(IEnumerable<Type> types, Func<Type, TCategory> categoryOf, TreeCategory kind)
+        where TCategory : struct, Enum =>
+        types
+            .GroupBy(categoryOf)
+            .OrderBy(group => group.Key)
+            .Select(group => GroupOf(group.Key.ToString(), group, kind))
+            .ToList();
+
+    private static PickerGroup GroupOf(string header, IEnumerable<Type> types, TreeCategory? kind) =>
+        new(header, types.Select(type => new PickerItem(LabelOf(type), type)).ToList(), kind);
+
+    private static readonly string[] Suffixes = ["Modifier", "Modulator"];
+
+    // A modifier or a modulator drops the word Modifier or Modulator: TranslateModifier gives Translate.
+    public static string LabelOf(Type type)
+    {
+        if (TypeDisplayName.LabelOf(type) is { } label)
+            return label;
+
+        if (!IsModifierOrModulator(type))
+            return TypeDisplayName.Of(type);
+
+        var name = type.Name;
+        foreach (var suffix in Suffixes)
         {
-            if (TypeDisplayName.LabelOf(type) is { } label)
-                return label;
-
-            if (!IsModifierOrModulator(type))
-                return TypeDisplayName.Of(type);
-
-            var name = type.Name;
-            foreach (var suffix in Suffixes)
+            if (name.Length > suffix.Length && name.EndsWith(suffix, StringComparison.Ordinal))
             {
-                if (name.Length > suffix.Length && name.EndsWith(suffix, StringComparison.Ordinal))
-                {
-                    name = name[..^suffix.Length];
-                    break;
-                }
+                name = name[..^suffix.Length];
+                break;
             }
-
-            return TypeDisplayName.PascalCaseToDisplay(name);
         }
 
-        public static AddEntry ContentEntryOf(Type type)
+        return TypeDisplayName.PascalCaseToDisplay(name);
+    }
+
+    public static AddEntry ContentEntryOf(Type type)
+    {
+        var kind = TreeKinds.OfContent(type);
+        return new AddEntry(kind.AddId, kind.Label);
+    }
+
+    private static bool IsModifierOrModulator(Type type) =>
+        typeof(IModifier).IsAssignableFrom(type)
+        || typeof(IModulator).IsAssignableFrom(type)
+        || type.IsDefined(typeof(ModifierPanelAttribute), true);
+
+    private static bool IsAddable(Type type) =>
+        !type.IsAbstract && !type.IsInterface && type.GetCustomAttribute<HiddenInMenuAttribute>() is null;
+
+    private static IReadOnlyList<Type> Cached(Type key, Func<IEnumerable<Type>> discover)
+    {
+        lock (cache)
         {
-            var kind = TreeKinds.OfContent(type);
-            return new AddEntry(kind.AddId, kind.Label);
-        }
+            if (!cache.TryGetValue(key, out var types))
+                cache[key] = types = discover().OrderBy(LabelOf).ToList();
 
-        private static bool IsModifierOrModulator(Type type) =>
-            typeof(IModifier).IsAssignableFrom(type)
-            || typeof(IModulator).IsAssignableFrom(type)
-            || type.IsDefined(typeof(ModifierPanelAttribute), true);
-
-        private static bool IsAddable(Type type) =>
-            !type.IsAbstract && !type.IsInterface && type.GetCustomAttribute<HiddenInMenuAttribute>() is null;
-
-        private static IReadOnlyList<Type> Cached(Type key, Func<IEnumerable<Type>> discover)
-        {
-            lock (cache)
-            {
-                if (!cache.TryGetValue(key, out var types))
-                    cache[key] = types = discover().OrderBy(LabelOf).ToList();
-
-                return types;
-            }
+            return types;
         }
     }
 }

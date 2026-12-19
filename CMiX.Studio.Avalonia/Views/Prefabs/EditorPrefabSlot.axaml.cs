@@ -6,32 +6,31 @@ using Avalonia.Controls;
 using Avalonia.Media;
 using CMiX.UI.VisualTree;
 
-namespace CMiX.Studio.Avalonia.Views.Prefabs
+namespace CMiX.Studio.Avalonia.Views.Prefabs;
+
+// The slot list of a manager and the editor of its selected item. The DataContext is the manager.
+public partial class EditorPrefabSlot : ListPrefab
 {
-    // The slot list of a manager and the editor of its selected item. The DataContext is the manager.
-    public partial class EditorPrefabSlot : ListPrefab
+    public EditorPrefabSlot()
     {
-        public EditorPrefabSlot()
-        {
-            InitializeComponent();
-        }
+        InitializeComponent();
+    }
 
-        public static readonly StyledProperty<IBrush?> ItemIconBrushProperty =
-            AvaloniaProperty.Register<EditorPrefabSlot, IBrush?>(nameof(ItemIconBrush));
+    public static readonly StyledProperty<IBrush?> ItemIconBrushProperty =
+        AvaloniaProperty.Register<EditorPrefabSlot, IBrush?>(nameof(ItemIconBrush));
 
-        // The colour of the icon of each entry, for the ListBoxCMiX. Null keeps the grey icon.
-        public IBrush? ItemIconBrush
-        {
-            get => GetValue(ItemIconBrushProperty);
-            set => SetValue(ItemIconBrushProperty, value);
-        }
+    // The colour of the icon of each entry, for the ListBoxCMiX. Null keeps the grey icon.
+    public IBrush? ItemIconBrush
+    {
+        get => GetValue(ItemIconBrushProperty);
+        set => SetValue(ItemIconBrushProperty, value);
+    }
 
-        public static readonly StyledProperty<Control?> EditingPanelProperty =
-            LogicalPanelContent.Register<EditorPrefabSlot>(nameof(EditingPanel));
-        public Control? EditingPanel
-        {
-            get => GetValue(EditingPanelProperty);
-            set => SetValue(EditingPanelProperty, value);
-        }
+    public static readonly StyledProperty<Control?> EditingPanelProperty =
+        LogicalPanelContent.Register<EditorPrefabSlot>(nameof(EditingPanel));
+    public Control? EditingPanel
+    {
+        get => GetValue(EditingPanelProperty);
+        set => SetValue(EditingPanelProperty, value);
     }
 }

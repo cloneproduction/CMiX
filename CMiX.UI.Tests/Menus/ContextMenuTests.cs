@@ -16,215 +16,214 @@ using CMiX.UI.Tests.Support;
 using CommunityToolkit.Mvvm.Input;
 using Xunit;
 
-namespace CMiX.UI.Tests.Menus
+namespace CMiX.UI.Tests.Menus;
+
+// The Reset menu of a value editor: it opens on a context request, but never in edit mode or for a request
+// from a popup below the editor, and it closes when the pointer goes far from it and from its owner.
+public class ContextMenuTests
 {
-    // The Reset menu of a value editor: it opens on a context request, but never in edit mode or for a request
-    // from a popup below the editor, and it closes when the pointer goes far from it and from its owner.
-    public class ContextMenuTests
+    // The Reset menu opens on a context request, but never in edit mode or for a request from a popup below the editor.
+    // The headless mouse raises a context request only in edit mode. So the normal case and the popup case raise it by hand.
+
+    // Presses and releases the right button on the center of the control. Returns how many context requests it raised.
+    private static int RightClick(Window window, Control control)
     {
-        // The Reset menu opens on a context request, but never in edit mode or for a request from a popup below the editor.
-        // The headless mouse raises a context request only in edit mode. So the normal case and the popup case raise it by hand.
+        var requests = 0;
+        control.AddHandler(Control.ContextRequestedEvent, (_, _) => requests++, RoutingStrategies.Tunnel | RoutingStrategies.Bubble, handledEventsToo: true);
 
-        // Presses and releases the right button on the center of the control. Returns how many context requests it raised.
-        private static int RightClick(Window window, Control control)
-        {
-            var requests = 0;
-            control.AddHandler(Control.ContextRequestedEvent, (_, _) => requests++, RoutingStrategies.Tunnel | RoutingStrategies.Bubble, handledEventsToo: true);
+        var center = control.TranslatePoint(new Point(control.Bounds.Width / 2, control.Bounds.Height / 2), window)!.Value;
+        PointerInput.Click(window, center, MouseButton.Right);
+        return requests;
+    }
 
-            var center = control.TranslatePoint(new Point(control.Bounds.Width / 2, control.Bounds.Height / 2), window)!.Value;
-            PointerInput.Click(window, center, MouseButton.Right);
-            return requests;
-        }
+    private static SliderCMiX NewSlider() =>
+        new() { Width = 200, Height = 30, ResetCommand = new RelayCommand(() => { }) };
 
-        private static SliderCMiX NewSlider() =>
-            new() { Width = 200, Height = 30, ResetCommand = new RelayCommand(() => { }) };
+    private static DragValue NewDragValue() =>
+        new() { Width = 200, Height = 30, ResetCommand = new RelayCommand(() => { }) };
 
-        private static DragValue NewDragValue() =>
-            new() { Width = 200, Height = 30, ResetCommand = new RelayCommand(() => { }) };
+    [AvaloniaFact]
+    public void Slider_ContextRequest_OpensTheMenu()
+    {
+        var slider = NewSlider();
+        TestWindow.Show(slider, 300, 200);
 
-        [AvaloniaFact]
-        public void Slider_ContextRequest_OpensTheMenu()
-        {
-            var slider = NewSlider();
-            TestWindow.Show(slider, 300, 200);
+        ContextMenuInput.Request(slider);
 
-            ContextMenuInput.Request(slider);
+        Assert.True(slider.ContextMenu!.IsOpen);
+    }
 
-            Assert.True(slider.ContextMenu!.IsOpen);
-        }
+    [AvaloniaFact]
+    public void Slider_RightClickInEditMode_EndsTheEditAndKeepsTheMenuClosed()
+    {
+        var slider = NewSlider();
+        var window = TestWindow.ShowWithoutClips(slider, 300, 200);
+        slider.IsEditing = true;
 
-        [AvaloniaFact]
-        public void Slider_RightClickInEditMode_EndsTheEditAndKeepsTheMenuClosed()
-        {
-            var slider = NewSlider();
-            var window = TestWindow.ShowWithoutClips(slider, 300, 200);
-            slider.IsEditing = true;
+        var requests = RightClick(window, slider);
 
-            var requests = RightClick(window, slider);
+        Assert.Equal(0, requests);
+        Assert.False(slider.IsEditing);
+        Assert.Null(slider.ContextMenu);
+    }
 
-            Assert.Equal(0, requests);
-            Assert.False(slider.IsEditing);
-            Assert.Null(slider.ContextMenu);
-        }
+    [AvaloniaFact]
+    public void Slider_ContextRequestWhileEditing_OpensNoMenu()
+    {
+        var slider = NewSlider();
+        TestWindow.Show(slider, 300, 200);
+        slider.IsEditing = true;
 
-        [AvaloniaFact]
-        public void Slider_ContextRequestWhileEditing_OpensNoMenu()
-        {
-            var slider = NewSlider();
-            TestWindow.Show(slider, 300, 200);
-            slider.IsEditing = true;
+        ContextMenuInput.Request(slider);
 
-            ContextMenuInput.Request(slider);
+        Assert.Null(slider.ContextMenu);
+    }
 
-            Assert.Null(slider.ContextMenu);
-        }
+    [AvaloniaFact]
+    public void Slider_ContextRequestAfterTheEditModeClick_OpensTheMenu()
+    {
+        var slider = NewSlider();
+        var window = TestWindow.Show(slider, 300, 200);
+        slider.IsEditing = true;
+        RightClick(window, slider);
 
-        [AvaloniaFact]
-        public void Slider_ContextRequestAfterTheEditModeClick_OpensTheMenu()
-        {
-            var slider = NewSlider();
-            var window = TestWindow.Show(slider, 300, 200);
-            slider.IsEditing = true;
-            RightClick(window, slider);
+        ContextMenuInput.Request(slider);
 
-            ContextMenuInput.Request(slider);
+        Assert.True(slider.ContextMenu!.IsOpen);
+    }
 
-            Assert.True(slider.ContextMenu!.IsOpen);
-        }
+    [AvaloniaFact]
+    public void DragValue_ContextRequest_OpensTheMenu()
+    {
+        var drag = NewDragValue();
+        TestWindow.Show(drag, 300, 200);
 
-        [AvaloniaFact]
-        public void DragValue_ContextRequest_OpensTheMenu()
-        {
-            var drag = NewDragValue();
-            TestWindow.Show(drag, 300, 200);
+        ContextMenuInput.Request(drag);
 
-            ContextMenuInput.Request(drag);
+        Assert.True(drag.ContextMenu!.IsOpen);
+    }
 
-            Assert.True(drag.ContextMenu!.IsOpen);
-        }
+    [AvaloniaFact]
+    public void DragValue_ContextRequestWhileEditing_OpensNoMenu()
+    {
+        var drag = NewDragValue();
+        TestWindow.Show(drag, 300, 200);
+        drag.IsEditing = true;
 
-        [AvaloniaFact]
-        public void DragValue_ContextRequestWhileEditing_OpensNoMenu()
-        {
-            var drag = NewDragValue();
-            TestWindow.Show(drag, 300, 200);
-            drag.IsEditing = true;
+        ContextMenuInput.Request(drag);
 
-            ContextMenuInput.Request(drag);
+        Assert.Null(drag.ContextMenu);
+    }
 
-            Assert.Null(drag.ContextMenu);
-        }
+    private static (SelectorColor Selector, Popup Popup) ShowSelectorColorWithOpenPopup()
+    {
+        var color = new StringValue();
+        var selector = new SelectorColor { DataContext = color, Width = 200, Height = 40 };
+        TestWindow.Show(selector, 300, 200);
 
-        private static (SelectorColor Selector, Popup Popup) ShowSelectorColorWithOpenPopup()
-        {
-            var color = new StringValue();
-            var selector = new SelectorColor { DataContext = color, Width = 200, Height = 40 };
-            TestWindow.Show(selector, 300, 200);
+        selector.FindControl<ToggleButton>("popupToggle")!.IsChecked = true;
+        Dispatcher.UIThread.RunJobs();
+        var popup = selector.FindControl<ToggleButton>("popupToggle")!.GetLogicalDescendants().OfType<Popup>().Single();
+        Assert.True(popup.IsOpen);
+        return (selector, popup);
+    }
 
-            selector.FindControl<ToggleButton>("popupToggle")!.IsChecked = true;
-            Dispatcher.UIThread.RunJobs();
-            var popup = selector.FindControl<ToggleButton>("popupToggle")!.GetLogicalDescendants().OfType<Popup>().Single();
-            Assert.True(popup.IsOpen);
-            return (selector, popup);
-        }
+    [AvaloniaFact]
+    public void SelectorColor_ContextRequestOnTheSwatch_OpensTheResetMenu()
+    {
+        var (selector, _) = ShowSelectorColorWithOpenPopup();
 
-        [AvaloniaFact]
-        public void SelectorColor_ContextRequestOnTheSwatch_OpensTheResetMenu()
-        {
-            var (selector, _) = ShowSelectorColorWithOpenPopup();
+        ContextMenuInput.Request(selector.FindControl<ToggleButton>("popupToggle")!);
 
-            ContextMenuInput.Request(selector.FindControl<ToggleButton>("popupToggle")!);
+        Assert.True(selector.ContextMenu!.IsOpen);
+    }
 
-            Assert.True(selector.ContextMenu!.IsOpen);
-        }
+    [AvaloniaFact]
+    public void SelectorColor_ContextRequestInsideThePopup_OpensNoMenu()
+    {
+        var (selector, popup) = ShowSelectorColorWithOpenPopup();
+        var insidePopup = popup.Child!.GetVisualDescendants().OfType<SliderCMiX>().First();
 
-        [AvaloniaFact]
-        public void SelectorColor_ContextRequestInsideThePopup_OpensNoMenu()
-        {
-            var (selector, popup) = ShowSelectorColorWithOpenPopup();
-            var insidePopup = popup.Child!.GetVisualDescendants().OfType<SliderCMiX>().First();
+        ContextMenuInput.Request(insidePopup);
 
-            ContextMenuInput.Request(insidePopup);
+        Assert.Null(selector.ContextMenu);
+    }
 
-            Assert.Null(selector.ContextMenu);
-        }
+    // A context menu with the default theme, such as the Reset menu of a value editor, closes when the pointer
+    // goes far from it and from the control that owns it.
 
-        // A context menu with the default theme, such as the Reset menu of a value editor, closes when the pointer
-        // goes far from it and from the control that owns it.
+    private static DragValue NewDragValueAtTheTop(double width) => new()
+    {
+        Width = width,
+        Height = 30,
+        HorizontalAlignment = HorizontalAlignment.Left,
+        VerticalAlignment = VerticalAlignment.Top,
+        ResetCommand = new RelayCommand(() => { }),
+    };
 
-        private static DragValue NewDragValueAtTheTop(double width) => new()
-        {
-            Width = width,
-            Height = 30,
-            HorizontalAlignment = HorizontalAlignment.Left,
-            VerticalAlignment = VerticalAlignment.Top,
-            ResetCommand = new RelayCommand(() => { }),
-        };
+    [AvaloniaFact]
+    public void PointerAway_FromTheResetMenuOfADragValue_ClosesTheMenu()
+    {
+        var drag = NewDragValueAtTheTop(200);
+        var window = TestWindow.Show(drag, 800, 500);
+        ContextMenuInput.Request(drag);
+        Assert.True(drag.ContextMenu!.IsOpen);
 
-        [AvaloniaFact]
-        public void PointerAway_FromTheResetMenuOfADragValue_ClosesTheMenu()
-        {
-            var drag = NewDragValueAtTheTop(200);
-            var window = TestWindow.Show(drag, 800, 500);
-            ContextMenuInput.Request(drag);
-            Assert.True(drag.ContextMenu!.IsOpen);
+        PointerInput.Move(window, new Point(790, 490));
 
-            PointerInput.Move(window, new Point(790, 490));
+        Assert.False(drag.ContextMenu.IsOpen);
+    }
 
-            Assert.False(drag.ContextMenu.IsOpen);
-        }
+    [AvaloniaFact]
+    public void PointerAway_FromAMenuWrittenInXaml_ClosesTheMenu()
+    {
+        var selector = new SelectorColor { DataContext = new StringValue(), Width = 200, Height = 40, HorizontalAlignment = HorizontalAlignment.Left, VerticalAlignment = VerticalAlignment.Top };
+        var window = TestWindow.Show(selector, 800, 500);
+        ContextMenuInput.Request(selector.FindControl<Control>("popupToggle")!);
+        Assert.True(selector.ContextMenu!.IsOpen);
 
-        [AvaloniaFact]
-        public void PointerAway_FromAMenuWrittenInXaml_ClosesTheMenu()
-        {
-            var selector = new SelectorColor { DataContext = new StringValue(), Width = 200, Height = 40, HorizontalAlignment = HorizontalAlignment.Left, VerticalAlignment = VerticalAlignment.Top };
-            var window = TestWindow.Show(selector, 800, 500);
-            ContextMenuInput.Request(selector.FindControl<Control>("popupToggle")!);
-            Assert.True(selector.ContextMenu!.IsOpen);
+        PointerInput.Move(window, new Point(790, 490));
 
-            PointerInput.Move(window, new Point(790, 490));
+        Assert.False(selector.ContextMenu.IsOpen);
+    }
 
-            Assert.False(selector.ContextMenu.IsOpen);
-        }
+    [AvaloniaFact]
+    public void PointerAway_OnTheFarEndOfAWideOwner_KeepsTheMenuOpen()
+    {
+        var drag = NewDragValueAtTheTop(700);
+        var window = TestWindow.Show(drag, 800, 500);
+        ContextMenuInput.Request(drag);
+        Assert.True(drag.ContextMenu!.IsOpen);
 
-        [AvaloniaFact]
-        public void PointerAway_OnTheFarEndOfAWideOwner_KeepsTheMenuOpen()
-        {
-            var drag = NewDragValueAtTheTop(700);
-            var window = TestWindow.Show(drag, 800, 500);
-            ContextMenuInput.Request(drag);
-            Assert.True(drag.ContextMenu!.IsOpen);
+        PointerInput.Move(window, new Point(690, 15));
 
-            PointerInput.Move(window, new Point(690, 15));
+        Assert.True(drag.ContextMenu.IsOpen);
+    }
 
-            Assert.True(drag.ContextMenu.IsOpen);
-        }
+    [AvaloniaFact]
+    public void PointerAway_ABiggerDistance_KeepsTheMenuOpenFartherAway()
+    {
+        var drag = NewDragValueAtTheTop(200);
+        var window = TestWindow.Show(drag, 800, 500);
+        ContextMenuInput.Request(drag);
+        PopupClose.SetPointerAwayDistance(drag.ContextMenu!, 2000);
 
-        [AvaloniaFact]
-        public void PointerAway_ABiggerDistance_KeepsTheMenuOpenFartherAway()
-        {
-            var drag = NewDragValueAtTheTop(200);
-            var window = TestWindow.Show(drag, 800, 500);
-            ContextMenuInput.Request(drag);
-            PopupClose.SetPointerAwayDistance(drag.ContextMenu!, 2000);
+        PointerInput.Move(window, new Point(790, 490));
 
-            PointerInput.Move(window, new Point(790, 490));
+        Assert.True(drag.ContextMenu.IsOpen);
+    }
 
-            Assert.True(drag.ContextMenu.IsOpen);
-        }
+    [AvaloniaFact]
+    public void PointerAway_WithTheRuleSwitchedOff_KeepsTheMenuOpen()
+    {
+        var drag = NewDragValueAtTheTop(200);
+        var window = TestWindow.Show(drag, 800, 500);
+        ContextMenuInput.Request(drag);
+        PopupClose.SetClosesOnPointerAway(drag.ContextMenu!, false);
+        Assert.True(drag.ContextMenu.IsOpen);
 
-        [AvaloniaFact]
-        public void PointerAway_WithTheRuleSwitchedOff_KeepsTheMenuOpen()
-        {
-            var drag = NewDragValueAtTheTop(200);
-            var window = TestWindow.Show(drag, 800, 500);
-            ContextMenuInput.Request(drag);
-            PopupClose.SetClosesOnPointerAway(drag.ContextMenu!, false);
-            Assert.True(drag.ContextMenu.IsOpen);
+        PointerInput.Move(window, new Point(790, 490));
 
-            PointerInput.Move(window, new Point(790, 490));
-
-            Assert.True(drag.ContextMenu.IsOpen);
-        }
+        Assert.True(drag.ContextMenu.IsOpen);
     }
 }

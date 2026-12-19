@@ -3,8 +3,7 @@
 
 using CMiX.Core.BaseControls;
 
-namespace CMiX.Core.Networking.Messages
-{
-    // Gives a new sync for one value. For the controls that build their values by hand.
-    public delegate IValueSync ValueSyncFactory();
-}
+namespace CMiX.Core.Networking.Messages;
+
+// Gives a new sync for one value. For the controls that build their values by hand.
+public delegate IValueSync ValueSyncFactory();

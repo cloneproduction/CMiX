@@ -8,22 +8,21 @@ using CMiX.Core.Tests.Support;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 
-namespace CMiX.Core.Tests.Modulation.Modulators.Timed
-{
-    public class ITimedModulatorTests
-    {
-        [Theory]
-        [InlineData(typeof(CurveModulator))]
-        [InlineData(typeof(LFOModulator))]
-        [InlineData(typeof(RandomModulator))]
-        [InlineData(typeof(StepModulator))]
-        public void Timing_OfATimedModulator_IsTheTimingPartOfTheModulator(Type type)
-        {
-            var modulator = TestServiceProviderFactory.Create().GetRequiredService<ControlFactory>().Create(type);
+namespace CMiX.Core.Tests.Modulation.Modulators.Timed;
 
-            var timed = Assert.IsAssignableFrom<ITimedModulator>(modulator);
-            Assert.NotNull(timed.Timing);
-            Assert.Same(type.GetProperty(nameof(ITimedModulator.Timing))!.GetValue(modulator), timed.Timing);
-        }
+public class ITimedModulatorTests
+{
+    [Theory]
+    [InlineData(typeof(CurveModulator))]
+    [InlineData(typeof(LFOModulator))]
+    [InlineData(typeof(RandomModulator))]
+    [InlineData(typeof(StepModulator))]
+    public void Timing_OfATimedModulator_IsTheTimingPartOfTheModulator(Type type)
+    {
+        var modulator = TestServiceProviderFactory.Create().GetRequiredService<ControlFactory>().Create(type);
+
+        var timed = Assert.IsAssignableFrom<ITimedModulator>(modulator);
+        Assert.NotNull(timed.Timing);
+        Assert.Same(type.GetProperty(nameof(ITimedModulator.Timing))!.GetValue(modulator), timed.Timing);
     }
 }

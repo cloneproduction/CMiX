@@ -10,47 +10,46 @@ using CMiX.Core.Tests.Support;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 
-namespace CMiX.Core.Tests.Factories
+namespace CMiX.Core.Tests.Factories;
+
+public class ItemIdsTests
 {
-    public class ItemIdsTests
+    private static PrefabManager DiffuseListOf(Entity entity) => entity.Texture.DiffuseTexture.TextureManager;
+
+    [Fact]
+    public void Assign_AListInAPart_GivesItTheItemAsOwner()
     {
-        private static PrefabManager DiffuseListOf(Entity entity) => entity.Texture.DiffuseTexture.TextureManager;
+        var factory = TestServiceProviderFactory.Create().GetRequiredService<ControlFactory>();
 
-        [Fact]
-        public void Assign_AListInAPart_GivesItTheItemAsOwner()
-        {
-            var factory = TestServiceProviderFactory.Create().GetRequiredService<ControlFactory>();
+        var entity = (Entity)factory.Create(typeof(Entity));
 
-            var entity = (Entity)factory.Create(typeof(Entity));
+        Assert.Same(entity, DiffuseListOf(entity).Collection.Owner);
+    }
 
-            Assert.Same(entity, DiffuseListOf(entity).Collection.Owner);
-        }
+    [Fact]
+    public void Assign_ADuplicate_GivesItsListsTheCopyAsOwner()
+    {
+        var factory = TestServiceProviderFactory.Create().GetRequiredService<ControlFactory>();
+        var entities = ((Layer)factory.Create(typeof(Layer))).ModelEntityManager;
+        entities.AddItem(typeof(Entity));
+        var source = (Entity)entities.SelectedItem;
 
-        [Fact]
-        public void Assign_ADuplicate_GivesItsListsTheCopyAsOwner()
-        {
-            var factory = TestServiceProviderFactory.Create().GetRequiredService<ControlFactory>();
-            var entities = ((Layer)factory.Create(typeof(Layer))).ModelEntityManager;
-            entities.AddItem(typeof(Entity));
-            var source = (Entity)entities.SelectedItem;
+        var copy = (Entity)entities.DuplicateItem(source);
 
-            var copy = (Entity)entities.DuplicateItem(source);
+        Assert.Same(copy, DiffuseListOf(copy).Collection.Owner);
+        Assert.Same(source, DiffuseListOf(source).Collection.Owner);
+    }
 
-            Assert.Same(copy, DiffuseListOf(copy).Collection.Owner);
-            Assert.Same(source, DiffuseListOf(source).Collection.Owner);
-        }
+    [Fact]
+    public void Assign_EveryItemKind_LeavesNoTextureListWithoutAnOwner()
+    {
+        var provider = TestServiceProviderFactory.Create();
+        ProjectWithEveryItem.Fill(provider.GetRequiredService<Project>());
+        var repository = provider.GetRequiredService<ControlRepository>();
 
-        [Fact]
-        public void Assign_EveryItemKind_LeavesNoTextureListWithoutAnOwner()
-        {
-            var provider = TestServiceProviderFactory.Create();
-            ProjectWithEveryItem.Fill(provider.GetRequiredService<Project>());
-            var repository = provider.GetRequiredService<ControlRepository>();
+        var lists = repository.Textures.SelectMany(repository.GetCollectionManagers).Distinct().ToList();
 
-            var lists = repository.Textures.SelectMany(repository.GetCollectionManagers).Distinct().ToList();
-
-            Assert.True(lists.Count > 10, $"Only {lists.Count} texture lists were found.");
-            Assert.DoesNotContain(lists, list => list.Owner is null);
-        }
+        Assert.True(lists.Count > 10, $"Only {lists.Count} texture lists were found.");
+        Assert.DoesNotContain(lists, list => list.Owner is null);
     }
 }

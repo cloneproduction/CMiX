@@ -4,12 +4,11 @@
 using CMiX.Core.Prefabs.Managers;
 using CMiX.Core.Transformation;
 
-namespace CMiX.Core.Texturing
+namespace CMiX.Core.Texturing;
+
+public interface ITexture
 {
-    public interface ITexture
-    {
-        PrefabManager TextureManager { get; set; }
-        Transform2D Transform2D { get; set; }
-        SamplerState SamplerState { get; set; }
-    }
+    PrefabManager TextureManager { get; set; }
+    Transform2D Transform2D { get; set; }
+    SamplerState SamplerState { get; set; }
 }

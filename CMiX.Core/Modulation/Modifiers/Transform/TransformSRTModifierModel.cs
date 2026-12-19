@@ -6,24 +6,23 @@ using CMiX.Core.Modulation;
 using CMiX.Core.Prefabs;
 using CMiX.Core.Prefabs.Managers;
 
-namespace CMiX.Core.Modulation.Modifiers
+namespace CMiX.Core.Modulation.Modifiers;
+
+public record TransformSRTModifierModel : ItemModel
 {
-    public record TransformSRTModifierModel : ItemModel
-    {
-        public bool IsExpanded { get; set; } = true;
-        public ModulatableValueModel<float> TranslateX { get; set; } = ModulatableValueModel<float>.Of(0f);
-        public ModulatableValueModel<float> TranslateY { get; set; } = ModulatableValueModel<float>.Of(0f);
-        public ModulatableValueModel<float> TranslateZ { get; set; } = ModulatableValueModel<float>.Of(0f);
-        public ModulatableValueModel<float> ScaleX { get; set; } = ModulatableValueModel<float>.Of(1f);
-        public ModulatableValueModel<float> ScaleY { get; set; } = ModulatableValueModel<float>.Of(1f);
-        public ModulatableValueModel<float> ScaleZ { get; set; } = ModulatableValueModel<float>.Of(1f);
-        public ModulatableValueModel<float> ScaleUniform { get; set; } = ModulatableValueModel<float>.Of(1f);
-        public ModulatableValueModel<float> RotationX { get; set; } = ModulatableValueModel<float>.Of(0f);
-        public ModulatableValueModel<float> RotationY { get; set; } = ModulatableValueModel<float>.Of(0f);
-        public ModulatableValueModel<float> RotationZ { get; set; } = ModulatableValueModel<float>.Of(0f);
-        public PrefabManagerModel ModulatorManager { get; set; } = new();
-        public ModifierModeSelectorModel ModifierModeSelector { get; set; } = new(ModifierMode.PerInstance, 1);
-        public DirectionXYZModel DirectionXYZ { get; set; } = new(false, false, false);
-        public GenericValueModel<ModifierMode> Mode { get; set; } = new(ModifierMode.ToSpread);
-    }
+    public bool IsExpanded { get; set; } = true;
+    public ModulatableValueModel<float> TranslateX { get; set; } = ModulatableValueModel<float>.Of(0f);
+    public ModulatableValueModel<float> TranslateY { get; set; } = ModulatableValueModel<float>.Of(0f);
+    public ModulatableValueModel<float> TranslateZ { get; set; } = ModulatableValueModel<float>.Of(0f);
+    public ModulatableValueModel<float> ScaleX { get; set; } = ModulatableValueModel<float>.Of(1f);
+    public ModulatableValueModel<float> ScaleY { get; set; } = ModulatableValueModel<float>.Of(1f);
+    public ModulatableValueModel<float> ScaleZ { get; set; } = ModulatableValueModel<float>.Of(1f);
+    public ModulatableValueModel<float> ScaleUniform { get; set; } = ModulatableValueModel<float>.Of(1f);
+    public ModulatableValueModel<float> RotationX { get; set; } = ModulatableValueModel<float>.Of(0f);
+    public ModulatableValueModel<float> RotationY { get; set; } = ModulatableValueModel<float>.Of(0f);
+    public ModulatableValueModel<float> RotationZ { get; set; } = ModulatableValueModel<float>.Of(0f);
+    public PrefabManagerModel ModulatorManager { get; set; } = new();
+    public ModifierModeSelectorModel ModifierModeSelector { get; set; } = new(ModifierMode.PerInstance, 1);
+    public DirectionXYZModel DirectionXYZ { get; set; } = new(false, false, false);
+    public GenericValueModel<ModifierMode> Mode { get; set; } = new(ModifierMode.ToSpread);
 }

@@ -10,38 +10,37 @@ using CMiX.Studio.Avalonia.Views.Windows;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 
-namespace CMiX.Studio.Avalonia.Tests.Views.Windows
+namespace CMiX.Studio.Avalonia.Tests.Views.Windows;
+
+// The behaviors and the menus of the views find the context through the window, not through its view model.
+public class WindowContextTests : IDisposable
 {
-    // The behaviors and the menus of the views find the context through the window, not through its view model.
-    public class WindowContextTests : IDisposable
+    private readonly TestWindows windows = new();
+
+    public void Dispose() => windows.Dispose();
+
+    [AvaloniaFact]
+    public void Of_AControlInTheMainWindow_GivesTheContextOfTheContainer()
     {
-        private readonly TestWindows windows = new();
+        var (provider, window, _) = windows.ShowMainWindow();
+        var control = window.GetVisualDescendants().OfType<Control>().Last();
 
-        public void Dispose() => windows.Dispose();
+        Assert.Same(provider.GetRequiredService<WindowContext>(), WindowContext.Of(control));
+    }
 
-        [AvaloniaFact]
-        public void Of_AControlInTheMainWindow_GivesTheContextOfTheContainer()
-        {
-            var (provider, window, _) = windows.ShowMainWindow();
-            var control = window.GetVisualDescendants().OfType<Control>().Last();
+    [AvaloniaFact]
+    public void Of_AControlInAWindowWithoutContext_GivesNull()
+    {
+        var control = new Border();
+        windows.Add(new Window { Content = control }).Show();
+        Dispatcher.UIThread.RunJobs();
 
-            Assert.Same(provider.GetRequiredService<WindowContext>(), WindowContext.Of(control));
-        }
+        Assert.Null(WindowContext.Of(control));
+    }
 
-        [AvaloniaFact]
-        public void Of_AControlInAWindowWithoutContext_GivesNull()
-        {
-            var control = new Border();
-            windows.Add(new Window { Content = control }).Show();
-            Dispatcher.UIThread.RunJobs();
-
-            Assert.Null(WindowContext.Of(control));
-        }
-
-        [AvaloniaFact]
-        public void Of_AControlOutsideAWindow_GivesNull()
-        {
-            Assert.Null(WindowContext.Of(new Border()));
-        }
+    [AvaloniaFact]
+    public void Of_AControlOutsideAWindow_GivesNull()
+    {
+        Assert.Null(WindowContext.Of(new Border()));
     }
 }

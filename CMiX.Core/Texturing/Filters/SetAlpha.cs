@@ -8,37 +8,36 @@ using CMiX.Core.Prefabs.Managers;
 using CMiX.Shaders;
 using CommunityToolkit.Mvvm.ComponentModel;
 
-namespace CMiX.Core.Texturing.Filters
+namespace CMiX.Core.Texturing.Filters;
+
+[FilterCategory(FilterCategory.Color)]
+public partial class SetAlpha : TextureFilterBase
 {
-    [FilterCategory(FilterCategory.Color)]
-    public partial class SetAlpha : TextureFilterBase
+    public SetAlpha(PartFactory parts) : base(parts)
     {
-        public SetAlpha(PartFactory parts) : base(parts)
-        {
-            TextureSelector = parts.Make<PrefabManager>();
-            Read = parts.Value<Read>().Labeled(nameof(Read));
-            Invert = parts.Modulatable<float>().Labeled(nameof(Invert));
-            Opacity = parts.Modulatable<float>().Labeled(nameof(Opacity));
-            AlphaBlend = parts.Value<AlphaBlend>().Labeled(nameof(AlphaBlend));
-            Premultiply = parts.Modulatable<float>().Labeled(nameof(Premultiply));
+        TextureSelector = parts.Make<PrefabManager>();
+        Read = parts.Value<Read>().Labeled(nameof(Read));
+        Invert = parts.Modulatable<float>().Labeled(nameof(Invert));
+        Opacity = parts.Modulatable<float>().Labeled(nameof(Opacity));
+        AlphaBlend = parts.Value<AlphaBlend>().Labeled(nameof(AlphaBlend));
+        Premultiply = parts.Modulatable<float>().Labeled(nameof(Premultiply));
 
-            // The order of the shader pins.
-            Bindables = [Invert, Opacity, Premultiply];
+        // The order of the shader pins.
+        Bindables = [Invert, Opacity, Premultiply];
 
-            RefuseLoops();
-        }
-
-        // The texture the alpha is read from, Input 2 of the node.
-        public PrefabManager TextureSelector { get; set; }
-        public override IEnumerable<PrefabManager> TextureSelectors => [TextureSelector];
-
-        public GenericValue<Read> Read { get; set; }
-        public ModulatableValue<float> Invert { get; }
-        public ModulatableValue<float> Opacity { get; }
-        public GenericValue<AlphaBlend> AlphaBlend { get; set; }
-        public ModulatableValue<float> Premultiply { get; }
-
-        [ObservableProperty]
-        private bool alphaFromIsExpanded;
+        RefuseLoops();
     }
+
+    // The texture the alpha is read from, Input 2 of the node.
+    public PrefabManager TextureSelector { get; set; }
+    public override IEnumerable<PrefabManager> TextureSelectors => [TextureSelector];
+
+    public GenericValue<Read> Read { get; set; }
+    public ModulatableValue<float> Invert { get; }
+    public ModulatableValue<float> Opacity { get; }
+    public GenericValue<AlphaBlend> AlphaBlend { get; set; }
+    public ModulatableValue<float> Premultiply { get; }
+
+    [ObservableProperty]
+    private bool alphaFromIsExpanded;
 }

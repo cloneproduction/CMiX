@@ -4,17 +4,16 @@
 using CMiX.Core.BaseControls;
 using CMiX.Core.Factories;
 
-namespace CMiX.Core.Texturing
-{
-    public class TextureResolution : ControlBase
-    {
-        public TextureResolution(PartFactory parts)
-        {
-            Resolution = parts.Make<Integer2>();
-            UseCompositionResolution = parts.Value<bool>();
-        }
+namespace CMiX.Core.Texturing;
 
-        public Integer2 Resolution { get; set; }
-        public GenericValue<bool> UseCompositionResolution { get; set; }
+public class TextureResolution : ControlBase
+{
+    public TextureResolution(PartFactory parts)
+    {
+        Resolution = parts.Make<Integer2>();
+        UseCompositionResolution = parts.Value<bool>();
     }
+
+    public Integer2 Resolution { get; set; }
+    public GenericValue<bool> UseCompositionResolution { get; set; }
 }

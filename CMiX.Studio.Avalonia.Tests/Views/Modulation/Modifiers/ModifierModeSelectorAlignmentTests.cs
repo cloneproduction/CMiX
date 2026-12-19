@@ -13,31 +13,30 @@ using CMiX.Studio.Avalonia.Views.Modulation;
 using CMiX.UI.Controls.Choices;
 using Xunit;
 
-namespace CMiX.Studio.Avalonia.Tests.Views.Modulation.Modifiers
+namespace CMiX.Studio.Avalonia.Tests.Views.Modulation.Modifiers;
+
+// The Type row and the Count row of ModifierModeSelector end their value at the same x.
+public class ModifierModeSelectorAlignmentTests : IDisposable
 {
-    // The Type row and the Count row of ModifierModeSelector end their value at the same x.
-    public class ModifierModeSelectorAlignmentTests : IDisposable
+    private readonly TestWindows windows = new();
+
+    public void Dispose() => windows.Dispose();
+
+    private static double RightOf(Control control, Control root) =>
+        control.TranslatePoint(new Point(control.Bounds.Width, 0), root)!.Value.X;
+
+    [AvaloniaFact]
+    public void Show_TypeRowAndCountRow_EndTheirValueAtTheSameX()
     {
-        private readonly TestWindows windows = new();
+        var view = new ModifierModeSelector();
+        var window = windows.Add(new Window { Content = view, Width = 400, Height = 200 });
+        window.Show();
+        Dispatcher.UIThread.RunJobs();
 
-        public void Dispose() => windows.Dispose();
+        var type = view.GetVisualDescendants().OfType<ListBoxCaptioned>().Single().GetVisualDescendants().OfType<ListBox>().Single();
+        var count = view.GetVisualDescendants().OfType<DragValueIntegerModulatable>().Single()
+            .GetVisualDescendants().OfType<Border>().First(b => b.Name == "mainBorder");
 
-        private static double RightOf(Control control, Control root) =>
-            control.TranslatePoint(new Point(control.Bounds.Width, 0), root)!.Value.X;
-
-        [AvaloniaFact]
-        public void Show_TypeRowAndCountRow_EndTheirValueAtTheSameX()
-        {
-            var view = new ModifierModeSelector();
-            var window = windows.Add(new Window { Content = view, Width = 400, Height = 200 });
-            window.Show();
-            Dispatcher.UIThread.RunJobs();
-
-            var type = view.GetVisualDescendants().OfType<ListBoxCaptioned>().Single().GetVisualDescendants().OfType<ListBox>().Single();
-            var count = view.GetVisualDescendants().OfType<DragValueIntegerModulatable>().Single()
-                .GetVisualDescendants().OfType<Border>().First(b => b.Name == "mainBorder");
-
-            Assert.Equal(RightOf(count, view), RightOf(type, view), 0.5);
-        }
+        Assert.Equal(RightOf(count, view), RightOf(type, view), 0.5);
     }
 }

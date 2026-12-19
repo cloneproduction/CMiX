@@ -3,13 +3,12 @@
 
 using Avalonia.Controls;
 
-namespace CMiX.Studio.Avalonia.Views.Compositing
+namespace CMiX.Studio.Avalonia.Views.Compositing;
+
+public partial class TabLayerCamera : UserControl
 {
-    public partial class TabLayerCamera : UserControl
+    public TabLayerCamera()
     {
-        public TabLayerCamera()
-        {
-            InitializeComponent();
-        }
+        InitializeComponent();
     }
 }

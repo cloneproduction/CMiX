@@ -3,11 +3,10 @@
 
 using CMiX.Core.BaseControls;
 
-namespace CMiX.Core.Tempo
+namespace CMiX.Core.Tempo;
+
+public record QuantizeModel : IControlModel
 {
-    public record QuantizeModel : IControlModel
-    {
-        public GenericValueModel<bool> IsEnabled { get; set; } = new(false);
-        public GenericValueModel<int> Steps { get; set; } = new(4);
-    }
+    public GenericValueModel<bool> IsEnabled { get; set; } = new(false);
+    public GenericValueModel<int> Steps { get; set; } = new(4);
 }

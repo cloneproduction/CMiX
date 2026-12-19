@@ -10,68 +10,67 @@ using CMiX.Core.Modulation;
 using CMiX.Core.Modulation.Modulators;
 using CommunityToolkit.Mvvm.Input;
 
-namespace CMiX.Studio.Avalonia.Views.Modulation
+namespace CMiX.Studio.Avalonia.Views.Modulation;
+
+// One entry of the modulator assign menu.
+public sealed class ModulatorOutputChoice
 {
-    // One entry of the modulator assign menu.
-    public sealed class ModulatorOutputChoice
+    private const string ModulatorSuffix = " Modulator";
+
+    private ModulatorOutputChoice(string label, bool isAssigned, ICommand? command, ModulatorOutputSelection? selection)
     {
-        private const string ModulatorSuffix = " Modulator";
+        Label = label;
+        IsAssigned = isAssigned;
+        Command = command;
+        Selection = selection;
+    }
 
-        private ModulatorOutputChoice(string label, bool isAssigned, ICommand? command, ModulatorOutputSelection? selection)
-        {
-            Label = label;
-            IsAssigned = isAssigned;
-            Command = command;
-            Selection = selection;
-        }
+    public string Label { get; }
+    public bool IsAssigned { get; }
+    public ICommand? Command { get; }
+    public ModulatorOutputSelection? Selection { get; }
 
-        public string Label { get; }
-        public bool IsAssigned { get; }
-        public ICommand? Command { get; }
-        public ModulatorOutputSelection? Selection { get; }
+    public static ModulatorOutputChoice For(ModulatorOutputSelection selection, IModulatorBindable? bindable)
+    {
+        var isAssigned = bindable is not null
+            && Equals(selection.Modulator, bindable.BoundModulator)
+            && selection.Output?.Name == bindable.BoundOutputName;
+        var command = bindable is null ? null : new RelayCommand(() => bindable.SetModulatorCommand.Execute(selection));
+        return new ModulatorOutputChoice(LabelOf(selection), isAssigned, command, selection);
+    }
 
-        public static ModulatorOutputChoice For(ModulatorOutputSelection selection, IModulatorBindable? bindable)
-        {
-            var isAssigned = bindable is not null
-                && Equals(selection.Modulator, bindable.BoundModulator)
-                && selection.Output?.Name == bindable.BoundOutputName;
-            var command = bindable is null ? null : new RelayCommand(() => bindable.SetModulatorCommand.Execute(selection));
-            return new ModulatorOutputChoice(LabelOf(selection), isAssigned, command, selection);
-        }
+    public static ModulatorOutputChoice Unassign(IModulatorBindable? bindable) =>
+        new("Unassign", false,
+            new RelayCommand(() => bindable?.SetModulatorCommand.Execute(null), () => bindable?.BoundModulator is not null),
+            null);
 
-        public static ModulatorOutputChoice Unassign(IModulatorBindable? bindable) =>
-            new("Unassign", false,
-                new RelayCommand(() => bindable?.SetModulatorCommand.Execute(null), () => bindable?.BoundModulator is not null),
-                null);
+    // The menu shows its title itself (see PopupTitle in ButtonModulatorAssign.axaml).
+    public static IReadOnlyList<ModulatorOutputChoice> Build(IEnumerable<ModulatorOutputSelection> selections, IModulatorBindable? bindable)
+    {
+        var choices = selections.Select(selection => For(selection, bindable)).ToList();
+        choices.Add(Unassign(bindable));
+        return choices;
+    }
 
-        // The menu shows its title itself (see PopupTitle in ButtonModulatorAssign.axaml).
-        public static IReadOnlyList<ModulatorOutputChoice> Build(IEnumerable<ModulatorOutputSelection> selections, IModulatorBindable? bindable)
-        {
-            var choices = selections.Select(selection => For(selection, bindable)).ToList();
-            choices.Add(Unassign(bindable));
-            return choices;
-        }
+    // No bindable context means show every output.
+    public static IReadOnlyList<ModulatorOutputChoice> ForBindable(IEnumerable<IControl> items, IModulatorBindable? bindable)
+    {
+        var selections = items.OfType<IModulator>().SelectMany(modulator => modulator.Outputs
+            .Where(output => bindable?.CanBind(output) ?? true)
+            .Select(output => new ModulatorOutputSelection(modulator, output)));
+        return Build(selections, bindable);
+    }
 
-        // No bindable context means show every output.
-        public static IReadOnlyList<ModulatorOutputChoice> ForBindable(IEnumerable<IControl> items, IModulatorBindable? bindable)
-        {
-            var selections = items.OfType<IModulator>().SelectMany(modulator => modulator.Outputs
-                .Where(output => bindable?.CanBind(output) ?? true)
-                .Select(output => new ModulatorOutputSelection(modulator, output)));
-            return Build(selections, bindable);
-        }
+    private static string LabelOf(ModulatorOutputSelection selection) => LabelOf(selection.Modulator, selection.Output);
 
-        private static string LabelOf(ModulatorOutputSelection selection) => LabelOf(selection.Modulator, selection.Output);
+    // "Random Modulator" with the output "Value" gives "Random Value". The tooltip of the assign button uses it too.
+    public static string LabelOf(IModulator? modulator, IModulatorOutput? output)
+    {
+        var modulatorName = modulator?.Name?.Value;
+        if (modulatorName is not null && modulatorName.EndsWith(ModulatorSuffix, StringComparison.Ordinal))
+            modulatorName = modulatorName[..^ModulatorSuffix.Length];
 
-        // "Random Modulator" with the output "Value" gives "Random Value". The tooltip of the assign button uses it too.
-        public static string LabelOf(IModulator? modulator, IModulatorOutput? output)
-        {
-            var modulatorName = modulator?.Name?.Value;
-            if (modulatorName is not null && modulatorName.EndsWith(ModulatorSuffix, StringComparison.Ordinal))
-                modulatorName = modulatorName[..^ModulatorSuffix.Length];
-
-            var outputName = output is IAddressedOutput addressed ? addressed.Address : output?.Name;
-            return $"{modulatorName} {outputName}";
-        }
+        var outputName = output is IAddressedOutput addressed ? addressed.Address : output?.Name;
+        return $"{modulatorName} {outputName}";
     }
 }

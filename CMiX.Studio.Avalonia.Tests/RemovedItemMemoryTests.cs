@@ -13,56 +13,55 @@ using CMiX.Studio.Avalonia.Windows;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 
-namespace CMiX.Studio.Avalonia.Tests
+namespace CMiX.Studio.Avalonia.Tests;
+
+// A removed item must be garbage when the undo no longer holds it. Else a show day fills the memory.
+public class RemovedItemMemoryTests : IDisposable
 {
-    // A removed item must be garbage when the undo no longer holds it. Else a show day fills the memory.
-    public class RemovedItemMemoryTests : IDisposable
+    private readonly TestWindows windows = new();
+
+    public void Dispose() => windows.Dispose();
+
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    private static List<WeakReference> AddAndRemoveAComposition(Main viewModel)
     {
-        private readonly TestWindows windows = new();
+        var compositions = viewModel.Project.CompositionManager;
+        compositions.AddItem(typeof(Composition));
+        var composition = (Composition)compositions.ManagerData.Items[^1];
+        composition.LayerManager.AddItem(typeof(Layer));
+        var layer = (Layer)composition.LayerManager.ManagerData.Items[^1];
+        layer.ModelEntityManager.AddItem(typeof(Entity));
+        var entity = layer.ModelEntityManager.ManagerData.Items[^1];
+        TestServiceProviderFactory.ExpandAll(viewModel.ProjectTree);
+        TestServiceProviderFactory.Pump();
 
-        public void Dispose() => windows.Dispose();
+        compositions.RemoveItem(composition);
+        TestServiceProviderFactory.Pump();
+        return [new(composition), new(layer), new(entity)];
+    }
 
-        [MethodImpl(MethodImplOptions.NoInlining)]
-        private static List<WeakReference> AddAndRemoveAComposition(Main viewModel)
+    private static void Collect()
+    {
+        for (var i = 0; i < 4; i++)
         {
-            var compositions = viewModel.Project.CompositionManager;
-            compositions.AddItem(typeof(Composition));
-            var composition = (Composition)compositions.ManagerData.Items[^1];
-            composition.LayerManager.AddItem(typeof(Layer));
-            var layer = (Layer)composition.LayerManager.ManagerData.Items[^1];
-            layer.ModelEntityManager.AddItem(typeof(Entity));
-            var entity = layer.ModelEntityManager.ManagerData.Items[^1];
-            TestServiceProviderFactory.ExpandAll(viewModel.ProjectTree);
-            TestServiceProviderFactory.Pump();
-
-            compositions.RemoveItem(composition);
-            TestServiceProviderFactory.Pump();
-            return [new(composition), new(layer), new(entity)];
-        }
-
-        private static void Collect()
-        {
-            for (var i = 0; i < 4; i++)
-            {
-                GarbageCollection.Collect();
-                // A frame makes the renderer forget the entries that left the window.
-                AvaloniaHeadlessPlatform.ForceRenderTimerTick();
-                TestServiceProviderFactory.Pump();
-            }
             GarbageCollection.Collect();
-        }
-
-        [AvaloniaFact]
-        public void RemoveItem_OfACompositionThenClearUndo_LetsItLeaveTheMemory()
-        {
-            var (provider, _, viewModel) = windows.ShowMainWindow();
-
-            var removed = Enumerable.Range(0, 4).SelectMany(_ => AddAndRemoveAComposition(viewModel)).ToList();
-            provider.GetRequiredService<UndoManager>().Clear();
+            // A frame makes the renderer forget the entries that left the window.
+            AvaloniaHeadlessPlatform.ForceRenderTimerTick();
             TestServiceProviderFactory.Pump();
-            Collect();
-
-            Assert.DoesNotContain(removed, item => item.IsAlive);
         }
+        GarbageCollection.Collect();
+    }
+
+    [AvaloniaFact]
+    public void RemoveItem_OfACompositionThenClearUndo_LetsItLeaveTheMemory()
+    {
+        var (provider, _, viewModel) = windows.ShowMainWindow();
+
+        var removed = Enumerable.Range(0, 4).SelectMany(_ => AddAndRemoveAComposition(viewModel)).ToList();
+        provider.GetRequiredService<UndoManager>().Clear();
+        TestServiceProviderFactory.Pump();
+        Collect();
+
+        Assert.DoesNotContain(removed, item => item.IsAlive);
     }
 }

@@ -12,23 +12,22 @@ using CMiX.Core.Curves;
 using CMiX.Core.Texturing.Filters;
 using CoreColorCurves = CMiX.Core.Texturing.Filters.ColorCurves;
 
-namespace CMiX.Studio.Avalonia.Views.Texturing.Filters
+namespace CMiX.Studio.Avalonia.Views.Texturing.Filters;
+
+// Gives the curves of the four channels that the editor does not edit. The binding values are the filter and its Channel.
+public sealed class ColorCurvesGhostsConverter : IMultiValueConverter
 {
-    // Gives the curves of the four channels that the editor does not edit. The binding values are the filter and its Channel.
-    public sealed class ColorCurvesGhostsConverter : IMultiValueConverter
+    public object? Convert(IList<object?> values, Type targetType, object? parameter, CultureInfo culture)
     {
-        public object? Convert(IList<object?> values, Type targetType, object? parameter, CultureInfo culture)
-        {
-            if (values.Count < 2 || values[0] is not CoreColorCurves filter || values[1] is not ColorCurvesChannel channel)
-                return AvaloniaProperty.UnsetValue;
+        if (values.Count < 2 || values[0] is not CoreColorCurves filter || values[1] is not ColorCurvesChannel channel)
+            return AvaloniaProperty.UnsetValue;
 
-            return GhostsOf(filter, channel);
-        }
-
-        public static IReadOnlyList<GenericValue<Curve>> GhostsOf(CoreColorCurves filter, ColorCurvesChannel channel) =>
-            Enum.GetValues<ColorCurvesChannel>()
-                .Where(other => other != channel)
-                .Select(filter.CurveOf)
-                .ToList();
+        return GhostsOf(filter, channel);
     }
+
+    public static IReadOnlyList<GenericValue<Curve>> GhostsOf(CoreColorCurves filter, ColorCurvesChannel channel) =>
+        Enum.GetValues<ColorCurvesChannel>()
+            .Where(other => other != channel)
+            .Select(filter.CurveOf)
+            .ToList();
 }

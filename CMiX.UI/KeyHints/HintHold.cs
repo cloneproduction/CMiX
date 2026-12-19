@@ -4,24 +4,23 @@
 using System;
 using Avalonia.Controls;
 
-namespace CMiX.UI.KeyHints
+namespace CMiX.UI.KeyHints;
+
+// One hold of the key hints of a window by the owner of a temporary mode or of an open popup. Dispose releases it.
+public sealed class HintHold : IDisposable
 {
-    // One hold of the key hints of a window by the owner of a temporary mode or of an open popup. Dispose releases it.
-    public sealed class HintHold : IDisposable
+    private readonly KeyHintPointer pointer;
+
+    internal HintHold(KeyHintPointer pointer, Control owner, HoldKind kind)
     {
-        private readonly KeyHintPointer pointer;
-
-        internal HintHold(KeyHintPointer pointer, Control owner, HoldKind kind)
-        {
-            this.pointer = pointer;
-            Owner = owner;
-            Kind = kind;
-        }
-
-        public Control Owner { get; }
-
-        public HoldKind Kind { get; }
-
-        public void Dispose() => pointer.Release(this);
+        this.pointer = pointer;
+        Owner = owner;
+        Kind = kind;
     }
+
+    public Control Owner { get; }
+
+    public HoldKind Kind { get; }
+
+    public void Dispose() => pointer.Release(this);
 }

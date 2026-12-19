@@ -3,7 +3,6 @@
 
 using CMiX.Studio.Avalonia.Tree.Nodes;
 
-namespace CMiX.Studio.Avalonia.Views.Tree
-{
-    public sealed record AnchoredEntry(TreeNode Node, double Top);
-}
+namespace CMiX.Studio.Avalonia.Views.Tree;
+
+public sealed record AnchoredEntry(TreeNode Node, double Top);

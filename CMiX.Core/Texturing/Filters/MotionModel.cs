@@ -7,20 +7,19 @@ using CMiX.Core.Prefabs;
 using CMiX.Core.Prefabs.Managers;
 using CMiX.Core.Transformation;
 
-namespace CMiX.Core.Texturing.Filters
+namespace CMiX.Core.Texturing.Filters;
+
+public record MotionModel : TextureFilterModel
 {
-    public record MotionModel : TextureFilterModel
-    {
-        public PrefabManagerModel FlowMapSelector { get; set; } = new();
-        public ModulatableValueModel<float> Length { get; set; } = ModulatableValueModel<float>.Of(0.2222f);
-        public ModulatableValueModel<float> Angle { get; set; } = ModulatableValueModel<float>.Of(0.0f);
-        public ModulatableValueModel<float> Zoom { get; set; } = ModulatableValueModel<float>.Of(0.0f);
-        public ModulatableValueModel<float> Spin { get; set; } = ModulatableValueModel<float>.Of(0.0f);
-        public ModulatableValueModel<float> Flow { get; set; } = ModulatableValueModel<float>.Of(0.0f);
-        public ModulatableValueModel<float> FlowNeutral { get; set; } = ModulatableValueModel<float>.Of(0.50196f);
-        public ModulatableVector2Model Center { get; set; } = ModulatableVector2Model.Of(0.0f, 0.0f);
-        public ModulatableValueModel<int> Samples { get; set; } = ModulatableValueModel<int>.Of(16);
-        public ModulatableValueModel<float> Mip { get; set; } = ModulatableValueModel<float>.Of(0.0f);
-        public ModulatableValueModel<float> Softness { get; set; } = ModulatableValueModel<float>.Of(0.0f);
-    }
+    public PrefabManagerModel FlowMapSelector { get; set; } = new();
+    public ModulatableValueModel<float> Length { get; set; } = ModulatableValueModel<float>.Of(0.2222f);
+    public ModulatableValueModel<float> Angle { get; set; } = ModulatableValueModel<float>.Of(0.0f);
+    public ModulatableValueModel<float> Zoom { get; set; } = ModulatableValueModel<float>.Of(0.0f);
+    public ModulatableValueModel<float> Spin { get; set; } = ModulatableValueModel<float>.Of(0.0f);
+    public ModulatableValueModel<float> Flow { get; set; } = ModulatableValueModel<float>.Of(0.0f);
+    public ModulatableValueModel<float> FlowNeutral { get; set; } = ModulatableValueModel<float>.Of(0.50196f);
+    public ModulatableVector2Model Center { get; set; } = ModulatableVector2Model.Of(0.0f, 0.0f);
+    public ModulatableValueModel<int> Samples { get; set; } = ModulatableValueModel<int>.Of(16);
+    public ModulatableValueModel<float> Mip { get; set; } = ModulatableValueModel<float>.Of(0.0f);
+    public ModulatableValueModel<float> Softness { get; set; } = ModulatableValueModel<float>.Of(0.0f);
 }

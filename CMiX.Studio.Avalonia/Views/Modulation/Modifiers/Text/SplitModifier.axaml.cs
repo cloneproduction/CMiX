@@ -1,12 +1,11 @@
 using Avalonia.Controls;
 
-namespace CMiX.Studio.Avalonia.Views
+namespace CMiX.Studio.Avalonia.Views;
+
+public partial class SplitModifier : UserControl
 {
-    public partial class SplitModifier : UserControl
+    public SplitModifier()
     {
-        public SplitModifier()
-        {
-            InitializeComponent();
-        }
+        InitializeComponent();
     }
 }

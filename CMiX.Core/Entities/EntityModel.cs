@@ -8,15 +8,14 @@ using CMiX.Core.Prefabs.Managers;
 using CMiX.Core.Texturing;
 using CMiX.Core.Transformation;
 
-namespace CMiX.Core.Entities
+namespace CMiX.Core.Entities;
+
+public record EntityModel : ItemModel
 {
-    public record EntityModel : ItemModel
-    {
-        public MeshModel Mesh { get; set; } = new();
-        public TransformSRTModel TransformSRT { get; set; } = new();
-        public PrefabManagerModel ModifierManager { get; set; } = new();
-        public ColorModel Color { get; set; } = new();
-        public TextureModel Texture { get; set; } = new();
-        public MaterialModel Material { get; set; } = new();
-    }
+    public MeshModel Mesh { get; set; } = new();
+    public TransformSRTModel TransformSRT { get; set; } = new();
+    public PrefabManagerModel ModifierManager { get; set; } = new();
+    public ColorModel Color { get; set; } = new();
+    public TextureModel Texture { get; set; } = new();
+    public MaterialModel Material { get; set; } = new();
 }

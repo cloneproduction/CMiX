@@ -6,23 +6,22 @@ using CMiX.Core.Factories;
 using CMiX.Core.Modulation;
 using CMiX.Shaders;
 
-namespace CMiX.Core.Texturing.Filters
+namespace CMiX.Core.Texturing.Filters;
+
+[FilterCategory(FilterCategory.Color)]
+public class ConvertColorSpace : TextureFilterBase
 {
-    [FilterCategory(FilterCategory.Color)]
-    public class ConvertColorSpace : TextureFilterBase
+    public ConvertColorSpace(PartFactory parts) : base(parts)
     {
-        public ConvertColorSpace(PartFactory parts) : base(parts)
-        {
-            Mode = parts.Value<ConvertColorSpaceMode>().Labeled(nameof(Mode));
-            Curve = parts.Value<TransferCurve>().Labeled(nameof(Curve));
-            Gamma = parts.Modulatable<float>().Labeled(nameof(Gamma));
+        Mode = parts.Value<ConvertColorSpaceMode>().Labeled(nameof(Mode));
+        Curve = parts.Value<TransferCurve>().Labeled(nameof(Curve));
+        Gamma = parts.Modulatable<float>().Labeled(nameof(Gamma));
 
-            // The order of the shader pins.
-            Bindables = [Gamma];
-        }
-
-        public GenericValue<ConvertColorSpaceMode> Mode { get; set; }
-        public GenericValue<TransferCurve> Curve { get; set; }
-        public ModulatableValue<float> Gamma { get; }
+        // The order of the shader pins.
+        Bindables = [Gamma];
     }
+
+    public GenericValue<ConvertColorSpaceMode> Mode { get; set; }
+    public GenericValue<TransferCurve> Curve { get; set; }
+    public ModulatableValue<float> Gamma { get; }
 }

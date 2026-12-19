@@ -3,11 +3,10 @@
 
 using CMiX.Core.BaseControls;
 
-namespace CMiX.Core.Tempo
+namespace CMiX.Core.Tempo;
+
+public record TimingModel : IControlModel
 {
-    public record TimingModel : IControlModel
-    {
-        public GenericValueModel<Timebase> Timebase { get; set; } = new(Tempo.Timebase.Beats);
-        public GenericValueModel<float> Seconds { get; set; } = new(1.0f);
-    }
+    public GenericValueModel<Timebase> Timebase { get; set; } = new(Tempo.Timebase.Beats);
+    public GenericValueModel<float> Seconds { get; set; } = new(1.0f);
 }

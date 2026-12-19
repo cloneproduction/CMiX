@@ -3,8 +3,7 @@
 
 using System.Collections.Generic;
 
-namespace CMiX.UI.Controls.Curves
-{
-    // One preset curve of the menu of the editor.
-    public sealed record CurvePreset(string Name, IReadOnlyList<CurvePoint> Points);
-}
+namespace CMiX.UI.Controls.Curves;
+
+// One preset curve of the menu of the editor.
+public sealed record CurvePreset(string Name, IReadOnlyList<CurvePoint> Points);

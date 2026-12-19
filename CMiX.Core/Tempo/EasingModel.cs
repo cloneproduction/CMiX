@@ -4,12 +4,11 @@
 using CMiX.Core.BaseControls;
 using VL.Lib.Mathematics;
 
-namespace CMiX.Core.Tempo
+namespace CMiX.Core.Tempo;
+
+public record EasingModel : IControlModel
 {
-    public record EasingModel : IControlModel
-    {
-        public GenericValueModel<bool> IsEnabled { get; set; } = new(false);
-        public GenericValueModel<TweenerTransition> Transition { get; set; } = new(TweenerTransition.Linear);
-        public GenericValueModel<TweenerMode> Mode { get; set; } = new(TweenerMode.In);
-    }
+    public GenericValueModel<bool> IsEnabled { get; set; } = new(false);
+    public GenericValueModel<TweenerTransition> Transition { get; set; } = new(TweenerTransition.Linear);
+    public GenericValueModel<TweenerMode> Mode { get; set; } = new(TweenerMode.In);
 }

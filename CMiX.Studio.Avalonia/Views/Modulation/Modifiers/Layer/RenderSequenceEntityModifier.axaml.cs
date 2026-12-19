@@ -3,13 +3,12 @@
 
 using CMiX.Studio.Avalonia.Views.Modulation;
 
-namespace CMiX.Studio.Avalonia.Views
+namespace CMiX.Studio.Avalonia.Views;
+
+public partial class RenderSequenceEntityModifier : PanelModulatable
 {
-    public partial class RenderSequenceEntityModifier : PanelModulatable
+    public RenderSequenceEntityModifier()
     {
-        public RenderSequenceEntityModifier()
-        {
-            InitializeComponent();
-        }
+        InitializeComponent();
     }
 }

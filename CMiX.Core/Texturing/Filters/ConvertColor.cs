@@ -5,18 +5,17 @@ using CMiX.Core.BaseControls;
 using CMiX.Core.Factories;
 using CMiX.Shaders;
 
-namespace CMiX.Core.Texturing.Filters
-{
-    [FilterCategory(FilterCategory.Color)]
-    public class ConvertColor : TextureFilterBase
-    {
-        public ConvertColor(PartFactory parts) : base(parts)
-        {
-            From = parts.Value<ColorSpace>().Labeled(nameof(From));
-            To = parts.Value<ColorSpace>().Labeled(nameof(To));
-        }
+namespace CMiX.Core.Texturing.Filters;
 
-        public GenericValue<ColorSpace> From { get; set; }
-        public GenericValue<ColorSpace> To { get; set; }
+[FilterCategory(FilterCategory.Color)]
+public class ConvertColor : TextureFilterBase
+{
+    public ConvertColor(PartFactory parts) : base(parts)
+    {
+        From = parts.Value<ColorSpace>().Labeled(nameof(From));
+        To = parts.Value<ColorSpace>().Labeled(nameof(To));
     }
+
+    public GenericValue<ColorSpace> From { get; set; }
+    public GenericValue<ColorSpace> To { get; set; }
 }

@@ -3,170 +3,169 @@
 
 using CommunityToolkit.Mvvm.ComponentModel;
 
-namespace CMiX.UI.Controls.ColorPicker
+namespace CMiX.UI.Controls.ColorPicker;
+
+// Shows the color state of a storage as RGB, HSV and HSL values for the bindings of a color picker.
+public class ObservableColor : ObservableObject
 {
-    // Shows the color state of a storage as RGB, HSV and HSL values for the bindings of a color picker.
-    public class ObservableColor : ObservableObject
+
+    public ObservableColor(IColorStateStorage colorStateStorage)
     {
+        storage = colorStateStorage;
+    }
 
-        public ObservableColor(IColorStateStorage colorStateStorage)
-        {
-            storage = colorStateStorage;
-        }
-
-        private readonly IColorStateStorage storage;
-        private bool isUpdating = false;
+    private readonly IColorStateStorage storage;
+    private bool isUpdating = false;
 
 
 
-        public void UpdateEverything()
+    public void UpdateEverything()
+    {
+        if (isUpdating)
+            return;
+        isUpdating = true;
+
+        OnPropertyChanged(nameof(Alpha));
+        OnPropertyChanged(nameof(Red));
+        OnPropertyChanged(nameof(Green));
+        OnPropertyChanged(nameof(Blue));
+        OnPropertyChanged(nameof(HsvHue));
+        OnPropertyChanged(nameof(HsvSaturation));
+        OnPropertyChanged(nameof(HsvValue));
+        OnPropertyChanged(nameof(HslHue));
+        OnPropertyChanged(nameof(HslSaturation));
+        OnPropertyChanged(nameof(HslLightness));
+
+        isUpdating = false;
+    }
+
+
+    public double Alpha
+    {
+        get => storage.ColorState.Alpha;
+        set
         {
             if (isUpdating)
                 return;
-            isUpdating = true;
-
-            OnPropertyChanged(nameof(Alpha));
-            OnPropertyChanged(nameof(Red));
-            OnPropertyChanged(nameof(Green));
-            OnPropertyChanged(nameof(Blue));
-            OnPropertyChanged(nameof(HsvHue));
-            OnPropertyChanged(nameof(HsvSaturation));
-            OnPropertyChanged(nameof(HsvValue));
-            OnPropertyChanged(nameof(HslHue));
-            OnPropertyChanged(nameof(HslSaturation));
-            OnPropertyChanged(nameof(HslLightness));
-
-            isUpdating = false;
+            var state = storage.ColorState;
+            state.Alpha = value;
+            storage.ColorState = state;
         }
+    }
 
-
-        public double Alpha
+    public double Red
+    {
+        get => storage.ColorState.Red;
+        set
         {
-            get => storage.ColorState.Alpha;
-            set
-            {
-                if (isUpdating)
-                    return;
-                var state = storage.ColorState;
-                state.Alpha = value;
-                storage.ColorState = state;
-            }
+            if (isUpdating)
+                return;
+            var state = storage.ColorState;
+            state.Red = value;
+            storage.ColorState = state;
         }
+    }
 
-        public double Red
+    public double Green
+    {
+        get => storage.ColorState.Green;
+        set
         {
-            get => storage.ColorState.Red;
-            set
-            {
-                if (isUpdating)
-                    return;
-                var state = storage.ColorState;
-                state.Red = value;
-                storage.ColorState = state;
-            }
+            if (isUpdating)
+                return;
+            var state = storage.ColorState;
+            state.Green = value;
+            storage.ColorState = state;
         }
+    }
 
-        public double Green
+    public double Blue
+    {
+        get => storage.ColorState.Blue;
+        set
         {
-            get => storage.ColorState.Green;
-            set
-            {
-                if (isUpdating)
-                    return;
-                var state = storage.ColorState;
-                state.Green = value;
-                storage.ColorState = state;
-            }
+            if (isUpdating)
+                return;
+            var state = storage.ColorState;
+            state.Blue = value;
+            storage.ColorState = state;
         }
+    }
 
-        public double Blue
+    public double HsvHue
+    {
+        get => storage.ColorState.HsvHue;
+        set
         {
-            get => storage.ColorState.Blue;
-            set
-            {
-                if (isUpdating)
-                    return;
-                var state = storage.ColorState;
-                state.Blue = value;
-                storage.ColorState = state;
-            }
+            if (isUpdating)
+                return;
+            var state = storage.ColorState;
+            state.HsvHue = value;
+            storage.ColorState = state;
         }
+    }
 
-        public double HsvHue
+    public double HsvSaturation
+    {
+        get => storage.ColorState.HsvSaturation;
+        set
         {
-            get => storage.ColorState.HsvHue;
-            set
-            {
-                if (isUpdating)
-                    return;
-                var state = storage.ColorState;
-                state.HsvHue = value;
-                storage.ColorState = state;
-            }
+            if (isUpdating)
+                return;
+            var state = storage.ColorState;
+            state.HsvSaturation = value;
+            storage.ColorState = state;
         }
+    }
 
-        public double HsvSaturation
+    public double HsvValue
+    {
+        get => storage.ColorState.HsvValue;
+        set
         {
-            get => storage.ColorState.HsvSaturation;
-            set
-            {
-                if (isUpdating)
-                    return;
-                var state = storage.ColorState;
-                state.HsvSaturation = value;
-                storage.ColorState = state;
-            }
+            if (isUpdating)
+                return;
+            var state = storage.ColorState;
+            state.HsvValue = value;
+            storage.ColorState = state;
         }
+    }
+    public double HslHue
+    {
+        get => storage.ColorState.HslHue;
+        set
+        {
+            if (isUpdating)
+                return;
+            var state = storage.ColorState;
+            state.HslHue = value;
+            storage.ColorState = state;
+        }
+    }
 
-        public double HsvValue
+    public double HslSaturation
+    {
+        get => storage.ColorState.HslSaturation;
+        set
         {
-            get => storage.ColorState.HsvValue;
-            set
-            {
-                if (isUpdating)
-                    return;
-                var state = storage.ColorState;
-                state.HsvValue = value;
-                storage.ColorState = state;
-            }
+            if (isUpdating)
+                return;
+            var state = storage.ColorState;
+            state.HslSaturation = value;
+            storage.ColorState = state;
         }
-        public double HslHue
-        {
-            get => storage.ColorState.HslHue;
-            set
-            {
-                if (isUpdating)
-                    return;
-                var state = storage.ColorState;
-                state.HslHue = value;
-                storage.ColorState = state;
-            }
-        }
+    }
 
-        public double HslSaturation
+    public double HslLightness
+    {
+        get => storage.ColorState.HslLightness;
+        set
         {
-            get => storage.ColorState.HslSaturation;
-            set
-            {
-                if (isUpdating)
-                    return;
-                var state = storage.ColorState;
-                state.HslSaturation = value;
-                storage.ColorState = state;
-            }
-        }
-
-        public double HslLightness
-        {
-            get => storage.ColorState.HslLightness;
-            set
-            {
-                if (isUpdating)
-                    return;
-                var state = storage.ColorState;
-                state.HslLightness = value;
-                storage.ColorState = state;
-            }
+            if (isUpdating)
+                return;
+            var state = storage.ColorState;
+            state.HslLightness = value;
+            storage.ColorState = state;
         }
     }
 }

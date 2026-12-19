@@ -3,13 +3,12 @@
 
 using Avalonia.Controls;
 
-namespace CMiX.Studio.Avalonia.Views
+namespace CMiX.Studio.Avalonia.Views;
+
+public partial class LocalReflection : UserControl
 {
-    public partial class LocalReflection : UserControl
+    public LocalReflection()
     {
-        public LocalReflection()
-        {
-            InitializeComponent();
-        }
+        InitializeComponent();
     }
 }

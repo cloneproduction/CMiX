@@ -4,44 +4,43 @@
 using CMiX.Core.Assets;
 using CommunityToolkit.Mvvm.ComponentModel;
 
-namespace CMiX.Core.Assets
+namespace CMiX.Core.Assets;
+
+public class AssetRepository : ObservableObject
 {
-    public class AssetRepository : ObservableObject
+    public SortableObservableCollection<FileAsset> Videos { get; } = [];
+    public SortableObservableCollection<FileAsset> Images { get; } = [];
+    public SortableObservableCollection<FileAsset> Geometries { get; } = [];
+    public SortableObservableCollection<FileAsset> Luts { get; } = [];
+    public SortableObservableCollection<FolderAsset> ImageSequences { get; } = [];
+
+    public void Add(IAsset asset)
     {
-        public SortableObservableCollection<FileAsset> Videos { get; } = [];
-        public SortableObservableCollection<FileAsset> Images { get; } = [];
-        public SortableObservableCollection<FileAsset> Geometries { get; } = [];
-        public SortableObservableCollection<FileAsset> Luts { get; } = [];
-        public SortableObservableCollection<FolderAsset> ImageSequences { get; } = [];
-
-        public void Add(IAsset asset)
+        if (asset is FolderAsset folder)
         {
-            if (asset is FolderAsset folder)
-            {
-                ImageSequences.Add(folder);
-                return;
-            }
-
-            if (asset is FileAsset file)
-                ListOf(file.Kind).Add(file);
+            ImageSequences.Add(folder);
+            return;
         }
 
-        private SortableObservableCollection<FileAsset> ListOf(AssetKind kind) => kind switch
-        {
-            AssetKind.Image => Images,
-            AssetKind.Geometry => Geometries,
-            AssetKind.Video => Videos,
-            AssetKind.Lut => Luts,
-            _ => throw new ArgumentOutOfRangeException(nameof(kind))
-        };
+        if (asset is FileAsset file)
+            ListOf(file.Kind).Add(file);
+    }
 
-        public IAsset FindByPath(string path)
-        {
-            return Videos.FirstOrDefault(a => a.FilePath == path) as IAsset
-                ?? Images.FirstOrDefault(a => a.FilePath == path) as IAsset
-                ?? Geometries.FirstOrDefault(a => a.FilePath == path) as IAsset
-                ?? Luts.FirstOrDefault(a => a.FilePath == path) as IAsset
-                ?? ImageSequences.FirstOrDefault(a => a.FilePath == path) as IAsset;
-        }
+    private SortableObservableCollection<FileAsset> ListOf(AssetKind kind) => kind switch
+    {
+        AssetKind.Image => Images,
+        AssetKind.Geometry => Geometries,
+        AssetKind.Video => Videos,
+        AssetKind.Lut => Luts,
+        _ => throw new ArgumentOutOfRangeException(nameof(kind))
+    };
+
+    public IAsset FindByPath(string path)
+    {
+        return Videos.FirstOrDefault(a => a.FilePath == path) as IAsset
+            ?? Images.FirstOrDefault(a => a.FilePath == path) as IAsset
+            ?? Geometries.FirstOrDefault(a => a.FilePath == path) as IAsset
+            ?? Luts.FirstOrDefault(a => a.FilePath == path) as IAsset
+            ?? ImageSequences.FirstOrDefault(a => a.FilePath == path) as IAsset;
     }
 }

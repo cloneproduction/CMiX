@@ -3,13 +3,12 @@
 
 using Avalonia.Controls;
 
-namespace CMiX.Studio.Avalonia.Views
+namespace CMiX.Studio.Avalonia.Views;
+
+public partial class MidiClockState : UserControl
 {
-    public partial class MidiClockState : UserControl
+    public MidiClockState()
     {
-        public MidiClockState()
-        {
-            InitializeComponent();
-        }
+        InitializeComponent();
     }
 }

@@ -7,56 +7,55 @@ using Avalonia.Data;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 
-namespace CMiX.UI.Drag
+namespace CMiX.UI.Drag;
+
+internal static class DragHandle
 {
-    internal static class DragHandle
+    public static readonly AttachedProperty<bool> IsPressedProperty =
+        AvaloniaProperty.RegisterAttached<Control, bool>(
+            "IsPressed",
+            typeof(DragHandle),
+            defaultBindingMode: BindingMode.TwoWay);
+
+    public static bool GetIsPressed(Control obj) => obj.GetValue(IsPressedProperty);
+    public static void SetIsPressed(Control obj, bool value) => obj.SetValue(IsPressedProperty, value);
+
+    public static readonly AttachedProperty<bool> IsEnabledProperty =
+        AvaloniaProperty.RegisterAttached<Control, bool>(
+            "IsEnabled",
+            typeof(DragHandle));
+
+    public static bool GetIsEnabled(Control obj) => obj.GetValue(IsEnabledProperty);
+    public static void SetIsEnabled(Control obj, bool value) => obj.SetValue(IsEnabledProperty, value);
+
+    static DragHandle()
     {
-        public static readonly AttachedProperty<bool> IsPressedProperty =
-            AvaloniaProperty.RegisterAttached<Control, bool>(
-                "IsPressed",
-                typeof(DragHandle),
-                defaultBindingMode: BindingMode.TwoWay);
+        IsEnabledProperty.Changed.AddClassHandler<Control>(OnIsEnabledChanged);
+    }
 
-        public static bool GetIsPressed(Control obj) => obj.GetValue(IsPressedProperty);
-        public static void SetIsPressed(Control obj, bool value) => obj.SetValue(IsPressedProperty, value);
-
-        public static readonly AttachedProperty<bool> IsEnabledProperty =
-            AvaloniaProperty.RegisterAttached<Control, bool>(
-                "IsEnabled",
-                typeof(DragHandle));
-
-        public static bool GetIsEnabled(Control obj) => obj.GetValue(IsEnabledProperty);
-        public static void SetIsEnabled(Control obj, bool value) => obj.SetValue(IsEnabledProperty, value);
-
-        static DragHandle()
+    private static void OnIsEnabledChanged(Control element, AvaloniaPropertyChangedEventArgs e)
+    {
+        if (e.GetNewValue<bool>())
         {
-            IsEnabledProperty.Changed.AddClassHandler<Control>(OnIsEnabledChanged);
+            element.AddHandler(InputElement.PointerPressedEvent, OnPointerPressed, RoutingStrategies.Tunnel);
+            element.AddHandler(InputElement.PointerReleasedEvent, OnPointerReleased, RoutingStrategies.Tunnel);
         }
-
-        private static void OnIsEnabledChanged(Control element, AvaloniaPropertyChangedEventArgs e)
+        else
         {
-            if (e.GetNewValue<bool>())
-            {
-                element.AddHandler(InputElement.PointerPressedEvent, OnPointerPressed, RoutingStrategies.Tunnel);
-                element.AddHandler(InputElement.PointerReleasedEvent, OnPointerReleased, RoutingStrategies.Tunnel);
-            }
-            else
-            {
-                element.RemoveHandler(InputElement.PointerPressedEvent, OnPointerPressed);
-                element.RemoveHandler(InputElement.PointerReleasedEvent, OnPointerReleased);
-            }
+            element.RemoveHandler(InputElement.PointerPressedEvent, OnPointerPressed);
+            element.RemoveHandler(InputElement.PointerReleasedEvent, OnPointerReleased);
         }
+    }
 
-        private static void OnPointerPressed(object? sender, PointerPressedEventArgs e)
-        {
-            if (e.GetCurrentPoint(sender as Control).Properties.IsLeftButtonPressed)
-                ((Control)sender!).SetValue(IsPressedProperty, true);
-        }
+    private static void OnPointerPressed(object? sender, PointerPressedEventArgs e)
+    {
+        if (e.GetCurrentPoint(sender as Control).Properties.IsLeftButtonPressed)
+            ((Control)sender!).SetValue(IsPressedProperty, true);
+    }
 
-        private static void OnPointerReleased(object? sender, PointerReleasedEventArgs e)
-        {
-            if (e.InitialPressMouseButton == MouseButton.Left)
-                ((Control)sender!).SetValue(IsPressedProperty, false);
-        }
+    private static void OnPointerReleased(object? sender, PointerReleasedEventArgs e)
+    {
+        if (e.InitialPressMouseButton == MouseButton.Left)
+            ((Control)sender!).SetValue(IsPressedProperty, false);
     }
 }

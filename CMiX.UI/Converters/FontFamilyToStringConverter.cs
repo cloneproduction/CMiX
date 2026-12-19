@@ -6,24 +6,23 @@ using System.Globalization;
 using Avalonia.Data.Converters;
 using Avalonia.Media;
 
-namespace CMiX.UI.Converters
+namespace CMiX.UI.Converters;
+
+internal class FontFamilyToStringConverter : IValueConverter
 {
-    internal class FontFamilyToStringConverter : IValueConverter
+    public object? Convert(object? value, Type targetType, object? parameter, CultureInfo culture)
     {
-        public object? Convert(object? value, Type targetType, object? parameter, CultureInfo culture)
-        {
-            if (value is string fontFamily)
-                return new FontFamily(fontFamily);
+        if (value is string fontFamily)
+            return new FontFamily(fontFamily);
 
-            return null;
-        }
+        return null;
+    }
 
-        public object? ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture)
-        {
-            if (value is FontFamily fontFamily)
-                return fontFamily.ToString();
+    public object? ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture)
+    {
+        if (value is FontFamily fontFamily)
+            return fontFamily.ToString();
 
-            return null;
-        }
+        return null;
     }
 }

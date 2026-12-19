@@ -14,253 +14,252 @@ using Xunit;
 using static CMiX.Studio.Avalonia.Tests.Support.TreeFixtures;
 using static CMiX.Studio.Avalonia.Tests.Support.TreeScenes;
 
-namespace CMiX.Studio.Avalonia.Tests.Tree.Move
+namespace CMiX.Studio.Avalonia.Tests.Tree.Move;
+
+// The press on an entry, the rule of a press, the nearest pick and its hysteresis.
+public class TreePickTests
 {
-    // The press on an entry, the rule of a press, the nearest pick and its hysteresis.
-    public class TreePickTests
+    private readonly TreePick pick = new(TreeDragNumbers.Default);
+
+    // Layer 1 of A has two entities and a filter. Layer 2 of A has only a filter. Every empty list is closed.
+    private static Scene CreateScene() => Opened(TreeFixtures.CreateScene([2], Fill));
+
+    private static void Fill(Scene scene)
     {
-        private readonly TreePick pick = new(TreeDragNumbers.Default);
+        scene.LayerOfA(0).ModelEntityManager.AddItem(typeof(Entity));
+        scene.LayerOfA(0).ModelEntityManager.AddItem(typeof(Entity));
+        scene.LayerOfA(0).TextureModifierManager.AddItem(typeof(Blur));
+        scene.LayerOfA(1).TextureModifierManager.AddItem(typeof(Blur));
+    }
 
-        // Layer 1 of A has two entities and a filter. Layer 2 of A has only a filter. Every empty list is closed.
-        private static Scene CreateScene() => Opened(TreeFixtures.CreateScene([2], Fill));
+    private static TreeNode FilterOfTheSecondLayer(Scene scene) => scene.Group<FiltersGroup>(1).Children[0];
 
-        private static void Fill(Scene scene)
-        {
-            scene.LayerOfA(0).ModelEntityManager.AddItem(typeof(Entity));
-            scene.LayerOfA(0).ModelEntityManager.AddItem(typeof(Entity));
-            scene.LayerOfA(0).TextureModifierManager.AddItem(typeof(Blur));
-            scene.LayerOfA(1).TextureModifierManager.AddItem(typeof(Blur));
-        }
+    private static IReadOnlyList<TreeCandidate> CandidatesOf(Scene scene, TreeNode source)
+    {
+        var service = new TreeDropRules();
+        var snapshot = TreeSnapshot.Of(scene.Tree.Roots);
+        var candidates = new TreeCandidates(new TreeSlots(service), service, TreeSizes.Default);
+        return candidates.Of(snapshot, snapshot.VisibleEntries().Single(entry => ReferenceEquals(entry.Node, source)));
+    }
 
-        private static TreeNode FilterOfTheSecondLayer(Scene scene) => scene.Group<FiltersGroup>(1).Children[0];
+    // A candidate whose moved entry is at the place. The pick reads only the place.
+    private static TreeCandidate CandidateAt(double y, int depth)
+    {
+        var scene = CreateScene();
+        var candidate = CandidatesOf(scene, FilterOfTheSecondLayer(scene))[0];
+        return candidate with { Place = candidate.Place with { Y = y, Depth = depth } };
+    }
 
-        private static IReadOnlyList<TreeCandidate> CandidatesOf(Scene scene, TreeNode source)
-        {
-            var service = new TreeDropRules();
-            var snapshot = TreeSnapshot.Of(scene.Tree.Roots);
-            var candidates = new TreeCandidates(new TreeSlots(service), service, TreeSizes.Default);
-            return candidates.Of(snapshot, snapshot.VisibleEntries().Single(entry => ReferenceEquals(entry.Node, source)));
-        }
+    // The candidates of one scene, each of its own slot. The pick reads only the place.
+    private static IReadOnlyList<TreeCandidate> SlotsOfOneScene()
+    {
+        var scene = CreateScene();
+        return CandidatesOf(scene, FilterOfTheSecondLayer(scene));
+    }
 
-        // A candidate whose moved entry is at the place. The pick reads only the place.
-        private static TreeCandidate CandidateAt(double y, int depth)
-        {
-            var scene = CreateScene();
-            var candidate = CandidatesOf(scene, FilterOfTheSecondLayer(scene))[0];
-            return candidate with { Place = candidate.Place with { Y = y, Depth = depth } };
-        }
+    private static TreeCandidate At(TreeCandidate candidate, double y) => candidate with { Place = candidate.Place with { Y = y, Depth = 0 } };
 
-        // The candidates of one scene, each of its own slot. The pick reads only the place.
-        private static IReadOnlyList<TreeCandidate> SlotsOfOneScene()
-        {
-            var scene = CreateScene();
-            return CandidatesOf(scene, FilterOfTheSecondLayer(scene));
-        }
+    private static TreePress PressAt(double x, double y) => new(new TreePoint(x, y), 0, 0);
 
-        private static TreeCandidate At(TreeCandidate candidate, double y) => candidate with { Place = candidate.Place with { Y = y, Depth = 0 } };
+    [Theory]
+    [InlineData(0, 0, false)]
+    [InlineData(3, 0, false)]
+    [InlineData(4, 0, false)]
+    [InlineData(5, 0, true)]
+    [InlineData(3, 3, true)]
+    [InlineData(0, -5, true)]
+    public void PassedThreshold_Moves_TrueOnlyFartherThanTheThreshold(double dx, double dy, bool expected)
+    {
+        var press = PressAt(10, 10);
 
-        private static TreePress PressAt(double x, double y) => new(new TreePoint(x, y), 0, 0);
+        var passed = pick.HasPassedThreshold(press, new TreePoint(10 + dx, 10 + dy));
 
-        [Theory]
-        [InlineData(0, 0, false)]
-        [InlineData(3, 0, false)]
-        [InlineData(4, 0, false)]
-        [InlineData(5, 0, true)]
-        [InlineData(3, 3, true)]
-        [InlineData(0, -5, true)]
-        public void PassedThreshold_Moves_TrueOnlyFartherThanTheThreshold(double dx, double dy, bool expected)
-        {
-            var press = PressAt(10, 10);
+        Assert.Equal(expected, passed);
+    }
 
-            var passed = pick.HasPassedThreshold(press, new TreePoint(10 + dx, 10 + dy));
+    [Theory]
+    [InlineData(13.9, true)]
+    [InlineData(14, false)]
+    public void IsNearer_AMoveNearTheDistance_IsTrueOnlyUnderIt(double length, bool expected)
+    {
+        var keyMove = new TreePoint(10, 20);
 
-            Assert.Equal(expected, passed);
-        }
+        var isNearer = TreePick.IsNearer(keyMove, new TreePoint(10, 20 + length), 14);
 
-        [Theory]
-        [InlineData(13.9, true)]
-        [InlineData(14, false)]
-        public void IsNearer_AMoveNearTheDistance_IsTrueOnlyUnderIt(double length, bool expected)
-        {
-            var keyMove = new TreePoint(10, 20);
+        Assert.Equal(expected, isNearer);
+    }
 
-            var isNearer = TreePick.IsNearer(keyMove, new TreePoint(10, 20 + length), 14);
+    [Fact]
+    public void Nearest_ADraggedEntryNearAPlace_PicksThatCandidate()
+    {
+        var scene = CreateScene();
+        var candidates = CandidatesOf(scene, scene.Group<EntitiesGroup>(0).Children[1]);
+        var first = candidates[0];
+        var press = new TreePress(new TreePoint(100, 400), 10, first.Place.Depth);
 
-            Assert.Equal(expected, isNearer);
-        }
+        var nearest = pick.Nearest(candidates, press, new TreePoint(102, first.Place.Y + 10 + 3));
 
-        [Fact]
-        public void Nearest_ADraggedEntryNearAPlace_PicksThatCandidate()
-        {
-            var scene = CreateScene();
-            var candidates = CandidatesOf(scene, scene.Group<EntitiesGroup>(0).Children[1]);
-            var first = candidates[0];
-            var press = new TreePress(new TreePoint(100, 400), 10, first.Place.Depth);
+        Assert.Same(first, nearest);
+    }
 
-            var nearest = pick.Nearest(candidates, press, new TreePoint(102, first.Place.Y + 10 + 3));
+    [Fact]
+    public void Nearest_TwoSlotsAtTheSameY_PicksTheSlotAtTheDepthOfThePointerX()
+    {
+        var scene = CreateScene();
+        var source = FilterOfTheSecondLayer(scene);
+        var candidates = CandidatesOf(scene, source);
+        var current = Assert.Single(candidates, candidate => ReferenceEquals(candidate.Slot.Target, source));
+        var parentEnd = Assert.Single(candidates, candidate => candidate.Place.Y == current.Place.Y && candidate.Place.Depth < current.Place.Depth);
+        var press = new TreePress(new TreePoint(100, current.Place.Y), 0, current.Place.Depth);
+        var levelsUp = current.Place.Depth - parentEnd.Place.Depth;
 
-            Assert.Same(first, nearest);
-        }
+        var atTheStart = pick.Nearest(candidates, press, new TreePoint(100, current.Place.Y));
+        var toTheLeft = pick.Nearest(candidates, press, new TreePoint(100 - levelsUp * 24, current.Place.Y));
 
-        [Fact]
-        public void Nearest_TwoSlotsAtTheSameY_PicksTheSlotAtTheDepthOfThePointerX()
-        {
-            var scene = CreateScene();
-            var source = FilterOfTheSecondLayer(scene);
-            var candidates = CandidatesOf(scene, source);
-            var current = Assert.Single(candidates, candidate => ReferenceEquals(candidate.Slot.Target, source));
-            var parentEnd = Assert.Single(candidates, candidate => candidate.Place.Y == current.Place.Y && candidate.Place.Depth < current.Place.Depth);
-            var press = new TreePress(new TreePoint(100, current.Place.Y), 0, current.Place.Depth);
-            var levelsUp = current.Place.Depth - parentEnd.Place.Depth;
+        Assert.Same(current, atTheStart);
+        Assert.Same(parentEnd, toTheLeft);
+    }
 
-            var atTheStart = pick.Nearest(candidates, press, new TreePoint(100, current.Place.Y));
-            var toTheLeft = pick.Nearest(candidates, press, new TreePoint(100 - levelsUp * 24, current.Place.Y));
+    [Fact]
+    public void Nearest_APointer24PxToTheRight_PicksTheDeeperOfTwoSlotsAtTheSameY()
+    {
+        var cardEnd = CandidateAt(70, 3);
+        var parentEnd = CandidateAt(70, 2);
+        var candidates = new[] { parentEnd, cardEnd };
+        var press = new TreePress(new TreePoint(100, 70), 0, 2);
 
-            Assert.Same(current, atTheStart);
-            Assert.Same(parentEnd, toTheLeft);
-        }
+        var atThePress = pick.Nearest(candidates, press, new TreePoint(100, 70));
+        var toTheRight = pick.Nearest(candidates, press, new TreePoint(124, 70));
 
-        [Fact]
-        public void Nearest_APointer24PxToTheRight_PicksTheDeeperOfTwoSlotsAtTheSameY()
-        {
-            var cardEnd = CandidateAt(70, 3);
-            var parentEnd = CandidateAt(70, 2);
-            var candidates = new[] { parentEnd, cardEnd };
-            var press = new TreePress(new TreePoint(100, 70), 0, 2);
+        Assert.Same(parentEnd, atThePress);
+        Assert.Same(cardEnd, toTheRight);
+    }
 
-            var atThePress = pick.Nearest(candidates, press, new TreePoint(100, 70));
-            var toTheRight = pick.Nearest(candidates, press, new TreePoint(124, 70));
+    [Fact]
+    public void Nearest_NoCandidate_ThrowsAnArgumentException()
+    {
+        var candidates = Array.Empty<TreeCandidate>();
 
-            Assert.Same(parentEnd, atThePress);
-            Assert.Same(cardEnd, toTheRight);
-        }
+        var nearest = () => pick.Nearest(candidates, PressAt(0, 0), new TreePoint(0, 10));
 
-        [Fact]
-        public void Nearest_NoCandidate_ThrowsAnArgumentException()
-        {
-            var candidates = Array.Empty<TreeCandidate>();
+        Assert.Throws<ArgumentException>(nearest);
+    }
 
-            var nearest = () => pick.Nearest(candidates, PressAt(0, 0), new TreePoint(0, 10));
+    [Fact]
+    public void NearestOrCurrent_ANearestLessThan6PxCloser_KeepsTheCurrent()
+    {
+        var slots = SlotsOfOneScene();
+        var current = At(slots[0], 20);
+        var other = At(slots[1], 14.5);
 
-            Assert.Throws<ArgumentException>(nearest);
-        }
+        var picked = pick.NearestOrCurrent([current, other], current, PressAt(0, 0), new TreePoint(0, 10));
 
-        [Fact]
-        public void NearestOrCurrent_ANearestLessThan6PxCloser_KeepsTheCurrent()
-        {
-            var slots = SlotsOfOneScene();
-            var current = At(slots[0], 20);
-            var other = At(slots[1], 14.5);
+        Assert.Same(current, picked);
+    }
 
-            var picked = pick.NearestOrCurrent([current, other], current, PressAt(0, 0), new TreePoint(0, 10));
+    [Fact]
+    public void NearestOrCurrent_ANearest6PxCloser_PicksTheNearest()
+    {
+        var slots = SlotsOfOneScene();
+        var current = At(slots[0], 20);
+        var other = At(slots[1], 14);
 
-            Assert.Same(current, picked);
-        }
+        var picked = pick.NearestOrCurrent([current, other], current, PressAt(0, 0), new TreePoint(0, 10));
 
-        [Fact]
-        public void NearestOrCurrent_ANearest6PxCloser_PicksTheNearest()
-        {
-            var slots = SlotsOfOneScene();
-            var current = At(slots[0], 20);
-            var other = At(slots[1], 14);
+        Assert.Same(other, picked);
+    }
 
-            var picked = pick.NearestOrCurrent([current, other], current, PressAt(0, 0), new TreePoint(0, 10));
+    [Fact]
+    public void NearestOrCurrent_ACurrentThatIsNotInTheList_PicksTheNearest()
+    {
+        var slots = SlotsOfOneScene();
+        var current = At(slots[0], 10);
+        var far = At(slots[1], 40);
+        var near = At(slots[2], 12);
 
-            Assert.Same(other, picked);
-        }
+        var picked = pick.NearestOrCurrent([far, near], current, PressAt(0, 0), new TreePoint(0, 10));
 
-        [Fact]
-        public void NearestOrCurrent_ACurrentThatIsNotInTheList_PicksTheNearest()
-        {
-            var slots = SlotsOfOneScene();
-            var current = At(slots[0], 10);
-            var far = At(slots[1], 40);
-            var near = At(slots[2], 12);
+        Assert.Same(near, picked);
+    }
 
-            var picked = pick.NearestOrCurrent([far, near], current, PressAt(0, 0), new TreePoint(0, 10));
+    [Fact]
+    public void NearestOrCurrent_ARebuiltCandidateListLessThan6PxCloser_KeepsTheSlotOfTheCurrent()
+    {
+        var scene = CreateScene();
+        var source = FilterOfTheSecondLayer(scene);
+        var current = At(CandidatesOf(scene, source)[0], 20);
+        var rebuilt = CandidatesOf(scene, source);
+        var kept = At(rebuilt[0], 20);
+        var other = At(rebuilt[1], 14.5);
 
-            Assert.Same(near, picked);
-        }
+        var picked = pick.NearestOrCurrent([kept, other], current, PressAt(0, 0), new TreePoint(0, 10));
 
-        [Fact]
-        public void NearestOrCurrent_ARebuiltCandidateListLessThan6PxCloser_KeepsTheSlotOfTheCurrent()
-        {
-            var scene = CreateScene();
-            var source = FilterOfTheSecondLayer(scene);
-            var current = At(CandidatesOf(scene, source)[0], 20);
-            var rebuilt = CandidatesOf(scene, source);
-            var kept = At(rebuilt[0], 20);
-            var other = At(rebuilt[1], 14.5);
+        Assert.Same(kept, picked);
+    }
 
-            var picked = pick.NearestOrCurrent([kept, other], current, PressAt(0, 0), new TreePoint(0, 10));
+    private static readonly TreePlace EntryPlace = new(new TreeEntryKey(new object(), null), 70, 32, 32, 2, 32, false);
 
-            Assert.Same(kept, picked);
-        }
+    [Fact]
+    public void At_APointerOnAnEntry_KeepsThePointerAndItsOffsetInTheEntry()
+    {
+        var pointer = new TreePoint(120, 80);
 
-        private static readonly TreePlace EntryPlace = new(new TreeEntryKey(new object(), null), 70, 32, 32, 2, 32, false);
+        var press = TreePress.At(pointer, EntryPlace);
 
-        [Fact]
-        public void At_APointerOnAnEntry_KeepsThePointerAndItsOffsetInTheEntry()
-        {
-            var pointer = new TreePoint(120, 80);
+        Assert.Equal(new TreePress(pointer, 10, 2), press);
+    }
 
-            var press = TreePress.At(pointer, EntryPlace);
+    [Fact]
+    public void AtMiddleOf_AnEntry_PressesAtTheMiddleOfTheEntry()
+    {
+        var press = TreePress.AtMiddleOf(EntryPlace, 120);
 
-            Assert.Equal(new TreePress(pointer, 10, 2), press);
-        }
+        Assert.Equal(new TreePress(new TreePoint(120, 86), 16, 2), press);
+    }
 
-        [Fact]
-        public void AtMiddleOf_AnEntry_PressesAtTheMiddleOfTheEntry()
-        {
-            var press = TreePress.AtMiddleOf(EntryPlace, 120);
+    [Fact]
+    public void ActionOf_APlainPressOnAnEntry_Selects()
+    {
+        Assert.Equal(TreeEntryPressAction.Select, TreeEntryPressRule.ActionOf(new(IsControlDown: false, IsShiftDown: false), EntryPart.Empty));
+    }
 
-            Assert.Equal(new TreePress(new TreePoint(120, 86), 16, 2), press);
-        }
+    [Fact]
+    public void ActionOf_APlainPressOnTheName_Selects()
+    {
+        Assert.Equal(TreeEntryPressAction.Select, TreeEntryPressRule.ActionOf(new(IsControlDown: false, IsShiftDown: false), EntryPart.Name));
+    }
 
-        [Fact]
-        public void ActionOf_APlainPressOnAnEntry_Selects()
-        {
-            Assert.Equal(TreeEntryPressAction.Select, TreeEntryPressRule.ActionOf(new(IsControlDown: false, IsShiftDown: false), EntryPart.Empty));
-        }
+    [Fact]
+    public void ActionOf_APressOnTheChevronOfACard_PassesOn()
+    {
+        Assert.Equal(TreeEntryPressAction.PassOn, TreeEntryPressRule.ActionOf(new(IsControlDown: false, IsShiftDown: false), EntryPart.Disclosure));
+    }
 
-        [Fact]
-        public void ActionOf_APlainPressOnTheName_Selects()
-        {
-            Assert.Equal(TreeEntryPressAction.Select, TreeEntryPressRule.ActionOf(new(IsControlDown: false, IsShiftDown: false), EntryPart.Name));
-        }
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void ActionOf_APressOnTheIconOfACard_PassesOn(bool isShiftDown)
+    {
+        Assert.Equal(TreeEntryPressAction.PassOn, TreeEntryPressRule.ActionOf(new(IsControlDown: false, isShiftDown), EntryPart.KindIcon));
+    }
 
-        [Fact]
-        public void ActionOf_APressOnTheChevronOfACard_PassesOn()
-        {
-            Assert.Equal(TreeEntryPressAction.PassOn, TreeEntryPressRule.ActionOf(new(IsControlDown: false, IsShiftDown: false), EntryPart.Disclosure));
-        }
+    [Fact]
+    public void ActionOf_ACtrlPressOnTheIconOfACard_Stops()
+    {
+        Assert.Equal(TreeEntryPressAction.Stop, TreeEntryPressRule.ActionOf(new(IsControlDown: true, IsShiftDown: false), EntryPart.KindIcon));
+    }
 
-        [Theory]
-        [InlineData(false)]
-        [InlineData(true)]
-        public void ActionOf_APressOnTheIconOfACard_PassesOn(bool isShiftDown)
-        {
-            Assert.Equal(TreeEntryPressAction.PassOn, TreeEntryPressRule.ActionOf(new(IsControlDown: false, isShiftDown), EntryPart.KindIcon));
-        }
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void ActionOf_ACtrlPressOnAnEntry_AddsOrRemoves(bool isShiftDown)
+    {
+        Assert.Equal(TreeEntryPressAction.AddOrRemove, TreeEntryPressRule.ActionOf(new(IsControlDown: true, isShiftDown), EntryPart.Empty));
+    }
 
-        [Fact]
-        public void ActionOf_ACtrlPressOnTheIconOfACard_Stops()
-        {
-            Assert.Equal(TreeEntryPressAction.Stop, TreeEntryPressRule.ActionOf(new(IsControlDown: true, IsShiftDown: false), EntryPart.KindIcon));
-        }
-
-        [Theory]
-        [InlineData(false)]
-        [InlineData(true)]
-        public void ActionOf_ACtrlPressOnAnEntry_AddsOrRemoves(bool isShiftDown)
-        {
-            Assert.Equal(TreeEntryPressAction.AddOrRemove, TreeEntryPressRule.ActionOf(new(IsControlDown: true, isShiftDown), EntryPart.Empty));
-        }
-
-        [Fact]
-        public void ActionOf_AShiftPressOnAnEntry_SelectsARange()
-        {
-            Assert.Equal(TreeEntryPressAction.SelectRange, TreeEntryPressRule.ActionOf(new(IsControlDown: false, IsShiftDown: true), EntryPart.Empty));
-        }
+    [Fact]
+    public void ActionOf_AShiftPressOnAnEntry_SelectsARange()
+    {
+        Assert.Equal(TreeEntryPressAction.SelectRange, TreeEntryPressRule.ActionOf(new(IsControlDown: false, IsShiftDown: true), EntryPart.Empty));
     }
 }

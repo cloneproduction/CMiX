@@ -8,17 +8,16 @@ using CMiX.Core.Prefabs.Managers;
 using CMiX.Core.Texturing.Filters;
 using CMiX.Studio.Avalonia.Tree.Kinds;
 
-namespace CMiX.Studio.Avalonia.Tree.Nodes
+namespace CMiX.Studio.Avalonia.Tree.Nodes;
+
+public sealed class FiltersGroup : TreeGroup
 {
-    public sealed class FiltersGroup : TreeGroup
-    {
-        public const string Title = "Filters";
+    public const string Title = "Filters";
 
-        public FiltersGroup(IControl owner, PrefabManager manager) : base(owner, manager) { }
+    public FiltersGroup(IControl owner, PrefabManager manager) : base(owner, manager) { }
 
-        public override string Header => Title;
-        public override string IconKey => TreeIcons.FilterKey;
-        public override TreeCategory Category => TreeCategory.Filter;
-        public override IReadOnlyList<Type> AddableTypes => Tree.Add.AddableTypes.ForInterface(typeof(ITextureFilter));
-    }
+    public override string Header => Title;
+    public override string IconKey => TreeIcons.FilterKey;
+    public override TreeCategory Category => TreeCategory.Filter;
+    public override IReadOnlyList<Type> AddableTypes => Tree.Add.AddableTypes.ForInterface(typeof(ITextureFilter));
 }

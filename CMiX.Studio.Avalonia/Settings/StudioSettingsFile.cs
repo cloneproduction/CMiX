@@ -3,53 +3,52 @@
 
 using System;
 
-namespace CMiX.Studio.Avalonia.Settings
+namespace CMiX.Studio.Avalonia.Settings;
+
+// The settings file of the Studio at one path. A test gives a temp path.
+public sealed class StudioSettingsFile
 {
-    // The settings file of the Studio at one path. A test gives a temp path.
-    public sealed class StudioSettingsFile
+    public StudioSettingsFile(string filePath) => FilePath = filePath;
+
+    public string FilePath { get; }
+
+    private StudioSettings? current;
+
+    private string? lastText;
+
+    // The last settings read or saved. The first call reads the disk.
+    public StudioSettings Current => current ??= Load();
+
+    // A missing, empty, broken or locked file falls back to defaults. The Studio must start in every case.
+    public StudioSettings Load()
     {
-        public StudioSettingsFile(string filePath) => FilePath = filePath;
+        current = JsonSettingsFile.Load<StudioSettings>(FilePath);
+        lastText = JsonSettingsFile.Serialize(current);
+        return current;
+    }
 
-        public string FilePath { get; }
+    public void Save(StudioSettings settings)
+    {
+        current = settings;
+        lastText = JsonSettingsFile.Serialize(settings);
+        JsonSettingsFile.Save(FilePath, settings);
+    }
 
-        private StudioSettings? current;
+    // A close with no change touches no disk.
+    public void SaveCurrent()
+    {
+        var text = JsonSettingsFile.Serialize(Current);
+        if (text == lastText)
+            return;
 
-        private string? lastText;
-
-        // The last settings read or saved. The first call reads the disk.
-        public StudioSettings Current => current ??= Load();
-
-        // A missing, empty, broken or locked file falls back to defaults. The Studio must start in every case.
-        public StudioSettings Load()
+        try
         {
-            current = JsonSettingsFile.Load<StudioSettings>(FilePath);
-            lastText = JsonSettingsFile.Serialize(current);
-            return current;
+            JsonSettingsFile.Save(FilePath, Current);
+            lastText = text;
         }
-
-        public void Save(StudioSettings settings)
+        catch (Exception ex) when (JsonSettingsFile.IsFileError(ex))
         {
-            current = settings;
-            lastText = JsonSettingsFile.Serialize(settings);
-            JsonSettingsFile.Save(FilePath, settings);
-        }
-
-        // A close with no change touches no disk.
-        public void SaveCurrent()
-        {
-            var text = JsonSettingsFile.Serialize(Current);
-            if (text == lastText)
-                return;
-
-            try
-            {
-                JsonSettingsFile.Save(FilePath, Current);
-                lastText = text;
-            }
-            catch (Exception ex) when (JsonSettingsFile.IsFileError(ex))
-            {
-                // A disk that refuses the write loses the change, the Studio closes in every case.
-            }
+            // A disk that refuses the write loses the change, the Studio closes in every case.
         }
     }
 }

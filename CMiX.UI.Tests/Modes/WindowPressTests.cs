@@ -9,52 +9,51 @@ using CMiX.UI.Modes;
 using CMiX.UI.Tests.Support;
 using Xunit;
 
-namespace CMiX.UI.Tests.Modes
+namespace CMiX.UI.Tests.Modes;
+
+// The press handler that an editor adds to the window for the time of an edit.
+public class WindowPressTests
 {
-    // The press handler that an editor adds to the window for the time of an edit.
-    public class WindowPressTests
+    [AvaloniaFact]
+    public void Hook_ThenAPressOnTheWindow_CallsTheHandler()
     {
-        [AvaloniaFact]
-        public void Hook_ThenAPressOnTheWindow_CallsTheHandler()
-        {
-            var owner = new Border { Width = 50, Height = 50 };
-            var panel = new StackPanel();
-            panel.Children.Add(owner);
-            var window = TestWindow.Show(panel);
-            var presses = 0;
+        var owner = new Border { Width = 50, Height = 50 };
+        var panel = new StackPanel();
+        panel.Children.Add(owner);
+        var window = TestWindow.Show(panel);
+        var presses = 0;
 
-            using var press = WindowPress.Hook(owner, RoutingStrategies.Tunnel, (_, _) => presses++);
-            PointerInput.Click(window, new Point(200, 200));
+        using var press = WindowPress.Hook(owner, RoutingStrategies.Tunnel, (_, _) => presses++);
+        PointerInput.Click(window, new Point(200, 200));
 
-            Assert.NotNull(press);
-            Assert.Equal(1, presses);
-        }
+        Assert.NotNull(press);
+        Assert.Equal(1, presses);
+    }
 
-        [AvaloniaFact]
-        public void Dispose_AfterTheOwnerLeftTheTree_RemovesTheHandler()
-        {
-            var owner = new Border { Width = 50, Height = 50 };
-            var panel = new StackPanel();
-            panel.Children.Add(owner);
-            var window = TestWindow.Show(panel);
-            var presses = 0;
+    [AvaloniaFact]
+    public void Dispose_AfterTheOwnerLeftTheTree_RemovesTheHandler()
+    {
+        var owner = new Border { Width = 50, Height = 50 };
+        var panel = new StackPanel();
+        panel.Children.Add(owner);
+        var window = TestWindow.Show(panel);
+        var presses = 0;
 
-            var press = WindowPress.Hook(owner, RoutingStrategies.Tunnel, (_, _) => presses++);
-            panel.Children.Remove(owner);
-            press!.Dispose();
-            PointerInput.Click(window, new Point(200, 200));
+        var press = WindowPress.Hook(owner, RoutingStrategies.Tunnel, (_, _) => presses++);
+        panel.Children.Remove(owner);
+        press!.Dispose();
+        PointerInput.Click(window, new Point(200, 200));
 
-            Assert.Equal(0, presses);
-        }
+        Assert.Equal(0, presses);
+    }
 
-        [AvaloniaFact]
-        public void Hook_WithoutATopLevel_GivesNull()
-        {
-            var owner = new Border();
+    [AvaloniaFact]
+    public void Hook_WithoutATopLevel_GivesNull()
+    {
+        var owner = new Border();
 
-            var press = WindowPress.Hook(owner, RoutingStrategies.Tunnel, (_, _) => { });
+        var press = WindowPress.Hook(owner, RoutingStrategies.Tunnel, (_, _) => { });
 
-            Assert.Null(press);
-        }
+        Assert.Null(press);
     }
 }

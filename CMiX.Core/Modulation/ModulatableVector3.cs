@@ -4,28 +4,27 @@
 using CMiX.Core.BaseControls;
 using CMiX.Core.Factories;
 
-namespace CMiX.Core.Modulation
+namespace CMiX.Core.Modulation;
+
+public class ModulatableVector3 : ControlBase
 {
-    public class ModulatableVector3 : ControlBase
+    public ModulatableVector3(PartFactory parts)
     {
-        public ModulatableVector3(PartFactory parts)
-        {
-            X = parts.Modulatable<float>().Labeled(nameof(X));
-            Y = parts.Modulatable<float>().Labeled(nameof(Y));
-            Z = parts.Modulatable<float>().Labeled(nameof(Z));
-        }
+        X = parts.Modulatable<float>().Labeled(nameof(X));
+        Y = parts.Modulatable<float>().Labeled(nameof(Y));
+        Z = parts.Modulatable<float>().Labeled(nameof(Z));
+    }
 
-        public ModulatableValue<float> X { get; }
-        public ModulatableValue<float> Y { get; }
-        public ModulatableValue<float> Z { get; }
+    public ModulatableValue<float> X { get; }
+    public ModulatableValue<float> Y { get; }
+    public ModulatableValue<float> Z { get; }
 
-        public string Label { get; private set; } = string.Empty;
+    public string Label { get; private set; } = string.Empty;
 
-        // Labels the vector with the name, and the parts with Name X, Name Y, Name Z.
-        public ModulatableVector3 Labeled(string name)
-        {
-            Label = LabelText.OfParts(name, X, Y, Z);
-            return this;
-        }
+    // Labels the vector with the name, and the parts with Name X, Name Y, Name Z.
+    public ModulatableVector3 Labeled(string name)
+    {
+        Label = LabelText.OfParts(name, X, Y, Z);
+        return this;
     }
 }

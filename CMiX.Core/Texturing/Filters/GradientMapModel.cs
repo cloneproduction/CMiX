@@ -9,17 +9,16 @@ using CMiX.Core.Prefabs.Managers;
 using CMiX.Core.Transformation;
 using CMiX.Shaders;
 
-namespace CMiX.Core.Texturing.Filters
+namespace CMiX.Core.Texturing.Filters;
+
+public record GradientMapModel : TextureFilterModel
 {
-    public record GradientMapModel : TextureFilterModel
-    {
-        public GenericValueModel<Read> Read { get; set; } = new(Shaders.Read.Luma);
-        public ModulatableValueModel<float> Low { get; set; } = ModulatableValueModel<float>.Of(0.0f);
-        public ModulatableValueModel<float> High { get; set; } = ModulatableValueModel<float>.Of(1.0f);
-        public ModulatableValueModel<float> Blur { get; set; } = ModulatableValueModel<float>.Of(0.0f);
-        public GenericValueModel<Ramp> Ramp { get; set; } = new(Colors.Ramp.Default());
-        public ModulatableValueModel<float> Cycles { get; set; } = ModulatableValueModel<float>.Of(1.0f);
-        public ModulatableValueModel<float> Phase { get; set; } = ModulatableValueModel<float>.Of(0.0f);
-        public ModulatableValueModel<float> Soften { get; set; } = ModulatableValueModel<float>.Of(0.0f);
-    }
+    public GenericValueModel<Read> Read { get; set; } = new(Shaders.Read.Luma);
+    public ModulatableValueModel<float> Low { get; set; } = ModulatableValueModel<float>.Of(0.0f);
+    public ModulatableValueModel<float> High { get; set; } = ModulatableValueModel<float>.Of(1.0f);
+    public ModulatableValueModel<float> Blur { get; set; } = ModulatableValueModel<float>.Of(0.0f);
+    public GenericValueModel<Ramp> Ramp { get; set; } = new(Colors.Ramp.Default());
+    public ModulatableValueModel<float> Cycles { get; set; } = ModulatableValueModel<float>.Of(1.0f);
+    public ModulatableValueModel<float> Phase { get; set; } = ModulatableValueModel<float>.Of(0.0f);
+    public ModulatableValueModel<float> Soften { get; set; } = ModulatableValueModel<float>.Of(0.0f);
 }

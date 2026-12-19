@@ -5,26 +5,25 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Presenters;
 
-namespace CMiX.Studio.Avalonia.Views.Areas
-{
-    // The editor of the node the project tree sends to the inspector (ProjectTree.InspectedNode). The DataContext is the ProjectTree.
-    public partial class PanelInspector : UserControl
-    {
-        public PanelInspector()
-        {
-            InitializeComponent();
-            editor.TemplateApplied += (_, _) =>
-            {
-                if (editor.Presenter is { } presenter)
-                    presenter.PropertyChanged += (_, e) =>
-                    {
-                        if (e.Property == ContentPresenter.ChildProperty && e.NewValue is not null)
-                            EditorViewsBuilt++;
-                    };
-            };
-        }
+namespace CMiX.Studio.Avalonia.Views.Areas;
 
-        // The number of editor views that the data templates built. A budget test reads it.
-        internal int EditorViewsBuilt { get; private set; }
+// The editor of the node the project tree sends to the inspector (ProjectTree.InspectedNode). The DataContext is the ProjectTree.
+public partial class PanelInspector : UserControl
+{
+    public PanelInspector()
+    {
+        InitializeComponent();
+        editor.TemplateApplied += (_, _) =>
+        {
+            if (editor.Presenter is { } presenter)
+                presenter.PropertyChanged += (_, e) =>
+                {
+                    if (e.Property == ContentPresenter.ChildProperty && e.NewValue is not null)
+                        EditorViewsBuilt++;
+                };
+        };
     }
+
+    // The number of editor views that the data templates built. A budget test reads it.
+    internal int EditorViewsBuilt { get; private set; }
 }

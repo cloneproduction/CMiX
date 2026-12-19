@@ -3,13 +3,12 @@
 
 using CMiX.UI.Controls.Parts;
 
-namespace CMiX.UI.Controls.Vectors
+namespace CMiX.UI.Controls.Vectors;
+
+public partial class EditorVector3 : UserControlCaptioned
 {
-    public partial class EditorVector3 : UserControlCaptioned
+    public EditorVector3()
     {
-        public EditorVector3()
-        {
-            InitializeComponent();
-        }
+        InitializeComponent();
     }
 }

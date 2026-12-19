@@ -7,20 +7,19 @@ using CMiX.Core.Prefabs.Managers;
 using CMiX.Core.Text;
 using CMiX.Core.Transformation;
 
-namespace CMiX.Core.Entities
+namespace CMiX.Core.Entities;
+
+public record TextEntityModel : ItemModel
 {
-    public record TextEntityModel : ItemModel
-    {
-        public PrefabManagerModel ModifierManager { get; set; } = new();
-        public TransformSRTModel TransformSRT { get; set; } = new();
-        public GenericValueModel<string> Text { get; set; } = new("CMiX");
-        public GenericValueModel<float> Size { get; set; } = new(0.8f);
-        public GenericValueModel<string> Color { get; set; } = new("#ffffffff");
-        public GenericValueModel<TextStyle> Style { get; set; } = new(TextStyle.Normal);
-        public GenericValueModel<string> FontFamily { get; set; } = new("Arial");
-        public GenericValueModel<float> LineHeight { get; set; } = new(1.50f);
-        public GenericValueModel<float> Width { get; set; } = new(9.0f);
-        public GenericValueModel<TextHorizontalAlignment> HorizontalAlignment { get; set; } = new(TextHorizontalAlignment.Left);
-        public GenericValueModel<TextAnchor> Anchor { get; set; } = new(TextAnchor.Center);
-    }
+    public PrefabManagerModel ModifierManager { get; set; } = new();
+    public TransformSRTModel TransformSRT { get; set; } = new();
+    public GenericValueModel<string> Text { get; set; } = new("CMiX");
+    public GenericValueModel<float> Size { get; set; } = new(0.8f);
+    public GenericValueModel<string> Color { get; set; } = new("#ffffffff");
+    public GenericValueModel<TextStyle> Style { get; set; } = new(TextStyle.Normal);
+    public GenericValueModel<string> FontFamily { get; set; } = new("Arial");
+    public GenericValueModel<float> LineHeight { get; set; } = new(1.50f);
+    public GenericValueModel<float> Width { get; set; } = new(9.0f);
+    public GenericValueModel<TextHorizontalAlignment> HorizontalAlignment { get; set; } = new(TextHorizontalAlignment.Left);
+    public GenericValueModel<TextAnchor> Anchor { get; set; } = new(TextAnchor.Center);
 }

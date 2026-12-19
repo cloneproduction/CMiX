@@ -3,13 +3,12 @@
 
 using Avalonia.Controls;
 
-namespace CMiX.Studio.Avalonia.Views
+namespace CMiX.Studio.Avalonia.Views;
+
+public partial class SamplerState : UserControl
 {
-    public partial class SamplerState : UserControl
+    public SamplerState()
     {
-        public SamplerState()
-        {
-            InitializeComponent();
-        }
+        InitializeComponent();
     }
 }

@@ -4,96 +4,95 @@
 using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 
-namespace CMiX.Core.Prefabs.Managers
+namespace CMiX.Core.Prefabs.Managers;
+
+public class ManagerData : ObservableObject
 {
-    public class ManagerData : ObservableObject
+    public ManagerData()
     {
-        public ManagerData()
-        {
-            Items.CollectionChanged += (s, e) => OnPropertyChanged(nameof(SelectedIndex));
-        }
-
-        private Guid _id = Guid.NewGuid();
-
-        public Guid ID
-        {
-            get => _id;
-            set
-            {
-                if (_id == value)
-                    return;
-                _id = value;
-                IdChanged?.Invoke();
-            }
-        }
-
-        // Raised when the ID changes, so what is derived from it (the hide value of the list) follows.
-        public event Action IdChanged;
-        public ObservableCollection<IControl> Items { get; } = [];
-
-        private IControl _selectedItem;
-        public IControl SelectedItem
-        {
-            get => _selectedItem;
-            private set
-            {
-                if (!SetProperty(ref _selectedItem, value))
-                    return;
-                OnPropertyChanged(nameof(SelectedIndex));
-            }
-        }
-
-        public int SelectedIndex => SelectedItem is null ? -1 : Items.IndexOf(SelectedItem);
-
-        public IControl FindById(Guid id) => Items.FirstOrDefault(item => item.ID == id);
-
-        public IControl ItemAt(int index)
-        {
-            if (index < 0 || index >= Items.Count)
-                return null;
-            return Items[index];
-        }
-
-        // The new item is selected.
-        public void Insert(int index, IControl control)
-        {
-            Items.Insert(index, control);
-            SelectedItem = control;
-        }
-
-        // Returns the index the control had, or -1 when it is not in the list.
-        // When the selected item is removed, the item before it is selected. For the first item, it is the next one.
-        public int Remove(IControl control)
-        {
-            var index = Items.IndexOf(control);
-            if (index < 0)
-                return -1;
-
-            if (ReferenceEquals(control, SelectedItem))
-                SelectedItem = Items.Count == 1 ? null : Items[index == 0 ? 1 : index - 1];
-            Items.RemoveAt(index);
-            return index;
-        }
-
-        // The selection stays on the moved item, also when a listener clears it during the move.
-        public bool Move(int oldIndex, int newIndex)
-        {
-            if (oldIndex < 0 || oldIndex >= Items.Count)
-                return false;
-            if (newIndex < 0 || newIndex >= Items.Count)
-                return false;
-
-            var selected = SelectedItem;
-            Items.Move(oldIndex, newIndex);
-            Select(selected);
-            return true;
-        }
-
-        // A control that is not in the list leaves nothing selected.
-        public void Select(IControl control) => SelectedItem = control is not null && Items.Contains(control) ? control : null;
-
-        public void SelectAt(int index) => Select(ItemAt(index));
-
-        public void ClearSelection() => SelectedItem = null;
+        Items.CollectionChanged += (s, e) => OnPropertyChanged(nameof(SelectedIndex));
     }
+
+    private Guid _id = Guid.NewGuid();
+
+    public Guid ID
+    {
+        get => _id;
+        set
+        {
+            if (_id == value)
+                return;
+            _id = value;
+            IdChanged?.Invoke();
+        }
+    }
+
+    // Raised when the ID changes, so what is derived from it (the hide value of the list) follows.
+    public event Action IdChanged;
+    public ObservableCollection<IControl> Items { get; } = [];
+
+    private IControl _selectedItem;
+    public IControl SelectedItem
+    {
+        get => _selectedItem;
+        private set
+        {
+            if (!SetProperty(ref _selectedItem, value))
+                return;
+            OnPropertyChanged(nameof(SelectedIndex));
+        }
+    }
+
+    public int SelectedIndex => SelectedItem is null ? -1 : Items.IndexOf(SelectedItem);
+
+    public IControl FindById(Guid id) => Items.FirstOrDefault(item => item.ID == id);
+
+    public IControl ItemAt(int index)
+    {
+        if (index < 0 || index >= Items.Count)
+            return null;
+        return Items[index];
+    }
+
+    // The new item is selected.
+    public void Insert(int index, IControl control)
+    {
+        Items.Insert(index, control);
+        SelectedItem = control;
+    }
+
+    // Returns the index the control had, or -1 when it is not in the list.
+    // When the selected item is removed, the item before it is selected. For the first item, it is the next one.
+    public int Remove(IControl control)
+    {
+        var index = Items.IndexOf(control);
+        if (index < 0)
+            return -1;
+
+        if (ReferenceEquals(control, SelectedItem))
+            SelectedItem = Items.Count == 1 ? null : Items[index == 0 ? 1 : index - 1];
+        Items.RemoveAt(index);
+        return index;
+    }
+
+    // The selection stays on the moved item, also when a listener clears it during the move.
+    public bool Move(int oldIndex, int newIndex)
+    {
+        if (oldIndex < 0 || oldIndex >= Items.Count)
+            return false;
+        if (newIndex < 0 || newIndex >= Items.Count)
+            return false;
+
+        var selected = SelectedItem;
+        Items.Move(oldIndex, newIndex);
+        Select(selected);
+        return true;
+    }
+
+    // A control that is not in the list leaves nothing selected.
+    public void Select(IControl control) => SelectedItem = control is not null && Items.Contains(control) ? control : null;
+
+    public void SelectAt(int index) => Select(ItemAt(index));
+
+    public void ClearSelection() => SelectedItem = null;
 }

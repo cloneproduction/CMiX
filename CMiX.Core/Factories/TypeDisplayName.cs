@@ -6,20 +6,19 @@ using System.Reflection;
 using System.Text.RegularExpressions;
 using CMiX.Core.Modulation.Modifiers;
 
-namespace CMiX.Core.Factories
+namespace CMiX.Core.Factories;
+
+public static class TypeDisplayName
 {
-    public static class TypeDisplayName
-    {
-        // The ModifierLabel of a type, or null when it has none.
-        public static string LabelOf(Type type) => type.GetCustomAttribute<ModifierLabelAttribute>()?.Label;
+    // The ModifierLabel of a type, or null when it has none.
+    public static string LabelOf(Type type) => type.GetCustomAttribute<ModifierLabelAttribute>()?.Label;
 
-        // The DisplayName of a type, else its name with spaces: BubbleNoise gives Bubble Noise.
-        public static string Of(Type type) =>
-            type.GetCustomAttribute<DisplayNameAttribute>()?.DisplayName ?? PascalCaseToDisplay(type.Name);
+    // The DisplayName of a type, else its name with spaces: BubbleNoise gives Bubble Noise.
+    public static string Of(Type type) =>
+        type.GetCustomAttribute<DisplayNameAttribute>()?.DisplayName ?? PascalCaseToDisplay(type.Name);
 
-        public static string PascalCaseToDisplay(string name) =>
-            Regex.Replace(
-                Regex.Replace(name, @"(\P{Ll})(\P{Ll}\p{Ll})", "$1 $2"),
-                @"(\p{Ll})(\P{Ll})", "$1 $2");
-    }
+    public static string PascalCaseToDisplay(string name) =>
+        Regex.Replace(
+            Regex.Replace(name, @"(\P{Ll})(\P{Ll}\p{Ll})", "$1 $2"),
+            @"(\p{Ll})(\P{Ll})", "$1 $2");
 }

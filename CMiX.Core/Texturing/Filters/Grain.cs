@@ -4,27 +4,26 @@
 using CMiX.Core.Factories;
 using CMiX.Core.Modulation;
 
-namespace CMiX.Core.Texturing.Filters
+namespace CMiX.Core.Texturing.Filters;
+
+[FilterCategory(FilterCategory.Stylize)]
+public class Grain : TextureFilterBase
 {
-    [FilterCategory(FilterCategory.Stylize)]
-    public class Grain : TextureFilterBase
+    public Grain(PartFactory parts) : base(parts)
     {
-        public Grain(PartFactory parts) : base(parts)
-        {
-            Amount = parts.Modulatable<float>().Labeled(nameof(Amount));
-            Size = parts.Modulatable<float>().Labeled(nameof(Size));
-            Time = parts.Modulatable<float>().Labeled(nameof(Time));
-            Seed = parts.Modulatable<float>().Labeled(nameof(Seed));
-            GreyScale = parts.Modulatable<float>().Labeled(nameof(GreyScale));
+        Amount = parts.Modulatable<float>().Labeled(nameof(Amount));
+        Size = parts.Modulatable<float>().Labeled(nameof(Size));
+        Time = parts.Modulatable<float>().Labeled(nameof(Time));
+        Seed = parts.Modulatable<float>().Labeled(nameof(Seed));
+        GreyScale = parts.Modulatable<float>().Labeled(nameof(GreyScale));
 
-            // The order of the shader pins.
-            Bindables = [Amount, Size, Time, Seed, GreyScale];
-        }
-
-        public ModulatableValue<float> Amount { get; }
-        public ModulatableValue<float> Size { get; }
-        public ModulatableValue<float> Time { get; }
-        public ModulatableValue<float> Seed { get; }
-        public ModulatableValue<float> GreyScale { get; }
+        // The order of the shader pins.
+        Bindables = [Amount, Size, Time, Seed, GreyScale];
     }
+
+    public ModulatableValue<float> Amount { get; }
+    public ModulatableValue<float> Size { get; }
+    public ModulatableValue<float> Time { get; }
+    public ModulatableValue<float> Seed { get; }
+    public ModulatableValue<float> GreyScale { get; }
 }

@@ -8,15 +8,14 @@ using Avalonia.VisualTree;
 using CMiX.UI.Popups.Frames;
 using Xunit;
 
-namespace CMiX.Studio.Avalonia.Tests.Support
+namespace CMiX.Studio.Avalonia.Tests.Support;
+
+// The check of the CMiX look of an open menu: the menu names no theme, and its type theme draws it in a PopupFrame.
+internal static class MenuLook
 {
-    // The check of the CMiX look of an open menu: the menu names no theme, and its type theme draws it in a PopupFrame.
-    internal static class MenuLook
+    public static void AssertHasTheCMiXLook(ContextMenu menu)
     {
-        public static void AssertHasTheCMiXLook(ContextMenu menu)
-        {
-            Assert.False(menu.IsSet(StyledElement.ThemeProperty), "The menu names a theme of its own.");
-            Assert.NotEmpty(menu.GetVisualDescendants().OfType<PopupFrame>());
-        }
+        Assert.False(menu.IsSet(StyledElement.ThemeProperty), "The menu names a theme of its own.");
+        Assert.NotEmpty(menu.GetVisualDescendants().OfType<PopupFrame>());
     }
 }

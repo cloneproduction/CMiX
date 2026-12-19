@@ -5,39 +5,38 @@ using System.Collections.Generic;
 using CMiX.Studio.Avalonia.Tree.Entries;
 using CMiX.Studio.Avalonia.Tree.Layout;
 
-namespace CMiX.Studio.Avalonia.Tree.Move
+namespace CMiX.Studio.Avalonia.Tree.Move;
+
+// A legal slot with the tree as if the source were dropped on it. The place is the box of the moved entry.
+public sealed record TreeCandidate
 {
-    // A legal slot with the tree as if the source were dropped on it. The place is the box of the moved entry.
-    public sealed record TreeCandidate
+    private readonly TreeSnapshot live;
+    private readonly TreeBlock block;
+    private readonly TreeSizes sizes;
+    private TreeSnapshot? snapshot;
+    private TreeLayout? layout;
+
+    public TreeCandidate(TreeSlot slot, TreePlace place, TreeSnapshot live, TreeBlock block, TreeSizes sizes)
     {
-        private readonly TreeSnapshot live;
-        private readonly TreeBlock block;
-        private readonly TreeSizes sizes;
-        private TreeSnapshot? snapshot;
-        private TreeLayout? layout;
+        Slot = slot;
+        Place = place;
+        this.live = live;
+        this.block = block;
+        this.sizes = sizes;
+    }
 
-        public TreeCandidate(TreeSlot slot, TreePlace place, TreeSnapshot live, TreeBlock block, TreeSizes sizes)
-        {
-            Slot = slot;
-            Place = place;
-            this.live = live;
-            this.block = block;
-            this.sizes = sizes;
-        }
+    public TreeSlot Slot { get; }
 
-        public TreeSlot Slot { get; }
+    public TreePlace Place { get; init; }
 
-        public TreePlace Place { get; init; }
+    public TreeSnapshot Snapshot => snapshot ??= TreeMove.Of(live, block, Slot);
 
-        public TreeSnapshot Snapshot => snapshot ??= TreeMove.Of(live, block, Slot);
+    public TreeLayout Layout => layout ??= TreeLayout.Of(Snapshot, sizes);
 
-        public TreeLayout Layout => layout ??= TreeLayout.Of(Snapshot, sizes);
-
-        // The live entry that gets the dropped entry, null at the root. Option E hides an empty list, so its card is the holder that the live tree shows.
-        public TreeEntryKey? LiveHolderIn(IReadOnlyDictionary<TreeEntryKey, TreeEntry> liveEntries)
-        {
-            var parent = Place.Key.Parent;
-            return parent is null || liveEntries.ContainsKey(parent) ? parent : Slot.ShownTarget;
-        }
+    // The live entry that gets the dropped entry, null at the root. Option E hides an empty list, so its card is the holder that the live tree shows.
+    public TreeEntryKey? LiveHolderIn(IReadOnlyDictionary<TreeEntryKey, TreeEntry> liveEntries)
+    {
+        var parent = Place.Key.Parent;
+        return parent is null || liveEntries.ContainsKey(parent) ? parent : Slot.ShownTarget;
     }
 }

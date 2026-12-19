@@ -3,13 +3,12 @@
 
 using Avalonia.Controls.Primitives;
 
-namespace CMiX.Studio.Avalonia.Views.Modulation
+namespace CMiX.Studio.Avalonia.Views.Modulation;
+
+public partial class PanelModulatable : HeaderedContentControl
 {
-    public partial class PanelModulatable : HeaderedContentControl
+    public PanelModulatable()
     {
-        public PanelModulatable()
-        {
-            InitializeComponent();
-        }
+        InitializeComponent();
     }
 }

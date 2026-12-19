@@ -9,58 +9,57 @@ using CMiX.UI.Tests.Support;
 using CommunityToolkit.Mvvm.Input;
 using Xunit;
 
-namespace CMiX.UI.Tests.Menus
+namespace CMiX.UI.Tests.Menus;
+
+// A right-click on the leading or the trailing content of an editor, such as the assign button,
+// is not for the editor. Its Reset menu must not open for it.
+public class SideContentContextMenuTests
 {
-    // A right-click on the leading or the trailing content of an editor, such as the assign button,
-    // is not for the editor. Its Reset menu must not open for it.
-    public class SideContentContextMenuTests
+    private static Control Editor(string kind, Button side) => kind switch
     {
-        private static Control Editor(string kind, Button side) => kind switch
-        {
-            "drag-trailing" => new DragValue { ResetCommand = new RelayCommand(() => { }), TrailingContent = side },
-            "drag-leading" => new DragValue { ResetCommand = new RelayCommand(() => { }), LeadingContent = side },
-            "slider-trailing" => new SliderCMiX { ResetCommand = new RelayCommand(() => { }), TrailingContent = side },
-            _ => new ComboBoxCaptioned { ResetCommand = new RelayCommand(() => { }), TrailingContent = side }
-        };
+        "drag-trailing" => new DragValue { ResetCommand = new RelayCommand(() => { }), TrailingContent = side },
+        "drag-leading" => new DragValue { ResetCommand = new RelayCommand(() => { }), LeadingContent = side },
+        "slider-trailing" => new SliderCMiX { ResetCommand = new RelayCommand(() => { }), TrailingContent = side },
+        _ => new ComboBoxCaptioned { ResetCommand = new RelayCommand(() => { }), TrailingContent = side }
+    };
 
-        private static Control Show(string kind, Button side)
-        {
-            var editor = Editor(kind, side);
-            editor.Width = 400;
-            editor.HorizontalAlignment = HorizontalAlignment.Left;
-            editor.VerticalAlignment = VerticalAlignment.Top;
-            new Window { Content = editor, Width = 600, Height = 200 }.Show();
-            Dispatcher.UIThread.RunJobs();
-            return editor;
-        }
+    private static Control Show(string kind, Button side)
+    {
+        var editor = Editor(kind, side);
+        editor.Width = 400;
+        editor.HorizontalAlignment = HorizontalAlignment.Left;
+        editor.VerticalAlignment = VerticalAlignment.Top;
+        new Window { Content = editor, Width = 600, Height = 200 }.Show();
+        Dispatcher.UIThread.RunJobs();
+        return editor;
+    }
 
-        [AvaloniaTheory]
-        [InlineData("drag-trailing")]
-        [InlineData("drag-leading")]
-        [InlineData("slider-trailing")]
-        [InlineData("combo-trailing")]
-        public void RightClick_OnTheSideContent_OpensNoMenu(string kind)
-        {
-            var side = new Button { Content = "side", Width = 30 };
-            var editor = Show(kind, side);
+    [AvaloniaTheory]
+    [InlineData("drag-trailing")]
+    [InlineData("drag-leading")]
+    [InlineData("slider-trailing")]
+    [InlineData("combo-trailing")]
+    public void RightClick_OnTheSideContent_OpensNoMenu(string kind)
+    {
+        var side = new Button { Content = "side", Width = 30 };
+        var editor = Show(kind, side);
 
-            ContextMenuInput.Request(side);
+        ContextMenuInput.Request(side);
 
-            Assert.Null(editor.ContextMenu);
-        }
+        Assert.Null(editor.ContextMenu);
+    }
 
-        [AvaloniaTheory]
-        [InlineData("drag-trailing")]
-        [InlineData("drag-leading")]
-        [InlineData("slider-trailing")]
-        [InlineData("combo-trailing")]
-        public void RightClick_OnTheEditorItself_OpensTheMenu(string kind)
-        {
-            var editor = Show(kind, new Button { Content = "side", Width = 30 });
+    [AvaloniaTheory]
+    [InlineData("drag-trailing")]
+    [InlineData("drag-leading")]
+    [InlineData("slider-trailing")]
+    [InlineData("combo-trailing")]
+    public void RightClick_OnTheEditorItself_OpensTheMenu(string kind)
+    {
+        var editor = Show(kind, new Button { Content = "side", Width = 30 });
 
-            ContextMenuInput.Request(editor);
+        ContextMenuInput.Request(editor);
 
-            Assert.True(editor.ContextMenu!.IsOpen);
-        }
+        Assert.True(editor.ContextMenu!.IsOpen);
     }
 }

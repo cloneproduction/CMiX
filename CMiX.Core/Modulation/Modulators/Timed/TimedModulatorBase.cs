@@ -8,138 +8,137 @@ using CMiX.Core.Tempo;
 using CMiX.Core.Undo;
 using CommunityToolkit.Mvvm.Input;
 
-namespace CMiX.Core.Modulation.Modulators
+namespace CMiX.Core.Modulation.Modulators;
+
+// A modulator that follows the master beat: a beat index, an easing, a center and a width.
+public abstract class TimedModulatorBase : ModulatorBase, IDisposable, IBeatModulator
 {
-    // A modulator that follows the master beat: a beat index, an easing, a center and a width.
-    public abstract class TimedModulatorBase : ModulatorBase, IDisposable, IBeatModulator
+    protected TimedModulatorBase(PartFactory parts, MasterBeat masterBeat, TransactionManager transactions)
     {
-        protected TimedModulatorBase(PartFactory parts, MasterBeat masterBeat, TransactionManager transactions)
+        BeatIndex = parts.Value<int>();
+        Easing = parts.Make<Easing>();
+        Center = parts.Value<float>();
+        Width = parts.Value<float>();
+
+        ResetCommand = new RelayCommand(Reset);
+        MultiplyCommand = new RelayCommand(Multiply);
+        DivideCommand = new RelayCommand(Divide);
+
+        _transactions = transactions;
+
+        _onBPMChanged = (s, e) =>
         {
-            BeatIndex = parts.Value<int>();
-            Easing = parts.Make<Easing>();
-            Center = parts.Value<float>();
-            Width = parts.Value<float>();
-
-            ResetCommand = new RelayCommand(Reset);
-            MultiplyCommand = new RelayCommand(Multiply);
-            DivideCommand = new RelayCommand(Divide);
-
-            _transactions = transactions;
-
-            _onBPMChanged = (s, e) =>
-            {
-                if (e.PropertyName != nameof(GenericValue<int>.Value) && e.PropertyName != nameof(MasterBeat.Periods))
-                    return;
-
-                OnPropertyChanged(nameof(BPM));
-                UpdateAnimatedDouble();
-            };
-            BeatIndex.PropertyChanged += _onBPMChanged;
-
-            MasterBeat = masterBeat;
-        }
-
-        private readonly System.ComponentModel.PropertyChangedEventHandler _onBPMChanged;
-        private readonly TransactionManager _transactions;
-
-        public ICommand ResetCommand { get; set; }
-        public ICommand MultiplyCommand { get; set; }
-        public ICommand DivideCommand { get; set; }
-        public GenericValue<int> BeatIndex { get; set; }
-
-        public GenericValue<float> Center { get; set; }
-        public GenericValue<float> Width { get; set; }
-
-        public Easing Easing { get; set; }
-
-        private IAnimatedDouble _animatedDouble;
-        public IAnimatedDouble AnimatedDouble
-        {
-            get => _animatedDouble;
-            set
-            {
-                var old = _animatedDouble;
-                _animatedDouble = value;
-                OnAnimatedDoubleChanged(old, value);
-                OnPropertyChanged();
-            }
-        }
-
-        // A subclass that listens to the beat moves its subscription from the old beat to the new one.
-        protected virtual void OnAnimatedDoubleChanged(IAnimatedDouble oldBeat, IAnimatedDouble newBeat)
-        {
-        }
-
-        private void UpdateAnimatedDouble()
-        {
-            if (_masterBeat?.AnimatedDoubleProvider is null)
+            if (e.PropertyName != nameof(GenericValue<int>.Value) && e.PropertyName != nameof(MasterBeat.Periods))
                 return;
-            int index = BeatIndex.Value + _masterBeat.BeatIndex.Value;
-            var resolved = _masterBeat.AnimatedDoubleProvider(index);
 
-            if (ReferenceEquals(resolved, _animatedDouble))
-                return;
-            AnimatedDouble = resolved;
+            OnPropertyChanged(nameof(BPM));
+            UpdateAnimatedDouble();
+        };
+        BeatIndex.PropertyChanged += _onBPMChanged;
+
+        MasterBeat = masterBeat;
+    }
+
+    private readonly System.ComponentModel.PropertyChangedEventHandler _onBPMChanged;
+    private readonly TransactionManager _transactions;
+
+    public ICommand ResetCommand { get; set; }
+    public ICommand MultiplyCommand { get; set; }
+    public ICommand DivideCommand { get; set; }
+    public GenericValue<int> BeatIndex { get; set; }
+
+    public GenericValue<float> Center { get; set; }
+    public GenericValue<float> Width { get; set; }
+
+    public Easing Easing { get; set; }
+
+    private IAnimatedDouble _animatedDouble;
+    public IAnimatedDouble AnimatedDouble
+    {
+        get => _animatedDouble;
+        set
+        {
+            var old = _animatedDouble;
+            _animatedDouble = value;
+            OnAnimatedDoubleChanged(old, value);
+            OnPropertyChanged();
         }
+    }
 
-        private MasterBeat _masterBeat;
-        public MasterBeat MasterBeat
+    // A subclass that listens to the beat moves its subscription from the old beat to the new one.
+    protected virtual void OnAnimatedDoubleChanged(IAnimatedDouble oldBeat, IAnimatedDouble newBeat)
+    {
+    }
+
+    private void UpdateAnimatedDouble()
+    {
+        if (_masterBeat?.AnimatedDoubleProvider is null)
+            return;
+        int index = BeatIndex.Value + _masterBeat.BeatIndex.Value;
+        var resolved = _masterBeat.AnimatedDoubleProvider(index);
+
+        if (ReferenceEquals(resolved, _animatedDouble))
+            return;
+        AnimatedDouble = resolved;
+    }
+
+    private MasterBeat _masterBeat;
+    public MasterBeat MasterBeat
+    {
+        get => _masterBeat;
+        set
         {
-            get => _masterBeat;
-            set
-            {
-                if (_masterBeat is not null)
-                {
-                    _masterBeat.BeatIndex.PropertyChanged -= _onBPMChanged;
-                    _masterBeat.PropertyChanged -= _onBPMChanged;
-                }
-                _masterBeat = value;
-                if (_masterBeat is not null)
-                {
-                    _masterBeat.BeatIndex.PropertyChanged += _onBPMChanged;
-                    _masterBeat.PropertyChanged += _onBPMChanged;
-                    UpdateAnimatedDouble();
-                }
-                OnPropertyChanged(nameof(BPM));
-            }
-        }
-
-        public float BPM
-        {
-            get
-            {
-                var periods = MasterBeat.Periods;
-                var index = Math.Clamp(BeatIndex.Value + MasterBeat.BeatIndex.Value, 0, periods.Length - 1);
-                return MasterBeat.BpmOf(periods[index]);
-            }
-        }
-
-        private const int MaxIndex = 4;
-        private const int MinIndex = -4;
-
-        public void Reset() => _transactions.RecordAsOneStep(this, () => BeatIndex.Value = 0);
-
-        public void Multiply() => _transactions.RecordAsOneStep(this, () =>
-        {
-            if (BeatIndex.Value > MinIndex)
-                BeatIndex.Value--;
-        });
-
-        public void Divide() => _transactions.RecordAsOneStep(this, () =>
-        {
-            if (BeatIndex.Value < MaxIndex)
-                BeatIndex.Value++;
-        });
-
-        public virtual void Dispose()
-        {
-            BeatIndex.PropertyChanged -= _onBPMChanged;
             if (_masterBeat is not null)
             {
                 _masterBeat.BeatIndex.PropertyChanged -= _onBPMChanged;
                 _masterBeat.PropertyChanged -= _onBPMChanged;
             }
-            AnimatedDouble = null;
+            _masterBeat = value;
+            if (_masterBeat is not null)
+            {
+                _masterBeat.BeatIndex.PropertyChanged += _onBPMChanged;
+                _masterBeat.PropertyChanged += _onBPMChanged;
+                UpdateAnimatedDouble();
+            }
+            OnPropertyChanged(nameof(BPM));
         }
+    }
+
+    public float BPM
+    {
+        get
+        {
+            var periods = MasterBeat.Periods;
+            var index = Math.Clamp(BeatIndex.Value + MasterBeat.BeatIndex.Value, 0, periods.Length - 1);
+            return MasterBeat.BpmOf(periods[index]);
+        }
+    }
+
+    private const int MaxIndex = 4;
+    private const int MinIndex = -4;
+
+    public void Reset() => _transactions.RecordAsOneStep(this, () => BeatIndex.Value = 0);
+
+    public void Multiply() => _transactions.RecordAsOneStep(this, () =>
+    {
+        if (BeatIndex.Value > MinIndex)
+            BeatIndex.Value--;
+    });
+
+    public void Divide() => _transactions.RecordAsOneStep(this, () =>
+    {
+        if (BeatIndex.Value < MaxIndex)
+            BeatIndex.Value++;
+    });
+
+    public virtual void Dispose()
+    {
+        BeatIndex.PropertyChanged -= _onBPMChanged;
+        if (_masterBeat is not null)
+        {
+            _masterBeat.BeatIndex.PropertyChanged -= _onBPMChanged;
+            _masterBeat.PropertyChanged -= _onBPMChanged;
+        }
+        AnimatedDouble = null;
     }
 }

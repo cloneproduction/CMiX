@@ -4,16 +4,15 @@
 using CMiX.Core.Prefabs;
 using CMiX.Core.Prefabs.Managers;
 
-namespace CMiX.Core.Modulation.Modifiers
+namespace CMiX.Core.Modulation.Modifiers;
+
+public record TexCoordModifierModel : ItemModel
 {
-    public record TexCoordModifierModel : ItemModel
-    {
-        public bool IsExpanded { get; set; } = true;
-        public ModulatableVector2Model Location { get; set; } = ModulatableVector2Model.Of(0f, 0f);
-        public ModulatableVector2Model Scale { get; set; } = ModulatableVector2Model.Of(1.0f, 1.0f);
-        public ModulatableValueModel<float> Rotation { get; set; } = ModulatableValueModel<float>.Of(0f);
-        public ModulatableValueModel<float> Uniform { get; set; } = ModulatableValueModel<float>.Of(1.0f);
-        public PrefabManagerModel ModulatorManager { get; set; } = new();
-        public ModifierModeSelectorModel ModifierModeSelector { get; set; } = new(ModifierMode.PerInstance, 1);
-    }
+    public bool IsExpanded { get; set; } = true;
+    public ModulatableVector2Model Location { get; set; } = ModulatableVector2Model.Of(0f, 0f);
+    public ModulatableVector2Model Scale { get; set; } = ModulatableVector2Model.Of(1.0f, 1.0f);
+    public ModulatableValueModel<float> Rotation { get; set; } = ModulatableValueModel<float>.Of(0f);
+    public ModulatableValueModel<float> Uniform { get; set; } = ModulatableValueModel<float>.Of(1.0f);
+    public PrefabManagerModel ModulatorManager { get; set; } = new();
+    public ModifierModeSelectorModel ModifierModeSelector { get; set; } = new(ModifierMode.PerInstance, 1);
 }

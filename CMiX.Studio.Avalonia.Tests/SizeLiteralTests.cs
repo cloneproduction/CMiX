@@ -6,113 +6,112 @@ using System.Text.RegularExpressions;
 using CMiX.Studio.Avalonia.Tests.Support;
 using Xunit;
 
-namespace CMiX.Studio.Avalonia.Tests
+namespace CMiX.Studio.Avalonia.Tests;
+
+// Sizes come from the tokens of Geometry.axaml, so one change of the scale changes the whole UI.
+// A number written as a Height, a MinHeight, a MaxHeight, a Width, a MinWidth, a MaxWidth, a PanelMinWidth, an Indentation,
+// an Opacity or a StrokeThickness in the AXAML fails this test, unless it is in the list below with its reason. A 0 and a 1 pass.
+// A number written as a Margin, a Padding, a Spacing or a BorderThickness fails too. A zero is not checked.
+// Not checked: a ColumnDefinition, a RowDefinition, a design time attribute (d:) and the token files.
+public class SizeLiteralTests
 {
-    // Sizes come from the tokens of Geometry.axaml, so one change of the scale changes the whole UI.
-    // A number written as a Height, a MinHeight, a MaxHeight, a Width, a MinWidth, a MaxWidth, a PanelMinWidth, an Indentation,
-    // an Opacity or a StrokeThickness in the AXAML fails this test, unless it is in the list below with its reason. A 0 and a 1 pass.
-    // A number written as a Margin, a Padding, a Spacing or a BorderThickness fails too. A zero is not checked.
-    // Not checked: a ColumnDefinition, a RowDefinition, a design time attribute (d:) and the token files.
-    public class SizeLiteralTests
+    private const string Number = @"-?\d+(?:\.\d+)?";
+    private const string Numbers = Number + @"(?:\s*,\s*" + Number + ")*";
+    private const string SizeNames = "Height|MinHeight|MaxHeight|Width|MinWidth|MaxWidth|PanelMinWidth|Indentation|Opacity|StrokeThickness";
+    private const string TokenFolder = "CMiX.UI/Themes/Tokens/";
+
+    private static readonly string[] TagsNotChecked = ["ColumnDefinition", "RowDefinition"];
+
+    private static readonly Regex Comment = new("<!--.*?-->", RegexOptions.Singleline | RegexOptions.Compiled);
+    private static readonly Regex SizeAttribute = new(@"(?<![\w:])(" + SizeNames + @")\s*=\s*""(" + Number + @")""", RegexOptions.Compiled);
+    private static readonly Regex SizeSetter = new(@"Property\s*=\s*""(" + SizeNames + @")""\s+Value\s*=\s*""(" + Number + @")""", RegexOptions.Compiled);
+    private static readonly Regex SpaceAttribute = new(@"\b(Margin|Padding|Spacing|BorderThickness)\s*=\s*""(" + Numbers + @")""", RegexOptions.Compiled);
+    private static readonly Regex SpaceSetter = new(@"Property\s*=\s*""(Margin|Padding|Spacing|BorderThickness)""\s+Value\s*=\s*""(" + Numbers + @")""", RegexOptions.Compiled);
+
+    // A file (the end of its path), the text, and why it stays a number. Take an entry out when the number
+    // becomes a token. The test fails for an entry that no longer matches anything.
+    private static readonly (string File, string Text, string Reason)[] Allowed =
+    [
+        ("CMiX.UI/Themes/ControlThemes/ColorPicker.axaml", "Height=\"12\"", "The drawing of the color wheel, not a layout."),
+        ("CMiX.UI/Themes/ControlThemes/ColorPicker.axaml", "Height=\"9\"", "The drawing of the color wheel, not a layout."),
+        ("CMiX.UI/Themes/ControlThemes/ColorPicker.axaml", "Height=\"10\"", "The drawing of the color wheel, not a layout."),
+        ("CMiX.UI/Themes/ControlThemes/ColorPicker.axaml", "Width=\"12\"", "The drawing of the color wheel, not a layout."),
+        ("CMiX.UI/Themes/ControlThemes/ColorPicker.axaml", "StrokeThickness=\"0.2\"", "The drawing of the color wheel, not a layout."),
+        ("CMiX.UI/Themes/ControlThemes/ColorPicker.axaml", "StrokeThickness=\"0.5\"", "The drawing of the color wheel, not a layout."),
+        ("CMiX.Studio.Avalonia/Views/Windows/MainWindow.axaml", "Width=\"908\"", "The first size of the window."),
+        ("CMiX.Studio.Avalonia/Views/Windows/MainWindow.axaml", "Height=\"1000\"", "The first size of the window."),
+        ("CMiX.UI/Themes/ControlThemes/ColorPicker.axaml", "Margin=\"5\"", "room for the cursor that lies over the edge of the wheel"),
+        ("CMiX.UI/Themes/ControlThemes/ColorPicker.axaml", "Margin=\"-1,-5\"", "the thumb of the brightness slider is larger than the track"),
+    ];
+
+    private static bool IsZero(Match match) =>
+        match.Groups[2].Value.Split(',').All(part => double.Parse(part.Trim(), CultureInfo.InvariantCulture) == 0);
+
+    private static bool IsZeroOrOne(Match match)
     {
-        private const string Number = @"-?\d+(?:\.\d+)?";
-        private const string Numbers = Number + @"(?:\s*,\s*" + Number + ")*";
-        private const string SizeNames = "Height|MinHeight|MaxHeight|Width|MinWidth|MaxWidth|PanelMinWidth|Indentation|Opacity|StrokeThickness";
-        private const string TokenFolder = "CMiX.UI/Themes/Tokens/";
+        var value = double.Parse(match.Groups[2].Value, CultureInfo.InvariantCulture);
+        return value == 0 || value == 1;
+    }
 
-        private static readonly string[] TagsNotChecked = ["ColumnDefinition", "RowDefinition"];
+    private static string Relative(string file) => SourceTree.Relative(file).Replace('\\', '/');
 
-        private static readonly Regex Comment = new("<!--.*?-->", RegexOptions.Singleline | RegexOptions.Compiled);
-        private static readonly Regex SizeAttribute = new(@"(?<![\w:])(" + SizeNames + @")\s*=\s*""(" + Number + @")""", RegexOptions.Compiled);
-        private static readonly Regex SizeSetter = new(@"Property\s*=\s*""(" + SizeNames + @")""\s+Value\s*=\s*""(" + Number + @")""", RegexOptions.Compiled);
-        private static readonly Regex SpaceAttribute = new(@"\b(Margin|Padding|Spacing|BorderThickness)\s*=\s*""(" + Numbers + @")""", RegexOptions.Compiled);
-        private static readonly Regex SpaceSetter = new(@"Property\s*=\s*""(Margin|Padding|Spacing|BorderThickness)""\s+Value\s*=\s*""(" + Numbers + @")""", RegexOptions.Compiled);
-
-        // A file (the end of its path), the text, and why it stays a number. Take an entry out when the number
-        // becomes a token. The test fails for an entry that no longer matches anything.
-        private static readonly (string File, string Text, string Reason)[] Allowed =
-        [
-            ("CMiX.UI/Themes/ControlThemes/ColorPicker.axaml", "Height=\"12\"", "The drawing of the color wheel, not a layout."),
-            ("CMiX.UI/Themes/ControlThemes/ColorPicker.axaml", "Height=\"9\"", "The drawing of the color wheel, not a layout."),
-            ("CMiX.UI/Themes/ControlThemes/ColorPicker.axaml", "Height=\"10\"", "The drawing of the color wheel, not a layout."),
-            ("CMiX.UI/Themes/ControlThemes/ColorPicker.axaml", "Width=\"12\"", "The drawing of the color wheel, not a layout."),
-            ("CMiX.UI/Themes/ControlThemes/ColorPicker.axaml", "StrokeThickness=\"0.2\"", "The drawing of the color wheel, not a layout."),
-            ("CMiX.UI/Themes/ControlThemes/ColorPicker.axaml", "StrokeThickness=\"0.5\"", "The drawing of the color wheel, not a layout."),
-            ("CMiX.Studio.Avalonia/Views/Windows/MainWindow.axaml", "Width=\"908\"", "The first size of the window."),
-            ("CMiX.Studio.Avalonia/Views/Windows/MainWindow.axaml", "Height=\"1000\"", "The first size of the window."),
-            ("CMiX.UI/Themes/ControlThemes/ColorPicker.axaml", "Margin=\"5\"", "room for the cursor that lies over the edge of the wheel"),
-            ("CMiX.UI/Themes/ControlThemes/ColorPicker.axaml", "Margin=\"-1,-5\"", "the thumb of the brightness slider is larger than the track"),
-        ];
-
-        private static bool IsZero(Match match) =>
-            match.Groups[2].Value.Split(',').All(part => double.Parse(part.Trim(), CultureInfo.InvariantCulture) == 0);
-
-        private static bool IsZeroOrOne(Match match)
+    private static IEnumerable<(string File, string Text)> Literals()
+    {
+        foreach (var file in SourceTree.AxamlFiles())
         {
-            var value = double.Parse(match.Groups[2].Value, CultureInfo.InvariantCulture);
-            return value == 0 || value == 1;
+            if (Relative(file).StartsWith(TokenFolder, StringComparison.Ordinal))
+                continue;
+
+            foreach (var literal in Find(file, SizeAttribute, SizeSetter, IsZeroOrOne))
+                yield return literal;
+
+            foreach (var literal in Find(file, SpaceAttribute, SpaceSetter, IsZero))
+                yield return literal;
         }
+    }
 
-        private static string Relative(string file) => SourceTree.Relative(file).Replace('\\', '/');
+    private static IEnumerable<(string File, string Text)> Find(string file, Regex attribute, Regex setter, Func<Match, bool> passes)
+    {
+        var text = Comment.Replace(File.ReadAllText(file), match => new string(' ', match.Length));
 
-        private static IEnumerable<(string File, string Text)> Literals()
+        foreach (var match in attribute.Matches(text).Concat(setter.Matches(text)))
         {
-            foreach (var file in SourceTree.AxamlFiles())
-            {
-                if (Relative(file).StartsWith(TokenFolder, StringComparison.Ordinal))
-                    continue;
+            if (passes(match))
+                continue;
 
-                foreach (var literal in Find(file, SizeAttribute, SizeSetter, IsZeroOrOne))
-                    yield return literal;
+            var tagStart = text.LastIndexOf('<', match.Index);
+            var tag = Regex.Match(text.Substring(tagStart + 1), @"^[\w:.]+").Value;
 
-                foreach (var literal in Find(file, SpaceAttribute, SpaceSetter, IsZero))
-                    yield return literal;
-            }
+            if (TagsNotChecked.Contains(tag))
+                continue;
+
+            yield return (Relative(file), match.Value);
         }
+    }
 
-        private static IEnumerable<(string File, string Text)> Find(string file, Regex attribute, Regex setter, Func<Match, bool> passes)
-        {
-            var text = Comment.Replace(File.ReadAllText(file), match => new string(' ', match.Length));
+    private static bool IsAllowed((string File, string Text) literal) =>
+        Allowed.Any(a => literal.File.EndsWith(a.File, StringComparison.Ordinal) && literal.Text == a.Text);
 
-            foreach (var match in attribute.Matches(text).Concat(setter.Matches(text)))
-            {
-                if (passes(match))
-                    continue;
+    [Fact]
+    public void Scan_NumbersNotInTheList_AreNotFound()
+    {
+        var all = Literals().ToList();
+        var wrong = all.Where(l => !IsAllowed(l)).Select(l => $"{l.Text} in {l.File}").ToList();
 
-                var tagStart = text.LastIndexOf('<', match.Index);
-                var tag = Regex.Match(text.Substring(tagStart + 1), @"^[\w:.]+").Value;
+        Assert.True(all.Count >= Allowed.Length, "The scan found fewer numbers than the list allows. The scan is broken.");
+        Assert.True(wrong.Count == 0,
+            "Use a token of Geometry.axaml, or add the number to the list with its reason:" + Environment.NewLine + string.Join(Environment.NewLine, wrong));
+    }
 
-                if (TagsNotChecked.Contains(tag))
-                    continue;
+    [Fact]
+    public void Allowed_EveryEntry_IsStillInTheFiles()
+    {
+        var all = Literals().ToList();
+        var stale = Allowed
+            .Where(a => !all.Any(l => l.File.EndsWith(a.File, StringComparison.Ordinal) && l.Text == a.Text))
+            .Select(a => $"{a.Text} in {a.File}")
+            .ToList();
 
-                yield return (Relative(file), match.Value);
-            }
-        }
-
-        private static bool IsAllowed((string File, string Text) literal) =>
-            Allowed.Any(a => literal.File.EndsWith(a.File, StringComparison.Ordinal) && literal.Text == a.Text);
-
-        [Fact]
-        public void Scan_NumbersNotInTheList_AreNotFound()
-        {
-            var all = Literals().ToList();
-            var wrong = all.Where(l => !IsAllowed(l)).Select(l => $"{l.Text} in {l.File}").ToList();
-
-            Assert.True(all.Count >= Allowed.Length, "The scan found fewer numbers than the list allows. The scan is broken.");
-            Assert.True(wrong.Count == 0,
-                "Use a token of Geometry.axaml, or add the number to the list with its reason:" + Environment.NewLine + string.Join(Environment.NewLine, wrong));
-        }
-
-        [Fact]
-        public void Allowed_EveryEntry_IsStillInTheFiles()
-        {
-            var all = Literals().ToList();
-            var stale = Allowed
-                .Where(a => !all.Any(l => l.File.EndsWith(a.File, StringComparison.Ordinal) && l.Text == a.Text))
-                .Select(a => $"{a.Text} in {a.File}")
-                .ToList();
-
-            Assert.True(stale.Count == 0, "Take these out of the list, they are gone from the files:" + Environment.NewLine + string.Join(Environment.NewLine, stale));
-        }
+        Assert.True(stale.Count == 0, "Take these out of the list, they are gone from the files:" + Environment.NewLine + string.Join(Environment.NewLine, stale));
     }
 }

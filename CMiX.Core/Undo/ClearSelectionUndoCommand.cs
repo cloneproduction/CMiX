@@ -3,14 +3,13 @@
 
 using CMiX.Core.Prefabs.Managers;
 
-namespace CMiX.Core.Undo
-{
-    public class ClearSelectionUndoCommand : ItemListUndoCommand
-    {
-        public ClearSelectionUndoCommand(IItemList list) : base(list)
-        {
-        }
+namespace CMiX.Core.Undo;
 
-        protected override void Change() => List.ClearSelection();
+public class ClearSelectionUndoCommand : ItemListUndoCommand
+{
+    public ClearSelectionUndoCommand(IItemList list) : base(list)
+    {
     }
+
+    protected override void Change() => List.ClearSelection();
 }

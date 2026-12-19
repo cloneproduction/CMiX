@@ -16,58 +16,57 @@ using CMiX.Studio.Avalonia.Windows;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 
-namespace CMiX.Studio.Avalonia.Tests.DependencyInjection
+namespace CMiX.Studio.Avalonia.Tests.DependencyInjection;
+
+// The start of the Studio, with an in-memory store, so no test connects to Redis.
+public class StudioStartupTests : IDisposable
 {
-    // The start of the Studio, with an in-memory store, so no test connects to Redis.
-    public class StudioStartupTests : IDisposable
+    private readonly IServiceProvider provider = TestServiceProviderFactory.Create(services =>
+        services.AddSingleton<Func<SyncOptions, ISyncStore>>(_ => _ => new InMemorySyncStore()));
+
+    public void Dispose()
     {
-        private readonly IServiceProvider provider = TestServiceProviderFactory.Create(services =>
-            services.AddSingleton<Func<SyncOptions, ISyncStore>>(_ => _ => new InMemorySyncStore()));
+        provider.GetRequiredService<SyncPeer>().Stop();
+        TestServiceProviderFactory.RemoveSettingsFolderOf(provider.GetRequiredService<StudioSettingsFile>());
+    }
 
-        public void Dispose()
-        {
-            provider.GetRequiredService<SyncPeer>().Stop();
-            TestServiceProviderFactory.RemoveSettingsFolderOf(provider.GetRequiredService<StudioSettingsFile>());
-        }
+    private MainWindow Start() => provider.GetRequiredService<StudioStartup>().Start(new ResourceDictionary());
 
-        private MainWindow Start() => provider.GetRequiredService<StudioStartup>().Start(new ResourceDictionary());
+    [AvaloniaFact]
+    public void Start_TheStudio_GivesTheMainWindowOfTheContainerItsViewModel()
+    {
+        var window = Start();
 
-        [AvaloniaFact]
-        public void Start_TheStudio_GivesTheMainWindowOfTheContainerItsViewModel()
-        {
-            var window = Start();
+        Assert.Same(provider.GetRequiredService<MainWindow>(), window);
+        Assert.Same(provider.GetRequiredService<Main>(), window.DataContext);
+    }
 
-            Assert.Same(provider.GetRequiredService<MainWindow>(), window);
-            Assert.Same(provider.GetRequiredService<Main>(), window.DataContext);
-        }
+    [AvaloniaFact]
+    public void Start_TheStudio_StartsThePeerAsTheWriter()
+    {
+        Start();
 
-        [AvaloniaFact]
-        public void Start_TheStudio_StartsThePeerAsTheWriter()
-        {
-            Start();
+        Assert.True(provider.GetRequiredService<SyncPeer>().IsWriter);
+    }
 
-            Assert.True(provider.GetRequiredService<SyncPeer>().IsWriter);
-        }
+    [AvaloniaFact]
+    public void Start_TheStudio_ActivatesTheProject()
+    {
+        Start();
 
-        [AvaloniaFact]
-        public void Start_TheStudio_ActivatesTheProject()
-        {
-            Start();
+        var project = provider.GetRequiredService<Project>();
+        Assert.True(project.Name.IsActive);
+        Assert.True(project.Hidden.IsActive);
+        Assert.True(project.Solo.IsActive);
+    }
 
-            var project = provider.GetRequiredService<Project>();
-            Assert.True(project.Name.IsActive);
-            Assert.True(project.Hidden.IsActive);
-            Assert.True(project.Solo.IsActive);
-        }
+    [AvaloniaFact]
+    public void Start_TheStudio_MakesTheNewSessionTheSavedState()
+    {
+        provider.GetRequiredService<Project>().CompositionManager.AddItem(typeof(Composition));
 
-        [AvaloniaFact]
-        public void Start_TheStudio_MakesTheNewSessionTheSavedState()
-        {
-            provider.GetRequiredService<Project>().CompositionManager.AddItem(typeof(Composition));
+        Start();
 
-            Start();
-
-            Assert.False(provider.GetRequiredService<UnsavedChanges>().HasChanges);
-        }
+        Assert.False(provider.GetRequiredService<UnsavedChanges>().HasChanges);
     }
 }

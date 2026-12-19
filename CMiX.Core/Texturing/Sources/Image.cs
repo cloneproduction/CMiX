@@ -5,15 +5,14 @@ using CMiX.Core.Assets;
 using CMiX.Core.BaseControls;
 using CMiX.Core.Factories;
 
-namespace CMiX.Core.Texturing.Sources
-{
-    public class Image : TextureSourceBase, IAssetTextureSource
-    {
-        public Image(PartFactory parts) : base(parts)
-        {
-            AssetSelector = parts.Make<AssetSelector>().OfKind(AssetKind.Image);
-        }
+namespace CMiX.Core.Texturing.Sources;
 
-        public AssetSelector AssetSelector { get; set; }
+public class Image : TextureSourceBase, IAssetTextureSource
+{
+    public Image(PartFactory parts) : base(parts)
+    {
+        AssetSelector = parts.Make<AssetSelector>().OfKind(AssetKind.Image);
     }
+
+    public AssetSelector AssetSelector { get; set; }
 }

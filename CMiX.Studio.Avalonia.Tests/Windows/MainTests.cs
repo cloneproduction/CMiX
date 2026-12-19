@@ -9,40 +9,39 @@ using CMiX.UI.Areas.Tree;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 
-namespace CMiX.Studio.Avalonia.Tests.Windows
+namespace CMiX.Studio.Avalonia.Tests.Windows;
+
+// The main view model: the panels of the areas and the shortcut table.
+public class MainTests : IDisposable
 {
-    // The main view model: the panels of the areas and the shortcut table.
-    public class MainTests : IDisposable
+    private readonly TestWindows windows = new();
+
+    public void Dispose() => windows.Dispose();
+
+    private static PanelChoice LeftOf(Main viewModel) => TestServiceProviderFactory.ChoiceAt(viewModel, PanelSidePosition.Left);
+
+    private static PanelChoice RightOf(Main viewModel) => TestServiceProviderFactory.ChoiceAt(viewModel, PanelSidePosition.Right);
+
+    [AvaloniaFact]
+    public void Panels_ByDefault_AreTheTreeLeftAndTheInspectorRight()
     {
-        private readonly TestWindows windows = new();
+        var (_, _, viewModel) = windows.ShowMainWindow();
 
-        public void Dispose() => windows.Dispose();
+        Assert.Same(PanelChoice.Tree, LeftOf(viewModel));
+        Assert.Same(PanelChoice.Inspector, RightOf(viewModel));
+    }
 
-        private static PanelChoice LeftOf(Main viewModel) => TestServiceProviderFactory.ChoiceAt(viewModel, PanelSidePosition.Left);
+    [AvaloniaFact]
+    public void Areas_InterfaceStateChanges_RaisesPropertyChanged()
+    {
+        var (_, _, viewModel) = windows.ShowMainWindow();
+        var raised = new List<string?>();
+        viewModel.PropertyChanged += (_, e) => raised.Add(e.PropertyName);
+        var areas = new AreaTree(new AreaLeaf(PanelChoice.Assets.Key));
 
-        private static PanelChoice RightOf(Main viewModel) => TestServiceProviderFactory.ChoiceAt(viewModel, PanelSidePosition.Right);
+        viewModel.Interface.Areas = areas;
 
-        [AvaloniaFact]
-        public void Panels_ByDefault_AreTheTreeLeftAndTheInspectorRight()
-        {
-            var (_, _, viewModel) = windows.ShowMainWindow();
-
-            Assert.Same(PanelChoice.Tree, LeftOf(viewModel));
-            Assert.Same(PanelChoice.Inspector, RightOf(viewModel));
-        }
-
-        [AvaloniaFact]
-        public void Areas_InterfaceStateChanges_RaisesPropertyChanged()
-        {
-            var (_, _, viewModel) = windows.ShowMainWindow();
-            var raised = new List<string?>();
-            viewModel.PropertyChanged += (_, e) => raised.Add(e.PropertyName);
-            var areas = new AreaTree(new AreaLeaf(PanelChoice.Assets.Key));
-
-            viewModel.Interface.Areas = areas;
-
-            Assert.Contains(nameof(Main.Areas), raised);
-            Assert.Same(areas, viewModel.Areas);
-        }
+        Assert.Contains(nameof(Main.Areas), raised);
+        Assert.Same(areas, viewModel.Areas);
     }
 }

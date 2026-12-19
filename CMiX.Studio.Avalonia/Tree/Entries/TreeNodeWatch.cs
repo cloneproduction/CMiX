@@ -7,61 +7,60 @@ using System.Collections.Specialized;
 using System.ComponentModel;
 using CMiX.Studio.Avalonia.Tree.Nodes;
 
-namespace CMiX.Studio.Avalonia.Tree.Entries
+namespace CMiX.Studio.Avalonia.Tree.Entries;
+
+// Raises Changed when an entry comes, goes, moves, a card opens or closes or a search mark changes, and HiddenChanged when an entry is hidden or shown. Call Watch again after a change.
+public sealed class TreeNodeWatch
 {
-    // Raises Changed when an entry comes, goes, moves, a card opens or closes or a search mark changes, and HiddenChanged when an entry is hidden or shown. Call Watch again after a change.
-    public sealed class TreeNodeWatch
+    private readonly List<TreeNode> watchedNodes = [];
+    private readonly List<INotifyCollectionChanged> watchedLists = [];
+
+    public event EventHandler? Changed;
+
+    // The entries under the entry get a new IsUnderHiddenParent at the same time.
+    public event EventHandler? HiddenChanged;
+
+    public void Watch(IEnumerable<TreeNode> roots)
     {
-        private readonly List<TreeNode> watchedNodes = [];
-        private readonly List<INotifyCollectionChanged> watchedLists = [];
-
-        public event EventHandler? Changed;
-
-        // The entries under the entry get a new IsUnderHiddenParent at the same time.
-        public event EventHandler? HiddenChanged;
-
-        public void Watch(IEnumerable<TreeNode> roots)
-        {
-            Unwatch();
-            WatchList(roots);
-        }
-
-        public void Unwatch()
-        {
-            foreach (var node in watchedNodes)
-                node.PropertyChanged -= OnNodeChanged;
-            foreach (var list in watchedLists)
-                list.CollectionChanged -= OnListChanged;
-
-            watchedNodes.Clear();
-            watchedLists.Clear();
-        }
-
-        private void WatchList(IEnumerable<TreeNode> nodes)
-        {
-            if (nodes is INotifyCollectionChanged list)
-            {
-                list.CollectionChanged += OnListChanged;
-                watchedLists.Add(list);
-            }
-
-            foreach (var node in nodes)
-            {
-                node.PropertyChanged += OnNodeChanged;
-                watchedNodes.Add(node);
-                WatchList(node.Children);
-            }
-        }
-
-        private void OnNodeChanged(object? sender, PropertyChangedEventArgs e)
-        {
-            if (e.PropertyName is nameof(TreeNode.IsExpanded) or nameof(TreeNode.IsSearchMatch) or nameof(TreeNode.HasSearchMatchBelow))
-                Changed?.Invoke(this, EventArgs.Empty);
-            else if (e.PropertyName is nameof(TreeNode.IsHidden) or nameof(TreeNode.IsMutedBySolo))
-                HiddenChanged?.Invoke(this, EventArgs.Empty);
-        }
-
-        private void OnListChanged(object? sender, NotifyCollectionChangedEventArgs e) =>
-            Changed?.Invoke(this, EventArgs.Empty);
+        Unwatch();
+        WatchList(roots);
     }
+
+    public void Unwatch()
+    {
+        foreach (var node in watchedNodes)
+            node.PropertyChanged -= OnNodeChanged;
+        foreach (var list in watchedLists)
+            list.CollectionChanged -= OnListChanged;
+
+        watchedNodes.Clear();
+        watchedLists.Clear();
+    }
+
+    private void WatchList(IEnumerable<TreeNode> nodes)
+    {
+        if (nodes is INotifyCollectionChanged list)
+        {
+            list.CollectionChanged += OnListChanged;
+            watchedLists.Add(list);
+        }
+
+        foreach (var node in nodes)
+        {
+            node.PropertyChanged += OnNodeChanged;
+            watchedNodes.Add(node);
+            WatchList(node.Children);
+        }
+    }
+
+    private void OnNodeChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName is nameof(TreeNode.IsExpanded) or nameof(TreeNode.IsSearchMatch) or nameof(TreeNode.HasSearchMatchBelow))
+            Changed?.Invoke(this, EventArgs.Empty);
+        else if (e.PropertyName is nameof(TreeNode.IsHidden) or nameof(TreeNode.IsMutedBySolo))
+            HiddenChanged?.Invoke(this, EventArgs.Empty);
+    }
+
+    private void OnListChanged(object? sender, NotifyCollectionChangedEventArgs e) =>
+        Changed?.Invoke(this, EventArgs.Empty);
 }

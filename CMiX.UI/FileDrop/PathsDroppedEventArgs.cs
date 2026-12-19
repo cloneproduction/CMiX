@@ -4,15 +4,14 @@
 using System;
 using System.Collections.Generic;
 
-namespace CMiX.UI.FileDrop
-{
-    public class PathsDroppedEventArgs : EventArgs
-    {
-        public PathsDroppedEventArgs(IReadOnlyList<string> paths)
-        {
-            Paths = paths;
-        }
+namespace CMiX.UI.FileDrop;
 
-        public IReadOnlyList<string> Paths { get; }
+public class PathsDroppedEventArgs : EventArgs
+{
+    public PathsDroppedEventArgs(IReadOnlyList<string> paths)
+    {
+        Paths = paths;
     }
+
+    public IReadOnlyList<string> Paths { get; }
 }

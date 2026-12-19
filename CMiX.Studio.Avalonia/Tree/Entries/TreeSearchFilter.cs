@@ -3,31 +3,30 @@
 
 using CMiX.Studio.Avalonia.Tree.Nodes;
 
-namespace CMiX.Studio.Avalonia.Tree.Entries
+namespace CMiX.Studio.Avalonia.Tree.Entries;
+
+// Which entries the view shows and which it shows open, with or without a search.
+public sealed class TreeSearchFilter
 {
-    // Which entries the view shows and which it shows open, with or without a search.
-    public sealed class TreeSearchFilter
+    private readonly bool showsOnlyMatches;
+
+    private TreeSearchFilter(bool showsOnlyMatches)
     {
-        private readonly bool showsOnlyMatches;
-
-        private TreeSearchFilter(bool showsOnlyMatches)
-        {
-            this.showsOnlyMatches = showsOnlyMatches;
-        }
-
-        public static TreeSearchFilter None { get; } = new(false);
-
-        public static TreeSearchFilter Matches { get; } = new(true);
-
-        public bool Shows(TreeNode node)
-        {
-            if (!showsOnlyMatches)
-                return true;
-
-            return node.IsSearchMatch || node.HasSearchMatchBelow;
-        }
-
-        // A match keeps its own open state.
-        public bool ShowsOpen(TreeNode node) => node.HasSearchMatchBelow || node.IsExpanded;
+        this.showsOnlyMatches = showsOnlyMatches;
     }
+
+    public static TreeSearchFilter None { get; } = new(false);
+
+    public static TreeSearchFilter Matches { get; } = new(true);
+
+    public bool Shows(TreeNode node)
+    {
+        if (!showsOnlyMatches)
+            return true;
+
+        return node.IsSearchMatch || node.HasSearchMatchBelow;
+    }
+
+    // A match keeps its own open state.
+    public bool ShowsOpen(TreeNode node) => node.HasSearchMatchBelow || node.IsExpanded;
 }

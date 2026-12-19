@@ -3,12 +3,11 @@
 
 using CMiX.Core.BaseControls;
 
-namespace CMiX.Core.Prefabs
+namespace CMiX.Core.Prefabs;
+
+public interface IPrefab : IControl
 {
-    public interface IPrefab : IControl
-    {
-        GenericValue<string> Name { get; }
-        GenericValue<bool> Hidden { get; }
-        GenericValue<bool> Solo { get; }
-    }
+    GenericValue<string> Name { get; }
+    GenericValue<bool> Hidden { get; }
+    GenericValue<bool> Solo { get; }
 }

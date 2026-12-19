@@ -4,7 +4,6 @@
 
 using CMiX.Studio.Avalonia.Tree.Nodes;
 
-namespace CMiX.Studio.Avalonia.Tree.Drop
-{
-    public sealed record DropMove(DropOutcome Outcome, TreeNode? MovedNode);
-}
+namespace CMiX.Studio.Avalonia.Tree.Drop;
+
+public sealed record DropMove(DropOutcome Outcome, TreeNode? MovedNode);

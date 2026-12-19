@@ -3,13 +3,12 @@
 
 using Avalonia.Controls;
 
-namespace CMiX.Studio.Avalonia.Views.Windows
+namespace CMiX.Studio.Avalonia.Views.Windows;
+
+public partial class ToolbarWindow : UserControl
 {
-    public partial class ToolbarWindow : UserControl
+    public ToolbarWindow()
     {
-        public ToolbarWindow()
-        {
-            InitializeComponent();
-        }
+        InitializeComponent();
     }
 }

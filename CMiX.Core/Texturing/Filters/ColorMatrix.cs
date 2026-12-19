@@ -6,30 +6,29 @@ using CMiX.Core.Factories;
 using CMiX.Core.Modulation;
 using CMiX.Shaders;
 
-namespace CMiX.Core.Texturing.Filters
+namespace CMiX.Core.Texturing.Filters;
+
+[FilterCategory(FilterCategory.Color)]
+public partial class ColorMatrix : TextureFilterBase
 {
-    [FilterCategory(FilterCategory.Color)]
-    public partial class ColorMatrix : TextureFilterBase
+    public ColorMatrix(PartFactory parts) : base(parts)
     {
-        public ColorMatrix(PartFactory parts) : base(parts)
-        {
-            Space = parts.Value<ColorSpace>().Labeled(nameof(Space));
-            Translate = parts.Make<ModulatableVector4>().Labeled(nameof(Translate));
-            Rotation = parts.Make<ModulatableVector3>().Labeled(nameof(Rotation));
-            Scale = parts.Make<ModulatableVector4>().Labeled(nameof(Scale));
+        Space = parts.Value<ColorSpace>().Labeled(nameof(Space));
+        Translate = parts.Make<ModulatableVector4>().Labeled(nameof(Translate));
+        Rotation = parts.Make<ModulatableVector3>().Labeled(nameof(Rotation));
+        Scale = parts.Make<ModulatableVector4>().Labeled(nameof(Scale));
 
-            // The order of the shader pins.
-            Bindables =
-            [
-                Translate.X, Translate.Y, Translate.Z, Translate.W,
-                Rotation.X, Rotation.Y, Rotation.Z,
-                Scale.X, Scale.Y, Scale.Z, Scale.W
-            ];
-        }
-
-        public GenericValue<ColorSpace> Space { get; set; }
-        public ModulatableVector4 Translate { get; }
-        public ModulatableVector3 Rotation { get; }
-        public ModulatableVector4 Scale { get; }
+        // The order of the shader pins.
+        Bindables =
+        [
+            Translate.X, Translate.Y, Translate.Z, Translate.W,
+            Rotation.X, Rotation.Y, Rotation.Z,
+            Scale.X, Scale.Y, Scale.Z, Scale.W
+        ];
     }
+
+    public GenericValue<ColorSpace> Space { get; set; }
+    public ModulatableVector4 Translate { get; }
+    public ModulatableVector3 Rotation { get; }
+    public ModulatableVector4 Scale { get; }
 }

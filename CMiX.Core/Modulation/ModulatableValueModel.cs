@@ -3,16 +3,15 @@
 
 using CMiX.Core.BaseControls;
 
-namespace CMiX.Core.Modulation
-{
-    public record ModulatableValueModel<T> : IControlModel
-    {
-        public GenericValueModel<T> Value { get; init; } = new(default);
-        public GenericValueModel<Guid?> ModulatorID { get; init; } = new(null);
-        public GenericValueModel<string> BoundOutputName { get; init; } = new(null);
+namespace CMiX.Core.Modulation;
 
-        // The default of a value: its start value. The owner of the value sets the label.
-        public static ModulatableValueModel<T> Of(T value) =>
-            new() { Value = new GenericValueModel<T>(value) };
-    }
+public record ModulatableValueModel<T> : IControlModel
+{
+    public GenericValueModel<T> Value { get; init; } = new(default);
+    public GenericValueModel<Guid?> ModulatorID { get; init; } = new(null);
+    public GenericValueModel<string> BoundOutputName { get; init; } = new(null);
+
+    // The default of a value: its start value. The owner of the value sets the label.
+    public static ModulatableValueModel<T> Of(T value) =>
+        new() { Value = new GenericValueModel<T>(value) };
 }

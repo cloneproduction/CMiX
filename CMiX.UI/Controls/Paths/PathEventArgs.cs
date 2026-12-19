@@ -3,15 +3,14 @@
 
 using System;
 
-namespace CMiX.UI.Controls.Paths
-{
-    public class PathEventArgs : EventArgs
-    {
-        public PathEventArgs(string path)
-        {
-            Path = path;
-        }
+namespace CMiX.UI.Controls.Paths;
 
-        public string Path { get; }
+public class PathEventArgs : EventArgs
+{
+    public PathEventArgs(string path)
+    {
+        Path = path;
     }
+
+    public string Path { get; }
 }

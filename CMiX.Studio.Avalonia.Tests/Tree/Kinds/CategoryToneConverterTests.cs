@@ -13,18 +13,17 @@ using CMiX.Studio.Avalonia.Tree.Nodes;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 
-namespace CMiX.Studio.Avalonia.Tests.Tree.Kinds
+namespace CMiX.Studio.Avalonia.Tests.Tree.Kinds;
+
+public class CategoryToneConverterTests
 {
-    public class CategoryToneConverterTests
+    [AvaloniaFact]
+    public void Convert_AnItemOfAList_GivesTheToneOfItsKindAtDepthZero()
     {
-        [AvaloniaFact]
-        public void Convert_AnItemOfAList_GivesTheToneOfItsKindAtDepthZero()
-        {
-            var item = TestServiceProviderFactory.Create().GetRequiredService<ControlFactory>().Create(typeof(ScaleModifier));
+        var item = TestServiceProviderFactory.Create().GetRequiredService<ControlFactory>().Create(typeof(ScaleModifier));
 
-            var brush = new CategoryToneConverter().Convert(item, typeof(IBrush), nameof(ToneRole.KindSelected), CultureInfo.InvariantCulture);
+        var brush = new CategoryToneConverter().Convert(item, typeof(IBrush), nameof(ToneRole.KindSelected), CultureInfo.InvariantCulture);
 
-            Assert.Equal(CategoryPalette.FromApplication().For(TreeCategory.Modifier, 0, 0).KindSelected, Assert.IsAssignableFrom<ISolidColorBrush>(brush).Color);
-        }
+        Assert.Equal(CategoryPalette.FromApplication().For(TreeCategory.Modifier, 0, 0).KindSelected, Assert.IsAssignableFrom<ISolidColorBrush>(brush).Color);
     }
 }

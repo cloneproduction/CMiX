@@ -4,13 +4,12 @@
 using CMiX.Core.BaseControls;
 using CMiX.Core.Prefabs;
 
-namespace CMiX.Core.Modulation.Modulators
+namespace CMiX.Core.Modulation.Modulators;
+
+public record IntegratorModulatorModel : ItemModel
 {
-    public record IntegratorModulatorModel : ItemModel
-    {
-        public GenericValueModel<float> Offset { get; set; } = new(0.01f);
-        public GenericValueModel<bool> Step { get; set; } = new(true);
-        public GenericValueModel<float> ResetValue { get; set; } = new(0.0f);
-        public ButtonModel Reset { get; set; } = new();
-    }
+    public GenericValueModel<float> Offset { get; set; } = new(0.01f);
+    public GenericValueModel<bool> Step { get; set; } = new(true);
+    public GenericValueModel<float> ResetValue { get; set; } = new(0.0f);
+    public ButtonModel Reset { get; set; } = new();
 }

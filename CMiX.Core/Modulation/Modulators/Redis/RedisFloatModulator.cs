@@ -4,17 +4,16 @@
 using CMiX.Core.BaseControls;
 using CMiX.Core.Factories;
 
-namespace CMiX.Core.Modulation.Modulators
-{
-    // One Redis address of the project as a float output, mapped into a range.
-    public class RedisFloatModulator : RedisModulatorBase<float>
-    {
-        public RedisFloatModulator(PartFactory parts, RedisAddressRegistry registry)
-            : base(parts, registry)
-        {
-            Range = parts.Make<FloatRange>();
-        }
+namespace CMiX.Core.Modulation.Modulators;
 
-        public FloatRange Range { get; set; }
+// One Redis address of the project as a float output, mapped into a range.
+public class RedisFloatModulator : RedisModulatorBase<float>
+{
+    public RedisFloatModulator(PartFactory parts, RedisAddressRegistry registry)
+        : base(parts, registry)
+    {
+        Range = parts.Make<FloatRange>();
     }
+
+    public FloatRange Range { get; set; }
 }

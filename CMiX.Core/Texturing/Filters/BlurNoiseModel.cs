@@ -8,19 +8,18 @@ using CMiX.Core.Prefabs.Managers;
 using CMiX.Core.Transformation;
 using CMiX.Shaders;
 
-namespace CMiX.Core.Texturing.Filters
+namespace CMiX.Core.Texturing.Filters;
+
+public record BlurNoiseModel : TextureFilterModel
 {
-    public record BlurNoiseModel : TextureFilterModel
-    {
-        public ModulatableValueModel<float> Amount { get; set; } = ModulatableValueModel<float>.Of(1.0f);
-        public ModulatableValueModel<float> Length { get; set; } = ModulatableValueModel<float>.Of(0.256f);
-        public ModulatableValueModel<int> Samples { get; set; } = ModulatableValueModel<int>.Of(8);
-        public ModulatableValueModel<float> Size { get; set; } = ModulatableValueModel<float>.Of(1.0f);
-        public ModulatableValueModel<float> Time { get; set; } = ModulatableValueModel<float>.Of(0.0f);
-        public GenericValueModel<string> TintA { get; set; } = new("#FFCBDADA");
-        public GenericValueModel<string> TintB { get; set; } = new("#FFFFF9F3");
-        public ModulatableValueModel<float> Emboss { get; set; } = ModulatableValueModel<float>.Of(0.5f);
-        public ModulatableValueModel<float> Vignette { get; set; } = ModulatableValueModel<float>.Of(0.8f);
-        public ModulatableValueModel<float> Gain { get; set; } = ModulatableValueModel<float>.Of(1.36f);
-    }
+    public ModulatableValueModel<float> Amount { get; set; } = ModulatableValueModel<float>.Of(1.0f);
+    public ModulatableValueModel<float> Length { get; set; } = ModulatableValueModel<float>.Of(0.256f);
+    public ModulatableValueModel<int> Samples { get; set; } = ModulatableValueModel<int>.Of(8);
+    public ModulatableValueModel<float> Size { get; set; } = ModulatableValueModel<float>.Of(1.0f);
+    public ModulatableValueModel<float> Time { get; set; } = ModulatableValueModel<float>.Of(0.0f);
+    public GenericValueModel<string> TintA { get; set; } = new("#FFCBDADA");
+    public GenericValueModel<string> TintB { get; set; } = new("#FFFFF9F3");
+    public ModulatableValueModel<float> Emboss { get; set; } = ModulatableValueModel<float>.Of(0.5f);
+    public ModulatableValueModel<float> Vignette { get; set; } = ModulatableValueModel<float>.Of(0.8f);
+    public ModulatableValueModel<float> Gain { get; set; } = ModulatableValueModel<float>.Of(1.36f);
 }

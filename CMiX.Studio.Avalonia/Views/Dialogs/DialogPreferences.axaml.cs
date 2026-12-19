@@ -3,14 +3,13 @@
 
 using Avalonia.Controls;
 
-namespace CMiX.Studio.Avalonia.Views.Dialogs
+namespace CMiX.Studio.Avalonia.Views.Dialogs;
+
+// The pages of Preferences, in the Preferences window (WindowPreferences).
+public partial class DialogPreferences : UserControl
 {
-    // The pages of Preferences, in the Preferences window (WindowPreferences).
-    public partial class DialogPreferences : UserControl
+    public DialogPreferences()
     {
-        public DialogPreferences()
-        {
-            InitializeComponent();
-        }
+        InitializeComponent();
     }
 }

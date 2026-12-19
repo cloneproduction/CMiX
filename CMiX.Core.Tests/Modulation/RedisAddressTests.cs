@@ -14,248 +14,247 @@ using CMiX.Core.Undo;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 
-namespace CMiX.Core.Tests.Modulation
+namespace CMiX.Core.Tests.Modulation;
+
+// The one global list of Redis addresses: its fixed id, the default name, and a remove that takes the bound values back to normal.
+public class RedisAddressTests
 {
-    // The one global list of Redis addresses: its fixed id, the default name, and a remove that takes the bound values back to normal.
-    public class RedisAddressTests
+    private readonly IServiceProvider _provider = TestServiceProviderFactory.Create();
+
+    private RedisAddressRegistry Registry => _provider.GetRequiredService<RedisAddressRegistry>();
+
+    private RedisAddress AddAddress(string text)
     {
-        private readonly IServiceProvider _provider = TestServiceProviderFactory.Create();
+        Registry.AddressManager.AddItem(typeof(RedisAddress));
+        var address = (RedisAddress)Registry.AddressManager.SelectedItem;
+        address.Value = text;
+        return address;
+    }
 
-        private RedisAddressRegistry Registry => _provider.GetRequiredService<RedisAddressRegistry>();
+    private static RedisFloatModulator AddModulator(PrefabManager manager)
+    {
+        manager.AddItem(typeof(RedisFloatModulator));
+        return manager.ManagerData.Items.OfType<RedisFloatModulator>().Single();
+    }
 
-        private RedisAddress AddAddress(string text)
-        {
-            Registry.AddressManager.AddItem(typeof(RedisAddress));
-            var address = (RedisAddress)Registry.AddressManager.SelectedItem;
-            address.Value = text;
-            return address;
-        }
+    private static RedisBoolModulator AddBoolModulator(PrefabManager manager)
+    {
+        manager.AddItem(typeof(RedisBoolModulator));
+        return manager.ManagerData.Items.OfType<RedisBoolModulator>().Single();
+    }
 
-        private static RedisFloatModulator AddModulator(PrefabManager manager)
-        {
-            manager.AddItem(typeof(RedisFloatModulator));
-            return manager.ManagerData.Items.OfType<RedisFloatModulator>().Single();
-        }
+    private static RedisIntModulator AddIntModulator(PrefabManager manager)
+    {
+        manager.AddItem(typeof(RedisIntModulator));
+        return manager.ManagerData.Items.OfType<RedisIntModulator>().Single();
+    }
 
-        private static RedisBoolModulator AddBoolModulator(PrefabManager manager)
-        {
-            manager.AddItem(typeof(RedisBoolModulator));
-            return manager.ManagerData.Items.OfType<RedisBoolModulator>().Single();
-        }
+    // Selects the address on the modulator and binds the value to its output.
+    private static void Bind(IModulatorBindable bindable, RedisModulatorBase modulator, RedisAddress address)
+    {
+        modulator.SelectedAddress = address;
+        bindable.SetModulatorCommand.Execute(new ModulatorOutputSelection(modulator, modulator.Outputs.Single()));
+    }
 
-        private static RedisIntModulator AddIntModulator(PrefabManager manager)
-        {
-            manager.AddItem(typeof(RedisIntModulator));
-            return manager.ManagerData.Items.OfType<RedisIntModulator>().Single();
-        }
+    private static (Project Project, UndoManager Undo) NewProject()
+    {
+        var provider = TestServiceProviderFactory.Create();
+        return (provider.GetRequiredService<Project>(), provider.GetRequiredService<UndoManager>());
+    }
 
-        // Selects the address on the modulator and binds the value to its output.
-        private static void Bind(IModulatorBindable bindable, RedisModulatorBase modulator, RedisAddress address)
-        {
-            modulator.SelectedAddress = address;
-            bindable.SetModulatorCommand.Execute(new ModulatorOutputSelection(modulator, modulator.Outputs.Single()));
-        }
+    private static List<string> Names(Project project) =>
+        project.RedisAddressRegistry.Addresses.Select(address => address.Value).ToList();
 
-        private static (Project Project, UndoManager Undo) NewProject()
-        {
-            var provider = TestServiceProviderFactory.Create();
-            return (provider.GetRequiredService<Project>(), provider.GetRequiredService<UndoManager>());
-        }
+    [Fact]
+    public void RemoveAddress_TheSelectedAddressOfAFilter_TakesTheValueBackToNormal()
+    {
+        var blur = (Blur)_provider.GetRequiredService<ControlFactory>().Create(typeof(Blur));
+        var modulator = AddModulator(blur.ModulatorManager);
+        var address = AddAddress("cmix:a");
+        Bind(blur.Radius, modulator, address);
 
-        private static List<string> Names(Project project) =>
-            project.RedisAddressRegistry.Addresses.Select(address => address.Value).ToList();
+        Registry.RemoveAddress(address);
 
-        [Fact]
-        public void RemoveAddress_TheSelectedAddressOfAFilter_TakesTheValueBackToNormal()
-        {
-            var blur = (Blur)_provider.GetRequiredService<ControlFactory>().Create(typeof(Blur));
-            var modulator = AddModulator(blur.ModulatorManager);
-            var address = AddAddress("cmix:a");
-            Bind(blur.Radius, modulator, address);
+        Assert.Null(blur.Radius.ModulatorID);
+        Assert.False(blur.Radius.IsModulated);
+        Assert.Null(modulator.SelectedAddress);
+    }
 
-            Registry.RemoveAddress(address);
+    [Fact]
+    public void RemoveAddress_TheSelectedAddressOfAModifier_TakesTheValueBackToNormal()
+    {
+        var scale = (ScaleModifier)_provider.GetRequiredService<ControlFactory>().Create(typeof(ScaleModifier));
+        var modulator = AddModulator(scale.ModulatorManager);
+        var address = AddAddress("cmix:a");
+        Bind(scale.X, modulator, address);
 
-            Assert.Null(blur.Radius.ModulatorID);
-            Assert.False(blur.Radius.IsModulated);
-            Assert.Null(modulator.SelectedAddress);
-        }
+        Registry.RemoveAddress(address);
 
-        [Fact]
-        public void RemoveAddress_TheSelectedAddressOfAModifier_TakesTheValueBackToNormal()
-        {
-            var scale = (ScaleModifier)_provider.GetRequiredService<ControlFactory>().Create(typeof(ScaleModifier));
-            var modulator = AddModulator(scale.ModulatorManager);
-            var address = AddAddress("cmix:a");
-            Bind(scale.X, modulator, address);
+        Assert.Null(scale.X.ModulatorID);
+    }
 
-            Registry.RemoveAddress(address);
+    [Fact]
+    public void RemoveAddress_TheSelectedAddressOfATextureSource_TakesTheValueBackToNormal()
+    {
+        var source = (VideoPlayer)_provider.GetRequiredService<ControlFactory>().Create(typeof(VideoPlayer));
+        var modulator = AddModulator(source.ModulatorManager);
+        var address = AddAddress("cmix:a");
+        Bind(source.SeekTarget, modulator, address);
 
-            Assert.Null(scale.X.ModulatorID);
-        }
+        Registry.RemoveAddress(address);
 
-        [Fact]
-        public void RemoveAddress_TheSelectedAddressOfATextureSource_TakesTheValueBackToNormal()
-        {
-            var source = (VideoPlayer)_provider.GetRequiredService<ControlFactory>().Create(typeof(VideoPlayer));
-            var modulator = AddModulator(source.ModulatorManager);
-            var address = AddAddress("cmix:a");
-            Bind(source.SeekTarget, modulator, address);
+        Assert.Null(source.SeekTarget.ModulatorID);
+    }
 
-            Registry.RemoveAddress(address);
+    [Fact]
+    public void RemoveAddress_TheSelectedAddressOfABoolModulator_TakesPlayingBackToNormal()
+    {
+        var player = (SequencePlayer)_provider.GetRequiredService<ControlFactory>().Create(typeof(SequencePlayer));
+        var modulator = AddBoolModulator(player.ModulatorManager);
+        var address = AddAddress("cmix:a");
+        Bind(player.Playing, modulator, address);
+        Assert.True(player.Playing.IsModulated);
 
-            Assert.Null(source.SeekTarget.ModulatorID);
-        }
+        Registry.RemoveAddress(address);
 
-        [Fact]
-        public void RemoveAddress_TheSelectedAddressOfABoolModulator_TakesPlayingBackToNormal()
-        {
-            var player = (SequencePlayer)_provider.GetRequiredService<ControlFactory>().Create(typeof(SequencePlayer));
-            var modulator = AddBoolModulator(player.ModulatorManager);
-            var address = AddAddress("cmix:a");
-            Bind(player.Playing, modulator, address);
-            Assert.True(player.Playing.IsModulated);
+        Assert.Null(player.Playing.ModulatorID);
+        Assert.False(player.Playing.IsModulated);
+        Assert.Null(modulator.SelectedAddress);
+    }
 
-            Registry.RemoveAddress(address);
+    [Fact]
+    public void RemoveAddress_TheSelectedAddressOfAnIntModulator_TakesSeekTargetBackToNormal()
+    {
+        var player = (SequencePlayer)_provider.GetRequiredService<ControlFactory>().Create(typeof(SequencePlayer));
+        var modulator = AddIntModulator(player.ModulatorManager);
+        var address = AddAddress("cmix:a");
+        Bind(player.SeekTarget, modulator, address);
+        Assert.True(player.SeekTarget.IsModulated);
 
-            Assert.Null(player.Playing.ModulatorID);
-            Assert.False(player.Playing.IsModulated);
-            Assert.Null(modulator.SelectedAddress);
-        }
+        Registry.RemoveAddress(address);
 
-        [Fact]
-        public void RemoveAddress_TheSelectedAddressOfAnIntModulator_TakesSeekTargetBackToNormal()
-        {
-            var player = (SequencePlayer)_provider.GetRequiredService<ControlFactory>().Create(typeof(SequencePlayer));
-            var modulator = AddIntModulator(player.ModulatorManager);
-            var address = AddAddress("cmix:a");
-            Bind(player.SeekTarget, modulator, address);
-            Assert.True(player.SeekTarget.IsModulated);
+        Assert.Null(player.SeekTarget.ModulatorID);
+        Assert.False(player.SeekTarget.IsModulated);
+        Assert.Null(modulator.SelectedAddress);
+    }
 
-            Registry.RemoveAddress(address);
+    [Fact]
+    public void RemoveAddress_AnotherAddress_KeepsTheBinding()
+    {
+        var blur = (Blur)_provider.GetRequiredService<ControlFactory>().Create(typeof(Blur));
+        var modulator = AddModulator(blur.ModulatorManager);
+        var removed = AddAddress("cmix:a");
+        var kept = AddAddress("cmix:b");
+        Bind(blur.Radius, modulator, kept);
 
-            Assert.Null(player.SeekTarget.ModulatorID);
-            Assert.False(player.SeekTarget.IsModulated);
-            Assert.Null(modulator.SelectedAddress);
-        }
+        Registry.RemoveAddress(removed);
 
-        [Fact]
-        public void RemoveAddress_AnotherAddress_KeepsTheBinding()
-        {
-            var blur = (Blur)_provider.GetRequiredService<ControlFactory>().Create(typeof(Blur));
-            var modulator = AddModulator(blur.ModulatorManager);
-            var removed = AddAddress("cmix:a");
-            var kept = AddAddress("cmix:b");
-            Bind(blur.Radius, modulator, kept);
+        Assert.Equal(modulator.ID, blur.Radius.ModulatorID);
+        Assert.Equal("Value", blur.Radius.BoundOutputName);
+        Assert.Same(kept, modulator.SelectedAddress);
+    }
 
-            Registry.RemoveAddress(removed);
+    [Fact]
+    public void ValueAndMoveItemTo_OfASelectedAddress_KeepTheBinding()
+    {
+        var blur = (Blur)_provider.GetRequiredService<ControlFactory>().Create(typeof(Blur));
+        var modulator = AddModulator(blur.ModulatorManager);
+        var first = AddAddress("cmix:a");
+        AddAddress("cmix:b");
+        Bind(blur.Radius, modulator, first);
 
-            Assert.Equal(modulator.ID, blur.Radius.ModulatorID);
-            Assert.Equal("Value", blur.Radius.BoundOutputName);
-            Assert.Same(kept, modulator.SelectedAddress);
-        }
+        first.Value = "cmix:changed";
+        Registry.AddressManager.MoveItemTo(first, 1);
 
-        [Fact]
-        public void ValueAndMoveItemTo_OfASelectedAddress_KeepTheBinding()
-        {
-            var blur = (Blur)_provider.GetRequiredService<ControlFactory>().Create(typeof(Blur));
-            var modulator = AddModulator(blur.ModulatorManager);
-            var first = AddAddress("cmix:a");
-            AddAddress("cmix:b");
-            Bind(blur.Radius, modulator, first);
+        Assert.Equal("Value", blur.Radius.BoundOutputName);
+        Assert.True(blur.Radius.IsModulated);
+        Assert.Same(first, modulator.SelectedAddress);
+    }
 
-            first.Value = "cmix:changed";
-            Registry.AddressManager.MoveItemTo(first, 1);
+    [Fact]
+    public void SelectedAddress_ChangedToAnotherAddress_KeepsTheBinding()
+    {
+        var blur = (Blur)_provider.GetRequiredService<ControlFactory>().Create(typeof(Blur));
+        var modulator = AddModulator(blur.ModulatorManager);
+        var first = AddAddress("cmix:a");
+        var second = AddAddress("cmix:b");
+        Bind(blur.Radius, modulator, first);
 
-            Assert.Equal("Value", blur.Radius.BoundOutputName);
-            Assert.True(blur.Radius.IsModulated);
-            Assert.Same(first, modulator.SelectedAddress);
-        }
+        modulator.SelectedAddress = second;
 
-        [Fact]
-        public void SelectedAddress_ChangedToAnotherAddress_KeepsTheBinding()
-        {
-            var blur = (Blur)_provider.GetRequiredService<ControlFactory>().Create(typeof(Blur));
-            var modulator = AddModulator(blur.ModulatorManager);
-            var first = AddAddress("cmix:a");
-            var second = AddAddress("cmix:b");
-            Bind(blur.Radius, modulator, first);
+        Assert.Equal(modulator.ID, blur.Radius.ModulatorID);
+        Assert.Equal("Value", blur.Radius.BoundOutputName);
+        Assert.True(blur.Radius.IsModulated);
+    }
 
-            modulator.SelectedAddress = second;
+    [Fact]
+    public void RemoveAddress_AfterTheModulatorIsRemoved_StillWorks()
+    {
+        var blur = (Blur)_provider.GetRequiredService<ControlFactory>().Create(typeof(Blur));
+        var modulator = AddModulator(blur.ModulatorManager);
+        var address = AddAddress("cmix:a");
+        Bind(blur.Radius, modulator, address);
+        blur.ModulatorManager.RemoveItem(modulator);
 
-            Assert.Equal(modulator.ID, blur.Radius.ModulatorID);
-            Assert.Equal("Value", blur.Radius.BoundOutputName);
-            Assert.True(blur.Radius.IsModulated);
-        }
+        Registry.RemoveAddress(address);
 
-        [Fact]
-        public void RemoveAddress_AfterTheModulatorIsRemoved_StillWorks()
-        {
-            var blur = (Blur)_provider.GetRequiredService<ControlFactory>().Create(typeof(Blur));
-            var modulator = AddModulator(blur.ModulatorManager);
-            var address = AddAddress("cmix:a");
-            Bind(blur.Radius, modulator, address);
-            blur.ModulatorManager.RemoveItem(modulator);
+        Assert.Empty(Registry.Addresses);
+        Assert.Null(blur.Radius.ModulatorID);
+    }
 
-            Registry.RemoveAddress(address);
+    [Fact]
+    public void Undo_OfRemoveAddress_BringsBackTheAddressTheSelectionAndTheBinding()
+    {
+        var blur = (Blur)_provider.GetRequiredService<ControlFactory>().Create(typeof(Blur));
+        var modulator = AddModulator(blur.ModulatorManager);
+        var address = AddAddress("cmix:a");
+        Bind(blur.Radius, modulator, address);
+        _provider.GetRequiredService<UndoManager>().Clear();
 
-            Assert.Empty(Registry.Addresses);
-            Assert.Null(blur.Radius.ModulatorID);
-        }
+        Registry.RemoveAddress(address);
+        _provider.GetRequiredService<UndoManager>().Undo();
 
-        [Fact]
-        public void Undo_OfRemoveAddress_BringsBackTheAddressTheSelectionAndTheBinding()
-        {
-            var blur = (Blur)_provider.GetRequiredService<ControlFactory>().Create(typeof(Blur));
-            var modulator = AddModulator(blur.ModulatorManager);
-            var address = AddAddress("cmix:a");
-            Bind(blur.Radius, modulator, address);
-            _provider.GetRequiredService<UndoManager>().Clear();
+        Assert.Single(Registry.Addresses);
+        Assert.Equal(address.ID, modulator.SelectedAddressID.Value);
+        Assert.NotNull(modulator.SelectedAddress);
+        Assert.Equal(modulator.ID, blur.Radius.ModulatorID);
+        Assert.Equal("Value", blur.Radius.BoundOutputName);
+    }
 
-            Registry.RemoveAddress(address);
-            _provider.GetRequiredService<UndoManager>().Undo();
+    [Fact]
+    public void Add_AnAddress_NamesItAddressWithANumber()
+    {
+        var (project, _) = NewProject();
 
-            Assert.Single(Registry.Addresses);
-            Assert.Equal(address.ID, modulator.SelectedAddressID.Value);
-            Assert.NotNull(modulator.SelectedAddress);
-            Assert.Equal(modulator.ID, blur.Radius.ModulatorID);
-            Assert.Equal("Value", blur.Radius.BoundOutputName);
-        }
+        project.RedisAddressRegistry.AddAddress();
+        project.RedisAddressRegistry.AddAddress();
 
-        [Fact]
-        public void Add_AnAddress_NamesItAddressWithANumber()
-        {
-            var (project, _) = NewProject();
+        Assert.Equal(new[] { "Address.001", "Address.002" }, Names(project));
+    }
 
-            project.RedisAddressRegistry.AddAddress();
-            project.RedisAddressRegistry.AddAddress();
+    [Fact]
+    public void Add_AnAddressAfterOthers_TakesTheFirstFreeNumber()
+    {
+        var (project, _) = NewProject();
+        project.RedisAddressRegistry.AddAddress();
+        project.RedisAddressRegistry.AddAddress();
+        project.RedisAddressRegistry.AddAddress();
+        project.RedisAddressRegistry.RemoveAddress(project.RedisAddressRegistry.Addresses.ElementAt(1));
 
-            Assert.Equal(new[] { "Address.001", "Address.002" }, Names(project));
-        }
+        project.RedisAddressRegistry.AddAddress();
 
-        [Fact]
-        public void Add_AnAddressAfterOthers_TakesTheFirstFreeNumber()
-        {
-            var (project, _) = NewProject();
-            project.RedisAddressRegistry.AddAddress();
-            project.RedisAddressRegistry.AddAddress();
-            project.RedisAddressRegistry.AddAddress();
-            project.RedisAddressRegistry.RemoveAddress(project.RedisAddressRegistry.Addresses.ElementAt(1));
+        Assert.Equal(new[] { "Address.001", "Address.003", "Address.002" }, Names(project));
+    }
 
-            project.RedisAddressRegistry.AddAddress();
+    [Fact]
+    public void Add_AnAddress_IsOneUndoStepWithItsName()
+    {
+        var (project, undo) = NewProject();
+        undo.Clear();
 
-            Assert.Equal(new[] { "Address.001", "Address.003", "Address.002" }, Names(project));
-        }
+        project.RedisAddressRegistry.AddAddress();
+        undo.Undo();
 
-        [Fact]
-        public void Add_AnAddress_IsOneUndoStepWithItsName()
-        {
-            var (project, undo) = NewProject();
-            undo.Clear();
-
-            project.RedisAddressRegistry.AddAddress();
-            undo.Undo();
-
-            Assert.Empty(Names(project));
-        }
+        Assert.Empty(Names(project));
     }
 }

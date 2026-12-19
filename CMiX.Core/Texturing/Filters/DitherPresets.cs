@@ -5,30 +5,29 @@ using CMiX.Core.Modulation;
 using CMiX.Core.Presets;
 using static CMiX.Core.Modulation.ModulatableValueModel<float>;
 
-namespace CMiX.Core.Texturing.Filters
+namespace CMiX.Core.Texturing.Filters;
+
+// The factory presets of Dither.
+public static class DitherPresets
 {
-    // The factory presets of Dither.
-    public static class DitherPresets
-    {
-        public static IReadOnlyList<Preset> All() =>
-        [
-            Preset.Named("Default", new DitherModel()),
-            Preset.Named("PS1", new DitherModel
-            {
-                Levels = Of(32f), Bias = Of(0f),
-            }),
-            Preset.Named("Quantize", new DitherModel
-            {
-                Levels = Of(11f), Dither = Of(0f),
-            }),
-            Preset.Named("Posterize", new DitherModel
-            {
-                Levels = Of(5f), Dither = Of(0f), Softness = Of(0.1f),
-            }),
-            Preset.Named("Noise Dithering", new DitherModel
-            {
-                Levels = Of(256f), DitherNoise = Of(1f),
-            }),
-        ];
-    }
+    public static IReadOnlyList<Preset> All() =>
+    [
+        Preset.Named("Default", new DitherModel()),
+        Preset.Named("PS1", new DitherModel
+        {
+            Levels = Of(32f), Bias = Of(0f),
+        }),
+        Preset.Named("Quantize", new DitherModel
+        {
+            Levels = Of(11f), Dither = Of(0f),
+        }),
+        Preset.Named("Posterize", new DitherModel
+        {
+            Levels = Of(5f), Dither = Of(0f), Softness = Of(0.1f),
+        }),
+        Preset.Named("Noise Dithering", new DitherModel
+        {
+            Levels = Of(256f), DitherNoise = Of(1f),
+        }),
+    ];
 }

@@ -3,17 +3,16 @@
 
 using CMiX.Core.Prefabs;
 
-namespace CMiX.Core.Modulation.Modulators
+namespace CMiX.Core.Modulation.Modulators;
+
+public interface IModulator : IPrefab
 {
-    public interface IModulator : IPrefab
-    {
-        bool IsHovered { get; set; }
+    bool IsHovered { get; set; }
 
-        bool IsExpanded { get; set; }
+    bool IsExpanded { get; set; }
 
-        IReadOnlyList<IModulatorOutput> Outputs { get; }
+    IReadOnlyList<IModulatorOutput> Outputs { get; }
 
-        // Read from the ModulatorCategory attribute of the type.
-        ModulatorCategory Category => ModulatorCategoryAttribute.Of(GetType());
-    }
+    // Read from the ModulatorCategory attribute of the type.
+    ModulatorCategory Category => ModulatorCategoryAttribute.Of(GetType());
 }

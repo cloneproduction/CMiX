@@ -7,22 +7,21 @@ using Avalonia.Data;
 using Avalonia.Data.Converters;
 using CMiX.Studio.Avalonia.Areas;
 
-namespace CMiX.Studio.Avalonia.Views.Areas
+namespace CMiX.Studio.Avalonia.Views.Areas;
+
+// The key of an area is the Key of a PanelChoice. A key that no choice has gives the Tree.
+public sealed class KeyToPanelChoiceConverter : IValueConverter
 {
-    // The key of an area is the Key of a PanelChoice. A key that no choice has gives the Tree.
-    public sealed class KeyToPanelChoiceConverter : IValueConverter
+    public object Convert(object? value, Type targetType, object? parameter, CultureInfo culture)
     {
-        public object Convert(object? value, Type targetType, object? parameter, CultureInfo culture)
-        {
-            return PanelChoice.OfAreaKey(value as string);
-        }
+        return PanelChoice.OfAreaKey(value as string);
+    }
 
-        public object ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture)
-        {
-            if (value is PanelChoice choice)
-                return choice.Key;
+    public object ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture)
+    {
+        if (value is PanelChoice choice)
+            return choice.Key;
 
-            return BindingOperations.DoNothing;
-        }
+        return BindingOperations.DoNothing;
     }
 }

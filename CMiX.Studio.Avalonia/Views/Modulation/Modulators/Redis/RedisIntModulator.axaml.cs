@@ -3,13 +3,12 @@
 
 using Avalonia.Controls;
 
-namespace CMiX.Studio.Avalonia.Views
+namespace CMiX.Studio.Avalonia.Views;
+
+public partial class RedisIntModulator : UserControl
 {
-    public partial class RedisIntModulator : UserControl
+    public RedisIntModulator()
     {
-        public RedisIntModulator()
-        {
-            InitializeComponent();
-        }
+        InitializeComponent();
     }
 }

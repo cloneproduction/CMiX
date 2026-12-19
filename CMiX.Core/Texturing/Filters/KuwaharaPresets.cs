@@ -7,24 +7,23 @@ using CMiX.Core.Presets;
 using CMiX.Shaders;
 using static CMiX.Core.Modulation.ModulatableValueModel<float>;
 
-namespace CMiX.Core.Texturing.Filters
-{
-    // The factory presets of Kuwahara.
-    public static class KuwaharaPresets
-    {
-        public static IReadOnlyList<Preset> All() =>
-        [
-            Preset.Named("Default", new KuwaharaModel()),
-            Preset.Named("Papari", new KuwaharaModel
-            {
-                Radius = Of(16f), Samples = ModulatableValueModel<int>.Of(32), Mip = Of(1f),
-            }),
-            Preset.Named("Polynomial Weighting", new KuwaharaModel
-            {
-                Weight = WeightOf(Shaders.KuwaharaWeight.Polynomial), Radius = Of(16f), Samples = ModulatableValueModel<int>.Of(32), Mip = Of(1f),
-            }),
-        ];
+namespace CMiX.Core.Texturing.Filters;
 
-        private static GenericValueModel<KuwaharaWeight> WeightOf(KuwaharaWeight value) => new(value);
-    }
+// The factory presets of Kuwahara.
+public static class KuwaharaPresets
+{
+    public static IReadOnlyList<Preset> All() =>
+    [
+        Preset.Named("Default", new KuwaharaModel()),
+        Preset.Named("Papari", new KuwaharaModel
+        {
+            Radius = Of(16f), Samples = ModulatableValueModel<int>.Of(32), Mip = Of(1f),
+        }),
+        Preset.Named("Polynomial Weighting", new KuwaharaModel
+        {
+            Weight = WeightOf(Shaders.KuwaharaWeight.Polynomial), Radius = Of(16f), Samples = ModulatableValueModel<int>.Of(32), Mip = Of(1f),
+        }),
+    ];
+
+    private static GenericValueModel<KuwaharaWeight> WeightOf(KuwaharaWeight value) => new(value);
 }

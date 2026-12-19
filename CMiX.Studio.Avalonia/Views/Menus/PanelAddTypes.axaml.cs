@@ -9,58 +9,57 @@ using CMiX.Studio.Avalonia.Tree.Add;
 using CMiX.UI.Controls.Pickers;
 using CMiX.UI.Menus;
 
-namespace CMiX.Studio.Avalonia.Views.Menus
+namespace CMiX.Studio.Avalonia.Views.Menus;
+
+// The types that the user can add, in a grouped search list. A pick adds the type to the PrefabManager of the DataContext.
+public partial class PanelAddTypes : UserControl
 {
-    // The types that the user can add, in a grouped search list. A pick adds the type to the PrefabManager of the DataContext.
-    public partial class PanelAddTypes : UserControl
+    public static readonly StyledProperty<Type> PanelOwnerProperty =
+        AvaloniaProperty.Register<PanelAddTypes, Type>(nameof(PanelOwner));
+
+    public Type PanelOwner
     {
-        public static readonly StyledProperty<Type> PanelOwnerProperty =
-            AvaloniaProperty.Register<PanelAddTypes, Type>(nameof(PanelOwner));
+        get => GetValue(PanelOwnerProperty);
+        set => SetValue(PanelOwnerProperty, value);
+    }
 
-        public Type PanelOwner
-        {
-            get => GetValue(PanelOwnerProperty);
-            set => SetValue(PanelOwnerProperty, value);
-        }
+    public static readonly StyledProperty<Type> InterfaceProperty =
+        AvaloniaProperty.Register<PanelAddTypes, Type>(nameof(Interface));
 
-        public static readonly StyledProperty<Type> InterfaceProperty =
-            AvaloniaProperty.Register<PanelAddTypes, Type>(nameof(Interface));
+    public Type Interface
+    {
+        get => GetValue(InterfaceProperty);
+        set => SetValue(InterfaceProperty, value);
+    }
 
-        public Type Interface
-        {
-            get => GetValue(InterfaceProperty);
-            set => SetValue(InterfaceProperty, value);
-        }
+    static PanelAddTypes()
+    {
+        PanelOwnerProperty.Changed.AddClassHandler<PanelAddTypes>((panel, e) => panel.Discover());
+        InterfaceProperty.Changed.AddClassHandler<PanelAddTypes>((panel, e) => panel.Discover());
+    }
 
-        static PanelAddTypes()
-        {
-            PanelOwnerProperty.Changed.AddClassHandler<PanelAddTypes>((panel, e) => panel.Discover());
-            InterfaceProperty.Changed.AddClassHandler<PanelAddTypes>((panel, e) => panel.Discover());
-        }
+    public PanelAddTypes()
+    {
+        InitializeComponent();
+        list.KindIconKey = PanelAdd.IconKeyOf;
+        list.Picked += OnPicked;
+        MenuAnchor.SetIsAnchor(list.SearchField, true);
+    }
 
-        public PanelAddTypes()
-        {
-            InitializeComponent();
-            list.KindIconKey = PanelAdd.IconKeyOf;
-            list.Picked += OnPicked;
-            MenuAnchor.SetIsAnchor(list.SearchField, true);
-        }
+    // For the tests.
+    internal ListGroupedSearch List => list;
 
-        // For the tests.
-        internal ListGroupedSearch List => list;
+    private void Discover()
+    {
+        if (PanelOwner is not null)
+            list.Groups = AddableTypes.GroupsOf(AddableTypes.ForOwner(PanelOwner));
+        else if (Interface is not null)
+            list.Groups = AddableTypes.GroupsOf(AddableTypes.ForInterface(Interface));
+    }
 
-        private void Discover()
-        {
-            if (PanelOwner is not null)
-                list.Groups = AddableTypes.GroupsOf(AddableTypes.ForOwner(PanelOwner));
-            else if (Interface is not null)
-                list.Groups = AddableTypes.GroupsOf(AddableTypes.ForInterface(Interface));
-        }
-
-        private void OnPicked(object? sender, PickerPickedEventArgs e)
-        {
-            if (DataContext is PrefabManager manager && e.Item.Value is Type type)
-                manager.AddItemCommand.Execute(type);
-        }
+    private void OnPicked(object? sender, PickerPickedEventArgs e)
+    {
+        if (DataContext is PrefabManager manager && e.Item.Value is Type type)
+            manager.AddItemCommand.Execute(type);
     }
 }

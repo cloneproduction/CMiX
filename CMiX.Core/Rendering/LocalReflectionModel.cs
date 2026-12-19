@@ -3,10 +3,9 @@
 
 using CMiX.Core.BaseControls;
 
-namespace CMiX.Core.Rendering
+namespace CMiX.Core.Rendering;
+
+public record LocalReflectionModel : IControlModel
 {
-    public record LocalReflectionModel : IControlModel
-    {
-        public GenericValueModel<bool> IsEnabled { get; set; } = new(false);
-    }
+    public GenericValueModel<bool> IsEnabled { get; set; } = new(false);
 }

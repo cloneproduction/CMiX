@@ -1,15 +1,14 @@
 // SPDX-FileCopyrightText: 2017-2026 CloneProduction Shanghai Company Limited and CMiX contributors
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
-namespace CMiX.UI.Drag
+namespace CMiX.UI.Drag;
+
+// What ListBoxReorder needs from the object that reorders the items.
+public interface IReorderTarget
 {
-    // What ListBoxReorder needs from the object that reorders the items.
-    public interface IReorderTarget
-    {
-        bool DragHandleIsPressed { get; set; }
+    bool DragHandleIsPressed { get; set; }
 
-        bool CanDrop(int sourceIndex, int insertIndex);
+    bool CanDrop(int sourceIndex, int insertIndex);
 
-        void Dropped(int sourceIndex, int insertIndex);
-    }
+    void Dropped(int sourceIndex, int insertIndex);
 }

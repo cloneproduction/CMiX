@@ -6,50 +6,49 @@ using Avalonia.Controls;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 
-namespace CMiX.UI.Scroll
+namespace CMiX.UI.Scroll;
+
+// A control that is attached with When true, or whose When becomes true, scrolls into view after the layout.
+public static class BringIntoView
 {
-    // A control that is attached with When true, or whose When becomes true, scrolls into view after the layout.
-    public static class BringIntoView
+    public static readonly AttachedProperty<bool> WhenProperty =
+        AvaloniaProperty.RegisterAttached<Control, bool>("When", typeof(BringIntoView));
+
+    public static bool GetWhen(Control control) => control.GetValue(WhenProperty);
+
+    public static void SetWhen(Control control, bool value) => control.SetValue(WhenProperty, value);
+
+    static BringIntoView()
     {
-        public static readonly AttachedProperty<bool> WhenProperty =
-            AvaloniaProperty.RegisterAttached<Control, bool>("When", typeof(BringIntoView));
+        WhenProperty.Changed.AddClassHandler<Control>(OnWhenChanged);
+    }
 
-        public static bool GetWhen(Control control) => control.GetValue(WhenProperty);
+    private static void OnWhenChanged(Control control, AvaloniaPropertyChangedEventArgs e)
+    {
+        if (!e.GetNewValue<bool>())
+            return;
 
-        public static void SetWhen(Control control, bool value) => control.SetValue(WhenProperty, value);
-
-        static BringIntoView()
+        if (control.IsAttachedToVisualTree())
         {
-            WhenProperty.Changed.AddClassHandler<Control>(OnWhenChanged);
+            Post(control);
+            return;
         }
 
-        private static void OnWhenChanged(Control control, AvaloniaPropertyChangedEventArgs e)
-        {
-            if (!e.GetNewValue<bool>())
-                return;
+        control.AttachedToVisualTree -= OnAttachedToVisualTree;
+        control.AttachedToVisualTree += OnAttachedToVisualTree;
+    }
 
-            if (control.IsAttachedToVisualTree())
-            {
-                Post(control);
-                return;
-            }
+    private static void OnAttachedToVisualTree(object? sender, VisualTreeAttachmentEventArgs e)
+    {
+        var control = (Control)sender!;
+        control.AttachedToVisualTree -= OnAttachedToVisualTree;
 
-            control.AttachedToVisualTree -= OnAttachedToVisualTree;
-            control.AttachedToVisualTree += OnAttachedToVisualTree;
-        }
+        if (GetWhen(control))
+            Post(control);
+    }
 
-        private static void OnAttachedToVisualTree(object? sender, VisualTreeAttachmentEventArgs e)
-        {
-            var control = (Control)sender!;
-            control.AttachedToVisualTree -= OnAttachedToVisualTree;
-
-            if (GetWhen(control))
-                Post(control);
-        }
-
-        private static void Post(Control control)
-        {
-            Dispatcher.UIThread.Post(() => control.BringIntoView(), DispatcherPriority.Background);
-        }
+    private static void Post(Control control)
+    {
+        Dispatcher.UIThread.Post(() => control.BringIntoView(), DispatcherPriority.Background);
     }
 }

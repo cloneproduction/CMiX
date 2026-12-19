@@ -6,30 +6,29 @@ using CMiX.Core.Factories;
 using CMiX.Core.Modulation;
 using CMiX.Core.Prefabs.Managers;
 
-namespace CMiX.Core.Texturing.Filters
+namespace CMiX.Core.Texturing.Filters;
+
+[FilterCategory(FilterCategory.Color)]
+public class BackgroundSubtraction : TextureFilterBase
 {
-    [FilterCategory(FilterCategory.Color)]
-    public class BackgroundSubtraction : TextureFilterBase
+    public BackgroundSubtraction(PartFactory parts) : base(parts)
     {
-        public BackgroundSubtraction(PartFactory parts) : base(parts)
-        {
-            BackgroundSelector = parts.Make<PrefabManager>();
-            Threshold = parts.Modulatable<float>().Labeled(nameof(Threshold));
-            Softness = parts.Modulatable<float>().Labeled(nameof(Softness));
-            Invert = parts.Modulatable<float>().Labeled(nameof(Invert));
+        BackgroundSelector = parts.Make<PrefabManager>();
+        Threshold = parts.Modulatable<float>().Labeled(nameof(Threshold));
+        Softness = parts.Modulatable<float>().Labeled(nameof(Softness));
+        Invert = parts.Modulatable<float>().Labeled(nameof(Invert));
 
-            // The order of the shader pins.
-            Bindables = [Threshold, Softness, Invert];
+        // The order of the shader pins.
+        Bindables = [Threshold, Softness, Invert];
 
-            RefuseLoops();
-        }
-
-        // The empty scene, Input 2 of the node.
-        public PrefabManager BackgroundSelector { get; set; }
-        public override IEnumerable<PrefabManager> TextureSelectors => [BackgroundSelector];
-
-        public ModulatableValue<float> Threshold { get; }
-        public ModulatableValue<float> Softness { get; }
-        public ModulatableValue<float> Invert { get; }
+        RefuseLoops();
     }
+
+    // The empty scene, Input 2 of the node.
+    public PrefabManager BackgroundSelector { get; set; }
+    public override IEnumerable<PrefabManager> TextureSelectors => [BackgroundSelector];
+
+    public ModulatableValue<float> Threshold { get; }
+    public ModulatableValue<float> Softness { get; }
+    public ModulatableValue<float> Invert { get; }
 }

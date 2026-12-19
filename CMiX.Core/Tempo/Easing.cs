@@ -5,22 +5,21 @@ using CMiX.Core.BaseControls;
 using CMiX.Core.Factories;
 using CommunityToolkit.Mvvm.ComponentModel;
 using VL.Lib.Mathematics;
-namespace CMiX.Core.Tempo
+namespace CMiX.Core.Tempo;
+
+public partial class Easing : ControlBase
 {
-    public partial class Easing : ControlBase
+    public Easing(PartFactory parts)
     {
-        public Easing(PartFactory parts)
-        {
-            IsEnabled = parts.Value<bool>();
-            Transition = parts.Value<TweenerTransition>();
-            Mode = parts.Value<TweenerMode>();
-        }
-
-        public GenericValue<bool> IsEnabled { get; set; }
-        public GenericValue<TweenerTransition> Transition { get; set; }
-        public GenericValue<TweenerMode> Mode { get; set; }
-
-        [ObservableProperty]
-        private bool isExpanded = true;
+        IsEnabled = parts.Value<bool>();
+        Transition = parts.Value<TweenerTransition>();
+        Mode = parts.Value<TweenerMode>();
     }
+
+    public GenericValue<bool> IsEnabled { get; set; }
+    public GenericValue<TweenerTransition> Transition { get; set; }
+    public GenericValue<TweenerMode> Mode { get; set; }
+
+    [ObservableProperty]
+    private bool isExpanded = true;
 }

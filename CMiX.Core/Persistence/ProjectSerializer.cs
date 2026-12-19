@@ -4,42 +4,41 @@
 using System.Text.Json;
 using CMiX.Core.Compositing;
 
-namespace CMiX.Core.Persistence
+namespace CMiX.Core.Persistence;
+
+public static class ProjectSerializer
 {
-    public static class ProjectSerializer
+    public static readonly JsonSerializerOptions Options = new()
     {
-        public static readonly JsonSerializerOptions Options = new()
-        {
-            WriteIndented = true,
-            Converters = { new ControlModelJsonConverter(), new ModulatableValueUpgradeJsonConverter() }
-        };
+        WriteIndented = true,
+        Converters = { new ControlModelJsonConverter(), new ModulatableValueUpgradeJsonConverter() }
+    };
 
-        // Options for a project file: asset paths are relative to the folder of the file.
-        private static JsonSerializerOptions FileOptions(string path)
-        {
-            var options = new JsonSerializerOptions(Options);
-            options.Converters.Add(new AssetPathJsonConverter(Path.GetDirectoryName(Path.GetFullPath(path)), Options));
-            return options;
-        }
+    // Options for a project file: asset paths are relative to the folder of the file.
+    private static JsonSerializerOptions FileOptions(string path)
+    {
+        var options = new JsonSerializerOptions(Options);
+        options.Converters.Add(new AssetPathJsonConverter(Path.GetDirectoryName(Path.GetFullPath(path)), Options));
+        return options;
+    }
 
-        public static void Save(ProjectModel model, string path)
-        {
-            WriteFile(path, JsonSerializer.Serialize(model, FileOptions(path)));
-        }
+    public static void Save(ProjectModel model, string path)
+    {
+        WriteFile(path, JsonSerializer.Serialize(model, FileOptions(path)));
+    }
 
-        // A write that stops in the middle leaves the file as it was.
-        public static void WriteFile(string path, string json)
-        {
-            var tempPath = path + ".tmp";
-            File.WriteAllText(tempPath, json);
-            File.Move(tempPath, path, overwrite: true);
-        }
+    // A write that stops in the middle leaves the file as it was.
+    public static void WriteFile(string path, string json)
+    {
+        var tempPath = path + ".tmp";
+        File.WriteAllText(tempPath, json);
+        File.Move(tempPath, path, overwrite: true);
+    }
 
-        public static ProjectModel Load(string path)
-        {
-            var json = File.ReadAllText(path);
-            return JsonSerializer.Deserialize<ProjectModel>(json, FileOptions(path))
-                ?? throw new InvalidOperationException("Failed to deserialize project.");
-        }
+    public static ProjectModel Load(string path)
+    {
+        var json = File.ReadAllText(path);
+        return JsonSerializer.Deserialize<ProjectModel>(json, FileOptions(path))
+            ?? throw new InvalidOperationException("Failed to deserialize project.");
     }
 }

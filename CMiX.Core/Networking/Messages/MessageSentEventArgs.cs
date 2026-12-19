@@ -2,16 +2,15 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 
-namespace CMiX.Core.Networking.Messages
-{
-    // Carries the message for the MessageSent event.
-    public sealed class MessageSentEventArgs : EventArgs
-    {
-        public MessageSentEventArgs(IMessage message)
-        {
-            Message = message;
-        }
+namespace CMiX.Core.Networking.Messages;
 
-        public IMessage Message { get; }
+// Carries the message for the MessageSent event.
+public sealed class MessageSentEventArgs : EventArgs
+{
+    public MessageSentEventArgs(IMessage message)
+    {
+        Message = message;
     }
+
+    public IMessage Message { get; }
 }

@@ -1,13 +1,12 @@
 ﻿// SPDX-FileCopyrightText: 2017-2026 CloneProduction Shanghai Company Limited and CMiX contributors
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
-namespace CMiX.Core.Rendering.Cameras
+namespace CMiX.Core.Rendering.Cameras;
+
+public enum CameraAxis
 {
-    public enum CameraAxis
-    {
-        Zoom,
-        Pitch,
-        Yaw,
-        FOV,
-    }
+    Zoom,
+    Pitch,
+    Yaw,
+    FOV,
 }

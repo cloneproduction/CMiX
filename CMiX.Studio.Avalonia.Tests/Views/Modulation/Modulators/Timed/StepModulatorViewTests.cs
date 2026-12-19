@@ -20,108 +20,107 @@ using Xunit;
 using ViewEasing = CMiX.Studio.Avalonia.Views.Easing;
 using ViewStepModulator = CMiX.Studio.Avalonia.Views.StepModulator;
 
-namespace CMiX.Studio.Avalonia.Tests.Views.Modulation.Modulators.Timed
+namespace CMiX.Studio.Avalonia.Tests.Views.Modulation.Modulators.Timed;
+
+// The card of a StepModulator: the step editor, Center and Width, the timing, Bipolar and the easing.
+public class StepModulatorViewTests : IDisposable
 {
-    // The card of a StepModulator: the step editor, Center and Width, the timing, Bipolar and the easing.
-    public class StepModulatorViewTests : IDisposable
+    private readonly IServiceProvider _provider = TestServiceProviderFactory.Create();
+
+    private readonly TestWindows windows = new();
+
+    public void Dispose() => windows.Dispose();
+
+    private StepModulator NewModulator()
     {
-        private readonly IServiceProvider _provider = TestServiceProviderFactory.Create();
+        _provider.GetRequiredService<BeatAnimations>().Attach();
+        var blur = (Blur)_provider.GetRequiredService<ControlFactory>().Create(typeof(Blur));
+        blur.ModulatorManager.AddItem(typeof(StepModulator));
+        return (StepModulator)blur.ModulatorManager.SelectedItem;
+    }
 
-        private readonly TestWindows windows = new();
+    private ViewStepModulator Show(StepModulator modulator)
+    {
+        var view = new ViewStepModulator { DataContext = modulator };
+        windows.Add(new Window { Content = view, Width = 400, Height = 900 }).Show();
+        Dispatcher.UIThread.RunJobs();
+        return view;
+    }
 
-        public void Dispose() => windows.Dispose();
+    [AvaloniaFact]
+    public void Show_AStepModulator_PutsTheGraphCenterWidthTimingBipolarAndEasingInOrder()
+    {
+        var modulator = NewModulator();
 
-        private StepModulator NewModulator()
-        {
-            _provider.GetRequiredService<BeatAnimations>().Attach();
-            var blur = (Blur)_provider.GetRequiredService<ControlFactory>().Create(typeof(Blur));
-            blur.ModulatorManager.AddItem(typeof(StepModulator));
-            return (StepModulator)blur.ModulatorManager.SelectedItem;
-        }
+        var view = Show(modulator);
+        var sections = view.GetVisualDescendants().OfType<StackPanelSections>().First().Children;
 
-        private ViewStepModulator Show(StepModulator modulator)
-        {
-            var view = new ViewStepModulator { DataContext = modulator };
-            windows.Add(new Window { Content = view, Width = 400, Height = 900 }).Show();
-            Dispatcher.UIThread.RunJobs();
-            return view;
-        }
+        Assert.Equal(5, sections.Count);
+        var editor = Assert.IsType<EditorStepsValue>(sections[0]);
+        Assert.IsType<PanelCenterWidth>(sections[1]);
+        Assert.IsType<PanelTiming>(sections[2]);
+        var bipolar = Assert.IsType<ToggleButtonCaptioned>(sections[3]);
+        Assert.IsType<ViewEasing>(sections[4]);
+        Assert.Same(modulator.Steps, editor.Value);
+        Assert.Same(modulator.StepCount, editor.Count);
+        Assert.Same(modulator.Direction, editor.Direction);
+        Assert.Equal("Bipolar", bipolar.Caption);
+    }
 
-        [AvaloniaFact]
-        public void Show_AStepModulator_PutsTheGraphCenterWidthTimingBipolarAndEasingInOrder()
-        {
-            var modulator = NewModulator();
+    [AvaloniaFact]
+    public void Bipolar_CheckedAndUnchecked_ReachesTheEditor()
+    {
+        var modulator = NewModulator();
+        var view = Show(modulator);
+        var bipolar = view.GetVisualDescendants().OfType<ToggleButtonCaptioned>().Single(t => t.Caption == "Bipolar");
+        var editor = view.GetVisualDescendants().OfType<EditorSteps>().Single();
+        Assert.False(editor.IsBipolar);
 
-            var view = Show(modulator);
-            var sections = view.GetVisualDescendants().OfType<StackPanelSections>().First().Children;
+        bipolar.IsChecked = true;
+        Dispatcher.UIThread.RunJobs();
+        Assert.True(modulator.Bipolar.Value);
+        Assert.True(editor.IsBipolar);
 
-            Assert.Equal(5, sections.Count);
-            var editor = Assert.IsType<EditorStepsValue>(sections[0]);
-            Assert.IsType<PanelCenterWidth>(sections[1]);
-            Assert.IsType<PanelTiming>(sections[2]);
-            var bipolar = Assert.IsType<ToggleButtonCaptioned>(sections[3]);
-            Assert.IsType<ViewEasing>(sections[4]);
-            Assert.Same(modulator.Steps, editor.Value);
-            Assert.Same(modulator.StepCount, editor.Count);
-            Assert.Same(modulator.Direction, editor.Direction);
-            Assert.Equal("Bipolar", bipolar.Caption);
-        }
+        bipolar.IsChecked = false;
+        Dispatcher.UIThread.RunJobs();
+        Assert.False(modulator.Bipolar.Value);
+        Assert.False(editor.IsBipolar);
+    }
 
-        [AvaloniaFact]
-        public void Bipolar_CheckedAndUnchecked_ReachesTheEditor()
-        {
-            var modulator = NewModulator();
-            var view = Show(modulator);
-            var bipolar = view.GetVisualDescendants().OfType<ToggleButtonCaptioned>().Single(t => t.Caption == "Bipolar");
-            var editor = view.GetVisualDescendants().OfType<EditorSteps>().Single();
-            Assert.False(editor.IsBipolar);
+    [AvaloniaTheory]
+    [InlineData(StepDirection.Forward, 5, 1)]
+    [InlineData(StepDirection.Backward, 5, 2)]
+    [InlineData(StepDirection.Forward, 0, 0)]
+    [InlineData(StepDirection.Backward, 0, 3)]
+    public void Clock_AfterLoops_LightsTheBarOfTheCurrentStep(StepDirection direction, int loops, int litIndex)
+    {
+        var modulator = NewModulator();
+        modulator.StepCount.Value = 4;
+        modulator.Direction.Value = direction;
+        var view = Show(modulator);
+        var editor = view.GetVisualDescendants().OfType<EditorSteps>().Single();
+        var beat = (AnimatedDouble)modulator.AnimatedDouble;
+        var length = modulator.Timing.LengthMilliseconds(beat);
 
-            bipolar.IsChecked = true;
-            Dispatcher.UIThread.RunJobs();
-            Assert.True(modulator.Bipolar.Value);
-            Assert.True(editor.IsBipolar);
+        beat.Tick(beat.ResyncMilliseconds + (loops + 0.5) * length, 0);
 
-            bipolar.IsChecked = false;
-            Dispatcher.UIThread.RunJobs();
-            Assert.False(modulator.Bipolar.Value);
-            Assert.False(editor.IsBipolar);
-        }
+        Assert.Equal((litIndex + 0.5) / 4, editor.Playhead);
+        Assert.Equal(litIndex, editor.Steps!.PlayheadIndexAt(editor.Playhead));
+    }
 
-        [AvaloniaTheory]
-        [InlineData(StepDirection.Forward, 5, 1)]
-        [InlineData(StepDirection.Backward, 5, 2)]
-        [InlineData(StepDirection.Forward, 0, 0)]
-        [InlineData(StepDirection.Backward, 0, 3)]
-        public void Clock_AfterLoops_LightsTheBarOfTheCurrentStep(StepDirection direction, int loops, int litIndex)
-        {
-            var modulator = NewModulator();
-            modulator.StepCount.Value = 4;
-            modulator.Direction.Value = direction;
-            var view = Show(modulator);
-            var editor = view.GetVisualDescendants().OfType<EditorSteps>().Single();
-            var beat = (AnimatedDouble)modulator.AnimatedDouble;
-            var length = modulator.Timing.LengthMilliseconds(beat);
+    [AvaloniaFact]
+    public void Clock_LengthNotKnown_LightsNoBar()
+    {
+        var modulator = NewModulator();
+        modulator.Timing.Timebase.Value = Timebase.Seconds;
+        modulator.Timing.Seconds.Value = 0;
+        var view = Show(modulator);
+        var editor = view.GetVisualDescendants().OfType<EditorSteps>().Single();
+        var beat = (AnimatedDouble)modulator.AnimatedDouble;
 
-            beat.Tick(beat.ResyncMilliseconds + (loops + 0.5) * length, 0);
+        beat.Tick(beat.ResyncMilliseconds + 5000, 0);
 
-            Assert.Equal((litIndex + 0.5) / 4, editor.Playhead);
-            Assert.Equal(litIndex, editor.Steps!.PlayheadIndexAt(editor.Playhead));
-        }
-
-        [AvaloniaFact]
-        public void Clock_LengthNotKnown_LightsNoBar()
-        {
-            var modulator = NewModulator();
-            modulator.Timing.Timebase.Value = Timebase.Seconds;
-            modulator.Timing.Seconds.Value = 0;
-            var view = Show(modulator);
-            var editor = view.GetVisualDescendants().OfType<EditorSteps>().Single();
-            var beat = (AnimatedDouble)modulator.AnimatedDouble;
-
-            beat.Tick(beat.ResyncMilliseconds + 5000, 0);
-
-            Assert.True(double.IsNaN(editor.Playhead));
-            Assert.Equal(-1, editor.Steps!.PlayheadIndexAt(editor.Playhead));
-        }
+        Assert.True(double.IsNaN(editor.Playhead));
+        Assert.Equal(-1, editor.Steps!.PlayheadIndexAt(editor.Playhead));
     }
 }

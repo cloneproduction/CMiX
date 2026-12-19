@@ -3,10 +3,9 @@
 
 using CMiX.Core.Prefabs.Managers;
 
-namespace CMiX.Core.Modulation.Modifiers
+namespace CMiX.Core.Modulation.Modifiers;
+
+public interface IModifiable
 {
-    public interface IModifiable
-    {
-        PrefabManager ModifierManager { get; set; }
-    }
+    PrefabManager ModifierManager { get; set; }
 }

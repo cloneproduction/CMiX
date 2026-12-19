@@ -3,13 +3,12 @@
 
 using Avalonia.Controls;
 
-namespace CMiX.Studio.Avalonia.Views
+namespace CMiX.Studio.Avalonia.Views;
+
+public partial class CharWriterModifier : UserControl
 {
-    public partial class CharWriterModifier : UserControl
+    public CharWriterModifier()
     {
-        public CharWriterModifier()
-        {
-            InitializeComponent();
-        }
+        InitializeComponent();
     }
 }

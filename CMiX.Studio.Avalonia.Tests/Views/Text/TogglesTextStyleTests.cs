@@ -17,99 +17,98 @@ using CMiX.UI.Tests.Support;
 using CommunityToolkit.Mvvm.Input;
 using Xunit;
 
-namespace CMiX.Studio.Avalonia.Tests.Views.Text
+namespace CMiX.Studio.Avalonia.Tests.Views.Text;
+
+public class TogglesTextStyleTests : IDisposable
 {
-    public class TogglesTextStyleTests : IDisposable
+    private readonly TestWindows windows = new();
+
+    public void Dispose() => windows.Dispose();
+
+    private Window Host(Control content)
     {
-        private readonly TestWindows windows = new();
+        var window = windows.Add(new Window { Content = content, Width = 400, Height = 300 });
+        window.Show();
+        Dispatcher.UIThread.RunJobs();
+        return window;
+    }
 
-        public void Dispose() => windows.Dispose();
+    private static ToggleButtonCMiX Toggle(TogglesTextStyle control, string tip) =>
+        control.GetVisualDescendants().OfType<ToggleButtonCMiX>().Single(t => Equals(ToolTip.GetTip(t), tip));
 
-        private Window Host(Control content)
-        {
-            var window = windows.Add(new Window { Content = content, Width = 400, Height = 300 });
-            window.Show();
-            Dispatcher.UIThread.RunJobs();
-            return window;
-        }
+    [AvaloniaTheory]
+    [InlineData(TextStyle.Normal, false, false)]
+    [InlineData(TextStyle.Bold, true, false)]
+    [InlineData(TextStyle.Italic, false, true)]
+    [InlineData(TextStyle.BoldItalic, true, true)]
+    public void Value_EachStyle_SetsTheTwoToggles(TextStyle style, bool bold, bool italic)
+    {
+        var control = new TogglesTextStyle { Caption = "Style" };
+        Host(control);
 
-        private static ToggleButtonCMiX Toggle(TogglesTextStyle control, string tip) =>
-            control.GetVisualDescendants().OfType<ToggleButtonCMiX>().Single(t => Equals(ToolTip.GetTip(t), tip));
+        control.Value = style;
 
-        [AvaloniaTheory]
-        [InlineData(TextStyle.Normal, false, false)]
-        [InlineData(TextStyle.Bold, true, false)]
-        [InlineData(TextStyle.Italic, false, true)]
-        [InlineData(TextStyle.BoldItalic, true, true)]
-        public void Value_EachStyle_SetsTheTwoToggles(TextStyle style, bool bold, bool italic)
-        {
-            var control = new TogglesTextStyle { Caption = "Style" };
-            Host(control);
+        Assert.Equal(bold, Toggle(control, "Bold").IsChecked);
+        Assert.Equal(italic, Toggle(control, "Italic").IsChecked);
+    }
 
-            control.Value = style;
+    [AvaloniaFact]
+    public void Click_BoldThenItalicThenBold_SetsTheValue()
+    {
+        var control = new TogglesTextStyle { Caption = "Style" };
+        var window = Host(control);
 
-            Assert.Equal(bold, Toggle(control, "Bold").IsChecked);
-            Assert.Equal(italic, Toggle(control, "Italic").IsChecked);
-        }
+        PointerInput.Click(window, Toggle(control, "Bold"), MouseButton.Left);
+        Assert.Equal(TextStyle.Bold, control.Value);
+        PointerInput.Click(window, Toggle(control, "Italic"), MouseButton.Left);
+        Assert.Equal(TextStyle.BoldItalic, control.Value);
+        PointerInput.Click(window, Toggle(control, "Bold"), MouseButton.Left);
 
-        [AvaloniaFact]
-        public void Click_BoldThenItalicThenBold_SetsTheValue()
-        {
-            var control = new TogglesTextStyle { Caption = "Style" };
-            var window = Host(control);
+        Assert.Equal(TextStyle.Italic, control.Value);
+    }
 
-            PointerInput.Click(window, Toggle(control, "Bold"), MouseButton.Left);
-            Assert.Equal(TextStyle.Bold, control.Value);
-            PointerInput.Click(window, Toggle(control, "Italic"), MouseButton.Left);
-            Assert.Equal(TextStyle.BoldItalic, control.Value);
-            PointerInput.Click(window, Toggle(control, "Bold"), MouseButton.Left);
+    [AvaloniaFact]
+    public void Reset_OnEitherToggle_RunsTheResetCommand()
+    {
+        var runs = 0;
+        var control = new TogglesTextStyle { Caption = "Style", ResetCommand = new RelayCommand(() => runs++) };
+        Host(control);
 
-            Assert.Equal(TextStyle.Italic, control.Value);
-        }
+        foreach (var tip in new[] { "Bold", "Italic" })
+            MenuEntries.Click(ContextMenuRequest.Open(Toggle(control, tip))!.Items.OfType<MenuItem>().Single(i => Equals(i.Header, "Reset")));
 
-        [AvaloniaFact]
-        public void Reset_OnEitherToggle_RunsTheResetCommand()
-        {
-            var runs = 0;
-            var control = new TogglesTextStyle { Caption = "Style", ResetCommand = new RelayCommand(() => runs++) };
-            Host(control);
+        Assert.Equal(2, runs);
+    }
 
-            foreach (var tip in new[] { "Bold", "Italic" })
-                MenuEntries.Click(ContextMenuRequest.Open(Toggle(control, tip))!.Items.OfType<MenuItem>().Single(i => Equals(i.Header, "Reset")));
+    [AvaloniaFact]
+    public void Position_MiddleOfAStack_LeavesTheContentUnclipped()
+    {
+        var control = new TogglesTextStyle { Caption = "Style" };
+        Host(new StackPanelPositioned { Children = { new Border(), control, new Border() } });
 
-            Assert.Equal(2, runs);
-        }
+        var border = control.GetVisualDescendants().OfType<Border>().Single(b => b.Name == "borderContent");
 
-        [AvaloniaFact]
-        public void Position_MiddleOfAStack_LeavesTheContentUnclipped()
-        {
-            var control = new TogglesTextStyle { Caption = "Style" };
-            Host(new StackPanelPositioned { Children = { new Border(), control, new Border() } });
+        Assert.Null(border.Clip);
+    }
 
-            var border = control.GetVisualDescendants().OfType<Border>().Single(b => b.Name == "borderContent");
+    private static Border BorderOf(ToggleButtonCMiX toggle) =>
+        toggle.GetVisualDescendants().OfType<Border>().First(b => b.Name == "border");
 
-            Assert.Null(border.Clip);
-        }
+    [AvaloniaFact]
+    public void Show_AsTheSecondItemOfAColumn_KeepsTheFullOutlineAndOverlapsByOneLine()
+    {
+        var control = new TogglesTextStyle { Caption = "Style" };
+        Host(new StackPanelPositioned { Children = { new Button { Content = "A" }, control } });
+        var line = ((Thickness)Application.Current!.FindResource("OutlineThickness")!).Top;
+        var round = ((CornerRadius)Application.Current!.FindResource("CornerRadiusAll")!).TopLeft;
 
-        private static Border BorderOf(ToggleButtonCMiX toggle) =>
-            toggle.GetVisualDescendants().OfType<Border>().First(b => b.Name == "border");
+        var bold = BorderOf(Toggle(control, "Bold"));
+        var italic = BorderOf(Toggle(control, "Italic"));
 
-        [AvaloniaFact]
-        public void Show_AsTheSecondItemOfAColumn_KeepsTheFullOutlineAndOverlapsByOneLine()
-        {
-            var control = new TogglesTextStyle { Caption = "Style" };
-            Host(new StackPanelPositioned { Children = { new Button { Content = "A" }, control } });
-            var line = ((Thickness)Application.Current!.FindResource("OutlineThickness")!).Top;
-            var round = ((CornerRadius)Application.Current!.FindResource("CornerRadiusAll")!).TopLeft;
-
-            var bold = BorderOf(Toggle(control, "Bold"));
-            var italic = BorderOf(Toggle(control, "Italic"));
-
-            Assert.Equal(bold.Bounds.Width - line, italic.TranslatePoint(default, bold)!.Value.X);
-            Assert.Equal(new Thickness(line), bold.BorderThickness);
-            Assert.Equal(new Thickness(line), italic.BorderThickness);
-            Assert.Equal(new CornerRadius(0, 0, 0, round), bold.CornerRadius);
-            Assert.Equal(new CornerRadius(0, 0, round, 0), italic.CornerRadius);
-        }
+        Assert.Equal(bold.Bounds.Width - line, italic.TranslatePoint(default, bold)!.Value.X);
+        Assert.Equal(new Thickness(line), bold.BorderThickness);
+        Assert.Equal(new Thickness(line), italic.BorderThickness);
+        Assert.Equal(new CornerRadius(0, 0, 0, round), bold.CornerRadius);
+        Assert.Equal(new CornerRadius(0, 0, round, 0), italic.CornerRadius);
     }
 }

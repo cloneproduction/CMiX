@@ -6,22 +6,21 @@ using System.Globalization;
 using Avalonia.Data.Converters;
 using CMiX.UI.Themes;
 
-namespace CMiX.UI.Converters
+namespace CMiX.UI.Converters;
+
+// Returns the icon key of a value from Icons.KeyOfValue. A null value has no key.
+internal sealed class ValueToIconKeyConverter : IValueConverter
 {
-    // Returns the icon key of a value from Icons.KeyOfValue. A null value has no key.
-    internal sealed class ValueToIconKeyConverter : IValueConverter
+    public object? Convert(object? value, Type targetType, object? parameter, CultureInfo culture)
     {
-        public object? Convert(object? value, Type targetType, object? parameter, CultureInfo culture)
-        {
-            if (value is null)
-                return null;
+        if (value is null)
+            return null;
 
-            return Icons.KeyOfValue(value);
-        }
+        return Icons.KeyOfValue(value);
+    }
 
-        public object? ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture)
-        {
-            throw new NotImplementedException();
-        }
+    public object? ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture)
+    {
+        throw new NotImplementedException();
     }
 }

@@ -1,17 +1,16 @@
 using System.Runtime.CompilerServices;
 using CMiX.UI.Drag;
 
-namespace CMiX.UI.Tests.Support
+namespace CMiX.UI.Tests.Support;
+
+// The controls move the real cursor when a drag ends, and when it reaches the edge of the screen. In the tests that would
+// move the cursor of the person who runs them. The tests have no screen unless a test sets a fake one.
+internal static class NoRealCursor
 {
-    // The controls move the real cursor when a drag ends, and when it reaches the edge of the screen. In the tests that would
-    // move the cursor of the person who runs them. The tests have no screen unless a test sets a fake one.
-    internal static class NoRealCursor
+    [ModuleInitializer]
+    internal static void Install()
     {
-        [ModuleInitializer]
-        internal static void Install()
-        {
-            CursorWin32.CursorPlacer = _ => { };
-            CursorWin32.ScreenBoundsAt = (_, _) => null;
-        }
+        CursorWin32.CursorPlacer = _ => { };
+        CursorWin32.ScreenBoundsAt = (_, _) => null;
     }
 }

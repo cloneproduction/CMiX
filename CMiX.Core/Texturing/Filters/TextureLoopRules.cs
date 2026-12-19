@@ -3,30 +3,29 @@
 
 using CMiX.Core.Texturing.Sources;
 
-namespace CMiX.Core.Texturing.Filters
+namespace CMiX.Core.Texturing.Filters;
+
+public static class TextureLoopRules
 {
-    public static class TextureLoopRules
+    // True when the texture, or a texture that one of its filters reads, has the filter. Taking it would
+    // make the filter read itself.
+    public static bool WouldLoop(TextureFilterBase filter, ITextureSource texture) => Reaches(filter, texture, []);
+
+    private static bool Reaches(TextureFilterBase filter, ITextureSource texture, HashSet<ITextureSource> visited)
     {
-        // True when the texture, or a texture that one of its filters reads, has the filter. Taking it would
-        // make the filter read itself.
-        public static bool WouldLoop(TextureFilterBase filter, ITextureSource texture) => Reaches(filter, texture, []);
-
-        private static bool Reaches(TextureFilterBase filter, ITextureSource texture, HashSet<ITextureSource> visited)
-        {
-            if (!visited.Add(texture))
-                return false;
-
-            foreach (var candidate in TextureSourceFilters.Of(texture))
-            {
-                if (ReferenceEquals(candidate, filter))
-                    return true;
-
-                var sources = candidate.TextureSelectors.SelectMany(selector => selector.ManagerData.Items.OfType<ITextureSource>());
-                if (sources.Any(source => Reaches(filter, source, visited)))
-                    return true;
-            }
-
+        if (!visited.Add(texture))
             return false;
+
+        foreach (var candidate in TextureSourceFilters.Of(texture))
+        {
+            if (ReferenceEquals(candidate, filter))
+                return true;
+
+            var sources = candidate.TextureSelectors.SelectMany(selector => selector.ManagerData.Items.OfType<ITextureSource>());
+            if (sources.Any(source => Reaches(filter, source, visited)))
+                return true;
         }
+
+        return false;
     }
 }

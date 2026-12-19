@@ -3,13 +3,12 @@
 
 using Avalonia.Controls;
 
-namespace CMiX.Studio.Avalonia.Views.Assets.Mesh
+namespace CMiX.Studio.Avalonia.Views.Assets.Mesh;
+
+public partial class SettingsMeshPlane : UserControl
 {
-    public partial class SettingsMeshPlane : UserControl
+    public SettingsMeshPlane()
     {
-        public SettingsMeshPlane()
-        {
-            InitializeComponent();
-        }
+        InitializeComponent();
     }
 }

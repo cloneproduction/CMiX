@@ -5,51 +5,50 @@ using CMiX.Core.BaseControls;
 using CMiX.Core.Factories;
 using CMiX.Core.Prefabs;
 
-namespace CMiX.Core.Modulation.Modulators
+namespace CMiX.Core.Modulation.Modulators;
+
+// A modulator that selects one Redis address of the project and gives it as one output.
+[ModulatorCategory(ModulatorCategory.External)]
+public abstract class RedisModulatorBase : ModulatorBase
 {
-    // A modulator that selects one Redis address of the project and gives it as one output.
-    [ModulatorCategory(ModulatorCategory.External)]
-    public abstract class RedisModulatorBase : ModulatorBase
+    protected const string OutputName = "Value";
+
+    protected RedisModulatorBase(PartFactory parts, RedisAddressRegistry registry)
     {
-        protected const string OutputName = "Value";
+        Registry = registry;
+        SelectedAddressID = parts.Value<Guid?>();
 
-        protected RedisModulatorBase(PartFactory parts, RedisAddressRegistry registry)
+        SelectedAddressID.PropertyChanged += (s, e) =>
         {
-            Registry = registry;
-            SelectedAddressID = parts.Value<Guid?>();
+            if (e.PropertyName == nameof(GenericValue<Guid?>.Value))
+                OnPropertyChanged(nameof(SelectedAddress));
+        };
+    }
 
-            SelectedAddressID.PropertyChanged += (s, e) =>
-            {
-                if (e.PropertyName == nameof(GenericValue<Guid?>.Value))
-                    OnPropertyChanged(nameof(SelectedAddress));
-            };
-        }
+    public RedisAddressRegistry Registry { get; }
+    public GenericValue<Guid?> SelectedAddressID { get; set; }
 
-        public RedisAddressRegistry Registry { get; }
-        public GenericValue<Guid?> SelectedAddressID { get; set; }
+    public RedisAddress SelectedAddress
+    {
+        get => Registry.Addresses.FirstOrDefault(address => address.ID == SelectedAddressID.Value);
+        set => SelectedAddressID.Value = value?.ID;
+    }
 
-        public RedisAddress SelectedAddress
-        {
-            get => Registry.Addresses.FirstOrDefault(address => address.ID == SelectedAddressID.Value);
-            set => SelectedAddressID.Value = value?.ID;
-        }
+    // Gives the name of the output that went away.
+    public event Action<string> OutputRemoved;
 
-        // Gives the name of the output that went away.
-        public event Action<string> OutputRemoved;
+    // The output name stays the same for every selection, so a change of the selection keeps the assignments.
+    protected abstract IModulatorOutput Output { get; }
 
-        // The output name stays the same for every selection, so a change of the selection keeps the assignments.
-        protected abstract IModulatorOutput Output { get; }
+    public override IReadOnlyList<IModulatorOutput> Outputs => [Output];
 
-        public override IReadOnlyList<IModulatorOutput> Outputs => [Output];
+    public void OnAddressRemoved(Guid id)
+    {
+        if (SelectedAddressID.Value != id)
+            return;
 
-        public void OnAddressRemoved(Guid id)
-        {
-            if (SelectedAddressID.Value != id)
-                return;
-
-            // The bound values go back to normal before the selection clears.
-            OutputRemoved?.Invoke(OutputName);
-            SelectedAddressID.Value = null;
-        }
+        // The bound values go back to normal before the selection clears.
+        OutputRemoved?.Invoke(OutputName);
+        SelectedAddressID.Value = null;
     }
 }

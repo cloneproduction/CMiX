@@ -8,17 +8,16 @@ using CMiX.Core.Prefabs.Managers;
 using CMiX.Core.Transformation;
 using CMiX.Shaders;
 
-namespace CMiX.Core.Texturing.Filters
+namespace CMiX.Core.Texturing.Filters;
+
+public record ShadowModel : TextureFilterModel
 {
-    public record ShadowModel : TextureFilterModel
-    {
-        public ModulatableValueModel<float> Opacity { get; set; } = ModulatableValueModel<float>.Of(1.0f);
-        public GenericValueModel<string> Color { get; set; } = new("#FF000000");
-        public ModulatableValueModel<float> Offset { get; set; } = ModulatableValueModel<float>.Of(0.0705f);
-        public ModulatableValueModel<float> Angle { get; set; } = ModulatableValueModel<float>.Of(0.85f);
-        public ModulatableValueModel<float> Radius { get; set; } = ModulatableValueModel<float>.Of(5.7f);
-        public ModulatableValueModel<int> Samples { get; set; } = ModulatableValueModel<int>.Of(32);
-        public ModulatableValueModel<float> Mip { get; set; } = ModulatableValueModel<float>.Of(5.45f);
-        public ModulatableValueModel<float> Extension { get; set; } = ModulatableValueModel<float>.Of(0.0f);
-    }
+    public ModulatableValueModel<float> Opacity { get; set; } = ModulatableValueModel<float>.Of(1.0f);
+    public GenericValueModel<string> Color { get; set; } = new("#FF000000");
+    public ModulatableValueModel<float> Offset { get; set; } = ModulatableValueModel<float>.Of(0.0705f);
+    public ModulatableValueModel<float> Angle { get; set; } = ModulatableValueModel<float>.Of(0.85f);
+    public ModulatableValueModel<float> Radius { get; set; } = ModulatableValueModel<float>.Of(5.7f);
+    public ModulatableValueModel<int> Samples { get; set; } = ModulatableValueModel<int>.Of(32);
+    public ModulatableValueModel<float> Mip { get; set; } = ModulatableValueModel<float>.Of(5.45f);
+    public ModulatableValueModel<float> Extension { get; set; } = ModulatableValueModel<float>.Of(0.0f);
 }

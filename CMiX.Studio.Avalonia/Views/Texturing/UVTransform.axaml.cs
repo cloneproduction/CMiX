@@ -3,13 +3,12 @@
 
 using Avalonia.Controls;
 
-namespace CMiX.Studio.Avalonia.Views.Texturing
+namespace CMiX.Studio.Avalonia.Views.Texturing;
+
+public partial class UVTransform : UserControl
 {
-    public partial class UVTransform : UserControl
+    public UVTransform()
     {
-        public UVTransform()
-        {
-            InitializeComponent();
-        }
+        InitializeComponent();
     }
 }

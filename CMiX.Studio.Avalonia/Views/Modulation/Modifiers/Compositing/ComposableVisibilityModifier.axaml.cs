@@ -3,13 +3,12 @@
 
 using CMiX.Studio.Avalonia.Views.Modulation;
 
-namespace CMiX.Studio.Avalonia.Views
+namespace CMiX.Studio.Avalonia.Views;
+
+public partial class ComposableVisibilityModifier : PanelModulatable
 {
-    public partial class ComposableVisibilityModifier : PanelModulatable
+    public ComposableVisibilityModifier()
     {
-        public ComposableVisibilityModifier()
-        {
-            InitializeComponent();
-        }
+        InitializeComponent();
     }
 }

@@ -12,32 +12,31 @@ using CMiX.Studio.Avalonia.Views.Modulation;
 using CMiX.UI.Positioning;
 using Xunit;
 
-namespace CMiX.Studio.Avalonia.Tests.Views.Modulation
+namespace CMiX.Studio.Avalonia.Tests.Views.Modulation;
+
+// A slider and a drag value in one stack end their value at the same x.
+public class ValueModulatableAlignmentTests : IDisposable
 {
-    // A slider and a drag value in one stack end their value at the same x.
-    public class ValueModulatableAlignmentTests : IDisposable
+    private readonly TestWindows windows = new();
+
+    public void Dispose() => windows.Dispose();
+
+    private static double RightOfValue(Control view, Control root)
     {
-        private readonly TestWindows windows = new();
+        var border = view.GetVisualDescendants().OfType<Border>().First(b => b.Name == "mainBorder");
+        return border.TranslatePoint(new Point(border.Bounds.Width, 0), root)!.Value.X;
+    }
 
-        public void Dispose() => windows.Dispose();
+    [AvaloniaFact]
+    public void Show_SliderAndDragValueInOneStack_EndTheirValueAtTheSameX()
+    {
+        var slider = new SliderModulatable();
+        var dragValue = new DragValueModulatable();
+        var stack = new StackPanelPositioned { Children = { slider, dragValue } };
+        var window = windows.Add(new Window { Content = stack, Width = 400, Height = 200 });
+        window.Show();
+        Dispatcher.UIThread.RunJobs();
 
-        private static double RightOfValue(Control view, Control root)
-        {
-            var border = view.GetVisualDescendants().OfType<Border>().First(b => b.Name == "mainBorder");
-            return border.TranslatePoint(new Point(border.Bounds.Width, 0), root)!.Value.X;
-        }
-
-        [AvaloniaFact]
-        public void Show_SliderAndDragValueInOneStack_EndTheirValueAtTheSameX()
-        {
-            var slider = new SliderModulatable();
-            var dragValue = new DragValueModulatable();
-            var stack = new StackPanelPositioned { Children = { slider, dragValue } };
-            var window = windows.Add(new Window { Content = stack, Width = 400, Height = 200 });
-            window.Show();
-            Dispatcher.UIThread.RunJobs();
-
-            Assert.Equal(RightOfValue(slider, stack), RightOfValue(dragValue, stack), 0.5);
-        }
+        Assert.Equal(RightOfValue(slider, stack), RightOfValue(dragValue, stack), 0.5);
     }
 }

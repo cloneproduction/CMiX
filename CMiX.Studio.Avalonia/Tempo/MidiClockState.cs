@@ -4,14 +4,13 @@
 using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 
-namespace CMiX.Studio.Avalonia.Tempo
-{
-    public sealed partial class MidiClockState : ClockSourceState
-    {
-        public ObservableCollection<string> InputPorts { get; } = [];
+namespace CMiX.Studio.Avalonia.Tempo;
 
-        // Null when no port is selected.
-        [ObservableProperty]
-        private string? selectedInputPort;
-    }
+public sealed partial class MidiClockState : ClockSourceState
+{
+    public ObservableCollection<string> InputPorts { get; } = [];
+
+    // Null when no port is selected.
+    [ObservableProperty]
+    private string? selectedInputPort;
 }

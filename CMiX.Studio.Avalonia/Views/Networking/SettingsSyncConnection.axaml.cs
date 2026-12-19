@@ -7,33 +7,32 @@ using Avalonia.Controls;
 using Avalonia.VisualTree;
 using CMiX.Studio.Avalonia.Networking;
 
-namespace CMiX.Studio.Avalonia.Views.Networking
+namespace CMiX.Studio.Avalonia.Views.Networking;
+
+// The Redis connection of the sync peer: the edit boxes, Connect and Revert.
+// The first show loads the saved values. A later show keeps the typed values.
+public partial class SettingsSyncConnection : UserControl
 {
-    // The Redis connection of the sync peer: the edit boxes, Connect and Revert.
-    // The first show loads the saved values. A later show keeps the typed values.
-    public partial class SettingsSyncConnection : UserControl
+    public SettingsSyncConnection()
     {
-        public SettingsSyncConnection()
-        {
-            InitializeComponent();
-        }
+        InitializeComponent();
+    }
 
-        protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
-        {
-            base.OnAttachedToVisualTree(e);
-            LoadOnceWhenShown();
-        }
+    protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
+    {
+        base.OnAttachedToVisualTree(e);
+        LoadOnceWhenShown();
+    }
 
-        protected override void OnDataContextChanged(EventArgs e)
-        {
-            base.OnDataContextChanged(e);
-            LoadOnceWhenShown();
-        }
+    protected override void OnDataContextChanged(EventArgs e)
+    {
+        base.OnDataContextChanged(e);
+        LoadOnceWhenShown();
+    }
 
-        private void LoadOnceWhenShown()
-        {
-            if (this.IsAttachedToVisualTree() && DataContext is SyncSetup setup)
-                setup.LoadConnectionOnce();
-        }
+    private void LoadOnceWhenShown()
+    {
+        if (this.IsAttachedToVisualTree() && DataContext is SyncSetup setup)
+            setup.LoadConnectionOnce();
     }
 }

@@ -3,10 +3,9 @@
 
 using CMiX.Core.BaseControls;
 
-namespace CMiX.Core.Texturing.Sources
+namespace CMiX.Core.Texturing.Sources;
+
+public interface IAssetTextureSource : ITextureSource
 {
-    public interface IAssetTextureSource : ITextureSource
-    {
-        AssetSelector AssetSelector { get; set; }
-    }
+    AssetSelector AssetSelector { get; set; }
 }

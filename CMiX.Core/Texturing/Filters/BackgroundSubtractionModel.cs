@@ -7,13 +7,12 @@ using CMiX.Core.Prefabs;
 using CMiX.Core.Prefabs.Managers;
 using CMiX.Core.Transformation;
 
-namespace CMiX.Core.Texturing.Filters
+namespace CMiX.Core.Texturing.Filters;
+
+public record BackgroundSubtractionModel : TextureFilterModel
 {
-    public record BackgroundSubtractionModel : TextureFilterModel
-    {
-        public PrefabManagerModel BackgroundSelector { get; set; } = new();
-        public ModulatableValueModel<float> Threshold { get; set; } = ModulatableValueModel<float>.Of(0.05f);
-        public ModulatableValueModel<float> Softness { get; set; } = ModulatableValueModel<float>.Of(0.05f);
-        public ModulatableValueModel<float> Invert { get; set; } = ModulatableValueModel<float>.Of(0.0f);
-    }
+    public PrefabManagerModel BackgroundSelector { get; set; } = new();
+    public ModulatableValueModel<float> Threshold { get; set; } = ModulatableValueModel<float>.Of(0.05f);
+    public ModulatableValueModel<float> Softness { get; set; } = ModulatableValueModel<float>.Of(0.05f);
+    public ModulatableValueModel<float> Invert { get; set; } = ModulatableValueModel<float>.Of(0.0f);
 }

@@ -3,13 +3,12 @@
 
 using CMiX.Studio.Avalonia.Views.Modulation;
 
-namespace CMiX.Studio.Avalonia.Views
+namespace CMiX.Studio.Avalonia.Views;
+
+public partial class TransformSRTModifier : PanelModulatable
 {
-    public partial class TransformSRTModifier : PanelModulatable
+    public TransformSRTModifier()
     {
-        public TransformSRTModifier()
-        {
-            InitializeComponent();
-        }
+        InitializeComponent();
     }
 }

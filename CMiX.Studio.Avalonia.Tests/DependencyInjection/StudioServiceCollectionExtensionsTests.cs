@@ -9,19 +9,18 @@ using CMiX.Studio.Avalonia.Settings.Shortcuts;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 
-namespace CMiX.Studio.Avalonia.Tests.DependencyInjection
-{
-    public class StudioServiceCollectionExtensionsTests
-    {
-        [Fact]
-        public void BuildServiceProvider_WithValidation_FindsEveryConstructorParameter()
-        {
-            using var temp = TempFolder.PathOnly("studioservices");
-            var services = new ServiceCollection().AddCMiXCore()
-                .AddCMiXStudio(temp.PathOf(StudioSettings.FileName), temp.PathOf(ShortcutMap.FileName));
-            var options = new ServiceProviderOptions { ValidateOnBuild = true, ValidateScopes = true };
+namespace CMiX.Studio.Avalonia.Tests.DependencyInjection;
 
-            Assert.Null(Record.Exception(() => services.BuildServiceProvider(options)));
-        }
+public class StudioServiceCollectionExtensionsTests
+{
+    [Fact]
+    public void BuildServiceProvider_WithValidation_FindsEveryConstructorParameter()
+    {
+        using var temp = TempFolder.PathOnly("studioservices");
+        var services = new ServiceCollection().AddCMiXCore()
+            .AddCMiXStudio(temp.PathOf(StudioSettings.FileName), temp.PathOf(ShortcutMap.FileName));
+        var options = new ServiceProviderOptions { ValidateOnBuild = true, ValidateScopes = true };
+
+        Assert.Null(Record.Exception(() => services.BuildServiceProvider(options)));
     }
 }

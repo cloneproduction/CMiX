@@ -8,30 +8,29 @@ using Avalonia;
 using Avalonia.Data.Converters;
 using CMiX.Core.Modulation.Modulators;
 
-namespace CMiX.Studio.Avalonia.Views.Modulation
+namespace CMiX.Studio.Avalonia.Views.Modulation;
+
+// Gives the brush of the assign button: ModulatorBrush, ModulatorHighlightBrush when hovered, IconMutedBrush when no modulator is bound.
+// The binding values are the bound modulator and its IsHovered, so the brush follows both.
+public sealed class ModulatorStateToBrushConverter : IMultiValueConverter
 {
-    // Gives the brush of the assign button: ModulatorBrush, ModulatorHighlightBrush when hovered, IconMutedBrush when no modulator is bound.
-    // The binding values are the bound modulator and its IsHovered, so the brush follows both.
-    public sealed class ModulatorStateToBrushConverter : IMultiValueConverter
+    public object? Convert(IList<object?> values, Type targetType, object? parameter, CultureInfo culture)
     {
-        public object? Convert(IList<object?> values, Type targetType, object? parameter, CultureInfo culture)
-        {
-            if (values.Count < 1)
-                return AvaloniaProperty.UnsetValue;
-
-            var key = "IconMutedBrush";
-            if (values[0] is IModulator modulator)
-            {
-                key = "ModulatorBrush";
-                if (modulator.IsHovered)
-                    key = "ModulatorHighlightBrush";
-            }
-
-            var application = Application.Current;
-            if (application is not null && application.TryGetResource(key, application.ActualThemeVariant, out var brush))
-                return brush;
-
+        if (values.Count < 1)
             return AvaloniaProperty.UnsetValue;
+
+        var key = "IconMutedBrush";
+        if (values[0] is IModulator modulator)
+        {
+            key = "ModulatorBrush";
+            if (modulator.IsHovered)
+                key = "ModulatorHighlightBrush";
         }
+
+        var application = Application.Current;
+        if (application is not null && application.TryGetResource(key, application.ActualThemeVariant, out var brush))
+            return brush;
+
+        return AvaloniaProperty.UnsetValue;
     }
 }

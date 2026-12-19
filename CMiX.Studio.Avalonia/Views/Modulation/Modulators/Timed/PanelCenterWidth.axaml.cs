@@ -3,14 +3,13 @@
 
 using Avalonia.Controls;
 
-namespace CMiX.Studio.Avalonia.Views.Modulation
+namespace CMiX.Studio.Avalonia.Views.Modulation;
+
+// The Center and the Width of the output of a beat-timed modulator. Its DataContext is the modulator.
+public partial class PanelCenterWidth : UserControl
 {
-    // The Center and the Width of the output of a beat-timed modulator. Its DataContext is the modulator.
-    public partial class PanelCenterWidth : UserControl
+    public PanelCenterWidth()
     {
-        public PanelCenterWidth()
-        {
-            InitializeComponent();
-        }
+        InitializeComponent();
     }
 }

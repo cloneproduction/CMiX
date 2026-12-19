@@ -4,38 +4,37 @@
 using CMiX.Core.Factories;
 using Xunit;
 
-namespace CMiX.Core.Tests.Factories
+namespace CMiX.Core.Tests.Factories;
+
+public class UniqueNameRulesTests
 {
-    public class UniqueNameRulesTests
+    [Fact]
+    public void FirstFree_NothingUsed_StartsAtOne()
     {
-        [Fact]
-        public void FirstFree_NothingUsed_StartsAtOne()
-        {
-            Assert.Equal("Base.001", UniqueNameRules.FirstFree("Base", _ => false));
-        }
+        Assert.Equal("Base.001", UniqueNameRules.FirstFree("Base", _ => false));
+    }
 
-        [Fact]
-        public void FirstFree_BareNameUsed_DoesNotReturnTheBareName()
-        {
-            var used = new HashSet<string> { "Base" };
+    [Fact]
+    public void FirstFree_BareNameUsed_DoesNotReturnTheBareName()
+    {
+        var used = new HashSet<string> { "Base" };
 
-            Assert.Equal("Base.001", UniqueNameRules.FirstFree("Base", used.Contains));
-        }
+        Assert.Equal("Base.001", UniqueNameRules.FirstFree("Base", used.Contains));
+    }
 
-        [Fact]
-        public void FirstFree_FirstNumbersUsed_ReturnsTheNextNumber()
-        {
-            var used = new HashSet<string> { "Base.001", "Base.002" };
+    [Fact]
+    public void FirstFree_FirstNumbersUsed_ReturnsTheNextNumber()
+    {
+        var used = new HashSet<string> { "Base.001", "Base.002" };
 
-            Assert.Equal("Base.003", UniqueNameRules.FirstFree("Base", used.Contains));
-        }
+        Assert.Equal("Base.003", UniqueNameRules.FirstFree("Base", used.Contains));
+    }
 
-        [Fact]
-        public void FirstFree_AGapInTheNumbers_FillsTheGap()
-        {
-            var used = new HashSet<string> { "Base.001", "Base.003" };
+    [Fact]
+    public void FirstFree_AGapInTheNumbers_FillsTheGap()
+    {
+        var used = new HashSet<string> { "Base.001", "Base.003" };
 
-            Assert.Equal("Base.002", UniqueNameRules.FirstFree("Base", used.Contains));
-        }
+        Assert.Equal("Base.002", UniqueNameRules.FirstFree("Base", used.Contains));
     }
 }

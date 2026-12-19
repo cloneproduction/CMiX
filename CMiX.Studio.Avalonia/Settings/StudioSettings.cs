@@ -9,50 +9,49 @@ using System.Text.Json.Serialization;
 using CMiX.Core.Networking;
 using CMiX.Core.Networking.Credentials;
 
-namespace CMiX.Studio.Avalonia.Settings
+namespace CMiX.Studio.Avalonia.Settings;
+
+// The settings of the Studio in studio-settings.json: the Redis connection and the interface. docs/DEVELOPMENT.md shows the file.
+public class StudioSettings
 {
-    // The settings of the Studio in studio-settings.json: the Redis connection and the interface. docs/DEVELOPMENT.md shows the file.
-    public class StudioSettings
+    public const string FileName = "studio-settings.json";
+
+    public static string DefaultPath => Path.Combine(AppContext.BaseDirectory, FileName);
+
+    public RedisSettings Redis { get; set; } = new();
+
+    public InterfaceSettings Interface { get; set; } = new();
+
+    // The keys that this build does not know. A save writes them back.
+    [JsonExtensionData]
+    public Dictionary<string, JsonElement>? ExtensionData { get; set; }
+
+    // The file values with fallbacks. Resolve adds the Credential Manager.
+    // WithFallbacks would give the machine name, so the Studio sets its own default first.
+    public SyncOptions ToSyncOptions()
     {
-        public const string FileName = "studio-settings.json";
-
-        public static string DefaultPath => Path.Combine(AppContext.BaseDirectory, FileName);
-
-        public RedisSettings Redis { get; set; } = new();
-
-        public InterfaceSettings Interface { get; set; } = new();
-
-        // The keys that this build does not know. A save writes them back.
-        [JsonExtensionData]
-        public Dictionary<string, JsonElement>? ExtensionData { get; set; }
-
-        // The file values with fallbacks. Resolve adds the Credential Manager.
-        // WithFallbacks would give the machine name, so the Studio sets its own default first.
-        public SyncOptions ToSyncOptions()
-        {
-            var peerName = string.IsNullOrEmpty(Redis.PeerName) ? "Studio" : Redis.PeerName;
-            return new SyncOptions(Redis.Ip, Redis.Port, Redis.Database, Redis.User, Redis.Password, Redis.KeyPrefix, peerName, "studio")
-                .WithFallbacks();
-        }
-
-        public ResolvedSyncOptions Resolve(ICredentialStore store)
-        {
-            var name = Redis.UseCredentialManager ? Redis.CredentialName : string.Empty;
-            return ToSyncOptions().WithCredential(name, store, "file");
-        }
-
-        public static StudioSettings FromSyncOptions(SyncOptions options) => new()
-        {
-            Redis = new RedisSettings
-            {
-                Ip = options.Ip,
-                Port = options.Port,
-                Database = options.Database,
-                User = options.User,
-                Password = options.Password,
-                KeyPrefix = options.KeyPrefix,
-                PeerName = options.PeerName
-            }
-        };
+        var peerName = string.IsNullOrEmpty(Redis.PeerName) ? "Studio" : Redis.PeerName;
+        return new SyncOptions(Redis.Ip, Redis.Port, Redis.Database, Redis.User, Redis.Password, Redis.KeyPrefix, peerName, "studio")
+            .WithFallbacks();
     }
+
+    public ResolvedSyncOptions Resolve(ICredentialStore store)
+    {
+        var name = Redis.UseCredentialManager ? Redis.CredentialName : string.Empty;
+        return ToSyncOptions().WithCredential(name, store, "file");
+    }
+
+    public static StudioSettings FromSyncOptions(SyncOptions options) => new()
+    {
+        Redis = new RedisSettings
+        {
+            Ip = options.Ip,
+            Port = options.Port,
+            Database = options.Database,
+            User = options.User,
+            Password = options.Password,
+            KeyPrefix = options.KeyPrefix,
+            PeerName = options.PeerName
+        }
+    };
 }

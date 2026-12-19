@@ -3,18 +3,17 @@
 
 using System;
 
-namespace CMiX.UI.Controls.Pickers
-{
-    // The entry that the user picked, and its group.
-    public sealed class PickerPickedEventArgs : EventArgs
-    {
-        public PickerPickedEventArgs(PickerGroup group, PickerItem item)
-        {
-            Group = group;
-            Item = item;
-        }
+namespace CMiX.UI.Controls.Pickers;
 
-        public PickerGroup Group { get; }
-        public PickerItem Item { get; }
+// The entry that the user picked, and its group.
+public sealed class PickerPickedEventArgs : EventArgs
+{
+    public PickerPickedEventArgs(PickerGroup group, PickerItem item)
+    {
+        Group = group;
+        Item = item;
     }
+
+    public PickerGroup Group { get; }
+    public PickerItem Item { get; }
 }

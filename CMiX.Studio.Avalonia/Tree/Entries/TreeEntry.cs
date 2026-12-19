@@ -4,12 +4,11 @@
 using System.Collections.Generic;
 using CMiX.Studio.Avalonia.Tree.Nodes;
 
-namespace CMiX.Studio.Avalonia.Tree.Entries
+namespace CMiX.Studio.Avalonia.Tree.Entries;
+
+// The key is the identity. The node is null for an entry that the live tree does not have.
+public sealed record TreeEntry(TreeEntryKey Key, TreeNode? Node, int Depth, bool IsCard, bool IsGroup, bool IsExpanded, IReadOnlyList<TreeEntry> Children)
 {
-    // The key is the identity. The node is null for an entry that the live tree does not have.
-    public sealed record TreeEntry(TreeEntryKey Key, TreeNode? Node, int Depth, bool IsCard, bool IsGroup, bool IsExpanded, IReadOnlyList<TreeEntry> Children)
-    {
-        // A group entry shows a list, and option E leaves out a list with no entry.
-        public bool IsShown => !IsGroup || Children.Count > 0;
-    }
+    // A group entry shows a list, and option E leaves out a list with no entry.
+    public bool IsShown => !IsGroup || Children.Count > 0;
 }

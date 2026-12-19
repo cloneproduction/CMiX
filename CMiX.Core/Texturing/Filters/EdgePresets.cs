@@ -6,30 +6,29 @@ using CMiX.Core.Presets;
 using CMiX.Shaders;
 using static CMiX.Core.Modulation.ModulatableValueModel<float>;
 
-namespace CMiX.Core.Texturing.Filters
+namespace CMiX.Core.Texturing.Filters;
+
+// The factory presets of Edge.
+public static class EdgePresets
 {
-    // The factory presets of Edge.
-    public static class EdgePresets
-    {
-        public static IReadOnlyList<Preset> All() =>
-        [
-            Preset.Named("Sobel", new EdgeModel()),
-            Preset.Named("Motor Saw", new EdgeModel
-            {
-                Method = new(EdgeMethod.MotorSaw), Gain = Of(4f), Threshold = Of(0.5f),
-            }),
-            Preset.Named("Aie Kick", new EdgeModel
-            {
-                Method = new(EdgeMethod.AieKick), Gain = Of(4f), Threshold = Of(0.5f),
-            }),
-            Preset.Named("Charcoal Tinted", new EdgeModel
-            {
-                Method = new(EdgeMethod.CharcoalTinted), Gain = Of(4f), Threshold = Of(0.5f),
-            }),
-            Preset.Named("Charcoal", new EdgeModel
-            {
-                Method = new(EdgeMethod.Charcoal), Gain = Of(1f), Threshold = Of(0.2f),
-            }),
-        ];
-    }
+    public static IReadOnlyList<Preset> All() =>
+    [
+        Preset.Named("Sobel", new EdgeModel()),
+        Preset.Named("Motor Saw", new EdgeModel
+        {
+            Method = new(EdgeMethod.MotorSaw), Gain = Of(4f), Threshold = Of(0.5f),
+        }),
+        Preset.Named("Aie Kick", new EdgeModel
+        {
+            Method = new(EdgeMethod.AieKick), Gain = Of(4f), Threshold = Of(0.5f),
+        }),
+        Preset.Named("Charcoal Tinted", new EdgeModel
+        {
+            Method = new(EdgeMethod.CharcoalTinted), Gain = Of(4f), Threshold = Of(0.5f),
+        }),
+        Preset.Named("Charcoal", new EdgeModel
+        {
+            Method = new(EdgeMethod.Charcoal), Gain = Of(1f), Threshold = Of(0.2f),
+        }),
+    ];
 }

@@ -7,53 +7,52 @@ using Avalonia.Input;
 using Avalonia.Interactivity;
 using CMiX.Studio.Avalonia.Tree;
 
-namespace CMiX.Studio.Avalonia.Views.Tree.Input
+namespace CMiX.Studio.Avalonia.Views.Tree.Input;
+
+// The tree pushes its pointer and its focus into TreeViewState on its own events and on the focus events of its window.
+internal sealed class TreeViewStateInput : TreeBehavior
 {
-    // The tree pushes its pointer and its focus into TreeViewState on its own events and on the focus events of its window.
-    internal sealed class TreeViewStateInput : TreeBehavior
+    private TopLevel? window;
+
+    protected override void OnWatch(ProjectTree tree)
     {
-        private TopLevel? window;
+        Context.Owner.PropertyChanged += OnOwnerChanged;
+        AttachWindow(TopLevel.GetTopLevel(Context.Owner));
+        Push();
+    }
 
-        protected override void OnWatch(ProjectTree tree)
-        {
-            Context.Owner.PropertyChanged += OnOwnerChanged;
-            AttachWindow(TopLevel.GetTopLevel(Context.Owner));
+    protected override void OnUnwatch()
+    {
+        Context.Owner.PropertyChanged -= OnOwnerChanged;
+        AttachWindow(null);
+    }
+
+    private void AttachWindow(TopLevel? attached)
+    {
+        window?.RemoveHandler(InputElement.GotFocusEvent, OnWindowFocusChanged);
+        window?.RemoveHandler(InputElement.LostFocusEvent, OnWindowFocusChanged);
+        window = attached;
+        window?.AddHandler(InputElement.GotFocusEvent, OnWindowFocusChanged, RoutingStrategies.Bubble, handledEventsToo: true);
+        window?.AddHandler(InputElement.LostFocusEvent, OnWindowFocusChanged, RoutingStrategies.Bubble, handledEventsToo: true);
+    }
+
+    private void OnOwnerChanged(object? sender, AvaloniaPropertyChangedEventArgs e)
+    {
+        if (e.Property == InputElement.IsPointerOverProperty || e.Property == InputElement.IsKeyboardFocusWithinProperty)
             Push();
-        }
+    }
 
-        protected override void OnUnwatch()
-        {
-            Context.Owner.PropertyChanged -= OnOwnerChanged;
-            AttachWindow(null);
-        }
+    private void OnWindowFocusChanged(object? sender, RoutedEventArgs e) => Push();
 
-        private void AttachWindow(TopLevel? attached)
-        {
-            window?.RemoveHandler(InputElement.GotFocusEvent, OnWindowFocusChanged);
-            window?.RemoveHandler(InputElement.LostFocusEvent, OnWindowFocusChanged);
-            window = attached;
-            window?.AddHandler(InputElement.GotFocusEvent, OnWindowFocusChanged, RoutingStrategies.Bubble, handledEventsToo: true);
-            window?.AddHandler(InputElement.LostFocusEvent, OnWindowFocusChanged, RoutingStrategies.Bubble, handledEventsToo: true);
-        }
-
-        private void OnOwnerChanged(object? sender, AvaloniaPropertyChangedEventArgs e)
-        {
-            if (e.Property == InputElement.IsPointerOverProperty || e.Property == InputElement.IsKeyboardFocusWithinProperty)
-                Push();
-        }
-
-        private void OnWindowFocusChanged(object? sender, RoutedEventArgs e) => Push();
-
-        private void Push()
-        {
-            var owner = Context.Owner;
-            var focus = Context.Focus;
-            var state = Context.State;
-            state.IsPointerOverTree = owner.IsPointerOver;
-            state.IsTreeFocused = owner.IsKeyboardFocusWithin;
-            state.IsTextBoxFocused = focus.IsTextBoxFocused();
-            state.IsFocusInOtherPanel = focus.IsFocusInOtherPanel();
-            state.IsPanelFocused = focus.IsPanelFocused();
-        }
+    private void Push()
+    {
+        var owner = Context.Owner;
+        var focus = Context.Focus;
+        var state = Context.State;
+        state.IsPointerOverTree = owner.IsPointerOver;
+        state.IsTreeFocused = owner.IsKeyboardFocusWithin;
+        state.IsTextBoxFocused = focus.IsTextBoxFocused();
+        state.IsFocusInOtherPanel = focus.IsFocusInOtherPanel();
+        state.IsPanelFocused = focus.IsPanelFocused();
     }
 }

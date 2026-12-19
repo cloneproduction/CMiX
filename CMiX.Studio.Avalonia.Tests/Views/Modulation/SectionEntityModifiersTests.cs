@@ -23,215 +23,214 @@ using CMiX.UI.Tests.Support;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 
-namespace CMiX.Studio.Avalonia.Tests.Views.Modulation
+namespace CMiX.Studio.Avalonia.Tests.Views.Modulation;
+
+// The Modifiers section of an entity: its add button opens a popup with one entry for each modifier
+// that fits the entity, and a click on one adds that modifier to the entity.
+public class SectionEntityModifiersTests : IDisposable
 {
-    // The Modifiers section of an entity: its add button opens a popup with one entry for each modifier
-    // that fits the entity, and a click on one adds that modifier to the entity.
-    public class SectionEntityModifiersTests : IDisposable
+    private readonly TestWindows windows = new();
+
+    public void Dispose() => windows.Dispose();
+
+    private (Entity entity, SectionEntityModifiers section, ToggleButton add, Popup popup) Show()
     {
-        private readonly TestWindows windows = new();
+        var entity = (Entity)TestServiceProviderFactory.Create().GetRequiredService<ControlFactory>().Create(typeof(Entity));
+        var section = new SectionEntityModifiers { PanelOwner = typeof(Entity), DataContext = entity };
+        var window = windows.Add(new Window { Content = section, Width = 400, Height = 800 });
+        window.Show();
+        Dispatcher.UIThread.RunJobs();
 
-        public void Dispose() => windows.Dispose();
+        // The section starts folded: open it, as a click on its header does.
+        var expander = section.GetVisualDescendants().OfType<CMiX.UI.Panels.ExpanderIndented>().First();
+        expander.IsExpanded = true;
+        Dispatcher.UIThread.RunJobs();
 
-        private (Entity entity, SectionEntityModifiers section, ToggleButton add, Popup popup) Show()
-        {
-            var entity = (Entity)TestServiceProviderFactory.Create().GetRequiredService<ControlFactory>().Create(typeof(Entity));
-            var section = new SectionEntityModifiers { PanelOwner = typeof(Entity), DataContext = entity };
-            var window = windows.Add(new Window { Content = section, Width = 400, Height = 800 });
-            window.Show();
-            Dispatcher.UIThread.RunJobs();
+        var add = section.GetVisualDescendants().OfType<ToggleButtonPopup>().Single(p => Equals(ToolTip.GetTip(p), "Add Modifier"));
+        var popup = add.GetLogicalChildren().OfType<Popup>().Single();
+        return (entity, section, add, popup);
+    }
 
-            // The section starts folded: open it, as a click on its header does.
-            var expander = section.GetVisualDescendants().OfType<CMiX.UI.Panels.ExpanderIndented>().First();
-            expander.IsExpanded = true;
-            Dispatcher.UIThread.RunJobs();
+    private static IReadOnlyList<ContentControl> EntriesOf(Popup popup) =>
+        popup.Child!.GetVisualDescendants().OfType<PanelAddTypes>().Single().List.EntryVisuals;
 
-            var add = section.GetVisualDescendants().OfType<ToggleButtonPopup>().Single(p => Equals(ToolTip.GetTip(p), "Add Modifier"));
-            var popup = add.GetLogicalChildren().OfType<Popup>().Single();
-            return (entity, section, add, popup);
-        }
+    private static void Click(SectionEntityModifiers section, Control entry)
+    {
+        PointerInput.Click((Window)TopLevel.GetTopLevel(section)!, entry, MouseButton.Left);
+        Dispatcher.UIThread.RunJobs();
+    }
 
-        private static IReadOnlyList<ContentControl> EntriesOf(Popup popup) =>
-            popup.Child!.GetVisualDescendants().OfType<PanelAddTypes>().Single().List.EntryVisuals;
+    // The headless mouse of the window presses the middle of the add toggle and releases it there.
+    private static Point PressTheAddToggle(SectionEntityModifiers section, ToggleButton add)
+    {
+        var window = (Window)TopLevel.GetTopLevel(section)!;
+        var press = PointerInput.CenterOf(window, add);
+        window.MouseMove(press);
+        window.MouseDown(press, MouseButton.Left);
+        window.Settle();
+        window.MouseUp(press, MouseButton.Left);
+        window.Settle();
+        return press;
+    }
 
-        private static void Click(SectionEntityModifiers section, Control entry)
-        {
-            PointerInput.Click((Window)TopLevel.GetTopLevel(section)!, entry, MouseButton.Left);
-            Dispatcher.UIThread.RunJobs();
-        }
+    private static Border CardOf(Popup popup) =>
+        popup.Child!.GetVisualDescendants().OfType<Border>().First(part => part.Name == "PART_Surface");
 
-        // The headless mouse of the window presses the middle of the add toggle and releases it there.
-        private static Point PressTheAddToggle(SectionEntityModifiers section, ToggleButton add)
-        {
-            var window = (Window)TopLevel.GetTopLevel(section)!;
-            var press = PointerInput.CenterOf(window, add);
-            window.MouseMove(press);
-            window.MouseDown(press, MouseButton.Left);
-            window.Settle();
-            window.MouseUp(press, MouseButton.Left);
-            window.Settle();
-            return press;
-        }
+    private static Rect RectIn(Window window, Control control) =>
+        new(window.PointToClient(control.PointToScreen(default)), control.Bounds.Size);
 
-        private static Border CardOf(Popup popup) =>
-            popup.Child!.GetVisualDescendants().OfType<Border>().First(part => part.Name == "PART_Surface");
+    private static Thickness Token(string key) => (Thickness)Application.Current!.FindResource(key)!;
 
-        private static Rect RectIn(Window window, Control control) =>
-            new(window.PointToClient(control.PointToScreen(default)), control.Bounds.Size);
+    [AvaloniaFact]
+    public void Press_TheAddToggle_OpensTheAddMenuAtThePress()
+    {
+        var (_, section, add, popup) = Show();
 
-        private static Thickness Token(string key) => (Thickness)Application.Current!.FindResource(key)!;
+        var press = PressTheAddToggle(section, add);
 
-        [AvaloniaFact]
-        public void Press_TheAddToggle_OpensTheAddMenuAtThePress()
-        {
-            var (_, section, add, popup) = Show();
+        Assert.True(popup.IsOpen);
+        Assert.True(RectIn((Window)TopLevel.GetTopLevel(section)!, CardOf(popup)).Contains(press));
+    }
 
-            var press = PressTheAddToggle(section, add);
+    [AvaloniaFact]
+    public void Press_TheAddToggle_PutsTheSearchFieldUnderThePress()
+    {
+        var (_, section, add, popup) = Show();
+        var window = (Window)TopLevel.GetTopLevel(section)!;
+        // The toggle moves down, so the top of the window does not push the menu down.
+        window.Padding = new Thickness(0, window.Bounds.Height / 2, 0, 0);
+        Dispatcher.UIThread.RunJobs();
 
-            Assert.True(popup.IsOpen);
-            Assert.True(RectIn((Window)TopLevel.GetTopLevel(section)!, CardOf(popup)).Contains(press));
-        }
+        var press = PressTheAddToggle(section, add);
 
-        [AvaloniaFact]
-        public void Press_TheAddToggle_PutsTheSearchFieldUnderThePress()
-        {
-            var (_, section, add, popup) = Show();
-            var window = (Window)TopLevel.GetTopLevel(section)!;
-            // The toggle moves down, so the top of the window does not push the menu down.
-            window.Padding = new Thickness(0, window.Bounds.Height / 2, 0, 0);
-            Dispatcher.UIThread.RunJobs();
+        var menu = popup.Child!.GetVisualDescendants().OfType<PanelAddTypes>().Single().List;
+        var search = RectIn(window, menu.SearchField);
+        Assert.InRange(search.Center.Y, press.Y - search.Height / 2, press.Y + search.Height / 2);
+        Assert.InRange(press.X, search.Left, search.Right);
+    }
 
-            var press = PressTheAddToggle(section, add);
+    [AvaloniaFact]
+    public void Press_TheAddToggle_ShowsNoFrameWiderThanTheAddMenu()
+    {
+        var (_, section, add, popup) = Show();
 
-            var menu = popup.Child!.GetVisualDescendants().OfType<PanelAddTypes>().Single().List;
-            var search = RectIn(window, menu.SearchField);
-            Assert.InRange(search.Center.Y, press.Y - search.Height / 2, press.Y + search.Height / 2);
-            Assert.InRange(press.X, search.Left, search.Right);
-        }
+        PressTheAddToggle(section, add);
 
-        [AvaloniaFact]
-        public void Press_TheAddToggle_ShowsNoFrameWiderThanTheAddMenu()
-        {
-            var (_, section, add, popup) = Show();
+        var menu = popup.Child!.GetVisualDescendants().OfType<PanelAddTypes>().Single().List;
+        var padding = Token("PaddingPopup");
+        var outline = Token("OutlineThickness");
+        Assert.Equal((double)Application.Current!.FindResource("AddPanelWidth")!, menu.Bounds.Width);
+        Assert.Equal(menu.Bounds.Width + padding.Left + padding.Right + outline.Left + outline.Right, CardOf(popup).Bounds.Width);
+    }
 
-            PressTheAddToggle(section, add);
+    [AvaloniaFact]
+    public void Press_TheAddToggle_ShowsTheCaptionAsTheTitle()
+    {
+        var (_, section, add, popup) = Show();
 
-            var menu = popup.Child!.GetVisualDescendants().OfType<PanelAddTypes>().Single().List;
-            var padding = Token("PaddingPopup");
-            var outline = Token("OutlineThickness");
-            Assert.Equal((double)Application.Current!.FindResource("AddPanelWidth")!, menu.Bounds.Width);
-            Assert.Equal(menu.Bounds.Width + padding.Left + padding.Right + outline.Left + outline.Right, CardOf(popup).Bounds.Width);
-        }
+        PressTheAddToggle(section, add);
 
-        [AvaloniaFact]
-        public void Press_TheAddToggle_ShowsTheCaptionAsTheTitle()
-        {
-            var (_, section, add, popup) = Show();
+        var title = popup.Child!.GetVisualDescendants().OfType<TextBlock>().Single(part => part.Name == "PART_TitleText");
+        Assert.True(title.IsEffectivelyVisible);
+        Assert.Equal("Add Modifier", title.Text);
+    }
 
-            PressTheAddToggle(section, add);
+    [AvaloniaFact]
+    public void Click_AnEntryOfTheAddMenuOpenedByAPress_AddsItAndClosesTheMenu()
+    {
+        var (entity, section, add, popup) = Show();
+        PressTheAddToggle(section, add);
 
-            var title = popup.Child!.GetVisualDescendants().OfType<TextBlock>().Single(part => part.Name == "PART_TitleText");
-            Assert.True(title.IsEffectivelyVisible);
-            Assert.Equal("Add Modifier", title.Text);
-        }
+        PopupMouse.ClickEntry(EntriesOf(popup).First());
 
-        [AvaloniaFact]
-        public void Click_AnEntryOfTheAddMenuOpenedByAPress_AddsItAndClosesTheMenu()
-        {
-            var (entity, section, add, popup) = Show();
-            PressTheAddToggle(section, add);
+        Assert.Single(entity.ModifierManager.ManagerData.Items);
+        Assert.False(popup.IsOpen);
+    }
 
-            PopupMouse.ClickEntry(EntriesOf(popup).First());
+    [AvaloniaFact]
+    public void Press_OutsideTheAddMenuOpenedByAPress_ClosesIt()
+    {
+        var (_, section, add, popup) = Show();
+        PressTheAddToggle(section, add);
+        var window = (Window)TopLevel.GetTopLevel(section)!;
+        var outside = new Point(5, window.Bounds.Height - 5);
 
-            Assert.Single(entity.ModifierManager.ManagerData.Items);
-            Assert.False(popup.IsOpen);
-        }
+        window.Click(outside);
 
-        [AvaloniaFact]
-        public void Press_OutsideTheAddMenuOpenedByAPress_ClosesIt()
-        {
-            var (_, section, add, popup) = Show();
-            PressTheAddToggle(section, add);
-            var window = (Window)TopLevel.GetTopLevel(section)!;
-            var outside = new Point(5, window.Bounds.Height - 5);
+        Assert.False(popup.IsOpen);
+    }
 
-            window.Click(outside);
+    [AvaloniaFact]
+    public void Press_TheAddToggleBesideTheOpenMenu_ClosesIt()
+    {
+        var (_, section, add, popup) = Show();
+        PressTheAddToggle(section, add);
+        var window = (Window)TopLevel.GetTopLevel(section)!;
+        var beside = window.PointToClient(add.PointToScreen(new Point(add.Bounds.Height / 2, add.Bounds.Height / 2)));
+        Assert.False(RectIn(window, CardOf(popup)).Contains(beside));
 
-            Assert.False(popup.IsOpen);
-        }
+        window.Click(beside);
 
-        [AvaloniaFact]
-        public void Press_TheAddToggleBesideTheOpenMenu_ClosesIt()
-        {
-            var (_, section, add, popup) = Show();
-            PressTheAddToggle(section, add);
-            var window = (Window)TopLevel.GetTopLevel(section)!;
-            var beside = window.PointToClient(add.PointToScreen(new Point(add.Bounds.Height / 2, add.Bounds.Height / 2)));
-            Assert.False(RectIn(window, CardOf(popup)).Contains(beside));
+        Assert.False(popup.IsOpen);
+        Assert.False(add.IsChecked);
+    }
 
-            window.Click(beside);
+    [AvaloniaFact]
+    public void TheAddButton_OpensThePopup_WithAnEntryForEachModifierThatFitsTheEntity()
+    {
+        var (_, _, add, popup) = Show();
 
-            Assert.False(popup.IsOpen);
-            Assert.False(add.IsChecked);
-        }
+        add.IsChecked = true;
+        Dispatcher.UIThread.RunJobs();
 
-        [AvaloniaFact]
-        public void TheAddButton_OpensThePopup_WithAnEntryForEachModifierThatFitsTheEntity()
-        {
-            var (_, _, add, popup) = Show();
+        Assert.True(popup.IsOpen);
+        Assert.NotEmpty(EntriesOf(popup));
+    }
 
-            add.IsChecked = true;
-            Dispatcher.UIThread.RunJobs();
+    [AvaloniaFact]
+    public void Click_AModifierEntry_AddsItToTheEntity()
+    {
+        var (entity, section, add, popup) = Show();
+        add.IsChecked = true;
+        Dispatcher.UIThread.RunJobs();
+        Assert.Empty(entity.ModifierManager.ManagerData.Items);
 
-            Assert.True(popup.IsOpen);
-            Assert.NotEmpty(EntriesOf(popup));
-        }
+        Click(section, EntriesOf(popup).First());
 
-        [AvaloniaFact]
-        public void Click_AModifierEntry_AddsItToTheEntity()
-        {
-            var (entity, section, add, popup) = Show();
-            add.IsChecked = true;
-            Dispatcher.UIThread.RunJobs();
-            Assert.Empty(entity.ModifierManager.ManagerData.Items);
+        Assert.Single(entity.ModifierManager.ManagerData.Items);
+    }
 
-            Click(section, EntriesOf(popup).First());
+    [AvaloniaFact]
+    public void Show_TheSection_HasTheHideToggleOfItsListInTheHeader()
+    {
+        var (entity, section, _, _) = Show();
+        var expander = section.GetVisualDescendants().OfType<ExpanderIndented>().First();
 
-            Assert.Single(entity.ModifierManager.ManagerData.Items);
-        }
+        var toggle = Assert.IsType<ToggleButtonListHide>(expander.Toggles);
 
-        [AvaloniaFact]
-        public void Show_TheSection_HasTheHideToggleOfItsListInTheHeader()
-        {
-            var (entity, section, _, _) = Show();
-            var expander = section.GetVisualDescendants().OfType<ExpanderIndented>().First();
+        Assert.True(toggle.IsEffectivelyVisible);
+        Assert.Same(entity.ModifierManager, toggle.Manager);
+    }
 
-            var toggle = Assert.IsType<ToggleButtonListHide>(expander.Toggles);
+    [AvaloniaFact]
+    public void Hidden_SetOnTheList_DimsTheCardsAndKeepsTheirOwnVisibility()
+    {
+        var (entity, section, add, popup) = Show();
+        add.IsChecked = true;
+        Dispatcher.UIThread.RunJobs();
+        Click(section, EntriesOf(popup).First());
+        add.IsChecked = false;
+        Dispatcher.UIThread.RunJobs();
+        var card = section.GetVisualDescendants().OfType<Card>().Single();
+        var header = card.GetVisualDescendants().OfType<EntryContent>().First(entry => entry.Name == "PART_Header");
+        Assert.False(EntryState.GetIsHidden(header));
 
-            Assert.True(toggle.IsEffectivelyVisible);
-            Assert.Same(entity.ModifierManager, toggle.Manager);
-        }
+        entity.ModifierManager.Hidden.Value = true;
+        Dispatcher.UIThread.RunJobs();
 
-        [AvaloniaFact]
-        public void Hidden_SetOnTheList_DimsTheCardsAndKeepsTheirOwnVisibility()
-        {
-            var (entity, section, add, popup) = Show();
-            add.IsChecked = true;
-            Dispatcher.UIThread.RunJobs();
-            Click(section, EntriesOf(popup).First());
-            add.IsChecked = false;
-            Dispatcher.UIThread.RunJobs();
-            var card = section.GetVisualDescendants().OfType<Card>().Single();
-            var header = card.GetVisualDescendants().OfType<EntryContent>().First(entry => entry.Name == "PART_Header");
-            Assert.False(EntryState.GetIsHidden(header));
-
-            entity.ModifierManager.Hidden.Value = true;
-            Dispatcher.UIThread.RunJobs();
-
-            Assert.True(EntryState.GetIsHidden(header));
-            Assert.True(header.Classes.Contains(EntryState.HiddenClass));
-            Assert.False(card.IsChecked);
-            Assert.False(((IPrefab)entity.ModifierManager.ManagerData.Items.Single()).Hidden.Value);
-        }
+        Assert.True(EntryState.GetIsHidden(header));
+        Assert.True(header.Classes.Contains(EntryState.HiddenClass));
+        Assert.False(card.IsChecked);
+        Assert.False(((IPrefab)entity.ModifierManager.ManagerData.Items.Single()).Hidden.Value);
     }
 }

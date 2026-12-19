@@ -14,112 +14,111 @@ using CMiX.Studio.Avalonia.Views.Tree.Input;
 using CMiX.Studio.Avalonia.Views.Tree.Input.Drag;
 using CMiX.Studio.Avalonia.Views.Tree.Input.Scroll;
 
-namespace CMiX.Studio.Avalonia.Views.Tree
+namespace CMiX.Studio.Avalonia.Views.Tree;
+
+// The screen hub of the tree. Its behaviors do the work. It gives them the context and attaches its hooks to the tree while the view is in the visual tree.
+public partial class PanelProjectTree : UserControl
 {
-    // The screen hub of the tree. Its behaviors do the work. It gives them the context and attaches its hooks to the tree while the view is in the visual tree.
-    public partial class PanelProjectTree : UserControl
+    // While an entry drag or a grab runs, the view has this class.
+    public const string DraggingClass = "dragging";
+
+    private readonly TreeViewHooks hooks;
+
+    private ProjectTree? watched;
+
+    public PanelProjectTree()
     {
-        // While an entry drag or a grab runs, the view has this class.
-        public const string DraggingClass = "dragging";
+        InitializeComponent();
 
-        private readonly TreeViewHooks hooks;
+        Context = new TreeContext(this);
+        hooks = BuildHooks();
+        KeyBindingTextGuard.Install(this);
+    }
 
-        private ProjectTree? watched;
-
-        public PanelProjectTree()
+    private TreeViewHooks BuildHooks() =>
+        new()
         {
-            InitializeComponent();
+            IsPointerOverTree = () => Context.State.IsPointerOverTree,
+            IsTreeFocused = () => Context.State.IsTreeFocused,
+            IsTextBoxFocused = () => Context.State.IsTextBoxFocused,
+            IsFocusInOtherPanel = () => Context.State.IsFocusInOtherPanel,
+            IsPanelFocused = () => Context.State.IsPanelFocused,
+            ToggleDragEntry = () => Context.Part<TreeDragSession>().ToggleNearCard(),
+            CancelDrag = CancelDrag,
+            CloseEntriesInView = CloseEntriesInView,
+            AddAtTarget = () => Requests.AddAtTarget(),
+            OpenMenuAtTarget = () => Requests.OpenMenuAtTarget(),
+            CollapseOthers = () => Requests.CollapseOthers(),
+            FocusTree = () => Requests.FocusTree(),
+            RevealEntry = node => Requests.RevealEntry(node),
+            StartGrab = node => Requests.StartGrab(node),
+            StartRename = node => Requests.StartRename(node)
+        };
 
-            Context = new TreeContext(this);
-            hooks = BuildHooks();
-            KeyBindingTextGuard.Install(this);
-        }
+    private TreeScreenRequests Requests => Context.Part<TreeScreenRequests>();
 
-        private TreeViewHooks BuildHooks() =>
-            new()
-            {
-                IsPointerOverTree = () => Context.State.IsPointerOverTree,
-                IsTreeFocused = () => Context.State.IsTreeFocused,
-                IsTextBoxFocused = () => Context.State.IsTextBoxFocused,
-                IsFocusInOtherPanel = () => Context.State.IsFocusInOtherPanel,
-                IsPanelFocused = () => Context.State.IsPanelFocused,
-                ToggleDragEntry = () => Context.Part<TreeDragSession>().ToggleNearCard(),
-                CancelDrag = CancelDrag,
-                CloseEntriesInView = CloseEntriesInView,
-                AddAtTarget = () => Requests.AddAtTarget(),
-                OpenMenuAtTarget = () => Requests.OpenMenuAtTarget(),
-                CollapseOthers = () => Requests.CollapseOthers(),
-                FocusTree = () => Requests.FocusTree(),
-                RevealEntry = node => Requests.RevealEntry(node),
-                StartGrab = node => Requests.StartGrab(node),
-                StartRename = node => Requests.StartRename(node)
-            };
+    private void CancelDrag()
+    {
+        Context.Part<TreeEntryDrag>().Cancel();
+        Context.Part<TreeGrab>().Cancel();
+    }
 
-        private TreeScreenRequests Requests => Context.Part<TreeScreenRequests>();
+    private void CloseEntriesInView(TreeNode? node, Func<IReadOnlyList<TreeNode>> close) =>
+        Requests.CloseEntriesInView(node, close);
 
-        private void CancelDrag()
-        {
-            Context.Part<TreeEntryDrag>().Cancel();
-            Context.Part<TreeGrab>().Cancel();
-        }
+    internal TreeContext Context { get; }
 
-        private void CloseEntriesInView(TreeNode? node, Func<IReadOnlyList<TreeNode>> close) =>
-            Requests.CloseEntriesInView(node, close);
+    internal bool IsActiveView => watched?.IsActiveView(hooks) == true;
 
-        internal TreeContext Context { get; }
+    internal TreeViewState State => Context.State;
 
-        internal bool IsActiveView => watched?.IsActiveView(hooks) == true;
+    internal PanelTreeEntries Entries => entries;
 
-        internal TreeViewState State => Context.State;
+    internal ScrollViewer Scroller => scroller;
 
-        internal PanelTreeEntries Entries => entries;
+    internal Control EndRoomSpace => endRoomSpace;
 
-        internal ScrollViewer Scroller => scroller;
+    internal TreeTooltips Tooltips => Context.Part<TreeEntryTooltips>().Tooltips;
 
-        internal Control EndRoomSpace => endRoomSpace;
+    internal PanelAdd MenuAddPanel => Context.PanelAdd;
 
-        internal TreeTooltips Tooltips => Context.Part<TreeEntryTooltips>().Tooltips;
+    internal ContextMenu? Menu => scroller.ContextMenu;
 
-        internal PanelAdd MenuAddPanel => Context.PanelAdd;
+    internal TextBlock DragNote => dragNote;
 
-        internal ContextMenu? Menu => scroller.ContextMenu;
+    internal TreeEntryDrag EntryDrag => Context.Part<TreeEntryDrag>();
 
-        internal TextBlock DragNote => dragNote;
+    internal TreeGrab Grab => Context.Part<TreeGrab>();
 
-        internal TreeEntryDrag EntryDrag => Context.Part<TreeEntryDrag>();
+    internal TreeAutoScroll AutoScroll => Context.Part<TreeAutoScroll>();
 
-        internal TreeGrab Grab => Context.Part<TreeGrab>();
+    internal TreeHintMode HintMode => Context.Part<TreeHints>().Mode;
 
-        internal TreeAutoScroll AutoScroll => Context.Part<TreeAutoScroll>();
+    protected override void OnDataContextChanged(EventArgs e)
+    {
+        base.OnDataContextChanged(e);
 
-        internal TreeHintMode HintMode => Context.Part<TreeHints>().Mode;
-
-        protected override void OnDataContextChanged(EventArgs e)
-        {
-            base.OnDataContextChanged(e);
-
-            if (Context.Lifetime.IsAttached)
-                watched?.DetachView(hooks);
-
-            watched = DataContext as ProjectTree;
-            if (Context.Lifetime.IsAttached)
-                watched?.AttachView(hooks);
-        }
-
-        protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
-        {
-            base.OnAttachedToVisualTree(e);
-
-            // The tree view model listens only while the view is attached.
-            Context.Lifetime.Attach();
-            watched?.AttachView(hooks);
-        }
-
-        protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
-        {
+        if (Context.Lifetime.IsAttached)
             watched?.DetachView(hooks);
-            Context.Lifetime.Detach();
-            base.OnDetachedFromVisualTree(e);
-        }
+
+        watched = DataContext as ProjectTree;
+        if (Context.Lifetime.IsAttached)
+            watched?.AttachView(hooks);
+    }
+
+    protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
+    {
+        base.OnAttachedToVisualTree(e);
+
+        // The tree view model listens only while the view is attached.
+        Context.Lifetime.Attach();
+        watched?.AttachView(hooks);
+    }
+
+    protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
+    {
+        watched?.DetachView(hooks);
+        Context.Lifetime.Detach();
+        base.OnDetachedFromVisualTree(e);
     }
 }

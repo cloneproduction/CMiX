@@ -3,13 +3,12 @@
 
 using System.Threading.Tasks;
 
-namespace CMiX.UI.Values
-{
-    // The clipboard of the Copy and Paste entries of ValueMenu. By default it is the clipboard of the system.
-    internal interface IValueClipboard
-    {
-        Task<string?> GetTextAsync();
+namespace CMiX.UI.Values;
 
-        Task SetTextAsync(string text);
-    }
+// The clipboard of the Copy and Paste entries of ValueMenu. By default it is the clipboard of the system.
+internal interface IValueClipboard
+{
+    Task<string?> GetTextAsync();
+
+    Task SetTextAsync(string text);
 }

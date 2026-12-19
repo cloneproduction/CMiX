@@ -8,59 +8,58 @@ using CMiX.Core.BaseControls;
 using CMiX.Core.Colors;
 using CMiX.Studio.Avalonia.Editing;
 
-namespace CMiX.Studio.Avalonia.Views.Colors
+namespace CMiX.Studio.Avalonia.Views.Colors;
+
+// Edits a ramp value with an EditorRamp. The ramp view model lives while the control is in the visual tree.
+public partial class EditorRampValue : UserControl
 {
-    // Edits a ramp value with an EditorRamp. The ramp view model lives while the control is in the visual tree.
-    public partial class EditorRampValue : UserControl
+    private RampEditSync? rampEditSync;
+
+    public EditorRampValue()
     {
-        private RampEditSync? rampEditSync;
+        InitializeComponent();
+    }
 
-        public EditorRampValue()
-        {
-            InitializeComponent();
-        }
+    public static readonly StyledProperty<string> CaptionProperty =
+        AvaloniaProperty.Register<EditorRampValue, string>(nameof(Caption), string.Empty);
+    public string Caption
+    {
+        get => GetValue(CaptionProperty);
+        set => SetValue(CaptionProperty, value);
+    }
 
-        public static readonly StyledProperty<string> CaptionProperty =
-            AvaloniaProperty.Register<EditorRampValue, string>(nameof(Caption), string.Empty);
-        public string Caption
-        {
-            get => GetValue(CaptionProperty);
-            set => SetValue(CaptionProperty, value);
-        }
+    protected override void OnDataContextChanged(EventArgs e)
+    {
+        base.OnDataContextChanged(e);
+        Rebuild();
+    }
 
-        protected override void OnDataContextChanged(EventArgs e)
-        {
-            base.OnDataContextChanged(e);
-            Rebuild();
-        }
+    protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
+    {
+        base.OnAttachedToVisualTree(e);
+        Rebuild();
+    }
 
-        protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
-        {
-            base.OnAttachedToVisualTree(e);
-            Rebuild();
-        }
+    protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
+    {
+        base.OnDetachedFromVisualTree(e);
+        Release();
+    }
 
-        protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
-        {
-            base.OnDetachedFromVisualTree(e);
-            Release();
-        }
+    private void Rebuild()
+    {
+        Release();
+        if (VisualRoot is null || DataContext is not GenericValue<Ramp> value)
+            return;
 
-        private void Rebuild()
-        {
-            Release();
-            if (VisualRoot is null || DataContext is not GenericValue<Ramp> value)
-                return;
+        rampEditSync = new RampEditSync(value);
+        editor.DataContext = rampEditSync;
+    }
 
-            rampEditSync = new RampEditSync(value);
-            editor.DataContext = rampEditSync;
-        }
-
-        private void Release()
-        {
-            editor.DataContext = null;
-            rampEditSync?.Dispose();
-            rampEditSync = null;
-        }
+    private void Release()
+    {
+        editor.DataContext = null;
+        rampEditSync?.Dispose();
+        rampEditSync = null;
     }
 }

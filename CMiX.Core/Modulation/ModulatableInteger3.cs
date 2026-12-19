@@ -4,30 +4,29 @@
 using CMiX.Core.BaseControls;
 using CMiX.Core.Factories;
 
-namespace CMiX.Core.Modulation
+namespace CMiX.Core.Modulation;
+
+public class ModulatableInteger3
 {
-    public class ModulatableInteger3
+    public ModulatableInteger3(PartFactory parts)
     {
-        public ModulatableInteger3(PartFactory parts)
-        {
-            X = parts.Modulatable<int>().Labeled(nameof(X));
-            Y = parts.Modulatable<int>().Labeled(nameof(Y));
-            Z = parts.Modulatable<int>().Labeled(nameof(Z));
-        }
-
-        public ModulatableValue<int> X { get; }
-        public ModulatableValue<int> Y { get; }
-        public ModulatableValue<int> Z { get; }
-
-        public string Label { get; private set; } = string.Empty;
-
-        // Labels the vector with the name, and the parts with Name X, Name Y, Name Z.
-        public ModulatableInteger3 Labeled(string name)
-        {
-            Label = LabelText.OfParts(name, X, Y, Z);
-            return this;
-        }
-
-        public IEnumerable<IModulatorBindable> Bindables => [X, Y, Z];
+        X = parts.Modulatable<int>().Labeled(nameof(X));
+        Y = parts.Modulatable<int>().Labeled(nameof(Y));
+        Z = parts.Modulatable<int>().Labeled(nameof(Z));
     }
+
+    public ModulatableValue<int> X { get; }
+    public ModulatableValue<int> Y { get; }
+    public ModulatableValue<int> Z { get; }
+
+    public string Label { get; private set; } = string.Empty;
+
+    // Labels the vector with the name, and the parts with Name X, Name Y, Name Z.
+    public ModulatableInteger3 Labeled(string name)
+    {
+        Label = LabelText.OfParts(name, X, Y, Z);
+        return this;
+    }
+
+    public IEnumerable<IModulatorBindable> Bindables => [X, Y, Z];
 }

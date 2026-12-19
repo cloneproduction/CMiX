@@ -7,39 +7,38 @@ using CMiX.Studio.Avalonia.Settings.Shortcuts;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 
-namespace CMiX.Studio.Avalonia.Settings
+namespace CMiX.Studio.Avalonia.Settings;
+
+// The settings of the user on pages. Each page binds a state that exists and copies no value.
+public sealed partial class Preferences : ObservableObject
 {
-    // The settings of the user on pages. Each page binds a state that exists and copies no value.
-    public sealed partial class Preferences : ObservableObject
+    public Preferences(InterfaceState interfaceState, ShortcutTable shortcuts, SyncSetup sync)
     {
-        public Preferences(InterfaceState interfaceState, ShortcutTable shortcuts, SyncSetup sync)
-        {
-            Interface = interfaceState;
-            Shortcuts = shortcuts;
-            Sync = sync;
-        }
+        Interface = interfaceState;
+        Shortcuts = shortcuts;
+        Sync = sync;
+    }
 
-        public InterfaceState Interface { get; }
+    public InterfaceState Interface { get; }
 
-        public ShortcutTable Shortcuts { get; }
+    public ShortcutTable Shortcuts { get; }
 
-        public SyncSetup Sync { get; }
+    public SyncSetup Sync { get; }
 
-        [ObservableProperty]
-        private PreferencesPage page = PreferencesPage.Interface;
+    [ObservableProperty]
+    private PreferencesPage page = PreferencesPage.Interface;
 
-        // The view shows the window on this event.
-        public event EventHandler? OpenRequested;
+    // The view shows the window on this event.
+    public event EventHandler? OpenRequested;
 
-        // Opens on the page that was open last.
-        [RelayCommand]
-        private void Open() => OpenRequested?.Invoke(this, EventArgs.Empty);
+    // Opens on the page that was open last.
+    [RelayCommand]
+    private void Open() => OpenRequested?.Invoke(this, EventArgs.Empty);
 
-        [RelayCommand]
-        private void OpenPage(PreferencesPage target)
-        {
-            Page = target;
-            Open();
-        }
+    [RelayCommand]
+    private void OpenPage(PreferencesPage target)
+    {
+        Page = target;
+        Open();
     }
 }

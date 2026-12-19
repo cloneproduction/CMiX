@@ -3,10 +3,9 @@
 
 using CMiX.Core.BaseControls;
 
-namespace CMiX.Core.Texturing.Filters
+namespace CMiX.Core.Texturing.Filters;
+
+public record ColorEncoderLUTZModel : TextureFilterModel
 {
-    public record ColorEncoderLUTZModel : TextureFilterModel
-    {
-        public AssetSelectorModel LutFile { get; set; } = new();
-    }
+    public AssetSelectorModel LutFile { get; set; } = new();
 }

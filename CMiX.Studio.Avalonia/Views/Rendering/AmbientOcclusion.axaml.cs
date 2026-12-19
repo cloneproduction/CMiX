@@ -3,13 +3,12 @@
 
 using Avalonia.Controls;
 
-namespace CMiX.Studio.Avalonia.Views
+namespace CMiX.Studio.Avalonia.Views;
+
+public partial class AmbientOcclusion : UserControl
 {
-    public partial class AmbientOcclusion : UserControl
+    public AmbientOcclusion()
     {
-        public AmbientOcclusion()
-        {
-            InitializeComponent();
-        }
+        InitializeComponent();
     }
 }

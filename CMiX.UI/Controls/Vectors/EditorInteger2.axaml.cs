@@ -4,13 +4,12 @@
 using Avalonia.Controls;
 using CMiX.UI.Controls.Parts;
 
-namespace CMiX.UI.Controls.Vectors
+namespace CMiX.UI.Controls.Vectors;
+
+public partial class EditorInteger2 : UserControlCaptioned
 {
-    public partial class EditorInteger2 : UserControlCaptioned
+    public EditorInteger2()
     {
-        public EditorInteger2()
-        {
-            InitializeComponent();
-        }
+        InitializeComponent();
     }
 }

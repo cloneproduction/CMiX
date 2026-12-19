@@ -12,49 +12,48 @@ using CMiX.Core.Texturing;
 using CMiX.Core.Transformation;
 using CommunityToolkit.Mvvm.ComponentModel;
 
-namespace CMiX.Core.Entities
+namespace CMiX.Core.Entities;
+
+public partial class Entity : Item, IModelEntity, ITexturable, IModifiable, IDisposable
 {
-    public partial class Entity : Item, IModelEntity, ITexturable, IModifiable, IDisposable
+    public Entity(PartFactory parts)
     {
-        public Entity(PartFactory parts)
-        {
-            Mesh = parts.Make<Mesh>();
-            TransformSRT = parts.Make<TransformSRT>();
-            
-            ModifierManager = parts.Make<PrefabManager>();
-            Color = parts.Make<Color>();
-            Texture = parts.Make<Texture>();
-            Material = parts.Make<Material>();
-        }
+        Mesh = parts.Make<Mesh>();
+        TransformSRT = parts.Make<TransformSRT>();
+        
+        ModifierManager = parts.Make<PrefabManager>();
+        Color = parts.Make<Color>();
+        Texture = parts.Make<Texture>();
+        Material = parts.Make<Material>();
+    }
 
-        public PrefabManager ModifierManager { get; set; }
-        public TransformSRT TransformSRT { get; set; }
-        public Mesh Mesh { get; set; }
-        public Color Color { get; set; }
-        public Texture Texture { get; set; }
-        public Material Material { get; set; }
+    public PrefabManager ModifierManager { get; set; }
+    public TransformSRT TransformSRT { get; set; }
+    public Mesh Mesh { get; set; }
+    public Color Color { get; set; }
+    public Texture Texture { get; set; }
+    public Material Material { get; set; }
 
-        [ObservableProperty]
-        private bool transformSRTIsExpanded = true;
+    [ObservableProperty]
+    private bool transformSRTIsExpanded = true;
 
-        [ObservableProperty]
-        private bool modifierManagerIsExpanded = true;
+    [ObservableProperty]
+    private bool modifierManagerIsExpanded = true;
 
-        [ObservableProperty]
-        private bool materialIsExpanded = true;
+    [ObservableProperty]
+    private bool materialIsExpanded = true;
 
-        [ObservableProperty]
-        private bool colorPaletteManagerIsExpanded = true;
+    [ObservableProperty]
+    private bool colorPaletteManagerIsExpanded = true;
 
-        [ObservableProperty]
-        private bool meshIsExpanded = true;
+    [ObservableProperty]
+    private bool meshIsExpanded = true;
 
-        public void Dispose()
-        {
-            ModifierManager.Dispose();
-            Mesh.Dispose();
-            Texture.DiffuseTexture.TextureManager.Dispose();
-            Texture.MaskTexture.TextureManager.Dispose();
-        }
+    public void Dispose()
+    {
+        ModifierManager.Dispose();
+        Mesh.Dispose();
+        Texture.DiffuseTexture.TextureManager.Dispose();
+        Texture.MaskTexture.TextureManager.Dispose();
     }
 }

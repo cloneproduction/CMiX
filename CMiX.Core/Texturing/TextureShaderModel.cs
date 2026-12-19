@@ -5,14 +5,13 @@ using CMiX.Core.Prefabs;
 using CMiX.Core.Prefabs.Managers;
 using CMiX.Core.Transformation;
 
-namespace CMiX.Core.Texturing
+namespace CMiX.Core.Texturing;
+
+// The members that every shader model holds, with their defaults. The JSON keys are fixed.
+public abstract record TextureShaderModel : ItemModel
 {
-    // The members that every shader model holds, with their defaults. The JSON keys are fixed.
-    public abstract record TextureShaderModel : ItemModel
-    {
-        public Transform2DModel Transform2D { get; set; } = new();
-        // The name of the preset that the shader was applied from. Null when there is none.
-        public string PresetName { get; set; }
-        public PrefabManagerModel ModulatorManager { get; set; } = new();
-    }
+    public Transform2DModel Transform2D { get; set; } = new();
+    // The name of the preset that the shader was applied from. Null when there is none.
+    public string PresetName { get; set; }
+    public PrefabManagerModel ModulatorManager { get; set; } = new();
 }

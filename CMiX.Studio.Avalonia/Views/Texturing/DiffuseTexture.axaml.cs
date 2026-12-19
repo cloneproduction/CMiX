@@ -3,13 +3,12 @@
 
 using Avalonia.Controls;
 
-namespace CMiX.Studio.Avalonia.Views
+namespace CMiX.Studio.Avalonia.Views;
+
+public partial class DiffuseTexture : UserControl
 {
-    public partial class DiffuseTexture : UserControl
+    public DiffuseTexture()
     {
-        public DiffuseTexture()
-        {
-            InitializeComponent();
-        }
+        InitializeComponent();
     }
 }

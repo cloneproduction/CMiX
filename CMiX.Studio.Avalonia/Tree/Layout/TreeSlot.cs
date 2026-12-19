@@ -5,8 +5,7 @@ using CMiX.Studio.Avalonia.Tree.Drop;
 using CMiX.Studio.Avalonia.Tree.Entries;
 using CMiX.Studio.Avalonia.Tree.Nodes;
 
-namespace CMiX.Studio.Avalonia.Tree.Layout
-{
-    // The shown target is the key of the visible card when the target is a group entry that option E hides.
-    public sealed record TreeSlot(TreeNode Target, DropPosition Position, ListPlace ListPlace, TreeEntryKey ShownTarget);
-}
+namespace CMiX.Studio.Avalonia.Tree.Layout;
+
+// The shown target is the key of the visible card when the target is a group entry that option E hides.
+public sealed record TreeSlot(TreeNode Target, DropPosition Position, ListPlace ListPlace, TreeEntryKey ShownTarget);

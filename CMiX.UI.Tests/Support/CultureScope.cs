@@ -4,23 +4,22 @@
 using System;
 using System.Globalization;
 
-namespace CMiX.UI.Tests.Support
+namespace CMiX.UI.Tests.Support;
+
+// Runs an action in a culture, then puts the culture of the thread back.
+internal static class CultureScope
 {
-    // Runs an action in a culture, then puts the culture of the thread back.
-    internal static class CultureScope
+    public static void Run(string name, Action action)
     {
-        public static void Run(string name, Action action)
+        var before = CultureInfo.CurrentCulture;
+        CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo(name);
+        try
         {
-            var before = CultureInfo.CurrentCulture;
-            CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo(name);
-            try
-            {
-                action();
-            }
-            finally
-            {
-                CultureInfo.CurrentCulture = before;
-            }
+            action();
+        }
+        finally
+        {
+            CultureInfo.CurrentCulture = before;
         }
     }
 }

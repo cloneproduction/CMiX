@@ -5,19 +5,18 @@ using System.Collections.Generic;
 using System.Linq;
 using CMiX.Studio.Avalonia.Tree.Nodes;
 
-namespace CMiX.Studio.Avalonia.Tree.Entries
-{
-    // The open state of a card and of every card under it, by model: a move to another list builds new nodes for the same models.
-    public sealed record TreeCardOpenState(object Model, bool IsExpanded, IReadOnlyList<TreeCardOpenState> Children)
-    {
-        public static TreeCardOpenState Of(TreeNode node) => new(TreeEntryKey.ModelOf(node), node.IsExpanded, node.Children.Select(Of).ToArray());
+namespace CMiX.Studio.Avalonia.Tree.Entries;
 
-        public void RestoreOn(TreeNode node)
-        {
-            node.IsExpanded = IsExpanded;
-            foreach (var child in node.Children)
-                if (Children.FirstOrDefault(state => ReferenceEquals(state.Model, TreeEntryKey.ModelOf(child))) is { } state)
-                    state.RestoreOn(child);
-        }
+// The open state of a card and of every card under it, by model: a move to another list builds new nodes for the same models.
+public sealed record TreeCardOpenState(object Model, bool IsExpanded, IReadOnlyList<TreeCardOpenState> Children)
+{
+    public static TreeCardOpenState Of(TreeNode node) => new(TreeEntryKey.ModelOf(node), node.IsExpanded, node.Children.Select(Of).ToArray());
+
+    public void RestoreOn(TreeNode node)
+    {
+        node.IsExpanded = IsExpanded;
+        foreach (var child in node.Children)
+            if (Children.FirstOrDefault(state => ReferenceEquals(state.Model, TreeEntryKey.ModelOf(child))) is { } state)
+                state.RestoreOn(child);
     }
 }

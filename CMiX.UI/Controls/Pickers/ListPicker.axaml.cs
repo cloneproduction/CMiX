@@ -12,84 +12,83 @@ using Avalonia.VisualTree;
 using CMiX.UI.Controls.Parts;
 using CMiX.UI.Themes;
 
-namespace CMiX.UI.Controls.Pickers
+namespace CMiX.UI.Controls.Pickers;
+
+// Entries to pick from, at most ComboBoxVisibleItems at once. The owner moves HighlightedItem.
+public partial class ListPicker : ListPickerBase
 {
-    // Entries to pick from, at most ComboBoxVisibleItems at once. The owner moves HighlightedItem.
-    public partial class ListPicker : ListPickerBase
+    static ListPicker()
     {
-        static ListPicker()
+        HighlightedItemProperty.Changed.AddClassHandler<ListPicker>((list, _) => list.ShowHighlight());
+    }
+
+    public ListPicker()
+    {
+        InitializeComponent();
+        PART_Items.ItemTemplate = new FuncDataTemplate<object>((item, _) => ItemButton(item));
+    }
+
+    public static readonly StyledProperty<object?> HighlightedItemProperty =
+        AvaloniaProperty.Register<ListPicker, object?>(nameof(HighlightedItem));
+
+    public object? HighlightedItem
+    {
+        get => GetValue(HighlightedItemProperty);
+        set => SetValue(HighlightedItemProperty, value);
+    }
+
+    private Button ItemButton(object item)
+    {
+        var entry = new Button { CommandParameter = item };
+
+        if (ThemeResource.Find<ControlTheme>(this, "ButtonItem") is { } theme)
+            entry.Theme = theme;
+
+        entry.Bind(Button.CommandProperty, new Binding(nameof(ItemCommand)) { Source = this });
+        entry.Classes.Set("highlighted", ReferenceEquals(item, HighlightedItem));
+
+        // The click runs the command first. Picked follows after it, so a host that closes its popup does not cut the command.
+        entry.Click += (_, _) => Dispatcher.UIThread.Post(RaisePicked);
+
+        // Only a real move of the mouse counts. An entry that scrolls under a still pointer does not take the highlight.
+        entry.PointerMoved += (_, _) => HighlightedItem = item;
+
+        if (string.IsNullOrEmpty(IconPath))
         {
-            HighlightedItemProperty.Changed.AddClassHandler<ListPicker>((list, _) => list.ShowHighlight());
-        }
-
-        public ListPicker()
-        {
-            InitializeComponent();
-            PART_Items.ItemTemplate = new FuncDataTemplate<object>((item, _) => ItemButton(item));
-        }
-
-        public static readonly StyledProperty<object?> HighlightedItemProperty =
-            AvaloniaProperty.Register<ListPicker, object?>(nameof(HighlightedItem));
-
-        public object? HighlightedItem
-        {
-            get => GetValue(HighlightedItemProperty);
-            set => SetValue(HighlightedItemProperty, value);
-        }
-
-        private Button ItemButton(object item)
-        {
-            var entry = new Button { CommandParameter = item };
-
-            if (ThemeResource.Find<ControlTheme>(this, "ButtonItem") is { } theme)
-                entry.Theme = theme;
-
-            entry.Bind(Button.CommandProperty, new Binding(nameof(ItemCommand)) { Source = this });
-            entry.Classes.Set("highlighted", ReferenceEquals(item, HighlightedItem));
-
-            // The click runs the command first. Picked follows after it, so a host that closes its popup does not cut the command.
-            entry.Click += (_, _) => Dispatcher.UIThread.Post(RaisePicked);
-
-            // Only a real move of the mouse counts. An entry that scrolls under a still pointer does not take the highlight.
-            entry.PointerMoved += (_, _) => HighlightedItem = item;
-
-            if (string.IsNullOrEmpty(IconPath))
-            {
-                if (string.IsNullOrEmpty(TextPath))
-                    entry.Content = item.ToString();
-                else
-                    entry.Bind(ContentControl.ContentProperty, new Binding(TextPath) { Source = item });
-
-                return entry;
-            }
-
-            // The icon, then the text: the parts of the content panel of the entry.
-            var content = new ContentIconName();
-            content.Bind(ContentIconName.IconKeyProperty, new Binding(IconPath) { Source = item });
             if (string.IsNullOrEmpty(TextPath))
-                content.Text = item.ToString();
+                entry.Content = item.ToString();
             else
-                content.Bind(ContentIconName.TextProperty, new Binding(TextPath) { Source = item });
+                entry.Bind(ContentControl.ContentProperty, new Binding(TextPath) { Source = item });
 
-            entry.Content = content;
             return entry;
         }
 
-        private void ShowHighlight()
+        // The icon, then the text: the parts of the content panel of the entry.
+        var content = new ContentIconName();
+        content.Bind(ContentIconName.IconKeyProperty, new Binding(IconPath) { Source = item });
+        if (string.IsNullOrEmpty(TextPath))
+            content.Text = item.ToString();
+        else
+            content.Bind(ContentIconName.TextProperty, new Binding(TextPath) { Source = item });
+
+        entry.Content = content;
+        return entry;
+    }
+
+    private void ShowHighlight()
+    {
+        Button? highlighted = null;
+
+        foreach (var entry in PART_Items.GetVisualDescendants().OfType<Button>())
         {
-            Button? highlighted = null;
-
-            foreach (var entry in PART_Items.GetVisualDescendants().OfType<Button>())
-            {
-                var isHighlighted = HighlightedItem is not null && ReferenceEquals(entry.CommandParameter, HighlightedItem);
-                entry.Classes.Set("highlighted", isHighlighted);
-                if (isHighlighted)
-                    highlighted = entry;
-            }
-
-            // The scroll moves after the layout, so an entry that was just made has its place.
-            if (highlighted is not null)
-                Dispatcher.UIThread.Post(() => highlighted.BringIntoView(), DispatcherPriority.Loaded);
+            var isHighlighted = HighlightedItem is not null && ReferenceEquals(entry.CommandParameter, HighlightedItem);
+            entry.Classes.Set("highlighted", isHighlighted);
+            if (isHighlighted)
+                highlighted = entry;
         }
+
+        // The scroll moves after the layout, so an entry that was just made has its place.
+        if (highlighted is not null)
+            Dispatcher.UIThread.Post(() => highlighted.BringIntoView(), DispatcherPriority.Loaded);
     }
 }

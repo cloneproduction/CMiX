@@ -11,162 +11,161 @@ using CMiX.UI.Drag;
 using CMiX.UI.Positioning;
 using CMiX.UI.Themes;
 
-namespace CMiX.UI.Controls.Collection
+namespace CMiX.UI.Controls.Collection;
+
+// A list of items of one type, with a column of buttons on its right: add and remove, then move up
+// and move down. The application sets the ItemTemplate, so an item can
+// be a DragValue, a SelectorColor or any other editor. A button shows only when its command is set.
+// When ReorderTarget is set, each entry has a drag handle and the user can drag the entries.
+public partial class ListBoxEditable : UserControl
 {
-    // A list of items of one type, with a column of buttons on its right: add and remove, then move up
-    // and move down. The application sets the ItemTemplate, so an item can
-    // be a DragValue, a SelectorColor or any other editor. A button shows only when its command is set.
-    // When ReorderTarget is set, each entry has a drag handle and the user can drag the entries.
-    public partial class ListBoxEditable : UserControl
+    static ListBoxEditable()
     {
-        static ListBoxEditable()
-        {
-            MinItemCountProperty.Changed.AddClassHandler<ListBoxEditable>((list, _) => list.UpdateMinHeight());
+        MinItemCountProperty.Changed.AddClassHandler<ListBoxEditable>((list, _) => list.UpdateMinHeight());
 
-            // A button shows only when its command is set, and the corners depend on which buttons show.
-            foreach (var property in new[] { AddCommandProperty, RemoveCommandProperty, MoveUpCommandProperty, MoveDownCommandProperty })
-                property.Changed.AddClassHandler<ListBoxEditable>((list, e) => list.UpdateButtons());
-        }
+        // A button shows only when its command is set, and the corners depend on which buttons show.
+        foreach (var property in new[] { AddCommandProperty, RemoveCommandProperty, MoveUpCommandProperty, MoveDownCommandProperty })
+            property.Changed.AddClassHandler<ListBoxEditable>((list, e) => list.UpdateButtons());
+    }
 
-        public ListBoxEditable()
-        {
-            InitializeComponent();
-            UpdateButtons();
-        }
+    public ListBoxEditable()
+    {
+        InitializeComponent();
+        UpdateButtons();
+    }
 
-        protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
-        {
-            base.OnAttachedToVisualTree(e);
-            UpdateMinHeight();
-        }
+    protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
+    {
+        base.OnAttachedToVisualTree(e);
+        UpdateMinHeight();
+    }
 
-        // Room for MinItemCount entries (or the token ListEditableVisibleItems) of ControlHeightMD, the spaces
-        // between them and the padding of the list. The numbers are tokens in Geometry.axaml. Before the list
-        // is in a window they are not found, and the list calls this again when it is attached.
-        private void UpdateMinHeight()
-        {
-            if (!ThemeResource.TryGet<double>(this, "ControlHeightMD", out var entryHeight)
-                || !ThemeResource.TryGet<int>(this, "ListEditableVisibleItems", out var tokenEntries)
-                || !ThemeResource.TryGet<double>(this, "SpacingItem", out var space)
-                || !ThemeResource.TryGet<Thickness>(this, "ListEditablePadding", out var margin))
-                return;
+    // Room for MinItemCount entries (or the token ListEditableVisibleItems) of ControlHeightMD, the spaces
+    // between them and the padding of the list. The numbers are tokens in Geometry.axaml. Before the list
+    // is in a window they are not found, and the list calls this again when it is attached.
+    private void UpdateMinHeight()
+    {
+        if (!ThemeResource.TryGet<double>(this, "ControlHeightMD", out var entryHeight)
+            || !ThemeResource.TryGet<int>(this, "ListEditableVisibleItems", out var tokenEntries)
+            || !ThemeResource.TryGet<double>(this, "SpacingItem", out var space)
+            || !ThemeResource.TryGet<Thickness>(this, "ListEditablePadding", out var margin))
+            return;
 
-            var entries = MinItemCount > 0 ? MinItemCount : tokenEntries;
-            itemsList.MinHeight = ListBoxCMiX.HeightOfEntries(entries, entryHeight, space, margin.Top + margin.Bottom);
-        }
+        var entries = MinItemCount > 0 ? MinItemCount : tokenEntries;
+        itemsList.MinHeight = ListBoxCMiX.HeightOfEntries(entries, entryHeight, space, margin.Top + margin.Bottom);
+    }
 
-        private void UpdateButtons()
-        {
-            SetGroup(editGroup, addButton, AddCommand is not null, removeButton, RemoveCommand is not null);
-            SetGroup(moveGroup, moveUpButton, MoveUpCommand is not null, moveDownButton, MoveDownCommand is not null);
-        }
+    private void UpdateButtons()
+    {
+        SetGroup(editGroup, addButton, AddCommand is not null, removeButton, RemoveCommand is not null);
+        SetGroup(moveGroup, moveUpButton, MoveUpCommand is not null, moveDownButton, MoveDownCommand is not null);
+    }
 
-        // Two buttons in a group are rounded at the two ends of the group. One button is rounded all
-        // around. A group with no button is not shown, so it keeps no space.
-        private static void SetGroup(Control group, Control first, bool firstShown, Control second, bool secondShown)
-        {
-            group.IsVisible = firstShown || secondShown;
-            first.IsVisible = firstShown;
-            second.IsVisible = secondShown;
+    // Two buttons in a group are rounded at the two ends of the group. One button is rounded all
+    // around. A group with no button is not shown, so it keeps no space.
+    private static void SetGroup(Control group, Control first, bool firstShown, Control second, bool secondShown)
+    {
+        group.IsVisible = firstShown || secondShown;
+        first.IsVisible = firstShown;
+        second.IsVisible = secondShown;
 
-            var both = firstShown && secondShown;
-            PositionedControl.SetPosition(first, both ? ControlPosition.Top : ControlPosition.All);
-            PositionedControl.SetPosition(second, both ? ControlPosition.Bottom : ControlPosition.All);
-        }
+        var both = firstShown && secondShown;
+        PositionedControl.SetPosition(first, both ? ControlPosition.Top : ControlPosition.All);
+        PositionedControl.SetPosition(second, both ? ControlPosition.Bottom : ControlPosition.All);
+    }
 
-        // The least number of entries of the list, for example 6. Zero, the default, takes the token
-        // ListEditableVisibleItems. The list is as high as its items when it has more entries.
-        public static readonly StyledProperty<int> MinItemCountProperty =
-            AvaloniaProperty.Register<ListBoxEditable, int>(nameof(MinItemCount));
+    // The least number of entries of the list, for example 6. Zero, the default, takes the token
+    // ListEditableVisibleItems. The list is as high as its items when it has more entries.
+    public static readonly StyledProperty<int> MinItemCountProperty =
+        AvaloniaProperty.Register<ListBoxEditable, int>(nameof(MinItemCount));
 
-        public int MinItemCount
-        {
-            get => GetValue(MinItemCountProperty);
-            set => SetValue(MinItemCountProperty, value);
-        }
+    public int MinItemCount
+    {
+        get => GetValue(MinItemCountProperty);
+        set => SetValue(MinItemCountProperty, value);
+    }
 
-        public static readonly StyledProperty<IEnumerable?> ItemsSourceProperty =
-            AvaloniaProperty.Register<ListBoxEditable, IEnumerable?>(nameof(ItemsSource));
+    public static readonly StyledProperty<IEnumerable?> ItemsSourceProperty =
+        AvaloniaProperty.Register<ListBoxEditable, IEnumerable?>(nameof(ItemsSource));
 
-        public IEnumerable? ItemsSource
-        {
-            get => GetValue(ItemsSourceProperty);
-            set => SetValue(ItemsSourceProperty, value);
-        }
+    public IEnumerable? ItemsSource
+    {
+        get => GetValue(ItemsSourceProperty);
+        set => SetValue(ItemsSourceProperty, value);
+    }
 
-        public static readonly StyledProperty<IDataTemplate?> ItemTemplateProperty =
-            AvaloniaProperty.Register<ListBoxEditable, IDataTemplate?>(nameof(ItemTemplate));
+    public static readonly StyledProperty<IDataTemplate?> ItemTemplateProperty =
+        AvaloniaProperty.Register<ListBoxEditable, IDataTemplate?>(nameof(ItemTemplate));
 
-        public IDataTemplate? ItemTemplate
-        {
-            get => GetValue(ItemTemplateProperty);
-            set => SetValue(ItemTemplateProperty, value);
-        }
+    public IDataTemplate? ItemTemplate
+    {
+        get => GetValue(ItemTemplateProperty);
+        set => SetValue(ItemTemplateProperty, value);
+    }
 
-        public static readonly StyledProperty<object?> SelectedItemProperty =
-            AvaloniaProperty.Register<ListBoxEditable, object?>(nameof(SelectedItem), defaultBindingMode: BindingMode.TwoWay);
+    public static readonly StyledProperty<object?> SelectedItemProperty =
+        AvaloniaProperty.Register<ListBoxEditable, object?>(nameof(SelectedItem), defaultBindingMode: BindingMode.TwoWay);
 
-        public object? SelectedItem
-        {
-            get => GetValue(SelectedItemProperty);
-            set => SetValue(SelectedItemProperty, value);
-        }
+    public object? SelectedItem
+    {
+        get => GetValue(SelectedItemProperty);
+        set => SetValue(SelectedItemProperty, value);
+    }
 
-        // Without a target the items cannot be reordered with the pointer.
-        public static readonly StyledProperty<IReorderTarget?> ReorderTargetProperty =
-            AvaloniaProperty.Register<ListBoxEditable, IReorderTarget?>(nameof(ReorderTarget));
+    // Without a target the items cannot be reordered with the pointer.
+    public static readonly StyledProperty<IReorderTarget?> ReorderTargetProperty =
+        AvaloniaProperty.Register<ListBoxEditable, IReorderTarget?>(nameof(ReorderTarget));
 
-        public IReorderTarget? ReorderTarget
-        {
-            get => GetValue(ReorderTargetProperty);
-            set => SetValue(ReorderTargetProperty, value);
-        }
+    public IReorderTarget? ReorderTarget
+    {
+        get => GetValue(ReorderTargetProperty);
+        set => SetValue(ReorderTargetProperty, value);
+    }
 
-        // The remove and move commands get the selected item as parameter.
-        public static readonly StyledProperty<ICommand?> RemoveCommandProperty =
-            AvaloniaProperty.Register<ListBoxEditable, ICommand?>(nameof(RemoveCommand));
+    // The remove and move commands get the selected item as parameter.
+    public static readonly StyledProperty<ICommand?> RemoveCommandProperty =
+        AvaloniaProperty.Register<ListBoxEditable, ICommand?>(nameof(RemoveCommand));
 
-        public ICommand? RemoveCommand
-        {
-            get => GetValue(RemoveCommandProperty);
-            set => SetValue(RemoveCommandProperty, value);
-        }
+    public ICommand? RemoveCommand
+    {
+        get => GetValue(RemoveCommandProperty);
+        set => SetValue(RemoveCommandProperty, value);
+    }
 
-        public static readonly StyledProperty<ICommand?> MoveUpCommandProperty =
-            AvaloniaProperty.Register<ListBoxEditable, ICommand?>(nameof(MoveUpCommand));
+    public static readonly StyledProperty<ICommand?> MoveUpCommandProperty =
+        AvaloniaProperty.Register<ListBoxEditable, ICommand?>(nameof(MoveUpCommand));
 
-        public ICommand? MoveUpCommand
-        {
-            get => GetValue(MoveUpCommandProperty);
-            set => SetValue(MoveUpCommandProperty, value);
-        }
+    public ICommand? MoveUpCommand
+    {
+        get => GetValue(MoveUpCommandProperty);
+        set => SetValue(MoveUpCommandProperty, value);
+    }
 
-        public static readonly StyledProperty<ICommand?> MoveDownCommandProperty =
-            AvaloniaProperty.Register<ListBoxEditable, ICommand?>(nameof(MoveDownCommand));
+    public static readonly StyledProperty<ICommand?> MoveDownCommandProperty =
+        AvaloniaProperty.Register<ListBoxEditable, ICommand?>(nameof(MoveDownCommand));
 
-        public ICommand? MoveDownCommand
-        {
-            get => GetValue(MoveDownCommandProperty);
-            set => SetValue(MoveDownCommandProperty, value);
-        }
+    public ICommand? MoveDownCommand
+    {
+        get => GetValue(MoveDownCommandProperty);
+        set => SetValue(MoveDownCommandProperty, value);
+    }
 
-        // The add command gets AddCommandParameter, for example the type of the item to add.
-        public static readonly StyledProperty<ICommand?> AddCommandProperty =
-            AvaloniaProperty.Register<ListBoxEditable, ICommand?>(nameof(AddCommand));
+    // The add command gets AddCommandParameter, for example the type of the item to add.
+    public static readonly StyledProperty<ICommand?> AddCommandProperty =
+        AvaloniaProperty.Register<ListBoxEditable, ICommand?>(nameof(AddCommand));
 
-        public ICommand? AddCommand
-        {
-            get => GetValue(AddCommandProperty);
-            set => SetValue(AddCommandProperty, value);
-        }
+    public ICommand? AddCommand
+    {
+        get => GetValue(AddCommandProperty);
+        set => SetValue(AddCommandProperty, value);
+    }
 
-        public static readonly StyledProperty<object?> AddCommandParameterProperty =
-            AvaloniaProperty.Register<ListBoxEditable, object?>(nameof(AddCommandParameter));
+    public static readonly StyledProperty<object?> AddCommandParameterProperty =
+        AvaloniaProperty.Register<ListBoxEditable, object?>(nameof(AddCommandParameter));
 
-        public object? AddCommandParameter
-        {
-            get => GetValue(AddCommandParameterProperty);
-            set => SetValue(AddCommandParameterProperty, value);
-        }
+    public object? AddCommandParameter
+    {
+        get => GetValue(AddCommandParameterProperty);
+        set => SetValue(AddCommandParameterProperty, value);
     }
 }

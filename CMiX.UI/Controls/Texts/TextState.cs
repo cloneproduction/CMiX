@@ -4,15 +4,14 @@
 using Avalonia;
 using Avalonia.Controls;
 
-namespace CMiX.UI.Controls.Texts
-{
-    // A part that dims itself while it is disabled sets IsDimmed. A text inside it does not dim again.
-    public static class TextState
-    {
-        public static readonly AttachedProperty<bool> IsDimmedProperty =
-            AvaloniaProperty.RegisterAttached<Control, bool>("IsDimmed", typeof(TextState), inherits: true);
+namespace CMiX.UI.Controls.Texts;
 
-        public static bool GetIsDimmed(Control control) => control.GetValue(IsDimmedProperty);
-        public static void SetIsDimmed(Control control, bool value) => control.SetValue(IsDimmedProperty, value);
-    }
+// A part that dims itself while it is disabled sets IsDimmed. A text inside it does not dim again.
+public static class TextState
+{
+    public static readonly AttachedProperty<bool> IsDimmedProperty =
+        AvaloniaProperty.RegisterAttached<Control, bool>("IsDimmed", typeof(TextState), inherits: true);
+
+    public static bool GetIsDimmed(Control control) => control.GetValue(IsDimmedProperty);
+    public static void SetIsDimmed(Control control, bool value) => control.SetValue(IsDimmedProperty, value);
 }

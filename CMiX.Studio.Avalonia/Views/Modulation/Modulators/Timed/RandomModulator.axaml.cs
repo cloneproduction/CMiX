@@ -3,13 +3,12 @@
 
 using Avalonia.Controls;
 
-namespace CMiX.Studio.Avalonia.Views
+namespace CMiX.Studio.Avalonia.Views;
+
+public partial class RandomModulator : UserControl
 {
-    public partial class RandomModulator : UserControl
+    public RandomModulator()
     {
-        public RandomModulator()
-        {
-            InitializeComponent();
-        }
+        InitializeComponent();
     }
 }

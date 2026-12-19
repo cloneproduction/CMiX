@@ -3,17 +3,16 @@
 
 using CMiX.Core.Prefabs.Managers;
 
-namespace CMiX.Core.Undo
+namespace CMiX.Core.Undo;
+
+public class SelectItemUndoCommand : ItemListUndoCommand
 {
-    public class SelectItemUndoCommand : ItemListUndoCommand
+    private readonly int _newIndex;
+
+    public SelectItemUndoCommand(IItemList list, int newIndex) : base(list)
     {
-        private readonly int _newIndex;
-
-        public SelectItemUndoCommand(IItemList list, int newIndex) : base(list)
-        {
-            _newIndex = newIndex;
-        }
-
-        protected override void Change() => List.SelectAt(_newIndex);
+        _newIndex = newIndex;
     }
+
+    protected override void Change() => List.SelectAt(_newIndex);
 }

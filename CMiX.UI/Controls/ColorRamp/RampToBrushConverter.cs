@@ -8,28 +8,27 @@ using Avalonia.Data;
 using Avalonia.Data.Converters;
 using Avalonia.Media;
 
-namespace CMiX.UI.Controls.ColorRamp
+namespace CMiX.UI.Controls.ColorRamp;
+
+// A horizontal LinearGradientBrush with one stop per stop of the gradient.
+internal class RampToBrushConverter : IValueConverter
 {
-    // A horizontal LinearGradientBrush with one stop per stop of the gradient.
-    internal class RampToBrushConverter : IValueConverter
+    public object? Convert(object? value, Type targetType, object? parameter, CultureInfo culture)
     {
-        public object? Convert(object? value, Type targetType, object? parameter, CultureInfo culture)
+        if (value is not RampEdit ramp)
+            return null;
+
+        var brush = new LinearGradientBrush
         {
-            if (value is not RampEdit ramp)
-                return null;
+            StartPoint = new RelativePoint(0, 0, RelativeUnit.Relative),
+            EndPoint = new RelativePoint(1, 0, RelativeUnit.Relative),
+        };
+        foreach (var stop in ramp.Stops)
+            brush.GradientStops.Add(new Avalonia.Media.GradientStop(Color.Parse(stop.Color), stop.Position));
 
-            var brush = new LinearGradientBrush
-            {
-                StartPoint = new RelativePoint(0, 0, RelativeUnit.Relative),
-                EndPoint = new RelativePoint(1, 0, RelativeUnit.Relative),
-            };
-            foreach (var stop in ramp.Stops)
-                brush.GradientStops.Add(new Avalonia.Media.GradientStop(Color.Parse(stop.Color), stop.Position));
-
-            return brush;
-        }
-
-        public object? ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture) =>
-            BindingOperations.DoNothing;
+        return brush;
     }
+
+    public object? ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture) =>
+        BindingOperations.DoNothing;
 }

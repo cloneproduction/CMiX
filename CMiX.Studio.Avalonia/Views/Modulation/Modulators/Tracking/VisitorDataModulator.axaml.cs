@@ -3,13 +3,12 @@
 
 using Avalonia.Controls;
 
-namespace CMiX.Studio.Avalonia.Views
+namespace CMiX.Studio.Avalonia.Views;
+
+public partial class VisitorDataModulator : UserControl
 {
-    public partial class VisitorDataModulator : UserControl
+    public VisitorDataModulator()
     {
-        public VisitorDataModulator()
-        {
-            InitializeComponent();
-        }
+        InitializeComponent();
     }
 }

@@ -4,24 +4,23 @@
 using CMiX.Core.Factories;
 using CMiX.Core.Modulation;
 
-namespace CMiX.Core.Texturing.Filters
+namespace CMiX.Core.Texturing.Filters;
+
+[FilterCategory(FilterCategory.Blur)]
+public class KuwaharaSquare : TextureFilterBase
 {
-    [FilterCategory(FilterCategory.Blur)]
-    public class KuwaharaSquare : TextureFilterBase
+    public KuwaharaSquare(PartFactory parts) : base(parts)
     {
-        public KuwaharaSquare(PartFactory parts) : base(parts)
-        {
-            Radius = parts.Modulatable<float>().Labeled(nameof(Radius));
-            Samples = parts.Modulatable<int>().Labeled(nameof(Samples));
-            Mip = parts.Modulatable<float>().Labeled(nameof(Mip));
+        Radius = parts.Modulatable<float>().Labeled(nameof(Radius));
+        Samples = parts.Modulatable<int>().Labeled(nameof(Samples));
+        Mip = parts.Modulatable<float>().Labeled(nameof(Mip));
 
-            // The order of the shader pins.
-            Bindables = [Radius, Mip];
-            BindableIntegers = [Samples];
-        }
-
-        public ModulatableValue<float> Radius { get; }
-        public ModulatableValue<int> Samples { get; set; }
-        public ModulatableValue<float> Mip { get; }
+        // The order of the shader pins.
+        Bindables = [Radius, Mip];
+        BindableIntegers = [Samples];
     }
+
+    public ModulatableValue<float> Radius { get; }
+    public ModulatableValue<int> Samples { get; set; }
+    public ModulatableValue<float> Mip { get; }
 }

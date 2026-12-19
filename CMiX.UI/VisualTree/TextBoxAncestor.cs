@@ -5,24 +5,23 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.VisualTree;
 
-namespace CMiX.UI.VisualTree
+namespace CMiX.UI.VisualTree;
+
+// Finds a TextBox between a source and a stop visual that holds it.
+public static class TextBoxAncestor
 {
-    // Finds a TextBox between a source and a stop visual that holds it.
-    public static class TextBoxAncestor
+    // True when the stop visual holds the source and a TextBox below the stop visual holds the source too.
+    public static bool IsInside(Visual source, Visual stop)
     {
-        // True when the stop visual holds the source and a TextBox below the stop visual holds the source too.
-        public static bool IsInside(Visual source, Visual stop)
-        {
-            if (!VisualContainment.Contains(stop, source))
-                return false;
-
-            for (var part = source; part is not null && part != stop; part = part.GetVisualParent())
-            {
-                if (part is TextBox)
-                    return true;
-            }
-
+        if (!VisualContainment.Contains(stop, source))
             return false;
+
+        for (var part = source; part is not null && part != stop; part = part.GetVisualParent())
+        {
+            if (part is TextBox)
+                return true;
         }
+
+        return false;
     }
 }

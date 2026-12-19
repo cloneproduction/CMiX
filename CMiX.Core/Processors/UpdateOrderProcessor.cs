@@ -10,55 +10,54 @@ using CMiX.Core.Rendering.Cameras;
 using CMiX.Core.Rendering.Lights;
 using CMiX.Core.Texturing.Sources;
 
-namespace CMiX.Core.Processors
+namespace CMiX.Core.Processors;
+
+// Keeps the ids of the prefabs that must update, in the order of the update.
+// A control that is no prefab is not in the list. A hidden prefab is not in the list. OrderedIds is a new array after each change, so another thread can read it without a lock.
+public class UpdateOrderProcessor
 {
-    // Keeps the ids of the prefabs that must update, in the order of the update.
-    // A control that is no prefab is not in the list. A hidden prefab is not in the list. OrderedIds is a new array after each change, so another thread can read it without a lock.
-    public class UpdateOrderProcessor
+    // The first row updates first. The kinds in one row have no order between them.
+    // The modulators update before the modifiers, so a modifier reads the value of the same frame.
+    private static readonly Type[][] UpdateOrder =
+    [
+        [typeof(IModulator)],
+        [typeof(IModifier)],
+        [typeof(ITextureSource)],
+        [typeof(IModelEntity), typeof(LightEntity), typeof(Camera)],
+        [typeof(Layer)],
+        [typeof(Composition)],
+        [typeof(Project)],
+    ];
+
+    private readonly ControlRepository repository;
+    private readonly VisibilityProcessor visibility;
+
+    public UpdateOrderProcessor(ControlRepository repository, VisibilityProcessor visibility)
     {
-        // The first row updates first. The kinds in one row have no order between them.
-        // The modulators update before the modifiers, so a modifier reads the value of the same frame.
-        private static readonly Type[][] UpdateOrder =
-        [
-            [typeof(IModulator)],
-            [typeof(IModifier)],
-            [typeof(ITextureSource)],
-            [typeof(IModelEntity), typeof(LightEntity), typeof(Camera)],
-            [typeof(Layer)],
-            [typeof(Composition)],
-            [typeof(Project)],
-        ];
+        this.repository = repository;
+        this.visibility = visibility;
 
-        private readonly ControlRepository repository;
-        private readonly VisibilityProcessor visibility;
-
-        public UpdateOrderProcessor(ControlRepository repository, VisibilityProcessor visibility)
-        {
-            this.repository = repository;
-            this.visibility = visibility;
-
-            visibility.Changed += Refresh;
-            Refresh();
-        }
-
-        public IReadOnlyList<Guid> OrderedIds { get; private set; } = [];
-
-        // The last row is tested first, so a control that fits two rows gets the later one. A control of no known kind updates first.
-        private static int Position(IControl control)
-        {
-            for (var row = UpdateOrder.Length - 1; row >= 0; row--)
-                if (UpdateOrder[row].Any(type => type.IsInstanceOfType(control)))
-                    return row;
-
-            return -1;
-        }
-
-        private void Refresh() =>
-            OrderedIds = repository.Controls
-                .OfType<IPrefab>()
-                .Where(prefab => !visibility.IsHidden(prefab.ID))
-                .OrderBy(Position)
-                .Select(prefab => prefab.ID)
-                .ToArray();
+        visibility.Changed += Refresh;
+        Refresh();
     }
+
+    public IReadOnlyList<Guid> OrderedIds { get; private set; } = [];
+
+    // The last row is tested first, so a control that fits two rows gets the later one. A control of no known kind updates first.
+    private static int Position(IControl control)
+    {
+        for (var row = UpdateOrder.Length - 1; row >= 0; row--)
+            if (UpdateOrder[row].Any(type => type.IsInstanceOfType(control)))
+                return row;
+
+        return -1;
+    }
+
+    private void Refresh() =>
+        OrderedIds = repository.Controls
+            .OfType<IPrefab>()
+            .Where(prefab => !visibility.IsHidden(prefab.ID))
+            .OrderBy(Position)
+            .Select(prefab => prefab.ID)
+            .ToArray();
 }

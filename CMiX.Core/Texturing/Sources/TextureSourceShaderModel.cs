@@ -3,12 +3,11 @@
 
 using CMiX.Core.Prefabs.Managers;
 
-namespace CMiX.Core.Texturing.Sources
+namespace CMiX.Core.Texturing.Sources;
+
+// The members that every shader source model holds. A source model with another default size sets it in its constructor.
+public abstract record TextureSourceShaderModel : TextureShaderModel
 {
-    // The members that every shader source model holds. A source model with another default size sets it in its constructor.
-    public abstract record TextureSourceShaderModel : TextureShaderModel
-    {
-        public PrefabManagerModel TextureModifierManager { get; set; } = new();
-        public TextureResolutionModel TextureResolution { get; set; } = new();
-    }
+    public PrefabManagerModel TextureModifierManager { get; set; } = new();
+    public TextureResolutionModel TextureResolution { get; set; } = new();
 }

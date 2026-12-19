@@ -1,13 +1,12 @@
 // SPDX-FileCopyrightText: 2017-2026 CloneProduction Shanghai Company Limited and CMiX contributors
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
-namespace CMiX.Studio.Avalonia.Views.Tree
+namespace CMiX.Studio.Avalonia.Views.Tree;
+
+public enum TreeHintMode
 {
-    public enum TreeHintMode
-    {
-        Idle,
-        Search,
-        Filter,
-        Grab
-    }
+    Idle,
+    Search,
+    Filter,
+    Grab
 }

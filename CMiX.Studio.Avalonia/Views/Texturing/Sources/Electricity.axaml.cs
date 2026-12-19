@@ -3,13 +3,12 @@
 
 using CMiX.Studio.Avalonia.Views.Texturing;
 
-namespace CMiX.Studio.Avalonia.Views
+namespace CMiX.Studio.Avalonia.Views;
+
+public partial class Electricity : PanelSource
 {
-    public partial class Electricity : PanelSource
+    public Electricity()
     {
-        public Electricity()
-        {
-            InitializeComponent();
-        }
+        InitializeComponent();
     }
 }

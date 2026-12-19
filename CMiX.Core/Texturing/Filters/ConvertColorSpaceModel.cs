@@ -8,12 +8,11 @@ using CMiX.Core.Prefabs.Managers;
 using CMiX.Core.Transformation;
 using CMiX.Shaders;
 
-namespace CMiX.Core.Texturing.Filters
+namespace CMiX.Core.Texturing.Filters;
+
+public record ConvertColorSpaceModel : TextureFilterModel
 {
-    public record ConvertColorSpaceModel : TextureFilterModel
-    {
-        public GenericValueModel<ConvertColorSpaceMode> Mode { get; set; } = new(ConvertColorSpaceMode.Decode);
-        public GenericValueModel<TransferCurve> Curve { get; set; } = new(TransferCurve.Gamma);
-        public ModulatableValueModel<float> Gamma { get; set; } = ModulatableValueModel<float>.Of(2.2f);
-    }
+    public GenericValueModel<ConvertColorSpaceMode> Mode { get; set; } = new(ConvertColorSpaceMode.Decode);
+    public GenericValueModel<TransferCurve> Curve { get; set; } = new(TransferCurve.Gamma);
+    public ModulatableValueModel<float> Gamma { get; set; } = ModulatableValueModel<float>.Of(2.2f);
 }

@@ -5,27 +5,26 @@ using Avalonia;
 using CMiX.UI.Drag;
 using Xunit;
 
-namespace CMiX.UI.Tests.Drag
+namespace CMiX.UI.Tests.Drag;
+
+public class DragStartRulesTests
 {
-    public class DragStartRulesTests
+    [Fact]
+    public void IsDrag_MoveUnderDistance_IsNoDrag()
     {
-        [Fact]
-        public void IsDrag_MoveUnderDistance_IsNoDrag()
-        {
-            Assert.False(DragStartRules.IsDrag(new Point(10, 10), new Point(10 + DragStartRules.Distance - 0.5, 10)));
-        }
+        Assert.False(DragStartRules.IsDrag(new Point(10, 10), new Point(10 + DragStartRules.Distance - 0.5, 10)));
+    }
 
-        [Fact]
-        public void IsDrag_MoveOfDistance_IsADrag()
-        {
-            Assert.True(DragStartRules.IsDrag(new Point(10, 10), new Point(10, 10 + DragStartRules.Distance)));
-        }
+    [Fact]
+    public void IsDrag_MoveOfDistance_IsADrag()
+    {
+        Assert.True(DragStartRules.IsDrag(new Point(10, 10), new Point(10, 10 + DragStartRules.Distance)));
+    }
 
-        [Fact]
-        public void IsDrag_DiagonalMove_UsesTheEuclideanLength()
-        {
-            Assert.False(DragStartRules.IsDrag(new Point(0, 0), new Point(2.5, 2.5)));
-            Assert.True(DragStartRules.IsDrag(new Point(0, 0), new Point(3, 3)));
-        }
+    [Fact]
+    public void IsDrag_DiagonalMove_UsesTheEuclideanLength()
+    {
+        Assert.False(DragStartRules.IsDrag(new Point(0, 0), new Point(2.5, 2.5)));
+        Assert.True(DragStartRules.IsDrag(new Point(0, 0), new Point(3, 3)));
     }
 }

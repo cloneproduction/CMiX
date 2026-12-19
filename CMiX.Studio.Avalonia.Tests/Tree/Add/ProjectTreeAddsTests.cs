@@ -19,117 +19,116 @@ using Entity = CMiX.Core.Entities.Entity;
 using Layer = CMiX.Core.Compositing.Layer;
 using Project = CMiX.Core.Compositing.Project;
 
-namespace CMiX.Studio.Avalonia.Tests.Tree.Add
+namespace CMiX.Studio.Avalonia.Tests.Tree.Add;
+
+// ProjectTree.GetAddGroups feeds the Add panel of the menu of an entry, of the menu of the space and of the toolbar.
+public class ProjectTreeAddsTests : IDisposable
 {
-    // ProjectTree.GetAddGroups feeds the Add panel of the menu of an entry, of the menu of the space and of the toolbar.
-    public class ProjectTreeAddsTests : IDisposable
+    private readonly List<Window> windows = [];
+
+    public void Dispose()
     {
-        private readonly List<Window> windows = [];
-
-        public void Dispose()
+        foreach (var window in windows)
         {
-            foreach (var window in windows)
-            {
-                if (window.GetVisualDescendants().OfType<PanelProjectTree>().FirstOrDefault() is { } view)
-                    view.MenuAddPanel.Close();
+            if (window.GetVisualDescendants().OfType<PanelProjectTree>().FirstOrDefault() is { } view)
+                view.MenuAddPanel.Close();
 
-                foreach (var control in window.GetVisualDescendants().OfType<Control>())
-                    control.ContextMenu?.Close();
+            foreach (var control in window.GetVisualDescendants().OfType<Control>())
+                control.ContextMenu?.Close();
 
-                window.Close();
-            }
+            window.Close();
         }
+    }
 
-        private sealed class Scene
-        {
-            public Window Window { get; init; } = null!;
-            public PanelProjectTree View { get; init; } = null!;
-            public ProjectTree Tree { get; init; } = null!;
-            public Project Project { get; init; } = null!;
-            public Composition A { get; init; } = null!;
+    private sealed class Scene
+    {
+        public Window Window { get; init; } = null!;
+        public PanelProjectTree View { get; init; } = null!;
+        public ProjectTree Tree { get; init; } = null!;
+        public Project Project { get; init; } = null!;
+        public Composition A { get; init; } = null!;
 
-            public Button AddButton => View.GetVisualDescendants().OfType<Button>().First(button => button.Name == "addButton");
-            public PanelAdd Panel => View.MenuAddPanel;
-            public TreeNode LayerNode => Tree.CompositionNodes()[0].Children[0].Children[0];
+        public Button AddButton => View.GetVisualDescendants().OfType<Button>().First(button => button.Name == "addButton");
+        public PanelAdd Panel => View.MenuAddPanel;
+        public TreeNode LayerNode => Tree.CompositionNodes()[0].Children[0].Children[0];
 
-            public EntryTree EntryOf(TreeNode node) => View.Entries.EntryOf(node)!;
+        public EntryTree EntryOf(TreeNode node) => View.Entries.EntryOf(node)!;
 
-            public void Click(Control control) => Window.Click(control);
-        }
+        public void Click(Control control) => Window.Click(control);
+    }
 
-        // One composition with one layer, and one entity in the layer.
-        private Scene Show()
-        {
-            var provider = TestServiceProviderFactory.Create();
-            var project = provider.GetRequiredService<Project>();
-            project.CompositionManager.AddItem(typeof(Composition));
-            var a = (Composition)project.CompositionManager.ManagerData.Items[0];
-            a.LayerManager.AddItem(typeof(Layer));
-            ((Layer)a.LayerManager.ManagerData.Items[0]).ModelEntityManager.AddItem(typeof(Entity));
+    // One composition with one layer, and one entity in the layer.
+    private Scene Show()
+    {
+        var provider = TestServiceProviderFactory.Create();
+        var project = provider.GetRequiredService<Project>();
+        project.CompositionManager.AddItem(typeof(Composition));
+        var a = (Composition)project.CompositionManager.ManagerData.Items[0];
+        a.LayerManager.AddItem(typeof(Layer));
+        ((Layer)a.LayerManager.ManagerData.Items[0]).ModelEntityManager.AddItem(typeof(Entity));
 
-            var tree = TreeFixtures.CreateTree(provider);
-            var (window, view) = TreeTestScreen.Show(tree, 400, 900);
-            windows.Add(window);
-            return new Scene { Window = window, View = view, Tree = tree, Project = project, A = a };
-        }
+        var tree = TreeFixtures.CreateTree(provider);
+        var (window, view) = TreeTestScreen.Show(tree, 400, 900);
+        windows.Add(window);
+        return new Scene { Window = window, View = view, Tree = tree, Project = project, A = a };
+    }
 
-        private static List<string> Flat(IEnumerable<MenuItem> entries) =>
-            entries.SelectMany(entry => Equals(entry.Header, "Add") ? entry.Items.OfType<MenuItem>() : [entry])
-                .Select(entry => entry.Header?.ToString() ?? string.Empty)
-                .ToList();
+    private static List<string> Flat(IEnumerable<MenuItem> entries) =>
+        entries.SelectMany(entry => Equals(entry.Header, "Add") ? entry.Items.OfType<MenuItem>() : [entry])
+            .Select(entry => entry.Header?.ToString() ?? string.Empty)
+            .ToList();
 
-        [AvaloniaFact]
-        public void GetAddGroups_ALayerEntry_ListsTheSameGroupsInTheEntryMenuAndTheToolbar()
-        {
-            var screen = Show();
-            var node = screen.LayerNode;
-            var model = screen.Tree.GetAddGroups(node).Single(group => group.Header == "Content").Items.Where(add => add.Enabled).Select(add => add.Header).ToList();
+    [AvaloniaFact]
+    public void GetAddGroups_ALayerEntry_ListsTheSameGroupsInTheEntryMenuAndTheToolbar()
+    {
+        var screen = Show();
+        var node = screen.LayerNode;
+        var model = screen.Tree.GetAddGroups(node).Single(group => group.Header == "Content").Items.Where(add => add.Enabled).Select(add => add.Header).ToList();
 
-            // The Add entry of the menu of the entry opens a panel with the groups of the entry.
-            var entry = screen.EntryOf(node);
-            entry.RaiseEvent(new ContextRequestedEventArgs { Source = entry });
-            Dispatcher.UIThread.RunJobs();
-            var menu = screen.View.Menu!;
-            menu.Items.OfType<MenuItem>().Single(item => Equals(item.Header, "Add")).RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));
-            Dispatcher.UIThread.RunJobs();
-            var entryGroups = screen.View.MenuAddPanel.List.Groups!.Where(group => group.HasEnabledItems).Select(group => group.Header).ToList();
-            menu.Close();
+        // The Add entry of the menu of the entry opens a panel with the groups of the entry.
+        var entry = screen.EntryOf(node);
+        entry.RaiseEvent(new ContextRequestedEventArgs { Source = entry });
+        Dispatcher.UIThread.RunJobs();
+        var menu = screen.View.Menu!;
+        menu.Items.OfType<MenuItem>().Single(item => Equals(item.Header, "Add")).RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));
+        Dispatcher.UIThread.RunJobs();
+        var entryGroups = screen.View.MenuAddPanel.List.Groups!.Where(group => group.HasEnabledItems).Select(group => group.Header).ToList();
+        menu.Close();
 
-            // The panel of the toolbar: the same groups, then the project.
-            screen.Tree.SelectedNode = node;
-            screen.Click(screen.AddButton);
-            var groups = screen.Panel.List.Groups!.Where(group => group.HasEnabledItems).ToList();
+        // The panel of the toolbar: the same groups, then the project.
+        screen.Tree.SelectedNode = node;
+        screen.Click(screen.AddButton);
+        var groups = screen.Panel.List.Groups!.Where(group => group.HasEnabledItems).ToList();
 
-            Assert.NotEmpty(model);
-            Assert.Equal(new[] { "Composable", "Content", "Filter", "Modifier" }, entryGroups);
-            Assert.Equal(entryGroups, groups.Select(group => group.Header));
-            Assert.Equal(model, groups.Single(group => group.Header == "Content").Items.Where(item => item.IsEnabled).Select(item => item.Text));
-        }
+        Assert.NotEmpty(model);
+        Assert.Equal(new[] { "Composable", "Content", "Filter", "Modifier" }, entryGroups);
+        Assert.Equal(entryGroups, groups.Select(group => group.Header));
+        Assert.Equal(model, groups.Single(group => group.Header == "Content").Items.Where(item => item.IsEnabled).Select(item => item.Text));
+    }
 
-        [AvaloniaFact]
-        public void GetAddGroups_NoNode_EnablesOnlyTheComposition()
-        {
-            var screen = Show();
+    [AvaloniaFact]
+    public void GetAddGroups_NoNode_EnablesOnlyTheComposition()
+    {
+        var screen = Show();
 
-            screen.View.Scroller.RaiseEvent(new ContextRequestedEventArgs { Source = screen.View.Scroller });
-            Dispatcher.UIThread.RunJobs();
+        screen.View.Scroller.RaiseEvent(new ContextRequestedEventArgs { Source = screen.View.Scroller });
+        Dispatcher.UIThread.RunJobs();
 
-            // The menu of the space has the Add entry, which opens the panel of the project. Nothing is added by the menu itself.
-            Assert.Equal(["Add"], screen.View.Menu!.Items.OfType<MenuItem>().Take(1).Select(item => item.Header?.ToString()));
-            var entries = screen.Tree.GetAddGroups(null).SelectMany(group => group.Items).Where(item => item.Enabled).Select(item => item.Header);
-            Assert.Equal(["Composition"], entries);
-        }
+        // The menu of the space has the Add entry, which opens the panel of the project. Nothing is added by the menu itself.
+        Assert.Equal(["Add"], screen.View.Menu!.Items.OfType<MenuItem>().Take(1).Select(item => item.Header?.ToString()));
+        var entries = screen.Tree.GetAddGroups(null).SelectMany(group => group.Items).Where(item => item.Enabled).Select(item => item.Header);
+        Assert.Equal(["Composition"], entries);
+    }
 
-        [AvaloniaFact]
-        public void AddButton_NothingSelected_OpensThePanelAndAddsNothingAtOnce()
-        {
-            var screen = Show();
-            screen.Tree.SelectedNode = null;
+    [AvaloniaFact]
+    public void AddButton_NothingSelected_OpensThePanelAndAddsNothingAtOnce()
+    {
+        var screen = Show();
+        screen.Tree.SelectedNode = null;
 
-            screen.Click(screen.AddButton);
+        screen.Click(screen.AddButton);
 
-            Assert.Equal(1, screen.Project.CompositionManager.ManagerData.Items.Count);
-            Assert.True(screen.Panel.IsOpen);
-        }
+        Assert.Equal(1, screen.Project.CompositionManager.ManagerData.Items.Count);
+        Assert.True(screen.Panel.IsOpen);
     }
 }

@@ -6,74 +6,73 @@ using System.Threading;
 using Avalonia.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
 
-namespace CMiX.Studio.Avalonia.Notices
+namespace CMiX.Studio.Avalonia.Notices;
+
+// Keeps the latest notice of the session. A caller on any thread can add; the add runs on the UI thread.
+public sealed partial class NoticeLog : ObservableObject
 {
-    // Keeps the latest notice of the session. A caller on any thread can add; the add runs on the UI thread.
-    public sealed partial class NoticeLog : ObservableObject
+    public static readonly TimeSpan LatestDuration = TimeSpan.FromSeconds(5);
+
+    private readonly TimeProvider time;
+    private ITimer? latestTimer;
+    private int latestVersion;
+
+    // The notice that the footer shows. An Info or a Warning goes away after LatestDuration. An Error stays until the next notice.
+    [ObservableProperty]
+    private Notice? latest;
+
+    public NoticeLog(TimeProvider time)
     {
-        public static readonly TimeSpan LatestDuration = TimeSpan.FromSeconds(5);
+        this.time = time;
+    }
 
-        private readonly TimeProvider time;
-        private ITimer? latestTimer;
-        private int latestVersion;
+    public void Info(string text) => Add(NoticeLevel.Info, text);
 
-        // The notice that the footer shows. An Info or a Warning goes away after LatestDuration. An Error stays until the next notice.
-        [ObservableProperty]
-        private Notice? latest;
+    public void Warning(string text) => Add(NoticeLevel.Warning, text);
 
-        public NoticeLog(TimeProvider time)
-        {
-            this.time = time;
-        }
+    public void Error(string text) => Add(NoticeLevel.Error, text);
 
-        public void Info(string text) => Add(NoticeLevel.Info, text);
+    private void Add(NoticeLevel level, string text) => RunOnUiThread(() => AddOnUiThread(level, text));
 
-        public void Warning(string text) => Add(NoticeLevel.Warning, text);
+    private void AddOnUiThread(NoticeLevel level, string text)
+    {
+        if (Latest is { } last && last.Level == level && last.Text == text)
+            last.Count++;
+        else
+            Latest = new Notice(level, text);
 
-        public void Error(string text) => Add(NoticeLevel.Error, text);
+        StopLatestTimer();
+        if (level != NoticeLevel.Error)
+            StartLatestTimer();
+    }
 
-        private void Add(NoticeLevel level, string text) => RunOnUiThread(() => AddOnUiThread(level, text));
+    private void StartLatestTimer()
+    {
+        var version = ++latestVersion;
+        latestTimer = time.CreateTimer(_ => RunOnUiThread(() => EndLatest(version)), null, LatestDuration, Timeout.InfiniteTimeSpan);
+    }
 
-        private void AddOnUiThread(NoticeLevel level, string text)
-        {
-            if (Latest is { } last && last.Level == level && last.Text == text)
-                last.Count++;
-            else
-                Latest = new Notice(level, text);
+    private void StopLatestTimer()
+    {
+        latestVersion++;
+        latestTimer?.Dispose();
+        latestTimer = null;
+    }
 
-            StopLatestTimer();
-            if (level != NoticeLevel.Error)
-                StartLatestTimer();
-        }
+    private void EndLatest(int version)
+    {
+        if (version != latestVersion)
+            return;
 
-        private void StartLatestTimer()
-        {
-            var version = ++latestVersion;
-            latestTimer = time.CreateTimer(_ => RunOnUiThread(() => EndLatest(version)), null, LatestDuration, Timeout.InfiniteTimeSpan);
-        }
+        StopLatestTimer();
+        Latest = null;
+    }
 
-        private void StopLatestTimer()
-        {
-            latestVersion++;
-            latestTimer?.Dispose();
-            latestTimer = null;
-        }
-
-        private void EndLatest(int version)
-        {
-            if (version != latestVersion)
-                return;
-
-            StopLatestTimer();
-            Latest = null;
-        }
-
-        private static void RunOnUiThread(Action action)
-        {
-            if (Dispatcher.UIThread.CheckAccess())
-                action();
-            else
-                Dispatcher.UIThread.Post(action);
-        }
+    private static void RunOnUiThread(Action action)
+    {
+        if (Dispatcher.UIThread.CheckAccess())
+            action();
+        else
+            Dispatcher.UIThread.Post(action);
     }
 }

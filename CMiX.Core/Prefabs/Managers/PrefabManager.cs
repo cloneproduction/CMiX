@@ -13,399 +13,398 @@ using CMiX.Core.Undo;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 
-namespace CMiX.Core.Prefabs.Managers
+namespace CMiX.Core.Prefabs.Managers;
+
+public partial class PrefabManager : ReceivableControl, IControl, IDisposable
 {
-    public partial class PrefabManager : ReceivableControl, IControl, IDisposable
+    public PrefabManager(CollectionManager collection,
+                         ControlFactory controlFactory,
+                         ListMessageApplier messageHandler,
+                         ItemListFactory listFor,
+                         ControlRegistry registry,
+                         GenericValue<bool> hidden,
+                         UndoManager undoManager,
+                         FactoryPresets factoryPresets,
+                         ChangeOrigins origins,
+                         TransactionManager transactions)
     {
-        public PrefabManager(CollectionManager collection,
-                             ControlFactory controlFactory,
-                             ListMessageApplier messageHandler,
-                             ItemListFactory listFor,
-                             ControlRegistry registry,
-                             GenericValue<bool> hidden,
-                             UndoManager undoManager,
-                             FactoryPresets factoryPresets,
-                             ChangeOrigins origins,
-                             TransactionManager transactions)
+        ControlRepository = collection.ControlRepository;
+        UndoManager = undoManager;
+        Transactions = transactions;
+        Registry = registry;
+        registry.Register(this);
+
+        _lastManagerId = collection.ManagerData.ID;
+        Registry.Rekey(this, Guid.Empty, _lastManagerId);
+
+        Collection = collection;
+        _controlFactory = controlFactory;
+        _factoryPresets = factoryPresets;
+        _origins = origins;
+        Hidden = hidden;
+        collection.Hidden = hidden;
+        UpdateHiddenId();
+        collection.ManagerData.IdChanged += OnManagerIdChanged;
+        _messageHandler = messageHandler;
+        _listFor = listFor;
+        _list = listFor(collection);
+        Collection.ManagerData.PropertyChanged += (s, e) =>
         {
-            ControlRepository = collection.ControlRepository;
-            UndoManager = undoManager;
-            Transactions = transactions;
-            Registry = registry;
-            registry.Register(this);
+            if (e.PropertyName == nameof(ManagerData.SelectedItem))
+                OnPropertyChanged(nameof(SelectedItem));
+        };
 
-            _lastManagerId = collection.ManagerData.ID;
-            Registry.Rekey(this, Guid.Empty, _lastManagerId);
+        AddItemCommand = new RelayCommand<Type>(AddItem);
+        AddExistingItemCommand = new RelayCommand<IControl>(AddExistingItem);
+        RemoveItemCommand = new RelayCommand<IControl>(RemoveItem);
+        DuplicateItemCommand = new RelayCommand<IControl>(item => DuplicateItem(item));
+        ClearSelectionCommand = new RelayCommand(ClearSelection);
+        ResetItemCommand = new RelayCommand<IControl>(ResetItem);
+        MoveItemUpCommand = new RelayCommand<IControl>(MoveItemUp);
+        MoveItemDownCommand = new RelayCommand<IControl>(MoveItemDown);
+        RemoveEverywhereCommand = new RelayCommand<IControl>(RemoveEverywhere);
+    }
 
-            Collection = collection;
-            _controlFactory = controlFactory;
-            _factoryPresets = factoryPresets;
-            _origins = origins;
-            Hidden = hidden;
-            collection.Hidden = hidden;
-            UpdateHiddenId();
-            collection.ManagerData.IdChanged += OnManagerIdChanged;
-            _messageHandler = messageHandler;
-            _listFor = listFor;
-            _list = listFor(collection);
-            Collection.ManagerData.PropertyChanged += (s, e) =>
-            {
-                if (e.PropertyName == nameof(ManagerData.SelectedItem))
-                    OnPropertyChanged(nameof(SelectedItem));
-            };
+    private readonly ControlFactory _controlFactory;
+    private readonly FactoryPresets _factoryPresets;
+    private readonly ChangeOrigins _origins;
+    private readonly ListMessageApplier _messageHandler;
+    private readonly ItemListFactory _listFor;
+    private readonly IItemList _list;
 
-            AddItemCommand = new RelayCommand<Type>(AddItem);
-            AddExistingItemCommand = new RelayCommand<IControl>(AddExistingItem);
-            RemoveItemCommand = new RelayCommand<IControl>(RemoveItem);
-            DuplicateItemCommand = new RelayCommand<IControl>(item => DuplicateItem(item));
-            ClearSelectionCommand = new RelayCommand(ClearSelection);
-            ResetItemCommand = new RelayCommand<IControl>(ResetItem);
-            MoveItemUpCommand = new RelayCommand<IControl>(MoveItemUp);
-            MoveItemDownCommand = new RelayCommand<IControl>(MoveItemDown);
-            RemoveEverywhereCommand = new RelayCommand<IControl>(RemoveEverywhere);
-        }
+    public ControlRepository ControlRepository { get; }
+    public UndoManager UndoManager { get; }
+    public TransactionManager Transactions { get; }
+    protected ControlRegistry Registry { get; }
+    // The manager has the ID of its list.
+    public Guid ID
+    {
+        get => ManagerData.ID;
+        set => ManagerData.ID = value;
+    }
 
-        private readonly ControlFactory _controlFactory;
-        private readonly FactoryPresets _factoryPresets;
-        private readonly ChangeOrigins _origins;
-        private readonly ListMessageApplier _messageHandler;
-        private readonly ItemListFactory _listFor;
-        private readonly IItemList _list;
+    public CollectionManager Collection { get; set; }
 
-        public ControlRepository ControlRepository { get; }
-        public UndoManager UndoManager { get; }
-        public TransactionManager Transactions { get; }
-        protected ControlRegistry Registry { get; }
-        // The manager has the ID of its list.
-        public Guid ID
+    [ObservableProperty]
+    private bool isExpanded = true;
+
+    public ManagerData ManagerData => Collection.ManagerData;
+
+    // True when the whole list is hidden: nothing of it is drawn, and the items keep their own visibility (see VisibleItemsProcessor).
+    public GenericValue<bool> Hidden { get; }
+
+    // The ID of the hide value comes from the ID of the list, so every peer and every fresh project has the same one.
+    private void UpdateHiddenId() => Hidden.ID = DerivedId.Of(ManagerData.ID, nameof(PrefabManagerModel.Hidden));
+
+    private Guid _lastManagerId;
+
+    // The manager answers to the id of its list, so the registry key follows that id.
+    private void OnManagerIdChanged()
+    {
+        Registry.Rekey(this, _lastManagerId, ManagerData.ID);
+        _lastManagerId = ManagerData.ID;
+        UpdateHiddenId();
+    }
+
+    public ICommand AddItemCommand { get; }
+    public ICommand AddExistingItemCommand { get; }
+    public ICommand RemoveItemCommand { get; }
+    public ICommand DuplicateItemCommand { get; }
+    public ICommand ClearSelectionCommand { get; }
+    public ICommand ResetItemCommand { get; }
+    public ICommand MoveItemUpCommand { get; }
+    public ICommand MoveItemDownCommand { get; }
+    public ICommand RemoveEverywhereCommand { get; }
+
+    public IControl SelectedItem
+    {
+        get => ManagerData.SelectedItem;
+        set
         {
-            get => ManagerData.ID;
-            set => ManagerData.ID = value;
-        }
-
-        public CollectionManager Collection { get; set; }
-
-        [ObservableProperty]
-        private bool isExpanded = true;
-
-        public ManagerData ManagerData => Collection.ManagerData;
-
-        // True when the whole list is hidden: nothing of it is drawn, and the items keep their own visibility (see VisibleItemsProcessor).
-        public GenericValue<bool> Hidden { get; }
-
-        // The ID of the hide value comes from the ID of the list, so every peer and every fresh project has the same one.
-        private void UpdateHiddenId() => Hidden.ID = DerivedId.Of(ManagerData.ID, nameof(PrefabManagerModel.Hidden));
-
-        private Guid _lastManagerId;
-
-        // The manager answers to the id of its list, so the registry key follows that id.
-        private void OnManagerIdChanged()
-        {
-            Registry.Rekey(this, _lastManagerId, ManagerData.ID);
-            _lastManagerId = ManagerData.ID;
-            UpdateHiddenId();
-        }
-
-        public ICommand AddItemCommand { get; }
-        public ICommand AddExistingItemCommand { get; }
-        public ICommand RemoveItemCommand { get; }
-        public ICommand DuplicateItemCommand { get; }
-        public ICommand ClearSelectionCommand { get; }
-        public ICommand ResetItemCommand { get; }
-        public ICommand MoveItemUpCommand { get; }
-        public ICommand MoveItemDownCommand { get; }
-        public ICommand RemoveEverywhereCommand { get; }
-
-        public IControl SelectedItem
-        {
-            get => ManagerData.SelectedItem;
-            set
-            {
-                if (ReferenceEquals(value, ManagerData.SelectedItem))
-                    return;
-                if (value is null) { ManagerData.ClearSelection(); return; }
-                EnsureItemInCollection(value);
-                if (Collection.ManagerData.Items.Contains(value))
-                    SelectAt(Collection.ManagerData.Items.IndexOf(value));
-            }
-        }
-
-        // The owner of the manager can refuse an existing control, for example a texture that would loop back to it.
-        public Func<IControl, bool> CanAddExistingItem { get; set; }
-
-        private void EnsureItemInCollection(IControl control)
-        {
-            if (Collection.ManagerData.Items.Contains(control))
+            if (ReferenceEquals(value, ManagerData.SelectedItem))
                 return;
-            if (CanAddExistingItem?.Invoke(control) == false)
-                return;
+            if (value is null) { ManagerData.ClearSelection(); return; }
+            EnsureItemInCollection(value);
+            if (Collection.ManagerData.Items.Contains(value))
+                SelectAt(Collection.ManagerData.Items.IndexOf(value));
+        }
+    }
 
-            Run(new AddItemUndoCommand(_list, control, ManagerData.Items.Count));
+    // The owner of the manager can refuse an existing control, for example a texture that would loop back to it.
+    public Func<IControl, bool> CanAddExistingItem { get; set; }
+
+    private void EnsureItemInCollection(IControl control)
+    {
+        if (Collection.ManagerData.Items.Contains(control))
+            return;
+        if (CanAddExistingItem?.Invoke(control) == false)
+            return;
+
+        Run(new AddItemUndoCommand(_list, control, ManagerData.Items.Count));
+    }
+
+    public void ClearItems() => _list.ClearItems();
+
+    public void AddItem(Type type)
+    {
+        var item = _controlFactory.Create(type);
+        if (item is null)
+            return;
+        Run(new AddItemUndoCommand(_list, item, ManagerData.Items.Count));
+    }
+
+    public void AddItemFromModel(IControlModel model) => _list.AddItemFromModel(model);
+
+    // Adds a deep copy right after the source, with new ids and the next free name, as one undo step.
+    // The copy shares the textures of the source (see CopyOf).
+    // A source that is not in this list gives a copy at the end of the list.
+    public IControl DuplicateItem(IControl source)
+    {
+        if (source is null || UndoManager.IsApplying)
+            return null;
+
+        var index = ManagerData.Items.IndexOf(source);
+        var insertAt = index < 0 ? ManagerData.Items.Count : index + 1;
+
+        var factory = _controlFactory;
+        var copy = factory.Create(CopyOf(source));
+        if (copy is IPrefab prefab)
+        {
+            // The rename is part of the copy: it sends no message and leaves no undo step of its own.
+            var name = prefab.Name;
+            var newName = factory.UniqueName(name.Value);
+            using (_origins.Enter(ChangeOrigin.Load))
+                name.Value = newName;
         }
 
-        public void ClearItems() => _list.ClearItems();
+        Run(new AddItemUndoCommand(_list, copy, insertAt));
+        return copy;
+    }
 
-        public void AddItem(Type type)
+    // A composition is a new scene, so it gets its own textures.
+    private IControlModel CopyOf(IControl source)
+    {
+        if (source is Composition)
+            return ControlCloner.CloneWithNewGuids(source.ToModel());
+
+        var textures = ControlRepository.Textures.Where(texture => texture != source).Select(texture => texture.ID);
+        return ControlCloner.CloneSharing(source.ToModel(), textures);
+    }
+
+    // The add and the action are one undo step.
+    public void AddItem(Type type, Action<IControl> afterAdd)
+    {
+        using (Transactions.Begin())
         {
             var item = _controlFactory.Create(type);
             if (item is null)
                 return;
             Run(new AddItemUndoCommand(_list, item, ManagerData.Items.Count));
+            afterAdd(item);
+        }
+    }
+
+    public void AddExistingItem(IControl control)
+    {
+        EnsureItemInCollection(control);
+        var index = Collection.ManagerData.Items.IndexOf(control);
+        if (index >= 0)
+            SelectAt(index);
+    }
+
+    public void RemoveItem(IControl control) => RemoveFrom(Collection, control);
+
+    private void RemoveFrom(CollectionManager collectionManager, IControl control)
+    {
+        if (!collectionManager.ManagerData.Items.Contains(control))
+            return;
+        Run(new RemoveItemUndoCommand(_listFor(collectionManager), control));
+    }
+
+    // A shader applies its first factory preset in place. Another control swaps in a fresh instance at the same position as one undoable remove and add.
+    public void ResetItem(IControl control)
+    {
+        if (control is TextureShaderBase item)
+        {
+            ApplyPreset(item, _factoryPresets.For(item.ToModel().GetType())[0]);
+            return;
         }
 
-        public void AddItemFromModel(IControlModel model) => _list.AddItemFromModel(model);
+        var index = IndexToReplace(control);
+        if (index < 0)
+            return;
 
-        // Adds a deep copy right after the source, with new ids and the next free name, as one undo step.
-        // The copy shares the textures of the source (see CopyOf).
-        // A source that is not in this list gives a copy at the end of the list.
-        public IControl DuplicateItem(IControl source)
+        SwapAt(index, control, _controlFactory.Create(control.GetType()));
+    }
+
+    // Changes the live shader to the preset as one undo step. The shader keeps its instance, its IDs, its name, its modulators and its textures.
+    public void ApplyPreset(TextureShaderBase item, Preset preset)
+    {
+        if (IndexToReplace(item) < 0)
+            return;
+
+        var model = ControlCloner.CloneForLive(preset.Model, item.ToModel());
+        using (Transactions.Begin())
         {
-            if (source is null || UndoManager.IsApplying)
-                return null;
+            // The name goes after the values, so a peer compares the preset with the new values.
+            item.ApplyFrom(model);
+            if (item.PresetName != preset.Name)
+                Run(new SetPresetNameUndoCommand(_list, item, preset.Name));
+        }
+    }
 
-            var index = ManagerData.Items.IndexOf(source);
-            var insertAt = index < 0 ? ManagerData.Items.Count : index + 1;
+    // Gives the shader a preset name with no undo step: its values are the values of the preset already.
+    public void SetPresetName(TextureShaderBase item, string name) => _list.SetPresetName(item, name);
 
-            var factory = _controlFactory;
-            var copy = factory.Create(CopyOf(source));
-            if (copy is IPrefab prefab)
-            {
-                // The rename is part of the copy: it sends no message and leaves no undo step of its own.
-                var name = prefab.Name;
-                var newName = factory.UniqueName(name.Value);
-                using (_origins.Enter(ChangeOrigin.Load))
-                    name.Value = newName;
-            }
+    // Gives -1 when the control is not in this list or when an undo or a redo runs.
+    private int IndexToReplace(IControl control)
+    {
+        if (control is null)
+            return -1;
+        if (UndoManager.IsApplying)
+            return -1;
 
-            Run(new AddItemUndoCommand(_list, copy, insertAt));
-            return copy;
+        return Collection.ManagerData.Items.IndexOf(control);
+    }
+
+    private void SwapAt(int index, IControl control, IControl replacement)
+    {
+        if (replacement is null)
+            return;
+
+        Run(new ReplaceItemUndoCommand(_list, control, replacement, index));
+    }
+
+    // Ends the list together with the item that owns it.
+    public void Dispose()
+    {
+        Collection.ManagerData.IdChanged -= OnManagerIdChanged;
+        using (_origins.Enter(ChangeOrigin.Load))
+            ClearItems();
+    }
+
+    public void RemoveEverywhere(IControl control)
+    {
+        control ??= SelectedItem;
+        using (Transactions.Begin())
+        {
+            foreach (var collectionManager in Collection.ControlRepository.GetCollectionManagers(control))
+                RemoveFrom(collectionManager, control);
+        }
+    }
+
+    // Moves an item to a new index as one undoable step that peers also see. Does nothing for a bad index.
+    public void MoveItemTo(IControl item, int newIndex) =>
+        MoveItem(ManagerData.Items.IndexOf(item), newIndex);
+
+    public void MoveItemUp(IControl item) => MoveItemTo(item, ManagerData.Items.IndexOf(item) - 1);
+
+    public void MoveItemDown(IControl item) => MoveItemTo(item, ManagerData.Items.IndexOf(item) + 1);
+
+    public bool CanMoveItemUp(IControl item) => ManagerData.Items.IndexOf(item) > 0;
+
+    public bool CanMoveItemDown(IControl item)
+    {
+        var index = ManagerData.Items.IndexOf(item);
+        return index >= 0 && index < ManagerData.Items.Count - 1;
+    }
+
+    public void MoveItem(int oldIndex, int newIndex)
+    {
+        var count = ManagerData.Items.Count;
+        if (oldIndex < 0 || oldIndex == newIndex || newIndex < 0 || newIndex >= count)
+            return;
+
+        Run(new MoveItemUndoCommand(_list, oldIndex, newIndex));
+    }
+
+    // Moves an item from the source list into this list as one undo step. The result gives the items that block it.
+    public MoveResult MoveItemToManager(IControl item, PrefabManager source, int index)
+    {
+        if (item is null || source is null || ReferenceEquals(source, this) || UndoManager.IsApplying
+            || !source.ManagerData.Items.Contains(item)
+            || CanAddExistingItem?.Invoke(item) == false)
+            return MoveResult.None;
+
+        if (item is IMoveRestricted restricted)
+        {
+            var blocking = restricted.GetItemsBlockingMove(source.ManagerData.Items);
+            if (blocking.Count > 0)
+                return MoveResult.BlockedBy(blocking);
         }
 
-        // A composition is a new scene, so it gets its own textures.
-        private IControlModel CopyOf(IControl source)
+        using (Transactions.Begin())
         {
-            if (source is Composition)
-                return ControlCloner.CloneWithNewGuids(source.ToModel());
-
-            var textures = ControlRepository.Textures.Where(texture => texture != source).Select(texture => texture.ID);
-            return ControlCloner.CloneSharing(source.ToModel(), textures);
+            // The item enters this list before it leaves the source, so it is never orphaned.
+            Run(new AddItemUndoCommand(_list, item, Math.Clamp(index, 0, ManagerData.Items.Count)));
+            source.RemoveItem(item);
         }
 
-        // The add and the action are one undo step.
-        public void AddItem(Type type, Action<IControl> afterAdd)
+        return MoveResult.Done;
+    }
+
+    // What the command changes in other controls joins its step and its message.
+    private void Run(IUndoCommand command)
+    {
+        using (Transactions.Begin())
         {
-            using (Transactions.Begin())
-            {
-                var item = _controlFactory.Create(type);
-                if (item is null)
-                    return;
-                Run(new AddItemUndoCommand(_list, item, ManagerData.Items.Count));
-                afterAdd(item);
-            }
+            command.Execute();
+            UndoManager.Push(command);
         }
+    }
 
-        public void AddExistingItem(IControl control)
+    public void ClearSelection()
+    {
+        if (ManagerData.SelectedIndex < 0) { _list.ClearSelection(); return; }
+        Run(new ClearSelectionUndoCommand(_list));
+    }
+
+    public void SelectAt(int index)
+    {
+        var previousItem = ManagerData.SelectedItem;
+        var target = ManagerData.ItemAt(index);
+        if (ReferenceEquals(previousItem, target))
+            return;
+        if (previousItem is null) { _list.SelectAt(index); return; }
+        Run(new SelectItemUndoCommand(_list, index));
+    }
+
+    public void LoadItem(IControlModel controlModel) => Collection.LoadItem(controlModel);
+
+    public void LoadFrom(PrefabManagerModel model)
+    {
+        FromModel(model);
+        foreach (var item in model.ManagerData.Items)
+            LoadItem(item);
+        ManagerData.SelectAt(model.ManagerData.SelectedIndex);
+    }
+
+    public override void Receive(IMessage message)
+    {
+        if (message is not (IListMessage or MessageSetPresetName))
+            return;
+        _messageHandler.Handle(Collection, message);
+    }
+
+    public IControlModel ToModel() => new PrefabManagerModel
+    {
+        Hidden = (GenericValueModel<bool>)Hidden.ToModel(),
+        ManagerData = new ManagerDataModel
         {
-            EnsureItemInCollection(control);
-            var index = Collection.ManagerData.Items.IndexOf(control);
-            if (index >= 0)
-                SelectAt(index);
+            SelectedIndex = ManagerData.SelectedIndex,
+            Items = new Collection<IControlModel>(
+                ManagerData.Items
+                    .Where(c => Collection.ControlRepository.HasCollectionManagers(c))
+                    .Select(c => c.ToModel())
+                    .ToList()
+            )
         }
+    };
 
-        public void RemoveItem(IControl control) => RemoveFrom(Collection, control);
-
-        private void RemoveFrom(CollectionManager collectionManager, IControl control)
-        {
-            if (!collectionManager.ManagerData.Items.Contains(control))
-                return;
-            Run(new RemoveItemUndoCommand(_listFor(collectionManager), control));
-        }
-
-        // A shader applies its first factory preset in place. Another control swaps in a fresh instance at the same position as one undoable remove and add.
-        public void ResetItem(IControl control)
-        {
-            if (control is TextureShaderBase item)
-            {
-                ApplyPreset(item, _factoryPresets.For(item.ToModel().GetType())[0]);
-                return;
-            }
-
-            var index = IndexToReplace(control);
-            if (index < 0)
-                return;
-
-            SwapAt(index, control, _controlFactory.Create(control.GetType()));
-        }
-
-        // Changes the live shader to the preset as one undo step. The shader keeps its instance, its IDs, its name, its modulators and its textures.
-        public void ApplyPreset(TextureShaderBase item, Preset preset)
-        {
-            if (IndexToReplace(item) < 0)
-                return;
-
-            var model = ControlCloner.CloneForLive(preset.Model, item.ToModel());
-            using (Transactions.Begin())
-            {
-                // The name goes after the values, so a peer compares the preset with the new values.
-                item.ApplyFrom(model);
-                if (item.PresetName != preset.Name)
-                    Run(new SetPresetNameUndoCommand(_list, item, preset.Name));
-            }
-        }
-
-        // Gives the shader a preset name with no undo step: its values are the values of the preset already.
-        public void SetPresetName(TextureShaderBase item, string name) => _list.SetPresetName(item, name);
-
-        // Gives -1 when the control is not in this list or when an undo or a redo runs.
-        private int IndexToReplace(IControl control)
-        {
-            if (control is null)
-                return -1;
-            if (UndoManager.IsApplying)
-                return -1;
-
-            return Collection.ManagerData.Items.IndexOf(control);
-        }
-
-        private void SwapAt(int index, IControl control, IControl replacement)
-        {
-            if (replacement is null)
-                return;
-
-            Run(new ReplaceItemUndoCommand(_list, control, replacement, index));
-        }
-
-        // Ends the list together with the item that owns it.
-        public void Dispose()
-        {
-            Collection.ManagerData.IdChanged -= OnManagerIdChanged;
-            using (_origins.Enter(ChangeOrigin.Load))
-                ClearItems();
-        }
-
-        public void RemoveEverywhere(IControl control)
-        {
-            control ??= SelectedItem;
-            using (Transactions.Begin())
-            {
-                foreach (var collectionManager in Collection.ControlRepository.GetCollectionManagers(control))
-                    RemoveFrom(collectionManager, control);
-            }
-        }
-
-        // Moves an item to a new index as one undoable step that peers also see. Does nothing for a bad index.
-        public void MoveItemTo(IControl item, int newIndex) =>
-            MoveItem(ManagerData.Items.IndexOf(item), newIndex);
-
-        public void MoveItemUp(IControl item) => MoveItemTo(item, ManagerData.Items.IndexOf(item) - 1);
-
-        public void MoveItemDown(IControl item) => MoveItemTo(item, ManagerData.Items.IndexOf(item) + 1);
-
-        public bool CanMoveItemUp(IControl item) => ManagerData.Items.IndexOf(item) > 0;
-
-        public bool CanMoveItemDown(IControl item)
-        {
-            var index = ManagerData.Items.IndexOf(item);
-            return index >= 0 && index < ManagerData.Items.Count - 1;
-        }
-
-        public void MoveItem(int oldIndex, int newIndex)
-        {
-            var count = ManagerData.Items.Count;
-            if (oldIndex < 0 || oldIndex == newIndex || newIndex < 0 || newIndex >= count)
-                return;
-
-            Run(new MoveItemUndoCommand(_list, oldIndex, newIndex));
-        }
-
-        // Moves an item from the source list into this list as one undo step. The result gives the items that block it.
-        public MoveResult MoveItemToManager(IControl item, PrefabManager source, int index)
-        {
-            if (item is null || source is null || ReferenceEquals(source, this) || UndoManager.IsApplying
-                || !source.ManagerData.Items.Contains(item)
-                || CanAddExistingItem?.Invoke(item) == false)
-                return MoveResult.None;
-
-            if (item is IMoveRestricted restricted)
-            {
-                var blocking = restricted.GetItemsBlockingMove(source.ManagerData.Items);
-                if (blocking.Count > 0)
-                    return MoveResult.BlockedBy(blocking);
-            }
-
-            using (Transactions.Begin())
-            {
-                // The item enters this list before it leaves the source, so it is never orphaned.
-                Run(new AddItemUndoCommand(_list, item, Math.Clamp(index, 0, ManagerData.Items.Count)));
-                source.RemoveItem(item);
-            }
-
-            return MoveResult.Done;
-        }
-
-        // What the command changes in other controls joins its step and its message.
-        private void Run(IUndoCommand command)
-        {
-            using (Transactions.Begin())
-            {
-                command.Execute();
-                UndoManager.Push(command);
-            }
-        }
-
-        public void ClearSelection()
-        {
-            if (ManagerData.SelectedIndex < 0) { _list.ClearSelection(); return; }
-            Run(new ClearSelectionUndoCommand(_list));
-        }
-
-        public void SelectAt(int index)
-        {
-            var previousItem = ManagerData.SelectedItem;
-            var target = ManagerData.ItemAt(index);
-            if (ReferenceEquals(previousItem, target))
-                return;
-            if (previousItem is null) { _list.SelectAt(index); return; }
-            Run(new SelectItemUndoCommand(_list, index));
-        }
-
-        public void LoadItem(IControlModel controlModel) => Collection.LoadItem(controlModel);
-
-        public void LoadFrom(PrefabManagerModel model)
-        {
-            FromModel(model);
-            foreach (var item in model.ManagerData.Items)
-                LoadItem(item);
-            ManagerData.SelectAt(model.ManagerData.SelectedIndex);
-        }
-
-        public override void Receive(IMessage message)
-        {
-            if (message is not (IListMessage or MessageSetPresetName))
-                return;
-            _messageHandler.Handle(Collection, message);
-        }
-
-        public IControlModel ToModel() => new PrefabManagerModel
-        {
-            Hidden = (GenericValueModel<bool>)Hidden.ToModel(),
-            ManagerData = new ManagerDataModel
-            {
-                SelectedIndex = ManagerData.SelectedIndex,
-                Items = new Collection<IControlModel>(
-                    ManagerData.Items
-                        .Where(c => Collection.ControlRepository.HasCollectionManagers(c))
-                        .Select(c => c.ToModel())
-                        .ToList()
-                )
-            }
-        };
-
-        public void FromModel(IControlModel model)
-        {
-            var m = (PrefabManagerModel)model;
-            if (m.Hidden is not null)
-                Hidden.FromModel(m.Hidden);
-        }
+    public void FromModel(IControlModel model)
+    {
+        var m = (PrefabManagerModel)model;
+        if (m.Hidden is not null)
+            Hidden.FromModel(m.Hidden);
     }
 }

@@ -8,43 +8,42 @@ using Avalonia.Data;
 using CMiX.UI.Menus;
 using CMiX.UI.Values;
 
-namespace CMiX.UI.Controls.Buttons
+namespace CMiX.UI.Controls.Buttons;
+
+// A Button that holds a bool: true while the pointer holds it down, false on release.
+// A Value set from outside shows as held. It shows a Reset menu while it has a ResetCommand.
+public class ButtonMomentary : Button
 {
-    // A Button that holds a bool: true while the pointer holds it down, false on release.
-    // A Value set from outside shows as held. It shows a Reset menu while it has a ResetCommand.
-    public class ButtonMomentary : Button
+    public static readonly StyledProperty<bool> ValueProperty =
+        AvaloniaProperty.Register<ButtonMomentary, bool>(nameof(Value), defaultBindingMode: BindingMode.TwoWay);
+    public bool Value
     {
-        public static readonly StyledProperty<bool> ValueProperty =
-            AvaloniaProperty.Register<ButtonMomentary, bool>(nameof(Value), defaultBindingMode: BindingMode.TwoWay);
-        public bool Value
-        {
-            get => GetValue(ValueProperty);
-            set => SetValue(ValueProperty, value);
-        }
+        get => GetValue(ValueProperty);
+        set => SetValue(ValueProperty, value);
+    }
 
-        public static readonly StyledProperty<ICommand?> ResetCommandProperty =
-            AvaloniaProperty.Register<ButtonMomentary, ICommand?>(nameof(ResetCommand));
-        public ICommand? ResetCommand
-        {
-            get => GetValue(ResetCommandProperty);
-            set => SetValue(ResetCommandProperty, value);
-        }
+    public static readonly StyledProperty<ICommand?> ResetCommandProperty =
+        AvaloniaProperty.Register<ButtonMomentary, ICommand?>(nameof(ResetCommand));
+    public ICommand? ResetCommand
+    {
+        get => GetValue(ResetCommandProperty);
+        set => SetValue(ResetCommandProperty, value);
+    }
 
-        public ButtonMomentary()
-        {
-            ContextMenuGuard.Install(this);
-            ValueMenu.Follow(this, ResetCommandProperty);
-        }
+    public ButtonMomentary()
+    {
+        ContextMenuGuard.Install(this);
+        ValueMenu.Follow(this, ResetCommandProperty);
+    }
 
-        protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
-        {
-            base.OnPropertyChanged(change);
+    protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
+    {
+        base.OnPropertyChanged(change);
 
-            if (change.Property == IsPressedProperty)
-                SetCurrentValue(ValueProperty, change.GetNewValue<bool>());
+        if (change.Property == IsPressedProperty)
+            SetCurrentValue(ValueProperty, change.GetNewValue<bool>());
 
-            if (change.Property == ValueProperty)
-                PseudoClasses.Set(":held", change.GetNewValue<bool>());
-        }
+        if (change.Property == ValueProperty)
+            PseudoClasses.Set(":held", change.GetNewValue<bool>());
     }
 }

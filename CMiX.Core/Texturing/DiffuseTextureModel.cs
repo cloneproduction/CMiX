@@ -4,13 +4,12 @@
 using CMiX.Core.Prefabs.Managers;
 using CMiX.Core.Transformation;
 
-namespace CMiX.Core.Texturing
+namespace CMiX.Core.Texturing;
+
+public record DiffuseTextureModel : IControlModel
 {
-    public record DiffuseTextureModel : IControlModel
-    {
-        public PrefabManagerModel TextureManager { get; init; } = new();
-        public PrefabManagerModel TextureFilterManager { get; init; } = new();
-        public Transform2DModel Transform2D { get; init; } = new();
-        public SamplerStateModel SamplerState { get; init; } = new();
-    }
+    public PrefabManagerModel TextureManager { get; init; } = new();
+    public PrefabManagerModel TextureFilterManager { get; init; } = new();
+    public Transform2DModel Transform2D { get; init; } = new();
+    public SamplerStateModel SamplerState { get; init; } = new();
 }

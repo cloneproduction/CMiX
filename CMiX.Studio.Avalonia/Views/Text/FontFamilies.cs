@@ -4,11 +4,10 @@
 using System.Linq;
 using Avalonia.Media;
 
-namespace CMiX.Studio.Avalonia.Views.Text
+namespace CMiX.Studio.Avalonia.Views.Text;
+
+public static class FontFamilies
 {
-    public static class FontFamilies
-    {
-        public static FontFamily[] SortedByName { get; } =
-            FontManager.Current.SystemFonts.OrderBy(f => f.Name).ToArray();
-    }
+    public static FontFamily[] SortedByName { get; } =
+        FontManager.Current.SystemFonts.OrderBy(f => f.Name).ToArray();
 }

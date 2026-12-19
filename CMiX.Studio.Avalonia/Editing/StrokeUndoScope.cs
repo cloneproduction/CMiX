@@ -4,20 +4,19 @@
 using CMiX.Core.Undo;
 using CMiX.UI.Drag;
 
-namespace CMiX.Studio.Avalonia.Editing
+namespace CMiX.Studio.Avalonia.Editing;
+
+// The undo capture of one toggle stroke. Dispose makes one undo step. Revert undoes the stroke and leaves no step.
+public sealed class StrokeUndoScope : IStrokeScope
 {
-    // The undo capture of one toggle stroke. Dispose makes one undo step. Revert undoes the stroke and leaves no step.
-    public sealed class StrokeUndoScope : IStrokeScope
+    private readonly CaptureScope _capture;
+
+    public StrokeUndoScope(CaptureScope capture)
     {
-        private readonly CaptureScope _capture;
-
-        public StrokeUndoScope(CaptureScope capture)
-        {
-            _capture = capture;
-        }
-
-        public void Dispose() => _capture.Dispose();
-
-        public void Revert() => _capture.Revert();
+        _capture = capture;
     }
+
+    public void Dispose() => _capture.Dispose();
+
+    public void Revert() => _capture.Revert();
 }

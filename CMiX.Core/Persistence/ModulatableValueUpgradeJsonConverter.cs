@@ -7,68 +7,67 @@ using System.Text.Json.Serialization;
 using CMiX.Core.BaseControls;
 using CMiX.Core.Modulation;
 
-namespace CMiX.Core.Persistence
+namespace CMiX.Core.Persistence;
+
+// Reads an old GenericValueModel, or a bool, where a ModulatableValueModel is now. Remove it when no old file must open.
+public class ModulatableValueUpgradeJsonConverter : JsonConverterFactory
 {
-    // Reads an old GenericValueModel, or a bool, where a ModulatableValueModel is now. Remove it when no old file must open.
-    public class ModulatableValueUpgradeJsonConverter : JsonConverterFactory
-    {
-        private readonly ConditionalWeakTable<JsonSerializerOptions, JsonSerializerOptions> _plain = [];
+    private readonly ConditionalWeakTable<JsonSerializerOptions, JsonSerializerOptions> _plain = [];
 
-        public override bool CanConvert(Type type) =>
-            type.IsGenericType && type.GetGenericTypeDefinition() == typeof(ModulatableValueModel<>);
+    public override bool CanConvert(Type type) =>
+        type.IsGenericType && type.GetGenericTypeDefinition() == typeof(ModulatableValueModel<>);
 
-        public override JsonConverter CreateConverter(Type type, JsonSerializerOptions options) =>
-            (JsonConverter)Activator.CreateInstance(
-                typeof(Converter<>).MakeGenericType(type.GetGenericArguments()[0]), this);
+    public override JsonConverter CreateConverter(Type type, JsonSerializerOptions options) =>
+        (JsonConverter)Activator.CreateInstance(
+            typeof(Converter<>).MakeGenericType(type.GetGenericArguments()[0]), this);
 
-        // The options without this converter. They prevent recursion.
-        private JsonSerializerOptions Plain(JsonSerializerOptions options) =>
-            _plain.GetValue(options, o =>
-            {
-                var plain = new JsonSerializerOptions(o);
-                plain.Converters.Remove(this);
-                return plain;
-            });
-
-        private sealed class Converter<T> : JsonConverter<ModulatableValueModel<T>>
+    // The options without this converter. They prevent recursion.
+    private JsonSerializerOptions Plain(JsonSerializerOptions options) =>
+        _plain.GetValue(options, o =>
         {
-            private readonly ModulatableValueUpgradeJsonConverter _factory;
+            var plain = new JsonSerializerOptions(o);
+            plain.Converters.Remove(this);
+            return plain;
+        });
 
-            public Converter(ModulatableValueUpgradeJsonConverter factory) => _factory = factory;
+    private sealed class Converter<T> : JsonConverter<ModulatableValueModel<T>>
+    {
+        private readonly ModulatableValueUpgradeJsonConverter _factory;
 
-            public override ModulatableValueModel<T> Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
-            {
-                using var doc = JsonDocument.ParseValue(ref reader);
-                var root = doc.RootElement;
-                var plain = _factory.Plain(options);
+        public Converter(ModulatableValueUpgradeJsonConverter factory) => _factory = factory;
 
-                // T is a scalar (float, int, bool) in every use, so a flat shape never looks nested.
-                var flat = root.ValueKind == JsonValueKind.Object
-                    && root.TryGetProperty("Value", out var value)
-                    && value.ValueKind != JsonValueKind.Object;
+        public override ModulatableValueModel<T> Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
+        {
+            using var doc = JsonDocument.ParseValue(ref reader);
+            var root = doc.RootElement;
+            var plain = _factory.Plain(options);
 
-                if (!flat)
-                    return root.Deserialize<ModulatableValueModel<T>>(plain);
+            // T is a scalar (float, int, bool) in every use, so a flat shape never looks nested.
+            var flat = root.ValueKind == JsonValueKind.Object
+                && root.TryGetProperty("Value", out var value)
+                && value.ValueKind != JsonValueKind.Object;
 
-                return new ModulatableValueModel<T> { Value = ReadFlat(root, plain) };
-            }
+            if (!flat)
+                return root.Deserialize<ModulatableValueModel<T>>(plain);
 
-            // A bool where a float is now, as the Invert of an old Threshold, gives 0 or 1.
-            private static GenericValueModel<T> ReadFlat(JsonElement root, JsonSerializerOptions plain)
-            {
-                var value = root.GetProperty("Value");
-                var isBool = value.ValueKind == JsonValueKind.True || value.ValueKind == JsonValueKind.False;
-                if (typeof(T) != typeof(float) || !isBool)
-                    return root.Deserialize<GenericValueModel<T>>(plain);
-
-                var number = 0f;
-                if (value.GetBoolean())
-                    number = 1f;
-                return new GenericValueModel<T>((T)(object)number);
-            }
-
-            public override void Write(Utf8JsonWriter writer, ModulatableValueModel<T> value, JsonSerializerOptions options) =>
-                JsonSerializer.Serialize(writer, value, _factory.Plain(options));
+            return new ModulatableValueModel<T> { Value = ReadFlat(root, plain) };
         }
+
+        // A bool where a float is now, as the Invert of an old Threshold, gives 0 or 1.
+        private static GenericValueModel<T> ReadFlat(JsonElement root, JsonSerializerOptions plain)
+        {
+            var value = root.GetProperty("Value");
+            var isBool = value.ValueKind == JsonValueKind.True || value.ValueKind == JsonValueKind.False;
+            if (typeof(T) != typeof(float) || !isBool)
+                return root.Deserialize<GenericValueModel<T>>(plain);
+
+            var number = 0f;
+            if (value.GetBoolean())
+                number = 1f;
+            return new GenericValueModel<T>((T)(object)number);
+        }
+
+        public override void Write(Utf8JsonWriter writer, ModulatableValueModel<T> value, JsonSerializerOptions options) =>
+            JsonSerializer.Serialize(writer, value, _factory.Plain(options));
     }
 }

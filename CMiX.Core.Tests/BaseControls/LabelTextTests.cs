@@ -4,21 +4,20 @@
 using CMiX.Core.BaseControls;
 using Xunit;
 
-namespace CMiX.Core.Tests.BaseControls
+namespace CMiX.Core.Tests.BaseControls;
+
+public class LabelTextTests
 {
-    public class LabelTextTests
+    [Theory]
+    [InlineData("SizeBy", "Size By")]
+    [InlineData("ColorA", "Color A")]
+    [InlineData("GlyphCount", "Glyph Count")]
+    [InlineData("X", "X")]
+    [InlineData("Row0", "Row 0")]
+    [InlineData("Vector2", "Vector 2")]
+    [InlineData("Seek Frame", "Seek Frame")]
+    public void Of_AName_GivesTheLabel(string name, string label)
     {
-        [Theory]
-        [InlineData("SizeBy", "Size By")]
-        [InlineData("ColorA", "Color A")]
-        [InlineData("GlyphCount", "Glyph Count")]
-        [InlineData("X", "X")]
-        [InlineData("Row0", "Row 0")]
-        [InlineData("Vector2", "Vector 2")]
-        [InlineData("Seek Frame", "Seek Frame")]
-        public void Of_AName_GivesTheLabel(string name, string label)
-        {
-            Assert.Equal(label, LabelText.Of(name));
-        }
+        Assert.Equal(label, LabelText.Of(name));
     }
 }

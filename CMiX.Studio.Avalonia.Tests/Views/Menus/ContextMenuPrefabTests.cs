@@ -14,215 +14,214 @@ using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 using Layer = CMiX.Core.Compositing.Layer;
 
-namespace CMiX.Studio.Avalonia.Tests.Views.Menus
+namespace CMiX.Studio.Avalonia.Tests.Views.Menus;
+
+// The menu of an entry in the lists of prefabs. Each kind of list gets its own entries.
+public class ContextMenuPrefabTests : IDisposable
 {
-    // The menu of an entry in the lists of prefabs. Each kind of list gets its own entries.
-    public class ContextMenuPrefabTests : IDisposable
+    private readonly TestWindows windows = new();
+
+    public void Dispose() => windows.Dispose();
+
+    private (PrefabManager Manager, ListBox List) Show(Control view, PrefabManager manager, int itemCount)
     {
-        private readonly TestWindows windows = new();
+        windows.Add(new Window { Content = view, Width = 500, Height = 800 }).Show();
+        Dispatcher.UIThread.RunJobs();
+        for (var i = 0; i < itemCount; i++)
+            manager.AddItem(typeof(Entity));
+        Dispatcher.UIThread.RunJobs();
+        return (manager, view.GetVisualDescendants().OfType<ListBox>().First());
+    }
 
-        public void Dispose() => windows.Dispose();
+    private (PrefabManager Manager, ListBox List) ShowSlotList(EntryMenuKind kind, int itemCount)
+    {
+        var manager = TestServiceProviderFactory.Create().GetRequiredService<PrefabManager>();
+        return Show(new ListPrefabSlot { DataContext = manager, EntryMenu = kind }, manager, itemCount);
+    }
 
-        private (PrefabManager Manager, ListBox List) Show(Control view, PrefabManager manager, int itemCount)
-        {
-            windows.Add(new Window { Content = view, Width = 500, Height = 800 }).Show();
-            Dispatcher.UIThread.RunJobs();
-            for (var i = 0; i < itemCount; i++)
-                manager.AddItem(typeof(Entity));
-            Dispatcher.UIThread.RunJobs();
-            return (manager, view.GetVisualDescendants().OfType<ListBox>().First());
-        }
+    private (PrefabManager Manager, ListBox List) ShowRepositoryList(EntryMenuKind kind, int itemCount)
+    {
+        var manager = TestServiceProviderFactory.Create().GetRequiredService<PrefabManager>();
+        return Show(new ListRepository { DataContext = manager, ItemsSource = manager.ManagerData.Items, EntryMenu = kind }, manager, itemCount);
+    }
 
-        private (PrefabManager Manager, ListBox List) ShowSlotList(EntryMenuKind kind, int itemCount)
-        {
-            var manager = TestServiceProviderFactory.Create().GetRequiredService<PrefabManager>();
-            return Show(new ListPrefabSlot { DataContext = manager, EntryMenu = kind }, manager, itemCount);
-        }
+    private static Control EntryAt(ListBox list, int index) => list.ContainerFromIndex(index)!;
 
-        private (PrefabManager Manager, ListBox List) ShowRepositoryList(EntryMenuKind kind, int itemCount)
-        {
-            var manager = TestServiceProviderFactory.Create().GetRequiredService<PrefabManager>();
-            return Show(new ListRepository { DataContext = manager, ItemsSource = manager.ManagerData.Items, EntryMenu = kind }, manager, itemCount);
-        }
+    // The right click of a user raises ContextRequested on the entry.
+    private static List<MenuItem> OpenMenu(Control entry)
+    {
+        entry.RaiseEvent(new ContextRequestedEventArgs { Source = entry });
+        Dispatcher.UIThread.RunJobs();
+        return entry.ContextMenu!.Items.OfType<MenuItem>().ToList();
+    }
 
-        private static Control EntryAt(ListBox list, int index) => list.ContainerFromIndex(index)!;
+    private static object?[] HeadersOf(IEnumerable<MenuItem> entries) => entries.Select(entry => entry.Header).ToArray();
 
-        // The right click of a user raises ContextRequested on the entry.
-        private static List<MenuItem> OpenMenu(Control entry)
-        {
-            entry.RaiseEvent(new ContextRequestedEventArgs { Source = entry });
-            Dispatcher.UIThread.RunJobs();
-            return entry.ContextMenu!.Items.OfType<MenuItem>().ToList();
-        }
+    private static string NameAt(PrefabManager manager, int index) =>
+        ((IPrefab)manager.ManagerData.Items[index]).Name.Value;
 
-        private static object?[] HeadersOf(IEnumerable<MenuItem> entries) => entries.Select(entry => entry.Header).ToArray();
+    [AvaloniaFact]
+    public void SlotMenu_EachEntry_HasAnIconOfItsAction()
+    {
+        CMiX.Studio.Avalonia.Themes.StudioIcons.Register();
+        var (_, list) = ShowSlotList(EntryMenuKind.Slot, 2);
 
-        private static string NameAt(PrefabManager manager, int index) =>
-            ((IPrefab)manager.ManagerData.Items[index]).Name.Value;
+        var entries = OpenMenu(EntryAt(list, 0)).Where(entry => entry.Header is string text && text.Length > 1 && entry.IsVisible).ToList();
 
-        [AvaloniaFact]
-        public void SlotMenu_EachEntry_HasAnIconOfItsAction()
-        {
-            CMiX.Studio.Avalonia.Themes.StudioIcons.Register();
-            var (_, list) = ShowSlotList(EntryMenuKind.Slot, 2);
+        var icons = entries.ToDictionary(entry => (string)entry.Header!, entry => ((CMiX.UI.Controls.Parts.AppIcon)entry.Icon!).IconKey);
+        Assert.Equal("Duplicate", icons["Duplicate"]);
+        Assert.Equal("Rename", icons["Rename"]);
+        Assert.Equal("ArrowUp", icons["Move Up"]);
+        Assert.Equal("ArrowDown", icons["Move Down"]);
+        Assert.Equal("MoveToTop", icons["Move to Top"]);
+        Assert.Equal("MoveToBottom", icons["Move to Bottom"]);
+        Assert.Equal("Remove", icons["Remove"]);
+        Assert.All(icons.Values, key => Assert.True(CMiX.UI.Themes.Icons.Kinds.ContainsKey(key)));
+    }
 
-            var entries = OpenMenu(EntryAt(list, 0)).Where(entry => entry.Header is string text && text.Length > 1 && entry.IsVisible).ToList();
+    [AvaloniaFact]
+    public void Open_TheSlotMenu_HasTheNameAsTitleAndListsDuplicateRenameMovesAndRemove()
+    {
+        var (manager, list) = ShowSlotList(EntryMenuKind.Slot, 2);
 
-            var icons = entries.ToDictionary(entry => (string)entry.Header!, entry => ((CMiX.UI.Controls.Parts.AppIcon)entry.Icon!).IconKey);
-            Assert.Equal("Duplicate", icons["Duplicate"]);
-            Assert.Equal("Rename", icons["Rename"]);
-            Assert.Equal("ArrowUp", icons["Move Up"]);
-            Assert.Equal("ArrowDown", icons["Move Down"]);
-            Assert.Equal("MoveToTop", icons["Move to Top"]);
-            Assert.Equal("MoveToBottom", icons["Move to Bottom"]);
-            Assert.Equal("Remove", icons["Remove"]);
-            Assert.All(icons.Values, key => Assert.True(CMiX.UI.Themes.Icons.Kinds.ContainsKey(key)));
-        }
+        var entries = OpenMenu(EntryAt(list, 0));
 
-        [AvaloniaFact]
-        public void Open_TheSlotMenu_HasTheNameAsTitleAndListsDuplicateRenameMovesAndRemove()
-        {
-            var (manager, list) = ShowSlotList(EntryMenuKind.Slot, 2);
+        Assert.Equal(NameAt(manager, 0), PopupTitle.GetText(EntryAt(list, 0).ContextMenu!));
+        Assert.Equal(
+            ["Duplicate", "Rename", "-", "Move Up", "Move Down", "Move to Top", "Move to Bottom", "-", "Remove"],
+            HeadersOf(entries));
+    }
 
-            var entries = OpenMenu(EntryAt(list, 0));
+    [AvaloniaFact]
+    public void Open_TheSlotMenu_DisablesTheMovesThatCannotMoveTheItem()
+    {
+        var (_, list) = ShowSlotList(EntryMenuKind.Slot, 3);
 
-            Assert.Equal(NameAt(manager, 0), PopupTitle.GetText(EntryAt(list, 0).ContextMenu!));
-            Assert.Equal(
-                ["Duplicate", "Rename", "-", "Move Up", "Move Down", "Move to Top", "Move to Bottom", "-", "Remove"],
-                HeadersOf(entries));
-        }
+        var first = OpenMenu(EntryAt(list, 0));
+        var middle = OpenMenu(EntryAt(list, 1));
+        var last = OpenMenu(EntryAt(list, 2));
 
-        [AvaloniaFact]
-        public void Open_TheSlotMenu_DisablesTheMovesThatCannotMoveTheItem()
-        {
-            var (_, list) = ShowSlotList(EntryMenuKind.Slot, 3);
+        static bool IsEnabled(List<MenuItem> entries, string header) => entries.Single(entry => Equals(entry.Header, header)).IsEffectivelyEnabled;
 
-            var first = OpenMenu(EntryAt(list, 0));
-            var middle = OpenMenu(EntryAt(list, 1));
-            var last = OpenMenu(EntryAt(list, 2));
+        Assert.False(IsEnabled(first, "Move Up"));
+        Assert.False(IsEnabled(first, "Move to Top"));
+        Assert.True(IsEnabled(first, "Move Down"));
+        Assert.True(IsEnabled(first, "Move to Bottom"));
 
-            static bool IsEnabled(List<MenuItem> entries, string header) => entries.Single(entry => Equals(entry.Header, header)).IsEffectivelyEnabled;
+        Assert.True(IsEnabled(middle, "Move Up"));
+        Assert.True(IsEnabled(middle, "Move Down"));
 
-            Assert.False(IsEnabled(first, "Move Up"));
-            Assert.False(IsEnabled(first, "Move to Top"));
-            Assert.True(IsEnabled(first, "Move Down"));
-            Assert.True(IsEnabled(first, "Move to Bottom"));
+        Assert.True(IsEnabled(last, "Move Up"));
+        Assert.False(IsEnabled(last, "Move Down"));
+        Assert.False(IsEnabled(last, "Move to Bottom"));
+    }
 
-            Assert.True(IsEnabled(middle, "Move Up"));
-            Assert.True(IsEnabled(middle, "Move Down"));
+    [AvaloniaFact]
+    public void Create_TargetIsNull_GreysDuplicate()
+    {
+        var (manager, list) = ShowSlotList(EntryMenuKind.None, 1);
+        var entry = EntryAt(list, 0);
+        var menu = ContextMenuPrefab.Create(entry, EntryMenuKind.Slot, () => null, () => "Owner", null, null);
+        entry.ContextMenu = menu;
+        menu.Open(entry);
+        Dispatcher.UIThread.RunJobs();
+        var duplicate = menu.Items.OfType<MenuItem>().Single(item => Equals(item.Header, "Duplicate"));
 
-            Assert.True(IsEnabled(last, "Move Up"));
-            Assert.False(IsEnabled(last, "Move Down"));
-            Assert.False(IsEnabled(last, "Move to Bottom"));
-        }
+        duplicate.RaiseEvent(new global::Avalonia.Interactivity.RoutedEventArgs(MenuItem.ClickEvent));
+        Dispatcher.UIThread.RunJobs();
 
-        [AvaloniaFact]
-        public void Create_TargetIsNull_GreysDuplicate()
-        {
-            var (manager, list) = ShowSlotList(EntryMenuKind.None, 1);
-            var entry = EntryAt(list, 0);
-            var menu = ContextMenuPrefab.Create(entry, EntryMenuKind.Slot, () => null, () => "Owner", null, null);
-            entry.ContextMenu = menu;
-            menu.Open(entry);
-            Dispatcher.UIThread.RunJobs();
-            var duplicate = menu.Items.OfType<MenuItem>().Single(item => Equals(item.Header, "Duplicate"));
+        Assert.False(duplicate.IsEffectivelyEnabled);
+        Assert.Single(manager.ManagerData.Items);
+        menu.Close();
+    }
 
-            duplicate.RaiseEvent(new global::Avalonia.Interactivity.RoutedEventArgs(MenuItem.ClickEvent));
-            Dispatcher.UIThread.RunJobs();
+    [AvaloniaFact]
+    public void SlotMenu_MoveDown_MovesTheItemOfTheEntryAndNotTheSelectedItem()
+    {
+        var (manager, list) = ShowSlotList(EntryMenuKind.Slot, 3);
+        var item = manager.ManagerData.Items[0];
+        manager.SelectAt(2);
 
-            Assert.False(duplicate.IsEffectivelyEnabled);
-            Assert.Single(manager.ManagerData.Items);
-            menu.Close();
-        }
+        OpenMenu(EntryAt(list, 0)).Single(entry => Equals(entry.Header, "Move Down"))
+            .RaiseEvent(new global::Avalonia.Interactivity.RoutedEventArgs(MenuItem.ClickEvent));
+        Dispatcher.UIThread.RunJobs();
 
-        [AvaloniaFact]
-        public void SlotMenu_MoveDown_MovesTheItemOfTheEntryAndNotTheSelectedItem()
-        {
-            var (manager, list) = ShowSlotList(EntryMenuKind.Slot, 3);
-            var item = manager.ManagerData.Items[0];
-            manager.SelectAt(2);
+        Assert.Equal(1, manager.ManagerData.Items.IndexOf(item));
+    }
 
-            OpenMenu(EntryAt(list, 0)).Single(entry => Equals(entry.Header, "Move Down"))
-                .RaiseEvent(new global::Avalonia.Interactivity.RoutedEventArgs(MenuItem.ClickEvent));
-            Dispatcher.UIThread.RunJobs();
+    [AvaloniaFact]
+    public void Open_TheRepositoryMenu_HasTheNameAsTitleAndListsDuplicateRenameAndRemoveEverywhere()
+    {
+        var (manager, list) = ShowRepositoryList(EntryMenuKind.Repository, 2);
 
-            Assert.Equal(1, manager.ManagerData.Items.IndexOf(item));
-        }
+        var entries = OpenMenu(EntryAt(list, 0));
 
-        [AvaloniaFact]
-        public void Open_TheRepositoryMenu_HasTheNameAsTitleAndListsDuplicateRenameAndRemoveEverywhere()
-        {
-            var (manager, list) = ShowRepositoryList(EntryMenuKind.Repository, 2);
+        Assert.Equal(NameAt(manager, 0), PopupTitle.GetText(EntryAt(list, 0).ContextMenu!));
+        Assert.Equal(
+            ["Duplicate", "Rename", "-", "Delete Everywhere"],
+            HeadersOf(entries));
+    }
 
-            var entries = OpenMenu(EntryAt(list, 0));
+    [AvaloniaFact]
+    public void Show_EntryMenuNone_GivesTheEntriesNoMenu()
+    {
+        var (_, slotList) = ShowSlotList(EntryMenuKind.None, 1);
+        var (_, repositoryList) = ShowRepositoryList(EntryMenuKind.None, 1);
 
-            Assert.Equal(NameAt(manager, 0), PopupTitle.GetText(EntryAt(list, 0).ContextMenu!));
-            Assert.Equal(
-                ["Duplicate", "Rename", "-", "Delete Everywhere"],
-                HeadersOf(entries));
-        }
+        Assert.Null(EntryAt(slotList, 0).ContextMenu);
+        Assert.Null(EntryAt(repositoryList, 0).ContextMenu);
+    }
 
-        [AvaloniaFact]
-        public void Show_EntryMenuNone_GivesTheEntriesNoMenu()
-        {
-            var (_, slotList) = ShowSlotList(EntryMenuKind.None, 1);
-            var (_, repositoryList) = ShowRepositoryList(EntryMenuKind.None, 1);
+    [AvaloniaFact]
+    public void CardMenu_Duplicate_DuplicatesTheLayerOfTheCard()
+    {
+        var compositions = TestServiceProviderFactory.Create().GetRequiredService<PrefabManager>();
+        compositions.AddItem(typeof(Composition));
+        var layers = ((Composition)compositions.SelectedItem).LayerManager;
+        layers.AddItem(typeof(Layer));
+        layers.AddItem(typeof(Layer));
+        var view = new CMiX.Studio.Avalonia.Views.Compositing.ListCardComposable { ItemType = typeof(Layer), AddCaption = "Add Layer", DataContext = layers };
+        windows.Add(new Window { Content = view, Width = 400, Height = 600 }).Show();
+        Dispatcher.UIThread.RunJobs();
+        var item = layers.ManagerData.Items[0];
+        var card = view.GetVisualDescendants().OfType<CMiX.UI.Controls.Collection.Card>().First();
 
-            Assert.Null(EntryAt(slotList, 0).ContextMenu);
-            Assert.Null(EntryAt(repositoryList, 0).ContextMenu);
-        }
+        OpenMenu(card).Single(menuEntry => Equals(menuEntry.Header, "Duplicate"))
+            .RaiseEvent(new global::Avalonia.Interactivity.RoutedEventArgs(MenuItem.ClickEvent));
+        Dispatcher.UIThread.RunJobs();
 
-        [AvaloniaFact]
-        public void CardMenu_Duplicate_DuplicatesTheLayerOfTheCard()
-        {
-            var compositions = TestServiceProviderFactory.Create().GetRequiredService<PrefabManager>();
-            compositions.AddItem(typeof(Composition));
-            var layers = ((Composition)compositions.SelectedItem).LayerManager;
-            layers.AddItem(typeof(Layer));
-            layers.AddItem(typeof(Layer));
-            var view = new CMiX.Studio.Avalonia.Views.Compositing.ListCardComposable { ItemType = typeof(Layer), AddCaption = "Add Layer", DataContext = layers };
-            windows.Add(new Window { Content = view, Width = 400, Height = 600 }).Show();
-            Dispatcher.UIThread.RunJobs();
-            var item = layers.ManagerData.Items[0];
-            var card = view.GetVisualDescendants().OfType<CMiX.UI.Controls.Collection.Card>().First();
+        Assert.Equal(3, layers.ManagerData.Items.Count);
+        Assert.Equal(0, layers.ManagerData.Items.IndexOf(item));
+        Assert.NotSame(item, layers.ManagerData.Items[1]);
+    }
 
-            OpenMenu(card).Single(menuEntry => Equals(menuEntry.Header, "Duplicate"))
-                .RaiseEvent(new global::Avalonia.Interactivity.RoutedEventArgs(MenuItem.ClickEvent));
-            Dispatcher.UIThread.RunJobs();
+    [AvaloniaFact]
+    public void CardMenu_OfALayer_HasNoSavePresetEntry()
+    {
+        var compositions = TestServiceProviderFactory.Create().GetRequiredService<PrefabManager>();
+        compositions.AddItem(typeof(Composition));
+        var layers = ((Composition)compositions.SelectedItem).LayerManager;
+        layers.AddItem(typeof(Layer));
+        var view = new CMiX.Studio.Avalonia.Views.Compositing.ListCardComposable { ItemType = typeof(Layer), AddCaption = "Add Layer", DataContext = layers };
+        windows.Add(new Window { Content = view, Width = 400, Height = 600 }).Show();
+        Dispatcher.UIThread.RunJobs();
+        var card = view.GetVisualDescendants().OfType<CMiX.UI.Controls.Collection.Card>().First();
 
-            Assert.Equal(3, layers.ManagerData.Items.Count);
-            Assert.Equal(0, layers.ManagerData.Items.IndexOf(item));
-            Assert.NotSame(item, layers.ManagerData.Items[1]);
-        }
+        var entries = OpenMenu(card).Where(entry => entry.IsVisible);
 
-        [AvaloniaFact]
-        public void CardMenu_OfALayer_HasNoSavePresetEntry()
-        {
-            var compositions = TestServiceProviderFactory.Create().GetRequiredService<PrefabManager>();
-            compositions.AddItem(typeof(Composition));
-            var layers = ((Composition)compositions.SelectedItem).LayerManager;
-            layers.AddItem(typeof(Layer));
-            var view = new CMiX.Studio.Avalonia.Views.Compositing.ListCardComposable { ItemType = typeof(Layer), AddCaption = "Add Layer", DataContext = layers };
-            windows.Add(new Window { Content = view, Width = 400, Height = 600 }).Show();
-            Dispatcher.UIThread.RunJobs();
-            var card = view.GetVisualDescendants().OfType<CMiX.UI.Controls.Collection.Card>().First();
+        Assert.DoesNotContain(entries, entry => Equals(entry.Header, "Save Preset"));
+    }
 
-            var entries = OpenMenu(card).Where(entry => entry.IsVisible);
+    [AvaloniaFact]
+    public void SlotMenu_OfAList_ShowsNoShortcutAndMarksTheTitleOnly()
+    {
+        var (_, list) = ShowSlotList(EntryMenuKind.Slot, 2);
 
-            Assert.DoesNotContain(entries, entry => Equals(entry.Header, "Save Preset"));
-        }
+        var entries = OpenMenu(EntryAt(list, 0));
 
-        [AvaloniaFact]
-        public void SlotMenu_OfAList_ShowsNoShortcutAndMarksTheTitleOnly()
-        {
-            var (_, list) = ShowSlotList(EntryMenuKind.Slot, 2);
-
-            var entries = OpenMenu(EntryAt(list, 0));
-
-            Assert.All(entries, entry => Assert.Null(entry.InputGesture));
-            Assert.False(string.IsNullOrEmpty(PopupTitle.GetText(EntryAt(list, 0).ContextMenu!)));
-            Assert.DoesNotContain("danger", entries.Single(entry => Equals(entry.Header, "Remove")).Classes);
-            Assert.DoesNotContain("danger", entries.Single(entry => Equals(entry.Header, "Duplicate")).Classes);
-        }
+        Assert.All(entries, entry => Assert.Null(entry.InputGesture));
+        Assert.False(string.IsNullOrEmpty(PopupTitle.GetText(EntryAt(list, 0).ContextMenu!)));
+        Assert.DoesNotContain("danger", entries.Single(entry => Equals(entry.Header, "Remove")).Classes);
+        Assert.DoesNotContain("danger", entries.Single(entry => Equals(entry.Header, "Duplicate")).Classes);
     }
 }

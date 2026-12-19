@@ -7,63 +7,62 @@ using System.Threading.Tasks;
 using CMiX.Core.Networking.Workers;
 using Xunit;
 
-namespace CMiX.Core.Tests.Networking.Workers
+namespace CMiX.Core.Tests.Networking.Workers;
+
+public class WakeSignalTests
 {
-    public class WakeSignalTests
+    private static readonly TimeSpan Short = TimeSpan.FromMilliseconds(50);
+    private static readonly TimeSpan Long = TimeSpan.FromSeconds(5);
+
+    [Fact]
+    public async Task WaitAsync_AfterSet_ReturnsTrue()
     {
-        private static readonly TimeSpan Short = TimeSpan.FromMilliseconds(50);
-        private static readonly TimeSpan Long = TimeSpan.FromSeconds(5);
+        var signal = new WakeSignal();
+        signal.Set();
 
-        [Fact]
-        public async Task WaitAsync_AfterSet_ReturnsTrue()
-        {
-            var signal = new WakeSignal();
-            signal.Set();
+        Assert.True(await signal.WaitAsync(Long, CancellationToken.None));
+    }
 
-            Assert.True(await signal.WaitAsync(Long, CancellationToken.None));
-        }
+    [Fact]
+    public async Task WaitAsync_WithoutSet_ReturnsFalseAfterTheTimeout()
+    {
+        var signal = new WakeSignal();
 
-        [Fact]
-        public async Task WaitAsync_WithoutSet_ReturnsFalseAfterTheTimeout()
-        {
-            var signal = new WakeSignal();
+        Assert.False(await signal.WaitAsync(Short, CancellationToken.None));
+    }
 
-            Assert.False(await signal.WaitAsync(Short, CancellationToken.None));
-        }
+    [Fact]
+    public async Task WaitAsync_AfterManySets_ReturnsTrueOnceThenFalse()
+    {
+        var signal = new WakeSignal();
+        signal.Set();
+        signal.Set();
+        signal.Set();
 
-        [Fact]
-        public async Task WaitAsync_AfterManySets_ReturnsTrueOnceThenFalse()
-        {
-            var signal = new WakeSignal();
-            signal.Set();
-            signal.Set();
-            signal.Set();
+        Assert.True(await signal.WaitAsync(Long, CancellationToken.None));
+        Assert.False(await signal.WaitAsync(Short, CancellationToken.None));
+    }
 
-            Assert.True(await signal.WaitAsync(Long, CancellationToken.None));
-            Assert.False(await signal.WaitAsync(Short, CancellationToken.None));
-        }
+    [Fact]
+    public async Task WaitAsync_SetWhileWaiting_ReturnsTrue()
+    {
+        var signal = new WakeSignal();
+        var wait = signal.WaitAsync(Long, CancellationToken.None);
 
-        [Fact]
-        public async Task WaitAsync_SetWhileWaiting_ReturnsTrue()
-        {
-            var signal = new WakeSignal();
-            var wait = signal.WaitAsync(Long, CancellationToken.None);
+        signal.Set();
 
-            signal.Set();
+        Assert.True(await wait);
+    }
 
-            Assert.True(await wait);
-        }
+    [Fact]
+    public async Task WaitAsync_CancelledToken_Throws()
+    {
+        var signal = new WakeSignal();
+        using var source = new CancellationTokenSource();
+        var wait = signal.WaitAsync(Long, source.Token);
 
-        [Fact]
-        public async Task WaitAsync_CancelledToken_Throws()
-        {
-            var signal = new WakeSignal();
-            using var source = new CancellationTokenSource();
-            var wait = signal.WaitAsync(Long, source.Token);
+        source.Cancel();
 
-            source.Cancel();
-
-            await Assert.ThrowsAnyAsync<OperationCanceledException>(() => wait);
-        }
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => wait);
     }
 }

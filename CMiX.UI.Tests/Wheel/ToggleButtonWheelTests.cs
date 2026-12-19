@@ -14,158 +14,157 @@ using CMiX.UI.Tests.Support;
 using CommunityToolkit.Mvvm.ComponentModel;
 using Xunit;
 
-namespace CMiX.UI.Tests.Wheel
+namespace CMiX.UI.Tests.Wheel;
+
+// ToggleButtonWheel: Ctrl and the wheel flip a ToggleButton once per wheel event. A plain wheel scrolls the panel around.
+public partial class ToggleButtonWheelTests
 {
-    // ToggleButtonWheel: Ctrl and the wheel flip a ToggleButton once per wheel event. A plain wheel scrolls the panel around.
-    public partial class ToggleButtonWheelTests
+    private sealed record Shown(ToggleButton Toggle, ScrollViewer Scroll);
+
+    private static Shown Show(ToggleButton toggle)
     {
-        private sealed record Shown(ToggleButton Toggle, ScrollViewer Scroll);
+        toggle.Width = 200;
+        var panel = new StackPanel { Children = { toggle, new Border { Height = 1000 } } };
+        var scroll = new ScrollViewer { Content = panel, VerticalAlignment = VerticalAlignment.Stretch };
+        TestWindow.Show(scroll, 400, 200);
+        return new Shown(toggle, scroll);
+    }
 
-        private static Shown Show(ToggleButton toggle)
-        {
-            toggle.Width = 200;
-            var panel = new StackPanel { Children = { toggle, new Border { Height = 1000 } } };
-            var scroll = new ScrollViewer { Content = panel, VerticalAlignment = VerticalAlignment.Stretch };
-            TestWindow.Show(scroll, 400, 200);
-            return new Shown(toggle, scroll);
-        }
+    private static void Wheel(Control target, KeyModifiers modifiers, double delta)
+    {
+        target.RaiseEvent(new PointerWheelEventArgs(
+            target, new Pointer(Pointer.GetNextFreeId(), PointerType.Mouse, true), TopLevel.GetTopLevel(target)!,
+            new Point(20, 10), 0, new PointerPointProperties(RawInputModifiers.None, PointerUpdateKind.Other),
+            modifiers, new Vector(0, delta))
+        { RoutedEvent = InputElement.PointerWheelChangedEvent });
+        Dispatcher.UIThread.RunJobs();
+    }
 
-        private static void Wheel(Control target, KeyModifiers modifiers, double delta)
-        {
-            target.RaiseEvent(new PointerWheelEventArgs(
-                target, new Pointer(Pointer.GetNextFreeId(), PointerType.Mouse, true), TopLevel.GetTopLevel(target)!,
-                new Point(20, 10), 0, new PointerPointProperties(RawInputModifiers.None, PointerUpdateKind.Other),
-                modifiers, new Vector(0, delta))
-            { RoutedEvent = InputElement.PointerWheelChangedEvent });
-            Dispatcher.UIThread.RunJobs();
-        }
+    private partial class Holder : ObservableObject
+    {
+        [ObservableProperty]
+        private bool _isOn;
+    }
 
-        private partial class Holder : ObservableObject
-        {
-            [ObservableProperty]
-            private bool _isOn;
-        }
+    [AvaloniaFact]
+    public void Wheel_CtrlUp_FlipsTheToggle()
+    {
+        var shown = Show(new ToggleButton { IsChecked = false });
 
-        [AvaloniaFact]
-        public void Wheel_CtrlUp_FlipsTheToggle()
-        {
-            var shown = Show(new ToggleButton { IsChecked = false });
+        Wheel(shown.Toggle, KeyModifiers.Control, 1);
 
-            Wheel(shown.Toggle, KeyModifiers.Control, 1);
+        Assert.True(shown.Toggle.IsChecked);
+    }
 
-            Assert.True(shown.Toggle.IsChecked);
-        }
+    [AvaloniaFact]
+    public void Wheel_CtrlDown_FlipsTheToggle()
+    {
+        var shown = Show(new ToggleButton { IsChecked = true });
 
-        [AvaloniaFact]
-        public void Wheel_CtrlDown_FlipsTheToggle()
-        {
-            var shown = Show(new ToggleButton { IsChecked = true });
+        Wheel(shown.Toggle, KeyModifiers.Control, -1);
 
-            Wheel(shown.Toggle, KeyModifiers.Control, -1);
+        Assert.False(shown.Toggle.IsChecked);
+    }
 
-            Assert.False(shown.Toggle.IsChecked);
-        }
+    [AvaloniaFact]
+    public void Wheel_CtrlTwice_FlipsBack()
+    {
+        var shown = Show(new ToggleButton { IsChecked = false });
 
-        [AvaloniaFact]
-        public void Wheel_CtrlTwice_FlipsBack()
-        {
-            var shown = Show(new ToggleButton { IsChecked = false });
+        Wheel(shown.Toggle, KeyModifiers.Control, -3);
+        Assert.True(shown.Toggle.IsChecked);
+        Wheel(shown.Toggle, KeyModifiers.Control, -3);
 
-            Wheel(shown.Toggle, KeyModifiers.Control, -3);
-            Assert.True(shown.Toggle.IsChecked);
-            Wheel(shown.Toggle, KeyModifiers.Control, -3);
+        Assert.False(shown.Toggle.IsChecked);
+    }
 
-            Assert.False(shown.Toggle.IsChecked);
-        }
+    [AvaloniaFact]
+    public void Wheel_Plain_LeavesTheToggleAndScrollsThePanel()
+    {
+        var shown = Show(new ToggleButton { IsChecked = false });
 
-        [AvaloniaFact]
-        public void Wheel_Plain_LeavesTheToggleAndScrollsThePanel()
-        {
-            var shown = Show(new ToggleButton { IsChecked = false });
+        Wheel(shown.Toggle, KeyModifiers.None, -1);
 
-            Wheel(shown.Toggle, KeyModifiers.None, -1);
+        Assert.False(shown.Toggle.IsChecked);
+        Assert.True(shown.Scroll.Offset.Y > 0);
+    }
 
-            Assert.False(shown.Toggle.IsChecked);
-            Assert.True(shown.Scroll.Offset.Y > 0);
-        }
+    [AvaloniaFact]
+    public void Wheel_CtrlOnADisabledToggle_LeavesIt()
+    {
+        var shown = Show(new ToggleButton { IsChecked = false, IsEnabled = false });
 
-        [AvaloniaFact]
-        public void Wheel_CtrlOnADisabledToggle_LeavesIt()
-        {
-            var shown = Show(new ToggleButton { IsChecked = false, IsEnabled = false });
+        Wheel(shown.Toggle, KeyModifiers.Control, -1);
 
-            Wheel(shown.Toggle, KeyModifiers.Control, -1);
+        Assert.False(shown.Toggle.IsChecked);
+    }
 
-            Assert.False(shown.Toggle.IsChecked);
-        }
+    [AvaloniaFact]
+    public void Wheel_CtrlOnAToggleInADisabledParent_LeavesIt()
+    {
+        var shown = Show(new ToggleButton { IsChecked = false });
+        ((Control)shown.Toggle.Parent!).IsEnabled = false;
+        Dispatcher.UIThread.RunJobs();
 
-        [AvaloniaFact]
-        public void Wheel_CtrlOnAToggleInADisabledParent_LeavesIt()
-        {
-            var shown = Show(new ToggleButton { IsChecked = false });
-            ((Control)shown.Toggle.Parent!).IsEnabled = false;
-            Dispatcher.UIThread.RunJobs();
+        Wheel(shown.Toggle, KeyModifiers.Control, -1);
 
-            Wheel(shown.Toggle, KeyModifiers.Control, -1);
+        Assert.False(shown.Toggle.IsChecked);
+    }
 
-            Assert.False(shown.Toggle.IsChecked);
-        }
+    [AvaloniaFact]
+    public void Wheel_CtrlOnABoundToggle_ChangesTheSource()
+    {
+        var holder = new Holder();
+        var toggle = new ToggleButtonCMiX { DataContext = holder };
+        toggle.Bind(ToggleButton.IsCheckedProperty, new Binding(nameof(Holder.IsOn), BindingMode.TwoWay));
+        var shown = Show(toggle);
 
-        [AvaloniaFact]
-        public void Wheel_CtrlOnABoundToggle_ChangesTheSource()
-        {
-            var holder = new Holder();
-            var toggle = new ToggleButtonCMiX { DataContext = holder };
-            toggle.Bind(ToggleButton.IsCheckedProperty, new Binding(nameof(Holder.IsOn), BindingMode.TwoWay));
-            var shown = Show(toggle);
+        Wheel(shown.Toggle, KeyModifiers.Control, -1);
+        Assert.True(holder.IsOn);
+        holder.IsOn = false;
+        Dispatcher.UIThread.RunJobs();
 
-            Wheel(shown.Toggle, KeyModifiers.Control, -1);
-            Assert.True(holder.IsOn);
-            holder.IsOn = false;
-            Dispatcher.UIThread.RunJobs();
+        Assert.False(shown.Toggle.IsChecked);
+    }
 
-            Assert.False(shown.Toggle.IsChecked);
-        }
+    [AvaloniaFact]
+    public void Wheel_CtrlOnAToggleButtonBox_FlipsIt()
+    {
+        var shown = Show(new ToggleButton { IsChecked = false, Theme = Tokens.Theme("ToggleButtonBox") });
 
-        [AvaloniaFact]
-        public void Wheel_CtrlOnAToggleButtonBox_FlipsIt()
-        {
-            var shown = Show(new ToggleButton { IsChecked = false, Theme = Tokens.Theme("ToggleButtonBox") });
+        Wheel(shown.Toggle, KeyModifiers.Control, -1);
 
-            Wheel(shown.Toggle, KeyModifiers.Control, -1);
+        Assert.True(shown.Toggle.IsChecked);
+    }
 
-            Assert.True(shown.Toggle.IsChecked);
-        }
+    [AvaloniaFact]
+    public void Wheel_CtrlOnAToggleButtonCaptioned_FlipsIt()
+    {
+        var shown = Show(new ToggleButtonCaptioned { IsChecked = false, Caption = "On" });
 
-        [AvaloniaFact]
-        public void Wheel_CtrlOnAToggleButtonCaptioned_FlipsIt()
-        {
-            var shown = Show(new ToggleButtonCaptioned { IsChecked = false, Caption = "On" });
+        Wheel(shown.Toggle, KeyModifiers.Control, -1);
 
-            Wheel(shown.Toggle, KeyModifiers.Control, -1);
+        Assert.True(shown.Toggle.IsChecked);
+    }
 
-            Assert.True(shown.Toggle.IsChecked);
-        }
+    [AvaloniaFact]
+    public void Wheel_CtrlOnToggleButtonPopupSurface_LeavesIt()
+    {
+        var shown = Show(new ToggleButton { IsChecked = false, Theme = Tokens.Theme("ToggleButtonPopupSurface") });
 
-        [AvaloniaFact]
-        public void Wheel_CtrlOnToggleButtonPopupSurface_LeavesIt()
-        {
-            var shown = Show(new ToggleButton { IsChecked = false, Theme = Tokens.Theme("ToggleButtonPopupSurface") });
+        Wheel(shown.Toggle, KeyModifiers.Control, -1);
 
-            Wheel(shown.Toggle, KeyModifiers.Control, -1);
+        Assert.False(shown.Toggle.IsChecked);
+    }
 
-            Assert.False(shown.Toggle.IsChecked);
-        }
+    [AvaloniaFact]
+    public void Wheel_CtrlOnAToggleButtonPopup_LeavesItClosed()
+    {
+        var toggle = new ToggleButtonPopup { Content = "Add", PopupContent = new TextBlock { Text = "Short" }, Width = 200 };
+        TestWindow.Show(toggle, 400, 200);
 
-        [AvaloniaFact]
-        public void Wheel_CtrlOnAToggleButtonPopup_LeavesItClosed()
-        {
-            var toggle = new ToggleButtonPopup { Content = "Add", PopupContent = new TextBlock { Text = "Short" }, Width = 200 };
-            TestWindow.Show(toggle, 400, 200);
+        Wheel(toggle, KeyModifiers.Control, -1);
 
-            Wheel(toggle, KeyModifiers.Control, -1);
-
-            Assert.False(toggle.IsChecked);
-        }
+        Assert.False(toggle.IsChecked);
     }
 }

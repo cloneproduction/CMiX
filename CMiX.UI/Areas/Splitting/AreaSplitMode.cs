@@ -7,87 +7,86 @@ using CMiX.UI.Areas.Layout;
 using CMiX.UI.Areas.Tree;
 using CMiX.UI.Modes;
 
-namespace CMiX.UI.Areas.Splitting
+namespace CMiX.UI.Areas.Splitting;
+
+// The placement of a split, as in Blender: a line follows the pointer in the area under it. A commit splits that area at the line.
+internal sealed class AreaSplitMode : IModeTemporary
 {
-    // The placement of a split, as in Blender: a line follows the pointer in the area under it. A commit splits that area at the line.
-    internal sealed class AreaSplitMode : IModeTemporary
+    private readonly PanelAreas panel;
+    private readonly SplitDirection direction;
+    private PressEndsMode? press;
+
+    public AreaSplitMode(PanelAreas panel, AreaLeaf area, SplitDirection direction)
     {
-        private readonly PanelAreas panel;
-        private readonly SplitDirection direction;
-        private PressEndsMode? press;
+        this.panel = panel;
+        this.direction = direction;
+        Area = area;
+    }
 
-        public AreaSplitMode(PanelAreas panel, AreaLeaf area, SplitDirection direction)
+    // The area that a commit splits. It follows the pointer across the areas.
+    public AreaLeaf Area { get; private set; }
+
+    public double Ratio { get; private set; }
+
+    public bool IsInMode => press is not null;
+
+    public void Start(Point point)
+    {
+        press = PressEndsMode.StartTakingClick(panel, this);
+        if (press is not null)
         {
-            this.panel = panel;
-            this.direction = direction;
-            Area = area;
-        }
-
-        // The area that a commit splits. It follows the pointer across the areas.
-        public AreaLeaf Area { get; private set; }
-
-        public double Ratio { get; private set; }
-
-        public bool IsInMode => press is not null;
-
-        public void Start(Point point)
-        {
-            press = PressEndsMode.StartTakingClick(panel, this);
-            if (press is not null)
-            {
-                panel.Preview.Start(direction);
-                PlaceLine(point);
-            }
-        }
-
-        // Over an edge, the mode keeps its area and its line.
-        public void MoveTo(Point point)
-        {
-            if (!IsInMode || panel.AreaAt(point) is not { } area)
-                return;
-
-            Area = area;
+            panel.Preview.Start(direction);
             PlaceLine(point);
         }
+    }
 
-        public void CommitMode()
-        {
-            if (!IsInMode)
-                return;
+    // Over an edge, the mode keeps its area and its line.
+    public void MoveTo(Point point)
+    {
+        if (!IsInMode || panel.AreaAt(point) is not { } area)
+            return;
 
-            CancelMode();
-            if (AreaSplit.IsShare(Ratio))
-                panel.Tree?.SplitAreaAt(Area, direction, Ratio);
-        }
+        Area = area;
+        PlaceLine(point);
+    }
 
-        public void CancelMode()
-        {
-            if (!IsInMode)
-                return;
+    public void CommitMode()
+    {
+        if (!IsInMode)
+            return;
 
-            press!.Dispose();
-            press = null;
-            panel.Preview.IsVisible = false;
-        }
+        CancelMode();
+        if (AreaSplit.IsShare(Ratio))
+            panel.Tree?.SplitAreaAt(Area, direction, Ratio);
+    }
 
-        private void PlaceLine(Point point)
-        {
-            var bounds = panel.BoundsOf(Area);
-            var line = direction.Turn(bounds);
-            var position = LinePosition(line, direction.Turn(point).X);
-            Ratio = (position - line.X) / line.Width;
-            panel.Preview.Show(bounds, position);
-        }
+    public void CancelMode()
+    {
+        if (!IsInMode)
+            return;
 
-        // A line across the area keeps the least height at both ends, so each new area can show its bar. Without the room, the line is in the middle.
-        private double LinePosition(Rect line, double wanted)
-        {
-            var least = SplitDirectionAxis.Of(direction).LeastLength(() => panel.LeastHeightOf(Area));
+        press!.Dispose();
+        press = null;
+        panel.Preview.IsVisible = false;
+    }
 
-            if (line.X + least > line.Right - least)
-                return line.Center.X;
+    private void PlaceLine(Point point)
+    {
+        var bounds = panel.BoundsOf(Area);
+        var line = direction.Turn(bounds);
+        var position = LinePosition(line, direction.Turn(point).X);
+        Ratio = (position - line.X) / line.Width;
+        panel.Preview.Show(bounds, position);
+    }
 
-            return Math.Clamp(wanted, line.X + least, line.Right - least);
-        }
+    // A line across the area keeps the least height at both ends, so each new area can show its bar. Without the room, the line is in the middle.
+    private double LinePosition(Rect line, double wanted)
+    {
+        var least = SplitDirectionAxis.Of(direction).LeastLength(() => panel.LeastHeightOf(Area));
+
+        if (line.X + least > line.Right - least)
+            return line.Center.X;
+
+        return Math.Clamp(wanted, line.X + least, line.Right - least);
     }
 }

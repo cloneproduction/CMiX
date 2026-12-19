@@ -3,13 +3,12 @@
 
 using Avalonia.Controls;
 
-namespace CMiX.Studio.Avalonia.Views.Entities
+namespace CMiX.Studio.Avalonia.Views.Entities;
+
+public partial class PanelAddEntity : UserControl
 {
-    public partial class PanelAddEntity : UserControl
+    public PanelAddEntity()
     {
-        public PanelAddEntity()
-        {
-            InitializeComponent();
-        }
+        InitializeComponent();
     }
 }

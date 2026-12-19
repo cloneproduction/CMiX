@@ -3,19 +3,18 @@
 
 using Avalonia;
 
-namespace CMiX.Studio.Avalonia.Views.Modulation
-{
-    public partial class SliderModulatable : UserControlLimitedModulatable
-    {
-        static SliderModulatable()
-        {
-            MinimumProperty.OverrideDefaultValue<SliderModulatable>(0.0);
-            MaximumProperty.OverrideDefaultValue<SliderModulatable>(1.0);
-        }
+namespace CMiX.Studio.Avalonia.Views.Modulation;
 
-        public SliderModulatable()
-        {
-            InitializeComponent();
-        }
+public partial class SliderModulatable : UserControlLimitedModulatable
+{
+    static SliderModulatable()
+    {
+        MinimumProperty.OverrideDefaultValue<SliderModulatable>(0.0);
+        MaximumProperty.OverrideDefaultValue<SliderModulatable>(1.0);
+    }
+
+    public SliderModulatable()
+    {
+        InitializeComponent();
     }
 }

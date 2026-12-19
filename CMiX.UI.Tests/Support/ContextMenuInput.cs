@@ -1,14 +1,13 @@
 using Avalonia.Controls;
 using Avalonia.Threading;
 
-namespace CMiX.UI.Tests.Support
+namespace CMiX.UI.Tests.Support;
+
+internal static class ContextMenuInput
 {
-    internal static class ContextMenuInput
+    public static void Request(Control source)
     {
-        public static void Request(Control source)
-        {
-            source.RaiseEvent(new ContextRequestedEventArgs { Source = source });
-            Dispatcher.UIThread.RunJobs();
-        }
+        source.RaiseEvent(new ContextRequestedEventArgs { Source = source });
+        Dispatcher.UIThread.RunJobs();
     }
 }

@@ -17,85 +17,84 @@ using Xunit;
 using Composition = CMiX.Core.Compositing.Composition;
 using Layer = CMiX.Core.Compositing.Layer;
 
-namespace CMiX.Studio.Avalonia.Tests.Views.Menus
+namespace CMiX.Studio.Avalonia.Tests.Views.Menus;
+
+// The menu of an entry never opens while the name of the entry is in the edit mode. This holds for every kind of list.
+public class EntryMenuInEditModeTests : IDisposable
 {
-    // The menu of an entry never opens while the name of the entry is in the edit mode. This holds for every kind of list.
-    public class EntryMenuInEditModeTests : IDisposable
+    public enum EntryKind { LayerList, SlotList, RepositoryList }
+
+    public static TheoryData<EntryKind> Kinds => [EntryKind.LayerList, EntryKind.SlotList, EntryKind.RepositoryList];
+
+    private readonly TestWindows windows = new();
+
+    public void Dispose() => windows.Dispose();
+
+    private Control FirstEntry(EntryKind kind)
     {
-        public enum EntryKind { LayerList, SlotList, RepositoryList }
+        var provider = TestServiceProviderFactory.Create();
+        Control view;
+        Func<Control> entry;
 
-        public static TheoryData<EntryKind> Kinds => [EntryKind.LayerList, EntryKind.SlotList, EntryKind.RepositoryList];
-
-        private readonly TestWindows windows = new();
-
-        public void Dispose() => windows.Dispose();
-
-        private Control FirstEntry(EntryKind kind)
+        if (kind == EntryKind.LayerList)
         {
-            var provider = TestServiceProviderFactory.Create();
-            Control view;
-            Func<Control> entry;
-
-            if (kind == EntryKind.LayerList)
-            {
-                var compositions = provider.GetRequiredService<PrefabManager>();
-                compositions.AddItem(typeof(Composition));
-                var layers = ((Composition)compositions.SelectedItem).LayerManager;
-                layers.AddItem(typeof(Layer));
-                view = new ListComposable { ItemType = typeof(Layer), DataContext = layers };
-                entry = () => view.GetVisualDescendants().OfType<EntryComposable>().First();
-            }
-            else
-            {
-                var manager = provider.GetRequiredService<PrefabManager>();
-                view = kind == EntryKind.SlotList
-                    ? new ListPrefabSlot { DataContext = manager, EntryMenu = EntryMenuKind.Slot }
-                    : new ListRepository { DataContext = manager, ItemsSource = manager.ManagerData.Items, EntryMenu = EntryMenuKind.Repository };
-                windows.Add(new Window { Content = view, Width = 500, Height = 600 }).Show();
-                Dispatcher.UIThread.RunJobs();
-                manager.AddItem(typeof(Entity));
-                Dispatcher.UIThread.RunJobs();
-                entry = () => view.GetVisualDescendants().OfType<ListBoxItem>().First();
-            }
-
-            if (kind == EntryKind.LayerList)
-            {
-                windows.Add(new Window { Content = view, Width = 500, Height = 600 }).Show();
-                Dispatcher.UIThread.RunJobs();
-            }
-
-            return entry();
+            var compositions = provider.GetRequiredService<PrefabManager>();
+            compositions.AddItem(typeof(Composition));
+            var layers = ((Composition)compositions.SelectedItem).LayerManager;
+            layers.AddItem(typeof(Layer));
+            view = new ListComposable { ItemType = typeof(Layer), DataContext = layers };
+            entry = () => view.GetVisualDescendants().OfType<EntryComposable>().First();
+        }
+        else
+        {
+            var manager = provider.GetRequiredService<PrefabManager>();
+            view = kind == EntryKind.SlotList
+                ? new ListPrefabSlot { DataContext = manager, EntryMenu = EntryMenuKind.Slot }
+                : new ListRepository { DataContext = manager, ItemsSource = manager.ManagerData.Items, EntryMenu = EntryMenuKind.Repository };
+            windows.Add(new Window { Content = view, Width = 500, Height = 600 }).Show();
+            Dispatcher.UIThread.RunJobs();
+            manager.AddItem(typeof(Entity));
+            Dispatcher.UIThread.RunJobs();
+            entry = () => view.GetVisualDescendants().OfType<ListBoxItem>().First();
         }
 
-        private static void RequestMenuFrom(Control entry)
+        if (kind == EntryKind.LayerList)
         {
-            var input = entry.GetVisualDescendants().OfType<TextBox>().First();
-            input.RaiseEvent(new ContextRequestedEventArgs { Source = input });
+            windows.Add(new Window { Content = view, Width = 500, Height = 600 }).Show();
             Dispatcher.UIThread.RunJobs();
         }
 
-        [AvaloniaTheory]
-        [MemberData(nameof(Kinds))]
-        public void ContextRequest_OnTheName_OpensTheMenuOfTheEntry(EntryKind kind)
-        {
-            var entry = FirstEntry(kind);
+        return entry();
+    }
 
-            RequestMenuFrom(entry);
+    private static void RequestMenuFrom(Control entry)
+    {
+        var input = entry.GetVisualDescendants().OfType<TextBox>().First();
+        input.RaiseEvent(new ContextRequestedEventArgs { Source = input });
+        Dispatcher.UIThread.RunJobs();
+    }
 
-            Assert.True(entry.ContextMenu!.IsOpen);
-        }
+    [AvaloniaTheory]
+    [MemberData(nameof(Kinds))]
+    public void ContextRequest_OnTheName_OpensTheMenuOfTheEntry(EntryKind kind)
+    {
+        var entry = FirstEntry(kind);
 
-        [AvaloniaTheory]
-        [MemberData(nameof(Kinds))]
-        public void ContextRequest_WhileTheNameIsEdited_OpensNoMenu(EntryKind kind)
-        {
-            var entry = FirstEntry(kind);
-            entry.GetVisualDescendants().OfType<TextBoxEditable>().First().IsEditing = true;
-            Dispatcher.UIThread.RunJobs();
+        RequestMenuFrom(entry);
 
-            RequestMenuFrom(entry);
+        Assert.True(entry.ContextMenu!.IsOpen);
+    }
 
-            Assert.Null(entry.ContextMenu);
-        }
+    [AvaloniaTheory]
+    [MemberData(nameof(Kinds))]
+    public void ContextRequest_WhileTheNameIsEdited_OpensNoMenu(EntryKind kind)
+    {
+        var entry = FirstEntry(kind);
+        entry.GetVisualDescendants().OfType<TextBoxEditable>().First().IsEditing = true;
+        Dispatcher.UIThread.RunJobs();
+
+        RequestMenuFrom(entry);
+
+        Assert.Null(entry.ContextMenu);
     }
 }

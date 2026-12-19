@@ -5,22 +5,21 @@ using System.Collections.Generic;
 using Avalonia.Controls;
 using Avalonia.Interactivity;
 
-namespace CMiX.UI.Menus
+namespace CMiX.UI.Menus;
+
+// The entries that the handlers add at the end of a menu of ContextMenuTitled when it opens.
+public sealed class MenuEntriesRequestedEventArgs : RoutedEventArgs
 {
-    // The entries that the handlers add at the end of a menu of ContextMenuTitled when it opens.
-    public sealed class MenuEntriesRequestedEventArgs : RoutedEventArgs
+    private readonly List<MenuItem> entries = [];
+
+    public MenuEntriesRequestedEventArgs(RoutedEvent routedEvent)
+        : base(routedEvent)
     {
-        private readonly List<MenuItem> entries = [];
-
-        public MenuEntriesRequestedEventArgs(RoutedEvent routedEvent)
-            : base(routedEvent)
-        {
-        }
-
-        internal IReadOnlyList<MenuItem> Entries => entries;
-
-        public void AddLine() => entries.Add(new MenuItem { Header = ContextMenuTitled.LineHeader });
-
-        public void Add(MenuItem item) => entries.Add(item);
     }
+
+    internal IReadOnlyList<MenuItem> Entries => entries;
+
+    public void AddLine() => entries.Add(new MenuItem { Header = ContextMenuTitled.LineHeader });
+
+    public void Add(MenuItem item) => entries.Add(item);
 }

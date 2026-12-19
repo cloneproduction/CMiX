@@ -4,15 +4,14 @@
 using Avalonia;
 using Avalonia.Controls;
 
-namespace CMiX.UI.Controls.Parts
-{
-    // A muted entry or card sets IsMuted. Every Category icon inside it goes grey.
-    public static class IconState
-    {
-        public static readonly AttachedProperty<bool> IsMutedProperty =
-            AvaloniaProperty.RegisterAttached<Control, bool>("IsMuted", typeof(IconState), inherits: true);
+namespace CMiX.UI.Controls.Parts;
 
-        public static bool GetIsMuted(Control control) => control.GetValue(IsMutedProperty);
-        public static void SetIsMuted(Control control, bool value) => control.SetValue(IsMutedProperty, value);
-    }
+// A muted entry or card sets IsMuted. Every Category icon inside it goes grey.
+public static class IconState
+{
+    public static readonly AttachedProperty<bool> IsMutedProperty =
+        AvaloniaProperty.RegisterAttached<Control, bool>("IsMuted", typeof(IconState), inherits: true);
+
+    public static bool GetIsMuted(Control control) => control.GetValue(IsMutedProperty);
+    public static void SetIsMuted(Control control, bool value) => control.SetValue(IsMutedProperty, value);
 }

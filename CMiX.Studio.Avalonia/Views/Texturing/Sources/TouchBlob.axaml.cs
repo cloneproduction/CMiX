@@ -3,13 +3,12 @@
 
 using Avalonia.Controls;
 
-namespace CMiX.Studio.Avalonia.Views
+namespace CMiX.Studio.Avalonia.Views;
+
+public partial class TouchBlob : UserControl
 {
-    public partial class TouchBlob : UserControl
+    public TouchBlob()
     {
-        public TouchBlob()
-        {
-            InitializeComponent();
-        }
+        InitializeComponent();
     }
 }

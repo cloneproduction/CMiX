@@ -5,15 +5,14 @@ using CMiX.Core.Compositing;
 using CMiX.Core.Networking;
 using CMiX.Core.Networking.Messages;
 
-namespace CMiX.Studio.Avalonia.Tests.Support
+namespace CMiX.Studio.Avalonia.Tests.Support;
+
+// A sync target that cannot apply a project.
+public sealed class ThrowingSyncTarget : ISyncTarget
 {
-    // A sync target that cannot apply a project.
-    public sealed class ThrowingSyncTarget : ISyncTarget
-    {
-        public ProjectModel Capture() => throw new InvalidOperationException("The capture failed.");
+    public ProjectModel Capture() => throw new InvalidOperationException("The capture failed.");
 
-        public void ApplySnapshot(ProjectModel model) => throw new InvalidOperationException("The apply failed.");
+    public void ApplySnapshot(ProjectModel model) => throw new InvalidOperationException("The apply failed.");
 
-        public void Apply(IMessage message) => throw new InvalidOperationException("The apply failed.");
-    }
+    public void Apply(IMessage message) => throw new InvalidOperationException("The apply failed.");
 }

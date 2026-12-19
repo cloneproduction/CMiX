@@ -8,83 +8,82 @@ using Avalonia.Controls.Documents;
 using Avalonia.Media;
 using CMiX.UI.Search;
 
-namespace CMiX.UI.Controls.Texts
+namespace CMiX.UI.Controls.Texts;
+
+// A TextBlock that draws the letters of HighlightText in its text in HighlightForeground, AccentHoverBrush by default.
+public class TextBlockHighlighted : TextBlock
 {
-    // A TextBlock that draws the letters of HighlightText in its text in HighlightForeground, AccentHoverBrush by default.
-    public class TextBlockHighlighted : TextBlock
+    private const string HighlightBrushKey = "AccentHoverBrush";
+
+    public static readonly StyledProperty<string?> HighlightTextProperty =
+        AvaloniaProperty.Register<TextBlockHighlighted, string?>(nameof(HighlightText));
+
+    public string? HighlightText
     {
-        private const string HighlightBrushKey = "AccentHoverBrush";
+        get => GetValue(HighlightTextProperty);
+        set => SetValue(HighlightTextProperty, value);
+    }
 
-        public static readonly StyledProperty<string?> HighlightTextProperty =
-            AvaloniaProperty.Register<TextBlockHighlighted, string?>(nameof(HighlightText));
+    public static readonly StyledProperty<IBrush?> HighlightForegroundProperty =
+        AvaloniaProperty.Register<TextBlockHighlighted, IBrush?>(nameof(HighlightForeground));
 
-        public string? HighlightText
+    public IBrush? HighlightForeground
+    {
+        get => GetValue(HighlightForegroundProperty);
+        set => SetValue(HighlightForegroundProperty, value);
+    }
+
+    // The styles of the TextBlock apply to this control as well.
+    protected override Type StyleKeyOverride => typeof(TextBlock);
+
+    // The run of the highlighted letters, or null when no letter is highlighted. For the tests.
+    internal Run? HighlightRun { get; private set; }
+
+    protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
+    {
+        base.OnPropertyChanged(change);
+
+        if (change.Property == TextProperty || change.Property == HighlightTextProperty || change.Property == HighlightForegroundProperty)
+            ShowHighlight();
+    }
+
+    // A new collection each time: an Add to the collection of the TextBlock moves its Text into a run and empties the Text.
+    private void ShowHighlight()
+    {
+        var match = SearchRules.MatchIn(HighlightText, Text);
+        if (!match.IsFound)
         {
-            get => GetValue(HighlightTextProperty);
-            set => SetValue(HighlightTextProperty, value);
+            ClearHighlight();
+            return;
         }
 
-        public static readonly StyledProperty<IBrush?> HighlightForegroundProperty =
-            AvaloniaProperty.Register<TextBlockHighlighted, IBrush?>(nameof(HighlightForeground));
+        var text = Text!;
+        HighlightRun = CreateHighlightRun(text.Substring(match.Start, match.Length));
+        Inlines =
+        [
+            new Run(text.Substring(0, match.Start)),
+            HighlightRun,
+            new Run(text.Substring(match.Start + match.Length)),
+        ];
+    }
 
-        public IBrush? HighlightForeground
-        {
-            get => GetValue(HighlightForegroundProperty);
-            set => SetValue(HighlightForegroundProperty, value);
-        }
+    private void ClearHighlight()
+    {
+        if (HighlightRun is null)
+            return;
 
-        // The styles of the TextBlock apply to this control as well.
-        protected override Type StyleKeyOverride => typeof(TextBlock);
+        HighlightRun = null;
+        Inlines = [];
+    }
 
-        // The run of the highlighted letters, or null when no letter is highlighted. For the tests.
-        internal Run? HighlightRun { get; private set; }
+    private Run CreateHighlightRun(string letters)
+    {
+        var run = new Run(letters);
+        if (HighlightForeground is not null)
+            run.Foreground = HighlightForeground;
+        else
+            run.Bind(TextElement.ForegroundProperty, run.GetResourceObservable(HighlightBrushKey));
 
-        protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
-        {
-            base.OnPropertyChanged(change);
-
-            if (change.Property == TextProperty || change.Property == HighlightTextProperty || change.Property == HighlightForegroundProperty)
-                ShowHighlight();
-        }
-
-        // A new collection each time: an Add to the collection of the TextBlock moves its Text into a run and empties the Text.
-        private void ShowHighlight()
-        {
-            var match = SearchRules.MatchIn(HighlightText, Text);
-            if (!match.IsFound)
-            {
-                ClearHighlight();
-                return;
-            }
-
-            var text = Text!;
-            HighlightRun = CreateHighlightRun(text.Substring(match.Start, match.Length));
-            Inlines =
-            [
-                new Run(text.Substring(0, match.Start)),
-                HighlightRun,
-                new Run(text.Substring(match.Start + match.Length)),
-            ];
-        }
-
-        private void ClearHighlight()
-        {
-            if (HighlightRun is null)
-                return;
-
-            HighlightRun = null;
-            Inlines = [];
-        }
-
-        private Run CreateHighlightRun(string letters)
-        {
-            var run = new Run(letters);
-            if (HighlightForeground is not null)
-                run.Foreground = HighlightForeground;
-            else
-                run.Bind(TextElement.ForegroundProperty, run.GetResourceObservable(HighlightBrushKey));
-
-            return run;
-        }
+        return run;
     }
 }

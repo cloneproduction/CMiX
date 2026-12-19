@@ -3,13 +3,12 @@
 
 using Avalonia.Controls;
 
-namespace CMiX.Studio.Avalonia.Views
+namespace CMiX.Studio.Avalonia.Views;
+
+public partial class LISAModulator : UserControl
 {
-    public partial class LISAModulator : UserControl
+    public LISAModulator()
     {
-        public LISAModulator()
-        {
-            InitializeComponent();
-        }
+        InitializeComponent();
     }
 }

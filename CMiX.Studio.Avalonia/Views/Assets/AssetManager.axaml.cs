@@ -3,13 +3,12 @@
 
 using Avalonia.Controls;
 
-namespace CMiX.Studio.Avalonia.Views
+namespace CMiX.Studio.Avalonia.Views;
+
+public partial class AssetManager : UserControl
 {
-    public partial class AssetManager : UserControl
+    public AssetManager()
     {
-        public AssetManager()
-        {
-            InitializeComponent();
-        }
+        InitializeComponent();
     }
 }

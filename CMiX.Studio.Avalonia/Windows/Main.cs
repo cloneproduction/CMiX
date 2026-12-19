@@ -19,104 +19,103 @@ using CMiX.Studio.Avalonia.Tree;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 
-namespace CMiX.Studio.Avalonia.Windows
+namespace CMiX.Studio.Avalonia.Windows;
+
+public class Main : ObservableObject
 {
-    public class Main : ObservableObject
+    public Main(Project project,
+                         ProjectSession session,
+                         SyncPeer sync,
+                         ControlRepository controlRepository,
+                         AssetManager assetManager,
+                         Views.Windows.WindowCommands windowCommands,
+                         MainMenu mainMenu,
+                         ProjectFile projectFile,
+                         SyncSetup settingsSync,
+                         Preferences preferences,
+                         UndoManager undoManager,
+                         TransactionManager transactions,
+                         ShortcutMap shortcuts,
+                         InterfaceState interfaceState,
+                         ProjectTree projectTree,
+                         MasterBeatTempo tempo,
+                         NoticeLog notices)
     {
-        public Main(Project project,
-                             ProjectSession session,
-                             SyncPeer sync,
-                             ControlRepository controlRepository,
-                             AssetManager assetManager,
-                             Views.Windows.WindowCommands windowCommands,
-                             MainMenu mainMenu,
-                             ProjectFile projectFile,
-                             SyncSetup settingsSync,
-                             Preferences preferences,
-                             UndoManager undoManager,
-                             TransactionManager transactions,
-                             ShortcutMap shortcuts,
-                             InterfaceState interfaceState,
-                             ProjectTree projectTree,
-                             MasterBeatTempo tempo,
-                             NoticeLog notices)
+        Tempo = tempo;
+        Notices = notices;
+        _session = session;
+        _undoManager = undoManager;
+        Project = project;
+        Shortcuts = shortcuts;
+        Interface = interfaceState;
+        interfaceState.PropertyChanged += OnInterfacePropertyChanged;
+        UndoCommand = new RelayCommand(transactions.Undo, () => undoManager.CanUndo);
+        RedoCommand = new RelayCommand(transactions.Redo, () => undoManager.CanRedo);
+        undoManager.Changed += () =>
         {
-            Tempo = tempo;
-            Notices = notices;
-            _session = session;
-            _undoManager = undoManager;
-            Project = project;
-            Shortcuts = shortcuts;
-            Interface = interfaceState;
-            interfaceState.PropertyChanged += OnInterfacePropertyChanged;
-            UndoCommand = new RelayCommand(transactions.Undo, () => undoManager.CanUndo);
-            RedoCommand = new RelayCommand(transactions.Redo, () => undoManager.CanRedo);
-            undoManager.Changed += () =>
-            {
-                UndoCommand.NotifyCanExecuteChanged();
-                RedoCommand.NotifyCanExecuteChanged();
-            };
-            ProjectTree = projectTree;
-            Sync = sync;
-            WindowCommands = windowCommands;
-            AssetManager = assetManager;
-            MainMenu = mainMenu;
-            ProjectFile = projectFile;
-            SettingsSync = settingsSync;
-            Preferences = preferences;
-            ControlRepository = controlRepository;
-        }
-
-        private readonly ProjectSession _session;
-        private readonly UndoManager _undoManager;
-
-        public SyncPeer Sync { get; }
-
-        // The tempo strip under the menu.
-        public MasterBeatTempo Tempo { get; }
-
-        // The footer shows the latest notice of this log.
-        public NoticeLog Notices { get; }
-        public PrefabManager ColorPaletteManager => _session.ColorPalettes;
-        public PrefabManager BeatManager => _session.Beats;
-        public PrefabManager LightManager => _session.Lights;
-        public PrefabManager EntityManager => _session.Entities;
-        public PrefabManager TextureManager => _session.Textures;
-        public PrefabManager CameraManager => _session.Cameras;
-        // The views bind ControlRepository from the window and from a manager with the same path.
-        public ControlRepository ControlRepository { get; }
-        public Project Project { get; }
-        public ProjectTree ProjectTree { get; }
-
-        // The keyboard shortcuts. The key bindings of the window and of the tree read their gestures here.
-        public ShortcutMap Shortcuts { get; }
-
-        // The settings panel edits the interface settings with this. The tree uses the same object.
-        public InterfaceState Interface { get; }
-
-        public IRelayCommand UndoCommand { get; }
-        public IRelayCommand RedoCommand { get; }
-
-        public IDisposable BeginUndoCapture() => _undoManager.Capture();
-
-        public StrokeUndoScope BeginStrokeCapture() => new(_undoManager.Capture());
-
-        // The tree of areas of the window, from InterfaceState. A change is saved there.
-        public CMiX.UI.Areas.Tree.AreaTree Areas => Interface.Areas;
-
-        private void OnInterfacePropertyChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
-        {
-            if (e.PropertyName == nameof(InterfaceState.Areas))
-                OnPropertyChanged(nameof(Areas));
-        }
-
-        public AssetManager AssetManager { get; }
-        public MainMenu MainMenu { get; }
-        public ProjectFile ProjectFile { get; }
-        public SyncSetup SettingsSync { get; }
-
-        // The sync panel opens the Sync page of Preferences with this.
-        public Preferences Preferences { get; }
-        public Views.Windows.WindowCommands WindowCommands { get; }
+            UndoCommand.NotifyCanExecuteChanged();
+            RedoCommand.NotifyCanExecuteChanged();
+        };
+        ProjectTree = projectTree;
+        Sync = sync;
+        WindowCommands = windowCommands;
+        AssetManager = assetManager;
+        MainMenu = mainMenu;
+        ProjectFile = projectFile;
+        SettingsSync = settingsSync;
+        Preferences = preferences;
+        ControlRepository = controlRepository;
     }
+
+    private readonly ProjectSession _session;
+    private readonly UndoManager _undoManager;
+
+    public SyncPeer Sync { get; }
+
+    // The tempo strip under the menu.
+    public MasterBeatTempo Tempo { get; }
+
+    // The footer shows the latest notice of this log.
+    public NoticeLog Notices { get; }
+    public PrefabManager ColorPaletteManager => _session.ColorPalettes;
+    public PrefabManager BeatManager => _session.Beats;
+    public PrefabManager LightManager => _session.Lights;
+    public PrefabManager EntityManager => _session.Entities;
+    public PrefabManager TextureManager => _session.Textures;
+    public PrefabManager CameraManager => _session.Cameras;
+    // The views bind ControlRepository from the window and from a manager with the same path.
+    public ControlRepository ControlRepository { get; }
+    public Project Project { get; }
+    public ProjectTree ProjectTree { get; }
+
+    // The keyboard shortcuts. The key bindings of the window and of the tree read their gestures here.
+    public ShortcutMap Shortcuts { get; }
+
+    // The settings panel edits the interface settings with this. The tree uses the same object.
+    public InterfaceState Interface { get; }
+
+    public IRelayCommand UndoCommand { get; }
+    public IRelayCommand RedoCommand { get; }
+
+    public IDisposable BeginUndoCapture() => _undoManager.Capture();
+
+    public StrokeUndoScope BeginStrokeCapture() => new(_undoManager.Capture());
+
+    // The tree of areas of the window, from InterfaceState. A change is saved there.
+    public CMiX.UI.Areas.Tree.AreaTree Areas => Interface.Areas;
+
+    private void OnInterfacePropertyChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName == nameof(InterfaceState.Areas))
+            OnPropertyChanged(nameof(Areas));
+    }
+
+    public AssetManager AssetManager { get; }
+    public MainMenu MainMenu { get; }
+    public ProjectFile ProjectFile { get; }
+    public SyncSetup SettingsSync { get; }
+
+    // The sync panel opens the Sync page of Preferences with this.
+    public Preferences Preferences { get; }
+    public Views.Windows.WindowCommands WindowCommands { get; }
 }

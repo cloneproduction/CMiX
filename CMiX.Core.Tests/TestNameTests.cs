@@ -5,45 +5,44 @@ using System.Reflection;
 using System.Text.RegularExpressions;
 using Xunit;
 
-namespace CMiX.Tests
+namespace CMiX.Tests;
+
+// A test method is Method_Scenario_Result. The three test projects link this one file.
+public class TestNameTests
 {
-    // A test method is Method_Scenario_Result. The three test projects link this one file.
-    public class TestNameTests
+    private static readonly Regex NameRule = new Regex("^[A-Z][A-Za-z0-9]*_[A-Z][A-Za-z0-9]*_[A-Z][A-Za-z0-9]*$");
+
+    private static readonly HashSet<string> TestAttributeNames =
+    [
+        "FactAttribute", "TheoryAttribute",
+        "AvaloniaFactAttribute", "AvaloniaTheoryAttribute",
+        "WindowsFactAttribute",
+        "SkippableFactAttribute", "SkippableTheoryAttribute",
+    ];
+
+    private static bool IsTestAttribute(Type type)
     {
-        private static readonly Regex NameRule = new Regex("^[A-Z][A-Za-z0-9]*_[A-Z][A-Za-z0-9]*_[A-Z][A-Za-z0-9]*$");
-
-        private static readonly HashSet<string> TestAttributeNames =
-        [
-            "FactAttribute", "TheoryAttribute",
-            "AvaloniaFactAttribute", "AvaloniaTheoryAttribute",
-            "WindowsFactAttribute",
-            "SkippableFactAttribute", "SkippableTheoryAttribute",
-        ];
-
-        private static bool IsTestAttribute(Type type)
+        for (var t = type; t is not null; t = t.BaseType)
         {
-            for (var t = type; t is not null; t = t.BaseType)
-            {
-                if (TestAttributeNames.Contains(t.Name))
-                    return true;
-            }
-            return false;
+            if (TestAttributeNames.Contains(t.Name))
+                return true;
         }
+        return false;
+    }
 
-        [Fact]
-        public void Scan_TheTestAssembly_FindsNoBadNames()
-        {
-            var badNames = typeof(TestNameTests).Assembly.GetTypes()
-                .SelectMany(t => t.GetMethods(BindingFlags.Public | BindingFlags.Instance | BindingFlags.Static | BindingFlags.DeclaredOnly))
-                .Where(m => m.GetCustomAttributes(false).Any(a => IsTestAttribute(a.GetType())))
-                .Where(m => !NameRule.IsMatch(m.Name))
-                .Select(m => m.DeclaringType?.Name + "." + m.Name)
-                .OrderBy(n => n, StringComparer.Ordinal)
-                .ToList();
+    [Fact]
+    public void Scan_TheTestAssembly_FindsNoBadNames()
+    {
+        var badNames = typeof(TestNameTests).Assembly.GetTypes()
+            .SelectMany(t => t.GetMethods(BindingFlags.Public | BindingFlags.Instance | BindingFlags.Static | BindingFlags.DeclaredOnly))
+            .Where(m => m.GetCustomAttributes(false).Any(a => IsTestAttribute(a.GetType())))
+            .Where(m => !NameRule.IsMatch(m.Name))
+            .Select(m => m.DeclaringType?.Name + "." + m.Name)
+            .OrderBy(n => n, StringComparer.Ordinal)
+            .ToList();
 
-            Assert.True(badNames.Count == 0,
-                $"{badNames.Count} test names break Method_Scenario_Result:"
-                + Environment.NewLine + string.Join(Environment.NewLine, badNames));
-        }
+        Assert.True(badNames.Count == 0,
+            $"{badNames.Count} test names break Method_Scenario_Result:"
+            + Environment.NewLine + string.Join(Environment.NewLine, badNames));
     }
 }

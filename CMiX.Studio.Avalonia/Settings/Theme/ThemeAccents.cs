@@ -3,17 +3,16 @@
 
 using System.Collections.Generic;
 
-namespace CMiX.Studio.Avalonia.Settings.Theme
+namespace CMiX.Studio.Avalonia.Settings.Theme;
+
+// The Accent part of theme.json. Each value is a color as Avalonia parses it, #RRGGBB or #AARRGGBB.
+public class ThemeAccents
 {
-    // The Accent part of theme.json. Each value is a color as Avalonia parses it, #RRGGBB or #AARRGGBB.
-    public class ThemeAccents
-    {
-        public string? On { get; set; }
+    public string? On { get; set; }
 
-        public string? Muted { get; set; }
+    public string? Muted { get; set; }
 
-        public IEnumerable<KeyValuePair<string, string>> Roles() => ThemeRoles.Named(
-            new("Accent", On),
-            new("AccentMuted", Muted));
-    }
+    public IEnumerable<KeyValuePair<string, string>> Roles() => ThemeRoles.Named(
+        new("Accent", On),
+        new("AccentMuted", Muted));
 }

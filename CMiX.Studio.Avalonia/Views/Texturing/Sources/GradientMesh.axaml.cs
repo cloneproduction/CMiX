@@ -3,13 +3,12 @@
 
 using CMiX.Studio.Avalonia.Views.Texturing;
 
-namespace CMiX.Studio.Avalonia.Views
+namespace CMiX.Studio.Avalonia.Views;
+
+public partial class GradientMesh : PanelSource
 {
-    public partial class GradientMesh : PanelSource
+    public GradientMesh()
     {
-        public GradientMesh()
-        {
-            InitializeComponent();
-        }
+        InitializeComponent();
     }
 }

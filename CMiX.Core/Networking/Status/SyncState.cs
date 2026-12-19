@@ -7,281 +7,280 @@ using CMiX.Core.Networking.Store;
 using CMiX.Core.Networking.Workers;
 using CommunityToolkit.Mvvm.ComponentModel;
 
-namespace CMiX.Core.Networking.Status
+namespace CMiX.Core.Networking.Status;
+
+// The status, the positions, the counters and the error text of a peer. It lives as long as the peer.
+internal sealed partial class SyncState : ObservableObject
 {
-    // The status, the positions, the counters and the error text of a peer. It lives as long as the peer.
-    internal sealed partial class SyncState : ObservableObject
+    private const string OlderStoreTextOfWriter = "The data in Redis comes from an older CMiX. Push replaces it with the open project.";
+    private const string OlderStoreTextOfReader = "The data in Redis comes from an older CMiX. The engine waits until the Studio pushes.";
+
+    private readonly ControlMessenger _messenger;
+    private readonly OutgoingQueue _outgoing;
+
+    private volatile bool _isStarted;
+    private SyncPhase? _activity;
+    // True while the store holds a newer protocol. The dispatcher writes it.
+    private volatile bool _isUpdateNeeded;
+    // True while the store holds an older protocol. The dispatcher writes it.
+    private volatile bool _isStoreOlder;
+    // The last store reason the peer showed. A clear must not wipe another message.
+    private string _storeError = string.Empty;
+
+    public SyncState(ControlMessenger messenger, OutgoingQueue outgoing)
     {
-        private const string OlderStoreTextOfWriter = "The data in Redis comes from an older CMiX. Push replaces it with the open project.";
-        private const string OlderStoreTextOfReader = "The data in Redis comes from an older CMiX. The engine waits until the Studio pushes.";
+        _messenger = messenger;
+        _outgoing = outgoing;
+        _messenger.IsPeerGateClosed = true;
+    }
 
-        private readonly ControlMessenger _messenger;
-        private readonly OutgoingQueue _outgoing;
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsInSync), nameof(Phase), nameof(Status))]
+    private bool _isConnected;
 
-        private volatile bool _isStarted;
-        private SyncPhase? _activity;
-        // True while the store holds a newer protocol. The dispatcher writes it.
-        private volatile bool _isUpdateNeeded;
-        // True while the store holds an older protocol. The dispatcher writes it.
-        private volatile bool _isStoreOlder;
-        // The last store reason the peer showed. A clear must not wipe another message.
-        private string _storeError = string.Empty;
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsInSync), nameof(Phase), nameof(Status), nameof(CanPull))]
+    private bool _isJoined;
 
-        public SyncState(ControlMessenger messenger, OutgoingQueue outgoing)
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsInSync))]
+    private StreamPosition _lastAppliedId;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsInSync))]
+    private StreamPosition _tailId;
+
+    [ObservableProperty]
+    private StreamPosition _lastSentId;
+
+    [ObservableProperty]
+    private string _errorMessage = string.Empty;
+
+    [ObservableProperty]
+    private long _sentMessages;
+
+    [ObservableProperty]
+    private long _appliedMessages;
+
+    public ObservableCollection<PeerInfo> Peers { get; } = [];
+
+    public bool ListPeersEnabled { get; set; }
+
+    // Only a writer appends entries and pushes. Engines read and apply.
+    public bool IsWriter { get; set; }
+
+    // True between a Start and a Stop.
+    public bool IsStarted
+    {
+        get => _isStarted;
+        set => _isStarted = value;
+    }
+
+    // True when the run had a connection.
+    public bool WasConnected { get; set; }
+
+    public bool IsUpdateNeeded => _isUpdateNeeded;
+
+    public bool IsStoreOlder => _isStoreOlder;
+
+    public int PendingMessages => _outgoing.PendingCount;
+
+    public bool IsInSync => IsConnected && IsJoined && LastAppliedId == TailId;
+
+    public bool CanPull => !IsJoined && !IsStoreOlder;
+
+    // Another thread writes _activity, so the getter reads it once.
+    public SyncPhase Phase
+    {
+        get
         {
-            _messenger = messenger;
-            _outgoing = outgoing;
-            _messenger.IsPeerGateClosed = true;
+            var activity = _activity;
+            if (!_isStarted)
+                return SyncPhase.NotStarted;
+            if (IsUpdateNeeded)
+                return SyncPhase.UpdateNeeded;
+            if (!IsConnected && WasConnected)
+                return SyncPhase.Reconnecting;
+            if (!IsConnected)
+                return SyncPhase.Connecting;
+            if (IsStoreOlder && activity != SyncPhase.Pushing)
+                return SyncPhase.OlderStore;
+            if (activity.HasValue)
+                return activity.Value;
+            if (!IsJoined)
+                return SyncPhase.NotInSync;
+            return SyncPhase.Connected;
         }
+    }
 
-        [ObservableProperty]
-        [NotifyPropertyChangedFor(nameof(IsInSync), nameof(Phase), nameof(Status))]
-        private bool _isConnected;
+    public string Status => SyncPhaseText.Of(Phase);
 
-        [ObservableProperty]
-        [NotifyPropertyChangedFor(nameof(IsInSync), nameof(Phase), nameof(Status), nameof(CanPull))]
-        private bool _isJoined;
-
-        [ObservableProperty]
-        [NotifyPropertyChangedFor(nameof(IsInSync))]
-        private StreamPosition _lastAppliedId;
-
-        [ObservableProperty]
-        [NotifyPropertyChangedFor(nameof(IsInSync))]
-        private StreamPosition _tailId;
-
-        [ObservableProperty]
-        private StreamPosition _lastSentId;
-
-        [ObservableProperty]
-        private string _errorMessage = string.Empty;
-
-        [ObservableProperty]
-        private long _sentMessages;
-
-        [ObservableProperty]
-        private long _appliedMessages;
-
-        public ObservableCollection<PeerInfo> Peers { get; } = [];
-
-        public bool ListPeersEnabled { get; set; }
-
-        // Only a writer appends entries and pushes. Engines read and apply.
-        public bool IsWriter { get; set; }
-
-        // True between a Start and a Stop.
-        public bool IsStarted
+    private string OlderStoreText
+    {
+        get
         {
-            get => _isStarted;
-            set => _isStarted = value;
+            if (IsWriter)
+                return OlderStoreTextOfWriter;
+
+            return OlderStoreTextOfReader;
         }
+    }
 
-        // True when the run had a connection.
-        public bool WasConnected { get; set; }
+    // The flags change at once. They raise no notification.
+    public void ClearFlags()
+    {
+        _activity = null;
+        _isUpdateNeeded = false;
+        ClearConnectionFlags();
+    }
 
-        public bool IsUpdateNeeded => _isUpdateNeeded;
+    public void ClearConnectionFlags()
+    {
+        WasConnected = false;
+        _storeError = string.Empty;
+    }
 
-        public bool IsStoreOlder => _isStoreOlder;
+    // A new store can restart its IDs, so the positions go back to zero. Runs on the dispatcher thread.
+    public void Reset()
+    {
+        LastSentId = StreamPosition.Zero;
+        LastAppliedId = StreamPosition.Zero;
+        TailId = StreamPosition.Zero;
+        IsConnected = false;
+        IsJoined = false;
+        UpdateSending();
+        ClearStoreOlder();
+        Peers.Clear();
+        NotifyPhase();
+    }
 
-        public int PendingMessages => _outgoing.PendingCount;
+    public void SetActivity(SyncPhase? activity)
+    {
+        _activity = activity;
+        UpdateSending();
+        NotifyPhase();
+    }
 
-        public bool IsInSync => IsConnected && IsJoined && LastAppliedId == TailId;
+    // The tail only moves up.
+    public void AdvanceTo(StreamPosition position)
+    {
+        LastAppliedId = position;
+        if (position > TailId)
+            TailId = position;
+    }
 
-        public bool CanPull => !IsJoined && !IsStoreOlder;
+    public void ReplacePeers(IReadOnlyList<PeerInfo> peers)
+    {
+        Peers.Clear();
+        foreach (var peer in peers)
+            Peers.Add(peer);
+    }
 
-        // Another thread writes _activity, so the getter reads it once.
-        public SyncPhase Phase
-        {
-            get
-            {
-                var activity = _activity;
-                if (!_isStarted)
-                    return SyncPhase.NotStarted;
-                if (IsUpdateNeeded)
-                    return SyncPhase.UpdateNeeded;
-                if (!IsConnected && WasConnected)
-                    return SyncPhase.Reconnecting;
-                if (!IsConnected)
-                    return SyncPhase.Connecting;
-                if (IsStoreOlder && activity != SyncPhase.Pushing)
-                    return SyncPhase.OlderStore;
-                if (activity.HasValue)
-                    return activity.Value;
-                if (!IsJoined)
-                    return SyncPhase.NotInSync;
-                return SyncPhase.Connected;
-            }
-        }
+    // The peer leaves the joined state, so it appends nothing to the newer data.
+    public void MarkUpdateNeeded()
+    {
+        IsJoined = false;
+        ClearStoreOlder();
+        _isUpdateNeeded = true;
+        NotifyPhase();
+    }
 
-        public string Status => SyncPhaseText.Of(Phase);
+    // The peer leaves the joined state, so the user pushes or pulls. Runs on the dispatcher thread.
+    public void MarkNotInSync()
+    {
+        IsJoined = false;
+        ClearStoreOlder();
+        NotifyPhase();
+    }
 
-        private string OlderStoreText
-        {
-            get
-            {
-                if (IsWriter)
-                    return OlderStoreTextOfWriter;
+    // Runs on the dispatcher thread.
+    public void ClearUpdateNeeded()
+    {
+        if (!IsUpdateNeeded)
+            return;
 
-                return OlderStoreTextOfReader;
-            }
-        }
+        _isUpdateNeeded = false;
+        NotifyPhase();
+    }
 
-        // The flags change at once. They raise no notification.
-        public void ClearFlags()
-        {
-            _activity = null;
-            _isUpdateNeeded = false;
-            ClearConnectionFlags();
-        }
+    // The peer leaves the joined state and shows why.
+    public void MarkStoreOlder()
+    {
+        ClearUpdateNeeded();
+        _isStoreOlder = true;
+        IsJoined = false;
+        ErrorMessage = OlderStoreText;
+        NotifyStoreOlder();
+    }
 
-        public void ClearConnectionFlags()
-        {
-            WasConnected = false;
-            _storeError = string.Empty;
-        }
+    // Runs on the dispatcher thread. It clears ErrorMessage only when it still shows the older store.
+    public void ClearStoreOlder()
+    {
+        if (!IsStoreOlder)
+            return;
 
-        // A new store can restart its IDs, so the positions go back to zero. Runs on the dispatcher thread.
-        public void Reset()
-        {
-            LastSentId = StreamPosition.Zero;
-            LastAppliedId = StreamPosition.Zero;
-            TailId = StreamPosition.Zero;
-            IsConnected = false;
-            IsJoined = false;
-            UpdateSending();
-            ClearStoreOlder();
-            Peers.Clear();
-            NotifyPhase();
-        }
+        _isStoreOlder = false;
+        if (ErrorMessage == OlderStoreText)
+            ErrorMessage = string.Empty;
 
-        public void SetActivity(SyncPhase? activity)
-        {
-            _activity = activity;
-            UpdateSending();
-            NotifyPhase();
-        }
+        NotifyStoreOlder();
+    }
 
-        // The tail only moves up.
-        public void AdvanceTo(StreamPosition position)
-        {
-            LastAppliedId = position;
-            if (position > TailId)
-                TailId = position;
-        }
+    // Shows the peer as connected and clears the store error. Runs on the dispatcher thread.
+    public void ShowConnected()
+    {
+        WasConnected = true;
+        IsConnected = true;
+        ClearStoreError();
+        NotifyPhase();
+    }
 
-        public void ReplacePeers(IReadOnlyList<PeerInfo> peers)
-        {
-            Peers.Clear();
-            foreach (var peer in peers)
-                Peers.Add(peer);
-        }
+    private void ClearStoreError()
+    {
+        if (ErrorMessage == _storeError)
+            ErrorMessage = string.Empty;
 
-        // The peer leaves the joined state, so it appends nothing to the newer data.
-        public void MarkUpdateNeeded()
-        {
-            IsJoined = false;
-            ClearStoreOlder();
-            _isUpdateNeeded = true;
-            NotifyPhase();
-        }
+        _storeError = string.Empty;
+    }
 
-        // The peer leaves the joined state, so the user pushes or pulls. Runs on the dispatcher thread.
-        public void MarkNotInSync()
-        {
-            IsJoined = false;
-            ClearStoreOlder();
-            NotifyPhase();
-        }
+    // Shows a reason only when it is not empty.
+    public void ShowStoreError(string reason)
+    {
+        if (reason.Length == 0)
+            return;
 
-        // Runs on the dispatcher thread.
-        public void ClearUpdateNeeded()
-        {
-            if (!IsUpdateNeeded)
-                return;
+        ErrorMessage = reason;
+        _storeError = reason;
+    }
 
-            _isUpdateNeeded = false;
-            NotifyPhase();
-        }
+    public void NotifyPendingMessages() => OnPropertyChanged(nameof(PendingMessages));
 
-        // The peer leaves the joined state and shows why.
-        public void MarkStoreOlder()
-        {
-            ClearUpdateNeeded();
-            _isStoreOlder = true;
-            IsJoined = false;
-            ErrorMessage = OlderStoreText;
-            NotifyStoreOlder();
-        }
+    public void NotifyPhase()
+    {
+        OnPropertyChanged(nameof(Phase));
+        OnPropertyChanged(nameof(Status));
+    }
 
-        // Runs on the dispatcher thread. It clears ErrorMessage only when it still shows the older store.
-        public void ClearStoreOlder()
-        {
-            if (!IsStoreOlder)
-                return;
+    private void NotifyStoreOlder()
+    {
+        OnPropertyChanged(nameof(CanPull));
+        NotifyPhase();
+    }
 
-            _isStoreOlder = false;
-            if (ErrorMessage == OlderStoreText)
-                ErrorMessage = string.Empty;
+    // The queue appends only while joined and connected, and not during a push.
+    partial void OnIsJoinedChanged(bool value) => UpdateSending();
 
-            NotifyStoreOlder();
-        }
+    partial void OnIsConnectedChanged(bool value) => UpdateSending();
 
-        // Shows the peer as connected and clears the store error. Runs on the dispatcher thread.
-        public void ShowConnected()
-        {
-            WasConnected = true;
-            IsConnected = true;
-            ClearStoreError();
-            NotifyPhase();
-        }
+    private void UpdateSending()
+    {
+        var isPushing = _activity == SyncPhase.Pushing;
+        // The messages of a push wait in the queue.
+        _messenger.IsPeerGateClosed = !IsJoined && !isPushing;
 
-        private void ClearStoreError()
-        {
-            if (ErrorMessage == _storeError)
-                ErrorMessage = string.Empty;
-
-            _storeError = string.Empty;
-        }
-
-        // Shows a reason only when it is not empty.
-        public void ShowStoreError(string reason)
-        {
-            if (reason.Length == 0)
-                return;
-
-            ErrorMessage = reason;
-            _storeError = reason;
-        }
-
-        public void NotifyPendingMessages() => OnPropertyChanged(nameof(PendingMessages));
-
-        public void NotifyPhase()
-        {
-            OnPropertyChanged(nameof(Phase));
-            OnPropertyChanged(nameof(Status));
-        }
-
-        private void NotifyStoreOlder()
-        {
-            OnPropertyChanged(nameof(CanPull));
-            NotifyPhase();
-        }
-
-        // The queue appends only while joined and connected, and not during a push.
-        partial void OnIsJoinedChanged(bool value) => UpdateSending();
-
-        partial void OnIsConnectedChanged(bool value) => UpdateSending();
-
-        private void UpdateSending()
-        {
-            var isPushing = _activity == SyncPhase.Pushing;
-            // The messages of a push wait in the queue.
-            _messenger.IsPeerGateClosed = !IsJoined && !isPushing;
-
-            if (IsJoined && IsConnected && !isPushing)
-                _outgoing.Open();
-            else
-                _outgoing.Close();
-        }
+        if (IsJoined && IsConnected && !isPushing)
+            _outgoing.Open();
+        else
+            _outgoing.Close();
     }
 }

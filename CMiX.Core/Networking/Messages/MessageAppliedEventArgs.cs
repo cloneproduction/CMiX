@@ -3,18 +3,17 @@
 
 using CMiX.Core.Networking.Store;
 
-namespace CMiX.Core.Networking.Messages
-{
-    // Carries a stream entry and its message for the MessageApplied event.
-    public sealed class MessageAppliedEventArgs : EventArgs
-    {
-        public MessageAppliedEventArgs(StreamEntry entry, IMessage message)
-        {
-            Entry = entry;
-            Message = message;
-        }
+namespace CMiX.Core.Networking.Messages;
 
-        public StreamEntry Entry { get; }
-        public IMessage Message { get; }
+// Carries a stream entry and its message for the MessageApplied event.
+public sealed class MessageAppliedEventArgs : EventArgs
+{
+    public MessageAppliedEventArgs(StreamEntry entry, IMessage message)
+    {
+        Entry = entry;
+        Message = message;
     }
+
+    public StreamEntry Entry { get; }
+    public IMessage Message { get; }
 }

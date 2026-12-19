@@ -9,115 +9,114 @@ using CMiX.Core.Texturing.Sources;
 using CMiX.Studio.Avalonia.Badges;
 using CMiX.Studio.Avalonia.Tree.Kinds;
 
-namespace CMiX.Studio.Avalonia.Tree.Nodes
+namespace CMiX.Studio.Avalonia.Tree.Nodes;
+
+// A recount that changes a count recounts the entry above too.
+internal sealed class EntryCounts
 {
-    // A recount that changes a count recounts the entry above too.
-    internal sealed class EntryCounts
+    private readonly TreeNode entry;
+    private readonly EntryCounts? parentCounts;
+    private int hiddenCount;
+
+    public EntryCounts(TreeNode entry, EntryCounts? parentCounts)
     {
-        private readonly TreeNode entry;
-        private readonly EntryCounts? parentCounts;
-        private int hiddenCount;
+        this.entry = entry;
+        this.parentCounts = parentCounts;
+    }
 
-        public EntryCounts(TreeNode entry, EntryCounts? parentCounts)
+    // A path with no asset counts as missing too.
+    private bool IsMissingAsset =>
+        entry.Item is IAssetTextureSource { AssetSelector: { } selector }
+        && (selector.Asset is { FileExists: false } || (selector.Asset is null && !string.IsNullOrEmpty(selector.FilePath?.Value)));
+
+    public int HiddenCount => hiddenCount;
+    public bool HasHiddenEntries => hiddenCount > 0;
+
+    public void Count()
+    {
+        entry.Badges.SetKindCounts(ComputeKindCounts());
+        hiddenCount = ComputeHiddenCount();
+        entry.Badges.HasHiddenEntries = HasHiddenEntries;
+        entry.Badges.IsMissingAsset = IsMissingAsset;
+        entry.Badges.SetMissingCount(ComputeMissingCount());
+    }
+
+    public void WatchAsset()
+    {
+        if (entry.Item is IAssetTextureSource { AssetSelector: { } selector })
+            selector.PropertyChanged += OnAssetSelectorChanged;
+    }
+
+    public void UnwatchAsset()
+    {
+        if (entry.Item is IAssetTextureSource { AssetSelector: { } selector })
+            selector.PropertyChanged -= OnAssetSelectorChanged;
+    }
+
+    public void RecountAll()
+    {
+        RecountKinds();
+        RecountHidden();
+        RecountMissing();
+    }
+
+    public void RecountHiddenAbove() => parentCounts?.RecountHidden();
+
+    private List<KindCount> ComputeKindCounts()
+    {
+        var counts = new Dictionary<TreeCategory, int>();
+        foreach (var child in entry.Children)
         {
-            this.entry = entry;
-            this.parentCounts = parentCounts;
+            if (child.Category is not { } category)
+                continue;
+
+            var number = child.Item is not null ? 1 : child.Children.Count;
+            if (number > 0)
+                counts[category] = counts.GetValueOrDefault(category) + number;
         }
 
-        // A path with no asset counts as missing too.
-        private bool IsMissingAsset =>
-            entry.Item is IAssetTextureSource { AssetSelector: { } selector }
-            && (selector.Asset is { FileExists: false } || (selector.Asset is null && !string.IsNullOrEmpty(selector.FilePath?.Value)));
+        return counts.Select(count => new KindCount(count.Key, count.Value)).ToList();
+    }
 
-        public int HiddenCount => hiddenCount;
-        public bool HasHiddenEntries => hiddenCount > 0;
+    private int ComputeMissingCount() => (IsMissingAsset ? 1 : 0) + entry.Children.Sum(child => child.Badges.MissingCount);
 
-        public void Count()
-        {
-            entry.Badges.SetKindCounts(ComputeKindCounts());
-            hiddenCount = ComputeHiddenCount();
-            entry.Badges.HasHiddenEntries = HasHiddenEntries;
-            entry.Badges.IsMissingAsset = IsMissingAsset;
-            entry.Badges.SetMissingCount(ComputeMissingCount());
-        }
+    private int ComputeHiddenCount() => entry.Children.Sum(child => (child.IsHidden ? 1 : 0) + child.HiddenCount);
 
-        public void WatchAsset()
-        {
-            if (entry.Item is IAssetTextureSource { AssetSelector: { } selector })
-                selector.PropertyChanged += OnAssetSelectorChanged;
-        }
+    // The entries under a group change what its parent holds.
+    private void RecountKinds()
+    {
+        entry.Badges.SetKindCounts(ComputeKindCounts());
+        if (entry.Item is null)
+            parentCounts?.RecountKinds();
+    }
 
-        public void UnwatchAsset()
-        {
-            if (entry.Item is IAssetTextureSource { AssetSelector: { } selector })
-                selector.PropertyChanged -= OnAssetSelectorChanged;
-        }
+    private void RecountMissing()
+    {
+        entry.Badges.IsMissingAsset = IsMissingAsset;
+        var count = ComputeMissingCount();
+        if (count == entry.Badges.MissingCount)
+            return;
 
-        public void RecountAll()
-        {
-            RecountKinds();
-            RecountHidden();
+        entry.Badges.SetMissingCount(count);
+        parentCounts?.RecountMissing();
+    }
+
+    private void RecountHidden()
+    {
+        var count = ComputeHiddenCount();
+        if (count == hiddenCount)
+            return;
+
+        hiddenCount = count;
+        entry.RaiseHiddenCountChanged();
+        entry.Badges.HasHiddenEntries = HasHiddenEntries;
+
+        parentCounts?.RecountHidden();
+    }
+
+    private void OnAssetSelectorChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName == nameof(AssetSelector.Asset))
             RecountMissing();
-        }
-
-        public void RecountHiddenAbove() => parentCounts?.RecountHidden();
-
-        private List<KindCount> ComputeKindCounts()
-        {
-            var counts = new Dictionary<TreeCategory, int>();
-            foreach (var child in entry.Children)
-            {
-                if (child.Category is not { } category)
-                    continue;
-
-                var number = child.Item is not null ? 1 : child.Children.Count;
-                if (number > 0)
-                    counts[category] = counts.GetValueOrDefault(category) + number;
-            }
-
-            return counts.Select(count => new KindCount(count.Key, count.Value)).ToList();
-        }
-
-        private int ComputeMissingCount() => (IsMissingAsset ? 1 : 0) + entry.Children.Sum(child => child.Badges.MissingCount);
-
-        private int ComputeHiddenCount() => entry.Children.Sum(child => (child.IsHidden ? 1 : 0) + child.HiddenCount);
-
-        // The entries under a group change what its parent holds.
-        private void RecountKinds()
-        {
-            entry.Badges.SetKindCounts(ComputeKindCounts());
-            if (entry.Item is null)
-                parentCounts?.RecountKinds();
-        }
-
-        private void RecountMissing()
-        {
-            entry.Badges.IsMissingAsset = IsMissingAsset;
-            var count = ComputeMissingCount();
-            if (count == entry.Badges.MissingCount)
-                return;
-
-            entry.Badges.SetMissingCount(count);
-            parentCounts?.RecountMissing();
-        }
-
-        private void RecountHidden()
-        {
-            var count = ComputeHiddenCount();
-            if (count == hiddenCount)
-                return;
-
-            hiddenCount = count;
-            entry.RaiseHiddenCountChanged();
-            entry.Badges.HasHiddenEntries = HasHiddenEntries;
-
-            parentCounts?.RecountHidden();
-        }
-
-        private void OnAssetSelectorChanged(object? sender, PropertyChangedEventArgs e)
-        {
-            if (e.PropertyName == nameof(AssetSelector.Asset))
-                RecountMissing();
-        }
     }
 }

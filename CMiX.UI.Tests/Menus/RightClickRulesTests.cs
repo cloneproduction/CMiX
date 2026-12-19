@@ -6,57 +6,56 @@ using Avalonia.Headless.XUnit;
 using CMiX.UI.Menus;
 using Xunit;
 
-namespace CMiX.UI.Tests.Menus
+namespace CMiX.UI.Tests.Menus;
+
+public class RightClickRulesTests
 {
-    public class RightClickRulesTests
+    [AvaloniaFact]
+    public void IsKeptBelow_ATextBoxBelowTheHost_IsTrue()
     {
-        [AvaloniaFact]
-        public void IsKeptBelow_ATextBoxBelowTheHost_IsTrue()
-        {
-            var part = new TextBox();
-            var host = new Border { Child = new Border { Child = part } };
+        var part = new TextBox();
+        var host = new Border { Child = new Border { Child = part } };
 
-            Assert.True(RightClickRules.IsKeptBelow(part, host));
-        }
+        Assert.True(RightClickRules.IsKeptBelow(part, host));
+    }
 
-        [AvaloniaFact]
-        public void IsKeptBelow_APartInAControlWithASetContextMenuAndNoOpenerBelowTheHost_IsFalse()
-        {
-            var part = new Border();
-            var host = new Border { Child = new Border { ContextMenu = new ContextMenu(), Child = part } };
+    [AvaloniaFact]
+    public void IsKeptBelow_APartInAControlWithASetContextMenuAndNoOpenerBelowTheHost_IsFalse()
+    {
+        var part = new Border();
+        var host = new Border { Child = new Border { ContextMenu = new ContextMenu(), Child = part } };
 
-            Assert.False(RightClickRules.IsKeptBelow(part, host));
-        }
+        Assert.False(RightClickRules.IsKeptBelow(part, host));
+    }
 
-        [AvaloniaFact]
-        public void IsKeptBelow_APartInAControlWithAnOpenerMenuBelowTheHost_IsTrue()
-        {
-            var part = new Border();
-            var inner = new Border { Child = part };
-            ContextMenuOpener.Attach(inner, () => new ContextMenu());
-            var host = new Border { Child = inner };
+    [AvaloniaFact]
+    public void IsKeptBelow_APartInAControlWithAnOpenerMenuBelowTheHost_IsTrue()
+    {
+        var part = new Border();
+        var inner = new Border { Child = part };
+        ContextMenuOpener.Attach(inner, () => new ContextMenu());
+        var host = new Border { Child = inner };
 
-            Assert.True(RightClickRules.IsKeptBelow(part, host));
-        }
+        Assert.True(RightClickRules.IsKeptBelow(part, host));
+    }
 
-        [AvaloniaFact]
-        public void IsKeptBelow_AHostWithAMenuAndAPlainPart_IsFalse()
-        {
-            var part = new Border();
-            var host = new Border { Child = new Border { Child = part } };
-            ContextMenuOpener.Attach(host, () => new ContextMenu());
+    [AvaloniaFact]
+    public void IsKeptBelow_AHostWithAMenuAndAPlainPart_IsFalse()
+    {
+        var part = new Border();
+        var host = new Border { Child = new Border { Child = part } };
+        ContextMenuOpener.Attach(host, () => new ContextMenu());
 
-            Assert.False(RightClickRules.IsKeptBelow(part, host));
-            Assert.False(RightClickRules.IsKeptBelow(host, host));
-        }
+        Assert.False(RightClickRules.IsKeptBelow(part, host));
+        Assert.False(RightClickRules.IsKeptBelow(host, host));
+    }
 
-        [AvaloniaFact]
-        public void IsKeptBelow_APartOutsideTheHost_IsFalse()
-        {
-            var part = new TextBox();
-            var host = new Border();
+    [AvaloniaFact]
+    public void IsKeptBelow_APartOutsideTheHost_IsFalse()
+    {
+        var part = new TextBox();
+        var host = new Border();
 
-            Assert.False(RightClickRules.IsKeptBelow(part, host));
-        }
+        Assert.False(RightClickRules.IsKeptBelow(part, host));
     }
 }

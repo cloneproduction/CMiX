@@ -4,15 +4,14 @@
 using Avalonia.Controls;
 using CMiX.UI.Controls.Parts;
 
-namespace CMiX.UI.Menus
+namespace CMiX.UI.Menus;
+
+// The icon of a menu entry. The theme of the entry gives it the size of the menu icons.
+public static class MenuItemIcon
 {
-    // The icon of a menu entry. The theme of the entry gives it the size of the menu icons.
-    public static class MenuItemIcon
+    public static MenuItem Set(MenuItem entry, string iconKey)
     {
-        public static MenuItem Set(MenuItem entry, string iconKey)
-        {
-            entry.Icon = new AppIcon { IconKey = iconKey };
-            return entry;
-        }
+        entry.Icon = new AppIcon { IconKey = iconKey };
+        return entry;
     }
 }

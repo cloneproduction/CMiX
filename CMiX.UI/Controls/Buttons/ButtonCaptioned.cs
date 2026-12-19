@@ -6,29 +6,28 @@ using Avalonia.Controls;
 using Avalonia.Data;
 using CMiX.UI.Controls.Parts;
 
-namespace CMiX.UI.Controls.Buttons
+namespace CMiX.UI.Controls.Buttons;
+
+// A Button whose Caption is its label. A Content that is set on its own replaces the Caption.
+public class ButtonCaptioned : Button, ICaptioned
 {
-    // A Button whose Caption is its label. A Content that is set on its own replaces the Caption.
-    public class ButtonCaptioned : Button, ICaptioned
+    static ButtonCaptioned()
     {
-        static ButtonCaptioned()
-        {
-            CaptionProperty.Changed.AddClassHandler<ButtonCaptioned>((button, e) => button.OnCaptionChanged((string?)e.OldValue, (string?)e.NewValue));
-        }
+        CaptionProperty.Changed.AddClassHandler<ButtonCaptioned>((button, e) => button.OnCaptionChanged((string?)e.OldValue, (string?)e.NewValue));
+    }
 
-        public static readonly StyledProperty<string> CaptionProperty =
-            AvaloniaProperty.Register<ButtonCaptioned, string>(nameof(Caption), string.Empty, defaultBindingMode: BindingMode.TwoWay);
+    public static readonly StyledProperty<string> CaptionProperty =
+        AvaloniaProperty.Register<ButtonCaptioned, string>(nameof(Caption), string.Empty, defaultBindingMode: BindingMode.TwoWay);
 
-        public string Caption
-        {
-            get => GetValue(CaptionProperty);
-            set => SetValue(CaptionProperty, value);
-        }
+    public string Caption
+    {
+        get => GetValue(CaptionProperty);
+        set => SetValue(CaptionProperty, value);
+    }
 
-        private void OnCaptionChanged(string? oldCaption, string? newCaption)
-        {
-            if (Content is null || Equals(Content, oldCaption))
-                Content = newCaption;
-        }
+    private void OnCaptionChanged(string? oldCaption, string? newCaption)
+    {
+        if (Content is null || Equals(Content, oldCaption))
+            Content = newCaption;
     }
 }

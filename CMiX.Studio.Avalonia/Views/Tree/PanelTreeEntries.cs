@@ -13,209 +13,208 @@ using CMiX.Studio.Avalonia.Tree.Layout;
 using CMiX.Studio.Avalonia.Tree.Move;
 using CMiX.Studio.Avalonia.Tree.Nodes;
 
-namespace CMiX.Studio.Avalonia.Views.Tree
+namespace CMiX.Studio.Avalonia.Views.Tree;
+
+// The entries of the tree, each one a direct child, placed by TreeLayout. Only the entries near the view of the scroller have a control.
+public sealed partial class PanelTreeEntries : Panel
 {
-    // The entries of the tree, each one a direct child, placed by TreeLayout. Only the entries near the view of the scroller have a control.
-    public sealed partial class PanelTreeEntries : Panel
+    private readonly TreeNodeWatch watch = new();
+    private readonly TreeSurfaces surfaces;
+    private readonly TreeEntryControls entryControls;
+    private readonly TreeShownLayout shown;
+    private readonly TreeRebuildQueue rebuildQueue;
+
+    private bool isAttached;
+    private ScrollViewer? scroller;
+
+    static PanelTreeEntries()
     {
-        private readonly TreeNodeWatch watch = new();
-        private readonly TreeSurfaces surfaces;
-        private readonly TreeEntryControls entryControls;
-        private readonly TreeShownLayout shown;
-        private readonly TreeRebuildQueue rebuildQueue;
+        AffectsParentArrange<PanelTreeEntries>(TopProperty);
+    }
 
-        private bool isAttached;
-        private ScrollViewer? scroller;
+    public PanelTreeEntries()
+    {
+        surfaces = new TreeSurfaces(this);
+        entryControls = new TreeEntryControls(this, surfaces);
+        shown = new TreeShownLayout(entryControls, surfaces);
+        rebuildQueue = new TreeRebuildQueue(RebuildWhenAttached);
+    }
 
-        static PanelTreeEntries()
-        {
-            AffectsParentArrange<PanelTreeEntries>(TopProperty);
-        }
+    public TreeLayout Layout => shown.LiveLayout;
 
-        public PanelTreeEntries()
-        {
-            surfaces = new TreeSurfaces(this);
-            entryControls = new TreeEntryControls(this, surfaces);
-            shown = new TreeShownLayout(entryControls, surfaces);
-            rebuildQueue = new TreeRebuildQueue(RebuildWhenAttached);
-        }
+    // The shown entries of the live tree, in tree order, with their children.
+    public IReadOnlyList<TreeEntry> LiveEntries => shown.LiveEntries;
 
-        public TreeLayout Layout => shown.LiveLayout;
+    public TreeSizes Sizes => new(EntryHeight, EntryGap, Indent);
 
-        // The shown entries of the live tree, in tree order, with their children.
-        public IReadOnlyList<TreeEntry> LiveEntries => shown.LiveEntries;
+    public EntryTree? EntryOf(TreeEntryKey key) => entryControls.EntryOf(key);
 
-        public TreeSizes Sizes => new(EntryHeight, EntryGap, Indent);
+    public EntryTree? EntryOf(TreeNode node) => entryControls.EntryOf(node);
 
-        public EntryTree? EntryOf(TreeEntryKey key) => entryControls.EntryOf(key);
+    // Null for an entry outside the entry window: no control is made.
+    public EntryTree? RealizedEntryOf(TreeEntryKey key) => entryControls.RealizedEntryOf(key);
 
-        public EntryTree? EntryOf(TreeNode node) => entryControls.EntryOf(node);
+    public IEnumerable<EntryTree> RealizedEntries => entryControls.RealizedEntries;
 
-        // Null for an entry outside the entry window: no control is made.
-        public EntryTree? RealizedEntryOf(TreeEntryKey key) => entryControls.RealizedEntryOf(key);
+    public TreePlace? ShownPlaceOf(TreeNode node) => entryControls.PlaceOf(node);
 
-        public IEnumerable<EntryTree> RealizedEntries => entryControls.RealizedEntries;
+    // With no scroller, every entry has a control.
+    public TreeEntryWindow EntryWindow => scroller is null ? TreeEntryWindow.All : TreeEntryWindow.Around(ViewTop, ViewHeight);
 
-        public TreePlace? ShownPlaceOf(TreeNode node) => entryControls.PlaceOf(node);
+    private double ViewTop => (scroller?.Offset.Y ?? 0) - Bounds.Y;
 
-        // With no scroller, every entry has a control.
-        public TreeEntryWindow EntryWindow => scroller is null ? TreeEntryWindow.All : TreeEntryWindow.Around(ViewTop, ViewHeight);
+    // Before the first layout the scroller has no viewport, so the window height stands for it.
+    private double ViewHeight => scroller is { Viewport.Height: > 0 } shown ? shown.Viewport.Height : TopLevel.GetTopLevel(this)?.ClientSize.Height ?? 0;
 
-        private double ViewTop => (scroller?.Offset.Y ?? 0) - Bounds.Y;
+    internal TreeSurfaces Surfaces => surfaces;
 
-        // Before the first layout the scroller has no viewport, so the window height stands for it.
-        private double ViewHeight => scroller is { Viewport.Height: > 0 } shown ? shown.Viewport.Height : TopLevel.GetTopLevel(this)?.ClientSize.Height ?? 0;
+    public void ShowDrag(TreeDragLook look)
+    {
+        shown.ShowDrag(look);
+        InvalidateMeasure();
+    }
 
-        internal TreeSurfaces Surfaces => surfaces;
+    public void ShowLiveTree()
+    {
+        if (!shown.IsDragShown)
+            return;
 
-        public void ShowDrag(TreeDragLook look)
-        {
-            shown.ShowDrag(look);
-            InvalidateMeasure();
-        }
-
-        public void ShowLiveTree()
-        {
-            if (!shown.IsDragShown)
-                return;
-
-            shown.EndDrag();
-            if (rebuildQueue.IsPosted)
-                ApplyTreeChanges();
-            else
-                ShowArrangement();
-        }
-
-        protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
-        {
-            base.OnAttachedToVisualTree(e);
-
-            isAttached = true;
-            scroller = this.FindAncestorOfType<ScrollViewer>();
-            if (scroller is not null)
-                scroller.ScrollChanged += OnScrollChanged;
-            watch.Changed += OnTreeChanged;
-            watch.HiddenChanged += OnHiddenChanged;
-            Rebuild();
-        }
-
-        protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
-        {
-            isAttached = false;
-            if (scroller is not null)
-                scroller.ScrollChanged -= OnScrollChanged;
-            scroller = null;
-            watch.Changed -= OnTreeChanged;
-            watch.HiddenChanged -= OnHiddenChanged;
-            watch.Unwatch();
-            base.OnDetachedFromVisualTree(e);
-        }
-
-        // The marks of the search change after IsSearchActive, so the rebuild waits for the burst.
-        protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
-        {
-            base.OnPropertyChanged(change);
-
-            if (change.Property == IsSearchActiveProperty)
-                rebuildQueue.Post();
-            else if (isAttached && (change.Property == RootsProperty || change.Property == EntryHeightProperty
-                || change.Property == EntryGapProperty || change.Property == IndentProperty))
-                Rebuild();
-            else if (change.Property == SelectedNodeProperty)
-                surfaces.Select(SelectedNode);
-            else if (change.Property == SelectedNodesProperty)
-                surfaces.SelectAlso(SelectedNodes ?? []);
-        }
-
-        private void OnTreeChanged(object? sender, EventArgs e) => rebuildQueue.Post();
-
-        private void OnHiddenChanged(object? sender, EventArgs e) => surfaces.ShowMarks();
-
-        private void OnScrollChanged(object? sender, ScrollChangedEventArgs e)
-        {
-            if (!entryControls.Window.Holds(ViewTop, ViewHeight))
-                ShowArrangement();
-        }
-
-        public void ApplyTreeChanges() => rebuildQueue.Run();
-
-        // The shown entries, after a posted rebuild.
-        public IReadOnlyList<TreeEntry> ShownEntries()
-        {
+        shown.EndDrag();
+        if (rebuildQueue.IsPosted)
             ApplyTreeChanges();
-            return LiveEntries;
-        }
+        else
+            ShowArrangement();
+    }
 
-        public IReadOnlyList<TreeNode> ShownNodes() => ShownEntries().Select(entry => entry.Node).OfType<TreeNode>().ToArray();
+    protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
+    {
+        base.OnAttachedToVisualTree(e);
 
-        private void RebuildWhenAttached()
+        isAttached = true;
+        scroller = this.FindAncestorOfType<ScrollViewer>();
+        if (scroller is not null)
+            scroller.ScrollChanged += OnScrollChanged;
+        watch.Changed += OnTreeChanged;
+        watch.HiddenChanged += OnHiddenChanged;
+        Rebuild();
+    }
+
+    protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
+    {
+        isAttached = false;
+        if (scroller is not null)
+            scroller.ScrollChanged -= OnScrollChanged;
+        scroller = null;
+        watch.Changed -= OnTreeChanged;
+        watch.HiddenChanged -= OnHiddenChanged;
+        watch.Unwatch();
+        base.OnDetachedFromVisualTree(e);
+    }
+
+    // The marks of the search change after IsSearchActive, so the rebuild waits for the burst.
+    protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
+    {
+        base.OnPropertyChanged(change);
+
+        if (change.Property == IsSearchActiveProperty)
+            rebuildQueue.Post();
+        else if (isAttached && (change.Property == RootsProperty || change.Property == EntryHeightProperty
+            || change.Property == EntryGapProperty || change.Property == IndentProperty))
+            Rebuild();
+        else if (change.Property == SelectedNodeProperty)
+            surfaces.Select(SelectedNode);
+        else if (change.Property == SelectedNodesProperty)
+            surfaces.SelectAlso(SelectedNodes ?? []);
+    }
+
+    private void OnTreeChanged(object? sender, EventArgs e) => rebuildQueue.Post();
+
+    private void OnHiddenChanged(object? sender, EventArgs e) => surfaces.ShowMarks();
+
+    private void OnScrollChanged(object? sender, ScrollChangedEventArgs e)
+    {
+        if (!entryControls.Window.Holds(ViewTop, ViewHeight))
+            ShowArrangement();
+    }
+
+    public void ApplyTreeChanges() => rebuildQueue.Run();
+
+    // The shown entries, after a posted rebuild.
+    public IReadOnlyList<TreeEntry> ShownEntries()
+    {
+        ApplyTreeChanges();
+        return LiveEntries;
+    }
+
+    public IReadOnlyList<TreeNode> ShownNodes() => ShownEntries().Select(entry => entry.Node).OfType<TreeNode>().ToArray();
+
+    private void RebuildWhenAttached()
+    {
+        if (isAttached)
+            Rebuild();
+    }
+
+    private void Rebuild()
+    {
+        var roots = Roots ?? [];
+        watch.Watch(roots);
+        shown.Arrange(roots, Sizes, SearchFilter);
+        InvalidateMeasure();
+    }
+
+    private TreeSearchFilter SearchFilter
+    {
+        get
         {
-            if (isAttached)
-                Rebuild();
+            if (IsSearchActive)
+                return TreeSearchFilter.Matches;
+
+            return TreeSearchFilter.None;
         }
+    }
 
-        private void Rebuild()
-        {
-            var roots = Roots ?? [];
-            watch.Watch(roots);
-            shown.Arrange(roots, Sizes, SearchFilter);
-            InvalidateMeasure();
-        }
+    private void ShowArrangement()
+    {
+        shown.Show();
+        InvalidateMeasure();
+    }
 
-        private TreeSearchFilter SearchFilter
-        {
-            get
-            {
-                if (IsSearchActive)
-                    return TreeSearchFilter.Matches;
+    protected override Size MeasureOverride(Size availableSize)
+    {
+        foreach (var child in Children)
+            child.Measure(new Size(availableSize.Width, HeightOf(child)));
 
-                return TreeSearchFilter.None;
-            }
-        }
+        var width = double.IsInfinity(availableSize.Width) ? Children.Select(child => child.DesiredSize.Width).DefaultIfEmpty(0).Max() : availableSize.Width;
+        return new Size(width, shown.Layout.TotalHeight);
+    }
 
-        private void ShowArrangement()
-        {
-            shown.Show();
-            InvalidateMeasure();
-        }
+    protected override Size ArrangeOverride(Size finalSize)
+    {
+        foreach (var child in Children)
+            child.Arrange(child is FrameTreeOutline outline ? outline.RectIn(finalSize.Width) : new Rect(0, ArrangeTopOf(child), finalSize.Width, HeightOf(child)));
 
-        protected override Size MeasureOverride(Size availableSize)
-        {
-            foreach (var child in Children)
-                child.Measure(new Size(availableSize.Width, HeightOf(child)));
+        return finalSize;
+    }
 
-            var width = double.IsInfinity(availableSize.Width) ? Children.Select(child => child.DesiredSize.Width).DefaultIfEmpty(0).Max() : availableSize.Width;
-            return new Size(width, shown.Layout.TotalHeight);
-        }
+    private static double TopOf(Control child) => child is FrameTreeCard { Place: { } place } ? place.Y : GetTop(child);
 
-        protected override Size ArrangeOverride(Size finalSize)
-        {
-            foreach (var child in Children)
-                child.Arrange(child is FrameTreeOutline outline ? outline.RectIn(finalSize.Width) : new Rect(0, ArrangeTopOf(child), finalSize.Width, HeightOf(child)));
+    // An entry takes half of the gap above its box and half below it.
+    private double ArrangeTopOf(Control child) => child is EntryTree ? TopOf(child) - EntryGap / 2 : TopOf(child);
 
-            return finalSize;
-        }
+    // An entry made outside a layout pass gets its bounds at once.
+    internal void PlaceEntryNow(EntryTree entry)
+    {
+        entry.Measure(new Size(Bounds.Width, HeightOf(entry)));
+        entry.Arrange(new Rect(0, ArrangeTopOf(entry), Bounds.Width, HeightOf(entry)));
+    }
 
-        private static double TopOf(Control child) => child is FrameTreeCard { Place: { } place } ? place.Y : GetTop(child);
+    private double HeightOf(Control child)
+    {
+        if (child is FrameTreeCard { Place: { } place })
+            return place.AreaHeight;
+        if (child is EntryTree)
+            return EntryHeight + EntryGap;
 
-        // An entry takes half of the gap above its box and half below it.
-        private double ArrangeTopOf(Control child) => child is EntryTree ? TopOf(child) - EntryGap / 2 : TopOf(child);
-
-        // An entry made outside a layout pass gets its bounds at once.
-        internal void PlaceEntryNow(EntryTree entry)
-        {
-            entry.Measure(new Size(Bounds.Width, HeightOf(entry)));
-            entry.Arrange(new Rect(0, ArrangeTopOf(entry), Bounds.Width, HeightOf(entry)));
-        }
-
-        private double HeightOf(Control child)
-        {
-            if (child is FrameTreeCard { Place: { } place })
-                return place.AreaHeight;
-            if (child is EntryTree)
-                return EntryHeight + EntryGap;
-
-            return EntryHeight;
-        }
+        return EntryHeight;
     }
 }

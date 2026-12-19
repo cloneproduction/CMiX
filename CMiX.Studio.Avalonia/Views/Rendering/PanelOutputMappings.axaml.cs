@@ -3,13 +3,12 @@
 
 using Avalonia.Controls;
 
-namespace CMiX.Studio.Avalonia.Views.Rendering
+namespace CMiX.Studio.Avalonia.Views.Rendering;
+
+public partial class PanelOutputMappings : UserControl
 {
-    public partial class PanelOutputMappings : UserControl
+    public PanelOutputMappings()
     {
-        public PanelOutputMappings()
-        {
-            InitializeComponent();
-        }
+        InitializeComponent();
     }
 }

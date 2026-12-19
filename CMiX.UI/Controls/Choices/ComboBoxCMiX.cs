@@ -6,26 +6,25 @@ using Avalonia.Controls;
 using Avalonia.Input;
 using CMiX.UI.Wheel;
 
-namespace CMiX.UI.Controls.Choices
+namespace CMiX.UI.Controls.Choices;
+
+// A ComboBox of CMiX. Ctrl and the wheel step the selection, a plain wheel scrolls the panel around.
+public class ComboBoxCMiX : ComboBox
 {
-    // A ComboBox of CMiX. Ctrl and the wheel step the selection, a plain wheel scrolls the panel around.
-    public class ComboBoxCMiX : ComboBox
+    protected override Type StyleKeyOverride => typeof(ComboBox);
+
+    // Ctrl and the wheel over the closed box step the selection by one item. A plain wheel goes on to the panel around.
+    protected override void OnPointerWheelChanged(PointerWheelEventArgs e)
     {
-        protected override Type StyleKeyOverride => typeof(ComboBox);
-
-        // Ctrl and the wheel over the closed box step the selection by one item. A plain wheel goes on to the panel around.
-        protected override void OnPointerWheelChanged(PointerWheelEventArgs e)
+        if (IsDropDownOpen)
         {
-            if (IsDropDownOpen)
-            {
-                base.OnPointerWheelChanged(e);
-                return;
-            }
-
-            if (!WheelStepRules.IsStepFor(this, e))
-                return;
-
-            SelectingItemsControlWheel.Step(this, e);
+            base.OnPointerWheelChanged(e);
+            return;
         }
+
+        if (!WheelStepRules.IsStepFor(this, e))
+            return;
+
+        SelectingItemsControlWheel.Step(this, e);
     }
 }

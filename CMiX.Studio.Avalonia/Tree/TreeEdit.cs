@@ -6,33 +6,32 @@ using System.Linq;
 using CMiX.Core.Undo;
 using CMiX.Studio.Avalonia.Tree.Nodes;
 
-namespace CMiX.Studio.Avalonia.Tree
+namespace CMiX.Studio.Avalonia.Tree;
+
+public sealed class TreeEdit
 {
-    public sealed class TreeEdit
+    private readonly TransactionManager transactions;
+
+    public TreeEdit(TransactionManager transactions) => this.transactions = transactions;
+
+    public void ToggleHide(TreeNode target)
     {
-        private readonly TransactionManager transactions;
+        if (target.HiddenValue is not { } value)
+            return;
 
-        public TreeEdit(TransactionManager transactions) => this.transactions = transactions;
+        value.Value = !value.Value;
+    }
 
-        public void ToggleHide(TreeNode target)
+    public void ShowAll(IEnumerable<TreeNode> roots)
+    {
+        var hidden = TreeWalk.AllEntries(roots).Select(node => node.HiddenValue).Where(value => value is { Value: true }).Distinct().ToList();
+        if (hidden.Count == 0)
+            return;
+
+        using (transactions.Begin())
         {
-            if (target.HiddenValue is not { } value)
-                return;
-
-            value.Value = !value.Value;
-        }
-
-        public void ShowAll(IEnumerable<TreeNode> roots)
-        {
-            var hidden = TreeWalk.AllEntries(roots).Select(node => node.HiddenValue).Where(value => value is { Value: true }).Distinct().ToList();
-            if (hidden.Count == 0)
-                return;
-
-            using (transactions.Begin())
-            {
-                foreach (var value in hidden)
-                    value!.Value = false;
-            }
+            foreach (var value in hidden)
+                value!.Value = false;
         }
     }
 }

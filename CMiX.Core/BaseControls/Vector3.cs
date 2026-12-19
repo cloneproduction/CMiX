@@ -5,34 +5,33 @@ using CMiX.Core.Factories;
 using CMiX.Core.Undo;
 using CommunityToolkit.Mvvm.Input;
 
-namespace CMiX.Core.BaseControls
+namespace CMiX.Core.BaseControls;
+
+public partial class Vector3 : ControlBase
 {
-    public partial class Vector3 : ControlBase
+    private readonly TransactionManager _transactions;
+
+    public Vector3(PartFactory parts, TransactionManager transactions)
     {
-        private readonly TransactionManager _transactions;
+        _transactions = transactions;
 
-        public Vector3(PartFactory parts, TransactionManager transactions)
+        X = parts.Value<float>();
+        Y = parts.Value<float>();
+        Z = parts.Value<float>();
+    }
+
+    public GenericValue<float> X { get; set; }
+    public GenericValue<float> Y { get; set; }
+    public GenericValue<float> Z { get; set; }
+
+    [RelayCommand]
+    private void ResetAll()
+    {
+        using (_transactions.Begin())
         {
-            _transactions = transactions;
-
-            X = parts.Value<float>();
-            Y = parts.Value<float>();
-            Z = parts.Value<float>();
-        }
-
-        public GenericValue<float> X { get; set; }
-        public GenericValue<float> Y { get; set; }
-        public GenericValue<float> Z { get; set; }
-
-        [RelayCommand]
-        private void ResetAll()
-        {
-            using (_transactions.Begin())
-            {
-                X.Reset();
-                Y.Reset();
-                Z.Reset();
-            }
+            X.Reset();
+            Y.Reset();
+            Z.Reset();
         }
     }
 }

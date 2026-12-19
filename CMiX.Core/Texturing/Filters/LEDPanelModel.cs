@@ -9,15 +9,14 @@ using CMiX.Core.Prefabs.Managers;
 using CMiX.Core.Transformation;
 using CMiX.Shaders;
 
-namespace CMiX.Core.Texturing.Filters
+namespace CMiX.Core.Texturing.Filters;
+
+public record class LEDPanelModel : TextureFilterModel
 {
-    public record class LEDPanelModel : TextureFilterModel
-    {
-        [JsonPropertyName("PixelSize")]
-        public ModulatableValueModel<float> Size { get; set; } = ModulatableValueModel<float>.Of(8.0f);
-        [JsonPropertyName("MaskStagger")]
-        public ModulatableValueModel<float> Stagger { get; set; } = ModulatableValueModel<float>.Of(0.5f);
-        public ModulatableValueModel<float> MaskBorder { get; set; } = ModulatableValueModel<float>.Of(0.9f);
-        public ModulatableValueModel<float> MaskIntensity { get; set; } = ModulatableValueModel<float>.Of(1.25f);
-    }
+    [JsonPropertyName("PixelSize")]
+    public ModulatableValueModel<float> Size { get; set; } = ModulatableValueModel<float>.Of(8.0f);
+    [JsonPropertyName("MaskStagger")]
+    public ModulatableValueModel<float> Stagger { get; set; } = ModulatableValueModel<float>.Of(0.5f);
+    public ModulatableValueModel<float> MaskBorder { get; set; } = ModulatableValueModel<float>.Of(0.9f);
+    public ModulatableValueModel<float> MaskIntensity { get; set; } = ModulatableValueModel<float>.Of(1.25f);
 }

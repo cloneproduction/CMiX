@@ -5,28 +5,27 @@ using CMiX.Core.BaseControls;
 using CMiX.Core.Factories;
 using CMiX.Core.Modulation;
 
-namespace CMiX.Core.Texturing.Filters
+namespace CMiX.Core.Texturing.Filters;
+
+[FilterCategory(FilterCategory.Color)]
+public class Pulse : TextureFilterBase
 {
-    [FilterCategory(FilterCategory.Color)]
-    public class Pulse : TextureFilterBase
+    public Pulse(PartFactory parts) : base(parts)
     {
-        public Pulse(PartFactory parts) : base(parts)
-        {
-            Center = parts.Modulatable<float>().Labeled(nameof(Center));
-            SlopeWidth = parts.Modulatable<float>().Labeled(nameof(SlopeWidth));
-            CenterWidth = parts.Modulatable<float>().Labeled(nameof(CenterWidth));
-            Invert = parts.Value<bool>().Labeled(nameof(Invert));
-            Channel = parts.Value<PulseChannel>().Labeled(nameof(Channel));
+        Center = parts.Modulatable<float>().Labeled(nameof(Center));
+        SlopeWidth = parts.Modulatable<float>().Labeled(nameof(SlopeWidth));
+        CenterWidth = parts.Modulatable<float>().Labeled(nameof(CenterWidth));
+        Invert = parts.Value<bool>().Labeled(nameof(Invert));
+        Channel = parts.Value<PulseChannel>().Labeled(nameof(Channel));
 
-            // The order of the shader pins.
-            Bindables = [Center, SlopeWidth, CenterWidth];
-            Switches = [Invert];
-        }
-
-        public ModulatableValue<float> Center { get; }
-        public ModulatableValue<float> SlopeWidth { get; }
-        public ModulatableValue<float> CenterWidth { get; }
-        public GenericValue<bool> Invert { get; set; }
-        public GenericValue<PulseChannel> Channel { get; set; }
+        // The order of the shader pins.
+        Bindables = [Center, SlopeWidth, CenterWidth];
+        Switches = [Invert];
     }
+
+    public ModulatableValue<float> Center { get; }
+    public ModulatableValue<float> SlopeWidth { get; }
+    public ModulatableValue<float> CenterWidth { get; }
+    public GenericValue<bool> Invert { get; set; }
+    public GenericValue<PulseChannel> Channel { get; set; }
 }

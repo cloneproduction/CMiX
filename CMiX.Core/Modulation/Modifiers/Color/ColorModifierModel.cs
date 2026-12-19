@@ -6,17 +6,16 @@ using CMiX.Core.Colors;
 using CMiX.Core.Prefabs;
 using CMiX.Core.Prefabs.Managers;
 
-namespace CMiX.Core.Modulation.Modifiers
+namespace CMiX.Core.Modulation.Modifiers;
+
+public record ColorModifierModel : ItemModel
 {
-    public record ColorModifierModel : ItemModel
-    {
-        public bool IsExpanded { get; set; } = true;
-        public ModulatableValueModel<float> Hue { get; set; } = ModulatableValueModel<float>.Of(0f);
-        public ModulatableValueModel<float> Saturation { get; set; } = ModulatableValueModel<float>.Of(0f);
-        public ModulatableValueModel<float> Value { get; set; } = ModulatableValueModel<float>.Of(1f);
-        public ModulatableValueModel<float> Alpha { get; set; } = ModulatableValueModel<float>.Of(1f);
-        public PrefabManagerModel ModulatorManager { get; set; } = new();
-        public ModifierModeSelectorModel ModifierModeSelector { get; set; } = new(ModifierMode.PerInstance, 1);
-        public GenericValueModel<ColorMode> ColorMode { get; set; } = new(Colors.ColorMode.HSV);
-    }
+    public bool IsExpanded { get; set; } = true;
+    public ModulatableValueModel<float> Hue { get; set; } = ModulatableValueModel<float>.Of(0f);
+    public ModulatableValueModel<float> Saturation { get; set; } = ModulatableValueModel<float>.Of(0f);
+    public ModulatableValueModel<float> Value { get; set; } = ModulatableValueModel<float>.Of(1f);
+    public ModulatableValueModel<float> Alpha { get; set; } = ModulatableValueModel<float>.Of(1f);
+    public PrefabManagerModel ModulatorManager { get; set; } = new();
+    public ModifierModeSelectorModel ModifierModeSelector { get; set; } = new(ModifierMode.PerInstance, 1);
+    public GenericValueModel<ColorMode> ColorMode { get; set; } = new(Colors.ColorMode.HSV);
 }

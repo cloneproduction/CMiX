@@ -11,64 +11,63 @@ using CMiX.Studio.Avalonia.Views.Tree;
 using Xunit;
 using static CMiX.Studio.Avalonia.Tests.Support.TreeFixtures;
 
-namespace CMiX.Studio.Avalonia.Tests.Views.Tree
+namespace CMiX.Studio.Avalonia.Tests.Views.Tree;
+
+// A big tree: only the entries near the view of the scroller have a control.
+public class PanelTreeEntriesWindowTests : IDisposable
 {
-    // A big tree: only the entries near the view of the scroller have a control.
-    public class PanelTreeEntriesWindowTests : IDisposable
+    private const int Layers = 200;
+
+    private readonly Scene scene = CreateScene([Layers]);
+    private readonly Window window;
+    private readonly PanelProjectTree view;
+
+    public PanelTreeEntriesWindowTests()
     {
-        private const int Layers = 200;
+        TestServiceProviderFactory.ExpandAll(scene.Tree);
+        var screen = TreeTestScreen.Show(scene.Tree, 400, 600);
+        view = screen.View;
+        window = screen.Window;
+    }
 
-        private readonly Scene scene = CreateScene([Layers]);
-        private readonly Window window;
-        private readonly PanelProjectTree view;
+    public void Dispose() => window.Close();
 
-        public PanelTreeEntriesWindowTests()
-        {
-            TestServiceProviderFactory.ExpandAll(scene.Tree);
-            var screen = TreeTestScreen.Show(scene.Tree, 400, 600);
-            view = screen.View;
-            window = screen.Window;
-        }
+    private PanelTreeEntries Panel => view.Entries;
 
-        public void Dispose() => window.Close();
+    private ScrollViewer Scroller => view.GetVisualDescendants().OfType<ScrollViewer>().First(scroller => scroller.Name == "scroller");
 
-        private PanelTreeEntries Panel => view.Entries;
+    private TreePlace LastPlace => Panel.Layout.Places[^1];
 
-        private ScrollViewer Scroller => view.GetVisualDescendants().OfType<ScrollViewer>().First(scroller => scroller.Name == "scroller");
+    // The window is the view and half a view above and below it.
+    private int MostEntriesInTheWindow => (int)Math.Ceiling(2 * Scroller.Viewport.Height / Panel.Sizes.Pitch) + 2;
 
-        private TreePlace LastPlace => Panel.Layout.Places[^1];
+    [AvaloniaFact]
+    public void RealizedEntries_ABigTreeInASmallView_HaveOnlyTheEntriesNearTheView()
+    {
+        Assert.True(Panel.Layout.Places.Count > Layers);
+        Assert.InRange(Panel.RealizedEntries.Count(), 1, MostEntriesInTheWindow);
+        Assert.NotNull(Panel.RealizedEntryOf(Panel.Layout.Places[0].Key));
+        Assert.Null(Panel.RealizedEntryOf(LastPlace.Key));
+    }
 
-        // The window is the view and half a view above and below it.
-        private int MostEntriesInTheWindow => (int)Math.Ceiling(2 * Scroller.Viewport.Height / Panel.Sizes.Pitch) + 2;
+    [AvaloniaFact]
+    public void EntryOf_AnEntryOutsideTheWindow_MakesItsControlAtItsPlace()
+    {
+        var entry = Assert.IsType<EntryTree>(Panel.EntryOf(LastPlace.Key));
 
-        [AvaloniaFact]
-        public void RealizedEntries_ABigTreeInASmallView_HaveOnlyTheEntriesNearTheView()
-        {
-            Assert.True(Panel.Layout.Places.Count > Layers);
-            Assert.InRange(Panel.RealizedEntries.Count(), 1, MostEntriesInTheWindow);
-            Assert.NotNull(Panel.RealizedEntryOf(Panel.Layout.Places[0].Key));
-            Assert.Null(Panel.RealizedEntryOf(LastPlace.Key));
-        }
+        Assert.Same(entry, Panel.RealizedEntryOf(LastPlace.Key));
+        Assert.Equal(LastPlace.Y, entry.Box.TranslatePoint(default, Panel)!.Value.Y);
+        Assert.Equal(LastPlace, entry.Place);
+    }
 
-        [AvaloniaFact]
-        public void EntryOf_AnEntryOutsideTheWindow_MakesItsControlAtItsPlace()
-        {
-            var entry = Assert.IsType<EntryTree>(Panel.EntryOf(LastPlace.Key));
+    [AvaloniaFact]
+    public void OnScrollChanged_AScrollToTheEnd_MovesTheControlsToTheEntriesInView()
+    {
+        Scroller.Offset = new Vector(0, Scroller.Extent.Height);
+        window.Settle();
 
-            Assert.Same(entry, Panel.RealizedEntryOf(LastPlace.Key));
-            Assert.Equal(LastPlace.Y, entry.Box.TranslatePoint(default, Panel)!.Value.Y);
-            Assert.Equal(LastPlace, entry.Place);
-        }
-
-        [AvaloniaFact]
-        public void OnScrollChanged_AScrollToTheEnd_MovesTheControlsToTheEntriesInView()
-        {
-            Scroller.Offset = new Vector(0, Scroller.Extent.Height);
-            window.Settle();
-
-            Assert.NotNull(Panel.RealizedEntryOf(LastPlace.Key));
-            Assert.Null(Panel.RealizedEntryOf(Panel.Layout.Places[0].Key));
-            Assert.InRange(Panel.RealizedEntries.Count(), 1, MostEntriesInTheWindow);
-        }
+        Assert.NotNull(Panel.RealizedEntryOf(LastPlace.Key));
+        Assert.Null(Panel.RealizedEntryOf(Panel.Layout.Places[0].Key));
+        Assert.InRange(Panel.RealizedEntries.Count(), 1, MostEntriesInTheWindow);
     }
 }

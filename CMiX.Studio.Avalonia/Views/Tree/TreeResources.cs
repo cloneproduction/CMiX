@@ -3,11 +3,10 @@
 
 using Avalonia.Controls;
 
-namespace CMiX.Studio.Avalonia.Views.Tree
+namespace CMiX.Studio.Avalonia.Views.Tree;
+
+internal static class TreeResources
 {
-    internal static class TreeResources
-    {
-        public static T Read<T>(Control control, string key, T fallback) =>
-            control.TryFindResource(key, out var value) && value is T typed ? typed : fallback;
-    }
+    public static T Read<T>(Control control, string key, T fallback) =>
+        control.TryFindResource(key, out var value) && value is T typed ? typed : fallback;
 }

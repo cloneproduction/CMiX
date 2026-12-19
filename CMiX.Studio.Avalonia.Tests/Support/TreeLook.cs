@@ -14,34 +14,33 @@ using CMiX.UI.Controls.Parts;
 using CMiX.UI.Controls.Texts;
 using Xunit;
 
-namespace CMiX.Studio.Avalonia.Tests.Support
+namespace CMiX.Studio.Avalonia.Tests.Support;
+
+// The reads of the look of the tree: parts, colors and theme tokens.
+internal static class TreeLook
 {
-    // The reads of the look of the tree: parts, colors and theme tokens.
-    internal static class TreeLook
-    {
-        public static Border Named(Control root, string name) => root.GetVisualDescendants().OfType<Border>().First(border => border.Name == name);
+    public static Border Named(Control root, string name) => root.GetVisualDescendants().OfType<Border>().First(border => border.Name == name);
 
-        // ColorOf fails on a brush that is not solid. FillOf gives Transparent for it, because a fill can be empty.
-        public static Color ColorOf(IBrush? brush) => Assert.IsAssignableFrom<ISolidColorBrush>(brush).Color;
+    // ColorOf fails on a brush that is not solid. FillOf gives Transparent for it, because a fill can be empty.
+    public static Color ColorOf(IBrush? brush) => Assert.IsAssignableFrom<ISolidColorBrush>(brush).Color;
 
-        public static Color FillOf(IBrush? brush) => brush is ISolidColorBrush solid ? solid.Color : Colors.Transparent;
+    public static Color FillOf(IBrush? brush) => brush is ISolidColorBrush solid ? solid.Color : Colors.Transparent;
 
-        public static Color Token(string key) => ColorOf((IBrush)Application.Current!.FindResource(key)!);
+    public static Color Token(string key) => ColorOf((IBrush)Application.Current!.FindResource(key)!);
 
-        public static double TokenSize(string key) => (double)Application.Current!.FindResource(key)!;
+    public static double TokenSize(string key) => (double)Application.Current!.FindResource(key)!;
 
-        public static Thickness TokenThickness(string key) => (Thickness)Application.Current!.FindResource(key)!;
+    public static Thickness TokenThickness(string key) => (Thickness)Application.Current!.FindResource(key)!;
 
-        public static Color IconOf(EntryTree entry) =>
-            ColorOf(entry.GetVisualDescendants().OfType<AppIcon>().First(icon => icon.Name == "PART_KindIcon").Foreground);
+    public static Color IconOf(EntryTree entry) =>
+        ColorOf(entry.GetVisualDescendants().OfType<AppIcon>().First(icon => icon.Name == "PART_KindIcon").Foreground);
 
-        public static Control NameOf(EntryTree entry) => entry.NameText;
+    public static Control NameOf(EntryTree entry) => entry.NameText;
 
-        public static Color TextOf(EntryTree entry) => ColorOf(entry.NameText.Foreground);
+    public static Color TextOf(EntryTree entry) => ColorOf(entry.NameText.Foreground);
 
-        public static TreeKindColors KindOf(TreeNode node) => CategoryPalette.FromApplication().ForListTree(node.Category!.Value, node.ComposableDepth);
+    public static TreeKindColors KindOf(TreeNode node) => CategoryPalette.FromApplication().ForListTree(node.Category!.Value, node.ComposableDepth);
 
-        // The clear button is in the field only while it shows.
-        public static Button ClearButtonOf(TextBoxSearchTree box) => box.Field.ClearButton!;
-    }
+    // The clear button is in the field only while it shows.
+    public static Button ClearButtonOf(TextBoxSearchTree box) => box.Field.ClearButton!;
 }

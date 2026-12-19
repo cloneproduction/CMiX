@@ -4,93 +4,92 @@
 using CMiX.Core.Tests.Support;
 using Xunit;
 
-namespace CMiX.Core.Tests
+namespace CMiX.Core.Tests;
+
+public class FolderTests
 {
-    public class FolderTests
+    private const string Project = "CMiX.Core";
+
+    // A file, or a folder that ends with a slash, and the namespace that its files keep.
+    private static readonly (string Path, string Namespace, string Reason)[] Exceptions =
+    [
+        ("Assets/Mesh/Mesh.cs", "CMiX.Core", "the engine patch loses Mesh when its namespace changes"),
+        ("Assets/Mesh/MeshModel.cs", "CMiX.Core", "a model has the namespace of its class"),
+        ("Assets/Mesh/MeshType.cs", "CMiX.Core", "the enum stays beside Mesh"),
+        ("Modulation/Modifiers/Camera/", "CMiX.Core.Modulation.Modifiers", "one namespace holds all the modifiers"),
+        ("Modulation/Modifiers/Color/", "CMiX.Core.Modulation.Modifiers", "one namespace holds all the modifiers"),
+        ("Modulation/Modifiers/Compositing/", "CMiX.Core.Modulation.Modifiers", "one namespace holds all the modifiers"),
+        ("Modulation/Modifiers/Layer/", "CMiX.Core.Modulation.Modifiers", "one namespace holds all the modifiers"),
+        ("Modulation/Modifiers/Text/", "CMiX.Core.Modulation.Modifiers", "one namespace holds all the modifiers"),
+        ("Modulation/Modifiers/Transform/", "CMiX.Core.Modulation.Modifiers", "one namespace holds all the modifiers"),
+        ("Modulation/Modulators/Timed/", "CMiX.Core.Modulation.Modulators", "one namespace holds all the modulators"),
+        ("Modulation/Modulators/Signal/", "CMiX.Core.Modulation.Modulators", "one namespace holds all the modulators"),
+        ("Modulation/Modulators/Redis/", "CMiX.Core.Modulation.Modulators", "one namespace holds all the modulators"),
+        ("Modulation/Modulators/Tracking/", "CMiX.Core.Modulation.Modulators", "one namespace holds all the modulators"),
+        ("Shaders/", "CMiX.Shaders", "the VL patches and the shader files name it"),
+    ];
+
+    // The C# files of CMiX.Core, as paths from its folder.
+    private static List<string> Files()
     {
-        private const string Project = "CMiX.Core";
+        var root = ProjectFolder();
+        return Directory.EnumerateFiles(root, "*.cs", SearchOption.AllDirectories)
+            .Select(file => Path.GetRelativePath(root, file).Replace('\\', '/'))
+            .Where(file => !file.StartsWith("bin/", StringComparison.Ordinal) && !file.StartsWith("obj/", StringComparison.Ordinal))
+            .ToList();
+    }
 
-        // A file, or a folder that ends with a slash, and the namespace that its files keep.
-        private static readonly (string Path, string Namespace, string Reason)[] Exceptions =
-        [
-            ("Assets/Mesh/Mesh.cs", "CMiX.Core", "the engine patch loses Mesh when its namespace changes"),
-            ("Assets/Mesh/MeshModel.cs", "CMiX.Core", "a model has the namespace of its class"),
-            ("Assets/Mesh/MeshType.cs", "CMiX.Core", "the enum stays beside Mesh"),
-            ("Modulation/Modifiers/Camera/", "CMiX.Core.Modulation.Modifiers", "one namespace holds all the modifiers"),
-            ("Modulation/Modifiers/Color/", "CMiX.Core.Modulation.Modifiers", "one namespace holds all the modifiers"),
-            ("Modulation/Modifiers/Compositing/", "CMiX.Core.Modulation.Modifiers", "one namespace holds all the modifiers"),
-            ("Modulation/Modifiers/Layer/", "CMiX.Core.Modulation.Modifiers", "one namespace holds all the modifiers"),
-            ("Modulation/Modifiers/Text/", "CMiX.Core.Modulation.Modifiers", "one namespace holds all the modifiers"),
-            ("Modulation/Modifiers/Transform/", "CMiX.Core.Modulation.Modifiers", "one namespace holds all the modifiers"),
-            ("Modulation/Modulators/Timed/", "CMiX.Core.Modulation.Modulators", "one namespace holds all the modulators"),
-            ("Modulation/Modulators/Signal/", "CMiX.Core.Modulation.Modulators", "one namespace holds all the modulators"),
-            ("Modulation/Modulators/Redis/", "CMiX.Core.Modulation.Modulators", "one namespace holds all the modulators"),
-            ("Modulation/Modulators/Tracking/", "CMiX.Core.Modulation.Modulators", "one namespace holds all the modulators"),
-            ("Shaders/", "CMiX.Shaders", "the VL patches and the shader files name it"),
-        ];
+    private static string ProjectFolder() => Path.Combine(RepositoryRoot.Find(), Project);
 
-        // The C# files of CMiX.Core, as paths from its folder.
-        private static List<string> Files()
+    private static string NamespaceOf(string file) =>
+        FileNamespace.Of(Path.Combine(ProjectFolder(), file));
+
+    private static string FolderNamespaceOf(string file) => FileNamespace.OfFolder($"{Project}/{file}");
+
+    private static bool Covers(string path, string file)
+    {
+        if (path.EndsWith('/'))
+            return file.StartsWith(path, StringComparison.Ordinal);
+
+        return file == path;
+    }
+
+    private static string ExpectedNamespaceOf(string file)
+    {
+        foreach (var exception in Exceptions)
         {
-            var root = ProjectFolder();
-            return Directory.EnumerateFiles(root, "*.cs", SearchOption.AllDirectories)
-                .Select(file => Path.GetRelativePath(root, file).Replace('\\', '/'))
-                .Where(file => !file.StartsWith("bin/", StringComparison.Ordinal) && !file.StartsWith("obj/", StringComparison.Ordinal))
-                .ToList();
+            if (Covers(exception.Path, file))
+                return exception.Namespace;
         }
 
-        private static string ProjectFolder() => Path.Combine(RepositoryRoot.Find(), Project);
+        return FolderNamespaceOf(file);
+    }
 
-        private static string NamespaceOf(string file) =>
-            FileNamespace.Of(Path.Combine(ProjectFolder(), file));
+    [Fact]
+    public void Namespace_OfEachCoreFile_IsItsFolder()
+    {
+        var files = Files();
 
-        private static string FolderNamespaceOf(string file) => FileNamespace.OfFolder($"{Project}/{file}");
+        var wrong = files.Where(file => NamespaceOf(file) != ExpectedNamespaceOf(file))
+            .Select(file => $"{file}: {NamespaceOf(file)}, expected {ExpectedNamespaceOf(file)}")
+            .ToList();
 
-        private static bool Covers(string path, string file)
-        {
-            if (path.EndsWith('/'))
-                return file.StartsWith(path, StringComparison.Ordinal);
+        Assert.True(files.Count > 300, $"Only {files.Count} files were found. The scan is broken.");
+        Assert.True(wrong.Count == 0,
+            $"{wrong.Count} files have a namespace that is not their folder:{Environment.NewLine}{string.Join(Environment.NewLine, wrong)}");
+    }
 
-            return file == path;
-        }
+    [Fact]
+    public void Exceptions_EveryEntry_IsStillNeeded()
+    {
+        var files = Files();
 
-        private static string ExpectedNamespaceOf(string file)
-        {
-            foreach (var exception in Exceptions)
-            {
-                if (Covers(exception.Path, file))
-                    return exception.Namespace;
-            }
+        var stale = Exceptions
+            .Where(exception => !files.Any(file => Covers(exception.Path, file) && FolderNamespaceOf(file) != exception.Namespace))
+            .Select(exception => exception.Path)
+            .ToList();
 
-            return FolderNamespaceOf(file);
-        }
-
-        [Fact]
-        public void Namespace_OfEachCoreFile_IsItsFolder()
-        {
-            var files = Files();
-
-            var wrong = files.Where(file => NamespaceOf(file) != ExpectedNamespaceOf(file))
-                .Select(file => $"{file}: {NamespaceOf(file)}, expected {ExpectedNamespaceOf(file)}")
-                .ToList();
-
-            Assert.True(files.Count > 300, $"Only {files.Count} files were found. The scan is broken.");
-            Assert.True(wrong.Count == 0,
-                $"{wrong.Count} files have a namespace that is not their folder:{Environment.NewLine}{string.Join(Environment.NewLine, wrong)}");
-        }
-
-        [Fact]
-        public void Exceptions_EveryEntry_IsStillNeeded()
-        {
-            var files = Files();
-
-            var stale = Exceptions
-                .Where(exception => !files.Any(file => Covers(exception.Path, file) && FolderNamespaceOf(file) != exception.Namespace))
-                .Select(exception => exception.Path)
-                .ToList();
-
-            Assert.True(stale.Count == 0,
-                $"Take these out of the exceptions, they are not needed:{Environment.NewLine}{string.Join(Environment.NewLine, stale)}");
-        }
+        Assert.True(stale.Count == 0,
+            $"Take these out of the exceptions, they are not needed:{Environment.NewLine}{string.Join(Environment.NewLine, stale)}");
     }
 }

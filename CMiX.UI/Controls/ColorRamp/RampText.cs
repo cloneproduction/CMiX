@@ -8,57 +8,56 @@ using System.Linq;
 using Avalonia.Media;
 using CMiX.UI.Values;
 
-namespace CMiX.UI.Controls.ColorRamp
+namespace CMiX.UI.Controls.ColorRamp;
+
+// The stops of a gradient as text, for Copy and Paste: one #AARRGGBB@position per stop, comma separated.
+internal static class RampText
 {
-    // The stops of a gradient as text, for Copy and Paste: one #AARRGGBB@position per stop, comma separated.
-    internal static class RampText
+    private const char StopSeparator = ',';
+    private const char PositionSeparator = '@';
+
+    public static string Format(RampEdit ramp) =>
+        string.Join(StopSeparator, ramp.Stops.Select(stop =>
+            stop.Color + PositionSeparator + stop.Position.ToString("R", CultureInfo.InvariantCulture)));
+
+    // A color is #AARRGGBB, #RRGGBB or the name of a color. A position is from 0 to 1. The stops come in the order of the text: RampEdit.Load puts them in the order of the position.
+    public static bool TryParse(string? text, out IReadOnlyList<RampStop> stops)
     {
-        private const char StopSeparator = ',';
-        private const char PositionSeparator = '@';
+        var parsed = new List<RampStop>();
+        stops = parsed;
+        if (string.IsNullOrWhiteSpace(text))
+            return false;
 
-        public static string Format(RampEdit ramp) =>
-            string.Join(StopSeparator, ramp.Stops.Select(stop =>
-                stop.Color + PositionSeparator + stop.Position.ToString("R", CultureInfo.InvariantCulture)));
-
-        // A color is #AARRGGBB, #RRGGBB or the name of a color. A position is from 0 to 1. The stops come in the order of the text: RampEdit.Load puts them in the order of the position.
-        public static bool TryParse(string? text, out IReadOnlyList<RampStop> stops)
+        foreach (var part in text.Split(StopSeparator))
         {
-            var parsed = new List<RampStop>();
-            stops = parsed;
-            if (string.IsNullOrWhiteSpace(text))
+            if (!TryParseStop(part, out var stop))
                 return false;
-
-            foreach (var part in text.Split(StopSeparator))
-            {
-                if (!TryParseStop(part, out var stop))
-                    return false;
-                parsed.Add(stop);
-            }
-
-            if (parsed.Count < RampEdit.MinimumCount)
-                return false;
-
-            return true;
+            parsed.Add(stop);
         }
 
-        private static bool TryParseStop(string part, out RampStop stop)
-        {
-            stop = new RampStop(0f, string.Empty);
-            var pieces = part.Trim().Split(PositionSeparator);
-            if (pieces.Length != 2)
-                return false;
+        if (parsed.Count < RampEdit.MinimumCount)
+            return false;
 
-            if (!Color.TryParse(pieces[0].Trim(), out var color))
-                return false;
+        return true;
+    }
 
-            if (!float.TryParse(pieces[1].Trim(), NumberStyles.Float, CultureInfo.InvariantCulture, out var position))
-                return false;
+    private static bool TryParseStop(string part, out RampStop stop)
+    {
+        stop = new RampStop(0f, string.Empty);
+        var pieces = part.Trim().Split(PositionSeparator);
+        if (pieces.Length != 2)
+            return false;
 
-            if (position < 0f || position > 1f)
-                return false;
+        if (!Color.TryParse(pieces[0].Trim(), out var color))
+            return false;
 
-            stop = new RampStop(position, ValueText.Format(color));
-            return true;
-        }
+        if (!float.TryParse(pieces[1].Trim(), NumberStyles.Float, CultureInfo.InvariantCulture, out var position))
+            return false;
+
+        if (position < 0f || position > 1f)
+            return false;
+
+        stop = new RampStop(position, ValueText.Format(color));
+        return true;
     }
 }

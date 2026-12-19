@@ -3,13 +3,12 @@
 
 using Avalonia.Controls;
 
-namespace CMiX.Studio.Avalonia.Views
+namespace CMiX.Studio.Avalonia.Views;
+
+public partial class ColorPaletteModifier : UserControl
 {
-    public partial class ColorPaletteModifier : UserControl
+    public ColorPaletteModifier()
     {
-        public ColorPaletteModifier()
-        {
-            InitializeComponent();
-        }
+        InitializeComponent();
     }
 }

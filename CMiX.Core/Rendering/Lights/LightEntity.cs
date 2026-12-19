@@ -9,33 +9,32 @@ using CMiX.Core.Prefabs.Managers;
 using CMiX.Core.Transformation;
 using CommunityToolkit.Mvvm.ComponentModel;
 
-namespace CMiX.Core.Rendering.Lights
+namespace CMiX.Core.Rendering.Lights;
+
+public partial class LightEntity : Item, IModifiable, IDisposable
 {
-    public partial class LightEntity : Item, IModifiable, IDisposable
+    public LightEntity(PartFactory parts)
     {
-        public LightEntity(PartFactory parts)
-        {
-            TransformSRT = parts.Make<TransformSRT>();
-            Settings = parts.Make<LightSettings>();
-            ModifierManager = parts.Make<PrefabManager>();
-        }
+        TransformSRT = parts.Make<TransformSRT>();
+        Settings = parts.Make<LightSettings>();
+        ModifierManager = parts.Make<PrefabManager>();
+    }
 
-        public LightSettings Settings { get; set; }
-        public PrefabManager ModifierManager { get; set; }
-        public TransformSRT TransformSRT { get; set; }
+    public LightSettings Settings { get; set; }
+    public PrefabManager ModifierManager { get; set; }
+    public TransformSRT TransformSRT { get; set; }
 
-        [ObservableProperty]
-        private bool transformSRTIsExpanded = true;
+    [ObservableProperty]
+    private bool transformSRTIsExpanded = true;
 
-        [ObservableProperty]
-        private bool modifierManagerIsExpanded = true;
+    [ObservableProperty]
+    private bool modifierManagerIsExpanded = true;
 
-        [ObservableProperty]
-        private bool settingsIsExpanded = true;
+    [ObservableProperty]
+    private bool settingsIsExpanded = true;
 
-        public void Dispose()
-        {
-            ModifierManager.Dispose();
-        }
+    public void Dispose()
+    {
+        ModifierManager.Dispose();
     }
 }

@@ -3,11 +3,10 @@
 
 using CMiX.Core.BaseControls;
 
-namespace CMiX.Core.Texturing
+namespace CMiX.Core.Texturing;
+
+public record TextureResolutionModel : IControlModel
 {
-    public record TextureResolutionModel : IControlModel
-    {
-        public Integer2Model Resolution { get; set; } = new(1024, 1024);
-        public GenericValueModel<bool> UseCompositionResolution { get; set; } = new(false);
-    }
+    public Integer2Model Resolution { get; set; } = new(1024, 1024);
+    public GenericValueModel<bool> UseCompositionResolution { get; set; } = new(false);
 }

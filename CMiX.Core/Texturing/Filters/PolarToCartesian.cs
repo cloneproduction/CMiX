@@ -4,28 +4,27 @@
 using CMiX.Core.Factories;
 using CMiX.Core.Modulation;
 
-namespace CMiX.Core.Texturing.Filters
+namespace CMiX.Core.Texturing.Filters;
+
+[FilterCategory(FilterCategory.Distortion)]
+public class PolarToCartesian : TextureFilterBase
 {
-    [FilterCategory(FilterCategory.Distortion)]
-    public class PolarToCartesian : TextureFilterBase
+    public PolarToCartesian(PartFactory parts) : base(parts)
     {
-        public PolarToCartesian(PartFactory parts) : base(parts)
-        {
-            Center = parts.Make<ModulatableVector2>().Labeled(nameof(Center));
-            Amount = parts.Modulatable<float>().Labeled(nameof(Amount));
-            Radius = parts.Modulatable<float>().Labeled(nameof(Radius));
-            Angle = parts.Modulatable<float>().Labeled(nameof(Angle));
+        Center = parts.Make<ModulatableVector2>().Labeled(nameof(Center));
+        Amount = parts.Modulatable<float>().Labeled(nameof(Amount));
+        Radius = parts.Modulatable<float>().Labeled(nameof(Radius));
+        Angle = parts.Modulatable<float>().Labeled(nameof(Angle));
 
-            // The order of the shader pins.
-            Bindables =
-            [
-                Amount, Radius, Angle, Center.X, Center.Y
-            ];
-        }
-
-        public ModulatableVector2 Center { get; }
-        public ModulatableValue<float> Amount { get; }
-        public ModulatableValue<float> Radius { get; }
-        public ModulatableValue<float> Angle { get; }
+        // The order of the shader pins.
+        Bindables =
+        [
+            Amount, Radius, Angle, Center.X, Center.Y
+        ];
     }
+
+    public ModulatableVector2 Center { get; }
+    public ModulatableValue<float> Amount { get; }
+    public ModulatableValue<float> Radius { get; }
+    public ModulatableValue<float> Angle { get; }
 }

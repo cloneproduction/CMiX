@@ -3,14 +3,13 @@
 
 using CMiX.Core.Factories;
 
-namespace CMiX.Core.Modulation.Modulators
+namespace CMiX.Core.Modulation.Modulators;
+
+// One Redis address of the project as an int output.
+public class RedisIntModulator : RedisModulatorBase<int>
 {
-    // One Redis address of the project as an int output.
-    public class RedisIntModulator : RedisModulatorBase<int>
+    public RedisIntModulator(PartFactory parts, RedisAddressRegistry registry)
+        : base(parts, registry)
     {
-        public RedisIntModulator(PartFactory parts, RedisAddressRegistry registry)
-            : base(parts, registry)
-        {
-        }
     }
 }

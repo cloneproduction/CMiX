@@ -3,13 +3,12 @@
 
 using Avalonia.Controls;
 
-namespace CMiX.Studio.Avalonia.Views.Settings
+namespace CMiX.Studio.Avalonia.Views.Settings;
+
+public partial class SettingsShortcut : UserControl
 {
-    public partial class SettingsShortcut : UserControl
+    public SettingsShortcut()
     {
-        public SettingsShortcut()
-        {
-            InitializeComponent();
-        }
+        InitializeComponent();
     }
 }

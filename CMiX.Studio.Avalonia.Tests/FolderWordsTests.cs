@@ -7,93 +7,92 @@ using System.Linq;
 using CMiX.Studio.Avalonia.Tests.Support;
 using Xunit;
 
-namespace CMiX.Studio.Avalonia.Tests
+namespace CMiX.Studio.Avalonia.Tests;
+
+// One subject has one word: CMiX.Core gives it, else CMiX.UI, else the Studio. The tests have the folders of the code.
+public class FolderWordsTests
 {
-    // One subject has one word: CMiX.Core gives it, else CMiX.UI, else the Studio. The tests have the folders of the code.
-    public class FolderWordsTests
+    private const string Studio = "CMiX.Studio.Avalonia";
+    private const string Views = "CMiX.Studio.Avalonia/Views";
+
+    // The words that only the Studio has.
+    private static readonly (string Folder, string Reason)[] Exceptions =
+    [
+        ("Views", "it holds the controls of all the subjects"),
+        ("Tree", "the project tree is only in the Studio"),
+        ("Windows", "the windows are only in the Studio"),
+        ("Settings", "the files of the user are only in the Studio"),
+        ("Editing", "it joins a control of CMiX.UI to Core"),
+        ("Notices", "only the Studio tells the user something"),
+        ("Prompts", "only the Studio asks the user something"),
+        ("Dialogs", "the dialogs are only in the Studio"),
+        ("Keyboard", "the keys of the panels are only in the Studio"),
+        ("Badges", "the badges of the tree and of the sections are only in the Studio"),
+    ];
+
+    // Folders of CMiX.UI that name a kind of class and not a subject.
+    private static readonly string[] KindsOfClass = ["Controls", "Converters", "Panels"];
+
+    private static readonly (string Folder, string Reason)[] TestFolders =
+    [
+        ("Support", "it holds what the tests share"),
+        ("Integration", "its tests use the whole Studio"),
+    ];
+
+    // A folder counts when it holds a source file, so an empty folder or a build folder does not.
+    private static readonly Lazy<List<string>> Files = new(() =>
+        SourceTree.CSharpFilesWithTests().Concat(SourceTree.AxamlFiles())
+            .Select(file => SourceTree.Relative(file).Replace('\\', '/'))
+            .ToList());
+
+    private static HashSet<string> FoldersOf(string parent) =>
+        Files.Value
+            .Where(file => file.StartsWith(parent + "/", StringComparison.Ordinal))
+            .Select(file => file[(parent.Length + 1)..].Split('/'))
+            .Where(parts => parts.Length > 1)
+            .Select(parts => parts[0])
+            .ToHashSet();
+
+    private static HashSet<string> WordsOfCoreAndUi() =>
+        FoldersOf("CMiX.Core").Union(FoldersOf("CMiX.UI").Except(KindsOfClass)).ToHashSet();
+
+    private static List<string> OtherFolders(string parent, IEnumerable<string> words) =>
+        FoldersOf(parent).Except(words).Select(folder => $"{parent}/{folder}").ToList();
+
+    private static string Lines(string text, IEnumerable<string> folders) =>
+        text + Environment.NewLine + string.Join(Environment.NewLine, folders);
+
+    [Fact]
+    public void Word_OfEachStudioFolder_IsAWordOfCoreOrOfTheLibrary()
     {
-        private const string Studio = "CMiX.Studio.Avalonia";
-        private const string Views = "CMiX.Studio.Avalonia/Views";
+        var words = WordsOfCoreAndUi().Union(Exceptions.Select(exception => exception.Folder)).ToList();
 
-        // The words that only the Studio has.
-        private static readonly (string Folder, string Reason)[] Exceptions =
-        [
-            ("Views", "it holds the controls of all the subjects"),
-            ("Tree", "the project tree is only in the Studio"),
-            ("Windows", "the windows are only in the Studio"),
-            ("Settings", "the files of the user are only in the Studio"),
-            ("Editing", "it joins a control of CMiX.UI to Core"),
-            ("Notices", "only the Studio tells the user something"),
-            ("Prompts", "only the Studio asks the user something"),
-            ("Dialogs", "the dialogs are only in the Studio"),
-            ("Keyboard", "the keys of the panels are only in the Studio"),
-            ("Badges", "the badges of the tree and of the sections are only in the Studio"),
-        ];
+        var wrong = OtherFolders(Studio, words).Concat(OtherFolders(Views, words)).ToList();
 
-        // Folders of CMiX.UI that name a kind of class and not a subject.
-        private static readonly string[] KindsOfClass = ["Controls", "Converters", "Panels"];
+        Assert.True(FoldersOf(Views).Count > 10, "Too few folders were found. The scan is broken.");
+        Assert.True(wrong.Count == 0, Lines("Give each folder the word of CMiX.Core or of CMiX.UI, or add it to the list with its reason:", wrong));
+    }
 
-        private static readonly (string Folder, string Reason)[] TestFolders =
-        [
-            ("Support", "it holds what the tests share"),
-            ("Integration", "its tests use the whole Studio"),
-        ];
+    [Fact]
+    public void Exceptions_EveryEntry_IsStillNeeded()
+    {
+        var needed = FoldersOf(Studio).Union(FoldersOf(Views)).Except(WordsOfCoreAndUi());
 
-        // A folder counts when it holds a source file, so an empty folder or a build folder does not.
-        private static readonly Lazy<List<string>> Files = new(() =>
-            SourceTree.CSharpFilesWithTests().Concat(SourceTree.AxamlFiles())
-                .Select(file => SourceTree.Relative(file).Replace('\\', '/'))
-                .ToList());
+        var stale = Exceptions.Select(exception => exception.Folder).Except(needed).ToList();
 
-        private static HashSet<string> FoldersOf(string parent) =>
-            Files.Value
-                .Where(file => file.StartsWith(parent + "/", StringComparison.Ordinal))
-                .Select(file => file[(parent.Length + 1)..].Split('/'))
-                .Where(parts => parts.Length > 1)
-                .Select(parts => parts[0])
-                .ToHashSet();
+        Assert.True(stale.Count == 0, Lines("Take these out of the exceptions, they are not needed:", stale));
+    }
 
-        private static HashSet<string> WordsOfCoreAndUi() =>
-            FoldersOf("CMiX.Core").Union(FoldersOf("CMiX.UI").Except(KindsOfClass)).ToHashSet();
+    [Theory]
+    [InlineData("CMiX.Core.Tests", "CMiX.Core")]
+    [InlineData("CMiX.UI.Tests", "CMiX.UI")]
+    [InlineData("CMiX.Studio.Avalonia.Tests", Studio)]
+    [InlineData("CMiX.Studio.Avalonia.Tests/Views", Views)]
+    public void Folders_OfTheTests_AreTheFoldersOfTheCode(string tests, string code)
+    {
+        var wrong = OtherFolders(tests, FoldersOf(code).Union(TestFolders.Select(exception => exception.Folder)));
 
-        private static List<string> OtherFolders(string parent, IEnumerable<string> words) =>
-            FoldersOf(parent).Except(words).Select(folder => $"{parent}/{folder}").ToList();
-
-        private static string Lines(string text, IEnumerable<string> folders) =>
-            text + Environment.NewLine + string.Join(Environment.NewLine, folders);
-
-        [Fact]
-        public void Word_OfEachStudioFolder_IsAWordOfCoreOrOfTheLibrary()
-        {
-            var words = WordsOfCoreAndUi().Union(Exceptions.Select(exception => exception.Folder)).ToList();
-
-            var wrong = OtherFolders(Studio, words).Concat(OtherFolders(Views, words)).ToList();
-
-            Assert.True(FoldersOf(Views).Count > 10, "Too few folders were found. The scan is broken.");
-            Assert.True(wrong.Count == 0, Lines("Give each folder the word of CMiX.Core or of CMiX.UI, or add it to the list with its reason:", wrong));
-        }
-
-        [Fact]
-        public void Exceptions_EveryEntry_IsStillNeeded()
-        {
-            var needed = FoldersOf(Studio).Union(FoldersOf(Views)).Except(WordsOfCoreAndUi());
-
-            var stale = Exceptions.Select(exception => exception.Folder).Except(needed).ToList();
-
-            Assert.True(stale.Count == 0, Lines("Take these out of the exceptions, they are not needed:", stale));
-        }
-
-        [Theory]
-        [InlineData("CMiX.Core.Tests", "CMiX.Core")]
-        [InlineData("CMiX.UI.Tests", "CMiX.UI")]
-        [InlineData("CMiX.Studio.Avalonia.Tests", Studio)]
-        [InlineData("CMiX.Studio.Avalonia.Tests/Views", Views)]
-        public void Folders_OfTheTests_AreTheFoldersOfTheCode(string tests, string code)
-        {
-            var wrong = OtherFolders(tests, FoldersOf(code).Union(TestFolders.Select(exception => exception.Folder)));
-
-            Assert.True(FoldersOf(tests).Count > 1, "Too few folders were found. The scan is broken.");
-            Assert.True(wrong.Count == 0, Lines("Give each folder of tests the name of the folder of the code:", wrong));
-        }
+        Assert.True(FoldersOf(tests).Count > 1, "Too few folders were found. The scan is broken.");
+        Assert.True(wrong.Count == 0, Lines("Give each folder of tests the name of the folder of the code:", wrong));
     }
 }

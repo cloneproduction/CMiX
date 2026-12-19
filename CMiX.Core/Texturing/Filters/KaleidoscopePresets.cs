@@ -5,32 +5,31 @@ using CMiX.Core.Modulation;
 using CMiX.Core.Presets;
 using static CMiX.Core.Modulation.ModulatableValueModel<float>;
 
-namespace CMiX.Core.Texturing.Filters
+namespace CMiX.Core.Texturing.Filters;
+
+// The factory presets of Kaleidoscope.
+public static class KaleidoscopePresets
 {
-    // The factory presets of Kaleidoscope.
-    public static class KaleidoscopePresets
-    {
-        public static IReadOnlyList<Preset> All() =>
-        [
-            Preset.Named("Default", new KaleidoscopeModel()),
-            Preset.Named("Mandala", new KaleidoscopeModel
-            {
-                Amount = Of(1f), Count = Of(8f), Zoom = Of(-1f), Iterations = Of(1f),
-            }),
-            Preset.Named("Mirror", new KaleidoscopeModel
-            {
-                Amount = Of(1f), Count = Of(1f), Zoom = Of(0f), Iterations = Of(1f),
-            }),
-            Preset.Named("Folds", new KaleidoscopeModel
-            {
-                Amount = Of(1f), Count = Of(4f), Zoom = Of(0f), Iterations = Of(4f),
-                IterationZoom = Of(0.5f), FoldRadius = Of(0.3f),
-            }),
-            Preset.Named("Spin", new KaleidoscopeModel
-            {
-                Amount = Of(1f), Count = Of(6f), Zoom = Of(-1f), Iterations = Of(1f),
-                CellRotation = Of(0.125f), CellScale = ModulatableVector2Model.Of(2f, 2f),
-            }),
-        ];
-    }
+    public static IReadOnlyList<Preset> All() =>
+    [
+        Preset.Named("Default", new KaleidoscopeModel()),
+        Preset.Named("Mandala", new KaleidoscopeModel
+        {
+            Amount = Of(1f), Count = Of(8f), Zoom = Of(-1f), Iterations = Of(1f),
+        }),
+        Preset.Named("Mirror", new KaleidoscopeModel
+        {
+            Amount = Of(1f), Count = Of(1f), Zoom = Of(0f), Iterations = Of(1f),
+        }),
+        Preset.Named("Folds", new KaleidoscopeModel
+        {
+            Amount = Of(1f), Count = Of(4f), Zoom = Of(0f), Iterations = Of(4f),
+            IterationZoom = Of(0.5f), FoldRadius = Of(0.3f),
+        }),
+        Preset.Named("Spin", new KaleidoscopeModel
+        {
+            Amount = Of(1f), Count = Of(6f), Zoom = Of(-1f), Iterations = Of(1f),
+            CellRotation = Of(0.125f), CellScale = ModulatableVector2Model.Of(2f, 2f),
+        }),
+    ];
 }

@@ -3,7 +3,6 @@
 
 using System;
 
-namespace CMiX.Studio.Avalonia.Tree.Kinds
-{
-    public sealed record TreeKind(Type Type, TreeCategory Category, string IconKey, string AddId, string Label);
-}
+namespace CMiX.Studio.Avalonia.Tree.Kinds;
+
+public sealed record TreeKind(Type Type, TreeCategory Category, string IconKey, string AddId, string Label);

@@ -6,39 +6,38 @@ using CMiX.Core.Prefabs.Managers;
 using CMiX.UI.Drag;
 using CommunityToolkit.Mvvm.ComponentModel;
 
-namespace CMiX.Studio.Avalonia.Prefabs
+namespace CMiX.Studio.Avalonia.Prefabs;
+
+public partial class ManagerReorder : ObservableObject, IReorderTarget
 {
-    public partial class ManagerReorder : ObservableObject, IReorderTarget
+    public ManagerReorder(ManagerData data, Action<int, int> move)
     {
-        public ManagerReorder(ManagerData data, Action<int, int> move)
-        {
-            _data = data;
-            _move = move;
-        }
+        _data = data;
+        _move = move;
+    }
 
-        private readonly ManagerData _data;
-        private readonly Action<int, int> _move;
+    private readonly ManagerData _data;
+    private readonly Action<int, int> _move;
 
-        [ObservableProperty]
-        private bool _dragHandleIsPressed = false;
+    [ObservableProperty]
+    private bool _dragHandleIsPressed = false;
 
-        public bool CanDrop(int sourceIndex, int insertIndex)
-        {
-            return insertIndex - 1 != sourceIndex && sourceIndex != insertIndex;
-        }
+    public bool CanDrop(int sourceIndex, int insertIndex)
+    {
+        return insertIndex - 1 != sourceIndex && sourceIndex != insertIndex;
+    }
 
-        public void Dropped(int sourceIndex, int insertIndex)
-        {
-            var itemCount = _data.Items.Count;
-            var targetIndex = insertIndex;
+    public void Dropped(int sourceIndex, int insertIndex)
+    {
+        var itemCount = _data.Items.Count;
+        var targetIndex = insertIndex;
 
-            if (targetIndex == itemCount ||
-                targetIndex == itemCount - 1 ||
-                targetIndex >= sourceIndex)
-                targetIndex -= 1;
+        if (targetIndex == itemCount ||
+            targetIndex == itemCount - 1 ||
+            targetIndex >= sourceIndex)
+            targetIndex -= 1;
 
-            _move(sourceIndex, targetIndex);
-            DragHandleIsPressed = false;
-        }
+        _move(sourceIndex, targetIndex);
+        DragHandleIsPressed = false;
     }
 }

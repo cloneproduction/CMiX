@@ -5,23 +5,22 @@ using CMiX.Core.BaseControls;
 using CMiX.Core.Presets;
 using CMiX.Shaders;
 
-namespace CMiX.Core.Texturing.Filters
+namespace CMiX.Core.Texturing.Filters;
+
+// The factory presets of ConvertColor.
+public static class ConvertColorPresets
 {
-    // The factory presets of ConvertColor.
-    public static class ConvertColorPresets
-    {
-        public static IReadOnlyList<Preset> All() =>
-        [
-            Preset.Named("HSV to RGB", new ConvertColorModel()),
-            Preset.Named("HSL to RGB", new ConvertColorModel { From = new GenericValueModel<ColorSpace>(ColorSpace.HSL) }),
-            Preset.Named("RGB to HSV", new ConvertColorModel
-            {
-                From = new GenericValueModel<ColorSpace>(ColorSpace.RGB), To = new GenericValueModel<ColorSpace>(ColorSpace.HSV),
-            }),
-            Preset.Named("RGB to HSL", new ConvertColorModel
-            {
-                From = new GenericValueModel<ColorSpace>(ColorSpace.RGB), To = new GenericValueModel<ColorSpace>(ColorSpace.HSL),
-            }),
-        ];
-    }
+    public static IReadOnlyList<Preset> All() =>
+    [
+        Preset.Named("HSV to RGB", new ConvertColorModel()),
+        Preset.Named("HSL to RGB", new ConvertColorModel { From = new GenericValueModel<ColorSpace>(ColorSpace.HSL) }),
+        Preset.Named("RGB to HSV", new ConvertColorModel
+        {
+            From = new GenericValueModel<ColorSpace>(ColorSpace.RGB), To = new GenericValueModel<ColorSpace>(ColorSpace.HSV),
+        }),
+        Preset.Named("RGB to HSL", new ConvertColorModel
+        {
+            From = new GenericValueModel<ColorSpace>(ColorSpace.RGB), To = new GenericValueModel<ColorSpace>(ColorSpace.HSL),
+        }),
+    ];
 }

@@ -3,13 +3,12 @@
 
 using CMiX.Studio.Avalonia.Views.Texturing;
 
-namespace CMiX.Studio.Avalonia.Views
+namespace CMiX.Studio.Avalonia.Views;
+
+public partial class Threshold : PanelFilter
 {
-    public partial class Threshold : PanelFilter
+    public Threshold()
     {
-        public Threshold()
-        {
-            InitializeComponent();
-        }
+        InitializeComponent();
     }
 }

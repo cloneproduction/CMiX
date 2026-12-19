@@ -22,178 +22,177 @@ using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 using ViewCurveModulator = CMiX.Studio.Avalonia.Views.CurveModulator;
 
-namespace CMiX.Studio.Avalonia.Tests.Views.Modulation.Modulators.Timed
+namespace CMiX.Studio.Avalonia.Tests.Views.Modulation.Modulators.Timed;
+
+// The card of a CurveModulator: the time editor of its curve, the loop rule of its mode, its length and its playhead.
+public class CurveModulatorViewTests : IDisposable
 {
-    // The card of a CurveModulator: the time editor of its curve, the loop rule of its mode, its length and its playhead.
-    public class CurveModulatorViewTests : IDisposable
+    private readonly IServiceProvider _provider = TestServiceProviderFactory.Create();
+
+    private readonly TestWindows windows = new();
+
+    public void Dispose() => windows.Dispose();
+
+    private CurveModulator NewModulator()
     {
-        private readonly IServiceProvider _provider = TestServiceProviderFactory.Create();
+        _provider.GetRequiredService<BeatAnimations>().Attach();
+        var blur = (Blur)_provider.GetRequiredService<ControlFactory>().Create(typeof(Blur));
+        blur.ModulatorManager.AddItem(typeof(CurveModulator));
+        return (CurveModulator)blur.ModulatorManager.SelectedItem;
+    }
 
-        private readonly TestWindows windows = new();
+    private EditorCurveValue ShowEditor(CurveModulator modulator)
+    {
+        var view = new ViewCurveModulator { DataContext = modulator };
+        windows.Add(new Window { Content = view, Width = 400, Height = 900 }).Show();
+        Dispatcher.UIThread.RunJobs();
+        return view.GetVisualDescendants().OfType<EditorCurveValue>().Single();
+    }
 
-        public void Dispose() => windows.Dispose();
+    [AvaloniaFact]
+    public void Show_ANewModulator_EditsTheCurveOnTheTimeAxis()
+    {
+        var modulator = NewModulator();
 
-        private CurveModulator NewModulator()
-        {
-            _provider.GetRequiredService<BeatAnimations>().Attach();
-            var blur = (Blur)_provider.GetRequiredService<ControlFactory>().Create(typeof(Blur));
-            blur.ModulatorManager.AddItem(typeof(CurveModulator));
-            return (CurveModulator)blur.ModulatorManager.SelectedItem;
-        }
+        var editor = ShowEditor(modulator);
 
-        private EditorCurveValue ShowEditor(CurveModulator modulator)
-        {
-            var view = new ViewCurveModulator { DataContext = modulator };
-            windows.Add(new Window { Content = view, Width = 400, Height = 900 }).Show();
-            Dispatcher.UIThread.RunJobs();
-            return view.GetVisualDescendants().OfType<EditorCurveValue>().Single();
-        }
+        Assert.Same(modulator.Curve, editor.Value);
+        Assert.Equal(CurveAxis.Time, editor.Axis);
+        Assert.Same(CurvePresets.Time, editor.Presets);
+    }
 
-        [AvaloniaFact]
-        public void Show_ANewModulator_EditsTheCurveOnTheTimeAxis()
-        {
-            var modulator = NewModulator();
+    [AvaloniaFact]
+    public void Mode_SetToOnceAndBack_IsLoopingFollowsAndThePlayheadWaitsAtTheEndInOnce()
+    {
+        var modulator = NewModulator();
+        var editor = ShowEditor(modulator);
+        Assert.True(editor.IsLooping);
+        Assert.Equal(modulator.PlayheadAt(modulator.AnimatedDouble.ElapsedMilliseconds), editor.Playhead);
 
-            var editor = ShowEditor(modulator);
+        modulator.Mode.Value = CurvePlayMode.Once;
+        Dispatcher.UIThread.RunJobs();
+        Assert.False(editor.IsLooping);
+        Assert.Equal(1d, editor.Playhead);
 
-            Assert.Same(modulator.Curve, editor.Value);
-            Assert.Equal(CurveAxis.Time, editor.Axis);
-            Assert.Same(CurvePresets.Time, editor.Presets);
-        }
+        modulator.Mode.Value = CurvePlayMode.Loop;
+        Dispatcher.UIThread.RunJobs();
+        Assert.True(editor.IsLooping);
+        Assert.Equal(modulator.PlayheadAt(modulator.AnimatedDouble.ElapsedMilliseconds), editor.Playhead);
+    }
 
-        [AvaloniaFact]
-        public void Mode_SetToOnceAndBack_IsLoopingFollowsAndThePlayheadWaitsAtTheEndInOnce()
-        {
-            var modulator = NewModulator();
-            var editor = ShowEditor(modulator);
-            Assert.True(editor.IsLooping);
-            Assert.Equal(modulator.PlayheadAt(modulator.AnimatedDouble.ElapsedMilliseconds), editor.Playhead);
+    [AvaloniaFact]
+    public void OnceToggle_OnAndOff_SetsTheModeAndTurnsTriggerOnInOnceOnly()
+    {
+        var modulator = NewModulator();
+        var editor = ShowEditor(modulator);
+        var view = editor.GetVisualAncestors().OfType<ViewCurveModulator>().Single();
+        var once = view.FindControl<ToggleButton>("onceToggle")!;
+        var trigger = view.FindControl<Control>("triggerButton")!;
+        Assert.False(once.IsChecked);
+        Assert.False(trigger.IsEnabled);
 
-            modulator.Mode.Value = CurvePlayMode.Once;
-            Dispatcher.UIThread.RunJobs();
-            Assert.False(editor.IsLooping);
-            Assert.Equal(1d, editor.Playhead);
+        once.IsChecked = true;
+        Dispatcher.UIThread.RunJobs();
+        Assert.Equal(CurvePlayMode.Once, modulator.Mode.Value);
+        Assert.True(trigger.IsEnabled);
 
-            modulator.Mode.Value = CurvePlayMode.Loop;
-            Dispatcher.UIThread.RunJobs();
-            Assert.True(editor.IsLooping);
-            Assert.Equal(modulator.PlayheadAt(modulator.AnimatedDouble.ElapsedMilliseconds), editor.Playhead);
-        }
+        once.IsChecked = false;
+        Dispatcher.UIThread.RunJobs();
+        Assert.Equal(CurvePlayMode.Loop, modulator.Mode.Value);
+        Assert.False(trigger.IsEnabled);
+    }
 
-        [AvaloniaFact]
-        public void OnceToggle_OnAndOff_SetsTheModeAndTurnsTriggerOnInOnceOnly()
-        {
-            var modulator = NewModulator();
-            var editor = ShowEditor(modulator);
-            var view = editor.GetVisualAncestors().OfType<ViewCurveModulator>().Single();
-            var once = view.FindControl<ToggleButton>("onceToggle")!;
-            var trigger = view.FindControl<Control>("triggerButton")!;
-            Assert.False(once.IsChecked);
-            Assert.False(trigger.IsEnabled);
+    [AvaloniaFact]
+    public void OnceToggle_InTheLeadingCellOfTrigger_IsACheckBoxCenteredBeforeTrigger()
+    {
+        var modulator = NewModulator();
+        var editor = ShowEditor(modulator);
+        var view = editor.GetVisualAncestors().OfType<ViewCurveModulator>().Single();
+        var once = view.FindControl<ToggleButton>("onceToggle")!;
+        var trigger = view.FindControl<Control>("triggerButton")!;
+        var slots = trigger.GetVisualAncestors().OfType<CMiX.UI.Controls.Parts.ContentControlSlots>().First();
 
-            once.IsChecked = true;
-            Dispatcher.UIThread.RunJobs();
-            Assert.Equal(CurvePlayMode.Once, modulator.Mode.Value);
-            Assert.True(trigger.IsEnabled);
+        Assert.Same(view.FindResource("ToggleButtonBox"), once.Theme);
+        var triggerLeft = trigger.TranslatePoint(new Point(), slots)!.Value.X;
+        var onceCenter = once.TranslatePoint(new Point(once.Bounds.Width / 2, once.Bounds.Height / 2), slots)!.Value;
+        var triggerMiddle = trigger.TranslatePoint(new Point(0, trigger.Bounds.Height / 2), slots)!.Value.Y;
+        Assert.Equal(triggerLeft / 2, onceCenter.X, 1);
+        Assert.Equal(triggerMiddle, onceCenter.Y, 1);
+    }
 
-            once.IsChecked = false;
-            Dispatcher.UIThread.RunJobs();
-            Assert.Equal(CurvePlayMode.Loop, modulator.Mode.Value);
-            Assert.False(trigger.IsEnabled);
-        }
+    [AvaloniaFact]
+    public void TriggerButton_IconAndCaption_SitTogetherInTheCenter()
+    {
+        var modulator = NewModulator();
+        var editor = ShowEditor(modulator);
+        var view = editor.GetVisualAncestors().OfType<ViewCurveModulator>().Single();
+        var trigger = view.FindControl<Control>("triggerButton")!;
+        var icon = trigger.GetVisualDescendants().OfType<CMiX.UI.Controls.Parts.AppIcon>().Single(i => i.IsVisible);
+        var text = trigger.GetVisualDescendants().OfType<TextBlock>().Single(t => t.Text == "Trigger");
 
-        [AvaloniaFact]
-        public void OnceToggle_InTheLeadingCellOfTrigger_IsACheckBoxCenteredBeforeTrigger()
-        {
-            var modulator = NewModulator();
-            var editor = ShowEditor(modulator);
-            var view = editor.GetVisualAncestors().OfType<ViewCurveModulator>().Single();
-            var once = view.FindControl<ToggleButton>("onceToggle")!;
-            var trigger = view.FindControl<Control>("triggerButton")!;
-            var slots = trigger.GetVisualAncestors().OfType<CMiX.UI.Controls.Parts.ContentControlSlots>().First();
+        var iconLeft = icon.TranslatePoint(new Point(), trigger)!.Value.X;
+        var iconRight = iconLeft + icon.Bounds.Width;
+        var textLeft = text.TranslatePoint(new Point(), trigger)!.Value.X;
+        var textRight = textLeft + text.Bounds.Width;
 
-            Assert.Same(view.FindResource("ToggleButtonBox"), once.Theme);
-            var triggerLeft = trigger.TranslatePoint(new Point(), slots)!.Value.X;
-            var onceCenter = once.TranslatePoint(new Point(once.Bounds.Width / 2, once.Bounds.Height / 2), slots)!.Value;
-            var triggerMiddle = trigger.TranslatePoint(new Point(0, trigger.Bounds.Height / 2), slots)!.Value.Y;
-            Assert.Equal(triggerLeft / 2, onceCenter.X, 1);
-            Assert.Equal(triggerMiddle, onceCenter.Y, 1);
-        }
+        Assert.True(iconRight <= textLeft);
+        Assert.Equal(trigger.Bounds.Width / 2, (iconLeft + textRight) / 2, 0);
+    }
 
-        [AvaloniaFact]
-        public void TriggerButton_IconAndCaption_SitTogetherInTheCenter()
-        {
-            var modulator = NewModulator();
-            var editor = ShowEditor(modulator);
-            var view = editor.GetVisualAncestors().OfType<ViewCurveModulator>().Single();
-            var trigger = view.FindControl<Control>("triggerButton")!;
-            var icon = trigger.GetVisualDescendants().OfType<CMiX.UI.Controls.Parts.AppIcon>().Single(i => i.IsVisible);
-            var text = trigger.GetVisualDescendants().OfType<TextBlock>().Single(t => t.Text == "Trigger");
+    [AvaloniaFact]
+    public void Show_ACurveModulator_PutsTheGraphFirstThenCenterWidthAndTheRowOfTriggerLast()
+    {
+        var modulator = NewModulator();
+        var editor = ShowEditor(modulator);
+        var view = editor.GetVisualAncestors().OfType<ViewCurveModulator>().Single();
+        var sections = view.GetVisualDescendants().OfType<StackPanelSections>().First().Children;
 
-            var iconLeft = icon.TranslatePoint(new Point(), trigger)!.Value.X;
-            var iconRight = iconLeft + icon.Bounds.Width;
-            var textLeft = text.TranslatePoint(new Point(), trigger)!.Value.X;
-            var textRight = textLeft + text.Bounds.Width;
+        Assert.IsType<EditorCurveValue>(sections[0]);
+        Assert.IsType<CMiX.Studio.Avalonia.Views.Modulation.PanelCenterWidth>(sections[1]);
+        Assert.Same(view.FindControl<Control>("triggerButton")!.Parent, sections[^1]);
+    }
 
-            Assert.True(iconRight <= textLeft);
-            Assert.Equal(trigger.Bounds.Width / 2, (iconLeft + textRight) / 2, 0);
-        }
+    [AvaloniaFact]
+    public void Timebase_SetToSecondsAndBack_SwapsTheBeatPanelAndTheSecondsFieldAndTheGrid()
+    {
+        var modulator = NewModulator();
+        var editor = ShowEditor(modulator);
+        var view = editor.GetVisualAncestors().OfType<ViewCurveModulator>().Single();
+        var panelBeat = view.GetVisualDescendants().OfType<CMiX.Studio.Avalonia.Views.Modulation.PanelBeat>().Single();
+        var seconds = view.GetVisualDescendants().OfType<CMiX.Studio.Avalonia.Views.Modulation.PanelTiming>().Single().FindControl<CMiX.UI.Controls.Number.DragValue>("dragValueSeconds")!;
+        Assert.True(panelBeat.IsVisible);
+        Assert.False(seconds.IsVisible);
 
-        [AvaloniaFact]
-        public void Show_ACurveModulator_PutsTheGraphFirstThenCenterWidthAndTheRowOfTriggerLast()
-        {
-            var modulator = NewModulator();
-            var editor = ShowEditor(modulator);
-            var view = editor.GetVisualAncestors().OfType<ViewCurveModulator>().Single();
-            var sections = view.GetVisualDescendants().OfType<StackPanelSections>().First().Children;
+        modulator.Timing.Seconds.Value = 3;
+        modulator.Timing.Timebase.Value = Timebase.Seconds;
+        Dispatcher.UIThread.RunJobs();
+        Assert.False(panelBeat.IsVisible);
+        Assert.True(seconds.IsVisible);
+        Assert.Equal(CMiX.UI.Controls.Graphs.TimeGrid.Seconds(3), editor.GetVisualDescendants().OfType<CMiX.UI.Controls.Curves.EditorCurve>().Single().Grid);
+        Assert.Equal(modulator.PlayheadAt(modulator.AnimatedDouble.ElapsedMilliseconds), editor.Playhead);
 
-            Assert.IsType<EditorCurveValue>(sections[0]);
-            Assert.IsType<CMiX.Studio.Avalonia.Views.Modulation.PanelCenterWidth>(sections[1]);
-            Assert.Same(view.FindControl<Control>("triggerButton")!.Parent, sections[^1]);
-        }
+        modulator.Timing.Timebase.Value = Timebase.Beats;
+        Dispatcher.UIThread.RunJobs();
+        Assert.True(panelBeat.IsVisible);
+        Assert.False(seconds.IsVisible);
+        Assert.Equal(CMiX.UI.Controls.Graphs.TimeGrid.Beats(1), editor.Grid);
+    }
 
-        [AvaloniaFact]
-        public void Timebase_SetToSecondsAndBack_SwapsTheBeatPanelAndTheSecondsFieldAndTheGrid()
-        {
-            var modulator = NewModulator();
-            var editor = ShowEditor(modulator);
-            var view = editor.GetVisualAncestors().OfType<ViewCurveModulator>().Single();
-            var panelBeat = view.GetVisualDescendants().OfType<CMiX.Studio.Avalonia.Views.Modulation.PanelBeat>().Single();
-            var seconds = view.GetVisualDescendants().OfType<CMiX.Studio.Avalonia.Views.Modulation.PanelTiming>().Single().FindControl<CMiX.UI.Controls.Number.DragValue>("dragValueSeconds")!;
-            Assert.True(panelBeat.IsVisible);
-            Assert.False(seconds.IsVisible);
+    [AvaloniaFact]
+    public void BeatIndex_Changed_GivesTheLengthInBeats()
+    {
+        var modulator = NewModulator();
+        var editor = ShowEditor(modulator);
+        Assert.Equal(1d, editor.Grid.Length);
 
-            modulator.Timing.Seconds.Value = 3;
-            modulator.Timing.Timebase.Value = Timebase.Seconds;
-            Dispatcher.UIThread.RunJobs();
-            Assert.False(panelBeat.IsVisible);
-            Assert.True(seconds.IsVisible);
-            Assert.Equal(CMiX.UI.Controls.Graphs.TimeGrid.Seconds(3), editor.GetVisualDescendants().OfType<CMiX.UI.Controls.Curves.EditorCurve>().Single().Grid);
-            Assert.Equal(modulator.PlayheadAt(modulator.AnimatedDouble.ElapsedMilliseconds), editor.Playhead);
+        modulator.Divide();
+        modulator.Divide();
+        Dispatcher.UIThread.RunJobs();
+        Assert.Equal(4d, editor.Grid.Length);
 
-            modulator.Timing.Timebase.Value = Timebase.Beats;
-            Dispatcher.UIThread.RunJobs();
-            Assert.True(panelBeat.IsVisible);
-            Assert.False(seconds.IsVisible);
-            Assert.Equal(CMiX.UI.Controls.Graphs.TimeGrid.Beats(1), editor.Grid);
-        }
-
-        [AvaloniaFact]
-        public void BeatIndex_Changed_GivesTheLengthInBeats()
-        {
-            var modulator = NewModulator();
-            var editor = ShowEditor(modulator);
-            Assert.Equal(1d, editor.Grid.Length);
-
-            modulator.Divide();
-            modulator.Divide();
-            Dispatcher.UIThread.RunJobs();
-            Assert.Equal(4d, editor.Grid.Length);
-
-            modulator.Reset();
-            modulator.Multiply();
-            Dispatcher.UIThread.RunJobs();
-            Assert.Equal(0.5, editor.Grid.Length);
-        }
+        modulator.Reset();
+        modulator.Multiply();
+        Dispatcher.UIThread.RunJobs();
+        Assert.Equal(0.5, editor.Grid.Length);
     }
 }

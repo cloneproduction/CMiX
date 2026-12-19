@@ -3,13 +3,12 @@
 
 using Avalonia.Controls;
 
-namespace CMiX.Studio.Avalonia.Views.Compositing
+namespace CMiX.Studio.Avalonia.Views.Compositing;
+
+public partial class TabLayerLight : UserControl
 {
-    public partial class TabLayerLight : UserControl
+    public TabLayerLight()
     {
-        public TabLayerLight()
-        {
-            InitializeComponent();
-        }
+        InitializeComponent();
     }
 }

@@ -18,274 +18,273 @@ using CMiX.UI.Controls.Curves;
 using CMiX.UI.KeyHints;
 using Xunit;
 
-namespace CMiX.Studio.Avalonia.Tests.Views.Windows
+namespace CMiX.Studio.Avalonia.Tests.Views.Windows;
+
+// The footer of the main window: the key hints of the control under the pointer at the left, the latest notice at the right end.
+// The setting InterfaceState.ShowKeyHints hides the hints. The strip takes no click and no focus.
+public class MainWindowFooterTests : IDisposable
 {
-    // The footer of the main window: the key hints of the control under the pointer at the left, the latest notice at the right end.
-    // The setting InterfaceState.ShowKeyHints hides the hints. The strip takes no click and no focus.
-    public class MainWindowFooterTests : IDisposable
+    private readonly TestWindows windows = new();
+    private TreeMainScreen? screen;
+
+    public void Dispose()
     {
-        private readonly TestWindows windows = new();
-        private TreeMainScreen? screen;
+        screen?.View.MenuAddPanel.Close();
+        windows.Dispose();
+        Dispatcher.UIThread.RunJobs();
+    }
 
-        public void Dispose()
-        {
-            screen?.View.MenuAddPanel.Close();
-            windows.Dispose();
-            Dispatcher.UIThread.RunJobs();
-        }
+    private TreeMainScreen Show()
+    {
+        screen = TreeMainScreen.Show(windows, panel: PanelChoice.Tree);
+        screen.Window.Settle();
+        return screen;
+    }
 
-        private TreeMainScreen Show()
-        {
-            screen = TreeMainScreen.Show(windows, panel: PanelChoice.Tree);
-            screen.Window.Settle();
-            return screen;
-        }
+    private static KeyHintStrip StripOf(TreeMainScreen shown) => shown.Window.FindControl<KeyHintStrip>("hintStrip")!;
 
-        private static KeyHintStrip StripOf(TreeMainScreen shown) => shown.Window.FindControl<KeyHintStrip>("hintStrip")!;
+    private static PanelNotices NoticeOf(TreeMainScreen shown) => shown.Window.GetVisualDescendants().OfType<PanelNotices>().Single();
 
-        private static PanelNotices NoticeOf(TreeMainScreen shown) => shown.Window.GetVisualDescendants().OfType<PanelNotices>().Single();
+    private static Border FooterOf(TreeMainScreen shown) => (Border)StripOf(shown).GetVisualParent()!.GetVisualParent()!;
 
-        private static Border FooterOf(TreeMainScreen shown) => (Border)StripOf(shown).GetVisualParent()!.GetVisualParent()!;
+    private static string[] Words(TreeMainScreen shown) => StripOf(shown).Content!.Hints.Select(hint => hint.Words).ToArray();
 
-        private static string[] Words(TreeMainScreen shown) => StripOf(shown).Content!.Hints.Select(hint => hint.Words).ToArray();
+    private static string?[] Texts(KeyHintStrip strip) => strip.GetVisualDescendants().OfType<TextBlock>().Select(text => text.Text).ToArray();
 
-        private static string?[] Texts(KeyHintStrip strip) => strip.GetVisualDescendants().OfType<TextBlock>().Select(text => text.Text).ToArray();
+    private static double Left(Visual visual, Window window) => visual.TranslatePoint(default, window)!.Value.X;
 
-        private static double Left(Visual visual, Window window) => visual.TranslatePoint(default, window)!.Value.X;
+    private static double Right(Visual visual, Window window) => visual.TranslatePoint(new Point(visual.Bounds.Width, 0), window)!.Value.X;
 
-        private static double Right(Visual visual, Window window) => visual.TranslatePoint(new Point(visual.Bounds.Width, 0), window)!.Value.X;
+    private static void HoverTree(TreeMainScreen shown) => shown.Window.Hover(shown.View.Scroller);
 
-        private static void HoverTree(TreeMainScreen shown) => shown.Window.Hover(shown.View.Scroller);
+    private static TextBoxSearchTree SearchFieldOf(TreeMainScreen shown) => shown.Window.GetVisualDescendants().OfType<TextBoxSearchTree>().Single();
 
-        private static TextBoxSearchTree SearchFieldOf(TreeMainScreen shown) => shown.Window.GetVisualDescendants().OfType<TextBoxSearchTree>().Single();
+    private static readonly string[] SearchWords = ["next", "previous", "to tree", "clear"];
 
-        private static readonly string[] SearchWords = ["next", "previous", "to tree", "clear"];
+    [AvaloniaFact]
+    public void Move_OverTheTree_ShowsTheIdleHintsInTheFooter()
+    {
+        var shown = Show();
 
-        [AvaloniaFact]
-        public void Move_OverTheTree_ShowsTheIdleHintsInTheFooter()
-        {
-            var shown = Show();
+        HoverTree(shown);
 
-            HoverTree(shown);
+        Assert.Equal(new[] { "move", "select", "open", "menu", "add", "inspect", "undo" }, Words(shown));
+        Assert.Contains("SHIFT+A", Texts(StripOf(shown)));
+        Assert.True(StripOf(shown).IsEffectivelyVisible);
+    }
 
-            Assert.Equal(new[] { "move", "select", "open", "menu", "add", "inspect", "undo" }, Words(shown));
-            Assert.Contains("SHIFT+A", Texts(StripOf(shown)));
-            Assert.True(StripOf(shown).IsEffectivelyVisible);
-        }
+    [AvaloniaFact]
+    public void Move_OffTheTree_EmptiesTheFooter()
+    {
+        var shown = Show();
+        HoverTree(shown);
 
-        [AvaloniaFact]
-        public void Move_OffTheTree_EmptiesTheFooter()
-        {
-            var shown = Show();
-            HoverTree(shown);
+        shown.Window.Hover(shown.Window.FindControl<Border>("titleBar")!);
 
-            shown.Window.Hover(shown.Window.FindControl<Border>("titleBar")!);
+        Assert.Null(StripOf(shown).Content);
+        Assert.Empty(Texts(StripOf(shown)));
+    }
 
-            Assert.Null(StripOf(shown).Content);
-            Assert.Empty(Texts(StripOf(shown)));
-        }
+    [AvaloniaFact]
+    public void Move_OverAnEntry_ShowsItsNameWithTheTreeHints()
+    {
+        var shown = Show();
+        var node = shown.LayerNode(0);
+        var entry = shown.View.Entries.EntryOf(node)!;
 
-        [AvaloniaFact]
-        public void Move_OverAnEntry_ShowsItsNameWithTheTreeHints()
-        {
-            var shown = Show();
-            var node = shown.LayerNode(0);
-            var entry = shown.View.Entries.EntryOf(node)!;
+        shown.Window.Hover(entry);
 
-            shown.Window.Hover(entry);
+        Assert.False(string.IsNullOrEmpty(node.Header));
+        Assert.Equal(node.Header, StripOf(shown).Content!.Title);
+        Assert.Equal(new[] { "move", "select", "open", "menu", "add", "inspect", "undo" }, Words(shown));
+        Assert.Equal(node.Header.ToUpperInvariant(), Texts(StripOf(shown))[0]);
+    }
 
-            Assert.False(string.IsNullOrEmpty(node.Header));
-            Assert.Equal(node.Header, StripOf(shown).Content!.Title);
-            Assert.Equal(new[] { "move", "select", "open", "menu", "add", "inspect", "undo" }, Words(shown));
-            Assert.Equal(node.Header.ToUpperInvariant(), Texts(StripOf(shown))[0]);
-        }
+    [AvaloniaFact]
+    public void Focus_TheSearchFieldThenMoveAway_KeepsTheSearchHintsInTheFooter()
+    {
+        var shown = Show();
+        SearchFieldOf(shown).Field.FocusInput();
+        shown.Window.Settle();
 
-        [AvaloniaFact]
-        public void Focus_TheSearchFieldThenMoveAway_KeepsTheSearchHintsInTheFooter()
-        {
-            var shown = Show();
-            SearchFieldOf(shown).Field.FocusInput();
-            shown.Window.Settle();
+        shown.Window.Hover(shown.Window.FindControl<Border>("titleBar")!);
 
-            shown.Window.Hover(shown.Window.FindControl<Border>("titleBar")!);
+        Assert.Equal(SearchWords, Words(shown));
+    }
 
-            Assert.Equal(SearchWords, Words(shown));
-        }
+    [AvaloniaFact]
+    public void Move_OverTheSearchField_ShowsTheSearchHints()
+    {
+        var shown = Show();
 
-        [AvaloniaFact]
-        public void Move_OverTheSearchField_ShowsTheSearchHints()
-        {
-            var shown = Show();
+        shown.Window.Hover(SearchFieldOf(shown));
 
-            shown.Window.Hover(SearchFieldOf(shown));
+        Assert.Equal(SearchWords, Words(shown));
+    }
 
-            Assert.Equal(SearchWords, Words(shown));
-        }
+    // The headless platform does not give a move over a popup to the window, so the test points the part of the panel directly.
+    [AvaloniaFact]
+    public void Move_OffTheAddPanelOfTheTree_ShowsNoHints()
+    {
+        var shown = Show();
+        var entry = shown.View.Entries.EntryOf(shown.LayerNode(0))!;
+        Assert.True(entry.Focus(NavigationMethod.Tab));
+        shown.Window.Settle();
+        shown.Tree.AddAtTargetCommand.Execute(null);
+        shown.Window.Settle();
+        Assert.True(shown.View.MenuAddPanel.IsOpen);
+        var pointer = KeyHintPointer.Of(shown.Window)!;
+        pointer.Point(shown.View.MenuAddPanel.List);
+        shown.Window.Settle();
+        Assert.Null(StripOf(shown).Content);
 
-        // The headless platform does not give a move over a popup to the window, so the test points the part of the panel directly.
-        [AvaloniaFact]
-        public void Move_OffTheAddPanelOfTheTree_ShowsNoHints()
-        {
-            var shown = Show();
-            var entry = shown.View.Entries.EntryOf(shown.LayerNode(0))!;
-            Assert.True(entry.Focus(NavigationMethod.Tab));
-            shown.Window.Settle();
-            shown.Tree.AddAtTargetCommand.Execute(null);
-            shown.Window.Settle();
-            Assert.True(shown.View.MenuAddPanel.IsOpen);
-            var pointer = KeyHintPointer.Of(shown.Window)!;
-            pointer.Point(shown.View.MenuAddPanel.List);
-            shown.Window.Settle();
-            Assert.Null(StripOf(shown).Content);
+        pointer.Point(entry);
+        shown.Window.Settle();
 
-            pointer.Point(entry);
-            shown.Window.Settle();
+        Assert.Null(StripOf(shown).Content);
+    }
 
-            Assert.Null(StripOf(shown).Content);
-        }
+    [AvaloniaFact]
+    public void Show_TheFooter_HasTheHintsAtTheLeftAndTheNoticeAtTheRight()
+    {
+        var shown = Show();
+        shown.ViewModel.Notices.Warning("The file is missing.");
+        HoverTree(shown);
+        var window = shown.Window;
+        var strip = StripOf(shown);
+        var notice = NoticeOf(shown);
+        var footer = FooterOf(shown);
+        var padding = (Thickness)window.FindResource("PaddingContent")!;
+        var spacing = (double)window.FindResource("SpacingLG")!;
 
-        [AvaloniaFact]
-        public void Show_TheFooter_HasTheHintsAtTheLeftAndTheNoticeAtTheRight()
-        {
-            var shown = Show();
-            shown.ViewModel.Notices.Warning("The file is missing.");
-            HoverTree(shown);
-            var window = shown.Window;
-            var strip = StripOf(shown);
-            var notice = NoticeOf(shown);
-            var footer = FooterOf(shown);
-            var padding = (Thickness)window.FindResource("PaddingContent")!;
-            var spacing = (double)window.FindResource("SpacingLG")!;
+        Assert.Equal(Left(footer, window) + padding.Left, Left(strip, window), 1);
+        Assert.Equal(Right(footer, window) - padding.Right, Right(notice, window), 1);
+        Assert.Equal(Left(notice, window) - spacing, Right(strip, window), 1);
+        Assert.True(strip.Line.DesiredSize.Width <= strip.Bounds.Width, "The hints do not fit at the left of the notice.");
+    }
 
-            Assert.Equal(Left(footer, window) + padding.Left, Left(strip, window), 1);
-            Assert.Equal(Right(footer, window) - padding.Right, Right(notice, window), 1);
-            Assert.Equal(Left(notice, window) - spacing, Right(strip, window), 1);
-            Assert.True(strip.Line.DesiredSize.Width <= strip.Bounds.Width, "The hints do not fit at the left of the notice.");
-        }
+    [AvaloniaFact]
+    public void ShowKeyHints_Off_HidesTheStripAndKeepsTheNotice()
+    {
+        var shown = Show();
+        HoverTree(shown);
+        var window = shown.Window;
+        var footer = FooterOf(shown);
+        var height = (double)window.FindResource("ControlHeightMD")!;
+        var padding = (Thickness)window.FindResource("PaddingContent")!;
 
-        [AvaloniaFact]
-        public void ShowKeyHints_Off_HidesTheStripAndKeepsTheNotice()
-        {
-            var shown = Show();
-            HoverTree(shown);
-            var window = shown.Window;
-            var footer = FooterOf(shown);
-            var height = (double)window.FindResource("ControlHeightMD")!;
-            var padding = (Thickness)window.FindResource("PaddingContent")!;
+        shown.ViewModel.Interface.ShowKeyHints = false;
+        window.Settle();
 
-            shown.ViewModel.Interface.ShowKeyHints = false;
-            window.Settle();
+        // The footer keeps its height with no hints and no notice.
+        Assert.False(StripOf(shown).IsVisible);
+        Assert.Equal(height + padding.Top + padding.Bottom, footer.Bounds.Height, 1);
 
-            // The footer keeps its height with no hints and no notice.
-            Assert.False(StripOf(shown).IsVisible);
-            Assert.Equal(height + padding.Top + padding.Bottom, footer.Bounds.Height, 1);
+        shown.ViewModel.Notices.Warning("The file is missing.");
+        window.Settle();
 
-            shown.ViewModel.Notices.Warning("The file is missing.");
-            window.Settle();
+        Assert.True(NoticeOf(shown).FindControl<Control>("latestNotice")!.IsEffectivelyVisible);
+        Assert.Equal(Right(footer, window) - padding.Right, Right(NoticeOf(shown), window), 1);
+        Assert.Equal(height + padding.Top + padding.Bottom, footer.Bounds.Height, 1);
 
-            Assert.True(NoticeOf(shown).FindControl<Control>("latestNotice")!.IsEffectivelyVisible);
-            Assert.Equal(Right(footer, window) - padding.Right, Right(NoticeOf(shown), window), 1);
-            Assert.Equal(height + padding.Top + padding.Bottom, footer.Bounds.Height, 1);
+        shown.ViewModel.Interface.ShowKeyHints = true;
+        window.Settle();
 
-            shown.ViewModel.Interface.ShowKeyHints = true;
-            window.Settle();
+        Assert.True(StripOf(shown).IsEffectivelyVisible);
+    }
 
-            Assert.True(StripOf(shown).IsEffectivelyVisible);
-        }
+    [AvaloniaFact]
+    public void Show_ALongNotice_KeepsItsWidthAndCutsTheHints()
+    {
+        var shown = Show();
+        HoverTree(shown);
+        var strip = StripOf(shown);
+        var line = strip.Line.DesiredSize.Width;
 
-        [AvaloniaFact]
-        public void Show_ALongNotice_KeepsItsWidthAndCutsTheHints()
-        {
-            var shown = Show();
-            HoverTree(shown);
-            var strip = StripOf(shown);
-            var line = strip.Line.DesiredSize.Width;
+        shown.ViewModel.Notices.Warning("The project file of the show cannot open, because the folder of the media files is not in its place on this disk.");
+        shown.Window.Settle();
 
-            shown.ViewModel.Notices.Warning("The project file of the show cannot open, because the folder of the media files is not in its place on this disk.");
-            shown.Window.Settle();
+        var text = NoticeOf(shown).FindControl<TextBlock>("latestText")!;
+        Assert.DoesNotContain(text.TextLayout.TextLines, textLine => textLine.HasCollapsed);
+        Assert.True(strip.Bounds.Width < line, $"The hints ({line}) fit in the strip ({strip.Bounds.Width}): the notice is too short for the test.");
+        Assert.True(strip.ClipToBounds);
+    }
 
-            var text = NoticeOf(shown).FindControl<TextBlock>("latestText")!;
-            Assert.DoesNotContain(text.TextLayout.TextLines, textLine => textLine.HasCollapsed);
-            Assert.True(strip.Bounds.Width < line, $"The hints ({line}) fit in the strip ({strip.Bounds.Width}): the notice is too short for the test.");
-            Assert.True(strip.ClipToBounds);
-        }
+    [AvaloniaFact]
+    public void Show_TheIdleHints_FitTheFooterOfTheDefaultWindow()
+    {
+        var shown = Show();
+        HoverTree(shown);
+        var strip = StripOf(shown);
 
-        [AvaloniaFact]
-        public void Show_TheIdleHints_FitTheFooterOfTheDefaultWindow()
-        {
-            var shown = Show();
-            HoverTree(shown);
-            var strip = StripOf(shown);
+        Assert.True(strip.Line.DesiredSize.Width <= strip.Bounds.Width,
+            $"The idle hints are {strip.Line.DesiredSize.Width} wide, the strip is {strip.Bounds.Width} wide.");
+    }
 
-            Assert.True(strip.Line.DesiredSize.Width <= strip.Bounds.Width,
-                $"The idle hints are {strip.Line.DesiredSize.Width} wide, the strip is {strip.Bounds.Width} wide.");
-        }
+    // The Time axis gives the longest list of the curve editor: it adds the bend.
+    [AvaloniaFact]
+    public void Show_TheIdleHintsOfTheCurve_FitTheFooterOfTheDefaultWindow()
+    {
+        var shown = Show();
+        var curve = new EditorCurve { Axis = CurveAxis.Time };
+        var strip = StripOf(shown);
 
-        // The Time axis gives the longest list of the curve editor: it adds the bend.
-        [AvaloniaFact]
-        public void Show_TheIdleHintsOfTheCurve_FitTheFooterOfTheDefaultWindow()
-        {
-            var shown = Show();
-            var curve = new EditorCurve { Axis = CurveAxis.Time };
-            var strip = StripOf(shown);
+        strip.Content = new KeyHintContent("Curve", KeyHintSource.GetHints(curve)!);
+        shown.Window.Settle();
 
-            strip.Content = new KeyHintContent("Curve", KeyHintSource.GetHints(curve)!);
-            shown.Window.Settle();
+        Assert.Contains("bend", strip.Content.Hints.Select(hint => hint.Words));
+        Assert.True(strip.Line.DesiredSize.Width <= strip.Bounds.Width,
+            $"The idle hints of the curve are {strip.Line.DesiredSize.Width} wide, the strip is {strip.Bounds.Width} wide.");
+    }
 
-            Assert.Contains("bend", strip.Content.Hints.Select(hint => hint.Words));
-            Assert.True(strip.Line.DesiredSize.Width <= strip.Bounds.Width,
-                $"The idle hints of the curve are {strip.Line.DesiredSize.Width} wide, the strip is {strip.Bounds.Width} wide.");
-        }
+    [AvaloniaFact]
+    public void KeyDown_Shift_GivesTheHeldModifiersToTheStrip()
+    {
+        var shown = Show();
+        HoverTree(shown);
 
-        [AvaloniaFact]
-        public void KeyDown_Shift_GivesTheHeldModifiersToTheStrip()
-        {
-            var shown = Show();
-            HoverTree(shown);
+        shown.Window.KeyPress(Key.LeftShift, RawInputModifiers.None, PhysicalKey.ShiftLeft, null);
+        shown.Window.Settle();
+        Assert.Equal(KeyModifiers.Shift, StripOf(shown).HeldModifiers);
 
-            shown.Window.KeyPress(Key.LeftShift, RawInputModifiers.None, PhysicalKey.ShiftLeft, null);
-            shown.Window.Settle();
-            Assert.Equal(KeyModifiers.Shift, StripOf(shown).HeldModifiers);
+        shown.Window.KeyRelease(Key.LeftShift, RawInputModifiers.Shift, PhysicalKey.ShiftLeft, null);
+        shown.Window.Settle();
+        Assert.Equal(KeyModifiers.None, StripOf(shown).HeldModifiers);
+    }
 
-            shown.Window.KeyRelease(Key.LeftShift, RawInputModifiers.Shift, PhysicalKey.ShiftLeft, null);
-            shown.Window.Settle();
-            Assert.Equal(KeyModifiers.None, StripOf(shown).HeldModifiers);
-        }
+    [AvaloniaFact]
+    public void Click_OnTheStrip_TakesNoFocusAndNoClick()
+    {
+        var shown = Show();
+        HoverTree(shown);
+        var window = shown.Window;
+        var strip = StripOf(shown);
 
-        [AvaloniaFact]
-        public void Click_OnTheStrip_TakesNoFocusAndNoClick()
-        {
-            var shown = Show();
-            HoverTree(shown);
-            var window = shown.Window;
-            var strip = StripOf(shown);
+        Assert.False(strip.IsHitTestVisible);
+        Assert.All(strip.GetSelfAndVisualDescendants().OfType<InputElement>(), element => Assert.False(element.Focusable));
 
-            Assert.False(strip.IsHitTestVisible);
-            Assert.All(strip.GetSelfAndVisualDescendants().OfType<InputElement>(), element => Assert.False(element.Focusable));
+        AvaloniaHeadlessPlatform.ForceRenderTimerTick();
+        var center = strip.TranslatePoint(new Point(strip.Bounds.Width / 2, strip.Bounds.Height / 2), window)!.Value;
+        var hit = window.InputHitTest(center) as Visual;
+        Assert.False(hit is not null && (ReferenceEquals(hit, strip) || strip.IsVisualAncestorOf(hit)));
+        window.MouseDown(center, MouseButton.Left);
+        window.MouseUp(center, MouseButton.Left);
+        window.Settle();
 
-            AvaloniaHeadlessPlatform.ForceRenderTimerTick();
-            var center = strip.TranslatePoint(new Point(strip.Bounds.Width / 2, strip.Bounds.Height / 2), window)!.Value;
-            var hit = window.InputHitTest(center) as Visual;
-            Assert.False(hit is not null && (ReferenceEquals(hit, strip) || strip.IsVisualAncestorOf(hit)));
-            window.MouseDown(center, MouseButton.Left);
-            window.MouseUp(center, MouseButton.Left);
-            window.Settle();
+        var focused = window.FocusManager!.GetFocusedElement() as Visual;
+        Assert.False(focused is not null && (ReferenceEquals(focused, strip) || strip.IsVisualAncestorOf(focused)));
+    }
 
-            var focused = window.FocusManager!.GetFocusedElement() as Visual;
-            Assert.False(focused is not null && (ReferenceEquals(focused, strip) || strip.IsVisualAncestorOf(focused)));
-        }
+    // The bottom of the inspector is empty: no entry is inspected and the content is short.
+    [AvaloniaFact]
+    public void Move_OverTheEmptyPartOfTheInspector_ShowsTheAreaHints()
+    {
+        var shown = Show();
+        var inspector = shown.Window.GetVisualDescendants().OfType<PanelInspector>().Single();
+        var bottom = inspector.TranslatePoint(new Point(inspector.Bounds.Width / 2, inspector.Bounds.Height - 2), shown.Window)!.Value;
 
-        // The bottom of the inspector is empty: no entry is inspected and the content is short.
-        [AvaloniaFact]
-        public void Move_OverTheEmptyPartOfTheInspector_ShowsTheAreaHints()
-        {
-            var shown = Show();
-            var inspector = shown.Window.GetVisualDescendants().OfType<PanelInspector>().Single();
-            var bottom = inspector.TranslatePoint(new Point(inspector.Bounds.Width / 2, inspector.Bounds.Height - 2), shown.Window)!.Value;
+        shown.Window.Hover(bottom);
 
-            shown.Window.Hover(bottom);
-
-            Assert.Equal(new[] { "area menu", "maximize" }, Words(shown));
-        }
+        Assert.Equal(new[] { "area menu", "maximize" }, Words(shown));
     }
 }

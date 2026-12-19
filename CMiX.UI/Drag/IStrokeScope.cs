@@ -3,11 +3,10 @@
 
 using System;
 
-namespace CMiX.UI.Drag
+namespace CMiX.UI.Drag;
+
+// The scope of one toggle stroke. Dispose keeps the changes of the stroke. Revert undoes them.
+public interface IStrokeScope : IDisposable
 {
-    // The scope of one toggle stroke. Dispose keeps the changes of the stroke. Revert undoes them.
-    public interface IStrokeScope : IDisposable
-    {
-        void Revert();
-    }
+    void Revert();
 }

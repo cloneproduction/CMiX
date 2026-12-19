@@ -7,27 +7,26 @@ using Avalonia;
 using Avalonia.Data.Converters;
 using CMiX.UI.Values;
 
-namespace CMiX.UI.Converters
+namespace CMiX.UI.Converters;
+
+internal class DoubleToStringConverter : IValueConverter
 {
-    internal class DoubleToStringConverter : IValueConverter
+    public object? Convert(object? value, Type targetType, object? parameter, CultureInfo culture)
     {
-        public object? Convert(object? value, Type targetType, object? parameter, CultureInfo culture)
-        {
-            if (value is not double b)
-                return AvaloniaProperty.UnsetValue;
+        if (value is not double b)
+            return AvaloniaProperty.UnsetValue;
 
-            return ValueText.FormatDisplay(b);
-        }
+        return ValueText.FormatDisplay(b);
+    }
 
-        public object? ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture)
-        {
-            if (value is not string strValue)
-                return AvaloniaProperty.UnsetValue;
+    public object? ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture)
+    {
+        if (value is not string strValue)
+            return AvaloniaProperty.UnsetValue;
 
-            if (ValueText.TryParse(strValue, out double resultDouble))
-                return resultDouble;
-            else
-                return AvaloniaProperty.UnsetValue;
-        }
+        if (ValueText.TryParse(strValue, out double resultDouble))
+            return resultDouble;
+        else
+            return AvaloniaProperty.UnsetValue;
     }
 }

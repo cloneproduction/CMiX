@@ -6,21 +6,20 @@ using Avalonia.Controls;
 using CMiX.Core.Prefabs.Managers;
 using CMiX.UI.Controls.Parts;
 
-namespace CMiX.Studio.Avalonia.Views.Modulation
+namespace CMiX.Studio.Avalonia.Views.Modulation;
+
+public abstract class UserControlModulatable : UserControlCaptioned
 {
-    public abstract class UserControlModulatable : UserControlCaptioned
+    public static readonly AttachedProperty<PrefabManager> ModulatorManagerProperty =
+        AvaloniaProperty.RegisterAttached<UserControlModulatable, Control, PrefabManager>(nameof(ModulatorManager), inherits: true);
+
+    public static PrefabManager GetModulatorManager(Control control) => control.GetValue(ModulatorManagerProperty);
+
+    public static void SetModulatorManager(Control control, PrefabManager value) => control.SetValue(ModulatorManagerProperty, value);
+
+    public PrefabManager ModulatorManager
     {
-        public static readonly AttachedProperty<PrefabManager> ModulatorManagerProperty =
-            AvaloniaProperty.RegisterAttached<UserControlModulatable, Control, PrefabManager>(nameof(ModulatorManager), inherits: true);
-
-        public static PrefabManager GetModulatorManager(Control control) => control.GetValue(ModulatorManagerProperty);
-
-        public static void SetModulatorManager(Control control, PrefabManager value) => control.SetValue(ModulatorManagerProperty, value);
-
-        public PrefabManager ModulatorManager
-        {
-            get => GetValue(ModulatorManagerProperty);
-            set => SetValue(ModulatorManagerProperty, value);
-        }
+        get => GetValue(ModulatorManagerProperty);
+        set => SetValue(ModulatorManagerProperty, value);
     }
 }

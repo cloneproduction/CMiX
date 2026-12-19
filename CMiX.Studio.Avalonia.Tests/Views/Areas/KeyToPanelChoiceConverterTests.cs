@@ -7,35 +7,34 @@ using CMiX.Studio.Avalonia.Areas;
 using CMiX.Studio.Avalonia.Views.Areas;
 using Xunit;
 
-namespace CMiX.Studio.Avalonia.Tests.Views.Areas
+namespace CMiX.Studio.Avalonia.Tests.Views.Areas;
+
+// KeyToPanelChoiceConverter: the key of an area gives its PanelChoice, and a PanelChoice gives its key, never its caption.
+public class KeyToPanelChoiceConverterTests
 {
-    // KeyToPanelChoiceConverter: the key of an area gives its PanelChoice, and a PanelChoice gives its key, never its caption.
-    public class KeyToPanelChoiceConverterTests
+    private readonly KeyToPanelChoiceConverter converter = new();
+
+    [Fact]
+    public void Convert_TheKeySettings_GivesTheChoiceSettings()
     {
-        private readonly KeyToPanelChoiceConverter converter = new();
+        Assert.Same(PanelChoice.Settings, converter.Convert("Settings", typeof(PanelChoice), null, CultureInfo.InvariantCulture));
+    }
 
-        [Fact]
-        public void Convert_TheKeySettings_GivesTheChoiceSettings()
-        {
-            Assert.Same(PanelChoice.Settings, converter.Convert("Settings", typeof(PanelChoice), null, CultureInfo.InvariantCulture));
-        }
+    [Fact]
+    public void Convert_AnUnknownKey_GivesTheTree()
+    {
+        Assert.Same(PanelChoice.Tree, converter.Convert("Unknown", typeof(PanelChoice), null, CultureInfo.InvariantCulture));
+    }
 
-        [Fact]
-        public void Convert_AnUnknownKey_GivesTheTree()
-        {
-            Assert.Same(PanelChoice.Tree, converter.Convert("Unknown", typeof(PanelChoice), null, CultureInfo.InvariantCulture));
-        }
+    [Fact]
+    public void ConvertBack_TheChoiceSettings_GivesTheKeySettings()
+    {
+        Assert.Equal("Settings", converter.ConvertBack(PanelChoice.Settings, typeof(string), null, CultureInfo.InvariantCulture));
+    }
 
-        [Fact]
-        public void ConvertBack_TheChoiceSettings_GivesTheKeySettings()
-        {
-            Assert.Equal("Settings", converter.ConvertBack(PanelChoice.Settings, typeof(string), null, CultureInfo.InvariantCulture));
-        }
-
-        [Fact]
-        public void ConvertBack_NoChoice_DoesNothing()
-        {
-            Assert.Same(BindingOperations.DoNothing, converter.ConvertBack(null, typeof(string), null, CultureInfo.InvariantCulture));
-        }
+    [Fact]
+    public void ConvertBack_NoChoice_DoesNothing()
+    {
+        Assert.Same(BindingOperations.DoNothing, converter.ConvertBack(null, typeof(string), null, CultureInfo.InvariantCulture));
     }
 }

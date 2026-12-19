@@ -3,14 +3,13 @@
 
 using Avalonia.Controls;
 
-namespace CMiX.Studio.Avalonia.Views.Modulation
+namespace CMiX.Studio.Avalonia.Views.Modulation;
+
+// The add button and the cards of the modulators of an item.
+public partial class ListModulators : UserControl
 {
-    // The add button and the cards of the modulators of an item.
-    public partial class ListModulators : UserControl
+    public ListModulators()
     {
-        public ListModulators()
-        {
-            InitializeComponent();
-        }
+        InitializeComponent();
     }
 }

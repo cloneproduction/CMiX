@@ -8,15 +8,14 @@ using CMiX.Core.Prefabs.Managers;
 using CMiX.Core.Transformation;
 using CMiX.Shaders;
 
-namespace CMiX.Core.Texturing.Filters
+namespace CMiX.Core.Texturing.Filters;
+
+public record CartoonModel : TextureFilterModel
 {
-    public record CartoonModel : TextureFilterModel
-    {
-        public ModulatableValueModel<float> Amount { get; set; } = ModulatableValueModel<float>.Of(1.0f);
-        public ModulatableValueModel<float> Radius { get; set; } = ModulatableValueModel<float>.Of(1.0f);
-        public ModulatableValueModel<int> Samples { get; set; } = ModulatableValueModel<int>.Of(16);
-        public ModulatableValueModel<float> EdgeBoost { get; set; } = ModulatableValueModel<float>.Of(0.25f);
-        public ModulatableValueModel<float> ColorBoost { get; set; } = ModulatableValueModel<float>.Of(0.25f);
-        public ModulatableValueModel<float> ShadeGamma { get; set; } = ModulatableValueModel<float>.Of(0.5f);
-    }
+    public ModulatableValueModel<float> Amount { get; set; } = ModulatableValueModel<float>.Of(1.0f);
+    public ModulatableValueModel<float> Radius { get; set; } = ModulatableValueModel<float>.Of(1.0f);
+    public ModulatableValueModel<int> Samples { get; set; } = ModulatableValueModel<int>.Of(16);
+    public ModulatableValueModel<float> EdgeBoost { get; set; } = ModulatableValueModel<float>.Of(0.25f);
+    public ModulatableValueModel<float> ColorBoost { get; set; } = ModulatableValueModel<float>.Of(0.25f);
+    public ModulatableValueModel<float> ShadeGamma { get; set; } = ModulatableValueModel<float>.Of(0.5f);
 }

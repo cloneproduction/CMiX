@@ -4,11 +4,10 @@
 using CMiX.Core.BaseControls;
 using CMiX.Core.Prefabs;
 
-namespace CMiX.Core.Modulation.Modifiers
+namespace CMiX.Core.Modulation.Modifiers;
+
+public record SplitModifierModel : ItemModel
 {
-    public record SplitModifierModel : ItemModel
-    {
-        public GenericValueModel<string> Separator { get; set; } = new(" ");
-        public GenericValueModel<SplitType> Type { get; set; } = new(SplitType.Character);
-    }
+    public GenericValueModel<string> Separator { get; set; } = new(" ");
+    public GenericValueModel<SplitType> Type { get; set; } = new(SplitType.Character);
 }

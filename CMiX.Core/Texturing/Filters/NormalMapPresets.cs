@@ -7,19 +7,18 @@ using CMiX.Core.Presets;
 using CMiX.Shaders;
 using static CMiX.Core.Modulation.ModulatableValueModel<float>;
 
-namespace CMiX.Core.Texturing.Filters
+namespace CMiX.Core.Texturing.Filters;
+
+// The factory presets of NormalMap.
+public static class NormalMapPresets
 {
-    // The factory presets of NormalMap.
-    public static class NormalMapPresets
-    {
-        public static IReadOnlyList<Preset> All() =>
-        [
-            Preset.Named("Default", new NormalMapModel()),
-            Preset.Named("Normal Glow", new NormalMapModel
-            {
-                Read = new GenericValueModel<Read>(Shaders.Read.Max), Strength = Of(1f), Mip = Of(1f),
-                Shape = Of(1f), Levels = ModulatableValueModel<int>.Of(7), FlipY = Of(0f),
-            }),
-        ];
-    }
+    public static IReadOnlyList<Preset> All() =>
+    [
+        Preset.Named("Default", new NormalMapModel()),
+        Preset.Named("Normal Glow", new NormalMapModel
+        {
+            Read = new GenericValueModel<Read>(Shaders.Read.Max), Strength = Of(1f), Mip = Of(1f),
+            Shape = Of(1f), Levels = ModulatableValueModel<int>.Of(7), FlipY = Of(0f),
+        }),
+    ];
 }

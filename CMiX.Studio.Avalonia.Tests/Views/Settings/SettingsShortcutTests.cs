@@ -18,132 +18,131 @@ using CMiX.UI.Tests.Support;
 using Xunit;
 using Ellipse = Avalonia.Controls.Shapes.Ellipse;
 
-namespace CMiX.Studio.Avalonia.Tests.Views.Settings
+namespace CMiX.Studio.Avalonia.Tests.Views.Settings;
+
+// The Shortcuts view of the Keymap page of Preferences.
+public class SettingsShortcutTests : IDisposable
 {
-    // The Shortcuts view of the Keymap page of Preferences.
-    public class SettingsShortcutTests : IDisposable
+    private readonly TempFolder temp = TempFolder.PathOnly("shortcuts");
+
+    private readonly TestWindows windows = new();
+
+    public void Dispose()
     {
-        private readonly TempFolder temp = TempFolder.PathOnly("shortcuts");
+        windows.Dispose();
+        temp.Dispose();
+    }
 
-        private readonly TestWindows windows = new();
+    private (ShortcutMap Map, ShortcutTable Settings, SettingsShortcut View) Show()
+    {
+        var map = new ShortcutMap(temp.PathOf(ShortcutMap.FileName));
+        var settings = new ShortcutTable(map);
+        var view = new SettingsShortcut { DataContext = settings };
+        windows.Add(new Window { Content = view, Width = 400, Height = 600 }).Show();
+        Dispatcher.UIThread.RunJobs();
+        return (map, settings, view);
+    }
 
-        public void Dispose()
-        {
-            windows.Dispose();
-            temp.Dispose();
-        }
+    private static TextBoxKeyGesture Box(Control view, string name) =>
+        view.GetVisualDescendants().OfType<TextBoxKeyGesture>().Single(box => box.DataContext is ShortcutEntry entry && entry.Name == name);
 
-        private (ShortcutMap Map, ShortcutTable Settings, SettingsShortcut View) Show()
-        {
-            var map = new ShortcutMap(temp.PathOf(ShortcutMap.FileName));
-            var settings = new ShortcutTable(map);
-            var view = new SettingsShortcut { DataContext = settings };
-            windows.Add(new Window { Content = view, Width = 400, Height = 600 }).Show();
-            Dispatcher.UIThread.RunJobs();
-            return (map, settings, view);
-        }
+    [AvaloniaFact]
+    public void Show_TheView_ShowsOneTextBoxKeyGesturePerEntry()
+    {
+        var (map, _, view) = Show();
 
-        private static TextBoxKeyGesture Box(Control view, string name) =>
-            view.GetVisualDescendants().OfType<TextBoxKeyGesture>().Single(box => box.DataContext is ShortcutEntry entry && entry.Name == name);
+        var boxes = view.GetVisualDescendants().OfType<TextBoxKeyGesture>().ToList();
 
-        [AvaloniaFact]
-        public void Show_TheView_ShowsOneTextBoxKeyGesturePerEntry()
-        {
-            var (map, _, view) = Show();
+        Assert.Equal(map.Names, boxes.Select(box => ((ShortcutEntry)box.DataContext!).Name));
+        Assert.Equal(map["List.Rename"], Box(view, "List.Rename").Gesture);
+    }
 
-            var boxes = view.GetVisualDescendants().OfType<TextBoxKeyGesture>().ToList();
+    [AvaloniaFact]
+    public void Show_TheView_ShowsTheListGroupAfterTheTreeGroup()
+    {
+        var (_, _, view) = Show();
 
-            Assert.Equal(map.Names, boxes.Select(box => ((ShortcutEntry)box.DataContext!).Name));
-            Assert.Equal(map["List.Rename"], Box(view, "List.Rename").Gesture);
-        }
+        var headers = view.GetVisualDescendants().OfType<ExpanderIndented>().Select(scope => scope.Header as string);
 
-        [AvaloniaFact]
-        public void Show_TheView_ShowsTheListGroupAfterTheTreeGroup()
-        {
-            var (_, _, view) = Show();
+        Assert.Equal(["Edit", "File", "Window", "Tree", "List", "Curve"], headers);
+    }
 
-            var headers = view.GetVisualDescendants().OfType<ExpanderIndented>().Select(scope => scope.Header as string);
+    [AvaloniaFact]
+    public void Chord_PressedInABox_ChangesTheTreeBinding()
+    {
+        var (_, window, viewModel) = windows.ShowMainWindow();
+        viewModel.MainMenu.Preferences.OpenPageCommand.Execute(PreferencesPage.Keymap);
+        TestServiceProviderFactory.Pump();
+        var preferences = TestWindows.PreferencesOf(window);
+        Assert.NotNull(preferences);
+        var box = Box(preferences, "List.Rename");
+        box.Focus();
+        TestServiceProviderFactory.Pump();
+        Assert.True(box.IsFocused);
 
-            Assert.Equal(["Edit", "File", "Window", "Tree", "List", "Curve"], headers);
-        }
+        TopLevel.GetTopLevel(box)!.KeyPress(Key.R, RawInputModifiers.Control | RawInputModifiers.Shift, PhysicalKey.None, null);
+        TestServiceProviderFactory.Pump();
 
-        [AvaloniaFact]
-        public void Chord_PressedInABox_ChangesTheTreeBinding()
-        {
-            var (_, window, viewModel) = windows.ShowMainWindow();
-            viewModel.MainMenu.Preferences.OpenPageCommand.Execute(PreferencesPage.Keymap);
-            TestServiceProviderFactory.Pump();
-            var preferences = TestWindows.PreferencesOf(window);
-            Assert.NotNull(preferences);
-            var box = Box(preferences, "List.Rename");
-            box.Focus();
-            TestServiceProviderFactory.Pump();
-            Assert.True(box.IsFocused);
+        var gesture = new KeyGesture(Key.R, KeyModifiers.Control | KeyModifiers.Shift);
+        Assert.Equal(gesture, viewModel.Shortcuts["List.Rename"]);
+        // The key of the rename is a binding of the main window (see TreeKeysTests).
+        var rename = window.KeyBindings.Single(binding => ReferenceEquals(binding.Command, viewModel.ProjectTree.RenameSelectedByKeyCommand));
+        Assert.Equal(gesture, rename.Gesture);
+    }
 
-            TopLevel.GetTopLevel(box)!.KeyPress(Key.R, RawInputModifiers.Control | RawInputModifiers.Shift, PhysicalKey.None, null);
-            TestServiceProviderFactory.Pump();
+    [AvaloniaFact]
+    public void Show_AConflictEntry_ShowsTheMark()
+    {
+        var (map, _, view) = Show();
+        map.Set("List.Rename", new KeyGesture(Key.Delete));
+        Dispatcher.UIThread.RunJobs();
 
-            var gesture = new KeyGesture(Key.R, KeyModifiers.Control | KeyModifiers.Shift);
-            Assert.Equal(gesture, viewModel.Shortcuts["List.Rename"]);
-            // The key of the rename is a binding of the main window (see TreeKeysTests).
-            var rename = window.KeyBindings.Single(binding => ReferenceEquals(binding.Command, viewModel.ProjectTree.RenameSelectedByKeyCommand));
-            Assert.Equal(gesture, rename.Gesture);
-        }
+        var marks = view.GetVisualDescendants().OfType<Ellipse>().Where(e => e.Name == "conflictMark" && e.IsVisible).ToList();
 
-        [AvaloniaFact]
-        public void Show_AConflictEntry_ShowsTheMark()
-        {
-            var (map, _, view) = Show();
-            map.Set("List.Rename", new KeyGesture(Key.Delete));
-            Dispatcher.UIThread.RunJobs();
+        Assert.Equal(["List.Rename", "List.Remove"], marks.Select(mark => ((ShortcutEntry)mark.DataContext!).Name));
+        var expected = ((ISolidColorBrush)Application.Current!.FindResource("WarningMutedBrush")!).Color;
+        Assert.All(marks, mark => Assert.Equal(expected, ((ISolidColorBrush)mark.Fill!).Color));
+        Assert.Contains("Remove", ToolTip.GetTip(Box(view, "List.Rename").GetVisualAncestors().OfType<CMiX.UI.Controls.Parts.ContentCaptioned>().First()) as string);
+    }
 
-            var marks = view.GetVisualDescendants().OfType<Ellipse>().Where(e => e.Name == "conflictMark" && e.IsVisible).ToList();
+    [AvaloniaFact]
+    public void Show_TheResetAllButton_HoldsTheResetAllCommand()
+    {
+        var (_, settings, view) = Show();
 
-            Assert.Equal(["List.Rename", "List.Remove"], marks.Select(mark => ((ShortcutEntry)mark.DataContext!).Name));
-            var expected = ((ISolidColorBrush)Application.Current!.FindResource("WarningMutedBrush")!).Color;
-            Assert.All(marks, mark => Assert.Equal(expected, ((ISolidColorBrush)mark.Fill!).Color));
-            Assert.Contains("Remove", ToolTip.GetTip(Box(view, "List.Rename").GetVisualAncestors().OfType<CMiX.UI.Controls.Parts.ContentCaptioned>().First()) as string);
-        }
+        var button = view.GetVisualDescendants().OfType<Button>().Single(b => b.Name == "resetAllButton");
 
-        [AvaloniaFact]
-        public void Show_TheResetAllButton_HoldsTheResetAllCommand()
-        {
-            var (_, settings, view) = Show();
+        Assert.Same(settings.ResetAllCommand, button.Command);
+    }
 
-            var button = view.GetVisualDescendants().OfType<Button>().Single(b => b.Name == "resetAllButton");
+    [AvaloniaFact]
+    public void ResetMenu_OfABox_HoldsTheResetCommand()
+    {
+        var (_, _, view) = Show();
+        var box = Box(view, "Tree.Open");
+        var entry = (ShortcutEntry)box.DataContext!;
 
-            Assert.Same(settings.ResetAllCommand, button.Command);
-        }
+        var menu = ContextMenuRequest.Open(box)!;
 
-        [AvaloniaFact]
-        public void ResetMenu_OfABox_HoldsTheResetCommand()
-        {
-            var (_, _, view) = Show();
-            var box = Box(view, "Tree.Open");
-            var entry = (ShortcutEntry)box.DataContext!;
+        Assert.Same(entry.ResetCommand, box.ResetCommand);
+        Assert.Single(menu.Items.OfType<MenuItem>(), item => Equals(item.Header, "Reset"));
+    }
 
-            var menu = ContextMenuRequest.Open(box)!;
+    [AvaloniaFact]
+    public void SaveError_AfterAFailedSave_ShowsTheTextInTheDangerColor()
+    {
+        var (_, settings, view) = Show();
+        var text = view.GetVisualDescendants().OfType<TextBlock>().Single(t => t.Name == "saveErrorText");
+        Assert.False(text.IsVisible);
+        // A file in the place of the folder makes each save fail.
+        File.WriteAllText(temp.Path, string.Empty);
 
-            Assert.Same(entry.ResetCommand, box.ResetCommand);
-            Assert.Single(menu.Items.OfType<MenuItem>(), item => Equals(item.Header, "Reset"));
-        }
+        Box(view, "Tree.Open").Gesture = new KeyGesture(Key.O);
+        Dispatcher.UIThread.RunJobs();
 
-        [AvaloniaFact]
-        public void SaveError_AfterAFailedSave_ShowsTheTextInTheDangerColor()
-        {
-            var (_, settings, view) = Show();
-            var text = view.GetVisualDescendants().OfType<TextBlock>().Single(t => t.Name == "saveErrorText");
-            Assert.False(text.IsVisible);
-            // A file in the place of the folder makes each save fail.
-            File.WriteAllText(temp.Path, string.Empty);
-
-            Box(view, "Tree.Open").Gesture = new KeyGesture(Key.O);
-            Dispatcher.UIThread.RunJobs();
-
-            Assert.NotNull(settings.SaveError);
-            Assert.True(text.IsVisible);
-            Assert.Equal(settings.SaveError, text.Text);
-            Assert.Equal(((ISolidColorBrush)Application.Current!.FindResource("StatusDangerBrush")!).Color, ((ISolidColorBrush)text.Foreground!).Color);
-        }
+        Assert.NotNull(settings.SaveError);
+        Assert.True(text.IsVisible);
+        Assert.Equal(settings.SaveError, text.Text);
+        Assert.Equal(((ISolidColorBrush)Application.Current!.FindResource("StatusDangerBrush")!).Color, ((ISolidColorBrush)text.Foreground!).Color);
     }
 }

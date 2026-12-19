@@ -4,37 +4,36 @@
 using System;
 using Avalonia.Threading;
 
-namespace CMiX.Studio.Avalonia.Views.Tree
+namespace CMiX.Studio.Avalonia.Views.Tree;
+
+// One rebuild of the entries for a burst of changes of the tree, such as a close of all cards.
+internal sealed class TreeRebuildQueue
 {
-    // One rebuild of the entries for a burst of changes of the tree, such as a close of all cards.
-    internal sealed class TreeRebuildQueue
+    private readonly Action rebuild;
+
+    public TreeRebuildQueue(Action rebuild)
     {
-        private readonly Action rebuild;
+        this.rebuild = rebuild;
+    }
 
-        public TreeRebuildQueue(Action rebuild)
-        {
-            this.rebuild = rebuild;
-        }
+    public bool IsPosted { get; private set; }
 
-        public bool IsPosted { get; private set; }
+    public void Post()
+    {
+        if (IsPosted)
+            return;
 
-        public void Post()
-        {
-            if (IsPosted)
-                return;
+        IsPosted = true;
+        Dispatcher.UIThread.Post(Run);
+    }
 
-            IsPosted = true;
-            Dispatcher.UIThread.Post(Run);
-        }
+    // A part that needs the new places at once, such as a reveal or a scroll anchor, runs the posted rebuild now.
+    public void Run()
+    {
+        if (!IsPosted)
+            return;
 
-        // A part that needs the new places at once, such as a reveal or a scroll anchor, runs the posted rebuild now.
-        public void Run()
-        {
-            if (!IsPosted)
-                return;
-
-            IsPosted = false;
-            rebuild();
-        }
+        IsPosted = false;
+        rebuild();
     }
 }

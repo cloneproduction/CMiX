@@ -5,15 +5,14 @@ using CMiX.Core.BaseControls;
 using CMiX.Core.Prefabs;
 using CMiX.Core.Tempo;
 
-namespace CMiX.Core.Modulation.Modulators
-{
-    // The model part that the modulators of TimedModulatorBase share. The JSON keys are fixed.
-    public abstract record TimedModulatorModelBase : ItemModel
-    {
-        public EasingModel Easing { get; set; } = new();
-        public GenericValueModel<int> BeatIndex { get; set; } = new(0);
+namespace CMiX.Core.Modulation.Modulators;
 
-        public GenericValueModel<float> Center { get; set; } = new(0.0f);
-        public GenericValueModel<float> Width { get; set; } = new(1.0f);
-    }
+// The model part that the modulators of TimedModulatorBase share. The JSON keys are fixed.
+public abstract record TimedModulatorModelBase : ItemModel
+{
+    public EasingModel Easing { get; set; } = new();
+    public GenericValueModel<int> BeatIndex { get; set; } = new(0);
+
+    public GenericValueModel<float> Center { get; set; } = new(0.0f);
+    public GenericValueModel<float> Width { get; set; } = new(1.0f);
 }

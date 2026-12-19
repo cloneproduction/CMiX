@@ -8,20 +8,19 @@ using CMiX.Core.Prefabs.Managers;
 using CMiX.Core.Transformation;
 using CMiX.Shaders;
 
-namespace CMiX.Core.Texturing.Filters
-{
-    public record DrosteModel : TextureFilterModel
-    {
-        public DrosteModel()
-        {
-            SampleMode = new(Shaders.SampleMode.CubicBSpline);
-        }
+namespace CMiX.Core.Texturing.Filters;
 
-        public ModulatableVector2Model Center { get; set; } = ModulatableVector2Model.Of(0.0f, 0.0f);
-        public ModulatableValueModel<float> Amount { get; set; } = ModulatableValueModel<float>.Of(1.0f);
-        public ModulatableValueModel<float> Scale { get; set; } = ModulatableValueModel<float>.Of(4.0f);
-        public ModulatableValueModel<float> Strands { get; set; } = ModulatableValueModel<float>.Of(1.0f);
-        public ModulatableValueModel<float> Periodicity { get; set; } = ModulatableValueModel<float>.Of(1.0f);
-        public ModulatableVector2Model Phase { get; set; } = ModulatableVector2Model.Of(0.0f, 0.0f);
+public record DrosteModel : TextureFilterModel
+{
+    public DrosteModel()
+    {
+        SampleMode = new(Shaders.SampleMode.CubicBSpline);
     }
+
+    public ModulatableVector2Model Center { get; set; } = ModulatableVector2Model.Of(0.0f, 0.0f);
+    public ModulatableValueModel<float> Amount { get; set; } = ModulatableValueModel<float>.Of(1.0f);
+    public ModulatableValueModel<float> Scale { get; set; } = ModulatableValueModel<float>.Of(4.0f);
+    public ModulatableValueModel<float> Strands { get; set; } = ModulatableValueModel<float>.Of(1.0f);
+    public ModulatableValueModel<float> Periodicity { get; set; } = ModulatableValueModel<float>.Of(1.0f);
+    public ModulatableVector2Model Phase { get; set; } = ModulatableVector2Model.Of(0.0f, 0.0f);
 }

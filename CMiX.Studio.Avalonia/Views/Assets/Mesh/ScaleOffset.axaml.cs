@@ -3,13 +3,12 @@
 
 using Avalonia.Controls;
 
-namespace CMiX.Studio.Avalonia.Views.Assets.Mesh
+namespace CMiX.Studio.Avalonia.Views.Assets.Mesh;
+
+public partial class ScaleOffset : UserControl
 {
-    public partial class ScaleOffset : UserControl
+    public ScaleOffset()
     {
-        public ScaleOffset()
-        {
-            InitializeComponent();
-        }
+        InitializeComponent();
     }
 }

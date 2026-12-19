@@ -2,10 +2,9 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 
-namespace CMiX.Core.Networking.Messages
+namespace CMiX.Core.Networking.Messages;
+
+public interface IMessageSender
 {
-    public interface IMessageSender
-    {
-        void SendMessage(IMessage message);
-    }
+    void SendMessage(IMessage message);
 }

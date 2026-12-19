@@ -4,7 +4,6 @@
 using CMiX.Core.Prefabs.Managers;
 using CMiX.Studio.Avalonia.Tree.Nodes;
 
-namespace CMiX.Studio.Avalonia.Tree.Drop
-{
-    public readonly record struct ListAndGroup(PrefabManager List, TreeGroup? Group);
-}
+namespace CMiX.Studio.Avalonia.Tree.Drop;
+
+public readonly record struct ListAndGroup(PrefabManager List, TreeGroup? Group);

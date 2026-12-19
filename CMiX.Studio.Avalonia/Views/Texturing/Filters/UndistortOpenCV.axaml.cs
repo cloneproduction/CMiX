@@ -3,13 +3,12 @@
 
 using CMiX.Studio.Avalonia.Views.Texturing;
 
-namespace CMiX.Studio.Avalonia.Views
+namespace CMiX.Studio.Avalonia.Views;
+
+public partial class UndistortOpenCV : PanelFilter
 {
-    public partial class UndistortOpenCV : PanelFilter
+    public UndistortOpenCV()
     {
-        public UndistortOpenCV()
-        {
-            InitializeComponent();
-        }
+        InitializeComponent();
     }
 }

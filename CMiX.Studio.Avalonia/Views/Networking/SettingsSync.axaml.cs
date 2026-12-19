@@ -7,50 +7,49 @@ using Avalonia.Controls;
 using CMiX.Core.Networking;
 using CMiX.Studio.Avalonia.Networking;
 
-namespace CMiX.Studio.Avalonia.Views.Networking
+namespace CMiX.Studio.Avalonia.Views.Networking;
+
+public partial class SettingsSync : UserControl
 {
-    public partial class SettingsSync : UserControl
+    public SettingsSync()
     {
-        public SettingsSync()
-        {
-            InitializeComponent();
-        }
+        InitializeComponent();
+    }
 
-        private SyncSetup? _viewModel;
+    private SyncSetup? _viewModel;
 
-        protected override void OnDataContextChanged(EventArgs e)
-        {
-            base.OnDataContextChanged(e);
+    protected override void OnDataContextChanged(EventArgs e)
+    {
+        base.OnDataContextChanged(e);
 
-            if (_viewModel is not null)
-                Unhook(_viewModel);
-            _viewModel = DataContext as SyncSetup;
+        if (_viewModel is not null)
+            Unhook(_viewModel);
+        _viewModel = DataContext as SyncSetup;
 
-            if (_viewModel is null)
-                return;
+        if (_viewModel is null)
+            return;
 
-            Hook(_viewModel);
-            _viewModel.ShowEndpointCommand.Execute(null);
-        }
+        Hook(_viewModel);
+        _viewModel.ShowEndpointCommand.Execute(null);
+    }
 
-        private void Hook(SyncSetup viewModel)
-        {
-            viewModel.Peer.PropertyChanged += Peer_PropertyChanged;
-        }
+    private void Hook(SyncSetup viewModel)
+    {
+        viewModel.Peer.PropertyChanged += Peer_PropertyChanged;
+    }
 
-        private void Unhook(SyncSetup viewModel)
-        {
-            viewModel.Peer.PropertyChanged -= Peer_PropertyChanged;
-        }
+    private void Unhook(SyncSetup viewModel)
+    {
+        viewModel.Peer.PropertyChanged -= Peer_PropertyChanged;
+    }
 
-        private void Peer_PropertyChanged(object? sender, PropertyChangedEventArgs e)
-        {
-            if (sender is not SyncPeer peer)
-                return;
+    private void Peer_PropertyChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        if (sender is not SyncPeer peer)
+            return;
 
-            // The menu Resolve Sync acts on the store, so it must not outlive the connection.
-            if (e.PropertyName == nameof(SyncPeer.IsConnected) && !peer.IsConnected)
-                syncButton.Flyout?.Hide();
-        }
+        // The menu Resolve Sync acts on the store, so it must not outlive the connection.
+        if (e.PropertyName == nameof(SyncPeer.IsConnected) && !peer.IsConnected)
+            syncButton.Flyout?.Hide();
     }
 }

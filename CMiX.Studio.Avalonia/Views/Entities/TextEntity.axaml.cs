@@ -3,13 +3,12 @@
 
 using Avalonia.Controls;
 
-namespace CMiX.Studio.Avalonia.Views
+namespace CMiX.Studio.Avalonia.Views;
+
+public partial class TextEntity : UserControl
 {
-    public partial class TextEntity : UserControl
+    public TextEntity()
     {
-        public TextEntity()
-        {
-            InitializeComponent();
-        }
+        InitializeComponent();
     }
 }

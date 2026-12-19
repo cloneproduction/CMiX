@@ -6,87 +6,86 @@ using CMiX.Core.Undo;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 
-namespace CMiX.Core.Tests.Persistence
+namespace CMiX.Core.Tests.Persistence;
+
+// Opens the saved projects of real users. Set CMIX_SAMPLE_PROJECTS to a folder with .cmix files.
+// The test is skipped when the variable is not set, so no user file is stored in the repository.
+public class ProjectFileCompatibilityTests : IDisposable
 {
-    // Opens the saved projects of real users. Set CMIX_SAMPLE_PROJECTS to a folder with .cmix files.
-    // The test is skipped when the variable is not set, so no user file is stored in the repository.
-    public class ProjectFileCompatibilityTests : IDisposable
+    private const string FolderVariable = "CMIX_SAMPLE_PROJECTS";
+
+    private readonly TempFolder _tempDir = TempFolder.Create("compatibility");
+
+    public void Dispose() => _tempDir.Dispose();
+
+    private static string[] SampleFiles()
     {
-        private const string FolderVariable = "CMIX_SAMPLE_PROJECTS";
+        var folder = Environment.GetEnvironmentVariable(FolderVariable);
+        return string.IsNullOrWhiteSpace(folder) || !Directory.Exists(folder)
+            ? []
+            : Directory.GetFiles(folder, "*.cmix");
+    }
 
-        private readonly TempFolder _tempDir = TempFolder.Create("compatibility");
+    private static int Open(ProjectModel model) => OpenProject(model).CompositionManager.ManagerData.Items.Count;
 
-        public void Dispose() => _tempDir.Dispose();
+    private static Project OpenProject(ProjectModel model)
+    {
+        var provider = TestServiceProviderFactory.Create();
+        var project = provider.GetRequiredService<Project>();
+        var repository = provider.GetRequiredService<ControlRepository>();
+        var undoManager = provider.GetRequiredService<UndoManager>();
 
-        private static string[] SampleFiles()
-        {
-            var folder = Environment.GetEnvironmentVariable(FolderVariable);
-            return string.IsNullOrWhiteSpace(folder) || !Directory.Exists(folder)
-                ? []
-                : Directory.GetFiles(folder, "*.cmix");
-        }
+        using (undoManager.Suspend())
+            project.ApplySnapshot(model);
 
-        private static int Open(ProjectModel model) => OpenProject(model).CompositionManager.ManagerData.Items.Count;
+        Assert.Equal(model.CompositionManager.ManagerData.Items.Count, project.CompositionManager.ManagerData.Items.Count);
+        foreach (var composition in project.CompositionManager.ManagerData.Items)
+            Assert.Same(composition, repository.GetControl(composition.ID));
 
-        private static Project OpenProject(ProjectModel model)
-        {
-            var provider = TestServiceProviderFactory.Create();
-            var project = provider.GetRequiredService<Project>();
-            var repository = provider.GetRequiredService<ControlRepository>();
-            var undoManager = provider.GetRequiredService<UndoManager>();
+        return project;
+    }
 
-            using (undoManager.Suspend())
-                project.ApplySnapshot(model);
+    [SkippableFact]
+    public void Compute_OfEverySampleProjectAfterOpening_HashesTheSameTwice()
+    {
+        var files = SampleFiles();
+        Skip.If(files.Length == 0, $"{FolderVariable} is not set or the folder has no .cmix file.");
 
-            Assert.Equal(model.CompositionManager.ManagerData.Items.Count, project.CompositionManager.ManagerData.Items.Count);
-            foreach (var composition in project.CompositionManager.ManagerData.Items)
-                Assert.Same(composition, repository.GetControl(composition.ID));
-
-            return project;
-        }
-
-        [SkippableFact]
-        public void Compute_OfEverySampleProjectAfterOpening_HashesTheSameTwice()
-        {
-            var files = SampleFiles();
-            Skip.If(files.Length == 0, $"{FolderVariable} is not set or the folder has no .cmix file.");
-
-            var unstable = files
-                .Where(file =>
-                {
-                    var project = OpenProject(ProjectSerializer.Load(file));
-                    return ProjectStateHash.Compute(project) != ProjectStateHash.Compute(project);
-                })
-                .Select(Path.GetFileName);
-
-            Assert.Empty(unstable);
-        }
-
-        [SkippableFact]
-        public void Load_OfEverySampleProject_OpensAndSavesAgain()
-        {
-            var files = SampleFiles();
-            Skip.If(files.Length == 0, $"{FolderVariable} is not set or the folder has no .cmix file.");
-
-            var failures = new List<string>();
-            foreach (var file in files)
+        var unstable = files
+            .Where(file =>
             {
-                try
-                {
-                    var model = ProjectSerializer.Load(file);
-                    var count = Open(model);
+                var project = OpenProject(ProjectSerializer.Load(file));
+                return ProjectStateHash.Compute(project) != ProjectStateHash.Compute(project);
+            })
+            .Select(Path.GetFileName);
 
-                    var copy = Path.Combine(_tempDir.Path, Path.GetFileName(file));
-                    ProjectSerializer.Save(model, copy);
-                    Assert.Equal(count, Open(ProjectSerializer.Load(copy)));
-                }
-                catch (Exception exception)
-                {
-                    failures.Add($"{Path.GetFileName(file)}: {exception.GetType().Name}: {exception.Message}");
-                }
+        Assert.Empty(unstable);
+    }
+
+    [SkippableFact]
+    public void Load_OfEverySampleProject_OpensAndSavesAgain()
+    {
+        var files = SampleFiles();
+        Skip.If(files.Length == 0, $"{FolderVariable} is not set or the folder has no .cmix file.");
+
+        var failures = new List<string>();
+        foreach (var file in files)
+        {
+            try
+            {
+                var model = ProjectSerializer.Load(file);
+                var count = Open(model);
+
+                var copy = Path.Combine(_tempDir.Path, Path.GetFileName(file));
+                ProjectSerializer.Save(model, copy);
+                Assert.Equal(count, Open(ProjectSerializer.Load(copy)));
             }
-
-            Assert.True(failures.Count == 0, string.Join(Environment.NewLine, failures));
+            catch (Exception exception)
+            {
+                failures.Add($"{Path.GetFileName(file)}: {exception.GetType().Name}: {exception.Message}");
+            }
         }
+
+        Assert.True(failures.Count == 0, string.Join(Environment.NewLine, failures));
     }
 }

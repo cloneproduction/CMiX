@@ -5,19 +5,18 @@ using CMiX.Core.BaseControls;
 using CMiX.Core.Factories;
 using CMiX.Shaders;
 
-namespace CMiX.Core.Compositing
-{
-    public class CompositingSettings : ControlBase
-    {
-        public CompositingSettings(PartFactory parts)
-        {
-            Opacity = parts.Value<float>();
-            BackgroundColor = parts.Value<string>();
-            BlendMode = parts.Value<BlendMode>();
-        }
+namespace CMiX.Core.Compositing;
 
-        public GenericValue<float> Opacity { get; set; }
-        public GenericValue<string> BackgroundColor { get; set; }
-        public GenericValue<BlendMode> BlendMode { get; set; }
+public class CompositingSettings : ControlBase
+{
+    public CompositingSettings(PartFactory parts)
+    {
+        Opacity = parts.Value<float>();
+        BackgroundColor = parts.Value<string>();
+        BlendMode = parts.Value<BlendMode>();
     }
+
+    public GenericValue<float> Opacity { get; set; }
+    public GenericValue<string> BackgroundColor { get; set; }
+    public GenericValue<BlendMode> BlendMode { get; set; }
 }

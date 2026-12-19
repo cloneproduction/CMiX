@@ -9,42 +9,41 @@ using CMiX.Studio.Avalonia.Tree.Kinds;
 using CMiX.Studio.Avalonia.Tree.Layout;
 using CMiX.Studio.Avalonia.Tree.Nodes;
 
-namespace CMiX.Studio.Avalonia.Views.Tree
+namespace CMiX.Studio.Avalonia.Views.Tree;
+
+// The outline of the drop target of the tree, in the kind colour, inside the card or the entry of the target at its edge.
+public sealed class FrameTreeOutline : Border
 {
-    // The outline of the drop target of the tree, in the kind colour, inside the card or the entry of the target at its edge.
-    public sealed class FrameTreeOutline : Border
+    public const string ThicknessKey = "TreeDropOutlineThickness";
+    public const string CornerKey = "CornerRadiusAll";
+
+    private readonly TreeKindBrushConverter kindBrush = new();
+
+    public TreePlace? Place { get; private set; }
+
+    protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
     {
-        public const string ThicknessKey = "TreeDropOutlineThickness";
-        public const string CornerKey = "CornerRadiusAll";
-
-        private readonly TreeKindBrushConverter kindBrush = new();
-
-        public TreePlace? Place { get; private set; }
-
-        protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
-        {
-            base.OnAttachedToVisualTree(e);
-            BorderThickness = new Thickness(Read(ThicknessKey));
-            CornerRadius = this.TryFindResource(CornerKey, out var corner) && corner is CornerRadius radius ? radius : default;
-        }
-
-        public void Show(TreeNode? target, TreePlace? place)
-        {
-            Place = target is not null ? place : null;
-            IsVisible = Place is not null;
-            BorderBrush = target is not null ? kindBrush.Convert(target, typeof(IBrush), TreeKindBrushConverter.DropOutline, CultureInfo.InvariantCulture) as IBrush : null;
-        }
-
-        // A card is framed with its entries. The frame is full width and inside the area, so no parent clips it.
-        public Rect RectIn(double width)
-        {
-            if (Place is not { } place)
-                return default;
-
-            var height = place.CanToggle ? place.AreaHeight : place.EntryHeight;
-            return new Rect(0, place.Y, width, height);
-        }
-
-        private double Read(string key) => this.TryFindResource(key, out var value) && value is double size ? size : 0;
+        base.OnAttachedToVisualTree(e);
+        BorderThickness = new Thickness(Read(ThicknessKey));
+        CornerRadius = this.TryFindResource(CornerKey, out var corner) && corner is CornerRadius radius ? radius : default;
     }
+
+    public void Show(TreeNode? target, TreePlace? place)
+    {
+        Place = target is not null ? place : null;
+        IsVisible = Place is not null;
+        BorderBrush = target is not null ? kindBrush.Convert(target, typeof(IBrush), TreeKindBrushConverter.DropOutline, CultureInfo.InvariantCulture) as IBrush : null;
+    }
+
+    // A card is framed with its entries. The frame is full width and inside the area, so no parent clips it.
+    public Rect RectIn(double width)
+    {
+        if (Place is not { } place)
+            return default;
+
+        var height = place.CanToggle ? place.AreaHeight : place.EntryHeight;
+        return new Rect(0, place.Y, width, height);
+    }
+
+    private double Read(string key) => this.TryFindResource(key, out var value) && value is double size ? size : 0;
 }

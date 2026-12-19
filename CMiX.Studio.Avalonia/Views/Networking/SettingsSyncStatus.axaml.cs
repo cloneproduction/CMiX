@@ -3,14 +3,13 @@
 
 using Avalonia.Controls;
 
-namespace CMiX.Studio.Avalonia.Views.Networking
+namespace CMiX.Studio.Avalonia.Views.Networking;
+
+// The status of the sync peer: the connection dot, the status text and the error of a failed connection.
+public partial class SettingsSyncStatus : UserControl
 {
-    // The status of the sync peer: the connection dot, the status text and the error of a failed connection.
-    public partial class SettingsSyncStatus : UserControl
+    public SettingsSyncStatus()
     {
-        public SettingsSyncStatus()
-        {
-            InitializeComponent();
-        }
+        InitializeComponent();
     }
 }

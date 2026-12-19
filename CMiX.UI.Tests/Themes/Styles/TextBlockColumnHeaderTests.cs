@@ -7,21 +7,20 @@ using Avalonia.Layout;
 using CMiX.UI.Tests.Support;
 using Xunit;
 
-namespace CMiX.UI.Tests.Themes.Styles
-{
-    // The header cell of a table column is centered in its column.
-    public class TextBlockColumnHeaderTests
-    {
-        [AvaloniaFact]
-        public void Show_AHeaderInAWideCell_IsCentered()
-        {
-            var header = new TextBlock { Text = "Name", Classes = { "columnHeader" } };
-            var cell = new Border { Width = 300, Child = header };
-            TestWindow.Show(new StackPanel { Children = { cell } }, 600, 200);
+namespace CMiX.UI.Tests.Themes.Styles;
 
-            Assert.Equal(HorizontalAlignment.Center, header.HorizontalAlignment);
-            Assert.True(header.Bounds.Width < cell.Bounds.Width, "The header fills the cell, the test can not see a center.");
-            Assert.Equal((cell.Bounds.Width - header.Bounds.Width) / 2, header.Bounds.X, 3);
-        }
+// The header cell of a table column is centered in its column.
+public class TextBlockColumnHeaderTests
+{
+    [AvaloniaFact]
+    public void Show_AHeaderInAWideCell_IsCentered()
+    {
+        var header = new TextBlock { Text = "Name", Classes = { "columnHeader" } };
+        var cell = new Border { Width = 300, Child = header };
+        TestWindow.Show(new StackPanel { Children = { cell } }, 600, 200);
+
+        Assert.Equal(HorizontalAlignment.Center, header.HorizontalAlignment);
+        Assert.True(header.Bounds.Width < cell.Bounds.Width, "The header fills the cell, the test can not see a center.");
+        Assert.Equal((cell.Bounds.Width - header.Bounds.Width) / 2, header.Bounds.X, 3);
     }
 }

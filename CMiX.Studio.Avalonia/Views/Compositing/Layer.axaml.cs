@@ -3,13 +3,12 @@
 
 using Avalonia.Controls;
 
-namespace CMiX.Studio.Avalonia.Views
+namespace CMiX.Studio.Avalonia.Views;
+
+public partial class Layer : UserControl
 {
-    public partial class Layer : UserControl
+    public Layer()
     {
-        public Layer()
-        {
-            InitializeComponent();
-        }
+        InitializeComponent();
     }
 }

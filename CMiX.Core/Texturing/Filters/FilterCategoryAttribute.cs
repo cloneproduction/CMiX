@@ -4,25 +4,24 @@
 using System.Collections.Concurrent;
 using System.Reflection;
 
-namespace CMiX.Core.Texturing.Filters
+namespace CMiX.Core.Texturing.Filters;
+
+// Sets the category of a filter type. A derived type inherits it. Every filter must carry one.
+[AttributeUsage(AttributeTargets.Class, Inherited = true)]
+public sealed class FilterCategoryAttribute : Attribute
 {
-    // Sets the category of a filter type. A derived type inherits it. Every filter must carry one.
-    [AttributeUsage(AttributeTargets.Class, Inherited = true)]
-    public sealed class FilterCategoryAttribute : Attribute
-    {
-        private static readonly ConcurrentDictionary<Type, FilterCategory> Cache = new();
+    private static readonly ConcurrentDictionary<Type, FilterCategory> Cache = new();
 
-        public FilterCategoryAttribute(FilterCategory category) => Category = category;
+    public FilterCategoryAttribute(FilterCategory category) => Category = category;
 
-        public FilterCategory Category { get; }
+    public FilterCategory Category { get; }
 
-        public static FilterCategory Of(Type filterType) =>
-            Cache.GetOrAdd(filterType, type =>
-            {
-                var attribute = type.GetCustomAttribute<FilterCategoryAttribute>();
-                if (attribute is null)
-                    throw new InvalidOperationException($"{type.Name} has no FilterCategoryAttribute.");
-                return attribute.Category;
-            });
-    }
+    public static FilterCategory Of(Type filterType) =>
+        Cache.GetOrAdd(filterType, type =>
+        {
+            var attribute = type.GetCustomAttribute<FilterCategoryAttribute>();
+            if (attribute is null)
+                throw new InvalidOperationException($"{type.Name} has no FilterCategoryAttribute.");
+            return attribute.Category;
+        });
 }

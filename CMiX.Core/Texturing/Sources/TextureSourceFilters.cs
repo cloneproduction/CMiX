@@ -3,11 +3,10 @@
 
 using CMiX.Core.Texturing.Filters;
 
-namespace CMiX.Core.Texturing.Sources
+namespace CMiX.Core.Texturing.Sources;
+
+internal static class TextureSourceFilters
 {
-    internal static class TextureSourceFilters
-    {
-        public static IEnumerable<TextureFilterBase> Of(ITextureSource texture) =>
-            texture.TextureModifierManager?.ManagerData.Items.OfType<TextureFilterBase>() ?? [];
-    }
+    public static IEnumerable<TextureFilterBase> Of(ITextureSource texture) =>
+        texture.TextureModifierManager?.ManagerData.Items.OfType<TextureFilterBase>() ?? [];
 }

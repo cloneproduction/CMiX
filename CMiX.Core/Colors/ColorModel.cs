@@ -4,13 +4,12 @@
 using CMiX.Core.BaseControls;
 using CMiX.Core.Prefabs;
 
-namespace CMiX.Core.Colors
+namespace CMiX.Core.Colors;
+
+public record ColorModel() : GenericValueModel<string>("#FFFFFFFF"), IItemModel
 {
-    public record ColorModel() : GenericValueModel<string>("#FFFFFFFF"), IItemModel
-    {
-        public Guid ID { get; set; } = Guid.NewGuid();
-        public GenericValueModel<string> Name { get; init; } = new(string.Empty);
-        public GenericValueModel<bool> Hidden { get; init; } = new(false);
-        public GenericValueModel<bool> Solo { get; init; } = new(false);
-    }
+    public Guid ID { get; set; } = Guid.NewGuid();
+    public GenericValueModel<string> Name { get; init; } = new(string.Empty);
+    public GenericValueModel<bool> Hidden { get; init; } = new(false);
+    public GenericValueModel<bool> Solo { get; init; } = new(false);
 }

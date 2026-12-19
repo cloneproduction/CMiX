@@ -7,113 +7,112 @@ using System.Linq;
 using CMiX.Core.Prefabs.Managers;
 using CMiX.Studio.Avalonia.Tree.Nodes;
 
-namespace CMiX.Studio.Avalonia.Tree.Drop
+namespace CMiX.Studio.Avalonia.Tree.Drop;
+
+// The drop places in entry order. Two places that give the same index in the same list are one slot (see Rank).
+// The list is a snapshot: make a new one when an entry opens or closes, or when the tree changes.
+public sealed class TreeDropSlots
 {
-    // The drop places in entry order. Two places that give the same index in the same list are one slot (see Rank).
-    // The list is a snapshot: make a new one when an entry opens or closes, or when the tree changes.
-    public sealed class TreeDropSlots
+    private readonly List<DropSlot> slots = [];
+
+    public TreeDropSlots(ProjectTree tree, TreeNode source)
     {
-        private readonly List<DropSlot> slots = [];
+        Source = source;
+        if (!tree.CanDrag(source))
+            return;
 
-        public TreeDropSlots(ProjectTree tree, TreeNode source)
+        var candidates = new List<DropSlot>();
+        foreach (var entry in TreeWalk.VisibleEntries(tree.Roots))
+            AddCandidates(tree, source, entry, candidates);
+
+        var kept = candidates
+            .GroupBy(slot => KeyOf(slot))
+            .Select(group => group.MinBy(Rank)!)
+            .ToHashSet();
+        slots.AddRange(candidates.Where(kept.Contains));
+        StartIndex = slots.FindIndex(slot => slot.IsStart);
+    }
+
+    public TreeNode Source { get; }
+
+    public IReadOnlyList<DropSlot> Slots => slots;
+
+    public int StartIndex { get; } = -1;
+
+    // A place that the list keeps in another form gives the slot of that form.
+    public int IndexOf(TreeNode target, DropPosition position)
+    {
+        var exact = slots.FindIndex(slot => !slot.IsStart && ReferenceEquals(slot.Target, target) && slot.Position == position);
+        if (exact >= 0)
+            return exact;
+
+        var key = KeyOf(new DropSlot(target, position, IsStart: false));
+        if (key is null)
+            return -1;
+
+        if (StartIndex >= 0 && IsStartKey(key.Value))
+            return StartIndex;
+
+        return slots.FindIndex(slot => !slot.IsStart && KeyOf(slot) == key);
+    }
+
+    public int Next(int index) => slots.Count == 0 ? -1 : Math.Clamp(index + 1, 0, slots.Count - 1);
+
+    public int Previous(int index) => slots.Count == 0 ? -1 : index < 0 ? slots.Count - 1 : Math.Max(index - 1, 0);
+
+    // The inner block ends first. The source and the entries under it are no target.
+    private void AddCandidates(ProjectTree tree, TreeNode source, TreeNode entry, List<DropSlot> candidates)
+    {
+        if (ReferenceEquals(entry, source))
+            candidates.Add(new DropSlot(source, DropPosition.Before, IsStart: true));
+        else if (!entry.IsOrIsUnder(source))
         {
-            Source = source;
-            if (!tree.CanDrag(source))
-                return;
-
-            var candidates = new List<DropSlot>();
-            foreach (var entry in TreeWalk.VisibleEntries(tree.Roots))
-                AddCandidates(tree, source, entry, candidates);
-
-            var kept = candidates
-                .GroupBy(slot => KeyOf(slot))
-                .Select(group => group.MinBy(Rank)!)
-                .ToHashSet();
-            slots.AddRange(candidates.Where(kept.Contains));
-            StartIndex = slots.FindIndex(slot => slot.IsStart);
+            Add(tree, source, entry, DropPosition.Before, candidates);
+            Add(tree, source, entry, DropPosition.Inside, candidates);
         }
 
-        public TreeNode Source { get; }
+        for (var block = entry; block is not null && ReferenceEquals(TreeEntryOrder.LastVisible(block), entry); block = block.Parent)
+            if (!block.IsOrIsUnder(source))
+                Add(tree, source, block, DropPosition.After, candidates);
+    }
 
-        public IReadOnlyList<DropSlot> Slots => slots;
+    private static void Add(ProjectTree tree, TreeNode source, TreeNode target, DropPosition position, List<DropSlot> candidates)
+    {
+        if (target.Parent is not null && tree.CanDrop(source, target, position))
+            candidates.Add(new DropSlot(target, position, IsStart: false));
+    }
 
-        public int StartIndex { get; } = -1;
+    // Before wins over After, a bar wins over Inside, and Inside the list entry wins over an entry that passes the item to it.
+    private int Rank(DropSlot slot) => slot.Position switch
+    {
+        DropPosition.Before => 0,
+        DropPosition.After => 1,
+        _ => ReferenceEquals(TreeDropRules.InsideOf(Source, slot.Target), slot.Target) ? 2 : 3
+    };
 
-        // A place that the list keeps in another form gives the slot of that form.
-        public int IndexOf(TreeNode target, DropPosition position)
-        {
-            var exact = slots.FindIndex(slot => !slot.IsStart && ReferenceEquals(slot.Target, target) && slot.Position == position);
-            if (exact >= 0)
-                return exact;
+    // The index is counted before the move.
+    private SlotKey? KeyOf(DropSlot slot)
+    {
+        if (slot.IsStart)
+            return new SlotKey(slot, 0);
 
-            var key = KeyOf(new DropSlot(target, position, IsStart: false));
-            if (key is null)
-                return -1;
+        if (slot.Position == DropPosition.Inside)
+            return TreeDropRules.InsideOf(Source, slot.Target).ChildManager is PrefabManager inside
+                ? new SlotKey(inside, inside.ManagerData.Items.Count)
+                : null;
 
-            if (StartIndex >= 0 && IsStartKey(key.Value))
-                return StartIndex;
+        if (slot.Target.Owner is not { } owner || slot.Target.Item is null)
+            return null;
 
-            return slots.FindIndex(slot => !slot.IsStart && KeyOf(slot) == key);
-        }
+        return new SlotKey(owner, TreeDropRules.DropIndexAt(slot.Target, slot.Position));
+    }
 
-        public int Next(int index) => slots.Count == 0 ? -1 : Math.Clamp(index + 1, 0, slots.Count - 1);
+    private bool IsStartKey(SlotKey key)
+    {
+        if (!ReferenceEquals(key.List, Source.Owner) || Source.Item is null)
+            return false;
 
-        public int Previous(int index) => slots.Count == 0 ? -1 : index < 0 ? slots.Count - 1 : Math.Max(index - 1, 0);
-
-        // The inner block ends first. The source and the entries under it are no target.
-        private void AddCandidates(ProjectTree tree, TreeNode source, TreeNode entry, List<DropSlot> candidates)
-        {
-            if (ReferenceEquals(entry, source))
-                candidates.Add(new DropSlot(source, DropPosition.Before, IsStart: true));
-            else if (!entry.IsOrIsUnder(source))
-            {
-                Add(tree, source, entry, DropPosition.Before, candidates);
-                Add(tree, source, entry, DropPosition.Inside, candidates);
-            }
-
-            for (var block = entry; block is not null && ReferenceEquals(TreeEntryOrder.LastVisible(block), entry); block = block.Parent)
-                if (!block.IsOrIsUnder(source))
-                    Add(tree, source, block, DropPosition.After, candidates);
-        }
-
-        private static void Add(ProjectTree tree, TreeNode source, TreeNode target, DropPosition position, List<DropSlot> candidates)
-        {
-            if (target.Parent is not null && tree.CanDrop(source, target, position))
-                candidates.Add(new DropSlot(target, position, IsStart: false));
-        }
-
-        // Before wins over After, a bar wins over Inside, and Inside the list entry wins over an entry that passes the item to it.
-        private int Rank(DropSlot slot) => slot.Position switch
-        {
-            DropPosition.Before => 0,
-            DropPosition.After => 1,
-            _ => ReferenceEquals(TreeDropRules.InsideOf(Source, slot.Target), slot.Target) ? 2 : 3
-        };
-
-        // The index is counted before the move.
-        private SlotKey? KeyOf(DropSlot slot)
-        {
-            if (slot.IsStart)
-                return new SlotKey(slot, 0);
-
-            if (slot.Position == DropPosition.Inside)
-                return TreeDropRules.InsideOf(Source, slot.Target).ChildManager is PrefabManager inside
-                    ? new SlotKey(inside, inside.ManagerData.Items.Count)
-                    : null;
-
-            if (slot.Target.Owner is not { } owner || slot.Target.Item is null)
-                return null;
-
-            return new SlotKey(owner, TreeDropRules.DropIndexAt(slot.Target, slot.Position));
-        }
-
-        private bool IsStartKey(SlotKey key)
-        {
-            if (!ReferenceEquals(key.List, Source.Owner) || Source.Item is null)
-                return false;
-
-            var index = Source.IndexInOwner;
-            return key.Index == index || key.Index == index + 1;
-        }
+        var index = Source.IndexInOwner;
+        return key.Index == index || key.Index == index + 1;
     }
 }

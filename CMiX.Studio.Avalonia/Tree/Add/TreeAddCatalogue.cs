@@ -14,100 +14,99 @@ using CMiX.Core.Texturing.Sources;
 using CMiX.Studio.Avalonia.Tree.Kinds;
 using CMiX.Studio.Avalonia.Tree.Nodes;
 
-namespace CMiX.Studio.Avalonia.Tree.Add
+namespace CMiX.Studio.Avalonia.Tree.Add;
+
+public sealed class TreeAddCatalogue
 {
-    public sealed class TreeAddCatalogue
+    private static readonly Type[] ContentTypes = [typeof(Entity), typeof(FullscreenQuad), typeof(TextEntity), typeof(Camera), typeof(LightEntity)];
+
+    private readonly PrefabManager compositions;
+
+    public TreeAddCatalogue(PrefabManager compositions)
     {
-        private static readonly Type[] ContentTypes = [typeof(Entity), typeof(FullscreenQuad), typeof(TextEntity), typeof(Camera), typeof(LightEntity)];
+        this.compositions = compositions;
+    }
 
-        private readonly PrefabManager compositions;
+    public IReadOnlyList<TreeAddGroup> GroupsFor(TreeNode? target)
+    {
+        var available = AvailableFor(target);
 
-        public TreeAddCatalogue(PrefabManager compositions)
+        TreeAdd Entry(string id, string header, TreeCategory category) =>
+            available.TryGetValue(id, out var add)
+                ? add with { Header = header, Category = category }
+                : new TreeAdd(id, header, Execute: null, Category: category, Enabled: false);
+
+        TreeAddGroup GroupOf(string id, string header, TreeCategory category, IEnumerable<Type> types) =>
+            new(id, header, category, types.Select(type => Entry(TreeAddIds.ForType(type), AddableTypes.LabelOf(type), category)).ToList());
+
+        TreeAddGroup Held(TreeCategory category, IReadOnlyList<Type> types)
         {
-            this.compositions = compositions;
+            var name = TreeCategories.Label(category, 1);
+            return GroupOf("group.add-" + name.ToLowerInvariant(), name, category, types);
         }
 
-        public IReadOnlyList<TreeAddGroup> GroupsFor(TreeNode? target)
-        {
-            var available = AvailableFor(target);
-
-            TreeAdd Entry(string id, string header, TreeCategory category) =>
-                available.TryGetValue(id, out var add)
-                    ? add with { Header = header, Category = category }
-                    : new TreeAdd(id, header, Execute: null, Category: category, Enabled: false);
-
-            TreeAddGroup GroupOf(string id, string header, TreeCategory category, IEnumerable<Type> types) =>
-                new(id, header, category, types.Select(type => Entry(TreeAddIds.ForType(type), AddableTypes.LabelOf(type), category)).ToList());
-
-            TreeAddGroup Held(TreeCategory category, IReadOnlyList<Type> types)
-            {
-                var name = TreeCategories.Label(category, 1);
-                return GroupOf("group.add-" + name.ToLowerInvariant(), name, category, types);
-            }
-
-            TreeAddGroup ByCategory<TCategory>(TreeCategory kind, Type interfaceType, Func<Type, TCategory> categoryOf)
-                where TCategory : struct, Enum
-            {
-                var name = TreeCategories.Label(kind, 1);
-                var categories = CategoryEntries(AddableTypes.ForInterface(interfaceType), categoryOf, kind,
-                    type => Entry(TreeAddIds.ForType(type), AddableTypes.LabelOf(type), kind));
-                return new TreeAddGroup("group.add-" + name.ToLowerInvariant(), name, kind, categories);
-            }
-
-            var content = ContentTypes.Select(type =>
-            {
-                var entry = AddableTypes.ContentEntryOf(type);
-                return Entry(entry.Id, entry.Label, ContentCategoryOf(type));
-            }).ToList();
-
-            return
-            [
-                new TreeAddGroup("group.add-composable", TreeCategories.Label(TreeCategory.Composable, 1), TreeCategory.Composable,
-                [
-                    Entry(TreeAddIds.Composition, "Composition", TreeCategory.Composable),
-                    Entry(TreeAddIds.Layer, "Layer", TreeCategory.Composable),
-                ]),
-                new TreeAddGroup("group.content", "Content", TreeCategory.Entity, content),
-                ByCategory(TreeCategory.Texture, typeof(ITextureSource), SourceCategoryAttribute.Of),
-                ByCategory(TreeCategory.Filter, typeof(ITextureFilter), FilterCategoryAttribute.Of),
-                Held(TreeCategory.Modifier, AddableTypes.AllModifiers()),
-            ];
-        }
-
-        // One entry per category that has a type, in the order of the enum. An entry opens the types of its category
-        // beside it. EntryOf gives the entry of one type. The Add panel of the tree and the Add Filter button of a card share it.
-        public static IReadOnlyList<TreeAdd> CategoryEntries<TCategory>(IReadOnlyList<Type> types, Func<Type, TCategory> categoryOf, TreeCategory kind, Func<Type, TreeAdd> entryOf)
+        TreeAddGroup ByCategory<TCategory>(TreeCategory kind, Type interfaceType, Func<Type, TCategory> categoryOf)
             where TCategory : struct, Enum
         {
-            var prefix = TreeCategories.Label(kind, 1).ToLowerInvariant() + "-";
-
-            TreeAdd CategoryEntry(IGrouping<TCategory, Type> category)
-            {
-                var name = prefix + category.Key.ToString().ToLowerInvariant();
-                var group = new TreeAddGroup("group.add-" + name, category.Key.ToString(), kind, category.Select(entryOf).ToList());
-                return new TreeAdd(TreeAddIds.ForKindMenu(name), group.Header, Execute: null, kind, group.Items.Any(item => item.Enabled), group);
-            }
-
-            return types
-                .GroupBy(categoryOf)
-                .OrderBy(category => category.Key)
-                .Select(CategoryEntry)
-                .ToList();
+            var name = TreeCategories.Label(kind, 1);
+            var categories = CategoryEntries(AddableTypes.ForInterface(interfaceType), categoryOf, kind,
+                type => Entry(TreeAddIds.ForType(type), AddableTypes.LabelOf(type), kind));
+            return new TreeAddGroup("group.add-" + name.ToLowerInvariant(), name, kind, categories);
         }
 
-        private Dictionary<string, TreeAdd> AvailableFor(TreeNode? target)
+        var content = ContentTypes.Select(type =>
         {
-            var available = new Dictionary<string, TreeAdd>();
-            foreach (var add in AvailableAddsOf(target))
-                available.TryAdd(add.Id, add);
+            var entry = AddableTypes.ContentEntryOf(type);
+            return Entry(entry.Id, entry.Label, ContentCategoryOf(type));
+        }).ToList();
 
-            available.TryAdd(TreeAddIds.Composition, TreeAdd.Of(TreeAddIds.Composition, "Composition", compositions, typeof(Composition)));
-            return available;
+        return
+        [
+            new TreeAddGroup("group.add-composable", TreeCategories.Label(TreeCategory.Composable, 1), TreeCategory.Composable,
+            [
+                Entry(TreeAddIds.Composition, "Composition", TreeCategory.Composable),
+                Entry(TreeAddIds.Layer, "Layer", TreeCategory.Composable),
+            ]),
+            new TreeAddGroup("group.content", "Content", TreeCategory.Entity, content),
+            ByCategory(TreeCategory.Texture, typeof(ITextureSource), SourceCategoryAttribute.Of),
+            ByCategory(TreeCategory.Filter, typeof(ITextureFilter), FilterCategoryAttribute.Of),
+            Held(TreeCategory.Modifier, AddableTypes.AllModifiers()),
+        ];
+    }
+
+    // One entry per category that has a type, in the order of the enum. An entry opens the types of its category
+    // beside it. EntryOf gives the entry of one type. The Add panel of the tree and the Add Filter button of a card share it.
+    public static IReadOnlyList<TreeAdd> CategoryEntries<TCategory>(IReadOnlyList<Type> types, Func<Type, TCategory> categoryOf, TreeCategory kind, Func<Type, TreeAdd> entryOf)
+        where TCategory : struct, Enum
+    {
+        var prefix = TreeCategories.Label(kind, 1).ToLowerInvariant() + "-";
+
+        TreeAdd CategoryEntry(IGrouping<TCategory, Type> category)
+        {
+            var name = prefix + category.Key.ToString().ToLowerInvariant();
+            var group = new TreeAddGroup("group.add-" + name, category.Key.ToString(), kind, category.Select(entryOf).ToList());
+            return new TreeAdd(TreeAddIds.ForKindMenu(name), group.Header, Execute: null, kind, group.Items.Any(item => item.Enabled), group);
         }
 
-        private static IEnumerable<TreeAdd> AvailableAddsOf(TreeNode? target) =>
-            target?.GroupsToAddTo().SelectMany(group => group.Adds()) ?? [];
-
-        private static TreeCategory ContentCategoryOf(Type type) => TreeKinds.OfContent(type).Category;
+        return types
+            .GroupBy(categoryOf)
+            .OrderBy(category => category.Key)
+            .Select(CategoryEntry)
+            .ToList();
     }
+
+    private Dictionary<string, TreeAdd> AvailableFor(TreeNode? target)
+    {
+        var available = new Dictionary<string, TreeAdd>();
+        foreach (var add in AvailableAddsOf(target))
+            available.TryAdd(add.Id, add);
+
+        available.TryAdd(TreeAddIds.Composition, TreeAdd.Of(TreeAddIds.Composition, "Composition", compositions, typeof(Composition)));
+        return available;
+    }
+
+    private static IEnumerable<TreeAdd> AvailableAddsOf(TreeNode? target) =>
+        target?.GroupsToAddTo().SelectMany(group => group.Adds()) ?? [];
+
+    private static TreeCategory ContentCategoryOf(Type type) => TreeKinds.OfContent(type).Category;
 }

@@ -6,127 +6,126 @@ using System.Linq;
 using CMiX.Studio.Avalonia.Tree.Nodes;
 using CommunityToolkit.Mvvm.Input;
 
-namespace CMiX.Studio.Avalonia.Tree
+namespace CMiX.Studio.Avalonia.Tree;
+
+public sealed partial class ProjectTree
 {
-    public sealed partial class ProjectTree
+    private string searchText = string.Empty;
+
+    private bool searchActive;
+
+    public string SearchText
     {
-        private string searchText = string.Empty;
-
-        private bool searchActive;
-
-        public string SearchText
+        get => searchText;
+        set
         {
-            get => searchText;
-            set
-            {
-                if (SetProperty(ref searchText, value ?? string.Empty))
-                    RefreshSearch();
-            }
+            if (SetProperty(ref searchText, value ?? string.Empty))
+                RefreshSearch();
         }
+    }
 
-        public bool IsSearchActive => searchActive;
+    public bool IsSearchActive => searchActive;
 
-        public IReadOnlyList<TreeNode> SearchMatches => search.Matches;
+    public IReadOnlyList<TreeNode> SearchMatches => search.Matches;
 
-        public int SearchMatchCount => search.Matches.Count;
+    public int SearchMatchCount => search.Matches.Count;
 
-        public bool HasNoSearchMatch => searchActive && search.Matches.Count == 0;
+    public bool HasNoSearchMatch => searchActive && search.Matches.Count == 0;
 
-        public void ClearSearchText()
-        {
-            if (!IsSearchActive || IsDragging)
-                return;
+    public void ClearSearchText()
+    {
+        if (!IsSearchActive || IsDragging)
+            return;
 
+        SearchText = string.Empty;
+    }
+
+    [RelayCommand]
+    public void LeaveSearch()
+    {
+        if (IsDragging)
+            Views.CancelDrag();
+        else if (SearchText.Length > 0)
             SearchText = string.Empty;
+        else
+            FocusTree();
+    }
+
+    [RelayCommand(CanExecute = nameof(CanRunSearchKey))]
+    public void MoveCursorToNextMatch()
+    {
+        if (!IsDragging)
+            MoveCursorTo(search.MoveToMatch(CursorNode, 1));
+    }
+
+    [RelayCommand(CanExecute = nameof(CanRunSearchKey))]
+    public void MoveCursorToPreviousMatch()
+    {
+        if (!IsDragging)
+            MoveCursorTo(search.MoveToMatch(CursorNode, -1));
+    }
+
+    private bool CanRunSearchKey() => !IsDragging;
+
+    private void MoveCursorTo(TreeNode? match)
+    {
+        if (match is null)
+            return;
+
+        CursorNode = match;
+        Views.ActiveView()?.RevealEntry(match);
+    }
+
+    // A search that found nothing is still active, so its end must run.
+    internal void RefreshSearch()
+    {
+        var text = searchText.Trim();
+        var wasActive = searchActive;
+        searchActive = text.Length > 0;
+        if (searchActive != wasActive)
+        {
+            OnPropertyChanged(nameof(IsSearchActive));
+            OnPropertyChanged(nameof(HasNoSearchMatch));
+            ClearSearchCommand.NotifyCanExecuteChanged();
         }
 
-        [RelayCommand]
-        public void LeaveSearch()
+        if (!searchActive && !wasActive)
+            return;
+
+        var countBefore = search.Matches.Count;
+        var matchesChanged = search.Refresh(text, Roots);
+        if (matchesChanged)
         {
-            if (IsDragging)
-                Views.CancelDrag();
-            else if (SearchText.Length > 0)
-                SearchText = string.Empty;
-            else
-                FocusTree();
-        }
-
-        [RelayCommand(CanExecute = nameof(CanRunSearchKey))]
-        public void MoveCursorToNextMatch()
-        {
-            if (!IsDragging)
-                MoveCursorTo(search.MoveToMatch(CursorNode, 1));
-        }
-
-        [RelayCommand(CanExecute = nameof(CanRunSearchKey))]
-        public void MoveCursorToPreviousMatch()
-        {
-            if (!IsDragging)
-                MoveCursorTo(search.MoveToMatch(CursorNode, -1));
-        }
-
-        private bool CanRunSearchKey() => !IsDragging;
-
-        private void MoveCursorTo(TreeNode? match)
-        {
-            if (match is null)
-                return;
-
-            CursorNode = match;
-            Views.ActiveView()?.RevealEntry(match);
-        }
-
-        // A search that found nothing is still active, so its end must run.
-        internal void RefreshSearch()
-        {
-            var text = searchText.Trim();
-            var wasActive = searchActive;
-            searchActive = text.Length > 0;
-            if (searchActive != wasActive)
+            OnPropertyChanged(nameof(SearchMatches));
+            if (search.Matches.Count != countBefore)
             {
-                OnPropertyChanged(nameof(IsSearchActive));
+                OnPropertyChanged(nameof(SearchMatchCount));
                 OnPropertyChanged(nameof(HasNoSearchMatch));
-                ClearSearchCommand.NotifyCanExecuteChanged();
             }
-
-            if (!searchActive && !wasActive)
-                return;
-
-            var countBefore = search.Matches.Count;
-            var matchesChanged = search.Refresh(text, Roots);
-            if (matchesChanged)
-            {
-                OnPropertyChanged(nameof(SearchMatches));
-                if (search.Matches.Count != countBefore)
-                {
-                    OnPropertyChanged(nameof(SearchMatchCount));
-                    OnPropertyChanged(nameof(HasNoSearchMatch));
-                }
-            }
-
-            if (matchesChanged && searchActive)
-                MoveCursorTo(search.Matches.FirstOrDefault());
-            if (wasActive && !searchActive)
-                KeepTargetsInView();
         }
 
-        // The own open state shows again: the parents of the selected entry and of the cursor entry open, and the view shows the cursor entry.
-        private void KeepTargetsInView()
-        {
-            if (selectedNode is not null)
-                openState.OpenParents(selectedNode);
-            if (CursorNode is not { } cursor)
-                return;
+        if (matchesChanged && searchActive)
+            MoveCursorTo(search.Matches.FirstOrDefault());
+        if (wasActive && !searchActive)
+            KeepTargetsInView();
+    }
 
-            openState.OpenParents(cursor);
-            Views.ActiveView()?.RevealEntry(cursor);
-        }
+    // The own open state shows again: the parents of the selected entry and of the cursor entry open, and the view shows the cursor entry.
+    private void KeepTargetsInView()
+    {
+        if (selectedNode is not null)
+            openState.OpenParents(selectedNode);
+        if (CursorNode is not { } cursor)
+            return;
 
-        // An entry that closes over the cursor gives the cursor to the highest closed parent, so the cursor never hides.
-        void ITreeNodeOwner.EntryExpandedChanged(TreeNode node)
-        {
-            if (!node.IsExpanded && CursorNode is { } cursor && !ReferenceEquals(cursor, node) && cursor.IsOrIsUnder(node))
-                CursorNode = TreeWalk.ParentsOf(cursor).LastOrDefault(parent => !parent.IsExpanded) ?? node;
-        }
+        openState.OpenParents(cursor);
+        Views.ActiveView()?.RevealEntry(cursor);
+    }
+
+    // An entry that closes over the cursor gives the cursor to the highest closed parent, so the cursor never hides.
+    void ITreeNodeOwner.EntryExpandedChanged(TreeNode node)
+    {
+        if (!node.IsExpanded && CursorNode is { } cursor && !ReferenceEquals(cursor, node) && cursor.IsOrIsUnder(node))
+            CursorNode = TreeWalk.ParentsOf(cursor).LastOrDefault(parent => !parent.IsExpanded) ?? node;
     }
 }

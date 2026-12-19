@@ -3,13 +3,12 @@
 
 using CMiX.Studio.Avalonia.Views.Modulation;
 
-namespace CMiX.Studio.Avalonia.Views
+namespace CMiX.Studio.Avalonia.Views;
+
+public partial class TranslateModifier : PanelModulatable
 {
-    public partial class TranslateModifier : PanelModulatable
+    public TranslateModifier()
     {
-        public TranslateModifier()
-        {
-            InitializeComponent();
-        }
+        InitializeComponent();
     }
 }

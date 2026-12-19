@@ -4,19 +4,18 @@
 using CMiX.Core.Factories;
 using CMiX.Core.Rendering.Cameras;
 
-namespace CMiX.Core.Modulation.Modifiers
-{
-    [ModifierPanel(typeof(Camera))]
-    public class OrbitModifier : Modifier
-    {
-        public OrbitModifier(PartFactory parts) : base(parts)
-        {
-            Yaw = parts.Modulatable<float>().Labeled(nameof(Yaw));
-            Pitch = parts.Modulatable<float>().Labeled(nameof(Pitch));
-            Bindables = [Yaw, Pitch];
-        }
+namespace CMiX.Core.Modulation.Modifiers;
 
-        public ModulatableValue<float> Yaw { get; }
-        public ModulatableValue<float> Pitch { get; }
+[ModifierPanel(typeof(Camera))]
+public class OrbitModifier : Modifier
+{
+    public OrbitModifier(PartFactory parts) : base(parts)
+    {
+        Yaw = parts.Modulatable<float>().Labeled(nameof(Yaw));
+        Pitch = parts.Modulatable<float>().Labeled(nameof(Pitch));
+        Bindables = [Yaw, Pitch];
     }
+
+    public ModulatableValue<float> Yaw { get; }
+    public ModulatableValue<float> Pitch { get; }
 }

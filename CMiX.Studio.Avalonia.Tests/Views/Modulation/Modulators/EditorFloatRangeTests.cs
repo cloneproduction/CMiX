@@ -12,77 +12,76 @@ using CMiX.UI.Controls.Number;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 
-namespace CMiX.Studio.Avalonia.Tests.Views.Modulation.Modulators
+namespace CMiX.Studio.Avalonia.Tests.Views.Modulation.Modulators;
+
+// The Min and Max editor of a FloatRange, with and without a caption.
+public class EditorFloatRangeTests : IDisposable
 {
-    // The Min and Max editor of a FloatRange, with and without a caption.
-    public class EditorFloatRangeTests : IDisposable
+    private readonly IServiceProvider _provider = TestServiceProviderFactory.Create();
+
+    private readonly TestWindows windows = new();
+
+    public void Dispose() => windows.Dispose();
+
+    private RedisFloatModulator NewModulator()
     {
-        private readonly IServiceProvider _provider = TestServiceProviderFactory.Create();
+        var blur = (Blur)_provider.GetRequiredService<ControlFactory>().Create(typeof(Blur));
+        blur.ModulatorManager.AddItem(typeof(RedisFloatModulator));
+        return (RedisFloatModulator)blur.ModulatorManager.SelectedItem;
+    }
 
-        private readonly TestWindows windows = new();
+    private EditorFloatRange Show(RedisFloatModulator modulator, string caption)
+    {
+        var editor = new EditorFloatRange { DataContext = modulator.Range, Caption = caption };
+        windows.Add(new Window { Content = editor, Width = 400, Height = 200 }).Show();
+        Dispatcher.UIThread.RunJobs();
+        return editor;
+    }
 
-        public void Dispose() => windows.Dispose();
+    private static RangeValue Range(Control editor) =>
+        editor.GetVisualDescendants().OfType<RangeValue>().Single();
 
-        private RedisFloatModulator NewModulator()
-        {
-            var blur = (Blur)_provider.GetRequiredService<ControlFactory>().Create(typeof(Blur));
-            blur.ModulatorManager.AddItem(typeof(RedisFloatModulator));
-            return (RedisFloatModulator)blur.ModulatorManager.SelectedItem;
-        }
+    [AvaloniaFact]
+    public void LeftValue_Set_ChangesTheMinimum()
+    {
+        var modulator = NewModulator();
+        var editor = Show(modulator, "Bass");
 
-        private EditorFloatRange Show(RedisFloatModulator modulator, string caption)
-        {
-            var editor = new EditorFloatRange { DataContext = modulator.Range, Caption = caption };
-            windows.Add(new Window { Content = editor, Width = 400, Height = 200 }).Show();
-            Dispatcher.UIThread.RunJobs();
-            return editor;
-        }
+        Range(editor).LeftValue = -2.0;
+        Dispatcher.UIThread.RunJobs();
 
-        private static RangeValue Range(Control editor) =>
-            editor.GetVisualDescendants().OfType<RangeValue>().Single();
+        Assert.Equal(-2f, modulator.Range.Minimum.Value);
+    }
 
-        [AvaloniaFact]
-        public void LeftValue_Set_ChangesTheMinimum()
-        {
-            var modulator = NewModulator();
-            var editor = Show(modulator, "Bass");
+    [AvaloniaFact]
+    public void RightValue_Set_ChangesTheMaximum()
+    {
+        var modulator = NewModulator();
+        var editor = Show(modulator, "Bass");
 
-            Range(editor).LeftValue = -2.0;
-            Dispatcher.UIThread.RunJobs();
+        Range(editor).RightValue = 3.0;
+        Dispatcher.UIThread.RunJobs();
 
-            Assert.Equal(-2f, modulator.Range.Minimum.Value);
-        }
+        Assert.Equal(3f, modulator.Range.Maximum.Value);
+    }
 
-        [AvaloniaFact]
-        public void RightValue_Set_ChangesTheMaximum()
-        {
-            var modulator = NewModulator();
-            var editor = Show(modulator, "Bass");
+    [AvaloniaFact]
+    public void Caption_WhenSet_ShowsTheCaption()
+    {
+        var editor = Show(NewModulator(), "Bass");
 
-            Range(editor).RightValue = 3.0;
-            Dispatcher.UIThread.RunJobs();
+        var range = Range(editor);
+        var left = range.TranslatePoint(new Point(0, 0), editor)!.Value.X;
+        Assert.True(left > 0);
+        Assert.Contains(editor.GetVisualDescendants().OfType<TextBlock>(), t => t.Text == "Bass");
+    }
 
-            Assert.Equal(3f, modulator.Range.Maximum.Value);
-        }
+    [AvaloniaFact]
+    public void Caption_WhenEmpty_ShowsNoCaptionColumn()
+    {
+        var editor = Show(NewModulator(), "");
 
-        [AvaloniaFact]
-        public void Caption_WhenSet_ShowsTheCaption()
-        {
-            var editor = Show(NewModulator(), "Bass");
-
-            var range = Range(editor);
-            var left = range.TranslatePoint(new Point(0, 0), editor)!.Value.X;
-            Assert.True(left > 0);
-            Assert.Contains(editor.GetVisualDescendants().OfType<TextBlock>(), t => t.Text == "Bass");
-        }
-
-        [AvaloniaFact]
-        public void Caption_WhenEmpty_ShowsNoCaptionColumn()
-        {
-            var editor = Show(NewModulator(), "");
-
-            var left = Range(editor).TranslatePoint(new Point(0, 0), editor)!.Value.X;
-            Assert.Equal(0.0, left);
-        }
+        var left = Range(editor).TranslatePoint(new Point(0, 0), editor)!.Value.X;
+        Assert.Equal(0.0, left);
     }
 }

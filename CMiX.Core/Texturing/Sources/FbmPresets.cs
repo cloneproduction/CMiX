@@ -4,15 +4,14 @@
 using CMiX.Core.Presets;
 using static CMiX.Core.Modulation.ModulatableValueModel<float>;
 
-namespace CMiX.Core.Texturing.Sources
+namespace CMiX.Core.Texturing.Sources;
+
+// The factory presets of Fbm.
+public static class FbmPresets
 {
-    // The factory presets of Fbm.
-    public static class FbmPresets
-    {
-        public static IReadOnlyList<Preset> All() =>
-        [
-            Preset.Named("Default", new FbmModel()),
-            Preset.Named("Ridged", new FbmModel { Ridged = Of(1f) }),
-        ];
-    }
+    public static IReadOnlyList<Preset> All() =>
+    [
+        Preset.Named("Default", new FbmModel()),
+        Preset.Named("Ridged", new FbmModel { Ridged = Of(1f) }),
+    ];
 }

@@ -6,36 +6,35 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Threading;
 
-namespace CMiX.Studio.Avalonia.Views.Dialogs
+namespace CMiX.Studio.Avalonia.Views.Dialogs;
+
+// The About screen: the name and the version of CMiX, the credits and one Close button.
+// It shows in a popup, so a click on Close closes the popup (see PopupClose).
+public partial class DialogAbout : UserControl
 {
-    // The About screen: the name and the version of CMiX, the credits and one Close button.
-    // It shows in a popup, so a click on Close closes the popup (see PopupClose).
-    public partial class DialogAbout : UserControl
+    private readonly Button closeButton;
+
+    public DialogAbout()
     {
-        private readonly Button closeButton;
+        InitializeComponent();
+        versionRun.Text = VersionOf(typeof(DialogAbout).Assembly);
+        closeButton = frame.AddButton("CloseButton", "Close");
+    }
 
-        public DialogAbout()
-        {
-            InitializeComponent();
-            versionRun.Text = VersionOf(typeof(DialogAbout).Assembly);
-            closeButton = frame.AddButton("CloseButton", "Close");
-        }
+    // The version without the build metadata, for example v1.0.0.
+    public static string VersionOf(Assembly assembly)
+    {
+        var informational = assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion;
+        if (!string.IsNullOrEmpty(informational))
+            return "v" + informational.Split('+')[0];
 
-        // The version without the build metadata, for example v1.0.0.
-        public static string VersionOf(Assembly assembly)
-        {
-            var informational = assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion;
-            if (!string.IsNullOrEmpty(informational))
-                return "v" + informational.Split('+')[0];
+        return "v" + assembly.GetName().Version?.ToString(3);
+    }
 
-            return "v" + assembly.GetName().Version?.ToString(3);
-        }
-
-        // The focus goes into the popup, so Escape closes it. It is posted, so the popup is open first.
-        protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
-        {
-            base.OnAttachedToVisualTree(e);
-            Dispatcher.UIThread.Post(() => closeButton.Focus());
-        }
+    // The focus goes into the popup, so Escape closes it. It is posted, so the popup is open first.
+    protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
+    {
+        base.OnAttachedToVisualTree(e);
+        Dispatcher.UIThread.Post(() => closeButton.Focus());
     }
 }

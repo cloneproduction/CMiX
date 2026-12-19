@@ -8,14 +8,13 @@ using CMiX.Core.Prefabs.Managers;
 using CMiX.Core.Transformation;
 using CMiX.Shaders;
 
-namespace CMiX.Core.Texturing.Filters
+namespace CMiX.Core.Texturing.Filters;
+
+public record ColorWaveShaperModel : TextureFilterModel
 {
-    public record ColorWaveShaperModel : TextureFilterModel
-    {
-        public GenericValueModel<WaveShaperCurve> Curve { get; set; } = new(WaveShaperCurve.Linear);
-        public ModulatableVector4Model Frequency { get; set; } = ModulatableVector4Model.Of(1.0f, 1.0f, 1.0f, 1.0f);
-        public ModulatableVector4Model Phase { get; set; } = ModulatableVector4Model.Of(0.0f, 0.0f, 0.0f, 0.0f);
-        public ModulatableValueModel<float> Grayscale { get; set; } = ModulatableValueModel<float>.Of(0.0f);
-        public ModulatableValueModel<float> ShapeAlpha { get; set; } = ModulatableValueModel<float>.Of(0.0f);
-    }
+    public GenericValueModel<WaveShaperCurve> Curve { get; set; } = new(WaveShaperCurve.Linear);
+    public ModulatableVector4Model Frequency { get; set; } = ModulatableVector4Model.Of(1.0f, 1.0f, 1.0f, 1.0f);
+    public ModulatableVector4Model Phase { get; set; } = ModulatableVector4Model.Of(0.0f, 0.0f, 0.0f, 0.0f);
+    public ModulatableValueModel<float> Grayscale { get; set; } = ModulatableValueModel<float>.Of(0.0f);
+    public ModulatableValueModel<float> ShapeAlpha { get; set; } = ModulatableValueModel<float>.Of(0.0f);
 }

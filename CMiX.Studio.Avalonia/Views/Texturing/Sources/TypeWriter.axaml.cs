@@ -3,13 +3,12 @@
 
 using Avalonia.Controls;
 
-namespace CMiX.Studio.Avalonia.Views
+namespace CMiX.Studio.Avalonia.Views;
+
+public partial class TypeWriter : UserControl
 {
-    public partial class TypeWriter : UserControl
+    public TypeWriter()
     {
-        public TypeWriter()
-        {
-            InitializeComponent();
-        }
+        InitializeComponent();
     }
 }

@@ -3,14 +3,13 @@
 
 using CMiX.UI.Controls.Parts;
 
-namespace CMiX.Studio.Avalonia.Views.Modulation
+namespace CMiX.Studio.Avalonia.Views.Modulation;
+
+// The address combo box of a Redis modulator. The DataContext is a RedisModulatorBase.
+public partial class SelectorRedisAddress : UserControlCaptioned
 {
-    // The address combo box of a Redis modulator. The DataContext is a RedisModulatorBase.
-    public partial class SelectorRedisAddress : UserControlCaptioned
+    public SelectorRedisAddress()
     {
-        public SelectorRedisAddress()
-        {
-            InitializeComponent();
-        }
+        InitializeComponent();
     }
 }

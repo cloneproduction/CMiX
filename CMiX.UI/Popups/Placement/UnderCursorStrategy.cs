@@ -5,34 +5,33 @@ using Avalonia;
 using Avalonia.Controls;
 using CMiX.UI.Menus;
 
-namespace CMiX.UI.Popups.Placement
+namespace CMiX.UI.Popups.Placement;
+
+internal sealed class UnderCursorStrategy : PopupPlaceStrategy
 {
-    internal sealed class UnderCursorStrategy : PopupPlaceStrategy
+    public override PlacementResult Place(PlacementRequest request) => PopupPlacement.PlaceUnderCursor(request);
+
+    public override Point? PositionToKeep(Point position) => position;
+
+    public override bool OpensAtThePress => true;
+
+    public override PopupAnchor AnchorOfPopup(Control target) => AnchorAtThePress(target);
+
+    public override PopupAnchor AnchorOfFlyout(Control target) => AnchorAtThePress(target);
+
+    public override bool MovesByItsTitle => true;
+
+    public override Control? AnchorEntryOf(Control content, PopupAnchor anchor) => anchor.AnchorEntry ?? MenuAnchor.EntryIn(content);
+
+    // The middle of the anchor entry. With no anchor entry, the middle of the card.
+    public override double EntryOffset(Control? entry, Control content, Size card, Thickness shadow)
     {
-        public override PlacementResult Place(PlacementRequest request) => PopupPlacement.PlaceUnderCursor(request);
+        if (entry?.TranslatePoint(new Point(0, entry.Bounds.Height / 2), content) is { } middle)
+            return middle.Y - shadow.Top;
 
-        public override Point? PositionToKeep(Point position) => position;
-
-        public override bool OpensAtThePress => true;
-
-        public override PopupAnchor AnchorOfPopup(Control target) => AnchorAtThePress(target);
-
-        public override PopupAnchor AnchorOfFlyout(Control target) => AnchorAtThePress(target);
-
-        public override bool MovesByItsTitle => true;
-
-        public override Control? AnchorEntryOf(Control content, PopupAnchor anchor) => anchor.AnchorEntry ?? MenuAnchor.EntryIn(content);
-
-        // The middle of the anchor entry. With no anchor entry, the middle of the card.
-        public override double EntryOffset(Control? entry, Control content, Size card, Thickness shadow)
-        {
-            if (entry?.TranslatePoint(new Point(0, entry.Bounds.Height / 2), content) is { } middle)
-                return middle.Y - shadow.Top;
-
-            return card.Height / 2;
-        }
-
-        // The press on the target, else the middle of the focused control.
-        private static PopupAnchor AnchorAtThePress(Control target) => PopupAnchor.Point(PopupAnchoring.TakePressPoint(target), null, target);
+        return card.Height / 2;
     }
+
+    // The press on the target, else the middle of the focused control.
+    private static PopupAnchor AnchorAtThePress(Control target) => PopupAnchor.Point(PopupAnchoring.TakePressPoint(target), null, target);
 }

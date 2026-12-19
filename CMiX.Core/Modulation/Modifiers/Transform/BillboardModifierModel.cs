@@ -3,9 +3,8 @@
 
 using CMiX.Core.Prefabs;
 
-namespace CMiX.Core.Modulation.Modifiers
+namespace CMiX.Core.Modulation.Modifiers;
+
+public record BillboardModifierModel : ItemModel
 {
-    public record BillboardModifierModel : ItemModel
-    {
-    }
 }

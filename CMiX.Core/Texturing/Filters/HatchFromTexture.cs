@@ -6,33 +6,32 @@ using CMiX.Core.Factories;
 using CMiX.Core.Modulation;
 using CMiX.Core.Prefabs.Managers;
 
-namespace CMiX.Core.Texturing.Filters
+namespace CMiX.Core.Texturing.Filters;
+
+[FilterCategory(FilterCategory.Stylize)]
+public class HatchFromTexture : TextureFilterBase
 {
-    [FilterCategory(FilterCategory.Stylize)]
-    public class HatchFromTexture : TextureFilterBase
+    public HatchFromTexture(PartFactory parts) : base(parts)
     {
-        public HatchFromTexture(PartFactory parts) : base(parts)
-        {
-            HatchSelector = parts.Make<PrefabManager>();
-            Color = parts.Value<string>().Labeled(nameof(Color));
-            Brightness = parts.Modulatable<float>().Labeled(nameof(Brightness));
-            Size = parts.Modulatable<float>().Labeled(nameof(Size));
-            Amount = parts.Modulatable<float>().Labeled(nameof(Amount));
+        HatchSelector = parts.Make<PrefabManager>();
+        Color = parts.Value<string>().Labeled(nameof(Color));
+        Brightness = parts.Modulatable<float>().Labeled(nameof(Brightness));
+        Size = parts.Modulatable<float>().Labeled(nameof(Size));
+        Amount = parts.Modulatable<float>().Labeled(nameof(Amount));
 
-            // The order of the shader pins.
-            Bindables = [Brightness, Size, Amount];
-            Colors = [Color];
+        // The order of the shader pins.
+        Bindables = [Brightness, Size, Amount];
+        Colors = [Color];
 
-            RefuseLoops();
-        }
-
-        // The strokes of the dark, the middle and the light tones, Input 2 of the node.
-        public PrefabManager HatchSelector { get; set; }
-        public override IEnumerable<PrefabManager> TextureSelectors => [HatchSelector];
-
-        public GenericValue<string> Color { get; set; }
-        public ModulatableValue<float> Brightness { get; }
-        public ModulatableValue<float> Size { get; }
-        public ModulatableValue<float> Amount { get; }
+        RefuseLoops();
     }
+
+    // The strokes of the dark, the middle and the light tones, Input 2 of the node.
+    public PrefabManager HatchSelector { get; set; }
+    public override IEnumerable<PrefabManager> TextureSelectors => [HatchSelector];
+
+    public GenericValue<string> Color { get; set; }
+    public ModulatableValue<float> Brightness { get; }
+    public ModulatableValue<float> Size { get; }
+    public ModulatableValue<float> Amount { get; }
 }

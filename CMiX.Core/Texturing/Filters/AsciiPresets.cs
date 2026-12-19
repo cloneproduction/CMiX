@@ -6,22 +6,21 @@ using CMiX.Core.Modulation;
 using CMiX.Core.Presets;
 using static CMiX.Core.Modulation.ModulatableValueModel<float>;
 
-namespace CMiX.Core.Texturing.Filters
+namespace CMiX.Core.Texturing.Filters;
+
+// The factory presets of Ascii.
+public static class AsciiPresets
 {
-    // The factory presets of Ascii.
-    public static class AsciiPresets
-    {
-        public static IReadOnlyList<Preset> All() =>
-        [
-            Preset.Named("Default", new AsciiModel()),
-            Preset.Named("Gray", new AsciiModel
-            {
-                Colorize = Of(0f),
-            }),
-            Preset.Named("Halftone Textured", new AsciiModel
-            {
-                GlyphCount = ModulatableValueModel<int>.Of(1), Size = Of(5.4f), Response = Of(1f),
-            }),
-        ];
-    }
+    public static IReadOnlyList<Preset> All() =>
+    [
+        Preset.Named("Default", new AsciiModel()),
+        Preset.Named("Gray", new AsciiModel
+        {
+            Colorize = Of(0f),
+        }),
+        Preset.Named("Halftone Textured", new AsciiModel
+        {
+            GlyphCount = ModulatableValueModel<int>.Of(1), Size = Of(5.4f), Response = Of(1f),
+        }),
+    ];
 }

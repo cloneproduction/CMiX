@@ -17,170 +17,169 @@ using CMiX.UI.Controls.Number;
 using CMiX.UI.Menus;
 using CMiX.UI.Values;
 
-namespace CMiX.UI.Controls.Parts
+namespace CMiX.UI.Controls.Parts;
+
+// The shared parts of a captioned control that picks one item with an inner SelectingItemsControl.
+public abstract class SelectorCaptioned : UserControlCaptioned, IValueText
 {
-    // The shared parts of a captioned control that picks one item with an inner SelectingItemsControl.
-    public abstract class SelectorCaptioned : UserControlCaptioned, IValueText
+    private SelectingItemsControl? _inner;
+
+    // The subclass calls this once in its constructor, after InitializeComponent.
+    protected void Follow(SelectingItemsControl? inner)
     {
-        private SelectingItemsControl? _inner;
+        _inner = inner;
+        ContextMenuGuard.InstallWithSideContent(this, () => [TrailingContent]);
+        ValueMenu.Follow(this, ResetCommandProperty);
 
-        // The subclass calls this once in its constructor, after InitializeComponent.
-        protected void Follow(SelectingItemsControl? inner)
+        if (_inner is not null)
         {
-            _inner = inner;
-            ContextMenuGuard.InstallWithSideContent(this, () => [TrailingContent]);
-            ValueMenu.Follow(this, ResetCommandProperty);
-
-            if (_inner is not null)
-            {
-                _inner.AddHandler(PointerPressedEvent, BlockOtherThanLeftPress, RoutingStrategies.Tunnel);
-                _inner.PropertyChanged += OnInnerPropertyChanged;
-                _inner.SelectionChanged += OnInnerSelectionChanged;
-            }
+            _inner.AddHandler(PointerPressedEvent, BlockOtherThanLeftPress, RoutingStrategies.Tunnel);
+            _inner.PropertyChanged += OnInnerPropertyChanged;
+            _inner.SelectionChanged += OnInnerSelectionChanged;
         }
+    }
 
-        // A press that is not a left press opens the Reset menu and does not select or press the inner control.
-        private void BlockOtherThanLeftPress(object? sender, PointerPressedEventArgs e)
+    // A press that is not a left press opens the Reset menu and does not select or press the inner control.
+    private void BlockOtherThanLeftPress(object? sender, PointerPressedEventArgs e)
+    {
+        if (!e.GetCurrentPoint(this).Properties.IsLeftButtonPressed)
+            e.Handled = true;
+    }
+
+    // Copy and Paste work for items that are an enum, a string or a number. Other items have no text that names them.
+    private static bool HasText(object? item) => item is Enum or string || item?.GetType().IsPrimitive == true;
+
+    private object? ItemWithText(string? text) =>
+        string.IsNullOrWhiteSpace(text) || ItemsSource is null
+            ? null
+            : ItemsSource.Cast<object?>().FirstOrDefault(item => HasText(item) && string.Equals(item!.ToString(), text.Trim(), System.StringComparison.OrdinalIgnoreCase));
+
+    bool IValueText.CanCopyValueText() => HasText(SelectedItem);
+
+    string IValueText.CopyValueText() => SelectedItem?.ToString() ?? string.Empty;
+
+    bool IValueText.CanPasteValueText(string? text) => ItemWithText(text) is not null;
+
+    void IValueText.PasteValueText(string? text)
+    {
+        var item = ItemWithText(text);
+        if (item is not null)
+            SelectedItem = item;
+    }
+
+    // The items that the selector watches, so it sets the selection again when the item comes into the list.
+    private INotifyCollectionChanged? _observedItemsSource;
+
+    static SelectorCaptioned()
+    {
+        ItemsSourceProperty.Changed.AddClassHandler<SelectorCaptioned>((selector, e) => selector.OnItemsSourceChanged(e));
+    }
+
+    // A change of the items in place raises no ItemsSource change, so the control also follows the collection.
+    private void OnItemsSourceChanged(AvaloniaPropertyChangedEventArgs e) => ResubscribeItemsSource();
+
+    // Detaching and reattaching the control (a side effect of unrelated sibling UI changes)
+    // does not raise the ItemsSource property's own Changed event either, so the reattach
+    // path below also needs this, reading the current ItemsSource value directly.
+    private void ResubscribeItemsSource()
+    {
+        if (_observedItemsSource is not null)
+            _observedItemsSource.CollectionChanged -= OnItemsCollectionChanged;
+
+        _observedItemsSource = ItemsSource as INotifyCollectionChanged;
+        if (_observedItemsSource is not null)
+            _observedItemsSource.CollectionChanged += OnItemsCollectionChanged;
+
+        ReassertSelection();
+    }
+
+    private void OnItemsCollectionChanged(object? sender, NotifyCollectionChangedEventArgs e) => ReassertSelection();
+
+    protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
+    {
+        base.OnAttachedToVisualTree(e);
+        ResubscribeItemsSource();
+    }
+
+    // The collection can outlive the control, so the control removes its handler when it detaches.
+    protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
+    {
+        base.OnDetachedFromVisualTree(e);
+        if (_observedItemsSource is not null)
         {
-            if (!e.GetCurrentPoint(this).Properties.IsLeftButtonPressed)
-                e.Handled = true;
+            _observedItemsSource.CollectionChanged -= OnItemsCollectionChanged;
+            _observedItemsSource = null;
         }
+    }
 
-        // Copy and Paste work for items that are an enum, a string or a number. Other items have no text that names them.
-        private static bool HasText(object? item) => item is Enum or string || item?.GetType().IsPrimitive == true;
+    private void ReassertSelection()
+    {
+        var selected = SelectedItem;
+        if (selected is null || _inner is null)
+            return;
+        // A pending selection has the item but no index: it must be set again.
+        if (_inner.SelectedIndex >= 0 && Equals(_inner.SelectedItem, selected))
+            return;
+        _inner.SelectedItem = null;
+        _inner.SelectedItem = selected;
+    }
 
-        private object? ItemWithText(string? text) =>
-            string.IsNullOrWhiteSpace(text) || ItemsSource is null
-                ? null
-                : ItemsSource.Cast<object?>().FirstOrDefault(item => HasText(item) && string.Equals(item!.ToString(), text.Trim(), System.StringComparison.OrdinalIgnoreCase));
+    // Only a pick of the user goes out. A clear of the inner control does not clear the selection of the model.
+    private void OnInnerSelectionChanged(object? sender, SelectionChangedEventArgs e)
+    {
+        if (e.AddedItems.Count > 0)
+            SelectedItem = e.AddedItems[0];
+    }
 
-        bool IValueText.CanCopyValueText() => HasText(SelectedItem);
-
-        string IValueText.CopyValueText() => SelectedItem?.ToString() ?? string.Empty;
-
-        bool IValueText.CanPasteValueText(string? text) => ItemWithText(text) is not null;
-
-        void IValueText.PasteValueText(string? text)
-        {
-            var item = ItemWithText(text);
-            if (item is not null)
-                SelectedItem = item;
-        }
-
-        // The items that the selector watches, so it sets the selection again when the item comes into the list.
-        private INotifyCollectionChanged? _observedItemsSource;
-
-        static SelectorCaptioned()
-        {
-            ItemsSourceProperty.Changed.AddClassHandler<SelectorCaptioned>((selector, e) => selector.OnItemsSourceChanged(e));
-        }
-
-        // A change of the items in place raises no ItemsSource change, so the control also follows the collection.
-        private void OnItemsSourceChanged(AvaloniaPropertyChangedEventArgs e) => ResubscribeItemsSource();
-
-        // Detaching and reattaching the control (a side effect of unrelated sibling UI changes)
-        // does not raise the ItemsSource property's own Changed event either, so the reattach
-        // path below also needs this, reading the current ItemsSource value directly.
-        private void ResubscribeItemsSource()
-        {
-            if (_observedItemsSource is not null)
-                _observedItemsSource.CollectionChanged -= OnItemsCollectionChanged;
-
-            _observedItemsSource = ItemsSource as INotifyCollectionChanged;
-            if (_observedItemsSource is not null)
-                _observedItemsSource.CollectionChanged += OnItemsCollectionChanged;
-
+    // The inner control gets its items through a binding. It can get them after the selection
+    // was set on it, and then it shows nothing. So the selection is set again when its items change.
+    private void OnInnerPropertyChanged(object? sender, AvaloniaPropertyChangedEventArgs e)
+    {
+        if (e.Property == ItemsControl.ItemsSourceProperty)
             ReassertSelection();
-        }
+    }
 
-        private void OnItemsCollectionChanged(object? sender, NotifyCollectionChangedEventArgs e) => ReassertSelection();
+    public static readonly StyledProperty<IEnumerable> ItemsSourceProperty =
+        AvaloniaProperty.Register<SelectorCaptioned, IEnumerable>(nameof(ItemsSource));
+    public IEnumerable ItemsSource
+    {
+        get => GetValue(ItemsSourceProperty);
+        set => SetValue(ItemsSourceProperty, value);
+    }
 
-        protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
-        {
-            base.OnAttachedToVisualTree(e);
-            ResubscribeItemsSource();
-        }
+    // Set it when an item shows a name that can change. Without it the item shows its ToString.
+    public static readonly StyledProperty<IDataTemplate> ItemTemplateProperty =
+        AvaloniaProperty.Register<SelectorCaptioned, IDataTemplate>(nameof(ItemTemplate));
+    public IDataTemplate ItemTemplate
+    {
+        get => GetValue(ItemTemplateProperty);
+        set => SetValue(ItemTemplateProperty, value);
+    }
 
-        // The collection can outlive the control, so the control removes its handler when it detaches.
-        protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
-        {
-            base.OnDetachedFromVisualTree(e);
-            if (_observedItemsSource is not null)
-            {
-                _observedItemsSource.CollectionChanged -= OnItemsCollectionChanged;
-                _observedItemsSource = null;
-            }
-        }
+    public static readonly StyledProperty<object?> SelectedItemProperty =
+        AvaloniaProperty.Register<SelectorCaptioned, object?>(nameof(SelectedItem), null, defaultBindingMode: BindingMode.TwoWay);
+    public object? SelectedItem
+    {
+        get => GetValue(SelectedItemProperty);
+        set => SetValue(SelectedItemProperty, value);
+    }
 
-        private void ReassertSelection()
-        {
-            var selected = SelectedItem;
-            if (selected is null || _inner is null)
-                return;
-            // A pending selection has the item but no index: it must be set again.
-            if (_inner.SelectedIndex >= 0 && Equals(_inner.SelectedItem, selected))
-                return;
-            _inner.SelectedItem = null;
-            _inner.SelectedItem = selected;
-        }
+    public static readonly StyledProperty<ICommand?> ResetCommandProperty =
+        AvaloniaProperty.Register<SelectorCaptioned, ICommand?>(nameof(ResetCommand));
+    public ICommand? ResetCommand
+    {
+        get => GetValue(ResetCommandProperty);
+        set => SetValue(ResetCommandProperty, value);
+    }
 
-        // Only a pick of the user goes out. A clear of the inner control does not clear the selection of the model.
-        private void OnInnerSelectionChanged(object? sender, SelectionChangedEventArgs e)
-        {
-            if (e.AddedItems.Count > 0)
-                SelectedItem = e.AddedItems[0];
-        }
-
-        // The inner control gets its items through a binding. It can get them after the selection
-        // was set on it, and then it shows nothing. So the selection is set again when its items change.
-        private void OnInnerPropertyChanged(object? sender, AvaloniaPropertyChangedEventArgs e)
-        {
-            if (e.Property == ItemsControl.ItemsSourceProperty)
-                ReassertSelection();
-        }
-
-        public static readonly StyledProperty<IEnumerable> ItemsSourceProperty =
-            AvaloniaProperty.Register<SelectorCaptioned, IEnumerable>(nameof(ItemsSource));
-        public IEnumerable ItemsSource
-        {
-            get => GetValue(ItemsSourceProperty);
-            set => SetValue(ItemsSourceProperty, value);
-        }
-
-        // Set it when an item shows a name that can change. Without it the item shows its ToString.
-        public static readonly StyledProperty<IDataTemplate> ItemTemplateProperty =
-            AvaloniaProperty.Register<SelectorCaptioned, IDataTemplate>(nameof(ItemTemplate));
-        public IDataTemplate ItemTemplate
-        {
-            get => GetValue(ItemTemplateProperty);
-            set => SetValue(ItemTemplateProperty, value);
-        }
-
-        public static readonly StyledProperty<object?> SelectedItemProperty =
-            AvaloniaProperty.Register<SelectorCaptioned, object?>(nameof(SelectedItem), null, defaultBindingMode: BindingMode.TwoWay);
-        public object? SelectedItem
-        {
-            get => GetValue(SelectedItemProperty);
-            set => SetValue(SelectedItemProperty, value);
-        }
-
-        public static readonly StyledProperty<ICommand?> ResetCommandProperty =
-            AvaloniaProperty.Register<SelectorCaptioned, ICommand?>(nameof(ResetCommand));
-        public ICommand? ResetCommand
-        {
-            get => GetValue(ResetCommandProperty);
-            set => SetValue(ResetCommandProperty, value);
-        }
-
-        // Reserves space on the right for a control like ButtonModulatorAssign, so a ComboBox
-        // with a trailing button lines up with a plain one - see DragValue.TrailingContent for
-        // the same mechanism on the other value editors.
-        public static readonly StyledProperty<object> TrailingContentProperty =
-            AvaloniaProperty.Register<SelectorCaptioned, object>(nameof(TrailingContent));
-        public object TrailingContent
-        {
-            get => GetValue(TrailingContentProperty);
-            set => SetValue(TrailingContentProperty, value);
-        }
+    // Reserves space on the right for a control like ButtonModulatorAssign, so a ComboBox
+    // with a trailing button lines up with a plain one - see DragValue.TrailingContent for
+    // the same mechanism on the other value editors.
+    public static readonly StyledProperty<object> TrailingContentProperty =
+        AvaloniaProperty.Register<SelectorCaptioned, object>(nameof(TrailingContent));
+    public object TrailingContent
+    {
+        get => GetValue(TrailingContentProperty);
+        set => SetValue(TrailingContentProperty, value);
     }
 }

@@ -3,24 +3,23 @@
 
 using Avalonia;
 
-namespace CMiX.Studio.Avalonia.Views.Modulation
-{
-    public abstract class UserControlLimitedModulatable : UserControlModulatable
-    {
-        public static readonly StyledProperty<double> MinimumProperty =
-            AvaloniaProperty.Register<UserControlLimitedModulatable, double>(nameof(Minimum), -10000.0);
-        public double Minimum
-        {
-            get => GetValue(MinimumProperty);
-            set => SetValue(MinimumProperty, value);
-        }
+namespace CMiX.Studio.Avalonia.Views.Modulation;
 
-        public static readonly StyledProperty<double> MaximumProperty =
-            AvaloniaProperty.Register<UserControlLimitedModulatable, double>(nameof(Maximum), 10000.0);
-        public double Maximum
-        {
-            get => GetValue(MaximumProperty);
-            set => SetValue(MaximumProperty, value);
-        }
+public abstract class UserControlLimitedModulatable : UserControlModulatable
+{
+    public static readonly StyledProperty<double> MinimumProperty =
+        AvaloniaProperty.Register<UserControlLimitedModulatable, double>(nameof(Minimum), -10000.0);
+    public double Minimum
+    {
+        get => GetValue(MinimumProperty);
+        set => SetValue(MinimumProperty, value);
+    }
+
+    public static readonly StyledProperty<double> MaximumProperty =
+        AvaloniaProperty.Register<UserControlLimitedModulatable, double>(nameof(Maximum), 10000.0);
+    public double Maximum
+    {
+        get => GetValue(MaximumProperty);
+        set => SetValue(MaximumProperty, value);
     }
 }

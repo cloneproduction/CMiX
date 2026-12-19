@@ -3,102 +3,101 @@
 
 using CMiX.Core.Assets;
 
-namespace CMiX.Core.BaseControls
+namespace CMiX.Core.BaseControls;
+
+public class AssetSelector : ControlBase
 {
-    public class AssetSelector : ControlBase
+    public AssetSelector(GenericValue<string> filePath,
+                         AssetRepository assetRepository)
     {
-        public AssetSelector(GenericValue<string> filePath,
-                             AssetRepository assetRepository)
+        FilePath = filePath;
+        FilePath.Value = string.Empty;
+        AssetRepository = assetRepository;
+
+        FilePath.PropertyChanged += (s, e) =>
         {
-            FilePath = filePath;
-            FilePath.Value = string.Empty;
-            AssetRepository = assetRepository;
+            if (e.PropertyName == nameof(GenericValue<string>.Value))
+                OnPropertyChanged(nameof(Asset));
+        };
+    }
 
-            FilePath.PropertyChanged += (s, e) =>
-            {
-                if (e.PropertyName == nameof(GenericValue<string>.Value))
-                    OnPropertyChanged(nameof(Asset));
-            };
-        }
+    public GenericValue<string> FilePath { get; set; }
+    public AssetRepository AssetRepository { get; set; }
 
-        public GenericValue<string> FilePath { get; set; }
-        public AssetRepository AssetRepository { get; set; }
+    // The kind of file that the selector takes. A folder is always taken.
+    public AssetKind Kind { get; private set; }
 
-        // The kind of file that the selector takes. A folder is always taken.
-        public AssetKind Kind { get; private set; }
+    public AssetSelector OfKind(AssetKind kind)
+    {
+        Kind = kind;
+        return this;
+    }
 
-        public AssetSelector OfKind(AssetKind kind)
+    public IAsset Asset
+    {
+        get
         {
-            Kind = kind;
-            return this;
-        }
-
-        public IAsset Asset
-        {
-            get
-            {
-                var result = AssetRepository.FindByPath(FilePath.Value);
-                if (!Takes(result))
-                    return null;
-                return result;
-            }
-            set
-            {
-                if (value is not null && Takes(value))
-                    FilePath.Value = value.FilePath;
-            }
-        }
-
-        public IAsset CreateAssetFromPath(string path)
-        {
-            // A folder is an image sequence.
-            if (Directory.Exists(path))
-                return new FolderAsset(path);
-            if (!File.Exists(path))
+            var result = AssetRepository.FindByPath(FilePath.Value);
+            if (!Takes(result))
                 return null;
-            if (!AssetTypes.TryResolve(path, out var kind))
-                return null;
-            if (kind != Kind)
-                return null;
-
-            return new FileAsset(path, kind);
+            return result;
         }
-
-        private bool Takes(IAsset asset)
+        set
         {
-            if (asset is FileAsset file)
-                return file.Kind == Kind;
-            return true;
+            if (value is not null && Takes(value))
+                FilePath.Value = value.FilePath;
         }
+    }
 
-        public void SetAssetFromPath(string filePath)
-        {
-            var existing = AssetRepository.FindByPath(filePath);
-            if (existing is not null) { Asset = existing; return; }
-            var asset = CreateAssetFromPath(filePath);
-            if (asset is null)
-                return;
-            AssetRepository.Add(asset);
-            Asset = asset;
-        }
+    public IAsset CreateAssetFromPath(string path)
+    {
+        // A folder is an image sequence.
+        if (Directory.Exists(path))
+            return new FolderAsset(path);
+        if (!File.Exists(path))
+            return null;
+        if (!AssetTypes.TryResolve(path, out var kind))
+            return null;
+        if (kind != Kind)
+            return null;
 
-        public override void FromModel(IControlModel model)
-        {
-            var m = (AssetSelectorModel)model;
-            if (!string.IsNullOrEmpty(m.FilePath.Value))
-                FilePath.FromModel(m.FilePath);
+        return new FileAsset(path, kind);
+    }
 
-            if (string.IsNullOrEmpty(FilePath.Value))
-                return;
+    private bool Takes(IAsset asset)
+    {
+        if (asset is FileAsset file)
+            return file.Kind == Kind;
+        return true;
+    }
 
-            var existing = AssetRepository.FindByPath(FilePath.Value);
-            if (existing is not null) { Asset = existing; return; }
+    public void SetAssetFromPath(string filePath)
+    {
+        var existing = AssetRepository.FindByPath(filePath);
+        if (existing is not null) { Asset = existing; return; }
+        var asset = CreateAssetFromPath(filePath);
+        if (asset is null)
+            return;
+        AssetRepository.Add(asset);
+        Asset = asset;
+    }
 
-            var asset = CreateAssetFromPath(FilePath.Value);
-            if (asset is null)
-                return;
-            AssetRepository.Add(asset);
-            Asset = asset;
-        }
+    public override void FromModel(IControlModel model)
+    {
+        var m = (AssetSelectorModel)model;
+        if (!string.IsNullOrEmpty(m.FilePath.Value))
+            FilePath.FromModel(m.FilePath);
+
+        if (string.IsNullOrEmpty(FilePath.Value))
+            return;
+
+        var existing = AssetRepository.FindByPath(FilePath.Value);
+        if (existing is not null) { Asset = existing; return; }
+
+        var asset = CreateAssetFromPath(FilePath.Value);
+        if (asset is null)
+            return;
+        AssetRepository.Add(asset);
+        Asset = asset;
     }
 }

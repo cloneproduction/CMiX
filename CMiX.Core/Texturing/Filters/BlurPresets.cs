@@ -7,40 +7,39 @@ using CMiX.Core.Presets;
 using CMiX.Shaders;
 using static CMiX.Core.Modulation.ModulatableValueModel<float>;
 
-namespace CMiX.Core.Texturing.Filters
-{
-    // The factory presets of Blur.
-    public static class BlurPresets
-    {
-        public static IReadOnlyList<Preset> All() =>
-        [
-            Preset.Named("Default", new BlurModel()),
-            Preset.Named("Addon", new BlurModel
-            {
-                Amount = Of(0.25f), Mip = Of(0f), Samples = ModulatableValueModel<int>.Of(48),
-            }),
-            Preset.Named("No Mips", new BlurModel
-            {
-                Amount = Of(0f), Radius = Of(136f), Mip = Of(0f), Samples = ModulatableValueModel<int>.Of(64),
-            }),
-            Preset.Named("Mips", new BlurModel
-            {
-                Amount = Of(0f), Mip = Of(2.73f), Samples = ModulatableValueModel<int>.Of(32),
-            }),
-            Preset.Named("Max", new BlurModel
-            {
-                Amount = Of(0f), Reduce = Of(1f), Radius = Of(97f), Mip = Of(3.45f), Samples = ModulatableValueModel<int>.Of(32),
-            }),
-            Preset.Named("Dilate", new BlurModel
-            {
-                Amount = Of(0f), Reduce = Of(1f), ReduceBy = ReduceByOf(Shaders.ReduceBy.Pixel), Radius = Of(1f), Mip = Of(0f), Samples = ModulatableValueModel<int>.Of(9),
-            }),
-            Preset.Named("Erode", new BlurModel
-            {
-                Amount = Of(0f), Reduce = Of(-1f), ReduceBy = ReduceByOf(Shaders.ReduceBy.Pixel), Radius = Of(1f), Mip = Of(0f), Samples = ModulatableValueModel<int>.Of(9),
-            }),
-        ];
+namespace CMiX.Core.Texturing.Filters;
 
-        private static GenericValueModel<ReduceBy> ReduceByOf(ReduceBy value) => new(value);
-    }
+// The factory presets of Blur.
+public static class BlurPresets
+{
+    public static IReadOnlyList<Preset> All() =>
+    [
+        Preset.Named("Default", new BlurModel()),
+        Preset.Named("Addon", new BlurModel
+        {
+            Amount = Of(0.25f), Mip = Of(0f), Samples = ModulatableValueModel<int>.Of(48),
+        }),
+        Preset.Named("No Mips", new BlurModel
+        {
+            Amount = Of(0f), Radius = Of(136f), Mip = Of(0f), Samples = ModulatableValueModel<int>.Of(64),
+        }),
+        Preset.Named("Mips", new BlurModel
+        {
+            Amount = Of(0f), Mip = Of(2.73f), Samples = ModulatableValueModel<int>.Of(32),
+        }),
+        Preset.Named("Max", new BlurModel
+        {
+            Amount = Of(0f), Reduce = Of(1f), Radius = Of(97f), Mip = Of(3.45f), Samples = ModulatableValueModel<int>.Of(32),
+        }),
+        Preset.Named("Dilate", new BlurModel
+        {
+            Amount = Of(0f), Reduce = Of(1f), ReduceBy = ReduceByOf(Shaders.ReduceBy.Pixel), Radius = Of(1f), Mip = Of(0f), Samples = ModulatableValueModel<int>.Of(9),
+        }),
+        Preset.Named("Erode", new BlurModel
+        {
+            Amount = Of(0f), Reduce = Of(-1f), ReduceBy = ReduceByOf(Shaders.ReduceBy.Pixel), Radius = Of(1f), Mip = Of(0f), Samples = ModulatableValueModel<int>.Of(9),
+        }),
+    ];
+
+    private static GenericValueModel<ReduceBy> ReduceByOf(ReduceBy value) => new(value);
 }

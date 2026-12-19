@@ -8,29 +8,28 @@ using HanumanInstitute.MvvmDialogs.Avalonia;
 using HanumanInstitute.MvvmDialogs.FileSystem;
 using HanumanInstitute.MvvmDialogs.FrameworkDialogs;
 
-namespace CMiX.Studio.Avalonia.Tests.Support
+namespace CMiX.Studio.Avalonia.Tests.Support;
+
+// Answers the open and the save file dialog with a fixed path, without a window, and counts the times a dialog was shown.
+public sealed class FakeFileDialogManager : MainWindowDialogManager
 {
-    // Answers the open and the save file dialog with a fixed path, without a window, and counts the times a dialog was shown.
-    public sealed class FakeFileDialogManager : MainWindowDialogManager
+    private readonly string _path;
+
+    public FakeFileDialogManager(string path)
+        : base(new EmptyViewLocator(), new DialogFactory())
     {
-        private readonly string _path;
+        _path = path;
+    }
 
-        public FakeFileDialogManager(string path)
-            : base(new EmptyViewLocator(), new DialogFactory())
+    public int TimesShown { get; private set; }
+
+    public override Task<object?> ShowFrameworkDialogAsync<TSettings>(INotifyPropertyChanged? ownerViewModel, TSettings settings, Func<object, string>? resultToString = null)
+    {
+        if (settings is OpenFileDialogSettings or SaveFileDialogSettings)
         {
-            _path = path;
+            TimesShown++;
+            return Task.FromResult<object?>(new DesktopDialogStorageFile(_path));
         }
-
-        public int TimesShown { get; private set; }
-
-        public override Task<object?> ShowFrameworkDialogAsync<TSettings>(INotifyPropertyChanged? ownerViewModel, TSettings settings, Func<object, string>? resultToString = null)
-        {
-            if (settings is OpenFileDialogSettings or SaveFileDialogSettings)
-            {
-                TimesShown++;
-                return Task.FromResult<object?>(new DesktopDialogStorageFile(_path));
-            }
-            return base.ShowFrameworkDialogAsync(ownerViewModel, settings, resultToString);
-        }
+        return base.ShowFrameworkDialogAsync(ownerViewModel, settings, resultToString);
     }
 }

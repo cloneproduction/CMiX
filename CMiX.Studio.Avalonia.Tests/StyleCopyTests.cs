@@ -7,142 +7,141 @@ using CMiX.Studio.Avalonia.Tests.Support;
 using CMiX.UI.Positioning;
 using Xunit;
 
-namespace CMiX.Studio.Avalonia.Tests
+namespace CMiX.Studio.Avalonia.Tests;
+
+// A local value that a global style or the default of Avalonia already gives is a copy. A copy also beats a style
+// with a state, for example ToggleButton:checked > TextBlock. A Setter is not a local value and is not checked.
+// The test fails on a copy, unless it is in the list below with its reason.
+public class StyleCopyTests
 {
-    // A local value that a global style or the default of Avalonia already gives is a copy. A copy also beats a style
-    // with a state, for example ToggleButton:checked > TextBlock. A Setter is not a local value and is not checked.
-    // The test fails on a copy, unless it is in the list below with its reason.
-    public class StyleCopyTests
+    // The global TextBlock style of CMiX.UI/Themes/Styles/TextBlock.axaml gives these values.
+    private static readonly string[] TextBlockCopies =
+    [
+        "VerticalAlignment=\"Center\"",
+    ];
+
+    // TopLevel, the TextBlock style and the themes of the controls give this value. It is a real value only when it stops the color of a host.
+    private const string ForegroundCopy = "Foreground=\"{DynamicResource ForegroundBrush}\"";
+
+    // The defaults of Avalonia. A TemplatedControl clips: there, ClipToBounds="False" is a real value and goes into the list below.
+    private static readonly string[] DefaultCopies =
+    [
+        "HorizontalAlignment=\"Stretch\"",
+        "VerticalAlignment=\"Stretch\"",
+        "IsVisible=\"True\"",
+        "ClipToBounds=\"False\"",
+    ];
+
+    // StackPanelSections gives this gap to the root of the content of a view.
+    private const string SectionsCopy = "Spacing=\"{DynamicResource SpacingMD}\"";
+
+    // ScrollViewerOverlayVertical gives this value to a ScrollViewerOverlay.
+    private const string OverlayVerticalCopy = "HorizontalScrollBarVisibility=\"Disabled\"";
+    private const string OverlayTheme = "{DynamicResource ScrollViewerOverlay}";
+
+    // The hosts of the content of a view: the root element of the file, or the element directly under it.
+    private static readonly string[] ViewHosts = ["UserControl", "PanelModulatable", "PanelFilter", "PanelSource"];
+
+    // A file (the end of its path), the text, and why the copy stays. Take an entry out when the copy goes.
+    // The test fails for an entry that no longer matches anything.
+    private static readonly (string File, string Text, string Reason)[] Allowed =
+    [
+        ("CMiX.Studio.Avalonia/Views/Tree/EntryTree.axaml", "ClipToBounds=\"False\"", "Avalonia gives every TemplatedControl a clip. The entry turns it off, as BadgesKindCount does."),
+        ("CMiX.Studio.Avalonia/Views/Badges/BadgesKindCount.axaml", "ClipToBounds=\"False\"", "Avalonia gives every TemplatedControl a clip. The count sticks out of the icon. BadgesKindCountTests keeps it so."),
+        ("CMiX.UI/Themes/ControlThemes/ComboBox.axaml", "Foreground=\"{DynamicResource ForegroundBrush}\"", "The ComboBox theme has no Foreground. The chosen item keeps ForegroundBrush in a host with an other color."),
+        ("CMiX.UI/Themes/ControlThemes/Expander.axaml", "BorderThickness=\"0\"", "BorderPositioned sets OutlineThickness in its constructor. The fill of the header and of the content has no outline."),
+        ("CMiX.UI/Themes/ControlThemes/TabControl.axaml", "BorderThickness=\"0\"", "BorderPositioned sets OutlineThickness in its constructor. The page of a TabControlVertical has no outline, and its content keeps its place."),
+    ];
+
+    private static string Relative(string file) => SourceTree.Relative(file).Replace('\\', '/');
+
+    private static IEnumerable<(string File, int Line, string Text)> Copies()
     {
-        // The global TextBlock style of CMiX.UI/Themes/Styles/TextBlock.axaml gives these values.
-        private static readonly string[] TextBlockCopies =
-        [
-            "VerticalAlignment=\"Center\"",
-        ];
-
-        // TopLevel, the TextBlock style and the themes of the controls give this value. It is a real value only when it stops the color of a host.
-        private const string ForegroundCopy = "Foreground=\"{DynamicResource ForegroundBrush}\"";
-
-        // The defaults of Avalonia. A TemplatedControl clips: there, ClipToBounds="False" is a real value and goes into the list below.
-        private static readonly string[] DefaultCopies =
-        [
-            "HorizontalAlignment=\"Stretch\"",
-            "VerticalAlignment=\"Stretch\"",
-            "IsVisible=\"True\"",
-            "ClipToBounds=\"False\"",
-        ];
-
-        // StackPanelSections gives this gap to the root of the content of a view.
-        private const string SectionsCopy = "Spacing=\"{DynamicResource SpacingMD}\"";
-
-        // ScrollViewerOverlayVertical gives this value to a ScrollViewerOverlay.
-        private const string OverlayVerticalCopy = "HorizontalScrollBarVisibility=\"Disabled\"";
-        private const string OverlayTheme = "{DynamicResource ScrollViewerOverlay}";
-
-        // The hosts of the content of a view: the root element of the file, or the element directly under it.
-        private static readonly string[] ViewHosts = ["UserControl", "PanelModulatable", "PanelFilter", "PanelSource"];
-
-        // A file (the end of its path), the text, and why the copy stays. Take an entry out when the copy goes.
-        // The test fails for an entry that no longer matches anything.
-        private static readonly (string File, string Text, string Reason)[] Allowed =
-        [
-            ("CMiX.Studio.Avalonia/Views/Tree/EntryTree.axaml", "ClipToBounds=\"False\"", "Avalonia gives every TemplatedControl a clip. The entry turns it off, as BadgesKindCount does."),
-            ("CMiX.Studio.Avalonia/Views/Badges/BadgesKindCount.axaml", "ClipToBounds=\"False\"", "Avalonia gives every TemplatedControl a clip. The count sticks out of the icon. BadgesKindCountTests keeps it so."),
-            ("CMiX.UI/Themes/ControlThemes/ComboBox.axaml", "Foreground=\"{DynamicResource ForegroundBrush}\"", "The ComboBox theme has no Foreground. The chosen item keeps ForegroundBrush in a host with an other color."),
-            ("CMiX.UI/Themes/ControlThemes/Expander.axaml", "BorderThickness=\"0\"", "BorderPositioned sets OutlineThickness in its constructor. The fill of the header and of the content has no outline."),
-            ("CMiX.UI/Themes/ControlThemes/TabControl.axaml", "BorderThickness=\"0\"", "BorderPositioned sets OutlineThickness in its constructor. The page of a TabControlVertical has no outline, and its content keeps its place."),
-        ];
-
-        private static string Relative(string file) => SourceTree.Relative(file).Replace('\\', '/');
-
-        private static IEnumerable<(string File, int Line, string Text)> Copies()
+        foreach (var file in SourceTree.AxamlFiles())
         {
-            foreach (var file in SourceTree.AxamlFiles())
+            var document = XDocument.Load(file, LoadOptions.SetLineInfo);
+
+            foreach (var element in document.Descendants())
             {
-                var document = XDocument.Load(file, LoadOptions.SetLineInfo);
-
-                foreach (var element in document.Descendants())
+                foreach (var attribute in element.Attributes())
                 {
-                    foreach (var attribute in element.Attributes())
-                    {
-                        if (attribute.IsNamespaceDeclaration)
-                            continue;
+                    if (attribute.IsNamespaceDeclaration)
+                        continue;
 
-                        var text = $"{attribute.Name.LocalName}=\"{attribute.Value}\"";
+                    var text = $"{attribute.Name.LocalName}=\"{attribute.Value}\"";
 
-                        if (IsCopy(element.Name.LocalName, text) || IsSectionsCopy(element, text) || IsOverlayVerticalCopy(element, text))
-                            yield return (Relative(file), ((IXmlLineInfo)attribute).LineNumber, text);
-                    }
+                    if (IsCopy(element.Name.LocalName, text) || IsSectionsCopy(element, text) || IsOverlayVerticalCopy(element, text))
+                        yield return (Relative(file), ((IXmlLineInfo)attribute).LineNumber, text);
                 }
             }
         }
+    }
 
-        private static bool IsCopy(string element, string text)
-        {
-            if (text == ForegroundCopy)
-                return true;
+    private static bool IsCopy(string element, string text)
+    {
+        if (text == ForegroundCopy)
+            return true;
 
-            if (element == "TextBlock" && TextBlockCopies.Contains(text))
-                return true;
+        if (element == "TextBlock" && TextBlockCopies.Contains(text))
+            return true;
 
-            if (element == "ColumnDefinition" && text == "Width=\"*\"")
-                return true;
+        if (element == "ColumnDefinition" && text == "Width=\"*\"")
+            return true;
 
-            if (element == "BorderPositioned" && text == "BorderThickness=\"0\"")
-                return true;
+        if (element == "BorderPositioned" && text == "BorderThickness=\"0\"")
+            return true;
 
-            return DefaultCopies.Contains(text);
-        }
+        return DefaultCopies.Contains(text);
+    }
 
-        // A vertical StackPanel at the root of the content of a view, with the gap of StackPanelSections.
-        private static bool IsSectionsCopy(XElement element, string text)
-        {
-            if (text != SectionsCopy || element.Name.LocalName != "StackPanel")
-                return false;
+    // A vertical StackPanel at the root of the content of a view, with the gap of StackPanelSections.
+    private static bool IsSectionsCopy(XElement element, string text)
+    {
+        if (text != SectionsCopy || element.Name.LocalName != "StackPanel")
+            return false;
 
-            if ((string)element.Attribute("Orientation") == "Horizontal")
-                return false;
+        if ((string)element.Attribute("Orientation") == "Horizontal")
+            return false;
 
-            var host = element.Parent;
-            if (host is null || !ViewHosts.Contains(host.Name.LocalName))
-                return false;
+        var host = element.Parent;
+        if (host is null || !ViewHosts.Contains(host.Name.LocalName))
+            return false;
 
-            return host.Parent is null || host.Parent.Parent is null;
-        }
+        return host.Parent is null || host.Parent.Parent is null;
+    }
 
-        // A ScrollViewer with the theme ScrollViewerOverlay that turns off its horizontal bar.
-        private static bool IsOverlayVerticalCopy(XElement element, string text)
-        {
-            if (text != OverlayVerticalCopy || element.Name.LocalName != "ScrollViewer")
-                return false;
+    // A ScrollViewer with the theme ScrollViewerOverlay that turns off its horizontal bar.
+    private static bool IsOverlayVerticalCopy(XElement element, string text)
+    {
+        if (text != OverlayVerticalCopy || element.Name.LocalName != "ScrollViewer")
+            return false;
 
-            return (string)element.Attribute("Theme") == OverlayTheme;
-        }
+        return (string)element.Attribute("Theme") == OverlayTheme;
+    }
 
-        private static bool IsAllowed((string File, int Line, string Text) copy) =>
-            Allowed.Any(a => copy.File.EndsWith(a.File, StringComparison.Ordinal) && copy.Text == a.Text);
+    private static bool IsAllowed((string File, int Line, string Text) copy) =>
+        Allowed.Any(a => copy.File.EndsWith(a.File, StringComparison.Ordinal) && copy.Text == a.Text);
 
-        [Fact]
-        public void Scan_CopiesNotInTheList_AreNotFound()
-        {
-            var all = Copies().ToList();
-            var wrong = all.Where(c => !IsAllowed(c)).Select(c => $"{c.File}:{c.Line} {c.Text}").ToList();
+    [Fact]
+    public void Scan_CopiesNotInTheList_AreNotFound()
+    {
+        var all = Copies().ToList();
+        var wrong = all.Where(c => !IsAllowed(c)).Select(c => $"{c.File}:{c.Line} {c.Text}").ToList();
 
-            Assert.True(all.Count >= Allowed.Length, "The scan found fewer copies than the list allows. The scan is broken.");
-            Assert.True(wrong.Count == 0,
-                "Remove the local value, the style or the default gives it. Else add it to the list with its reason:" + Environment.NewLine + string.Join(Environment.NewLine, wrong));
-        }
+        Assert.True(all.Count >= Allowed.Length, "The scan found fewer copies than the list allows. The scan is broken.");
+        Assert.True(wrong.Count == 0,
+            "Remove the local value, the style or the default gives it. Else add it to the list with its reason:" + Environment.NewLine + string.Join(Environment.NewLine, wrong));
+    }
 
-        [Fact]
-        public void Allowed_EveryEntry_IsStillInTheFiles()
-        {
-            var all = Copies().ToList();
-            var stale = Allowed
-                .Where(a => !all.Any(c => c.File.EndsWith(a.File, StringComparison.Ordinal) && c.Text == a.Text))
-                .Select(a => $"{a.Text} in {a.File}")
-                .ToList();
+    [Fact]
+    public void Allowed_EveryEntry_IsStillInTheFiles()
+    {
+        var all = Copies().ToList();
+        var stale = Allowed
+            .Where(a => !all.Any(c => c.File.EndsWith(a.File, StringComparison.Ordinal) && c.Text == a.Text))
+            .Select(a => $"{a.Text} in {a.File}")
+            .ToList();
 
-            Assert.True(stale.Count == 0, "Take these out of the list, they are gone from the files:" + Environment.NewLine + string.Join(Environment.NewLine, stale));
-        }
+        Assert.True(stale.Count == 0, "Take these out of the list, they are gone from the files:" + Environment.NewLine + string.Join(Environment.NewLine, stale));
     }
 }

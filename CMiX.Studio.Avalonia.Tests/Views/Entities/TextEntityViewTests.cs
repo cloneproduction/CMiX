@@ -18,115 +18,114 @@ using CMiX.UI.Search;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 
-namespace CMiX.Studio.Avalonia.Tests.Views.Entities
+namespace CMiX.Studio.Avalonia.Tests.Views.Entities;
+
+// TextEntity view: the horizontal alignment is a row of icon buttons. The text field has the look of a search field.
+public class TextEntityViewTests : IDisposable
 {
-    // TextEntity view: the horizontal alignment is a row of icon buttons. The text field has the look of a search field.
-    public class TextEntityViewTests : IDisposable
+    private readonly TestWindows windows = new();
+
+    public void Dispose() => windows.Dispose();
+
+    [AvaloniaFact]
+    public void Show_HorizontalAlignment_IsARowOfIconButtons()
     {
-        private readonly TestWindows windows = new();
+        StudioIcons.Register();
+        var provider = TestServiceProviderFactory.Create();
+        var source = provider.GetRequiredService<ControlFactory>().Create(typeof(CMiX.Core.Entities.TextEntity));
+        var view = new CMiX.Studio.Avalonia.Views.TextEntity { DataContext = source };
+        var window = windows.Add(new Window { Content = view, Width = 500, Height = 900 });
+        window.Show();
+        Dispatcher.UIThread.RunJobs();
 
-        public void Dispose() => windows.Dispose();
+        var row = view.GetVisualDescendants().OfType<ListBoxCaptioned>().Single(c => c.Caption == "Horizontal Alignment");
 
-        [AvaloniaFact]
-        public void Show_HorizontalAlignment_IsARowOfIconButtons()
-        {
-            StudioIcons.Register();
-            var provider = TestServiceProviderFactory.Create();
-            var source = provider.GetRequiredService<ControlFactory>().Create(typeof(CMiX.Core.Entities.TextEntity));
-            var view = new CMiX.Studio.Avalonia.Views.TextEntity { DataContext = source };
-            var window = windows.Add(new Window { Content = view, Width = 500, Height = 900 });
-            window.Show();
-            Dispatcher.UIThread.RunJobs();
+        var keys = row.GetVisualDescendants().OfType<AppIcon>().Select(icon => icon.IconKey);
+        Assert.Equal(["AlignLeft", "AlignCenter", "AlignRight"], keys);
+    }
 
-            var row = view.GetVisualDescendants().OfType<ListBoxCaptioned>().Single(c => c.Caption == "Horizontal Alignment");
+    [AvaloniaFact]
+    public void Show_Anchor_IsAComboBoxCaptionedWithTheIconAndTheName()
+    {
+        StudioIcons.Register();
+        var provider = TestServiceProviderFactory.Create();
+        var source = provider.GetRequiredService<ControlFactory>().Create(typeof(CMiX.Core.Entities.TextEntity));
+        var view = new CMiX.Studio.Avalonia.Views.TextEntity { DataContext = source };
+        var window = windows.Add(new Window { Content = view, Width = 500, Height = 900 });
+        window.Show();
+        Dispatcher.UIThread.RunJobs();
 
-            var keys = row.GetVisualDescendants().OfType<AppIcon>().Select(icon => icon.IconKey);
-            Assert.Equal(["AlignLeft", "AlignCenter", "AlignRight"], keys);
-        }
+        var anchor = view.GetVisualDescendants().OfType<ComboBoxCaptioned>().Single(c => c.Caption == "Anchor");
 
-        [AvaloniaFact]
-        public void Show_Anchor_IsAComboBoxCaptionedWithTheIconAndTheName()
-        {
-            StudioIcons.Register();
-            var provider = TestServiceProviderFactory.Create();
-            var source = provider.GetRequiredService<ControlFactory>().Create(typeof(CMiX.Core.Entities.TextEntity));
-            var view = new CMiX.Studio.Avalonia.Views.TextEntity { DataContext = source };
-            var window = windows.Add(new Window { Content = view, Width = 500, Height = 900 });
-            window.Show();
-            Dispatcher.UIThread.RunJobs();
+        var box = anchor.GetVisualDescendants().OfType<ComboBox>().Single();
+        Assert.Same(Application.Current!.FindResource("ComboBoxIconName"), anchor.ComboBoxTheme);
+        Assert.Same(Application.Current!.FindResource("DataTemplateValueIconName"), box.ItemTemplate);
+        Assert.Single(box.GetVisualDescendants().OfType<ContentIconName>());
+    }
 
-            var anchor = view.GetVisualDescendants().OfType<ComboBoxCaptioned>().Single(c => c.Caption == "Anchor");
+    [AvaloniaFact]
+    public void Show_Style_IsTogglesTextStyleBoundToStyle()
+    {
+        StudioIcons.Register();
+        var provider = TestServiceProviderFactory.Create();
+        var source = (CMiX.Core.Entities.TextEntity)provider.GetRequiredService<ControlFactory>().Create(typeof(CMiX.Core.Entities.TextEntity));
+        var view = new CMiX.Studio.Avalonia.Views.TextEntity { DataContext = source };
+        var window = windows.Add(new Window { Content = view, Width = 500, Height = 900 });
+        window.Show();
+        Dispatcher.UIThread.RunJobs();
 
-            var box = anchor.GetVisualDescendants().OfType<ComboBox>().Single();
-            Assert.Same(Application.Current!.FindResource("ComboBoxIconName"), anchor.ComboBoxTheme);
-            Assert.Same(Application.Current!.FindResource("DataTemplateValueIconName"), box.ItemTemplate);
-            Assert.Single(box.GetVisualDescendants().OfType<ContentIconName>());
-        }
+        source.Style.Value = TextStyle.Bold;
+        Dispatcher.UIThread.RunJobs();
 
-        [AvaloniaFact]
-        public void Show_Style_IsTogglesTextStyleBoundToStyle()
-        {
-            StudioIcons.Register();
-            var provider = TestServiceProviderFactory.Create();
-            var source = (CMiX.Core.Entities.TextEntity)provider.GetRequiredService<ControlFactory>().Create(typeof(CMiX.Core.Entities.TextEntity));
-            var view = new CMiX.Studio.Avalonia.Views.TextEntity { DataContext = source };
-            var window = windows.Add(new Window { Content = view, Width = 500, Height = 900 });
-            window.Show();
-            Dispatcher.UIThread.RunJobs();
+        var control = view.GetVisualDescendants().OfType<CMiX.Studio.Avalonia.Views.Text.TogglesTextStyle>().Single();
+        var bold = control.GetVisualDescendants().OfType<ToggleButtonCMiX>().Single(t => Equals(ToolTip.GetTip(t), "Bold"));
+        Assert.True(bold.IsChecked);
+    }
 
-            source.Style.Value = TextStyle.Bold;
-            Dispatcher.UIThread.RunJobs();
+    private static (Color Fill, Color Outline) Look(TextBox textBox)
+    {
+        var border = textBox.GetVisualDescendants().OfType<Border>().First(b => b.Name == "border");
+        return (((ISolidColorBrush)border.Background!).Color, ((ISolidColorBrush)border.BorderBrush!).Color);
+    }
 
-            var control = view.GetVisualDescendants().OfType<CMiX.Studio.Avalonia.Views.Text.TogglesTextStyle>().Single();
-            var bold = control.GetVisualDescendants().OfType<ToggleButtonCMiX>().Single(t => Equals(ToolTip.GetTip(t), "Bold"));
-            Assert.True(bold.IsChecked);
-        }
+    private static void SetPointerOver(TextBox textBox, bool on)
+    {
+        foreach (var part in textBox.GetSelfAndVisualDescendants().OfType<Control>())
+            ((IPseudoClasses)part.Classes).Set(":pointerover", on);
+        Dispatcher.UIThread.RunJobs();
+    }
 
-        private static (Color Fill, Color Outline) Look(TextBox textBox)
-        {
-            var border = textBox.GetVisualDescendants().OfType<Border>().First(b => b.Name == "border");
-            return (((ISolidColorBrush)border.Background!).Color, ((ISolidColorBrush)border.BorderBrush!).Color);
-        }
+    private static void Focus(TextBox textBox)
+    {
+        textBox.Focus();
+        Dispatcher.UIThread.RunJobs();
+        Assert.True(textBox.IsFocused);
+    }
 
-        private static void SetPointerOver(TextBox textBox, bool on)
-        {
-            foreach (var part in textBox.GetSelfAndVisualDescendants().OfType<Control>())
-                ((IPseudoClasses)part.Classes).Set(":pointerover", on);
-            Dispatcher.UIThread.RunJobs();
-        }
+    [AvaloniaFact]
+    public void Show_TextField_HasTheLookOfATextBoxSearchFieldInEveryState()
+    {
+        StudioIcons.Register();
+        var provider = TestServiceProviderFactory.Create();
+        var source = provider.GetRequiredService<ControlFactory>().Create(typeof(CMiX.Core.Entities.TextEntity));
+        var view = new CMiX.Studio.Avalonia.Views.TextEntity { DataContext = source };
+        windows.Add(new Window { Content = view, Width = 500, Height = 900 }).Show();
+        var search = new TextBoxSearch { Width = 160 };
+        windows.Add(new Window { Content = search, Width = 300, Height = 100 }).Show();
+        Dispatcher.UIThread.RunJobs();
+        var text = view.GetVisualDescendants().OfType<TextBox>().First(textBox => textBox.AcceptsReturn);
+        var field = search.GetVisualDescendants().OfType<TextBox>().First();
+        Assert.Equal(Look(field), Look(text));
 
-        private static void Focus(TextBox textBox)
-        {
-            textBox.Focus();
-            Dispatcher.UIThread.RunJobs();
-            Assert.True(textBox.IsFocused);
-        }
+        SetPointerOver(text, true);
+        SetPointerOver(field, true);
+        Assert.Equal(Look(field), Look(text));
 
-        [AvaloniaFact]
-        public void Show_TextField_HasTheLookOfATextBoxSearchFieldInEveryState()
-        {
-            StudioIcons.Register();
-            var provider = TestServiceProviderFactory.Create();
-            var source = provider.GetRequiredService<ControlFactory>().Create(typeof(CMiX.Core.Entities.TextEntity));
-            var view = new CMiX.Studio.Avalonia.Views.TextEntity { DataContext = source };
-            windows.Add(new Window { Content = view, Width = 500, Height = 900 }).Show();
-            var search = new TextBoxSearch { Width = 160 };
-            windows.Add(new Window { Content = search, Width = 300, Height = 100 }).Show();
-            Dispatcher.UIThread.RunJobs();
-            var text = view.GetVisualDescendants().OfType<TextBox>().First(textBox => textBox.AcceptsReturn);
-            var field = search.GetVisualDescendants().OfType<TextBox>().First();
-            Assert.Equal(Look(field), Look(text));
-
-            SetPointerOver(text, true);
-            SetPointerOver(field, true);
-            Assert.Equal(Look(field), Look(text));
-
-            SetPointerOver(text, false);
-            SetPointerOver(field, false);
-            Focus(text);
-            var focusedText = Look(text);
-            Focus(field);
-            Assert.Equal(Look(field), focusedText);
-        }
+        SetPointerOver(text, false);
+        SetPointerOver(field, false);
+        Focus(text);
+        var focusedText = Look(text);
+        Focus(field);
+        Assert.Equal(Look(field), focusedText);
     }
 }

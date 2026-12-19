@@ -12,49 +12,48 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CoreRamp = CMiX.Core.Colors.Ramp;
 using CoreRampStop = CMiX.Core.Colors.RampStop;
 
-namespace CMiX.Studio.Avalonia.Editing
+namespace CMiX.Studio.Avalonia.Editing;
+
+// Keeps the ramp of the editor and the Core ramp value the same, in both directions.
+// An edit that gives equal stops writes nothing: the value drops an equal ramp, and the editor drops equal stops.
+public sealed class RampEditSync : ObservableObject, IDraggable, IDisposable
 {
-    // Keeps the ramp of the editor and the Core ramp value the same, in both directions.
-    // An edit that gives equal stops writes nothing: the value drops an equal ramp, and the editor drops equal stops.
-    public sealed class RampEditSync : ObservableObject, IDraggable, IDisposable
+    private readonly GenericValue<CoreRamp> value;
+
+    public RampEditSync(GenericValue<CoreRamp> value)
     {
-        private readonly GenericValue<CoreRamp> value;
+        this.value = value;
+        Editor = RampEdit.Default();
+        LoadEditor();
+        Editor.Changed += OnEditorChanged;
+        value.PropertyChanged += OnValueChanged;
+    }
 
-        public RampEditSync(GenericValue<CoreRamp> value)
-        {
-            this.value = value;
-            Editor = RampEdit.Default();
+    public RampEdit Editor { get; }
+
+    public ICommand ResetCommand => value.ResetCommand;
+
+    // A drag of a handle is one undo step and one send, as a drag of a number.
+    public IValueDrag BeginDrag() => value.BeginDrag();
+
+    private void OnEditorChanged(object? sender, EventArgs e) =>
+        value.Value = new CoreRamp(Editor.Stops.Select(stop => new CoreRampStop(stop.Position, stop.Color)).ToList());
+
+    private void OnValueChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName == nameof(GenericValue<CoreRamp>.Value))
             LoadEditor();
-            Editor.Changed += OnEditorChanged;
-            value.PropertyChanged += OnValueChanged;
-        }
+    }
 
-        public RampEdit Editor { get; }
+    private void LoadEditor()
+    {
+        if (value.Value is not null)
+            Editor.Load(value.Value.Stops.Select(stop => new RampStop(stop.Position, stop.Color)).ToList());
+    }
 
-        public ICommand ResetCommand => value.ResetCommand;
-
-        // A drag of a handle is one undo step and one send, as a drag of a number.
-        public IValueDrag BeginDrag() => value.BeginDrag();
-
-        private void OnEditorChanged(object? sender, EventArgs e) =>
-            value.Value = new CoreRamp(Editor.Stops.Select(stop => new CoreRampStop(stop.Position, stop.Color)).ToList());
-
-        private void OnValueChanged(object? sender, PropertyChangedEventArgs e)
-        {
-            if (e.PropertyName == nameof(GenericValue<CoreRamp>.Value))
-                LoadEditor();
-        }
-
-        private void LoadEditor()
-        {
-            if (value.Value is not null)
-                Editor.Load(value.Value.Stops.Select(stop => new RampStop(stop.Position, stop.Color)).ToList());
-        }
-
-        public void Dispose()
-        {
-            Editor.Changed -= OnEditorChanged;
-            value.PropertyChanged -= OnValueChanged;
-        }
+    public void Dispose()
+    {
+        Editor.Changed -= OnEditorChanged;
+        value.PropertyChanged -= OnValueChanged;
     }
 }

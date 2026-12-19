@@ -3,46 +3,45 @@
 
 using CMiX.Core.BaseControls;
 
-namespace CMiX.Core.Assets
+namespace CMiX.Core.Assets;
+
+public class AssetManager : ControlBase
 {
-    public class AssetManager : ControlBase
+    public AssetManager(AssetRepository assetRepository)
     {
-        public AssetManager(AssetRepository assetRepository)
+        AssetRepository = assetRepository;
+    }
+
+    public AssetRepository AssetRepository { get; set; }
+
+    public List<string> CollectAssetFilePaths(IEnumerable<string> paths)
+    {
+        var result = new List<string>();
+        foreach (var path in paths)
         {
-            AssetRepository = assetRepository;
+            if (File.Exists(path))
+                result.Add(path);
+            else if (Directory.Exists(path))
+                result.AddRange(EnumerateAssetFilePaths(new DirectoryInfo(path)));
         }
+        return result;
+    }
 
-        public AssetRepository AssetRepository { get; set; }
+    public List<string> EnumerateAssetFilePaths(DirectoryInfo directoryInfo)
+    {
+        var paths = new List<string>();
+        foreach (var file in directoryInfo.EnumerateFiles("*", SearchOption.AllDirectories))
+            paths.Add(file.FullName);
+        return paths;
+    }
 
-        public List<string> CollectAssetFilePaths(IEnumerable<string> paths)
-        {
-            var result = new List<string>();
-            foreach (var path in paths)
-            {
-                if (File.Exists(path))
-                    result.Add(path);
-                else if (Directory.Exists(path))
-                    result.AddRange(EnumerateAssetFilePaths(new DirectoryInfo(path)));
-            }
-            return result;
-        }
+    public void CreateAssetFromPath(string path)
+    {
+        if (!File.Exists(path))
+            return;
+        if (!AssetTypes.TryResolve(path, out var kind))
+            return;
 
-        public List<string> EnumerateAssetFilePaths(DirectoryInfo directoryInfo)
-        {
-            var paths = new List<string>();
-            foreach (var file in directoryInfo.EnumerateFiles("*", SearchOption.AllDirectories))
-                paths.Add(file.FullName);
-            return paths;
-        }
-
-        public void CreateAssetFromPath(string path)
-        {
-            if (!File.Exists(path))
-                return;
-            if (!AssetTypes.TryResolve(path, out var kind))
-                return;
-
-            AssetRepository.Add(new FileAsset(path, kind));
-        }
+        AssetRepository.Add(new FileAsset(path, kind));
     }
 }

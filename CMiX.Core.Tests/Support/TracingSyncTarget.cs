@@ -5,33 +5,32 @@ using CMiX.Core.Compositing;
 using CMiX.Core.Networking;
 using CMiX.Core.Networking.Messages;
 
-namespace CMiX.Core.Tests.Support
+namespace CMiX.Core.Tests.Support;
+
+// Writes each call into a SyncTrace, then records it as RecordingSyncTarget does.
+public sealed class TracingSyncTarget : ISyncTarget
 {
-    // Writes each call into a SyncTrace, then records it as RecordingSyncTarget does.
-    public sealed class TracingSyncTarget : ISyncTarget
+    private readonly SyncTrace _trace;
+
+    public TracingSyncTarget(SyncTrace trace) => _trace = trace;
+
+    public RecordingSyncTarget Inner { get; } = new();
+
+    public ProjectModel Capture()
     {
-        private readonly SyncTrace _trace;
+        _trace.Add("target Capture");
+        return Inner.Capture();
+    }
 
-        public TracingSyncTarget(SyncTrace trace) => _trace = trace;
+    public void ApplySnapshot(ProjectModel model)
+    {
+        _trace.Add("target ApplySnapshot");
+        Inner.ApplySnapshot(model);
+    }
 
-        public RecordingSyncTarget Inner { get; } = new();
-
-        public ProjectModel Capture()
-        {
-            _trace.Add("target Capture");
-            return Inner.Capture();
-        }
-
-        public void ApplySnapshot(ProjectModel model)
-        {
-            _trace.Add("target ApplySnapshot");
-            Inner.ApplySnapshot(model);
-        }
-
-        public void Apply(IMessage message)
-        {
-            _trace.Add($"target Apply {message.GetType().Name}");
-            Inner.Apply(message);
-        }
+    public void Apply(IMessage message)
+    {
+        _trace.Add($"target Apply {message.GetType().Name}");
+        Inner.Apply(message);
     }
 }

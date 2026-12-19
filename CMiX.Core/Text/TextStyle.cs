@@ -1,13 +1,12 @@
 ﻿// SPDX-FileCopyrightText: 2017-2026 CloneProduction Shanghai Company Limited and CMiX contributors
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
-namespace CMiX.Core.Text
+namespace CMiX.Core.Text;
+
+public enum TextStyle
 {
-    public enum TextStyle
-    {
-        Normal,
-        Bold,
-        Italic,
-        BoldItalic
-    }
+    Normal,
+    Bold,
+    Italic,
+    BoldItalic
 }

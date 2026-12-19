@@ -17,191 +17,190 @@ using Microsoft.Extensions.DependencyInjection;
 using VL.Serialization.MessagePack;
 using Xunit;
 
-namespace CMiX.Core.Tests.Networking
+namespace CMiX.Core.Tests.Networking;
+
+public class ProjectSyncTargetTests
 {
-    public class ProjectSyncTargetTests
+    // The target builds the project, and the project activates every pending control. So the target comes first.
+    private static (IServiceProvider provider, ISyncTarget target) NewGraph()
     {
-        // The target builds the project, and the project activates every pending control. So the target comes first.
-        private static (IServiceProvider provider, ISyncTarget target) NewGraph()
+        var provider = TestServiceProviderFactory.Create();
+        return (provider, provider.GetRequiredService<ISyncTarget>());
+    }
+
+    private static MessageValueChanged ValueMessage(Guid id, float value) =>
+        new(id, new GenericValueModel<float>(value));
+
+    [Fact]
+    public void Apply_OfAValueMessage_ReachesTheValueWithThatIdOnly()
+    {
+        var (provider, target) = NewGraph();
+        var first = provider.GetRequiredService<GenericValue<float>>();
+        var second = provider.GetRequiredService<GenericValue<float>>();
+        provider.GetRequiredService<ControlRegistry>().ActivateAll();
+
+        target.Apply(ValueMessage(first.ID, 3f));
+
+        Assert.Equal(3f, first.Value);
+        Assert.Equal(0f, second.Value);
+    }
+
+    [Fact]
+    public void Apply_OfAMessageForAnIdSetAfterActivation_ReachesTheControl()
+    {
+        var (provider, target) = NewGraph();
+        var value = provider.GetRequiredService<GenericValue<float>>();
+        provider.GetRequiredService<ControlRegistry>().ActivateAll();
+        value.ID = Guid.NewGuid();
+
+        target.Apply(ValueMessage(value.ID, 3f));
+
+        Assert.Equal(3f, value.Value);
+    }
+
+    [Fact]
+    public void Apply_OfAMessageForAnInactiveControl_ChangesNothing()
+    {
+        var (provider, target) = NewGraph();
+        var value = provider.GetRequiredService<GenericValue<float>>();
+
+        target.Apply(ValueMessage(value.ID, 3f));
+
+        Assert.Equal(0f, value.Value);
+    }
+
+    [Fact]
+    public void Apply_OfAListMessage_ReachesTheManagerByItsManagerDataId()
+    {
+        var (provider, target) = NewGraph();
+        var manager = provider.GetRequiredService<PrefabManager>();
+        manager.Activate();
+        var id = new Guid("7d1f6c2e-3b4a-4c5d-9e8f-0a1b2c3d4e5f");
+        manager.ManagerData.ID = id;
+        var source = TestServiceProviderFactory.Create().GetRequiredService<Project>();
+        source.CompositionManager.AddItem(typeof(Composition));
+        var model = (CompositionModel)source.CompositionManager.ManagerData.Items[0].ToModel();
+
+        target.Apply(new MessageAddItem(id, model, 0));
+
+        var item = Assert.Single(manager.ManagerData.Items);
+        Assert.Equal(model.ID, item.ID);
+    }
+
+    [Fact]
+    public void Apply_OfATransaction_AppliesThePartsInOrder()
+    {
+        var (provider, target) = NewGraph();
+        var first = provider.GetRequiredService<GenericValue<float>>();
+        var second = provider.GetRequiredService<GenericValue<float>>();
+        provider.GetRequiredService<ControlRegistry>().ActivateAll();
+        var applied = new List<float>();
+        first.PropertyChanged += (_, e) => Record(first, e.PropertyName);
+        second.PropertyChanged += (_, e) => Record(second, e.PropertyName);
+
+        void Record(GenericValue<float> value, string? property)
         {
-            var provider = TestServiceProviderFactory.Create();
-            return (provider, provider.GetRequiredService<ISyncTarget>());
+            if (property == nameof(value.Value))
+                applied.Add(value.Value);
         }
 
-        private static MessageValueChanged ValueMessage(Guid id, float value) =>
-            new(id, new GenericValueModel<float>(value));
+        target.Apply(new MessageTransaction(ManagerIDs.Project,
+            [ValueMessage(first.ID, 3f), ValueMessage(second.ID, 4f), ValueMessage(first.ID, 5f)]));
 
-        [Fact]
-        public void Apply_OfAValueMessage_ReachesTheValueWithThatIdOnly()
-        {
-            var (provider, target) = NewGraph();
-            var first = provider.GetRequiredService<GenericValue<float>>();
-            var second = provider.GetRequiredService<GenericValue<float>>();
-            provider.GetRequiredService<ControlRegistry>().ActivateAll();
+        Assert.Equal(new[] { 3f, 4f, 5f }, applied);
+    }
 
-            target.Apply(ValueMessage(first.ID, 3f));
+    [Fact]
+    public void Apply_OfATransactionWithAPartThatThrows_AppliesTheOthersAndThrows()
+    {
+        var (provider, target) = NewGraph();
+        var first = provider.GetRequiredService<GenericValue<float>>();
+        var second = provider.GetRequiredService<GenericValue<float>>();
+        var third = provider.GetRequiredService<GenericValue<float>>();
+        provider.GetRequiredService<ControlRegistry>().ActivateAll();
+        first.PropertyChanged += (_, _) => throw new InvalidOperationException("first");
+        second.PropertyChanged += (_, _) => throw new InvalidOperationException("second");
 
-            Assert.Equal(3f, first.Value);
-            Assert.Equal(0f, second.Value);
-        }
+        var error = Assert.Throws<InvalidOperationException>(() => target.Apply(new MessageTransaction(ManagerIDs.Project,
+            [ValueMessage(first.ID, 3f), ValueMessage(second.ID, 4f), ValueMessage(third.ID, 5f)])));
 
-        [Fact]
-        public void Apply_OfAMessageForAnIdSetAfterActivation_ReachesTheControl()
-        {
-            var (provider, target) = NewGraph();
-            var value = provider.GetRequiredService<GenericValue<float>>();
-            provider.GetRequiredService<ControlRegistry>().ActivateAll();
-            value.ID = Guid.NewGuid();
+        Assert.Equal("first", error.Message);
+        Assert.Equal(5f, third.Value);
+    }
 
-            target.Apply(ValueMessage(value.ID, 3f));
+    [Fact]
+    public void Apply_OfAMessageForAnUnknownId_DoesNothing()
+    {
+        var (provider, target) = NewGraph();
+        var value = provider.GetRequiredService<GenericValue<float>>();
+        provider.GetRequiredService<ControlRegistry>().ActivateAll();
 
-            Assert.Equal(3f, value.Value);
-        }
+        target.Apply(ValueMessage(Guid.NewGuid(), 3f));
 
-        [Fact]
-        public void Apply_OfAMessageForAnInactiveControl_ChangesNothing()
-        {
-            var (provider, target) = NewGraph();
-            var value = provider.GetRequiredService<GenericValue<float>>();
+        Assert.Equal(0f, value.Value);
+    }
 
-            target.Apply(ValueMessage(value.ID, 3f));
+    [Fact]
+    public void Apply_OfAModulatorAssignmentOverTheWire_SetsTheModulatorAndTheOutputOnThePeer()
+    {
+        var studio = TestServiceProviderFactory.Create();
+        var studioScale = (ScaleModifier)studio.GetRequiredService<ControlFactory>().Create(typeof(ScaleModifier));
+        studio.GetRequiredService<ControlRegistry>().ActivateAll();
+        studioScale.ModulatorManager.AddItem(typeof(RandomModulator));
+        var modulator = (IModulator)studioScale.ModulatorManager.SelectedItem;
 
-            Assert.Equal(0f, value.Value);
-        }
+        var (engine, target) = NewGraph();
+        var engineScale = (ScaleModifier)engine.GetRequiredService<ControlFactory>().Create(studioScale.ToModel());
+        engine.GetRequiredService<ControlRegistry>().ActivateAll();
 
-        [Fact]
-        public void Apply_OfAListMessage_ReachesTheManagerByItsManagerDataId()
-        {
-            var (provider, target) = NewGraph();
-            var manager = provider.GetRequiredService<PrefabManager>();
-            manager.Activate();
-            var id = new Guid("7d1f6c2e-3b4a-4c5d-9e8f-0a1b2c3d4e5f");
-            manager.ManagerData.ID = id;
-            var source = TestServiceProviderFactory.Create().GetRequiredService<Project>();
-            source.CompositionManager.AddItem(typeof(Composition));
-            var model = (CompositionModel)source.CompositionManager.ManagerData.Items[0].ToModel();
+        var sender = new RecordingMessageSender();
+        studio.GetRequiredService<ControlMessenger>().Register(sender);
+        studioScale.Uniform.SetModulatorCommand.Execute(new ModulatorOutputSelection(modulator, modulator.Outputs[0]));
+        var envelope = MessageEnvelope.Of("studio", Assert.Single(sender.Outgoing));
+        var read = MessagePackSerialization.Deserialize<MessageEnvelope>(
+            new ReadOnlyMemory<byte>(MessagePackSerialization.Serialize(envelope)));
 
-            target.Apply(new MessageAddItem(id, model, 0));
+        target.Apply(read.Payload);
 
-            var item = Assert.Single(manager.ManagerData.Items);
-            Assert.Equal(model.ID, item.ID);
-        }
+        Assert.Equal(modulator.ID, engineScale.Uniform.ModulatorID);
+        Assert.Equal("Value", engineScale.Uniform.BoundOutputName);
+    }
 
-        [Fact]
-        public void Apply_OfATransaction_AppliesThePartsInOrder()
-        {
-            var (provider, target) = NewGraph();
-            var first = provider.GetRequiredService<GenericValue<float>>();
-            var second = provider.GetRequiredService<GenericValue<float>>();
-            provider.GetRequiredService<ControlRegistry>().ActivateAll();
-            var applied = new List<float>();
-            first.PropertyChanged += (_, e) => Record(first, e.PropertyName);
-            second.PropertyChanged += (_, e) => Record(second, e.PropertyName);
+    [Fact]
+    public void Apply_OfARemoveOfABoundModulator_RecordsNoStep()
+    {
+        var (provider, target) = NewGraph();
+        var blur = (Blur)provider.GetRequiredService<ControlFactory>().Create(typeof(Blur));
+        provider.GetRequiredService<ControlRegistry>().ActivateAll();
+        blur.ModulatorManager.AddItem(typeof(LFOModulator));
+        var modulator = (IModulator)blur.ModulatorManager.SelectedItem;
+        var value = blur.Modulators.Floats[0];
+        value.ModulatorID = modulator.ID;
+        var undo = provider.GetRequiredService<UndoManager>();
+        undo.Clear();
 
-            void Record(GenericValue<float> value, string? property)
-            {
-                if (property == nameof(value.Value))
-                    applied.Add(value.Value);
-            }
+        target.Apply(new MessageRemoveItem(blur.ModulatorManager.ManagerData.ID, modulator.ID, -1));
 
-            target.Apply(new MessageTransaction(ManagerIDs.Project,
-                [ValueMessage(first.ID, 3f), ValueMessage(second.ID, 4f), ValueMessage(first.ID, 5f)]));
+        Assert.Empty(blur.ModulatorManager.ManagerData.Items);
+        Assert.Null(value.ModulatorID);
+        Assert.Equal(0, undo.StepCount);
+    }
 
-            Assert.Equal(new[] { 3f, 4f, 5f }, applied);
-        }
+    [Fact]
+    public void Apply_OfAValueMessage_SendsNothingAndRecordsNoStep()
+    {
+        var (provider, target) = NewGraph();
+        var value = provider.GetRequiredService<GenericValue<float>>();
+        provider.GetRequiredService<ControlRegistry>().ActivateAll();
+        var sender = new RecordingMessageSender();
+        provider.GetRequiredService<ControlMessenger>().Register(sender);
+        var undo = provider.GetRequiredService<UndoManager>();
+        var steps = undo.StepCount;
 
-        [Fact]
-        public void Apply_OfATransactionWithAPartThatThrows_AppliesTheOthersAndThrows()
-        {
-            var (provider, target) = NewGraph();
-            var first = provider.GetRequiredService<GenericValue<float>>();
-            var second = provider.GetRequiredService<GenericValue<float>>();
-            var third = provider.GetRequiredService<GenericValue<float>>();
-            provider.GetRequiredService<ControlRegistry>().ActivateAll();
-            first.PropertyChanged += (_, _) => throw new InvalidOperationException("first");
-            second.PropertyChanged += (_, _) => throw new InvalidOperationException("second");
+        target.Apply(ValueMessage(value.ID, 3f));
 
-            var error = Assert.Throws<InvalidOperationException>(() => target.Apply(new MessageTransaction(ManagerIDs.Project,
-                [ValueMessage(first.ID, 3f), ValueMessage(second.ID, 4f), ValueMessage(third.ID, 5f)])));
-
-            Assert.Equal("first", error.Message);
-            Assert.Equal(5f, third.Value);
-        }
-
-        [Fact]
-        public void Apply_OfAMessageForAnUnknownId_DoesNothing()
-        {
-            var (provider, target) = NewGraph();
-            var value = provider.GetRequiredService<GenericValue<float>>();
-            provider.GetRequiredService<ControlRegistry>().ActivateAll();
-
-            target.Apply(ValueMessage(Guid.NewGuid(), 3f));
-
-            Assert.Equal(0f, value.Value);
-        }
-
-        [Fact]
-        public void Apply_OfAModulatorAssignmentOverTheWire_SetsTheModulatorAndTheOutputOnThePeer()
-        {
-            var studio = TestServiceProviderFactory.Create();
-            var studioScale = (ScaleModifier)studio.GetRequiredService<ControlFactory>().Create(typeof(ScaleModifier));
-            studio.GetRequiredService<ControlRegistry>().ActivateAll();
-            studioScale.ModulatorManager.AddItem(typeof(RandomModulator));
-            var modulator = (IModulator)studioScale.ModulatorManager.SelectedItem;
-
-            var (engine, target) = NewGraph();
-            var engineScale = (ScaleModifier)engine.GetRequiredService<ControlFactory>().Create(studioScale.ToModel());
-            engine.GetRequiredService<ControlRegistry>().ActivateAll();
-
-            var sender = new RecordingMessageSender();
-            studio.GetRequiredService<ControlMessenger>().Register(sender);
-            studioScale.Uniform.SetModulatorCommand.Execute(new ModulatorOutputSelection(modulator, modulator.Outputs[0]));
-            var envelope = MessageEnvelope.Of("studio", Assert.Single(sender.Outgoing));
-            var read = MessagePackSerialization.Deserialize<MessageEnvelope>(
-                new ReadOnlyMemory<byte>(MessagePackSerialization.Serialize(envelope)));
-
-            target.Apply(read.Payload);
-
-            Assert.Equal(modulator.ID, engineScale.Uniform.ModulatorID);
-            Assert.Equal("Value", engineScale.Uniform.BoundOutputName);
-        }
-
-        [Fact]
-        public void Apply_OfARemoveOfABoundModulator_RecordsNoStep()
-        {
-            var (provider, target) = NewGraph();
-            var blur = (Blur)provider.GetRequiredService<ControlFactory>().Create(typeof(Blur));
-            provider.GetRequiredService<ControlRegistry>().ActivateAll();
-            blur.ModulatorManager.AddItem(typeof(LFOModulator));
-            var modulator = (IModulator)blur.ModulatorManager.SelectedItem;
-            var value = blur.Modulators.Floats[0];
-            value.ModulatorID = modulator.ID;
-            var undo = provider.GetRequiredService<UndoManager>();
-            undo.Clear();
-
-            target.Apply(new MessageRemoveItem(blur.ModulatorManager.ManagerData.ID, modulator.ID, -1));
-
-            Assert.Empty(blur.ModulatorManager.ManagerData.Items);
-            Assert.Null(value.ModulatorID);
-            Assert.Equal(0, undo.StepCount);
-        }
-
-        [Fact]
-        public void Apply_OfAValueMessage_SendsNothingAndRecordsNoStep()
-        {
-            var (provider, target) = NewGraph();
-            var value = provider.GetRequiredService<GenericValue<float>>();
-            provider.GetRequiredService<ControlRegistry>().ActivateAll();
-            var sender = new RecordingMessageSender();
-            provider.GetRequiredService<ControlMessenger>().Register(sender);
-            var undo = provider.GetRequiredService<UndoManager>();
-            var steps = undo.StepCount;
-
-            target.Apply(ValueMessage(value.ID, 3f));
-
-            Assert.Equal(3f, value.Value);
-            Assert.Empty(sender.Sent);
-            Assert.Equal(steps, undo.StepCount);
-        }
+        Assert.Equal(3f, value.Value);
+        Assert.Empty(sender.Sent);
+        Assert.Equal(steps, undo.StepCount);
     }
 }

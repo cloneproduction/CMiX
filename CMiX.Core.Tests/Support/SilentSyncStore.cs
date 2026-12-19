@@ -3,35 +3,34 @@
 
 using CMiX.Core.Networking.Store;
 
-namespace CMiX.Core.Tests.Support
+namespace CMiX.Core.Tests.Support;
+
+// A store that raises no connection event. The test sets the connection, or an error of the connect.
+public sealed class SilentSyncStore : ForwardingSyncStore
 {
-    // A store that raises no connection event. The test sets the connection, or an error of the connect.
-    public sealed class SilentSyncStore : ForwardingSyncStore
+    private int _connectCalls;
+    private volatile bool _connected;
+
+    public SilentSyncStore(ISyncStore inner) : base(inner)
     {
-        private int _connectCalls;
-        private volatile bool _connected;
+    }
 
-        public SilentSyncStore(ISyncStore inner) : base(inner)
-        {
-        }
+    public int ConnectCalls => Volatile.Read(ref _connectCalls);
 
-        public int ConnectCalls => Volatile.Read(ref _connectCalls);
+    public Exception ConnectError { get; set; }
 
-        public Exception ConnectError { get; set; }
+    public override bool IsConnected => _connected;
+    public override string LastError => string.Empty;
+    public override event Action<ISyncStore, bool> ConnectionChanged { add { } remove { } }
 
-        public override bool IsConnected => _connected;
-        public override string LastError => string.Empty;
-        public override event Action<ISyncStore, bool> ConnectionChanged { add { } remove { } }
+    public void SetConnected() => _connected = true;
 
-        public void SetConnected() => _connected = true;
+    public override Task ConnectAsync(CancellationToken ct)
+    {
+        Interlocked.Increment(ref _connectCalls);
+        if (ConnectError is not null)
+            throw ConnectError;
 
-        public override Task ConnectAsync(CancellationToken ct)
-        {
-            Interlocked.Increment(ref _connectCalls);
-            if (ConnectError is not null)
-                throw ConnectError;
-
-            return Task.CompletedTask;
-        }
+        return Task.CompletedTask;
     }
 }

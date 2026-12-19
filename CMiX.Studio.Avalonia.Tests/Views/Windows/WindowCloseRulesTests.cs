@@ -10,77 +10,76 @@ using CMiX.Studio.Avalonia.Views.Windows;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 
-namespace CMiX.Studio.Avalonia.Tests.Views.Windows
+namespace CMiX.Studio.Avalonia.Tests.Views.Windows;
+
+// The main window closes at once without changes. With changes it closes only after the user discards them.
+public class WindowCloseRulesTests
 {
-    // The main window closes at once without changes. With changes it closes only after the user discards them.
-    public class WindowCloseRulesTests
+    private sealed record Scene(IServiceProvider Provider, WindowCloseRules Rules, FakeUnsavedChangesPrompt Prompt);
+
+    private static Scene CreateSaved()
     {
-        private sealed record Scene(IServiceProvider Provider, WindowCloseRules Rules, FakeUnsavedChangesPrompt Prompt);
+        var provider = TestServiceProviderFactory.Create();
+        provider.GetRequiredService<UnsavedChanges>().MarkSaved();
+        return new Scene(provider, provider.GetRequiredService<WindowCloseRules>(), provider.GetRequiredService<FakeUnsavedChangesPrompt>());
+    }
 
-        private static Scene CreateSaved()
-        {
-            var provider = TestServiceProviderFactory.Create();
-            provider.GetRequiredService<UnsavedChanges>().MarkSaved();
-            return new Scene(provider, provider.GetRequiredService<WindowCloseRules>(), provider.GetRequiredService<FakeUnsavedChangesPrompt>());
-        }
+    private static Scene CreateWithChanges()
+    {
+        var scene = CreateSaved();
+        scene.Provider.GetRequiredService<Project>().CompositionManager.AddItem(typeof(Composition));
+        return scene;
+    }
 
-        private static Scene CreateWithChanges()
-        {
-            var scene = CreateSaved();
-            scene.Provider.GetRequiredService<Project>().CompositionManager.AddItem(typeof(Composition));
-            return scene;
-        }
+    [AvaloniaFact]
+    public void ClosesNow_WithoutChanges_IsTrue()
+    {
+        var scene = CreateSaved();
 
-        [AvaloniaFact]
-        public void ClosesNow_WithoutChanges_IsTrue()
-        {
-            var scene = CreateSaved();
+        Assert.True(scene.Rules.ClosesNow());
+    }
 
-            Assert.True(scene.Rules.ClosesNow());
-        }
+    [AvaloniaFact]
+    public void ClosesNow_WithChanges_IsFalse()
+    {
+        var scene = CreateWithChanges();
 
-        [AvaloniaFact]
-        public void ClosesNow_WithChanges_IsFalse()
-        {
-            var scene = CreateWithChanges();
+        Assert.False(scene.Rules.ClosesNow());
+    }
 
-            Assert.False(scene.Rules.ClosesNow());
-        }
+    [AvaloniaFact]
+    public async Task AskToClose_DontSave_ClosesAndThenClosesNowWithoutAskingAgain()
+    {
+        var scene = CreateWithChanges();
+        scene.Prompt.Answer = UnsavedChangesChoice.DontSave;
 
-        [AvaloniaFact]
-        public async Task AskToClose_DontSave_ClosesAndThenClosesNowWithoutAskingAgain()
-        {
-            var scene = CreateWithChanges();
-            scene.Prompt.Answer = UnsavedChangesChoice.DontSave;
+        Assert.True(await scene.Rules.AskToCloseAsync());
+        Assert.True(scene.Rules.ClosesNow());
+        Assert.Equal(1, scene.Prompt.TimesAsked);
+    }
 
-            Assert.True(await scene.Rules.AskToCloseAsync());
-            Assert.True(scene.Rules.ClosesNow());
-            Assert.Equal(1, scene.Prompt.TimesAsked);
-        }
+    [AvaloniaFact]
+    public async Task AskToClose_Cancel_KeepsTheWindowOpen()
+    {
+        var scene = CreateWithChanges();
+        scene.Prompt.Answer = UnsavedChangesChoice.Cancel;
 
-        [AvaloniaFact]
-        public async Task AskToClose_Cancel_KeepsTheWindowOpen()
-        {
-            var scene = CreateWithChanges();
-            scene.Prompt.Answer = UnsavedChangesChoice.Cancel;
+        Assert.False(await scene.Rules.AskToCloseAsync());
+        Assert.False(scene.Rules.ClosesNow());
+    }
 
-            Assert.False(await scene.Rules.AskToCloseAsync());
-            Assert.False(scene.Rules.ClosesNow());
-        }
+    [AvaloniaFact]
+    public async Task AskToClose_WhileThePromptIsOpen_DoesNotAskAgain()
+    {
+        var scene = CreateWithChanges();
+        scene.Prompt.HeldAnswer = new TaskCompletionSource<UnsavedChangesChoice>();
+        var first = scene.Rules.AskToCloseAsync();
 
-        [AvaloniaFact]
-        public async Task AskToClose_WhileThePromptIsOpen_DoesNotAskAgain()
-        {
-            var scene = CreateWithChanges();
-            scene.Prompt.HeldAnswer = new TaskCompletionSource<UnsavedChangesChoice>();
-            var first = scene.Rules.AskToCloseAsync();
+        Assert.False(scene.Rules.ClosesNow());
+        Assert.False(await scene.Rules.AskToCloseAsync());
 
-            Assert.False(scene.Rules.ClosesNow());
-            Assert.False(await scene.Rules.AskToCloseAsync());
-
-            scene.Prompt.HeldAnswer.SetResult(UnsavedChangesChoice.Cancel);
-            Assert.False(await first);
-            Assert.Equal(1, scene.Prompt.TimesAsked);
-        }
+        scene.Prompt.HeldAnswer.SetResult(UnsavedChangesChoice.Cancel);
+        Assert.False(await first);
+        Assert.Equal(1, scene.Prompt.TimesAsked);
     }
 }

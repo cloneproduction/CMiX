@@ -4,25 +4,24 @@
 using CMiX.Core.Networking.Messages;
 using CommunityToolkit.Mvvm.ComponentModel;
 
-namespace CMiX.Core
+namespace CMiX.Core;
+
+public abstract class ReceivableControl : ObservableObject
 {
-    public abstract class ReceivableControl : ObservableObject
+    public bool IsActive { get; private set; }
+
+    public void Activate() => IsActive = true;
+
+    // Applies a message that carries the id of this control. The sync target calls it.
+    public virtual void Receive(IMessage message) { }
+
+    // Called by ControlFactory after a default model loads. Most controls have no default.
+    public virtual void SetDefaults() { }
+
+    protected void SetId(ref Guid field, Guid value, ControlRegistry registry)
     {
-        public bool IsActive { get; private set; }
-
-        public void Activate() => IsActive = true;
-
-        // Applies a message that carries the id of this control. The sync target calls it.
-        public virtual void Receive(IMessage message) { }
-
-        // Called by ControlFactory after a default model loads. Most controls have no default.
-        public virtual void SetDefaults() { }
-
-        protected void SetId(ref Guid field, Guid value, ControlRegistry registry)
-        {
-            var old = field;
-            field = value;
-            registry.Rekey(this, old, value);
-        }
+        var old = field;
+        field = value;
+        registry.Rekey(this, old, value);
     }
 }

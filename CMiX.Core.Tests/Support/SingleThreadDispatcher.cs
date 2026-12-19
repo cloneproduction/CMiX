@@ -3,30 +3,29 @@
 
 using System.Collections.Concurrent;
 
-namespace CMiX.Core.Tests.Support
+namespace CMiX.Core.Tests.Support;
+
+// Runs dispatched actions on one dedicated thread, like a UI thread.
+public sealed class SingleThreadDispatcher : IDisposable
 {
-    // Runs dispatched actions on one dedicated thread, like a UI thread.
-    public sealed class SingleThreadDispatcher : IDisposable
+    private readonly BlockingCollection<Action> _queue = [];
+    private readonly Thread _thread;
+
+    public SingleThreadDispatcher()
     {
-        private readonly BlockingCollection<Action> _queue = [];
-        private readonly Thread _thread;
-
-        public SingleThreadDispatcher()
-        {
-            _thread = new Thread(Run) { IsBackground = true };
-            _thread.Start();
-        }
-
-        public int ThreadId => _thread.ManagedThreadId;
-
-        public void Post(Action action) => _queue.Add(action);
-
-        private void Run()
-        {
-            foreach (var action in _queue.GetConsumingEnumerable())
-                action();
-        }
-
-        public void Dispose() => _queue.CompleteAdding();
+        _thread = new Thread(Run) { IsBackground = true };
+        _thread.Start();
     }
+
+    public int ThreadId => _thread.ManagedThreadId;
+
+    public void Post(Action action) => _queue.Add(action);
+
+    private void Run()
+    {
+        foreach (var action in _queue.GetConsumingEnumerable())
+            action();
+    }
+
+    public void Dispose() => _queue.CompleteAdding();
 }

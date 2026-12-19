@@ -5,18 +5,17 @@ using CMiX.Core.BaseControls;
 using CMiX.Core.Presets;
 using CMiX.Shaders;
 
-namespace CMiX.Core.Texturing.Filters
+namespace CMiX.Core.Texturing.Filters;
+
+// The factory presets of ToneMappingChannel.
+public static class ToneMappingChannelPresets
 {
-    // The factory presets of ToneMappingChannel.
-    public static class ToneMappingChannelPresets
-    {
-        public static IReadOnlyList<Preset> All() =>
-        [
-            Preset.Named("Linear", new ToneMappingChannelModel()),
-            Preset.Named("Filmic ALU", new ToneMappingChannelModel
-            {
-                Curve = new GenericValueModel<ToneMappingChannelCurve>(ToneMappingChannelCurve.FilmicAlu),
-            }),
-        ];
-    }
+    public static IReadOnlyList<Preset> All() =>
+    [
+        Preset.Named("Linear", new ToneMappingChannelModel()),
+        Preset.Named("Filmic ALU", new ToneMappingChannelModel
+        {
+            Curve = new GenericValueModel<ToneMappingChannelCurve>(ToneMappingChannelCurve.FilmicAlu),
+        }),
+    ];
 }

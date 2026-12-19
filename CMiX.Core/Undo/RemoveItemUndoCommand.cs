@@ -3,27 +3,26 @@
 
 using CMiX.Core.Prefabs.Managers;
 
-namespace CMiX.Core.Undo
+namespace CMiX.Core.Undo;
+
+// Owns the removed item while the command is on a stack, and releases it when the stack drops the command.
+public class RemoveItemUndoCommand : ItemListUndoCommand, IDisposable
 {
-    // Owns the removed item while the command is on a stack, and releases it when the stack drops the command.
-    public class RemoveItemUndoCommand : ItemListUndoCommand, IDisposable
+    private readonly IControl _item;
+    private int _index;
+
+    public RemoveItemUndoCommand(IItemList list, IControl item) : base(list)
     {
-        private readonly IControl _item;
-        private int _index;
+        _item = item;
+        list.HoldItem(item);
+    }
 
-        public RemoveItemUndoCommand(IItemList list, IControl item) : base(list)
-        {
-            _item = item;
-            list.HoldItem(item);
-        }
+    protected override void Change() => _index = List.RemoveItem(_item);
 
-        protected override void Change() => _index = List.RemoveItem(_item);
+    protected override void ChangeBack() => List.InsertItem(_item, _index);
 
-        protected override void ChangeBack() => List.InsertItem(_item, _index);
-
-        public void Dispose()
-        {
-            List.ReleaseItem(_item);
-        }
+    public void Dispose()
+    {
+        List.ReleaseItem(_item);
     }
 }

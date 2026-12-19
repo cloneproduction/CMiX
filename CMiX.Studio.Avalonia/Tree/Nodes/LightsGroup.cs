@@ -8,18 +8,17 @@ using CMiX.Core.Prefabs.Managers;
 using CMiX.Core.Rendering.Lights;
 using CMiX.Studio.Avalonia.Tree.Kinds;
 
-namespace CMiX.Studio.Avalonia.Tree.Nodes
+namespace CMiX.Studio.Avalonia.Tree.Nodes;
+
+public sealed class LightsGroup : LayerGroup
 {
-    public sealed class LightsGroup : LayerGroup
-    {
-        public const string Title = "Lights";
-        private static readonly Type[] addable = [typeof(LightEntity)];
+    public const string Title = "Lights";
+    private static readonly Type[] addable = [typeof(LightEntity)];
 
-        public LightsGroup(Layer layer, PrefabManager manager) : base(layer, manager) { }
+    public LightsGroup(Layer layer, PrefabManager manager) : base(layer, manager) { }
 
-        public override string Header => Title;
-        public override string IconKey => TreeIcons.LightKey;
-        public override TreeCategory Category => TreeCategory.Light;
-        public override IReadOnlyList<Type> AddableTypes => addable;
-    }
+    public override string Header => Title;
+    public override string IconKey => TreeIcons.LightKey;
+    public override TreeCategory Category => TreeCategory.Light;
+    public override IReadOnlyList<Type> AddableTypes => addable;
 }

@@ -6,48 +6,47 @@ using Avalonia.Controls;
 using Avalonia.Interactivity;
 using CMiX.UI.Controls.Parts;
 
-namespace CMiX.UI.Controls.Texts
+namespace CMiX.UI.Controls.Texts;
+
+public partial class TextBoxIP : UserControlCaptioned
 {
-    public partial class TextBoxIP : UserControlCaptioned
+    public TextBoxIP()
     {
-        public TextBoxIP()
-        {
-            InitializeComponent();
-        }
+        InitializeComponent();
+    }
 
-        public static readonly StyledProperty<string> IPAddressProperty =
-            AvaloniaProperty.Register<TextBoxIP, string>(nameof(IPAddress));
-        public string IPAddress
-        {
-            get => GetValue(IPAddressProperty);
-            set => SetValue(IPAddressProperty, value);
-        }
+    public static readonly StyledProperty<string> IPAddressProperty =
+        AvaloniaProperty.Register<TextBoxIP, string>(nameof(IPAddress));
+    public string IPAddress
+    {
+        get => GetValue(IPAddressProperty);
+        set => SetValue(IPAddressProperty, value);
+    }
 
-        static TextBoxIP()
-        {
-            IPAddressProperty.Changed.AddClassHandler<TextBoxIP>(OnIPAddressChanged);
-            CaptionProperty.OverrideDefaultValue<TextBoxIP>("IP Address");
-        }
+    static TextBoxIP()
+    {
+        IPAddressProperty.Changed.AddClassHandler<TextBoxIP>(OnIPAddressChanged);
+        CaptionProperty.OverrideDefaultValue<TextBoxIP>("IP Address");
+    }
 
-        private static void OnIPAddressChanged(TextBoxIP userControl, AvaloniaPropertyChangedEventArgs args)
-        {
-            if (userControl.textBoxAddress is not null)
-                userControl.textBoxAddress.Text = args.NewValue as string;
-        }
+    private static void OnIPAddressChanged(TextBoxIP userControl, AvaloniaPropertyChangedEventArgs args)
+    {
+        if (userControl.textBoxAddress is not null)
+            userControl.textBoxAddress.Text = args.NewValue as string;
+    }
 
-        // A full address goes to IPAddress at once.
-        private void TextBoxAddress_TextChanged(object? sender, TextChangedEventArgs e)
-        {
-            var text = textBoxAddress.Text ?? string.Empty;
-            if (IpAddressRules.IsComplete(text))
-                IPAddress = text;
-        }
+    // A full address goes to IPAddress at once.
+    private void TextBoxAddress_TextChanged(object? sender, TextChangedEventArgs e)
+    {
+        var text = textBoxAddress.Text ?? string.Empty;
+        if (IpAddressRules.IsComplete(text))
+            IPAddress = text;
+    }
 
-        // An address that is not full is refused: the box shows the last full address again.
-        private void TextBoxAddress_LostFocus(object? sender, RoutedEventArgs e)
-        {
-            if (!IpAddressRules.IsComplete(textBoxAddress.Text ?? string.Empty))
-                textBoxAddress.Text = IPAddress;
-        }
+    // An address that is not full is refused: the box shows the last full address again.
+    private void TextBoxAddress_LostFocus(object? sender, RoutedEventArgs e)
+    {
+        if (!IpAddressRules.IsComplete(textBoxAddress.Text ?? string.Empty))
+            textBoxAddress.Text = IPAddress;
     }
 }

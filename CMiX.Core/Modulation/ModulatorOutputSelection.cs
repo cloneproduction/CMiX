@@ -3,7 +3,6 @@
 
 using CMiX.Core.Modulation.Modulators;
 
-namespace CMiX.Core.Modulation
-{
-    public record ModulatorOutputSelection(IModulator Modulator, IModulatorOutput Output);
-}
+namespace CMiX.Core.Modulation;
+
+public record ModulatorOutputSelection(IModulator Modulator, IModulatorOutput Output);

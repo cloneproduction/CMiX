@@ -4,13 +4,12 @@
 using CMiX.Core.BaseControls;
 using CMiX.Core.Texturing;
 
-namespace CMiX.Core.Compositing
+namespace CMiX.Core.Compositing;
+
+public record MaskSettingsModel : IControlModel
 {
-    public record MaskSettingsModel : IControlModel
-    {
-        public GenericValueModel<bool> IsMask { get; init; } = new();
-        public GenericValueModel<MaskChannel> MaskChannel { get; init; } = new();
-        public GenericValueModel<MaskMode> MaskMode { get; init; } = new();
-        public GenericValueModel<bool> Invert { get; init; } = new();
-    }
+    public GenericValueModel<bool> IsMask { get; init; } = new();
+    public GenericValueModel<MaskChannel> MaskChannel { get; init; } = new();
+    public GenericValueModel<MaskMode> MaskMode { get; init; } = new();
+    public GenericValueModel<bool> Invert { get; init; } = new();
 }

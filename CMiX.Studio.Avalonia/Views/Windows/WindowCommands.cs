@@ -6,38 +6,37 @@ using Avalonia.Controls;
 using CMiX.Studio.Avalonia.Views.Dialogs;
 using CommunityToolkit.Mvvm.Input;
 
-namespace CMiX.Studio.Avalonia.Views.Windows
+namespace CMiX.Studio.Avalonia.Views.Windows;
+
+// The commands of the buttons at the top right of the main window. Each takes the window as its parameter.
+public sealed class WindowCommands
 {
-    // The commands of the buttons at the top right of the main window. Each takes the window as its parameter.
-    public sealed class WindowCommands
+    public WindowCommands()
     {
-        public WindowCommands()
-        {
-            CloseWindowCommand = new RelayCommand(CloseMainWindow);
-            MinimizeWindowCommand = new RelayCommand<Window>(MinimizeWindow);
-            MaximizeWindowCommand = new RelayCommand<Window>(MaximizeWindow);
-        }
+        CloseWindowCommand = new RelayCommand(CloseMainWindow);
+        MinimizeWindowCommand = new RelayCommand<Window>(MinimizeWindow);
+        MaximizeWindowCommand = new RelayCommand<Window>(MaximizeWindow);
+    }
 
-        public ICommand CloseWindowCommand { get; }
-        public ICommand MinimizeWindowCommand { get; }
-        public ICommand MaximizeWindowCommand { get; }
+    public ICommand CloseWindowCommand { get; }
+    public ICommand MinimizeWindowCommand { get; }
+    public ICommand MaximizeWindowCommand { get; }
 
-        private static void CloseMainWindow() => MainWindowOwner.Find()?.Close();
+    private static void CloseMainWindow() => MainWindowOwner.Find()?.Close();
 
-        public void MaximizeWindow(Window? window)
-        {
-            if (window is null)
-                return;
+    public void MaximizeWindow(Window? window)
+    {
+        if (window is null)
+            return;
 
-            window.WindowState = window.WindowState == WindowState.Normal
-                ? WindowState.Maximized
-                : WindowState.Normal;
-        }
+        window.WindowState = window.WindowState == WindowState.Normal
+            ? WindowState.Maximized
+            : WindowState.Normal;
+    }
 
-        public void MinimizeWindow(Window? window)
-        {
-            if (window is not null)
-                window.WindowState = WindowState.Minimized;
-        }
+    public void MinimizeWindow(Window? window)
+    {
+        if (window is not null)
+            window.WindowState = WindowState.Minimized;
     }
 }

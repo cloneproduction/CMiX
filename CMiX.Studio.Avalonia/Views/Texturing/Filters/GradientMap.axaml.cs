@@ -3,13 +3,12 @@
 
 using CMiX.Studio.Avalonia.Views.Texturing;
 
-namespace CMiX.Studio.Avalonia.Views
+namespace CMiX.Studio.Avalonia.Views;
+
+public partial class GradientMap : PanelFilter
 {
-    public partial class GradientMap : PanelFilter
+    public GradientMap()
     {
-        public GradientMap()
-        {
-            InitializeComponent();
-        }
+        InitializeComponent();
     }
 }

@@ -3,14 +3,13 @@
 
 using Avalonia.Controls;
 
-namespace CMiX.Studio.Avalonia.Views.Texturing.Sources
+namespace CMiX.Studio.Avalonia.Views.Texturing.Sources;
+
+// The two colors of a texture source: ColorA and ColorB.
+public partial class EditorSourceColors : UserControl
 {
-    // The two colors of a texture source: ColorA and ColorB.
-    public partial class EditorSourceColors : UserControl
+    public EditorSourceColors()
     {
-        public EditorSourceColors()
-        {
-            InitializeComponent();
-        }
+        InitializeComponent();
     }
 }

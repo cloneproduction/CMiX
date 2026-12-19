@@ -3,10 +3,9 @@
 
 using CMiX.Shaders;
 
-namespace CMiX.Core.Texturing.Sources
+namespace CMiX.Core.Texturing.Sources;
+
+public interface ITextureSource : ITextureModifiable
 {
-    public interface ITextureSource : ITextureModifiable
-    {
-        TextureSpace TextureSpace { get; }
-    }
+    TextureSpace TextureSpace { get; }
 }

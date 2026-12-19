@@ -4,28 +4,27 @@
 using CMiX.Core.Entities;
 using CMiX.Core.Factories;
 
-namespace CMiX.Core.Modulation.Modifiers
+namespace CMiX.Core.Modulation.Modifiers;
+
+[ModifierPanel(typeof(Entity))]
+public class ScaleModifier : Modifier, ISpreadableModifier
 {
-    [ModifierPanel(typeof(Entity))]
-    public class ScaleModifier : Modifier, ISpreadableModifier
+    public ScaleModifier(PartFactory parts) : base(parts)
     {
-        public ScaleModifier(PartFactory parts) : base(parts)
-        {
-            ModifierModeSelector = parts.Make<ModifierModeSelector>();
-            Modulators.Add(ModifierModeSelector.Bindables);
-            X = parts.Modulatable<float>().Labeled(nameof(X));
-            Y = parts.Modulatable<float>().Labeled(nameof(Y));
-            Z = parts.Modulatable<float>().Labeled(nameof(Z));
-            Uniform = parts.Modulatable<float>().Labeled(nameof(Uniform));
-            Bindables = [X, Y, Z, Uniform];
-        }
-
-        public ModulatableValue<float> X { get; }
-        public ModulatableValue<float> Y { get; }
-        public ModulatableValue<float> Z { get; }
-
-        public ModulatableValue<float> Uniform { get; }
-
-        public ModifierModeSelector ModifierModeSelector { get; set; }
+        ModifierModeSelector = parts.Make<ModifierModeSelector>();
+        Modulators.Add(ModifierModeSelector.Bindables);
+        X = parts.Modulatable<float>().Labeled(nameof(X));
+        Y = parts.Modulatable<float>().Labeled(nameof(Y));
+        Z = parts.Modulatable<float>().Labeled(nameof(Z));
+        Uniform = parts.Modulatable<float>().Labeled(nameof(Uniform));
+        Bindables = [X, Y, Z, Uniform];
     }
+
+    public ModulatableValue<float> X { get; }
+    public ModulatableValue<float> Y { get; }
+    public ModulatableValue<float> Z { get; }
+
+    public ModulatableValue<float> Uniform { get; }
+
+    public ModifierModeSelector ModifierModeSelector { get; set; }
 }

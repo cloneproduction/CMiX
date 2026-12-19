@@ -8,65 +8,64 @@ using CMiX.UI.ColorMath;
 using CMiX.UI.Tests.Support;
 using Xunit;
 
-namespace CMiX.UI.Tests.Themes
+namespace CMiX.UI.Tests.Themes;
+
+// The tokens of the tree keep the values of the tree design.
+public class TreeTokensTests
 {
-    // The tokens of the tree keep the values of the tree design.
-    public class TreeTokensTests
+    private static Color BrushColor(string key) => Tokens.Get<ISolidColorBrush>(key).Color;
+
+    private static Color WhiteOverTheTreeBackground(double strength) =>
+        ColorMix.Over(Colors.White, Tokens.Get<Color>("SurfaceSide"), strength);
+
+    [AvaloniaTheory]
+    [InlineData("TreeDropOutlineThickness", 1.5)]
+    public void Size_EachKey_HasTheValueOfTheSpec(string key, double expected)
     {
-        private static Color BrushColor(string key) => Tokens.Get<ISolidColorBrush>(key).Color;
+        Assert.Equal(expected, Tokens.Get<double>(key));
+    }
 
-        private static Color WhiteOverTheTreeBackground(double strength) =>
-            ColorMix.Over(Colors.White, Tokens.Get<Color>("SurfaceSide"), strength);
+    [AvaloniaFact]
+    public void Space_EachKey_HasTheValueOfTheSpec()
+    {
+        Assert.Equal(new Thickness(Tokens.Get<double>("SpacingContent"), 0), Tokens.Get<Thickness>("IconCellMargin"));
+        Assert.Equal(new Thickness(8, 8, 0, 8), Tokens.Get<Thickness>("TreeMargin"));
+    }
 
-        [AvaloniaTheory]
-        [InlineData("TreeDropOutlineThickness", 1.5)]
-        public void Size_EachKey_HasTheValueOfTheSpec(string key, double expected)
-        {
-            Assert.Equal(expected, Tokens.Get<double>(key));
-        }
+    [AvaloniaFact]
+    public void TreeIndent_Token_IsTheChevronPartAndItsGap()
+    {
+        Assert.Equal(Tokens.Get<double>("IconSize") + Tokens.Get<double>("SpacingContent"), Tokens.Get<double>("TreeIndent"));
+    }
 
-        [AvaloniaFact]
-        public void Space_EachKey_HasTheValueOfTheSpec()
-        {
-            Assert.Equal(new Thickness(Tokens.Get<double>("SpacingContent"), 0), Tokens.Get<Thickness>("IconCellMargin"));
-            Assert.Equal(new Thickness(8, 8, 0, 8), Tokens.Get<Thickness>("TreeMargin"));
-        }
+    [AvaloniaTheory]
+    [InlineData("TreeEntryDraggedBrush", 0.16)]
+    [InlineData("TreeCardDropTargetBrush", 0.05)]
+    public void Surface_EachOpaqueKey_IsWhiteOverTheTreeBackground(string key, double strength)
+    {
+        Assert.Equal(WhiteOverTheTreeBackground(strength), BrushColor(key));
+    }
 
-        [AvaloniaFact]
-        public void TreeIndent_Token_IsTheChevronPartAndItsGap()
-        {
-            Assert.Equal(Tokens.Get<double>("IconSize") + Tokens.Get<double>("SpacingContent"), Tokens.Get<double>("TreeIndent"));
-        }
+    [AvaloniaTheory]
+    [InlineData("EntryRestBandBrush", "#0DFFFFFF")]
+    [InlineData("EntryHoverBrush", "#17FFFFFF")]
+    [InlineData("EntrySelectedBrush", "#1FFFFFFF")]
+    [InlineData("EntrySelectedHoverBrush", "#29FFFFFF")]
+    [InlineData("TreeEntryDraggedBrush", "#FF424242")]
+    [InlineData("TreeEntryDimmedBandBrush", "#05FFFFFF")]
+    [InlineData("OutlineActiveBrush", "#73FFFFFF")]
+    [InlineData("OutlineHoverBrush", "#26FFFFFF")]
+    public void Brush_EachKey_HasTheColourOfTheSpec(string key, string expected)
+    {
+        Assert.Equal(Color.Parse(expected), BrushColor(key));
+    }
 
-        [AvaloniaTheory]
-        [InlineData("TreeEntryDraggedBrush", 0.16)]
-        [InlineData("TreeCardDropTargetBrush", 0.05)]
-        public void Surface_EachOpaqueKey_IsWhiteOverTheTreeBackground(string key, double strength)
-        {
-            Assert.Equal(WhiteOverTheTreeBackground(strength), BrushColor(key));
-        }
-
-        [AvaloniaTheory]
-        [InlineData("EntryRestBandBrush", "#0DFFFFFF")]
-        [InlineData("EntryHoverBrush", "#17FFFFFF")]
-        [InlineData("EntrySelectedBrush", "#1FFFFFFF")]
-        [InlineData("EntrySelectedHoverBrush", "#29FFFFFF")]
-        [InlineData("TreeEntryDraggedBrush", "#FF424242")]
-        [InlineData("TreeEntryDimmedBandBrush", "#05FFFFFF")]
-        [InlineData("OutlineActiveBrush", "#73FFFFFF")]
-        [InlineData("OutlineHoverBrush", "#26FFFFFF")]
-        public void Brush_EachKey_HasTheColourOfTheSpec(string key, string expected)
-        {
-            Assert.Equal(Color.Parse(expected), BrushColor(key));
-        }
-
-        [AvaloniaTheory]
-        [InlineData("IconMutedBrush", "IconMuted")]
-        [InlineData("SurfaceSideBrush", "SurfaceSide")]
-        [InlineData("SurfaceToolbarBrush", "SurfaceToolbar")]
-        public void Brush_EachSharedKey_IsTheColourOfTheTree(string key, string colour)
-        {
-            Assert.Equal(Tokens.Get<Color>(colour), BrushColor(key));
-        }
+    [AvaloniaTheory]
+    [InlineData("IconMutedBrush", "IconMuted")]
+    [InlineData("SurfaceSideBrush", "SurfaceSide")]
+    [InlineData("SurfaceToolbarBrush", "SurfaceToolbar")]
+    public void Brush_EachSharedKey_IsTheColourOfTheTree(string key, string colour)
+    {
+        Assert.Equal(Tokens.Get<Color>(colour), BrushColor(key));
     }
 }

@@ -22,59 +22,58 @@ using HanumanInstitute.MvvmDialogs;
 using HanumanInstitute.MvvmDialogs.Avalonia;
 using Microsoft.Extensions.DependencyInjection;
 
-namespace CMiX.Studio.Avalonia.DependencyInjection
+namespace CMiX.Studio.Avalonia.DependencyInjection;
+
+// The object graph of the Studio. The app and the tests call it; a test registers its fakes after the call.
+public static class StudioServiceCollectionExtensions
 {
-    // The object graph of the Studio. The app and the tests call it; a test registers its fakes after the call.
-    public static class StudioServiceCollectionExtensions
+    public static IServiceCollection AddCMiXStudio(this IServiceCollection services, string settingsPath, string shortcutsPath)
     {
-        public static IServiceCollection AddCMiXStudio(this IServiceCollection services, string settingsPath, string shortcutsPath)
+        services.AddSingleton<Views.Windows.MainWindow>();
+        services.AddSingleton<Main>();
+        services.AddSingleton<MasterBeatTempo>();
+        services.AddSingleton<BeatAnimations>();
+        services.AddSingleton<Views.Windows.WindowCommands>();
+        services.AddSingleton<Views.Windows.WindowCloseRules>();
+        services.AddSingleton<MainMenu>();
+        services.AddSingleton<ProjectFile>();
+        services.AddSingleton<SyncSetup>();
+        services.AddSingleton<Preferences>();
+        services.AddSingleton(ProjectSession.Create);
+        services.AddSingleton<UnsavedChanges>();
+        services.AddSingleton(provider => new CrashSave(provider.GetRequiredService<CMiX.Core.Compositing.Project>(),
+                                                        provider.GetRequiredService<StudioSettingsFile>(), Path.GetTempPath()));
+        services.AddSingleton<StudioStartup>();
+        services.AddSingleton<IUnsavedChangesPrompt, UnsavedChangesPrompt>();
+        services.AddSingleton<NoticeLog>();
+        services.AddSingleton<LutErrorNotice>();
+        services.AddSingleton<Views.Windows.WindowContext>();
+        services.AddSingleton<ProjectTree>();
+        services.AddSingleton<PanelFocusCycle>();
+        services.AddSingleton(_ => new StudioSettingsFile(settingsPath));
+        // The theme file is in the folder of the settings file.
+        var themePath = Path.Combine(Path.GetDirectoryName(settingsPath) ?? string.Empty, ThemeSettings.FileName);
+        services.AddSingleton(_ => new ThemeSettingsFile(themePath));
+        services.AddSingleton<ICredentialStore, WindowsCredentialStore>();
+        services.AddSingleton(provider =>
         {
-            services.AddSingleton<Views.Windows.MainWindow>();
-            services.AddSingleton<Main>();
-            services.AddSingleton<MasterBeatTempo>();
-            services.AddSingleton<BeatAnimations>();
-            services.AddSingleton<Views.Windows.WindowCommands>();
-            services.AddSingleton<Views.Windows.WindowCloseRules>();
-            services.AddSingleton<MainMenu>();
-            services.AddSingleton<ProjectFile>();
-            services.AddSingleton<SyncSetup>();
-            services.AddSingleton<Preferences>();
-            services.AddSingleton(ProjectSession.Create);
-            services.AddSingleton<UnsavedChanges>();
-            services.AddSingleton(provider => new CrashSave(provider.GetRequiredService<CMiX.Core.Compositing.Project>(),
-                                                            provider.GetRequiredService<StudioSettingsFile>(), Path.GetTempPath()));
-            services.AddSingleton<StudioStartup>();
-            services.AddSingleton<IUnsavedChangesPrompt, UnsavedChangesPrompt>();
-            services.AddSingleton<NoticeLog>();
-            services.AddSingleton<LutErrorNotice>();
-            services.AddSingleton<Views.Windows.WindowContext>();
-            services.AddSingleton<ProjectTree>();
-            services.AddSingleton<PanelFocusCycle>();
-            services.AddSingleton(_ => new StudioSettingsFile(settingsPath));
-            // The theme file is in the folder of the settings file.
-            var themePath = Path.Combine(Path.GetDirectoryName(settingsPath) ?? string.Empty, ThemeSettings.FileName);
-            services.AddSingleton(_ => new ThemeSettingsFile(themePath));
-            services.AddSingleton<ICredentialStore, WindowsCredentialStore>();
-            services.AddSingleton(provider =>
-            {
-                var state = new InterfaceState(provider.GetRequiredService<StudioSettingsFile>());
-                state.Load();
-                return state;
-            });
-            services.AddSingleton(_ =>
-            {
-                var shortcuts = new ShortcutMap(shortcutsPath);
-                shortcuts.Load();
-                return shortcuts;
-            });
-            services.AddSingleton<ShortcutTable>();
-            // The presets folder is in the folder of the shortcut file.
-            var presetsPath = Path.Combine(Path.GetDirectoryName(shortcutsPath) ?? string.Empty, "Presets");
-            services.AddSingleton(_ => new PresetFiles(presetsPath));
-            services.AddSingleton<PresetRepository>();
-            services.AddSingleton<IDialogService>(_ => new DialogService(
-                new MainWindowDialogManager(new EmptyViewLocator(), new DialogFactory())));
-            return services;
-        }
+            var state = new InterfaceState(provider.GetRequiredService<StudioSettingsFile>());
+            state.Load();
+            return state;
+        });
+        services.AddSingleton(_ =>
+        {
+            var shortcuts = new ShortcutMap(shortcutsPath);
+            shortcuts.Load();
+            return shortcuts;
+        });
+        services.AddSingleton<ShortcutTable>();
+        // The presets folder is in the folder of the shortcut file.
+        var presetsPath = Path.Combine(Path.GetDirectoryName(shortcutsPath) ?? string.Empty, "Presets");
+        services.AddSingleton(_ => new PresetFiles(presetsPath));
+        services.AddSingleton<PresetRepository>();
+        services.AddSingleton<IDialogService>(_ => new DialogService(
+            new MainWindowDialogManager(new EmptyViewLocator(), new DialogFactory())));
+        return services;
     }
 }

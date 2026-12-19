@@ -8,29 +8,28 @@ using CMiX.Core;
 using CMiX.Core.Prefabs.Managers;
 using CMiX.Studio.Avalonia.Tree.Nodes;
 
-namespace CMiX.Studio.Avalonia.Tree.Entries
+namespace CMiX.Studio.Avalonia.Tree.Entries;
+
+// The lists of the model of an entry, in the order of their group entries.
+public static class TreeEntryLists
 {
-    // The lists of the model of an entry, in the order of their group entries.
-    public static class TreeEntryLists
+    public static IReadOnlyList<PrefabManager> Of(TreeEntry entry) =>
+        entry.Key.Model is IControl owner ? TreeGroup.GroupsOf(owner).Select(group => group.Manager).ToArray() : [];
+
+    // -1 when the model is not one of the lists.
+    public static int IndexOf(IReadOnlyList<PrefabManager> lists, object model)
     {
-        public static IReadOnlyList<PrefabManager> Of(TreeEntry entry) =>
-            entry.Key.Model is IControl owner ? TreeGroup.GroupsOf(owner).Select(group => group.Manager).ToArray() : [];
+        for (var index = 0; index < lists.Count; index++)
+            if (ReferenceEquals(lists[index], model))
+                return index;
 
-        // -1 when the model is not one of the lists.
-        public static int IndexOf(IReadOnlyList<PrefabManager> lists, object model)
-        {
-            for (var index = 0; index < lists.Count; index++)
-                if (ReferenceEquals(lists[index], model))
-                    return index;
+        return -1;
+    }
 
-            return -1;
-        }
-
-        // The group entry goes after the entries of the lists before it.
-        public static int GroupIndexIn(IReadOnlyList<PrefabManager> lists, PrefabManager list, IEnumerable<object> shownChildren)
-        {
-            var groupIndex = IndexOf(lists, list);
-            return shownChildren.Count(model => IndexOf(lists, model) < groupIndex);
-        }
+    // The group entry goes after the entries of the lists before it.
+    public static int GroupIndexIn(IReadOnlyList<PrefabManager> lists, PrefabManager list, IEnumerable<object> shownChildren)
+    {
+        var groupIndex = IndexOf(lists, list);
+        return shownChildren.Count(model => IndexOf(lists, model) < groupIndex);
     }
 }

@@ -3,13 +3,12 @@
 
 using Avalonia.Controls;
 
-namespace CMiX.Studio.Avalonia.Views
+namespace CMiX.Studio.Avalonia.Views;
+
+public partial class Easing : UserControl
 {
-    public partial class Easing : UserControl
+    public Easing()
     {
-        public Easing()
-        {
-            InitializeComponent();
-        }
+        InitializeComponent();
     }
 }

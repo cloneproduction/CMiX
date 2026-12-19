@@ -8,13 +8,12 @@ using CMiX.Core.Prefabs.Managers;
 using CMiX.Core.Transformation;
 using CMiX.Shaders;
 
-namespace CMiX.Core.Texturing.Filters
+namespace CMiX.Core.Texturing.Filters;
+
+public record AnaglyphModel : TextureFilterModel
 {
-    public record AnaglyphModel : TextureFilterModel
-    {
-        public ModulatableValueModel<float> Shift { get; set; } = ModulatableValueModel<float>.Of(0.00694f);
-        public ModulatableValueModel<float> Neutral { get; set; } = ModulatableValueModel<float>.Of(0.1f);
-        public GenericValueModel<Read> DepthRead { get; set; } = new(Read.Red);
-        public ModulatableValueModel<float> Mip { get; set; } = ModulatableValueModel<float>.Of(2.09f);
-    }
+    public ModulatableValueModel<float> Shift { get; set; } = ModulatableValueModel<float>.Of(0.00694f);
+    public ModulatableValueModel<float> Neutral { get; set; } = ModulatableValueModel<float>.Of(0.1f);
+    public GenericValueModel<Read> DepthRead { get; set; } = new(Read.Red);
+    public ModulatableValueModel<float> Mip { get; set; } = ModulatableValueModel<float>.Of(2.09f);
 }

@@ -12,164 +12,163 @@ using CMiX.Studio.Avalonia.Views.Assets;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 
-namespace CMiX.Studio.Avalonia.Tests.Views.Assets
+namespace CMiX.Studio.Avalonia.Tests.Views.Assets;
+
+// The path a user chooses or drops becomes an asset of the repository.
+public class ComboBoxAssetPathTests : IDisposable
 {
-    // The path a user chooses or drops becomes an asset of the repository.
-    public class ComboBoxAssetPathTests : IDisposable
+    private readonly TempFolder temp = TempFolder.Create("assets");
+
+    private readonly TestWindows windows = new();
+
+    public void Dispose()
     {
-        private readonly TempFolder temp = TempFolder.Create("assets");
+        windows.Dispose();
+        temp.Dispose();
+    }
 
-        private readonly TestWindows windows = new();
+    private sealed class Dropper : ComboBoxAssetPath
+    {
+        public void Drop(IReadOnlyList<string> paths) => OnPathsDropped(paths);
+    }
 
-        public void Dispose()
-        {
-            windows.Dispose();
-            temp.Dispose();
-        }
+    // Stands for the file dialog: the Browse button gets the path that the user would pick.
+    private sealed class BrowsingTo : ComboBoxAssetPath
+    {
+        private readonly string? _picked;
 
-        private sealed class Dropper : ComboBoxAssetPath
-        {
-            public void Drop(IReadOnlyList<string> paths) => OnPathsDropped(paths);
-        }
+        public BrowsingTo(string? picked) => _picked = picked;
 
-        // Stands for the file dialog: the Browse button gets the path that the user would pick.
-        private sealed class BrowsingTo : ComboBoxAssetPath
-        {
-            private readonly string? _picked;
+        protected override Task<string?> BrowseAsync() => Task.FromResult(_picked);
+    }
 
-            public BrowsingTo(string? picked) => _picked = picked;
+    private void ClickBrowse(Control selector)
+    {
+        var window = windows.Add(new Window { Content = selector, Width = 400, Height = 100 });
+        window.Show();
+        Dispatcher.UIThread.RunJobs();
+        selector.GetVisualDescendants().OfType<Button>().Single(b => b.GetType() == typeof(Button)).RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        Dispatcher.UIThread.RunJobs();
+    }
 
-            protected override Task<string?> BrowseAsync() => Task.FromResult(_picked);
-        }
+    private static CMiX.Core.Texturing.Sources.Image NewImage() =>
+        (CMiX.Core.Texturing.Sources.Image)TestServiceProviderFactory.Create()
+            .GetRequiredService<ControlFactory>().Create(typeof(CMiX.Core.Texturing.Sources.Image));
 
-        private void ClickBrowse(Control selector)
-        {
-            var window = windows.Add(new Window { Content = selector, Width = 400, Height = 100 });
-            window.Show();
-            Dispatcher.UIThread.RunJobs();
-            selector.GetVisualDescendants().OfType<Button>().Single(b => b.GetType() == typeof(Button)).RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
-            Dispatcher.UIThread.RunJobs();
-        }
+    [AvaloniaFact]
+    public void Browse_TheAssetOfAnImage_AsksForTheImageFileTypes()
+    {
+        var image = NewImage();
+        var selector = new ComboBoxAssetPath();
 
-        private static CMiX.Core.Texturing.Sources.Image NewImage() =>
-            (CMiX.Core.Texturing.Sources.Image)TestServiceProviderFactory.Create()
-                .GetRequiredService<ControlFactory>().Create(typeof(CMiX.Core.Texturing.Sources.Image));
+        selector.DataContext = image.AssetSelector;
 
-        [AvaloniaFact]
-        public void Browse_TheAssetOfAnImage_AsksForTheImageFileTypes()
-        {
-            var image = NewImage();
-            var selector = new ComboBoxAssetPath();
+        Assert.Equal("Assets", selector.FileTypeName);
+        Assert.Equal(AssetTypes.ExtensionsOf(AssetKind.Image), selector.Extensions);
+        Assert.Equal("Filename", selector.Caption);
+    }
 
-            selector.DataContext = image.AssetSelector;
+    [AvaloniaFact]
+    public void Browse_TheAssetOfAVideoPlayer_AsksForTheVideoFileTypes()
+    {
+        var player = (CMiX.Core.Texturing.Sources.VideoPlayer)TestServiceProviderFactory.Create()
+            .GetRequiredService<ControlFactory>().Create(typeof(CMiX.Core.Texturing.Sources.VideoPlayer));
+        var selector = new ComboBoxAssetPath();
 
-            Assert.Equal("Assets", selector.FileTypeName);
-            Assert.Equal(AssetTypes.ExtensionsOf(AssetKind.Image), selector.Extensions);
-            Assert.Equal("Filename", selector.Caption);
-        }
+        selector.DataContext = player.AssetSelector;
 
-        [AvaloniaFact]
-        public void Browse_TheAssetOfAVideoPlayer_AsksForTheVideoFileTypes()
-        {
-            var player = (CMiX.Core.Texturing.Sources.VideoPlayer)TestServiceProviderFactory.Create()
-                .GetRequiredService<ControlFactory>().Create(typeof(CMiX.Core.Texturing.Sources.VideoPlayer));
-            var selector = new ComboBoxAssetPath();
+        Assert.Equal(AssetTypes.ExtensionsOf(AssetKind.Video), selector.Extensions);
+    }
 
-            selector.DataContext = player.AssetSelector;
+    [AvaloniaFact]
+    public void Drop_AVideoOnTheBoxOfAnImage_AddsNothing()
+    {
+        var image = NewImage();
+        var video = temp.File("clip.mp4");
+        var selector = new Dropper { DataContext = image.AssetSelector };
 
-            Assert.Equal(AssetTypes.ExtensionsOf(AssetKind.Video), selector.Extensions);
-        }
+        selector.Drop([video]);
 
-        [AvaloniaFact]
-        public void Drop_AVideoOnTheBoxOfAnImage_AddsNothing()
-        {
-            var image = NewImage();
-            var video = temp.File("clip.mp4");
-            var selector = new Dropper { DataContext = image.AssetSelector };
+        Assert.Null(image.AssetSelector.AssetRepository.FindByPath(video));
+        Assert.Null(image.AssetSelector.Asset);
+    }
 
-            selector.Drop([video]);
+    [AvaloniaFact]
+    public void Choose_APath_SelectsItsAsset()
+    {
+        var image = NewImage();
+        var path = temp.File("one.png");
+        var selector = new ComboBoxAssetPath { DataContext = image.AssetSelector };
 
-            Assert.Null(image.AssetSelector.AssetRepository.FindByPath(video));
-            Assert.Null(image.AssetSelector.Asset);
-        }
+        selector.ChoosePath(path);
 
-        [AvaloniaFact]
-        public void Choose_APath_SelectsItsAsset()
-        {
-            var image = NewImage();
-            var path = temp.File("one.png");
-            var selector = new ComboBoxAssetPath { DataContext = image.AssetSelector };
+        Assert.NotNull(image.AssetSelector.AssetRepository.FindByPath(path));
+        Assert.Equal(path, image.AssetSelector.Asset.FilePath);
+    }
 
-            selector.ChoosePath(path);
+    [AvaloniaFact]
+    public void Drop_SeveralFiles_AddsThemAndSelectsTheFirst()
+    {
+        var image = NewImage();
+        var first = temp.File("first.png");
+        var second = temp.File("second.png");
+        var selector = new Dropper { DataContext = image.AssetSelector };
 
-            Assert.NotNull(image.AssetSelector.AssetRepository.FindByPath(path));
-            Assert.Equal(path, image.AssetSelector.Asset.FilePath);
-        }
+        selector.Drop([first, second]);
 
-        [AvaloniaFact]
-        public void Drop_SeveralFiles_AddsThemAndSelectsTheFirst()
-        {
-            var image = NewImage();
-            var first = temp.File("first.png");
-            var second = temp.File("second.png");
-            var selector = new Dropper { DataContext = image.AssetSelector };
+        var repository = image.AssetSelector.AssetRepository;
+        Assert.NotNull(repository.FindByPath(first));
+        Assert.NotNull(repository.FindByPath(second));
+        Assert.Equal(first, image.AssetSelector.Asset.FilePath);
+    }
 
-            selector.Drop([first, second]);
+    [AvaloniaFact]
+    public void Browse_ToAFolder_AddsAnImageSequenceAndSelectsIt()
+    {
+        var player = (CMiX.Core.Texturing.Sources.SequencePlayer)TestServiceProviderFactory.Create()
+            .GetRequiredService<ControlFactory>().Create(typeof(CMiX.Core.Texturing.Sources.SequencePlayer));
+        var frames = temp.Folder("frames");
+        var selector = new BrowsingTo(frames) { DataContext = player.AssetSelector, SelectsFolder = true };
 
-            var repository = image.AssetSelector.AssetRepository;
-            Assert.NotNull(repository.FindByPath(first));
-            Assert.NotNull(repository.FindByPath(second));
-            Assert.Equal(first, image.AssetSelector.Asset.FilePath);
-        }
+        ClickBrowse(selector);
 
-        [AvaloniaFact]
-        public void Browse_ToAFolder_AddsAnImageSequenceAndSelectsIt()
-        {
-            var player = (CMiX.Core.Texturing.Sources.SequencePlayer)TestServiceProviderFactory.Create()
-                .GetRequiredService<ControlFactory>().Create(typeof(CMiX.Core.Texturing.Sources.SequencePlayer));
-            var frames = temp.Folder("frames");
-            var selector = new BrowsingTo(frames) { DataContext = player.AssetSelector, SelectsFolder = true };
+        Assert.Contains(player.AssetSelector.AssetRepository.ImageSequences, s => s.FilePath == frames);
+        Assert.Equal(frames, player.AssetSelector.Asset.FilePath);
+    }
 
-            ClickBrowse(selector);
+    [AvaloniaFact]
+    public void Browse_ToAFile_AddsTheAssetAndSelectsIt()
+    {
+        var image = NewImage();
+        var path = temp.File("browsed.png");
+        var selector = new BrowsingTo(path) { DataContext = image.AssetSelector };
 
-            Assert.Contains(player.AssetSelector.AssetRepository.ImageSequences, s => s.FilePath == frames);
-            Assert.Equal(frames, player.AssetSelector.Asset.FilePath);
-        }
+        ClickBrowse(selector);
 
-        [AvaloniaFact]
-        public void Browse_ToAFile_AddsTheAssetAndSelectsIt()
-        {
-            var image = NewImage();
-            var path = temp.File("browsed.png");
-            var selector = new BrowsingTo(path) { DataContext = image.AssetSelector };
+        Assert.NotNull(image.AssetSelector.AssetRepository.FindByPath(path));
+        Assert.Equal(path, image.AssetSelector.Asset.FilePath);
+    }
 
-            ClickBrowse(selector);
+    [AvaloniaFact]
+    public void Browse_ACancelledDialog_ChangesNothing()
+    {
+        var image = NewImage();
+        var selector = new BrowsingTo(null) { DataContext = image.AssetSelector };
 
-            Assert.NotNull(image.AssetSelector.AssetRepository.FindByPath(path));
-            Assert.Equal(path, image.AssetSelector.Asset.FilePath);
-        }
+        ClickBrowse(selector);
 
-        [AvaloniaFact]
-        public void Browse_ACancelledDialog_ChangesNothing()
-        {
-            var image = NewImage();
-            var selector = new BrowsingTo(null) { DataContext = image.AssetSelector };
+        Assert.Empty(image.AssetSelector.AssetRepository.Images);
+    }
 
-            ClickBrowse(selector);
+    [AvaloniaFact]
+    public void Drop_AFileOfAnUnknownTypeOnTheBox_AddsNothing()
+    {
+        var image = NewImage();
+        var text = temp.File("notes.txt");
+        var selector = new Dropper { DataContext = image.AssetSelector };
 
-            Assert.Empty(image.AssetSelector.AssetRepository.Images);
-        }
+        selector.Drop([text]);
 
-        [AvaloniaFact]
-        public void Drop_AFileOfAnUnknownTypeOnTheBox_AddsNothing()
-        {
-            var image = NewImage();
-            var text = temp.File("notes.txt");
-            var selector = new Dropper { DataContext = image.AssetSelector };
-
-            selector.Drop([text]);
-
-            Assert.Null(image.AssetSelector.AssetRepository.FindByPath(text));
-        }
+        Assert.Null(image.AssetSelector.AssetRepository.FindByPath(text));
     }
 }

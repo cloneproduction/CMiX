@@ -3,12 +3,11 @@
 
 using CMiX.Core.Factories;
 
-namespace CMiX.Core.Modulation.Modulators
+namespace CMiX.Core.Modulation.Modulators;
+
+public class TrackingModulator : TrackingModulatorBase
 {
-    public class TrackingModulator : TrackingModulatorBase
+    public TrackingModulator(PartFactory parts) : base(parts)
     {
-        public TrackingModulator(PartFactory parts) : base(parts)
-        {
-        }
     }
 }

@@ -3,14 +3,13 @@
 
 using CMiX.Core.Presets;
 
-namespace CMiX.Core.Texturing.Sources
+namespace CMiX.Core.Texturing.Sources;
+
+// The factory presets of SolidColor. The one preset has the name of the old node.
+public static class SolidColorPresets
 {
-    // The factory presets of SolidColor. The one preset has the name of the old node.
-    public static class SolidColorPresets
-    {
-        public static IReadOnlyList<Preset> All() =>
-        [
-            Preset.Named("Addon", new SolidColorModel()),
-        ];
-    }
+    public static IReadOnlyList<Preset> All() =>
+    [
+        Preset.Named("Addon", new SolidColorModel()),
+    ];
 }

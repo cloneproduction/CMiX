@@ -3,33 +3,32 @@
 
 using Xunit;
 
-namespace CMiX.Core.Tests
+namespace CMiX.Core.Tests;
+
+// ModelMapper matches the properties of a model and its control by name, so a name that differs is a value that is not saved.
+public class ModelNamesTests
 {
-    // ModelMapper matches the properties of a model and its control by name, so a name that differs is a value that is not saved.
-    public class ModelNamesTests
+    // The names that differ. The class saves and loads them in its own code.
+    private static readonly HashSet<string> SavedByTheirClass = new(StringComparer.Ordinal)
     {
-        // The names that differ. The class saves and loads them in its own code.
-        private static readonly HashSet<string> SavedByTheirClass = new(StringComparer.Ordinal)
-        {
-            "AssetManagerModel.AssetPaths",
-            "DiffuseTextureModel.TextureFilterManager",
-            "DitherModel.Dither",
-        };
+        "AssetManagerModel.AssetPaths",
+        "DiffuseTextureModel.TextureFilterManager",
+        "DitherModel.Dither",
+    };
 
-        private static IEnumerable<(Type Control, Type Model)> Pairs() =>
-            typeof(IControl).Assembly.GetTypes()
-                .Where(type => !type.IsAbstract && !type.IsGenericType && typeof(IControl).IsAssignableFrom(type))
-                .Select(type => (type, type.Assembly.GetType(type.FullName + "Model")))
-                .Where(pair => pair.Item2 is not null);
+    private static IEnumerable<(Type Control, Type Model)> Pairs() =>
+        typeof(IControl).Assembly.GetTypes()
+            .Where(type => !type.IsAbstract && !type.IsGenericType && typeof(IControl).IsAssignableFrom(type))
+            .Select(type => (type, type.Assembly.GetType(type.FullName + "Model")))
+            .Where(pair => pair.Item2 is not null);
 
-        [Fact]
-        public void Names_OfEveryModel_AreOnItsControl()
-        {
-            var missing = Pairs().SelectMany(pair => pair.Model.GetProperties()
-                .Where(property => pair.Control.GetProperty(property.Name) is null)
-                .Select(property => $"{pair.Model.Name}.{property.Name}"));
+    [Fact]
+    public void Names_OfEveryModel_AreOnItsControl()
+    {
+        var missing = Pairs().SelectMany(pair => pair.Model.GetProperties()
+            .Where(property => pair.Control.GetProperty(property.Name) is null)
+            .Select(property => $"{pair.Model.Name}.{property.Name}"));
 
-            Assert.Equal(SavedByTheirClass.Order(), missing.Order());
-        }
+        Assert.Equal(SavedByTheirClass.Order(), missing.Order());
     }
 }

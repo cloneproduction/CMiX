@@ -4,19 +4,18 @@
 using CMiX.Core.Compositing;
 using CMiX.Core.Factories;
 
-namespace CMiX.Core.Modulation.Modifiers
-{
-    // Shows or hides a Layer or a Composition, in addition to its own visibility toggle. Named apart from VisibilityModifier, which acts on entities.
-    [ModifierLabel("Visibility")]
-    [ModifierPanel(typeof(IComposable))]
-    public class ComposableVisibilityModifier : Modifier
-    {
-        public ComposableVisibilityModifier(PartFactory parts) : base(parts)
-        {
-            Visible = parts.Modulatable<bool>().Labeled(nameof(Visible));
-            Modulators.Add(Visible);
-        }
+namespace CMiX.Core.Modulation.Modifiers;
 
-        public ModulatableValue<bool> Visible { get; }
+// Shows or hides a Layer or a Composition, in addition to its own visibility toggle. Named apart from VisibilityModifier, which acts on entities.
+[ModifierLabel("Visibility")]
+[ModifierPanel(typeof(IComposable))]
+public class ComposableVisibilityModifier : Modifier
+{
+    public ComposableVisibilityModifier(PartFactory parts) : base(parts)
+    {
+        Visible = parts.Modulatable<bool>().Labeled(nameof(Visible));
+        Modulators.Add(Visible);
     }
+
+    public ModulatableValue<bool> Visible { get; }
 }

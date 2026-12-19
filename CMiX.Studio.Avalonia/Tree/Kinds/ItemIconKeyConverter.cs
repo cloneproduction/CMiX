@@ -7,19 +7,18 @@ using Avalonia.Data.Converters;
 using CMiX.Core;
 using CMiX.Studio.Avalonia.Tree.Nodes;
 
-namespace CMiX.Studio.Avalonia.Tree.Kinds
-{
-    // The icon key of an item of a list: the key that its entry of the tree shows. A tree category gives the key of its kind.
-    public sealed class ItemIconKeyConverter : IValueConverter
-    {
-        public object? Convert(object? value, Type targetType, object? parameter, CultureInfo culture)
-        {
-            if (value is TreeCategory category)
-                return TreeIcons.OfCategory(category);
-            return TreeIcons.OfItem(value as IControl);
-        }
+namespace CMiX.Studio.Avalonia.Tree.Kinds;
 
-        public object? ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture) =>
-            throw new NotSupportedException();
+// The icon key of an item of a list: the key that its entry of the tree shows. A tree category gives the key of its kind.
+public sealed class ItemIconKeyConverter : IValueConverter
+{
+    public object? Convert(object? value, Type targetType, object? parameter, CultureInfo culture)
+    {
+        if (value is TreeCategory category)
+            return TreeIcons.OfCategory(category);
+        return TreeIcons.OfItem(value as IControl);
     }
+
+    public object? ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture) =>
+        throw new NotSupportedException();
 }

@@ -7,22 +7,21 @@ using CMiX.Core.Presets;
 using CMiX.Shaders;
 using static CMiX.Core.Modulation.ModulatableValueModel<float>;
 
-namespace CMiX.Core.Texturing.Filters
-{
-    // The factory presets of ToneMapping.
-    public static class ToneMappingPresets
-    {
-        public static IReadOnlyList<Preset> All() =>
-        [
-            Preset.Named("Reinhard", new ToneMappingModel()),
-            Preset.Named("Reinhard Modified", new ToneMappingModel
-            {
-                Curve = CurveOf(ToneMappingCurve.ReinhardModified), WhiteLevel = Of(4f),
-            }),
-            Preset.Named("Exponential", new ToneMappingModel { Curve = CurveOf(ToneMappingCurve.Exponential) }),
-            Preset.Named("Logarithmic", new ToneMappingModel { Curve = CurveOf(ToneMappingCurve.Logarithmic) }),
-        ];
+namespace CMiX.Core.Texturing.Filters;
 
-        private static GenericValueModel<ToneMappingCurve> CurveOf(ToneMappingCurve value) => new(value);
-    }
+// The factory presets of ToneMapping.
+public static class ToneMappingPresets
+{
+    public static IReadOnlyList<Preset> All() =>
+    [
+        Preset.Named("Reinhard", new ToneMappingModel()),
+        Preset.Named("Reinhard Modified", new ToneMappingModel
+        {
+            Curve = CurveOf(ToneMappingCurve.ReinhardModified), WhiteLevel = Of(4f),
+        }),
+        Preset.Named("Exponential", new ToneMappingModel { Curve = CurveOf(ToneMappingCurve.Exponential) }),
+        Preset.Named("Logarithmic", new ToneMappingModel { Curve = CurveOf(ToneMappingCurve.Logarithmic) }),
+    ];
+
+    private static GenericValueModel<ToneMappingCurve> CurveOf(ToneMappingCurve value) => new(value);
 }

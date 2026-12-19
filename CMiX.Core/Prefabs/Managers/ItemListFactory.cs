@@ -3,8 +3,7 @@
 
 using CMiX.Core.Undo;
 
-namespace CMiX.Core.Prefabs.Managers
-{
-    // Gives the synced list of a collection. The DI binds it to the messenger.
-    public delegate IItemList ItemListFactory(CollectionManager collection);
-}
+namespace CMiX.Core.Prefabs.Managers;
+
+// Gives the synced list of a collection. The DI binds it to the messenger.
+public delegate IItemList ItemListFactory(CollectionManager collection);

@@ -3,13 +3,12 @@
 
 using Avalonia.Controls;
 
-namespace CMiX.Studio.Avalonia.Views
+namespace CMiX.Studio.Avalonia.Views;
+
+public partial class BillboardModifier : UserControl
 {
-    public partial class BillboardModifier : UserControl
+    public BillboardModifier()
     {
-        public BillboardModifier()
-        {
-            InitializeComponent();
-        }
+        InitializeComponent();
     }
 }

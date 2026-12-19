@@ -3,17 +3,16 @@
 
 using Avalonia.Controls;
 
-namespace CMiX.Studio.Avalonia.Views.Tree
+namespace CMiX.Studio.Avalonia.Views.Tree;
+
+public partial class TogglesRow : UserControl
 {
-    public partial class TogglesRow : UserControl
+    public const int Slots = 2;
+
+    public TogglesRow()
     {
-        public const int Slots = 2;
-
-        public TogglesRow()
-        {
-            InitializeComponent();
-        }
-
-        public static double WidthFor(double entryHeight, double spacing) => Slots * (entryHeight + spacing);
+        InitializeComponent();
     }
+
+    public static double WidthFor(double entryHeight, double spacing) => Slots * (entryHeight + spacing);
 }

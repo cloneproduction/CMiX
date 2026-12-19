@@ -5,12 +5,11 @@ using CMiX.Core.BaseControls;
 using CMiX.Core.Prefabs;
 using CMiX.Core.Prefabs.Managers;
 
-namespace CMiX.Core.Modulation.Modifiers
+namespace CMiX.Core.Modulation.Modifiers;
+
+public record FlipModifierModel : ItemModel
 {
-    public record FlipModifierModel : ItemModel
-    {
-        public bool IsExpanded { get; set; } = true;
-        public PrefabManagerModel ModulatorManager { get; set; } = new();
-        public DirectionXYZModel DirectionXYZ { get; set; } = new();
-    }
+    public bool IsExpanded { get; set; } = true;
+    public PrefabManagerModel ModulatorManager { get; set; } = new();
+    public DirectionXYZModel DirectionXYZ { get; set; } = new();
 }

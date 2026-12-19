@@ -5,13 +5,12 @@ using CMiX.Core.BaseControls;
 using CMiX.Core.Prefabs;
 using CMiX.Core.Prefabs.Managers;
 
-namespace CMiX.Core.Modulation.Modifiers
+namespace CMiX.Core.Modulation.Modifiers;
+
+public record RenderRandomEntityModifierModel : ItemModel
 {
-    public record RenderRandomEntityModifierModel : ItemModel
-    {
-        public bool IsExpanded { get; set; } = true;
-        public ModulatableValueModel<float> Control { get; set; } = ModulatableValueModel<float>.Of(1f);
-        public PrefabManagerModel ModulatorManager { get; set; } = new();
-        public GenericValueModel<EntityType> EntityType { get; set; } = new();
-    }
+    public bool IsExpanded { get; set; } = true;
+    public ModulatableValueModel<float> Control { get; set; } = ModulatableValueModel<float>.Of(1f);
+    public PrefabManagerModel ModulatorManager { get; set; } = new();
+    public GenericValueModel<EntityType> EntityType { get; set; } = new();
 }

@@ -4,12 +4,11 @@
 using Avalonia;
 using Avalonia.Input;
 
-namespace CMiX.UI.Values
+namespace CMiX.UI.Values;
+
+// The control that a DragGesture started with the cursor drags. It gets the positions of the pointer, not the moves.
+internal interface IDragPositionTarget : IDragTarget
 {
-    // The control that a DragGesture started with the cursor drags. It gets the positions of the pointer, not the moves.
-    internal interface IDragPositionTarget : IDragTarget
-    {
-        // One position after the drag start, in the units of the area of the gesture.
-        void DragTo(Point position, KeyModifiers modifiers);
-    }
+    // One position after the drag start, in the units of the area of the gesture.
+    void DragTo(Point position, KeyModifiers modifiers);
 }

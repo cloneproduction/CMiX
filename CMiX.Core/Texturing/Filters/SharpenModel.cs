@@ -8,14 +8,13 @@ using CMiX.Core.Prefabs.Managers;
 using CMiX.Core.Transformation;
 using CMiX.Shaders;
 
-namespace CMiX.Core.Texturing.Filters
+namespace CMiX.Core.Texturing.Filters;
+
+public record SharpenModel : TextureFilterModel
 {
-    public record SharpenModel : TextureFilterModel
-    {
-        public ModulatableValueModel<float> Amount { get; set; } = ModulatableValueModel<float>.Of(0.5f);
-        public GenericValueModel<SharpenCombine> Combine { get; set; } = new(SharpenCombine.Add);
-        public ModulatableValueModel<int> Levels { get; set; } = ModulatableValueModel<int>.Of(7);
-        public ModulatableValueModel<float> Shape { get; set; } = ModulatableValueModel<float>.Of(0.5f);
-        public ModulatableValueModel<float> Radius { get; set; } = ModulatableValueModel<float>.Of(0.0f);
-    }
+    public ModulatableValueModel<float> Amount { get; set; } = ModulatableValueModel<float>.Of(0.5f);
+    public GenericValueModel<SharpenCombine> Combine { get; set; } = new(SharpenCombine.Add);
+    public ModulatableValueModel<int> Levels { get; set; } = ModulatableValueModel<int>.Of(7);
+    public ModulatableValueModel<float> Shape { get; set; } = ModulatableValueModel<float>.Of(0.5f);
+    public ModulatableValueModel<float> Radius { get; set; } = ModulatableValueModel<float>.Of(0.0f);
 }

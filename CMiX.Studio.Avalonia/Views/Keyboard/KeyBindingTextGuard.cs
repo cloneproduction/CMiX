@@ -9,76 +9,75 @@ using Avalonia.Interactivity;
 using Avalonia.Threading;
 using CMiX.UI.VisualTree;
 
-namespace CMiX.Studio.Avalonia.Views.Keyboard
+namespace CMiX.Studio.Avalonia.Views.Keyboard;
+
+// Avalonia runs the key bindings of the parents before a text box gets the key, so a text box under the owner loses Delete, Enter or Ctrl+Z.
+// While a text box under the owner has the focus, the owner has no key bindings. They come back when the focus leaves the text box.
+// RunPausedBinding runs a paused binding for a key that the text box does not handle.
+internal sealed class KeyBindingTextGuard
 {
-    // Avalonia runs the key bindings of the parents before a text box gets the key, so a text box under the owner loses Delete, Enter or Ctrl+Z.
-    // While a text box under the owner has the focus, the owner has no key bindings. They come back when the focus leaves the text box.
-    // RunPausedBinding runs a paused binding for a key that the text box does not handle.
-    internal sealed class KeyBindingTextGuard
+    private readonly InputElement owner;
+    private readonly List<KeyBinding> paused = [];
+
+    private KeyBindingTextGuard(InputElement owner)
     {
-        private readonly InputElement owner;
-        private readonly List<KeyBinding> paused = [];
-
-        private KeyBindingTextGuard(InputElement owner)
-        {
-            this.owner = owner;
-            owner.AddHandler(InputElement.GotFocusEvent, OnGotFocus, RoutingStrategies.Bubble, true);
-            owner.AddHandler(InputElement.LostFocusEvent, OnLostFocus, RoutingStrategies.Bubble, true);
-        }
-
-        public static KeyBindingTextGuard Install(InputElement owner) => new(owner);
-
-        // Runs the first paused binding that matches the key, and handles the key.
-        public void RunPausedBinding(KeyEventArgs e)
-        {
-            if (e.Handled)
-                return;
-
-            foreach (var binding in paused)
-            {
-                if (binding.Gesture?.Matches(e) != true || binding.Command is not { } command || !command.CanExecute(binding.CommandParameter))
-                    continue;
-
-                command.Execute(binding.CommandParameter);
-                e.Handled = true;
-                return;
-            }
-        }
-
-        public bool IsPaused => paused.Count > 0;
-
-        private void OnGotFocus(object? sender, GotFocusEventArgs e) => Update(e.Source);
-
-        // The next focus is known only after the event.
-        private void OnLostFocus(object? sender, RoutedEventArgs e) =>
-            Dispatcher.UIThread.Post(() => Update(TopLevel.GetTopLevel(owner as Visual)?.FocusManager?.GetFocusedElement()));
-
-        private void Update(object? focused)
-        {
-            if (IsInTextBox(focused))
-                Pause();
-            else
-                Resume();
-        }
-
-        private void Pause()
-        {
-            if (IsPaused || owner.KeyBindings.Count == 0)
-                return;
-
-            paused.AddRange(owner.KeyBindings);
-            owner.KeyBindings.Clear();
-        }
-
-        private void Resume()
-        {
-            if (!IsPaused)
-                return;
-
-            owner.KeyBindings.AddRange(paused);
-            paused.Clear();
-        }
-
-        private bool IsInTextBox(object? focused) => focused is Visual visual && TextBoxAncestor.IsInside(visual, owner);
+        this.owner = owner;
+        owner.AddHandler(InputElement.GotFocusEvent, OnGotFocus, RoutingStrategies.Bubble, true);
+        owner.AddHandler(InputElement.LostFocusEvent, OnLostFocus, RoutingStrategies.Bubble, true);
     }
+
+    public static KeyBindingTextGuard Install(InputElement owner) => new(owner);
+
+    // Runs the first paused binding that matches the key, and handles the key.
+    public void RunPausedBinding(KeyEventArgs e)
+    {
+        if (e.Handled)
+            return;
+
+        foreach (var binding in paused)
+        {
+            if (binding.Gesture?.Matches(e) != true || binding.Command is not { } command || !command.CanExecute(binding.CommandParameter))
+                continue;
+
+            command.Execute(binding.CommandParameter);
+            e.Handled = true;
+            return;
+        }
+    }
+
+    public bool IsPaused => paused.Count > 0;
+
+    private void OnGotFocus(object? sender, GotFocusEventArgs e) => Update(e.Source);
+
+    // The next focus is known only after the event.
+    private void OnLostFocus(object? sender, RoutedEventArgs e) =>
+        Dispatcher.UIThread.Post(() => Update(TopLevel.GetTopLevel(owner as Visual)?.FocusManager?.GetFocusedElement()));
+
+    private void Update(object? focused)
+    {
+        if (IsInTextBox(focused))
+            Pause();
+        else
+            Resume();
+    }
+
+    private void Pause()
+    {
+        if (IsPaused || owner.KeyBindings.Count == 0)
+            return;
+
+        paused.AddRange(owner.KeyBindings);
+        owner.KeyBindings.Clear();
+    }
+
+    private void Resume()
+    {
+        if (!IsPaused)
+            return;
+
+        owner.KeyBindings.AddRange(paused);
+        paused.Clear();
+    }
+
+    private bool IsInTextBox(object? focused) => focused is Visual visual && TextBoxAncestor.IsInside(visual, owner);
 }

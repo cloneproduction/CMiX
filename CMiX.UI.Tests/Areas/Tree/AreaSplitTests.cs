@@ -4,17 +4,16 @@
 using CMiX.UI.Areas.Tree;
 using Xunit;
 
-namespace CMiX.UI.Tests.Areas.Tree
+namespace CMiX.UI.Tests.Areas.Tree;
+
+public class AreaSplitTests
 {
-    public class AreaSplitTests
+    [Theory]
+    [InlineData(0, false)]
+    [InlineData(0.4, true)]
+    [InlineData(1, false)]
+    public void IsShare_AValue_IsTrueBetweenZeroAndOne(double value, bool expected)
     {
-        [Theory]
-        [InlineData(0, false)]
-        [InlineData(0.4, true)]
-        [InlineData(1, false)]
-        public void IsShare_AValue_IsTrueBetweenZeroAndOne(double value, bool expected)
-        {
-            Assert.Equal(expected, AreaSplit.IsShare(value));
-        }
+        Assert.Equal(expected, AreaSplit.IsShare(value));
     }
 }

@@ -17,153 +17,152 @@ using CMiX.UI.Positioning;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 
-namespace CMiX.Studio.Avalonia.Tests.Views.Texturing.Sources
+namespace CMiX.Studio.Avalonia.Tests.Views.Texturing.Sources;
+
+public class VideoPlayerModulationViewTests : IDisposable
 {
-    public class VideoPlayerModulationViewTests : IDisposable
+    private readonly TestWindows windows = new();
+
+    public void Dispose() => windows.Dispose();
+
+    private (VideoPlayer Player, CMiX.Studio.Avalonia.Views.VideoPlayer View) Show()
     {
-        private readonly TestWindows windows = new();
+        var provider = TestServiceProviderFactory.Create();
+        var player = (VideoPlayer)provider.GetRequiredService<ControlFactory>().Create(typeof(VideoPlayer));
 
-        public void Dispose() => windows.Dispose();
+        var view = new CMiX.Studio.Avalonia.Views.VideoPlayer { DataContext = player };
+        var window = windows.Add(new Window { Content = view, Width = 500, Height = 700 });
+        window.Show();
+        Dispatcher.UIThread.RunJobs();
+        return (player, view);
+    }
 
-        private (VideoPlayer Player, CMiX.Studio.Avalonia.Views.VideoPlayer View) Show()
-        {
-            var provider = TestServiceProviderFactory.Create();
-            var player = (VideoPlayer)provider.GetRequiredService<ControlFactory>().Create(typeof(VideoPlayer));
+    private static ToggleButtonCMiX PlayToggle(CMiX.Studio.Avalonia.Views.VideoPlayer view) =>
+        view.GetVisualDescendants().OfType<ToggleButtonCMiX>().Single(t => (t.Content as string) == "Play");
 
-            var view = new CMiX.Studio.Avalonia.Views.VideoPlayer { DataContext = player };
-            var window = windows.Add(new Window { Content = view, Width = 500, Height = 700 });
-            window.Show();
-            Dispatcher.UIThread.RunJobs();
-            return (player, view);
-        }
+    private static ButtonMomentary DoSeekButton(CMiX.Studio.Avalonia.Views.VideoPlayer view) =>
+        view.GetVisualDescendants().OfType<ButtonMomentary>().Single();
 
-        private static ToggleButtonCMiX PlayToggle(CMiX.Studio.Avalonia.Views.VideoPlayer view) =>
-            view.GetVisualDescendants().OfType<ToggleButtonCMiX>().Single(t => (t.Content as string) == "Play");
+    [AvaloniaFact]
+    public void Show_PlayToggle_HasAModulatorAssignButtonAtItsRight()
+    {
+        var (player, view) = Show();
 
-        private static ButtonMomentary DoSeekButton(CMiX.Studio.Avalonia.Views.VideoPlayer view) =>
-            view.GetVisualDescendants().OfType<ButtonMomentary>().Single();
+        var toggle = PlayToggle(view);
 
-        [AvaloniaFact]
-        public void Show_PlayToggle_HasAModulatorAssignButtonAtItsRight()
-        {
-            var (player, view) = Show();
+        var assign = view.GetVisualDescendants().OfType<ButtonModulatorAssign>()
+            .Single(a => ReferenceEquals(a.GetVisualParent(), toggle.GetVisualParent()));
+        Assert.Same(player.ModulatorManager, assign.ModulatorManager);
+        Assert.True(assign.TranslatePoint(new Point(0, 0), view)!.Value.X > toggle.TranslatePoint(new Point(0, 0), view)!.Value.X);
+    }
 
-            var toggle = PlayToggle(view);
+    [AvaloniaFact]
+    public void PlayToggle_APlayingValue_FollowsIt()
+    {
+        var (player, view) = Show();
+        var toggle = PlayToggle(view);
+        Assert.True(toggle.IsChecked);
 
-            var assign = view.GetVisualDescendants().OfType<ButtonModulatorAssign>()
-                .Single(a => ReferenceEquals(a.GetVisualParent(), toggle.GetVisualParent()));
-            Assert.Same(player.ModulatorManager, assign.ModulatorManager);
-            Assert.True(assign.TranslatePoint(new Point(0, 0), view)!.Value.X > toggle.TranslatePoint(new Point(0, 0), view)!.Value.X);
-        }
+        player.Playing.Value = false;
+        Dispatcher.UIThread.RunJobs();
 
-        [AvaloniaFact]
-        public void PlayToggle_APlayingValue_FollowsIt()
-        {
-            var (player, view) = Show();
-            var toggle = PlayToggle(view);
-            Assert.True(toggle.IsChecked);
+        Assert.False(toggle.IsChecked);
+    }
 
-            player.Playing.Value = false;
-            Dispatcher.UIThread.RunJobs();
+    [AvaloniaFact]
+    public void Click_PlayToggleWhileAModulatorIsBound_ChangesNothing()
+    {
+        var (player, view) = Show();
+        player.ModulatorManager.AddItem(typeof(LFOModulator));
+        var lfo = (LFOModulator)player.ModulatorManager.ManagerData.Items[0];
+        var gate = lfo.Outputs.Single(o => o is ModulatorOutput<bool>);
+        var toggle = PlayToggle(view);
+        Assert.True(toggle.IsHitTestVisible);
 
-            Assert.False(toggle.IsChecked);
-        }
+        player.Playing.SetModulatorCommand.Execute(new ModulatorOutputSelection(lfo, gate));
+        TestServiceProviderFactory.Pump();
 
-        [AvaloniaFact]
-        public void Click_PlayToggleWhileAModulatorIsBound_ChangesNothing()
-        {
-            var (player, view) = Show();
-            player.ModulatorManager.AddItem(typeof(LFOModulator));
-            var lfo = (LFOModulator)player.ModulatorManager.ManagerData.Items[0];
-            var gate = lfo.Outputs.Single(o => o is ModulatorOutput<bool>);
-            var toggle = PlayToggle(view);
-            Assert.True(toggle.IsHitTestVisible);
+        Assert.False(toggle.IsHitTestVisible);
+    }
 
-            player.Playing.SetModulatorCommand.Execute(new ModulatorOutputSelection(lfo, gate));
-            TestServiceProviderFactory.Pump();
+    [AvaloniaFact]
+    public void Show_PlayAndDoSeek_KeepTheCaptionSpaceAndTheWidthOfAValueRow()
+    {
+        var (_, view) = Show();
+        var play = PlayToggle(view);
+        var doSeek = DoSeekButton(view);
+        var seekFrame = view.GetVisualDescendants().OfType<Border>()
+            .First(b => b.Name == "mainBorder" && b.FindAncestorOfType<DragValue>() is not null);
 
-            Assert.False(toggle.IsHitTestVisible);
-        }
+        double Left(Control c) => c.TranslatePoint(new Point(0, 0), view)!.Value.X;
 
-        [AvaloniaFact]
-        public void Show_PlayAndDoSeek_KeepTheCaptionSpaceAndTheWidthOfAValueRow()
-        {
-            var (_, view) = Show();
-            var play = PlayToggle(view);
-            var doSeek = DoSeekButton(view);
-            var seekFrame = view.GetVisualDescendants().OfType<Border>()
-                .First(b => b.Name == "mainBorder" && b.FindAncestorOfType<DragValue>() is not null);
+        Assert.Equal(Left(seekFrame), Left(play), 1);
+        Assert.Equal(Left(seekFrame), Left(doSeek), 1);
+        Assert.Equal(play.Bounds.Width, doSeek.Bounds.Width, 1);
+    }
 
-            double Left(Control c) => c.TranslatePoint(new Point(0, 0), view)!.Value.X;
+    [AvaloniaFact]
+    public void Show_PlayAndDoSeek_AreOnePanelWithRoundedTopAndBottom()
+    {
+        var (_, view) = Show();
+        var play = PlayToggle(view);
+        var doSeek = DoSeekButton(view);
 
-            Assert.Equal(Left(seekFrame), Left(play), 1);
-            Assert.Equal(Left(seekFrame), Left(doSeek), 1);
-            Assert.Equal(play.Bounds.Width, doSeek.Bounds.Width, 1);
-        }
+        Assert.Equal(ControlPosition.Top, PositionedControl.GetPosition(play));
+        Assert.Equal(ControlPosition.Bottom, PositionedControl.GetPosition(doSeek));
 
-        [AvaloniaFact]
-        public void Show_PlayAndDoSeek_AreOnePanelWithRoundedTopAndBottom()
-        {
-            var (_, view) = Show();
-            var play = PlayToggle(view);
-            var doSeek = DoSeekButton(view);
+        var gap = doSeek.TranslatePoint(new Point(0, 0), view)!.Value.Y
+                  - (play.TranslatePoint(new Point(0, 0), view)!.Value.Y + play.Bounds.Height);
+        Assert.Equal((double)global::Avalonia.Application.Current!.FindResource("SpacingStitched")!, gap, 1);
+    }
 
-            Assert.Equal(ControlPosition.Top, PositionedControl.GetPosition(play));
-            Assert.Equal(ControlPosition.Bottom, PositionedControl.GetPosition(doSeek));
+    [AvaloniaFact]
+    public void Show_SeekFrame_IsAModulatableDragValueFromZero()
+    {
+        var (player, view) = Show();
 
-            var gap = doSeek.TranslatePoint(new Point(0, 0), view)!.Value.Y
-                      - (play.TranslatePoint(new Point(0, 0), view)!.Value.Y + play.Bounds.Height);
-            Assert.Equal((double)global::Avalonia.Application.Current!.FindResource("SpacingStitched")!, gap, 1);
-        }
+        var seek = view.GetVisualDescendants().OfType<DragValue>().Single(d => d.Caption == "Seek Frame");
 
-        [AvaloniaFact]
-        public void Show_SeekFrame_IsAModulatableDragValueFromZero()
-        {
-            var (player, view) = Show();
+        Assert.Equal(0, seek.Minimum);
+        Assert.True(seek.IsInteger);
+        Assert.IsType<ButtonModulatorAssign>(seek.TrailingContent);
+        Assert.Same(player.ModulatorManager, ((ButtonModulatorAssign)seek.TrailingContent!).ModulatorManager);
+    }
 
-            var seek = view.GetVisualDescendants().OfType<DragValue>().Single(d => d.Caption == "Seek Frame");
+    [AvaloniaFact]
+    public void Show_DoSeek_HasAModulatorAssignButtonAtItsRight()
+    {
+        var (player, view) = Show();
 
-            Assert.Equal(0, seek.Minimum);
-            Assert.True(seek.IsInteger);
-            Assert.IsType<ButtonModulatorAssign>(seek.TrailingContent);
-            Assert.Same(player.ModulatorManager, ((ButtonModulatorAssign)seek.TrailingContent!).ModulatorManager);
-        }
+        var doSeek = DoSeekButton(view);
 
-        [AvaloniaFact]
-        public void Show_DoSeek_HasAModulatorAssignButtonAtItsRight()
-        {
-            var (player, view) = Show();
+        var assign = view.GetVisualDescendants().OfType<ButtonModulatorAssign>()
+            .Single(a => ReferenceEquals(a.GetVisualParent(), doSeek.GetVisualParent()));
+        Assert.Same(player.ModulatorManager, assign.ModulatorManager);
+        Assert.True(assign.TranslatePoint(new Point(0, 0), view)!.Value.X > doSeek.TranslatePoint(new Point(0, 0), view)!.Value.X);
+    }
 
-            var doSeek = DoSeekButton(view);
+    [AvaloniaFact]
+    public void Press_DoSeekWhileAModulatorIsBound_ChangesNothing()
+    {
+        var (player, view) = Show();
+        player.ModulatorManager.AddItem(typeof(LFOModulator));
+        var lfo = (LFOModulator)player.ModulatorManager.ManagerData.Items[0];
+        var gate = lfo.Outputs.Single(o => o is ModulatorOutput<bool>);
+        var doSeek = DoSeekButton(view);
+        Assert.True(doSeek.IsHitTestVisible);
 
-            var assign = view.GetVisualDescendants().OfType<ButtonModulatorAssign>()
-                .Single(a => ReferenceEquals(a.GetVisualParent(), doSeek.GetVisualParent()));
-            Assert.Same(player.ModulatorManager, assign.ModulatorManager);
-            Assert.True(assign.TranslatePoint(new Point(0, 0), view)!.Value.X > doSeek.TranslatePoint(new Point(0, 0), view)!.Value.X);
-        }
+        player.DoSeek.SetModulatorCommand.Execute(new ModulatorOutputSelection(lfo, gate));
+        TestServiceProviderFactory.Pump();
 
-        [AvaloniaFact]
-        public void Press_DoSeekWhileAModulatorIsBound_ChangesNothing()
-        {
-            var (player, view) = Show();
-            player.ModulatorManager.AddItem(typeof(LFOModulator));
-            var lfo = (LFOModulator)player.ModulatorManager.ManagerData.Items[0];
-            var gate = lfo.Outputs.Single(o => o is ModulatorOutput<bool>);
-            var doSeek = DoSeekButton(view);
-            Assert.True(doSeek.IsHitTestVisible);
+        Assert.False(doSeek.IsHitTestVisible);
+    }
 
-            player.DoSeek.SetModulatorCommand.Execute(new ModulatorOutputSelection(lfo, gate));
-            TestServiceProviderFactory.Pump();
+    [AvaloniaFact]
+    public void Show_TheView_HasTheAddModulatorList()
+    {
+        var (_, view) = Show();
 
-            Assert.False(doSeek.IsHitTestVisible);
-        }
-
-        [AvaloniaFact]
-        public void Show_TheView_HasTheAddModulatorList()
-        {
-            var (_, view) = Show();
-
-            Assert.Contains(view.GetVisualDescendants().OfType<CMiX.Studio.Avalonia.Views.Modulation.ListCardModifier>(), m => m.Caption == "Add Modulator");
-        }
+        Assert.Contains(view.GetVisualDescendants().OfType<CMiX.Studio.Avalonia.Views.Modulation.ListCardModifier>(), m => m.Caption == "Add Modulator");
     }
 }

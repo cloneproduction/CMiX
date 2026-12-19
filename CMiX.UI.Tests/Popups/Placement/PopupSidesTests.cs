@@ -4,28 +4,27 @@
 using CMiX.UI.Popups.Placement;
 using Xunit;
 
-namespace CMiX.UI.Tests.Popups.Placement
-{
-    public class PopupSidesTests
-    {
-        [Theory]
-        [InlineData(PopupSide.Top, PopupSide.Bottom)]
-        [InlineData(PopupSide.Bottom, PopupSide.Top)]
-        [InlineData(PopupSide.Left, PopupSide.Right)]
-        [InlineData(PopupSide.Right, PopupSide.Left)]
-        public void Opposite_EachSide_GivesTheSideAcrossTheAnchor(PopupSide side, PopupSide opposite)
-        {
-            Assert.Equal(opposite, side.Opposite());
-        }
+namespace CMiX.UI.Tests.Popups.Placement;
 
-        [Theory]
-        [InlineData(PopupSide.Top, true)]
-        [InlineData(PopupSide.Bottom, true)]
-        [InlineData(PopupSide.Left, false)]
-        [InlineData(PopupSide.Right, false)]
-        public void IsVertical_EachSide_IsTrueOnlyForTopAndBottom(PopupSide side, bool vertical)
-        {
-            Assert.Equal(vertical, side.IsVertical());
-        }
+public class PopupSidesTests
+{
+    [Theory]
+    [InlineData(PopupSide.Top, PopupSide.Bottom)]
+    [InlineData(PopupSide.Bottom, PopupSide.Top)]
+    [InlineData(PopupSide.Left, PopupSide.Right)]
+    [InlineData(PopupSide.Right, PopupSide.Left)]
+    public void Opposite_EachSide_GivesTheSideAcrossTheAnchor(PopupSide side, PopupSide opposite)
+    {
+        Assert.Equal(opposite, side.Opposite());
+    }
+
+    [Theory]
+    [InlineData(PopupSide.Top, true)]
+    [InlineData(PopupSide.Bottom, true)]
+    [InlineData(PopupSide.Left, false)]
+    [InlineData(PopupSide.Right, false)]
+    public void IsVertical_EachSide_IsTrueOnlyForTopAndBottom(PopupSide side, bool vertical)
+    {
+        Assert.Equal(vertical, side.IsVertical());
     }
 }

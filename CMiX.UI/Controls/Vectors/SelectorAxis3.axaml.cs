@@ -5,37 +5,36 @@ using Avalonia;
 using Avalonia.Data;
 using CMiX.UI.Controls.Parts;
 
-namespace CMiX.UI.Controls.Vectors
+namespace CMiX.UI.Controls.Vectors;
+
+public partial class SelectorAxis3 : UserControlCaptioned
 {
-    public partial class SelectorAxis3 : UserControlCaptioned
+    public SelectorAxis3()
     {
-        public SelectorAxis3()
-        {
-            InitializeComponent();
-        }
+        InitializeComponent();
+    }
 
-        public static readonly StyledProperty<bool> XIsCheckedProperty =
-            AvaloniaProperty.Register<SelectorAxis3, bool>(nameof(XIsChecked), true, defaultBindingMode: BindingMode.TwoWay);
-        public bool XIsChecked
-        {
-            get => GetValue(XIsCheckedProperty);
-            set => SetValue(XIsCheckedProperty, value);
-        }
+    public static readonly StyledProperty<bool> XIsCheckedProperty =
+        AvaloniaProperty.Register<SelectorAxis3, bool>(nameof(XIsChecked), true, defaultBindingMode: BindingMode.TwoWay);
+    public bool XIsChecked
+    {
+        get => GetValue(XIsCheckedProperty);
+        set => SetValue(XIsCheckedProperty, value);
+    }
 
-        public static readonly StyledProperty<bool> YIsCheckedProperty =
-            AvaloniaProperty.Register<SelectorAxis3, bool>(nameof(YIsChecked), false, defaultBindingMode: BindingMode.TwoWay);
-        public bool YIsChecked
-        {
-            get => GetValue(YIsCheckedProperty);
-            set => SetValue(YIsCheckedProperty, value);
-        }
+    public static readonly StyledProperty<bool> YIsCheckedProperty =
+        AvaloniaProperty.Register<SelectorAxis3, bool>(nameof(YIsChecked), false, defaultBindingMode: BindingMode.TwoWay);
+    public bool YIsChecked
+    {
+        get => GetValue(YIsCheckedProperty);
+        set => SetValue(YIsCheckedProperty, value);
+    }
 
-        public static readonly StyledProperty<bool> ZIsCheckedProperty =
-            AvaloniaProperty.Register<SelectorAxis3, bool>(nameof(ZIsChecked), false, defaultBindingMode: BindingMode.TwoWay);
-        public bool ZIsChecked
-        {
-            get => GetValue(ZIsCheckedProperty);
-            set => SetValue(ZIsCheckedProperty, value);
-        }
+    public static readonly StyledProperty<bool> ZIsCheckedProperty =
+        AvaloniaProperty.Register<SelectorAxis3, bool>(nameof(ZIsChecked), false, defaultBindingMode: BindingMode.TwoWay);
+    public bool ZIsChecked
+    {
+        get => GetValue(ZIsCheckedProperty);
+        set => SetValue(ZIsCheckedProperty, value);
     }
 }

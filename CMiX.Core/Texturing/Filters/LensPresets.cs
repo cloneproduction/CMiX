@@ -5,22 +5,21 @@ using CMiX.Core.Modulation;
 using CMiX.Core.Presets;
 using static CMiX.Core.Modulation.ModulatableValueModel<float>;
 
-namespace CMiX.Core.Texturing.Filters
+namespace CMiX.Core.Texturing.Filters;
+
+// The factory presets of Lens.
+public static class LensPresets
 {
-    // The factory presets of Lens.
-    public static class LensPresets
-    {
-        public static IReadOnlyList<Preset> All() =>
-        [
-            Preset.Named("Twirl", new LensModel()),
-            Preset.Named("Magnify", new LensModel
-            {
-                Twirl = Of(0f), Magnify = ModulatableVector2Model.Of(1f, 1f), Radius = Of(0.5f), Softness = Of(0.5f),
-            }),
-            Preset.Named("Rings", new LensModel
-            {
-                Twirl = Of(0f), Rings = Of(0.01f), RingCount = Of(8f), Softness = Of(1f),
-            }),
-        ];
-    }
+    public static IReadOnlyList<Preset> All() =>
+    [
+        Preset.Named("Twirl", new LensModel()),
+        Preset.Named("Magnify", new LensModel
+        {
+            Twirl = Of(0f), Magnify = ModulatableVector2Model.Of(1f, 1f), Radius = Of(0.5f), Softness = Of(0.5f),
+        }),
+        Preset.Named("Rings", new LensModel
+        {
+            Twirl = Of(0f), Rings = Of(0.01f), RingCount = Of(8f), Softness = Of(1f),
+        }),
+    ];
 }

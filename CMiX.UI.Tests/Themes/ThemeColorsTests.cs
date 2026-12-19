@@ -9,25 +9,24 @@ using CMiX.UI.ColorMath;
 using CMiX.UI.Themes;
 using Xunit;
 
-namespace CMiX.UI.Tests.Themes
+namespace CMiX.UI.Tests.Themes;
+
+public class ThemeColorsTests
 {
-    public class ThemeColorsTests
+    [AvaloniaFact]
+    public void Apply_OneRole_WritesTheColorTheBrushAndTheHoverKeys()
     {
-        [AvaloniaFact]
-        public void Apply_OneRole_WritesTheColorTheBrushAndTheHoverKeys()
-        {
-            var resources = new ResourceDictionary();
-            var roles = new[] { KeyValuePair.Create("SurfaceRaised", "#FF112233"), KeyValuePair.Create("OutlineTooltip", "bad") };
+        var resources = new ResourceDictionary();
+        var roles = new[] { KeyValuePair.Create("SurfaceRaised", "#FF112233"), KeyValuePair.Create("OutlineTooltip", "bad") };
 
-            var skipped = ThemeColors.Apply(resources, roles);
+        var skipped = ThemeColors.Apply(resources, roles);
 
-            var color = Color.Parse("#FF112233");
-            Assert.Equal(color, resources["SurfaceRaised"]);
-            Assert.Equal(color, Assert.IsType<SolidColorBrush>(resources["SurfaceRaisedBrush"]).Color);
-            Assert.Equal(HoverRules.Fill(color), Assert.IsType<SolidColorBrush>(resources["SurfaceRaisedHoverBrush"]).Color);
-            Assert.Equal(HoverRules.Pressed(color), resources["SurfaceRaisedPressed"]);
-            Assert.Equal(["OutlineTooltip"], skipped);
-            Assert.False(resources.ContainsKey("OutlineTooltip"));
-        }
+        var color = Color.Parse("#FF112233");
+        Assert.Equal(color, resources["SurfaceRaised"]);
+        Assert.Equal(color, Assert.IsType<SolidColorBrush>(resources["SurfaceRaisedBrush"]).Color);
+        Assert.Equal(HoverRules.Fill(color), Assert.IsType<SolidColorBrush>(resources["SurfaceRaisedHoverBrush"]).Color);
+        Assert.Equal(HoverRules.Pressed(color), resources["SurfaceRaisedPressed"]);
+        Assert.Equal(["OutlineTooltip"], skipped);
+        Assert.False(resources.ContainsKey("OutlineTooltip"));
     }
 }

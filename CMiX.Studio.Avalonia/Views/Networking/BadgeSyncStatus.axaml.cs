@@ -3,13 +3,12 @@
 
 using Avalonia.Controls;
 
-namespace CMiX.Studio.Avalonia.Views.Networking
+namespace CMiX.Studio.Avalonia.Views.Networking;
+
+public partial class BadgeSyncStatus : UserControl
 {
-    public partial class BadgeSyncStatus : UserControl
+    public BadgeSyncStatus()
     {
-        public BadgeSyncStatus()
-        {
-            InitializeComponent();
-        }
+        InitializeComponent();
     }
 }

@@ -6,58 +6,57 @@ using CMiX.Core.Factories;
 using CMiX.Core.Persistence;
 using CommunityToolkit.Mvvm.ComponentModel;
 
-namespace CMiX.Core.Rendering
+namespace CMiX.Core.Rendering;
+
+// Nine fixed output mappings, one per channel Texcoord0 to Texcoord8. Texcoord9 gives a SharpDX exception.
+public partial class OutputMappingManager : ObservableObject, IControl, IHasParts
 {
-    // Nine fixed output mappings, one per channel Texcoord0 to Texcoord8. Texcoord9 gives a SharpDX exception.
-    public partial class OutputMappingManager : ObservableObject, IControl, IHasParts
+    public const int SlotCount = 9; 
+
+    public OutputMappingManager(ControlFactory controlFactory)
     {
-        public const int SlotCount = 9; 
 
-        public OutputMappingManager(ControlFactory controlFactory)
-        {
+        var items = new List<OutputMapping>(SlotCount);
+        for (int i = 0; i < SlotCount; i++)
+            items.Add((OutputMapping)controlFactory.Create(SlotModel(i)));
+        Items = items;
 
-            var items = new List<OutputMapping>(SlotCount);
-            for (int i = 0; i < SlotCount; i++)
-                items.Add((OutputMapping)controlFactory.Create(SlotModel(i)));
-            Items = items;
+        SelectedItem = Items[0];
+    }
 
-            SelectedItem = Items[0];
-        }
+    // Gives every slot the values of a new project. The slot instances stay the same.
+    public void Reset()
+    {
+        for (int i = 0; i < SlotCount; i++)
+            Items[i].FromModel(SlotModel(i));
+        SelectedItem = Items[0];
+    }
 
-        // Gives every slot the values of a new project. The slot instances stay the same.
-        public void Reset()
-        {
-            for (int i = 0; i < SlotCount; i++)
-                Items[i].FromModel(SlotModel(i));
-            SelectedItem = Items[0];
-        }
+    // The model of a new slot.
+    private static OutputMappingModel SlotModel(int i) => new()
+    {
+        Name = new($"Output {i + 1}"),
+        TexcoordSemantic = new((TexcoordSemantic)i)
+    };
 
-        // The model of a new slot.
-        private static OutputMappingModel SlotModel(int i) => new()
-        {
-            Name = new($"Output {i + 1}"),
-            TexcoordSemantic = new((TexcoordSemantic)i)
-        };
+    public Guid ID { get; set; } = Guid.NewGuid();
+    public IReadOnlyList<OutputMapping> Items { get; }
 
-        public Guid ID { get; set; } = Guid.NewGuid();
-        public IReadOnlyList<OutputMapping> Items { get; }
+    IEnumerable<ControlPart> IHasParts.Parts => Items.Select((slot, i) => new ControlPart($"{nameof(Items)}.{i + 1}", slot));
 
-        IEnumerable<ControlPart> IHasParts.Parts => Items.Select((slot, i) => new ControlPart($"{nameof(Items)}.{i + 1}", slot));
+    // The slot that the editor panel shows. It is local: no message, no undo step.
+    [ObservableProperty]
+    private OutputMapping selectedItem;
 
-        // The slot that the editor panel shows. It is local: no message, no undo step.
-        [ObservableProperty]
-        private OutputMapping selectedItem;
+    public IControlModel ToModel() => new OutputMappingManagerModel
+    {
+        Items = Items.Select(m => (OutputMappingModel)m.ToModel()).ToList()
+    };
 
-        public IControlModel ToModel() => new OutputMappingManagerModel
-        {
-            Items = Items.Select(m => (OutputMappingModel)m.ToModel()).ToList()
-        };
-
-        public void FromModel(IControlModel model)
-        {
-            var m = (OutputMappingManagerModel)model;
-            for (int i = 0; i < Items.Count && i < m.Items.Count; i++)
-                Items[i].FromModel(m.Items[i]);
-        }
+    public void FromModel(IControlModel model)
+    {
+        var m = (OutputMappingManagerModel)model;
+        for (int i = 0; i < Items.Count && i < m.Items.Count; i++)
+            Items[i].FromModel(m.Items[i]);
     }
 }

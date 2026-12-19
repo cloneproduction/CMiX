@@ -4,61 +4,60 @@
 using Avalonia.Xaml.Interactivity;
 using CMiX.Studio.Avalonia.Tree;
 
-namespace CMiX.Studio.Avalonia.Views.Tree.Input
+namespace CMiX.Studio.Avalonia.Views.Tree.Input;
+
+// A behavior of the tree. It watches the tree in the DataContext while the view is in the visual tree.
+internal abstract class TreeBehavior : Behavior<PanelProjectTree>
 {
-    // A behavior of the tree. It watches the tree in the DataContext while the view is in the visual tree.
-    internal abstract class TreeBehavior : Behavior<PanelProjectTree>
+    private ProjectTree? watched;
+
+    protected TreeContext Context => AssociatedObject!.Context;
+
+    protected T Part<T>() where T : TreeBehavior => Context.Part<T>();
+
+    protected virtual void OnWatch(ProjectTree tree)
     {
-        private ProjectTree? watched;
+    }
 
-        protected TreeContext Context => AssociatedObject!.Context;
+    protected virtual void OnUnwatch()
+    {
+    }
 
-        protected T Part<T>() where T : TreeBehavior => Context.Part<T>();
+    protected override void OnAttachedToVisualTree()
+    {
+        base.OnAttachedToVisualTree();
+        Watch();
+    }
 
-        protected virtual void OnWatch(ProjectTree tree)
-        {
-        }
+    protected override void OnDetachedFromVisualTree()
+    {
+        Unwatch();
+        base.OnDetachedFromVisualTree();
+    }
 
-        protected virtual void OnUnwatch()
-        {
-        }
+    protected override void OnDataContextChangedEvent()
+    {
+        base.OnDataContextChangedEvent();
+        if (AssociatedObject?.Context.Lifetime.IsAttached != true)
+            return;
 
-        protected override void OnAttachedToVisualTree()
-        {
-            base.OnAttachedToVisualTree();
-            Watch();
-        }
+        Unwatch();
+        Watch();
+    }
 
-        protected override void OnDetachedFromVisualTree()
-        {
-            Unwatch();
-            base.OnDetachedFromVisualTree();
-        }
+    private void Watch()
+    {
+        watched = AssociatedObject!.DataContext as ProjectTree;
+        if (watched is not null)
+            OnWatch(watched);
+    }
 
-        protected override void OnDataContextChangedEvent()
-        {
-            base.OnDataContextChangedEvent();
-            if (AssociatedObject?.Context.Lifetime.IsAttached != true)
-                return;
+    private void Unwatch()
+    {
+        if (watched is null)
+            return;
 
-            Unwatch();
-            Watch();
-        }
-
-        private void Watch()
-        {
-            watched = AssociatedObject!.DataContext as ProjectTree;
-            if (watched is not null)
-                OnWatch(watched);
-        }
-
-        private void Unwatch()
-        {
-            if (watched is null)
-                return;
-
-            watched = null;
-            OnUnwatch();
-        }
+        watched = null;
+        OnUnwatch();
     }
 }

@@ -5,31 +5,30 @@ using CMiX.Core.Factories;
 using CMiX.Core.Undo;
 using CommunityToolkit.Mvvm.Input;
 
-namespace CMiX.Core.BaseControls
+namespace CMiX.Core.BaseControls;
+
+public partial class FloatRange : ControlBase
 {
-    public partial class FloatRange : ControlBase
+    private readonly TransactionManager _transactions;
+
+    public FloatRange(PartFactory parts, TransactionManager transactions)
     {
-        private readonly TransactionManager _transactions;
+        _transactions = transactions;
 
-        public FloatRange(PartFactory parts, TransactionManager transactions)
+        Minimum = parts.Value<float>();
+        Maximum = parts.Value<float>();
+    }
+
+    public GenericValue<float> Minimum { get; set; }
+    public GenericValue<float> Maximum { get; set; }
+
+    [RelayCommand]
+    private void ResetAll()
+    {
+        using (_transactions.Begin())
         {
-            _transactions = transactions;
-
-            Minimum = parts.Value<float>();
-            Maximum = parts.Value<float>();
-        }
-
-        public GenericValue<float> Minimum { get; set; }
-        public GenericValue<float> Maximum { get; set; }
-
-        [RelayCommand]
-        private void ResetAll()
-        {
-            using (_transactions.Begin())
-            {
-                Minimum.Reset();
-                Maximum.Reset();
-            }
+            Minimum.Reset();
+            Maximum.Reset();
         }
     }
 }

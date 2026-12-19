@@ -12,52 +12,51 @@ using CMiX.Studio.Avalonia.Views;
 using CMiX.Studio.Avalonia.Views.Tree;
 using Xunit;
 
-namespace CMiX.Studio.Avalonia.Tests
+namespace CMiX.Studio.Avalonia.Tests;
+
+// A closed test window must be garbage. A window that stays alive keeps its whole project graph alive.
+public class WindowLeakTests
 {
-    // A closed test window must be garbage. A window that stays alive keeps its whole project graph alive.
-    public class WindowLeakTests
+    [AvaloniaFact]
+    public void Dispose_OfTheTestWindows_LetsTheMainWindowGo()
     {
-        [AvaloniaFact]
-        public void Dispose_OfTheTestWindows_LetsTheMainWindowGo()
+        var window = ShowAndClose(openMenu: false);
+
+        AssertCollected(window);
+    }
+
+    [AvaloniaFact]
+    public void Dispose_OfTheTestWindowsWithAnOpenMenu_LetsTheMainWindowGo()
+    {
+        var window = ShowAndClose(openMenu: true);
+
+        AssertCollected(window);
+    }
+
+    private static void AssertCollected(WeakReference window)
+    {
+        GarbageCollection.Collect();
+
+        Assert.False(window.IsAlive, "The main window is still alive after its close.");
+    }
+
+    // The window lives only in this frame, so nothing on the test stack keeps it.
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    private static WeakReference ShowAndClose(bool openMenu)
+    {
+        var windows = new TestWindows();
+        var screen = TreeMainScreen.Show(windows);
+        screen.Window.Settle();
+        screen.Window.Click(screen.Window.CenterOf(screen.Window));
+        if (openMenu)
         {
-            var window = ShowAndClose(openMenu: false);
-
-            AssertCollected(window);
+            var entry = screen.View.GetVisualDescendants().OfType<EntryTree>().First();
+            screen.Window.RightClick(screen.Window.CenterOf(entry));
+            Assert.True(screen.View.Menu?.IsOpen);
         }
-
-        [AvaloniaFact]
-        public void Dispose_OfTheTestWindowsWithAnOpenMenu_LetsTheMainWindowGo()
-        {
-            var window = ShowAndClose(openMenu: true);
-
-            AssertCollected(window);
-        }
-
-        private static void AssertCollected(WeakReference window)
-        {
-            GarbageCollection.Collect();
-
-            Assert.False(window.IsAlive, "The main window is still alive after its close.");
-        }
-
-        // The window lives only in this frame, so nothing on the test stack keeps it.
-        [MethodImpl(MethodImplOptions.NoInlining)]
-        private static WeakReference ShowAndClose(bool openMenu)
-        {
-            var windows = new TestWindows();
-            var screen = TreeMainScreen.Show(windows);
-            screen.Window.Settle();
-            screen.Window.Click(screen.Window.CenterOf(screen.Window));
-            if (openMenu)
-            {
-                var entry = screen.View.GetVisualDescendants().OfType<EntryTree>().First();
-                screen.Window.RightClick(screen.Window.CenterOf(entry));
-                Assert.True(screen.View.Menu?.IsOpen);
-            }
-            windows.Dispose();
-            screen.Window.Settle();
-            Dispatcher.UIThread.RunJobs();
-            return new WeakReference(screen.Window);
-        }
+        windows.Dispose();
+        screen.Window.Settle();
+        Dispatcher.UIThread.RunJobs();
+        return new WeakReference(screen.Window);
     }
 }

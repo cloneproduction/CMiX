@@ -3,13 +3,12 @@
 
 using CMiX.Core.Factories;
 
-namespace CMiX.Core.Modulation.Modulators
+namespace CMiX.Core.Modulation.Modulators;
+
+// The tracking values of the LISA system: a position and a count.
+public class LISAModulator : TrackingModulatorBase
 {
-    // The tracking values of the LISA system: a position and a count.
-    public class LISAModulator : TrackingModulatorBase
+    public LISAModulator(PartFactory parts) : base(parts)
     {
-        public LISAModulator(PartFactory parts) : base(parts)
-        {
-        }
     }
 }

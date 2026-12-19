@@ -5,13 +5,12 @@ using CMiX.Core.BaseControls;
 using CMiX.Core.Modulation;
 using CMiX.Shaders;
 
-namespace CMiX.Core.Texturing.Filters
-{
-    public record BlendModel : IControlModel
-    {
-        public GenericValueModel<BlendMode> BlendMode { get; set; } = new(Shaders.BlendMode.Normal);
-        public ModulatableValueModel<float> Opacity { get; set; } = ModulatableValueModel<float>.Of(1.0f);
+namespace CMiX.Core.Texturing.Filters;
 
-        public static BlendModel Of(BlendMode mode) => new() { BlendMode = new(mode) };
-    }
+public record BlendModel : IControlModel
+{
+    public GenericValueModel<BlendMode> BlendMode { get; set; } = new(Shaders.BlendMode.Normal);
+    public ModulatableValueModel<float> Opacity { get; set; } = ModulatableValueModel<float>.Of(1.0f);
+
+    public static BlendModel Of(BlendMode mode) => new() { BlendMode = new(mode) };
 }

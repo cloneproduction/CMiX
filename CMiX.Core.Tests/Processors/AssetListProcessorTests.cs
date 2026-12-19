@@ -6,102 +6,101 @@ using CMiX.Core.Texturing.Sources;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 
-namespace CMiX.Core.Tests.Processors
+namespace CMiX.Core.Tests.Processors;
+
+public class AssetListProcessorTests
 {
-    public class AssetListProcessorTests
+    private static (AssetListProcessor Processor, PrefabManager Textures) Create()
     {
-        private static (AssetListProcessor Processor, PrefabManager Textures) Create()
-        {
-            var provider = TestServiceProviderFactory.Create();
-            return (provider.GetRequiredService<AssetListProcessor>(), provider.GetRequiredService<PrefabManager>());
-        }
+        var provider = TestServiceProviderFactory.Create();
+        return (provider.GetRequiredService<AssetListProcessor>(), provider.GetRequiredService<PrefabManager>());
+    }
 
-        private static T Add<T>(PrefabManager textures, string path = null) where T : class, IControl
-        {
-            textures.AddItem(typeof(T));
-            var source = (T)textures.SelectedItem;
-            if (path is not null)
-                ((IAssetTextureSource)source).AssetSelector.FilePath.Value = path;
+    private static T Add<T>(PrefabManager textures, string path = null) where T : class, IControl
+    {
+        textures.AddItem(typeof(T));
+        var source = (T)textures.SelectedItem;
+        if (path is not null)
+            ((IAssetTextureSource)source).AssetSelector.FilePath.Value = path;
 
-            return source;
-        }
+        return source;
+    }
 
-        [Fact]
-        public void GetAssets_NoSource_IsEmpty()
-        {
-            var (processor, _) = Create();
+    [Fact]
+    public void GetAssets_NoSource_IsEmpty()
+    {
+        var (processor, _) = Create();
 
-            Assert.Empty(processor.GetAssets());
-        }
+        Assert.Empty(processor.GetAssets());
+    }
 
-        [Fact]
-        public void GetAssets_SourcesThatLoadAFile_AreListedWithTheirPathInTheOrderOfTheRepository()
-        {
-            var (processor, textures) = Create();
-            var image = Add<Image>(textures, "a.png");
-            var video = Add<VideoPlayer>(textures, "b.mp4");
-            var sequence = Add<SequencePlayer>(textures, "c");
+    [Fact]
+    public void GetAssets_SourcesThatLoadAFile_AreListedWithTheirPathInTheOrderOfTheRepository()
+    {
+        var (processor, textures) = Create();
+        var image = Add<Image>(textures, "a.png");
+        var video = Add<VideoPlayer>(textures, "b.mp4");
+        var sequence = Add<SequencePlayer>(textures, "c");
 
-            Assert.Equal(
-                [new AssetEntry(image.ID, "a.png"), new AssetEntry(video.ID, "b.mp4"), new AssetEntry(sequence.ID, "c")],
-                processor.GetAssets());
-        }
+        Assert.Equal(
+            [new AssetEntry(image.ID, "a.png"), new AssetEntry(video.ID, "b.mp4"), new AssetEntry(sequence.ID, "c")],
+            processor.GetAssets());
+    }
 
-        [Fact]
-        public void GetAssets_ASourceWithoutAFile_IsNotListed()
-        {
-            var (processor, textures) = Create();
-            var image = Add<Image>(textures, "a.png");
-            Add<CheckerBoard>(textures);
+    [Fact]
+    public void GetAssets_ASourceWithoutAFile_IsNotListed()
+    {
+        var (processor, textures) = Create();
+        var image = Add<Image>(textures, "a.png");
+        Add<CheckerBoard>(textures);
 
-            Assert.Equal([new AssetEntry(image.ID, "a.png")], processor.GetAssets());
-        }
+        Assert.Equal([new AssetEntry(image.ID, "a.png")], processor.GetAssets());
+    }
 
-        [Fact]
-        public void GetAssets_APathThatChanged_IsInTheNewList()
-        {
-            var (processor, textures) = Create();
-            var image = Add<Image>(textures, "a.png");
-            var before = processor.GetAssets();
+    [Fact]
+    public void GetAssets_APathThatChanged_IsInTheNewList()
+    {
+        var (processor, textures) = Create();
+        var image = Add<Image>(textures, "a.png");
+        var before = processor.GetAssets();
 
-            image.AssetSelector.FilePath.Value = "b.png";
-            var after = processor.GetAssets();
+        image.AssetSelector.FilePath.Value = "b.png";
+        var after = processor.GetAssets();
 
-            Assert.Equal([new AssetEntry(image.ID, "a.png")], before);
-            Assert.Equal([new AssetEntry(image.ID, "b.png")], after);
-        }
+        Assert.Equal([new AssetEntry(image.ID, "a.png")], before);
+        Assert.Equal([new AssetEntry(image.ID, "b.png")], after);
+    }
 
-        [Fact]
-        public void GetAssets_NothingChanged_GivesTheSameListAgain()
-        {
-            var (processor, textures) = Create();
-            Add<Image>(textures, "a.png");
+    [Fact]
+    public void GetAssets_NothingChanged_GivesTheSameListAgain()
+    {
+        var (processor, textures) = Create();
+        Add<Image>(textures, "a.png");
 
-            Assert.Same(processor.GetAssets(), processor.GetAssets());
-        }
+        Assert.Same(processor.GetAssets(), processor.GetAssets());
+    }
 
-        [Fact]
-        public void GetAssets_ASourceAddedOrRemoved_FollowsTheRepository()
-        {
-            var (processor, textures) = Create();
-            var first = Add<Image>(textures, "a.png");
-            var second = Add<VideoPlayer>(textures, "b.mp4");
-            Assert.Equal(2, processor.GetAssets().Count);
+    [Fact]
+    public void GetAssets_ASourceAddedOrRemoved_FollowsTheRepository()
+    {
+        var (processor, textures) = Create();
+        var first = Add<Image>(textures, "a.png");
+        var second = Add<VideoPlayer>(textures, "b.mp4");
+        Assert.Equal(2, processor.GetAssets().Count);
 
-            textures.RemoveItem(first);
+        textures.RemoveItem(first);
 
-            Assert.Equal([new AssetEntry(second.ID, "b.mp4")], processor.GetAssets());
-        }
+        Assert.Equal([new AssetEntry(second.ID, "b.mp4")], processor.GetAssets());
+    }
 
-        [Fact]
-        public void GetAssets_AHiddenSource_StaysInTheList()
-        {
-            var (processor, textures) = Create();
-            var image = Add<Image>(textures, "a.png");
+    [Fact]
+    public void GetAssets_AHiddenSource_StaysInTheList()
+    {
+        var (processor, textures) = Create();
+        var image = Add<Image>(textures, "a.png");
 
-            image.Hidden.Value = true;
+        image.Hidden.Value = true;
 
-            Assert.Equal([new AssetEntry(image.ID, "a.png")], processor.GetAssets());
-        }
+        Assert.Equal([new AssetEntry(image.ID, "a.png")], processor.GetAssets());
     }
 }

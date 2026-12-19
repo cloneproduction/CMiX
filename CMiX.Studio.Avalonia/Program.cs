@@ -4,22 +4,21 @@
 using System;
 using Avalonia;
 
-namespace CMiX.Studio.Avalonia
-{
-    public static class Program
-    {
-        [STAThread]
-        public static void Main(string[] args)
-        {
-            // App installs CrashSave as soon as the container is built.
-            BuildAvaloniaApp().StartWithClassicDesktopLifetime(args);
-        }
+namespace CMiX.Studio.Avalonia;
 
-        public static AppBuilder BuildAvaloniaApp()
-        {
-            return AppBuilder.Configure<App>()
-                .UsePlatformDetect()
-                .LogToTrace();
-        }
+public static class Program
+{
+    [STAThread]
+    public static void Main(string[] args)
+    {
+        // App installs CrashSave as soon as the container is built.
+        BuildAvaloniaApp().StartWithClassicDesktopLifetime(args);
+    }
+
+    public static AppBuilder BuildAvaloniaApp()
+    {
+        return AppBuilder.Configure<App>()
+            .UsePlatformDetect()
+            .LogToTrace();
     }
 }

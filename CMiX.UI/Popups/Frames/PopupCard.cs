@@ -7,68 +7,67 @@ using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 using CMiX.UI.Popups.Placement;
 
-namespace CMiX.UI.Popups.Frames
+namespace CMiX.UI.Popups.Frames;
+
+// Holds a tooltip or a panel of text: its own padding and colours, and a tip in the colour of the card.
+public class PopupCard : ContentControl
 {
-    // Holds a tooltip or a panel of text: its own padding and colours, and a tip in the colour of the card.
-    public class PopupCard : ContentControl
+    public static readonly StyledProperty<PopupSide> TipEdgeProperty =
+        AvaloniaProperty.Register<PopupCard, PopupSide>(nameof(TipEdge), PopupSide.Top);
+
+    // The edge of the card where the tip is. A tip on the top edge points up.
+    public PopupSide TipEdge
     {
-        public static readonly StyledProperty<PopupSide> TipEdgeProperty =
-            AvaloniaProperty.Register<PopupCard, PopupSide>(nameof(TipEdge), PopupSide.Top);
-
-        // The edge of the card where the tip is. A tip on the top edge points up.
-        public PopupSide TipEdge
-        {
-            get => GetValue(TipEdgeProperty);
-            set => SetValue(TipEdgeProperty, value);
-        }
-
-        public static readonly StyledProperty<double> TipOffsetProperty =
-            AvaloniaProperty.Register<PopupCard, double>(nameof(TipOffset));
-
-        // The distance from the start of the edge (its left or its top end) to the middle of the tip.
-        public double TipOffset
-        {
-            get => GetValue(TipOffsetProperty);
-            set => SetValue(TipOffsetProperty, value);
-        }
-
-        public static readonly StyledProperty<bool> ShowsTipProperty =
-            AvaloniaProperty.Register<PopupCard, bool>(nameof(ShowsTip));
-
-        public bool ShowsTip
-        {
-            get => GetValue(ShowsTipProperty);
-            set => SetValue(ShowsTipProperty, value);
-        }
-
-        private PopupTip? tip;
-
-        protected override Type StyleKeyOverride => typeof(PopupCard);
-
-        // Puts the tip where the placement says, and shows it.
-        public void Place(PlacementResult result)
-        {
-            TipEdge = result.TipEdge;
-            TipOffset = result.TipOffset;
-            ShowsTip = true;
-        }
-
-        public void HideTip() => ShowsTip = false;
-
-        protected override void OnApplyTemplate(TemplateAppliedEventArgs e)
-        {
-            base.OnApplyTemplate(e);
-            tip = e.NameScope.Find<PopupTip>("PART_Tip");
-            UpdateTip();
-        }
-
-        protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
-        {
-            base.OnPropertyChanged(change);
-            if (change.Property == TipEdgeProperty || change.Property == TipOffsetProperty)
-                UpdateTip();
-        }
-
-        private void UpdateTip() => tip?.Place(TipEdge, TipOffset);
+        get => GetValue(TipEdgeProperty);
+        set => SetValue(TipEdgeProperty, value);
     }
+
+    public static readonly StyledProperty<double> TipOffsetProperty =
+        AvaloniaProperty.Register<PopupCard, double>(nameof(TipOffset));
+
+    // The distance from the start of the edge (its left or its top end) to the middle of the tip.
+    public double TipOffset
+    {
+        get => GetValue(TipOffsetProperty);
+        set => SetValue(TipOffsetProperty, value);
+    }
+
+    public static readonly StyledProperty<bool> ShowsTipProperty =
+        AvaloniaProperty.Register<PopupCard, bool>(nameof(ShowsTip));
+
+    public bool ShowsTip
+    {
+        get => GetValue(ShowsTipProperty);
+        set => SetValue(ShowsTipProperty, value);
+    }
+
+    private PopupTip? tip;
+
+    protected override Type StyleKeyOverride => typeof(PopupCard);
+
+    // Puts the tip where the placement says, and shows it.
+    public void Place(PlacementResult result)
+    {
+        TipEdge = result.TipEdge;
+        TipOffset = result.TipOffset;
+        ShowsTip = true;
+    }
+
+    public void HideTip() => ShowsTip = false;
+
+    protected override void OnApplyTemplate(TemplateAppliedEventArgs e)
+    {
+        base.OnApplyTemplate(e);
+        tip = e.NameScope.Find<PopupTip>("PART_Tip");
+        UpdateTip();
+    }
+
+    protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
+    {
+        base.OnPropertyChanged(change);
+        if (change.Property == TipEdgeProperty || change.Property == TipOffsetProperty)
+            UpdateTip();
+    }
+
+    private void UpdateTip() => tip?.Place(TipEdge, TipOffset);
 }

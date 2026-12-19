@@ -7,203 +7,202 @@ using CMiX.Core.Tests.Support;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 
-namespace CMiX.Core.Tests.Assets
+namespace CMiX.Core.Tests.Assets;
+
+// The file walks of the assets, the image test of a folder, an image sequence from a path, and the kind that a selector takes.
+public class AssetTests : IDisposable
 {
-    // The file walks of the assets, the image test of a folder, an image sequence from a path, and the kind that a selector takes.
-    public class AssetTests : IDisposable
+    private readonly TempFolder _tempDir = TempFolder.Create("assets");
+
+    private string Folder => _tempDir.Path;
+
+    public void Dispose() => _tempDir.Dispose();
+
+    private static string WriteFile(string path)
     {
-        private readonly TempFolder _tempDir = TempFolder.Create("assets");
+        Directory.CreateDirectory(Path.GetDirectoryName(path));
+        File.WriteAllText(path, "x");
+        return path;
+    }
 
-        private string Folder => _tempDir.Path;
+    private static AssetSelector CreateSelector() =>
+        TestServiceProviderFactory.Create().GetRequiredService<AssetSelector>();
 
-        public void Dispose() => _tempDir.Dispose();
+    [Fact]
+    public void CollectAssetFilePaths_AFileAndAFolder_GivesTheFileAndEveryFileOfTheFolder()
+    {
+        var file = WriteFile(Path.Combine(Folder, "single.png"));
+        var dropped = Path.Combine(Folder, "dropped");
+        var top = WriteFile(Path.Combine(dropped, "top.png"));
+        var nested = WriteFile(Path.Combine(dropped, "sub", "nested.obj"));
+        var assetManager = new AssetManager(new AssetRepository());
 
-        private static string WriteFile(string path)
-        {
-            Directory.CreateDirectory(Path.GetDirectoryName(path));
-            File.WriteAllText(path, "x");
-            return path;
-        }
+        var result = assetManager.CollectAssetFilePaths([file, dropped]);
 
-        private static AssetSelector CreateSelector() =>
-            TestServiceProviderFactory.Create().GetRequiredService<AssetSelector>();
+        Assert.Equal(file, result[0]);
+        Assert.Equal(new[] { nested, top }.OrderBy(p => p), result.Skip(1).OrderBy(p => p));
+    }
 
-        [Fact]
-        public void CollectAssetFilePaths_AFileAndAFolder_GivesTheFileAndEveryFileOfTheFolder()
-        {
-            var file = WriteFile(Path.Combine(Folder, "single.png"));
-            var dropped = Path.Combine(Folder, "dropped");
-            var top = WriteFile(Path.Combine(dropped, "top.png"));
-            var nested = WriteFile(Path.Combine(dropped, "sub", "nested.obj"));
-            var assetManager = new AssetManager(new AssetRepository());
+    [Fact]
+    public void CollectAssetFilePaths_AMissingPath_GivesNothing()
+    {
+        var assetManager = new AssetManager(new AssetRepository());
 
-            var result = assetManager.CollectAssetFilePaths([file, dropped]);
+        var result = assetManager.CollectAssetFilePaths([Path.Combine(Folder, "missing")]);
 
-            Assert.Equal(file, result[0]);
-            Assert.Equal(new[] { nested, top }.OrderBy(p => p), result.Skip(1).OrderBy(p => p));
-        }
+        Assert.Empty(result);
+    }
 
-        [Fact]
-        public void CollectAssetFilePaths_AMissingPath_GivesNothing()
-        {
-            var assetManager = new AssetManager(new AssetRepository());
+    [Fact]
+    public void ContainsImages_AFolderWithAnImage_IsTrue()
+    {
+        File.WriteAllText(Path.Combine(Folder, "frame_0001.png"), "x");
 
-            var result = assetManager.CollectAssetFilePaths([Path.Combine(Folder, "missing")]);
+        Assert.True(AssetTypes.ContainsImages(Folder));
+    }
 
-            Assert.Empty(result);
-        }
+    [Fact]
+    public void ContainsImages_AFolderWithoutImages_IsFalse()
+    {
+        File.WriteAllText(Path.Combine(Folder, "notes.txt"), "x");
+        File.WriteAllText(Path.Combine(Folder, "clip.mp4"), "x");
 
-        [Fact]
-        public void ContainsImages_AFolderWithAnImage_IsTrue()
-        {
-            File.WriteAllText(Path.Combine(Folder, "frame_0001.png"), "x");
+        Assert.False(AssetTypes.ContainsImages(Folder));
+    }
 
-            Assert.True(AssetTypes.ContainsImages(Folder));
-        }
+    [Fact]
+    public void ContainsImages_AnImageInASubFolder_IsFalse()
+    {
+        WriteFile(Path.Combine(Folder, "sub", "frame.png"));
 
-        [Fact]
-        public void ContainsImages_AFolderWithoutImages_IsFalse()
-        {
-            File.WriteAllText(Path.Combine(Folder, "notes.txt"), "x");
-            File.WriteAllText(Path.Combine(Folder, "clip.mp4"), "x");
+        Assert.False(AssetTypes.ContainsImages(Folder));
+    }
 
-            Assert.False(AssetTypes.ContainsImages(Folder));
-        }
+    [Fact]
+    public void ContainsImages_AMissingFolder_IsFalse()
+    {
+        Assert.False(AssetTypes.ContainsImages(Path.Combine(Folder, "missing")));
+    }
 
-        [Fact]
-        public void ContainsImages_AnImageInASubFolder_IsFalse()
-        {
-            WriteFile(Path.Combine(Folder, "sub", "frame.png"));
+    [Fact]
+    public void SetAssetFromPath_WithFolder_AddsImageSequence()
+    {
+        var selector = CreateSelector();
 
-            Assert.False(AssetTypes.ContainsImages(Folder));
-        }
+        selector.SetAssetFromPath(Folder);
 
-        [Fact]
-        public void ContainsImages_AMissingFolder_IsFalse()
-        {
-            Assert.False(AssetTypes.ContainsImages(Path.Combine(Folder, "missing")));
-        }
+        var sequence = Assert.Single(selector.AssetRepository.ImageSequences);
+        Assert.Equal(Folder, sequence.FilePath);
+        Assert.Equal(Folder, selector.FilePath.Value);
+        Assert.Same(sequence, selector.Asset);
+    }
 
-        [Fact]
-        public void SetAssetFromPath_WithFolder_AddsImageSequence()
-        {
-            var selector = CreateSelector();
+    [Fact]
+    public void SetAssetFromPath_WithSameFolderTwice_KeepsOneImageSequence()
+    {
+        var selector = CreateSelector();
 
-            selector.SetAssetFromPath(Folder);
+        selector.SetAssetFromPath(Folder);
+        var first = selector.Asset;
+        selector.SetAssetFromPath(Folder);
 
-            var sequence = Assert.Single(selector.AssetRepository.ImageSequences);
-            Assert.Equal(Folder, sequence.FilePath);
-            Assert.Equal(Folder, selector.FilePath.Value);
-            Assert.Same(sequence, selector.Asset);
-        }
+        Assert.Single(selector.AssetRepository.ImageSequences);
+        Assert.Same(first, selector.Asset);
+    }
 
-        [Fact]
-        public void SetAssetFromPath_WithSameFolderTwice_KeepsOneImageSequence()
-        {
-            var selector = CreateSelector();
+    [Fact]
+    public void FromModel_WithFolderPath_CreatesImageSequence()
+    {
+        var selector = CreateSelector();
+        var model = new AssetSelectorModel { FilePath = new GenericValueModel<string>(Folder) };
 
-            selector.SetAssetFromPath(Folder);
-            var first = selector.Asset;
-            selector.SetAssetFromPath(Folder);
+        selector.FromModel(model);
 
-            Assert.Single(selector.AssetRepository.ImageSequences);
-            Assert.Same(first, selector.Asset);
-        }
+        Assert.IsType<FolderAsset>(selector.Asset);
+        Assert.Single(selector.AssetRepository.ImageSequences);
+    }
 
-        [Fact]
-        public void FromModel_WithFolderPath_CreatesImageSequence()
-        {
-            var selector = CreateSelector();
-            var model = new AssetSelectorModel { FilePath = new GenericValueModel<string>(Folder) };
+    [Fact]
+    public void SetAssetFromPath_WithMissingPath_CreatesNoAsset()
+    {
+        var selector = CreateSelector();
 
-            selector.FromModel(model);
+        selector.SetAssetFromPath(Path.Combine(Folder, "missing"));
 
-            Assert.IsType<FolderAsset>(selector.Asset);
-            Assert.Single(selector.AssetRepository.ImageSequences);
-        }
+        Assert.Null(selector.Asset);
+        Assert.Empty(selector.AssetRepository.ImageSequences);
+    }
 
-        [Fact]
-        public void SetAssetFromPath_WithMissingPath_CreatesNoAsset()
-        {
-            var selector = CreateSelector();
+    [Fact]
+    public void FindByPath_ALut_GivesTheAsset()
+    {
+        var path = WriteFile(Path.Combine(Folder, "look.cube"));
+        var assetManager = new AssetManager(new AssetRepository());
 
-            selector.SetAssetFromPath(Path.Combine(Folder, "missing"));
+        assetManager.CreateAssetFromPath(path);
 
-            Assert.Null(selector.Asset);
-            Assert.Empty(selector.AssetRepository.ImageSequences);
-        }
+        var lut = Assert.Single(assetManager.AssetRepository.Luts);
+        Assert.Equal(AssetKind.Lut, lut.Kind);
+        Assert.Same(lut, assetManager.AssetRepository.FindByPath(path));
+    }
 
-        [Fact]
-        public void FindByPath_ALut_GivesTheAsset()
-        {
-            var path = WriteFile(Path.Combine(Folder, "look.cube"));
-            var assetManager = new AssetManager(new AssetRepository());
+    [Fact]
+    public void SetAssetFromPath_AFileOfAnotherKind_AddsNothing()
+    {
+        var selector = CreateSelector().OfKind(AssetKind.Image);
+        var video = WriteFile(Path.Combine(Folder, "clip.mp4"));
 
-            assetManager.CreateAssetFromPath(path);
+        selector.SetAssetFromPath(video);
 
-            var lut = Assert.Single(assetManager.AssetRepository.Luts);
-            Assert.Equal(AssetKind.Lut, lut.Kind);
-            Assert.Same(lut, assetManager.AssetRepository.FindByPath(path));
-        }
+        Assert.Empty(selector.AssetRepository.Videos);
+        Assert.Null(selector.Asset);
+        Assert.True(string.IsNullOrEmpty(selector.FilePath.Value));
+    }
 
-        [Fact]
-        public void SetAssetFromPath_AFileOfAnotherKind_AddsNothing()
-        {
-            var selector = CreateSelector().OfKind(AssetKind.Image);
-            var video = WriteFile(Path.Combine(Folder, "clip.mp4"));
+    [Fact]
+    public void SetAssetFromPath_AKnownAssetOfAnotherKind_KeepsThePath()
+    {
+        var selector = CreateSelector().OfKind(AssetKind.Lut);
+        var image = WriteFile(Path.Combine(Folder, "one.png"));
+        selector.AssetRepository.Add(new FileAsset(image, AssetKind.Image));
 
-            selector.SetAssetFromPath(video);
+        selector.SetAssetFromPath(image);
 
-            Assert.Empty(selector.AssetRepository.Videos);
-            Assert.Null(selector.Asset);
-            Assert.True(string.IsNullOrEmpty(selector.FilePath.Value));
-        }
+        Assert.Null(selector.Asset);
+        Assert.True(string.IsNullOrEmpty(selector.FilePath.Value));
+    }
 
-        [Fact]
-        public void SetAssetFromPath_AKnownAssetOfAnotherKind_KeepsThePath()
-        {
-            var selector = CreateSelector().OfKind(AssetKind.Lut);
-            var image = WriteFile(Path.Combine(Folder, "one.png"));
-            selector.AssetRepository.Add(new FileAsset(image, AssetKind.Image));
+    [Fact]
+    public void FromModel_APathOfAnotherKind_KeepsThePathAndGivesNoAsset()
+    {
+        var selector = CreateSelector().OfKind(AssetKind.Geometry);
+        var image = WriteFile(Path.Combine(Folder, "one.png"));
+        var model = new AssetSelectorModel { FilePath = new GenericValueModel<string>(image) };
 
-            selector.SetAssetFromPath(image);
+        selector.FromModel(model);
 
-            Assert.Null(selector.Asset);
-            Assert.True(string.IsNullOrEmpty(selector.FilePath.Value));
-        }
+        Assert.Equal(image, selector.FilePath.Value);
+        Assert.Null(selector.Asset);
+        Assert.Empty(selector.AssetRepository.Images);
+    }
 
-        [Fact]
-        public void FromModel_APathOfAnotherKind_KeepsThePathAndGivesNoAsset()
-        {
-            var selector = CreateSelector().OfKind(AssetKind.Geometry);
-            var image = WriteFile(Path.Combine(Folder, "one.png"));
-            var model = new AssetSelectorModel { FilePath = new GenericValueModel<string>(image) };
+    [Fact]
+    public void SetAssetFromPath_AFileOfItsKind_SelectsTheAsset()
+    {
+        var selector = CreateSelector().OfKind(AssetKind.Lut);
+        var lut = WriteFile(Path.Combine(Folder, "look.cube"));
 
-            selector.FromModel(model);
+        selector.SetAssetFromPath(lut);
 
-            Assert.Equal(image, selector.FilePath.Value);
-            Assert.Null(selector.Asset);
-            Assert.Empty(selector.AssetRepository.Images);
-        }
+        Assert.Same(Assert.Single(selector.AssetRepository.Luts), selector.Asset);
+    }
 
-        [Fact]
-        public void SetAssetFromPath_AFileOfItsKind_SelectsTheAsset()
-        {
-            var selector = CreateSelector().OfKind(AssetKind.Lut);
-            var lut = WriteFile(Path.Combine(Folder, "look.cube"));
+    [Fact]
+    public void Name_OfAFolderAsset_IsTheLastFolderName()
+    {
+        var path = Path.Combine(Path.GetTempPath(), "frames");
 
-            selector.SetAssetFromPath(lut);
-
-            Assert.Same(Assert.Single(selector.AssetRepository.Luts), selector.Asset);
-        }
-
-        [Fact]
-        public void Name_OfAFolderAsset_IsTheLastFolderName()
-        {
-            var path = Path.Combine(Path.GetTempPath(), "frames");
-
-            Assert.Equal("frames", new FolderAsset(path).Name);
-            Assert.Equal("frames", new FolderAsset(path + Path.DirectorySeparatorChar).Name);
-        }
+        Assert.Equal("frames", new FolderAsset(path).Name);
+        Assert.Equal("frames", new FolderAsset(path + Path.DirectorySeparatorChar).Name);
     }
 }

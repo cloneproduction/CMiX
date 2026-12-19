@@ -9,27 +9,26 @@ using CMiX.Core.Prefabs.Managers;
 using CMiX.Core.Rendering.Lights;
 using CommunityToolkit.Mvvm.ComponentModel;
 
-namespace CMiX.Core.Modulation.Modifiers
+namespace CMiX.Core.Modulation.Modifiers;
+
+[ModifierPanel(typeof(LightEntity))]
+[ModifierPanel(typeof(Entity))]
+public partial class ColorPaletteModifier : Item, IModifier, IDisposable
 {
-    [ModifierPanel(typeof(LightEntity))]
-    [ModifierPanel(typeof(Entity))]
-    public partial class ColorPaletteModifier : Item, IModifier, IDisposable
+    public ColorPaletteModifier(PartFactory parts)
     {
-        public ColorPaletteModifier(PartFactory parts)
-        {
-            ColorManager = parts.Make<PrefabManager>();
-            Resample = parts.Value<ResamplingMethod>();
-        }
+        ColorManager = parts.Make<PrefabManager>();
+        Resample = parts.Value<ResamplingMethod>();
+    }
 
-        public PrefabManager ColorManager { get; set; }
-        public GenericValue<ResamplingMethod> Resample { get; set; }
+    public PrefabManager ColorManager { get; set; }
+    public GenericValue<ResamplingMethod> Resample { get; set; }
 
-        [ObservableProperty]
-        private bool isExpanded = true;
+    [ObservableProperty]
+    private bool isExpanded = true;
 
-        public void Dispose()
-        {
-            ColorManager.Dispose();
-        }
+    public void Dispose()
+    {
+        ColorManager.Dispose();
     }
 }

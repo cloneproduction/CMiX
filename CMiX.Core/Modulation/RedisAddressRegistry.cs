@@ -10,62 +10,61 @@ using CMiX.Core.Prefabs.Managers;
 using CMiX.Core.Undo;
 using CommunityToolkit.Mvvm.Input;
 
-namespace CMiX.Core.Modulation
+namespace CMiX.Core.Modulation;
+
+// The Redis addresses of the project. A Redis modulator selects one of them.
+public class RedisAddressRegistry
 {
-    // The Redis addresses of the project. A Redis modulator selects one of them.
-    public class RedisAddressRegistry
+    private readonly TransactionManager _transactions;
+    private readonly ControlRepository _controlRepository;
+
+    public RedisAddressRegistry(PrefabManager addressManager, TransactionManager transactions, ControlRepository controlRepository)
     {
-        private readonly TransactionManager _transactions;
-        private readonly ControlRepository _controlRepository;
+        _transactions = transactions;
+        _controlRepository = controlRepository;
+        AddressManager = addressManager;
+        addressManager.Activate();
 
-        public RedisAddressRegistry(PrefabManager addressManager, TransactionManager transactions, ControlRepository controlRepository)
-        {
-            _transactions = transactions;
-            _controlRepository = controlRepository;
-            AddressManager = addressManager;
-            addressManager.Activate();
+        addressManager.ManagerData.Items.CollectionChanged += OnItemsChanged;
+        AddAddressCommand = new RelayCommand(AddAddress);
+        RemoveAddressCommand = new RelayCommand<IControl>(RemoveAddress);
+    }
 
-            addressManager.ManagerData.Items.CollectionChanged += OnItemsChanged;
-            AddAddressCommand = new RelayCommand(AddAddress);
-            RemoveAddressCommand = new RelayCommand<IControl>(RemoveAddress);
-        }
+    public PrefabManager AddressManager { get; }
 
-        public PrefabManager AddressManager { get; }
+    public ICommand AddAddressCommand { get; }
+    public ICommand RemoveAddressCommand { get; }
 
-        public ICommand AddAddressCommand { get; }
-        public ICommand RemoveAddressCommand { get; }
+    public IEnumerable<RedisAddress> Addresses =>
+        AddressManager.ManagerData.Items.OfType<RedisAddress>();
 
-        public IEnumerable<RedisAddress> Addresses =>
-            AddressManager.ManagerData.Items.OfType<RedisAddress>();
+    // A new address has a name, "Address.001" and so on, so that the list row has a text to edit.
+    public void AddAddress() =>
+        AddressManager.AddItem(typeof(RedisAddress), item => ((RedisAddress)item).Value = NextName());
 
-        // A new address has a name, "Address.001" and so on, so that the list row has a text to edit.
-        public void AddAddress() =>
-            AddressManager.AddItem(typeof(RedisAddress), item => ((RedisAddress)item).Value = NextName());
+    // The first free name of the form "Address.001", as for the other items.
+    private string NextName()
+    {
+        var used = Addresses.Select(address => address.Value).ToHashSet();
+        return UniqueNameRules.FirstFree(DefaultName, used.Contains);
+    }
 
-        // The first free name of the form "Address.001", as for the other items.
-        private string NextName()
-        {
-            var used = Addresses.Select(address => address.Value).ToHashSet();
-            return UniqueNameRules.FirstFree(DefaultName, used.Contains);
-        }
+    private const string DefaultName = "Address";
 
-        private const string DefaultName = "Address";
+    // The modulators that select the address clear their selection in the same undo step as the removal.
+    public void RemoveAddress(IControl address)
+    {
+        using (_transactions.Begin())
+            AddressManager.RemoveItem(address);
+    }
 
-        // The modulators that select the address clear their selection in the same undo step as the removal.
-        public void RemoveAddress(IControl address)
-        {
-            using (_transactions.Begin())
-                AddressManager.RemoveItem(address);
-        }
+    private void OnItemsChanged(object sender, NotifyCollectionChangedEventArgs e)
+    {
+        if (e.Action != NotifyCollectionChangedAction.Remove || e.OldItems is null)
+            return;
 
-        private void OnItemsChanged(object sender, NotifyCollectionChangedEventArgs e)
-        {
-            if (e.Action != NotifyCollectionChangedAction.Remove || e.OldItems is null)
-                return;
-
-            foreach (var address in e.OldItems.OfType<RedisAddress>())
-                foreach (var modulator in _controlRepository.Controls.OfType<RedisModulatorBase>().ToList())
-                    modulator.OnAddressRemoved(address.ID);
-        }
+        foreach (var address in e.OldItems.OfType<RedisAddress>())
+            foreach (var modulator in _controlRepository.Controls.OfType<RedisModulatorBase>().ToList())
+                modulator.OnAddressRemoved(address.ID);
     }
 }

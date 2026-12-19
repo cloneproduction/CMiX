@@ -3,14 +3,13 @@
 
 using Avalonia.Controls;
 
-namespace CMiX.Studio.Avalonia.Views.Texturing.Sources
+namespace CMiX.Studio.Avalonia.Views.Texturing.Sources;
+
+// The levels of a texture source: Contrast and Bias.
+public partial class EditorSourceLevels : UserControl
 {
-    // The levels of a texture source: Contrast and Bias.
-    public partial class EditorSourceLevels : UserControl
+    public EditorSourceLevels()
     {
-        public EditorSourceLevels()
-        {
-            InitializeComponent();
-        }
+        InitializeComponent();
     }
 }

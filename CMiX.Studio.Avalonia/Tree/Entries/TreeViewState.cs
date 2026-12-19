@@ -3,24 +3,23 @@
 
 using CommunityToolkit.Mvvm.ComponentModel;
 
-namespace CMiX.Studio.Avalonia.Tree.Entries
+namespace CMiX.Studio.Avalonia.Tree.Entries;
+
+// The view pushes its pointer and its focus here. The hooks of TreeViewSet read it.
+public sealed partial class TreeViewState : ObservableObject
 {
-    // The view pushes its pointer and its focus here. The hooks of TreeViewSet read it.
-    public sealed partial class TreeViewState : ObservableObject
-    {
-        [ObservableProperty]
-        private bool isPointerOverTree;
+    [ObservableProperty]
+    private bool isPointerOverTree;
 
-        [ObservableProperty]
-        private bool isTreeFocused;
+    [ObservableProperty]
+    private bool isTreeFocused;
 
-        [ObservableProperty]
-        private bool isTextBoxFocused;
+    [ObservableProperty]
+    private bool isTextBoxFocused;
 
-        [ObservableProperty]
-        private bool isFocusInOtherPanel;
+    [ObservableProperty]
+    private bool isFocusInOtherPanel;
 
-        [ObservableProperty]
-        private bool isPanelFocused;
-    }
+    [ObservableProperty]
+    private bool isPanelFocused;
 }

@@ -3,13 +3,12 @@
 
 using Avalonia.Controls;
 
-namespace CMiX.Studio.Avalonia.Views.Modulation
+namespace CMiX.Studio.Avalonia.Views.Modulation;
+
+public partial class PanelRedisAddresses : UserControl
 {
-    public partial class PanelRedisAddresses : UserControl
+    public PanelRedisAddresses()
     {
-        public PanelRedisAddresses()
-        {
-            InitializeComponent();
-        }
+        InitializeComponent();
     }
 }

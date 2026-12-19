@@ -4,16 +4,15 @@
 using CMiX.Core.Prefabs;
 using CMiX.Core.Prefabs.Managers;
 
-namespace CMiX.Core.Modulation.Modifiers
+namespace CMiX.Core.Modulation.Modifiers;
+
+public record ScaleModifierModel : ItemModel
 {
-    public record ScaleModifierModel : ItemModel
-    {
-        public bool IsExpanded { get; set; } = true;
-        public ModulatableValueModel<float> X { get; set; } = ModulatableValueModel<float>.Of(1f);
-        public ModulatableValueModel<float> Y { get; set; } = ModulatableValueModel<float>.Of(1f);
-        public ModulatableValueModel<float> Z { get; set; } = ModulatableValueModel<float>.Of(1f);
-        public ModulatableValueModel<float> Uniform { get; set; } = ModulatableValueModel<float>.Of(1f);
-        public PrefabManagerModel ModulatorManager { get; set; } = new();
-        public ModifierModeSelectorModel ModifierModeSelector { get; set; } = new(ModifierMode.PerInstance, 1);
-    }
+    public bool IsExpanded { get; set; } = true;
+    public ModulatableValueModel<float> X { get; set; } = ModulatableValueModel<float>.Of(1f);
+    public ModulatableValueModel<float> Y { get; set; } = ModulatableValueModel<float>.Of(1f);
+    public ModulatableValueModel<float> Z { get; set; } = ModulatableValueModel<float>.Of(1f);
+    public ModulatableValueModel<float> Uniform { get; set; } = ModulatableValueModel<float>.Of(1f);
+    public PrefabManagerModel ModulatorManager { get; set; } = new();
+    public ModifierModeSelectorModel ModifierModeSelector { get; set; } = new(ModifierMode.PerInstance, 1);
 }

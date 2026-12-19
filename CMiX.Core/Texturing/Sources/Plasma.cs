@@ -5,30 +5,29 @@ using CMiX.Core.BaseControls;
 using CMiX.Core.Factories;
 using CMiX.Core.Modulation;
 
-namespace CMiX.Core.Texturing.Sources
+namespace CMiX.Core.Texturing.Sources;
+
+[SourceCategory(SourceCategory.Pattern)]
+public class Plasma : TextureSourceShaderBase
 {
-    [SourceCategory(SourceCategory.Pattern)]
-    public class Plasma : TextureSourceShaderBase
+    public Plasma(PartFactory parts) : base(parts)
     {
-        public Plasma(PartFactory parts) : base(parts)
-        {
-            Time = parts.Modulatable<float>().Labeled(nameof(Time));
-            Frequency = parts.Make<ModulatableVector2>().Labeled(nameof(Frequency));
-            Contrast = parts.Modulatable<float>().Labeled(nameof(Contrast));
-            Bias = parts.Modulatable<float>().Labeled(nameof(Bias));
-            ColorA = parts.Value<string>().Labeled(nameof(ColorA));
-            ColorB = parts.Value<string>().Labeled(nameof(ColorB));
+        Time = parts.Modulatable<float>().Labeled(nameof(Time));
+        Frequency = parts.Make<ModulatableVector2>().Labeled(nameof(Frequency));
+        Contrast = parts.Modulatable<float>().Labeled(nameof(Contrast));
+        Bias = parts.Modulatable<float>().Labeled(nameof(Bias));
+        ColorA = parts.Value<string>().Labeled(nameof(ColorA));
+        ColorB = parts.Value<string>().Labeled(nameof(ColorB));
 
-            // The order of the shader pins.
-            Bindables = [Time, Frequency.X, Frequency.Y, Contrast, Bias];
-            Colors = [ColorA, ColorB];
-        }
-
-        public ModulatableValue<float> Time { get; }
-        public ModulatableVector2 Frequency { get; }
-        public ModulatableValue<float> Contrast { get; }
-        public ModulatableValue<float> Bias { get; }
-        public GenericValue<string> ColorA { get; set; }
-        public GenericValue<string> ColorB { get; set; }
+        // The order of the shader pins.
+        Bindables = [Time, Frequency.X, Frequency.Y, Contrast, Bias];
+        Colors = [ColorA, ColorB];
     }
+
+    public ModulatableValue<float> Time { get; }
+    public ModulatableVector2 Frequency { get; }
+    public ModulatableValue<float> Contrast { get; }
+    public ModulatableValue<float> Bias { get; }
+    public GenericValue<string> ColorA { get; set; }
+    public GenericValue<string> ColorB { get; set; }
 }

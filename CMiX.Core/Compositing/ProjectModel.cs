@@ -6,15 +6,14 @@ using CMiX.Core.Prefabs.Managers;
 using CMiX.Core.Rendering;
 using CMiX.Core.Tempo;
 
-namespace CMiX.Core.Compositing
-{
-    public record ProjectModel : ItemModel
-    {
-        public ProjectModel() => ID = ManagerIDs.Project;
+namespace CMiX.Core.Compositing;
 
-        public PrefabManagerModel CompositionManager {  get; set; } = new();
-        public MasterBeatModel MasterBeat { get; set; } = new();
-        public OutputMappingManagerModel OutputMappingManager { get; set; } = new();
-        public PrefabManagerModel RedisAddressManager { get; set; } = new();
-    }
+public record ProjectModel : ItemModel
+{
+    public ProjectModel() => ID = ManagerIDs.Project;
+
+    public PrefabManagerModel CompositionManager {  get; set; } = new();
+    public MasterBeatModel MasterBeat { get; set; } = new();
+    public OutputMappingManagerModel OutputMappingManager { get; set; } = new();
+    public PrefabManagerModel RedisAddressManager { get; set; } = new();
 }

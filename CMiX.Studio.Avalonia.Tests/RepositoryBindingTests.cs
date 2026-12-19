@@ -3,35 +3,34 @@ using CMiX.Core.Prefabs;
 using CMiX.Studio.Avalonia.Tests.Support;
 using Xunit;
 
-namespace CMiX.Studio.Avalonia.Tests
+namespace CMiX.Studio.Avalonia.Tests;
+
+// A binding to a name that does not exist fails without a message and the list stays empty.
+public class RepositoryBindingTests
 {
-    // A binding to a name that does not exist fails without a message and the list stays empty.
-    public class RepositoryBindingTests
+    private static readonly Regex Comment = new("<!--.*?-->", RegexOptions.Singleline);
+    private static readonly Regex Path = new(@"ControlRepository\.([A-Za-z]+)");
+
+    [Fact]
+    public void Scan_EveryBindingToTheRepository_NamesAMemberThatExists()
     {
-        private static readonly Regex Comment = new("<!--.*?-->", RegexOptions.Singleline);
-        private static readonly Regex Path = new(@"ControlRepository\.([A-Za-z]+)");
+        var members = typeof(ControlRepository).GetMembers().Select(member => member.Name).ToHashSet();
+        var violations = new List<string>();
+        var pathCount = 0;
 
-        [Fact]
-        public void Scan_EveryBindingToTheRepository_NamesAMemberThatExists()
+        foreach (var file in SourceTree.AxamlFiles())
         {
-            var members = typeof(ControlRepository).GetMembers().Select(member => member.Name).ToHashSet();
-            var violations = new List<string>();
-            var pathCount = 0;
+            var text = Comment.Replace(File.ReadAllText(file), "");
 
-            foreach (var file in SourceTree.AxamlFiles())
+            foreach (Match match in Path.Matches(text))
             {
-                var text = Comment.Replace(File.ReadAllText(file), "");
-
-                foreach (Match match in Path.Matches(text))
-                {
-                    pathCount++;
-                    if (!members.Contains(match.Groups[1].Value))
-                        violations.Add($"{SourceTree.Relative(file)}: ControlRepository.{match.Groups[1].Value} does not exist");
-                }
+                pathCount++;
+                if (!members.Contains(match.Groups[1].Value))
+                    violations.Add($"{SourceTree.Relative(file)}: ControlRepository.{match.Groups[1].Value} does not exist");
             }
-
-            Assert.True(pathCount >= 9, $"The scan found only {pathCount} paths. The scan is broken.");
-            Assert.True(violations.Count == 0, string.Join(Environment.NewLine, violations));
         }
+
+        Assert.True(pathCount >= 9, $"The scan found only {pathCount} paths. The scan is broken.");
+        Assert.True(violations.Count == 0, string.Join(Environment.NewLine, violations));
     }
 }

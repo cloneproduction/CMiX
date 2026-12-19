@@ -8,14 +8,13 @@ using CMiX.Core.Prefabs.Managers;
 using CMiX.Core.Transformation;
 using CMiX.Shaders;
 
-namespace CMiX.Core.Texturing.Filters
+namespace CMiX.Core.Texturing.Filters;
+
+public record HatchFromTextureModel : TextureFilterModel
 {
-    public record HatchFromTextureModel : TextureFilterModel
-    {
-        public PrefabManagerModel HatchSelector { get; set; } = new();
-        public GenericValueModel<string> Color { get; set; } = new("#FFBCBCBC");
-        public ModulatableValueModel<float> Brightness { get; set; } = ModulatableValueModel<float>.Of(2.5f);
-        public ModulatableValueModel<float> Size { get; set; } = ModulatableValueModel<float>.Of(8.0f);
-        public ModulatableValueModel<float> Amount { get; set; } = ModulatableValueModel<float>.Of(1.0f);
-    }
+    public PrefabManagerModel HatchSelector { get; set; } = new();
+    public GenericValueModel<string> Color { get; set; } = new("#FFBCBCBC");
+    public ModulatableValueModel<float> Brightness { get; set; } = ModulatableValueModel<float>.Of(2.5f);
+    public ModulatableValueModel<float> Size { get; set; } = ModulatableValueModel<float>.Of(8.0f);
+    public ModulatableValueModel<float> Amount { get; set; } = ModulatableValueModel<float>.Of(1.0f);
 }

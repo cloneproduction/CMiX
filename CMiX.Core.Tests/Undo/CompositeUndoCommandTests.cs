@@ -6,52 +6,51 @@ using CMiX.Core.Undo;
 using Xunit;
 using FakeControl = CMiX.Core.Tests.Support.FakeItemList.FakeControl;
 
-namespace CMiX.Core.Tests.Undo
+namespace CMiX.Core.Tests.Undo;
+
+public class CompositeUndoCommandTests
 {
-    public class CompositeUndoCommandTests
+    [Fact]
+    public void Dispose_TwoOwningSteps_ReleasesBothItems()
     {
-        [Fact]
-        public void Dispose_TwoOwningSteps_ReleasesBothItems()
+        var a = new FakeControl();
+        var b = new FakeControl();
+        var list = new FakeItemList { Items = { a, b } };
+        var removeA = new RemoveItemUndoCommand(list, a);
+        var removeB = new RemoveItemUndoCommand(list, b);
+        removeA.Execute();
+        removeB.Execute();
+        var composite = new CompositeUndoCommand([removeA, removeB]);
+
+        composite.Dispose();
+
+        Assert.Equal(new IControl[] { a, b }, list.Released);
+    }
+
+    [Fact]
+    public void Undo_TwoSteps_UndoesThemNewestFirst()
+    {
+        var log = new List<string>();
+        var composite = new CompositeUndoCommand([new RecordingUndoCommand(1, log), new RecordingUndoCommand(2, log)]);
+        composite.Execute();
+
+        composite.Undo();
+
+        Assert.Equal(new[] { "Execute 1", "Execute 2", "Undo 2", "Undo 1" }, log);
+    }
+
+    private sealed class RecordingUndoCommand : IUndoCommand
+    {
+        private readonly int _id;
+        private readonly List<string> _log;
+
+        public RecordingUndoCommand(int id, List<string> log)
         {
-            var a = new FakeControl();
-            var b = new FakeControl();
-            var list = new FakeItemList { Items = { a, b } };
-            var removeA = new RemoveItemUndoCommand(list, a);
-            var removeB = new RemoveItemUndoCommand(list, b);
-            removeA.Execute();
-            removeB.Execute();
-            var composite = new CompositeUndoCommand([removeA, removeB]);
-
-            composite.Dispose();
-
-            Assert.Equal(new IControl[] { a, b }, list.Released);
+            _id = id;
+            _log = log;
         }
 
-        [Fact]
-        public void Undo_TwoSteps_UndoesThemNewestFirst()
-        {
-            var log = new List<string>();
-            var composite = new CompositeUndoCommand([new RecordingUndoCommand(1, log), new RecordingUndoCommand(2, log)]);
-            composite.Execute();
-
-            composite.Undo();
-
-            Assert.Equal(new[] { "Execute 1", "Execute 2", "Undo 2", "Undo 1" }, log);
-        }
-
-        private sealed class RecordingUndoCommand : IUndoCommand
-        {
-            private readonly int _id;
-            private readonly List<string> _log;
-
-            public RecordingUndoCommand(int id, List<string> log)
-            {
-                _id = id;
-                _log = log;
-            }
-
-            public void Execute() => _log.Add($"Execute {_id}");
-            public void Undo() => _log.Add($"Undo {_id}");
-        }
+        public void Execute() => _log.Add($"Execute {_id}");
+        public void Undo() => _log.Add($"Undo {_id}");
     }
 }

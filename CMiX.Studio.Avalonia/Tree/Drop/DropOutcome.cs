@@ -6,13 +6,12 @@ using System.Collections.Generic;
 using CMiX.Core.Prefabs;
 using CMiX.Core.Prefabs.Managers;
 
-namespace CMiX.Studio.Avalonia.Tree.Drop
-{
-    public sealed record DropOutcome(bool Moved, IReadOnlyList<IPrefab> Blocking)
-    {
-        public static DropOutcome None { get; } = new(false, []);
+namespace CMiX.Studio.Avalonia.Tree.Drop;
 
-        public static DropOutcome From(MoveResult result) =>
-            new(result.Moved, result.Blocking);
-    }
+public sealed record DropOutcome(bool Moved, IReadOnlyList<IPrefab> Blocking)
+{
+    public static DropOutcome None { get; } = new(false, []);
+
+    public static DropOutcome From(MoveResult result) =>
+        new(result.Moved, result.Blocking);
 }

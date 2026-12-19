@@ -7,109 +7,108 @@ using CMiX.Studio.Avalonia.Tree.Kinds;
 using Xunit;
 using Image = CMiX.Core.Texturing.Sources.Image;
 
-namespace CMiX.Studio.Avalonia.Tests.Tree.Add
+namespace CMiX.Studio.Avalonia.Tests.Tree.Add;
+
+// AddableTypes.LabelOf gives the label of a type in the menus of the tree and in the add panels.
+public class AddableTypesTests
 {
-    // AddableTypes.LabelOf gives the label of a type in the menus of the tree and in the add panels.
-    public class AddableTypesTests
+    [Fact]
+    public void LabelOf_AModifierType_DropsTheSuffix()
     {
-        [Fact]
-        public void LabelOf_AModifierType_DropsTheSuffix()
+        Assert.Equal("Translate", AddableTypes.LabelOf(typeof(TranslateModifier)));
+    }
+
+    [Fact]
+    public void LabelOf_AModulatorType_DropsTheSuffix()
+    {
+        Assert.Equal("LFO", AddableTypes.LabelOf(typeof(LFOModulator)));
+    }
+
+    [Fact]
+    public void LabelOf_TheLISAModulator_IsLISA()
+    {
+        Assert.Equal("LISA", AddableTypes.LabelOf(typeof(LISAModulator)));
+    }
+
+    [Fact]
+    public void LabelOf_ATextureType_KeepsTheName()
+    {
+        Assert.Equal("Image", AddableTypes.LabelOf(typeof(Image)));
+    }
+
+    [Fact]
+    public void LabelOf_ATypeWithAModifierLabel_UsesTheLabel()
+    {
+        Assert.Equal("Visibility", AddableTypes.LabelOf(typeof(ComposableVisibilityModifier)));
+    }
+
+    [Fact]
+    public void LabelOf_ATypeThatIsNoModifier_KeepsTheSuffix()
+    {
+        Assert.Equal("Plain Modifier", AddableTypes.LabelOf(typeof(PlainModifier)));
+    }
+
+    [Fact]
+    public void GroupsOf_TypesWithNoCategory_GivesOneGroupWithNoHeaderInTheOrderOfTheTypes()
+    {
+        var group = Assert.Single(AddableTypes.GroupsOf([typeof(TranslateModifier), typeof(Image)]));
+
+        Assert.False(group.HasHeader);
+        Assert.Equal(["Translate", "Image"], group.Items.Select(item => item.Text));
+        Assert.Equal([typeof(TranslateModifier), typeof(Image)], group.Items.Select(item => item.Value));
+    }
+
+    [Fact]
+    public void GroupsOf_TheModulators_GivesOneGroupPerCategoryInternalFirst()
+    {
+        var groups = AddableTypes.GroupsOf([typeof(LFOModulator), typeof(RedisFloatModulator), typeof(RandomModulator)]);
+
+        Assert.Equal(["Internal", "External"], groups.Select(group => group.Header));
+        Assert.Equal(["LFO", "Random"], groups[0].Items.Select(item => item.Text));
+        Assert.Equal(["Redis Float"], groups[1].Items.Select(item => item.Text));
+    }
+
+    [Fact]
+    public void GroupsOf_TheFilters_GivesOneGroupPerCategoryInTheOrderOfTheEnum()
+    {
+        var types = AddableTypes.ForInterface(typeof(ITextureFilter));
+
+        var groups = AddableTypes.GroupsOf(types);
+
+        var categories = Enum.GetValues<FilterCategory>().Where(category => types.Any(type => FilterCategoryAttribute.Of(type) == category));
+        Assert.Equal(categories.Select(category => category.ToString()), groups.Select(group => group.Header));
+        Assert.All(groups, group => Assert.Equal(TreeCategory.Filter, group.Kind));
+        foreach (var type in types)
         {
-            Assert.Equal("Translate", AddableTypes.LabelOf(typeof(TranslateModifier)));
+            var group = Assert.Single(groups, candidate => candidate.Items.Any(item => Equals(item.Value, type)));
+            Assert.Equal(FilterCategoryAttribute.Of(type).ToString(), group.Header);
         }
+    }
 
-        [Fact]
-        public void LabelOf_AModulatorType_DropsTheSuffix()
-        {
-            Assert.Equal("LFO", AddableTypes.LabelOf(typeof(LFOModulator)));
-        }
+    [Fact]
+    public void GroupsOf_TheSources_GivesOneGroupPerCategoryInTheOrderOfTheEnum()
+    {
+        var groups = AddableTypes.GroupsOf(AddableTypes.ForInterface(typeof(ITextureSource)));
 
-        [Fact]
-        public void LabelOf_TheLISAModulator_IsLISA()
-        {
-            Assert.Equal("LISA", AddableTypes.LabelOf(typeof(LISAModulator)));
-        }
+        Assert.Equal(Enum.GetNames<SourceCategory>(), groups.Select(group => group.Header));
+        Assert.All(groups, group => Assert.Equal(TreeCategory.Texture, group.Kind));
+        Assert.Equal(6, groups[0].Items.Count);
+        Assert.Equal(["Bubble Noise", "Fbm", "Lava", "Liquish", "Noise", "Voronoi", "Voronoise", "White Noise"], groups[1].Items.Select(item => item.Text));
+        Assert.Equal(["Checker Board", "Electricity", "Grid", "Plasma", "Quasi Crystal"], groups[2].Items.Select(item => item.Text));
+        Assert.Equal(["Gradient", "Gradient Mesh", "Pillow", "Rectangle", "Solid Color", "Tex Coord"], groups[3].Items.Select(item => item.Text));
+    }
 
-        [Fact]
-        public void LabelOf_ATextureType_KeepsTheName()
-        {
-            Assert.Equal("Image", AddableTypes.LabelOf(typeof(Image)));
-        }
+    [Fact]
+    public void GroupsOf_TheSources_ShowsGridPatternAsGridInThePatternGroup()
+    {
+        var groups = AddableTypes.GroupsOf(AddableTypes.ForInterface(typeof(ITextureSource)));
 
-        [Fact]
-        public void LabelOf_ATypeWithAModifierLabel_UsesTheLabel()
-        {
-            Assert.Equal("Visibility", AddableTypes.LabelOf(typeof(ComposableVisibilityModifier)));
-        }
+        var pattern = Assert.Single(groups, group => group.Header == nameof(SourceCategory.Pattern));
+        var entry = Assert.Single(pattern.Items, item => Equals(item.Value, typeof(GridPattern)));
+        Assert.Equal("Grid", entry.Text);
+    }
 
-        [Fact]
-        public void LabelOf_ATypeThatIsNoModifier_KeepsTheSuffix()
-        {
-            Assert.Equal("Plain Modifier", AddableTypes.LabelOf(typeof(PlainModifier)));
-        }
-
-        [Fact]
-        public void GroupsOf_TypesWithNoCategory_GivesOneGroupWithNoHeaderInTheOrderOfTheTypes()
-        {
-            var group = Assert.Single(AddableTypes.GroupsOf([typeof(TranslateModifier), typeof(Image)]));
-
-            Assert.False(group.HasHeader);
-            Assert.Equal(["Translate", "Image"], group.Items.Select(item => item.Text));
-            Assert.Equal([typeof(TranslateModifier), typeof(Image)], group.Items.Select(item => item.Value));
-        }
-
-        [Fact]
-        public void GroupsOf_TheModulators_GivesOneGroupPerCategoryInternalFirst()
-        {
-            var groups = AddableTypes.GroupsOf([typeof(LFOModulator), typeof(RedisFloatModulator), typeof(RandomModulator)]);
-
-            Assert.Equal(["Internal", "External"], groups.Select(group => group.Header));
-            Assert.Equal(["LFO", "Random"], groups[0].Items.Select(item => item.Text));
-            Assert.Equal(["Redis Float"], groups[1].Items.Select(item => item.Text));
-        }
-
-        [Fact]
-        public void GroupsOf_TheFilters_GivesOneGroupPerCategoryInTheOrderOfTheEnum()
-        {
-            var types = AddableTypes.ForInterface(typeof(ITextureFilter));
-
-            var groups = AddableTypes.GroupsOf(types);
-
-            var categories = Enum.GetValues<FilterCategory>().Where(category => types.Any(type => FilterCategoryAttribute.Of(type) == category));
-            Assert.Equal(categories.Select(category => category.ToString()), groups.Select(group => group.Header));
-            Assert.All(groups, group => Assert.Equal(TreeCategory.Filter, group.Kind));
-            foreach (var type in types)
-            {
-                var group = Assert.Single(groups, candidate => candidate.Items.Any(item => Equals(item.Value, type)));
-                Assert.Equal(FilterCategoryAttribute.Of(type).ToString(), group.Header);
-            }
-        }
-
-        [Fact]
-        public void GroupsOf_TheSources_GivesOneGroupPerCategoryInTheOrderOfTheEnum()
-        {
-            var groups = AddableTypes.GroupsOf(AddableTypes.ForInterface(typeof(ITextureSource)));
-
-            Assert.Equal(Enum.GetNames<SourceCategory>(), groups.Select(group => group.Header));
-            Assert.All(groups, group => Assert.Equal(TreeCategory.Texture, group.Kind));
-            Assert.Equal(6, groups[0].Items.Count);
-            Assert.Equal(["Bubble Noise", "Fbm", "Lava", "Liquish", "Noise", "Voronoi", "Voronoise", "White Noise"], groups[1].Items.Select(item => item.Text));
-            Assert.Equal(["Checker Board", "Electricity", "Grid", "Plasma", "Quasi Crystal"], groups[2].Items.Select(item => item.Text));
-            Assert.Equal(["Gradient", "Gradient Mesh", "Pillow", "Rectangle", "Solid Color", "Tex Coord"], groups[3].Items.Select(item => item.Text));
-        }
-
-        [Fact]
-        public void GroupsOf_TheSources_ShowsGridPatternAsGridInThePatternGroup()
-        {
-            var groups = AddableTypes.GroupsOf(AddableTypes.ForInterface(typeof(ITextureSource)));
-
-            var pattern = Assert.Single(groups, group => group.Header == nameof(SourceCategory.Pattern));
-            var entry = Assert.Single(pattern.Items, item => Equals(item.Value, typeof(GridPattern)));
-            Assert.Equal("Grid", entry.Text);
-        }
-
-        private sealed class PlainModifier
-        {
-        }
+    private sealed class PlainModifier
+    {
     }
 }

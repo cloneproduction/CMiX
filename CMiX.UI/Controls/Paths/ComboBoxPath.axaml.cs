@@ -15,130 +15,129 @@ using Avalonia.Platform.Storage;
 using CMiX.UI.Controls.Parts;
 using CMiX.UI.FileDrop;
 
-namespace CMiX.UI.Controls.Paths
+namespace CMiX.UI.Controls.Paths;
+
+// Chooses a file or a folder: a list of known items, a Browse button, and a drop of files from
+// the file explorer. The control only finds the path. What the path becomes is up to the one
+// who handles PathChosen and PathsDropped, or who overrides OnPathChosen and OnPathsDropped.
+// The items of the list need a Name.
+public partial class ComboBoxPath : UserControlCaptioned
 {
-    // Chooses a file or a folder: a list of known items, a Browse button, and a drop of files from
-    // the file explorer. The control only finds the path. What the path becomes is up to the one
-    // who handles PathChosen and PathsDropped, or who overrides OnPathChosen and OnPathsDropped.
-    // The items of the list need a Name.
-    public partial class ComboBoxPath : UserControlCaptioned
+    private readonly FileDropBehavior _drop;
+
+    static ComboBoxPath()
     {
-        private readonly FileDropBehavior _drop;
+        CaptionProperty.OverrideDefaultValue<ComboBoxPath>("Filename");
+        SelectsFolderProperty.Changed.AddClassHandler<ComboBoxPath>((selector, e) => selector.UpdateDropMode());
+    }
 
-        static ComboBoxPath()
+    public ComboBoxPath()
+    {
+        InitializeComponent();
+
+        _drop = new FileDropBehavior { DragEffects = DragDropEffects.Copy | DragDropEffects.Move };
+        _drop.PathsDropped += (s, e) => OnPathsDropped(e.Paths);
+        Avalonia.Xaml.Interactivity.Interaction.GetBehaviors(pathComboBox).Add(_drop);
+        UpdateDropMode();
+    }
+
+    public event EventHandler<PathEventArgs>? PathChosen;
+
+    public event EventHandler<PathsDroppedEventArgs>? PathsDropped;
+
+    // Same as the user choosing this path with Browse.
+    public void ChoosePath(string path) => OnPathChosen(path);
+
+    protected virtual void OnPathChosen(string path)
+    {
+        PathChosen?.Invoke(this, new PathEventArgs(path));
+    }
+
+    protected virtual void OnPathsDropped(IReadOnlyList<string> paths)
+    {
+        PathsDropped?.Invoke(this, new PathsDroppedEventArgs(paths));
+    }
+
+    // The path the user picks in the file dialog, or null. The dialog is the one of the window.
+    protected virtual async Task<string?> BrowseAsync()
+    {
+        var storage = TopLevel.GetTopLevel(this)?.StorageProvider;
+        if (storage is null)
+            return null;
+
+        if (SelectsFolder)
         {
-            CaptionProperty.OverrideDefaultValue<ComboBoxPath>("Filename");
-            SelectsFolderProperty.Changed.AddClassHandler<ComboBoxPath>((selector, e) => selector.UpdateDropMode());
+            var folders = await storage.OpenFolderPickerAsync(new FolderPickerOpenOptions { AllowMultiple = false, Title = "Select a folder" });
+            return folders.FirstOrDefault()?.TryGetLocalPath();
         }
 
-        public ComboBoxPath()
-        {
-            InitializeComponent();
+        var options = new FilePickerOpenOptions { AllowMultiple = false, Title = "Select a file" };
+        var patterns = Extensions?.Select(extension => "*." + extension.TrimStart('.')).ToList();
+        if (patterns is { Count: > 0 })
+            options.FileTypeFilter = [new FilePickerFileType(FileTypeName) { Patterns = patterns }];
 
-            _drop = new FileDropBehavior { DragEffects = DragDropEffects.Copy | DragDropEffects.Move };
-            _drop.PathsDropped += (s, e) => OnPathsDropped(e.Paths);
-            Avalonia.Xaml.Interactivity.Interaction.GetBehaviors(pathComboBox).Add(_drop);
-            UpdateDropMode();
-        }
+        var files = await storage.OpenFilePickerAsync(options);
+        return files.FirstOrDefault()?.TryGetLocalPath();
+    }
 
-        public event EventHandler<PathEventArgs>? PathChosen;
+    private async void BrowseButton_Click(object? sender, RoutedEventArgs e)
+    {
+        var path = await BrowseAsync();
+        if (!string.IsNullOrWhiteSpace(path))
+            OnPathChosen(path);
+    }
 
-        public event EventHandler<PathsDroppedEventArgs>? PathsDropped;
+    private void UpdateDropMode()
+    {
+        if (_drop is not null)
+            _drop.Mode = SelectsFolder ? FileDropMode.Folders : FileDropMode.Files;
+    }
 
-        // Same as the user choosing this path with Browse.
-        public void ChoosePath(string path) => OnPathChosen(path);
+    public static readonly StyledProperty<bool> SelectsFolderProperty =
+        AvaloniaProperty.Register<ComboBoxPath, bool>(nameof(SelectsFolder));
 
-        protected virtual void OnPathChosen(string path)
-        {
-            PathChosen?.Invoke(this, new PathEventArgs(path));
-        }
+    // False: the control chooses a file. True: it chooses a folder.
+    public bool SelectsFolder
+    {
+        get => GetValue(SelectsFolderProperty);
+        set => SetValue(SelectsFolderProperty, value);
+    }
 
-        protected virtual void OnPathsDropped(IReadOnlyList<string> paths)
-        {
-            PathsDropped?.Invoke(this, new PathsDroppedEventArgs(paths));
-        }
+    public static readonly StyledProperty<IEnumerable> ItemsSourceProperty =
+        AvaloniaProperty.Register<ComboBoxPath, IEnumerable>(nameof(ItemsSource));
 
-        // The path the user picks in the file dialog, or null. The dialog is the one of the window.
-        protected virtual async Task<string?> BrowseAsync()
-        {
-            var storage = TopLevel.GetTopLevel(this)?.StorageProvider;
-            if (storage is null)
-                return null;
+    public IEnumerable ItemsSource
+    {
+        get => GetValue(ItemsSourceProperty);
+        set => SetValue(ItemsSourceProperty, value);
+    }
 
-            if (SelectsFolder)
-            {
-                var folders = await storage.OpenFolderPickerAsync(new FolderPickerOpenOptions { AllowMultiple = false, Title = "Select a folder" });
-                return folders.FirstOrDefault()?.TryGetLocalPath();
-            }
+    public static readonly StyledProperty<object> SelectedItemProperty =
+        AvaloniaProperty.Register<ComboBoxPath, object>(nameof(SelectedItem), defaultBindingMode: BindingMode.TwoWay);
 
-            var options = new FilePickerOpenOptions { AllowMultiple = false, Title = "Select a file" };
-            var patterns = Extensions?.Select(extension => "*." + extension.TrimStart('.')).ToList();
-            if (patterns is { Count: > 0 })
-                options.FileTypeFilter = [new FilePickerFileType(FileTypeName) { Patterns = patterns }];
+    public object SelectedItem
+    {
+        get => GetValue(SelectedItemProperty);
+        set => SetValue(SelectedItemProperty, value);
+    }
 
-            var files = await storage.OpenFilePickerAsync(options);
-            return files.FirstOrDefault()?.TryGetLocalPath();
-        }
+    public static readonly StyledProperty<IReadOnlyList<string>?> ExtensionsProperty =
+        AvaloniaProperty.Register<ComboBoxPath, IReadOnlyList<string>?>(nameof(Extensions));
 
-        private async void BrowseButton_Click(object? sender, RoutedEventArgs e)
-        {
-            var path = await BrowseAsync();
-            if (!string.IsNullOrWhiteSpace(path))
-                OnPathChosen(path);
-        }
+    // The file types of the Browse dialog, for example "png" or ".png". Empty means all files.
+    public IReadOnlyList<string>? Extensions
+    {
+        get => GetValue(ExtensionsProperty);
+        set => SetValue(ExtensionsProperty, value);
+    }
 
-        private void UpdateDropMode()
-        {
-            if (_drop is not null)
-                _drop.Mode = SelectsFolder ? FileDropMode.Folders : FileDropMode.Files;
-        }
+    public static readonly StyledProperty<string> FileTypeNameProperty =
+        AvaloniaProperty.Register<ComboBoxPath, string>(nameof(FileTypeName), "Files");
 
-        public static readonly StyledProperty<bool> SelectsFolderProperty =
-            AvaloniaProperty.Register<ComboBoxPath, bool>(nameof(SelectsFolder));
-
-        // False: the control chooses a file. True: it chooses a folder.
-        public bool SelectsFolder
-        {
-            get => GetValue(SelectsFolderProperty);
-            set => SetValue(SelectsFolderProperty, value);
-        }
-
-        public static readonly StyledProperty<IEnumerable> ItemsSourceProperty =
-            AvaloniaProperty.Register<ComboBoxPath, IEnumerable>(nameof(ItemsSource));
-
-        public IEnumerable ItemsSource
-        {
-            get => GetValue(ItemsSourceProperty);
-            set => SetValue(ItemsSourceProperty, value);
-        }
-
-        public static readonly StyledProperty<object> SelectedItemProperty =
-            AvaloniaProperty.Register<ComboBoxPath, object>(nameof(SelectedItem), defaultBindingMode: BindingMode.TwoWay);
-
-        public object SelectedItem
-        {
-            get => GetValue(SelectedItemProperty);
-            set => SetValue(SelectedItemProperty, value);
-        }
-
-        public static readonly StyledProperty<IReadOnlyList<string>?> ExtensionsProperty =
-            AvaloniaProperty.Register<ComboBoxPath, IReadOnlyList<string>?>(nameof(Extensions));
-
-        // The file types of the Browse dialog, for example "png" or ".png". Empty means all files.
-        public IReadOnlyList<string>? Extensions
-        {
-            get => GetValue(ExtensionsProperty);
-            set => SetValue(ExtensionsProperty, value);
-        }
-
-        public static readonly StyledProperty<string> FileTypeNameProperty =
-            AvaloniaProperty.Register<ComboBoxPath, string>(nameof(FileTypeName), "Files");
-
-        // The name of the file type filter in the Browse dialog.
-        public string FileTypeName
-        {
-            get => GetValue(FileTypeNameProperty);
-            set => SetValue(FileTypeNameProperty, value);
-        }
+    // The name of the file type filter in the Browse dialog.
+    public string FileTypeName
+    {
+        get => GetValue(FileTypeNameProperty);
+        set => SetValue(FileTypeNameProperty, value);
     }
 }

@@ -11,45 +11,44 @@ using CMiX.Studio.Avalonia.Tree.Entries;
 using CMiX.Studio.Avalonia.Tree.Layout;
 using CMiX.Studio.Avalonia.Tree.Nodes;
 
-namespace CMiX.Studio.Avalonia.Views.Tree.Input.Drag
+namespace CMiX.Studio.Avalonia.Views.Tree.Input.Drag;
+
+// The drop of a drag of the tree: one undo step that selects the moved items, the open states of before the drag, and a flash on each entry.
+internal sealed class TreeDroppedEntries : TreeBehavior
 {
-    // The drop of a drag of the tree: one undo step that selects the moved items, the open states of before the drag, and a flash on each entry.
-    internal sealed class TreeDroppedEntries : TreeBehavior
+    public TreeDropping Start(ProjectTree project, TreeDragNodes nodes, TreeSlot slot, IReadOnlyList<TreeCardOpenState> openBefore)
     {
-        public TreeDropping Start(ProjectTree project, TreeDragNodes nodes, TreeSlot slot, IReadOnlyList<TreeCardOpenState> openBefore)
+        var items = nodes.Nodes.Select(node => node.Item).ToArray();
+        Drop(project, nodes, slot);
+        var dropped = project.SelectedNodesOf(items);
+        foreach (var node in dropped)
+            OpenStateOf(openBefore, node)?.RestoreOn(node);
+        return new TreeDropping(dropped);
+    }
+
+    // The session ends between the start and the show, so the flash shows on the entries of the live tree. The selection reveals the entry.
+    public void Show(TreeDropping dropping)
+    {
+        Context.Entries.ApplyTreeChanges();
+        foreach (var dropped in dropping.Dropped)
+            Context.Entries.EntryOf(dropped)?.Flash();
+    }
+
+    private static TreeCardOpenState? OpenStateOf(IReadOnlyList<TreeCardOpenState> states, TreeNode node) =>
+        states.FirstOrDefault(state => ReferenceEquals(state.Model, TreeEntryKey.ModelOf(node)));
+
+    private static void Drop(ProjectTree project, TreeDragNodes nodes, TreeSlot slot)
+    {
+        try
         {
-            var items = nodes.Nodes.Select(node => node.Item).ToArray();
-            Drop(project, nodes, slot);
-            var dropped = project.SelectedNodesOf(items);
-            foreach (var node in dropped)
-                OpenStateOf(openBefore, node)?.RestoreOn(node);
-            return new TreeDropping(dropped);
+            if (nodes.IsBlock)
+                project.DropBlock(nodes.Nodes, nodes.Pressed, slot.Target, slot.Position);
+            else
+                project.Drop(nodes.Pressed, slot.Target, slot.Position);
         }
-
-        // The session ends between the start and the show, so the flash shows on the entries of the live tree. The selection reveals the entry.
-        public void Show(TreeDropping dropping)
+        catch (Exception exception)
         {
-            Context.Entries.ApplyTreeChanges();
-            foreach (var dropped in dropping.Dropped)
-                Context.Entries.EntryOf(dropped)?.Flash();
-        }
-
-        private static TreeCardOpenState? OpenStateOf(IReadOnlyList<TreeCardOpenState> states, TreeNode node) =>
-            states.FirstOrDefault(state => ReferenceEquals(state.Model, TreeEntryKey.ModelOf(node)));
-
-        private static void Drop(ProjectTree project, TreeDragNodes nodes, TreeSlot slot)
-        {
-            try
-            {
-                if (nodes.IsBlock)
-                    project.DropBlock(nodes.Nodes, nodes.Pressed, slot.Target, slot.Position);
-                else
-                    project.Drop(nodes.Pressed, slot.Target, slot.Position);
-            }
-            catch (Exception exception)
-            {
-                Debug.WriteLine($"PanelProjectTree: the drop failed. {exception}");
-            }
+            Debug.WriteLine($"PanelProjectTree: the drop failed. {exception}");
         }
     }
 }

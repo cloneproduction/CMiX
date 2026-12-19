@@ -3,13 +3,12 @@
 
 using Avalonia.Input;
 
-namespace CMiX.UI.Drag
-{
-    // The cursor of a drag that moves a popup by its title, as a window moves.
-    public static class DragCursorMoveWindow
-    {
-        public const StandardCursorType Type = StandardCursorType.SizeAll;
+namespace CMiX.UI.Drag;
 
-        public static Cursor Create() => new(Type);
-    }
+// The cursor of a drag that moves a popup by its title, as a window moves.
+public static class DragCursorMoveWindow
+{
+    public const StandardCursorType Type = StandardCursorType.SizeAll;
+
+    public static Cursor Create() => new(Type);
 }

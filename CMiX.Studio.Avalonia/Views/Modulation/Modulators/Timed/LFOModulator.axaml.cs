@@ -3,13 +3,12 @@
 
 using Avalonia.Controls;
 
-namespace CMiX.Studio.Avalonia.Views
+namespace CMiX.Studio.Avalonia.Views;
+
+public partial class LFOModulator : UserControl
 {
-    public partial class LFOModulator : UserControl
+    public LFOModulator()
     {
-        public LFOModulator()
-        {
-            InitializeComponent();
-        }
+        InitializeComponent();
     }
 }

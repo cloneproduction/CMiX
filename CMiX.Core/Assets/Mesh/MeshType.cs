@@ -1,17 +1,16 @@
 ﻿// SPDX-FileCopyrightText: 2017-2026 CloneProduction Shanghai Company Limited and CMiX contributors
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
-namespace CMiX.Core
+namespace CMiX.Core;
+
+public enum MeshType
 {
-    public enum MeshType
-    {
-        Plane,
-        Box,
-        Sphere,
-        Torus,
-        Cone,
-        Cylinder,
-        FromFile,
-        Text
-    }
+    Plane,
+    Box,
+    Sphere,
+    Torus,
+    Cone,
+    Cylinder,
+    FromFile,
+    Text
 }

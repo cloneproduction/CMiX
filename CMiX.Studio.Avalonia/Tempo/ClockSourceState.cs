@@ -3,10 +3,9 @@
 
 using CommunityToolkit.Mvvm.ComponentModel;
 
-namespace CMiX.Studio.Avalonia.Tempo
+namespace CMiX.Studio.Avalonia.Tempo;
+
+// The settings of one clock source. The view locator finds the view of each subclass.
+public abstract class ClockSourceState : ObservableObject
 {
-    // The settings of one clock source. The view locator finds the view of each subclass.
-    public abstract class ClockSourceState : ObservableObject
-    {
-    }
 }

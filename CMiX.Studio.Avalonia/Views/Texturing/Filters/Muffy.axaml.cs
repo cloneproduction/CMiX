@@ -3,13 +3,12 @@
 
 using CMiX.Studio.Avalonia.Views.Texturing;
 
-namespace CMiX.Studio.Avalonia.Views
+namespace CMiX.Studio.Avalonia.Views;
+
+public partial class Muffy : PanelFilter
 {
-    public partial class Muffy : PanelFilter
+    public Muffy()
     {
-        public Muffy()
-        {
-            InitializeComponent();
-        }
+        InitializeComponent();
     }
 }

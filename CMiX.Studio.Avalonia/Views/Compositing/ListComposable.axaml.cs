@@ -5,22 +5,21 @@ using System;
 using Avalonia;
 using Avalonia.Controls;
 
-namespace CMiX.Studio.Avalonia.Views.Compositing
+namespace CMiX.Studio.Avalonia.Views.Compositing;
+
+public partial class ListComposable : UserControl
 {
-    public partial class ListComposable : UserControl
+    public static readonly StyledProperty<Type?> ItemTypeProperty =
+        AvaloniaProperty.Register<ListComposable, Type?>(nameof(ItemType));
+
+    public Type? ItemType
     {
-        public static readonly StyledProperty<Type?> ItemTypeProperty =
-            AvaloniaProperty.Register<ListComposable, Type?>(nameof(ItemType));
+        get => GetValue(ItemTypeProperty);
+        set => SetValue(ItemTypeProperty, value);
+    }
 
-        public Type? ItemType
-        {
-            get => GetValue(ItemTypeProperty);
-            set => SetValue(ItemTypeProperty, value);
-        }
-
-        public ListComposable()
-        {
-            InitializeComponent();
-        }
+    public ListComposable()
+    {
+        InitializeComponent();
     }
 }

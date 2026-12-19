@@ -14,96 +14,95 @@ using CMiX.Studio.Avalonia.Tree;
 using CMiX.Studio.Avalonia.Views.Areas;
 using CMiX.UI.Search;
 
-namespace CMiX.Studio.Avalonia.Views.Tree
+namespace CMiX.Studio.Avalonia.Views.Tree;
+
+// The text stays when the focus goes out of the field, so the entries stay dimmed until the text is cleared.
+public partial class TextBoxSearchTree : UserControl
 {
-    // The text stays when the focus goes out of the field, so the entries stay dimmed until the text is cleared.
-    public partial class TextBoxSearchTree : UserControl
+    private ProjectTree? watched;
+
+    public TextBoxSearchTree()
     {
-        private ProjectTree? watched;
+        InitializeComponent();
+        searchField.AddHandler(KeyDownEvent, OnFieldKeyDown, RoutingStrategies.Tunnel);
+    }
 
-        public TextBoxSearchTree()
+    // For the tests.
+    internal TextBoxSearch Field => searchField;
+
+    protected override void OnDataContextChanged(EventArgs e)
+    {
+        base.OnDataContextChanged(e);
+        Watch(DataContext as ProjectTree);
+    }
+
+    protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
+    {
+        base.OnAttachedToVisualTree(e);
+        Watch(DataContext as ProjectTree);
+    }
+
+    protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
+    {
+        base.OnDetachedFromVisualTree(e);
+        Watch(null);
+    }
+
+    private void Watch(ProjectTree? tree)
+    {
+        if (watched is not null)
+            watched.SearchFocusRequested -= OnSearchFocusRequested;
+
+        watched = tree;
+        if (watched is not null)
+            watched.SearchFocusRequested += OnSearchFocusRequested;
+    }
+
+    // The focus waits for the layout, in case the panel shows the tree only now.
+    // With two panels, only the box of the panel of the active view answers.
+    private void OnSearchFocusRequested(object? sender, EventArgs e)
+    {
+        if (TreeOfPanel() is { IsActiveView: false })
+            return;
+
+        Dispatcher.UIThread.Post(() =>
         {
-            InitializeComponent();
-            searchField.AddHandler(KeyDownEvent, OnFieldKeyDown, RoutingStrategies.Tunnel);
-        }
+            searchField.FocusInput();
+            searchField.SelectAll();
+        }, DispatcherPriority.Loaded);
+    }
 
-        // For the tests.
-        internal TextBoxSearch Field => searchField;
+    private PanelProjectTree? TreeOfPanel() =>
+        this.FindAncestorOfType<PanelSide>()?.GetVisualDescendants().OfType<PanelProjectTree>().FirstOrDefault();
 
-        protected override void OnDataContextChanged(EventArgs e)
+    private void OnFieldKeyDown(object? sender, KeyEventArgs e)
+    {
+        if (DataContext is not ProjectTree tree)
+            return;
+
+        switch (e.Key)
         {
-            base.OnDataContextChanged(e);
-            Watch(DataContext as ProjectTree);
+            case Key.Escape:
+                Run(tree.LeaveSearchCommand, e);
+                break;
+            case Key.Enter when e.KeyModifiers == KeyModifiers.None:
+                Run(tree.MoveCursorToNextMatchCommand, e);
+                break;
+            case Key.Enter when e.KeyModifiers == KeyModifiers.Shift:
+                Run(tree.MoveCursorToPreviousMatchCommand, e);
+                break;
+            case Key.Down when e.KeyModifiers == KeyModifiers.None:
+                Run(tree.FocusTreeCommand, e);
+                break;
         }
+    }
 
-        protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
-        {
-            base.OnAttachedToVisualTree(e);
-            Watch(DataContext as ProjectTree);
-        }
+    private static void Run(ICommand command, KeyEventArgs e)
+    {
+        if (!command.CanExecute(null))
+            return;
 
-        protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
-        {
-            base.OnDetachedFromVisualTree(e);
-            Watch(null);
-        }
-
-        private void Watch(ProjectTree? tree)
-        {
-            if (watched is not null)
-                watched.SearchFocusRequested -= OnSearchFocusRequested;
-
-            watched = tree;
-            if (watched is not null)
-                watched.SearchFocusRequested += OnSearchFocusRequested;
-        }
-
-        // The focus waits for the layout, in case the panel shows the tree only now.
-        // With two panels, only the box of the panel of the active view answers.
-        private void OnSearchFocusRequested(object? sender, EventArgs e)
-        {
-            if (TreeOfPanel() is { IsActiveView: false })
-                return;
-
-            Dispatcher.UIThread.Post(() =>
-            {
-                searchField.FocusInput();
-                searchField.SelectAll();
-            }, DispatcherPriority.Loaded);
-        }
-
-        private PanelProjectTree? TreeOfPanel() =>
-            this.FindAncestorOfType<PanelSide>()?.GetVisualDescendants().OfType<PanelProjectTree>().FirstOrDefault();
-
-        private void OnFieldKeyDown(object? sender, KeyEventArgs e)
-        {
-            if (DataContext is not ProjectTree tree)
-                return;
-
-            switch (e.Key)
-            {
-                case Key.Escape:
-                    Run(tree.LeaveSearchCommand, e);
-                    break;
-                case Key.Enter when e.KeyModifiers == KeyModifiers.None:
-                    Run(tree.MoveCursorToNextMatchCommand, e);
-                    break;
-                case Key.Enter when e.KeyModifiers == KeyModifiers.Shift:
-                    Run(tree.MoveCursorToPreviousMatchCommand, e);
-                    break;
-                case Key.Down when e.KeyModifiers == KeyModifiers.None:
-                    Run(tree.FocusTreeCommand, e);
-                    break;
-            }
-        }
-
-        private static void Run(ICommand command, KeyEventArgs e)
-        {
-            if (!command.CanExecute(null))
-                return;
-
-            command.Execute(null);
-            e.Handled = true;
-        }
+        command.Execute(null);
+        e.Handled = true;
     }
 }

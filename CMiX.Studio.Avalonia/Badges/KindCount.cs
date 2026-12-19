@@ -3,12 +3,11 @@
 
 using CMiX.Studio.Avalonia.Tree.Kinds;
 
-namespace CMiX.Studio.Avalonia.Badges
-{
-    public sealed record KindCount(TreeCategory Category, int Count)
-    {
-        public string Description => Count + " " + TreeCategories.Label(Category, Count);
+namespace CMiX.Studio.Avalonia.Badges;
 
-        public string IconKey => TreeIcons.OfCategory(Category);
-    }
+public sealed record KindCount(TreeCategory Category, int Count)
+{
+    public string Description => Count + " " + TreeCategories.Label(Category, Count);
+
+    public string IconKey => TreeIcons.OfCategory(Category);
 }

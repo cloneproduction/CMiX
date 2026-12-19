@@ -13,79 +13,78 @@ using CMiX.Studio.Avalonia.Views.Tree;
 using Xunit;
 using static CMiX.Studio.Avalonia.Tests.Support.TreeFixtures;
 
-namespace CMiX.Studio.Avalonia.Tests.Views.Tree.Input
+namespace CMiX.Studio.Avalonia.Tests.Views.Tree.Input;
+
+// The tree pushes its pointer and its focus into its view state, and the hooks of TreeViewSet read that state.
+public class TreeViewStateInputTests : IDisposable
 {
-    // The tree pushes its pointer and its focus into its view state, and the hooks of TreeViewSet read that state.
-    public class TreeViewStateInputTests : IDisposable
+    private readonly Scene scene = CreateScene([2], s => AddKinds(s.Layer));
+    private readonly Window window;
+    private readonly PanelProjectTree view;
+    private readonly Button outside = new() { Content = "Outside" };
+    private readonly TextBox outsideText = new();
+
+    public TreeViewStateInputTests()
     {
-        private readonly Scene scene = CreateScene([2], s => AddKinds(s.Layer));
-        private readonly Window window;
-        private readonly PanelProjectTree view;
-        private readonly Button outside = new() { Content = "Outside" };
-        private readonly TextBox outsideText = new();
+        (window, view) = TreeTestScreen.Show(scene.Tree, 400, 900, outside, outsideText);
+    }
 
-        public TreeViewStateInputTests()
-        {
-            (window, view) = TreeTestScreen.Show(scene.Tree, 400, 900, outside, outsideText);
-        }
+    public void Dispose() => window.Close();
 
-        public void Dispose() => window.Close();
+    private TreeViewState State => view.State;
 
-        private TreeViewState State => view.State;
+    private TreeNode Layer => scene.LayerNodeOfA(0);
 
-        private TreeNode Layer => scene.LayerNodeOfA(0);
+    private void Focus(Control control)
+    {
+        control.Focus();
+        window.Settle();
+    }
 
-        private void Focus(Control control)
-        {
-            control.Focus();
-            window.Settle();
-        }
+    [AvaloniaFact]
+    public void PointerMove_OntoAnEntryAndAway_SetsAndClearsPointerOverTree()
+    {
+        window.Hover(view.Entries.EntryOf(Layer)!);
+        var over = State.IsPointerOverTree;
 
-        [AvaloniaFact]
-        public void PointerMove_OntoAnEntryAndAway_SetsAndClearsPointerOverTree()
-        {
-            window.Hover(view.Entries.EntryOf(Layer)!);
-            var over = State.IsPointerOverTree;
+        window.Hover(outside);
 
-            window.Hover(outside);
+        Assert.True(over);
+        Assert.False(State.IsPointerOverTree);
+        Assert.False(scene.Tree.Views.IsPointerOverTree());
+    }
 
-            Assert.True(over);
-            Assert.False(State.IsPointerOverTree);
-            Assert.False(scene.Tree.Views.IsPointerOverTree());
-        }
+    [AvaloniaFact]
+    public void Focus_AnEntry_SetsTreeFocusedAndPanelFocused()
+    {
+        Focus(view.Entries.EntryOf(Layer)!);
 
-        [AvaloniaFact]
-        public void Focus_AnEntry_SetsTreeFocusedAndPanelFocused()
-        {
-            Focus(view.Entries.EntryOf(Layer)!);
+        Assert.True(State.IsTreeFocused);
+        Assert.True(State.IsPanelFocused);
+        Assert.False(State.IsFocusInOtherPanel);
+        Assert.False(State.IsTextBoxFocused);
+        Assert.True(scene.Tree.Views.IsTreeFocused());
+    }
 
-            Assert.True(State.IsTreeFocused);
-            Assert.True(State.IsPanelFocused);
-            Assert.False(State.IsFocusInOtherPanel);
-            Assert.False(State.IsTextBoxFocused);
-            Assert.True(scene.Tree.Views.IsTreeFocused());
-        }
+    [AvaloniaFact]
+    public void Focus_AButtonOutside_SetsFocusInOtherPanelAndClearsTreeFocused()
+    {
+        Focus(view.Entries.EntryOf(Layer)!);
 
-        [AvaloniaFact]
-        public void Focus_AButtonOutside_SetsFocusInOtherPanelAndClearsTreeFocused()
-        {
-            Focus(view.Entries.EntryOf(Layer)!);
+        Focus(outside);
 
-            Focus(outside);
+        Assert.False(State.IsTreeFocused);
+        Assert.False(State.IsPanelFocused);
+        Assert.True(State.IsFocusInOtherPanel);
+        Assert.True(scene.Tree.Views.IsFocusInOtherPanel());
+    }
 
-            Assert.False(State.IsTreeFocused);
-            Assert.False(State.IsPanelFocused);
-            Assert.True(State.IsFocusInOtherPanel);
-            Assert.True(scene.Tree.Views.IsFocusInOtherPanel());
-        }
+    [AvaloniaFact]
+    public void Focus_ATextBox_SetsTextBoxFocused()
+    {
+        Focus(outsideText);
 
-        [AvaloniaFact]
-        public void Focus_ATextBox_SetsTextBoxFocused()
-        {
-            Focus(outsideText);
-
-            Assert.True(State.IsTextBoxFocused);
-            Assert.True(scene.Tree.Views.IsTextBoxFocused());
-        }
+        Assert.True(State.IsTextBoxFocused);
+        Assert.True(scene.Tree.Views.IsTextBoxFocused());
     }
 }

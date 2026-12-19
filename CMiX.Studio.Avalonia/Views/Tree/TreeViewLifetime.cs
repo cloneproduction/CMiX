@@ -4,22 +4,21 @@
 using System;
 using Avalonia.Threading;
 
-namespace CMiX.Studio.Avalonia.Views.Tree
+namespace CMiX.Studio.Avalonia.Views.Tree;
+
+// A posted action runs only while the view is attached.
+internal sealed class TreeViewLifetime
 {
-    // A posted action runs only while the view is attached.
-    internal sealed class TreeViewLifetime
-    {
-        public bool IsAttached { get; private set; }
+    public bool IsAttached { get; private set; }
 
-        public void Attach() => IsAttached = true;
+    public void Attach() => IsAttached = true;
 
-        public void Detach() => IsAttached = false;
+    public void Detach() => IsAttached = false;
 
-        public void Post(Action action, DispatcherPriority priority) =>
-            Dispatcher.UIThread.Post(() =>
-            {
-                if (IsAttached)
-                    action();
-            }, priority);
-    }
+    public void Post(Action action, DispatcherPriority priority) =>
+        Dispatcher.UIThread.Post(() =>
+        {
+            if (IsAttached)
+                action();
+        }, priority);
 }

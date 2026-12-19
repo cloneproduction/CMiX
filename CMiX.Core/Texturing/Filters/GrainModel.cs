@@ -8,14 +8,13 @@ using CMiX.Core.Prefabs.Managers;
 using CMiX.Core.Transformation;
 using CMiX.Shaders;
 
-namespace CMiX.Core.Texturing.Filters
+namespace CMiX.Core.Texturing.Filters;
+
+public record GrainModel : TextureFilterModel
 {
-    public record GrainModel : TextureFilterModel
-    {
-        public ModulatableValueModel<float> Amount { get; set; } = ModulatableValueModel<float>.Of(0.1f);
-        public ModulatableValueModel<float> Size { get; set; } = ModulatableValueModel<float>.Of(1.0f);
-        public ModulatableValueModel<float> Time { get; set; } = ModulatableValueModel<float>.Of(0.0f);
-        public ModulatableValueModel<float> Seed { get; set; } = ModulatableValueModel<float>.Of(0.0f);
-        public ModulatableValueModel<float> GreyScale { get; set; } = ModulatableValueModel<float>.Of(1.0f);
-    }
+    public ModulatableValueModel<float> Amount { get; set; } = ModulatableValueModel<float>.Of(0.1f);
+    public ModulatableValueModel<float> Size { get; set; } = ModulatableValueModel<float>.Of(1.0f);
+    public ModulatableValueModel<float> Time { get; set; } = ModulatableValueModel<float>.Of(0.0f);
+    public ModulatableValueModel<float> Seed { get; set; } = ModulatableValueModel<float>.Of(0.0f);
+    public ModulatableValueModel<float> GreyScale { get; set; } = ModulatableValueModel<float>.Of(1.0f);
 }

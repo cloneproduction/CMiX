@@ -4,15 +4,14 @@
 using CMiX.Core.Compositing;
 using CMiX.Core.Networking.Messages;
 
-namespace CMiX.Core.Networking
+namespace CMiX.Core.Networking;
+
+// The local state a peer syncs. All three calls run on the dispatcher thread.
+public interface ISyncTarget
 {
-    // The local state a peer syncs. All three calls run on the dispatcher thread.
-    public interface ISyncTarget
-    {
-        ProjectModel Capture();
+    ProjectModel Capture();
 
-        void ApplySnapshot(ProjectModel model);
+    void ApplySnapshot(ProjectModel model);
 
-        void Apply(IMessage message);
-    }
+    void Apply(IMessage message);
 }

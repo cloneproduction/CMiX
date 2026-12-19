@@ -8,15 +8,14 @@ using CMiX.Core.Prefabs.Managers;
 using CMiX.Core.Transformation;
 using CMiX.Shaders;
 
-namespace CMiX.Core.Texturing.Filters
+namespace CMiX.Core.Texturing.Filters;
+
+public record PhotoFilmModel : TextureFilterModel
 {
-    public record PhotoFilmModel : TextureFilterModel
-    {
-        public GenericValueModel<string> ColorA { get; set; } = new("#FFFFFFFF");
-        public GenericValueModel<string> ColorB { get; set; } = new("#FFFFFFFF");
-        public ModulatableValueModel<float> Brightness { get; set; } = ModulatableValueModel<float>.Of(0.1f);
-        public ModulatableValueModel<float> Chroma { get; set; } = ModulatableValueModel<float>.Of(1.414f);
-        public ModulatableValueModel<float> ChromaGamma { get; set; } = ModulatableValueModel<float>.Of(1.0f);
-        public ModulatableValueModel<float> Gamma { get; set; } = ModulatableValueModel<float>.Of(0.1f);
-    }
+    public GenericValueModel<string> ColorA { get; set; } = new("#FFFFFFFF");
+    public GenericValueModel<string> ColorB { get; set; } = new("#FFFFFFFF");
+    public ModulatableValueModel<float> Brightness { get; set; } = ModulatableValueModel<float>.Of(0.1f);
+    public ModulatableValueModel<float> Chroma { get; set; } = ModulatableValueModel<float>.Of(1.414f);
+    public ModulatableValueModel<float> ChromaGamma { get; set; } = ModulatableValueModel<float>.Of(1.0f);
+    public ModulatableValueModel<float> Gamma { get; set; } = ModulatableValueModel<float>.Of(0.1f);
 }

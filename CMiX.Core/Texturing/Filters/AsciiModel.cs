@@ -8,17 +8,16 @@ using CMiX.Core.Prefabs.Managers;
 using CMiX.Core.Transformation;
 using CMiX.Shaders;
 
-namespace CMiX.Core.Texturing.Filters
+namespace CMiX.Core.Texturing.Filters;
+
+public record AsciiModel : TextureFilterModel
 {
-    public record AsciiModel : TextureFilterModel
-    {
-        public PrefabManagerModel TextureSelector { get; set; } = new();
-        public ModulatableValueModel<int> GlyphCount { get; set; } = ModulatableValueModel<int>.Of(176);
-        public ModulatableValueModel<float> Size { get; set; } = ModulatableValueModel<float>.Of(1.2f);
-        public GenericValueModel<Read> Read { get; set; } = new(Shaders.Read.Max);
-        public ModulatableValueModel<float> Response { get; set; } = ModulatableValueModel<float>.Of(5.0f);
-        public ModulatableValueModel<float> Colorize { get; set; } = ModulatableValueModel<float>.Of(1.0f);
-        public GenericValueModel<string> Outside { get; set; } = new("#FF000000");
-        public ModulatableValueModel<float> Invert { get; set; } = ModulatableValueModel<float>.Of(0.0f);
-    }
+    public PrefabManagerModel TextureSelector { get; set; } = new();
+    public ModulatableValueModel<int> GlyphCount { get; set; } = ModulatableValueModel<int>.Of(176);
+    public ModulatableValueModel<float> Size { get; set; } = ModulatableValueModel<float>.Of(1.2f);
+    public GenericValueModel<Read> Read { get; set; } = new(Shaders.Read.Max);
+    public ModulatableValueModel<float> Response { get; set; } = ModulatableValueModel<float>.Of(5.0f);
+    public ModulatableValueModel<float> Colorize { get; set; } = ModulatableValueModel<float>.Of(1.0f);
+    public GenericValueModel<string> Outside { get; set; } = new("#FF000000");
+    public ModulatableValueModel<float> Invert { get; set; } = ModulatableValueModel<float>.Of(0.0f);
 }

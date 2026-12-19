@@ -3,51 +3,50 @@
 
 using CMiX.Core.Networking.Messages;
 
-namespace CMiX.Core.Undo
+namespace CMiX.Core.Undo;
+
+// Makes one action of the user one undo step and one message.
+public sealed class TransactionManager
 {
-    // Makes one action of the user one undo step and one message.
-    public sealed class TransactionManager
+    private readonly UndoManager _undoManager;
+    private readonly ControlMessenger _messenger;
+
+    public TransactionManager(UndoManager undoManager, ControlMessenger messenger)
     {
-        private readonly UndoManager _undoManager;
-        private readonly ControlMessenger _messenger;
+        _undoManager = undoManager;
+        _messenger = messenger;
+    }
 
-        public TransactionManager(UndoManager undoManager, ControlMessenger messenger)
+    // A transaction in a transaction joins the outer one.
+    public Transaction Begin()
+    {
+        var hold = _messenger.Hold();
+        try
         {
-            _undoManager = undoManager;
-            _messenger = messenger;
+            return new Transaction(hold, _undoManager.Capture());
         }
+        catch
+        {
+            hold.Dispose();
+            throw;
+        }
+    }
 
-        // A transaction in a transaction joins the outer one.
-        public Transaction Begin()
-        {
-            var hold = _messenger.Hold();
-            try
-            {
-                return new Transaction(hold, _undoManager.Capture());
-            }
-            catch
-            {
-                hold.Dispose();
-                throw;
-            }
-        }
+    public void Undo()
+    {
+        using (_messenger.Hold())
+            _undoManager.Undo();
+    }
 
-        public void Undo()
-        {
-            using (_messenger.Hold())
-                _undoManager.Undo();
-        }
+    public void Redo()
+    {
+        using (_messenger.Hold())
+            _undoManager.Redo();
+    }
 
-        public void Redo()
-        {
-            using (_messenger.Hold())
-                _undoManager.Redo();
-        }
-
-        public void RecordAsOneStep(IControl control, Action action)
-        {
-            using (_messenger.Hold())
-                _undoManager.RecordAsOneStep(control, action);
-        }
+    public void RecordAsOneStep(IControl control, Action action)
+    {
+        using (_messenger.Hold())
+            _undoManager.RecordAsOneStep(control, action);
     }
 }

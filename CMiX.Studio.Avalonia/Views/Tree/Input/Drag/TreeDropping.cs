@@ -4,8 +4,7 @@
 using System.Collections.Generic;
 using CMiX.Studio.Avalonia.Tree.Nodes;
 
-namespace CMiX.Studio.Avalonia.Views.Tree.Input.Drag
-{
-    // A drop of the tree: the entries that the drop selects.
-    internal sealed record TreeDropping(IReadOnlyList<TreeNode> Dropped);
-}
+namespace CMiX.Studio.Avalonia.Views.Tree.Input.Drag;
+
+// A drop of the tree: the entries that the drop selects.
+internal sealed record TreeDropping(IReadOnlyList<TreeNode> Dropped);

@@ -3,16 +3,15 @@
 
 using CommunityToolkit.Mvvm.ComponentModel;
 
-namespace CMiX.Studio.Avalonia.Tempo
-{
-    public sealed partial class LinkClockState : ClockSourceState
-    {
-        // The length of one bar in beats.
-        [ObservableProperty]
-        private int quantum = 4;
+namespace CMiX.Studio.Avalonia.Tempo;
 
-        // True when start and stop go to the other peers and come from them.
-        [ObservableProperty]
-        private bool syncStartStop;
-    }
+public sealed partial class LinkClockState : ClockSourceState
+{
+    // The length of one bar in beats.
+    [ObservableProperty]
+    private int quantum = 4;
+
+    // True when start and stop go to the other peers and come from them.
+    [ObservableProperty]
+    private bool syncStartStop;
 }

@@ -4,19 +4,18 @@
 using CMiX.Core.Factories;
 using CMiX.Core.Modulation;
 
-namespace CMiX.Core.Texturing.Filters
+namespace CMiX.Core.Texturing.Filters;
+
+[FilterCategory(FilterCategory.Blend)]
+public class Feedback : TextureFilterBase
 {
-    [FilterCategory(FilterCategory.Blend)]
-    public class Feedback : TextureFilterBase
+    public Feedback(PartFactory parts) : base(parts)
     {
-        public Feedback(PartFactory parts) : base(parts)
-        {
-            Factor = parts.Modulatable<float>().Labeled(nameof(Factor));
+        Factor = parts.Modulatable<float>().Labeled(nameof(Factor));
 
-            // The order of the shader pins.
-            Bindables = [Factor];
-        }
-
-        public ModulatableValue<float> Factor { get; }
+        // The order of the shader pins.
+        Bindables = [Factor];
     }
+
+    public ModulatableValue<float> Factor { get; }
 }

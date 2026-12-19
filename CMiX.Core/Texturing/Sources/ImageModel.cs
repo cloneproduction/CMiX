@@ -5,12 +5,11 @@ using CMiX.Core.BaseControls;
 using CMiX.Core.Prefabs;
 using CMiX.Core.Prefabs.Managers;
 
-namespace CMiX.Core.Texturing.Sources
+namespace CMiX.Core.Texturing.Sources;
+
+public record ImageModel : ItemModel
 {
-    public record ImageModel : ItemModel
-    {
-        public PrefabManagerModel TextureModifierManager { get; set; } = new();
-        public PrefabManagerModel ModulatorManager { get; set; } = new();
-        public AssetSelectorModel AssetSelector { get; init; } = new();
-    }
+    public PrefabManagerModel TextureModifierManager { get; set; } = new();
+    public PrefabManagerModel ModulatorManager { get; set; } = new();
+    public AssetSelectorModel AssetSelector { get; init; } = new();
 }

@@ -7,64 +7,63 @@ using CMiX.Core;
 using CMiX.Core.BaseControls;
 using CMiX.Core.Prefabs;
 
-namespace CMiX.Studio.Avalonia.Tree.Nodes
+namespace CMiX.Studio.Avalonia.Tree.Nodes;
+
+// Hidden and solo: the eye of the entry, a solo of a sibling, and the hidden entries under it.
+public sealed partial class TreeNode
 {
-    // Hidden and solo: the eye of the entry, a solo of a sibling, and the hidden entries under it.
-    public sealed partial class TreeNode
+    // The engine draws nothing under a hidden entry, but the entries under it keep their own state.
+    private readonly INotifyPropertyChanged? hiddenSource;
+
+    private static INotifyPropertyChanged? HiddenSourceOf(TreeGroup? group, IControl? item) =>
+        group is not null ? group.Manager.Hidden : (item as IPrefab)?.Hidden;
+
+    public bool IsHidden => hiddenSource switch
     {
-        // The engine draws nothing under a hidden entry, but the entries under it keep their own state.
-        private readonly INotifyPropertyChanged? hiddenSource;
+        GenericValue<bool> value => value.Value,
+        _ => false
+    };
 
-        private static INotifyPropertyChanged? HiddenSourceOf(TreeGroup? group, IControl? item) =>
-            group is not null ? group.Manager.Hidden : (item as IPrefab)?.Hidden;
+    public GenericValue<bool>? HiddenValue => hiddenSource as GenericValue<bool>;
 
-        public bool IsHidden => hiddenSource switch
+    // A sibling is soloed and this item is not. The engine draws nothing of it, and its eye does not change.
+    private bool isMutedBySolo;
+
+    public bool IsMutedBySolo
+    {
+        get => isMutedBySolo;
+        private set
         {
-            GenericValue<bool> value => value.Value,
-            _ => false
-        };
-
-        public GenericValue<bool>? HiddenValue => hiddenSource as GenericValue<bool>;
-
-        // A sibling is soloed and this item is not. The engine draws nothing of it, and its eye does not change.
-        private bool isMutedBySolo;
-
-        public bool IsMutedBySolo
-        {
-            get => isMutedBySolo;
-            private set
-            {
-                if (SetProperty(ref isMutedBySolo, value))
-                    RaiseUnderHiddenParentChanged();
-            }
+            if (SetProperty(ref isMutedBySolo, value))
+                RaiseUnderHiddenParentChanged();
         }
+    }
 
-        private void OnVisibilityChanged() => IsMutedBySolo = host.Visibility.IsMutedBySolo(Item!.ID);
+    private void OnVisibilityChanged() => IsMutedBySolo = host.Visibility.IsMutedBySolo(Item!.ID);
 
-        // The toggles look greyed but work: the entry keeps its own visibility.
-        public bool IsUnderHiddenParent => TreeWalk.ParentsOf(this).Any(parent => parent.IsHidden || parent.IsMutedBySolo);
+    // The toggles look greyed but work: the entry keeps its own visibility.
+    public bool IsUnderHiddenParent => TreeWalk.ParentsOf(this).Any(parent => parent.IsHidden || parent.IsMutedBySolo);
 
-        private void OnHiddenChanged(object? sender, PropertyChangedEventArgs e)
+    private void OnHiddenChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName != "Value")
+            return;
+
+        OnPropertyChanged(nameof(IsHidden));
+        RaiseUnderHiddenParentChanged();
+        counts.RecountHiddenAbove();
+    }
+
+    public int HiddenCount => counts.HiddenCount;
+
+    internal void RaiseHiddenCountChanged() => OnPropertyChanged(nameof(HiddenCount));
+
+    private void RaiseUnderHiddenParentChanged()
+    {
+        foreach (var child in Children)
         {
-            if (e.PropertyName != "Value")
-                return;
-
-            OnPropertyChanged(nameof(IsHidden));
-            RaiseUnderHiddenParentChanged();
-            counts.RecountHiddenAbove();
-        }
-
-        public int HiddenCount => counts.HiddenCount;
-
-        internal void RaiseHiddenCountChanged() => OnPropertyChanged(nameof(HiddenCount));
-
-        private void RaiseUnderHiddenParentChanged()
-        {
-            foreach (var child in Children)
-            {
-                child.OnPropertyChanged(nameof(IsUnderHiddenParent));
-                child.RaiseUnderHiddenParentChanged();
-            }
+            child.OnPropertyChanged(nameof(IsUnderHiddenParent));
+            child.RaiseUnderHiddenParentChanged();
         }
     }
 }

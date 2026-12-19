@@ -3,9 +3,8 @@
 
 using Avalonia.Controls;
 
-namespace CMiX.Studio.Avalonia.Views.Entities
+namespace CMiX.Studio.Avalonia.Views.Entities;
+
+public class SectionEntityTexture : ContentControl
 {
-    public class SectionEntityTexture : ContentControl
-    {
-    }
 }

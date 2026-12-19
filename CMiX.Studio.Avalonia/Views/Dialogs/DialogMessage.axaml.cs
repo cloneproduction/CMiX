@@ -8,49 +8,48 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
 
-namespace CMiX.Studio.Avalonia.Views.Dialogs
+namespace CMiX.Studio.Avalonia.Views.Dialogs;
+
+// The one message window of the app: the frame of the menus, an icon, a text and a row of buttons.
+// The window closes with the result of the button.
+public partial class DialogMessage : Window
 {
-    // The one message window of the app: the frame of the menus, an icon, a text and a row of buttons.
-    // The window closes with the result of the button.
-    public partial class DialogMessage : Window
+    private readonly DialogMessageOptions options;
+
+    public DialogMessage() : this(new DialogMessageOptions(string.Empty, "Warning", []))
     {
-        private readonly DialogMessageOptions options;
+    }
 
-        public DialogMessage() : this(new DialogMessageOptions(string.Empty, "Warning", []))
+    public DialogMessage(DialogMessageOptions options)
+    {
+        this.options = options;
+        InitializeComponent();
+
+        frame.IconKey = options.IconKey;
+        messageText.Text = options.Text;
+
+        foreach (var item in options.Buttons)
         {
+            var button = frame.AddButton($"{item.Result}Button", item.Caption);
+            var result = item.Result;
+            button.Click += (_, _) => Close(result);
         }
+    }
 
-        public DialogMessage(DialogMessageOptions options)
-        {
-            this.options = options;
-            InitializeComponent();
+    public static Task<DialogMessageResult> ShowAsync(Window owner, DialogMessageOptions options) =>
+        new DialogMessage(options).ShowDialog<DialogMessageResult>(owner);
 
-            frame.IconKey = options.IconKey;
-            messageText.Text = options.Text;
+    protected override void OnKeyDown(KeyEventArgs e)
+    {
+        base.OnKeyDown(e);
 
-            foreach (var item in options.Buttons)
-            {
-                var button = frame.AddButton($"{item.Result}Button", item.Caption);
-                var result = item.Result;
-                button.Click += (_, _) => Close(result);
-            }
-        }
+        if (e.Key == Key.Enter && options.Buttons.FirstOrDefault(button => button.IsDefault) is { } defaultButton)
+            Close(defaultButton.Result);
+        else if (e.Key == Key.Escape)
+            Close(options.Buttons.FirstOrDefault(button => button.IsCancel)?.Result ?? DialogMessageResult.Cancel);
+        else
+            return;
 
-        public static Task<DialogMessageResult> ShowAsync(Window owner, DialogMessageOptions options) =>
-            new DialogMessage(options).ShowDialog<DialogMessageResult>(owner);
-
-        protected override void OnKeyDown(KeyEventArgs e)
-        {
-            base.OnKeyDown(e);
-
-            if (e.Key == Key.Enter && options.Buttons.FirstOrDefault(button => button.IsDefault) is { } defaultButton)
-                Close(defaultButton.Result);
-            else if (e.Key == Key.Escape)
-                Close(options.Buttons.FirstOrDefault(button => button.IsCancel)?.Result ?? DialogMessageResult.Cancel);
-            else
-                return;
-
-            e.Handled = true;
-        }
+        e.Handled = true;
     }
 }

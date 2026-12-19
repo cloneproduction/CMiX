@@ -4,22 +4,21 @@
 using CMiX.Core.Factories;
 using CMiX.Core.Modulation;
 
-namespace CMiX.Core.Texturing.Filters
+namespace CMiX.Core.Texturing.Filters;
+
+[FilterCategory(FilterCategory.Blur)]
+public class BarrelBlurChroma : TextureFilterBase
 {
-    [FilterCategory(FilterCategory.Blur)]
-    public class BarrelBlurChroma : TextureFilterBase
+    public BarrelBlurChroma(PartFactory parts) : base(parts)
     {
-        public BarrelBlurChroma(PartFactory parts) : base(parts)
-        {
-            Distort = parts.Modulatable<float>().Labeled(nameof(Distort));
-            Samples = parts.Modulatable<int>().Labeled(nameof(Samples));
+        Distort = parts.Modulatable<float>().Labeled(nameof(Distort));
+        Samples = parts.Modulatable<int>().Labeled(nameof(Samples));
 
-            // The order of the shader pins.
-            Bindables = [Distort];
-            BindableIntegers = [Samples];
-        }
-
-        public ModulatableValue<float> Distort { get; }
-        public ModulatableValue<int> Samples { get; set; }
+        // The order of the shader pins.
+        Bindables = [Distort];
+        BindableIntegers = [Samples];
     }
+
+    public ModulatableValue<float> Distort { get; }
+    public ModulatableValue<int> Samples { get; set; }
 }

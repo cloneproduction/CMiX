@@ -5,42 +5,41 @@ using Avalonia.Input;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 
-namespace CMiX.Studio.Avalonia.Settings.Shortcuts
+namespace CMiX.Studio.Avalonia.Settings.Shortcuts;
+
+// One command of the shortcut map.
+public sealed class ShortcutEntry : ObservableObject
 {
-    // One command of the shortcut map.
-    public sealed class ShortcutEntry : ObservableObject
+    private readonly ShortcutTable owner;
+
+    internal ShortcutEntry(ShortcutTable owner, string name, string label)
     {
-        private readonly ShortcutTable owner;
+        this.owner = owner;
+        Name = name;
+        Label = label;
+        ResetCommand = new RelayCommand(() => owner.Reset(Name));
+    }
 
-        internal ShortcutEntry(ShortcutTable owner, string name, string label)
-        {
-            this.owner = owner;
-            Name = name;
-            Label = label;
-            ResetCommand = new RelayCommand(() => owner.Reset(Name));
-        }
+    public string Name { get; }
 
-        public string Name { get; }
+    public string Label { get; }
 
-        public string Label { get; }
+    public KeyGesture? Gesture
+    {
+        get => owner.GestureOf(Name);
+        set => owner.SetGesture(Name, value);
+    }
 
-        public KeyGesture? Gesture
-        {
-            get => owner.GestureOf(Name);
-            set => owner.SetGesture(Name, value);
-        }
+    public bool IsConflict => owner.IsConflict(Name);
 
-        public bool IsConflict => owner.IsConflict(Name);
+    public string? ConflictText => owner.ConflictTextOf(Name);
 
-        public string? ConflictText => owner.ConflictTextOf(Name);
+    public IRelayCommand ResetCommand { get; }
 
-        public IRelayCommand ResetCommand { get; }
-
-        internal void Refresh()
-        {
-            OnPropertyChanged(nameof(Gesture));
-            OnPropertyChanged(nameof(IsConflict));
-            OnPropertyChanged(nameof(ConflictText));
-        }
+    internal void Refresh()
+    {
+        OnPropertyChanged(nameof(Gesture));
+        OnPropertyChanged(nameof(IsConflict));
+        OnPropertyChanged(nameof(ConflictText));
     }
 }

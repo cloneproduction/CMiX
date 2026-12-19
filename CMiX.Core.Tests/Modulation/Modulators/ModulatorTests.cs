@@ -11,140 +11,139 @@ using CMiX.Core.Texturing.Filters;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 
-namespace CMiX.Core.Tests.Modulation.Modulators
+namespace CMiX.Core.Tests.Modulation.Modulators;
+
+// Every modulator type with its category and its outputs. A new modulator type needs a row, so its category is a decision.
+public class ModulatorTests
 {
-    // Every modulator type with its category and its outputs. A new modulator type needs a row, so its category is a decision.
-    public class ModulatorTests
+    private static readonly (Type Type, ModulatorCategory Category, string[] Names, Type[] OutputTypes)[] Table =
+    [
+        (typeof(StepModulator), ModulatorCategory.Internal, new[] { "Value" }, new[] { typeof(ModulatorOutput<float>) }),
+        (typeof(CurveModulator), ModulatorCategory.Internal, new[] { "Value" }, new[] { typeof(ModulatorOutput<float>) }),
+        (
+            typeof(FFTModulator), ModulatorCategory.Internal, new[] { "Bass", "LowerMid", "HigherMid", "High" },
+            new[] { typeof(ModulatorOutput<float>), typeof(ModulatorOutput<float>), typeof(ModulatorOutput<float>), typeof(ModulatorOutput<float>) }
+        ),
+        (typeof(IntegratorModulator), ModulatorCategory.Internal, new[] { "Value" }, new[] { typeof(ModulatorOutput<float>) }),
+        (
+            typeof(LFOModulator), ModulatorCategory.Internal, new[] { "Value", "Cycles", "Gate" },
+            new[] { typeof(ModulatorOutput<float>), typeof(ModulatorOutput<int>), typeof(ModulatorOutput<bool>) }
+        ),
+        (
+            typeof(LISAModulator), ModulatorCategory.External, new[] { "Count", "X", "Y" },
+            new[] { typeof(ModulatorOutput<int>), typeof(ModulatorOutput<float>), typeof(ModulatorOutput<float>) }
+        ),
+        (typeof(RandomModulator), ModulatorCategory.Internal, new[] { "Value" }, new[] { typeof(ModulatorOutput<float>) }),
+        (typeof(RedisBoolModulator), ModulatorCategory.External, new[] { "Value" }, new[] { typeof(AddressedOutput<bool>) }),
+        (typeof(RedisFloatModulator), ModulatorCategory.External, new[] { "Value" }, new[] { typeof(AddressedOutput<float>) }),
+        (typeof(RedisIntModulator), ModulatorCategory.External, new[] { "Value" }, new[] { typeof(AddressedOutput<int>) }),
+        (
+            typeof(TrackingModulator), ModulatorCategory.External, new[] { "Count", "X", "Y" },
+            new[] { typeof(ModulatorOutput<int>), typeof(ModulatorOutput<float>), typeof(ModulatorOutput<float>) }
+        ),
+        (
+            typeof(VisitorDataModulator), ModulatorCategory.External,
+            new[] { "Count", "HeartRate", "Temperature", "Conductivity", "ETemp", "BlueIOTPosX", "BlueIOTPosY" },
+            new[]
+            {
+                typeof(ModulatorOutput<int>), typeof(ModulatorOutput<float>), typeof(ModulatorOutput<float>), typeof(ModulatorOutput<float>),
+                typeof(ModulatorOutput<float>), typeof(ModulatorOutput<float>), typeof(ModulatorOutput<float>)
+            }
+        ),
+    ];
+
+    public static IEnumerable<object[]> Categories() =>
+        Table.Select(row => new object[] { row.Type, row.Category });
+
+    public static IEnumerable<object[]> Outputs() =>
+        Table.Select(row => new object[] { row.Type, row.Names, row.OutputTypes });
+
+    public static IEnumerable<object[]> ModulatorTypes() =>
+        ConcreteModulatorTypes().Select(t => new object[] { t });
+
+    private static IEnumerable<Type> ConcreteModulatorTypes() =>
+        typeof(IModulator).Assembly.GetTypes()
+            .Where(type => !type.IsAbstract && type.IsClass && typeof(IModulator).IsAssignableFrom(type))
+            .OrderBy(type => type.Name, StringComparer.Ordinal);
+
+    private static ControlFactory CreateFactory() =>
+        TestServiceProviderFactory.Create().GetRequiredService<ControlFactory>();
+
+    private static T Create<T>() where T : IModulator => (T)CreateFactory().Create(typeof(T));
+
+    private static IControlModel ThroughJson(IControlModel model) =>
+        JsonSerializer.Deserialize<IControlModel>(JsonSerializer.Serialize(model, ProjectSerializer.Options), ProjectSerializer.Options)!;
+
+    [Fact]
+    public void Table_OfTheModulators_HoldsEveryConcreteModulatorType()
     {
-        private static readonly (Type Type, ModulatorCategory Category, string[] Names, Type[] OutputTypes)[] Table =
-        [
-            (typeof(StepModulator), ModulatorCategory.Internal, new[] { "Value" }, new[] { typeof(ModulatorOutput<float>) }),
-            (typeof(CurveModulator), ModulatorCategory.Internal, new[] { "Value" }, new[] { typeof(ModulatorOutput<float>) }),
-            (
-                typeof(FFTModulator), ModulatorCategory.Internal, new[] { "Bass", "LowerMid", "HigherMid", "High" },
-                new[] { typeof(ModulatorOutput<float>), typeof(ModulatorOutput<float>), typeof(ModulatorOutput<float>), typeof(ModulatorOutput<float>) }
-            ),
-            (typeof(IntegratorModulator), ModulatorCategory.Internal, new[] { "Value" }, new[] { typeof(ModulatorOutput<float>) }),
-            (
-                typeof(LFOModulator), ModulatorCategory.Internal, new[] { "Value", "Cycles", "Gate" },
-                new[] { typeof(ModulatorOutput<float>), typeof(ModulatorOutput<int>), typeof(ModulatorOutput<bool>) }
-            ),
-            (
-                typeof(LISAModulator), ModulatorCategory.External, new[] { "Count", "X", "Y" },
-                new[] { typeof(ModulatorOutput<int>), typeof(ModulatorOutput<float>), typeof(ModulatorOutput<float>) }
-            ),
-            (typeof(RandomModulator), ModulatorCategory.Internal, new[] { "Value" }, new[] { typeof(ModulatorOutput<float>) }),
-            (typeof(RedisBoolModulator), ModulatorCategory.External, new[] { "Value" }, new[] { typeof(AddressedOutput<bool>) }),
-            (typeof(RedisFloatModulator), ModulatorCategory.External, new[] { "Value" }, new[] { typeof(AddressedOutput<float>) }),
-            (typeof(RedisIntModulator), ModulatorCategory.External, new[] { "Value" }, new[] { typeof(AddressedOutput<int>) }),
-            (
-                typeof(TrackingModulator), ModulatorCategory.External, new[] { "Count", "X", "Y" },
-                new[] { typeof(ModulatorOutput<int>), typeof(ModulatorOutput<float>), typeof(ModulatorOutput<float>) }
-            ),
-            (
-                typeof(VisitorDataModulator), ModulatorCategory.External,
-                new[] { "Count", "HeartRate", "Temperature", "Conductivity", "ETemp", "BlueIOTPosX", "BlueIOTPosY" },
-                new[]
-                {
-                    typeof(ModulatorOutput<int>), typeof(ModulatorOutput<float>), typeof(ModulatorOutput<float>), typeof(ModulatorOutput<float>),
-                    typeof(ModulatorOutput<float>), typeof(ModulatorOutput<float>), typeof(ModulatorOutput<float>)
-                }
-            ),
-        ];
+        var inTable = Table.Select(row => row.Type).ToHashSet();
+        var types = ConcreteModulatorTypes().ToList();
 
-        public static IEnumerable<object[]> Categories() =>
-            Table.Select(row => new object[] { row.Type, row.Category });
+        Assert.True(types.Count >= 12, $"Only {types.Count} modulator types were found.");
+        Assert.Empty(types.Where(type => !inTable.Contains(type)).Select(type => type.Name));
+    }
 
-        public static IEnumerable<object[]> Outputs() =>
-            Table.Select(row => new object[] { row.Type, row.Names, row.OutputTypes });
+    [Theory]
+    [MemberData(nameof(Categories))]
+    public void Category_OfAModulatorType_IsTheCategoryOfTheTable(Type type, ModulatorCategory category)
+    {
+        Assert.Equal(category, ModulatorCategoryAttribute.Of(type));
+        Assert.Equal(category, ((IModulator)CreateFactory().Create(type)).Category);
+    }
 
-        public static IEnumerable<object[]> ModulatorTypes() =>
-            ConcreteModulatorTypes().Select(t => new object[] { t });
+    [Theory]
+    [MemberData(nameof(Outputs))]
+    public void Outputs_OfANewModulator_AreTheNamedOutputsOfTheTable(Type type, string[] names, Type[] outputTypes)
+    {
+        var modulator = (IModulator)CreateFactory().Create(type);
 
-        private static IEnumerable<Type> ConcreteModulatorTypes() =>
-            typeof(IModulator).Assembly.GetTypes()
-                .Where(type => !type.IsAbstract && type.IsClass && typeof(IModulator).IsAssignableFrom(type))
-                .OrderBy(type => type.Name, StringComparer.Ordinal);
+        Assert.Equal(names, modulator.Outputs.Select(o => o.Name));
+        for (var i = 0; i < outputTypes.Length; i++)
+            Assert.IsType(outputTypes[i], modulator.Outputs[i]);
+    }
 
-        private static ControlFactory CreateFactory() =>
-            TestServiceProviderFactory.Create().GetRequiredService<ControlFactory>();
+    [Theory]
+    [MemberData(nameof(ModulatorTypes))]
+    public void Deserialize_OfASerializedModulator_KeepsEveryValue(Type type)
+    {
+        var modulator = CreateFactory().Create(type);
+        var before = ValueWalker.Collect(modulator);
+        var n = 0;
+        foreach (var value in before.Values)
+            value.Change(n++);
 
-        private static T Create<T>() where T : IModulator => (T)CreateFactory().Create(typeof(T));
+        var loaded = CreateFactory().Create(ThroughJson(modulator.ToModel()));
+        var after = ValueWalker.Collect(loaded);
 
-        private static IControlModel ThroughJson(IControlModel model) =>
-            JsonSerializer.Deserialize<IControlModel>(JsonSerializer.Serialize(model, ProjectSerializer.Options), ProjectSerializer.Options)!;
+        Assert.Equal(modulator.ID, loaded.ID);
+        foreach (var (path, value) in before)
+            Assert.True(Equals(value.Value, after[path].Value), $"{path} was {value.Value} before the save and {after[path].Value} after the load.");
+    }
 
-        [Fact]
-        public void Table_OfTheModulators_HoldsEveryConcreteModulatorType()
-        {
-            var inTable = Table.Select(row => row.Type).ToHashSet();
-            var types = ConcreteModulatorTypes().ToList();
+    [Theory]
+    [InlineData(typeof(LISAModulator), "X")]
+    [InlineData(typeof(IntegratorModulator), "Value")]
+    public void SetModulatorCommand_OfAnOutputOnAFilterValue_ModulatesTheValue(Type type, string outputName)
+    {
+        var blur = (Blur)CreateFactory().Create(typeof(Blur));
+        blur.ModulatorManager.AddItem(type);
+        var modulator = (IModulator)blur.ModulatorManager.SelectedItem;
 
-            Assert.True(types.Count >= 12, $"Only {types.Count} modulator types were found.");
-            Assert.Empty(types.Where(type => !inTable.Contains(type)).Select(type => type.Name));
-        }
+        blur.Radius.SetModulatorCommand.Execute(new ModulatorOutputSelection(modulator, modulator.Outputs.Single(o => o.Name == outputName)));
 
-        [Theory]
-        [MemberData(nameof(Categories))]
-        public void Category_OfAModulatorType_IsTheCategoryOfTheTable(Type type, ModulatorCategory category)
-        {
-            Assert.Equal(category, ModulatorCategoryAttribute.Of(type));
-            Assert.Equal(category, ((IModulator)CreateFactory().Create(type)).Category);
-        }
+        Assert.True(blur.Radius.IsModulated);
+    }
 
-        [Theory]
-        [MemberData(nameof(Outputs))]
-        public void Outputs_OfANewModulator_AreTheNamedOutputsOfTheTable(Type type, string[] names, Type[] outputTypes)
-        {
-            var modulator = (IModulator)CreateFactory().Create(type);
+    [Fact]
+    public void ClickCommand_OfTheIntegratorReset_RaisesTheClickEvent()
+    {
+        var modulator = Create<IntegratorModulator>();
+        var count = 0;
+        modulator.Reset.Click += (s, e) => count++;
 
-            Assert.Equal(names, modulator.Outputs.Select(o => o.Name));
-            for (var i = 0; i < outputTypes.Length; i++)
-                Assert.IsType(outputTypes[i], modulator.Outputs[i]);
-        }
+        modulator.Reset.ClickCommand.Execute(null);
 
-        [Theory]
-        [MemberData(nameof(ModulatorTypes))]
-        public void Deserialize_OfASerializedModulator_KeepsEveryValue(Type type)
-        {
-            var modulator = CreateFactory().Create(type);
-            var before = ValueWalker.Collect(modulator);
-            var n = 0;
-            foreach (var value in before.Values)
-                value.Change(n++);
-
-            var loaded = CreateFactory().Create(ThroughJson(modulator.ToModel()));
-            var after = ValueWalker.Collect(loaded);
-
-            Assert.Equal(modulator.ID, loaded.ID);
-            foreach (var (path, value) in before)
-                Assert.True(Equals(value.Value, after[path].Value), $"{path} was {value.Value} before the save and {after[path].Value} after the load.");
-        }
-
-        [Theory]
-        [InlineData(typeof(LISAModulator), "X")]
-        [InlineData(typeof(IntegratorModulator), "Value")]
-        public void SetModulatorCommand_OfAnOutputOnAFilterValue_ModulatesTheValue(Type type, string outputName)
-        {
-            var blur = (Blur)CreateFactory().Create(typeof(Blur));
-            blur.ModulatorManager.AddItem(type);
-            var modulator = (IModulator)blur.ModulatorManager.SelectedItem;
-
-            blur.Radius.SetModulatorCommand.Execute(new ModulatorOutputSelection(modulator, modulator.Outputs.Single(o => o.Name == outputName)));
-
-            Assert.True(blur.Radius.IsModulated);
-        }
-
-        [Fact]
-        public void ClickCommand_OfTheIntegratorReset_RaisesTheClickEvent()
-        {
-            var modulator = Create<IntegratorModulator>();
-            var count = 0;
-            modulator.Reset.Click += (s, e) => count++;
-
-            modulator.Reset.ClickCommand.Execute(null);
-
-            Assert.Equal(1, count);
-        }
+        Assert.Equal(1, count);
     }
 }

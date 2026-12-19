@@ -8,133 +8,132 @@ using CMiX.Core.Tests.Support;
 using CMiX.Core.Undo;
 using Xunit;
 
-namespace CMiX.Core.Tests.BaseControls
+namespace CMiX.Core.Tests.BaseControls;
+
+// What a GenericValue asks its sync to do.
+public class GenericValueSyncTests
 {
-    // What a GenericValue asks its sync to do.
-    public class GenericValueSyncTests
+    private static ModulatableValue<float> CreateModulatable(FakeValueSync sync, FakeValueSync other)
     {
-        private static ModulatableValue<float> CreateModulatable(FakeValueSync sync, FakeValueSync other)
+        var origins = new ChangeOrigins();
+        var transactions = new TransactionManager(new UndoManager(TimeProvider.System, origins), new ControlMessenger(origins));
+        return new ModulatableValue<float>(sync.CreateActive<float>(), other.CreateActive<Guid?>(), other.CreateActive<string>(), transactions);
+    }
+
+    [Fact]
+    public void Value_SetWhenActive_ChangingThenChanged()
+    {
+        var sync = new FakeValueSync();
+        var value = sync.CreateActive<float>();
+
+        value.Value = 2f;
+
+        Assert.Equal(new[] { "Changing", "Changed" }, sync.Calls);
+        Assert.Equal(2f, value.Value);
+    }
+
+    [Fact]
+    public void Value_SetToTheSameValue_CallsNothing()
+    {
+        var sync = new FakeValueSync();
+        var value = sync.CreateActive<float>();
+
+        value.Value = 0f;
+
+        Assert.Empty(sync.Calls);
+    }
+
+    [Fact]
+    public void Value_SetToTheSameValueDuringADrag_CallsNothing()
+    {
+        var sync = new FakeValueSync();
+        var value = sync.CreateActive<float>();
+        value.Value = 1f;
+
+        using (value.BeginDrag())
         {
-            var origins = new ChangeOrigins();
-            var transactions = new TransactionManager(new UndoManager(TimeProvider.System, origins), new ControlMessenger(origins));
-            return new ModulatableValue<float>(sync.CreateActive<float>(), other.CreateActive<Guid?>(), other.CreateActive<string>(), transactions);
-        }
-
-        [Fact]
-        public void Value_SetWhenActive_ChangingThenChanged()
-        {
-            var sync = new FakeValueSync();
-            var value = sync.CreateActive<float>();
-
-            value.Value = 2f;
-
-            Assert.Equal(new[] { "Changing", "Changed" }, sync.Calls);
-            Assert.Equal(2f, value.Value);
-        }
-
-        [Fact]
-        public void Value_SetToTheSameValue_CallsNothing()
-        {
-            var sync = new FakeValueSync();
-            var value = sync.CreateActive<float>();
-
-            value.Value = 0f;
-
-            Assert.Empty(sync.Calls);
-        }
-
-        [Fact]
-        public void Value_SetToTheSameValueDuringADrag_CallsNothing()
-        {
-            var sync = new FakeValueSync();
-            var value = sync.CreateActive<float>();
+            sync.Calls.Clear();
             value.Value = 1f;
 
-            using (value.BeginDrag())
-            {
-                sync.Calls.Clear();
-                value.Value = 1f;
-
-                Assert.Empty(sync.Calls);
-                value.Value = 2f;
-            }
-
-            Assert.Equal(new[] { "Changing", "Changed", "EndDrag" }, sync.Calls);
-        }
-
-        [Fact]
-        public void Value_SetWhenInactive_CallsNothing()
-        {
-            var sync = new FakeValueSync();
-            var value = new GenericValue<float>(sync, new ControlRegistry());
-
-            value.Value = 2f;
-
-            Assert.Equal(2f, value.Value);
             Assert.Empty(sync.Calls);
+            value.Value = 2f;
         }
 
-        [Fact]
-        public void Value_SetWhenMomentary_SendsOnly()
-        {
-            var sync = new FakeValueSync();
-            var value = sync.CreateActive<float>();
-            value.IsMomentary = true;
+        Assert.Equal(new[] { "Changing", "Changed", "EndDrag" }, sync.Calls);
+    }
 
-            value.Value = 1f;
+    [Fact]
+    public void Value_SetWhenInactive_CallsNothing()
+    {
+        var sync = new FakeValueSync();
+        var value = new GenericValue<float>(sync, new ControlRegistry());
 
-            Assert.Equal(new[] { "Send" }, sync.Calls);
-            Assert.Equal(1f, value.Value);
-        }
+        value.Value = 2f;
 
-        [Fact]
-        public void BeginDrag_OfAValue_OpensAndClosesTheDragOnItsSync()
-        {
-            var sync = new FakeValueSync();
-            var value = sync.CreateActive<float>();
+        Assert.Equal(2f, value.Value);
+        Assert.Empty(sync.Calls);
+    }
 
-            using (value.BeginDrag()) { }
+    [Fact]
+    public void Value_SetWhenMomentary_SendsOnly()
+    {
+        var sync = new FakeValueSync();
+        var value = sync.CreateActive<float>();
+        value.IsMomentary = true;
 
-            Assert.Equal(new[] { "BeginDrag", "EndDrag" }, sync.Calls);
-        }
+        value.Value = 1f;
 
-        [Fact]
-        public void BeginDrag_OfAModulatableValue_OpensAndClosesTheDragOnTheSyncOfItsValue()
-        {
-            var sync = new FakeValueSync();
-            var other = new FakeValueSync();
-            var value = CreateModulatable(sync, other);
+        Assert.Equal(new[] { "Send" }, sync.Calls);
+        Assert.Equal(1f, value.Value);
+    }
 
-            using (value.BeginDrag()) { }
+    [Fact]
+    public void BeginDrag_OfAValue_OpensAndClosesTheDragOnItsSync()
+    {
+        var sync = new FakeValueSync();
+        var value = sync.CreateActive<float>();
 
-            Assert.Equal(new[] { "BeginDrag", "EndDrag" }, sync.Calls);
-            Assert.Empty(other.Calls);
-        }
+        using (value.BeginDrag()) { }
 
-        [Fact]
-        public void Cancel_OfAModulatableValue_CancelsTheDragOnTheSyncOfItsValue()
-        {
-            var sync = new FakeValueSync();
-            var other = new FakeValueSync();
-            var value = CreateModulatable(sync, other);
+        Assert.Equal(new[] { "BeginDrag", "EndDrag" }, sync.Calls);
+    }
 
-            value.BeginDrag().Cancel();
+    [Fact]
+    public void BeginDrag_OfAModulatableValue_OpensAndClosesTheDragOnTheSyncOfItsValue()
+    {
+        var sync = new FakeValueSync();
+        var other = new FakeValueSync();
+        var value = CreateModulatable(sync, other);
 
-            Assert.Equal(new[] { "BeginDrag", "CancelDrag" }, sync.Calls);
-            Assert.Empty(other.Calls);
-        }
+        using (value.BeginDrag()) { }
 
-        [Fact]
-        public void Receive_OfAMessageWithItsId_SetsTheValueThroughItsSync()
-        {
-            var sync = new FakeValueSync();
-            var value = sync.CreateActive<float>();
-            var message = new MessageValueChanged(value.ID, new GenericValueModel<float>(3f));
+        Assert.Equal(new[] { "BeginDrag", "EndDrag" }, sync.Calls);
+        Assert.Empty(other.Calls);
+    }
 
-            value.Receive(message);
+    [Fact]
+    public void Cancel_OfAModulatableValue_CancelsTheDragOnTheSyncOfItsValue()
+    {
+        var sync = new FakeValueSync();
+        var other = new FakeValueSync();
+        var value = CreateModulatable(sync, other);
 
-            Assert.Equal(3f, value.Value);
-            Assert.Equal(new[] { "Changing", "Changed" }, sync.Calls);
-        }
+        value.BeginDrag().Cancel();
+
+        Assert.Equal(new[] { "BeginDrag", "CancelDrag" }, sync.Calls);
+        Assert.Empty(other.Calls);
+    }
+
+    [Fact]
+    public void Receive_OfAMessageWithItsId_SetsTheValueThroughItsSync()
+    {
+        var sync = new FakeValueSync();
+        var value = sync.CreateActive<float>();
+        var message = new MessageValueChanged(value.ID, new GenericValueModel<float>(3f));
+
+        value.Receive(message);
+
+        Assert.Equal(3f, value.Value);
+        Assert.Equal(new[] { "Changing", "Changed" }, sync.Calls);
     }
 }

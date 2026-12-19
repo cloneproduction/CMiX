@@ -3,13 +3,12 @@
 
 using CMiX.Studio.Avalonia.Views.Modulation;
 
-namespace CMiX.Studio.Avalonia.Views
+namespace CMiX.Studio.Avalonia.Views;
+
+public partial class ScaleModifier : PanelModulatable
 {
-    public partial class ScaleModifier : PanelModulatable
+    public ScaleModifier()
     {
-        public ScaleModifier()
-        {
-            InitializeComponent();
-        }
+        InitializeComponent();
     }
 }

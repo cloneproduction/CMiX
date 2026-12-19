@@ -18,234 +18,233 @@ using CMiX.UI.Positioning;
 using CMiX.UI.Values;
 using CMiX.UI.Wheel;
 
-namespace CMiX.UI.Controls.Number
+namespace CMiX.UI.Controls.Number;
+
+public class SliderCMiX : Slider, IValueText, ICaptioned, IEditableValue, IDragTarget
 {
-    public class SliderCMiX : Slider, IValueText, ICaptioned, IEditableValue, IDragTarget
+    public static readonly StyledProperty<bool> IsEditableProperty =
+        AvaloniaProperty.Register<SliderCMiX, bool>(nameof(IsEditable), true);
+    public bool IsEditable
     {
-        public static readonly StyledProperty<bool> IsEditableProperty =
-            AvaloniaProperty.Register<SliderCMiX, bool>(nameof(IsEditable), true);
-        public bool IsEditable
-        {
-            get => GetValue(IsEditableProperty);
-            set => SetValue(IsEditableProperty, value);
-        }
+        get => GetValue(IsEditableProperty);
+        set => SetValue(IsEditableProperty, value);
+    }
 
-        public static readonly StyledProperty<bool> IsEditingProperty =
-            AvaloniaProperty.Register<SliderCMiX, bool>(nameof(IsEditing));
-        public bool IsEditing
-        {
-            get => GetValue(IsEditingProperty);
-            set => SetValue(IsEditingProperty, value);
-        }
+    public static readonly StyledProperty<bool> IsEditingProperty =
+        AvaloniaProperty.Register<SliderCMiX, bool>(nameof(IsEditing));
+    public bool IsEditing
+    {
+        get => GetValue(IsEditingProperty);
+        set => SetValue(IsEditingProperty, value);
+    }
 
-        public static readonly StyledProperty<bool> IsReadOnlyProperty =
-            AvaloniaProperty.Register<SliderCMiX, bool>(nameof(IsReadOnly), false, defaultBindingMode: BindingMode.OneWay);
-        public bool IsReadOnly
-        {
-            get => GetValue(IsReadOnlyProperty);
-            set => SetValue(IsReadOnlyProperty, value);
-        }
+    public static readonly StyledProperty<bool> IsReadOnlyProperty =
+        AvaloniaProperty.Register<SliderCMiX, bool>(nameof(IsReadOnly), false, defaultBindingMode: BindingMode.OneWay);
+    public bool IsReadOnly
+    {
+        get => GetValue(IsReadOnlyProperty);
+        set => SetValue(IsReadOnlyProperty, value);
+    }
 
-        public static readonly StyledProperty<string> CaptionProperty =
-            AvaloniaProperty.Register<SliderCMiX, string>(nameof(Caption), "");
-        public string Caption
-        {
-            get => GetValue(CaptionProperty);
-            set => SetValue(CaptionProperty, value);
-        }
+    public static readonly StyledProperty<string> CaptionProperty =
+        AvaloniaProperty.Register<SliderCMiX, string>(nameof(Caption), "");
+    public string Caption
+    {
+        get => GetValue(CaptionProperty);
+        set => SetValue(CaptionProperty, value);
+    }
 
-        // Reserves space on the right for a control like ButtonModulatorAssign, so a SliderCMiX
-        // with a trailing button lines up with a plain one - see DragValue.TrailingContent for the
-        // same mechanism on the other value editor.
-        public static readonly StyledProperty<object> TrailingContentProperty =
-            AvaloniaProperty.Register<SliderCMiX, object>(nameof(TrailingContent));
-        public object TrailingContent
-        {
-            get => GetValue(TrailingContentProperty);
-            set => SetValue(TrailingContentProperty, value);
-        }
+    // Reserves space on the right for a control like ButtonModulatorAssign, so a SliderCMiX
+    // with a trailing button lines up with a plain one - see DragValue.TrailingContent for the
+    // same mechanism on the other value editor.
+    public static readonly StyledProperty<object> TrailingContentProperty =
+        AvaloniaProperty.Register<SliderCMiX, object>(nameof(TrailingContent));
+    public object TrailingContent
+    {
+        get => GetValue(TrailingContentProperty);
+        set => SetValue(TrailingContentProperty, value);
+    }
 
-        public static readonly StyledProperty<ICommand> ResetCommandProperty =
-            AvaloniaProperty.Register<SliderCMiX, ICommand>(nameof(ResetCommand));
-        public ICommand ResetCommand
-        {
-            get => GetValue(ResetCommandProperty);
-            set => SetValue(ResetCommandProperty, value);
-        }
+    public static readonly StyledProperty<ICommand> ResetCommandProperty =
+        AvaloniaProperty.Register<SliderCMiX, ICommand>(nameof(ResetCommand));
+    public ICommand ResetCommand
+    {
+        get => GetValue(ResetCommandProperty);
+        set => SetValue(ResetCommandProperty, value);
+    }
 
 
-        public static readonly DirectProperty<SliderCMiX, CornerSide> FillCornersProperty =
-            AvaloniaProperty.RegisterDirect<SliderCMiX, CornerSide>(nameof(FillCorners), slider => slider.FillCorners);
+    public static readonly DirectProperty<SliderCMiX, CornerSide> FillCornersProperty =
+        AvaloniaProperty.RegisterDirect<SliderCMiX, CornerSide>(nameof(FillCorners), slider => slider.FillCorners);
 
-        // The corners of the fill: the start side, or every corner of the place when the rest of the field is narrower than the radius.
-        public CornerSide FillCorners
-        {
-            get => fillCorners;
-            private set => SetAndRaise(FillCornersProperty, ref fillCorners, value);
-        }
+    // The corners of the fill: the start side, or every corner of the place when the rest of the field is narrower than the radius.
+    public CornerSide FillCorners
+    {
+        get => fillCorners;
+        private set => SetAndRaise(FillCornersProperty, ref fillCorners, value);
+    }
 
-        private static readonly StyledProperty<CornerRadius> RadiusTokenProperty =
-            AvaloniaProperty.Register<SliderCMiX, CornerRadius>("RadiusToken");
+    private static readonly StyledProperty<CornerRadius> RadiusTokenProperty =
+        AvaloniaProperty.Register<SliderCMiX, CornerRadius>("RadiusToken");
 
-        private RepeatButton? increaseButton;
+    private RepeatButton? increaseButton;
 
-        bool IValueText.CanCopyValueText() => true;
+    bool IValueText.CanCopyValueText() => true;
 
-        string IValueText.CopyValueText() => ValueText.Format(Value);
+    string IValueText.CopyValueText() => ValueText.Format(Value);
 
-        bool IValueText.CanPasteValueText(string? text) => !IsReadOnly && ValueText.TryParse(text, out _);
+    bool IValueText.CanPasteValueText(string? text) => !IsReadOnly && ValueText.TryParse(text, out _);
 
-        void IValueText.PasteValueText(string? text)
-        {
-            if (IsReadOnly || !ValueText.TryParse(text, out var number))
-                return;
+    void IValueText.PasteValueText(string? text)
+    {
+        if (IsReadOnly || !ValueText.TryParse(text, out var number))
+            return;
 
-            SetCurrentValue(ValueProperty, Math.Clamp(number, Minimum, Maximum));
-        }
+        SetCurrentValue(ValueProperty, Math.Clamp(number, Minimum, Maximum));
+    }
 
-        protected override Type StyleKeyOverride => typeof(SliderCMiX);
+    protected override Type StyleKeyOverride => typeof(SliderCMiX);
 
-        private Border? Border { get; set; }
-        private readonly ContextMenuGuard _contextMenuGuard;
-        private readonly ValueEdit _edit;
-        private readonly ValuePress _press;
-        private CornerSide fillCorners = CornerSide.Start;
+    private Border? Border { get; set; }
+    private readonly ContextMenuGuard _contextMenuGuard;
+    private readonly ValueEdit _edit;
+    private readonly ValuePress _press;
+    private CornerSide fillCorners = CornerSide.Start;
 
-        public SliderCMiX()
-        {
-            _edit = new ValueEdit(this, ValueProperty, IsEditingProperty);
-            _press = ValuePress.Of(this, PseudoClasses);
-            AddHandler(PointerPressedEvent, OnTunnelPointerPressed, RoutingStrategies.Tunnel);
-            AddHandler(PointerWheelChangedEvent, OnTunnelPointerWheelChanged, RoutingStrategies.Tunnel);
-            _contextMenuGuard = ContextMenuGuard.InstallWithEditModeAndSideContent(this, () => IsEditing, () => [TrailingContent]);
-            ValueMenu.Follow(this, ResetCommandProperty);
-            this.Bind(RadiusTokenProperty, this.GetResourceObservable("CornerRadiusAll"));
-            ShowKeyHints();
-        }
+    public SliderCMiX()
+    {
+        _edit = new ValueEdit(this, ValueProperty, IsEditingProperty);
+        _press = ValuePress.Of(this, PseudoClasses);
+        AddHandler(PointerPressedEvent, OnTunnelPointerPressed, RoutingStrategies.Tunnel);
+        AddHandler(PointerWheelChangedEvent, OnTunnelPointerWheelChanged, RoutingStrategies.Tunnel);
+        _contextMenuGuard = ContextMenuGuard.InstallWithEditModeAndSideContent(this, () => IsEditing, () => [TrailingContent]);
+        ValueMenu.Follow(this, ResetCommandProperty);
+        this.Bind(RadiusTokenProperty, this.GetResourceObservable("CornerRadiusAll"));
+        ShowKeyHints();
+    }
 
-        protected override void OnApplyTemplate(TemplateAppliedEventArgs e)
-        {
-            base.OnApplyTemplate(e);
-            Border = e.NameScope.Find<Border>("sliderBorder");
-            _edit.FindInput(e.NameScope);
+    protected override void OnApplyTemplate(TemplateAppliedEventArgs e)
+    {
+        base.OnApplyTemplate(e);
+        Border = e.NameScope.Find<Border>("sliderBorder");
+        _edit.FindInput(e.NameScope);
 
-            if (increaseButton is not null)
-                increaseButton.SizeChanged -= OnIncreaseButtonSizeChanged;
-            increaseButton = e.NameScope.Find<RepeatButton>("PART_IncreaseButton");
-            if (increaseButton is not null)
-                increaseButton.SizeChanged += OnIncreaseButtonSizeChanged;
+        if (increaseButton is not null)
+            increaseButton.SizeChanged -= OnIncreaseButtonSizeChanged;
+        increaseButton = e.NameScope.Find<RepeatButton>("PART_IncreaseButton");
+        if (increaseButton is not null)
+            increaseButton.SizeChanged += OnIncreaseButtonSizeChanged;
+        UpdateFillCorners();
+    }
+
+    protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
+    {
+        base.OnPropertyChanged(change);
+        if (change.Property == RadiusTokenProperty || change.Property == IsDirectionReversedProperty)
             UpdateFillCorners();
-        }
-
-        protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
-        {
-            base.OnPropertyChanged(change);
-            if (change.Property == RadiusTokenProperty || change.Property == IsDirectionReversedProperty)
-                UpdateFillCorners();
-            if (change.Property == IsEditingProperty || change.Property == IsReadOnlyProperty || change.Property == IsEditableProperty)
-                ShowKeyHints();
-        }
-
-        // The control is the one writer of its key hints.
-        private void ShowKeyHints()
-        {
-            var kind = ValueKeyHintKind.Decimal;
-            if (!IsEditable)
-                kind = ValueKeyHintKind.DecimalNotEditable;
-
-            KeyHintSource.SetHints(this, ValueKeyHints.Of(kind, this, _press));
-        }
-
-        private void OnIncreaseButtonSizeChanged(object? sender, SizeChangedEventArgs e) => UpdateFillCorners();
-
-        private void UpdateFillCorners()
-        {
-            var side = CornerSide.Start;
-            if (IsDirectionReversed)
-                side = CornerSide.End;
-
-            var restWidth = increaseButton?.Bounds.Width ?? 0;
-            FillCorners = ControlPositionRules.SideNearEnd(side, restWidth, GetValue(RadiusTokenProperty).TopLeft);
-        }
-
-        bool IEditableValue.CanEdit => IsEditable && !IsReadOnly;
-
-        // The thumb follows the cursor: one pixel of mouse move is one pixel of the track. Shift makes the drag fine (DragStepRules).
-        // The running value keeps every move. Ctrl shows it snapped to a tenth of the range, so a small move still reaches the next step.
-        private void OnTunnelPointerPressed(object? sender, PointerPressedEventArgs e)
-        {
-            _contextMenuGuard.PointerPressed(e.GetCurrentPoint(this).Properties.IsRightButtonPressed);
-
-            if (Border is null)
-                return;
-
-            // A press on TrailingContent (the modulator assign button) is not a drag. Only a press on the track starts a drag.
-            if (!_press.TryStart(Border, this, e))
-                return;
-
-            _press.Begin(Value);
+        if (change.Property == IsEditingProperty || change.Property == IsReadOnlyProperty || change.Property == IsEditableProperty)
             ShowKeyHints();
-        }
+    }
 
-        void IDragTarget.DragBy(global::Avalonia.Vector delta, KeyModifiers modifiers)
+    // The control is the one writer of its key hints.
+    private void ShowKeyHints()
+    {
+        var kind = ValueKeyHintKind.Decimal;
+        if (!IsEditable)
+            kind = ValueKeyHintKind.DecimalNotEditable;
+
+        KeyHintSource.SetHints(this, ValueKeyHints.Of(kind, this, _press));
+    }
+
+    private void OnIncreaseButtonSizeChanged(object? sender, SizeChangedEventArgs e) => UpdateFillCorners();
+
+    private void UpdateFillCorners()
+    {
+        var side = CornerSide.Start;
+        if (IsDirectionReversed)
+            side = CornerSide.End;
+
+        var restWidth = increaseButton?.Bounds.Width ?? 0;
+        FillCorners = ControlPositionRules.SideNearEnd(side, restWidth, GetValue(RadiusTokenProperty).TopLeft);
+    }
+
+    bool IEditableValue.CanEdit => IsEditable && !IsReadOnly;
+
+    // The thumb follows the cursor: one pixel of mouse move is one pixel of the track. Shift makes the drag fine (DragStepRules).
+    // The running value keeps every move. Ctrl shows it snapped to a tenth of the range, so a small move still reaches the next step.
+    private void OnTunnelPointerPressed(object? sender, PointerPressedEventArgs e)
+    {
+        _contextMenuGuard.PointerPressed(e.GetCurrentPoint(this).Properties.IsRightButtonPressed);
+
+        if (Border is null)
+            return;
+
+        // A press on TrailingContent (the modulator assign button) is not a drag. Only a press on the track starts a drag.
+        if (!_press.TryStart(Border, this, e))
+            return;
+
+        _press.Begin(Value);
+        ShowKeyHints();
+    }
+
+    void IDragTarget.DragBy(global::Avalonia.Vector delta, KeyModifiers modifiers)
+    {
+        if (Border is null)
+            return;
+
+        var length = Border.Bounds.Width;
+        var move = delta.X;
+        if (Orientation == Orientation.Vertical)
         {
-            if (Border is null)
-                return;
-
-            var length = Border.Bounds.Width;
-            var move = delta.X;
-            if (Orientation == Orientation.Vertical)
-            {
-                length = Border.Bounds.Height;
-                move = -delta.Y;
-            }
-
-            if (length <= 0)
-                return;
-
-            SetCurrentValue(ValueProperty, _press.MoveAlong(move, length, Minimum, Maximum, modifiers));
+            length = Border.Bounds.Height;
+            move = -delta.Y;
         }
 
-        void IDragTarget.Click() => _edit.EnterEditMode();
+        if (length <= 0)
+            return;
 
-        void IDragTarget.Restore() => SetCurrentValue(ValueProperty, _press.Restore());
+        SetCurrentValue(ValueProperty, _press.MoveAlong(move, length, Minimum, Maximum, modifiers));
+    }
 
-        // After a drag the cursor goes on the thumb of the value.
-        Point IDragTarget.CursorHome()
-        {
-            if (Border is null)
-                return default;
+    void IDragTarget.Click() => _edit.EnterEditMode();
 
-            var thumb = new Point(NumberRemap.Map(Value, Minimum, Maximum, 0, Border.Bounds.Width), Border.Bounds.Height / 2);
-            if (Orientation == Orientation.Vertical)
-                thumb = new Point(Border.Bounds.Width / 2, NumberRemap.Map(Value, Maximum, Minimum, 0, Border.Bounds.Height));
+    void IDragTarget.Restore() => SetCurrentValue(ValueProperty, _press.Restore());
 
-            return InsideTheTrack(thumb);
-        }
+    // After a drag the cursor goes on the thumb of the value.
+    Point IDragTarget.CursorHome()
+    {
+        if (Border is null)
+            return default;
 
-        void IDragTarget.DragEnded()
-        {
-            _press.End();
-            ShowKeyHints();
-        }
+        var thumb = new Point(NumberRemap.Map(Value, Minimum, Maximum, 0, Border.Bounds.Width), Border.Bounds.Height / 2);
+        if (Orientation == Orientation.Vertical)
+            thumb = new Point(Border.Bounds.Width / 2, NumberRemap.Map(Value, Maximum, Minimum, 0, Border.Bounds.Height));
 
-        // Ctrl and the wheel step the value once per wheel event. A plain wheel goes on to the panel around.
-        private void OnTunnelPointerWheelChanged(object? sender, PointerWheelEventArgs e)
-        {
-            if (!WheelStepRules.IsStepFor(this, e) || IsEditing || IsReadOnly)
-                return;
+        return InsideTheTrack(thumb);
+    }
 
-            SetCurrentValue(ValueProperty, Math.Clamp(Value + WheelStepRules.SignedStep(e, (Maximum - Minimum) / WheelStepRules.WheelStepsPerRange), Minimum, Maximum));
-            e.Handled = true;
-        }
+    void IDragTarget.DragEnded()
+    {
+        _press.End();
+        ShowKeyHints();
+    }
 
-        // The point is in the coordinates of the border. The result is in the coordinates of the slider.
-        private Point InsideTheTrack(Point pointOfTrack)
-        {
-            var point = Border!.TranslatePoint(pointOfTrack, this) ?? pointOfTrack;
-            var track = new Rect(Border.TranslatePoint(default, this) ?? default, Border.Bounds.Size);
+    // Ctrl and the wheel step the value once per wheel event. A plain wheel goes on to the panel around.
+    private void OnTunnelPointerWheelChanged(object? sender, PointerWheelEventArgs e)
+    {
+        if (!WheelStepRules.IsStepFor(this, e) || IsEditing || IsReadOnly)
+            return;
 
-            return DragStepRules.InsideTheTrack(point, track);
-        }
+        SetCurrentValue(ValueProperty, Math.Clamp(Value + WheelStepRules.SignedStep(e, (Maximum - Minimum) / WheelStepRules.WheelStepsPerRange), Minimum, Maximum));
+        e.Handled = true;
+    }
+
+    // The point is in the coordinates of the border. The result is in the coordinates of the slider.
+    private Point InsideTheTrack(Point pointOfTrack)
+    {
+        var point = Border!.TranslatePoint(pointOfTrack, this) ?? pointOfTrack;
+        var track = new Rect(Border.TranslatePoint(default, this) ?? default, Border.Bounds.Size);
+
+        return DragStepRules.InsideTheTrack(point, track);
     }
 }

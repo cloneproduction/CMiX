@@ -11,75 +11,74 @@ using CMiX.Studio.Avalonia.Settings.Shortcuts;
 using CMiX.Studio.Avalonia.Views.Presets;
 using CMiX.UI.Menus;
 
-namespace CMiX.Studio.Avalonia.Views.Menus
+namespace CMiX.Studio.Avalonia.Views.Menus;
+
+// The entries of the entry menu, and the entries that each kind of list shows. A null entry is a line.
+// The id of an entry is its command name: the key of its shortcut.
+public static class EntryMenuActions
 {
-    // The entries of the entry menu, and the entries that each kind of list shows. A null entry is a line.
-    // The id of an entry is its command name: the key of its shortcut.
-    public static class EntryMenuActions
+    // A group has no item, so its target is null and every entry is greyed. Save Preset shows only with a shader card.
+    public static IReadOnlyList<MenuAction?> Of(EntryMenuKind kind, EntryMenuContext context)
     {
-        // A group has no item, so its target is null and every entry is greyed. Save Preset shows only with a shader card.
-        public static IReadOnlyList<MenuAction?> Of(EntryMenuKind kind, EntryMenuContext context)
-        {
-            if (kind == EntryMenuKind.Repository)
-                return [Duplicate(context), Rename(context), null, DeleteEverywhere(context)];
+        if (kind == EntryMenuKind.Repository)
+            return [Duplicate(context), Rename(context), null, DeleteEverywhere(context)];
 
-            if (kind is not (EntryMenuKind.Slot or EntryMenuKind.Group or EntryMenuKind.Composable))
-                return [];
+        if (kind is not (EntryMenuKind.Slot or EntryMenuKind.Group or EntryMenuKind.Composable))
+            return [];
 
-            var actions = new List<MenuAction?> { Duplicate(context) };
-            if (context.Card?.DataContext is TextureShaderBase)
-                actions.Add(SavePreset(context));
+        var actions = new List<MenuAction?> { Duplicate(context) };
+        if (context.Card?.DataContext is TextureShaderBase)
+            actions.Add(SavePreset(context));
 
-            actions.AddRange([Rename(context), null, MoveUp(context), MoveDown(context), MoveToTop(context), MoveToBottom(context), null]);
-            if (kind == EntryMenuKind.Composable)
-                actions.Add(Remove(context) with { Label = "Delete" });
-            else
-                actions.Add(Remove(context));
+        actions.AddRange([Rename(context), null, MoveUp(context), MoveDown(context), MoveToTop(context), MoveToBottom(context), null]);
+        if (kind == EntryMenuKind.Composable)
+            actions.Add(Remove(context) with { Label = "Delete" });
+        else
+            actions.Add(Remove(context));
 
-            return actions;
-        }
-
-        private static MenuAction Duplicate(EntryMenuContext context) =>
-            Entry(ShortcutCommands.ListDuplicate, "Duplicate", () => ListEdit.DuplicateItem(context.Place!)) with { CanRun = context.Place is not null };
-
-        // The entry starts the save in the preset selector of the card.
-        private static MenuAction SavePreset(EntryMenuContext context) =>
-            Entry(ShortcutCommands.ListSavePreset, "Save", () => context.Card?.GetVisualDescendants().OfType<SelectorPreset>().FirstOrDefault()?.BeginSave())
-                with { CanRun = context.Place is not null };
-
-        // Rename is greyed when the name box is read only, as on a modifier card.
-        private static MenuAction Rename(EntryMenuContext context) =>
-            Entry(ShortcutCommands.ListRename, "Rename", () =>
-            {
-                if (context.NameBox is not null)
-                    context.NameBox.IsEditing = true;
-            }) with { CanRun = context.Place is not null && context.NameBox is { IsReadOnly: false } };
-
-        private static MenuAction MoveUp(EntryMenuContext context) =>
-            Entry(ShortcutCommands.ListMoveUp, "ArrowUp", () => ListEdit.MoveItemUp(context.Place!))
-                with { CanRun = context.Place is not null && ListEdit.CanMoveItemUp(context.Place) };
-
-        private static MenuAction MoveDown(EntryMenuContext context) =>
-            Entry(ShortcutCommands.ListMoveDown, "ArrowDown", () => ListEdit.MoveItemDown(context.Place!))
-                with { CanRun = context.Place is not null && ListEdit.CanMoveItemDown(context.Place) };
-
-        private static MenuAction MoveToTop(EntryMenuContext context) =>
-            Entry(ShortcutCommands.ListMoveToTop, "MoveToTop", () => ListEdit.MoveItemToTop(context.Place!))
-                with { CanRun = context.Place is not null && ListEdit.CanMoveItemUp(context.Place) };
-
-        private static MenuAction MoveToBottom(EntryMenuContext context) =>
-            Entry(ShortcutCommands.ListMoveToBottom, "MoveToBottom", () => ListEdit.MoveItemToBottom(context.Place!))
-                with { CanRun = context.Place is not null && ListEdit.CanMoveItemDown(context.Place) };
-
-        private static MenuAction Remove(EntryMenuContext context) =>
-            Entry(ShortcutCommands.ListRemove, "Remove", () => ListEdit.RemoveItem(context.Place!))
-                with { CanRun = context.Place is not null, ReplacesData = true };
-
-        private static MenuAction DeleteEverywhere(EntryMenuContext context) =>
-            Entry(ShortcutCommands.ListRemoveEverywhere, "Remove", () => context.Place!.List.RemoveEverywhere(context.Place.Item))
-                with { CanRun = context.Place is not null, ReplacesData = true };
-
-        // The label is the label of the command in Preferences.
-        private static MenuAction Entry(string command, string icon, Action run) => new(command, ShortcutCommands.LabelOf(command), icon, run);
+        return actions;
     }
+
+    private static MenuAction Duplicate(EntryMenuContext context) =>
+        Entry(ShortcutCommands.ListDuplicate, "Duplicate", () => ListEdit.DuplicateItem(context.Place!)) with { CanRun = context.Place is not null };
+
+    // The entry starts the save in the preset selector of the card.
+    private static MenuAction SavePreset(EntryMenuContext context) =>
+        Entry(ShortcutCommands.ListSavePreset, "Save", () => context.Card?.GetVisualDescendants().OfType<SelectorPreset>().FirstOrDefault()?.BeginSave())
+            with { CanRun = context.Place is not null };
+
+    // Rename is greyed when the name box is read only, as on a modifier card.
+    private static MenuAction Rename(EntryMenuContext context) =>
+        Entry(ShortcutCommands.ListRename, "Rename", () =>
+        {
+            if (context.NameBox is not null)
+                context.NameBox.IsEditing = true;
+        }) with { CanRun = context.Place is not null && context.NameBox is { IsReadOnly: false } };
+
+    private static MenuAction MoveUp(EntryMenuContext context) =>
+        Entry(ShortcutCommands.ListMoveUp, "ArrowUp", () => ListEdit.MoveItemUp(context.Place!))
+            with { CanRun = context.Place is not null && ListEdit.CanMoveItemUp(context.Place) };
+
+    private static MenuAction MoveDown(EntryMenuContext context) =>
+        Entry(ShortcutCommands.ListMoveDown, "ArrowDown", () => ListEdit.MoveItemDown(context.Place!))
+            with { CanRun = context.Place is not null && ListEdit.CanMoveItemDown(context.Place) };
+
+    private static MenuAction MoveToTop(EntryMenuContext context) =>
+        Entry(ShortcutCommands.ListMoveToTop, "MoveToTop", () => ListEdit.MoveItemToTop(context.Place!))
+            with { CanRun = context.Place is not null && ListEdit.CanMoveItemUp(context.Place) };
+
+    private static MenuAction MoveToBottom(EntryMenuContext context) =>
+        Entry(ShortcutCommands.ListMoveToBottom, "MoveToBottom", () => ListEdit.MoveItemToBottom(context.Place!))
+            with { CanRun = context.Place is not null && ListEdit.CanMoveItemDown(context.Place) };
+
+    private static MenuAction Remove(EntryMenuContext context) =>
+        Entry(ShortcutCommands.ListRemove, "Remove", () => ListEdit.RemoveItem(context.Place!))
+            with { CanRun = context.Place is not null, ReplacesData = true };
+
+    private static MenuAction DeleteEverywhere(EntryMenuContext context) =>
+        Entry(ShortcutCommands.ListRemoveEverywhere, "Remove", () => context.Place!.List.RemoveEverywhere(context.Place.Item))
+            with { CanRun = context.Place is not null, ReplacesData = true };
+
+    // The label is the label of the command in Preferences.
+    private static MenuAction Entry(string command, string icon, Action run) => new(command, ShortcutCommands.LabelOf(command), icon, run);
 }

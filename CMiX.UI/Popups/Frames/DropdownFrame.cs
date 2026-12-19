@@ -4,12 +4,11 @@
 using System;
 using Avalonia.Controls;
 
-namespace CMiX.UI.Popups.Frames
+namespace CMiX.UI.Popups.Frames;
+
+// Holds the dropdown of a toggle: it joins the toggle at the side that PopupAnchoring gives, and has no tip.
+// At a place other than UnderButton, TogglePopup sets the position All: the frame floats.
+public class DropdownFrame : ContentControl
 {
-    // Holds the dropdown of a toggle: it joins the toggle at the side that PopupAnchoring gives, and has no tip.
-    // At a place other than UnderButton, TogglePopup sets the position All: the frame floats.
-    public class DropdownFrame : ContentControl
-    {
-        protected override Type StyleKeyOverride => typeof(DropdownFrame);
-    }
+    protected override Type StyleKeyOverride => typeof(DropdownFrame);
 }

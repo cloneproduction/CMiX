@@ -7,22 +7,21 @@ using Avalonia.Data;
 using Avalonia.Data.Converters;
 using CMiX.Core.Prefabs.Managers;
 
-namespace CMiX.Studio.Avalonia.Prefabs
+namespace CMiX.Studio.Avalonia.Prefabs;
+
+// Each view of a list gets its own reorder target. A value that is not a list gives none.
+public sealed class PrefabManagerToReorderTargetConverter : IValueConverter
 {
-    // Each view of a list gets its own reorder target. A value that is not a list gives none.
-    public sealed class PrefabManagerToReorderTargetConverter : IValueConverter
+    public object? Convert(object? value, Type targetType, object? parameter, CultureInfo culture)
     {
-        public object? Convert(object? value, Type targetType, object? parameter, CultureInfo culture)
-        {
-            if (value is PrefabManager list)
-                return new ManagerReorder(list.ManagerData, list.MoveItem);
+        if (value is PrefabManager list)
+            return new ManagerReorder(list.ManagerData, list.MoveItem);
 
-            return null;
-        }
+        return null;
+    }
 
-        public object ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture)
-        {
-            return BindingOperations.DoNothing;
-        }
+    public object ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture)
+    {
+        return BindingOperations.DoNothing;
     }
 }

@@ -4,11 +4,10 @@
 using CMiX.Core.BaseControls;
 using CMiX.Core.Prefabs;
 
-namespace CMiX.Core.Modulation.Modulators
+namespace CMiX.Core.Modulation.Modulators;
+
+// The model part that the Redis modulators share. The JSON keys are fixed.
+public abstract record RedisModulatorModelBase : ItemModel
 {
-    // The model part that the Redis modulators share. The JSON keys are fixed.
-    public abstract record RedisModulatorModelBase : ItemModel
-    {
-        public GenericValueModel<Guid?> SelectedAddressID { get; set; } = new(null);
-    }
+    public GenericValueModel<Guid?> SelectedAddressID { get; set; } = new(null);
 }

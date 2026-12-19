@@ -4,18 +4,17 @@
 using CMiX.Core.BaseControls;
 using CMiX.Core.Factories;
 
-namespace CMiX.Core.Texturing.Sources
+namespace CMiX.Core.Texturing.Sources;
+
+[SourceCategory(SourceCategory.Shape)]
+public class SolidColor : TextureSourceShaderBase
 {
-    [SourceCategory(SourceCategory.Shape)]
-    public class SolidColor : TextureSourceShaderBase
+    public SolidColor(PartFactory parts) : base(parts)
     {
-        public SolidColor(PartFactory parts) : base(parts)
-        {
-            Color = parts.Value<string>().Labeled(nameof(Color));
+        Color = parts.Value<string>().Labeled(nameof(Color));
 
-            Colors = [Color];
-        }
-
-        public GenericValue<string> Color { get; set; }
+        Colors = [Color];
     }
+
+    public GenericValue<string> Color { get; set; }
 }

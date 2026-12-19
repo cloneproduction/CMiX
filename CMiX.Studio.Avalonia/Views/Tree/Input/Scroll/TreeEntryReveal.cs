@@ -9,79 +9,78 @@ using CMiX.Studio.Avalonia.Tree;
 using CMiX.Studio.Avalonia.Tree.Layout;
 using CMiX.Studio.Avalonia.Tree.Nodes;
 
-namespace CMiX.Studio.Avalonia.Views.Tree.Input.Scroll
+namespace CMiX.Studio.Avalonia.Views.Tree.Input.Scroll;
+
+// Brings an entry into view. The entries have known places, so a reveal needs no frame hold.
+internal sealed class TreeEntryReveal : TreeBehavior
 {
-    // Brings an entry into view. The entries have known places, so a reveal needs no frame hold.
-    internal sealed class TreeEntryReveal : TreeBehavior
+    private ProjectTree? tree;
+
+    // A selection by a program or a peer shows its entry.
+    protected override void OnWatch(ProjectTree watched)
     {
-        private ProjectTree? tree;
+        tree = watched;
+        watched.PropertyChanged += OnTreeChanged;
+    }
 
-        // A selection by a program or a peer shows its entry.
-        protected override void OnWatch(ProjectTree watched)
-        {
-            tree = watched;
-            watched.PropertyChanged += OnTreeChanged;
-        }
+    protected override void OnUnwatch()
+    {
+        if (tree is not null)
+            tree.PropertyChanged -= OnTreeChanged;
+        tree = null;
+    }
 
-        protected override void OnUnwatch()
-        {
-            if (tree is not null)
-                tree.PropertyChanged -= OnTreeChanged;
-            tree = null;
-        }
+    public void RevealEntry(TreeNode node) => ShownEntryOf(node);
 
-        public void RevealEntry(TreeNode node) => ShownEntryOf(node);
+    // An entry under a closed card is not shown, so it gives null.
+    public EntryTree? ShownEntryOf(TreeNode node)
+    {
+        var entries = Context.Entries;
+        entries.ApplyTreeChanges();
+        if (entries.EntryOf(node) is not { } entry)
+            return null;
 
-        // An entry under a closed card is not shown, so it gives null.
-        public EntryTree? ShownEntryOf(TreeNode node)
-        {
-            var entries = Context.Entries;
-            entries.ApplyTreeChanges();
-            if (entries.EntryOf(node) is not { } entry)
-                return null;
+        entry.BringIntoView();
+        entries.UpdateLayout();
+        return entry;
+    }
 
-            entry.BringIntoView();
-            entries.UpdateLayout();
-            return entry;
-        }
+    // During a drag the entries show a candidate, so the place comes from its layout and not from an entry control.
+    public void RevealPlace(TreePlace place)
+    {
+        var scroller = Context.Scroller;
+        scroller.UpdateLayout();
+        var top = Context.Entries.Bounds.Y + place.Y;
+        var offset = scroller.Offset.Y;
+        var height = scroller.Viewport.Height;
+        var target = top < offset ? top : top + place.EntryHeight > offset + height ? top + place.EntryHeight - height : offset;
+        Context.ScrollTo(target);
+    }
 
-        // During a drag the entries show a candidate, so the place comes from its layout and not from an entry control.
-        public void RevealPlace(TreePlace place)
-        {
-            var scroller = Context.Scroller;
-            scroller.UpdateLayout();
-            var top = Context.Entries.Bounds.Y + place.Y;
-            var offset = scroller.Offset.Y;
-            var height = scroller.Viewport.Height;
-            var target = top < offset ? top : top + place.EntryHeight > offset + height ? top + place.EntryHeight - height : offset;
-            Context.ScrollTo(target);
-        }
+    // The parents open first, so the reveal runs after the rebuild.
+    public void RevealEntryToMiddle(TreeNode node) => Context.Lifetime.Post(() => BringEntryToMiddle(node), DispatcherPriority.Loaded);
 
-        // The parents open first, so the reveal runs after the rebuild.
-        public void RevealEntryToMiddle(TreeNode node) => Context.Lifetime.Post(() => BringEntryToMiddle(node), DispatcherPriority.Loaded);
+    private void BringEntryToMiddle(TreeNode node)
+    {
+        var entries = Context.Entries;
+        var scroller = Context.Scroller;
+        entries.ApplyTreeChanges();
+        if (entries.EntryOf(node) is not { Place: { } place } entry)
+            return;
 
-        private void BringEntryToMiddle(TreeNode node)
-        {
-            var entries = Context.Entries;
-            var scroller = Context.Scroller;
-            entries.ApplyTreeChanges();
-            if (entries.EntryOf(node) is not { Place: { } place } entry)
-                return;
+        if (Context.Owner.IsKeyboardFocusWithin)
+            entry.Focus(NavigationMethod.Tab);
 
-            if (Context.Owner.IsKeyboardFocusWithin)
-                entry.Focus(NavigationMethod.Tab);
+        scroller.UpdateLayout();
+        var middle = entries.Bounds.Y + place.Y + place.EntryHeight / 2 - scroller.Viewport.Height / 2;
+        Context.ScrollTo(middle);
+    }
 
-            scroller.UpdateLayout();
-            var middle = entries.Bounds.Y + place.Y + place.EntryHeight / 2 - scroller.Viewport.Height / 2;
-            Context.ScrollTo(middle);
-        }
+    private void OnTreeChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName != nameof(ProjectTree.SelectedNode) || tree?.SelectedNode is not { } node || !tree.RevealsSelection)
+            return;
 
-        private void OnTreeChanged(object? sender, PropertyChangedEventArgs e)
-        {
-            if (e.PropertyName != nameof(ProjectTree.SelectedNode) || tree?.SelectedNode is not { } node || !tree.RevealsSelection)
-                return;
-
-            Context.Lifetime.Post(() => RevealEntry(node), DispatcherPriority.Loaded);
-        }
+        Context.Lifetime.Post(() => RevealEntry(node), DispatcherPriority.Loaded);
     }
 }

@@ -4,11 +4,10 @@
 using CMiX.Core.BaseControls;
 using CMiX.Core.Prefabs.Managers;
 
-namespace CMiX.Core.Compositing
+namespace CMiX.Core.Compositing;
+
+public record CompositionModel : ComposableModelBase
 {
-    public record CompositionModel : ComposableModelBase
-    {
-        public GenericValueModel<int> SelectedOutput { get; init; } = new(1);
-        public PrefabManagerModel LayerManager { get; init; } = new();
-    }
+    public GenericValueModel<int> SelectedOutput { get; init; } = new(1);
+    public PrefabManagerModel LayerManager { get; init; } = new();
 }

@@ -9,48 +9,47 @@ using CMiX.UI.Panels;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 
-namespace CMiX.Studio.Avalonia.Tests.Views.Entities
+namespace CMiX.Studio.Avalonia.Tests.Views.Entities;
+
+// The engine applies the transform of the diffuse texture, so the Transform Texture panel of the quad shows that one.
+public class FullscreenQuadViewTests : IDisposable
 {
-    // The engine applies the transform of the diffuse texture, so the Transform Texture panel of the quad shows that one.
-    public class FullscreenQuadViewTests : IDisposable
+    private readonly TestWindows windows = new();
+
+    public void Dispose() => windows.Dispose();
+
+    private (FullscreenQuad Quad, ExpanderIndented Expander) ShowTransformTexture()
     {
-        private readonly TestWindows windows = new();
+        var factory = TestServiceProviderFactory.Create().GetRequiredService<ControlFactory>();
+        var quad = (FullscreenQuad)factory.Create(typeof(FullscreenQuad));
+        var view = new CMiX.Studio.Avalonia.Views.FullscreenQuad { DataContext = quad };
+        windows.Add(new Window { Content = new ScrollViewer { Content = view }, Width = 400, Height = 1200 }).Show();
+        Dispatcher.UIThread.RunJobs();
 
-        public void Dispose() => windows.Dispose();
+        var expander = view.GetVisualDescendants().OfType<ExpanderIndented>()
+            .First(expander => Equals(expander.Header, "Transform Texture"));
+        expander.IsExpanded = true;
+        Dispatcher.UIThread.RunJobs();
+        return (quad, expander);
+    }
 
-        private (FullscreenQuad Quad, ExpanderIndented Expander) ShowTransformTexture()
-        {
-            var factory = TestServiceProviderFactory.Create().GetRequiredService<ControlFactory>();
-            var quad = (FullscreenQuad)factory.Create(typeof(FullscreenQuad));
-            var view = new CMiX.Studio.Avalonia.Views.FullscreenQuad { DataContext = quad };
-            windows.Add(new Window { Content = new ScrollViewer { Content = view }, Width = 400, Height = 1200 }).Show();
-            Dispatcher.UIThread.RunJobs();
+    [AvaloniaFact]
+    public void Show_TheTransformTexturePanel_HasTheTransformOfTheDiffuseTexture()
+    {
+        var (quad, expander) = ShowTransformTexture();
 
-            var expander = view.GetVisualDescendants().OfType<ExpanderIndented>()
-                .First(expander => Equals(expander.Header, "Transform Texture"));
-            expander.IsExpanded = true;
-            Dispatcher.UIThread.RunJobs();
-            return (quad, expander);
-        }
+        var transform = expander.GetVisualDescendants().OfType<CMiX.Studio.Avalonia.Views.Transform2D>().Single();
 
-        [AvaloniaFact]
-        public void Show_TheTransformTexturePanel_HasTheTransformOfTheDiffuseTexture()
-        {
-            var (quad, expander) = ShowTransformTexture();
+        Assert.Same(quad.Texture.DiffuseTexture.Transform2D, transform.DataContext);
+    }
 
-            var transform = expander.GetVisualDescendants().OfType<CMiX.Studio.Avalonia.Views.Transform2D>().Single();
+    [AvaloniaFact]
+    public void Show_TheTransformTexturePanel_HasTheSamplerStateOfTheDiffuseTexture()
+    {
+        var (quad, expander) = ShowTransformTexture();
 
-            Assert.Same(quad.Texture.DiffuseTexture.Transform2D, transform.DataContext);
-        }
+        var sampler = expander.GetVisualDescendants().OfType<CMiX.Studio.Avalonia.Views.SamplerState>().Single();
 
-        [AvaloniaFact]
-        public void Show_TheTransformTexturePanel_HasTheSamplerStateOfTheDiffuseTexture()
-        {
-            var (quad, expander) = ShowTransformTexture();
-
-            var sampler = expander.GetVisualDescendants().OfType<CMiX.Studio.Avalonia.Views.SamplerState>().Single();
-
-            Assert.Same(quad.Texture.DiffuseTexture.SamplerState, sampler.DataContext);
-        }
+        Assert.Same(quad.Texture.DiffuseTexture.SamplerState, sampler.DataContext);
     }
 }

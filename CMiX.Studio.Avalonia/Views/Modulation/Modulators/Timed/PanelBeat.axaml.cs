@@ -3,13 +3,12 @@
 
 using Avalonia.Controls;
 
-namespace CMiX.Studio.Avalonia.Views.Modulation
+namespace CMiX.Studio.Avalonia.Views.Modulation;
+
+public partial class PanelBeat : UserControl
 {
-    public partial class PanelBeat : UserControl
+    public PanelBeat()
     {
-        public PanelBeat()
-        {
-            InitializeComponent();
-        }
+        InitializeComponent();
     }
 }

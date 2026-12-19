@@ -3,11 +3,10 @@
 
 using System.Collections.ObjectModel;
 
-namespace CMiX.Core.Prefabs.Managers
+namespace CMiX.Core.Prefabs.Managers;
+
+public record ManagerDataModel : IControlModel
 {
-    public record ManagerDataModel : IControlModel
-    {
-        public Collection<IControlModel> Items { get; set; } = [];
-        public int SelectedIndex { get; set; }
-    }
+    public Collection<IControlModel> Items { get; set; } = [];
+    public int SelectedIndex { get; set; }
 }

@@ -5,20 +5,19 @@ using CMiX.Core.BaseControls;
 using CMiX.Core.Prefabs;
 using CommunityToolkit.Mvvm.ComponentModel;
 
-namespace CMiX.Core.Modulation.Modulators
+namespace CMiX.Core.Modulation.Modulators;
+
+public abstract partial class ModulatorBase : Item, IModulator
 {
-    public abstract partial class ModulatorBase : Item, IModulator
+    protected ModulatorBase()
     {
-        protected ModulatorBase()
-        {
-        }
-
-        [ObservableProperty]
-        private bool isHovered;
-
-        [ObservableProperty]
-        private bool isExpanded = true;
-
-        public abstract IReadOnlyList<IModulatorOutput> Outputs { get; }
     }
+
+    [ObservableProperty]
+    private bool isHovered;
+
+    [ObservableProperty]
+    private bool isExpanded = true;
+
+    public abstract IReadOnlyList<IModulatorOutput> Outputs { get; }
 }

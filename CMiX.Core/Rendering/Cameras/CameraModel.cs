@@ -4,11 +4,10 @@
 using CMiX.Core.Prefabs;
 using CMiX.Core.Prefabs.Managers;
 
-namespace CMiX.Core.Rendering.Cameras
+namespace CMiX.Core.Rendering.Cameras;
+
+public record CameraModel : ItemModel
 {
-    public record CameraModel : ItemModel
-    {
-        public CameraSettingsModel Settings { get; init; } = new();
-        public PrefabManagerModel ModifierManager { get; init; } = new();
-    }
+    public CameraSettingsModel Settings { get; init; } = new();
+    public PrefabManagerModel ModifierManager { get; init; } = new();
 }

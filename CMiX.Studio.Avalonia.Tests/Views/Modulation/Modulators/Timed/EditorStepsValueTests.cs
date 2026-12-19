@@ -20,158 +20,157 @@ using CMiX.UI.Tests.Support;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 
-namespace CMiX.Studio.Avalonia.Tests.Views.Modulation.Modulators.Timed
+namespace CMiX.Studio.Avalonia.Tests.Views.Modulation.Modulators.Timed;
+
+// The step editor of a value: the graph, then the direction, the value of the active bar and the count on one line.
+public class EditorStepsValueTests : IDisposable
 {
-    // The step editor of a value: the graph, then the direction, the value of the active bar and the count on one line.
-    public class EditorStepsValueTests : IDisposable
+    private const float Near = 0.001f;
+
+    private readonly IServiceProvider _provider = TestServiceProviderFactory.Create();
+
+    private readonly TestWindows windows = new();
+
+    public void Dispose() => windows.Dispose();
+
+    private sealed record Shown(Window Window, EditorStepsValue View, EditorSteps Editor);
+
+    private StepModulator NewModulator()
     {
-        private const float Near = 0.001f;
+        _provider.GetRequiredService<BeatAnimations>().Attach();
+        var blur = (Blur)_provider.GetRequiredService<ControlFactory>().Create(typeof(Blur));
+        blur.ModulatorManager.AddItem(typeof(StepModulator));
+        return (StepModulator)blur.ModulatorManager.SelectedItem;
+    }
 
-        private readonly IServiceProvider _provider = TestServiceProviderFactory.Create();
+    private Shown Show(StepModulator modulator)
+    {
+        var view = new EditorStepsValue { Value = modulator.Steps, Count = modulator.StepCount, Direction = modulator.Direction, Width = 300 };
+        var window = windows.Add(new Window { Content = new Border { Padding = new Thickness(20), Child = view }, Width = 340, Height = 500 });
+        window.Show();
+        Dispatcher.UIThread.RunJobs();
+        return new Shown(window, view, view.GetVisualDescendants().OfType<EditorSteps>().Single());
+    }
 
-        private readonly TestWindows windows = new();
+    private static DragValue FieldOf(Shown shown, string name) => shown.View.FindControl<DragValue>(name)!;
 
-        public void Dispose() => windows.Dispose();
+    private static ListBox DirectionOf(Shown shown) => shown.View.FindControl<ListBox>("listBoxDirection")!;
 
-        private sealed record Shown(Window Window, EditorStepsValue View, EditorSteps Editor);
+    private static Rect BoundsIn(Shown shown, Control control) =>
+        new(control.TranslatePoint(new Point(), shown.View)!.Value, control.Bounds.Size);
 
-        private StepModulator NewModulator()
-        {
-            _provider.GetRequiredService<BeatAnimations>().Attach();
-            var blur = (Blur)_provider.GetRequiredService<ControlFactory>().Create(typeof(Blur));
-            blur.ModulatorManager.AddItem(typeof(StepModulator));
-            return (StepModulator)blur.ModulatorManager.SelectedItem;
-        }
+    private static Point CenterOfColumn(Shown shown, int index) =>
+        shown.Editor.TranslatePoint(shown.Editor.ColumnBox(index).Center, shown.Window)!.Value;
 
-        private Shown Show(StepModulator modulator)
-        {
-            var view = new EditorStepsValue { Value = modulator.Steps, Count = modulator.StepCount, Direction = modulator.Direction, Width = 300 };
-            var window = windows.Add(new Window { Content = new Border { Padding = new Thickness(20), Child = view }, Width = 340, Height = 500 });
-            window.Show();
-            Dispatcher.UIThread.RunJobs();
-            return new Shown(window, view, view.GetVisualDescendants().OfType<EditorSteps>().Single());
-        }
+    [AvaloniaFact]
+    public void Show_AModulator_PutsTheGraphThenTheDirectionTheActiveValueAndTheSteps()
+    {
+        var shown = Show(NewModulator());
 
-        private static DragValue FieldOf(Shown shown, string name) => shown.View.FindControl<DragValue>(name)!;
+        var graph = BoundsIn(shown, shown.Editor);
+        var direction = BoundsIn(shown, DirectionOf(shown));
+        var active = BoundsIn(shown, FieldOf(shown, "dragValueActive"));
+        var count = BoundsIn(shown, FieldOf(shown, "dragValueCount"));
 
-        private static ListBox DirectionOf(Shown shown) => shown.View.FindControl<ListBox>("listBoxDirection")!;
+        Assert.True(direction.Y > graph.Bottom);
+        Assert.Equal(direction.Center.Y, active.Center.Y, 1);
+        Assert.Equal(direction.Center.Y, count.Center.Y, 1);
+        Assert.True(active.X >= direction.Right);
+        Assert.True(count.X > active.X);
+        Assert.Equal(graph.X, direction.X, 1);
+        Assert.Equal(graph.Right, count.Right, 1);
+    }
 
-        private static Rect BoundsIn(Shown shown, Control control) =>
-            new(control.TranslatePoint(new Point(), shown.View)!.Value, control.Bounds.Size);
+    [AvaloniaFact]
+    public void Show_AModulator_ListsTheFourDirectionsAndSelectsTheValue()
+    {
+        var modulator = NewModulator();
+        modulator.Direction.Value = StepDirection.PingPong;
 
-        private static Point CenterOfColumn(Shown shown, int index) =>
-            shown.Editor.TranslatePoint(shown.Editor.ColumnBox(index).Center, shown.Window)!.Value;
+        var shown = Show(modulator);
 
-        [AvaloniaFact]
-        public void Show_AModulator_PutsTheGraphThenTheDirectionTheActiveValueAndTheSteps()
-        {
-            var shown = Show(NewModulator());
+        Assert.Equal([StepDirection.Forward, StepDirection.Backward, StepDirection.PingPong, StepDirection.Random],
+            DirectionOf(shown).Items.Cast<object>().ToArray());
+        Assert.Equal(StepDirection.PingPong, DirectionOf(shown).SelectedItem);
+    }
 
-            var graph = BoundsIn(shown, shown.Editor);
-            var direction = BoundsIn(shown, DirectionOf(shown));
-            var active = BoundsIn(shown, FieldOf(shown, "dragValueActive"));
-            var count = BoundsIn(shown, FieldOf(shown, "dragValueCount"));
+    [AvaloniaFact]
+    public void Show_AModulator_GivesTheEditorTheSyncThePresetsAndTheReset()
+    {
+        var modulator = NewModulator();
 
-            Assert.True(direction.Y > graph.Bottom);
-            Assert.Equal(direction.Center.Y, active.Center.Y, 1);
-            Assert.Equal(direction.Center.Y, count.Center.Y, 1);
-            Assert.True(active.X >= direction.Right);
-            Assert.True(count.X > active.X);
-            Assert.Equal(graph.X, direction.X, 1);
-            Assert.Equal(graph.Right, count.Right, 1);
-        }
+        var shown = Show(modulator);
 
-        [AvaloniaFact]
-        public void Show_AModulator_ListsTheFourDirectionsAndSelectsTheValue()
-        {
-            var modulator = NewModulator();
-            modulator.Direction.Value = StepDirection.PingPong;
+        var sync = Assert.IsType<StepsEditSync>(shown.Editor.DataContext);
+        Assert.Same(sync.Editor, shown.Editor.Steps);
+        Assert.Same(modulator.Steps.ResetCommand, shown.Editor.ResetCommand);
+        Assert.Equal(StepPatternPresets.All.Count, shown.Editor.Presets!.Count);
+    }
 
-            var shown = Show(modulator);
+    [AvaloniaFact]
+    public void Count_AChange_ReachesTheEditor()
+    {
+        var modulator = NewModulator();
+        var shown = Show(modulator);
+        Assert.Equal(modulator.StepCount.Value, shown.Editor.Steps!.Count);
 
-            Assert.Equal([StepDirection.Forward, StepDirection.Backward, StepDirection.PingPong, StepDirection.Random],
-                DirectionOf(shown).Items.Cast<object>().ToArray());
-            Assert.Equal(StepDirection.PingPong, DirectionOf(shown).SelectedItem);
-        }
+        modulator.StepCount.Value = 8;
+        Dispatcher.UIThread.RunJobs();
 
-        [AvaloniaFact]
-        public void Show_AModulator_GivesTheEditorTheSyncThePresetsAndTheReset()
-        {
-            var modulator = NewModulator();
+        Assert.Equal(8, shown.Editor.Steps!.Count);
+    }
 
-            var shown = Show(modulator);
+    [AvaloniaFact]
+    public void Drag_OfTheStepsField_IsOneUndoStepOnTheCount()
+    {
+        var undoManager = _provider.GetRequiredService<UndoManager>();
+        var modulator = NewModulator();
+        var before = modulator.StepCount.Value;
+        var shown = Show(modulator);
+        var stepsBefore = undoManager.StepCount;
+        var area = FieldOf(shown, "dragValueCount").GetVisualDescendants().OfType<Border>().Single(border => border.Name == "borderValueDisplay");
+        var start = PointerInput.CenterOf(shown.Window, area);
 
-            var sync = Assert.IsType<StepsEditSync>(shown.Editor.DataContext);
-            Assert.Same(sync.Editor, shown.Editor.Steps);
-            Assert.Same(modulator.Steps.ResetCommand, shown.Editor.ResetCommand);
-            Assert.Equal(StepPatternPresets.All.Count, shown.Editor.Presets!.Count);
-        }
+        PointerInput.Drag(shown.Window, start, start + new Point(20, 0), start + new Point(40, 0), start + new Point(60, 0));
 
-        [AvaloniaFact]
-        public void Count_AChange_ReachesTheEditor()
-        {
-            var modulator = NewModulator();
-            var shown = Show(modulator);
-            Assert.Equal(modulator.StepCount.Value, shown.Editor.Steps!.Count);
+        Assert.True(modulator.StepCount.Value > before);
+        Assert.Equal(modulator.StepCount.Value, shown.Editor.Steps!.Count);
+        Assert.Equal(stepsBefore + 1, undoManager.StepCount);
+        undoManager.Undo();
+        Assert.Equal(before, modulator.StepCount.Value);
+    }
 
-            modulator.StepCount.Value = 8;
-            Dispatcher.UIThread.RunJobs();
+    [AvaloniaFact]
+    public void Click_OnABar_ShowsItsNumberAndValueInTheActiveField()
+    {
+        var modulator = NewModulator();
+        var shown = Show(modulator);
 
-            Assert.Equal(8, shown.Editor.Steps!.Count);
-        }
+        PointerInput.Click(shown.Window, CenterOfColumn(shown, 4));
+        Dispatcher.UIThread.RunJobs();
 
-        [AvaloniaFact]
-        public void Drag_OfTheStepsField_IsOneUndoStepOnTheCount()
-        {
-            var undoManager = _provider.GetRequiredService<UndoManager>();
-            var modulator = NewModulator();
-            var before = modulator.StepCount.Value;
-            var shown = Show(modulator);
-            var stepsBefore = undoManager.StepCount;
-            var area = FieldOf(shown, "dragValueCount").GetVisualDescendants().OfType<Border>().Single(border => border.Name == "borderValueDisplay");
-            var start = PointerInput.CenterOf(shown.Window, area);
+        Assert.Equal(4, shown.Editor.Steps!.ActiveIndex);
+        Assert.Equal("5", FieldOf(shown, "dragValueActive").Caption);
+        Assert.Equal(modulator.Steps.Value.Values[4], FieldOf(shown, "dragValueActive").Value, 4);
+    }
 
-            PointerInput.Drag(shown.Window, start, start + new Point(20, 0), start + new Point(40, 0), start + new Point(60, 0));
+    [AvaloniaFact]
+    public void ActiveField_ANewValue_ChangesTheActiveBarAsOneUndoStep()
+    {
+        var undoManager = _provider.GetRequiredService<UndoManager>();
+        var modulator = NewModulator();
+        var shown = Show(modulator);
+        shown.Editor.Steps!.Select(2);
+        Dispatcher.UIThread.RunJobs();
+        var stepsBefore = undoManager.StepCount;
+        var otherBefore = modulator.Steps.Value.Values[3];
 
-            Assert.True(modulator.StepCount.Value > before);
-            Assert.Equal(modulator.StepCount.Value, shown.Editor.Steps!.Count);
-            Assert.Equal(stepsBefore + 1, undoManager.StepCount);
-            undoManager.Undo();
-            Assert.Equal(before, modulator.StepCount.Value);
-        }
+        FieldOf(shown, "dragValueActive").Value = 0.25;
+        Dispatcher.UIThread.RunJobs();
 
-        [AvaloniaFact]
-        public void Click_OnABar_ShowsItsNumberAndValueInTheActiveField()
-        {
-            var modulator = NewModulator();
-            var shown = Show(modulator);
-
-            PointerInput.Click(shown.Window, CenterOfColumn(shown, 4));
-            Dispatcher.UIThread.RunJobs();
-
-            Assert.Equal(4, shown.Editor.Steps!.ActiveIndex);
-            Assert.Equal("5", FieldOf(shown, "dragValueActive").Caption);
-            Assert.Equal(modulator.Steps.Value.Values[4], FieldOf(shown, "dragValueActive").Value, 4);
-        }
-
-        [AvaloniaFact]
-        public void ActiveField_ANewValue_ChangesTheActiveBarAsOneUndoStep()
-        {
-            var undoManager = _provider.GetRequiredService<UndoManager>();
-            var modulator = NewModulator();
-            var shown = Show(modulator);
-            shown.Editor.Steps!.Select(2);
-            Dispatcher.UIThread.RunJobs();
-            var stepsBefore = undoManager.StepCount;
-            var otherBefore = modulator.Steps.Value.Values[3];
-
-            FieldOf(shown, "dragValueActive").Value = 0.25;
-            Dispatcher.UIThread.RunJobs();
-
-            Assert.Equal(0.25f, modulator.Steps.Value.Values[2], Near);
-            Assert.Equal(otherBefore, modulator.Steps.Value.Values[3]);
-            Assert.Equal(0.25f, shown.Editor.Steps!.Values[2], Near);
-            Assert.Equal(stepsBefore + 1, undoManager.StepCount);
-        }
+        Assert.Equal(0.25f, modulator.Steps.Value.Values[2], Near);
+        Assert.Equal(otherBefore, modulator.Steps.Value.Values[3]);
+        Assert.Equal(0.25f, shown.Editor.Steps!.Values[2], Near);
+        Assert.Equal(stepsBefore + 1, undoManager.StepCount);
     }
 }

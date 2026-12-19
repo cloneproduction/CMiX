@@ -4,23 +4,22 @@
 using CMiX.Core.Factories;
 using CMiX.Core.Modulation;
 
-namespace CMiX.Core.Texturing.Filters
+namespace CMiX.Core.Texturing.Filters;
+
+[FilterCategory(FilterCategory.Distortion)]
+public class Mirror : TextureFilterBase
 {
-    [FilterCategory(FilterCategory.Distortion)]
-    public class Mirror : TextureFilterBase
+    public Mirror(PartFactory parts) : base(parts)
     {
-        public Mirror(PartFactory parts) : base(parts)
-        {
-            Center = parts.Make<ModulatableVector2>().Labeled(nameof(Center));
-            Angle = parts.Modulatable<float>().Labeled(nameof(Angle));
-            Amount = parts.Modulatable<float>().Labeled(nameof(Amount));
+        Center = parts.Make<ModulatableVector2>().Labeled(nameof(Center));
+        Angle = parts.Modulatable<float>().Labeled(nameof(Angle));
+        Amount = parts.Modulatable<float>().Labeled(nameof(Amount));
 
-            // The order of the shader pins.
-            Bindables = [Angle, Amount, Center.X, Center.Y];
-        }
-
-        public ModulatableVector2 Center { get; }
-        public ModulatableValue<float> Angle { get; }
-        public ModulatableValue<float> Amount { get; }
+        // The order of the shader pins.
+        Bindables = [Angle, Amount, Center.X, Center.Y];
     }
+
+    public ModulatableVector2 Center { get; }
+    public ModulatableValue<float> Angle { get; }
+    public ModulatableValue<float> Amount { get; }
 }

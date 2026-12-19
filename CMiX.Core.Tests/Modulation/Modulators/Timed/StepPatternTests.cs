@@ -10,91 +10,90 @@ using CMiX.Core.Tests.Support;
 using VL.Serialization.MessagePack;
 using Xunit;
 
-namespace CMiX.Core.Tests.Modulation.Modulators.Timed
+namespace CMiX.Core.Tests.Modulation.Modulators.Timed;
+
+public class StepPatternTests
 {
-    public class StepPatternTests
+    private static StepPattern PresetNamed(string name) => StepPatternPresets.All.Single(preset => preset.Name == name).Pattern;
+
+    private static StepPattern ThroughJson(StepPattern pattern)
     {
-        private static StepPattern PresetNamed(string name) => StepPatternPresets.All.Single(preset => preset.Name == name).Pattern;
+        var json = JsonSerializer.Serialize(new GenericValueModel<StepPattern>(pattern), ProjectSerializer.Options);
+        return JsonSerializer.Deserialize<GenericValueModel<StepPattern>>(json, ProjectSerializer.Options)!.Value;
+    }
 
-        private static StepPattern ThroughJson(StepPattern pattern)
+    [Fact]
+    public void Equals_OfTwoPatternsWithTheSameValues_IsTrueWithTheSameHash()
+    {
+        var first = new StepPattern([0f, 0.25f, 1f]);
+        var second = new StepPattern([0f, 0.25f, 1f]);
+
+        Assert.Equal(first, second);
+        Assert.Equal(first.GetHashCode(), second.GetHashCode());
+    }
+
+    [Fact]
+    public void Equals_OfTwoPatternsWithOneOtherValue_IsFalse()
+    {
+        var first = new StepPattern([0f, 0.25f, 1f]);
+        var second = new StepPattern([0f, 0.5f, 1f]);
+
+        Assert.NotEqual(first, second);
+    }
+
+    [Fact]
+    public void All_OfThePresets_GivesFiveNamedPatternsOf64ValuesFromZeroToOne()
+    {
+        Assert.Equal(["Ramp up", "Ramp down", "Triangle", "Alternate", "Flat"], StepPatternPresets.All.Select(preset => preset.Name));
+        foreach (var preset in StepPatternPresets.All)
         {
-            var json = JsonSerializer.Serialize(new GenericValueModel<StepPattern>(pattern), ProjectSerializer.Options);
-            return JsonSerializer.Deserialize<GenericValueModel<StepPattern>>(json, ProjectSerializer.Options)!.Value;
+            Assert.Equal(StepPattern.ValueCount, preset.Pattern.Values.Count);
+            Assert.All(preset.Pattern.Values, value => Assert.InRange(value, 0f, 1f));
         }
+    }
 
-        [Fact]
-        public void Equals_OfTwoPatternsWithTheSameValues_IsTrueWithTheSameHash()
-        {
-            var first = new StepPattern([0f, 0.25f, 1f]);
-            var second = new StepPattern([0f, 0.25f, 1f]);
+    [Fact]
+    public void RampUp_OverTheFirst16Steps_RisesFromZeroToOneAndRepeats()
+    {
+        var values = PresetNamed("Ramp up").Values;
 
-            Assert.Equal(first, second);
-            Assert.Equal(first.GetHashCode(), second.GetHashCode());
-        }
+        Assert.Equal(0f, values[0]);
+        Assert.Equal(1f, values[15]);
+        for (var step = 1; step < 16; step++)
+            Assert.True(values[step] > values[step - 1], $"step {step}");
+        Assert.Equal(values.Take(16), values.Skip(16).Take(16));
+    }
 
-        [Fact]
-        public void Equals_OfTwoPatternsWithOneOtherValue_IsFalse()
-        {
-            var first = new StepPattern([0f, 0.25f, 1f]);
-            var second = new StepPattern([0f, 0.5f, 1f]);
+    [Fact]
+    public void Presets_OfTheOtherShapes_GiveTheirFirstValues()
+    {
+        Assert.Equal(1f, PresetNamed("Ramp down").Values[0]);
+        Assert.Equal(0f, PresetNamed("Ramp down").Values[15]);
+        Assert.Equal(0f, PresetNamed("Triangle").Values[0]);
+        Assert.Equal(1f, PresetNamed("Triangle").Values[8]);
+        Assert.Equal([1f, 0f, 1f, 0f], PresetNamed("Alternate").Values.Take(4));
+        Assert.All(PresetNamed("Flat").Values, value => Assert.Equal(0.5f, value));
+    }
 
-            Assert.NotEqual(first, second);
-        }
+    [Fact]
+    public void Deserialize_OfAPreset_KeepsTheValues()
+    {
+        var loaded = ThroughJson(PresetNamed("Triangle"));
 
-        [Fact]
-        public void All_OfThePresets_GivesFiveNamedPatternsOf64ValuesFromZeroToOne()
-        {
-            Assert.Equal(["Ramp up", "Ramp down", "Triangle", "Alternate", "Flat"], StepPatternPresets.All.Select(preset => preset.Name));
-            foreach (var preset in StepPatternPresets.All)
-            {
-                Assert.Equal(StepPattern.ValueCount, preset.Pattern.Values.Count);
-                Assert.All(preset.Pattern.Values, value => Assert.InRange(value, 0f, 1f));
-            }
-        }
+        Assert.Equal(PresetNamed("Triangle"), loaded);
+    }
 
-        [Fact]
-        public void RampUp_OverTheFirst16Steps_RisesFromZeroToOneAndRepeats()
-        {
-            var values = PresetNamed("Ramp up").Values;
+    [Fact]
+    public void Deserialize_OfAValueMessageOnTheWire_KeepsTheValues()
+    {
+        var id = Guid.NewGuid();
+        var bytes = SyncWaits.Envelope("peer", new MessageValueChanged(id, new GenericValueModel<StepPattern>(PresetNamed("Ramp up"))));
 
-            Assert.Equal(0f, values[0]);
-            Assert.Equal(1f, values[15]);
-            for (var step = 1; step < 16; step++)
-                Assert.True(values[step] > values[step - 1], $"step {step}");
-            Assert.Equal(values.Take(16), values.Skip(16).Take(16));
-        }
+        var envelope = MessagePackSerialization.Deserialize<MessageEnvelope>(new ReadOnlyMemory<byte>(bytes));
 
-        [Fact]
-        public void Presets_OfTheOtherShapes_GiveTheirFirstValues()
-        {
-            Assert.Equal(1f, PresetNamed("Ramp down").Values[0]);
-            Assert.Equal(0f, PresetNamed("Ramp down").Values[15]);
-            Assert.Equal(0f, PresetNamed("Triangle").Values[0]);
-            Assert.Equal(1f, PresetNamed("Triangle").Values[8]);
-            Assert.Equal([1f, 0f, 1f, 0f], PresetNamed("Alternate").Values.Take(4));
-            Assert.All(PresetNamed("Flat").Values, value => Assert.Equal(0.5f, value));
-        }
-
-        [Fact]
-        public void Deserialize_OfAPreset_KeepsTheValues()
-        {
-            var loaded = ThroughJson(PresetNamed("Triangle"));
-
-            Assert.Equal(PresetNamed("Triangle"), loaded);
-        }
-
-        [Fact]
-        public void Deserialize_OfAValueMessageOnTheWire_KeepsTheValues()
-        {
-            var id = Guid.NewGuid();
-            var bytes = SyncWaits.Envelope("peer", new MessageValueChanged(id, new GenericValueModel<StepPattern>(PresetNamed("Ramp up"))));
-
-            var envelope = MessagePackSerialization.Deserialize<MessageEnvelope>(new ReadOnlyMemory<byte>(bytes));
-
-            var message = Assert.IsType<MessageValueChanged>(envelope.Payload);
-            var model = Assert.IsType<GenericValueModel<StepPattern>>(message.Value);
-            Assert.Equal(id, message.ID);
-            Assert.Equal(PresetNamed("Ramp up"), model.Value);
-        }
+        var message = Assert.IsType<MessageValueChanged>(envelope.Payload);
+        var model = Assert.IsType<GenericValueModel<StepPattern>>(message.Value);
+        Assert.Equal(id, message.ID);
+        Assert.Equal(PresetNamed("Ramp up"), model.Value);
     }
 }

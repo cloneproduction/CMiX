@@ -4,14 +4,13 @@
 using CMiX.Core.BaseControls;
 using CMiX.Core.Prefabs;
 
-namespace CMiX.Core.Modulation.Modulators
+namespace CMiX.Core.Modulation.Modulators;
+
+public record FFTModulatorModel : ItemModel
 {
-    public record FFTModulatorModel : ItemModel
-    {
-        public GenericValueModel<int> TrackIndex { get; set; } = new(0);
-        public FloatRangeModel BassRange { get; set; } = new(0.0f, 1.0f);
-        public FloatRangeModel LowerMidRange { get; set; } = new(0.0f, 1.0f);
-        public FloatRangeModel HigherMidRange { get; set; } = new(0.0f, 1.0f);
-        public FloatRangeModel HighRange { get; set; } = new(0.0f, 1.0f);
-    }
+    public GenericValueModel<int> TrackIndex { get; set; } = new(0);
+    public FloatRangeModel BassRange { get; set; } = new(0.0f, 1.0f);
+    public FloatRangeModel LowerMidRange { get; set; } = new(0.0f, 1.0f);
+    public FloatRangeModel HigherMidRange { get; set; } = new(0.0f, 1.0f);
+    public FloatRangeModel HighRange { get; set; } = new(0.0f, 1.0f);
 }

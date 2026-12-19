@@ -4,13 +4,12 @@
 using CMiX.Core.Prefabs;
 using CMiX.Core.Prefabs.Managers;
 
-namespace CMiX.Core.Modulation.Modifiers
+namespace CMiX.Core.Modulation.Modifiers;
+
+public record ZoomModifierModel : ItemModel
 {
-    public record ZoomModifierModel : ItemModel
-    {
-        public bool IsExpanded { get; set; } = true;
-        public ModulatableValueModel<float> Distance { get; set; } = ModulatableValueModel<float>.Of(0f);
-        public ModulatableValueModel<float> FOV { get; set; } = ModulatableValueModel<float>.Of(0f);
-        public PrefabManagerModel ModulatorManager { get; set; } = new();
-    }
+    public bool IsExpanded { get; set; } = true;
+    public ModulatableValueModel<float> Distance { get; set; } = ModulatableValueModel<float>.Of(0f);
+    public ModulatableValueModel<float> FOV { get; set; } = ModulatableValueModel<float>.Of(0f);
+    public PrefabManagerModel ModulatorManager { get; set; } = new();
 }

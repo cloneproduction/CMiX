@@ -6,18 +6,17 @@ using CMiX.Core.Entities;
 using CMiX.Core.Prefabs;
 using CommunityToolkit.Mvvm.ComponentModel;
 
-namespace CMiX.Core.Modulation.Modifiers
-{
-    [HiddenInMenu]
-    [ModifierPanel(typeof(Entity))]
-    public partial class BillboardModifier : Item, IModifier
-    {
-        public BillboardModifier()
-        {
-            isExpanded = true;
-        }
+namespace CMiX.Core.Modulation.Modifiers;
 
-        [ObservableProperty]
-        private bool isExpanded = true;
+[HiddenInMenu]
+[ModifierPanel(typeof(Entity))]
+public partial class BillboardModifier : Item, IModifier
+{
+    public BillboardModifier()
+    {
+        isExpanded = true;
     }
+
+    [ObservableProperty]
+    private bool isExpanded = true;
 }

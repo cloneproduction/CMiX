@@ -4,14 +4,13 @@
 using CMiX.Core.Prefabs.Managers;
 using CMiX.Core.Rendering;
 
-namespace CMiX.Core.Compositing
+namespace CMiX.Core.Compositing;
+
+public record LayerModel : ComposableModelBase
 {
-    public record LayerModel : ComposableModelBase
-    {
-        public AmbientOcclusionModel AmbientOcclusion { get; init; } = new();
-        public LocalReflectionModel LocalReflection { get; init; } = new();
-        public PrefabManagerModel ModelEntityManager { get; init; } = new();
-        public PrefabManagerModel CameraManager { get; init; } = new();
-        public PrefabManagerModel LightManager { get; init; } = new();
-    }
+    public AmbientOcclusionModel AmbientOcclusion { get; init; } = new();
+    public LocalReflectionModel LocalReflection { get; init; } = new();
+    public PrefabManagerModel ModelEntityManager { get; init; } = new();
+    public PrefabManagerModel CameraManager { get; init; } = new();
+    public PrefabManagerModel LightManager { get; init; } = new();
 }

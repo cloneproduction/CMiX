@@ -7,57 +7,56 @@ using Avalonia.Threading;
 using Avalonia.VisualTree;
 using CMiX.Studio.Avalonia.Tree;
 
-namespace CMiX.Studio.Avalonia.Views.Tree.Input.Focus
+namespace CMiX.Studio.Avalonia.Views.Tree.Input.Focus;
+
+// The focus after a press in the tree: a press beside the entries focuses the cursor entry, an entry button gives the focus back.
+internal sealed class TreePressFocus : TreeBehavior
 {
-    // The focus after a press in the tree: a press beside the entries focuses the cursor entry, an entry button gives the focus back.
-    internal sealed class TreePressFocus : TreeBehavior
+    private sealed record FocusBefore(IInputElement? Control);
+
+    private ProjectTree? tree;
+
+    private bool pressWasBesideEntries;
+
+    private FocusBefore? focusBeforeEntryButton;
+
+    protected override void OnWatch(ProjectTree attached) => tree = attached;
+
+    protected override void OnUnwatch()
     {
-        private sealed record FocusBefore(IInputElement? Control);
+        pressWasBesideEntries = false;
+        focusBeforeEntryButton = null;
+        tree = null;
+    }
 
-        private ProjectTree? tree;
+    public void BeginPress() => focusBeforeEntryButton = null;
 
-        private bool pressWasBesideEntries;
+    public void RememberFocusBeforeEntryButton() => focusBeforeEntryButton = new FocusBefore(Context.Focus.FocusedControl());
 
-        private FocusBefore? focusBeforeEntryButton;
+    public void FocusCursorEntryAfterPress() => pressWasBesideEntries = true;
 
-        protected override void OnWatch(ProjectTree attached) => tree = attached;
-
-        protected override void OnUnwatch()
+    // A toggle cannot take the focus, so the focus goes back to the control before the press, else to the cursor entry.
+    public void EndPress()
+    {
+        if (pressWasBesideEntries)
         {
             pressWasBesideEntries = false;
-            focusBeforeEntryButton = null;
-            tree = null;
+            if (tree?.CursorNode is { } cursor)
+                Part<TreeFocusKeeper>().FocusEntryLater(cursor, DispatcherPriority.Input);
+            return;
         }
 
-        public void BeginPress() => focusBeforeEntryButton = null;
+        if (focusBeforeEntryButton is not { } before)
+            return;
 
-        public void RememberFocusBeforeEntryButton() => focusBeforeEntryButton = new FocusBefore(Context.Focus.FocusedControl());
+        focusBeforeEntryButton = null;
+        var focus = Context.Focus;
+        if (ReferenceEquals(focus.FocusedControl(), before.Control))
+            return;
 
-        public void FocusCursorEntryAfterPress() => pressWasBesideEntries = true;
-
-        // A toggle cannot take the focus, so the focus goes back to the control before the press, else to the cursor entry.
-        public void EndPress()
-        {
-            if (pressWasBesideEntries)
-            {
-                pressWasBesideEntries = false;
-                if (tree?.CursorNode is { } cursor)
-                    Part<TreeFocusKeeper>().FocusEntryLater(cursor, DispatcherPriority.Input);
-                return;
-            }
-
-            if (focusBeforeEntryButton is not { } before)
-                return;
-
-            focusBeforeEntryButton = null;
-            var focus = Context.Focus;
-            if (ReferenceEquals(focus.FocusedControl(), before.Control))
-                return;
-
-            if (before.Control is InputElement { IsEffectivelyVisible: true } control && focus.IsInPanel(control) && control.GetVisualRoot() is not null)
-                control.Focus(control is EntryTree ? NavigationMethod.Tab : NavigationMethod.Unspecified);
-            else if (tree?.CursorNode is { } cursor)
-                Context.Entries.EntryOf(cursor)?.Focus(NavigationMethod.Tab);
-        }
+        if (before.Control is InputElement { IsEffectivelyVisible: true } control && focus.IsInPanel(control) && control.GetVisualRoot() is not null)
+            control.Focus(control is EntryTree ? NavigationMethod.Tab : NavigationMethod.Unspecified);
+        else if (tree?.CursorNode is { } cursor)
+            Context.Entries.EntryOf(cursor)?.Focus(NavigationMethod.Tab);
     }
 }

@@ -8,59 +8,58 @@ using CMiX.Core.Tests.Support;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 
-namespace CMiX.Core.Tests.Modulation.Modulators.Timed
+namespace CMiX.Core.Tests.Modulation.Modulators.Timed;
+
+public class RandomModulatorTests
 {
-    public class RandomModulatorTests
+    private static RandomModulator Create() =>
+        (RandomModulator)TestServiceProviderFactory.Create().GetRequiredService<ControlFactory>().Create(typeof(RandomModulator));
+
+    [Fact]
+    public void Create_ANewModulator_PicksOnOneBeatWithTheFirstSeed()
     {
-        private static RandomModulator Create() =>
-            (RandomModulator)TestServiceProviderFactory.Create().GetRequiredService<ControlFactory>().Create(typeof(RandomModulator));
+        var modulator = Create();
 
-        [Fact]
-        public void Create_ANewModulator_PicksOnOneBeatWithTheFirstSeed()
-        {
-            var modulator = Create();
+        Assert.Equal(0, modulator.Seed.Value);
+        Assert.Equal(0, modulator.BeatIndex.Value);
+        Assert.Equal(0f, modulator.Center.Value);
+        Assert.Equal(1f, modulator.Width.Value);
+        Assert.Equal(Timebase.Beats, modulator.Timing.Timebase.Value);
+        Assert.Equal(1f, modulator.Timing.Seconds.Value);
+        Assert.NotNull(modulator.Easing);
+    }
 
-            Assert.Equal(0, modulator.Seed.Value);
-            Assert.Equal(0, modulator.BeatIndex.Value);
-            Assert.Equal(0f, modulator.Center.Value);
-            Assert.Equal(1f, modulator.Width.Value);
-            Assert.Equal(Timebase.Beats, modulator.Timing.Timebase.Value);
-            Assert.Equal(1f, modulator.Timing.Seconds.Value);
-            Assert.NotNull(modulator.Easing);
-        }
+    [Fact]
+    public void Model_New_HoldsTheDefaultsOfTheRandom()
+    {
+        var model = new RandomModulatorModel();
 
-        [Fact]
-        public void Model_New_HoldsTheDefaultsOfTheRandom()
-        {
-            var model = new RandomModulatorModel();
+        Assert.Equal(0, model.Seed.Value);
+        Assert.Equal(0, model.BeatIndex.Value);
+        Assert.Equal(0f, model.Center.Value);
+        Assert.Equal(1f, model.Width.Value);
+        Assert.Equal(Timebase.Beats, model.Timing.Timebase.Value);
+        Assert.NotNull(model.Easing);
+    }
 
-            Assert.Equal(0, model.Seed.Value);
-            Assert.Equal(0, model.BeatIndex.Value);
-            Assert.Equal(0f, model.Center.Value);
-            Assert.Equal(1f, model.Width.Value);
-            Assert.Equal(Timebase.Beats, model.Timing.Timebase.Value);
-            Assert.NotNull(model.Easing);
-        }
+    [Fact]
+    public void Outputs_OfARandom_AreValue()
+    {
+        Assert.Equal(["Value"], Create().Outputs.Select(output => output.Name));
+    }
 
-        [Fact]
-        public void Outputs_OfARandom_AreValue()
-        {
-            Assert.Equal(["Value"], Create().Outputs.Select(output => output.Name));
-        }
+    [Fact]
+    public void ToModel_OfARandomInSeconds_KeepsTheTimingAndTheSeed()
+    {
+        var modulator = Create();
+        modulator.Timing.Timebase.Value = Timebase.Seconds;
+        modulator.Timing.Seconds.Value = 4;
+        modulator.Seed.Value = 7;
 
-        [Fact]
-        public void ToModel_OfARandomInSeconds_KeepsTheTimingAndTheSeed()
-        {
-            var modulator = Create();
-            modulator.Timing.Timebase.Value = Timebase.Seconds;
-            modulator.Timing.Seconds.Value = 4;
-            modulator.Seed.Value = 7;
+        var model = (RandomModulatorModel)modulator.ToModel();
 
-            var model = (RandomModulatorModel)modulator.ToModel();
-
-            Assert.Equal(Timebase.Seconds, model.Timing.Timebase.Value);
-            Assert.Equal(4f, model.Timing.Seconds.Value);
-            Assert.Equal(7, model.Seed.Value);
-        }
+        Assert.Equal(Timebase.Seconds, model.Timing.Timebase.Value);
+        Assert.Equal(4f, model.Timing.Seconds.Value);
+        Assert.Equal(7, model.Seed.Value);
     }
 }

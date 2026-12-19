@@ -7,63 +7,62 @@ using Avalonia.Data;
 using CMiX.Core.Text;
 using CMiX.UI.Controls.Parts;
 
-namespace CMiX.Studio.Avalonia.Views.Text
+namespace CMiX.Studio.Avalonia.Views.Text;
+
+// The style of a text as two toggles, Bold and Italic. A right click on a toggle opens the Reset menu of the value.
+// The toggles bind IsBold and IsItalic, the two parts of Value (see TextStyleRules).
+public partial class TogglesTextStyle : UserControlCaptioned
 {
-    // The style of a text as two toggles, Bold and Italic. A right click on a toggle opens the Reset menu of the value.
-    // The toggles bind IsBold and IsItalic, the two parts of Value (see TextStyleRules).
-    public partial class TogglesTextStyle : UserControlCaptioned
+    public static readonly StyledProperty<TextStyle> ValueProperty =
+        AvaloniaProperty.Register<TogglesTextStyle, TextStyle>(nameof(Value), defaultBindingMode: BindingMode.TwoWay);
+
+    public TextStyle Value
     {
-        public static readonly StyledProperty<TextStyle> ValueProperty =
-            AvaloniaProperty.Register<TogglesTextStyle, TextStyle>(nameof(Value), defaultBindingMode: BindingMode.TwoWay);
+        get => GetValue(ValueProperty);
+        set => SetValue(ValueProperty, value);
+    }
 
-        public TextStyle Value
-        {
-            get => GetValue(ValueProperty);
-            set => SetValue(ValueProperty, value);
-        }
+    public static readonly StyledProperty<ICommand?> ResetCommandProperty =
+        AvaloniaProperty.Register<TogglesTextStyle, ICommand?>(nameof(ResetCommand));
 
-        public static readonly StyledProperty<ICommand?> ResetCommandProperty =
-            AvaloniaProperty.Register<TogglesTextStyle, ICommand?>(nameof(ResetCommand));
+    public ICommand? ResetCommand
+    {
+        get => GetValue(ResetCommandProperty);
+        set => SetValue(ResetCommandProperty, value);
+    }
 
-        public ICommand? ResetCommand
-        {
-            get => GetValue(ResetCommandProperty);
-            set => SetValue(ResetCommandProperty, value);
-        }
+    public static readonly DirectProperty<TogglesTextStyle, bool> IsBoldProperty =
+        AvaloniaProperty.RegisterDirect<TogglesTextStyle, bool>(nameof(IsBold), toggles => toggles.IsBold, (toggles, value) => toggles.IsBold = value);
 
-        public static readonly DirectProperty<TogglesTextStyle, bool> IsBoldProperty =
-            AvaloniaProperty.RegisterDirect<TogglesTextStyle, bool>(nameof(IsBold), toggles => toggles.IsBold, (toggles, value) => toggles.IsBold = value);
+    public bool IsBold
+    {
+        get => TextStyleRules.IsBold(Value);
+        set => Value = TextStyleRules.Combine(value, IsItalic);
+    }
 
-        public bool IsBold
-        {
-            get => TextStyleRules.IsBold(Value);
-            set => Value = TextStyleRules.Combine(value, IsItalic);
-        }
+    public static readonly DirectProperty<TogglesTextStyle, bool> IsItalicProperty =
+        AvaloniaProperty.RegisterDirect<TogglesTextStyle, bool>(nameof(IsItalic), toggles => toggles.IsItalic, (toggles, value) => toggles.IsItalic = value);
 
-        public static readonly DirectProperty<TogglesTextStyle, bool> IsItalicProperty =
-            AvaloniaProperty.RegisterDirect<TogglesTextStyle, bool>(nameof(IsItalic), toggles => toggles.IsItalic, (toggles, value) => toggles.IsItalic = value);
+    public bool IsItalic
+    {
+        get => TextStyleRules.IsItalic(Value);
+        set => Value = TextStyleRules.Combine(IsBold, value);
+    }
 
-        public bool IsItalic
-        {
-            get => TextStyleRules.IsItalic(Value);
-            set => Value = TextStyleRules.Combine(IsBold, value);
-        }
+    public TogglesTextStyle()
+    {
+        InitializeComponent();
+    }
 
-        public TogglesTextStyle()
-        {
-            InitializeComponent();
-        }
+    protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
+    {
+        base.OnPropertyChanged(change);
+        if (change.Property != ValueProperty)
+            return;
 
-        protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
-        {
-            base.OnPropertyChanged(change);
-            if (change.Property != ValueProperty)
-                return;
-
-            var oldValue = change.GetOldValue<TextStyle>();
-            var newValue = change.GetNewValue<TextStyle>();
-            RaisePropertyChanged(IsBoldProperty, TextStyleRules.IsBold(oldValue), TextStyleRules.IsBold(newValue));
-            RaisePropertyChanged(IsItalicProperty, TextStyleRules.IsItalic(oldValue), TextStyleRules.IsItalic(newValue));
-        }
+        var oldValue = change.GetOldValue<TextStyle>();
+        var newValue = change.GetNewValue<TextStyle>();
+        RaisePropertyChanged(IsBoldProperty, TextStyleRules.IsBold(oldValue), TextStyleRules.IsBold(newValue));
+        RaisePropertyChanged(IsItalicProperty, TextStyleRules.IsItalic(oldValue), TextStyleRules.IsItalic(newValue));
     }
 }

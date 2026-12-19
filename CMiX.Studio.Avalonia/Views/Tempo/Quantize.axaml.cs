@@ -3,13 +3,12 @@
 
 using Avalonia.Controls;
 
-namespace CMiX.Studio.Avalonia.Views
+namespace CMiX.Studio.Avalonia.Views;
+
+public partial class Quantize : UserControl
 {
-    public partial class Quantize : UserControl
+    public Quantize()
     {
-        public Quantize()
-        {
-            InitializeComponent();
-        }
+        InitializeComponent();
     }
 }

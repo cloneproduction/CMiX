@@ -3,16 +3,15 @@
 
 using CMiX.Core.Tempo;
 
-namespace CMiX.Core.Tests.Support
+namespace CMiX.Core.Tests.Support;
+
+// A clock of 500 ms per period, at a phase, a time and a resync that the test sets.
+internal sealed class FakeAnimatedDouble : IAnimatedDouble
 {
-    // A clock of 500 ms per period, at a phase, a time and a resync that the test sets.
-    internal sealed class FakeAnimatedDouble : IAnimatedDouble
-    {
-        public double AnimationPosition => 0;
-        public double Phase { get; set; }
-        public double Period => 500;
-        public double ElapsedMilliseconds { get; set; }
-        public double ResyncMilliseconds { get; set; }
-        public event EventHandler PositionChanged { add { } remove { } }
-    }
+    public double AnimationPosition => 0;
+    public double Phase { get; set; }
+    public double Period => 500;
+    public double ElapsedMilliseconds { get; set; }
+    public double ResyncMilliseconds { get; set; }
+    public event EventHandler PositionChanged { add { } remove { } }
 }

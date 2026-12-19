@@ -7,20 +7,19 @@ using Avalonia;
 using Avalonia.Data.Converters;
 using CMiX.UI.Values;
 
-namespace CMiX.UI.Converters
+namespace CMiX.UI.Converters;
+
+// The display text of an integer value. DoubleToStringConverter gives the text of a decimal value.
+internal class DoubleToIntegerStringConverter : IValueConverter
 {
-    // The display text of an integer value. DoubleToStringConverter gives the text of a decimal value.
-    internal class DoubleToIntegerStringConverter : IValueConverter
+    public object? Convert(object? value, Type targetType, object? parameter, CultureInfo culture)
     {
-        public object? Convert(object? value, Type targetType, object? parameter, CultureInfo culture)
-        {
-            if (value is not double number)
-                return AvaloniaProperty.UnsetValue;
+        if (value is not double number)
+            return AvaloniaProperty.UnsetValue;
 
-            return ValueText.FormatDisplayInteger(number);
-        }
-
-        public object? ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture) =>
-            AvaloniaProperty.UnsetValue;
+        return ValueText.FormatDisplayInteger(number);
     }
+
+    public object? ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture) =>
+        AvaloniaProperty.UnsetValue;
 }

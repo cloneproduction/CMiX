@@ -12,30 +12,29 @@ using CMiX.Studio.Avalonia.Tests.Support;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 
-namespace CMiX.Studio.Avalonia.Tests
+namespace CMiX.Studio.Avalonia.Tests;
+
+// A part belongs to one control. PartFactory never makes a control that the whole project shares.
+public class PartFactoryRuleTests
 {
-    // A part belongs to one control. PartFactory never makes a control that the whole project shares.
-    public class PartFactoryRuleTests
+    private static HashSet<string> SharedControls() =>
+        new ServiceCollection().AddCMiXCore()
+            .Where(service => service.Lifetime == ServiceLifetime.Singleton && typeof(IControl).IsAssignableFrom(service.ServiceType))
+            .Select(service => service.ServiceType.Name)
+            .ToHashSet();
+
+    [Fact]
+    public void Scan_EveryCallOfMake_AsksForNoSharedControl()
     {
-        private static HashSet<string> SharedControls() =>
-            new ServiceCollection().AddCMiXCore()
-                .Where(service => service.Lifetime == ServiceLifetime.Singleton && typeof(IControl).IsAssignableFrom(service.ServiceType))
-                .Select(service => service.ServiceType.Name)
-                .ToHashSet();
+        var shared = SharedControls();
+        Assert.Contains("MasterBeat", shared);
 
-        [Fact]
-        public void Scan_EveryCallOfMake_AsksForNoSharedControl()
-        {
-            var shared = SharedControls();
-            Assert.Contains("MasterBeat", shared);
+        var calls = SourceTree.CSharpFiles()
+            .SelectMany(file => Regex.Matches(File.ReadAllText(file), @"\." + nameof(PartFactory.Make) + @"<(\w+)>")
+                .Select(match => (File: SourceTree.Relative(file), Control: match.Groups[1].Value)))
+            .ToList();
+        Assert.NotEmpty(calls);
 
-            var calls = SourceTree.CSharpFiles()
-                .SelectMany(file => Regex.Matches(File.ReadAllText(file), @"\." + nameof(PartFactory.Make) + @"<(\w+)>")
-                    .Select(match => (File: SourceTree.Relative(file), Control: match.Groups[1].Value)))
-                .ToList();
-            Assert.NotEmpty(calls);
-
-            Assert.Empty(calls.Where(call => shared.Contains(call.Control)));
-        }
+        Assert.Empty(calls.Where(call => shared.Contains(call.Control)));
     }
 }

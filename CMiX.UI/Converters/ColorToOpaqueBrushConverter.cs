@@ -7,21 +7,20 @@ using Avalonia.Data;
 using Avalonia.Data.Converters;
 using Avalonia.Media;
 
-namespace CMiX.UI.Converters
+namespace CMiX.UI.Converters;
+
+internal class ColorToOpaqueBrushConverter : IValueConverter
 {
-    internal class ColorToOpaqueBrushConverter : IValueConverter
+    public object? Convert(object? value, Type targetType, object? parameter, CultureInfo culture)
     {
-        public object? Convert(object? value, Type targetType, object? parameter, CultureInfo culture)
-        {
-            if (value is Color color)
-                return new SolidColorBrush(Color.FromArgb(255, color.R, color.G, color.B));
+        if (value is Color color)
+            return new SolidColorBrush(Color.FromArgb(255, color.R, color.G, color.B));
 
-            return BindingOperations.DoNothing;
-        }
+        return BindingOperations.DoNothing;
+    }
 
-        public object? ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture)
-        {
-            throw new NotImplementedException();
-        }
+    public object? ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture)
+    {
+        throw new NotImplementedException();
     }
 }

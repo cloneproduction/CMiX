@@ -7,20 +7,19 @@ using Avalonia.Data;
 using Avalonia.Data.Converters;
 using CMiX.Core.Networking.Status;
 
-namespace CMiX.Studio.Avalonia.Views.Networking
-{
-    // True while SyncPeer.Phase is a connect attempt. The status indicator uses it for its
-    // .connecting class, because SyncPeer has no boolean for this state.
-    public sealed class SyncPhaseToIsConnectingConverter : IValueConverter
-    {
-        public object Convert(object? value, Type targetType, object? parameter, CultureInfo culture)
-        {
-            return value is SyncPhase.Connecting or SyncPhase.Reconnecting;
-        }
+namespace CMiX.Studio.Avalonia.Views.Networking;
 
-        public object ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture)
-        {
-            return BindingOperations.DoNothing;
-        }
+// True while SyncPeer.Phase is a connect attempt. The status indicator uses it for its
+// .connecting class, because SyncPeer has no boolean for this state.
+public sealed class SyncPhaseToIsConnectingConverter : IValueConverter
+{
+    public object Convert(object? value, Type targetType, object? parameter, CultureInfo culture)
+    {
+        return value is SyncPhase.Connecting or SyncPhase.Reconnecting;
+    }
+
+    public object ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture)
+    {
+        return BindingOperations.DoNothing;
     }
 }

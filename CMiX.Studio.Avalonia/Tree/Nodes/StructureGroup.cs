@@ -4,13 +4,12 @@
 using CMiX.Core;
 using CMiX.Core.Prefabs.Managers;
 
-namespace CMiX.Studio.Avalonia.Tree.Nodes
-{
-    public abstract class StructureGroup : TreeGroup
-    {
-        protected StructureGroup(IControl owner, PrefabManager manager) : base(owner, manager) { }
+namespace CMiX.Studio.Avalonia.Tree.Nodes;
 
-        // The text of the button that adds an item to the group.
-        public abstract string AddCaption { get; }
-    }
+public abstract class StructureGroup : TreeGroup
+{
+    protected StructureGroup(IControl owner, PrefabManager manager) : base(owner, manager) { }
+
+    // The text of the button that adds an item to the group.
+    public abstract string AddCaption { get; }
 }

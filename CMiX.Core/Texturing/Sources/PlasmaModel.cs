@@ -4,15 +4,14 @@
 using CMiX.Core.BaseControls;
 using CMiX.Core.Modulation;
 
-namespace CMiX.Core.Texturing.Sources
+namespace CMiX.Core.Texturing.Sources;
+
+public record PlasmaModel : TextureSourceShaderModel
 {
-    public record PlasmaModel : TextureSourceShaderModel
-    {
-        public ModulatableValueModel<float> Time { get; set; } = ModulatableValueModel<float>.Of(1.0f);
-        public ModulatableVector2Model Frequency { get; set; } = ModulatableVector2Model.Of(1.0f, 1.0f);
-        public ModulatableValueModel<float> Contrast { get; set; } = ModulatableValueModel<float>.Of(1.0f);
-        public ModulatableValueModel<float> Bias { get; set; } = ModulatableValueModel<float>.Of(0.0f);
-        public GenericValueModel<string> ColorA { get; set; } = new("#00000000");
-        public GenericValueModel<string> ColorB { get; set; } = new("#FFFFFFFF");
-    }
+    public ModulatableValueModel<float> Time { get; set; } = ModulatableValueModel<float>.Of(1.0f);
+    public ModulatableVector2Model Frequency { get; set; } = ModulatableVector2Model.Of(1.0f, 1.0f);
+    public ModulatableValueModel<float> Contrast { get; set; } = ModulatableValueModel<float>.Of(1.0f);
+    public ModulatableValueModel<float> Bias { get; set; } = ModulatableValueModel<float>.Of(0.0f);
+    public GenericValueModel<string> ColorA { get; set; } = new("#00000000");
+    public GenericValueModel<string> ColorB { get; set; } = new("#FFFFFFFF");
 }

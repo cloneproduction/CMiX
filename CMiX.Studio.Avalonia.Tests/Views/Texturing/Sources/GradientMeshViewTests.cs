@@ -16,85 +16,84 @@ using CMiX.UI.Controls.Number;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 
-namespace CMiX.Studio.Avalonia.Tests.Views.Texturing.Sources
+namespace CMiX.Studio.Avalonia.Tests.Views.Texturing.Sources;
+
+// GradientMesh view: the time and twist rows, the interpolation, four colors and the resolution.
+public class GradientMeshViewTests : IDisposable
 {
-    // GradientMesh view: the time and twist rows, the interpolation, four colors and the resolution.
-    public class GradientMeshViewTests : IDisposable
+    private readonly TestWindows windows = new();
+
+    public void Dispose() => windows.Dispose();
+
+    private (GradientMesh Source, CMiX.Studio.Avalonia.Views.GradientMesh View) Show()
     {
-        private readonly TestWindows windows = new();
+        var provider = TestServiceProviderFactory.Create();
+        var source = (GradientMesh)provider.GetRequiredService<ControlFactory>().Create(typeof(GradientMesh));
 
-        public void Dispose() => windows.Dispose();
+        var view = new CMiX.Studio.Avalonia.Views.GradientMesh { DataContext = source };
+        var window = windows.Add(new Window { Content = view, Width = 500, Height = 900 });
+        window.Show();
+        Dispatcher.UIThread.RunJobs();
+        return (source, view);
+    }
 
-        private (GradientMesh Source, CMiX.Studio.Avalonia.Views.GradientMesh View) Show()
-        {
-            var provider = TestServiceProviderFactory.Create();
-            var source = (GradientMesh)provider.GetRequiredService<ControlFactory>().Create(typeof(GradientMesh));
+    private static DragValue TimeRow(CMiX.Studio.Avalonia.Views.GradientMesh view, GradientMesh source) =>
+        view.GetVisualDescendants().OfType<DragValue>().Single(d => d.DataContext == source.Time);
 
-            var view = new CMiX.Studio.Avalonia.Views.GradientMesh { DataContext = source };
-            var window = windows.Add(new Window { Content = view, Width = 500, Height = 900 });
-            window.Show();
-            Dispatcher.UIThread.RunJobs();
-            return (source, view);
-        }
+    [AvaloniaFact]
+    public void Show_TimeRow_HasAModulatorAssignButtonAtItsRight()
+    {
+        var (source, view) = Show();
+        var time = TimeRow(view, source);
+        var mainBorder = time.GetVisualDescendants().OfType<Border>().First(b => b.Name == "mainBorder");
 
-        private static DragValue TimeRow(CMiX.Studio.Avalonia.Views.GradientMesh view, GradientMesh source) =>
-            view.GetVisualDescendants().OfType<DragValue>().Single(d => d.DataContext == source.Time);
+        var assign = time.GetVisualDescendants().OfType<ButtonModulatorAssign>().Single();
 
-        [AvaloniaFact]
-        public void Show_TimeRow_HasAModulatorAssignButtonAtItsRight()
-        {
-            var (source, view) = Show();
-            var time = TimeRow(view, source);
-            var mainBorder = time.GetVisualDescendants().OfType<Border>().First(b => b.Name == "mainBorder");
+        Assert.Same(source.ModulatorManager, assign.ModulatorManager);
+        var borderContent = time.GetVisualDescendants().OfType<Border>().First(b => b.Name == "borderContent");
+        Assert.Contains(mainBorder, borderContent.GetVisualDescendants());
+        Assert.Same(borderContent.GetVisualParent(), assign.GetVisualParent()!.GetVisualParent()!.GetVisualParent());
+        double Left(Control c) => c.TranslatePoint(new Point(0, 0), view)!.Value.X;
+        Assert.True(Left(assign) >= Left(mainBorder) + mainBorder.Bounds.Width - 1);
+    }
 
-            var assign = time.GetVisualDescendants().OfType<ButtonModulatorAssign>().Single();
+    [AvaloniaFact]
+    public void Bind_TimeRow_IsReadOnlyWhileAModulatorIsBound()
+    {
+        var (source, view) = Show();
+        var time = TimeRow(view, source);
+        Assert.False(time.IsReadOnly);
 
-            Assert.Same(source.ModulatorManager, assign.ModulatorManager);
-            var borderContent = time.GetVisualDescendants().OfType<Border>().First(b => b.Name == "borderContent");
-            Assert.Contains(mainBorder, borderContent.GetVisualDescendants());
-            Assert.Same(borderContent.GetVisualParent(), assign.GetVisualParent()!.GetVisualParent()!.GetVisualParent());
-            double Left(Control c) => c.TranslatePoint(new Point(0, 0), view)!.Value.X;
-            Assert.True(Left(assign) >= Left(mainBorder) + mainBorder.Bounds.Width - 1);
-        }
+        source.ModulatorManager.AddItem(typeof(RandomModulator));
+        var modulator = (RandomModulator)source.ModulatorManager.ManagerData.Items[0];
+        source.Time.SetModulatorCommand.Execute(new ModulatorOutputSelection(modulator, modulator.Outputs[0]));
+        TestServiceProviderFactory.Pump();
 
-        [AvaloniaFact]
-        public void Bind_TimeRow_IsReadOnlyWhileAModulatorIsBound()
-        {
-            var (source, view) = Show();
-            var time = TimeRow(view, source);
-            Assert.False(time.IsReadOnly);
+        Assert.True(time.IsReadOnly);
+    }
 
-            source.ModulatorManager.AddItem(typeof(RandomModulator));
-            var modulator = (RandomModulator)source.ModulatorManager.ManagerData.Items[0];
-            source.Time.SetModulatorCommand.Execute(new ModulatorOutputSelection(modulator, modulator.Outputs[0]));
-            TestServiceProviderFactory.Pump();
+    [AvaloniaFact]
+    public void Show_View_HasFourSelectorColorsAndTheResolution()
+    {
+        var (source, view) = Show();
 
-            Assert.True(time.IsReadOnly);
-        }
+        var colors = view.GetVisualDescendants().OfType<SelectorColor>().ToList();
 
-        [AvaloniaFact]
-        public void Show_View_HasFourSelectorColorsAndTheResolution()
-        {
-            var (source, view) = Show();
+        Assert.Equal(4, colors.Count);
+        Assert.Equal([source.ColorA, source.ColorB, source.ColorC, source.ColorD], colors.Select(c => c.DataContext));
+        source.ResolutionIsExpanded = true;
+        Dispatcher.UIThread.RunJobs();
+        Assert.Single(view.GetVisualDescendants().OfType<CMiX.Studio.Avalonia.Views.Texturing.TextureResolution>());
+    }
 
-            var colors = view.GetVisualDescendants().OfType<SelectorColor>().ToList();
+    [AvaloniaFact]
+    public void Show_InterpolationList_ListsPerceptualAndSpectral()
+    {
+        var (_, view) = Show();
 
-            Assert.Equal(4, colors.Count);
-            Assert.Equal([source.ColorA, source.ColorB, source.ColorC, source.ColorD], colors.Select(c => c.DataContext));
-            source.ResolutionIsExpanded = true;
-            Dispatcher.UIThread.RunJobs();
-            Assert.Single(view.GetVisualDescendants().OfType<CMiX.Studio.Avalonia.Views.Texturing.TextureResolution>());
-        }
+        var list = view.GetVisualDescendants().OfType<ListBoxCaptioned>().Single(c => c.Caption == "Interpolation");
 
-        [AvaloniaFact]
-        public void Show_InterpolationList_ListsPerceptualAndSpectral()
-        {
-            var (_, view) = Show();
-
-            var list = view.GetVisualDescendants().OfType<ListBoxCaptioned>().Single(c => c.Caption == "Interpolation");
-
-            Assert.Equal([GradientMeshInterpolation.Perceptual, GradientMeshInterpolation.Spectral], list.ItemsSource!.Cast<object>());
-            Assert.Equal(GradientMeshInterpolation.Perceptual, list.SelectedItem);
-        }
+        Assert.Equal([GradientMeshInterpolation.Perceptual, GradientMeshInterpolation.Spectral], list.ItemsSource!.Cast<object>());
+        Assert.Equal(GradientMeshInterpolation.Perceptual, list.SelectedItem);
     }
 }

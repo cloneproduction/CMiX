@@ -9,25 +9,24 @@ using CMiX.Studio.Avalonia.Views.Menus;
 using CMiX.UI.Popups.Input;
 using CMiX.UI.Popups.Placement;
 
-namespace CMiX.Studio.Avalonia.Views.Tree
+namespace CMiX.Studio.Avalonia.Views.Tree;
+
+// A press on the + button opens the Add panel of the tree under it (see PopupPressDrag.Opens).
+public partial class ToolbarProjectTree : UserControl
 {
-    // A press on the + button opens the Add panel of the tree under it (see PopupPressDrag.Opens).
-    public partial class ToolbarProjectTree : UserControl
+    public ToolbarProjectTree()
     {
-        public ToolbarProjectTree()
-        {
-            InitializeComponent();
-        }
+        InitializeComponent();
+    }
 
-        // The one Add panel of the tree that holds the toolbar, so the key hints of the tree see it.
-        internal PanelAdd? Panel => this.FindAncestorOfType<PanelProjectTree>()?.Context.PanelAdd;
+    // The one Add panel of the tree that holds the toolbar, so the key hints of the tree see it.
+    internal PanelAdd? Panel => this.FindAncestorOfType<PanelProjectTree>()?.Context.PanelAdd;
 
-        private void OnAddClick(object? sender, RoutedEventArgs e)
-        {
-            if (DataContext is not ProjectTree tree || Panel is not { } panel)
-                return;
+    private void OnAddClick(object? sender, RoutedEventArgs e)
+    {
+        if (DataContext is not ProjectTree tree || Panel is not { } panel)
+            return;
 
-            panel.Open(PopupPlace.UnderButton, PopupAnchor.Button(addButton), tree.GetAddGroups(tree.TargetNode), new PanelAddOptions(PanelAdd.Title) { ShowsSearch = false });
-        }
+        panel.Open(PopupPlace.UnderButton, PopupAnchor.Button(addButton), tree.GetAddGroups(tree.TargetNode), new PanelAddOptions(PanelAdd.Title) { ShowsSearch = false });
     }
 }

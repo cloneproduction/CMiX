@@ -7,18 +7,17 @@ using CMiX.Core.Compositing;
 using CMiX.Core.Prefabs.Managers;
 using CMiX.Studio.Avalonia.Tree.Add;
 
-namespace CMiX.Studio.Avalonia.Tree.Nodes
+namespace CMiX.Studio.Avalonia.Tree.Nodes;
+
+// The panels of a layer take the layer as their DataContext.
+public abstract class LayerGroup : TreeGroup
 {
-    // The panels of a layer take the layer as their DataContext.
-    public abstract class LayerGroup : TreeGroup
+    protected LayerGroup(Layer layer, PrefabManager manager) : base(layer, manager)
     {
-        protected LayerGroup(Layer layer, PrefabManager manager) : base(layer, manager)
-        {
-            Layer = layer;
-        }
-
-        public Layer Layer { get; }
-
-        public override IEnumerable<TreeAdd> Adds() => AddableTypes.Select(type => TreeAdd.Content(this, type));
+        Layer = layer;
     }
+
+    public Layer Layer { get; }
+
+    public override IEnumerable<TreeAdd> Adds() => AddableTypes.Select(type => TreeAdd.Content(this, type));
 }

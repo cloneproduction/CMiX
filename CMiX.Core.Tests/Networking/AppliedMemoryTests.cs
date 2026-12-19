@@ -4,33 +4,32 @@
 using CMiX.Core.Networking;
 using Xunit;
 
-namespace CMiX.Core.Tests.Networking
+namespace CMiX.Core.Tests.Networking;
+
+public class AppliedMemoryTests
 {
-    public class AppliedMemoryTests
+    [Fact]
+    public void IsDuplicate_AfterAThousandAndOneIds_HasDroppedOnlyTheOldest()
     {
-        [Fact]
-        public void IsDuplicate_AfterAThousandAndOneIds_HasDroppedOnlyTheOldest()
-        {
-            var memory = new AppliedMemory();
-            var ids = Enumerable.Range(0, 1001).Select(_ => Guid.NewGuid()).ToList();
+        var memory = new AppliedMemory();
+        var ids = Enumerable.Range(0, 1001).Select(_ => Guid.NewGuid()).ToList();
 
-            Assert.All(ids, id => Assert.False(memory.IsDuplicate(id)));
+        Assert.All(ids, id => Assert.False(memory.IsDuplicate(id)));
 
-            Assert.All(ids.Skip(1), id => Assert.True(memory.IsDuplicate(id)));
-            Assert.False(memory.IsDuplicate(ids[0]));
-        }
+        Assert.All(ids.Skip(1), id => Assert.True(memory.IsDuplicate(id)));
+        Assert.False(memory.IsDuplicate(ids[0]));
+    }
 
-        [Fact]
-        public void IsDuplicate_AfterForget_KnowsNoId()
-        {
-            var memory = new AppliedMemory();
-            var id = Guid.NewGuid();
-            memory.IsDuplicate(id);
+    [Fact]
+    public void IsDuplicate_AfterForget_KnowsNoId()
+    {
+        var memory = new AppliedMemory();
+        var id = Guid.NewGuid();
+        memory.IsDuplicate(id);
 
-            memory.Forget();
+        memory.Forget();
 
-            Assert.False(memory.IsDuplicate(id));
-            Assert.True(memory.IsDuplicate(id));
-        }
+        Assert.False(memory.IsDuplicate(id));
+        Assert.True(memory.IsDuplicate(id));
     }
 }

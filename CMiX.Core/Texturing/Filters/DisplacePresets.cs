@@ -7,41 +7,40 @@ using CMiX.Core.Presets;
 using CMiX.Shaders;
 using static CMiX.Core.Modulation.ModulatableValueModel<float>;
 
-namespace CMiX.Core.Texturing.Filters
+namespace CMiX.Core.Texturing.Filters;
+
+// The factory presets of Displace.
+public static class DisplacePresets
 {
-    // The factory presets of Displace.
-    public static class DisplacePresets
-    {
-        public static IReadOnlyList<Preset> All() =>
-        [
-            Preset.Named("Default", new DisplaceModel()),
-            Preset.Named("Normal", new DisplaceModel
-            {
-                Mode = new(DisplaceMode.Normal), Amount = Of(0.025f),
-            }),
-            Preset.Named("Height", new DisplaceModel
-            {
-                Mode = new(DisplaceMode.Radial), MapRead = new(Read.Luma),
-                Neutral = Of(0f), Amount = Of(0.5f),
-            }),
-            Preset.Named("Distort Flow", new DisplaceModel
-            {
-                Mode = new(DisplaceMode.Height), MapRead = new(Read.Max),
-                Angle = Of(-0.25f), Step = Of(8f), Amount = Of(0.1f),
-            }),
-            Preset.Named("Warp", new DisplaceModel
-            {
-                Mode = new(DisplaceMode.Direction), MapRead = new(Read.Red),
-                Neutral = Of(0.5f), Angle = Of(-0.125f), Amount = Of(0.089f),
-            }),
-            Preset.Named("Hue", new DisplaceModel { Amount = Of(0.1f), Blend = BlendModel.Of(BlendMode.Hue) }),
-            Preset.Named("Saturation", new DisplaceModel { Amount = Of(0.1f), Blend = BlendModel.Of(BlendMode.Saturation) }),
-            Preset.Named("Value", new DisplaceModel { Amount = Of(0.1f), Blend = BlendModel.Of(BlendMode.Value) }),
-            Preset.Named("Lightness", new DisplaceModel { Amount = Of(0.1f), Blend = BlendModel.Of(BlendMode.Lightness) }),
-            Preset.Named("Cyan", new DisplaceModel { Amount = Of(0.1f), Blend = BlendModel.Of(BlendMode.Cyan) }),
-            Preset.Named("Magenta", new DisplaceModel { Amount = Of(0.1f), Blend = BlendModel.Of(BlendMode.Magenta) }),
-            Preset.Named("Yellow", new DisplaceModel { Amount = Of(0.1f), Blend = BlendModel.Of(BlendMode.Yellow) }),
-            Preset.Named("Black", new DisplaceModel { Amount = Of(0.1f), Blend = BlendModel.Of(BlendMode.Black) }),
-        ];
-    }
+    public static IReadOnlyList<Preset> All() =>
+    [
+        Preset.Named("Default", new DisplaceModel()),
+        Preset.Named("Normal", new DisplaceModel
+        {
+            Mode = new(DisplaceMode.Normal), Amount = Of(0.025f),
+        }),
+        Preset.Named("Height", new DisplaceModel
+        {
+            Mode = new(DisplaceMode.Radial), MapRead = new(Read.Luma),
+            Neutral = Of(0f), Amount = Of(0.5f),
+        }),
+        Preset.Named("Distort Flow", new DisplaceModel
+        {
+            Mode = new(DisplaceMode.Height), MapRead = new(Read.Max),
+            Angle = Of(-0.25f), Step = Of(8f), Amount = Of(0.1f),
+        }),
+        Preset.Named("Warp", new DisplaceModel
+        {
+            Mode = new(DisplaceMode.Direction), MapRead = new(Read.Red),
+            Neutral = Of(0.5f), Angle = Of(-0.125f), Amount = Of(0.089f),
+        }),
+        Preset.Named("Hue", new DisplaceModel { Amount = Of(0.1f), Blend = BlendModel.Of(BlendMode.Hue) }),
+        Preset.Named("Saturation", new DisplaceModel { Amount = Of(0.1f), Blend = BlendModel.Of(BlendMode.Saturation) }),
+        Preset.Named("Value", new DisplaceModel { Amount = Of(0.1f), Blend = BlendModel.Of(BlendMode.Value) }),
+        Preset.Named("Lightness", new DisplaceModel { Amount = Of(0.1f), Blend = BlendModel.Of(BlendMode.Lightness) }),
+        Preset.Named("Cyan", new DisplaceModel { Amount = Of(0.1f), Blend = BlendModel.Of(BlendMode.Cyan) }),
+        Preset.Named("Magenta", new DisplaceModel { Amount = Of(0.1f), Blend = BlendModel.Of(BlendMode.Magenta) }),
+        Preset.Named("Yellow", new DisplaceModel { Amount = Of(0.1f), Blend = BlendModel.Of(BlendMode.Yellow) }),
+        Preset.Named("Black", new DisplaceModel { Amount = Of(0.1f), Blend = BlendModel.Of(BlendMode.Black) }),
+    ];
 }

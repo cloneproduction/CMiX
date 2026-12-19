@@ -14,106 +14,105 @@ using CMiX.Core.Texturing;
 using CMiX.Core.Texturing.Filters;
 using CMiX.Core.Texturing.Sources;
 
-namespace CMiX.Core.Tests.Support
+namespace CMiX.Core.Tests.Support;
+
+// Fills a new project with one item of every type that a list can hold, at each level.
+internal static class ProjectWithEveryItem
 {
-    // Fills a new project with one item of every type that a list can hold, at each level.
-    internal static class ProjectWithEveryItem
+    // Every type that a list of the project can hold. No list holds the project.
+    public static IReadOnlyList<Type> ItemTypes { get; } = TypesOf<IPrefab>()
+        .Where(type => type != typeof(Project))
+        .Concat([typeof(RedisAddress)])
+        .Distinct()
+        .ToList();
+
+    public static void Fill(Project project)
     {
-        // Every type that a list of the project can hold. No list holds the project.
-        public static IReadOnlyList<Type> ItemTypes { get; } = TypesOf<IPrefab>()
-            .Where(type => type != typeof(Project))
-            .Concat([typeof(RedisAddress)])
-            .Distinct()
-            .ToList();
+        project.RedisAddressRegistry.AddAddress();
 
-        public static void Fill(Project project)
-        {
-            project.RedisAddressRegistry.AddAddress();
+        var composition = (Composition)Add(project.CompositionManager, typeof(Composition));
+        foreach (var filter in TypesOf<ITextureFilter>())
+            FillFilter(Add(composition.TextureModifierManager, filter), typeof(LFOModulator));
+        FillModifiers(composition.ModifierManager, typeof(Composition));
 
-            var composition = (Composition)Add(project.CompositionManager, typeof(Composition));
-            foreach (var filter in TypesOf<ITextureFilter>())
-                FillFilter(Add(composition.TextureModifierManager, filter), typeof(LFOModulator));
-            FillModifiers(composition.ModifierManager, typeof(Composition));
-
-            FillLayer((Layer)Add(composition.LayerManager, typeof(Layer)));
-        }
-
-        private static void FillLayer(Layer layer)
-        {
-            FillFilter(Add(layer.TextureModifierManager, typeof(Blur)), TypesOf<IModulator>().ToArray());
-            FillModifiers(layer.ModifierManager, typeof(Layer));
-
-            foreach (var type in TypesOf<IModelEntity>())
-                FillEntity(Add(layer.ModelEntityManager, type));
-
-            var camera = (Camera)Add(layer.CameraManager, typeof(Camera));
-            FillModifiers(camera.ModifierManager, typeof(Camera));
-            var light = (LightEntity)Add(layer.LightManager, typeof(LightEntity));
-            FillModifiers(light.ModifierManager, typeof(LightEntity));
-        }
-
-        private static void FillEntity(IControl entity)
-        {
-            if (entity is IModifiable modifiable)
-                FillModifiers(modifiable.ModifierManager, entity.GetType());
-
-            if (entity is ITexturable texturable)
-            {
-                foreach (var source in TypesOf<ITextureSource>())
-                    FillSource(Add(texturable.Texture.DiffuseTexture.TextureManager, source));
-                FillSource(Add(texturable.Texture.MaskTexture.TextureManager, typeof(BubbleNoise)));
-            }
-
-            if (entity is Entity solid)
-            {
-                FillSource(Add(solid.Mesh.ExplodeTriangleTextureManager, typeof(Image)));
-                FillSource(Add(solid.Mesh.DisplacementTextureManager, typeof(Image)));
-            }
-        }
-
-        // Each owner type has the modifiers that its panel offers. The modulators of a modifier come with it.
-        private static void FillModifiers(PrefabManager list, Type owner)
-        {
-            foreach (var type in TypesOf<IModifier>().Where(type => ListRules.CanHold(owner, type)))
-            {
-                var modifier = Add(list, type);
-                if (modifier is ColorPaletteModifier palette)
-                    Add(palette.ColorManager, typeof(CMiX.Core.Colors.Color));
-                if (modifier is IModulatable modulatable)
-                    FillModulators(modulatable, TypesOf<IModulator>().ToArray());
-            }
-        }
-
-        private static void FillSource(IControl source)
-        {
-            if (source is ITextureModifiable modifiable)
-                FillFilter(Add(modifiable.TextureModifierManager, typeof(Blur)), typeof(LFOModulator));
-            if (source is IModulatable modulatable)
-                FillModulators(modulatable, typeof(LFOModulator));
-        }
-
-        private static void FillFilter(IControl filter, params Type[] modulators)
-        {
-            FillModulators((IModulatable)filter, modulators);
-            foreach (var selector in ((TextureFilterBase)filter).TextureSelectors)
-                FillModulators((IModulatable)Add(selector, typeof(CheckerBoard)), typeof(LFOModulator));
-        }
-
-        private static void FillModulators(IModulatable owner, params Type[] modulators)
-        {
-            foreach (var type in modulators)
-                Add(owner.ModulatorManager, type);
-        }
-
-        private static IControl Add(PrefabManager list, Type type)
-        {
-            list.AddItem(type);
-            return list.SelectedItem;
-        }
-
-        private static IEnumerable<Type> TypesOf<T>() =>
-            typeof(IControl).Assembly.GetTypes()
-                .Where(type => type.IsClass && !type.IsAbstract && typeof(T).IsAssignableFrom(type))
-                .OrderBy(type => type.FullName, StringComparer.Ordinal);
+        FillLayer((Layer)Add(composition.LayerManager, typeof(Layer)));
     }
+
+    private static void FillLayer(Layer layer)
+    {
+        FillFilter(Add(layer.TextureModifierManager, typeof(Blur)), TypesOf<IModulator>().ToArray());
+        FillModifiers(layer.ModifierManager, typeof(Layer));
+
+        foreach (var type in TypesOf<IModelEntity>())
+            FillEntity(Add(layer.ModelEntityManager, type));
+
+        var camera = (Camera)Add(layer.CameraManager, typeof(Camera));
+        FillModifiers(camera.ModifierManager, typeof(Camera));
+        var light = (LightEntity)Add(layer.LightManager, typeof(LightEntity));
+        FillModifiers(light.ModifierManager, typeof(LightEntity));
+    }
+
+    private static void FillEntity(IControl entity)
+    {
+        if (entity is IModifiable modifiable)
+            FillModifiers(modifiable.ModifierManager, entity.GetType());
+
+        if (entity is ITexturable texturable)
+        {
+            foreach (var source in TypesOf<ITextureSource>())
+                FillSource(Add(texturable.Texture.DiffuseTexture.TextureManager, source));
+            FillSource(Add(texturable.Texture.MaskTexture.TextureManager, typeof(BubbleNoise)));
+        }
+
+        if (entity is Entity solid)
+        {
+            FillSource(Add(solid.Mesh.ExplodeTriangleTextureManager, typeof(Image)));
+            FillSource(Add(solid.Mesh.DisplacementTextureManager, typeof(Image)));
+        }
+    }
+
+    // Each owner type has the modifiers that its panel offers. The modulators of a modifier come with it.
+    private static void FillModifiers(PrefabManager list, Type owner)
+    {
+        foreach (var type in TypesOf<IModifier>().Where(type => ListRules.CanHold(owner, type)))
+        {
+            var modifier = Add(list, type);
+            if (modifier is ColorPaletteModifier palette)
+                Add(palette.ColorManager, typeof(CMiX.Core.Colors.Color));
+            if (modifier is IModulatable modulatable)
+                FillModulators(modulatable, TypesOf<IModulator>().ToArray());
+        }
+    }
+
+    private static void FillSource(IControl source)
+    {
+        if (source is ITextureModifiable modifiable)
+            FillFilter(Add(modifiable.TextureModifierManager, typeof(Blur)), typeof(LFOModulator));
+        if (source is IModulatable modulatable)
+            FillModulators(modulatable, typeof(LFOModulator));
+    }
+
+    private static void FillFilter(IControl filter, params Type[] modulators)
+    {
+        FillModulators((IModulatable)filter, modulators);
+        foreach (var selector in ((TextureFilterBase)filter).TextureSelectors)
+            FillModulators((IModulatable)Add(selector, typeof(CheckerBoard)), typeof(LFOModulator));
+    }
+
+    private static void FillModulators(IModulatable owner, params Type[] modulators)
+    {
+        foreach (var type in modulators)
+            Add(owner.ModulatorManager, type);
+    }
+
+    private static IControl Add(PrefabManager list, Type type)
+    {
+        list.AddItem(type);
+        return list.SelectedItem;
+    }
+
+    private static IEnumerable<Type> TypesOf<T>() =>
+        typeof(IControl).Assembly.GetTypes()
+            .Where(type => type.IsClass && !type.IsAbstract && typeof(T).IsAssignableFrom(type))
+            .OrderBy(type => type.FullName, StringComparer.Ordinal);
 }

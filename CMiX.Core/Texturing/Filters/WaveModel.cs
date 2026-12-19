@@ -8,20 +8,19 @@ using CMiX.Core.Prefabs.Managers;
 using CMiX.Core.Transformation;
 using CMiX.Shaders;
 
-namespace CMiX.Core.Texturing.Filters
+namespace CMiX.Core.Texturing.Filters;
+
+public record WaveModel : TextureFilterModel
 {
-    public record WaveModel : TextureFilterModel
-    {
-        public ModulatableVector2Model Amplitude { get; set; } = ModulatableVector2Model.Of(0.178f, 0.0f);
-        public ModulatableVector2Model Frequency { get; set; } = ModulatableVector2Model.Of(0.788f, 0.0f);
-        public ModulatableVector2Model Phase { get; set; } = ModulatableVector2Model.Of(-0.315f, 0.0f);
-        public ModulatableValueModel<float> Angle { get; set; } = ModulatableValueModel<float>.Of(-0.25f);
-        public ModulatableValueModel<float> Direction { get; set; } = ModulatableValueModel<float>.Of(0.0f);
-        public ModulatableValueModel<float> Sharpness { get; set; } = ModulatableValueModel<float>.Of(0.0f);
-        public ModulatableValueModel<float> Skew { get; set; } = ModulatableValueModel<float>.Of(0.0f);
-        public ModulatableValueModel<int> Octaves { get; set; } = ModulatableValueModel<int>.Of(1);
-        public ModulatableValueModel<float> OctaveScale { get; set; } = ModulatableValueModel<float>.Of(0.5f);
-        public ModulatableValueModel<float> Noise { get; set; } = ModulatableValueModel<float>.Of(0.0f);
-        public ModulatableValueModel<float> NoiseScale { get; set; } = ModulatableValueModel<float>.Of(4.0f);
-    }
+    public ModulatableVector2Model Amplitude { get; set; } = ModulatableVector2Model.Of(0.178f, 0.0f);
+    public ModulatableVector2Model Frequency { get; set; } = ModulatableVector2Model.Of(0.788f, 0.0f);
+    public ModulatableVector2Model Phase { get; set; } = ModulatableVector2Model.Of(-0.315f, 0.0f);
+    public ModulatableValueModel<float> Angle { get; set; } = ModulatableValueModel<float>.Of(-0.25f);
+    public ModulatableValueModel<float> Direction { get; set; } = ModulatableValueModel<float>.Of(0.0f);
+    public ModulatableValueModel<float> Sharpness { get; set; } = ModulatableValueModel<float>.Of(0.0f);
+    public ModulatableValueModel<float> Skew { get; set; } = ModulatableValueModel<float>.Of(0.0f);
+    public ModulatableValueModel<int> Octaves { get; set; } = ModulatableValueModel<int>.Of(1);
+    public ModulatableValueModel<float> OctaveScale { get; set; } = ModulatableValueModel<float>.Of(0.5f);
+    public ModulatableValueModel<float> Noise { get; set; } = ModulatableValueModel<float>.Of(0.0f);
+    public ModulatableValueModel<float> NoiseScale { get; set; } = ModulatableValueModel<float>.Of(4.0f);
 }

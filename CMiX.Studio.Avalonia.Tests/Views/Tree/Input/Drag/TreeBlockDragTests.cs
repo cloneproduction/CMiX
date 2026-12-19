@@ -21,176 +21,175 @@ using Xunit;
 using static CMiX.Studio.Avalonia.Tests.Support.TreeFixtures;
 using Entity = CMiX.Core.Entities.Entity;
 
-namespace CMiX.Studio.Avalonia.Tests.Views.Tree.Input.Drag
+namespace CMiX.Studio.Avalonia.Tests.Views.Tree.Input.Drag;
+
+// A drag of several selected entries of the tree: the entries move as one block and one undo step.
+public class TreeBlockDragTests : IDisposable
 {
-    // A drag of several selected entries of the tree: the entries move as one block and one undo step.
-    public class TreeBlockDragTests : IDisposable
+    private const double PressX = 120;
+
+    private readonly Scene scene = CreateScene([2], AddEntities);
+    private readonly Window window;
+    private readonly PanelProjectTree view;
+    private Point last;
+
+    // Layer 1 of A has four entities, layer 2 of A has one. Every card is open.
+    public TreeBlockDragTests()
     {
-        private const double PressX = 120;
+        TestServiceProviderFactory.ExpandAll(scene.Tree);
+        scene.Tree.SelectedNode = null;
+        var screen = TreeTestScreen.Show(scene.Tree, 400, 900);
+        view = screen.View;
+        window = screen.Window;
+    }
 
-        private readonly Scene scene = CreateScene([2], AddEntities);
-        private readonly Window window;
-        private readonly PanelProjectTree view;
-        private Point last;
+    public void Dispose()
+    {
+        view.Grab.DetachFromWindow();
+        window.Close();
+    }
 
-        // Layer 1 of A has four entities, layer 2 of A has one. Every card is open.
-        public TreeBlockDragTests()
-        {
-            TestServiceProviderFactory.ExpandAll(scene.Tree);
-            scene.Tree.SelectedNode = null;
-            var screen = TreeTestScreen.Show(scene.Tree, 400, 900);
-            view = screen.View;
-            window = screen.Window;
-        }
+    private static void AddEntities(Scene scene)
+    {
+        for (var index = 0; index < 4; index++)
+            scene.Layer.ModelEntityManager.AddItem(typeof(Entity));
+        scene.LayerOfA(1).ModelEntityManager.AddItem(typeof(Entity));
+    }
 
-        public void Dispose()
-        {
-            view.Grab.DetachFromWindow();
-            window.Close();
-        }
+    private ProjectTree Tree => scene.Tree;
 
-        private static void AddEntities(Scene scene)
-        {
-            for (var index = 0; index < 4; index++)
-                scene.Layer.ModelEntityManager.AddItem(typeof(Entity));
-            scene.LayerOfA(1).ModelEntityManager.AddItem(typeof(Entity));
-        }
+    private PanelTreeEntries Panel => view.Entries;
 
-        private ProjectTree Tree => scene.Tree;
+    private TreeDrag Drag => Assert.IsType<TreeDrag>(view.EntryDrag.Drag);
 
-        private PanelTreeEntries Panel => view.Entries;
+    private TreeNode EntityAt(int index) => scene.Group<EntitiesGroup>(0).Children[index];
 
-        private TreeDrag Drag => Assert.IsType<TreeDrag>(view.EntryDrag.Drag);
+    private TreeNode EntityOfLayer2 => scene.Group<EntitiesGroup>(1).Children[0];
 
-        private TreeNode EntityAt(int index) => scene.Group<EntitiesGroup>(0).Children[index];
+    private IReadOnlyList<IControl> ItemsOfLayer(int index) => scene.LayerOfA(index).ModelEntityManager.ManagerData.Items;
 
-        private TreeNode EntityOfLayer2 => scene.Group<EntitiesGroup>(1).Children[0];
+    private Point InWindow(double x, double y) => Panel.TranslatePoint(new Point(x, y), window)!.Value;
 
-        private IReadOnlyList<IControl> ItemsOfLayer(int index) => scene.LayerOfA(index).ModelEntityManager.ManagerData.Items;
+    private double YOf(TreeNode node) => Panel.Layout.PlaceOf(TreeKeys.Of(node))!.Y + 16;
 
-        private Point InWindow(double x, double y) => Panel.TranslatePoint(new Point(x, y), window)!.Value;
+    private void Click(TreeNode node, RawInputModifiers modifiers)
+    {
+        TreeDragMouse.Render(window);
+        window.Click(InWindow(PressX, YOf(node)), modifiers: modifiers);
+    }
 
-        private double YOf(TreeNode node) => Panel.Layout.PlaceOf(TreeKeys.Of(node))!.Y + 16;
+    private void MoveTo(double x, double y)
+    {
+        last = InWindow(x, y);
+        TreeDragMouse.MoveTo(window, last);
+    }
 
-        private void Click(TreeNode node, RawInputModifiers modifiers)
-        {
-            TreeDragMouse.Render(window);
-            window.Click(InWindow(PressX, YOf(node)), modifiers: modifiers);
-        }
+    private void Press(TreeNode node)
+    {
+        TreeDragMouse.Render(window);
+        var y = YOf(node);
+        window.MouseDown(InWindow(PressX, y), MouseButton.Left);
+        MoveTo(PressX, y + 8);
+    }
 
-        private void MoveTo(double x, double y)
-        {
-            last = InWindow(x, y);
-            TreeDragMouse.MoveTo(window, last);
-        }
+    private void MoveOnto(TreeCandidate candidate) =>
+        MoveTo(PressX + (candidate.Place.Depth - Drag.Press.Depth) * 24, candidate.Place.Y + Drag.Press.GrabOffsetY);
 
-        private void Press(TreeNode node)
-        {
-            TreeDragMouse.Render(window);
-            var y = YOf(node);
-            window.MouseDown(InWindow(PressX, y), MouseButton.Left);
-            MoveTo(PressX, y + 8);
-        }
+    private void Release()
+    {
+        TreeDragMouse.Release(window, last);
+        window.Settle();
+    }
 
-        private void MoveOnto(TreeCandidate candidate) =>
-            MoveTo(PressX + (candidate.Place.Depth - Drag.Press.Depth) * 24, candidate.Place.Y + Drag.Press.GrabOffsetY);
+    private static bool IsBefore(TreeCandidate candidate, TreeNode node) =>
+        ReferenceEquals(candidate.Slot.Target, node) && candidate.Slot.Position == DropPosition.Before;
 
-        private void Release()
-        {
-            TreeDragMouse.Release(window, last);
-            window.Settle();
-        }
+    // Entities 1, 2 and 4 of layer 1, and entity 2 is the selected node.
+    private IControl[] SelectThreeEntities()
+    {
+        Click(EntityAt(0), RawInputModifiers.None);
+        Click(EntityAt(3), RawInputModifiers.Control);
+        Click(EntityAt(1), RawInputModifiers.Control);
+        scene.ClearUndo();
+        return [EntityAt(0).Item!, EntityAt(1).Item!, EntityAt(3).Item!];
+    }
 
-        private static bool IsBefore(TreeCandidate candidate, TreeNode node) =>
-            ReferenceEquals(candidate.Slot.Target, node) && candidate.Slot.Position == DropPosition.Before;
+    [AvaloniaFact]
+    public void Release_ABlockOfThreeEntitiesInAnotherLayer_LandsThemInTreeOrderAsOneUndoStep()
+    {
+        var block = SelectThreeEntities();
+        var kept = EntityAt(2).Item!;
+        var other = EntityOfLayer2.Item!;
 
-        // Entities 1, 2 and 4 of layer 1, and entity 2 is the selected node.
-        private IControl[] SelectThreeEntities()
-        {
-            Click(EntityAt(0), RawInputModifiers.None);
-            Click(EntityAt(3), RawInputModifiers.Control);
-            Click(EntityAt(1), RawInputModifiers.Control);
-            scene.ClearUndo();
-            return [EntityAt(0).Item!, EntityAt(1).Item!, EntityAt(3).Item!];
-        }
+        Press(EntityAt(1));
+        MoveOnto(Drag.Candidates.First(candidate => IsBefore(candidate, EntityOfLayer2)));
+        Release();
 
-        [AvaloniaFact]
-        public void Release_ABlockOfThreeEntitiesInAnotherLayer_LandsThemInTreeOrderAsOneUndoStep()
-        {
-            var block = SelectThreeEntities();
-            var kept = EntityAt(2).Item!;
-            var other = EntityOfLayer2.Item!;
+        Assert.Equal(block.Append(other), ItemsOfLayer(1));
+        Assert.Equal([kept], ItemsOfLayer(0));
+        Assert.Equal(block, Tree.SelectedNodes.Select(node => node.Item!));
+        Assert.Same(block[1], Tree.SelectedNode!.Item);
+        Assert.All(Tree.SelectedNodes, node => Assert.Contains(EntryTree.FlashClass, Panel.EntryOf(node)!.Classes));
 
-            Press(EntityAt(1));
-            MoveOnto(Drag.Candidates.First(candidate => IsBefore(candidate, EntityOfLayer2)));
-            Release();
+        scene.Undo.Undo();
 
-            Assert.Equal(block.Append(other), ItemsOfLayer(1));
-            Assert.Equal([kept], ItemsOfLayer(0));
-            Assert.Equal(block, Tree.SelectedNodes.Select(node => node.Item!));
-            Assert.Same(block[1], Tree.SelectedNode!.Item);
-            Assert.All(Tree.SelectedNodes, node => Assert.Contains(EntryTree.FlashClass, Panel.EntryOf(node)!.Classes));
+        Assert.Equal([block[0], block[1], kept, block[2]], ItemsOfLayer(0));
+        Assert.Equal([other], ItemsOfLayer(1));
+        Assert.False(scene.Undo.CanUndo);
+    }
 
-            scene.Undo.Undo();
+    [AvaloniaFact]
+    public void Move_ABlockDuringTheDrag_ShowsEveryEntryOfTheBlockAsDraggedOneAfterTheOther()
+    {
+        SelectThreeEntities();
 
-            Assert.Equal([block[0], block[1], kept, block[2]], ItemsOfLayer(0));
-            Assert.Equal([other], ItemsOfLayer(1));
-            Assert.False(scene.Undo.CanUndo);
-        }
+        Press(EntityAt(1));
+        var candidate = Drag.Candidates.First(candidate => IsBefore(candidate, EntityOfLayer2));
+        MoveOnto(candidate);
 
-        [AvaloniaFact]
-        public void Move_ABlockDuringTheDrag_ShowsEveryEntryOfTheBlockAsDraggedOneAfterTheOther()
-        {
-            SelectThreeEntities();
+        var look = Drag.Look!;
+        var dragged = look.Entries.Where(entry => look.LightOf(entry.Key) == TreeEntryLight.Dragged).Select(entry => look.Layout.PlaceOf(entry.Key)!.Y).ToArray();
+        var pitch = TreeSizes.Default.Pitch;
+        Assert.Equal([candidate.Place.Y - pitch, candidate.Place.Y, candidate.Place.Y + pitch], dragged);
+        view.EntryDrag.Cancel();
+    }
 
-            Press(EntityAt(1));
-            var candidate = Drag.Candidates.First(candidate => IsBefore(candidate, EntityOfLayer2));
-            MoveOnto(candidate);
+    [AvaloniaFact]
+    public void Press_ASetOfEntriesOfTwoKinds_DragsOnlyThePressedEntry()
+    {
+        Click(EntityAt(0), RawInputModifiers.None);
+        Click(scene.LayerNodeOfA(1), RawInputModifiers.Control);
+        Click(EntityAt(2), RawInputModifiers.Control);
+        var moved = EntityAt(2).Item!;
 
-            var look = Drag.Look!;
-            var dragged = look.Entries.Where(entry => look.LightOf(entry.Key) == TreeEntryLight.Dragged).Select(entry => look.Layout.PlaceOf(entry.Key)!.Y).ToArray();
-            var pitch = TreeSizes.Default.Pitch;
-            Assert.Equal([candidate.Place.Y - pitch, candidate.Place.Y, candidate.Place.Y + pitch], dragged);
-            view.EntryDrag.Cancel();
-        }
+        Press(EntityAt(2));
+        Assert.False(Drag.Nodes.IsBlock);
+        MoveOnto(Drag.Candidates.First(candidate => IsBefore(candidate, EntityOfLayer2)));
+        Release();
 
-        [AvaloniaFact]
-        public void Press_ASetOfEntriesOfTwoKinds_DragsOnlyThePressedEntry()
-        {
-            Click(EntityAt(0), RawInputModifiers.None);
-            Click(scene.LayerNodeOfA(1), RawInputModifiers.Control);
-            Click(EntityAt(2), RawInputModifiers.Control);
-            var moved = EntityAt(2).Item!;
+        Assert.Equal([moved, ItemsOfLayer(1)[1]], ItemsOfLayer(1));
+        Assert.Equal(3, ItemsOfLayer(0).Count);
+        Assert.Equal([Tree.SelectedNode], Tree.SelectedNodes);
+    }
 
-            Press(EntityAt(2));
-            Assert.False(Drag.Nodes.IsBlock);
-            MoveOnto(Drag.Candidates.First(candidate => IsBefore(candidate, EntityOfLayer2)));
-            Release();
+    [AvaloniaFact]
+    public void Confirm_AGrabOfABlock_MovesTheBlockAsOneUndoStep()
+    {
+        var block = SelectThreeEntities();
 
-            Assert.Equal([moved, ItemsOfLayer(1)[1]], ItemsOfLayer(1));
-            Assert.Equal(3, ItemsOfLayer(0).Count);
-            Assert.Equal([Tree.SelectedNode], Tree.SelectedNodes);
-        }
+        view.Grab.Start(Tree.SelectedNode!);
+        var grabbed = view.Grab.Drag!;
+        Assert.True(grabbed.Nodes.IsBlock);
+        var target = grabbed.Candidates.First(candidate => IsBefore(candidate, EntityOfLayer2));
+        for (var step = 0; step < grabbed.Candidates.Count && !ReferenceEquals(grabbed.Look?.Candidate, target); step++)
+            view.Grab.StepDown();
+        view.Grab.Confirm();
+        window.Settle();
 
-        [AvaloniaFact]
-        public void Confirm_AGrabOfABlock_MovesTheBlockAsOneUndoStep()
-        {
-            var block = SelectThreeEntities();
-
-            view.Grab.Start(Tree.SelectedNode!);
-            var grabbed = view.Grab.Drag!;
-            Assert.True(grabbed.Nodes.IsBlock);
-            var target = grabbed.Candidates.First(candidate => IsBefore(candidate, EntityOfLayer2));
-            for (var step = 0; step < grabbed.Candidates.Count && !ReferenceEquals(grabbed.Look?.Candidate, target); step++)
-                view.Grab.StepDown();
-            view.Grab.Confirm();
-            window.Settle();
-
-            Assert.Equal(block.Append(ItemsOfLayer(1)[3]), ItemsOfLayer(1));
-            Assert.Same(block[1], Tree.SelectedNode!.Item);
-            scene.Undo.Undo();
-            Assert.Equal(4, ItemsOfLayer(0).Count);
-            Assert.False(scene.Undo.CanUndo);
-        }
+        Assert.Equal(block.Append(ItemsOfLayer(1)[3]), ItemsOfLayer(1));
+        Assert.Same(block[1], Tree.SelectedNode!.Item);
+        scene.Undo.Undo();
+        Assert.Equal(4, ItemsOfLayer(0).Count);
+        Assert.False(scene.Undo.CanUndo);
     }
 }

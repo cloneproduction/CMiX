@@ -3,13 +3,12 @@
 
 using Avalonia.Controls;
 
-namespace CMiX.Studio.Avalonia.Views.Compositing
+namespace CMiX.Studio.Avalonia.Views.Compositing;
+
+public partial class SettingsComposable : UserControl
 {
-    public partial class SettingsComposable : UserControl
+    public SettingsComposable()
     {
-        public SettingsComposable()
-        {
-            InitializeComponent();
-        }
+        InitializeComponent();
     }
 }

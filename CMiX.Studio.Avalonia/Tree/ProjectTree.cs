@@ -22,113 +22,112 @@ using CMiX.Studio.Avalonia.Tree.Drop;
 using CMiX.Studio.Avalonia.Tree.Nodes;
 using CommunityToolkit.Mvvm.ComponentModel;
 
-namespace CMiX.Studio.Avalonia.Tree
+namespace CMiX.Studio.Avalonia.Tree;
+
+public sealed partial class ProjectTree : ObservableObject, IDisposable, ITreeNodeOwner
 {
-    public sealed partial class ProjectTree : ObservableObject, IDisposable, ITreeNodeOwner
+    private readonly TransactionManager transactions;
+    private readonly TreeDropRules dropRules = new();
+    private readonly PrefabManager compositions;
+    private readonly Project project;
+    private readonly VisibilityProcessor visibility;
+    private readonly SoloRules soloRules;
+    private readonly TreeNode root;
+    private readonly TreeAddCatalogue adds;
+    private readonly TreeFileDropRules fileDrop;
+    private readonly TreeEdit edit;
+    private readonly TreeDragState dragState;
+    private readonly TreeDrop drop;
+    private readonly TreeSearch search;
+    private readonly TreeOpenState openState;
+    private bool isAnySoloOn;
+
+    public ProjectTree(Project project, TransactionManager transactions, NoticeLog notices,
+        ShortcutMap shortcuts, PathDropRules pathDrop, InterfaceState interfaceState, VisibilityProcessor visibility,
+        SoloRules soloRules)
     {
-        private readonly TransactionManager transactions;
-        private readonly TreeDropRules dropRules = new();
-        private readonly PrefabManager compositions;
-        private readonly Project project;
-        private readonly VisibilityProcessor visibility;
-        private readonly SoloRules soloRules;
-        private readonly TreeNode root;
-        private readonly TreeAddCatalogue adds;
-        private readonly TreeFileDropRules fileDrop;
-        private readonly TreeEdit edit;
-        private readonly TreeDragState dragState;
-        private readonly TreeDrop drop;
-        private readonly TreeSearch search;
-        private readonly TreeOpenState openState;
-        private bool isAnySoloOn;
+        this.transactions = transactions;
+        this.visibility = visibility;
+        this.soloRules = soloRules;
+        Shortcuts = shortcuts;
+        Interface = interfaceState;
+        this.project = project;
+        compositions = project.CompositionManager;
+        Views = new TreeViewSet();
+        adds = new TreeAddCatalogue(compositions);
+        fileDrop = new TreeFileDropRules(pathDrop, compositions, transactions);
+        edit = new TreeEdit(transactions);
+        dragState = new TreeDragState(dropRules);
+        drop = new TreeDrop(dropRules, notices);
+        search = new TreeSearch();
+        openState = new TreeOpenState(Views);
+        // The one entry under the root is the group of the compositions.
+        root = new TreeNode(this, null, null, null, "Project", null, group: null);
+        root.AddGroups(project);
+        isAnySoloOn = soloRules.IsAnyOn;
+        visibility.Changed += OnVisibilityChanged;
+    }
 
-        public ProjectTree(Project project, TransactionManager transactions, NoticeLog notices,
-            ShortcutMap shortcuts, PathDropRules pathDrop, InterfaceState interfaceState, VisibilityProcessor visibility,
-            SoloRules soloRules)
-        {
-            this.transactions = transactions;
-            this.visibility = visibility;
-            this.soloRules = soloRules;
-            Shortcuts = shortcuts;
-            Interface = interfaceState;
-            this.project = project;
-            compositions = project.CompositionManager;
-            Views = new TreeViewSet();
-            adds = new TreeAddCatalogue(compositions);
-            fileDrop = new TreeFileDropRules(pathDrop, compositions, transactions);
-            edit = new TreeEdit(transactions);
-            dragState = new TreeDragState(dropRules);
-            drop = new TreeDrop(dropRules, notices);
-            search = new TreeSearch();
-            openState = new TreeOpenState(Views);
-            // The one entry under the root is the group of the compositions.
-            root = new TreeNode(this, null, null, null, "Project", null, group: null);
-            root.AddGroups(project);
-            isAnySoloOn = soloRules.IsAnyOn;
-            visibility.Changed += OnVisibilityChanged;
-        }
+    public bool IsAnySolo
+    {
+        get => isAnySoloOn;
+        private set => SetProperty(ref isAnySoloOn, value);
+    }
 
-        public bool IsAnySolo
-        {
-            get => isAnySoloOn;
-            private set => SetProperty(ref isAnySoloOn, value);
-        }
+    private void OnVisibilityChanged() => IsAnySolo = soloRules.IsAnyOn;
 
-        private void OnVisibilityChanged() => IsAnySolo = soloRules.IsAnyOn;
+    // These keys change only the open state: no undo step and no wire message.
 
-        // These keys change only the open state: no undo step and no wire message.
+    public IReadOnlyList<TreeNode> CloseOtherEntries()
+    {
+        if (IsDragging || TargetNode is not { } target)
+            return [];
 
-        public IReadOnlyList<TreeNode> CloseOtherEntries()
-        {
-            if (IsDragging || TargetNode is not { } target)
-                return [];
+        return openState.CollapseOthers(Roots, target);
+    }
 
-            return openState.CollapseOthers(Roots, target);
-        }
+    // A view that goes takes back only its own hooks, so the other view keeps working.
+    public void AttachView(TreeViewHooks view) => Views.Attach(view);
 
-        // A view that goes takes back only its own hooks, so the other view keeps working.
-        public void AttachView(TreeViewHooks view) => Views.Attach(view);
+    public void DetachView(TreeViewHooks view) => Views.Detach(view);
 
-        public void DetachView(TreeViewHooks view) => Views.Detach(view);
+    public bool IsActiveView(TreeViewHooks view) => Views.IsActiveView(view);
 
-        public bool IsActiveView(TreeViewHooks view) => Views.IsActiveView(view);
+    public TreeViewSet Views { get; }
 
-        public TreeViewSet Views { get; }
+    public ShortcutMap Shortcuts { get; }
 
-        public ShortcutMap Shortcuts { get; }
+    public InterfaceState Interface { get; }
 
-        public InterfaceState Interface { get; }
+    public ObservableCollection<TreeNode> Roots => root.Children;
 
-        public ObservableCollection<TreeNode> Roots => root.Children;
+    public IReadOnlyList<TreeAddGroup> GetAddGroups(TreeNode? node) => adds.GroupsFor(node);
 
-        public IReadOnlyList<TreeAddGroup> GetAddGroups(TreeNode? node) => adds.GroupsFor(node);
+    private TargetPlace? PlaceOfTarget() => TargetPlace.Of(TargetNode?.Owner, TargetNode?.Item);
 
-        private TargetPlace? PlaceOfTarget() => TargetPlace.Of(TargetNode?.Owner, TargetNode?.Item);
+    void ITreeNodeOwner.ListChanged()
+    {
+        RefreshCommands();
+        RefreshSearch();
+    }
 
-        void ITreeNodeOwner.ListChanged()
-        {
-            RefreshCommands();
-            RefreshSearch();
-        }
+    bool ITreeNodeOwner.IsLoading => project.IsLoading;
 
-        bool ITreeNodeOwner.IsLoading => project.IsLoading;
+    VisibilityProcessor ITreeNodeOwner.Visibility => visibility;
 
-        VisibilityProcessor ITreeNodeOwner.Visibility => visibility;
+    void ITreeNodeOwner.RefreshSearch() => RefreshSearch();
 
-        void ITreeNodeOwner.RefreshSearch() => RefreshSearch();
+    public bool IsPathTarget(TreeNode node) => fileDrop.IsTarget(node);
 
-        public bool IsPathTarget(TreeNode node) => fileDrop.IsTarget(node);
+    public bool AcceptsPath(string path) => fileDrop.Accepts(path);
 
-        public bool AcceptsPath(string path) => fileDrop.Accepts(path);
+    public bool CanDropPaths(IEnumerable<string> paths) => fileDrop.CanDrop(paths);
 
-        public bool CanDropPaths(IEnumerable<string> paths) => fileDrop.CanDrop(paths);
+    public void DropPaths(TreeNode? hovered, IReadOnlyList<string> paths) => fileDrop.Drop(hovered, paths);
 
-        public void DropPaths(TreeNode? hovered, IReadOnlyList<string> paths) => fileDrop.Drop(hovered, paths);
-
-        public void Dispose()
-        {
-            visibility.Changed -= OnVisibilityChanged;
-            root.Dispose();
-        }
+    public void Dispose()
+    {
+        visibility.Changed -= OnVisibilityChanged;
+        root.Dispose();
     }
 }

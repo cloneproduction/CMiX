@@ -4,19 +4,18 @@
 using CMiX.Core.Factories;
 using CMiX.Core.Rendering.Cameras;
 
-namespace CMiX.Core.Modulation.Modifiers
-{
-    [ModifierPanel(typeof(Camera))]
-    public class ZoomModifier : Modifier
-    {
-        public ZoomModifier(PartFactory parts) : base(parts)
-        {
-            Distance = parts.Modulatable<float>().Labeled(nameof(Distance));
-            FOV = parts.Modulatable<float>().Labeled(nameof(FOV));
-            Bindables = [Distance, FOV];
-        }
+namespace CMiX.Core.Modulation.Modifiers;
 
-        public ModulatableValue<float> Distance { get; }
-        public ModulatableValue<float> FOV { get; }
+[ModifierPanel(typeof(Camera))]
+public class ZoomModifier : Modifier
+{
+    public ZoomModifier(PartFactory parts) : base(parts)
+    {
+        Distance = parts.Modulatable<float>().Labeled(nameof(Distance));
+        FOV = parts.Modulatable<float>().Labeled(nameof(FOV));
+        Bindables = [Distance, FOV];
     }
+
+    public ModulatableValue<float> Distance { get; }
+    public ModulatableValue<float> FOV { get; }
 }

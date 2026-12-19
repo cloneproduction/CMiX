@@ -7,63 +7,62 @@ using Avalonia.Input;
 using CMiX.UI.Areas.Layout;
 using CMiX.UI.Areas.Tree;
 
-namespace CMiX.UI.Areas.Splitting
+namespace CMiX.UI.Areas.Splitting;
+
+// The highlight of the area that the split mode splits, and the line where the split goes. Its style gives the brushes.
+public class AreaSplitPreview : Panel
 {
-    // The highlight of the area that the split mode splits, and the line where the split goes. Its style gives the brushes.
-    public class AreaSplitPreview : Panel
+    public static readonly StyledProperty<double> LineSizeProperty =
+        AvaloniaProperty.Register<AreaSplitPreview, double>(nameof(LineSize));
+
+    public double LineSize
     {
-        public static readonly StyledProperty<double> LineSizeProperty =
-            AvaloniaProperty.Register<AreaSplitPreview, double>(nameof(LineSize));
+        get => GetValue(LineSizeProperty);
+        set => SetValue(LineSizeProperty, value);
+    }
 
-        public double LineSize
-        {
-            get => GetValue(LineSizeProperty);
-            set => SetValue(LineSizeProperty, value);
-        }
+    private Rect area;
+    private SplitDirection direction;
+    private double position;
 
-        private Rect area;
-        private SplitDirection direction;
-        private double position;
+    static AreaSplitPreview()
+    {
+        AffectsArrange<AreaSplitPreview>(LineSizeProperty);
+    }
 
-        static AreaSplitPreview()
-        {
-            AffectsArrange<AreaSplitPreview>(LineSizeProperty);
-        }
+    public AreaSplitPreview()
+    {
+        Highlight.Classes.Add("highlight");
+        Line.Classes.Add("line");
+        Children.Add(Highlight);
+        Children.Add(Line);
+        IsVisible = false;
+    }
 
-        public AreaSplitPreview()
-        {
-            Highlight.Classes.Add("highlight");
-            Line.Classes.Add("line");
-            Children.Add(Highlight);
-            Children.Add(Line);
-            IsVisible = false;
-        }
+    internal Border Highlight { get; } = new();
 
-        internal Border Highlight { get; } = new();
+    internal Border Line { get; } = new() { IsHitTestVisible = false };
 
-        internal Border Line { get; } = new() { IsHitTestVisible = false };
+    // The highlight takes the pointer with the resize cursor of the edge that a commit makes.
+    internal void Start(SplitDirection direction)
+    {
+        this.direction = direction;
+        IsVisible = true;
+        Highlight.Cursor = new Cursor(SplitDirectionAxis.Of(direction).Cursor);
+    }
 
-        // The highlight takes the pointer with the resize cursor of the edge that a commit makes.
-        internal void Start(SplitDirection direction)
-        {
-            this.direction = direction;
-            IsVisible = true;
-            Highlight.Cursor = new Cursor(SplitDirectionAxis.Of(direction).Cursor);
-        }
+    internal void Show(Rect area, double position)
+    {
+        this.area = area;
+        this.position = position;
+        InvalidateArrange();
+    }
 
-        internal void Show(Rect area, double position)
-        {
-            this.area = area;
-            this.position = position;
-            InvalidateArrange();
-        }
-
-        protected override Size ArrangeOverride(Size finalSize)
-        {
-            var across = direction.Turn(area);
-            Highlight.Arrange(area);
-            Line.Arrange(direction.Turn(new Rect(position - LineSize / 2, across.Y, LineSize, across.Height)));
-            return finalSize;
-        }
+    protected override Size ArrangeOverride(Size finalSize)
+    {
+        var across = direction.Turn(area);
+        Highlight.Arrange(area);
+        Line.Arrange(direction.Turn(new Rect(position - LineSize / 2, across.Y, LineSize, across.Height)));
+        return finalSize;
     }
 }

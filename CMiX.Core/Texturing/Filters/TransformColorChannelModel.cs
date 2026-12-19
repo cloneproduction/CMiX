@@ -8,14 +8,13 @@ using CMiX.Core.Prefabs.Managers;
 using CMiX.Core.Transformation;
 using CMiX.Shaders;
 
-namespace CMiX.Core.Texturing.Filters
+namespace CMiX.Core.Texturing.Filters;
+
+public record TransformColorChannelModel : TextureFilterModel
 {
-    public record TransformColorChannelModel : TextureFilterModel
-    {
-        public GenericValueModel<ColorSpace> Space { get; set; } = new(ColorSpace.RGB);
-        public Transform2DModel Transform0 { get; set; } = new();
-        public Transform2DModel Transform1 { get; set; } = new();
-        public Transform2DModel Transform2 { get; set; } = new();
-        public Transform2DModel Transform3 { get; set; } = new();
-    }
+    public GenericValueModel<ColorSpace> Space { get; set; } = new(ColorSpace.RGB);
+    public Transform2DModel Transform0 { get; set; } = new();
+    public Transform2DModel Transform1 { get; set; } = new();
+    public Transform2DModel Transform2 { get; set; } = new();
+    public Transform2DModel Transform3 { get; set; } = new();
 }

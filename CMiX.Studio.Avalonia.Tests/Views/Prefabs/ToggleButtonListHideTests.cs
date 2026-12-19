@@ -15,69 +15,68 @@ using CMiX.UI.Panels;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 
-namespace CMiX.Studio.Avalonia.Tests.Views.Prefabs
+namespace CMiX.Studio.Avalonia.Tests.Views.Prefabs;
+
+// The hide toggle of a list sets Manager.Hidden and shows it. In a section header, a click on it does not fold the section.
+public class ToggleButtonListHideTests : IDisposable
 {
-    // The hide toggle of a list sets Manager.Hidden and shows it. In a section header, a click on it does not fold the section.
-    public class ToggleButtonListHideTests : IDisposable
+    private readonly TestWindows windows = new();
+
+    public void Dispose() => windows.Dispose();
+
+    private static Entity CreateEntity() =>
+        (Entity)TestServiceProviderFactory.Create().GetRequiredService<ControlFactory>().Create(typeof(Entity));
+
+    private Window Show(Control content)
     {
-        private readonly TestWindows windows = new();
+        var window = windows.Add(new Window { Content = content, Width = 400, Height = 300 });
+        window.Show();
+        Dispatcher.UIThread.RunJobs();
+        return window;
+    }
 
-        public void Dispose() => windows.Dispose();
+    private static ToggleButton ToggleOf(ToggleButtonListHide hide) =>
+        hide.GetVisualDescendants().OfType<ToggleButton>().Single(toggle => toggle.Name == "groupHideToggle");
 
-        private static Entity CreateEntity() =>
-            (Entity)TestServiceProviderFactory.Create().GetRequiredService<ControlFactory>().Create(typeof(Entity));
+    [AvaloniaFact]
+    public void Click_TheToggle_SetsHiddenOnTheListAndBack()
+    {
+        var entity = CreateEntity();
+        var hide = new ToggleButtonListHide { Manager = entity.ModifierManager };
+        var window = Show(new StackPanel { Children = { hide } });
 
-        private Window Show(Control content)
-        {
-            var window = windows.Add(new Window { Content = content, Width = 400, Height = 300 });
-            window.Show();
-            Dispatcher.UIThread.RunJobs();
-            return window;
-        }
+        window.Click(ToggleOf(hide));
+        var after = entity.ModifierManager.Hidden.Value;
+        window.Click(ToggleOf(hide));
 
-        private static ToggleButton ToggleOf(ToggleButtonListHide hide) =>
-            hide.GetVisualDescendants().OfType<ToggleButton>().Single(toggle => toggle.Name == "groupHideToggle");
+        Assert.True(after);
+        Assert.False(entity.ModifierManager.Hidden.Value);
+    }
 
-        [AvaloniaFact]
-        public void Click_TheToggle_SetsHiddenOnTheListAndBack()
-        {
-            var entity = CreateEntity();
-            var hide = new ToggleButtonListHide { Manager = entity.ModifierManager };
-            var window = Show(new StackPanel { Children = { hide } });
+    [AvaloniaFact]
+    public void Hidden_SetOnTheList_ChecksTheToggle()
+    {
+        var entity = CreateEntity();
+        var hide = new ToggleButtonListHide { Manager = entity.ModifierManager };
+        Show(new StackPanel { Children = { hide } });
 
-            window.Click(ToggleOf(hide));
-            var after = entity.ModifierManager.Hidden.Value;
-            window.Click(ToggleOf(hide));
+        entity.ModifierManager.Hidden.Value = true;
+        Dispatcher.UIThread.RunJobs();
 
-            Assert.True(after);
-            Assert.False(entity.ModifierManager.Hidden.Value);
-        }
+        Assert.True(ToggleOf(hide).IsChecked);
+    }
 
-        [AvaloniaFact]
-        public void Hidden_SetOnTheList_ChecksTheToggle()
-        {
-            var entity = CreateEntity();
-            var hide = new ToggleButtonListHide { Manager = entity.ModifierManager };
-            Show(new StackPanel { Children = { hide } });
+    [AvaloniaFact]
+    public void Click_TheToggleInASectionHeader_HidesTheListAndKeepsTheSectionOpen()
+    {
+        var entity = CreateEntity();
+        var hide = new ToggleButtonListHide { Manager = entity.ModifierManager };
+        var section = new ExpanderIndented { Header = "Modifiers", Toggles = hide, Content = new Border { Height = 80 } };
+        var window = Show(new StackPanel { Children = { section } });
 
-            entity.ModifierManager.Hidden.Value = true;
-            Dispatcher.UIThread.RunJobs();
+        window.Click(ToggleOf(hide));
 
-            Assert.True(ToggleOf(hide).IsChecked);
-        }
-
-        [AvaloniaFact]
-        public void Click_TheToggleInASectionHeader_HidesTheListAndKeepsTheSectionOpen()
-        {
-            var entity = CreateEntity();
-            var hide = new ToggleButtonListHide { Manager = entity.ModifierManager };
-            var section = new ExpanderIndented { Header = "Modifiers", Toggles = hide, Content = new Border { Height = 80 } };
-            var window = Show(new StackPanel { Children = { section } });
-
-            window.Click(ToggleOf(hide));
-
-            Assert.True(entity.ModifierManager.Hidden.Value);
-            Assert.True(section.IsExpanded);
-        }
+        Assert.True(entity.ModifierManager.Hidden.Value);
+        Assert.True(section.IsExpanded);
     }
 }

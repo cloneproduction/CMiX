@@ -3,19 +3,18 @@
 
 using System.Collections.Generic;
 
-namespace CMiX.Studio.Avalonia.Settings.Shortcuts
+namespace CMiX.Studio.Avalonia.Settings.Shortcuts;
+
+// The entries of one scope, for example "Tree".
+public sealed class ShortcutScope
 {
-    // The entries of one scope, for example "Tree".
-    public sealed class ShortcutScope
+    public ShortcutScope(string name, IReadOnlyList<ShortcutEntry> entries)
     {
-        public ShortcutScope(string name, IReadOnlyList<ShortcutEntry> entries)
-        {
-            Name = name;
-            Entries = entries;
-        }
-
-        public string Name { get; }
-
-        public IReadOnlyList<ShortcutEntry> Entries { get; }
+        Name = name;
+        Entries = entries;
     }
+
+    public string Name { get; }
+
+    public IReadOnlyList<ShortcutEntry> Entries { get; }
 }

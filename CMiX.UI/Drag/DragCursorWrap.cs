@@ -7,141 +7,140 @@ using Avalonia.Controls;
 using Avalonia.Input;
 using CMiX.UI.VisualTree;
 
-namespace CMiX.UI.Drag
+namespace CMiX.UI.Drag;
+
+// Moves the cursor to the opposite edge of the window at an edge, so one drag can go on without end. One instance for each drag.
+internal sealed class DragCursorWrap : IDisposable
 {
-    // Moves the cursor to the opposite edge of the window at an edge, so one drag can go on without end. One instance for each drag.
-    internal sealed class DragCursorWrap : IDisposable
+    // The cursor is moved when it is this close to an edge of its screen, in pixels.
+    private const int TriggerDistance = 1;
+
+    // And it is placed this far from the opposite edge, so it does not trigger again at once.
+    private const int WrapInset = 16;
+
+    // After the cursor was placed, the moves that were already queued still come from the old side. They are
+    // ignored until one comes from the new side. A fast mouse can be far from the new place at the first move,
+    // so a move counts as old when it is nearer to the old place than to the new one. This is the number of
+    // old moves to wait for before giving up.
+    private const int MovesToWait = 8;
+
+    private readonly Visual visual;
+    private readonly InputElement captured;
+    private global::Avalonia.Vector shift;
+    private global::Avalonia.Vector pendingJump;
+    private PixelPoint? arrival;
+    private PixelPoint departure;
+    private int waited;
+    private PixelRect? region;
+    private Point last;
+
+    // The positions are in the units of the visual. The captured element holds the pointer and shows the cursor.
+    public DragCursorWrap(Visual visual, Point start, InputElement captured)
     {
-        // The cursor is moved when it is this close to an edge of its screen, in pixels.
-        private const int TriggerDistance = 1;
+        this.visual = visual;
+        this.captured = captured;
+        last = start;
+    }
 
-        // And it is placed this far from the opposite edge, so it does not trigger again at once.
-        private const int WrapInset = 16;
+    public void HideCursor()
+    {
+        captured.Cursor = new Cursor(StandardCursorType.None);
+    }
 
-        // After the cursor was placed, the moves that were already queued still come from the old side. They are
-        // ignored until one comes from the new side. A fast mouse can be far from the new place at the first move,
-        // so a move counts as old when it is nearer to the old place than to the new one. This is the number of
-        // old moves to wait for before giving up.
-        private const int MovesToWait = 8;
+    // The cursor of the theme comes back. No theme of CMiX sets a cursor on the control itself.
+    public void Dispose() => captured.ClearValue(InputElement.CursorProperty);
 
-        private readonly Visual visual;
-        private readonly InputElement captured;
-        private global::Avalonia.Vector shift;
-        private global::Avalonia.Vector pendingJump;
-        private PixelPoint? arrival;
-        private PixelPoint departure;
-        private int waited;
-        private PixelRect? region;
-        private Point last;
+    // The position of the pointer in the units of the visual, as if the cursor had never been moved by a wrap.
+    public Point Position(PointerEventArgs e)
+    {
+        var raw = e.GetPosition(visual);
+        var screen = ScreenOf.Pointer(e, visual);
 
-        // The positions are in the units of the visual. The captured element holds the pointer and shows the cursor.
-        public DragCursorWrap(Visual visual, Point start, InputElement captured)
+        if (arrival is { } placedAt)
         {
-            this.visual = visual;
-            this.captured = captured;
-            last = start;
-        }
-
-        public void HideCursor()
-        {
-            captured.Cursor = new Cursor(StandardCursorType.None);
-        }
-
-        // The cursor of the theme comes back. No theme of CMiX sets a cursor on the control itself.
-        public void Dispose() => captured.ClearValue(InputElement.CursorProperty);
-
-        // The position of the pointer in the units of the visual, as if the cursor had never been moved by a wrap.
-        public Point Position(PointerEventArgs e)
-        {
-            var raw = e.GetPosition(visual);
-            var screen = ScreenOf.Pointer(e, visual);
-
-            if (arrival is { } placedAt)
+            if (DistanceSquared(screen, placedAt) < DistanceSquared(screen, departure))
             {
-                if (DistanceSquared(screen, placedAt) < DistanceSquared(screen, departure))
-                {
-                    shift += pendingJump;
-                    arrival = null;
-                }
-                else if (++waited > MovesToWait)
-                {
-                    // The cursor did not go where it was placed. Nothing changes and the drag goes on.
-                    arrival = null;
-                    pendingJump = default;
-                }
-                else
-                {
-                    return last;
-                }
+                shift += pendingJump;
+                arrival = null;
             }
-
-            last = raw - shift;
-
-            if (arrival is null && TryFindWrap(screen, out var destination))
+            else if (++waited > MovesToWait)
             {
-                var scale = TopLevel.GetTopLevel(visual)?.RenderScaling ?? 1;
-                pendingJump = new global::Avalonia.Vector((destination.X - screen.X) / scale, (destination.Y - screen.Y) / scale);
-                arrival = destination;
-                departure = screen;
-                waited = 0;
-                CursorWin32.PlaceCursorAt(new Point(destination.X, destination.Y));
+                // The cursor did not go where it was placed. Nothing changes and the drag goes on.
+                arrival = null;
+                pendingJump = default;
             }
-
-            return last;
-        }
-
-        private static double DistanceSquared(PixelPoint a, PixelPoint b)
-        {
-            double dx = a.X - b.X;
-            double dy = a.Y - b.Y;
-            return dx * dx + dy * dy;
-        }
-
-        // The part of the window on the screen of the point. The whole screen when the window is not known.
-        // The cursor stays over the window: a release over another window goes to that window, and the drag never ends.
-        private PixelRect? RegionAt(PixelPoint point)
-        {
-            if (CursorWin32.ScreenBoundsAt(visual, point) is not { } screenBounds)
-                return null;
-
-            if (CursorWin32.WindowBoundsAt(visual) is not { } window)
-                return screenBounds;
-
-            var visible = window.Intersect(screenBounds);
-            return visible.Width > 0 && visible.Height > 0 ? visible : screenBounds;
-        }
-
-        private bool TryFindWrap(PixelPoint screen, out PixelPoint destination)
-        {
-            destination = screen;
-
-            // Taken at the first move. A fast move can land on a neighbour screen, and the cursor is hidden there.
-            region ??= RegionAt(screen);
-            if (region is not { } bounds)
-                return false;
-
-            var x = screen.X;
-            var y = screen.Y;
-
-            // A side too short for the inset would place the cursor on the trigger of the other edge.
-            if (bounds.Width > 4 * WrapInset)
+            else
             {
-                if (x >= bounds.Right - 1 - TriggerDistance)
-                    x = bounds.X + WrapInset;
-                else if (x <= bounds.X + TriggerDistance)
-                    x = bounds.Right - 1 - WrapInset;
+                return last;
             }
-
-            if (bounds.Height > 4 * WrapInset)
-            {
-                if (y >= bounds.Bottom - 1 - TriggerDistance)
-                    y = bounds.Y + WrapInset;
-                else if (y <= bounds.Y + TriggerDistance)
-                    y = bounds.Bottom - 1 - WrapInset;
-            }
-
-            destination = new PixelPoint(x, y);
-            return destination != screen;
         }
+
+        last = raw - shift;
+
+        if (arrival is null && TryFindWrap(screen, out var destination))
+        {
+            var scale = TopLevel.GetTopLevel(visual)?.RenderScaling ?? 1;
+            pendingJump = new global::Avalonia.Vector((destination.X - screen.X) / scale, (destination.Y - screen.Y) / scale);
+            arrival = destination;
+            departure = screen;
+            waited = 0;
+            CursorWin32.PlaceCursorAt(new Point(destination.X, destination.Y));
+        }
+
+        return last;
+    }
+
+    private static double DistanceSquared(PixelPoint a, PixelPoint b)
+    {
+        double dx = a.X - b.X;
+        double dy = a.Y - b.Y;
+        return dx * dx + dy * dy;
+    }
+
+    // The part of the window on the screen of the point. The whole screen when the window is not known.
+    // The cursor stays over the window: a release over another window goes to that window, and the drag never ends.
+    private PixelRect? RegionAt(PixelPoint point)
+    {
+        if (CursorWin32.ScreenBoundsAt(visual, point) is not { } screenBounds)
+            return null;
+
+        if (CursorWin32.WindowBoundsAt(visual) is not { } window)
+            return screenBounds;
+
+        var visible = window.Intersect(screenBounds);
+        return visible.Width > 0 && visible.Height > 0 ? visible : screenBounds;
+    }
+
+    private bool TryFindWrap(PixelPoint screen, out PixelPoint destination)
+    {
+        destination = screen;
+
+        // Taken at the first move. A fast move can land on a neighbour screen, and the cursor is hidden there.
+        region ??= RegionAt(screen);
+        if (region is not { } bounds)
+            return false;
+
+        var x = screen.X;
+        var y = screen.Y;
+
+        // A side too short for the inset would place the cursor on the trigger of the other edge.
+        if (bounds.Width > 4 * WrapInset)
+        {
+            if (x >= bounds.Right - 1 - TriggerDistance)
+                x = bounds.X + WrapInset;
+            else if (x <= bounds.X + TriggerDistance)
+                x = bounds.Right - 1 - WrapInset;
+        }
+
+        if (bounds.Height > 4 * WrapInset)
+        {
+            if (y >= bounds.Bottom - 1 - TriggerDistance)
+                y = bounds.Y + WrapInset;
+            else if (y <= bounds.Y + TriggerDistance)
+                y = bounds.Bottom - 1 - WrapInset;
+        }
+
+        destination = new PixelPoint(x, y);
+        return destination != screen;
     }
 }

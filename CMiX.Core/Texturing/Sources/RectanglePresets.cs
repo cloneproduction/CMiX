@@ -3,14 +3,13 @@
 
 using CMiX.Core.Presets;
 
-namespace CMiX.Core.Texturing.Sources
+namespace CMiX.Core.Texturing.Sources;
+
+// The factory presets of Rectangle. The one preset has the name of the old node.
+public static class RectanglePresets
 {
-    // The factory presets of Rectangle. The one preset has the name of the old node.
-    public static class RectanglePresets
-    {
-        public static IReadOnlyList<Preset> All() =>
-        [
-            Preset.Named("Glow", new RectangleModel()),
-        ];
-    }
+    public static IReadOnlyList<Preset> All() =>
+    [
+        Preset.Named("Glow", new RectangleModel()),
+    ];
 }

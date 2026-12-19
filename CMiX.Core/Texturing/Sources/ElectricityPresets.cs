@@ -3,14 +3,13 @@
 
 using CMiX.Core.Presets;
 
-namespace CMiX.Core.Texturing.Sources
+namespace CMiX.Core.Texturing.Sources;
+
+// The factory presets of Electricity. The one preset has the name of the old node.
+public static class ElectricityPresets
 {
-    // The factory presets of Electricity. The one preset has the name of the old node.
-    public static class ElectricityPresets
-    {
-        public static IReadOnlyList<Preset> All() =>
-        [
-            Preset.Named("Addon", new ElectricityModel()),
-        ];
-    }
+    public static IReadOnlyList<Preset> All() =>
+    [
+        Preset.Named("Addon", new ElectricityModel()),
+    ];
 }

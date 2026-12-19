@@ -3,18 +3,17 @@
 
 using Avalonia;
 
-namespace CMiX.Studio.Avalonia.Views.Modulation
-{
-    public partial class DragValueIntegerModulatable : UserControlLimitedModulatable
-    {
-        static DragValueIntegerModulatable()
-        {
-            MinimumProperty.OverrideDefaultValue<DragValueIntegerModulatable>(1.0);
-        }
+namespace CMiX.Studio.Avalonia.Views.Modulation;
 
-        public DragValueIntegerModulatable()
-        {
-            InitializeComponent();
-        }
+public partial class DragValueIntegerModulatable : UserControlLimitedModulatable
+{
+    static DragValueIntegerModulatable()
+    {
+        MinimumProperty.OverrideDefaultValue<DragValueIntegerModulatable>(1.0);
+    }
+
+    public DragValueIntegerModulatable()
+    {
+        InitializeComponent();
     }
 }

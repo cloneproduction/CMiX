@@ -5,21 +5,20 @@ using CMiX.Core.BaseControls;
 using CMiX.Core.Compositing;
 using CMiX.Core.Factories;
 
-namespace CMiX.Core.Modulation.Modifiers
+namespace CMiX.Core.Modulation.Modifiers;
+
+[HiddenInMenu]
+[ModifierPanel(typeof(Layer))]
+public class RenderRandomEntityModifier : Modifier
 {
-    [HiddenInMenu]
-    [ModifierPanel(typeof(Layer))]
-    public class RenderRandomEntityModifier : Modifier
+    public RenderRandomEntityModifier(PartFactory parts) : base(parts)
     {
-        public RenderRandomEntityModifier(PartFactory parts) : base(parts)
-        {
-            EntityType = parts.Value<EntityType>();
-            Control = parts.Modulatable<float>().Labeled(nameof(Control));
-            Bindables = [Control];
-        }
-
-        public ModulatableValue<float> Control { get; }
-
-        public GenericValue<EntityType> EntityType { get; set; }
+        EntityType = parts.Value<EntityType>();
+        Control = parts.Modulatable<float>().Labeled(nameof(Control));
+        Bindables = [Control];
     }
+
+    public ModulatableValue<float> Control { get; }
+
+    public GenericValue<EntityType> EntityType { get; set; }
 }

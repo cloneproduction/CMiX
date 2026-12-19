@@ -11,67 +11,66 @@ using CMiX.Studio.Avalonia.Views.Prefabs;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 
-namespace CMiX.Studio.Avalonia.Tests.Views.Prefabs
+namespace CMiX.Studio.Avalonia.Tests.Views.Prefabs;
+
+// Drives the real SelectorPrefab in the real Displace view, picking an item from its dropdown.
+public class SelectorPrefabSelectionTests : IDisposable
 {
-    // Drives the real SelectorPrefab in the real Displace view, picking an item from its dropdown.
-    public class SelectorPrefabSelectionTests : IDisposable
+    private readonly TestWindows windows = new();
+
+    public void Dispose() => windows.Dispose();
+
+    private (ComboBox ComboBox, PrefabManager Selector) ShowDisplaceSelectorPrefab()
     {
-        private readonly TestWindows windows = new();
+        var provider = TestServiceProviderFactory.Create();
+        var displace = (Displace)provider.GetRequiredService<ControlFactory>().Create(typeof(Displace));
 
-        public void Dispose() => windows.Dispose();
+        var view = new CMiX.Studio.Avalonia.Views.Displace { DataContext = displace };
+        var window = windows.Add(new Window { Content = view, Width = 500, Height = 600 });
+        window.Show();
+        Dispatcher.UIThread.RunJobs();
 
-        private (ComboBox ComboBox, PrefabManager Selector) ShowDisplaceSelectorPrefab()
-        {
-            var provider = TestServiceProviderFactory.Create();
-            var displace = (Displace)provider.GetRequiredService<ControlFactory>().Create(typeof(Displace));
+        var outliner = view.GetVisualDescendants().OfType<SelectorPrefab>().Single();
+        var comboBox = outliner.GetVisualDescendants().OfType<ComboBox>().First();
+        return (comboBox, displace.TextureSelector);
+    }
 
-            var view = new CMiX.Studio.Avalonia.Views.Displace { DataContext = displace };
-            var window = windows.Add(new Window { Content = view, Width = 500, Height = 600 });
-            window.Show();
-            Dispatcher.UIThread.RunJobs();
+    // Create an item, clear the selection, create a second item, then pick the first from the dropdown.
+    [AvaloniaFact]
+    public void Pick_AClearedItemFromTheDropdown_SelectsItAgain()
+    {
+        var (comboBox, selector) = ShowDisplaceSelectorPrefab();
 
-            var outliner = view.GetVisualDescendants().OfType<SelectorPrefab>().Single();
-            var comboBox = outliner.GetVisualDescendants().OfType<ComboBox>().First();
-            return (comboBox, displace.TextureSelector);
-        }
+        selector.AddItemCommand.Execute(typeof(BubbleNoise));
+        var bubbleNoise = selector.SelectedItem;
+        selector.ClearSelectionCommand.Execute(null);
+        selector.AddItemCommand.Execute(typeof(CheckerBoard));
+        TestServiceProviderFactory.Pump();
 
-        // Create an item, clear the selection, create a second item, then pick the first from the dropdown.
-        [AvaloniaFact]
-        public void Pick_AClearedItemFromTheDropdown_SelectsItAgain()
-        {
-            var (comboBox, selector) = ShowDisplaceSelectorPrefab();
+        Assert.IsType<BubbleNoise>(bubbleNoise);
+        Assert.IsType<CheckerBoard>(selector.SelectedItem);
 
-            selector.AddItemCommand.Execute(typeof(BubbleNoise));
-            var bubbleNoise = selector.SelectedItem;
-            selector.ClearSelectionCommand.Execute(null);
-            selector.AddItemCommand.Execute(typeof(CheckerBoard));
-            TestServiceProviderFactory.Pump();
+        comboBox.SelectedItem = bubbleNoise;
+        TestServiceProviderFactory.Pump();
 
-            Assert.IsType<BubbleNoise>(bubbleNoise);
-            Assert.IsType<CheckerBoard>(selector.SelectedItem);
+        Assert.Same(bubbleNoise, selector.SelectedItem);
+        Assert.Same(bubbleNoise, comboBox.SelectedItem);
+    }
 
-            comboBox.SelectedItem = bubbleNoise;
-            TestServiceProviderFactory.Pump();
+    // Two selections before the posts run must not make stale posts flip the selection forever.
+    [AvaloniaFact]
+    public void Pick_AnItemAfterTwoQuickAdds_SelectsItWithoutLooping()
+    {
+        var (comboBox, selector) = ShowDisplaceSelectorPrefab();
 
-            Assert.Same(bubbleNoise, selector.SelectedItem);
-            Assert.Same(bubbleNoise, comboBox.SelectedItem);
-        }
+        selector.AddItemCommand.Execute(typeof(BubbleNoise));
+        var bubbleNoise = selector.SelectedItem;
+        selector.AddItemCommand.Execute(typeof(CheckerBoard));
+        TestServiceProviderFactory.Pump();
 
-        // Two selections before the posts run must not make stale posts flip the selection forever.
-        [AvaloniaFact]
-        public void Pick_AnItemAfterTwoQuickAdds_SelectsItWithoutLooping()
-        {
-            var (comboBox, selector) = ShowDisplaceSelectorPrefab();
+        comboBox.SelectedItem = bubbleNoise;
+        TestServiceProviderFactory.Pump();
 
-            selector.AddItemCommand.Execute(typeof(BubbleNoise));
-            var bubbleNoise = selector.SelectedItem;
-            selector.AddItemCommand.Execute(typeof(CheckerBoard));
-            TestServiceProviderFactory.Pump();
-
-            comboBox.SelectedItem = bubbleNoise;
-            TestServiceProviderFactory.Pump();
-
-            Assert.Same(bubbleNoise, selector.SelectedItem);
-        }
+        Assert.Same(bubbleNoise, selector.SelectedItem);
     }
 }

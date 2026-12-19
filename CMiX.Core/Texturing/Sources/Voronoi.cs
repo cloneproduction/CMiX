@@ -6,40 +6,39 @@ using CMiX.Core.Factories;
 using CMiX.Core.Modulation;
 using CMiX.Shaders;
 
-namespace CMiX.Core.Texturing.Sources
+namespace CMiX.Core.Texturing.Sources;
+
+[SourceCategory(SourceCategory.Noise)]
+public class Voronoi : TextureSourceShaderBase
 {
-    [SourceCategory(SourceCategory.Noise)]
-    public class Voronoi : TextureSourceShaderBase
+    public Voronoi(PartFactory parts) : base(parts)
     {
-        public Voronoi(PartFactory parts) : base(parts)
-        {
-            Time = parts.Modulatable<float>().Labeled(nameof(Time));
-            Seed = parts.Modulatable<float>().Labeled(nameof(Seed));
-            Jitter = parts.Modulatable<float>().Labeled(nameof(Jitter));
-            Metric = parts.Value<VoronoiMetric>().Labeled(nameof(Metric));
-            Kind = parts.Value<VoronoiOutput>().Labeled(nameof(Kind));
-            Inside = parts.Modulatable<float>().Labeled(nameof(Inside));
-            InsideFade = parts.Modulatable<float>().Labeled(nameof(InsideFade));
-            Contrast = parts.Modulatable<float>().Labeled(nameof(Contrast));
-            Bias = parts.Modulatable<float>().Labeled(nameof(Bias));
-            ColorA = parts.Value<string>().Labeled(nameof(ColorA));
-            ColorB = parts.Value<string>().Labeled(nameof(ColorB));
+        Time = parts.Modulatable<float>().Labeled(nameof(Time));
+        Seed = parts.Modulatable<float>().Labeled(nameof(Seed));
+        Jitter = parts.Modulatable<float>().Labeled(nameof(Jitter));
+        Metric = parts.Value<VoronoiMetric>().Labeled(nameof(Metric));
+        Kind = parts.Value<VoronoiOutput>().Labeled(nameof(Kind));
+        Inside = parts.Modulatable<float>().Labeled(nameof(Inside));
+        InsideFade = parts.Modulatable<float>().Labeled(nameof(InsideFade));
+        Contrast = parts.Modulatable<float>().Labeled(nameof(Contrast));
+        Bias = parts.Modulatable<float>().Labeled(nameof(Bias));
+        ColorA = parts.Value<string>().Labeled(nameof(ColorA));
+        ColorB = parts.Value<string>().Labeled(nameof(ColorB));
 
-            // The order of the shader pins.
-            Bindables = [Time, Seed, Jitter, Inside, InsideFade, Contrast, Bias];
-            Colors = [ColorA, ColorB];
-        }
-
-        public ModulatableValue<float> Time { get; }
-        public ModulatableValue<float> Seed { get; }
-        public ModulatableValue<float> Jitter { get; }
-        public GenericValue<VoronoiMetric> Metric { get; set; }
-        public GenericValue<VoronoiOutput> Kind { get; set; }
-        public ModulatableValue<float> Inside { get; }
-        public ModulatableValue<float> InsideFade { get; }
-        public ModulatableValue<float> Contrast { get; }
-        public ModulatableValue<float> Bias { get; }
-        public GenericValue<string> ColorA { get; set; }
-        public GenericValue<string> ColorB { get; set; }
+        // The order of the shader pins.
+        Bindables = [Time, Seed, Jitter, Inside, InsideFade, Contrast, Bias];
+        Colors = [ColorA, ColorB];
     }
+
+    public ModulatableValue<float> Time { get; }
+    public ModulatableValue<float> Seed { get; }
+    public ModulatableValue<float> Jitter { get; }
+    public GenericValue<VoronoiMetric> Metric { get; set; }
+    public GenericValue<VoronoiOutput> Kind { get; set; }
+    public ModulatableValue<float> Inside { get; }
+    public ModulatableValue<float> InsideFade { get; }
+    public ModulatableValue<float> Contrast { get; }
+    public ModulatableValue<float> Bias { get; }
+    public GenericValue<string> ColorA { get; set; }
+    public GenericValue<string> ColorB { get; set; }
 }

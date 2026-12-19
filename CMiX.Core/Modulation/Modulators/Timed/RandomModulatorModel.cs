@@ -5,11 +5,10 @@ using CMiX.Core.BaseControls;
 using CMiX.Core.Prefabs;
 using CMiX.Core.Tempo;
 
-namespace CMiX.Core.Modulation.Modulators
+namespace CMiX.Core.Modulation.Modulators;
+
+public record RandomModulatorModel : TimedModulatorModelBase
 {
-    public record RandomModulatorModel : TimedModulatorModelBase
-    {
-        public TimingModel Timing { get; set; } = new();
-        public GenericValueModel<int> Seed { get; set; } = new(0);
-    }
+    public TimingModel Timing { get; set; } = new();
+    public GenericValueModel<int> Seed { get; set; } = new(0);
 }

@@ -12,45 +12,44 @@ using CMiX.Core.Transformation;
 using CMiX.Shaders;
 using CommunityToolkit.Mvvm.ComponentModel;
 
-namespace CMiX.Core.Texturing.Filters
+namespace CMiX.Core.Texturing.Filters;
+
+public abstract partial class TextureFilterBase : TextureShaderBase, ITextureFilter
 {
-    public abstract partial class TextureFilterBase : TextureShaderBase, ITextureFilter
+    protected TextureFilterBase(PartFactory parts) : base(parts)
     {
-        protected TextureFilterBase(PartFactory parts) : base(parts)
-        {
-            Blend = parts.Make<Blend>();
-            SampleMode = parts.Value<SampleMode>();
-            SamplerState = parts.Make<SamplerState>();
-        }
-
-        public override void Dispose()
-        {
-            base.Dispose();
-            foreach (var selector in TextureSelectors)
-                selector.Dispose();
-        }
-
-        public override void FromModel(IControlModel model)
-        {
-            Modulators.AddOutsidePins([Blend.Opacity]);
-            base.FromModel(model);
-        }
-
-        public Blend Blend { get; set; }
-        public GenericValue<SampleMode> SampleMode { get; set; }
-        public SamplerState SamplerState { get; set; }
-
-        // The selectors that hold the textures this filter reads.
-        public virtual IEnumerable<PrefabManager> TextureSelectors => [];
-
-        // Every selector refuses a texture that would make this filter read itself.
-        protected void RefuseLoops()
-        {
-            foreach (var selector in TextureSelectors)
-                selector.CanAddExistingItem = control => control is not ITextureSource texture || !TextureLoopRules.WouldLoop(this, texture);
-        }
-
-        [ObservableProperty]
-        private bool blendIsExpanded;
+        Blend = parts.Make<Blend>();
+        SampleMode = parts.Value<SampleMode>();
+        SamplerState = parts.Make<SamplerState>();
     }
+
+    public override void Dispose()
+    {
+        base.Dispose();
+        foreach (var selector in TextureSelectors)
+            selector.Dispose();
+    }
+
+    public override void FromModel(IControlModel model)
+    {
+        Modulators.AddOutsidePins([Blend.Opacity]);
+        base.FromModel(model);
+    }
+
+    public Blend Blend { get; set; }
+    public GenericValue<SampleMode> SampleMode { get; set; }
+    public SamplerState SamplerState { get; set; }
+
+    // The selectors that hold the textures this filter reads.
+    public virtual IEnumerable<PrefabManager> TextureSelectors => [];
+
+    // Every selector refuses a texture that would make this filter read itself.
+    protected void RefuseLoops()
+    {
+        foreach (var selector in TextureSelectors)
+            selector.CanAddExistingItem = control => control is not ITextureSource texture || !TextureLoopRules.WouldLoop(this, texture);
+    }
+
+    [ObservableProperty]
+    private bool blendIsExpanded;
 }

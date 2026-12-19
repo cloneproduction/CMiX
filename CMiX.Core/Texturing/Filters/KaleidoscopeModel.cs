@@ -7,22 +7,21 @@ using CMiX.Core.Prefabs;
 using CMiX.Core.Prefabs.Managers;
 using CMiX.Core.Transformation;
 
-namespace CMiX.Core.Texturing.Filters
+namespace CMiX.Core.Texturing.Filters;
+
+public record KaleidoscopeModel : TextureFilterModel
 {
-    public record KaleidoscopeModel : TextureFilterModel
-    {
-        public PrefabManagerModel MapSelector { get; set; } = new();
-        public ModulatableVector4Model MapFactors { get; set; } = ModulatableVector4Model.Of(-3.0f, 0.0f, 0.0f, 0.0f);
-        public ModulatableVector2Model Center { get; set; } = ModulatableVector2Model.Of(0.0f, 0.0f);
-        public ModulatableValueModel<float> Amount { get; set; } = ModulatableValueModel<float>.Of(1.0f);
-        public ModulatableValueModel<float> Count { get; set; } = ModulatableValueModel<float>.Of(3.0f);
-        public ModulatableValueModel<float> Rotation { get; set; } = ModulatableValueModel<float>.Of(0.0f);
-        public ModulatableValueModel<float> Zoom { get; set; } = ModulatableValueModel<float>.Of(-1.5f);
-        public ModulatableValueModel<float> Iterations { get; set; } = ModulatableValueModel<float>.Of(5.0f);
-        public ModulatableValueModel<float> IterationZoom { get; set; } = ModulatableValueModel<float>.Of(0.0f);
-        public ModulatableValueModel<float> FoldRadius { get; set; } = ModulatableValueModel<float>.Of(0.889f);
-        public ModulatableValueModel<float> CellRotation { get; set; } = ModulatableValueModel<float>.Of(0.0f);
-        public ModulatableVector2Model CellOffset { get; set; } = ModulatableVector2Model.Of(-1.778f, 1.0f);
-        public ModulatableVector2Model CellScale { get; set; } = ModulatableVector2Model.Of(1.0f, 1.0f);
-    }
+    public PrefabManagerModel MapSelector { get; set; } = new();
+    public ModulatableVector4Model MapFactors { get; set; } = ModulatableVector4Model.Of(-3.0f, 0.0f, 0.0f, 0.0f);
+    public ModulatableVector2Model Center { get; set; } = ModulatableVector2Model.Of(0.0f, 0.0f);
+    public ModulatableValueModel<float> Amount { get; set; } = ModulatableValueModel<float>.Of(1.0f);
+    public ModulatableValueModel<float> Count { get; set; } = ModulatableValueModel<float>.Of(3.0f);
+    public ModulatableValueModel<float> Rotation { get; set; } = ModulatableValueModel<float>.Of(0.0f);
+    public ModulatableValueModel<float> Zoom { get; set; } = ModulatableValueModel<float>.Of(-1.5f);
+    public ModulatableValueModel<float> Iterations { get; set; } = ModulatableValueModel<float>.Of(5.0f);
+    public ModulatableValueModel<float> IterationZoom { get; set; } = ModulatableValueModel<float>.Of(0.0f);
+    public ModulatableValueModel<float> FoldRadius { get; set; } = ModulatableValueModel<float>.Of(0.889f);
+    public ModulatableValueModel<float> CellRotation { get; set; } = ModulatableValueModel<float>.Of(0.0f);
+    public ModulatableVector2Model CellOffset { get; set; } = ModulatableVector2Model.Of(-1.778f, 1.0f);
+    public ModulatableVector2Model CellScale { get; set; } = ModulatableVector2Model.Of(1.0f, 1.0f);
 }

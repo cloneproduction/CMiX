@@ -3,14 +3,13 @@
 
 using Avalonia.Controls;
 
-namespace CMiX.Studio.Avalonia.Views.Texturing.Sources
+namespace CMiX.Studio.Avalonia.Views.Texturing.Sources;
+
+// The field of a texture source: Time and Seed.
+public partial class EditorSourceField : UserControl
 {
-    // The field of a texture source: Time and Seed.
-    public partial class EditorSourceField : UserControl
+    public EditorSourceField()
     {
-        public EditorSourceField()
-        {
-            InitializeComponent();
-        }
+        InitializeComponent();
     }
 }

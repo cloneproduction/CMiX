@@ -3,7 +3,6 @@
 
 using CMiX.Core.Prefabs;
 
-namespace CMiX.Core.Entities
-{
-    public interface IModelEntity : IPrefab { }
-}
+namespace CMiX.Core.Entities;
+
+public interface IModelEntity : IPrefab { }

@@ -3,13 +3,12 @@
 
 using Avalonia.Controls;
 
-namespace CMiX.Studio.Avalonia.Views
+namespace CMiX.Studio.Avalonia.Views;
+
+public partial class MaskTexture : UserControl
 {
-    public partial class MaskTexture : UserControl
+    public MaskTexture()
     {
-        public MaskTexture()
-        {
-            InitializeComponent();
-        }
+        InitializeComponent();
     }
 }

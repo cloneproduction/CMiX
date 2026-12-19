@@ -1,23 +1,22 @@
 ﻿// SPDX-FileCopyrightText: 2017-2026 CloneProduction Shanghai Company Limited and CMiX contributors
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
-namespace CMiX.Core.BaseControls
+namespace CMiX.Core.BaseControls;
+
+public record FloatRangeModel : IControlModel
 {
-    public record FloatRangeModel : IControlModel
+    public FloatRangeModel()
     {
-        public FloatRangeModel()
-        {
-            Minimum = new GenericValueModel<float>(0f);
-            Maximum = new GenericValueModel<float>(0f);
-        }
-
-        public FloatRangeModel(float minimum, float maximum) : this()
-        {
-            Minimum = new GenericValueModel<float>(minimum);
-            Maximum = new GenericValueModel<float>(maximum);
-        }
-
-        public GenericValueModel<float> Minimum { get; set; }
-        public GenericValueModel<float> Maximum { get; set; }
+        Minimum = new GenericValueModel<float>(0f);
+        Maximum = new GenericValueModel<float>(0f);
     }
+
+    public FloatRangeModel(float minimum, float maximum) : this()
+    {
+        Minimum = new GenericValueModel<float>(minimum);
+        Maximum = new GenericValueModel<float>(maximum);
+    }
+
+    public GenericValueModel<float> Minimum { get; set; }
+    public GenericValueModel<float> Maximum { get; set; }
 }

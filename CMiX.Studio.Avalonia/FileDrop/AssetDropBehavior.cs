@@ -12,56 +12,55 @@ using CMiX.Studio.Avalonia.Views.Dialogs;
 using CMiX.Studio.Avalonia.Views.Windows;
 using CMiX.UI.FileDrop;
 
-namespace CMiX.Studio.Avalonia.FileDrop
+namespace CMiX.Studio.Avalonia.FileDrop;
+
+// Files and folders dropped on the control become assets of the AssetManager of its DataContext.
+// The walk of the folders runs off the UI thread. The assets are added on the UI thread.
+public class AssetDropBehavior : FileDropBehavior
 {
-    // Files and folders dropped on the control become assets of the AssetManager of its DataContext.
-    // The walk of the folders runs off the UI thread. The assets are added on the UI thread.
-    public class AssetDropBehavior : FileDropBehavior
+    static AssetDropBehavior()
     {
-        static AssetDropBehavior()
+        ModeProperty.OverrideDefaultValue<AssetDropBehavior>(FileDropMode.FilesAndFolders);
+        DragEffectsProperty.OverrideDefaultValue<AssetDropBehavior>(DragDropEffects.Copy | DragDropEffects.Move);
+    }
+
+    // The log of the window of the control. A control in a popup or in another window uses the log of the main window.
+    private NoticeLog? Notices
+    {
+        get
         {
-            ModeProperty.OverrideDefaultValue<AssetDropBehavior>(FileDropMode.FilesAndFolders);
-            DragEffectsProperty.OverrideDefaultValue<AssetDropBehavior>(DragDropEffects.Copy | DragDropEffects.Move);
+            var context = WindowContext.Of(AssociatedObject);
+            if (context is null && MainWindowOwner.Find() is { } mainWindow)
+                context = WindowContext.GetContext(mainWindow);
+
+            return context?.Notices;
         }
+    }
 
-        // The log of the window of the control. A control in a popup or in another window uses the log of the main window.
-        private NoticeLog? Notices
+    protected override void OnPathsDropped(IReadOnlyList<string> paths)
+    {
+        base.OnPathsDropped(paths);
+        _ = AddAssetsAsync(paths);
+    }
+
+    protected async Task AddAssetsAsync(IReadOnlyList<string> paths)
+    {
+        if (AssociatedObject?.DataContext is not Core.Assets.AssetManager assetManager)
+            return;
+
+        try
         {
-            get
-            {
-                var context = WindowContext.Of(AssociatedObject);
-                if (context is null && MainWindowOwner.Find() is { } mainWindow)
-                    context = WindowContext.GetContext(mainWindow);
+            var filePaths = await Task.Run(() => assetManager.CollectAssetFilePaths(paths));
 
-                return context?.Notices;
-            }
+            await Dispatcher.UIThread.InvokeAsync(() =>
+            {
+                foreach (var filePath in filePaths)
+                    assetManager.CreateAssetFromPath(filePath);
+            });
         }
-
-        protected override void OnPathsDropped(IReadOnlyList<string> paths)
+        catch (Exception ex)
         {
-            base.OnPathsDropped(paths);
-            _ = AddAssetsAsync(paths);
-        }
-
-        protected async Task AddAssetsAsync(IReadOnlyList<string> paths)
-        {
-            if (AssociatedObject?.DataContext is not Core.Assets.AssetManager assetManager)
-                return;
-
-            try
-            {
-                var filePaths = await Task.Run(() => assetManager.CollectAssetFilePaths(paths));
-
-                await Dispatcher.UIThread.InvokeAsync(() =>
-                {
-                    foreach (var filePath in filePaths)
-                        assetManager.CreateAssetFromPath(filePath);
-                });
-            }
-            catch (Exception ex)
-            {
-                Notices?.Error($"Add Assets: {ex.Message}");
-            }
+            Notices?.Error($"Add Assets: {ex.Message}");
         }
     }
 }

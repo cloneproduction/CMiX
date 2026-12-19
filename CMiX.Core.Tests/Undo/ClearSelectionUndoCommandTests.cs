@@ -6,51 +6,50 @@ using CMiX.Core.Undo;
 using Xunit;
 using FakeControl = CMiX.Core.Tests.Support.FakeItemList.FakeControl;
 
-namespace CMiX.Core.Tests.Undo
+namespace CMiX.Core.Tests.Undo;
+
+public class ClearSelectionUndoCommandTests
 {
-    public class ClearSelectionUndoCommandTests
+    [Fact]
+    public void Execute_WithASelection_SelectsNothing()
     {
-        [Fact]
-        public void Execute_WithASelection_SelectsNothing()
-        {
-            var a = new FakeControl();
-            var list = new FakeItemList { Items = { a }, SelectedItem = a };
+        var a = new FakeControl();
+        var list = new FakeItemList { Items = { a }, SelectedItem = a };
 
-            new ClearSelectionUndoCommand(list).Execute();
+        new ClearSelectionUndoCommand(list).Execute();
 
-            Assert.Null(list.SelectedItem);
-            Assert.Equal(new[] { "ClearSelection" }, list.Calls);
-        }
+        Assert.Null(list.SelectedItem);
+        Assert.Equal(new[] { "ClearSelection" }, list.Calls);
+    }
 
-        [Fact]
-        public void Undo_AfterExecute_SelectsThePreviousItem()
-        {
-            var a = new FakeControl();
-            var b = new FakeControl();
-            var list = new FakeItemList { Items = { a, b }, SelectedItem = b };
-            var command = new ClearSelectionUndoCommand(list);
-            command.Execute();
+    [Fact]
+    public void Undo_AfterExecute_SelectsThePreviousItem()
+    {
+        var a = new FakeControl();
+        var b = new FakeControl();
+        var list = new FakeItemList { Items = { a, b }, SelectedItem = b };
+        var command = new ClearSelectionUndoCommand(list);
+        command.Execute();
 
-            command.Undo();
+        command.Undo();
 
-            Assert.Same(b, list.SelectedItem);
-            Assert.Equal(new[] { "ClearSelection", "SelectAt 1" }, list.Calls);
-        }
+        Assert.Same(b, list.SelectedItem);
+        Assert.Equal(new[] { "ClearSelection", "SelectAt 1" }, list.Calls);
+    }
 
-        [Fact]
-        public void Execute_AfterUndo_ClearsTheSelectionAgain()
-        {
-            var a = new FakeControl();
-            var b = new FakeControl();
-            var list = new FakeItemList { Items = { a, b }, SelectedItem = b };
-            var command = new ClearSelectionUndoCommand(list);
-            command.Execute();
-            command.Undo();
+    [Fact]
+    public void Execute_AfterUndo_ClearsTheSelectionAgain()
+    {
+        var a = new FakeControl();
+        var b = new FakeControl();
+        var list = new FakeItemList { Items = { a, b }, SelectedItem = b };
+        var command = new ClearSelectionUndoCommand(list);
+        command.Execute();
+        command.Undo();
 
-            command.Execute();
+        command.Execute();
 
-            Assert.Null(list.SelectedItem);
-            Assert.Equal(new[] { "ClearSelection", "SelectAt 1", "ClearSelection" }, list.Calls);
-        }
+        Assert.Null(list.SelectedItem);
+        Assert.Equal(new[] { "ClearSelection", "SelectAt 1", "ClearSelection" }, list.Calls);
     }
 }

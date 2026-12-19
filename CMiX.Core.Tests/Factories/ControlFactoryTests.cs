@@ -9,53 +9,52 @@ using CMiX.Core.Texturing.Filters;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 
-namespace CMiX.Core.Tests.Factories
+namespace CMiX.Core.Tests.Factories;
+
+public class ControlFactoryTests
 {
-    public class ControlFactoryTests
+    [Fact]
+    public void Create_Mosaic_HasThePresetNameTiles()
     {
-        [Fact]
-        public void Create_Mosaic_HasThePresetNameTiles()
-        {
-            var factory = TestServiceProviderFactory.Create().GetRequiredService<ControlFactory>();
+        var factory = TestServiceProviderFactory.Create().GetRequiredService<ControlFactory>();
 
-            var mosaic = Assert.IsType<Mosaic>(factory.Create(typeof(Mosaic)));
+        var mosaic = Assert.IsType<Mosaic>(factory.Create(typeof(Mosaic)));
 
-            Assert.Equal("Tiles", mosaic.PresetName);
-        }
+        Assert.Equal("Tiles", mosaic.PresetName);
+    }
 
-        [Fact]
-        public void Create_Echo_HasThePresetNameDefault()
-        {
-            var factory = TestServiceProviderFactory.Create().GetRequiredService<ControlFactory>();
+    [Fact]
+    public void Create_Echo_HasThePresetNameDefault()
+    {
+        var factory = TestServiceProviderFactory.Create().GetRequiredService<ControlFactory>();
 
-            var echo = Assert.IsType<Echo>(factory.Create(typeof(Echo)));
+        var echo = Assert.IsType<Echo>(factory.Create(typeof(Echo)));
 
-            Assert.Equal("Default", echo.PresetName);
-        }
+        Assert.Equal("Default", echo.PresetName);
+    }
 
-        [Theory]
-        [MemberData(nameof(FactoryPresetsTests.ModelTypesOfEveryShader), MemberType = typeof(FactoryPresetsTests))]
-        public void Create_EveryTypeWithPresets_EqualsTheFirstPreset(Type modelType)
-        {
-            var provider = TestServiceProviderFactory.Create();
-            var factory = provider.GetRequiredService<ControlFactory>();
-            var presets = provider.GetRequiredService<FactoryPresets>();
-            var controlType = modelType.Assembly.GetType(modelType.FullName![..^"Model".Length])!;
+    [Theory]
+    [MemberData(nameof(FactoryPresetsTests.ModelTypesOfEveryShader), MemberType = typeof(FactoryPresetsTests))]
+    public void Create_EveryTypeWithPresets_EqualsTheFirstPreset(Type modelType)
+    {
+        var provider = TestServiceProviderFactory.Create();
+        var factory = provider.GetRequiredService<ControlFactory>();
+        var presets = provider.GetRequiredService<FactoryPresets>();
+        var controlType = modelType.Assembly.GetType(modelType.FullName![..^"Model".Length])!;
 
-            var control = factory.Create(controlType);
+        var control = factory.Create(controlType);
 
-            Assert.True(PresetComparer.AreSame(presets.For(modelType)[0].Model, control.ToModel()));
-        }
+        Assert.True(PresetComparer.AreSame(presets.For(modelType)[0].Model, control.ToModel()));
+    }
 
-        [Theory]
-        [MemberData(nameof(ControlRoundTripTests.Types), MemberType = typeof(ControlRoundTripTests))]
-        public void Create_EveryType_LabelsEveryModulatableValue(Type type)
-        {
-            var control = TestServiceProviderFactory.Create().GetRequiredService<ControlFactory>().Create(type);
+    [Theory]
+    [MemberData(nameof(ControlRoundTripTests.Types), MemberType = typeof(ControlRoundTripTests))]
+    public void Create_EveryType_LabelsEveryModulatableValue(Type type)
+    {
+        var control = TestServiceProviderFactory.Create().GetRequiredService<ControlFactory>().Create(type);
 
-            var unlabeled = ValueWalker.CollectLabels(control).Where(entry => string.IsNullOrEmpty(entry.Value)).Select(entry => entry.Key);
+        var unlabeled = ValueWalker.CollectLabels(control).Where(entry => string.IsNullOrEmpty(entry.Value)).Select(entry => entry.Key);
 
-            Assert.Empty(unlabeled);
-        }
+        Assert.Empty(unlabeled);
     }
 }

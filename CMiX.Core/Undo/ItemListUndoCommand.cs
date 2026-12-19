@@ -3,57 +3,56 @@
 
 using CMiX.Core.Prefabs.Managers;
 
-namespace CMiX.Core.Undo
+namespace CMiX.Core.Undo;
+
+// A step that changes a list. Undo and Redo restore the selection of the list exactly.
+public abstract class ItemListUndoCommand : IUndoCommand
 {
-    // A step that changes a list. Undo and Redo restore the selection of the list exactly.
-    public abstract class ItemListUndoCommand : IUndoCommand
+    private IControl _selectedBefore;
+    private IControl _selectedAfter;
+    private bool _executedOnce;
+
+    protected ItemListUndoCommand(IItemList list) => List = list;
+
+    protected IItemList List { get; }
+
+    public void Execute()
     {
-        private IControl _selectedBefore;
-        private IControl _selectedAfter;
-        private bool _executedOnce;
-
-        protected ItemListUndoCommand(IItemList list) => List = list;
-
-        protected IItemList List { get; }
-
-        public void Execute()
+        if (_executedOnce)
         {
-            if (_executedOnce)
-            {
-                Change();
-                RestoreSelection(_selectedAfter);
-                return;
-            }
-
-            _selectedBefore = List.SelectedItem;
             Change();
-            _selectedAfter = List.SelectedItem;
-            _executedOnce = true;
+            RestoreSelection(_selectedAfter);
+            return;
         }
 
-        public void Undo()
-        {
-            if (!_executedOnce)
-                throw new InvalidOperationException("Execute the step before an undo.");
-            ChangeBack();
-            RestoreSelection(_selectedBefore);
-        }
+        _selectedBefore = List.SelectedItem;
+        Change();
+        _selectedAfter = List.SelectedItem;
+        _executedOnce = true;
+    }
 
-        // The list change of the step.
-        protected abstract void Change();
+    public void Undo()
+    {
+        if (!_executedOnce)
+            throw new InvalidOperationException("Execute the step before an undo.");
+        ChangeBack();
+        RestoreSelection(_selectedBefore);
+    }
 
-        // The inverse list change. A step that changes only the selection has none: the base restores it.
-        protected virtual void ChangeBack() { }
+    // The list change of the step.
+    protected abstract void Change();
 
-        // Selects the item, or nothing, only when the list does not show it already.
-        private void RestoreSelection(IControl item)
-        {
-            if (ReferenceEquals(List.SelectedItem, item))
-                return;
-            if (item is null) { List.ClearSelection(); return; }
-            var index = List.IndexOf(item);
-            if (index >= 0)
-                List.SelectAt(index);
-        }
+    // The inverse list change. A step that changes only the selection has none: the base restores it.
+    protected virtual void ChangeBack() { }
+
+    // Selects the item, or nothing, only when the list does not show it already.
+    private void RestoreSelection(IControl item)
+    {
+        if (ReferenceEquals(List.SelectedItem, item))
+            return;
+        if (item is null) { List.ClearSelection(); return; }
+        var index = List.IndexOf(item);
+        if (index >= 0)
+            List.SelectAt(index);
     }
 }

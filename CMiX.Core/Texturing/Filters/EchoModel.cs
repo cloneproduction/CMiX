@@ -8,10 +8,9 @@ using CMiX.Core.Prefabs.Managers;
 using CMiX.Core.Transformation;
 using CMiX.Shaders;
 
-namespace CMiX.Core.Texturing.Filters
+namespace CMiX.Core.Texturing.Filters;
+
+public record EchoModel : TextureFilterModel
 {
-    public record EchoModel : TextureFilterModel
-    {
-        public ModulatableValueModel<float> Factor { get; set; } = ModulatableValueModel<float>.Of(0.9f);
-    }
+    public ModulatableValueModel<float> Factor { get; set; } = ModulatableValueModel<float>.Of(0.9f);
 }

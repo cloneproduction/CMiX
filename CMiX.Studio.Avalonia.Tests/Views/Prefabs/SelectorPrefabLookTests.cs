@@ -14,168 +14,167 @@ using CMiX.UI.Positioning;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 
-namespace CMiX.Studio.Avalonia.Tests.Views.Prefabs
+namespace CMiX.Studio.Avalonia.Tests.Views.Prefabs;
+
+public class SelectorPrefabLookTests : IDisposable
 {
-    public class SelectorPrefabLookTests : IDisposable
+    private readonly TestWindows windows = new();
+
+    public void Dispose() => windows.Dispose();
+
+    [AvaloniaFact]
+    public void Show_TheClearButton_IsRoundedOnTheRightOnly()
     {
-        private readonly TestWindows windows = new();
+        var outliner = new SelectorPrefab();
+        windows.Add(new Window { Content = outliner, Width = 400, Height = 100 }).Show();
+        Dispatcher.UIThread.RunJobs();
 
-        public void Dispose() => windows.Dispose();
+        var clear = outliner.GetVisualDescendants().OfType<Button>().Single(button => button.Name == "deleteItemButton");
 
-        [AvaloniaFact]
-        public void Show_TheClearButton_IsRoundedOnTheRightOnly()
-        {
-            var outliner = new SelectorPrefab();
-            windows.Add(new Window { Content = outliner, Width = 400, Height = 100 }).Show();
-            Dispatcher.UIThread.RunJobs();
+        Assert.Equal(ControlPosition.Right, PositionedControl.GetPosition(clear));
+    }
 
-            var clear = outliner.GetVisualDescendants().OfType<Button>().Single(button => button.Name == "deleteItemButton");
+    [AvaloniaFact]
+    public void Show_APrefabSelected_JoinsTheDropDownTheNameAndRemoveInOneStitchedRow()
+    {
+        var compositions = TestServiceProviderFactory.Create().GetRequiredService<PrefabManager>();
+        compositions.AddItem(typeof(Composition));
+        var outliner = new SelectorPrefab { DataContext = compositions, ItemsSource = compositions.ManagerData.Items };
+        windows.Add(new Window { Content = outliner, Width = 400, Height = 100 }).Show();
+        Dispatcher.UIThread.RunJobs();
 
-            Assert.Equal(ControlPosition.Right, PositionedControl.GetPosition(clear));
-        }
+        var row = outliner.GetVisualDescendants().OfType<DockPanelPositioned>().Single();
+        var comboBox = outliner.GetVisualDescendants().OfType<ComboBox>().Single(box => box.Name == "comboBox");
+        var clear = outliner.GetVisualDescendants().OfType<Button>().Single(button => button.Name == "deleteItemButton");
+        var name = row.Children.OfType<Panel>().Single();
 
-        [AvaloniaFact]
-        public void Show_APrefabSelected_JoinsTheDropDownTheNameAndRemoveInOneStitchedRow()
-        {
-            var compositions = TestServiceProviderFactory.Create().GetRequiredService<PrefabManager>();
-            compositions.AddItem(typeof(Composition));
-            var outliner = new SelectorPrefab { DataContext = compositions, ItemsSource = compositions.ManagerData.Items };
-            windows.Add(new Window { Content = outliner, Width = 400, Height = 100 }).Show();
-            Dispatcher.UIThread.RunJobs();
+        Assert.Same(row, comboBox.Parent);
+        Assert.Same(row, clear.Parent);
+        Assert.True(clear.IsVisible);
+        Assert.True(PositionedControl.GetStitched(clear));
+        Assert.Equal(ControlPosition.Left, PositionedControl.GetPosition(comboBox));
+        Assert.Equal(ControlPosition.Right, PositionedControl.GetPosition(clear));
+        Assert.Equal(-Line.Top, row.HorizontalSpacing);
+        Assert.Equal(comboBox.Bounds.Right - Line.Top, name.Bounds.Left);
+        Assert.Equal(name.Bounds.Right - Line.Top, clear.Bounds.Left);
+    }
 
-            var row = outliner.GetVisualDescendants().OfType<DockPanelPositioned>().Single();
-            var comboBox = outliner.GetVisualDescendants().OfType<ComboBox>().Single(box => box.Name == "comboBox");
-            var clear = outliner.GetVisualDescendants().OfType<Button>().Single(button => button.Name == "deleteItemButton");
-            var name = row.Children.OfType<Panel>().Single();
+    private static Thickness Line => (Thickness)Application.Current!.FindResource("OutlineThickness")!;
 
-            Assert.Same(row, comboBox.Parent);
-            Assert.Same(row, clear.Parent);
-            Assert.True(clear.IsVisible);
-            Assert.True(PositionedControl.GetStitched(clear));
-            Assert.Equal(ControlPosition.Left, PositionedControl.GetPosition(comboBox));
-            Assert.Equal(ControlPosition.Right, PositionedControl.GetPosition(clear));
-            Assert.Equal(-Line.Top, row.HorizontalSpacing);
-            Assert.Equal(comboBox.Bounds.Right - Line.Top, name.Bounds.Left);
-            Assert.Equal(name.Bounds.Right - Line.Top, clear.Bounds.Left);
-        }
+    [AvaloniaFact]
+    public void Open_TheList_JoinsItUnderTheRowAtItsLeftEdgeAndAtLeastTheDropDownWidth()
+    {
+        var compositions = CompositionsWithOne();
+        var outliner = new SelectorPrefab { DataContext = compositions, ItemsSource = compositions.ManagerData.Items, Margin = new Thickness(100, 100, 0, 0) };
+        windows.Add(new Window { Content = outliner, Width = 600, Height = 600 }).Show();
+        Dispatcher.UIThread.RunJobs();
+        var comboBox = outliner.GetVisualDescendants().OfType<ComboBox>().Single(box => box.Name == "comboBox");
 
-        private static Thickness Line => (Thickness)Application.Current!.FindResource("OutlineThickness")!;
+        comboBox.IsDropDownOpen = true;
+        Dispatcher.UIThread.RunJobs();
 
-        [AvaloniaFact]
-        public void Open_TheList_JoinsItUnderTheRowAtItsLeftEdgeAndAtLeastTheDropDownWidth()
-        {
-            var compositions = CompositionsWithOne();
-            var outliner = new SelectorPrefab { DataContext = compositions, ItemsSource = compositions.ManagerData.Items, Margin = new Thickness(100, 100, 0, 0) };
-            windows.Add(new Window { Content = outliner, Width = 600, Height = 600 }).Show();
-            Dispatcher.UIThread.RunJobs();
-            var comboBox = outliner.GetVisualDescendants().OfType<ComboBox>().Single(box => box.Name == "comboBox");
+        var popup = comboBox.GetVisualDescendants().OfType<Popup>().Single();
+        var card = popup.Child!.GetVisualDescendants().OfType<Border>().First(border => border.Name == "PART_Surface");
+        var box = comboBox.PointToScreen(default);
+        var at = card.PointToScreen(default);
+        Assert.Equal(box.X, at.X);
+        Assert.Equal(box.Y + comboBox.Bounds.Height + (double)Application.Current!.FindResource("SpacingStitched")!, at.Y);
+        Assert.True(card.Bounds.Width >= (double)Application.Current!.FindResource("ComboBoxDropDownWidth")!, $"The list is {card.Bounds.Width} wide.");
+    }
 
-            comboBox.IsDropDownOpen = true;
-            Dispatcher.UIThread.RunJobs();
+    private static PrefabManager CompositionsWithOne()
+    {
+        var compositions = TestServiceProviderFactory.Create().GetRequiredService<PrefabManager>();
+        compositions.AddItem(typeof(Composition));
+        return compositions;
+    }
 
-            var popup = comboBox.GetVisualDescendants().OfType<Popup>().Single();
-            var card = popup.Child!.GetVisualDescendants().OfType<Border>().First(border => border.Name == "PART_Surface");
-            var box = comboBox.PointToScreen(default);
-            var at = card.PointToScreen(default);
-            Assert.Equal(box.X, at.X);
-            Assert.Equal(box.Y + comboBox.Bounds.Height + (double)Application.Current!.FindResource("SpacingStitched")!, at.Y);
-            Assert.True(card.Bounds.Width >= (double)Application.Current!.FindResource("ComboBoxDropDownWidth")!, $"The list is {card.Bounds.Width} wide.");
-        }
+    private SelectorPrefab ShowSelector(PrefabManager compositions, Control addContent)
+    {
+        var outliner = new SelectorPrefab { DataContext = compositions, ItemsSource = compositions.ManagerData.Items, AddContent = addContent };
+        windows.Add(new Window { Content = outliner, Width = 400, Height = 100 }).Show();
+        Dispatcher.UIThread.RunJobs();
+        return outliner;
+    }
 
-        private static PrefabManager CompositionsWithOne()
-        {
-            var compositions = TestServiceProviderFactory.Create().GetRequiredService<PrefabManager>();
-            compositions.AddItem(typeof(Composition));
-            return compositions;
-        }
+    [AvaloniaFact]
+    public void Show_NothingSelected_GivesTheAddContentTheRightEndOfTheRow()
+    {
+        var add = new Button { Content = "New Control Texture" };
+        var compositions = CompositionsWithOne();
+        compositions.ClearSelection();
+        var outliner = ShowSelector(compositions, add);
 
-        private SelectorPrefab ShowSelector(PrefabManager compositions, Control addContent)
-        {
-            var outliner = new SelectorPrefab { DataContext = compositions, ItemsSource = compositions.ManagerData.Items, AddContent = addContent };
-            windows.Add(new Window { Content = outliner, Width = 400, Height = 100 }).Show();
-            Dispatcher.UIThread.RunJobs();
-            return outliner;
-        }
+        var comboBox = outliner.GetVisualDescendants().OfType<ComboBox>().Single(box => box.Name == "comboBox");
+        var border = add.GetVisualDescendants().OfType<Border>().Single(part => part.Name == "border");
 
-        [AvaloniaFact]
-        public void Show_NothingSelected_GivesTheAddContentTheRightEndOfTheRow()
-        {
-            var add = new Button { Content = "New Control Texture" };
-            var compositions = CompositionsWithOne();
-            compositions.ClearSelection();
-            var outliner = ShowSelector(compositions, add);
+        Assert.Null(((PrefabManager)outliner.DataContext!).SelectedItem);
+        Assert.Equal(ControlPosition.Left, PositionedControl.GetPosition(comboBox));
+        Assert.Equal(ControlPosition.Right, PositionedControl.GetPosition(add));
+        Assert.Equal(Line, border.BorderThickness);
+    }
 
-            var comboBox = outliner.GetVisualDescendants().OfType<ComboBox>().Single(box => box.Name == "comboBox");
-            var border = add.GetVisualDescendants().OfType<Border>().Single(part => part.Name == "border");
+    private static BorderPositioned NameFrame(SelectorPrefab outliner)
+    {
+        var name = outliner.GetVisualDescendants().OfType<TextBoxEditable>().Single(box => box.Name == "nameBox");
+        return name.GetVisualDescendants().OfType<BorderPositioned>().Single(part => part.Name == "frame");
+    }
 
-            Assert.Null(((PrefabManager)outliner.DataContext!).SelectedItem);
-            Assert.Equal(ControlPosition.Left, PositionedControl.GetPosition(comboBox));
-            Assert.Equal(ControlPosition.Right, PositionedControl.GetPosition(add));
-            Assert.Equal(Line, border.BorderThickness);
-        }
+    private static Color ColorOf(IBrush? brush) => ((ISolidColorBrush)brush!).Color;
 
-        private static BorderPositioned NameFrame(SelectorPrefab outliner)
-        {
-            var name = outliner.GetVisualDescendants().OfType<TextBoxEditable>().Single(box => box.Name == "nameBox");
-            return name.GetVisualDescendants().OfType<BorderPositioned>().Single(part => part.Name == "frame");
-        }
+    private static Color Token(string key) => ((ISolidColorBrush)Application.Current!.FindResource(key)!).Color;
 
-        private static Color ColorOf(IBrush? brush) => ((ISolidColorBrush)brush!).Color;
+    [AvaloniaFact]
+    public void Show_APrefabSelected_TheNameBoxHasTheFrameOfAnInput()
+    {
+        var outliner = ShowSelector(CompositionsWithOne(), new Button { Content = "New Control Texture" });
 
-        private static Color Token(string key) => ((ISolidColorBrush)Application.Current!.FindResource(key)!).Color;
+        var name = outliner.GetVisualDescendants().OfType<TextBoxEditable>().Single(box => box.Name == "nameBox");
+        var frame = NameFrame(outliner);
 
-        [AvaloniaFact]
-        public void Show_APrefabSelected_TheNameBoxHasTheFrameOfAnInput()
-        {
-            var outliner = ShowSelector(CompositionsWithOne(), new Button { Content = "New Control Texture" });
+        Assert.True(name.IsVisible);
+        Assert.Same(Application.Current!.FindResource("BorderInput"), frame.Theme);
+        Assert.Equal(ControlPosition.None, PositionedControl.GetPosition(frame));
+        Assert.Equal(Line, frame.BorderThickness);
+        Assert.Equal(Token("SurfaceInputBrush"), ColorOf(frame.Background));
+        Assert.Equal(Token("OutlineInputBrush"), ColorOf(frame.BorderBrush));
+    }
 
-            var name = outliner.GetVisualDescendants().OfType<TextBoxEditable>().Single(box => box.Name == "nameBox");
-            var frame = NameFrame(outliner);
+    [AvaloniaFact]
+    public void Show_APrefabSelectedUnderThePointer_TheNameBoxHasTheHoverFillAndOutline()
+    {
+        var outliner = ShowSelector(CompositionsWithOne(), new Button { Content = "New Control Texture" });
+        var frame = NameFrame(outliner);
 
-            Assert.True(name.IsVisible);
-            Assert.Same(Application.Current!.FindResource("BorderInput"), frame.Theme);
-            Assert.Equal(ControlPosition.None, PositionedControl.GetPosition(frame));
-            Assert.Equal(Line, frame.BorderThickness);
-            Assert.Equal(Token("SurfaceInputBrush"), ColorOf(frame.Background));
-            Assert.Equal(Token("OutlineInputBrush"), ColorOf(frame.BorderBrush));
-        }
+        ((IPseudoClasses)frame.Classes).Set(":pointerover", true);
+        Dispatcher.UIThread.RunJobs();
 
-        [AvaloniaFact]
-        public void Show_APrefabSelectedUnderThePointer_TheNameBoxHasTheHoverFillAndOutline()
-        {
-            var outliner = ShowSelector(CompositionsWithOne(), new Button { Content = "New Control Texture" });
-            var frame = NameFrame(outliner);
+        Assert.Equal(Token("SurfaceInputHoverBrush"), ColorOf(frame.Background));
+        Assert.Equal(Token("OutlineInputHoverBrush"), ColorOf(frame.BorderBrush));
+    }
 
-            ((IPseudoClasses)frame.Classes).Set(":pointerover", true);
-            Dispatcher.UIThread.RunJobs();
+    [AvaloniaFact]
+    public void Edit_TheNameOfAPrefab_GivesTheNameBoxThePressedFill()
+    {
+        var outliner = ShowSelector(CompositionsWithOne(), new Button { Content = "New Control Texture" });
+        var name = outliner.GetVisualDescendants().OfType<TextBoxEditable>().Single(box => box.Name == "nameBox");
+        var frame = NameFrame(outliner);
 
-            Assert.Equal(Token("SurfaceInputHoverBrush"), ColorOf(frame.Background));
-            Assert.Equal(Token("OutlineInputHoverBrush"), ColorOf(frame.BorderBrush));
-        }
+        name.SetCurrentValue(TextBoxEditable.IsEditingProperty, true);
+        Dispatcher.UIThread.RunJobs();
 
-        [AvaloniaFact]
-        public void Edit_TheNameOfAPrefab_GivesTheNameBoxThePressedFill()
-        {
-            var outliner = ShowSelector(CompositionsWithOne(), new Button { Content = "New Control Texture" });
-            var name = outliner.GetVisualDescendants().OfType<TextBoxEditable>().Single(box => box.Name == "nameBox");
-            var frame = NameFrame(outliner);
+        Assert.Contains("pressed", frame.Classes);
+        Assert.Equal(Token("SurfaceInputPressedBrush"), ColorOf(frame.Background));
+    }
 
-            name.SetCurrentValue(TextBoxEditable.IsEditingProperty, true);
-            Dispatcher.UIThread.RunJobs();
+    [AvaloniaFact]
+    public void Show_APrefabSelected_TheNameHasTheForegroundColor()
+    {
+        var outliner = ShowSelector(CompositionsWithOne(), new Button { Content = "New Control Texture" });
 
-            Assert.Contains("pressed", frame.Classes);
-            Assert.Equal(Token("SurfaceInputPressedBrush"), ColorOf(frame.Background));
-        }
+        var name = outliner.GetVisualDescendants().OfType<TextBoxEditable>().Single(box => box.Name == "nameBox");
+        var text = name.GetVisualDescendants().OfType<TextBlockHighlighted>().Single(block => block.Name == "textDisplay");
 
-        [AvaloniaFact]
-        public void Show_APrefabSelected_TheNameHasTheForegroundColor()
-        {
-            var outliner = ShowSelector(CompositionsWithOne(), new Button { Content = "New Control Texture" });
-
-            var name = outliner.GetVisualDescendants().OfType<TextBoxEditable>().Single(box => box.Name == "nameBox");
-            var text = name.GetVisualDescendants().OfType<TextBlockHighlighted>().Single(block => block.Name == "textDisplay");
-
-            Assert.Same(Application.Current!.FindResource("ForegroundBrush"), text.Foreground);
-        }
+        Assert.Same(Application.Current!.FindResource("ForegroundBrush"), text.Foreground);
     }
 }

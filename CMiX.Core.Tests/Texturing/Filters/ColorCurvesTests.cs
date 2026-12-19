@@ -11,101 +11,100 @@ using CMiX.Core.Undo;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 
-namespace CMiX.Core.Tests.Texturing.Filters
+namespace CMiX.Core.Tests.Texturing.Filters;
+
+public class ColorCurvesTests
 {
-    public class ColorCurvesTests
+    private static readonly Curve Changed = Curve.Flat(0.5f);
+
+    private static ColorCurves Create(IServiceProvider provider) =>
+        (ColorCurves)provider.GetRequiredService<ControlFactory>().Create(typeof(ColorCurves));
+
+    [Fact]
+    public void SelectedCurve_OfANewFilter_IsMaster()
     {
-        private static readonly Curve Changed = Curve.Flat(0.5f);
+        var filter = Create(TestServiceProviderFactory.Create());
 
-        private static ColorCurves Create(IServiceProvider provider) =>
-            (ColorCurves)provider.GetRequiredService<ControlFactory>().Create(typeof(ColorCurves));
+        Assert.Equal(ColorCurvesChannel.Master, filter.Channel);
+        Assert.Same(filter.Master, filter.SelectedCurve);
+    }
 
-        [Fact]
-        public void SelectedCurve_OfANewFilter_IsMaster()
-        {
-            var filter = Create(TestServiceProviderFactory.Create());
+    [Theory]
+    [InlineData(ColorCurvesChannel.Master)]
+    [InlineData(ColorCurvesChannel.Red)]
+    [InlineData(ColorCurvesChannel.Green)]
+    [InlineData(ColorCurvesChannel.Blue)]
+    [InlineData(ColorCurvesChannel.Alpha)]
+    public void SelectedCurve_AfterAChangeOfChannel_IsTheCurveOfThatChannel(ColorCurvesChannel channel)
+    {
+        var filter = Create(TestServiceProviderFactory.Create());
 
-            Assert.Equal(ColorCurvesChannel.Master, filter.Channel);
-            Assert.Same(filter.Master, filter.SelectedCurve);
-        }
+        filter.Channel = channel;
 
-        [Theory]
-        [InlineData(ColorCurvesChannel.Master)]
-        [InlineData(ColorCurvesChannel.Red)]
-        [InlineData(ColorCurvesChannel.Green)]
-        [InlineData(ColorCurvesChannel.Blue)]
-        [InlineData(ColorCurvesChannel.Alpha)]
-        public void SelectedCurve_AfterAChangeOfChannel_IsTheCurveOfThatChannel(ColorCurvesChannel channel)
-        {
-            var filter = Create(TestServiceProviderFactory.Create());
+        Assert.Same(filter.CurveOf(channel), filter.SelectedCurve);
+        Assert.Equal(channel.ToString(), filter.SelectedCurve.Label);
+    }
 
-            filter.Channel = channel;
+    [Fact]
+    public void Channel_Change_NotifiesSelectedCurve()
+    {
+        var filter = Create(TestServiceProviderFactory.Create());
+        var changed = new List<string>();
+        ((INotifyPropertyChanged)filter).PropertyChanged += (_, e) => changed.Add(e.PropertyName);
 
-            Assert.Same(filter.CurveOf(channel), filter.SelectedCurve);
-            Assert.Equal(channel.ToString(), filter.SelectedCurve.Label);
-        }
+        filter.Channel = ColorCurvesChannel.Blue;
 
-        [Fact]
-        public void Channel_Change_NotifiesSelectedCurve()
-        {
-            var filter = Create(TestServiceProviderFactory.Create());
-            var changed = new List<string>();
-            ((INotifyPropertyChanged)filter).PropertyChanged += (_, e) => changed.Add(e.PropertyName);
+        Assert.Contains(nameof(ColorCurves.SelectedCurve), changed);
+    }
 
-            filter.Channel = ColorCurvesChannel.Blue;
+    [Fact]
+    public void Channel_Change_MakesNoUndoStepAndNoMessage()
+    {
+        var provider = TestServiceProviderFactory.Create();
+        var filter = Create(provider);
+        provider.GetRequiredService<ControlRegistry>().ActivateAll();
+        var undo = provider.GetRequiredService<UndoManager>();
+        undo.Clear();
+        var sender = new RecordingMessageSender();
+        provider.GetRequiredService<ControlMessenger>().Register(sender);
 
-            Assert.Contains(nameof(ColorCurves.SelectedCurve), changed);
-        }
+        filter.Channel = ColorCurvesChannel.Red;
 
-        [Fact]
-        public void Channel_Change_MakesNoUndoStepAndNoMessage()
-        {
-            var provider = TestServiceProviderFactory.Create();
-            var filter = Create(provider);
-            provider.GetRequiredService<ControlRegistry>().ActivateAll();
-            var undo = provider.GetRequiredService<UndoManager>();
-            undo.Clear();
-            var sender = new RecordingMessageSender();
-            provider.GetRequiredService<ControlMessenger>().Register(sender);
+        Assert.Equal(0, undo.StepCount);
+        Assert.Empty(sender.Outgoing);
+    }
 
-            filter.Channel = ColorCurvesChannel.Red;
+    [Fact]
+    public void ResetAllCommand_AfterAChangeOfEveryCurve_ResetsTheFiveInOneUndoStep()
+    {
+        var provider = TestServiceProviderFactory.Create();
+        var filter = Create(provider);
+        provider.GetRequiredService<ControlRegistry>().ActivateAll();
+        var curves = new[] { filter.Master, filter.Red, filter.Green, filter.Blue, filter.Alpha };
+        foreach (var curve in curves)
+            curve.Value = Changed;
+        var undo = provider.GetRequiredService<UndoManager>();
+        undo.Clear();
 
-            Assert.Equal(0, undo.StepCount);
-            Assert.Empty(sender.Outgoing);
-        }
+        filter.ResetAllCommand.Execute(null);
 
-        [Fact]
-        public void ResetAllCommand_AfterAChangeOfEveryCurve_ResetsTheFiveInOneUndoStep()
-        {
-            var provider = TestServiceProviderFactory.Create();
-            var filter = Create(provider);
-            provider.GetRequiredService<ControlRegistry>().ActivateAll();
-            var curves = new[] { filter.Master, filter.Red, filter.Green, filter.Blue, filter.Alpha };
-            foreach (var curve in curves)
-                curve.Value = Changed;
-            var undo = provider.GetRequiredService<UndoManager>();
-            undo.Clear();
+        Assert.Equal(1, undo.StepCount);
+        Assert.All(curves, curve => Assert.Equal(Curve.Identity(), curve.Value));
 
-            filter.ResetAllCommand.Execute(null);
+        undo.Undo();
 
-            Assert.Equal(1, undo.StepCount);
-            Assert.All(curves, curve => Assert.Equal(Curve.Identity(), curve.Value));
+        Assert.All(curves, curve => Assert.Equal(Changed, curve.Value));
+    }
 
-            undo.Undo();
+    [Fact]
+    public void ValueWalker_OfColorCurves_FindsEachCurveOnceAndNotSelectedCurve()
+    {
+        var filter = Create(TestServiceProviderFactory.Create());
 
-            Assert.All(curves, curve => Assert.Equal(Changed, curve.Value));
-        }
+        var paths = ValueWalker.Collect(filter).Keys.ToList();
 
-        [Fact]
-        public void ValueWalker_OfColorCurves_FindsEachCurveOnceAndNotSelectedCurve()
-        {
-            var filter = Create(TestServiceProviderFactory.Create());
-
-            var paths = ValueWalker.Collect(filter).Keys.ToList();
-
-            Assert.DoesNotContain(paths, path => path.Contains(nameof(ColorCurves.SelectedCurve)));
-            foreach (var name in new[] { "Master", "Red", "Green", "Blue", "Alpha" })
-                Assert.Single(paths, path => path == $"{nameof(ColorCurves)}.{name}");
-        }
+        Assert.DoesNotContain(paths, path => path.Contains(nameof(ColorCurves.SelectedCurve)));
+        foreach (var name in new[] { "Master", "Red", "Green", "Blue", "Alpha" })
+            Assert.Single(paths, path => path == $"{nameof(ColorCurves)}.{name}");
     }
 }

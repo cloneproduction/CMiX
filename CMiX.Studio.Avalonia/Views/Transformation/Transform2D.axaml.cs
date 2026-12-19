@@ -3,13 +3,12 @@
 
 using Avalonia.Controls;
 
-namespace CMiX.Studio.Avalonia.Views
+namespace CMiX.Studio.Avalonia.Views;
+
+public partial class Transform2D : UserControl
 {
-    public partial class Transform2D : UserControl
+    public Transform2D()
     {
-        public Transform2D()
-        {
-            InitializeComponent();
-        }
+        InitializeComponent();
     }
 }

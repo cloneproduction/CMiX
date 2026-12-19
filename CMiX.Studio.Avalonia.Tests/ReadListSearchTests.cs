@@ -8,30 +8,29 @@ using System.Text.RegularExpressions;
 using CMiX.Studio.Avalonia.Tests.Support;
 using Xunit;
 
-namespace CMiX.Studio.Avalonia.Tests
+namespace CMiX.Studio.Avalonia.Tests;
+
+// A list of the channel to read has many entries. The user finds an entry with the search field of the list.
+public class ReadListSearchTests
 {
-    // A list of the channel to read has many entries. The user finds an entry with the search field of the list.
-    public class ReadListSearchTests
+    private static readonly Regex ComboBoxCaptioned = new(@"<ui:ComboBoxCaptioned\b[^>]*>", RegexOptions.Compiled);
+
+    [Fact]
+    public void Scan_EveryReadList_IsSearchable()
     {
-        private static readonly Regex ComboBoxCaptioned = new(@"<ui:ComboBoxCaptioned\b[^>]*>", RegexOptions.Compiled);
+        var readLists = SourceTree.AxamlFiles()
+            .SelectMany(file => ComboBoxCaptioned.Matches(File.ReadAllText(file))
+                .Where(match => match.Value.Contains("{Views:EnumValues {x:Type Shaders:Read}}"))
+                .Select(match => (File: SourceTree.Relative(file), Tag: match.Value)))
+            .ToList();
+        var notSearchable = readLists
+            .Where(list => !list.Tag.Contains("IsSearchable=\"True\""))
+            .Select(list => list.File)
+            .ToList();
 
-        [Fact]
-        public void Scan_EveryReadList_IsSearchable()
-        {
-            var readLists = SourceTree.AxamlFiles()
-                .SelectMany(file => ComboBoxCaptioned.Matches(File.ReadAllText(file))
-                    .Where(match => match.Value.Contains("{Views:EnumValues {x:Type Shaders:Read}}"))
-                    .Select(match => (File: SourceTree.Relative(file), Tag: match.Value)))
-                .ToList();
-            var notSearchable = readLists
-                .Where(list => !list.Tag.Contains("IsSearchable=\"True\""))
-                .Select(list => list.File)
-                .ToList();
-
-            // Eleven filter views hold a Read list.
-            Assert.True(readLists.Count >= 11, $"The scan found only {readLists.Count} Read lists. The scan is broken.");
-            Assert.True(notSearchable.Count == 0,
-                "Set IsSearchable=\"True\" on the Read list:" + Environment.NewLine + string.Join(Environment.NewLine, notSearchable));
-        }
+        // Eleven filter views hold a Read list.
+        Assert.True(readLists.Count >= 11, $"The scan found only {readLists.Count} Read lists. The scan is broken.");
+        Assert.True(notSearchable.Count == 0,
+            "Set IsSearchable=\"True\" on the Read list:" + Environment.NewLine + string.Join(Environment.NewLine, notSearchable));
     }
 }

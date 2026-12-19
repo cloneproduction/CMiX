@@ -15,129 +15,128 @@ using CMiX.UI.Values;
 using CommunityToolkit.Mvvm.Input;
 using Xunit;
 
-namespace CMiX.UI.Tests.Controls.Choices
+namespace CMiX.UI.Tests.Controls.Choices;
+
+using Parts = CMiX.UI.Tests.Support.Parts;
+
+// ListBoxCaptioned shows its items as a row of joined buttons and has the menu of a value editor.
+public class ListBoxCaptionedTests
 {
-    using Parts = CMiX.UI.Tests.Support.Parts;
+    private enum Mode { Add, Multiply, Divide }
 
-    // ListBoxCaptioned shows its items as a row of joined buttons and has the menu of a value editor.
-    public class ListBoxCaptionedTests
+    private static readonly Mode[] Modes = [Mode.Add, Mode.Multiply, Mode.Divide];
+
+    private static ListBoxCaptioned Show(out Window window, object? selected = null)
     {
-        private enum Mode { Add, Multiply, Divide }
+        var editor = new ListBoxCaptioned { Caption = "Mode", ItemsSource = Modes, SelectedItem = selected, ResetCommand = new RelayCommand(() => { }), Width = 300 };
+        window = TestWindow.Show(editor, 400, 100);
+        return editor;
+    }
 
-        private static readonly Mode[] Modes = [Mode.Add, Mode.Multiply, Mode.Divide];
+    private static ListBox Inner(ListBoxCaptioned editor) => editor.GetVisualDescendants().OfType<ListBox>().Single();
 
-        private static ListBoxCaptioned Show(out Window window, object? selected = null)
-        {
-            var editor = new ListBoxCaptioned { Caption = "Mode", ItemsSource = Modes, SelectedItem = selected, ResetCommand = new RelayCommand(() => { }), Width = 300 };
-            window = TestWindow.Show(editor, 400, 100);
-            return editor;
-        }
+    private static Control ItemOf(ListBoxCaptioned editor, int index) => Inner(editor).ContainerFromIndex(index)!;
 
-        private static ListBox Inner(ListBoxCaptioned editor) => editor.GetVisualDescendants().OfType<ListBox>().Single();
+    private static MenuItem Entry(Control editor, string header) =>
+        ContextMenuRequest.Open(editor)!.Items.OfType<MenuItem>().Single(item => Equals(item.Header, header));
 
-        private static Control ItemOf(ListBoxCaptioned editor, int index) => Inner(editor).ContainerFromIndex(index)!;
+    private static void Wheel(Control target, KeyModifiers modifiers, double delta)
+    {
+        target.RaiseEvent(new PointerWheelEventArgs(
+            target, new Pointer(Pointer.GetNextFreeId(), PointerType.Mouse, true), TopLevel.GetTopLevel(target)!,
+            new Point(10, 10), 0, new PointerPointProperties(RawInputModifiers.None, PointerUpdateKind.Other),
+            modifiers, new Vector(0, delta))
+        { RoutedEvent = InputElement.PointerWheelChangedEvent });
+        Dispatcher.UIThread.RunJobs();
+    }
 
-        private static MenuItem Entry(Control editor, string header) =>
-            ContextMenuRequest.Open(editor)!.Items.OfType<MenuItem>().Single(item => Equals(item.Header, header));
+    [AvaloniaFact]
+    public void Click_LeftOnAnItem_SelectsItInOneClick()
+    {
+        var editor = Show(out var window, Mode.Add);
 
-        private static void Wheel(Control target, KeyModifiers modifiers, double delta)
-        {
-            target.RaiseEvent(new PointerWheelEventArgs(
-                target, new Pointer(Pointer.GetNextFreeId(), PointerType.Mouse, true), TopLevel.GetTopLevel(target)!,
-                new Point(10, 10), 0, new PointerPointProperties(RawInputModifiers.None, PointerUpdateKind.Other),
-                modifiers, new Vector(0, delta))
-            { RoutedEvent = InputElement.PointerWheelChangedEvent });
-            Dispatcher.UIThread.RunJobs();
-        }
+        PointerInput.Click(window, ItemOf(editor, 1), MouseButton.Left);
 
-        [AvaloniaFact]
-        public void Click_LeftOnAnItem_SelectsItInOneClick()
-        {
-            var editor = Show(out var window, Mode.Add);
+        Assert.Equal(Mode.Multiply, editor.SelectedItem);
+        Assert.Equal(Mode.Multiply, Inner(editor).SelectedItem);
+    }
 
-            PointerInput.Click(window, ItemOf(editor, 1), MouseButton.Left);
+    [AvaloniaFact]
+    public void Click_RightOnAnItemThatIsNotSelected_OpensTheMenuAndKeepsTheSelection()
+    {
+        var editor = Show(out var window, Mode.Add);
+        var item = ItemOf(editor, 2);
 
-            Assert.Equal(Mode.Multiply, editor.SelectedItem);
-            Assert.Equal(Mode.Multiply, Inner(editor).SelectedItem);
-        }
+        PointerInput.Click(window, item, MouseButton.Right);
+        ContextMenuInput.Request(item);
 
-        [AvaloniaFact]
-        public void Click_RightOnAnItemThatIsNotSelected_OpensTheMenuAndKeepsTheSelection()
-        {
-            var editor = Show(out var window, Mode.Add);
-            var item = ItemOf(editor, 2);
+        Assert.True(editor.ContextMenu!.IsOpen);
+        Assert.Equal(Mode.Add, editor.SelectedItem);
+        Assert.Equal(Mode.Add, Inner(editor).SelectedItem);
+    }
 
-            PointerInput.Click(window, item, MouseButton.Right);
-            ContextMenuInput.Request(item);
+    [AvaloniaFact]
+    public void Reset_FromTheMenu_RunsTheResetCommand()
+    {
+        var editor = Show(out _, Mode.Divide);
+        var runs = 0;
+        editor.ResetCommand = new RelayCommand(() => runs++);
 
-            Assert.True(editor.ContextMenu!.IsOpen);
-            Assert.Equal(Mode.Add, editor.SelectedItem);
-            Assert.Equal(Mode.Add, Inner(editor).SelectedItem);
-        }
+        Entry(editor, "Reset").RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));
+        Dispatcher.UIThread.RunJobs();
 
-        [AvaloniaFact]
-        public void Reset_FromTheMenu_RunsTheResetCommand()
-        {
-            var editor = Show(out _, Mode.Divide);
-            var runs = 0;
-            editor.ResetCommand = new RelayCommand(() => runs++);
+        Assert.Equal(1, runs);
+    }
 
-            Entry(editor, "Reset").RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));
-            Dispatcher.UIThread.RunJobs();
+    [AvaloniaFact]
+    public void CopyAndPaste_AnEnum_UseTheNameOfTheItem()
+    {
+        var editor = Show(out _, Mode.Add);
+        var text = (IValueText)editor;
 
-            Assert.Equal(1, runs);
-        }
+        Assert.True(text.CanCopyValueText());
+        Assert.Equal("Add", text.CopyValueText());
 
-        [AvaloniaFact]
-        public void CopyAndPaste_AnEnum_UseTheNameOfTheItem()
-        {
-            var editor = Show(out _, Mode.Add);
-            var text = (IValueText)editor;
+        text.PasteValueText("divide");
+        Dispatcher.UIThread.RunJobs();
 
-            Assert.True(text.CanCopyValueText());
-            Assert.Equal("Add", text.CopyValueText());
+        Assert.Equal(Mode.Divide, editor.SelectedItem);
+        Assert.Equal(Mode.Divide, Inner(editor).SelectedItem);
+        Assert.False(text.CanPasteValueText("Subtract"));
+    }
 
-            text.PasteValueText("divide");
-            Dispatcher.UIThread.RunJobs();
+    [AvaloniaFact]
+    public void Wheel_CtrlDownAndUp_StepsTheSelection()
+    {
+        var editor = Show(out _, Mode.Multiply);
 
-            Assert.Equal(Mode.Divide, editor.SelectedItem);
-            Assert.Equal(Mode.Divide, Inner(editor).SelectedItem);
-            Assert.False(text.CanPasteValueText("Subtract"));
-        }
+        Wheel(ItemOf(editor, 1), KeyModifiers.Control, -1);
+        Assert.Equal(Mode.Divide, editor.SelectedItem);
 
-        [AvaloniaFact]
-        public void Wheel_CtrlDownAndUp_StepsTheSelection()
-        {
-            var editor = Show(out _, Mode.Multiply);
+        Wheel(ItemOf(editor, 2), KeyModifiers.Control, 1);
+        Assert.Equal(Mode.Multiply, editor.SelectedItem);
+    }
 
-            Wheel(ItemOf(editor, 1), KeyModifiers.Control, -1);
-            Assert.Equal(Mode.Divide, editor.SelectedItem);
+    [AvaloniaFact]
+    public void ItemsSource_ArrivesAfterTheSelectedItem_KeepsTheSelection()
+    {
+        var editor = new ListBoxCaptioned { SelectedItem = Mode.Divide, Width = 300 };
+        TestWindow.Show(editor, 400, 100);
 
-            Wheel(ItemOf(editor, 2), KeyModifiers.Control, 1);
-            Assert.Equal(Mode.Multiply, editor.SelectedItem);
-        }
+        editor.ItemsSource = Modes;
+        Dispatcher.UIThread.RunJobs();
 
-        [AvaloniaFact]
-        public void ItemsSource_ArrivesAfterTheSelectedItem_KeepsTheSelection()
-        {
-            var editor = new ListBoxCaptioned { SelectedItem = Mode.Divide, Width = 300 };
-            TestWindow.Show(editor, 400, 100);
+        Assert.Equal(Mode.Divide, editor.SelectedItem);
+        Assert.Equal(Mode.Divide, Inner(editor).SelectedItem);
+    }
 
-            editor.ItemsSource = Modes;
-            Dispatcher.UIThread.RunJobs();
+    [AvaloniaFact]
+    public void Position_MiddleOfAStack_LeavesTheContentUnclipped()
+    {
+        var editor = new ListBoxCaptioned { ItemsSource = Modes };
+        var stack = new StackPanelPositioned { Width = 300, Children = { new Border(), editor, new Border() } };
+        TestWindow.Show(stack, 400, 200);
 
-            Assert.Equal(Mode.Divide, editor.SelectedItem);
-            Assert.Equal(Mode.Divide, Inner(editor).SelectedItem);
-        }
-
-        [AvaloniaFact]
-        public void Position_MiddleOfAStack_LeavesTheContentUnclipped()
-        {
-            var editor = new ListBoxCaptioned { ItemsSource = Modes };
-            var stack = new StackPanelPositioned { Width = 300, Children = { new Border(), editor, new Border() } };
-            TestWindow.Show(stack, 400, 200);
-
-            Assert.Null(Parts.Find<Border>(editor, "borderContent").Clip);
-        }
+        Assert.Null(Parts.Find<Border>(editor, "borderContent").Clip);
     }
 }

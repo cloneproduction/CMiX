@@ -7,21 +7,20 @@ using CMiX.Core.Presets;
 using CMiX.Shaders;
 using static CMiX.Core.Modulation.ModulatableValueModel<float>;
 
-namespace CMiX.Core.Texturing.Filters
+namespace CMiX.Core.Texturing.Filters;
+
+// The factory presets of Convolution.
+public static class ConvolutionPresets
 {
-    // The factory presets of Convolution.
-    public static class ConvolutionPresets
-    {
-        public static IReadOnlyList<Preset> All() =>
-        [
-            Preset.Named("Sharpen 3x3", new ConvolutionModel()),
-            Preset.Named("High Pass", new ConvolutionModel
-            {
-                Kernel = new(ConvolutionKernel.HighPass), Bias = Of(0.5f), Blend = BlendModel.Of(BlendMode.Overlay),
-            }),
-            Preset.Named("Emboss", new ConvolutionModel { Kernel = new(ConvolutionKernel.Emboss), Bias = Of(0.5f) }),
-            Preset.Named("Soften", new ConvolutionModel { Kernel = new(ConvolutionKernel.Soften) }),
-            Preset.Named("Edge", new ConvolutionModel { Kernel = new(ConvolutionKernel.Edge), Bias = Of(0.5f) }),
-        ];
-    }
+    public static IReadOnlyList<Preset> All() =>
+    [
+        Preset.Named("Sharpen 3x3", new ConvolutionModel()),
+        Preset.Named("High Pass", new ConvolutionModel
+        {
+            Kernel = new(ConvolutionKernel.HighPass), Bias = Of(0.5f), Blend = BlendModel.Of(BlendMode.Overlay),
+        }),
+        Preset.Named("Emboss", new ConvolutionModel { Kernel = new(ConvolutionKernel.Emboss), Bias = Of(0.5f) }),
+        Preset.Named("Soften", new ConvolutionModel { Kernel = new(ConvolutionKernel.Soften) }),
+        Preset.Named("Edge", new ConvolutionModel { Kernel = new(ConvolutionKernel.Edge), Bias = Of(0.5f) }),
+    ];
 }

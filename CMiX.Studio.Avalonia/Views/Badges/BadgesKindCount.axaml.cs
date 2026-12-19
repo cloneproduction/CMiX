@@ -4,37 +4,36 @@
 using Avalonia;
 using Avalonia.Controls;
 
-namespace CMiX.Studio.Avalonia.Views.Badges
+namespace CMiX.Studio.Avalonia.Views.Badges;
+
+public partial class BadgesKindCount : UserControl
 {
-    public partial class BadgesKindCount : UserControl
+    public static readonly StyledProperty<bool> IsSelectedProperty =
+        AvaloniaProperty.Register<BadgesKindCount, bool>(nameof(IsSelected));
+
+    public bool IsSelected
     {
-        public static readonly StyledProperty<bool> IsSelectedProperty =
-            AvaloniaProperty.Register<BadgesKindCount, bool>(nameof(IsSelected));
+        get => GetValue(IsSelectedProperty);
+        set => SetValue(IsSelectedProperty, value);
+    }
 
-        public bool IsSelected
-        {
-            get => GetValue(IsSelectedProperty);
-            set => SetValue(IsSelectedProperty, value);
-        }
+    public static readonly StyledProperty<bool> IsHoveredProperty =
+        AvaloniaProperty.Register<BadgesKindCount, bool>(nameof(IsHovered));
 
-        public static readonly StyledProperty<bool> IsHoveredProperty =
-            AvaloniaProperty.Register<BadgesKindCount, bool>(nameof(IsHovered));
+    public bool IsHovered
+    {
+        get => GetValue(IsHoveredProperty);
+        set => SetValue(IsHoveredProperty, value);
+    }
 
-        public bool IsHovered
-        {
-            get => GetValue(IsHoveredProperty);
-            set => SetValue(IsHoveredProperty, value);
-        }
+    static BadgesKindCount()
+    {
+        IsSelectedProperty.Changed.AddClassHandler<BadgesKindCount>((badges, e) => badges.PseudoClasses.Set(":selected", e.GetNewValue<bool>()));
+        IsHoveredProperty.Changed.AddClassHandler<BadgesKindCount>((badges, e) => badges.PseudoClasses.Set(":hovered", e.GetNewValue<bool>()));
+    }
 
-        static BadgesKindCount()
-        {
-            IsSelectedProperty.Changed.AddClassHandler<BadgesKindCount>((badges, e) => badges.PseudoClasses.Set(":selected", e.GetNewValue<bool>()));
-            IsHoveredProperty.Changed.AddClassHandler<BadgesKindCount>((badges, e) => badges.PseudoClasses.Set(":hovered", e.GetNewValue<bool>()));
-        }
-
-        public BadgesKindCount()
-        {
-            InitializeComponent();
-        }
+    public BadgesKindCount()
+    {
+        InitializeComponent();
     }
 }

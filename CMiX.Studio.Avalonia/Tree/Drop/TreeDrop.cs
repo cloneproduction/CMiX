@@ -7,84 +7,83 @@ using System.Linq;
 using CMiX.Studio.Avalonia.Notices;
 using CMiX.Studio.Avalonia.Tree.Nodes;
 
-namespace CMiX.Studio.Avalonia.Tree.Drop
+namespace CMiX.Studio.Avalonia.Tree.Drop;
+
+public sealed class TreeDrop
 {
-    public sealed class TreeDrop
+    private readonly TreeDropRules dropRules;
+    private readonly NoticeLog notices;
+
+    public TreeDrop(TreeDropRules dropRules, NoticeLog notices)
     {
-        private readonly TreeDropRules dropRules;
-        private readonly NoticeLog notices;
+        this.dropRules = dropRules;
+        this.notices = notices;
+    }
 
-        public TreeDrop(TreeDropRules dropRules, NoticeLog notices)
+    public DropMove Move(TreeNode root, TreeNode source, TreeNode target, DropPosition position)
+    {
+        var inside = TreeDropRules.InsideOf(source, target);
+        var movedItem = source.Item;
+        var outcome = dropRules.Drop(source, target, position);
+        if (!outcome.Moved)
+            return new DropMove(outcome, null);
+
+        // A layer entry passes the item to its group, so the group opens too.
+        var owner = position == DropPosition.Inside ? inside : target.Parent;
+        OpenHolders(owner);
+
+        // Search under the holder only. A shared item is also under other layers.
+        var moved = TreeWalk.FindNode((owner ?? root).Children, node => ReferenceEquals(node.Item, movedItem));
+        return new DropMove(outcome, moved);
+    }
+
+    // Each entry lands after the entry before it, so the entries keep their tree order. An entry that is in its place already does not move.
+    public DropBlockMove MoveBlock(TreeNode root, IReadOnlyList<TreeNode> nodes, TreeNode target, DropPosition position)
+    {
+        if (RefusalOf(nodes, target, position) is { } refusal)
+            return new DropBlockMove([], refusal);
+
+        var moved = new List<TreeNode>();
+        var anchor = target;
+        var at = position;
+        foreach (var source in nodes)
         {
-            this.dropRules = dropRules;
-            this.notices = notices;
+            var move = Move(root, source, anchor, at);
+            if ((move.MovedNode ?? StayingNodeOf(source, anchor, at, move.Outcome)) is not { } landed)
+                return new DropBlockMove(moved, new DropRefusal(source, anchor, move.Outcome));
+
+            moved.Add(landed);
+            anchor = landed;
+            at = DropPosition.After;
         }
 
-        public DropMove Move(TreeNode root, TreeNode source, TreeNode target, DropPosition position)
-        {
-            var inside = TreeDropRules.InsideOf(source, target);
-            var movedItem = source.Item;
-            var outcome = dropRules.Drop(source, target, position);
-            if (!outcome.Moved)
-                return new DropMove(outcome, null);
+        return new DropBlockMove(moved, null);
+    }
 
-            // A layer entry passes the item to its group, so the group opens too.
-            var owner = position == DropPosition.Inside ? inside : target.Parent;
-            OpenHolders(owner);
+    // Every entry of the block lands in the list of the target, so each entry is read against the target before any entry moves.
+    private DropRefusal? RefusalOf(IReadOnlyList<TreeNode> nodes, TreeNode target, DropPosition position) =>
+        nodes
+            .Select(source => dropRules.RefusalOf(source, target, position) is { } outcome ? new DropRefusal(source, target, outcome) : null)
+            .FirstOrDefault(refusal => refusal is not null);
 
-            // Search under the holder only. A shared item is also under other layers.
-            var moved = TreeWalk.FindNode((owner ?? root).Children, node => ReferenceEquals(node.Item, movedItem));
-            return new DropMove(outcome, moved);
-        }
+    // A drop in the list of the entry that moves nothing and has no reason leaves the entry in its place.
+    private static TreeNode? StayingNodeOf(TreeNode source, TreeNode anchor, DropPosition position, DropOutcome outcome)
+    {
+        var list = position == DropPosition.Inside ? TreeDropRules.InsideOf(source, anchor).ChildManager : anchor.Owner;
+        return !outcome.Moved && outcome.Blocking.Count == 0 && ReferenceEquals(source.Owner, list) ? source : null;
+    }
 
-        // Each entry lands after the entry before it, so the entries keep their tree order. An entry that is in its place already does not move.
-        public DropBlockMove MoveBlock(TreeNode root, IReadOnlyList<TreeNode> nodes, TreeNode target, DropPosition position)
-        {
-            if (RefusalOf(nodes, target, position) is { } refusal)
-                return new DropBlockMove([], refusal);
+    public void NoticeBlock(TreeNode source, TreeNode target, DropOutcome outcome)
+    {
+        if (outcome.Moved || outcome.Blocking.Count == 0)
+            return;
 
-            var moved = new List<TreeNode>();
-            var anchor = target;
-            var at = position;
-            foreach (var source in nodes)
-            {
-                var move = Move(root, source, anchor, at);
-                if ((move.MovedNode ?? StayingNodeOf(source, anchor, at, move.Outcome)) is not { } landed)
-                    return new DropBlockMove(moved, new DropRefusal(source, anchor, move.Outcome));
+        notices.Warning(dropRules.DescribeBlock(source, target, outcome.Blocking));
+    }
 
-                moved.Add(landed);
-                anchor = landed;
-                at = DropPosition.After;
-            }
-
-            return new DropBlockMove(moved, null);
-        }
-
-        // Every entry of the block lands in the list of the target, so each entry is read against the target before any entry moves.
-        private DropRefusal? RefusalOf(IReadOnlyList<TreeNode> nodes, TreeNode target, DropPosition position) =>
-            nodes
-                .Select(source => dropRules.RefusalOf(source, target, position) is { } outcome ? new DropRefusal(source, target, outcome) : null)
-                .FirstOrDefault(refusal => refusal is not null);
-
-        // A drop in the list of the entry that moves nothing and has no reason leaves the entry in its place.
-        private static TreeNode? StayingNodeOf(TreeNode source, TreeNode anchor, DropPosition position, DropOutcome outcome)
-        {
-            var list = position == DropPosition.Inside ? TreeDropRules.InsideOf(source, anchor).ChildManager : anchor.Owner;
-            return !outcome.Moved && outcome.Blocking.Count == 0 && ReferenceEquals(source.Owner, list) ? source : null;
-        }
-
-        public void NoticeBlock(TreeNode source, TreeNode target, DropOutcome outcome)
-        {
-            if (outcome.Moved || outcome.Blocking.Count == 0)
-                return;
-
-            notices.Warning(dropRules.DescribeBlock(source, target, outcome.Blocking));
-        }
-
-        private static void OpenHolders(TreeNode? owner)
-        {
-            for (var holder = owner; holder is not null; holder = holder.Parent)
-                holder.IsExpanded = true;
-        }
+    private static void OpenHolders(TreeNode? owner)
+    {
+        for (var holder = owner; holder is not null; holder = holder.Parent)
+            holder.IsExpanded = true;
     }
 }

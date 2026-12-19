@@ -6,15 +6,14 @@ using CMiX.Core.Modulation;
 using CMiX.Core.Prefabs;
 using CMiX.Core.Prefabs.Managers;
 
-namespace CMiX.Core.Texturing.Sources
+namespace CMiX.Core.Texturing.Sources;
+
+public record VideoPlayerModel : ItemModel
 {
-    public record VideoPlayerModel : ItemModel
-    {
-        public ModulatableValueModel<bool> DoSeek { get; set; } = ModulatableValueModel<bool>.Of(false);
-        public ModulatableValueModel<int> SeekTarget { get; set; } = ModulatableValueModel<int>.Of(0);
-        public ModulatableValueModel<bool> Playing { get; set; } = ModulatableValueModel<bool>.Of(true);
-        public AssetSelectorModel AssetSelector { get; set; } = new();
-        public PrefabManagerModel TextureModifierManager { get; set; } = new();
-        public PrefabManagerModel ModulatorManager { get; set; } = new();
-    }
+    public ModulatableValueModel<bool> DoSeek { get; set; } = ModulatableValueModel<bool>.Of(false);
+    public ModulatableValueModel<int> SeekTarget { get; set; } = ModulatableValueModel<int>.Of(0);
+    public ModulatableValueModel<bool> Playing { get; set; } = ModulatableValueModel<bool>.Of(true);
+    public AssetSelectorModel AssetSelector { get; set; } = new();
+    public PrefabManagerModel TextureModifierManager { get; set; } = new();
+    public PrefabManagerModel ModulatorManager { get; set; } = new();
 }

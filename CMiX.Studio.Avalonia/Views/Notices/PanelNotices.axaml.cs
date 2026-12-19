@@ -3,13 +3,12 @@
 
 using Avalonia.Controls;
 
-namespace CMiX.Studio.Avalonia.Views.Notices
+namespace CMiX.Studio.Avalonia.Views.Notices;
+
+public partial class PanelNotices : UserControl
 {
-    public partial class PanelNotices : UserControl
+    public PanelNotices()
     {
-        public PanelNotices()
-        {
-            InitializeComponent();
-        }
+        InitializeComponent();
     }
 }

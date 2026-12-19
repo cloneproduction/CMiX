@@ -15,118 +15,117 @@ using CMiX.Studio.Avalonia.Views.Menus;
 using CMiX.Studio.Avalonia.Views.Tree.Input.Drag;
 using CMiX.UI.KeyHints;
 
-namespace CMiX.Studio.Avalonia.Views.Tree.Input
+namespace CMiX.Studio.Avalonia.Views.Tree.Input;
+
+// The key hints of the tree view, one set of hints per mode (TreeHintMode). The footer of the main window shows them.
+internal sealed class TreeHints : TreeBehavior
 {
-    // The key hints of the tree view, one set of hints per mode (TreeHintMode). The footer of the main window shows them.
-    internal sealed class TreeHints : TreeBehavior
+    private ProjectTree? tree;
+    private TopLevel? window;
+    private TreeHintMode? shownMode;
+    private TextBoxSearchTree? searchField;
+
+    public TreeHintMode Mode
     {
-        private ProjectTree? tree;
-        private TopLevel? window;
-        private TreeHintMode? shownMode;
-        private TextBoxSearchTree? searchField;
-
-        public TreeHintMode Mode
+        get
         {
-            get
-            {
-                if (Part<TreeGrab>().IsGrabbing)
-                    return TreeHintMode.Grab;
+            if (Part<TreeGrab>().IsGrabbing)
+                return TreeHintMode.Grab;
 
-                if (Context.Focus.IsSearchFocused())
-                    return TreeHintMode.Search;
+            if (Context.Focus.IsSearchFocused())
+                return TreeHintMode.Search;
 
-                return tree?.IsSearchActive == true && Context.Owner.IsKeyboardFocusWithin ? TreeHintMode.Filter : TreeHintMode.Idle;
-            }
+            return tree?.IsSearchActive == true && Context.Owner.IsKeyboardFocusWithin ? TreeHintMode.Filter : TreeHintMode.Idle;
         }
+    }
 
-        // Only a new mode or a new gesture changes the text, so the text never changes for nothing.
-        public void Update()
-        {
-            if (tree is not { } shown)
-                return;
+    // Only a new mode or a new gesture changes the text, so the text never changes for nothing.
+    public void Update()
+    {
+        if (tree is not { } shown)
+            return;
 
-            var mode = Mode;
-            if (mode != shownMode)
-                Show(shown, mode);
-        }
+        var mode = Mode;
+        if (mode != shownMode)
+            Show(shown, mode);
+    }
 
-        protected override void OnWatch(ProjectTree watched)
-        {
-            tree = watched;
-            watched.PropertyChanged += OnTreeChanged;
-            watched.Shortcuts.PropertyChanged += OnShortcutsChanged;
-            Part<TreeGrab>().GrabbingChanged += OnModeSourceChanged;
-            AttachWindow(TopLevel.GetTopLevel(Context.Owner));
-            Show(watched, Mode);
-            Context.Lifetime.Post(ShowSearchHints, DispatcherPriority.Loaded);
-        }
+    protected override void OnWatch(ProjectTree watched)
+    {
+        tree = watched;
+        watched.PropertyChanged += OnTreeChanged;
+        watched.Shortcuts.PropertyChanged += OnShortcutsChanged;
+        Part<TreeGrab>().GrabbingChanged += OnModeSourceChanged;
+        AttachWindow(TopLevel.GetTopLevel(Context.Owner));
+        Show(watched, Mode);
+        Context.Lifetime.Post(ShowSearchHints, DispatcherPriority.Loaded);
+    }
 
-        protected override void OnUnwatch()
-        {
-            AttachWindow(null);
-            if (searchField is not null)
-                KeyHintSource.SetHints(searchField, null);
+    protected override void OnUnwatch()
+    {
+        AttachWindow(null);
+        if (searchField is not null)
+            KeyHintSource.SetHints(searchField, null);
 
-            searchField = null;
-            if (tree is null)
-                return;
+        searchField = null;
+        if (tree is null)
+            return;
 
-            tree.PropertyChanged -= OnTreeChanged;
-            tree.Shortcuts.PropertyChanged -= OnShortcutsChanged;
-            Part<TreeGrab>().GrabbingChanged -= OnModeSourceChanged;
-            tree = null;
-        }
+        tree.PropertyChanged -= OnTreeChanged;
+        tree.Shortcuts.PropertyChanged -= OnShortcutsChanged;
+        Part<TreeGrab>().GrabbingChanged -= OnModeSourceChanged;
+        tree = null;
+    }
 
-        private void AttachWindow(TopLevel? attached)
-        {
-            window?.RemoveHandler(InputElement.GotFocusEvent, OnWindowFocusChanged);
-            window?.RemoveHandler(InputElement.LostFocusEvent, OnWindowFocusChanged);
-            window = attached;
-            window?.AddHandler(InputElement.GotFocusEvent, OnWindowFocusChanged, RoutingStrategies.Bubble, handledEventsToo: true);
-            window?.AddHandler(InputElement.LostFocusEvent, OnWindowFocusChanged, RoutingStrategies.Bubble, handledEventsToo: true);
-        }
+    private void AttachWindow(TopLevel? attached)
+    {
+        window?.RemoveHandler(InputElement.GotFocusEvent, OnWindowFocusChanged);
+        window?.RemoveHandler(InputElement.LostFocusEvent, OnWindowFocusChanged);
+        window = attached;
+        window?.AddHandler(InputElement.GotFocusEvent, OnWindowFocusChanged, RoutingStrategies.Bubble, handledEventsToo: true);
+        window?.AddHandler(InputElement.LostFocusEvent, OnWindowFocusChanged, RoutingStrategies.Bubble, handledEventsToo: true);
+    }
 
-        private void Show(ProjectTree shown, TreeHintMode mode)
-        {
-            shownMode = mode;
-            KeyHintSource.SetHints(Context.Owner, TreeKeyHints.For(mode, shown.Shortcuts));
-        }
+    private void Show(ProjectTree shown, TreeHintMode mode)
+    {
+        shownMode = mode;
+        KeyHintSource.SetHints(Context.Owner, TreeKeyHints.For(mode, shown.Shortcuts));
+    }
 
-        // The search field is in the bar of the side panel, outside the view. It shows the search hints, also while the pointer is away.
-        // The bar shows the field after the layout, so the first call is posted.
-        private void ShowSearchHints()
-        {
-            if (tree is not { } shown)
-                return;
+    // The search field is in the bar of the side panel, outside the view. It shows the search hints, also while the pointer is away.
+    // The bar shows the field after the layout, so the first call is posted.
+    private void ShowSearchHints()
+    {
+        if (tree is not { } shown)
+            return;
 
-            searchField ??= Context.Owner.FindAncestorOfType<PanelSide>()?.GetVisualDescendants().OfType<TextBoxSearchTree>().FirstOrDefault();
-            if (searchField is not null)
-                KeyHintSource.SetHints(searchField, TreeKeyHints.For(TreeHintMode.Search, shown.Shortcuts));
-        }
+        searchField ??= Context.Owner.FindAncestorOfType<PanelSide>()?.GetVisualDescendants().OfType<TextBoxSearchTree>().FirstOrDefault();
+        if (searchField is not null)
+            KeyHintSource.SetHints(searchField, TreeKeyHints.For(TreeHintMode.Search, shown.Shortcuts));
+    }
 
-        // The focus moves before the next control is known, so the check runs after the event.
-        private void OnWindowFocusChanged(object? sender, RoutedEventArgs e) => Context.Lifetime.Post(Update, DispatcherPriority.Input);
+    // The focus moves before the next control is known, so the check runs after the event.
+    private void OnWindowFocusChanged(object? sender, RoutedEventArgs e) => Context.Lifetime.Post(Update, DispatcherPriority.Input);
 
-        // The grab ends while the view leaves the visual tree. The view then takes no new hints.
-        private void OnModeSourceChanged(object? sender, EventArgs e)
-        {
-            if (Context.Lifetime.IsAttached)
-                Update();
-        }
+    // The grab ends while the view leaves the visual tree. The view then takes no new hints.
+    private void OnModeSourceChanged(object? sender, EventArgs e)
+    {
+        if (Context.Lifetime.IsAttached)
+            Update();
+    }
 
-        private void OnShortcutsChanged(object? sender, PropertyChangedEventArgs e)
-        {
-            if (tree is not { } shown)
-                return;
+    private void OnShortcutsChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        if (tree is not { } shown)
+            return;
 
-            Show(shown, Mode);
-            ShowSearchHints();
-        }
+        Show(shown, Mode);
+        ShowSearchHints();
+    }
 
-        private void OnTreeChanged(object? sender, PropertyChangedEventArgs e)
-        {
-            if (e.PropertyName == nameof(ProjectTree.IsSearchActive))
-                Update();
-        }
+    private void OnTreeChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName == nameof(ProjectTree.IsSearchActive))
+            Update();
     }
 }

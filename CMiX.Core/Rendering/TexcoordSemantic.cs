@@ -6,19 +6,18 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace CMiX.Core.Rendering
+namespace CMiX.Core.Rendering;
+
+public enum TexcoordSemantic
 {
-    public enum TexcoordSemantic
-    {
-        Texcoord0,
-        Texcoord1,
-        Texcoord2,
-        Texcoord3,
-        Texcoord4,
-        Texcoord5,
-        Texcoord6,
-        Texcoord7,
-        Texcoord8,
-        Texcoord9
-    }
+    Texcoord0,
+    Texcoord1,
+    Texcoord2,
+    Texcoord3,
+    Texcoord4,
+    Texcoord5,
+    Texcoord6,
+    Texcoord7,
+    Texcoord8,
+    Texcoord9
 }

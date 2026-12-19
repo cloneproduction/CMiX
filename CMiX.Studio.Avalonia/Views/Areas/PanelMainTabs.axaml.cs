@@ -3,13 +3,12 @@
 
 using Avalonia.Controls;
 
-namespace CMiX.Studio.Avalonia.Views.Areas
+namespace CMiX.Studio.Avalonia.Views.Areas;
+
+public partial class PanelMainTabs : UserControl
 {
-    public partial class PanelMainTabs : UserControl
+    public PanelMainTabs()
     {
-        public PanelMainTabs()
-        {
-            InitializeComponent();
-        }
+        InitializeComponent();
     }
 }

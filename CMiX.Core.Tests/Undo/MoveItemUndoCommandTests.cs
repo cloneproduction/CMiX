@@ -6,40 +6,39 @@ using CMiX.Core.Undo;
 using Xunit;
 using FakeControl = CMiX.Core.Tests.Support.FakeItemList.FakeControl;
 
-namespace CMiX.Core.Tests.Undo
+namespace CMiX.Core.Tests.Undo;
+
+public class MoveItemUndoCommandTests
 {
-    public class MoveItemUndoCommandTests
+    [Fact]
+    public void Execute_TwoIndexes_MovesTheItemAndKeepsTheSelection()
     {
-        [Fact]
-        public void Execute_TwoIndexes_MovesTheItemAndKeepsTheSelection()
-        {
-            var a = new FakeControl();
-            var b = new FakeControl();
-            var c = new FakeControl();
-            var list = new FakeItemList { Items = { a, b, c }, SelectedItem = a };
+        var a = new FakeControl();
+        var b = new FakeControl();
+        var c = new FakeControl();
+        var list = new FakeItemList { Items = { a, b, c }, SelectedItem = a };
 
-            new MoveItemUndoCommand(list, 0, 2).Execute();
+        new MoveItemUndoCommand(list, 0, 2).Execute();
 
-            Assert.Equal(new IControl[] { b, c, a }, list.Items);
-            Assert.Same(a, list.SelectedItem);
-            Assert.Equal(new[] { "Move 0 2" }, list.Calls);
-        }
+        Assert.Equal(new IControl[] { b, c, a }, list.Items);
+        Assert.Same(a, list.SelectedItem);
+        Assert.Equal(new[] { "Move 0 2" }, list.Calls);
+    }
 
-        [Fact]
-        public void Undo_AfterExecute_MovesTheItemBack()
-        {
-            var a = new FakeControl();
-            var b = new FakeControl();
-            var c = new FakeControl();
-            var list = new FakeItemList { Items = { a, b, c }, SelectedItem = a };
-            var command = new MoveItemUndoCommand(list, 0, 2);
-            command.Execute();
+    [Fact]
+    public void Undo_AfterExecute_MovesTheItemBack()
+    {
+        var a = new FakeControl();
+        var b = new FakeControl();
+        var c = new FakeControl();
+        var list = new FakeItemList { Items = { a, b, c }, SelectedItem = a };
+        var command = new MoveItemUndoCommand(list, 0, 2);
+        command.Execute();
 
-            command.Undo();
+        command.Undo();
 
-            Assert.Equal(new IControl[] { a, b, c }, list.Items);
-            Assert.Same(a, list.SelectedItem);
-            Assert.Equal(new[] { "Move 0 2", "Move 2 0" }, list.Calls);
-        }
+        Assert.Equal(new IControl[] { a, b, c }, list.Items);
+        Assert.Same(a, list.SelectedItem);
+        Assert.Equal(new[] { "Move 0 2", "Move 2 0" }, list.Calls);
     }
 }

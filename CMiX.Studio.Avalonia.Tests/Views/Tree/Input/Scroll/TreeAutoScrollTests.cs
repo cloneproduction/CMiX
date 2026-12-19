@@ -17,151 +17,150 @@ using CMiX.UI.Wheel;
 using Xunit;
 using static CMiX.Studio.Avalonia.Tests.Support.TreeFixtures;
 
-namespace CMiX.Studio.Avalonia.Tests.Views.Tree.Input.Scroll
+namespace CMiX.Studio.Avalonia.Tests.Views.Tree.Input.Scroll;
+
+// The scroll of the tree at its top and bottom edges, during a drag of an entry and during a drag of files.
+public class TreeAutoScrollTests : IDisposable
 {
-    // The scroll of the tree at its top and bottom edges, during a drag of an entry and during a drag of files.
-    public class TreeAutoScrollTests : IDisposable
+    private const double PressX = 120;
+
+    private readonly TempFolder temp = TempFolder.Create("list-tree-scroll");
+    private readonly Scene scene;
+    private readonly Window window;
+    private readonly PanelProjectTree view;
+
+    // Every card is open, and the window shows only a part of the entries.
+    public TreeAutoScrollTests()
     {
-        private const double PressX = 120;
+        scene = CreateScene([2, 1], s => AddKinds(s.Layer));
+        TestServiceProviderFactory.ExpandAll(scene.Tree);
+        var screen = TreeTestScreen.Show(scene.Tree, 400, 300);
+        view = screen.View;
+        window = screen.Window;
+    }
 
-        private readonly TempFolder temp = TempFolder.Create("list-tree-scroll");
-        private readonly Scene scene;
-        private readonly Window window;
-        private readonly PanelProjectTree view;
+    public void Dispose()
+    {
+        window.Close();
+        temp.Dispose();
+    }
 
-        // Every card is open, and the window shows only a part of the entries.
-        public TreeAutoScrollTests()
-        {
-            scene = CreateScene([2, 1], s => AddKinds(s.Layer));
-            TestServiceProviderFactory.ExpandAll(scene.Tree);
-            var screen = TreeTestScreen.Show(scene.Tree, 400, 300);
-            view = screen.View;
-            window = screen.Window;
-        }
+    private PanelTreeEntries Panel => view.Entries;
 
-        public void Dispose()
-        {
-            window.Close();
-            temp.Dispose();
-        }
+    private ScrollViewer Scroller => view.GetVisualDescendants().OfType<ScrollViewer>().First(scroller => scroller.Name == "scroller");
 
-        private PanelTreeEntries Panel => view.Entries;
+    private TreeNode Entity(int index) => scene.Group<EntitiesGroup>(0).Children[index];
 
-        private ScrollViewer Scroller => view.GetVisualDescendants().OfType<ScrollViewer>().First(scroller => scroller.Name == "scroller");
+    private Point InScroller(double y) => Scroller.TranslatePoint(new Point(PressX, y), window)!.Value;
 
-        private TreeNode Entity(int index) => scene.Group<EntitiesGroup>(0).Children[index];
+    private void StartDrag()
+    {
+        TreeDragMouse.Render(window);
+        var y = Panel.Layout.PlaceOf(TreeKeys.Of(Entity(0)))!.Y + 16;
+        var point = Panel.TranslatePoint(new Point(PressX, y), window)!.Value;
+        window.MouseDown(point, MouseButton.Left);
+        TreeDragMouse.MoveTo(window, point + new Vector(0, 8));
+    }
 
-        private Point InScroller(double y) => Scroller.TranslatePoint(new Point(PressX, y), window)!.Value;
+    private DataObject FileData()
+    {
+        var path = temp.File("one.png");
+        var data = new DataObject();
+        data.Set(DataFormats.Files, new[] { (IStorageItem)window.StorageProvider.TryGetFileFromPathAsync(new Uri(path)).GetAwaiter().GetResult()! });
+        return data;
+    }
 
-        private void StartDrag()
-        {
-            TreeDragMouse.Render(window);
-            var y = Panel.Layout.PlaceOf(TreeKeys.Of(Entity(0)))!.Y + 16;
-            var point = Panel.TranslatePoint(new Point(PressX, y), window)!.Value;
-            window.MouseDown(point, MouseButton.Left);
-            TreeDragMouse.MoveTo(window, point + new Vector(0, 8));
-        }
+    [AvaloniaFact]
+    public void ScrollStep_ADragNearTheBottomEdge_ScrollsDown()
+    {
+        StartDrag();
 
-        private DataObject FileData()
-        {
-            var path = temp.File("one.png");
-            var data = new DataObject();
-            data.Set(DataFormats.Files, new[] { (IStorageItem)window.StorageProvider.TryGetFileFromPathAsync(new Uri(path)).GetAwaiter().GetResult()! });
-            return data;
-        }
+        TreeDragMouse.MoveTo(window, InScroller(Scroller.Bounds.Height - 4));
+        var step = view.AutoScroll.ScrollStep();
 
-        [AvaloniaFact]
-        public void ScrollStep_ADragNearTheBottomEdge_ScrollsDown()
-        {
-            StartDrag();
+        Assert.True(view.AutoScroll.IsRunning);
+        Assert.True(step > 0);
+        Assert.Equal(step, Scroller.Offset.Y);
+    }
 
-            TreeDragMouse.MoveTo(window, InScroller(Scroller.Bounds.Height - 4));
-            var step = view.AutoScroll.ScrollStep();
+    [AvaloniaFact]
+    public void ScrollStep_ADragNearTheTopEdge_ScrollsUp()
+    {
+        Scroller.Offset = new Vector(0, 100);
+        TreeTestScreen.Settle(window);
+        StartDrag();
 
-            Assert.True(view.AutoScroll.IsRunning);
-            Assert.True(step > 0);
-            Assert.Equal(step, Scroller.Offset.Y);
-        }
+        TreeDragMouse.MoveTo(window, InScroller(4));
+        var step = view.AutoScroll.ScrollStep();
 
-        [AvaloniaFact]
-        public void ScrollStep_ADragNearTheTopEdge_ScrollsUp()
-        {
-            Scroller.Offset = new Vector(0, 100);
-            TreeTestScreen.Settle(window);
-            StartDrag();
+        Assert.True(step < 0);
+    }
 
-            TreeDragMouse.MoveTo(window, InScroller(4));
-            var step = view.AutoScroll.ScrollStep();
+    [AvaloniaFact]
+    public void Wheel_DuringADrag_ScrollsTheTreeAndKeepsTheDrag()
+    {
+        StartDrag();
+        var point = InScroller(Scroller.Bounds.Height / 2);
+        TreeDragMouse.MoveTo(window, point);
 
-            Assert.True(step < 0);
-        }
+        window.MouseWheel(point, new Vector(0, -1));
+        TreeTestScreen.Settle(window);
 
-        [AvaloniaFact]
-        public void Wheel_DuringADrag_ScrollsTheTreeAndKeepsTheDrag()
-        {
-            StartDrag();
-            var point = InScroller(Scroller.Bounds.Height / 2);
-            TreeDragMouse.MoveTo(window, point);
+        Assert.True(Scroller.Offset.Y > 0);
+        Assert.True(view.EntryDrag.IsDragging);
+    }
 
-            window.MouseWheel(point, new Vector(0, -1));
-            TreeTestScreen.Settle(window);
+    [AvaloniaFact]
+    public void ScrollStep_ADragInTheMiddle_DoesNotScroll()
+    {
+        StartDrag();
 
-            Assert.True(Scroller.Offset.Y > 0);
-            Assert.True(view.EntryDrag.IsDragging);
-        }
+        TreeDragMouse.MoveTo(window, InScroller(Scroller.Bounds.Height / 2));
 
-        [AvaloniaFact]
-        public void ScrollStep_ADragInTheMiddle_DoesNotScroll()
-        {
-            StartDrag();
+        Assert.Equal(0, view.AutoScroll.ScrollStep());
+    }
 
-            TreeDragMouse.MoveTo(window, InScroller(Scroller.Bounds.Height / 2));
+    [AvaloniaFact]
+    public void ScrollStep_UnderAStillPointer_PicksAgainAtTheNewPlace()
+    {
+        StartDrag();
+        TreeDragMouse.MoveTo(window, InScroller(Scroller.Bounds.Height - 4));
+        var before = view.EntryDrag.Drag!.Look!.Candidate.Place.Y;
 
-            Assert.Equal(0, view.AutoScroll.ScrollStep());
-        }
+        for (var i = 0; i < 20; i++)
+            view.AutoScroll.ScrollStep();
+        TreeTestScreen.Settle(window);
 
-        [AvaloniaFact]
-        public void ScrollStep_UnderAStillPointer_PicksAgainAtTheNewPlace()
-        {
-            StartDrag();
-            TreeDragMouse.MoveTo(window, InScroller(Scroller.Bounds.Height - 4));
-            var before = view.EntryDrag.Drag!.Look!.Candidate.Place.Y;
+        Assert.True(view.EntryDrag.Drag!.Look!.Candidate.Place.Y > before);
+    }
 
-            for (var i = 0; i < 20; i++)
-                view.AutoScroll.ScrollStep();
-            TreeTestScreen.Settle(window);
+    [AvaloniaFact]
+    public void Release_AfterADragAtTheEdge_StopsTheScroll()
+    {
+        StartDrag();
+        var edge = InScroller(Scroller.Bounds.Height - 4);
+        TreeDragMouse.MoveTo(window, edge);
 
-            Assert.True(view.EntryDrag.Drag!.Look!.Candidate.Place.Y > before);
-        }
+        TreeDragMouse.Release(window, edge);
 
-        [AvaloniaFact]
-        public void Release_AfterADragAtTheEdge_StopsTheScroll()
-        {
-            StartDrag();
-            var edge = InScroller(Scroller.Bounds.Height - 4);
-            TreeDragMouse.MoveTo(window, edge);
+        Assert.False(view.AutoScroll.IsRunning);
+    }
 
-            TreeDragMouse.Release(window, edge);
+    [AvaloniaFact]
+    public void DragOver_FilesNearTheBottomEdge_ScrollsUntilTheDrop()
+    {
+        var data = FileData();
+        var edge = InScroller(Scroller.Bounds.Height - 4);
+        var effects = DragDropEffects.Copy | DragDropEffects.Move;
 
-            Assert.False(view.AutoScroll.IsRunning);
-        }
+        window.DragDrop(edge, RawDragEventType.DragEnter, data, effects);
+        window.DragDrop(edge, RawDragEventType.DragOver, data, effects);
+        var running = view.AutoScroll.IsRunning;
+        var step = view.AutoScroll.ScrollStep();
+        window.DragDrop(edge, RawDragEventType.Drop, data, effects);
 
-        [AvaloniaFact]
-        public void DragOver_FilesNearTheBottomEdge_ScrollsUntilTheDrop()
-        {
-            var data = FileData();
-            var edge = InScroller(Scroller.Bounds.Height - 4);
-            var effects = DragDropEffects.Copy | DragDropEffects.Move;
-
-            window.DragDrop(edge, RawDragEventType.DragEnter, data, effects);
-            window.DragDrop(edge, RawDragEventType.DragOver, data, effects);
-            var running = view.AutoScroll.IsRunning;
-            var step = view.AutoScroll.ScrollStep();
-            window.DragDrop(edge, RawDragEventType.Drop, data, effects);
-
-            Assert.True(running);
-            Assert.True(step > 0);
-            Assert.False(view.AutoScroll.IsRunning);
-        }
+        Assert.True(running);
+        Assert.True(step > 0);
+        Assert.False(view.AutoScroll.IsRunning);
     }
 }

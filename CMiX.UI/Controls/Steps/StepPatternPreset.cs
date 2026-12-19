@@ -3,8 +3,7 @@
 
 using System.Collections.Generic;
 
-namespace CMiX.UI.Controls.Steps
-{
-    // One preset pattern of the menu of the step editor.
-    public sealed record StepPatternPreset(string Name, IReadOnlyList<float> Values);
-}
+namespace CMiX.UI.Controls.Steps;
+
+// One preset pattern of the menu of the step editor.
+public sealed record StepPatternPreset(string Name, IReadOnlyList<float> Values);

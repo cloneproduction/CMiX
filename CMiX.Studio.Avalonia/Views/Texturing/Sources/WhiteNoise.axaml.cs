@@ -3,13 +3,12 @@
 
 using CMiX.Studio.Avalonia.Views.Texturing;
 
-namespace CMiX.Studio.Avalonia.Views
+namespace CMiX.Studio.Avalonia.Views;
+
+public partial class WhiteNoise : PanelSource
 {
-    public partial class WhiteNoise : PanelSource
+    public WhiteNoise()
     {
-        public WhiteNoise()
-        {
-            InitializeComponent();
-        }
+        InitializeComponent();
     }
 }

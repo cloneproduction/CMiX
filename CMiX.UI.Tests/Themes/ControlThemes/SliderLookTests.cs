@@ -10,50 +10,49 @@ using CMiX.UI.Controls.Number;
 using CMiX.UI.Tests.Support;
 using Xunit;
 
-namespace CMiX.UI.Tests.Themes.ControlThemes
+namespace CMiX.UI.Tests.Themes.ControlThemes;
+
+// The slider lies on the input surface and fills with the grey SliderFillBrush, not with the accent. The accent is for a control that is on.
+public class SliderLookTests
 {
-    // The slider lies on the input surface and fills with the grey SliderFillBrush, not with the accent. The accent is for a control that is on.
-    public class SliderLookTests
+    private static Color ColorOf(RepeatButton part) => ((ISolidColorBrush)part.Background!).Color;
+
+    private static Color ColorOf(Border part) => ((ISolidColorBrush)part.Background!).Color;
+
+    [AvaloniaFact]
+    public void Show_TheSliderFill_IsGreyNotAccent()
     {
-        private static Color ColorOf(RepeatButton part) => ((ISolidColorBrush)part.Background!).Color;
+        var slider = new SliderCMiX { Minimum = 0, Maximum = 1, Value = 0.4, Width = 160 };
+        TestWindow.Show(slider, 300, 100);
+        var fill = Parts.Find<RepeatButton>(slider, "PART_DecreaseButton");
+        var track = Parts.Find<Border>(slider, "sliderSurface");
 
-        private static Color ColorOf(Border part) => ((ISolidColorBrush)part.Background!).Color;
+        Assert.Equal(Tokens.Color("SliderFillBrush"), ColorOf(fill));
+        Assert.Equal(Tokens.Color("SurfaceInputBrush"), ColorOf(track));
+        Assert.NotEqual(Tokens.Color("AccentBrush"), ColorOf(fill));
+        Assert.NotEqual(Tokens.Color("AccentMutedBrush"), ColorOf(fill));
 
-        [AvaloniaFact]
-        public void Show_TheSliderFill_IsGreyNotAccent()
+        PseudoClassInput.Set(Parts.Find<Border>(slider, "mainBorder"), ":pointerover");
+        Dispatcher.UIThread.RunJobs();
+        Assert.Equal(Tokens.Color("SliderFillHoverBrush"), ColorOf(fill));
+        Assert.Equal(Tokens.Color("SurfaceInputHoverBrush"), ColorOf(track));
+
+        PseudoClassInput.Set(slider, ":pressed");
+        Dispatcher.UIThread.RunJobs();
+        Assert.Equal(Tokens.Color("SliderFillPressedBrush"), ColorOf(fill));
+        Assert.Equal(Tokens.Color("SurfaceInputPressedBrush"), ColorOf(track));
+    }
+
+    // The display text follows ValueText, as the DragValue does: no group separator.
+    [AvaloniaFact]
+    public void Show_ALargeValue_ShowsNoGroupSeparator()
+    {
+        CultureScope.Run("en-US", () =>
         {
-            var slider = new SliderCMiX { Minimum = 0, Maximum = 1, Value = 0.4, Width = 160 };
+            var slider = new SliderCMiX { Minimum = 0, Maximum = 10000, Value = 1234.5, Width = 160 };
             TestWindow.Show(slider, 300, 100);
-            var fill = Parts.Find<RepeatButton>(slider, "PART_DecreaseButton");
-            var track = Parts.Find<Border>(slider, "sliderSurface");
 
-            Assert.Equal(Tokens.Color("SliderFillBrush"), ColorOf(fill));
-            Assert.Equal(Tokens.Color("SurfaceInputBrush"), ColorOf(track));
-            Assert.NotEqual(Tokens.Color("AccentBrush"), ColorOf(fill));
-            Assert.NotEqual(Tokens.Color("AccentMutedBrush"), ColorOf(fill));
-
-            PseudoClassInput.Set(Parts.Find<Border>(slider, "mainBorder"), ":pointerover");
-            Dispatcher.UIThread.RunJobs();
-            Assert.Equal(Tokens.Color("SliderFillHoverBrush"), ColorOf(fill));
-            Assert.Equal(Tokens.Color("SurfaceInputHoverBrush"), ColorOf(track));
-
-            PseudoClassInput.Set(slider, ":pressed");
-            Dispatcher.UIThread.RunJobs();
-            Assert.Equal(Tokens.Color("SliderFillPressedBrush"), ColorOf(fill));
-            Assert.Equal(Tokens.Color("SurfaceInputPressedBrush"), ColorOf(track));
-        }
-
-        // The display text follows ValueText, as the DragValue does: no group separator.
-        [AvaloniaFact]
-        public void Show_ALargeValue_ShowsNoGroupSeparator()
-        {
-            CultureScope.Run("en-US", () =>
-            {
-                var slider = new SliderCMiX { Minimum = 0, Maximum = 10000, Value = 1234.5, Width = 160 };
-                TestWindow.Show(slider, 300, 100);
-
-                Assert.Equal("1234.500", Parts.Find<TextBlock>(slider, "valueDisplay").Text);
-            });
-        }
+            Assert.Equal("1234.500", Parts.Find<TextBlock>(slider, "valueDisplay").Text);
+        });
     }
 }

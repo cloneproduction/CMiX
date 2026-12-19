@@ -3,13 +3,12 @@
 
 using Avalonia.Controls;
 
-namespace CMiX.Studio.Avalonia.Views
+namespace CMiX.Studio.Avalonia.Views;
+
+public partial class CameraSettings : UserControl
 {
-    public partial class CameraSettings : UserControl
+    public CameraSettings()
     {
-        public CameraSettings()
-        {
-            InitializeComponent();
-        }
+        InitializeComponent();
     }
 }

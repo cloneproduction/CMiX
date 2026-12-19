@@ -3,14 +3,13 @@
 
 using CMiX.Core.Presets;
 
-namespace CMiX.Core.Texturing.Filters
+namespace CMiX.Core.Texturing.Filters;
+
+// The factory presets of Sharpen.
+public static class SharpenPresets
 {
-    // The factory presets of Sharpen.
-    public static class SharpenPresets
-    {
-        public static IReadOnlyList<Preset> All() =>
-        [
-            Preset.Named("Unsharp Mask", new SharpenModel()),
-        ];
-    }
+    public static IReadOnlyList<Preset> All() =>
+    [
+        Preset.Named("Unsharp Mask", new SharpenModel()),
+    ];
 }

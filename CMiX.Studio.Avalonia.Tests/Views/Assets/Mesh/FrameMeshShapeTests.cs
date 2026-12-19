@@ -13,39 +13,38 @@ using CMiX.UI.Controls.Number;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 
-namespace CMiX.Studio.Avalonia.Tests.Views.Assets.Mesh
+namespace CMiX.Studio.Avalonia.Tests.Views.Assets.Mesh;
+
+public class FrameMeshShapeTests : IDisposable
 {
-    public class FrameMeshShapeTests : IDisposable
+    private readonly TestWindows windows = new();
+
+    public void Dispose() => windows.Dispose();
+
+    private Control Show(Control view)
     {
-        private readonly TestWindows windows = new();
+        view.DataContext = TestServiceProviderFactory.Create().GetRequiredService<ControlFactory>().Create(typeof(CMiX.Core.Mesh));
+        windows.Add(new Window { Content = view, Width = 400, Height = 900 }).Show();
+        Dispatcher.UIThread.RunJobs();
+        return view;
+    }
 
-        public void Dispose() => windows.Dispose();
+    private static StackPanel Frame(Control view) =>
+        (StackPanel)view.GetVisualDescendants().OfType<ScaleOffset>().Single().GetVisualParent()!;
 
-        private Control Show(Control view)
+    [AvaloniaFact]
+    public void Template_EveryShape_PutsScaleOffsetFirstAndTessellationLast()
+    {
+        var views = new Control[] { new SettingsMeshCone(), new SettingsMeshCylinder(), new SettingsMeshSphere(), new SettingsMeshTorus() };
+
+        var frames = views.Select(view => Frame(Show(view))).ToList();
+
+        Assert.All(frames, frame =>
         {
-            view.DataContext = TestServiceProviderFactory.Create().GetRequiredService<ControlFactory>().Create(typeof(CMiX.Core.Mesh));
-            windows.Add(new Window { Content = view, Width = 400, Height = 900 }).Show();
-            Dispatcher.UIThread.RunJobs();
-            return view;
-        }
-
-        private static StackPanel Frame(Control view) =>
-            (StackPanel)view.GetVisualDescendants().OfType<ScaleOffset>().Single().GetVisualParent()!;
-
-        [AvaloniaFact]
-        public void Template_EveryShape_PutsScaleOffsetFirstAndTessellationLast()
-        {
-            var views = new Control[] { new SettingsMeshCone(), new SettingsMeshCylinder(), new SettingsMeshSphere(), new SettingsMeshTorus() };
-
-            var frames = views.Select(view => Frame(Show(view))).ToList();
-
-            Assert.All(frames, frame =>
-            {
-                Assert.IsType<ScaleOffset>(frame.Children.First());
-                var tessellation = Assert.IsType<DragValueInteger>(frame.Children.Last());
-                Assert.Equal("Tessellation", tessellation.Caption);
-                Assert.Equal((double)frame.FindResource("SpacingMD")!, frame.Spacing);
-            });
-        }
+            Assert.IsType<ScaleOffset>(frame.Children.First());
+            var tessellation = Assert.IsType<DragValueInteger>(frame.Children.Last());
+            Assert.Equal("Tessellation", tessellation.Caption);
+            Assert.Equal((double)frame.FindResource("SpacingMD")!, frame.Spacing);
+        });
     }
 }

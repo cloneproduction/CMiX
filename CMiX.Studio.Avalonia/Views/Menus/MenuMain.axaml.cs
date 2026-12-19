@@ -7,29 +7,28 @@ using Avalonia.Controls.Primitives;
 using Avalonia.Threading;
 using CMiX.Studio.Avalonia.Windows;
 
-namespace CMiX.Studio.Avalonia.Views.Menus
+namespace CMiX.Studio.Avalonia.Views.Menus;
+
+public partial class MenuMain : UserControl
 {
-    public partial class MenuMain : UserControl
+    private MainMenu? menu;
+
+    public MenuMain()
     {
-        private MainMenu? menu;
-
-        public MenuMain()
-        {
-            InitializeComponent();
-        }
-
-        protected override void OnDataContextChanged(EventArgs e)
-        {
-            base.OnDataContextChanged(e);
-            if (menu is not null)
-                menu.AboutRequested -= OnAboutRequested;
-            menu = DataContext as MainMenu;
-            if (menu is not null)
-                menu.AboutRequested += OnAboutRequested;
-        }
-
-        // Posted after the close of the menu, so the menu does not take the focus back from the About screen.
-        private void OnAboutRequested(object? sender, EventArgs e) =>
-            Dispatcher.UIThread.Post(() => FlyoutBase.ShowAttachedFlyout(this), DispatcherPriority.Background);
+        InitializeComponent();
     }
+
+    protected override void OnDataContextChanged(EventArgs e)
+    {
+        base.OnDataContextChanged(e);
+        if (menu is not null)
+            menu.AboutRequested -= OnAboutRequested;
+        menu = DataContext as MainMenu;
+        if (menu is not null)
+            menu.AboutRequested += OnAboutRequested;
+    }
+
+    // Posted after the close of the menu, so the menu does not take the focus back from the About screen.
+    private void OnAboutRequested(object? sender, EventArgs e) =>
+        Dispatcher.UIThread.Post(() => FlyoutBase.ShowAttachedFlyout(this), DispatcherPriority.Background);
 }

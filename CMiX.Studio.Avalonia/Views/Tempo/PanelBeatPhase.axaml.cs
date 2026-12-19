@@ -3,13 +3,12 @@
 
 using Avalonia.Controls;
 
-namespace CMiX.Studio.Avalonia.Views.Tempo
+namespace CMiX.Studio.Avalonia.Views.Tempo;
+
+public partial class PanelBeatPhase : UserControl
 {
-    public partial class PanelBeatPhase : UserControl
+    public PanelBeatPhase()
     {
-        public PanelBeatPhase()
-        {
-            InitializeComponent();
-        }
+        InitializeComponent();
     }
 }

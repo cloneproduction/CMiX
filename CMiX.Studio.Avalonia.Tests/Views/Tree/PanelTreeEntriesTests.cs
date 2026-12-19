@@ -23,570 +23,569 @@ using Xunit;
 using static CMiX.Studio.Avalonia.Tests.Support.TreeFixtures;
 using static CMiX.Studio.Avalonia.Tests.Support.TreeLook;
 
-namespace CMiX.Studio.Avalonia.Tests.Views.Tree
+namespace CMiX.Studio.Avalonia.Tests.Views.Tree;
+
+public class PanelTreeEntriesTests : IDisposable
 {
-    public class PanelTreeEntriesTests : IDisposable
+    private readonly Scene scene = CreateScene();
+    private readonly Window window;
+    private readonly PanelProjectTree view;
+
+    public PanelTreeEntriesTests()
     {
-        private readonly Scene scene = CreateScene();
-        private readonly Window window;
-        private readonly PanelProjectTree view;
+        var screen = TreeTestScreen.Show(scene.Tree, 400, 900);
+        view = screen.View;
+        window = screen.Window;
+    }
 
-        public PanelTreeEntriesTests()
+    public void Dispose() => window.Close();
+
+    private PanelTreeEntries Panel => view.Entries;
+
+    private EntryTree EntryOf(TreeNode node) => Assert.IsType<EntryTree>(Panel.EntryOf(TreeKeys.Of(node)));
+
+    private EntryTree EntryOf(TreePlace place) => Assert.IsType<EntryTree>(Panel.EntryOf(place.Key));
+
+    private static T Named<T>(Control root, string name) where T : Control =>
+        root.GetVisualDescendants().OfType<T>().First(control => control.Name == name);
+
+    private Rect BoxOf(EntryTree entry) => new(entry.Box.TranslatePoint(new Point(0, 0), Panel)!.Value, entry.Box.Bounds.Size);
+
+    private Point InWindow(double x, double y) => Panel.TranslatePoint(new Point(x, y), window)!.Value;
+
+    [AvaloniaFact]
+    public void Arrange_VisibleEntries_PutsEachEntryAtItsIndexTimesThePitch()
+    {
+        var places = Panel.Layout.Places;
+
+        Assert.True(places.Count > 3);
+        for (var index = 0; index < places.Count; index++)
+            Assert.Equal(index * TreeSizes.Default.Pitch, BoxOf(EntryOf(places[index])).Y);
+    }
+
+    [AvaloniaFact]
+    public void Arrange_EveryEntry_HasABoxOneEntryHighAndAsWideAsThePanel()
+    {
+        Assert.All(Panel.Layout.Places, place =>
         {
-            var screen = TreeTestScreen.Show(scene.Tree, 400, 900);
-            view = screen.View;
-            window = screen.Window;
-        }
+            var box = BoxOf(EntryOf(place));
+            Assert.Equal(TreeSizes.Default.EntryHeight, box.Height);
+            Assert.Equal(0, box.X);
+            Assert.Equal(Panel.Bounds.Width, box.Width);
+        });
+    }
 
-        public void Dispose() => window.Close();
-
-        private PanelTreeEntries Panel => view.Entries;
-
-        private EntryTree EntryOf(TreeNode node) => Assert.IsType<EntryTree>(Panel.EntryOf(TreeKeys.Of(node)));
-
-        private EntryTree EntryOf(TreePlace place) => Assert.IsType<EntryTree>(Panel.EntryOf(place.Key));
-
-        private static T Named<T>(Control root, string name) where T : Control =>
-            root.GetVisualDescendants().OfType<T>().First(control => control.Name == name);
-
-        private Rect BoxOf(EntryTree entry) => new(entry.Box.TranslatePoint(new Point(0, 0), Panel)!.Value, entry.Box.Bounds.Size);
-
-        private Point InWindow(double x, double y) => Panel.TranslatePoint(new Point(x, y), window)!.Value;
-
-        [AvaloniaFact]
-        public void Arrange_VisibleEntries_PutsEachEntryAtItsIndexTimesThePitch()
+    [AvaloniaFact]
+    public void Arrange_EntriesAtSeveralDepths_IndentTheContentTreeIndentPerDepth()
+    {
+        Assert.Contains(Panel.Layout.Places, place => place.Depth >= 2);
+        Assert.All(Panel.Layout.Places, place =>
         {
-            var places = Panel.Layout.Places;
-
-            Assert.True(places.Count > 3);
-            for (var index = 0; index < places.Count; index++)
-                Assert.Equal(index * TreeSizes.Default.Pitch, BoxOf(EntryOf(places[index])).Y);
-        }
-
-        [AvaloniaFact]
-        public void Arrange_EveryEntry_HasABoxOneEntryHighAndAsWideAsThePanel()
-        {
-            Assert.All(Panel.Layout.Places, place =>
-            {
-                var box = BoxOf(EntryOf(place));
-                Assert.Equal(TreeSizes.Default.EntryHeight, box.Height);
-                Assert.Equal(0, box.X);
-                Assert.Equal(Panel.Bounds.Width, box.Width);
-            });
-        }
-
-        [AvaloniaFact]
-        public void Arrange_EntriesAtSeveralDepths_IndentTheContentTreeIndentPerDepth()
-        {
-            Assert.Contains(Panel.Layout.Places, place => place.Depth >= 2);
-            Assert.All(Panel.Layout.Places, place =>
-            {
-                var entry = EntryOf(place);
-                Assert.Equal(place.Depth * TokenSize("TreeIndent"), entry.IndentedContent.TranslatePoint(new Point(0, 0), entry)!.Value.X);
-            });
-        }
-
-        [AvaloniaFact]
-        public void Arrange_TwoEntries_AreSpacingXSApartBetweenTheirBoxes()
-        {
-            var places = Panel.Layout.Places;
-
-            Assert.Equal(TokenSize("SpacingXS"), Panel.EntryGap);
-            for (var index = 1; index < places.Count; index++)
-            {
-                Assert.Equal(BoxOf(EntryOf(places[index - 1])).Bottom + TokenSize("SpacingXS"), BoxOf(EntryOf(places[index])).Y);
-                Assert.Equal(EntryOf(places[index - 1]).Bounds.Bottom, EntryOf(places[index]).Bounds.Y);
-            }
-        }
-
-        [AvaloniaFact]
-        public void Press_HalfAPixelAboveTheLowerBox_SelectsTheLowerEntry()
-        {
-            var lower = EntryOf(Panel.Layout.Places[2]);
-
-            window.Click(InWindow(Panel.Bounds.Width - 100, BoxOf(lower).Y - 0.5));
-
-            Assert.Same(lower.DataContext, scene.Tree.SelectedNode);
-        }
-
-        [AvaloniaFact]
-        public void Press_HalfAPixelBelowTheUpperBox_SelectsTheUpperEntry()
-        {
-            var upper = EntryOf(Panel.Layout.Places[1]);
-
-            window.Click(InWindow(Panel.Bounds.Width - 100, BoxOf(upper).Bottom + 0.5));
-
-            Assert.Same(upper.DataContext, scene.Tree.SelectedNode);
-        }
-
-        [AvaloniaTheory]
-        [InlineData(0)]
-        [InlineData(2)]
-        public void Arrange_AnEntryAtADepth_HasTheBandAndTheOutlineAtFullWidth(int depth)
-        {
-            var entry = EntryOf(Panel.Layout.Places.First(place => place.Depth == depth));
-
-            Assert.All([entry.Band, Named<Border>(entry, "outline")], box =>
-            {
-                Assert.Equal(0, box.TranslatePoint(new Point(0, 0), entry)!.Value.X);
-                Assert.Equal(entry.Bounds.Width, box.Bounds.Width);
-            });
-        }
-
-        [AvaloniaFact]
-        public void Arrange_EveryEntry_DrawsFourEdgesOfOutlineThicknessAndAllCorners()
-        {
-            Assert.All(Panel.Layout.Places, place =>
-            {
-                var entry = EntryOf(place);
-                var outline = Named<Border>(entry, "outline");
-
-                Assert.Equal(Token("OutlineWidgetBrush"), ColorOf(outline.BorderBrush));
-                Assert.Equal(TokenThickness("OutlineThickness"), outline.BorderThickness);
-                Assert.Equal(BoxOf(entry), new Rect(outline.TranslatePoint(new Point(0, 0), Panel)!.Value, outline.Bounds.Size));
-                Assert.Equal(TokenCorner("CornerRadiusAll"), outline.CornerRadius);
-                Assert.Equal(TokenCorner("CornerRadiusAll"), entry.CornerRadius);
-            });
-        }
-
-        private static CornerRadius TokenCorner(string key) => (CornerRadius)Application.Current!.FindResource(key)!;
-
-        [AvaloniaFact]
-        public void CursorFrame_AMiddleEntry_FramesTheBoxOfTheEntry()
-        {
-            var places = Panel.Layout.Places;
-            var above = EntryOf(places[1]);
-            var entry = EntryOf(places[2]);
-            scene.Tree.CursorNode = (TreeNode)entry.DataContext!;
-            window.Settle();
-
-            var frame = Named<Border>(entry, "cursorFrame");
-
-            Assert.True(frame.IsEffectivelyVisible);
-            Assert.Equal(places[2].Y, frame.TranslatePoint(new Point(0, 0), Panel)!.Value.Y);
-            Assert.Equal(places[2].EntryHeight, frame.Bounds.Height);
-            Assert.Equal(frame.BorderThickness.Left, frame.BorderThickness.Top);
-            Assert.True(entry.ZIndex > above.ZIndex);
-            Assert.All(frame.GetVisualAncestors().TakeWhile(visual => visual != Panel), visual => Assert.False(visual.ClipToBounds, visual.GetType().Name));
-        }
-
-        [AvaloniaFact]
-        public void CursorFrame_TheFirstEntry_StaysInsideTheBox()
-        {
-            var entry = EntryOf(Panel.Layout.Places[0]);
-            scene.Tree.CursorNode = (TreeNode)entry.DataContext!;
-            window.Settle();
-
-            var frame = Named<Border>(entry, "cursorFrame");
-
-            Assert.Equal(BoxOf(entry).Y, frame.TranslatePoint(new Point(0, 0), Panel)!.Value.Y);
-            Assert.Equal(BoxOf(entry).Height, frame.Bounds.Height);
-        }
-
-        [AvaloniaFact]
-        public void Arrange_EveryEntry_HasTheEntryLayer()
-        {
-            Assert.All(Panel.Layout.Places, place => Assert.Equal(TreeLayers.Entry, EntryOf(place).ZIndex));
-        }
-
-        [AvaloniaFact]
-        public void IsExpanded_AClosedCard_HidesItsEntriesAndMovesTheNextEntriesUp()
-        {
-            var layer = scene.LayerNodeOfA(0);
-            var topOfB = BoxOf(EntryOf(scene.NodeB)).Y;
-
-            scene.NodeA.IsExpanded = false;
-            window.Settle();
-
-            Assert.Null(Panel.EntryOf(TreeKeys.Of(layer)));
-            var indexOfB = Panel.Layout.Places.ToList().FindIndex(place => place.Key == TreeKeys.Of(scene.NodeB));
-            Assert.True(BoxOf(EntryOf(scene.NodeB)).Y < topOfB);
-            Assert.Equal(indexOfB * TreeSizes.Default.Pitch, BoxOf(EntryOf(scene.NodeB)).Y);
-        }
-
-        [AvaloniaFact]
-        public void IsExpanded_ACardClosesAndOpens_KeepsTheEntryControlOfEachShownEntry()
-        {
-            var entryB = EntryOf(scene.NodeB);
-
-            scene.NodeA.IsExpanded = false;
-            window.Settle();
-            scene.NodeA.IsExpanded = true;
-            window.Settle();
-
-            Assert.Same(entryB, EntryOf(scene.NodeB));
-        }
-
-        [AvaloniaTheory]
-        [InlineData(true)]
-        [InlineData(false)]
-        public void OnEntryTapped_TheIconOfACard_KeepsTheCardAsItIs(bool isExpanded)
-        {
-            scene.NodeA.IsExpanded = isExpanded;
-            window.Settle();
-
-            window.Click(EntryOf(scene.NodeA).IconHit);
-
-            Assert.Equal(isExpanded, scene.NodeA.IsExpanded);
-        }
-
-        [AvaloniaFact]
-        public void OnEntryTapped_TheIconOfAnItem_ChangesNothing()
-        {
-            var place = Panel.Layout.Places.First(candidate => !candidate.CanToggle);
             var entry = EntryOf(place);
-            var node = Assert.IsType<TreeNode>(entry.DataContext);
-            var wasExpanded = node.IsExpanded;
-            var entryCount = Panel.Layout.Places.Count;
+            Assert.Equal(place.Depth * TokenSize("TreeIndent"), entry.IndentedContent.TranslatePoint(new Point(0, 0), entry)!.Value.X);
+        });
+    }
 
-            window.Click(entry.IconHit);
+    [AvaloniaFact]
+    public void Arrange_TwoEntries_AreSpacingXSApartBetweenTheirBoxes()
+    {
+        var places = Panel.Layout.Places;
 
-            Assert.Equal(wasExpanded, node.IsExpanded);
-            Assert.Equal(entryCount, Panel.Layout.Places.Count);
-        }
-
-        [AvaloniaFact]
-        public void Arrange_TheTogglesOfALayer_SitAtTheRightEdgeWithTheTokenGap()
+        Assert.Equal(TokenSize("SpacingXS"), Panel.EntryGap);
+        for (var index = 1; index < places.Count; index++)
         {
-            var entry = EntryOf(scene.LayerNodeOfA(0));
-            var slots = entry.Toggles.GetVisualDescendants().OfType<Border>().Where(border => border.Classes.Contains("slot")).ToList();
-            var visibility = slots.Single(slot => slot.Classes.Contains("visibility"));
-            var solo = slots.Single(slot => slot.Classes.Contains("solo"));
-
-            var visibilityLeft = visibility.TranslatePoint(new Point(0, 0), entry)!.Value.X;
-            var soloLeft = solo.TranslatePoint(new Point(0, 0), entry)!.Value.X;
-
-            Assert.Equal(TokenSize("ControlHeightXS"), visibility.Bounds.Width);
-            Assert.Equal(TokenSize("ControlHeightXS"), solo.Bounds.Width);
-            Assert.Equal(entry.Bounds.Width - TokenSize("SpacingContent") - TokenSize("SpacingIcons"), visibilityLeft + visibility.Bounds.Width, 0.5);
-            Assert.Equal(TokenSize("SpacingIcons"), visibilityLeft - (soloLeft + solo.Bounds.Width), 0.5);
+            Assert.Equal(BoxOf(EntryOf(places[index - 1])).Bottom + TokenSize("SpacingXS"), BoxOf(EntryOf(places[index])).Y);
+            Assert.Equal(EntryOf(places[index - 1]).Bounds.Bottom, EntryOf(places[index]).Bounds.Y);
         }
+    }
 
-        [AvaloniaFact]
-        public void Arrange_TheTogglesAtEveryDepth_LineUp()
+    [AvaloniaFact]
+    public void Press_HalfAPixelAboveTheLowerBox_SelectsTheLowerEntry()
+    {
+        var lower = EntryOf(Panel.Layout.Places[2]);
+
+        window.Click(InWindow(Panel.Bounds.Width - 100, BoxOf(lower).Y - 0.5));
+
+        Assert.Same(lower.DataContext, scene.Tree.SelectedNode);
+    }
+
+    [AvaloniaFact]
+    public void Press_HalfAPixelBelowTheUpperBox_SelectsTheUpperEntry()
+    {
+        var upper = EntryOf(Panel.Layout.Places[1]);
+
+        window.Click(InWindow(Panel.Bounds.Width - 100, BoxOf(upper).Bottom + 0.5));
+
+        Assert.Same(upper.DataContext, scene.Tree.SelectedNode);
+    }
+
+    [AvaloniaTheory]
+    [InlineData(0)]
+    [InlineData(2)]
+    public void Arrange_AnEntryAtADepth_HasTheBandAndTheOutlineAtFullWidth(int depth)
+    {
+        var entry = EntryOf(Panel.Layout.Places.First(place => place.Depth == depth));
+
+        Assert.All([entry.Band, Named<Border>(entry, "outline")], box =>
         {
-            var rights = Panel.Layout.Places.Select(place => EntryOf(place).Toggles)
-                .Select(toggles => toggles.TranslatePoint(new Point(toggles.Bounds.Width, 0), Panel)!.Value.X).Distinct().ToList();
+            Assert.Equal(0, box.TranslatePoint(new Point(0, 0), entry)!.Value.X);
+            Assert.Equal(entry.Bounds.Width, box.Bounds.Width);
+        });
+    }
 
-            Assert.Single(rights);
-        }
-
-        [AvaloniaFact]
-        public void Show_AnEntryThatMovesWithTheDefaultTime_SlidesItsRenderIn160MillisecondsAndNotItsTop()
+    [AvaloniaFact]
+    public void Arrange_EveryEntry_DrawsFourEdgesOfOutlineThicknessAndAllCorners()
+    {
+        Assert.All(Panel.Layout.Places, place =>
         {
-            var moved = CreateScene([1, 1]);
-            var other = new PanelProjectTree { DataContext = moved.Tree };
-            var screen = new Window { Content = other, Width = 400, Height = 600 };
-            screen.Show();
-            TreeTestScreen.Settle(screen);
-            var entry = Assert.IsType<EntryTree>(other.Entries.EntryOf(moved.Tree.CompositionNodes()[1]));
-            var before = PanelTreeEntries.GetTop(entry);
+            var entry = EntryOf(place);
+            var outline = Named<Border>(entry, "outline");
 
-            moved.Tree.CompositionNodes()[0].IsExpanded = false;
-            other.Entries.ApplyTreeChanges();
+            Assert.Equal(Token("OutlineWidgetBrush"), ColorOf(outline.BorderBrush));
+            Assert.Equal(TokenThickness("OutlineThickness"), outline.BorderThickness);
+            Assert.Equal(BoxOf(entry), new Rect(outline.TranslatePoint(new Point(0, 0), Panel)!.Value, outline.Bounds.Size));
+            Assert.Equal(TokenCorner("CornerRadiusAll"), outline.CornerRadius);
+            Assert.Equal(TokenCorner("CornerRadiusAll"), entry.CornerRadius);
+        });
+    }
 
-            var transition = Assert.Single(entry.Transitions!.OfType<TransformOperationsTransition>());
-            var top = PanelTreeEntries.GetTop(entry);
-            var shown = TreeEntrySlide.ShownTopOf(entry);
-            screen.Close();
+    private static CornerRadius TokenCorner(string key) => (CornerRadius)Application.Current!.FindResource(key)!;
 
-            Assert.Same(Visual.RenderTransformProperty, transition.Property);
-            Assert.Equal(TimeSpan.FromMilliseconds(160), transition.Duration);
-            Assert.True(top < before);
-            Assert.True(shown > top);
-        }
+    [AvaloniaFact]
+    public void CursorFrame_AMiddleEntry_FramesTheBoxOfTheEntry()
+    {
+        var places = Panel.Layout.Places;
+        var above = EntryOf(places[1]);
+        var entry = EntryOf(places[2]);
+        scene.Tree.CursorNode = (TreeNode)entry.DataContext!;
+        window.Settle();
 
-        [AvaloniaFact]
-        public void Show_AnEntry_HasTheRestBandAndTheRestText()
-        {
-            var entry = EntryOf(scene.LayerNodeOfA(0));
+        var frame = Named<Border>(entry, "cursorFrame");
 
-            Assert.Equal(Token("EntryRestBandBrush"), ColorOf(Named<Border>(entry, "band").Background));
-            Assert.Equal(Token("TextQuietBrush"), ColorOf(Named<TextBoxEditable>(entry, "PART_Name").Foreground));
-        }
+        Assert.True(frame.IsEffectivelyVisible);
+        Assert.Equal(places[2].Y, frame.TranslatePoint(new Point(0, 0), Panel)!.Value.Y);
+        Assert.Equal(places[2].EntryHeight, frame.Bounds.Height);
+        Assert.Equal(frame.BorderThickness.Left, frame.BorderThickness.Top);
+        Assert.True(entry.ZIndex > above.ZIndex);
+        Assert.All(frame.GetVisualAncestors().TakeWhile(visual => visual != Panel), visual => Assert.False(visual.ClipToBounds, visual.GetType().Name));
+    }
 
-        [AvaloniaFact]
-        public void Show_TheIconOfAnEntry_HasTheKindColourAndTheIconSize()
-        {
-            var node = scene.NodeA;
-            var icon = Named<AppIcon>(EntryOf(node), "PART_KindIcon");
-            var expected = CategoryPalette.FromApplication().For(node.Category!.Value, node.ComposableDepth, node.KindDepth).Of(ToneRole.KindSelected);
+    [AvaloniaFact]
+    public void CursorFrame_TheFirstEntry_StaysInsideTheBox()
+    {
+        var entry = EntryOf(Panel.Layout.Places[0]);
+        scene.Tree.CursorNode = (TreeNode)entry.DataContext!;
+        window.Settle();
 
-            Assert.Equal(expected, ColorOf(icon.Foreground));
-            Assert.Equal((double)icon.FindResource("IconSize")!, icon.Size);
-            Assert.Equal(TokenThickness("PaddingContent").Left + TokenSize("IconSize") + TokenSize("SpacingContent"), icon.TranslatePoint(new Point(0, 0), EntryOf(node).IndentedContent)!.Value.X);
-        }
+        var frame = Named<Border>(entry, "cursorFrame");
 
-        [AvaloniaFact]
-        public void Entry_TheKindIcon_IsSpacingContentAfterTheChevronBoxAndBeforeTheName()
-        {
-            var entry = EntryOf(scene.LayerNodeOfA(0));
-            var icon = Named<AppIcon>(entry, "PART_KindIcon");
-            var origin = icon.TranslatePoint(new Point(0, 0), entry.Box)!.Value;
-            var chevronRight = entry.ChevronHit.TranslatePoint(new Point(entry.ChevronHit.Bounds.Width, 0), entry.Box)!.Value.X;
+        Assert.Equal(BoxOf(entry).Y, frame.TranslatePoint(new Point(0, 0), Panel)!.Value.Y);
+        Assert.Equal(BoxOf(entry).Height, frame.Bounds.Height);
+    }
 
-            Assert.Equal((double)entry.FindResource("ControlHeightMD")!, entry.Box.Bounds.Height);
-            Assert.Equal(TokenSize("SpacingContent"), origin.X - chevronRight, 0.5);
-            Assert.Equal(TokenSize("SpacingContent"), LeftIn(entry.NameText, entry.Box) - (origin.X + icon.Bounds.Width), 0.5);
-            var inset = ((double)entry.FindResource("ControlHeightMD")! - (double)entry.FindResource("IconSize")!) / 2;
-            var square = icon.GetVisualDescendants().OfType<Viewbox>().Single();
-            var top = square.TranslatePoint(new Point(0, 0), entry.Box)!.Value.Y;
-            Assert.Equal(inset, top, 0.5);
-            Assert.Equal(inset, entry.Box.Bounds.Height - (top + square.Bounds.Height), 0.5);
-        }
+    [AvaloniaFact]
+    public void Arrange_EveryEntry_HasTheEntryLayer()
+    {
+        Assert.All(Panel.Layout.Places, place => Assert.Equal(TreeLayers.Entry, EntryOf(place).ZIndex));
+    }
 
-        private static Chevron ChevronOf(EntryTree entry) => entry.GetVisualDescendants().OfType<Chevron>().Single();
+    [AvaloniaFact]
+    public void IsExpanded_AClosedCard_HidesItsEntriesAndMovesTheNextEntriesUp()
+    {
+        var layer = scene.LayerNodeOfA(0);
+        var topOfB = BoxOf(EntryOf(scene.NodeB)).Y;
 
-        private static double LeftIn(Visual part, Visual root) => part.TranslatePoint(new Point(0, 0), root)!.Value.X;
+        scene.NodeA.IsExpanded = false;
+        window.Settle();
 
-        [AvaloniaFact]
-        public void Entry_TheChevronOfACard_IsAChevronBoxAtThePaddingFromTheIndentBeforeTheKindIcon()
-        {
-            var entry = EntryOf(scene.NodeA);
-            var chevron = ChevronOf(entry);
-            var indented = entry.IndentedContent;
-            var size = TokenSize("IconSize");
+        Assert.Null(Panel.EntryOf(TreeKeys.Of(layer)));
+        var indexOfB = Panel.Layout.Places.ToList().FindIndex(place => place.Key == TreeKeys.Of(scene.NodeB));
+        Assert.True(BoxOf(EntryOf(scene.NodeB)).Y < topOfB);
+        Assert.Equal(indexOfB * TreeSizes.Default.Pitch, BoxOf(EntryOf(scene.NodeB)).Y);
+    }
 
-            Assert.True(chevron.IsVisible);
-            Assert.Equal(size, chevron.Bounds.Width, 0.5);
-            Assert.Equal(TokenSize("IconSize"), chevron.Bounds.Height, 0.5);
-            Assert.Equal(TokenThickness("PaddingContent").Left, LeftIn(chevron, entry) - LeftIn(indented, entry), 0.5);
-            Assert.Equal(LeftIn(chevron, entry) + size + TokenSize("SpacingContent"), LeftIn(entry.IconHit, entry), 0.5);
-            Assert.Equal(entry.Bounds.Height / 2, chevron.TranslatePoint(new Point(0, chevron.Bounds.Height / 2), entry)!.Value.Y, 0.5);
-        }
+    [AvaloniaFact]
+    public void IsExpanded_ACardClosesAndOpens_KeepsTheEntryControlOfEachShownEntry()
+    {
+        var entryB = EntryOf(scene.NodeB);
 
-        [AvaloniaFact]
-        public void Entry_TheChevronOfAChild_IsUnderTheKindIconOfItsParent()
-        {
-            var parent = scene.NodeA;
-            var child = parent.Children[0];
+        scene.NodeA.IsExpanded = false;
+        window.Settle();
+        scene.NodeA.IsExpanded = true;
+        window.Settle();
 
-            Assert.Equal(LeftIn(EntryOf(parent).IconHit, Panel), LeftIn(ChevronOf(EntryOf(child)), Panel), 0.5);
-        }
+        Assert.Same(entryB, EntryOf(scene.NodeB));
+    }
 
-        [AvaloniaFact]
-        public void Entry_AnItem_HasAnEmptyChevronCellAndItsIconWhereTheIconOfACardIsAtTheSameDepth()
-        {
-            var item = Panel.Layout.Places.First(place => !place.CanToggle);
-            var card = Panel.Layout.Places.First(place => place.CanToggle);
-            var itemEntry = EntryOf(item);
-            var cardEntry = EntryOf(card);
+    [AvaloniaTheory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void OnEntryTapped_TheIconOfACard_KeepsTheCardAsItIs(bool isExpanded)
+    {
+        scene.NodeA.IsExpanded = isExpanded;
+        window.Settle();
 
-            Assert.False(ChevronOf(itemEntry).IsVisible);
-            Assert.Equal(cardEntry.ChevronHit.Bounds.Width, itemEntry.ChevronHit.Bounds.Width);
-            Assert.Equal(LeftIn(Named<AppIcon>(cardEntry, "PART_KindIcon"), cardEntry) - card.Indent, LeftIn(Named<AppIcon>(itemEntry, "PART_KindIcon"), itemEntry) - item.Indent);
-            Assert.Equal(LeftIn(cardEntry.NameText, cardEntry) - card.Indent, LeftIn(itemEntry.NameText, itemEntry) - item.Indent);
-        }
+        window.Click(EntryOf(scene.NodeA).IconHit);
 
-        [AvaloniaTheory]
-        [InlineData(true)]
-        [InlineData(false)]
-        public void OnEntryTapped_TheChevronOfACard_ClosesAndOpensTheCard(bool isExpanded)
-        {
-            scene.NodeA.IsExpanded = isExpanded;
-            window.Settle();
+        Assert.Equal(isExpanded, scene.NodeA.IsExpanded);
+    }
 
-            window.Click(EntryOf(scene.NodeA).ChevronHit);
+    [AvaloniaFact]
+    public void OnEntryTapped_TheIconOfAnItem_ChangesNothing()
+    {
+        var place = Panel.Layout.Places.First(candidate => !candidate.CanToggle);
+        var entry = EntryOf(place);
+        var node = Assert.IsType<TreeNode>(entry.DataContext);
+        var wasExpanded = node.IsExpanded;
+        var entryCount = Panel.Layout.Places.Count;
 
-            Assert.Equal(!isExpanded, scene.NodeA.IsExpanded);
-        }
+        window.Click(entry.IconHit);
 
-        [AvaloniaFact]
-        public void OnEntryTapped_TheChevronOfACard_KeepsTheSelection()
-        {
-            scene.Tree.SelectedNode = scene.NodeB;
-            window.Settle();
+        Assert.Equal(wasExpanded, node.IsExpanded);
+        Assert.Equal(entryCount, Panel.Layout.Places.Count);
+    }
 
-            window.Click(EntryOf(scene.NodeA).ChevronHit);
+    [AvaloniaFact]
+    public void Arrange_TheTogglesOfALayer_SitAtTheRightEdgeWithTheTokenGap()
+    {
+        var entry = EntryOf(scene.LayerNodeOfA(0));
+        var slots = entry.Toggles.GetVisualDescendants().OfType<Border>().Where(border => border.Classes.Contains("slot")).ToList();
+        var visibility = slots.Single(slot => slot.Classes.Contains("visibility"));
+        var solo = slots.Single(slot => slot.Classes.Contains("solo"));
 
-            Assert.Same(scene.NodeB, scene.Tree.SelectedNode);
-        }
+        var visibilityLeft = visibility.TranslatePoint(new Point(0, 0), entry)!.Value.X;
+        var soloLeft = solo.TranslatePoint(new Point(0, 0), entry)!.Value.X;
 
-        [AvaloniaFact]
-        public void IsExpanded_ACard_TurnsItsChevronDownWhenOpenAndRightWhenClosed()
-        {
-            var chevron = ChevronOf(EntryOf(scene.NodeA));
-            Assert.Equal(-90, chevron.ClosedAngle);
-            Assert.Equal(0, chevron.OpenAngle);
-            Assert.True(chevron.IsOpen);
-            Assert.Equal(0, chevron.Angle);
+        Assert.Equal(TokenSize("ControlHeightXS"), visibility.Bounds.Width);
+        Assert.Equal(TokenSize("ControlHeightXS"), solo.Bounds.Width);
+        Assert.Equal(entry.Bounds.Width - TokenSize("SpacingContent") - TokenSize("SpacingIcons"), visibilityLeft + visibility.Bounds.Width, 0.5);
+        Assert.Equal(TokenSize("SpacingIcons"), visibilityLeft - (soloLeft + solo.Bounds.Width), 0.5);
+    }
 
-            scene.NodeA.IsExpanded = false;
-            window.Settle();
+    [AvaloniaFact]
+    public void Arrange_TheTogglesAtEveryDepth_LineUp()
+    {
+        var rights = Panel.Layout.Places.Select(place => EntryOf(place).Toggles)
+            .Select(toggles => toggles.TranslatePoint(new Point(toggles.Bounds.Width, 0), Panel)!.Value.X).Distinct().ToList();
 
-            Assert.False(chevron.IsOpen);
-        }
+        Assert.Single(rights);
+    }
 
-        [AvaloniaFact]
-        public void IsExpanded_ACardThatCloses_TurnsItsChevronAsAnAnimation()
-        {
-            var chevron = ChevronOf(EntryOf(scene.NodeA));
+    [AvaloniaFact]
+    public void Show_AnEntryThatMovesWithTheDefaultTime_SlidesItsRenderIn160MillisecondsAndNotItsTop()
+    {
+        var moved = CreateScene([1, 1]);
+        var other = new PanelProjectTree { DataContext = moved.Tree };
+        var screen = new Window { Content = other, Width = 400, Height = 600 };
+        screen.Show();
+        TreeTestScreen.Settle(screen);
+        var entry = Assert.IsType<EntryTree>(other.Entries.EntryOf(moved.Tree.CompositionNodes()[1]));
+        var before = PanelTreeEntries.GetTop(entry);
 
-            scene.NodeA.IsExpanded = false;
-            Panel.ApplyTreeChanges();
-            Dispatcher.UIThread.RunJobs();
+        moved.Tree.CompositionNodes()[0].IsExpanded = false;
+        other.Entries.ApplyTreeChanges();
 
-            Assert.NotEqual(-90, chevron.Angle);
-        }
+        var transition = Assert.Single(entry.Transitions!.OfType<TransformOperationsTransition>());
+        var top = PanelTreeEntries.GetTop(entry);
+        var shown = TreeEntrySlide.ShownTopOf(entry);
+        screen.Close();
 
-        [AvaloniaFact]
-        public void Entry_AReusedEntryOfAnOpenCard_ShowsTheOpenChevronAtOnce()
-        {
-            scene.LayerNodeOfB(0).IsExpanded = true;
-            scene.NodeB.IsExpanded = false;
-            window.Settle();
-            var entriesOfA = Panel.Children.OfType<EntryTree>().Where(entry => entry.DataContext is TreeNode node && node.IsOrIsUnder(scene.NodeA)).ToList();
-            scene.NodeA.IsExpanded = false;
-            window.Settle();
+        Assert.Same(Visual.RenderTransformProperty, transition.Property);
+        Assert.Equal(TimeSpan.FromMilliseconds(160), transition.Duration);
+        Assert.True(top < before);
+        Assert.True(shown > top);
+    }
 
-            scene.NodeB.IsExpanded = true;
-            Panel.ApplyTreeChanges();
-            Dispatcher.UIThread.RunJobs();
+    [AvaloniaFact]
+    public void Show_AnEntry_HasTheRestBandAndTheRestText()
+    {
+        var entry = EntryOf(scene.LayerNodeOfA(0));
 
-            var reused = EntryOf(scene.LayerNodeOfB(0));
-            Assert.Contains(reused, entriesOfA);
-            Assert.True(ChevronOf(reused).IsOpen);
-            Assert.Equal(0, ChevronOf(reused).Angle);
-        }
+        Assert.Equal(Token("EntryRestBandBrush"), ColorOf(Named<Border>(entry, "band").Background));
+        Assert.Equal(Token("TextQuietBrush"), ColorOf(Named<TextBoxEditable>(entry, "PART_Name").Foreground));
+    }
 
-        [AvaloniaFact]
-        public void Entry_TheNameBox_StartsSpacingContentAfterTheKindIcon()
-        {
-            var entry = EntryOf(scene.LayerNodeOfA(0));
-            var iconRight = entry.IconHit.TranslatePoint(new Point(entry.IconHit.Bounds.Width, 0), entry)!.Value.X;
+    [AvaloniaFact]
+    public void Show_TheIconOfAnEntry_HasTheKindColourAndTheIconSize()
+    {
+        var node = scene.NodeA;
+        var icon = Named<AppIcon>(EntryOf(node), "PART_KindIcon");
+        var expected = CategoryPalette.FromApplication().For(node.Category!.Value, node.ComposableDepth, node.KindDepth).Of(ToneRole.KindSelected);
 
-            Assert.Equal(TokenSize("SpacingContent"), LeftIn(entry.NameText, entry) - iconRight, 0.5);
-        }
+        Assert.Equal(expected, ColorOf(icon.Foreground));
+        Assert.Equal((double)icon.FindResource("IconSize")!, icon.Size);
+        Assert.Equal(TokenThickness("PaddingContent").Left + TokenSize("IconSize") + TokenSize("SpacingContent"), icon.TranslatePoint(new Point(0, 0), EntryOf(node).IndentedContent)!.Value.X);
+    }
 
-        [AvaloniaFact]
-        public void Entry_TheTwoToggles_AreSpacingIconsApartAndEndSpacingContentAndSpacingIconsBeforeTheEntryEnd()
-        {
-            var entry = EntryOf(scene.LayerNodeOfA(0));
-            var slots = entry.Toggles.GetVisualDescendants().OfType<Border>().Where(border => border.Classes.Contains("slot")).ToList();
-            var solo = ToggleOf(slots.Single(slot => slot.Classes.Contains("solo")));
-            var eye = ToggleOf(slots.Single(slot => slot.Classes.Contains("visibility")));
+    [AvaloniaFact]
+    public void Entry_TheKindIcon_IsSpacingContentAfterTheChevronBoxAndBeforeTheName()
+    {
+        var entry = EntryOf(scene.LayerNodeOfA(0));
+        var icon = Named<AppIcon>(entry, "PART_KindIcon");
+        var origin = icon.TranslatePoint(new Point(0, 0), entry.Box)!.Value;
+        var chevronRight = entry.ChevronHit.TranslatePoint(new Point(entry.ChevronHit.Bounds.Width, 0), entry.Box)!.Value.X;
 
-            var soloRight = solo.TranslatePoint(new Point(solo.Bounds.Width, 0), entry)!.Value.X;
-            var eyeLeft = eye.TranslatePoint(new Point(0, 0), entry)!.Value.X;
-            var eyeRight = eye.TranslatePoint(new Point(eye.Bounds.Width, 0), entry)!.Value.X;
+        Assert.Equal((double)entry.FindResource("ControlHeightMD")!, entry.Box.Bounds.Height);
+        Assert.Equal(TokenSize("SpacingContent"), origin.X - chevronRight, 0.5);
+        Assert.Equal(TokenSize("SpacingContent"), LeftIn(entry.NameText, entry.Box) - (origin.X + icon.Bounds.Width), 0.5);
+        var inset = ((double)entry.FindResource("ControlHeightMD")! - (double)entry.FindResource("IconSize")!) / 2;
+        var square = icon.GetVisualDescendants().OfType<Viewbox>().Single();
+        var top = square.TranslatePoint(new Point(0, 0), entry.Box)!.Value.Y;
+        Assert.Equal(inset, top, 0.5);
+        Assert.Equal(inset, entry.Box.Bounds.Height - (top + square.Bounds.Height), 0.5);
+    }
 
-            Assert.Equal((double)solo.FindResource("ControlHeightXS")!, solo.Bounds.Width, 0.5);
-            Assert.Equal((double)eye.FindResource("ControlHeightXS")!, eye.Bounds.Width, 0.5);
-            Assert.Equal((double)eye.FindResource("SpacingIcons")!, eyeLeft - soloRight, 0.5);
-            Assert.Equal(TokenSize("SpacingContent") + TokenSize("SpacingIcons"), entry.Bounds.Width - eyeRight, 0.5);
-        }
+    private static Chevron ChevronOf(EntryTree entry) => entry.GetVisualDescendants().OfType<Chevron>().Single();
 
-        private static ToggleButton ToggleOf(Border slot) =>
-            slot.GetVisualDescendants().OfType<ToggleButton>().First(toggle => toggle.IsVisible);
+    private static double LeftIn(Visual part, Visual root) => part.TranslatePoint(new Point(0, 0), root)!.Value.X;
 
-        [AvaloniaFact]
-        public void Entry_AReusedEntry_TakesTheCursorClassOfItsNewNode()
-        {
-            scene.NodeB.IsExpanded = false;
-            window.Settle();
-            var layerOfA = scene.LayerNodeOfA(0);
-            scene.Tree.CursorNode = layerOfA;
-            window.Settle();
-            var entriesOfA = Panel.Children.OfType<EntryTree>().Where(entry => entry.DataContext is TreeNode node && node.IsOrIsUnder(scene.NodeA)).ToList();
-            Assert.Contains("cursor", EntryOf(layerOfA).Classes);
+    [AvaloniaFact]
+    public void Entry_TheChevronOfACard_IsAChevronBoxAtThePaddingFromTheIndentBeforeTheKindIcon()
+    {
+        var entry = EntryOf(scene.NodeA);
+        var chevron = ChevronOf(entry);
+        var indented = entry.IndentedContent;
+        var size = TokenSize("IconSize");
 
-            scene.NodeA.IsExpanded = false;
-            window.Settle();
-            scene.NodeB.IsExpanded = true;
-            window.Settle();
-            var layerOfB = scene.LayerNodeOfB(0);
-            scene.Tree.CursorNode = layerOfB;
-            window.Settle();
+        Assert.True(chevron.IsVisible);
+        Assert.Equal(size, chevron.Bounds.Width, 0.5);
+        Assert.Equal(TokenSize("IconSize"), chevron.Bounds.Height, 0.5);
+        Assert.Equal(TokenThickness("PaddingContent").Left, LeftIn(chevron, entry) - LeftIn(indented, entry), 0.5);
+        Assert.Equal(LeftIn(chevron, entry) + size + TokenSize("SpacingContent"), LeftIn(entry.IconHit, entry), 0.5);
+        Assert.Equal(entry.Bounds.Height / 2, chevron.TranslatePoint(new Point(0, chevron.Bounds.Height / 2), entry)!.Value.Y, 0.5);
+    }
 
-            var reused = EntryOf(layerOfB);
-            Assert.Contains(reused, entriesOfA);
-            Assert.Contains("cursor", reused.Classes);
-            Assert.All(Panel.Children.OfType<EntryTree>().Where(entry => entry.IsVisible),
-                entry => Assert.Equal(((TreeNode)entry.DataContext!).IsCursor, entry.Classes.Contains("cursor")));
-        }
+    [AvaloniaFact]
+    public void Entry_TheChevronOfAChild_IsUnderTheKindIconOfItsParent()
+    {
+        var parent = scene.NodeA;
+        var child = parent.Children[0];
 
-        [AvaloniaFact]
-        public void Entry_TheInspectedNode_HasTheInspectedClass()
-        {
-            var inspected = scene.LayerNodeOfA(0);
+        Assert.Equal(LeftIn(EntryOf(parent).IconHit, Panel), LeftIn(ChevronOf(EntryOf(child)), Panel), 0.5);
+    }
 
-            scene.Tree.Inspect(inspected);
-            window.Settle();
+    [AvaloniaFact]
+    public void Entry_AnItem_HasAnEmptyChevronCellAndItsIconWhereTheIconOfACardIsAtTheSameDepth()
+    {
+        var item = Panel.Layout.Places.First(place => !place.CanToggle);
+        var card = Panel.Layout.Places.First(place => place.CanToggle);
+        var itemEntry = EntryOf(item);
+        var cardEntry = EntryOf(card);
 
-            Assert.Contains("inspected", EntryOf(inspected).Classes);
-            Assert.DoesNotContain("inspected", EntryOf(scene.LayerNodeOfA(1)).Classes);
-        }
+        Assert.False(ChevronOf(itemEntry).IsVisible);
+        Assert.Equal(cardEntry.ChevronHit.Bounds.Width, itemEntry.ChevronHit.Bounds.Width);
+        Assert.Equal(LeftIn(Named<AppIcon>(cardEntry, "PART_KindIcon"), cardEntry) - card.Indent, LeftIn(Named<AppIcon>(itemEntry, "PART_KindIcon"), itemEntry) - item.Indent);
+        Assert.Equal(LeftIn(cardEntry.NameText, cardEntry) - card.Indent, LeftIn(itemEntry.NameText, itemEntry) - item.Indent);
+    }
 
-        [AvaloniaFact]
-        public void Entry_AtRest_HasTheBandAtFullWidthAndTheContentFromItsIndent()
-        {
-            var layer = scene.LayerNodeOfA(0);
-            scene.Tree.SelectedNode = null;
-            scene.Tree.CursorNode = scene.NodeA;
-            window.Settle();
-            var entry = EntryOf(layer);
-            var band = Named<Border>(entry, "band");
-            var indent = entry.Place!.Indent;
+    [AvaloniaTheory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void OnEntryTapped_TheChevronOfACard_ClosesAndOpensTheCard(bool isExpanded)
+    {
+        scene.NodeA.IsExpanded = isExpanded;
+        window.Settle();
 
-            Assert.True(indent > 0);
-            Assert.Equal(Colors.Transparent, TreeLook.FillOf(entry.Background));
-            Assert.Equal(Token("EntryRestBandBrush"), ColorOf(band.Background));
-            Assert.Equal(0, band.Bounds.X);
-            Assert.Equal(entry.Bounds.Width, band.Bounds.Width);
-            Assert.Equal(indent, entry.IndentedContent.Bounds.X);
-            Assert.Equal(entry.Bounds.Width - indent, entry.IndentedContent.Bounds.Width);
-        }
+        window.Click(EntryOf(scene.NodeA).ChevronHit);
 
-        [AvaloniaFact]
-        public void Entry_TheCursorEntry_HasTheBandAtFullWidth()
-        {
-            var layer = scene.LayerNodeOfA(0);
-            scene.Tree.SelectedNode = null;
-            scene.Tree.CursorNode = layer;
-            window.Settle();
-            var entry = EntryOf(layer);
+        Assert.Equal(!isExpanded, scene.NodeA.IsExpanded);
+    }
 
-            Assert.True(entry.Place!.Indent > 0);
-            Assert.Equal(Token("EntryRestBandBrush"), ColorOf(entry.Background));
-            Assert.Equal(Colors.Transparent, TreeLook.FillOf(Named<Border>(entry, "band").Background));
-            Assert.Equal(0, entry.Bounds.X);
-            Assert.Equal(Panel.Bounds.Width, entry.Bounds.Width);
-        }
+    [AvaloniaFact]
+    public void OnEntryTapped_TheChevronOfACard_KeepsTheSelection()
+    {
+        scene.Tree.SelectedNode = scene.NodeB;
+        window.Settle();
 
-        [AvaloniaFact]
-        public void Show_AGroupEntry_HasTheFolderIcon()
-        {
-            var group = Scene.LayersOf(scene.NodeA);
+        window.Click(EntryOf(scene.NodeA).ChevronHit);
 
-            Assert.Equal("Folder", EntryOf(group).IconKey);
-        }
+        Assert.Same(scene.NodeB, scene.Tree.SelectedNode);
+    }
 
-        [AvaloniaFact]
-        public void Show_TheNameOfACardAndOfAnItem_IsTwelvePixelsNormal()
-        {
-            var cardName = Named<TextBoxEditable>(EntryOf(scene.NodeA), "PART_Name");
-            var itemPlace = Panel.Layout.Places.First(place => !place.CanToggle);
-            var itemName = Named<TextBoxEditable>(EntryOf(itemPlace), "PART_Name");
+    [AvaloniaFact]
+    public void IsExpanded_ACard_TurnsItsChevronDownWhenOpenAndRightWhenClosed()
+    {
+        var chevron = ChevronOf(EntryOf(scene.NodeA));
+        Assert.Equal(-90, chevron.ClosedAngle);
+        Assert.Equal(0, chevron.OpenAngle);
+        Assert.True(chevron.IsOpen);
+        Assert.Equal(0, chevron.Angle);
 
-            Assert.Equal(12, cardName.FontSize);
-            Assert.Equal(FontWeight.Normal, cardName.FontWeight);
-            Assert.Equal(FontWeight.Normal, itemName.FontWeight);
-        }
+        scene.NodeA.IsExpanded = false;
+        window.Settle();
 
-        [AvaloniaFact]
-        public void Roots_OfThePanel_AreTheRootsOfTheTree()
-        {
-            Assert.Same(scene.Tree.Roots, Panel.Roots);
-        }
+        Assert.False(chevron.IsOpen);
+    }
 
-        [AvaloniaFact]
-        public void Text_TheNameBoxOfALayer_ShowsAndWritesTheNameOfTheLayer()
-        {
-            var nameBox = Named<TextBoxEditable>(EntryOf(scene.LayerNodeOfA(0)), "PART_Name");
+    [AvaloniaFact]
+    public void IsExpanded_ACardThatCloses_TurnsItsChevronAsAnAnimation()
+    {
+        var chevron = ChevronOf(EntryOf(scene.NodeA));
 
-            Assert.Equal(scene.Layer.Name.Value, nameBox.Text);
-            nameBox.Text = "Renamed";
-            Assert.Equal("Renamed", scene.Layer.Name.Value);
-        }
+        scene.NodeA.IsExpanded = false;
+        Panel.ApplyTreeChanges();
+        Dispatcher.UIThread.RunJobs();
+
+        Assert.NotEqual(-90, chevron.Angle);
+    }
+
+    [AvaloniaFact]
+    public void Entry_AReusedEntryOfAnOpenCard_ShowsTheOpenChevronAtOnce()
+    {
+        scene.LayerNodeOfB(0).IsExpanded = true;
+        scene.NodeB.IsExpanded = false;
+        window.Settle();
+        var entriesOfA = Panel.Children.OfType<EntryTree>().Where(entry => entry.DataContext is TreeNode node && node.IsOrIsUnder(scene.NodeA)).ToList();
+        scene.NodeA.IsExpanded = false;
+        window.Settle();
+
+        scene.NodeB.IsExpanded = true;
+        Panel.ApplyTreeChanges();
+        Dispatcher.UIThread.RunJobs();
+
+        var reused = EntryOf(scene.LayerNodeOfB(0));
+        Assert.Contains(reused, entriesOfA);
+        Assert.True(ChevronOf(reused).IsOpen);
+        Assert.Equal(0, ChevronOf(reused).Angle);
+    }
+
+    [AvaloniaFact]
+    public void Entry_TheNameBox_StartsSpacingContentAfterTheKindIcon()
+    {
+        var entry = EntryOf(scene.LayerNodeOfA(0));
+        var iconRight = entry.IconHit.TranslatePoint(new Point(entry.IconHit.Bounds.Width, 0), entry)!.Value.X;
+
+        Assert.Equal(TokenSize("SpacingContent"), LeftIn(entry.NameText, entry) - iconRight, 0.5);
+    }
+
+    [AvaloniaFact]
+    public void Entry_TheTwoToggles_AreSpacingIconsApartAndEndSpacingContentAndSpacingIconsBeforeTheEntryEnd()
+    {
+        var entry = EntryOf(scene.LayerNodeOfA(0));
+        var slots = entry.Toggles.GetVisualDescendants().OfType<Border>().Where(border => border.Classes.Contains("slot")).ToList();
+        var solo = ToggleOf(slots.Single(slot => slot.Classes.Contains("solo")));
+        var eye = ToggleOf(slots.Single(slot => slot.Classes.Contains("visibility")));
+
+        var soloRight = solo.TranslatePoint(new Point(solo.Bounds.Width, 0), entry)!.Value.X;
+        var eyeLeft = eye.TranslatePoint(new Point(0, 0), entry)!.Value.X;
+        var eyeRight = eye.TranslatePoint(new Point(eye.Bounds.Width, 0), entry)!.Value.X;
+
+        Assert.Equal((double)solo.FindResource("ControlHeightXS")!, solo.Bounds.Width, 0.5);
+        Assert.Equal((double)eye.FindResource("ControlHeightXS")!, eye.Bounds.Width, 0.5);
+        Assert.Equal((double)eye.FindResource("SpacingIcons")!, eyeLeft - soloRight, 0.5);
+        Assert.Equal(TokenSize("SpacingContent") + TokenSize("SpacingIcons"), entry.Bounds.Width - eyeRight, 0.5);
+    }
+
+    private static ToggleButton ToggleOf(Border slot) =>
+        slot.GetVisualDescendants().OfType<ToggleButton>().First(toggle => toggle.IsVisible);
+
+    [AvaloniaFact]
+    public void Entry_AReusedEntry_TakesTheCursorClassOfItsNewNode()
+    {
+        scene.NodeB.IsExpanded = false;
+        window.Settle();
+        var layerOfA = scene.LayerNodeOfA(0);
+        scene.Tree.CursorNode = layerOfA;
+        window.Settle();
+        var entriesOfA = Panel.Children.OfType<EntryTree>().Where(entry => entry.DataContext is TreeNode node && node.IsOrIsUnder(scene.NodeA)).ToList();
+        Assert.Contains("cursor", EntryOf(layerOfA).Classes);
+
+        scene.NodeA.IsExpanded = false;
+        window.Settle();
+        scene.NodeB.IsExpanded = true;
+        window.Settle();
+        var layerOfB = scene.LayerNodeOfB(0);
+        scene.Tree.CursorNode = layerOfB;
+        window.Settle();
+
+        var reused = EntryOf(layerOfB);
+        Assert.Contains(reused, entriesOfA);
+        Assert.Contains("cursor", reused.Classes);
+        Assert.All(Panel.Children.OfType<EntryTree>().Where(entry => entry.IsVisible),
+            entry => Assert.Equal(((TreeNode)entry.DataContext!).IsCursor, entry.Classes.Contains("cursor")));
+    }
+
+    [AvaloniaFact]
+    public void Entry_TheInspectedNode_HasTheInspectedClass()
+    {
+        var inspected = scene.LayerNodeOfA(0);
+
+        scene.Tree.Inspect(inspected);
+        window.Settle();
+
+        Assert.Contains("inspected", EntryOf(inspected).Classes);
+        Assert.DoesNotContain("inspected", EntryOf(scene.LayerNodeOfA(1)).Classes);
+    }
+
+    [AvaloniaFact]
+    public void Entry_AtRest_HasTheBandAtFullWidthAndTheContentFromItsIndent()
+    {
+        var layer = scene.LayerNodeOfA(0);
+        scene.Tree.SelectedNode = null;
+        scene.Tree.CursorNode = scene.NodeA;
+        window.Settle();
+        var entry = EntryOf(layer);
+        var band = Named<Border>(entry, "band");
+        var indent = entry.Place!.Indent;
+
+        Assert.True(indent > 0);
+        Assert.Equal(Colors.Transparent, TreeLook.FillOf(entry.Background));
+        Assert.Equal(Token("EntryRestBandBrush"), ColorOf(band.Background));
+        Assert.Equal(0, band.Bounds.X);
+        Assert.Equal(entry.Bounds.Width, band.Bounds.Width);
+        Assert.Equal(indent, entry.IndentedContent.Bounds.X);
+        Assert.Equal(entry.Bounds.Width - indent, entry.IndentedContent.Bounds.Width);
+    }
+
+    [AvaloniaFact]
+    public void Entry_TheCursorEntry_HasTheBandAtFullWidth()
+    {
+        var layer = scene.LayerNodeOfA(0);
+        scene.Tree.SelectedNode = null;
+        scene.Tree.CursorNode = layer;
+        window.Settle();
+        var entry = EntryOf(layer);
+
+        Assert.True(entry.Place!.Indent > 0);
+        Assert.Equal(Token("EntryRestBandBrush"), ColorOf(entry.Background));
+        Assert.Equal(Colors.Transparent, TreeLook.FillOf(Named<Border>(entry, "band").Background));
+        Assert.Equal(0, entry.Bounds.X);
+        Assert.Equal(Panel.Bounds.Width, entry.Bounds.Width);
+    }
+
+    [AvaloniaFact]
+    public void Show_AGroupEntry_HasTheFolderIcon()
+    {
+        var group = Scene.LayersOf(scene.NodeA);
+
+        Assert.Equal("Folder", EntryOf(group).IconKey);
+    }
+
+    [AvaloniaFact]
+    public void Show_TheNameOfACardAndOfAnItem_IsTwelvePixelsNormal()
+    {
+        var cardName = Named<TextBoxEditable>(EntryOf(scene.NodeA), "PART_Name");
+        var itemPlace = Panel.Layout.Places.First(place => !place.CanToggle);
+        var itemName = Named<TextBoxEditable>(EntryOf(itemPlace), "PART_Name");
+
+        Assert.Equal(12, cardName.FontSize);
+        Assert.Equal(FontWeight.Normal, cardName.FontWeight);
+        Assert.Equal(FontWeight.Normal, itemName.FontWeight);
+    }
+
+    [AvaloniaFact]
+    public void Roots_OfThePanel_AreTheRootsOfTheTree()
+    {
+        Assert.Same(scene.Tree.Roots, Panel.Roots);
+    }
+
+    [AvaloniaFact]
+    public void Text_TheNameBoxOfALayer_ShowsAndWritesTheNameOfTheLayer()
+    {
+        var nameBox = Named<TextBoxEditable>(EntryOf(scene.LayerNodeOfA(0)), "PART_Name");
+
+        Assert.Equal(scene.Layer.Name.Value, nameBox.Text);
+        nameBox.Text = "Renamed";
+        Assert.Equal("Renamed", scene.Layer.Name.Value);
     }
 }

@@ -21,121 +21,120 @@ using Xunit;
 using Composition = CMiX.Core.Compositing.Composition;
 using Layer = CMiX.Core.Compositing.Layer;
 
-namespace CMiX.Studio.Avalonia.Tests.Views.Compositing
+namespace CMiX.Studio.Avalonia.Tests.Views.Compositing;
+
+// The list box of Avalonia can lose its selection when the selected item moves (Avalonia issue 16279).
+// Whatever repairs it, the selection of the model and the selection shown must stay on the moved item.
+// A list box of Avalonia clears its selection on a click with the Ctrl key. The list and the model must not disagree afterwards.
+public class ListComposableTests : IDisposable
 {
-    // The list box of Avalonia can lose its selection when the selected item moves (Avalonia issue 16279).
-    // Whatever repairs it, the selection of the model and the selection shown must stay on the moved item.
-    // A list box of Avalonia clears its selection on a click with the Ctrl key. The list and the model must not disagree afterwards.
-    public class ListComposableTests : IDisposable
+    private readonly TestWindows windows = new();
+
+    public void Dispose() => windows.Dispose();
+
+    private (PrefabManager Layers, ListBox List, List<IControl> Items) Show()
     {
-        private readonly TestWindows windows = new();
+        var provider = TestServiceProviderFactory.Create();
+        var compositions = provider.GetRequiredService<PrefabManager>();
+        compositions.AddItem(typeof(Composition));
+        var layers = ((Composition)compositions.SelectedItem).LayerManager;
+        for (var i = 0; i < 3; i++)
+            layers.AddItem(typeof(Layer));
 
-        public void Dispose() => windows.Dispose();
+        var view = new ListComposable { ItemType = typeof(Layer), DataContext = layers };
+        windows.Add(new Window { Content = view, Width = 400, Height = 300 }).Show();
+        Dispatcher.UIThread.RunJobs();
 
-        private (PrefabManager Layers, ListBox List, List<IControl> Items) Show()
-        {
-            var provider = TestServiceProviderFactory.Create();
-            var compositions = provider.GetRequiredService<PrefabManager>();
-            compositions.AddItem(typeof(Composition));
-            var layers = ((Composition)compositions.SelectedItem).LayerManager;
-            for (var i = 0; i < 3; i++)
-                layers.AddItem(typeof(Layer));
+        return (layers, view.GetVisualDescendants().OfType<ListBox>().First(), layers.ManagerData.Items.ToList());
+    }
 
-            var view = new ListComposable { ItemType = typeof(Layer), DataContext = layers };
-            windows.Add(new Window { Content = view, Width = 400, Height = 300 }).Show();
-            Dispatcher.UIThread.RunJobs();
+    [AvaloniaFact]
+    public void Show_TheList_HoldsAManagerReorderThatMovesItsItems()
+    {
+        var (layers, list, items) = Show();
 
-            return (layers, view.GetVisualDescendants().OfType<ListBox>().First(), layers.ManagerData.Items.ToList());
-        }
+        Assert.IsType<ManagerReorder>(ListBoxReorder.GetTarget(list)).Dropped(0, 2);
 
-        [AvaloniaFact]
-        public void Show_TheList_HoldsAManagerReorderThatMovesItsItems()
-        {
-            var (layers, list, items) = Show();
+        Assert.Same(items[0], layers.ManagerData.Items[1]);
+    }
 
-            Assert.IsType<ManagerReorder>(ListBoxReorder.GetTarget(list)).Dropped(0, 2);
+    [AvaloniaFact]
+    public void DragHandleIsPressed_OfAnEntry_ReachesTheReorderTarget()
+    {
+        var (_, list, _) = Show();
+        var entry = list.GetVisualDescendants().OfType<EntryComposable>().First();
 
-            Assert.Same(items[0], layers.ManagerData.Items[1]);
-        }
+        entry.DragHandleIsPressed = true;
 
-        [AvaloniaFact]
-        public void DragHandleIsPressed_OfAnEntry_ReachesTheReorderTarget()
-        {
-            var (_, list, _) = Show();
-            var entry = list.GetVisualDescendants().OfType<EntryComposable>().First();
+        Assert.True(ListBoxReorder.GetTarget(list).DragHandleIsPressed);
+    }
 
-            entry.DragHandleIsPressed = true;
+    [AvaloniaFact]
+    public void Move_TheSelectedItem_KeepsItSelectedInTheModelAndInTheList()
+    {
+        var (layers, list, items) = Show();
+        Assert.Same(items[2], layers.SelectedItem);
 
-            Assert.True(ListBoxReorder.GetTarget(list).DragHandleIsPressed);
-        }
+        layers.MoveItemTo(items[2], 0);
+        Dispatcher.UIThread.RunJobs();
 
-        [AvaloniaFact]
-        public void Move_TheSelectedItem_KeepsItSelectedInTheModelAndInTheList()
-        {
-            var (layers, list, items) = Show();
-            Assert.Same(items[2], layers.SelectedItem);
+        Assert.Same(items[2], layers.SelectedItem);
+        Assert.Equal(0, layers.ManagerData.SelectedIndex);
+        Assert.Same(items[2], list.SelectedItem);
+        Assert.Equal(0, list.SelectedIndex);
+    }
 
-            layers.MoveItemTo(items[2], 0);
-            Dispatcher.UIThread.RunJobs();
+    [AvaloniaFact]
+    public void Move_AnotherItem_KeepsTheSelectionOnTheSameItem()
+    {
+        var (layers, list, items) = Show();
 
-            Assert.Same(items[2], layers.SelectedItem);
-            Assert.Equal(0, layers.ManagerData.SelectedIndex);
-            Assert.Same(items[2], list.SelectedItem);
-            Assert.Equal(0, list.SelectedIndex);
-        }
+        layers.MoveItemTo(items[0], 2);
+        Dispatcher.UIThread.RunJobs();
 
-        [AvaloniaFact]
-        public void Move_AnotherItem_KeepsTheSelectionOnTheSameItem()
-        {
-            var (layers, list, items) = Show();
+        Assert.Same(items[2], layers.SelectedItem);
+        Assert.Equal(1, layers.ManagerData.SelectedIndex);
+        Assert.Same(items[2], list.SelectedItem);
+    }
 
-            layers.MoveItemTo(items[0], 2);
-            Dispatcher.UIThread.RunJobs();
+    [AvaloniaFact]
+    public void Receive_AMoveFromAPeer_KeepsTheSelectedItemSelectedInTheModelAndInTheList()
+    {
+        var (layers, list, items) = Show();
 
-            Assert.Same(items[2], layers.SelectedItem);
-            Assert.Equal(1, layers.ManagerData.SelectedIndex);
-            Assert.Same(items[2], list.SelectedItem);
-        }
+        layers.Receive(new MessageMoveItem(layers.ManagerData.ID, 2, 0));
+        Dispatcher.UIThread.RunJobs();
 
-        [AvaloniaFact]
-        public void Receive_AMoveFromAPeer_KeepsTheSelectedItemSelectedInTheModelAndInTheList()
-        {
-            var (layers, list, items) = Show();
+        Assert.Same(items[2], layers.SelectedItem);
+        Assert.Equal(0, layers.ManagerData.SelectedIndex);
+        Assert.Same(items[2], list.SelectedItem);
+        Assert.Equal(0, list.SelectedIndex);
+    }
 
-            layers.Receive(new MessageMoveItem(layers.ManagerData.ID, 2, 0));
-            Dispatcher.UIThread.RunJobs();
+    [AvaloniaFact]
+    public void CtrlClick_TheSelectedEntry_LeavesTheListAndTheModelInAgreement()
+    {
+        var provider = TestServiceProviderFactory.Create();
+        var compositions = provider.GetRequiredService<PrefabManager>();
+        compositions.AddItem(typeof(Composition));
+        var layers = ((Composition)compositions.SelectedItem).LayerManager;
+        for (var i = 0; i < 3; i++)
+            layers.AddItem(typeof(Layer));
 
-            Assert.Same(items[2], layers.SelectedItem);
-            Assert.Equal(0, layers.ManagerData.SelectedIndex);
-            Assert.Same(items[2], list.SelectedItem);
-            Assert.Equal(0, list.SelectedIndex);
-        }
+        var view = new ListComposable { ItemType = typeof(Layer), DataContext = layers };
+        var window = windows.Add(new Window { Content = view, Width = 400, Height = 300 });
+        window.Show();
+        Dispatcher.UIThread.RunJobs();
+        var list = view.GetVisualDescendants().OfType<ListBox>().First();
+        var selectedEntry = view.GetVisualDescendants().OfType<EntryComposable>().ElementAt(2);
+        var point = selectedEntry.TranslatePoint(new Point(selectedEntry.Bounds.Width / 2, selectedEntry.Bounds.Height / 2), window)!.Value;
 
-        [AvaloniaFact]
-        public void CtrlClick_TheSelectedEntry_LeavesTheListAndTheModelInAgreement()
-        {
-            var provider = TestServiceProviderFactory.Create();
-            var compositions = provider.GetRequiredService<PrefabManager>();
-            compositions.AddItem(typeof(Composition));
-            var layers = ((Composition)compositions.SelectedItem).LayerManager;
-            for (var i = 0; i < 3; i++)
-                layers.AddItem(typeof(Layer));
+        window.MouseMove(point);
+        Dispatcher.UIThread.RunJobs();
+        window.MouseDown(point, MouseButton.Left, RawInputModifiers.Control);
+        window.MouseUp(point, MouseButton.Left, RawInputModifiers.Control);
+        Dispatcher.UIThread.RunJobs();
 
-            var view = new ListComposable { ItemType = typeof(Layer), DataContext = layers };
-            var window = windows.Add(new Window { Content = view, Width = 400, Height = 300 });
-            window.Show();
-            Dispatcher.UIThread.RunJobs();
-            var list = view.GetVisualDescendants().OfType<ListBox>().First();
-            var selectedEntry = view.GetVisualDescendants().OfType<EntryComposable>().ElementAt(2);
-            var point = selectedEntry.TranslatePoint(new Point(selectedEntry.Bounds.Width / 2, selectedEntry.Bounds.Height / 2), window)!.Value;
-
-            window.MouseMove(point);
-            Dispatcher.UIThread.RunJobs();
-            window.MouseDown(point, MouseButton.Left, RawInputModifiers.Control);
-            window.MouseUp(point, MouseButton.Left, RawInputModifiers.Control);
-            Dispatcher.UIThread.RunJobs();
-
-            Assert.Equal(layers.ManagerData.SelectedIndex, list.SelectedIndex);
-        }
+        Assert.Equal(layers.ManagerData.SelectedIndex, list.SelectedIndex);
     }
 }

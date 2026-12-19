@@ -5,10 +5,9 @@ using System;
 using System.Collections.Generic;
 using CMiX.Studio.Avalonia.Tree.Nodes;
 
-namespace CMiX.Studio.Avalonia.Tree
+namespace CMiX.Studio.Avalonia.Tree;
+
+internal interface IEntryCloser
 {
-    internal interface IEntryCloser
-    {
-        void CloseEntriesInView(TreeNode? anchor, Func<IReadOnlyList<TreeNode>> close);
-    }
+    void CloseEntriesInView(TreeNode? anchor, Func<IReadOnlyList<TreeNode>> close);
 }

@@ -7,71 +7,70 @@ using Avalonia.Controls;
 using Avalonia.Headless;
 using Avalonia.Threading;
 
-namespace CMiX.Studio.Avalonia.Tests.Support
+namespace CMiX.Studio.Avalonia.Tests.Support;
+
+// One rendered frame of a window. A test renders a part with and without its ink, and the pixels that change are the ink.
+// This needs the real renderer, which TestAppBuilder starts.
+internal sealed class InkFrame
 {
-    // One rendered frame of a window. A test renders a part with and without its ink, and the pixels that change are the ink.
-    // This needs the real renderer, which TestAppBuilder starts.
-    internal sealed class InkFrame
+    // A channel that changes by more than this is ink, also the faint edge of the anti-aliasing.
+    private const int InkThreshold = 3;
+
+    private readonly byte[] pixels;
+    private readonly int rowBytes;
+
+    private InkFrame(byte[] pixels, int rowBytes)
     {
-        // A channel that changes by more than this is ink, also the faint edge of the anti-aliasing.
-        private const int InkThreshold = 3;
+        this.pixels = pixels;
+        this.rowBytes = rowBytes;
+    }
 
-        private readonly byte[] pixels;
-        private readonly int rowBytes;
+    public static InkFrame Capture(TopLevel window)
+    {
+        Dispatcher.UIThread.RunJobs();
+        AvaloniaHeadlessPlatform.ForceRenderTimerTick();
+        var frame = window.CaptureRenderedFrame() ?? throw new InvalidOperationException("No rendered frame: the test needs the real renderer.");
+        using var locked = frame.Lock();
+        var pixels = new byte[locked.RowBytes * locked.Size.Height];
+        Marshal.Copy(locked.Address, pixels, 0, pixels.Length);
+        return new InkFrame(pixels, locked.RowBytes);
+    }
 
-        private InkFrame(byte[] pixels, int rowBytes)
+    // The smallest box that holds every pixel of the area that differs from the other frame. Null when no pixel differs.
+    public PixelRect? InkIn(InkFrame other, PixelRect area)
+    {
+        var left = int.MaxValue;
+        var right = int.MinValue;
+        var top = int.MaxValue;
+        var bottom = int.MinValue;
+        for (var y = area.Y; y < area.Bottom; y++)
         {
-            this.pixels = pixels;
-            this.rowBytes = rowBytes;
-        }
-
-        public static InkFrame Capture(TopLevel window)
-        {
-            Dispatcher.UIThread.RunJobs();
-            AvaloniaHeadlessPlatform.ForceRenderTimerTick();
-            var frame = window.CaptureRenderedFrame() ?? throw new InvalidOperationException("No rendered frame: the test needs the real renderer.");
-            using var locked = frame.Lock();
-            var pixels = new byte[locked.RowBytes * locked.Size.Height];
-            Marshal.Copy(locked.Address, pixels, 0, pixels.Length);
-            return new InkFrame(pixels, locked.RowBytes);
-        }
-
-        // The smallest box that holds every pixel of the area that differs from the other frame. Null when no pixel differs.
-        public PixelRect? InkIn(InkFrame other, PixelRect area)
-        {
-            var left = int.MaxValue;
-            var right = int.MinValue;
-            var top = int.MaxValue;
-            var bottom = int.MinValue;
-            for (var y = area.Y; y < area.Bottom; y++)
+            for (var x = area.X; x < area.Right; x++)
             {
-                for (var x = area.X; x < area.Right; x++)
-                {
-                    if (!DiffersAt(other, x, y))
-                        continue;
-                    left = Math.Min(left, x);
-                    right = Math.Max(right, x);
-                    top = Math.Min(top, y);
-                    bottom = Math.Max(bottom, y);
-                }
+                if (!DiffersAt(other, x, y))
+                    continue;
+                left = Math.Min(left, x);
+                right = Math.Max(right, x);
+                top = Math.Min(top, y);
+                bottom = Math.Max(bottom, y);
             }
-            if (left == int.MaxValue)
-                return null;
-            return new PixelRect(left, top, right - left + 1, bottom - top + 1);
         }
+        if (left == int.MaxValue)
+            return null;
+        return new PixelRect(left, top, right - left + 1, bottom - top + 1);
+    }
 
-        // One channel of one pixel, in the order of the frame.
-        public int Channel(int x, int y, int channel) => pixels[y * rowBytes + x * 4 + channel];
+    // One channel of one pixel, in the order of the frame.
+    public int Channel(int x, int y, int channel) => pixels[y * rowBytes + x * 4 + channel];
 
-        private bool DiffersAt(InkFrame other, int x, int y)
+    private bool DiffersAt(InkFrame other, int x, int y)
+    {
+        var index = y * rowBytes + x * 4;
+        for (var channel = 0; channel < 3; channel++)
         {
-            var index = y * rowBytes + x * 4;
-            for (var channel = 0; channel < 3; channel++)
-            {
-                if (Math.Abs(pixels[index + channel] - other.pixels[index + channel]) > InkThreshold)
-                    return true;
-            }
-            return false;
+            if (Math.Abs(pixels[index + channel] - other.pixels[index + channel]) > InkThreshold)
+                return true;
         }
+        return false;
     }
 }

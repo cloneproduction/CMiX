@@ -3,13 +3,12 @@
 
 using CMiX.Studio.Avalonia.Views.Modulation;
 
-namespace CMiX.Studio.Avalonia.Views
+namespace CMiX.Studio.Avalonia.Views;
+
+public partial class RotationModifier : PanelModulatable
 {
-    public partial class RotationModifier : PanelModulatable
+    public RotationModifier()
     {
-        public RotationModifier()
-        {
-            InitializeComponent();
-        }
+        InitializeComponent();
     }
 }

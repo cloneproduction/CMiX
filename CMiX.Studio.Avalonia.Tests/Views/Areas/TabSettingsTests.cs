@@ -10,28 +10,27 @@ using CMiX.Studio.Avalonia.Views.Areas;
 using CMiX.UI.Panels;
 using Xunit;
 
-namespace CMiX.Studio.Avalonia.Tests.Views.Areas
+namespace CMiX.Studio.Avalonia.Tests.Views.Areas;
+
+// The Settings tab: its panels.
+public class TabSettingsTests : IDisposable
 {
-    // The Settings tab: its panels.
-    public class TabSettingsTests : IDisposable
+    private readonly TestWindows windows = new();
+
+    public void Dispose() => windows.Dispose();
+
+    [AvaloniaFact]
+    public void Show_TheTab_HasTheOutputMappingsAndTheRedisAddresses()
     {
-        private readonly TestWindows windows = new();
+        var tab = new TabSettings();
+        var window = windows.Add(new Window { Content = tab, Width = 400, Height = 400 });
+        window.Show();
+        Dispatcher.UIThread.RunJobs();
 
-        public void Dispose() => windows.Dispose();
+        var headers = tab.GetVisualDescendants().OfType<ExpanderIndented>()
+            .Where(expander => expander.IsEffectivelyVisible)
+            .Select(expander => expander.Header);
 
-        [AvaloniaFact]
-        public void Show_TheTab_HasTheOutputMappingsAndTheRedisAddresses()
-        {
-            var tab = new TabSettings();
-            var window = windows.Add(new Window { Content = tab, Width = 400, Height = 400 });
-            window.Show();
-            Dispatcher.UIThread.RunJobs();
-
-            var headers = tab.GetVisualDescendants().OfType<ExpanderIndented>()
-                .Where(expander => expander.IsEffectivelyVisible)
-                .Select(expander => expander.Header);
-
-            Assert.Equal(["Output Mappings", "Redis Addresses"], headers);
-        }
+        Assert.Equal(["Output Mappings", "Redis Addresses"], headers);
     }
 }

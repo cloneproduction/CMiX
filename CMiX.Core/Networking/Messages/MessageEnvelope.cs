@@ -3,22 +3,21 @@
 
 using CMiX.Core.Networking.Store;
 
-namespace CMiX.Core.Networking.Messages
-{
-    public class MessageEnvelope
-    {
-        public string SenderID { get; set; }
-        public Guid MessageID { get; set; }
-        // The version of the sender. The message of an older CMiX has 0.
-        public int Protocol { get; set; }
-        public IMessage Payload { get; set; }
+namespace CMiX.Core.Networking.Messages;
 
-        internal static MessageEnvelope Of(string senderId, IMessage payload) => new()
-        {
-            SenderID = senderId,
-            MessageID = Guid.NewGuid(),
-            Protocol = SyncProtocol.Version,
-            Payload = payload
-        };
-    }
+public class MessageEnvelope
+{
+    public string SenderID { get; set; }
+    public Guid MessageID { get; set; }
+    // The version of the sender. The message of an older CMiX has 0.
+    public int Protocol { get; set; }
+    public IMessage Payload { get; set; }
+
+    internal static MessageEnvelope Of(string senderId, IMessage payload) => new()
+    {
+        SenderID = senderId,
+        MessageID = Guid.NewGuid(),
+        Protocol = SyncProtocol.Version,
+        Payload = payload
+    };
 }

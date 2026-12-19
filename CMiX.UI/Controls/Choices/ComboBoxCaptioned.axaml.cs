@@ -8,70 +8,69 @@ using Avalonia.Interactivity;
 using Avalonia.Styling;
 using CMiX.UI.Controls.Parts;
 
-namespace CMiX.UI.Controls.Choices
+namespace CMiX.UI.Controls.Choices;
+
+public partial class ComboBoxCaptioned : SelectorCaptioned
 {
-    public partial class ComboBoxCaptioned : SelectorCaptioned
+    private ComboBox? _innerComboBox;
+
+    public ComboBoxCaptioned()
     {
-        private ComboBox? _innerComboBox;
+        InitializeComponent();
+        _innerComboBox = this.FindControl<ComboBox>("innerComboBox");
 
-        public ComboBoxCaptioned()
+        _innerComboBox?.AddHandler(PointerPressedEvent, FocusInnerComboBox, RoutingStrategies.Tunnel);
+        Follow(_innerComboBox);
+
+        if (_innerComboBox is not null)
+            _innerComboBox.PropertyChanged += OnInnerComboBoxPropertyChanged;
+    }
+
+    // True when the drop-down has a search field (see ComboBoxSearch).
+    public static readonly StyledProperty<bool> IsSearchableProperty =
+        AvaloniaProperty.Register<ComboBoxCaptioned, bool>(nameof(IsSearchable));
+    public bool IsSearchable
+    {
+        get => GetValue(IsSearchableProperty);
+        set => SetValue(IsSearchableProperty, value);
+    }
+
+    // The theme of the inner box. Null keeps the theme of a ComboBox. ComboBoxIconName shows the icon of each value before its name.
+    public static readonly StyledProperty<ControlTheme?> ComboBoxThemeProperty =
+        AvaloniaProperty.Register<ComboBoxCaptioned, ControlTheme?>(nameof(ComboBoxTheme));
+    public ControlTheme? ComboBoxTheme
+    {
+        get => GetValue(ComboBoxThemeProperty);
+        set => SetValue(ComboBoxThemeProperty, value);
+    }
+
+    protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
+    {
+        base.OnPropertyChanged(change);
+        if (change.Property == ItemTemplateProperty)
+            SendItemTemplate();
+    }
+
+    // A null template sets nothing on the inner box, so the item template of its theme stays.
+    private void SendItemTemplate()
+    {
+        if (_innerComboBox is null)
+            return;
+
+        if (ItemTemplate is null)
         {
-            InitializeComponent();
-            _innerComboBox = this.FindControl<ComboBox>("innerComboBox");
-
-            _innerComboBox?.AddHandler(PointerPressedEvent, FocusInnerComboBox, RoutingStrategies.Tunnel);
-            Follow(_innerComboBox);
-
-            if (_innerComboBox is not null)
-                _innerComboBox.PropertyChanged += OnInnerComboBoxPropertyChanged;
+            _innerComboBox.ClearValue(ItemsControl.ItemTemplateProperty);
+            return;
         }
 
-        // True when the drop-down has a search field (see ComboBoxSearch).
-        public static readonly StyledProperty<bool> IsSearchableProperty =
-            AvaloniaProperty.Register<ComboBoxCaptioned, bool>(nameof(IsSearchable));
-        public bool IsSearchable
-        {
-            get => GetValue(IsSearchableProperty);
-            set => SetValue(IsSearchableProperty, value);
-        }
+        _innerComboBox.ItemTemplate = ItemTemplate;
+    }
 
-        // The theme of the inner box. Null keeps the theme of a ComboBox. ComboBoxIconName shows the icon of each value before its name.
-        public static readonly StyledProperty<ControlTheme?> ComboBoxThemeProperty =
-            AvaloniaProperty.Register<ComboBoxCaptioned, ControlTheme?>(nameof(ComboBoxTheme));
-        public ControlTheme? ComboBoxTheme
-        {
-            get => GetValue(ComboBoxThemeProperty);
-            set => SetValue(ComboBoxThemeProperty, value);
-        }
+    private void FocusInnerComboBox(object? sender, PointerPressedEventArgs e) => _innerComboBox?.Focus();
 
-        protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
-        {
-            base.OnPropertyChanged(change);
-            if (change.Property == ItemTemplateProperty)
-                SendItemTemplate();
-        }
-
-        // A null template sets nothing on the inner box, so the item template of its theme stays.
-        private void SendItemTemplate()
-        {
-            if (_innerComboBox is null)
-                return;
-
-            if (ItemTemplate is null)
-            {
-                _innerComboBox.ClearValue(ItemsControl.ItemTemplateProperty);
-                return;
-            }
-
-            _innerComboBox.ItemTemplate = ItemTemplate;
-        }
-
-        private void FocusInnerComboBox(object? sender, PointerPressedEventArgs e) => _innerComboBox?.Focus();
-
-        private void OnInnerComboBoxPropertyChanged(object? sender, AvaloniaPropertyChangedEventArgs e)
-        {
-            if (e.Property == ComboBox.IsDropDownOpenProperty && e.NewValue is false)
-                _innerComboBox?.Focus();
-        }
+    private void OnInnerComboBoxPropertyChanged(object? sender, AvaloniaPropertyChangedEventArgs e)
+    {
+        if (e.Property == ComboBox.IsDropDownOpenProperty && e.NewValue is false)
+            _innerComboBox?.Focus();
     }
 }

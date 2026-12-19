@@ -3,29 +3,28 @@
 
 using CMiX.Core.Networking.Store;
 
-namespace CMiX.Core.Networking.Workers
-{
-    internal static class ConnectionEvent
-    {
-        // A connection event of the store during the wait sets the wake.
-        public static async Task WaitAsync(ISyncStore store, Func<WakeSignal, Task> wait)
-        {
-            var wake = new WakeSignal();
-            void OnChanged(ISyncStore sender, bool value)
-            {
-                if (value && ReferenceEquals(sender, store))
-                    wake.Set();
-            }
+namespace CMiX.Core.Networking.Workers;
 
-            store.ConnectionChanged += OnChanged;
-            try
-            {
-                await wait(wake).ConfigureAwait(false);
-            }
-            finally
-            {
-                store.ConnectionChanged -= OnChanged;
-            }
+internal static class ConnectionEvent
+{
+    // A connection event of the store during the wait sets the wake.
+    public static async Task WaitAsync(ISyncStore store, Func<WakeSignal, Task> wait)
+    {
+        var wake = new WakeSignal();
+        void OnChanged(ISyncStore sender, bool value)
+        {
+            if (value && ReferenceEquals(sender, store))
+                wake.Set();
+        }
+
+        store.ConnectionChanged += OnChanged;
+        try
+        {
+            await wait(wake).ConfigureAwait(false);
+        }
+        finally
+        {
+            store.ConnectionChanged -= OnChanged;
         }
     }
 }

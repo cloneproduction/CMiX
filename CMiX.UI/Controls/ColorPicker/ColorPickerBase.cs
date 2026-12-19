@@ -6,96 +6,95 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Interactivity;
 
-namespace CMiX.UI.Controls.ColorPicker
+namespace CMiX.UI.Controls.ColorPicker;
+
+// The base of the color pickers. It keeps the color state and the selected color the same.
+public class ColorPickerBase : UserControl, IColorStateStorage
 {
-    // The base of the color pickers. It keeps the color state and the selected color the same.
-    public class ColorPickerBase : UserControl, IColorStateStorage
+    public static readonly StyledProperty<ColorState> ColorStateProperty =
+        AvaloniaProperty.Register<ColorPickerBase, ColorState>(nameof(ColorState),
+            new ColorState(0, 0, 0, 1, 0, 0, 0, 0, 0));
+
+    public ColorState ColorState
     {
-        public static readonly StyledProperty<ColorState> ColorStateProperty =
-            AvaloniaProperty.Register<ColorPickerBase, ColorState>(nameof(ColorState),
-                new ColorState(0, 0, 0, 1, 0, 0, 0, 0, 0));
+        get => GetValue(ColorStateProperty);
+        set => SetValue(ColorStateProperty, value);
+    }
 
-        public ColorState ColorState
+    public static readonly StyledProperty<global::Avalonia.Media.Color> SelectedColorProperty =
+        AvaloniaProperty.Register<ColorPickerBase, global::Avalonia.Media.Color>(nameof(SelectedColor),
+            global::Avalonia.Media.Colors.Black);
+
+    public global::Avalonia.Media.Color SelectedColor
+    {
+        get => GetValue(SelectedColorProperty);
+        set => SetValue(SelectedColorProperty, value);
+    }
+
+    public static readonly RoutedEvent<ColorRoutedEventArgs> ColorChangedEvent =
+        RoutedEvent.Register<ColorPickerBase, ColorRoutedEventArgs>(nameof(ColorChanged), RoutingStrategies.Bubble);
+
+    public event EventHandler<ColorRoutedEventArgs> ColorChanged
+    {
+        add => AddHandler(ColorChangedEvent, value);
+        remove => RemoveHandler(ColorChangedEvent, value);
+    }
+
+    private bool ignoreColorChange;
+
+    private bool ignoreColorPropertyChange;
+    private global::Avalonia.Media.Color previousColor = global::Avalonia.Media.Color.FromArgb(5, 5, 5, 5);
+
+    static ColorPickerBase()
+    {
+        ColorStateProperty.Changed.AddClassHandler<ColorPickerBase>(OnColorStatePropertyChange);
+        SelectedColorProperty.Changed.AddClassHandler<ColorPickerBase>(OnSelectedColorPropertyChange);
+    }
+
+    public ColorPickerBase()
+    {
+        Color = new ObservableColor(this);
+        Color.PropertyChanged += (sender, args) =>
         {
-            get => GetValue(ColorStateProperty);
-            set => SetValue(ColorStateProperty, value);
-        }
-
-        public static readonly StyledProperty<global::Avalonia.Media.Color> SelectedColorProperty =
-            AvaloniaProperty.Register<ColorPickerBase, global::Avalonia.Media.Color>(nameof(SelectedColor),
-                global::Avalonia.Media.Colors.Black);
-
-        public global::Avalonia.Media.Color SelectedColor
-        {
-            get => GetValue(SelectedColorProperty);
-            set => SetValue(SelectedColorProperty, value);
-        }
-
-        public static readonly RoutedEvent<ColorRoutedEventArgs> ColorChangedEvent =
-            RoutedEvent.Register<ColorPickerBase, ColorRoutedEventArgs>(nameof(ColorChanged), RoutingStrategies.Bubble);
-
-        public event EventHandler<ColorRoutedEventArgs> ColorChanged
-        {
-            add => AddHandler(ColorChangedEvent, value);
-            remove => RemoveHandler(ColorChangedEvent, value);
-        }
-
-        private bool ignoreColorChange;
-
-        private bool ignoreColorPropertyChange;
-        private global::Avalonia.Media.Color previousColor = global::Avalonia.Media.Color.FromArgb(5, 5, 5, 5);
-
-        static ColorPickerBase()
-        {
-            ColorStateProperty.Changed.AddClassHandler<ColorPickerBase>(OnColorStatePropertyChange);
-            SelectedColorProperty.Changed.AddClassHandler<ColorPickerBase>(OnSelectedColorPropertyChange);
-        }
-
-        public ColorPickerBase()
-        {
-            Color = new ObservableColor(this);
-            Color.PropertyChanged += (sender, args) =>
+            var newColor = global::Avalonia.Media.Color.FromArgb(
+                (byte)Math.Round(Color.Alpha * 255),
+                (byte)Math.Round(Color.Red * 255),
+                (byte)Math.Round(Color.Green * 255),
+                (byte)Math.Round(Color.Blue * 255));
+            if (newColor != previousColor)
             {
-                var newColor = global::Avalonia.Media.Color.FromArgb(
-                    (byte)Math.Round(Color.Alpha * 255),
-                    (byte)Math.Round(Color.Red * 255),
-                    (byte)Math.Round(Color.Green * 255),
-                    (byte)Math.Round(Color.Blue * 255));
-                if (newColor != previousColor)
-                {
-                    RaiseEvent(new ColorRoutedEventArgs(ColorChangedEvent, newColor));
-                    previousColor = newColor;
-                }
-            };
-            ColorChanged += (sender, newColor) =>
+                RaiseEvent(new ColorRoutedEventArgs(ColorChangedEvent, newColor));
+                previousColor = newColor;
+            }
+        };
+        ColorChanged += (sender, newColor) =>
+        {
+            if (!ignoreColorChange)
             {
-                if (!ignoreColorChange)
-                {
-                    ignoreColorPropertyChange = true;
-                    SelectedColor = newColor.Color;
-                    ignoreColorPropertyChange = false;
-                }
-            };
-        }
+                ignoreColorPropertyChange = true;
+                SelectedColor = newColor.Color;
+                ignoreColorPropertyChange = false;
+            }
+        };
+    }
 
-        public ObservableColor Color { get; set; }
+    public ObservableColor Color { get; set; }
 
-        private static void OnColorStatePropertyChange(ColorPickerBase sender, AvaloniaPropertyChangedEventArgs args)
-        {
-            sender.Color.UpdateEverything();
-        }
+    private static void OnColorStatePropertyChange(ColorPickerBase sender, AvaloniaPropertyChangedEventArgs args)
+    {
+        sender.Color.UpdateEverything();
+    }
 
-        private static void OnSelectedColorPropertyChange(ColorPickerBase sender, AvaloniaPropertyChangedEventArgs args)
-        {
-            if (sender.ignoreColorPropertyChange)
-                return;
-            var newValue = args.GetNewValue<global::Avalonia.Media.Color>();
-            sender.ignoreColorChange = true;
-            sender.Color.Alpha = newValue.A / 255d;
-            sender.Color.Red = newValue.R / 255d;
-            sender.Color.Green = newValue.G / 255d;
-            sender.Color.Blue = newValue.B / 255d;
-            sender.ignoreColorChange = false;
-        }
+    private static void OnSelectedColorPropertyChange(ColorPickerBase sender, AvaloniaPropertyChangedEventArgs args)
+    {
+        if (sender.ignoreColorPropertyChange)
+            return;
+        var newValue = args.GetNewValue<global::Avalonia.Media.Color>();
+        sender.ignoreColorChange = true;
+        sender.Color.Alpha = newValue.A / 255d;
+        sender.Color.Red = newValue.R / 255d;
+        sender.Color.Green = newValue.G / 255d;
+        sender.Color.Blue = newValue.B / 255d;
+        sender.ignoreColorChange = false;
     }
 }

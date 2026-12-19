@@ -4,18 +4,17 @@
 using CMiX.Core.Compositing;
 using CMiX.Core.Factories;
 
-namespace CMiX.Core.Modulation.Modifiers
-{
-    // Drives the Alpha of a Layer or a Composition on top of its Alpha slider.
-    [ModifierPanel(typeof(IComposable))]
-    public class AlphaModifier : Modifier
-    {
-        public AlphaModifier(PartFactory parts) : base(parts)
-        {
-            Value = parts.Modulatable<float>().Labeled(nameof(Value));
-            Bindables = [Value];
-        }
+namespace CMiX.Core.Modulation.Modifiers;
 
-        public ModulatableValue<float> Value { get; }
+// Drives the Alpha of a Layer or a Composition on top of its Alpha slider.
+[ModifierPanel(typeof(IComposable))]
+public class AlphaModifier : Modifier
+{
+    public AlphaModifier(PartFactory parts) : base(parts)
+    {
+        Value = parts.Modulatable<float>().Labeled(nameof(Value));
+        Bindables = [Value];
     }
+
+    public ModulatableValue<float> Value { get; }
 }

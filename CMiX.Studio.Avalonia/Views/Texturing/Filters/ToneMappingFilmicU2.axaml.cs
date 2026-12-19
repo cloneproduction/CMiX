@@ -3,13 +3,12 @@
 
 using CMiX.Studio.Avalonia.Views.Texturing;
 
-namespace CMiX.Studio.Avalonia.Views
+namespace CMiX.Studio.Avalonia.Views;
+
+public partial class ToneMappingFilmicU2 : PanelFilter
 {
-    public partial class ToneMappingFilmicU2 : PanelFilter
+    public ToneMappingFilmicU2()
     {
-        public ToneMappingFilmicU2()
-        {
-            InitializeComponent();
-        }
+        InitializeComponent();
     }
 }

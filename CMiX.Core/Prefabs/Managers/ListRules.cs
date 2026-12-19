@@ -9,29 +9,28 @@ using CMiX.Core.Texturing;
 using CMiX.Core.Texturing.Filters;
 using CMiX.Core.Texturing.Sources;
 
-namespace CMiX.Core.Prefabs.Managers
+namespace CMiX.Core.Prefabs.Managers;
+
+// The one rule of which kinds of item an owner type can hold. The tree and the add menus use it.
+public static class ListRules
 {
-    // The one rule of which kinds of item an owner type can hold. The tree and the add menus use it.
-    public static class ListRules
+    // A modifier goes to an owner that its ModifierPanel names, a filter, a texture or a modulator to an owner with that list.
+    public static bool CanHold(Type ownerType, Type itemType)
     {
-        // A modifier goes to an owner that its ModifierPanel names, a filter, a texture or a modulator to an owner with that list.
-        public static bool CanHold(Type ownerType, Type itemType)
-        {
-            if (ownerType is null || itemType is null)
-                return false;
+        if (ownerType is null || itemType is null)
+            return false;
 
-            var panels = itemType.GetCustomAttributes<ModifierPanelAttribute>().ToList();
-            var isFilter = typeof(ITextureFilter).IsAssignableFrom(itemType);
-            var isTexture = typeof(ITextureSource).IsAssignableFrom(itemType);
-            var isModulator = typeof(IModulator).IsAssignableFrom(itemType);
+        var panels = itemType.GetCustomAttributes<ModifierPanelAttribute>().ToList();
+        var isFilter = typeof(ITextureFilter).IsAssignableFrom(itemType);
+        var isTexture = typeof(ITextureSource).IsAssignableFrom(itemType);
+        var isModulator = typeof(IModulator).IsAssignableFrom(itemType);
 
-            if (panels.Count == 0 && !isFilter && !isTexture && !isModulator)
-                return true;
+        if (panels.Count == 0 && !isFilter && !isTexture && !isModulator)
+            return true;
 
-            return panels.Any(panel => panel.PanelOwner.IsAssignableFrom(ownerType))
-                || (isFilter && typeof(ITextureModifiable).IsAssignableFrom(ownerType))
-                || (isTexture && typeof(ITexturable).IsAssignableFrom(ownerType))
-                || (isModulator && typeof(IModulatable).IsAssignableFrom(ownerType));
-        }
+        return panels.Any(panel => panel.PanelOwner.IsAssignableFrom(ownerType))
+            || (isFilter && typeof(ITextureModifiable).IsAssignableFrom(ownerType))
+            || (isTexture && typeof(ITexturable).IsAssignableFrom(ownerType))
+            || (isModulator && typeof(IModulatable).IsAssignableFrom(ownerType));
     }
 }

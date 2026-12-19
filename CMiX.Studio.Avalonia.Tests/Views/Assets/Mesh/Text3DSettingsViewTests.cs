@@ -14,38 +14,37 @@ using CMiX.UI.Controls.Parts;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 
-namespace CMiX.Studio.Avalonia.Tests.Views.Assets.Mesh
+namespace CMiX.Studio.Avalonia.Tests.Views.Assets.Mesh;
+
+// Text3DSettings view: the text alignment and the paragraph alignment are rows of icon buttons.
+public class Text3DSettingsViewTests : IDisposable
 {
-    // Text3DSettings view: the text alignment and the paragraph alignment are rows of icon buttons.
-    public class Text3DSettingsViewTests : IDisposable
+    private readonly TestWindows windows = new();
+
+    public void Dispose() => windows.Dispose();
+
+    private CMiX.Studio.Avalonia.Views.Text3DSettings Show()
     {
-        private readonly TestWindows windows = new();
+        StudioIcons.Register();
+        var provider = TestServiceProviderFactory.Create();
+        var source = provider.GetRequiredService<ControlFactory>().Create(typeof(Text3DSettings));
+        var view = new CMiX.Studio.Avalonia.Views.Text3DSettings { DataContext = source };
+        var window = windows.Add(new Window { Content = view, Width = 500, Height = 900 });
+        window.Show();
+        Dispatcher.UIThread.RunJobs();
+        return view;
+    }
 
-        public void Dispose() => windows.Dispose();
+    [AvaloniaTheory]
+    [InlineData("Text Alignment")]
+    [InlineData("Paragraph Alignment")]
+    public void Show_Alignments_AreRowsOfIconButtons(string caption)
+    {
+        var view = Show();
 
-        private CMiX.Studio.Avalonia.Views.Text3DSettings Show()
-        {
-            StudioIcons.Register();
-            var provider = TestServiceProviderFactory.Create();
-            var source = provider.GetRequiredService<ControlFactory>().Create(typeof(Text3DSettings));
-            var view = new CMiX.Studio.Avalonia.Views.Text3DSettings { DataContext = source };
-            var window = windows.Add(new Window { Content = view, Width = 500, Height = 900 });
-            window.Show();
-            Dispatcher.UIThread.RunJobs();
-            return view;
-        }
+        var row = view.GetVisualDescendants().OfType<ListBoxCaptioned>().Single(c => c.Caption == caption);
 
-        [AvaloniaTheory]
-        [InlineData("Text Alignment")]
-        [InlineData("Paragraph Alignment")]
-        public void Show_Alignments_AreRowsOfIconButtons(string caption)
-        {
-            var view = Show();
-
-            var row = view.GetVisualDescendants().OfType<ListBoxCaptioned>().Single(c => c.Caption == caption);
-
-            var keys = row.GetVisualDescendants().OfType<AppIcon>().Select(icon => icon.IconKey);
-            Assert.Equal(["AlignLeft", "AlignCenter", "AlignRight", "AlignJustify"], keys);
-        }
+        var keys = row.GetVisualDescendants().OfType<AppIcon>().Select(icon => icon.IconKey);
+        Assert.Equal(["AlignLeft", "AlignCenter", "AlignRight", "AlignJustify"], keys);
     }
 }

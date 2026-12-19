@@ -4,30 +4,29 @@
 using CMiX.Core;
 using CMiX.Core.Prefabs.Managers;
 
-namespace CMiX.Studio.Avalonia.Prefabs
+namespace CMiX.Studio.Avalonia.Prefabs;
+
+public sealed record TargetPlace(PrefabManager List, IControl Item)
 {
-    public sealed record TargetPlace(PrefabManager List, IControl Item)
+    // The place of the item in the list, or null when the list does not hold the item.
+    public static TargetPlace? Of(PrefabManager? list, IControl? item)
     {
-        // The place of the item in the list, or null when the list does not hold the item.
-        public static TargetPlace? Of(PrefabManager? list, IControl? item)
-        {
-            if (list is null || item is null)
-                return null;
+        if (list is null || item is null)
+            return null;
 
-            var index = list.ManagerData.Items.IndexOf(item);
-            if (index < 0)
-                return null;
+        var index = list.ManagerData.Items.IndexOf(item);
+        if (index < 0)
+            return null;
 
-            return new TargetPlace(list, item);
-        }
+        return new TargetPlace(list, item);
+    }
 
-        // The item and the list that acts on it. The list can reach the item in another list, as the Repository does.
-        public static TargetPlace? Reached(PrefabManager? list, IControl? item)
-        {
-            if (list is null || item is null)
-                return null;
+    // The item and the list that acts on it. The list can reach the item in another list, as the Repository does.
+    public static TargetPlace? Reached(PrefabManager? list, IControl? item)
+    {
+        if (list is null || item is null)
+            return null;
 
-            return new TargetPlace(list, item);
-        }
+        return new TargetPlace(list, item);
     }
 }

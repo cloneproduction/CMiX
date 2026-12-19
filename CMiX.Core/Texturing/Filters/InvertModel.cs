@@ -8,12 +8,11 @@ using CMiX.Core.Prefabs.Managers;
 using CMiX.Core.Transformation;
 using CMiX.Shaders;
 
-namespace CMiX.Core.Texturing.Filters
+namespace CMiX.Core.Texturing.Filters;
+
+public record InvertModel : TextureFilterModel
 {
-    public record InvertModel : TextureFilterModel
-    {
-        public GenericValueModel<InvertChannel> InvertChannelSelector { get; set; } = new(InvertChannel.Value);
-        public GenericValueModel<bool> InvertAlpha { get; set; } = new(false);
-        public ModulatableValueModel<float> Factor { get; set; } = ModulatableValueModel<float>.Of(1.0f);
-    }
+    public GenericValueModel<InvertChannel> InvertChannelSelector { get; set; } = new(InvertChannel.Value);
+    public GenericValueModel<bool> InvertAlpha { get; set; } = new(false);
+    public ModulatableValueModel<float> Factor { get; set; } = ModulatableValueModel<float>.Of(1.0f);
 }

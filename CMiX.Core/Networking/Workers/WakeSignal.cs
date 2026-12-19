@@ -1,30 +1,29 @@
 // SPDX-FileCopyrightText: 2017-2026 CloneProduction Shanghai Company Limited and CMiX contributors
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
-namespace CMiX.Core.Networking.Workers
+namespace CMiX.Core.Networking.Workers;
+
+// One latched wake. A wake before the wait is not lost. Many wakes before one wait count as one.
+public sealed class WakeSignal
 {
-    // One latched wake. A wake before the wait is not lost. Many wakes before one wait count as one.
-    public sealed class WakeSignal
+    private readonly SemaphoreSlim _latch = new(0, 1);
+
+    public void Set()
     {
-        private readonly SemaphoreSlim _latch = new(0, 1);
+        if (_latch.CurrentCount > 0)
+            return;
 
-        public void Set()
+        try
         {
-            if (_latch.CurrentCount > 0)
-                return;
-
-            try
-            {
-                _latch.Release();
-            }
-            catch (SemaphoreFullException)
-            {
-            }
+            _latch.Release();
         }
-
-        public Task<bool> WaitAsync(TimeSpan timeout, CancellationToken ct)
+        catch (SemaphoreFullException)
         {
-            return _latch.WaitAsync(timeout, ct);
         }
+    }
+
+    public Task<bool> WaitAsync(TimeSpan timeout, CancellationToken ct)
+    {
+        return _latch.WaitAsync(timeout, ct);
     }
 }

@@ -9,40 +9,39 @@ using CMiX.UI.Areas.Tree;
 using CMiX.UI.KeyHints;
 using CMiX.UI.Values;
 
-namespace CMiX.UI.Areas
+namespace CMiX.UI.Areas;
+
+// The edge of a split. Only a left press starts a drag, so a right press can open the Area menu.
+// It has the look and the cursor of a GridSplitter. Its parent is no Grid, so PanelAreas moves it.
+public class GridSplitterEdge : GridSplitter
 {
-    // The edge of a split. Only a left press starts a drag, so a right press can open the Area menu.
-    // It has the look and the cursor of a GridSplitter. Its parent is no Grid, so PanelAreas moves it.
-    public class GridSplitterEdge : GridSplitter
+    public static readonly IReadOnlyList<KeyHint> IdleHints =
+    [
+        new KeyHint(ValueKeyHints.Drag, "resize"),
+        ValueKeyHints.Menu,
+    ];
+
+    public static readonly IReadOnlyList<KeyHint> DraggingHints = [ValueKeyHints.Cancel];
+
+    public GridSplitterEdge()
     {
-        public static readonly IReadOnlyList<KeyHint> IdleHints =
-        [
-            new KeyHint(ValueKeyHints.Drag, "resize"),
-            ValueKeyHints.Menu,
-        ];
+        ShowIdleHints();
+    }
 
-        public static readonly IReadOnlyList<KeyHint> DraggingHints = [ValueKeyHints.Cancel];
+    // The edge is the one writer of its key hints. AreaEdgeDrag calls these methods when a drag starts and ends.
+    internal void ShowIdleHints() => KeyHintSource.SetHints(this, IdleHints);
 
-        public GridSplitterEdge()
-        {
-            ShowIdleHints();
-        }
+    internal void ShowDraggingHints() => KeyHintSource.SetHints(this, DraggingHints);
 
-        // The edge is the one writer of its key hints. AreaEdgeDrag calls these methods when a drag starts and ends.
-        internal void ShowIdleHints() => KeyHintSource.SetHints(this, IdleHints);
+    protected override void OnPointerPressed(PointerPressedEventArgs e)
+    {
+        if (e.GetCurrentPoint(this).Properties.IsLeftButtonPressed)
+            base.OnPointerPressed(e);
+    }
 
-        internal void ShowDraggingHints() => KeyHintSource.SetHints(this, DraggingHints);
-
-        protected override void OnPointerPressed(PointerPressedEventArgs e)
-        {
-            if (e.GetCurrentPoint(this).Properties.IsLeftButtonPressed)
-                base.OnPointerPressed(e);
-        }
-
-        // The bar follows the direction of the split.
-        internal void Turn(SplitDirection direction)
-        {
-            ResizeDirection = SplitDirectionAxis.Of(direction).ResizeDirection;
-        }
+    // The bar follows the direction of the split.
+    internal void Turn(SplitDirection direction)
+    {
+        ResizeDirection = SplitDirectionAxis.Of(direction).ResizeDirection;
     }
 }

@@ -1,24 +1,23 @@
 using Xunit;
 
-namespace CMiX.Core.Tests
+namespace CMiX.Core.Tests;
+
+public class DerivedIdTests
 {
-    public class DerivedIdTests
+    [Fact]
+    public void Of_SameOwnerAndName_GivesTheSameID()
     {
-        [Fact]
-        public void Of_SameOwnerAndName_GivesTheSameID()
-        {
-            var owner = Guid.NewGuid();
+        var owner = Guid.NewGuid();
 
-            Assert.Equal(DerivedId.Of(owner, "Name"), DerivedId.Of(owner, "Name"));
-        }
+        Assert.Equal(DerivedId.Of(owner, "Name"), DerivedId.Of(owner, "Name"));
+    }
 
-        [Fact]
-        public void Of_OtherOwnerOrOtherName_GivesAnotherID()
-        {
-            var owner = Guid.NewGuid();
+    [Fact]
+    public void Of_OtherOwnerOrOtherName_GivesAnotherID()
+    {
+        var owner = Guid.NewGuid();
 
-            Assert.NotEqual(DerivedId.Of(owner, "Name"), DerivedId.Of(Guid.NewGuid(), "Name"));
-            Assert.NotEqual(DerivedId.Of(owner, "Name"), DerivedId.Of(owner, "IsSelected"));
-        }
+        Assert.NotEqual(DerivedId.Of(owner, "Name"), DerivedId.Of(Guid.NewGuid(), "Name"));
+        Assert.NotEqual(DerivedId.Of(owner, "Name"), DerivedId.Of(owner, "IsSelected"));
     }
 }

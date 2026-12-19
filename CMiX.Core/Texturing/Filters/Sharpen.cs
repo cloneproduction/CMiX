@@ -7,28 +7,27 @@ using CMiX.Core.Modulation;
 using CMiX.Shaders;
 using CommunityToolkit.Mvvm.ComponentModel;
 
-namespace CMiX.Core.Texturing.Filters
+namespace CMiX.Core.Texturing.Filters;
+
+[FilterCategory(FilterCategory.Rendering)]
+public partial class Sharpen : TextureFilterBase
 {
-    [FilterCategory(FilterCategory.Rendering)]
-    public partial class Sharpen : TextureFilterBase
+    public Sharpen(PartFactory parts) : base(parts)
     {
-        public Sharpen(PartFactory parts) : base(parts)
-        {
-            Amount = parts.Modulatable<float>().Labeled(nameof(Amount));
-            Combine = parts.Value<SharpenCombine>().Labeled(nameof(Combine));
-            Levels = parts.Modulatable<int>().Labeled(nameof(Levels));
-            Shape = parts.Modulatable<float>().Labeled(nameof(Shape));
-            Radius = parts.Modulatable<float>().Labeled(nameof(Radius));
+        Amount = parts.Modulatable<float>().Labeled(nameof(Amount));
+        Combine = parts.Value<SharpenCombine>().Labeled(nameof(Combine));
+        Levels = parts.Modulatable<int>().Labeled(nameof(Levels));
+        Shape = parts.Modulatable<float>().Labeled(nameof(Shape));
+        Radius = parts.Modulatable<float>().Labeled(nameof(Radius));
 
-            // The order of the shader pins.
-            Bindables = [Amount, Shape, Radius];
-            BindableIntegers = [Levels];
-        }
-
-        public ModulatableValue<float> Amount { get; }
-        public GenericValue<SharpenCombine> Combine { get; set; }
-        public ModulatableValue<int> Levels { get; set; }
-        public ModulatableValue<float> Shape { get; }
-        public ModulatableValue<float> Radius { get; }
+        // The order of the shader pins.
+        Bindables = [Amount, Shape, Radius];
+        BindableIntegers = [Levels];
     }
+
+    public ModulatableValue<float> Amount { get; }
+    public GenericValue<SharpenCombine> Combine { get; set; }
+    public ModulatableValue<int> Levels { get; set; }
+    public ModulatableValue<float> Shape { get; }
+    public ModulatableValue<float> Radius { get; }
 }

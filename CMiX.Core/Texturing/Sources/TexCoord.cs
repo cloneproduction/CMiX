@@ -3,14 +3,13 @@
 
 using CMiX.Core.Factories;
 
-namespace CMiX.Core.Texturing.Sources
+namespace CMiX.Core.Texturing.Sources;
+
+// The shader has no pin of its own: the base gives the Transform and the resolution.
+[SourceCategory(SourceCategory.Shape)]
+public class TexCoord : TextureSourceShaderBase
 {
-    // The shader has no pin of its own: the base gives the Transform and the resolution.
-    [SourceCategory(SourceCategory.Shape)]
-    public class TexCoord : TextureSourceShaderBase
+    public TexCoord(PartFactory parts) : base(parts)
     {
-        public TexCoord(PartFactory parts) : base(parts)
-        {
-        }
     }
 }

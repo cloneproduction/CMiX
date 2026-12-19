@@ -12,215 +12,214 @@ using CMiX.UI.Controls.Texts;
 using CMiX.UI.KeyHints;
 using CMiX.UI.VisualTree;
 
-namespace CMiX.UI.Entries
+namespace CMiX.UI.Entries;
+
+// The content of a one line item: the chevron cell, the kind icon, the name with its suffix and the toggles at the right end.
+// An entry of the tree, the title of the inspector, a composable entry and the header of a card draw it. The host draws the surface around it.
+public class EntryContent : TemplatedControl
 {
-    // The content of a one line item: the chevron cell, the kind icon, the name with its suffix and the toggles at the right end.
-    // An entry of the tree, the title of the inspector, a composable entry and the header of a card draw it. The host draws the surface around it.
-    public class EntryContent : TemplatedControl
+    private Control? _disclosure;
+    private Chevron? _chevron;
+    private Control? _kindIcon;
+    private TextBoxEditable? _name;
+    private Control? _toggles;
+
+    public static readonly StyledProperty<string?> IconKeyProperty =
+        AvaloniaProperty.Register<EntryContent, string?>(nameof(IconKey));
+
+    public string? IconKey
     {
-        private Control? _disclosure;
-        private Chevron? _chevron;
-        private Control? _kindIcon;
-        private TextBoxEditable? _name;
-        private Control? _toggles;
+        get => GetValue(IconKeyProperty);
+        set => SetValue(IconKeyProperty, value);
+    }
 
-        public static readonly StyledProperty<string?> IconKeyProperty =
-            AvaloniaProperty.Register<EntryContent, string?>(nameof(IconKey));
+    public static readonly StyledProperty<IBrush?> IconBrushProperty =
+        AvaloniaProperty.Register<EntryContent, IBrush?>(nameof(IconBrush));
 
-        public string? IconKey
-        {
-            get => GetValue(IconKeyProperty);
-            set => SetValue(IconKeyProperty, value);
-        }
+    public IBrush? IconBrush
+    {
+        get => GetValue(IconBrushProperty);
+        set => SetValue(IconBrushProperty, value);
+    }
 
-        public static readonly StyledProperty<IBrush?> IconBrushProperty =
-            AvaloniaProperty.Register<EntryContent, IBrush?>(nameof(IconBrush));
+    public static readonly StyledProperty<string?> TextProperty =
+        AvaloniaProperty.Register<EntryContent, string?>(nameof(Text), defaultBindingMode: BindingMode.TwoWay);
 
-        public IBrush? IconBrush
-        {
-            get => GetValue(IconBrushProperty);
-            set => SetValue(IconBrushProperty, value);
-        }
+    public string? Text
+    {
+        get => GetValue(TextProperty);
+        set => SetValue(TextProperty, value);
+    }
 
-        public static readonly StyledProperty<string?> TextProperty =
-            AvaloniaProperty.Register<EntryContent, string?>(nameof(Text), defaultBindingMode: BindingMode.TwoWay);
+    public static readonly StyledProperty<bool> IsReadOnlyProperty =
+        AvaloniaProperty.Register<EntryContent, bool>(nameof(IsReadOnly));
 
-        public string? Text
-        {
-            get => GetValue(TextProperty);
-            set => SetValue(TextProperty, value);
-        }
+    public bool IsReadOnly
+    {
+        get => GetValue(IsReadOnlyProperty);
+        set => SetValue(IsReadOnlyProperty, value);
+    }
 
-        public static readonly StyledProperty<bool> IsReadOnlyProperty =
-            AvaloniaProperty.Register<EntryContent, bool>(nameof(IsReadOnly));
+    public static readonly StyledProperty<string?> HighlightTextProperty =
+        AvaloniaProperty.Register<EntryContent, string?>(nameof(HighlightText));
 
-        public bool IsReadOnly
-        {
-            get => GetValue(IsReadOnlyProperty);
-            set => SetValue(IsReadOnlyProperty, value);
-        }
+    public string? HighlightText
+    {
+        get => GetValue(HighlightTextProperty);
+        set => SetValue(HighlightTextProperty, value);
+    }
 
-        public static readonly StyledProperty<string?> HighlightTextProperty =
-            AvaloniaProperty.Register<EntryContent, string?>(nameof(HighlightText));
+    // An entry of a tree has the cell also when it can not open, so the icons of all entries line up.
+    public static readonly StyledProperty<bool> HasDisclosureCellProperty =
+        AvaloniaProperty.Register<EntryContent, bool>(nameof(HasDisclosureCell));
 
-        public string? HighlightText
-        {
-            get => GetValue(HighlightTextProperty);
-            set => SetValue(HighlightTextProperty, value);
-        }
+    public bool HasDisclosureCell
+    {
+        get => GetValue(HasDisclosureCellProperty);
+        set => SetValue(HasDisclosureCellProperty, value);
+    }
 
-        // An entry of a tree has the cell also when it can not open, so the icons of all entries line up.
-        public static readonly StyledProperty<bool> HasDisclosureCellProperty =
-            AvaloniaProperty.Register<EntryContent, bool>(nameof(HasDisclosureCell));
+    public static readonly StyledProperty<bool> CanOpenProperty =
+        AvaloniaProperty.Register<EntryContent, bool>(nameof(CanOpen));
 
-        public bool HasDisclosureCell
-        {
-            get => GetValue(HasDisclosureCellProperty);
-            set => SetValue(HasDisclosureCellProperty, value);
-        }
+    public bool CanOpen
+    {
+        get => GetValue(CanOpenProperty);
+        set => SetValue(CanOpenProperty, value);
+    }
 
-        public static readonly StyledProperty<bool> CanOpenProperty =
-            AvaloniaProperty.Register<EntryContent, bool>(nameof(CanOpen));
+    public static readonly StyledProperty<bool> IsOpenProperty =
+        AvaloniaProperty.Register<EntryContent, bool>(nameof(IsOpen), defaultBindingMode: BindingMode.TwoWay);
 
-        public bool CanOpen
-        {
-            get => GetValue(CanOpenProperty);
-            set => SetValue(CanOpenProperty, value);
-        }
+    public bool IsOpen
+    {
+        get => GetValue(IsOpenProperty);
+        set => SetValue(IsOpenProperty, value);
+    }
 
-        public static readonly StyledProperty<bool> IsOpenProperty =
-            AvaloniaProperty.Register<EntryContent, bool>(nameof(IsOpen), defaultBindingMode: BindingMode.TwoWay);
+    public static readonly StyledProperty<object?> SuffixProperty =
+        AvaloniaProperty.Register<EntryContent, object?>(nameof(Suffix));
 
-        public bool IsOpen
-        {
-            get => GetValue(IsOpenProperty);
-            set => SetValue(IsOpenProperty, value);
-        }
+    // What follows the name, such as the badges of an entry of the tree.
+    public object? Suffix
+    {
+        get => GetValue(SuffixProperty);
+        set => SetValue(SuffixProperty, value);
+    }
 
-        public static readonly StyledProperty<object?> SuffixProperty =
-            AvaloniaProperty.Register<EntryContent, object?>(nameof(Suffix));
+    public static readonly StyledProperty<object?> TogglesProperty =
+        AvaloniaProperty.Register<EntryContent, object?>(nameof(Toggles));
 
-        // What follows the name, such as the badges of an entry of the tree.
-        public object? Suffix
-        {
-            get => GetValue(SuffixProperty);
-            set => SetValue(SuffixProperty, value);
-        }
+    // The controls at the right end of the entry.
+    public object? Toggles
+    {
+        get => GetValue(TogglesProperty);
+        set => SetValue(TogglesProperty, value);
+    }
 
-        public static readonly StyledProperty<object?> TogglesProperty =
-            AvaloniaProperty.Register<EntryContent, object?>(nameof(Toggles));
+    // A suffix or toggles control is a logical child of the entry, so the presenter that shows it leaves its template parent alone.
+    static EntryContent()
+    {
+        SuffixProperty.Changed.AddClassHandler<EntryContent>((entry, e) => entry.ReplaceLogicalChild(e));
+        TogglesProperty.Changed.AddClassHandler<EntryContent>((entry, e) => entry.ReplaceLogicalChild(e));
+    }
 
-        // The controls at the right end of the entry.
-        public object? Toggles
-        {
-            get => GetValue(TogglesProperty);
-            set => SetValue(TogglesProperty, value);
-        }
+    // The parts exist after the template is applied.
+    public Control? DisclosureCell => _disclosure;
 
-        // A suffix or toggles control is a logical child of the entry, so the presenter that shows it leaves its template parent alone.
-        static EntryContent()
-        {
-            SuffixProperty.Changed.AddClassHandler<EntryContent>((entry, e) => entry.ReplaceLogicalChild(e));
-            TogglesProperty.Changed.AddClassHandler<EntryContent>((entry, e) => entry.ReplaceLogicalChild(e));
-        }
+    public Control? KindIcon => _kindIcon;
 
-        // The parts exist after the template is applied.
-        public Control? DisclosureCell => _disclosure;
+    public TextBoxEditable? NameBox => _name;
 
-        public Control? KindIcon => _kindIcon;
+    private void ReplaceLogicalChild(AvaloniaPropertyChangedEventArgs e)
+    {
+        if (e.OldValue is ILogical old)
+            LogicalChildren.Remove(old);
 
-        public TextBoxEditable? NameBox => _name;
+        if (e.NewValue is ILogical child)
+            LogicalChildren.Add(child);
+    }
 
-        private void ReplaceLogicalChild(AvaloniaPropertyChangedEventArgs e)
-        {
-            if (e.OldValue is ILogical old)
-                LogicalChildren.Remove(old);
+    protected override void OnApplyTemplate(TemplateAppliedEventArgs e)
+    {
+        base.OnApplyTemplate(e);
+        _disclosure = e.NameScope.Find<Control>("PART_Disclosure");
+        _chevron = e.NameScope.Find<Chevron>("PART_Chevron");
+        _kindIcon = e.NameScope.Find<Control>("PART_KindIcon");
+        _name = e.NameScope.Find<TextBoxEditable>("PART_Name");
+        _toggles = e.NameScope.Find<Control>("PART_Toggles");
+    }
 
-            if (e.NewValue is ILogical child)
-                LogicalChildren.Add(child);
-        }
-
-        protected override void OnApplyTemplate(TemplateAppliedEventArgs e)
-        {
-            base.OnApplyTemplate(e);
-            _disclosure = e.NameScope.Find<Control>("PART_Disclosure");
-            _chevron = e.NameScope.Find<Chevron>("PART_Chevron");
-            _kindIcon = e.NameScope.Find<Control>("PART_KindIcon");
-            _name = e.NameScope.Find<TextBoxEditable>("PART_Name");
-            _toggles = e.NameScope.Find<Control>("PART_Toggles");
-        }
-
-        // One rule for every entry. An entry that can not open has no disclosure, and its icons are a part of the empty area.
-        public EntryPart PartOf(object? source)
-        {
-            if (source is not Visual visual)
-                return EntryPart.Empty;
-
-            if (_toggles is not null && VisualContainment.Contains(_toggles, visual))
-                return EntryPart.Toggle;
-
-            if (IsInIcons(visual))
-                return IconPartOf(visual);
-
-            if (_name is not null && _name.IsOnText(visual))
-                return EntryPart.Name;
-
+    // One rule for every entry. An entry that can not open has no disclosure, and its icons are a part of the empty area.
+    public EntryPart PartOf(object? source)
+    {
+        if (source is not Visual visual)
             return EntryPart.Empty;
-        }
 
-        // The icons are the chevron box and the kind icon.
-        private bool IsInIcons(Visual visual)
-        {
-            if (_disclosure is not null && VisualContainment.Contains(_disclosure, visual))
-                return true;
+        if (_toggles is not null && VisualContainment.Contains(_toggles, visual))
+            return EntryPart.Toggle;
 
-            return _kindIcon is not null && VisualContainment.Contains(_kindIcon, visual);
-        }
+        if (IsInIcons(visual))
+            return IconPartOf(visual);
 
-        // The press is on an icon. The chevron box is the disclosure, the other icon is the kind icon.
-        private EntryPart IconPartOf(Visual visual)
-        {
-            if (_disclosure is not null && VisualContainment.Contains(_disclosure, visual))
-                return OpenablePart(EntryPart.Disclosure);
+        if (_name is not null && _name.IsOnText(visual))
+            return EntryPart.Name;
 
-            return OpenablePart(EntryPart.KindIcon);
-        }
+        return EntryPart.Empty;
+    }
 
-        private EntryPart OpenablePart(EntryPart icon)
-        {
-            if (!CanOpen)
-                return EntryPart.Empty;
+    // The icons are the chevron box and the kind icon.
+    private bool IsInIcons(Visual visual)
+    {
+        if (_disclosure is not null && VisualContainment.Contains(_disclosure, visual))
+            return true;
 
-            return icon;
-        }
+        return _kindIcon is not null && VisualContainment.Contains(_kindIcon, visual);
+    }
 
-        // Each part shows the hints of what a press on it does. The empty area is the entry itself. A tree entry does not call it.
-        public void ShowHints(EntryPartHints hints)
-        {
-            KeyHintSource.SetHints(this, hints.Empty);
-            if (_disclosure is not null)
-                KeyHintSource.SetHints(_disclosure, hints.Of(OpenablePart(EntryPart.Disclosure)));
-            if (_kindIcon is not null)
-                KeyHintSource.SetHints(_kindIcon, hints.Of(OpenablePart(EntryPart.KindIcon)));
-            if (_name is not null)
-                KeyHintSource.SetHints(_name.TextPart, hints.Name);
-        }
+    // The press is on an icon. The chevron box is the disclosure, the other icon is the kind icon.
+    private EntryPart IconPartOf(Visual visual)
+    {
+        if (_disclosure is not null && VisualContainment.Contains(_disclosure, visual))
+            return OpenablePart(EntryPart.Disclosure);
 
-        public void StartRename()
-        {
-            if (_name is not null)
-                _name.IsEditing = true;
-        }
+        return OpenablePart(EntryPart.KindIcon);
+    }
 
-        // A control that takes another entry does not turn its chevron from the state of the entry before.
-        public void ShowOpenStateAtOnce()
-        {
-            if (_chevron is null)
-                return;
+    private EntryPart OpenablePart(EntryPart icon)
+    {
+        if (!CanOpen)
+            return EntryPart.Empty;
 
-            var turn = _chevron.Transitions;
-            _chevron.Transitions = null;
-            _chevron.Transitions = turn;
-        }
+        return icon;
+    }
+
+    // Each part shows the hints of what a press on it does. The empty area is the entry itself. A tree entry does not call it.
+    public void ShowHints(EntryPartHints hints)
+    {
+        KeyHintSource.SetHints(this, hints.Empty);
+        if (_disclosure is not null)
+            KeyHintSource.SetHints(_disclosure, hints.Of(OpenablePart(EntryPart.Disclosure)));
+        if (_kindIcon is not null)
+            KeyHintSource.SetHints(_kindIcon, hints.Of(OpenablePart(EntryPart.KindIcon)));
+        if (_name is not null)
+            KeyHintSource.SetHints(_name.TextPart, hints.Name);
+    }
+
+    public void StartRename()
+    {
+        if (_name is not null)
+            _name.IsEditing = true;
+    }
+
+    // A control that takes another entry does not turn its chevron from the state of the entry before.
+    public void ShowOpenStateAtOnce()
+    {
+        if (_chevron is null)
+            return;
+
+        var turn = _chevron.Transitions;
+        _chevron.Transitions = null;
+        _chevron.Transitions = turn;
     }
 }

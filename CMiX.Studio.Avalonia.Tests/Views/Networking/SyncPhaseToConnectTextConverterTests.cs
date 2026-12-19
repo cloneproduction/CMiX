@@ -13,74 +13,73 @@ using CMiX.Studio.Avalonia.Views.Networking;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 
-namespace CMiX.Studio.Avalonia.Tests.Views.Networking
+namespace CMiX.Studio.Avalonia.Tests.Views.Networking;
+
+public class SyncPhaseToConnectTextConverterTests
 {
-    public class SyncPhaseToConnectTextConverterTests
+    private static object Convert(object? phase) =>
+        new SyncPhaseToConnectTextConverter().Convert(phase, typeof(string), null, CultureInfo.InvariantCulture);
+
+    [Fact]
+    public void Convert_Connecting_GivesConnectingWithDots()
     {
-        private static object Convert(object? phase) =>
-            new SyncPhaseToConnectTextConverter().Convert(phase, typeof(string), null, CultureInfo.InvariantCulture);
+        var text = Convert(SyncPhase.Connecting);
 
-        [Fact]
-        public void Convert_Connecting_GivesConnectingWithDots()
+        Assert.Equal("Connecting...", text);
+    }
+
+    [Theory]
+    [InlineData(SyncPhase.NotStarted)]
+    [InlineData(SyncPhase.Reconnecting)]
+    [InlineData(SyncPhase.Connected)]
+    [InlineData(SyncPhase.NotInSync)]
+    [InlineData(null)]
+    public void Convert_AnyOtherPhase_GivesConnect(SyncPhase? phase)
+    {
+        var text = Convert(phase);
+
+        Assert.Equal("Connect", text);
+    }
+
+    [AvaloniaFact]
+    public void ConnectButton_APeerNotStarted_ReadsConnect()
+    {
+        var provider = TestServiceProviderFactory.Create();
+        var peer = provider.GetRequiredService<SyncPeer>();
+        var view = new SettingsSyncConnection { DataContext = provider.GetRequiredService<SyncSetup>() };
+        var window = new Window { Content = view, Width = 400, Height = 600 };
+        window.Show();
+        Dispatcher.UIThread.RunJobs();
+
+        var content = view.FindControl<Button>("connectButton")!.Content;
+
+        Assert.Equal("Connect", content);
+        peer.Dispose();
+        window.Close();
+    }
+
+    [AvaloniaFact]
+    public void ConnectButton_APeerThatConnects_ReadsConnectingWithDots()
+    {
+        var provider = TestServiceProviderFactory.Create();
+        var peer = provider.GetRequiredService<SyncPeer>();
+        var view = new SettingsSyncConnection { DataContext = provider.GetRequiredService<SyncSetup>() };
+        var window = new Window { Content = view, Width = 400, Height = 600 };
+        window.Show();
+        peer.Start(SyncOptions.Defaults with { Port = 1, KeyPrefix = "cmix:test-connecttext" });
+
+        try
         {
-            var text = Convert(SyncPhase.Connecting);
-
-            Assert.Equal("Connecting...", text);
-        }
-
-        [Theory]
-        [InlineData(SyncPhase.NotStarted)]
-        [InlineData(SyncPhase.Reconnecting)]
-        [InlineData(SyncPhase.Connected)]
-        [InlineData(SyncPhase.NotInSync)]
-        [InlineData(null)]
-        public void Convert_AnyOtherPhase_GivesConnect(SyncPhase? phase)
-        {
-            var text = Convert(phase);
-
-            Assert.Equal("Connect", text);
-        }
-
-        [AvaloniaFact]
-        public void ConnectButton_APeerNotStarted_ReadsConnect()
-        {
-            var provider = TestServiceProviderFactory.Create();
-            var peer = provider.GetRequiredService<SyncPeer>();
-            var view = new SettingsSyncConnection { DataContext = provider.GetRequiredService<SyncSetup>() };
-            var window = new Window { Content = view, Width = 400, Height = 600 };
-            window.Show();
             Dispatcher.UIThread.RunJobs();
-
             var content = view.FindControl<Button>("connectButton")!.Content;
 
-            Assert.Equal("Connect", content);
+            Assert.Equal(SyncPhase.Connecting, peer.Phase);
+            Assert.Equal("Connecting...", content);
+        }
+        finally
+        {
             peer.Dispose();
             window.Close();
-        }
-
-        [AvaloniaFact]
-        public void ConnectButton_APeerThatConnects_ReadsConnectingWithDots()
-        {
-            var provider = TestServiceProviderFactory.Create();
-            var peer = provider.GetRequiredService<SyncPeer>();
-            var view = new SettingsSyncConnection { DataContext = provider.GetRequiredService<SyncSetup>() };
-            var window = new Window { Content = view, Width = 400, Height = 600 };
-            window.Show();
-            peer.Start(SyncOptions.Defaults with { Port = 1, KeyPrefix = "cmix:test-connecttext" });
-
-            try
-            {
-                Dispatcher.UIThread.RunJobs();
-                var content = view.FindControl<Button>("connectButton")!.Content;
-
-                Assert.Equal(SyncPhase.Connecting, peer.Phase);
-                Assert.Equal("Connecting...", content);
-            }
-            finally
-            {
-                peer.Dispose();
-                window.Close();
-            }
         }
     }
 }

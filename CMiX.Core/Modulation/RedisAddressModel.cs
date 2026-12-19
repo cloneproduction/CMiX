@@ -4,10 +4,9 @@
 using CMiX.Core.BaseControls;
 using CMiX.Core.Prefabs;
 
-namespace CMiX.Core.Modulation
+namespace CMiX.Core.Modulation;
+
+public record RedisAddressModel() : GenericValueModel<string>(string.Empty), IItemModel
 {
-    public record RedisAddressModel() : GenericValueModel<string>(string.Empty), IItemModel
-    {
-        public Guid ID { get; set; } = Guid.NewGuid();
-    }
+    public Guid ID { get; set; } = Guid.NewGuid();
 }

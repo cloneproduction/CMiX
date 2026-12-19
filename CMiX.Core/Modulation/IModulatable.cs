@@ -3,12 +3,11 @@
 
 using CMiX.Core.Prefabs.Managers;
 
-namespace CMiX.Core.Modulation
+namespace CMiX.Core.Modulation;
+
+// An item that owns a list of modulators: a modifier, a texture filter or a texture source.
+public interface IModulatable
 {
-    // An item that owns a list of modulators: a modifier, a texture filter or a texture source.
-    public interface IModulatable
-    {
-        PrefabManager ModulatorManager { get; }
-        ModulatorHost Modulators { get; }
-    }
+    PrefabManager ModulatorManager { get; }
+    ModulatorHost Modulators { get; }
 }

@@ -3,13 +3,12 @@
 
 using Avalonia.Controls;
 
-namespace CMiX.Studio.Avalonia.Views.Rendering.Lights
+namespace CMiX.Studio.Avalonia.Views.Rendering.Lights;
+
+public partial class SettingsLightSpot : UserControl
 {
-    public partial class SettingsLightSpot : UserControl
+    public SettingsLightSpot()
     {
-        public SettingsLightSpot()
-        {
-            InitializeComponent();
-        }
+        InitializeComponent();
     }
 }

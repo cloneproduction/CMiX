@@ -7,21 +7,20 @@ using Avalonia.Headless.XUnit;
 using CMiX.UI.KeyHints;
 using Xunit;
 
-namespace CMiX.UI.Tests.KeyHints
-{
-    public class KeyHintSourceTests
-    {
-        [AvaloniaFact]
-        public void Nearest_ASourceThatDoesNotApplyToThePart_GivesNull()
-        {
-            var part = new Border();
-            var other = new Border();
-            var source = new StackPanel { Children = { part, other } };
-            KeyHintSource.SetHints(source, []);
-            KeyHintSource.SetAppliesTo(source, at => at != part);
+namespace CMiX.UI.Tests.KeyHints;
 
-            Assert.Null(KeyHintSource.Nearest(part));
-            Assert.Same(source, KeyHintSource.Nearest(other));
-        }
+public class KeyHintSourceTests
+{
+    [AvaloniaFact]
+    public void Nearest_ASourceThatDoesNotApplyToThePart_GivesNull()
+    {
+        var part = new Border();
+        var other = new Border();
+        var source = new StackPanel { Children = { part, other } };
+        KeyHintSource.SetHints(source, []);
+        KeyHintSource.SetAppliesTo(source, at => at != part);
+
+        Assert.Null(KeyHintSource.Nearest(part));
+        Assert.Same(source, KeyHintSource.Nearest(other));
     }
 }

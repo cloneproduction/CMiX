@@ -6,18 +6,17 @@ using CMiX.Core.Presets;
 using CMiX.Shaders;
 using static CMiX.Core.Modulation.ModulatableValueModel<float>;
 
-namespace CMiX.Core.Texturing.Sources
+namespace CMiX.Core.Texturing.Sources;
+
+// The factory presets of Noise.
+public static class NoisePresets
 {
-    // The factory presets of Noise.
-    public static class NoisePresets
-    {
-        public static IReadOnlyList<Preset> All() =>
-        [
-            Preset.Named("Default", new NoiseModel()),
-            Preset.Named("Grain", new NoiseModel
-            {
-                Kind = new(NoiseKind.White), ColorA = new("#FF000000"), ColorB = new("#FF00FF00"),
-            }),
-        ];
-    }
+    public static IReadOnlyList<Preset> All() =>
+    [
+        Preset.Named("Default", new NoiseModel()),
+        Preset.Named("Grain", new NoiseModel
+        {
+            Kind = new(NoiseKind.White), ColorA = new("#FF000000"), ColorB = new("#FF00FF00"),
+        }),
+    ];
 }

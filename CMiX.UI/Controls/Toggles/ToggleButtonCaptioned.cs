@@ -6,21 +6,20 @@ using Avalonia;
 using Avalonia.Data;
 using CMiX.UI.Controls.Parts;
 
-namespace CMiX.UI.Controls.Toggles
+namespace CMiX.UI.Controls.Toggles;
+
+// A ToggleButtonCMiX with a Caption. The box sits in the value column and the Caption is
+// beside it. A click on the Caption toggles it, like a click on the box.
+public class ToggleButtonCaptioned : ToggleButtonCMiX, ICaptioned
 {
-    // A ToggleButtonCMiX with a Caption. The box sits in the value column and the Caption is
-    // beside it. A click on the Caption toggles it, like a click on the box.
-    public class ToggleButtonCaptioned : ToggleButtonCMiX, ICaptioned
+    public static readonly StyledProperty<string> CaptionProperty =
+        AvaloniaProperty.Register<ToggleButtonCaptioned, string>(nameof(Caption), string.Empty, defaultBindingMode: BindingMode.TwoWay);
+
+    public string Caption
     {
-        public static readonly StyledProperty<string> CaptionProperty =
-            AvaloniaProperty.Register<ToggleButtonCaptioned, string>(nameof(Caption), string.Empty, defaultBindingMode: BindingMode.TwoWay);
-
-        public string Caption
-        {
-            get => GetValue(CaptionProperty);
-            set => SetValue(CaptionProperty, value);
-        }
-
-        protected override Type StyleKeyOverride => typeof(ToggleButtonCaptioned);
+        get => GetValue(CaptionProperty);
+        set => SetValue(CaptionProperty, value);
     }
+
+    protected override Type StyleKeyOverride => typeof(ToggleButtonCaptioned);
 }

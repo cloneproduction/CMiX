@@ -5,20 +5,19 @@ using CMiX.Core.BaseControls;
 using CMiX.Core.Modulation;
 using CMiX.Shaders;
 
-namespace CMiX.Core.Texturing.Sources
+namespace CMiX.Core.Texturing.Sources;
+
+public record VoronoiModel : TextureSourceShaderModel
 {
-    public record VoronoiModel : TextureSourceShaderModel
-    {
-        public ModulatableValueModel<float> Time { get; set; } = ModulatableValueModel<float>.Of(0.0f);
-        public ModulatableValueModel<float> Seed { get; set; } = ModulatableValueModel<float>.Of(0.0f);
-        public ModulatableValueModel<float> Jitter { get; set; } = ModulatableValueModel<float>.Of(1.0f);
-        public GenericValueModel<VoronoiMetric> Metric { get; set; } = new(VoronoiMetric.Euclid);
-        public GenericValueModel<VoronoiOutput> Kind { get; set; } = new(VoronoiOutput.Border);
-        public ModulatableValueModel<float> Inside { get; set; } = ModulatableValueModel<float>.Of(1.0f);
-        public ModulatableValueModel<float> InsideFade { get; set; } = ModulatableValueModel<float>.Of(0.0f);
-        public ModulatableValueModel<float> Contrast { get; set; } = ModulatableValueModel<float>.Of(50.0f);
-        public ModulatableValueModel<float> Bias { get; set; } = ModulatableValueModel<float>.Of(23.0f);
-        public GenericValueModel<string> ColorA { get; set; } = new("#FFFFFFFF");
-        public GenericValueModel<string> ColorB { get; set; } = new("#00000000");
-    }
+    public ModulatableValueModel<float> Time { get; set; } = ModulatableValueModel<float>.Of(0.0f);
+    public ModulatableValueModel<float> Seed { get; set; } = ModulatableValueModel<float>.Of(0.0f);
+    public ModulatableValueModel<float> Jitter { get; set; } = ModulatableValueModel<float>.Of(1.0f);
+    public GenericValueModel<VoronoiMetric> Metric { get; set; } = new(VoronoiMetric.Euclid);
+    public GenericValueModel<VoronoiOutput> Kind { get; set; } = new(VoronoiOutput.Border);
+    public ModulatableValueModel<float> Inside { get; set; } = ModulatableValueModel<float>.Of(1.0f);
+    public ModulatableValueModel<float> InsideFade { get; set; } = ModulatableValueModel<float>.Of(0.0f);
+    public ModulatableValueModel<float> Contrast { get; set; } = ModulatableValueModel<float>.Of(50.0f);
+    public ModulatableValueModel<float> Bias { get; set; } = ModulatableValueModel<float>.Of(23.0f);
+    public GenericValueModel<string> ColorA { get; set; } = new("#FFFFFFFF");
+    public GenericValueModel<string> ColorB { get; set; } = new("#00000000");
 }

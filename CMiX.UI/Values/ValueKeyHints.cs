@@ -6,91 +6,90 @@ using Avalonia.Input;
 using CMiX.UI.Converters;
 using CMiX.UI.KeyHints;
 
-namespace CMiX.UI.Values
+namespace CMiX.UI.Values;
+
+// The key hints of a DragValue and of a SliderCMiX, and the hints that many controls share. The controls of one kind and one state share one list.
+public static class ValueKeyHints
 {
-    // The key hints of a DragValue and of a SliderCMiX, and the hints that many controls share. The controls of one kind and one state share one list.
-    public static class ValueKeyHints
+    public const string Drag = "Drag";
+    public const string AltDrag = "Alt+Drag";
+    public const string Click = "Click";
+    public const string CtrlWheel = "Ctrl+Wheel";
+    public const string RightClick = "Right click";
+    public const string Shift = "Shift";
+    public const string Ctrl = "Ctrl";
+    public static readonly string Escape = KeyGestureToTextConverter.TextOf(new KeyGesture(Key.Escape));
+    public static readonly string Enter = KeyGestureToTextConverter.TextOf(new KeyGesture(Key.Enter));
+    public static readonly string Tab = KeyGestureToTextConverter.TextOf(new KeyGesture(Key.Tab));
+
+    public static readonly KeyHint Cancel = new([RightClick, Escape], "cancel");
+    public static readonly KeyHint Fine = new(Shift, "fine") { Modifiers = KeyModifiers.Shift };
+    public static readonly KeyHint Snap = new(Ctrl, "snap") { Modifiers = KeyModifiers.Control };
+    public static readonly KeyHint Menu = new(RightClick, "menu");
+    public static readonly KeyHint Move = new(Drag, "move");
+    public static readonly KeyHint Change = new(Drag, "change");
+    public static readonly KeyHint Step = new(CtrlWheel, "step") { Modifiers = KeyModifiers.Control };
+
+    private static readonly KeyHint TypeValue = new(Click, "type");
+
+    // Shift makes the drag and the wheel step fine. Ctrl snaps the drag.
+    private static readonly IReadOnlyList<KeyHint> IdleDecimal = [Change, Fine, Snap, TypeValue, Step, Menu];
+
+    private static readonly IReadOnlyList<KeyHint> IdleInteger = [Change, Snap, TypeValue, Step, Menu];
+
+    private static readonly IReadOnlyList<KeyHint> IdleDecimalNotEditable = [Change, Fine, Snap, Step, Menu];
+
+    // The drag of a decimal value: Shift makes it fine and Ctrl snaps it.
+    public static readonly IReadOnlyList<KeyHint> Dragging = [Fine, Snap, Cancel];
+
+    private static readonly IReadOnlyList<KeyHint> DraggingInteger = [Snap, Cancel];
+
+    private static readonly IReadOnlyList<KeyHint> Editing =
+    [
+        new KeyHint(Enter, "confirm"),
+        new KeyHint(Escape, "cancel"),
+        new KeyHint(Tab, "next"),
+    ];
+
+    private static readonly IReadOnlyList<KeyHint> ReadOnly = [Menu];
+
+    // The hints of the state of a value control. Editing wins over a press, and a press wins over read only.
+    internal static IReadOnlyList<KeyHint> Of(ValueKeyHintKind kind, IEditableValue value, ValuePress press)
     {
-        public const string Drag = "Drag";
-        public const string AltDrag = "Alt+Drag";
-        public const string Click = "Click";
-        public const string CtrlWheel = "Ctrl+Wheel";
-        public const string RightClick = "Right click";
-        public const string Shift = "Shift";
-        public const string Ctrl = "Ctrl";
-        public static readonly string Escape = KeyGestureToTextConverter.TextOf(new KeyGesture(Key.Escape));
-        public static readonly string Enter = KeyGestureToTextConverter.TextOf(new KeyGesture(Key.Enter));
-        public static readonly string Tab = KeyGestureToTextConverter.TextOf(new KeyGesture(Key.Tab));
+        var state = ValueKeyHintState.Idle;
+        if (value.IsReadOnly)
+            state = ValueKeyHintState.ReadOnly;
+        if (press.IsPressed)
+            state = ValueKeyHintState.Dragging;
+        if (value.IsEditing)
+            state = ValueKeyHintState.Editing;
 
-        public static readonly KeyHint Cancel = new([RightClick, Escape], "cancel");
-        public static readonly KeyHint Fine = new(Shift, "fine") { Modifiers = KeyModifiers.Shift };
-        public static readonly KeyHint Snap = new(Ctrl, "snap") { Modifiers = KeyModifiers.Control };
-        public static readonly KeyHint Menu = new(RightClick, "menu");
-        public static readonly KeyHint Move = new(Drag, "move");
-        public static readonly KeyHint Change = new(Drag, "change");
-        public static readonly KeyHint Step = new(CtrlWheel, "step") { Modifiers = KeyModifiers.Control };
+        return For(kind, state);
+    }
 
-        private static readonly KeyHint TypeValue = new(Click, "type");
-
-        // Shift makes the drag and the wheel step fine. Ctrl snaps the drag.
-        private static readonly IReadOnlyList<KeyHint> IdleDecimal = [Change, Fine, Snap, TypeValue, Step, Menu];
-
-        private static readonly IReadOnlyList<KeyHint> IdleInteger = [Change, Snap, TypeValue, Step, Menu];
-
-        private static readonly IReadOnlyList<KeyHint> IdleDecimalNotEditable = [Change, Fine, Snap, Step, Menu];
-
-        // The drag of a decimal value: Shift makes it fine and Ctrl snaps it.
-        public static readonly IReadOnlyList<KeyHint> Dragging = [Fine, Snap, Cancel];
-
-        private static readonly IReadOnlyList<KeyHint> DraggingInteger = [Snap, Cancel];
-
-        private static readonly IReadOnlyList<KeyHint> Editing =
-        [
-            new KeyHint(Enter, "confirm"),
-            new KeyHint(Escape, "cancel"),
-            new KeyHint(Tab, "next"),
-        ];
-
-        private static readonly IReadOnlyList<KeyHint> ReadOnly = [Menu];
-
-        // The hints of the state of a value control. Editing wins over a press, and a press wins over read only.
-        internal static IReadOnlyList<KeyHint> Of(ValueKeyHintKind kind, IEditableValue value, ValuePress press)
+    public static IReadOnlyList<KeyHint> For(ValueKeyHintKind kind, ValueKeyHintState state)
+    {
+        switch (state)
         {
-            var state = ValueKeyHintState.Idle;
-            if (value.IsReadOnly)
-                state = ValueKeyHintState.ReadOnly;
-            if (press.IsPressed)
-                state = ValueKeyHintState.Dragging;
-            if (value.IsEditing)
-                state = ValueKeyHintState.Editing;
-
-            return For(kind, state);
+            case ValueKeyHintState.Dragging:
+                if (kind == ValueKeyHintKind.Integer)
+                    return DraggingInteger;
+                return Dragging;
+            case ValueKeyHintState.Editing:
+                return Editing;
+            case ValueKeyHintState.ReadOnly:
+                return ReadOnly;
+            default:
+                return IdleFor(kind);
         }
+    }
 
-        public static IReadOnlyList<KeyHint> For(ValueKeyHintKind kind, ValueKeyHintState state)
-        {
-            switch (state)
-            {
-                case ValueKeyHintState.Dragging:
-                    if (kind == ValueKeyHintKind.Integer)
-                        return DraggingInteger;
-                    return Dragging;
-                case ValueKeyHintState.Editing:
-                    return Editing;
-                case ValueKeyHintState.ReadOnly:
-                    return ReadOnly;
-                default:
-                    return IdleFor(kind);
-            }
-        }
-
-        private static IReadOnlyList<KeyHint> IdleFor(ValueKeyHintKind kind)
-        {
-            if (kind == ValueKeyHintKind.Integer)
-                return IdleInteger;
-            if (kind == ValueKeyHintKind.DecimalNotEditable)
-                return IdleDecimalNotEditable;
-            return IdleDecimal;
-        }
+    private static IReadOnlyList<KeyHint> IdleFor(ValueKeyHintKind kind)
+    {
+        if (kind == ValueKeyHintKind.Integer)
+            return IdleInteger;
+        if (kind == ValueKeyHintKind.DecimalNotEditable)
+            return IdleDecimalNotEditable;
+        return IdleDecimal;
     }
 }

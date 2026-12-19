@@ -6,13 +6,12 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace CMiX.Core.Assets.Mesh
+namespace CMiX.Core.Assets.Mesh;
+
+public enum Text3DHorizontalAlignment
 {
-    public enum Text3DHorizontalAlignment
-    {
-        Leading,
-        Trailing,
-        Center,
-        Justified
-    }
+    Leading,
+    Trailing,
+    Center,
+    Justified
 }

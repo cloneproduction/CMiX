@@ -7,29 +7,28 @@ using CMiX.Studio.Avalonia.Tree.Entries;
 using CMiX.Studio.Avalonia.Tree.Layout;
 using CMiX.Studio.Avalonia.Tree.Nodes;
 
-namespace CMiX.Studio.Avalonia.Views.Tree
+namespace CMiX.Studio.Avalonia.Views.Tree;
+
+// The area of a card of the tree, under its entries: from the top of the header to the bottom of its last shown entry.
+public partial class FrameTreeCard : UserControl
 {
-    // The area of a card of the tree, under its entries: from the top of the header to the bottom of its last shown entry.
-    public partial class FrameTreeCard : UserControl
+    public const string DropTargetClass = ":droptarget";
+
+    public static readonly StyledProperty<TreePlace?> PlaceProperty =
+        AvaloniaProperty.Register<FrameTreeCard, TreePlace?>(nameof(Place));
+
+    public TreePlace? Place
     {
-        public const string DropTargetClass = ":droptarget";
-
-        public static readonly StyledProperty<TreePlace?> PlaceProperty =
-            AvaloniaProperty.Register<FrameTreeCard, TreePlace?>(nameof(Place));
-
-        public TreePlace? Place
-        {
-            get => GetValue(PlaceProperty);
-            set => SetValue(PlaceProperty, value);
-        }
-
-        public FrameTreeCard()
-        {
-            InitializeComponent();
-        }
-
-        internal Border Surface => surface;
-
-        public void ShowMarks(TreeMarks marks) => PseudoClasses.Set(DropTargetClass, marks.IsDropTarget(DataContext as TreeNode));
+        get => GetValue(PlaceProperty);
+        set => SetValue(PlaceProperty, value);
     }
+
+    public FrameTreeCard()
+    {
+        InitializeComponent();
+    }
+
+    internal Border Surface => surface;
+
+    public void ShowMarks(TreeMarks marks) => PseudoClasses.Set(DropTargetClass, marks.IsDropTarget(DataContext as TreeNode));
 }

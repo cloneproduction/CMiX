@@ -4,64 +4,63 @@
 using System.Globalization;
 using StackExchange.Redis;
 
-namespace CMiX.Core.Networking.Store
+namespace CMiX.Core.Networking.Store;
+
+// The fields of the snapshot hash in Redis.
+internal static class SnapshotFields
 {
-    // The fields of the snapshot hash in Redis.
-    internal static class SnapshotFields
+    public const string StreamId = "streamId";
+
+    private const string Model = "model";
+    private const string WrittenBy = "writtenBy";
+    private const string WrittenAt = "writtenAt";
+
+    public static HashEntry[] Write(Snapshot snapshot) =>
+    [
+        new HashEntry(Model, snapshot.Model),
+        new HashEntry(StreamId, snapshot.StreamId.ToString()),
+        new HashEntry(WrittenBy, snapshot.WrittenBy ?? string.Empty),
+        new HashEntry(WrittenAt, snapshot.WrittenAt.ToString("o", CultureInfo.InvariantCulture)),
+        new HashEntry(SyncProtocol.Field, SyncProtocol.Version)
+    ];
+
+    // Null when the hash is empty or has no model.
+    public static Snapshot Read(HashEntry[] entries)
     {
-        public const string StreamId = "streamId";
+        if (entries is null || entries.Length == 0)
+            return null;
 
-        private const string Model = "model";
-        private const string WrittenBy = "writtenBy";
-        private const string WrittenAt = "writtenAt";
+        var model = default(byte[]);
+        var streamId = StreamPosition.Zero;
+        var writtenBy = string.Empty;
+        var writtenAt = default(DateTime);
+        var protocol = 1;
 
-        public static HashEntry[] Write(Snapshot snapshot) =>
-        [
-            new HashEntry(Model, snapshot.Model),
-            new HashEntry(StreamId, snapshot.StreamId.ToString()),
-            new HashEntry(WrittenBy, snapshot.WrittenBy ?? string.Empty),
-            new HashEntry(WrittenAt, snapshot.WrittenAt.ToString("o", CultureInfo.InvariantCulture)),
-            new HashEntry(SyncProtocol.Field, SyncProtocol.Version)
-        ];
-
-        // Null when the hash is empty or has no model.
-        public static Snapshot Read(HashEntry[] entries)
+        foreach (var entry in entries)
         {
-            if (entries is null || entries.Length == 0)
-                return null;
-
-            var model = default(byte[]);
-            var streamId = StreamPosition.Zero;
-            var writtenBy = string.Empty;
-            var writtenAt = default(DateTime);
-            var protocol = 1;
-
-            foreach (var entry in entries)
+            switch ((string)entry.Name)
             {
-                switch ((string)entry.Name)
-                {
-                    case Model:
-                        model = (byte[])entry.Value;
-                        break;
-                    case StreamId:
-                        StreamPosition.TryParse(entry.Value, out streamId);
-                        break;
-                    case WrittenBy:
-                        writtenBy = entry.Value;
-                        break;
-                    case WrittenAt:
-                        DateTime.TryParse(entry.Value, CultureInfo.InvariantCulture, DateTimeStyles.RoundtripKind, out writtenAt);
-                        break;
-                    case SyncProtocol.Field:
-                        protocol = SyncProtocol.Parse(entry.Value);
-                        break;
-                }
+                case Model:
+                    model = (byte[])entry.Value;
+                    break;
+                case StreamId:
+                    StreamPosition.TryParse(entry.Value, out streamId);
+                    break;
+                case WrittenBy:
+                    writtenBy = entry.Value;
+                    break;
+                case WrittenAt:
+                    DateTime.TryParse(entry.Value, CultureInfo.InvariantCulture, DateTimeStyles.RoundtripKind, out writtenAt);
+                    break;
+                case SyncProtocol.Field:
+                    protocol = SyncProtocol.Parse(entry.Value);
+                    break;
             }
-
-            if (model is null)
-                return null;
-
-            return new Snapshot(model, streamId, writtenBy, writtenAt, protocol);
         }
+
+        if (model is null)
+            return null;
+
+        return new Snapshot(model, streamId, writtenBy, writtenAt, protocol);
     }
 }

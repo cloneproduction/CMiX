@@ -4,18 +4,17 @@
 using CMiX.Core.BaseControls;
 using CMiX.Core.Persistence;
 
-namespace CMiX.Core.Modulation
+namespace CMiX.Core.Modulation;
+
+// One Redis address of the list. A Redis modulator selects one of them.
+public class RedisAddress : GenericValue<string>
 {
-    // One Redis address of the list. A Redis modulator selects one of them.
-    public class RedisAddress : GenericValue<string>
+    public RedisAddress(IValueSync sync, ControlRegistry registry)
+        : base(sync, registry)
     {
-        public RedisAddress(IValueSync sync, ControlRegistry registry)
-            : base(sync, registry)
-        {
-        }
-
-        public override IControlModel ToModel() => ModelMapper.Save(this);
-
-        public override void FromModel(IControlModel model) => ModelMapper.Load(this, model);
     }
+
+    public override IControlModel ToModel() => ModelMapper.Save(this);
+
+    public override void FromModel(IControlModel model) => ModelMapper.Load(this, model);
 }

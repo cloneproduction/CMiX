@@ -3,13 +3,12 @@
 
 using Avalonia.Controls;
 
-namespace CMiX.Studio.Avalonia.Views
+namespace CMiX.Studio.Avalonia.Views;
+
+public partial class FlipModifier : UserControl
 {
-    public partial class FlipModifier : UserControl
+    public FlipModifier()
     {
-        public FlipModifier()
-        {
-            InitializeComponent();
-        }
+        InitializeComponent();
     }
 }

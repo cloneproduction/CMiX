@@ -8,48 +8,47 @@ using CMiX.Core.Presets;
 using CMiX.Shaders;
 using static CMiX.Core.Modulation.ModulatableValueModel<float>;
 
-namespace CMiX.Core.Texturing.Filters
+namespace CMiX.Core.Texturing.Filters;
+
+// The factory presets of Threshold.
+public static class ThresholdPresets
 {
-    // The factory presets of Threshold.
-    public static class ThresholdPresets
-    {
-        public static IReadOnlyList<Preset> All() =>
-        [
-            Preset.Named("Default", new ThresholdModel()),
-            Preset.Named("Pulse", new ThresholdModel
-            {
-                Read = ReadOf(Shaders.Read.Red), Low = Of(0.5f), High = Of(1.5f), Softness = Of(1f),
-            }),
-            Preset.Named("Pulse Amber", new ThresholdModel
-            {
-                Low = Of(0.4f), High = Of(0.6f),
-                Ramp = RampOf(new RampStop(0f, "#FF101830"), new RampStop(1f, "#FFFFB000")),
-            }),
-            Preset.Named("Shadows", new ThresholdModel
-            {
-                Low = Of(-1f), High = Of(0.33f), Softness = Of(0.15f), Blend = BlendModel.Of(BlendMode.Multiply),
-            }),
-            Preset.Named("Midtones", new ThresholdModel
-            {
-                Low = Of(0.33f), High = Of(0.66f), Softness = Of(0.15f), Blend = BlendModel.Of(BlendMode.Multiply),
-            }),
-            Preset.Named("Highlights", new ThresholdModel
-            {
-                Low = Of(0.66f), High = Of(2f), Softness = Of(0.15f), Blend = BlendModel.Of(BlendMode.Multiply),
-            }),
-            Preset.Named("Keying Luma", new ThresholdModel
-            {
-                Low = Of(0.42f), High = Of(2f), Softness = Of(0.16f),
-            }),
-            Preset.Named("Keying Channel", new ThresholdModel
-            {
-                Read = ReadOf(Shaders.Read.Alpha), Low = Of(0.4f), High = Of(2f), Softness = Of(0.2f),
-                Ramp = RampOf(new RampStop(0f, "#00FFFFFF"), new RampStop(1f, "#FFFFFFFF")),
-            }),
-        ];
+    public static IReadOnlyList<Preset> All() =>
+    [
+        Preset.Named("Default", new ThresholdModel()),
+        Preset.Named("Pulse", new ThresholdModel
+        {
+            Read = ReadOf(Shaders.Read.Red), Low = Of(0.5f), High = Of(1.5f), Softness = Of(1f),
+        }),
+        Preset.Named("Pulse Amber", new ThresholdModel
+        {
+            Low = Of(0.4f), High = Of(0.6f),
+            Ramp = RampOf(new RampStop(0f, "#FF101830"), new RampStop(1f, "#FFFFB000")),
+        }),
+        Preset.Named("Shadows", new ThresholdModel
+        {
+            Low = Of(-1f), High = Of(0.33f), Softness = Of(0.15f), Blend = BlendModel.Of(BlendMode.Multiply),
+        }),
+        Preset.Named("Midtones", new ThresholdModel
+        {
+            Low = Of(0.33f), High = Of(0.66f), Softness = Of(0.15f), Blend = BlendModel.Of(BlendMode.Multiply),
+        }),
+        Preset.Named("Highlights", new ThresholdModel
+        {
+            Low = Of(0.66f), High = Of(2f), Softness = Of(0.15f), Blend = BlendModel.Of(BlendMode.Multiply),
+        }),
+        Preset.Named("Keying Luma", new ThresholdModel
+        {
+            Low = Of(0.42f), High = Of(2f), Softness = Of(0.16f),
+        }),
+        Preset.Named("Keying Channel", new ThresholdModel
+        {
+            Read = ReadOf(Shaders.Read.Alpha), Low = Of(0.4f), High = Of(2f), Softness = Of(0.2f),
+            Ramp = RampOf(new RampStop(0f, "#00FFFFFF"), new RampStop(1f, "#FFFFFFFF")),
+        }),
+    ];
 
-        private static GenericValueModel<Read> ReadOf(Read value) => new(value);
+    private static GenericValueModel<Read> ReadOf(Read value) => new(value);
 
-        private static GenericValueModel<Ramp> RampOf(params RampStop[] stops) => new(new Ramp(stops));
-    }
+    private static GenericValueModel<Ramp> RampOf(params RampStop[] stops) => new(new Ramp(stops));
 }

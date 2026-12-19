@@ -17,119 +17,118 @@ using static CMiX.Studio.Avalonia.Tests.Support.TreeFixtures;
 using static CMiX.Studio.Avalonia.Tests.Support.TreeScenes;
 using Layer = CMiX.Core.Compositing.Layer;
 
-namespace CMiX.Studio.Avalonia.Tests.Tree.Drag
+namespace CMiX.Studio.Avalonia.Tests.Tree.Drag;
+
+public class TreeBrightEntriesTests
 {
-    public class TreeBrightEntriesTests
+    private readonly TreeDropRules service = new();
+
+    // Layer 1 of A has two entities with modifiers, a camera and a filter. Layer 2 of A has only a filter.
+    // B has an empty layer and a layer with one entity. Every empty list is closed.
+    private static Scene CreateScene() => Opened(TreeFixtures.CreateScene([2, 2], Fill));
+
+    private static void Fill(Scene scene)
     {
-        private readonly TreeDropRules service = new();
+        var layer1 = scene.LayerOfA(0);
+        layer1.ModelEntityManager.AddItem(typeof(Entity));
+        layer1.ModelEntityManager.AddItem(typeof(Entity));
+        layer1.CameraManager.AddItem(typeof(Camera));
+        layer1.TextureModifierManager.AddItem(typeof(Blur));
+        var first = (Entity)layer1.ModelEntityManager.ManagerData.Items[0];
+        first.ModifierManager.AddItem(typeof(TranslateModifier));
+        first.ModifierManager.AddItem(typeof(ScaleModifier));
+        scene.LayerOfA(1).TextureModifierManager.AddItem(typeof(Blur));
+        ((Layer)scene.B.LayerManager.ManagerData.Items[1]).ModelEntityManager.AddItem(typeof(Entity));
+    }
 
-        // Layer 1 of A has two entities with modifiers, a camera and a filter. Layer 2 of A has only a filter.
-        // B has an empty layer and a layer with one entity. Every empty list is closed.
-        private static Scene CreateScene() => Opened(TreeFixtures.CreateScene([2, 2], Fill));
+    private static TreeEntryKey Key(TreeNode node) => TreeKeys.Of(node);
 
-        private static void Fill(Scene scene)
-        {
-            var layer1 = scene.LayerOfA(0);
-            layer1.ModelEntityManager.AddItem(typeof(Entity));
-            layer1.ModelEntityManager.AddItem(typeof(Entity));
-            layer1.CameraManager.AddItem(typeof(Camera));
-            layer1.TextureModifierManager.AddItem(typeof(Blur));
-            var first = (Entity)layer1.ModelEntityManager.ManagerData.Items[0];
-            first.ModifierManager.AddItem(typeof(TranslateModifier));
-            first.ModifierManager.AddItem(typeof(ScaleModifier));
-            scene.LayerOfA(1).TextureModifierManager.AddItem(typeof(Blur));
-            ((Layer)scene.B.LayerManager.ManagerData.Items[1]).ModelEntityManager.AddItem(typeof(Entity));
-        }
+    private TreeLight LightOf(Scene scene, TreeNode source)
+    {
+        var snapshot = TreeSnapshot.Of(scene.Tree.Roots);
+        var entry = snapshot.VisibleEntries().Single(visible => ReferenceEquals(visible.Node, source));
+        var candidates = new TreeCandidates(new TreeSlots(service), service, TreeSizes.Default).Of(snapshot, entry);
+        return TreeBrightEntries.Of(TreeLiveEntries.Of(snapshot), entry, candidates);
+    }
 
-        private static TreeEntryKey Key(TreeNode node) => TreeKeys.Of(node);
+    [Fact]
+    public void Of_AnEntity_KeepsEveryEntitiesListAndEveryEntityBright()
+    {
+        var scene = CreateScene();
 
-        private TreeLight LightOf(Scene scene, TreeNode source)
-        {
-            var snapshot = TreeSnapshot.Of(scene.Tree.Roots);
-            var entry = snapshot.VisibleEntries().Single(visible => ReferenceEquals(visible.Node, source));
-            var candidates = new TreeCandidates(new TreeSlots(service), service, TreeSizes.Default).Of(snapshot, entry);
-            return TreeBrightEntries.Of(TreeLiveEntries.Of(snapshot), entry, candidates);
-        }
+        var light = LightOf(scene, Entity(scene, 0));
 
-        [Fact]
-        public void Of_AnEntity_KeepsEveryEntitiesListAndEveryEntityBright()
-        {
-            var scene = CreateScene();
+        Assert.Contains(Key(scene.Group<EntitiesGroup>(0)), light.PossibleTargets);
+        Assert.Contains(Key(Scene.Group<EntitiesGroup>(scene.LayerNodeOfB(1))), light.PossibleTargets);
+        Assert.True(light.IsBright(Key(Entity(scene, 1))));
+        Assert.True(light.IsBright(Key(EntityOfB(scene))));
+    }
 
-            var light = LightOf(scene, Entity(scene, 0));
+    [Fact]
+    public void Of_AnEntity_KeepsEveryOpenLayerBrightAndDimsItsOtherLists()
+    {
+        var scene = CreateScene();
 
-            Assert.Contains(Key(scene.Group<EntitiesGroup>(0)), light.PossibleTargets);
-            Assert.Contains(Key(Scene.Group<EntitiesGroup>(scene.LayerNodeOfB(1))), light.PossibleTargets);
-            Assert.True(light.IsBright(Key(Entity(scene, 1))));
-            Assert.True(light.IsBright(Key(EntityOfB(scene))));
-        }
+        var light = LightOf(scene, Entity(scene, 0));
 
-        [Fact]
-        public void Of_AnEntity_KeepsEveryOpenLayerBrightAndDimsItsOtherLists()
-        {
-            var scene = CreateScene();
+        Assert.True(light.IsBright(Key(scene.LayerNodeOfA(0))));
+        Assert.True(light.IsBright(Key(scene.LayerNodeOfB(1))));
+        Assert.DoesNotContain(Key(scene.LayerNodeOfA(0)), light.PossibleTargets);
+        Assert.False(light.IsBright(Key(scene.Group<CamerasGroup>(0))));
+        Assert.False(light.IsBright(Key(scene.Group<FiltersGroup>(0))));
+    }
 
-            var light = LightOf(scene, Entity(scene, 0));
+    [Fact]
+    public void Of_AnEntity_DimsTheCompositionsAndTheModifiersOfAnEntity()
+    {
+        var scene = CreateScene();
+        var modifiers = Scene.Group<ModifiersGroup>(Entity(scene, 0));
 
-            Assert.True(light.IsBright(Key(scene.LayerNodeOfA(0))));
-            Assert.True(light.IsBright(Key(scene.LayerNodeOfB(1))));
-            Assert.DoesNotContain(Key(scene.LayerNodeOfA(0)), light.PossibleTargets);
-            Assert.False(light.IsBright(Key(scene.Group<CamerasGroup>(0))));
-            Assert.False(light.IsBright(Key(scene.Group<FiltersGroup>(0))));
-        }
+        var light = LightOf(scene, Entity(scene, 1));
 
-        [Fact]
-        public void Of_AnEntity_DimsTheCompositionsAndTheModifiersOfAnEntity()
-        {
-            var scene = CreateScene();
-            var modifiers = Scene.Group<ModifiersGroup>(Entity(scene, 0));
+        Assert.False(light.IsBright(Key(scene.NodeA)));
+        Assert.False(light.IsBright(Key(scene.NodeB)));
+        Assert.False(light.IsBright(Key(modifiers)));
+        Assert.False(light.IsBright(Key(modifiers.Children[0])));
+    }
 
-            var light = LightOf(scene, Entity(scene, 1));
+    [Fact]
+    public void Of_ALayerWithAHiddenEntitiesList_TakesTheLayerAsAPossibleTarget()
+    {
+        var scene = CreateScene();
+        var layerWithAFilter = scene.LayerNodeOfA(1);
 
-            Assert.False(light.IsBright(Key(scene.NodeA)));
-            Assert.False(light.IsBright(Key(scene.NodeB)));
-            Assert.False(light.IsBright(Key(modifiers)));
-            Assert.False(light.IsBright(Key(modifiers.Children[0])));
-        }
+        var light = LightOf(scene, Entity(scene, 0));
 
-        [Fact]
-        public void Of_ALayerWithAHiddenEntitiesList_TakesTheLayerAsAPossibleTarget()
-        {
-            var scene = CreateScene();
-            var layerWithAFilter = scene.LayerNodeOfA(1);
+        Assert.Contains(Key(scene.LayerNodeOfB(0)), light.PossibleTargets);
+        Assert.Contains(Key(layerWithAFilter), light.PossibleTargets);
+        Assert.True(light.IsBright(Key(layerWithAFilter)));
+        Assert.False(light.IsBright(Key(Scene.Group<FiltersGroup>(layerWithAFilter))));
+    }
 
-            var light = LightOf(scene, Entity(scene, 0));
+    [Fact]
+    public void Of_NoCandidate_KeepsTheSourceAndItsSiblingsBright()
+    {
+        var scene = CreateScene();
+        var snapshot = TreeSnapshot.Of(scene.Tree.Roots);
+        var source = snapshot.VisibleEntries().Single(entry => ReferenceEquals(entry.Node, Entity(scene, 1)));
 
-            Assert.Contains(Key(scene.LayerNodeOfB(0)), light.PossibleTargets);
-            Assert.Contains(Key(layerWithAFilter), light.PossibleTargets);
-            Assert.True(light.IsBright(Key(layerWithAFilter)));
-            Assert.False(light.IsBright(Key(Scene.Group<FiltersGroup>(layerWithAFilter))));
-        }
+        var light = TreeBrightEntries.Of(TreeLiveEntries.Of(snapshot), source, []);
 
-        [Fact]
-        public void Of_NoCandidate_KeepsTheSourceAndItsSiblingsBright()
-        {
-            var scene = CreateScene();
-            var snapshot = TreeSnapshot.Of(scene.Tree.Roots);
-            var source = snapshot.VisibleEntries().Single(entry => ReferenceEquals(entry.Node, Entity(scene, 1)));
+        Assert.Equal([Key(scene.Group<EntitiesGroup>(0))], light.PossibleTargets);
+        Assert.True(light.IsBright(source.Key));
+        Assert.True(light.IsBright(Key(Entity(scene, 0))));
+    }
 
-            var light = TreeBrightEntries.Of(TreeLiveEntries.Of(snapshot), source, []);
+    [Fact]
+    public void Of_AComposition_KeepsTheCompositionsBrightAndDimsTheEntities()
+    {
+        var scene = CreateScene();
 
-            Assert.Equal([Key(scene.Group<EntitiesGroup>(0))], light.PossibleTargets);
-            Assert.True(light.IsBright(source.Key));
-            Assert.True(light.IsBright(Key(Entity(scene, 0))));
-        }
+        var light = LightOf(scene, scene.NodeA);
 
-        [Fact]
-        public void Of_AComposition_KeepsTheCompositionsBrightAndDimsTheEntities()
-        {
-            var scene = CreateScene();
-
-            var light = LightOf(scene, scene.NodeA);
-
-            Assert.True(light.IsBright(Key(scene.NodeB)));
-            Assert.False(light.IsBright(Key(Entity(scene, 0))));
-            Assert.False(light.IsBright(Key(EntityOfB(scene))));
-        }
+        Assert.True(light.IsBright(Key(scene.NodeB)));
+        Assert.False(light.IsBright(Key(Entity(scene, 0))));
+        Assert.False(light.IsBright(Key(EntityOfB(scene))));
     }
 }

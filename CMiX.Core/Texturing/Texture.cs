@@ -4,17 +4,16 @@
 using CMiX.Core.BaseControls;
 using CMiX.Core.Factories;
 
-namespace CMiX.Core.Texturing
-{
-    public class Texture : ControlBase
-    {
-        public Texture(PartFactory parts)
-        {
-            DiffuseTexture = parts.Make<DiffuseTexture>();
-            MaskTexture = parts.Make<MaskTexture>();
-        }
+namespace CMiX.Core.Texturing;
 
-        public DiffuseTexture DiffuseTexture { get; set; }
-        public MaskTexture MaskTexture { get; set; }
+public class Texture : ControlBase
+{
+    public Texture(PartFactory parts)
+    {
+        DiffuseTexture = parts.Make<DiffuseTexture>();
+        MaskTexture = parts.Make<MaskTexture>();
     }
+
+    public DiffuseTexture DiffuseTexture { get; set; }
+    public MaskTexture MaskTexture { get; set; }
 }

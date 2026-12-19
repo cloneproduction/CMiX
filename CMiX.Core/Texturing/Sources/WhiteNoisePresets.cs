@@ -3,14 +3,13 @@
 
 using CMiX.Core.Presets;
 
-namespace CMiX.Core.Texturing.Sources
+namespace CMiX.Core.Texturing.Sources;
+
+// The factory presets of WhiteNoise. The one preset has the name of the old node.
+public static class WhiteNoisePresets
 {
-    // The factory presets of WhiteNoise. The one preset has the name of the old node.
-    public static class WhiteNoisePresets
-    {
-        public static IReadOnlyList<Preset> All() =>
-        [
-            Preset.Named("My Noise", new WhiteNoiseModel()),
-        ];
-    }
+    public static IReadOnlyList<Preset> All() =>
+    [
+        Preset.Named("My Noise", new WhiteNoiseModel()),
+    ];
 }

@@ -16,82 +16,81 @@ using CMiX.Studio.Avalonia.Views.Networking;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 
-namespace CMiX.Studio.Avalonia.Tests.Views.Networking
+namespace CMiX.Studio.Avalonia.Tests.Views.Networking;
+
+public class SyncPhaseToIsConnectingConverterTests
 {
-    public class SyncPhaseToIsConnectingConverterTests
+    private static object Convert(object? phase) =>
+        new SyncPhaseToIsConnectingConverter().Convert(phase, typeof(bool), null, CultureInfo.InvariantCulture);
+
+    [Theory]
+    [InlineData(SyncPhase.Connecting)]
+    [InlineData(SyncPhase.Reconnecting)]
+    public void Convert_AConnectAttempt_GivesTrue(SyncPhase phase)
     {
-        private static object Convert(object? phase) =>
-            new SyncPhaseToIsConnectingConverter().Convert(phase, typeof(bool), null, CultureInfo.InvariantCulture);
+        Assert.Equal(true, Convert(phase));
+    }
 
-        [Theory]
-        [InlineData(SyncPhase.Connecting)]
-        [InlineData(SyncPhase.Reconnecting)]
-        public void Convert_AConnectAttempt_GivesTrue(SyncPhase phase)
+    [Theory]
+    [InlineData(SyncPhase.NotStarted)]
+    [InlineData(SyncPhase.Checking)]
+    [InlineData(SyncPhase.Joining)]
+    [InlineData(SyncPhase.Pushing)]
+    [InlineData(SyncPhase.NotInSync)]
+    [InlineData(SyncPhase.Connected)]
+    [InlineData(null)]
+    public void Convert_AnyOtherPhase_GivesFalse(SyncPhase? phase)
+    {
+        Assert.Equal(false, Convert(phase));
+    }
+
+    [AvaloniaFact]
+    public void Dot_APeerThatConnects_HasTheConnectingClass()
+    {
+        var peer = TestServiceProviderFactory.Create().GetRequiredService<SyncPeer>();
+        var badge = new BadgeSyncStatus { DataContext = peer };
+        var window = new Window { Content = badge, Width = 300, Height = 100 };
+        window.Show();
+        peer.Start(SyncOptions.Defaults with { Port = 1, KeyPrefix = "cmix:test-isconnecting" });
+
+        try
         {
-            Assert.Equal(true, Convert(phase));
+            Dispatcher.UIThread.RunJobs();
+            var dot = badge.GetVisualDescendants().OfType<Ellipse>().Single();
+
+            Assert.Equal(SyncPhase.Connecting, peer.Phase);
+            Assert.Contains("connecting", dot.Classes);
         }
-
-        [Theory]
-        [InlineData(SyncPhase.NotStarted)]
-        [InlineData(SyncPhase.Checking)]
-        [InlineData(SyncPhase.Joining)]
-        [InlineData(SyncPhase.Pushing)]
-        [InlineData(SyncPhase.NotInSync)]
-        [InlineData(SyncPhase.Connected)]
-        [InlineData(null)]
-        public void Convert_AnyOtherPhase_GivesFalse(SyncPhase? phase)
+        finally
         {
-            Assert.Equal(false, Convert(phase));
+            peer.Dispose();
+            window.Close();
         }
+    }
 
-        [AvaloniaFact]
-        public void Dot_APeerThatConnects_HasTheConnectingClass()
+    [AvaloniaFact]
+    public void SettingsSyncDot_APeerThatConnects_HasTheConnectingClass()
+    {
+        var provider = TestServiceProviderFactory.Create();
+        var peer = provider.GetRequiredService<SyncPeer>();
+        var view = new SettingsSync { DataContext = provider.GetRequiredService<SyncSetup>() };
+        var window = new Window { Content = view, Width = 400, Height = 600 };
+        window.Show();
+        peer.Start(SyncOptions.Defaults with { Port = 1, KeyPrefix = "cmix:test-isconnecting" });
+
+        try
         {
-            var peer = TestServiceProviderFactory.Create().GetRequiredService<SyncPeer>();
-            var badge = new BadgeSyncStatus { DataContext = peer };
-            var window = new Window { Content = badge, Width = 300, Height = 100 };
-            window.Show();
-            peer.Start(SyncOptions.Defaults with { Port = 1, KeyPrefix = "cmix:test-isconnecting" });
+            Dispatcher.UIThread.RunJobs();
+            var connectionTheme = Application.Current!.FindResource("EllipseSyncConnection");
+            var dot = view.GetVisualDescendants().OfType<Ellipse>().Single(ellipse => ellipse.Theme == connectionTheme);
 
-            try
-            {
-                Dispatcher.UIThread.RunJobs();
-                var dot = badge.GetVisualDescendants().OfType<Ellipse>().Single();
-
-                Assert.Equal(SyncPhase.Connecting, peer.Phase);
-                Assert.Contains("connecting", dot.Classes);
-            }
-            finally
-            {
-                peer.Dispose();
-                window.Close();
-            }
+            Assert.Equal(SyncPhase.Connecting, peer.Phase);
+            Assert.Contains("connecting", dot.Classes);
         }
-
-        [AvaloniaFact]
-        public void SettingsSyncDot_APeerThatConnects_HasTheConnectingClass()
+        finally
         {
-            var provider = TestServiceProviderFactory.Create();
-            var peer = provider.GetRequiredService<SyncPeer>();
-            var view = new SettingsSync { DataContext = provider.GetRequiredService<SyncSetup>() };
-            var window = new Window { Content = view, Width = 400, Height = 600 };
-            window.Show();
-            peer.Start(SyncOptions.Defaults with { Port = 1, KeyPrefix = "cmix:test-isconnecting" });
-
-            try
-            {
-                Dispatcher.UIThread.RunJobs();
-                var connectionTheme = Application.Current!.FindResource("EllipseSyncConnection");
-                var dot = view.GetVisualDescendants().OfType<Ellipse>().Single(ellipse => ellipse.Theme == connectionTheme);
-
-                Assert.Equal(SyncPhase.Connecting, peer.Phase);
-                Assert.Contains("connecting", dot.Classes);
-            }
-            finally
-            {
-                peer.Dispose();
-                window.Close();
-            }
+            peer.Dispose();
+            window.Close();
         }
     }
 }

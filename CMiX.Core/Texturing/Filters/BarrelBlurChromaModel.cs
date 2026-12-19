@@ -8,11 +8,10 @@ using CMiX.Core.Prefabs.Managers;
 using CMiX.Core.Transformation;
 using CMiX.Shaders;
 
-namespace CMiX.Core.Texturing.Filters
+namespace CMiX.Core.Texturing.Filters;
+
+public record BarrelBlurChromaModel : TextureFilterModel
 {
-    public record BarrelBlurChromaModel : TextureFilterModel
-    {
-        public ModulatableValueModel<float> Distort { get; set; } = ModulatableValueModel<float>.Of(3.0f);
-        public ModulatableValueModel<int> Samples { get; set; } = ModulatableValueModel<int>.Of(12);
-    }
+    public ModulatableValueModel<float> Distort { get; set; } = ModulatableValueModel<float>.Of(3.0f);
+    public ModulatableValueModel<int> Samples { get; set; } = ModulatableValueModel<int>.Of(12);
 }

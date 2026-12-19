@@ -16,51 +16,50 @@ using CMiX.UI.Positioning;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 
-namespace CMiX.Studio.Avalonia.Tests.Views.Texturing.Sources
+namespace CMiX.Studio.Avalonia.Tests.Views.Texturing.Sources;
+
+// TypeWriter view: the style is a pair of Bold and Italic toggles.
+public class TypeWriterViewTests : IDisposable
 {
-    // TypeWriter view: the style is a pair of Bold and Italic toggles.
-    public class TypeWriterViewTests : IDisposable
+    private readonly TestWindows windows = new();
+
+    public void Dispose() => windows.Dispose();
+
+    [AvaloniaFact]
+    public void Show_Style_IsTogglesTextStyleBoundToStyle()
     {
-        private readonly TestWindows windows = new();
+        StudioIcons.Register();
+        var provider = TestServiceProviderFactory.Create();
+        var source = (TypeWriter)provider.GetRequiredService<ControlFactory>().Create(typeof(TypeWriter));
+        var view = new CMiX.Studio.Avalonia.Views.TypeWriter { DataContext = source };
+        var window = windows.Add(new Window { Content = view, Width = 500, Height = 900 });
+        window.Show();
+        Dispatcher.UIThread.RunJobs();
 
-        public void Dispose() => windows.Dispose();
+        source.Style.Value = TextStyle.Bold;
+        Dispatcher.UIThread.RunJobs();
 
-        [AvaloniaFact]
-        public void Show_Style_IsTogglesTextStyleBoundToStyle()
-        {
-            StudioIcons.Register();
-            var provider = TestServiceProviderFactory.Create();
-            var source = (TypeWriter)provider.GetRequiredService<ControlFactory>().Create(typeof(TypeWriter));
-            var view = new CMiX.Studio.Avalonia.Views.TypeWriter { DataContext = source };
-            var window = windows.Add(new Window { Content = view, Width = 500, Height = 900 });
-            window.Show();
-            Dispatcher.UIThread.RunJobs();
+        var control = view.GetVisualDescendants().OfType<CMiX.Studio.Avalonia.Views.Text.TogglesTextStyle>().Single();
+        var bold = control.GetVisualDescendants().OfType<ToggleButtonCMiX>().Single(t => Equals(ToolTip.GetTip(t), "Bold"));
+        Assert.True(bold.IsChecked);
+    }
 
-            source.Style.Value = TextStyle.Bold;
-            Dispatcher.UIThread.RunJobs();
+    [AvaloniaFact]
+    public void Show_TheTextField_HasTheInputOutline()
+    {
+        StudioIcons.Register();
+        var provider = TestServiceProviderFactory.Create();
+        var source = (TypeWriter)provider.GetRequiredService<ControlFactory>().Create(typeof(TypeWriter));
+        var view = new CMiX.Studio.Avalonia.Views.TypeWriter { DataContext = source };
+        windows.Add(new Window { Content = view, Width = 500, Height = 900 }).Show();
+        Dispatcher.UIThread.RunJobs();
 
-            var control = view.GetVisualDescendants().OfType<CMiX.Studio.Avalonia.Views.Text.TogglesTextStyle>().Single();
-            var bold = control.GetVisualDescendants().OfType<ToggleButtonCMiX>().Single(t => Equals(ToolTip.GetTip(t), "Bold"));
-            Assert.True(bold.IsChecked);
-        }
-
-        [AvaloniaFact]
-        public void Show_TheTextField_HasTheInputOutline()
-        {
-            StudioIcons.Register();
-            var provider = TestServiceProviderFactory.Create();
-            var source = (TypeWriter)provider.GetRequiredService<ControlFactory>().Create(typeof(TypeWriter));
-            var view = new CMiX.Studio.Avalonia.Views.TypeWriter { DataContext = source };
-            windows.Add(new Window { Content = view, Width = 500, Height = 900 }).Show();
-            Dispatcher.UIThread.RunJobs();
-
-            var field = view.GetVisualDescendants().OfType<TextBox>().First();
-            var outline = (ISolidColorBrush)global::Avalonia.Application.Current!.FindResource("OutlineInputBrush")!;
-            var line = field.GetVisualDescendants().OfType<BorderPositioned>().First();
-            Assert.Equal(global::Avalonia.Application.Current!.FindResource("OutlineThickness"), line.BorderThickness);
-            Assert.Equal(outline.Color, ((ISolidColorBrush)line.BorderBrush!).Color);
-            Assert.Equal((double)global::Avalonia.Application.Current!.FindResource("TextAreaHeight2")!, field.Height);
-            Assert.IsNotType<Border>(field.GetVisualParent());
-        }
+        var field = view.GetVisualDescendants().OfType<TextBox>().First();
+        var outline = (ISolidColorBrush)global::Avalonia.Application.Current!.FindResource("OutlineInputBrush")!;
+        var line = field.GetVisualDescendants().OfType<BorderPositioned>().First();
+        Assert.Equal(global::Avalonia.Application.Current!.FindResource("OutlineThickness"), line.BorderThickness);
+        Assert.Equal(outline.Color, ((ISolidColorBrush)line.BorderBrush!).Color);
+        Assert.Equal((double)global::Avalonia.Application.Current!.FindResource("TextAreaHeight2")!, field.Height);
+        Assert.IsNotType<Border>(field.GetVisualParent());
     }
 }

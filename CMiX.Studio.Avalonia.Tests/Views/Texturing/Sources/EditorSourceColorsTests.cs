@@ -14,42 +14,41 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 
-namespace CMiX.Studio.Avalonia.Tests.Views.Texturing.Sources
+namespace CMiX.Studio.Avalonia.Tests.Views.Texturing.Sources;
+
+// EditorSourceColors: ColorA and ColorB of a source, each with its label.
+public class EditorSourceColorsTests : IDisposable
 {
-    // EditorSourceColors: ColorA and ColorB of a source, each with its label.
-    public class EditorSourceColorsTests : IDisposable
+    private readonly TestWindows windows = new();
+
+    public void Dispose() => windows.Dispose();
+
+    // A source with the two colors of the view.
+    private sealed class SourceWithColors : ObservableObject
     {
-        private readonly TestWindows windows = new();
-
-        public void Dispose() => windows.Dispose();
-
-        // A source with the two colors of the view.
-        private sealed class SourceWithColors : ObservableObject
+        public SourceWithColors(PartFactory parts)
         {
-            public SourceWithColors(PartFactory parts)
-            {
-                ColorA = parts.Value<string>().Labeled(nameof(ColorA));
-                ColorB = parts.Value<string>().Labeled(nameof(ColorB));
-            }
-
-            public GenericValue<string> ColorA { get; }
-            public GenericValue<string> ColorB { get; }
+            ColorA = parts.Value<string>().Labeled(nameof(ColorA));
+            ColorB = parts.Value<string>().Labeled(nameof(ColorB));
         }
 
-        [AvaloniaFact]
-        public void Show_ASourceWithTwoColors_BindsColorAAndColorBWithTheirLabels()
-        {
-            var source = new SourceWithColors(TestServiceProviderFactory.Create().GetRequiredService<PartFactory>());
-            var view = new EditorSourceColors { DataContext = source };
-            var window = windows.Add(new Window { Content = view, Width = 500, Height = 300 });
-            window.Show();
-            Dispatcher.UIThread.RunJobs();
+        public GenericValue<string> ColorA { get; }
+        public GenericValue<string> ColorB { get; }
+    }
 
-            var colors = view.GetVisualDescendants().OfType<SelectorColor>().ToList();
+    [AvaloniaFact]
+    public void Show_ASourceWithTwoColors_BindsColorAAndColorBWithTheirLabels()
+    {
+        var source = new SourceWithColors(TestServiceProviderFactory.Create().GetRequiredService<PartFactory>());
+        var view = new EditorSourceColors { DataContext = source };
+        var window = windows.Add(new Window { Content = view, Width = 500, Height = 300 });
+        window.Show();
+        Dispatcher.UIThread.RunJobs();
 
-            Assert.Equal([source.ColorA, source.ColorB], colors.Select(color => color.DataContext));
-            Assert.Equal([source.ColorA.Label, source.ColorB.Label], colors.Select(color => color.Caption));
-            Assert.All(colors, color => Assert.False(string.IsNullOrEmpty(color.Caption)));
-        }
+        var colors = view.GetVisualDescendants().OfType<SelectorColor>().ToList();
+
+        Assert.Equal([source.ColorA, source.ColorB], colors.Select(color => color.DataContext));
+        Assert.Equal([source.ColorA.Label, source.ColorB.Label], colors.Select(color => color.Caption));
+        Assert.All(colors, color => Assert.False(string.IsNullOrEmpty(color.Caption)));
     }
 }

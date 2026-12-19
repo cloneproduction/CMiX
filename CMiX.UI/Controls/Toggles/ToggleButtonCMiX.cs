@@ -8,37 +8,36 @@ using Avalonia.Controls.Primitives;
 using CMiX.UI.Menus;
 using CMiX.UI.Values;
 
-namespace CMiX.UI.Controls.Toggles
+namespace CMiX.UI.Controls.Toggles;
+
+// A ToggleButton for a model value. It shows a Reset menu while it has a ResetCommand.
+public class ToggleButtonCMiX : ToggleButton, IValueText
 {
-    // A ToggleButton for a model value. It shows a Reset menu while it has a ResetCommand.
-    public class ToggleButtonCMiX : ToggleButton, IValueText
+    public static readonly StyledProperty<ICommand?> ResetCommandProperty =
+        AvaloniaProperty.Register<ToggleButtonCMiX, ICommand?>(nameof(ResetCommand));
+    public ICommand? ResetCommand
     {
-        public static readonly StyledProperty<ICommand?> ResetCommandProperty =
-            AvaloniaProperty.Register<ToggleButtonCMiX, ICommand?>(nameof(ResetCommand));
-        public ICommand? ResetCommand
-        {
-            get => GetValue(ResetCommandProperty);
-            set => SetValue(ResetCommandProperty, value);
-        }
+        get => GetValue(ResetCommandProperty);
+        set => SetValue(ResetCommandProperty, value);
+    }
 
-        protected override Type StyleKeyOverride => typeof(ToggleButton);
+    protected override Type StyleKeyOverride => typeof(ToggleButton);
 
-        bool IValueText.CanCopyValueText() => true;
+    bool IValueText.CanCopyValueText() => true;
 
-        string IValueText.CopyValueText() => (IsChecked == true).ToString();
+    string IValueText.CopyValueText() => (IsChecked == true).ToString();
 
-        bool IValueText.CanPasteValueText(string? text) => bool.TryParse(text?.Trim(), out _);
+    bool IValueText.CanPasteValueText(string? text) => bool.TryParse(text?.Trim(), out _);
 
-        void IValueText.PasteValueText(string? text)
-        {
-            if (bool.TryParse(text?.Trim(), out var isChecked))
-                IsChecked = isChecked;
-        }
+    void IValueText.PasteValueText(string? text)
+    {
+        if (bool.TryParse(text?.Trim(), out var isChecked))
+            IsChecked = isChecked;
+    }
 
-        public ToggleButtonCMiX()
-        {
-            ContextMenuGuard.Install(this);
-            ValueMenu.Follow(this, ResetCommandProperty);
-        }
+    public ToggleButtonCMiX()
+    {
+        ContextMenuGuard.Install(this);
+        ValueMenu.Follow(this, ResetCommandProperty);
     }
 }

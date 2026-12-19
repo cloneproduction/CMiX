@@ -4,29 +4,28 @@
 using CMiX.Core.Factories;
 using CMiX.Core.Modulation;
 
-namespace CMiX.Core.Texturing.Filters
+namespace CMiX.Core.Texturing.Filters;
+
+[FilterCategory(FilterCategory.Stylize)]
+public class CRT : TextureFilterBase
 {
-    [FilterCategory(FilterCategory.Stylize)]
-    public class CRT : TextureFilterBase
+    public CRT(PartFactory parts) : base(parts)
     {
-        public CRT(PartFactory parts) : base(parts)
-        {
-            Size = parts.Modulatable<float>().Labeled(nameof(Size));
-            PixelSharpness = parts.Modulatable<float>().Labeled(nameof(PixelSharpness));
-            LineSharpness = parts.Modulatable<float>().Labeled(nameof(LineSharpness));
-            MaskDark = parts.Modulatable<float>().Labeled(nameof(MaskDark));
-            MaskLight = parts.Modulatable<float>().Labeled(nameof(MaskLight));
-            Warp = parts.Make<ModulatableVector2>().Labeled(nameof(Warp));
+        Size = parts.Modulatable<float>().Labeled(nameof(Size));
+        PixelSharpness = parts.Modulatable<float>().Labeled(nameof(PixelSharpness));
+        LineSharpness = parts.Modulatable<float>().Labeled(nameof(LineSharpness));
+        MaskDark = parts.Modulatable<float>().Labeled(nameof(MaskDark));
+        MaskLight = parts.Modulatable<float>().Labeled(nameof(MaskLight));
+        Warp = parts.Make<ModulatableVector2>().Labeled(nameof(Warp));
 
-            // The order of the shader pins.
-            Bindables = [Size, PixelSharpness, LineSharpness, MaskDark, MaskLight, Warp.X, Warp.Y];
-        }
-
-        public ModulatableValue<float> Size { get; }
-        public ModulatableValue<float> PixelSharpness { get; }
-        public ModulatableValue<float> LineSharpness { get; }
-        public ModulatableValue<float> MaskDark { get; }
-        public ModulatableValue<float> MaskLight { get; }
-        public ModulatableVector2 Warp { get; }
+        // The order of the shader pins.
+        Bindables = [Size, PixelSharpness, LineSharpness, MaskDark, MaskLight, Warp.X, Warp.Y];
     }
+
+    public ModulatableValue<float> Size { get; }
+    public ModulatableValue<float> PixelSharpness { get; }
+    public ModulatableValue<float> LineSharpness { get; }
+    public ModulatableValue<float> MaskDark { get; }
+    public ModulatableValue<float> MaskLight { get; }
+    public ModulatableVector2 Warp { get; }
 }

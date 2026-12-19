@@ -6,32 +6,31 @@ using Avalonia.Controls;
 using Avalonia.VisualTree;
 using CMiX.UI.VisualTree;
 
-namespace CMiX.UI.Menus
+namespace CMiX.UI.Menus;
+
+// The rules of a right click inside a host that opens its own menu.
+public static class RightClickRules
 {
-    // The rules of a right click inside a host that opens its own menu.
-    public static class RightClickRules
+    // True when a text box or a control with a menu holds the part below the host. That control keeps the right click.
+    public static bool IsKeptBelow(Visual part, Control host)
     {
-        // True when a text box or a control with a menu holds the part below the host. That control keeps the right click.
-        public static bool IsKeptBelow(Visual part, Control host)
-        {
-            if (!VisualContainment.Contains(host, part))
-                return false;
-
-            for (var at = part; at is not null && at != host; at = at.GetVisualParent())
-            {
-                if (at is TextBox || HasMenu(at))
-                    return true;
-            }
-
+        if (!VisualContainment.Contains(host, part))
             return false;
-        }
 
-        private static bool HasMenu(Visual visual)
+        for (var at = part; at is not null && at != host; at = at.GetVisualParent())
         {
-            if (visual is not Control control)
-                return false;
-
-            return ContextMenuOpener.HasMenu(control);
+            if (at is TextBox || HasMenu(at))
+                return true;
         }
+
+        return false;
+    }
+
+    private static bool HasMenu(Visual visual)
+    {
+        if (visual is not Control control)
+            return false;
+
+        return ContextMenuOpener.HasMenu(control);
     }
 }

@@ -7,32 +7,31 @@ using Avalonia.Controls;
 using Avalonia.VisualTree;
 using CMiX.UI.Popups.Input;
 
-namespace CMiX.UI.Popups.Placement
+namespace CMiX.UI.Popups.Placement;
+
+internal sealed class BesideEntryStrategy : PopupPlaceStrategy
 {
-    internal sealed class BesideEntryStrategy : PopupPlaceStrategy
+    public override PlacementResult Place(PlacementRequest request) => PopupPlacement.PlaceBesideEntry(request);
+
+    // The first visible entry: a control with PopupPressDrag.IsEntry or a search field.
+    public override Control? AnchorEntryOf(Control content, PopupAnchor anchor) =>
+        content.GetVisualDescendants().OfType<Control>().FirstOrDefault(entry => entry.IsVisible && (PopupPressDrag.GetIsEntry(entry) || entry is TextBox));
+
+    // The top of the first entry.
+    public override double EntryOffset(Control? entry, Control content, Size card, Thickness shadow)
     {
-        public override PlacementResult Place(PlacementRequest request) => PopupPlacement.PlaceBesideEntry(request);
+        if (entry?.TranslatePoint(default, content) is { } top)
+            return top.Y - shadow.Top;
 
-        // The first visible entry: a control with PopupPressDrag.IsEntry or a search field.
-        public override Control? AnchorEntryOf(Control content, PopupAnchor anchor) =>
-            content.GetVisualDescendants().OfType<Control>().FirstOrDefault(entry => entry.IsVisible && (PopupPressDrag.GetIsEntry(entry) || entry is TextBox));
+        return 0;
+    }
 
-        // The top of the first entry.
-        public override double EntryOffset(Control? entry, Control content, Size card, Thickness shadow)
-        {
-            if (entry?.TranslatePoint(default, content) is { } top)
-                return top.Y - shadow.Top;
+    // A target entry in a popup card gives the anchor the width of that card.
+    public override PopupAnchor AnchorOfPopup(Control target)
+    {
+        if (PopupAnchoring.CardAround(target) is { } card)
+            return PopupAnchor.Entry(target, card);
 
-            return 0;
-        }
-
-        // A target entry in a popup card gives the anchor the width of that card.
-        public override PopupAnchor AnchorOfPopup(Control target)
-        {
-            if (PopupAnchoring.CardAround(target) is { } card)
-                return PopupAnchor.Entry(target, card);
-
-            return PopupAnchor.Button(target);
-        }
+        return PopupAnchor.Button(target);
     }
 }

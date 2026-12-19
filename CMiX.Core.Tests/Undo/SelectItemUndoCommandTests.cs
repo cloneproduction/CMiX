@@ -6,52 +6,51 @@ using CMiX.Core.Undo;
 using Xunit;
 using FakeControl = CMiX.Core.Tests.Support.FakeItemList.FakeControl;
 
-namespace CMiX.Core.Tests.Undo
+namespace CMiX.Core.Tests.Undo;
+
+public class SelectItemUndoCommandTests
 {
-    public class SelectItemUndoCommandTests
+    [Fact]
+    public void Execute_AnIndexInTheList_SelectsTheItem()
     {
-        [Fact]
-        public void Execute_AnIndexInTheList_SelectsTheItem()
-        {
-            var a = new FakeControl();
-            var b = new FakeControl();
-            var list = new FakeItemList { Items = { a, b }, SelectedItem = a };
+        var a = new FakeControl();
+        var b = new FakeControl();
+        var list = new FakeItemList { Items = { a, b }, SelectedItem = a };
 
-            new SelectItemUndoCommand(list, 1).Execute();
+        new SelectItemUndoCommand(list, 1).Execute();
 
-            Assert.Same(b, list.SelectedItem);
-            Assert.Equal(new[] { "SelectAt 1" }, list.Calls);
-        }
+        Assert.Same(b, list.SelectedItem);
+        Assert.Equal(new[] { "SelectAt 1" }, list.Calls);
+    }
 
-        [Fact]
-        public void Undo_AfterExecute_SelectsThePreviousItem()
-        {
-            var a = new FakeControl();
-            var b = new FakeControl();
-            var list = new FakeItemList { Items = { a, b }, SelectedItem = a };
-            var command = new SelectItemUndoCommand(list, 1);
-            command.Execute();
+    [Fact]
+    public void Undo_AfterExecute_SelectsThePreviousItem()
+    {
+        var a = new FakeControl();
+        var b = new FakeControl();
+        var list = new FakeItemList { Items = { a, b }, SelectedItem = a };
+        var command = new SelectItemUndoCommand(list, 1);
+        command.Execute();
 
-            command.Undo();
+        command.Undo();
 
-            Assert.Same(a, list.SelectedItem);
-            Assert.Equal(new[] { "SelectAt 1", "SelectAt 0" }, list.Calls);
-        }
+        Assert.Same(a, list.SelectedItem);
+        Assert.Equal(new[] { "SelectAt 1", "SelectAt 0" }, list.Calls);
+    }
 
-        [Fact]
-        public void Execute_AfterUndo_SelectsTheItemAgain()
-        {
-            var a = new FakeControl();
-            var b = new FakeControl();
-            var list = new FakeItemList { Items = { a, b }, SelectedItem = a };
-            var command = new SelectItemUndoCommand(list, 1);
-            command.Execute();
-            command.Undo();
+    [Fact]
+    public void Execute_AfterUndo_SelectsTheItemAgain()
+    {
+        var a = new FakeControl();
+        var b = new FakeControl();
+        var list = new FakeItemList { Items = { a, b }, SelectedItem = a };
+        var command = new SelectItemUndoCommand(list, 1);
+        command.Execute();
+        command.Undo();
 
-            command.Execute();
+        command.Execute();
 
-            Assert.Same(b, list.SelectedItem);
-            Assert.Equal(new[] { "SelectAt 1", "SelectAt 0", "SelectAt 1" }, list.Calls);
-        }
+        Assert.Same(b, list.SelectedItem);
+        Assert.Equal(new[] { "SelectAt 1", "SelectAt 0", "SelectAt 1" }, list.Calls);
     }
 }

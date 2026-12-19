@@ -8,92 +8,91 @@ using Avalonia.Media;
 using CMiX.Studio.Avalonia.Tree.Nodes;
 using CMiX.UI.ColorMath;
 
-namespace CMiX.Studio.Avalonia.Tree.Kinds
+namespace CMiX.Studio.Avalonia.Tree.Kinds;
+
+// Gives the colors of a kind of entry from the colors of the theme (Colors.axaml, the names Category + kind).
+// It takes a function for the colors, so a test can give its own colors without an application.
+public sealed class CategoryPalette
 {
-    // Gives the colors of a kind of entry from the colors of the theme (Colors.axaml, the names Category + kind).
-    // It takes a function for the colors, so a test can give its own colors without an application.
-    public sealed class CategoryPalette
+    // The strength of the fill of an entry over the background, from 0 (the background) to 1 (the color of the kind). Each change of kind
+    // deeper in the tree multiplies it by LevelFactor, down to the floor of the state. A hovered entry is a step stronger.
+    // A selected entry is the color of its kind at 0.55 at every depth, with white text and a white icon.
+    public const double FillStrength = 0.18;
+    public const double FillHoverStrength = 0.32;
+    public const double FillSelectedStrength = 0.55;
+    public const double LevelFactor = 0.8;
+    public const double FillFloor = 0.09;
+    public const double FillHoverFloor = 0.32;
+    public const double FillSelectedFloor = 0.55;
+
+    // The strength of the color of a count square over the background, from 0 (the background) to 1 (the color of the kind).
+    public const double KindStrength = 0.60;
+    public const double KindHoverStrength = 0.85;
+    public const double KindSelectedStrength = 1.0;
+
+    // The alpha of the kind colour in the tree for the outline of the current drop target.
+    public const double ListTreeDropOutlineStrength = 0.70;
+
+    // The strength of the kind colour over the background of the tree for the inspected entry, at rest and on hover.
+    public const double ListTreeEntryInspectedStrength = 0.18;
+    public const double ListTreeEntryInspectedHoverStrength = 0.25;
+
+
+    private readonly Func<string, Color> colorOf;
+    private readonly Color background;
+
+    public CategoryPalette(Func<string, Color> colorOf, Color background)
     {
-        // The strength of the fill of an entry over the background, from 0 (the background) to 1 (the color of the kind). Each change of kind
-        // deeper in the tree multiplies it by LevelFactor, down to the floor of the state. A hovered entry is a step stronger.
-        // A selected entry is the color of its kind at 0.55 at every depth, with white text and a white icon.
-        public const double FillStrength = 0.18;
-        public const double FillHoverStrength = 0.32;
-        public const double FillSelectedStrength = 0.55;
-        public const double LevelFactor = 0.8;
-        public const double FillFloor = 0.09;
-        public const double FillHoverFloor = 0.32;
-        public const double FillSelectedFloor = 0.55;
-
-        // The strength of the color of a count square over the background, from 0 (the background) to 1 (the color of the kind).
-        public const double KindStrength = 0.60;
-        public const double KindHoverStrength = 0.85;
-        public const double KindSelectedStrength = 1.0;
-
-        // The alpha of the kind colour in the tree for the outline of the current drop target.
-        public const double ListTreeDropOutlineStrength = 0.70;
-
-        // The strength of the kind colour over the background of the tree for the inspected entry, at rest and on hover.
-        public const double ListTreeEntryInspectedStrength = 0.18;
-        public const double ListTreeEntryInspectedHoverStrength = 0.25;
-
-
-        private readonly Func<string, Color> colorOf;
-        private readonly Color background;
-
-        public CategoryPalette(Func<string, Color> colorOf, Color background)
-        {
-            this.colorOf = colorOf;
-            this.background = background;
-        }
-
-        // The palette of the running application: the colors of the theme over the background of the tree (SurfaceSide).
-        public static CategoryPalette FromApplication()
-        {
-            var resources = Application.Current!;
-            Color Find(string key) => resources.TryFindResource(key, out var value) && value is Color color
-                ? color
-                : throw new InvalidOperationException($"The theme has no color named {key}.");
-
-            return new CategoryPalette(Find, Find("SurfaceSide"));
-        }
-
-        // A composable takes its hue from a wheel of this many, by its depth of nesting: a container and the containers in it never share one.
-        public const int WheelSize = 6;
-
-        public static string ColorKey(TreeCategory category, int depth) =>
-            category == TreeCategory.Composable ? "CategoryComposable" + depth % WheelSize : "Category" + category;
-
-
-        // The tone of an entry. The composable depth is the number of composables around it (the hue of a composable). The kind depth is the
-        // number of changes of kind above it (the brightness): a group and its items have the same kind depth.
-        public CategoryTone For(TreeCategory category, int composableDepth, int kindDepth)
-        {
-            var color = colorOf(ColorKey(category, composableDepth));
-            var level = Math.Pow(LevelFactor, Math.Max(0, kindDepth));
-            Color Fill(double strength, double floor) => ColorMix.Over(color, background, Math.Max(floor, strength * level));
-
-            return new CategoryTone(
-                Fill(FillStrength, FillFloor),
-                Fill(FillHoverStrength, FillHoverFloor),
-                Fill(FillSelectedStrength, FillSelectedFloor),
-                ColorMix.Over(color, background, KindStrength),
-                ColorMix.Over(color, background, KindHoverStrength),
-                ColorMix.Over(color, background, KindSelectedStrength));
-        }
-
-        // The kind colours of an entry of the tree. The composable depth gives the hue of a composable.
-        public TreeKindColors ForListTree(TreeCategory category, int composableDepth)
-        {
-            var color = colorOf(ColorKey(category, composableDepth));
-
-            return new TreeKindColors(
-                WithAlpha(color, ListTreeDropOutlineStrength),
-                ColorMix.Over(color, background, ListTreeEntryInspectedStrength),
-                ColorMix.Over(color, background, ListTreeEntryInspectedHoverStrength));
-        }
-
-        private static Color WithAlpha(Color color, double strength) =>
-            ColorMix.Lerp(Color.FromArgb(0, color.R, color.G, color.B), color, strength);
+        this.colorOf = colorOf;
+        this.background = background;
     }
+
+    // The palette of the running application: the colors of the theme over the background of the tree (SurfaceSide).
+    public static CategoryPalette FromApplication()
+    {
+        var resources = Application.Current!;
+        Color Find(string key) => resources.TryFindResource(key, out var value) && value is Color color
+            ? color
+            : throw new InvalidOperationException($"The theme has no color named {key}.");
+
+        return new CategoryPalette(Find, Find("SurfaceSide"));
+    }
+
+    // A composable takes its hue from a wheel of this many, by its depth of nesting: a container and the containers in it never share one.
+    public const int WheelSize = 6;
+
+    public static string ColorKey(TreeCategory category, int depth) =>
+        category == TreeCategory.Composable ? "CategoryComposable" + depth % WheelSize : "Category" + category;
+
+
+    // The tone of an entry. The composable depth is the number of composables around it (the hue of a composable). The kind depth is the
+    // number of changes of kind above it (the brightness): a group and its items have the same kind depth.
+    public CategoryTone For(TreeCategory category, int composableDepth, int kindDepth)
+    {
+        var color = colorOf(ColorKey(category, composableDepth));
+        var level = Math.Pow(LevelFactor, Math.Max(0, kindDepth));
+        Color Fill(double strength, double floor) => ColorMix.Over(color, background, Math.Max(floor, strength * level));
+
+        return new CategoryTone(
+            Fill(FillStrength, FillFloor),
+            Fill(FillHoverStrength, FillHoverFloor),
+            Fill(FillSelectedStrength, FillSelectedFloor),
+            ColorMix.Over(color, background, KindStrength),
+            ColorMix.Over(color, background, KindHoverStrength),
+            ColorMix.Over(color, background, KindSelectedStrength));
+    }
+
+    // The kind colours of an entry of the tree. The composable depth gives the hue of a composable.
+    public TreeKindColors ForListTree(TreeCategory category, int composableDepth)
+    {
+        var color = colorOf(ColorKey(category, composableDepth));
+
+        return new TreeKindColors(
+            WithAlpha(color, ListTreeDropOutlineStrength),
+            ColorMix.Over(color, background, ListTreeEntryInspectedStrength),
+            ColorMix.Over(color, background, ListTreeEntryInspectedHoverStrength));
+    }
+
+    private static Color WithAlpha(Color color, double strength) =>
+        ColorMix.Lerp(Color.FromArgb(0, color.R, color.G, color.B), color, strength);
 }

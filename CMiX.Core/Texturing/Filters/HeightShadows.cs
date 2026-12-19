@@ -7,49 +7,48 @@ using CMiX.Core.Modulation;
 using CMiX.Shaders;
 using CommunityToolkit.Mvvm.ComponentModel;
 
-namespace CMiX.Core.Texturing.Filters
+namespace CMiX.Core.Texturing.Filters;
+
+[FilterCategory(FilterCategory.Rendering)]
+public partial class HeightShadows : TextureFilterBase
 {
-    [FilterCategory(FilterCategory.Rendering)]
-    public partial class HeightShadows : TextureFilterBase
+    public HeightShadows(PartFactory parts) : base(parts)
     {
-        public HeightShadows(PartFactory parts) : base(parts)
-        {
-            Read = parts.Value<Read>().Labeled(nameof(Read));
-            Height = parts.Modulatable<float>().Labeled(nameof(Height));
-            Direction = parts.Make<ModulatableVector3>().Labeled(nameof(Direction));
-            DotTolerance = parts.Modulatable<float>().Labeled(nameof(DotTolerance));
-            RayJitter = parts.Modulatable<float>().Labeled(nameof(RayJitter));
-            RayLength = parts.Modulatable<float>().Labeled(nameof(RayLength));
-            Fade = parts.Modulatable<float>().Labeled(nameof(Fade));
-            Falloff = parts.Modulatable<float>().Labeled(nameof(Falloff));
-            Blur = parts.Modulatable<float>().Labeled(nameof(Blur));
-            BlurPower = parts.Modulatable<float>().Labeled(nameof(BlurPower));
-            Sharpness = parts.Modulatable<float>().Labeled(nameof(Sharpness));
-            Color = parts.Value<string>().Labeled(nameof(Color));
+        Read = parts.Value<Read>().Labeled(nameof(Read));
+        Height = parts.Modulatable<float>().Labeled(nameof(Height));
+        Direction = parts.Make<ModulatableVector3>().Labeled(nameof(Direction));
+        DotTolerance = parts.Modulatable<float>().Labeled(nameof(DotTolerance));
+        RayJitter = parts.Modulatable<float>().Labeled(nameof(RayJitter));
+        RayLength = parts.Modulatable<float>().Labeled(nameof(RayLength));
+        Fade = parts.Modulatable<float>().Labeled(nameof(Fade));
+        Falloff = parts.Modulatable<float>().Labeled(nameof(Falloff));
+        Blur = parts.Modulatable<float>().Labeled(nameof(Blur));
+        BlurPower = parts.Modulatable<float>().Labeled(nameof(BlurPower));
+        Sharpness = parts.Modulatable<float>().Labeled(nameof(Sharpness));
+        Color = parts.Value<string>().Labeled(nameof(Color));
 
-            // The order of the shader pins.
-            Bindables =
-            [
-                Height, DotTolerance, RayJitter, RayLength, Fade, Falloff, Blur, BlurPower, Sharpness,
-                Direction.X, Direction.Y, Direction.Z,
-            ];
-            Colors = [Color];
-        }
-
-        public GenericValue<Read> Read { get; set; }
-        public ModulatableValue<float> Height { get; }
-        public ModulatableVector3 Direction { get; }
-        public ModulatableValue<float> DotTolerance { get; }
-        public ModulatableValue<float> RayJitter { get; }
-        public ModulatableValue<float> RayLength { get; }
-        public ModulatableValue<float> Fade { get; }
-        public ModulatableValue<float> Falloff { get; }
-        public ModulatableValue<float> Blur { get; }
-        public ModulatableValue<float> BlurPower { get; }
-        public ModulatableValue<float> Sharpness { get; }
-        public GenericValue<string> Color { get; set; }
-
-        [ObservableProperty]
-        private bool blurIsExpanded;
+        // The order of the shader pins.
+        Bindables =
+        [
+            Height, DotTolerance, RayJitter, RayLength, Fade, Falloff, Blur, BlurPower, Sharpness,
+            Direction.X, Direction.Y, Direction.Z,
+        ];
+        Colors = [Color];
     }
+
+    public GenericValue<Read> Read { get; set; }
+    public ModulatableValue<float> Height { get; }
+    public ModulatableVector3 Direction { get; }
+    public ModulatableValue<float> DotTolerance { get; }
+    public ModulatableValue<float> RayJitter { get; }
+    public ModulatableValue<float> RayLength { get; }
+    public ModulatableValue<float> Fade { get; }
+    public ModulatableValue<float> Falloff { get; }
+    public ModulatableValue<float> Blur { get; }
+    public ModulatableValue<float> BlurPower { get; }
+    public ModulatableValue<float> Sharpness { get; }
+    public GenericValue<string> Color { get; set; }
+
+    [ObservableProperty]
+    private bool blurIsExpanded;
 }

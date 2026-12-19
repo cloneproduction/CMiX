@@ -3,27 +3,26 @@
 
 using System.Linq;
 
-namespace CMiX.Core.Prefabs
+namespace CMiX.Core.Prefabs;
+
+// Holds the rules of the solo action. It writes only Solo, never Hidden.
+public class SoloRules
 {
-    // Holds the rules of the solo action. It writes only Solo, never Hidden.
-    public class SoloRules
+    private readonly ControlRepository repository;
+
+    public SoloRules(ControlRepository repository)
     {
-        private readonly ControlRepository repository;
-
-        public SoloRules(ControlRepository repository)
-        {
-            this.repository = repository;
-        }
-
-        public bool IsAnyOn => SoloedPrefabs().Any();
-
-        public void ClearAll()
-        {
-            foreach (var prefab in SoloedPrefabs().ToList())
-                prefab.Solo.Value = false;
-        }
-
-        private IEnumerable<IPrefab> SoloedPrefabs() =>
-            repository.Controls.OfType<IPrefab>().Where(prefab => prefab.Solo?.Value == true);
+        this.repository = repository;
     }
+
+    public bool IsAnyOn => SoloedPrefabs().Any();
+
+    public void ClearAll()
+    {
+        foreach (var prefab in SoloedPrefabs().ToList())
+            prefab.Solo.Value = false;
+    }
+
+    private IEnumerable<IPrefab> SoloedPrefabs() =>
+        repository.Controls.OfType<IPrefab>().Where(prefab => prefab.Solo?.Value == true);
 }

@@ -8,112 +8,111 @@ using CMiX.Core.Tests.Support;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 
-namespace CMiX.Core.Tests
+namespace CMiX.Core.Tests;
+
+// The collected control test forces a full GC. It runs alone, so it does not stall the timing of the sync tests.
+[CollectionDefinition(nameof(ControlRegistryTests), DisableParallelization = true)]
+[Collection(nameof(ControlRegistryTests))]
+public class ControlRegistryTests
 {
-    // The collected control test forces a full GC. It runs alone, so it does not stall the timing of the sync tests.
-    [CollectionDefinition(nameof(ControlRegistryTests), DisableParallelization = true)]
-    [Collection(nameof(ControlRegistryTests))]
-    public class ControlRegistryTests
+    [Fact]
+    public void Find_OfARegisteredActiveControl_ReturnsIt()
     {
-        [Fact]
-        public void Find_OfARegisteredActiveControl_ReturnsIt()
-        {
-            var provider = TestServiceProviderFactory.Create();
-            var registry = provider.GetRequiredService<ControlRegistry>();
-            var value = provider.GetRequiredService<GenericValue<float>>();
+        var provider = TestServiceProviderFactory.Create();
+        var registry = provider.GetRequiredService<ControlRegistry>();
+        var value = provider.GetRequiredService<GenericValue<float>>();
 
-            registry.ActivateAll();
+        registry.ActivateAll();
 
-            Assert.Same(value, registry.Find(value.ID));
-        }
+        Assert.Same(value, registry.Find(value.ID));
+    }
 
-        [Fact]
-        public void Find_OfAnInactiveControl_ReturnsNull()
-        {
-            var provider = TestServiceProviderFactory.Create();
-            var registry = provider.GetRequiredService<ControlRegistry>();
-            var value = provider.GetRequiredService<GenericValue<float>>();
+    [Fact]
+    public void Find_OfAnInactiveControl_ReturnsNull()
+    {
+        var provider = TestServiceProviderFactory.Create();
+        var registry = provider.GetRequiredService<ControlRegistry>();
+        var value = provider.GetRequiredService<GenericValue<float>>();
 
-            Assert.Null(registry.Find(value.ID));
-        }
+        Assert.Null(registry.Find(value.ID));
+    }
 
-        [Fact]
-        public void Find_AfterTheIdChanged_ReturnsItUnderTheNewIdOnly()
-        {
-            var provider = TestServiceProviderFactory.Create();
-            var registry = provider.GetRequiredService<ControlRegistry>();
-            var value = provider.GetRequiredService<GenericValue<float>>();
-            registry.ActivateAll();
-            var oldId = value.ID;
-            var newId = Guid.NewGuid();
+    [Fact]
+    public void Find_AfterTheIdChanged_ReturnsItUnderTheNewIdOnly()
+    {
+        var provider = TestServiceProviderFactory.Create();
+        var registry = provider.GetRequiredService<ControlRegistry>();
+        var value = provider.GetRequiredService<GenericValue<float>>();
+        registry.ActivateAll();
+        var oldId = value.ID;
+        var newId = Guid.NewGuid();
 
-            value.ID = newId;
+        value.ID = newId;
 
-            Assert.Same(value, registry.Find(newId));
-            Assert.Null(registry.Find(oldId));
-        }
+        Assert.Same(value, registry.Find(newId));
+        Assert.Null(registry.Find(oldId));
+    }
 
-        [Fact]
-        public void Find_OfACollectedControl_ReturnsNull()
-        {
-            var registry = new ControlRegistry();
-            var id = BuildActiveValue(registry);
+    [Fact]
+    public void Find_OfACollectedControl_ReturnsNull()
+    {
+        var registry = new ControlRegistry();
+        var id = BuildActiveValue(registry);
 
-            GarbageCollection.Collect();
+        GarbageCollection.Collect();
 
-            Assert.Null(registry.Find(id));
-        }
+        Assert.Null(registry.Find(id));
+    }
 
-        [MethodImpl(MethodImplOptions.NoInlining)]
-        private static Guid BuildActiveValue(ControlRegistry registry)
-        {
-            var value = new GenericValue<float>(new FakeValueSync(), registry);
-            registry.ActivateAll();
-            Assert.Same(value, registry.Find(value.ID));
-            return value.ID;
-        }
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    private static Guid BuildActiveValue(ControlRegistry registry)
+    {
+        var value = new GenericValue<float>(new FakeValueSync(), registry);
+        registry.ActivateAll();
+        Assert.Same(value, registry.Find(value.ID));
+        return value.ID;
+    }
 
-        [Fact]
-        public void ActivateFrom_AnIndex_ActivatesOnlyTheLaterControls()
-        {
-            var registry = new ControlRegistry();
-            var earlier = new GenericValue<float>(new FakeValueSync(), registry);
-            var first = registry.PendingCount;
-            var later = new GenericValue<float>(new FakeValueSync(), registry);
+    [Fact]
+    public void ActivateFrom_AnIndex_ActivatesOnlyTheLaterControls()
+    {
+        var registry = new ControlRegistry();
+        var earlier = new GenericValue<float>(new FakeValueSync(), registry);
+        var first = registry.PendingCount;
+        var later = new GenericValue<float>(new FakeValueSync(), registry);
 
-            registry.ActivateFrom(first);
+        registry.ActivateFrom(first);
 
-            Assert.False(earlier.IsActive);
-            Assert.True(later.IsActive);
-            Assert.Same(earlier, Assert.Single(registry.Pending));
-        }
+        Assert.False(earlier.IsActive);
+        Assert.True(later.IsActive);
+        Assert.Same(earlier, Assert.Single(registry.Pending));
+    }
 
-        [Fact]
-        public void Rekey_OfAManager_UsesTheManagerDataId()
-        {
-            var provider = TestServiceProviderFactory.Create();
-            var registry = provider.GetRequiredService<ControlRegistry>();
-            var manager = provider.GetRequiredService<PrefabManager>();
-            manager.Activate();
-            var oldId = manager.ManagerData.ID;
+    [Fact]
+    public void Rekey_OfAManager_UsesTheManagerDataId()
+    {
+        var provider = TestServiceProviderFactory.Create();
+        var registry = provider.GetRequiredService<ControlRegistry>();
+        var manager = provider.GetRequiredService<PrefabManager>();
+        manager.Activate();
+        var oldId = manager.ManagerData.ID;
 
-            Assert.Same(manager, registry.Find(oldId));
+        Assert.Same(manager, registry.Find(oldId));
 
-            var newId = Guid.NewGuid();
-            manager.ManagerData.ID = newId;
+        var newId = Guid.NewGuid();
+        manager.ManagerData.ID = newId;
 
-            Assert.Same(manager, registry.Find(newId));
-            Assert.Null(registry.Find(oldId));
-        }
+        Assert.Same(manager, registry.Find(newId));
+        Assert.Null(registry.Find(oldId));
+    }
 
-        [Fact]
-        public void Find_OfAButton_ReturnsItFromTheStart()
-        {
-            var provider = TestServiceProviderFactory.Create();
-            var registry = provider.GetRequiredService<ControlRegistry>();
-            var button = provider.GetRequiredService<CMiXButton>();
+    [Fact]
+    public void Find_OfAButton_ReturnsItFromTheStart()
+    {
+        var provider = TestServiceProviderFactory.Create();
+        var registry = provider.GetRequiredService<ControlRegistry>();
+        var button = provider.GetRequiredService<CMiXButton>();
 
-            Assert.Same(button, registry.Find(button.ID));
-        }
+        Assert.Same(button, registry.Find(button.ID));
     }
 }

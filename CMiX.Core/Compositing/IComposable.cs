@@ -4,12 +4,11 @@
 using CMiX.Core.Modulation.Modifiers;
 using CMiX.Core.Texturing;
 
-namespace CMiX.Core.Compositing
+namespace CMiX.Core.Compositing;
+
+// An item that is blended, masked and modified in a stack: a Layer or a Composition.
+public interface IComposable : IModifiable, ITextureModifiable
 {
-    // An item that is blended, masked and modified in a stack: a Layer or a Composition.
-    public interface IComposable : IModifiable, ITextureModifiable
-    {
-        CompositingSettings Compositing { get; }
-        MaskSettings Mask { get; }
-    }
+    CompositingSettings Compositing { get; }
+    MaskSettings Mask { get; }
 }

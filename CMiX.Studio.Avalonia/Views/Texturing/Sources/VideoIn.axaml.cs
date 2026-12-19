@@ -3,13 +3,12 @@
 
 using Avalonia.Controls;
 
-namespace CMiX.Studio.Avalonia.Views
+namespace CMiX.Studio.Avalonia.Views;
+
+public partial class VideoIn : UserControl
 {
-    public partial class VideoIn : UserControl
+    public VideoIn()
     {
-        public VideoIn()
-        {
-            InitializeComponent();
-        }
+        InitializeComponent();
     }
 }

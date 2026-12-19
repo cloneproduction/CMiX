@@ -4,52 +4,51 @@
 using CMiX.Studio.Avalonia.Areas;
 using Xunit;
 
-namespace CMiX.Studio.Avalonia.Tests.Areas
+namespace CMiX.Studio.Avalonia.Tests.Areas;
+
+public class PanelChoiceTests
 {
-    public class PanelChoiceTests
+    [Fact]
+    public void All_TheChoices_StartWithTheTree()
     {
-        [Fact]
-        public void All_TheChoices_StartWithTheTree()
-        {
-            var all = PanelChoice.All.ToList();
+        var all = PanelChoice.All.ToList();
 
-            Assert.IsType<TreePanelChoice>(PanelChoice.Tree);
-            Assert.Equal(0, all.IndexOf(PanelChoice.Tree));
-            Assert.Equal("Tree", PanelChoice.Tree.Name);
-            Assert.Equal(new[] { PanelChoice.Tree, PanelChoice.Tabs, PanelChoice.Assets, PanelChoice.Inspector, PanelChoice.Settings, PanelChoice.Tempo, PanelChoice.Network }, all);
-        }
+        Assert.IsType<TreePanelChoice>(PanelChoice.Tree);
+        Assert.Equal(0, all.IndexOf(PanelChoice.Tree));
+        Assert.Equal("Tree", PanelChoice.Tree.Name);
+        Assert.Equal(new[] { PanelChoice.Tree, PanelChoice.Tabs, PanelChoice.Assets, PanelChoice.Inspector, PanelChoice.Settings, PanelChoice.Tempo, PanelChoice.Network }, all);
+    }
 
-        // The keys are saved in the area tree of studio-settings.json. They stay the same, so saved layouts keep opening.
-        [Fact]
-        public void Key_EveryChoice_IsTheKeyOfSavedLayouts()
-        {
-            Assert.Equal(["Tree", "Tabs", "Assets", "Inspector", "Settings", "Tempo", "Network"], PanelChoice.All.Select(choice => choice.Key));
-        }
+    // The keys are saved in the area tree of studio-settings.json. They stay the same, so saved layouts keep opening.
+    [Fact]
+    public void Key_EveryChoice_IsTheKeyOfSavedLayouts()
+    {
+        Assert.Equal(["Tree", "Tabs", "Assets", "Inspector", "Settings", "Tempo", "Network"], PanelChoice.All.Select(choice => choice.Key));
+    }
 
-        [Fact]
-        public void Settings_KeyAndName_AreSettingsAndProject()
-        {
-            Assert.Equal("Settings", PanelChoice.Settings.Key);
-            Assert.Equal("Project", PanelChoice.Settings.Name);
-            Assert.Equal("Project", PanelChoice.Settings.ToString());
-        }
+    [Fact]
+    public void Settings_KeyAndName_AreSettingsAndProject()
+    {
+        Assert.Equal("Settings", PanelChoice.Settings.Key);
+        Assert.Equal("Project", PanelChoice.Settings.Name);
+        Assert.Equal("Project", PanelChoice.Settings.ToString());
+    }
 
-        [Fact]
-        public void OfAreaKey_TheKeySettings_GivesTheChoiceSettings()
-        {
-            Assert.Same(PanelChoice.Settings, PanelChoice.OfAreaKey("Settings"));
-        }
+    [Fact]
+    public void OfAreaKey_TheKeySettings_GivesTheChoiceSettings()
+    {
+        Assert.Same(PanelChoice.Settings, PanelChoice.OfAreaKey("Settings"));
+    }
 
-        [Fact]
-        public void OfAreaKey_TheCaptionProject_GivesTheTree()
-        {
-            Assert.Same(PanelChoice.Tree, PanelChoice.OfAreaKey("Project"));
-        }
+    [Fact]
+    public void OfAreaKey_TheCaptionProject_GivesTheTree()
+    {
+        Assert.Same(PanelChoice.Tree, PanelChoice.OfAreaKey("Project"));
+    }
 
-        [Fact]
-        public void KeyedOr_AnUnknownKey_GivesTheFallback()
-        {
-            Assert.Same(PanelChoice.Assets, PanelChoice.KeyedOr("Unknown", PanelChoice.Assets));
-        }
+    [Fact]
+    public void KeyedOr_AnUnknownKey_GivesTheFallback()
+    {
+        Assert.Same(PanelChoice.Assets, PanelChoice.KeyedOr("Unknown", PanelChoice.Assets));
     }
 }

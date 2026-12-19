@@ -6,49 +6,48 @@ using Avalonia.Threading;
 using CMiX.Studio.Avalonia.Views.Tree;
 using Xunit;
 
-namespace CMiX.Studio.Avalonia.Tests.Views.Tree
+namespace CMiX.Studio.Avalonia.Tests.Views.Tree;
+
+public class TreeRebuildQueueTests
 {
-    public class TreeRebuildQueueTests
+    private int rebuilds;
+
+    private TreeRebuildQueue CreateQueue() => new(() => rebuilds++);
+
+    [AvaloniaFact]
+    public void Post_TwoChanges_RebuildsOnceAfterTheDispatcher()
     {
-        private int rebuilds;
+        var queue = CreateQueue();
 
-        private TreeRebuildQueue CreateQueue() => new(() => rebuilds++);
+        queue.Post();
+        queue.Post();
+        var before = rebuilds;
+        Dispatcher.UIThread.RunJobs();
 
-        [AvaloniaFact]
-        public void Post_TwoChanges_RebuildsOnceAfterTheDispatcher()
-        {
-            var queue = CreateQueue();
+        Assert.Equal(0, before);
+        Assert.Equal(1, rebuilds);
+        Assert.False(queue.IsPosted);
+    }
 
-            queue.Post();
-            queue.Post();
-            var before = rebuilds;
-            Dispatcher.UIThread.RunJobs();
+    [AvaloniaFact]
+    public void Run_APostedRebuild_RebuildsNowAndNotAgain()
+    {
+        var queue = CreateQueue();
+        queue.Post();
 
-            Assert.Equal(0, before);
-            Assert.Equal(1, rebuilds);
-            Assert.False(queue.IsPosted);
-        }
+        queue.Run();
+        Dispatcher.UIThread.RunJobs();
 
-        [AvaloniaFact]
-        public void Run_APostedRebuild_RebuildsNowAndNotAgain()
-        {
-            var queue = CreateQueue();
-            queue.Post();
+        Assert.Equal(1, rebuilds);
+    }
 
-            queue.Run();
-            Dispatcher.UIThread.RunJobs();
+    [AvaloniaFact]
+    public void Run_NothingPosted_DoesNotRebuild()
+    {
+        var queue = CreateQueue();
 
-            Assert.Equal(1, rebuilds);
-        }
+        queue.Run();
 
-        [AvaloniaFact]
-        public void Run_NothingPosted_DoesNotRebuild()
-        {
-            var queue = CreateQueue();
-
-            queue.Run();
-
-            Assert.Equal(0, rebuilds);
-        }
+        Assert.Equal(0, rebuilds);
     }
 }

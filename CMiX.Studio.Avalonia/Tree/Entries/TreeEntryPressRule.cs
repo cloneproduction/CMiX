@@ -3,28 +3,27 @@
 
 using CMiX.UI.Entries;
 
-namespace CMiX.Studio.Avalonia.Tree.Entries
+namespace CMiX.Studio.Avalonia.Tree.Entries;
+
+public static class TreeEntryPressRule
 {
-    public static class TreeEntryPressRule
+    // The icon and the chevron of a card never change the selection. Ctrl wins over Shift.
+    public static TreeEntryPressAction ActionOf(TreeEntryPressKeys keys, EntryPart part)
     {
-        // The icon and the chevron of a card never change the selection. Ctrl wins over Shift.
-        public static TreeEntryPressAction ActionOf(TreeEntryPressKeys keys, EntryPart part)
+        if (!EntryPressRules.ClickSelects(part))
         {
-            if (!EntryPressRules.ClickSelects(part))
-            {
-                if (keys.IsControlDown)
-                    return TreeEntryPressAction.Stop;
-
-                return TreeEntryPressAction.PassOn;
-            }
-
             if (keys.IsControlDown)
-                return TreeEntryPressAction.AddOrRemove;
+                return TreeEntryPressAction.Stop;
 
-            if (keys.IsShiftDown)
-                return TreeEntryPressAction.SelectRange;
-
-            return TreeEntryPressAction.Select;
+            return TreeEntryPressAction.PassOn;
         }
+
+        if (keys.IsControlDown)
+            return TreeEntryPressAction.AddOrRemove;
+
+        if (keys.IsShiftDown)
+            return TreeEntryPressAction.SelectRange;
+
+        return TreeEntryPressAction.Select;
     }
 }

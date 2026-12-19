@@ -1,13 +1,12 @@
 // SPDX-FileCopyrightText: 2017-2026 CloneProduction Shanghai Company Limited and CMiX contributors
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
-namespace CMiX.Studio.Avalonia.Views.Modulation
+namespace CMiX.Studio.Avalonia.Views.Modulation;
+
+public partial class Vector3Modulatable : UserControlModulatable
 {
-    public partial class Vector3Modulatable : UserControlModulatable
+    public Vector3Modulatable()
     {
-        public Vector3Modulatable()
-        {
-            InitializeComponent();
-        }
+        InitializeComponent();
     }
 }

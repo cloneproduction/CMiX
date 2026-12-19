@@ -4,12 +4,11 @@
 using CMiX.Core.BaseControls;
 using CMiX.Shaders;
 
-namespace CMiX.Core.Compositing
+namespace CMiX.Core.Compositing;
+
+public record CompositingSettingsModel : IControlModel
 {
-    public record CompositingSettingsModel : IControlModel
-    {
-        public GenericValueModel<BlendMode> BlendMode { get; set; } = new(Shaders.BlendMode.Normal);
-        public GenericValueModel<float> Opacity { get; set; } = new(1.0f);
-        public GenericValueModel<string> BackgroundColor { get; set; } = new("#FF000000");
-    }
+    public GenericValueModel<BlendMode> BlendMode { get; set; } = new(Shaders.BlendMode.Normal);
+    public GenericValueModel<float> Opacity { get; set; } = new(1.0f);
+    public GenericValueModel<string> BackgroundColor { get; set; } = new("#FF000000");
 }

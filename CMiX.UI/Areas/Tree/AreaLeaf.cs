@@ -4,20 +4,19 @@
 using System;
 using CommunityToolkit.Mvvm.ComponentModel;
 
-namespace CMiX.UI.Areas.Tree
+namespace CMiX.UI.Areas.Tree;
+
+public partial class AreaLeaf : AreaNode
 {
-    public partial class AreaLeaf : AreaNode
+    [ObservableProperty]
+    private string key;
+
+    public AreaLeaf(string key)
     {
-        [ObservableProperty]
-        private string key;
-
-        public AreaLeaf(string key)
-        {
-            this.key = key;
-        }
-
-        public override T Match<T>(Func<AreaSplit, T> split, Func<AreaLeaf, T> leaf) => leaf(this);
-
-        public override void Match(Action<AreaSplit> split, Action<AreaLeaf> leaf) => leaf(this);
+        this.key = key;
     }
+
+    public override T Match<T>(Func<AreaSplit, T> split, Func<AreaLeaf, T> leaf) => leaf(this);
+
+    public override void Match(Action<AreaSplit> split, Action<AreaLeaf> leaf) => leaf(this);
 }

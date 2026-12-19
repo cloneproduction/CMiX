@@ -5,55 +5,54 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Xaml.Interactivity;
 
-namespace CMiX.UI.Scroll
+namespace CMiX.UI.Scroll;
+
+// Keeps the scroll offset when the content grows. The behavior does not change the visibility of the bars.
+internal class ScrollOffsetKeep : Behavior<ScrollViewer>
 {
-    // Keeps the scroll offset when the content grows. The behavior does not change the visibility of the bars.
-    internal class ScrollOffsetKeep : Behavior<ScrollViewer>
+    private double _savedOffset = 0;
+    private bool _isRestoring = false;
+
+    protected override void OnAttached()
     {
-        private double _savedOffset = 0;
-        private bool _isRestoring = false;
+        base.OnAttached();
+        if (AssociatedObject is null)
+            return;
 
-        protected override void OnAttached()
+        AssociatedObject.ScrollChanged += AssociatedObject_ScrollChanged;
+    }
+
+    protected override void OnDetaching()
+    {
+        base.OnDetaching();
+        if (AssociatedObject is null)
+            return;
+
+        AssociatedObject.ScrollChanged -= AssociatedObject_ScrollChanged;
+    }
+
+    private void AssociatedObject_ScrollChanged(object? sender, ScrollChangedEventArgs e)
+    {
+        if (AssociatedObject is null)
+            return;
+
+        if (e.ExtentDelta.Y > 0 && e.OffsetDelta.Y != 0)
         {
-            base.OnAttached();
-            if (AssociatedObject is null)
-                return;
-
-            AssociatedObject.ScrollChanged += AssociatedObject_ScrollChanged;
+            _isRestoring = true;
+            AssociatedObject.Offset = new Vector(AssociatedObject.Offset.X, _savedOffset);
         }
-
-        protected override void OnDetaching()
+        else if (e.ExtentDelta.Y < 0)
         {
-            base.OnDetaching();
-            if (AssociatedObject is null)
-                return;
-
-            AssociatedObject.ScrollChanged -= AssociatedObject_ScrollChanged;
+            _isRestoring = false;
+            if (AssociatedObject.Offset.Y > 0)
+                _savedOffset = AssociatedObject.Offset.Y;
         }
-
-        private void AssociatedObject_ScrollChanged(object? sender, ScrollChangedEventArgs e)
+        else
         {
-            if (AssociatedObject is null)
-                return;
-
-            if (e.ExtentDelta.Y > 0 && e.OffsetDelta.Y != 0)
-            {
-                _isRestoring = true;
-                AssociatedObject.Offset = new Vector(AssociatedObject.Offset.X, _savedOffset);
-            }
-            else if (e.ExtentDelta.Y < 0)
-            {
+            if (_isRestoring)
                 _isRestoring = false;
-                if (AssociatedObject.Offset.Y > 0)
-                    _savedOffset = AssociatedObject.Offset.Y;
-            }
-            else
-            {
-                if (_isRestoring)
-                    _isRestoring = false;
-                else if (AssociatedObject.Offset.Y > 0)
-                    _savedOffset = AssociatedObject.Offset.Y;
-            }
+            else if (AssociatedObject.Offset.Y > 0)
+                _savedOffset = AssociatedObject.Offset.Y;
         }
     }
 }

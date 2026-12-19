@@ -11,230 +11,229 @@ using CMiX.Core.Texturing.Sources;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 
-namespace CMiX.Core.Tests.Persistence
+namespace CMiX.Core.Tests.Persistence;
+
+public class ModulatableValueUpgradeJsonConverterTests
 {
-    public class ModulatableValueUpgradeJsonConverterTests
+    [Fact]
+    public void Read_FlatFloatValue_GivesAModulatableValueWithThatValue()
     {
-        [Fact]
-        public void Read_FlatFloatValue_GivesAModulatableValueWithThatValue()
+        var json = "{\"ID\":\"11111111-1111-1111-1111-111111111111\",\"Value\":2.5}";
+
+        var model = JsonSerializer.Deserialize<ModulatableValueModel<float>>(json, ProjectSerializer.Options);
+
+        Assert.Equal(2.5f, model.Value.Value);
+        Assert.Null(model.ModulatorID.Value);
+        Assert.Null(model.BoundOutputName.Value);
+    }
+
+    [Fact]
+    public void Read_FlatBoolValue_GivesAModulatableValueWithThatValue()
+    {
+        var json = "{\"ID\":\"11111111-1111-1111-1111-111111111111\",\"Value\":true}";
+
+        var model = JsonSerializer.Deserialize<ModulatableValueModel<bool>>(json, ProjectSerializer.Options);
+
+        Assert.True(model.Value.Value);
+    }
+
+    [Theory]
+    [InlineData("true", 1f)]
+    [InlineData("false", 0f)]
+    public void Read_FlatBoolWhereAFloatIs_GivesOneOrZero(string saved, float expected)
+    {
+        var json = "{\"ID\":\"11111111-1111-1111-1111-111111111111\",\"Value\":" + saved + "}";
+
+        var model = JsonSerializer.Deserialize<ModulatableValueModel<float>>(json, ProjectSerializer.Options);
+
+        Assert.Equal(expected, model.Value.Value);
+    }
+
+    [Fact]
+    public void Read_ThresholdWithABoolInvert_GivesTheInvertAsAFloat()
+    {
+        var node = JsonSerializer.SerializeToNode(new ThresholdModel(), ProjectSerializer.Options);
+        node["Invert"] = JsonNode.Parse("{\"ID\":\"11111111-1111-1111-1111-111111111111\",\"Value\":true}");
+
+        var model = node.Deserialize<ThresholdModel>(ProjectSerializer.Options);
+
+        Assert.Equal(1f, model.Invert.Value.Value);
+    }
+
+    [Fact]
+    public void Read_FlatIntValue_GivesAModulatableValueWithThatValue()
+    {
+        var json = "{\"ID\":\"11111111-1111-1111-1111-111111111111\",\"Value\":3}";
+
+        var model = JsonSerializer.Deserialize<ModulatableValueModel<int>>(json, ProjectSerializer.Options);
+
+        Assert.Equal(3, model.Value.Value);
+    }
+
+    [Fact]
+    public void Read_FlatValueWithoutID_GivesTheValue()
+    {
+        var model = JsonSerializer.Deserialize<ModulatableValueModel<float>>("{\"Value\":1.5}", ProjectSerializer.Options);
+
+        Assert.Equal(1.5f, model.Value.Value);
+    }
+
+    [Fact]
+    public void Read_AnOldFileWithALabel_IgnoresIt()
+    {
+        var json = "{\"ID\":\"11111111-1111-1111-1111-111111111111\",\"Label\":\"Gamma\","
+            + "\"Value\":{\"ID\":\"22222222-2222-2222-2222-222222222222\",\"Value\":2.2}}";
+
+        var model = JsonSerializer.Deserialize<ModulatableValueModel<float>>(json, ProjectSerializer.Options);
+
+        Assert.Equal(2.2f, model.Value.Value);
+    }
+
+    [Fact]
+    public void Read_AnOldFlatFileWithALabel_IgnoresIt()
+    {
+        var json = "{\"ID\":\"11111111-1111-1111-1111-111111111111\",\"Label\":\"Gamma\",\"Value\":2.2}";
+
+        var model = JsonSerializer.Deserialize<ModulatableValueModel<float>>(json, ProjectSerializer.Options);
+
+        Assert.Equal(2.2f, model.Value.Value);
+    }
+
+    [Fact]
+    public void Read_NestedValue_GivesTheSameModelAsSerialized()
+    {
+        var model = ModulatableValueModel<float>.Of(2.2f) with
         {
-            var json = "{\"ID\":\"11111111-1111-1111-1111-111111111111\",\"Value\":2.5}";
+            ModulatorID = new(Guid.NewGuid()),
+            BoundOutputName = new("Out")
+        };
 
-            var model = JsonSerializer.Deserialize<ModulatableValueModel<float>>(json, ProjectSerializer.Options);
+        var json = JsonSerializer.Serialize(model, ProjectSerializer.Options);
+        var loaded = JsonSerializer.Deserialize<ModulatableValueModel<float>>(json, ProjectSerializer.Options);
 
-            Assert.Equal(2.5f, model.Value.Value);
-            Assert.Null(model.ModulatorID.Value);
-            Assert.Null(model.BoundOutputName.Value);
-        }
+        Assert.Equal(model, loaded);
+    }
 
-        [Fact]
-        public void Read_FlatBoolValue_GivesAModulatableValueWithThatValue()
+    [Fact]
+    public void Read_FlatVector2_GivesAModulatableVector2WithBothCells()
+    {
+        var json = "{\"ID\":\"11111111-1111-1111-1111-111111111111\","
+            + "\"X\":{\"ID\":\"22222222-2222-2222-2222-222222222222\",\"Value\":8},"
+            + "\"Y\":{\"ID\":\"33333333-3333-3333-3333-333333333333\",\"Value\":4}}";
+
+        var model = JsonSerializer.Deserialize<ModulatableVector2Model>(json, ProjectSerializer.Options);
+
+        Assert.Equal(8f, model.X.Value.Value);
+        Assert.Equal(4f, model.Y.Value.Value);
+    }
+
+    [Fact]
+    public void Write_AModelWithModulatableValues_GivesTheSameTextAsWithoutTheConverter()
+    {
+        var without = new JsonSerializerOptions(ProjectSerializer.Options);
+        without.Converters.Remove(without.Converters.OfType<ModulatableValueUpgradeJsonConverter>().Single());
+        var model = (IControlModel)new ColorGradingModel();
+
+        var withText = JsonSerializer.Serialize(model, ProjectSerializer.Options);
+        var withoutText = JsonSerializer.Serialize(model, without);
+
+        Assert.Equal(withoutText, withText);
+    }
+
+    [Fact]
+    public void Read_GradientWithFlatGamma_KeepsTheGammaValue()
+    {
+        var node = JsonSerializer.SerializeToNode(new GradientModel(), ProjectSerializer.Options);
+        node["Gamma"] = JsonNode.Parse("{\"ID\":\"11111111-1111-1111-1111-111111111111\",\"Value\":1.8}");
+
+        var model = node.Deserialize<GradientModel>(ProjectSerializer.Options);
+
+        Assert.Equal(1.8f, model.Gamma.Value.Value);
+    }
+
+    [Fact]
+    public void Read_BubbleNoiseWithFlatSpeedAndContrast_KeepsContrastAndDropsSpeed()
+    {
+        var node = JsonSerializer.SerializeToNode(new BubbleNoiseModel(), ProjectSerializer.Options).AsObject();
+        node.Remove("Time");
+        node["Speed"] = JsonNode.Parse("{\"ID\":\"11111111-1111-1111-1111-111111111111\",\"Value\":9}");
+        node["Contrast"] = JsonNode.Parse("{\"ID\":\"33333333-3333-3333-3333-333333333333\",\"Value\":0.4}");
+
+        var model = node.Deserialize<BubbleNoiseModel>(ProjectSerializer.Options);
+
+        Assert.Equal(0.4f, model.Contrast.Value.Value);
+        Assert.Equal(0f, model.Time.Value.Value);
+    }
+
+    [Fact]
+    public void Read_PlasmaWithFlatFrequency_KeepsBothParts()
+    {
+        var node = JsonSerializer.SerializeToNode(new PlasmaModel(), ProjectSerializer.Options);
+        node["Frequency"] = JsonNode.Parse("{\"ID\":\"11111111-1111-1111-1111-111111111111\","
+            + "\"X\":{\"ID\":\"22222222-2222-2222-2222-222222222222\",\"Value\":6},"
+            + "\"Y\":{\"ID\":\"33333333-3333-3333-3333-333333333333\",\"Value\":3}}");
+
+        var model = node.Deserialize<PlasmaModel>(ProjectSerializer.Options);
+
+        Assert.Equal(6f, model.Frequency.X.Value.Value);
+        Assert.Equal(3f, model.Frequency.Y.Value.Value);
+    }
+
+    [Fact]
+    public void Load_AFileWithAFlatGamma_OpensAndSavesTheNewShape()
+    {
+        using var directory = TempFolder.Create("upgrade");
+        var path = Path.Combine(directory.Path, "flat-gamma.cmix");
+        ProjectSerializer.Save(BuildProjectWithAGradient(), path);
+        var root = JsonNode.Parse(File.ReadAllText(path));
+        var gradient = FindObjectWithKey(root, "Gamma");
+        gradient["Gamma"] = JsonNode.Parse("{\"ID\":\"11111111-1111-1111-1111-111111111111\",\"Value\":1.8}");
+        File.WriteAllText(path, root.ToJsonString());
+
+        var loaded = ProjectSerializer.Load(path);
+        ProjectSerializer.Save(loaded, path);
+
+        var saved = File.ReadAllText(path);
+        var gamma = FindObjectWithKey(JsonNode.Parse(saved), "Gamma")["Gamma"];
+        Assert.Equal(1.8f, gamma["Value"]["Value"].GetValue<float>());
+        Assert.Matches(@"""Gamma"": \{[^}]*""Value"": \{", saved);
+    }
+
+    private static ProjectModel BuildProjectWithAGradient()
+    {
+        var project = TestServiceProviderFactory.Create().GetRequiredService<Project>();
+        project.CompositionManager.AddItem(typeof(Composition));
+        var composition = (Composition)project.CompositionManager.SelectedItem;
+        composition.LayerManager.AddItem(typeof(Layer));
+        var layer = (Layer)composition.LayerManager.SelectedItem;
+        layer.ModelEntityManager.AddItem(typeof(Entity));
+        var entity = (Entity)layer.ModelEntityManager.SelectedItem;
+        entity.Texture.DiffuseTexture.TextureManager.AddItem(typeof(Gradient));
+        return (ProjectModel)project.ToModel();
+    }
+
+    private static JsonObject FindObjectWithKey(JsonNode node, string key)
+    {
+        if (node is JsonObject obj)
         {
-            var json = "{\"ID\":\"11111111-1111-1111-1111-111111111111\",\"Value\":true}";
-
-            var model = JsonSerializer.Deserialize<ModulatableValueModel<bool>>(json, ProjectSerializer.Options);
-
-            Assert.True(model.Value.Value);
+            if (obj.ContainsKey(key))
+                return obj;
+            foreach (var child in obj)
+                if (child.Value is not null && FindObjectWithKey(child.Value, key) is { } found)
+                    return found;
         }
-
-        [Theory]
-        [InlineData("true", 1f)]
-        [InlineData("false", 0f)]
-        public void Read_FlatBoolWhereAFloatIs_GivesOneOrZero(string saved, float expected)
+        else if (node is JsonArray array)
         {
-            var json = "{\"ID\":\"11111111-1111-1111-1111-111111111111\",\"Value\":" + saved + "}";
-
-            var model = JsonSerializer.Deserialize<ModulatableValueModel<float>>(json, ProjectSerializer.Options);
-
-            Assert.Equal(expected, model.Value.Value);
+            foreach (var child in array)
+                if (child is not null && FindObjectWithKey(child, key) is { } found)
+                    return found;
         }
+        return null;
+    }
 
-        [Fact]
-        public void Read_ThresholdWithABoolInvert_GivesTheInvertAsAFloat()
-        {
-            var node = JsonSerializer.SerializeToNode(new ThresholdModel(), ProjectSerializer.Options);
-            node["Invert"] = JsonNode.Parse("{\"ID\":\"11111111-1111-1111-1111-111111111111\",\"Value\":true}");
-
-            var model = node.Deserialize<ThresholdModel>(ProjectSerializer.Options);
-
-            Assert.Equal(1f, model.Invert.Value.Value);
-        }
-
-        [Fact]
-        public void Read_FlatIntValue_GivesAModulatableValueWithThatValue()
-        {
-            var json = "{\"ID\":\"11111111-1111-1111-1111-111111111111\",\"Value\":3}";
-
-            var model = JsonSerializer.Deserialize<ModulatableValueModel<int>>(json, ProjectSerializer.Options);
-
-            Assert.Equal(3, model.Value.Value);
-        }
-
-        [Fact]
-        public void Read_FlatValueWithoutID_GivesTheValue()
-        {
-            var model = JsonSerializer.Deserialize<ModulatableValueModel<float>>("{\"Value\":1.5}", ProjectSerializer.Options);
-
-            Assert.Equal(1.5f, model.Value.Value);
-        }
-
-        [Fact]
-        public void Read_AnOldFileWithALabel_IgnoresIt()
-        {
-            var json = "{\"ID\":\"11111111-1111-1111-1111-111111111111\",\"Label\":\"Gamma\","
-                + "\"Value\":{\"ID\":\"22222222-2222-2222-2222-222222222222\",\"Value\":2.2}}";
-
-            var model = JsonSerializer.Deserialize<ModulatableValueModel<float>>(json, ProjectSerializer.Options);
-
-            Assert.Equal(2.2f, model.Value.Value);
-        }
-
-        [Fact]
-        public void Read_AnOldFlatFileWithALabel_IgnoresIt()
-        {
-            var json = "{\"ID\":\"11111111-1111-1111-1111-111111111111\",\"Label\":\"Gamma\",\"Value\":2.2}";
-
-            var model = JsonSerializer.Deserialize<ModulatableValueModel<float>>(json, ProjectSerializer.Options);
-
-            Assert.Equal(2.2f, model.Value.Value);
-        }
-
-        [Fact]
-        public void Read_NestedValue_GivesTheSameModelAsSerialized()
-        {
-            var model = ModulatableValueModel<float>.Of(2.2f) with
-            {
-                ModulatorID = new(Guid.NewGuid()),
-                BoundOutputName = new("Out")
-            };
-
-            var json = JsonSerializer.Serialize(model, ProjectSerializer.Options);
-            var loaded = JsonSerializer.Deserialize<ModulatableValueModel<float>>(json, ProjectSerializer.Options);
-
-            Assert.Equal(model, loaded);
-        }
-
-        [Fact]
-        public void Read_FlatVector2_GivesAModulatableVector2WithBothCells()
-        {
-            var json = "{\"ID\":\"11111111-1111-1111-1111-111111111111\","
-                + "\"X\":{\"ID\":\"22222222-2222-2222-2222-222222222222\",\"Value\":8},"
-                + "\"Y\":{\"ID\":\"33333333-3333-3333-3333-333333333333\",\"Value\":4}}";
-
-            var model = JsonSerializer.Deserialize<ModulatableVector2Model>(json, ProjectSerializer.Options);
-
-            Assert.Equal(8f, model.X.Value.Value);
-            Assert.Equal(4f, model.Y.Value.Value);
-        }
-
-        [Fact]
-        public void Write_AModelWithModulatableValues_GivesTheSameTextAsWithoutTheConverter()
-        {
-            var without = new JsonSerializerOptions(ProjectSerializer.Options);
-            without.Converters.Remove(without.Converters.OfType<ModulatableValueUpgradeJsonConverter>().Single());
-            var model = (IControlModel)new ColorGradingModel();
-
-            var withText = JsonSerializer.Serialize(model, ProjectSerializer.Options);
-            var withoutText = JsonSerializer.Serialize(model, without);
-
-            Assert.Equal(withoutText, withText);
-        }
-
-        [Fact]
-        public void Read_GradientWithFlatGamma_KeepsTheGammaValue()
-        {
-            var node = JsonSerializer.SerializeToNode(new GradientModel(), ProjectSerializer.Options);
-            node["Gamma"] = JsonNode.Parse("{\"ID\":\"11111111-1111-1111-1111-111111111111\",\"Value\":1.8}");
-
-            var model = node.Deserialize<GradientModel>(ProjectSerializer.Options);
-
-            Assert.Equal(1.8f, model.Gamma.Value.Value);
-        }
-
-        [Fact]
-        public void Read_BubbleNoiseWithFlatSpeedAndContrast_KeepsContrastAndDropsSpeed()
-        {
-            var node = JsonSerializer.SerializeToNode(new BubbleNoiseModel(), ProjectSerializer.Options).AsObject();
-            node.Remove("Time");
-            node["Speed"] = JsonNode.Parse("{\"ID\":\"11111111-1111-1111-1111-111111111111\",\"Value\":9}");
-            node["Contrast"] = JsonNode.Parse("{\"ID\":\"33333333-3333-3333-3333-333333333333\",\"Value\":0.4}");
-
-            var model = node.Deserialize<BubbleNoiseModel>(ProjectSerializer.Options);
-
-            Assert.Equal(0.4f, model.Contrast.Value.Value);
-            Assert.Equal(0f, model.Time.Value.Value);
-        }
-
-        [Fact]
-        public void Read_PlasmaWithFlatFrequency_KeepsBothParts()
-        {
-            var node = JsonSerializer.SerializeToNode(new PlasmaModel(), ProjectSerializer.Options);
-            node["Frequency"] = JsonNode.Parse("{\"ID\":\"11111111-1111-1111-1111-111111111111\","
-                + "\"X\":{\"ID\":\"22222222-2222-2222-2222-222222222222\",\"Value\":6},"
-                + "\"Y\":{\"ID\":\"33333333-3333-3333-3333-333333333333\",\"Value\":3}}");
-
-            var model = node.Deserialize<PlasmaModel>(ProjectSerializer.Options);
-
-            Assert.Equal(6f, model.Frequency.X.Value.Value);
-            Assert.Equal(3f, model.Frequency.Y.Value.Value);
-        }
-
-        [Fact]
-        public void Load_AFileWithAFlatGamma_OpensAndSavesTheNewShape()
-        {
-            using var directory = TempFolder.Create("upgrade");
-            var path = Path.Combine(directory.Path, "flat-gamma.cmix");
-            ProjectSerializer.Save(BuildProjectWithAGradient(), path);
-            var root = JsonNode.Parse(File.ReadAllText(path));
-            var gradient = FindObjectWithKey(root, "Gamma");
-            gradient["Gamma"] = JsonNode.Parse("{\"ID\":\"11111111-1111-1111-1111-111111111111\",\"Value\":1.8}");
-            File.WriteAllText(path, root.ToJsonString());
-
-            var loaded = ProjectSerializer.Load(path);
-            ProjectSerializer.Save(loaded, path);
-
-            var saved = File.ReadAllText(path);
-            var gamma = FindObjectWithKey(JsonNode.Parse(saved), "Gamma")["Gamma"];
-            Assert.Equal(1.8f, gamma["Value"]["Value"].GetValue<float>());
-            Assert.Matches(@"""Gamma"": \{[^}]*""Value"": \{", saved);
-        }
-
-        private static ProjectModel BuildProjectWithAGradient()
-        {
-            var project = TestServiceProviderFactory.Create().GetRequiredService<Project>();
-            project.CompositionManager.AddItem(typeof(Composition));
-            var composition = (Composition)project.CompositionManager.SelectedItem;
-            composition.LayerManager.AddItem(typeof(Layer));
-            var layer = (Layer)composition.LayerManager.SelectedItem;
-            layer.ModelEntityManager.AddItem(typeof(Entity));
-            var entity = (Entity)layer.ModelEntityManager.SelectedItem;
-            entity.Texture.DiffuseTexture.TextureManager.AddItem(typeof(Gradient));
-            return (ProjectModel)project.ToModel();
-        }
-
-        private static JsonObject FindObjectWithKey(JsonNode node, string key)
-        {
-            if (node is JsonObject obj)
-            {
-                if (obj.ContainsKey(key))
-                    return obj;
-                foreach (var child in obj)
-                    if (child.Value is not null && FindObjectWithKey(child.Value, key) is { } found)
-                        return found;
-            }
-            else if (node is JsonArray array)
-            {
-                foreach (var child in array)
-                    if (child is not null && FindObjectWithKey(child, key) is { } found)
-                        return found;
-            }
-            return null;
-        }
-
-        [Fact]
-        public void Options_Converters_HoldOneUpgradeConverter()
-        {
-            Assert.Single(ProjectSerializer.Options.Converters.OfType<ModulatableValueUpgradeJsonConverter>());
-        }
+    [Fact]
+    public void Options_Converters_HoldOneUpgradeConverter()
+    {
+        Assert.Single(ProjectSerializer.Options.Converters.OfType<ModulatableValueUpgradeJsonConverter>());
     }
 }

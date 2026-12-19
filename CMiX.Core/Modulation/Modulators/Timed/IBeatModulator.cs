@@ -5,19 +5,18 @@ using System.Windows.Input;
 using CMiX.Core.BaseControls;
 using CMiX.Core.Tempo;
 
-namespace CMiX.Core.Modulation.Modulators
+namespace CMiX.Core.Modulation.Modulators;
+
+// What PanelBeat binds to.
+public interface IBeatModulator
 {
-    // What PanelBeat binds to.
-    public interface IBeatModulator
-    {
-        GenericValue<int> BeatIndex { get; }
+    GenericValue<int> BeatIndex { get; }
 
-        MasterBeat MasterBeat { get; }
+    MasterBeat MasterBeat { get; }
 
-        float BPM { get; }
+    float BPM { get; }
 
-        ICommand MultiplyCommand { get; }
+    ICommand MultiplyCommand { get; }
 
-        ICommand DivideCommand { get; }
-    }
+    ICommand DivideCommand { get; }
 }

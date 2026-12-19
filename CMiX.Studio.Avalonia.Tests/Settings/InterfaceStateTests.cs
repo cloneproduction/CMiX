@@ -9,280 +9,279 @@ using CMiX.Studio.Avalonia.Tests.Support;
 using CMiX.UI.Areas.Tree;
 using Xunit;
 
-namespace CMiX.Studio.Avalonia.Tests.Settings
+namespace CMiX.Studio.Avalonia.Tests.Settings;
+
+// The interface settings in studio-settings.json: a change of one key keeps the other parts of the file.
+public class InterfaceStateTests : IDisposable
 {
-    // The interface settings in studio-settings.json: a change of one key keeps the other parts of the file.
-    public class InterfaceStateTests : IDisposable
+    private readonly TempFolder temp = TempFolder.Create("interfacestate");
+
+    public void Dispose() => temp.Dispose();
+
+    [Fact]
+    public void ShowKeyHints_Changed_KeepsEveryKeyOfTheRedisPart()
     {
-        private readonly TempFolder temp = TempFolder.Create("interfacestate");
+        var path = temp.File(StudioSettings.FileName,
+            "{ \"Redis\": { \"Ip\": \"10.0.0.7\", \"Port\": 6391, \"Database\": 3, \"User\": \"u\", \"Password\": \"p\", " +
+            "\"KeyPrefix\": \"cmix:test\", \"PeerName\": \"Desk\", \"UseCredentialManager\": true, \"CredentialName\": \"cred\" }, " +
+            "\"Interface\": { \"ShowKeyHints\": true } }");
+        var file = new StudioSettingsFile(path);
+        var state = new InterfaceState(file);
+        state.Load();
 
-        public void Dispose() => temp.Dispose();
+        state.ShowKeyHints = false;
+        file.SaveCurrent();
 
-        [Fact]
-        public void ShowKeyHints_Changed_KeepsEveryKeyOfTheRedisPart()
-        {
-            var path = temp.File(StudioSettings.FileName,
-                "{ \"Redis\": { \"Ip\": \"10.0.0.7\", \"Port\": 6391, \"Database\": 3, \"User\": \"u\", \"Password\": \"p\", " +
-                "\"KeyPrefix\": \"cmix:test\", \"PeerName\": \"Desk\", \"UseCredentialManager\": true, \"CredentialName\": \"cred\" }, " +
-                "\"Interface\": { \"ShowKeyHints\": true } }");
-            var file = new StudioSettingsFile(path);
-            var state = new InterfaceState(file);
-            state.Load();
+        var saved = file.Load();
+        Assert.False(saved.Interface.ShowKeyHints);
+        Assert.Equal("10.0.0.7", saved.Redis.Ip);
+        Assert.Equal(6391, saved.Redis.Port);
+        Assert.Equal(3, saved.Redis.Database);
+        Assert.Equal("u", saved.Redis.User);
+        Assert.Equal("p", saved.Redis.Password);
+        Assert.Equal("cmix:test", saved.Redis.KeyPrefix);
+        Assert.Equal("Desk", saved.Redis.PeerName);
+        Assert.True(saved.Redis.UseCredentialManager);
+        Assert.Equal("cred", saved.Redis.CredentialName);
+    }
 
-            state.ShowKeyHints = false;
-            file.SaveCurrent();
+    [Fact]
+    public void ShowKeyHints_Changed_KeepsTheUnknownKeysOfTheInterfaceAndTheRoot()
+    {
+        var path = temp.File(StudioSettings.FileName,
+            "{ \"Future\": { \"A\": 1 }, \"Interface\": { \"ShowKeyHints\": true, \"Zoom\": 2.5 } }");
+        var file = new StudioSettingsFile(path);
+        var state = new InterfaceState(file);
+        state.Load();
 
-            var saved = file.Load();
-            Assert.False(saved.Interface.ShowKeyHints);
-            Assert.Equal("10.0.0.7", saved.Redis.Ip);
-            Assert.Equal(6391, saved.Redis.Port);
-            Assert.Equal(3, saved.Redis.Database);
-            Assert.Equal("u", saved.Redis.User);
-            Assert.Equal("p", saved.Redis.Password);
-            Assert.Equal("cmix:test", saved.Redis.KeyPrefix);
-            Assert.Equal("Desk", saved.Redis.PeerName);
-            Assert.True(saved.Redis.UseCredentialManager);
-            Assert.Equal("cred", saved.Redis.CredentialName);
-        }
+        state.ShowKeyHints = false;
+        file.SaveCurrent();
 
-        [Fact]
-        public void ShowKeyHints_Changed_KeepsTheUnknownKeysOfTheInterfaceAndTheRoot()
-        {
-            var path = temp.File(StudioSettings.FileName,
-                "{ \"Future\": { \"A\": 1 }, \"Interface\": { \"ShowKeyHints\": true, \"Zoom\": 2.5 } }");
-            var file = new StudioSettingsFile(path);
-            var state = new InterfaceState(file);
-            state.Load();
+        var text = File.ReadAllText(path);
+        Assert.Contains("\"Future\"", text);
+        Assert.Contains("\"Zoom\": 2.5", text);
+    }
 
-            state.ShowKeyHints = false;
-            file.SaveCurrent();
+    [Fact]
+    public void Key_Changed_KeepsTheUnknownKeysOfTheInterfaceAndTheRoot()
+    {
+        var path = temp.File(StudioSettings.FileName,
+            "{ \"Future\": { \"A\": 1 }, \"Interface\": { \"Zoom\": 2.5 } }");
+        var file = new StudioSettingsFile(path);
+        var state = new InterfaceState(file);
+        state.Load();
 
-            var text = File.ReadAllText(path);
-            Assert.Contains("\"Future\"", text);
-            Assert.Contains("\"Zoom\": 2.5", text);
-        }
+        state.Areas.Leaves()[0].Key = "Assets";
+        file.SaveCurrent();
 
-        [Fact]
-        public void Key_Changed_KeepsTheUnknownKeysOfTheInterfaceAndTheRoot()
-        {
-            var path = temp.File(StudioSettings.FileName,
-                "{ \"Future\": { \"A\": 1 }, \"Interface\": { \"Zoom\": 2.5 } }");
-            var file = new StudioSettingsFile(path);
-            var state = new InterfaceState(file);
-            state.Load();
+        var text = File.ReadAllText(path);
+        Assert.Contains("\"Future\"", text);
+        Assert.Contains("\"Zoom\": 2.5", text);
+        Assert.Contains("\"Assets\"", text);
+    }
 
-            state.Areas.Leaves()[0].Key = "Assets";
-            file.SaveCurrent();
+    [Fact]
+    public void ShowKeyHints_ChangedWithNoInterfacePart_WritesTheInterfacePart()
+    {
+        var path = temp.File(StudioSettings.FileName, "{ \"Redis\": { \"Ip\": \"10.0.0.7\" }, \"Interface\": null }");
+        var file = new StudioSettingsFile(path);
+        var state = new InterfaceState(file);
+        state.Load();
 
-            var text = File.ReadAllText(path);
-            Assert.Contains("\"Future\"", text);
-            Assert.Contains("\"Zoom\": 2.5", text);
-            Assert.Contains("\"Assets\"", text);
-        }
+        state.ShowKeyHints = false;
+        file.SaveCurrent();
 
-        [Fact]
-        public void ShowKeyHints_ChangedWithNoInterfacePart_WritesTheInterfacePart()
-        {
-            var path = temp.File(StudioSettings.FileName, "{ \"Redis\": { \"Ip\": \"10.0.0.7\" }, \"Interface\": null }");
-            var file = new StudioSettingsFile(path);
-            var state = new InterfaceState(file);
-            state.Load();
+        Assert.False(file.Load().Interface.ShowKeyHints);
+        Assert.Contains("\"ShowKeyHints\": false", File.ReadAllText(path));
+    }
 
-            state.ShowKeyHints = false;
-            file.SaveCurrent();
+    [Fact]
+    public void Defaults_InterfaceStateAndInterfaceSettings_AreTheSame()
+    {
+        var state = new InterfaceState();
+        var settings = new InterfaceSettings();
 
-            Assert.False(file.Load().Interface.ShowKeyHints);
-            Assert.Contains("\"ShowKeyHints\": false", File.ReadAllText(path));
-        }
+        Assert.Equal(settings.ShowKeyHints, state.ShowKeyHints);
+    }
 
-        [Fact]
-        public void Defaults_InterfaceStateAndInterfaceSettings_AreTheSame()
-        {
-            var state = new InterfaceState();
-            var settings = new InterfaceSettings();
+    private InterfaceState LoadFrom(string json)
+    {
+        var path = temp.File(StudioSettings.FileName, json);
+        var state = new InterfaceState(new StudioSettingsFile(path));
+        state.Load();
+        return state;
+    }
 
-            Assert.Equal(settings.ShowKeyHints, state.ShowKeyHints);
-        }
+    private static void AssertLeaf(string key, AreaNode node) => Assert.Equal(key, Assert.IsType<AreaLeaf>(node).Key);
 
-        private InterfaceState LoadFrom(string json)
-        {
-            var path = temp.File(StudioSettings.FileName, json);
-            var state = new InterfaceState(new StudioSettingsFile(path));
-            state.Load();
-            return state;
-        }
+    // The split of the two side panels, under the Tempo area of the default tree.
+    private static AreaSplit SidePanelsOf(InterfaceState state) => Assert.IsType<AreaSplit>(((AreaSplit)state.Areas.Root).Second);
 
-        private static void AssertLeaf(string key, AreaNode node) => Assert.Equal(key, Assert.IsType<AreaLeaf>(node).Key);
+    [Fact]
+    public void Load_AFileWithTheOldSidePanelKeysAndNoAreas_GivesTheDefaultTree()
+    {
+        var state = LoadFrom("{ \"Interface\": { \"LeftPanel\": \"Assets\", \"RightPanel\": \"Settings\", \"LeftColumnShare\": 0.3 } }");
 
-        // The split of the two side panels, under the Tempo area of the default tree.
-        private static AreaSplit SidePanelsOf(InterfaceState state) => Assert.IsType<AreaSplit>(((AreaSplit)state.Areas.Root).Second);
+        var split = SidePanelsOf(state);
+        Assert.Equal(0.5, split.Ratio);
+        AssertLeaf("Tree", split.First);
+        AssertLeaf("Inspector", split.Second);
+    }
 
-        [Fact]
-        public void Load_AFileWithTheOldSidePanelKeysAndNoAreas_GivesTheDefaultTree()
-        {
-            var state = LoadFrom("{ \"Interface\": { \"LeftPanel\": \"Assets\", \"RightPanel\": \"Settings\", \"LeftColumnShare\": 0.3 } }");
+    [Fact]
+    public void Load_AFileWithNothing_GivesTheTempoOnTopAndTheTreeAndTheInspectorBelow()
+    {
+        var state = LoadFrom("{ }");
 
-            var split = SidePanelsOf(state);
-            Assert.Equal(0.5, split.Ratio);
-            AssertLeaf("Tree", split.First);
-            AssertLeaf("Inspector", split.Second);
-        }
+        var root = Assert.IsType<AreaSplit>(state.Areas.Root);
+        Assert.Equal(SplitDirection.Vertical, root.Direction);
+        AssertLeaf("Tempo", root.First);
+        var split = SidePanelsOf(state);
+        Assert.Equal(SplitDirection.Horizontal, split.Direction);
+        Assert.Equal(0.5, split.Ratio);
+        AssertLeaf("Tree", split.First);
+        AssertLeaf("Inspector", split.Second);
+    }
 
-        [Fact]
-        public void Load_AFileWithNothing_GivesTheTempoOnTopAndTheTreeAndTheInspectorBelow()
-        {
-            var state = LoadFrom("{ }");
+    [Fact]
+    public void Load_AFileWithAreas_GivesThatTree()
+    {
+        var state = LoadFrom("{ \"Interface\": { \"Areas\": { \"Direction\": \"Horizontal\", \"Ratio\": 0.25, " +
+            "\"First\": { \"Choice\": \"Tree\" }, \"Second\": { \"Direction\": \"Vertical\", \"Ratio\": 0.6, " +
+            "\"First\": { \"Choice\": \"Inspector\" }, \"Second\": { \"Choice\": \"Assets\" } } } } }");
 
-            var root = Assert.IsType<AreaSplit>(state.Areas.Root);
-            Assert.Equal(SplitDirection.Vertical, root.Direction);
-            AssertLeaf("Tempo", root.First);
-            var split = SidePanelsOf(state);
-            Assert.Equal(SplitDirection.Horizontal, split.Direction);
-            Assert.Equal(0.5, split.Ratio);
-            AssertLeaf("Tree", split.First);
-            AssertLeaf("Inspector", split.Second);
-        }
+        var split = Assert.IsType<AreaSplit>(state.Areas.Root);
+        Assert.Equal(0.25, split.Ratio);
+        AssertLeaf("Tree", split.First);
+        var nested = Assert.IsType<AreaSplit>(split.Second);
+        Assert.Equal(SplitDirection.Vertical, nested.Direction);
+        Assert.Equal(0.6, nested.Ratio);
+        AssertLeaf("Inspector", nested.First);
+        AssertLeaf("Assets", nested.Second);
+    }
 
-        [Fact]
-        public void Load_AFileWithAreas_GivesThatTree()
-        {
-            var state = LoadFrom("{ \"Interface\": { \"Areas\": { \"Direction\": \"Horizontal\", \"Ratio\": 0.25, " +
-                "\"First\": { \"Choice\": \"Tree\" }, \"Second\": { \"Direction\": \"Vertical\", \"Ratio\": 0.6, " +
-                "\"First\": { \"Choice\": \"Inspector\" }, \"Second\": { \"Choice\": \"Assets\" } } } } }");
+    [Fact]
+    public void Load_ASavedSettingsKey_GivesThePanelChoiceSettings()
+    {
+        var state = LoadFrom("{ \"Interface\": { \"Areas\": { \"Choice\": \"Settings\" } } }");
 
-            var split = Assert.IsType<AreaSplit>(state.Areas.Root);
-            Assert.Equal(0.25, split.Ratio);
-            AssertLeaf("Tree", split.First);
-            var nested = Assert.IsType<AreaSplit>(split.Second);
-            Assert.Equal(SplitDirection.Vertical, nested.Direction);
-            Assert.Equal(0.6, nested.Ratio);
-            AssertLeaf("Inspector", nested.First);
-            AssertLeaf("Assets", nested.Second);
-        }
+        var choice = PanelChoice.OfAreaKey(Assert.IsType<AreaLeaf>(state.Areas.Root).Key);
+        Assert.Same(PanelChoice.Settings, choice);
+        Assert.Equal("Project", choice.Name);
+    }
 
-        [Fact]
-        public void Load_ASavedSettingsKey_GivesThePanelChoiceSettings()
-        {
-            var state = LoadFrom("{ \"Interface\": { \"Areas\": { \"Choice\": \"Settings\" } } }");
+    [Fact]
+    public void Load_AnInvalidNode_GivesTheFallbackLeaf()
+    {
+        var state = LoadFrom("{ \"Interface\": { \"Areas\": { \"Direction\": \"Diagonal\", \"Ratio\": 0.5, " +
+            "\"First\": { \"Choice\": \"Assets\" }, \"Second\": { \"Choice\": \"Inspector\" } } } }");
 
-            var choice = PanelChoice.OfAreaKey(Assert.IsType<AreaLeaf>(state.Areas.Root).Key);
-            Assert.Same(PanelChoice.Settings, choice);
-            Assert.Equal("Project", choice.Name);
-        }
+        AssertLeaf("Tree", state.Areas.Root);
+    }
 
-        [Fact]
-        public void Load_AnInvalidNode_GivesTheFallbackLeaf()
-        {
-            var state = LoadFrom("{ \"Interface\": { \"Areas\": { \"Direction\": \"Diagonal\", \"Ratio\": 0.5, " +
-                "\"First\": { \"Choice\": \"Assets\" }, \"Second\": { \"Choice\": \"Inspector\" } } } }");
+    [Fact]
+    public void SplitArea_ThroughTheTree_WritesTheNewShape()
+    {
+        var file = new StudioSettingsFile(temp.PathOf(StudioSettings.FileName));
+        var state = new InterfaceState(file);
+        state.Load();
+        var right = (AreaLeaf)SidePanelsOf(state).Second;
 
-            AssertLeaf("Tree", state.Areas.Root);
-        }
+        state.Areas.SplitArea(right, SplitDirection.Vertical);
+        file.SaveCurrent();
 
-        [Fact]
-        public void SplitArea_ThroughTheTree_WritesTheNewShape()
-        {
-            var file = new StudioSettingsFile(temp.PathOf(StudioSettings.FileName));
-            var state = new InterfaceState(file);
-            state.Load();
-            var right = (AreaLeaf)SidePanelsOf(state).Second;
+        var loaded = new InterfaceState(file);
+        loaded.Load();
+        var nested = Assert.IsType<AreaSplit>(SidePanelsOf(loaded).Second);
+        Assert.Equal(SplitDirection.Vertical, nested.Direction);
+        AssertLeaf("Inspector", nested.First);
+        AssertLeaf("Inspector", nested.Second);
+    }
 
-            state.Areas.SplitArea(right, SplitDirection.Vertical);
-            file.SaveCurrent();
+    [Fact]
+    public void SplitArea_OfTheRoot_WritesTheNewShape()
+    {
+        var file = new StudioSettingsFile(temp.PathOf(StudioSettings.FileName));
+        file.Save(new StudioSettings { Interface = new InterfaceSettings { Areas = new AreaSettings { Choice = "Tabs" } } });
+        var state = new InterfaceState(file);
+        state.Load();
 
-            var loaded = new InterfaceState(file);
-            loaded.Load();
-            var nested = Assert.IsType<AreaSplit>(SidePanelsOf(loaded).Second);
-            Assert.Equal(SplitDirection.Vertical, nested.Direction);
-            AssertLeaf("Inspector", nested.First);
-            AssertLeaf("Inspector", nested.Second);
-        }
+        state.Areas.SplitArea((AreaLeaf)state.Areas.Root, SplitDirection.Horizontal);
 
-        [Fact]
-        public void SplitArea_OfTheRoot_WritesTheNewShape()
-        {
-            var file = new StudioSettingsFile(temp.PathOf(StudioSettings.FileName));
-            file.Save(new StudioSettings { Interface = new InterfaceSettings { Areas = new AreaSettings { Choice = "Tabs" } } });
-            var state = new InterfaceState(file);
-            state.Load();
+        var areas = file.Current.Interface.Areas!;
+        Assert.Equal("Horizontal", areas.Direction);
+        Assert.Equal("Tabs", areas.First!.Choice);
+        Assert.Equal("Tabs", areas.Second!.Choice);
+    }
 
-            state.Areas.SplitArea((AreaLeaf)state.Areas.Root, SplitDirection.Horizontal);
+    [Fact]
+    public void Key_Changed_WritesTheTree()
+    {
+        var file = new StudioSettingsFile(temp.PathOf(StudioSettings.FileName));
+        var state = new InterfaceState(file);
+        state.Load();
+        var split = SidePanelsOf(state);
+        state.Areas.SplitArea((AreaLeaf)split.First, SplitDirection.Vertical);
+        var nested = (AreaSplit)split.First;
 
-            var areas = file.Current.Interface.Areas!;
-            Assert.Equal("Horizontal", areas.Direction);
-            Assert.Equal("Tabs", areas.First!.Choice);
-            Assert.Equal("Tabs", areas.Second!.Choice);
-        }
+        ((AreaLeaf)nested.Second).Key = "Assets";
 
-        [Fact]
-        public void Key_Changed_WritesTheTree()
-        {
-            var file = new StudioSettingsFile(temp.PathOf(StudioSettings.FileName));
-            var state = new InterfaceState(file);
-            state.Load();
-            var split = SidePanelsOf(state);
-            state.Areas.SplitArea((AreaLeaf)split.First, SplitDirection.Vertical);
-            var nested = (AreaSplit)split.First;
+        Assert.Equal("Assets", file.Current.Interface.Areas!.Second!.First!.Second!.Choice);
+    }
 
-            ((AreaLeaf)nested.Second).Key = "Assets";
+    [Fact]
+    public void Ratio_Changed_WritesTheTree()
+    {
+        var file = new StudioSettingsFile(temp.PathOf(StudioSettings.FileName));
+        var state = new InterfaceState(file);
+        state.Load();
 
-            Assert.Equal("Assets", file.Current.Interface.Areas!.Second!.First!.Second!.Choice);
-        }
+        ((AreaSplit)state.Areas.Root).Ratio = 0.7;
 
-        [Fact]
-        public void Ratio_Changed_WritesTheTree()
-        {
-            var file = new StudioSettingsFile(temp.PathOf(StudioSettings.FileName));
-            var state = new InterfaceState(file);
-            state.Load();
+        Assert.Equal(0.7, file.Current.Interface.Areas!.Ratio);
+    }
 
-            ((AreaSplit)state.Areas.Root).Ratio = 0.7;
+    [Fact]
+    public void Ratio_ChangedBeforeLoad_WritesNothingAndAfterLoadWritesTheTree()
+    {
+        var file = new StudioSettingsFile(temp.PathOf(StudioSettings.FileName));
+        var state = new InterfaceState(file);
 
-            Assert.Equal(0.7, file.Current.Interface.Areas!.Ratio);
-        }
+        ((AreaSplit)state.Areas.Root).Ratio = 0.7;
 
-        [Fact]
-        public void Ratio_ChangedBeforeLoad_WritesNothingAndAfterLoadWritesTheTree()
-        {
-            var file = new StudioSettingsFile(temp.PathOf(StudioSettings.FileName));
-            var state = new InterfaceState(file);
+        Assert.Null(file.Current.Interface.Areas);
 
-            ((AreaSplit)state.Areas.Root).Ratio = 0.7;
+        state.Load();
+        ((AreaSplit)state.Areas.Root).Ratio = 0.7;
 
-            Assert.Null(file.Current.Interface.Areas);
+        Assert.Equal(0.7, file.Current.Interface.Areas!.Ratio);
+    }
 
-            state.Load();
-            ((AreaSplit)state.Areas.Root).Ratio = 0.7;
+    [Fact]
+    public void MaximizeArea_ALeaf_DoesNotWrite()
+    {
+        var file = new StudioSettingsFile(temp.PathOf(StudioSettings.FileName));
+        var state = new InterfaceState(file);
+        state.Load();
 
-            Assert.Equal(0.7, file.Current.Interface.Areas!.Ratio);
-        }
+        state.Areas.MaximizeArea((AreaLeaf)((AreaSplit)state.Areas.Root).First);
 
-        [Fact]
-        public void MaximizeArea_ALeaf_DoesNotWrite()
-        {
-            var file = new StudioSettingsFile(temp.PathOf(StudioSettings.FileName));
-            var state = new InterfaceState(file);
-            state.Load();
+        Assert.Null(file.Current.Interface.Areas);
+    }
 
-            state.Areas.MaximizeArea((AreaLeaf)((AreaSplit)state.Areas.Root).First);
+    [Fact]
+    public void Key_OfALeafThatLeftTheTree_DoesNotWrite()
+    {
+        var file = new StudioSettingsFile(temp.PathOf(StudioSettings.FileName));
+        var state = new InterfaceState(file);
+        state.Load();
+        var split = SidePanelsOf(state);
+        var right = (AreaLeaf)split.Second;
+        state.Areas.JoinArea(split, AreaSide.First);
+        file.Current.Interface.Areas = null;
 
-            Assert.Null(file.Current.Interface.Areas);
-        }
+        right.Key = "Assets";
 
-        [Fact]
-        public void Key_OfALeafThatLeftTheTree_DoesNotWrite()
-        {
-            var file = new StudioSettingsFile(temp.PathOf(StudioSettings.FileName));
-            var state = new InterfaceState(file);
-            state.Load();
-            var split = SidePanelsOf(state);
-            var right = (AreaLeaf)split.Second;
-            state.Areas.JoinArea(split, AreaSide.First);
-            file.Current.Interface.Areas = null;
-
-            right.Key = "Assets";
-
-            Assert.Null(file.Current.Interface.Areas);
-        }
+        Assert.Null(file.Current.Interface.Areas);
     }
 }

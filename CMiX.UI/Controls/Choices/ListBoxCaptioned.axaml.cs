@@ -4,14 +4,13 @@
 using Avalonia.Controls;
 using CMiX.UI.Controls.Parts;
 
-namespace CMiX.UI.Controls.Choices
+namespace CMiX.UI.Controls.Choices;
+
+public partial class ListBoxCaptioned : SelectorCaptioned
 {
-    public partial class ListBoxCaptioned : SelectorCaptioned
+    public ListBoxCaptioned()
     {
-        public ListBoxCaptioned()
-        {
-            InitializeComponent();
-            Follow(this.FindControl<ListBox>("innerListBox"));
-        }
+        InitializeComponent();
+        Follow(this.FindControl<ListBox>("innerListBox"));
     }
 }

@@ -3,13 +3,12 @@
 
 using Avalonia.Controls;
 
-namespace CMiX.Studio.Avalonia.Views
+namespace CMiX.Studio.Avalonia.Views;
+
+public partial class CurveModulator : UserControl
 {
-    public partial class CurveModulator : UserControl
+    public CurveModulator()
     {
-        public CurveModulator()
-        {
-            InitializeComponent();
-        }
+        InitializeComponent();
     }
 }

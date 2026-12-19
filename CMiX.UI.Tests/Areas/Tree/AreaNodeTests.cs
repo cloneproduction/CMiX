@@ -4,52 +4,51 @@
 using CMiX.UI.Areas.Tree;
 using Xunit;
 
-namespace CMiX.UI.Tests.Areas.Tree
+namespace CMiX.UI.Tests.Areas.Tree;
+
+public class AreaNodeTests
 {
-    public class AreaNodeTests
+    private static AreaSplit NewSplit() => new AreaSplit(SplitDirection.Horizontal, 0.5, new AreaLeaf("a"), new AreaLeaf("b"));
+
+    [Fact]
+    public void Match_ASplitWithResult_CallsTheSplitFunction()
     {
-        private static AreaSplit NewSplit() => new AreaSplit(SplitDirection.Horizontal, 0.5, new AreaLeaf("a"), new AreaLeaf("b"));
+        var split = NewSplit();
 
-        [Fact]
-        public void Match_ASplitWithResult_CallsTheSplitFunction()
-        {
-            var split = NewSplit();
+        var result = split.Match(s => s == split ? "split" : "other", l => "leaf");
 
-            var result = split.Match(s => s == split ? "split" : "other", l => "leaf");
+        Assert.Equal("split", result);
+    }
 
-            Assert.Equal("split", result);
-        }
+    [Fact]
+    public void Match_ALeafWithResult_CallsTheLeafFunction()
+    {
+        var leaf = new AreaLeaf("a");
 
-        [Fact]
-        public void Match_ALeafWithResult_CallsTheLeafFunction()
-        {
-            var leaf = new AreaLeaf("a");
+        var result = leaf.Match(s => "split", l => l == leaf ? "leaf" : "other");
 
-            var result = leaf.Match(s => "split", l => l == leaf ? "leaf" : "other");
+        Assert.Equal("leaf", result);
+    }
 
-            Assert.Equal("leaf", result);
-        }
+    [Fact]
+    public void Match_ASplitWithActions_CallsTheSplitAction()
+    {
+        var split = NewSplit();
+        AreaNode? called = null;
 
-        [Fact]
-        public void Match_ASplitWithActions_CallsTheSplitAction()
-        {
-            var split = NewSplit();
-            AreaNode? called = null;
+        split.Match(s => called = s, l => called = null);
 
-            split.Match(s => called = s, l => called = null);
+        Assert.Same(split, called);
+    }
 
-            Assert.Same(split, called);
-        }
+    [Fact]
+    public void Match_ALeafWithActions_CallsTheLeafAction()
+    {
+        var leaf = new AreaLeaf("a");
+        AreaNode? called = null;
 
-        [Fact]
-        public void Match_ALeafWithActions_CallsTheLeafAction()
-        {
-            var leaf = new AreaLeaf("a");
-            AreaNode? called = null;
+        leaf.Match(s => called = null, l => called = l);
 
-            leaf.Match(s => called = null, l => called = l);
-
-            Assert.Same(leaf, called);
-        }
+        Assert.Same(leaf, called);
     }
 }

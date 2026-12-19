@@ -14,127 +14,126 @@ using CommunityToolkit.Mvvm.Input;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 
-namespace CMiX.Studio.Avalonia.Tests
+namespace CMiX.Studio.Avalonia.Tests;
+
+// A combo shows a Reset menu only when it has a reset command, and the menu restores the default.
+public class ComboResetTests : IDisposable
 {
-    // A combo shows a Reset menu only when it has a reset command, and the menu restores the default.
-    public class ComboResetTests : IDisposable
+    private readonly TestWindows windows = new();
+
+    public void Dispose() => windows.Dispose();
+
+    private Window Host(Control content)
     {
-        private readonly TestWindows windows = new();
+        var window = windows.Add(new Window { Content = content, Width = 400, Height = 300 });
+        window.Show();
+        Dispatcher.UIThread.RunJobs();
+        return window;
+    }
 
-        public void Dispose() => windows.Dispose();
+    private static ComboBoxCaptioned NewCombo() =>
+        new() { Width = 200, Height = 30, ItemsSource = new[] { "A", "B" }, SelectedItem = "A" };
 
-        private Window Host(Control content)
-        {
-            var window = windows.Add(new Window { Content = content, Width = 400, Height = 300 });
-            window.Show();
-            Dispatcher.UIThread.RunJobs();
-            return window;
-        }
+    [AvaloniaFact]
+    public void Combo_WithoutResetCommand_HasNoMenu()
+    {
+        var combo = NewCombo();
+        Host(combo);
 
-        private static ComboBoxCaptioned NewCombo() =>
-            new() { Width = 200, Height = 30, ItemsSource = new[] { "A", "B" }, SelectedItem = "A" };
+        Assert.False(ContextMenuOpener.HasMenu(combo));
+    }
 
-        [AvaloniaFact]
-        public void Combo_WithoutResetCommand_HasNoMenu()
-        {
-            var combo = NewCombo();
-            Host(combo);
+    private static void ClickReset(Control editor) =>
+        MenuEntries.Click(ContextMenuRequest.Open(editor)!.Items.OfType<MenuItem>().Single(i => Equals(i.Header, "Reset")));
 
-            Assert.False(ContextMenuOpener.HasMenu(combo));
-        }
+    [AvaloniaFact]
+    public void Combo_WithResetCommand_HasAResetMenuThatRunsIt()
+    {
+        var ran = false;
+        var combo = NewCombo();
+        combo.ResetCommand = new RelayCommand(() => ran = true);
+        Host(combo);
 
-        private static void ClickReset(Control editor) =>
-            MenuEntries.Click(ContextMenuRequest.Open(editor)!.Items.OfType<MenuItem>().Single(i => Equals(i.Header, "Reset")));
+        ClickReset(combo);
 
-        [AvaloniaFact]
-        public void Combo_WithResetCommand_HasAResetMenuThatRunsIt()
-        {
-            var ran = false;
-            var combo = NewCombo();
-            combo.ResetCommand = new RelayCommand(() => ran = true);
-            Host(combo);
+        Assert.True(ran);
+    }
 
-            ClickReset(combo);
+    [AvaloniaFact]
+    public void Combo_LosesTheMenu_WhenTheCommandIsRemoved()
+    {
+        var combo = NewCombo();
+        combo.ResetCommand = new RelayCommand(() => { });
+        Host(combo);
+        Assert.True(ContextMenuOpener.HasMenu(combo));
 
-            Assert.True(ran);
-        }
+        combo.ResetCommand = null;
 
-        [AvaloniaFact]
-        public void Combo_LosesTheMenu_WhenTheCommandIsRemoved()
-        {
-            var combo = NewCombo();
-            combo.ResetCommand = new RelayCommand(() => { });
-            Host(combo);
-            Assert.True(ContextMenuOpener.HasMenu(combo));
+        Assert.False(ContextMenuOpener.HasMenu(combo));
+    }
 
-            combo.ResetCommand = null;
+    [AvaloniaFact]
+    public void Combo_ContextRequestOnTheCombo_OpensTheResetMenu()
+    {
+        var combo = NewCombo();
+        combo.ResetCommand = new RelayCommand(() => { });
+        Host(combo);
 
-            Assert.False(ContextMenuOpener.HasMenu(combo));
-        }
+        var inner = combo.GetVisualDescendants().OfType<ComboBox>().Single();
+        inner.RaiseEvent(new global::Avalonia.Controls.ContextRequestedEventArgs { Source = inner });
+        Dispatcher.UIThread.RunJobs();
 
-        [AvaloniaFact]
-        public void Combo_ContextRequestOnTheCombo_OpensTheResetMenu()
-        {
-            var combo = NewCombo();
-            combo.ResetCommand = new RelayCommand(() => { });
-            Host(combo);
+        Assert.True(combo.ContextMenu!.IsOpen);
+    }
 
-            var inner = combo.GetVisualDescendants().OfType<ComboBox>().Single();
-            inner.RaiseEvent(new global::Avalonia.Controls.ContextRequestedEventArgs { Source = inner });
-            Dispatcher.UIThread.RunJobs();
+    [AvaloniaFact]
+    public void Combo_ContextRequestInsideTheDropDown_OpensNoMenu()
+    {
+        var combo = NewCombo();
+        combo.ResetCommand = new RelayCommand(() => { });
+        Host(combo);
+        var inner = combo.GetVisualDescendants().OfType<ComboBox>().Single();
+        inner.IsDropDownOpen = true;
+        Dispatcher.UIThread.RunJobs();
+        var popup = inner.GetVisualDescendants().OfType<global::Avalonia.Controls.Primitives.Popup>().First();
+        var item = popup.Child!.GetVisualDescendants().OfType<ComboBoxItem>().First();
 
-            Assert.True(combo.ContextMenu!.IsOpen);
-        }
+        item.RaiseEvent(new global::Avalonia.Controls.ContextRequestedEventArgs { Source = item });
+        Dispatcher.UIThread.RunJobs();
 
-        [AvaloniaFact]
-        public void Combo_ContextRequestInsideTheDropDown_OpensNoMenu()
-        {
-            var combo = NewCombo();
-            combo.ResetCommand = new RelayCommand(() => { });
-            Host(combo);
-            var inner = combo.GetVisualDescendants().OfType<ComboBox>().Single();
-            inner.IsDropDownOpen = true;
-            Dispatcher.UIThread.RunJobs();
-            var popup = inner.GetVisualDescendants().OfType<global::Avalonia.Controls.Primitives.Popup>().First();
-            var item = popup.Child!.GetVisualDescendants().OfType<ComboBoxItem>().First();
+        Assert.Null(combo.ContextMenu);
+    }
 
-            item.RaiseEvent(new global::Avalonia.Controls.ContextRequestedEventArgs { Source = item });
-            Dispatcher.UIThread.RunJobs();
+    [AvaloniaFact]
+    public void Combo_AfterARightClick_TheNextLeftClickKeepsTheDropDownOpen()
+    {
+        var combo = NewCombo();
+        combo.ResetCommand = new RelayCommand(() => { });
+        var window = Host(combo);
+        var inner = combo.GetVisualDescendants().OfType<ComboBox>().Single();
+        var toggle = inner.GetVisualDescendants().OfType<ToggleButton>().Single();
 
-            Assert.Null(combo.ContextMenu);
-        }
+        PointerInput.Click(window, toggle, MouseButton.Right);
+        Assert.True(combo.ContextMenu!.IsOpen);
+        Assert.False(inner.IsDropDownOpen);
+        combo.ContextMenu.Close();
+        PointerInput.Click(window, toggle, MouseButton.Left);
 
-        [AvaloniaFact]
-        public void Combo_AfterARightClick_TheNextLeftClickKeepsTheDropDownOpen()
-        {
-            var combo = NewCombo();
-            combo.ResetCommand = new RelayCommand(() => { });
-            var window = Host(combo);
-            var inner = combo.GetVisualDescendants().OfType<ComboBox>().Single();
-            var toggle = inner.GetVisualDescendants().OfType<ToggleButton>().Single();
+        Assert.True(inner.IsDropDownOpen);
+    }
 
-            PointerInput.Click(window, toggle, MouseButton.Right);
-            Assert.True(combo.ContextMenu!.IsOpen);
-            Assert.False(inner.IsDropDownOpen);
-            combo.ContextMenu.Close();
-            PointerInput.Click(window, toggle, MouseButton.Left);
+    [AvaloniaFact]
+    public void Reset_TheSetAlphaAlphaBlendCombo_RestoresTheModelDefault()
+    {
+        var filter = (SetAlpha)TestServiceProviderFactory.Create().GetRequiredService<ControlFactory>().Create(typeof(SetAlpha));
+        var view = new CMiX.Studio.Avalonia.Views.SetAlpha { DataContext = filter };
+        Host(view);
+        var original = filter.AlphaBlend.Value;
+        filter.AlphaBlend.Value = Enum.GetValues<CMiX.Shaders.AlphaBlend>().First(v => v != original);
 
-            Assert.True(inner.IsDropDownOpen);
-        }
+        var combo = view.GetVisualDescendants().OfType<ComboBoxCaptioned>().Single(c => c.Caption == "Alpha Blend");
+        ClickReset(combo);
 
-        [AvaloniaFact]
-        public void Reset_TheSetAlphaAlphaBlendCombo_RestoresTheModelDefault()
-        {
-            var filter = (SetAlpha)TestServiceProviderFactory.Create().GetRequiredService<ControlFactory>().Create(typeof(SetAlpha));
-            var view = new CMiX.Studio.Avalonia.Views.SetAlpha { DataContext = filter };
-            Host(view);
-            var original = filter.AlphaBlend.Value;
-            filter.AlphaBlend.Value = Enum.GetValues<CMiX.Shaders.AlphaBlend>().First(v => v != original);
-
-            var combo = view.GetVisualDescendants().OfType<ComboBoxCaptioned>().Single(c => c.Caption == "Alpha Blend");
-            ClickReset(combo);
-
-            Assert.Equal(original, filter.AlphaBlend.Value);
-        }
+        Assert.Equal(original, filter.AlphaBlend.Value);
     }
 }

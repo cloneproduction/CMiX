@@ -6,24 +6,23 @@ using CMiX.Core.Modulation;
 using CMiX.Core.Presets;
 using static CMiX.Core.Modulation.ModulatableValueModel<float>;
 
-namespace CMiX.Core.Texturing.Filters
-{
-    // The factory presets of Keying.
-    public static class KeyingPresets
-    {
-        public static IReadOnlyList<Preset> All() =>
-        [
-            Preset.Named("Chroma", new KeyingModel()),
-            Preset.Named("Chroma Blue", new KeyingModel
-            {
-                KeyColor = ColorOf("#FF6F97DB"),
-            }),
-            Preset.Named("Keep Color", new KeyingModel
-            {
-                KeyColor = ColorOf("#FF00FF00"), High = Of(0.2f), Softness = Of(0.05f), Invert = Of(1f),
-            }),
-        ];
+namespace CMiX.Core.Texturing.Filters;
 
-        private static GenericValueModel<string> ColorOf(string value) => new(value);
-    }
+// The factory presets of Keying.
+public static class KeyingPresets
+{
+    public static IReadOnlyList<Preset> All() =>
+    [
+        Preset.Named("Chroma", new KeyingModel()),
+        Preset.Named("Chroma Blue", new KeyingModel
+        {
+            KeyColor = ColorOf("#FF6F97DB"),
+        }),
+        Preset.Named("Keep Color", new KeyingModel
+        {
+            KeyColor = ColorOf("#FF00FF00"), High = Of(0.2f), Softness = Of(0.05f), Invert = Of(1f),
+        }),
+    ];
+
+    private static GenericValueModel<string> ColorOf(string value) => new(value);
 }

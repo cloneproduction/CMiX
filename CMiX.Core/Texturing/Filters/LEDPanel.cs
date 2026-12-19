@@ -4,25 +4,24 @@
 using CMiX.Core.Factories;
 using CMiX.Core.Modulation;
 
-namespace CMiX.Core.Texturing.Filters
+namespace CMiX.Core.Texturing.Filters;
+
+[FilterCategory(FilterCategory.Stylize)]
+public class LEDPanel : TextureFilterBase
 {
-    [FilterCategory(FilterCategory.Stylize)]
-    public class LEDPanel : TextureFilterBase
+    public LEDPanel(PartFactory parts) : base(parts)
     {
-        public LEDPanel(PartFactory parts) : base(parts)
-        {
-            Size = parts.Modulatable<float>().Labeled(nameof(Size));
-            Stagger = parts.Modulatable<float>().Labeled(nameof(Stagger));
-            MaskBorder = parts.Modulatable<float>().Labeled(nameof(MaskBorder));
-            MaskIntensity = parts.Modulatable<float>().Labeled(nameof(MaskIntensity));
+        Size = parts.Modulatable<float>().Labeled(nameof(Size));
+        Stagger = parts.Modulatable<float>().Labeled(nameof(Stagger));
+        MaskBorder = parts.Modulatable<float>().Labeled(nameof(MaskBorder));
+        MaskIntensity = parts.Modulatable<float>().Labeled(nameof(MaskIntensity));
 
-            // The order of the shader pins.
-            Bindables = [Size, Stagger, MaskBorder, MaskIntensity];
-        }
-
-        public ModulatableValue<float> Size { get; }
-        public ModulatableValue<float> Stagger { get; }
-        public ModulatableValue<float> MaskBorder { get; }
-        public ModulatableValue<float> MaskIntensity { get; }
+        // The order of the shader pins.
+        Bindables = [Size, Stagger, MaskBorder, MaskIntensity];
     }
+
+    public ModulatableValue<float> Size { get; }
+    public ModulatableValue<float> Stagger { get; }
+    public ModulatableValue<float> MaskBorder { get; }
+    public ModulatableValue<float> MaskIntensity { get; }
 }

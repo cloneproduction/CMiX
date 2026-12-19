@@ -8,12 +8,11 @@ using CMiX.Core.Prefabs.Managers;
 using CMiX.Core.Transformation;
 using CMiX.Shaders;
 
-namespace CMiX.Core.Texturing.Filters
+namespace CMiX.Core.Texturing.Filters;
+
+public record MuffyModel : TextureFilterModel
 {
-    public record MuffyModel : TextureFilterModel
-    {
-        public ModulatableValueModel<float> Amount { get; set; } = ModulatableValueModel<float>.Of(0.252f);
-        public ModulatableVector2Model Frequency { get; set; } = ModulatableVector2Model.Of(2.0f, 3.0f);
-        public ModulatableVector2Model Phase { get; set; } = ModulatableVector2Model.Of(0.0f, 0.0f);
-    }
+    public ModulatableValueModel<float> Amount { get; set; } = ModulatableValueModel<float>.Of(0.252f);
+    public ModulatableVector2Model Frequency { get; set; } = ModulatableVector2Model.Of(2.0f, 3.0f);
+    public ModulatableVector2Model Phase { get; set; } = ModulatableVector2Model.Of(0.0f, 0.0f);
 }

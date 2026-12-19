@@ -3,13 +3,12 @@
 
 using CMiX.Studio.Avalonia.Views.Texturing;
 
-namespace CMiX.Studio.Avalonia.Views
+namespace CMiX.Studio.Avalonia.Views;
+
+public partial class ColorMatrix : PanelFilter
 {
-    public partial class ColorMatrix : PanelFilter
+    public ColorMatrix()
     {
-        public ColorMatrix()
-        {
-            InitializeComponent();
-        }
+        InitializeComponent();
     }
 }

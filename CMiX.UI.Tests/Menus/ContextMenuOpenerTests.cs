@@ -12,168 +12,167 @@ using CMiX.UI.Menus;
 using CMiX.UI.Tests.Support;
 using Xunit;
 
-namespace CMiX.UI.Tests.Menus
+namespace CMiX.UI.Tests.Menus;
+
+// ContextMenuOpener builds a new menu at each context request and opens it under the cursor.
+public class ContextMenuOpenerTests
 {
-    // ContextMenuOpener builds a new menu at each context request and opens it under the cursor.
-    public class ContextMenuOpenerTests
+    private sealed class Builds
     {
-        private sealed class Builds
+        private readonly Control owner;
+
+        public Builds(Control owner)
         {
-            private readonly Control owner;
-
-            public Builds(Control owner)
-            {
-                this.owner = owner;
-            }
-
-            public List<ContextMenu> Menus { get; } = [];
-
-            public Dictionary<ContextMenu, int> Opened { get; } = [];
-
-            public ContextMenu Build()
-            {
-                var builder = new ContextMenuTitled(owner, "test", () => "Owner");
-                builder.Add(new MenuAction("test.one", "One", "Copy", () => { }));
-                var menu = builder.Build();
-                Opened[menu] = 0;
-                menu.Opened += (_, _) => Opened[menu]++;
-                Menus.Add(menu);
-                return menu;
-            }
+            this.owner = owner;
         }
 
-        private static Builds AttachTo(Control owner)
+        public List<ContextMenu> Menus { get; } = [];
+
+        public Dictionary<ContextMenu, int> Opened { get; } = [];
+
+        public ContextMenu Build()
         {
-            var builds = new Builds(owner);
-            ContextMenuOpener.Attach(owner, builds.Build);
-            return builds;
+            var builder = new ContextMenuTitled(owner, "test", () => "Owner");
+            builder.Add(new MenuAction("test.one", "One", "Copy", () => { }));
+            var menu = builder.Build();
+            Opened[menu] = 0;
+            menu.Opened += (_, _) => Opened[menu]++;
+            Menus.Add(menu);
+            return menu;
         }
+    }
 
-        private static string[] Headers(ContextMenu menu) =>
-            menu.ItemsSource!.OfType<MenuItem>().Select(entry => entry.Header?.ToString() ?? string.Empty).ToArray();
+    private static Builds AttachTo(Control owner)
+    {
+        var builds = new Builds(owner);
+        ContextMenuOpener.Attach(owner, builds.Build);
+        return builds;
+    }
 
-        [AvaloniaFact]
-        public void Open_TwoRequests_BuildTwoMenusAndKeepOnlyTheSecondOpen()
-        {
-            var owner = new Border();
-            TestWindow.Show(owner);
-            var builds = AttachTo(owner);
+    private static string[] Headers(ContextMenu menu) =>
+        menu.ItemsSource!.OfType<MenuItem>().Select(entry => entry.Header?.ToString() ?? string.Empty).ToArray();
 
-            ContextMenuRequest.Open(owner);
-            var second = ContextMenuRequest.Open(owner);
+    [AvaloniaFact]
+    public void Open_TwoRequests_BuildTwoMenusAndKeepOnlyTheSecondOpen()
+    {
+        var owner = new Border();
+        TestWindow.Show(owner);
+        var builds = AttachTo(owner);
 
-            Assert.Equal(2, builds.Menus.Count);
-            Assert.False(builds.Menus[0].IsOpen);
-            Assert.True(builds.Menus[1].IsOpen);
-            Assert.Same(builds.Menus[1], second);
-            Assert.Equal(1, builds.Opened[builds.Menus[0]]);
-            Assert.Equal(1, builds.Opened[builds.Menus[1]]);
-        }
+        ContextMenuRequest.Open(owner);
+        var second = ContextMenuRequest.Open(owner);
 
-        [AvaloniaFact]
-        public void Open_OnAnEditorInACard_OpensOnlyTheMenuOfTheEditor()
-        {
-            var editor = new Border();
-            var card = new Card { Content = editor };
-            TestWindow.Show(card);
-            var editorBuilds = AttachTo(editor);
-            var cardBuilds = AttachTo(card);
+        Assert.Equal(2, builds.Menus.Count);
+        Assert.False(builds.Menus[0].IsOpen);
+        Assert.True(builds.Menus[1].IsOpen);
+        Assert.Same(builds.Menus[1], second);
+        Assert.Equal(1, builds.Opened[builds.Menus[0]]);
+        Assert.Equal(1, builds.Opened[builds.Menus[1]]);
+    }
 
-            ContextMenuRequest.Open(editor);
+    [AvaloniaFact]
+    public void Open_OnAnEditorInACard_OpensOnlyTheMenuOfTheEditor()
+    {
+        var editor = new Border();
+        var card = new Card { Content = editor };
+        TestWindow.Show(card);
+        var editorBuilds = AttachTo(editor);
+        var cardBuilds = AttachTo(card);
 
-            Assert.Single(editorBuilds.Menus);
-            Assert.True(editorBuilds.Menus[0].IsOpen);
-            Assert.Empty(cardBuilds.Menus);
-        }
+        ContextMenuRequest.Open(editor);
 
-        [AvaloniaFact]
-        public void Open_RequestHandledOnTheTunnel_OpensNoMenu()
-        {
-            var owner = new Border();
-            TestWindow.Show(owner);
-            var builds = AttachTo(owner);
-            owner.AddHandler(Control.ContextRequestedEvent, (_, e) => e.Handled = true, RoutingStrategies.Tunnel);
+        Assert.Single(editorBuilds.Menus);
+        Assert.True(editorBuilds.Menus[0].IsOpen);
+        Assert.Empty(cardBuilds.Menus);
+    }
 
-            ContextMenuRequest.Open(owner);
+    [AvaloniaFact]
+    public void Open_RequestHandledOnTheTunnel_OpensNoMenu()
+    {
+        var owner = new Border();
+        TestWindow.Show(owner);
+        var builds = AttachTo(owner);
+        owner.AddHandler(Control.ContextRequestedEvent, (_, e) => e.Handled = true, RoutingStrategies.Tunnel);
 
-            Assert.Empty(builds.Menus);
-            Assert.Null(owner.ContextMenu);
-        }
+        ContextMenuRequest.Open(owner);
 
-        [AvaloniaFact]
-        public void Open_ParentAddsEntries_ShowsTheEntriesInTheNewMenu()
-        {
-            var owner = new Border();
-            var parent = new StackPanel { Children = { owner } };
-            TestWindow.Show(parent);
-            AttachTo(owner);
-            parent.AddHandler(ContextMenuTitled.EntriesRequestedEvent, (_, e) => e.Add(new MenuItem { Header = "Extra" }));
+        Assert.Empty(builds.Menus);
+        Assert.Null(owner.ContextMenu);
+    }
 
-            ContextMenuRequest.Open(owner);
-            var menu = ContextMenuRequest.Open(owner);
+    [AvaloniaFact]
+    public void Open_ParentAddsEntries_ShowsTheEntriesInTheNewMenu()
+    {
+        var owner = new Border();
+        var parent = new StackPanel { Children = { owner } };
+        TestWindow.Show(parent);
+        AttachTo(owner);
+        parent.AddHandler(ContextMenuTitled.EntriesRequestedEvent, (_, e) => e.Add(new MenuItem { Header = "Extra" }));
 
-            Assert.Equal(new[] { "One", "Extra" }, Headers(menu!));
-        }
+        ContextMenuRequest.Open(owner);
+        var menu = ContextMenuRequest.Open(owner);
 
-        [AvaloniaFact]
-        public void Open_RightPressAndReleaseOnAListBoxItem_OpensOneMenu()
-        {
-            var list = new ListBox { ItemsSource = new[] { "First", "Second" } };
-            var window = TestWindow.Show(list);
-            var item = (Control)list.ContainerFromIndex(0)!;
-            var builds = AttachTo(item);
-            TestWindow.Render();
-            var at = PointerInput.CenterOf(window, item);
+        Assert.Equal(new[] { "One", "Extra" }, Headers(menu!));
+    }
 
-            window.MouseMove(at);
-            window.MouseDown(at, MouseButton.Right);
-            window.MouseUp(at, MouseButton.Right);
-            Dispatcher.UIThread.RunJobs();
+    [AvaloniaFact]
+    public void Open_RightPressAndReleaseOnAListBoxItem_OpensOneMenu()
+    {
+        var list = new ListBox { ItemsSource = new[] { "First", "Second" } };
+        var window = TestWindow.Show(list);
+        var item = (Control)list.ContainerFromIndex(0)!;
+        var builds = AttachTo(item);
+        TestWindow.Render();
+        var at = PointerInput.CenterOf(window, item);
 
-            Assert.Single(builds.Menus);
-            Assert.True(builds.Menus[0].IsOpen);
-        }
+        window.MouseMove(at);
+        window.MouseDown(at, MouseButton.Right);
+        window.MouseUp(at, MouseButton.Right);
+        Dispatcher.UIThread.RunJobs();
 
-        [AvaloniaFact]
-        public void Open_BuildGivesNull_LeavesTheRequestUnhandled()
-        {
-            var owner = new Border();
-            TestWindow.Show(owner);
-            ContextMenuOpener.Attach(owner, () => null);
-            var request = new ContextRequestedEventArgs { Source = owner };
+        Assert.Single(builds.Menus);
+        Assert.True(builds.Menus[0].IsOpen);
+    }
 
-            owner.RaiseEvent(request);
-            Dispatcher.UIThread.RunJobs();
+    [AvaloniaFact]
+    public void Open_BuildGivesNull_LeavesTheRequestUnhandled()
+    {
+        var owner = new Border();
+        TestWindow.Show(owner);
+        ContextMenuOpener.Attach(owner, () => null);
+        var request = new ContextRequestedEventArgs { Source = owner };
 
-            Assert.False(request.Handled);
-            Assert.Null(owner.ContextMenu);
-        }
+        owner.RaiseEvent(request);
+        Dispatcher.UIThread.RunJobs();
 
-        [AvaloniaFact]
-        public void HasMenu_AfterDetach_IsFalse()
-        {
-            var owner = new Border();
-            AttachTo(owner);
-            Assert.True(ContextMenuOpener.HasMenu(owner));
+        Assert.False(request.Handled);
+        Assert.Null(owner.ContextMenu);
+    }
 
-            ContextMenuOpener.Detach(owner);
+    [AvaloniaFact]
+    public void HasMenu_AfterDetach_IsFalse()
+    {
+        var owner = new Border();
+        AttachTo(owner);
+        Assert.True(ContextMenuOpener.HasMenu(owner));
 
-            Assert.False(ContextMenuOpener.HasMenu(owner));
-        }
+        ContextMenuOpener.Detach(owner);
 
-        [AvaloniaFact]
-        public void Detach_WithAnOpenMenu_ClosesAndClearsTheMenu()
-        {
-            var owner = new Border();
-            TestWindow.Show(owner);
-            AttachTo(owner);
-            var menu = ContextMenuRequest.Open(owner);
-            Assert.True(menu!.IsOpen);
+        Assert.False(ContextMenuOpener.HasMenu(owner));
+    }
 
-            ContextMenuOpener.Detach(owner);
+    [AvaloniaFact]
+    public void Detach_WithAnOpenMenu_ClosesAndClearsTheMenu()
+    {
+        var owner = new Border();
+        TestWindow.Show(owner);
+        AttachTo(owner);
+        var menu = ContextMenuRequest.Open(owner);
+        Assert.True(menu!.IsOpen);
 
-            Assert.False(menu.IsOpen);
-            Assert.Null(owner.ContextMenu);
-        }
+        ContextMenuOpener.Detach(owner);
+
+        Assert.False(menu.IsOpen);
+        Assert.Null(owner.ContextMenu);
     }
 }

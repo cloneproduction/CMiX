@@ -8,13 +8,12 @@ using CMiX.Core.Prefabs.Managers;
 using CMiX.Core.Transformation;
 using CMiX.Shaders;
 
-namespace CMiX.Core.Texturing.Filters
+namespace CMiX.Core.Texturing.Filters;
+
+public record ColorMatrixModel : TextureFilterModel
 {
-    public record ColorMatrixModel : TextureFilterModel
-    {
-        public GenericValueModel<ColorSpace> Space { get; set; } = new(ColorSpace.RGB);
-        public ModulatableVector4Model Translate { get; set; } = ModulatableVector4Model.Of(0.0f, 0.0f, 0.0f, 0.0f);
-        public ModulatableVector3Model Rotation { get; set; } = ModulatableVector3Model.Of(0.0f, 0.0f, 0.0f);
-        public ModulatableVector4Model Scale { get; set; } = ModulatableVector4Model.Of(1.0f, 1.0f, 1.0f, 1.0f);
-    }
+    public GenericValueModel<ColorSpace> Space { get; set; } = new(ColorSpace.RGB);
+    public ModulatableVector4Model Translate { get; set; } = ModulatableVector4Model.Of(0.0f, 0.0f, 0.0f, 0.0f);
+    public ModulatableVector3Model Rotation { get; set; } = ModulatableVector3Model.Of(0.0f, 0.0f, 0.0f);
+    public ModulatableVector4Model Scale { get; set; } = ModulatableVector4Model.Of(1.0f, 1.0f, 1.0f, 1.0f);
 }

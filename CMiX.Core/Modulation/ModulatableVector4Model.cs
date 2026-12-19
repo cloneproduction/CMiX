@@ -1,21 +1,20 @@
 // SPDX-FileCopyrightText: 2017-2026 CloneProduction Shanghai Company Limited and CMiX contributors
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
-namespace CMiX.Core.Modulation
-{
-    public record ModulatableVector4Model : IControlModel
-    {
-        public ModulatableValueModel<float> X { get; init; } = ModulatableValueModel<float>.Of(0f);
-        public ModulatableValueModel<float> Y { get; init; } = ModulatableValueModel<float>.Of(0f);
-        public ModulatableValueModel<float> Z { get; init; } = ModulatableValueModel<float>.Of(0f);
-        public ModulatableValueModel<float> W { get; init; } = ModulatableValueModel<float>.Of(0f);
+namespace CMiX.Core.Modulation;
 
-        public static ModulatableVector4Model Of(float x, float y, float z, float w) => new()
-        {
-            X = ModulatableValueModel<float>.Of(x),
-            Y = ModulatableValueModel<float>.Of(y),
-            Z = ModulatableValueModel<float>.Of(z),
-            W = ModulatableValueModel<float>.Of(w)
-        };
-    }
+public record ModulatableVector4Model : IControlModel
+{
+    public ModulatableValueModel<float> X { get; init; } = ModulatableValueModel<float>.Of(0f);
+    public ModulatableValueModel<float> Y { get; init; } = ModulatableValueModel<float>.Of(0f);
+    public ModulatableValueModel<float> Z { get; init; } = ModulatableValueModel<float>.Of(0f);
+    public ModulatableValueModel<float> W { get; init; } = ModulatableValueModel<float>.Of(0f);
+
+    public static ModulatableVector4Model Of(float x, float y, float z, float w) => new()
+    {
+        X = ModulatableValueModel<float>.Of(x),
+        Y = ModulatableValueModel<float>.Of(y),
+        Z = ModulatableValueModel<float>.Of(z),
+        W = ModulatableValueModel<float>.Of(w)
+    };
 }

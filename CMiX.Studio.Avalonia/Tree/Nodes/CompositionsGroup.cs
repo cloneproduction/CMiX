@@ -9,21 +9,20 @@ using CMiX.Core.Prefabs.Managers;
 using CMiX.Studio.Avalonia.Tree.Add;
 using CMiX.Studio.Avalonia.Tree.Kinds;
 
-namespace CMiX.Studio.Avalonia.Tree.Nodes
+namespace CMiX.Studio.Avalonia.Tree.Nodes;
+
+public sealed class CompositionsGroup : StructureGroup
 {
-    public sealed class CompositionsGroup : StructureGroup
-    {
-        public const string Title = "Compositions";
-        private static readonly Type[] addable = [typeof(Composition)];
+    public const string Title = "Compositions";
+    private static readonly Type[] addable = [typeof(Composition)];
 
-        public CompositionsGroup(Project project, PrefabManager manager) : base(project, manager) { }
+    public CompositionsGroup(Project project, PrefabManager manager) : base(project, manager) { }
 
-        public override string Header => Title;
-        public override string IconKey => TreeIcons.CompositionKey;
-        public override string AddCaption => "Add Composition";
-        public override TreeCategory Category => TreeCategory.Composable;
-        public override IReadOnlyList<Type> AddableTypes => addable;
+    public override string Header => Title;
+    public override string IconKey => TreeIcons.CompositionKey;
+    public override string AddCaption => "Add Composition";
+    public override TreeCategory Category => TreeCategory.Composable;
+    public override IReadOnlyList<Type> AddableTypes => addable;
 
-        public override IEnumerable<TreeAdd> Adds() => [];
-    }
+    public override IEnumerable<TreeAdd> Adds() => [];
 }

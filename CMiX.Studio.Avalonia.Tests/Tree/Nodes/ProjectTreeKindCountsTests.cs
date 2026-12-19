@@ -12,133 +12,132 @@ using Composition = CMiX.Core.Compositing.Composition;
 using Layer = CMiX.Core.Compositing.Layer;
 using Project = CMiX.Core.Compositing.Project;
 
-namespace CMiX.Studio.Avalonia.Tests.Tree.Nodes
+namespace CMiX.Studio.Avalonia.Tests.Tree.Nodes;
+
+// An entry knows what it holds, by kind, so a collapsed entry can tell the user.
+public class ProjectTreeKindCountsTests
 {
-    // An entry knows what it holds, by kind, so a collapsed entry can tell the user.
-    public class ProjectTreeKindCountsTests
+    // A composition with two layers. The first layer has two entities, one filter and three modifiers.
+    private static Scene CreateScene() => TreeFixtures.CreateScene([2], scene => AddKinds(scene.Layer));
+
+    [Fact]
+    public void KindCounts_ALayer_CountsItsItemsByKindInTheOrderOfItsEntries()
     {
-        // A composition with two layers. The first layer has two entities, one filter and three modifiers.
-        private static Scene CreateScene() => TreeFixtures.CreateScene([2], scene => AddKinds(scene.Layer));
+        var scene = CreateScene();
 
-        [Fact]
-        public void KindCounts_ALayer_CountsItsItemsByKindInTheOrderOfItsEntries()
-        {
-            var scene = CreateScene();
+        Assert.Equal(
+            [new KindCount(TreeCategory.Entity, 2), new KindCount(TreeCategory.Filter, 1), new KindCount(TreeCategory.Modifier, 3)],
+            scene.LayerNode.Badges.KindCounts);
+        Assert.True(scene.LayerNode.Badges.HasKindCounts);
+    }
 
-            Assert.Equal(
-                [new KindCount(TreeCategory.Entity, 2), new KindCount(TreeCategory.Filter, 1), new KindCount(TreeCategory.Modifier, 3)],
-                scene.LayerNode.Badges.KindCounts);
-            Assert.True(scene.LayerNode.Badges.HasKindCounts);
-        }
+    [Fact]
+    public void KindCounts_AComposition_CountsItsLayersAsComposables()
+    {
+        var scene = CreateScene();
 
-        [Fact]
-        public void KindCounts_AComposition_CountsItsLayersAsComposables()
-        {
-            var scene = CreateScene();
+        Assert.Equal([new KindCount(TreeCategory.Composable, 2)], scene.CompositionNode.Badges.KindCounts);
+    }
 
-            Assert.Equal([new KindCount(TreeCategory.Composable, 2)], scene.CompositionNode.Badges.KindCounts);
-        }
+    [Fact]
+    public void KindCounts_AGroup_CountsTheItemsOfItsKind()
+    {
+        var scene = CreateScene();
 
-        [Fact]
-        public void KindCounts_AGroup_CountsTheItemsOfItsKind()
-        {
-            var scene = CreateScene();
+        Assert.Equal([new KindCount(TreeCategory.Entity, 2)], Scene.Group<EntitiesGroup>(scene.LayerNode).Badges.KindCounts);
+        Assert.Empty(Scene.Group<CamerasGroup>(scene.LayerNode).Badges.KindCounts);
+        Assert.False(Scene.Group<CamerasGroup>(scene.LayerNode).Badges.HasKindCounts);
+    }
 
-            Assert.Equal([new KindCount(TreeCategory.Entity, 2)], Scene.Group<EntitiesGroup>(scene.LayerNode).Badges.KindCounts);
-            Assert.Empty(Scene.Group<CamerasGroup>(scene.LayerNode).Badges.KindCounts);
-            Assert.False(Scene.Group<CamerasGroup>(scene.LayerNode).Badges.HasKindCounts);
-        }
+    [Fact]
+    public void KindCounts_AnEmptyEntry_IsEmpty()
+    {
+        var scene = CreateScene();
+        var secondLayer = scene.CompositionNode.Children[0].Children[1];
 
-        [Fact]
-        public void KindCounts_AnEmptyEntry_IsEmpty()
-        {
-            var scene = CreateScene();
-            var secondLayer = scene.CompositionNode.Children[0].Children[1];
+        Assert.Empty(secondLayer.Badges.KindCounts);
+        Assert.False(secondLayer.Badges.HasKindCounts);
+    }
 
-            Assert.Empty(secondLayer.Badges.KindCounts);
-            Assert.False(secondLayer.Badges.HasKindCounts);
-        }
+    [Fact]
+    public void Change_TheLists_UpdatesTheCountsOfTheParents()
+    {
+        var scene = CreateScene();
+        var changes = new List<string?>();
+        scene.LayerNode.Badges.PropertyChanged += (_, e) => changes.Add(e.PropertyName);
 
-        [Fact]
-        public void Change_TheLists_UpdatesTheCountsOfTheParents()
-        {
-            var scene = CreateScene();
-            var changes = new List<string?>();
-            scene.LayerNode.Badges.PropertyChanged += (_, e) => changes.Add(e.PropertyName);
+        scene.Layer.CameraManager.AddItem(typeof(CMiX.Core.Rendering.Cameras.Camera));
 
-            scene.Layer.CameraManager.AddItem(typeof(CMiX.Core.Rendering.Cameras.Camera));
+        Assert.Contains(nameof(BadgesState.KindCounts), changes);
+        Assert.Contains(new KindCount(TreeCategory.Camera, 1), scene.LayerNode.Badges.KindCounts);
 
-            Assert.Contains(nameof(BadgesState.KindCounts), changes);
-            Assert.Contains(new KindCount(TreeCategory.Camera, 1), scene.LayerNode.Badges.KindCounts);
+        scene.Layer.ModelEntityManager.RemoveItem(scene.Layer.ModelEntityManager.ManagerData.Items[0]);
+        Assert.Contains(new KindCount(TreeCategory.Entity, 1), scene.LayerNode.Badges.KindCounts);
 
-            scene.Layer.ModelEntityManager.RemoveItem(scene.Layer.ModelEntityManager.ManagerData.Items[0]);
-            Assert.Contains(new KindCount(TreeCategory.Entity, 1), scene.LayerNode.Badges.KindCounts);
+        scene.Layer.ModelEntityManager.ClearItems();
+        Assert.DoesNotContain(scene.LayerNode.Badges.KindCounts, count => count.Category == TreeCategory.Entity);
+    }
 
-            scene.Layer.ModelEntityManager.ClearItems();
-            Assert.DoesNotContain(scene.LayerNode.Badges.KindCounts, count => count.Category == TreeCategory.Entity);
-        }
+    [Fact]
+    public void ShowCounts_AnEntry_IsTrueOnlyWhenCollapsedAndNotEmpty()
+    {
+        var scene = CreateScene();
+        var changes = new List<string?>();
+        scene.LayerNode.Badges.PropertyChanged += (_, e) => changes.Add(e.PropertyName);
 
-        [Fact]
-        public void ShowCounts_AnEntry_IsTrueOnlyWhenCollapsedAndNotEmpty()
-        {
-            var scene = CreateScene();
-            var changes = new List<string?>();
-            scene.LayerNode.Badges.PropertyChanged += (_, e) => changes.Add(e.PropertyName);
+        Assert.False(scene.LayerNode.Badges.ShowsKindCounts);
 
-            Assert.False(scene.LayerNode.Badges.ShowsKindCounts);
+        scene.LayerNode.IsExpanded = false;
+        Assert.True(scene.LayerNode.Badges.ShowsKindCounts);
+        Assert.Contains(nameof(BadgesState.ShowsKindCounts), changes);
 
-            scene.LayerNode.IsExpanded = false;
-            Assert.True(scene.LayerNode.Badges.ShowsKindCounts);
-            Assert.Contains(nameof(BadgesState.ShowsKindCounts), changes);
+        var empty = scene.CompositionNode.Children[0].Children[1];
+        empty.IsExpanded = false;
+        Assert.False(empty.Badges.ShowsKindCounts);
+    }
 
-            var empty = scene.CompositionNode.Children[0].Children[1];
-            empty.IsExpanded = false;
-            Assert.False(empty.Badges.ShowsKindCounts);
-        }
+    [Fact]
+    public void Add_ALayerToTheComposition_ChangesItsCount()
+    {
+        var scene = CreateScene();
+        var changes = new List<string?>();
+        scene.CompositionNode.Badges.PropertyChanged += (_, e) => changes.Add(e.PropertyName);
 
-        [Fact]
-        public void Add_ALayerToTheComposition_ChangesItsCount()
-        {
-            var scene = CreateScene();
-            var changes = new List<string?>();
-            scene.CompositionNode.Badges.PropertyChanged += (_, e) => changes.Add(e.PropertyName);
+        scene.Composition.LayerManager.AddItem(typeof(Layer));
 
-            scene.Composition.LayerManager.AddItem(typeof(Layer));
+        Assert.Contains(nameof(BadgesState.HasKindCounts), changes);
+        Assert.Equal(new KindCount(TreeCategory.Composable, 3), scene.CompositionNode.Badges.KindCounts.Single());
+    }
 
-            Assert.Contains(nameof(BadgesState.HasKindCounts), changes);
-            Assert.Equal(new KindCount(TreeCategory.Composable, 3), scene.CompositionNode.Badges.KindCounts.Single());
-        }
+    [Fact]
+    public void KindCounts_AfterAChildIsAdded_CountsTheNewChild()
+    {
+        var scene = CreateScene();
 
-        [Fact]
-        public void KindCounts_AfterAChildIsAdded_CountsTheNewChild()
-        {
-            var scene = CreateScene();
+        scene.Layer.ModelEntityManager.AddItem(typeof(Entity));
 
-            scene.Layer.ModelEntityManager.AddItem(typeof(Entity));
+        Assert.Contains(new KindCount(TreeCategory.Entity, 3), scene.LayerNode.Badges.KindCounts);
+    }
 
-            Assert.Contains(new KindCount(TreeCategory.Entity, 3), scene.LayerNode.Badges.KindCounts);
-        }
-
-        [Theory]
-        [InlineData(TreeCategory.Composable, 1, "1 Composable")]
-        [InlineData(TreeCategory.Composable, 4, "4 Composables")]
-        [InlineData(TreeCategory.Entity, 1, "1 Entity")]
-        [InlineData(TreeCategory.Entity, 2, "2 Entities")]
-        [InlineData(TreeCategory.Camera, 1, "1 Camera")]
-        [InlineData(TreeCategory.Camera, 3, "3 Cameras")]
-        [InlineData(TreeCategory.Light, 1, "1 Light")]
-        [InlineData(TreeCategory.Light, 2, "2 Lights")]
-        [InlineData(TreeCategory.Texture, 1, "1 Texture")]
-        [InlineData(TreeCategory.Texture, 2, "2 Textures")]
-        [InlineData(TreeCategory.Filter, 1, "1 Filter")]
-        [InlineData(TreeCategory.Filter, 5, "5 Filters")]
-        [InlineData(TreeCategory.Modifier, 1, "1 Modifier")]
-        [InlineData(TreeCategory.Modifier, 3, "3 Modifiers")]
-        [InlineData(TreeCategory.Modulator, 1, "1 Modulator")]
-        [InlineData(TreeCategory.Modulator, 2, "2 Modulators")]
-        public void Describe_ACount_GivesTheNumberAndTheNameOfTheKind(TreeCategory category, int count, string expected)
-        {
-            Assert.Equal(expected, new KindCount(category, count).Description);
-        }
+    [Theory]
+    [InlineData(TreeCategory.Composable, 1, "1 Composable")]
+    [InlineData(TreeCategory.Composable, 4, "4 Composables")]
+    [InlineData(TreeCategory.Entity, 1, "1 Entity")]
+    [InlineData(TreeCategory.Entity, 2, "2 Entities")]
+    [InlineData(TreeCategory.Camera, 1, "1 Camera")]
+    [InlineData(TreeCategory.Camera, 3, "3 Cameras")]
+    [InlineData(TreeCategory.Light, 1, "1 Light")]
+    [InlineData(TreeCategory.Light, 2, "2 Lights")]
+    [InlineData(TreeCategory.Texture, 1, "1 Texture")]
+    [InlineData(TreeCategory.Texture, 2, "2 Textures")]
+    [InlineData(TreeCategory.Filter, 1, "1 Filter")]
+    [InlineData(TreeCategory.Filter, 5, "5 Filters")]
+    [InlineData(TreeCategory.Modifier, 1, "1 Modifier")]
+    [InlineData(TreeCategory.Modifier, 3, "3 Modifiers")]
+    [InlineData(TreeCategory.Modulator, 1, "1 Modulator")]
+    [InlineData(TreeCategory.Modulator, 2, "2 Modulators")]
+    public void Describe_ACount_GivesTheNumberAndTheNameOfTheKind(TreeCategory category, int count, string expected)
+    {
+        Assert.Equal(expected, new KindCount(category, count).Description);
     }
 }

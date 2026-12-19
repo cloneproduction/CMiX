@@ -9,25 +9,24 @@ using Avalonia.Media;
 using CMiX.UI.Values;
 
 
-namespace CMiX.UI.Controls.ColorPicker
+namespace CMiX.UI.Controls.ColorPicker;
+
+// A Color to its hex text, for a text box. A text that is not a color leaves the source as it is.
+internal class ColorToHexConverter : IValueConverter
 {
-    // A Color to its hex text, for a text box. A text that is not a color leaves the source as it is.
-    internal class ColorToHexConverter : IValueConverter
+    public object? Convert(object? value, Type targetType, object? parameter, CultureInfo culture)
     {
-        public object? Convert(object? value, Type targetType, object? parameter, CultureInfo culture)
-        {
-            if (value is Color color)
-                return ValueText.Format(color);
+        if (value is Color color)
+            return ValueText.Format(color);
 
-            return null;
-        }
+        return null;
+    }
 
-        public object? ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture)
-        {
-            if (value is string text && Color.TryParse(text, out var color))
-                return color;
+    public object? ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture)
+    {
+        if (value is string text && Color.TryParse(text, out var color))
+            return color;
 
-            return BindingOperations.DoNothing;
-        }
+        return BindingOperations.DoNothing;
     }
 }

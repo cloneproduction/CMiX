@@ -4,10 +4,9 @@
 using CMiX.Core.Prefabs;
 using CMiX.Core.Prefabs.Managers;
 
-namespace CMiX.Core.Texturing
+namespace CMiX.Core.Texturing;
+
+public interface ITextureModifiable : IPrefab
 {
-    public interface ITextureModifiable : IPrefab
-    {
-        PrefabManager TextureModifierManager { get; set; }
-    }
+    PrefabManager TextureModifierManager { get; set; }
 }

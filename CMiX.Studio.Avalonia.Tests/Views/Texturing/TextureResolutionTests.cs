@@ -13,35 +13,34 @@ using CMiX.UI.Tests.Support;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 
-namespace CMiX.Studio.Avalonia.Tests.Views.Texturing
+namespace CMiX.Studio.Avalonia.Tests.Views.Texturing;
+
+// The Use Composition Resolution toggle and the Resolution that a texture source that draws shows.
+public class TextureResolutionTests : IDisposable
 {
-    // The Use Composition Resolution toggle and the Resolution that a texture source that draws shows.
-    public class TextureResolutionTests : IDisposable
+    private readonly TestWindows windows = new();
+
+    public void Dispose() => windows.Dispose();
+
+    [AvaloniaFact]
+    public void Toggle_UseCompositionResolution_DisablesTheResolution()
     {
-        private readonly TestWindows windows = new();
+        var textureResolution = ((CMiX.Core.Texturing.Sources.TypeWriter)TestServiceProviderFactory.Create()
+            .GetRequiredService<ControlFactory>().Create(typeof(CMiX.Core.Texturing.Sources.TypeWriter))).TextureResolution;
+        var view = new TextureResolution { DataContext = textureResolution };
+        var window = windows.Add(new Window { Content = view, Width = 500, Height = 300 });
+        window.Show();
+        Dispatcher.UIThread.RunJobs();
 
-        public void Dispose() => windows.Dispose();
+        var toggle = view.GetVisualDescendants().OfType<ToggleButtonCMiX>().Single();
+        var resolution = view.GetVisualDescendants().OfType<EditorInteger2>().Single();
+        Assert.False(textureResolution.UseCompositionResolution.Value);
+        Assert.True(resolution.IsEffectivelyEnabled);
 
-        [AvaloniaFact]
-        public void Toggle_UseCompositionResolution_DisablesTheResolution()
-        {
-            var textureResolution = ((CMiX.Core.Texturing.Sources.TypeWriter)TestServiceProviderFactory.Create()
-                .GetRequiredService<ControlFactory>().Create(typeof(CMiX.Core.Texturing.Sources.TypeWriter))).TextureResolution;
-            var view = new TextureResolution { DataContext = textureResolution };
-            var window = windows.Add(new Window { Content = view, Width = 500, Height = 300 });
-            window.Show();
-            Dispatcher.UIThread.RunJobs();
+        PointerInput.Click(window, toggle, MouseButton.Left);
+        TestServiceProviderFactory.Pump();
 
-            var toggle = view.GetVisualDescendants().OfType<ToggleButtonCMiX>().Single();
-            var resolution = view.GetVisualDescendants().OfType<EditorInteger2>().Single();
-            Assert.False(textureResolution.UseCompositionResolution.Value);
-            Assert.True(resolution.IsEffectivelyEnabled);
-
-            PointerInput.Click(window, toggle, MouseButton.Left);
-            TestServiceProviderFactory.Pump();
-
-            Assert.True(textureResolution.UseCompositionResolution.Value);
-            Assert.False(resolution.IsEffectivelyEnabled);
-        }
+        Assert.True(textureResolution.UseCompositionResolution.Value);
+        Assert.False(resolution.IsEffectivelyEnabled);
     }
 }

@@ -1,23 +1,22 @@
 ﻿// SPDX-FileCopyrightText: 2017-2026 CloneProduction Shanghai Company Limited and CMiX contributors
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
-namespace CMiX.Core.Tempo
+namespace CMiX.Core.Tempo;
+
+public interface IAnimatedDouble
 {
-    public interface IAnimatedDouble
-    {
-        double AnimationPosition { get; }
+    double AnimationPosition { get; }
 
-        // The fraction of the period, from 0 to 1. It rises steadily through one period.
-        double Phase { get; }
+    // The fraction of the period, from 0 to 1. It rises steadily through one period.
+    double Phase { get; }
 
-        // The length of one period, in milliseconds.
-        double Period { get; }
+    // The length of one period, in milliseconds.
+    double Period { get; }
 
-        // The time of the clock at the last tick, in milliseconds. It does not wrap and never goes back, also when the tempo changes.
-        double ElapsedMilliseconds { get; }
+    // The time of the clock at the last tick, in milliseconds. It does not wrap and never goes back, also when the tempo changes.
+    double ElapsedMilliseconds { get; }
 
-        // The time of the clock at the last Resync of the master beat, in milliseconds. 0 before the first Resync.
-        double ResyncMilliseconds { get; }
-        event EventHandler PositionChanged;
-    }
+    // The time of the clock at the last Resync of the master beat, in milliseconds. 0 before the first Resync.
+    double ResyncMilliseconds { get; }
+    event EventHandler PositionChanged;
 }

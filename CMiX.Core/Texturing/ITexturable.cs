@@ -3,11 +3,10 @@
 
 using CMiX.Core.Colors;
 
-namespace CMiX.Core.Texturing
+namespace CMiX.Core.Texturing;
+
+public interface ITexturable
 {
-    public interface ITexturable
-    {
-        public Color Color { get; set; }
-        public Texture Texture { get; set; }
-    }
+    public Color Color { get; set; }
+    public Texture Texture { get; set; }
 }

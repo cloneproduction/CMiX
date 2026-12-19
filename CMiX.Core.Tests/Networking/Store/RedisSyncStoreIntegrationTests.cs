@@ -9,200 +9,199 @@ using StackExchange.Redis;
 using Xunit;
 using StreamPosition = CMiX.Core.Networking.Store.StreamPosition;
 
-namespace CMiX.Core.Tests.Networking.Store
+namespace CMiX.Core.Tests.Networking.Store;
+
+[Trait("Category", "Redis")]
+public sealed class RedisSyncStoreIntegrationTests : IClassFixture<RedisFixture>, IAsyncLifetime
 {
-    [Trait("Category", "Redis")]
-    public sealed class RedisSyncStoreIntegrationTests : IClassFixture<RedisFixture>, IAsyncLifetime
+    private readonly RedisFixture _fixture;
+    private readonly string _prefix = "cmix:test:" + Guid.NewGuid().ToString("N").Substring(0, 8);
+
+    public RedisSyncStoreIntegrationTests(RedisFixture fixture) => _fixture = fixture;
+
+    public Task InitializeAsync() => Task.CompletedTask;
+
+    public Task DisposeAsync() => _fixture.DeleteKeysAsync(_prefix);
+
+    private const string SkipReason = "Redis not reachable on 127.0.0.1:6379";
+
+    private static byte[] Payload(string text) => Encoding.UTF8.GetBytes(text);
+
+    private SyncOptions Options() => SyncOptions.Defaults with { KeyPrefix = _prefix, PeerName = "test" };
+
+    private async Task<RedisSyncStore> ConnectedStore()
     {
-        private readonly RedisFixture _fixture;
-        private readonly string _prefix = "cmix:test:" + Guid.NewGuid().ToString("N").Substring(0, 8);
+        var store = new RedisSyncStore(Options());
+        await store.ConnectAsync(CancellationToken.None);
+        Assert.True(store.IsConnected);
+        return store;
+    }
 
-        public RedisSyncStoreIntegrationTests(RedisFixture fixture) => _fixture = fixture;
+    // The tail key spares every store check an XINFO STREAM, which returns the first and the
+    // last entry with their payloads.
+    [SkippableFact]
+    public async Task AppendAsync_KeepsTheTailInAKey_AndReadTailAsyncFallsBackToTheStream()
+    {
+        Skip.IfNot(_fixture.Available, SkipReason);
 
-        public Task InitializeAsync() => Task.CompletedTask;
+        await using var store = await ConnectedStore();
+        var database = _fixture.Multiplexer.GetDatabase();
+        var tailKey = _prefix + ":tail";
 
-        public Task DisposeAsync() => _fixture.DeleteKeysAsync(_prefix);
+        Assert.False(await database.KeyExistsAsync(tailKey));
+        Assert.Equal(StreamPosition.Zero, await store.ReadTailAsync());
 
-        private const string SkipReason = "Redis not reachable on 127.0.0.1:6379";
+        await store.AppendAsync(Payload("a"));
+        await store.AppendAsync(Payload("b"));
+        var third = await store.AppendAsync(Payload("c"));
 
-        private static byte[] Payload(string text) => Encoding.UTF8.GetBytes(text);
+        Assert.Equal(third.ToString(), (string)await database.StringGetAsync(tailKey));
+        Assert.Equal(third, await store.ReadTailAsync());
 
-        private SyncOptions Options() => SyncOptions.Defaults with { KeyPrefix = _prefix, PeerName = "test" };
+        // A store that was written before the key existed.
+        await database.KeyDeleteAsync(tailKey);
+        Assert.Equal(third, await store.ReadTailAsync());
 
-        private async Task<RedisSyncStore> ConnectedStore()
-        {
-            var store = new RedisSyncStore(Options());
-            await store.ConnectAsync(CancellationToken.None);
-            Assert.True(store.IsConnected);
-            return store;
-        }
+        // The fallback read fills the key again, so the next reader skips it.
+        Assert.Equal(third.ToString(), (string)await database.StringGetAsync(tailKey));
+    }
 
-        // The tail key spares every store check an XINFO STREAM, which returns the first and the
-        // last entry with their payloads.
-        [SkippableFact]
-        public async Task AppendAsync_KeepsTheTailInAKey_AndReadTailAsyncFallsBackToTheStream()
-        {
-            Skip.IfNot(_fixture.Available, SkipReason);
+    // A snapshot that a peer of protocol 1 wrote has no protocol field.
+    [SkippableFact]
+    public async Task ReadSnapshotAsync_WithoutAProtocolField_GivesProtocolOne()
+    {
+        Skip.IfNot(_fixture.Available, SkipReason);
 
-            await using var store = await ConnectedStore();
-            var database = _fixture.Multiplexer.GetDatabase();
-            var tailKey = _prefix + ":tail";
+        await using var store = await ConnectedStore();
+        Assert.Null(await store.ReadSnapshotProtocolAsync());
 
-            Assert.False(await database.KeyExistsAsync(tailKey));
-            Assert.Equal(StreamPosition.Zero, await store.ReadTailAsync());
+        await _fixture.Multiplexer.GetDatabase().HashSetAsync(_prefix + ":snapshot",
+        [
+            new HashEntry("model", Payload("model")),
+            new HashEntry("streamId", "5-0")
+        ]);
 
-            await store.AppendAsync(Payload("a"));
-            await store.AppendAsync(Payload("b"));
-            var third = await store.AppendAsync(Payload("c"));
+        var snapshot = await store.ReadSnapshotAsync();
 
-            Assert.Equal(third.ToString(), (string)await database.StringGetAsync(tailKey));
-            Assert.Equal(third, await store.ReadTailAsync());
+        Assert.Equal(1, snapshot.Protocol);
+        Assert.Equal(1, await store.ReadSnapshotProtocolAsync());
+        Assert.Equal(new StreamPosition(5, 0), snapshot.StreamId);
+    }
 
-            // A store that was written before the key existed.
-            await database.KeyDeleteAsync(tailKey);
-            Assert.Equal(third, await store.ReadTailAsync());
+    [SkippableFact]
+    public async Task WriteSnapshotAsync_OverASnapshotWithMoreFields_KeepsOnlyItsOwnFields()
+    {
+        Skip.IfNot(_fixture.Available, SkipReason);
 
-            // The fallback read fills the key again, so the next reader skips it.
-            Assert.Equal(third.ToString(), (string)await database.StringGetAsync(tailKey));
-        }
+        await using var store = await ConnectedStore();
+        var database = _fixture.Multiplexer.GetDatabase();
+        var snapshotKey = _prefix + ":snapshot";
+        await database.HashSetAsync(snapshotKey,
+        [
+            new HashEntry("model", Payload("newer")),
+            new HashEntry("protocol", SyncProtocol.Version + 1),
+            new HashEntry("newerField", "x")
+        ]);
 
-        // A snapshot that a peer of protocol 1 wrote has no protocol field.
-        [SkippableFact]
-        public async Task ReadSnapshotAsync_WithoutAProtocolField_GivesProtocolOne()
-        {
-            Skip.IfNot(_fixture.Available, SkipReason);
+        await store.WriteSnapshotAsync(new Snapshot(Payload("model"), new StreamPosition(7, 0), "peer-1", DateTime.UtcNow, SyncProtocol.Version));
 
-            await using var store = await ConnectedStore();
-            Assert.Null(await store.ReadSnapshotProtocolAsync());
+        Assert.False(await database.HashExistsAsync(snapshotKey, "newerField"));
+        Assert.Equal(SyncProtocol.Version, (await store.ReadSnapshotAsync()).Protocol);
+    }
 
-            await _fixture.Multiplexer.GetDatabase().HashSetAsync(_prefix + ":snapshot",
-            [
-                new HashEntry("model", Payload("model")),
-                new HashEntry("streamId", "5-0")
-            ]);
+    // SyncStoreContractTests checks the peer list. Only the Redis store sets a time to live on the key.
+    [SkippableFact]
+    public async Task WritePeerAsync_WithATimeToLive_SetsItOnThePeerKey()
+    {
+        Skip.IfNot(_fixture.Available, SkipReason);
 
-            var snapshot = await store.ReadSnapshotAsync();
+        await using var store = await ConnectedStore();
 
-            Assert.Equal(1, snapshot.Protocol);
-            Assert.Equal(1, await store.ReadSnapshotProtocolAsync());
-            Assert.Equal(new StreamPosition(5, 0), snapshot.StreamId);
-        }
+        await store.WritePeerAsync("peer-1", new Dictionary<string, string> { ["name"] = "Studio" }, TimeSpan.FromSeconds(30));
 
-        [SkippableFact]
-        public async Task WriteSnapshotAsync_OverASnapshotWithMoreFields_KeepsOnlyItsOwnFields()
-        {
-            Skip.IfNot(_fixture.Available, SkipReason);
+        var timeToLive = await _fixture.Multiplexer.GetDatabase().KeyTimeToLiveAsync(_prefix + ":peers:peer-1");
+        Assert.NotNull(timeToLive);
+        Assert.True(timeToLive.Value <= TimeSpan.FromSeconds(30));
+        Assert.True(timeToLive.Value > TimeSpan.Zero);
+    }
 
-            await using var store = await ConnectedStore();
-            var database = _fixture.Multiplexer.GetDatabase();
-            var snapshotKey = _prefix + ":snapshot";
-            await database.HashSetAsync(snapshotKey,
-            [
-                new HashEntry("model", Payload("newer")),
-                new HashEntry("protocol", SyncProtocol.Version + 1),
-                new HashEntry("newerField", "x")
-            ]);
+    // Runs without a server: the UI thread must never wait for a connect.
+    [Fact]
+    public async Task ConnectAsync_ToAnUnreachableHost_ReturnsControlAtOnce()
+    {
+        var store = new RedisSyncStore(SyncOptions.Defaults with { Ip = "10.255.255.1", KeyPrefix = _prefix });
 
-            await store.WriteSnapshotAsync(new Snapshot(Payload("model"), new StreamPosition(7, 0), "peer-1", DateTime.UtcNow, SyncProtocol.Version));
+        // The call must return long before the 3 s connect timeout of the store.
+        var bound = Task.Delay(TimeSpan.FromMilliseconds(200));
+        var connecting = store.ConnectAsync(CancellationToken.None);
+        Assert.False(bound.IsCompleted, "ConnectAsync blocked the caller.");
 
-            Assert.False(await database.HashExistsAsync(snapshotKey, "newerField"));
-            Assert.Equal(SyncProtocol.Version, (await store.ReadSnapshotAsync()).Protocol);
-        }
+        await connecting;
+        Assert.False(store.IsConnected);
 
-        // SyncStoreContractTests checks the peer list. Only the Redis store sets a time to live on the key.
-        [SkippableFact]
-        public async Task WritePeerAsync_WithATimeToLive_SetsItOnThePeerKey()
-        {
-            Skip.IfNot(_fixture.Available, SkipReason);
+        await SyncWaits.WaitUntilAsync(() => store.LastError.Length > 0, 5000);
 
-            await using var store = await ConnectedStore();
+        var disposing = Stopwatch.StartNew();
+        await store.DisposeAsync();
+        disposing.Stop();
 
-            await store.WritePeerAsync("peer-1", new Dictionary<string, string> { ["name"] = "Studio" }, TimeSpan.FromSeconds(30));
+        Assert.True(disposing.ElapsedMilliseconds < 2500, $"DisposeAsync took {disposing.ElapsedMilliseconds} ms.");
+    }
 
-            var timeToLive = await _fixture.Multiplexer.GetDatabase().KeyTimeToLiveAsync(_prefix + ":peers:peer-1");
-            Assert.NotNull(timeToLive);
-            Assert.True(timeToLive.Value <= TimeSpan.FromSeconds(30));
-            Assert.True(timeToLive.Value > TimeSpan.Zero);
-        }
+    // The peer name becomes the Redis client name, and Redis refuses a name with a space.
+    // StackExchange.Redis removes the space, so the store connects and works.
+    [SkippableFact]
+    public async Task ConnectAsync_WithAPeerNameWithASpace_ConnectsAndWorks()
+    {
+        Skip.IfNot(_fixture.Available, SkipReason);
 
-        // Runs without a server: the UI thread must never wait for a connect.
-        [Fact]
-        public async Task ConnectAsync_ToAnUnreachableHost_ReturnsControlAtOnce()
-        {
-            var store = new RedisSyncStore(SyncOptions.Defaults with { Ip = "10.255.255.1", KeyPrefix = _prefix });
+        await using var store = new RedisSyncStore(SyncOptions.Defaults with { KeyPrefix = _prefix, PeerName = "Engine 1" });
+        await store.ConnectAsync(CancellationToken.None);
 
-            // The call must return long before the 3 s connect timeout of the store.
-            var bound = Task.Delay(TimeSpan.FromMilliseconds(200));
-            var connecting = store.ConnectAsync(CancellationToken.None);
-            Assert.False(bound.IsCompleted, "ConnectAsync blocked the caller.");
+        Assert.True(store.IsConnected);
 
-            await connecting;
-            Assert.False(store.IsConnected);
+        var id = await store.AppendAsync(Payload("a"));
+        var entries = await store.ReadRangeAsync(StreamPosition.Zero, 10);
 
-            await SyncWaits.WaitUntilAsync(() => store.LastError.Length > 0, 5000);
+        var entry = Assert.Single(entries);
+        Assert.Equal(id, entry.Id);
+        Assert.Equal(Payload("a"), entry.Envelope);
+    }
 
-            var disposing = Stopwatch.StartNew();
-            await store.DisposeAsync();
-            disposing.Stop();
+    // A cancelled connect must leave no open multiplexer behind. The store stays unconnected,
+    // and it does not throw.
+    [SkippableFact]
+    public async Task ConnectAsync_WithACancelledToken_StoresNoMultiplexer()
+    {
+        Skip.IfNot(_fixture.Available, SkipReason);
 
-            Assert.True(disposing.ElapsedMilliseconds < 2500, $"DisposeAsync took {disposing.ElapsedMilliseconds} ms.");
-        }
+        var store = new RedisSyncStore(Options());
+        using var cts = new CancellationTokenSource();
+        cts.Cancel();
 
-        // The peer name becomes the Redis client name, and Redis refuses a name with a space.
-        // StackExchange.Redis removes the space, so the store connects and works.
-        [SkippableFact]
-        public async Task ConnectAsync_WithAPeerNameWithASpace_ConnectsAndWorks()
-        {
-            Skip.IfNot(_fixture.Available, SkipReason);
+        await store.ConnectAsync(cts.Token);
 
-            await using var store = new RedisSyncStore(SyncOptions.Defaults with { KeyPrefix = _prefix, PeerName = "Engine 1" });
-            await store.ConnectAsync(CancellationToken.None);
+        Assert.False(store.IsConnected);
+        await Assert.ThrowsAsync<InvalidOperationException>(() => store.ReadTailAsync());
 
-            Assert.True(store.IsConnected);
+        var disposing = Stopwatch.StartNew();
+        await store.DisposeAsync();
+        disposing.Stop();
 
-            var id = await store.AppendAsync(Payload("a"));
-            var entries = await store.ReadRangeAsync(StreamPosition.Zero, 10);
+        Assert.True(disposing.ElapsedMilliseconds < 2000, $"DisposeAsync took {disposing.ElapsedMilliseconds} ms.");
+    }
 
-            var entry = Assert.Single(entries);
-            Assert.Equal(id, entry.Id);
-            Assert.Equal(Payload("a"), entry.Envelope);
-        }
+    // A wrong port must give a reason. Without one the user sees "Connecting" forever. A wrong
+    // password gives no reason on a server without a password, because the server accepts it.
+    [Fact]
+    public async Task ConnectAsync_ToAWrongPort_ShowsTheReason()
+    {
+        await using var store = new RedisSyncStore(SyncOptions.Defaults with { Port = 6399, KeyPrefix = _prefix });
 
-        // A cancelled connect must leave no open multiplexer behind. The store stays unconnected,
-        // and it does not throw.
-        [SkippableFact]
-        public async Task ConnectAsync_WithACancelledToken_StoresNoMultiplexer()
-        {
-            Skip.IfNot(_fixture.Available, SkipReason);
+        await store.ConnectAsync(CancellationToken.None);
 
-            var store = new RedisSyncStore(Options());
-            using var cts = new CancellationTokenSource();
-            cts.Cancel();
-
-            await store.ConnectAsync(cts.Token);
-
-            Assert.False(store.IsConnected);
-            await Assert.ThrowsAsync<InvalidOperationException>(() => store.ReadTailAsync());
-
-            var disposing = Stopwatch.StartNew();
-            await store.DisposeAsync();
-            disposing.Stop();
-
-            Assert.True(disposing.ElapsedMilliseconds < 2000, $"DisposeAsync took {disposing.ElapsedMilliseconds} ms.");
-        }
-
-        // A wrong port must give a reason. Without one the user sees "Connecting" forever. A wrong
-        // password gives no reason on a server without a password, because the server accepts it.
-        [Fact]
-        public async Task ConnectAsync_ToAWrongPort_ShowsTheReason()
-        {
-            await using var store = new RedisSyncStore(SyncOptions.Defaults with { Port = 6399, KeyPrefix = _prefix });
-
-            await store.ConnectAsync(CancellationToken.None);
-
-            await SyncWaits.WaitUntilAsync(() => store.LastError.Length > 0, 5000);
-            Assert.False(store.IsConnected);
-            Assert.Contains("6399", store.LastError);
-        }
+        await SyncWaits.WaitUntilAsync(() => store.LastError.Length > 0, 5000);
+        Assert.False(store.IsConnected);
+        Assert.Contains("6399", store.LastError);
     }
 }

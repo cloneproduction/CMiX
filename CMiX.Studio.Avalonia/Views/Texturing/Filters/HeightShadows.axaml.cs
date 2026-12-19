@@ -3,13 +3,12 @@
 
 using CMiX.Studio.Avalonia.Views.Texturing;
 
-namespace CMiX.Studio.Avalonia.Views
+namespace CMiX.Studio.Avalonia.Views;
+
+public partial class HeightShadows : PanelFilter
 {
-    public partial class HeightShadows : PanelFilter
+    public HeightShadows()
     {
-        public HeightShadows()
-        {
-            InitializeComponent();
-        }
+        InitializeComponent();
     }
 }

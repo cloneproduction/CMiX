@@ -4,27 +4,26 @@
 using Avalonia;
 using CMiX.UI.Controls.Parts;
 
-namespace CMiX.Studio.Avalonia.Views.Modulation
+namespace CMiX.Studio.Avalonia.Views.Modulation;
+
+// The Min and Max of a FloatRange in one row, with an optional caption.
+public partial class EditorFloatRange : UserControlCaptioned
 {
-    // The Min and Max of a FloatRange in one row, with an optional caption.
-    public partial class EditorFloatRange : UserControlCaptioned
+    public EditorFloatRange()
     {
-        public EditorFloatRange()
-        {
-            InitializeComponent();
+        InitializeComponent();
+        UpdateBare();
+    }
+
+    protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
+    {
+        base.OnPropertyChanged(change);
+        if (change.Property == CaptionProperty)
             UpdateBare();
-        }
+    }
 
-        protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
-        {
-            base.OnPropertyChanged(change);
-            if (change.Property == CaptionProperty)
-                UpdateBare();
-        }
-
-        private void UpdateBare()
-        {
-            captioned?.Classes.Set("bare", string.IsNullOrEmpty(Caption));
-        }
+    private void UpdateBare()
+    {
+        captioned?.Classes.Set("bare", string.IsNullOrEmpty(Caption));
     }
 }

@@ -5,13 +5,12 @@ using CMiX.Core.BaseControls;
 using CMiX.Core.Prefabs;
 using CMiX.Core.Tempo;
 
-namespace CMiX.Core.Modulation.Modulators
+namespace CMiX.Core.Modulation.Modulators;
+
+public record LFOModulatorModel : TimedModulatorModelBase
 {
-    public record LFOModulatorModel : TimedModulatorModelBase
-    {
-        public QuantizeModel Quantize { get; set; } = new();
-        public TimingModel Timing { get; set; } = new();
-        public GenericValueModel<WaveType> WaveType { get; set; } = new(Modulators.WaveType.Triangle);
-        public GenericValueModel<float> Phase { get; set; } = new(0.0f);
-    }
+    public QuantizeModel Quantize { get; set; } = new();
+    public TimingModel Timing { get; set; } = new();
+    public GenericValueModel<WaveType> WaveType { get; set; } = new(Modulators.WaveType.Triangle);
+    public GenericValueModel<float> Phase { get; set; } = new(0.0f);
 }

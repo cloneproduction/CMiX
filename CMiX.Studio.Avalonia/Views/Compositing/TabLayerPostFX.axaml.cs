@@ -3,13 +3,12 @@
 
 using Avalonia.Controls;
 
-namespace CMiX.Studio.Avalonia.Views.Compositing
+namespace CMiX.Studio.Avalonia.Views.Compositing;
+
+public partial class TabLayerPostFX : UserControl
 {
-    public partial class TabLayerPostFX : UserControl
+    public TabLayerPostFX()
     {
-        public TabLayerPostFX()
-        {
-            InitializeComponent();
-        }
+        InitializeComponent();
     }
 }

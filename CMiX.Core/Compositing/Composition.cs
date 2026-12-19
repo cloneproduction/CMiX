@@ -7,50 +7,49 @@ using CMiX.Core.Prefabs.Managers;
 using CMiX.Core.Rendering;
 using CommunityToolkit.Mvvm.ComponentModel;
 
-namespace CMiX.Core.Compositing
+namespace CMiX.Core.Compositing;
+
+public partial class Composition : ComposableBase
 {
-    public partial class Composition : ComposableBase
+    public Composition(PartFactory parts, Project project) : base(parts)
     {
-        public Composition(PartFactory parts, Project project) : base(parts)
+        SelectedOutput = parts.Value<int>();
+        LayerManager = parts.Make<PrefabManager>();
+        Project = project;
+
+        SelectedOutput.PropertyChanged += (s, e) =>
         {
-            SelectedOutput = parts.Value<int>();
-            LayerManager = parts.Make<PrefabManager>();
-            Project = project;
+            if (e.PropertyName == nameof(GenericValue<int>.Value))
+                OnPropertyChanged(nameof(SelectedOutputMapping));
+        };
+    }
 
-            SelectedOutput.PropertyChanged += (s, e) =>
-            {
-                if (e.PropertyName == nameof(GenericValue<int>.Value))
-                    OnPropertyChanged(nameof(SelectedOutputMapping));
-            };
-        }
+    public PrefabManager LayerManager { get; set; }
+    // The number of the output, from 1. The outputs never move.
+    public GenericValue<int> SelectedOutput { get; set; }
+    public Project Project { get; }
 
-        public PrefabManager LayerManager { get; set; }
-        // The number of the output, from 1. The outputs never move.
-        public GenericValue<int> SelectedOutput { get; set; }
-        public Project Project { get; }
+    public OutputMapping SelectedOutputMapping
+    {
+        get => Project.OutputMappingManager.Items.ElementAtOrDefault(SelectedOutput.Value - 1);
+        set => SelectedOutput.Value = Project.OutputMappingManager.Items.ToList().IndexOf(value) + 1;
+    }
 
-        public OutputMapping SelectedOutputMapping
-        {
-            get => Project.OutputMappingManager.Items.ElementAtOrDefault(SelectedOutput.Value - 1);
-            set => SelectedOutput.Value = Project.OutputMappingManager.Items.ToList().IndexOf(value) + 1;
-        }
+    [ObservableProperty]
+    private bool outputSettingsIsExpanded = true;
 
-        [ObservableProperty]
-        private bool outputSettingsIsExpanded = true;
+    public override void FromModel(IControlModel model)
+    {
+        base.FromModel(model);
 
-        public override void FromModel(IControlModel model)
-        {
-            base.FromModel(model);
+        // A number that is not an output gives the first output.
+        if (SelectedOutputMapping is null)
+            SelectedOutput.Value = 1;
+    }
 
-            // A number that is not an output gives the first output.
-            if (SelectedOutputMapping is null)
-                SelectedOutput.Value = 1;
-        }
-
-        public override void Dispose()
-        {
-            LayerManager.Dispose();
-            base.Dispose();
-        }
+    public override void Dispose()
+    {
+        LayerManager.Dispose();
+        base.Dispose();
     }
 }

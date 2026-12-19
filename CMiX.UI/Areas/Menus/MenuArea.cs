@@ -7,70 +7,69 @@ using CMiX.UI.Areas.Layout;
 using CMiX.UI.Areas.Tree;
 using CMiX.UI.Menus;
 
-namespace CMiX.UI.Areas.Menus
+namespace CMiX.UI.Areas.Menus;
+
+// The Area menu, with the words of Blender. An edge opens it, and every area has it in its context menu. It is built when it opens, so its words follow the tree.
+internal static class MenuArea
 {
-    // The Area menu, with the words of Blender. An edge opens it, and every area has it in its context menu. It is built when it opens, so its words follow the tree.
-    internal static class MenuArea
+    public const string Title = "Area";
+    public const string EntryId = "area";
+    public const string SplitVerticalId = "area.split-vertical";
+    public const string SplitHorizontalId = "area.split-horizontal";
+    public const string JoinFirstId = "area.join-first";
+    public const string JoinSecondId = "area.join-second";
+    public const string SwapId = "area.swap";
+    public const string MaximizeId = "area.maximize";
+    public const string CloseId = "area.close";
+
+    // The entries of one area. A null entry is a line.
+    internal static List<MenuAction?> AreaEntries(PanelAreas panel, AreaLeaf area)
     {
-        public const string Title = "Area";
-        public const string EntryId = "area";
-        public const string SplitVerticalId = "area.split-vertical";
-        public const string SplitHorizontalId = "area.split-horizontal";
-        public const string JoinFirstId = "area.join-first";
-        public const string JoinSecondId = "area.join-second";
-        public const string SwapId = "area.swap";
-        public const string MaximizeId = "area.maximize";
-        public const string CloseId = "area.close";
-
-        // The entries of one area. A null entry is a line.
-        internal static List<MenuAction?> AreaEntries(PanelAreas panel, AreaLeaf area)
-        {
-            var tree = panel.Tree!;
-            return
-            [
-                SplitEntry(panel, area, SplitVerticalId, "Vertical", SplitDirection.Horizontal),
-                SplitEntry(panel, area, SplitHorizontalId, "Horizontal", SplitDirection.Vertical),
-                null,
-                new MenuAction(MaximizeId, "Toggle Maximize Area", "Maximize", () => tree.ToggleMaximizeArea(area)) { Gesture = panel.MaximizeGesture },
-                new MenuAction(CloseId, "Close Area", "Close", () => tree.CloseArea(area)) { CanRun = tree.CanClose(area), ReplacesData = true },
-            ];
-        }
-
-        // The entries of an edge. The split entries split the area under the pointer. A join grows the kept area in the direction of its word.
-        internal static List<MenuAction?> EdgeEntries(PanelAreas panel, AreaSplit split)
-        {
-            var tree = panel.Tree!;
-            var axis = SplitDirectionAxis.Of(split.Direction);
-            var growFirst = axis.JoinFirstWord;
-            var growSecond = axis.JoinSecondWord;
-
-            return
-            [
-                SplitEntry(panel, panel.AreaUnderPointer, SplitVerticalId, "Vertical", SplitDirection.Horizontal),
-                SplitEntry(panel, panel.AreaUnderPointer, SplitHorizontalId, "Horizontal", SplitDirection.Vertical),
-                null,
-                new MenuAction(JoinFirstId, "Join " + growFirst, "Join" + growFirst, () => tree.JoinArea(split, AreaSide.First)) { ReplacesData = true },
-                new MenuAction(JoinSecondId, "Join " + growSecond, "Join" + growSecond, () => tree.JoinArea(split, AreaSide.Second)) { ReplacesData = true },
-                new MenuAction(SwapId, "Swap Areas", "Swap", () => tree.SwapAreas(split)),
-            ];
-        }
-
-        internal static ContextMenu Build(Control owner, List<MenuAction?> entries)
-        {
-            var menu = new ContextMenuTitled(owner, "area", () => Title, SplitVerticalId);
-            foreach (var entry in entries)
-            {
-                if (entry is null)
-                    menu.Line();
-                else
-                    menu.Add(entry);
-            }
-
-            return menu.Build();
-        }
-
-        // A Vertical Split makes a vertical edge. The entry starts the split mode, and a left press places the split.
-        private static MenuAction SplitEntry(PanelAreas panel, AreaLeaf? area, string id, string word, SplitDirection direction) =>
-            new(id, word + " Split", "Split" + word, () => panel.StartSplit(area!, direction)) { CanRun = area is not null };
+        var tree = panel.Tree!;
+        return
+        [
+            SplitEntry(panel, area, SplitVerticalId, "Vertical", SplitDirection.Horizontal),
+            SplitEntry(panel, area, SplitHorizontalId, "Horizontal", SplitDirection.Vertical),
+            null,
+            new MenuAction(MaximizeId, "Toggle Maximize Area", "Maximize", () => tree.ToggleMaximizeArea(area)) { Gesture = panel.MaximizeGesture },
+            new MenuAction(CloseId, "Close Area", "Close", () => tree.CloseArea(area)) { CanRun = tree.CanClose(area), ReplacesData = true },
+        ];
     }
+
+    // The entries of an edge. The split entries split the area under the pointer. A join grows the kept area in the direction of its word.
+    internal static List<MenuAction?> EdgeEntries(PanelAreas panel, AreaSplit split)
+    {
+        var tree = panel.Tree!;
+        var axis = SplitDirectionAxis.Of(split.Direction);
+        var growFirst = axis.JoinFirstWord;
+        var growSecond = axis.JoinSecondWord;
+
+        return
+        [
+            SplitEntry(panel, panel.AreaUnderPointer, SplitVerticalId, "Vertical", SplitDirection.Horizontal),
+            SplitEntry(panel, panel.AreaUnderPointer, SplitHorizontalId, "Horizontal", SplitDirection.Vertical),
+            null,
+            new MenuAction(JoinFirstId, "Join " + growFirst, "Join" + growFirst, () => tree.JoinArea(split, AreaSide.First)) { ReplacesData = true },
+            new MenuAction(JoinSecondId, "Join " + growSecond, "Join" + growSecond, () => tree.JoinArea(split, AreaSide.Second)) { ReplacesData = true },
+            new MenuAction(SwapId, "Swap Areas", "Swap", () => tree.SwapAreas(split)),
+        ];
+    }
+
+    internal static ContextMenu Build(Control owner, List<MenuAction?> entries)
+    {
+        var menu = new ContextMenuTitled(owner, "area", () => Title, SplitVerticalId);
+        foreach (var entry in entries)
+        {
+            if (entry is null)
+                menu.Line();
+            else
+                menu.Add(entry);
+        }
+
+        return menu.Build();
+    }
+
+    // A Vertical Split makes a vertical edge. The entry starts the split mode, and a left press places the split.
+    private static MenuAction SplitEntry(PanelAreas panel, AreaLeaf? area, string id, string word, SplitDirection direction) =>
+        new(id, word + " Split", "Split" + word, () => panel.StartSplit(area!, direction)) { CanRun = area is not null };
 }

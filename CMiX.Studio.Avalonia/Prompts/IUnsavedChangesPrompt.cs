@@ -3,11 +3,10 @@
 
 using System.Threading.Tasks;
 
-namespace CMiX.Studio.Avalonia.Prompts
+namespace CMiX.Studio.Avalonia.Prompts;
+
+// Asks the user what to do with the unsaved changes of the project before the window closes.
+public interface IUnsavedChangesPrompt
 {
-    // Asks the user what to do with the unsaved changes of the project before the window closes.
-    public interface IUnsavedChangesPrompt
-    {
-        Task<UnsavedChangesChoice> AskAsync();
-    }
+    Task<UnsavedChangesChoice> AskAsync();
 }

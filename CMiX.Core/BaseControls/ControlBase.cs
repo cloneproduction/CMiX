@@ -4,15 +4,14 @@
 using CMiX.Core.Persistence;
 using CommunityToolkit.Mvvm.ComponentModel;
 
-namespace CMiX.Core.BaseControls
+namespace CMiX.Core.BaseControls;
+
+// A control that saves and loads the properties that it shares with its model.
+public abstract class ControlBase : ObservableObject, IControl
 {
-    // A control that saves and loads the properties that it shares with its model.
-    public abstract class ControlBase : ObservableObject, IControl
-    {
-        public Guid ID { get; set; } = Guid.NewGuid();
+    public Guid ID { get; set; } = Guid.NewGuid();
 
-        public virtual IControlModel ToModel() => ModelMapper.Save(this);
+    public virtual IControlModel ToModel() => ModelMapper.Save(this);
 
-        public virtual void FromModel(IControlModel model) => ModelMapper.Load(this, model);
-    }
+    public virtual void FromModel(IControlModel model) => ModelMapper.Load(this, model);
 }

@@ -6,28 +6,27 @@ using Avalonia.Xaml.Interactivity;
 using CMiX.Core.Modulation.Modulators;
 using CMiX.UI.Controls.Collection;
 
-namespace CMiX.Studio.Avalonia.Views.Modulation
+namespace CMiX.Studio.Avalonia.Views.Modulation;
+
+// Tells the modulator of a Card while the pointer is over the panel.
+// A Card with another model, such as a modifier, is left alone.
+public class ModulatorHoverBehavior : Behavior<Card>
 {
-    // Tells the modulator of a Card while the pointer is over the panel.
-    // A Card with another model, such as a modifier, is left alone.
-    public class ModulatorHoverBehavior : Behavior<Card>
+    protected override void OnAttached()
     {
-        protected override void OnAttached()
-        {
-            base.OnAttached();
-            AssociatedObject!.PropertyChanged += OnPropertyChanged;
-        }
+        base.OnAttached();
+        AssociatedObject!.PropertyChanged += OnPropertyChanged;
+    }
 
-        protected override void OnDetaching()
-        {
-            AssociatedObject!.PropertyChanged -= OnPropertyChanged;
-            base.OnDetaching();
-        }
+    protected override void OnDetaching()
+    {
+        AssociatedObject!.PropertyChanged -= OnPropertyChanged;
+        base.OnDetaching();
+    }
 
-        private void OnPropertyChanged(object? sender, AvaloniaPropertyChangedEventArgs e)
-        {
-            if (e.Property == Card.IsHoveredProperty && AssociatedObject!.DataContext is IModulator modulator)
-                modulator.IsHovered = (bool)e.NewValue!;
-        }
+    private void OnPropertyChanged(object? sender, AvaloniaPropertyChangedEventArgs e)
+    {
+        if (e.Property == Card.IsHoveredProperty && AssociatedObject!.DataContext is IModulator modulator)
+            modulator.IsHovered = (bool)e.NewValue!;
     }
 }

@@ -11,73 +11,72 @@ using CMiX.UI.Tests.Support;
 using CMiX.UI.Wheel;
 using Xunit;
 
-namespace CMiX.UI.Tests.Wheel
+namespace CMiX.UI.Tests.Wheel;
+
+// WheelStepSwitch.Follow: the wheel handler is on the control while IsSteppable is true, once.
+public class WheelStepSwitchTests
 {
-    // WheelStepSwitch.Follow: the wheel handler is on the control while IsSteppable is true, once.
-    public class WheelStepSwitchTests
+    // A property only for these tests. The handler counts its calls in the Tag of the Border.
+    private static readonly AttachedProperty<bool> IsSteppableProperty =
+        AvaloniaProperty.RegisterAttached<Border, bool>("IsSteppable", typeof(WheelStepSwitchTests), false);
+
+    static WheelStepSwitchTests() => WheelStepSwitch.Follow<Border>(IsSteppableProperty, OnWheel, RoutingStrategies.Tunnel);
+
+    private static void OnWheel(object? sender, PointerWheelEventArgs e)
     {
-        // A property only for these tests. The handler counts its calls in the Tag of the Border.
-        private static readonly AttachedProperty<bool> IsSteppableProperty =
-            AvaloniaProperty.RegisterAttached<Border, bool>("IsSteppable", typeof(WheelStepSwitchTests), false);
+        var border = (Border)sender!;
+        border.Tag = (int)border.Tag! + 1;
+    }
 
-        static WheelStepSwitchTests() => WheelStepSwitch.Follow<Border>(IsSteppableProperty, OnWheel, RoutingStrategies.Tunnel);
+    private static Border Show()
+    {
+        var border = new Border { Tag = 0, Width = 100, Height = 100 };
+        TestWindow.Show(border, 200, 200);
+        return border;
+    }
 
-        private static void OnWheel(object? sender, PointerWheelEventArgs e)
-        {
-            var border = (Border)sender!;
-            border.Tag = (int)border.Tag! + 1;
-        }
+    private static void Wheel(Control target)
+    {
+        target.RaiseEvent(new PointerWheelEventArgs(
+            target, new Pointer(Pointer.GetNextFreeId(), PointerType.Mouse, true), TopLevel.GetTopLevel(target)!,
+            new Point(10, 10), 0, new PointerPointProperties(RawInputModifiers.None, PointerUpdateKind.Other),
+            KeyModifiers.Control, new Vector(0, -1))
+        { RoutedEvent = InputElement.PointerWheelChangedEvent });
+        Dispatcher.UIThread.RunJobs();
+    }
 
-        private static Border Show()
-        {
-            var border = new Border { Tag = 0, Width = 100, Height = 100 };
-            TestWindow.Show(border, 200, 200);
-            return border;
-        }
+    [AvaloniaFact]
+    public void Follow_IsSteppableTrue_AddsTheHandler()
+    {
+        var border = Show();
+        border.SetValue(IsSteppableProperty, true);
 
-        private static void Wheel(Control target)
-        {
-            target.RaiseEvent(new PointerWheelEventArgs(
-                target, new Pointer(Pointer.GetNextFreeId(), PointerType.Mouse, true), TopLevel.GetTopLevel(target)!,
-                new Point(10, 10), 0, new PointerPointProperties(RawInputModifiers.None, PointerUpdateKind.Other),
-                KeyModifiers.Control, new Vector(0, -1))
-            { RoutedEvent = InputElement.PointerWheelChangedEvent });
-            Dispatcher.UIThread.RunJobs();
-        }
+        Wheel(border);
 
-        [AvaloniaFact]
-        public void Follow_IsSteppableTrue_AddsTheHandler()
-        {
-            var border = Show();
-            border.SetValue(IsSteppableProperty, true);
+        Assert.Equal(1, border.Tag);
+    }
 
-            Wheel(border);
+    [AvaloniaFact]
+    public void Follow_IsSteppableFalseAfterTrue_RemovesTheHandler()
+    {
+        var border = Show();
+        border.SetValue(IsSteppableProperty, true);
+        border.SetValue(IsSteppableProperty, false);
 
-            Assert.Equal(1, border.Tag);
-        }
+        Wheel(border);
 
-        [AvaloniaFact]
-        public void Follow_IsSteppableFalseAfterTrue_RemovesTheHandler()
-        {
-            var border = Show();
-            border.SetValue(IsSteppableProperty, true);
-            border.SetValue(IsSteppableProperty, false);
+        Assert.Equal(0, border.Tag);
+    }
 
-            Wheel(border);
+    [AvaloniaFact]
+    public void Follow_IsSteppableTrueTwice_AddsTheHandlerOnce()
+    {
+        var border = Show();
+        border.SetValue(IsSteppableProperty, true);
+        border.SetValue(IsSteppableProperty, true, Avalonia.Data.BindingPriority.Style);
 
-            Assert.Equal(0, border.Tag);
-        }
+        Wheel(border);
 
-        [AvaloniaFact]
-        public void Follow_IsSteppableTrueTwice_AddsTheHandlerOnce()
-        {
-            var border = Show();
-            border.SetValue(IsSteppableProperty, true);
-            border.SetValue(IsSteppableProperty, true, Avalonia.Data.BindingPriority.Style);
-
-            Wheel(border);
-
-            Assert.Equal(1, border.Tag);
-        }
+        Assert.Equal(1, border.Tag);
     }
 }

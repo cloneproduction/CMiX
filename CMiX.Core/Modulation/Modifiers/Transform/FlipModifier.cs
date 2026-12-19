@@ -5,17 +5,16 @@ using CMiX.Core.BaseControls;
 using CMiX.Core.Entities;
 using CMiX.Core.Factories;
 
-namespace CMiX.Core.Modulation.Modifiers
-{
-    [ModifierPanel(typeof(Entity))]
-    public class FlipModifier : Modifier
-    {
-        public FlipModifier(PartFactory parts) : base(parts)
-        {
-            DirectionXYZ = parts.Make<DirectionXYZ>();
-        }
+namespace CMiX.Core.Modulation.Modifiers;
 
-        // Not modulatable.
-        public DirectionXYZ DirectionXYZ { get; set; }
+[ModifierPanel(typeof(Entity))]
+public class FlipModifier : Modifier
+{
+    public FlipModifier(PartFactory parts) : base(parts)
+    {
+        DirectionXYZ = parts.Make<DirectionXYZ>();
     }
+
+    // Not modulatable.
+    public DirectionXYZ DirectionXYZ { get; set; }
 }

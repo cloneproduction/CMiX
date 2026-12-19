@@ -6,71 +6,70 @@ using CMiX.Core.Texturing;
 using CMiX.Core.Texturing.Filters;
 using CMiX.Core.Texturing.Sources;
 
-namespace CMiX.Core.Presets
+namespace CMiX.Core.Presets;
+
+// Holds the presets that ship with CMiX, keyed by the model type.
+public class FactoryPresets
 {
-    // Holds the presets that ship with CMiX, keyed by the model type.
-    public class FactoryPresets
+    // The shader types with a list of their own.
+    private static readonly Dictionary<Type, Func<IReadOnlyList<Preset>>> Lists = new()
     {
-        // The shader types with a list of their own.
-        private static readonly Dictionary<Type, Func<IReadOnlyList<Preset>>> Lists = new()
-        {
-            [typeof(MosaicModel)] = MosaicPresets.All,
-            [typeof(WaveModel)] = WavePresets.All,
-            [typeof(LensModel)] = LensPresets.All,
-            [typeof(GradientMapModel)] = GradientMapPresets.All,
-            [typeof(ColorCurvesModel)] = ColorCurvesPresets.All,
-            [typeof(ColorGradingModel)] = ColorGradingPresets.All,
-            [typeof(TransformTextureModel)] = TransformTexturePresets.All,
-            [typeof(DisplaceModel)] = DisplacePresets.All,
-            [typeof(KaleidoscopeModel)] = KaleidoscopePresets.All,
-            [typeof(EdgeModel)] = EdgePresets.All,
-            [typeof(ThresholdModel)] = ThresholdPresets.All,
-            [typeof(BlurModel)] = BlurPresets.All,
-            [typeof(KuwaharaModel)] = KuwaharaPresets.All,
-            [typeof(SetAlphaModel)] = SetAlphaPresets.All,
-            [typeof(DitherModel)] = DitherPresets.All,
-            [typeof(AsciiModel)] = AsciiPresets.All,
-            [typeof(KeyingModel)] = KeyingPresets.All,
-            [typeof(ConvertColorModel)] = ConvertColorPresets.All,
-            [typeof(ToneMappingModel)] = ToneMappingPresets.All,
-            [typeof(ToneMappingChannelModel)] = ToneMappingChannelPresets.All,
-            [typeof(ColorMatrixModel)] = ColorMatrixPresets.All,
-            [typeof(SpreadingModel)] = SpreadingPresets.All,
-            [typeof(MotionModel)] = MotionPresets.All,
-            [typeof(MirrorModel)] = MirrorPresets.All,
-            [typeof(ConvolutionModel)] = ConvolutionPresets.All,
-            [typeof(SharpenModel)] = SharpenPresets.All,
-            [typeof(NormalMapModel)] = NormalMapPresets.All,
-            [typeof(NoiseModel)] = NoisePresets.All,
-            [typeof(FbmModel)] = FbmPresets.All,
-            [typeof(VoronoiModel)] = VoronoiPresets.All,
-            [typeof(WhiteNoiseModel)] = WhiteNoisePresets.All,
-            [typeof(ElectricityModel)] = ElectricityPresets.All,
-            [typeof(SolidColorModel)] = SolidColorPresets.All,
-            [typeof(RectangleModel)] = RectanglePresets.All,
-            [typeof(GradientModel)] = GradientPresets.All,
-            [typeof(GridPatternModel)] = GridPatternPresets.All,
-        };
+        [typeof(MosaicModel)] = MosaicPresets.All,
+        [typeof(WaveModel)] = WavePresets.All,
+        [typeof(LensModel)] = LensPresets.All,
+        [typeof(GradientMapModel)] = GradientMapPresets.All,
+        [typeof(ColorCurvesModel)] = ColorCurvesPresets.All,
+        [typeof(ColorGradingModel)] = ColorGradingPresets.All,
+        [typeof(TransformTextureModel)] = TransformTexturePresets.All,
+        [typeof(DisplaceModel)] = DisplacePresets.All,
+        [typeof(KaleidoscopeModel)] = KaleidoscopePresets.All,
+        [typeof(EdgeModel)] = EdgePresets.All,
+        [typeof(ThresholdModel)] = ThresholdPresets.All,
+        [typeof(BlurModel)] = BlurPresets.All,
+        [typeof(KuwaharaModel)] = KuwaharaPresets.All,
+        [typeof(SetAlphaModel)] = SetAlphaPresets.All,
+        [typeof(DitherModel)] = DitherPresets.All,
+        [typeof(AsciiModel)] = AsciiPresets.All,
+        [typeof(KeyingModel)] = KeyingPresets.All,
+        [typeof(ConvertColorModel)] = ConvertColorPresets.All,
+        [typeof(ToneMappingModel)] = ToneMappingPresets.All,
+        [typeof(ToneMappingChannelModel)] = ToneMappingChannelPresets.All,
+        [typeof(ColorMatrixModel)] = ColorMatrixPresets.All,
+        [typeof(SpreadingModel)] = SpreadingPresets.All,
+        [typeof(MotionModel)] = MotionPresets.All,
+        [typeof(MirrorModel)] = MirrorPresets.All,
+        [typeof(ConvolutionModel)] = ConvolutionPresets.All,
+        [typeof(SharpenModel)] = SharpenPresets.All,
+        [typeof(NormalMapModel)] = NormalMapPresets.All,
+        [typeof(NoiseModel)] = NoisePresets.All,
+        [typeof(FbmModel)] = FbmPresets.All,
+        [typeof(VoronoiModel)] = VoronoiPresets.All,
+        [typeof(WhiteNoiseModel)] = WhiteNoisePresets.All,
+        [typeof(ElectricityModel)] = ElectricityPresets.All,
+        [typeof(SolidColorModel)] = SolidColorPresets.All,
+        [typeof(RectangleModel)] = RectanglePresets.All,
+        [typeof(GradientModel)] = GradientPresets.All,
+        [typeof(GridPatternModel)] = GridPatternPresets.All,
+    };
 
-        // Each list is built on its first read.
-        private readonly ConcurrentDictionary<Type, IReadOnlyList<Preset>> _presets = new();
+    // Each list is built on its first read.
+    private readonly ConcurrentDictionary<Type, IReadOnlyList<Preset>> _presets = new();
 
-        // Every shader type has at least one preset.
-        public IReadOnlyList<Preset> For(Type modelType) => _presets.GetOrAdd(modelType, Build);
+    // Every shader type has at least one preset.
+    public IReadOnlyList<Preset> For(Type modelType) => _presets.GetOrAdd(modelType, Build);
 
-        private static IReadOnlyList<Preset> Build(Type modelType)
-        {
-            if (Lists.TryGetValue(modelType, out var list))
-                return list();
+    private static IReadOnlyList<Preset> Build(Type modelType)
+    {
+        if (Lists.TryGetValue(modelType, out var list))
+            return list();
 
-            return DefaultPresets(modelType);
-        }
+        return DefaultPresets(modelType);
+    }
 
-        // One preset with the defaults of the shader, named Default.
-        private static IReadOnlyList<Preset> DefaultPresets(Type modelType)
-        {
-            var model = (TextureShaderModel)Activator.CreateInstance(modelType);
-            return [Preset.Named("Default", model)];
-        }
+    // One preset with the defaults of the shader, named Default.
+    private static IReadOnlyList<Preset> DefaultPresets(Type modelType)
+    {
+        var model = (TextureShaderModel)Activator.CreateInstance(modelType);
+        return [Preset.Named("Default", model)];
     }
 }

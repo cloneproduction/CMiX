@@ -6,28 +6,27 @@ using Avalonia.Controls.Primitives;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 
-namespace CMiX.UI.Wheel
+namespace CMiX.UI.Wheel;
+
+// Ctrl and the wheel over a ToggleButton flip it once per wheel event. A plain wheel goes on to the panel around.
+public static class ToggleButtonWheel
 {
-    // Ctrl and the wheel over a ToggleButton flip it once per wheel event. A plain wheel goes on to the panel around.
-    public static class ToggleButtonWheel
+    public static readonly AttachedProperty<bool> IsSteppableProperty =
+        AvaloniaProperty.RegisterAttached<ToggleButton, bool>("IsSteppable", typeof(ToggleButtonWheel), false);
+
+    public static bool GetIsSteppable(ToggleButton toggle) => toggle.GetValue(IsSteppableProperty);
+    public static void SetIsSteppable(ToggleButton toggle, bool value) => toggle.SetValue(IsSteppableProperty, value);
+
+    static ToggleButtonWheel() => WheelStepSwitch.Follow<ToggleButton>(IsSteppableProperty, OnTunnel, RoutingStrategies.Tunnel);
+
+    private static void OnTunnel(object? sender, PointerWheelEventArgs e)
     {
-        public static readonly AttachedProperty<bool> IsSteppableProperty =
-            AvaloniaProperty.RegisterAttached<ToggleButton, bool>("IsSteppable", typeof(ToggleButtonWheel), false);
+        var toggle = (ToggleButton)sender!;
+        if (!WheelStepRules.IsStepFor(toggle, e))
+            return;
 
-        public static bool GetIsSteppable(ToggleButton toggle) => toggle.GetValue(IsSteppableProperty);
-        public static void SetIsSteppable(ToggleButton toggle, bool value) => toggle.SetValue(IsSteppableProperty, value);
-
-        static ToggleButtonWheel() => WheelStepSwitch.Follow<ToggleButton>(IsSteppableProperty, OnTunnel, RoutingStrategies.Tunnel);
-
-        private static void OnTunnel(object? sender, PointerWheelEventArgs e)
-        {
-            var toggle = (ToggleButton)sender!;
-            if (!WheelStepRules.IsStepFor(toggle, e))
-                return;
-
-            // SetCurrentValue keeps every binding of IsChecked, as a click of Avalonia does.
-            toggle.SetCurrentValue(ToggleButton.IsCheckedProperty, toggle.IsChecked != true);
-            e.Handled = true;
-        }
+        // SetCurrentValue keeps every binding of IsChecked, as a click of Avalonia does.
+        toggle.SetCurrentValue(ToggleButton.IsCheckedProperty, toggle.IsChecked != true);
+        e.Handled = true;
     }
 }

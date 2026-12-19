@@ -3,33 +3,32 @@
 
 using VL.Lib.Collections;
 
-namespace CMiX.Core.Texturing.Luts
+namespace CMiX.Core.Texturing.Luts;
+
+// The table of a .cube file as a strip: Size slices of blue side by side, red along x, green along y.
+// Colors holds r, g, b, 1 for each texel, row by row. Error is empty when the file is good.
+public sealed class CubeLutFile
 {
-    // The table of a .cube file as a strip: Size slices of blue side by side, red along x, green along y.
-    // Colors holds r, g, b, 1 for each texel, row by row. Error is empty when the file is good.
-    public sealed class CubeLutFile
+    private CubeLutFile(int size, Spread<float> colors, string error)
     {
-        private CubeLutFile(int size, Spread<float> colors, string error)
-        {
-            Size = size;
-            Colors = colors;
-            Error = error;
-        }
-
-        public int Size { get; }
-        public Spread<float> Colors { get; }
-        public string Error { get; }
-
-        // True when the file could not be read from the disk. A later read can succeed.
-        public bool IsUnreadable { get; private init; }
-
-        // No file: no table and no error.
-        public static CubeLutFile None { get; } = new(0, [], string.Empty);
-
-        public static CubeLutFile Of(int size, Spread<float> colors) => new(size, colors, string.Empty);
-
-        public static CubeLutFile Refused(string error) => new(0, [], error);
-
-        public static CubeLutFile Unreadable(string error) => new(0, [], error) { IsUnreadable = true };
+        Size = size;
+        Colors = colors;
+        Error = error;
     }
+
+    public int Size { get; }
+    public Spread<float> Colors { get; }
+    public string Error { get; }
+
+    // True when the file could not be read from the disk. A later read can succeed.
+    public bool IsUnreadable { get; private init; }
+
+    // No file: no table and no error.
+    public static CubeLutFile None { get; } = new(0, [], string.Empty);
+
+    public static CubeLutFile Of(int size, Spread<float> colors) => new(size, colors, string.Empty);
+
+    public static CubeLutFile Refused(string error) => new(0, [], error);
+
+    public static CubeLutFile Unreadable(string error) => new(0, [], error) { IsUnreadable = true };
 }

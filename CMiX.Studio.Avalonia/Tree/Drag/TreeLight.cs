@@ -4,21 +4,20 @@
 using System.Collections.Generic;
 using CMiX.Studio.Avalonia.Tree.Entries;
 
-namespace CMiX.Studio.Avalonia.Tree.Drag
+namespace CMiX.Studio.Avalonia.Tree.Drag;
+
+// The keys are entries of the live snapshot. Every entry that is not bright is dimmed.
+public sealed class TreeLight
 {
-    // The keys are entries of the live snapshot. Every entry that is not bright is dimmed.
-    public sealed class TreeLight
+    public TreeLight(IReadOnlySet<TreeEntryKey> possibleTargets, IReadOnlySet<TreeEntryKey> brightEntries)
     {
-        public TreeLight(IReadOnlySet<TreeEntryKey> possibleTargets, IReadOnlySet<TreeEntryKey> brightEntries)
-        {
-            PossibleTargets = possibleTargets;
-            BrightEntries = brightEntries;
-        }
-
-        public IReadOnlySet<TreeEntryKey> PossibleTargets { get; }
-
-        public IReadOnlySet<TreeEntryKey> BrightEntries { get; }
-
-        public bool IsBright(TreeEntryKey key) => BrightEntries.Contains(key);
+        PossibleTargets = possibleTargets;
+        BrightEntries = brightEntries;
     }
+
+    public IReadOnlySet<TreeEntryKey> PossibleTargets { get; }
+
+    public IReadOnlySet<TreeEntryKey> BrightEntries { get; }
+
+    public bool IsBright(TreeEntryKey key) => BrightEntries.Contains(key);
 }

@@ -4,18 +4,17 @@
 using System;
 using Avalonia;
 
-namespace CMiX.UI.Drag
-{
-    // A press becomes a drag when the pointer moves Distance pixels or more. A shorter move is a click.
-    internal static class DragStartRules
-    {
-        public const double Distance = 4.0;
+namespace CMiX.UI.Drag;
 
-        public static bool IsDrag(Point start, Point now)
-        {
-            double dx = now.X - start.X;
-            double dy = now.Y - start.Y;
-            return Math.Sqrt(dx * dx + dy * dy) >= Distance;
-        }
+// A press becomes a drag when the pointer moves Distance pixels or more. A shorter move is a click.
+internal static class DragStartRules
+{
+    public const double Distance = 4.0;
+
+    public static bool IsDrag(Point start, Point now)
+    {
+        double dx = now.X - start.X;
+        double dy = now.Y - start.Y;
+        return Math.Sqrt(dx * dx + dy * dy) >= Distance;
     }
 }

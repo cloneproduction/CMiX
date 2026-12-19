@@ -14,145 +14,144 @@ using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 using CoreMaskTexture = CMiX.Core.Texturing.MaskTexture;
 
-namespace CMiX.Studio.Avalonia.Tests.Views.Texturing
+namespace CMiX.Studio.Avalonia.Tests.Views.Texturing;
+
+// The mask panel. Filter and Transform only make sense once the slot holds a texture.
+public class MaskTextureViewTests : IDisposable
 {
-    // The mask panel. Filter and Transform only make sense once the slot holds a texture.
-    public class MaskTextureViewTests : IDisposable
+    private readonly TestWindows windows = new();
+
+    public void Dispose() => windows.Dispose();
+
+    private List<object?> VisibleHeaders(CoreMaskTexture mask)
     {
-        private readonly TestWindows windows = new();
+        var view = new CMiX.Studio.Avalonia.Views.MaskTexture { DataContext = mask };
+        windows.Add(new Window { Content = view, Width = 400, Height = 800 }).Show();
+        Dispatcher.UIThread.RunJobs();
 
-        public void Dispose() => windows.Dispose();
+        return view.GetVisualDescendants().OfType<ExpanderIndented>()
+            .Where(expander => expander.IsEffectivelyVisible)
+            .Select(expander => expander.Header)
+            .ToList();
+    }
 
-        private List<object?> VisibleHeaders(CoreMaskTexture mask)
-        {
-            var view = new CMiX.Studio.Avalonia.Views.MaskTexture { DataContext = mask };
-            windows.Add(new Window { Content = view, Width = 400, Height = 800 }).Show();
-            Dispatcher.UIThread.RunJobs();
+    private static CoreMaskTexture CreateMask() =>
+        (CoreMaskTexture)TestServiceProviderFactory.Create().GetRequiredService<ControlFactory>().Create(typeof(CoreMaskTexture));
 
-            return view.GetVisualDescendants().OfType<ExpanderIndented>()
-                .Where(expander => expander.IsEffectivelyVisible)
-                .Select(expander => expander.Header)
-                .ToList();
-        }
+    // An expander of the mask. The panel of a shader source has a Transform of its own.
+    private static ExpanderIndented ExpanderWithHeader(Control view, string header) =>
+        view.GetVisualDescendants().OfType<ExpanderIndented>()
+            .Single(expander => Equals(expander.Header, header) && expander.FindAncestorOfType<CMiX.Studio.Avalonia.Views.Texturing.PanelShader>() is null);
 
-        private static CoreMaskTexture CreateMask() =>
-            (CoreMaskTexture)TestServiceProviderFactory.Create().GetRequiredService<ControlFactory>().Create(typeof(CoreMaskTexture));
+    private (CoreMaskTexture Mask, CMiX.Studio.Avalonia.Views.MaskTexture View) ShowWithATexture()
+    {
+        var mask = CreateMask();
+        mask.TextureManager.AddItem(typeof(Gradient));
+        var view = new CMiX.Studio.Avalonia.Views.MaskTexture { DataContext = mask };
+        windows.Add(new Window { Content = view, Width = 400, Height = 800 }).Show();
+        Dispatcher.UIThread.RunJobs();
+        return (mask, view);
+    }
 
-        // An expander of the mask. The panel of a shader source has a Transform of its own.
-        private static ExpanderIndented ExpanderWithHeader(Control view, string header) =>
-            view.GetVisualDescendants().OfType<ExpanderIndented>()
-                .Single(expander => Equals(expander.Header, header) && expander.FindAncestorOfType<CMiX.Studio.Avalonia.Views.Texturing.PanelShader>() is null);
+    private static double TopOf(Control control, Control view) => control.TranslatePoint(new Point(0, 0), view)!.Value.Y;
 
-        private (CoreMaskTexture Mask, CMiX.Studio.Avalonia.Views.MaskTexture View) ShowWithATexture()
-        {
-            var mask = CreateMask();
-            mask.TextureManager.AddItem(typeof(Gradient));
-            var view = new CMiX.Studio.Avalonia.Views.MaskTexture { DataContext = mask };
-            windows.Add(new Window { Content = view, Width = 400, Height = 800 }).Show();
-            Dispatcher.UIThread.RunJobs();
-            return (mask, view);
-        }
+    private static (ComboBoxCaptioned MaskChannel, ToggleButtonCaptioned Invert, ListPrefabSlot Slot) SlotAndMaskControls(Control view) =>
+        (view.GetVisualDescendants().OfType<ComboBoxCaptioned>().Single(combo => combo.Caption == "MaskChannel"),
+         view.GetVisualDescendants().OfType<ToggleButtonCaptioned>().Single(toggle => toggle.Caption == "Invert"),
+         view.GetVisualDescendants().OfType<ListPrefabSlot>().Single());
 
-        private static double TopOf(Control control, Control view) => control.TranslatePoint(new Point(0, 0), view)!.Value.Y;
+    [AvaloniaFact]
+    public void MaskChannelAndInvert_SitUnderTheSlot_AndAboveFilterAndTransform()
+    {
+        var (_, view) = ShowWithATexture();
+        var (maskChannel, invert, slot) = SlotAndMaskControls(view);
+        var below = new Control[] { ExpanderWithHeader(view, "Filter"), ExpanderWithHeader(view, "Mask Transform") };
 
-        private static (ComboBoxCaptioned MaskChannel, ToggleButtonCaptioned Invert, ListPrefabSlot Slot) SlotAndMaskControls(Control view) =>
-            (view.GetVisualDescendants().OfType<ComboBoxCaptioned>().Single(combo => combo.Caption == "MaskChannel"),
-             view.GetVisualDescendants().OfType<ToggleButtonCaptioned>().Single(toggle => toggle.Caption == "Invert"),
-             view.GetVisualDescendants().OfType<ListPrefabSlot>().Single());
+        Assert.True(TopOf(slot, view) < TopOf(maskChannel, view));
+        Assert.True(TopOf(maskChannel, view) < TopOf(invert, view));
+        Assert.All(below, control => Assert.True(TopOf(invert, view) < TopOf(control, view)));
+    }
 
-        [AvaloniaFact]
-        public void MaskChannelAndInvert_SitUnderTheSlot_AndAboveFilterAndTransform()
-        {
-            var (_, view) = ShowWithATexture();
-            var (maskChannel, invert, slot) = SlotAndMaskControls(view);
-            var below = new Control[] { ExpanderWithHeader(view, "Filter"), ExpanderWithHeader(view, "Mask Transform") };
+    [AvaloniaFact]
+    public void Show_AnEmptySlot_ShowsMaskChannelAndInvertUnderTheSlot()
+    {
+        var mask = CreateMask();
+        var view = new CMiX.Studio.Avalonia.Views.MaskTexture { DataContext = mask };
+        windows.Add(new Window { Content = view, Width = 400, Height = 800 }).Show();
+        Dispatcher.UIThread.RunJobs();
+        var (maskChannel, invert, slot) = SlotAndMaskControls(view);
 
-            Assert.True(TopOf(slot, view) < TopOf(maskChannel, view));
-            Assert.True(TopOf(maskChannel, view) < TopOf(invert, view));
-            Assert.All(below, control => Assert.True(TopOf(invert, view) < TopOf(control, view)));
-        }
+        Assert.True(maskChannel.IsEffectivelyVisible);
+        Assert.True(invert.IsEffectivelyVisible);
+        Assert.True(TopOf(slot, view) < TopOf(maskChannel, view));
+    }
 
-        [AvaloniaFact]
-        public void Show_AnEmptySlot_ShowsMaskChannelAndInvertUnderTheSlot()
-        {
-            var mask = CreateMask();
-            var view = new CMiX.Studio.Avalonia.Views.MaskTexture { DataContext = mask };
-            windows.Add(new Window { Content = view, Width = 400, Height = 800 }).Show();
-            Dispatcher.UIThread.RunJobs();
-            var (maskChannel, invert, slot) = SlotAndMaskControls(view);
+    [AvaloniaFact]
+    public void Show_TheTextureSettings_AreNotInAnExpander()
+    {
+        var (_, view) = ShowWithATexture();
 
-            Assert.True(maskChannel.IsEffectivelyVisible);
-            Assert.True(invert.IsEffectivelyVisible);
-            Assert.True(TopOf(slot, view) < TopOf(maskChannel, view));
-        }
+        Assert.DoesNotContain(view.GetVisualDescendants().OfType<ExpanderIndented>(), expander => Equals(expander.Header, "Settings"));
+    }
 
-        [AvaloniaFact]
-        public void Show_TheTextureSettings_AreNotInAnExpander()
-        {
-            var (_, view) = ShowWithATexture();
+    [AvaloniaFact]
+    public void Show_FilterAndTransform_HaveTheSameIndentation()
+    {
+        var (_, view) = ShowWithATexture();
 
-            Assert.DoesNotContain(view.GetVisualDescendants().OfType<ExpanderIndented>(), expander => Equals(expander.Header, "Settings"));
-        }
+        var indentations = new[] { "Filter", "Mask Transform" }
+            .Select(header => ExpanderWithHeader(view, header).Indentation)
+            .Distinct()
+            .ToList();
 
-        [AvaloniaFact]
-        public void Show_FilterAndTransform_HaveTheSameIndentation()
-        {
-            var (_, view) = ShowWithATexture();
+        Assert.Equal(new[] { 4 }, indentations);
+    }
 
-            var indentations = new[] { "Filter", "Mask Transform" }
-                .Select(header => ExpanderWithHeader(view, header).Indentation)
-                .Distinct()
-                .ToList();
+    [AvaloniaFact]
+    public void Transform_HasItsOwnExpandedState_ApartFromTheMaskExpander()
+    {
+        var mask = CreateMask();
+        mask.TextureManager.AddItem(typeof(Gradient));
+        mask.IsExpanded = true;
+        var view = new CMiX.Studio.Avalonia.Views.MaskTexture { DataContext = mask };
+        windows.Add(new Window { Content = view, Width = 400, Height = 800 }).Show();
+        Dispatcher.UIThread.RunJobs();
+        var transform = ExpanderWithHeader(view, "Mask Transform");
 
-            Assert.Equal(new[] { 4 }, indentations);
-        }
+        // The transform is open, as every panel is when it is new.
+        Assert.True(transform.IsExpanded);
 
-        [AvaloniaFact]
-        public void Transform_HasItsOwnExpandedState_ApartFromTheMaskExpander()
-        {
-            var mask = CreateMask();
-            mask.TextureManager.AddItem(typeof(Gradient));
-            mask.IsExpanded = true;
-            var view = new CMiX.Studio.Avalonia.Views.MaskTexture { DataContext = mask };
-            windows.Add(new Window { Content = view, Width = 400, Height = 800 }).Show();
-            Dispatcher.UIThread.RunJobs();
-            var transform = ExpanderWithHeader(view, "Mask Transform");
+        transform.IsExpanded = false;
+        Dispatcher.UIThread.RunJobs();
 
-            // The transform is open, as every panel is when it is new.
-            Assert.True(transform.IsExpanded);
+        Assert.True(mask.IsExpanded);
+        Assert.False(mask.TransformIsExpanded);
 
-            transform.IsExpanded = false;
-            Dispatcher.UIThread.RunJobs();
+        transform.IsExpanded = true;
+        Dispatcher.UIThread.RunJobs();
 
-            Assert.True(mask.IsExpanded);
-            Assert.False(mask.TransformIsExpanded);
+        Assert.True(mask.IsExpanded);
+        Assert.True(mask.TransformIsExpanded);
+    }
 
-            transform.IsExpanded = true;
-            Dispatcher.UIThread.RunJobs();
+    [AvaloniaFact]
+    public void Show_AnEmptySlot_HidesFilterAndTransform()
+    {
+        var headers = VisibleHeaders(CreateMask());
 
-            Assert.True(mask.IsExpanded);
-            Assert.True(mask.TransformIsExpanded);
-        }
+        Assert.DoesNotContain("Filter", headers);
+        Assert.DoesNotContain("Mask Transform", headers);
+    }
 
-        [AvaloniaFact]
-        public void Show_AnEmptySlot_HidesFilterAndTransform()
-        {
-            var headers = VisibleHeaders(CreateMask());
+    [AvaloniaFact]
+    public void Show_ASlotWithATexture_ShowsFilterAndTransform()
+    {
+        var mask = CreateMask();
+        mask.TextureManager.AddItem(typeof(Gradient));
 
-            Assert.DoesNotContain("Filter", headers);
-            Assert.DoesNotContain("Mask Transform", headers);
-        }
+        var headers = VisibleHeaders(mask);
 
-        [AvaloniaFact]
-        public void Show_ASlotWithATexture_ShowsFilterAndTransform()
-        {
-            var mask = CreateMask();
-            mask.TextureManager.AddItem(typeof(Gradient));
-
-            var headers = VisibleHeaders(mask);
-
-            Assert.Contains("Filter", headers);
-            Assert.Contains("Mask Transform", headers);
-        }
+        Assert.Contains("Filter", headers);
+        Assert.Contains("Mask Transform", headers);
     }
 }

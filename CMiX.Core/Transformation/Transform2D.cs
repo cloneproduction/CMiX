@@ -5,25 +5,24 @@ using CMiX.Core.BaseControls;
 using CMiX.Core.Factories;
 using CMiX.Core.Modulation;
 
-namespace CMiX.Core.Transformation
+namespace CMiX.Core.Transformation;
+
+public class Transform2D : ControlBase
 {
-    public class Transform2D : ControlBase
+    public Transform2D(PartFactory parts)
     {
-        public Transform2D(PartFactory parts)
-        {
-            UniformScale = parts.Modulatable<float>().Labeled(nameof(UniformScale));
-            Translate = parts.Make<ModulatableVector2>().Labeled(nameof(Translate));
-            Scale = parts.Make<ModulatableVector2>().Labeled(nameof(Scale));
-            Rotate = parts.Modulatable<float>().Labeled(nameof(Rotate));
-        }
-
-        public ModulatableValue<float> UniformScale { get; }
-        public ModulatableVector2 Translate { get; }
-        public ModulatableVector2 Scale { get; }
-        public ModulatableValue<float> Rotate { get; }
-
-        // The values that an owner with modulators adds to them.
-        public IEnumerable<ModulatableValue<float>> Modulatables =>
-            [Translate.X, Translate.Y, Scale.X, Scale.Y, Rotate, UniformScale];
+        UniformScale = parts.Modulatable<float>().Labeled(nameof(UniformScale));
+        Translate = parts.Make<ModulatableVector2>().Labeled(nameof(Translate));
+        Scale = parts.Make<ModulatableVector2>().Labeled(nameof(Scale));
+        Rotate = parts.Modulatable<float>().Labeled(nameof(Rotate));
     }
+
+    public ModulatableValue<float> UniformScale { get; }
+    public ModulatableVector2 Translate { get; }
+    public ModulatableVector2 Scale { get; }
+    public ModulatableValue<float> Rotate { get; }
+
+    // The values that an owner with modulators adds to them.
+    public IEnumerable<ModulatableValue<float>> Modulatables =>
+        [Translate.X, Translate.Y, Scale.X, Scale.Y, Rotate, UniformScale];
 }

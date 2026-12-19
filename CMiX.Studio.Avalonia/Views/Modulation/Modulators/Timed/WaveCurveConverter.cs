@@ -11,24 +11,23 @@ using CMiX.Core.Modulation.Modulators;
 using CMiX.UI.Controls.Curves;
 using CoreEasing = CMiX.Core.Tempo.Easing;
 
-namespace CMiX.Studio.Avalonia.Views.Modulation
-{
-    // Gives the graph of an LFO from its Wave Type (the first value) and its Easing (the second).
-    // The other values only make the binding read it again when they change.
-    // The graph clips a value out of 0 to 1, as an easing such as Back or Elastic gives.
-    public class WaveCurveConverter : IMultiValueConverter
-    {
-        public object? Convert(IList<object?> values, Type targetType, object? parameter, CultureInfo culture)
-        {
-            if (values.Count < 2 || values[0] is not WaveType waveType || values[1] is not CoreEasing easing)
-                return AvaloniaProperty.UnsetValue;
+namespace CMiX.Studio.Avalonia.Views.Modulation;
 
-            var points = WaveCurve.Of(waveType, easing).Points
-                .Select(point => new CurvePoint(point.X, Math.Clamp(point.Y, 0f, 1f), (CurvePointShape)point.Shape, point.Bend))
-                .ToList();
-            var curve = CurveEdit.Identity();
-            curve.Load(points);
-            return curve;
-        }
+// Gives the graph of an LFO from its Wave Type (the first value) and its Easing (the second).
+// The other values only make the binding read it again when they change.
+// The graph clips a value out of 0 to 1, as an easing such as Back or Elastic gives.
+public class WaveCurveConverter : IMultiValueConverter
+{
+    public object? Convert(IList<object?> values, Type targetType, object? parameter, CultureInfo culture)
+    {
+        if (values.Count < 2 || values[0] is not WaveType waveType || values[1] is not CoreEasing easing)
+            return AvaloniaProperty.UnsetValue;
+
+        var points = WaveCurve.Of(waveType, easing).Points
+            .Select(point => new CurvePoint(point.X, Math.Clamp(point.Y, 0f, 1f), (CurvePointShape)point.Shape, point.Bend))
+            .ToList();
+        var curve = CurveEdit.Identity();
+        curve.Load(points);
+        return curve;
     }
 }

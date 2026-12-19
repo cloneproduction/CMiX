@@ -3,13 +3,12 @@
 
 using Avalonia.Controls;
 
-namespace CMiX.Studio.Avalonia.Views
+namespace CMiX.Studio.Avalonia.Views;
+
+public partial class FullscreenQuad : UserControl
 {
-    public partial class FullscreenQuad : UserControl
+    public FullscreenQuad()
     {
-        public FullscreenQuad()
-        {
-            InitializeComponent();
-        }
+        InitializeComponent();
     }
 }

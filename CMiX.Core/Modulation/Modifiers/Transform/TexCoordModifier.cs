@@ -4,25 +4,24 @@
 using CMiX.Core.Entities;
 using CMiX.Core.Factories;
 
-namespace CMiX.Core.Modulation.Modifiers
+namespace CMiX.Core.Modulation.Modifiers;
+
+[ModifierPanel(typeof(Entity))]
+public class TexCoordModifier : Modifier, ISpreadableModifier
 {
-    [ModifierPanel(typeof(Entity))]
-    public class TexCoordModifier : Modifier, ISpreadableModifier
+    public TexCoordModifier(PartFactory parts) : base(parts)
     {
-        public TexCoordModifier(PartFactory parts) : base(parts)
-        {
-            ModifierModeSelector = parts.Make<ModifierModeSelector>();
-            Modulators.Add(ModifierModeSelector.Bindables);
-            Transform = new TexCoordTransform(parts);
-            Bindables = Transform.Bindables;
-        }
-
-        public TexCoordTransform Transform { get; }
-        public ModulatableVector2 Location => Transform.Location;
-        public ModulatableVector2 Scale => Transform.Scale;
-        public ModulatableValue<float> Rotation => Transform.Rotation;
-        public ModulatableValue<float> Uniform => Transform.Uniform;
-
-        public ModifierModeSelector ModifierModeSelector { get; set; }
+        ModifierModeSelector = parts.Make<ModifierModeSelector>();
+        Modulators.Add(ModifierModeSelector.Bindables);
+        Transform = new TexCoordTransform(parts);
+        Bindables = Transform.Bindables;
     }
+
+    public TexCoordTransform Transform { get; }
+    public ModulatableVector2 Location => Transform.Location;
+    public ModulatableVector2 Scale => Transform.Scale;
+    public ModulatableValue<float> Rotation => Transform.Rotation;
+    public ModulatableValue<float> Uniform => Transform.Uniform;
+
+    public ModifierModeSelector ModifierModeSelector { get; set; }
 }

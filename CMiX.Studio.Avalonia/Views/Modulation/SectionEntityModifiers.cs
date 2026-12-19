@@ -8,80 +8,79 @@ using Avalonia.Data;
 using CMiX.Studio.Avalonia.Tree.Kinds;
 using CMiX.Studio.Avalonia.Tree.Nodes;
 
-namespace CMiX.Studio.Avalonia.Views.Modulation
+namespace CMiX.Studio.Avalonia.Views.Modulation;
+
+// The section that lists the modifiers or the filters of an item and adds one: the modifiers from PanelAddTypes,
+// the filters from the Add panel of the window (ListCardModifier.AddPanelInterface).
+// The theme binds Manager to ModifierManager and IsExpanded to ModifierManagerIsExpanded of the DataContext.
+// Content shows an extra PanelAddTypes below the first, for example the generic Entity modifiers of TextEntity.
+public class SectionEntityModifiers : ContentControl
 {
-    // The section that lists the modifiers or the filters of an item and adds one: the modifiers from PanelAddTypes,
-    // the filters from the Add panel of the window (ListCardModifier.AddPanelInterface).
-    // The theme binds Manager to ModifierManager and IsExpanded to ModifierManagerIsExpanded of the DataContext.
-    // Content shows an extra PanelAddTypes below the first, for example the generic Entity modifiers of TextEntity.
-    public class SectionEntityModifiers : ContentControl
+    public static readonly StyledProperty<string> HeaderProperty =
+        AvaloniaProperty.Register<SectionEntityModifiers, string>(nameof(Header), "Modifiers");
+
+    public string Header
     {
-        public static readonly StyledProperty<string> HeaderProperty =
-            AvaloniaProperty.Register<SectionEntityModifiers, string>(nameof(Header), "Modifiers");
+        get => GetValue(HeaderProperty);
+        set => SetValue(HeaderProperty, value);
+    }
 
-        public string Header
-        {
-            get => GetValue(HeaderProperty);
-            set => SetValue(HeaderProperty, value);
-        }
+    // The text of the add button.
+    public static readonly StyledProperty<string> CaptionProperty =
+        AvaloniaProperty.Register<SectionEntityModifiers, string>(nameof(Caption), "Add Modifier");
 
-        // The text of the add button.
-        public static readonly StyledProperty<string> CaptionProperty =
-            AvaloniaProperty.Register<SectionEntityModifiers, string>(nameof(Caption), "Add Modifier");
+    public string Caption
+    {
+        get => GetValue(CaptionProperty);
+        set => SetValue(CaptionProperty, value);
+    }
 
-        public string Caption
-        {
-            get => GetValue(CaptionProperty);
-            set => SetValue(CaptionProperty, value);
-        }
+    // The kind of the items. The add button shows its icon after the plus, and the closed section shows its badge.
+    public static readonly StyledProperty<TreeCategory> CategoryProperty =
+        AvaloniaProperty.Register<SectionEntityModifiers, TreeCategory>(nameof(Category), TreeCategory.Modifier);
 
-        // The kind of the items. The add button shows its icon after the plus, and the closed section shows its badge.
-        public static readonly StyledProperty<TreeCategory> CategoryProperty =
-            AvaloniaProperty.Register<SectionEntityModifiers, TreeCategory>(nameof(Category), TreeCategory.Modifier);
+    public TreeCategory Category
+    {
+        get => GetValue(CategoryProperty);
+        set => SetValue(CategoryProperty, value);
+    }
 
-        public TreeCategory Category
-        {
-            get => GetValue(CategoryProperty);
-            set => SetValue(CategoryProperty, value);
-        }
+    // The ModifierManager that the section lists.
+    public static readonly StyledProperty<object> ManagerProperty =
+        AvaloniaProperty.Register<SectionEntityModifiers, object>(nameof(Manager));
 
-        // The ModifierManager that the section lists.
-        public static readonly StyledProperty<object> ManagerProperty =
-            AvaloniaProperty.Register<SectionEntityModifiers, object>(nameof(Manager));
+    public object Manager
+    {
+        get => GetValue(ManagerProperty);
+        set => SetValue(ManagerProperty, value);
+    }
 
-        public object Manager
-        {
-            get => GetValue(ManagerProperty);
-            set => SetValue(ManagerProperty, value);
-        }
+    public static readonly StyledProperty<bool> IsExpandedProperty =
+        AvaloniaProperty.Register<SectionEntityModifiers, bool>(nameof(IsExpanded), true, defaultBindingMode: BindingMode.TwoWay);
 
-        public static readonly StyledProperty<bool> IsExpandedProperty =
-            AvaloniaProperty.Register<SectionEntityModifiers, bool>(nameof(IsExpanded), true, defaultBindingMode: BindingMode.TwoWay);
+    public bool IsExpanded
+    {
+        get => GetValue(IsExpandedProperty);
+        set => SetValue(IsExpandedProperty, value);
+    }
 
-        public bool IsExpanded
-        {
-            get => GetValue(IsExpandedProperty);
-            set => SetValue(IsExpandedProperty, value);
-        }
+    // PanelAddTypes lists the types that fit this owner.
+    public static readonly StyledProperty<Type> PanelOwnerProperty =
+        AvaloniaProperty.Register<SectionEntityModifiers, Type>(nameof(PanelOwner));
 
-        // PanelAddTypes lists the types that fit this owner.
-        public static readonly StyledProperty<Type> PanelOwnerProperty =
-            AvaloniaProperty.Register<SectionEntityModifiers, Type>(nameof(PanelOwner));
+    public Type PanelOwner
+    {
+        get => GetValue(PanelOwnerProperty);
+        set => SetValue(PanelOwnerProperty, value);
+    }
 
-        public Type PanelOwner
-        {
-            get => GetValue(PanelOwnerProperty);
-            set => SetValue(PanelOwnerProperty, value);
-        }
+    // The Add panel of the window lists the types that implement this interface, one row per category, when PanelOwner is not set.
+    public static readonly StyledProperty<Type> InterfaceProperty =
+        AvaloniaProperty.Register<SectionEntityModifiers, Type>(nameof(Interface));
 
-        // The Add panel of the window lists the types that implement this interface, one row per category, when PanelOwner is not set.
-        public static readonly StyledProperty<Type> InterfaceProperty =
-            AvaloniaProperty.Register<SectionEntityModifiers, Type>(nameof(Interface));
-
-        public Type Interface
-        {
-            get => GetValue(InterfaceProperty);
-            set => SetValue(InterfaceProperty, value);
-        }
+    public Type Interface
+    {
+        get => GetValue(InterfaceProperty);
+        set => SetValue(InterfaceProperty, value);
     }
 }

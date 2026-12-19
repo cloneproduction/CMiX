@@ -5,18 +5,17 @@ using CMiX.Core.BaseControls;
 using CMiX.Core.Factories;
 using CommunityToolkit.Mvvm.ComponentModel;
 
-namespace CMiX.Core.Rendering
+namespace CMiX.Core.Rendering;
+
+public partial class LocalReflection : ControlBase
 {
-    public partial class LocalReflection : ControlBase
+    public LocalReflection(PartFactory parts)
     {
-        public LocalReflection(PartFactory parts)
-        {
-            IsEnabled = parts.Value<bool>();
-        }
-
-        public GenericValue<bool> IsEnabled { get; set; }
-
-        [ObservableProperty]
-        private bool isExpanded = true;
+        IsEnabled = parts.Value<bool>();
     }
+
+    public GenericValue<bool> IsEnabled { get; set; }
+
+    [ObservableProperty]
+    private bool isExpanded = true;
 }

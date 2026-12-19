@@ -12,115 +12,114 @@ using Xunit;
 using Image = CMiX.Core.Texturing.Sources.Image;
 using TextureDropBehavior = CMiX.Studio.Avalonia.FileDrop.TextureDropBehavior;
 
-namespace CMiX.Studio.Avalonia.Tests.FileDrop
+namespace CMiX.Studio.Avalonia.Tests.FileDrop;
+
+// Files dropped on a texture list become textures that point to the files.
+public class TextureDropBehaviorTests : IDisposable
 {
-    // Files dropped on a texture list become textures that point to the files.
-    public class TextureDropBehaviorTests : IDisposable
+    private readonly TempFolder temp = TempFolder.Create("drop");
+
+    public void Dispose() => temp.Dispose();
+
+    private sealed class Dropper : TextureDropBehavior
     {
-        private readonly TempFolder temp = TempFolder.Create("drop");
+        public void Drop(IReadOnlyList<string> paths) => OnPathsDropped(paths);
+    }
 
-        public void Dispose() => temp.Dispose();
+    private static (PrefabManager Textures, UndoManager Undo, Dropper Dropper) Show()
+    {
+        var provider = TestServiceProviderFactory.Create();
+        var textures = provider.GetRequiredService<PrefabManager>();
+        var undo = provider.GetRequiredService<UndoManager>();
+        return (textures, undo, new Dropper { PrefabManager = textures, PathDropRules = provider.GetRequiredService<PathDropRules>() });
+    }
 
-        private sealed class Dropper : TextureDropBehavior
-        {
-            public void Drop(IReadOnlyList<string> paths) => OnPathsDropped(paths);
-        }
+    [AvaloniaFact]
+    public void Drop_AnImage_AddsAnImageTextureThatPointsToTheFile()
+    {
+        var (textures, _, dropper) = Show();
+        var path = temp.File("one.png");
 
-        private static (PrefabManager Textures, UndoManager Undo, Dropper Dropper) Show()
-        {
-            var provider = TestServiceProviderFactory.Create();
-            var textures = provider.GetRequiredService<PrefabManager>();
-            var undo = provider.GetRequiredService<UndoManager>();
-            return (textures, undo, new Dropper { PrefabManager = textures, PathDropRules = provider.GetRequiredService<PathDropRules>() });
-        }
+        dropper.Drop([path]);
 
-        [AvaloniaFact]
-        public void Drop_AnImage_AddsAnImageTextureThatPointsToTheFile()
-        {
-            var (textures, _, dropper) = Show();
-            var path = temp.File("one.png");
+        var image = Assert.IsType<Image>(Assert.Single(textures.ManagerData.Items));
+        Assert.Equal(path, image.AssetSelector.Asset.FilePath);
+        Assert.Same(image, textures.SelectedItem);
+    }
 
-            dropper.Drop([path]);
+    [AvaloniaFact]
+    public void Drop_AnImage_IsOneUndoStep()
+    {
+        var (textures, undo, dropper) = Show();
+        undo.Clear();
 
-            var image = Assert.IsType<Image>(Assert.Single(textures.ManagerData.Items));
-            Assert.Equal(path, image.AssetSelector.Asset.FilePath);
-            Assert.Same(image, textures.SelectedItem);
-        }
+        dropper.Drop([temp.File("one.png")]);
+        undo.Undo();
 
-        [AvaloniaFact]
-        public void Drop_AnImage_IsOneUndoStep()
-        {
-            var (textures, undo, dropper) = Show();
-            undo.Clear();
+        Assert.Empty(textures.ManagerData.Items);
+    }
 
-            dropper.Drop([temp.File("one.png")]);
-            undo.Undo();
+    [AvaloniaFact]
+    public void Drop_ThreeFiles_IsOneUndoStep()
+    {
+        var (textures, undo, dropper) = Show();
+        undo.Clear();
 
-            Assert.Empty(textures.ManagerData.Items);
-        }
+        dropper.Drop([temp.File("one.png"), temp.File("two.png"), temp.File("clip.mp4")]);
+        Assert.Equal(3, textures.ManagerData.Items.Count);
+        undo.Undo();
 
-        [AvaloniaFact]
-        public void Drop_ThreeFiles_IsOneUndoStep()
-        {
-            var (textures, undo, dropper) = Show();
-            undo.Clear();
+        Assert.Empty(textures.ManagerData.Items);
+    }
 
-            dropper.Drop([temp.File("one.png"), temp.File("two.png"), temp.File("clip.mp4")]);
-            Assert.Equal(3, textures.ManagerData.Items.Count);
-            undo.Undo();
+    [AvaloniaFact]
+    public void Create_TheBehavior_AcceptsFilesAndFoldersByDefault()
+    {
+        Assert.Equal(FileDropMode.FilesAndFolders, new TextureDropBehavior().Mode);
+    }
 
-            Assert.Empty(textures.ManagerData.Items);
-        }
+    [AvaloniaFact]
+    public void Drop_AFolderWithImages_AddsASequencePlayerThatPointsToTheFolder()
+    {
+        var (textures, _, dropper) = Show();
+        var folder = temp.Folder("frames", "frame_0001.png", "frame_0002.png");
 
-        [AvaloniaFact]
-        public void Create_TheBehavior_AcceptsFilesAndFoldersByDefault()
-        {
-            Assert.Equal(FileDropMode.FilesAndFolders, new TextureDropBehavior().Mode);
-        }
+        dropper.Drop([folder]);
 
-        [AvaloniaFact]
-        public void Drop_AFolderWithImages_AddsASequencePlayerThatPointsToTheFolder()
-        {
-            var (textures, _, dropper) = Show();
-            var folder = temp.Folder("frames", "frame_0001.png", "frame_0002.png");
+        var player = Assert.IsType<SequencePlayer>(Assert.Single(textures.ManagerData.Items));
+        Assert.Equal(folder, player.AssetSelector.Asset.FilePath);
+        Assert.IsType<FolderAsset>(player.AssetSelector.Asset);
+    }
 
-            dropper.Drop([folder]);
+    [AvaloniaFact]
+    public void Drop_AFolderWithoutImages_AddsNothing()
+    {
+        var (textures, _, dropper) = Show();
 
-            var player = Assert.IsType<SequencePlayer>(Assert.Single(textures.ManagerData.Items));
-            Assert.Equal(folder, player.AssetSelector.Asset.FilePath);
-            Assert.IsType<FolderAsset>(player.AssetSelector.Asset);
-        }
+        dropper.Drop([temp.Folder("docs", "notes.txt")]);
 
-        [AvaloniaFact]
-        public void Drop_AFolderWithoutImages_AddsNothing()
-        {
-            var (textures, _, dropper) = Show();
+        Assert.Empty(textures.ManagerData.Items);
+    }
 
-            dropper.Drop([temp.Folder("docs", "notes.txt")]);
+    [AvaloniaFact]
+    public void Drop_AFolderWithImages_IsOneUndoStep()
+    {
+        var (textures, undo, dropper) = Show();
+        undo.Clear();
 
-            Assert.Empty(textures.ManagerData.Items);
-        }
+        dropper.Drop([temp.Folder("frames", "frame_0001.png")]);
+        undo.Undo();
 
-        [AvaloniaFact]
-        public void Drop_AFolderWithImages_IsOneUndoStep()
-        {
-            var (textures, undo, dropper) = Show();
-            undo.Clear();
+        Assert.Empty(textures.ManagerData.Items);
+    }
 
-            dropper.Drop([temp.Folder("frames", "frame_0001.png")]);
-            undo.Undo();
+    [AvaloniaFact]
+    public void Drop_AFileOfAnUnknownType_AddsNothing()
+    {
+        var (textures, _, dropper) = Show();
 
-            Assert.Empty(textures.ManagerData.Items);
-        }
+        dropper.Drop([temp.File("notes.txt")]);
 
-        [AvaloniaFact]
-        public void Drop_AFileOfAnUnknownType_AddsNothing()
-        {
-            var (textures, _, dropper) = Show();
-
-            dropper.Drop([temp.File("notes.txt")]);
-
-            Assert.Empty(textures.ManagerData.Items);
-        }
+        Assert.Empty(textures.ManagerData.Items);
     }
 }

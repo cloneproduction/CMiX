@@ -3,12 +3,11 @@
 
 using CMiX.Core.BaseControls;
 
-namespace CMiX.Core.Texturing
+namespace CMiX.Core.Texturing;
+
+public record SamplerStateModel : IControlModel
 {
-    public record SamplerStateModel : IControlModel
-    {
-        public GenericValueModel<string> BorderColor { get; init; } = new("#FFFF00FF");
-        public GenericValueModel<TextureAddressMode> AddressU { get; init; } = new(TextureAddressMode.Mirror);
-        public GenericValueModel<TextureAddressMode> AddressV { get; init; } = new(TextureAddressMode.Mirror);
-    }
+    public GenericValueModel<string> BorderColor { get; init; } = new("#FFFF00FF");
+    public GenericValueModel<TextureAddressMode> AddressU { get; init; } = new(TextureAddressMode.Mirror);
+    public GenericValueModel<TextureAddressMode> AddressV { get; init; } = new(TextureAddressMode.Mirror);
 }

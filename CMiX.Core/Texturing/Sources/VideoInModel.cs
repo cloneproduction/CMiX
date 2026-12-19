@@ -5,13 +5,12 @@ using CMiX.Core.BaseControls;
 using CMiX.Core.Prefabs;
 using CMiX.Core.Prefabs.Managers;
 
-namespace CMiX.Core.Texturing.Sources
+namespace CMiX.Core.Texturing.Sources;
+
+public record VideoInModel : ItemModel
 {
-    public record VideoInModel : ItemModel
-    {
-        public PrefabManagerModel TextureModifierManager { get; set; } = new();
-        public PrefabManagerModel ModulatorManager { get; set; } = new();
-        public GenericValueModel<int> SizeX { get; set; } = new(1920);
-        public GenericValueModel<int> SizeY { get; set; } = new(1080);
-    }
+    public PrefabManagerModel TextureModifierManager { get; set; } = new();
+    public PrefabManagerModel ModulatorManager { get; set; } = new();
+    public GenericValueModel<int> SizeX { get; set; } = new(1920);
+    public GenericValueModel<int> SizeY { get; set; } = new(1080);
 }

@@ -6,11 +6,10 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace CMiX.Core.Texturing
+namespace CMiX.Core.Texturing;
+
+public record TextureModel : IControlModel
 {
-    public record TextureModel : IControlModel
-    {
-        public DiffuseTextureModel DiffuseTexture { get; set; } = new();
-        public MaskTextureModel MaskTexture { get; set; } = new();
-    }
+    public DiffuseTextureModel DiffuseTexture { get; set; } = new();
+    public MaskTextureModel MaskTexture { get; set; } = new();
 }

@@ -3,14 +3,13 @@
 
 using CMiX.Core.Presets;
 
-namespace CMiX.Core.Texturing.Filters
+namespace CMiX.Core.Texturing.Filters;
+
+// The factory presets of ColorGrading: one, the defaults.
+public static class ColorGradingPresets
 {
-    // The factory presets of ColorGrading: one, the defaults.
-    public static class ColorGradingPresets
-    {
-        public static IReadOnlyList<Preset> All() =>
-        [
-            Preset.Named("Default", new ColorGradingModel()),
-        ];
-    }
+    public static IReadOnlyList<Preset> All() =>
+    [
+        Preset.Named("Default", new ColorGradingModel()),
+    ];
 }

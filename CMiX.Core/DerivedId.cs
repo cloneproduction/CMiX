@@ -4,16 +4,15 @@
 using System.Security.Cryptography;
 using System.Text;
 
-namespace CMiX.Core
+namespace CMiX.Core;
+
+// Gives a part the ID that comes from the ID of its owner and the name of the part.
+// It is the same in each peer and after each load, so no file saves it.
+public static class DerivedId
 {
-    // Gives a part the ID that comes from the ID of its owner and the name of the part.
-    // It is the same in each peer and after each load, so no file saves it.
-    public static class DerivedId
+    public static Guid Of(Guid owner, string name)
     {
-        public static Guid Of(Guid owner, string name)
-        {
-            var bytes = owner.ToByteArray().Concat(Encoding.UTF8.GetBytes(name)).ToArray();
-            return new Guid(SHA256.HashData(bytes)[..16]);
-        }
+        var bytes = owner.ToByteArray().Concat(Encoding.UTF8.GetBytes(name)).ToArray();
+        return new Guid(SHA256.HashData(bytes)[..16]);
     }
 }

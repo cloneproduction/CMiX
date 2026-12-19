@@ -15,278 +15,277 @@ using CMiX.UI.Popups.Input;
 using CMiX.UI.VisualTree;
 using PositionerAnchor = Avalonia.Controls.Primitives.PopupPositioning.PopupAnchor;
 
-namespace CMiX.UI.Popups.Placement
+namespace CMiX.UI.Popups.Placement;
+
+// Puts a popup or a context menu where PopupPlacement says (the rule is in docs/DEVELOPMENT.md). ToolTipAnchoring places a tooltip.
+public sealed class PopupAnchoring
 {
-    // Puts a popup or a context menu where PopupPlacement says (the rule is in docs/DEVELOPMENT.md). ToolTipAnchoring places a tooltip.
-    public sealed class PopupAnchoring
+    public double Margin { get; set; } = 8;
+
+    // The room around the card inside the popup. A panel uses the shadow room of the popup frame.
+    public Thickness Shadow { get; set; } = PopupFrame.ShadowMargin;
+
+    // The last result. It is null while the popup is closed.
+    public PlacementResult? Last => session?.Last;
+
+    // Raised each time the popup is placed, so the card can move its tip.
+    public event Action<PlacementResult>? Placed;
+
+    // The rectangle of a control in the coordinates of its window. It is empty when the control is not in a window.
+    public static Rect RectOf(Visual visual)
     {
-        public double Margin { get; set; } = 8;
+        var top = TopLevel.GetTopLevel(visual);
+        var origin = top is null ? null : visual.TranslatePoint(default, top);
+        return origin is { } point ? new Rect(point, visual.Bounds.Size) : default;
+    }
 
-        // The room around the card inside the popup. A panel uses the shadow room of the popup frame.
-        public Thickness Shadow { get; set; } = PopupFrame.ShadowMargin;
+    // The working area of the screen of a control, in the coordinates of its window. A screen that is not the one of the window
+    // can have negative coordinates. Without a screen, it is the client area of the window.
+    public static Rect WorkingAreaOf(Visual visual)
+    {
+        var top = TopLevel.GetTopLevel(visual);
+        if (top is null)
+            return default;
 
-        // The last result. It is null while the popup is closed.
-        public PlacementResult? Last => session?.Last;
-
-        // Raised each time the popup is placed, so the card can move its tip.
-        public event Action<PlacementResult>? Placed;
-
-        // The rectangle of a control in the coordinates of its window. It is empty when the control is not in a window.
-        public static Rect RectOf(Visual visual)
+        if (top.Screens?.ScreenFromVisual(visual) is { } screen)
         {
-            var top = TopLevel.GetTopLevel(visual);
-            var origin = top is null ? null : visual.TranslatePoint(default, top);
-            return origin is { } point ? new Rect(point, visual.Bounds.Size) : default;
+            var area = screen.WorkingArea;
+            var from = top.PointToClient(area.TopLeft);
+            var to = top.PointToClient(area.BottomRight);
+            return new Rect(from, to);
         }
 
-        // The working area of the screen of a control, in the coordinates of its window. A screen that is not the one of the window
-        // can have negative coordinates. Without a screen, it is the client area of the window.
-        public static Rect WorkingAreaOf(Visual visual)
-        {
-            var top = TopLevel.GetTopLevel(visual);
-            if (top is null)
-                return default;
+        return new Rect(top.ClientSize);
+    }
 
-            if (top.Screens?.ScreenFromVisual(visual) is { } screen)
-            {
-                var area = screen.WorkingArea;
-                var from = top.PointToClient(area.TopLeft);
-                var to = top.PointToClient(area.BottomRight);
-                return new Rect(from, to);
-            }
+    // The popup starts the shadow room before the card. The rectangle is one point, and the popup hangs from it to the bottom right.
+    internal static void PutAt(CustomPopupPlacement placement, PlacementResult result, Thickness shadow)
+    {
+        var corner = new Point(result.Position.X - shadow.Left, result.Position.Y - shadow.Top);
+        placement.AnchorRectangle = new Rect(corner, new Size(1, 1));
+        placement.Anchor = PositionerAnchor.TopLeft;
+        placement.Gravity = PopupGravity.BottomRight;
+        placement.Offset = default;
+        placement.ConstraintAdjustment = PopupPositionerConstraintAdjustment.None;
+    }
 
-            return new Rect(top.ClientSize);
-        }
+    // The attached properties of PopupAnchoringOptions, under the name that the XAML and the code use.
+    public static readonly AttachedProperty<PopupSide> SideProperty = PopupAnchoringOptions.SideProperty;
 
-        // The popup starts the shadow room before the card. The rectangle is one point, and the popup hangs from it to the bottom right.
-        internal static void PutAt(CustomPopupPlacement placement, PlacementResult result, Thickness shadow)
-        {
-            var corner = new Point(result.Position.X - shadow.Left, result.Position.Y - shadow.Top);
-            placement.AnchorRectangle = new Rect(corner, new Size(1, 1));
-            placement.Anchor = PositionerAnchor.TopLeft;
-            placement.Gravity = PopupGravity.BottomRight;
-            placement.Offset = default;
-            placement.ConstraintAdjustment = PopupPositionerConstraintAdjustment.None;
-        }
+    public static void SetSide(Control control, PopupSide value) => PopupAnchoringOptions.SetSide(control, value);
+    public static PopupSide GetSide(Control control) => PopupAnchoringOptions.GetSide(control);
 
-        // The attached properties of PopupAnchoringOptions, under the name that the XAML and the code use.
-        public static readonly AttachedProperty<PopupSide> SideProperty = PopupAnchoringOptions.SideProperty;
+    public static readonly AttachedProperty<PopupSide?> JoinedSideProperty = PopupAnchoringOptions.JoinedSideProperty;
 
-        public static void SetSide(Control control, PopupSide value) => PopupAnchoringOptions.SetSide(control, value);
-        public static PopupSide GetSide(Control control) => PopupAnchoringOptions.GetSide(control);
+    public static void SetJoinedSide(Control control, PopupSide? value) => PopupAnchoringOptions.SetJoinedSide(control, value);
+    public static PopupSide? GetJoinedSide(Control control) => PopupAnchoringOptions.GetJoinedSide(control);
 
-        public static readonly AttachedProperty<PopupSide?> JoinedSideProperty = PopupAnchoringOptions.JoinedSideProperty;
+    public static readonly AttachedProperty<PopupPlace?> PlaceProperty = PopupAnchoringOptions.PlaceProperty;
 
-        public static void SetJoinedSide(Control control, PopupSide? value) => PopupAnchoringOptions.SetJoinedSide(control, value);
-        public static PopupSide? GetJoinedSide(Control control) => PopupAnchoringOptions.GetJoinedSide(control);
+    public static void SetPlace(AvaloniaObject host, PopupPlace? value) => PopupAnchoringOptions.SetPlace(host, value);
+    public static PopupPlace? GetPlace(AvaloniaObject host) => PopupAnchoringOptions.GetPlace(host);
 
-        public static readonly AttachedProperty<PopupPlace?> PlaceProperty = PopupAnchoringOptions.PlaceProperty;
+    public static readonly AttachedProperty<PopupAlignment> AlignmentProperty = PopupAnchoringOptions.AlignmentProperty;
 
-        public static void SetPlace(AvaloniaObject host, PopupPlace? value) => PopupAnchoringOptions.SetPlace(host, value);
-        public static PopupPlace? GetPlace(AvaloniaObject host) => PopupAnchoringOptions.GetPlace(host);
+    public static void SetAlignment(AvaloniaObject host, PopupAlignment value) => PopupAnchoringOptions.SetAlignment(host, value);
+    public static PopupAlignment GetAlignment(AvaloniaObject host) => PopupAnchoringOptions.GetAlignment(host);
 
-        public static readonly AttachedProperty<PopupAlignment> AlignmentProperty = PopupAnchoringOptions.AlignmentProperty;
+    // The point of the press on a button whose flyout has a place or that is the target of a popup UnderCursor, in the coordinates of the
+    // window. It is null without a press.
+    private static readonly AttachedProperty<Point?> PressPointProperty =
+        AvaloniaProperty.RegisterAttached<Button, Point?>("PressPoint", typeof(PopupAnchoring));
 
-        public static void SetAlignment(AvaloniaObject host, PopupAlignment value) => PopupAnchoringOptions.SetAlignment(host, value);
-        public static PopupAlignment GetAlignment(AvaloniaObject host) => PopupAnchoringOptions.GetAlignment(host);
+    // The number of popups UnderCursor that have the button as their target. A press on a button with one or more keeps the point.
+    private static readonly AttachedProperty<int> PopupsUnderCursorProperty =
+        AvaloniaProperty.RegisterAttached<Button, int>("PopupsUnderCursor", typeof(PopupAnchoring));
 
-        // The point of the press on a button whose flyout has a place or that is the target of a popup UnderCursor, in the coordinates of the
-        // window. It is null without a press.
-        private static readonly AttachedProperty<Point?> PressPointProperty =
-            AvaloniaProperty.RegisterAttached<Button, Point?>("PressPoint", typeof(PopupAnchoring));
+    // The one rule of a place, on its host. A new Use replaces it.
+    private static readonly AttachedProperty<PopupAnchoring?> RuleProperty =
+        AvaloniaProperty.RegisterAttached<AvaloniaObject, PopupAnchoring?>("Rule", typeof(PopupAnchoring));
 
-        // The number of popups UnderCursor that have the button as their target. A press on a button with one or more keeps the point.
-        private static readonly AttachedProperty<int> PopupsUnderCursorProperty =
-            AvaloniaProperty.RegisterAttached<Button, int>("PopupsUnderCursor", typeof(PopupAnchoring));
+    private readonly PopupPlace place;
+    private readonly PopupPlaceStrategy strategy;
+    private readonly PopupAnchor? anchor;
 
-        // The one rule of a place, on its host. A new Use replaces it.
-        private static readonly AttachedProperty<PopupAnchoring?> RuleProperty =
-            AvaloniaProperty.RegisterAttached<AvaloniaObject, PopupAnchoring?>("Rule", typeof(PopupAnchoring));
+    private readonly PopupSource source;
 
-        private readonly PopupPlace place;
-        private readonly PopupPlaceStrategy strategy;
-        private readonly PopupAnchor? anchor;
+    // The open popup. It is null while the popup is closed.
+    private PopupSession? session;
 
-        private readonly PopupSource source;
+    // The button that counts this rule in PopupsUnderCursor, or null.
+    private Button? opensUnderCursor;
 
-        // The open popup. It is null while the popup is closed.
-        private PopupSession? session;
+    static PopupAnchoring()
+    {
+        PopupSessions.Start();
+        PlaceProperty.Changed.AddClassHandler<Popup>((popup, _) => FollowPlace(popup));
+        PlaceProperty.Changed.AddClassHandler<PopupFlyoutBase>((flyout, _) => FollowPlace(flyout));
+        Popup.PlacementTargetProperty.Changed.AddClassHandler<Popup>((popup, _) => FollowPlacementTarget(popup));
+        PopupClose.ClosesOnPointerAwayProperty.Changed.AddClassHandler<AvaloniaObject>((host, _) => RuleOf(host)?.session?.StartPointerAway());
+        InputElement.PointerPressedEvent.AddClassHandler<Button>(OnButtonPressed, RoutingStrategies.Tunnel, handledEventsToo: true);
+        InputElement.PointerReleasedEvent.AddClassHandler<Button>((button, _) => button.ClearValue(PressPointProperty),
+            RoutingStrategies.Tunnel, handledEventsToo: true);
+    }
 
-        // The button that counts this rule in PopupsUnderCursor, or null.
-        private Button? opensUnderCursor;
+    private PopupAnchoring(PopupPlace place, PopupAnchor? anchor, PopupSource source)
+    {
+        this.place = place;
+        strategy = PopupPlaceStrategy.Of(place);
+        this.anchor = anchor;
+        this.source = source;
+    }
 
-        static PopupAnchoring()
-        {
-            PopupSessions.Start();
-            PlaceProperty.Changed.AddClassHandler<Popup>((popup, _) => FollowPlace(popup));
-            PlaceProperty.Changed.AddClassHandler<PopupFlyoutBase>((flyout, _) => FollowPlace(flyout));
-            Popup.PlacementTargetProperty.Changed.AddClassHandler<Popup>((popup, _) => FollowPlacementTarget(popup));
-            PopupClose.ClosesOnPointerAwayProperty.Changed.AddClassHandler<AvaloniaObject>((host, _) => RuleOf(host)?.session?.StartPointerAway());
-            InputElement.PointerPressedEvent.AddClassHandler<Button>(OnButtonPressed, RoutingStrategies.Tunnel, handledEventsToo: true);
-            InputElement.PointerReleasedEvent.AddClassHandler<Button>((button, _) => button.ClearValue(PressPointProperty),
-                RoutingStrategies.Tunnel, handledEventsToo: true);
-        }
+    // Makes a popup open at a place.
+    public static PopupAnchoring Use(Popup popup, PopupPlace place, PopupAnchor anchor) => Attach(new PopupSourcePopup(popup), place, anchor);
 
-        private PopupAnchoring(PopupPlace place, PopupAnchor? anchor, PopupSource source)
-        {
-            this.place = place;
-            strategy = PopupPlaceStrategy.Of(place);
-            this.anchor = anchor;
-            this.source = source;
-        }
+    // Makes a flyout open at a place.
+    public static PopupAnchoring Use(PopupFlyoutBase flyout, PopupPlace place, PopupAnchor anchor) =>
+        Attach(new PopupSourceFlyout(flyout), place, anchor);
 
-        // Makes a popup open at a place.
-        public static PopupAnchoring Use(Popup popup, PopupPlace place, PopupAnchor anchor) => Attach(new PopupSourcePopup(popup), place, anchor);
+    // Makes a context menu open at a place.
+    public static PopupAnchoring Use(ContextMenu menu, PopupPlace place, PopupAnchor anchor) =>
+        Attach(new PopupSourceMenu(menu), place, anchor);
 
-        // Makes a flyout open at a place.
-        public static PopupAnchoring Use(PopupFlyoutBase flyout, PopupPlace place, PopupAnchor anchor) =>
-            Attach(new PopupSourceFlyout(flyout), place, anchor);
+    // A popup without an anchor opens at its placement target, as a button.
+    private static PopupAnchoring Attach(PopupSource source, PopupPlace place, PopupAnchor? anchor)
+    {
+        Release(source.Options);
+        var anchoring = new PopupAnchoring(place, anchor, source);
+        source.Options.SetValue(RuleProperty, anchoring);
+        if (anchoring.strategy.OpensAtThePress && source.Options is Popup popup)
+            anchoring.CountUnderCursorOn(popup.PlacementTarget as Button);
 
-        // Makes a context menu open at a place.
-        public static PopupAnchoring Use(ContextMenu menu, PopupPlace place, PopupAnchor anchor) =>
-            Attach(new PopupSourceMenu(menu), place, anchor);
+        source.UseCustomPlacement(anchoring.PlaceAtThePlace);
+        source.Opened += anchoring.OnOpened;
+        source.Closed += anchoring.OnClosed;
+        return anchoring;
+    }
 
-        // A popup without an anchor opens at its placement target, as a button.
-        private static PopupAnchoring Attach(PopupSource source, PopupPlace place, PopupAnchor? anchor)
-        {
-            Release(source.Options);
-            var anchoring = new PopupAnchoring(place, anchor, source);
-            source.Options.SetValue(RuleProperty, anchoring);
-            if (anchoring.strategy.OpensAtThePress && source.Options is Popup popup)
-                anchoring.CountUnderCursorOn(popup.PlacementTarget as Button);
+    private static void FollowPlacementTarget(Popup popup)
+    {
+        if (RuleOf(popup) is { strategy.OpensAtThePress: true } rule)
+            rule.CountUnderCursorOn(popup.PlacementTarget as Button);
+    }
 
-            source.UseCustomPlacement(anchoring.PlaceAtThePlace);
-            source.Opened += anchoring.OnOpened;
-            source.Closed += anchoring.OnClosed;
-            return anchoring;
-        }
+    // Moves the count of this rule from its old button to a new button, or to no button.
+    private void CountUnderCursorOn(Button? button)
+    {
+        if (opensUnderCursor is not null)
+            opensUnderCursor.SetValue(PopupsUnderCursorProperty, opensUnderCursor.GetValue(PopupsUnderCursorProperty) - 1);
 
-        private static void FollowPlacementTarget(Popup popup)
-        {
-            if (RuleOf(popup) is { strategy.OpensAtThePress: true } rule)
-                rule.CountUnderCursorOn(popup.PlacementTarget as Button);
-        }
+        opensUnderCursor = button;
+        if (button is not null)
+            button.SetValue(PopupsUnderCursorProperty, button.GetValue(PopupsUnderCursorProperty) + 1);
+    }
 
-        // Moves the count of this rule from its old button to a new button, or to no button.
-        private void CountUnderCursorOn(Button? button)
-        {
-            if (opensUnderCursor is not null)
-                opensUnderCursor.SetValue(PopupsUnderCursorProperty, opensUnderCursor.GetValue(PopupsUnderCursorProperty) - 1);
+    private static void FollowPlace(Popup popup)
+    {
+        if (Release(popup) is { } old)
+            old.ClearCustomPlacement();
 
-            opensUnderCursor = button;
-            if (button is not null)
-                button.SetValue(PopupsUnderCursorProperty, button.GetValue(PopupsUnderCursorProperty) + 1);
-        }
+        if (GetPlace(popup) is { } place)
+            Attach(new PopupSourcePopup(popup), place, null);
+    }
 
-        private static void FollowPlace(Popup popup)
-        {
-            if (Release(popup) is { } old)
-                old.ClearCustomPlacement();
+    // A flyout gets its button only when it opens, so the place is used on each open.
+    private static void FollowPlace(PopupFlyoutBase flyout)
+    {
+        flyout.Opening -= OnPlacedFlyoutOpening;
+        if (Release(flyout) is { } old)
+            old.ClearCustomPlacement();
 
-            if (GetPlace(popup) is { } place)
-                Attach(new PopupSourcePopup(popup), place, null);
-        }
+        if (GetPlace(flyout) is not null)
+            flyout.Opening += OnPlacedFlyoutOpening;
+    }
 
-        // A flyout gets its button only when it opens, so the place is used on each open.
-        private static void FollowPlace(PopupFlyoutBase flyout)
-        {
-            flyout.Opening -= OnPlacedFlyoutOpening;
-            if (Release(flyout) is { } old)
-                old.ClearCustomPlacement();
+    private static void OnPlacedFlyoutOpening(object? sender, EventArgs e)
+    {
+        if (sender is not PopupFlyoutBase flyout || flyout.Target is not { } target || GetPlace(flyout) is not { } place)
+            return;
 
-            if (GetPlace(flyout) is not null)
-                flyout.Opening += OnPlacedFlyoutOpening;
-        }
+        Use(flyout, place, PopupPlaceStrategy.Of(place).AnchorOfFlyout(target));
+    }
 
-        private static void OnPlacedFlyoutOpening(object? sender, EventArgs e)
-        {
-            if (sender is not PopupFlyoutBase flyout || flyout.Target is not { } target || GetPlace(flyout) is not { } place)
-                return;
+    // Takes the point of the press on the target, else the middle of the focused control. The target keeps no press point.
+    internal static Point TakePressPoint(Control target)
+    {
+        var point = target.GetValue(PressPointProperty) ?? CursorPoint.OfFocus(target, target);
+        target.ClearValue(PressPointProperty);
+        return point;
+    }
 
-            Use(flyout, place, PopupPlaceStrategy.Of(place).AnchorOfFlyout(target));
-        }
+    private static void OnButtonPressed(Button button, PointerPressedEventArgs e)
+    {
+        if (HasAPlacedFlyout(button) || button.GetValue(PopupsUnderCursorProperty) > 0)
+            button.SetValue(PressPointProperty, CursorPoint.OfPointer(e.GetPosition(button), button));
+    }
 
-        // Takes the point of the press on the target, else the middle of the focused control. The target keeps no press point.
-        internal static Point TakePressPoint(Control target)
-        {
-            var point = target.GetValue(PressPointProperty) ?? CursorPoint.OfFocus(target, target);
-            target.ClearValue(PressPointProperty);
-            return point;
-        }
+    private static bool HasAPlacedFlyout(Button button) => button.Flyout is PopupFlyoutBase flyout && GetPlace(flyout) is not null;
 
-        private static void OnButtonPressed(Button button, PointerPressedEventArgs e)
-        {
-            if (HasAPlacedFlyout(button) || button.GetValue(PopupsUnderCursorProperty) > 0)
-                button.SetValue(PressPointProperty, CursorPoint.OfPointer(e.GetPosition(button), button));
-        }
-
-        private static bool HasAPlacedFlyout(Button button) => button.Flyout is PopupFlyoutBase flyout && GetPlace(flyout) is not null;
-
-        // Takes the rule of a place off a host: its handlers, its close rule and its state. It returns the source of the rule, or null when
-        // the host has no such rule.
-        private static PopupSource? Release(AvaloniaObject host)
-        {
-            if (host.GetValue(RuleProperty) is not { } old)
-                return null;
-
-            var source = old.source;
-            source.Opened -= old.OnOpened;
-            source.Closed -= old.OnClosed;
-            old.CountUnderCursorOn(null);
-            old.EndSession();
-            host.ClearValue(RuleProperty);
-            return source;
-        }
-
-        // The anchor, the bounds and the gap are read once, when the popup opens.
-        private void PlaceAtThePlace(CustomPopupPlacement placement)
-        {
-            if (placement.Target is not Control target)
-                return;
-
-            session ??= PopupSession.Open(source, place, anchor ?? AnchorAtTarget(target), target, Margin, Shadow);
-            var result = session.Place(placement.PopupSize);
-            PutAt(placement, result, Shadow);
-            Placed?.Invoke(result);
-        }
-
-        // The place of the rule, as UnderCursor.
-        internal PopupPlace PlaceUsed => place;
-
-        // The rule of a place that holds an open popup: the popup of a popup, a context menu or a flyout. It is null for another popup.
-        internal static PopupAnchoring? Of(Popup popup)
-        {
-            if (PopupSessions.Of(popup) is { } session && RuleOf(session.Options) is { } rule && rule.session == session)
-                return rule;
-
+    // Takes the rule of a place off a host: its handlers, its close rule and its state. It returns the source of the rule, or null when
+    // the host has no such rule.
+    private static PopupSource? Release(AvaloniaObject host)
+    {
+        if (host.GetValue(RuleProperty) is not { } old)
             return null;
-        }
 
-        // The rule of a place on a host, or null when the host has none.
-        internal static PopupAnchoring? RuleOf(AvaloniaObject host) => host.GetValue(RuleProperty);
+        var source = old.source;
+        source.Opened -= old.OnOpened;
+        source.Closed -= old.OnClosed;
+        old.CountUnderCursorOn(null);
+        old.EndSession();
+        host.ClearValue(RuleProperty);
+        return source;
+    }
 
-        // Moves the open card by a distance in the coordinates of the window of the target, and places it again. The side does not change.
-        internal void MoveBy(Vector distance) => session?.MoveBy(distance);
+    // The anchor, the bounds and the gap are read once, when the popup opens.
+    private void PlaceAtThePlace(CustomPopupPlacement placement)
+    {
+        if (placement.Target is not Control target)
+            return;
 
-        // A popup with no anchor opens at its placement target, as its place gives.
-        private PopupAnchor AnchorAtTarget(Control target) => strategy.AnchorOfPopup(target);
+        session ??= PopupSession.Open(source, place, anchor ?? AnchorAtTarget(target), target, Margin, Shadow);
+        var result = session.Place(placement.PopupSize);
+        PutAt(placement, result, Shadow);
+        Placed?.Invoke(result);
+    }
 
-        // The visible card of the popup that holds the control: the fill of its PopupSurface, without the room of the shadow.
-        public static Control? CardAround(Control control) =>
-            control.GetVisualAncestors().OfType<Control>().FirstOrDefault(part => part.Name == "PART_Surface" && part.TemplatedParent is PopupSurface);
+    // The place of the rule, as UnderCursor.
+    internal PopupPlace PlaceUsed => place;
 
-        private void OnOpened(object? sender, EventArgs e) => session?.OnOpened();
+    // The rule of a place that holds an open popup: the popup of a popup, a context menu or a flyout. It is null for another popup.
+    internal static PopupAnchoring? Of(Popup popup)
+    {
+        if (PopupSessions.Of(popup) is { } session && RuleOf(session.Options) is { } rule && rule.session == session)
+            return rule;
 
-        private void OnClosed(object? sender, EventArgs e)
-        {
-            session?.OnClosed();
-            session = null;
-        }
+        return null;
+    }
 
-        private void EndSession()
-        {
-            session?.Dispose();
-            session = null;
-        }
+    // The rule of a place on a host, or null when the host has none.
+    internal static PopupAnchoring? RuleOf(AvaloniaObject host) => host.GetValue(RuleProperty);
+
+    // Moves the open card by a distance in the coordinates of the window of the target, and places it again. The side does not change.
+    internal void MoveBy(Vector distance) => session?.MoveBy(distance);
+
+    // A popup with no anchor opens at its placement target, as its place gives.
+    private PopupAnchor AnchorAtTarget(Control target) => strategy.AnchorOfPopup(target);
+
+    // The visible card of the popup that holds the control: the fill of its PopupSurface, without the room of the shadow.
+    public static Control? CardAround(Control control) =>
+        control.GetVisualAncestors().OfType<Control>().FirstOrDefault(part => part.Name == "PART_Surface" && part.TemplatedParent is PopupSurface);
+
+    private void OnOpened(object? sender, EventArgs e) => session?.OnOpened();
+
+    private void OnClosed(object? sender, EventArgs e)
+    {
+        session?.OnClosed();
+        session = null;
+    }
+
+    private void EndSession()
+    {
+        session?.Dispose();
+        session = null;
     }
 }

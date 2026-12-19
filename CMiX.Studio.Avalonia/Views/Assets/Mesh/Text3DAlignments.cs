@@ -3,25 +3,24 @@
 
 using CMiX.Core.Assets.Mesh;
 
-namespace CMiX.Studio.Avalonia.Views.Assets.Mesh
-{
-    // The alignments of the Text3D view, in the order of their icons on screen.
-    public static class Text3DAlignments
-    {
-        public static Text3DHorizontalAlignment[] Horizontal { get; } =
-            [
-                Text3DHorizontalAlignment.Leading,
-                Text3DHorizontalAlignment.Center,
-                Text3DHorizontalAlignment.Trailing,
-                Text3DHorizontalAlignment.Justified,
-            ];
+namespace CMiX.Studio.Avalonia.Views.Assets.Mesh;
 
-        public static ParagraphAlignment[] Paragraph { get; } =
-            [
-                ParagraphAlignment.Leading,
-                ParagraphAlignment.Center,
-                ParagraphAlignment.Trailing,
-                ParagraphAlignment.Justified,
-            ];
-    }
+// The alignments of the Text3D view, in the order of their icons on screen.
+public static class Text3DAlignments
+{
+    public static Text3DHorizontalAlignment[] Horizontal { get; } =
+        [
+            Text3DHorizontalAlignment.Leading,
+            Text3DHorizontalAlignment.Center,
+            Text3DHorizontalAlignment.Trailing,
+            Text3DHorizontalAlignment.Justified,
+        ];
+
+    public static ParagraphAlignment[] Paragraph { get; } =
+        [
+            ParagraphAlignment.Leading,
+            ParagraphAlignment.Center,
+            ParagraphAlignment.Trailing,
+            ParagraphAlignment.Justified,
+        ];
 }

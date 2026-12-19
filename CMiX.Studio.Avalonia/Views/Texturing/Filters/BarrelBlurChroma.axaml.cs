@@ -3,13 +3,12 @@
 
 using CMiX.Studio.Avalonia.Views.Texturing;
 
-namespace CMiX.Studio.Avalonia.Views
+namespace CMiX.Studio.Avalonia.Views;
+
+public partial class BarrelBlurChroma : PanelFilter
 {
-    public partial class BarrelBlurChroma : PanelFilter
+    public BarrelBlurChroma()
     {
-        public BarrelBlurChroma()
-        {
-            InitializeComponent();
-        }
+        InitializeComponent();
     }
 }

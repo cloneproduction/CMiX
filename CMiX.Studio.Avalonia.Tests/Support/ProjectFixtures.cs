@@ -4,122 +4,121 @@ using CMiX.Core.Persistence;
 using CMiX.Core.Texturing.Sources;
 using CMiX.Studio.Avalonia.Tests.Support;
 
-namespace CMiX.Studio.Avalonia.Tests.Support
+namespace CMiX.Studio.Avalonia.Tests.Support;
+
+// Shared setup for the integration tests that need a project already saved to disk.
+internal static class ProjectFixtures
 {
-    // Shared setup for the integration tests that need a project already saved to disk.
-    internal static class ProjectFixtures
+    // Saves a project with a composition, a layer, and an entity with a texture in each slot.
+    public static void WriteProjectWithTextures(string path)
     {
-        // Saves a project with a composition, a layer, and an entity with a texture in each slot.
-        public static void WriteProjectWithTextures(string path)
-        {
-            using var windows = new TestWindows();
-            var (_, _, viewModel) = windows.ShowMainWindow();
+        using var windows = new TestWindows();
+        var (_, _, viewModel) = windows.ShowMainWindow();
 
-            viewModel.Project.CompositionManager.AddItem(typeof(Composition));
-            var composition = (Composition)viewModel.Project.CompositionManager.SelectedItem;
+        viewModel.Project.CompositionManager.AddItem(typeof(Composition));
+        var composition = (Composition)viewModel.Project.CompositionManager.SelectedItem;
+        composition.LayerManager.AddItem(typeof(Layer));
+        var layer = (Layer)composition.LayerManager.SelectedItem;
+        layer.ModelEntityManager.AddItem(typeof(Entity));
+        var entity = (Entity)layer.ModelEntityManager.SelectedItem;
+        entity.Texture.DiffuseTexture.TextureManager.AddItem(typeof(CheckerBoard));
+        entity.Texture.MaskTexture.TextureManager.AddItem(typeof(BubbleNoise));
+        TestServiceProviderFactory.Pump();
+
+        ProjectSerializer.Save((ProjectModel)viewModel.Project.ToModel(), path);
+    }
+
+    // Saves compositions A to C, each with one layer, with the middle one selected.
+    public static void WriteProjectWithThreeCompositions(string path)
+    {
+        using var windows = new TestWindows();
+        var (_, _, viewModel) = windows.ShowMainWindow();
+        var compositionManager = viewModel.Project.CompositionManager;
+
+        foreach (var suffix in new[] { "A", "B", "C" })
+        {
+            compositionManager.AddItem(typeof(Composition));
+            var composition = (Composition)compositionManager.SelectedItem;
+            composition.Name.Value = "Composition" + suffix;
             composition.LayerManager.AddItem(typeof(Layer));
             var layer = (Layer)composition.LayerManager.SelectedItem;
-            layer.ModelEntityManager.AddItem(typeof(Entity));
-            var entity = (Entity)layer.ModelEntityManager.SelectedItem;
-            entity.Texture.DiffuseTexture.TextureManager.AddItem(typeof(CheckerBoard));
-            entity.Texture.MaskTexture.TextureManager.AddItem(typeof(BubbleNoise));
-            TestServiceProviderFactory.Pump();
-
-            ProjectSerializer.Save((ProjectModel)viewModel.Project.ToModel(), path);
+            layer.Name.Value = "Layer" + suffix;
         }
 
-        // Saves compositions A to C, each with one layer, with the middle one selected.
-        public static void WriteProjectWithThreeCompositions(string path)
-        {
-            using var windows = new TestWindows();
-            var (_, _, viewModel) = windows.ShowMainWindow();
-            var compositionManager = viewModel.Project.CompositionManager;
+        compositionManager.SelectedItem = compositionManager.ManagerData.Items[1];
+        TestServiceProviderFactory.Pump();
 
-            foreach (var suffix in new[] { "A", "B", "C" })
-            {
-                compositionManager.AddItem(typeof(Composition));
-                var composition = (Composition)compositionManager.SelectedItem;
-                composition.Name.Value = "Composition" + suffix;
-                composition.LayerManager.AddItem(typeof(Layer));
-                var layer = (Layer)composition.LayerManager.SelectedItem;
-                layer.Name.Value = "Layer" + suffix;
-            }
+        ProjectSerializer.Save((ProjectModel)viewModel.Project.ToModel(), path);
+    }
 
-            compositionManager.SelectedItem = compositionManager.ManagerData.Items[1];
-            TestServiceProviderFactory.Pump();
+    // Saves a project with a name.
+    public static void WriteProjectWithName(string path, string projectName)
+    {
+        using var windows = new TestWindows();
+        var (_, _, viewModel) = windows.ShowMainWindow();
 
-            ProjectSerializer.Save((ProjectModel)viewModel.Project.ToModel(), path);
-        }
+        viewModel.Project.Name.Value = projectName;
+        TestServiceProviderFactory.Pump();
 
-        // Saves a project with a name.
-        public static void WriteProjectWithName(string path, string projectName)
-        {
-            using var windows = new TestWindows();
-            var (_, _, viewModel) = windows.ShowMainWindow();
+        ProjectSerializer.Save((ProjectModel)viewModel.Project.ToModel(), path);
+    }
 
-            viewModel.Project.Name.Value = projectName;
-            TestServiceProviderFactory.Pump();
+    // Saves a project with an entity with an image texture; the path must be an existing file.
+    public static void WriteProjectWithImage(string path, string imagePath)
+    {
+        using var windows = new TestWindows();
+        var (_, _, viewModel) = windows.ShowMainWindow();
 
-            ProjectSerializer.Save((ProjectModel)viewModel.Project.ToModel(), path);
-        }
+        viewModel.Project.CompositionManager.AddItem(typeof(Composition));
+        var composition = (Composition)viewModel.Project.CompositionManager.SelectedItem;
+        composition.LayerManager.AddItem(typeof(Layer));
+        var layer = (Layer)composition.LayerManager.SelectedItem;
+        layer.ModelEntityManager.AddItem(typeof(Entity));
+        var entity = (Entity)layer.ModelEntityManager.SelectedItem;
+        var textureManager = entity.Texture.DiffuseTexture.TextureManager;
+        textureManager.AddItem(typeof(Image));
+        ((Image)textureManager.SelectedItem).AssetSelector.SetAssetFromPath(imagePath);
+        TestServiceProviderFactory.Pump();
 
-        // Saves a project with an entity with an image texture; the path must be an existing file.
-        public static void WriteProjectWithImage(string path, string imagePath)
-        {
-            using var windows = new TestWindows();
-            var (_, _, viewModel) = windows.ShowMainWindow();
+        ProjectSerializer.Save((ProjectModel)viewModel.Project.ToModel(), path);
+    }
 
-            viewModel.Project.CompositionManager.AddItem(typeof(Composition));
-            var composition = (Composition)viewModel.Project.CompositionManager.SelectedItem;
-            composition.LayerManager.AddItem(typeof(Layer));
-            var layer = (Layer)composition.LayerManager.SelectedItem;
-            layer.ModelEntityManager.AddItem(typeof(Entity));
-            var entity = (Entity)layer.ModelEntityManager.SelectedItem;
-            var textureManager = entity.Texture.DiffuseTexture.TextureManager;
-            textureManager.AddItem(typeof(Image));
-            ((Image)textureManager.SelectedItem).AssetSelector.SetAssetFromPath(imagePath);
-            TestServiceProviderFactory.Pump();
+    // Saves two compositions on different output slots, neither of them slot 0.
+    public static void WriteProjectWithDifferentOutputMappings(string path)
+    {
+        using var windows = new TestWindows();
+        var (_, _, viewModel) = windows.ShowMainWindow();
+        var compositionManager = viewModel.Project.CompositionManager;
+        var slots = viewModel.Project.OutputMappingManager.Items;
 
-            ProjectSerializer.Save((ProjectModel)viewModel.Project.ToModel(), path);
-        }
+        compositionManager.AddItem(typeof(Composition));
+        ((Composition)compositionManager.SelectedItem).SelectedOutputMapping = slots[1];
 
-        // Saves two compositions on different output slots, neither of them slot 0.
-        public static void WriteProjectWithDifferentOutputMappings(string path)
-        {
-            using var windows = new TestWindows();
-            var (_, _, viewModel) = windows.ShowMainWindow();
-            var compositionManager = viewModel.Project.CompositionManager;
-            var slots = viewModel.Project.OutputMappingManager.Items;
+        compositionManager.AddItem(typeof(Composition));
+        ((Composition)compositionManager.SelectedItem).SelectedOutputMapping = slots[2];
 
-            compositionManager.AddItem(typeof(Composition));
-            ((Composition)compositionManager.SelectedItem).SelectedOutputMapping = slots[1];
+        TestServiceProviderFactory.Pump();
 
-            compositionManager.AddItem(typeof(Composition));
-            ((Composition)compositionManager.SelectedItem).SelectedOutputMapping = slots[2];
+        ProjectSerializer.Save((ProjectModel)viewModel.Project.ToModel(), path);
+    }
 
-            TestServiceProviderFactory.Pump();
+    // Saves slot 3 renamed with a new resolution, and one composition on slot 3.
+    public static void WriteProjectWithRenamedOutputMappings(string path)
+    {
+        using var windows = new TestWindows();
+        var (_, _, viewModel) = windows.ShowMainWindow();
+        var compositionManager = viewModel.Project.CompositionManager;
+        var slots = viewModel.Project.OutputMappingManager.Items;
 
-            ProjectSerializer.Save((ProjectModel)viewModel.Project.ToModel(), path);
-        }
+        slots[3].Name.Value = "LeftWall";
+        slots[3].Resolution.X.Value = 3840;
+        slots[3].Resolution.Y.Value = 1200;
 
-        // Saves slot 3 renamed with a new resolution, and one composition on slot 3.
-        public static void WriteProjectWithRenamedOutputMappings(string path)
-        {
-            using var windows = new TestWindows();
-            var (_, _, viewModel) = windows.ShowMainWindow();
-            var compositionManager = viewModel.Project.CompositionManager;
-            var slots = viewModel.Project.OutputMappingManager.Items;
+        compositionManager.AddItem(typeof(Composition));
+        ((Composition)compositionManager.SelectedItem).SelectedOutputMapping = slots[3];
 
-            slots[3].Name.Value = "LeftWall";
-            slots[3].Resolution.X.Value = 3840;
-            slots[3].Resolution.Y.Value = 1200;
+        TestServiceProviderFactory.Pump();
 
-            compositionManager.AddItem(typeof(Composition));
-            ((Composition)compositionManager.SelectedItem).SelectedOutputMapping = slots[3];
-
-            TestServiceProviderFactory.Pump();
-
-            ProjectSerializer.Save((ProjectModel)viewModel.Project.ToModel(), path);
-        }
+        ProjectSerializer.Save((ProjectModel)viewModel.Project.ToModel(), path);
     }
 }

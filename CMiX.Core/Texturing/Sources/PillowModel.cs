@@ -4,13 +4,12 @@
 using CMiX.Core.BaseControls;
 using CMiX.Core.Modulation;
 
-namespace CMiX.Core.Texturing.Sources
+namespace CMiX.Core.Texturing.Sources;
+
+public record PillowModel : TextureSourceShaderModel
 {
-    public record PillowModel : TextureSourceShaderModel
-    {
-        public ModulatableVector2Model Size { get; set; } = ModulatableVector2Model.Of(0.0f, 0.0f);
-        public ModulatableVector2Model Falloff { get; set; } = ModulatableVector2Model.Of(1.0f, 1.0f);
-        public GenericValueModel<string> ColorA { get; set; } = new("#FFFFFFFF");
-        public GenericValueModel<string> ColorB { get; set; } = new("#FF000000");
-    }
+    public ModulatableVector2Model Size { get; set; } = ModulatableVector2Model.Of(0.0f, 0.0f);
+    public ModulatableVector2Model Falloff { get; set; } = ModulatableVector2Model.Of(1.0f, 1.0f);
+    public GenericValueModel<string> ColorA { get; set; } = new("#FFFFFFFF");
+    public GenericValueModel<string> ColorB { get; set; } = new("#FF000000");
 }

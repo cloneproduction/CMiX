@@ -3,9 +3,8 @@
 
 using Avalonia.Controls;
 
-namespace CMiX.Studio.Avalonia.Views.Assets.Mesh
+namespace CMiX.Studio.Avalonia.Views.Assets.Mesh;
+
+public class FrameMeshShape : ContentControl
 {
-    public class FrameMeshShape : ContentControl
-    {
-    }
 }

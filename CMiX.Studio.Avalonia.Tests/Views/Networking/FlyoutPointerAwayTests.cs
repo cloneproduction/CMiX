@@ -14,37 +14,36 @@ using CMiX.Studio.Avalonia.Views.Networking;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 
-namespace CMiX.Studio.Avalonia.Tests.Views.Networking
+namespace CMiX.Studio.Avalonia.Tests.Views.Networking;
+
+// The menu Resolve Sync of the sync settings closes when the pointer goes far away from it.
+public class FlyoutPointerAwayTests
 {
-    // The menu Resolve Sync of the sync settings closes when the pointer goes far away from it.
-    public class FlyoutPointerAwayTests
+    private static void MoveFarAway(Window window)
     {
-        private static void MoveFarAway(Window window)
-        {
-            window.MouseMove(new Point(window.Width - 10, window.Height - 10));
-            Dispatcher.UIThread.RunJobs();
-        }
+        window.MouseMove(new Point(window.Width - 10, window.Height - 10));
+        Dispatcher.UIThread.RunJobs();
+    }
 
-        [AvaloniaFact]
-        public void MouseMove_FarFromResolveSync_ClosesTheMenu()
-        {
-            var provider = TestServiceProviderFactory.Create();
-            var peer = provider.GetRequiredService<SyncPeer>();
-            var view = new SettingsSync { DataContext = provider.GetRequiredService<SyncSetup>() };
-            var window = new Window { Content = view, Width = 1200, Height = 1000 };
-            window.Show();
-            Dispatcher.UIThread.RunJobs();
+    [AvaloniaFact]
+    public void MouseMove_FarFromResolveSync_ClosesTheMenu()
+    {
+        var provider = TestServiceProviderFactory.Create();
+        var peer = provider.GetRequiredService<SyncPeer>();
+        var view = new SettingsSync { DataContext = provider.GetRequiredService<SyncSetup>() };
+        var window = new Window { Content = view, Width = 1200, Height = 1000 };
+        window.Show();
+        Dispatcher.UIThread.RunJobs();
 
-            var button = view.FindControl<Button>("syncButton")!;
-            button.Flyout!.ShowAt(button);
-            TestServiceProviderFactory.Pump();
-            Assert.True(button.Flyout.IsOpen);
+        var button = view.FindControl<Button>("syncButton")!;
+        button.Flyout!.ShowAt(button);
+        TestServiceProviderFactory.Pump();
+        Assert.True(button.Flyout.IsOpen);
 
-            MoveFarAway(window);
+        MoveFarAway(window);
 
-            Assert.False(button.Flyout.IsOpen);
-            peer.Dispose();
-            window.Close();
-        }
+        Assert.False(button.Flyout.IsOpen);
+        peer.Dispose();
+        window.Close();
     }
 }

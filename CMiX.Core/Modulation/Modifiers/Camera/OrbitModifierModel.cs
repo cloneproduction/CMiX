@@ -4,13 +4,12 @@
 using CMiX.Core.Prefabs;
 using CMiX.Core.Prefabs.Managers;
 
-namespace CMiX.Core.Modulation.Modifiers
+namespace CMiX.Core.Modulation.Modifiers;
+
+public record OrbitModifierModel : ItemModel
 {
-    public record OrbitModifierModel : ItemModel
-    {
-        public bool IsExpanded { get; set; } = true;
-        public ModulatableValueModel<float> Yaw { get; set; } = ModulatableValueModel<float>.Of(0f);
-        public ModulatableValueModel<float> Pitch { get; set; } = ModulatableValueModel<float>.Of(0f);
-        public PrefabManagerModel ModulatorManager { get; set; } = new();
-    }
+    public bool IsExpanded { get; set; } = true;
+    public ModulatableValueModel<float> Yaw { get; set; } = ModulatableValueModel<float>.Of(0f);
+    public ModulatableValueModel<float> Pitch { get; set; } = ModulatableValueModel<float>.Of(0f);
+    public PrefabManagerModel ModulatorManager { get; set; } = new();
 }

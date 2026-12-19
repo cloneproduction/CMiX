@@ -3,13 +3,12 @@
 
 using Avalonia.Input;
 
-namespace CMiX.UI.Drag
-{
-    // The cursor of a drag that moves an item: a card or an entry of the tree.
-    public static class DragCursorMove
-    {
-        public const StandardCursorType Type = StandardCursorType.DragMove;
+namespace CMiX.UI.Drag;
 
-        public static Cursor Create() => new(Type);
-    }
+// The cursor of a drag that moves an item: a card or an entry of the tree.
+public static class DragCursorMove
+{
+    public const StandardCursorType Type = StandardCursorType.DragMove;
+
+    public static Cursor Create() => new(Type);
 }

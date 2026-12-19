@@ -3,22 +3,21 @@
 
 using CMiX.Core.Processors;
 
-namespace CMiX.Studio.Avalonia.Tree.Nodes
+namespace CMiX.Studio.Avalonia.Tree.Nodes;
+
+internal interface ITreeNodeOwner
 {
-    internal interface ITreeNodeOwner
-    {
-        bool IsLoading { get; }
+    bool IsLoading { get; }
 
-        VisibilityProcessor Visibility { get; }
+    VisibilityProcessor Visibility { get; }
 
-        void RefreshSearch();
+    void RefreshSearch();
 
-        void EntryExpandedChanged(TreeNode entry);
+    void EntryExpandedChanged(TreeNode entry);
 
-        void ListChanged();
+    void ListChanged();
 
-        void NodeRemoved(TreeNode entry);
+    void NodeRemoved(TreeNode entry);
 
-        void SelectFromModel(TreeNode entry);
-    }
+    void SelectFromModel(TreeNode entry);
 }

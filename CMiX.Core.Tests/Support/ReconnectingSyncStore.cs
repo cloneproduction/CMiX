@@ -3,30 +3,29 @@
 
 using CMiX.Core.Networking.Store;
 
-namespace CMiX.Core.Tests.Support
+namespace CMiX.Core.Tests.Support;
+
+// Raises ConnectionChanged(true) many times after the connect, like the ConnectionRestored
+// events of the Redis client.
+public sealed class ReconnectingSyncStore : ForwardingSyncStore
 {
-    // Raises ConnectionChanged(true) many times after the connect, like the ConnectionRestored
-    // events of the Redis client.
-    public sealed class ReconnectingSyncStore : ForwardingSyncStore
+    public ReconnectingSyncStore(ISyncStore inner) : base(inner)
     {
-        public ReconnectingSyncStore(ISyncStore inner) : base(inner)
-        {
-            inner.ConnectionChanged += (_, value) => ConnectionChanged?.Invoke(this, value);
-        }
+        inner.ConnectionChanged += (_, value) => ConnectionChanged?.Invoke(this, value);
+    }
 
-        public override event Action<ISyncStore, bool> ConnectionChanged;
+    public override event Action<ISyncStore, bool> ConnectionChanged;
 
-        public override async Task ConnectAsync(CancellationToken ct)
+    public override async Task ConnectAsync(CancellationToken ct)
+    {
+        await base.ConnectAsync(ct);
+        _ = Task.Run(async () =>
         {
-            await base.ConnectAsync(ct);
-            _ = Task.Run(async () =>
+            for (var i = 0; i < 100; i++)
             {
-                for (var i = 0; i < 100; i++)
-                {
-                    ConnectionChanged?.Invoke(this, true);
-                    await Task.Delay(1);
-                }
-            });
-        }
+                ConnectionChanged?.Invoke(this, true);
+                await Task.Delay(1);
+            }
+        });
     }
 }

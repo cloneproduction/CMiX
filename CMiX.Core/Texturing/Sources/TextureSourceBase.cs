@@ -9,31 +9,30 @@ using CMiX.Core.Prefabs.Managers;
 using CMiX.Shaders;
 using CommunityToolkit.Mvvm.ComponentModel;
 
-namespace CMiX.Core.Texturing.Sources
+namespace CMiX.Core.Texturing.Sources;
+
+[SourceCategory(SourceCategory.Media)]
+public abstract partial class TextureSourceBase : Item, ITextureModifiable, IModulatable, IDisposable
 {
-    [SourceCategory(SourceCategory.Media)]
-    public abstract partial class TextureSourceBase : Item, ITextureModifiable, IModulatable, IDisposable
+    protected TextureSourceBase(PartFactory parts)
     {
-        protected TextureSourceBase(PartFactory parts)
-        {
-            TextureModifierManager = parts.Make<PrefabManager>();
-            Modulators = parts.MakeModulators();
-        }
+        TextureModifierManager = parts.Make<PrefabManager>();
+        Modulators = parts.MakeModulators();
+    }
 
-        public PrefabManager TextureModifierManager { get; set; }
-        public ModulatorHost Modulators { get; }
-        public PrefabManager ModulatorManager => Modulators.Manager;
+    public PrefabManager TextureModifierManager { get; set; }
+    public ModulatorHost Modulators { get; }
+    public PrefabManager ModulatorManager => Modulators.Manager;
 
-        // A media source draws the whole picture.
-        public TextureSpace TextureSpace => TextureSpace.Composition;
+    // A media source draws the whole picture.
+    public TextureSpace TextureSpace => TextureSpace.Composition;
 
-        [ObservableProperty]
-        private bool isExpanded = true;
+    [ObservableProperty]
+    private bool isExpanded = true;
 
-        public void Dispose()
-        {
-            TextureModifierManager.Dispose();
-            Modulators.Dispose();
-        }
+    public void Dispose()
+    {
+        TextureModifierManager.Dispose();
+        Modulators.Dispose();
     }
 }

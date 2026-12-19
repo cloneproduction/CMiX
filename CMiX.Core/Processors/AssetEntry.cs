@@ -1,8 +1,7 @@
 // SPDX-FileCopyrightText: 2017-2026 CloneProduction Shanghai Company Limited and CMiX contributors
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
-namespace CMiX.Core.Processors
-{
-    // The ID of a texture source that loads a file, and the path of the file.
-    public readonly record struct AssetEntry(Guid Id, string Path);
-}
+namespace CMiX.Core.Processors;
+
+// The ID of a texture source that loads a file, and the path of the file.
+public readonly record struct AssetEntry(Guid Id, string Path);

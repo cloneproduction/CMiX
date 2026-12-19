@@ -3,13 +3,12 @@
 
 using CMiX.Studio.Avalonia.Views.Texturing;
 
-namespace CMiX.Studio.Avalonia.Views
+namespace CMiX.Studio.Avalonia.Views;
+
+public partial class CartesianToPolar : PanelFilter
 {
-    public partial class CartesianToPolar : PanelFilter
+    public CartesianToPolar()
     {
-        public CartesianToPolar()
-        {
-            InitializeComponent();
-        }
+        InitializeComponent();
     }
 }

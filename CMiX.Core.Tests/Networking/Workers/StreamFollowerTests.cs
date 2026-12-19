@@ -9,38 +9,37 @@ using CMiX.Core.Tests.Support;
 using Xunit;
 using static CMiX.Core.Tests.Support.SyncWaits;
 
-namespace CMiX.Core.Tests.Networking.Workers
+namespace CMiX.Core.Tests.Networking.Workers;
+
+public class StreamFollowerTests
 {
-    public class StreamFollowerTests
+    // The test runs the posted actions, so the stop comes between the post and the run of the apply.
+    [Fact]
+    public async Task Start_StoppedAfterTheRepairPostedItsSnapshot_AppliesNothing()
     {
-        // The test runs the posted actions, so the stop comes between the post and the run of the apply.
-        [Fact]
-        public async Task Start_StoppedAfterTheRepairPostedItsSnapshot_AppliesNothing()
-        {
-            var store = new InMemorySyncStore();
-            await WriteEntryAndSnapshotAsync(store, ModelWithOneComposition());
-            var queue = new MainloopQueue();
-            var dispatcher = new SyncDispatcher();
-            dispatcher.Set(queue.Post);
-            // Every read begins with a check of the gap.
-            var timings = Fast with { StalePause = TimeSpan.FromMilliseconds(-1) };
-            var run = SyncRun.AsReader(store, timings, dispatcher);
-            var target = new RecordingSyncTarget();
-            var state = new SyncState(CreateMessenger(), new OutgoingQueue());
-            var follower = new StreamFollower(run, new MessageApplier(target, "own", state), state);
+        var store = new InMemorySyncStore();
+        await WriteEntryAndSnapshotAsync(store, ModelWithOneComposition());
+        var queue = new MainloopQueue();
+        var dispatcher = new SyncDispatcher();
+        dispatcher.Set(queue.Post);
+        // Every read begins with a check of the gap.
+        var timings = Fast with { StalePause = TimeSpan.FromMilliseconds(-1) };
+        var run = SyncRun.AsReader(store, timings, dispatcher);
+        var target = new RecordingSyncTarget();
+        var state = new SyncState(CreateMessenger(), new OutgoingQueue());
+        var follower = new StreamFollower(run, new MessageApplier(target, "own", state), state);
 
-            follower.Start();
-            await WaitUntilAsync(() => queue.Count == 1);
-            queue.Drain();
-            await WaitUntilAsync(() => queue.Count == 1);
+        follower.Start();
+        await WaitUntilAsync(() => queue.Count == 1);
+        queue.Drain();
+        await WaitUntilAsync(() => queue.Count == 1);
 
-            run.End();
-            run.Cts.Cancel();
-            queue.Drain();
-            await follower.Running.WaitAsync(TimeSpan.FromSeconds(5));
+        run.End();
+        run.Cts.Cancel();
+        queue.Drain();
+        await follower.Running.WaitAsync(TimeSpan.FromSeconds(5));
 
-            Assert.Equal(0, target.SnapshotsApplied);
-            Assert.Equal(0, state.AppliedMessages);
-        }
+        Assert.Equal(0, target.SnapshotsApplied);
+        Assert.Equal(0, state.AppliedMessages);
     }
 }

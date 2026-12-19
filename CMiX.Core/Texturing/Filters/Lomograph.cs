@@ -7,39 +7,38 @@ using CMiX.Core.Modulation;
 using CMiX.Shaders;
 using CommunityToolkit.Mvvm.ComponentModel;
 
-namespace CMiX.Core.Texturing.Filters
+namespace CMiX.Core.Texturing.Filters;
+
+[FilterCategory(FilterCategory.Color)]
+public partial class Lomograph : TextureFilterBase
 {
-    [FilterCategory(FilterCategory.Color)]
-    public partial class Lomograph : TextureFilterBase
+    public Lomograph(PartFactory parts) : base(parts)
     {
-        public Lomograph(PartFactory parts) : base(parts)
-        {
-            Kind = parts.Value<LomographKind>().Labeled(nameof(Kind));
-            Effect = parts.Modulatable<float>().Labeled(nameof(Effect));
-            Color = parts.Modulatable<float>().Labeled(nameof(Color));
-            Contrast = parts.Modulatable<float>().Labeled(nameof(Contrast));
-            Level = parts.Modulatable<float>().Labeled(nameof(Level));
-            VignetteStart = parts.Modulatable<float>().Labeled(nameof(VignetteStart));
-            VignetteAmount = parts.Modulatable<float>().Labeled(nameof(VignetteAmount));
-            VignetteDodge = parts.Modulatable<float>().Labeled(nameof(VignetteDodge));
-            Iterations = parts.Modulatable<int>().Labeled(nameof(Iterations));
+        Kind = parts.Value<LomographKind>().Labeled(nameof(Kind));
+        Effect = parts.Modulatable<float>().Labeled(nameof(Effect));
+        Color = parts.Modulatable<float>().Labeled(nameof(Color));
+        Contrast = parts.Modulatable<float>().Labeled(nameof(Contrast));
+        Level = parts.Modulatable<float>().Labeled(nameof(Level));
+        VignetteStart = parts.Modulatable<float>().Labeled(nameof(VignetteStart));
+        VignetteAmount = parts.Modulatable<float>().Labeled(nameof(VignetteAmount));
+        VignetteDodge = parts.Modulatable<float>().Labeled(nameof(VignetteDodge));
+        Iterations = parts.Modulatable<int>().Labeled(nameof(Iterations));
 
-            // The order of the shader pins.
-            Bindables = [Effect, Color, Contrast, Level, VignetteStart, VignetteAmount, VignetteDodge];
-            BindableIntegers = [Iterations];
-        }
-
-        public GenericValue<LomographKind> Kind { get; set; }
-        public ModulatableValue<float> Effect { get; }
-        public ModulatableValue<float> Color { get; }
-        public ModulatableValue<float> Contrast { get; }
-        public ModulatableValue<float> Level { get; }
-        public ModulatableValue<float> VignetteStart { get; }
-        public ModulatableValue<float> VignetteAmount { get; }
-        public ModulatableValue<float> VignetteDodge { get; }
-        public ModulatableValue<int> Iterations { get; set; }
-
-        [ObservableProperty]
-        private bool vignetteIsExpanded;
+        // The order of the shader pins.
+        Bindables = [Effect, Color, Contrast, Level, VignetteStart, VignetteAmount, VignetteDodge];
+        BindableIntegers = [Iterations];
     }
+
+    public GenericValue<LomographKind> Kind { get; set; }
+    public ModulatableValue<float> Effect { get; }
+    public ModulatableValue<float> Color { get; }
+    public ModulatableValue<float> Contrast { get; }
+    public ModulatableValue<float> Level { get; }
+    public ModulatableValue<float> VignetteStart { get; }
+    public ModulatableValue<float> VignetteAmount { get; }
+    public ModulatableValue<float> VignetteDodge { get; }
+    public ModulatableValue<int> Iterations { get; set; }
+
+    [ObservableProperty]
+    private bool vignetteIsExpanded;
 }

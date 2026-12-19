@@ -8,14 +8,13 @@ using CMiX.Core.Prefabs.Managers;
 using CMiX.Core.Transformation;
 using CMiX.Shaders;
 
-namespace CMiX.Core.Texturing.Filters
+namespace CMiX.Core.Texturing.Filters;
+
+public record LegoModel : TextureFilterModel
 {
-    public record LegoModel : TextureFilterModel
-    {
-        public ModulatableValueModel<float> Size { get; set; } = ModulatableValueModel<float>.Of(2.4f);
-        public ModulatableValueModel<float> Levels { get; set; } = ModulatableValueModel<float>.Of(16.0f);
-        public ModulatableVector2Model Light { get; set; } = ModulatableVector2Model.Of(0.0f, -0.8f);
-        public ModulatableValueModel<float> MaskBorder { get; set; } = ModulatableValueModel<float>.Of(1.5f);
-        public ModulatableValueModel<float> HueJitter { get; set; } = ModulatableValueModel<float>.Of(0.02f);
-    }
+    public ModulatableValueModel<float> Size { get; set; } = ModulatableValueModel<float>.Of(2.4f);
+    public ModulatableValueModel<float> Levels { get; set; } = ModulatableValueModel<float>.Of(16.0f);
+    public ModulatableVector2Model Light { get; set; } = ModulatableVector2Model.Of(0.0f, -0.8f);
+    public ModulatableValueModel<float> MaskBorder { get; set; } = ModulatableValueModel<float>.Of(1.5f);
+    public ModulatableValueModel<float> HueJitter { get; set; } = ModulatableValueModel<float>.Of(0.02f);
 }
