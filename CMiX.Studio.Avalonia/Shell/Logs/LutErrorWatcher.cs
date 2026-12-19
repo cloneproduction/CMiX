@@ -8,7 +8,7 @@ using System.IO;
 using CMiX.Core.Prefabs;
 using LutFilter = CMiX.Core.Texturing.Filters.ColorEncoderLUTZ;
 
-namespace CMiX.Studio.Avalonia.Logs;
+namespace CMiX.Studio.Avalonia.Shell.Logs;
 
 // Sends a new error of the .cube file of a LUT filter to the footer. It watches every LUT filter of the project,
 // also when the card of the filter is not on screen.

@@ -8,7 +8,7 @@ using Avalonia.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 
-namespace CMiX.Studio.Avalonia.Logs;
+namespace CMiX.Studio.Avalonia.Shell.Logs;
 
 // Keeps the entries of the session. The footer shows the latest. A caller on any thread can add; the add runs on the UI thread.
 public sealed partial class Log : ObservableObject

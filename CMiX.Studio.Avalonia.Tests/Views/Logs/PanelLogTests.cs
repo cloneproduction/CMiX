@@ -7,7 +7,7 @@ using Avalonia.Headless.XUnit;
 using Avalonia.Input;
 using Avalonia.Media;
 using Avalonia.VisualTree;
-using CMiX.Studio.Avalonia.Logs;
+using CMiX.Studio.Avalonia.Shell.Logs;
 using CMiX.Studio.Avalonia.Tests.Support;
 using CMiX.Studio.Avalonia.Views.Logs;
 using CMiX.Studio.Avalonia.Views.Windows;

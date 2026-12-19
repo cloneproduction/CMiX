@@ -3,7 +3,7 @@
 
 using CommunityToolkit.Mvvm.ComponentModel;
 
-namespace CMiX.Studio.Avalonia.Logs;
+namespace CMiX.Studio.Avalonia.Shell.Logs;
 
 // One entry of the session. The footer shows the latest. A repeat of the same level and text adds to Count.
 public sealed partial class LogEntry : ObservableObject

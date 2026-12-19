@@ -4,12 +4,12 @@
 using Avalonia.Headless.XUnit;
 using Avalonia.Threading;
 using CMiX.Core.Tests.Support;
-using CMiX.Studio.Avalonia.Logs;
+using CMiX.Studio.Avalonia.Shell.Logs;
 using CMiX.Studio.Avalonia.Tests.Support;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 
-namespace CMiX.Studio.Avalonia.Tests.Logs;
+namespace CMiX.Studio.Avalonia.Tests.Shell.Logs;
 
 public class LogTests
 {

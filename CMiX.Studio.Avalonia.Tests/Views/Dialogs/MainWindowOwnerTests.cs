@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 using Avalonia.Headless.XUnit;
-using CMiX.Studio.Avalonia.Logs;
+using CMiX.Studio.Avalonia.Shell.Logs;
 using CMiX.Studio.Avalonia.Views.Dialogs;
 using Xunit;
 

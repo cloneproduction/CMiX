@@ -1,4 +1,4 @@
-using CMiX.Studio.Avalonia.Logs;
+using CMiX.Studio.Avalonia.Shell.Logs;
 using CMiX.Studio.Avalonia.Shell.Prompts;
 
 namespace CMiX.Studio.Avalonia.Tests.Support;

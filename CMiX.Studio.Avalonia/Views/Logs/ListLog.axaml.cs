@@ -7,7 +7,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Interactivity;
 using Avalonia.Threading;
-using CMiX.Studio.Avalonia.Logs;
+using CMiX.Studio.Avalonia.Shell.Logs;
 
 namespace CMiX.Studio.Avalonia.Views.Logs;
 

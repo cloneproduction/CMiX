@@ -8,7 +8,7 @@ using Avalonia.VisualTree;
 using CMiX.Core.Networking;
 using CMiX.Core.Tests.Support;
 using CMiX.Core.Texturing.Sources;
-using CMiX.Studio.Avalonia.Logs;
+using CMiX.Studio.Avalonia.Shell.Logs;
 using CMiX.Studio.Avalonia.Tests.Integration;
 using CMiX.Studio.Avalonia.Tests.Support;
 using CMiX.Studio.Avalonia.Windows;

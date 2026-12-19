@@ -302,7 +302,7 @@ public class CommandBindingTests : IDisposable
     [AvaloniaFact]
     public void PanelLog_TheEntry_HoldsTheShowLogCommand()
     {
-        var log = TestServiceProviderFactory.Create().GetRequiredService<CMiX.Studio.Avalonia.Logs.Log>();
+        var log = TestServiceProviderFactory.Create().GetRequiredService<CMiX.Studio.Avalonia.Shell.Logs.Log>();
         var view = new CMiX.Studio.Avalonia.Views.Logs.PanelLog { DataContext = log };
         Show(view);
 

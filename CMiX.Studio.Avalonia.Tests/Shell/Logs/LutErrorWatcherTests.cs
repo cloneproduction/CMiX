@@ -7,13 +7,13 @@ using CMiX.Core.Compositing;
 using CMiX.Core.Factories;
 using CMiX.Core.Tests.Support;
 using CMiX.Core.Texturing.Filters;
-using CMiX.Studio.Avalonia.Logs;
+using CMiX.Studio.Avalonia.Shell.Logs;
 using CMiX.Studio.Avalonia.Tests.Support;
 using CMiX.Studio.Avalonia.Windows;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 
-namespace CMiX.Studio.Avalonia.Tests.Logs;
+namespace CMiX.Studio.Avalonia.Tests.Shell.Logs;
 
 // The Studio sends a new error of a .cube file to the footer, also when the card of the filter is not on screen.
 public class LutErrorWatcherTests : IDisposable
