@@ -6,11 +6,11 @@ using Avalonia.Headless.XUnit;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using CMiX.Studio.Avalonia.Tests.Support;
-using CMiX.Studio.Avalonia.Views.Areas;
+using CMiX.Studio.Avalonia.Views.Shell.Areas;
 using CMiX.UI.Panels;
 using Xunit;
 
-namespace CMiX.Studio.Avalonia.Tests.Views.Areas;
+namespace CMiX.Studio.Avalonia.Tests.Views.Shell.Areas;
 
 // The Settings tab: its panels.
 public class TabSettingsTests : IDisposable

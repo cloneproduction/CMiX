@@ -8,12 +8,12 @@ using Avalonia.Threading;
 using Avalonia.VisualTree;
 using CMiX.Studio.Avalonia.Shell.Windows;
 using CMiX.Studio.Avalonia.Tests.Support;
-using CMiX.Studio.Avalonia.Views.Areas;
+using CMiX.Studio.Avalonia.Views.Shell.Areas;
 using CMiX.UI.Areas;
 using Xunit;
 using static CMiX.Studio.Avalonia.Tests.Support.TreeTestScreen;
 
-namespace CMiX.Studio.Avalonia.Tests.Views.Areas;
+namespace CMiX.Studio.Avalonia.Tests.Views.Shell.Areas;
 
 // The active area shows a white frame all around. The active area is a state: it stays when the focus leaves the panel, and
 // another panel takes it over. The panel under the pointer shows a subtle frame.

@@ -1,5 +1,5 @@
 <UserControl
-    x:Class="CMiX.Studio.Avalonia.Views.Areas.PanelInspector"
+    x:Class="CMiX.Studio.Avalonia.Views.Shell.Areas.PanelInspector"
     xmlns="https://github.com/avaloniaui"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:ui="https://github.com/cloneproduction/CMiX.UI"
@@ -10,7 +10,7 @@
     xmlns:Filters="clr-namespace:CMiX.Core.Texturing.Filters;assembly=CMiX.Core"
     xmlns:ViewsEntities="clr-namespace:CMiX.Studio.Avalonia.Views.Entities"
     xmlns:Menus="clr-namespace:CMiX.Studio.Avalonia.Views.Shell.Menus"
-    xmlns:Areas="clr-namespace:CMiX.Studio.Avalonia.Views.Areas"
+    xmlns:Areas="clr-namespace:CMiX.Studio.Avalonia.Views.Shell.Areas"
     xmlns:Modulation="clr-namespace:CMiX.Studio.Avalonia.Views.Modulation"
     xmlns:ViewsCompositing="clr-namespace:CMiX.Studio.Avalonia.Views.Compositing"
     xmlns:Views="clr-namespace:CMiX.Studio.Avalonia.Views"

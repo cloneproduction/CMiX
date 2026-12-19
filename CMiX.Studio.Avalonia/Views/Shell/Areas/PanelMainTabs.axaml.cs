@@ -3,11 +3,11 @@
 
 using Avalonia.Controls;
 
-namespace CMiX.Studio.Avalonia.Views.Areas;
+namespace CMiX.Studio.Avalonia.Views.Shell.Areas;
 
-public partial class TabSettings : UserControl
+public partial class PanelMainTabs : UserControl
 {
-    public TabSettings()
+    public PanelMainTabs()
     {
         InitializeComponent();
     }

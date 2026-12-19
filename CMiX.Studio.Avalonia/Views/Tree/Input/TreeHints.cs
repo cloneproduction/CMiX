@@ -10,7 +10,7 @@ using Avalonia.Interactivity;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using CMiX.Studio.Avalonia.Tree;
-using CMiX.Studio.Avalonia.Views.Areas;
+using CMiX.Studio.Avalonia.Views.Shell.Areas;
 using CMiX.Studio.Avalonia.Views.Shell.Menus;
 using CMiX.Studio.Avalonia.Views.Tree.Input.Drag;
 using CMiX.UI.KeyHints;

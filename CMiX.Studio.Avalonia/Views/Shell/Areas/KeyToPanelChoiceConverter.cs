@@ -7,7 +7,7 @@ using Avalonia.Data;
 using Avalonia.Data.Converters;
 using CMiX.Studio.Avalonia.Shell.Areas;
 
-namespace CMiX.Studio.Avalonia.Views.Areas;
+namespace CMiX.Studio.Avalonia.Views.Shell.Areas;
 
 // The key of an area is the Key of a PanelChoice. A key that no choice has gives the Tree.
 public sealed class KeyToPanelChoiceConverter : IValueConverter

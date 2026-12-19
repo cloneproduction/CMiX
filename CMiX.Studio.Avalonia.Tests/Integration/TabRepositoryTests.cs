@@ -98,7 +98,7 @@ public class TabRepositoryTests : IDisposable
 
         var tabControl = TestServiceProviderFactory.MainTabControl(window);
         var layersTab = tabControl.Items.OfType<TabItem>()
-            .Single(tab => tab.Content is CMiX.Studio.Avalonia.Views.Areas.TabLayers);
+            .Single(tab => tab.Content is CMiX.Studio.Avalonia.Views.Shell.Areas.TabLayers);
         tabControl.SelectedItem = layersTab;
         TestServiceProviderFactory.Pump();
 

@@ -19,7 +19,7 @@ using Xunit;
 using Composition = CMiX.Core.Compositing.Composition;
 using Layer = CMiX.Core.Compositing.Layer;
 
-namespace CMiX.Studio.Avalonia.Tests.Views.Areas;
+namespace CMiX.Studio.Avalonia.Tests.Views.Shell.Areas;
 
 // The Layers group and the Compositions group show a card per item in the inspector.
 public class PanelInspectorStructureGroupTests : IDisposable

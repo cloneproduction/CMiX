@@ -10,7 +10,7 @@ using CMiX.Studio.Avalonia.Shell.Areas;
 using CMiX.Studio.Avalonia.Shell.Windows;
 using CMiX.Studio.Avalonia.Tests.Support;
 using CMiX.Studio.Avalonia.Views;
-using CMiX.Studio.Avalonia.Views.Areas;
+using CMiX.Studio.Avalonia.Views.Shell.Areas;
 using CMiX.Studio.Avalonia.Views.Shell.Logs;
 using CMiX.Studio.Avalonia.Views.Shell.Windows;
 using CMiX.Studio.Avalonia.Views.Tree;
@@ -22,7 +22,7 @@ using Xunit;
 using Composition = CMiX.Core.Compositing.Composition;
 using Layer = CMiX.Core.Compositing.Layer;
 
-namespace CMiX.Studio.Avalonia.Tests.Views.Areas;
+namespace CMiX.Studio.Avalonia.Tests.Views.Shell.Areas;
 
 // Each side of the window has an icon ComboBox at its top. A click opens the list of what the side can show, each with its icon
 // and its name. The user picks the tree or the tabs or the assets, on either side, or the same on both sides.

@@ -13,7 +13,7 @@ using CMiX.Studio.Avalonia.Shell.Areas;
 using CMiX.Studio.Avalonia.Shell.Windows;
 using CMiX.Studio.Avalonia.Tests.Support;
 using CMiX.Studio.Avalonia.Views;
-using CMiX.Studio.Avalonia.Views.Areas;
+using CMiX.Studio.Avalonia.Views.Shell.Areas;
 using CMiX.Studio.Avalonia.Views.Tempo;
 using CMiX.UI.Areas;
 using CMiX.UI.Areas.Menus;
@@ -21,7 +21,7 @@ using CMiX.UI.Menus;
 using CMiX.UI.Popups.Frames;
 using Xunit;
 
-namespace CMiX.Studio.Avalonia.Tests.Views.Areas;
+namespace CMiX.Studio.Avalonia.Tests.Views.Shell.Areas;
 
 // PanelSide: Ctrl and the wheel over the picker button move the choice of the panel by one item. A plain wheel keeps the choice.
 // A right click on the surface opens the Area menu. The menu of the tree ends with the Area entry. The panel with the keyboard

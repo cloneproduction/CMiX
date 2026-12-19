@@ -37,7 +37,7 @@ using LightView = CMiX.Studio.Avalonia.Views.LightEntity;
 using TextEntity = CMiX.Core.Entities.TextEntity;
 using TextEntityView = CMiX.Studio.Avalonia.Views.TextEntity;
 
-namespace CMiX.Studio.Avalonia.Tests.Views.Areas;
+namespace CMiX.Studio.Avalonia.Tests.Views.Shell.Areas;
 
 // The inspector shows the editor of the item that is selected in the project tree, and follows what happens to the item.
 public class PanelInspectorSelectionTests : IDisposable

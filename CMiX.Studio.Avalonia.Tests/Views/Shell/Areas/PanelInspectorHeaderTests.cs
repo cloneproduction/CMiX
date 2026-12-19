@@ -33,7 +33,7 @@ using LightView = CMiX.Studio.Avalonia.Views.LightEntity;
 using TextEntity = CMiX.Core.Entities.TextEntity;
 using TextEntityView = CMiX.Studio.Avalonia.Views.TextEntity;
 
-namespace CMiX.Studio.Avalonia.Tests.Views.Areas;
+namespace CMiX.Studio.Avalonia.Tests.Views.Shell.Areas;
 
 // The title bar of the inspector: its height, the kind color, the icon, the name and the toggles of the item.
 public class PanelInspectorHeaderTests : IDisposable

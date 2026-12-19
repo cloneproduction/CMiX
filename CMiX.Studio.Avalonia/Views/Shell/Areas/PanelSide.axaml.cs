@@ -9,7 +9,7 @@ using CMiX.Studio.Avalonia.Shell.Areas;
 using CMiX.Studio.Avalonia.Shell.Windows;
 using CMiX.UI.Areas;
 
-namespace CMiX.Studio.Avalonia.Views.Areas;
+namespace CMiX.Studio.Avalonia.Views.Shell.Areas;
 
 // A panel of the window with a ComboBox at the top, in which the user picks what the panel shows.
 public partial class PanelSide : UserControl

@@ -42,7 +42,7 @@ public class SwapListUndoTests : IDisposable
         var second = (Layer)composition.LayerManager.SelectedItem;
 
         var tabControl = TestServiceProviderFactory.MainTabControl(window);
-        tabControl.SelectedItem = tabControl.Items.OfType<TabItem>().Single(tab => tab.Content is CMiX.Studio.Avalonia.Views.Areas.TabLayers);
+        tabControl.SelectedItem = tabControl.Items.OfType<TabItem>().Single(tab => tab.Content is CMiX.Studio.Avalonia.Views.Shell.Areas.TabLayers);
         TestServiceProviderFactory.Pump();
 
         var slot = window.GetVisualDescendants().OfType<ListPrefabSlot>()

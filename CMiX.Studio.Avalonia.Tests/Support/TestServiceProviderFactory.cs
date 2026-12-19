@@ -97,10 +97,10 @@ public static class TestServiceProviderFactory
     // The tabs of the main window. When no side shows them, the right side shows them from now on.
     public static TabControl MainTabControl(CMiX.Studio.Avalonia.Views.Shell.Windows.MainWindow window)
     {
-        if (!window.GetVisualDescendants().OfType<CMiX.Studio.Avalonia.Views.Areas.PanelMainTabs>().Any())
+        if (!window.GetVisualDescendants().OfType<CMiX.Studio.Avalonia.Views.Shell.Areas.PanelMainTabs>().Any())
             ShowChoice(window, PanelChoice.Tabs, PanelSidePosition.Right);
 
-        return window.GetVisualDescendants().OfType<CMiX.Studio.Avalonia.Views.Areas.PanelMainTabs>().First()
+        return window.GetVisualDescendants().OfType<CMiX.Studio.Avalonia.Views.Shell.Areas.PanelMainTabs>().First()
             .GetVisualDescendants().OfType<TabControl>().First();
     }
 
@@ -130,16 +130,16 @@ public static class TestServiceProviderFactory
         PanelChoice.OfAreaKey(viewModel.Areas.Leaves()[(int)position].Key);
 
     // The PanelSide of the area of the side.
-    public static CMiX.Studio.Avalonia.Views.Areas.PanelSide PanelSideAt(CMiX.Studio.Avalonia.Views.Shell.Windows.MainWindow window, PanelSidePosition position)
+    public static CMiX.Studio.Avalonia.Views.Shell.Areas.PanelSide PanelSideAt(CMiX.Studio.Avalonia.Views.Shell.Windows.MainWindow window, PanelSidePosition position)
     {
         var viewModel = (Main)window.DataContext!;
         var areas = window.FindControl<CMiX.UI.Areas.PanelAreas>("panelAreas")!;
-        return (CMiX.Studio.Avalonia.Views.Areas.PanelSide)areas.HostOf(viewModel.Areas.Leaves()[(int)position])!.Child!;
+        return (CMiX.Studio.Avalonia.Views.Shell.Areas.PanelSide)areas.HostOf(viewModel.Areas.Leaves()[(int)position])!.Child!;
     }
 
     // The side panels of the window from left to right. The Tempo area is not a side panel.
-    public static List<CMiX.Studio.Avalonia.Views.Areas.PanelSide> SidePanelsFromLeftToRight(Visual window) =>
-        window.GetVisualDescendants().OfType<CMiX.Studio.Avalonia.Views.Areas.PanelSide>()
+    public static List<CMiX.Studio.Avalonia.Views.Shell.Areas.PanelSide> SidePanelsFromLeftToRight(Visual window) =>
+        window.GetVisualDescendants().OfType<CMiX.Studio.Avalonia.Views.Shell.Areas.PanelSide>()
             .Where(side => side.Choice != PanelChoice.Tempo)
             .OrderBy(side => side.TranslatePoint(default, window)!.Value.X).ToList();
 }

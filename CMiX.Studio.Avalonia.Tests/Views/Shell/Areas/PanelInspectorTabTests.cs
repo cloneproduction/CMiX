@@ -17,8 +17,8 @@ using CMiX.Studio.Avalonia.Shell.Areas;
 using CMiX.Studio.Avalonia.Tests.Support;
 using CMiX.Studio.Avalonia.Tree.Nodes;
 using CMiX.Studio.Avalonia.Views;
-using CMiX.Studio.Avalonia.Views.Areas;
 using CMiX.Studio.Avalonia.Views.Compositing;
+using CMiX.Studio.Avalonia.Views.Shell.Areas;
 using CMiX.Studio.Avalonia.Views.Tree;
 using CMiX.UI.Controls.Parts;
 using CMiX.UI.Controls.Texts;
@@ -37,7 +37,7 @@ using LightView = CMiX.Studio.Avalonia.Views.LightEntity;
 using TextEntity = CMiX.Core.Entities.TextEntity;
 using TextEntityView = CMiX.Studio.Avalonia.Views.TextEntity;
 
-namespace CMiX.Studio.Avalonia.Tests.Views.Areas;
+namespace CMiX.Studio.Avalonia.Tests.Views.Shell.Areas;
 
 // The inspector is the first tab. A click in the tree keeps the tab that shows, and the inspector scrolls on its own.
 public class PanelInspectorTabTests : IDisposable

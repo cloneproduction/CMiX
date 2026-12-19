@@ -227,7 +227,7 @@ public class ExpanderLookTests : IDisposable
         TestServiceProviderFactory.ExpandAll(viewModel.ProjectTree);
         TestServiceProviderFactory.Pump();
         TestServiceProviderFactory.ShowChoice(window, CMiX.Studio.Avalonia.Shell.Areas.PanelChoice.Inspector, PanelSidePosition.Right);
-        var inspector = window.GetVisualDescendants().OfType<CMiX.Studio.Avalonia.Views.Areas.PanelInspector>().Single();
+        var inspector = window.GetVisualDescendants().OfType<CMiX.Studio.Avalonia.Views.Shell.Areas.PanelInspector>().Single();
 
         var nodesWithSections = 0;
         foreach (var node in viewModel.ProjectTree.VisibleNodes().ToList())

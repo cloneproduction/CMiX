@@ -17,7 +17,7 @@ using CMiX.Core.Tests.Support;
 using CMiX.Studio.Avalonia.Shell.Settings;
 using CMiX.Studio.Avalonia.Tests.Support;
 using CMiX.Studio.Avalonia.Views;
-using CMiX.Studio.Avalonia.Views.Areas;
+using CMiX.Studio.Avalonia.Views.Shell.Areas;
 using CMiX.Studio.Avalonia.Views.Tempo;
 using CMiX.Studio.Avalonia.Views.Tree;
 using CMiX.UI.Areas;

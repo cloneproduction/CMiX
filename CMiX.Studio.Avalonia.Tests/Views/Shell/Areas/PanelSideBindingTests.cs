@@ -3,7 +3,7 @@ using CMiX.Studio.Avalonia.Shell.Windows;
 using CMiX.Studio.Avalonia.Tests.Support;
 using Xunit;
 
-namespace CMiX.Studio.Avalonia.Tests.Views.Areas;
+namespace CMiX.Studio.Avalonia.Tests.Views.Shell.Areas;
 
 // A binding to a name that does not exist fails without a message and the panel stays empty.
 public class PanelSideBindingTests
