@@ -10,28 +10,41 @@
     x:CompileBindings="True">
 
     <UserControl.Styles>
-        <!-- The icon of a notice has the color of the level. An Info keeps the color of the text. -->
-        <Style Selector="ui|AppIcon.level[IconKey=Warning]">
-            <Setter Property="Foreground" Value="{DynamicResource StatusWarningBrush}" />
+        <!-- An Error and a Warning paint the icon box and the text band in the color of the level. An Info paints no box, and its icon keeps the color of the text. -->
+        <Style Selector="DockPanel#latestNotice.Error ui|BorderPositioned.level">
+            <Setter Property="Background" Value="{DynamicResource StatusDangerBrush}" />
         </Style>
-        <Style Selector="ui|AppIcon.level[IconKey=Error]">
-            <Setter Property="Foreground" Value="{DynamicResource StatusDangerBrush}" />
+        <Style Selector="DockPanel#latestNotice.Warning ui|BorderPositioned.level">
+            <Setter Property="Background" Value="{DynamicResource StatusWarningBrush}" />
+        </Style>
+        <Style Selector="DockPanel#latestNotice.Error ui|AppIcon.level, DockPanel#latestNotice.Warning ui|AppIcon.level">
+            <Setter Property="Foreground" Value="{DynamicResource ActiveForegroundBrush}" />
         </Style>
     </UserControl.Styles>
 
     <!-- The notice of the footer of the main window, after the key hints. It shows the latest notice, and nothing when there is none. -->
     <Panel Height="{DynamicResource ControlHeightMD}" MaxWidth="{DynamicResource NoticeMaxWidth}">
-        <ui:DockPanelContent
+        <!-- One shape: the icon box at the start, the text band at the end. -->
+        <DockPanel
             x:Name="latestNotice"
+            Classes.Error="{Binding Latest.Level, Converter={x:Static ObjectConverters.Equal}, ConverterParameter={x:Static notices:NoticeLevel.Error}, FallbackValue=False}"
+            Classes.Warning="{Binding Latest.Level, Converter={x:Static ObjectConverters.Equal}, ConverterParameter={x:Static notices:NoticeLevel.Warning}, FallbackValue=False}"
             IsVisible="{Binding Latest, Converter={x:Static ObjectConverters.IsNotNull}}">
-            <ui:AppIcon x:Name="levelIcon" Classes="level" IconKey="{Binding Latest.Level, FallbackValue=Info, TargetNullValue=Info}" />
-            <TextBlock
-                x:Name="countText"
-                DockPanel.Dock="Right"
-                IsVisible="{Binding Latest.Count, Converter={StaticResource CountToBool}, FallbackValue=False}"
-                Text="{Binding Latest.Count, StringFormat='× {0}'}" />
-            <ui:TextBlockTrimmed x:Name="latestText" Text="{Binding Latest.Line}" ToolTipText="{Binding Latest.Text}" />
-        </ui:DockPanelContent>
+            <ui:BorderPositioned x:Name="levelBox" Classes="level" Corners="Start" Width="{DynamicResource ControlHeightMD}">
+                <ui:AppIcon x:Name="levelIcon" Classes="level" HorizontalAlignment="Center" IconKey="{Binding Latest.Level, FallbackValue=Info, TargetNullValue=Info}" />
+            </ui:BorderPositioned>
+            <Panel>
+                <ui:BorderPositioned x:Name="textBand" Classes="level" Corners="End" Opacity="{DynamicResource OpacityLow}" />
+                <ui:DockPanelContent>
+                    <TextBlock
+                        x:Name="countText"
+                        DockPanel.Dock="Right"
+                        IsVisible="{Binding Latest.Count, Converter={StaticResource CountToBool}, FallbackValue=False}"
+                        Text="{Binding Latest.Count, StringFormat='× {0}'}" />
+                    <ui:TextBlockTrimmed x:Name="latestText" Text="{Binding Latest.Line}" ToolTipText="{Binding Latest.Text}" />
+                </ui:DockPanelContent>
+            </Panel>
+        </DockPanel>
     </Panel>
 
 </UserControl>

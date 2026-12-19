@@ -12,6 +12,7 @@ using CMiX.Studio.Avalonia.Views.Notices;
 using CMiX.UI.Areas;
 using CMiX.UI.Controls.Parts;
 using CMiX.UI.Controls.Texts;
+using CMiX.UI.Positioning;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 
@@ -104,7 +105,7 @@ public class PanelNoticesTests : IDisposable
     [AvaloniaTheory]
     [InlineData(NoticeLevel.Warning, "StatusWarningBrush")]
     [InlineData(NoticeLevel.Error, "StatusDangerBrush")]
-    public void Add_AWarningOrAnError_ColorsTheIconOfItsLevel(NoticeLevel level, string brushKey)
+    public void Add_AWarningOrAnError_PaintsTheIconInTheActiveTextOnTheBox(NoticeLevel level, string brushKey)
     {
         var (_, window, viewModel) = windows.ShowMainWindow();
 
@@ -113,7 +114,61 @@ public class PanelNoticesTests : IDisposable
 
         var icon = Find<AppIcon>(window, "levelIcon");
         Assert.Equal(level.ToString(), icon.IconKey);
-        Assert.Equal(ColorOf(window.FindResource(brushKey)), ColorOf(icon.Foreground));
+        Assert.Equal(ColorOf(window.FindResource("ActiveForegroundBrush")), ColorOf(icon.Foreground));
+        Assert.Same(Find<BorderPositioned>(window, "levelBox"), icon.GetVisualParent());
+        Assert.NotEqual(ColorOf(window.FindResource(brushKey)), ColorOf(icon.Foreground));
+    }
+
+    [AvaloniaTheory]
+    [InlineData(NoticeLevel.Warning, "StatusWarningBrush")]
+    [InlineData(NoticeLevel.Error, "StatusDangerBrush")]
+    public void Add_AWarningOrAnError_PaintsTheIconBoxAndTheTextBandOfItsLevel(NoticeLevel level, string brushKey)
+    {
+        var (_, window, viewModel) = windows.ShowMainWindow();
+
+        Add(viewModel.Notices, level);
+        window.Settle();
+
+        var levelColor = ColorOf(window.FindResource(brushKey));
+        var levelBox = Find<BorderPositioned>(window, "levelBox");
+        var textBand = Find<BorderPositioned>(window, "textBand");
+        Assert.Equal(levelColor, ColorOf(levelBox.Background));
+        Assert.Equal(1, levelBox.Opacity);
+        Assert.Equal(levelColor, ColorOf(textBand.Background));
+        Assert.Equal((double)window.FindResource("OpacityLow")!, textBand.Opacity);
+
+        // The band lies under the text: the count and the text keep the full opacity.
+        foreach (var text in new Control[] { Find<TextBlock>(window, "countText"), Find<TextBlockTrimmed>(window, "latestText") })
+        {
+            Assert.DoesNotContain(textBand, text.GetVisualAncestors());
+            Assert.All(text.GetSelfAndVisualAncestors().OfType<Visual>(), visual => Assert.Equal(1, visual.Opacity));
+        }
+    }
+
+    [AvaloniaFact]
+    public void Add_AnInfo_PaintsNoBox()
+    {
+        var (_, window, viewModel) = windows.ShowMainWindow();
+
+        viewModel.Notices.Info("The project is saved.");
+        window.Settle();
+
+        Assert.Null(Find<BorderPositioned>(window, "levelBox").Background);
+        Assert.Null(Find<BorderPositioned>(window, "textBand").Background);
+    }
+
+    [AvaloniaFact]
+    public void Show_TheNotice_RoundsOnlyTheOuterCorners()
+    {
+        var (_, window, viewModel) = windows.ShowMainWindow();
+
+        viewModel.Notices.Error("An error.");
+        window.Settle();
+
+        var radius = ((CornerRadius)window.FindResource("CornerRadiusAll")!).TopLeft;
+        Assert.True(radius > 0, "The radius token is not round.");
+        Assert.Equal(new CornerRadius(radius, 0, 0, radius), Find<BorderPositioned>(window, "levelBox").CornerRadius);
+        Assert.Equal(new CornerRadius(0, radius, radius, 0), Find<BorderPositioned>(window, "textBand").CornerRadius);
     }
 
     [AvaloniaFact]

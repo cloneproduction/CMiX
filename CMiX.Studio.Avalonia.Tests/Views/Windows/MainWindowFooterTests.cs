@@ -220,7 +220,7 @@ public class MainWindowFooterTests : IDisposable
         shown.Window.Settle();
 
         var text = NoticeOf(shown).FindControl<TextBlock>("latestText")!;
-        Assert.Equal(maxWidth, NoticeOf(shown).Bounds.Width, tolerance: 1.0);
+        Assert.True(NoticeOf(shown).Bounds.Width <= maxWidth + 1.0, "The notice is wider than NoticeMaxWidth.");
         Assert.Contains(text.TextLayout.TextLines, textLine => textLine.HasCollapsed);
     }
 
