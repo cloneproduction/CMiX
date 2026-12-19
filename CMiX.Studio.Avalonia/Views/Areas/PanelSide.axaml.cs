@@ -5,7 +5,7 @@ using System.Collections;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Data;
-using CMiX.Studio.Avalonia.Areas;
+using CMiX.Studio.Avalonia.Shell.Areas;
 using CMiX.Studio.Avalonia.Shell.Windows;
 using CMiX.UI.Areas;
 

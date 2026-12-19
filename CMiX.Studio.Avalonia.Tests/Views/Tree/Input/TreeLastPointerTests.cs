@@ -5,7 +5,7 @@ using Avalonia;
 using Avalonia.Headless.XUnit;
 using Avalonia.Platform;
 using Avalonia.Threading;
-using CMiX.Studio.Avalonia.Areas;
+using CMiX.Studio.Avalonia.Shell.Areas;
 using CMiX.Studio.Avalonia.Tests.Support;
 using CMiX.Studio.Avalonia.Views.Tree.Input;
 using CMiX.UI.Popups.Placement;

@@ -9,7 +9,7 @@ using Avalonia.Input;
 using Avalonia.VisualTree;
 using CMiX.Core;
 using CMiX.Core.Undo;
-using CMiX.Studio.Avalonia.Areas;
+using CMiX.Studio.Avalonia.Shell.Areas;
 using CMiX.Studio.Avalonia.Tests.Support;
 using CMiX.Studio.Avalonia.Tree;
 using CMiX.Studio.Avalonia.Tree.Move;

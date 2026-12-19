@@ -48,7 +48,7 @@ public class ExpanderLookTests : IDisposable
     public void Show_TheAssetPanel_HasTheOpenExpandersOfTheOtherPanels()
     {
         var (_, window, viewModel) = windows.ShowMainWindow();
-        TestServiceProviderFactory.ShowChoice(viewModel, CMiX.Studio.Avalonia.Areas.PanelChoice.Assets, PanelSidePosition.Right);
+        TestServiceProviderFactory.ShowChoice(viewModel, CMiX.Studio.Avalonia.Shell.Areas.PanelChoice.Assets, PanelSidePosition.Right);
         TestServiceProviderFactory.Pump();
         var assets = window.GetVisualDescendants().OfType<AssetManager>().Single();
 
@@ -70,7 +70,7 @@ public class ExpanderLookTests : IDisposable
         Dispatcher.UIThread.RunJobs();
         var transform = ExpanderWith(entityView, "Transform");
 
-        TestServiceProviderFactory.ShowChoice(viewModel, CMiX.Studio.Avalonia.Areas.PanelChoice.Assets, PanelSidePosition.Right);
+        TestServiceProviderFactory.ShowChoice(viewModel, CMiX.Studio.Avalonia.Shell.Areas.PanelChoice.Assets, PanelSidePosition.Right);
         TestServiceProviderFactory.Pump();
         var images = ExpanderWith(window.GetVisualDescendants().OfType<AssetManager>().Single(), "Images");
 
@@ -226,7 +226,7 @@ public class ExpanderLookTests : IDisposable
         TestServiceProviderFactory.Pump();
         TestServiceProviderFactory.ExpandAll(viewModel.ProjectTree);
         TestServiceProviderFactory.Pump();
-        TestServiceProviderFactory.ShowChoice(window, CMiX.Studio.Avalonia.Areas.PanelChoice.Inspector, PanelSidePosition.Right);
+        TestServiceProviderFactory.ShowChoice(window, CMiX.Studio.Avalonia.Shell.Areas.PanelChoice.Inspector, PanelSidePosition.Right);
         var inspector = window.GetVisualDescendants().OfType<CMiX.Studio.Avalonia.Views.Areas.PanelInspector>().Single();
 
         var nodesWithSections = 0;

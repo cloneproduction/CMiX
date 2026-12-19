@@ -3,7 +3,7 @@
 
 using System.Globalization;
 using Avalonia.Data;
-using CMiX.Studio.Avalonia.Areas;
+using CMiX.Studio.Avalonia.Shell.Areas;
 using CMiX.Studio.Avalonia.Views.Areas;
 using Xunit;
 

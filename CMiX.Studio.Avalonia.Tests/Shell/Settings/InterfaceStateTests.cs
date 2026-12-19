@@ -3,7 +3,7 @@
 
 using System.IO;
 using CMiX.Core.Tests.Support;
-using CMiX.Studio.Avalonia.Areas;
+using CMiX.Studio.Avalonia.Shell.Areas;
 using CMiX.Studio.Avalonia.Shell.Settings;
 using CMiX.Studio.Avalonia.Tests.Support;
 using CMiX.UI.Areas.Tree;

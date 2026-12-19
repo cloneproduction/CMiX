@@ -6,7 +6,7 @@ using CMiX.Core.DependencyInjection;
 using CMiX.Core.Networking.Credentials;
 using CMiX.Core.Tests;
 using CMiX.Core.Tests.Support;
-using CMiX.Studio.Avalonia.Areas;
+using CMiX.Studio.Avalonia.Shell.Areas;
 using CMiX.Studio.Avalonia.Shell.DependencyInjection;
 using CMiX.Studio.Avalonia.Shell.Prompts;
 using CMiX.Studio.Avalonia.Shell.Settings;

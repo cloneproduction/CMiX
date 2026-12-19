@@ -9,7 +9,7 @@
     xmlns:ViewsLogs="clr-namespace:CMiX.Studio.Avalonia.Views.Logs"
     xmlns:ViewsTempo="clr-namespace:CMiX.Studio.Avalonia.Views.Tempo"
     xmlns:Views="clr-namespace:CMiX.Studio.Avalonia.Views"
-    xmlns:StudioAreas="clr-namespace:CMiX.Studio.Avalonia.Areas"
+    xmlns:StudioAreas="clr-namespace:CMiX.Studio.Avalonia.Shell.Areas"
     x:Name="panelSide"
     ui:PopupOwner.IsEnabled="True"
     Classes="focuspanel">
