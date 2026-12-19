@@ -16,6 +16,7 @@
     <PackageReference Include="Avalonia.Xaml.Behaviors" Version="11.3.0.6" />
     <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.0" />
     <PackageReference Include="Material.Icons.Avalonia" Version="2.4.1" />
+    <PackageReference Include="NCalc.Core" Version="7.7.0" />
   </ItemGroup>
 
 </Project>
