@@ -76,7 +76,8 @@ public class PanelFooter : Panel
         var layout = LayoutFor(width);
         UpdateLastZone(layout);
         hints.Measure(new Size(layout.Hints, availableSize.Height));
-        notice.Measure(new Size(layout.Zone, availableSize.Height));
+        // A measure at the whole width lets a new notice lay out the footer again. The arrange gives the zone and cuts the text.
+        notice.Measure(new Size(width, availableSize.Height));
         var height = Math.Max(hints.DesiredSize.Height, notice.DesiredSize.Height);
         return new Size(width, height);
     }

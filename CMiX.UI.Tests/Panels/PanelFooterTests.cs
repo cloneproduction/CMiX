@@ -108,7 +108,37 @@ public class PanelFooterTests
         };
         TestWindow.Show(FooterOf(hints, notice), 1000, 100);
 
-        Assert.True(notice.DesiredSize.Width <= NoticeMinWidth);
+        Assert.Equal(NoticeMinWidth, notice.Bounds.Width);
         Assert.Contains(notice.TextLayout.TextLines, line => line.HasCollapsed);
+    }
+
+    [AvaloniaFact]
+    public void Measure_ANoticeAfterAnEmptyMeasure_GivesItItsZone()
+    {
+        var hints = new Border { Width = 400 };
+        var notice = new Border();
+        TestWindow.Show(FooterOf(hints, notice), 1000, 100);
+        Assert.Equal(new Rect(0, 0, 1000, 100), SlotOf(hints));
+
+        notice.Width = 100;
+        Dispatcher.UIThread.RunJobs();
+
+        Assert.Equal(400, SlotOf(hints).Width);
+        Assert.Equal(new Rect(410 + (590 - 100) / 2.0, 0, 100, 100), SlotOf(notice));
+    }
+
+    [AvaloniaFact]
+    public void Measure_ALongerNoticeAfterAShortOne_WidensTheZone()
+    {
+        var hints = new Border { Width = 900 };
+        var notice = new Border { Width = 100 };
+        TestWindow.Show(FooterOf(hints, notice), 1000, 100);
+        Assert.Equal(100, SlotOf(notice).Width);
+
+        notice.Width = 500;
+        Dispatcher.UIThread.RunJobs();
+
+        Assert.Equal(1000 - NoticeMinWidth - Spacing, SlotOf(hints).Width);
+        Assert.Equal(new Rect(1000 - NoticeMinWidth, 0, NoticeMinWidth, 100), SlotOf(notice));
     }
 }
