@@ -202,6 +202,14 @@ An editor that is one part of a group (a vector) also takes a `ResetAllCommand`,
 its Reset menu then has a Reset All entry. `ValueBindingTests` fails when a
 `DragValue` or a `DragValueInteger` in an AXAML file has no `Value` binding.
 
+The edit box of a `DragValue` and of a `SliderCMiX` (`NumericInput`) takes a number or an expression, such as `1920/3`
+or `0.25*pi`. The box keeps only the result. An expression that fails keeps the value. `ValueExpression`
+(`CMiX.UI/Values`) evaluates it with NCalc. It is the only file that uses NCalc. Paste and Copy stay numbers
+(`ValueText`). The operators are `+ - * / %`, brackets, and `**` for power. `^` is XOR, as in NCalc. A function name has
+the case of NCalc: `Sqrt(4)`, not `sqrt(4)`. The constants are `pi`, `tau` and `e`. The dot is the decimal separator in
+an expression. The cache of NCalc is off. `NCalcProbeTests` pins what NCalc 7.7.0 does, and `ValueExpressionTests` the
+rules of CMiX.
+
 ## Transactions
 
 One action of the user is one undo step and one message. A `TransactionManager` (`CMiX.Foundation/Undo`) makes it so.
