@@ -5,7 +5,7 @@ using System;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 using Avalonia.Threading;
-using CMiX.Studio.Avalonia.Windows;
+using CMiX.Studio.Avalonia.Shell.Windows;
 
 namespace CMiX.Studio.Avalonia.Views.Menus;
 

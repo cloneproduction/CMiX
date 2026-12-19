@@ -42,7 +42,7 @@ public class MainWindowClosingTests : IDisposable
         return closed;
     }
 
-    private (CMiX.Studio.Avalonia.Views.Windows.MainWindow Window, FakeUnsavedChangesPrompt Prompt, CMiX.Studio.Avalonia.Windows.Main ViewModel) ShowWithChanges(UnsavedChangesChoice answer)
+    private (CMiX.Studio.Avalonia.Views.Windows.MainWindow Window, FakeUnsavedChangesPrompt Prompt, CMiX.Studio.Avalonia.Shell.Windows.Main ViewModel) ShowWithChanges(UnsavedChangesChoice answer)
     {
         var (provider, window, viewModel) = windows.ShowMainWindow();
         var prompt = provider.GetRequiredService<FakeUnsavedChangesPrompt>();

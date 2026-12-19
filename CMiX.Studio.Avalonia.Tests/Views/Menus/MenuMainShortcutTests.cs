@@ -15,7 +15,7 @@ public class MenuMainShortcutTests : IDisposable
 
     public void Dispose() => windows.Dispose();
 
-    private (TextBlock Gesture, CMiX.Studio.Avalonia.Windows.Main ViewModel) OpenAndFindGesture(string top, string entry)
+    private (TextBlock Gesture, CMiX.Studio.Avalonia.Shell.Windows.Main ViewModel) OpenAndFindGesture(string top, string entry)
     {
         var (_, window, viewModel) = windows.ShowMainWindow();
         TestServiceProviderFactory.Pump();

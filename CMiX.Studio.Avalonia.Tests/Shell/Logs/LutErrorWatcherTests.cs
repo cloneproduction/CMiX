@@ -8,8 +8,8 @@ using CMiX.Core.Factories;
 using CMiX.Core.Tests.Support;
 using CMiX.Core.Texturing.Filters;
 using CMiX.Studio.Avalonia.Shell.Logs;
+using CMiX.Studio.Avalonia.Shell.Windows;
 using CMiX.Studio.Avalonia.Tests.Support;
-using CMiX.Studio.Avalonia.Windows;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 

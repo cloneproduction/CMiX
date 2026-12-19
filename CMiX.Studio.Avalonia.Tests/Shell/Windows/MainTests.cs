@@ -3,13 +3,13 @@
 
 using Avalonia.Headless.XUnit;
 using CMiX.Studio.Avalonia.Areas;
+using CMiX.Studio.Avalonia.Shell.Windows;
 using CMiX.Studio.Avalonia.Tests.Support;
-using CMiX.Studio.Avalonia.Windows;
 using CMiX.UI.Areas.Tree;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 
-namespace CMiX.Studio.Avalonia.Tests.Windows;
+namespace CMiX.Studio.Avalonia.Tests.Shell.Windows;
 
 // The main view model: the panels of the areas and the shortcut table.
 public class MainTests : IDisposable

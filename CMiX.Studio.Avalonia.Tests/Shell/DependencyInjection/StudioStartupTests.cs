@@ -10,9 +10,9 @@ using CMiX.Core.Tests.Support;
 using CMiX.Studio.Avalonia.Shell.DependencyInjection;
 using CMiX.Studio.Avalonia.Settings;
 using CMiX.Studio.Avalonia.Shell.Persistence;
+using CMiX.Studio.Avalonia.Shell.Windows;
 using CMiX.Studio.Avalonia.Tests.Support;
 using CMiX.Studio.Avalonia.Views.Windows;
-using CMiX.Studio.Avalonia.Windows;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 

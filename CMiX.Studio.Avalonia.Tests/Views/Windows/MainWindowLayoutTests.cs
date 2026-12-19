@@ -169,7 +169,7 @@ public class MainWindowLayoutTests : IDisposable
     }
 
     // The area shows the Tree with the context of the window, and the tree view has the tree of the project.
-    private static void AssertShowsTheTree(PanelAreas areas, AreaLeaf leaf, CMiX.Studio.Avalonia.Windows.Main viewModel)
+    private static void AssertShowsTheTree(PanelAreas areas, AreaLeaf leaf, CMiX.Studio.Avalonia.Shell.Windows.Main viewModel)
     {
         var panel = Assert.IsType<PanelSide>(areas.HostOf(leaf)!.Child);
         Assert.Same(viewModel, panel.Context);

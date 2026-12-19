@@ -12,8 +12,8 @@ using Avalonia.VisualTree;
 using Avalonia.Xaml.Interactivity;
 using CMiX.Studio.Avalonia.Settings;
 using CMiX.Studio.Avalonia.Shell.Logs;
+using CMiX.Studio.Avalonia.Shell.Windows;
 using CMiX.Studio.Avalonia.Views.Keyboard;
-using CMiX.Studio.Avalonia.Windows;
 using CMiX.UI.Drag;
 
 namespace CMiX.Studio.Avalonia.Views.Windows;

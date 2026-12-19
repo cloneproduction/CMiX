@@ -19,7 +19,7 @@ using CMiX.Studio.Avalonia.Tree;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 
-namespace CMiX.Studio.Avalonia.Windows;
+namespace CMiX.Studio.Avalonia.Shell.Windows;
 
 public class Main : ObservableObject
 {

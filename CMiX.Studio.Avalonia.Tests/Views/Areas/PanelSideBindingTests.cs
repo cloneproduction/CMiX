@@ -1,6 +1,6 @@
 using System.Text.RegularExpressions;
+using CMiX.Studio.Avalonia.Shell.Windows;
 using CMiX.Studio.Avalonia.Tests.Support;
-using CMiX.Studio.Avalonia.Windows;
 using Xunit;
 
 namespace CMiX.Studio.Avalonia.Tests.Views.Areas;

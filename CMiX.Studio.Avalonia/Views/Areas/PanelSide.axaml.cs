@@ -6,7 +6,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Data;
 using CMiX.Studio.Avalonia.Areas;
-using CMiX.Studio.Avalonia.Windows;
+using CMiX.Studio.Avalonia.Shell.Windows;
 using CMiX.UI.Areas;
 
 namespace CMiX.Studio.Avalonia.Views.Areas;

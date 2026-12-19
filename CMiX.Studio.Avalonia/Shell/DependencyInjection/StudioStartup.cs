@@ -12,9 +12,9 @@ using CMiX.Studio.Avalonia.Settings;
 using CMiX.Studio.Avalonia.Settings.Theme;
 using CMiX.Studio.Avalonia.Shell.Logs;
 using CMiX.Studio.Avalonia.Shell.Persistence;
+using CMiX.Studio.Avalonia.Shell.Windows;
 using CMiX.Studio.Avalonia.Tempo;
 using CMiX.Studio.Avalonia.Views.Windows;
-using CMiX.Studio.Avalonia.Windows;
 using CMiX.UI.Themes;
 using Microsoft.Extensions.DependencyInjection;
 

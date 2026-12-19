@@ -9,10 +9,10 @@ using Avalonia.Headless.XUnit;
 using Avalonia.Input;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
+using CMiX.Studio.Avalonia.Shell.Windows;
 using CMiX.Studio.Avalonia.Tests.Support;
 using CMiX.Studio.Avalonia.Views.Logs;
 using CMiX.Studio.Avalonia.Views.Windows;
-using CMiX.Studio.Avalonia.Windows;
 using CMiX.UI.Areas;
 using Xunit;
 
