@@ -5,7 +5,7 @@ using System;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.VisualTree;
-using CMiX.Studio.Avalonia.Networking;
+using CMiX.Studio.Avalonia.Shell.Networking;
 
 namespace CMiX.Studio.Avalonia.Views.Networking;
 

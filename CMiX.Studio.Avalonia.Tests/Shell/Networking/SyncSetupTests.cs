@@ -6,13 +6,13 @@ using CMiX.Core.Networking;
 using CMiX.Core.Networking.Credentials;
 using CMiX.Core.Tests;
 using CMiX.Core.Tests.Support;
-using CMiX.Studio.Avalonia.Networking;
+using CMiX.Studio.Avalonia.Shell.Networking;
 using CMiX.Studio.Avalonia.Shell.Settings;
 using CMiX.Studio.Avalonia.Tests.Support;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 
-namespace CMiX.Studio.Avalonia.Tests.Networking;
+namespace CMiX.Studio.Avalonia.Tests.Shell.Networking;
 
 public class SyncSetupTests
 {
