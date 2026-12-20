@@ -60,6 +60,8 @@ public sealed class HapPlayerNode : IDisposable
     /// </summary>
     /// <param name="time">The seconds of the shared clock. Every peer gives the same Time.</param>
     /// <param name="speed">1 is the normal speed. 0 holds the frame. The maximum is 10.</param>
+    /// <param name="changeTime">The Time of the last change of the transport pins. Every peer that gives it anchors the
+    /// change at the same time. NaN (the default, not connected) anchors a change at the Time of the update.</param>
     /// <param name="volume">The gain of the audio, from 0 to 1.</param>
     /// <param name="audioOffset">The audio plays the clock position of this many milliseconds earlier.</param>
     /// <param name="audioSignal">Connect it to AudioSourceToAudioSignal of VL.Audio, then to AudioOut.</param>
@@ -85,11 +87,12 @@ public sealed class HapPlayerNode : IDisposable
         float speed = 1,
         int seekFrame = 0,
         bool doSeek = false,
+        double changeTime = double.NaN,
         float volume = 1,
         float audioOffset = 0)
     {
         OpenOrClose(path, open, close);
-        var transport = TransportOf(playing, direction, playMode, speed, seekFrame, doSeek);
+        var transport = TransportOf(playing, direction, playMode, speed, seekFrame, doSeek, ChangeTimeOf(changeTime));
         player.Volume = volume;
         player.AudioOffsetMilliseconds = audioOffset;
         player.Update(transport, time, EngineFramesPerSecond());
@@ -132,10 +135,11 @@ public sealed class HapPlayerNode : IDisposable
 
     // Makes a new Transport only when a pin changes, so a frame with no change allocates nothing.
     private Transport TransportOf(bool playing, PlayDirection direction, PlayMode playMode, float speed, int seekFrame,
-        bool doSeek)
+        bool doSeek, double? changeTime)
     {
         if (transport.Playing == playing && transport.Direction == direction && transport.PlayMode == playMode
-            && transportSpeed == speed && transport.SeekFrame == seekFrame && transport.DoSeek == doSeek)
+            && transportSpeed == speed && transport.SeekFrame == seekFrame && transport.DoSeek == doSeek
+            && transport.ChangeTime == changeTime)
             return transport;
         transport = new Transport
         {
@@ -145,9 +149,18 @@ public sealed class HapPlayerNode : IDisposable
             Speed = speed,
             SeekFrame = seekFrame,
             DoSeek = doSeek,
+            ChangeTime = changeTime,
         };
         transportSpeed = speed;
         return transport;
+    }
+
+    // A pin that is not connected gives NaN: the transport has no change time.
+    private static double? ChangeTimeOf(double changeTime)
+    {
+        if (double.IsNaN(changeTime))
+            return null;
+        return changeTime;
     }
 
     // The engine frame rate comes from the frame clock of vvvv, smoothed over about ten frames.

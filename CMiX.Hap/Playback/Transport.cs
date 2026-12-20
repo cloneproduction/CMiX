@@ -29,6 +29,10 @@ public sealed record Transport
     // True for one update: the playhead goes to SeekFrame.
     public bool DoSeek { get; init; }
 
+    // The time of the shared clock at which the change happened. The playhead anchors a change at this time.
+    // Null anchors a change at the time of the update that sees it.
+    public double? ChangeTime { get; init; }
+
     private static double ClampSpeed(double value)
     {
         if (double.IsNaN(value))

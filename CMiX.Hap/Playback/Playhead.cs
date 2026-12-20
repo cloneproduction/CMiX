@@ -66,8 +66,9 @@ internal sealed class Playhead
 
     private long TicksAt(double time) => ClockExtrapolation.TicksAt(anchor, time, timescale);
 
-    private void ApplyTransport(Transport transport, double time)
+    private void ApplyTransport(Transport transport, double updateTime)
     {
+        var time = AnchorTime(transport, updateTime);
         if (transport.DoSeek)
         {
             anchor = AnchorRules.Seek(anchor, transport, time, times);
@@ -90,6 +91,14 @@ internal sealed class Playhead
             anchor = AnchorRules.ChangeDirection(anchor, transport, time, TicksAt(time));
         if (transport.Speed != last.Speed)
             anchor = AnchorRules.ChangeSpeed(anchor, transport, time, TicksAt(time));
+    }
+
+    // A change anchors at its ChangeTime when the transport has one, else at the time of the update.
+    private static double AnchorTime(Transport transport, double updateTime)
+    {
+        if (transport.ChangeTime is double changeTime)
+            return changeTime;
+        return updateTime;
     }
 
     // The position that shows, in any play mode, the tick that the last play mode shows now.

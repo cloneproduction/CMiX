@@ -38,6 +38,54 @@ public class PlayheadSyncTests
         }
     }
 
+    [Fact]
+    public void Update_PlaySeenInOtherUpdatesWithTheSameChangeTime_GivesTheSameFrame()
+    {
+        var early = new Playhead(PlayheadClock.ThirtyFps(100), PlayheadClock.Timescale);
+        var late = new Playhead(PlayheadClock.ThirtyFps(100), PlayheadClock.Timescale);
+        var play = new Transport { Playing = true, ChangeTime = PlayheadClock.Start };
+
+        early.Update(play, PlayheadClock.Start + 0.001);
+        late.Update(play, PlayheadClock.Start + 0.05);
+        var time = PlayheadClock.MiddleOf(40);
+
+        Assert.Equal(40, early.Update(play, time).Frame);
+        Assert.Equal(early.Update(play, time), late.Update(play, time));
+    }
+
+    [Fact]
+    public void Update_PlaySeenInOtherUpdatesWithNoChangeTime_AnchorsAtTheUpdate()
+    {
+        var early = new Playhead(PlayheadClock.ThirtyFps(100), PlayheadClock.Timescale);
+        var late = new Playhead(PlayheadClock.ThirtyFps(100), PlayheadClock.Timescale);
+        var play = new Transport { Playing = true };
+
+        early.Update(play, PlayheadClock.Start);
+        late.Update(play, PlayheadClock.Start + 0.1);
+        var time = PlayheadClock.MiddleOf(40);
+
+        Assert.Equal(40, early.Update(play, time).Frame);
+        Assert.Equal(37, late.Update(play, time).Frame);
+    }
+
+    [Fact]
+    public void Update_SeekSeenInOtherUpdatesWithTheSameChangeTime_GivesTheSameFrame()
+    {
+        var early = new Playhead(PlayheadClock.ThirtyFps(100), PlayheadClock.Timescale);
+        var late = new Playhead(PlayheadClock.ThirtyFps(100), PlayheadClock.Timescale);
+        var play = new Transport { Playing = true, ChangeTime = PlayheadClock.Start };
+        early.Update(play, PlayheadClock.Start);
+        late.Update(play, PlayheadClock.Start);
+        var seek = play with { SeekFrame = 20, DoSeek = true, ChangeTime = PlayheadClock.Start + 1 };
+
+        early.Update(seek, PlayheadClock.Start + 1.01);
+        late.Update(seek, PlayheadClock.Start + 1.06);
+        var time = PlayheadClock.Start + 1 + 10.5 / 30.0;
+
+        Assert.Equal(30, early.Update(play, time).Frame);
+        Assert.Equal(early.Update(play, time), late.Update(play, time));
+    }
+
     // The changes of the history, one each tenth of a second at the given steps.
     private static Transport TransportAt(Transport start, int step)
     {
