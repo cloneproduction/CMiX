@@ -19,6 +19,8 @@ server, so composing and rendering can run on separate machines.
   the model and uses CMiX.UI for the generic controls. This is where active UI
   work happens.
 - CMiX.UI.Gallery: a window that shows every control of CMiX.UI in every state.
+- CMiX.Hap: the HAP player of the engine, with its vvvv node and its tests. See [CMiX.Hap/README.md](../CMiX.Hap/README.md).
+  A part with its own vvvv node keeps its own shaders folder next to the node, as `CMiX.Hap.Nodes/shaders`.
 - CMiX.Engine: the vvvv gamma patch that renders the composition output. The
   patch references CMiX.Core with a project dependency, so vvvv builds the
   project and gets its packages from it.

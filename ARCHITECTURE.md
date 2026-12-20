@@ -40,6 +40,7 @@ In Part 1, a class counts as a Service when it is one capability with no UI stat
 | `CMiX.Console` | An engine without a window. It joins the sync and applies the updates. | `CMiX.Core` | 2 files |
 | `CMiX.UI.Gallery` | A window that shows each control of `CMiX.UI` in each state. | `CMiX.UI` | 3 files |
 | `CMiX.Engine` | The vvvv patches (`*.vl`), the shaders, and the helper project `CMiX_ENGINEUtils`. The patch references `CMiX.Core` as a project. | `CMiX_ENGINEUtils` references VL.Core and VL.IO.Redis, not Core | 3 patches, 8 C# files |
+| `CMiX.Hap` | The HAP player for the engine: the library `CMiX.Hap`, the vvvv node `CMiX.Hap.Nodes` and the tests `CMiX.Hap.Tests`. See `CMiX.Hap/README.md`. | Packages only: Snappier, and VL.Core and VL.Stride.Runtime for the node. It references no other CMiX project. A test (`LibraryBoundaryTests`) keeps it so. | 89 files, 5,700 lines (library and node), tests 6,950 lines |
 | `CMiX.Foundation.Tests`, `CMiX.Core.Tests`, `CMiX.UI.Tests`, `CMiX.Studio.Avalonia.Tests` | The tests of the project with the same name. `CMiX.Foundation.Tests` references only `CMiX.Foundation`, so its build proves the cut. | That project | 18,700, 13,800 and 32,900 lines |
 | `build` | The build script project. | Fallout.Common | not read |
 
@@ -285,6 +286,7 @@ Projects. Keep the graph of today. It is good.
 | `CMiX.UI` | Avalonia | `CMiX.Core`, the Studio |
 | `CMiX.Studio.Avalonia` | `CMiX.Core`, `CMiX.UI` | |
 | `CMiX.Console`, the engine patch | `CMiX.Core` | Any UI project |
+| `CMiX.Hap` | Packages only. The engine patch uses it through `CMiX.Hap.Nodes.csproj`. | Any other CMiX project |
 
 Shapes.
 
