@@ -12,9 +12,10 @@ namespace CMiX.Hap.Playback;
 // This is the one place that catches MovFormatException.
 internal static class ClipOpening
 {
-    public static Task<ClipOpeningResult> Start(string path, int windowSize) => Task.Run(() => Open(path, windowSize));
+    public static Task<ClipOpeningResult> Start(string path, int windowSize, TimeProvider time) =>
+        Task.Run(() => Open(path, windowSize, time));
 
-    public static ClipOpeningResult Open(string path, int windowSize)
+    public static ClipOpeningResult Open(string path, int windowSize, TimeProvider time)
     {
         if (string.IsNullOrWhiteSpace(path))
             return ClipOpeningResult.Failed("The path of the clip is empty.");
@@ -23,7 +24,7 @@ internal static class ClipOpening
         try
         {
             file = ClipFile.OpenRead(path);
-            var result = Read(file, windowSize);
+            var result = Read(file, windowSize, time);
             session = result.Session;
             return result;
         }
@@ -54,7 +55,7 @@ internal static class ClipOpening
         }
     }
 
-    private static ClipOpeningResult Read(ClipFile file, int windowSize)
+    private static ClipOpeningResult Read(ClipFile file, int windowSize, TimeProvider time)
     {
         var index = file.ReadIndex();
         var video = index.Video;
@@ -70,7 +71,9 @@ internal static class ClipOpening
         var info = InfoOf(video, type, audio);
         var reader = ClipReader.Create(file, video.SampleTable, layout, windowSize);
         var playhead = new Playhead(video.TimeTable, video.Timescale);
-        var session = new ClipSession(file, reader, new ReaderLoop(reader), playhead, info);
+        var audioParts = AudioOf(file, index.Audio, audio, time);
+        var loop = new ReaderLoop(reader, audioParts?.Reader);
+        var session = new ClipSession(file, reader, loop, playhead, info, audioParts);
         return new ClipOpeningResult(new ClipState(ClipStatus.Ready, audioMessage, info), session);
     }
 
@@ -110,6 +113,13 @@ internal static class ClipOpening
             return "The audio track does not play from the start of its media. The clip plays without sound.";
         }
         return string.Empty;
+    }
+
+    private static ClipAudio? AudioOf(ClipFile file, MovTrack<AudioDescription>? track, PcmFormat? format, TimeProvider time)
+    {
+        if (track == null || format == null)
+            return null;
+        return ClipAudio.Create(file, track, format, time);
     }
 
     private static ClipInfo InfoOf(MovTrack<VideoDescription> video, HapType type, PcmFormat? audio)

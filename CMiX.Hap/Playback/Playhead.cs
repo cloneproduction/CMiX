@@ -27,6 +27,9 @@ internal sealed class Playhead
 
     public PlayheadAnchor Anchor => anchor;
 
+    // Media ticks per second of the video track.
+    public long Timescale => timescale;
+
     public PlayheadPosition Update(Transport transport, double time)
     {
         EndAtTheEnd(last.PlayMode, time);

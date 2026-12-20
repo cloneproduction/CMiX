@@ -1,0 +1,16 @@
+// SPDX-FileCopyrightText: 2017-2026 CloneProduction Shanghai Company Limited and CMiX contributors
+// SPDX-License-Identifier: LGPL-3.0-or-later
+
+namespace CMiX.Hap.Audio;
+
+// The clock position that the audio follows, published by the main thread at each update.
+// Position is in clip audio frames at the Timestamp of the TimeProvider. Velocity is in clip frames per second:
+// negative backward, 0 when paused, at Speed 0 or ended. Volume goes from 0 to 1.
+// The audio plays the clock position of OffsetSeconds before the time of its buffer.
+internal sealed record AudioTarget(
+    long Generation,
+    long Timestamp,
+    double Position,
+    double Velocity,
+    float Volume,
+    double OffsetSeconds);

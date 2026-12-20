@@ -1,13 +1,17 @@
 // SPDX-FileCopyrightText: 2017-2026 CloneProduction Shanghai Company Limited and CMiX contributors
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
+using CMiX.Hap.Audio;
+
 namespace CMiX.Hap.Playback;
 
 // Plays one clip: the one type that the node uses. Every member runs on the main thread.
 // Open starts the open task. Each Update takes the opened clip, moves the playhead, asks the reader thread for the
 // next frames and shows the decoded frame of the position. When that frame is not decoded yet, Frame keeps the last one.
+// Each Update also publishes the clock position to the audio renderer of the clip.
 public sealed class ClipPlayer : IDisposable
 {
+    private readonly TimeProvider time;
     private Task<ClipOpeningResult>? opening;
     private ClipSession? session;
     private ClipState state;
@@ -15,9 +19,17 @@ public sealed class ClipPlayer : IDisposable
     private ClipFrame? frame;
     private ReaderRequest? lastRequest;
     private long framesLate;
+    private float volume = 1;
 
     public ClipPlayer()
+        : this(TimeProvider.System)
     {
+    }
+
+    // The time provider stamps the clock position for the audio thread.
+    public ClipPlayer(TimeProvider time)
+    {
+        this.time = time;
         state = ClipState.Closed();
         position = NoPosition;
     }
@@ -41,7 +53,20 @@ public sealed class ClipPlayer : IDisposable
         }
     }
 
+    // The gain of the audio, from 0 to 1. NaN gives 0. The next Update publishes it.
+    public float Volume
+    {
+        get => volume;
+        set => volume = ClampVolume(value);
+    }
+
+    // The audio plays the clock position of this many milliseconds before the time of its buffer.
+    public double AudioOffsetMilliseconds { get; set; }
+
     internal ClipSession? Session => session;
+
+    // The renderer that the audio thread reads. Null when no clip with audio is open.
+    internal AudioRenderer? AudioRenderer => session?.Audio?.Renderer;
 
     private static PlayheadPosition NoPosition => new(PlayheadPosition.NoFrame, 0, 0, false);
 
@@ -49,7 +74,7 @@ public sealed class ClipPlayer : IDisposable
     public void Open(string path)
     {
         Close();
-        opening = ClipOpening.Start(path, ReadAheadRules.DefaultWindowSize);
+        opening = ClipOpening.Start(path, ReadAheadRules.DefaultWindowSize, time);
         Publish(ClipState.Opening());
     }
 
@@ -75,6 +100,7 @@ public sealed class ClipPlayer : IDisposable
         }
         position = session.Playhead.Update(transport, time);
         RequestFrames(session, transport, engineFramesPerSecond);
+        PublishAudio(session, transport);
         ShowFrame(session);
     }
 
@@ -120,11 +146,31 @@ public sealed class ClipPlayer : IDisposable
     {
         var step = ReadAheadRules.StepOf(transport.Speed, open.Info.FramesPerSecond, engineFramesPerSecond);
         var generation = open.Playhead.Anchor.Generation;
-        var wanted = new ReaderRequest(position.Frame, position.AudioDirection, step, transport.PlayMode, generation);
+        var audioFrame = (long)Math.Floor(AudioPositionOf(open));
+        var wanted = new ReaderRequest(
+            position.Frame, position.AudioDirection, step, transport.PlayMode, generation, audioFrame);
         if (wanted == lastRequest)
             return;
         lastRequest = wanted;
         open.Loop.Request(wanted);
+    }
+
+    private void PublishAudio(ClipSession open, Transport transport)
+    {
+        if (open.Audio == null)
+            return;
+        var velocity = position.AudioDirection * transport.Speed * open.Audio.Format.SampleRate;
+        var offsetSeconds = AudioOffsetMilliseconds / 1000;
+        var generation = open.Playhead.Anchor.Generation;
+        open.Audio.Renderer.Publish(generation, AudioPositionOf(open), velocity, volume, offsetSeconds);
+    }
+
+    // The position of the playhead in clip audio frames. A clip with no audio gives 0.
+    private double AudioPositionOf(ClipSession open)
+    {
+        if (open.Audio == null)
+            return 0;
+        return (double)position.MediaTicks * open.Audio.Format.SampleRate / open.Playhead.Timescale;
     }
 
     private void ShowFrame(ClipSession open)
@@ -146,6 +192,13 @@ public sealed class ClipPlayer : IDisposable
     }
 
     private void Publish(ClipState next) => Volatile.Write(ref state, next);
+
+    private static float ClampVolume(float value)
+    {
+        if (float.IsNaN(value))
+            return 0;
+        return Math.Clamp(value, 0f, 1f);
+    }
 
     private static void DisposeSessionOf(Task<ClipOpeningResult> task)
     {
