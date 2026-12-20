@@ -16,4 +16,8 @@
     <ProjectReference Include="..\CMiX.Hap\CMiX.Hap.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <None Include="shaders\**" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
 </Project>
