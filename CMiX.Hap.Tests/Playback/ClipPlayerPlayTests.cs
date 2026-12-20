@@ -91,9 +91,9 @@ public class ClipPlayerPlayTests
         player.Open(second);
 
         Assert.Equal(ClipStatus.Opening, player.State.Status);
-        Assert.False(loop.IsRunning);
         Assert.Null(player.Frame);
-        File.Delete(first);
+        Polling.Until(() => !loop.IsRunning, "the reader thread of the first clip ends");
+        Polling.Until(() => TempFolder.TryDelete(first), "the first clip closes its file");
         PlayerPolling.UpdateUntilFrame(player, Paused, 0, 0);
         Assert.False(player.State.Info!.HasAudio);
         Assert.Equal(FixtureClip.DecodeDirectly("hap-noaudio", 0), player.Frame!.Bytes.ToArray());

@@ -72,17 +72,23 @@ public sealed class ClipPlayer : IDisposable
     private static PlayheadPosition NoPosition => new(PlayheadPosition.NoFrame, 0, 0, false);
 
     // Closes the clip that is open or opening, then opens the clip of the path on a pool task.
-    public void Open(string path)
+    public void Open(string path) => Open(ClipOpening.Start(path, ReadAheadRules.WindowSize, time));
+
+    // Closes the clip that is open or opening. An Update takes the clip of the open task when the task ends.
+    internal void Open(Task<ClipOpeningResult> task)
     {
         Close();
-        opening = ClipOpening.Start(path, ReadAheadRules.WindowSize, time);
+        opening = task;
         Publish(ClipState.Opening());
     }
 
+    // Does not wait for the reader thread: a pool task ends the thread, gives the buffers back and closes the file.
     public void Close()
     {
         DropOpening();
-        CloseSession();
+        var closed = TakeSession();
+        if (closed != null)
+            Task.Run(closed.Dispose);
         Publish(ClipState.Closed());
     }
 
@@ -96,7 +102,7 @@ public sealed class ClipPlayer : IDisposable
         var report = session.Loop.Report;
         if (report.HasError)
         {
-            CloseSession();
+            TakeSession()?.Dispose();
             Publish(ClipState.Failed(report.ErrorMessage));
             return;
         }
@@ -108,7 +114,13 @@ public sealed class ClipPlayer : IDisposable
         PublishAudio(session, transport);
     }
 
-    public void Dispose() => Close();
+    // Waits until the reader thread ends and the file is closed.
+    public void Dispose()
+    {
+        DropOpening();
+        TakeSession()?.Dispose();
+        Publish(ClipState.Closed());
+    }
 
     private void TakeOpenedClip()
     {
@@ -135,13 +147,15 @@ public sealed class ClipPlayer : IDisposable
         opening = null;
     }
 
-    private void CloseSession()
+    // Gives the open session, or null, and forgets it. The caller disposes it.
+    private ClipSession? TakeSession()
     {
+        var taken = session;
+        session = null;
         shown.Clear();
         lastRequest = null;
         position = NoPosition;
-        session?.Dispose();
-        session = null;
+        return taken;
     }
 
     // The reader thread wakes only when the request changes.
