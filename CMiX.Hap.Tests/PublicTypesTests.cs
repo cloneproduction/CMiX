@@ -11,6 +11,10 @@ public class PublicTypesTests
     private static readonly string[] Expected =
     [
         "ClipStatus",
+        "HapColorMode",
+        "HapFrameLayout",
+        "HapTextureFormat",
+        "HapType",
     ];
 
     [Fact]
