@@ -21,6 +21,29 @@ public class TimeTableTests
         Assert.Equal(5120, table.TotalTicks);
     }
 
+    // The stts atom holds 32 bit counts and deltas. The first case is past the 64 bit range, the second case is in
+    // the range and past the half of it, the third case is past the range as a sum.
+    [Theory]
+    [InlineData(4294967295, 4294967295, 1)]
+    [InlineData(2147483648, 4294967295, 1)]
+    [InlineData(1073741824, 4294967295, 3)]
+    public void FromEntries_TotalTicksPastTheLimit_ThrowsTheFormatError(long sampleCount, long sampleDelta, int entryCount)
+    {
+        var entries = Enumerable.Repeat(new TimeEntry(sampleCount, sampleDelta), entryCount).ToArray();
+
+        var error = Assert.Throws<MovFormatException>(() => TimeTable.FromEntries(entries));
+
+        Assert.Equal("The duration of a track is too long.", error.Message);
+    }
+
+    [Fact]
+    public void FromEntries_TotalTicksAtTheLimit_GivesTheTotalTicks()
+    {
+        var table = TimeTable.FromEntries([new TimeEntry(1, TimeTable.MaxTotalTicks)]);
+
+        Assert.Equal(long.MaxValue / 2, table.TotalTicks);
+    }
+
     [Theory]
     [InlineData(0, 0)]
     [InlineData(511, 0)]

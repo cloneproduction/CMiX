@@ -7,6 +7,9 @@ namespace CMiX.Hap.Mov;
 // One entry is a constant sample duration. Several entries are a variable frame rate.
 internal sealed class TimeTable
 {
+    // The playhead of PingPong counts in two times the total ticks.
+    public const long MaxTotalTicks = long.MaxValue / 2;
+
     private const int EntrySize = 8;
 
     private readonly TimeEntry[] entries;
@@ -39,6 +42,7 @@ internal sealed class TimeTable
         return FromEntries(entries);
     }
 
+    // Throws MovFormatException when the total ticks are more than MaxTotalTicks.
     public static TimeTable FromEntries(IReadOnlyList<TimeEntry> entries)
     {
         var count = entries.Count;
@@ -51,7 +55,10 @@ internal sealed class TimeTable
             firstSamples[index] = sample;
             firstTicks[index] = ticks;
             sample += entries[index].SampleCount;
-            ticks += entries[index].SampleCount * entries[index].SampleDelta;
+            var total = ticks + (Int128)entries[index].SampleCount * entries[index].SampleDelta;
+            if (total > MaxTotalTicks)
+                throw new MovFormatException("The duration of a track is too long.");
+            ticks = (long)total;
         }
         return new TimeTable(entries.ToArray(), firstSamples, firstTicks, sample, ticks);
     }
