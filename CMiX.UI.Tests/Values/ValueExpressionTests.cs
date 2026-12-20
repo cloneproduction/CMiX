@@ -34,14 +34,41 @@ public class ValueExpressionTests
         Assert.Equal(1.0, value);
     }
 
+    [Fact]
+    public void TryEvaluate_ChainedCaret_IsXor()
+    {
+        Assert.True(ValueExpression.TryEvaluate("2^3^4", out double value, out _));
+        Assert.Equal(5.0, value);
+    }
+
     [Theory]
     [InlineData("2.5^1")]
     [InlineData("1^0.5")]
     [InlineData("(1/2)^1")]
-    public void TryEvaluate_CaretOnADecimalNumber_ReturnsFalseWithTheError(string text)
+    [InlineData("true^1")]
+    [InlineData("1^'a'")]
+    public void TryEvaluate_CaretOnANumberThatIsNotWhole_ReturnsFalseWithTheError(string text)
     {
         Assert.False(ValueExpression.TryEvaluate(text, out _, out string error));
         Assert.Equal("^ needs whole numbers.", error);
+    }
+
+    [Theory]
+    [InlineData("-1^0")]
+    [InlineData("1^-1")]
+    public void TryEvaluate_CaretOnANegativeNumber_ReturnsFalseWithTheError(string text)
+    {
+        Assert.False(ValueExpression.TryEvaluate(text, out _, out string error));
+        Assert.Equal("^ needs whole numbers that are not negative.", error);
+    }
+
+    [Theory]
+    [InlineData("2147483647+1")]
+    [InlineData("100000*100000")]
+    public void TryEvaluate_IntegerOverflow_ReturnsFalseWithTheError(string text)
+    {
+        Assert.False(ValueExpression.TryEvaluate(text, out _, out string error));
+        Assert.Equal("The result is too large.", error);
     }
 
     [Theory]
@@ -69,7 +96,8 @@ public class ValueExpressionTests
 
     [Theory]
     [InlineData("'a'", "The result is not a number.")]
-    [InlineData("1/0", "The result is not a finite number.")]
+    [InlineData("1/0", "The result is too large.")]
+    [InlineData("0/0", "The result is not a finite number.")]
     [InlineData("   ", "The expression is empty.")]
     public void TryEvaluate_EmptyTextOrNoFiniteNumber_GivesTheTextOfCMiX(string text, string expected)
     {
@@ -110,6 +138,7 @@ public class ValueExpressionTests
     public static TheoryData<string?> InvalidTexts() => new()
     {
         "2*", "(3", "", "   ", null, "foo", "Foo(1)", "Max(1)", "'a'*2", "'a'", "1 > 0", "-1^0", new string('(', 2000),
+        "Round(1.5, 99)", "Round(1.5, -1)", "1 + true", "true + true",
     };
 
     [Theory]

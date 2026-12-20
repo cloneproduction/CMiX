@@ -153,6 +153,53 @@ public class NCalcProbeTests(ITestOutputHelper output)
         Assert.Throws<DivideByZeroException>(() => Evaluate("1%0"));
     }
 
+    [Theory]
+    [InlineData("2147483647+1", -2147483648)]
+    [InlineData("100000*100000", 1410065408)]
+    public void Evaluate_IntegerOverflow_Wraps(string text, int expected)
+    {
+        Assert.Equal(expected, Assert.IsType<int>(Evaluate(text)));
+    }
+
+    private static Expression CreateWithOverflowProtection(string text) =>
+        new(text, ExpressionOptions.NoCache | ExpressionOptions.OverflowProtection, cultureInfo: CultureInfo.InvariantCulture);
+
+    [Theory]
+    [InlineData("2147483647+1")]
+    [InlineData("100000*100000")]
+    public void Evaluate_IntegerOverflowWithOverflowProtection_ThrowsOverflowException(string text)
+    {
+        Assert.Throws<OverflowException>(() => CreateWithOverflowProtection(text).Evaluate());
+    }
+
+    [Fact]
+    public void Evaluate_ProductWithOverflowProtection_GivesInt32()
+    {
+        Assert.Equal(6, Assert.IsType<int>(CreateWithOverflowProtection("2*3").Evaluate()));
+    }
+
+    [Theory]
+    [InlineData("Round(1.5, 99)")]
+    [InlineData("Round(1.5, -1)")]
+    public void Evaluate_RoundWithDigitsOutOfRange_ThrowsArgumentOutOfRangeException(string text)
+    {
+        Assert.Throws<ArgumentOutOfRangeException>(() => Evaluate(text));
+    }
+
+    [Theory]
+    [InlineData("1 + true")]
+    [InlineData("true + true")]
+    public void Evaluate_SumWithABoolean_ThrowsInvalidOperationException(string text)
+    {
+        Assert.Throws<InvalidOperationException>(() => Evaluate(text));
+    }
+
+    [Fact]
+    public void Evaluate_CaretOnABoolean_GivesZero()
+    {
+        Assert.Equal(0UL, Assert.IsType<ulong>(Evaluate("true^1")));
+    }
+
     public static TheoryData<string> BadSyntax() => new() { "2*", "(3", "   ", new string('(', 2000) };
 
     [Theory]

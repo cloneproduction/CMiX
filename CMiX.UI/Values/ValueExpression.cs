@@ -17,7 +17,9 @@ internal static class ValueExpression
     private const string NotValidError = "The expression is not valid.";
     private const string NotANumberError = "The result is not a number.";
     private const string NotFiniteError = "The result is not a finite number.";
-    private const string XorOfDecimalError = "^ needs whole numbers.";
+    private const string TooLargeError = "The result is too large.";
+    private const string XorOfNotWholeNumberError = "^ needs whole numbers.";
+    private const string XorOfNegativeNumberError = "^ needs whole numbers that are not negative.";
 
     public static bool TryEvaluate(string? text, out double value, out string error)
     {
@@ -29,7 +31,8 @@ internal static class ValueExpression
             return false;
         }
 
-        var configuration = ExpressionConfiguration.FromOptions(ExpressionOptions.NoCache | ExpressionOptions.IgnoreCaseAtBuiltInFunctions);
+        var configuration = ExpressionConfiguration.FromOptions(
+            ExpressionOptions.NoCache | ExpressionOptions.IgnoreCaseAtBuiltInFunctions | ExpressionOptions.OverflowProtection);
         var context = new ExpressionContext
         {
             Parameters = new Dictionary<string, object?>(StringComparer.OrdinalIgnoreCase)
@@ -39,20 +42,26 @@ internal static class ValueExpression
                 ["e"] = Math.E,
             },
         };
-        var expression = new Expression(text, configuration, context, CultureInfo.InvariantCulture);
-        if (expression.HasErrors())
-        {
-            error = expression.Error?.Message ?? NotValidError;
-            return false;
-        }
-
-        expression.EvaluateBinary += RejectXorOfDecimal;
         object? result;
         try
         {
+            var expression = new Expression(text, configuration, context, CultureInfo.InvariantCulture);
+            if (expression.HasErrors())
+            {
+                error = expression.Error?.Message ?? NotValidError;
+                return false;
+            }
+
+            expression.EvaluateBinary += RejectXorOfNotWholeNumber;
             result = expression.Evaluate();
         }
-        catch (Exception exception) when (IsEvaluationFailure(exception))
+        catch (OverflowException)
+        {
+            error = TooLargeError;
+            return false;
+        }
+        // The text is typed by the user, and NCalc throws many exception types: every failure gives an error and never stops the Studio.
+        catch (Exception exception) when (exception is not OutOfMemoryException)
         {
             error = exception.Message;
             return false;
@@ -74,17 +83,24 @@ internal static class ValueExpression
         return true;
     }
 
-    // ^ is the XOR of two whole numbers. A decimal operand fails, as in Blender.
-    private static void RejectXorOfDecimal(BinaryEventArgs args)
+    // ^ is the XOR of two whole numbers that are not negative. Another operand fails, as in Blender.
+    private static void RejectXorOfNotWholeNumber(BinaryEventArgs args)
     {
         if (args.BinaryExpression.Type != BinaryExpressionType.BitwiseXOr)
             return;
 
-        if (IsDecimal(args.LeftValue()) || IsDecimal(args.RightValue()))
-            throw new NCalcEvaluationException(XorOfDecimalError);
+        var left = args.LeftValue();
+        var right = args.RightValue();
+        if (!IsWholeNumber(left) || !IsWholeNumber(right))
+            throw new NCalcEvaluationException(XorOfNotWholeNumberError);
+
+        if (IsNegative(left) || IsNegative(right))
+            throw new NCalcEvaluationException(XorOfNegativeNumberError);
     }
 
-    private static bool IsDecimal(object? operand) => operand is double or float or decimal;
+    private static bool IsWholeNumber(object? operand) => operand is int or long or ulong;
+
+    private static bool IsNegative(object? operand) => operand is (int and < 0) or (long and < 0L);
 
     // A number result gives its value. A bool, a string or null gives false.
     private static bool TryToDouble(object? result, out double value)
@@ -114,8 +130,4 @@ internal static class ValueExpression
                 return false;
         }
     }
-
-    // NCalcException, and the .NET exceptions that NCalc 7.7.0 does not wrap (NCalcProbeTests).
-    private static bool IsEvaluationFailure(Exception exception) =>
-        exception is NCalcException or OverflowException or DivideByZeroException or FormatException or InvalidCastException;
 }
