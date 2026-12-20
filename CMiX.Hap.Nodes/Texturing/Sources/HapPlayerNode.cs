@@ -1,0 +1,201 @@
+// SPDX-FileCopyrightText: 2017-2026 CloneProduction Shanghai Company Limited and CMiX contributors
+// SPDX-License-Identifier: LGPL-3.0-or-later
+
+using CMiX.Hap.Codec;
+using CMiX.Hap.Playback;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
+using Stride.Core.Mathematics;
+using Stride.Engine;
+using Stride.Graphics;
+using VL.Core;
+using VL.Core.Import;
+using VL.Lib.Animation;
+using VL.Lib.Basics.Resources;
+using VL.Stride;
+
+namespace CMiX.Engine.Texturing.Sources;
+
+/// <summary>
+/// Plays a HAP clip on the shared clock and outputs the frame of the playhead as a texture.
+/// </summary>
+[ProcessNode(Name = "HapPlayer")]
+public sealed class HapPlayerNode : IDisposable
+{
+    private const double FrameRateSmoothing = 0.1;
+
+    private readonly IResourceHandle<Game> gameHandle;
+    private readonly IResourceHandle<GraphicsContext> contextHandle;
+    private readonly IFrameClock frameClock;
+    private readonly ILogger logger;
+    private readonly ClipPlayer player;
+    private readonly HapTexture planes;
+    private Texture? texture;
+    private string loggedMessage = string.Empty;
+    private bool lastOpen;
+    private bool lastClose;
+    private double engineFramesPerSecond = 60;
+    private Transport transport = new();
+    private float transportSpeed = 1;
+
+    public HapPlayerNode(NodeContext nodeContext)
+    {
+        gameHandle = nodeContext.GetGameHandle();
+        contextHandle = nodeContext.GetGraphicsContextHandle();
+        frameClock = nodeContext.AppHost.Services.GetRequiredService<IFrameClock>();
+        logger = nodeContext.GetLogger();
+        player = new ClipPlayer();
+        planes = new HapTexture();
+    }
+
+    /// <summary>
+    /// Opens the clip of Path at Open, closes it at Close, and shows the frame of Time.
+    /// </summary>
+    /// <param name="time">The seconds of the shared clock. Every peer gives the same Time.</param>
+    /// <param name="speed">1 is the normal speed. 0 holds the frame. The maximum is 10.</param>
+    public void Update(
+        out Texture? texture,
+        out ClipStatus status,
+        out string message,
+        out bool ended,
+        out int currentFrame,
+        out int frameCount,
+        out float framerate,
+        out float duration,
+        out Int2 size,
+        out HapType type,
+        string path = "",
+        bool open = false,
+        bool close = false,
+        double time = 0,
+        bool playing = true,
+        PlayDirection direction = PlayDirection.Forward,
+        PlayMode playMode = PlayMode.Loop,
+        float speed = 1,
+        int seekFrame = 0,
+        bool doSeek = false)
+    {
+        OpenOrClose(path, open, close);
+        var transport = TransportOf(playing, direction, playMode, speed, seekFrame, doSeek);
+        player.Update(transport, time, EngineFramesPerSecond());
+        var state = player.State;
+        UpdateTexture(state);
+        LogMessage(state);
+
+        texture = this.texture;
+        status = state.Status;
+        message = state.Message;
+        ended = player.Position.Ended;
+        currentFrame = CurrentFrame();
+        WriteInfo(state.Info, out frameCount, out framerate, out duration, out size, out type);
+    }
+
+    public void Dispose()
+    {
+        player.Dispose();
+        planes.Dispose();
+        contextHandle.Dispose();
+        gameHandle.Dispose();
+    }
+
+    private void OpenOrClose(string path, bool open, bool close)
+    {
+        if (close && !lastClose)
+            player.Close();
+        else if (open && !lastOpen)
+            player.Open(path);
+        lastOpen = open;
+        lastClose = close;
+    }
+
+    // Makes a new Transport only when a pin changes, so a frame with no change allocates nothing.
+    private Transport TransportOf(bool playing, PlayDirection direction, PlayMode playMode, float speed, int seekFrame,
+        bool doSeek)
+    {
+        if (transport.Playing == playing && transport.Direction == direction && transport.PlayMode == playMode
+            && transportSpeed == speed && transport.SeekFrame == seekFrame && transport.DoSeek == doSeek)
+            return transport;
+        transport = new Transport
+        {
+            Playing = playing,
+            Direction = direction,
+            PlayMode = playMode,
+            Speed = speed,
+            SeekFrame = seekFrame,
+            DoSeek = doSeek,
+        };
+        transportSpeed = speed;
+        return transport;
+    }
+
+    // The engine frame rate comes from the frame clock of vvvv, smoothed over about ten frames.
+    private double EngineFramesPerSecond()
+    {
+        var seconds = frameClock.TimeDifference;
+        if (seconds > 0)
+            engineFramesPerSecond += (1 / seconds - engineFramesPerSecond) * FrameRateSmoothing;
+        return engineFramesPerSecond;
+    }
+
+    // At a new Path, the old texture stays until the first frame of the new clip is on the GPU.
+    private void UpdateTexture(ClipState state)
+    {
+        if (state.Status is ClipStatus.Closed or ClipStatus.Error)
+        {
+            texture = null;
+            return;
+        }
+        if (state.Status == ClipStatus.Ready && !player.Position.HasFrame)
+        {
+            texture = null;
+            return;
+        }
+        var frame = player.Frame;
+        var device = gameHandle.Resource?.GraphicsDevice;
+        var commandList = contextHandle.Resource?.CommandList;
+        if (frame == null || device == null || commandList == null)
+            return;
+        if (planes.Upload(frame, device, commandList))
+            texture = planes.Plane(0);
+    }
+
+    private void LogMessage(ClipState state)
+    {
+        if (state.Message == loggedMessage)
+            return;
+        loggedMessage = state.Message;
+        if (state.Message.Length == 0)
+            return;
+        if (state.Status == ClipStatus.Error)
+            logger.LogError("HapPlayer: {Message}", state.Message);
+        else
+            logger.LogWarning("HapPlayer: {Message}", state.Message);
+    }
+
+    private int CurrentFrame()
+    {
+        var position = player.Position;
+        if (!position.HasFrame)
+            return -1;
+        return (int)position.Frame;
+    }
+
+    private static void WriteInfo(ClipInfo? info, out int frameCount, out float framerate, out float duration,
+        out Int2 size, out HapType type)
+    {
+        if (info == null)
+        {
+            frameCount = 0;
+            framerate = 0;
+            duration = 0;
+            size = Int2.Zero;
+            type = HapType.Hap;
+            return;
+        }
+        frameCount = (int)info.FrameCount;
+        framerate = (float)info.FramesPerSecond;
+        duration = (float)info.DurationSeconds;
+        size = new Int2(info.Width, info.Height);
+        type = info.Type;
+    }
+}
