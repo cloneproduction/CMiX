@@ -102,6 +102,19 @@ public class ReadAheadRulesTests
         Assert.Equal([0], Wanted(0, Forward, 1, PlayMode.PingPong, 1));
     }
 
+    [Theory]
+    [InlineData(1, 30, 60, 1)]
+    [InlineData(1, 60, 60, 1)]
+    [InlineData(10, 30, 60, 5)]
+    [InlineData(4, 60, 60, 4)]
+    [InlineData(2.6, 25, 60, 1)]
+    [InlineData(0, 30, 60, 1)]
+    [InlineData(1, 30, 0, 1)]
+    public void StepOf_SpeedAndRates_GivesTheRoundedStepOfAtLeastOne(double speed, double clipRate, double engineRate, int step)
+    {
+        Assert.Equal(step, ReadAheadRules.StepOf(speed, clipRate, engineRate));
+    }
+
     private static long[] Wanted(long frame, int direction, int step, PlayMode mode, long frameCount) =>
         Wanted(frame, direction, step, mode, frameCount, ReadAheadRules.DefaultWindowSize);
 

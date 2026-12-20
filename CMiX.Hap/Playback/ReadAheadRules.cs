@@ -34,6 +34,18 @@ internal static class ReadAheadRules
         return count;
     }
 
+    // The frame count between two frames that the engine shows: the speed times the clip frames per engine frame,
+    // rounded, at least 1. An engine rate of 0 or less gives 1.
+    public static int StepOf(double speed, double clipFramesPerSecond, double engineFramesPerSecond)
+    {
+        if (engineFramesPerSecond <= 0 || double.IsNaN(engineFramesPerSecond))
+            return 1;
+        var step = Math.Round(speed * clipFramesPerSecond / engineFramesPerSecond);
+        if (double.IsNaN(step) || step < 1)
+            return 1;
+        return (int)Math.Min(step, int.MaxValue);
+    }
+
     // Gives -1 when a PlayOnce mode reaches the end before the distance.
     private static long FrameAfter(long frame, int direction, long distance, PlayMode mode, long frameCount)
     {

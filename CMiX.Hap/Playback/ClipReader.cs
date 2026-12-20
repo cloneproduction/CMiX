@@ -43,6 +43,8 @@ internal sealed class ClipReader
 
     public long FrameCount => samples.SampleCount;
 
+    public long DecodedCount { get; private set; }
+
     public int FailureCount { get; private set; }
 
     public FrameFailure? LastFailure { get; private set; }
@@ -81,6 +83,7 @@ internal sealed class ClipReader
             Fail(frame, error);
             return;
         }
+        DecodedCount++;
         window.Add(new DecodedFrame(frame, generation, buffer, layout));
     }
 

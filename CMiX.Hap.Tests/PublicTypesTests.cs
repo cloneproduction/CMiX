@@ -10,11 +10,16 @@ public class PublicTypesTests
 {
     private static readonly string[] Expected =
     [
+        "ClipFrame",
+        "ClipInfo",
+        "ClipPlayer",
+        "ClipState",
         "ClipStatus",
         "HapColorMode",
         "HapFrameLayout",
         "HapTextureFormat",
         "HapType",
+        "PlaybackStatistics",
         "PlayDirection",
         "PlayheadPosition",
         "PlayMode",

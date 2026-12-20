@@ -22,6 +22,33 @@ internal static class HapDecoder
         return error == HapDecodeError.None;
     }
 
+    // Reads the texture code of the first texture section of a sample, also inside a section of multiple images.
+    // The codec tag of Hap HDR does not tell signed from unsigned BC6H: the texture code of a frame tells it.
+    public static bool TryReadTextureCode(ReadOnlySpan<byte> sample, out byte textureCode)
+    {
+        textureCode = 0;
+        if (!HapSection.TryRead(sample, 0, out var section))
+            return false;
+        if (section.Type != HapSectionType.MultipleImages)
+            return TryTextureCodeOf(section, out textureCode);
+        var position = section.BodyOffset;
+        while (position < section.End)
+        {
+            if (!HapSection.TryRead(sample[..section.End], position, out var image))
+                return false;
+            if (TryTextureCodeOf(image, out textureCode))
+                return true;
+            position = image.End;
+        }
+        return false;
+    }
+
+    private static bool TryTextureCodeOf(HapSection section, out byte textureCode)
+    {
+        textureCode = HapSectionType.TextureCode(section.Type);
+        return HapSectionType.IsTexture(section.Type);
+    }
+
     private static HapDecodeError Decode<TChunks>(ReadOnlySpan<byte> sample, HapFrameLayout layout, Span<byte> output, TChunks chunks)
         where TChunks : struct, IHapChunkDecoder
     {

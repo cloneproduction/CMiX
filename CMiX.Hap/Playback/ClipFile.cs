@@ -27,6 +27,9 @@ internal sealed class ClipFile : IDisposable
         return new ClipFile(new FileStream(path, options));
     }
 
+    // Throws MovFormatException for a file that is not a MOV file with a video track.
+    public MovIndex ReadIndex() => MovReader.Read(stream);
+
     // Reads the bytes of the range into the start of the buffer.
     // A range past the end of the stream or a short read gives false.
     public bool TryRead(ByteRange range, Span<byte> buffer)

@@ -6,7 +6,7 @@ using static CMiX.Hap.Tests.Support.MovBytes;
 
 namespace CMiX.Hap.Tests.Support;
 
-// Builds a MOV file in memory: a Hap1 video track of 64 x 64 with one sample per chunk, and an optional
+// Builds a MOV file in memory: a video track, Hap1 by default, of 64 x 64 with one sample per chunk, and an optional
 // audio track with one sample per audio frame of 4 bytes, sowt with 2 channels at 48000 Hz by default.
 // mdat holds the video samples, then the audio chunks.
 internal sealed class MovBuilder
@@ -22,7 +22,12 @@ internal sealed class MovBuilder
 
     public bool HasVideo { get; init; } = true;
 
+    public string VideoCodecTag { get; init; } = "Hap1";
+
     public int[] VideoSampleSizes { get; init; } = [100, 120, 90, 110];
+
+    // The bytes of the video samples, one after the other. Null writes a pattern. The length is the sum of the sizes.
+    public byte[]? VideoBytes { get; init; }
 
     public TimeEntry[] VideoTimes { get; init; } = [new TimeEntry(4, 512)];
 
@@ -72,6 +77,8 @@ internal sealed class MovBuilder
 
     private byte[] VideoData()
     {
+        if (VideoBytes != null)
+            return VideoBytes;
         var data = new byte[VideoSampleSizes.Sum()];
         for (var index = 0; index < data.Length; index++)
             data[index] = (byte)(index % 251);
@@ -90,7 +97,7 @@ internal sealed class MovBuilder
 
     private byte[] VideoTrak(long mdatBodyStart)
     {
-        var entry = SampleEntry("Hap1", Zeros(16), U16(64), U16(64), Zeros(50));
+        var entry = SampleEntry(VideoCodecTag, Zeros(16), U16(64), U16(64), Zeros(50));
         var offsets = Enumerable.Range(0, VideoSampleSizes.Length).Select(sample => VideoOffset(mdatBodyStart, sample));
         var sizes = Concat(VideoSampleSizes.Select(size => U32(size)).ToArray());
         var stsz = Body("stsz", VersionAndFlags(0), U32(0), U32(VideoSampleSizes.Length), sizes);
