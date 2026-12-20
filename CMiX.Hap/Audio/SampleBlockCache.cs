@@ -9,7 +9,6 @@ internal sealed class SampleBlockCache
 {
     public const int EntryCount = 4;
 
-    private const long NoBlock = -1;
 
     private readonly SampleRing ring;
     private readonly float[][] entries;
@@ -29,7 +28,7 @@ internal sealed class SampleBlockCache
         generations = new long[EntryCount];
         frameCounts = new int[EntryCount];
         lastUses = new long[EntryCount];
-        Array.Fill(blocks, NoBlock);
+        Array.Fill(blocks, SampleRing.NoBlock);
     }
 
     public int ChannelCount => ring.ChannelCount;
@@ -75,7 +74,7 @@ internal sealed class SampleBlockCache
             if (lastUses[entry] < lastUses[oldest])
                 oldest = entry;
         }
-        blocks[oldest] = NoBlock;
+        blocks[oldest] = SampleRing.NoBlock;
         if (!ring.TryCopy(block, generation, entries[oldest], out var count))
             return -1;
         blocks[oldest] = block;

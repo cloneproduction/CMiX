@@ -38,7 +38,7 @@ internal static class AnchorRules
 
     public static PlayheadAnchor Play(PlayheadAnchor anchor, Transport transport, double time, long ticks)
     {
-        return anchor with { Time = time, Ticks = ticks, Speed = SpeedOf(transport) };
+        return TakeSpeed(anchor, transport, time, ticks);
     }
 
     // The position freezes. An ended anchor stays ended.
@@ -50,7 +50,7 @@ internal static class AnchorRules
     // An ended anchor stays ended.
     public static PlayheadAnchor ChangeSpeed(PlayheadAnchor anchor, Transport transport, double time, long ticks)
     {
-        return anchor with { Time = time, Ticks = ticks, Speed = SpeedOf(transport) };
+        return TakeSpeed(anchor, transport, time, ticks);
     }
 
     // The playhead runs back from where it is, also from the end.
@@ -69,7 +69,7 @@ internal static class AnchorRules
     // Ticks is the position that shows the same tick in the new play mode.
     public static PlayheadAnchor ChangePlayMode(PlayheadAnchor anchor, Transport transport, double time, long ticks)
     {
-        return anchor with { Time = time, Ticks = ticks, Speed = SpeedOf(transport), Ended = false };
+        return TakeSpeed(anchor, transport, time, ticks) with { Ended = false };
     }
 
     // The anchor holds at the end of its direction: the total ticks forward, tick 0 backward.
@@ -98,6 +98,12 @@ internal static class AnchorRules
         if (transport.Direction == PlayDirection.Backward)
             ticks = times.TotalTicks;
         return Jump(anchor, transport, time, ticks);
+    }
+
+    // The anchor at the position of this time, with the speed of the transport.
+    private static PlayheadAnchor TakeSpeed(PlayheadAnchor anchor, Transport transport, double time, long ticks)
+    {
+        return anchor with { Time = time, Ticks = ticks, Speed = SpeedOf(transport) };
     }
 
     private static PlayheadAnchor Jump(PlayheadAnchor anchor, Transport transport, double time, long ticks)

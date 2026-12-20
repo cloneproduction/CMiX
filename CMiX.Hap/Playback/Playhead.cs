@@ -142,7 +142,7 @@ internal sealed class Playhead
     {
         var shown = ClockExtrapolation.ShownTicks(ticks, anchor.Direction);
         if (mode == PlayMode.Loop)
-            return FloorMod(shown, TotalTicks);
+            return FloorMod.Of(shown, TotalTicks);
         if (mode == PlayMode.PingPong)
             return PingPongTicks(shown);
         return Math.Clamp(shown, 0, TotalTicks - 1);
@@ -152,10 +152,10 @@ internal sealed class Playhead
     private double FoldedExactTicks(PlayMode mode, double ticks)
     {
         if (mode == PlayMode.Loop)
-            return FloorMod(ticks, TotalTicks);
+            return FloorMod.Of(ticks, TotalTicks);
         if (mode == PlayMode.PingPong)
         {
-            var place = FloorMod(ticks, 2.0 * TotalTicks);
+            var place = FloorMod.Of(ticks, 2.0 * TotalTicks);
             if (place < TotalTicks)
                 return place;
             return 2.0 * TotalTicks - place;
@@ -178,30 +178,14 @@ internal sealed class Playhead
     // The return leg is the whole clip backward, as the PingPong cycle of the audio.
     private bool IsOnTheReturnLeg(long shown)
     {
-        return FloorMod(shown, 2 * TotalTicks) >= TotalTicks;
+        return FloorMod.Of(shown, 2 * TotalTicks) >= TotalTicks;
     }
 
     private long PingPongTicks(long shown)
     {
-        var place = FloorMod(shown, 2 * TotalTicks);
+        var place = FloorMod.Of(shown, 2 * TotalTicks);
         if (place < TotalTicks)
             return place;
         return 2 * TotalTicks - 1 - place;
-    }
-
-    private static double FloorMod(double value, double divisor)
-    {
-        var remainder = value % divisor;
-        if (remainder < 0)
-            return remainder + divisor;
-        return remainder;
-    }
-
-    private static long FloorMod(long value, long divisor)
-    {
-        var remainder = value % divisor;
-        if (remainder < 0)
-            return remainder + divisor;
-        return remainder;
     }
 }

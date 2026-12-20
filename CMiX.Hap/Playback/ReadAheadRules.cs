@@ -57,7 +57,7 @@ internal static class ReadAheadRules
         {
             var previous = frame - Math.Sign(direction) * count;
             if (mode == PlayMode.Loop)
-                previous = FloorMod(previous, frameCount);
+                previous = FloorMod.Of(previous, frameCount);
             if (previous < 0 || previous >= frameCount)
                 break;
             behind[count] = previous;
@@ -82,13 +82,5 @@ internal static class ReadAheadRules
         if (double.IsNaN(step) || step < 1)
             return 1;
         return (int)Math.Min(step, int.MaxValue);
-    }
-
-    private static long FloorMod(long value, long divisor)
-    {
-        var remainder = value % divisor;
-        if (remainder < 0)
-            return remainder + divisor;
-        return remainder;
     }
 }

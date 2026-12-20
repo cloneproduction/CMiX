@@ -49,12 +49,7 @@ internal readonly record struct AudioCycle(AudioEdge Edge, long ClipFrames)
         var length = Length;
         if (length <= 0)
             return position;
-        var wrapped = position % length;
-        if (wrapped < 0)
-            wrapped += length;
-        if (wrapped >= length)
-            wrapped -= length;
-        return wrapped;
+        return FloorMod.Of(position, length);
     }
 
     // The clip frame at a frame of the cycle. PingPong plays each edge frame twice at a turn.
@@ -63,9 +58,7 @@ internal readonly record struct AudioCycle(AudioEdge Edge, long ClipFrames)
         var length = (long)Length;
         if (length <= 0)
             return frame;
-        var place = frame % length;
-        if (place < 0)
-            place += length;
+        var place = FloorMod.Of(frame, length);
         if (place < ClipFrames)
             return place;
         return length - 1 - place;

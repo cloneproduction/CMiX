@@ -10,9 +10,6 @@ namespace CMiX.Hap.Mov;
 // exception: the video still plays.
 internal static class MovReader
 {
-    private const string VideoHandler = "vide";
-    private const string AudioHandler = "soun";
-
     // trak, mdia, minf and stbl are 4 levels. The limit leaves room for a file that nests one more.
     private const int MaxContainerDepth = 8;
 
@@ -32,9 +29,9 @@ internal static class MovReader
             var atoms = new TrackAtoms();
             ReadContainer(reader, child, atoms, 1);
             var handler = atoms.HandlerType();
-            if (handler == VideoHandler && video is null)
+            if (handler == TrackAtoms.VideoHandler && video is null)
                 video = atoms.ToVideoTrack(reader.Length);
-            else if (handler == AudioHandler && audio is null && audioError.Length == 0)
+            else if (handler == TrackAtoms.AudioHandler && audio is null && audioError.Length == 0)
                 audio = AudioTrackOrError(atoms, reader.Length, out audioError);
         }
         if (video is null)

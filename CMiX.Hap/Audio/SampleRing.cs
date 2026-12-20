@@ -12,7 +12,7 @@ internal sealed class SampleRing
     public const int DefaultBlockFrames = 1024;
     public const int MinBlockCount = 8;
 
-    private const long NoBlock = -1;
+    public const long NoBlock = -1;
 
     private readonly float[] samples;
     private readonly long[] slotBlocks;

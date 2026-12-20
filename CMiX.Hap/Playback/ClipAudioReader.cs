@@ -19,8 +19,7 @@ internal sealed class ClipAudioReader
     private readonly byte[] bytes;
     private readonly float[] decoded;
     private readonly long[] wanted;
-    private readonly List<long> failed;
-    private long failedGeneration;
+    private readonly ReadFailures failed;
 
     public ClipAudioReader(ClipFile file, SampleTable samples, PcmFormat format, SampleRing ring)
     {
@@ -31,7 +30,7 @@ internal sealed class ClipAudioReader
         bytes = new byte[ring.BlockFrames * format.BytesPerFrame];
         decoded = new float[ring.BlockSampleCount];
         wanted = new long[AheadBlocks + BehindBlocks + 1];
-        failed = new List<long>(wanted.Length);
+        failed = new ReadFailures(wanted.Length);
     }
 
     public SampleRing Ring => ring;
@@ -55,7 +54,7 @@ internal sealed class ClipAudioReader
             return false;
         var count = WantedBlocks(frame, direction, mode);
         var wantedBlocks = wanted.AsSpan(0, count);
-        KeepFailures(wantedBlocks, generation);
+        failed.Keep(wantedBlocks, generation);
         foreach (var block in wantedBlocks)
         {
             if (ring.Holds(block, generation) || failed.Contains(block))
@@ -83,7 +82,7 @@ internal sealed class ClipAudioReader
     private int Add(long block, PlayMode mode, int count)
     {
         if (mode == PlayMode.Loop)
-            block = ((block % BlockTotal) + BlockTotal) % BlockTotal;
+            block = FloorMod.Of(block, BlockTotal);
         if (block < 0 || block >= BlockTotal || wanted.AsSpan(0, count).Contains(block))
             return count;
         wanted[count] = block;
@@ -117,21 +116,5 @@ internal sealed class ClipAudioReader
         failed.Add(block);
         FailureCount++;
         LastFailure = new AudioFailure(first, count);
-    }
-
-    // Forgets the failures of blocks that are not wanted any more, and all of them at a new generation.
-    private void KeepFailures(ReadOnlySpan<long> wantedBlocks, long generation)
-    {
-        if (generation != failedGeneration)
-        {
-            failed.Clear();
-            failedGeneration = generation;
-            return;
-        }
-        for (var index = failed.Count - 1; index >= 0; index--)
-        {
-            if (!wantedBlocks.Contains(failed[index]))
-                failed.RemoveAt(index);
-        }
     }
 }

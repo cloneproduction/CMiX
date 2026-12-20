@@ -6,7 +6,8 @@ namespace CMiX.Hap.Mov;
 // The atom bodies of one trak that the reader keeps, and the track that they make.
 internal sealed class TrackAtoms
 {
-    private const string VideoHandler = "vide";
+    public const string VideoHandler = "vide";
+    public const string AudioHandler = "soun";
 
     private readonly Dictionary<string, byte[]> bodies = [];
 

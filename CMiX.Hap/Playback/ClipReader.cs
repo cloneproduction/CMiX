@@ -16,8 +16,7 @@ internal sealed class ClipReader
     private readonly FramePool pool;
     private readonly FrameWindow window;
     private readonly int windowSize;
-    private readonly List<long> failed;
-    private long failedGeneration;
+    private readonly ReadFailures failed;
 
     public ClipReader(ClipFile file, SampleTable samples, HapFrameLayout layout, FramePool pool, FrameWindow window, int windowSize)
     {
@@ -27,7 +26,7 @@ internal sealed class ClipReader
         this.pool = pool;
         this.window = window;
         this.windowSize = windowSize;
-        failed = new List<long>(windowSize);
+        failed = new ReadFailures(windowSize);
     }
 
     // The reader of a clip with a window of windowSize frames and a pool of one more buffer for the leased frame.
@@ -59,7 +58,7 @@ internal sealed class ClipReader
     {
         var wantedFrames = frames[..Math.Min(frames.Length, windowSize)];
         window.Keep(wantedFrames, generation);
-        KeepFailures(wantedFrames, generation);
+        failed.Keep(wantedFrames, generation);
         foreach (var next in wantedFrames)
         {
             if (next < 0 || next >= FrameCount)
@@ -98,22 +97,6 @@ internal sealed class ClipReader
         FailureCount++;
         LastFailure = new FrameFailure(frame, error);
         FirstFailure ??= LastFailure;
-    }
-
-    // Forgets the failures of frames that are not wanted any more, and all of them at a new generation.
-    private void KeepFailures(ReadOnlySpan<long> wantedFrames, long generation)
-    {
-        if (generation != failedGeneration)
-        {
-            failed.Clear();
-            failedGeneration = generation;
-            return;
-        }
-        for (var index = failed.Count - 1; index >= 0; index--)
-        {
-            if (!wantedFrames.Contains(failed[index]))
-                failed.RemoveAt(index);
-        }
     }
 
     private static int LargestSampleSize(SampleTable samples)
