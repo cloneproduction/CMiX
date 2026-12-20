@@ -191,7 +191,7 @@ public class NumericInputTests
     private static void DragText(TextBox box, double x, int clickCount, params double[] path)
     {
         var window = WindowOf(box);
-        var presenter = box.GetVisualDescendants().OfType<TextPresenter>().First();
+        var presenter = TextOf(box);
         var at = TextPoint(window, presenter, x);
         var pointer = PointerInput.NewPointer();
         presenter.RaiseEvent(new PointerPressedEventArgs(presenter, pointer, window, at, 0,
@@ -200,20 +200,18 @@ public class NumericInputTests
         foreach (var pathX in path)
         {
             at = TextPoint(window, presenter, pathX);
-            presenter.RaiseEvent(new PointerEventArgs(InputElement.PointerMovedEvent, presenter, pointer, window, at, 0,
-                new PointerPointProperties(RawInputModifiers.LeftMouseButton, PointerUpdateKind.Other), KeyModifiers.None));
-            Dispatcher.UIThread.RunJobs();
+            PointerInput.Move(presenter, pointer, at, window, buttons: RawInputModifiers.LeftMouseButton);
         }
 
-        presenter.RaiseEvent(new PointerReleasedEventArgs(presenter, pointer, window, at, 0,
-            new PointerPointProperties(RawInputModifiers.None, PointerUpdateKind.LeftButtonReleased), KeyModifiers.None, MouseButton.Left));
-        Dispatcher.UIThread.RunJobs();
+        PointerInput.Release(presenter, pointer, at, window);
     }
+
+    private static TextPresenter TextOf(TextBox box) => box.GetVisualDescendants().OfType<TextPresenter>().First();
 
     private static Point TextPoint(Window window, TextPresenter presenter, double x) =>
         presenter.TranslatePoint(new Point(x, presenter.Bounds.Height / 2), window)!.Value;
 
-    private static double RightOfTheText(TextBox box) => box.GetVisualDescendants().OfType<TextPresenter>().First().Bounds.Width - 1;
+    private static double RightOfTheText(TextBox box) => TextOf(box).Bounds.Width - 1;
 
     [AvaloniaTheory]
     [InlineData(1)]
@@ -257,7 +255,7 @@ public class NumericInputTests
 
     private static double TextStartX(TextBox box)
     {
-        var presenter = box.GetVisualDescendants().OfType<TextPresenter>().First();
+        var presenter = TextOf(box);
         return presenter.TranslatePoint(new Point(0, 0), box)!.Value.X;
     }
 }
