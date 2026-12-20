@@ -7,7 +7,8 @@ namespace CMiX.Hap.Playback;
 
 // The frame of a clip at a time of the shared clock. The caller gives the transport and the time at each update.
 // The frame comes from the time only, so every peer with the same clock and transport shows the same frame.
-// PingPong shows the first and the last frame once at a turn: 0 1 2 ... N-1 N-2 ... 1 0 1 ...
+// PingPong shows the first and the last frame twice at a turn: 0 1 ... N-1 N-1 ... 1 0 0 1 ...
+// So the picture and the sound go round the same cycle of two clip lengths.
 internal sealed class Playhead
 {
     private readonly TimeTable times;
@@ -151,26 +152,18 @@ internal sealed class Playhead
         return sign;
     }
 
-    // The return leg goes from the frame before the last one down to the frame after the first one.
-    private long ReturnLegTicks()
-    {
-        var first = times.DurationOfSample(0);
-        var lastFrame = times.DurationOfSample(times.SampleCount - 1);
-        return Math.Max(0, TotalTicks - lastFrame - first);
-    }
-
+    // The return leg is the whole clip backward, as the PingPong cycle of the audio.
     private bool IsOnTheReturnLeg(long shown)
     {
-        return FloorMod(shown, TotalTicks + ReturnLegTicks()) >= TotalTicks;
+        return FloorMod(shown, 2 * TotalTicks) >= TotalTicks;
     }
 
     private long PingPongTicks(long shown)
     {
-        var place = FloorMod(shown, TotalTicks + ReturnLegTicks());
+        var place = FloorMod(shown, 2 * TotalTicks);
         if (place < TotalTicks)
             return place;
-        var lastFrame = times.DurationOfSample(times.SampleCount - 1);
-        return TotalTicks - lastFrame - 1 - (place - TotalTicks);
+        return 2 * TotalTicks - 1 - place;
     }
 
     private static long FloorMod(long value, long divisor)

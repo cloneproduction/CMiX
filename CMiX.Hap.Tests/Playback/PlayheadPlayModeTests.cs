@@ -28,13 +28,12 @@ public class PlayheadPlayModeTests
         Assert.False(position.Ended);
     }
 
-    // The first and the last frame show once at a turn.
     [Fact]
-    public void Update_PingPong_TurnsAtBothEnds()
+    public void Update_PingPong_TurnsAtBothEndsAndShowsTheEdgeFramesTwice()
     {
         var transport = Playing(PlayMode.PingPong);
         var playhead = StartedWith(transport);
-        long[] expected = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0, 1, 2];
+        long[] expected = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0, 0, 1, 2];
 
         var frames = Enumerable.Range(0, expected.Length)
             .Select(interval => playhead.Update(transport, PlayheadClock.MiddleOf(interval)).Frame)
@@ -46,7 +45,8 @@ public class PlayheadPlayModeTests
     [Theory]
     [InlineData(5, 1)]
     [InlineData(12, -1)]
-    [InlineData(18, 1)]
+    [InlineData(19, -1)]
+    [InlineData(21, 1)]
     public void Update_PingPong_GivesTheAudioDirectionOfTheLeg(long interval, int direction)
     {
         var transport = Playing(PlayMode.PingPong);

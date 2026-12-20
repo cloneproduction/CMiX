@@ -64,13 +64,15 @@ public class PlayheadDirectionTests
     }
 
     // Backward from frame 0 runs the return leg of PingPong backward: the frames go up first.
+    // The edge frames show twice at a turn.
     [Theory]
-    [InlineData(0, 1, 1)]
-    [InlineData(7, 8, 1)]
-    [InlineData(8, 9, -1)]
-    [InlineData(9, 8, -1)]
-    [InlineData(17, 0, -1)]
-    [InlineData(18, 1, 1)]
+    [InlineData(0, 0, 1)]
+    [InlineData(7, 7, 1)]
+    [InlineData(9, 9, 1)]
+    [InlineData(10, 9, -1)]
+    [InlineData(19, 0, -1)]
+    [InlineData(20, 0, 1)]
+    [InlineData(21, 1, 1)]
     public void Update_BackwardPingPongFromTheStart_TurnsAtBothEnds(long interval, long frame, int audioDirection)
     {
         var transport = Backward(PlayMode.PingPong);

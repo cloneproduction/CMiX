@@ -33,7 +33,7 @@ public class PlayheadFramesAheadTests
     [Fact]
     public void FramesAhead_Speed4PingPongAtTheTurn_GivesEachFrameOnceInPlayOrder()
     {
-        Assert.Equal([97, 98, 99, 96, 95, 94, 93], Ahead(PlayMode.PingPong, 4, 97.5));
+        Assert.Equal([97, 98, 99, 96, 95, 94], Ahead(PlayMode.PingPong, 4, 97.5));
     }
 
     [Fact]
