@@ -94,5 +94,5 @@ public class OneTypePerFileTests
     }
 
     private static bool IsDeclarationStart(string line, Match match) =>
-        match.Index == 0 || Regex.IsMatch(line[..match.Index], @"^(?:(?:public|internal|private|protected|static|sealed|abstract|partial|readonly|unsafe|new|file)\s+)*$");
+        match.Index == 0 || Regex.IsMatch(line[..match.Index], @"^(?:(?:public|internal|private|protected|static|sealed|abstract|partial|readonly|ref|unsafe|new|file)\s+)*$");
 }
