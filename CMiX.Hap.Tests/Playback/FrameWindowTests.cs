@@ -27,7 +27,7 @@ public class FrameWindowTests
     }
 
     [Fact]
-    public void Keep_NewGeneration_DropsEveryFrame()
+    public void Keep_NewGeneration_DropsEveryFrameAndKeepsTheBufferOfTheLast()
     {
         var pool = NewPool();
         var window = new FrameWindow(pool);
@@ -37,7 +37,7 @@ public class FrameWindowTests
 
         Assert.Equal(0, window.Count);
         Assert.Equal(1, window.Generation);
-        Assert.Equal(0, pool.RentedCount);
+        Assert.Equal(1, pool.RentedCount);
     }
 
     [Fact]

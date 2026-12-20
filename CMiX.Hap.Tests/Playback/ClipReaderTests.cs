@@ -81,7 +81,7 @@ public class ClipReaderTests
     }
 
     [Fact]
-    public void Step_Seek_DropsTheOldFramesAndReturnsTheirBuffers()
+    public void Step_Seek_DropsTheOldFramesAndKeepsTheBufferOfTheLast()
     {
         var reader = FixtureClip.OpenReader("hap", WindowSize);
         FixtureClip.Fill(reader, [0, 1, 2, 3], 0);
@@ -89,7 +89,7 @@ public class ClipReaderTests
         reader.Step([1, 2, 3, 4], 1);
 
         Assert.Equal(1, reader.Window.Count);
-        Assert.Equal(1, reader.Pool.RentedCount);
+        Assert.Equal(2, reader.Pool.RentedCount);
         Assert.Equal(1, reader.Window.Generation);
         Assert.True(reader.Window.TryGet(1, out var decoded));
         Assert.Equal(1, decoded.Generation);

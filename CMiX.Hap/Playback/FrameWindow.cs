@@ -6,7 +6,8 @@ using System.Diagnostics.CodeAnalysis;
 namespace CMiX.Hap.Playback;
 
 // The decoded frames that the reader holds, by frame index. A frame that leaves the window gives its buffer back to
-// the pool. A new generation of the playhead anchor drops every frame.
+// the pool. A new generation of the playhead anchor drops every frame but the last decoded one, which stays as the
+// previous frame until a frame of the new generation is decoded.
 // The main thread leases the frame that it shows. A leased frame keeps its buffer until the next lease or the release.
 // Every member runs under the lock of the pool. No member decodes.
 internal sealed class FrameWindow
@@ -16,6 +17,7 @@ internal sealed class FrameWindow
     private readonly List<DecodedFrame> frames;
     private long generation;
     private DecodedFrame? leased;
+    private DecodedFrame? previous;
 
     public FrameWindow(FramePool pool)
     {
@@ -82,25 +84,45 @@ internal sealed class FrameWindow
         }
     }
 
+    // Leases the last decoded frame of a generation before the given one, as TryLease does, when its generation is
+    // newer than the generation of the leased frame. So a seek at each update shows the last seek that is decoded.
+    // Gives false and keeps the last lease else.
+    public bool TryLeaseNewestBefore(long generation, [MaybeNullWhen(false)] out DecodedFrame decoded)
+    {
+        lock (gate)
+        {
+            decoded = NewestBefore(generation);
+            if (decoded == null || (leased != null && decoded.Generation <= leased.Generation))
+            {
+                decoded = null;
+                return false;
+            }
+            Lease(decoded);
+            return true;
+        }
+    }
+
     // The buffer of the leased frame goes back to the pool when the window does not hold the frame any more.
     public void ReleaseLease()
     {
         lock (gate)
         {
-            if (leased != null && !frames.Contains(leased))
+            if (leased != null && !frames.Contains(leased) && leased != previous)
                 pool.Return(leased.Buffer);
             leased = null;
         }
     }
 
-    // Keeps only the wanted frames of this generation.
+    // Keeps only the wanted frames of this generation. At a new generation, the last decoded frame becomes the
+    // previous frame. The previous frame goes when the window holds a frame of its generation.
     public void Keep(ReadOnlySpan<long> wanted, long generation)
     {
         lock (gate)
         {
             if (generation != this.generation)
             {
-                Clear();
+                KeepLastAsPrevious();
+                DropFrames();
                 this.generation = generation;
                 return;
             }
@@ -109,6 +131,8 @@ internal sealed class FrameWindow
                 if (!wanted.Contains(frames[index].Frame))
                     DropAt(index);
             }
+            if (frames.Count > 0)
+                DropPrevious();
         }
     }
 
@@ -130,9 +154,41 @@ internal sealed class FrameWindow
     {
         lock (gate)
         {
-            for (var index = frames.Count - 1; index >= 0; index--)
-                DropAt(index);
+            DropFrames();
+            DropPrevious();
         }
+    }
+
+    // The last decoded frame of the window when the window is of an older generation, else the previous frame.
+    private DecodedFrame? NewestBefore(long generation)
+    {
+        if (this.generation < generation && frames.Count > 0)
+            return frames[^1];
+        if (previous != null && previous.Generation < generation)
+            return previous;
+        return null;
+    }
+
+    private void KeepLastAsPrevious()
+    {
+        if (frames.Count == 0)
+            return;
+        DropPrevious();
+        previous = frames[^1];
+    }
+
+    // A leased previous frame keeps its buffer.
+    private void DropPrevious()
+    {
+        if (previous != null && previous != leased)
+            pool.Return(previous.Buffer);
+        previous = null;
+    }
+
+    private void DropFrames()
+    {
+        for (var index = frames.Count - 1; index >= 0; index--)
+            DropAt(index);
     }
 
     private bool TryFind(long frame, [MaybeNullWhen(false)] out DecodedFrame decoded)
@@ -157,10 +213,10 @@ internal sealed class FrameWindow
         leased = decoded;
     }
 
-    // A leased frame leaves the window but keeps its buffer.
+    // A leased frame and the previous frame leave the window but keep their buffers.
     private void DropAt(int index)
     {
-        if (frames[index] != leased)
+        if (frames[index] != leased && frames[index] != previous)
             pool.Return(frames[index].Buffer);
         frames.RemoveAt(index);
     }

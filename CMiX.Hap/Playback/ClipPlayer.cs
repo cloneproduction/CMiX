@@ -181,7 +181,8 @@ public sealed class ClipPlayer : IDisposable
     }
 
     // Shows the frame of the position, else the nearest decoded frame before it in play order, but never a frame
-    // before the shown frame. A jump to a new generation keeps the last frame until a frame of the new generation shows.
+    // before the shown frame. After a jump to a new generation, it shows the last decoded frame of an older generation
+    // when that generation is newer than the shown one, else it keeps the last frame.
     // The window still holds the frames of the last request here, so the frames of the gaps are there.
     private void ShowFrame(ClipSession open, Transport transport, double engineFramesPerSecond)
     {
@@ -199,7 +200,8 @@ public sealed class ClipPlayer : IDisposable
         var count = ReadAheadRules.FramesBehind(
             position.Frame, position.AudioDirection, transport.PlayMode, open.Reader.FrameCount, candidates);
         var newer = CandidatesAfterTheShownFrame(candidates[..count], generation);
-        if (!open.Window.TryLeaseFirst(newer, generation, out var decoded))
+        if (!open.Window.TryLeaseFirst(newer, generation, out var decoded)
+            && !open.Window.TryLeaseNewestBefore(generation, out decoded))
         {
             framesLate++;
             return;
@@ -207,7 +209,7 @@ public sealed class ClipPlayer : IDisposable
         if (decoded.Frame != position.Frame)
             framesLate++;
         frame = new ClipFrame(decoded.Frame, decoded.Layout, decoded.Bytes);
-        frameGeneration = generation;
+        frameGeneration = decoded.Generation;
     }
 
     private bool IsShown(long index, long generation)

@@ -22,7 +22,7 @@ public class FrameWindowLeaseTests
         window.Keep([5], 1);
 
         Assert.Equal(0, window.Count);
-        Assert.Equal(1, pool.RentedCount);
+        Assert.Equal(2, pool.RentedCount);
         Assert.Equal(0, leased.Frame);
     }
 
