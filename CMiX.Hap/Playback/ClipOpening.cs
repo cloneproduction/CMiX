@@ -19,6 +19,8 @@ internal static class ClipOpening
     {
         if (string.IsNullOrWhiteSpace(path))
             return ClipOpeningResult.Failed("The path of the clip is empty.");
+        if (Directory.Exists(path))
+            return ClipOpeningResult.Failed($"The path is a folder, not a file: {path}.");
         ClipFile? file = null;
         ClipSession? session = null;
         try
