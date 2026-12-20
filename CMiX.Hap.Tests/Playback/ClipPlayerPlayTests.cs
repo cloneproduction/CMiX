@@ -85,6 +85,9 @@ public class ClipPlayerPlayTests
     {
         using var player = OpenReady(Fixtures.ClipPath(name));
         var paused = new Transport { Playing = false };
+        PlayerPolling.UpdateUntil(
+            player, paused, 1, shown => shown.Frame != null && shown.Frame.Index == shown.Position.Frame,
+            "the frame of the position shows");
         for (var update = 0; update < 100; update++)
             player.Update(paused, 1, PlayerPolling.EngineFramesPerSecond);
 

@@ -36,9 +36,11 @@ internal sealed class Playhead
 
     public PlayheadPosition Update(Transport transport, double time)
     {
+        // Before the changes: a change starts from the end, not from a position past it.
         EndAtTheEnd(last.PlayMode, time);
         ApplyTransport(transport, time);
         last = transport;
+        // After the changes: a change that puts the playhead at the end tells the end in this update.
         EndAtTheEnd(transport.PlayMode, time);
         return PositionAt(transport.PlayMode, time);
     }

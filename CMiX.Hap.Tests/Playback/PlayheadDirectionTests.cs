@@ -84,6 +84,35 @@ public class PlayheadDirectionTests
         Assert.Equal(audioDirection, position.AudioDirection);
     }
 
+    // The playhead is at tick 0, the end of the backward direction: the first update tells the end.
+    [Fact]
+    public void Update_BackwardPlayOnceFromTheStart_EndsInTheFirstUpdate()
+    {
+        var playhead = new Playhead(PlayheadClock.ThirtyFps(10), PlayheadClock.Timescale);
+
+        var position = playhead.Update(Backward(PlayMode.PlayOnceAndHold), PlayheadClock.Start);
+
+        Assert.True(position.Ended);
+        Assert.Equal(0, position.Frame);
+    }
+
+    // The clip ended 90 frame intervals before the update that turns the direction. The playhead runs back from
+    // the end, not from the position that the clock has now: 2.5 intervals later it shows frame 7.
+    [Fact]
+    public void Update_TurnToBackwardLongAfterTheEnd_RunsBackFromTheLastFrameAtOnce()
+    {
+        var forward = new Transport { Playing = true, PlayMode = PlayMode.PlayOnceAndHold };
+        var playhead = new Playhead(PlayheadClock.ThirtyFps(10), PlayheadClock.Timescale);
+        playhead.Update(forward, PlayheadClock.Start);
+        var backward = forward with { Direction = PlayDirection.Backward };
+
+        playhead.Update(backward, PlayheadClock.Start + 100 / 30.0);
+        var position = playhead.Update(backward, PlayheadClock.MiddleOf(102));
+
+        Assert.Equal(7, position.Frame);
+        Assert.False(position.Ended);
+    }
+
     private static Transport Backward(PlayMode mode)
     {
         return new Transport { Playing = true, Direction = PlayDirection.Backward, PlayMode = mode };
