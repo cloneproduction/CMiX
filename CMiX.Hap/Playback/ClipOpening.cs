@@ -9,7 +9,8 @@ namespace CMiX.Hap.Playback;
 
 // Opens a clip on a pool task: the file, the index, the HAP type and the frame layout, the audio format and the
 // facts of the clip. A file that does not open gives the status Error and a message, never an exception.
-// This is the one place that catches MovFormatException.
+// This is the one place that catches the MovFormatException of a file. MovReader keeps the error of an audio track
+// that cannot be read, and the clip plays its video.
 internal static class ClipOpening
 {
     public static Task<ClipOpeningResult> Start(string path, int windowSize, TimeProvider time) =>
@@ -74,7 +75,7 @@ internal static class ClipOpening
         if (video.TimeTable.TotalTicks <= 0)
             return ClipOpeningResult.Failed("The video track has no duration.");
         var layout = LayoutOf(file, video, type);
-        var audioMessage = AudioMessage(index.Audio, out var audio);
+        var audioMessage = AudioMessage(index, out var audio);
         var info = InfoOf(video, type, audio);
         var reader = ClipReader.Create(file, video.SampleTable, layout, windowSize);
         var playhead = new Playhead(video.TimeTable, video.Timescale);
@@ -108,9 +109,12 @@ internal static class ClipOpening
     // Gives the message for an audio track that does not play, and the PCM format of a track that plays.
     // A track with no sample does not play and gives no message.
     // The clip plays its video when the audio does not play.
-    private static string AudioMessage(MovTrack<AudioDescription>? track, out PcmFormat? format)
+    private static string AudioMessage(MovIndex index, out PcmFormat? format)
     {
         format = null;
+        if (index.AudioError.Length > 0)
+            return $"The audio track cannot be read: {index.AudioError} The clip plays without sound.";
+        var track = index.Audio;
         if (track == null || track.SampleTable.SampleCount == 0)
             return string.Empty;
         if (!PcmFormat.TryFrom(track.Description, out format))

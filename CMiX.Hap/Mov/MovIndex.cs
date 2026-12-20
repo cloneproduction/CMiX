@@ -6,10 +6,11 @@ namespace CMiX.Hap.Mov;
 // The tracks of a MOV file that the player uses: the first video track and the first audio track, if any.
 internal sealed class MovIndex
 {
-    public MovIndex(MovTrack<VideoDescription> video, MovTrack<AudioDescription>? audio, int movieTimescale)
+    public MovIndex(MovTrack<VideoDescription> video, MovTrack<AudioDescription>? audio, string audioError, int movieTimescale)
     {
         Video = video;
         Audio = audio;
+        AudioError = audioError;
         MovieTimescale = movieTimescale;
     }
 
@@ -19,4 +20,7 @@ internal sealed class MovIndex
     public MovTrack<VideoDescription> Video { get; }
 
     public MovTrack<AudioDescription>? Audio { get; }
+
+    // Why the first audio track cannot be read. Empty when the track is read and when the file has none.
+    public string AudioError { get; }
 }

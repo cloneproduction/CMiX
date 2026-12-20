@@ -40,6 +40,19 @@ public class MovReaderBuiltFileTests
     }
 
     [Fact]
+    public void Read_AudioTrackWithAnUnknownDescriptionVersion_GivesTheVideoAndTheAudioError()
+    {
+        var entry = MovBytes.SampleEntry("sowt", MovBytes.SoundFields(3, 2, 16, 48000));
+        var builder = new MovBuilder { AudioFrameCount = 100, AudioEntry = entry };
+
+        var index = MovReader.Read(builder.BuildStream());
+
+        Assert.Equal(4, index.Video.SampleTable.SampleCount);
+        Assert.Null(index.Audio);
+        Assert.Equal("The audio track has the unknown sound description version 3.", index.AudioError);
+    }
+
+    [Fact]
     public void Read_TwoTimeEntries_GivesTheVariableFrameTimes()
     {
         var builder = new MovBuilder { VideoTimes = [new TimeEntry(2, 512), new TimeEntry(2, 1024)] };
