@@ -57,10 +57,13 @@ internal sealed class AudioRenderer
     // Audio thread: true when the output gain is 0.
     public bool IsSilent => ramp.IsSilent;
 
-    // Main thread: the clock position at this moment.
+    // Main thread: the clock position at this moment. A target that does not move and has the same values stays.
     public void Publish(
         AudioCycle cycle, long generation, double clipPosition, double velocity, float volume, double offsetSeconds)
     {
+        var current = Volatile.Read(ref target);
+        if (current != null && velocity == 0 && current.HasValues(cycle, generation, clipPosition, velocity, volume, offsetSeconds))
+            return;
         var next = new AudioTarget(
             cycle, generation, time.GetTimestamp(), clipPosition, velocity, volume, offsetSeconds);
         Volatile.Write(ref target, next);

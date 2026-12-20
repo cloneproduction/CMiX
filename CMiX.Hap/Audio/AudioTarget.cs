@@ -17,6 +17,13 @@ internal sealed record AudioTarget(
     float Volume,
     double OffsetSeconds)
 {
+    public bool HasValues(
+        AudioCycle cycle, long generation, double position, double velocity, float volume, double offsetSeconds)
+    {
+        return Cycle == cycle && Generation == generation && Position == position && Velocity == velocity
+            && Volume == volume && OffsetSeconds == offsetSeconds;
+    }
+
     // The cycle position of the clock at this moment of the time provider, minus the audio offset.
     public double CyclePositionAt(TimeProvider time)
     {

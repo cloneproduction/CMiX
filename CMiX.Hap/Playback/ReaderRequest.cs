@@ -14,11 +14,17 @@ internal sealed record ReaderRequest(ImmutableArray<long> Frames, int Direction,
     {
         if (other is null)
             return false;
-        return Frames.AsSpan().SequenceEqual(other.Frames.AsSpan())
-            && Direction == other.Direction
-            && Mode == other.Mode
-            && Generation == other.Generation
-            && AudioFrame == other.AudioFrame;
+        return Holds(other.Frames.AsSpan(), other.Direction, other.Mode, other.Generation, other.AudioFrame);
+    }
+
+    // True when a request of these values is equal to this one. The caller makes a new request only when it is not.
+    public bool Holds(ReadOnlySpan<long> frames, int direction, PlayMode mode, long generation, long audioFrame)
+    {
+        return Frames.AsSpan().SequenceEqual(frames)
+            && Direction == direction
+            && Mode == mode
+            && Generation == generation
+            && AudioFrame == audioFrame;
     }
 
     public override int GetHashCode() => HashCode.Combine(Frames.Length, Direction, Mode, Generation, AudioFrame);

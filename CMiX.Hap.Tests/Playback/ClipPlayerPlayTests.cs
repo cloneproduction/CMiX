@@ -78,6 +78,23 @@ public class ClipPlayerPlayTests
         Assert.False(File.Exists(path));
     }
 
+    [Theory]
+    [InlineData("hap")]
+    [InlineData("hap-noaudio")]
+    public void Update_PausedClipWithNoChange_AllocatesNothing(string name)
+    {
+        using var player = OpenReady(Fixtures.ClipPath(name));
+        var paused = new Transport { Playing = false };
+        for (var update = 0; update < 100; update++)
+            player.Update(paused, 1, PlayerPolling.EngineFramesPerSecond);
+
+        var before = GC.GetAllocatedBytesForCurrentThread();
+        for (var update = 0; update < 100; update++)
+            player.Update(paused, 1, PlayerPolling.EngineFramesPerSecond);
+
+        Assert.Equal(0, GC.GetAllocatedBytesForCurrentThread() - before);
+    }
+
     [Fact]
     public void Open_SecondPathWhileOpen_ClosesTheFirstClipAndOpensTheSecond()
     {

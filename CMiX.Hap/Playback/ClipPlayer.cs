@@ -168,12 +168,12 @@ public sealed class ClipPlayer : IDisposable
         var count = open.Playhead.FramesAhead(transport.PlayMode, time, engineFramesPerSecond, ahead);
         var generation = open.Playhead.Anchor.Generation;
         var audioFrame = (long)Math.Floor(audioPosition);
-        var wanted = new ReaderRequest(
-            ImmutableArray.Create(ahead[..count]), position.AudioDirection, transport.PlayMode, generation, audioFrame);
-        if (wanted == lastRequest)
+        var frames = ahead[..count];
+        if (lastRequest != null && lastRequest.Holds(frames, position.AudioDirection, transport.PlayMode, generation, audioFrame))
             return;
-        lastRequest = wanted;
-        open.Loop.Request(wanted);
+        lastRequest = new ReaderRequest(
+            ImmutableArray.Create(frames), position.AudioDirection, transport.PlayMode, generation, audioFrame);
+        open.Loop.Request(lastRequest);
     }
 
     private void PublishAudio(ClipSession open, Transport transport)
