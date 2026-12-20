@@ -4,8 +4,9 @@ CMiX.Hap.Nodes holds the vvvv nodes of the HAP player. The nodes are in the cate
 
 ## Use the nodes in vvvv
 
-1. The project uses the vvvv packages of CMiX: VL.Core and VL.Stride.Runtime 2026.8.0-0296-g8e308ce467.
-   The owner runs a newer vvvv.
+1. The project uses VL.Core and VL.Stride.Runtime 2026.8.0-0497-g7911ce04b2, the version of the vvvv that runs
+   and exports CMiX. VL.Stride.Runtime must be that version: with another version, an export loads two copies of
+   its assets and the asset compiler fails. Change it when CMiX moves to a newer vvvv.
 2. Put the patch in a folder outside the project folders.
 3. Add `CMiX.Hap.Nodes.csproj` to the dependencies of the patch as a file.
    vvvv builds the project and its reference `CMiX.Hap`.

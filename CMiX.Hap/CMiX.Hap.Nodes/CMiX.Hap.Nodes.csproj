@@ -8,8 +8,8 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="VL.Core" Version="2026.8.0-0296-g8e308ce467" />
-    <PackageReference Include="VL.Stride.Runtime" Version="2026.8.0-0296-g8e308ce467" />
+    <PackageReference Include="VL.Core" Version="2026.8.0-0497-g7911ce04b2" />
+    <PackageReference Include="VL.Stride.Runtime" Version="2026.8.0-0497-g7911ce04b2" />
   </ItemGroup>
 
   <ItemGroup>
