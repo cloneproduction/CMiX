@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2017-2026 CloneProduction Shanghai Company Limited and CMiX contributors
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
+using System.Diagnostics;
 using CMiX.Hap.Audio;
 
 namespace CMiX.Hap.Tests.Audio;
@@ -58,10 +59,13 @@ public class SampleRingTests
         Assert.False(ring.Write(3, new float[8], 4, [1, 2]));
     }
 
-    // One short run: the producer writes blocks that hold their own index, the consumer checks every copy it keeps.
+    // The producer writes blocks that hold their own index until the consumer has checked WantedCopies copies,
+    // or until the time limit.
     [Fact]
     public void TryCopy_ProducerAndConsumerThreads_NeverGivesAMixedBlock()
     {
+        const int WantedCopies = 2000;
+        const int LimitMilliseconds = 5000;
         var ring = new SampleRing(Channels, 256, 4);
         var mixed = 0;
         var copies = 0;
@@ -69,18 +73,18 @@ public class SampleRingTests
         var producer = new Thread(() =>
         {
             var frames = new float[ring.BlockSampleCount];
-            for (var write = 0; write < 4000; write++)
+            for (var write = 0; !done.IsSet; write++)
             {
                 var block = write % 16;
                 Array.Fill(frames, block);
                 ring.Write(block, frames, 256, [block]);
             }
-            done.Set();
         });
         producer.Start();
         var copy = new float[ring.BlockSampleCount];
         var block = 0L;
-        while (!done.IsSet)
+        var limit = Stopwatch.StartNew();
+        while (copies < WantedCopies && limit.ElapsedMilliseconds < LimitMilliseconds)
         {
             block = (block + 1) % 16;
             if (!ring.TryCopy(block, copy, out var count))
@@ -89,9 +93,10 @@ public class SampleRingTests
             if (count != 256 || copy.Any(sample => sample != block))
                 mixed++;
         }
+        done.Set();
         producer.Join();
 
         Assert.Equal(0, mixed);
-        Assert.True(copies > 0);
+        Assert.Equal(WantedCopies, copies);
     }
 }

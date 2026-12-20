@@ -31,8 +31,7 @@ public class FolderDependencyTests
     {
         var result = new List<string>();
         var path = Path.Combine(SourceTree.Root, "CMiX.Hap", folder);
-        if (!Directory.Exists(path))
-            return result;
+        Assert.True(Directory.Exists(path), $"The folder {path} does not exist.");
         foreach (var file in Directory.EnumerateFiles(path, "*.cs", SearchOption.AllDirectories))
         {
             var code = CodeText.Strip(File.ReadAllText(file));
