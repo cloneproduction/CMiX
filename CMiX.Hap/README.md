@@ -1,6 +1,17 @@
 # CMiX.Hap
 
-CMiX.Hap is a library that plays HAP video clips with their audio. It reads MOV files, decodes HAP frames and PCM audio, and keeps the playhead in step with a shared clock. It has no vvvv type and no Stride reference. It is a test place, and it is moved into CMiX.Engine later.
+CMiX.Hap is a library that plays HAP video clips with their audio. It reads MOV files, decodes HAP frames and PCM audio, and keeps the playhead in step with a shared clock. It has no vvvv type and no Stride reference.
+
+## Build and test
+
+Run `dotnet test CMiX.Hap/CMiX.Hap.slnx` from the root of CMiX. `CMiX.Hap.slnx` builds the player alone.
+
+## Use in a patch
+
+- Add `CMiX.Hap/CMiX.Hap.Nodes/CMiX.Hap.Nodes.csproj` to the dependencies of the patch as a project.
+- The node is `HapPlayer` in the category `CMiX.Engine.Texturing.Sources`.
+- The namespace of the node is the vvvv category. It differs from the folder on purpose.
+- The shader is in `CMiX.Hap.Nodes/shaders`. `ShaderFolderRegistration` registers this folder.
 
 ## Threads
 
