@@ -20,7 +20,7 @@ namespace CMiX.Engine.Texturing.Sources;
 
 /// <summary>
 /// Plays a HAP clip on the shared clock and outputs the frame of the playhead as one RGBA texture,
-/// and the PCM audio of the clip as an audio source for VL.Audio.
+/// and the PCM audio of the clip on the pin Audio, an audio source of VL.Core.
 /// </summary>
 [ProcessNode(Name = "HapPlayer")]
 public sealed class HapPlayerNode : IDisposable
@@ -64,10 +64,10 @@ public sealed class HapPlayerNode : IDisposable
     /// change at the same time. NaN (the default, not connected) anchors a change at the Time of the update.</param>
     /// <param name="volume">The gain of the audio, from 0 to 1.</param>
     /// <param name="audioOffset">The audio plays the clock position of this many milliseconds earlier.</param>
-    /// <param name="audioSignal">Connect it to AudioSourceToAudioSignal of VL.Audio, then to AudioOut.</param>
+    /// <param name="audio">The PCM audio of the clip as an audio source of VL.Core. Connect it to an audio output.</param>
     public void Update(
         out Texture? texture,
-        out IAudioSource audioSignal,
+        out IAudioSource audio,
         out ClipStatus status,
         out string message,
         out bool ended,
@@ -102,7 +102,7 @@ public sealed class HapPlayerNode : IDisposable
         LogMessage(state);
 
         texture = this.texture;
-        audioSignal = audioSource;
+        audio = audioSource;
         status = state.Status;
         message = state.Message;
         ended = player.Position.Ended;
