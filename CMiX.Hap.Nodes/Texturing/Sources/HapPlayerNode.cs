@@ -13,11 +13,12 @@ using VL.Core.Import;
 using VL.Lib.Animation;
 using VL.Lib.Basics.Resources;
 using VL.Stride;
+using VL.Stride.Engine;
 
 namespace CMiX.Engine.Texturing.Sources;
 
 /// <summary>
-/// Plays a HAP clip on the shared clock and outputs the frame of the playhead as a texture.
+/// Plays a HAP clip on the shared clock and outputs the frame of the playhead as one RGBA texture.
 /// </summary>
 [ProcessNode(Name = "HapPlayer")]
 public sealed class HapPlayerNode : IDisposable
@@ -30,6 +31,7 @@ public sealed class HapPlayerNode : IDisposable
     private readonly ILogger logger;
     private readonly ClipPlayer player;
     private readonly HapTexture planes;
+    private readonly HapToRgba toRgba;
     private Texture? texture;
     private string loggedMessage = string.Empty;
     private bool lastOpen;
@@ -46,6 +48,7 @@ public sealed class HapPlayerNode : IDisposable
         logger = nodeContext.GetLogger();
         player = new ClipPlayer();
         planes = new HapTexture();
+        toRgba = new HapToRgba(logger);
     }
 
     /// <summary>
@@ -93,6 +96,7 @@ public sealed class HapPlayerNode : IDisposable
     public void Dispose()
     {
         player.Dispose();
+        toRgba.Dispose();
         planes.Dispose();
         contextHandle.Dispose();
         gameHandle.Dispose();
@@ -151,12 +155,13 @@ public sealed class HapPlayerNode : IDisposable
             return;
         }
         var frame = player.Frame;
-        var device = gameHandle.Resource?.GraphicsDevice;
+        var game = gameHandle.Resource;
         var commandList = contextHandle.Resource?.CommandList;
-        if (frame == null || device == null || commandList == null)
+        var scheduler = game?.Services.GetService<SchedulerSystem>();
+        if (frame == null || game == null || commandList == null || scheduler == null)
             return;
-        if (planes.Upload(frame, device, commandList))
-            texture = planes.Plane(0);
+        if (planes.Upload(frame, game.GraphicsDevice, commandList))
+            texture = toRgba.Render(planes, game.GraphicsDevice, scheduler);
     }
 
     private void LogMessage(ClipState state)

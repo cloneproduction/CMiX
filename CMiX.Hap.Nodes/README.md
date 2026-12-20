@@ -13,4 +13,6 @@ CMiX.Hap.Nodes holds the vvvv nodes of the HAP player. The nodes are in the cate
 ## Rules of the project
 
 - `StrideAssemblyProcessor` stays false. Without it, vvvv stops with a `TypeInitializationException`.
+- The node runs the shader `shaders/HapToRgba.sdsl`. vvvv finds a shader in a `shaders` folder next to the patch,
+  so the test patch stays in this folder.
 - Do not write the `.vl` file by hand.
