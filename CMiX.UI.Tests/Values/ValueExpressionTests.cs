@@ -36,15 +36,39 @@ public class ValueExpressionTests
         Assert.Equal(expected, value);
     }
 
-    [Fact]
-    public void TryEvaluate_LowerCaseFunction_ReturnsFalse()
+    [Theory]
+    [InlineData("sqrt(4)", 2.0)]
+    [InlineData("SQRT(4)", 2.0)]
+    [InlineData("pow(2, 2)", 4.0)]
+    [InlineData("Max(1, 2)", 2.0)]
+    public void TryEvaluate_AnyCaseFunction_GivesTheResult(string text, double expected)
     {
-        Assert.False(ValueExpression.TryEvaluate("sqrt(4)", out _));
+        Assert.True(ValueExpression.TryEvaluate(text, out double value));
+        Assert.Equal(expected, value, Tolerance);
+    }
+
+    [Theory]
+    [InlineData("PI", Math.PI)]
+    [InlineData("Pi", Math.PI)]
+    [InlineData("Tau", Math.Tau)]
+    [InlineData("TAU", Math.Tau)]
+    [InlineData("E", Math.E)]
+    public void TryEvaluate_AnyCaseConstant_GivesTheResult(string text, double expected)
+    {
+        Assert.True(ValueExpression.TryEvaluate(text, out double value));
+        Assert.Equal(expected, value, Tolerance);
+    }
+
+    [Fact]
+    public void TryEvaluate_UpperCaseExponent_GivesTheNumber()
+    {
+        Assert.True(ValueExpression.TryEvaluate("1E3", out double value));
+        Assert.Equal(1000.0, value);
     }
 
     public static TheoryData<string?> InvalidTexts() => new()
     {
-        "2*", "(3", "", "   ", null, "foo", "Foo(1)", "Max(1)", "'a'*2", "'a'", "1 > 0", "-1^0", new string('(', 2000), "PI",
+        "2*", "(3", "", "   ", null, "foo", "Foo(1)", "Max(1)", "'a'*2", "'a'", "1 > 0", "-1^0", new string('(', 2000),
     };
 
     [Theory]

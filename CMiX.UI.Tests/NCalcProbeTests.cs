@@ -206,6 +206,57 @@ public class NCalcProbeTests(ITestOutputHelper output)
         Assert.Throws<NCalcFunctionNotFoundException>(() => Evaluate("sqrt(4)"));
     }
 
+    private static Expression CreateIgnoringCase(string text)
+    {
+        var context = new ExpressionContext
+        {
+            Parameters = new Dictionary<string, object?>(StringComparer.OrdinalIgnoreCase)
+            {
+                ["pi"] = Math.PI,
+                ["tau"] = Math.Tau,
+                ["e"] = Math.E,
+            },
+        };
+        var configuration = ExpressionConfiguration.FromOptions(ExpressionOptions.NoCache | ExpressionOptions.IgnoreCaseAtBuiltInFunctions);
+        return new Expression(text, configuration, context, CultureInfo.InvariantCulture);
+    }
+
+    [Theory]
+    [InlineData("sqrt(4)")]
+    [InlineData("SQRT(4)")]
+    public void Evaluate_IgnoreCaseAtBuiltInFunctions_GivesTheResultOfAFunctionInAnyCase(string text)
+    {
+        var expression = new Expression(text, ExpressionOptions.NoCache | ExpressionOptions.IgnoreCaseAtBuiltInFunctions,
+            cultureInfo: CultureInfo.InvariantCulture);
+
+        Assert.Equal(2.0, Assert.IsType<double>(expression.Evaluate()));
+    }
+
+    [Fact]
+    public void Evaluate_IgnoreCaseAtBuiltInFunctions_KeepsTheCaseOfAParameter()
+    {
+        var expression = new Expression("PI", ExpressionOptions.NoCache | ExpressionOptions.IgnoreCaseAtBuiltInFunctions,
+            cultureInfo: CultureInfo.InvariantCulture);
+        expression.Parameters["pi"] = Math.PI;
+
+        Assert.Throws<NCalcParameterNotDefinedException>(() => expression.Evaluate());
+    }
+
+    [Theory]
+    [InlineData("PI", Math.PI)]
+    [InlineData("Tau", Math.Tau)]
+    [InlineData("E", Math.E)]
+    public void Evaluate_ParametersWithAnIgnoreCaseComparer_GivesTheValueInAnyCase(string text, double expected)
+    {
+        Assert.Equal(expected, Assert.IsType<double>(CreateIgnoringCase(text).Evaluate()));
+    }
+
+    [Fact]
+    public void Evaluate_ExponentWithAnIgnoreCaseParameterE_GivesTheNumber()
+    {
+        Assert.Equal(1000.0, Assert.IsType<double>(CreateIgnoringCase("1E3").Evaluate()));
+    }
+
     [Theory]
     [InlineData("pi", Math.PI)]
     [InlineData("tau", Math.Tau)]

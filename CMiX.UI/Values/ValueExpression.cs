@@ -2,13 +2,14 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 using System;
+using System.Collections.Generic;
 using System.Globalization;
 using NCalc;
 using NCalc.Exceptions;
 
 namespace CMiX.UI.Values;
 
-// The value of a typed expression, such as 1920/3 or 0.25*pi. False when the text is not a valid expression.
+// The value of a typed expression, such as 1920/3 or 0.25*pi, in any case. False when the text is not a valid expression.
 internal static class ValueExpression
 {
     public static bool TryEvaluate(string? text, out double value)
@@ -17,10 +18,17 @@ internal static class ValueExpression
         if (string.IsNullOrWhiteSpace(text))
             return false;
 
-        var expression = new Expression(text, ExpressionOptions.NoCache, cultureInfo: CultureInfo.InvariantCulture);
-        expression.Parameters["pi"] = Math.PI;
-        expression.Parameters["tau"] = Math.Tau;
-        expression.Parameters["e"] = Math.E;
+        var configuration = ExpressionConfiguration.FromOptions(ExpressionOptions.NoCache | ExpressionOptions.IgnoreCaseAtBuiltInFunctions);
+        var context = new ExpressionContext
+        {
+            Parameters = new Dictionary<string, object?>(StringComparer.OrdinalIgnoreCase)
+            {
+                ["pi"] = Math.PI,
+                ["tau"] = Math.Tau,
+                ["e"] = Math.E,
+            },
+        };
+        var expression = new Expression(text, configuration, context, CultureInfo.InvariantCulture);
         if (expression.HasErrors())
             return false;
 
