@@ -3,6 +3,7 @@
 
 using System.Buffers.Binary;
 using System.Diagnostics.CodeAnalysis;
+using System.Runtime.ExceptionServices;
 
 namespace CMiX.Hap.Codec;
 
@@ -26,15 +27,38 @@ internal sealed class HapChunkTable
 
     public int OutputSize { get; }
 
-    // Decodes the chunks in order on this thread, and stops at the first bad chunk.
-    public bool TryDecodeChunks(ReadOnlySpan<byte> sample, Span<byte> plane)
+    // Decodes the chunks on as many threads as the options allow, and waits for all of them.
+    // The first bad chunk in chunk order gives the result: false, or the exception that its decode threw.
+    public bool TryDecodeChunks(ReadOnlyMemory<byte> sample, Memory<byte> plane, ParallelOptions options)
     {
-        foreach (var chunk in chunks)
+        var gate = new object();
+        Exception? failure = null;
+        long failureIndex = long.MaxValue;
+        var result = Parallel.For(0, chunks.Length, options, (index, state) =>
         {
-            if (!chunk.TryDecode(sample, plane))
-                return false;
-        }
-        return true;
+            try
+            {
+                if (chunks[index].TryDecode(sample.Span, plane.Span))
+                    return;
+            }
+            catch (Exception exception)
+            {
+                lock (gate)
+                {
+                    if (index < failureIndex)
+                    {
+                        failureIndex = index;
+                        failure = exception;
+                    }
+                }
+            }
+            state.Break();
+        });
+        if (result.LowestBreakIteration is not long first)
+            return true;
+        if (first == failureIndex && failure != null)
+            ExceptionDispatchInfo.Capture(failure).Throw();
+        return false;
     }
 
     // Reads the decode instructions of section, a chunked section of sample. Every chunk must be inside the section.
