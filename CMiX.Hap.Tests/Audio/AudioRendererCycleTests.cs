@@ -105,6 +105,21 @@ public class AudioRendererCycleTests
         Assert.True(SineAudio.LargestStep(seek) < SineAudio.LargestSineStep + SineAudio.Peak / 200);
     }
 
+    // The fade out of the seek starts 100 frames before the edge of ring block 5 and goes into that block.
+    // The reader wrote every block of the new generation before the fade, so the ring lost the old blocks.
+    [Fact]
+    public void Read_SeekBeforeABlockEdgeAfterTheRingLostTheOldBlocks_FadesOutWithNoStep()
+    {
+        var audio = SineAudio.Open(0);
+        const int start = 5 * 1024 - 2 * Buffer - 100;
+        audio.Read(2, seconds => audio.Renderer.Publish(Loop, 0, start + seconds * Rate, Rate, 1, 0));
+        audio.Fill(1);
+
+        var seek = audio.Read(1, seconds => audio.Renderer.Publish(Loop, 1, 30000.3 + seconds * Rate, Rate, 1, 0));
+
+        Assert.True(SineAudio.LargestStep(seek) < SineAudio.LargestSineStep + SineAudio.Peak / 200);
+    }
+
     private static void AssertLoopPlays(int start, double velocity)
     {
         var audio = SineAudio.Open(0);

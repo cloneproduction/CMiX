@@ -99,7 +99,7 @@ internal sealed class AudioRenderer
         }
         ramp.SetOutputRate(engineRate);
         var step = current.Cycle.VelocityOf(current.Velocity) / engineRate;
-        var clock = ClockAt(current);
+        var clock = current.CyclePositionAt(time);
         var move = step * Correction(current, clock, step, (double)frames / engineRate);
         var volume = Math.Clamp(current.Volume, 0f, 1f);
         for (var index = 0; index < frames; index++)
@@ -119,16 +119,23 @@ internal sealed class AudioRenderer
             position = playingCycle.Wrap(position + MoveOf(step, move));
         }
         if (step != 0 && !jumpPending)
+        {
             lastStep = move;
+            HoldTheFramesOfAFadeOut(move);
+        }
     }
 
-    // The cycle position of the clock at the time of this buffer, minus the audio offset.
-    private double ClockAt(AudioTarget current)
+    // Copies the ring blocks that a fade out from this position plays into the cache, at most one per cache entry.
+    // After a seek the reader writes new blocks over the old ones in the ring, and the fade out still plays the old ones.
+    private void HoldTheFramesOfAFadeOut(double move)
     {
-        var elapsed = (double)(time.GetTimestamp() - current.Timestamp) / time.TimestampFrequency;
-        var start = current.Cycle.PositionOf(current.Position, current.Velocity);
-        var velocity = current.Cycle.VelocityOf(current.Velocity);
-        return current.Cycle.Wrap(start + velocity * (elapsed - current.OffsetSeconds));
+        if (ramp.IsSilent || double.IsNaN(position) || double.IsNaN(move))
+            return;
+        var length = move * (ramp.FadeFrames + 2);
+        var blocks = Math.Abs(length) / cache.BlockFrames;
+        var count = (int)Math.Min(SampleBlockCache.EntryCount - 1, Math.Ceiling(blocks));
+        for (var index = 1; index <= count; index++)
+            TryFrame((long)Math.Floor(position + length * index / count), out _);
     }
 
     // The factor of the speed that pulls the audio to the clock, from the smoothed error. A jump of the error of this

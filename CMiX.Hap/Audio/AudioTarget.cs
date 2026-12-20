@@ -15,4 +15,14 @@ internal sealed record AudioTarget(
     double Position,
     double Velocity,
     float Volume,
-    double OffsetSeconds);
+    double OffsetSeconds)
+{
+    // The cycle position of the clock at this moment of the time provider, minus the audio offset.
+    public double CyclePositionAt(TimeProvider time)
+    {
+        var elapsed = (double)(time.GetTimestamp() - Timestamp) / time.TimestampFrequency;
+        var start = Cycle.PositionOf(Position, Velocity);
+        var velocity = Cycle.VelocityOf(Velocity);
+        return Cycle.Wrap(start + velocity * (elapsed - OffsetSeconds));
+    }
+}

@@ -34,6 +34,8 @@ internal sealed class SampleBlockCache
 
     public int ChannelCount => ring.ChannelCount;
 
+    public int BlockFrames => ring.BlockFrames;
+
     // The interleaved samples of one clip frame. Gives false when the ring does not hold its block of the generation.
     public bool TryGetFrame(long frame, long generation, out ReadOnlySpan<float> samples)
     {
