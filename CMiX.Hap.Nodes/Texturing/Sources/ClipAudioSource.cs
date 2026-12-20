@@ -36,15 +36,19 @@ internal sealed class ClipAudioSource : IAudioSource, IResourceProvider<AudioFra
         var rate = RateOf(sampleRate);
         var channels = ChannelsOf(channelCount, current);
         var count = Math.Max(0, sampleCount);
-        var wantsInterleaved = interleave.HasValue && interleave.Value;
-        Prepare(count, channels, rate, wantsInterleaved);
+        Resize(count * channels);
         var samples = interleaved.AsSpan(0, count * channels);
         if (current == null)
             samples.Clear();
         else
             current.Read(samples, count, rate, channels);
-        if (!wantsInterleaved)
-            Deinterleave(count, channels);
+        if (interleave.HasValue && interleave.Value)
+        {
+            ShowInterleaved(count, channels, rate);
+            return this;
+        }
+        Deinterleave(count, channels);
+        ShowPlanar(count, channels, rate);
         return this;
     }
 
@@ -72,26 +76,35 @@ internal sealed class ClipAudioSource : IAudioSource, IResourceProvider<AudioFra
         return DefaultChannelCount;
     }
 
-    private void Prepare(int count, int channels, int rate, bool wantsInterleaved)
+    // New buffers make the frame empty, so the next Show makes a frame on them.
+    private void Resize(int size)
     {
-        var size = count * channels;
-        if (interleaved.Length != size)
-        {
-            interleaved = new float[size];
-            planar = new float[size];
-        }
-        if (frame.SampleCount == count && frame.ChannelCount == channels && frame.SampleRate == rate
-            && frame.IsInterleaved == wantsInterleaved)
+        if (interleaved.Length == size)
             return;
-        frame = FrameOf(count, channels, rate, wantsInterleaved);
+        interleaved = new float[size];
+        planar = new float[size];
+        frame = AudioFrame.Empty;
     }
 
-    // Interleaved data has one row per sample. Planar data has one row per channel.
-    private AudioFrame FrameOf(int count, int channels, int rate, bool wantsInterleaved)
+    // Interleaved data has one row per sample.
+    private void ShowInterleaved(int count, int channels, int rate)
     {
-        if (wantsInterleaved)
-            return new AudioFrame(new ReadOnlyMemory2D<float>(interleaved, count, channels), rate, true, string.Empty, TimeSpan.Zero);
-        return new AudioFrame(new ReadOnlyMemory2D<float>(planar, channels, count), rate, false, string.Empty, TimeSpan.Zero);
+        if (frame.IsInterleaved && FrameHas(count, channels, rate))
+            return;
+        frame = new AudioFrame(new ReadOnlyMemory2D<float>(interleaved, count, channels), rate, true, string.Empty, TimeSpan.Zero);
+    }
+
+    // Planar data has one row per channel.
+    private void ShowPlanar(int count, int channels, int rate)
+    {
+        if (!frame.IsInterleaved && FrameHas(count, channels, rate))
+            return;
+        frame = new AudioFrame(new ReadOnlyMemory2D<float>(planar, channels, count), rate, false, string.Empty, TimeSpan.Zero);
+    }
+
+    private bool FrameHas(int count, int channels, int rate)
+    {
+        return frame.SampleCount == count && frame.ChannelCount == channels && frame.SampleRate == rate;
     }
 
     private void Deinterleave(int count, int channels)
