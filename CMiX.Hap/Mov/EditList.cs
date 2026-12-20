@@ -17,16 +17,22 @@ internal sealed class EditList
 
     public IReadOnlyList<EditEntry> Entries => entries;
 
+    private const long EmptyEditMediaTime = -1;
+
     // True when the list has no edit, or one edit from media time 0 at rate 1: the track plays its media as it is.
+    // An empty first edit before that edit is allowed. The player ignores it, so the track does not start later.
     public bool PlaysMediaFromStart
     {
         get
         {
-            if (entries.Length == 0)
-                return true;
-            if (entries.Length > 1)
+            var edits = entries.AsSpan();
+            if (edits.Length > 0 && edits[0].MediaTime == EmptyEditMediaTime)
+                edits = edits[1..];
+            if (edits.Length == 0)
+                return entries.Length == 0;
+            if (edits.Length > 1)
                 return false;
-            return entries[0].MediaTime == 0 && entries[0].MediaRate == 1;
+            return edits[0].MediaTime == 0 && edits[0].MediaRate == 1;
         }
     }
 

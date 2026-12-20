@@ -101,6 +101,41 @@ public class MovReaderBuiltFileTests
         Assert.True(edits.PlaysMediaFromStart);
     }
 
+    [Theory]
+    [InlineData(0)]
+    [InlineData(1)]
+    public void Read_VideoEmptyEditThenEditFromMediaTime0_Plays(int version)
+    {
+        var builder = new MovBuilder
+        {
+            VideoEdits = [new EditEntry(507, -1, 1), new EditEntry(153600, 0, 1)],
+            EditListVersion = version,
+        };
+
+        var edits = MovReader.Read(builder.BuildStream()).Video.EditList;
+
+        Assert.Equal(-1, edits.Entries[0].MediaTime);
+        Assert.True(edits.PlaysMediaFromStart);
+    }
+
+    [Theory]
+    [InlineData(1024)]
+    [InlineData(-1)]
+    public void Read_VideoEmptyEditThenAnotherEdit_ThrowsMovFormatException(long mediaTime)
+    {
+        var builder = new MovBuilder { VideoEdits = [new EditEntry(507, -1, 1), new EditEntry(1000, mediaTime, 1)] };
+
+        Assert.Throws<MovFormatException>(() => MovReader.Read(builder.BuildStream()));
+    }
+
+    [Fact]
+    public void Read_VideoEmptyEditOnly_ThrowsMovFormatException()
+    {
+        var builder = new MovBuilder { VideoEdits = [new EditEntry(507, -1, 1)] };
+
+        Assert.Throws<MovFormatException>(() => MovReader.Read(builder.BuildStream()));
+    }
+
     [Fact]
     public void Read_AudioEditFromMediaTime1024_KeepsTheEditList()
     {
