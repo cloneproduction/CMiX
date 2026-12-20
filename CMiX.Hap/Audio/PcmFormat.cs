@@ -45,6 +45,12 @@ internal sealed record PcmFormat(
         return format is not null;
     }
 
+    // True for a codec tag of PCM audio, also when TryFrom gives false for its channels, bits or packing.
+    public static bool IsPcmTag(string codecTag)
+    {
+        return codecTag is "sowt" or "twos" or "raw " or "in24" or "in32" or "fl32" or "fl64" or "alaw" or "ulaw" or "lpcm";
+    }
+
     // The bytes of frameCount frames from firstFrame. The frames must be in one chunk.
     // The offset comes from the chunk and the frame size, never from stsz: older files write the sample size 1 there.
     public ByteRange RangeOfFrames(SampleTable samples, long firstFrame, int frameCount)

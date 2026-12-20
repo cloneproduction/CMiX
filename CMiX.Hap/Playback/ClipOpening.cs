@@ -118,7 +118,7 @@ internal static class ClipOpening
         if (track == null || track.SampleTable.SampleCount == 0)
             return string.Empty;
         if (!PcmFormat.TryFrom(track.Description, out format))
-            return $"The audio codec {track.Description.CodecTag} is not PCM. The clip plays without sound.";
+            return NoFormatMessage(track.Description.CodecTag);
         if (!format.HasPlayableSampleRate)
         {
             var rate = format.SampleRate;
@@ -131,6 +131,15 @@ internal static class ClipOpening
             return "The audio track does not play from the start of its media. The clip plays without sound.";
         }
         return string.Empty;
+    }
+
+    private static string NoFormatMessage(string codecTag)
+    {
+        if (PcmFormat.IsPcmTag(codecTag))
+        {
+            return $"The audio codec {codecTag} is PCM in a format that the player does not play: it plays 1 to {PcmFormat.MaxChannelCount} channels of packed samples. The clip plays without sound.";
+        }
+        return $"The audio codec {codecTag} is not PCM. The clip plays without sound.";
     }
 
     private static ClipAudio? AudioOf(ClipFile file, MovIndex index, PcmFormat? format, TimeProvider time)
