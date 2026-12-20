@@ -8,20 +8,17 @@ namespace CMiX.Hap.Playback;
 
 // Plays one clip: the one type that the node uses. Every member runs on the main thread.
 // Open starts the open task. Each Update takes the opened clip, moves the playhead, asks the reader thread for the
-// next frames and shows the decoded frame of the position. When that frame is not decoded yet, Frame shows the nearest
-// decoded frame before it in play order, or keeps the last one.
+// next frames and shows the frame that ShownFrame chooses.
 // Each Update also publishes the clock position to the audio renderer of the clip.
 public sealed class ClipPlayer : IDisposable
 {
     private readonly TimeProvider time;
+    private readonly ShownFrame shown;
     private Task<ClipOpeningResult>? opening;
     private ClipSession? session;
     private ClipState state;
     private PlayheadPosition position;
-    private ClipFrame? frame;
-    private long frameGeneration;
     private ReaderRequest? lastRequest;
-    private long framesLate;
     private float volume = 1;
 
     public ClipPlayer()
@@ -33,6 +30,7 @@ public sealed class ClipPlayer : IDisposable
     public ClipPlayer(TimeProvider time)
     {
         this.time = time;
+        shown = new ShownFrame();
         state = ClipState.Closed();
         position = NoPosition;
     }
@@ -43,16 +41,16 @@ public sealed class ClipPlayer : IDisposable
 
     // The frame to upload. Null when no clip is open, before the first decoded frame and after the end in
     // PlayOnceAndEject. A new reference means a new frame.
-    public ClipFrame? Frame => frame;
+    public ClipFrame? Frame => shown.Frame;
 
     public PlaybackStatistics Statistics
     {
         get
         {
             if (session == null)
-                return new PlaybackStatistics(0, 0, framesLate, 0);
+                return new PlaybackStatistics(0, 0, shown.LateCount, 0);
             var report = session.Loop.Report;
-            return new PlaybackStatistics(report.FramesDecoded, report.FramesFailed, framesLate, report.LastDecodeMilliseconds);
+            return new PlaybackStatistics(report.FramesDecoded, report.FramesFailed, shown.LateCount, report.LastDecodeMilliseconds);
         }
     }
 
@@ -105,7 +103,7 @@ public sealed class ClipPlayer : IDisposable
         if (session.TryTellFirstFailure(report, State, out var told))
             Publish(told);
         position = session.Playhead.Update(transport, time);
-        ShowFrame(session, transport, engineFramesPerSecond);
+        shown.Choose(session, position, transport, engineFramesPerSecond);
         RequestFrames(session, transport, time, engineFramesPerSecond);
         PublishAudio(session, transport);
     }
@@ -139,9 +137,8 @@ public sealed class ClipPlayer : IDisposable
 
     private void CloseSession()
     {
-        frame = null;
+        shown.Clear();
         lastRequest = null;
-        framesLate = 0;
         position = NoPosition;
         session?.Dispose();
         session = null;
@@ -181,54 +178,6 @@ public sealed class ClipPlayer : IDisposable
             return 0;
         var frames = (double)position.MediaTicks * open.Audio.Format.SampleRate / open.Playhead.Timescale;
         return frames + open.Audio.ShiftFrames;
-    }
-
-    // Shows the frame of the position, else the nearest decoded frame before it in play order, but never a frame
-    // before the shown frame. After a jump to a new generation, it shows the last decoded frame of an older generation
-    // when that generation is newer than the shown one, else it keeps the last frame.
-    // The window still holds the frames of the last request here, so the frames of the gaps are there.
-    private void ShowFrame(ClipSession open, Transport transport, double engineFramesPerSecond)
-    {
-        if (!position.HasFrame)
-        {
-            open.Window.ReleaseLease();
-            frame = null;
-            return;
-        }
-        var generation = open.Playhead.Anchor.Generation;
-        if (IsShown(position.Frame, generation))
-            return;
-        var step = ReadAheadRules.StepOf(transport.Speed, open.Info.FramesPerSecond, engineFramesPerSecond);
-        Span<long> candidates = stackalloc long[ReadAheadRules.BehindCountOf(step)];
-        var count = ReadAheadRules.FramesBehind(
-            position.Frame, position.AudioDirection, transport.PlayMode, open.Reader.FrameCount, candidates);
-        var newer = CandidatesAfterTheShownFrame(candidates[..count], generation);
-        if (!open.Window.TryLeaseFirst(newer, generation, out var decoded)
-            && !open.Window.TryLeaseNewestBefore(generation, out decoded))
-        {
-            framesLate++;
-            return;
-        }
-        if (decoded.Frame != position.Frame)
-            framesLate++;
-        frame = new ClipFrame(decoded.Frame, decoded.Layout, decoded.Bytes);
-        frameGeneration = decoded.Generation;
-    }
-
-    private bool IsShown(long index, long generation)
-    {
-        return frame != null && frame.Index == index && frameGeneration == generation;
-    }
-
-    // The candidates up to the shown frame, which is not included, so the picture never goes back in play order.
-    private ReadOnlySpan<long> CandidatesAfterTheShownFrame(ReadOnlySpan<long> candidates, long generation)
-    {
-        for (var index = 0; index < candidates.Length; index++)
-        {
-            if (IsShown(candidates[index], generation))
-                return candidates[..index];
-        }
-        return candidates;
     }
 
     private void Publish(ClipState next) => Volatile.Write(ref state, next);
