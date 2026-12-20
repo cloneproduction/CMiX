@@ -29,6 +29,26 @@ public class DriftCorrectionTests
     }
 
     [Theory]
+    [InlineData(100, 47900, 1, 200)]
+    [InlineData(47900, 100, 1, -200)]
+    [InlineData(47900, 100, -1, 200)]
+    [InlineData(30000, 29000, 1, 1000)]
+    public void ErrorOf_PositionsOnBothSidesOfTheWrap_GiveASmallError(
+        double clock, double position, int direction, double expected)
+    {
+        var error = DriftCorrection.ErrorOf(clock, position, 48000, direction);
+
+        Assert.Equal(expected, error, 9);
+        Assert.False(DriftCorrection.IsJump(error, Rate));
+    }
+
+    [Fact]
+    public void ErrorOf_NoCycle_GivesTheDifference()
+    {
+        Assert.Equal(-47800, DriftCorrection.ErrorOf(100, 47900, 0, 1), 9);
+    }
+
+    [Theory]
     [InlineData(4800, false)]
     [InlineData(4801, true)]
     [InlineData(-4801, true)]

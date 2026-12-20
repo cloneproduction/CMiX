@@ -7,6 +7,7 @@ namespace CMiX.Hap.Audio;
 // The main thread publishes the target. The audio thread reads the ring through the resampler, follows the clock with
 // the drift correction, and fades with the gain ramp. Read takes no lock, makes no allocation, reads no file and
 // throws no exception.
+// The position is on the cycle of the target: Loop and PingPong go on at an edge with no fade, Stop fades out there.
 internal sealed class AudioRenderer
 {
     private readonly SampleBlockCache cache;
@@ -16,6 +17,7 @@ internal sealed class AudioRenderer
     private readonly float[] clipFrame;
     private AudioTarget? target;
     private double position;
+    private AudioCycle playingCycle;
     private long playingGeneration;
     private int playingDirection;
     private double lastStep;
@@ -35,15 +37,17 @@ internal sealed class AudioRenderer
 
     public int ChannelCount => clipFrame.Length;
 
-    // The clip frame position of the next output frame. Only the audio thread and the tests read it.
+    // The cycle position of the next output frame. Only the audio thread and the tests read it.
     public double Position => position;
 
     public AudioTarget? Target => Volatile.Read(ref target);
 
     // Main thread: the clock position at this moment.
-    public void Publish(long generation, double clipPosition, double velocity, float volume, double offsetSeconds)
+    public void Publish(
+        AudioCycle cycle, long generation, double clipPosition, double velocity, float volume, double offsetSeconds)
     {
-        var next = new AudioTarget(generation, time.GetTimestamp(), clipPosition, velocity, volume, offsetSeconds);
+        var next = new AudioTarget(
+            cycle, generation, time.GetTimestamp(), clipPosition, velocity, volume, offsetSeconds);
         Volatile.Write(ref target, next);
     }
 
@@ -71,7 +75,7 @@ internal sealed class AudioRenderer
             return;
         }
         ramp.SetOutputRate(engineRate);
-        var step = current.Velocity / engineRate;
+        var step = current.Cycle.VelocityOf(current.Velocity) / engineRate;
         var clock = ClockAt(current);
         var move = step * Correction(current, clock, step);
         var volume = Math.Clamp(current.Volume, 0f, 1f);
@@ -79,7 +83,7 @@ internal sealed class AudioRenderer
         {
             if (ramp.IsSilent)
             {
-                Snap(current, clock + index * step, step);
+                Snap(current, current.Cycle.Wrap(clock + index * step), step);
                 move = step;
             }
             var hasFrame = TryInterpolate(position);
@@ -89,27 +93,31 @@ internal sealed class AudioRenderer
             var gain = ramp.Next();
             if (gain > 0 && hasFrame)
                 Write(output.Slice(index * engineChannels, engineChannels), gain);
-            position += MoveOf(step, move);
+            position = playingCycle.Wrap(position + MoveOf(step, move));
         }
         if (step != 0 && !jumpPending)
             lastStep = move;
     }
 
-    // The clock position at the time of this buffer, minus the audio offset, in clip frames.
+    // The cycle position of the clock at the time of this buffer, minus the audio offset.
     private double ClockAt(AudioTarget current)
     {
         var elapsed = (double)(time.GetTimestamp() - current.Timestamp) / time.TimestampFrequency;
-        return current.Position + current.Velocity * (elapsed - current.OffsetSeconds);
+        var start = current.Cycle.PositionOf(current.Position, current.Velocity);
+        var velocity = current.Cycle.VelocityOf(current.Velocity);
+        return current.Cycle.Wrap(start + velocity * (elapsed - current.OffsetSeconds));
     }
 
-    // The factor of the speed that pulls the audio to the clock. A jump, a new generation or a turn fades out first.
+    // The factor of the speed that pulls the audio to the clock. A jump, a new generation, a new cycle or a turn of
+    // the direction fades out first.
     private double Correction(AudioTarget current, double clock, double step)
     {
         if (ramp.IsSilent || step == 0)
             return 1;
         var direction = Math.Sign(step);
-        var error = (clock - position) * direction;
-        if (current.Generation != playingGeneration || direction != playingDirection || DriftCorrection.IsJump(error, SampleRate))
+        var error = DriftCorrection.ErrorOf(clock, position, current.Cycle.Length, direction);
+        if (current.Generation != playingGeneration || current.Cycle != playingCycle || direction != playingDirection
+            || DriftCorrection.IsJump(error, SampleRate))
         {
             jumpPending = true;
             return 1;
@@ -121,6 +129,7 @@ internal sealed class AudioRenderer
     private void Snap(AudioTarget current, double clockPosition, double step)
     {
         position = clockPosition;
+        playingCycle = current.Cycle;
         playingGeneration = current.Generation;
         playingDirection = Math.Sign(step);
         jumpPending = false;
@@ -133,9 +142,11 @@ internal sealed class AudioRenderer
         return !IsNearTheEdge(step);
     }
 
-    // The fade out ends at the edge of the clip in the play direction.
+    // With no cycle, the fade out ends at the edge of the clip in the play direction.
     private bool IsNearTheEdge(double step)
     {
+        if (playingCycle.HasCycle)
+            return false;
         var distance = Math.Abs(step) * ramp.FadeFrames;
         if (step > 0)
             return position + distance >= frameCount - 1;
@@ -154,7 +165,9 @@ internal sealed class AudioRenderer
 
     private bool TryInterpolate(double at)
     {
-        if (double.IsNaN(at) || at < 0 || at > frameCount - 1)
+        if (double.IsNaN(at))
+            return false;
+        if (!playingCycle.HasCycle && (at < 0 || at > frameCount - 1))
             return false;
         var frame = (long)Math.Floor(at);
         var fraction = (float)(at - frame);
@@ -165,10 +178,13 @@ internal sealed class AudioRenderer
         return true;
     }
 
-    // A frame outside the clip reads the first or the last frame.
+    // A frame of the cycle reads its clip frame. With no cycle, a frame outside the clip reads the first or the last
+    // frame. A clip frame past the audio of the file gives false.
     private bool TryFrame(long frame, out ReadOnlySpan<float> samples)
     {
         var inside = Math.Clamp(frame, 0, frameCount - 1);
+        if (playingCycle.HasCycle)
+            inside = playingCycle.ClipFrameOf(frame);
         return cache.TryGetFrame(inside, playingGeneration, out samples);
     }
 

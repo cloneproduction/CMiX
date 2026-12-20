@@ -6,8 +6,10 @@ namespace CMiX.Hap.Audio;
 // The clock position that the audio follows, published by the main thread at each update.
 // Position is in clip audio frames at the Timestamp of the TimeProvider. Velocity is in clip frames per second:
 // negative backward, 0 when paused, at Speed 0 or ended. Volume goes from 0 to 1.
-// The audio plays the clock position of OffsetSeconds before the time of its buffer.
+// The audio plays the clock position of OffsetSeconds before the time of its buffer. Cycle tells what the audio does
+// at the edges of the clip.
 internal sealed record AudioTarget(
+    AudioCycle Cycle,
     long Generation,
     long Timestamp,
     double Position,

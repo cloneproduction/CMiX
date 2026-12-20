@@ -167,7 +167,9 @@ public sealed class ClipPlayer : IDisposable
         var velocity = position.AudioDirection * transport.Speed * open.Audio.Format.SampleRate;
         var offsetSeconds = AudioOffsetMilliseconds / 1000;
         var generation = open.Playhead.Anchor.Generation;
-        open.Audio.Renderer.Publish(generation, AudioPositionOf(open), velocity, volume, offsetSeconds);
+        var cycle = AudioCycleRules.Of(
+            transport.PlayMode, open.Playhead.TotalTicks, open.Playhead.Timescale, open.Audio.Format.SampleRate);
+        open.Audio.Renderer.Publish(cycle, generation, AudioPositionOf(open), velocity, volume, offsetSeconds);
     }
 
     // The position of the playhead in clip audio frames. A clip with no audio gives 0.

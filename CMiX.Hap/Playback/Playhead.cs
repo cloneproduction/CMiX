@@ -30,6 +30,9 @@ internal sealed class Playhead
     // Media ticks per second of the video track.
     public long Timescale => timescale;
 
+    // The length of the clip in media ticks.
+    public long TotalTicks => times.TotalTicks;
+
     public PlayheadPosition Update(Transport transport, double time)
     {
         EndAtTheEnd(last.PlayMode, time);
@@ -60,8 +63,6 @@ internal sealed class Playhead
         }
         return count;
     }
-
-    private long TotalTicks => times.TotalTicks;
 
     private long TicksAt(double time) => ClockExtrapolation.TicksAt(anchor, time, timescale);
 

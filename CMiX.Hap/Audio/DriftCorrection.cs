@@ -13,6 +13,16 @@ internal static class DriftCorrection
     public const double CatchUpSeconds = 1;
     public const double JumpSeconds = 0.1;
 
+    // The error along the direction. On a cycle the error is the shortest way round it, so a wrap is no error.
+    // A cycle length of 0 means no cycle.
+    public static double ErrorOf(double clock, double position, double cycleLength, int direction)
+    {
+        var difference = clock - position;
+        if (cycleLength > 0)
+            difference -= cycleLength * Math.Round(difference / cycleLength);
+        return difference * direction;
+    }
+
     public static bool IsJump(double errorFrames, double sampleRate)
     {
         return Math.Abs(errorFrames) > JumpSeconds * sampleRate;

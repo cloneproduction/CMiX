@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2017-2026 CloneProduction Shanghai Company Limited and CMiX contributors
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
+using CMiX.Hap.Audio;
 using CMiX.Hap.Tests.Support;
 
 namespace CMiX.Hap.Tests.Audio;
@@ -16,7 +17,7 @@ public class AudioRendererChannelTests
     public void Read_MonoClipToStereo_CopiesTheChannelToBoth()
     {
         var audio = AudioFixture.Open("hap-mono", 0);
-        audio.Renderer.Publish(0, Start, audio.SampleRate, 1, 0);
+        audio.Renderer.Publish(AudioCycle.Stop,0, Start, audio.SampleRate, 1, 0);
 
         var output = audio.Read(2, Buffer, 48000, 2);
 
@@ -31,7 +32,7 @@ public class AudioRendererChannelTests
     public void Read_SixChannelClipToStereo_KeepsTheFirstTwoChannels()
     {
         var audio = AudioFixture.Open("hap-6ch", 0);
-        audio.Renderer.Publish(0, Start, audio.SampleRate, 1, 0);
+        audio.Renderer.Publish(AudioCycle.Stop,0, Start, audio.SampleRate, 1, 0);
 
         var output = audio.Read(2, Buffer, 48000, 2);
 
@@ -46,7 +47,7 @@ public class AudioRendererChannelTests
     public void Read_StereoClipToFourChannels_LeavesTheLastTwoSilent()
     {
         var audio = AudioFixture.Open("hap", 0);
-        audio.Renderer.Publish(0, Start, audio.SampleRate, 1, 0);
+        audio.Renderer.Publish(AudioCycle.Stop,0, Start, audio.SampleRate, 1, 0);
 
         var output = audio.Read(2, Buffer, 48000, 4);
 
@@ -62,7 +63,7 @@ public class AudioRendererChannelTests
     public void Read_HalfVolume_HalvesTheSamples()
     {
         var audio = AudioFixture.Open("hap", 0);
-        audio.Renderer.Publish(0, Start, audio.SampleRate, 0.5f, 0);
+        audio.Renderer.Publish(AudioCycle.Stop,0, Start, audio.SampleRate, 0.5f, 0);
 
         var output = audio.Read(2, Buffer, 48000, 2);
 
@@ -74,7 +75,7 @@ public class AudioRendererChannelTests
     public void Read_AudioOffset_PlaysTheClockPositionOfTheOffsetBefore()
     {
         var audio = AudioFixture.Open("hap", 0);
-        audio.Renderer.Publish(0, Start, audio.SampleRate, 1, 0.01);
+        audio.Renderer.Publish(AudioCycle.Stop,0, Start, audio.SampleRate, 1, 0.01);
 
         audio.Read(1, Buffer, 48000, 2);
 

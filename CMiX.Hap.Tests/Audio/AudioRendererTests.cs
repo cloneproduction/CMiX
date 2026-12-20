@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2017-2026 CloneProduction Shanghai Company Limited and CMiX contributors
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
+using CMiX.Hap.Audio;
 using CMiX.Hap.Tests.Support;
 
 namespace CMiX.Hap.Tests.Audio;
@@ -17,7 +18,7 @@ public class AudioRendererTests
     public void Read_Speed1AtTheFileRate_GivesTheDecodedSamplesBitForBit()
     {
         var audio = AudioFixture.Open("hap", 0);
-        audio.Renderer.Publish(0, Start, audio.SampleRate, 1, 0);
+        audio.Renderer.Publish(AudioCycle.Stop,0, Start, audio.SampleRate, 1, 0);
 
         var output = audio.Read(4, Buffer, 48000, Stereo);
 
@@ -29,7 +30,7 @@ public class AudioRendererTests
     public void Read_44100FileTo48000Engine_KeepsTheFrequencyAndTheLength()
     {
         var audio = AudioFixture.Open("hap-44100", 0);
-        audio.Renderer.Publish(0, Start, audio.SampleRate, 1, 0);
+        audio.Renderer.Publish(AudioCycle.Stop,0, Start, audio.SampleRate, 1, 0);
 
         var output = audio.Read(11, Buffer, 48000, Stereo);
 
@@ -43,7 +44,7 @@ public class AudioRendererTests
     public void Read_Speed2_DoublesTheFrequency()
     {
         var audio = AudioFixture.Open("hap", 0);
-        audio.Renderer.Publish(0, Start, 2 * audio.SampleRate, 1, 0);
+        audio.Renderer.Publish(AudioCycle.Stop,0, Start, 2 * audio.SampleRate, 1, 0);
 
         var output = audio.Read(11, Buffer, 48000, Stereo);
 
@@ -57,7 +58,7 @@ public class AudioRendererTests
     {
         var audio = AudioFixture.Open("hap", 0);
         const int from = 12000;
-        audio.Renderer.Publish(0, from, -audio.SampleRate, 1, 0);
+        audio.Renderer.Publish(AudioCycle.Stop,0, from, -audio.SampleRate, 1, 0);
 
         var output = audio.Read(4, Buffer, 48000, Stereo);
 
@@ -73,10 +74,10 @@ public class AudioRendererTests
     {
         var audio = AudioFixture.Open("hap", 0);
         audio.Fill(1);
-        audio.Renderer.Publish(0, Start, audio.SampleRate, 1, 0);
+        audio.Renderer.Publish(AudioCycle.Stop,0, Start, audio.SampleRate, 1, 0);
         var before = audio.Read(2, Buffer, 48000, Stereo);
 
-        audio.Renderer.Publish(1, 9000.3, audio.SampleRate, 1, 0);
+        audio.Renderer.Publish(AudioCycle.Stop,1, 9000.3, audio.SampleRate, 1, 0);
         var after = audio.Read(4, Buffer, 48000, Stereo);
 
         // A sine of 440 Hz at 0.125 moves at most 0.0072 per frame. A jump with no fade steps up to 0.25.
@@ -89,7 +90,7 @@ public class AudioRendererTests
     public void Read_BlockOfAnOldGeneration_IsDropped()
     {
         var audio = AudioFixture.Open("hap", 0);
-        audio.Renderer.Publish(1, Start, audio.SampleRate, 1, 0);
+        audio.Renderer.Publish(AudioCycle.Stop,1, Start, audio.SampleRate, 1, 0);
 
         var silent = audio.Read(2, Buffer, 48000, Stereo);
         audio.Fill(1);
@@ -103,7 +104,7 @@ public class AudioRendererTests
     public void Read_NoMotion_GivesSilence()
     {
         var audio = AudioFixture.Open("hap", 0);
-        audio.Renderer.Publish(0, Start, 0, 1, 0);
+        audio.Renderer.Publish(AudioCycle.Stop,0, Start, 0, 1, 0);
 
         var output = audio.Read(2, Buffer, 48000, Stereo);
 
@@ -114,10 +115,10 @@ public class AudioRendererTests
     public void Read_Pause_FadesOutAndStaysSilent()
     {
         var audio = AudioFixture.Open("hap", 0);
-        audio.Renderer.Publish(0, Start, audio.SampleRate, 1, 0);
+        audio.Renderer.Publish(AudioCycle.Stop,0, Start, audio.SampleRate, 1, 0);
         var playing = audio.Read(2, Buffer, 48000, Stereo);
 
-        audio.Renderer.Publish(0, Start + 2 * Buffer, 0, 1, 0);
+        audio.Renderer.Publish(AudioCycle.Stop,0, Start + 2 * Buffer, 0, 1, 0);
         var paused = audio.Read(2, Buffer, 48000, Stereo);
 
         Assert.True(LargestStep(playing.Concat(paused).ToArray()) < 0.02f);
@@ -139,7 +140,7 @@ public class AudioRendererTests
     public void Read_OutputTooShort_WritesSilenceAndThrowsNothing()
     {
         var audio = AudioFixture.Open("hap", 0);
-        audio.Renderer.Publish(0, Start, audio.SampleRate, 1, 0);
+        audio.Renderer.Publish(AudioCycle.Stop,0, Start, audio.SampleRate, 1, 0);
         var output = Enumerable.Repeat(1f, 10).ToArray();
 
         audio.Renderer.Read(output, Buffer, 48000, Stereo);
