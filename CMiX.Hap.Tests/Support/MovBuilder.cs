@@ -42,6 +42,9 @@ internal sealed class MovBuilder
     // 0 makes a file with no audio track.
     public int AudioFrameCount { get; init; }
 
+    // With AudioFrameCount 0, the file has an audio track with no sample.
+    public bool HasEmptyAudioTrack { get; init; }
+
     public int AudioFramesPerChunk { get; init; } = 1024;
 
     public EditEntry[]? AudioEdits { get; init; }
@@ -97,7 +100,7 @@ internal sealed class MovBuilder
         var children = new List<byte[]> { Body("mvhd", VersionAndFlags(0), U32(0), U32(0), U32(MovieTimescale), U32(0)) };
         if (HasVideo)
             children.Add(VideoTrak(mdatBodyStart));
-        if (AudioFrameCount > 0)
+        if (AudioFrameCount > 0 || HasEmptyAudioTrack)
             children.Add(AudioTrak(mdatBodyStart + VideoSampleSizes.Sum()));
         return Container("moov", Concat(children.ToArray()));
     }

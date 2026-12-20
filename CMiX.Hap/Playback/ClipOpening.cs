@@ -106,11 +106,12 @@ internal static class ClipOpening
     }
 
     // Gives the message for an audio track that does not play, and the PCM format of a track that plays.
+    // A track with no sample does not play and gives no message.
     // The clip plays its video when the audio does not play.
     private static string AudioMessage(MovTrack<AudioDescription>? track, out PcmFormat? format)
     {
         format = null;
-        if (track == null)
+        if (track == null || track.SampleTable.SampleCount == 0)
             return string.Empty;
         if (!PcmFormat.TryFrom(track.Description, out format))
             return $"The audio codec {track.Description.CodecTag} is not PCM. The clip plays without sound.";
