@@ -102,6 +102,53 @@ public class ReadAheadRulesTests
         Assert.Equal([0], Wanted(0, Forward, 1, PlayMode.PingPong, 1));
     }
 
+    [Fact]
+    public void FramesBehind_Forward_GivesTheFrameThenTheFramesBefore()
+    {
+        Assert.Equal([5, 4, 3, 2], Behind(5, Forward, PlayMode.PingPong, 10, 4));
+    }
+
+    [Fact]
+    public void FramesBehind_LoopAtTheStart_WrapsToTheEnd()
+    {
+        Assert.Equal([1, 0, 9, 8], Behind(1, Forward, PlayMode.Loop, 10, 4));
+    }
+
+    [Fact]
+    public void FramesBehind_LoopBackwardAtTheEnd_WrapsToTheStart()
+    {
+        Assert.Equal([8, 9, 0, 1], Behind(8, Backward, PlayMode.Loop, 10, 4));
+    }
+
+    [Theory]
+    [InlineData(PlayMode.PingPong)]
+    [InlineData(PlayMode.PlayOnceAndHold)]
+    public void FramesBehind_NotLoopAtTheStart_Stops(PlayMode mode)
+    {
+        Assert.Equal([1, 0], Behind(1, Forward, mode, 10, 4));
+    }
+
+    [Fact]
+    public void FramesBehind_NoMotion_GivesTheFrameOnly()
+    {
+        Assert.Equal([4], Behind(4, 0, PlayMode.Loop, 10, 4));
+    }
+
+    [Fact]
+    public void FramesBehind_LongerThanTheClip_GivesEachFrameOnce()
+    {
+        Assert.Equal([1, 0, 2], Behind(1, Forward, PlayMode.Loop, 3, 6));
+    }
+
+    [Theory]
+    [InlineData(1, 4)]
+    [InlineData(5, 12)]
+    [InlineData(1000, 256)]
+    public void BehindCountOf_Step_GivesTwoStepsAndTwoFramesUpToTheLimit(int step, int count)
+    {
+        Assert.Equal(count, ReadAheadRules.BehindCountOf(step));
+    }
+
     [Theory]
     [InlineData(1, 30, 60, 1)]
     [InlineData(1, 60, 60, 1)]
@@ -113,6 +160,13 @@ public class ReadAheadRulesTests
     public void StepOf_SpeedAndRates_GivesTheRoundedStepOfAtLeastOne(double speed, double clipRate, double engineRate, int step)
     {
         Assert.Equal(step, ReadAheadRules.StepOf(speed, clipRate, engineRate));
+    }
+
+    private static long[] Behind(long frame, int direction, PlayMode mode, long frameCount, int length)
+    {
+        var behind = new long[length];
+        var count = ReadAheadRules.FramesBehind(frame, direction, mode, frameCount, behind);
+        return behind[..count];
     }
 
     private static long[] Wanted(long frame, int direction, int step, PlayMode mode, long frameCount) =>

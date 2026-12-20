@@ -58,12 +58,27 @@ internal sealed class FrameWindow
         {
             if (!TryFind(frame, out decoded))
                 return false;
-            if (decoded != leased)
-            {
-                ReleaseLease();
-                leased = decoded;
-            }
+            Lease(decoded);
             return true;
+        }
+    }
+
+    // Leases the first of the frames that the window holds for the generation, as TryLease does.
+    // Gives false and keeps the last lease when the window holds none of them.
+    public bool TryLeaseFirst(ReadOnlySpan<long> candidates, long generation, [MaybeNullWhen(false)] out DecodedFrame decoded)
+    {
+        lock (gate)
+        {
+            foreach (var frame in candidates)
+            {
+                if (TryFind(frame, out decoded) && decoded.Generation == generation)
+                {
+                    Lease(decoded);
+                    return true;
+                }
+            }
+            decoded = null;
+            return false;
         }
     }
 
@@ -132,6 +147,14 @@ internal sealed class FrameWindow
         }
         decoded = null;
         return false;
+    }
+
+    private void Lease(DecodedFrame decoded)
+    {
+        if (decoded == leased)
+            return;
+        ReleaseLease();
+        leased = decoded;
     }
 
     // A leased frame leaves the window but keeps its buffer.

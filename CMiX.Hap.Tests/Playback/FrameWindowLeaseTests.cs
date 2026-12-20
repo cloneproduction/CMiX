@@ -57,6 +57,48 @@ public class FrameWindowLeaseTests
     }
 
     [Fact]
+    public void TryLeaseFirst_FirstCandidateNotHeld_LeasesTheNextHeldCandidate()
+    {
+        var pool = NewPool();
+        var window = new FrameWindow(pool);
+        AddFrames(window, pool, 2, 4);
+
+        Assert.True(window.TryLeaseFirst([5, 4, 3, 2], 0, out var leased));
+
+        Assert.Equal(4, leased.Frame);
+    }
+
+    [Fact]
+    public void TryLeaseFirst_FrameOfAnotherGeneration_GivesFalseAndKeepsTheLastLease()
+    {
+        var pool = NewPool();
+        var window = new FrameWindow(pool);
+        AddFrames(window, pool, 0, 1);
+        window.TryLease(0, out _);
+
+        Assert.False(window.TryLeaseFirst([1], 1, out _));
+
+        Assert.True(window.TryLease(0, out var stillLeased));
+        Assert.Equal(0, stillLeased.Frame);
+        Assert.Equal(2, pool.RentedCount);
+    }
+
+    [Fact]
+    public void TryLeaseFirst_NextFrame_ReturnsTheBufferOfTheDroppedLease()
+    {
+        var pool = NewPool();
+        var window = new FrameWindow(pool);
+        AddFrames(window, pool, 0, 1);
+        window.TryLease(0, out _);
+        window.Keep([1], 0);
+
+        Assert.True(window.TryLeaseFirst([2, 1], 0, out var next));
+
+        Assert.Equal(1, next.Frame);
+        Assert.Equal(1, pool.RentedCount);
+    }
+
+    [Fact]
     public void ReleaseLease_FrameStillHeld_KeepsItInTheWindow()
     {
         var pool = NewPool();
