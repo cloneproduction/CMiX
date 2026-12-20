@@ -97,7 +97,7 @@ public sealed class HapPlayerNode : IDisposable
         player.AudioOffsetMilliseconds = audioOffset;
         player.Update(transport, time, EngineFramesPerSecond());
         audioSource.Play(player.AudioRenderer);
-        UpdateTexture(player.State);
+        UpdateTexture(StateWithPass(player.State));
         var state = StateWithPass(player.State);
         LogMessage(state);
 
@@ -174,10 +174,12 @@ public sealed class HapPlayerNode : IDisposable
     }
 
     // At a new Path, the old texture stays until the first frame of the new clip is on the GPU.
+    // A failed shader pass is an error state: no frame goes to the GPU after it.
     private void UpdateTexture(ClipState state)
     {
         if (state.Status is ClipStatus.Closed or ClipStatus.Error)
         {
+            planes.ForgetFrame();
             texture = null;
             return;
         }

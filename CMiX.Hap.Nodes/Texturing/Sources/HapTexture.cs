@@ -48,6 +48,9 @@ internal sealed class HapTexture : IDisposable
         return true;
     }
 
+    // Forgets the last frame, so the textures hold no buffer of a closed clip. The textures stay for the next clip.
+    public void ForgetFrame() => uploaded = null;
+
     public void Dispose()
     {
         DisposePlanes();
