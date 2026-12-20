@@ -2,15 +2,18 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 using System;
+using System.Linq;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Metadata;
+using Avalonia.Controls.Presenters;
 using Avalonia.Controls.Primitives;
 using Avalonia.Data;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Media;
 using Avalonia.Threading;
+using Avalonia.VisualTree;
 using CMiX.UI.Modes;
 using CMiX.UI.Values;
 
@@ -22,6 +25,7 @@ public class NumericInput : TemplatedControl, IModeTemporary
 {
     private TextBox? _textBox;
     private TextEdit? _edit;
+    private bool _pressClearsSelection;
 
     public static readonly StyledProperty<double> ValueProperty =
         AvaloniaProperty.Register<NumericInput, double>(nameof(Value), 0.0, defaultBindingMode: BindingMode.TwoWay);
@@ -121,7 +125,8 @@ public class NumericInput : TemplatedControl, IModeTemporary
         if (_textBox is not null)
         {
             _textBox.KeyDown -= TextBox_KeyDown;
-            _textBox.DoubleTapped -= TextBox_DoubleTapped;
+            _textBox.RemoveHandler(PointerPressedEvent, TextBox_PointerPressing);
+            _textBox.RemoveHandler(PointerPressedEvent, TextBox_PointerPressed);
         }
 
         _textBox = e.NameScope.Find<TextBox>("PART_TextBox");
@@ -130,7 +135,8 @@ public class NumericInput : TemplatedControl, IModeTemporary
         {
             _edit = TextEdit.Of(_textBox);
             _textBox.KeyDown += TextBox_KeyDown;
-            _textBox.DoubleTapped += TextBox_DoubleTapped;
+            _textBox.AddHandler(PointerPressedEvent, TextBox_PointerPressing, RoutingStrategies.Tunnel);
+            _textBox.AddHandler(PointerPressedEvent, TextBox_PointerPressed, RoutingStrategies.Bubble, handledEventsToo: true);
         }
     }
 
@@ -142,10 +148,27 @@ public class NumericInput : TemplatedControl, IModeTemporary
             control.ExitEditMode();
     }
 
-    private void TextBox_DoubleTapped(object? sender, TappedEventArgs e)
+    // As in Blender, a press in a box with a selection places the cursor, also as the second press of a double click.
+    // The TextBox selects a word on a double click, so the cursor goes to the pointer after the TextBox.
+    private void TextBox_PointerPressing(object? sender, PointerPressedEventArgs e)
     {
-        _textBox?.SelectAll();
-        e.Handled = true;
+        _pressClearsSelection = e.ClickCount > 1 && _textBox is not null && _textBox.SelectionStart != _textBox.SelectionEnd;
+    }
+
+    private void TextBox_PointerPressed(object? sender, PointerPressedEventArgs e)
+    {
+        if (!_pressClearsSelection || _textBox is null)
+            return;
+
+        _pressClearsSelection = false;
+        var presenter = _textBox.GetVisualDescendants().OfType<TextPresenter>().FirstOrDefault();
+        if (presenter is null)
+            return;
+
+        presenter.MoveCaretToPoint(e.GetPosition(presenter));
+        var index = presenter.CaretIndex;
+        _textBox.SetCurrentValue(TextBox.SelectionStartProperty, index);
+        _textBox.SetCurrentValue(TextBox.SelectionEndProperty, index);
     }
 
     private void EnterEditMode()

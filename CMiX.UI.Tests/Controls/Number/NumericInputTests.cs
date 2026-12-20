@@ -5,6 +5,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Presenters;
 using Avalonia.Headless.XUnit;
+using Avalonia.Input;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using CMiX.UI.Controls.Number;
@@ -153,6 +154,57 @@ public class NumericInputTests
         Dispatcher.UIThread.RunJobs();
 
         Assert.Equal(TextStartX(plain), TextStartX(EditBox(input)));
+    }
+
+    // A click on the value of a DragValue opens the edit box with all the text selected.
+    private static (Window Window, TextBox Box) OpenEditWithAClick()
+    {
+        var drag = new DragValue { Width = 200, Height = 30, Value = 1 };
+        var window = TestWindow.ShowWithoutClips(drag, 300, 100);
+        PointerInput.Click(window, PointerInput.CenterOf(window, Parts.Find<Border>(drag, "borderValueDisplay")));
+        return (window, EditBox(Parts.Find<NumericInput>(drag, "numericInput")));
+    }
+
+    // A left press and a release on the text of the box, with the click count of the press.
+    private static void PressText(Window window, TextBox box, double x, int clickCount)
+    {
+        var presenter = box.GetVisualDescendants().OfType<TextPresenter>().First();
+        var at = presenter.TranslatePoint(new Point(x, presenter.Bounds.Height / 2), window)!.Value;
+        var pointer = PointerInput.NewPointer();
+        presenter.RaiseEvent(new PointerPressedEventArgs(presenter, pointer, window, at, 0,
+            new PointerPointProperties(RawInputModifiers.LeftMouseButton, PointerUpdateKind.LeftButtonPressed), KeyModifiers.None, clickCount));
+        presenter.RaiseEvent(new PointerReleasedEventArgs(presenter, pointer, window, at, 0,
+            new PointerPointProperties(RawInputModifiers.None, PointerUpdateKind.LeftButtonReleased), KeyModifiers.None, MouseButton.Left));
+        Dispatcher.UIThread.RunJobs();
+    }
+
+    private static double RightOfTheText(TextBox box) => box.GetVisualDescendants().OfType<TextPresenter>().First().Bounds.Width - 1;
+
+    [AvaloniaTheory]
+    [InlineData(1)]
+    [InlineData(2)]
+    public void SecondPress_AfterTheOpeningClick_PlacesTheCursor(int clickCount)
+    {
+        var (window, box) = OpenEditWithAClick();
+        Assert.Equal("1.000", box.SelectedText);
+
+        PressText(window, box, RightOfTheText(box), clickCount);
+
+        Assert.Equal(5, box.SelectionStart);
+        Assert.Equal(5, box.SelectionEnd);
+        Assert.Equal(5, box.CaretIndex);
+    }
+
+    [AvaloniaFact]
+    public void DoubleClick_WithNoSelection_SelectsAWord()
+    {
+        var (window, box) = OpenEditWithAClick();
+        PressText(window, box, 1, clickCount: 1);
+        Assert.Equal("", box.SelectedText);
+
+        PressText(window, box, 1, clickCount: 2);
+
+        Assert.Equal("1", box.SelectedText);
     }
 
     private static double TextStartX(TextBox box)
