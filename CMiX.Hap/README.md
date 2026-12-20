@@ -27,4 +27,4 @@ The rules:
 - A block is a block of the `PcmRing`: 1024 PCM frames. A texture block is the 4 x 4 pixels of a BC texture.
 - A chunk is a chunk of the MOV file in the folder `Mov`. A `HapChunk` is one part of a chunked HAP frame.
 
-License: see LICENSE, COPYING and THIRD-PARTY-NOTICES.md.
+License: see [LICENSE](../LICENSE), [COPYING](../COPYING) and [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
