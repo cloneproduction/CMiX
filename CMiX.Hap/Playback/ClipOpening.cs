@@ -13,10 +13,10 @@ namespace CMiX.Hap.Playback;
 // that cannot be read, and the clip plays its video.
 internal static class ClipOpening
 {
-    public static Task<ClipOpeningResult> Start(string path, int windowSize, TimeProvider time) =>
-        Task.Run(() => Open(path, windowSize, time));
+    public static Task<ClipOpeningResult> Start(string path, FrameBufferStore frameBuffers, TimeProvider time) =>
+        Task.Run(() => Open(path, frameBuffers, time));
 
-    public static ClipOpeningResult Open(string path, int windowSize, TimeProvider time)
+    public static ClipOpeningResult Open(string path, FrameBufferStore frameBuffers, TimeProvider time)
     {
         if (string.IsNullOrWhiteSpace(path))
             return ClipOpeningResult.Failed("The path of the clip is empty.");
@@ -27,7 +27,7 @@ internal static class ClipOpening
         try
         {
             file = ClipFile.OpenRead(path);
-            var result = Read(file, windowSize, time);
+            var result = Read(file, frameBuffers, time);
             session = result.Session;
             return result;
         }
@@ -58,7 +58,7 @@ internal static class ClipOpening
         }
     }
 
-    private static ClipOpeningResult Read(ClipFile file, int windowSize, TimeProvider time)
+    private static ClipOpeningResult Read(ClipFile file, FrameBufferStore frameBuffers, TimeProvider time)
     {
         var index = file.ReadIndex();
         var video = index.Video;
@@ -77,7 +77,7 @@ internal static class ClipOpening
         var layout = LayoutOf(file, video, type);
         var audioMessage = AudioMessage(index, out var audio);
         var info = InfoOf(video, type, audio);
-        var reader = ClipReader.Create(file, video.SampleTable, layout, windowSize);
+        var reader = ClipReader.Create(file, video.SampleTable, layout, ReadAheadRules.WindowSize, frameBuffers);
         var playhead = new Playhead(video.TimeTable, video.Timescale);
         var audioParts = AudioOf(file, index, audio, time);
         var loop = new ReaderLoop(reader, audioParts?.Reader);

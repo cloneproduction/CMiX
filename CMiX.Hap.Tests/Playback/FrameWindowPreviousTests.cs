@@ -107,7 +107,11 @@ public class FrameWindowPreviousTests
         Assert.Equal(0, pool.RentedCount);
     }
 
-    private static FramePool NewPool() => new(Layout.TotalByteCount, ReadAheadRules.WindowSize + 1, 16);
+    private static FramePool NewPool()
+    {
+        var capacity = ReadAheadRules.WindowSize + 1;
+        return new FramePool(Layout.TotalByteCount, capacity, 16, new FrameBufferStore(capacity));
+    }
 
     private static void AddFrames(FrameWindow window, FramePool pool, params long[] frames)
     {

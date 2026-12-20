@@ -14,6 +14,7 @@ public sealed class ClipPlayer : IDisposable
 {
     private readonly TimeProvider time;
     private readonly ShownFrame shown;
+    private readonly FrameBufferStore frameBuffers;
     private Task<ClipOpeningResult>? opening;
     private ClipSession? session;
     private ClipState state;
@@ -32,6 +33,7 @@ public sealed class ClipPlayer : IDisposable
     {
         this.time = time;
         shown = new ShownFrame();
+        frameBuffers = new FrameBufferStore(ReadAheadRules.WindowSize + 1);
         state = ClipState.Closed();
         position = NoPosition;
     }
@@ -73,7 +75,7 @@ public sealed class ClipPlayer : IDisposable
     private static PlayheadPosition NoPosition => new(PlayheadPosition.NoFrame, 0, 0, false);
 
     // Closes the clip that is open or opening, then opens the clip of the path on a pool task.
-    public void Open(string path) => Open(ClipOpening.Start(path, ReadAheadRules.WindowSize, time));
+    public void Open(string path) => Open(ClipOpening.Start(path, frameBuffers, time));
 
     // Closes the clip that is open or opening. An Update takes the clip of the open task when the task ends.
     internal void Open(Task<ClipOpeningResult> task)

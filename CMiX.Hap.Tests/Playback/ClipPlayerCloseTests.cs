@@ -60,7 +60,8 @@ public class ClipPlayerCloseTests
         var index = FixtureClip.ReadIndex("hap");
         var video = index.Video;
         var file = new ClipFile(stream);
-        var reader = ClipReader.Create(file, video.SampleTable, FixtureClip.LayoutOf(index), ReadAheadRules.WindowSize);
+        var store = new FrameBufferStore(ReadAheadRules.WindowSize + 1);
+        var reader = ClipReader.Create(file, video.SampleTable, FixtureClip.LayoutOf(index), ReadAheadRules.WindowSize, store);
         var info = new ClipInfo(
             video.TimeTable.SampleCount, 30, 1.0 / 3, video.Description.Width, video.Description.Height,
             FixtureClip.LayoutOf(index).Type, false, 0, 0);

@@ -4,7 +4,8 @@
 namespace CMiX.Hap.Playback;
 
 // The buffers of one clip: the decoded frames, all of one size, and one buffer for the bytes of a sample.
-// A buffer is made at its first use only. After that the pool gives the same buffers again.
+// A buffer is made at its first use only, or taken from the store of the player, which holds the buffers of the
+// closed clip. After that the pool gives the same buffers again.
 // The reader thread and the main thread share the pool and its frame window under the one lock Gate.
 internal sealed class FramePool
 {
@@ -13,11 +14,13 @@ internal sealed class FramePool
     private readonly int capacity;
     private readonly int sampleByteCount;
     private readonly Stack<byte[]> free;
+    private readonly FrameBufferStore store;
     private int frameCount;
     private byte[]? sampleBuffer;
 
-    public FramePool(int frameByteCount, int capacity, int sampleByteCount)
+    public FramePool(int frameByteCount, int capacity, int sampleByteCount, FrameBufferStore store)
     {
+        this.store = store;
         this.frameByteCount = frameByteCount;
         this.capacity = capacity;
         this.sampleByteCount = sampleByteCount;
@@ -25,8 +28,6 @@ internal sealed class FramePool
     }
 
     public object Gate => gate;
-
-    public int FrameByteCount => frameByteCount;
 
     public int Capacity => capacity;
 
@@ -65,9 +66,24 @@ internal sealed class FramePool
             if (frameCount == capacity)
                 throw new InvalidOperationException("The frame pool has no free buffer.");
             frameCount++;
+            if (store.TryTake(frameByteCount, out var kept))
+                return kept;
             AllocationCount++;
         }
         return new byte[frameByteCount];
+    }
+
+    // Gives the free buffers to the store, for the next clip. The clip is closed: it rents no buffer after this.
+    public void GiveBuffersToStore()
+    {
+        lock (gate)
+        {
+            while (free.Count > 0)
+            {
+                store.Give(free.Pop());
+                frameCount--;
+            }
+        }
     }
 
     public void Return(byte[] buffer)

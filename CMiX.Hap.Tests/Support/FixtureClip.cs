@@ -27,7 +27,7 @@ internal static class FixtureClip
     {
         var index = ReadIndex(name);
         var file = ClipFile.OpenRead(Fixtures.ClipPath(name));
-        return ClipReader.Create(file, index.Video.SampleTable, LayoutOf(index), windowSize);
+        return ClipReader.Create(file, index.Video.SampleTable, LayoutOf(index), windowSize, new FrameBufferStore(windowSize + 1));
     }
 
     // The reader of the first length bytes of the clip.
@@ -36,7 +36,7 @@ internal static class FixtureClip
         var index = ReadIndex(name);
         var bytes = File.ReadAllBytes(Fixtures.ClipPath(name));
         var file = new ClipFile(new MemoryStream(bytes, 0, (int)length));
-        return ClipReader.Create(file, index.Video.SampleTable, LayoutOf(index), windowSize);
+        return ClipReader.Create(file, index.Video.SampleTable, LayoutOf(index), windowSize, new FrameBufferStore(windowSize + 1));
     }
 
     public static byte[] DecodeDirectly(string name, long frame)

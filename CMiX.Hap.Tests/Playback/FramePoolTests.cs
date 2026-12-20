@@ -10,7 +10,7 @@ public class FramePoolTests
     [Fact]
     public void Rent_ReturnedBuffer_GivesTheSameBufferWithNoAllocation()
     {
-        var pool = new FramePool(32, 2, 8);
+        var pool = new FramePool(32, 2, 8, new FrameBufferStore(2));
         var first = pool.Rent();
         pool.Return(first);
 
@@ -23,7 +23,7 @@ public class FramePoolTests
     [Fact]
     public void Rent_NoFreeBufferAtCapacity_Throws()
     {
-        var pool = new FramePool(32, 2, 8);
+        var pool = new FramePool(32, 2, 8, new FrameBufferStore(2));
         pool.Rent();
         pool.Rent();
 
@@ -33,7 +33,7 @@ public class FramePoolTests
     [Fact]
     public void Return_BufferOfAnotherSize_Throws()
     {
-        var pool = new FramePool(32, 2, 8);
+        var pool = new FramePool(32, 2, 8, new FrameBufferStore(2));
         pool.Rent();
 
         Assert.Throws<ArgumentException>(() => pool.Return(new byte[16]));
@@ -42,7 +42,7 @@ public class FramePoolTests
     [Fact]
     public void SampleBuffer_ReadTwice_AllocatesOnce()
     {
-        var pool = new FramePool(32, 2, 8);
+        var pool = new FramePool(32, 2, 8, new FrameBufferStore(2));
 
         Assert.Same(pool.SampleBuffer, pool.SampleBuffer);
         Assert.Equal(8, pool.SampleBuffer.Length);

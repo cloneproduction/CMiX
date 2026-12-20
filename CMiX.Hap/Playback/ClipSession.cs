@@ -6,7 +6,9 @@ using System.Diagnostics.CodeAnalysis;
 namespace CMiX.Hap.Playback;
 
 // One open clip and the parts that it owns: the file, the reader with its window and pool, the reader thread,
-// the playhead and the audio parts. Audio is null for a clip with no audio that plays. Dispose stops and joins the reader thread, gives the frame buffers back, then closes the file.
+// the playhead and the audio parts. Audio is null for a clip with no audio that plays.
+// Dispose stops and joins the reader thread, gives the frame buffers back to the pool and to the store of the player,
+// then closes the file.
 internal sealed class ClipSession : IDisposable
 {
     private readonly ClipFile file;
@@ -55,6 +57,7 @@ internal sealed class ClipSession : IDisposable
         Loop.Dispose();
         Window.Clear();
         Window.ReleaseLease();
+        Reader.Pool.GiveBuffersToStore();
         file.Dispose();
     }
 }
