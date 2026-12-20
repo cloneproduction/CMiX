@@ -216,12 +216,12 @@ internal sealed class AudioRenderer
     private bool TryFrame(long frame, out ReadOnlySpan<float> samples)
     {
         if (!playingCycle.HasCycle)
-            return cache.TryGetFrame(Math.Clamp(frame, 0, frameCount - 1), playingGeneration, out samples);
+            return cache.TryGetFrame(Math.Clamp(frame, 0, frameCount - 1), out samples);
         var inside = playingCycle.ClipFrameOf(frame);
         if (inside < frameCount)
-            return cache.TryGetFrame(inside, playingGeneration, out samples);
+            return cache.TryGetFrame(inside, out samples);
         if (frameCount > 0 && playingCycle.ClipFrames - frameCount <= shortGapFrames)
-            return cache.TryGetFrame(frameCount - 1, playingGeneration, out samples);
+            return cache.TryGetFrame(frameCount - 1, out samples);
         samples = silentFrame;
         return true;
     }

@@ -17,8 +17,8 @@ public class RendererSwitchTests
     [Fact]
     public void Next_NewClipWhileTheOldOnePlays_FadesTheOldOneOutBeforeTheSwitch()
     {
-        var old = SineAudio.Open(0);
-        var next = SineAudio.Open(0);
+        var old = SineAudio.Open();
+        var next = SineAudio.Open();
         var renderers = new RendererSwitch();
         renderers.Play(old.Renderer);
         PlayThrough(renderers, old, 3);
@@ -34,7 +34,7 @@ public class RendererSwitchTests
     [Fact]
     public void Next_CloseWhileTheClipPlays_FadesOutThenGivesSilence()
     {
-        var old = SineAudio.Open(0);
+        var old = SineAudio.Open();
         var renderers = new RendererSwitch();
         renderers.Play(old.Renderer);
         PlayThrough(renderers, old, 3);
@@ -50,8 +50,8 @@ public class RendererSwitchTests
     [Fact]
     public void Next_OldClipSilent_SwitchesAtOnce()
     {
-        var old = SineAudio.Open(0);
-        var next = SineAudio.Open(0);
+        var old = SineAudio.Open();
+        var next = SineAudio.Open();
         var renderers = new RendererSwitch();
         renderers.Play(old.Renderer);
 

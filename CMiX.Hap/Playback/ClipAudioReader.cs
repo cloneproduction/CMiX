@@ -57,9 +57,9 @@ internal sealed class ClipAudioReader
         failed.Keep(wantedBlocks, generation);
         foreach (var block in wantedBlocks)
         {
-            if (ring.Holds(block, generation) || failed.Contains(block))
+            if (ring.Holds(block) || failed.Contains(block))
                 continue;
-            Read(block, generation, wantedBlocks);
+            Read(block, wantedBlocks);
             return true;
         }
         return false;
@@ -90,7 +90,7 @@ internal sealed class ClipAudioReader
     }
 
     // The frames of a block can lie in several chunks: each run inside one chunk is one read.
-    private void Read(long block, long generation, ReadOnlySpan<long> keep)
+    private void Read(long block, ReadOnlySpan<long> keep)
     {
         var first = block * ring.BlockFrames;
         var count = (int)Math.Min(ring.BlockFrames, FrameCount - first);
@@ -108,7 +108,7 @@ internal sealed class ClipAudioReader
             PcmDecoder.Decode(format, bytes.AsSpan(0, (int)range.Length), decoded.AsSpan(done * format.ChannelCount));
             done += run;
         }
-        ring.Write(block, generation, decoded, count, keep);
+        ring.Write(block, decoded, count, keep);
     }
 
     private void Fail(long block, long first, int count)

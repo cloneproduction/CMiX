@@ -39,7 +39,7 @@ public class AudioRendererCycleTests
     [Fact]
     public void Read_PingPongTurn_ReflectsWithNoGapAndNoFade()
     {
-        var audio = SineAudio.Open(0);
+        var audio = SineAudio.Open();
         const int start = ClipFrames - 2400;
 
         var output = audio.Read(10, seconds => PublishPingPong(audio, start + seconds * Rate, 0));
@@ -57,7 +57,7 @@ public class AudioRendererCycleTests
     [Fact]
     public void Read_PingPongTurnWithTheSkippedVideoFrame_KeepsTheGainAndCorrectsTheDrift()
     {
-        var audio = SineAudio.Open(0);
+        var audio = SineAudio.Open();
         const int start = ClipFrames - 2400;
 
         var output = audio.Read(20, seconds => PublishPingPong(audio, start + seconds * Rate, VideoFrame));
@@ -70,7 +70,7 @@ public class AudioRendererCycleTests
     [Fact]
     public void Read_StopAtTheEnd_FadesOutAndStaysSilent()
     {
-        var audio = SineAudio.Open(0);
+        var audio = SineAudio.Open();
         const int start = ClipFrames - 2400;
         var cycle = new AudioCycle(AudioEdge.Stop, ClipFrames);
 
@@ -94,9 +94,8 @@ public class AudioRendererCycleTests
     [Fact]
     public void Read_SeekInLoop_FadesOutAndIn()
     {
-        var audio = SineAudio.Open(0);
+        var audio = SineAudio.Open();
         audio.Read(3, seconds => audio.Renderer.Publish(Loop, 0, 1000 + seconds * Rate, Rate, 1, 0));
-        audio.Fill(1);
 
         var seek = audio.Read(4, seconds => audio.Renderer.Publish(Loop, 1, 30000.3 + seconds * Rate, Rate, 1, 0));
 
@@ -106,14 +105,14 @@ public class AudioRendererCycleTests
     }
 
     // The fade out of the seek starts 100 frames before the edge of ring block 5 and goes into that block.
-    // The reader wrote every block of the new generation before the fade, so the ring lost the old blocks.
+    // The reader wrote the blocks of the new place before the fade, so the ring lost the old blocks.
     [Fact]
     public void Read_SeekBeforeABlockEdgeAfterTheRingLostTheOldBlocks_FadesOutWithNoStep()
     {
-        var audio = SineAudio.Open(0);
+        var audio = SineAudio.Open();
         const int start = 5 * 1024 - 2 * Buffer - 100;
         audio.Read(2, seconds => audio.Renderer.Publish(Loop, 0, start + seconds * Rate, Rate, 1, 0));
-        audio.Fill(1);
+        audio.ReplaceEveryBlock();
 
         var seek = audio.Read(1, seconds => audio.Renderer.Publish(Loop, 1, 30000.3 + seconds * Rate, Rate, 1, 0));
 
@@ -122,7 +121,7 @@ public class AudioRendererCycleTests
 
     private static void AssertLoopPlays(int start, double velocity)
     {
-        var audio = SineAudio.Open(0);
+        var audio = SineAudio.Open();
         var speed = (int)(velocity / Rate);
 
         var output = audio.Read(10, seconds => audio.Renderer.Publish(Loop, 0, Loop.Wrap(start + seconds * velocity), velocity, 1, 0));

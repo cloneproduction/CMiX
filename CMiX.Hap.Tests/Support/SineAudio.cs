@@ -44,17 +44,17 @@ internal sealed class SineAudio
         }
     }
 
-    public static SineAudio Open(long generation)
+    public static SineAudio Open()
     {
         var ring = SampleRing.ForOneSecond(1, Rate);
         var time = new ManualTimeProvider(Rate);
         var audio = new SineAudio(ring, time, new AudioRenderer(ring, Rate, FrameCount, time));
-        audio.Fill(generation);
+        audio.Fill();
         return audio;
     }
 
-    // Writes every block of the clip into the ring, stamped with the generation.
-    public void Fill(long generation)
+    // Writes every block of the clip into the ring.
+    private void Fill()
     {
         var samples = new float[FrameCount];
         for (var frame = 0; frame < FrameCount; frame++)
@@ -63,7 +63,20 @@ internal sealed class SineAudio
         {
             var first = block * ring.BlockFrames;
             var count = Math.Min(ring.BlockFrames, FrameCount - first);
-            Assert.True(ring.Write(block, generation, samples.AsSpan(first, count), count, []));
+            Assert.True(ring.Write(block, samples.AsSpan(first, count), count, []));
+        }
+    }
+
+    // Writes a block of silence that is not of the clip into every slot of the ring, as the reader does after a seek
+    // to a far place.
+    public void ReplaceEveryBlock()
+    {
+        var silence = new float[ring.BlockSampleCount];
+        var written = new long[ring.BlockCount];
+        for (var slot = 0; slot < ring.BlockCount; slot++)
+        {
+            written[slot] = FrameCount + slot;
+            Assert.True(ring.Write(written[slot], silence, ring.BlockFrames, written.AsSpan(0, slot + 1)));
         }
     }
 

@@ -24,7 +24,7 @@ public class ClipAudioReaderTests
         var copy = new float[reader.Ring.BlockSampleCount];
         for (long block = 0; block < 16; block++)
         {
-            Assert.True(reader.Ring.TryCopy(block, 0, copy, out var count), $"Block {block}");
+            Assert.True(reader.Ring.TryCopy(block, copy, out var count), $"Block {block}");
             var first = (int)block * reader.Ring.BlockFrames * 2;
             Assert.Equal(pcm.Samples.AsSpan(first, count * 2).ToArray(), copy[..(count * 2)]);
         }
@@ -38,19 +38,19 @@ public class ClipAudioReaderTests
 
         Fill(reader, 15900, 1, PlayMode.Loop, 0);
 
-        Assert.True(reader.Ring.Holds(15, 0));
-        Assert.True(reader.Ring.Holds(0, 0));
+        Assert.True(reader.Ring.Holds(15));
+        Assert.True(reader.Ring.Holds(0));
     }
 
     [Fact]
-    public void Step_NewGeneration_ReadsTheBlocksAgain()
+    public void Step_NewGenerationAtTheSamePlace_ReadsNoBlockAgain()
     {
         var reader = Open(ClipFile.OpenRead(Fixtures.ClipPath(Name)));
         Fill(reader, 0, 1, PlayMode.Loop, 0);
 
-        Assert.True(reader.Step(0, 1, PlayMode.Loop, 1));
+        Assert.False(reader.Step(0, 1, PlayMode.Loop, 1));
 
-        Assert.True(reader.Ring.Holds(0, 1));
+        Assert.True(reader.Ring.Holds(0));
     }
 
     [Fact]
@@ -63,8 +63,8 @@ public class ClipAudioReaderTests
 
         Fill(reader, 0, 1, PlayMode.PlayOnceAndHold, 0);
 
-        Assert.True(reader.Ring.Holds(3, 0));
-        Assert.False(reader.Ring.Holds(4, 0));
+        Assert.True(reader.Ring.Holds(3));
+        Assert.False(reader.Ring.Holds(4));
         Assert.True(reader.FailureCount > 0);
         Assert.Equal(new AudioFailure(15 * 1024, 16000 - 15 * 1024), reader.LastFailure);
         Assert.False(reader.Step(0, 1, PlayMode.PlayOnceAndHold, 0));

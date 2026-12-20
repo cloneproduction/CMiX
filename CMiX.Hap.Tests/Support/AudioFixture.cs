@@ -27,19 +27,19 @@ internal sealed class AudioFixture
 
     public double SampleRate => Pcm.Format.SampleRate;
 
-    public static AudioFixture Open(string name, long generation)
+    public static AudioFixture Open(string name)
     {
         var frameCount = (int)FixtureClip.ReadIndex(name).Audio!.SampleTable.SampleCount;
         var pcm = PcmFixture.Read(name, frameCount);
         var ring = SampleRing.ForOneSecond(pcm.Format.ChannelCount, pcm.Format.SampleRate);
         var time = new ManualTimeProvider((long)pcm.Format.SampleRate);
         var fixture = new AudioFixture(pcm, ring, time, new AudioRenderer(ring, pcm.Format.SampleRate, frameCount, time));
-        fixture.Fill(generation);
+        fixture.Fill();
         return fixture;
     }
 
-    // Writes every block of the clip into the ring, stamped with the generation.
-    public void Fill(long generation)
+    // Writes every block of the clip into the ring.
+    private void Fill()
     {
         var channels = Pcm.Format.ChannelCount;
         var blocks = (Pcm.FrameCount + Ring.BlockFrames - 1) / Ring.BlockFrames;
@@ -48,7 +48,7 @@ internal sealed class AudioFixture
             var first = block * Ring.BlockFrames;
             var count = Math.Min(Ring.BlockFrames, Pcm.FrameCount - first);
             var frames = Pcm.Samples.AsSpan(first * channels, count * channels);
-            Assert.True(Ring.Write(block, generation, frames, count, []));
+            Assert.True(Ring.Write(block, frames, count, []));
         }
     }
 

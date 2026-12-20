@@ -18,7 +18,7 @@ public class AudioRendererJitterTests
     [Fact]
     public void Read_BuffersAskedInPairs_KeepsTheSpeedSteady()
     {
-        var audio = SineAudio.Open(0);
+        var audio = SineAudio.Open();
         var cycle = new AudioCycle(AudioEdge.Loop, SineAudio.FrameCount);
         var output = new float[Buffer];
         var slowest = double.MaxValue;

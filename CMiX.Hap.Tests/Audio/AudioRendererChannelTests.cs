@@ -16,7 +16,7 @@ public class AudioRendererChannelTests
     [Fact]
     public void Read_MonoClipToStereo_CopiesTheChannelToBoth()
     {
-        var audio = AudioFixture.Open("hap-mono", 0);
+        var audio = AudioFixture.Open("hap-mono");
         audio.Renderer.Publish(AudioCycle.Stop,0, Start, audio.SampleRate, 1, 0);
 
         var output = audio.Read(2, Buffer, 48000, 2);
@@ -31,7 +31,7 @@ public class AudioRendererChannelTests
     [Fact]
     public void Read_SixChannelClipToStereo_KeepsTheFirstTwoChannels()
     {
-        var audio = AudioFixture.Open("hap-6ch", 0);
+        var audio = AudioFixture.Open("hap-6ch");
         audio.Renderer.Publish(AudioCycle.Stop,0, Start, audio.SampleRate, 1, 0);
 
         var output = audio.Read(2, Buffer, 48000, 2);
@@ -46,7 +46,7 @@ public class AudioRendererChannelTests
     [Fact]
     public void Read_StereoClipToFourChannels_LeavesTheLastTwoSilent()
     {
-        var audio = AudioFixture.Open("hap", 0);
+        var audio = AudioFixture.Open("hap");
         audio.Renderer.Publish(AudioCycle.Stop,0, Start, audio.SampleRate, 1, 0);
 
         var output = audio.Read(2, Buffer, 48000, 4);
@@ -62,7 +62,7 @@ public class AudioRendererChannelTests
     [Fact]
     public void Read_HalfVolume_HalvesTheSamples()
     {
-        var audio = AudioFixture.Open("hap", 0);
+        var audio = AudioFixture.Open("hap");
         audio.Renderer.Publish(AudioCycle.Stop,0, Start, audio.SampleRate, 0.5f, 0);
 
         var output = audio.Read(2, Buffer, 48000, 2);
@@ -74,7 +74,7 @@ public class AudioRendererChannelTests
     [Fact]
     public void Read_AudioOffset_PlaysTheClockPositionOfTheOffsetBefore()
     {
-        var audio = AudioFixture.Open("hap", 0);
+        var audio = AudioFixture.Open("hap");
         audio.Renderer.Publish(AudioCycle.Stop,0, Start, audio.SampleRate, 1, 0.01);
 
         audio.Read(1, Buffer, 48000, 2);

@@ -68,7 +68,7 @@ public class AudioRendererShortAudioTests
         for (var block = 0; block * ring.BlockFrames < audioFrames; block++)
         {
             var count = Math.Min(ring.BlockFrames, audioFrames - block * ring.BlockFrames);
-            Assert.True(ring.Write(block, 0, samples, count, []));
+            Assert.True(ring.Write(block, samples, count, []));
         }
     }
 }

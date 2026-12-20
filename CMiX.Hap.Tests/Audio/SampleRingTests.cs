@@ -14,48 +14,48 @@ public class SampleRingTests
     public void TryCopy_WrittenBlock_GivesItsFrames()
     {
         var ring = new SampleRing(Channels, BlockFrames, 3);
-        ring.Write(5, 0, [1, 2, 3, 4, 5, 6], 3, []);
+        ring.Write(5, [1, 2, 3, 4, 5, 6], 3, []);
         var copy = new float[ring.BlockSampleCount];
 
-        Assert.True(ring.TryCopy(5, 0, copy, out var count));
+        Assert.True(ring.TryCopy(5, copy, out var count));
 
         Assert.Equal(3, count);
         Assert.Equal([1f, 2, 3, 4, 5, 6], copy[..6]);
     }
 
     [Fact]
-    public void TryCopy_BlockOfAnotherGeneration_GivesFalse()
+    public void TryCopy_BlockThatTheRingDoesNotHold_GivesFalse()
     {
         var ring = new SampleRing(Channels, BlockFrames, 3);
-        ring.Write(5, 0, new float[8], 4, []);
+        ring.Write(5, new float[8], 4, []);
 
-        Assert.False(ring.TryCopy(5, 1, new float[ring.BlockSampleCount], out _));
-        Assert.False(ring.Holds(5, 1));
-        Assert.True(ring.Holds(5, 0));
+        Assert.False(ring.TryCopy(6, new float[ring.BlockSampleCount], out _));
+        Assert.False(ring.Holds(6));
+        Assert.True(ring.Holds(5));
     }
 
     [Fact]
-    public void Write_FullRing_ReplacesABlockOfAnotherGenerationFirst()
+    public void Write_FullRing_ReplacesABlockThatIsNotKept()
     {
         var ring = new SampleRing(Channels, BlockFrames, 2);
-        ring.Write(1, 0, new float[8], 4, []);
-        ring.Write(2, 1, new float[8], 4, []);
+        ring.Write(1, new float[8], 4, []);
+        ring.Write(2, new float[8], 4, []);
 
-        ring.Write(3, 1, new float[8], 4, [2, 3]);
+        ring.Write(3, new float[8], 4, [2, 3]);
 
-        Assert.False(ring.Holds(1, 0));
-        Assert.True(ring.Holds(2, 1));
-        Assert.True(ring.Holds(3, 1));
+        Assert.False(ring.Holds(1));
+        Assert.True(ring.Holds(2));
+        Assert.True(ring.Holds(3));
     }
 
     [Fact]
     public void Write_EveryBlockKept_GivesFalse()
     {
         var ring = new SampleRing(Channels, BlockFrames, 2);
-        ring.Write(1, 0, new float[8], 4, []);
-        ring.Write(2, 0, new float[8], 4, []);
+        ring.Write(1, new float[8], 4, []);
+        ring.Write(2, new float[8], 4, []);
 
-        Assert.False(ring.Write(3, 0, new float[8], 4, [1, 2]));
+        Assert.False(ring.Write(3, new float[8], 4, [1, 2]));
     }
 
     // One short run: the producer writes blocks that hold their own index, the consumer checks every copy it keeps.
@@ -73,7 +73,7 @@ public class SampleRingTests
             {
                 var block = write % 16;
                 Array.Fill(frames, block);
-                ring.Write(block, 0, frames, 256, [block]);
+                ring.Write(block, frames, 256, [block]);
             }
             done.Set();
         });
@@ -83,7 +83,7 @@ public class SampleRingTests
         while (!done.IsSet)
         {
             block = (block + 1) % 16;
-            if (!ring.TryCopy(block, 0, copy, out var count))
+            if (!ring.TryCopy(block, copy, out var count))
                 continue;
             copies++;
             if (count != 256 || copy.Any(sample => sample != block))

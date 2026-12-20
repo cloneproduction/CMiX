@@ -17,7 +17,7 @@ public class AudioRendererTests
     [Fact]
     public void Read_Speed1AtTheFileRate_GivesTheDecodedSamplesBitForBit()
     {
-        var audio = AudioFixture.Open("hap", 0);
+        var audio = AudioFixture.Open("hap");
         audio.Renderer.Publish(AudioCycle.Stop,0, Start, audio.SampleRate, 1, 0);
 
         var output = audio.Read(4, Buffer, 48000, Stereo);
@@ -29,7 +29,7 @@ public class AudioRendererTests
     [Fact]
     public void Read_44100FileTo48000Engine_KeepsTheFrequencyAndTheLength()
     {
-        var audio = AudioFixture.Open("hap-44100", 0);
+        var audio = AudioFixture.Open("hap-44100");
         audio.Renderer.Publish(AudioCycle.Stop,0, Start, audio.SampleRate, 1, 0);
 
         var output = audio.Read(11, Buffer, 48000, Stereo);
@@ -43,7 +43,7 @@ public class AudioRendererTests
     [Fact]
     public void Read_Speed2_DoublesTheFrequency()
     {
-        var audio = AudioFixture.Open("hap", 0);
+        var audio = AudioFixture.Open("hap");
         audio.Renderer.Publish(AudioCycle.Stop,0, Start, 2 * audio.SampleRate, 1, 0);
 
         var output = audio.Read(11, Buffer, 48000, Stereo);
@@ -56,7 +56,7 @@ public class AudioRendererTests
     [Fact]
     public void Read_Backward_PlaysTheSamplesInReverse()
     {
-        var audio = AudioFixture.Open("hap", 0);
+        var audio = AudioFixture.Open("hap");
         const int from = 12000;
         audio.Renderer.Publish(AudioCycle.Stop,0, from, -audio.SampleRate, 1, 0);
 
@@ -72,8 +72,7 @@ public class AudioRendererTests
     [Fact]
     public void Read_Jump_FadesWithNoLargeStep()
     {
-        var audio = AudioFixture.Open("hap", 0);
-        audio.Fill(1);
+        var audio = AudioFixture.Open("hap");
         audio.Renderer.Publish(AudioCycle.Stop,0, Start, audio.SampleRate, 1, 0);
         var before = audio.Read(2, Buffer, 48000, Stereo);
 
@@ -87,23 +86,9 @@ public class AudioRendererTests
     }
 
     [Fact]
-    public void Read_BlockOfAnOldGeneration_IsDropped()
-    {
-        var audio = AudioFixture.Open("hap", 0);
-        audio.Renderer.Publish(AudioCycle.Stop,1, Start, audio.SampleRate, 1, 0);
-
-        var silent = audio.Read(2, Buffer, 48000, Stereo);
-        audio.Fill(1);
-        var playing = audio.Read(2, Buffer, 48000, Stereo);
-
-        Assert.All(silent, sample => Assert.Equal(0f, sample));
-        Assert.Contains(playing, sample => Math.Abs(sample) > 0.05f);
-    }
-
-    [Fact]
     public void Read_NoMotion_GivesSilence()
     {
-        var audio = AudioFixture.Open("hap", 0);
+        var audio = AudioFixture.Open("hap");
         audio.Renderer.Publish(AudioCycle.Stop,0, Start, 0, 1, 0);
 
         var output = audio.Read(2, Buffer, 48000, Stereo);
@@ -114,7 +99,7 @@ public class AudioRendererTests
     [Fact]
     public void Read_Pause_FadesOutAndStaysSilent()
     {
-        var audio = AudioFixture.Open("hap", 0);
+        var audio = AudioFixture.Open("hap");
         audio.Renderer.Publish(AudioCycle.Stop,0, Start, audio.SampleRate, 1, 0);
         var playing = audio.Read(2, Buffer, 48000, Stereo);
 
@@ -128,7 +113,7 @@ public class AudioRendererTests
     [Fact]
     public void Read_NoTarget_GivesSilence()
     {
-        var audio = AudioFixture.Open("hap", 0);
+        var audio = AudioFixture.Open("hap");
         var output = Enumerable.Repeat(1f, Buffer * Stereo).ToArray();
 
         audio.Renderer.Read(output, Buffer, 48000, Stereo);
@@ -139,7 +124,7 @@ public class AudioRendererTests
     [Fact]
     public void Read_OutputTooShort_WritesSilenceAndThrowsNothing()
     {
-        var audio = AudioFixture.Open("hap", 0);
+        var audio = AudioFixture.Open("hap");
         audio.Renderer.Publish(AudioCycle.Stop,0, Start, audio.SampleRate, 1, 0);
         var output = Enumerable.Repeat(1f, 10).ToArray();
 
