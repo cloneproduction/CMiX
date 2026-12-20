@@ -15,6 +15,10 @@ public class PublicTypesTests
         "HapFrameLayout",
         "HapTextureFormat",
         "HapType",
+        "PlayDirection",
+        "PlayheadPosition",
+        "PlayMode",
+        "Transport",
     ];
 
     [Fact]
