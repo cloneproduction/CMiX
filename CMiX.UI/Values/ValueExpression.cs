@@ -93,7 +93,7 @@ internal static class ValueExpression
         return true;
     }
 
-    // True when a node of the parsed expression is a logic function or a text in quotes.
+    // True when a node of the parsed expression is a logic function, a ternary or a text in quotes.
     private static bool HasLogicOrText(LogicalExpression? node)
     {
         switch (node)
@@ -108,9 +108,8 @@ internal static class ValueExpression
                 return HasLogicOrText(binary.LeftExpression) || HasLogicOrText(binary.RightExpression);
             case UnaryExpression unary:
                 return HasLogicOrText(unary.Expression);
-            case TernaryExpression ternary:
-                return HasLogicOrText(ternary.LeftExpression) || HasLogicOrText(ternary.MiddleExpression)
-                    || HasLogicOrText(ternary.RightExpression);
+            case TernaryExpression:
+                return true;
             case LogicalExpressionList list:
                 return list.Any(HasLogicOrText);
             default:

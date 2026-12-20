@@ -209,7 +209,7 @@ footer of the Log. `ValueExpression` (`CMiX.UI/Values`) evaluates the text with 
 NCalc. Paste and Copy stay numbers (`ValueText`). The operators are `+ - * / %`, brackets, and `**` for power. `^` is
 XOR, as in NCalc, and it needs whole numbers: `2.5^1` and `2.0^1` fail with an error, as in Blender. An expression has
 no case: `sqrt`, `Sqrt`, `PI` and `Tau` work. The constants are `pi`, `tau` and `e`. The dot is the decimal separator in
-an expression. The box allows only numbers, operators and math functions: `if`, `ifs`, `in` and a text in quotes give
+an expression. The box allows only numbers, operators and math functions: `if`, `ifs`, `in`, a ternary (`a ? b : c`) and a text in quotes give
 the error "Only numbers, operators and math functions are allowed.". The cache of NCalc is off. `NCalcProbeTests` pins what NCalc 7.7.0 does, and `ValueExpressionTests` the
 rules of CMiX. The clicks of the box follow Blender. A click opens the box with all the text selected. A second press
 inside the box, fast or slow, places the cursor and clears the selection. A double click selects a word only when

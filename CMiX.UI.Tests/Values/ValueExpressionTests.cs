@@ -100,6 +100,8 @@ public class ValueExpressionTests
     [InlineData("1^'a'")]
     [InlineData("2 * if(1, 2, 3)")]
     [InlineData("-Max(1, in(1, 2))")]
+    [InlineData("1 > 0 ? 2 : 3")]
+    [InlineData("2 * (1 > 0 ? 2 : 3)")]
     public void TryEvaluate_LogicOrText_ReturnsFalseWithTheCommonError(string text)
     {
         Assert.False(ValueExpression.TryEvaluate(text, out _, out string error));
