@@ -13,6 +13,8 @@ internal sealed record PcmFormat(
     PcmSampleKind Kind, int BitsPerSample, PcmEndian Endian, int ChannelCount, double SampleRate)
 {
     public const int MaxChannelCount = 8;
+    public const double MinSampleRate = 8000;
+    public const double MaxSampleRate = 384000;
 
     private const uint LpcmFloat = 1;
     private const uint LpcmBigEndian = 2;
@@ -25,13 +27,18 @@ internal sealed record PcmFormat(
     // The bytes of one frame: one sample of each channel.
     public int BytesPerFrame => BytesPerSample * ChannelCount;
 
+    // False for a rate that is not a number or is outside MinSampleRate to MaxSampleRate. Such a track does not play:
+    // the sample ring gets its size from the rate.
+    public bool HasPlayableSampleRate => SampleRate >= MinSampleRate && SampleRate <= MaxSampleRate;
+
     // Gives false for a tag that is not PCM, as mp4a, and for more than MaxChannelCount channels.
+    // The sample rate is not checked here: see HasPlayableSampleRate.
     public static bool TryFrom(AudioDescription description, [NotNullWhen(true)] out PcmFormat? format)
     {
         format = FormatOf(description);
         if (format is null)
             return false;
-        if (format.ChannelCount < 1 || format.ChannelCount > MaxChannelCount || format.SampleRate <= 0)
+        if (format.ChannelCount < 1 || format.ChannelCount > MaxChannelCount)
             format = null;
         else if (!HasPacketSizeOfOneSample(description, format))
             format = null;

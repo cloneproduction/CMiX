@@ -66,6 +66,11 @@ internal static class ClipOpening
             return ClipOpeningResult.Failed($"The video codec {description.CodecTag} is not HAP.");
         if (description.Width <= 0 || description.Height <= 0)
             return ClipOpeningResult.Failed("The video track has no picture size.");
+        if (description.Width > HapFrameLayout.MaxSize || description.Height > HapFrameLayout.MaxSize)
+        {
+            return ClipOpeningResult.Failed(
+                $"The picture of {description.Width} x {description.Height} is larger than {HapFrameLayout.MaxSize} x {HapFrameLayout.MaxSize}.");
+        }
         if (video.TimeTable.TotalTicks <= 0)
             return ClipOpeningResult.Failed("The video track has no duration.");
         var layout = LayoutOf(file, video, type);
@@ -109,6 +114,12 @@ internal static class ClipOpening
             return string.Empty;
         if (!PcmFormat.TryFrom(track.Description, out format))
             return $"The audio codec {track.Description.CodecTag} is not PCM. The clip plays without sound.";
+        if (!format.HasPlayableSampleRate)
+        {
+            var rate = format.SampleRate;
+            format = null;
+            return $"The audio sample rate {rate} Hz is not from {PcmFormat.MinSampleRate} Hz to {PcmFormat.MaxSampleRate} Hz. The clip plays without sound.";
+        }
         if (!track.EditList.PlaysMediaFromStart)
         {
             format = null;

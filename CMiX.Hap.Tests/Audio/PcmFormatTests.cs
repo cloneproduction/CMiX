@@ -123,6 +123,21 @@ public class PcmFormatTests
         Assert.Equal(new PcmFormat(PcmSampleKind.SignedInteger, 16, PcmEndian.Little, 2, 48000), format);
     }
 
+    [Theory]
+    [InlineData(8000, true)]
+    [InlineData(384000, true)]
+    [InlineData(7999, false)]
+    [InlineData(384001, false)]
+    [InlineData(0, false)]
+    [InlineData(double.NaN, false)]
+    [InlineData(double.PositiveInfinity, false)]
+    public void HasPlayableSampleRate_Rate_IsTrueFrom8000To384000(double rate, bool expected)
+    {
+        var format = new PcmFormat(PcmSampleKind.SignedInteger, 16, PcmEndian.Little, 2, rate);
+
+        Assert.Equal(expected, format.HasPlayableSampleRate);
+    }
+
     // The kind and the endian come as names: a public test method cannot take an internal enum.
     private static PcmFormat Format(string kind, int bits, string endian, int channels, double rate) =>
         new(Enum.Parse<PcmSampleKind>(kind), bits, Enum.Parse<PcmEndian>(endian), channels, rate);

@@ -9,6 +9,9 @@ namespace CMiX.Hap.Codec;
 // The planes follow each other in the decoded frame: plane 0 first, then plane 1.
 public sealed class HapFrameLayout
 {
+    // The largest width and height of a clip that plays: the largest texture of Direct3D 11.
+    public const int MaxSize = 16384;
+
     private const int BlockSize = 4;
 
     private readonly Plane[] planes;
