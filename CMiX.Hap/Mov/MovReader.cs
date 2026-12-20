@@ -12,6 +12,9 @@ internal static class MovReader
     private const string VideoHandler = "vide";
     private const string AudioHandler = "soun";
 
+    // trak, mdia, minf and stbl are 4 levels. The limit leaves room for a file that nests one more.
+    private const int MaxContainerDepth = 8;
+
     public static MovIndex Read(Stream stream)
     {
         var reader = new AtomReader(stream);
@@ -25,7 +28,7 @@ internal static class MovReader
             if (child.Type != "trak")
                 continue;
             var atoms = new TrackAtoms();
-            ReadContainer(reader, child, atoms);
+            ReadContainer(reader, child, atoms, 1);
             var handler = atoms.HandlerType();
             if (handler == VideoHandler && video is null)
                 video = atoms.ToVideoTrack(reader.Length);
@@ -60,12 +63,15 @@ internal static class MovReader
         throw new MovFormatException("The file has no moov atom.");
     }
 
-    private static void ReadContainer(AtomReader reader, AtomHeader parent, TrackAtoms atoms)
+    // A file with containers nested deeper than MaxContainerDepth is refused, so the walk cannot use up the stack.
+    private static void ReadContainer(AtomReader reader, AtomHeader parent, TrackAtoms atoms, int depth)
     {
+        if (depth > MaxContainerDepth)
+            throw new MovFormatException($"The atoms of a track are nested deeper than {MaxContainerDepth} levels.");
         foreach (var child in reader.ReadChildren(parent))
         {
             if (IsContainer(child.Type))
-                ReadContainer(reader, child, atoms);
+                ReadContainer(reader, child, atoms, depth + 1);
             else if (IsKept(child.Type, parent.Type))
                 atoms.Keep(child.Type, reader.ReadBody(child));
         }
