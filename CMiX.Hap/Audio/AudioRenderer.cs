@@ -42,6 +42,9 @@ internal sealed class AudioRenderer
 
     public AudioTarget? Target => Volatile.Read(ref target);
 
+    // Audio thread: true when the output gain is 0.
+    public bool IsSilent => ramp.IsSilent;
+
     // Main thread: the clock position at this moment.
     public void Publish(
         AudioCycle cycle, long generation, double clipPosition, double velocity, float volume, double offsetSeconds)
@@ -49,6 +52,14 @@ internal sealed class AudioRenderer
         var next = new AudioTarget(
             cycle, generation, time.GetTimestamp(), clipPosition, velocity, volume, offsetSeconds);
         Volatile.Write(ref target, next);
+    }
+
+    // Main thread: the audio goes on at the clock position and fades out with the gain ramp. A Publish ends the fade.
+    public void FadeOut()
+    {
+        var current = Volatile.Read(ref target);
+        if (current != null)
+            Volatile.Write(ref target, current with { Volume = 0 });
     }
 
     // Audio thread: writes frameCount interleaved frames of engineChannelCount channels into output.
