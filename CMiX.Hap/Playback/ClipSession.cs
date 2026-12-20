@@ -1,6 +1,8 @@
 // SPDX-FileCopyrightText: 2017-2026 CloneProduction Shanghai Company Limited and CMiX contributors
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
+using System.Diagnostics.CodeAnalysis;
+
 namespace CMiX.Hap.Playback;
 
 // One open clip and the parts that it owns: the file, the reader with its window and pool, the reader thread,
@@ -9,6 +11,7 @@ internal sealed class ClipSession : IDisposable
 {
     private readonly ClipFile file;
     private bool disposed;
+    private bool failureTold;
 
     public ClipSession(ClipFile file, ClipReader reader, ReaderLoop loop, Playhead playhead, ClipInfo info, ClipAudio? audio)
     {
@@ -31,6 +34,18 @@ internal sealed class ClipSession : IDisposable
     public ClipAudio? Audio { get; }
 
     public FrameWindow Window => Reader.Window;
+
+    // Gives the state that tells the first frame that failed, once in the life of the clip. A state that is not Ready
+    // keeps its message. Main thread only.
+    public bool TryTellFirstFailure(ReaderReport report, ClipState state, [NotNullWhen(true)] out ClipState? told)
+    {
+        told = null;
+        if (failureTold || report.FirstFailure == null || state.Status != ClipStatus.Ready)
+            return false;
+        failureTold = true;
+        told = state.WithDamagedFrame(report.FirstFailure.Frame);
+        return true;
+    }
 
     public void Dispose()
     {

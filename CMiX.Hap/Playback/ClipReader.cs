@@ -50,6 +50,9 @@ internal sealed class ClipReader
 
     public FrameFailure? LastFailure { get; private set; }
 
+    // The first frame that failed in the life of the reader. It does not change after that.
+    public FrameFailure? FirstFailure { get; private set; }
+
     // Drops the frames that are not wanted, then reads and decodes the first wanted frame that the window does not hold.
     // Only the first windowSize frames count. Gives false when the window holds every wanted frame, so the caller can wait.
     public bool Step(ReadOnlySpan<long> frames, long generation)
@@ -94,6 +97,7 @@ internal sealed class ClipReader
         failed.Add(frame);
         FailureCount++;
         LastFailure = new FrameFailure(frame, error);
+        FirstFailure ??= LastFailure;
     }
 
     // Forgets the failures of frames that are not wanted any more, and all of them at a new generation.

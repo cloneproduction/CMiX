@@ -97,7 +97,8 @@ internal sealed class ReaderLoop : IDisposable
         if (!reader.Step(wanted.Frames.AsSpan(), wanted.Generation))
             return false;
         var milliseconds = Stopwatch.GetElapsedTime(start).TotalMilliseconds;
-        var next = new ReaderReport(reader.DecodedCount, reader.FailureCount, milliseconds, reader.LastFailure, string.Empty);
+        var next = new ReaderReport(
+            reader.DecodedCount, reader.FailureCount, milliseconds, reader.LastFailure, reader.FirstFailure, string.Empty);
         Volatile.Write(ref report, next);
         return true;
     }

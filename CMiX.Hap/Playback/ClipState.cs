@@ -12,4 +12,8 @@ public sealed record ClipState(ClipStatus Status, string Message, ClipInfo? Info
     public static ClipState Opening() => new(ClipStatus.Opening, string.Empty, null);
 
     public static ClipState Failed(string message) => new(ClipStatus.Error, message, null);
+
+    // The status stays. The message names the first frame that the reader did not decode.
+    internal ClipState WithDamagedFrame(long frame) =>
+        this with { Message = $"Frame {frame} cannot be decoded: the file is damaged." };
 }

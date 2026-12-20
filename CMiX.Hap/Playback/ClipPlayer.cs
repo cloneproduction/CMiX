@@ -102,6 +102,8 @@ public sealed class ClipPlayer : IDisposable
             Publish(ClipState.Failed(report.ErrorMessage));
             return;
         }
+        if (session.TryTellFirstFailure(report, State, out var told))
+            Publish(told);
         position = session.Playhead.Update(transport, time);
         ShowFrame(session, transport, engineFramesPerSecond);
         RequestFrames(session, transport, time, engineFramesPerSecond);

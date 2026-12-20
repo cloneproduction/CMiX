@@ -9,9 +9,10 @@ internal sealed record ReaderReport(
     long FramesFailed,
     double LastDecodeMilliseconds,
     FrameFailure? LastFailure,
+    FrameFailure? FirstFailure,
     string ErrorMessage)
 {
-    public static ReaderReport Empty() => new(0, 0, 0, null, string.Empty);
+    public static ReaderReport Empty() => new(0, 0, 0, null, null, string.Empty);
 
     public bool HasError => ErrorMessage.Length > 0;
 }
