@@ -76,9 +76,9 @@ public class ReadAheadRulesTests
     [InlineData(1, 4)]
     [InlineData(5, 12)]
     [InlineData(1000, 256)]
-    public void BehindCountOf_Step_GivesTwoStepsAndTwoFramesUpToTheLimit(int step, int count)
+    public void BehindCountOf_Step_GivesTwoStepsAndTwoFramesUpToTheLimitThenTheLateFrames(int step, int count)
     {
-        Assert.Equal(count, ReadAheadRules.BehindCountOf(step));
+        Assert.Equal(count + ReadAheadRules.LateFrames, ReadAheadRules.BehindCountOf(step));
     }
 
     [Theory]

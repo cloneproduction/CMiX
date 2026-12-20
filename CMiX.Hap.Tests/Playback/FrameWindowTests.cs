@@ -27,6 +27,28 @@ public class FrameWindowTests
     }
 
     [Fact]
+    public void Keep_LastDecodedFrameNotWanted_StaysUntilTheNextFrameIsDecoded()
+    {
+        var pool = NewPool();
+        var window = new FrameWindow(pool);
+        AddFrames(window, pool, 0, 1, 2);
+
+        window.Keep([5, 6], 0);
+
+        Assert.False(window.Contains(0));
+        Assert.False(window.Contains(1));
+        Assert.True(window.Contains(2));
+        Assert.Equal(1, pool.RentedCount);
+
+        AddFrames(window, pool, 5);
+        window.Keep([5, 6], 0);
+
+        Assert.False(window.Contains(2));
+        Assert.True(window.Contains(5));
+        Assert.Equal(1, pool.RentedCount);
+    }
+
+    [Fact]
     public void Keep_NewGeneration_DropsEveryFrameAndKeepsTheBufferOfTheLast()
     {
         var pool = NewPool();
@@ -81,7 +103,7 @@ public class FrameWindowTests
 
     private static FramePool NewPool()
     {
-        var capacity = ReadAheadRules.WindowSize + 1;
+        var capacity = ReadAheadRules.BufferCountOf(ReadAheadRules.WindowSize);
         return new FramePool(Layout.TotalByteCount, capacity, 16, new FrameBufferStore(capacity));
     }
 

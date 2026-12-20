@@ -27,7 +27,7 @@ internal static class FixtureClip
     {
         var index = ReadIndex(name);
         var file = ClipFile.OpenRead(Fixtures.ClipPath(name));
-        return ClipReader.Create(file, index.Video.SampleTable, LayoutOf(index), windowSize, new FrameBufferStore(windowSize + 1));
+        return ClipReader.Create(file, index.Video.SampleTable, LayoutOf(index), windowSize, new FrameBufferStore(ReadAheadRules.BufferCountOf(windowSize)));
     }
 
     // The reader of the first length bytes of the clip.
@@ -36,7 +36,22 @@ internal static class FixtureClip
         var index = ReadIndex(name);
         var bytes = File.ReadAllBytes(Fixtures.ClipPath(name));
         var file = new ClipFile(new MemoryStream(bytes, 0, (int)length));
-        return ClipReader.Create(file, index.Video.SampleTable, LayoutOf(index), windowSize, new FrameBufferStore(windowSize + 1));
+        return ClipReader.Create(file, index.Video.SampleTable, LayoutOf(index), windowSize, new FrameBufferStore(ReadAheadRules.BufferCountOf(windowSize)));
+    }
+
+    // The session of the fixture clip hap, with no audio, that reads the stream. Its reader thread does not run yet.
+    public static ClipSession SessionOf(Stream stream)
+    {
+        var index = ReadIndex("hap");
+        var video = index.Video;
+        var file = new ClipFile(stream);
+        var store = new FrameBufferStore(ReadAheadRules.BufferCountOf(ReadAheadRules.WindowSize));
+        var reader = ClipReader.Create(file, video.SampleTable, LayoutOf(index), ReadAheadRules.WindowSize, store);
+        var info = new ClipInfo(
+            video.TimeTable.SampleCount, 30, 1.0 / 3, video.Description.Width, video.Description.Height,
+            LayoutOf(index).Type, false, 0, 0);
+        return new ClipSession(
+            file, reader, new ReaderLoop(reader), new Playhead(video.TimeTable, video.Timescale), info, null);
     }
 
     public static byte[] DecodeDirectly(string name, long frame)

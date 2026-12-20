@@ -14,7 +14,7 @@ public class ClipOpeningTests
     [Fact]
     public void Open_ClipOfTheSameFrameSizeAfterAClosedClip_MakesNoFrameBuffer()
     {
-        var store = new FrameBufferStore(ReadAheadRules.WindowSize + 1);
+        var store = new FrameBufferStore(ReadAheadRules.BufferCountOf(ReadAheadRules.WindowSize));
         var first = OpenAndDecode("hap", store);
         first.Dispose();
         Assert.Equal(Frames.Length, store.Count);
@@ -29,7 +29,7 @@ public class ClipOpeningTests
     [Fact]
     public void Open_ClipOfAnotherFrameSizeAfterAClosedClip_DropsTheBuffersOfTheStore()
     {
-        var store = new FrameBufferStore(ReadAheadRules.WindowSize + 1);
+        var store = new FrameBufferStore(ReadAheadRules.BufferCountOf(ReadAheadRules.WindowSize));
         var first = OpenAndDecode("hap", store);
         first.Dispose();
 

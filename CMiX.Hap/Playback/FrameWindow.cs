@@ -6,7 +6,8 @@ using System.Diagnostics.CodeAnalysis;
 namespace CMiX.Hap.Playback;
 
 // The decoded frames that the reader holds, by frame index. A frame that leaves the window gives its buffer back to
-// the pool. A new generation of the playhead anchor drops every frame but the last decoded one, which stays as the
+// the pool. The last decoded frame stays until the next frame is decoded, so a reader that is slower than the clip
+// still gives a frame to show. A new generation of the playhead anchor drops every frame but the last decoded one, which stays as the
 // previous frame until a frame of the new generation is decoded.
 // The main thread leases the frame that it shows. A leased frame keeps its buffer until the next lease or the release.
 // Every member runs under the lock of the pool. No member decodes.
@@ -113,7 +114,7 @@ internal sealed class FrameWindow
         }
     }
 
-    // Keeps only the wanted frames of this generation. At a new generation, the last decoded frame becomes the
+    // Keeps only the wanted frames of this generation and the last decoded frame. At a new generation, the last decoded frame becomes the
     // previous frame. The previous frame goes when the window holds a frame of its generation.
     public void Keep(ReadOnlySpan<long> wanted, long generation)
     {
@@ -126,7 +127,7 @@ internal sealed class FrameWindow
                 this.generation = generation;
                 return;
             }
-            for (var index = frames.Count - 1; index >= 0; index--)
+            for (var index = frames.Count - 2; index >= 0; index--)
             {
                 if (!wanted.Contains(frames[index].Frame))
                     DropAt(index);

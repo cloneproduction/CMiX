@@ -113,15 +113,16 @@ public class ClipReaderTests
     }
 
     [Fact]
-    public void Step_NoWantedFrame_DropsEveryFrame()
+    public void Step_NoWantedFrame_KeepsOnlyTheLastDecodedFrame()
     {
         var reader = FixtureClip.OpenReader("hap", WindowSize);
         FixtureClip.Fill(reader, [0, 1, 2, 3], 0);
 
         Assert.False(reader.Step([], 0));
 
-        Assert.Equal(0, reader.Window.Count);
-        Assert.Equal(0, reader.Pool.RentedCount);
+        Assert.True(reader.Window.Contains(3));
+        Assert.Equal(1, reader.Window.Count);
+        Assert.Equal(1, reader.Pool.RentedCount);
     }
 
     // The window of frames from the frame, step apart, wrapped at the end of the clip.

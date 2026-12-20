@@ -19,6 +19,10 @@ internal static class ReadAheadRules
     // The most samples of one prediction. A clip that plays very slowly holds fewer frames.
     public const int MaxSamples = 64;
 
+    // The player looks this many frames further behind the playhead for the last frame of a reader that is slower
+    // than the clip.
+    public const int LateFrames = 30;
+
     private const int MaxBehindCount = 256;
 
     private const double DefaultEngineFramesPerSecond = 60;
@@ -66,11 +70,14 @@ internal static class ReadAheadRules
         return count;
     }
 
-    // The count of the frames that the player looks at behind the playhead: two steps and two frames.
+    // The count of the frames that the player looks at behind the playhead: two steps and two frames, then LateFrames.
     public static int BehindCountOf(int step)
     {
-        return (int)Math.Min(2L * step + 2, MaxBehindCount);
+        return (int)Math.Min(2L * step + 2, MaxBehindCount) + LateFrames;
     }
+
+    // The frame buffers of a window: one per frame, one for the leased frame and one for the last decoded frame.
+    public static int BufferCountOf(int windowSize) => windowSize + 2;
 
     // The frame count between two frames that the engine shows: the speed times the clip frames per engine frame,
     // rounded, at least 1. An engine rate of 0 or less gives 1.

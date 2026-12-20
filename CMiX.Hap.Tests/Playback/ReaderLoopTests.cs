@@ -50,7 +50,7 @@ public class ReaderLoopTests
     {
         var index = FixtureClip.ReadIndex("hap");
         var stream = new MemoryStream(File.ReadAllBytes(Fixtures.ClipPath("hap")));
-        var reader = ClipReader.Create(new ClipFile(stream), index.Video.SampleTable, FixtureClip.LayoutOf(index), WindowSize, new FrameBufferStore(WindowSize + 1));
+        var reader = ClipReader.Create(new ClipFile(stream), index.Video.SampleTable, FixtureClip.LayoutOf(index), WindowSize, new FrameBufferStore(ReadAheadRules.BufferCountOf(WindowSize)));
         using var loop = new ReaderLoop(reader);
         stream.Dispose();
         loop.Start();

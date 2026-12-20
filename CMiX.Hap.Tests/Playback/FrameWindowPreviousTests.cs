@@ -109,7 +109,7 @@ public class FrameWindowPreviousTests
 
     private static FramePool NewPool()
     {
-        var capacity = ReadAheadRules.WindowSize + 1;
+        var capacity = ReadAheadRules.BufferCountOf(ReadAheadRules.WindowSize);
         return new FramePool(Layout.TotalByteCount, capacity, 16, new FrameBufferStore(capacity));
     }
 

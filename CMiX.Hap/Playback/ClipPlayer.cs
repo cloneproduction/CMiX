@@ -33,7 +33,7 @@ public sealed class ClipPlayer : IDisposable
     {
         this.time = time;
         shown = new ShownFrame();
-        frameBuffers = new FrameBufferStore(ReadAheadRules.WindowSize + 1);
+        frameBuffers = new FrameBufferStore(ReadAheadRules.BufferCountOf(ReadAheadRules.WindowSize));
         state = ClipState.Closed();
         position = NoPosition;
     }

@@ -27,7 +27,7 @@ public class ClipPlayerCloseTests
     private static void AssertReturnsDuringTheRead(Action<ClipPlayer> act, ClipStatus status)
     {
         var stream = new BlockingStream(File.ReadAllBytes(Fixtures.ClipPath("hap")));
-        var session = SessionOf(stream);
+        var session = FixtureClip.SessionOf(stream);
         var pool = session.Reader.Pool;
         using var player = new ClipPlayer();
         player.Open(Task.FromResult(new ClipOpeningResult(new ClipState(ClipStatus.Ready, string.Empty, session.Info), session)));
@@ -53,19 +53,5 @@ public class ClipPlayerCloseTests
         Assert.False(stream.ClosedDuringARead);
         Assert.False(session.Loop.IsRunning);
         Assert.Equal(0, pool.RentedCount);
-    }
-
-    private static ClipSession SessionOf(Stream stream)
-    {
-        var index = FixtureClip.ReadIndex("hap");
-        var video = index.Video;
-        var file = new ClipFile(stream);
-        var store = new FrameBufferStore(ReadAheadRules.WindowSize + 1);
-        var reader = ClipReader.Create(file, video.SampleTable, FixtureClip.LayoutOf(index), ReadAheadRules.WindowSize, store);
-        var info = new ClipInfo(
-            video.TimeTable.SampleCount, 30, 1.0 / 3, video.Description.Width, video.Description.Height,
-            FixtureClip.LayoutOf(index).Type, false, 0, 0);
-        return new ClipSession(
-            file, reader, new ReaderLoop(reader), new Playhead(video.TimeTable, video.Timescale), info, null);
     }
 }

@@ -29,13 +29,13 @@ internal sealed class ClipReader
         failed = new ReadFailures(windowSize);
     }
 
-    // The reader of a clip with a window of windowSize frames and a pool of one more buffer for the leased frame.
+    // The reader of a clip with a window of windowSize frames and a pool of ReadAheadRules.BufferCountOf buffers.
     // The pool makes a buffer at its first use only, so a clip that needs fewer frames allocates fewer buffers.
     // The pool takes the buffers of the store first.
     public static ClipReader Create(
         ClipFile file, SampleTable samples, HapFrameLayout layout, int windowSize, FrameBufferStore store)
     {
-        var pool = new FramePool(layout.TotalByteCount, windowSize + 1, LargestSampleSize(samples), store);
+        var pool = new FramePool(layout.TotalByteCount, ReadAheadRules.BufferCountOf(windowSize), LargestSampleSize(samples), store);
         return new ClipReader(file, samples, layout, pool, new FrameWindow(pool), windowSize);
     }
 
