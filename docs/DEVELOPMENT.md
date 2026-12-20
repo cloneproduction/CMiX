@@ -203,12 +203,16 @@ its Reset menu then has a Reset All entry. `ValueBindingTests` fails when a
 `DragValue` or a `DragValueInteger` in an AXAML file has no `Value` binding.
 
 The edit box of a `DragValue` and of a `SliderCMiX` (`NumericInput`) takes a number or an expression, such as `1920/3`
-or `0.25*pi`. The box keeps only the result. An expression that fails keeps the value. `ValueExpression`
-(`CMiX.UI/Values`) evaluates it with NCalc. It is the only file that uses NCalc. Paste and Copy stay numbers
-(`ValueText`). The operators are `+ - * / %`, brackets, and `**` for power. `^` is XOR, as in NCalc. A function name has
-the case of NCalc: `Sqrt(4)`, not `sqrt(4)`. The constants are `pi`, `tau` and `e`. The dot is the decimal separator in
+or `0.25*pi`. The box keeps only the result. A text that fails keeps the value. `NumericInput` raises the
+bubbling routed event `EvaluationFailed` with the error. `ExpressionErrorWatcher` (Studio, `Shell/Logs`) writes it to the
+footer of the Log. `ValueExpression` (`CMiX.UI/Values`) evaluates the text with NCalc. It is the only file that uses
+NCalc. Paste and Copy stay numbers (`ValueText`). The operators are `+ - * / %`, brackets, and `**` for power. `^` is
+XOR, as in NCalc, and it needs whole numbers: `2.5^1` and `2.0^1` fail with an error, as in Blender. An expression has
+no case: `sqrt`, `Sqrt`, `PI` and `Tau` work. The constants are `pi`, `tau` and `e`. The dot is the decimal separator in
 an expression. The cache of NCalc is off. `NCalcProbeTests` pins what NCalc 7.7.0 does, and `ValueExpressionTests` the
-rules of CMiX.
+rules of CMiX. The clicks of the box follow Blender. A click opens the box with all the text selected. A second press
+inside the box, fast or slow, places the cursor and clears the selection. A double click selects a word only when
+nothing is selected.
 
 ## Transactions
 
