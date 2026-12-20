@@ -73,7 +73,7 @@ internal static class ClipOpening
         var info = InfoOf(video, type, audio);
         var reader = ClipReader.Create(file, video.SampleTable, layout, windowSize);
         var playhead = new Playhead(video.TimeTable, video.Timescale);
-        var audioParts = AudioOf(file, index.Audio, audio, time);
+        var audioParts = AudioOf(file, index, audio, time);
         var loop = new ReaderLoop(reader, audioParts?.Reader);
         var session = new ClipSession(file, reader, loop, playhead, info, audioParts);
         return new ClipOpeningResult(new ClipState(ClipStatus.Ready, audioMessage, info), session);
@@ -117,11 +117,22 @@ internal static class ClipOpening
         return string.Empty;
     }
 
-    private static ClipAudio? AudioOf(ClipFile file, MovTrack<AudioDescription>? track, PcmFormat? format, TimeProvider time)
+    private static ClipAudio? AudioOf(ClipFile file, MovIndex index, PcmFormat? format, TimeProvider time)
     {
+        var track = index.Audio;
         if (track == null || format == null)
             return null;
-        return ClipAudio.Create(file, track, format, time);
+        return ClipAudio.Create(file, track, format, ShiftFramesOf(index, track, format), time);
+    }
+
+    // The empty first edits delay the tracks. The picture starts at frame 0, so the sound moves by the video delay
+    // minus the audio delay. A file with no movie timescale gives no shift.
+    private static double ShiftFramesOf(MovIndex index, MovTrack<AudioDescription> track, PcmFormat format)
+    {
+        if (index.MovieTimescale <= 0)
+            return 0;
+        var delayTicks = index.Video.EditList.StartDelay - track.EditList.StartDelay;
+        return (double)delayTicks * format.SampleRate / index.MovieTimescale;
     }
 
     private static ClipInfo InfoOf(MovTrack<VideoDescription> video, HapType type, PcmFormat? audio)

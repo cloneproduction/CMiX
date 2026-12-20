@@ -172,12 +172,13 @@ public sealed class ClipPlayer : IDisposable
         open.Audio.Renderer.Publish(cycle, generation, AudioPositionOf(open), velocity, volume, offsetSeconds);
     }
 
-    // The position of the playhead in clip audio frames. A clip with no audio gives 0.
+    // The position of the playhead in clip audio frames, moved by the start delays of the tracks. No audio gives 0.
     private double AudioPositionOf(ClipSession open)
     {
         if (open.Audio == null)
             return 0;
-        return (double)position.MediaTicks * open.Audio.Format.SampleRate / open.Playhead.Timescale;
+        var frames = (double)position.MediaTicks * open.Audio.Format.SampleRate / open.Playhead.Timescale;
+        return frames + open.Audio.ShiftFrames;
     }
 
     // Shows the frame of the position, else the nearest decoded frame before it in play order, but never a frame

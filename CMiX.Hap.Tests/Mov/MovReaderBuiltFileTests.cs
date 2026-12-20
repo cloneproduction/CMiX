@@ -118,6 +118,17 @@ public class MovReaderBuiltFileTests
         Assert.True(edits.PlaysMediaFromStart);
     }
 
+    [Fact]
+    public void Read_VideoEmptyEdit_GivesItsDurationAsStartDelayAndTheMovieTimescale()
+    {
+        var builder = new MovBuilder { VideoEdits = [new EditEntry(507, -1, 1), new EditEntry(1000, 0, 1)] };
+
+        var index = MovReader.Read(builder.BuildStream());
+
+        Assert.Equal(507, index.Video.EditList.StartDelay);
+        Assert.Equal(600, index.MovieTimescale);
+    }
+
     [Theory]
     [InlineData(1024)]
     [InlineData(-1)]

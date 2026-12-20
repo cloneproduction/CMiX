@@ -5,7 +5,8 @@ namespace CMiX.Hap.Mov;
 
 // Reads the index of a MOV file from a seekable stream: the first video track and the first audio track.
 // The top level atoms come in any order. The reader walks moov, trak, mdia, minf, stbl and edts,
-// and gives the bodies of the table atoms to TrackAtoms. A track of another kind is skipped.
+// and gives the bodies of the table atoms to TrackAtoms. The mvhd atom gives the movie timescale.
+// A track of another kind is skipped.
 internal static class MovReader
 {
     private const string VideoHandler = "vide";
@@ -16,12 +17,15 @@ internal static class MovReader
         var reader = new AtomReader(stream);
         MovTrack<VideoDescription>? video = null;
         MovTrack<AudioDescription>? audio = null;
-        foreach (var trak in reader.ReadChildren(FindMoov(reader)))
+        var movieTimescale = 0;
+        foreach (var child in reader.ReadChildren(FindMoov(reader)))
         {
-            if (trak.Type != "trak")
+            if (child.Type == "mvhd")
+                movieTimescale = ReadMovieTimescale(reader.ReadBody(child));
+            if (child.Type != "trak")
                 continue;
             var atoms = new TrackAtoms();
-            ReadContainer(reader, trak, atoms);
+            ReadContainer(reader, child, atoms);
             var handler = atoms.HandlerType();
             if (handler == VideoHandler && video is null)
                 video = atoms.ToVideoTrack(reader.Length);
@@ -32,7 +36,18 @@ internal static class MovReader
             throw new MovFormatException("The file has no video track.");
         if (!video.EditList.PlaysMediaFromStart)
             throw new MovFormatException("The edit list of the video track does not play the media from time 0 at rate 1.");
-        return new MovIndex(video, audio);
+        return new MovIndex(video, audio, movieTimescale);
+    }
+
+    // Version 1 has 64 bit creation and modification times before the timescale. Version 0 has 32 bit times.
+    private static int ReadMovieTimescale(ReadOnlySpan<byte> body)
+    {
+        var reader = new AtomBodyReader(body, "mvhd");
+        var timeSize = 4;
+        if (reader.ReadVersionAndFlags() == 1)
+            timeSize = 8;
+        reader.Skip(2 * timeSize);
+        return reader.ReadInt32();
     }
 
     private static AtomHeader FindMoov(AtomReader reader)

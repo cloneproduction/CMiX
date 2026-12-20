@@ -6,11 +6,15 @@ namespace CMiX.Hap.Mov;
 // The tracks of a MOV file that the player uses: the first video track and the first audio track, if any.
 internal sealed class MovIndex
 {
-    public MovIndex(MovTrack<VideoDescription> video, MovTrack<AudioDescription>? audio)
+    public MovIndex(MovTrack<VideoDescription> video, MovTrack<AudioDescription>? audio, int movieTimescale)
     {
         Video = video;
         Audio = audio;
+        MovieTimescale = movieTimescale;
     }
+
+    // Ticks per second of the movie, from mvhd: the unit of the edit durations. 0 when the file has no mvhd atom.
+    public int MovieTimescale { get; }
 
     public MovTrack<VideoDescription> Video { get; }
 

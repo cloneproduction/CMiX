@@ -19,8 +19,19 @@ internal sealed class EditList
 
     private const long EmptyEditMediaTime = -1;
 
+    // The duration of an empty first edit in ticks of the movie: the time before the track starts. 0 with no empty edit.
+    public long StartDelay
+    {
+        get
+        {
+            if (entries.Length > 0 && entries[0].MediaTime == EmptyEditMediaTime)
+                return entries[0].SegmentDuration;
+            return 0;
+        }
+    }
+
     // True when the list has no edit, or one edit from media time 0 at rate 1: the track plays its media as it is.
-    // An empty first edit before that edit is allowed. The player ignores it, so the track does not start later.
+    // An empty first edit before that edit is allowed: StartDelay gives its duration.
     public bool PlaysMediaFromStart
     {
         get

@@ -50,6 +50,9 @@ internal sealed class MovBuilder
 
     public int EditListVersion { get; init; }
 
+    // The timescale of the mvhd atom: the unit of the edit durations.
+    public int MovieTimescale { get; init; } = 600;
+
     // The atom of this type claims 1000 bytes more than it holds.
     public string? OversizedAtom { get; init; }
 
@@ -87,12 +90,12 @@ internal sealed class MovBuilder
 
     private byte[] Moov(long mdatBodyStart)
     {
-        var tracks = new List<byte[]>();
+        var children = new List<byte[]> { Body("mvhd", VersionAndFlags(0), U32(0), U32(0), U32(MovieTimescale), U32(0)) };
         if (HasVideo)
-            tracks.Add(VideoTrak(mdatBodyStart));
+            children.Add(VideoTrak(mdatBodyStart));
         if (AudioFrameCount > 0)
-            tracks.Add(AudioTrak(mdatBodyStart + VideoSampleSizes.Sum()));
-        return Container("moov", Concat(tracks.ToArray()));
+            children.Add(AudioTrak(mdatBodyStart + VideoSampleSizes.Sum()));
+        return Container("moov", Concat(children.ToArray()));
     }
 
     private byte[] VideoTrak(long mdatBodyStart)
