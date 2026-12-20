@@ -22,7 +22,7 @@ public class HapDecoderFixtureTests
         var layout = LayoutOf(name);
         var output = new byte[byteCount];
 
-        var decoded = HapDecoder.TryDecode(FirstVideoSample(name), layout, output, out var error);
+        var decoded = HapDecoder.TryDecode(Fixtures.ReadFirstVideoSample(name), layout, output, out var error);
 
         Assert.True(decoded, error.ToString());
         Assert.Equal(type, layout.Type);
@@ -42,7 +42,7 @@ public class HapDecoderFixtureTests
     {
         var layout = LayoutOf(name);
         var output = new byte[layout.TotalByteCount];
-        Assert.True(HapDecoder.TryDecode(FirstVideoSample(name), layout, output, out _));
+        Assert.True(HapDecoder.TryDecode(Fixtures.ReadFirstVideoSample(name), layout, output, out _));
         return output;
     }
 
@@ -51,16 +51,5 @@ public class HapDecoderFixtureTests
         var tag = Fixtures.ReadPackets(name).Video.CodecTag;
         Assert.True(HapCodecTag.TryParse(tag, out var type), tag);
         return HapFrameLayout.For(type, Size, Size);
-    }
-
-    private static byte[] FirstVideoSample(string name)
-    {
-        var packets = Fixtures.ReadPackets(name);
-        var packet = packets.PacketsOf(packets.Video)[0];
-        using var file = File.OpenRead(Fixtures.ClipPath(name));
-        file.Position = packet.Position;
-        var sample = new byte[packet.Size];
-        file.ReadExactly(sample);
-        return sample;
     }
 }

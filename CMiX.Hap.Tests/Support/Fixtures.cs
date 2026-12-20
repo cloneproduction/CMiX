@@ -16,6 +16,18 @@ internal static class Fixtures
 
     public static string PacketTablePath(string name) => Path.Combine(Folder(), name + ".packets.txt");
 
+    // The bytes of the first video packet of the clip, at the position of the packet table.
+    public static byte[] ReadFirstVideoSample(string name)
+    {
+        var packets = ReadPackets(name);
+        var packet = packets.PacketsOf(packets.Video)[0];
+        using var file = File.OpenRead(ClipPath(name));
+        file.Position = packet.Position;
+        var sample = new byte[packet.Size];
+        file.ReadExactly(sample);
+        return sample;
+    }
+
     public static FixturePackets ReadPackets(string name)
     {
         var streams = new List<FixtureStream>();

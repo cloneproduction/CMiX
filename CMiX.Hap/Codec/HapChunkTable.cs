@@ -26,6 +26,17 @@ internal sealed class HapChunkTable
 
     public int OutputSize { get; }
 
+    // Decodes the chunks in order on this thread, and stops at the first bad chunk.
+    public bool TryDecodeChunks(ReadOnlySpan<byte> sample, Span<byte> plane)
+    {
+        foreach (var chunk in chunks)
+        {
+            if (!chunk.TryDecode(sample, plane))
+                return false;
+        }
+        return true;
+    }
+
     // Reads the decode instructions of section, a chunked section of sample. Every chunk must be inside the section.
     public static bool TryRead(ReadOnlySpan<byte> sample, HapSection section, [NotNullWhen(true)] out HapChunkTable? table)
     {
