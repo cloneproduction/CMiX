@@ -12,8 +12,6 @@ internal sealed class GainRamp
     private float gain;
     private float step = 1;
 
-    public float Gain => gain;
-
     public float Target { get; set; }
 
     public bool IsSilent => gain == 0;

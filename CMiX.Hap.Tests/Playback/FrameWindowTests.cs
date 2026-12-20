@@ -76,7 +76,7 @@ public class FrameWindowTests
         window.Clear();
 
         Assert.Equal(0, window.Count);
-        Assert.Equal(2, pool.FreeCount);
+        Assert.Equal(0, pool.RentedCount);
     }
 
     private static FramePool NewPool() => new(Layout.TotalByteCount, ReadAheadRules.WindowSize + 1, 16);

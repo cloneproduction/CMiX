@@ -33,8 +33,6 @@ internal sealed class SampleTable
     // The size of every sample, or 0 when the stsz atom holds one size per sample.
     public int FixedSampleSize => fixedSize;
 
-    public int ChunkCount => chunkOffsets.Length;
-
     public static SampleTable Read(ReadOnlySpan<byte> stsz, ReadOnlySpan<byte> stsc, long[] chunkOffsets, long fileLength)
     {
         var sizeReader = new AtomBodyReader(stsz, "stsz");

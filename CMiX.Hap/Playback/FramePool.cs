@@ -33,15 +33,6 @@ internal sealed class FramePool
     // The count of the buffers that the pool made, the sample buffer included.
     public int AllocationCount { get; private set; }
 
-    public int FreeCount
-    {
-        get
-        {
-            lock (gate)
-                return free.Count;
-        }
-    }
-
     public int RentedCount
     {
         get
