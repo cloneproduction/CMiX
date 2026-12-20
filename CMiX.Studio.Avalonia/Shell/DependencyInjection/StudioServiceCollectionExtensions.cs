@@ -49,6 +49,7 @@ public static class StudioServiceCollectionExtensions
         services.AddSingleton<IUnsavedChangesPrompt, UnsavedChangesPrompt>();
         services.AddSingleton<Log>();
         services.AddSingleton<LutErrorWatcher>();
+        services.AddSingleton<ExpressionErrorWatcher>();
         services.AddSingleton<Views.Shell.Windows.WindowContext>();
         services.AddSingleton<ProjectTree>();
         services.AddSingleton<PanelFocusCycle>();

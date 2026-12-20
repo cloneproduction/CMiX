@@ -8,6 +8,7 @@ using Avalonia.Controls.Metadata;
 using Avalonia.Controls.Primitives;
 using Avalonia.Data;
 using Avalonia.Input;
+using Avalonia.Interactivity;
 using Avalonia.Media;
 using Avalonia.Threading;
 using CMiX.UI.Modes;
@@ -97,6 +98,16 @@ public class NumericInput : TemplatedControl, IModeTemporary
         set => SetValue(InnerRightContentProperty, value);
     }
 
+    // A commit of a text that is not a number and not an expression raises it. The value does not change.
+    public static readonly RoutedEvent<EvaluationFailedEventArgs> EvaluationFailedEvent =
+        RoutedEvent.Register<NumericInput, EvaluationFailedEventArgs>(nameof(EvaluationFailed), RoutingStrategies.Bubble);
+
+    public event EventHandler<EvaluationFailedEventArgs>? EvaluationFailed
+    {
+        add => AddHandler(EvaluationFailedEvent, value);
+        remove => RemoveHandler(EvaluationFailedEvent, value);
+    }
+
     static NumericInput()
     {
         IsEditingProperty.Changed.AddClassHandler<NumericInput>(OnIsEditingChanged);
@@ -167,14 +178,17 @@ public class NumericInput : TemplatedControl, IModeTemporary
         _edit?.CancelMode();
     }
 
-    // Only a commit of the edit changes Value. A text that is not a number or an expression keeps the value.
+    // Only a commit of the edit changes Value. A text that is not a number or an expression keeps the value and raises EvaluationFailed.
     private void OnTextChanged()
     {
         if (_edit is not { IsInMode: true })
             return;
 
-        if (!ValueText.TryParse(Text, out double result) && !ValueExpression.TryEvaluate(Text, out result, out _))
+        if (!ValueText.TryParse(Text, out double result) && !ValueExpression.TryEvaluate(Text, out result, out string error))
+        {
+            RaiseEvent(new EvaluationFailedEventArgs(EvaluationFailedEvent, error));
             return;
+        }
 
         if (IsInteger)
             result = NumberRules.ToInteger(result);

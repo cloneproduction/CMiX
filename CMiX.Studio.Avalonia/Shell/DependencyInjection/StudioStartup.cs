@@ -46,11 +46,12 @@ public sealed class StudioStartup
         return CreateMainWindow();
     }
 
-    // Gives the main window its view model, watches the LUT errors and activates every control. The tests start here, with no sync.
+    // Gives the main window its view model, watches the LUT and expression errors and activates every control. The tests start here, with no sync.
     internal MainWindow CreateMainWindow()
     {
         Get<LutErrorWatcher>().Attach();
         var mainWindow = Get<MainWindow>();
+        Get<ExpressionErrorWatcher>().Attach(mainWindow);
         mainWindow.DataContext = Get<Main>();
         Get<ControlRegistry>().ActivateAll();
         // The window asks about unsaved changes against this state.

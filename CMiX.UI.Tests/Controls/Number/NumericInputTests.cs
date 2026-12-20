@@ -101,15 +101,33 @@ public class NumericInputTests
     }
 
     [AvaloniaFact]
-    public void Commit_InvalidExpression_KeepsTheValue()
+    public void Commit_InvalidExpression_RaisesEvaluationFailedAndKeepsTheValue()
     {
         var input = StartEdit(4, isInteger: false);
+        var errors = new List<string>();
+        input.EvaluationFailed += (_, e) => errors.Add(e.Error);
 
         EditBox(input).Text = "2*";
         input.Commit();
 
         Assert.Equal(4, input.Value);
         Assert.False(input.IsEditing);
+        var error = Assert.Single(errors);
+        Assert.False(string.IsNullOrWhiteSpace(error));
+    }
+
+    [AvaloniaFact]
+    public void Commit_ValidExpression_RaisesNoEvaluationFailed()
+    {
+        var input = StartEdit(1, isInteger: false);
+        var count = 0;
+        input.EvaluationFailed += (_, _) => count++;
+
+        EditBox(input).Text = "2*3";
+        input.Commit();
+
+        Assert.Equal(6, input.Value);
+        Assert.Equal(0, count);
     }
 
     [AvaloniaFact]
