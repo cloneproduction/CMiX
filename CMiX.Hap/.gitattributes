@@ -1,0 +1,4 @@
+* text=auto
+*.cs text eol=crlf
+*.mov binary
+CMiX.Hap.Tests/Fixtures/*.packets.txt -text

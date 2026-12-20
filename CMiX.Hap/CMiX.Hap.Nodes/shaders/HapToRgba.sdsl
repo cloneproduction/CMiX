@@ -1,0 +1,45 @@
+// SPDX-FileCopyrightText: 2017-2026 CloneProduction Shanghai Company Limited and CMiX contributors
+// SPDX-License-Identifier: LGPL-3.0-or-later
+
+// Turns the planes of a HAP frame into linear RGBA. Texture0 is the color plane, Texture1 is the BC4 alpha plane.
+// ColorMode has the values of CMiX.Hap.Codec.HapColorMode. CropScale hides the padded border of the planes.
+// The YCoCg math comes from KlakHap HapY.shader (MIT).
+shader HapToRgba : TextureFX
+{
+    int ColorMode = 0;
+    float2 CropScale = float2(1, 1);
+
+    static const int YCoCg = 1;
+    static const int YCoCgWithAlphaPlane = 2;
+    static const int AlphaOnly = 3;
+
+    float3 SRgbToLinearExact(float3 srgb)
+    {
+        float3 low = srgb / 12.92;
+        float3 high = pow((srgb + 0.055) / 1.055, 2.4);
+        return lerp(low, high, step(0.04045, srgb));
+    }
+
+    float3 YCoCgToLinear(float4 color)
+    {
+        float2 coCg = color.xy - 128.0 / 255.0;
+        float scale = 1.0 / (color.z * 255.0 / 8.0 + 1.0);
+        float co = coCg.x * scale;
+        float cg = coCg.y * scale;
+        float3 rgb = float3(co - cg, cg, -co - cg) + color.w;
+        return SRgbToLinearExact(saturate(rgb));
+    }
+
+    stage override float4 Shading()
+    {
+        float2 uv = streams.TexCoord * CropScale;
+        float4 color = Texture0.SampleLevel(PointSampler, uv, 0);
+        if (ColorMode == YCoCg)
+            return float4(YCoCgToLinear(color), 1);
+        if (ColorMode == YCoCgWithAlphaPlane)
+            return float4(YCoCgToLinear(color), Texture1.SampleLevel(PointSampler, uv, 0).r);
+        if (ColorMode == AlphaOnly)
+            return float4(1, 1, 1, color.r);
+        return color;
+    }
+};

@@ -1,0 +1,11 @@
+packet|stream_index=0|pts=0|duration=512|size=1107|pos=36
+packet|stream_index=0|pts=512|duration=512|size=1053|pos=1143
+packet|stream_index=0|pts=1024|duration=512|size=1124|pos=2196
+packet|stream_index=0|pts=1536|duration=512|size=1143|pos=3320
+packet|stream_index=0|pts=2048|duration=512|size=1092|pos=4463
+packet|stream_index=0|pts=2560|duration=512|size=1104|pos=5555
+packet|stream_index=0|pts=3072|duration=512|size=1062|pos=6659
+packet|stream_index=0|pts=3584|duration=512|size=1116|pos=7721
+packet|stream_index=0|pts=4096|duration=512|size=1116|pos=8837
+packet|stream_index=0|pts=4608|duration=512|size=1050|pos=9953
+stream|index=0|codec_name=hap|codec_type=video|codec_tag_string=Hap1|time_base=1/15360

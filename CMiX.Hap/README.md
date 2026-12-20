@@ -1,0 +1,30 @@
+# CMiX.Hap
+
+CMiX.Hap is a library that plays HAP video clips with their audio. It reads MOV files, decodes HAP frames and PCM audio, and keeps the playhead in step with a shared clock. It has no vvvv type and no Stride reference. It is a test place, and it is moved into CMiX.Engine later.
+
+## Threads
+
+| Thread | Types that run on it | What it does |
+|---|---|---|
+| Main thread (the update of the node) | `ClipPlayer`, `Playhead`, `ShownFrame`, `HapPlayerNode`, `HapTexture`, `HapToRgba` | Takes the opened clip, moves the playhead, chooses the shown frame, asks the reader for frames, publishes the clock position for the audio, uploads the frame. |
+| Reader thread, one for each open clip | `ReaderLoop`, `ClipReader`, `ClipAudioReader`, `HapDecoder`, `PcmDecoder` | Reads and decodes the wanted video frames into the `FrameWindow` and the wanted PCM blocks into the `PcmRing`. |
+| Audio thread of the audio engine | `ClipAudioSource`, `RendererSwitch`, `AudioRenderer`, `RingBlockCache`, `GainRamp` | Fills each audio buffer from the `PcmRing` at the clock position. |
+| Pool tasks | `ClipOpening`, `ClipSession.Dispose`, the chunks of `HapDecoder.TryDecodeParallel` | Open a clip, close a clip, decode the chunks of one frame. |
+
+The rules:
+
+- The main thread does not wait for another thread. `ClipPlayer.Dispose` is the exception: it waits until the reader thread ends and the file is closed.
+- A thread gives a value to another thread as one immutable record with one volatile write: `ClipState`, `ReaderRequest`, `ReaderReport`, `AudioTarget`.
+- `FramePool` and `FrameWindow` share one lock. The reader thread and the main thread hold it for a short time only.
+- `PcmRing` has one writer (the reader thread) and one reader (the audio thread), and no lock. A slot has a version, and the audio thread drops a copy when the version moved.
+- `AudioRenderer.Read` takes no lock, allocates nothing and reads no file.
+- A closed clip ends on a pool task in this order: the reader thread ends, the frame buffers go to the `FrameBufferStore` of the player, the file closes.
+
+## Words
+
+- A frame is a video frame. A PCM frame is one audio sample for each channel. In the folder `Audio`, the short word frame is a PCM frame.
+- A sample is a sample of the MOV file in the folder `Mov`: one video frame or one PCM frame. In the folder `Audio`, a sample is one PCM value of one channel.
+- A block is a block of the `PcmRing`: 1024 PCM frames. A texture block is the 4 x 4 pixels of a BC texture.
+- A chunk is a chunk of the MOV file in the folder `Mov`. A `HapChunk` is one part of a chunked HAP frame.
+
+License: see LICENSE, COPYING and THIRD-PARTY-NOTICES.md.
