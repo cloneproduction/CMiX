@@ -134,11 +134,12 @@ public sealed class HapPlayerNode : IDisposable
     }
 
     // Makes a new Transport only when a pin changes, so a frame with no change allocates nothing.
+    // Equals is true for two NaN speeds: a Speed pin that gives NaN is no change.
     private Transport TransportOf(bool playing, PlayDirection direction, PlayMode playMode, float speed, int seekFrame,
         bool doSeek, double? changeTime)
     {
         if (transport.Playing == playing && transport.Direction == direction && transport.PlayMode == playMode
-            && transportSpeed == speed && transport.SeekFrame == seekFrame && transport.DoSeek == doSeek
+            && transportSpeed.Equals(speed) && transport.SeekFrame == seekFrame && transport.DoSeek == doSeek
             && transport.ChangeTime == changeTime)
             return transport;
         transport = new Transport
