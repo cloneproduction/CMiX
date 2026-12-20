@@ -122,7 +122,15 @@ internal static class ClipOpening
         var track = index.Audio;
         if (track == null || format == null)
             return null;
-        return ClipAudio.Create(file, track, format, ShiftFramesOf(index, track, format), time);
+        return ClipAudio.Create(
+            file, track, format, ShiftFramesOf(index, track, format), VideoFrameAudioFramesOf(index.Video, format), time);
+    }
+
+    // The audio frames of one video frame of the mean length, rounded up.
+    private static long VideoFrameAudioFramesOf(MovTrack<VideoDescription> video, PcmFormat format)
+    {
+        var seconds = (double)video.TimeTable.TotalTicks / video.Timescale / video.TimeTable.SampleCount;
+        return (long)Math.Ceiling(seconds * format.SampleRate);
     }
 
     // The empty first edits delay the tracks. The picture starts at frame 0, so the sound moves by the video delay

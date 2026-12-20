@@ -14,11 +14,13 @@ internal sealed record ClipAudio(
     double ShiftFrames)
 {
     public static ClipAudio Create(
-        ClipFile file, MovTrack<AudioDescription> track, PcmFormat format, double shiftFrames, TimeProvider time)
+        ClipFile file, MovTrack<AudioDescription> track, PcmFormat format, double shiftFrames, long videoFrameAudioFrames,
+        TimeProvider time)
     {
         var ring = SampleRing.ForOneSecond(format.ChannelCount, format.SampleRate);
         var reader = new ClipAudioReader(file, track.SampleTable, format, ring);
-        var renderer = new AudioRenderer(ring, format.SampleRate, track.SampleTable.SampleCount, time);
+        var renderer = new AudioRenderer(
+            ring, format.SampleRate, track.SampleTable.SampleCount, videoFrameAudioFrames, time);
         return new ClipAudio(track, format, reader, renderer, shiftFrames);
     }
 }

@@ -14,7 +14,9 @@ internal sealed class AudioRenderer
     private readonly GainRamp ramp;
     private readonly TimeProvider time;
     private readonly long frameCount;
+    private readonly long shortGapFrames;
     private readonly float[] clipFrame;
+    private readonly float[] silentFrame;
     private AudioTarget? target;
     private double position;
     private AudioCycle playingCycle;
@@ -24,13 +26,22 @@ internal sealed class AudioRenderer
     private bool jumpPending;
 
     public AudioRenderer(SampleRing ring, double sampleRate, long frameCount, TimeProvider time)
+        : this(ring, sampleRate, frameCount, 0, time)
+    {
+    }
+
+    // frameCount is the length of the audio track. On a cycle that is longer than the audio by shortGapFrames at the
+    // most, the last audio frame fills the gap, so a loop has no hole. A longer gap is silent.
+    public AudioRenderer(SampleRing ring, double sampleRate, long frameCount, long shortGapFrames, TimeProvider time)
     {
         cache = new SampleBlockCache(ring);
         ramp = new GainRamp();
         this.time = time;
         this.frameCount = frameCount;
+        this.shortGapFrames = shortGapFrames;
         SampleRate = sampleRate;
         clipFrame = new float[ring.ChannelCount];
+        silentFrame = new float[ring.ChannelCount];
     }
 
     public double SampleRate { get; }
@@ -190,13 +201,19 @@ internal sealed class AudioRenderer
     }
 
     // A frame of the cycle reads its clip frame. With no cycle, a frame outside the clip reads the first or the last
-    // frame. A clip frame past the audio of the file gives false.
+    // frame. On a cycle, a clip frame past the audio of the file reads the last audio frame when the gap is short,
+    // else a silent frame.
     private bool TryFrame(long frame, out ReadOnlySpan<float> samples)
     {
-        var inside = Math.Clamp(frame, 0, frameCount - 1);
-        if (playingCycle.HasCycle)
-            inside = playingCycle.ClipFrameOf(frame);
-        return cache.TryGetFrame(inside, playingGeneration, out samples);
+        if (!playingCycle.HasCycle)
+            return cache.TryGetFrame(Math.Clamp(frame, 0, frameCount - 1), playingGeneration, out samples);
+        var inside = playingCycle.ClipFrameOf(frame);
+        if (inside < frameCount)
+            return cache.TryGetFrame(inside, playingGeneration, out samples);
+        if (frameCount > 0 && playingCycle.ClipFrames - frameCount <= shortGapFrames)
+            return cache.TryGetFrame(frameCount - 1, playingGeneration, out samples);
+        samples = silentFrame;
+        return true;
     }
 
     // Mono goes to every output channel. A clip channel past the output channels is dropped. An output channel past
