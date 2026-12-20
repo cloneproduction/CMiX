@@ -1,18 +1,17 @@
 // SPDX-FileCopyrightText: 2017-2026 CloneProduction Shanghai Company Limited and CMiX contributors
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
-using System.Diagnostics;
 using System.Globalization;
+using CMiX.UI.Tests.Support;
 using NCalc;
 using NCalc.Exceptions;
 using Xunit;
-using Xunit.Abstractions;
 
 namespace CMiX.UI.Tests;
 
 // These tests pin what the NCalc package does with the text that an operator can type in the edit box of a value.
 // An update of NCalc that changes a result, a result type or an exception type fails a test here.
-public class NCalcProbeTests(ITestOutputHelper output)
+public class NCalcProbeTests
 {
     private static Expression Create(string text)
     {
@@ -25,19 +24,7 @@ public class NCalcProbeTests(ITestOutputHelper output)
 
     private static object Evaluate(string text) => Create(text).Evaluate()!;
 
-    private static void WithFrenchCulture(Action action)
-    {
-        var before = CultureInfo.CurrentCulture;
-        CultureInfo.CurrentCulture = new CultureInfo("fr-FR");
-        try
-        {
-            action();
-        }
-        finally
-        {
-            CultureInfo.CurrentCulture = before;
-        }
-    }
+    private static void WithFrenchCulture(Action action) => CultureScope.Run("fr-FR", action);
 
     [Fact]
     public void Evaluate_IntegerProduct_GivesInt32()
@@ -386,14 +373,5 @@ public class NCalcProbeTests(ITestOutputHelper output)
     public void FromOptions_NoOption_KeepsTheCacheOn()
     {
         Assert.True(ExpressionConfiguration.FromOptions(ExpressionOptions.None).CacheEnabled);
-    }
-
-    // The time of the first Evaluate goes to the test output. The test asserts nothing.
-    [Fact]
-    public void Evaluate_FirstCall_WritesTheTime()
-    {
-        var watch = Stopwatch.StartNew();
-        Evaluate("1920/3");
-        output.WriteLine($"Evaluate took {watch.Elapsed.TotalMilliseconds:0.0} ms.");
     }
 }

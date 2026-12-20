@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2017-2026 CloneProduction Shanghai Company Limited and CMiX contributors
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
-using System.Globalization;
+using CMiX.UI.Tests.Support;
 using CMiX.UI.Values;
 using Xunit;
 
@@ -71,22 +71,6 @@ public class ValueExpressionTests
         Assert.Equal("The result is too large.", error);
     }
 
-    [Theory]
-    [InlineData("1%0")]
-    [InlineData("2*")]
-    [InlineData("2.5^1")]
-    [InlineData("abc")]
-    [InlineData("'a'")]
-    [InlineData("-1^0")]
-    [InlineData("1/0")]
-    [InlineData("")]
-    [InlineData(null)]
-    public void TryEvaluate_FailedExpression_GivesAnError(string? text)
-    {
-        Assert.False(ValueExpression.TryEvaluate(text, out _, out string error));
-        Assert.False(string.IsNullOrWhiteSpace(error));
-    }
-
     [Fact]
     public void TryEvaluate_ValidExpression_GivesNoError()
     {
@@ -143,9 +127,10 @@ public class ValueExpressionTests
 
     [Theory]
     [MemberData(nameof(InvalidTexts))]
-    public void TryEvaluate_InvalidText_ReturnsFalse(string? text)
+    public void TryEvaluate_InvalidText_ReturnsFalseWithAnError(string? text)
     {
-        Assert.False(ValueExpression.TryEvaluate(text, out _, out _));
+        Assert.False(ValueExpression.TryEvaluate(text, out _, out string error));
+        Assert.False(string.IsNullOrWhiteSpace(error));
     }
 
     [Theory]
@@ -154,23 +139,15 @@ public class ValueExpressionTests
     [InlineData("Sqrt(-1)")]
     [InlineData("9**9999")]
     [InlineData("0/0")]
-    public void TryEvaluate_NotFinite_ReturnsFalse(string text)
+    public void TryEvaluate_NotFinite_ReturnsFalseWithAnError(string text)
     {
-        Assert.False(ValueExpression.TryEvaluate(text, out _, out _));
+        Assert.False(ValueExpression.TryEvaluate(text, out _, out string error));
+        Assert.False(string.IsNullOrWhiteSpace(error));
     }
 
     [Fact]
     public void TryEvaluate_CommaDecimalInAFrenchCulture_ReturnsFalse()
     {
-        var before = CultureInfo.CurrentCulture;
-        CultureInfo.CurrentCulture = new CultureInfo("fr-FR");
-        try
-        {
-            Assert.False(ValueExpression.TryEvaluate("0,5*2", out _, out _));
-        }
-        finally
-        {
-            CultureInfo.CurrentCulture = before;
-        }
+        CultureScope.Run("fr-FR", () => Assert.False(ValueExpression.TryEvaluate("0,5*2", out _, out _)));
     }
 }
