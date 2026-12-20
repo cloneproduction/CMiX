@@ -4,9 +4,10 @@ CMiX.Hap.Nodes holds the vvvv nodes of the HAP player. The nodes are in the cate
 
 ## Use the nodes in vvvv
 
-1. Use vvvv 8.0-0497. The project references VL.Core and VL.Stride.Runtime of this build.
-2. Put the test patch `HapPlayerTest.vl` in any folder. The owner makes the test patch.
-3. Add `CMiX.Hap.Nodes.csproj` to the dependencies of the patch as a file, as the probe patch did with `HapProbe.csproj`.
+1. The project uses the vvvv packages of CMiX: VL.Core and VL.Stride.Runtime 2026.8.0-0296-g8e308ce467.
+   The owner runs a newer vvvv.
+2. Put the patch in a folder outside the project folders.
+3. Add `CMiX.Hap.Nodes.csproj` to the dependencies of the patch as a file.
    vvvv builds the project and its reference `CMiX.Hap`.
 4. Open the node browser and find `HapPlayer` in `CMiX.Engine.Texturing.Sources`.
 
