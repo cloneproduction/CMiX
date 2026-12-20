@@ -169,12 +169,12 @@ public sealed class ClipPlayer : IDisposable
         Span<long> ahead = stackalloc long[ReadAheadRules.WindowSize];
         var count = open.Playhead.FramesAhead(transport.PlayMode, time, engineFramesPerSecond, ahead);
         var generation = open.Playhead.Anchor.Generation;
-        var audioFrame = (long)Math.Floor(audioPosition);
+        var pcmFrame = (long)Math.Floor(audioPosition);
         var frames = ahead[..count];
-        if (lastRequest != null && lastRequest.Holds(frames, position.AudioDirection, transport.PlayMode, generation, audioFrame))
+        if (lastRequest != null && lastRequest.Holds(frames, position.AudioDirection, transport.PlayMode, generation, pcmFrame))
             return;
         lastRequest = new ReaderRequest(
-            ImmutableArray.Create(frames), position.AudioDirection, transport.PlayMode, generation, audioFrame);
+            ImmutableArray.Create(frames), position.AudioDirection, transport.PlayMode, generation, pcmFrame);
         open.Loop.Request(lastRequest);
     }
 
@@ -198,7 +198,7 @@ public sealed class ClipPlayer : IDisposable
         if (open.Audio == null)
             return 0;
         var frames = open.Playhead.MediaSecondsAt(mode, time) * open.Audio.Format.SampleRate;
-        return frames + open.Audio.ShiftFrames;
+        return frames + open.Audio.ShiftPcmFrames;
     }
 
     private void Publish(ClipState next) => Volatile.Write(ref state, next);

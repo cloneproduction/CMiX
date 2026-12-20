@@ -87,7 +87,7 @@ internal sealed class ReaderLoop : IDisposable
     private bool Step(ReaderRequest wanted)
     {
         var video = StepVideo(wanted);
-        var sound = audio != null && audio.Step(wanted.AudioFrame, wanted.Direction, wanted.Mode, wanted.Generation);
+        var sound = audio != null && audio.Step(wanted.PcmFrame, wanted.Direction, wanted.Mode, wanted.Generation);
         return video || sound;
     }
 

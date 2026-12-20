@@ -5,18 +5,18 @@ namespace CMiX.Hap.Audio;
 
 // The copies of the last ring blocks that the audio thread read. A frame and its neighbours come from these copies,
 // so the audio thread copies a block from the ring once, and a fade out can play a block that the ring does not hold any more.
-internal sealed class SampleBlockCache
+internal sealed class RingBlockCache
 {
     public const int EntryCount = 4;
 
-    private readonly SampleRing ring;
+    private readonly PcmRing ring;
     private readonly float[][] entries;
     private readonly long[] blocks;
     private readonly int[] frameCounts;
     private readonly long[] lastUses;
     private long uses;
 
-    public SampleBlockCache(SampleRing ring)
+    public RingBlockCache(PcmRing ring)
     {
         this.ring = ring;
         entries = new float[EntryCount][];
@@ -25,7 +25,7 @@ internal sealed class SampleBlockCache
         blocks = new long[EntryCount];
         frameCounts = new int[EntryCount];
         lastUses = new long[EntryCount];
-        Array.Fill(blocks, SampleRing.NoBlock);
+        Array.Fill(blocks, PcmRing.NoBlock);
     }
 
     public int ChannelCount => ring.ChannelCount;
@@ -61,7 +61,7 @@ internal sealed class SampleBlockCache
             if (lastUses[entry] < lastUses[oldest])
                 oldest = entry;
         }
-        blocks[oldest] = SampleRing.NoBlock;
+        blocks[oldest] = PcmRing.NoBlock;
         if (!ring.TryCopy(block, entries[oldest], out var count))
             return -1;
         blocks[oldest] = block;

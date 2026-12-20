@@ -10,7 +10,7 @@ namespace CMiX.Hap.Audio;
 // The position is on the cycle of the target: Loop and PingPong go on at an edge with no fade, Stop fades out there.
 internal sealed class AudioRenderer
 {
-    private readonly SampleBlockCache cache;
+    private readonly RingBlockCache cache;
     private readonly GainRamp ramp;
     private readonly TimeProvider time;
     private readonly long frameCount;
@@ -26,16 +26,16 @@ internal sealed class AudioRenderer
     private double smoothedError;
     private bool jumpPending;
 
-    public AudioRenderer(SampleRing ring, double sampleRate, long frameCount, TimeProvider time)
+    public AudioRenderer(PcmRing ring, double sampleRate, long frameCount, TimeProvider time)
         : this(ring, sampleRate, frameCount, 0, time)
     {
     }
 
     // frameCount is the length of the audio track. On a cycle that is longer than the audio by shortGapFrames at the
     // most, the last audio frame fills the gap, so a loop has no hole. A longer gap is silent.
-    public AudioRenderer(SampleRing ring, double sampleRate, long frameCount, long shortGapFrames, TimeProvider time)
+    public AudioRenderer(PcmRing ring, double sampleRate, long frameCount, long shortGapFrames, TimeProvider time)
     {
-        cache = new SampleBlockCache(ring);
+        cache = new RingBlockCache(ring);
         ramp = new GainRamp();
         this.time = time;
         this.frameCount = frameCount;
@@ -136,7 +136,7 @@ internal sealed class AudioRenderer
             return;
         var length = move * (ramp.FadeFrames + 2);
         var blocks = Math.Abs(length) / cache.BlockFrames;
-        var count = (int)Math.Min(SampleBlockCache.EntryCount - 1, Math.Ceiling(blocks));
+        var count = (int)Math.Min(RingBlockCache.EntryCount - 1, Math.Ceiling(blocks));
         for (var index = 1; index <= count; index++)
             TryFrame((long)Math.Floor(position + length * index / count), out _);
     }

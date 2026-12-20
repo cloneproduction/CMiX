@@ -46,7 +46,7 @@ public class AudioRendererShortAudioTests
     // Plays 20 buffers in Loop from WrapIndex frames before the end of the cycle. The first buffer holds the fade in.
     private static float[] ReadAcrossTheWrap(int audioFrames)
     {
-        var ring = SampleRing.ForOneSecond(1, Rate);
+        var ring = PcmRing.ForOneSecond(1, Rate);
         var time = new ManualTimeProvider(Rate);
         var renderer = new AudioRenderer(ring, Rate, audioFrames, VideoFrame, time);
         Fill(ring, audioFrames);
@@ -61,7 +61,7 @@ public class AudioRendererShortAudioTests
         return output;
     }
 
-    private static void Fill(SampleRing ring, int audioFrames)
+    private static void Fill(PcmRing ring, int audioFrames)
     {
         var samples = new float[ring.BlockFrames];
         Array.Fill(samples, Signal);

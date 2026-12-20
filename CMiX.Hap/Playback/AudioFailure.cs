@@ -3,5 +3,5 @@
 
 namespace CMiX.Hap.Playback;
 
-// A block of audio frames that the reader did not read, as a block that goes past the end of the file.
-internal sealed record AudioFailure(long FirstFrame, int FrameCount);
+// A block of PCM frames that the reader did not read, as a block that goes past the end of the file.
+internal sealed record AudioFailure(long FirstPcmFrame, int PcmFrameCount);

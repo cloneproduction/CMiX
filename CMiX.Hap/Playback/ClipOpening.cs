@@ -139,11 +139,11 @@ internal static class ClipOpening
         if (track == null || format == null)
             return null;
         return ClipAudio.Create(
-            file, track, format, ShiftFramesOf(index, track, format), VideoFrameAudioFramesOf(index.Video, format), time);
+            file, track, format, ShiftPcmFramesOf(index, track, format), PcmFramesPerVideoFrameOf(index.Video, format), time);
     }
 
     // The audio frames of one video frame of the mean length, rounded up.
-    private static long VideoFrameAudioFramesOf(MovTrack<VideoDescription> video, PcmFormat format)
+    private static long PcmFramesPerVideoFrameOf(MovTrack<VideoDescription> video, PcmFormat format)
     {
         var seconds = (double)video.TimeTable.TotalTicks / video.Timescale / video.TimeTable.SampleCount;
         return (long)Math.Ceiling(seconds * format.SampleRate);
@@ -151,7 +151,7 @@ internal static class ClipOpening
 
     // The empty first edits delay the tracks. The picture starts at frame 0, so the sound moves by the video delay
     // minus the audio delay. A file with no movie timescale gives no shift.
-    private static double ShiftFramesOf(MovIndex index, MovTrack<AudioDescription> track, PcmFormat format)
+    private static double ShiftPcmFramesOf(MovIndex index, MovTrack<AudioDescription> track, PcmFormat format)
     {
         if (index.MovieTimescale <= 0)
             return 0;

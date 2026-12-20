@@ -5,7 +5,7 @@ using CMiX.Hap.Audio;
 
 namespace CMiX.Hap.Tests.Support;
 
-// A mono clip of one second that holds exactly 440 periods of a sine, so it loops with no step, in a sample ring.
+// A mono clip of one second that holds exactly 440 periods of a sine, so it loops with no step, in a PCM ring.
 // A renderer reads it on a manual clock at 48 kHz into one output channel.
 internal sealed class SineAudio
 {
@@ -16,9 +16,9 @@ internal sealed class SineAudio
 
     private const int Periods = 440;
 
-    private readonly SampleRing ring;
+    private readonly PcmRing ring;
 
-    private SineAudio(SampleRing ring, ManualTimeProvider time, AudioRenderer renderer)
+    private SineAudio(PcmRing ring, ManualTimeProvider time, AudioRenderer renderer)
     {
         this.ring = ring;
         Time = time;
@@ -46,7 +46,7 @@ internal sealed class SineAudio
 
     public static SineAudio Open()
     {
-        var ring = SampleRing.ForOneSecond(1, Rate);
+        var ring = PcmRing.ForOneSecond(1, Rate);
         var time = new ManualTimeProvider(Rate);
         var audio = new SineAudio(ring, time, new AudioRenderer(ring, Rate, FrameCount, time));
         audio.Fill();

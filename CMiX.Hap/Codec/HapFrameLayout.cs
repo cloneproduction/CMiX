@@ -12,7 +12,7 @@ public sealed class HapFrameLayout
     // The largest width and height of a clip that plays: the largest texture of Direct3D 11.
     public const int MaxSize = 16384;
 
-    private const int BlockSize = 4;
+    private const int TextureBlockSize = 4;
 
     private readonly Plane[] planes;
 
@@ -94,7 +94,7 @@ public sealed class HapFrameLayout
     {
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(width);
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(height);
-        long blocks = (long)(Padded(width) / BlockSize) * (Padded(height) / BlockSize);
+        long blocks = (long)(Padded(width) / TextureBlockSize) * (Padded(height) / TextureBlockSize);
         var planes = new Plane[textures.Length];
         long offset = 0;
         for (var index = 0; index < textures.Length; index++)
@@ -122,7 +122,7 @@ public sealed class HapFrameLayout
 
     private static PlaneTexture Bc6HSigned => new(HapTextureFormat.BC6HSigned, HapSectionType.TextureBC6HSigned);
 
-    private static int Padded(int size) => (int)(((long)size + BlockSize - 1) / BlockSize * BlockSize);
+    private static int Padded(int size) => (int)(((long)size + TextureBlockSize - 1) / TextureBlockSize * TextureBlockSize);
 
     private sealed record PlaneTexture(HapTextureFormat Format, byte Code);
 

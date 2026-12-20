@@ -5,11 +5,11 @@ using CMiX.Hap.Audio;
 
 namespace CMiX.Hap.Tests.Support;
 
-// The whole decoded audio of a fixture clip in a sample ring, and a renderer that reads it on a manual clock.
+// The whole decoded audio of a fixture clip in a PCM ring, and a renderer that reads it on a manual clock.
 // The fixture audio is a beep of 1760 Hz in the first 40 ms, then a sine of 440 Hz that peaks at about 0.125.
 internal sealed class AudioFixture
 {
-    private AudioFixture(PcmFixture pcm, SampleRing ring, ManualTimeProvider time, AudioRenderer renderer)
+    private AudioFixture(PcmFixture pcm, PcmRing ring, ManualTimeProvider time, AudioRenderer renderer)
     {
         Pcm = pcm;
         Ring = ring;
@@ -19,7 +19,7 @@ internal sealed class AudioFixture
 
     public PcmFixture Pcm { get; }
 
-    public SampleRing Ring { get; }
+    public PcmRing Ring { get; }
 
     public ManualTimeProvider Time { get; }
 
@@ -31,7 +31,7 @@ internal sealed class AudioFixture
     {
         var frameCount = (int)FixtureClip.ReadIndex(name).Audio!.SampleTable.SampleCount;
         var pcm = PcmFixture.Read(name, frameCount);
-        var ring = SampleRing.ForOneSecond(pcm.Format.ChannelCount, pcm.Format.SampleRate);
+        var ring = PcmRing.ForOneSecond(pcm.Format.ChannelCount, pcm.Format.SampleRate);
         var time = new ManualTimeProvider((long)pcm.Format.SampleRate);
         var fixture = new AudioFixture(pcm, ring, time, new AudioRenderer(ring, pcm.Format.SampleRate, frameCount, time));
         fixture.Fill();

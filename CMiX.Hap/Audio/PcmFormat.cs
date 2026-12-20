@@ -28,7 +28,7 @@ internal sealed record PcmFormat(
     public int BytesPerFrame => BytesPerSample * ChannelCount;
 
     // False for a rate that is not a number or is outside MinSampleRate to MaxSampleRate. Such a track does not play:
-    // the sample ring gets its size from the rate.
+    // the PCM ring gets its size from the rate.
     public bool HasPlayableSampleRate => SampleRate >= MinSampleRate && SampleRate <= MaxSampleRate;
 
     // Gives false for a tag that is not PCM, as mp4a, and for more than MaxChannelCount channels.

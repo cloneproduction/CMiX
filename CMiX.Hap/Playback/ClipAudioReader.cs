@@ -6,7 +6,7 @@ using CMiX.Hap.Mov;
 
 namespace CMiX.Hap.Playback;
 
-// Reads and decodes the PCM audio of a clip into its sample ring, one block per step, on the reader thread.
+// Reads and decodes the PCM audio of a clip into its PCM ring, one block per step, on the reader thread.
 // The wanted blocks go from the audio position in the play direction, and a quarter of the ring behind it.
 // Loop wraps at the end of the clip. The other play modes stop at the ends: the blocks behind hold a PingPong turn.
 // A block that fails is skipped until it leaves the wanted blocks or the generation changes.
@@ -15,13 +15,13 @@ internal sealed class ClipAudioReader
     private readonly ClipFile file;
     private readonly SampleTable samples;
     private readonly PcmFormat format;
-    private readonly SampleRing ring;
+    private readonly PcmRing ring;
     private readonly byte[] bytes;
     private readonly float[] decoded;
     private readonly long[] wanted;
     private readonly ReadFailures failed;
 
-    public ClipAudioReader(ClipFile file, SampleTable samples, PcmFormat format, SampleRing ring)
+    public ClipAudioReader(ClipFile file, SampleTable samples, PcmFormat format, PcmRing ring)
     {
         this.file = file;
         this.samples = samples;
@@ -33,9 +33,9 @@ internal sealed class ClipAudioReader
         failed = new ReadFailures(wanted.Length);
     }
 
-    public SampleRing Ring => ring;
+    public PcmRing Ring => ring;
 
-    public long FrameCount => samples.SampleCount;
+    public long PcmFrameCount => samples.SampleCount;
 
     public int FailureCount { get; private set; }
 
@@ -45,14 +45,14 @@ internal sealed class ClipAudioReader
 
     private int BehindBlocks => ring.BlockCount / 4;
 
-    private long BlockTotal => (FrameCount + ring.BlockFrames - 1) / ring.BlockFrames;
+    private long BlockTotal => (PcmFrameCount + ring.BlockFrames - 1) / ring.BlockFrames;
 
     // Reads the first wanted block that the ring does not hold. Gives false when the ring holds every wanted block.
-    public bool Step(long frame, int direction, PlayMode mode, long generation)
+    public bool Step(long pcmFrame, int direction, PlayMode mode, long generation)
     {
-        if (FrameCount == 0)
+        if (PcmFrameCount == 0)
             return false;
-        var count = WantedBlocks(frame, direction, mode);
+        var count = WantedBlocks(pcmFrame, direction, mode);
         var wantedBlocks = wanted.AsSpan(0, count);
         failed.Keep(wantedBlocks, generation);
         foreach (var block in wantedBlocks)
@@ -65,9 +65,9 @@ internal sealed class ClipAudioReader
         return false;
     }
 
-    private int WantedBlocks(long frame, int direction, PlayMode mode)
+    private int WantedBlocks(long pcmFrame, int direction, PlayMode mode)
     {
-        var center = Math.Clamp(frame, 0, FrameCount - 1) / ring.BlockFrames;
+        var center = Math.Clamp(pcmFrame, 0, PcmFrameCount - 1) / ring.BlockFrames;
         var sign = 1;
         if (direction < 0)
             sign = -1;
@@ -93,7 +93,7 @@ internal sealed class ClipAudioReader
     private void Read(long block, ReadOnlySpan<long> keep)
     {
         var first = block * ring.BlockFrames;
-        var count = (int)Math.Min(ring.BlockFrames, FrameCount - first);
+        var count = (int)Math.Min(ring.BlockFrames, PcmFrameCount - first);
         var done = 0;
         while (done < count)
         {

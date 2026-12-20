@@ -17,7 +17,7 @@ public class ClipAudioReaderTests
     public void Step_Forward_FillsTheRingWithTheDecodedFrames()
     {
         var reader = Open(ClipFile.OpenRead(Fixtures.ClipPath(Name)));
-        var pcm = PcmFixture.Read(Name, (int)reader.FrameCount);
+        var pcm = PcmFixture.Read(Name, (int)reader.PcmFrameCount);
 
         Fill(reader, 3000, 1, PlayMode.PlayOnceAndHold, 0);
 
@@ -74,7 +74,7 @@ public class ClipAudioReaderTests
     {
         var track = FixtureClip.ReadIndex(Name).Audio!;
         Assert.True(PcmFormat.TryFrom(track.Description, out var format));
-        var ring = SampleRing.ForOneSecond(format.ChannelCount, format.SampleRate);
+        var ring = PcmRing.ForOneSecond(format.ChannelCount, format.SampleRate);
         return new ClipAudioReader(file, track.SampleTable, format, ring);
     }
 

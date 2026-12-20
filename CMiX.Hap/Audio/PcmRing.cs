@@ -8,7 +8,7 @@ namespace CMiX.Hap.Audio;
 // so a block stays good after a seek.
 // One producer (the reader thread) writes and one consumer (the audio thread) copies. No lock, no allocation.
 // A slot has a version: odd while the producer writes it. The consumer keeps a copy only when the version did not move.
-internal sealed class SampleRing
+internal sealed class PcmRing
 {
     public const int DefaultBlockFrames = 1024;
     public const int MinBlockCount = 8;
@@ -20,7 +20,7 @@ internal sealed class SampleRing
     private readonly int[] slotFrameCounts;
     private readonly int[] slotVersions;
 
-    public SampleRing(int channelCount, int blockFrames, int blockCount)
+    public PcmRing(int channelCount, int blockFrames, int blockCount)
     {
         ChannelCount = channelCount;
         BlockFrames = blockFrames;
@@ -41,10 +41,10 @@ internal sealed class SampleRing
     public int BlockSampleCount => BlockFrames * ChannelCount;
 
     // A ring that holds about one second of the clip audio.
-    public static SampleRing ForOneSecond(int channelCount, double sampleRate)
+    public static PcmRing ForOneSecond(int channelCount, double sampleRate)
     {
         var blocks = (int)Math.Ceiling(sampleRate / DefaultBlockFrames);
-        return new SampleRing(channelCount, DefaultBlockFrames, Math.Max(MinBlockCount, blocks));
+        return new PcmRing(channelCount, DefaultBlockFrames, Math.Max(MinBlockCount, blocks));
     }
 
     // Producer: true when a slot holds the block.

@@ -6,7 +6,7 @@ using CMiX.Hap.Audio;
 
 namespace CMiX.Hap.Tests.Audio;
 
-public class SampleRingTests
+public class PcmRingTests
 {
     private const int Channels = 2;
     private const int BlockFrames = 4;
@@ -14,7 +14,7 @@ public class SampleRingTests
     [Fact]
     public void TryCopy_WrittenBlock_GivesItsFrames()
     {
-        var ring = new SampleRing(Channels, BlockFrames, 3);
+        var ring = new PcmRing(Channels, BlockFrames, 3);
         ring.Write(5, [1, 2, 3, 4, 5, 6], 3, []);
         var copy = new float[ring.BlockSampleCount];
 
@@ -27,7 +27,7 @@ public class SampleRingTests
     [Fact]
     public void TryCopy_BlockThatTheRingDoesNotHold_GivesFalse()
     {
-        var ring = new SampleRing(Channels, BlockFrames, 3);
+        var ring = new PcmRing(Channels, BlockFrames, 3);
         ring.Write(5, new float[8], 4, []);
 
         Assert.False(ring.TryCopy(6, new float[ring.BlockSampleCount], out _));
@@ -38,7 +38,7 @@ public class SampleRingTests
     [Fact]
     public void Write_FullRing_ReplacesABlockThatIsNotKept()
     {
-        var ring = new SampleRing(Channels, BlockFrames, 2);
+        var ring = new PcmRing(Channels, BlockFrames, 2);
         ring.Write(1, new float[8], 4, []);
         ring.Write(2, new float[8], 4, []);
 
@@ -52,7 +52,7 @@ public class SampleRingTests
     [Fact]
     public void Write_EveryBlockKept_GivesFalse()
     {
-        var ring = new SampleRing(Channels, BlockFrames, 2);
+        var ring = new PcmRing(Channels, BlockFrames, 2);
         ring.Write(1, new float[8], 4, []);
         ring.Write(2, new float[8], 4, []);
 
@@ -66,7 +66,7 @@ public class SampleRingTests
     {
         const int WantedCopies = 2000;
         const int LimitMilliseconds = 5000;
-        var ring = new SampleRing(Channels, 256, 4);
+        var ring = new PcmRing(Channels, 256, 4);
         var mixed = 0;
         var copies = 0;
         using var done = new ManualResetEventSlim();
