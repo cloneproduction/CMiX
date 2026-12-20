@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="CMiX.Hap/CMiX.Hap.csproj" />
+  <Project Path="CMiX.Hap.Tests/CMiX.Hap.Tests.csproj" />
+</Solution>
