@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <StrideAssemblyProcessor>false</StrideAssemblyProcessor>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="VL.Core" Version="2026.8.0-0497-g7911ce04b2" />
+    <PackageReference Include="VL.Stride.Runtime" Version="2026.8.0-0497-g7911ce04b2" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\CMiX.Hap\CMiX.Hap.csproj" />
+  </ItemGroup>
+
+</Project>
