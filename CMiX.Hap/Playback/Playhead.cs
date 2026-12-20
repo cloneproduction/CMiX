@@ -39,6 +39,28 @@ internal sealed class Playhead
         return PositionAt(transport.PlayMode, time);
     }
 
+    // Writes the frames that the playhead shows at the next engine updates into frames, the nearest first, each once,
+    // and gives their count. It samples the anchor of the last Update, as ReadAheadRules says, and changes nothing.
+    // A paused or ended playhead gives its frame only. After the end in PlayOnceAndEject it gives no frame.
+    public int FramesAhead(PlayMode mode, double time, double engineFramesPerSecond, Span<long> frames)
+    {
+        var count = 0;
+        for (var sample = 0; count < frames.Length && ReadAheadRules.NeedsSample(sample, count); sample++)
+        {
+            var position = PositionAt(mode, time + ReadAheadRules.SampleTimeOf(sample, engineFramesPerSecond));
+            if (!position.HasFrame)
+                break;
+            if (!frames[..count].Contains(position.Frame))
+            {
+                frames[count] = position.Frame;
+                count++;
+            }
+            if (anchor.Ended || anchor.Speed == 0)
+                break;
+        }
+        return count;
+    }
+
     private long TotalTicks => times.TotalTicks;
 
     private long TicksAt(double time) => ClockExtrapolation.TicksAt(anchor, time, timescale);

@@ -79,7 +79,7 @@ public class FrameWindowTests
         Assert.Equal(2, pool.FreeCount);
     }
 
-    private static FramePool NewPool() => new(Layout.TotalByteCount, ReadAheadRules.DefaultWindowSize + 1, 16);
+    private static FramePool NewPool() => new(Layout.TotalByteCount, ReadAheadRules.WindowSize + 1, 16);
 
     private static void AddFrames(FrameWindow window, FramePool pool, params long[] frames)
     {

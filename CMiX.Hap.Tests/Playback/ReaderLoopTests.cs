@@ -8,7 +8,7 @@ namespace CMiX.Hap.Tests.Playback;
 
 public class ReaderLoopTests
 {
-    private const int WindowSize = ReadAheadRules.DefaultWindowSize;
+    private const int WindowSize = 4;
 
     [Fact]
     public void Request_PlayingForward_FillsTheWindowOnTheReaderThread()
@@ -17,7 +17,7 @@ public class ReaderLoopTests
         using var loop = new ReaderLoop(reader);
         loop.Start();
 
-        loop.Request(new ReaderRequest(3, 1, 1, PlayMode.Loop, 0, 0));
+        loop.Request(new ReaderRequest([3, 4, 5, 6], 1, PlayMode.Loop, 0, 0));
 
         Polling.Until(() => loop.Report.FramesDecoded == WindowSize, "the window fills");
         Assert.Equal([3, 4, 5, 6], FixtureClip.HeldFrames(reader, reader.FrameCount));
@@ -55,7 +55,7 @@ public class ReaderLoopTests
         stream.Dispose();
         loop.Start();
 
-        loop.Request(new ReaderRequest(0, 1, 1, PlayMode.Loop, 0, 0));
+        loop.Request(new ReaderRequest([0, 1, 2, 3], 1, PlayMode.Loop, 0, 0));
 
         Polling.Until(() => !loop.IsRunning, "the reader thread ends");
         Assert.True(loop.Report.HasError);

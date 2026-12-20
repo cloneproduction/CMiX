@@ -9,8 +9,7 @@ namespace CMiX.Hap.Tests.Playback;
 // The fixtures hold 10 frames. The reader runs with no thread: each Step reads one frame.
 public class ClipReaderTests
 {
-    private const int Forward = 1;
-    private const int WindowSize = ReadAheadRules.DefaultWindowSize;
+    private const int WindowSize = 4;
 
     [Theory]
     [InlineData("hap")]
@@ -19,7 +18,7 @@ public class ClipReaderTests
     {
         var reader = FixtureClip.OpenReader(name, WindowSize);
 
-        FixtureClip.Fill(reader, 2, Forward, 1, PlayMode.Loop, 0);
+        FixtureClip.Fill(reader, [2, 3, 4, 5], 0);
 
         Assert.Equal([2, 3, 4, 5], FixtureClip.HeldFrames(reader, reader.FrameCount));
         foreach (var frame in new long[] { 2, 3, 4, 5 })
@@ -35,7 +34,7 @@ public class ClipReaderTests
     {
         var reader = FixtureClip.OpenReader("hap", WindowSize);
 
-        Assert.True(reader.Step(0, Forward, 1, PlayMode.Loop, 0));
+        Assert.True(reader.Step([0, 1, 2, 3], 0));
 
         Assert.Equal(1, reader.Window.Count);
     }
@@ -44,9 +43,9 @@ public class ClipReaderTests
     public void Step_WindowHoldsEveryWantedFrame_GivesFalse()
     {
         var reader = FixtureClip.OpenReader("hap", WindowSize);
-        FixtureClip.Fill(reader, 0, Forward, 1, PlayMode.Loop, 0);
+        FixtureClip.Fill(reader, [0, 1, 2, 3], 0);
 
-        Assert.False(reader.Step(0, Forward, 1, PlayMode.Loop, 0));
+        Assert.False(reader.Step([0, 1, 2, 3], 0));
     }
 
     [Fact]
@@ -54,7 +53,7 @@ public class ClipReaderTests
     {
         var reader = FixtureClip.OpenReader("hap", WindowSize);
 
-        FixtureClip.Fill(reader, 8, Forward, 1, PlayMode.Loop, 0);
+        FixtureClip.Fill(reader, [8, 9, 0, 1], 0);
 
         Assert.Equal([0, 1, 8, 9], FixtureClip.HeldFrames(reader, reader.FrameCount));
     }
@@ -64,7 +63,7 @@ public class ClipReaderTests
     {
         var reader = FixtureClip.OpenReader("hap", WindowSize);
 
-        FixtureClip.Fill(reader, 0, Forward, 3, PlayMode.Loop, 0);
+        FixtureClip.Fill(reader, [0, 3, 6, 9], 0);
 
         Assert.Equal([0, 3, 6, 9], FixtureClip.HeldFrames(reader, reader.FrameCount));
     }
@@ -73,9 +72,9 @@ public class ClipReaderTests
     public void Step_PlayheadMoves_DropsThePassedFrames()
     {
         var reader = FixtureClip.OpenReader("hap", WindowSize);
-        FixtureClip.Fill(reader, 0, Forward, 1, PlayMode.Loop, 0);
+        FixtureClip.Fill(reader, [0, 1, 2, 3], 0);
 
-        FixtureClip.Fill(reader, 2, Forward, 1, PlayMode.Loop, 0);
+        FixtureClip.Fill(reader, [2, 3, 4, 5], 0);
 
         Assert.Equal([2, 3, 4, 5], FixtureClip.HeldFrames(reader, reader.FrameCount));
         Assert.Equal(WindowSize, reader.Pool.RentedCount);
@@ -85,9 +84,9 @@ public class ClipReaderTests
     public void Step_Seek_DropsTheOldFramesAndReturnsTheirBuffers()
     {
         var reader = FixtureClip.OpenReader("hap", WindowSize);
-        FixtureClip.Fill(reader, 0, Forward, 1, PlayMode.Loop, 0);
+        FixtureClip.Fill(reader, [0, 1, 2, 3], 0);
 
-        reader.Step(1, Forward, 1, PlayMode.Loop, 1);
+        reader.Step([1, 2, 3, 4], 1);
 
         Assert.Equal(1, reader.Window.Count);
         Assert.Equal(1, reader.Pool.RentedCount);
@@ -100,13 +99,13 @@ public class ClipReaderTests
     public void Step_ManyStepsAfterTheFirstFill_AllocatesNoBuffer()
     {
         var reader = FixtureClip.OpenReader("hapq-chunks4", WindowSize);
-        FixtureClip.Fill(reader, 0, Forward, 1, PlayMode.Loop, 0);
+        FixtureClip.Fill(reader, [0, 1, 2, 3], 0);
         var allocations = reader.Pool.AllocationCount;
 
         for (var generation = 0; generation < 3; generation++)
         {
             for (long frame = 0; frame < 25; frame++)
-                FixtureClip.Fill(reader, frame % reader.FrameCount, Forward, 1 + generation, PlayMode.PingPong, generation);
+                FixtureClip.Fill(reader, FramesFrom(frame, 1 + generation, reader.FrameCount), generation);
         }
 
         Assert.Equal(allocations, reader.Pool.AllocationCount);
@@ -114,14 +113,20 @@ public class ClipReaderTests
     }
 
     [Fact]
-    public void Step_NoFrame_DropsEveryFrame()
+    public void Step_NoWantedFrame_DropsEveryFrame()
     {
         var reader = FixtureClip.OpenReader("hap", WindowSize);
-        FixtureClip.Fill(reader, 0, Forward, 1, PlayMode.Loop, 0);
+        FixtureClip.Fill(reader, [0, 1, 2, 3], 0);
 
-        Assert.False(reader.Step(PlayheadPosition.NoFrame, 0, 1, PlayMode.PlayOnceAndEject, 0));
+        Assert.False(reader.Step([], 0));
 
         Assert.Equal(0, reader.Window.Count);
         Assert.Equal(0, reader.Pool.RentedCount);
+    }
+
+    // The window of frames from the frame, step apart, wrapped at the end of the clip.
+    private static long[] FramesFrom(long frame, int step, long frameCount)
+    {
+        return [.. Enumerable.Range(0, WindowSize).Select(index => (frame + (long)index * step) % frameCount).Distinct()];
     }
 }

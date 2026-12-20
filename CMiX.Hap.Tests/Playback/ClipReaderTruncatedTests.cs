@@ -10,8 +10,7 @@ namespace CMiX.Hap.Tests.Playback;
 // The file ends 10 bytes into the sample of frame 5, so the frames from 5 have no full sample.
 public class ClipReaderTruncatedTests
 {
-    private const int Forward = 1;
-    private const int WindowSize = ReadAheadRules.DefaultWindowSize;
+    private const int WindowSize = 4;
     private const string Name = "hap";
 
     [Fact]
@@ -19,7 +18,7 @@ public class ClipReaderTruncatedTests
     {
         var reader = OpenCutAtFrame5();
 
-        FixtureClip.Fill(reader, 4, Forward, 1, PlayMode.Loop, 0);
+        FixtureClip.Fill(reader, [4, 5, 6, 7], 0);
 
         Assert.Equal([4], FixtureClip.HeldFrames(reader, reader.FrameCount));
         Assert.Equal(3, reader.FailureCount);
@@ -31,9 +30,9 @@ public class ClipReaderTruncatedTests
     public void Step_FailedFramesStillWanted_DoesNotReadThemAgain()
     {
         var reader = OpenCutAtFrame5();
-        FixtureClip.Fill(reader, 4, Forward, 1, PlayMode.Loop, 0);
+        FixtureClip.Fill(reader, [4, 5, 6, 7], 0);
 
-        Assert.False(reader.Step(4, Forward, 1, PlayMode.Loop, 0));
+        Assert.False(reader.Step([4, 5, 6, 7], 0));
 
         Assert.Equal(3, reader.FailureCount);
     }
@@ -42,9 +41,9 @@ public class ClipReaderTruncatedTests
     public void Step_NewGeneration_ReadsTheFailedFramesAgain()
     {
         var reader = OpenCutAtFrame5();
-        FixtureClip.Fill(reader, 4, Forward, 1, PlayMode.Loop, 0);
+        FixtureClip.Fill(reader, [4, 5, 6, 7], 0);
 
-        FixtureClip.Fill(reader, 4, Forward, 1, PlayMode.Loop, 1);
+        FixtureClip.Fill(reader, [4, 5, 6, 7], 1);
 
         Assert.Equal(6, reader.FailureCount);
     }
@@ -54,7 +53,7 @@ public class ClipReaderTruncatedTests
     {
         var reader = OpenCutAtFrame5();
 
-        FixtureClip.Fill(reader, 1, Forward, 1, PlayMode.Loop, 0);
+        FixtureClip.Fill(reader, [1, 2, 3, 4], 0);
 
         Assert.Equal([1, 2, 3, 4], FixtureClip.HeldFrames(reader, reader.FrameCount));
         Assert.True(reader.Window.TryGet(4, out var decoded));

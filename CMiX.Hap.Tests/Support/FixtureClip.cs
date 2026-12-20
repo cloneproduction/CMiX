@@ -56,11 +56,11 @@ internal static class FixtureClip
     }
 
     // Steps the reader until the window holds every wanted frame.
-    public static void Fill(ClipReader reader, long frame, int direction, int step, PlayMode mode, long generation)
+    public static void Fill(ClipReader reader, long[] frames, long generation)
     {
         for (var index = 0; index < 64; index++)
         {
-            if (!reader.Step(frame, direction, step, mode, generation))
+            if (!reader.Step(frames, generation))
                 return;
         }
         Assert.Fail("The reader did not fill its window in 64 steps.");

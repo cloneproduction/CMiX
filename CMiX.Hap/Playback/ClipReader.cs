@@ -6,7 +6,7 @@ using CMiX.Hap.Mov;
 
 namespace CMiX.Hap.Playback;
 
-// Reads and decodes the frames of a clip into its frame window, one frame per step.
+// Reads and decodes the wanted frames of a clip into its frame window, one frame per step, the nearest first.
 // A frame that fails is skipped until it leaves the wanted frames or the generation changes.
 internal sealed class ClipReader
 {
@@ -15,7 +15,7 @@ internal sealed class ClipReader
     private readonly HapFrameLayout layout;
     private readonly FramePool pool;
     private readonly FrameWindow window;
-    private readonly long[] wanted;
+    private readonly int windowSize;
     private readonly List<long> failed;
     private long failedGeneration;
 
@@ -26,11 +26,12 @@ internal sealed class ClipReader
         this.layout = layout;
         this.pool = pool;
         this.window = window;
-        wanted = new long[windowSize];
+        this.windowSize = windowSize;
         failed = new List<long>(windowSize);
     }
 
-    // The reader of a clip with a window of windowSize frames and a pool of one more buffer.
+    // The reader of a clip with a window of windowSize frames and a pool of one more buffer for the leased frame.
+    // The pool makes a buffer at its first use only, so a clip that needs fewer frames allocates fewer buffers.
     public static ClipReader Create(ClipFile file, SampleTable samples, HapFrameLayout layout, int windowSize)
     {
         var pool = new FramePool(layout.TotalByteCount, windowSize + 1, LargestSampleSize(samples));
@@ -50,15 +51,16 @@ internal sealed class ClipReader
     public FrameFailure? LastFailure { get; private set; }
 
     // Drops the frames that are not wanted, then reads and decodes the first wanted frame that the window does not hold.
-    // Gives false when the window holds every wanted frame, so the caller can wait.
-    public bool Step(long frame, int direction, int step, PlayMode mode, long generation)
+    // Only the first windowSize frames count. Gives false when the window holds every wanted frame, so the caller can wait.
+    public bool Step(ReadOnlySpan<long> frames, long generation)
     {
-        var count = ReadAheadRules.WantedFrames(frame, direction, step, mode, FrameCount, wanted);
-        var wantedFrames = wanted.AsSpan(0, count);
+        var wantedFrames = frames[..Math.Min(frames.Length, windowSize)];
         window.Keep(wantedFrames, generation);
         KeepFailures(wantedFrames, generation);
         foreach (var next in wantedFrames)
         {
+            if (next < 0 || next >= FrameCount)
+                continue;
             if (window.Contains(next) || failed.Contains(next))
                 continue;
             Read(next, generation);

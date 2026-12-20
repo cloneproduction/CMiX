@@ -3,37 +3,43 @@
 
 namespace CMiX.Hap.Playback;
 
-// The frames that the reader holds: the wanted frame first, then the next frames in play order.
-// Loop wraps, PingPong turns at the first and the last frame, the two PlayOnce modes stop at the end.
+// The frames that the reader holds, and the frames that the player looks at behind the playhead.
+// The player samples the playhead at every half engine update, from now to UpdatesAhead updates later. The sample at
+// the half update finds the frame of an update that comes early, so a jitter of the clock does not show a gap.
 internal static class ReadAheadRules
 {
-    public const int DefaultWindowSize = 4;
+    // The most frames that the window holds: one per sample of the UpdatesAhead updates.
+    public const int WindowSize = 2 * UpdatesAhead + 1;
+
+    public const int UpdatesAhead = 4;
+
+    // A slow clip samples on until it holds this many frames, so the reader can read ahead on a slow disk.
+    public const int MinFramesAhead = 4;
+
+    // The most samples of one prediction. A clip that plays very slowly holds fewer frames.
+    public const int MaxSamples = 64;
 
     private const int MaxBehindCount = 256;
 
-    // Writes the frames into wanted and gives their count. A frame comes once only, so the count can be smaller
-    // than the length of wanted: a clip shorter than the window, a PlayOnce end, or a step that comes back to a frame.
-    // Direction is the sign of the play order: 1, -1, or 0 for no motion. Step is the frame count between two frames.
-    public static int WantedFrames(long frame, int direction, int step, PlayMode mode, long frameCount, Span<long> wanted)
+    private const double DefaultEngineFramesPerSecond = 60;
+
+    // The time of a sample after the time of the update: half an engine update per sample.
+    // An engine rate of 0 or less, or NaN, gives 60 frames per second.
+    public static double SampleTimeOf(int sample, double engineFramesPerSecond)
     {
-        if (frame < 0 || frame >= frameCount || wanted.Length == 0)
-            return 0;
-        wanted[0] = frame;
-        if (direction == 0 || step <= 0)
-            return 1;
-        var count = 1;
-        // A PingPong turn comes back over held frames, so the search goes up to twice the window.
-        for (var index = 1; index < 2 * wanted.Length && count < wanted.Length; index++)
-        {
-            var next = FrameAfter(frame, direction, (long)step * index, mode, frameCount);
-            if (next < 0)
-                break;
-            if (wanted[..count].Contains(next))
-                continue;
-            wanted[count] = next;
-            count++;
-        }
-        return count;
+        var rate = engineFramesPerSecond;
+        if (rate <= 0 || double.IsNaN(rate))
+            rate = DefaultEngineFramesPerSecond;
+        return sample / (2 * rate);
+    }
+
+    // True when the prediction needs the next sample: the window is not full, and the samples do not cover the
+    // updates ahead yet or hold fewer than MinFramesAhead frames.
+    public static bool NeedsSample(int sample, int frameCount)
+    {
+        if (sample >= MaxSamples || frameCount >= WindowSize)
+            return false;
+        return sample <= 2 * UpdatesAhead || frameCount < MinFramesAhead;
     }
 
     // Writes the frame, then the frames before it in play order, into behind, and gives their count.
@@ -76,35 +82,6 @@ internal static class ReadAheadRules
         if (double.IsNaN(step) || step < 1)
             return 1;
         return (int)Math.Min(step, int.MaxValue);
-    }
-
-    // Gives -1 when a PlayOnce mode reaches the end before the distance.
-    private static long FrameAfter(long frame, int direction, long distance, PlayMode mode, long frameCount)
-    {
-        if (mode == PlayMode.Loop)
-            return FloorMod(frame + Math.Sign(direction) * distance, frameCount);
-        if (mode == PlayMode.PingPong)
-            return PingPongFrame(frame, direction, distance, frameCount);
-        var next = frame + Math.Sign(direction) * distance;
-        if (next < 0 || next >= frameCount)
-            return -1;
-        return next;
-    }
-
-    // PingPong shows the first and the last frame once at a turn: 0 1 ... N-1 N-2 ... 1 0 1.
-    // A place on the cycle of 2 (N - 1) gives the frame: the first half goes up, the second half goes down.
-    private static long PingPongFrame(long frame, int direction, long distance, long frameCount)
-    {
-        if (frameCount == 1)
-            return 0;
-        var cycle = 2 * (frameCount - 1);
-        var place = frame;
-        if (direction < 0)
-            place = cycle - frame;
-        var folded = FloorMod(place + distance, cycle);
-        if (folded < frameCount)
-            return folded;
-        return cycle - folded;
     }
 
     private static long FloorMod(long value, long divisor)

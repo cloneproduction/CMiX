@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2017-2026 CloneProduction Shanghai Company Limited and CMiX contributors
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
+using System.Collections.Immutable;
 using CMiX.Hap.Audio;
 
 namespace CMiX.Hap.Playback;
@@ -76,7 +77,7 @@ public sealed class ClipPlayer : IDisposable
     public void Open(string path)
     {
         Close();
-        opening = ClipOpening.Start(path, ReadAheadRules.DefaultWindowSize, time);
+        opening = ClipOpening.Start(path, ReadAheadRules.WindowSize, time);
         Publish(ClipState.Opening());
     }
 
@@ -87,7 +88,8 @@ public sealed class ClipPlayer : IDisposable
         Publish(ClipState.Closed());
     }
 
-    // Time is in seconds of the shared clock. The engine frame rate sets the step of the read-ahead at a high speed.
+    // Time is in seconds of the shared clock. The engine frame rate gives the times of the next updates, so the reader
+    // reads the frames that they show.
     public void Update(Transport transport, double time, double engineFramesPerSecond)
     {
         TakeOpenedClip();
@@ -102,7 +104,7 @@ public sealed class ClipPlayer : IDisposable
         }
         position = session.Playhead.Update(transport, time);
         ShowFrame(session, transport, engineFramesPerSecond);
-        RequestFrames(session, transport, engineFramesPerSecond);
+        RequestFrames(session, transport, time, engineFramesPerSecond);
         PublishAudio(session, transport);
     }
 
@@ -144,13 +146,14 @@ public sealed class ClipPlayer : IDisposable
     }
 
     // The reader thread wakes only when the request changes.
-    private void RequestFrames(ClipSession open, Transport transport, double engineFramesPerSecond)
+    private void RequestFrames(ClipSession open, Transport transport, double time, double engineFramesPerSecond)
     {
-        var step = ReadAheadRules.StepOf(transport.Speed, open.Info.FramesPerSecond, engineFramesPerSecond);
+        Span<long> ahead = stackalloc long[ReadAheadRules.WindowSize];
+        var count = open.Playhead.FramesAhead(transport.PlayMode, time, engineFramesPerSecond, ahead);
         var generation = open.Playhead.Anchor.Generation;
         var audioFrame = (long)Math.Floor(AudioPositionOf(open));
         var wanted = new ReaderRequest(
-            position.Frame, position.AudioDirection, step, transport.PlayMode, generation, audioFrame);
+            ImmutableArray.Create(ahead[..count]), position.AudioDirection, transport.PlayMode, generation, audioFrame);
         if (wanted == lastRequest)
             return;
         lastRequest = wanted;

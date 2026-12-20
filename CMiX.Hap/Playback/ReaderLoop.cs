@@ -94,7 +94,7 @@ internal sealed class ReaderLoop : IDisposable
     private bool StepVideo(ReaderRequest wanted)
     {
         var start = Stopwatch.GetTimestamp();
-        if (!reader.Step(wanted.Frame, wanted.Direction, wanted.Step, wanted.Mode, wanted.Generation))
+        if (!reader.Step(wanted.Frames.AsSpan(), wanted.Generation))
             return false;
         var milliseconds = Stopwatch.GetElapsedTime(start).TotalMilliseconds;
         var next = new ReaderReport(reader.DecodedCount, reader.FailureCount, milliseconds, reader.LastFailure, string.Empty);
