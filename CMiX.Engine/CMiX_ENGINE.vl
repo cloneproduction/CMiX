@@ -864,6 +864,14 @@
           </Node>
           <ControlPoint Id="AzzWDSyaAjFLsdoZjtVt6u" Bounds="550,301" />
           <ControlPoint Id="FfCsybbsPGgQDva01ZxEQF" Bounds="821,601" />
+          <Pad Id="U8WJ16oIj99LKAJQMxSs1a" Comment="Max FPS" Bounds="531,100,58,23" ShowValueBox="true" isIOBox="true" Value="3">
+            <p:TypeAnnotation LastCategoryFullName="Primitive" LastDependency="VL.CoreLib.vl">
+              <Choice Kind="TypeFlag" Name="Float32" />
+            </p:TypeAnnotation>
+            <p:ValueBoxSettings>
+              <p:fontsize p:Type="Int32">10</p:fontsize>
+            </p:ValueBoxSettings>
+          </Pad>
         </Canvas>
         <Patch Id="EsviGUM4AunOLDWofKZCgG" Name="Create">
           <Pin Id="CymfyR1qWlfQKN3Q1tZZ5z" Name="SyncOptions" Kind="InputPin" />
