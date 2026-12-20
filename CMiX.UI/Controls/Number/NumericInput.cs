@@ -173,7 +173,7 @@ public class NumericInput : TemplatedControl, IModeTemporary
         if (_edit is not { IsInMode: true })
             return;
 
-        if (!ValueText.TryParse(Text, out double result) && !ValueExpression.TryEvaluate(Text, out result))
+        if (!ValueText.TryParse(Text, out double result) && !ValueExpression.TryEvaluate(Text, out result, out _))
             return;
 
         if (IsInteger)

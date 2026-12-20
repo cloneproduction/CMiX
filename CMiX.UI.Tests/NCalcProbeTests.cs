@@ -94,6 +94,37 @@ public class NCalcProbeTests(ITestOutputHelper output)
     }
 
     [Fact]
+    public void EvaluateBinary_Caret_GivesTheOperandsBeforeTheXor()
+    {
+        var expression = Create("2.5^1");
+        object? left = null;
+        object? right = null;
+        expression.EvaluateBinary += args =>
+        {
+            if (args.BinaryExpression.Type == BinaryExpressionType.BitwiseXOr)
+            {
+                left = args.LeftValue();
+                right = args.RightValue();
+            }
+        };
+
+        expression.Evaluate();
+
+        Assert.Equal(2.5, Assert.IsType<double>(left));
+        Assert.Equal(1, Assert.IsType<int>(right));
+    }
+
+    [Fact]
+    public void EvaluateBinary_HandlerThrows_ThrowsTheSameExceptionOutOfEvaluate()
+    {
+        var expression = Create("2^3");
+        expression.EvaluateBinary += _ => throw new NCalcEvaluationException("probe");
+
+        var exception = Assert.Throws<NCalcEvaluationException>(() => expression.Evaluate());
+        Assert.Equal("probe", exception.Message);
+    }
+
+    [Fact]
     public void Evaluate_CaretOnANegativeNumber_ThrowsOverflowException()
     {
         Assert.Throws<OverflowException>(() => Evaluate("-1^0"));

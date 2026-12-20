@@ -23,17 +23,58 @@ public class ValueExpressionTests
     [InlineData("Max(1, 2)", 2.0)]
     public void TryEvaluate_Arithmetic_GivesTheResult(string text, double expected)
     {
-        Assert.True(ValueExpression.TryEvaluate(text, out double value));
+        Assert.True(ValueExpression.TryEvaluate(text, out double value, out _));
         Assert.Equal(expected, value, Tolerance);
     }
 
-    [Theory]
-    [InlineData("2^3", 1.0)]
-    [InlineData("2.5^1", 3.0)]
-    public void TryEvaluate_Caret_IsXor(string text, double expected)
+    [Fact]
+    public void TryEvaluate_Caret_IsXor()
     {
-        Assert.True(ValueExpression.TryEvaluate(text, out double value));
-        Assert.Equal(expected, value);
+        Assert.True(ValueExpression.TryEvaluate("2^3", out double value, out _));
+        Assert.Equal(1.0, value);
+    }
+
+    [Theory]
+    [InlineData("2.5^1")]
+    [InlineData("1^0.5")]
+    [InlineData("(1/2)^1")]
+    public void TryEvaluate_CaretOnADecimalNumber_ReturnsFalseWithTheError(string text)
+    {
+        Assert.False(ValueExpression.TryEvaluate(text, out _, out string error));
+        Assert.Equal("^ needs whole numbers.", error);
+    }
+
+    [Theory]
+    [InlineData("1%0")]
+    [InlineData("2*")]
+    [InlineData("2.5^1")]
+    [InlineData("abc")]
+    [InlineData("'a'")]
+    [InlineData("-1^0")]
+    [InlineData("1/0")]
+    [InlineData("")]
+    [InlineData(null)]
+    public void TryEvaluate_FailedExpression_GivesAnError(string? text)
+    {
+        Assert.False(ValueExpression.TryEvaluate(text, out _, out string error));
+        Assert.False(string.IsNullOrWhiteSpace(error));
+    }
+
+    [Fact]
+    public void TryEvaluate_ValidExpression_GivesNoError()
+    {
+        Assert.True(ValueExpression.TryEvaluate("2*3", out _, out string error));
+        Assert.Empty(error);
+    }
+
+    [Theory]
+    [InlineData("'a'", "The result is not a number.")]
+    [InlineData("1/0", "The result is not a finite number.")]
+    [InlineData("   ", "The expression is empty.")]
+    public void TryEvaluate_EmptyTextOrNoFiniteNumber_GivesTheTextOfCMiX(string text, string expected)
+    {
+        Assert.False(ValueExpression.TryEvaluate(text, out _, out string error));
+        Assert.Equal(expected, error);
     }
 
     [Theory]
@@ -43,7 +84,7 @@ public class ValueExpressionTests
     [InlineData("Max(1, 2)", 2.0)]
     public void TryEvaluate_AnyCaseFunction_GivesTheResult(string text, double expected)
     {
-        Assert.True(ValueExpression.TryEvaluate(text, out double value));
+        Assert.True(ValueExpression.TryEvaluate(text, out double value, out _));
         Assert.Equal(expected, value, Tolerance);
     }
 
@@ -55,14 +96,14 @@ public class ValueExpressionTests
     [InlineData("E", Math.E)]
     public void TryEvaluate_AnyCaseConstant_GivesTheResult(string text, double expected)
     {
-        Assert.True(ValueExpression.TryEvaluate(text, out double value));
+        Assert.True(ValueExpression.TryEvaluate(text, out double value, out _));
         Assert.Equal(expected, value, Tolerance);
     }
 
     [Fact]
     public void TryEvaluate_UpperCaseExponent_GivesTheNumber()
     {
-        Assert.True(ValueExpression.TryEvaluate("1E3", out double value));
+        Assert.True(ValueExpression.TryEvaluate("1E3", out double value, out _));
         Assert.Equal(1000.0, value);
     }
 
@@ -75,7 +116,7 @@ public class ValueExpressionTests
     [MemberData(nameof(InvalidTexts))]
     public void TryEvaluate_InvalidText_ReturnsFalse(string? text)
     {
-        Assert.False(ValueExpression.TryEvaluate(text, out _));
+        Assert.False(ValueExpression.TryEvaluate(text, out _, out _));
     }
 
     [Theory]
@@ -86,7 +127,7 @@ public class ValueExpressionTests
     [InlineData("0/0")]
     public void TryEvaluate_NotFinite_ReturnsFalse(string text)
     {
-        Assert.False(ValueExpression.TryEvaluate(text, out _));
+        Assert.False(ValueExpression.TryEvaluate(text, out _, out _));
     }
 
     [Fact]
@@ -96,7 +137,7 @@ public class ValueExpressionTests
         CultureInfo.CurrentCulture = new CultureInfo("fr-FR");
         try
         {
-            Assert.False(ValueExpression.TryEvaluate("0,5*2", out _));
+            Assert.False(ValueExpression.TryEvaluate("0,5*2", out _, out _));
         }
         finally
         {
