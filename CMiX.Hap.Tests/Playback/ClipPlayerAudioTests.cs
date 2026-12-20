@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2017-2026 CloneProduction Shanghai Company Limited and CMiX contributors
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
+using CMiX.Hap.Mov;
 using CMiX.Hap.Playback;
 using CMiX.Hap.Tests.Support;
 
@@ -28,6 +29,30 @@ public class ClipPlayerAudioTests
         Assert.Equal(48000, target.Velocity);
         Assert.Equal(0.5f, target.Volume);
         Assert.Equal(0.02, target.OffsetSeconds, 9);
+    }
+
+    // The video track has one media tick per frame of 40 ms. The audio position does not wait for the next tick.
+    [Theory]
+    [InlineData(PlayDirection.Forward, 0, 1)]
+    [InlineData(PlayDirection.Backward, 7680, -1)]
+    public void Update_ClipWithOneTickPerFrame_PublishesTheAudioPositionOfTheTime(
+        PlayDirection direction, double start, int sign)
+    {
+        var builder = new MovBuilder { VideoTimescale = 25, VideoTimes = [new TimeEntry(4, 1)], AudioFrameCount = 7680 };
+        using var folder = TempFolder.Create();
+        using var player = new ClipPlayer();
+        player.Open(folder.Write("ticks.mov", builder.Build()));
+        PlayerPolling.UpdateUntilDone(player);
+        var transport = new Transport { Playing = true, Direction = direction, PlayMode = PlayMode.Loop };
+
+        for (var update = 0; update <= 6; update++)
+        {
+            var time = update / 60.0;
+            player.Update(transport, time, PlayerPolling.EngineFramesPerSecond);
+
+            var expected = (start + sign * time * 48000) % 7680;
+            Assert.Equal(expected, player.AudioRenderer!.Target!.Position, 6);
+        }
     }
 
     [Theory]

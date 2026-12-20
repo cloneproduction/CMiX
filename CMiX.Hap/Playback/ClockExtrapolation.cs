@@ -22,6 +22,17 @@ internal static class ClockExtrapolation
         return anchor.Ticks + travel;
     }
 
+    // The position with the part of a tick. The audio follows it, so its place does not wait for the next tick.
+    public static double ExactTicksAt(PlayheadAnchor anchor, double time, long timescale)
+    {
+        if (anchor.Ended)
+            return anchor.Ticks;
+        var travel = (time - anchor.Time) * timescale * anchor.Speed;
+        if (anchor.Direction == PlayDirection.Backward)
+            return anchor.Ticks - travel;
+        return anchor.Ticks + travel;
+    }
+
     // The tick that the playhead shows. Backward shows the tick before the position,
     // so a backward run from the end of a frame shows that frame first.
     public static long ShownTicks(long ticks, PlayDirection direction)

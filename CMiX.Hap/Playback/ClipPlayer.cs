@@ -18,6 +18,7 @@ public sealed class ClipPlayer : IDisposable
     private ClipSession? session;
     private ClipState state;
     private PlayheadPosition position;
+    private double audioPosition;
     private ReaderRequest? lastRequest;
     private float volume = 1;
 
@@ -109,6 +110,7 @@ public sealed class ClipPlayer : IDisposable
         if (session.TryTellFirstFailure(report, State, out var told))
             Publish(told);
         position = session.Playhead.Update(transport, time);
+        audioPosition = AudioPositionOf(session, transport.PlayMode, time);
         shown.Choose(session, position, transport, engineFramesPerSecond);
         RequestFrames(session, transport, time, engineFramesPerSecond);
         PublishAudio(session, transport);
@@ -155,6 +157,7 @@ public sealed class ClipPlayer : IDisposable
         shown.Clear();
         lastRequest = null;
         position = NoPosition;
+        audioPosition = 0;
         return taken;
     }
 
@@ -164,7 +167,7 @@ public sealed class ClipPlayer : IDisposable
         Span<long> ahead = stackalloc long[ReadAheadRules.WindowSize];
         var count = open.Playhead.FramesAhead(transport.PlayMode, time, engineFramesPerSecond, ahead);
         var generation = open.Playhead.Anchor.Generation;
-        var audioFrame = (long)Math.Floor(AudioPositionOf(open));
+        var audioFrame = (long)Math.Floor(audioPosition);
         var wanted = new ReaderRequest(
             ImmutableArray.Create(ahead[..count]), position.AudioDirection, transport.PlayMode, generation, audioFrame);
         if (wanted == lastRequest)
@@ -182,15 +185,17 @@ public sealed class ClipPlayer : IDisposable
         var generation = open.Playhead.Anchor.Generation;
         var cycle = AudioCycleRules.Of(
             transport.PlayMode, open.Playhead.TotalTicks, open.Playhead.Timescale, open.Audio.Format.SampleRate);
-        open.Audio.Renderer.Publish(cycle, generation, AudioPositionOf(open), velocity, volume, offsetSeconds);
+        open.Audio.Renderer.Publish(cycle, generation, audioPosition, velocity, volume, offsetSeconds);
     }
 
     // The position of the playhead in clip audio frames, moved by the start delays of the tracks. No audio gives 0.
-    private double AudioPositionOf(ClipSession open)
+    // It comes from the time, not from the whole media ticks of the position: a track with few ticks per second
+    // gives a smooth audio position.
+    private static double AudioPositionOf(ClipSession open, PlayMode mode, double time)
     {
         if (open.Audio == null)
             return 0;
-        var frames = (double)position.MediaTicks * open.Audio.Format.SampleRate / open.Playhead.Timescale;
+        var frames = open.Playhead.MediaSecondsAt(mode, time) * open.Audio.Format.SampleRate;
         return frames + open.Audio.ShiftFrames;
     }
 

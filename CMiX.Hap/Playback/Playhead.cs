@@ -65,6 +65,14 @@ internal sealed class Playhead
         return count;
     }
 
+    // The folded media position at the time, in seconds, with the part of a tick: the place of the audio.
+    // It samples the anchor of the last Update and changes nothing.
+    public double MediaSecondsAt(PlayMode mode, double time)
+    {
+        var ticks = ClockExtrapolation.ExactTicksAt(anchor, time, timescale);
+        return FoldedExactTicks(mode, ticks) / timescale;
+    }
+
     private long TicksAt(double time) => ClockExtrapolation.TicksAt(anchor, time, timescale);
 
     private void ApplyTransport(Transport transport, double updateTime)
@@ -140,6 +148,21 @@ internal sealed class Playhead
         return Math.Clamp(shown, 0, TotalTicks - 1);
     }
 
+    // As FoldedTicks, on the position itself: PingPong reflects at the total ticks.
+    private double FoldedExactTicks(PlayMode mode, double ticks)
+    {
+        if (mode == PlayMode.Loop)
+            return FloorMod(ticks, TotalTicks);
+        if (mode == PlayMode.PingPong)
+        {
+            var place = FloorMod(ticks, 2.0 * TotalTicks);
+            if (place < TotalTicks)
+                return place;
+            return 2.0 * TotalTicks - place;
+        }
+        return Math.Clamp(ticks, 0, TotalTicks);
+    }
+
     private int AudioDirection(PlayMode mode, long ticks)
     {
         if (anchor.Ended || anchor.Speed == 0)
@@ -164,6 +187,14 @@ internal sealed class Playhead
         if (place < TotalTicks)
             return place;
         return 2 * TotalTicks - 1 - place;
+    }
+
+    private static double FloorMod(double value, double divisor)
+    {
+        var remainder = value % divisor;
+        if (remainder < 0)
+            return remainder + divisor;
+        return remainder;
     }
 
     private static long FloorMod(long value, long divisor)
