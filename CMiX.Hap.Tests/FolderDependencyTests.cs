@@ -6,6 +6,7 @@ using CMiX.Hap.Tests.Support;
 namespace CMiX.Hap.Tests;
 
 // Mov and Codec use no other folder of the library. Mov does not know Codec, and Codec does not know Mov.
+// Audio uses only Mov.
 public class FolderDependencyTests
 {
     [Fact]
@@ -18,6 +19,12 @@ public class FolderDependencyTests
     public void Scan_CodecFolder_UsesNoAudioPlaybackOrMov()
     {
         Assert.Empty(Violations("Codec", "Audio", "Playback", "Mov"));
+    }
+
+    [Fact]
+    public void Scan_AudioFolder_UsesNoPlaybackOrCodec()
+    {
+        Assert.Empty(Violations("Audio", "Playback", "Codec"));
     }
 
     private static List<string> Violations(string folder, params string[] forbidden)

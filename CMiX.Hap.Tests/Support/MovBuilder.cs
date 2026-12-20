@@ -7,7 +7,7 @@ using static CMiX.Hap.Tests.Support.MovBytes;
 namespace CMiX.Hap.Tests.Support;
 
 // Builds a MOV file in memory: a Hap1 video track of 64 x 64 with one sample per chunk, and an optional
-// sowt audio track of 2 channels at 48000 Hz with one sample per audio frame of 4 bytes.
+// audio track with one sample per audio frame of 4 bytes, sowt with 2 channels at 48000 Hz by default.
 // mdat holds the video samples, then the audio chunks.
 internal sealed class MovBuilder
 {
@@ -36,6 +36,12 @@ internal sealed class MovBuilder
     public int AudioFramesPerChunk { get; init; } = 1024;
 
     public EditEntry[]? AudioEdits { get; init; }
+
+    // The audio sample entry of the stsd atom.
+    public byte[] AudioEntry { get; init; } = SampleEntry("sowt", SoundFields(0, 2, 16, 48000));
+
+    // The sample size of the audio stsz atom. Older QuickTime files write 1.
+    public int AudioSampleSize { get; init; } = AudioFrameSize;
 
     public int EditListVersion { get; init; }
 
@@ -96,7 +102,6 @@ internal sealed class MovBuilder
 
     private byte[] AudioTrak(long audioStart)
     {
-        var entry = SampleEntry("sowt", SoundFields(0, 2, 16, 48000));
         var chunkCount = (AudioFrameCount + AudioFramesPerChunk - 1) / AudioFramesPerChunk;
         var offsets = Enumerable.Range(0, chunkCount)
             .Select(chunk => audioStart + (long)chunk * AudioFramesPerChunk * AudioFrameSize);
@@ -109,9 +114,9 @@ internal sealed class MovBuilder
             runCount = 2;
         }
         var stsc = Body("stsc", VersionAndFlags(0), U32(runCount), runs);
-        var stsz = Body("stsz", VersionAndFlags(0), U32(AudioFrameSize), U32(AudioFrameCount));
+        var stsz = Body("stsz", VersionAndFlags(0), U32(AudioSampleSize), U32(AudioFrameCount));
         var stts = Body("stts", VersionAndFlags(0), U32(1), U32(AudioFrameCount), U32(1));
-        return Trak("soun", 48000, entry, stts, stsc, stsz, offsets.ToArray(), AudioEdits);
+        return Trak("soun", 48000, AudioEntry, stts, stsc, stsz, offsets.ToArray(), AudioEdits);
     }
 
     private byte[] Trak(
