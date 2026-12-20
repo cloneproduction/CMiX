@@ -11,6 +11,7 @@ using Stride.Graphics;
 using VL.Core;
 using VL.Core.Import;
 using VL.Lib.Animation;
+using VL.Lib.Basics.Audio;
 using VL.Lib.Basics.Resources;
 using VL.Stride;
 using VL.Stride.Engine;
@@ -18,7 +19,8 @@ using VL.Stride.Engine;
 namespace CMiX.Engine.Texturing.Sources;
 
 /// <summary>
-/// Plays a HAP clip on the shared clock and outputs the frame of the playhead as one RGBA texture.
+/// Plays a HAP clip on the shared clock and outputs the frame of the playhead as one RGBA texture,
+/// and the PCM audio of the clip as an audio source for VL.Audio.
 /// </summary>
 [ProcessNode(Name = "HapPlayer")]
 public sealed class HapPlayerNode : IDisposable
@@ -32,6 +34,7 @@ public sealed class HapPlayerNode : IDisposable
     private readonly ClipPlayer player;
     private readonly HapTexture planes;
     private readonly HapToRgba toRgba;
+    private readonly ClipAudioSource audioSource;
     private Texture? texture;
     private string loggedMessage = string.Empty;
     private bool lastOpen;
@@ -49,6 +52,7 @@ public sealed class HapPlayerNode : IDisposable
         player = new ClipPlayer();
         planes = new HapTexture();
         toRgba = new HapToRgba(logger);
+        audioSource = new ClipAudioSource();
     }
 
     /// <summary>
@@ -56,8 +60,12 @@ public sealed class HapPlayerNode : IDisposable
     /// </summary>
     /// <param name="time">The seconds of the shared clock. Every peer gives the same Time.</param>
     /// <param name="speed">1 is the normal speed. 0 holds the frame. The maximum is 10.</param>
+    /// <param name="volume">The gain of the audio, from 0 to 1.</param>
+    /// <param name="audioOffset">The audio plays the clock position of this many milliseconds earlier.</param>
+    /// <param name="audioSignal">Connect it to AudioSourceToAudioSignal of VL.Audio, then to AudioOut.</param>
     public void Update(
         out Texture? texture,
+        out IAudioSource audioSignal,
         out ClipStatus status,
         out string message,
         out bool ended,
@@ -76,16 +84,22 @@ public sealed class HapPlayerNode : IDisposable
         PlayMode playMode = PlayMode.Loop,
         float speed = 1,
         int seekFrame = 0,
-        bool doSeek = false)
+        bool doSeek = false,
+        float volume = 1,
+        float audioOffset = 0)
     {
         OpenOrClose(path, open, close);
         var transport = TransportOf(playing, direction, playMode, speed, seekFrame, doSeek);
+        player.Volume = volume;
+        player.AudioOffsetMilliseconds = audioOffset;
         player.Update(transport, time, EngineFramesPerSecond());
+        audioSource.Play(player.AudioRenderer);
         var state = player.State;
         UpdateTexture(state);
         LogMessage(state);
 
         texture = this.texture;
+        audioSignal = audioSource;
         status = state.Status;
         message = state.Message;
         ended = player.Position.Ended;
@@ -95,6 +109,7 @@ public sealed class HapPlayerNode : IDisposable
 
     public void Dispose()
     {
+        audioSource.Play(null);
         player.Dispose();
         toRgba.Dispose();
         planes.Dispose();
