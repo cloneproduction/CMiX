@@ -105,29 +105,11 @@ internal static class ValueExpression
     // A number result gives its value. A bool, a string or null gives false.
     private static bool TryToDouble(object? result, out double value)
     {
-        switch (result)
-        {
-            case int number:
-                value = number;
-                return true;
-            case long number:
-                value = number;
-                return true;
-            case ulong number:
-                value = number;
-                return true;
-            case double number:
-                value = number;
-                return true;
-            case decimal number:
-                value = (double)number;
-                return true;
-            case float number:
-                value = number;
-                return true;
-            default:
-                value = 0;
-                return false;
-        }
+        value = 0;
+        if (result is not (int or long or ulong or double or decimal or float))
+            return false;
+
+        value = Convert.ToDouble(result, CultureInfo.InvariantCulture);
+        return true;
     }
 }
