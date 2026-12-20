@@ -23,6 +23,7 @@ internal sealed class AudioRenderer
     private long playingGeneration;
     private int playingDirection;
     private double lastStep;
+    private double smoothedError;
     private bool jumpPending;
 
     public AudioRenderer(SampleRing ring, double sampleRate, long frameCount, TimeProvider time)
@@ -99,7 +100,7 @@ internal sealed class AudioRenderer
         ramp.SetOutputRate(engineRate);
         var step = current.Cycle.VelocityOf(current.Velocity) / engineRate;
         var clock = ClockAt(current);
-        var move = step * Correction(current, clock, step);
+        var move = step * Correction(current, clock, step, (double)frames / engineRate);
         var volume = Math.Clamp(current.Volume, 0f, 1f);
         for (var index = 0; index < frames; index++)
         {
@@ -130,9 +131,9 @@ internal sealed class AudioRenderer
         return current.Cycle.Wrap(start + velocity * (elapsed - current.OffsetSeconds));
     }
 
-    // The factor of the speed that pulls the audio to the clock. A jump, a new generation, a new cycle or a turn of
-    // the direction fades out first.
-    private double Correction(AudioTarget current, double clock, double step)
+    // The factor of the speed that pulls the audio to the clock, from the smoothed error. A jump of the error of this
+    // buffer, a new generation, a new cycle or a turn of the direction fades out first.
+    private double Correction(AudioTarget current, double clock, double step, double bufferSeconds)
     {
         if (ramp.IsSilent || step == 0)
             return 1;
@@ -144,7 +145,8 @@ internal sealed class AudioRenderer
             jumpPending = true;
             return 1;
         }
-        return DriftCorrection.FactorOf(error, SampleRate);
+        smoothedError = DriftCorrection.Smooth(smoothedError, error, bufferSeconds);
+        return DriftCorrection.FactorOf(smoothedError, SampleRate);
     }
 
     // While the output is silent, the audio position is the clock position.
@@ -154,6 +156,7 @@ internal sealed class AudioRenderer
         playingCycle = current.Cycle;
         playingGeneration = current.Generation;
         playingDirection = Math.Sign(step);
+        smoothedError = 0;
         jumpPending = false;
     }
 
