@@ -94,8 +94,8 @@ public sealed class HapPlayerNode : IDisposable
         player.AudioOffsetMilliseconds = audioOffset;
         player.Update(transport, time, EngineFramesPerSecond());
         audioSource.Play(player.AudioRenderer);
-        var state = player.State;
-        UpdateTexture(state);
+        UpdateTexture(player.State);
+        var state = StateWithPass(player.State);
         LogMessage(state);
 
         texture = this.texture;
@@ -122,7 +122,10 @@ public sealed class HapPlayerNode : IDisposable
         if (close && !lastClose)
             player.Close();
         else if (open && !lastOpen)
+        {
             player.Open(path);
+            toRgba.ClearFailure();
+        }
         lastOpen = open;
         lastClose = close;
     }
@@ -176,7 +179,15 @@ public sealed class HapPlayerNode : IDisposable
         if (frame == null || game == null || commandList == null || scheduler == null)
             return;
         if (planes.Upload(frame, game.GraphicsDevice, commandList))
-            texture = toRgba.Render(planes, game.GraphicsDevice, scheduler);
+            texture = toRgba.Render(planes, game, scheduler);
+    }
+
+    // A failed shader pass is an error of the node. The facts of the clip stay.
+    private ClipState StateWithPass(ClipState state)
+    {
+        if (toRgba.FailureMessage.Length == 0)
+            return state;
+        return state with { Status = ClipStatus.Error, Message = toRgba.FailureMessage };
     }
 
     private void LogMessage(ClipState state)
