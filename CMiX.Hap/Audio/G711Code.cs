@@ -3,22 +3,14 @@
 
 namespace CMiX.Hap.Audio;
 
-// The float value of each of the 256 G.711 codes, A-law and mu-law, from -1 to 1. The tables are constants.
-internal static class G711Table
+// The float value of a G.711 code, A-law and mu-law, from -1 to 1. The value is computed at each call: no table.
+internal static class G711Code
 {
     private const float Scale = 1f / 32768f;
 
-    public static readonly float[] ALaw = Build(ALawToLinear);
+    public static float ALawToFloat(byte code) => ALawToLinear(code) * Scale;
 
-    public static readonly float[] MuLaw = Build(MuLawToLinear);
-
-    private static float[] Build(Func<int, int> toLinear)
-    {
-        var table = new float[256];
-        for (var code = 0; code < table.Length; code++)
-            table[code] = toLinear(code) * Scale;
-        return table;
-    }
+    public static float MuLawToFloat(byte code) => MuLawToLinear(code) * Scale;
 
     // ITU-T G.711 A-law to 16 bit linear.
     private static int ALawToLinear(int code)

@@ -37,8 +37,8 @@ internal static class PcmDecoder
             case (PcmSampleKind.Float, 32, PcmEndian.Big): DecodeFloat32Big(frames, output); break;
             case (PcmSampleKind.Float, 64, PcmEndian.Little): DecodeFloat64Little(frames, output); break;
             case (PcmSampleKind.Float, 64, PcmEndian.Big): DecodeFloat64Big(frames, output); break;
-            case (PcmSampleKind.ALaw, 8, _): DecodeByTable(frames, output, G711Table.ALaw); break;
-            case (PcmSampleKind.MuLaw, 8, _): DecodeByTable(frames, output, G711Table.MuLaw); break;
+            case (PcmSampleKind.ALaw, 8, _): DecodeALaw(frames, output); break;
+            case (PcmSampleKind.MuLaw, 8, _): DecodeMuLaw(frames, output); break;
             default: throw new ArgumentException($"The PCM format {format} has no decoder.", nameof(format));
         }
         return count;
@@ -123,9 +123,15 @@ internal static class PcmDecoder
             samples[index] = (float)BinaryPrimitives.ReadDoubleBigEndian(bytes[(index * 8)..]);
     }
 
-    private static void DecodeByTable(ReadOnlySpan<byte> bytes, Span<float> samples, float[] table)
+    private static void DecodeALaw(ReadOnlySpan<byte> bytes, Span<float> samples)
     {
         for (var index = 0; index < samples.Length; index++)
-            samples[index] = table[bytes[index]];
+            samples[index] = G711Code.ALawToFloat(bytes[index]);
+    }
+
+    private static void DecodeMuLaw(ReadOnlySpan<byte> bytes, Span<float> samples)
+    {
+        for (var index = 0; index < samples.Length; index++)
+            samples[index] = G711Code.MuLawToFloat(bytes[index]);
     }
 }
