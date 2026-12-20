@@ -52,8 +52,9 @@ and they win over the first rule of Answers.
   what the code does. No narrative, no history, no comment on obvious code.
 - Documentation goes into docs/DEVELOPMENT.md. README.md stays short. The other documentation files are
   `ARCHITECTURE.md`, `CMiX.Core.Tests/README-redis.md` (the Redis tests), `CMiX.Engine/shaders/TextureFX/README.md`
-  (the shader library), `CMiX.Core/Shaders/README.md` (the enums of the shader pins) and
-  `docs/tiled-rendering.md` (tiled rendering).
+  (the shader library), `CMiX.Core/Shaders/README.md` (the enums of the shader pins), `docs/tiled-rendering.md`
+  (tiled rendering), `CMiX.Hap/README.md` (the HAP player) and `CMiX.Hap/THIRD-PARTY-NOTICES.md` (the notices of its
+  borrowed code).
 
 ## Plans and execution
 
