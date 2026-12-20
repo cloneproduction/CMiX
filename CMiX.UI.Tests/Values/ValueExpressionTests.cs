@@ -46,7 +46,6 @@ public class ValueExpressionTests
     [InlineData("1^0.5")]
     [InlineData("(1/2)^1")]
     [InlineData("true^1")]
-    [InlineData("1^'a'")]
     public void TryEvaluate_CaretOnANumberThatIsNotWhole_ReturnsFalseWithTheError(string text)
     {
         Assert.False(ValueExpression.TryEvaluate(text, out _, out string error));
@@ -79,7 +78,7 @@ public class ValueExpressionTests
     }
 
     [Theory]
-    [InlineData("'a'", "The result is not a number.")]
+    [InlineData("1 > 0", "The result is not a number.")]
     [InlineData("1/0", "The result is too large.")]
     [InlineData("0/0", "The result is not a finite number.")]
     [InlineData("   ", "The expression is empty.")]
@@ -90,10 +89,29 @@ public class ValueExpressionTests
     }
 
     [Theory]
+    [InlineData("if(1, 2, 3)")]
+    [InlineData("IF(1, 2, 3)")]
+    [InlineData("ifs(1, 2, 3)")]
+    [InlineData("in(1, 2, 3)")]
+    [InlineData("'1.5' * 2")]
+    [InlineData("Max('1,5', 2)")]
+    [InlineData("'a'")]
+    [InlineData("'a'*2")]
+    [InlineData("1^'a'")]
+    [InlineData("2 * if(1, 2, 3)")]
+    [InlineData("-Max(1, in(1, 2))")]
+    public void TryEvaluate_LogicOrText_ReturnsFalseWithTheCommonError(string text)
+    {
+        Assert.False(ValueExpression.TryEvaluate(text, out _, out string error));
+        Assert.Equal("Only numbers, operators and math functions are allowed.", error);
+    }
+
+    [Theory]
     [InlineData("sqrt(4)", 2.0)]
     [InlineData("SQRT(4)", 2.0)]
     [InlineData("pow(2, 2)", 4.0)]
     [InlineData("Max(1, 2)", 2.0)]
+    [InlineData("Min(1, 2)", 1.0)]
     public void TryEvaluate_AnyCaseFunction_GivesTheResult(string text, double expected)
     {
         Assert.True(ValueExpression.TryEvaluate(text, out double value, out _));

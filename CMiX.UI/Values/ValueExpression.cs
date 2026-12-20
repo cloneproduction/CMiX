@@ -4,6 +4,7 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
+using System.Linq;
 using NCalc;
 using NCalc.Exceptions;
 using NCalc.Handlers;
@@ -20,6 +21,9 @@ internal static class ValueExpression
     private const string TooLargeError = "The result is too large.";
     private const string XorOfNotWholeNumberError = "^ needs whole numbers.";
     private const string XorOfNegativeNumberError = "^ needs whole numbers that are not negative.";
+    private const string NotMathError = "Only numbers, operators and math functions are allowed.";
+
+    private static readonly HashSet<string> LogicFunctions = new(StringComparer.OrdinalIgnoreCase) { "if", "ifs", "in" };
 
     public static bool TryEvaluate(string? text, out double value, out string error)
     {
@@ -52,6 +56,12 @@ internal static class ValueExpression
                 return false;
             }
 
+            if (HasLogicOrText(expression.LogicalExpression))
+            {
+                error = NotMathError;
+                return false;
+            }
+
             expression.EvaluateBinary += RejectXorOfNotWholeNumber;
             result = expression.Evaluate();
         }
@@ -81,6 +91,31 @@ internal static class ValueExpression
         }
 
         return true;
+    }
+
+    // True when a node of the parsed expression is a logic function or a text in quotes.
+    private static bool HasLogicOrText(LogicalExpression? node)
+    {
+        switch (node)
+        {
+            case Function function:
+                if (LogicFunctions.Contains(function.Identifier.Name))
+                    return true;
+                return function.Parameters.Any(HasLogicOrText);
+            case NCalc.ValueExpression literal:
+                return literal.Type == NCalc.ValueType.String;
+            case BinaryExpression binary:
+                return HasLogicOrText(binary.LeftExpression) || HasLogicOrText(binary.RightExpression);
+            case UnaryExpression unary:
+                return HasLogicOrText(unary.Expression);
+            case TernaryExpression ternary:
+                return HasLogicOrText(ternary.LeftExpression) || HasLogicOrText(ternary.MiddleExpression)
+                    || HasLogicOrText(ternary.RightExpression);
+            case LogicalExpressionList list:
+                return list.Any(HasLogicOrText);
+            default:
+                return false;
+        }
     }
 
     // ^ is the XOR of two whole numbers that are not negative. Another operand fails, as in Blender.

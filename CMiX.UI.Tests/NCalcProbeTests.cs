@@ -58,6 +58,40 @@ public class NCalcProbeTests
         Assert.Equal("a", Assert.IsType<string>(Evaluate("'a'")));
     }
 
+    [Theory]
+    [InlineData("if(1, 2, 3)", "if")]
+    [InlineData("IF(1, 2, 3)", "IF")]
+    [InlineData("ifs(1, 2, 3)", "ifs")]
+    [InlineData("in(1, 2, 3)", "in")]
+    public void LogicalExpression_LogicFunction_IsAFunctionWithTheTypedName(string text, string name)
+    {
+        var expression = Create(text);
+
+        Assert.False(expression.HasErrors());
+        Assert.Equal(name, Assert.IsType<Function>(expression.LogicalExpression).Identifier.Name);
+    }
+
+    [Fact]
+    public void LogicalExpression_StringLiteral_IsAValueExpressionOfTypeString()
+    {
+        var expression = Create("'1.5' * 2");
+
+        Assert.False(expression.HasErrors());
+        var product = Assert.IsType<BinaryExpression>(expression.LogicalExpression);
+        Assert.Equal(NCalc.ValueType.String, Assert.IsType<ValueExpression>(product.LeftExpression).Type);
+    }
+
+    [Fact]
+    public void LogicalExpression_FunctionArguments_AreItsParameters()
+    {
+        var expression = Create("Max('1,5', 2)");
+
+        Assert.False(expression.HasErrors());
+        var max = Assert.IsType<Function>(expression.LogicalExpression);
+        Assert.Equal(2, max.Parameters.Count);
+        Assert.Equal(NCalc.ValueType.String, Assert.IsType<ValueExpression>(max.Parameters[0]).Type);
+    }
+
     [Fact]
     public void Evaluate_DoubleStar_GivesThePowerAsDouble()
     {
