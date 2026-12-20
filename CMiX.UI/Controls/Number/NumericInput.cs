@@ -25,7 +25,6 @@ public class NumericInput : TemplatedControl, IModeTemporary
 {
     private TextBox? _textBox;
     private TextEdit? _edit;
-    private bool _pressClearsSelection;
 
     public static readonly StyledProperty<double> ValueProperty =
         AvaloniaProperty.Register<NumericInput, double>(nameof(Value), 0.0, defaultBindingMode: BindingMode.TwoWay);
@@ -126,7 +125,6 @@ public class NumericInput : TemplatedControl, IModeTemporary
         {
             _textBox.KeyDown -= TextBox_KeyDown;
             _textBox.RemoveHandler(PointerPressedEvent, TextBox_PointerPressing);
-            _textBox.RemoveHandler(PointerPressedEvent, TextBox_PointerPressed);
         }
 
         _textBox = e.NameScope.Find<TextBox>("PART_TextBox");
@@ -136,7 +134,6 @@ public class NumericInput : TemplatedControl, IModeTemporary
             _edit = TextEdit.Of(_textBox);
             _textBox.KeyDown += TextBox_KeyDown;
             _textBox.AddHandler(PointerPressedEvent, TextBox_PointerPressing, RoutingStrategies.Tunnel);
-            _textBox.AddHandler(PointerPressedEvent, TextBox_PointerPressed, RoutingStrategies.Bubble, handledEventsToo: true);
         }
     }
 
@@ -148,19 +145,13 @@ public class NumericInput : TemplatedControl, IModeTemporary
             control.ExitEditMode();
     }
 
-    // As in Blender, a press in a box with a selection places the cursor, also as the second press of a double click.
-    // The TextBox selects a word on a double click, so the cursor goes to the pointer after the TextBox.
+    // As in Blender, the second press of a double click in a box with a selection places the cursor.
+    // The press is handled here, so the TextBox does not select a word and does not extend the selection on a drag.
     private void TextBox_PointerPressing(object? sender, PointerPressedEventArgs e)
     {
-        _pressClearsSelection = e.ClickCount > 1 && _textBox is not null && _textBox.SelectionStart != _textBox.SelectionEnd;
-    }
-
-    private void TextBox_PointerPressed(object? sender, PointerPressedEventArgs e)
-    {
-        if (!_pressClearsSelection || _textBox is null)
+        if (_textBox is null || !PlacesTheCursor(_textBox, e))
             return;
 
-        _pressClearsSelection = false;
         var presenter = _textBox.GetVisualDescendants().OfType<TextPresenter>().FirstOrDefault();
         if (presenter is null)
             return;
@@ -169,6 +160,17 @@ public class NumericInput : TemplatedControl, IModeTemporary
         var index = presenter.CaretIndex;
         _textBox.SetCurrentValue(TextBox.SelectionStartProperty, index);
         _textBox.SetCurrentValue(TextBox.SelectionEndProperty, index);
+        e.Handled = true;
+    }
+
+    // A second left press with no Shift, in a box with a selection.
+    private static bool PlacesTheCursor(TextBox box, PointerPressedEventArgs e)
+    {
+        if (e.ClickCount < 2 || e.KeyModifiers.HasFlag(KeyModifiers.Shift))
+            return false;
+        if (!e.GetCurrentPoint(box).Properties.IsLeftButtonPressed)
+            return false;
+        return box.SelectionStart != box.SelectionEnd;
     }
 
     private void EnterEditMode()
@@ -201,10 +203,13 @@ public class NumericInput : TemplatedControl, IModeTemporary
         _edit?.CancelMode();
     }
 
-    // Only a commit of the edit changes Value. A text that is not a number or an expression keeps the value and raises EvaluationFailed.
+    // Only a commit of the edit changes Value. An empty text keeps the value.
+    // A text that is not a number or an expression keeps the value and raises EvaluationFailed.
     private void OnTextChanged()
     {
         if (_edit is not { IsInMode: true })
+            return;
+        if (string.IsNullOrWhiteSpace(Text))
             return;
 
         if (!ValueText.TryParse(Text, out double result) && !ValueExpression.TryEvaluate(Text, out result, out string error))
