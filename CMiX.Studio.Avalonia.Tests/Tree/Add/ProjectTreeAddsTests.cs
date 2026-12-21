@@ -70,6 +70,8 @@ public class ProjectTreeAddsTests : IDisposable
         var tree = TreeFixtures.CreateTree(provider);
         var (window, view) = TreeTestScreen.Show(tree, 400, 900);
         windows.Add(window);
+        view.GetVisualDescendants().OfType<ToolbarProjectTree>().Single().IsVisible = true;
+        window.Settle();
         return new Scene { Window = window, View = view, Tree = tree, Project = project, A = a };
     }
 
@@ -89,7 +91,7 @@ public class ProjectTreeAddsTests : IDisposable
         // The panel of the toolbar: the same groups, then the project.
         screen.Tree.SelectedNode = node;
         screen.Click(screen.AddButton);
-        var groups = screen.Panel.List.Groups!.Where(group => group.HasEnabledItems).ToList();
+        var groups = screen.Panel.List.Groups!.Where(group => !group.IsSub).ToList();
 
         Assert.NotEmpty(model);
         Assert.Equal(new[] { "Composable", "Content", "Filter", "Modifier" }, entryGroups);

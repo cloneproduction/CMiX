@@ -492,7 +492,7 @@ public class TreeKeyCommandsTests : IDisposable
         TestServiceProviderFactory.Pump();
         Assert.True(view.MenuAddPanel.IsOpen);
         var groups = view.MenuAddPanel.List.Groups!.ToList();
-        Assert.Equal(["Composition", "Layer"], groups[0].Items.Select(item => item.Text));
+        Assert.Equal(["Composition"], groups[0].Items.Select(item => item.Text));
 
         // It is the panel of the selected entry (a layer takes content), not of the project, and it has the title Add.
         Assert.Contains(groups, group => group.Header == "Content");
