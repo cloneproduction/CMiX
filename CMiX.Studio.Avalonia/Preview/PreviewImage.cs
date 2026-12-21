@@ -36,11 +36,16 @@ public sealed class PreviewImage : IPreviewImage
 
     public async Task<bool> ReadInterop()
     {
-        interop = await compositor!.TryGetCompositionGpuInterop();
-        if (interop == null)
+        var asked = compositor!;
+        var found = await asked.TryGetCompositionGpuInterop();
+        if (compositor != asked)
             return false;
 
-        return interop.SupportedImageHandleTypes.Contains(KnownPlatformGraphicsExternalImageHandleTypes.D3D11TextureGlobalSharedHandle);
+        interop = found;
+        if (found == null)
+            return false;
+
+        return found.SupportedImageHandleTypes.Contains(KnownPlatformGraphicsExternalImageHandleTypes.D3D11TextureGlobalSharedHandle);
     }
 
     public async Task Import(nint handle, uint width, uint height)
