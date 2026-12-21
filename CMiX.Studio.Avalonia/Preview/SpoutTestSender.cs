@@ -57,7 +57,10 @@ internal sealed unsafe class SpoutTestSender : IDisposable
     public void ReleasePreview()
     {
         if (heldMutex.Handle != null)
+        {
             heldMutex.ReleaseSync(0);
+            context.Flush();
+        }
         heldMutex.Dispose();
         heldMutex = default;
         heldPreview.Dispose();
