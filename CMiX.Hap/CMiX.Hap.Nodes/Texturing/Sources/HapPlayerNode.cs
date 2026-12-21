@@ -64,7 +64,10 @@ public sealed class HapPlayerNode : IDisposable
     /// change at the same time. NaN (the default, not connected) anchors a change at the Time of the update.</param>
     /// <param name="volume">The gain of the audio, from 0 to 1.</param>
     /// <param name="audioOffset">The audio plays the clock position of this many milliseconds earlier.</param>
+    /// <param name="playFrom">When connected, the player shows the frames and plays the sound from this anchor. The
+    /// transport pins still set Anchor. Null (the default, not connected) plays from Anchor.</param>
     /// <param name="audio">The PCM audio of the clip as an audio source of VL.Core. Connect it to an audio output.</param>
+    /// <param name="anchor">Where the player plays, from the transport pins. Null when no clip is open.</param>
     public void Update(
         out Texture? texture,
         out IAudioSource audio,
@@ -77,6 +80,7 @@ public sealed class HapPlayerNode : IDisposable
         out float duration,
         out Int2 size,
         out HapType type,
+        out PlaybackAnchor? anchor,
         VL.Lib.IO.Path? path = null,
         bool open = false,
         bool close = false,
@@ -88,6 +92,7 @@ public sealed class HapPlayerNode : IDisposable
         int seekFrame = 0,
         bool doSeek = false,
         double changeTime = double.NaN,
+        PlaybackAnchor? playFrom = null,
         float volume = 1,
         float audioOffset = 0)
     {
@@ -95,7 +100,11 @@ public sealed class HapPlayerNode : IDisposable
         var transport = pins.Of(playing, direction, playMode, speed, seekFrame, doSeek, changeTime);
         player.Volume = volume;
         player.AudioOffsetMilliseconds = audioOffset;
-        player.Update(transport, time, EngineFramesPerSecond());
+        var fps = EngineFramesPerSecond();
+        if (playFrom == null)
+            player.Update(transport, time, fps);
+        else
+            player.PlayFrom(playFrom, transport, time, fps);
         audioSource.Play(player.AudioRenderer);
         UpdateTexture(StateWithPass(player.State));
         var state = StateWithPass(player.State);
@@ -107,6 +116,7 @@ public sealed class HapPlayerNode : IDisposable
         message = state.Message;
         ended = player.Position.Ended;
         currentFrame = CurrentFrame();
+        anchor = player.Anchor;
         WriteInfo(state.Info, out frameCount, out framerate, out duration, out size, out type);
     }
 
