@@ -12,3 +12,6 @@ using VL.Core.Import;
 [assembly: ImportType(typeof(PlayDirection), Category = "CMiX.Engine.Texturing.Sources")]
 [assembly: ImportType(typeof(ClipStatus), Category = "CMiX.Engine.Texturing.Sources")]
 [assembly: ImportType(typeof(HapType), Category = "CMiX.Engine.Texturing.Sources")]
+
+// The engine asks it which player plays a file.
+[assembly: ImportType(typeof(HapFile), Category = "CMiX.Engine.Texturing.Sources")]

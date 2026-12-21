@@ -16,6 +16,7 @@ public class PublicTypesTests
         "ClipState",
         "ClipStatus",
         "HapColorMode",
+        "HapFile",
         "HapFrameLayout",
         "HapTextureFormat",
         "HapType",

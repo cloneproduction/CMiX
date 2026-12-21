@@ -17,6 +17,11 @@ CMiX.Hap.Nodes holds the vvvv nodes of the HAP player. The nodes are in the cate
 - `Audio` gives the PCM audio of the clip as an `IAudioSource` of VL.Core. The project does not reference VL.Audio.
   Connect the pin to an audio output of the patch.
 
+## Choose the player
+
+`IsHap` in `CMiX.Engine.Texturing.Sources.HapFile` gives true for a MOV file with a HAP video track. It reads only the
+index of the file. Any other file gives false: play it with the VideoPlayer of VL.Video.
+
 ## Rules of the project
 
 - `StrideAssemblyProcessor` stays false. Without it, vvvv stops with a `TypeInitializationException`.
