@@ -121,7 +121,7 @@ public class ContextMenuPrefabTests : IDisposable
     {
         var (manager, list) = ShowSlotList(EntryMenuKind.None, 1);
         var entry = EntryAt(list, 0);
-        var menu = ContextMenuPrefab.Create(entry, EntryMenuKind.Slot, () => null, () => "Owner", null, null);
+        var menu = ContextMenuPrefab.Create(entry, EntryMenuKind.Slot, () => null, () => "Owner", null);
         entry.ContextMenu = menu;
         menu.Open(entry);
         Dispatcher.UIThread.RunJobs();

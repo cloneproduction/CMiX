@@ -7,7 +7,6 @@ using System.Linq;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
-using Avalonia.Input;
 using Avalonia.Styling;
 using Avalonia.Threading;
 using CMiX.Studio.Avalonia.Shell.Themes;
@@ -150,7 +149,7 @@ public sealed class PanelAdd
         PopupTip.SetShows(flyout, options.ShowsTip);
         anchoring = PopupAnchoring.Use(flyout, place, anchor);
 
-        ShowAt(target, options.PassThrough);
+        ShowAt(target);
     }
 
     private bool Prepare(Control scope, IReadOnlyList<TreeAddGroup> groups, string? header)
@@ -170,13 +169,11 @@ public sealed class PanelAdd
     // True when the panel marks an entry to go on the point (see AnchorEntry).
     private bool hasAnchorEntry = true;
 
-    // The pass through keeps the pointer on the menu that opened the panel, in the overlay mode of the popups.
-    private void ShowAt(Control anchor, IInputElement? passThrough)
+    private void ShowAt(Control anchor)
     {
         if (anchor.TryFindResource("FlyoutPresenterCard", out var theme) && theme is ControlTheme presenterTheme)
             flyout.FlyoutPresenterTheme = presenterTheme;
 
-        flyout.OverlayInputPassThroughElement = passThrough;
         flyout.ShowAt(anchor);
     }
 

@@ -79,21 +79,12 @@ public class ProjectTreeAddsTests : IDisposable
             .ToList();
 
     [AvaloniaFact]
-    public void GetAddGroups_ALayerEntry_ListsTheSameGroupsInTheEntryMenuAndTheToolbar()
+    public void GetAddGroups_ALayerEntry_ListsTheSameGroupsInTheModelAndTheToolbar()
     {
         var screen = Show();
         var node = screen.LayerNode;
         var model = screen.Tree.GetAddGroups(node).Single(group => group.Header == "Content").Items.Where(add => add.Enabled).Select(add => add.Header).ToList();
-
-        // The Add entry of the menu of the entry opens a panel with the groups of the entry.
-        var entry = screen.EntryOf(node);
-        entry.RaiseEvent(new ContextRequestedEventArgs { Source = entry });
-        Dispatcher.UIThread.RunJobs();
-        var menu = screen.View.Menu!;
-        menu.Items.OfType<MenuItem>().Single(item => Equals(item.Header, "Add")).RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));
-        Dispatcher.UIThread.RunJobs();
-        var entryGroups = screen.View.MenuAddPanel.List.Groups!.Where(group => group.HasEnabledItems).Select(group => group.Header).ToList();
-        menu.Close();
+        var entryGroups = screen.Tree.GetAddGroups(node).Where(group => group.Leaves.Any(add => add.Enabled)).Select(group => group.Header).ToList();
 
         // The panel of the toolbar: the same groups, then the project.
         screen.Tree.SelectedNode = node;
@@ -114,8 +105,7 @@ public class ProjectTreeAddsTests : IDisposable
         screen.View.Scroller.RaiseEvent(new ContextRequestedEventArgs { Source = screen.View.Scroller });
         Dispatcher.UIThread.RunJobs();
 
-        // The menu of the space has the Add entry, which opens the panel of the project. Nothing is added by the menu itself.
-        Assert.Equal(["Add"], screen.View.Menu!.Items.OfType<MenuItem>().Take(1).Select(item => item.Header?.ToString()));
+        Assert.DoesNotContain(screen.View.Menu!.Items.OfType<MenuItem>(), item => Equals(item.Header, "Add"));
         var entries = screen.Tree.GetAddGroups(null).SelectMany(group => group.Items).Where(item => item.Enabled).Select(item => item.Header);
         Assert.Equal(["Composition"], entries);
     }

@@ -136,7 +136,6 @@ internal sealed class TreeMenus : TreeBehavior
 
     private ContextMenu CreateSpaceMenu(ProjectTree project) =>
         ContextMenuPrefab.Create(Host, EntryMenuKind.Group, () => null, () => "Project",
-            addPanel: new MenuItemAddPanel(PanelAdd, () => project.GetAddGroups(null), Primary: true),
             gestureOf: command => project.Shortcuts[command]);
 
     private ContextMenu CreateMenu(EntryTree entry, TreeNode node, ProjectTree project)
@@ -146,7 +145,6 @@ internal sealed class TreeMenus : TreeBehavior
             TreeMenuKind.Of(node),
             () => TargetPlace.Reached(node.Owner, node.Item),
             () => node.Header,
-            addPanel: new MenuItemAddPanel(PanelAdd, () => project.GetAddGroups(node), Primary: true),
             gestureOf: command => project.Shortcuts[command]);
     }
 }

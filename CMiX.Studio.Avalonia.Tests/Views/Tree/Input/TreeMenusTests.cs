@@ -189,17 +189,6 @@ public class TreeMenusTests : IDisposable
     }
 
     [AvaloniaFact]
-    public void Click_TheAddEntryOfTheMenuAfterThePanelOfThePlus_ShowsTheSearchFieldAtTheTop()
-    {
-        var screen = Show();
-        OpenAndCloseThePanelOfThePlus(screen);
-
-        OpenAddPanelOfMenu(screen);
-
-        AssertSearchFieldAtTheTop(screen);
-    }
-
-    [AvaloniaFact]
     public void ShiftA_AfterAPick_PutsTheEntryOfThePickedGroupOnThePointer()
     {
         var screen = Show();
@@ -310,12 +299,11 @@ public class TreeMenusTests : IDisposable
     private static MenuItem[] PrefabEntries(Scene screen) =>
         screen.Menu!.Items.OfType<MenuItem>().Where(item => !Equals(item.Header, "-") && !Equals(item.Header, MenuArea.Title)).ToArray();
 
-    // Every entry but Add is greyed. A click on a greyed entry changes no item of the project.
-    private static void AssertGreysEveryEntryButAdd(Scene screen)
+    // Every entry is greyed. A click on a greyed entry changes no item of the project.
+    private static void AssertGreysEveryEntry(Scene screen)
     {
         Assert.True(screen.Menu?.IsOpen);
-        Assert.True(AddEntryOfMenu(screen).IsEffectivelyEnabled);
-        var greyed = PrefabEntries(screen).Where(item => !Equals(item.Header, "Add")).ToArray();
+        var greyed = PrefabEntries(screen);
         Assert.NotEmpty(greyed);
         Assert.All(greyed, item => Assert.False(item.IsEffectivelyEnabled));
 
@@ -330,7 +318,7 @@ public class TreeMenusTests : IDisposable
     }
 
     [AvaloniaFact]
-    public void Open_TheMenuOfAGroup_GreysEveryEntryButAdd()
+    public void Open_TheMenuOfAGroup_GreysEveryEntry()
     {
         var screen = Show();
         var group = screen.CompositionNode.Children[0];
@@ -339,11 +327,11 @@ public class TreeMenusTests : IDisposable
         screen.Window.RightClick(screen.Window.CenterOf(screen.EntryOf(group)));
 
         Assert.Equal(group.Header, MenuTitle(screen));
-        AssertGreysEveryEntryButAdd(screen);
+        AssertGreysEveryEntry(screen);
     }
 
     [AvaloniaFact]
-    public void Open_TheSpaceMenu_GreysEveryEntryButAdd()
+    public void Open_TheSpaceMenu_GreysEveryEntry()
     {
         var screen = Show();
         var last = screen.EntryOf(screen.LayerNode(2));
@@ -352,83 +340,42 @@ public class TreeMenusTests : IDisposable
         screen.Window.RightClick(under);
 
         Assert.Equal("Project", MenuTitle(screen));
-        AssertGreysEveryEntryButAdd(screen);
+        AssertGreysEveryEntry(screen);
     }
 
     [AvaloniaFact]
-    public void Click_TheAddEntryOfTheMenu_OpensTheAddPanelOfTheView()
+    public void Open_TheMenuOfALayerAndTheSpaceMenu_HaveNoAddEntry()
     {
         var screen = Show();
         screen.Window.Press(PhysicalKey.W);
-        var addEntry = screen.Menu!.Items.OfType<MenuItem>().Single(item => Equals(item.Header, "Add"));
-        addEntry.RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));
+        Assert.DoesNotContain(PrefabEntries(screen), item => Equals(item.Header, "Add"));
+        screen.Menu!.Close();
         Settle(screen.Window);
+        var last = screen.EntryOf(screen.LayerNode(2));
+        var under = last.TranslatePoint(new Point(last.Bounds.Width / 2, last.Bounds.Height * 3), screen.Window)!.Value;
 
-        Assert.True(screen.View.MenuAddPanel.IsOpen);
-        Assert.True(screen.Menu.IsOpen);
+        screen.Window.RightClick(under);
+
+        Assert.Equal("Project", MenuTitle(screen));
+        Assert.DoesNotContain(PrefabEntries(screen), item => Equals(item.Header, "Add"));
     }
 
-    private static MenuItem AddEntryOfMenu(Scene screen) => screen.Menu!.Items.OfType<MenuItem>().Single(item => Equals(item.Header, "Add"));
-
-    private static void OpenAddPanelOfMenu(Scene screen)
+    [AvaloniaFact]
+    public void W_BeforeAnyUse_OpensTheMenuOnDuplicate()
     {
+        var screen = Show();
+        PointOnTree(screen);
+
         screen.Window.Press(PhysicalKey.W);
-        AddEntryOfMenu(screen).RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));
-        Settle(screen.Window);
+
+        var anchor = screen.Menu!.Items.OfType<MenuItem>().Single(MenuAnchor.GetIsAnchor);
+        Assert.Equal("Duplicate", anchor.Header);
     }
 
     private static Rect PanelBox(Scene screen)
     {
         var box = screen.View.MenuAddPanel.Card.GetVisualDescendants().OfType<Border>().First(border => border.Name == "PART_Surface");
         return new Rect(box.TranslatePoint(default, screen.Window)!.Value, box.Bounds.Size);
-    }
-
-    [AvaloniaFact]
-    public void Click_TheAddEntryOfTheMenu_OpensThePanelRightOfTheMenuWithTheSearchFieldAndTheTipOnTheEntry()
-    {
-        var screen = Show();
-
-        OpenAddPanelOfMenu(screen);
-
-        var search = screen.View.MenuAddPanel.List.GetVisualDescendants().OfType<TextBox>().Single(box => box.Name == "PART_Search");
-        var entry = AddEntryOfMenu(screen);
-        var entryTop = entry.TranslatePoint(default, screen.Window)!.Value.Y;
-        var panel = PanelBox(screen);
-        var card = screen.View.MenuAddPanel.Card;
-        Assert.Equal(MenuBox(screen).Right + PopupTip.Depth, panel.X, 0.51);
-        Assert.Equal(entryTop, search.TranslatePoint(default, screen.Window)!.Value.Y, 0.51);
-        Assert.True(card.ShowsTip);
-        Assert.Equal(PopupSide.Left, card.TipEdge);
-        Assert.Equal(entryTop + entry.Bounds.Height / 2 - panel.Y, card.TipOffset, 0.51);
-    }
-
-    [AvaloniaFact]
-    public void PointerMove_FromTheAddEntryIntoThePanel_KeepsTheMenuAndThePanelOpen()
-    {
-        var screen = Show();
-        OpenAddPanelOfMenu(screen);
-
-        screen.Window.MouseMove(screen.Window.CenterOf(AddEntryOfMenu(screen)));
-        screen.Window.MouseMove(SearchFieldMiddle(screen));
-        var panel = PanelBox(screen);
-        screen.Window.MouseMove(new Point(panel.Center.X, panel.Bottom + 20));
-        Settle(screen.Window);
-
-        Assert.True(screen.View.MenuAddPanel.IsOpen);
-        Assert.True(screen.Menu!.IsOpen);
-    }
-
-    [AvaloniaFact]
-    public void Pick_InTheAddPanelOfTheMenu_ClosesThePanelAndTheMenu()
-    {
-        var screen = Show();
-        OpenAddPanelOfMenu(screen);
-
-        screen.Window.Click(AddEntry(screen, "Camera"));
-        Settle(screen.Window);
-
-        Assert.False(screen.View.MenuAddPanel.IsOpen);
-        Assert.False(screen.Menu!.IsOpen);
     }
 
     [AvaloniaFact]

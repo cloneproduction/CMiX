@@ -38,7 +38,7 @@ public static class ContextMenuPrefab
             return;
 
         ContextMenuOpener.Attach(entry, () => Build(entry, kind.ToString().ToLowerInvariant(), kind,
-            new EntryMenuContext(ListTarget(entry), nameBox(), null), NameOf(entry), null, null));
+            new EntryMenuContext(ListTarget(entry), nameBox(), null), NameOf(entry), null));
     }
 
     // Gives a card of a ListCard the menu of the kind of the list, with the shortcuts of the window.
@@ -49,35 +49,21 @@ public static class ContextMenuPrefab
             return;
 
         ContextMenuOpener.Attach(card, () => Build(card, CardMenuKey, kind, new EntryMenuContext(ListTarget(card), FirstNameBox(card), card),
-            NameOf(card), null, command => WindowContext.Of(card)?.Shortcuts[command]));
+            NameOf(card), command => WindowContext.Of(card)?.Shortcuts[command]));
         CardMenuKeys.WireTo(card, kind);
     }
 
     // Makes the menu of an entry that is not in a list box, such as an entry of the project tree. The target says which item
     // the menu acts on, and in which list it is. The title is the first line of the menu.
     public static ContextMenu Create(Control entry, EntryMenuKind kind, Func<TargetPlace?> target, Func<string> title,
-                                     MenuItemAddPanel? addPanel, Func<string, KeyGesture?>? gestureOf) =>
-        Build(entry, TreeMenuKey, kind, new EntryMenuContext(target(), FirstNameBox(entry), null), title, addPanel, gestureOf);
+                                     Func<string, KeyGesture?>? gestureOf) =>
+        Build(entry, TreeMenuKey, kind, new EntryMenuContext(target(), FirstNameBox(entry), null), title, gestureOf);
 
     // Only the menus of the tree and of the cards get the gestures.
     private static ContextMenu Build(Control entry, string menuKey, EntryMenuKind kind, EntryMenuContext context, Func<string> title,
-                                     MenuItemAddPanel? addPanel, Func<string, KeyGesture?>? gestureOf)
+                                     Func<string, KeyGesture?>? gestureOf)
     {
-        var builder = new ContextMenuTitled(entry, menuKey, title, DefaultAnchorOf(addPanel));
-
-        // The Add entry opens the Add panel beside the menu (see PanelAddHover.WireTo). It does not close the menu itself.
-        MenuItem? addItem = null;
-        if (addPanel is not null)
-        {
-            addItem = MenuItemIcon.Set(builder.Action(ShortcutCommands.ListAdd, new MenuItem
-            {
-                Header = ShortcutCommands.LabelOf(ShortcutCommands.ListAdd),
-                InputGesture = gestureOf?.Invoke(ShortcutCommands.ListAdd),
-                StaysOpenOnClick = true,
-                Classes = { "opens" }
-            }), "Add");
-            builder.Line();
-        }
+        var builder = new ContextMenuTitled(entry, menuKey, title, ShortcutCommands.ListDuplicate);
 
         foreach (var action in EntryMenuActions.Of(kind, context))
         {
@@ -87,21 +73,7 @@ public static class ContextMenuPrefab
                 builder.Add(action with { Gesture = gestureOf?.Invoke(action.Id) });
         }
 
-        var menu = builder.Build();
-        if (addPanel is not null && addItem is not null)
-            PanelAddHover.WireTo(menu, addItem, addPanel);
-
-        return menu;
-    }
-
-    // The menu opens on the entry that was used last, if it has it. Before that it opens on the Add entry of the panel,
-    // so a click right after the creation of an item can add what goes in it (a layer in a composition). Else it opens on Duplicate.
-    private static string DefaultAnchorOf(MenuItemAddPanel? addPanel)
-    {
-        if (addPanel is { Primary: true })
-            return ShortcutCommands.ListAdd;
-
-        return ShortcutCommands.ListDuplicate;
+        return builder.Build();
     }
 
     private static Func<string> NameOf(Control entry) => () => (entry.DataContext as IPrefab)?.Name.Value?.Trim() ?? string.Empty;
