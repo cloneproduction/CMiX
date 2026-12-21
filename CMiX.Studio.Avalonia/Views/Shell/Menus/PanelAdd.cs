@@ -21,7 +21,6 @@ using CMiX.UI.Popups.Placement;
 
 namespace CMiX.Studio.Avalonia.Views.Shell.Menus;
 
-// Beside an entry, the search field lines up with the entry, so the pointer moves only a little.
 // One panel serves a window: Of gives it from any control of the window.
 public sealed class PanelAdd
 {
@@ -35,10 +34,7 @@ public sealed class PanelAdd
     private readonly Flyout flyout = new() { ShowMode = FlyoutShowMode.Standard };
     private PopupAnchoring? anchoring;
     private readonly PopupCard card = new() { Classes = { "entries" } };
-    private readonly ListGroupedSearch list = new() { Collapsible = false, GroupsOpenBeside = true };
-
-    // The Id of the add that the user picked last. A window has one panel, so every opener of the window shares it, for the session.
-    private string? lastPickedId;
+    private readonly ListGroupedSearch list = new() { Collapsible = false, VisibleEntries = 16 };
 
     private PanelAdd()
     {
@@ -92,37 +88,8 @@ public sealed class PanelAdd
     internal PopupCard Card => card;
     internal string? ShownTitle => PopupTitle.GetText(card);
 
-    // The entry that goes under the pointer: the entry of the add picked last, else the search field (D1).
-    // An add of a submenu, at any depth, gives the entry of its top group, as Blender does.
-    // The list builds its entries each time it shows, so the entry is known only while the panel is open.
-    internal Control? AnchorEntry
-    {
-        get
-        {
-            var group = (list.Groups ?? []).FirstOrDefault(candidate => candidate.Leaves.Any(IsPickedLast));
-            if (group is null)
-                return SearchField;
-
-            Control? entry;
-            if (group.HasHeader)
-                entry = list.EntryOf(group);
-            else
-                entry = list.EntryOf(group.Items.First(HoldsPickedLast));
-
-            return entry ?? SearchField;
-        }
-    }
-
-    private bool IsPickedLast(PickerItem item) => item.Value is TreeAdd add && add.Id == lastPickedId;
-
-    // True for the add picked last, or for the entry whose group holds it.
-    private bool HoldsPickedLast(PickerItem item)
-    {
-        if (item.Group is not null)
-            return item.Group.Leaves.Any(IsPickedLast);
-
-        return IsPickedLast(item);
-    }
+    // The entry that goes under the pointer: the search field.
+    internal Control? AnchorEntry => SearchField;
 
     private Control SearchField => list.SearchField;
 
@@ -138,7 +105,7 @@ public sealed class PanelAdd
     }
 
     // Opens the panel at a place of PopupAnchoring. The place and the anchor hold while the panel is open.
-    // Only UnderCursor has an anchor entry: under a button, no entry goes on the button. Beside an entry, the search field goes on the entry.
+    // Only UnderCursor has an anchor entry: under a button, no entry goes on the button.
     public void Open(PopupPlace place, PopupAnchor anchor, IReadOnlyList<TreeAddGroup> groups, PanelAddOptions options)
     {
         if (anchor.Target is not { } target || !Prepare(target, groups, options.Title))
@@ -153,7 +120,8 @@ public sealed class PanelAdd
 
     private bool Prepare(Control scope, IReadOnlyList<TreeAddGroup> groups, string? header)
     {
-        if (!groups.Any(group => group.Leaves.Any(item => item.Enabled)))
+        var shown = groups.Where(group => group.Leaves.Any(item => item.Enabled)).ToList();
+        if (shown.Count == 0)
             return false;
 
         Close();
@@ -161,7 +129,7 @@ public sealed class PanelAdd
         PopupTitle.SetText(card, header);
         list.Width = TreeResources.Read<double>(scope, "AddPanelWidth", 200);
         list.KindIconKey = IconKeyOf;
-        list.Groups = groups.Select(ToPicker).ToList();
+        list.Groups = shown.SelectMany(group => ToPickers(group, showsType: shown.Count > 1)).ToList();
         return true;
     }
 
@@ -187,25 +155,60 @@ public sealed class PanelAdd
     private void OnPicked(object? sender, PickerPickedEventArgs e)
     {
         var add = e.Item.Value as TreeAdd;
-        lastPickedId = add?.Id;
         Close();
 
         // Posted so the popup is gone before the lists change.
         Dispatcher.UIThread.Post(() => add?.Execute?.Invoke());
     }
 
-    // An add that the target cannot take shows greyed, so the panel has the same entries for every target.
-    private static PickerGroup ToPicker(TreeAddGroup group) =>
-        new(group.Header, group.Items.Select(ToPicker).ToList(), group.Category);
-
-    // An entry with a group opens its group beside it, at any depth.
-    private static PickerItem ToPicker(TreeAdd item)
+    // A group gives its header, its adds, then one sub header per item that holds a group. An add that the target cannot take is left out.
+    // A group with no header gives its categories as top headers. The type label shows when the panel shows more than one top group.
+    private static IEnumerable<PickerGroup> ToPickers(TreeAddGroup group, bool showsType)
     {
-        if (item.Group is null)
-            return new PickerItem(item.Header, item, item.Enabled);
+        if (string.IsNullOrEmpty(group.Header))
+            return CategoriesOf(group, showsType);
 
-        return new PickerItem(item.Header, item, item.Enabled, ToPicker(item.Group));
+        var typeLabel = showsType ? group.Header : null;
+        var subs = new List<PickerGroup>();
+        foreach (var holder in group.Items.Where(item => item.Group is not null))
+        {
+            var adds = AddsOf(holder.Group!.Leaves, group.Header + " " + holder.Group.Header, typeLabel);
+            if (adds.Count > 0)
+                subs.Add(new PickerGroup(holder.Group.Header, adds, group.Category) { IsSub = true });
+        }
+
+        var topAdds = AddsOf(group.Items, group.Header, typeLabel);
+        if (topAdds.Count == 0 && subs.Count == 0)
+            return [];
+
+        return [new PickerGroup(group.Header, topAdds, group.Category), .. subs];
     }
+
+    // The adds of a group with no header, then one top header per item that holds a group.
+    private static List<PickerGroup> CategoriesOf(TreeAddGroup group, bool showsType)
+    {
+        var pickers = new List<PickerGroup>();
+        var adds = AddsOf(group.Items, path: null, typeLabel: null);
+        if (adds.Count > 0)
+            pickers.Add(new PickerGroup(string.Empty, adds, group.Category));
+
+        foreach (var holder in group.Items.Where(item => item.Group is not null))
+        {
+            var header = holder.Group!.Header;
+            var categoryAdds = AddsOf(holder.Group.Leaves, header, showsType ? header : null);
+            if (categoryAdds.Count > 0)
+                pickers.Add(new PickerGroup(header, categoryAdds, group.Category));
+        }
+
+        return pickers;
+    }
+
+    // The items that add something and that the target can take.
+    private static List<PickerItem> AddsOf(IEnumerable<TreeAdd> items, string? path, string? typeLabel) =>
+        items
+            .Where(item => item.Group is null && item.Enabled)
+            .Select(item => new PickerItem(item.Header, item) { Path = path, TypeLabel = typeLabel })
+            .ToList();
 
     // The same icons as the kind squares of a collapsed entry, so the two never drift apart.
     internal static string? IconKeyOf(object? kind)

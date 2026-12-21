@@ -191,7 +191,7 @@ public class TreeMenusTests : IDisposable
     }
 
     [AvaloniaFact]
-    public void ShiftA_AfterAPick_PutsTheEntryOfThePickedGroupOnThePointer()
+    public void ShiftA_AfterAPick_PutsTheSearchFieldOnThePointer()
     {
         var screen = Show();
         PointOnTree(screen);
@@ -208,11 +208,9 @@ public class TreeMenusTests : IDisposable
         Settle(screen.Window);
 
         Assert.True(screen.View.MenuAddPanel.IsOpen);
-        var list = screen.View.MenuAddPanel.List;
-        var composable = list.EntryOf(list.Groups!.Single(group => group.Header == "Composable"))!;
-        Assert.Same(composable, screen.View.MenuAddPanel.AnchorEntry);
-        var middle = screen.Window.CenterOf(composable);
-        Assert.Equal(pointer.Y, middle.Y, 1.5);
+        Assert.Same(screen.View.MenuAddPanel.List.SearchField, screen.View.MenuAddPanel.AnchorEntry);
+        var field = SearchFieldMiddle(screen);
+        Assert.Equal(pointer.Y, field.Y, 1.5);
     }
 
     [AvaloniaFact]

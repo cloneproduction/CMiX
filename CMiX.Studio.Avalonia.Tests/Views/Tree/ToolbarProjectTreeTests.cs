@@ -62,8 +62,8 @@ public class ToolbarProjectTreeTests : IDisposable
         public ToolbarProjectTree Toolbar => View.GetVisualDescendants().OfType<ToolbarProjectTree>().First();
         public PanelAdd Panel => View.MenuAddPanel;
 
-        // The names of the groups in the panel of the Add button that have an entry the target can take.
-        public string[] GroupHeaders() => Panel.List.Groups!.Where(group => group.HasEnabledItems).Select(group => group.Header).ToArray();
+        // The top headers in the panel of the Add button. A group with no entry that the target can take does not show.
+        public string[] GroupHeaders() => Panel.List.Groups!.Where(group => !group.IsSub).Select(group => group.Header).ToArray();
 
         // The box of the card of the panel, in the window.
         public Rect CardBox()
@@ -308,9 +308,8 @@ public class ToolbarProjectTreeTests : IDisposable
         screen.Scene.Tree.SelectedNode = screen.Scene.LayerNodeOfA(0);
         ClickAdd(screen, fromTheKeyboard: false);
 
-        // Composable is highlighted first, and Content is under it. Enter opens the card of Content on Entity. Camera is the fourth entry of Content.
+        // Composition is highlighted first. The keys skip the headers, and Camera is the fourth entry of Content.
         PressOnPanelFocus(screen.Panel, Key.Down);
-        PressOnPanelFocus(screen.Panel, Key.Enter);
         PressOnPanelFocus(screen.Panel, Key.Down);
         PressOnPanelFocus(screen.Panel, Key.Down);
         PressOnPanelFocus(screen.Panel, Key.Down);

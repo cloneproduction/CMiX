@@ -221,20 +221,15 @@ public class PressReleaseTests : IDisposable
             Window = window,
             Opener = add,
             IsOpen = () => view.MenuAddPanel.IsOpen,
-            Entries = () => ComposableEntriesOf(view.MenuAddPanel.List, window),
+            Entries = () => ComposableEntriesOf(view.MenuAddPanel.List),
             Picked = () => scene.Project.CompositionManager.ManagerData.Items.Count != compositions
                 || scene.B.LayerManager.ManagerData.Items.Count != layers,
         };
     }
 
-    // Every add is in the card of its kind. The card of Composable opens, as a hover on its entry opens it.
-    private static IEnumerable<Control> ComposableEntriesOf(ListGroupedSearch list, Window window)
-    {
-        var composable = list.Groups!.First();
-        list.Card.Open(composable, list.EntryOf(composable)!);
-        window.Settle();
-        return list.Card.EntryVisuals;
-    }
+    // The entries of the adds under the header Composable.
+    private static IEnumerable<Control> ComposableEntriesOf(ListGroupedSearch list) =>
+        list.Groups!.First().Items.Select(item => list.EntryOf(item)!);
 
     // The dot of the assign button of a Blur, with a Random and an FFT modulator. A pick assigns another output.
     // The menu opens under the dot. With an assigned output, the entry of that output is checked.

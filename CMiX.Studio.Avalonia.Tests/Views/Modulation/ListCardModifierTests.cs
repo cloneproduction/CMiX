@@ -566,7 +566,7 @@ public class ListCardModifierTests : IDisposable
     }
 
     [AvaloniaFact]
-    public void Press_OnAddFilter_OpensTheAddPanelWithOneRowPerCategory()
+    public void Press_OnAddFilter_OpensTheAddPanelWithOneHeaderPerCategory()
     {
         var (_, window, addFilter) = ShowAddFilter();
         Assert.Empty(window.GetVisualDescendants().OfType<ToggleButtonPopup>().Where(toggle => toggle.IsVisible));
@@ -578,11 +578,12 @@ public class ListCardModifierTests : IDisposable
         Assert.True(panel.IsOpen);
         Assert.Equal("Add Filter", panel.ShownTitle);
         Assert.True(panel.List.ShowsSearch);
-        var group = Assert.Single(panel.List.Groups!);
-        Assert.False(group.HasHeader);
-        Assert.Equal(Enum.GetNames<FilterCategory>(), group.Items.Select(item => item.Text));
-        Assert.All(group.Items, item => Assert.NotNull(item.Group));
-        Assert.All(panel.List.EntryVisuals, row => Assert.Contains("opens", row.Classes));
+        var groups = panel.List.Groups!;
+        Assert.Equal(Enum.GetNames<FilterCategory>(), groups.Select(group => group.Header));
+        Assert.All(groups, group => Assert.False(group.IsSub));
+        Assert.All(groups, group => Assert.Equal(TreeCategory.Filter, group.Kind));
+        Assert.All(groups.SelectMany(group => group.Items), item => Assert.Null(item.TypeLabel));
+        Assert.DoesNotContain(panel.List.EntryVisuals, row => row.Classes.Contains("opens"));
         panel.Close();
     }
 
@@ -593,14 +594,8 @@ public class ListCardModifierTests : IDisposable
         window.Click(addFilter);
         Dispatcher.UIThread.RunJobs();
         var panel = PanelAdd.Of(addFilter)!;
-        var list = panel.List;
-        var blurs = list.Groups!.Single().Items.ToList().FindIndex(item => item.Text == FilterCategory.Blur.ToString());
 
-        window.Click(list.EntryVisuals[blurs]);
-        Dispatcher.UIThread.RunJobs();
-        Assert.True(list.Card.IsOpen);
-        var blur = list.Card.Group!.Items.ToList().FindIndex(item => item.Text == AddableTypes.LabelOf(typeof(Blur)));
-        window.Click(list.Card.EntryVisuals[blur]);
+        window.Click(PanelAddEntries.Reveal(window, panel, AddableTypes.LabelOf(typeof(Blur))));
         Dispatcher.UIThread.RunJobs();
 
         Assert.False(panel.IsOpen);
