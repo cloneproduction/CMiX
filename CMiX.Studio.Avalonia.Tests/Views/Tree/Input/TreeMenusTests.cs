@@ -154,6 +154,8 @@ public class TreeMenusTests : IDisposable
     // The + of the toolbar opens the panel with no search field, then closes it.
     private static void OpenAndCloseThePanelOfThePlus(Scene screen)
     {
+        screen.View.GetVisualDescendants().OfType<ToolbarProjectTree>().Single().IsVisible = true;
+        Settle(screen.Window);
         var plus = screen.View.GetVisualDescendants().OfType<Button>().First(button => button.Name == "addButton");
         screen.Window.Click(plus);
         Settle(screen.Window);
@@ -411,15 +413,13 @@ public class TreeMenusTests : IDisposable
     }
 
     [AvaloniaFact]
-    public void Show_TheNewTree_HasTheToolbarOverTheEntriesAndTheIdleHintsInTheFooterUnderThem()
+    public void Show_TheNewTree_HidesTheToolbarAndShowsTheIdleHintsInTheFooter()
     {
         var screen = Show();
         var toolbar = screen.View.GetVisualDescendants().OfType<ToolbarProjectTree>().Single();
-        var entries = screen.View.Entries;
         var strip = screen.Window.GetVisualDescendants().OfType<KeyHintStrip>().Single();
 
-        Assert.True(toolbar.TranslatePoint(new Point(0, toolbar.Bounds.Height), screen.Window)!.Value.Y
-                    <= entries.TranslatePoint(default, screen.Window)!.Value.Y);
+        Assert.False(toolbar.IsVisible);
         Assert.Equal(TreeHintMode.Idle, screen.View.HintMode);
         Assert.Equal(new[] { "move", "select", "open", "menu", "add", "inspect", "undo" }, Words(screen));
         Assert.False(screen.View.IsVisualAncestorOf(strip));

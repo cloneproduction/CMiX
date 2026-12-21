@@ -100,6 +100,8 @@ public class ToolbarProjectTreeTests : IDisposable
         var window = new Window { Content = view, Width = 400, Height = height };
         window.Show();
         windows.Add(window);
+        view.GetVisualDescendants().OfType<ToolbarProjectTree>().First().IsVisible = true;
+        window.UpdateLayout();
         Dispatcher.UIThread.RunJobs();
         return new Shown { Window = window, View = view, Scene = scene };
     }

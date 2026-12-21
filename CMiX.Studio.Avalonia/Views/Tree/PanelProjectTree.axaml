@@ -58,6 +58,7 @@
         <ViewsTree:ToolbarProjectTree
             Background="{DynamicResource SurfaceToolbarBrush}"
             DockPanel.Dock="Top"
+            IsVisible="False"
             Padding="{DynamicResource PaddingContent}" />
 
         <!-- One line during a drag: where the entry goes (TreeDragSession). -->
