@@ -61,7 +61,7 @@ public class GeometryScaleTests
         ["WindowOwnedWidth"] = "owner question: 640, the first size of an owned window",
         ["WindowOwnedHeight"] = "owner question: 420, the first size of an owned window",
         ["TabStripWidth"] = "owner question: 140, a width of a tab strip",
-        ["AddPanelWidth"] = "owner question: 200, a width of the Add panel",
+        ["AddPanelWidth"] = "owner question: 240, a width of the Add panel",
         ["PanelSyncPeersMinHeight"] = "owner question: 50, a height of the list of peers",
         ["SettingsSyncErrorMinHeight"] = "owner question: 40, a height of the room of an error",
         ["TempoTapMinWidth"] = "owner question: 64, a width of the Tap slot",

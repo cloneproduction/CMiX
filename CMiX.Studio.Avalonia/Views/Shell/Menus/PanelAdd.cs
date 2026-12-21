@@ -166,7 +166,7 @@ public sealed class PanelAdd
         Close();
 
         PopupTitle.SetText(card, header);
-        list.Width = TreeResources.Read<double>(scope, "AddPanelWidth", 200);
+        list.Width = TreeResources.Read<double>(scope, "AddPanelWidth", 240);
         list.KindIconKey = IconKeyOf;
         recentAdds = RecentAddsOf(scope);
         var groupsShown = shown.SelectMany(group => ToPickers(group, showsType: shown.Count > 1)).ToList();

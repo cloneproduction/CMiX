@@ -152,7 +152,7 @@
     <x:Double x:Key="TabStripWidth">140</x:Double>
 
     <!-- The width of the list inside the Add panel, without the card around it. -->
-    <x:Double x:Key="AddPanelWidth">200</x:Double>
+    <x:Double x:Key="AddPanelWidth">240</x:Double>
 
     <!-- The sync views. The least height of the list of peers, and the room for an error message, so the popup does not resize. -->
     <x:Double x:Key="PanelSyncPeersMinHeight">50</x:Double>
