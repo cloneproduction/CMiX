@@ -52,6 +52,8 @@ public class AssetSelector : ControlBase
 
     public IAsset CreateAssetFromPath(string path)
     {
+        path = TakenPath(path);
+
         // A folder is an image sequence.
         if (Directory.Exists(path))
             return new FolderAsset(path);
@@ -72,8 +74,19 @@ public class AssetSelector : ControlBase
         return true;
     }
 
+    // A Video selector plays the folder of an image as an image sequence.
+    private string TakenPath(string path)
+    {
+        if (Kind != AssetKind.Video || !File.Exists(path))
+            return path;
+        if (!AssetTypes.TryResolve(path, out var kind) || kind != AssetKind.Image)
+            return path;
+        return Path.GetDirectoryName(path);
+    }
+
     public void SetAssetFromPath(string filePath)
     {
+        filePath = TakenPath(filePath);
         var existing = AssetRepository.FindByPath(filePath);
         if (existing is not null) { Asset = existing; return; }
         var asset = CreateAssetFromPath(filePath);

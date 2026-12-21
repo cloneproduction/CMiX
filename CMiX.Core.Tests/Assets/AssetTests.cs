@@ -224,6 +224,63 @@ public class AssetTests : IDisposable
     }
 
     [Fact]
+    public void SetAssetFromPath_AnImageInAVideoSelector_SelectsItsFolder()
+    {
+        var selector = CreateSelector().OfKind(AssetKind.Video);
+        var image = WriteFile(Path.Combine(Folder, "frame_0001.png"));
+
+        selector.SetAssetFromPath(image);
+
+        var sequence = Assert.Single(selector.AssetRepository.ImageSequences);
+        Assert.Equal(Folder, sequence.FilePath);
+        Assert.Equal(Folder, selector.FilePath.Value);
+        Assert.Same(sequence, selector.Asset);
+        Assert.Empty(selector.AssetRepository.Images);
+    }
+
+    [Fact]
+    public void SetAssetFromPath_TwoImagesOfOneFolderInAVideoSelector_KeepsOneImageSequence()
+    {
+        var selector = CreateSelector().OfKind(AssetKind.Video);
+        var first = WriteFile(Path.Combine(Folder, "frame_0001.png"));
+        var second = WriteFile(Path.Combine(Folder, "frame_0002.png"));
+
+        selector.SetAssetFromPath(first);
+        var sequence = selector.Asset;
+        selector.SetAssetFromPath(second);
+
+        Assert.Single(selector.AssetRepository.ImageSequences);
+        Assert.Single(selector.AssetRepository.Media);
+        Assert.Same(sequence, selector.Asset);
+    }
+
+    [Fact]
+    public void SetAssetFromPath_AVideoInAVideoSelector_SelectsTheVideo()
+    {
+        var selector = CreateSelector().OfKind(AssetKind.Video);
+        var video = WriteFile(Path.Combine(Folder, "clip.mp4"));
+
+        selector.SetAssetFromPath(video);
+
+        Assert.Same(Assert.Single(selector.AssetRepository.Videos), selector.Asset);
+        Assert.Equal(video, selector.FilePath.Value);
+        Assert.Empty(selector.AssetRepository.ImageSequences);
+    }
+
+    [Fact]
+    public void SetAssetFromPath_AnImageInAnImageSelector_SelectsTheImage()
+    {
+        var selector = CreateSelector().OfKind(AssetKind.Image);
+        var image = WriteFile(Path.Combine(Folder, "still.png"));
+
+        selector.SetAssetFromPath(image);
+
+        Assert.Same(Assert.Single(selector.AssetRepository.Images), selector.Asset);
+        Assert.Equal(image, selector.FilePath.Value);
+        Assert.Empty(selector.AssetRepository.ImageSequences);
+    }
+
+    [Fact]
     public void Name_OfAFolderAsset_IsTheLastFolderName()
     {
         var path = Path.Combine(Path.GetTempPath(), "frames");

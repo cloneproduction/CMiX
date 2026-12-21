@@ -69,16 +69,48 @@ public class ComboBoxAssetPathTests : IDisposable
         Assert.Equal("Filename", selector.Caption);
     }
 
-    [AvaloniaFact]
-    public void Browse_TheAssetOfAVideoPlayer_AsksForTheVideoFileTypes()
-    {
-        var player = (CMiX.Core.Texturing.Sources.VideoPlayer)TestServiceProviderFactory.Create()
+    private static CMiX.Core.Texturing.Sources.VideoPlayer NewVideoPlayer() =>
+        (CMiX.Core.Texturing.Sources.VideoPlayer)TestServiceProviderFactory.Create()
             .GetRequiredService<ControlFactory>().Create(typeof(CMiX.Core.Texturing.Sources.VideoPlayer));
+
+    [AvaloniaFact]
+    public void Browse_TheAssetOfAVideoPlayer_AsksForTheVideoAndTheImageFileTypes()
+    {
+        var player = NewVideoPlayer();
         var selector = new ComboBoxAssetPath();
 
         selector.DataContext = player.AssetSelector;
 
-        Assert.Equal(AssetTypes.ExtensionsOf(AssetKind.Video), selector.Extensions);
+        Assert.Equal(AssetTypes.ExtensionsOf(AssetKind.Video).Concat(AssetTypes.ExtensionsOf(AssetKind.Image)), selector.Extensions);
+    }
+
+    [AvaloniaFact]
+    public void Drop_AnImageOnTheBoxOfAVideoPlayer_SelectsItsFolder()
+    {
+        var player = NewVideoPlayer();
+        var frames = temp.Folder("frames");
+        var image = Path.Combine(frames, "frame_0001.png");
+        File.WriteAllText(image, "x");
+        var selector = new Dropper { DataContext = player.AssetSelector };
+
+        selector.Drop([image]);
+
+        Assert.Contains(player.AssetSelector.AssetRepository.ImageSequences, s => s.FilePath == frames);
+        Assert.Equal(frames, player.AssetSelector.FilePath.Value);
+        Assert.Equal(frames, player.AssetSelector.Asset.FilePath);
+    }
+
+    [AvaloniaFact]
+    public void Drop_AFolderOnTheBoxOfAVideoPlayer_SelectsTheFolder()
+    {
+        var player = NewVideoPlayer();
+        var frames = temp.Folder("frames");
+        var selector = new Dropper { DataContext = player.AssetSelector };
+
+        selector.Drop([frames]);
+
+        Assert.Contains(player.AssetSelector.AssetRepository.ImageSequences, s => s.FilePath == frames);
+        Assert.Equal(frames, player.AssetSelector.FilePath.Value);
     }
 
     [AvaloniaFact]

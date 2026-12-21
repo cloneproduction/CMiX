@@ -90,6 +90,19 @@ public class VideoPlayerTests : IDisposable
     }
 
     [Fact]
+    public void SetAssetFromPath_AnImage_PlaysItsFolderAsAnImageSequence()
+    {
+        var player = Create();
+        var image = Path.Combine(_tempDir.Path, "frame_0001.png");
+        File.WriteAllText(image, "x");
+
+        player.AssetSelector.SetAssetFromPath(image);
+
+        Assert.Equal(MediaKind.ImageSequence, player.MediaKind);
+        Assert.Equal(_tempDir.Path, player.AssetSelector.FilePath.Value);
+    }
+
+    [Fact]
     public void SetAssetFromPath_AFolderAfterAFile_TellsTheViewThatEveryFlagChanged()
     {
         var player = Create();

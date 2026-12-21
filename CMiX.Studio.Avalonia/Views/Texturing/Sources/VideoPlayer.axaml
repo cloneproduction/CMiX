@@ -17,7 +17,8 @@
         <ViewsAssets:ComboBoxAssetPath
             DataContext="{Binding AssetSelector}"
             ItemsSource="{Binding AssetRepository.Videos}"
-            SelectedItem="{Binding Asset}" />
+            SelectedItem="{Binding Asset}"
+            Accepts="FilesAndFolders" />
 
         <Modulation:DragValueModulatable
             Caption="Seek Position"
