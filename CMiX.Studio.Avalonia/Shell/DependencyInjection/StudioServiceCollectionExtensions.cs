@@ -1,11 +1,13 @@
 // SPDX-FileCopyrightText: 2017-2026 CloneProduction Shanghai Company Limited and CMiX contributors
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
+using System;
 using System.IO;
 using CMiX.Core.Presets;
 using CMiX.Foundation.Networking.Credentials;
 using CMiX.Foundation.Undo;
 using CMiX.Studio.Avalonia.Presets;
+using CMiX.Studio.Avalonia.Preview;
 using CMiX.Studio.Avalonia.Shell.FileDrop;
 using CMiX.Studio.Avalonia.Shell.Logs;
 using CMiX.Studio.Avalonia.Shell.Networking;
@@ -48,6 +50,9 @@ public static class StudioServiceCollectionExtensions
         services.AddSingleton<StudioStartup>();
         services.AddSingleton<IUnsavedChangesPrompt, UnsavedChangesPrompt>();
         services.AddSingleton<Log>();
+        services.AddSingleton(provider => new PreviewReceiver(provider.GetRequiredService<Log>(),
+                                                              provider.GetRequiredService<TimeProvider>(),
+                                                              PreviewReceiver.DefaultSenderName));
         services.AddSingleton<LutErrorWatcher>();
         services.AddSingleton<ExpressionErrorWatcher>();
         services.AddSingleton<Views.Shell.Windows.WindowContext>();

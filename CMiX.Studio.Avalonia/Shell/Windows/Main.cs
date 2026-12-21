@@ -8,6 +8,7 @@ using CMiX.Core.Prefabs;
 using CMiX.Core.Prefabs.Managers;
 using CMiX.Foundation.Networking;
 using CMiX.Foundation.Undo;
+using CMiX.Studio.Avalonia.Preview;
 using CMiX.Studio.Avalonia.Shell.Editing;
 using CMiX.Studio.Avalonia.Shell.Logs;
 using CMiX.Studio.Avalonia.Shell.Networking;
@@ -39,10 +40,12 @@ public class Main : ObservableObject
                          InterfaceState interfaceState,
                          ProjectTree projectTree,
                          MasterBeatTempo tempo,
-                         Log log)
+                         Log log,
+                         PreviewReceiver preview)
     {
         Tempo = tempo;
         Log = log;
+        Preview = preview;
         _session = session;
         _undoManager = undoManager;
         Project = project;
@@ -77,6 +80,9 @@ public class Main : ObservableObject
 
     // The footer shows the latest entry of this log.
     public Log Log { get; }
+
+    // The preview panels show the image of the engine with this.
+    public PreviewReceiver Preview { get; }
     public PrefabManager ColorPaletteManager => _session.ColorPalettes;
     public PrefabManager BeatManager => _session.Beats;
     public PrefabManager LightManager => _session.Lights;
