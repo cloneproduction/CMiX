@@ -18,7 +18,6 @@ public sealed class PreviewReceiver : ObservableObject, IDisposable
 
     private const uint FormatUnorm = 28;
     private const uint FormatUnormSrgb = 29;
-    private static readonly TimeSpan CopyInterval = TimeSpan.FromSeconds(1.0 / 30);
     private static readonly TimeSpan ReadInterval = TimeSpan.FromSeconds(1);
 
     private readonly Log log;
@@ -212,16 +211,13 @@ public sealed class PreviewReceiver : ObservableObject, IDisposable
         Problem = PreviewProblem.None;
     }
 
+    // With an image, the receiver copies at each frame of the Studio. Without one, it reads the sender once per ReadInterval.
     private bool IsDue(long now)
     {
-        if (lastRun == null)
+        if (lastRun == null || image != null)
             return true;
 
-        var interval = CopyInterval;
-        if (image == null)
-            interval = ReadInterval;
-
-        return time.GetElapsedTime(lastRun.Value, now) >= interval;
+        return time.GetElapsedTime(lastRun.Value, now) >= ReadInterval;
     }
 
     // Gives false when the import fails or when the last panel detaches during the import.

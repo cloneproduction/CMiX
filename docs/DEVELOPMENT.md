@@ -1449,7 +1449,7 @@ The code is in `CMiX.Studio.Avalonia/Preview` and `CMiX.Studio.Avalonia/Views/Pr
 
 - The Studio and the engine run on the same machine and on the same GPU.
 - The format is R8G8B8A8 only (DXGI formats 28 and 29).
-- The Studio copies at most 30 times per second.
+- The Studio copies once per frame of the Studio, so the preview follows the refresh rate of the monitor.
 - The Studio takes no Spout lock. It never blocks the engine. A torn frame is possible.
 - In headless and in software mode, Avalonia gives no GPU interop. The panel shows a message.
 
