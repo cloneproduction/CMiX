@@ -382,7 +382,7 @@ public partial class ListGroupedSearch : UserControl, IPickerEntries
         PART_NoMatch.IsVisible = Searching && shown == 0;
     }
 
-    private bool Matches(PickerItem item) => !Searching || SearchRules.Matches(SearchText, item.Text);
+    private bool Matches(PickerItem item) => !Searching || SearchRules.MatchesEveryWord(SearchText, item.Text, item.Path);
 
     private void ClearHighlight()
     {

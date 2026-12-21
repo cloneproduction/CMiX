@@ -10,4 +10,10 @@ public sealed record PickerItem(string Text, object? Value = null, bool IsEnable
 {
     // True when the entry opens a group beside it instead of a pick.
     public bool OpensGroup => Group is not null;
+
+    // The text that the search reads besides the name. It does not show.
+    public string? Path { get; init; }
+
+    // The muted label at the right end of the entry, for example "Filter".
+    public string? TypeLabel { get; init; }
 }

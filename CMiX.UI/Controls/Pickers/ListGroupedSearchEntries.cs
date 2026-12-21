@@ -157,6 +157,9 @@ internal sealed class ListGroupedSearchEntries
             panel.Children.Add(trailing);
         }
 
+        if (item.TypeLabel is not null)
+            panel.Children.Add(TypeLabelOf(item.TypeLabel));
+
         panel.Children.Add(new TextBlock { Text = item.Text, VerticalAlignment = VerticalAlignment.Center, TextTrimming = TextTrimming.CharacterEllipsis });
 
         var entry = Entry(panel);
@@ -166,6 +169,14 @@ internal sealed class ListGroupedSearchEntries
             entry.Classes.Add("disabled");
 
         return entry;
+    }
+
+    private static TextBlock TypeLabelOf(string text)
+    {
+        var label = new TextBlock { Text = text, VerticalAlignment = VerticalAlignment.Center };
+        DockPanel.SetDock(label, Dock.Right);
+        label.Bind(TextBlock.ForegroundProperty, label.GetResourceObservable("TextMutedBrush"));
+        return label;
     }
 
     // An entry has the look of Entry. The classes entry, header, highlighted, disabled and dimmed are for the styles of this list. A trailing control has the class trailing.

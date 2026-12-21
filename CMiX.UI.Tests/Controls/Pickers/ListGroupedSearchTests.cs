@@ -275,6 +275,49 @@ public class ListGroupedSearchTests
         Assert.Equal(["Content", "Filter", "Modifier"], list.VisibleTexts.Where((_, index) => list.EntryVisuals[index].Classes.Contains("header")));
     }
 
+    private static ListGroupedSearch ShowOneItem(PickerItem item)
+    {
+        var list = new ListGroupedSearch { Groups = [new PickerGroup("Group", [item])], Width = 240 };
+        TestWindow.Show(list, 400, 600);
+        list.UpdateLayout();
+        return list;
+    }
+
+    private static Rect BoxIn(Control control, Visual parent) => new(control.TranslatePoint(default, parent)!.Value, control.Bounds.Size);
+
+    [AvaloniaFact]
+    public void Show_AnItemWithATypeLabel_EndsTheLabelAtTheRightEdgeOfTheEntry()
+    {
+        var list = ShowOneItem(new PickerItem("Blur", "Blur") { TypeLabel = "Filter" });
+
+        var panel = (Panel)list.EntryVisuals[1].Content!;
+        var label = panel.Children.OfType<TextBlock>().Single(text => text.Text == "Filter");
+
+        Assert.Equal(panel.Bounds.Width, BoxIn(label, panel).Right, 0.01);
+        Assert.Equal(Tokens.Color("TextMutedBrush"), ((ISolidColorBrush)label.Foreground!).Color);
+    }
+
+    [AvaloniaFact]
+    public void Show_AnItemWithoutATypeLabel_ShowsNoLabel()
+    {
+        var list = ShowOneItem(new PickerItem("Blur", "Blur"));
+
+        Assert.Single(((Panel)list.EntryVisuals[1].Content!).Children);
+    }
+
+    [AvaloniaFact]
+    public void Show_ALongNameAndATypeLabel_EndsTheNameBeforeTheLabel()
+    {
+        var list = ShowOneItem(new PickerItem("Render Sequence Entity Render Sequence Entity", "Long") { TypeLabel = "Modifier" });
+
+        var panel = (Panel)list.EntryVisuals[1].Content!;
+        var label = panel.Children.OfType<TextBlock>().Single(text => text.Text == "Modifier");
+        var name = panel.Children.OfType<TextBlock>().Single(text => text != label);
+
+        Assert.True(BoxIn(name, panel).Right <= BoxIn(label, panel).Left);
+        Assert.Contains(name.TextLayout.TextLines, line => line.HasCollapsed);
+    }
+
 
     private static ListGroupedSearch ShowWithDisabledEntries(out List<PickerPickedEventArgs> picks)
     {
@@ -417,6 +460,21 @@ public class ListGroupedSearchTests
         Type(list, "AL");
 
         Assert.Equal(["Filter", "Alpha", "Halftone", "Kaleidoscope", "Modifier", "Alpha", "Scale"], list.VisibleTexts);
+    }
+
+    [AvaloniaFact]
+    public void Type_AWordOfThePath_ShowsTheItem()
+    {
+        var list = new ListGroupedSearch
+        {
+            Groups = [new PickerGroup("Group", [new PickerItem("Blur", "Blur") { Path = "Filter Blur" }, new PickerItem("Orbit", "Orbit")])],
+            Width = 240,
+        };
+        Show(list);
+
+        Type(list, "filter blur");
+
+        Assert.Equal(["Group", "Blur"], list.VisibleTexts);
     }
 
     [AvaloniaFact]
