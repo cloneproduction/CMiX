@@ -75,9 +75,6 @@ public sealed class TreeCursor
             tree.CursorNode = children[0];
     }
 
-    // An entry with no shown entry under it is a leaf of the tree, so Right opens the Add panel there.
-    public bool IsCursorOnLeaf() => tree.CursorNode is { } node && ShownChildrenOf(node).Count == 0;
-
     private IReadOnlyList<TreeNode> ShownNodes() => shownEntries().Select(entry => entry.Node).OfType<TreeNode>().ToArray();
 
     // A cursor entry under a closed card is not shown, so its entry comes from a snapshot.

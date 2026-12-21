@@ -62,10 +62,10 @@ public class PanelAddTests : IDisposable
         return setup;
     }
 
-    // Beside the anchor with a tip, as Ctrl+Right opens it beside an entry of the tree. The anchor is its own card.
+    // Beside the anchor entry. The anchor is its own card.
     private static void OpenBeside(Shown setup, string? title = null, TreeNode? node = null)
     {
-        Open(setup, PopupPlace.BesideEntry, PopupAnchor.Entry(setup.Anchor, setup.Anchor), new PanelAddOptions(title) { ShowsTip = true }, node);
+        Open(setup, PopupPlace.BesideEntry, PopupAnchor.Entry(setup.Anchor, setup.Anchor), new PanelAddOptions(title), node);
     }
 
     private static void Open(Shown setup, PopupPlace place, PopupAnchor anchor, PanelAddOptions options, TreeNode? node = null)
@@ -223,44 +223,15 @@ public class PanelAddTests : IDisposable
     }
 
     [AvaloniaFact]
-    public void Open_BesideAnEntryWithATip_PutsTheCardTheTipAwayAndTheSearchFieldAndTheTipOnTheEntry()
+    public void Open_BesideAnEntry_ShowsNoTipAndTouchesTheCard()
     {
         var setup = Show();
 
         OpenBeside(setup);
-
-        var box = BoxOf(setup);
-        var search = SearchOf(setup);
-        Assert.Equal(40 + 80 + PopupTip.Depth, box.X, 0.51);
-        Assert.Equal(100 + 12, search.Center.Y, 0.51);
-        Assert.Equal(PopupSide.Left, setup.Panel.Card.TipEdge);
-        Assert.True(setup.Panel.Card.ShowsTip);
-        Assert.Equal(112 - box.Y, setup.Panel.Card.TipOffset, 0.51);
-    }
-
-    [AvaloniaFact]
-    public void Open_BesideAnEntryWithoutATip_ShowsNoTipAndTouchesTheCard()
-    {
-        var setup = Show();
-
-        Open(setup, PopupPlace.BesideEntry, PopupAnchor.Entry(setup.Anchor, setup.Anchor), new PanelAddOptions(null));
 
         Assert.False(setup.Panel.Card.ShowsTip);
         Assert.Equal(40 + 80, BoxOf(setup).X, 0.51);
         Assert.Equal(112, SearchOf(setup).Center.Y, 0.51);
-    }
-
-    // Ctrl+Right opens the panel with a tip, then the + opens the same card without one.
-    [AvaloniaFact]
-    public void Open_UnderButtonAfterAnOpenWithATip_ShowsNoTip()
-    {
-        var setup = Show();
-        OpenBeside(setup);
-
-        Open(setup, PopupPlace.UnderButton, PopupAnchor.Button(setup.Anchor), new PanelAddOptions(null));
-
-        Assert.True(setup.Panel.IsOpen);
-        Assert.False(setup.Panel.Card.ShowsTip);
     }
 
     [AvaloniaFact]
@@ -288,19 +259,6 @@ public class PanelAddTests : IDisposable
     }
 
     [AvaloniaFact]
-    public void Open_UnderButtonWithATip_PutsTheCardTheTipAwayAndTheTipOnTheMiddleOfTheButton()
-    {
-        var setup = Show();
-
-        Open(setup, PopupPlace.UnderButton, PopupAnchor.Button(setup.Anchor), new PanelAddOptions(null) { ShowsTip = true });
-
-        var box = BoxOf(setup);
-        Assert.Equal(100 + 24 + PopupTip.Depth, box.Y, 0.51);
-        Assert.Equal(PopupSide.Top, setup.Panel.Card.TipEdge);
-        Assert.Equal(80 - box.X, setup.Panel.Card.TipOffset, 0.51);
-    }
-
-    [AvaloniaFact]
     public void Open_BesideAnEntryNearTheRightEdgeOfTheScreen_OpensOnTheLeft()
     {
         var screenRight = PopupAnchoring.WorkingAreaOf(Show().Anchor).Right;
@@ -311,8 +269,7 @@ public class PanelAddTests : IDisposable
 
         var box = BoxOf(setup);
         Assert.Equal(PopupSide.Left, setup.Panel.Anchoring!.Last!.Value.Side);
-        Assert.Equal(PopupSide.Right, setup.Panel.Card.TipEdge);
-        Assert.Equal(left - PopupTip.Depth, box.Right, 0.51);
+        Assert.Equal(left, box.Right, 0.51);
     }
 
     [AvaloniaFact]

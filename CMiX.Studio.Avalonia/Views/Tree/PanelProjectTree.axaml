@@ -24,7 +24,6 @@
         <ViewsTreeInputDrag:TreeGrabInput />
         <ViewsTreeInputScroll:TreeAutoScroll />
         <ViewsTreeInputFocus:TreeKeyInput />
-        <ViewsTreeInput:TreeAddBeside />
         <ViewsTreeInput:TreeLastPointer />
         <ViewsTreeInput:TreeMenus />
         <ViewsTreeInput:TreeHints />

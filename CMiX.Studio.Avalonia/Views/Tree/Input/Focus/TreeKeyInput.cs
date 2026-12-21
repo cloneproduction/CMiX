@@ -53,15 +53,6 @@ internal sealed class TreeKeyInput : TreeBehavior
             return;
         }
 
-        // The Add panel is the leaf after the last entry of a branch, so Right on an entry with nothing under it opens it.
-        if (e.Key == Key.Right && (e.KeyModifiers == KeyModifiers.Control
-                                   || (e.KeyModifiers == KeyModifiers.None && cursor.IsCursorOnLeaf())))
-        {
-            Part<TreeAddBeside>().Open();
-            e.Handled = true;
-            return;
-        }
-
         if (!IsNavigationKey(e.Key))
             return;
 

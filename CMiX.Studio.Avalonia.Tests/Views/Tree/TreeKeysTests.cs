@@ -167,7 +167,7 @@ public class TreeKeysTests : IDisposable
     }
 
     [AvaloniaFact]
-    public void Press_RightOnAnEntryWithNoShownEntry_OpensTheAddPanelBesideIt()
+    public void Press_RightOnAnEntryWithNoShownEntry_OpensNothing()
     {
         Begin(Start.FirstEntity);
         EntryOf(Entity).Focus();
@@ -175,7 +175,7 @@ public class TreeKeysTests : IDisposable
 
         window!.Press(PhysicalKey.ArrowRight);
 
-        Assert.True(newView!.MenuAddPanel.IsOpen);
+        Assert.False(newView!.MenuAddPanel.IsOpen);
         Assert.Same(Entity, Tree.CursorNode);
     }
 

@@ -146,7 +146,6 @@ public sealed class PanelAdd
 
         list.ShowsSearch = options.ShowsSearch;
         hasAnchorEntry = place == PopupPlace.UnderCursor;
-        PopupTip.SetShows(flyout, options.ShowsTip);
         anchoring = PopupAnchoring.Use(flyout, place, anchor);
 
         ShowAt(target);

@@ -374,42 +374,15 @@ public class TreeMenusTests : IDisposable
         Assert.Equal("Duplicate", anchor.Header);
     }
 
-    private static Rect PanelBox(Scene screen)
-    {
-        var box = screen.View.MenuAddPanel.Card.GetVisualDescendants().OfType<Border>().First(border => border.Name == "PART_Surface");
-        return new Rect(box.TranslatePoint(default, screen.Window)!.Value, box.Bounds.Size);
-    }
-
     [AvaloniaFact]
-    public void CtrlRight_OnTheCursorEntry_OpensThePanelBesideTheEntryWithItsTipOnTheEntry()
+    public void CtrlRight_OnTheCursorEntry_OpensNothing()
     {
         var screen = Show();
-        var box = screen.EntryOf(screen.Tree.CursorNode!).Box;
-        var entry = new Rect(box.TranslatePoint(default, screen.Window)!.Value, box.Bounds.Size);
 
         screen.Window.Press(PhysicalKey.ArrowRight, RawInputModifiers.Control);
         Settle(screen.Window);
 
-        var panel = PanelBox(screen);
-        var card = screen.View.MenuAddPanel.Card;
-        Assert.Equal(entry.Right + PopupTip.Depth, panel.X, 0.51);
-        Assert.True(card.ShowsTip);
-        Assert.Equal(PopupSide.Left, card.TipEdge);
-        Assert.Equal(entry.Center.Y - panel.Y, card.TipOffset, 0.51);
-    }
-
-    [AvaloniaFact]
-    public void Close_TheAddPanelBesideTheCursor_GivesTheFocusBackToTheCursorEntry()
-    {
-        var screen = Show();
-        var cursor = screen.Tree.CursorNode!;
-        screen.Window.Press(PhysicalKey.ArrowRight, RawInputModifiers.Control);
-        Assert.True(screen.View.MenuAddPanel.IsOpen);
-
-        screen.View.MenuAddPanel.Close();
-        Settle(screen.Window);
-
-        Assert.Same(screen.EntryOf(cursor), screen.Window.FocusManager!.GetFocusedElement());
+        Assert.False(screen.View.MenuAddPanel.IsOpen);
     }
 
     [AvaloniaFact]
