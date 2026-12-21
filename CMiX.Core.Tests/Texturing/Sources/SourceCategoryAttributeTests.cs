@@ -27,7 +27,6 @@ public class SourceCategoryAttributeTests
     [Theory]
     [InlineData(typeof(Image), SourceCategory.Media)]
     [InlineData(typeof(VideoPlayer), SourceCategory.Media)]
-    [InlineData(typeof(SequencePlayer), SourceCategory.Media)]
     [InlineData(typeof(VideoIn), SourceCategory.Media)]
     [InlineData(typeof(TouchBlob), SourceCategory.Media)]
     [InlineData(typeof(TypeWriter), SourceCategory.Media)]

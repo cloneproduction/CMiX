@@ -2,7 +2,6 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 using System.Text.Json;
-using System.Text.Json.Nodes;
 using CMiX.Core.Assets;
 using CMiX.Core.Factories;
 using CMiX.Core.Modulation;
@@ -26,7 +25,7 @@ public class TextureSourceTests
     public static IEnumerable<object[]> SourceTypes => new[]
     {
         typeof(BubbleNoise), typeof(CheckerBoard), typeof(Gradient), typeof(GradientMesh),
-        typeof(Image), typeof(Liquish), typeof(SequencePlayer), typeof(TouchBlob),
+        typeof(Image), typeof(Liquish), typeof(TouchBlob),
         typeof(TypeWriter), typeof(VideoIn), typeof(VideoPlayer), typeof(Noise),
         typeof(Fbm), typeof(Lava), typeof(Voronoi), typeof(Voronoise), typeof(WhiteNoise),
         typeof(Plasma),
@@ -181,7 +180,6 @@ public class TextureSourceTests
     [Theory]
     [InlineData(typeof(Image))]
     [InlineData(typeof(VideoPlayer))]
-    [InlineData(typeof(SequencePlayer))]
     public void Type_OfAMediaSource_HasNoResolution(Type type)
     {
         Assert.Null(type.GetProperty(nameof(TouchBlob.TextureResolution)));
@@ -211,7 +209,6 @@ public class TextureSourceTests
     [InlineData(typeof(Image))]
     [InlineData(typeof(VideoPlayer))]
     [InlineData(typeof(VideoIn))]
-    [InlineData(typeof(SequencePlayer))]
     [InlineData(typeof(TypeWriter))]
     [InlineData(typeof(TouchBlob))]
     public void TextureSpace_EveryMediaSource_IsComposition(Type type) =>
@@ -227,16 +224,6 @@ public class TextureSourceTests
         Assert.Same(videoIn.SizeY, videoIn.Resolution.Y);
         Assert.Equal(1920, videoIn.SizeX.Value);
         Assert.Equal(1080, videoIn.SizeY.Value);
-    }
-
-    [Fact]
-    public void Bindables_OfASequencePlayer_HoldTheIntAndBoolValues()
-    {
-        var player = Modulatable(Create(typeof(SequencePlayer)));
-
-        Assert.Equal(4, player.Modulators.Bindables.Count);
-        Assert.Contains(player.Modulators.Bindables, b => b is ModulatableValue<int>);
-        Assert.Contains(player.Modulators.Bindables, b => b is ModulatableValue<bool>);
     }
 
     [Fact]
@@ -259,15 +246,6 @@ public class TextureSourceTests
         Assert.Equal(CMiX.Hap.Playback.PlayMode.Loop, player.PlayMode.Value);
         Assert.Equal(CMiX.Hap.Playback.PlayDirection.Forward, player.Direction.Value);
         Assert.Equal(60f, player.FPS.Value);
-    }
-
-    [Fact]
-    public void BooleansAndIntegers_OfASequencePlayer_AreItsValuesInOrder()
-    {
-        var player = Create<SequencePlayer>();
-
-        Assert.Equal([player.Playing, player.Looping, player.DoSeek], player.Modulators.Booleans);
-        Assert.Same(player.SeekTarget, Assert.Single(player.Modulators.Integers));
     }
 
     [Fact]
@@ -549,7 +527,6 @@ public class TextureSourceTests
 
     [Theory]
     [InlineData(typeof(VideoPlayer))]
-    [InlineData(typeof(SequencePlayer))]
     public void FromModel_OfAPlayerWithDoSeek_KeepsDoSeek(Type type)
     {
         var player = Create(type);
@@ -564,7 +541,6 @@ public class TextureSourceTests
 
     [Theory]
     [InlineData(typeof(VideoPlayer))]
-    [InlineData(typeof(SequencePlayer))]
     public void Undo_AfterADoSeekPressAndRelease_LeavesDoSeekFalse(Type type)
     {
         var provider = TestServiceProviderFactory.Create();
@@ -584,15 +560,6 @@ public class TextureSourceTests
     }
 
     [Fact]
-    public void Create_OfASequencePlayer_GivesAMomentaryDoSeekAndAnAssetSource()
-    {
-        var player = Create<SequencePlayer>();
-
-        Assert.True(player.DoSeek.IsMomentary);
-        Assert.IsAssignableFrom<IAssetTextureSource>(player);
-    }
-
-    [Fact]
     public void FromModel_OfAFolderAsset_LoadsAnImageSequence()
     {
         using var temp = TempFolder.Create("texturesource");
@@ -607,18 +574,6 @@ public class TextureSourceTests
 
         var sequence = Assert.IsType<FolderAsset>(loaded.AssetSelector.Asset);
         Assert.Equal(temp.Path, sequence.FilePath);
-    }
-
-    [Fact]
-    public void FromModel_OfAnOldFileWithAButtonDoSeek_LoadsAFalseValue()
-    {
-        var node = JsonSerializer.SerializeToNode(new SequencePlayerModel(), ProjectSerializer.Options)!;
-        node["DoSeek"] = new JsonObject { ["ID"] = Guid.NewGuid().ToString() };
-
-        var loaded = JsonSerializer.Deserialize<SequencePlayerModel>(node, ProjectSerializer.Options)!;
-
-        Assert.False(loaded.DoSeek.Value.Value);
-        Assert.Null(loaded.DoSeek.ModulatorID.Value);
     }
 
     [Fact]

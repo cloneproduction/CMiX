@@ -40,7 +40,7 @@ public class PlayerTransportTests : IDisposable
     [AvaloniaFact]
     public void Show_WithLoop_HasThreeRowsTopMiddleBottom()
     {
-        var transport = Show(typeof(SequencePlayer), hasLoop: true);
+        var transport = Show(typeof(VideoPlayer), hasLoop: true);
 
         Assert.Equal(
             new[] { ControlPosition.Top, ControlPosition.Middle, ControlPosition.Bottom },
@@ -69,7 +69,7 @@ public class PlayerTransportTests : IDisposable
     [AvaloniaFact]
     public void Show_PlayAndLoopRows_ShowTheirIconsAndPauseWhilePlaying()
     {
-        var transport = Show(typeof(SequencePlayer), hasLoop: true);
+        var transport = Show(typeof(VideoPlayer), hasLoop: true);
         var playToggle = transport.GetVisualDescendants().OfType<ToggleButtonModulatable>()
             .Single(t => t.Caption == "Play").GetVisualDescendants().OfType<ToggleButtonCMiX>().Single();
 
@@ -88,10 +88,10 @@ public class PlayerTransportTests : IDisposable
     [AvaloniaFact]
     public void ModulatorManager_OfTheTransport_ReachesEveryAssignButton()
     {
-        SequencePlayer? player = null;
-        var transport = Show(typeof(SequencePlayer), hasLoop: true, (t, p) =>
+        VideoPlayer? player = null;
+        var transport = Show(typeof(VideoPlayer), hasLoop: true, (t, p) =>
         {
-            player = (SequencePlayer)p;
+            player = (VideoPlayer)p;
             t.ModulatorManager = player.ModulatorManager;
         });
 
