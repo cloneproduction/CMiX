@@ -1431,6 +1431,47 @@ The tests of the tree have `Tree` in their name. Run them with:
 
 The second line runs the tests of the tokens of the tree.
 
+## Engine preview
+
+The user picks Preview in the list of a side panel. The panel shows the image that the engine sends.
+
+### The path
+
+1. The engine sends the final image with the vvvv `SpoutSender`. The name of the sender is `CMiX Preview`.
+2. `SpoutSenderInfo` reads the 280 bytes of the sender info from Spout shared memory: handle, width, height and format.
+3. `SpoutTextureCopy` opens the texture of the sender and copies it into its own texture with a keyed mutex. Avalonia refuses a texture with no keyed mutex.
+4. `PreviewReceiver` imports the copy and updates one surface. It is a singleton, exposed as `Main.Preview`.
+5. Each `PanelPreview` shows the surface with its own visual. Two panels on Preview show the same image.
+
+The code is in `CMiX.Studio.Avalonia/Preview` and `CMiX.Studio.Avalonia/Views/Preview`.
+
+### The limits
+
+- The Studio and the engine run on the same machine and on the same GPU.
+- The format is R8G8B8A8 only (DXGI formats 28 and 29).
+- The Studio copies at most 30 times per second.
+- The Studio takes no Spout lock. It never blocks the engine. A torn frame is possible.
+- In headless and in software mode, Avalonia gives no GPU interop. The panel shows a message.
+
+### The engine side
+
+In `CMiX_ENGINE.vl`, the final texture goes to `ChangeFormat` with `R8G8B8A8_UNorm_SRgb`, scaled down to the preview size. Then it goes to `SpoutSender` with the name `CMiX Preview`.
+
+### The messages
+
+`PreviewReceiver.Problem` is a `PreviewProblem`. Each change writes one line to the Log. The panel shows the message while the problem is not `None`.
+
+| Problem | Message | When |
+| --- | --- | --- |
+| `NoSender` | No image from the engine (sender CMiX Preview) | The engine does not run, or the patch has no `SpoutSender`. |
+| `WrongFormat` | The engine sends a format that the preview cannot show. Send R8G8B8A8. | The format of the sender is not 28 or 29. |
+| `OtherGpu` | The engine runs on another GPU. | The adapter of the sender is not the adapter of the Studio. |
+| `NoGpuPreview` | No GPU preview in this rendering mode. | Avalonia has no GPU interop, or the import of the image fails. |
+
+### The tests
+
+The tests are in `CMiX.Studio.Avalonia.Tests/Preview`. The tests that need a GPU use `[GpuFact]`. They skip when no hardware D3D11 device exists.
+
 ## Modulators
 
 ### Redis addresses
