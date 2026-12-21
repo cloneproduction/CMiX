@@ -97,12 +97,27 @@ internal sealed class TreeMenus : TreeBehavior
             e.Handled = true;
     }
 
-    // No entry opens the menu of the project.
+    // Every entry of the menu needs an item, so the space under the entries and a group open no menu. The request is still handled.
     private bool OpenMenu(EntryTree? entry, Point point)
     {
-        if (PrepareMenu(entry) is not { } menu)
+        Host.ContextMenu?.Close();
+        Host.ContextMenu = null;
+        if (tree is null)
             return false;
 
+        if (entry is null)
+            return true;
+
+        if (entry.DataContext is not TreeNode node)
+            return false;
+
+        if (TargetPlace.Reached(node.Owner, node.Item) is not { } place)
+            return true;
+
+        var menu = CreateMenu(entry, node, place, tree);
+        Host.ContextMenu = menu;
+        menu.Opened += OnMenuOpenedOrClosed;
+        menu.Closed += OnMenuOpenedOrClosed;
         ContextMenuTitled.OpenUnderCursor(menu, Host, point);
         return true;
     }
@@ -116,34 +131,14 @@ internal sealed class TreeMenus : TreeBehavior
         return CursorPoint.OfFocus(Host, null);
     }
 
-    private ContextMenu? PrepareMenu(EntryTree? entry)
-    {
-        Host.ContextMenu?.Close();
-
-        var menu = entry?.DataContext is TreeNode node && tree is not null ? CreateMenu(entry, node, tree)
-            : entry is null && tree is not null ? CreateSpaceMenu(tree)
-            : null;
-        Host.ContextMenu = menu;
-        if (menu is null)
-            return null;
-
-        menu.Opened += OnMenuOpenedOrClosed;
-        menu.Closed += OnMenuOpenedOrClosed;
-        return menu;
-    }
-
     private void OnMenuOpenedOrClosed(object? sender, RoutedEventArgs e) => Part<TreeHints>().Update();
 
-    private ContextMenu CreateSpaceMenu(ProjectTree project) =>
-        ContextMenuPrefab.Create(Host, EntryMenuKind.Group, () => null, () => "Project",
-            gestureOf: command => project.Shortcuts[command]);
-
-    private ContextMenu CreateMenu(EntryTree entry, TreeNode node, ProjectTree project)
+    private static ContextMenu CreateMenu(EntryTree entry, TreeNode node, TargetPlace place, ProjectTree project)
     {
         return ContextMenuPrefab.Create(
             entry,
             TreeMenuKind.Of(node),
-            () => TargetPlace.Reached(node.Owner, node.Item),
+            () => place,
             () => node.Header,
             gestureOf: command => project.Shortcuts[command]);
     }

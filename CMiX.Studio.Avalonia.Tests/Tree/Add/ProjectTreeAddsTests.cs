@@ -107,7 +107,7 @@ public class ProjectTreeAddsTests : IDisposable
         screen.View.Scroller.RaiseEvent(new ContextRequestedEventArgs { Source = screen.View.Scroller });
         Dispatcher.UIThread.RunJobs();
 
-        Assert.DoesNotContain(screen.View.Menu!.Items.OfType<MenuItem>(), item => Equals(item.Header, "Add"));
+        Assert.Null(screen.View.Menu);
         var entries = screen.Tree.GetAddGroups(null).SelectMany(group => group.Items).Where(item => item.Enabled).Select(item => item.Header);
         Assert.Equal(["Composition"], entries);
     }

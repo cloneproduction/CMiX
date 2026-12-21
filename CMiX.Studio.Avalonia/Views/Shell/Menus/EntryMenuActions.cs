@@ -17,7 +17,7 @@ namespace CMiX.Studio.Avalonia.Views.Shell.Menus;
 // The id of an entry is its command name: the key of its shortcut.
 public static class EntryMenuActions
 {
-    // A group has no item, so its target is null and every entry is greyed. Save Preset shows only with a shader card.
+    // Save Preset shows only with a shader card.
     public static IReadOnlyList<MenuAction?> Of(EntryMenuKind kind, EntryMenuContext context)
     {
         if (kind == EntryMenuKind.Repository)
