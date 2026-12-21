@@ -40,6 +40,12 @@
                         ItemsSource="{Binding Choices, ElementName=panelSide}"
                         SelectedItem="{Binding Choice, ElementName=panelSide, Mode=TwoWay}"
                         ToolTip.Tip="{Binding Choice.Name, ElementName=panelSide}">
+                        <ui:ComboBoxCMiX.Styles>
+                            <!-- The list shows every choice, with no scroll. -->
+                            <Style Selector="ComboBox /template/ ScrollViewer#DropDownScrollViewer">
+                                <Setter Property="ui:ScrollStep.VisibleItemCount" Value="{DynamicResource PanelChoiceVisibleItems}" />
+                            </Style>
+                        </ui:ComboBoxCMiX.Styles>
                         <ui:ComboBoxCMiX.SelectionBoxItemTemplate>
                             <DataTemplate DataType="StudioAreas:PanelChoice">
                                 <ui:AppIcon IconKey="{Binding IconKey}" />

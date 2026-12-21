@@ -19,6 +19,7 @@ using CMiX.UI.Controls.Parts;
 using CMiX.UI.Popups.Frames;
 using CMiX.UI.Popups.Placement;
 using CMiX.UI.Themes;
+using CMiX.UI.Wheel;
 using Xunit;
 using Composition = CMiX.Core.Compositing.Composition;
 using Layer = CMiX.Core.Compositing.Layer;
@@ -181,6 +182,19 @@ public class PanelSideLayoutTests : IDisposable
 
         TestServiceProviderFactory.ShowChoice(screen.ViewModel, PanelChoice.Assets, PanelSidePosition.Left);
         Assert.Equal("Assets", ToolTip.GetTip(picker));
+    }
+
+    [AvaloniaFact]
+    public void Open_TheList_IsAsHighAsEveryChoice()
+    {
+        var screen = Show();
+        Scene.PickerOf(screen.Left).IsDropDownOpen = true;
+        TestServiceProviderFactory.Pump();
+
+        var scroll = Scene.PopupOf(screen.Left).Child!
+            .GetVisualDescendants().OfType<ScrollViewer>().Single(viewer => viewer.Name == "DropDownScrollViewer");
+
+        Assert.Equal(PanelChoice.All.Count, ScrollStep.GetVisibleItemCount(scroll));
     }
 
     [AvaloniaFact]

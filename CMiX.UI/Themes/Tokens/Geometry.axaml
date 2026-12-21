@@ -62,13 +62,15 @@
          ListBoxCMiX: ListVisibleItems entries + the top and bottom of ListScrollMargin.
          ListBoxEditable: ListEditableVisibleItems entries + the spaces of SpacingItem + ListEditablePadding.
          ComboBox: ComboBoxVisibleItems entries.
-         The preset list of a filter: PresetListVisibleEntries entries. -->
+         The preset list of a filter: PresetListVisibleEntries entries.
+         The list of the choices of a side panel: PanelChoiceVisibleItems entries, one per choice. A test keeps it in step. -->
     <x:Int32 x:Key="ListVisibleItems">5</x:Int32>
     <Thickness x:Key="ListScrollMargin">4</Thickness>
     <x:Int32 x:Key="ListEditableVisibleItems">4</x:Int32>
     <Thickness x:Key="ListEditablePadding">4</Thickness>
     <x:Int32 x:Key="ComboBoxVisibleItems">7</x:Int32>
     <x:Int32 x:Key="PresetListVisibleEntries">20</x:Int32>
+    <x:Int32 x:Key="PanelChoiceVisibleItems">9</x:Int32>
     <!-- The least width of the list of ComboBoxWithButton. -->
     <x:Double x:Key="ComboBoxDropDownWidth">266</x:Double>
 
