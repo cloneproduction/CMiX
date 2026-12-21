@@ -22,12 +22,16 @@ public sealed unsafe class SpoutTextureCopy : IDisposable
     private ComPtr<IDXGIKeyedMutex> previewMutex;
     private SpoutSenderInfo? opened;
 
-    private SpoutTextureCopy(D3D11 api, ComPtr<ID3D11Device> device, ComPtr<ID3D11DeviceContext> context)
+    private SpoutTextureCopy(D3D11 api, ComPtr<ID3D11Device> device, ComPtr<ID3D11DeviceContext> context, byte[] adapterLuid)
     {
         this.api = api;
         this.device = device;
         this.context = context;
+        AdapterLuid = adapterLuid;
     }
+
+    // The 8 bytes of the LUID of the adapter: Low, then High.
+    public byte[] AdapterLuid { get; }
 
     public nint PreviewHandle { get; private set; }
 
@@ -35,7 +39,7 @@ public sealed unsafe class SpoutTextureCopy : IDisposable
 
     public uint PreviewHeight { get; private set; }
 
-    // Gives null when the machine has no hardware D3D11 device.
+    // Gives null when the machine has no hardware D3D11 device or the adapter cannot be read.
     public static SpoutTextureCopy? Create()
     {
         var api = D3D11.GetApi(null);
@@ -47,7 +51,16 @@ public sealed unsafe class SpoutTextureCopy : IDisposable
             return null;
         }
 
-        return new SpoutTextureCopy(api, device, context);
+        byte[]? luid = ReadAdapterLuid(device);
+        if (luid == null)
+        {
+            context.Dispose();
+            device.Dispose();
+            api.Dispose();
+            return null;
+        }
+
+        return new SpoutTextureCopy(api, device, context, luid);
     }
 
     internal static bool CreateHardwareDevice(D3D11 api, ref ComPtr<ID3D11Device> device, ref ComPtr<ID3D11DeviceContext> context)
@@ -117,23 +130,6 @@ public sealed unsafe class SpoutTextureCopy : IDisposable
         ReleaseTextures();
     }
 
-    // The 8 bytes of the LUID of the adapter: Low, then High.
-    public byte[] AdapterLuid()
-    {
-        using var dxgiDevice = device.QueryInterface<IDXGIDevice>();
-        ComPtr<IDXGIAdapter> adapter = default;
-        SilkMarshal.ThrowHResult(dxgiDevice.GetAdapter(ref adapter));
-        AdapterDesc description;
-        int result = adapter.GetDesc(&description);
-        adapter.Dispose();
-        SilkMarshal.ThrowHResult(result);
-
-        var luid = new byte[8];
-        BitConverter.GetBytes(description.AdapterLuid.Low).CopyTo(luid, 0);
-        BitConverter.GetBytes(description.AdapterLuid.High).CopyTo(luid, 4);
-        return luid;
-    }
-
     public void Dispose()
     {
         ReleaseTextures();
@@ -142,6 +138,30 @@ public sealed unsafe class SpoutTextureCopy : IDisposable
         device.Dispose();
         device = default;
         api.Dispose();
+    }
+
+    // The 8 bytes of the LUID of the adapter: Low, then High. Gives null when the read fails.
+    private static byte[]? ReadAdapterLuid(ComPtr<ID3D11Device> device)
+    {
+        try
+        {
+            using var dxgiDevice = device.QueryInterface<IDXGIDevice>();
+            ComPtr<IDXGIAdapter> adapter = default;
+            SilkMarshal.ThrowHResult(dxgiDevice.GetAdapter(ref adapter));
+            AdapterDesc description;
+            int result = adapter.GetDesc(&description);
+            adapter.Dispose();
+            SilkMarshal.ThrowHResult(result);
+
+            var luid = new byte[8];
+            BitConverter.GetBytes(description.AdapterLuid.Low).CopyTo(luid, 0);
+            BitConverter.GetBytes(description.AdapterLuid.High).CopyTo(luid, 4);
+            return luid;
+        }
+        catch (Exception)
+        {
+            return null;
+        }
     }
 
     private bool Open(SpoutSenderInfo info)

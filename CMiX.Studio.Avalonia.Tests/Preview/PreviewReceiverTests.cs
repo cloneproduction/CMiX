@@ -39,7 +39,7 @@ public class PreviewReceiverTests : IDisposable
     private static byte[] DefaultAdapterLuid()
     {
         using var copy = SpoutTextureCopy.Create()!;
-        return copy.AdapterLuid();
+        return copy.AdapterLuid;
     }
 
     // Runs a test on the UI thread of the Avalonia session, as an AvaloniaFact does. The Log adds its lines on that thread.

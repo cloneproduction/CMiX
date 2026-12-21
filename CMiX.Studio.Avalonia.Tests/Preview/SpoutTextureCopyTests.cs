@@ -18,6 +18,14 @@ public class SpoutTextureCopyTests
         new(sender.Handle, size, size, format);
 
     [GpuFact]
+    public void Create_OnAGpu_GivesAnAdapterLuidOf8Bytes()
+    {
+        using var copy = SpoutTextureCopy.Create()!;
+
+        Assert.Equal(8, copy.AdapterLuid.Length);
+    }
+
+    [GpuFact]
     public void Copy_ARedSender_CopiesRedIntoThePreview()
     {
         using var sender = SpoutTestSender.Create(64, 64, Unorm, Red)!;

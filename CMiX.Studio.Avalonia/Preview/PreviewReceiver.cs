@@ -166,7 +166,7 @@ public sealed class PreviewReceiver : ObservableObject, IDisposable
             return;
         }
 
-        if (image.DeviceLuid == null || !image.DeviceLuid.SequenceEqual(copy.AdapterLuid()))
+        if (image.DeviceLuid == null || !image.DeviceLuid.SequenceEqual(copy.AdapterLuid))
         {
             Problem = PreviewProblem.OtherGpu;
             return;
