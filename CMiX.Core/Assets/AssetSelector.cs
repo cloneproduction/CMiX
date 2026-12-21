@@ -50,10 +50,23 @@ public class AssetSelector : ControlBase
         }
     }
 
-    public IAsset CreateAssetFromPath(string path)
+    // Gives the asset of the path from the repository. Else creates it and adds it. Gives null when the path gives no asset.
+    public IAsset FindOrAddAsset(string path)
     {
         path = TakenPath(path);
+        var existing = AssetRepository.FindByPath(path);
+        if (existing is not null)
+            return existing;
 
+        var asset = CreateAssetFromPath(path);
+        if (asset is null)
+            return null;
+        AssetRepository.Add(asset);
+        return asset;
+    }
+
+    private IAsset CreateAssetFromPath(string path)
+    {
         // A folder is an image sequence.
         if (Directory.Exists(path))
             return new FolderAsset(path);
@@ -86,13 +99,9 @@ public class AssetSelector : ControlBase
 
     public void SetAssetFromPath(string filePath)
     {
-        filePath = TakenPath(filePath);
-        var existing = AssetRepository.FindByPath(filePath);
-        if (existing is not null) { Asset = existing; return; }
-        var asset = CreateAssetFromPath(filePath);
+        var asset = FindOrAddAsset(filePath);
         if (asset is null)
             return;
-        AssetRepository.Add(asset);
         Asset = asset;
     }
 
@@ -105,13 +114,6 @@ public class AssetSelector : ControlBase
         if (string.IsNullOrEmpty(FilePath.Value))
             return;
 
-        var existing = AssetRepository.FindByPath(FilePath.Value);
-        if (existing is not null) { Asset = existing; return; }
-
-        var asset = CreateAssetFromPath(FilePath.Value);
-        if (asset is null)
-            return;
-        AssetRepository.Add(asset);
-        Asset = asset;
+        SetAssetFromPath(FilePath.Value);
     }
 }

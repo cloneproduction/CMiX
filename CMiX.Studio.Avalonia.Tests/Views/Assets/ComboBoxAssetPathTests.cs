@@ -101,6 +101,24 @@ public class ComboBoxAssetPathTests : IDisposable
     }
 
     [AvaloniaFact]
+    public void Drop_TwoImagesOfOneFolderOnTheBoxOfAVideoPlayer_AddsOneMedia()
+    {
+        var player = NewVideoPlayer();
+        var frames = temp.Folder("frames");
+        var first = Path.Combine(frames, "frame_0001.png");
+        var second = Path.Combine(frames, "frame_0002.png");
+        File.WriteAllText(first, "x");
+        File.WriteAllText(second, "x");
+        var selector = new Dropper { DataContext = player.AssetSelector };
+
+        selector.Drop([first]);
+        selector.Drop([second]);
+
+        var media = Assert.Single(player.AssetSelector.AssetRepository.Media);
+        Assert.Equal(frames, media.FilePath);
+    }
+
+    [AvaloniaFact]
     public void Drop_AFolderOnTheBoxOfAVideoPlayer_SelectsTheFolder()
     {
         var player = NewVideoPlayer();

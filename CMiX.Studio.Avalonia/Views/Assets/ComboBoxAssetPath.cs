@@ -51,12 +51,9 @@ public class ComboBoxAssetPath : ComboBoxPath
             return;
 
         var assets = paths
-            .Select(assetSelector.CreateAssetFromPath)
+            .Select(assetSelector.FindOrAddAsset)
             .Where(asset => asset is not null)
             .ToList();
-
-        foreach (var asset in assets)
-            assetSelector.AssetRepository.Add(asset);
 
         var first = assets.FirstOrDefault();
         if (first is null)

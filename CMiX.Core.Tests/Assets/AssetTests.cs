@@ -255,6 +255,32 @@ public class AssetTests : IDisposable
     }
 
     [Fact]
+    public void FindOrAddAsset_TwoImagesOfOneFolderInAVideoSelector_GivesOneImageSequence()
+    {
+        var selector = CreateSelector().OfKind(AssetKind.Video);
+        var first = WriteFile(Path.Combine(Folder, "frame_0001.png"));
+        var second = WriteFile(Path.Combine(Folder, "frame_0002.png"));
+
+        var asset = selector.FindOrAddAsset(first);
+
+        Assert.Same(asset, selector.FindOrAddAsset(second));
+        Assert.Single(selector.AssetRepository.ImageSequences);
+        Assert.Single(selector.AssetRepository.Media);
+    }
+
+    [Fact]
+    public void FindOrAddAsset_OneFileTwice_GivesOneAsset()
+    {
+        var selector = CreateSelector().OfKind(AssetKind.Image);
+        var image = WriteFile(Path.Combine(Folder, "still.png"));
+
+        var asset = selector.FindOrAddAsset(image);
+
+        Assert.Same(asset, selector.FindOrAddAsset(image));
+        Assert.Single(selector.AssetRepository.Images);
+    }
+
+    [Fact]
     public void SetAssetFromPath_AVideoInAVideoSelector_SelectsTheVideo()
     {
         var selector = CreateSelector().OfKind(AssetKind.Video);
