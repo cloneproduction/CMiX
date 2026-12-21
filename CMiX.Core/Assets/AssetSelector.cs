@@ -34,6 +34,17 @@ public class AssetSelector : ControlBase
         return this;
     }
 
+    // A Video selector takes an image too: it plays the folder of the image.
+    public IReadOnlyList<string> AcceptedExtensions
+    {
+        get
+        {
+            if (Kind == AssetKind.Video)
+                return [.. AssetTypes.ExtensionsOf(AssetKind.Video), .. AssetTypes.ExtensionsOf(AssetKind.Image)];
+            return AssetTypes.ExtensionsOf(Kind);
+        }
+    }
+
     public IAsset Asset
     {
         get

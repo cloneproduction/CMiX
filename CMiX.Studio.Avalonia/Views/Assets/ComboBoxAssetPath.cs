@@ -22,17 +22,8 @@ public class ComboBoxAssetPath : ComboBoxPath
     {
         base.OnDataContextChanged(e);
 
-        if (DataContext is not AssetSelector assetSelector)
-            return;
-
-        // A Video selector takes an image too: it plays the folder of the image.
-        if (assetSelector.Kind == AssetKind.Video)
-        {
-            Extensions = [.. AssetTypes.ExtensionsOf(AssetKind.Video), .. AssetTypes.ExtensionsOf(AssetKind.Image)];
-            return;
-        }
-
-        Extensions = AssetTypes.ExtensionsOf(assetSelector.Kind);
+        if (DataContext is AssetSelector assetSelector)
+            Extensions = assetSelector.AcceptedExtensions;
     }
 
     protected override void OnPathChosen(string path)

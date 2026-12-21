@@ -36,21 +36,19 @@ public class VideoPlayer : TextureSourceBase, IAssetTextureSource
     private static readonly PlayMode[] NoPlayModes = [];
     private static readonly PlayMode[] PlayModesOfHapOnly = [Hap.Playback.PlayMode.PingPong, Hap.Playback.PlayMode.PlayOnceAndEject];
 
-    private MediaKind mediaKind;
-
     // The kind of the selected path. None while no path is selected.
-    public MediaKind MediaKind => mediaKind;
-    public bool TakesDirection => mediaKind is MediaKind.None or MediaKind.Hap;
-    public bool TakesVolume => mediaKind is not MediaKind.ImageSequence;
-    public bool TakesSpeed => mediaKind is not MediaKind.ImageSequence;
-    public bool TakesFPS => mediaKind is MediaKind.None or MediaKind.ImageSequence;
+    public MediaKind MediaKind { get; private set; }
+    public bool TakesDirection => MediaKind is MediaKind.None or MediaKind.Hap;
+    public bool TakesVolume => MediaKind is not MediaKind.ImageSequence;
+    public bool TakesSpeed => MediaKind is not MediaKind.ImageSequence;
+    public bool TakesFPS => MediaKind is MediaKind.None or MediaKind.ImageSequence;
 
     // The play modes that the selected media cannot play. The view greys them out.
     public IReadOnlyList<PlayMode> PlayModesNotTaken
     {
         get
         {
-            if (mediaKind is MediaKind.None or MediaKind.Hap)
+            if (MediaKind is MediaKind.None or MediaKind.Hap)
                 return NoPlayModes;
             return PlayModesOfHapOnly;
         }
@@ -66,9 +64,9 @@ public class VideoPlayer : TextureSourceBase, IAssetTextureSource
         else
             kind = MediaKinds.Of(AssetSelector.FilePath.Value);
 
-        if (kind == mediaKind)
+        if (kind == MediaKind)
             return;
-        mediaKind = kind;
+        MediaKind = kind;
         OnPropertyChanged(nameof(MediaKind));
         OnPropertyChanged(nameof(TakesDirection));
         OnPropertyChanged(nameof(TakesVolume));
