@@ -69,6 +69,23 @@ public class AddableTypesTests
     }
 
     [Fact]
+    public void GroupsOf_TheModulators_GivesEachEntryThePathOfItsCategory()
+    {
+        var groups = AddableTypes.GroupsOf([typeof(LFOModulator), typeof(RedisFloatModulator)]);
+
+        Assert.Equal(["Internal"], groups[0].Items.Select(item => item.Path));
+        Assert.Equal(["External"], groups[1].Items.Select(item => item.Path));
+    }
+
+    [Fact]
+    public void GroupsOf_TypesWithNoCategory_GivesNoPath()
+    {
+        var group = Assert.Single(AddableTypes.GroupsOf([typeof(TranslateModifier)]));
+
+        Assert.All(group.Items, item => Assert.Null(item.Path));
+    }
+
+    [Fact]
     public void GroupsOf_TheFilters_GivesOneGroupPerCategoryInTheOrderOfTheEnum()
     {
         var types = AddableTypes.ForInterface(typeof(ITextureFilter));

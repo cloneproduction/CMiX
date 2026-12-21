@@ -8,7 +8,7 @@
     <ui:ListGroupedSearch
         x:Name="list"
         Collapsible="False"
-        GroupsOpenBeside="True"
+        VisibleEntries="16"
         Width="{DynamicResource AddPanelWidth}" />
 
 </UserControl>

@@ -121,38 +121,47 @@ public class PanelAddTypesTests : IDisposable
         Assert.Equal((double)Application.Current!.FindResource("AddPanelWidth")!, panel.List.Bounds.Width);
     }
 
-    // As the Add Modifier menu of Blender: each group is one entry that opens its types in a card beside it.
     [AvaloniaFact]
-    public void Show_TheModulators_ShowsTheInternalThenTheExternalEntryThatOpenBeside()
+    public void Show_TheModulators_ShowsTheInternalThenTheExternalHeader()
     {
         var panel = ShowInWindow(typeof(IModulator));
 
-        Assert.True(panel.List.GroupsOpenBeside);
-        Assert.Equal(["Internal", "External"], panel.List.VisibleTexts);
-        Assert.All(panel.List.EntryVisuals, entry => Assert.Contains("opens", entry.Classes));
+        var headers = panel.List.EntryVisuals
+            .Zip(panel.List.VisibleTexts)
+            .Where(pair => pair.First.Classes.Contains("header"))
+            .Select(pair => pair.Second);
+        Assert.Equal(["Internal", "External"], headers);
+        Assert.DoesNotContain(panel.List.EntryVisuals, entry => entry.Classes.Contains("opens"));
     }
 
     [AvaloniaFact]
-    public void Press_TheExternalEntry_OpensTheRedisModulatorsBeside()
+    public void Show_TheModulators_ShowsTheRedisModulatorsUnderExternal()
     {
         var panel = ShowInWindow(typeof(IModulator));
-        var window = (Window)TopLevel.GetTopLevel(panel)!;
 
-        PointerInput.Press(window, panel.List.EntryVisuals[1], MouseButton.Left);
+        var external = panel.List.Groups!.Single(group => group.Header == "External");
+        Assert.Contains(external.Items, item => item.Text == "Redis Float");
+        Assert.All(external.Items, item => Assert.Equal("External", item.Path));
+    }
 
-        Assert.True(panel.List.Card.IsOpen);
-        Assert.Equal("External", panel.List.Card.Group!.Header);
-        Assert.Contains(panel.List.Card.Group.Items, item => item.Text == "Redis Float");
-        panel.List.Card.Close();
+    [AvaloniaFact]
+    public void Type_External_FindsTheExternalModulators()
+    {
+        var panel = ShowInWindow(typeof(IModulator));
+
+        panel.List.SearchText = "external";
+        Dispatcher.UIThread.RunJobs();
+
+        Assert.Contains("Redis Float", panel.List.VisibleTexts);
+        Assert.DoesNotContain("LFO", panel.List.VisibleTexts);
     }
 
     // A pick runs the AddItemCommand of the PrefabManager, and the dropdown closes, as a click on a ButtonItem did.
     [AvaloniaFact]
-    public void Click_AnEntryInTheCardOfTheDropdown_AddsTheTypeAndClosesTheDropdown()
+    public void Click_AnEntry_AddsTheTypeAndClosesTheDropdown()
     {
         var blur = (Blur)TestServiceProviderFactory.Create().GetRequiredService<ControlFactory>().Create(typeof(Blur));
         var panel = new PanelAddTypes { Interface = typeof(IModulator) };
-        // The window has room for the card beside the dropdown: the headless popups stay inside the window.
         var toggle = new ToggleButtonPopup
         {
             Content = "Add", PopupContent = panel, DataContext = blur.ModulatorManager,
@@ -166,17 +175,12 @@ public class PanelAddTypesTests : IDisposable
         Dispatcher.UIThread.RunJobs();
         Assert.True(popup.IsOpen);
 
-        PointerInput.Press(window, panel.List.EntryVisuals[panel.List.VisibleTexts.ToList().IndexOf("Internal")], MouseButton.Left);
-        Assert.True(panel.List.Card.IsOpen);
-        window.UpdateLayout();
-        var items = panel.List.Card.Group!.Items.ToList();
-        var entry = panel.List.Card.EntryVisuals[items.FindIndex(item => item.Text == "LFO")];
+        var entry = panel.List.EntryVisuals[panel.List.VisibleTexts.ToList().IndexOf("LFO")];
         PointerInput.Click(window, entry, MouseButton.Left);
         TestServiceProviderFactory.Pump();
 
         Assert.Contains(blur.ModulatorManager.ManagerData.Items, item => item is LFOModulator);
         Assert.False(popup.IsOpen);
-        Assert.False(panel.List.Card.IsOpen);
     }
 
     private static List<object?> Offered(PanelAddTypes panel) =>

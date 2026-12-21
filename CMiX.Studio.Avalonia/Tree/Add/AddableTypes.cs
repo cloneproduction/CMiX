@@ -43,7 +43,7 @@ public static class AddableTypes
 
     // The modulators, the texture filters and the texture sources give one group for each category, in the order of their
     // category enum. Other types give one group with no header.
-    // The value of an entry is its type. The entries keep the order of the types.
+    // The value of an entry is its type, and its path is the header of its group. The entries keep the order of the types.
     public static IReadOnlyList<PickerGroup> GroupsOf(IReadOnlyList<Type> types)
     {
         if (types.Count == 0)
@@ -69,8 +69,14 @@ public static class AddableTypes
             .Select(group => GroupOf(group.Key.ToString(), group, kind))
             .ToList();
 
-    private static PickerGroup GroupOf(string header, IEnumerable<Type> types, TreeCategory? kind) =>
-        new(header, types.Select(type => new PickerItem(LabelOf(type), type)).ToList(), kind);
+    private static PickerGroup GroupOf(string header, IEnumerable<Type> types, TreeCategory? kind)
+    {
+        string? path = null;
+        if (header.Length > 0)
+            path = header;
+
+        return new(header, types.Select(type => new PickerItem(LabelOf(type), type) { Path = path }).ToList(), kind);
+    }
 
     private static readonly string[] Suffixes = ["Modifier", "Modulator"];
 
