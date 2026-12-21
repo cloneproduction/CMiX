@@ -1,0 +1,372 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Add browser of the tree</title>
+<!-- Mockup: the Add panel of the tree (PanelAdd). One switch picks the version: the cascade of today, a flat list with greyed
+     entries, a flat list that hides what the target cannot take, and two columns. One switch picks the selected node.
+     It links the kit and copies nothing. -->
+<link rel="stylesheet" href="../tokens.css">
+<link rel="stylesheet" href="../cmix.css">
+<script src="../tokens.js"></script>
+<script src="../icons.js"></script>
+<script src="../cmix.js"></script>
+<style>
+    :root { --AddPanelWidth: 240px; }
+    body { margin: 0; padding: 24px; background: var(--Grey100Brush); font-size: 12px; }
+    .switches { display: flex; flex-direction: column; gap: 8px; color: var(--Text); margin-bottom: 24px; }
+    .switches > div { display: flex; gap: 16px; }
+    .switches label { display: flex; gap: 4px; align-items: center; }
+    .AddPanel { position: relative; display: inline-block; vertical-align: top; }
+    .AddPanel .PART_Rows { max-height: 440px; overflow-y: auto; }
+    .AddPanel .ListGroupedSearch .row[hidden] { display: none; }
+    .row > .name { flex: 1; }
+    .row > .name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .row > .path { flex: none; color: var(--TextMutedBrush); }
+    .row > .path:empty { display: none; }
+    .row.header.sub { padding-left: calc(var(--SpacingMD) * 2); }
+    .row.group.selected { background: var(--RowHoverBrush); }
+    .row.header.toggle { cursor: default; }
+    .row.header.toggle:hover { color: var(--ForegroundBrush); }
+    .AddPanel.collapsible .row.item { padding-left: calc(var(--SpacingMD) + var(--IconSize) + var(--SpacingIcon)); }
+    .AddPanel.collapsible .row.item[data-in*=" "] { padding-left: calc(var(--SpacingMD) * 2 + var(--IconSize) + var(--SpacingIcon)); }
+    .beside { position: absolute; left: calc(100% + 2px); }
+    .beside .TextBoxSearch { display: none; }
+    .columns { display: flex; gap: 2px; }
+    .columns > .PopupCard .TextBoxSearch { display: none; }
+    .columns > .PopupCard:first-child .TextBoxSearch { display: block; }
+    .columns > .right > .title { visibility: hidden; }
+    .kind.Composable { --Kind: var(--CategoryComposable); }
+    .kind.Entity { --Kind: var(--CategoryEntityBrush); }
+    .kind.Camera { --Kind: var(--CategoryCameraBrush); }
+    .kind.Light { --Kind: var(--CategoryLightBrush); }
+    .kind.Texture { --Kind: var(--CategoryTextureBrush); }
+    .kind.Filter { --Kind: var(--CategoryFilterBrush); }
+    .kind.Modifier { --Kind: var(--CategoryModifierBrush); }
+    .kind.Modulator { --Kind: var(--ModulatorBrush); }
+</style>
+</head>
+<body class="cmix">
+<div class="switches">
+    <div>
+        <label><input type="radio" name="s" value="tree">Tree Add</label>
+        <label><input type="radio" name="s" value="filter">Add Filter</label>
+        <label><input type="radio" name="s" value="texture">New Texture</label>
+        <label><input type="radio" name="s" value="modifier">Add Modifier</label>
+        <label><input type="radio" name="s" value="modulator">Add Modulator</label>
+    </div>
+    <div>
+        <label><input type="radio" name="v" value="today">Today</label>
+        <label><input type="radio" name="v" value="greyed">Flat, greyed</label>
+        <label><input type="radio" name="v" value="hidden">Flat, hidden</label>
+        <label><input type="radio" name="v" value="columns">Columns</label>
+        <label><input type="radio" name="v" value="collapsible">Collapsible</label>
+    </div>
+    <div id="targets">
+        <label><input type="radio" name="t" value="project">Project</label>
+        <label><input type="radio" name="t" value="composition">Composition</label>
+        <label><input type="radio" name="t" value="layer">Layer</label>
+        <label><input type="radio" name="t" value="entity">Entity</label>
+        <label><input type="radio" name="t" value="texture">Texture</label>
+    </div>
+</div>
+<div id="host"></div>
+<script>
+    var filters = {
+        Color: ['Anaglyph', 'Background Subtraction', 'Color Curves', 'Color Encoder LUTZ', 'Color Grading', 'Color Matrix', 'Color Wave Shaper',
+            'Convert Color', 'Convert Color Space', 'Dither', 'Gradient Map', 'Invert', 'Keying', 'Lomograph', 'Map Color 2D', 'Photo Film', 'Pulse',
+            'Set Alpha', 'Sift HSV', 'Threshold', 'Tone Mapping', 'Tone Mapping Channel', 'Tone Mapping Drago', 'Tone Mapping Filmic U2', 'Transform Color Channel'],
+        Blur: ['Barrel Blur Chroma', 'Blur', 'Blur Glow', 'Blur Noise', 'Kuwahara', 'Kuwahara Square', 'Motion', 'Remove Grain', 'Spreading'],
+        Distortion: ['Cartesian To Polar', 'Displace', 'Lens', 'Mirror', 'Muffy', 'Polar To Cartesian', 'Transform Texture', 'Tunnels', 'Undistort OpenCV', 'Wave'],
+        Stylize: ['Ascii', 'CRT', 'Cartoon', 'Droste', 'Edge', 'Grain', 'Hatch From Texture', 'Kaleidoscope', 'LED Panel', 'Lego', 'Mosaic', 'Scanline', 'Shift RGB'],
+        Rendering: ['Convolution', 'Emboss', 'Frost', 'Height Shadows', 'Metallica', 'Normal Map', 'Shadow', 'Sharpen'],
+        Blend: ['Echo', 'Feedback']
+    };
+    var sources = {
+        Media: ['Image', 'Video Player', 'Video In', 'Touch Blob', 'Type Writer'],
+        Noise: ['Bubble Noise', 'Fbm', 'Lava', 'Liquish', 'Noise', 'Voronoi', 'Voronoise', 'White Noise'],
+        Pattern: ['Checker Board', 'Electricity', 'Grid Pattern', 'Plasma', 'Quasi Crystal'],
+        Shape: ['Gradient', 'Gradient Mesh', 'Pillow', 'Rectangle', 'Solid Color', 'Tex Coord']
+    };
+    var modifiers = ['Alpha', 'Billboard', 'Char Writer', 'Circular Spread', 'Color', 'Color Palette', 'Composable Visibility', 'Flip', 'Grid',
+        'Linear', 'Orbit', 'Random', 'Render Random Entity', 'Render Sequence Entity', 'Rotation', 'Scale', 'Split', 'Target', 'Tex Coord',
+        'Transform SRT', 'Translate', 'Visibility', 'Zoom'];
+
+    function leaf(name, kind, top, sub) { return { name: name, kind: kind, top: top, sub: sub }; }
+    function categories(map, kind, top) {
+        return Object.keys(map).map(function (c) { return { header: c, items: map[c].map(function (n) { return leaf(n, kind, top, c); }) }; });
+    }
+    // The menu of TreeAddCatalogue: five top groups, Texture and Filter with one more level.
+    var modulators = {
+        Internal: ['Curve', 'FFT', 'Integrator', 'LFO', 'Random', 'Step'],
+        External: ['LISA', 'Redis Bool', 'Redis Float', 'Redis Int', 'Tracking', 'Visitor Data']
+    };
+    var params = new URLSearchParams(location.search);
+    var scope = params.get('s') || 'tree';
+    var titles = { tree: 'Add', filter: 'Add Filter', texture: 'New Texture', modifier: 'Add Modifier', modulator: 'Add Modulator' };
+
+    // A popup of one scope: its categories are the top headers, and the path is the category only.
+    function scoped(map, kind) {
+        return Object.keys(map).map(function (c) { return { header: c, kind: kind, items: map[c].map(function (n) { return leaf(n, kind, c); }) }; });
+    }
+    var scopes = {
+        filter: scoped(filters, 'Filter'),
+        texture: scoped(sources, 'Texture'),
+        modifier: [{ header: '', kind: 'Modifier', items: modifiers.map(function (n) { return leaf(n, 'Modifier', ''); }) }],
+        modulator: scoped(modulators, 'Modulator')
+    };
+    var menu = scopes[scope] || [
+        { header: 'Composable', kind: 'Composable', items: [leaf('Composition', 'Composable', 'Composable'), leaf('Layer', 'Composable', 'Composable')] },
+        { header: 'Content', kind: 'Entity', items: [leaf('Entity', 'Entity', 'Content'), leaf('Fullscreen Quad', 'Entity', 'Content'),
+            leaf('Text', 'Entity', 'Content'), leaf('Camera', 'Camera', 'Content'), leaf('Light', 'Light', 'Content')] },
+        { header: 'Texture', kind: 'Texture', groups: categories(sources, 'Texture', 'Texture') },
+        { header: 'Filter', kind: 'Filter', groups: categories(filters, 'Filter', 'Filter') },
+        { header: 'Modifier', kind: 'Modifier', items: modifiers.map(function (n) { return leaf(n, 'Modifier', 'Modifier'); }) }
+    ];
+    var leaves = [];
+    menu.forEach(function (g) {
+        (g.items || []).forEach(function (l) { leaves.push(l); });
+        (g.groups || []).forEach(function (s) { s.items.forEach(function (l) { leaves.push(l); }); });
+    });
+
+    // What the selected node can take (TreeGroup.GroupsOf). Composition is always enabled.
+    var takes = {
+        project: [],
+        composition: ['Layer', 'Filter', 'Modifier'],
+        layer: ['Entity', 'Fullscreen Quad', 'Text', 'Camera', 'Light', 'Filter', 'Modifier'],
+        entity: ['Texture', 'Modifier'],
+        texture: ['Filter']
+    };
+    // One history for every popup, newest first. A popup shows the first 5 that it can take.
+    var picks = ['Blur', 'Layer', 'Noise', 'Translate', 'LFO', 'Color Grading', 'Entity', 'Image', 'Rotation', 'Random', 'Kaleidoscope', 'Text'];
+    var recent = picks.filter(function (n) { return leaves.some(function (l) { return l.name === n; }); });
+    var recentShown = 5;
+
+    var version = params.get('v') || 'hidden';
+    var target = params.get('t') || 'texture';
+    document.querySelector('input[name="v"][value="' + version + '"]').checked = true;
+    document.querySelector('input[name="t"][value="' + target + '"]').checked = true;
+    document.querySelector('input[name="s"][value="' + scope + '"]').checked = true;
+    document.getElementById('targets').style.visibility = scope === 'tree' ? 'visible' : 'hidden';
+
+    function enabled(l) {
+        if (scope !== 'tree') return true;
+        if (l.name === 'Composition') return true;
+        var t = takes[target];
+        return t.indexOf(l.name) >= 0 || t.indexOf(l.top) >= 0;
+    }
+    function isShown(l) { return (version !== 'hidden' && version !== 'collapsible') || enabled(l); }
+    function path(l) { return l.sub ? l.top + ' \u203A ' + l.sub : l.top; }
+    // The label at the right end: the type only, in Tree Add. A popup of one type shows no label.
+    function typeOf(l) { return scope === 'tree' ? l.top : ''; }
+    function item(l) {
+        return '<div class="row item' + (enabled(l) ? '' : ' disabled') + '" data-name="' + l.name.toLowerCase() + '" data-path="' + path(l).toLowerCase() + '"><span class="kind ' + l.kind
+            + '"></span><span class="name">' + l.name + '</span><span class="path" hidden>' + typeOf(l) + '</span></div>';
+    }
+    function header(text, sub) { return '<div class="row header' + (sub ? ' sub' : '') + '">' + text + '</div>'; }
+    function groupEntry(text, kind, on, key) {
+        return '<div class="row group' + (on ? '' : ' disabled') + '" data-key="' + key + '"><span class="kind ' + kind + '"></span><span class="name">'
+            + text + '</span><i class="Chevron"></i></div>';
+    }
+    function anyOn(list) { return list.some(enabled); }
+    function leavesOf(g) { return g.items || [].concat.apply([], g.groups.map(function (s) { return s.items; })); }
+    function card(inner, extra) {
+        return '<div class="PopupCard rows AddPanel' + (extra || '') + '"><div class="title">' + titles[scope] + '</div><div class="ListGroupedSearch">' + inner + '</div></div>';
+    }
+
+    // The flat list: Recent, then one header per top group, a sub header per category. A header with no row shown goes too.
+    // Collapsible: a header has a chevron and a key, a row names the keys of the headers above it.
+    var collapsible = version === 'collapsible';
+    function toggleHeader(text, sub, key, parents) {
+        if (!collapsible) return header(text, sub);
+        return '<div class="row header toggle' + (sub ? ' sub' : '') + '" data-key="' + key + '" data-in="' + parents + '"><i class="Chevron"></i>' + text + '</div>';
+    }
+    function itemIn(l, keys) { return item(l).replace('<div class="row item', '<div data-in="' + keys + '" class="row item'); }
+
+    function flat() {
+        var html = '';
+        var shownRecent = recent.map(function (n) { return leaves.find(function (l) { return l.name === n; }); }).filter(enabled).slice(0, recentShown);
+        if (shownRecent.length) html += toggleHeader('Recent', false, 'recent', '') + shownRecent.map(function (l) { return itemIn(l, 'recent'); }).join('');
+        menu.forEach(function (g, i) {
+            if (!leavesOf(g).some(isShown)) return;
+            var top = g.header ? 'm' + i : '';
+            if (g.header) html += toggleHeader(g.header, false, top, '');
+            (g.items || []).filter(isShown).forEach(function (l) { html += itemIn(l, top); });
+            (g.groups || []).forEach(function (s, j) {
+                var rows = s.items.filter(isShown);
+                var key = top + 's' + j;
+                if (rows.length) html += toggleHeader(s.header, true, key, top) + rows.map(function (l) { return itemIn(l, top + ' ' + key); }).join('');
+            });
+        });
+        return card(html, collapsible ? ' collapsible' : '');
+    }
+
+    // Today: the top groups open beside, Texture and Filter open a third level.
+    function today() {
+        var html = menu.map(function (g, i) { return groupEntry(g.header, g.kind, anyOn(leavesOf(g)), 'm' + i); }).join('')
+            + leaves.map(item).join('');
+        return card(html, ' today');
+    }
+
+    // Columns: the groups and their categories at the left, the rows of the one picked at the right.
+    function columns() {
+        var left = '';
+        if (recent.some(function (n) { return enabled(leaves.find(function (l) { return l.name === n; })); }))
+            left += groupEntry('Recent', 'Composable', true, 'recent');
+        menu.forEach(function (g, i) {
+            var on = anyOn(leavesOf(g));
+            if (!on) return;
+            if (g.items) left += groupEntry(g.header, g.kind, true, 'm' + i);
+            else g.groups.forEach(function (s, j) {
+                if (anyOn(s.items)) left += groupEntry(g.header + ' \u203A ' + s.header, g.kind, true, 'm' + i + 's' + j);
+            });
+        });
+        return '<div class="columns">' + card(left + leaves.filter(enabled).map(item).join('')) + card('', ' right') + '</div>';
+    }
+
+    var host = document.getElementById('host');
+    // Add Modifier has one list with no header today, so each version shows it flat.
+    var layout = scope === 'modifier' ? 'flat' : version;
+    if (layout === 'today') host.innerHTML = today();
+    else if (layout === 'columns') host.innerHTML = columns();
+    else host.innerHTML = flat();
+
+    function rowsOfKey(key) {
+        if (key === 'recent') return recent.map(function (n) { return leaves.find(function (l) { return l.name === n; }); }).filter(enabled);
+        var m = /^m(\d+)(?:s(\d+))?$/.exec(key);
+        var g = menu[+m[1]];
+        if (m[2] !== undefined) return g.groups[+m[2]].items;
+        return g.items || null;
+    }
+
+    document.addEventListener('DOMContentLoaded', function () {
+        document.querySelectorAll('.switches input').forEach(function (radio) {
+            radio.addEventListener('change', function () {
+                var p = new URLSearchParams(location.search);
+                p.set(radio.name, radio.value);
+                location.search = p.toString();
+            });
+        });
+
+        var main = host.querySelector('.AddPanel');
+        var list = main.querySelector('.ListGroupedSearch');
+        var input = list.querySelector('.TextBoxSearch > .TextBox');
+        var rows = Array.prototype.slice.call(list.querySelectorAll('.PART_Rows > .row'));
+
+        function hover(scope) {
+            scope.querySelectorAll('.row:not(.header)').forEach(function (r) {
+                r.addEventListener('mouseenter', function () {
+                    scope.querySelectorAll('.row').forEach(function (o) { o.classList.toggle('highlighted', o === r && !r.classList.contains('disabled')); });
+                });
+            });
+        }
+
+        // Today: a submenu beside its entry, at any depth.
+        var opened = [];
+        function closeFrom(depth) { while (opened.length > depth) opened.pop().remove(); }
+        function openBeside(parent, entry, depth, html) {
+            closeFrom(depth);
+            var panel = document.createElement('div');
+            panel.className = 'PopupCard rows AddPanel beside';
+            panel.style.top = (entry.getBoundingClientRect().top - parent.getBoundingClientRect().top - 8) + 'px';
+            panel.innerHTML = '<div class="ListGroupedSearch">' + html + '</div>';
+            parent.appendChild(panel);
+            CMiX.apply(panel);
+            opened.push(panel);
+            hover(panel);
+            return panel;
+        }
+        function wireToday(scope, depth, groups) {
+            scope.querySelectorAll('.row.group').forEach(function (r) {
+                r.addEventListener('mouseenter', function () {
+                    var g = groups[+r.dataset.key.replace(/\D+/g, '')];
+                    if (g.items) { openBeside(scope, r, depth, g.items.map(item).join('')); return; }
+                    var sub = openBeside(scope, r, depth, g.groups.map(function (s, j) { return groupEntry(s.header, g.kind, anyOn(s.items), 's' + j); }).join(''));
+                    wireToday(sub, depth + 1, g.groups);
+                });
+            });
+            scope.querySelectorAll('.row.item').forEach(function (r) {
+                r.addEventListener('mouseenter', function () { closeFrom(depth); });
+            });
+        }
+
+        // A row matches when each word is in its name or its path. Rank: Recent, then a match by the name, then by the path.
+        var container = list.querySelector('.PART_Rows');
+        var recentNames = recent.map(function (n) { return n.toLowerCase(); });
+        function rankOf(r, words) {
+            var joined = r.dataset.name.replace(/ /g, '');
+            function inNameOf(w) { return r.dataset.name.indexOf(w) >= 0 || joined.indexOf(w) >= 0; }
+            var inName = words.every(inNameOf);
+            var inEither = words.every(function (w) { return inNameOf(w) || r.dataset.path.indexOf(w) >= 0; });
+            if (!inEither) return -1;
+            if (recentNames.indexOf(r.dataset.name) >= 0) return 0;
+            if (inName) return 1;
+            return 2;
+        }
+
+        // Collapsible: Recent starts open, every group and category starts closed. A click on a header opens or closes it.
+        var closed = {};
+        list.querySelectorAll('.row.header.toggle').forEach(function (h) {
+            if (h.dataset.key !== 'recent') closed[h.dataset.key] = true;
+            h.addEventListener('click', function () { closed[h.dataset.key] = !closed[h.dataset.key]; show(); });
+        });
+        function isFolded(r) {
+            var keys = (r.dataset.in || '').split(' ').filter(Boolean);
+            return keys.some(function (k) { return closed[k]; });
+        }
+
+        function show() {
+            var text = input.value.trim().toLowerCase();
+            var words = text.split(/\s+/).filter(Boolean);
+            var searching = words.length > 0;
+            closeFrom(0);
+            var seen = {};
+            var matches = [];
+            rows.forEach(function (r) {
+                var p = r.querySelector('.path');
+                if (r.classList.contains('item')) {
+                    var rank = searching ? rankOf(r, words) : -1;
+                    if (searching) r.hidden = rank < 0 || seen[r.dataset.name];
+                    else r.hidden = layout === 'today' || layout === 'columns' || isFolded(r);
+                    if (searching && !r.hidden) { seen[r.dataset.name] = true; matches.push({ row: r, rank: rank }); }
+                    if (p) p.hidden = !searching;
+                } else {
+                    r.hidden = searching || isFolded(r);
+                    var chevron = r.querySelector('.Chevron');
+                    if (chevron) chevron.classList.toggle('open', !closed[r.dataset.key]);
+                }
+            });
+            if (searching) {
+                matches.sort(function (a, b) { return a.rank - b.rank; });
+                matches.forEach(function (m) { container.appendChild(m.row); });
+            } else {
+                rows.forEach(function (r) { container.insertBefore(r, container.querySelector(':scope > .PART_NoMatch') || null); });
+            }
+            list.classList.toggle('nomatch', searching && matches.length === 0);
+            if (layout === 'columns') {
+                host.querySelector('.right').style.visibility = searching ? 'hidden' : 'visible';
+                if (!searching) pick(list.querySelector('.row.group'));
+            }
+            var first = Array.prototype.slice.call(container.children).find(function (r) { return !r.hidden && !r.classList.contains('header') && !r.classList.contains('disabled'); });
+            rows.forEach(function (r) { r.classList.toggle('highlighted', r === first); });
+        }
+
+        // Columns: a hover on a group fills the right column.
+        function pick(entry) {
+            if (!entry) return;
+            list.querySelectorAll('.row.group').forEach(function (o) { o.classList.toggle('selected', o === entry); });
+            var right = host.querySelector('.right .PART_Rows');
+            right.innerHTML = rowsOfKey(entry.dataset.key).filter(enabled).map(item).join('');
+            hover(right);
+        }
+
+        hover(list);
+        if (layout === 'today') wireToday(main, 0, menu);
+        if (layout === 'columns') list.querySelectorAll('.row.group').forEach(function (r) { r.addEventListener('mouseenter', function () { pick(r); }); });
+        input.addEventListener('input', show);
+        show();
+        input.focus();
+    });
+</script>
+</body>
+</html>
