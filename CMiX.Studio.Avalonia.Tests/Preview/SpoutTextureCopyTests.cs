@@ -84,6 +84,20 @@ public class SpoutTextureCopyTests
     }
 
     [GpuFact]
+    public void Copy_AMapWithAnotherSize_TakesTheSizeOfTheTexture()
+    {
+        using var sender = SpoutTestSender.Create(64, 64, Unorm, Red)!;
+        using var copy = SpoutTextureCopy.Create()!;
+
+        var result = copy.Copy(InfoOf(sender, 128, Unorm));
+
+        Assert.Equal(SpoutCopyResult.Copied, result);
+        Assert.Equal(64u, copy.PreviewWidth);
+        Assert.Equal(64u, copy.PreviewHeight);
+        Assert.Equal(Red, sender.ReadPixel(copy.PreviewHandle));
+    }
+
+    [GpuFact]
     public void Copy_WhileAnotherDeviceHoldsThePreview_GivesBusy()
     {
         using var sender = SpoutTestSender.Create(64, 64, Unorm, Red)!;

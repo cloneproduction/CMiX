@@ -169,9 +169,12 @@ public sealed class SpoutTextureCopy : IDisposable
         if (OpenShared(device, info.Handle, ref source) < 0)
             return false;
 
+        Texture2DDesc sourceDescription;
+        source.GetDesc(&sourceDescription);
+
         var description = new Texture2DDesc
         {
-            Width = info.Width, Height = info.Height, MipLevels = 1, ArraySize = 1,
+            Width = sourceDescription.Width, Height = sourceDescription.Height, MipLevels = 1, ArraySize = 1,
             Format = Format.FormatR8G8B8A8Unorm, SampleDesc = new SampleDesc(1, 0),
             Usage = Usage.Default, BindFlags = (uint)(BindFlag.ShaderResource | BindFlag.RenderTarget),
             MiscFlags = (uint)ResourceMiscFlag.SharedKeyedmutex,
@@ -181,8 +184,8 @@ public sealed class SpoutTextureCopy : IDisposable
 
         previewMutex = preview.QueryInterface<IDXGIKeyedMutex>();
         PreviewHandle = SharedHandleOf(preview);
-        PreviewWidth = info.Width;
-        PreviewHeight = info.Height;
+        PreviewWidth = sourceDescription.Width;
+        PreviewHeight = sourceDescription.Height;
         opened = info;
         return true;
     }
