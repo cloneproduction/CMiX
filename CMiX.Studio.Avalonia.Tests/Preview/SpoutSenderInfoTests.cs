@@ -2,8 +2,8 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 using System;
-using System.IO.MemoryMappedFiles;
 using CMiX.Studio.Avalonia.Preview;
+using CMiX.Studio.Avalonia.Tests.Support;
 using Xunit;
 
 namespace CMiX.Studio.Avalonia.Tests.Preview;
@@ -12,22 +12,11 @@ public class SpoutSenderInfoTests
 {
     private const uint HighHandle = 0x80001234;
 
-    private static MemoryMappedFile CreateMap(string name, uint handle, uint width, uint height, uint format)
-    {
-        var map = MemoryMappedFile.CreateNew(name, 280);
-        using var view = map.CreateViewAccessor(0, 280);
-        view.Write(0, handle);
-        view.Write(4, width);
-        view.Write(8, height);
-        view.Write(12, format);
-        return map;
-    }
-
     [Fact]
     public void Read_ASenderWithAHighHandle_GivesTheSignExtendedHandleAndTheValues()
     {
         var name = Guid.NewGuid().ToString();
-        using var map = CreateMap(name, HighHandle, 1920, 1080, 28);
+        using var map = SpoutTestMap.Create(name, HighHandle, 1920, 1080, 28);
 
         var info = SpoutSenderInfo.Read(name);
 
@@ -49,7 +38,7 @@ public class SpoutSenderInfoTests
     public void Read_AWidthOfZero_GivesNull()
     {
         var name = Guid.NewGuid().ToString();
-        using var map = CreateMap(name, HighHandle, 0, 1080, 28);
+        using var map = SpoutTestMap.Create(name, HighHandle, 0, 1080, 28);
 
         Assert.Null(SpoutSenderInfo.Read(name));
     }

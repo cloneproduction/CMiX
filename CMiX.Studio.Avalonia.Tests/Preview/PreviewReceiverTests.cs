@@ -2,7 +2,6 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 using System;
-using System.IO.MemoryMappedFiles;
 using System.Linq;
 using System.Threading.Tasks;
 using Avalonia.Headless.XUnit;
@@ -20,17 +19,6 @@ public class PreviewReceiverTests
 {
     private readonly FakeTimeProvider time = new();
     private readonly string senderName = Guid.NewGuid().ToString();
-
-    private static MemoryMappedFile CreateMap(string name, uint format)
-    {
-        var map = MemoryMappedFile.CreateNew(name, 280);
-        using var view = map.CreateViewAccessor(0, 280);
-        view.Write(0, 0x1234u);
-        view.Write(4, 1920u);
-        view.Write(8, 1080u);
-        view.Write(12, format);
-        return map;
-    }
 
     private void AdvanceTwoSeconds()
     {
@@ -62,7 +50,7 @@ public class PreviewReceiverTests
     {
         var log = new Log(time);
         using var receiver = new PreviewReceiver(log, time, senderName);
-        using var map = CreateMap(senderName, 10);
+        using var map = SpoutTestMap.Create(senderName, 10);
 
         await receiver.Tick();
 
@@ -91,7 +79,7 @@ public class PreviewReceiverTests
         using var receiver = new PreviewReceiver(log, time, senderName);
 
         await receiver.Tick();
-        using var map = CreateMap(senderName, 10);
+        using var map = SpoutTestMap.Create(senderName, 10);
         AdvanceTwoSeconds();
         await receiver.Tick();
 

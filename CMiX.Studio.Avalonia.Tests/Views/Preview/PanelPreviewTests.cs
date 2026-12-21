@@ -2,7 +2,6 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 using System;
-using System.IO.MemoryMappedFiles;
 using Avalonia.Controls;
 using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
@@ -27,17 +26,6 @@ public class PanelPreviewTests : IDisposable
 
     public void Dispose() => windows.Dispose();
 
-    private static MemoryMappedFile CreateMap(string name, uint format)
-    {
-        var map = MemoryMappedFile.CreateNew(name, 280);
-        using var view = map.CreateViewAccessor(0, 280);
-        view.Write(0, 0x1234u);
-        view.Write(4, 1920u);
-        view.Write(8, 1080u);
-        view.Write(12, format);
-        return map;
-    }
-
     private static void RunFrames()
     {
         for (var frame = 0; frame < 5; frame++)
@@ -51,7 +39,7 @@ public class PanelPreviewTests : IDisposable
     public void Show_ASenderWithFormat28_ShowsTheMessageOfNoGpuPreview()
     {
         using var receiver = new PreviewReceiver(new Log(time), time, senderName);
-        using var map = CreateMap(senderName, FormatUnorm);
+        using var map = SpoutTestMap.Create(senderName, FormatUnorm);
         var panel = new PanelPreview { DataContext = receiver };
         var window = windows.Add(new Window { Content = panel, Width = 400, Height = 300 });
         window.Show();
