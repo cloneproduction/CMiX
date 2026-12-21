@@ -45,6 +45,14 @@ internal sealed class Playhead
         return PositionAt(transport.PlayMode, time);
     }
 
+    // Takes the given anchor and gives its position. A playhead gets Update or PlayFrom, never both.
+    public PlayheadPosition PlayFrom(PlayheadAnchor given, PlayMode mode, double time)
+    {
+        anchor = given;
+        EndAtTheEnd(mode, time);
+        return PositionAt(mode, time);
+    }
+
     // Writes the frames that the playhead shows at the next engine updates into frames, the nearest first, each once,
     // and gives their count. It samples the anchor of the last Update, as ReadAheadRules says, and changes nothing.
     // A paused or ended playhead gives its frame only. After the end in PlayOnceAndEject it gives no frame.
