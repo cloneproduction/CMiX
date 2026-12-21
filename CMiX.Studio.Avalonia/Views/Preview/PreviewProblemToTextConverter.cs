@@ -17,7 +17,7 @@ public sealed class PreviewProblemToTextConverter : IValueConverter
         switch (value)
         {
             case PreviewProblem.NoSender:
-                return "No image from the engine (sender CMiX Preview)";
+                return $"No image from the engine (sender {PreviewReceiver.DefaultSenderName})";
             case PreviewProblem.WrongFormat:
                 return "The engine sends a format that the preview cannot show. Send R8G8B8A8.";
             case PreviewProblem.OtherGpu:

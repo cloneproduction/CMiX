@@ -9,7 +9,7 @@ using Silk.NET.DXGI;
 namespace CMiX.Studio.Avalonia.Preview;
 
 // Copies the texture of a Spout sender into a preview texture with a keyed mutex, on its own D3D11 device.
-public sealed unsafe class SpoutTextureCopy : IDisposable
+public sealed class SpoutTextureCopy : IDisposable
 {
     private const int DeviceRemoved = unchecked((int)0x887A0005);
     private const int WaitTimeout = 0x102;
@@ -63,19 +63,19 @@ public sealed unsafe class SpoutTextureCopy : IDisposable
         return new SpoutTextureCopy(api, device, context, luid);
     }
 
-    internal static bool CreateHardwareDevice(D3D11 api, ref ComPtr<ID3D11Device> device, ref ComPtr<ID3D11DeviceContext> context)
+    internal static unsafe bool CreateHardwareDevice(D3D11 api, ref ComPtr<ID3D11Device> device, ref ComPtr<ID3D11DeviceContext> context)
     {
         int result = api.CreateDevice(default(ComPtr<IDXGIAdapter>), D3DDriverType.Hardware, 0,
             (uint)CreateDeviceFlag.BgraSupport, null, 0, D3D11.SdkVersion, ref device, null, ref context);
         return result >= 0;
     }
 
-    internal static int OpenShared(ComPtr<ID3D11Device> device, nint handle, ref ComPtr<ID3D11Texture2D> texture)
+    internal static unsafe int OpenShared(ComPtr<ID3D11Device> device, nint handle, ref ComPtr<ID3D11Texture2D> texture)
     {
         return device.OpenSharedResource((void*)handle, SilkMarshal.GuidPtrOf<ID3D11Texture2D>(), (void**)texture.GetAddressOf());
     }
 
-    internal static nint SharedHandleOf(ComPtr<ID3D11Texture2D> texture)
+    internal static unsafe nint SharedHandleOf(ComPtr<ID3D11Texture2D> texture)
     {
         using var resource = texture.QueryInterface<IDXGIResource>();
         void* handle;
@@ -141,7 +141,7 @@ public sealed unsafe class SpoutTextureCopy : IDisposable
     }
 
     // The 8 bytes of the LUID of the adapter: Low, then High. Gives null when the read fails.
-    private static byte[]? ReadAdapterLuid(ComPtr<ID3D11Device> device)
+    private static unsafe byte[]? ReadAdapterLuid(ComPtr<ID3D11Device> device)
     {
         try
         {
@@ -164,7 +164,7 @@ public sealed unsafe class SpoutTextureCopy : IDisposable
         }
     }
 
-    private bool Open(SpoutSenderInfo info)
+    private unsafe bool Open(SpoutSenderInfo info)
     {
         if (OpenShared(device, info.Handle, ref source) < 0)
             return false;

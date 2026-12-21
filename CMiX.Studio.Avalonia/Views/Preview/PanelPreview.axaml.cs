@@ -55,9 +55,6 @@ public partial class PanelPreview : UserControl
 
         var compositor = ElementComposition.GetElementVisual(this)?.Compositor;
         if (compositor == null)
-            compositor = ElementComposition.GetElementVisual(root)?.Compositor;
-
-        if (compositor == null)
             return;
 
         receiver = next;
