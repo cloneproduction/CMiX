@@ -45,7 +45,7 @@ public sealed class SpoutTextureCopy : IDisposable
         var api = D3D11.GetApi(null);
         ComPtr<ID3D11Device> device = default;
         ComPtr<ID3D11DeviceContext> context = default;
-        if (!CreateHardwareDevice(api, ref device, ref context))
+        if (!D3D11Shared.CreateHardwareDevice(api, ref device, ref context))
         {
             api.Dispose();
             return null;
@@ -61,26 +61,6 @@ public sealed class SpoutTextureCopy : IDisposable
         }
 
         return new SpoutTextureCopy(api, device, context, luid);
-    }
-
-    internal static unsafe bool CreateHardwareDevice(D3D11 api, ref ComPtr<ID3D11Device> device, ref ComPtr<ID3D11DeviceContext> context)
-    {
-        int result = api.CreateDevice(default(ComPtr<IDXGIAdapter>), D3DDriverType.Hardware, 0,
-            (uint)CreateDeviceFlag.BgraSupport, null, 0, D3D11.SdkVersion, ref device, null, ref context);
-        return result >= 0;
-    }
-
-    internal static unsafe int OpenShared(ComPtr<ID3D11Device> device, nint handle, ref ComPtr<ID3D11Texture2D> texture)
-    {
-        return device.OpenSharedResource((void*)handle, SilkMarshal.GuidPtrOf<ID3D11Texture2D>(), (void**)texture.GetAddressOf());
-    }
-
-    internal static unsafe nint SharedHandleOf(ComPtr<ID3D11Texture2D> texture)
-    {
-        using var resource = texture.QueryInterface<IDXGIResource>();
-        void* handle;
-        SilkMarshal.ThrowHResult(resource.GetSharedHandle(&handle));
-        return (nint)handle;
     }
 
     public SpoutCopyResult Copy(SpoutSenderInfo info)
@@ -166,7 +146,7 @@ public sealed class SpoutTextureCopy : IDisposable
 
     private unsafe bool Open(SpoutSenderInfo info)
     {
-        if (OpenShared(device, info.Handle, ref source) < 0)
+        if (D3D11Shared.OpenShared(device, info.Handle, ref source) < 0)
             return false;
 
         Texture2DDesc sourceDescription;
@@ -183,7 +163,7 @@ public sealed class SpoutTextureCopy : IDisposable
             return false;
 
         previewMutex = preview.QueryInterface<IDXGIKeyedMutex>();
-        PreviewHandle = SharedHandleOf(preview);
+        PreviewHandle = D3D11Shared.SharedHandleOf(preview);
         PreviewWidth = sourceDescription.Width;
         PreviewHeight = sourceDescription.Height;
         opened = info;

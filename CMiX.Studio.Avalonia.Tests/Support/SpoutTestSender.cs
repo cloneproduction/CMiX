@@ -36,7 +36,7 @@ internal sealed unsafe class SpoutTestSender : IDisposable
         var api = D3D11.GetApi(null);
         ComPtr<ID3D11Device> device = default;
         ComPtr<ID3D11DeviceContext> context = default;
-        if (!SpoutTextureCopy.CreateHardwareDevice(api, ref device, ref context))
+        if (!D3D11Shared.CreateHardwareDevice(api, ref device, ref context))
         {
             api.Dispose();
             return null;
@@ -50,7 +50,7 @@ internal sealed unsafe class SpoutTestSender : IDisposable
     // Takes key 0 of the keyed mutex of a preview texture and keeps it until ReleasePreview.
     public bool HoldPreview(nint previewHandle)
     {
-        SilkMarshal.ThrowHResult(SpoutTextureCopy.OpenShared(device, previewHandle, ref heldPreview));
+        SilkMarshal.ThrowHResult(D3D11Shared.OpenShared(device, previewHandle, ref heldPreview));
         heldMutex = heldPreview.QueryInterface<IDXGIKeyedMutex>();
         return heldMutex.AcquireSync(0, HoldTimeoutMilliseconds) == 0;
     }
@@ -76,7 +76,7 @@ internal sealed unsafe class SpoutTestSender : IDisposable
         ComPtr<ID3D11Texture2D> staging = default;
         try
         {
-            SilkMarshal.ThrowHResult(SpoutTextureCopy.OpenShared(device, handle, ref shared));
+            SilkMarshal.ThrowHResult(D3D11Shared.OpenShared(device, handle, ref shared));
             mutex = shared.QueryInterface<IDXGIKeyedMutex>();
             Texture2DDesc sharedDescription;
             shared.GetDesc(&sharedDescription);
@@ -143,6 +143,6 @@ internal sealed unsafe class SpoutTestSender : IDisposable
         }
 
         context.Flush();
-        Handle = SpoutTextureCopy.SharedHandleOf(texture);
+        Handle = D3D11Shared.SharedHandleOf(texture);
     }
 }
