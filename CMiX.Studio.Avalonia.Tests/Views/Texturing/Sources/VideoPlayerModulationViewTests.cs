@@ -197,4 +197,34 @@ public class VideoPlayerModulationViewTests : IDisposable
         Assert.Equal(CMiX.Hap.Playback.PlayMode.PingPong, combos.Single(c => c.Caption == "Play Mode").SelectedItem);
         Assert.Equal(CMiX.Hap.Playback.PlayDirection.Backward, combos.Single(c => c.Caption == "Direction").SelectedItem);
     }
+
+    [AvaloniaFact]
+    public void Show_AVideoThatIsNotHap_GreysOutDirectionAndTheHapPlayModes()
+    {
+        var (player, view) = Show();
+        using var folder = CMiX.Core.Tests.Support.TempFolder.Create("video-player-view");
+        var path = Path.Combine(folder.Path, "clip.mp4");
+        File.WriteAllText(path, "not a mov");
+
+        player.AssetSelector.SetAssetFromPath(path);
+        Dispatcher.UIThread.RunJobs();
+
+        var combos = view.GetVisualDescendants().OfType<ComboBoxCaptioned>().ToList();
+        var direction = combos.Single(c => c.Caption == "Direction");
+        var playMode = combos.Single(c => c.Caption == "Play Mode");
+        Assert.False(direction.IsEffectivelyEnabled);
+        Assert.Equal("HAP only", ToolTip.GetTip(direction));
+        Assert.True(playMode.IsEffectivelyEnabled);
+        Assert.Equal(new object[] { CMiX.Hap.Playback.PlayMode.PingPong, CMiX.Hap.Playback.PlayMode.PlayOnceAndEject }, playMode.DisabledItems!.Cast<object>());
+    }
+
+    [AvaloniaFact]
+    public void Show_WithoutAFile_KeepsEveryHapOptionEnabled()
+    {
+        var (_, view) = Show();
+
+        var combos = view.GetVisualDescendants().OfType<ComboBoxCaptioned>().ToList();
+        Assert.True(combos.Single(c => c.Caption == "Direction").IsEffectivelyEnabled);
+        Assert.Empty(combos.Single(c => c.Caption == "Play Mode").DisabledItems!.Cast<object>());
+    }
 }

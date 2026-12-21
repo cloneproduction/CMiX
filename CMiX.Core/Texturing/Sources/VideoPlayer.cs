@@ -24,6 +24,31 @@ public class VideoPlayer : TextureSourceBase, IAssetTextureSource
         AssetSelector = parts.Make<AssetSelector>().OfKind(AssetKind.Video);
 
         Modulators.Add(Playing, SeekTarget, DoSeek, Speed, Volume);
+
+        AssetSelector.PropertyChanged += (s, e) =>
+        {
+            if (e.PropertyName != nameof(AssetSelector.Asset))
+                return;
+            OnPropertyChanged(nameof(TakesHapOptions));
+            OnPropertyChanged(nameof(HapOnlyPlayModes));
+        };
+    }
+
+    private static readonly PlayMode[] NoPlayModes = [];
+    private static readonly PlayMode[] PlayModesOfHap = [Hap.Playback.PlayMode.PingPong, Hap.Playback.PlayMode.PlayOnceAndEject];
+
+    // True while no file is selected, or when the file is HAP. Else the HAP options have no effect.
+    public bool TakesHapOptions => AssetSelector.Asset is not FileAsset file || file.IsHap;
+
+    // The play modes that the selected file cannot play. The view greys them out.
+    public IReadOnlyList<PlayMode> HapOnlyPlayModes
+    {
+        get
+        {
+            if (TakesHapOptions)
+                return NoPlayModes;
+            return PlayModesOfHap;
+        }
     }
 
     public ModulatableValue<bool> DoSeek { get; set; }
