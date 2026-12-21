@@ -207,8 +207,10 @@ A control never sets the space around itself. Its parent sets it.
     there is no room below. With `PopupTip.Shows` it is a popover, as the modulator dot: the tip points at the
     button and the popup never covers it.
   - `UnderCursor`: a menu at the pointer or on the pressed button, as a context menu, Shift+A or Resolve Sync.
-    The entry used last is under the pointer. An entry that replaces data (`MenuAnchor.ReplacesData`) is never under it.
-  - `BesideEntry`: beside the entry that opens it, as a submenu or the Add panel of an entry.
+    A context menu opens on its first entry the first time, then on the entry used last. An Add popup (`PanelAdd`,
+    `PanelAddTypes`) always opens on its first item, the search field. An entry that replaces data
+    (`MenuAnchor.ReplacesData`) is never under the pointer.
+  - `BesideEntry`: beside the entry that opens it, as a submenu.
   - `CenterOfWindow`: a popup in the middle of the window, as the About screen. A press outside closes it and does nothing else.
 - A new place is a question for the owner. The question also says where the popup opens again after a move.
 - The options are set per use: the title (`PopupTitle.Text`), the width (`PopupWidth`), the tip (`PopupTip.Shows`)
@@ -219,8 +221,8 @@ A control never sets the space around itself. Its parent sets it.
 - A toggle that opens a dropdown is a `ToggleButtonPopup`. Its content is `PopupContent`; the width (`PopupWidth.MatchesButton`),
   the alignment (`PopupAnchoring.Alignment`), the place (`PopupAnchoring.Place`, `UnderButton` by default), the title
   (`PopupTitle.Text`) and the close rule (`PopupClose`) are set on the toggle. No view writes a `Popup` by hand:
-  `PopupWiringGuardTests` keeps it so. An add menu (`PanelAddTypes`) opens `UnderCursor`, with the caption as its title and
-  the search field under the pointer. `Scan_EveryToggleOfAnAddMenu_OpensUnderCursor` keeps it so.
+  `PopupWiringGuardTests` keeps it so. An add menu (`PanelAdd`, `PanelAddTypes`) opens `UnderCursor`, with the caption as its
+  title and always with the search field under the pointer, never the entry picked last. `Scan_EveryToggleOfAnAddMenu_OpensUnderCursor` keeps it so.
 - A popup UnderCursor or CenterOfWindow with a title moves by a drag of its title, as a window does (`PopupMove`). A click on the title does nothing, and an open submenu closes. A move is not kept: the next open is at the place
   of its `PopupPlace` again. `PopupMoveTests` keeps it so.
 - A popup stays where it opens. `PopupSession` owns one open popup, and `PopupSessions` keeps the open popups of a window.
