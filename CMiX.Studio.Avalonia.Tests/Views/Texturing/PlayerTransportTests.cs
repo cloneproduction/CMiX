@@ -21,9 +21,9 @@ public class PlayerTransportTests : IDisposable
 
     public void Dispose() => windows.Dispose();
 
-    private PlayerTransport Show(Type playerType, Action<PlayerTransport, object>? setUp = null)
+    private PlayerTransport Show(Action<PlayerTransport, VideoPlayer>? setUp = null)
     {
-        var player = TestServiceProviderFactory.Create().GetRequiredService<ControlFactory>().Create(playerType);
+        var player = (VideoPlayer)TestServiceProviderFactory.Create().GetRequiredService<ControlFactory>().Create(typeof(VideoPlayer));
         var transport = new PlayerTransport { DataContext = player };
         setUp?.Invoke(transport, player);
         var window = windows.Add(new Window { Content = transport, Width = 500, Height = 300 });
@@ -42,7 +42,7 @@ public class PlayerTransportTests : IDisposable
     [AvaloniaFact]
     public void Show_PlayRow_ShowsItsIconAndPausesWhilePlaying()
     {
-        var transport = Show(typeof(VideoPlayer));
+        var transport = Show();
         var playToggle = transport.GetVisualDescendants().OfType<ToggleButtonModulatable>()
             .Single(t => t.Caption == "Play").GetVisualDescendants().OfType<ToggleButtonCMiX>().Single();
 
@@ -61,9 +61,9 @@ public class PlayerTransportTests : IDisposable
     public void ModulatorManager_OfTheTransport_ReachesEveryAssignButton()
     {
         VideoPlayer? player = null;
-        var transport = Show(typeof(VideoPlayer), (t, p) =>
+        var transport = Show((t, p) =>
         {
-            player = (VideoPlayer)p;
+            player = p;
             t.ModulatorManager = player.ModulatorManager;
         });
 

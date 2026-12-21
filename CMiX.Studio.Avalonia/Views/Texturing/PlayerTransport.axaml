@@ -6,7 +6,7 @@
     xmlns:Modulation="clr-namespace:CMiX.Studio.Avalonia.Views.Modulation">
 
     <!-- One panel: the rows share the corners and the spacing. -->
-    <ui:StackPanelPositioned x:Name="transportPanel">
+    <ui:StackPanelPositioned>
 
         <Modulation:ToggleButtonModulatable
             Caption="Play"
