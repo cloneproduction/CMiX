@@ -1,7 +1,6 @@
 // SPDX-FileCopyrightText: 2017-2026 CloneProduction Shanghai Company Limited and CMiX contributors
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
-using System;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
@@ -14,9 +13,6 @@ namespace CMiX.UI.Popups.Input;
 // The owner adds the popup to its logical and visual children, as ToggleButtonPopup does.
 public static class PopupSubmenu
 {
-    // The time that the pointer rests on an entry before the entry opens its popup.
-    public static readonly TimeSpan OpenDelay = TimeSpan.FromMilliseconds(250);
-
     // A PopupFrame that shows the entries. The entries scroll when the popup has not the room. The pointer going away does not
     // close the popup: the popup that holds the entry closes it.
     public static Popup Of(Control entries)

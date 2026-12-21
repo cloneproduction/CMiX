@@ -74,8 +74,8 @@ public sealed class TreeAddCatalogue
         ];
     }
 
-    // One entry per category that has a type, in the order of the enum. An entry opens the types of its category
-    // beside it. EntryOf gives the entry of one type. The Add panel of the tree and the Add Filter button of a card share it.
+    // One entry per category that has a type, in the order of the enum. An entry is a sub header with the types of its
+    // category under it. EntryOf gives the entry of one type. The Add panel of the tree and the Add Filter button of a card share it.
     public static IReadOnlyList<TreeAdd> CategoryEntries<TCategory>(IReadOnlyList<Type> types, Func<Type, TCategory> categoryOf, TreeCategory kind, Func<Type, TreeAdd> entryOf)
         where TCategory : struct, Enum
     {

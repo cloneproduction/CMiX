@@ -182,7 +182,6 @@ public class PanelAddTypesTests : IDisposable
             .Where(pair => pair.First.Classes.Contains("header"))
             .Select(pair => pair.Second);
         Assert.Equal(["Internal", "External"], headers);
-        Assert.DoesNotContain(panel.List.EntryVisuals, entry => entry.Classes.Contains("opens"));
     }
 
     [AvaloniaFact]

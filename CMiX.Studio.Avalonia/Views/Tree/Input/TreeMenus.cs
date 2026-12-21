@@ -43,7 +43,7 @@ internal sealed class TreeMenus : TreeBehavior
         tree = null;
     }
 
-    // The panel puts its anchor entry on the point: the add picked last, else the search field.
+    // The panel puts its anchor entry on the point: the search field.
     public void OpenAddAtTarget(ProjectTree target)
     {
         EntryTree? entry = null;

@@ -18,7 +18,7 @@ using CMiX.UI.Themes;
 
 namespace CMiX.UI.Controls.Pickers;
 
-// A list of groups, with a search field above it when ShowsSearch is true. A header shows its entry count. A group over CollapseFrom entries starts closed.
+// A list of groups, with a search field above it when ShowsSearch is true. A group over CollapseFrom entries starts closed.
 // ListGroupedSearchKeys holds the keys and ListGroupedSearchEntries builds the entries.
 public partial class ListGroupedSearch : UserControl, IPickerEntries
 {

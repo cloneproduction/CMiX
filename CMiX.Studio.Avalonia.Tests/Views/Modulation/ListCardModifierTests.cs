@@ -583,7 +583,6 @@ public class ListCardModifierTests : IDisposable
         Assert.All(groups, group => Assert.False(group.IsSub));
         Assert.All(groups, group => Assert.Equal(TreeCategory.Filter, group.Kind));
         Assert.All(groups.SelectMany(group => group.Items), item => Assert.Null(item.TypeLabel));
-        Assert.DoesNotContain(panel.List.EntryVisuals, row => row.Classes.Contains("opens"));
         panel.Close();
     }
 
