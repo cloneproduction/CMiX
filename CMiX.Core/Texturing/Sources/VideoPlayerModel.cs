@@ -5,6 +5,8 @@ using CMiX.Core.Assets;
 using CMiX.Core.Modulation;
 using CMiX.Core.Prefabs;
 using CMiX.Core.Prefabs.Managers;
+using CMiX.Foundation.BaseControls;
+using CMiX.Hap.Playback;
 
 namespace CMiX.Core.Texturing.Sources;
 
@@ -13,6 +15,10 @@ public record VideoPlayerModel : ItemModel
     public ModulatableValueModel<bool> DoSeek { get; set; } = ModulatableValueModel<bool>.Of(false);
     public ModulatableValueModel<float> SeekTarget { get; set; } = ModulatableValueModel<float>.Of(0);
     public ModulatableValueModel<bool> Playing { get; set; } = ModulatableValueModel<bool>.Of(true);
+    public ModulatableValueModel<float> Speed { get; set; } = ModulatableValueModel<float>.Of(1);
+    public ModulatableValueModel<float> Volume { get; set; } = ModulatableValueModel<float>.Of(1);
+    public GenericValueModel<PlayMode> PlayMode { get; set; } = new(Hap.Playback.PlayMode.Loop);
+    public GenericValueModel<PlayDirection> Direction { get; set; } = new(PlayDirection.Forward);
     public AssetSelectorModel AssetSelector { get; set; } = new();
     public PrefabManagerModel TextureModifierManager { get; set; } = new();
     public PrefabManagerModel ModulatorManager { get; set; } = new();

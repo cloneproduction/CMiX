@@ -6,6 +6,8 @@
     xmlns:ViewsAssets="clr-namespace:CMiX.Studio.Avalonia.Views.Assets"
     xmlns:ViewsTexturing="clr-namespace:CMiX.Studio.Avalonia.Views.Texturing"
     xmlns:Modulation="clr-namespace:CMiX.Studio.Avalonia.Views.Modulation"
+    xmlns:Playback="clr-namespace:CMiX.Hap.Playback;assembly=CMiX.Hap"
+    xmlns:Views="clr-namespace:CMiX.Studio.Avalonia.Views"
     Modulation:UserControlModulatable.ModulatorManager="{Binding ModulatorManager}">
 
     <ui:StackPanelSections>
@@ -20,6 +22,29 @@
         <Modulation:DragValueModulatable
             Caption="Seek Position"
             DataContext="{Binding SeekTarget}"
+            Maximum="1"
+            Minimum="0" />
+
+        <Modulation:DragValueModulatable
+            Caption="{Binding Label}"
+            DataContext="{Binding Speed}"
+            Minimum="0" />
+
+        <ui:ComboBoxCaptioned
+            Caption="{Binding PlayMode.Label}"
+            ItemsSource="{Views:EnumValues {x:Type Playback:PlayMode}}"
+            ResetCommand="{Binding PlayMode.ResetCommand}"
+            SelectedItem="{Binding PlayMode.Value}" />
+
+        <ui:ComboBoxCaptioned
+            Caption="{Binding Direction.Label}"
+            ItemsSource="{Views:EnumValues {x:Type Playback:PlayDirection}}"
+            ResetCommand="{Binding Direction.ResetCommand}"
+            SelectedItem="{Binding Direction.Value}" />
+
+        <Modulation:DragValueModulatable
+            Caption="{Binding Label}"
+            DataContext="{Binding Volume}"
             Maximum="1"
             Minimum="0" />
 

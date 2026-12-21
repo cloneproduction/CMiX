@@ -244,9 +244,20 @@ public class TextureSourceTests
     {
         var player = Create<VideoPlayer>();
 
-        Assert.Same(player.SeekTarget, Assert.Single(player.Modulators.Floats));
+        Assert.Equal([player.SeekTarget, player.Speed, player.Volume], player.Modulators.Floats);
         Assert.Equal([player.Playing, player.DoSeek], player.Modulators.Booleans);
         Assert.Empty(player.Modulators.Integers);
+    }
+
+    [Fact]
+    public void Create_AVideoPlayer_PlaysForwardInALoopAtFullSpeedAndVolume()
+    {
+        var player = Create<VideoPlayer>();
+
+        Assert.Equal(1f, player.Speed.Value);
+        Assert.Equal(1f, player.Volume.Value);
+        Assert.Equal(CMiX.Hap.Playback.PlayMode.Loop, player.PlayMode.Value);
+        Assert.Equal(CMiX.Hap.Playback.PlayDirection.Forward, player.Direction.Value);
     }
 
     [Fact]

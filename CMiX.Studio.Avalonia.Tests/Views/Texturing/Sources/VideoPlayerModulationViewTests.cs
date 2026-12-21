@@ -11,6 +11,7 @@ using CMiX.Core.Texturing.Sources;
 using CMiX.Studio.Avalonia.Tests.Support;
 using CMiX.Studio.Avalonia.Views.Modulation;
 using CMiX.UI.Controls.Buttons;
+using CMiX.UI.Controls.Choices;
 using CMiX.UI.Controls.Number;
 using CMiX.UI.Controls.Toggles;
 using CMiX.UI.Positioning;
@@ -165,5 +166,35 @@ public class VideoPlayerModulationViewTests : IDisposable
         var (_, view) = Show();
 
         Assert.Contains(view.GetVisualDescendants().OfType<CMiX.Studio.Avalonia.Views.Modulation.ListCardModifier>(), m => m.Caption == "Add Modulator");
+    }
+
+    [AvaloniaFact]
+    public void Show_SpeedAndVolume_AreModulatableDragValuesFromZero()
+    {
+        var (_, view) = Show();
+        var values = view.GetVisualDescendants().OfType<DragValue>().ToList();
+
+        var speed = values.Single(d => d.Caption == "Speed");
+        var volume = values.Single(d => d.Caption == "Volume");
+
+        Assert.Equal(0, speed.Minimum);
+        Assert.Equal(0, volume.Minimum);
+        Assert.Equal(1, volume.Maximum);
+        Assert.IsType<ButtonModulatorAssign>(speed.TrailingContent);
+        Assert.IsType<ButtonModulatorAssign>(volume.TrailingContent);
+    }
+
+    [AvaloniaFact]
+    public void Show_PlayModeAndDirection_FollowTheValuesOfThePlayer()
+    {
+        var (player, view) = Show();
+        var combos = view.GetVisualDescendants().OfType<ComboBoxCaptioned>().ToList();
+
+        player.PlayMode.Value = CMiX.Hap.Playback.PlayMode.PingPong;
+        player.Direction.Value = CMiX.Hap.Playback.PlayDirection.Backward;
+        Dispatcher.UIThread.RunJobs();
+
+        Assert.Equal(CMiX.Hap.Playback.PlayMode.PingPong, combos.Single(c => c.Caption == "Play Mode").SelectedItem);
+        Assert.Equal(CMiX.Hap.Playback.PlayDirection.Backward, combos.Single(c => c.Caption == "Direction").SelectedItem);
     }
 }
