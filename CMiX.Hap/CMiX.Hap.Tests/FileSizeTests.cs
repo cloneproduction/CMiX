@@ -13,7 +13,9 @@ public class FileSizeTests
     public void Scan_EverySourceFile_HasAtMost250Lines()
     {
         var problems = new List<string>();
-        foreach (var file in SourceTree.Files("CMiX.Hap").Concat(SourceTree.Files("CMiX.Hap.Tests")))
+        var files = SourceTree.Files("CMiX.Hap").Concat(SourceTree.Files("CMiX.Hap.Nodes"))
+            .Concat(SourceTree.Files("CMiX.Hap.Tests"));
+        foreach (var file in files)
         {
             var lines = File.ReadAllLines(file).Length;
             if (lines > MaxLines)

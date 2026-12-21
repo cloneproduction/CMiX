@@ -40,8 +40,7 @@ public sealed class HapPlayerNode : IDisposable
     private bool lastOpen;
     private bool lastClose;
     private double engineFramesPerSecond = 60;
-    private Transport transport = new();
-    private float transportSpeed = 1;
+    private readonly TransportPins pins;
 
     public HapPlayerNode(NodeContext nodeContext)
     {
@@ -53,6 +52,7 @@ public sealed class HapPlayerNode : IDisposable
         planes = new HapTexture();
         toRgba = new HapToRgba(logger);
         audioSource = new ClipAudioSource();
+        pins = new TransportPins();
     }
 
     /// <summary>
@@ -92,7 +92,7 @@ public sealed class HapPlayerNode : IDisposable
         float audioOffset = 0)
     {
         OpenOrClose(path?.ToString() ?? string.Empty, open, close);
-        var transport = TransportOf(playing, direction, playMode, speed, seekFrame, doSeek, ChangeTimeOf(changeTime));
+        var transport = pins.Of(playing, direction, playMode, speed, seekFrame, doSeek, changeTime);
         player.Volume = volume;
         player.AudioOffsetMilliseconds = audioOffset;
         player.Update(transport, time, EngineFramesPerSecond());
@@ -131,37 +131,6 @@ public sealed class HapPlayerNode : IDisposable
         }
         lastOpen = open;
         lastClose = close;
-    }
-
-    // Makes a new Transport only when a pin changes, so a frame with no change allocates nothing.
-    // Equals is true for two NaN speeds: a Speed pin that gives NaN is no change.
-    private Transport TransportOf(bool playing, PlayDirection direction, PlayMode playMode, float speed, int seekFrame,
-        bool doSeek, double? changeTime)
-    {
-        if (transport.Playing == playing && transport.Direction == direction && transport.PlayMode == playMode
-            && transportSpeed.Equals(speed) && transport.SeekFrame == seekFrame && transport.DoSeek == doSeek
-            && transport.ChangeTime == changeTime)
-            return transport;
-        transport = new Transport
-        {
-            Playing = playing,
-            Direction = direction,
-            PlayMode = playMode,
-            Speed = speed,
-            SeekFrame = seekFrame,
-            DoSeek = doSeek,
-            ChangeTime = changeTime,
-        };
-        transportSpeed = speed;
-        return transport;
-    }
-
-    // A pin that is not connected gives NaN: the transport has no change time.
-    private static double? ChangeTimeOf(double changeTime)
-    {
-        if (double.IsNaN(changeTime))
-            return null;
-        return changeTime;
     }
 
     // The engine frame rate comes from the frame clock of vvvv, smoothed over about ten frames.
