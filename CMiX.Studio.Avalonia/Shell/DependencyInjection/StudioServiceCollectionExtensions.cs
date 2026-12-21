@@ -71,6 +71,7 @@ public static class StudioServiceCollectionExtensions
             state.Load();
             return state;
         });
+        services.AddSingleton<RecentAddsState>();
         services.AddSingleton(_ =>
         {
             var shortcuts = new ShortcutMap(shortcutsPath);

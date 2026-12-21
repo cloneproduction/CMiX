@@ -38,6 +38,7 @@ public class Main : ObservableObject
                          TransactionManager transactions,
                          ShortcutMap shortcuts,
                          InterfaceState interfaceState,
+                         RecentAddsState recentAdds,
                          ProjectTree projectTree,
                          MasterBeatTempo tempo,
                          Log log,
@@ -52,6 +53,7 @@ public class Main : ObservableObject
         Shortcuts = shortcuts;
         Interface = interfaceState;
         interfaceState.PropertyChanged += OnInterfacePropertyChanged;
+        RecentAdds = recentAdds;
         UndoCommand = new RelayCommand(transactions.Undo, () => undoManager.CanUndo);
         RedoCommand = new RelayCommand(transactions.Redo, () => undoManager.CanRedo);
         undoManager.Changed += () =>
@@ -99,6 +101,9 @@ public class Main : ObservableObject
 
     // The settings panel edits the interface settings with this. The tree uses the same object.
     public InterfaceState Interface { get; }
+
+    // The Add popups show and remember the last added types with this.
+    public RecentAddsState RecentAdds { get; }
 
     public IRelayCommand UndoCommand { get; }
     public IRelayCommand RedoCommand { get; }

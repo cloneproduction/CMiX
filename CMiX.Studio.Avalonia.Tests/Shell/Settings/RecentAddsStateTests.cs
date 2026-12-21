@@ -1,0 +1,101 @@
+// SPDX-FileCopyrightText: 2017-2026 CloneProduction Shanghai Company Limited and CMiX contributors
+// SPDX-License-Identifier: LGPL-3.0-or-later
+
+using System.IO;
+using System.Linq;
+using System.Text.Json;
+using CMiX.Core.Tests.Support;
+using CMiX.Studio.Avalonia.Shell.Settings;
+using Xunit;
+
+namespace CMiX.Studio.Avalonia.Tests.Shell.Settings;
+
+// The ids of the last added types in studio-settings.json: newest first, Kept in the file, Shown in a popup.
+public class RecentAddsStateTests : IDisposable
+{
+    private readonly TempFolder temp = TempFolder.Create("recentadds");
+
+    public void Dispose() => temp.Dispose();
+
+    [Fact]
+    public void Remember_AnIdTwice_KeepsItOnceAtTheTop()
+    {
+        var state = StateOf("{}");
+
+        state.Remember("a");
+        state.Remember("b");
+        state.Remember("a");
+
+        Assert.Equal(["a", "b"], state.IdsAmong(new HashSet<string> { "a", "b" }));
+    }
+
+    [Fact]
+    public void Remember_MoreThanKept_DropsTheOldest()
+    {
+        var file = FileOf("{}");
+        var state = new RecentAddsState(file);
+
+        for (var index = 0; index <= RecentAddsState.Kept; index++)
+            state.Remember("id" + index);
+
+        var ids = file.Current.Interface.RecentAdds!;
+        Assert.Equal(RecentAddsState.Kept, ids.Count);
+        Assert.Equal("id" + RecentAddsState.Kept, ids[0]);
+        Assert.DoesNotContain("id0", ids);
+    }
+
+    [Fact]
+    public void IdsAmong_IdsThePopupCannotTake_SkipsThem()
+    {
+        var state = StateOf("{}");
+        state.Remember("filter");
+        state.Remember("modulator");
+        state.Remember("source");
+
+        Assert.Equal(["source", "filter"], state.IdsAmong(new HashSet<string> { "filter", "source" }));
+    }
+
+    [Fact]
+    public void IdsAmong_MoreThanShown_GivesShown()
+    {
+        var state = StateOf("{}");
+        var available = new HashSet<string>();
+        for (var index = 0; index < RecentAddsState.Shown + 3; index++)
+        {
+            state.Remember("id" + index);
+            available.Add("id" + index);
+        }
+
+        var ids = state.IdsAmong(available);
+
+        Assert.Equal(RecentAddsState.Shown, ids.Count);
+        Assert.Equal("id" + (RecentAddsState.Shown + 2), ids[0]);
+    }
+
+    [Fact]
+    public void Load_AFileWithoutRecentAdds_GivesAnEmptyHistory()
+    {
+        var state = StateOf("{ \"Interface\": { \"ShowKeyHints\": true } }");
+
+        Assert.Empty(state.IdsAmong(new HashSet<string> { "a" }));
+    }
+
+    [Fact]
+    public void SaveCurrent_AfterRemember_WritesTheKeyRecentAdds()
+    {
+        var file = FileOf("{ \"Interface\": { \"ShowKeyHints\": true } }");
+        var state = new RecentAddsState(file);
+
+        state.Remember("b");
+        state.Remember("a");
+        file.SaveCurrent();
+
+        using var saved = JsonDocument.Parse(File.ReadAllText(file.FilePath));
+        var ids = saved.RootElement.GetProperty("Interface").GetProperty("RecentAdds");
+        Assert.Equal(["a", "b"], ids.EnumerateArray().Select(id => id.GetString()));
+    }
+
+    private RecentAddsState StateOf(string json) => new(FileOf(json));
+
+    private StudioSettingsFile FileOf(string json) => new(temp.File(StudioSettings.FileName, json));
+}

@@ -125,6 +125,19 @@ public class AddableTypesTests
         Assert.Equal("Grid", entry.Text);
     }
 
+    // TreeAddIds.ForType makes the id of the Recent history from the name of the type.
+    [Fact]
+    public void Names_EveryAddableType_IsUnique()
+    {
+        var types = AddableTypes.AllModifiers()
+            .Concat(AddableTypes.ForInterface(typeof(IModulator)))
+            .Concat(AddableTypes.ForInterface(typeof(ITextureSource)))
+            .Concat(AddableTypes.ForInterface(typeof(ITextureFilter)))
+            .Distinct();
+
+        Assert.Empty(types.GroupBy(type => type.Name).Where(group => group.Count() > 1).Select(group => group.Key));
+    }
+
     private sealed class PlainModifier
     {
     }

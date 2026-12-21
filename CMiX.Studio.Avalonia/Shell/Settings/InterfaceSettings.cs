@@ -18,6 +18,10 @@ public class InterfaceSettings
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public AreaSettings? Areas { get; set; }
 
+    // The ids of the last types that the user added, newest first. RecentAddsState reads and writes it.
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public List<string>? RecentAdds { get; set; }
+
     // The keys that this build does not know. A save writes them back.
     [JsonExtensionData]
     public Dictionary<string, JsonElement>? ExtensionData { get; set; }

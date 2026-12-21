@@ -1,0 +1,40 @@
+// SPDX-FileCopyrightText: 2017-2026 CloneProduction Shanghai Company Limited and CMiX contributors
+// SPDX-License-Identifier: LGPL-3.0-or-later
+
+using System.Collections.Generic;
+using System.Linq;
+
+namespace CMiX.Studio.Avalonia.Shell.Settings;
+
+// The ids of the last types that the user added (InterfaceSettings.RecentAdds), for the Recent group of the Add popups.
+// A change is kept in StudioSettingsFile.Current and saved when the window closes.
+public sealed class RecentAddsState
+{
+    public const int Kept = 20;
+    public const int Shown = 5;
+
+    private readonly StudioSettingsFile file;
+
+    public RecentAddsState(StudioSettingsFile file) => this.file = file;
+
+    // Puts the id first. An id that is in the list moves to the top. The list keeps Kept ids.
+    public void Remember(string id)
+    {
+        file.Current.Interface ??= new InterfaceSettings();
+        var ids = file.Current.Interface.RecentAdds ??= [];
+        ids.Remove(id);
+        ids.Insert(0, id);
+        if (ids.Count > Kept)
+            ids.RemoveRange(Kept, ids.Count - Kept);
+    }
+
+    // The first Shown ids of the list that the popup can take, newest first.
+    public IReadOnlyList<string> IdsAmong(IReadOnlySet<string> available)
+    {
+        var ids = file.Current.Interface?.RecentAdds;
+        if (ids is null)
+            return [];
+
+        return ids.Where(available.Contains).Take(Shown).ToList();
+    }
+}
