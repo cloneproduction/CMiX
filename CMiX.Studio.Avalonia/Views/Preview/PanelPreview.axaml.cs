@@ -91,14 +91,7 @@ public partial class PanelPreview : UserControl
         if (current != loop || ticked == null)
             return;
 
-        try
-        {
-            await ticked.Tick();
-        }
-        catch (Exception)
-        {
-            // The next frame ticks again.
-        }
+        await ticked.Tick();
 
         if (current != loop || top == null)
             return;

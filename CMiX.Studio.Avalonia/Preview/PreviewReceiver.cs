@@ -32,6 +32,7 @@ public sealed class PreviewReceiver : ObservableObject, IDisposable
     private int attachedCount;
     private int generation;
     private bool ticking;
+    private bool failing;
     private long? lastRun;
     private Compositor? compositor;
     private ICompositionGpuInterop? interop;
@@ -95,7 +96,7 @@ public sealed class PreviewReceiver : ObservableObject, IDisposable
             Reset();
     }
 
-    // The panels call this on each animation frame.
+    // The panels call this on each animation frame. A failure writes one Log line until a tick succeeds again.
     public async Task Tick()
     {
         if (ticking)
@@ -105,6 +106,13 @@ public sealed class PreviewReceiver : ObservableObject, IDisposable
         try
         {
             await TickOnce();
+            failing = false;
+        }
+        catch (Exception e)
+        {
+            if (!failing)
+                log.Warning($"Preview: the copy fails: {e.Message}");
+            failing = true;
         }
         finally
         {

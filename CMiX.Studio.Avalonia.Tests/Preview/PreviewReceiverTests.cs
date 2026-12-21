@@ -3,6 +3,7 @@
 
 using System;
 using System.IO.MemoryMappedFiles;
+using System.Linq;
 using System.Threading.Tasks;
 using Avalonia.Headless.XUnit;
 using CMiX.Core.Tests.Support;
@@ -96,5 +97,45 @@ public class PreviewReceiverTests
 
         Assert.Equal(PreviewProblem.WrongFormat, receiver.Problem);
         Assert.Equal(2, log.All.Count);
+    }
+
+    [AvaloniaFact]
+    public async Task Tick_FailsTwice_WritesOneLogLine()
+    {
+        var log = new Log(time);
+        using var receiver = new PreviewReceiver(log, new TimeFailing { Fails = true }, senderName);
+
+        await receiver.Tick();
+        await receiver.Tick();
+
+        Assert.Single(log.All);
+    }
+
+    [AvaloniaFact]
+    public async Task Tick_FailsAgainAfterAGoodTick_WritesASecondLine()
+    {
+        var log = new Log(time);
+        var failingTime = new TimeFailing { Fails = true };
+        using var receiver = new PreviewReceiver(log, failingTime, senderName);
+
+        await receiver.Tick();
+        failingTime.Fails = false;
+        await receiver.Tick();
+        failingTime.Fails = true;
+        await receiver.Tick();
+
+        Assert.Equal(2, log.All.Count(entry => entry.Text.Contains("the copy fails")));
+    }
+
+    private sealed class TimeFailing : TimeProvider
+    {
+        public bool Fails { get; set; }
+
+        public override long GetTimestamp()
+        {
+            if (Fails)
+                throw new InvalidOperationException("test");
+            return 0;
+        }
     }
 }
