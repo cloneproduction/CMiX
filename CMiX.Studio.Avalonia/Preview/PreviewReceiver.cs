@@ -240,8 +240,9 @@ public sealed class PreviewReceiver : ObservableObject, IDisposable
                 return false;
 
             image.FreeImage();
-            log.Warning($"Preview: the import of the image failed: {e.Message}");
-            Problem = PreviewProblem.NoGpuPreview;
+            if (Problem != PreviewProblem.Failed)
+                log.Warning($"Preview: the import of the image failed: {e.Message}");
+            Problem = PreviewProblem.Failed;
             return false;
         }
 

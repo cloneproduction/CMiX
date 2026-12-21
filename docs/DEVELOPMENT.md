@@ -1471,8 +1471,8 @@ In `CMiX_ENGINE.vl`, the final texture goes to `ChangeFormat` with `R8G8B8A8_UNo
 | `NoSender` | No image from the engine (sender CMiX Preview) | The engine does not run, or the patch has no `SpoutSender`. |
 | `WrongFormat` | The engine sends a format that the preview cannot show. Send R8G8B8A8. | The format of the sender is not 28 or 29. |
 | `OtherGpu` | Cannot open the engine image. Run the engine and the Studio on the same GPU. | The Studio cannot open the texture of the sender, or the sender is on another GPU. |
-| `NoGpuPreview` | No GPU preview in this rendering mode. | Avalonia has no GPU interop, or the import of the image fails. |
-| `Failed` | The preview stopped on an error. See the Log. | A tick throws. The Log line has the message of the error. |
+| `NoGpuPreview` | No GPU preview in this rendering mode. | Avalonia has no GPU interop. |
+| `Failed` | The preview stopped on an error. See the Log. | A tick throws, or the import of the image fails. The Log line has the message of the error. |
 | `DeviceLost` | GPU device reset. The preview restarts automatically. | The GPU device of the Studio or of the copy is lost. The next tick gets the GPU objects again. |
 
 ### The tests

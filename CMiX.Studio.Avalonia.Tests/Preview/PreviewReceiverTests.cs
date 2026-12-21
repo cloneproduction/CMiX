@@ -176,7 +176,7 @@ public class PreviewReceiverTests : IDisposable
     });
 
     [GpuFact]
-    public Task Tick_TheImportFails_GivesNoGpuPreviewAndOneLogLine() => OnUiThread(async () =>
+    public Task Tick_TheImportFailsTwice_GivesFailedAndOneLogLine() => OnUiThread(async () =>
     {
         using var sender = SpoutTestSender.Create(64, 64, Unorm, Red)!;
         using var map = SpoutTestMap.Create(senderName, (uint)sender.Handle, 64, 64, Unorm);
@@ -185,9 +185,12 @@ public class PreviewReceiverTests : IDisposable
         using var receiver = new PreviewReceiver(log, time, image, senderName);
 
         await receiver.Tick();
+        AdvanceTwoSeconds();
+        await receiver.Tick();
 
-        Assert.Equal(PreviewProblem.NoGpuPreview, receiver.Problem);
-        Assert.Single(log.All, entry => entry.Text.Contains("the import of the image failed"));
+        Assert.Equal(PreviewProblem.Failed, receiver.Problem);
+        Assert.Single(log.All);
+        Assert.Equal(2, image.ImportCount);
         Assert.Equal(0, image.Handle);
         Assert.Equal(0, image.UpdateCount);
     });
