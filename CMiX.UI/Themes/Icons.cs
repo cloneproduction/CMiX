@@ -52,7 +52,6 @@ public static class Icons
         { "Menu", MaterialIconKind.Menu },
         { "Play", MaterialIconKind.Play },
         { "Stop", MaterialIconKind.Stop },
-        { "Loop", MaterialIconKind.Infinity },
         { "Trigger", MaterialIconKind.Flash },
         { "Visible", MaterialIconKind.Eye },
         { "NotVisible", MaterialIconKind.EyeOff },
