@@ -14,7 +14,6 @@ public sealed unsafe class SpoutTextureCopy : IDisposable
     private const uint FormatUnorm = 28;
     private const uint FormatUnormSrgb = 29;
     private const int DeviceRemoved = unchecked((int)0x887A0005);
-    private const uint ReadTimeoutMilliseconds = 1000;
 
     private readonly D3D11 api;
     private ComPtr<ID3D11Device> device;
@@ -124,38 +123,6 @@ public sealed unsafe class SpoutTextureCopy : IDisposable
         BitConverter.GetBytes(description.AdapterLuid.Low).CopyTo(luid, 0);
         BitConverter.GetBytes(description.AdapterLuid.High).CopyTo(luid, 4);
         return luid;
-    }
-
-    // Reads the first pixel of the preview under the keyed mutex. The tests use it.
-    internal uint ReadPreviewPixel()
-    {
-        if (preview.Handle == null)
-            throw new InvalidOperationException("No preview texture.");
-
-        var description = new Texture2DDesc
-        {
-            Width = PreviewWidth, Height = PreviewHeight, MipLevels = 1, ArraySize = 1,
-            Format = Format.FormatR8G8B8A8Unorm, SampleDesc = new SampleDesc(1, 0),
-            Usage = Usage.Staging, CPUAccessFlags = (uint)CpuAccessFlag.Read,
-        };
-        ComPtr<ID3D11Texture2D> staging = default;
-        SilkMarshal.ThrowHResult(device.CreateTexture2D(in description, null, ref staging));
-        try
-        {
-            SilkMarshal.ThrowHResult(previewMutex.AcquireSync(0, ReadTimeoutMilliseconds));
-            context.CopyResource(staging, preview);
-            previewMutex.ReleaseSync(0);
-
-            MappedSubresource mapped;
-            SilkMarshal.ThrowHResult(context.Map(staging, 0, Map.Read, 0, &mapped));
-            uint pixel = *(uint*)mapped.PData;
-            context.Unmap(staging, 0);
-            return pixel;
-        }
-        finally
-        {
-            staging.Dispose();
-        }
     }
 
     public void Dispose()

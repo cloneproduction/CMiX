@@ -29,7 +29,7 @@ public class SpoutTextureCopyTests
         Assert.NotEqual(0, copy.PreviewHandle);
         Assert.Equal(64u, copy.PreviewWidth);
         Assert.Equal(64u, copy.PreviewHeight);
-        Assert.Equal(Red, copy.ReadPreviewPixel());
+        Assert.Equal(Red, sender.ReadPixel(copy.PreviewHandle));
     }
 
     [GpuFact]
@@ -39,6 +39,7 @@ public class SpoutTextureCopyTests
         using var copy = SpoutTextureCopy.Create()!;
 
         Assert.Equal(SpoutCopyResult.Copied, copy.Copy(InfoOf(sender, 64, UnormSrgb)));
+        Assert.Equal(Red, sender.ReadPixel(copy.PreviewHandle));
     }
 
     [GpuFact]

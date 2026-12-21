@@ -68,6 +68,46 @@ internal sealed unsafe class SpoutTestSender : IDisposable
         heldPreview = default;
     }
 
+    // Reads the first pixel of a shared texture with a keyed mutex, under key 0.
+    public uint ReadPixel(nint handle)
+    {
+        ComPtr<ID3D11Texture2D> shared = default;
+        ComPtr<IDXGIKeyedMutex> mutex = default;
+        ComPtr<ID3D11Texture2D> staging = default;
+        try
+        {
+            SilkMarshal.ThrowHResult(SpoutTextureCopy.OpenShared(device, handle, ref shared));
+            mutex = shared.QueryInterface<IDXGIKeyedMutex>();
+            Texture2DDesc sharedDescription;
+            shared.GetDesc(&sharedDescription);
+
+            var description = new Texture2DDesc
+            {
+                Width = sharedDescription.Width, Height = sharedDescription.Height, MipLevels = 1, ArraySize = 1,
+                Format = Format.FormatR8G8B8A8Unorm, SampleDesc = new SampleDesc(1, 0),
+                Usage = Usage.Staging, CPUAccessFlags = (uint)CpuAccessFlag.Read,
+            };
+            SilkMarshal.ThrowHResult(device.CreateTexture2D(in description, null, ref staging));
+
+            SilkMarshal.ThrowHResult(mutex.AcquireSync(0, HoldTimeoutMilliseconds));
+            context.CopyResource(staging, shared);
+            mutex.ReleaseSync(0);
+            context.Flush();
+
+            MappedSubresource mapped;
+            SilkMarshal.ThrowHResult(context.Map(staging, 0, Map.Read, 0, &mapped));
+            uint pixel = *(uint*)mapped.PData;
+            context.Unmap(staging, 0);
+            return pixel;
+        }
+        finally
+        {
+            staging.Dispose();
+            mutex.Dispose();
+            shared.Dispose();
+        }
+    }
+
     public void Dispose()
     {
         ReleasePreview();
