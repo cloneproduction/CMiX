@@ -147,6 +147,32 @@ public class AssetTests : IDisposable
     }
 
     [Fact]
+    public void Add_AVideoAndAFolder_PutsBothInMedia()
+    {
+        var repository = new AssetRepository();
+        var video = new FileAsset(Path.Combine(Folder, "clip.mp4"), AssetKind.Video);
+        var sequence = new FolderAsset(Path.Combine(Folder, "frames"));
+
+        repository.Add(video);
+        repository.Add(sequence);
+
+        Assert.Equal(new IAsset[] { video, sequence }, repository.Media);
+        Assert.Same(video, Assert.Single(repository.Videos));
+        Assert.Same(sequence, Assert.Single(repository.ImageSequences));
+    }
+
+    [Fact]
+    public void Add_AnImage_LeavesMediaEmpty()
+    {
+        var repository = new AssetRepository();
+
+        repository.Add(new FileAsset(Path.Combine(Folder, "still.png"), AssetKind.Image));
+
+        Assert.Empty(repository.Media);
+        Assert.Single(repository.Images);
+    }
+
+    [Fact]
     public void SetAssetFromPath_AFileOfAnotherKind_AddsNothing()
     {
         var selector = CreateSelector().OfKind(AssetKind.Image);

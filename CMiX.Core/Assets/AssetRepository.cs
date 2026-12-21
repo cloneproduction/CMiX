@@ -14,16 +14,24 @@ public class AssetRepository : ObservableObject
     public SortableObservableCollection<FileAsset> Luts { get; } = [];
     public SortableObservableCollection<FolderAsset> ImageSequences { get; } = [];
 
+    // The videos and the image sequences: the assets that the VideoPlayer plays.
+    public SortableObservableCollection<IAsset> Media { get; } = [];
+
     public void Add(IAsset asset)
     {
         if (asset is FolderAsset folder)
         {
             ImageSequences.Add(folder);
+            Media.Add(folder);
             return;
         }
 
         if (asset is FileAsset file)
+        {
             ListOf(file.Kind).Add(file);
+            if (file.Kind == AssetKind.Video)
+                Media.Add(file);
+        }
     }
 
     private SortableObservableCollection<FileAsset> ListOf(AssetKind kind) => kind switch
