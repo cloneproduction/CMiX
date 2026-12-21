@@ -8,6 +8,7 @@
 
     <!-- The image that the engine sends. The message shows while the receiver has a problem. -->
     <Panel>
+        <Panel x:Name="imageHost" />
         <TextBlock
             x:Name="message"
             HorizontalAlignment="Center"

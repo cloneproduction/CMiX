@@ -78,6 +78,8 @@ public sealed class PreviewReceiver : ObservableObject, IDisposable
         private set => SetProperty(ref surface, value);
     }
 
+    internal int AttachedCount => attachedCount;
+
     public void Attach(Compositor compositorOfPanel)
     {
         attachedCount++;
