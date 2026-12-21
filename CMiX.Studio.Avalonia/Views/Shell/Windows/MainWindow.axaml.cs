@@ -14,6 +14,7 @@ using CMiX.Studio.Avalonia.Shell.Logs;
 using CMiX.Studio.Avalonia.Shell.Settings;
 using CMiX.Studio.Avalonia.Shell.Windows;
 using CMiX.Studio.Avalonia.Views.Shell.Keyboard;
+using CMiX.Studio.Avalonia.Views.Shell.Menus;
 using CMiX.UI.Drag;
 
 namespace CMiX.Studio.Avalonia.Views.Shell.Windows;
@@ -123,6 +124,7 @@ public partial class MainWindow : Window
         _menu = (DataContext as Main)?.MainMenu;
         _preferences = (DataContext as Main)?.Preferences;
         _log = (DataContext as Main)?.Log;
+        SetValue(PanelAdd.RecentAddsProperty, (DataContext as Main)?.RecentAdds);
         if (_menu is not null)
             _menu.QuitRequested += OnQuitRequested;
         if (_preferences is not null)

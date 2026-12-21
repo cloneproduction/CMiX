@@ -8,7 +8,9 @@ using Avalonia.Media;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using CMiX.Core.Rendering.Cameras;
+using CMiX.Core.Tests.Support;
 using CMiX.Core.Texturing.Filters;
+using CMiX.Studio.Avalonia.Shell.Settings;
 using CMiX.Studio.Avalonia.Tests.Support;
 using CMiX.Studio.Avalonia.Tree.Add;
 using CMiX.Studio.Avalonia.Tree.Kinds;
@@ -33,6 +35,8 @@ public class PanelAddTests : IDisposable
 
     private readonly List<Shown> shown = [];
 
+    private readonly TempFolder temp = TempFolder.Create("paneladd");
+
     // A panel and its window are closed after each test, so one test does not leave a popup open for the next.
     public void Dispose()
     {
@@ -43,6 +47,7 @@ public class PanelAddTests : IDisposable
         }
 
         Dispatcher.UIThread.RunJobs();
+        temp.Dispose();
     }
 
     private Shown Show(double left = 40, double top = 100, double width = 900)
@@ -62,6 +67,17 @@ public class PanelAddTests : IDisposable
         shown.Add(setup);
         return setup;
     }
+
+    // A history of the last adds on a temp file, on the window, as MainWindow has one.
+    private RecentAddsState HistoryOn(Shown setup)
+    {
+        var recentAdds = new RecentAddsState(new StudioSettingsFile(temp.File(StudioSettings.FileName, "{}")));
+        setup.Window.SetValue(PanelAdd.RecentAddsProperty, recentAdds);
+        return recentAdds;
+    }
+
+    private static PickerGroup? RecentOf(Shown setup) =>
+        setup.Panel.List.Groups!.SingleOrDefault(group => group.Header == PanelAdd.RecentHeader);
 
     // At the middle of the anchor, as Shift+A opens it. The search field goes on the point.
     private static void OpenUnderCursor(Shown setup, string? title = null, TreeNode? node = null)
@@ -473,5 +489,106 @@ public class PanelAddTests : IDisposable
 
         Assert.Equal(1, closed);
         Assert.False(setup.Panel.IsOpen);
+    }
+
+    [AvaloniaFact]
+    public void Open_AfterAPickOfBlur_ShowsBlurInRecentFirst()
+    {
+        var setup = Show();
+        HistoryOn(setup);
+        var blur = AddableTypes.LabelOf(typeof(Blur));
+        OpenUnderCursor(setup);
+        setup.Window.Click(PanelAddEntries.Reveal(setup.Window, setup.Panel, blur));
+        Dispatcher.UIThread.RunJobs();
+
+        OpenUnderCursor(setup);
+
+        var recent = setup.Panel.List.Groups!.First();
+        Assert.Equal(PanelAdd.RecentHeader, recent.Header);
+        Assert.True(recent.RanksFirst);
+        Assert.Equal([blur], recent.Items.Select(item => item.Text));
+        Assert.Equal([PanelAdd.RecentHeader, blur], setup.Panel.List.VisibleTexts.Take(2));
+        var starts = TextStartsOf(setup);
+        Assert.All(starts, start => Assert.Equal(starts[0], start, 0.5));
+    }
+
+    [AvaloniaFact]
+    public void Open_ARecentAddTheTargetCannotTake_LeavesItOut()
+    {
+        var setup = Show();
+        var recentAdds = HistoryOn(setup);
+        recentAdds.Remember(TreeAddIds.ForType(typeof(Blur)));
+        recentAdds.Remember(TreeAddIds.Layer);
+
+        OpenUnderCursor(setup);
+
+        Assert.Equal([AddableTypes.LabelOf(typeof(Blur))], RecentOf(setup)!.Items.Select(item => item.Text));
+    }
+
+    [AvaloniaFact]
+    public void Open_NoRecentAddFits_ShowsNoRecentGroup()
+    {
+        var setup = Show();
+        var recentAdds = HistoryOn(setup);
+        recentAdds.Remember(TreeAddIds.Layer);
+
+        OpenUnderCursor(setup);
+
+        Assert.Null(RecentOf(setup));
+        Assert.DoesNotContain(PanelAdd.RecentHeader, setup.Panel.List.VisibleTexts);
+    }
+
+    [AvaloniaFact]
+    public void Type_ARecentAdd_ShowsItOnceAtTheTop()
+    {
+        var setup = Show();
+        var recentAdds = HistoryOn(setup);
+        var blur = AddableTypes.LabelOf(typeof(Blur));
+        recentAdds.Remember(TreeAddIds.ForType(typeof(Blur)));
+        OpenUnderCursor(setup);
+
+        SearchBoxOf(setup).Text = blur;
+        Dispatcher.UIThread.RunJobs();
+
+        var texts = setup.Panel.List.VisibleTexts;
+        Assert.Equal(blur, texts[0]);
+        Assert.Single(texts, text => text == blur);
+    }
+
+    [AvaloniaFact]
+    public void Pick_TheSecondEntryOfARecentAdd_AddsIt()
+    {
+        var setup = Show();
+        var recentAdds = HistoryOn(setup);
+        var blur = AddableTypes.LabelOf(typeof(Blur));
+        recentAdds.Remember(TreeAddIds.ForType(typeof(Blur)));
+        recentAdds.Remember(TreeAddIds.Camera);
+        OpenUnderCursor(setup);
+        var list = setup.Panel.List;
+        var second = list.EntryVisuals
+            .Where((entry, index) => list.VisibleTexts[index] == blur && !entry.Classes.Contains("header"))
+            .ElementAt(1);
+        second.BringIntoView();
+        Dispatcher.UIThread.RunJobs();
+        setup.Window.UpdateLayout();
+
+        setup.Window.Click(second);
+        Dispatcher.UIThread.RunJobs();
+
+        Assert.IsType<Blur>(Assert.Single(setup.Scene.Layer.TextureModifierManager.ManagerData.Items));
+        Assert.Equal(TreeAddIds.ForType(typeof(Blur)), recentAdds.IdsAmong(new HashSet<string> { TreeAddIds.ForType(typeof(Blur)), TreeAddIds.Camera })[0]);
+    }
+
+    [AvaloniaFact]
+    public void Open_InAWindowWithNoHistory_ShowsNoRecentGroup()
+    {
+        var setup = Show();
+        OpenUnderCursor(setup);
+        setup.Window.Click(PanelAddEntries.Reveal(setup.Window, setup.Panel, AddableTypes.LabelOf(typeof(Blur))));
+        Dispatcher.UIThread.RunJobs();
+
+        OpenUnderCursor(setup);
+
+        Assert.Null(RecentOf(setup));
     }
 }

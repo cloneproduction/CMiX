@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 using System;
+using System.Collections.Generic;
 using Avalonia;
 using Avalonia.Controls;
 using CMiX.Core.Prefabs.Managers;
@@ -49,17 +50,40 @@ public partial class PanelAddTypes : UserControl
     // For the tests.
     internal ListGroupedSearch List => list;
 
+    // The groups are built again each time the popup shows, so the Recent group holds the last adds.
+    protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
+    {
+        base.OnAttachedToVisualTree(e);
+        Discover();
+    }
+
     private void Discover()
     {
+        IReadOnlyList<Type> types;
         if (PanelOwner is not null)
-            list.Groups = AddableTypes.GroupsOf(AddableTypes.ForOwner(PanelOwner));
+            types = AddableTypes.ForOwner(PanelOwner);
         else if (Interface is not null)
-            list.Groups = AddableTypes.GroupsOf(AddableTypes.ForInterface(Interface));
+            types = AddableTypes.ForInterface(Interface);
+        else
+            return;
+
+        list.Groups = PanelAdd.WithRecentFirst(AddableTypes.GroupsOf(types), PanelAdd.RecentAddsOf(this), IdOf);
+    }
+
+    private static string? IdOf(PickerItem item)
+    {
+        if (item.Value is Type type)
+            return TreeAddIds.ForType(type);
+
+        return null;
     }
 
     private void OnPicked(object? sender, PickerPickedEventArgs e)
     {
         if (DataContext is PrefabManager manager && e.Item.Value is Type type)
+        {
+            PanelAdd.RecentAddsOf(this)?.Remember(TreeAddIds.ForType(type));
             manager.AddItemCommand.Execute(type);
+        }
     }
 }

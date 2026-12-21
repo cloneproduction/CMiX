@@ -9,6 +9,7 @@ using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 using Avalonia.Styling;
 using Avalonia.Threading;
+using CMiX.Studio.Avalonia.Shell.Settings;
 using CMiX.Studio.Avalonia.Shell.Themes;
 using CMiX.Studio.Avalonia.Tree.Add;
 using CMiX.Studio.Avalonia.Tree.Kinds;
@@ -27,14 +28,22 @@ public sealed class PanelAdd
     // The title of the panel in the tree.
     public const string Title = "Add";
 
+    // The header of the group of the last adds, at the top of an Add popup.
+    public const string RecentHeader = "Recent";
+
     // The one panel of a window, on the window.
     private static readonly AttachedProperty<PanelAdd?> PanelProperty =
         AvaloniaProperty.RegisterAttached<TopLevel, PanelAdd?>("Panel", typeof(PanelAdd));
+
+    // The history of the last adds, on the window. An Add popup of a window without it shows no Recent group.
+    public static readonly AttachedProperty<RecentAddsState?> RecentAddsProperty =
+        AvaloniaProperty.RegisterAttached<TopLevel, RecentAddsState?>("RecentAdds", typeof(PanelAdd));
 
     private readonly Flyout flyout = new() { ShowMode = FlyoutShowMode.Standard };
     private PopupAnchoring? anchoring;
     private readonly PopupCard card = new() { Classes = { "entries" } };
     private readonly ListGroupedSearch list = new() { Collapsible = false, VisibleEntries = 16 };
+    private RecentAddsState? recentAdds;
 
     private PanelAdd()
     {
@@ -52,11 +61,7 @@ public sealed class PanelAdd
     // A control in a popup gives the panel of the window that opened the popup.
     public static PanelAdd? Of(Control control)
     {
-        var topLevel = TopLevel.GetTopLevel(control);
-        while (topLevel is PopupRoot { ParentTopLevel: { } parent })
-            topLevel = parent;
-
-        if (topLevel is not { } window)
+        if (WindowOf(control) is not { } window)
             return null;
 
         if (window.GetValue(PanelProperty) is { } panel)
@@ -65,6 +70,40 @@ public sealed class PanelAdd
         panel = new PanelAdd();
         window.SetValue(PanelProperty, panel);
         return panel;
+    }
+
+    // The history of the window of a control, as Of finds the panel. Null when the window has none.
+    public static RecentAddsState? RecentAddsOf(Control control) => WindowOf(control)?.GetValue(RecentAddsProperty);
+
+    private static TopLevel? WindowOf(Control control)
+    {
+        var topLevel = TopLevel.GetTopLevel(control);
+        while (topLevel is PopupRoot { ParentTopLevel: { } parent })
+            topLevel = parent;
+
+        return topLevel;
+    }
+
+    // The groups with the Recent group first: the items of the last adds that the groups hold, newest first.
+    // Its items are the items of their own groups, so a search shows each one once. No Recent group when no item fits.
+    internal static IReadOnlyList<PickerGroup> WithRecentFirst(IReadOnlyList<PickerGroup> groups, RecentAddsState? recentAdds, Func<PickerItem, string?> idOf)
+    {
+        if (recentAdds is null)
+            return groups;
+
+        var itemsById = new Dictionary<string, PickerItem>();
+        foreach (var item in groups.SelectMany(group => group.Items))
+        {
+            if (idOf(item) is { } id)
+                itemsById.TryAdd(id, item);
+        }
+
+        var ids = recentAdds.IdsAmong(itemsById.Keys.ToHashSet());
+        if (ids.Count == 0)
+            return groups;
+
+        var recent = new PickerGroup(RecentHeader, ids.Select(id => itemsById[id]).ToList()) { RanksFirst = true };
+        return [recent, .. groups];
     }
 
     public bool IsOpen => flyout.IsOpen;
@@ -129,7 +168,9 @@ public sealed class PanelAdd
         PopupTitle.SetText(card, header);
         list.Width = TreeResources.Read<double>(scope, "AddPanelWidth", 200);
         list.KindIconKey = IconKeyOf;
-        list.Groups = shown.SelectMany(group => ToPickers(group, showsType: shown.Count > 1)).ToList();
+        recentAdds = RecentAddsOf(scope);
+        var groupsShown = shown.SelectMany(group => ToPickers(group, showsType: shown.Count > 1)).ToList();
+        list.Groups = WithRecentFirst(groupsShown, recentAdds, IdOf);
         return true;
     }
 
@@ -155,6 +196,9 @@ public sealed class PanelAdd
     private void OnPicked(object? sender, PickerPickedEventArgs e)
     {
         var add = e.Item.Value as TreeAdd;
+        if (add is not null)
+            recentAdds?.Remember(add.Id);
+
         Close();
 
         // Posted so the popup is gone before the lists change.
@@ -201,6 +245,14 @@ public sealed class PanelAdd
         }
 
         return pickers;
+    }
+
+    private static string? IdOf(PickerItem item)
+    {
+        if (item.Value is TreeAdd add)
+            return add.Id;
+
+        return null;
     }
 
     // The items that add something and that the target can take.

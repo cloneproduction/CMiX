@@ -14,9 +14,14 @@ using CMiX.Core.Entities;
 using CMiX.Core.Factories;
 using CMiX.Core.Modulation.Modifiers;
 using CMiX.Core.Modulation.Modulators;
+using CMiX.Core.Prefabs.Managers;
+using CMiX.Core.Tests.Support;
 using CMiX.Core.Texturing.Filters;
+using CMiX.Studio.Avalonia.Shell.Settings;
 using CMiX.Studio.Avalonia.Tests.Support;
+using CMiX.Studio.Avalonia.Tree.Add;
 using CMiX.Studio.Avalonia.Views.Shell.Menus;
+using CMiX.UI.Controls.Pickers;
 using CMiX.UI.Controls.Toggles;
 using CMiX.UI.Tests.Support;
 using Microsoft.Extensions.DependencyInjection;
@@ -30,7 +35,13 @@ public class PanelAddTypesTests : IDisposable
 {
     private readonly TestWindows windows = new();
 
-    public void Dispose() => windows.Dispose();
+    private readonly TempFolder temp = TempFolder.Create("paneladdtypes");
+
+    public void Dispose()
+    {
+        windows.Dispose();
+        temp.Dispose();
+    }
 
     public class HiddenMenuOwner
     {
@@ -83,6 +94,46 @@ public class PanelAddTypesTests : IDisposable
         Dispatcher.UIThread.RunJobs();
         return panel;
     }
+
+    // A history of the last adds on a temp file, as MainWindow has one.
+    private RecentAddsState NewHistory() => new(new StudioSettingsFile(temp.File(StudioSettings.FileName, "{}")));
+
+    private PanelAddTypes ShowInWindow(Type interfaceType, RecentAddsState recentAdds)
+    {
+        var panel = new PanelAddTypes { Interface = interfaceType };
+        var window = windows.Add(new Window { Content = panel, Width = 400, Height = 400 });
+        window.SetValue(PanelAdd.RecentAddsProperty, recentAdds);
+        window.Show();
+        Dispatcher.UIThread.RunJobs();
+        return panel;
+    }
+
+    // The modulators in the dropdown of a toggle, in a window with this history. The toggle adds to the modulators of a Blur.
+    private ToggleButtonPopup OpenModulatorsInPopup(PanelAddTypes panel, RecentAddsState recentAdds)
+    {
+        var blur = (Blur)TestServiceProviderFactory.Create().GetRequiredService<ControlFactory>().Create(typeof(Blur));
+        var toggle = new ToggleButtonPopup
+        {
+            Content = "Add", PopupContent = panel, DataContext = blur.ModulatorManager,
+            HorizontalAlignment = HorizontalAlignment.Left, VerticalAlignment = VerticalAlignment.Top,
+        };
+        var window = windows.Add(new Window { Content = toggle, Width = 900, Height = 600 });
+        window.SetValue(PanelAdd.RecentAddsProperty, recentAdds);
+        window.Show();
+        Dispatcher.UIThread.RunJobs();
+        toggle.IsChecked = true;
+        Dispatcher.UIThread.RunJobs();
+        return toggle;
+    }
+
+    private static void ClickEntry(ToggleButtonPopup toggle, Control entry)
+    {
+        PointerInput.Click((Window)TopLevel.GetTopLevel(toggle)!, entry, MouseButton.Left);
+        TestServiceProviderFactory.Pump();
+    }
+
+    private static PickerGroup? RecentOf(PanelAddTypes panel) =>
+        panel.List.Groups!.SingleOrDefault(group => group.Header == PanelAdd.RecentHeader);
 
     [AvaloniaFact]
     public void Show_AnyTypes_HasNoPaddingOfItsOwn()
@@ -252,5 +303,94 @@ public class PanelAddTypesTests : IDisposable
         var control = provider.GetRequiredService<ControlFactory>().Create(type);
 
         Assert.IsType(type, control);
+    }
+
+    [AvaloniaFact]
+    public void Open_AfterAPickOfLfo_ShowsLfoInRecentFirst()
+    {
+        var panel = new PanelAddTypes { Interface = typeof(IModulator) };
+        var toggle = OpenModulatorsInPopup(panel, NewHistory());
+        ClickEntry(toggle, panel.List.EntryVisuals[panel.List.VisibleTexts.ToList().IndexOf("LFO")]);
+
+        toggle.IsChecked = true;
+        Dispatcher.UIThread.RunJobs();
+
+        var recent = panel.List.Groups!.First();
+        Assert.Equal(PanelAdd.RecentHeader, recent.Header);
+        Assert.True(recent.RanksFirst);
+        Assert.Equal(["LFO"], recent.Items.Select(item => item.Text));
+        Assert.Equal([PanelAdd.RecentHeader, "LFO"], panel.List.VisibleTexts.Take(2));
+        var starts = panel.List.EntryVisuals
+            .Where(entry => !entry.Classes.Contains("header"))
+            .Select(entry => ((Panel)entry.Content!).Children.OfType<TextBlock>().Last().TranslatePoint(default, panel)!.Value.X)
+            .ToList();
+        Assert.All(starts, start => Assert.Equal(starts[0], start, 0.5));
+    }
+
+    [AvaloniaFact]
+    public void Open_ARecentAddTheTargetCannotTake_LeavesItOut()
+    {
+        var recentAdds = NewHistory();
+        recentAdds.Remember(TreeAddIds.ForType(typeof(LFOModulator)));
+        recentAdds.Remember(TreeAddIds.ForType(typeof(Blur)));
+
+        var panel = ShowInWindow(typeof(IModulator), recentAdds);
+
+        Assert.Equal(["LFO"], RecentOf(panel)!.Items.Select(item => item.Text));
+    }
+
+    [AvaloniaFact]
+    public void Open_NoRecentAddFits_ShowsNoRecentGroup()
+    {
+        var recentAdds = NewHistory();
+        recentAdds.Remember(TreeAddIds.ForType(typeof(Blur)));
+
+        var panel = ShowInWindow(typeof(IModulator), recentAdds);
+
+        Assert.Null(RecentOf(panel));
+        Assert.DoesNotContain(PanelAdd.RecentHeader, panel.List.VisibleTexts);
+    }
+
+    [AvaloniaFact]
+    public void Type_ARecentAdd_ShowsItOnceAtTheTop()
+    {
+        var recentAdds = NewHistory();
+        recentAdds.Remember(TreeAddIds.ForType(typeof(LFOModulator)));
+        var panel = ShowInWindow(typeof(IModulator), recentAdds);
+
+        panel.List.SearchText = "LFO";
+        Dispatcher.UIThread.RunJobs();
+
+        var texts = panel.List.VisibleTexts;
+        Assert.Equal("LFO", texts[0]);
+        Assert.Single(texts, text => text == "LFO");
+    }
+
+    [AvaloniaFact]
+    public void Pick_TheSecondEntryOfARecentAdd_AddsIt()
+    {
+        var recentAdds = NewHistory();
+        recentAdds.Remember(TreeAddIds.ForType(typeof(LFOModulator)));
+        recentAdds.Remember(TreeAddIds.ForType(typeof(RandomModulator)));
+        var panel = new PanelAddTypes { Interface = typeof(IModulator) };
+        var toggle = OpenModulatorsInPopup(panel, recentAdds);
+        var list = panel.List;
+        var second = list.EntryVisuals.Where((_, index) => list.VisibleTexts[index] == "LFO").ElementAt(1);
+        second.BringIntoView();
+        Dispatcher.UIThread.RunJobs();
+
+        ClickEntry(toggle, second);
+
+        Assert.Contains(((PrefabManager)toggle.DataContext!).ManagerData.Items, item => item is LFOModulator);
+        var ids = recentAdds.IdsAmong(new HashSet<string> { TreeAddIds.ForType(typeof(LFOModulator)), TreeAddIds.ForType(typeof(RandomModulator)) });
+        Assert.Equal(TreeAddIds.ForType(typeof(LFOModulator)), ids[0]);
+    }
+
+    [AvaloniaFact]
+    public void Open_InAWindowWithNoHistory_ShowsNoRecentGroup()
+    {
+        var panel = ShowInWindow(typeof(IModulator));
+
+        Assert.Null(RecentOf(panel));
     }
 }
