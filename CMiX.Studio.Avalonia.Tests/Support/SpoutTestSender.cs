@@ -68,6 +68,16 @@ internal sealed unsafe class SpoutTestSender : IDisposable
         heldPreview = default;
     }
 
+    // Frees the held preview without ReleaseSync, so the key of its mutex is abandoned.
+    public void AbandonPreview()
+    {
+        heldMutex.Dispose();
+        heldMutex = default;
+        heldPreview.Dispose();
+        heldPreview = default;
+        context.Flush();
+    }
+
     // Reads the first pixel of a shared texture with a keyed mutex, under key 0.
     public uint ReadPixel(nint handle)
     {

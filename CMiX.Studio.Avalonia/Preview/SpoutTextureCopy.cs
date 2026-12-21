@@ -74,12 +74,13 @@ public sealed class SpoutTextureCopy : IDisposable
         if (info != opened)
         {
             ReleaseTextures();
-            if (!Open(info))
+            var openResult = Open(info);
+            if (openResult != SpoutCopyResult.Copied)
             {
                 ReleaseTextures();
                 if (IsDeviceLost())
                     return SpoutCopyResult.DeviceLost;
-                return SpoutCopyResult.OpenFailed;
+                return openResult;
             }
         }
 
@@ -92,7 +93,7 @@ public sealed class SpoutTextureCopy : IDisposable
             if (acquired == DeviceRemoved || IsDeviceLost())
                 return SpoutCopyResult.DeviceLost;
             ReleaseTextures();
-            return SpoutCopyResult.OpenFailed;
+            return SpoutCopyResult.CopyFailed;
         }
 
         context.CopyResource(preview, source);
@@ -144,10 +145,10 @@ public sealed class SpoutTextureCopy : IDisposable
         }
     }
 
-    private unsafe bool Open(SpoutSenderInfo info)
+    private unsafe SpoutCopyResult Open(SpoutSenderInfo info)
     {
         if (D3D11Shared.OpenShared(device, info.Handle, ref source) < 0)
-            return false;
+            return SpoutCopyResult.OpenFailed;
 
         Texture2DDesc sourceDescription;
         source.GetDesc(&sourceDescription);
@@ -160,14 +161,14 @@ public sealed class SpoutTextureCopy : IDisposable
             MiscFlags = (uint)ResourceMiscFlag.SharedKeyedmutex,
         };
         if (device.CreateTexture2D(in description, null, ref preview) < 0)
-            return false;
+            return SpoutCopyResult.CopyFailed;
 
         previewMutex = preview.QueryInterface<IDXGIKeyedMutex>();
         PreviewHandle = D3D11Shared.SharedHandleOf(preview);
         PreviewWidth = sourceDescription.Width;
         PreviewHeight = sourceDescription.Height;
         opened = info;
-        return true;
+        return SpoutCopyResult.Copied;
     }
 
     private bool IsDeviceLost()

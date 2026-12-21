@@ -9,5 +9,6 @@ public enum SpoutCopyResult
     Busy,
     WrongFormat,
     OpenFailed,
+    CopyFailed,
     DeviceLost,
 }

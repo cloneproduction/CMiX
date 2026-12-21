@@ -113,6 +113,22 @@ public class SpoutTextureCopyTests
     }
 
     [GpuFact]
+    public void Copy_AfterTheHolderAbandonsThePreview_GivesCopyFailedThenCopiesAgain()
+    {
+        using var sender = SpoutTestSender.Create(64, 64, Unorm, Red)!;
+        using var copy = SpoutTextureCopy.Create()!;
+        var info = InfoOf(sender, 64, Unorm);
+        copy.Copy(info);
+
+        Assert.True(sender.HoldPreview(copy.PreviewHandle));
+        sender.AbandonPreview();
+
+        Assert.Equal(SpoutCopyResult.CopyFailed, copy.Copy(info));
+        Assert.Equal(SpoutCopyResult.Copied, copy.Copy(info));
+        Assert.Equal(Red, sender.ReadPixel(copy.PreviewHandle));
+    }
+
+    [GpuFact]
     public void Copy_AfterClose_OpensTheSenderAgain()
     {
         using var sender = SpoutTestSender.Create(64, 64, Unorm, Red)!;
