@@ -17,16 +17,16 @@ public class ShownFrameTests
         using var session = FixtureClip.SessionOf(File.OpenRead(Fixtures.ClipPath("hap")));
         var transport = new Transport { Playing = true };
         var shown = new ShownFrame();
-        session.Playhead.Update(transport, PlayheadClock.Start);
-        var generation = session.Playhead.Anchor.Generation;
+        session.ShownPlayhead.Update(transport, PlayheadClock.Start);
+        var generation = session.ShownPlayhead.Anchor.Generation;
         FixtureClip.Fill(session.Reader, [0], generation);
-        var position = session.Playhead.Update(transport, PlayheadClock.MiddleOf(8));
+        var position = session.ShownPlayhead.Update(transport, PlayheadClock.MiddleOf(8));
         session.Window.Keep([8, 9], generation);
 
-        shown.Choose(session, position, transport, EngineFramesPerSecond);
+        shown.Choose(session, position, transport.PlayMode, transport.Speed, EngineFramesPerSecond);
 
         Assert.Equal(8, position.Frame);
-        Assert.Equal(generation, session.Playhead.Anchor.Generation);
+        Assert.Equal(generation, session.ShownPlayhead.Anchor.Generation);
         Assert.NotNull(shown.Frame);
         Assert.Equal(0, shown.Frame.Index);
         Assert.Equal(1, shown.LateCount);

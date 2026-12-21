@@ -24,7 +24,7 @@ internal sealed class ShownFrame
     }
 
     // The window still holds the frames of the last request here, so the frames of the gaps are there.
-    public void Choose(ClipSession open, PlayheadPosition position, Transport transport, double engineFramesPerSecond)
+    public void Choose(ClipSession open, PlayheadPosition position, PlayMode mode, double speed, double engineFramesPerSecond)
     {
         if (!position.HasFrame)
         {
@@ -32,13 +32,13 @@ internal sealed class ShownFrame
             Frame = null;
             return;
         }
-        var wanted = open.Playhead.Anchor.Generation;
+        var wanted = open.ShownPlayhead.Anchor.Generation;
         if (IsShown(position.Frame, wanted))
             return;
-        var step = ReadAheadRules.StepOf(transport.Speed, open.Info.FramesPerSecond, engineFramesPerSecond);
+        var step = ReadAheadRules.StepOf(speed, open.Info.FramesPerSecond, engineFramesPerSecond);
         Span<long> candidates = stackalloc long[ReadAheadRules.BehindCountOf(step)];
         var count = ReadAheadRules.FramesBehind(
-            position.Frame, position.AudioDirection, transport.PlayMode, open.Reader.FrameCount, candidates);
+            position.Frame, position.AudioDirection, mode, open.Reader.FrameCount, candidates);
         var newer = CandidatesAfterTheShownFrame(candidates[..count], wanted);
         if (!open.Window.TryLeaseFirst(newer, wanted, out var decoded)
             && !open.Window.TryLeaseNewestBefore(wanted, out decoded))

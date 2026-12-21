@@ -27,7 +27,7 @@ internal static class ClipOpening
         try
         {
             file = ClipFile.OpenRead(path);
-            var result = Read(file, frameBuffers, time);
+            var result = Read(file, Path.GetFileName(path), frameBuffers, time);
             session = result.Session;
             return result;
         }
@@ -58,7 +58,9 @@ internal static class ClipOpening
         }
     }
 
-    private static ClipOpeningResult Read(ClipFile file, FrameBufferStore frameBuffers, TimeProvider time)
+    public static string ClipKeyOf(string fileName, long totalTicks) => $"{fileName}:{totalTicks}";
+
+    private static ClipOpeningResult Read(ClipFile file, string fileName, FrameBufferStore frameBuffers, TimeProvider time)
     {
         var index = file.ReadIndex();
         var video = index.Video;
@@ -79,9 +81,11 @@ internal static class ClipOpening
         var info = InfoOf(video, type, audio);
         var reader = ClipReader.Create(file, video.SampleTable, layout, ReadAheadRules.WindowSize, frameBuffers);
         var playhead = new Playhead(video.TimeTable, video.Timescale);
+        var shownPlayhead = new Playhead(video.TimeTable, video.Timescale);
+        var clipKey = ClipKeyOf(fileName, video.TimeTable.TotalTicks);
         var audioParts = AudioOf(file, index, audio, time);
         var loop = new ReaderLoop(reader, audioParts?.Reader);
-        var session = new ClipSession(file, reader, loop, playhead, info, audioParts);
+        var session = new ClipSession(file, reader, loop, playhead, shownPlayhead, clipKey, info, audioParts);
         return new ClipOpeningResult(new ClipState(ClipStatus.Ready, audioMessage, info), session);
     }
 

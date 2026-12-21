@@ -29,5 +29,15 @@ internal static class PlayerPolling
         UpdateUntil(player, transport, time, shown => shown.Frame?.Index == frame, $"frame {frame} shows");
     }
 
+    public static void PlayFromUntilFrame(
+        ClipPlayer player, PlaybackAnchor given, Transport transport, double time, long frame)
+    {
+        Polling.Until(() =>
+        {
+            player.PlayFrom(given, transport, time, EngineFramesPerSecond);
+            return player.Frame?.Index == frame;
+        }, $"frame {frame} shows");
+    }
+
     private static bool IsDoneOpening(ClipPlayer player) => player.State.Status != ClipStatus.Opening;
 }

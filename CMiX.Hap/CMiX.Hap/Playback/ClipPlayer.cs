@@ -2,13 +2,14 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 using System.Collections.Immutable;
+using System.Diagnostics.CodeAnalysis;
 using CMiX.Hap.Audio;
 
 namespace CMiX.Hap.Playback;
 
 // Plays one clip: the one type that the node uses. Every member runs on the main thread.
-// Open starts the open task. Each Update takes the opened clip, moves the playhead, asks the reader thread for the
-// next frames and shows the frame that ShownFrame chooses.
+// Open starts the open task. Each Update takes the opened clip, moves the playhead of the pins and the shown playhead,
+// asks the reader thread for the next frames and shows the frame that ShownFrame chooses.
 // Each Update also publishes the clock position to the audio renderer of the clip.
 public sealed class ClipPlayer : IDisposable
 {
@@ -19,6 +20,7 @@ public sealed class ClipPlayer : IDisposable
     private ClipSession? session;
     private ClipState state;
     private PlayheadPosition position;
+    private PlaybackAnchor? anchor;
     private double audioPosition;
     private ReaderRequest? lastRequest;
     private float volume = 1;
@@ -41,6 +43,9 @@ public sealed class ClipPlayer : IDisposable
     public ClipState State => Volatile.Read(ref state);
 
     public PlayheadPosition Position => position;
+
+    // The anchor of the transport pins. Null when no clip is open. A new reference means a change.
+    public PlaybackAnchor? Anchor => anchor;
 
     // The frame to upload. Null when no clip is open, before the first decoded frame and after the end in
     // PlayOnceAndEject. A new reference means a new frame.
@@ -99,23 +104,22 @@ public sealed class ClipPlayer : IDisposable
     // reads the frames that they show.
     public void Update(Transport transport, double time, double engineFramesPerSecond)
     {
-        TakeOpenedClip();
-        if (session == null)
+        if (!HasOpenClip())
             return;
-        var report = session.Loop.Report;
-        if (report.HasError)
-        {
-            TakeSession()?.Dispose();
-            Publish(ClipState.Failed(report.ErrorMessage));
+        UpdatePins(session, transport, time);
+        Show(session, anchor, time, engineFramesPerSecond);
+    }
+
+    // As Update, but shows and plays from the given anchor when its clip key is the key of the open clip.
+    public void PlayFrom(PlaybackAnchor given, Transport transport, double time, double engineFramesPerSecond)
+    {
+        if (!HasOpenClip())
             return;
-        }
-        if (session.TryTellFirstFailure(report, State, out var told))
-            Publish(told);
-        position = session.Playhead.Update(transport, time);
-        audioPosition = AudioPositionOf(session, transport.PlayMode, time);
-        shown.Choose(session, position, transport, engineFramesPerSecond);
-        RequestFrames(session, transport, time, engineFramesPerSecond);
-        PublishAudio(session, transport);
+        UpdatePins(session, transport, time);
+        if (given.ClipKey == session.ClipKey)
+            Show(session, given, time, engineFramesPerSecond);
+        else
+            Show(session, anchor, time, engineFramesPerSecond);
     }
 
     // Waits until the reader thread ends and the file is closed.
@@ -124,6 +128,44 @@ public sealed class ClipPlayer : IDisposable
         DropOpening();
         TakeSession()?.Dispose();
         Publish(ClipState.Closed());
+    }
+
+    // Takes the clip of the open task and closes a clip that failed. False when no clip plays.
+    [MemberNotNullWhen(true, nameof(session))]
+    private bool HasOpenClip()
+    {
+        TakeOpenedClip();
+        if (session == null)
+            return false;
+        var report = session.Loop.Report;
+        if (report.HasError)
+        {
+            TakeSession()?.Dispose();
+            Publish(ClipState.Failed(report.ErrorMessage));
+            return false;
+        }
+        if (session.TryTellFirstFailure(report, State, out var told))
+            Publish(told);
+        return true;
+    }
+
+    // Moves the playhead of the pins. Makes a new anchor only when a part of it changes.
+    [MemberNotNull(nameof(anchor))]
+    private void UpdatePins(ClipSession open, Transport transport, double time)
+    {
+        open.Playhead.Update(transport, time);
+        var pins = open.Playhead.Anchor;
+        if (anchor == null || anchor.Anchor != pins || anchor.PlayMode != transport.PlayMode || anchor.Speed != transport.Speed)
+            anchor = new PlaybackAnchor(open.ClipKey, pins, transport.PlayMode, transport.Speed);
+    }
+
+    private void Show(ClipSession open, PlaybackAnchor from, double time, double engineFramesPerSecond)
+    {
+        position = open.ShownPlayhead.PlayFrom(from.Anchor, from.PlayMode, time);
+        audioPosition = open.AudioPositionAt(from.PlayMode, time);
+        shown.Choose(open, position, from.PlayMode, from.Speed, engineFramesPerSecond);
+        RequestFrames(open, from.PlayMode, time, engineFramesPerSecond);
+        PublishAudio(open, from.PlayMode, from.Speed);
     }
 
     private void TakeOpenedClip()
@@ -159,46 +201,36 @@ public sealed class ClipPlayer : IDisposable
         shown.Clear();
         lastRequest = null;
         position = NoPosition;
+        anchor = null;
         audioPosition = 0;
         return taken;
     }
 
     // The reader thread wakes only when the request changes.
-    private void RequestFrames(ClipSession open, Transport transport, double time, double engineFramesPerSecond)
+    private void RequestFrames(ClipSession open, PlayMode mode, double time, double engineFramesPerSecond)
     {
         Span<long> ahead = stackalloc long[ReadAheadRules.WindowSize];
-        var count = open.Playhead.FramesAhead(transport.PlayMode, time, engineFramesPerSecond, ahead);
-        var generation = open.Playhead.Anchor.Generation;
+        var count = open.ShownPlayhead.FramesAhead(mode, time, engineFramesPerSecond, ahead);
+        var generation = open.ShownPlayhead.Anchor.Generation;
         var pcmFrame = (long)Math.Floor(audioPosition);
         var frames = ahead[..count];
-        if (lastRequest != null && lastRequest.Holds(frames, position.AudioDirection, transport.PlayMode, generation, pcmFrame))
+        if (lastRequest != null && lastRequest.Holds(frames, position.AudioDirection, mode, generation, pcmFrame))
             return;
         lastRequest = new ReaderRequest(
-            ImmutableArray.Create(frames), position.AudioDirection, transport.PlayMode, generation, pcmFrame);
+            ImmutableArray.Create(frames), position.AudioDirection, mode, generation, pcmFrame);
         open.Loop.Request(lastRequest);
     }
 
-    private void PublishAudio(ClipSession open, Transport transport)
+    private void PublishAudio(ClipSession open, PlayMode mode, double speed)
     {
         if (open.Audio == null)
             return;
-        var velocity = position.AudioDirection * transport.Speed * open.Audio.Format.SampleRate;
+        var velocity = position.AudioDirection * speed * open.Audio.Format.SampleRate;
         var offsetSeconds = AudioOffsetMilliseconds / 1000;
-        var generation = open.Playhead.Anchor.Generation;
+        var generation = open.ShownPlayhead.Anchor.Generation;
         var cycle = AudioCycleRules.Of(
-            transport.PlayMode, open.Playhead.TotalTicks, open.Playhead.Timescale, open.Audio.Format.SampleRate);
+            mode, open.ShownPlayhead.TotalTicks, open.ShownPlayhead.Timescale, open.Audio.Format.SampleRate);
         open.Audio.Renderer.Publish(cycle, generation, audioPosition, velocity, volume, offsetSeconds);
-    }
-
-    // The position of the playhead in clip audio frames, moved by the start delays of the tracks. No audio gives 0.
-    // It comes from the time, not from the whole media ticks of the position: a track with few ticks per second
-    // gives a smooth audio position.
-    private static double AudioPositionOf(ClipSession open, PlayMode mode, double time)
-    {
-        if (open.Audio == null)
-            return 0;
-        var frames = open.Playhead.MediaSecondsAt(mode, time) * open.Audio.Format.SampleRate;
-        return frames + open.Audio.ShiftPcmFrames;
     }
 
     private void Publish(ClipState next) => Volatile.Write(ref state, next);

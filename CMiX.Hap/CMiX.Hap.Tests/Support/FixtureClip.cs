@@ -51,7 +51,9 @@ internal static class FixtureClip
             video.TimeTable.SampleCount, 30, 1.0 / 3, video.Description.Width, video.Description.Height,
             LayoutOf(index).Type, false, 0, 0);
         return new ClipSession(
-            file, reader, new ReaderLoop(reader), new Playhead(video.TimeTable, video.Timescale), info, null);
+            file, reader, new ReaderLoop(reader), new Playhead(video.TimeTable, video.Timescale),
+            new Playhead(video.TimeTable, video.Timescale), ClipOpening.ClipKeyOf("hap.mov", video.TimeTable.TotalTicks),
+            info, null);
     }
 
     public static byte[] DecodeDirectly(string name, long frame)
