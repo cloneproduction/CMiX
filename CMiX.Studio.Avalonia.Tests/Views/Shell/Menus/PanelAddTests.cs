@@ -284,21 +284,38 @@ public class PanelAddTests : IDisposable
     }
 
     [AvaloniaFact]
-    public void Open_TheAddPanel_ShowsTheIconsInTheColorOfTheText()
+    public void Open_TheAddPanel_ShowsTheIconOfBlurInTheColorOfItsKind()
     {
         var setup = Show();
 
         OpenUnderCursor(setup);
 
         var blur = PanelAddEntries.Reveal(setup.Window, setup.Panel, AddableTypes.LabelOf(typeof(Blur)));
-        var row = (Panel)((ContentControl)blur).Content!;
-        var icon = row.Children.OfType<CMiX.UI.Controls.Parts.AppIcon>().Single();
-        var text = row.Children.OfType<TextBlock>().Last();
+        var icon = ((Panel)((ContentControl)blur).Content!).Children.OfType<CMiX.UI.Controls.Parts.AppIcon>().Single();
 
         Assert.Equal(TreeIcons.OfCategory(TreeCategory.Filter), icon.IconKey);
-        Assert.Null(icon.CategoryBrush);
-        Assert.Equal(((ISolidColorBrush)text.Foreground!).Color, ((ISolidColorBrush)icon.Foreground!).Color);
+        Assert.Equal(KindSelectedColorOf(TreeCategory.Filter), ((ISolidColorBrush)icon.Foreground!).Color);
     }
+
+    [AvaloniaFact]
+    public void Open_TheAddPanel_ShowsEveryFilterIconInTheKindSelectedColorOfFilter()
+    {
+        var setup = Show();
+
+        OpenUnderCursor(setup);
+
+        var list = setup.Panel.List;
+        var filters = list.Groups!.Where(group => group.Kind is TreeCategory.Filter).SelectMany(group => group.Items).Select(list.EntryOf).ToHashSet();
+        var icons = list.EntryVisuals.Where(filters.Contains)
+            .Select(entry => ((Panel)((ContentControl)entry).Content!).Children.OfType<CMiX.UI.Controls.Parts.AppIcon>().Single())
+            .ToArray();
+
+        Assert.NotEmpty(icons);
+        Assert.All(icons, icon => Assert.Equal(KindSelectedColorOf(TreeCategory.Filter), ((ISolidColorBrush)icon.Foreground!).Color));
+    }
+
+    private static Color KindSelectedColorOf(TreeCategory category) =>
+        ((ISolidColorBrush)new CategoryToneConverter().Convert(category, typeof(IBrush), nameof(ToneRole.KindSelected), System.Globalization.CultureInfo.InvariantCulture)!).Color;
 
     [AvaloniaFact]
     public void Open_TheAddPanel_ShowsAnIconOnEveryEntry()

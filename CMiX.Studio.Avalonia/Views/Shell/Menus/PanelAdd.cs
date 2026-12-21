@@ -3,10 +3,12 @@
 
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
+using Avalonia.Media;
 using Avalonia.Styling;
 using Avalonia.Threading;
 using CMiX.Studio.Avalonia.Shell.Settings;
@@ -43,6 +45,7 @@ public sealed class PanelAdd
     private PopupAnchoring? anchoring;
     private readonly PopupCard card = new() { Classes = { "entries" } };
     private readonly ListGroupedSearch list = new() { Collapsible = false, VisibleEntries = 16 };
+    private readonly CategoryToneConverter tone = new();
     private RecentAddsState? recentAdds;
 
     private PanelAdd()
@@ -168,6 +171,7 @@ public sealed class PanelAdd
         PopupTitle.SetText(card, header);
         list.Width = TreeResources.Read<double>(scope, "AddPanelWidth", 240);
         list.KindIconKey = IconKeyOf;
+        list.KindIconBrush = kind => IconBrushOf(tone, kind);
         recentAdds = RecentAddsOf(scope);
         var groupsShown = shown.SelectMany(group => ToPickers(group, showsType: shown.Count > 1)).ToList();
         list.Groups = WithRecentFirst(groupsShown, recentAdds, IdOf);
@@ -269,5 +273,14 @@ public sealed class PanelAdd
             return null;
 
         return TreeIcons.OfCategory(category);
+    }
+
+    // The brush of the icon of a kind, as the tree draws it: the KindSelected tone of its category.
+    internal static IBrush? IconBrushOf(CategoryToneConverter tone, object? kind)
+    {
+        if (kind is not TreeCategory category)
+            return null;
+
+        return tone.Convert(category, typeof(IBrush), nameof(ToneRole.KindSelected), CultureInfo.InvariantCulture) as IBrush;
     }
 }

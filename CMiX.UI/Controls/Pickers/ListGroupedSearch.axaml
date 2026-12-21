@@ -14,7 +14,7 @@
         <Style Selector="ContentControl.entry.header.dimmed">
             <Setter Property="Opacity" Value="{DynamicResource OpacityDimmed}" />
         </Style>
-        <!-- The icon of an entry has the color of its text. -->
+        <!-- The icon of an entry has the color of its text. A brush of KindIconBrush is a local value and wins. -->
         <Style Selector="ContentControl.entry ui|AppIcon">
             <Setter Property="Foreground" Value="{DynamicResource ForegroundBrush}" />
         </Style>

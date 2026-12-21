@@ -7,6 +7,7 @@ using Avalonia;
 using Avalonia.Controls;
 using CMiX.Core.Prefabs.Managers;
 using CMiX.Studio.Avalonia.Tree.Add;
+using CMiX.Studio.Avalonia.Tree.Kinds;
 using CMiX.UI.Controls.Pickers;
 using CMiX.UI.Menus;
 
@@ -39,10 +40,13 @@ public partial class PanelAddTypes : UserControl
         InterfaceProperty.Changed.AddClassHandler<PanelAddTypes>((panel, e) => panel.Discover());
     }
 
+    private readonly CategoryToneConverter tone = new();
+
     public PanelAddTypes()
     {
         InitializeComponent();
         list.KindIconKey = PanelAdd.IconKeyOf;
+        list.KindIconBrush = kind => PanelAdd.IconBrushOf(tone, kind);
         list.Picked += OnPicked;
         MenuAnchor.SetIsAnchor(list.SearchField, true);
     }

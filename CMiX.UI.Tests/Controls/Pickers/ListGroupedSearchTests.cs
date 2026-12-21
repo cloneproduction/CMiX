@@ -257,6 +257,24 @@ public class ListGroupedSearchTests
     }
 
     [AvaloniaFact]
+    public void Show_KindIconBrush_ColorsTheIconOfEachEntry()
+    {
+        var brush = new SolidColorBrush(Tokens.Color("AccentBrush"));
+        var list = new ListGroupedSearch { Groups = [Group("Content", ["Entity", "Camera"], "content")], Collapsible = false, KindIconKey = _ => "Add", KindIconBrush = _ => brush, Width = 240 };
+        TestWindow.Show(list, 400, 600);
+        list.UpdateLayout();
+
+        var icons = list.EntryVisuals.Where(entry => !entry.Classes.Contains("header"))
+            .Select(entry => ((Panel)entry.Content!).Children.OfType<AppIcon>().Single())
+            .ToArray();
+
+        Assert.Equal(2, icons.Length);
+        Assert.All(icons, icon => Assert.Same(brush, icon.Foreground));
+        Assert.Contains("highlighted", EntryWithText(list, "Entity").Classes);
+        Assert.Same(brush, icons[0].Foreground);
+    }
+
+    [AvaloniaFact]
     public void Show_ASubHeader_StartsItsTextSpacingMDIn()
     {
         var list = ShowFlat(new PickerGroup("Filter", [], "filter"), Group("Color", ["Dither", "HSCB"], "filter") with { IsSub = true });

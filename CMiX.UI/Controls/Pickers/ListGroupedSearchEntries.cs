@@ -114,13 +114,18 @@ internal sealed class ListGroupedSearchEntries
 
     private static bool HasKindIcon(ListGroupedSearch list, PickerGroup group) => list.KindIconKey?.Invoke(group.Kind) is not null;
 
-    // The icon takes the foreground of its entry, as the text does.
+    // The icon takes the foreground of its entry, as the text does. A brush of the kind is a local value, so it wins over the style of the entry.
     private static AppIcon? KindIconOf(ListGroupedSearch list, PickerGroup group)
     {
         if (!HasKindIcon(list, group))
             return null;
 
-        return new AppIcon { IconKey = list.KindIconKey!(group.Kind)!, VerticalAlignment = VerticalAlignment.Center };
+        var icon = new AppIcon { IconKey = list.KindIconKey!(group.Kind)!, VerticalAlignment = VerticalAlignment.Center };
+        var brush = list.KindIconBrush?.Invoke(group.Kind);
+        if (brush is not null)
+            icon.Foreground = brush;
+
+        return icon;
     }
 
     // A group with no item is the title of the sub groups after it, so it is not dimmed.

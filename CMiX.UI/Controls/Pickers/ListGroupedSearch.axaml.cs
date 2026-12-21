@@ -8,6 +8,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
+using Avalonia.Media;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using CMiX.UI.Controls.Parts;
@@ -128,6 +129,9 @@ public partial class ListGroupedSearch : UserControl, IPickerEntries
 
     // The key of the category icon of a header, from the Kind of the group. A header shows no icon when it gives null.
     public Func<object?, string?>? KindIconKey { get; set; }
+
+    // The color of the kind icon of an entry, from the Kind of the group. The icon has the color of its text when it gives null.
+    public Func<object?, IBrush?>? KindIconBrush { get; set; }
 
     private Func<PickerItem, Control?>? trailingContent;
 
