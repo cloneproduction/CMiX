@@ -11,8 +11,6 @@ namespace CMiX.Studio.Avalonia.Preview;
 // Copies the texture of a Spout sender into a preview texture with a keyed mutex, on its own D3D11 device.
 public sealed unsafe class SpoutTextureCopy : IDisposable
 {
-    private const uint FormatUnorm = 28;
-    private const uint FormatUnormSrgb = 29;
     private const int DeviceRemoved = unchecked((int)0x887A0005);
     private const int WaitTimeout = 0x102;
 
@@ -74,7 +72,7 @@ public sealed unsafe class SpoutTextureCopy : IDisposable
 
     public SpoutCopyResult Copy(SpoutSenderInfo info)
     {
-        if (info.Format != FormatUnorm && info.Format != FormatUnormSrgb)
+        if (!info.IsR8G8B8A8)
             return SpoutCopyResult.WrongFormat;
 
         if (IsDeviceLost())

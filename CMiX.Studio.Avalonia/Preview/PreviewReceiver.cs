@@ -15,8 +15,6 @@ public sealed class PreviewReceiver : ObservableObject, IDisposable
 {
     public const string DefaultSenderName = "CMiX Preview";
 
-    private const uint FormatUnorm = 28;
-    private const uint FormatUnormSrgb = 29;
     private static readonly TimeSpan ReadInterval = TimeSpan.FromSeconds(1);
 
     private readonly Log log;
@@ -129,7 +127,7 @@ public sealed class PreviewReceiver : ObservableObject, IDisposable
             return;
         }
 
-        if (info.Format != FormatUnorm && info.Format != FormatUnormSrgb)
+        if (!info.IsR8G8B8A8)
         {
             image.FreeImage();
             copy?.Close();

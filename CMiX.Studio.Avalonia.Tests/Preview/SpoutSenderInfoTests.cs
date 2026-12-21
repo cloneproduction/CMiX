@@ -28,6 +28,15 @@ public class SpoutSenderInfoTests
         Assert.Equal(28u, info.Format);
     }
 
+    [Theory]
+    [InlineData(28u, true)]
+    [InlineData(29u, true)]
+    [InlineData(10u, false)]
+    public void IsR8G8B8A8_AFormat_GivesTrueOnlyForTheTwoR8G8B8A8Formats(uint format, bool expected)
+    {
+        Assert.Equal(expected, new SpoutSenderInfo(0x1234, 64, 64, format).IsR8G8B8A8);
+    }
+
     [Fact]
     public void Read_AMissingSender_GivesNull()
     {
