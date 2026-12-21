@@ -592,7 +592,7 @@ public class TreeKeyCommandsTests : IDisposable
     }
 
     [AvaloniaFact]
-    public void Press_WOverTheTreeWithNothingSelected_OpensNoMenu()
+    public void Press_WOverTheTreeWithNothingSelected_OpensTheMenuOfTheProject()
     {
         var (_, window, viewModel) = windows.ShowMainWindow();
         TestServiceProviderFactory.Pump();
@@ -603,7 +603,10 @@ public class TreeKeyCommandsTests : IDisposable
         window.Press(PhysicalKey.W, RawInputModifiers.None);
         TestServiceProviderFactory.Pump();
 
-        Assert.Null(MenuOf(window).Menu);
+        var (menu, texts) = MenuOf(window);
+        Assert.True(menu?.IsOpen);
+        Assert.Contains("Project", texts);
+        menu!.Close();
     }
 
     [AvaloniaFact]

@@ -282,31 +282,8 @@ public class TreeMenusTests : IDisposable
         Assert.True(MenuBox(screen).Contains(point));
     }
 
-    // The entries that ContextMenuPrefab builds: no line, and not the Area entry that every menu gets.
-    private static MenuItem[] PrefabEntries(Scene screen) =>
-        screen.Menu!.Items.OfType<MenuItem>().Where(item => !Equals(item.Header, "-") && !Equals(item.Header, MenuArea.Title)).ToArray();
-
-    // No menu of the tree and no menu of a parent, as the menu of the area, is open.
-    private static void AssertNoMenuOpen(Scene screen)
-    {
-        Assert.Null(screen.Menu);
-        Assert.DoesNotContain(screen.Window.GetVisualDescendants().OfType<Control>(), control => control.ContextMenu?.IsOpen == true);
-    }
-
     [AvaloniaFact]
-    public void RightClick_AGroupEntry_OpensNoMenu()
-    {
-        var screen = Show();
-        var group = screen.CompositionNode.Children[0];
-        Assert.Null(group.Item);
-
-        screen.Window.RightClick(screen.Window.CenterOf(screen.EntryOf(group)));
-
-        AssertNoMenuOpen(screen);
-    }
-
-    [AvaloniaFact]
-    public void RightClick_TheEmptyTree_OpensNoMenu()
+    public void RightClick_UnderTheEntries_OpensTheMenuOfTheProject()
     {
         var screen = Show();
         var last = screen.EntryOf(screen.LayerNode(2));
@@ -314,39 +291,72 @@ public class TreeMenusTests : IDisposable
 
         screen.Window.RightClick(under);
 
-        AssertNoMenuOpen(screen);
+        Assert.True(screen.Menu?.IsOpen);
+        Assert.Equal("Project", MenuTitle(screen));
     }
 
-    // The same key on a layer opens its menu, so the key runs on the group.
+    // The entries that ContextMenuPrefab builds: no line, and not the Area entry that every menu gets.
+    private static MenuItem[] PrefabEntries(Scene screen) =>
+        screen.Menu!.Items.OfType<MenuItem>().Where(item => !Equals(item.Header, "-") && !Equals(item.Header, MenuArea.Title)).ToArray();
+
+    // Every entry is greyed. A click on a greyed entry changes no item of the project.
+    private static void AssertGreysEveryEntry(Scene screen)
+    {
+        Assert.True(screen.Menu?.IsOpen);
+        var greyed = PrefabEntries(screen);
+        Assert.NotEmpty(greyed);
+        Assert.All(greyed, item => Assert.False(item.IsEffectivelyEnabled));
+
+        var compositions = screen.ViewModel.Project.CompositionManager.ManagerData.Items.ToArray();
+        var layers = screen.Composition.LayerManager.ManagerData.Items.ToArray();
+        greyed.Single(item => Equals(item.Header, "Duplicate")).RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));
+        Dispatcher.UIThread.RunJobs();
+        Settle(screen.Window);
+
+        Assert.Equal(compositions, screen.ViewModel.Project.CompositionManager.ManagerData.Items);
+        Assert.Equal(layers, screen.Composition.LayerManager.ManagerData.Items);
+    }
+
     [AvaloniaFact]
-    public void W_OnAGroupEntry_OpensNoMenu()
+    public void Open_TheMenuOfAGroup_GreysEveryEntry()
     {
         var screen = Show();
         var group = screen.CompositionNode.Children[0];
         Assert.Null(group.Item);
-        PointOnTree(screen);
-        screen.Tree.CursorNode = group;
-        Settle(screen.Window);
 
-        screen.Window.Press(PhysicalKey.W);
-        Settle(screen.Window);
+        screen.Window.RightClick(screen.Window.CenterOf(screen.EntryOf(group)));
 
-        Assert.Same(group, screen.Tree.TargetNode);
-        AssertNoMenuOpen(screen);
-
-        screen.Tree.CursorNode = screen.LayerNode(0);
-        Settle(screen.Window);
-        screen.Window.Press(PhysicalKey.W);
-        Settle(screen.Window);
-
-        Assert.True(screen.Menu?.IsOpen);
+        Assert.Equal(group.Header, MenuTitle(screen));
+        AssertGreysEveryEntry(screen);
     }
 
     [AvaloniaFact]
-    public void Open_TheMenuOfALayer_HasNoAddEntry()
+    public void Open_TheSpaceMenu_GreysEveryEntry()
+    {
+        var screen = Show();
+        var last = screen.EntryOf(screen.LayerNode(2));
+        var under = last.TranslatePoint(new Point(last.Bounds.Width / 2, last.Bounds.Height * 3), screen.Window)!.Value;
+
+        screen.Window.RightClick(under);
+
+        Assert.Equal("Project", MenuTitle(screen));
+        AssertGreysEveryEntry(screen);
+    }
+
+    [AvaloniaFact]
+    public void Open_TheMenuOfALayerAndTheSpaceMenu_HaveNoAddEntry()
     {
         var screen = Show();
         screen.Window.Press(PhysicalKey.W);
+        Assert.DoesNotContain(PrefabEntries(screen), item => Equals(item.Header, "Add"));
+        screen.Menu!.Close();
+        Settle(screen.Window);
+        var last = screen.EntryOf(screen.LayerNode(2));
+        var under = last.TranslatePoint(new Point(last.Bounds.Width / 2, last.Bounds.Height * 3), screen.Window)!.Value;
+
+        screen.Window.RightClick(under);
+
+        Assert.Equal("Project", MenuTitle(screen));
         Assert.DoesNotContain(PrefabEntries(screen), item => Equals(item.Header, "Add"));
     }
 
