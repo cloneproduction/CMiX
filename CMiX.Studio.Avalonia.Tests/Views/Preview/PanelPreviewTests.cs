@@ -38,7 +38,7 @@ public class PanelPreviewTests : IDisposable
     [AvaloniaFact]
     public void Show_ASenderWithFormat28_ShowsTheMessageOfNoGpuPreview()
     {
-        using var receiver = new PreviewReceiver(new Log(time), time, senderName);
+        using var receiver = new PreviewReceiver(new Log(time), time, new PreviewImage(), senderName);
         using var map = SpoutTestMap.Create(senderName, FormatUnorm);
         var panel = new PanelPreview { DataContext = receiver };
         var window = windows.Add(new Window { Content = panel, Width = 400, Height = 300 });
@@ -54,7 +54,7 @@ public class PanelPreviewTests : IDisposable
     [AvaloniaFact]
     public void Remove_APanelInAWindow_DetachesItFromTheReceiver()
     {
-        using var receiver = new PreviewReceiver(new Log(time), time, senderName);
+        using var receiver = new PreviewReceiver(new Log(time), time, new PreviewImage(), senderName);
         var panel = new PanelPreview { DataContext = receiver };
         var window = windows.Add(new Window { Content = panel, Width = 400, Height = 300 });
         window.Show();
@@ -70,8 +70,8 @@ public class PanelPreviewTests : IDisposable
     [AvaloniaFact]
     public void DataContext_ANewReceiver_MovesThePanelToIt()
     {
-        using var first = new PreviewReceiver(new Log(time), time, senderName);
-        using var second = new PreviewReceiver(new Log(time), time, senderName);
+        using var first = new PreviewReceiver(new Log(time), time, new PreviewImage(), senderName);
+        using var second = new PreviewReceiver(new Log(time), time, new PreviewImage(), senderName);
         var panel = new PanelPreview { DataContext = first };
         var window = windows.Add(new Window { Content = panel, Width = 400, Height = 300 });
         window.Show();

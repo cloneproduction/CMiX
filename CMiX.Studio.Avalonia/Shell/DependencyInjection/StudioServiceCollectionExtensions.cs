@@ -50,8 +50,10 @@ public static class StudioServiceCollectionExtensions
         services.AddSingleton<StudioStartup>();
         services.AddSingleton<IUnsavedChangesPrompt, UnsavedChangesPrompt>();
         services.AddSingleton<Log>();
+        services.AddSingleton<IPreviewImage, PreviewImage>();
         services.AddSingleton(provider => new PreviewReceiver(provider.GetRequiredService<Log>(),
                                                               provider.GetRequiredService<TimeProvider>(),
+                                                              provider.GetRequiredService<IPreviewImage>(),
                                                               PreviewReceiver.DefaultSenderName));
         services.AddSingleton<LutErrorWatcher>();
         services.AddSingleton<ExpressionErrorWatcher>();

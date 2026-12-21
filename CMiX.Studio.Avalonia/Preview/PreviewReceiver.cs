@@ -4,7 +4,6 @@
 using System;
 using System.Linq;
 using System.Threading.Tasks;
-using Avalonia.Platform;
 using Avalonia.Rendering.Composition;
 using CMiX.Studio.Avalonia.Shell.Logs;
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -22,30 +21,26 @@ public sealed class PreviewReceiver : ObservableObject, IDisposable
 
     private readonly Log log;
     private readonly TimeProvider time;
+    private readonly IPreviewImage image;
     private readonly string senderName;
 
     private PreviewProblem problem;
-    private int imageWidth;
-    private int imageHeight;
-    private CompositionDrawingSurface? surface;
 
     private int attachedCount;
     private int generation;
     private bool ticking;
     private bool failing;
     private long? lastRun;
-    private Compositor? compositor;
-    private ICompositionGpuInterop? interop;
-    private bool interopRead;
+    // Null until the receiver reads the interop.
+    private bool? interopSupported;
     private SpoutTextureCopy? copy;
     private bool copyFailed;
-    private ICompositionImportedGpuImage? image;
-    private nint imageHandle;
 
-    public PreviewReceiver(Log log, TimeProvider time, string senderName)
+    public PreviewReceiver(Log log, TimeProvider time, IPreviewImage image, string senderName)
     {
         this.log = log;
         this.time = time;
+        this.image = image;
         this.senderName = senderName;
     }
 
@@ -59,31 +54,19 @@ public sealed class PreviewReceiver : ObservableObject, IDisposable
         }
     }
 
-    public int ImageWidth
-    {
-        get => imageWidth;
-        private set => SetProperty(ref imageWidth, value);
-    }
+    public int ImageWidth => image.Width;
 
-    public int ImageHeight
-    {
-        get => imageHeight;
-        private set => SetProperty(ref imageHeight, value);
-    }
+    public int ImageHeight => image.Height;
 
     // The one surface that every preview panel shows with its own surface visual.
-    public CompositionDrawingSurface? Surface
-    {
-        get => surface;
-        private set => SetProperty(ref surface, value);
-    }
+    public CompositionDrawingSurface? Surface => image.Surface;
 
     internal int AttachedCount => attachedCount;
 
     public void Attach(Compositor compositorOfPanel)
     {
         attachedCount++;
-        compositor ??= compositorOfPanel;
+        image.Attach(compositorOfPanel);
     }
 
     public void Detach()
@@ -137,33 +120,32 @@ public sealed class PreviewReceiver : ObservableObject, IDisposable
         var info = SpoutSenderInfo.Read(senderName);
         if (info == null)
         {
-            FreeImage();
+            image.FreeImage();
             Problem = PreviewProblem.NoSender;
             return;
         }
 
         if (info.Format != FormatUnorm && info.Format != FormatUnormSrgb)
         {
-            FreeImage();
+            image.FreeImage();
             Problem = PreviewProblem.WrongFormat;
             return;
         }
 
-        if (compositor == null)
+        if (!image.HasCompositor)
             return;
 
         var started = generation;
-        if (!interopRead)
+        if (interopSupported == null)
         {
-            var found = await compositor.TryGetCompositionGpuInterop();
+            var supported = await image.ReadInterop();
             if (started != generation)
                 return;
 
-            interop = found;
-            interopRead = true;
+            interopSupported = supported;
         }
 
-        if (interop == null || !interop.SupportedImageHandleTypes.Contains(KnownPlatformGraphicsExternalImageHandleTypes.D3D11TextureGlobalSharedHandle))
+        if (interopSupported == false)
         {
             Problem = PreviewProblem.NoGpuPreview;
             return;
@@ -181,14 +163,14 @@ public sealed class PreviewReceiver : ObservableObject, IDisposable
             return;
         }
 
-        if (interop.DeviceLuid == null || !interop.DeviceLuid.SequenceEqual(copy.AdapterLuid()))
+        if (image.DeviceLuid == null || !image.DeviceLuid.SequenceEqual(copy.AdapterLuid()))
         {
             Problem = PreviewProblem.OtherGpu;
             return;
         }
 
         var result = copy.Copy(info);
-        if (result == SpoutCopyResult.DeviceLost || interop.IsLost)
+        if (result == SpoutCopyResult.DeviceLost || image.IsLost)
         {
             FreeGpu();
             log.Warning("Preview: the GPU device is lost. The preview starts again.");
@@ -200,19 +182,18 @@ public sealed class PreviewReceiver : ObservableObject, IDisposable
 
         if (result == SpoutCopyResult.OpenFailed)
         {
-            FreeImage();
+            image.FreeImage();
             Problem = PreviewProblem.NoSender;
             return;
         }
 
-        if (image == null || imageHandle != copy.PreviewHandle || ImageWidth != (int)copy.PreviewWidth || ImageHeight != (int)copy.PreviewHeight)
+        if (image.Handle == 0 || image.Handle != copy.PreviewHandle || image.Width != (int)copy.PreviewWidth || image.Height != (int)copy.PreviewHeight)
         {
             if (!await Import(copy, started))
                 return;
         }
 
-        Surface ??= compositor.CreateDrawingSurface();
-        await Surface.UpdateWithKeyedMutexAsync(image!, 0, 0);
+        await image.Update();
         if (started != generation)
             return;
 
@@ -222,7 +203,7 @@ public sealed class PreviewReceiver : ObservableObject, IDisposable
     // With an image, the receiver copies at each frame of the Studio. Without one, it reads the sender once per ReadInterval.
     private bool IsDue(long now)
     {
-        if (lastRun == null || image != null)
+        if (lastRun == null || image.Handle != 0)
             return true;
 
         return time.GetElapsedTime(lastRun.Value, now) >= ReadInterval;
@@ -231,39 +212,22 @@ public sealed class PreviewReceiver : ObservableObject, IDisposable
     // Gives false when the import fails or when the last panel detaches during the import.
     private async Task<bool> Import(SpoutTextureCopy source, int started)
     {
-        FreeImage();
-        var properties = new PlatformGraphicsExternalImageProperties
-        {
-            Width = (int)source.PreviewWidth,
-            Height = (int)source.PreviewHeight,
-            Format = PlatformGraphicsExternalImageFormat.R8G8B8A8UNorm,
-            TopLeftOrigin = true,
-        };
-        var handle = new PlatformHandle(source.PreviewHandle, KnownPlatformGraphicsExternalImageHandleTypes.D3D11TextureGlobalSharedHandle);
-        var imported = interop!.ImportImage(handle, properties);
-        image = imported;
-        imageHandle = source.PreviewHandle;
         try
         {
-            await imported.ImportCompleted;
+            await image.Import(source.PreviewHandle, source.PreviewWidth, source.PreviewHeight);
         }
         catch (Exception e)
         {
             if (started != generation)
                 return false;
 
-            FreeImage();
+            image.FreeImage();
             log.Warning($"Preview: the import of the image failed: {e.Message}");
             Problem = PreviewProblem.NoGpuPreview;
             return false;
         }
 
-        if (started != generation)
-            return false;
-
-        ImageWidth = (int)source.PreviewWidth;
-        ImageHeight = (int)source.PreviewHeight;
-        return true;
+        return started == generation;
     }
 
     private void WriteProblem(PreviewProblem value)
@@ -288,26 +252,14 @@ public sealed class PreviewReceiver : ObservableObject, IDisposable
         }
     }
 
-    private void FreeImage()
-    {
-        if (image != null)
-            _ = image.DisposeAsync();
-
-        image = null;
-        imageHandle = 0;
-        ImageWidth = 0;
-        ImageHeight = 0;
-    }
-
-    // Frees the copy, the image and the cached interop. The next tick gets them again.
+    // Frees the copy, the image and the result of the interop read. The next tick gets them again.
     private void FreeGpu()
     {
-        FreeImage();
+        image.FreeImage();
         copy?.Dispose();
         copy = null;
         copyFailed = false;
-        interop = null;
-        interopRead = false;
+        interopSupported = null;
     }
 
     // Frees all and sets the state back, with no Log line. The next attach starts again.
@@ -315,9 +267,7 @@ public sealed class PreviewReceiver : ObservableObject, IDisposable
     {
         generation++;
         FreeGpu();
-        Surface?.Dispose();
-        Surface = null;
-        compositor = null;
+        image.Free();
         lastRun = null;
         SetProperty(ref problem, PreviewProblem.None, nameof(Problem));
     }

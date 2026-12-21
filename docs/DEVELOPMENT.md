@@ -1440,7 +1440,7 @@ The user picks Preview in the list of a side panel. The panel shows the image th
 1. The engine sends the final image with the vvvv `SpoutSender`. The name of the sender is `CMiX Preview`.
 2. `SpoutSenderInfo` reads the 280 bytes of the sender info from Spout shared memory: handle, width, height and format.
 3. `SpoutTextureCopy` opens the texture of the sender and copies it into its own texture with a keyed mutex. Avalonia refuses a texture with no keyed mutex.
-4. `PreviewReceiver` imports the copy and updates one surface. It is a singleton, exposed as `Main.Preview`.
+4. `PreviewReceiver` reads the sender at each tick and sets the problem. `PreviewImage` imports the copy into Avalonia and updates one surface. Both are singletons. The receiver is exposed as `Main.Preview`.
 5. Each `PanelPreview` shows the surface with its own visual. Two panels on Preview show the same image.
 
 The code is in `CMiX.Studio.Avalonia/Preview` and `CMiX.Studio.Avalonia/Views/Preview`.
