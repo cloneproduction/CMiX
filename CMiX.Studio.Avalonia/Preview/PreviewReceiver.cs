@@ -200,6 +200,15 @@ public sealed class PreviewReceiver : ObservableObject, IDisposable
             return;
         }
 
+        if (result == SpoutCopyResult.CopyFailed)
+        {
+            image.FreeImage();
+            if (Problem != PreviewProblem.Failed)
+                log.Warning($"Preview: the Studio cannot copy the engine image ({info.Width} x {info.Height}).");
+            Problem = PreviewProblem.Failed;
+            return;
+        }
+
         if (image.Handle == 0 || image.Handle != copy.PreviewHandle || image.Width != (int)copy.PreviewWidth || image.Height != (int)copy.PreviewHeight)
         {
             if (!await Import(copy, started))
