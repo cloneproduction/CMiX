@@ -344,6 +344,22 @@ public class TreeMenusTests : IDisposable
     }
 
     [AvaloniaFact]
+    public void Open_TheSpaceMenuAndTheMenuOfAGroup_HoldTheAreaEntry()
+    {
+        var screen = Show();
+        var last = screen.EntryOf(screen.LayerNode(2));
+        var under = last.TranslatePoint(new Point(last.Bounds.Width / 2, last.Bounds.Height * 3), screen.Window)!.Value;
+
+        screen.Window.RightClick(under);
+        Assert.True(screen.Menu!.Items.OfType<MenuItem>().Single(item => Equals(item.Header, MenuArea.Title)).IsEffectivelyEnabled);
+        screen.Menu.Close();
+        Settle(screen.Window);
+
+        screen.Window.RightClick(screen.Window.CenterOf(screen.EntryOf(screen.CompositionNode.Children[0])));
+        Assert.True(screen.Menu!.Items.OfType<MenuItem>().Single(item => Equals(item.Header, MenuArea.Title)).IsEffectivelyEnabled);
+    }
+
+    [AvaloniaFact]
     public void Open_TheMenuOfALayerAndTheSpaceMenu_HaveNoAddEntry()
     {
         var screen = Show();
