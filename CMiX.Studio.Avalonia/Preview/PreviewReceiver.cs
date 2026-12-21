@@ -29,7 +29,6 @@ public sealed class PreviewReceiver : ObservableObject, IDisposable
     private int attachedCount;
     private int generation;
     private bool ticking;
-    private bool failing;
     private long? lastRun;
     // Null until the receiver reads the interop.
     private bool? interopSupported;
@@ -79,23 +78,27 @@ public sealed class PreviewReceiver : ObservableObject, IDisposable
             Reset();
     }
 
-    // The panels call this on each animation frame. A failure writes one Log line until a tick succeeds again.
+    // The panels call this on each animation frame. A failure frees the GPU objects and gives Failed, with one Log line.
     public async Task Tick()
     {
         if (ticking)
             return;
 
         ticking = true;
+        var started = generation;
         try
         {
             await TickOnce();
-            failing = false;
         }
         catch (Exception e)
         {
-            if (!failing)
-                log.Warning($"Preview: the copy fails: {e.Message}");
-            failing = true;
+            if (started != generation)
+                return;
+
+            FreeGpu();
+            if (Problem != PreviewProblem.Failed)
+                log.Warning($"Preview: the preview fails: {e.Message}");
+            Problem = PreviewProblem.Failed;
         }
         finally
         {

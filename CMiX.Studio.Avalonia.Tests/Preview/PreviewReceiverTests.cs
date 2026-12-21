@@ -237,10 +237,38 @@ public class PreviewReceiverTests : IDisposable
         using var receiver = new PreviewReceiver(log, new TimeFailing { Fails = true }, new PreviewImage(), senderName);
 
         await receiver.Tick();
+        AdvanceTwoSeconds();
         await receiver.Tick();
 
         Assert.Single(log.All);
+        Assert.Equal(PreviewProblem.Failed, receiver.Problem);
     }
+
+    [GpuFact]
+    public Task Tick_FailsAfterTheLastDetach_WritesNoLogLine() => OnUiThread(async () =>
+    {
+        using var sender = SpoutTestSender.Create(64, 64, Unorm, Red)!;
+        using var map = SpoutTestMap.Create(senderName, (uint)sender.Handle, 64, 64, Unorm);
+        var log = new Log(time);
+        var image = new FakePreviewImage { DeviceLuid = DefaultAdapterLuid() };
+        using var receiver = new PreviewReceiver(log, time, image, senderName);
+        image.OnUpdate = () =>
+        {
+            receiver.Detach();
+            throw new InvalidOperationException("test");
+        };
+        // The window closes on the UI thread: the Dispose of the class runs on another thread for a GpuFact.
+        var window = new Window();
+        window.Show();
+        receiver.Attach(ElementComposition.GetElementVisual(window)!.Compositor);
+
+        await receiver.Tick();
+        TestWindows.Close(window);
+
+        Assert.Equal(1, image.UpdateCount);
+        Assert.Empty(log.All);
+        Assert.Equal(PreviewProblem.None, receiver.Problem);
+    });
 
     [AvaloniaFact]
     public async Task Tick_FailsAgainAfterAGoodTick_WritesASecondLine()
@@ -255,7 +283,7 @@ public class PreviewReceiverTests : IDisposable
         failingTime.Fails = true;
         await receiver.Tick();
 
-        Assert.Equal(2, log.All.Count(entry => entry.Text.Contains("the copy fails")));
+        Assert.Equal(2, log.All.Count(entry => entry.Text.Contains("the preview fails")));
     }
 
     private sealed class TimeFailing : TimeProvider

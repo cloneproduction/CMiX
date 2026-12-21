@@ -1467,6 +1467,7 @@ In `CMiX_ENGINE.vl`, the final texture goes to `ChangeFormat` with `R8G8B8A8_UNo
 | `WrongFormat` | The engine sends a format that the preview cannot show. Send R8G8B8A8. | The format of the sender is not 28 or 29. |
 | `OtherGpu` | The engine runs on another GPU. | The adapter of the sender is not the adapter of the Studio. |
 | `NoGpuPreview` | No GPU preview in this rendering mode. | Avalonia has no GPU interop, or the import of the image fails. |
+| `Failed` | The preview stopped on an error. See the Log. | A tick throws. The Log line has the message of the error. |
 
 ### The tests
 

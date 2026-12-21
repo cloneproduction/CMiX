@@ -24,6 +24,8 @@ public sealed class PreviewProblemToTextConverter : IValueConverter
                 return "The engine runs on another GPU.";
             case PreviewProblem.NoGpuPreview:
                 return "No GPU preview in this rendering mode.";
+            case PreviewProblem.Failed:
+                return "The preview stopped on an error. See the Log.";
             default:
                 return null;
         }

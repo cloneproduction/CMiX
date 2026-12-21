@@ -10,4 +10,5 @@ public enum PreviewProblem
     WrongFormat,
     OtherGpu,
     NoGpuPreview,
+    Failed,
 }
