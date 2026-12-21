@@ -30,12 +30,13 @@ public class FolderWordsTests
         ("Prompts", "only the Studio asks the user something"),
         ("Dialogs", "the dialogs are only in the Studio"),
         ("Keyboard", "the keys of the panels are only in the Studio"),
+        ("Preview", "the engine preview is only in the Studio"),
     ];
 
     // Folders of CMiX.UI that name a kind of class and not a subject.
     private static readonly string[] KindsOfClass = ["Controls", "Converters", "Panels"];
 
-    private static readonly string[] FirstLevelOfStudio = ["Shell", "Prefabs", "Presets", "Tempo", "Tree", "Views"];
+    private static readonly string[] FirstLevelOfStudio = ["Shell", "Prefabs", "Presets", "Tempo", "Tree", "Views", "Preview"];
 
     private static readonly string[] FirstLevelOfViews = ["Shell", "Assets", "Colors", "Compositing", "Curves", "Entities",
         "Materials", "Modulation", "Prefabs", "Presets", "Rendering", "Tempo", "Text", "Texturing", "Transformation", "Tree"];
