@@ -13,6 +13,15 @@ Run `dotnet test CMiX.Hap/CMiX.Hap.slnx` from the root of CMiX. `CMiX.Hap.slnx` 
 - The namespace of the node is the vvvv category. It differs from the folder on purpose.
 - The shader is in `CMiX.Hap.Nodes/shaders`. `ShaderFolderRegistration` registers this folder.
 
+## Play from an anchor
+
+- The output `anchor` tells where the player plays: a frame at a time, the direction, the speed and the play mode.
+  The transport pins always set it.
+- Connect an anchor to the input `playFrom`, and the player shows the frames and plays the sound from that anchor.
+  The player computes each frame from the anchor and the `time` pin, so two players that get one anchor and one time
+  show one frame.
+- The player ignores an anchor of another clip. The clip key is the file name and the length of the clip.
+
 ## Threads
 
 | Thread | Types that run on it | What it does |
