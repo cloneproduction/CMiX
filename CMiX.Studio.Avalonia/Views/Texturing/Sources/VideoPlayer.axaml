@@ -16,7 +16,7 @@
 
         <ViewsAssets:ComboBoxAssetPath
             DataContext="{Binding AssetSelector}"
-            ItemsSource="{Binding AssetRepository.Videos}"
+            ItemsSource="{Binding AssetRepository.Media}"
             SelectedItem="{Binding Asset}"
             Accepts="FilesAndFolders" />
 
@@ -26,17 +26,29 @@
             Maximum="1"
             Minimum="0" />
 
-        <Modulation:DragValueModulatable
-            Caption="{Binding Label}"
-            DataContext="{Binding Speed}"
-            Minimum="0" />
-
         <ui:ComboBoxCaptioned
             Caption="{Binding PlayMode.Label}"
             DisabledItems="{Binding PlayModesNotTaken}"
             ItemsSource="{Views:EnumValues {x:Type Playback:PlayMode}}"
             ResetCommand="{Binding PlayMode.ResetCommand}"
             SelectedItem="{Binding PlayMode.Value}" />
+
+        <Modulation:DragValueModulatable
+            Caption="{Binding Label}"
+            DataContext="{Binding Speed}"
+            IsEnabled="{Binding $parent[Views:VideoPlayer].DataContext.TakesSpeed}"
+            ToolTip.ShowOnDisabled="True"
+            ToolTip.Tip="Not for an image sequence"
+            Minimum="0" />
+
+        <Modulation:DragValueModulatable
+            Caption="{Binding Label}"
+            DataContext="{Binding Volume}"
+            IsEnabled="{Binding $parent[Views:VideoPlayer].DataContext.TakesVolume}"
+            ToolTip.ShowOnDisabled="True"
+            ToolTip.Tip="Not for an image sequence"
+            Maximum="1"
+            Minimum="0" />
 
         <ui:ComboBoxCaptioned
             Caption="{Binding Direction.Label}"
@@ -47,11 +59,15 @@
             ResetCommand="{Binding Direction.ResetCommand}"
             SelectedItem="{Binding Direction.Value}" />
 
-        <Modulation:DragValueModulatable
+        <ui:DragValue
             Caption="{Binding Label}"
-            DataContext="{Binding Volume}"
-            Maximum="1"
-            Minimum="0" />
+            DataContext="{Binding FPS}"
+            IsEnabled="{Binding $parent[Views:VideoPlayer].DataContext.TakesFPS}"
+            ToolTip.ShowOnDisabled="True"
+            ToolTip.Tip="Image sequences only"
+            Minimum="0"
+            ResetCommand="{Binding ResetCommand}"
+            Value="{Binding Value}" />
 
     </ui:StackPanelSections>
 

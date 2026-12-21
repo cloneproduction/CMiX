@@ -218,6 +218,129 @@ public class VideoPlayerModulationViewTests : IDisposable
         Assert.Equal(new object[] { CMiX.Hap.Playback.PlayMode.PingPong, CMiX.Hap.Playback.PlayMode.PlayOnceAndEject }, playMode.DisabledItems!.Cast<object>());
     }
 
+    private static string HapFixture => Path.Combine(AppContext.BaseDirectory, "Assets", "Fixtures", "hap-noaudio.mov");
+
+    // The control that shows the caption: a DragValue or a ComboBoxCaptioned.
+    private static Control Captioned(CMiX.Studio.Avalonia.Views.VideoPlayer view, string caption)
+    {
+        var combo = view.GetVisualDescendants().OfType<ComboBoxCaptioned>().SingleOrDefault(c => c.Caption == caption);
+        if (combo is not null)
+            return combo;
+
+        return view.GetVisualDescendants().OfType<DragValue>().Single(d => d.Caption == caption);
+    }
+
+    // The control of the view that carries the caption: a DragValueModulatable holds its DragValue.
+    private static Control Row(CMiX.Studio.Avalonia.Views.VideoPlayer view, string caption)
+    {
+        var captioned = Captioned(view, caption);
+        var modulatable = captioned.FindAncestorOfType<DragValueModulatable>();
+        if (modulatable is not null)
+            return modulatable;
+
+        return captioned;
+    }
+
+    private static void AssertEnabled(CMiX.Studio.Avalonia.Views.VideoPlayer view, string caption, bool enabled)
+    {
+        Assert.Equal(enabled, Row(view, caption).IsEnabled);
+        Assert.Equal(enabled, Captioned(view, caption).IsEffectivelyEnabled);
+    }
+
+    [AvaloniaFact]
+    public void Show_AHapClip_GreysOutOnlyFPS()
+    {
+        var (player, view) = Show();
+
+        player.AssetSelector.SetAssetFromPath(HapFixture);
+        Dispatcher.UIThread.RunJobs();
+
+        AssertEnabled(view, "Speed", true);
+        AssertEnabled(view, "Volume", true);
+        AssertEnabled(view, "Direction", true);
+        AssertEnabled(view, "FPS", false);
+    }
+
+    [AvaloniaFact]
+    public void Show_AVideoThatIsNotHap_GreysOutDirectionAndFPS()
+    {
+        var (player, view) = Show();
+        using var folder = CMiX.Core.Tests.Support.TempFolder.Create("video-player-view");
+        var path = Path.Combine(folder.Path, "clip.mp4");
+        File.WriteAllText(path, "not a mov");
+
+        player.AssetSelector.SetAssetFromPath(path);
+        Dispatcher.UIThread.RunJobs();
+
+        AssertEnabled(view, "Speed", true);
+        AssertEnabled(view, "Volume", true);
+        AssertEnabled(view, "Direction", false);
+        AssertEnabled(view, "FPS", false);
+    }
+
+    [AvaloniaFact]
+    public void Show_AFolder_GreysOutSpeedVolumeAndDirection()
+    {
+        var (player, view) = Show();
+        using var folder = CMiX.Core.Tests.Support.TempFolder.Create("video-player-view");
+
+        player.AssetSelector.SetAssetFromPath(folder.Path);
+        Dispatcher.UIThread.RunJobs();
+
+        AssertEnabled(view, "Speed", false);
+        AssertEnabled(view, "Volume", false);
+        AssertEnabled(view, "Direction", false);
+        AssertEnabled(view, "FPS", true);
+    }
+
+    [AvaloniaFact]
+    public void Show_SpeedVolumeAndFPS_SayWhyTheyCanBeGrey()
+    {
+        var (_, view) = Show();
+
+        Assert.Equal("Not for an image sequence", ToolTip.GetTip(Row(view, "Speed")));
+        Assert.Equal("Not for an image sequence", ToolTip.GetTip(Row(view, "Volume")));
+        Assert.Equal("Image sequences only", ToolTip.GetTip(Row(view, "FPS")));
+        Assert.True(ToolTip.GetShowOnDisabled(Row(view, "Speed")));
+        Assert.True(ToolTip.GetShowOnDisabled(Row(view, "Volume")));
+        Assert.True(ToolTip.GetShowOnDisabled(Row(view, "FPS")));
+    }
+
+    [AvaloniaFact]
+    public void Show_TheControls_AreOrderedByHowManyKindsUseThem()
+    {
+        var (_, view) = Show();
+        double Top(string caption) => Row(view, caption).TranslatePoint(new Point(0, 0), view)!.Value.Y;
+        var path = view.GetVisualDescendants().OfType<CMiX.Studio.Avalonia.Views.Assets.ComboBoxAssetPath>().Single();
+
+        Assert.True(DoSeekButton(view).TranslatePoint(new Point(0, 0), view)!.Value.Y < path.TranslatePoint(new Point(0, 0), view)!.Value.Y);
+        Assert.True(path.TranslatePoint(new Point(0, 0), view)!.Value.Y < Top("Seek Position"));
+        Assert.True(Top("Seek Position") < Top("Play Mode"));
+        Assert.True(Top("Play Mode") < Top("Speed"));
+        Assert.True(Top("Speed") < Top("Volume"));
+        Assert.True(Top("Volume") < Top("Direction"));
+        Assert.True(Top("Direction") < Top("FPS"));
+    }
+
+    [AvaloniaFact]
+    public void Show_TheAssetPath_ListsTheVideosAndTheFolders()
+    {
+        var (player, view) = Show();
+        using var folder = CMiX.Core.Tests.Support.TempFolder.Create("video-player-view");
+        var video = Path.Combine(folder.Path, "clip.mp4");
+        File.WriteAllText(video, "not a mov");
+        var sequence = Directory.CreateDirectory(Path.Combine(folder.Path, "frames")).FullName;
+
+        player.AssetSelector.SetAssetFromPath(video);
+        player.AssetSelector.SetAssetFromPath(sequence);
+        Dispatcher.UIThread.RunJobs();
+
+        var items = view.GetVisualDescendants().OfType<CMiX.Studio.Avalonia.Views.Assets.ComboBoxAssetPath>().Single()
+            .ItemsSource!.Cast<CMiX.Core.Assets.IAsset>().ToList();
+        Assert.Contains(items, a => a is CMiX.Core.Assets.FileAsset);
+        Assert.Contains(items, a => a is CMiX.Core.Assets.FolderAsset);
+    }
+
     [AvaloniaFact]
     public void Show_WithoutAFile_KeepsEveryHapOptionEnabled()
     {

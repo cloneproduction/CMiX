@@ -35,6 +35,7 @@
     <Compile Include="..\CMiX.Core.Tests\Support\GarbageCollection.cs" Link="Support\GarbageCollection.cs" />
     <Compile Include="..\CMiX.Core.Tests\Support\InMemorySyncStore.cs" Link="Support\InMemorySyncStore.cs" />
     <Compile Include="..\CMiX.Core.Tests\Support\RecordingMessageSender.cs" Link="Support\RecordingMessageSender.cs" />
+    <None Include="..\CMiX.Hap\CMiX.Hap.Tests\Fixtures\hap-noaudio.mov" Link="Assets\Fixtures\hap-noaudio.mov" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
 </Project>
