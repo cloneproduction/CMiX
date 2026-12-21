@@ -208,20 +208,95 @@ public class ListGroupedSearchTests
         Assert.All(list.EntryVisuals, entry => Assert.Equal(height, entry.Bounds.Height));
     }
 
-    [AvaloniaFact]
-    public void Show_AHeaderWithAnIconKey_ShowsOneIconInTheColorOfItsTextAndTheEntriesShowOnlyText()
+    private static ListGroupedSearch ShowFlat(params PickerGroup[] groups)
     {
-        var (_, list, _) = Show();
+        var list = new ListGroupedSearch { Groups = groups, Collapsible = false, KindIconKey = _ => "Add", Width = 240 };
+        TestWindow.Show(list, 400, 600);
+        list.UpdateLayout();
+        return list;
+    }
 
-        var header = (Panel)list.EntryVisuals[0].Content!;
-        var icon = header.Children.OfType<AppIcon>().Single();
-        var text = header.Children.OfType<TextBlock>().Single();
+    private static ContentControl EntryWithText(ListGroupedSearch list, string text) =>
+        list.EntryVisuals.Single(entry => ((Panel)entry.Content!).Children.OfType<TextBlock>().Any(block => block.Text == text));
 
-        Assert.Equal(1, header.Children.IndexOf(icon));
+    // The left of the box of a part, from the left of the content of its entry.
+    private static double StartOf(Control part, ContentControl entry)
+    {
+        var panel = (Panel)entry.Content!;
+        return part.TranslatePoint(default, panel)!.Value.X + panel.Margin.Left;
+    }
+
+    private static TextBlock TextOf(ContentControl entry, string text) =>
+        ((Panel)entry.Content!).Children.OfType<TextBlock>().Single(block => block.Text == text);
+
+    private static double TextStartOf(ListGroupedSearch list, string text)
+    {
+        var entry = EntryWithText(list, text);
+        return StartOf(TextOf(entry, text), entry);
+    }
+
+    private static double EntryTextStart => Tokens.Get<double>("IconSize") + Tokens.Get<double>("SpacingIcon");
+
+    [AvaloniaFact]
+    public void Show_KindIcons_PutsTheIconOnTheEntryAndNotOnTheHeader()
+    {
+        var list = ShowFlat(Group("Content", ["Entity", "Camera"], "content"));
+
+        var header = EntryWithText(list, "Content");
+        var entry = EntryWithText(list, "Entity");
+        var icon = ((Panel)entry.Content!).Children.OfType<AppIcon>().Single();
+        var text = TextOf(entry, "Entity");
+
+        Assert.Empty(((Panel)header.Content!).Children.OfType<AppIcon>());
+        Assert.Equal(Tokens.Color("TextQuietBrush"), ((ISolidColorBrush)TextOf(header, "Content").Foreground!).Color);
+        Assert.Equal(0, TextStartOf(list, "Content"), 0.01);
+        Assert.Equal(0, StartOf(icon, entry), 0.01);
+        Assert.Equal(EntryTextStart, TextStartOf(list, "Entity"), 0.01);
         Assert.Null(icon.CategoryBrush);
-        Assert.Equal(Tokens.Color("TextQuietBrush"), ((ISolidColorBrush)text.Foreground!).Color);
         Assert.Equal(((ISolidColorBrush)text.Foreground!).Color, ((ISolidColorBrush)icon.Foreground!).Color);
-        Assert.Single(((Panel)list.EntryVisuals[1].Content!).Children);
+    }
+
+    [AvaloniaFact]
+    public void Show_ASubHeader_StartsItsTextSpacingMDIn()
+    {
+        var list = ShowFlat(new PickerGroup("Filter", [], "filter"), Group("Color", ["Dither", "HSCB"], "filter") with { IsSub = true });
+
+        Assert.Equal(Tokens.Get<double>("SpacingMD"), TextStartOf(list, "Color"), 0.01);
+        Assert.Equal(0, TextStartOf(list, "Filter"), 0.01);
+    }
+
+    [AvaloniaFact]
+    public void Show_AnEntryUnderASubHeader_StartsItsTextWhereAnEntryUnderATopHeaderStarts()
+    {
+        var list = ShowFlat(
+            Group("Content", ["Entity"], "content"),
+            new PickerGroup("Filter", [], "filter"),
+            Group("Color", ["Dither"], "filter") with { IsSub = true });
+
+        Assert.Equal(EntryTextStart, TextStartOf(list, "Entity"), 0.01);
+        Assert.Equal(TextStartOf(list, "Entity"), TextStartOf(list, "Dither"), 0.01);
+    }
+
+    [AvaloniaFact]
+    public void Show_AGroupWithNoItem_IsNotDimmed()
+    {
+        var list = ShowFlat(new PickerGroup("Filter", [], "filter"), Group("Color", ["Dither"], "filter") with { IsSub = true });
+
+        var title = EntryWithText(list, "Filter");
+
+        Assert.DoesNotContain("dimmed", title.Classes);
+        Assert.Equal(1, title.Opacity);
+    }
+
+    [AvaloniaFact]
+    public void Show_AGroupWithOnlyDisabledItems_IsDimmed()
+    {
+        var list = ShowFlat(new PickerGroup("Nothing", [new PickerItem("Never", IsEnabled: false)], "content"));
+
+        var header = EntryWithText(list, "Nothing");
+
+        Assert.Contains("dimmed", header.Classes);
+        Assert.Equal(0.5, header.Opacity);
     }
 
     [AvaloniaFact]
@@ -232,25 +307,6 @@ public class ListGroupedSearchTests
         var modifier = list.EntryVisuals.First(entry => entry.Classes.Contains("header") && ((Panel)entry.Content!).Children.OfType<TextBlock>().Single().Text == "Modifier");
 
         Assert.Empty(((Panel)modifier.Content!).Children.OfType<AppIcon>());
-    }
-
-    [AvaloniaFact]
-    public void Show_ADimmedHeader_ShowsItsIconInTheColorOfItsText()
-    {
-        var list = new ListGroupedSearch
-        {
-            Groups = [new PickerGroup("Nothing", [new PickerItem("Never", IsEnabled: false)], "content")],
-            KindIconKey = _ => "Add",
-            Width = 240,
-        };
-        TestWindow.Show(list, 400, 600);
-
-        var entry = list.EntryVisuals[0];
-        var icon = ((Panel)entry.Content!).Children.OfType<AppIcon>().Single();
-        var text = ((Panel)entry.Content!).Children.OfType<TextBlock>().Single();
-
-        Assert.Contains("dimmed", entry.Classes);
-        Assert.Equal(((ISolidColorBrush)text.Foreground!).Color, ((ISolidColorBrush)icon.Foreground!).Color);
     }
 
     [AvaloniaFact]

@@ -20,9 +20,9 @@ internal sealed class ListGroupedSearchEntries
 {
     // The tokens of the entries.
     // An entry keeps PaddingControl: its parts are not parts of a content panel. An entry with a trailing control ends SpacingIcons after it.
-    private sealed record EntryLook(ControlTheme? Theme, double IconSpacing, double IconSize, double ItemIndent, Thickness Padding, Thickness TrailingPadding)
+    private sealed record EntryLook(ControlTheme? Theme, double IconSpacing, double IconSize, double ItemIndent, double SubHeaderIndent, Thickness Padding, Thickness TrailingPadding)
     {
-        // The text of an item starts under the text of its header: after the chevron and its gap, or a step in when there is no chevron.
+        // With no kind icons, the text of an item starts under the text of its header: after the chevron and its gap, or a step in when there is no chevron.
         public static EntryLook Read(ListGroupedSearch list)
         {
             var iconSpacing = ThemeResource.Get(list, "SpacingIcon", 8.0);
@@ -39,6 +39,7 @@ internal sealed class ListGroupedSearchEntries
                 iconSpacing,
                 iconSize,
                 itemIndent,
+                ThemeResource.Get(list, "SpacingMD", 8.0),
                 padding,
                 new Thickness(padding.Left, padding.Top, iconsSpacing, padding.Bottom));
         }
@@ -76,13 +77,16 @@ internal sealed class ListGroupedSearchEntries
         return new Chevron { IsOpen = list.IsOpen(group), VerticalAlignment = VerticalAlignment.Center };
     }
 
+    // A header is text only. A sub header is one step in.
     internal ContentControl HeaderEntry(PickerGroup group, Chevron? chevron)
     {
         var panel = new DockPanel { HorizontalSpacing = look.IconSpacing };
+        if (group.IsSub)
+            panel.Margin = new Thickness(look.SubHeaderIndent, 0, 0, 0);
         if (chevron is not null)
             panel.Children.Add(chevron);
 
-        AddKindAndText(panel, group, group.Header);
+        panel.Children.Add(TextOf(group.Header));
 
         var entry = Entry(panel);
         entry.Classes.Add("header");
@@ -96,10 +100,17 @@ internal sealed class ListGroupedSearchEntries
     // The entry of an item that opens its group beside it. It has the look of the entry of a group, with the text of the item.
     internal ContentControl ItemEntryOpensBeside(PickerItem item) => EntryOpensBeside(item.Group!, item.Text);
 
-    internal ContentControl EntryOfItem(PickerItem item) => EntryOfItemIndented(item, look.ItemIndent);
+    // With kind icons, an entry starts with the kind icon of its group, so its text starts where the text of every other entry starts.
+    internal ContentControl EntryOfItem(PickerGroup group, PickerItem item)
+    {
+        if (!hasKindIcons)
+            return EntryOfItemIndented(item, look.ItemIndent, null);
+
+        return EntryOfItemIndented(item, 0, KindCellOf(group));
+    }
 
     // An entry of the card that opens beside a group. The card has no header, so the text is not indented.
-    internal ContentControl CardEntry(PickerItem item) => EntryOfItemIndented(item, 0);
+    internal ContentControl CardEntry(PickerItem item) => EntryOfItemIndented(item, 0, null);
 
     private ContentControl EntryOpensBeside(PickerGroup group, string text)
     {
@@ -118,14 +129,24 @@ internal sealed class ListGroupedSearchEntries
 
     private void AddKindAndText(DockPanel panel, PickerGroup group, string text)
     {
+        if (hasKindIcons)
+            panel.Children.Add(KindCellOf(group));
+
+        panel.Children.Add(TextOf(text));
+    }
+
+    // The kind icon of the group, or an empty cell of the same width when the group has no icon.
+    private Control KindCellOf(PickerGroup group)
+    {
         var icon = KindIconOf(list, group);
         if (icon is not null)
-            panel.Children.Add(icon);
-        else if (hasKindIcons)
-            panel.Children.Add(new Control { Width = look.IconSize });
+            return icon;
 
-        panel.Children.Add(new TextBlock { Text = text, VerticalAlignment = VerticalAlignment.Center, TextTrimming = TextTrimming.CharacterEllipsis });
+        return new Control { Width = look.IconSize };
     }
+
+    private static TextBlock TextOf(string text) =>
+        new() { Text = text, VerticalAlignment = VerticalAlignment.Center, TextTrimming = TextTrimming.CharacterEllipsis };
 
     private static bool HasKindIcon(ListGroupedSearch list, PickerGroup group) => list.KindIconKey?.Invoke(group.Kind) is not null;
 
@@ -138,15 +159,16 @@ internal sealed class ListGroupedSearchEntries
         return new AppIcon { IconKey = list.KindIconKey!(group.Kind)!, VerticalAlignment = VerticalAlignment.Center };
     }
 
+    // A group with no item is the title of the sub groups after it, so it is not dimmed.
     private static void DimWhenEmpty(ContentControl entry, PickerGroup group)
     {
-        if (group.HasEnabledItems)
+        if (group.Items.Count == 0 || group.HasEnabledItems)
             return;
 
         entry.Classes.Add("dimmed");
     }
 
-    private ContentControl EntryOfItemIndented(PickerItem item, double indent)
+    private ContentControl EntryOfItemIndented(PickerItem item, double indent, Control? kindCell)
     {
         var panel = new DockPanel { Margin = new Thickness(indent, 0, 0, 0), HorizontalSpacing = look.IconSpacing };
         var trailing = list.TrailingContent?.Invoke(item);
@@ -160,7 +182,10 @@ internal sealed class ListGroupedSearchEntries
         if (item.TypeLabel is not null)
             panel.Children.Add(TypeLabelOf(item.TypeLabel));
 
-        panel.Children.Add(new TextBlock { Text = item.Text, VerticalAlignment = VerticalAlignment.Center, TextTrimming = TextTrimming.CharacterEllipsis });
+        if (kindCell is not null)
+            panel.Children.Add(kindCell);
+
+        panel.Children.Add(TextOf(item.Text));
 
         var entry = Entry(panel);
         if (trailing is not null)

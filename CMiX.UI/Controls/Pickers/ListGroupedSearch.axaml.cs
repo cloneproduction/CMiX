@@ -317,7 +317,7 @@ public partial class ListGroupedSearch : UserControl, IPickerEntries
                 }
                 else
                 {
-                    Add(new EntryRef(group, item, build.EntryOfItem(item), null, null, InCard: false));
+                    Add(new EntryRef(group, item, build.EntryOfItem(group, item), null, null, InCard: false));
                 }
             }
         }
@@ -329,7 +329,7 @@ public partial class ListGroupedSearch : UserControl, IPickerEntries
     private void AddLeaves(ListGroupedSearchEntries build, PickerGroup group, PickerGroup inCard)
     {
         foreach (var item in inCard.Leaves)
-            Add(new EntryRef(group, item, build.EntryOfItem(item), null, null, InCard: true));
+            Add(new EntryRef(group, item, build.EntryOfItem(group, item), null, null, InCard: true));
     }
 
     private bool IsSelected(EntryRef entry) => entry.Item is not null && SelectedValue is not null && Equals(entry.Item.Value, SelectedValue);

@@ -184,6 +184,13 @@ public class PanelAddTests : IDisposable
 
         var starts = TextStartsOf(setup);
         Assert.All(starts, start => Assert.Equal(starts[0], start, 0.5));
+
+        setup.Panel.List.GetVisualDescendants().OfType<TextBox>().Single(box => box.Name == "PART_Search").Text = "Light";
+        Dispatcher.UIThread.RunJobs();
+        setup.Window.UpdateLayout();
+
+        Assert.NotEmpty(setup.Panel.List.VisibleTexts);
+        Assert.All(TextStartsOf(setup), start => Assert.Equal(starts[0], start, 0.5));
     }
 
     // The search field is the widest part of the list, so a row that ends at its right edge takes the full width of the card.
@@ -312,20 +319,22 @@ public class PanelAddTests : IDisposable
         Assert.Equal(CMiX.Studio.Avalonia.Tree.Kinds.TreeIcons.OfCategory(CMiX.Studio.Avalonia.Tree.Kinds.TreeCategory.Filter), icon.IconKey);
         Assert.Null(icon.CategoryBrush);
         Assert.Equal(((ISolidColorBrush)text.Foreground!).Color, ((ISolidColorBrush)icon.Foreground!).Color);
-        Assert.All(setup.Panel.List.EntryVisuals.Where(visual => !visual.Classes.Contains("opens")), entry => Assert.Single(((Panel)entry.Content!).Children));
     }
 
     [AvaloniaFact]
-    public void Open_TheAddPanel_ShowsAnIconOnEveryGroupRow()
+    public void Open_TheAddPanel_ShowsAnIconOnEveryEntry()
     {
         var setup = Show();
 
         OpenBeside(setup);
+        var groupRows = setup.Panel.List.EntryVisuals;
 
-        var groupRows = setup.Panel.List.EntryVisuals.Where(visual => visual.Classes.Contains("opens")).ToList();
+        setup.Panel.List.GetVisualDescendants().OfType<TextBox>().Single(box => box.Name == "PART_Search").Text = "Light";
+        Dispatcher.UIThread.RunJobs();
+        var matches = setup.Panel.List.EntryVisuals;
 
-        Assert.NotEmpty(groupRows);
-        Assert.All(groupRows, row => Assert.Single(((Panel)row.Content!).Children.OfType<CMiX.UI.Controls.Parts.AppIcon>()));
+        Assert.NotEmpty(matches);
+        Assert.All(groupRows.Concat(matches), row => Assert.Single(((Panel)row.Content!).Children.OfType<CMiX.UI.Controls.Parts.AppIcon>()));
     }
 
     [AvaloniaFact]
