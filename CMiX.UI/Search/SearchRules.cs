@@ -20,6 +20,32 @@ public static class SearchRules
     public static bool MatchesAny(string? query, string? first, string? second) =>
         Matches(query, first) || Matches(query, second);
 
+    // Each word of the query matches at least one of the texts. A null text is skipped.
+    public static bool MatchesEveryWord(string? query, params string?[] texts)
+    {
+        if (string.IsNullOrWhiteSpace(query))
+            return true;
+
+        var words = query.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries);
+        foreach (var word in words)
+        {
+            var found = false;
+            foreach (var text in texts)
+            {
+                if (text is not null && Matches(word, text))
+                {
+                    found = true;
+                    break;
+                }
+            }
+
+            if (!found)
+                return false;
+        }
+
+        return true;
+    }
+
     // The letters of the text that the query matches, white space inside them included. An empty query marks no letter.
     public static SearchMatch MatchIn(string? query, string? text)
     {

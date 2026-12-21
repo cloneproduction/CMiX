@@ -101,6 +101,34 @@ public class SearchRulesTests
     }
 
     [Fact]
+    public void MatchesEveryWord_TwoWordsInTwoTexts_Matches()
+    {
+        Assert.True(SearchRules.MatchesEveryWord("filter blur", "Blur", "Filter Blur"));
+        Assert.True(SearchRules.MatchesEveryWord("filter blur", "Blur", null, "Filter"));
+    }
+
+    [Fact]
+    public void MatchesEveryWord_AWordInNoText_DoesNotMatch()
+    {
+        Assert.False(SearchRules.MatchesEveryWord("filter glow", "Blur", "Filter Blur"));
+        Assert.False(SearchRules.MatchesEveryWord("blur", null, null));
+    }
+
+    [Fact]
+    public void MatchesEveryWord_OneWordWithoutItsSpaces_Matches()
+    {
+        Assert.True(SearchRules.MatchesEveryWord("colorgrading", "Color Grading", "Filter Color"));
+    }
+
+    [Fact]
+    public void MatchesEveryWord_EmptyQuery_Matches()
+    {
+        Assert.True(SearchRules.MatchesEveryWord("", "Blur"));
+        Assert.True(SearchRules.MatchesEveryWord("  ", null));
+        Assert.True(SearchRules.MatchesEveryWord(null));
+    }
+
+    [Fact]
     public void MatchesAny_NeitherText_DoesNotMatch()
     {
         Assert.False(SearchRules.MatchesAny("glow", "Blur", "Effect"));
