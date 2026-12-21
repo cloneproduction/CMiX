@@ -229,16 +229,24 @@ public class TextureSourceTests
         Assert.Equal(1080, videoIn.SizeY.Value);
     }
 
-    [Theory]
-    [InlineData(typeof(VideoPlayer), 3)]
-    [InlineData(typeof(SequencePlayer), 4)]
-    public void Bindables_OfAPlayer_HoldTheIntAndBoolValues(Type type, int count)
+    [Fact]
+    public void Bindables_OfASequencePlayer_HoldTheIntAndBoolValues()
     {
-        var player = Modulatable(Create(type));
+        var player = Modulatable(Create(typeof(SequencePlayer)));
 
-        Assert.Equal(count, player.Modulators.Bindables.Count);
+        Assert.Equal(4, player.Modulators.Bindables.Count);
         Assert.Contains(player.Modulators.Bindables, b => b is ModulatableValue<int>);
         Assert.Contains(player.Modulators.Bindables, b => b is ModulatableValue<bool>);
+    }
+
+    [Fact]
+    public void FloatsAndBooleans_OfAVideoPlayer_AreItsValuesInOrder()
+    {
+        var player = Create<VideoPlayer>();
+
+        Assert.Same(player.SeekTarget, Assert.Single(player.Modulators.Floats));
+        Assert.Equal([player.Playing, player.DoSeek], player.Modulators.Booleans);
+        Assert.Empty(player.Modulators.Integers);
     }
 
     [Fact]

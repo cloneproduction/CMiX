@@ -17,9 +17,10 @@
             ItemsSource="{Binding AssetRepository.Videos}"
             SelectedItem="{Binding Asset}" />
 
-        <Modulation:DragValueIntegerModulatable
-            Caption="Seek Frame"
+        <Modulation:DragValueModulatable
+            Caption="Seek Position"
             DataContext="{Binding SeekTarget}"
+            Maximum="1"
             Minimum="0" />
 
     </ui:StackPanelSections>

@@ -82,7 +82,7 @@ public class CaptionBindingTests
         ("Modulation/Modifiers/Transform/TransformSRTModifier.axaml", "Y", ShortCaption),
         ("Modulation/Modifiers/Transform/TransformSRTModifier.axaml", "Z", ShortCaption),
         ("Texturing/Sources/SequencePlayer.axaml", "Seek Frame", TextDiffers),
-        ("Texturing/Sources/VideoPlayer.axaml", "Seek Frame", TextDiffers),
+        ("Texturing/Sources/VideoPlayer.axaml", "Seek Position", TextDiffers),
         ("Modulation/Modifiers/Camera/TargetModifier.axaml", "Target", NoVectorLabel),
         ("Modulation/Modifiers/Transform/CircularSpreadModifier.axaml", "Width", NoVectorLabel),
         ("Modulation/Modifiers/Transform/RotationModifier.axaml", "Rotation", NoVectorLabel),

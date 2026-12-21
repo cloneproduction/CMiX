@@ -117,14 +117,15 @@ public class VideoPlayerModulationViewTests : IDisposable
     }
 
     [AvaloniaFact]
-    public void Show_SeekFrame_IsAModulatableDragValueFromZero()
+    public void Show_SeekPosition_IsAModulatableDragValueFromZeroToOne()
     {
         var (player, view) = Show();
 
-        var seek = view.GetVisualDescendants().OfType<DragValue>().Single(d => d.Caption == "Seek Frame");
+        var seek = view.GetVisualDescendants().OfType<DragValue>().Single(d => d.Caption == "Seek Position");
 
         Assert.Equal(0, seek.Minimum);
-        Assert.True(seek.IsInteger);
+        Assert.Equal(1, seek.Maximum);
+        Assert.False(seek.IsInteger);
         Assert.IsType<ButtonModulatorAssign>(seek.TrailingContent);
         Assert.Same(player.ModulatorManager, ((ButtonModulatorAssign)seek.TrailingContent!).ModulatorManager);
     }

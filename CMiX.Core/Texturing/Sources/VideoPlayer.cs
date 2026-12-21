@@ -11,7 +11,7 @@ public class VideoPlayer : TextureSourceBase, IAssetTextureSource
 {
     public VideoPlayer(PartFactory parts) : base(parts)
     {
-        SeekTarget = parts.Modulatable<int>().Labeled(nameof(SeekTarget));
+        SeekTarget = parts.Modulatable<float>().Labeled(nameof(SeekTarget));
         Playing = parts.Modulatable<bool>().Labeled(nameof(Playing));
         DoSeek = parts.Modulatable<bool>().Labeled(nameof(DoSeek));
         DoSeek.IsMomentary = true;
@@ -21,7 +21,8 @@ public class VideoPlayer : TextureSourceBase, IAssetTextureSource
     }
 
     public ModulatableValue<bool> DoSeek { get; set; }
-    public ModulatableValue<int> SeekTarget { get; set; }
+    // The position in the clip, from 0 at the start to 1 at the end.
+    public ModulatableValue<float> SeekTarget { get; set; }
     public ModulatableValue<bool> Playing { get; set; }
     public AssetSelector AssetSelector { get; set; }
 }
