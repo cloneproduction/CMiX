@@ -9,6 +9,7 @@ using CMiX.Core.Tests.Support;
 using CMiX.Studio.Avalonia.Tests.Support;
 using CMiX.Studio.Avalonia.Views;
 using CMiX.Studio.Avalonia.Views.Assets;
+using CMiX.UI.FileDrop;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 
@@ -128,7 +129,7 @@ public class ComboBoxAssetPathTests : IDisposable
         var player = (CMiX.Core.Texturing.Sources.SequencePlayer)TestServiceProviderFactory.Create()
             .GetRequiredService<ControlFactory>().Create(typeof(CMiX.Core.Texturing.Sources.SequencePlayer));
         var frames = temp.Folder("frames");
-        var selector = new BrowsingTo(frames) { DataContext = player.AssetSelector, SelectsFolder = true };
+        var selector = new BrowsingTo(frames) { DataContext = player.AssetSelector, Accepts = FileDropMode.Folders };
 
         ClickBrowse(selector);
 

@@ -15,6 +15,7 @@ using CMiX.Studio.Avalonia.Views.Prefabs;
 using CMiX.UI.Controls.Buttons;
 using CMiX.UI.Controls.Collection;
 using CMiX.UI.Controls.Number;
+using CMiX.UI.FileDrop;
 using CMiX.UI.Positioning;
 using CMiX.UI.Tests.Support;
 using Microsoft.Extensions.DependencyInjection;
@@ -49,7 +50,7 @@ public class SequencePlayerViewTests : IDisposable
 
         var pathSelector = view.GetVisualDescendants().OfType<ComboBoxAssetPath>().Single();
 
-        Assert.True(pathSelector.SelectsFolder);
+        Assert.Equal(FileDropMode.Folders, pathSelector.Accepts);
         Assert.Equal("Image Folder", pathSelector.Caption);
         Assert.Same(player.AssetSelector.AssetRepository.ImageSequences, pathSelector.ItemsSource);
     }

@@ -20,7 +20,7 @@
             DataContext="{Binding AssetSelector}"
             ItemsSource="{Binding AssetRepository.ImageSequences}"
             SelectedItem="{Binding Asset}"
-            SelectsFolder="True" />
+            Accepts="Folders" />
 
         <Modulation:DragValueIntegerModulatable
             Caption="Seek Frame"

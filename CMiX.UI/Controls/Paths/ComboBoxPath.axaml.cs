@@ -28,7 +28,7 @@ public partial class ComboBoxPath : UserControlCaptioned
     static ComboBoxPath()
     {
         CaptionProperty.OverrideDefaultValue<ComboBoxPath>("Filename");
-        SelectsFolderProperty.Changed.AddClassHandler<ComboBoxPath>((selector, e) => selector.UpdateDropMode());
+        AcceptsProperty.Changed.AddClassHandler<ComboBoxPath>((selector, e) => selector.UpdateDropMode());
     }
 
     public ComboBoxPath()
@@ -58,18 +58,31 @@ public partial class ComboBoxPath : UserControlCaptioned
         PathsDropped?.Invoke(this, new PathsDroppedEventArgs(paths));
     }
 
-    // The path the user picks in the file dialog, or null. The dialog is the one of the window.
-    protected virtual async Task<string?> BrowseAsync()
+    // The path the user picks in the dialog of the window, or null. Folders opens the folder dialog, else the file dialog.
+    protected virtual Task<string?> BrowseAsync()
+    {
+        if (Accepts == FileDropMode.Folders)
+            return BrowseFolderAsync();
+        return BrowseFileAsync();
+    }
+
+    // The folder the user picks in the folder dialog, or null.
+    protected virtual async Task<string?> BrowseFolderAsync()
     {
         var storage = TopLevel.GetTopLevel(this)?.StorageProvider;
         if (storage is null)
             return null;
 
-        if (SelectsFolder)
-        {
-            var folders = await storage.OpenFolderPickerAsync(new FolderPickerOpenOptions { AllowMultiple = false, Title = "Select a folder" });
-            return folders.FirstOrDefault()?.TryGetLocalPath();
-        }
+        var folders = await storage.OpenFolderPickerAsync(new FolderPickerOpenOptions { AllowMultiple = false, Title = "Select a folder" });
+        return folders.FirstOrDefault()?.TryGetLocalPath();
+    }
+
+    // The file the user picks in the file dialog, or null.
+    protected virtual async Task<string?> BrowseFileAsync()
+    {
+        var storage = TopLevel.GetTopLevel(this)?.StorageProvider;
+        if (storage is null)
+            return null;
 
         var options = new FilePickerOpenOptions { AllowMultiple = false, Title = "Select a file" };
         var patterns = Extensions?.Select(extension => "*." + extension.TrimStart('.')).ToList();
@@ -90,17 +103,17 @@ public partial class ComboBoxPath : UserControlCaptioned
     private void UpdateDropMode()
     {
         if (_drop is not null)
-            _drop.Mode = SelectsFolder ? FileDropMode.Folders : FileDropMode.Files;
+            _drop.Mode = Accepts;
     }
 
-    public static readonly StyledProperty<bool> SelectsFolderProperty =
-        AvaloniaProperty.Register<ComboBoxPath, bool>(nameof(SelectsFolder));
+    public static readonly StyledProperty<FileDropMode> AcceptsProperty =
+        AvaloniaProperty.Register<ComboBoxPath, FileDropMode>(nameof(Accepts), FileDropMode.Files);
 
-    // False: the control chooses a file. True: it chooses a folder.
-    public bool SelectsFolder
+    // The paths that the control takes from a drop. Folders also makes Browse open the folder dialog.
+    public FileDropMode Accepts
     {
-        get => GetValue(SelectsFolderProperty);
-        set => SetValue(SelectsFolderProperty, value);
+        get => GetValue(AcceptsProperty);
+        set => SetValue(AcceptsProperty, value);
     }
 
     public static readonly StyledProperty<IEnumerable> ItemsSourceProperty =

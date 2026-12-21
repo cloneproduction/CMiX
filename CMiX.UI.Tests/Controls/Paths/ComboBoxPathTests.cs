@@ -8,6 +8,7 @@ using Avalonia.Threading;
 using Avalonia.VisualTree;
 using CMiX.UI.Controls.Parts;
 using CMiX.UI.Controls.Paths;
+using CMiX.UI.FileDrop;
 using CMiX.UI.Positioning;
 using CMiX.UI.Tests.Support;
 using Xunit;
@@ -55,7 +56,7 @@ public class ComboBoxPathTests : IDisposable
         var (_, selector) = Show();
 
         Assert.Equal("Filename", selector.Caption);
-        Assert.False(selector.SelectsFolder);
+        Assert.Equal(FileDropMode.Files, selector.Accepts);
     }
 
     [AvaloniaFact]
@@ -105,9 +106,69 @@ public class ComboBoxPathTests : IDisposable
         DropOnTheList(window, selector, FakeStorageItem.Drag(window, _subFolder));
         Assert.Null(dropped);
 
-        selector.SelectsFolder = true;
+        selector.Accepts = FileDropMode.Folders;
         DropOnTheList(window, selector, FakeStorageItem.Drag(window, _subFolder));
         Assert.Equal([_subFolder], dropped!);
+    }
+
+    [AvaloniaFact]
+    public void Drop_AFolderSelector_IgnoresADroppedFile()
+    {
+        var (window, selector) = Show();
+        selector.Accepts = FileDropMode.Folders;
+        IReadOnlyList<string>? dropped = null;
+        selector.PathsDropped += (s, e) => dropped = e.Paths;
+
+        DropOnTheList(window, selector, FakeStorageItem.Drag(window, _file));
+
+        Assert.Null(dropped);
+    }
+
+    [AvaloniaFact]
+    public void Drop_AFileAndAFolderOnAFilesAndFoldersSelector_TakesBoth()
+    {
+        var (window, selector) = Show();
+        selector.Accepts = FileDropMode.FilesAndFolders;
+        var dropped = new List<string>();
+        selector.PathsDropped += (s, e) => dropped.AddRange(e.Paths);
+
+        DropOnTheList(window, selector, FakeStorageItem.Drag(window, _file));
+        DropOnTheList(window, selector, FakeStorageItem.Drag(window, _subFolder));
+
+        Assert.Equal([_file, _subFolder], dropped);
+    }
+
+    // Stands for the two dialogs: it records which dialog Browse opens.
+    private sealed class BrowseRecorder : ComboBoxPath
+    {
+        public string? Opened { get; private set; }
+
+        public Task<string?> Browse() => BrowseAsync();
+
+        protected override Task<string?> BrowseFileAsync()
+        {
+            Opened = "File";
+            return Task.FromResult<string?>(null);
+        }
+
+        protected override Task<string?> BrowseFolderAsync()
+        {
+            Opened = "Folder";
+            return Task.FromResult<string?>(null);
+        }
+    }
+
+    [AvaloniaTheory]
+    [InlineData(FileDropMode.Files, "File")]
+    [InlineData(FileDropMode.Folders, "Folder")]
+    [InlineData(FileDropMode.FilesAndFolders, "File")]
+    public async Task Browse_EachAcceptsMode_OpensTheFolderDialogOnlyForFolders(FileDropMode accepts, string dialog)
+    {
+        var selector = new BrowseRecorder { Accepts = accepts };
+
+        await selector.Browse();
+
+        Assert.Equal(dialog, selector.Opened);
     }
 
     [AvaloniaFact]
