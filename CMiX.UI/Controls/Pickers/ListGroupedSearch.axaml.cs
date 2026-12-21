@@ -7,6 +7,7 @@ using System.Linq;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
+using Avalonia.Interactivity;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using CMiX.UI.Controls.Parts;
@@ -31,11 +32,14 @@ public partial class ListGroupedSearch : UserControl, IPickerEntries
 
     // The visible entries, in order. The keys and the highlight use their index.
     private readonly List<EntryRef> entries = [];
-    private readonly HashSet<PickerGroup> flipped = [];
+    private readonly HashSet<PickerGroup> flipped = new(ReferenceEqualityComparer.Instance);
     private readonly PickerKeys keys;
     private readonly ListGroupedSearchKeys groupKeys;
     private readonly ListGroupedSearchCard card;
     private int highlighted = -1;
+
+    // The place of the pointer at its last move over the list, or null.
+    private Point? pointerAt;
 
     static ListGroupedSearch()
     {
@@ -57,6 +61,7 @@ public partial class ListGroupedSearch : UserControl, IPickerEntries
         AddCard(card);
         PART_Search.KeyDown += groupKeys.OnEntryKeyDown;
         KeyDown += groupKeys.OnListKeyDown;
+        AddHandler(PointerMovedEvent, (_, e) => pointerAt = e.GetPosition(this), RoutingStrategies.Tunnel, handledEventsToo: true);
     }
 
     // The card after an open card. The card asks for it when a row of it opens a group.
@@ -283,7 +288,7 @@ public partial class ListGroupedSearch : UserControl, IPickerEntries
     private void RefilterKeepingHeader(PickerGroup group)
     {
         ShowEntries();
-        var start = entries.FindIndex(entry => entry.Item is null && entry.Group == group);
+        var start = entries.FindIndex(entry => entry.Item is null && ReferenceEquals(entry.Group, group));
         keys.Reset(start < 0 ? FirstStart() : start);
     }
 
@@ -340,46 +345,92 @@ public partial class ListGroupedSearch : UserControl, IPickerEntries
             entry.Visual.Classes.Set("selected", IsSelected(entry));
     }
 
-    // A header shows when its group has a match. An item shows when it matches and its group is open.
-    // A group that opens beside its entry shows its entry, or only its matching items while the list searches.
-    // An item that opens a group shows while the list does not search. An item of a card shows only as a match of a search.
+    // A header and an entry that opens a group beside always show. An item shows when its group is open.
+    // An item of a card shows only as a match of a search.
     private void ShowEntries()
     {
         ClearHighlight();
         entries.Clear();
 
-        var shown = 0;
-        foreach (var groupEntries in allEntries.GroupBy(entry => entry.Group))
+        if (Searching)
         {
-            var beside = OpensBeside(groupEntries.Key);
-            var headerShows = !Searching || groupEntries.Any(entry => entry.Item is { OpensGroup: false } item && Matches(item));
-            var isOpen = IsOpen(groupEntries.Key);
-            if (headerShows)
-                shown++;
-
-            foreach (var entry in groupEntries)
-            {
-                bool isVisible;
-                if (entry.InCard)
-                    isVisible = Searching && Matches(entry.Item!);
-                else if (entry.Item is null && beside)
-                    isVisible = !Searching;
-                else if (entry.Item is null)
-                    isVisible = headerShows;
-                else if (entry.Item.OpensGroup)
-                    isVisible = !Searching && isOpen;
-                else
-                    isVisible = headerShows && isOpen && Matches(entry.Item);
-
-                entry.Visual.IsVisible = isVisible;
-                if (entry.Chevron is not null)
-                    entry.Chevron.IsOpen = isOpen;
-                if (isVisible)
-                    entries.Add(entry);
-            }
+            ShowRankedMatches();
+            return;
         }
 
-        PART_NoMatch.IsVisible = Searching && shown == 0;
+        OrderVisuals([]);
+        foreach (var entry in allEntries)
+        {
+            var isOpen = IsOpen(entry.Group);
+            bool isVisible;
+            if (entry.InCard)
+                isVisible = false;
+            else if (entry.Item is null)
+                isVisible = true;
+            else
+                isVisible = isOpen;
+
+            entry.Visual.IsVisible = isVisible;
+            if (entry.Chevron is not null)
+                entry.Chevron.IsOpen = isOpen;
+            if (isVisible)
+                entries.Add(entry);
+        }
+
+        PART_NoMatch.IsVisible = false;
+    }
+
+    // The matches in one level, with no header: the items of a group that ranks first, then the items whose name holds
+    // every word, then the other matches. The order of the groups holds inside one rank. An item shows once, the first wins.
+    private void ShowRankedMatches()
+    {
+        var shownItems = new HashSet<PickerItem>(ReferenceEqualityComparer.Instance);
+        var ranked = allEntries
+            .Where(entry => entry.Item is { OpensGroup: false } item && Matches(item))
+            .OrderBy(RankOf)
+            .Where(entry => shownItems.Add(entry.Item!))
+            .ToList();
+
+        foreach (var entry in allEntries)
+            entry.Visual.IsVisible = false;
+
+        foreach (var entry in ranked)
+            entry.Visual.IsVisible = true;
+
+        entries.AddRange(ranked);
+        OrderVisuals(ranked);
+        PART_NoMatch.IsVisible = ranked.Count == 0;
+    }
+
+    private int RankOf(EntryRef entry)
+    {
+        if (entry.Group.RanksFirst)
+            return 0;
+
+        if (SearchRules.MatchesEveryWord(SearchText, entry.Item!.Text))
+            return 1;
+
+        return 2;
+    }
+
+    // Puts the visuals of these entries first in PART_Entries, then the other visuals in the order of allEntries.
+    // A move keeps the handlers and the classes of a visual. It drops the pointer over state.
+    private void OrderVisuals(IReadOnlyList<EntryRef> first)
+    {
+        var children = PART_Entries.Children;
+        var placed = new HashSet<EntryRef>(ReferenceEqualityComparer.Instance);
+        var index = 0;
+        foreach (var entry in first.Concat(allEntries))
+        {
+            if (!placed.Add(entry))
+                continue;
+
+            var current = children.IndexOf(entry.Visual);
+            if (current != index)
+                children.Move(current, index);
+
+            index++;
+        }
     }
 
     private bool Matches(PickerItem item) => !Searching || SearchRules.MatchesEveryWord(SearchText, item.Text, item.Path);
@@ -417,8 +468,12 @@ public partial class ListGroupedSearch : UserControl, IPickerEntries
     {
         allEntries.Add(entry);
         PART_Entries.Children.Add(entry.Visual);
-        entry.Visual.PointerEntered += (_, _) =>
+        entry.Visual.PointerEntered += (_, e) =>
         {
+            // An entry that moves under a still pointer gets no highlight.
+            if (e.GetPosition(this) == pointerAt)
+                return;
+
             var index = entries.IndexOf(entry);
             if (IsUsable(index))
                 Highlight(index);

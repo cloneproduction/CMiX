@@ -448,8 +448,8 @@ public class ListGroupedSearchTests
         Type(list, "off");
         Press(list, Key.Enter);
 
-        Assert.Equal(["Open", "Off"], list.VisibleTexts);
-        Assert.Contains("disabled", list.EntryVisuals[1].Classes);
+        Assert.Equal(["Off"], list.VisibleTexts);
+        Assert.Contains("disabled", list.EntryVisuals[0].Classes);
         Assert.Empty(picks);
     }
 
@@ -505,7 +505,7 @@ public class ListGroupedSearchTests
 
         Type(list, "bl");
 
-        Assert.Equal(["Filter", "Blend", "Blur"], list.VisibleTexts);
+        Assert.Equal(["Blend", "Blur"], list.VisibleTexts);
     }
 
     [AvaloniaFact]
@@ -515,7 +515,7 @@ public class ListGroupedSearchTests
 
         Type(list, "AL");
 
-        Assert.Equal(["Filter", "Alpha", "Halftone", "Kaleidoscope", "Modifier", "Alpha", "Scale"], list.VisibleTexts);
+        Assert.Equal(["Alpha", "Halftone", "Kaleidoscope", "Alpha", "Scale"], list.VisibleTexts);
     }
 
     [AvaloniaFact]
@@ -530,7 +530,126 @@ public class ListGroupedSearchTests
 
         Type(list, "filter blur");
 
-        Assert.Equal(["Group", "Blur"], list.VisibleTexts);
+        Assert.Equal(["Blur"], list.VisibleTexts);
+    }
+
+    private static StackPanel EntriesPanel(ListGroupedSearch list) =>
+        list.GetVisualDescendants().OfType<StackPanel>().Single(panel => panel.Name == "PART_Entries");
+
+    private static Control[] VisibleChildren(ListGroupedSearch list) =>
+        EntriesPanel(list).Children.Where(child => child.IsVisible).ToArray();
+
+    [AvaloniaFact]
+    public void Type_Text_ShowsNoHeader()
+    {
+        var (_, list, _) = Show();
+
+        Type(list, "a");
+
+        Assert.NotEmpty(list.VisibleTexts);
+        Assert.DoesNotContain(list.EntryVisuals, entry => entry.Classes.Contains("header"));
+        Assert.DoesNotContain("Content", list.VisibleTexts);
+        Assert.DoesNotContain("Filter", list.VisibleTexts);
+    }
+
+    [AvaloniaFact]
+    public void Type_Text_ShowsTheRankedFirstMatchThenTheNameThenThePath()
+    {
+        var spreading = new PickerItem("Spreading", "Spreading") { Path = "Filter Blur" };
+        var blur = new PickerItem("Blur", "Blur") { Path = "Filter Blur" };
+        var motion = new PickerItem("Motion Blur", "Motion Blur") { Path = "Filter Blur" };
+        var list = new ListGroupedSearch
+        {
+            Groups =
+            [
+                new PickerGroup("Filter", [spreading, blur, motion]),
+                new PickerGroup("Recent", [motion]) { RanksFirst = true },
+            ],
+            Width = 240,
+        };
+        Show(list);
+
+        Type(list, "blur");
+
+        Assert.Equal(["Motion Blur", "Blur", "Spreading"], list.VisibleTexts);
+        Assert.Equal(list.EntryVisuals, VisibleChildren(list));
+        Assert.Equal(0, list.HighlightedIndex);
+    }
+
+    [AvaloniaFact]
+    public void Type_AnItemInTwoGroups_ShowsItOnce()
+    {
+        var blur = new PickerItem("Blur", "Blur");
+        var list = new ListGroupedSearch
+        {
+            Groups = [new PickerGroup("First", [blur]), new PickerGroup("Second", [blur, new PickerItem("Blend", "Blend")])],
+            Width = 240,
+        };
+        var (_, _, picks) = Show(list);
+
+        Type(list, "bl");
+        Press(list, Key.Enter);
+
+        Assert.Equal(["Blur", "Blend"], list.VisibleTexts);
+        Assert.Same(list.EntryOf(blur), list.EntryVisuals[0]);
+        Assert.Equal("First", Assert.Single(picks).Group.Header);
+    }
+
+    [AvaloniaFact]
+    public void Type_ThenClear_ShowsTheHeadersInTheirFirstOrder()
+    {
+        var (_, list, _) = Show();
+        var first = EntriesPanel(list).Children.ToArray();
+
+        Type(list, "al");
+        Assert.Equal(list.EntryVisuals, VisibleChildren(list));
+        Type(list, string.Empty);
+
+        Assert.Equal(Opening, list.VisibleTexts);
+        Assert.Equal(first, EntriesPanel(list).Children);
+        Assert.Equal(list.EntryVisuals, VisibleChildren(list));
+    }
+
+    [AvaloniaFact]
+    public void Type_TwoWordsOneInTheNameOneInThePath_RanksItAsAPathMatch()
+    {
+        var list = new ListGroupedSearch
+        {
+            Groups =
+            [
+                new PickerGroup("Filter",
+                [
+                    new PickerItem("Blur", "Blur") { Path = "Filter Blur" },
+                    new PickerItem("Filter Blur", "Filter Blur") { Path = "Filter" },
+                ]),
+            ],
+            Width = 240,
+        };
+        Show(list);
+
+        Type(list, "filter blur");
+
+        Assert.Equal(["Filter Blur", "Blur"], list.VisibleTexts);
+    }
+
+    // A move drops the pointer over state of an entry, and the highlight comes from the keys and a pointer move only.
+    [AvaloniaFact]
+    public void Type_AnEntryMovesUnderTheStillPointer_KeepsTheHighlightOnTheFirstMatch()
+    {
+        var (window, list, _) = Show();
+        window.UpdateLayout();
+        var place = list.EntryVisuals[3].TranslatePoint(new Point(10, 10), window)!.Value;
+        PointerInput.Move(window, place);
+        Assert.Equal(3, list.HighlightedIndex);
+
+        Type(list, "a");
+        window.UpdateLayout();
+        TestWindow.Render();
+        Dispatcher.UIThread.RunJobs();
+
+        Assert.True(list.EntryVisuals.Count > 3);
+        Assert.Equal(0, list.HighlightedIndex);
+        Assert.Single(list.EntryVisuals, entry => entry.Classes.Contains("highlighted"));
     }
 
     [AvaloniaFact]
