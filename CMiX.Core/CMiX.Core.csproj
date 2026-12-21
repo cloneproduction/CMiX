@@ -16,6 +16,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\CMiX.Foundation\CMiX.Foundation.csproj" />
+    <ProjectReference Include="..\CMiX.Hap\CMiX.Hap\CMiX.Hap.csproj" />
   </ItemGroup>
 
   <ItemGroup>

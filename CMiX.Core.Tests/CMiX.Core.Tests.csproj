@@ -21,4 +21,8 @@
   <ItemGroup>
     <ProjectReference Include="..\CMiX.Core\CMiX.Core.csproj" />  </ItemGroup>
 
+  <ItemGroup>
+    <None Include="..\CMiX.Hap\CMiX.Hap.Tests\Fixtures\hap-noaudio.mov" Link="Assets\Fixtures\hap-noaudio.mov" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
 </Project>
