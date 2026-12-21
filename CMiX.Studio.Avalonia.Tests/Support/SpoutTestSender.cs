@@ -2,11 +2,12 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 using System;
+using CMiX.Studio.Avalonia.Preview;
 using Silk.NET.Core.Native;
 using Silk.NET.Direct3D11;
 using Silk.NET.DXGI;
 
-namespace CMiX.Studio.Avalonia.Preview;
+namespace CMiX.Studio.Avalonia.Tests.Support;
 
 // A shared texture of one color on its own D3D11 device, as a Spout sender makes it. The tests use it.
 internal sealed unsafe class SpoutTestSender : IDisposable
