@@ -267,6 +267,8 @@ public class TreeKeysTests : IDisposable
     public void ShiftTab_FromOutsideTheTree_ComesBackToTheTreeInOneStep()
     {
         var layers = ShowLayers();
+        layers.View.GetVisualDescendants().OfType<ToolbarProjectTree>().Single().IsVisible = true;
+        window!.Settle();
         window!.Press(PhysicalKey.Tab);
         Assert.False(InTree(window!.FocusManager!.GetFocusedElement(), layers.View));
 
