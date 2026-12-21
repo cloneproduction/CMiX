@@ -23,6 +23,7 @@
     ExtendClientAreaTitleBarHeightHint="-1"
     ExtendClientAreaToDecorationsHint="True"
     Focusable="True"
+    Padding="{Binding OffScreenMargin, RelativeSource={RelativeSource Self}}"
     WindowStartupLocation="Manual">
 
     <!-- The gestures come from the shortcut map (see ShortcutMap). A change of the map changes the binding. The keys of the tree are here,
