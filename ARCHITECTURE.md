@@ -191,6 +191,7 @@ The tree also has a **cursor entry** for the keyboard (`TargetNode`). It is not 
 | Panel | An area of the window or a part of a view that holds other controls (`PanelInspector`, `PanelSide`). |
 | Card | One item of a list, on its own surface: a layer, a composition, a modulator, a filter (`Card`). |
 | Entry | One horizontal line of the UI: a layer in the project tree, a composition in a list, a line of a menu (`EntryTree`, the theme `Entry`). An entry shows an item. Item stays the word of the thing in a list. |
+| Recent | The group of the last adds at the top of an Add popup (`RecentAddsState`, `PanelAdd.RecentHeader`). |
 
 Names that collide:
 
