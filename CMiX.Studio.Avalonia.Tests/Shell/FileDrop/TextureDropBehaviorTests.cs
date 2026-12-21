@@ -79,14 +79,14 @@ public class TextureDropBehaviorTests : IDisposable
     }
 
     [AvaloniaFact]
-    public void Drop_AFolderWithImages_AddsASequencePlayerThatPointsToTheFolder()
+    public void Drop_AFolderWithImages_AddsAVideoPlayerThatPointsToTheFolder()
     {
         var (textures, _, dropper) = Show();
         var folder = temp.Folder("frames", "frame_0001.png", "frame_0002.png");
 
         dropper.Drop([folder]);
 
-        var player = Assert.IsType<SequencePlayer>(Assert.Single(textures.ManagerData.Items));
+        var player = Assert.IsType<VideoPlayer>(Assert.Single(textures.ManagerData.Items));
         Assert.Equal(folder, player.AssetSelector.Asset.FilePath);
         Assert.IsType<FolderAsset>(player.AssetSelector.Asset);
     }

@@ -4,7 +4,7 @@
 namespace CMiX.Studio.Avalonia.Shell.FileDrop;
 
 // Files dropped on the control become textures of the prefab manager.
-// A folder with images becomes an image sequence.
+// A folder with images becomes a VideoPlayer.
 public class TextureDropBehavior : PrefabFileDropBehavior
 {
     protected override bool Accepts(string path) => Rules?.AcceptsTexture(path) == true;

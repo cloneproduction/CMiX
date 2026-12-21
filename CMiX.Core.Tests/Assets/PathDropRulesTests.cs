@@ -17,11 +17,11 @@ public class PathDropRulesTests : IDisposable
     public void Dispose() => temp.Dispose();
 
     [Fact]
-    public void TextureTypeOf_AFolderWithImages_IsSequencePlayer()
+    public void TextureTypeOf_AFolderWithImages_IsVideoPlayer()
     {
         var frames = temp.Folder("frames", "frame_0001.png");
 
-        Assert.Equal(typeof(SequencePlayer), service.TextureTypeOf(frames));
+        Assert.Equal(typeof(VideoPlayer), service.TextureTypeOf(frames));
     }
 
     [Fact]

@@ -21,10 +21,8 @@ using CMiX.Studio.Avalonia.Views.Prefabs;
 using CMiX.UI.FileDrop;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
-using FullscreenQuad = CMiX.Core.Entities.FullscreenQuad;
 using Image = CMiX.Core.Texturing.Sources.Image;
 using Layer = CMiX.Core.Compositing.Layer;
-using SequencePlayer = CMiX.Core.Texturing.Sources.SequencePlayer;
 using TextEntity = CMiX.Core.Entities.TextEntity;
 using VideoPlayer = CMiX.Core.Texturing.Sources.VideoPlayer;
 
@@ -84,16 +82,16 @@ public class EntityDropBehaviorTests : IDisposable
     }
 
     [AvaloniaFact]
-    public void Drop_AFolderWithImages_AddsAQuadWithASequencePlayer()
+    public void Drop_AFolderWithImages_AddsAnEntityWithAVideoPlayer()
     {
         var (entities, _, dropper) = Show();
         var folder = temp.Folder("frames", "frame_0001.png");
 
         dropper.Drop([folder]);
 
-        var quad = Assert.IsType<FullscreenQuad>(Assert.Single(entities.ManagerData.Items));
-        var source = TextureOf(quad);
-        Assert.IsType<SequencePlayer>(source);
+        var entity = Assert.IsType<Entity>(Assert.Single(entities.ManagerData.Items));
+        var source = TextureOf(entity);
+        Assert.IsType<VideoPlayer>(source);
         Assert.Equal(folder, source.AssetSelector.Asset.FilePath);
     }
 

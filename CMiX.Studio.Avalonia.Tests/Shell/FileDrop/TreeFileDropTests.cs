@@ -23,6 +23,8 @@ using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 using static CMiX.Studio.Avalonia.Tests.Support.TreeFixtures;
 using Composition = CMiX.Core.Compositing.Composition;
+using Entity = CMiX.Core.Entities.Entity;
+using VideoPlayer = CMiX.Core.Texturing.Sources.VideoPlayer;
 
 namespace CMiX.Studio.Avalonia.Tests.Shell.FileDrop;
 
@@ -135,6 +137,19 @@ public class TreeFileDropTests : IDisposable
 
         Assert.Equal(before + 3, Shown.Layer.ModelEntityManager.ManagerData.Items.Count);
         Assert.IsType<MessageTransaction>(Assert.Single(recorder.Outgoing));
+    }
+
+    [AvaloniaFact]
+    public void DropPaths_AFolderWithImagesOnALayer_AddsAnEntityWithAVideoPlayer()
+    {
+        Show([1]);
+        var before = Shown.Layer.ModelEntityManager.ManagerData.Items.ToList();
+
+        Shown.Tree.DropPaths(Shown.LayerNode, [temp.Folder("frames", "frame_0001.png")]);
+
+        var added = Assert.Single(Shown.Layer.ModelEntityManager.ManagerData.Items.Except(before));
+        var entity = Assert.IsType<Entity>(added);
+        Assert.IsType<VideoPlayer>(Assert.Single(entity.Texture.DiffuseTexture.TextureManager.ManagerData.Items));
     }
 
     [AvaloniaFact]
