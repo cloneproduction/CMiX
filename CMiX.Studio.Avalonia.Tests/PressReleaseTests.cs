@@ -210,6 +210,8 @@ public class PressReleaseTests : IDisposable
         var view = new PanelProjectTree { DataContext = scene.Tree };
         var window = ShowWindow(view, 400, 900);
         closes.Add(() => view.MenuAddPanel.Close());
+        view.GetVisualDescendants().OfType<ToolbarProjectTree>().Single().IsVisible = true;
+        window.Settle();
         var add = view.GetVisualDescendants().OfType<Button>().First(button => button.Name == "addButton");
         var compositions = scene.Project.CompositionManager.ManagerData.Items.Count;
         var layers = scene.B.LayerManager.ManagerData.Items.Count;
