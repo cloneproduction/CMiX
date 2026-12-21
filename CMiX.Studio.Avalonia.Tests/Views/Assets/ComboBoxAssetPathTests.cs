@@ -158,8 +158,8 @@ public class ComboBoxAssetPathTests : IDisposable
     [AvaloniaFact]
     public void Browse_ToAFolder_AddsAnImageSequenceAndSelectsIt()
     {
-        var player = (CMiX.Core.Texturing.Sources.SequencePlayer)TestServiceProviderFactory.Create()
-            .GetRequiredService<ControlFactory>().Create(typeof(CMiX.Core.Texturing.Sources.SequencePlayer));
+        var player = (CMiX.Core.Texturing.Sources.VideoPlayer)TestServiceProviderFactory.Create()
+            .GetRequiredService<ControlFactory>().Create(typeof(CMiX.Core.Texturing.Sources.VideoPlayer));
         var frames = temp.Folder("frames");
         var selector = new BrowsingTo(frames) { DataContext = player.AssetSelector, Accepts = FileDropMode.Folders };
 

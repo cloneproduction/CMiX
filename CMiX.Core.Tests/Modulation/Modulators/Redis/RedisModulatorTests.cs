@@ -178,10 +178,10 @@ public class RedisModulatorTests
     }
 
     [Theory]
-    [InlineData(typeof(RedisBoolModulator), typeof(SequencePlayer), nameof(SequencePlayer.Playing), true)]
+    [InlineData(typeof(RedisBoolModulator), typeof(VideoPlayer), nameof(VideoPlayer.Playing), true)]
     [InlineData(typeof(RedisBoolModulator), typeof(VideoPlayer), nameof(VideoPlayer.DoSeek), true)]
     [InlineData(typeof(RedisBoolModulator), typeof(Blur), nameof(Blur.Radius), false)]
-    [InlineData(typeof(RedisIntModulator), typeof(SequencePlayer), nameof(SequencePlayer.SeekTarget), true)]
+    [InlineData(typeof(RedisIntModulator), typeof(Blur), nameof(Blur.Samples), true)]
     [InlineData(typeof(RedisIntModulator), typeof(Blur), nameof(Blur.Radius), false)]
     public void CanBind_AValueOfARealControl_FollowsTheOutputType(Type modulatorType, Type controlType, string valueName, bool expected)
     {

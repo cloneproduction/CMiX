@@ -36,7 +36,9 @@ public class RedisModulatorViewTests : IDisposable
     // Adds the modulator to a control that has a value of the output type.
     private RedisModulatorBase NewModulator(Type modulatorType)
     {
-        var hostType = modulatorType == typeof(RedisFloatModulator) ? typeof(Blur) : typeof(SequencePlayer);
+        var hostType = typeof(Blur);
+        if (modulatorType == typeof(RedisBoolModulator))
+            hostType = typeof(VideoPlayer);
         var host = (IModulatable)_provider.GetRequiredService<ControlFactory>().Create(hostType);
         host.ModulatorManager.AddItem(modulatorType);
         return (RedisModulatorBase)host.ModulatorManager.SelectedItem;

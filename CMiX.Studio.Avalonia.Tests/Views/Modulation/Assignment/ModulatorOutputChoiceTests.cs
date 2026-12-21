@@ -114,7 +114,7 @@ public class ModulatorOutputChoiceTests : IDisposable
     public void ABoolAddressedOutput_BoundToPlaying_ShowsItsAddressAndIsAssigned()
     {
         var provider = TestServiceProviderFactory.Create();
-        var player = (SequencePlayer)provider.GetRequiredService<ControlFactory>().Create(typeof(SequencePlayer));
+        var player = (VideoPlayer)provider.GetRequiredService<ControlFactory>().Create(typeof(VideoPlayer));
         player.ModulatorManager.AddItem(typeof(RedisBoolModulator));
         var modulator = player.ModulatorManager.ManagerData.Items.OfType<RedisBoolModulator>().Single();
         modulator.Registry.AddressManager.AddItem(typeof(RedisAddress));
@@ -130,21 +130,21 @@ public class ModulatorOutputChoiceTests : IDisposable
     }
 
     [AvaloniaFact]
-    public void AnIntAddressedOutput_BoundToSeekTarget_ShowsItsAddressAndIsAssigned()
+    public void AnIntAddressedOutput_BoundToSamples_ShowsItsAddressAndIsAssigned()
     {
         var provider = TestServiceProviderFactory.Create();
-        var player = (SequencePlayer)provider.GetRequiredService<ControlFactory>().Create(typeof(SequencePlayer));
-        player.ModulatorManager.AddItem(typeof(RedisIntModulator));
-        var modulator = player.ModulatorManager.ManagerData.Items.OfType<RedisIntModulator>().Single();
+        var blur = (Blur)provider.GetRequiredService<ControlFactory>().Create(typeof(Blur));
+        blur.ModulatorManager.AddItem(typeof(RedisIntModulator));
+        var modulator = blur.ModulatorManager.ManagerData.Items.OfType<RedisIntModulator>().Single();
         modulator.Registry.AddressManager.AddItem(typeof(RedisAddress));
         var address = (RedisAddress)modulator.Registry.AddressManager.SelectedItem;
-        address.Value = "cmix:seek";
+        address.Value = "cmix:samples";
         modulator.SelectedAddress = address;
-        Bind(player.SeekTarget, modulator, "Value");
+        Bind(blur.Samples, modulator, "Value");
 
-        var entries = ModulatorOutputChoice.Build(Selections(modulator), player.SeekTarget);
+        var entries = ModulatorOutputChoice.Build(Selections(modulator), blur.Samples);
 
-        Assert.EndsWith(" cmix:seek", entries[0].Label);
+        Assert.EndsWith(" cmix:samples", entries[0].Label);
         Assert.True(entries[0].IsAssigned);
     }
 

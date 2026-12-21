@@ -598,11 +598,11 @@ public class TextureSourceTests
         using var temp = TempFolder.Create("texturesource");
         var factory = TestServiceProviderFactory.Create().GetRequiredService<ControlFactory>();
 
-        var player = (SequencePlayer)factory.Create(typeof(SequencePlayer));
+        var player = (VideoPlayer)factory.Create(typeof(VideoPlayer));
         player.AssetSelector.SetAssetFromPath(temp.Path);
         var model = player.ToModel();
 
-        var loaded = (SequencePlayer)factory.Create(typeof(SequencePlayer));
+        var loaded = (VideoPlayer)factory.Create(typeof(VideoPlayer));
         loaded.FromModel(model);
 
         var sequence = Assert.IsType<FolderAsset>(loaded.AssetSelector.Asset);

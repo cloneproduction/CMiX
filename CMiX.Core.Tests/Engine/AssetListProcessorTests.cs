@@ -41,10 +41,10 @@ public class AssetListProcessorTests
         var (processor, textures) = Create();
         var image = Add<Image>(textures, "a.png");
         var video = Add<VideoPlayer>(textures, "b.mp4");
-        var sequence = Add<SequencePlayer>(textures, "c");
+        var folder = Add<VideoPlayer>(textures, "c");
 
         Assert.Equal(
-            [new AssetEntry(image.ID, "a.png"), new AssetEntry(video.ID, "b.mp4"), new AssetEntry(sequence.ID, "c")],
+            [new AssetEntry(image.ID, "a.png"), new AssetEntry(video.ID, "b.mp4"), new AssetEntry(folder.ID, "c")],
             processor.GetAssets());
     }
 

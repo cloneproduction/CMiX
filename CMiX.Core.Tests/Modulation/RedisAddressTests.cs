@@ -109,7 +109,7 @@ public class RedisAddressTests
     [Fact]
     public void RemoveAddress_TheSelectedAddressOfABoolModulator_TakesPlayingBackToNormal()
     {
-        var player = (SequencePlayer)_provider.GetRequiredService<ControlFactory>().Create(typeof(SequencePlayer));
+        var player = (VideoPlayer)_provider.GetRequiredService<ControlFactory>().Create(typeof(VideoPlayer));
         var modulator = AddBoolModulator(player.ModulatorManager);
         var address = AddAddress("cmix:a");
         Bind(player.Playing, modulator, address);
@@ -123,18 +123,18 @@ public class RedisAddressTests
     }
 
     [Fact]
-    public void RemoveAddress_TheSelectedAddressOfAnIntModulator_TakesSeekTargetBackToNormal()
+    public void RemoveAddress_TheSelectedAddressOfAnIntModulator_TakesSamplesBackToNormal()
     {
-        var player = (SequencePlayer)_provider.GetRequiredService<ControlFactory>().Create(typeof(SequencePlayer));
-        var modulator = AddIntModulator(player.ModulatorManager);
+        var blur = (Blur)_provider.GetRequiredService<ControlFactory>().Create(typeof(Blur));
+        var modulator = AddIntModulator(blur.ModulatorManager);
         var address = AddAddress("cmix:a");
-        Bind(player.SeekTarget, modulator, address);
-        Assert.True(player.SeekTarget.IsModulated);
+        Bind(blur.Samples, modulator, address);
+        Assert.True(blur.Samples.IsModulated);
 
         Registry.RemoveAddress(address);
 
-        Assert.Null(player.SeekTarget.ModulatorID);
-        Assert.False(player.SeekTarget.IsModulated);
+        Assert.Null(blur.Samples.ModulatorID);
+        Assert.False(blur.Samples.IsModulated);
         Assert.Null(modulator.SelectedAddress);
     }
 

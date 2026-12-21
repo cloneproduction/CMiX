@@ -98,20 +98,17 @@ public class ToggleResetTests : IDisposable
     }
 
     [AvaloniaFact]
-    public void Reset_TheTogglesOfASequencePlayer_RestoresTheModelDefault()
+    public void Reset_TheTogglesOfAVideoPlayer_RestoresTheModelDefault()
     {
-        var player = (SequencePlayer)TestServiceProviderFactory.Create().GetRequiredService<ControlFactory>().Create(typeof(SequencePlayer));
-        var view = new CMiX.Studio.Avalonia.Views.SequencePlayer { DataContext = player };
+        var player = (VideoPlayer)TestServiceProviderFactory.Create().GetRequiredService<ControlFactory>().Create(typeof(VideoPlayer));
+        var view = new CMiX.Studio.Avalonia.Views.VideoPlayer { DataContext = player };
         Host(view);
         Assert.True(player.Playing.Value);
-        Assert.True(player.Looping.Value);
         player.Playing.Value = false;
-        player.Looping.Value = false;
 
         foreach (var toggle in view.GetVisualDescendants().OfType<ToggleButtonCMiX>())
             ClickReset(toggle);
 
         Assert.True(player.Playing.Value);
-        Assert.True(player.Looping.Value);
     }
 }
