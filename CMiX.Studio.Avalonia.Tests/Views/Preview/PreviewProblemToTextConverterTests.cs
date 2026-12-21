@@ -19,6 +19,7 @@ public class PreviewProblemToTextConverterTests
     [InlineData(PreviewProblem.OtherGpu, "Cannot open the engine image. Run the engine and the Studio on the same GPU.")]
     [InlineData(PreviewProblem.NoGpuPreview, "No GPU preview in this rendering mode.")]
     [InlineData(PreviewProblem.Failed, "The preview stopped on an error. See the Log.")]
+    [InlineData(PreviewProblem.DeviceLost, "GPU device reset. The preview restarts automatically.")]
     public void Convert_AProblem_GivesItsMessage(PreviewProblem problem, string message)
     {
         var text = Convert(problem);

@@ -11,4 +11,5 @@ public enum PreviewProblem
     OtherGpu,
     NoGpuPreview,
     Failed,
+    DeviceLost,
 }

@@ -172,11 +172,18 @@ public sealed class PreviewReceiver : ObservableObject, IDisposable
             return;
         }
 
-        var result = copy.Copy(info);
-        if (result == SpoutCopyResult.DeviceLost || image.IsLost)
+        if (image.IsLost)
         {
             FreeGpu();
-            log.Warning("Preview: the GPU device is lost. The preview starts again.");
+            Problem = PreviewProblem.DeviceLost;
+            return;
+        }
+
+        var result = copy.Copy(info);
+        if (result == SpoutCopyResult.DeviceLost)
+        {
+            FreeGpu();
+            Problem = PreviewProblem.DeviceLost;
             return;
         }
 
@@ -251,6 +258,9 @@ public sealed class PreviewReceiver : ObservableObject, IDisposable
                 break;
             case PreviewProblem.NoGpuPreview:
                 log.Warning("Preview: this GPU cannot show the preview.");
+                break;
+            case PreviewProblem.DeviceLost:
+                log.Warning("Preview: the GPU device is lost. The preview starts again.");
                 break;
         }
     }

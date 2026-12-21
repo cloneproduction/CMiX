@@ -26,6 +26,8 @@ public sealed class PreviewProblemToTextConverter : IValueConverter
                 return "No GPU preview in this rendering mode.";
             case PreviewProblem.Failed:
                 return "The preview stopped on an error. See the Log.";
+            case PreviewProblem.DeviceLost:
+                return "GPU device reset. The preview restarts automatically.";
             default:
                 return null;
         }

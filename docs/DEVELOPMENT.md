@@ -1468,6 +1468,7 @@ In `CMiX_ENGINE.vl`, the final texture goes to `ChangeFormat` with `R8G8B8A8_UNo
 | `OtherGpu` | Cannot open the engine image. Run the engine and the Studio on the same GPU. | The Studio cannot open the texture of the sender, or the sender is on another GPU. |
 | `NoGpuPreview` | No GPU preview in this rendering mode. | Avalonia has no GPU interop, or the import of the image fails. |
 | `Failed` | The preview stopped on an error. See the Log. | A tick throws. The Log line has the message of the error. |
+| `DeviceLost` | GPU device reset. The preview restarts automatically. | The GPU device of the Studio or of the copy is lost. The next tick gets the GPU objects again. |
 
 ### The tests
 
