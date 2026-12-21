@@ -124,6 +124,7 @@ public sealed class PreviewReceiver : ObservableObject, IDisposable
         if (info == null)
         {
             image.FreeImage();
+            copy?.Close();
             Problem = PreviewProblem.NoSender;
             return;
         }
@@ -131,6 +132,7 @@ public sealed class PreviewReceiver : ObservableObject, IDisposable
         if (info.Format != FormatUnorm && info.Format != FormatUnormSrgb)
         {
             image.FreeImage();
+            copy?.Close();
             Problem = PreviewProblem.WrongFormat;
             return;
         }

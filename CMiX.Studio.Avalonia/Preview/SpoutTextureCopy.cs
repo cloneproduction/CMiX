@@ -108,6 +108,12 @@ public sealed unsafe class SpoutTextureCopy : IDisposable
         return SpoutCopyResult.Copied;
     }
 
+    // Frees the textures of a sender that is gone. The next copy opens the sender again.
+    public void Close()
+    {
+        ReleaseTextures();
+    }
+
     // The 8 bytes of the LUID of the adapter: Low, then High.
     public byte[] AdapterLuid()
     {
