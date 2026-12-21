@@ -15,3 +15,7 @@ using VL.Core.Import;
 
 // The engine asks it which player plays a file.
 [assembly: ImportType(typeof(HapFile), Category = "CMiX.Engine.Texturing.Sources")]
+
+// The anchor pins of the node carry these records.
+[assembly: ImportType(typeof(PlaybackAnchor), Category = "CMiX.Engine.Texturing.Sources")]
+[assembly: ImportType(typeof(PlayheadAnchor), Category = "CMiX.Engine.Texturing.Sources")]

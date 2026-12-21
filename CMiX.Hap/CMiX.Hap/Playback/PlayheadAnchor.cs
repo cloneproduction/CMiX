@@ -6,7 +6,7 @@ namespace CMiX.Hap.Playback;
 // The place from which the playhead extrapolates its position with the shared clock.
 // Time is in seconds of the shared clock. Ticks is the position on the unfolded media line, in ticks of the track.
 // Speed is 0 while paused. An ended anchor holds its position. Generation counts the jumps: a seek and a restart.
-internal sealed record PlayheadAnchor(
+public sealed record PlayheadAnchor(
     long Generation,
     double Time,
     long Ticks,
