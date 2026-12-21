@@ -16,7 +16,7 @@ public class PreviewProblemToTextConverterTests
     [Theory]
     [InlineData(PreviewProblem.NoSender, "No image from the engine (sender CMiX Preview)")]
     [InlineData(PreviewProblem.WrongFormat, "The engine sends a format that the preview cannot show. Send R8G8B8A8.")]
-    [InlineData(PreviewProblem.OtherGpu, "The engine runs on another GPU.")]
+    [InlineData(PreviewProblem.OtherGpu, "Cannot open the engine image. Run the engine and the Studio on the same GPU.")]
     [InlineData(PreviewProblem.NoGpuPreview, "No GPU preview in this rendering mode.")]
     [InlineData(PreviewProblem.Failed, "The preview stopped on an error. See the Log.")]
     public void Convert_AProblem_GivesItsMessage(PreviewProblem problem, string message)

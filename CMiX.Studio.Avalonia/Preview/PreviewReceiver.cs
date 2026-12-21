@@ -186,7 +186,7 @@ public sealed class PreviewReceiver : ObservableObject, IDisposable
         if (result == SpoutCopyResult.OpenFailed)
         {
             image.FreeImage();
-            Problem = PreviewProblem.NoSender;
+            Problem = PreviewProblem.OtherGpu;
             return;
         }
 
@@ -247,7 +247,7 @@ public sealed class PreviewReceiver : ObservableObject, IDisposable
                 log.Warning($"Preview: {senderName} has a wrong format. Send R8G8B8A8_UNorm or R8G8B8A8_UNorm_SRgb.");
                 break;
             case PreviewProblem.OtherGpu:
-                log.Warning("Preview: the engine and the Studio use different GPUs.");
+                log.Warning("Preview: cannot open the engine image. Run the engine and the Studio on the same GPU.");
                 break;
             case PreviewProblem.NoGpuPreview:
                 log.Warning("Preview: this GPU cannot show the preview.");

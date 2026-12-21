@@ -21,7 +21,7 @@ public sealed class PreviewProblemToTextConverter : IValueConverter
             case PreviewProblem.WrongFormat:
                 return "The engine sends a format that the preview cannot show. Send R8G8B8A8.";
             case PreviewProblem.OtherGpu:
-                return "The engine runs on another GPU.";
+                return "Cannot open the engine image. Run the engine and the Studio on the same GPU.";
             case PreviewProblem.NoGpuPreview:
                 return "No GPU preview in this rendering mode.";
             case PreviewProblem.Failed:

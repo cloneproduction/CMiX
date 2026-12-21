@@ -163,6 +163,19 @@ public class PreviewReceiverTests : IDisposable
     });
 
     [GpuFact]
+    public Task Tick_ABadHandle_GivesOtherGpu() => OnUiThread(async () =>
+    {
+        using var map = SpoutTestMap.Create(senderName, 0x1234, 64, 64, Unorm);
+        var image = new FakePreviewImage { DeviceLuid = DefaultAdapterLuid() };
+        using var receiver = new PreviewReceiver(new Log(time), time, image, senderName);
+
+        await receiver.Tick();
+
+        Assert.Equal(PreviewProblem.OtherGpu, receiver.Problem);
+        Assert.Equal(0, image.ImportCount);
+    });
+
+    [GpuFact]
     public Task Tick_TheImportFails_GivesNoGpuPreviewAndOneLogLine() => OnUiThread(async () =>
     {
         using var sender = SpoutTestSender.Create(64, 64, Unorm, Red)!;
