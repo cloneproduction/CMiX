@@ -192,6 +192,14 @@ public sealed class PreviewReceiver : ObservableObject, IDisposable
         if (result == SpoutCopyResult.Busy)
             return;
 
+        if (result == SpoutCopyResult.WrongFormat)
+        {
+            image.FreeImage();
+            copy?.Close();
+            Problem = PreviewProblem.WrongFormat;
+            return;
+        }
+
         if (result == SpoutCopyResult.OpenFailed)
         {
             image.FreeImage();

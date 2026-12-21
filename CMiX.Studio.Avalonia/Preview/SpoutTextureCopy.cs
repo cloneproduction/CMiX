@@ -14,6 +14,7 @@ public sealed unsafe class SpoutTextureCopy : IDisposable
     private const uint FormatUnorm = 28;
     private const uint FormatUnormSrgb = 29;
     private const int DeviceRemoved = unchecked((int)0x887A0005);
+    private const int WaitTimeout = 0x102;
 
     private readonly D3D11 api;
     private ComPtr<ID3D11Device> device;
@@ -92,11 +93,15 @@ public sealed unsafe class SpoutTextureCopy : IDisposable
         }
 
         int acquired = previewMutex.AcquireSync(0, 0);
+        if (acquired == WaitTimeout)
+            return SpoutCopyResult.Busy;
+
         if (acquired != 0)
         {
             if (acquired == DeviceRemoved || IsDeviceLost())
                 return SpoutCopyResult.DeviceLost;
-            return SpoutCopyResult.Busy;
+            ReleaseTextures();
+            return SpoutCopyResult.OpenFailed;
         }
 
         context.CopyResource(preview, source);
