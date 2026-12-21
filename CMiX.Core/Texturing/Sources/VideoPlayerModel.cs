@@ -19,6 +19,7 @@ public record VideoPlayerModel : ItemModel
     public ModulatableValueModel<float> Volume { get; set; } = ModulatableValueModel<float>.Of(1);
     public GenericValueModel<PlayMode> PlayMode { get; set; } = new(Hap.Playback.PlayMode.Loop);
     public GenericValueModel<PlayDirection> Direction { get; set; } = new(PlayDirection.Forward);
+    public GenericValueModel<float> FPS { get; set; } = new(60f);
     public AssetSelectorModel AssetSelector { get; set; } = new();
     public PrefabManagerModel TextureModifierManager { get; set; } = new();
     public PrefabManagerModel ModulatorManager { get; set; } = new();

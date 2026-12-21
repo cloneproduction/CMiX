@@ -258,6 +258,7 @@ public class TextureSourceTests
         Assert.Equal(1f, player.Volume.Value);
         Assert.Equal(CMiX.Hap.Playback.PlayMode.Loop, player.PlayMode.Value);
         Assert.Equal(CMiX.Hap.Playback.PlayDirection.Forward, player.Direction.Value);
+        Assert.Equal(60f, player.FPS.Value);
     }
 
     [Fact]

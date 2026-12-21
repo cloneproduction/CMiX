@@ -21,34 +21,60 @@ public class VideoPlayer : TextureSourceBase, IAssetTextureSource
         Volume = parts.Modulatable<float>().Labeled(nameof(Volume));
         PlayMode = parts.Value<PlayMode>().Labeled(nameof(PlayMode));
         Direction = parts.Value<PlayDirection>().Labeled(nameof(Direction));
+        FPS = parts.Value<float>().Labeled(nameof(FPS));
         AssetSelector = parts.Make<AssetSelector>().OfKind(AssetKind.Video);
 
         Modulators.Add(Playing, SeekTarget, DoSeek, Speed, Volume);
 
-        AssetSelector.PropertyChanged += (s, e) =>
+        AssetSelector.FilePath.PropertyChanged += (s, e) =>
         {
-            if (e.PropertyName != nameof(AssetSelector.Asset))
-                return;
-            OnPropertyChanged(nameof(TakesHapOptions));
-            OnPropertyChanged(nameof(HapOnlyPlayModes));
+            if (e.PropertyName == nameof(GenericValue<string>.Value))
+                UpdateMediaKind();
         };
     }
 
     private static readonly PlayMode[] NoPlayModes = [];
-    private static readonly PlayMode[] PlayModesOfHap = [Hap.Playback.PlayMode.PingPong, Hap.Playback.PlayMode.PlayOnceAndEject];
+    private static readonly PlayMode[] PlayModesOfHapOnly = [Hap.Playback.PlayMode.PingPong, Hap.Playback.PlayMode.PlayOnceAndEject];
 
-    // True while no file is selected, or when the file is HAP. Else the HAP options have no effect.
-    public bool TakesHapOptions => AssetSelector.Asset is not FileAsset file || file.IsHap;
+    private MediaKind mediaKind;
 
-    // The play modes that the selected file cannot play. The view greys them out.
-    public IReadOnlyList<PlayMode> HapOnlyPlayModes
+    // The kind of the selected path. None while no path is selected.
+    public MediaKind MediaKind => mediaKind;
+    public bool TakesDirection => mediaKind is MediaKind.None or MediaKind.Hap;
+    public bool TakesVolume => mediaKind is not MediaKind.ImageSequence;
+    public bool TakesSpeed => mediaKind is not MediaKind.ImageSequence;
+    public bool TakesFPS => mediaKind is MediaKind.None or MediaKind.ImageSequence;
+
+    // The play modes that the selected media cannot play. The view greys them out.
+    public IReadOnlyList<PlayMode> PlayModesNotTaken
     {
         get
         {
-            if (TakesHapOptions)
+            if (mediaKind is MediaKind.None or MediaKind.Hap)
                 return NoPlayModes;
-            return PlayModesOfHap;
+            return PlayModesOfHapOnly;
         }
+    }
+
+    // The asset is not in the repository yet while a model loads: then the path gives the kind.
+    private void UpdateMediaKind()
+    {
+        var asset = AssetSelector.Asset;
+        MediaKind kind;
+        if (asset is not null)
+            kind = MediaKinds.Of(asset);
+        else
+            kind = MediaKinds.Of(AssetSelector.FilePath.Value);
+
+        if (kind == mediaKind)
+            return;
+        mediaKind = kind;
+        OnPropertyChanged(nameof(MediaKind));
+        OnPropertyChanged(nameof(TakesDirection));
+        OnPropertyChanged(nameof(TakesVolume));
+        OnPropertyChanged(nameof(TakesSpeed));
+        OnPropertyChanged(nameof(TakesFPS));
+        OnPropertyChanged(nameof(PlayModesNotTaken));
     }
 
     public ModulatableValue<bool> DoSeek { get; set; }
@@ -60,5 +86,7 @@ public class VideoPlayer : TextureSourceBase, IAssetTextureSource
     // PingPong, PlayOnceAndEject and Direction work only on a HAP file.
     public GenericValue<PlayMode> PlayMode { get; set; }
     public GenericValue<PlayDirection> Direction { get; set; }
+    // The rate of an image sequence, in frames per second.
+    public GenericValue<float> FPS { get; set; }
     public AssetSelector AssetSelector { get; set; }
 }

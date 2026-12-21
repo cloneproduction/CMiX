@@ -32,14 +32,14 @@
 
         <ui:ComboBoxCaptioned
             Caption="{Binding PlayMode.Label}"
-            DisabledItems="{Binding HapOnlyPlayModes}"
+            DisabledItems="{Binding PlayModesNotTaken}"
             ItemsSource="{Views:EnumValues {x:Type Playback:PlayMode}}"
             ResetCommand="{Binding PlayMode.ResetCommand}"
             SelectedItem="{Binding PlayMode.Value}" />
 
         <ui:ComboBoxCaptioned
             Caption="{Binding Direction.Label}"
-            IsEnabled="{Binding TakesHapOptions}"
+            IsEnabled="{Binding TakesDirection}"
             ToolTip.ShowOnDisabled="True"
             ToolTip.Tip="HAP only"
             ItemsSource="{Views:EnumValues {x:Type Playback:PlayDirection}}"

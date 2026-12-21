@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2017-2026 CloneProduction Shanghai Company Limited and CMiX contributors
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
+using CMiX.Core.Assets;
 using CMiX.Core.Factories;
 using CMiX.Core.Tests.Support;
 using CMiX.Core.Texturing.Sources;
@@ -28,48 +29,101 @@ public class VideoPlayerTests : IDisposable
         return path;
     }
 
+    private static readonly PlayMode[] PlayModesOfHapOnly = [PlayMode.PingPong, PlayMode.PlayOnceAndEject];
+
     [Fact]
-    public void TakesHapOptions_WithoutAFile_IsTrueAndGreysOutNoPlayMode()
+    public void Create_WithoutAPath_TakesEveryOptionAndEveryPlayMode()
     {
         var player = Create();
 
-        Assert.True(player.TakesHapOptions);
-        Assert.Empty(player.HapOnlyPlayModes);
+        Assert.Equal(MediaKind.None, player.MediaKind);
+        Assert.True(player.TakesDirection);
+        Assert.True(player.TakesVolume);
+        Assert.True(player.TakesSpeed);
+        Assert.True(player.TakesFPS);
+        Assert.Empty(player.PlayModesNotTaken);
     }
 
     [Fact]
-    public void SetAssetFromPath_AHapFile_TakesTheHapOptions()
+    public void SetAssetFromPath_AHapFile_TakesEverythingButFPS()
     {
         var player = Create();
 
         player.AssetSelector.SetAssetFromPath(HapFixture);
 
-        Assert.True(player.TakesHapOptions);
-        Assert.Empty(player.HapOnlyPlayModes);
+        Assert.Equal(MediaKind.Hap, player.MediaKind);
+        Assert.True(player.TakesDirection);
+        Assert.True(player.TakesVolume);
+        Assert.True(player.TakesSpeed);
+        Assert.False(player.TakesFPS);
+        Assert.Empty(player.PlayModesNotTaken);
     }
 
     [Fact]
-    public void SetAssetFromPath_AnotherVideo_GreysOutPingPongAndEject()
+    public void SetAssetFromPath_AnotherVideo_GreysOutDirectionFPSPingPongAndEject()
     {
         var player = Create();
 
         player.AssetSelector.SetAssetFromPath(OtherVideo());
 
-        Assert.False(player.TakesHapOptions);
-        Assert.Equal([PlayMode.PingPong, PlayMode.PlayOnceAndEject], player.HapOnlyPlayModes);
+        Assert.Equal(MediaKind.Video, player.MediaKind);
+        Assert.False(player.TakesDirection);
+        Assert.True(player.TakesVolume);
+        Assert.True(player.TakesSpeed);
+        Assert.False(player.TakesFPS);
+        Assert.Equal(PlayModesOfHapOnly, player.PlayModesNotTaken);
     }
 
     [Fact]
-    public void SetAssetFromPath_AnotherVideo_TellsTheViewThatTheHapOptionsChanged()
+    public void SetAssetFromPath_AFolder_TakesOnlyFPSAndThePlayModesOfASequence()
     {
         var player = Create();
+
+        player.AssetSelector.SetAssetFromPath(_tempDir.Path);
+
+        Assert.Equal(MediaKind.ImageSequence, player.MediaKind);
+        Assert.False(player.TakesDirection);
+        Assert.False(player.TakesVolume);
+        Assert.False(player.TakesSpeed);
+        Assert.True(player.TakesFPS);
+        Assert.Equal(PlayModesOfHapOnly, player.PlayModesNotTaken);
+    }
+
+    [Fact]
+    public void SetAssetFromPath_AFolderAfterAFile_TellsTheViewThatEveryFlagChanged()
+    {
+        var player = Create();
+        player.AssetSelector.SetAssetFromPath(OtherVideo());
         var changed = new List<string>();
         player.PropertyChanged += (s, e) => changed.Add(e.PropertyName);
 
-        player.AssetSelector.SetAssetFromPath(OtherVideo());
+        player.AssetSelector.SetAssetFromPath(_tempDir.Path);
 
-        Assert.Contains(nameof(VideoPlayer.TakesHapOptions), changed);
-        Assert.Contains(nameof(VideoPlayer.HapOnlyPlayModes), changed);
+        Assert.Contains(nameof(VideoPlayer.MediaKind), changed);
+        Assert.Contains(nameof(VideoPlayer.TakesDirection), changed);
+        Assert.Contains(nameof(VideoPlayer.TakesVolume), changed);
+        Assert.Contains(nameof(VideoPlayer.TakesSpeed), changed);
+        Assert.Contains(nameof(VideoPlayer.TakesFPS), changed);
+        Assert.Contains(nameof(VideoPlayer.PlayModesNotTaken), changed);
+    }
+
+    [Fact]
+    public void FromModel_AFolderNotInTheRepository_TakesTheFlagsOfASequence()
+    {
+        var saved = Create();
+        saved.AssetSelector.SetAssetFromPath(_tempDir.Path);
+        var model = saved.ToModel();
+
+        var player = Create();
+        player.FromModel(model);
+
+        Assert.IsType<FolderAsset>(player.AssetSelector.Asset);
+        Assert.Equal(MediaKind.ImageSequence, player.MediaKind);
+        Assert.False(player.TakesDirection);
+        Assert.False(player.TakesVolume);
+        Assert.False(player.TakesSpeed);
+        Assert.True(player.TakesFPS);
+        Assert.Equal(PlayModesOfHapOnly, player.PlayModesNotTaken);
     }
 
     [Fact]
