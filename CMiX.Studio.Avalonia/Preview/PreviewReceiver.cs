@@ -31,7 +31,6 @@ public sealed class PreviewReceiver : ObservableObject, IDisposable
     // Null until the receiver reads the interop.
     private bool? interopSupported;
     private SpoutTextureCopy? copy;
-    private bool copyFailed;
 
     public PreviewReceiver(Log log, TimeProvider time, IPreviewImage image, string senderName)
     {
@@ -154,11 +153,7 @@ public sealed class PreviewReceiver : ObservableObject, IDisposable
             return;
         }
 
-        if (copy == null && !copyFailed)
-        {
-            copy = SpoutTextureCopy.Create();
-            copyFailed = copy == null;
-        }
+        copy ??= SpoutTextureCopy.Create();
 
         if (copy == null)
         {
@@ -280,7 +275,6 @@ public sealed class PreviewReceiver : ObservableObject, IDisposable
         image.FreeImage();
         copy?.Dispose();
         copy = null;
-        copyFailed = false;
         interopSupported = null;
     }
 
