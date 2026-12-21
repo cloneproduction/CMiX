@@ -35,6 +35,12 @@ and they win over the first rule of Answers.
 - One idea per answer. Code shows today and the fix, not the whole class.
 - Stay in the layer the owner asks about: Studio or engine, C# or VL.
 - No hedge words: probably, worth noting, genuinely, basically.
+- Write so the owner understands at the first read. Five short lines at most before the question.
+- Say what the owner sees on the wall or in the Studio, with a number: "the second wall is 3 frames late".
+  Not how the code makes it happen, unless the owner asks.
+- One reason, not a list of reasons.
+- A choice is three lines: "A does this. B does that. I recommend A."
+- When the owner asks to explain again, the first answer was too complex. Make the next one shorter, not longer.
 
 ## Commits
 
@@ -63,6 +69,7 @@ and they win over the first rule of Answers.
 - A plan starts with its purpose, in one to three sentences: who uses the feature
   at Dataland, at which moment of a show, and why.
 - A plan proves each claim about a failure (an outage, an error, a cancel) with a test or a line of code.
+- A fix of a failure path says what the next tick or the next call does, and its test calls twice.
 - A plan proves each claim about Avalonia (a pseudo class, a priority, a layout) or a pixel place with a probe test before the owner reads it.
 - A plan has phases and steps. Each step carries a complexity from 1 to 5:
   1 goes to a Sonnet subagent, 2, 3 and 4 to an Opus subagent.
