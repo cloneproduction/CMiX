@@ -334,7 +334,7 @@
                 <Pin Id="UZVMZoCO3jBL3HCQ8q97nf" Name="ICMiXServiceBeatSource" Kind="InputPin" />
                 <Pin Id="JfiQYCYyR29OwLPWUoexh5" Name="Output" Kind="StateOutputPin" />
               </Node>
-              <Node Bounds="298,1931,46,26" Id="TreX4eewXX6PrXSb91OGFZ">
+              <Node Bounds="368,1950,46,26" Id="TreX4eewXX6PrXSb91OGFZ">
                 <p:NodeReference LastCategoryFullName="CMiX.Engine.Texturing.Filters.Dither" LastDependency="CMiX_ENGINE.Definitions.vl">
                   <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
                   <CategoryReference Kind="ClassType" Name="Dither" />
@@ -343,6 +343,39 @@
                 <Pin Id="CMGHKCvrk3VLtr0Y3YqfAY" Name="Node Context" Kind="InputPin" IsHidden="true" />
                 <Pin Id="TT2y2YHlVyKPvyMWCnGDqg" Name="ViewModel" Kind="InputPin" />
                 <Pin Id="G2khGFW54GCPbMuUtHzgb3" Name="Output" Kind="StateOutputPin" />
+              </Node>
+              <Node Bounds="243,1950,58,26" Id="VPnFZm4t2N3NMYOURRDDXI">
+                <p:NodeReference LastCategoryFullName="CMiX.Engine.Assets.VideoPlayer" LastDependency="CMiX_ENGINE.Definitions.vl">
+                  <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
+                  <CategoryReference Kind="ClassType" Name="VideoPlayer" />
+                  <Choice Kind="OperationCallFlag" Name="Create" />
+                </p:NodeReference>
+                <Pin Id="DNZYlEUEa96QXayYX4lZ3V" Name="Node Context" Kind="InputPin" IsHidden="true" />
+                <Pin Id="NgIxFzGzBpsPBAyWiy7ot3" Name="ViewModel" Kind="InputPin" />
+                <Pin Id="Ar3UXu5tV9KL4e6U51lt1R" Name="Output" Kind="StateOutputPin" />
+              </Node>
+              <Node Bounds="243,1920,71,26" Id="O64p6xkABhgMwcCoVIZIdc">
+                <p:NodeReference LastCategoryFullName="CMiX.Engine.Assets.SequencePlayer" LastDependency="CMiX_ENGINE.Definitions.vl">
+                  <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
+                  <CategoryReference Kind="ClassType" Name="SequencePlayer" />
+                  <Choice Kind="OperationCallFlag" Name="Create" />
+                </p:NodeReference>
+                <Pin Id="G3fdD1J41xmO7zZhuDyP6p" Name="Node Context" Kind="InputPin" IsHidden="true" />
+                <Pin Id="NnDzWTu6cAkLUjPcRxDXrI" Name="ViewModel" Kind="InputPin" />
+                <Pin Id="EJjua4Ff5CIOATnyUjvZ6n" Name="ICMiXServiceMachineRole" Kind="InputPin" />
+                <Pin Id="UxxKW96xL2NNFr8fxAmXsK" Name="Output" Kind="StateOutputPin" />
+                <Pin Id="BBgyX0JD7XMP2js1FdVNPY" Name="EngineControlLookup" Kind="InputPin" />
+              </Node>
+              <Node Bounds="243,1890,46,26" Id="KrXAUKUUzAcLRtEQtzJBHn">
+                <p:NodeReference LastCategoryFullName="CMiX.Engine.Assets.Image" LastDependency="CMiX_ENGINE.Definitions.vl">
+                  <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
+                  <CategoryReference Kind="Category" Name="CMiX" />
+                  <CategoryReference Kind="ClassType" Name="Image" />
+                  <Choice Kind="OperationCallFlag" Name="Create" />
+                </p:NodeReference>
+                <Pin Id="MEwYvHnQYEkNVyESKJYqzE" Name="Node Context" Kind="InputPin" IsHidden="true" />
+                <Pin Id="RPQBAdeiLvEPVhSmWweaDE" Name="ViewModel" Kind="InputPin" />
+                <Pin Id="LZTYg6ilUNcMzT1zskYDMQ" Name="Output" Kind="StateOutputPin" />
               </Node>
             </Patch>
           </Node>
@@ -872,8 +905,16 @@
               <p:fontsize p:Type="Int32">10</p:fontsize>
             </p:ValueBoxSettings>
           </Pad>
+          <Pad Id="R7Fr8HQPFpXLjhfLBx6XuV" Comment="IsPrimary" Bounds="950,600,35,35" ShowValueBox="true" isIOBox="true" Value="False">
+            <p:TypeAnnotation LastCategoryFullName="Primitive" LastDependency="VL.CoreLib.vl">
+              <Choice Kind="ImmutableTypeFlag" Name="Boolean" />
+            </p:TypeAnnotation>
+            <p:ValueBoxSettings>
+              <p:buttonmode p:Assembly="VL.UI.Forms" p:Type="VL.HDE.PatchEditor.Editors.ButtonModeEnum">Toggle</p:buttonmode>
+            </p:ValueBoxSettings>
+          </Pad>
         </Canvas>
-        <Patch Id="EsviGUM4AunOLDWofKZCgG" Name="Create">
+        <Patch Id="EsviGUM4AunOLDWofKZCgG" Name="Create" ParticipatingElements="VZjIy5cQDGvNnoKk3wcPF0">
           <Pin Id="CymfyR1qWlfQKN3Q1tZZ5z" Name="SyncOptions" Kind="InputPin" />
           <Pin Id="Ktd12fzyMBVLk7duxT7pqw" Name="AssetResolver" Kind="InputPin" />
           <Pin Id="FpAKLeWSEq2LugcorugoCI" Name="TilingInfo" Kind="InputPin" />
@@ -959,7 +1000,7 @@
         <Link Id="CVpaRuYOfyiPR7dMyZRQaW" Ids="TKhauF6644jOYQNj6HynQt,Oeowr7XwTwHOQjpYYgQsOf" />
         <Link Id="RzGDriMuSfzNcGFyFZsH2f" Ids="MdbmbtpIypcNqZ9AX0DYlJ,CdOhB1hx8bpQQryKH8e0xO" />
         <Link Id="LrmcPhcqN1rNd7qKJseMH9" Ids="DXySWbJFDwRQHNdloPllxU,FfCsybbsPGgQDva01ZxEQF" IsHidden="true" />
-        <Link Id="DLJ8plwqHgaOQCSqjV6XIG" Ids="FfCsybbsPGgQDva01ZxEQF,TiQOtTdaOVhOeJoklqudPe" />
+        <Link Id="VZjIy5cQDGvNnoKk3wcPF0" Ids="R7Fr8HQPFpXLjhfLBx6XuV,TiQOtTdaOVhOeJoklqudPe" />
       </Patch>
     </Node>
   </Patch>

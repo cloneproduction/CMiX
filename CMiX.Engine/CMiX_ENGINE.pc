@@ -1,5 +1,6 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
 <PublicChannels>
+  <Channel Name="HapPlayer.322a5ee8-5950-4535-b163-5c35060c391a.Anchor" Type="PlaybackAnchor [CMiX.Hap.Playback]" />
   <Channel Name="ModulatorOutput.05cd876c-1a86-4d62-8491-518e24bfda80.Value" Type="Spread [Collections]&lt;Float32 [Primitive]&gt;" />
   <Channel Name="ModulatorOutput.05d9087c-335a-40b5-8eb2-1cf608324690.Bass" Type="Spread [Collections]&lt;Float32 [Primitive]&gt;" />
   <Channel Name="ModulatorOutput.05d9087c-335a-40b5-8eb2-1cf608324690.FFT" Type="Spread [Collections]&lt;Float32 [Primitive]&gt;" />
@@ -191,6 +192,7 @@
   <Channel Name="ModulatorOutput.ec5d2f87-007f-4f14-b9e9-976f9dc291ff.Value" Type="Spread [Collections]&lt;Float32 [Primitive]&gt;" />
   <Channel Name="ModulatorOutput.ef462487-e91e-461d-826d-a5754a63a6fc.Value" Type="Spread [Collections]&lt;Float32 [Primitive]&gt;" />
   <Channel Name="ModulatorOutput.f2b2c014-c33b-4bb6-a638-5cd116883570.Value" Type="Spread [Collections]&lt;Float32 [Primitive]&gt;" />
+  <Channel Name="ModulatorOutput.f2bb05be-4ca6-4283-850f-9c3b16251733.Value" Type="Spread [Collections]&lt;Float32 [Primitive]&gt;" />
   <Channel Name="ModulatorOutput.f40ce537-0f99-4bb3-af7c-5a1b8cacbeca.Cycles" Type="Integer32 [Primitive]" />
   <Channel Name="ModulatorOutput.f40ce537-0f99-4bb3-af7c-5a1b8cacbeca.Phase" Type="Spread [Collections]&lt;Float32 [Primitive]&gt;" />
   <Channel Name="ModulatorOutput.f6247f05-de23-431d-a2a6-ddee3e05c2c4.Bass" Type="Spread [Collections]&lt;Float32 [Primitive]&gt;" />
@@ -210,5 +212,6 @@
   <Channel Name="ModulatorOutput.ff5056b7-63cc-46f4-8e3d-d229f6ab1e48.High" Type="Spread [Collections]&lt;Float32 [Primitive]&gt;" />
   <Channel Name="ModulatorOutput.ff5056b7-63cc-46f4-8e3d-d229f6ab1e48.HigherMid" Type="Spread [Collections]&lt;Float32 [Primitive]&gt;" />
   <Channel Name="ModulatorOutput.ff5056b7-63cc-46f4-8e3d-d229f6ab1e48.LowerMid" Type="Spread [Collections]&lt;Float32 [Primitive]&gt;" />
+  <Channel Name="SequencePlayer.322a5ee8-5950-4535-b163-5c35060c391a.Playhead" Type="Integer32 [Primitive]" />
   <Channel Name="SquencePlayer.34115990-e930-433e-8e1a-f831da2e2243.Playhead" Type="Integer32 [Primitive]" />
 </PublicChannels>
