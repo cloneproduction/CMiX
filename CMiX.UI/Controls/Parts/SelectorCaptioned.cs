@@ -13,6 +13,7 @@ using Avalonia.Controls.Templates;
 using Avalonia.Data;
 using Avalonia.Input;
 using Avalonia.Interactivity;
+using Avalonia.Threading;
 using CMiX.UI.Controls.Number;
 using CMiX.UI.Menus;
 using CMiX.UI.Values;
@@ -58,14 +59,17 @@ public abstract class SelectorCaptioned : UserControlCaptioned, IValueText
 
     string IValueText.CopyValueText() => SelectedItem?.ToString() ?? string.Empty;
 
-    bool IValueText.CanPasteValueText(string? text) => ItemWithText(text) is not null;
+    bool IValueText.CanPasteValueText(string? text) => ItemWithText(text) is { } item && Takes(item);
 
     void IValueText.PasteValueText(string? text)
     {
         var item = ItemWithText(text);
-        if (item is not null)
+        if (item is not null && Takes(item))
             SelectedItem = item;
     }
+
+    // False for an item that the user cannot pick, as a greyed entry of ComboBoxCaptioned.
+    protected virtual bool Takes(object? item) => true;
 
     // The items that the selector watches, so it sets the selection again when the item comes into the list.
     private INotifyCollectionChanged? _observedItemsSource;
@@ -125,10 +129,20 @@ public abstract class SelectorCaptioned : UserControlCaptioned, IValueText
     }
 
     // Only a pick of the user goes out. A clear of the inner control does not clear the selection of the model.
+    // A pick that the control refuses, by the wheel or the keyboard, puts the inner control back on the selection.
     private void OnInnerSelectionChanged(object? sender, SelectionChangedEventArgs e)
     {
-        if (e.AddedItems.Count > 0)
-            SelectedItem = e.AddedItems[0];
+        if (e.AddedItems.Count == 0)
+            return;
+
+        var item = e.AddedItems[0];
+        if (Takes(item))
+        {
+            SelectedItem = item;
+            return;
+        }
+
+        Dispatcher.UIThread.Post(ReassertSelection);
     }
 
     // The inner control gets its items through a binding. It can get them after the selection

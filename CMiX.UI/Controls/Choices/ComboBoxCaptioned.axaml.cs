@@ -1,6 +1,7 @@
 ﻿// SPDX-FileCopyrightText: 2017-2026 CloneProduction Shanghai Company Limited and CMiX contributors
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
+using System.Collections;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
@@ -23,7 +24,19 @@ public partial class ComboBoxCaptioned : SelectorCaptioned
         Follow(_innerComboBox);
 
         if (_innerComboBox is not null)
+        {
             _innerComboBox.PropertyChanged += OnInnerComboBoxPropertyChanged;
+            _innerComboBox.ContainerPrepared += (s, e) => EnableContainer(e.Container);
+        }
+    }
+
+    // The entries that the list shows greyed out. The user cannot pick them. Null greys out nothing.
+    public static readonly StyledProperty<IEnumerable?> DisabledItemsProperty =
+        AvaloniaProperty.Register<ComboBoxCaptioned, IEnumerable?>(nameof(DisabledItems));
+    public IEnumerable? DisabledItems
+    {
+        get => GetValue(DisabledItemsProperty);
+        set => SetValue(DisabledItemsProperty, value);
     }
 
     // True when the drop-down has a search field (see ComboBoxSearch).
@@ -49,6 +62,38 @@ public partial class ComboBoxCaptioned : SelectorCaptioned
         base.OnPropertyChanged(change);
         if (change.Property == ItemTemplateProperty)
             SendItemTemplate();
+        if (change.Property == DisabledItemsProperty)
+            EnableRealizedContainers();
+    }
+
+    private void EnableRealizedContainers()
+    {
+        if (_innerComboBox is null)
+            return;
+
+        foreach (var container in _innerComboBox.GetRealizedContainers())
+            EnableContainer(container);
+    }
+
+    private void EnableContainer(Control container)
+    {
+        var item = _innerComboBox?.ItemFromContainer(container);
+        container.IsEnabled = !IsDisabled(item);
+    }
+
+    protected override bool Takes(object? item) => !IsDisabled(item);
+
+    private bool IsDisabled(object? item)
+    {
+        if (DisabledItems is null)
+            return false;
+
+        foreach (var disabled in DisabledItems)
+        {
+            if (Equals(disabled, item))
+                return true;
+        }
+        return false;
     }
 
     // A null template sets nothing on the inner box, so the item template of its theme stays.
