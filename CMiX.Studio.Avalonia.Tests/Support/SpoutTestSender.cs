@@ -89,7 +89,12 @@ internal sealed unsafe class SpoutTestSender : IDisposable
             };
             SilkMarshal.ThrowHResult(device.CreateTexture2D(in description, null, ref staging));
 
-            SilkMarshal.ThrowHResult(mutex.AcquireSync(0, HoldTimeoutMilliseconds));
+            int acquired = mutex.AcquireSync(0, HoldTimeoutMilliseconds);
+            if (acquired != 0)
+            {
+                throw new InvalidOperationException($"AcquireSync gave 0x{acquired:X}.");
+            }
+
             context.CopyResource(staging, shared);
             mutex.ReleaseSync(0);
             context.Flush();

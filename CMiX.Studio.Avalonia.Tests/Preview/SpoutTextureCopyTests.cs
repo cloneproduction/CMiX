@@ -75,12 +75,11 @@ public class SpoutTextureCopyTests
         using var copy = SpoutTextureCopy.Create()!;
 
         copy.Copy(InfoOf(small, 64, Unorm));
-        var first = copy.PreviewHandle;
         var result = copy.Copy(InfoOf(large, 128, Unorm));
 
         Assert.Equal(SpoutCopyResult.Copied, result);
-        Assert.NotEqual(first, copy.PreviewHandle);
         Assert.Equal(128u, copy.PreviewWidth);
+        Assert.Equal(Red, large.ReadPixel(copy.PreviewHandle));
     }
 
     [GpuFact]
