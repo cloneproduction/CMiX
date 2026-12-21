@@ -1,0 +1,37 @@
+// SPDX-FileCopyrightText: 2017-2026 CloneProduction Shanghai Company Limited and CMiX contributors
+// SPDX-License-Identifier: LGPL-3.0-or-later
+
+using System.Globalization;
+using CMiX.Studio.Avalonia.Preview;
+using CMiX.Studio.Avalonia.Views.Preview;
+using Xunit;
+
+namespace CMiX.Studio.Avalonia.Tests.Views.Preview;
+
+public class PreviewProblemToTextConverterTests
+{
+    private static object? Convert(object? problem) =>
+        new PreviewProblemToTextConverter().Convert(problem, typeof(string), null, CultureInfo.InvariantCulture);
+
+    [Theory]
+    [InlineData(PreviewProblem.NoSender, "No image from the engine (sender CMiX Preview)")]
+    [InlineData(PreviewProblem.WrongFormat, "The engine sends a format that the preview cannot show. Send R8G8B8A8.")]
+    [InlineData(PreviewProblem.OtherGpu, "The engine runs on another GPU.")]
+    [InlineData(PreviewProblem.NoGpuPreview, "No GPU preview in this rendering mode.")]
+    public void Convert_AProblem_GivesItsMessage(PreviewProblem problem, string message)
+    {
+        var text = Convert(problem);
+
+        Assert.Equal(message, text);
+    }
+
+    [Theory]
+    [InlineData(PreviewProblem.None)]
+    [InlineData(null)]
+    public void Convert_NoProblem_GivesNoText(PreviewProblem? problem)
+    {
+        var text = Convert(problem);
+
+        Assert.Null(text);
+    }
+}

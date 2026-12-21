@@ -7,6 +7,7 @@
     xmlns:ViewsTree="clr-namespace:CMiX.Studio.Avalonia.Views.Tree"
     xmlns:ViewsNetworking="clr-namespace:CMiX.Studio.Avalonia.Views.Shell.Networking"
     xmlns:ViewsLogs="clr-namespace:CMiX.Studio.Avalonia.Views.Shell.Logs"
+    xmlns:ViewsPreview="clr-namespace:CMiX.Studio.Avalonia.Views.Preview"
     xmlns:ViewsTempo="clr-namespace:CMiX.Studio.Avalonia.Views.Tempo"
     xmlns:Views="clr-namespace:CMiX.Studio.Avalonia.Views"
     xmlns:StudioAreas="clr-namespace:CMiX.Studio.Avalonia.Shell.Areas"
@@ -120,6 +121,10 @@
 
                 <DataTemplate DataType="{x:Type StudioAreas:LogPanelChoice}">
                     <ViewsLogs:ListLog DataContext="{Binding Context.Log, ElementName=panelSide}" />
+                </DataTemplate>
+
+                <DataTemplate DataType="{x:Type StudioAreas:PreviewPanelChoice}">
+                    <ViewsPreview:PanelPreview DataContext="{Binding Context.Preview, ElementName=panelSide}" />
                 </DataTemplate>
 
             </ContentControl.DataTemplates>

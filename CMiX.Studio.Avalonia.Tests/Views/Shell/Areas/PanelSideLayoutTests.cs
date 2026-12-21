@@ -10,6 +10,7 @@ using CMiX.Studio.Avalonia.Shell.Areas;
 using CMiX.Studio.Avalonia.Shell.Windows;
 using CMiX.Studio.Avalonia.Tests.Support;
 using CMiX.Studio.Avalonia.Views;
+using CMiX.Studio.Avalonia.Views.Preview;
 using CMiX.Studio.Avalonia.Views.Shell.Areas;
 using CMiX.Studio.Avalonia.Views.Shell.Logs;
 using CMiX.Studio.Avalonia.Views.Shell.Windows;
@@ -191,9 +192,9 @@ public class PanelSideLayoutTests : IDisposable
 
         var entries = Scene.EntriesOf(screen.Left);
 
-        Assert.Equal(["Tree", "Tabs", "Assets", "Inspector", "Project", "Tempo", "Network", "Log"], entries.Select(entry => ((PanelChoice)entry.DataContext!).Name));
-        Assert.Equal(["Tree", "Tabs", "Resources", "Inspector", "Settings", "Beat", "Network", "Info"], entries.Select(entry => entry.GetVisualDescendants().OfType<AppIcon>().Single().IconKey));
-        Assert.Equal(["Tree", "Tabs", "Assets", "Inspector", "Project", "Tempo", "Network", "Log"], entries.Select(entry => entry.GetVisualDescendants().OfType<TextBlock>().Single().Text));
+        Assert.Equal(["Tree", "Tabs", "Assets", "Inspector", "Project", "Tempo", "Network", "Log", "Preview"], entries.Select(entry => ((PanelChoice)entry.DataContext!).Name));
+        Assert.Equal(["Tree", "Tabs", "Resources", "Inspector", "Settings", "Beat", "Network", "Info", "Preview"], entries.Select(entry => entry.GetVisualDescendants().OfType<AppIcon>().Single().IconKey));
+        Assert.Equal(["Tree", "Tabs", "Assets", "Inspector", "Project", "Tempo", "Network", "Log", "Preview"], entries.Select(entry => entry.GetVisualDescendants().OfType<TextBlock>().Single().Text));
     }
 
     [AvaloniaFact]
@@ -205,6 +206,17 @@ public class PanelSideLayoutTests : IDisposable
         var list = screen.Window.GetVisualDescendants().OfType<ListLog>().Single();
 
         Assert.Same(screen.ViewModel.Log, list.DataContext);
+    }
+
+    [AvaloniaFact]
+    public void Choose_ThePreview_ShowsAPanelPreviewBoundToThePreviewOfTheContext()
+    {
+        var screen = Show();
+        TestServiceProviderFactory.ShowChoice(screen.ViewModel, PanelChoice.Preview, PanelSidePosition.Left);
+
+        var panel = screen.Window.GetVisualDescendants().OfType<PanelPreview>().Single();
+
+        Assert.Same(screen.ViewModel.Preview, panel.DataContext);
     }
 
     [AvaloniaFact]
@@ -416,7 +428,7 @@ public class PanelSideLayoutTests : IDisposable
         var host = new PanelSide { Choices = PanelChoice.All, Choice = PanelChoice.Tabs };
 
         Assert.Same(PanelChoice.Tabs, host.Choice);
-        Assert.Equal(8, host.Choices!.Cast<object>().Count());
+        Assert.Equal(9, host.Choices!.Cast<object>().Count());
         host.Choice = PanelChoice.Assets;
         Assert.Same(PanelChoice.Assets, host.Choice);
     }

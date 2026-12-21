@@ -16,14 +16,14 @@ public class PanelChoiceTests
         Assert.IsType<TreePanelChoice>(PanelChoice.Tree);
         Assert.Equal(0, all.IndexOf(PanelChoice.Tree));
         Assert.Equal("Tree", PanelChoice.Tree.Name);
-        Assert.Equal(new[] { PanelChoice.Tree, PanelChoice.Tabs, PanelChoice.Assets, PanelChoice.Inspector, PanelChoice.Settings, PanelChoice.Tempo, PanelChoice.Network, PanelChoice.Log }, all);
+        Assert.Equal(new[] { PanelChoice.Tree, PanelChoice.Tabs, PanelChoice.Assets, PanelChoice.Inspector, PanelChoice.Settings, PanelChoice.Tempo, PanelChoice.Network, PanelChoice.Log, PanelChoice.Preview }, all);
     }
 
     // The keys are saved in the area tree of studio-settings.json. They stay the same, so saved layouts keep opening.
     [Fact]
     public void Key_EveryChoice_IsTheKeyOfSavedLayouts()
     {
-        Assert.Equal(["Tree", "Tabs", "Assets", "Inspector", "Settings", "Tempo", "Network", "Log"], PanelChoice.All.Select(choice => choice.Key));
+        Assert.Equal(["Tree", "Tabs", "Assets", "Inspector", "Settings", "Tempo", "Network", "Log", "Preview"], PanelChoice.All.Select(choice => choice.Key));
     }
 
     [Fact]

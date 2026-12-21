@@ -6,6 +6,7 @@
     xmlns:tempo="clr-namespace:CMiX.Studio.Avalonia.Tempo"
     xmlns:Areas="clr-namespace:CMiX.Studio.Avalonia.Views.Shell.Areas"
     xmlns:ViewsNetworking="clr-namespace:CMiX.Studio.Avalonia.Views.Shell.Networking"
+    xmlns:ViewsPreview="clr-namespace:CMiX.Studio.Avalonia.Views.Preview"
     xmlns:Modulation="clr-namespace:CMiX.Studio.Avalonia.Views.Modulation"
     xmlns:ViewsFilters="clr-namespace:CMiX.Studio.Avalonia.Views.Texturing.Filters">
 
@@ -19,6 +20,7 @@
     <ViewsNetworking:SyncPhaseToConnectTextConverter x:Key="SyncPhaseToConnectText" />
     <ViewsNetworking:PeerSyncStateConverter x:Key="PeerSyncState" />
     <Areas:KeyToPanelChoiceConverter x:Key="KeyToPanelChoice" />
+    <ViewsPreview:PreviewProblemToTextConverter x:Key="PreviewProblemToText" />
     <StudioPrefabs:PrefabManagerToReorderTargetConverter x:Key="PrefabManagerToReorderTarget" />
     <ViewsFilters:ColorCurvesChannelToBrushConverter x:Key="ColorCurvesChannelToBrush" />
     <ViewsFilters:ColorCurvesGhostsConverter x:Key="ColorCurvesGhosts" />

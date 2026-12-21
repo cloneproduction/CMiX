@@ -1,0 +1,21 @@
+<UserControl
+    x:Class="CMiX.Studio.Avalonia.Views.Preview.PanelPreview"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:preview="clr-namespace:CMiX.Studio.Avalonia.Preview"
+    x:DataType="preview:PreviewReceiver"
+    x:CompileBindings="True">
+
+    <!-- The image that the engine sends. The message shows while the receiver has a problem. -->
+    <Panel>
+        <TextBlock
+            x:Name="message"
+            HorizontalAlignment="Center"
+            TextAlignment="Center"
+            TextWrapping="Wrap"
+            Foreground="{DynamicResource TextMutedBrush}"
+            Text="{Binding Problem, Converter={StaticResource PreviewProblemToText}}"
+            IsVisible="{Binding $self.Text, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+    </Panel>
+
+</UserControl>

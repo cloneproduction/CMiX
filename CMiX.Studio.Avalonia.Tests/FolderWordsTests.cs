@@ -39,7 +39,7 @@ public class FolderWordsTests
     private static readonly string[] FirstLevelOfStudio = ["Shell", "Prefabs", "Presets", "Tempo", "Tree", "Views", "Preview"];
 
     private static readonly string[] FirstLevelOfViews = ["Shell", "Assets", "Colors", "Compositing", "Curves", "Entities",
-        "Materials", "Modulation", "Prefabs", "Presets", "Rendering", "Tempo", "Text", "Texturing", "Transformation", "Tree"];
+        "Materials", "Modulation", "Prefabs", "Presets", "Rendering", "Tempo", "Text", "Texturing", "Transformation", "Tree", "Preview"];
 
     private static readonly (string Folder, string Reason)[] TestFolders =
     [
