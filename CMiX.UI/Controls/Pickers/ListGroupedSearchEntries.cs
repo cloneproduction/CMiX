@@ -61,12 +61,8 @@ internal sealed class ListGroupedSearchEntries
     internal static ListGroupedSearchEntries For(ListGroupedSearch list)
     {
         var groups = list.Groups ?? [];
-        return new(list, EntryLook.Read(list), groups.SelectMany(GroupAndNested).Any(group => HasKindIcon(list, group)));
+        return new(list, EntryLook.Read(list), groups.Any(group => HasKindIcon(list, group)));
     }
-
-    // The group and the groups of its items, at every depth.
-    private static IEnumerable<PickerGroup> GroupAndNested(PickerGroup group) =>
-        new[] { group }.Concat(group.Items.Where(item => item.OpensGroup).SelectMany(item => GroupAndNested(item.Group!)));
 
     // The chevron of a header. A list that is not collapsible shows the name of the category only, with no chevron.
     internal Chevron? ChevronOf(PickerGroup group)
@@ -94,12 +90,6 @@ internal sealed class ListGroupedSearchEntries
         return entry;
     }
 
-    // The entry of a group whose items open beside it: the kind icon, the header, and the arrow of a submenu at the end.
-    internal ContentControl GroupEntryOpensBeside(PickerGroup group) => EntryOpensBeside(group, group.Header);
-
-    // The entry of an item that opens its group beside it. It has the look of the entry of a group, with the text of the item.
-    internal ContentControl ItemEntryOpensBeside(PickerItem item) => EntryOpensBeside(item.Group!, item.Text);
-
     // With kind icons, an entry starts with the kind icon of its group, so its text starts where the text of every other entry starts.
     internal ContentControl EntryOfItem(PickerGroup group, PickerItem item)
     {
@@ -107,32 +97,6 @@ internal sealed class ListGroupedSearchEntries
             return EntryOfItemIndented(item, look.ItemIndent, null);
 
         return EntryOfItemIndented(item, 0, KindCellOf(group));
-    }
-
-    // An entry of the card that opens beside a group. The card has no header, so the text is not indented.
-    internal ContentControl CardEntry(PickerItem item) => EntryOfItemIndented(item, 0, null);
-
-    private ContentControl EntryOpensBeside(PickerGroup group, string text)
-    {
-        var panel = new DockPanel { HorizontalSpacing = look.IconSpacing };
-        var arrow = new Chevron { VerticalAlignment = VerticalAlignment.Center };
-        DockPanel.SetDock(arrow, Dock.Right);
-        panel.Children.Add(arrow);
-
-        AddKindAndText(panel, group, text);
-
-        var entry = Entry(panel);
-        entry.Classes.Add("opens");
-        DimWhenEmpty(entry, group);
-        return entry;
-    }
-
-    private void AddKindAndText(DockPanel panel, PickerGroup group, string text)
-    {
-        if (hasKindIcons)
-            panel.Children.Add(KindCellOf(group));
-
-        panel.Children.Add(TextOf(text));
     }
 
     // The kind icon of the group, or an empty cell of the same width when the group has no icon.

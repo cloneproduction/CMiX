@@ -5,14 +5,13 @@
     xmlns:ui="https://github.com/cloneproduction/CMiX.UI"
     x:Name="listGroupedSearch">
 
-    <!-- The entry under the highlight is lit. The mouse moves the highlight, as in ListPicker. A header is quieter than an entry.
-         An entry of a group that opens beside it has the class opens. The styles also give the look to the entries of its card. -->
+    <!-- The entry under the highlight is lit. The mouse moves the highlight, as in ListPicker. A header is quieter than an entry. -->
     <UserControl.Styles>
         <!-- The look of an entry is ContentControlEntry. -->
         <Style Selector="ContentControl.entry.disabled">
             <Setter Property="Opacity" Value="{DynamicResource OpacityDisabled}" />
         </Style>
-        <Style Selector="ContentControl.entry.header.dimmed, ContentControl.entry.opens.dimmed">
+        <Style Selector="ContentControl.entry.header.dimmed">
             <Setter Property="Opacity" Value="{DynamicResource OpacityDimmed}" />
         </Style>
         <!-- The icon of an entry has the color of its text. -->

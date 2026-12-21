@@ -19,13 +19,11 @@ using CMiX.UI.Themes;
 namespace CMiX.UI.Controls.Pickers;
 
 // A list of groups, with a search field above it when ShowsSearch is true. A header shows its entry count. A group over CollapseFrom entries starts closed.
-// ListGroupedSearchKeys holds the keys and ListGroupedSearchEntries builds the entries. ListGroupedSearchCard shows a group beside its entry.
-// An item with a Group is a row that opens its group beside it, at any depth. The list holds the leaves of every level for the search.
+// ListGroupedSearchKeys holds the keys and ListGroupedSearchEntries builds the entries.
 public partial class ListGroupedSearch : UserControl, IPickerEntries
 {
     // Group is the group of the list that holds the entry. A header entry has the Chevron of its group, when the list is collapsible.
-    // Opens is the group that the entry opens beside it, or null. InCard is true for an item that shows in a card: the list shows it only as a match of a search.
-    private sealed record EntryRef(PickerGroup Group, PickerItem? Item, ContentControl Visual, Chevron? Chevron, PickerGroup? Opens, bool InCard);
+    private sealed record EntryRef(PickerGroup Group, PickerItem? Item, ContentControl Visual, Chevron? Chevron);
 
     // Every entry of the groups, built once per Groups or Collapsible. A search or a toggle only shows or hides them.
     private readonly List<EntryRef> allEntries = [];
@@ -35,7 +33,6 @@ public partial class ListGroupedSearch : UserControl, IPickerEntries
     private readonly HashSet<PickerGroup> flipped = new(ReferenceEqualityComparer.Instance);
     private readonly PickerKeys keys;
     private readonly ListGroupedSearchKeys groupKeys;
-    private readonly ListGroupedSearchCard card;
     private int highlighted = -1;
 
     // The place of the pointer at its last move over the list, or null.
@@ -47,7 +44,6 @@ public partial class ListGroupedSearch : UserControl, IPickerEntries
         SearchTextProperty.Changed.AddClassHandler<ListGroupedSearch>((list, _) => list.RefilterIfAttached());
         CollapseFromProperty.Changed.AddClassHandler<ListGroupedSearch>((list, _) => list.RefilterIfAttached());
         CollapsibleProperty.Changed.AddClassHandler<ListGroupedSearch>((list, _) => list.RebuildIfAttached());
-        GroupsOpenBesideProperty.Changed.AddClassHandler<ListGroupedSearch>((list, _) => list.RebuildIfAttached());
         ShowsSearchProperty.Changed.AddClassHandler<ListGroupedSearch>((list, _) => list.Focusable = !list.ShowsSearch);
         SelectedValueProperty.Changed.AddClassHandler<ListGroupedSearch>((list, _) => list.MarkSelected());
     }
@@ -56,28 +52,10 @@ public partial class ListGroupedSearch : UserControl, IPickerEntries
     {
         keys = new PickerKeys(this);
         groupKeys = new ListGroupedSearchKeys(this, keys);
-        card = new ListGroupedSearchCard(this);
         InitializeComponent();
-        AddCard(card);
         PART_Search.KeyDown += groupKeys.OnEntryKeyDown;
         KeyDown += groupKeys.OnListKeyDown;
         AddHandler(PointerMovedEvent, (_, e) => pointerAt = e.GetPosition(this), RoutingStrategies.Tunnel, handledEventsToo: true);
-    }
-
-    // The card after an open card. The card asks for it when a row of it opens a group.
-    internal ListGroupedSearchCard NewCard()
-    {
-        var card = new ListGroupedSearchCard(this);
-        AddCard(card);
-        return card;
-    }
-
-    // The popup of a card is a logical child only: the styles of the list reach its entries, and its input does not route
-    // through the list to a toggle that holds the list.
-    private void AddCard(ListGroupedSearchCard card)
-    {
-        LogicalChildren.Add(card.Popup);
-        card.Closed += (_, _) => FocusKeys();
     }
 
     public static readonly StyledProperty<IEnumerable<PickerGroup>?> GroupsProperty =
@@ -126,17 +104,6 @@ public partial class ListGroupedSearch : UserControl, IPickerEntries
     {
         get => GetValue(ShowsSearchProperty);
         set => SetValue(ShowsSearchProperty, value);
-    }
-
-    // True when a group with a header is one entry, and its items open in a card beside the entry, as a submenu.
-    // A search shows the matching items of every group in one level.
-    public static readonly StyledProperty<bool> GroupsOpenBesideProperty =
-        AvaloniaProperty.Register<ListGroupedSearch, bool>(nameof(GroupsOpenBeside));
-
-    public bool GroupsOpenBeside
-    {
-        get => GetValue(GroupsOpenBesideProperty);
-        set => SetValue(GroupsOpenBesideProperty, value);
     }
 
     // The number of entries that show before the list scrolls. A header counts as an entry.
@@ -191,13 +158,10 @@ public partial class ListGroupedSearch : UserControl, IPickerEntries
     // The list keeps the search field while it builds its entries again, so a mark on it holds.
     public Control SearchField => PART_Search;
 
-    // The first card, the one that opens beside an entry of the list. A test reads it.
-    internal ListGroupedSearchCard Card => card;
-
     // The entry of an item, or null when the list has not shown it. The list builds its entries again each time it shows.
     public Control? EntryOf(PickerItem item) => allEntries.FirstOrDefault(entry => ReferenceEquals(entry.Item, item))?.Visual;
 
-    // The header of a group or the entry that opens it beside, or null when the group has no header.
+    // The header of a group, or null when the group has no header.
     public Control? EntryOf(PickerGroup group) => allEntries.FirstOrDefault(entry => entry.Item is null && ReferenceEquals(entry.Group, group))?.Visual;
 
     // The state of a group: open or closed, as the user sees it.
@@ -220,12 +184,6 @@ public partial class ListGroupedSearch : UserControl, IPickerEntries
         }
     }
 
-    // A header entry opens a card beside it, and the search shows no header.
-    internal bool OpensBeside(PickerGroup group) => GroupsOpenBeside && group.HasHeader;
-
-    // True when the highlighted entry opens a group beside it.
-    internal bool HighlightedOpensBeside => highlighted >= 0 && highlighted < entries.Count && entries[highlighted].Opens is not null;
-
     internal void RaiseCancelled() => Cancelled?.Invoke(this, EventArgs.Empty);
 
     protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
@@ -240,24 +198,6 @@ public partial class ListGroupedSearch : UserControl, IPickerEntries
             PART_Search.FocusWhenShown();
         else
             Dispatcher.UIThread.Post(() => Focus(), DispatcherPriority.Input);
-    }
-
-    protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
-    {
-        card.Close();
-        base.OnDetachedFromVisualTree(e);
-    }
-
-    // The keys go to the search field, or to the list when it has no search field.
-    private void FocusKeys()
-    {
-        if (!this.IsAttachedToVisualTree())
-            return;
-
-        if (ShowsSearch)
-            PART_Search.FocusInput();
-        else
-            Focus();
     }
 
     private void RebuildIfAttached()
@@ -280,7 +220,6 @@ public partial class ListGroupedSearch : UserControl, IPickerEntries
 
     private void Refilter()
     {
-        card.Close();
         ShowEntries();
         keys.Reset(FirstStart());
     }
@@ -300,41 +239,17 @@ public partial class ListGroupedSearch : UserControl, IPickerEntries
         var build = ListGroupedSearchEntries.For(this);
         foreach (var group in Groups ?? [])
         {
-            if (OpensBeside(group))
-            {
-                Add(new EntryRef(group, null, build.GroupEntryOpensBeside(group), null, group, InCard: false));
-                AddLeaves(build, group, group);
-                continue;
-            }
-
             if (group.HasHeader)
             {
                 var chevron = build.ChevronOf(group);
-                Add(new EntryRef(group, null, build.HeaderEntry(group, chevron), chevron, null, InCard: false));
+                Add(new EntryRef(group, null, build.HeaderEntry(group, chevron), chevron));
             }
 
             foreach (var item in group.Items)
-            {
-                if (item.OpensGroup)
-                {
-                    Add(new EntryRef(group, item, build.ItemEntryOpensBeside(item), null, item.Group, InCard: false));
-                    AddLeaves(build, group, item.Group!);
-                }
-                else
-                {
-                    Add(new EntryRef(group, item, build.EntryOfItem(group, item), null, null, InCard: false));
-                }
-            }
+                Add(new EntryRef(group, item, build.EntryOfItem(group, item), null));
         }
 
         MarkSelected();
-    }
-
-    // The leaves of a group that shows in a card, at every depth. They show in the list only as the matches of a search.
-    private void AddLeaves(ListGroupedSearchEntries build, PickerGroup group, PickerGroup inCard)
-    {
-        foreach (var item in inCard.Leaves)
-            Add(new EntryRef(group, item, build.EntryOfItem(group, item), null, null, InCard: true));
     }
 
     private bool IsSelected(EntryRef entry) => entry.Item is not null && SelectedValue is not null && Equals(entry.Item.Value, SelectedValue);
@@ -345,8 +260,7 @@ public partial class ListGroupedSearch : UserControl, IPickerEntries
             entry.Visual.Classes.Set("selected", IsSelected(entry));
     }
 
-    // A header and an entry that opens a group beside always show. An item shows when its group is open.
-    // An item of a card shows only as a match of a search.
+    // A header always shows. An item shows when its group is open.
     private void ShowEntries()
     {
         ClearHighlight();
@@ -363,9 +277,7 @@ public partial class ListGroupedSearch : UserControl, IPickerEntries
         {
             var isOpen = IsOpen(entry.Group);
             bool isVisible;
-            if (entry.InCard)
-                isVisible = false;
-            else if (entry.Item is null)
+            if (entry.Item is null)
                 isVisible = true;
             else
                 isVisible = isOpen;
@@ -386,7 +298,7 @@ public partial class ListGroupedSearch : UserControl, IPickerEntries
     {
         var shownItems = new HashSet<PickerItem>(ReferenceEqualityComparer.Instance);
         var ranked = allEntries
-            .Where(entry => entry.Item is { OpensGroup: false } item && Matches(item))
+            .Where(entry => entry.Item is { } item && Matches(item))
             .OrderBy(RankOf)
             .Where(entry => shownItems.Add(entry.Item!))
             .ToList();
@@ -444,7 +356,7 @@ public partial class ListGroupedSearch : UserControl, IPickerEntries
     }
 
     // The selected entry when it shows and can be picked.
-    // Else the first entry that can be picked or that opens a group with an entry that can be picked, else the first header.
+    // Else the first entry that can be picked, else the first header.
     private int FirstStart()
     {
         var selected = entries.FindIndex(IsSelected);
@@ -455,13 +367,7 @@ public partial class ListGroupedSearch : UserControl, IPickerEntries
         return start < 0 && entries.Count > 0 ? 0 : start;
     }
 
-    private static bool CanStart(EntryRef entry)
-    {
-        if (entry.Opens is not null)
-            return entry.Opens.HasEnabledItems;
-
-        return entry.Item is { IsEnabled: true };
-    }
+    private static bool CanStart(EntryRef entry) => entry.Item is { IsEnabled: true };
 
     // The handlers find the index of the entry in the visible entries at the time of the event.
     private void Add(EntryRef entry)
@@ -477,16 +383,6 @@ public partial class ListGroupedSearch : UserControl, IPickerEntries
             var index = entries.IndexOf(entry);
             if (IsUsable(index))
                 Highlight(index);
-
-            ScheduleCard(entry);
-        };
-        entry.Visual.PointerExited += (_, _) => card.CancelPending();
-
-        // A press opens the card at once, so a drag to an entry of the card and the release pick it (see PopupPressDrag).
-        entry.Visual.PointerPressed += (_, e) =>
-        {
-            if (entry.Opens is not null && e.GetCurrentPoint(entry.Visual).Properties.IsLeftButtonPressed)
-                OpenCard(entry);
         };
         entry.Visual.PointerReleased += (_, e) =>
         {
@@ -514,36 +410,7 @@ public partial class ListGroupedSearch : UserControl, IPickerEntries
         return true;
     }
 
-    // A hover on an entry that opens a group opens its card after the delay. A hover on another entry closes the open card after the delay.
-    private void ScheduleCard(EntryRef entry)
-    {
-        if (entry.Opens is not null)
-            card.ScheduleOpen(entry.Opens, entry.Visual);
-        else
-            card.ScheduleClose();
-    }
-
-    private void OpenCard(EntryRef entry)
-    {
-        var index = entries.IndexOf(entry);
-        if (index < 0 || entry.Opens is null)
-            return;
-
-        Highlight(index);
-        card.Open(entry.Opens, entry.Visual);
-    }
-
-    // Opens the card of the highlighted entry that opens a group and highlights its first entry. Enter and Right use it.
-    internal void OpenCardFromKeys()
-    {
-        if (!HighlightedOpensBeside)
-            return;
-
-        OpenCard(entries[highlighted]);
-        card.HighlightFirst();
-    }
-
-    // A pick in the list or in its card. The popup chain sees the pick first, because a handler of Picked can close the popup that holds the list.
+    // The popup chain sees the pick first, because a handler of Picked can close the popup that holds the list.
     internal void Pick(PickerGroup group, PickerItem item)
     {
         PopupClose.RaisePicked(this);
@@ -551,16 +418,12 @@ public partial class ListGroupedSearch : UserControl, IPickerEntries
     }
 
     // A header and an entry that is enabled can be highlighted, clicked and picked. An entry that is not enabled cannot.
-    // An entry that opens a group beside can always be highlighted.
     private bool IsUsable(int index)
     {
         if (index < 0 || index >= entries.Count)
             return false;
 
         var entry = entries[index];
-        if (entry.Opens is not null)
-            return true;
-
         if (entry.Item is not null)
             return entry.Item.IsEnabled;
 
@@ -585,19 +448,13 @@ public partial class ListGroupedSearch : UserControl, IPickerEntries
         entries[highlighted].Visual.Classes.Set("highlighted", true);
     }
 
-    // A header opens or closes its group. An entry that opens a group opens its card. An entry is picked.
+    // A header opens or closes its group. An entry is picked.
     private void Activate(int index)
     {
         if (index < 0 || index >= entries.Count)
             return;
 
         var entry = entries[index];
-        if (entry.Opens is not null)
-        {
-            OpenCard(entry);
-            return;
-        }
-
         if (entry.Item is { IsEnabled: false })
             return;
 
@@ -626,12 +483,10 @@ public partial class ListGroupedSearch : UserControl, IPickerEntries
 
     void IPickerEntries.ClearSearch() => SearchText = string.Empty;
 
-    // Enter is used even on an entry that does nothing. Enter on a group entry opens its card with its first entry highlighted.
+    // Enter is used even on an entry that does nothing.
     bool IPickerEntries.TryActivate(int index)
     {
         Activate(index);
-        if (card.IsOpen)
-            card.HighlightFirst();
         return true;
     }
 
