@@ -77,7 +77,7 @@ public sealed class HapPlayerNode : IDisposable
         out float duration,
         out Int2 size,
         out HapType type,
-        string path = "",
+        VL.Lib.IO.Path? path = null,
         bool open = false,
         bool close = false,
         double time = 0,
@@ -91,7 +91,7 @@ public sealed class HapPlayerNode : IDisposable
         float volume = 1,
         float audioOffset = 0)
     {
-        OpenOrClose(path, open, close);
+        OpenOrClose(path?.ToString() ?? string.Empty, open, close);
         var transport = TransportOf(playing, direction, playMode, speed, seekFrame, doSeek, ChangeTimeOf(changeTime));
         player.Volume = volume;
         player.AudioOffsetMilliseconds = audioOffset;
