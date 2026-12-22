@@ -22,14 +22,41 @@ public class OutputRules
     // The root stack and a stack under no root item give 0.
     public int OutputOf(PrefabManager stack) => OutputAbove(stack.Collection, []);
 
-    // The output of an item after a move: the shown output in the root stack, 0 in every other stack.
-    // A move from the root stack gives 0: the caller keeps the SelectedOutput of the item.
-    public int OutputAfterMove(PrefabManager source, PrefabManager target)
+    // The output of one use: SelectedOutput at the root, the output of the group above it in any other stack.
+    public int OutputOf(IControl item, PrefabManager stack)
     {
-        if (!IsRoot(target.Collection))
-            return 0;
+        if (IsRoot(stack.Collection))
+            return OutputOfRootItem(item);
 
-        return OutputOf(source);
+        return OutputOf(stack);
+    }
+
+    // True for a use in a group: the inspector shows Output greyed out, with the output of the group.
+    public bool FollowsItsGroup(PrefabManager stack) => !IsRoot(stack.Collection);
+
+    // The SelectedOutput of an item after a move from the source stack to the target stack.
+    // A move inside the root stack keeps it. A move into the root stack gives the output that the item showed on.
+    // A move into a group gives 0 only when the item has no other use at the root.
+    public int OutputAfterMove(IControl item, PrefabManager source, PrefabManager target)
+    {
+        if (IsRoot(target.Collection))
+            return OutputOf(item, source);
+
+        if (HasUseAtTheRootOutside(item, source.Collection))
+            return OutputOfRootItem(item);
+
+        return 0;
+    }
+
+    private bool HasUseAtTheRootOutside(IControl item, CollectionManager source)
+    {
+        foreach (var list in repository.ListsOf(item))
+        {
+            if (list != source && IsRoot(list))
+                return true;
+        }
+
+        return false;
     }
 
     private static bool IsRoot(CollectionManager list) => list.Owner is Project;

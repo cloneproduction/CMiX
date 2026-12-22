@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 using CMiX.Core.Compositing;
+using CMiX.Core.Prefabs.Managers;
 using CMiX.Core.Rendering;
 using CMiX.Core.Tests.Support;
 using Microsoft.Extensions.DependencyInjection;
@@ -45,15 +46,83 @@ public class OutputRulesTests
     }
 
     [Fact]
+    public void OutputOf_AUseInAGroup_IgnoresTheOutputOfTheItem()
+    {
+        var shared = AddSharedItem();
+
+        Assert.Equal(3, rules.OutputOf(shared, root.LayerManager));
+    }
+
+    [Fact]
+    public void OutputOf_AUseAtTheRoot_GivesTheOutputOfTheItem()
+    {
+        var shared = AddSharedItem();
+
+        Assert.Equal(5, rules.OutputOf(shared, project.CompositionManager));
+    }
+
+    [Fact]
+    public void FollowsItsGroup_TheRootStack_IsFalse()
+    {
+        Assert.False(rules.FollowsItsGroup(project.CompositionManager));
+        Assert.True(rules.FollowsItsGroup(root.LayerManager));
+        Assert.True(rules.FollowsItsGroup(nested.LayerManager));
+    }
+
+    [Fact]
     public void OutputAfterMove_ToTheRoot_KeepsTheShownOutput()
     {
-        Assert.Equal(3, rules.OutputAfterMove(nested.LayerManager, project.CompositionManager));
+        Assert.Equal(3, rules.OutputAfterMove(nested, root.LayerManager, project.CompositionManager));
+        Assert.Equal(3, rules.OutputAfterMove(nested, root.LayerManager, project.CompositionManager));
+    }
+
+    [Fact]
+    public void OutputAfterMove_InsideTheRoot_KeepsTheSelectedOutput()
+    {
+        Assert.Equal(3, rules.OutputAfterMove(root, project.CompositionManager, project.CompositionManager));
+        Assert.Equal(3, rules.OutputAfterMove(root, project.CompositionManager, project.CompositionManager));
     }
 
     [Fact]
     public void OutputAfterMove_IntoAGroup_GivesZero()
     {
-        Assert.Equal(0, rules.OutputAfterMove(project.CompositionManager, root.LayerManager));
-        Assert.Equal(0, rules.OutputAfterMove(root.LayerManager, nested.LayerManager));
+        project.CompositionManager.AddItem(typeof(Composition));
+        var other = (Composition)project.CompositionManager.SelectedItem;
+        other.SelectedOutput.Value = 5;
+
+        Assert.Equal(0, rules.OutputAfterMove(other, project.CompositionManager, root.LayerManager));
+        Assert.Equal(0, rules.OutputAfterMove(nested, root.LayerManager, root.LayerManager));
+
+        MoveItem(other, project.CompositionManager, root.LayerManager);
+
+        Assert.Equal(0, rules.OutputAfterMove(other, project.CompositionManager, root.LayerManager));
+    }
+
+    [Fact]
+    public void OutputAfterMove_IntoAGroupWithAnotherUseAtTheRoot_KeepsTheOutput()
+    {
+        var shared = AddSharedItem();
+
+        Assert.Equal(5, rules.OutputAfterMove(shared, root.LayerManager, nested.LayerManager));
+
+        MoveItem(shared, root.LayerManager, nested.LayerManager);
+
+        Assert.Equal(5, rules.OutputAfterMove(shared, root.LayerManager, nested.LayerManager));
+    }
+
+    // A second root group on output 5 that also has a use in the root group.
+    private Composition AddSharedItem()
+    {
+        project.CompositionManager.AddItem(typeof(Composition));
+        var shared = (Composition)project.CompositionManager.SelectedItem;
+        shared.SelectedOutput.Value = 5;
+        root.LayerManager.Collection.InsertItem(shared, 0);
+        return shared;
+    }
+
+    private static void MoveItem(Composition item, PrefabManager source, PrefabManager target)
+    {
+        source.Collection.RemoveItem(item);
+        target.Collection.InsertItem(item, 0);
     }
 }
