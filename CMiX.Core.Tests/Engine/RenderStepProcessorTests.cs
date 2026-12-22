@@ -6,6 +6,7 @@ using CMiX.Core.Engine;
 using CMiX.Core.Prefabs;
 using CMiX.Core.Tests.Support;
 using CMiX.Core.Texturing.Filters;
+using CMiX.Core.Texturing.Sources;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 
@@ -15,12 +16,14 @@ public class RenderStepProcessorTests
 {
     private readonly RenderStepProcessor processor;
     private readonly Project project;
+    private readonly VisibleItemsProcessor visibleItems;
 
     public RenderStepProcessorTests()
     {
         var provider = TestServiceProviderFactory.Create();
         processor = provider.GetRequiredService<RenderStepProcessor>();
         project = provider.GetRequiredService<Project>();
+        visibleItems = provider.GetRequiredService<VisibleItemsProcessor>();
     }
 
     private Composition AddComposition(int layerCount)
@@ -34,6 +37,14 @@ public class RenderStepProcessorTests
     }
 
     private static List<IPrefab> Layers(Composition composition) => composition.LayerManager.ManagerData.Items.Cast<IPrefab>().ToList();
+
+    // Adds an item at the bottom of the stack of the group and gives it.
+    private static IPrefab AddToStack(Composition group, Type type)
+    {
+        IPrefab added = null;
+        ((IStack)group).Stack.AddItem(type, item => added = (IPrefab)item);
+        return added;
+    }
 
     private static void AssertStep(RenderStep step, RenderStepKind kind, Guid itemId, int target, int source)
     {
@@ -141,5 +152,203 @@ public class RenderStepProcessorTests
         composition.Hidden.Value = false;
         Assert.Equal(3, processor.GetSteps(1).Count);
         Assert.Equal([composition.ID], processor.OutputPictures.Select(picture => picture.ItemId));
+    }
+
+    [Fact]
+    public void GetSteps_AFilterBetweenTwoItems_ActsOnTheItemBelowOnly()
+    {
+        var group = AddComposition(0);
+        var rectangle = AddToStack(group, typeof(Rectangle));
+        var mosaic = AddToStack(group, typeof(Mosaic));
+        var checkerBoard = AddToStack(group, typeof(CheckerBoard));
+
+        var steps = processor.GetSteps(1);
+
+        Assert.Equal(5, steps.Count);
+        AssertStep(steps[0], RenderStepKind.Texture, checkerBoard.ID, 0, -1);
+        AssertStep(steps[1], RenderStepKind.Blend, Guid.Empty, 1, -1);
+        Assert.Equal([checkerBoard.ID], steps[1].ItemIds);
+        Assert.Equal([0], steps[1].Targets);
+        AssertStep(steps[2], RenderStepKind.Filter, Guid.Empty, 2, 1);
+        Assert.Equal([mosaic.ID], steps[2].ItemIds);
+        AssertStep(steps[3], RenderStepKind.Texture, rectangle.ID, 3, -1);
+        AssertStep(steps[4], RenderStepKind.Blend, group.ID, 4, 2);
+        Assert.Equal([rectangle.ID], steps[4].ItemIds);
+        Assert.Equal([3], steps[4].Targets);
+        Assert.Equal([new RenderOutputPicture(group.ID, 4, 1)], processor.OutputPictures);
+    }
+
+    [Fact]
+    public void GetSteps_TwoFiltersThatTouch_AreOneStep()
+    {
+        var group = AddComposition(0);
+        AddToStack(group, typeof(Rectangle));
+        var blur = AddToStack(group, typeof(Blur));
+        var mosaic = AddToStack(group, typeof(Mosaic));
+        AddToStack(group, typeof(CheckerBoard));
+
+        var steps = processor.GetSteps(1);
+
+        var filter = Assert.Single(steps, step => step.Kind == RenderStepKind.Filter);
+        Assert.Equal([mosaic.ID, blur.ID], filter.ItemIds);
+        Assert.Equal(5, steps.Count);
+    }
+
+    [Fact]
+    public void GetSteps_ATextureInAStack_GivesATextureStep()
+    {
+        var group = AddComposition(0);
+        var texture = AddToStack(group, typeof(CheckerBoard));
+
+        var steps = processor.GetSteps(1);
+
+        Assert.Equal(2, steps.Count);
+        AssertStep(steps[0], RenderStepKind.Texture, texture.ID, 0, -1);
+        AssertStep(steps[1], RenderStepKind.Blend, group.ID, 1, -1);
+        Assert.Equal([texture.ID], steps[1].ItemIds);
+        Assert.Equal([0], steps[1].Targets);
+    }
+
+    [Fact]
+    public void GetSteps_AGroupInAGroup_BlendsTheInnerGroupFirst()
+    {
+        var outer = AddComposition(0);
+        var scene = AddToStack(outer, typeof(Layer));
+        var inner = (Composition)AddToStack(outer, typeof(Composition));
+        var innerScene = AddToStack(inner, typeof(Layer));
+
+        var steps = processor.GetSteps(1);
+
+        Assert.Equal(4, steps.Count);
+        AssertStep(steps[0], RenderStepKind.Scene, innerScene.ID, 0, -1);
+        AssertStep(steps[1], RenderStepKind.Blend, inner.ID, 1, -1);
+        AssertStep(steps[2], RenderStepKind.Scene, scene.ID, 2, -1);
+        AssertStep(steps[3], RenderStepKind.Blend, outer.ID, 3, -1);
+        Assert.Equal([inner.ID, scene.ID], steps[3].ItemIds);
+        Assert.Equal([1, 2], steps[3].Targets);
+        Assert.Equal([new RenderOutputPicture(outer.ID, 3, 1)], processor.OutputPictures);
+    }
+
+    [Fact]
+    public void GetSteps_AFilterAtTheBottom_GivesNoStep()
+    {
+        var group = AddComposition(0);
+        var texture = AddToStack(group, typeof(Rectangle));
+        AddToStack(group, typeof(Mosaic));
+
+        var steps = processor.GetSteps(1);
+
+        Assert.Equal(2, steps.Count);
+        AssertStep(steps[0], RenderStepKind.Texture, texture.ID, 0, -1);
+        AssertStep(steps[1], RenderStepKind.Blend, group.ID, 1, -1);
+    }
+
+    [Fact]
+    public void GetSteps_AHiddenFilter_GivesNoStep()
+    {
+        var group = AddComposition(0);
+        var rectangle = AddToStack(group, typeof(Rectangle));
+        var mosaic = AddToStack(group, typeof(Mosaic));
+        var checkerBoard = AddToStack(group, typeof(CheckerBoard));
+
+        mosaic.Hidden.Value = true;
+        var steps = processor.GetSteps(1);
+        Assert.Equal(3, steps.Count);
+        Assert.DoesNotContain(steps, step => step.Kind == RenderStepKind.Filter);
+        Assert.Equal([checkerBoard.ID, rectangle.ID], steps[^1].ItemIds);
+
+        mosaic.Hidden.Value = false;
+        Assert.Equal(5, processor.GetSteps(1).Count);
+    }
+
+    [Fact]
+    public void GetSteps_AnEmptyGroup_GivesNoStep()
+    {
+        var outer = AddComposition(0);
+        var scene = AddToStack(outer, typeof(Layer));
+        AddToStack(outer, typeof(Composition));
+
+        var steps = processor.GetSteps(1);
+
+        Assert.Equal(2, steps.Count);
+        AssertStep(steps[0], RenderStepKind.Scene, scene.ID, 0, -1);
+        Assert.Equal([scene.ID], steps[1].ItemIds);
+    }
+
+    [Fact]
+    public void GetSteps_AMaskAboveAFilter_MasksTheFilteredTarget()
+    {
+        var group = AddComposition(0);
+        var mask = AddToStack(group, typeof(Rectangle));
+        ((IComposable)mask).Mask.IsMask.Value = true;
+        AddToStack(group, typeof(Mosaic));
+        AddToStack(group, typeof(CheckerBoard));
+
+        var steps = processor.GetSteps(1);
+
+        var filter = Assert.Single(steps, step => step.Kind == RenderStepKind.Filter);
+        AssertStep(steps[^1], RenderStepKind.Blend, group.ID, 4, filter.Target);
+        Assert.Equal([mask.ID], steps[^1].ItemIds);
+    }
+
+    [Fact]
+    public void GetSteps_ATextureInTwoGroups_GivesATextureStepInEach()
+    {
+        var first = AddComposition(0);
+        var texture = AddToStack(first, typeof(CheckerBoard));
+        var second = AddComposition(0);
+        second.LayerManager.AddExistingItem(texture);
+
+        var steps = processor.GetSteps(1);
+
+        Assert.Equal(2, steps.Count(step => step.Kind == RenderStepKind.Texture && step.ItemId == texture.ID));
+        Assert.Equal([second.ID, first.ID], processor.OutputPictures.Select(picture => picture.ItemId));
+    }
+
+    [Fact]
+    public void GetSteps_ASoloInAStack_MutesTheSiblingFilters()
+    {
+        var group = AddComposition(0);
+        var soloed = AddToStack(group, typeof(Layer));
+        AddToStack(group, typeof(Mosaic));
+        AddToStack(group, typeof(Layer));
+
+        soloed.Solo.Value = true;
+        var steps = processor.GetSteps(1);
+
+        Assert.Equal(2, steps.Count);
+        AssertStep(steps[0], RenderStepKind.Scene, soloed.ID, 0, -1);
+        AssertStep(steps[1], RenderStepKind.Blend, group.ID, 1, -1);
+        Assert.Equal([soloed.ID], steps[1].ItemIds);
+    }
+
+    [Fact]
+    public void GetSteps_ASoloOnAScene_KeepsItsOwnFilters()
+    {
+        var group = AddComposition(0);
+        var soloed = (Layer)AddToStack(group, typeof(Layer));
+        soloed.TextureModifierManager.AddItem(typeof(Blur));
+        var ownFilter = soloed.TextureModifierManager.ManagerData.Items.Single();
+        AddToStack(group, typeof(Layer));
+
+        soloed.Solo.Value = true;
+        var steps = processor.GetSteps(1);
+
+        AssertStep(steps[0], RenderStepKind.Scene, soloed.ID, 0, -1);
+        Assert.Equal([ownFilter.ID], visibleItems.GetVisibleIds(soloed.TextureModifierManager));
+    }
+
+    [Fact]
+    public void GetSteps_AHiddenSoloedItem_GivesNoStep()
+    {
+        var group = AddComposition(0);
+        var soloed = AddToStack(group, typeof(Layer));
+        AddToStack(group, typeof(Layer));
+
+        soloed.Hidden.Value = true;
+        soloed.Solo.Value = true;
+
+        Assert.Empty(processor.GetSteps(1));
+        Assert.True(soloed.Hidden.Value);
     }
 }

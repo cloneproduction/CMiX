@@ -5,6 +5,8 @@ using CMiX.Core.Compositing;
 using CMiX.Core.Prefabs;
 using CMiX.Core.Prefabs.Managers;
 using CMiX.Core.Rendering;
+using CMiX.Core.Texturing.Filters;
+using CMiX.Core.Texturing.Sources;
 using CMiX.Foundation;
 
 namespace CMiX.Core.Engine;
@@ -63,21 +65,9 @@ public class RenderStepProcessor
     // Gives the target of the group, or -1 when the group gives no step.
     private int AddGroup(Composition group, int output, RenderList list)
     {
-        var itemIds = new List<Guid>();
-        var targets = new List<int>();
-        foreach (var item in BackFirst(group.LayerManager))
-        {
-            if (item is Layer scene)
-            {
-                itemIds.Add(scene.ID);
-                targets.Add(list.Write(output, RenderStepKind.Scene, scene.ID, -1, [], []));
-            }
-        }
-
-        if (itemIds.Count == 0)
+        var target = AddStack(group, output, list);
+        if (target < 0)
             return -1;
-
-        var target = list.Write(output, RenderStepKind.Blend, group.ID, -1, itemIds, targets);
 
         // Today the top filter of the list runs first, so the filters keep the order of the list.
         var filterIds = items.GetVisibleIds(group.TextureModifierManager);
@@ -87,9 +77,88 @@ public class RenderStepProcessor
         return list.Write(output, RenderStepKind.Filter, group.ID, target, filterIds, []);
     }
 
+    // Walks the stack of the group from the back. A filter row splits the stack: the items below it blend to one target,
+    // the filters that touch run on that target as one step, and the result is the source of the blend above them.
+    // In a stack the bottom filter runs first. The blend and the filter of a split have no item id.
+    // Gives the target of the stack, or -1 when the stack gives no step.
+    private int AddStack(Composition group, int output, RenderList list)
+    {
+        var run = new StackRun();
+        foreach (var item in BackFirst(((IStack)group).Stack))
+        {
+            if (item is ITextureFilter)
+            {
+                run.FilterIds.Add(item.ID);
+                continue;
+            }
+
+            if (run.FilterIds.Count > 0)
+                AddFilters(run, output, list);
+
+            var target = AddStackItem(item, output, list);
+            if (target >= 0)
+            {
+                run.ItemIds.Add(item.ID);
+                run.Targets.Add(target);
+            }
+        }
+
+        if (run.FilterIds.Count > 0)
+            AddFilters(run, output, list);
+
+        if (run.ItemIds.Count == 0)
+            return run.Source;
+
+        return list.Write(output, RenderStepKind.Blend, group.ID, run.Source, run.ItemIds, run.Targets);
+    }
+
+    // Blends the items of the run to one target and runs the filters on it. With nothing below, the filters give no step.
+    private static void AddFilters(StackRun run, int output, RenderList list)
+    {
+        var below = run.Source;
+        if (run.ItemIds.Count > 0)
+            below = list.Write(output, RenderStepKind.Blend, Guid.Empty, run.Source, run.ItemIds.ToArray(), run.Targets.ToArray());
+
+        if (below >= 0)
+            run.Source = list.Write(output, RenderStepKind.Filter, Guid.Empty, below, run.FilterIds.ToArray(), []);
+
+        run.ItemIds.Clear();
+        run.Targets.Clear();
+        run.FilterIds.Clear();
+    }
+
+    // Gives the target of one item of a stack, or -1 when the item gives no step.
+    // The engine runs the own filters of a scene or a texture inside its Scene or Texture step.
+    private int AddStackItem(IControl item, int output, RenderList list)
+    {
+        if (item is Composition group)
+            return AddGroup(group, output, list);
+
+        if (item is Layer scene)
+            return list.Write(output, RenderStepKind.Scene, scene.ID, -1, [], []);
+
+        if (item is ITextureSource)
+            return list.Write(output, RenderStepKind.Texture, item.ID, -1, [], []);
+
+        return -1;
+    }
+
     // The visible items of a stack, from the bottom of the list to the top. The top of a stack is in front.
     private IEnumerable<IControl> BackFirst(PrefabManager stack) =>
         items.GetVisibleIds(stack).Reverse().Select(repository.GetControl);
+
+    // The items of a stack above the last split, and the filter rows that touch above them.
+    private sealed class StackRun
+    {
+        // The target under the items: the result of the last split, or -1.
+        public int Source { get; set; } = -1;
+
+        public List<Guid> ItemIds { get; } = [];
+
+        public List<int> Targets { get; } = [];
+
+        public List<Guid> FilterIds { get; } = [];
+    }
 
     private sealed class RenderList
     {

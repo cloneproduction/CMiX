@@ -5,6 +5,7 @@ using CMiX.Core.Factories;
 using CMiX.Core.Prefabs;
 using CMiX.Core.Prefabs.Managers;
 using CMiX.Core.Tests.Support;
+using CMiX.Core.Texturing.Filters;
 using CMiX.Foundation;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
@@ -97,6 +98,19 @@ public class VisibleItemsProcessorTests
         // The item that was hidden before stays hidden when the list shows again.
         layer.ModelEntityManager.Hidden.Value = false;
         Assert.Equal([items[0].ID, items[2].ID], processor.GetVisibleIds(layer.ModelEntityManager));
+    }
+
+    [Fact]
+    public void GetVisibleIds_AHiddenFilter_IsNotListed()
+    {
+        var (processor, layer) = Create(0);
+        layer.TextureModifierManager.AddItem(typeof(Blur));
+        layer.TextureModifierManager.AddItem(typeof(Mosaic));
+        var filters = Items(layer.TextureModifierManager);
+
+        ((IPrefab)filters[0]).Hidden.Value = true;
+
+        Assert.Equal([filters[1].ID], processor.GetVisibleIds(layer.TextureModifierManager));
     }
 
     [Fact]
