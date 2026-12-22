@@ -10,7 +10,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace CMiX.Core.Compositing;
 
-public partial class Composition : ComposableBase
+public partial class Composition : ComposableBase, IStack
 {
     public Composition(PartFactory parts, Project project) : base(parts)
     {
@@ -26,6 +26,7 @@ public partial class Composition : ComposableBase
     }
 
     public PrefabManager LayerManager { get; set; }
+    PrefabManager IStack.Stack => LayerManager;
     // The number of the output, from 1. The outputs never move.
     public GenericValue<int> SelectedOutput { get; set; }
     public Project Project { get; }

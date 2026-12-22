@@ -14,7 +14,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace CMiX.Core.Compositing;
 
-public class Project : Item
+public class Project : Item, IStack
 {
     public Project(PrefabManager compositionManager,
                    MasterBeat masterBeat,
@@ -41,6 +41,7 @@ public class Project : Item
     }
 
     public PrefabManager CompositionManager { get; set; }
+    PrefabManager IStack.Stack => CompositionManager;
     public MasterBeat MasterBeat { get; set; }
     public OutputMappingManager OutputMappingManager { get; set; }
     public RedisAddressRegistry RedisAddressRegistry { get; set; }

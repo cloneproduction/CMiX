@@ -46,4 +46,22 @@ public class ListRulesTests
         Assert.False(ListRules.CanHold(null, typeof(Entity)));
         Assert.False(ListRules.CanHold(typeof(Layer), null));
     }
+
+    [Fact]
+    public void CanHold_AFilterInTheRootStack_IsTrue()
+    {
+        Assert.True(ListRules.CanHold(typeof(Project), typeof(Blur)));
+    }
+
+    [Fact]
+    public void CanHold_ATextureInAGroup_IsTrue()
+    {
+        Assert.True(ListRules.CanHold(typeof(Composition), typeof(Image)));
+    }
+
+    [Fact]
+    public void CanHold_AGroupInAGroup_IsTrue()
+    {
+        Assert.True(ListRules.CanHold(typeof(Composition), typeof(Composition)));
+    }
 }

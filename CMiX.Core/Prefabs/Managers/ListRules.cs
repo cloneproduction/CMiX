@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 using System.Reflection;
+using CMiX.Core.Compositing;
 using CMiX.Core.Modulation;
 using CMiX.Core.Modulation.Modifiers;
 using CMiX.Core.Modulation.Modulators;
@@ -15,6 +16,7 @@ namespace CMiX.Core.Prefabs.Managers;
 public static class ListRules
 {
     // A modifier goes to an owner that its ModifierPanel names, a filter, a texture or a modulator to an owner with that list.
+    // A stack takes filters and textures.
     public static bool CanHold(Type ownerType, Type itemType)
     {
         if (ownerType is null || itemType is null)
@@ -28,9 +30,11 @@ public static class ListRules
         if (panels.Count == 0 && !isFilter && !isTexture && !isModulator)
             return true;
 
+        var isStack = typeof(IStack).IsAssignableFrom(ownerType);
+
         return panels.Any(panel => panel.PanelOwner.IsAssignableFrom(ownerType))
-            || (isFilter && typeof(ITextureModifiable).IsAssignableFrom(ownerType))
-            || (isTexture && typeof(ITexturable).IsAssignableFrom(ownerType))
+            || (isFilter && (isStack || typeof(ITextureModifiable).IsAssignableFrom(ownerType)))
+            || (isTexture && (isStack || typeof(ITexturable).IsAssignableFrom(ownerType)))
             || (isModulator && typeof(IModulatable).IsAssignableFrom(ownerType));
     }
 }
