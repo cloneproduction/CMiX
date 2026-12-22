@@ -53,7 +53,8 @@ public partial class TogglesComposable : UserControl
     protected override void OnDataContextChanged(EventArgs e)
     {
         base.OnDataContextChanged(e);
-        Composable = DataContext as IComposable;
+        // Only a composition and a layer show the mask toggle. A texture is a composable, but it shows none.
+        Composable = DataContext as ComposableBase;
         TextureModifiable = DataContext as ITextureModifiable;
     }
 }

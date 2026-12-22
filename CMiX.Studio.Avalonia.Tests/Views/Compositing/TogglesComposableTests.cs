@@ -12,6 +12,7 @@ using CMiX.Studio.Avalonia.Views.Compositing;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 using Blur = CMiX.Core.Texturing.Filters.Blur;
+using CheckerBoard = CMiX.Core.Texturing.Sources.CheckerBoard;
 using Entity = CMiX.Core.Entities.Entity;
 using Layer = CMiX.Core.Compositing.Layer;
 
@@ -101,6 +102,16 @@ public class TogglesComposableTests : IDisposable
         Assert.Null(Visible(slots[1]));
         Assert.NotNull(Visible(slots[2]));
         Assert.NotNull(Visible(slots[3]));
+    }
+
+    [AvaloniaFact]
+    public void Show_ATexture_HasAnEmptyMaskSlot()
+    {
+        var slots = Slots(Show(Create(typeof(CheckerBoard))));
+
+        Assert.Equal(4, slots.Count);
+        Assert.Null(Visible(slots[1]));
+        Assert.NotNull(Visible(slots[2]));
     }
 
     [AvaloniaFact]
