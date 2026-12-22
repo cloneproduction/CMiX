@@ -736,7 +736,7 @@
               <p:fontsize p:Type="Int32">10</p:fontsize>
             </p:ValueBoxSettings>
           </Pad>
-          <Node Bounds="207,1326,157,69" Id="QK4KHDjPZPjL3WQQJVvZtl">
+          <Node Bounds="207,1308,155,87" Id="QK4KHDjPZPjL3WQQJVvZtl">
             <p:NodeReference LastCategoryFullName="Control" LastDependency="VL.CoreLib.vl" OverloadStrategy="AllPinsThatAreNotCommon">
               <Choice Kind="StatefulRegion" Name="Region (Stateful)" Fixed="true" />
               <CategoryReference Kind="Category" Name="Control" NeedsToBeDirectParent="true">
@@ -751,18 +751,17 @@
               <Patch Id="HH7VGFAmKg3Pso3kSRpOOq" Name="Create" ManuallySortedPins="true" />
               <Patch Id="JvkLrOFA4faNPL6VSmrV9W" Name="Update" ManuallySortedPins="true" />
               <Patch Id="NWF8dKljSoUL31voXKB8wq" Name="Dispose" ManuallySortedPins="true" />
-              <Node Bounds="236,1356,116,19" Id="PSnuiNfb73YMQ7ipyvIPgt">
-                <p:NodeReference LastCategoryFullName="CMiX.Engine.Processors" LastDependency="CMiX.Extensions.vl">
+              <Node Bounds="249,1340,102,19" Id="KKZlUN8FBPsNuwFJOYl4NI">
+                <p:NodeReference LastCategoryFullName="CMiX.Engine.Processors" LastDependency="CMiX_ENGINE.Definitions.vl">
                   <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
-                  <Choice Kind="ProcessAppFlag" Name="ComposableProcessor" />
+                  <Choice Kind="ProcessAppFlag" Name="ComposableSwitch" />
                 </p:NodeReference>
-                <Pin Id="CcQMXRmiZQNOr5K8XbMFFB" Name="Node Context" Kind="InputPin" IsHidden="true" />
-                <Pin Id="HdBzNesy061MGfg59xHwDm" Name="EngineService" Kind="InputPin" />
-                <Pin Id="NwMZKLsbcV7NoT5MTmh21j" Name="Update" Kind="ApplyPin" />
+                <Pin Id="MVTxN2kQmD2OFZI8AK10SG" Name="Node Context" Kind="InputPin" IsHidden="true" />
+                <Pin Id="CV7tSe1fJjSNYR7hQ7rYCh" Name="EngineService" Kind="InputPin" />
               </Node>
             </Patch>
             <Pin Id="L6PcLq2sIPGLgA4WToBM6w" Name="Node Context" Kind="InputPin" IsHidden="true" />
-            <ControlPoint Id="Iz52RHC5KvFPPkuqdAHAwx" Bounds="220,1332" Alignment="Top" />
+            <ControlPoint Id="Iz52RHC5KvFPPkuqdAHAwx" Bounds="220,1314" Alignment="Top" />
             <ControlPoint Id="Kauo5xZzo36Ljj8fLEQUXO" Bounds="220,1389" Alignment="Bottom" />
           </Node>
           <ControlPoint Id="Ns4FV4JuaQlLrkA5HqbiAv" Bounds="841,691" />
@@ -905,16 +904,8 @@
               <p:fontsize p:Type="Int32">10</p:fontsize>
             </p:ValueBoxSettings>
           </Pad>
-          <Pad Id="R7Fr8HQPFpXLjhfLBx6XuV" Comment="IsPrimary" Bounds="950,600,35,35" ShowValueBox="true" isIOBox="true" Value="False">
-            <p:TypeAnnotation LastCategoryFullName="Primitive" LastDependency="VL.CoreLib.vl">
-              <Choice Kind="ImmutableTypeFlag" Name="Boolean" />
-            </p:TypeAnnotation>
-            <p:ValueBoxSettings>
-              <p:buttonmode p:Assembly="VL.UI.Forms" p:Type="VL.HDE.PatchEditor.Editors.ButtonModeEnum">Toggle</p:buttonmode>
-            </p:ValueBoxSettings>
-          </Pad>
         </Canvas>
-        <Patch Id="EsviGUM4AunOLDWofKZCgG" Name="Create" ParticipatingElements="VZjIy5cQDGvNnoKk3wcPF0">
+        <Patch Id="EsviGUM4AunOLDWofKZCgG" Name="Create">
           <Pin Id="CymfyR1qWlfQKN3Q1tZZ5z" Name="SyncOptions" Kind="InputPin" />
           <Pin Id="Ktd12fzyMBVLk7duxT7pqw" Name="AssetResolver" Kind="InputPin" />
           <Pin Id="FpAKLeWSEq2LugcorugoCI" Name="TilingInfo" Kind="InputPin" />
@@ -964,7 +955,6 @@
         <Link Id="KShluEkbBJpMiyAwqpUaXe" Ids="JFTFwXNRh9UOeOk9U1O88r,Iz52RHC5KvFPPkuqdAHAwx" />
         <Link Id="TIlhROkeUflNJc9FRlGdEk" Ids="Iz52RHC5KvFPPkuqdAHAwx,Kauo5xZzo36Ljj8fLEQUXO" />
         <Link Id="RzmjxDBlsiVPUbLiZbyJqV" Ids="Kauo5xZzo36Ljj8fLEQUXO,HtSSyknINcVMUrOPZsGCvk" />
-        <Link Id="D7jwBxXfyYeMkLlXkP4TVu" Ids="Iz52RHC5KvFPPkuqdAHAwx,HdBzNesy061MGfg59xHwDm" />
         <Link Id="BrxM3dZDndIMnpnH016UOT" Ids="USV9RxLIVURPxLxmofTyn9,GqDZK6GkwCJLgd8powNcIP" />
         <Link Id="UPomM02dsnmPDlrbTUcwO5" Ids="HtSSyknINcVMUrOPZsGCvk,RS8SzB6GPtVO4zMMweEbg9" />
         <Link Id="EqF9Pvyh0pTLd1dpd4GMk8" Ids="Ns4FV4JuaQlLrkA5HqbiAv,NiyuNXJuxhNPSNnUfbm8Xx" />
@@ -1000,7 +990,8 @@
         <Link Id="CVpaRuYOfyiPR7dMyZRQaW" Ids="TKhauF6644jOYQNj6HynQt,Oeowr7XwTwHOQjpYYgQsOf" />
         <Link Id="RzGDriMuSfzNcGFyFZsH2f" Ids="MdbmbtpIypcNqZ9AX0DYlJ,CdOhB1hx8bpQQryKH8e0xO" />
         <Link Id="LrmcPhcqN1rNd7qKJseMH9" Ids="DXySWbJFDwRQHNdloPllxU,FfCsybbsPGgQDva01ZxEQF" IsHidden="true" />
-        <Link Id="VZjIy5cQDGvNnoKk3wcPF0" Ids="R7Fr8HQPFpXLjhfLBx6XuV,TiQOtTdaOVhOeJoklqudPe" />
+        <Link Id="LdAArfGuqYBLqLG39wyJia" Ids="FfCsybbsPGgQDva01ZxEQF,TiQOtTdaOVhOeJoklqudPe" />
+        <Link Id="IuxJkpmq9DtLCxn2eByjfU" Ids="Iz52RHC5KvFPPkuqdAHAwx,CV7tSe1fJjSNYR7hQ7rYCh" />
       </Patch>
     </Node>
   </Patch>

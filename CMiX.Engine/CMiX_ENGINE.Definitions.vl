@@ -32469,7 +32469,7 @@
                   <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
                   <Choice Kind="ProcessAppFlag" Name="SceneWindow" />
                 </p:NodeReference>
-                <Pin Id="VdssZB8hNmIPMuXTUVrEHy" Name="Bounds" Kind="InputPin" DefaultValue="1096.5714, 616.5714, 713.7143, 424" />
+                <Pin Id="VdssZB8hNmIPMuXTUVrEHy" Name="Bounds" Kind="InputPin" DefaultValue="-18285.715, -18285.715, 0.5714286, 0.5714286" />
                 <Pin Id="IGcGpovbvqBNOhfB7FdZHK" Name="Bound to Document" Kind="InputPin" />
                 <Pin Id="Ib4bVXz9lfJPo34i1DilME" Name="Dialog If Document Changed" Kind="InputPin" />
                 <Pin Id="UWqEukYrClgNej6cmehjN9" Name="Save Bounds" Kind="InputPin" />
@@ -61584,6 +61584,135 @@
             <Link Id="BpAxnnf0ptMPIX3Ai6XQmB" Ids="QTQhheW5544NpjsJZ7cgs2,CcHfRDWAipOLa1gjntLVcm" />
             <Link Id="LvslexmP0sPLAPSrqeGfGw" Ids="Sakwu2BiFSSNtnzXvAIgLN,IOtmSWR5IVKOLMlTvzXoDY" />
             <Link Id="NqUkMaWoZIYNncwcx0tAak" Ids="UPEAxAfYA5FMW34ZM8mHID,MuzkjKN78DtMhgJixOBcjj" />
+          </Patch>
+        </Node>
+        <!--
+
+    ************************ ComposableSwitch ************************
+
+-->
+        <Node Name="ComposableSwitch" Bounds="400,130" Id="AX3kCvoAna5N8uBKBV4cp0">
+          <p:NodeReference>
+            <Choice Kind="ContainerDefinition" />
+          </p:NodeReference>
+          <Patch Id="O95nFQuo3U5Oixov9JXGWc">
+            <Canvas Id="RCKBaUF13ynMIO1e22Kif8" CanvasType="Group">
+              <ControlPoint Id="Tfj1FxLS7GmMBt4KJijcUU" Bounds="44,160" />
+              <Pad Id="PlqafuGv0fHMoVxsqtInFc" Comment="New Path" Bounds="170,70,35,34" ShowValueBox="true" isIOBox="true" Value="False">
+                <p:TypeAnnotation LastCategoryFullName="Primitive" LastDependency="VL.CoreLib.vl">
+                  <Choice Kind="ImmutableTypeFlag" Name="Boolean" />
+                </p:TypeAnnotation>
+                <p:ValueBoxSettings>
+                  <p:buttonmode p:Assembly="VL.UI.Forms" p:Type="VL.HDE.PatchEditor.Editors.ButtonModeEnum">Toggle</p:buttonmode>
+                </p:ValueBoxSettings>
+              </Pad>
+              <Node Bounds="315,258,140,80" Id="TxTcGvhbzCjQWm5INCfwWb">
+                <p:NodeReference LastCategoryFullName="Primitive" LastDependency="Builtin">
+                  <Choice Kind="StatefulRegion" Name="Region (Stateful)" Fixed="true" />
+                  <CategoryReference Kind="Category" Name="Primitive" />
+                  <Choice Kind="ApplicationStatefulRegion" Name="If" />
+                </p:NodeReference>
+                <Pin Id="KWhTP1eSfDiMUw892YkHgP" Name="Condition" Kind="InputPin" />
+                <Patch Id="T9M8jmExRmUMGILMSeQeiR" ManuallySortedPins="true">
+                  <Patch Id="AD8tP1TAHJwOiMAj90iPeK" Name="Create" ManuallySortedPins="true" />
+                  <Patch Id="UO5CbkN6mvKNOighJBP7rE" Name="Then" ManuallySortedPins="true" />
+                  <Node Bounds="327,290,116,19" Id="JgChwPcCjvNOLV3ntV8UFu">
+                    <p:NodeReference LastCategoryFullName="CMiX.Engine.Processors" LastDependency="CMiX_ENGINE.Definitions.vl">
+                      <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
+                      <Choice Kind="ProcessAppFlag" Name="ComposableProcessor" />
+                    </p:NodeReference>
+                    <Pin Id="U0noaCQkJ95LAY9nXoA9qh" Name="Node Context" Kind="InputPin" IsHidden="true" />
+                    <Pin Id="CTTTJRF4dXOOWsF2xBju9i" Name="EngineService" Kind="InputPin" />
+                    <Pin Id="AJg3aCvFeyzLmHTzUEXLXv" Name="Update" Kind="ApplyPin" />
+                  </Node>
+                </Patch>
+              </Node>
+              <Node Bounds="315,210,37,19" Id="FJa5yAub3irN0f7bV3zo9F">
+                <p:NodeReference LastCategoryFullName="Primitive.Boolean" LastDependency="VL.CoreLib.vl">
+                  <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
+                  <Choice Kind="OperationCallFlag" Name="NOT" />
+                </p:NodeReference>
+                <Pin Id="CfRrcFE5zRJPnGANv5dCqJ" Name="Input" Kind="StateInputPin" />
+                <Pin Id="Hj4IlOXd6ePPIx0k2uck3W" Name="Output" Kind="StateOutputPin" />
+              </Node>
+              <Node Bounds="171,259,110,81" Id="U0j7gYkUkv4MkgxDBY8Ug1">
+                <p:NodeReference LastCategoryFullName="Primitive" LastDependency="Builtin">
+                  <Choice Kind="StatefulRegion" Name="Region (Stateful)" Fixed="true" />
+                  <CategoryReference Kind="Category" Name="Primitive" />
+                  <Choice Kind="ApplicationStatefulRegion" Name="If" />
+                </p:NodeReference>
+                <Pin Id="OwC8yIc57kkOmzqeZxdPEW" Name="Condition" Kind="InputPin" />
+                <Patch Id="Kp1NKFG0e0WMUSFxKQcJa0" ManuallySortedPins="true">
+                  <Patch Id="Uvsl9eeTIksMuluYxfaPnQ" Name="Create" ManuallySortedPins="true" />
+                  <Patch Id="HHNDr8A8OZdQb57DrmzLzX" Name="Then" ManuallySortedPins="true" />
+                  <Node Bounds="185,291,84,19" Id="F4ZFCvdZ6VfOKD98ntZGES">
+                    <p:NodeReference LastCategoryFullName="CMiX.Engine.Processors" LastDependency="CMiX_ENGINE.Definitions.vl">
+                      <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
+                      <Choice Kind="ProcessAppFlag" Name="StackProcessor" />
+                    </p:NodeReference>
+                    <Pin Id="N0ug888izBLPzT7soApCoG" Name="Node Context" Kind="InputPin" IsHidden="true" />
+                    <Pin Id="OVYCB7Qe2veN6tEUYAKUeO" Name="EngineService" Kind="InputPin" />
+                    <Pin Id="QemjrDt5dYVNoHxOwCEjxG" Name="Update" Kind="ApplyPin" />
+                  </Node>
+                </Patch>
+              </Node>
+            </Canvas>
+            <Patch Id="ASGGGHUlyslObmJXazANTz" Name="Create" />
+            <Patch Id="GoXpRJLCo3OQH8Pchw5AFb" Name="Update">
+              <Pin Id="Gu8AbVrlU7INAtsRdWSOCl" Name="EngineService" Kind="InputPin">
+                <p:TypeAnnotation LastCategoryFullName="CMiX.Engine" LastDependency="CMiX_ENGINE.Definitions.vl">
+                  <Choice Kind="TypeFlag" Name="EngineService" />
+                </p:TypeAnnotation>
+              </Pin>
+            </Patch>
+            <!--
+
+    ************************  ************************
+
+-->
+            <ProcessDefinition Id="OTzA09XfHV7PB8f7GPbB7H">
+              <Fragment Id="UGdQ65Uv9E2MvVDOsNYjTl" Patch="ASGGGHUlyslObmJXazANTz" Enabled="true" />
+              <Fragment Id="OXNcP0Is6UrQTtIwYefKVQ" Patch="GoXpRJLCo3OQH8Pchw5AFb" Enabled="true" />
+            </ProcessDefinition>
+            <Link Id="NWAwB2MfyAzOKR2lEhxYDU" Ids="Gu8AbVrlU7INAtsRdWSOCl,Tfj1FxLS7GmMBt4KJijcUU" IsHidden="true" />
+            <Link Id="LRVtlSog3rIMG5ECwwxK5D" Ids="PlqafuGv0fHMoVxsqtInFc,CfRrcFE5zRJPnGANv5dCqJ" />
+            <Link Id="MkouvILe41MMH4px8dNi3j" Ids="Hj4IlOXd6ePPIx0k2uck3W,KWhTP1eSfDiMUw892YkHgP" />
+            <Link Id="JS6ADz0O9IwM3YZwv5BfOq" Ids="Tfj1FxLS7GmMBt4KJijcUU,CTTTJRF4dXOOWsF2xBju9i" />
+            <Link Id="J9DkeiFe0T3MkE7L4BVA0u" Ids="PlqafuGv0fHMoVxsqtInFc,OwC8yIc57kkOmzqeZxdPEW" />
+            <Link Id="GtFTerc5idcLvHqmO8lm0k" Ids="Tfj1FxLS7GmMBt4KJijcUU,OVYCB7Qe2veN6tEUYAKUeO" />
+          </Patch>
+        </Node>
+        <!--
+
+    ************************ StackProcessor ************************
+
+-->
+        <Node Name="StackProcessor" Bounds="400,171" Id="MpzaGFAYsvROGZZla4CWZx">
+          <p:NodeReference>
+            <Choice Kind="ContainerDefinition" />
+          </p:NodeReference>
+          <Patch Id="FqkOxjfc1GVOm50zJyDq2N">
+            <Canvas Id="IoN1VZZhR1CPjZtMD7jB9f" CanvasType="Group">
+              <ControlPoint Id="EXdTq2UHeOnMTxCR35rxKa" Bounds="231,110" />
+            </Canvas>
+            <Patch Id="IPRVmY4QzzlLjNKxQylNph" Name="Create" />
+            <Patch Id="G4hZaJivPSqLItqcV23Ds4" Name="Update">
+              <Pin Id="OPUG1Zw10EKMbZ55EdjZCy" Name="EngineService" Kind="InputPin">
+                <p:TypeAnnotation LastCategoryFullName="CMiX.Engine" LastDependency="CMiX_ENGINE.Definitions.vl">
+                  <Choice Kind="TypeFlag" Name="EngineService" />
+                </p:TypeAnnotation>
+              </Pin>
+            </Patch>
+            <!--
+
+    ************************  ************************
+
+-->
+            <ProcessDefinition Id="PykInfX8oZjO9cTCHgdVG7">
+              <Fragment Id="LjsPj96K33vLJ0cGiak9v8" Patch="IPRVmY4QzzlLjNKxQylNph" Enabled="true" />
+              <Fragment Id="G1YztzmXF6cQBcjzEu43sd" Patch="G4hZaJivPSqLItqcV23Ds4" Enabled="true" />
+            </ProcessDefinition>
+            <Link Id="BLfbCHxQLKBM1llbibS5Lo" Ids="OPUG1Zw10EKMbZ55EdjZCy,EXdTq2UHeOnMTxCR35rxKa" IsHidden="true" />
           </Patch>
         </Node>
       </Canvas>
