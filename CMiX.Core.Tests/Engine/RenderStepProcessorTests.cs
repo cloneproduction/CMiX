@@ -18,6 +18,7 @@ public class RenderStepProcessorTests
     private readonly RenderStepProcessor processor;
     private readonly Project project;
     private readonly VisibleItemsProcessor visibleItems;
+    private readonly ControlRepository repository;
 
     public RenderStepProcessorTests()
     {
@@ -25,6 +26,7 @@ public class RenderStepProcessorTests
         processor = provider.GetRequiredService<RenderStepProcessor>();
         project = provider.GetRequiredService<Project>();
         visibleItems = provider.GetRequiredService<VisibleItemsProcessor>();
+        repository = provider.GetRequiredService<ControlRepository>();
     }
 
     private Composition AddComposition(int layerCount)
@@ -664,6 +666,17 @@ public class RenderStepProcessorTests
 
         Assert.All(processor.OutputPictures, picture =>
             Assert.Contains(processor.GetSteps(picture.Output), step => step.Target == picture.Target));
+    }
+
+    [Theory]
+    [MemberData(nameof(CaseFiles))]
+    public void GetSteps_EveryCase_MatchesItsExpectedSteps(string file)
+    {
+        StackCasesProject.Files[file](project);
+
+        var text = RenderStepText.Of(processor, repository);
+
+        Assert.Equal(StackCasesSteps.Files[file].ReplaceLineEndings(), text.ReplaceLineEndings());
     }
 
     [Fact]

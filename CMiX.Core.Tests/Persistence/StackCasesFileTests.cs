@@ -3,7 +3,9 @@
 
 using System.Text.Json;
 using CMiX.Core.Compositing;
+using CMiX.Core.Engine;
 using CMiX.Core.Persistence;
+using CMiX.Core.Prefabs;
 using CMiX.Core.Rendering;
 using CMiX.Core.Tests.Support;
 using Microsoft.Extensions.DependencyInjection;
@@ -31,12 +33,15 @@ public class StackCasesFileTests
 
         foreach (var (file, fill) in StackCasesProject.Files)
         {
-            var project = TestServiceProviderFactory.Create().GetRequiredService<Project>();
+            var provider = TestServiceProviderFactory.Create();
+            var project = provider.GetRequiredService<Project>();
             project.OutputMappingManager.FromModel(outputMappings);
             fill(project);
 
             var path = Path.Combine(folder, file);
             ProjectSerializer.Save((ProjectModel)project.ToModel(), path);
+            var steps = RenderStepText.Of(provider.GetRequiredService<RenderStepProcessor>(), provider.GetRequiredService<ControlRepository>());
+            File.WriteAllText(Path.ChangeExtension(path, ".steps.txt"), steps);
 
             var saved = ProjectSerializer.Load(path);
             Assert.Equal(project.CompositionManager.ManagerData.Items.Count, saved.CompositionManager.ManagerData.Items.Count);

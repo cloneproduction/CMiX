@@ -108,7 +108,8 @@ internal static class StackCasesProject
         Add<Blur>(Add<CheckerBoard>(entity.Texture.DiffuseTexture.TextureManager).TextureModifierManager);
     }
 
-    private static void AddFilterBetweenTwoItems(PrefabManager root)
+    // C1 and its twin T1.
+    public static void AddFilterBetweenTwoItems(PrefabManager root)
     {
         var twin = AddTwin(root, "T1");
         AddRedRectangle(AddQuadScene(twin, "T1 Rectangle"));
