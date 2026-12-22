@@ -62,7 +62,8 @@ public abstract class TreeGroup
         if (owner is ITextureModifiable filtered && filtered.TextureModifierManager is { } filters)
             groups.Add(new FiltersGroup(owner, filters));
 
-        if (owner is IModifiable modified && modified.ModifierManager is { } modifiers)
+        // A texture shows no modifiers yet: the engine does not apply them to a texture.
+        if (owner is IModifiable modified && modified.ModifierManager is { } modifiers && !IsTexture(owner))
             groups.Add(new ModifiersGroup(owner, modifiers));
 
         if (owner is Layer layer)
@@ -72,6 +73,11 @@ public abstract class TreeGroup
         }
 
         return groups;
+    }
+
+    private static bool IsTexture(object owner)
+    {
+        return owner is TextureSourceBase || owner is TextureSourceShaderBase;
     }
 
     public static TreeGroup? For(IControl? owner, PrefabManager? list) =>
