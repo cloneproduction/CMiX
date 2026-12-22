@@ -640,6 +640,32 @@ public class RenderStepProcessorTests
         Assert.Equal(1, count);
     }
 
+    public static TheoryData<string> CaseFiles => new(StackCasesProject.Files.Keys);
+
+    [Theory]
+    [MemberData(nameof(CaseFiles))]
+    public void GetSteps_EveryCase_ReadsOnlyTargetsWrittenBefore(string file)
+    {
+        StackCasesProject.Files[file](project);
+
+        Assert.NotEmpty(processor.Outputs);
+        foreach (var output in processor.Outputs)
+        {
+            var written = new HashSet<int>();
+            var steps = processor.GetSteps(output);
+            Assert.NotEmpty(steps);
+            foreach (var step in steps)
+            {
+                Assert.True(step.Source < 0 || written.Contains(step.Source), $"Output {output}, target {step.Target} reads {step.Source}.");
+                Assert.All(step.Targets, target => Assert.Contains(target, written));
+                Assert.True(written.Add(step.Target), $"Output {output} writes target {step.Target} two times.");
+            }
+        }
+
+        Assert.All(processor.OutputPictures, picture =>
+            Assert.Contains(processor.GetSteps(picture.Output), step => step.Target == picture.Target));
+    }
+
     [Fact]
     public void Changed_AChangeThatGivesTheSameList_IsNotRaised()
     {
