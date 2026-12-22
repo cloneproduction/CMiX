@@ -1,6 +1,8 @@
 // SPDX-FileCopyrightText: 2017-2026 CloneProduction Shanghai Company Limited and CMiX contributors
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
+using System.Collections.Specialized;
+using System.ComponentModel;
 using CMiX.Core.Compositing;
 using CMiX.Core.Prefabs;
 using CMiX.Core.Prefabs.Managers;
@@ -8,6 +10,7 @@ using CMiX.Core.Rendering;
 using CMiX.Core.Texturing.Filters;
 using CMiX.Core.Texturing.Sources;
 using CMiX.Foundation;
+using CMiX.Foundation.BaseControls;
 
 namespace CMiX.Core.Engine;
 
@@ -15,6 +18,7 @@ namespace CMiX.Core.Engine;
 // A hidden item, an item muted by solo and a hidden list give no step. An empty group gives no step and no picture.
 // A root group, a root scene and a root texture give a picture. A root filter gives hidden groups.
 // The targets are numbered over all the outputs, so each step of the list writes its own target.
+// It keeps the list and makes it again on the first read after a change. Call it on the thread that changes the controls.
 public class RenderStepProcessor
 {
     private readonly Project project;
@@ -22,38 +26,49 @@ public class RenderStepProcessor
     private readonly ControlRepository repository;
     private readonly OutputRules outputRules;
     private readonly TextureListProcessor textures;
+    private readonly CollectionTracker<IControl> tracker;
+    private RenderList current;
+    private bool stale = true;
 
     public RenderStepProcessor(
         Project project,
         VisibleItemsProcessor items,
         ControlRepository repository,
         OutputRules outputRules,
-        TextureListProcessor textures)
+        TextureListProcessor textures,
+        VisibilityProcessor visibility)
     {
         this.project = project;
         this.items = items;
         this.repository = repository;
         this.outputRules = outputRules;
         this.textures = textures;
+        tracker = new CollectionTracker<IControl>(repository.Controls, Listen, StopListening, MarkStale);
+        tracker.Start();
+        visibility.Changed += MarkStale;
+        repository.ListsChanged += MarkStale;
     }
 
+    // Raised after the list is made again and differs from the list before.
+    public event Action Changed;
+
     // The outputs that show a picture, from the lowest number.
-    public IReadOnlyList<int> Outputs => Build().Outputs;
+    public IReadOnlyList<int> Outputs => Current.Outputs;
 
     // The steps of one output, in render order. An output with no picture gives none.
-    public IReadOnlyList<RenderStep> GetSteps(int output) => Build().StepsOf(output);
+    public IReadOnlyList<RenderStep> GetSteps(int output) => Current.StepsOf(output);
 
     // The pictures on the venue mesh, back first.
-    public IReadOnlyList<RenderOutputPicture> OutputPictures => Build().Pictures;
+    public IReadOnlyList<RenderOutputPicture> OutputPictures => Current.Pictures;
 
     // The count of the targets that the steps of all the outputs write.
-    public int TargetCount => Build().TargetCount;
+    public int TargetCount => Current.TargetCount;
 
     // The visible texture sources that the steps of one output read, at any depth of the groups.
     public IReadOnlyList<Guid> GetTextureSourceIds(int output)
     {
         var itemIds = new HashSet<Guid>();
-        foreach (var step in Build().StepsOf(output))
+        foreach (var step in Current.StepsOf(output))
         {
             itemIds.Add(step.ItemId);
             itemIds.UnionWith(step.ItemIds);
@@ -61,6 +76,73 @@ public class RenderStepProcessor
 
         itemIds.Remove(Guid.Empty);
         return textures.GetTextureSourceIds(itemIds);
+    }
+
+    // The kept list. A list that is the same as the kept one keeps the kept one.
+    private RenderList Current
+    {
+        get
+        {
+            if (!stale)
+                return current;
+
+            var built = Build();
+            stale = false;
+            if (current is not null && built.SameAs(current))
+                return current;
+
+            current = built;
+            Changed?.Invoke();
+            return current;
+        }
+    }
+
+    private void MarkStale() => stale = true;
+
+    // Listens to what Build reads of a control: the stack and its Hidden, the filters of a group and their Hidden,
+    // and the output of a composable.
+    private void Listen(IControl control)
+    {
+        if (control is IStack stack)
+            ListenTo(stack.Stack);
+
+        if (control is Composition group)
+            ListenTo(group.TextureModifierManager);
+
+        if (control is IComposable composable)
+            composable.SelectedOutput.PropertyChanged += OnValueChanged;
+    }
+
+    private void StopListening(IControl control)
+    {
+        if (control is IStack stack)
+            StopListeningTo(stack.Stack);
+
+        if (control is Composition group)
+            StopListeningTo(group.TextureModifierManager);
+
+        if (control is IComposable composable)
+            composable.SelectedOutput.PropertyChanged -= OnValueChanged;
+    }
+
+    private void ListenTo(PrefabManager list)
+    {
+        list.ManagerData.Items.CollectionChanged += OnListChanged;
+        list.Hidden.PropertyChanged += OnValueChanged;
+    }
+
+    private void StopListeningTo(PrefabManager list)
+    {
+        list.ManagerData.Items.CollectionChanged -= OnListChanged;
+        list.Hidden.PropertyChanged -= OnValueChanged;
+    }
+
+    private void OnListChanged(object sender, NotifyCollectionChangedEventArgs e) => MarkStale();
+
+    private void OnValueChanged(object sender, PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName == nameof(GenericValue<int>.Value))
+            MarkStale();
     }
 
     private RenderList Build()
@@ -235,12 +317,47 @@ public class RenderStepProcessor
     private sealed class RenderList
     {
         private readonly SortedDictionary<int, List<RenderStep>> steps = [];
+        private int[] outputs;
 
         public List<RenderOutputPicture> Pictures { get; } = [];
 
         public int TargetCount { get; private set; }
 
-        public IReadOnlyList<int> Outputs => steps.Keys.ToArray();
+        public IReadOnlyList<int> Outputs => outputs ??= steps.Keys.ToArray();
+
+        // True when the two lists hold the same steps and the same pictures.
+        public bool SameAs(RenderList other)
+        {
+            if (TargetCount != other.TargetCount || !Pictures.SequenceEqual(other.Pictures))
+                return false;
+
+            if (!steps.Keys.SequenceEqual(other.steps.Keys))
+                return false;
+
+            foreach (var (output, outputSteps) in steps)
+            {
+                var otherSteps = other.steps[output];
+                if (outputSteps.Count != otherSteps.Count)
+                    return false;
+
+                for (var i = 0; i < outputSteps.Count; i++)
+                {
+                    if (!SameStep(outputSteps[i], otherSteps[i]))
+                        return false;
+                }
+            }
+
+            return true;
+        }
+
+        // The record compares its lists by reference, so the lists are compared item by item.
+        private static bool SameStep(RenderStep step, RenderStep other) =>
+            step.Kind == other.Kind
+            && step.ItemId == other.ItemId
+            && step.Target == other.Target
+            && step.Source == other.Source
+            && step.ItemIds.SequenceEqual(other.ItemIds)
+            && step.Targets.SequenceEqual(other.Targets);
 
         public IReadOnlyList<RenderStep> StepsOf(int output)
         {
@@ -259,6 +376,7 @@ public class RenderStepProcessor
                 steps.Add(output, outputSteps);
             }
 
+            outputs = null;
             var target = TargetCount++;
             outputSteps.Add(new RenderStep(kind, itemId, target, source, itemIds, targets));
             return target;

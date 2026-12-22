@@ -551,4 +551,107 @@ public class RenderStepProcessorTests
         Assert.Empty(processor.GetTextureSourceIds(1));
         Assert.Contains(input.ID, processor.GetTextureSourceIds(2));
     }
+
+    [Fact]
+    public void GetSteps_NoChange_GivesTheSameList()
+    {
+        AddComposition(2);
+
+        var first = processor.GetSteps(1);
+
+        Assert.Same(first, processor.GetSteps(1));
+        Assert.Same(processor.Outputs, processor.Outputs);
+        Assert.Same(processor.OutputPictures, processor.OutputPictures);
+    }
+
+    [Fact]
+    public void GetSteps_AMoveInAStack_GivesANewOrder()
+    {
+        var composition = AddComposition(2);
+        var front = Layers(composition)[0];
+        var back = Layers(composition)[1];
+        var before = processor.GetSteps(1);
+
+        composition.LayerManager.MoveItem(0, 1);
+        var first = processor.GetSteps(1);
+        var second = processor.GetSteps(1);
+
+        Assert.NotSame(before, first);
+        Assert.Same(first, second);
+        Assert.Equal([front.ID, back.ID], first[^1].ItemIds);
+    }
+
+    [Fact]
+    public void GetSteps_AnOutputChange_MovesTheStepsToTheNewOutput()
+    {
+        var composition = AddComposition(1);
+        Assert.Equal([1], processor.Outputs);
+
+        composition.SelectedOutput.Value = 2;
+        var first = processor.GetSteps(2);
+        var second = processor.GetSteps(2);
+
+        Assert.Equal(2, first.Count);
+        Assert.Same(first, second);
+        Assert.Empty(processor.GetSteps(1));
+        Assert.Equal([2], processor.Outputs);
+    }
+
+    [Fact]
+    public void GetSteps_AFilterAddedToAGroup_AddsTheFilterStep()
+    {
+        var composition = AddComposition(1);
+        Assert.Equal(2, processor.GetSteps(1).Count);
+
+        composition.TextureModifierManager.AddItem(typeof(Blur));
+        var first = processor.GetSteps(1);
+        var second = processor.GetSteps(1);
+
+        Assert.Equal(3, first.Count);
+        Assert.Same(first, second);
+    }
+
+    [Fact]
+    public void GetSteps_AHiddenList_LeavesTheListAndComesBack()
+    {
+        var composition = AddComposition(2);
+        Assert.Equal(3, processor.GetSteps(1).Count);
+
+        composition.LayerManager.Hidden.Value = true;
+        Assert.Empty(processor.GetSteps(1));
+        Assert.Same(processor.GetSteps(1), processor.GetSteps(1));
+
+        composition.LayerManager.Hidden.Value = false;
+        Assert.Equal(3, processor.GetSteps(1).Count);
+    }
+
+    [Fact]
+    public void Changed_OneMove_IsRaisedOneTime()
+    {
+        var composition = AddComposition(2);
+        _ = processor.GetSteps(1);
+        var count = 0;
+        processor.Changed += () => count++;
+
+        composition.LayerManager.MoveItem(0, 1);
+        _ = processor.GetSteps(1);
+        _ = processor.GetSteps(1);
+
+        Assert.Equal(1, count);
+    }
+
+    [Fact]
+    public void Changed_AChangeThatGivesTheSameList_IsNotRaised()
+    {
+        var composition = AddComposition(1);
+        var before = processor.GetSteps(1);
+        var count = 0;
+        processor.Changed += () => count++;
+
+        Layers(composition)[0].Solo.Value = true;
+        var after = processor.GetSteps(1);
+
+        Assert.Equal(0, count);
+        Assert.Same(before, after);
+    }
 }
