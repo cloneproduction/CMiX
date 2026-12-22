@@ -20,8 +20,20 @@ public class RenderListProcessor
         this.textures = textures;
     }
 
-    // The visible compositions of the project, in the order of the list.
-    public IReadOnlyList<Guid> CompositionIds => items.GetVisibleIds(project.CompositionManager);
+    // The visible compositions of the project that hold only layers, in the order of the list.
+    // The patch draws each item of a composition as a layer, so it gets no other composition.
+    public IReadOnlyList<Guid> CompositionIds
+    {
+        get
+        {
+            var drawable = project.CompositionManager.ManagerData.Items
+                .OfType<Composition>()
+                .Where(composition => composition.LayerManager.ManagerData.Items.All(item => item is Layer))
+                .Select(composition => composition.ID)
+                .ToHashSet();
+            return items.GetVisibleIds(project.CompositionManager).Where(drawable.Contains).ToArray();
+        }
+    }
 
     public Guid ProjectId => project.ID;
 

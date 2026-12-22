@@ -21,13 +21,20 @@ public class RenderStepProcessor
     private readonly VisibleItemsProcessor items;
     private readonly ControlRepository repository;
     private readonly OutputRules outputRules;
+    private readonly TextureListProcessor textures;
 
-    public RenderStepProcessor(Project project, VisibleItemsProcessor items, ControlRepository repository, OutputRules outputRules)
+    public RenderStepProcessor(
+        Project project,
+        VisibleItemsProcessor items,
+        ControlRepository repository,
+        OutputRules outputRules,
+        TextureListProcessor textures)
     {
         this.project = project;
         this.items = items;
         this.repository = repository;
         this.outputRules = outputRules;
+        this.textures = textures;
     }
 
     // The outputs that show a picture, from the lowest number.
@@ -41,6 +48,20 @@ public class RenderStepProcessor
 
     // The count of the targets that the steps of all the outputs write.
     public int TargetCount => Build().TargetCount;
+
+    // The visible texture sources that the steps of one output read, at any depth of the groups.
+    public IReadOnlyList<Guid> GetTextureSourceIds(int output)
+    {
+        var itemIds = new HashSet<Guid>();
+        foreach (var step in Build().StepsOf(output))
+        {
+            itemIds.Add(step.ItemId);
+            itemIds.UnionWith(step.ItemIds);
+        }
+
+        itemIds.Remove(Guid.Empty);
+        return textures.GetTextureSourceIds(itemIds);
+    }
 
     private RenderList Build()
     {

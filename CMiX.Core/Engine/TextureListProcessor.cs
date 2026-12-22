@@ -8,7 +8,7 @@ using CMiX.Core.Texturing.Sources;
 
 namespace CMiX.Core.Engine;
 
-// Gives the texture sources that a composition shows.
+// Gives the texture sources that a composition or a set of items shows.
 public class TextureListProcessor
 {
     private readonly ControlRepository repository;
@@ -24,9 +24,14 @@ public class TextureListProcessor
     }
 
     // The visible texture sources of one composition, in the order of the repository.
-    public IReadOnlyList<Guid> GetTextureSourceIds(Guid compositionId)
+    public IReadOnlyList<Guid> GetTextureSourceIds(Guid compositionId) => GetTextureSourceIds(new HashSet<Guid> { compositionId });
+
+    // The visible texture sources that the items show, in the order of the repository: the textures among the items,
+    // the textures in a visible list under an item, and the textures that their filters read.
+    // A group that is not among the items stops the search.
+    public IReadOnlyList<Guid> GetTextureSourceIds(IReadOnlySet<Guid> itemIds)
     {
-        FindShownTextures(compositionId);
+        FindShownTextures(itemIds);
 
         var ids = new List<Guid>(shownTextures.Count);
         foreach (var texture in repository.Textures)
@@ -36,35 +41,37 @@ public class TextureListProcessor
         return ids;
     }
 
-    // The textures in a visible list of the composition, and the textures that their filters read.
-    private void FindShownTextures(Guid compositionId)
+    private void FindShownTextures(IReadOnlySet<Guid> itemIds)
     {
         shownTextures.Clear();
         foreach (var texture in repository.Textures)
-            if (IsInAListOf(texture, compositionId))
+            if (itemIds.Contains(texture.ID) || IsInAListOf(texture, itemIds))
                 AddWithFilterInputs(texture);
     }
 
-    private bool IsInAListOf(ITextureSource texture, Guid compositionId)
+    private bool IsInAListOf(ITextureSource texture, IReadOnlySet<Guid> itemIds)
     {
         foreach (var list in repository.ListsOf(texture))
-            if (!list.Hidden.Value && IsUnder(list, compositionId))
+            if (!list.Hidden.Value && IsUnder(list, itemIds))
                 return true;
 
         return false;
     }
 
-    private bool IsUnder(CollectionManager list, Guid compositionId)
+    private bool IsUnder(CollectionManager list, IReadOnlySet<Guid> itemIds)
     {
-        if (list.Owner is Composition composition)
-            return composition.ID == compositionId;
+        if (list.Owner is null)
+            return false;
+
+        if (itemIds.Contains(list.Owner.ID))
+            return true;
 
         // A filter of a texture reads its inputs with that texture (see AddWithFilterInputs).
-        if (list.Owner is null or ITextureSource)
+        if (list.Owner is Composition or ITextureSource)
             return false;
 
         foreach (var parent in repository.ListsOf(list.Owner))
-            if (IsUnder(parent, compositionId))
+            if (IsUnder(parent, itemIds))
                 return true;
 
         return false;

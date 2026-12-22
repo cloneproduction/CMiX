@@ -346,6 +346,32 @@ public class RenderListProcessorTests
     }
 
     [Fact]
+    public void CompositionIds_ARootTextureAndARootFilter_AreNotListed()
+    {
+        var (processor, project) = Create();
+        var composition = AddComposition(project, 1);
+        project.CompositionManager.AddItem(typeof(CheckerBoard));
+        project.CompositionManager.AddItem(typeof(Blur));
+
+        Assert.Equal([composition.ID], processor.CompositionIds);
+        Assert.Equal([composition.ID], processor.CompositionIds);
+    }
+
+    [Fact]
+    public void CompositionIds_ACompositionThatHoldsATexture_IsNotListed()
+    {
+        var (processor, project) = Create();
+        var composition = AddComposition(project, 1);
+        var texture = AddSourceTo(composition.LayerManager);
+
+        Assert.Empty(processor.CompositionIds);
+        Assert.Empty(processor.CompositionIds);
+
+        composition.LayerManager.RemoveItem(texture);
+        Assert.Equal([composition.ID], processor.CompositionIds);
+    }
+
+    [Fact]
     public void ProjectId_TheProject_IsFoundInTheRepository()
     {
         var provider = TestServiceProviderFactory.Create();

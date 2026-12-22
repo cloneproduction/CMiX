@@ -3,6 +3,7 @@
 
 using CMiX.Core.Compositing;
 using CMiX.Core.Engine;
+using CMiX.Core.Entities;
 using CMiX.Core.Prefabs;
 using CMiX.Core.Tests.Support;
 using CMiX.Core.Texturing.Filters;
@@ -493,5 +494,61 @@ public class RenderStepProcessorTests
         Assert.Empty(processor.OutputPictures);
         Assert.Empty(processor.Outputs);
         Assert.Equal(0, processor.TargetCount);
+    }
+
+    // Adds a texture to the diffuse list of a new entity of the scene and gives it.
+    private static CheckerBoard AddEntityTexture(Layer scene)
+    {
+        scene.ModelEntityManager.AddItem(typeof(Entity));
+        var textures = ((Entity)scene.ModelEntityManager.SelectedItem).Texture.DiffuseTexture.TextureManager;
+        textures.AddItem(typeof(CheckerBoard));
+        return (CheckerBoard)textures.SelectedItem;
+    }
+
+    [Fact]
+    public void GetTextureSourceIds_ATextureUnderANestedGroup_IsListed()
+    {
+        var outer = AddComposition(0);
+        var inner = (Composition)AddToStack(outer, typeof(Composition));
+        var scene = (Layer)AddToStack(inner, typeof(Layer));
+        var texture = AddEntityTexture(scene);
+
+        Assert.Equal([texture.ID], processor.GetTextureSourceIds(1));
+        Assert.Empty(processor.GetTextureSourceIds(2));
+    }
+
+    [Fact]
+    public void GetTextureSourceIds_ATextureOnTwoOutputs_IsListedInBoth()
+    {
+        var first = AddComposition(0);
+        var texture = AddToStack(first, typeof(CheckerBoard));
+        var second = AddComposition(0);
+        second.SelectedOutput.Value = 2;
+        second.LayerManager.AddExistingItem(texture);
+
+        Assert.Equal([texture.ID], processor.GetTextureSourceIds(1));
+        Assert.Equal([texture.ID], processor.GetTextureSourceIds(2));
+    }
+
+    [Fact]
+    public void GetTextureSourceIds_AFilterInput_FollowsItsTexture()
+    {
+        var first = AddComposition(0);
+        var texture = (CheckerBoard)AddToStack(first, typeof(CheckerBoard));
+        texture.TextureModifierManager.AddItem(typeof(Displace));
+        var inputs = ((Displace)texture.TextureModifierManager.SelectedItem).TextureSelector;
+        inputs.AddItem(typeof(Rectangle));
+        var input = inputs.SelectedItem;
+        var second = AddComposition(0);
+        second.SelectedOutput.Value = 2;
+
+        Assert.Contains(input.ID, processor.GetTextureSourceIds(1));
+        Assert.Empty(processor.GetTextureSourceIds(2));
+
+        second.LayerManager.AddExistingItem(texture);
+        first.LayerManager.RemoveItem(texture);
+
+        Assert.Empty(processor.GetTextureSourceIds(1));
+        Assert.Contains(input.ID, processor.GetTextureSourceIds(2));
     }
 }
