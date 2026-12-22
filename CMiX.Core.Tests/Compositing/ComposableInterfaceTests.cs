@@ -37,4 +37,14 @@ public class ComposableInterfaceTests
         Assert.True(composable.TextureModifierIsExpanded);
         Assert.True(composable.ModifierIsExpanded);
     }
+
+    [Theory]
+    [InlineData(typeof(Layer), 0)]
+    [InlineData(typeof(Composition), 1)]
+    public void Create_ALayerOrAComposition_StartsOnItsDefaultOutput(Type type, int output)
+    {
+        var composable = (IComposable)CreateFactory().Create(type);
+
+        Assert.Equal(output, composable.SelectedOutput.Value);
+    }
 }

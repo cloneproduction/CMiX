@@ -362,8 +362,8 @@ public class ProjectFileTests : IDisposable
     }
 
     [Theory]
-    [InlineData(0)]
     [InlineData(10)]
+    [InlineData(-1)]
     public void SaveThenLoad_WithAnUnknownOutput_KeepsTheFirstOutput(int number)
     {
         var sourceProject = TestServiceProviderFactory.Create().GetRequiredService<Project>();

@@ -3,6 +3,7 @@
 
 using CMiX.Core.Prefabs;
 using CMiX.Core.Prefabs.Managers;
+using CMiX.Foundation.BaseControls;
 using CMiX.Foundation.Factories;
 using CommunityToolkit.Mvvm.ComponentModel;
 
@@ -16,10 +17,13 @@ public abstract partial class ComposableBase : Item, IComposable, IDisposable
         Mask = parts.Make<MaskSettings>();
         TextureModifierManager = parts.Make<PrefabManager>();
         ModifierManager = parts.Make<PrefabManager>();
+        SelectedOutput = parts.Value<int>();
     }
 
     public CompositingSettings Compositing { get; set; }
     public MaskSettings Mask { get; set; }
+    // The number of the output, from 1. The outputs never move. 0 for an item that is not in the root stack.
+    public GenericValue<int> SelectedOutput { get; set; }
     public PrefabManager TextureModifierManager { get; set; }
     public PrefabManager ModifierManager { get; set; }
 

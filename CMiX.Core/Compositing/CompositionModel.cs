@@ -2,12 +2,13 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 using CMiX.Core.Prefabs.Managers;
-using CMiX.Foundation.BaseControls;
 
 namespace CMiX.Core.Compositing;
 
 public record CompositionModel : ComposableModelBase
 {
-    public GenericValueModel<int> SelectedOutput { get; init; } = new(1);
+    // A new composition shows on the first output.
+    public CompositionModel() => SelectedOutput = new(1);
+
     public PrefabManagerModel LayerManager { get; init; } = new();
 }

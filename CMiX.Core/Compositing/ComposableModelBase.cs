@@ -3,6 +3,7 @@
 
 using CMiX.Core.Prefabs;
 using CMiX.Core.Prefabs.Managers;
+using CMiX.Foundation.BaseControls;
 
 namespace CMiX.Core.Compositing;
 
@@ -12,4 +13,5 @@ public abstract record ComposableModelBase : ItemModel
     public MaskSettingsModel Mask { get; init; } = new();
     public PrefabManagerModel TextureModifierManager { get; init; } = new();
     public PrefabManagerModel ModifierManager { get; init; } = new();
+    public GenericValueModel<int> SelectedOutput { get; init; } = new(0);
 }

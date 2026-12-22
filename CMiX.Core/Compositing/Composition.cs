@@ -14,7 +14,6 @@ public partial class Composition : ComposableBase, IStack
 {
     public Composition(PartFactory parts, Project project) : base(parts)
     {
-        SelectedOutput = parts.Value<int>();
         LayerManager = parts.Make<PrefabManager>();
         Project = project;
 
@@ -27,8 +26,6 @@ public partial class Composition : ComposableBase, IStack
 
     public PrefabManager LayerManager { get; set; }
     PrefabManager IStack.Stack => LayerManager;
-    // The number of the output, from 1. The outputs never move.
-    public GenericValue<int> SelectedOutput { get; set; }
     public Project Project { get; }
 
     public OutputMapping SelectedOutputMapping
@@ -44,8 +41,8 @@ public partial class Composition : ComposableBase, IStack
     {
         base.FromModel(model);
 
-        // A number that is not an output gives the first output.
-        if (SelectedOutputMapping is null)
+        // A number that is not an output gives the first output. 0 is the value of a nested item and stays.
+        if (SelectedOutput.Value != 0 && SelectedOutputMapping is null)
             SelectedOutput.Value = 1;
     }
 

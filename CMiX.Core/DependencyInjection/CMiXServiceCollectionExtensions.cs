@@ -53,6 +53,7 @@ public static class CMiXServiceCollectionExtensions
         services.AddSingleton<VisibleItemsProcessor>();
         services.AddSingleton<TextureListProcessor>();
         services.AddSingleton<RenderListProcessor>();
+        services.AddSingleton<OutputRules>();
         services.AddSingleton<AssetListProcessor>();
         services.AddSingleton<AssetRepository>();
         services.AddTransient<ManagerData>();

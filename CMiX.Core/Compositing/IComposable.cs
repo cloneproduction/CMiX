@@ -3,6 +3,7 @@
 
 using CMiX.Core.Modulation.Modifiers;
 using CMiX.Core.Texturing;
+using CMiX.Foundation.BaseControls;
 
 namespace CMiX.Core.Compositing;
 
@@ -11,4 +12,6 @@ public interface IComposable : IModifiable, ITextureModifiable
 {
     CompositingSettings Compositing { get; }
     MaskSettings Mask { get; }
+    // The number of the output, from 1. 0 for an item that is not in the root stack.
+    GenericValue<int> SelectedOutput { get; }
 }
