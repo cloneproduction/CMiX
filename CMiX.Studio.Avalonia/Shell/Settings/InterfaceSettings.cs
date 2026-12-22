@@ -14,6 +14,9 @@ public class InterfaceSettings
     // The key hints in the footer of the main window (KeyHintStrip).
     public bool ShowKeyHints { get; set; } = true;
 
+    // The render list in the Log after each change (RenderStepLog).
+    public bool LogRenderList { get; set; }
+
     // The tree of areas of the window. With no tree, InterfaceState makes the default tree.
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public AreaSettings? Areas { get; set; }

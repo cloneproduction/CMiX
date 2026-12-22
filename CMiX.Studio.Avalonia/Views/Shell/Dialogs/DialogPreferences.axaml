@@ -23,6 +23,12 @@
                         Caption="Show key hints"
                         IsChecked="{Binding Interface.ShowKeyHints, Mode=TwoWay}" />
                 </ui:ExpanderIndented>
+                <ui:ExpanderIndented x:Name="logCard" Header="Log" Background="{DynamicResource SurfaceCardBrush}">
+                    <ui:ToggleButtonCaptioned
+                        x:Name="logRenderListToggle"
+                        Caption="Write the render list to the Log"
+                        IsChecked="{Binding Interface.LogRenderList, Mode=TwoWay}" />
+                </ui:ExpanderIndented>
             </StackPanel>
         </TabItem>
         <TabItem Header="Keymap">

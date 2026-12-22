@@ -52,6 +52,9 @@ public class RenderStepProcessor
     // Raised after the list is made again and differs from the list before.
     public event Action Changed;
 
+    // Raised when a change makes the kept list out of date. A next change before a read raises nothing.
+    public event Action Stale;
+
     // The outputs that show a picture, from the lowest number.
     public IReadOnlyList<int> Outputs => Current.Outputs;
 
@@ -97,7 +100,14 @@ public class RenderStepProcessor
         }
     }
 
-    private void MarkStale() => stale = true;
+    private void MarkStale()
+    {
+        if (stale)
+            return;
+
+        stale = true;
+        Stale?.Invoke();
+    }
 
     // Listens to what Build reads of a control: the stack and its Hidden, the filters of a group and their Hidden,
     // and the output of a composable.

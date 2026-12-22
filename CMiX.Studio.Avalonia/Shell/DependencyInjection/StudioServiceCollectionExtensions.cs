@@ -57,6 +57,7 @@ public static class StudioServiceCollectionExtensions
                                                               PreviewReceiver.DefaultSenderName));
         services.AddSingleton<LutErrorWatcher>();
         services.AddSingleton<ExpressionErrorWatcher>();
+        services.AddSingleton<RenderStepLog>();
         services.AddSingleton<Views.Shell.Windows.WindowContext>();
         services.AddSingleton<ProjectTree>();
         services.AddSingleton<PanelFocusCycle>();

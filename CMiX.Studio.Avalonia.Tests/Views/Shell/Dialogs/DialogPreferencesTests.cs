@@ -159,6 +159,38 @@ public class DialogPreferencesTests : IDisposable
         Assert.True(window.IsVisible);
     }
 
+    private static ToggleButtonCaptioned RenderListToggle(DialogPreferences dialog) =>
+        dialog.GetVisualDescendants().OfType<ToggleButtonCaptioned>().Single(toggle => toggle.Name == "logRenderListToggle");
+
+    [AvaloniaFact]
+    public void Show_TheInterfacePage_HoldsTheRenderListToggleOffInAnOpenCardLog()
+    {
+        var (preferences, dialog) = Show();
+
+        var toggle = RenderListToggle(dialog);
+        var card = toggle.FindAncestorOfType<ExpanderIndented>()!;
+
+        Assert.Equal("logCard", card.Name);
+        Assert.Equal("Log", card.Header);
+        Assert.Equal("Write the render list to the Log", toggle.Caption);
+        Assert.True(card.IsExpanded);
+        Assert.False(preferences.Interface.LogRenderList);
+        Assert.False(toggle.IsChecked);
+    }
+
+    [AvaloniaFact]
+    public void Click_TheRenderListToggle_ChangesTheInterfaceState()
+    {
+        var (_, dialog) = ShowInWindow();
+        var preferences = (Preferences)dialog.DataContext!;
+
+        PopupMouse.ClickEntry(RenderListToggle(dialog));
+        Assert.True(preferences.Interface.LogRenderList);
+
+        PopupMouse.ClickEntry(RenderListToggle(dialog));
+        Assert.False(preferences.Interface.LogRenderList);
+    }
+
     // The dialog in the Preferences window, on the Keymap page.
     private (WindowPreferences Window, DialogPreferences Dialog) ShowKeymapInWindow()
     {

@@ -102,6 +102,30 @@ public class InterfaceStateTests : IDisposable
         var settings = new InterfaceSettings();
 
         Assert.Equal(settings.ShowKeyHints, state.ShowKeyHints);
+        Assert.Equal(settings.LogRenderList, state.LogRenderList);
+    }
+
+    [Fact]
+    public void LogRenderList_Default_IsOff()
+    {
+        var state = LoadFrom("{ }");
+
+        Assert.False(state.LogRenderList);
+    }
+
+    [Fact]
+    public void LogRenderList_Change_IsSaved()
+    {
+        var file = new StudioSettingsFile(temp.PathOf(StudioSettings.FileName));
+        var state = new InterfaceState(file);
+        state.Load();
+
+        state.LogRenderList = true;
+        file.SaveCurrent();
+
+        var loaded = new InterfaceState(file);
+        loaded.Load();
+        Assert.True(loaded.LogRenderList);
     }
 
     private InterfaceState LoadFrom(string json)

@@ -34,6 +34,10 @@ public sealed partial class InterfaceState : ObservableObject
     [ObservableProperty]
     private bool showKeyHints = Defaults.ShowKeyHints;
 
+    // The render list in the Log after each change. Off by default.
+    [ObservableProperty]
+    private bool logRenderList = Defaults.LogRenderList;
+
     // The tree of areas of the window. The Changed event of the tree writes the tree into the settings. Maximized is not saved.
     // The default tree has no handler. Only a tree from Load writes into the settings.
     [ObservableProperty]
@@ -47,6 +51,7 @@ public sealed partial class InterfaceState : ObservableObject
 
         var settings = file.Load().Interface ?? new InterfaceSettings();
         ShowKeyHints = settings.ShowKeyHints;
+        LogRenderList = settings.LogRenderList;
         if (settings.Areas is not null)
             Areas = new AreaTree(settings.Areas.ToNode(PanelChoice.Tree.Key));
         else
@@ -74,6 +79,8 @@ public sealed partial class InterfaceState : ObservableObject
     private void OnAreasTreeChanged(object? sender, EventArgs e) => Change(settings => settings.Areas = AreaSettings.From(Areas.Root));
 
     partial void OnShowKeyHintsChanged(bool value) => Change(settings => settings.ShowKeyHints = value);
+
+    partial void OnLogRenderListChanged(bool value) => Change(settings => settings.LogRenderList = value);
 
     // Changes one key of the current interface settings. The other keys keep their values.
     private void Change(Action<InterfaceSettings> change)

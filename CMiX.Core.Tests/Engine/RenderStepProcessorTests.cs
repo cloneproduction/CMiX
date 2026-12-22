@@ -642,6 +642,23 @@ public class RenderStepProcessorTests
         Assert.Equal(1, count);
     }
 
+    [Fact]
+    public void Stale_TwoChangesBeforeARead_IsRaisedOneTime()
+    {
+        var composition = AddComposition(2);
+        _ = processor.GetSteps(1);
+        var count = 0;
+        processor.Stale += () => count++;
+
+        composition.LayerManager.MoveItem(0, 1);
+        composition.LayerManager.MoveItem(0, 1);
+        Assert.Equal(1, count);
+
+        _ = processor.GetSteps(1);
+        composition.LayerManager.MoveItem(0, 1);
+        Assert.Equal(2, count);
+    }
+
     public static TheoryData<string> CaseFiles => new(StackCasesProject.Files.Keys);
 
     [Theory]
