@@ -126,6 +126,23 @@ public class TreeFileDropTests : IDisposable
     }
 
     [AvaloniaFact]
+    public void Drop_FilesOnATextureOfAnEntity_AddsTheEntityToTheLayer()
+    {
+        Show([1]);
+        Shown.Layer.ModelEntityManager.AddItem(typeof(Entity));
+        var entity = (Entity)Shown.Layer.ModelEntityManager.ManagerData.Items[^1];
+        entity.Texture.DiffuseTexture.TextureManager.AddItem(typeof(CMiX.Core.Texturing.Sources.Image));
+        var entityNode = Entities.Children.Single(child => child.Item == entity);
+        var texture = Assert.Single(Scene.Group<TexturesGroup>(entityNode).Children);
+        var before = Shown.Layer.ModelEntityManager.ManagerData.Items.Count;
+
+        Shown.Tree.DropPaths(texture, [temp.File("one.png")]);
+
+        Assert.Equal(before + 1, Shown.Layer.ModelEntityManager.ManagerData.Items.Count);
+        Assert.Single(Shown.Project.CompositionManager.ManagerData.Items);
+    }
+
+    [AvaloniaFact]
     public void Drop_OfThreeFiles_SendsOneMessage()
     {
         Show([1]);

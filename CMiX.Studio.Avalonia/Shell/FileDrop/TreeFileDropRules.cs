@@ -26,11 +26,11 @@ public sealed class TreeFileDropRules
 
     // No node, or a node under no composition, gives null: the drop then makes a new composition.
     public TreeNode? FindTarget(TreeNode? hovered) =>
-        hovered is null ? null : TreeWalk.ParentsOf(hovered).Prepend(hovered).FirstOrDefault(entry => entry.Item is IComposable);
+        hovered is null ? null : TreeWalk.ParentsOf(hovered).Prepend(hovered).FirstOrDefault(entry => entry.Item is ComposableBase);
 
     // The other nodes of a layer pass the drop to its entities but are not the target.
     public bool IsTarget(TreeNode node) =>
-        node.Item is IComposable
+        node.Item is ComposableBase
         || node.Group is EntitiesGroup;
 
     public bool Accepts(string path) => pathDrop.AcceptsItem(path);

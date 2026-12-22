@@ -4,6 +4,7 @@
 using CMiX.Core.Compositing;
 using CMiX.Core.Factories;
 using CMiX.Core.Tests.Support;
+using CMiX.Core.Texturing.Sources;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 
@@ -18,13 +19,16 @@ public class ComposableInterfaceTests
     [Theory]
     [InlineData(typeof(Layer))]
     [InlineData(typeof(Composition))]
-    public void IComposable_OfALayerOrAComposition_GivesItsOwnSettings(Type type)
+    [InlineData(typeof(CheckerBoard))]
+    [InlineData(typeof(VideoPlayer))]
+    public void IComposable_OfEachKindOfComposable_GivesItsOwnSettings(Type type)
     {
         var control = CreateFactory().Create(type);
         var composable = (IComposable)control;
 
         Assert.Same(type.GetProperty("Compositing")!.GetValue(control), composable.Compositing);
         Assert.Same(type.GetProperty("Mask")!.GetValue(control), composable.Mask);
+        Assert.NotSame(composable.ModifierManager, composable.TextureModifierManager);
     }
 
     [Theory]
@@ -41,7 +45,9 @@ public class ComposableInterfaceTests
     [Theory]
     [InlineData(typeof(Layer), 0)]
     [InlineData(typeof(Composition), 1)]
-    public void Create_ALayerOrAComposition_StartsOnItsDefaultOutput(Type type, int output)
+    [InlineData(typeof(CheckerBoard), 0)]
+    [InlineData(typeof(VideoPlayer), 0)]
+    public void Create_EachKindOfComposable_StartsOnItsDefaultOutput(Type type, int output)
     {
         var composable = (IComposable)CreateFactory().Create(type);
 

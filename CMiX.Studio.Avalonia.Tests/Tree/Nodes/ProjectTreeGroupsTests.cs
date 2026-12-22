@@ -105,7 +105,7 @@ public class ProjectTreeGroupsTests
     }
 
     [Fact]
-    public void Add_ATextureToAnEntity_ShowsItInTheTexturesGroupWithItsFilters()
+    public void Add_ATextureToAnEntity_ShowsItInTheTexturesGroupWithItsFiltersAndModifiers()
     {
         var scene = CreateScene();
         scene.Layer.ModelEntityManager.AddItem(typeof(Entity));
@@ -117,7 +117,7 @@ public class ProjectTreeGroupsTests
         var texture = Assert.Single(Scene.Group<TexturesGroup>(entityNode).Children);
         Assert.IsType<CMiX.Core.Texturing.Sources.Image>(texture.Item);
         Assert.Equal("Texture", texture.IconKey);
-        Assert.Equal(new[] { "Filters" }, Scene.Headers(texture));
+        Assert.Equal(new[] { "Filters", "Modifiers" }, Scene.Headers(texture));
     }
 
     [Fact]
