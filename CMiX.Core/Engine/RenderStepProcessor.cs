@@ -13,6 +13,7 @@ namespace CMiX.Core.Engine;
 
 // Gives the render list: for each output, one flat list of steps in render order, and the pictures on the venue mesh.
 // A hidden item, an item muted by solo and a hidden list give no step. An empty group gives no step and no picture.
+// A root group, a root scene and a root texture give a picture. A root filter gives hidden groups.
 // The targets are numbered over all the outputs, so each step of the list writes its own target.
 public class RenderStepProcessor
 {
@@ -45,21 +46,71 @@ public class RenderStepProcessor
     {
         var list = new RenderList();
         var stack = ((IStack)project).Stack;
+        var filterIds = new List<Guid>();
 
         foreach (var item in BackFirst(stack))
         {
-            if (item is Composition group)
-                AddRootGroup(group, outputRules.OutputOf(group, stack), list);
+            if (item is ITextureFilter)
+            {
+                filterIds.Add(item.ID);
+                continue;
+            }
+
+            if (filterIds.Count > 0)
+                AddRootFilters(filterIds, list);
+
+            AddRootItem(item, outputRules.OutputOf(item, stack), list);
         }
+
+        if (filterIds.Count > 0)
+            AddRootFilters(filterIds, list);
 
         return list;
     }
 
-    private void AddRootGroup(Composition group, int output, RenderList list)
+    // A root item on output 0 shows on no output: it gives no step and no picture.
+    private void AddRootItem(IControl item, int output, RenderList list)
     {
-        var target = AddGroup(group, output, list);
+        if (output == 0)
+            return;
+
+        var target = AddStackItem(item, output, list);
         if (target >= 0)
-            list.Pictures.Add(new RenderOutputPicture(group.ID, target, output));
+            list.Pictures.Add(new RenderOutputPicture(item.ID, target, output));
+    }
+
+    // A root filter acts on each output separately. It replaces the pictures below it with one hidden group per run of
+    // consecutive pictures of one output. Root filters that touch act as one. With nothing below, they give no step.
+    private static void AddRootFilters(List<Guid> filterIds, RenderList list)
+    {
+        var below = list.Pictures.ToArray();
+        list.Pictures.Clear();
+
+        var start = 0;
+        while (start < below.Length)
+        {
+            var end = start + 1;
+            while (end < below.Length && below[end].Output == below[start].Output)
+                end++;
+
+            AddHiddenGroup(below[start..end], filterIds, list);
+            start = end;
+        }
+
+        filterIds.Clear();
+    }
+
+    // A hidden group is a Blend step and a Filter step with no item id. Its picture has no item id, normal blend and
+    // full opacity. Each hidden group lists the filters again: the engine keys its filter copy by the step, not by the filter id.
+    private static void AddHiddenGroup(RenderOutputPicture[] run, List<Guid> filterIds, RenderList list)
+    {
+        var output = run[0].Output;
+        var itemIds = run.Select(picture => picture.ItemId).ToArray();
+        var targets = run.Select(picture => picture.Target).ToArray();
+
+        var blend = list.Write(output, RenderStepKind.Blend, Guid.Empty, -1, itemIds, targets);
+        var target = list.Write(output, RenderStepKind.Filter, Guid.Empty, blend, filterIds.ToArray(), []);
+        list.Pictures.Add(new RenderOutputPicture(Guid.Empty, target, output));
     }
 
     // Gives the target of the group, or -1 when the group gives no step.

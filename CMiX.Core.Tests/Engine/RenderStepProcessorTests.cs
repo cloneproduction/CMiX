@@ -46,6 +46,22 @@ public class RenderStepProcessorTests
         return added;
     }
 
+    // Adds an item at the bottom of the root stack and gives it.
+    private IPrefab AddToRoot(Type type)
+    {
+        IPrefab added = null;
+        ((IStack)project).Stack.AddItem(type, item => added = (IPrefab)item);
+        return added;
+    }
+
+    // Adds a composable at the bottom of the root stack, on the output, and gives it.
+    private IPrefab AddToRoot(Type type, int output)
+    {
+        var added = AddToRoot(type);
+        ((IComposable)added).SelectedOutput.Value = output;
+        return added;
+    }
+
     private static void AssertStep(RenderStep step, RenderStepKind kind, Guid itemId, int target, int source)
     {
         Assert.Equal(kind, step.Kind);
@@ -350,5 +366,132 @@ public class RenderStepProcessorTests
 
         Assert.Empty(processor.GetSteps(1));
         Assert.True(soloed.Hidden.Value);
+    }
+
+    [Fact]
+    public void OutputPictures_ARootFilter_MakesOneHiddenGroupPerRunOfOneOutput()
+    {
+        var x = AddToRoot(typeof(Layer), 1);
+        var filter = AddToRoot(typeof(Blur));
+        AddToRoot(typeof(Layer), 1);
+        var b = AddToRoot(typeof(Layer), 4);
+        var c = AddToRoot(typeof(Layer), 4);
+        AddToRoot(typeof(Layer), 1);
+
+        Assert.Equal(
+            [
+                new RenderOutputPicture(Guid.Empty, 5, 1),
+                new RenderOutputPicture(Guid.Empty, 7, 4),
+                new RenderOutputPicture(Guid.Empty, 9, 1),
+                new RenderOutputPicture(x.ID, 10, 1),
+            ],
+            processor.OutputPictures);
+
+        var steps = processor.GetSteps(4);
+        Assert.Equal(4, steps.Count);
+        AssertStep(steps[0], RenderStepKind.Scene, c.ID, 1, -1);
+        AssertStep(steps[1], RenderStepKind.Scene, b.ID, 2, -1);
+        AssertStep(steps[2], RenderStepKind.Blend, Guid.Empty, 6, -1);
+        Assert.Equal([c.ID, b.ID], steps[2].ItemIds);
+        Assert.Equal([1, 2], steps[2].Targets);
+        AssertStep(steps[3], RenderStepKind.Filter, Guid.Empty, 7, 6);
+        Assert.Equal([filter.ID], steps[3].ItemIds);
+    }
+
+    [Fact]
+    public void OutputPictures_TwoRootFilters_NestTheRuns()
+    {
+        var x = AddToRoot(typeof(Layer), 1);
+        var top = AddToRoot(typeof(Blur));
+        var a = AddToRoot(typeof(Layer), 1);
+        AddToRoot(typeof(Mosaic));
+        AddToRoot(typeof(Layer), 1);
+        AddToRoot(typeof(Layer), 4);
+
+        Assert.Equal(
+            [
+                new RenderOutputPicture(Guid.Empty, 8, 4),
+                new RenderOutputPicture(Guid.Empty, 10, 1),
+                new RenderOutputPicture(x.ID, 11, 1),
+            ],
+            processor.OutputPictures);
+
+        var steps = processor.GetSteps(1);
+        var outerBlend = Assert.Single(steps, step => step.Target == 9);
+        AssertStep(outerBlend, RenderStepKind.Blend, Guid.Empty, 9, -1);
+        Assert.Equal([Guid.Empty, a.ID], outerBlend.ItemIds);
+        Assert.Equal([5, 6], outerBlend.Targets);
+        AssertStep(steps[^2], RenderStepKind.Filter, Guid.Empty, 10, 9);
+        Assert.Equal([top.ID], steps[^2].ItemIds);
+    }
+
+    [Fact]
+    public void OutputPictures_ARootFilterWithNothingBelow_AddsNothing()
+    {
+        var scene = AddToRoot(typeof(Layer), 1);
+        AddToRoot(typeof(Blur));
+
+        Assert.Equal([new RenderOutputPicture(scene.ID, 0, 1)], processor.OutputPictures);
+        var step = Assert.Single(processor.GetSteps(1));
+        AssertStep(step, RenderStepKind.Scene, scene.ID, 0, -1);
+    }
+
+    [Fact]
+    public void GetSteps_ARootFilterOverTwoOutputs_RunsInEachOutput()
+    {
+        var filter = AddToRoot(typeof(Blur));
+        AddToRoot(typeof(Layer), 1);
+        AddToRoot(typeof(Layer), 2);
+
+        Assert.Equal([1, 2], processor.Outputs);
+        foreach (var output in processor.Outputs)
+        {
+            var filterStep = Assert.Single(processor.GetSteps(output), step => step.Kind == RenderStepKind.Filter);
+            Assert.Equal(Guid.Empty, filterStep.ItemId);
+            Assert.Equal([filter.ID], filterStep.ItemIds);
+        }
+
+        Assert.All(processor.OutputPictures, picture => Assert.Equal(Guid.Empty, picture.ItemId));
+        Assert.Equal([2, 1], processor.OutputPictures.Select(picture => picture.Output));
+    }
+
+    [Fact]
+    public void OutputPictures_ARootTexture_HasItsOwnOutput()
+    {
+        var texture = AddToRoot(typeof(CheckerBoard), 3);
+
+        Assert.Equal([new RenderOutputPicture(texture.ID, 0, 3)], processor.OutputPictures);
+        var step = Assert.Single(processor.GetSteps(3));
+        AssertStep(step, RenderStepKind.Texture, texture.ID, 0, -1);
+    }
+
+    [Fact]
+    public void GetSteps_ATextureAtTheRootAndInAGroup_ShowsEachUseOnItsOwnOutput()
+    {
+        var group = AddComposition(0);
+        var texture = AddToStack(group, typeof(CheckerBoard));
+        project.CompositionManager.AddExistingItem(texture);
+        ((IComposable)texture).SelectedOutput.Value = 2;
+
+        Assert.Equal([1, 2], processor.Outputs);
+        Assert.Contains(processor.GetSteps(1), step => step.Kind == RenderStepKind.Texture && step.ItemId == texture.ID);
+        var rootUse = Assert.Single(processor.GetSteps(2));
+        AssertStep(rootUse, RenderStepKind.Texture, texture.ID, 0, -1);
+        Assert.Equal(
+            [new RenderOutputPicture(texture.ID, 0, 2), new RenderOutputPicture(group.ID, 2, 1)],
+            processor.OutputPictures);
+    }
+
+    [Fact]
+    public void OutputPictures_ARootItemOnOutputZero_GivesNoPicture()
+    {
+        var group = AddComposition(1);
+        group.SelectedOutput.Value = 0;
+        AddToRoot(typeof(Layer), 0);
+        AddToRoot(typeof(CheckerBoard), 0);
+
+        Assert.Empty(processor.OutputPictures);
+        Assert.Empty(processor.Outputs);
+        Assert.Equal(0, processor.TargetCount);
     }
 }
