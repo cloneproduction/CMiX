@@ -1,0 +1,17 @@
+// SPDX-FileCopyrightText: 2017-2026 CloneProduction Shanghai Company Limited and CMiX contributors
+// SPDX-License-Identifier: LGPL-3.0-or-later
+
+namespace CMiX.Core.Engine;
+
+// One step of the render list. It writes one target. It reads only the targets of earlier steps.
+// ItemId: the scene, the texture, or the group that owns the blend or the filters. Empty for a hidden group.
+// Source: for a blend, the target under the items. For a filter, the target that it reads. -1 for none.
+// ItemIds: for a blend, the items, back first. For a filter, the filters, the first to run first.
+// Targets: for a blend, the target of each item.
+public sealed record RenderStep(
+    RenderStepKind Kind,
+    Guid ItemId,
+    int Target,
+    int Source,
+    IReadOnlyList<Guid> ItemIds,
+    IReadOnlyList<int> Targets);
