@@ -15,7 +15,7 @@
       </p:NodeReference>
       <Patch Id="BjnNngzXQuqQR82LV9HIT9">
         <Canvas Id="JfmXxCYustaPonif9cOSKH" CanvasType="Group">
-          <Node Bounds="93,1597,277,399" Id="JKutNzeJ7m2MHlBlFzCGca">
+          <Node Bounds="93,1597,297,399" Id="JKutNzeJ7m2MHlBlFzCGca">
             <p:NodeReference LastCategoryFullName="Primitive" LastDependency="Builtin">
               <Choice Kind="StatefulRegion" Name="Region (Stateful)" Fixed="true" />
               <CategoryReference Kind="Category" Name="Primitive" />
@@ -207,6 +207,19 @@
                 </p:NodeReference>
                 <Pin Id="H5YsRbIf4YoMhVQpZY2Y2r" Name="Output" Kind="StateOutputPin" />
                 <Pin Id="FIcGfwKb5svPUWP0JJTkAR" Name="Node Context" Kind="InputPin" IsHidden="true" />
+              </Node>
+              <Node Bounds="277,1761,101,19" Id="Q302fXfT46eQLKwr7KmSCi">
+                <p:NodeReference LastCategoryFullName="CMiX.Engine.Texturing" LastDependency="CMiX_ENGINE.Definitions.vl">
+                  <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
+                  <CategoryReference Kind="Category" Name="CMiX" />
+                  <Choice Kind="ProcessAppFlag" Name="TextureFXManager" />
+                </p:NodeReference>
+                <Pin Id="HX8Cv2H82YWPgqNddW4faW" Name="Node Context" Kind="InputPin" IsHidden="true" />
+                <Pin Id="JdjobMgnEl4MCweIt0VhNY" Name="ITextureModifiable" Kind="InputPin" />
+                <Pin Id="TegVdSKqhcwPIs6AMIfr5U" Name="Texture" Kind="InputPin" />
+                <Pin Id="TFvM619ilt1PRsqhDSEcJZ" Name="RenderContext" Kind="InputPin" />
+                <Pin Id="J1I4SavINuEN3KbCkqVgoy" Name="EngineControlLookup" Kind="InputPin" />
+                <Pin Id="SHQ1v2Bv0vDOM3UHg49UjV" Name="Texture" Kind="OutputPin" />
               </Node>
             </Patch>
           </Node>
