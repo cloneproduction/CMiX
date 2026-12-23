@@ -15,7 +15,7 @@
       </p:NodeReference>
       <Patch Id="BjnNngzXQuqQR82LV9HIT9">
         <Canvas Id="JfmXxCYustaPonif9cOSKH" CanvasType="Group">
-          <Node Bounds="93,1597,500,399" Id="JKutNzeJ7m2MHlBlFzCGca">
+          <Node Bounds="93,1597,277,399" Id="JKutNzeJ7m2MHlBlFzCGca">
             <p:NodeReference LastCategoryFullName="Primitive" LastDependency="Builtin">
               <Choice Kind="StatefulRegion" Name="Region (Stateful)" Fixed="true" />
               <CategoryReference Kind="Category" Name="Primitive" />
@@ -81,17 +81,6 @@
                 <Pin Id="F6ow8HATAkCOrTz7TwebbI" Name="Output" Kind="StateOutputPin" />
                 <Pin Id="IfSSpKguYmgN1mjVa3tolZ" Name="ICMiXServiceSignals" Kind="InputPin" />
               </Node>
-              <Node Bounds="243,1780,52,26" Id="DgI94oKMVA0QK37cNco39D">
-                <p:NodeReference LastCategoryFullName="CMiX.Engine.Texturing.Filters.Threshold" LastDependency="CMiX.Extensions.vl">
-                  <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
-                  <CategoryReference Kind="Category" Name="CMiX" />
-                  <CategoryReference Kind="ClassType" Name="Threshold" />
-                  <Choice Kind="OperationCallFlag" Name="Create" />
-                </p:NodeReference>
-                <Pin Id="FN6fHP8XsJBM3XJ8T7XXKj" Name="Node Context" Kind="InputPin" IsHidden="true" />
-                <Pin Id="MJRG8Joy6z2LG0AfciZYlI" Name="ViewModel" Kind="InputPin" />
-                <Pin Id="MwJHdIO2JA3MnsM0JPDFrx" Name="Output" Kind="StateOutputPin" />
-              </Node>
               <Node Bounds="105,1828,83,26" Id="VcmnSwDVmI7Lhr3Kg0yUhx">
                 <p:NodeReference LastCategoryFullName="CMiX.Engine.Modulation.Modulators.BeatStepModulator" LastDependency="CMiX.Extensions.vl">
                   <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
@@ -125,101 +114,6 @@
                 <Pin Id="LXtHW2MIltUP1Wdxy7xGQX" Name="ViewModel" Kind="InputPin" />
                 <Pin Id="O5YB8NNA3XnMYPX14jfpGd" Name="Output" Kind="StateOutputPin" />
               </Node>
-              <Node Bounds="243,1690,91,26" Id="BgzGmYwORUdOyCooYvvkg4">
-                <p:NodeReference LastCategoryFullName="CMiX.Engine.Networking.ICMiXServiceNetwork" LastDependency="CMiX.Extensions.vl">
-                  <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
-                  <CategoryReference Kind="InterfaceTypeFlag" Name="ICMiXServiceNetwork" />
-                  <Choice Kind="OperationCallFlag" Name="RedisClient" />
-                </p:NodeReference>
-                <Pin Id="L9KxinaCBbMMT6uWlGiyJy" Name="Input" Kind="StateInputPin" />
-                <Pin Id="BrlOsVlo3tPMozsCzoJnHj" Name="Output" Kind="StateOutputPin" />
-                <Pin Id="Dp8mYtxOmCzPZ86MonLR0Z" Name="RedisClient" Kind="OutputPin" />
-              </Node>
-              <Node Bounds="243,1750,62,26" Id="LgeqD62XUcMMkSo2iUoJ7d">
-                <p:NodeReference LastCategoryFullName="CMiX.Engine.Compositing.Composition" LastDependency="CMiX.Extensions.vl">
-                  <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
-                  <CategoryReference Kind="Category" Name="CMiX" />
-                  <CategoryReference Kind="ClassType" Name="Composition" />
-                  <Choice Kind="OperationCallFlag" Name="Create" />
-                </p:NodeReference>
-                <Pin Id="KM72Lprc5tLPRsc9ePGiWL" Name="Node Context" Kind="InputPin" IsHidden="true" />
-                <Pin Id="FJnFqOJpNWxPQWr1gmxvSm" Name="ViewModel" Kind="InputPin" />
-                <Pin Id="GZVRlVn5H3WLWvPp4WVzyr" Name="Output" Kind="StateOutputPin" />
-              </Node>
-              <Node Bounds="243,1720,104,26" Id="KEtN90AdyIxPYSFqdiz6bH">
-                <p:NodeReference LastCategoryFullName="CMiX.Engine.Networking.ICMiXServiceNetwork" LastDependency="CMiX.Extensions.vl">
-                  <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
-                  <CategoryReference Kind="InterfaceTypeFlag" Name="ICMiXServiceNetwork" />
-                  <Choice Kind="OperationCallFlag" Name="ActivationKeyspace" />
-                </p:NodeReference>
-                <Pin Id="J7OQqoVnox0NFBAxLA83cd" Name="Input" Kind="StateInputPin" />
-                <Pin Id="Me2q6DlYU62QRfWBlJR4EU" Name="Output" Kind="StateOutputPin" />
-                <Pin Id="ReMtzL0aMLdOwGRorIOgyy" Name="ActivationSpace" Kind="OutputPin" />
-              </Node>
-              <Node Bounds="243,1652,67,26" Id="P56p3P7FyGgP8S6sffDXfk">
-                <p:NodeReference LastCategoryFullName="CMiX.Engine.IO.SignalRegistry" LastDependency="CMiX.Extensions.vl">
-                  <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
-                  <CategoryReference Kind="ClassType" Name="SignalRegistry" />
-                  <Choice Kind="OperationCallFlag" Name="Create" />
-                </p:NodeReference>
-                <Pin Id="RahbHpAjrz0NlTWF7ntdhG" Name="Output" Kind="StateOutputPin" />
-                <Pin Id="QH2UMPHqJtBLmEjTvR41MQ" Name="Node Context" Kind="InputPin" IsHidden="true" />
-                <Pin Id="E9GvdZJ3uEhMTeyqDBVo2U" Name="Signals" Kind="InputPin" />
-              </Node>
-              <Node Bounds="368,1650,65,26" Id="ETyTKxaIoFuLoYmr2JDvSI">
-                <p:NodeReference LastCategoryFullName="CMiX.Engine.Modulation.Modulators.FFTModulator" LastDependency="CMiX.Extensions.vl">
-                  <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
-                  <CategoryReference Kind="ClassType" Name="FFTModulator" />
-                  <Choice Kind="OperationCallFlag" Name="Create" />
-                </p:NodeReference>
-                <Pin Id="EJOt6kX6lfMLfWn3E8Jg6g" Name="Node Context" Kind="InputPin" IsHidden="true" />
-                <Pin Id="LT36lkJjj75OOMON1TLKLO" Name="ViewModel" Kind="InputPin" />
-                <Pin Id="Hxe7FmBJ4GqOx3RG8kWY8u" Name="Output" Kind="StateOutputPin" />
-                <Pin Id="L5vjBbqYbbKLFQx7gKBpcw" Name="ICMiXServiceSignals" Kind="InputPin" />
-              </Node>
-              <Node Bounds="368,1740,84,26" Id="MJYK6gktA9qMrvQs0v4i4l">
-                <p:NodeReference LastCategoryFullName="CMiX.Engine.Modulation.Modulators.TrackingModulator" LastDependency="CMiX.Extensions.vl">
-                  <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
-                  <CategoryReference Kind="ClassType" Name="TrackingModulator" />
-                  <Choice Kind="OperationCallFlag" Name="Create" />
-                </p:NodeReference>
-                <Pin Id="P7koknNQY7wQRUtF0wqL9t" Name="Node Context" Kind="InputPin" IsHidden="true" />
-                <Pin Id="BxzfCnGg9P1P6Pka5htmeQ" Name="ViewModel" Kind="InputPin" />
-                <Pin Id="TxtpSiTWPseQWBIF4UuvsD" Name="Output" Kind="StateOutputPin" />
-                <Pin Id="CzdIfLzYn5GN7eSIZXdeXd" Name="ICMiXServiceSignals" Kind="InputPin" />
-              </Node>
-              <Node Bounds="368,1710,46,26" Id="M7xNqTFU02aNf05sZUU3ks">
-                <p:NodeReference LastCategoryFullName="CMiX.Engine.IO.Signal" LastDependency="CMiX.Extensions.vl">
-                  <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
-                  <CategoryReference Kind="Category" Name="CMiX" />
-                  <CategoryReference Kind="ClassType" Name="Signal" />
-                  <Choice Kind="OperationCallFlag" Name="Create" />
-                </p:NodeReference>
-                <Pin Id="IKyhSwhrNN8P2whVENdJbo" Name="Node Context" Kind="InputPin" IsHidden="true" />
-                <Pin Id="JImP6c8rvr4M5CZ98UUBkv" Name="Name" Kind="InputPin" />
-                <Pin Id="RgqoN3xfEDMLlXQ00NeLQR" Name="Output" Kind="StateOutputPin" />
-              </Node>
-              <Node Bounds="368,1680,46,26" Id="PRkKCIo9MMYMoEE7IJnbWl">
-                <p:NodeReference LastCategoryFullName="CMiX.Engine.Compositing.Layer" LastDependency="CMiX.Extensions.vl">
-                  <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
-                  <CategoryReference Kind="Category" Name="CMiX" />
-                  <CategoryReference Kind="ClassType" Name="Layer" />
-                  <Choice Kind="OperationCallFlag" Name="Create" />
-                </p:NodeReference>
-                <Pin Id="PcLsf8tpKaMNu9XWrtZRBG" Name="Node Context" Kind="InputPin" IsHidden="true" />
-                <Pin Id="NS7qC6JThzwLJUdsUXMEem" Name="ViewModel" Kind="InputPin" />
-                <Pin Id="BmeJGxIhiOFQQ5VTN9POYK" Name="Output" Kind="StateOutputPin" />
-              </Node>
-              <Node Bounds="368,1770,79,26" Id="F5eRUuRx7hVNV0AviCjiZ7">
-                <p:NodeReference LastCategoryFullName="CMiX.Engine.Modulation.Modifiers.TranslateModifier" LastDependency="CMiX.Extensions.vl">
-                  <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
-                  <CategoryReference Kind="ClassType" Name="TranslateModifier" />
-                  <Choice Kind="OperationCallFlag" Name="Create" />
-                </p:NodeReference>
-                <Pin Id="AKrrtFpbESCMmgpcQtuX1c" Name="Node Context" Kind="InputPin" IsHidden="true" />
-                <Pin Id="OEPNSYOgqDLNiOpMn5SbY4" Name="ViewModel" Kind="InputPin" />
-                <Pin Id="Ui4Ian62IS0LBUZdUZiL6N" Name="Output" Kind="StateOutputPin" />
-              </Node>
               <Node Bounds="105,1620,101,26" Id="PGlcIGOncH6QXQrRlYmEOy">
                 <p:NodeReference LastCategoryFullName="CMiX.Engine.Tempo.RedisAddressModulator" LastDependency="CMiX.Extensions.vl">
                   <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
@@ -230,77 +124,6 @@
                 <Pin Id="QbvUOZMFIZcOdjl9Ekg0oi" Name="ViewModel" Kind="InputPin" />
                 <Pin Id="EOMpChjtqUcQRV4I6NjjNj" Name="Output" Kind="StateOutputPin" />
                 <Pin Id="AXCldHORwiMLsHlWmp05go" Name="ICMiXServiceRedisAddress" Kind="InputPin" />
-              </Node>
-              <Node Bounds="243,1620,64,26" Id="M0ynuRfpyQYOm1A4Ayzn4e">
-                <p:NodeReference LastCategoryFullName="CMiX.Engine.Modulation.Modifiers.ScaleModifier" LastDependency="CMiX.Extensions.vl">
-                  <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
-                  <CategoryReference Kind="ClassType" Name="ScaleModifier" />
-                  <Choice Kind="OperationCallFlag" Name="Create" />
-                </p:NodeReference>
-                <Pin Id="TEoswO9r9bPOE6nP6F6Ld3" Name="Node Context" Kind="InputPin" IsHidden="true" />
-                <Pin Id="Np0dT6umaZnOBOe6tDrWyP" Name="ViewModel" Kind="InputPin" />
-                <Pin Id="DdSFEzpRwmlPKHFHh8MW11" Name="Output" Kind="StateOutputPin" />
-              </Node>
-              <Node Bounds="368,1622,62,26" Id="NZ6noVCu6keMurj0IFfcER">
-                <p:NodeReference LastCategoryFullName="CMiX.Engine.Compositing.Composition" LastDependency="CMiX.Extensions.vl">
-                  <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
-                  <CategoryReference Kind="Category" Name="CMiX" />
-                  <CategoryReference Kind="ClassType" Name="Composition" />
-                  <Choice Kind="OperationCallFlag" Name="Create" />
-                </p:NodeReference>
-                <Pin Id="MQO0X3OPga3McvW5r6fuzy" Name="Node Context" Kind="InputPin" IsHidden="true" />
-                <Pin Id="Oi0cjENXZrbNlVMPM0VA0X" Name="ViewModel" Kind="InputPin" />
-                <Pin Id="UrtPIHpp8SOLP7CsnH8wMY" Name="Output" Kind="StateOutputPin" />
-              </Node>
-              <Node Bounds="452,1620,46,26" Id="UQksbYMkZe6MBy0rkd3iVq">
-                <p:NodeReference LastCategoryFullName="CMiX.Engine.Compositing.Project" LastDependency="CMiX.Extensions.vl">
-                  <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
-                  <CategoryReference Kind="Category" Name="CMiX" />
-                  <CategoryReference Kind="ClassType" Name="Project" />
-                  <Choice Kind="OperationCallFlag" Name="Create" />
-                </p:NodeReference>
-                <Pin Id="UF4jlaqFXtSNOnkNro9MSa" Name="Node Context" Kind="InputPin" IsHidden="true" />
-                <Pin Id="DuJ40qjeVxWPqx71k2SX0I" Name="ViewModel" Kind="InputPin" />
-                <Pin Id="QlM1tdGBsuCO3MwlbutUFx" Name="Output" Kind="StateOutputPin" />
-              </Node>
-              <Node Bounds="368,1800,98,26" Id="A19OcyVjMAaOZRZ2ybvz8A">
-                <p:NodeReference LastCategoryFullName="CMiX.Engine.Modulation.Modifiers.CircularSpreadModifier" LastDependency="CMiX.Extensions.vl">
-                  <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
-                  <CategoryReference Kind="ClassType" Name="CircularSpreadModifier" />
-                  <Choice Kind="OperationCallFlag" Name="Create" />
-                </p:NodeReference>
-                <Pin Id="DM1hB9yuPqIQKTULd5wPR1" Name="Node Context" Kind="InputPin" IsHidden="true" />
-                <Pin Id="SJLtnjVK9BzOYGnU56j9wO" Name="ViewModel" Kind="InputPin" />
-                <Pin Id="GUi4UUXjaIeOzoBe8hoKKj" Name="Output" Kind="StateOutputPin" />
-              </Node>
-              <Node Bounds="368,1830,114,26" Id="As8BgC1MP9TPm5lWYKjUOC">
-                <p:NodeReference LastCategoryFullName="CMiX.Core.Texturing.DiffuseTextureModel" LastDependency="CMiX.Core.csproj">
-                  <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
-                  <Choice Kind="OperationCallFlag" Name="TextureFilterManager" />
-                </p:NodeReference>
-                <Pin Id="R6wJXJtAzviMdtiLPkyoHY" Name="Input" Kind="StateInputPin" />
-                <Pin Id="VKLuyjUcyxcN2Mk7eCivvA" Name="Output" Kind="OutputPin" IsHidden="true" />
-                <Pin Id="JBmfiJAnQmrOlHtl3kYaJL" Name="Texture Filter Manager" Kind="OutputPin" />
-              </Node>
-              <Node Bounds="368,1918,60,26" Id="Fom7G7RRfXMMWshGtfyECD">
-                <p:NodeReference LastCategoryFullName="CMiX.Engine.Texturing.Filters.ColorCurves" LastDependency="CMiX_ENGINE.Definitions.vl">
-                  <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
-                  <CategoryReference Kind="ClassType" Name="ColorCurves" />
-                  <Choice Kind="OperationCallFlag" Name="Create" />
-                </p:NodeReference>
-                <Pin Id="M6wOSrxaVrtPyWvtO9laXm" Name="Node Context" Kind="InputPin" IsHidden="true" />
-                <Pin Id="VftNN3sd0PcORrZAUbRmxG" Name="ViewModel" Kind="InputPin" />
-                <Pin Id="GrdunFKtd7qLtC5jGslfCm" Name="Output" Kind="StateOutputPin" />
-              </Node>
-              <Node Bounds="368,1888,46,26" Id="M71fecalAeKOnJdC5H75J6">
-                <p:NodeReference LastCategoryFullName="CMiX.Engine.Texturing.Filters.Displace" LastDependency="CMiX_ENGINE.Definitions.vl">
-                  <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
-                  <CategoryReference Kind="ClassType" Name="Displace" />
-                  <Choice Kind="OperationCallFlag" Name="Create" />
-                </p:NodeReference>
-                <Pin Id="A29yH6rTPWaLwWKe42jfRv" Name="Node Context" Kind="InputPin" IsHidden="true" />
-                <Pin Id="IONW2SCcH4ZNSFPbhKTiXB" Name="ViewModel" Kind="InputPin" />
-                <Pin Id="MAq9fp49VJQOOyBVZuyg0Z" Name="Output" Kind="StateOutputPin" />
               </Node>
               <Node Bounds="105,1858,73,26" Id="EdLjnSAZMUENITcvLqMCnn">
                 <p:NodeReference LastCategoryFullName="CMiX.Engine.Modulation.Modulators.CurveModulator" LastDependency="CMiX_ENGINE.Definitions.vl">
@@ -333,16 +156,6 @@
                 <Pin Id="NhfQZi64RVQMB1sqxrcFbt" Name="ViewModel" Kind="InputPin" />
                 <Pin Id="UZVMZoCO3jBL3HCQ8q97nf" Name="ICMiXServiceBeatSource" Kind="InputPin" />
                 <Pin Id="JfiQYCYyR29OwLPWUoexh5" Name="Output" Kind="StateOutputPin" />
-              </Node>
-              <Node Bounds="368,1950,46,26" Id="TreX4eewXX6PrXSb91OGFZ">
-                <p:NodeReference LastCategoryFullName="CMiX.Engine.Texturing.Filters.Dither" LastDependency="CMiX_ENGINE.Definitions.vl">
-                  <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
-                  <CategoryReference Kind="ClassType" Name="Dither" />
-                  <Choice Kind="OperationCallFlag" Name="Create" />
-                </p:NodeReference>
-                <Pin Id="CMGHKCvrk3VLtr0Y3YqfAY" Name="Node Context" Kind="InputPin" IsHidden="true" />
-                <Pin Id="TT2y2YHlVyKPvyMWCnGDqg" Name="ViewModel" Kind="InputPin" />
-                <Pin Id="G2khGFW54GCPbMuUtHzgb3" Name="Output" Kind="StateOutputPin" />
               </Node>
               <Node Bounds="243,1950,58,26" Id="VPnFZm4t2N3NMYOURRDDXI">
                 <p:NodeReference LastCategoryFullName="CMiX.Engine.Assets.VideoPlayer" LastDependency="CMiX_ENGINE.Definitions.vl">
@@ -377,7 +190,7 @@
                 <Pin Id="RPQBAdeiLvEPVhSmWweaDE" Name="ViewModel" Kind="InputPin" />
                 <Pin Id="LZTYg6ilUNcMzT1zskYDMQ" Name="Output" Kind="StateOutputPin" />
               </Node>
-              <Node Bounds="253,1840,76,26" Id="LPHrfnd2b3EQdk6ZfccUbO">
+              <Node Bounds="234,1860,76,26" Id="LPHrfnd2b3EQdk6ZfccUbO">
                 <p:NodeReference LastCategoryFullName="CMiX.Engine.Rendering.Tiling.DefaultTilingInfo" LastDependency="CMiX_ENGINE.Definitions.vl">
                   <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
                   <CategoryReference Kind="ClassType" Name="DefaultTilingInfo" />
@@ -386,15 +199,14 @@
                 <Pin Id="CQcfgyhURR5M5cYaalnGBH" Name="Output" Kind="StateOutputPin" />
                 <Pin Id="QZq2zMFtfnrMYK9Opy9jr7" Name="Node Context" Kind="InputPin" IsHidden="true" />
               </Node>
-              <Node Bounds="468,1881,113,19" Id="NZZXV6DuuJhLIkF4HTbNnk">
-                <p:NodeReference LastCategoryFullName="CMiX.Engine" LastDependency="CMiX_ENGINE.Definitions.vl">
+              <Node Bounds="265,1791,93,26" Id="JDRhgNQpYmXPeFYEbSSdYE">
+                <p:NodeReference LastCategoryFullName="CMiX.Engine.Processors.EngineControlLookup" LastDependency="CMiX_ENGINE.Definitions.vl">
                   <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
-                  <Choice Kind="ProcessAppFlag" Name="CreateRenderContext" />
+                  <CategoryReference Kind="ClassType" Name="EngineControlLookup" />
+                  <Choice Kind="OperationCallFlag" Name="Create" />
                 </p:NodeReference>
-                <Pin Id="TlpnyEefUnaLAXRgE9HulE" Name="Node Context" Kind="InputPin" IsHidden="true" />
-                <Pin Id="OBFszoHXZrFPbTvP3zqpE6" Name="Input" Kind="InputPin" />
-                <Pin Id="ASQsZp8IZeFMiHqzhiegB8" Name="ICMiXServiceTilingInfo" Kind="InputPin" />
-                <Pin Id="NnGUg6iQI45OW8iSnevMVy" Name="Output" Kind="OutputPin" />
+                <Pin Id="H5YsRbIf4YoMhVQpZY2Y2r" Name="Output" Kind="StateOutputPin" />
+                <Pin Id="FIcGfwKb5svPUWP0JJTkAR" Name="Node Context" Kind="InputPin" IsHidden="true" />
               </Node>
             </Patch>
           </Node>
