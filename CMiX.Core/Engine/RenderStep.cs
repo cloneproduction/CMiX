@@ -16,4 +16,8 @@ public sealed record RenderStep(
     int Source,
     IReadOnlyList<Guid> ItemIds,
     IReadOnlyList<int> Targets,
-    string Key);
+    string Key)
+{
+    // The key of the engine filter object of one filter of this step.
+    public string FilterKeyOf(Guid filterId) => filterId.ToString("D") + Key;
+}

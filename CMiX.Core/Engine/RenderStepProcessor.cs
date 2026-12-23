@@ -67,6 +67,9 @@ public class RenderStepProcessor
     // The count of the targets that the steps of all the outputs write.
     public int TargetCount => Current.TargetCount;
 
+    // The keys of the engine filter objects that the render list needs, one per filter of each Filter step.
+    public IReadOnlyList<string> FilterKeys => Current.FilterKeys;
+
     // The render list as text, with the names of the items. For the debug view of the engine.
     public string StepsText => RenderStepText.Of(this, repository);
 
@@ -333,11 +336,14 @@ public class RenderStepProcessor
     {
         private readonly SortedDictionary<int, List<RenderStep>> steps = [];
         private readonly Dictionary<int, Guid> backItemIds = [];
+        private readonly List<string> filterKeys = [];
         private int[] outputs;
 
         public List<RenderOutputPicture> Pictures { get; } = [];
 
         public int TargetCount { get; private set; }
+
+        public IReadOnlyList<string> FilterKeys => filterKeys;
 
         public IReadOnlyList<int> Outputs => outputs ??= steps.Keys.ToArray();
 
@@ -410,7 +416,14 @@ public class RenderStepProcessor
 
             outputs = null;
             var target = TargetCount++;
-            outputSteps.Add(new RenderStep(kind, itemId, target, source, itemIds, targets, key));
+            var step = new RenderStep(kind, itemId, target, source, itemIds, targets, key);
+            outputSteps.Add(step);
+            if (kind == RenderStepKind.Filter)
+            {
+                foreach (var filterId in itemIds)
+                    filterKeys.Add(step.FilterKeyOf(filterId));
+            }
+
             return target;
         }
     }

@@ -781,6 +781,64 @@ public class RenderStepProcessorTests
             step => Assert.Equal(string.Empty, step.Key));
     }
 
+    [Fact]
+    public void FilterKeys_AGroupWithAFilter_HoldsTheKeyOfThatFilter()
+    {
+        var group = AddComposition(1);
+        group.TextureModifierManager.AddItem(typeof(Blur));
+
+        var step = Assert.Single(FilterSteps(1));
+        var filterId = Assert.Single(step.ItemIds);
+
+        Assert.Equal([step.FilterKeyOf(filterId)], processor.FilterKeys);
+    }
+
+    [Fact]
+    public void FilterKeys_ARootFilterOverTwoRuns_HoldsTwoKeysForTheFilter()
+    {
+        var filter = AddToRoot(typeof(Blur));
+        var a = AddToRoot(typeof(Layer), 1);
+        AddToRoot(typeof(Layer), 2);
+        var c = AddToRoot(typeof(Layer), 1);
+
+        var keys = processor.FilterKeys;
+        var keyOfA = RootFilterStepOver(a, 1).FilterKeyOf(filter.ID);
+        var keyOfC = RootFilterStepOver(c, 1).FilterKeyOf(filter.ID);
+
+        Assert.NotEqual(keyOfA, keyOfC);
+        Assert.Contains(keyOfA, keys);
+        Assert.Contains(keyOfC, keys);
+    }
+
+    [Fact]
+    public void FilterKeys_AFilterHidden_LosesItsKey()
+    {
+        var group = AddComposition(1);
+        group.TextureModifierManager.AddItem(typeof(Blur));
+        group.TextureModifierManager.AddItem(typeof(Blur));
+        var step = Assert.Single(FilterSteps(1));
+        var filters = group.TextureModifierManager.ManagerData.Items.Cast<IPrefab>().ToList();
+        var hiddenKey = step.FilterKeyOf(filters[0].ID);
+        var shownKey = step.FilterKeyOf(filters[1].ID);
+        Assert.Contains(hiddenKey, processor.FilterKeys);
+
+        filters[0].Hidden.Value = true;
+
+        Assert.DoesNotContain(hiddenKey, processor.FilterKeys);
+        Assert.Contains(shownKey, processor.FilterKeys);
+    }
+
+    [Fact]
+    public void FilterKeyOf_AFilterId_IsTheIdThenTheKey()
+    {
+        var group = AddComposition(1);
+        group.TextureModifierManager.AddItem(typeof(Blur));
+        var step = Assert.Single(FilterSteps(1));
+        var filterId = Guid.NewGuid();
+
+        Assert.Equal(filterId.ToString("D") + step.Key, step.FilterKeyOf(filterId));
+    }
+
     public static TheoryData<string> CaseFiles => new(StackCasesProject.Files.Keys);
 
     [Theory]
