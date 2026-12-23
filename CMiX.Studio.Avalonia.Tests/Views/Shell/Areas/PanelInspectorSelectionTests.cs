@@ -92,6 +92,18 @@ public class PanelInspectorSelectionTests : IDisposable
     }
 
     [AvaloniaFact]
+    public void Select_TheModifiersGroupOfAnEntity_HoldsTheListInAPanelSectionBody()
+    {
+        var screen = PanelInspectorScreen.Show(windows);
+        var entityNode = screen.Group<EntitiesGroup>().Children[0];
+
+        screen.Select(entityNode.Children.Single(group => group.Group is ModifiersGroup));
+
+        var body = Assert.IsType<PanelSectionBody>(screen.Find<ListCardModifier>()!.GetVisualParent());
+        Assert.Equal("groupRoot", body.Name);
+    }
+
+    [AvaloniaFact]
     public void Select_TheFiltersGroupOfALayerOrAComposition_ShowsTheListOfFilters()
     {
         var screen = PanelInspectorScreen.Show(windows);

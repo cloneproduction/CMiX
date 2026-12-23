@@ -125,13 +125,15 @@
                     <!-- The groups of any item: the same panels as in the editors, for the list of the group. The panel that adds an item lists
                          what can be added to the owner, so it takes the type of the owner from the group. -->
                     <DataTemplate DataType="{x:Type TreeNodes:ModifiersGroup}">
-                        <Border Name="groupRoot" Padding="{DynamicResource PaddingSection}">
-                            <Modulation:ListCardModifier Caption="Add Modifier" Category="Modifier" DataContext="{Binding Manager}">
-                                <Modulation:ListCardModifier.AddContent>
-                                    <Menus:PanelAddTypes PanelOwner="{Binding DataContext.OwnerType, ElementName=groupRoot}" />
-                                </Modulation:ListCardModifier.AddContent>
-                            </Modulation:ListCardModifier>
-                        </Border>
+                        <ui:PanelSectionBody Name="groupRoot" Padding="{DynamicResource PaddingSection}">
+                            <ui:PanelSectionBody.Content>
+                                <Modulation:ListCardModifier Caption="Add Modifier" Category="Modifier" DataContext="{Binding Manager}">
+                                    <Modulation:ListCardModifier.AddContent>
+                                        <Menus:PanelAddTypes PanelOwner="{Binding DataContext.OwnerType, ElementName=groupRoot}" />
+                                    </Modulation:ListCardModifier.AddContent>
+                                </Modulation:ListCardModifier>
+                            </ui:PanelSectionBody.Content>
+                        </ui:PanelSectionBody>
                     </DataTemplate>
 
                     <DataTemplate DataType="{x:Type TreeNodes:FiltersGroup}">
