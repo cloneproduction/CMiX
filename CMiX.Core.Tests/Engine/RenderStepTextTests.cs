@@ -38,4 +38,15 @@ public class RenderStepTextTests
             """.ReplaceLineEndings(),
             text.ReplaceLineEndings());
     }
+
+    [Fact]
+    public void StepsText_OfTheProcessor_EqualsTheTextOfTheList()
+    {
+        var provider = TestServiceProviderFactory.Create();
+        var project = provider.GetRequiredService<Project>();
+        StackCasesProject.AddFilterBetweenTwoItems(project.CompositionManager);
+        var processor = provider.GetRequiredService<RenderStepProcessor>();
+
+        Assert.Equal(RenderStepText.Of(processor, provider.GetRequiredService<ControlRepository>()), processor.StepsText);
+    }
 }
