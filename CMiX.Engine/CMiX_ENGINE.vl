@@ -420,7 +420,7 @@
             <ControlPoint Id="DUCcgPBmOEQO0MnMFfWrh8" Bounds="220,1169" Alignment="Top" />
             <ControlPoint Id="DoR7riICN8eNWoJiJCs7NI" Bounds="220,1219" Alignment="Bottom" />
           </Node>
-          <Node Bounds="207,907,141,70" Id="JvL3Ars9bs5L00v0uZjiHU">
+          <Node Bounds="207,907,187,70" Id="JvL3Ars9bs5L00v0uZjiHU">
             <p:NodeReference LastCategoryFullName="Control" LastDependency="VL.CoreLib.vl">
               <Choice Kind="StatefulRegion" Name="Region (Stateful)" Fixed="true" />
               <CategoryReference Kind="Category" Name="Control" />
@@ -430,7 +430,7 @@
               <Patch Id="QS4fjaNX3V7PXHDrWTWk8z" Name="Create" ManuallySortedPins="true" />
               <Patch Id="OKhcMDxfMeaOUPHSnpAB4R" Name="Update" ParticipatingElements="TlaEWL44nPpMIyK39CU7ar" ManuallySortedPins="true" />
               <Patch Id="Ej6bXCpipM6LlD5ZEZaRLe" Name="Dispose" ManuallySortedPins="true" />
-              <Node Bounds="287,930,49,19" Id="TlaEWL44nPpMIyK39CU7ar">
+              <Node Bounds="334,930,49,19" Id="TlaEWL44nPpMIyK39CU7ar">
                 <p:NodeReference LastCategoryFullName="CMiX.Engine.Factories" LastDependency="CMiX_ENGINE.Definitions.vl">
                   <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
                   <Choice Kind="ProcessAppFlag" Name="Factory" />
@@ -443,7 +443,7 @@
             </Patch>
             <Pin Id="EtNFQg7ctuiNqtXmDcnoX7" Name="Node Context" Kind="InputPin" IsHidden="true" />
             <ControlPoint Id="THDe4Oz5GrgPpaG9dbIDwP" Bounds="220,913" Alignment="Top" />
-            <ControlPoint Id="ExiFDDYSIaSLh3MhduB13W" Bounds="289,971" Alignment="Bottom" />
+            <ControlPoint Id="ExiFDDYSIaSLh3MhduB13W" Bounds="336,971" Alignment="Bottom" />
             <ControlPoint Id="SRC32RK1TyAMX2pDdi7301" Bounds="220,971" Alignment="Bottom" />
           </Node>
           <Node Bounds="207,1080,122,62" Id="Qc0ePBldCA8OIARGEwYj2p">
@@ -618,7 +618,7 @@
               <p:fontsize p:Type="Int32">10</p:fontsize>
             </p:ValueBoxSettings>
           </Pad>
-          <Node Bounds="207,1328,147,71" Id="QK4KHDjPZPjL3WQQJVvZtl">
+          <Node Bounds="207,1325,148,74" Id="QK4KHDjPZPjL3WQQJVvZtl">
             <p:NodeReference LastCategoryFullName="Control" LastDependency="VL.CoreLib.vl" OverloadStrategy="AllPinsThatAreNotCommon">
               <Choice Kind="StatefulRegion" Name="Region (Stateful)" Fixed="true" />
               <CategoryReference Kind="Category" Name="Control" NeedsToBeDirectParent="true">
@@ -640,11 +640,13 @@
                 </p:NodeReference>
                 <Pin Id="MVTxN2kQmD2OFZI8AK10SG" Name="Node Context" Kind="InputPin" IsHidden="true" />
                 <Pin Id="CV7tSe1fJjSNYR7hQ7rYCh" Name="EngineService" Kind="InputPin" />
+                <Pin Id="TNvLNEvyYFPOwKaGbkdsw7" Name="Factory" Kind="InputPin" />
               </Node>
             </Patch>
             <Pin Id="L6PcLq2sIPGLgA4WToBM6w" Name="Node Context" Kind="InputPin" IsHidden="true" />
-            <ControlPoint Id="Iz52RHC5KvFPPkuqdAHAwx" Bounds="220,1334" Alignment="Top" />
+            <ControlPoint Id="Iz52RHC5KvFPPkuqdAHAwx" Bounds="220,1331" Alignment="Top" />
             <ControlPoint Id="Kauo5xZzo36Ljj8fLEQUXO" Bounds="220,1393" Alignment="Bottom" />
+            <ControlPoint Id="SHoGsjuiW75O25054ibKHk" Bounds="340,1331" Alignment="Top" />
           </Node>
           <ControlPoint Id="Ns4FV4JuaQlLrkA5HqbiAv" Bounds="841,691" />
           <Node Bounds="156,328,137,77" Id="VD7gRYFAQrJMYTT1JtBC2Y">
@@ -875,6 +877,8 @@
         <Link Id="LrmcPhcqN1rNd7qKJseMH9" Ids="DXySWbJFDwRQHNdloPllxU,FfCsybbsPGgQDva01ZxEQF" IsHidden="true" />
         <Link Id="LdAArfGuqYBLqLG39wyJia" Ids="FfCsybbsPGgQDva01ZxEQF,TiQOtTdaOVhOeJoklqudPe" />
         <Link Id="IuxJkpmq9DtLCxn2eByjfU" Ids="Iz52RHC5KvFPPkuqdAHAwx,CV7tSe1fJjSNYR7hQ7rYCh" />
+        <Link Id="BKDEnUMIOqcMb6nQn2YI6m" Ids="ExiFDDYSIaSLh3MhduB13W,SHoGsjuiW75O25054ibKHk" />
+        <Link Id="A04dILMfnTtMSktBuZexDq" Ids="SHoGsjuiW75O25054ibKHk,TNvLNEvyYFPOwKaGbkdsw7" />
       </Patch>
     </Node>
   </Patch>
