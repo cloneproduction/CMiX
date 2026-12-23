@@ -474,7 +474,7 @@
             <ControlPoint Id="BbCuW3arxKuM0WJbEF2qhg" Bounds="220,1086" Alignment="Top" />
             <ControlPoint Id="K2wqIj938n0M6s9baq65hM" Bounds="220,1136" Alignment="Bottom" />
           </Node>
-          <Node Bounds="163,1466,72,86" Id="VtEDmPhsCvHPP85VyeANy0">
+          <Node Bounds="163,1415,72,86" Id="VtEDmPhsCvHPP85VyeANy0">
             <p:NodeReference LastCategoryFullName="Control" LastDependency="VL.CoreLib.vl">
               <Choice Kind="StatefulRegion" Name="Region (Stateful)" Fixed="true" />
               <CategoryReference Kind="Category" Name="Control" />
@@ -484,7 +484,7 @@
               <Patch Id="BzNSe9bqmF3POAiBGPMvKi" Name="Create" ManuallySortedPins="true" />
               <Patch Id="CT3e2DixTFOLV6Ad5RS1ei" Name="Update" ManuallySortedPins="true" />
               <Patch Id="MfGhYbr1cwROaSKzmLrC2V" Name="Dispose" ManuallySortedPins="true" />
-              <Node Bounds="175,1511,48,19" Id="OdRQ1wacpwHOzq1QKo3omK">
+              <Node Bounds="175,1460,48,19" Id="OdRQ1wacpwHOzq1QKo3omK">
                 <p:NodeReference LastCategoryFullName="CMiX.Engine.Rendering" LastDependency="CMiX.Extensions.vl">
                   <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
                   <CategoryReference Kind="Category" Name="Rendering" NeedsToBeDirectParent="true">
@@ -500,9 +500,9 @@
               </Node>
             </Patch>
             <Pin Id="C3LrbWDJzhSL32Uy4GonY3" Name="Node Context" Kind="InputPin" IsHidden="true" />
-            <ControlPoint Id="HtSSyknINcVMUrOPZsGCvk" Bounds="220,1472" Alignment="Top" />
+            <ControlPoint Id="HtSSyknINcVMUrOPZsGCvk" Bounds="220,1421" Alignment="Top" />
           </Node>
-          <Pad Id="Rn1nub9tVYVNPZacTzSzZ8" Comment="Window Config" Bounds="199,1491,108,15" ShowValueBox="true" isIOBox="true" Value="CMiXCompositionOutput">
+          <Pad Id="Rn1nub9tVYVNPZacTzSzZ8" Comment="Window Config" Bounds="199,1440,108,15" ShowValueBox="true" isIOBox="true" Value="CMiXCompositionOutput">
             <p:TypeAnnotation LastCategoryFullName="Primitive" LastDependency="VL.CoreLib.vl">
               <Choice Kind="TypeFlag" Name="String" />
             </p:TypeAnnotation>
