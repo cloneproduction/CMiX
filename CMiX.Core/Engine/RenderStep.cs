@@ -8,10 +8,12 @@ namespace CMiX.Core.Engine;
 // Source: for a blend, the target under the items. For a filter, the target that it reads. -1 for none.
 // ItemIds: for a blend, the items, back first. For a filter, the filters, the first to run first.
 // Targets: for a blend, the target of each item.
+// Key: for a filter, it stays the same while its filters run on the same picture. It keys the engine filter objects. Empty for the other kinds.
 public sealed record RenderStep(
     RenderStepKind Kind,
     Guid ItemId,
     int Target,
     int Source,
     IReadOnlyList<Guid> ItemIds,
-    IReadOnlyList<int> Targets);
+    IReadOnlyList<int> Targets,
+    string Key);

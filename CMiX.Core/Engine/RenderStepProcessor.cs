@@ -217,16 +217,18 @@ public class RenderStepProcessor
     }
 
     // A hidden group is a Blend step and a Filter step with no item id. Its picture has no item id, normal blend and
-    // full opacity. Each hidden group lists the filters again: the engine keys its filter copy by the step, not by the filter id.
+    // full opacity. Each hidden group lists the filters again: the engine keys its filter copy by the step key and the filter id.
+// The key names the back item of the run, so it follows that item when the root items move.
     private static void AddHiddenGroup(RenderOutputPicture[] run, List<Guid> filterIds, RenderList list)
     {
         var output = run[0].Output;
+        var backItemId = list.BackItemOf(run[0]);
         var itemIds = run.Select(picture => picture.ItemId).ToArray();
         var targets = run.Select(picture => picture.Target).ToArray();
 
-        var blend = list.Write(output, RenderStepKind.Blend, Guid.Empty, -1, itemIds, targets);
-        var target = list.Write(output, RenderStepKind.Filter, Guid.Empty, blend, filterIds.ToArray(), []);
-        list.Pictures.Add(new RenderOutputPicture(Guid.Empty, target, output));
+        var blend = list.Write(output, RenderStepKind.Blend, Guid.Empty, -1, itemIds, targets, string.Empty);
+        var target = list.Write(output, RenderStepKind.Filter, Guid.Empty, blend, filterIds.ToArray(), [], $"{output}/root/{backItemId}");
+        list.AddHiddenPicture(new RenderOutputPicture(Guid.Empty, target, output), backItemId);
     }
 
     // Gives the target of the group, or -1 when the group gives no step.
@@ -241,7 +243,7 @@ public class RenderStepProcessor
         if (filterIds.Count == 0)
             return target;
 
-        return list.Write(output, RenderStepKind.Filter, group.ID, target, filterIds, []);
+        return list.Write(output, RenderStepKind.Filter, group.ID, target, filterIds, [], $"{output}/{group.ID}");
     }
 
     // Walks the stack of the group from the back. A filter row splits the stack: the items below it blend to one target,
@@ -276,7 +278,7 @@ public class RenderStepProcessor
         if (run.ItemIds.Count == 0)
             return run.Source;
 
-        return list.Write(output, RenderStepKind.Blend, group.ID, run.Source, run.ItemIds, run.Targets);
+        return list.Write(output, RenderStepKind.Blend, group.ID, run.Source, run.ItemIds, run.Targets, string.Empty);
     }
 
     // Blends the items of the run to one target and runs the filters on it. With nothing below, the filters give no step.
@@ -284,10 +286,10 @@ public class RenderStepProcessor
     {
         var below = run.Source;
         if (run.ItemIds.Count > 0)
-            below = list.Write(output, RenderStepKind.Blend, Guid.Empty, run.Source, run.ItemIds.ToArray(), run.Targets.ToArray());
+            below = list.Write(output, RenderStepKind.Blend, Guid.Empty, run.Source, run.ItemIds.ToArray(), run.Targets.ToArray(), string.Empty);
 
         if (below >= 0)
-            run.Source = list.Write(output, RenderStepKind.Filter, Guid.Empty, below, run.FilterIds.ToArray(), []);
+            run.Source = list.Write(output, RenderStepKind.Filter, Guid.Empty, below, run.FilterIds.ToArray(), [], $"{output}/{run.FilterIds[0]}");
 
         run.ItemIds.Clear();
         run.Targets.Clear();
@@ -302,10 +304,10 @@ public class RenderStepProcessor
             return AddGroup(group, output, list);
 
         if (item is Layer scene)
-            return list.Write(output, RenderStepKind.Scene, scene.ID, -1, [], []);
+            return list.Write(output, RenderStepKind.Scene, scene.ID, -1, [], [], string.Empty);
 
         if (item is ITextureSource)
-            return list.Write(output, RenderStepKind.Texture, item.ID, -1, [], []);
+            return list.Write(output, RenderStepKind.Texture, item.ID, -1, [], [], string.Empty);
 
         return -1;
     }
@@ -330,6 +332,7 @@ public class RenderStepProcessor
     private sealed class RenderList
     {
         private readonly SortedDictionary<int, List<RenderStep>> steps = [];
+        private readonly Dictionary<int, Guid> backItemIds = [];
         private int[] outputs;
 
         public List<RenderOutputPicture> Pictures { get; } = [];
@@ -370,7 +373,8 @@ public class RenderStepProcessor
             && step.Target == other.Target
             && step.Source == other.Source
             && step.ItemIds.SequenceEqual(other.ItemIds)
-            && step.Targets.SequenceEqual(other.Targets);
+            && step.Targets.SequenceEqual(other.Targets)
+            && step.Key == other.Key;
 
         public IReadOnlyList<RenderStep> StepsOf(int output)
         {
@@ -380,8 +384,23 @@ public class RenderStepProcessor
             return [];
         }
 
+        // The item at the back of a picture: the item of the picture, or for a hidden group the back item of its run.
+        public Guid BackItemOf(RenderOutputPicture picture)
+        {
+            if (picture.ItemId != Guid.Empty)
+                return picture.ItemId;
+
+            return backItemIds[picture.Target];
+        }
+
+        public void AddHiddenPicture(RenderOutputPicture picture, Guid backItemId)
+        {
+            Pictures.Add(picture);
+            backItemIds.Add(picture.Target, backItemId);
+        }
+
         // Adds a step to the steps of the output and gives the new target that it writes.
-        public int Write(int output, RenderStepKind kind, Guid itemId, int source, IReadOnlyList<Guid> itemIds, IReadOnlyList<int> targets)
+        public int Write(int output, RenderStepKind kind, Guid itemId, int source, IReadOnlyList<Guid> itemIds, IReadOnlyList<int> targets, string key)
         {
             if (!steps.TryGetValue(output, out var outputSteps))
             {
@@ -391,7 +410,7 @@ public class RenderStepProcessor
 
             outputs = null;
             var target = TargetCount++;
-            outputSteps.Add(new RenderStep(kind, itemId, target, source, itemIds, targets));
+            outputSteps.Add(new RenderStep(kind, itemId, target, source, itemIds, targets, key));
             return target;
         }
     }

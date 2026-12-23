@@ -659,6 +659,128 @@ public class RenderStepProcessorTests
         Assert.Equal(2, count);
     }
 
+    private List<RenderStep> FilterSteps(int output) =>
+        processor.GetSteps(output).Where(step => step.Kind == RenderStepKind.Filter).ToList();
+
+    // The filter step of a root filter whose run has the item at the back.
+    private RenderStep RootFilterStepOver(IPrefab backItem, int output)
+    {
+        var steps = processor.GetSteps(output);
+        var blend = Assert.Single(steps, step => step.Kind == RenderStepKind.Blend && step.ItemIds[0] == backItem.ID);
+        return Assert.Single(steps, step => step.Kind == RenderStepKind.Filter && step.Source == blend.Target);
+    }
+
+    [Fact]
+    public void Key_AnUnrelatedItemAddedBelow_StaysTheSame()
+    {
+        var group = AddComposition(1);
+        group.TextureModifierManager.AddItem(typeof(Blur));
+        var before = Assert.Single(FilterSteps(1));
+
+        AddToRoot(typeof(Layer), 1);
+        var after = Assert.Single(FilterSteps(1));
+
+        Assert.Equal($"1/{group.ID}", before.Key);
+        Assert.Equal(before.Key, after.Key);
+        Assert.NotEqual(before.Target, after.Target);
+    }
+
+    [Fact]
+    public void Key_TwoRunsOfOneRootFilter_Differ()
+    {
+        AddToRoot(typeof(Blur));
+        var a = AddToRoot(typeof(Layer), 1);
+        AddToRoot(typeof(Layer), 2);
+        var c = AddToRoot(typeof(Layer), 1);
+
+        var steps = FilterSteps(1);
+
+        Assert.Equal(2, steps.Count);
+        Assert.NotEqual(steps[0].Key, steps[1].Key);
+        Assert.Equal($"1/root/{c.ID}", RootFilterStepOver(c, 1).Key);
+        Assert.Equal($"1/root/{a.ID}", RootFilterStepOver(a, 1).Key);
+    }
+
+    [Fact]
+    public void Key_RootItemsReordered_FollowsTheBackItem()
+    {
+        AddToRoot(typeof(Blur));
+        var a = AddToRoot(typeof(Layer), 1);
+        var b = AddToRoot(typeof(Layer), 2);
+        var c = AddToRoot(typeof(Layer), 1);
+        var before = RootFilterStepOver(c, 1);
+
+        var stack = ((IStack)project).Stack;
+        stack.MoveItem(3, 1);
+        stack.MoveItem(3, 2);
+        var after = RootFilterStepOver(c, 1);
+
+        Assert.Equal($"1/root/{c.ID}", before.Key);
+        Assert.Equal(before.Key, after.Key);
+        Assert.NotEqual(before.Target, after.Target);
+        Assert.Equal($"1/root/{a.ID}", RootFilterStepOver(a, 1).Key);
+        Assert.Equal($"2/root/{b.ID}", RootFilterStepOver(b, 2).Key);
+    }
+
+    [Fact]
+    public void Key_GroupMovedToAnotherOutput_Changes()
+    {
+        var group = AddComposition(1);
+        group.TextureModifierManager.AddItem(typeof(Blur));
+        var before = Assert.Single(FilterSteps(1));
+
+        group.SelectedOutput.Value = 2;
+        var after = Assert.Single(FilterSteps(2));
+
+        Assert.NotEqual(before.Key, after.Key);
+        Assert.Equal($"2/{group.ID}", after.Key);
+    }
+
+    [Fact]
+    public void Key_OwnFiltersAndSplitInOneGroup_Differ()
+    {
+        var group = AddComposition(0);
+        AddToStack(group, typeof(Rectangle));
+        var mosaic = AddToStack(group, typeof(Mosaic));
+        AddToStack(group, typeof(CheckerBoard));
+        group.TextureModifierManager.AddItem(typeof(Blur));
+
+        var steps = FilterSteps(1);
+
+        Assert.Equal(2, steps.Count);
+        Assert.Equal($"1/{mosaic.ID}", steps[0].Key);
+        Assert.Equal($"1/{group.ID}", steps[1].Key);
+    }
+
+    [Fact]
+    public void Key_ARootFilterOverAHiddenGroup_TakesTheBackItemOfThatGroup()
+    {
+        AddToRoot(typeof(Layer), 1);
+        AddToRoot(typeof(Blur));
+        AddToRoot(typeof(Layer), 1);
+        AddToRoot(typeof(Mosaic));
+        var back = AddToRoot(typeof(Layer), 1);
+
+        var steps = FilterSteps(1);
+
+        Assert.Equal(2, steps.Count);
+        Assert.All(steps, step => Assert.Equal($"1/root/{back.ID}", step.Key));
+        Assert.NotEqual(steps[0].ItemIds, steps[1].ItemIds);
+    }
+
+    [Fact]
+    public void Key_StepsWithNoFilter_AreEmpty()
+    {
+        var group = AddComposition(0);
+        AddToStack(group, typeof(Rectangle));
+        AddToStack(group, typeof(Mosaic));
+        AddToStack(group, typeof(CheckerBoard));
+
+        Assert.All(
+            processor.GetSteps(1).Where(step => step.Kind != RenderStepKind.Filter),
+            step => Assert.Equal(string.Empty, step.Key));
+    }
+
     public static TheoryData<string> CaseFiles => new(StackCasesProject.Files.Keys);
 
     [Theory]
