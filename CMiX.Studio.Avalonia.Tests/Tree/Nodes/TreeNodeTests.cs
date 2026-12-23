@@ -1,6 +1,8 @@
 // SPDX-FileCopyrightText: 2017-2026 CloneProduction Shanghai Company Limited and CMiX contributors
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
+using CMiX.Core.Entities;
+using CMiX.Core.Texturing.Sources;
 using CMiX.Studio.Avalonia.Tree.Entries;
 using CMiX.Studio.Avalonia.Tree.Nodes;
 using Xunit;
@@ -122,6 +124,50 @@ public class TreeNodeTests
 
         Assert.Equal(0, scene.LayerNodeOfA(0).IndexInOwner);
         Assert.Equal(1, scene.LayerNodeOfA(1).IndexInOwner);
+    }
+
+    [Fact]
+    public void IsInStack_ATextureInACompositionStack_IsTrue()
+    {
+        var scene = CreateScene(fill: s => s.A.LayerManager.AddItem(typeof(Gradient)));
+
+        var node = Scene.LayersOf(scene.NodeA).Children.Single(child => child.Item is Gradient);
+
+        Assert.True(node.IsInStack);
+    }
+
+    [Fact]
+    public void IsInStack_ATextureAtTheRoot_IsTrue()
+    {
+        var scene = CreateScene(fill: s => s.Project.CompositionManager.AddItem(typeof(Gradient)));
+
+        var node = scene.Tree.Roots.Single(root => root.Group is CompositionsGroup).Children.Single(child => child.Item is Gradient);
+
+        Assert.True(node.IsInStack);
+    }
+
+    [Fact]
+    public void IsInStack_ATextureUnderAnEntity_IsFalse()
+    {
+        var scene = CreateScene(fill: s =>
+        {
+            AddKinds(s.LayerOfA(0));
+            ((Entity)s.LayerOfA(0).ModelEntityManager.ManagerData.Items[0]).Texture.DiffuseTexture.TextureManager.AddItem(typeof(Gradient));
+        });
+        var entity = scene.Group<EntitiesGroup>(0).Children[0];
+
+        var node = entity.Children.Single(group => group.Group is TexturesGroup).Children.Single(child => child.Item is Gradient);
+
+        Assert.False(node.IsInStack);
+    }
+
+    [Fact]
+    public void IsInStack_ALayerAndAGroupEntry_IsTrueForTheLayerAndFalseForTheGroup()
+    {
+        var scene = CreateScene();
+
+        Assert.True(scene.LayerNodeOfA(0).IsInStack);
+        Assert.False(Scene.LayersOf(scene.NodeA).IsInStack);
     }
 
     [Fact]

@@ -1,0 +1,24 @@
+<ContentControl
+    x:Class="CMiX.Studio.Avalonia.Views.Compositing.PanelComposable"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:ViewsCompositing="clr-namespace:CMiX.Studio.Avalonia.Views.Compositing"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    d:DesignWidth="400">
+
+    <ContentControl.Template>
+        <ControlTemplate TargetType="ViewsCompositing:PanelComposable">
+            <StackPanel>
+                <Border
+                    Name="settingsBox"
+                    Padding="{DynamicResource PaddingSection}"
+                    Background="{DynamicResource SurfacePanelBrush}"
+                    IsVisible="{TemplateBinding ShowsSettings}">
+                    <ViewsCompositing:SettingsComposable />
+                </Border>
+                <ContentPresenter Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}" />
+            </StackPanel>
+        </ControlTemplate>
+    </ContentControl.Template>
+
+</ContentControl>

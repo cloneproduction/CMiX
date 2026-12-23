@@ -59,6 +59,20 @@ public class ListComposableTests : IDisposable
     }
 
     [AvaloniaFact]
+    public void Show_TheList_ShowsTheSettingsOfTheSelectedItemOnlyWhenOneIsSelected()
+    {
+        var (layers, list, items) = Show();
+        var panel = list.FindAncestorOfType<ListComposable>()!.GetVisualDescendants().OfType<PanelComposable>().Single();
+        Assert.True(panel.IsVisible);
+        Assert.Same(items[2], panel.GetVisualDescendants().OfType<SettingsComposable>().Single().DataContext);
+
+        layers.ClearSelection();
+        Dispatcher.UIThread.RunJobs();
+
+        Assert.False(panel.IsVisible);
+    }
+
+    [AvaloniaFact]
     public void DragHandleIsPressed_OfAnEntry_ReachesTheReorderTarget()
     {
         var (_, list, _) = Show();

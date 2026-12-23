@@ -21,6 +21,7 @@ using CMiX.Studio.Avalonia.Views.Compositing;
 using CMiX.Studio.Avalonia.Views.Entities;
 using CMiX.Studio.Avalonia.Views.Modulation;
 using CMiX.Studio.Avalonia.Views.Shell.Menus;
+using CMiX.UI.Controls.Number;
 using CMiX.UI.Controls.Texts;
 using CMiX.UI.Panels;
 using Microsoft.Extensions.DependencyInjection;
@@ -31,6 +32,8 @@ using Composition = CMiX.Core.Compositing.Composition;
 using CompositionView = CMiX.Studio.Avalonia.Views.Composition;
 using FullscreenQuad = CMiX.Core.Entities.FullscreenQuad;
 using FullscreenQuadView = CMiX.Studio.Avalonia.Views.FullscreenQuad;
+using Gradient = CMiX.Core.Texturing.Sources.Gradient;
+using GradientView = CMiX.Studio.Avalonia.Views.Gradient;
 using Layer = CMiX.Core.Compositing.Layer;
 using LightModel = CMiX.Core.Rendering.Lights.LightEntity;
 using LightView = CMiX.Studio.Avalonia.Views.LightEntity;
@@ -256,6 +259,78 @@ public class PanelInspectorSelectionTests : IDisposable
         Assert.Same(node.Item, screen.Editor.Content);
         Assert.Equal("Texture", screen.HeaderIcon.IconKey);
         Assert.NotNull(screen.Editor.GetVisualDescendants().OfType<Control>().FirstOrDefault(control => control.GetType().Name == "Image"));
+    }
+
+    private static TreeNode SelectAGradientInTheStack(PanelInspectorScreen screen)
+    {
+        ((Composition)screen.CompositionNode.Item!).LayerManager.AddItem(typeof(Gradient));
+        TestServiceProviderFactory.Pump();
+        var node = screen.CompositionNode.Children.Single(group => group.Group is LayersGroup).Children.Single(child => child.Item is Gradient);
+        screen.Select(node);
+        return node;
+    }
+
+    private static GradientView GradientViewOf(PanelInspectorScreen screen) => screen.Find<GradientView>()!;
+
+    [AvaloniaFact]
+    public void Select_ATextureInAStack_ShowsTheSettingsAboveItsView()
+    {
+        var screen = PanelInspectorScreen.Show(windows);
+
+        var node = SelectAGradientInTheStack(screen);
+
+        var settings = screen.Find<SettingsComposable>()!;
+        Assert.True(settings.IsEffectivelyVisible);
+        Assert.Same(node.Item, settings.DataContext);
+        var box = settings.FindAncestorOfType<Border>()!;
+        var view = GradientViewOf(screen);
+        var boxBottom = box.TranslatePoint(new Point(0, box.Bounds.Height), screen.Editor)!.Value.Y;
+        var viewTop = view.TranslatePoint(new Point(0, 0), screen.Editor)!.Value.Y;
+        Assert.Equal(0, box.TranslatePoint(new Point(0, 0), screen.Editor)!.Value.Y, 3);
+        Assert.True(boxBottom <= viewTop, $"The settings end at {boxBottom}, the view starts at {viewTop}.");
+    }
+
+    [AvaloniaFact]
+    public void Select_ATextureInAStack_WritesTheAlphaOfTheBox()
+    {
+        var screen = PanelInspectorScreen.Show(windows);
+        var node = SelectAGradientInTheStack(screen);
+        var alpha = screen.Find<SettingsComposable>()!.GetVisualDescendants().OfType<SliderCMiX>().Single(slider => slider.Caption == "Alpha");
+
+        alpha.Value = 0.25;
+        TestServiceProviderFactory.Pump();
+
+        Assert.Equal(0.25f, ((Gradient)node.Item!).Compositing.Opacity.Value, 3);
+    }
+
+    [AvaloniaFact]
+    public void Select_ATextureUnderAnEntity_ShowsNoSettings()
+    {
+        var screen = PanelInspectorScreen.Show(windows);
+        EntityOf(screen).Texture.DiffuseTexture.TextureManager.AddItem(typeof(Gradient));
+        TestServiceProviderFactory.Pump();
+        var node = screen.Group<EntitiesGroup>().Children[0].Children.Single(group => group.Group is TexturesGroup).Children.Single(child => child.Item is Gradient);
+
+        screen.Select(node);
+
+        var settings = screen.Find<SettingsComposable>();
+        Assert.True(settings is null || !settings.IsEffectivelyVisible);
+        Assert.True(GradientViewOf(screen).IsEffectivelyVisible);
+    }
+
+    [AvaloniaFact]
+    public void Select_ATextureInAStackThenUnderAnEntity_HidesTheSettings()
+    {
+        var screen = PanelInspectorScreen.Show(windows);
+        SelectAGradientInTheStack(screen);
+        EntityOf(screen).Texture.DiffuseTexture.TextureManager.AddItem(typeof(Gradient));
+        TestServiceProviderFactory.Pump();
+        var node = screen.Group<EntitiesGroup>().Children[0].Children.Single(group => group.Group is TexturesGroup).Children.Single(child => child.Item is Gradient);
+
+        screen.Select(node);
+
+        var settings = screen.Find<SettingsComposable>();
+        Assert.True(settings is null || !settings.IsEffectivelyVisible);
     }
 
     [AvaloniaFact]

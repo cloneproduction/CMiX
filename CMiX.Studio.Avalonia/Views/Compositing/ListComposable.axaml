@@ -16,12 +16,10 @@
                 DockPanel.Dock="Bottom" 
                 Padding="{DynamicResource PaddingTight}"/>
 
-            <Border DockPanel.Dock="Bottom"
-                    Background="{DynamicResource SurfacePanelBrush}"
-                    Padding="{DynamicResource PaddingSection}"
-                    IsVisible="{Binding SelectedItem, Converter={StaticResource NullToBool}}">
-                <ViewsCompositing:SettingsComposable DataContext="{Binding SelectedItem}" />
-            </Border>
+            <ViewsCompositing:PanelComposable
+                DockPanel.Dock="Bottom"
+                DataContext="{Binding SelectedItem}"
+                IsVisible="{Binding $self.DataContext, Converter={StaticResource NullToBool}}" />
 
             <ListBox
                 DockPanel.Dock="Top"

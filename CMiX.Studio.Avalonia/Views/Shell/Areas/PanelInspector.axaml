@@ -91,21 +91,22 @@
                 <ContentControl.DataTemplates>
 
                     <DataTemplate DataType="{x:Type Compositing:Composition}">
-                        <StackPanel>
-                            <Border Padding="{DynamicResource PaddingSection}" Background="{DynamicResource SurfacePanelBrush}">
-                                <ViewsCompositing:SettingsComposable />
-                            </Border>
+                        <ViewsCompositing:PanelComposable>
                             <Views:Composition />
-                        </StackPanel>
+                        </ViewsCompositing:PanelComposable>
                     </DataTemplate>
 
                     <DataTemplate DataType="{x:Type Compositing:Layer}">
-                        <StackPanel>
-                            <Border Padding="{DynamicResource PaddingSection}" Background="{DynamicResource SurfacePanelBrush}">
-                                <ViewsCompositing:SettingsComposable />
-                            </Border>
+                        <ViewsCompositing:PanelComposable>
                             <ViewsCompositing:TabLayerPostFX />
-                        </StackPanel>
+                        </ViewsCompositing:PanelComposable>
+                    </DataTemplate>
+
+                    <!-- A texture shows the alpha and the blend only in a stack. Under an entity it shows only its own view. -->
+                    <DataTemplate DataType="{x:Type Compositing:IComposable}">
+                        <ViewsCompositing:PanelComposable ShowsSettings="{Binding $parent[Areas:PanelInspector].DataContext.InspectedNode.IsInStack, FallbackValue=False}">
+                            <ContentControl Content="{Binding}" ContentTemplate="{StaticResource ViewLocator}" />
+                        </ViewsCompositing:PanelComposable>
                     </DataTemplate>
 
                     <!-- A group entry of a layer shows the panel of the old tab for that kind: the list of the items and the editor of the

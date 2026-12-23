@@ -7,6 +7,7 @@ using System.Collections.ObjectModel;
 using System.Collections.Specialized;
 using System.ComponentModel;
 using System.Linq;
+using CMiX.Core.Compositing;
 using CMiX.Core.Prefabs;
 using CMiX.Core.Prefabs.Managers;
 using CMiX.Core.Rendering.Cameras;
@@ -123,6 +124,17 @@ public sealed partial class TreeNode : ObservableObject, IDisposable
 
     public object? InspectorContent => (object?)Item ?? Group;
     public PrefabManager? Owner { get; }
+
+    // True when the list of the item is the stack of a composition or of the project.
+    public bool IsInStack
+    {
+        get
+        {
+            if (Item is null || Parent?.Group?.Owner is not IStack stack)
+                return false;
+            return ReferenceEquals(stack.Stack, Owner);
+        }
+    }
 
     public int IndexInOwner
     {
