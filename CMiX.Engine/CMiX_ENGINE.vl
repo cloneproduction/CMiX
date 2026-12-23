@@ -15,7 +15,7 @@
       </p:NodeReference>
       <Patch Id="BjnNngzXQuqQR82LV9HIT9">
         <Canvas Id="JfmXxCYustaPonif9cOSKH" CanvasType="Group">
-          <Node Bounds="93,1597,390,399" Id="JKutNzeJ7m2MHlBlFzCGca">
+          <Node Bounds="93,1597,424,399" Id="JKutNzeJ7m2MHlBlFzCGca">
             <p:NodeReference LastCategoryFullName="Primitive" LastDependency="Builtin">
               <Choice Kind="StatefulRegion" Name="Region (Stateful)" Fixed="true" />
               <CategoryReference Kind="Category" Name="Primitive" />
@@ -233,6 +233,7 @@
                 <Pin Id="SLNIq4JW0VIMtG6hT3LXge" Name="BackgroundColor" Kind="InputPin" />
                 <Pin Id="ICFPAdoJlOwMQMDyZpO4nC" Name="Textures" Kind="InputPin" />
                 <Pin Id="PzG2BjrL5lzOafrGpYufvE" Name="Output 2" Kind="OutputPin" />
+                <Pin Id="OpQaIVuuW2QNmrB5REYiqR" Name="Below" Kind="InputPin" />
               </Node>
               <Node Bounds="381,1841,90,19" Id="Vg8KHppMSZbPFpMN8HEAA8">
                 <p:NodeReference LastCategoryFullName="CMiX.Engine.Texturing" LastDependency="CMiX_ENGINE.Definitions.vl">
@@ -245,6 +246,18 @@
                 <Pin Id="QTYm2cXH7EvP0aHwAyFruG" Name="EngineControlLookup" Kind="InputPin" />
                 <Pin Id="MbPkGxUZ9rYLxafYxBIqEB" Name="Filters" Kind="InputPin" />
                 <Pin Id="F3E7qiKVUyhL4qELyFjAkY" Name="Texture" Kind="OutputPin" />
+              </Node>
+              <Node Bounds="401,1781,104,19" Id="SeWK9mF6xGILVW8m2nJasx">
+                <p:NodeReference LastCategoryFullName="CMiX.Engine.Compositing" LastDependency="CMiX_ENGINE.Definitions.vl">
+                  <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
+                  <Choice Kind="ProcessAppFlag" Name="RenderComposable" />
+                </p:NodeReference>
+                <Pin Id="Ifw3FG0rhsxPQVr1CQ20xc" Name="Node Context" Kind="InputPin" IsHidden="true" />
+                <Pin Id="MMIl66gyJUaLlk92Dww9Mf" Name="EngineControlLookup" Kind="InputPin" />
+                <Pin Id="QAg7fH73fi8N52FDTt3kSu" Name="Composables" Kind="InputPin" />
+                <Pin Id="PJdsVIYQFUeLLcW3VOazYf" Name="Tex Coord" Kind="InputPin" />
+                <Pin Id="U5Mnb8f3V9zNckdCsHaRHY" Name="BackgroundColor" Kind="InputPin" />
+                <Pin Id="TJ3oHbFeQJgQdwIRQlby63" Name="Output 2" Kind="OutputPin" />
               </Node>
             </Patch>
           </Node>
