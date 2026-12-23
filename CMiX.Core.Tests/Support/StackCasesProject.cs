@@ -3,8 +3,11 @@
 
 using CMiX.Core.Compositing;
 using CMiX.Core.Entities;
+using CMiX.Core.Modulation;
 using CMiX.Core.Modulation.Modifiers;
+using CMiX.Core.Modulation.Modulators;
 using CMiX.Core.Prefabs.Managers;
+using CMiX.Core.Tempo;
 using CMiX.Core.Texturing;
 using CMiX.Core.Texturing.Filters;
 using CMiX.Core.Texturing.Sources;
@@ -20,6 +23,7 @@ internal static class StackCasesProject
     public const string StackCasesFile = "stack-cases.cmix";
     public const string RootFilterFile = "root-filter-case.cmix";
     public const string RootFilterHiddenFile = "root-filter-hidden-case.cmix";
+    public const string EchoFile = "echo-case.cmix";
 
     private const string Red = "#FFFF0000";
     private const string Blue = "#FF0000FF";
@@ -31,7 +35,29 @@ internal static class StackCasesProject
         [StackCasesFile] = FillStackCases,
         [RootFilterFile] = FillRootFilter,
         [RootFilterHiddenFile] = FillRootFilterHidden,
+        [EchoFile] = FillEcho,
     };
+
+    // 6.2: one Echo per output. A shared engine object shows the trail of the other colour.
+    public static void FillEcho(Project project)
+    {
+        var root = project.CompositionManager;
+        AddEchoGroup(root, "E1", 1, Red, 1.0f);
+        AddEchoGroup(root, "E2", 2, Blue, 3.0f);
+    }
+
+    private static void AddEchoGroup(PrefabManager root, string name, int output, string color, float seconds)
+    {
+        var group = AddRootGroup(root, name, output);
+        Add<Echo>(group.LayerManager);
+        var rectangle = AddRedRectangle(group.LayerManager);
+        rectangle.ColorB.Value = color;
+
+        var lfo = Add<LFOModulator>(rectangle.ModulatorManager);
+        lfo.Timing.Timebase.Value = Timebase.Seconds;
+        lfo.Timing.Seconds.Value = seconds;
+        rectangle.Size.X.SetModulatorCommand.Execute(new ModulatorOutputSelection(lfo, lfo.Outputs[0]));
+    }
 
     // The cases C0a to C9, without C4, C4b, C5 and C10.
     public static void FillStackCases(Project project)
