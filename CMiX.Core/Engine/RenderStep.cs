@@ -9,6 +9,7 @@ namespace CMiX.Core.Engine;
 // ItemIds: for a blend, the items, back first. For a filter, the filters, the first to run first.
 // Targets: for a blend, the target of each item.
 // Key: for a filter, it stays the same while its filters run on the same picture. It keys the engine filter objects. Empty for the other kinds.
+// IsHiddenGroup: true for the Blend step and the Filter step of the hidden group of a root filter.
 public sealed record RenderStep(
     RenderStepKind Kind,
     Guid ItemId,
@@ -16,7 +17,8 @@ public sealed record RenderStep(
     int Source,
     IReadOnlyList<Guid> ItemIds,
     IReadOnlyList<int> Targets,
-    string Key)
+    string Key,
+    bool IsHiddenGroup)
 {
     // The key of the engine filter object of one filter of this step.
     public string FilterKeyOf(Guid filterId) => filterId.ToString("D") + Key;

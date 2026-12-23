@@ -237,8 +237,8 @@ public class RenderStepProcessor
         var itemIds = run.Select(picture => picture.ItemId).ToArray();
         var targets = run.Select(picture => picture.Target).ToArray();
 
-        var blend = list.Write(output, RenderStepKind.Blend, Guid.Empty, -1, itemIds, targets, string.Empty);
-        var target = list.Write(output, RenderStepKind.Filter, Guid.Empty, blend, filterIds.ToArray(), [], $"{output}/root/{backItemId}");
+        var blend = list.WriteHiddenGroup(output, RenderStepKind.Blend, -1, itemIds, targets, string.Empty);
+        var target = list.WriteHiddenGroup(output, RenderStepKind.Filter, blend, filterIds.ToArray(), [], $"{output}/root/{backItemId}");
         list.AddHiddenPicture(new RenderOutputPicture(Guid.Empty, target, output), backItemId);
     }
 
@@ -388,7 +388,8 @@ public class RenderStepProcessor
             && step.Source == other.Source
             && step.ItemIds.SequenceEqual(other.ItemIds)
             && step.Targets.SequenceEqual(other.Targets)
-            && step.Key == other.Key;
+            && step.Key == other.Key
+            && step.IsHiddenGroup == other.IsHiddenGroup;
 
         public IReadOnlyList<RenderStep> StepsOf(int output)
         {
@@ -414,7 +415,15 @@ public class RenderStepProcessor
         }
 
         // Adds a step to the steps of the output and gives the new target that it writes.
-        public int Write(int output, RenderStepKind kind, Guid itemId, int source, IReadOnlyList<Guid> itemIds, IReadOnlyList<int> targets, string key)
+        public int Write(int output, RenderStepKind kind, Guid itemId, int source, IReadOnlyList<Guid> itemIds, IReadOnlyList<int> targets, string key) =>
+            Add(output, new RenderStep(kind, itemId, TargetCount, source, itemIds, targets, key, false));
+
+        // Adds a step of the hidden group of a root filter. It has no item id. Gives the new target that it writes.
+        public int WriteHiddenGroup(int output, RenderStepKind kind, int source, IReadOnlyList<Guid> itemIds, IReadOnlyList<int> targets, string key) =>
+            Add(output, new RenderStep(kind, Guid.Empty, TargetCount, source, itemIds, targets, key, true));
+
+        // The step writes the next target.
+        private int Add(int output, RenderStep step)
         {
             if (!steps.TryGetValue(output, out var outputSteps))
             {
@@ -423,16 +432,15 @@ public class RenderStepProcessor
             }
 
             outputs = null;
-            var target = TargetCount++;
-            var step = new RenderStep(kind, itemId, target, source, itemIds, targets, key);
+            TargetCount++;
             outputSteps.Add(step);
-            if (kind == RenderStepKind.Filter)
+            if (step.Kind == RenderStepKind.Filter)
             {
-                foreach (var filterId in itemIds)
+                foreach (var filterId in step.ItemIds)
                     filterKeys.Add(step.FilterKeyOf(filterId));
             }
 
-            return target;
+            return step.Target;
         }
     }
 }

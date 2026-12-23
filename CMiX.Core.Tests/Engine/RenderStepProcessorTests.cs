@@ -462,6 +462,39 @@ public class RenderStepProcessorTests
     }
 
     [Fact]
+    public void GetSteps_ARootFilter_MarksTheStepsOfItsHiddenGroup()
+    {
+        AddToRoot(typeof(Blur));
+        var scene = AddToRoot(typeof(Layer), 1);
+
+        var steps = processor.GetSteps(1);
+
+        Assert.Equal(3, steps.Count);
+        AssertStep(steps[0], RenderStepKind.Scene, scene.ID, 0, -1);
+        Assert.False(steps[0].IsHiddenGroup);
+        AssertStep(steps[1], RenderStepKind.Blend, Guid.Empty, 1, -1);
+        Assert.True(steps[1].IsHiddenGroup);
+        AssertStep(steps[2], RenderStepKind.Filter, Guid.Empty, 2, 1);
+        Assert.True(steps[2].IsHiddenGroup);
+    }
+
+    [Fact]
+    public void GetSteps_AFilterInAGroup_DoesNotMarkItsRun()
+    {
+        var group = AddComposition(0);
+        AddToStack(group, typeof(Rectangle));
+        AddToStack(group, typeof(Mosaic));
+        AddToStack(group, typeof(CheckerBoard));
+
+        var steps = processor.GetSteps(1);
+
+        Assert.Equal(5, steps.Count);
+        AssertStep(steps[1], RenderStepKind.Blend, Guid.Empty, 1, -1);
+        AssertStep(steps[2], RenderStepKind.Filter, Guid.Empty, 2, 1);
+        Assert.All(steps, step => Assert.False(step.IsHiddenGroup));
+    }
+
+    [Fact]
     public void OutputPictures_ARootTexture_HasItsOwnOutput()
     {
         var texture = AddToRoot(typeof(CheckerBoard), 3);

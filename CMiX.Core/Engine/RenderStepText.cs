@@ -16,18 +16,13 @@ public static class RenderStepText
     public static string Of(RenderStepProcessor processor, ControlRepository repository)
     {
         var lines = new List<string>();
-        var hiddenTargets = processor.OutputPictures
-            .Where(picture => picture.ItemId == Guid.Empty)
-            .Select(picture => picture.Target)
-            .ToHashSet();
-
         foreach (var output in processor.Outputs)
         {
             if (lines.Count > 0 && lines[^1].Length > 0)
                 lines.Add("");
 
             lines.Add($"Output {output}");
-            AddSteps(processor, repository, output, hiddenTargets, lines);
+            AddSteps(processor, repository, output, lines);
         }
 
         if (lines.Count > 0 && lines[^1].Length == 0)
@@ -36,17 +31,10 @@ public static class RenderStepText
         return string.Join(Environment.NewLine, lines);
     }
 
-    private static void AddSteps(RenderStepProcessor processor, ControlRepository repository, int output, HashSet<int> hiddenTargets, List<string> lines)
+    private static void AddSteps(RenderStepProcessor processor, ControlRepository repository, int output, List<string> lines)
     {
         var steps = processor.GetSteps(output);
-
-        // The filter of a hidden group writes the target of its picture. Its source is the blend of the hidden group.
-        var hiddenBlends = steps
-            .Where(step => step.Kind == RenderStepKind.Filter && hiddenTargets.Contains(step.Target))
-            .Select(step => step.Source)
-            .ToHashSet();
-
-        var labels = steps.Select(step => LabelOf(step, hiddenBlends, repository)).ToArray();
+        var labels = steps.Select(step => LabelOf(step, repository)).ToArray();
         var width = labels.Max(label => label.Length);
 
         for (var i = 0; i < steps.Count; i++)
@@ -65,7 +53,7 @@ public static class RenderStepText
         }
     }
 
-    private static string LabelOf(RenderStep step, HashSet<int> hiddenBlends, ControlRepository repository)
+    private static string LabelOf(RenderStep step, ControlRepository repository)
     {
         if (step.Kind == RenderStepKind.Filter)
             return $"[{NamesOf(step.ItemIds, repository)}]";
@@ -73,7 +61,7 @@ public static class RenderStepText
         if (step.ItemId != Guid.Empty)
             return NameOf(step.ItemId, repository);
 
-        if (hiddenBlends.Contains(step.Target))
+        if (step.IsHiddenGroup)
             return Hidden;
 
         return Run;
