@@ -218,7 +218,7 @@ public class RenderStepProcessor
 
     // A hidden group is a Blend step and a Filter step with no item id. Its picture has no item id, normal blend and
     // full opacity. Each hidden group lists the filters again: the engine keys its filter copy by the step key and the filter id.
-// The key names the back item of the run, so it follows that item when the root items move.
+    // The key names the back item of the run, so it follows that item when the root items move.
     private static void AddHiddenGroup(RenderOutputPicture[] run, List<Guid> filterIds, RenderList list)
     {
         var output = run[0].Output;
