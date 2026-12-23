@@ -4,6 +4,7 @@
 using System.Collections.Specialized;
 using System.ComponentModel;
 using CMiX.Core.Compositing;
+using CMiX.Core.Factories;
 using CMiX.Core.Prefabs;
 using CMiX.Core.Prefabs.Managers;
 using CMiX.Core.Rendering;
@@ -26,9 +27,11 @@ public class RenderStepProcessor
     private readonly ControlRepository repository;
     private readonly OutputRules outputRules;
     private readonly TextureListProcessor textures;
+    private readonly ControlFactory factory;
     private readonly CollectionTracker<IControl> tracker;
     private RenderList current;
     private bool stale = true;
+    private Composition hiddenGroup;
 
     public RenderStepProcessor(
         Project project,
@@ -36,13 +39,15 @@ public class RenderStepProcessor
         ControlRepository repository,
         OutputRules outputRules,
         TextureListProcessor textures,
-        VisibilityProcessor visibility)
+        VisibilityProcessor visibility,
+        ControlFactory factory)
     {
         this.project = project;
         this.items = items;
         this.repository = repository;
         this.outputRules = outputRules;
         this.textures = textures;
+        this.factory = factory;
         tracker = new CollectionTracker<IControl>(repository.Controls, Listen, StopListening, MarkStale);
         tracker.Start();
         visibility.Changed += MarkStale;
@@ -72,6 +77,9 @@ public class RenderStepProcessor
 
     // The render list as text, with the names of the items. For the debug view of the engine.
     public string StepsText => RenderStepText.Of(this, repository);
+
+    // The composable of a hidden group: visible, Normal, full opacity, no mask. It is in no list of the project.
+    public Composition HiddenGroup => hiddenGroup ??= (Composition)factory.Create(typeof(Composition));
 
     // The visible texture sources that the steps of one output read, at any depth of the groups.
     public IReadOnlyList<Guid> GetTextureSourceIds(int output)

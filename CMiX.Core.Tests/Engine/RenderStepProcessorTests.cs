@@ -1,13 +1,16 @@
 // SPDX-FileCopyrightText: 2017-2026 CloneProduction Shanghai Company Limited and CMiX contributors
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
+using System.Text.Json;
 using CMiX.Core.Compositing;
 using CMiX.Core.Engine;
 using CMiX.Core.Entities;
+using CMiX.Core.Persistence;
 using CMiX.Core.Prefabs;
 using CMiX.Core.Tests.Support;
 using CMiX.Core.Texturing.Filters;
 using CMiX.Core.Texturing.Sources;
+using CMiX.Shaders;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 
@@ -889,5 +892,44 @@ public class RenderStepProcessorTests
 
         Assert.Equal(0, count);
         Assert.Same(before, after);
+    }
+
+    [Fact]
+    public void HiddenGroup_TwoReads_GiveTheSameObject()
+    {
+        Assert.Same(processor.HiddenGroup, processor.HiddenGroup);
+    }
+
+    [Fact]
+    public void HiddenGroup_Read_IsNotInTheControlsOfTheRepository()
+    {
+        var hiddenGroup = processor.HiddenGroup;
+
+        Assert.DoesNotContain(hiddenGroup, repository.Controls);
+        Assert.Null(repository.GetControl(hiddenGroup.ID));
+    }
+
+    [Fact]
+    public void HiddenGroup_Read_IsNotInTheSavedProject()
+    {
+        AddComposition(1);
+        var hiddenGroup = processor.HiddenGroup;
+
+        var saved = JsonSerializer.Serialize((ProjectModel)project.ToModel(), ProjectSerializer.Options);
+
+        Assert.NotEqual(Guid.Empty, hiddenGroup.ID);
+        Assert.DoesNotContain(hiddenGroup.ID.ToString(), saved, StringComparison.OrdinalIgnoreCase);
+    }
+
+    [Fact]
+    public void HiddenGroup_Read_IsVisibleNormalAndFullyOpaque()
+    {
+        var hiddenGroup = processor.HiddenGroup;
+
+        Assert.False(hiddenGroup.Hidden.Value);
+        Assert.False(hiddenGroup.Solo.Value);
+        Assert.Equal(BlendMode.Normal, hiddenGroup.Compositing.BlendMode.Value);
+        Assert.Equal(1f, hiddenGroup.Compositing.Opacity.Value);
+        Assert.False(hiddenGroup.Mask.IsMask.Value);
     }
 }
