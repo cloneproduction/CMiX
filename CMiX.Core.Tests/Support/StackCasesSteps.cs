@@ -184,5 +184,19 @@ internal static class StackCasesSteps
             Blend   T4b           -> 3    Source -1, ItemIds [T4b Rectangle], Targets [2]
             Picture T4b, target 3, output 2
             """,
+        [StackCasesProject.EchoFile] =
+            """
+            Output 1
+            Texture Rectangle -> 3
+            Blend   (run)     -> 4    Source -1, ItemIds [Rectangle], Targets [3]
+            Filter  [Echo]    -> 5    Source 4
+            Picture E1, target 5, output 1
+
+            Output 2
+            Texture Rectangle.001 -> 0
+            Blend   (run)         -> 1    Source -1, ItemIds [Rectangle.001], Targets [0]
+            Filter  [Echo.001]    -> 2    Source 1
+            Picture E2, target 2, output 2
+            """,
     };
 }
