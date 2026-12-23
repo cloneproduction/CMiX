@@ -15,7 +15,7 @@
       </p:NodeReference>
       <Patch Id="BjnNngzXQuqQR82LV9HIT9">
         <Canvas Id="JfmXxCYustaPonif9cOSKH" CanvasType="Group">
-          <Node Bounds="93,1597,297,399" Id="JKutNzeJ7m2MHlBlFzCGca">
+          <Node Bounds="93,1597,366,399" Id="JKutNzeJ7m2MHlBlFzCGca">
             <p:NodeReference LastCategoryFullName="Primitive" LastDependency="Builtin">
               <Choice Kind="StatefulRegion" Name="Region (Stateful)" Fixed="true" />
               <CategoryReference Kind="Category" Name="Primitive" />
@@ -220,6 +220,19 @@
                 <Pin Id="TFvM619ilt1PRsqhDSEcJZ" Name="RenderContext" Kind="InputPin" />
                 <Pin Id="J1I4SavINuEN3KbCkqVgoy" Name="EngineControlLookup" Kind="InputPin" />
                 <Pin Id="SHQ1v2Bv0vDOM3UHg49UjV" Name="Texture" Kind="OutputPin" />
+              </Node>
+              <Node Bounds="303,1711,144,19" Id="HVWOw8uPWUwN6nYCW1FXam">
+                <p:NodeReference LastCategoryFullName="CMiX.Engine.Compositing" LastDependency="CMiX_ENGINE.Definitions.vl">
+                  <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
+                  <Choice Kind="ProcessAppFlag" Name="RenderComposableTextures" />
+                </p:NodeReference>
+                <Pin Id="DzGQxTDA0SMLnt9Z2H9bNl" Name="Node Context" Kind="InputPin" IsHidden="true" />
+                <Pin Id="NypphOoc6LPM8LvuvcZrr3" Name="EngineControlLookup" Kind="InputPin" />
+                <Pin Id="S0Xf9KcZ3xOK946i0Pwtgr" Name="Composables" Kind="InputPin" />
+                <Pin Id="BmzQ28DJmsjMNngGCE0whS" Name="Tex Coord" Kind="InputPin" />
+                <Pin Id="SLNIq4JW0VIMtG6hT3LXge" Name="BackgroundColor" Kind="InputPin" />
+                <Pin Id="ICFPAdoJlOwMQMDyZpO4nC" Name="Textures" Kind="InputPin" />
+                <Pin Id="PzG2BjrL5lzOafrGpYufvE" Name="Output 2" Kind="OutputPin" />
               </Node>
             </Patch>
           </Node>
