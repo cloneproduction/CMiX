@@ -6,6 +6,7 @@ using CMiX.Foundation.Factories;
 
 namespace CMiX.Core.Modulation.Modifiers;
 
+[HiddenInMenu]
 [ModifierPanel(typeof(TextEntity))]
 public class CharWriterModifier : Modifier
 {

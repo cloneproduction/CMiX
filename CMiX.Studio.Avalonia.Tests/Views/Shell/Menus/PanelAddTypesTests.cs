@@ -281,6 +281,15 @@ public class PanelAddTypesTests : IDisposable
     }
 
     [AvaloniaFact]
+    public void Offer_TheTextEntityMenu_LeavesOutCharWriter()
+    {
+        var offered = Offered(new PanelAddTypes { PanelOwner = typeof(TextEntity) });
+
+        Assert.DoesNotContain(typeof(CharWriterModifier), offered);
+        Assert.Contains(typeof(SplitModifier), offered);
+    }
+
+    [AvaloniaFact]
     public void Offer_TheModulatorMenu_HoldsTheRedisModulators()
     {
         var offered = Offered(new PanelAddTypes { Interface = typeof(IModulator) });
