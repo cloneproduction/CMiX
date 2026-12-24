@@ -238,7 +238,7 @@ The compiler does not check these names. Ask the owner before you change one.
   of the `Support` folder of each test project.
 - Tests run in two tiers. Never a full suite before the end of a plan.
   1. Each step: `--filter FullyQualifiedName~<Type>Tests` for every type that changed, the tests that the brief
-     names, SizeLiteralTests, ColorLiteralTests, TestNameTests, XmlnsPrefixTests and StaticStateTests.
+     names, SizeLiteralTests, ColorLiteralTests, CaptionBindingTests, TestNameTests, XmlnsPrefixTests and StaticStateTests.
      A changed shared control (Card, EntryContent) also runs the tests that name it. A new or removed
      expander also runs SectionColorTests and ExpanderLookTests.
   2. End of a plan, or before a push: the five suites once (Core, Foundation, UI, Studio, Hap). Twice only
