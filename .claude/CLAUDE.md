@@ -158,44 +158,24 @@ an answer about the UI. It loads by itself only when you open a UI file.
 
 ## Folders and names of the Studio
 
-- A folder has the name that tells a new developer what is inside. Choose in this order:
-  1. The CMiX word, when the folder holds a CMiX thing: `Modulation`, `Presets`, `Tempo`.
-  2. Else the common software word: `Factories`, `Editors`, `Persistence`, `Networking`.
-  3. Else ask the owner.
-
-  A word that fits any class is not a name: Services, Helpers, Utils, Common, Managers.
+- A folder name tells a new developer what is inside: the CMiX word first (`Modulation`), else the common
+  software word (`Persistence`), else ask the owner. Never Services, Helpers, Utils, Common or Managers.
   Folders that exist keep their names.
-- In CMiX.Studio.Avalonia, a subject of a show is at the first level: `Prefabs`, `Presets`, `Preview`, `Tempo`, `Tree`. A part that runs
-  the application is in `Shell`: `Shell/Logs` holds the log of the session, `Shell/Settings` reads and writes the files of the
-  user, `Shell/Persistence` holds the running project, `Shell/DependencyInjection` holds `AddCMiXStudio`. Its controls are in
-  `Views/Shell`. `Views` holds the controls and the code that reads the visual tree. A new folder at the first level is a
-  question for the owner (`FolderWordsTests`).
-- A type that uses no subject is in CMiX.Foundation. A subject is in CMiX.Core. CMiX.Foundation.Tests references only
-  CMiX.Foundation, so its build proves it. A move of a message or a model type between the projects changes the wire.
-- One subject has one word in all the projects: CMiX.Core gives it, else CMiX.UI, else the Studio. The code of a
-  subject is in `<Subject>`, its controls are in `Views/<Subject>` (`FolderWordsTests`).
+- One subject has one word in all the projects: CMiX.Core gives it, else CMiX.UI, else the Studio. Its code is
+  in `<Subject>`, its controls are in `Views/<Subject>`. A part that runs the application is in `Shell`.
+  A new folder at the first level is a question for the owner (`FolderWordsTests`).
+- A type that uses no subject is in CMiX.Foundation. A subject is in CMiX.Core. A move of a message or a model
+  type between them changes the wire.
+- An attached property, a behavior and a converter are next to the types they serve.
 - A test is in the folder of the type that it tests. A test of a rule of the whole project is in the root.
-- A new type goes into the folder that fits it. When no folder fits, make one with a name
-  from that order.
-- The same holds for CMiX.Core and CMiX.UI. In CMiX.UI, an attached property, a behavior and a converter go into the
-  folder of their job, next to the types they serve: `PopupClose` is in `Popups/Input`.
-  There is no AttachedProperties, Behaviors or Resources folder. A converter that serves
-  the views of many folders (`ColorToBrushConverter`) stays in `Converters`.
-- One type per file. A file has the name of its type. A private nested type is allowed. A public
-  or internal nested type is not: it gets its own file.
-  `OneTypePerFileTests` keeps it so in CMiX.UI, CMiX.Studio.Avalonia and CMiX.Core.
-- A class name says what the class does. Service, Helper and Util are not names. Manager
-  stays the word of the Core managers. A type that tells the user something writes to the `Log`.
-  A type that asks the user a question is a `...Prompt`. A type that holds the rules of one
-  action is `...Rules`. A live observable copy of a setting is `...State`. The shape of a
-  file is `...Settings` or `...File`.
-- A type gets an interface only when a test replaces it, when it hides Avalonia or the
-  platform, or when it is a role that a shared part asks a control for: `ValueMenu` asks for
-  `IValueText` (Copy and Paste) and `IValuePresets` (the presets). Else inject the concrete class.
-- Every registration of the Studio is in `AddCMiXStudio`. `App.axaml.cs` and the tests call
-  it. A test registers its fakes after the call.
-- A static class is allowed when it holds pure functions and no state, for example
-  `MainWindowOwner.Find()` and `JsonSettingsFile`.
+- One type per file, with the name of the type (`OneTypePerFileTests`).
+- A class name says what the class does, never Service, Helper or Util. Manager is only for the Core managers.
+  `...Prompt` asks the user, `...Rules` holds the rules of one action, `...State` is a live copy of a setting,
+  `...Settings` or `...File` is the shape of a file. A message to the user goes to the `Log`.
+- A type gets an interface only when a test replaces it, when it hides Avalonia or the platform, or when a
+  shared part asks a control for a role (`IValueText`). Else inject the concrete class.
+- Every registration of the Studio is in `AddCMiXStudio`. A test registers its fakes after the call.
+- A static class of pure functions is allowed.
 
 ## Names
 
