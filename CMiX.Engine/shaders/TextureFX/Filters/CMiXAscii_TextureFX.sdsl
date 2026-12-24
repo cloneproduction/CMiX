@@ -81,9 +81,7 @@ shader CMiXAscii_TextureFX : CMiXFilterBase, CMiXLatticeCells, CMiXValueRead
         if (coverage <= 0)
             return outsideColor;
 
-        // The glyph and Outside mix in linear light, weighted by their alpha, so a transparent Outside gives no dark rim.
-        float alpha = lerp(outsideColor.a, ink.a, coverage);
-        float3 rgb = lerp(outsideColor.rgb * outsideColor.a, ink.rgb * ink.a, coverage) / max(alpha, 1e-5);
-        return float4(rgb, alpha);
+        // The glyph and Outside mix in linear light.
+        return LerpPremultiplied(outsideColor, ink, coverage);
     }
 };

@@ -37,6 +37,12 @@ shader CMiXColorSpaceMath
         return float4(c.rgb / max(c.a, 1e-5), c.a);
     }
 
+    // The lerp of two colors, weighted by their alpha, so a transparent color gives no dark rim.
+    float4 LerpPremultiplied(float4 a, float4 b, float t)
+    {
+        return UnpremultiplyAlpha(lerp(PremultiplyAlpha(a), PremultiplyAlpha(b), t));
+    }
+
     // Rec.709.
     float Luma(float3 c)
     {
