@@ -244,6 +244,20 @@ public class CommandBindingTests : IDisposable
     }
 
     [AvaloniaFact]
+    public void PanelBeat_BpmRow_HoldsTheResetCommandOfTheBeatIndex()
+    {
+        var blur = (Blur)TestServiceProviderFactory.Create().GetRequiredService<ControlFactory>().Create(typeof(Blur));
+        blur.ModulatorManager.AddItem(typeof(LFOModulator));
+        var modulator = (LFOModulator)blur.ModulatorManager.SelectedItem;
+        var view = new CMiX.Studio.Avalonia.Views.Modulation.PanelBeat { DataContext = modulator };
+        Show(view);
+
+        var row = view.GetVisualDescendants().OfType<CMiX.UI.Controls.Parts.ContentCaptioned>().Single();
+
+        Assert.Same(modulator.BeatIndex.ResetCommand, row.ResetCommand);
+    }
+
+    [AvaloniaFact]
     public void CurveModulator_TriggerButton_HoldsTheClickCommandOfPlay()
     {
         var blur = (Blur)TestServiceProviderFactory.Create().GetRequiredService<ControlFactory>().Create(typeof(Blur));

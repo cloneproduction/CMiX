@@ -4,12 +4,15 @@
 using Avalonia.Controls;
 using Avalonia.Headless.XUnit;
 using Avalonia.Threading;
+using Avalonia.VisualTree;
 using CMiX.Core.Factories;
 using CMiX.Core.Modulation.Modulators;
 using CMiX.Core.Texturing.Filters;
+using CMiX.Foundation.Undo;
 using CMiX.Studio.Avalonia.Tempo;
 using CMiX.Studio.Avalonia.Tests.Support;
 using CMiX.Studio.Avalonia.Views.Modulation;
+using CMiX.UI.Controls.Parts;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 
@@ -45,5 +48,26 @@ public class PanelBeatTests : IDisposable
         Dispatcher.UIThread.RunJobs();
 
         Assert.Equal(beat.AnimationPosition, view.FindControl<Border>("borderPulse")!.Opacity, 6);
+    }
+
+    [AvaloniaFact]
+    public void ResetCommand_AfterTwoDivides_PutsTheBeatIndexBackAsOneUndoStep()
+    {
+        var blur = (Blur)_provider.GetRequiredService<ControlFactory>().Create(typeof(Blur));
+        blur.ModulatorManager.AddItem(typeof(LFOModulator));
+        var modulator = (LFOModulator)blur.ModulatorManager.SelectedItem;
+        var view = new PanelBeat { DataContext = modulator };
+        windows.Add(new Window { Content = view, Width = 400, Height = 400 }).Show();
+        Dispatcher.UIThread.RunJobs();
+        var row = view.GetVisualDescendants().OfType<ContentCaptioned>().Single();
+        Assert.Same(modulator.BeatIndex.ResetCommand, row.ResetCommand);
+        modulator.Divide();
+        modulator.Divide();
+
+        row.ResetCommand!.Execute(null);
+        Assert.Equal(0, modulator.BeatIndex.Value);
+
+        _provider.GetRequiredService<TransactionManager>().Undo();
+        Assert.Equal(2, modulator.BeatIndex.Value);
     }
 }

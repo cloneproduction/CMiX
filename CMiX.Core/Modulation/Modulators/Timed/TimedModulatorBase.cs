@@ -20,7 +20,6 @@ public abstract class TimedModulatorBase : ModulatorBase, IDisposable, IBeatModu
         Center = parts.Value<float>();
         Width = parts.Value<float>();
 
-        ResetCommand = new RelayCommand(Reset);
         MultiplyCommand = new RelayCommand(Multiply);
         DivideCommand = new RelayCommand(Divide);
 
@@ -42,7 +41,6 @@ public abstract class TimedModulatorBase : ModulatorBase, IDisposable, IBeatModu
     private readonly System.ComponentModel.PropertyChangedEventHandler _onBPMChanged;
     private readonly TransactionManager _transactions;
 
-    public ICommand ResetCommand { get; set; }
     public ICommand MultiplyCommand { get; set; }
     public ICommand DivideCommand { get; set; }
     public Timing Timing { get; set; }
@@ -59,16 +57,9 @@ public abstract class TimedModulatorBase : ModulatorBase, IDisposable, IBeatModu
         get => _animatedDouble;
         set
         {
-            var old = _animatedDouble;
             _animatedDouble = value;
-            OnAnimatedDoubleChanged(old, value);
             OnPropertyChanged();
         }
-    }
-
-    // A subclass that listens to the beat moves its subscription from the old beat to the new one.
-    protected virtual void OnAnimatedDoubleChanged(IAnimatedDouble oldBeat, IAnimatedDouble newBeat)
-    {
     }
 
     private void UpdateAnimatedDouble()
@@ -117,8 +108,6 @@ public abstract class TimedModulatorBase : ModulatorBase, IDisposable, IBeatModu
 
     private const int MaxIndex = 4;
     private const int MinIndex = -4;
-
-    public void Reset() => _transactions.RecordAsOneStep(this, () => BeatIndex.Value = 0);
 
     public void Multiply() => _transactions.RecordAsOneStep(this, () =>
     {

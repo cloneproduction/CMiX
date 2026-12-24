@@ -6,7 +6,7 @@
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     d:DesignWidth="400">
 
-    <ui:ContentCaptioned Caption="BPM">
+    <ui:ContentCaptioned Caption="BPM" ResetCommand="{Binding BeatIndex.ResetCommand}">
 
         <ui:DockPanelPositioned ui:ButtonLook.Surface="Raised">
 

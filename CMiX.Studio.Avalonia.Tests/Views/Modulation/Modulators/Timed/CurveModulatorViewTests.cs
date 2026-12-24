@@ -190,7 +190,7 @@ public class CurveModulatorViewTests : IDisposable
         Dispatcher.UIThread.RunJobs();
         Assert.Equal(4d, editor.Grid.Length);
 
-        modulator.Reset();
+        modulator.BeatIndex.Reset();
         modulator.Multiply();
         Dispatcher.UIThread.RunJobs();
         Assert.Equal(0.5, editor.Grid.Length);
