@@ -11,29 +11,18 @@ server, so composing and rendering can run on separate machines.
   `DerivedId`, `ManagerIDs`, `ReceivableControl`), `BaseControls`, `Undo`, `Persistence` (`ModelMapper`), `Networking` (the
   sync core), `Prefabs` (`IItemList`, `IItemModel`) and `Factories` (`PartFactory`). Its namespaces are `CMiX.Foundation.X`.
   The rule: a type that uses no subject is in CMiX.Foundation. A subject is in CMiX.Core.
-- CMiX.Core: shared domain model and services (compositions, layers, prefabs, modulation) used by both the Studio
-  and the engine. It references CMiX.Foundation.
-- CMiX.UI: the controls, styles and helpers of the UI that know no
-  Core class. It does not reference CMiX.Core. See [ui-library.md](ui-library.md).
-- CMiX.Studio.Avalonia: the Studio UI, built on Avalonia. It holds the views of
-  the Core classes and uses CMiX.UI for the generic controls. This is where active UI
-  work happens.
-- CMiX.UI.Gallery: a window that shows every control of CMiX.UI in every state.
-- CMiX.Hap: the HAP player of the engine, with its vvvv node and its tests. See [CMiX.Hap/README.md](../CMiX.Hap/README.md).
-  A part with its own vvvv node keeps its own shaders folder next to the node, as `CMiX.Hap.Nodes/shaders`.
-- CMiX.Engine: the vvvv gamma patch that renders the composition output. The
-  patch references CMiX.Core with a project dependency, so vvvv builds the
-  project and gets its packages from it.
-  - `CMiX.Core/Prefabs` holds the items of the lists and the index of all items (`ControlRepository`). `Prefabs/Managers`
-    holds the lists. `Factories` makes, copies and names an item. `Persistence` saves and loads it (`ProjectSerializer`;
-    `ModelMapper` is in `CMiX.Foundation/Persistence`).
-    `Modulation/Modifiers` holds the modifiers and the labels of a modifier class (`ModifierPanelAttribute`).
   - `CMiX.Foundation/Networking` holds the peer (`SyncPeer`) and its options. `Messages` holds what a peer sends and its senders.
     `Store` holds the data in Redis (`RedisSyncStore`). `Workers` holds the background work (`OutgoingQueue`,
     `StreamFollower`, `StoreCheck`, `ConnectionWatcher`, `SnapshotCompactor`). `PushPull` in the root holds the push, the pull and the start
     check. `MessageApplier` applies the messages. `SyncRules` holds the decisions, as pure functions. A part never names `SyncPeer`. `Status` holds the states that the sync panel shows. `Credentials` reads the Redis password.
     `SyncPeer`, `SyncOptions` and `MainloopQueue` stay in the root: the engine patches name them.
     `ProjectSyncTarget` is in `CMiX.Core/Networking`: it knows the project.
+- CMiX.Core: shared domain model and services (compositions, layers, prefabs, modulation) used by both the Studio
+  and the engine. It references CMiX.Foundation.
+  - `CMiX.Core/Prefabs` holds the items of the lists and the index of all items (`ControlRepository`). `Prefabs/Managers`
+    holds the lists. `Factories` makes, copies and names an item. `Persistence` saves and loads it (`ProjectSerializer`;
+    `ModelMapper` is in `CMiX.Foundation/Persistence`).
+    `Modulation/Modifiers` holds the modifiers and the labels of a modifier class (`ModifierPanelAttribute`).
   - In CMiX.Core, `Entities` holds the entities of a layer. `Compositing` holds the project, the compositions and
     the layers. `Tempo` holds the clock, the easing and the quantize. `Colors` holds the colors. `Text` holds the text style.
   - The namespaces of CMiX.Core follow the folders. `FolderTests` keeps it so. Three places keep another namespace:
@@ -47,6 +36,20 @@ server, so composing and rendering can run on separate machines.
     does not: choose its type again in the patch. Also raise `SyncProtocol.Version`. An old project can break for now (see Project files). A model that a preset holds still gets a line in `LegacyTypeNames`.
     To check the patch, run `build/check-patch.ps1` one time at the end of the work, in a scratch copy. It compiles the patch with the compiler of vvvv and
     prints `OK` or the errors. It does not see a node whose pins changed, and it does not prove that the engine runs.
+  - `CMiX.Core/Shaders`: the enums of the pins of the uber shaders, in the namespace
+    `CMiX.Shaders`. They are in CMiX.Core because vvvv cannot build a document project
+    that has a project reference.
+- CMiX.UI: the controls, styles and helpers of the UI that know no
+  Core class. It does not reference CMiX.Core. See [ui-library.md](ui-library.md).
+- CMiX.Studio.Avalonia: the Studio UI, built on Avalonia. It holds the views of
+  the Core classes and uses CMiX.UI for the generic controls. This is where active UI
+  work happens.
+- CMiX.UI.Gallery: a window that shows every control of CMiX.UI in every state.
+- CMiX.Hap: the HAP player of the engine, with its vvvv node and its tests. See [CMiX.Hap/README.md](../CMiX.Hap/README.md).
+  A part with its own vvvv node keeps its own shaders folder next to the node, as `CMiX.Hap.Nodes/shaders`.
+- CMiX.Engine: the vvvv gamma patch that renders the composition output. The
+  patch references CMiX.Core with a project dependency, so vvvv builds the
+  project and gets its packages from it.
   - `CMiX.Engine/shaders`: the shaders of the engine. `shaders/TextureFX` holds the
     tile aware TextureFX shaders and the uber shaders.
   - `CMiX.Engine/csharp/CMiX_ENGINEUtils`: the C# nodes of the engine patch. The
@@ -59,9 +62,6 @@ server, so composing and rendering can run on separate machines.
     - A new category is a canvas of the type Category. A Group is only layout.
     - When a definition moves, a node whose category is pinned turns red. Choose its type again. The patches of the
       parent repository name the definitions too.
-  - `CMiX.Core/Shaders`: the enums of the pins of the uber shaders, in the namespace
-    `CMiX.Shaders`. They are in CMiX.Core because vvvv cannot build a document project
-    that has a project reference.
 - CMiX.Console: a headless engine. It joins the sync and applies the updates,
   without a window.
 - CMiX.Foundation.Tests, CMiX.Core.Tests, CMiX.UI.Tests and CMiX.Studio.Avalonia.Tests: automated

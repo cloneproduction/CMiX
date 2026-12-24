@@ -13,7 +13,7 @@ never behaviour. The owner must be able to read the result without help.
 - Read `ARCHITECTURE.md`. Part 1 is the map:
   the projects, the shapes of the classes today, the flows (edit, sync,
   undo, selection), the CMiX vocabulary with the names that collide, the
-  known rule violations and the ten worst classes. Its vocabulary and its
+  known rule violations and the worst classes. Its vocabulary and its
   facts win over this file where they differ. Check a fact against the
   code before you build on it.
 - Part 2 of that document is a proposal that the owner has not approved.

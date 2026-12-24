@@ -260,20 +260,16 @@ Core has no Avalonia reference.
 - `CMiX_ENGINE.vl` holds the name `CMiX.Core.Presentation.ViewModels.Beat.MasterBeat` 8 times. No such namespace exists in Core now. vvvv finds the type by its short name, so the nodes are not red.
 - The six lists of `ProjectSession` (textures, entities, cameras, lights, beats, color palettes) are not part of `ProjectModel`. A snapshot apply empties them.
 
-## 6. The ten worst classes
+## 6. The worst classes
 
 | # | Class | Lines | Ctor params | Commands | Why |
 |---|---|---|---|---|---|
-| 1 | `ProjectTree` (Studio) | 169, six partial files, 873 in all | 7 | 27 | Done on 2026-11-19: the state and the commands stay on the hub, the logic is in parts (`TreeSearch`, `TreeEdit`, `TreeOpenState`, `TreeAddCatalogue`, `TreeDragState`, `TreeDrop`, `TreeFileDropRules`, `TreeViewSet`). See `docs/tree.md`. |
-| 2 | `SyncPeer` (Core) | 343 | 3 | 2 | Done on 2026-12-11: one class per job. `SyncState` holds the state, and `SyncRun` the resources of one Start. |
-| 3 | `TreeViewProject` code-behind (Studio) | 233 | 0 | 0 | Done on 2026-11-19: the hub builds the parts (`TreeKeyInput`, `TreePointerInput`, `TreeFocusKeeper`, `TreeScreenRequests`, `TreeMenus`, `TreeEntryReveal`, `TreeFileDropInput`, `TreeHints`). The view and these parts were removed on 2026-11-24. `PanelProjectTree` replaces them. |
-| 4 | `PrefabManager` (Core) | 350 | 9, 1 optional | 7 | List ViewModel, undo, send, receive, model converter. Every domain object has several. VL uses its names. |
-| 5 | `GenericValue<T>` (Core) | 190 | 2 or 0 | 1 | Value, undo, send and receive. The drag and the send go through `IValueSync`. |
-| 6 | `Main` (Studio) | 160 | 18 | 2 | A bag of everything for the bindings. It also sets ids and activates lists. It is no `IControl` now. |
-| 7 | `MainMenu` (Studio) | 68, as `MainMenu`, plus `ProjectFile` 148 and `ProjectSession` 130 | 1 | 7 | Done on 2026-11-19: the project file is a ViewModel of its own, the session and the six lists are one service, the dispatcher and `Application.Current` are gone, Quit is a request event. |
-| 8 | `TreeNode` (Studio) | 430 | 7 | 0 | Done in part on 2026-11-19: the counts are in `EntryCounts`, the drag look in `DragLook`, the search look computed by the entry itself, and the entry reports to the tree through `ITreeNodeOwner`. It still knows many Core types by name. |
-| 9 | `ControlFactory` (Core) | 222 | 3 | 0 | Creation by name convention, defaults, activation, and the naming of prefabs with its own cache. |
-| 10 | `Layer` (Core) | 137 | 10 | 0 | Stands for the pattern of all controls: five lists and view state. `ModelMapper` does `ToModel` and `FromModel`. |
+| 1 | `PrefabManager` (Core) | 350 | 9, 1 optional | 7 | List ViewModel, undo, send, receive, model converter. Every domain object has several. VL uses its names. |
+| 2 | `GenericValue<T>` (Core) | 190 | 2 or 0 | 1 | Value, undo, send and receive. The drag and the send go through `IValueSync`. |
+| 3 | `Main` (Studio) | 160 | 18 | 2 | A bag of everything for the bindings. It also sets ids and activates lists. It is no `IControl` now. |
+| 4 | `TreeNode` (Studio) | 430 | 7 | 0 | Done in part on 2026-11-19: the counts are in `EntryCounts`, the drag look in `DragLook`, the search look computed by the entry itself, and the entry reports to the tree through `ITreeNodeOwner`. It still knows many Core types by name. |
+| 5 | `ControlFactory` (Core) | 222 | 3 | 0 | Creation by name convention, defaults, activation, and the naming of prefabs with its own cache. |
+| 6 | `Layer` (Core) | 137 | 10 | 0 | Stands for the pattern of all controls: five lists and view state. `ModelMapper` does `ToModel` and `FromModel`. |
 
 ---
 
@@ -347,20 +343,13 @@ These add to the rules in `.claude/CLAUDE.md`. They do not replace them.
 
 ## 4. Order of the cleanup
 
-The order goes from low risk to high risk. First the classes that only the Studio uses, because no file, no wire and no patch depends on their names. Then the Core services. Then the Core classes with pinned names. The pattern of all controls is last, because it needs the answers to the open questions.
+The order goes from low risk to high risk. The steps for the classes that only the Studio uses, for `GenericValue<T>` and for `SyncPeer` are done, and they are not in the table. A Core service comes first. Then the Core classes with pinned names. The pattern of all controls is last, because it needs the answers to the open questions.
 
 | Step | Class | First action | Why here | Complexity |
 |---|---|---|---|---|
-| 1 | `Main` | Done: the six lists are in `ProjectSession` since 2026-11-19, and `Main` is an `ObservableObject`, not an `IControl`. | Small, Studio only, and it shows the true dependencies of the window. | 2 |
-| 2 | `MainMenu` | Done on 2026-11-19 on the branch `refactor/tree-structure`: `ProjectSession` (Service), `ProjectFile`, `MainMenu`, the attached property `RunCommandAfterClose`. | Studio only. | 3 |
-| 3 | `ProjectTree` | Done on 2026-11-19 on the branch `refactor/tree-structure`. | The bound state stayed on the hub in partial files, the logic went into parts. | 4 |
-| 4 | `TreeNode` | Done on 2026-11-19: `DragLook`, `EntryCounts`, `ITreeNodeOwner`, and the entry computes its own search look. | The entry keeps its identity and its list mirroring. | 3 |
-| 5 | `TreeViewProject` | Done on 2026-11-19, with one deviation: `TreeViewHooks` stays, one set per view, because two views can show one tree and the tree must know which view answers. The next step is a per-view state object that `TreeViewSet` reads. Done with `TreeViewState`. The old view was removed on 2026-11-24. | After steps 3 and 4. | 4 |
-| 6 | `ControlFactory` | Move the naming of prefabs into its own service. | Core, and no name on the wire or in a patch changes. | 2 |
-| 7 | `GenericValue<T>` | Done on 2026-11-25: the drag belongs to the value through `IDraggable`, `ValueInteraction` is gone, the empty constructor is gone. | Every value depends on it, so do it before the lists. | 4 |
-| 8 | `SyncPeer` | Done on 2026-12-11: `SyncState` holds the state for the panel. | Well tested and isolated. The Redis tests need a server. | 4 |
-| 9 | `PrefabManager` | Separate the commands for XAML from the list logic. | VL pins its names. Needs step 7. | 5 |
-| 10 | `Layer` and all controls | Depends on the open questions 1 and 2. | The largest change. It touches every saved file and both peers. | 5 |
+| 1 | `ControlFactory` | Move the naming of prefabs into its own service. | Core, and no name on the wire or in a patch changes. | 2 |
+| 2 | `PrefabManager` | Separate the commands for XAML from the list logic. | VL pins its names. | 5 |
+| 3 | `Layer` and all controls | Depends on the open questions 1 and 2. | The largest change. It touches every saved file and both peers. | 5 |
 
 ## 5. Parked: the split of the domain objects
 
@@ -393,7 +382,5 @@ Only the owner can decide these. Question 1 is parked: see section 5.
 2. **Is view state part of the show?** `IsExpanded` of a modifier is saved and sent. The tab of a layer is not. Which view state belongs in the file, and does any of it belong on the wire?
 3. **Is the selection of a list show state or editor state?** It is in the file, on the wire and in undo, and the patches read it. Does the engine need it, and must a selection be an undo step?
 4. **Can pinned names change?** `PrefabManager`, `ManagerData` and `TextureModifierManager` are misleading, and the patches, the saved files and the wire use them. Is a rename worth a change of the patches and an entry in `LegacyTypeNames`?
-5. **The global messenger.** Done on 2026-11-25: `ProjectSyncTarget` delivers to the one control that `ControlRegistry` finds by id. No static messenger remains in Core.
-6. **The six lists of `ProjectSession`.** They are not in `ProjectModel`, and a snapshot empties them. Is that intended?
-7. **Will an engine write again?** `docs/sync.md` describes how. The answer changes how strict "one writer" can be in the design.
-8. **The old name in the patch.** Answered on 2026-12-11: `CMiX.Core.Presentation.ViewModels.Beat.MasterBeat` in `CMiX_ENGINE.vl` is a dead text.
+5. **The six lists of `ProjectSession`.** They are not in `ProjectModel`, and a snapshot empties them. Is that intended?
+6. **Will an engine write again?** `docs/sync.md` describes how. The answer changes how strict "one writer" can be in the design.
