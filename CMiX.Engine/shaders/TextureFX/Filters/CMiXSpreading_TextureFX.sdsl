@@ -2,7 +2,7 @@
 [Summary("Folds copies of the input onto each other with a blend mode: the copies lie on a line, on a circle or at random places around each pixel")]
 [Tags("spread, copies, echo, circle, linear, random, blur")]
 [WantsMips("Texture0")]
-shader CMiXSpreading_TextureFX : CMiXFilterBase, CMiXNoiseHash
+shader CMiXSpreading_TextureFX : CMiXFilterBase, CMiXNoiseHash, CMiXPremultipliedInput
 {
     // The reach of the copies in composition heights. With Width 0 and Mip 0, the node gives the exact input.
     [Default(0.0f)]
@@ -75,7 +75,7 @@ shader CMiXSpreading_TextureFX : CMiXFilterBase, CMiXNoiseHash
             float2 scatter = sqrt(TapHash(i, 1)) * AngleToDirection(TapHash(i, 0));
 
             float2 offset = width * lerp(even, scatter, jitter);
-            float4 tap = Texture0.SampleLevel(TileSampler, CompositionToTileUV(cuv + HeightsToUV(offset)), mip);
+            float4 tap = StraightInput(Texture0.SampleLevel(TileSampler, CompositionToTileUV(cuv + HeightsToUV(offset)), mip));
 
             // The fold starts at the first copy, so the first copy enters as it is in every mode.
             if (i == 0)
