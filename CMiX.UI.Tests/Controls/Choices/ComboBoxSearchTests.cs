@@ -2,12 +2,14 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Presenters;
 using Avalonia.Controls.Primitives;
+using Avalonia.Controls.Templates;
 using Avalonia.Headless.XUnit;
 using Avalonia.Input;
 using Avalonia.Layout;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using CMiX.UI.Controls.Choices;
+using CMiX.UI.Controls.Parts;
 using CMiX.UI.Popups.Placement;
 using CMiX.UI.Search;
 using CMiX.UI.Tests.Support;
@@ -66,6 +68,68 @@ public class ComboBoxSearchTests
         Dispatcher.UIThread.RunJobs();
 
         Assert.Equal(new[] { "Multiply", "Soft Light" }, VisibleEntries(combo));
+    }
+
+    private static ComboBox ShowClosed(Func<string, Control> entryOf)
+    {
+        var combo = new ComboBox
+        {
+            ItemsSource = new[] { "Add", "PNormA", "Screen" },
+            ItemTemplate = new FuncDataTemplate<string>((item, _) => entryOf(item)),
+            Width = 200,
+        };
+        ComboBoxSearch.SetIsSearchable(combo, true);
+        TestWindow.Show(combo, 400, 400);
+        return combo;
+    }
+
+    private static string ShownText(string item)
+    {
+        if (item == "PNormA")
+            return "P-Norm A";
+
+        return item;
+    }
+
+    // The test types at once after the open, with no pass of the layout between them.
+    [AvaloniaTheory]
+    [InlineData("pnorm")]
+    [InlineData("p-norm")]
+    public void Type_AtOnceAfterTheOpen_FindsAnEntryByItsToStringAndByItsShownText(string text)
+    {
+        var combo = ShowClosed(item => new TextBlock { Text = ShownText(item) });
+        combo.IsDropDownOpen = true;
+
+        BoxOf(combo).Text = text;
+
+        Assert.Equal(new[] { "PNormA" }, VisibleEntries(combo));
+    }
+
+    [AvaloniaTheory]
+    [InlineData("pnorm")]
+    [InlineData("p-norm")]
+    public void Type_InAListOfIconsAndNames_FindsAnEntryByItsToStringAndByItsShownText(string text)
+    {
+        var combo = ShowClosed(item => new ContentIconName { IconKey = "Close", Text = ShownText(item) });
+        combo.IsDropDownOpen = true;
+
+        BoxOf(combo).Text = text;
+
+        Assert.Equal(new[] { "PNormA" }, VisibleEntries(combo));
+    }
+
+    [AvaloniaFact]
+    public void Type_AfterASearchThatHidTheEntry_FindsItByItsShownText()
+    {
+        var combo = ShowClosed(item => new ContentIconName { IconKey = "Close", Text = ShownText(item) });
+        combo.IsDropDownOpen = true;
+        BoxOf(combo).Text = "screen";
+        Dispatcher.UIThread.RunJobs();
+
+        BoxOf(combo).Text = "p-norm";
+        Dispatcher.UIThread.RunJobs();
+
+        Assert.Equal(new[] { "PNormA" }, VisibleEntries(combo));
     }
 
     // The card of the open list, on the screen.

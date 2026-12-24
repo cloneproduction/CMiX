@@ -9,6 +9,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Threading;
+using Avalonia.VisualTree;
 using CMiX.UI.Controls.Pickers;
 using CMiX.UI.Search;
 
@@ -48,9 +49,36 @@ public static class ComboBoxSearch
         });
     }
 
-    // The entries that the filter keeps for a text: the text of an item is its ToString, as the drop-down shows it.
+    // True when the ToString of the item holds the text.
     public static bool Matches(object? item, string? text) =>
         SearchRules.Matches(text, item?.ToString());
+
+    // True when the ToString of the item or the text that its entry shows holds the text.
+    private static bool EntryMatches(Control entry, object? item, string? text)
+    {
+        if (Matches(item, text))
+            return true;
+
+        return SearchRules.Matches(text, ShownTextOf(entry));
+    }
+
+    // The first text in the entry. An entry that was never measured gets its style and its content here.
+    private static string? ShownTextOf(Control part)
+    {
+        part.ApplyStyling();
+        part.ApplyTemplate();
+
+        if (part is TextBlock textBlock)
+            return textBlock.Text;
+
+        foreach (var child in part.GetVisualChildren().OfType<Control>())
+        {
+            if (ShownTextOf(child) is { } shown)
+                return shown;
+        }
+
+        return null;
+    }
 
     private sealed class Search : IPickerEntries
     {
@@ -126,7 +154,7 @@ public static class ComboBoxSearch
                 if (comboBox.ContainerFromIndex(index) is not Control entry)
                     continue;
 
-                entry.IsVisible = Matches(comboBox.Items[index], text);
+                entry.IsVisible = EntryMatches(entry, comboBox.Items[index], text);
                 entry.Classes.Set("searching", !string.IsNullOrEmpty(text));
             }
 
