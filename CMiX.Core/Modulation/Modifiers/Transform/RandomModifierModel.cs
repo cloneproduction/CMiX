@@ -1,17 +1,12 @@
 // SPDX-FileCopyrightText: 2017-2026 CloneProduction Shanghai Company Limited and CMiX contributors
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
-using CMiX.Core.Prefabs;
-using CMiX.Core.Prefabs.Managers;
-
 namespace CMiX.Core.Modulation.Modifiers;
 
-public record RandomModifierModel : ItemModel
+public record RandomModifierModel : ModulatableModifierModel
 {
-    public bool IsExpanded { get; set; } = true;
     public ModulatableValueModel<float> Seed { get; set; } = ModulatableValueModel<float>.Of(0f);
     public ModulatableValueModel<float> Center { get; set; } = ModulatableValueModel<float>.Of(0f);
     public ModulatableValueModel<float> Width { get; set; } = ModulatableValueModel<float>.Of(1.0f);
-    public PrefabManagerModel ModulatorManager { get; set; } = new();
     public ModifierModeSelectorModel ModifierModeSelector { get; set; } = new(ModifierMode.PerInstance, 1);
 }

@@ -1,15 +1,10 @@
 // SPDX-FileCopyrightText: 2017-2026 CloneProduction Shanghai Company Limited and CMiX contributors
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
-using CMiX.Core.Prefabs;
-using CMiX.Core.Prefabs.Managers;
-
 namespace CMiX.Core.Modulation.Modifiers;
 
-public record ZoomModifierModel : ItemModel
+public record ZoomModifierModel : ModulatableModifierModel
 {
-    public bool IsExpanded { get; set; } = true;
     public ModulatableValueModel<float> Distance { get; set; } = ModulatableValueModel<float>.Of(0f);
     public ModulatableValueModel<float> FOV { get; set; } = ModulatableValueModel<float>.Of(0f);
-    public PrefabManagerModel ModulatorManager { get; set; } = new();
 }

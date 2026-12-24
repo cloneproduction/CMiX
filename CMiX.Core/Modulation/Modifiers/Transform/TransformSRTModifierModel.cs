@@ -2,15 +2,12 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 using CMiX.Core.Modulation;
-using CMiX.Core.Prefabs;
-using CMiX.Core.Prefabs.Managers;
 using CMiX.Foundation.BaseControls;
 
 namespace CMiX.Core.Modulation.Modifiers;
 
-public record TransformSRTModifierModel : ItemModel
+public record TransformSRTModifierModel : ModulatableModifierModel
 {
-    public bool IsExpanded { get; set; } = true;
     public ModulatableValueModel<float> TranslateX { get; set; } = ModulatableValueModel<float>.Of(0f);
     public ModulatableValueModel<float> TranslateY { get; set; } = ModulatableValueModel<float>.Of(0f);
     public ModulatableValueModel<float> TranslateZ { get; set; } = ModulatableValueModel<float>.Of(0f);
@@ -21,7 +18,6 @@ public record TransformSRTModifierModel : ItemModel
     public ModulatableValueModel<float> RotationX { get; set; } = ModulatableValueModel<float>.Of(0f);
     public ModulatableValueModel<float> RotationY { get; set; } = ModulatableValueModel<float>.Of(0f);
     public ModulatableValueModel<float> RotationZ { get; set; } = ModulatableValueModel<float>.Of(0f);
-    public PrefabManagerModel ModulatorManager { get; set; } = new();
     public ModifierModeSelectorModel ModifierModeSelector { get; set; } = new(ModifierMode.PerInstance, 1);
     public DirectionXYZModel DirectionXYZ { get; set; } = new(false, false, false);
 }
