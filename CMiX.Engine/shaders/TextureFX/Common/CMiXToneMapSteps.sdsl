@@ -1,4 +1,4 @@
-// The steps that the tone mapping filters share. The pins stay in each filter.
+// The steps that the tone mapping filters share. The pins are in CMiXToneMapFilterBase.
 shader CMiXToneMapSteps
 {
     // The scale of the linear color: the exposure in stops, times Key Value / Average Luminance.

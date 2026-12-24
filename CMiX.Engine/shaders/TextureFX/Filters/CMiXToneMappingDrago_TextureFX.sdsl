@@ -1,20 +1,8 @@
 ﻿[Category("Filter.ColorManipulation")]
 [Summary("Maps a high range of light into the display range with the logarithmic curve of Drago on the luminance")]
 [Tags("tonemap hdr drago logarithmic exposure")]
-shader CMiXToneMappingDrago_TextureFX : CMiXFilterBase, CMiXColorSpaceMath, CMiXToneMapSteps
+shader CMiXToneMappingDrago_TextureFX : CMiXToneMapFilterBase, CMiXColorSpaceMath
 {
-    // In stops, on linear values.
-    [Default(0.0f)]
-    compose ComputeFloat Exposure;
-
-    // The luminance that the average of the picture maps to. The exposure is multiplied by Key Value / Average Luminance.
-    [Default(1.0f)]
-    compose ComputeFloat KeyValue;
-
-    // The average luminance of the whole composition, a global statistic that the patch supplies.
-    [Default(1.0f)]
-    compose ComputeFloat AverageLuminance;
-
     // The luminance that maps to white.
     [Default(1.0f)]
     compose ComputeFloat WhiteLevel;
@@ -27,14 +15,6 @@ shader CMiXToneMappingDrago_TextureFX : CMiXFilterBase, CMiXColorSpaceMath, CMiX
     [Default(1.0f)]
     compose ComputeFloat Saturation;
 
-    // Clamps each channel of the result to 0 to Max Value.
-    [Default(1.25f)]
-    compose ComputeFloat MaxValue;
-
-    // 0 gives the exact input. The preset sets Amount 1.
-    [Default(0.0f)]
-    compose ComputeFloat Amount;
-
     // The curve runs on the luminance of the linear color. The result is a display value, kept linear.
     // log10(1 + l) / log10(1 + white) / log10(2 + 8 * (l / white) ^ (log10(bias) / log10(0.5))).
     float MapLuminance(float l)
@@ -46,13 +26,9 @@ shader CMiXToneMappingDrago_TextureFX : CMiXFilterBase, CMiXColorSpaceMath, CMiX
         return log10(1 + l) / log10(1 + white) / shape;
     }
 
-    float4 Core(float2 cuv, float4 src)
+    float3 MapColor(float3 c)
     {
-        float exposure = ExposureScale(Exposure.Compute(), KeyValue.Compute(), AverageLuminance.Compute());
-        float3 c = max(src.rgb, 0) * exposure;
-
         float l = max(Luma(c), 1e-4);
-        float3 mapped = ScaleByLuminance(c, l, MapLuminance(l), Saturation.Compute());
-        return FinishToneMap(src, mapped, MaxValue.Compute(), Amount.Compute());
+        return ScaleByLuminance(c, l, MapLuminance(l), Saturation.Compute());
     }
 };

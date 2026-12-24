@@ -1,0 +1,33 @@
+// The base of a tone mapping filter. The base scales the color by the exposure, then clamps the mapped color and lerps by Amount.
+shader CMiXToneMapFilterBase : CMiXFilterBase, CMiXToneMapSteps
+{
+    // In stops, on linear values.
+    [Default(0.0f)]
+    compose ComputeFloat Exposure;
+
+    // The luminance that the average of the picture maps to. The exposure is multiplied by Key Value / Average Luminance.
+    [Default(1.0f)]
+    compose ComputeFloat KeyValue;
+
+    // The average luminance of the whole composition, a global statistic that the patch supplies.
+    [Default(1.0f)]
+    compose ComputeFloat AverageLuminance;
+
+    // Clamps each channel of the result to 0 to Max Value.
+    [Default(1.25f)]
+    compose ComputeFloat MaxValue;
+
+    // 0 gives the exact input. The presets set Amount 1.
+    [Default(0.0f)]
+    compose ComputeFloat Amount;
+
+    // The mapped color of c, the linear color after the exposure.
+    abstract float3 MapColor(float3 c);
+
+    float4 Core(float2 cuv, float4 src)
+    {
+        float exposure = ExposureScale(Exposure.Compute(), KeyValue.Compute(), AverageLuminance.Compute());
+        float3 c = max(src.rgb, 0) * exposure;
+        return FinishToneMap(src, MapColor(c), MaxValue.Compute(), Amount.Compute());
+    }
+};

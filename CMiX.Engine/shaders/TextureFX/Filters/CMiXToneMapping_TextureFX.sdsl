@@ -1,25 +1,13 @@
 ﻿[Category("Filter.ColorManipulation")]
 [Summary("Maps a high range of light into the display range with a curve on the luminance: Reinhard, Reinhard Modified, Exponential or Logarithmic")]
 [Tags("tonemap hdr reinhard exposure")]
-shader CMiXToneMapping_TextureFX : CMiXFilterBase, CMiXColorSpaceMath, CMiXToneMapSteps
+shader CMiXToneMapping_TextureFX : CMiXToneMapFilterBase, CMiXColorSpaceMath
 {
     // The curve runs on the luminance of the linear color. The color keeps its hue: it is scaled by the ratio of the two luminances.
     // The result is a display value, kept linear, so the next filter and the sRGB write stay correct.
     // Amount 0 gives the exact input. The presets set Amount 1.
     [EnumType("CMiX.Shaders.ToneMappingCurve, CMiX.Core")]
     int Curve;
-
-    // In stops, on linear values.
-    [Default(0.0f)]
-    compose ComputeFloat Exposure;
-
-    // The luminance that the average of the picture maps to. The exposure is multiplied by Key Value / Average Luminance.
-    [Default(1.0f)]
-    compose ComputeFloat KeyValue;
-
-    // The average luminance of the whole composition, a global statistic that the patch supplies.
-    [Default(1.0f)]
-    compose ComputeFloat AverageLuminance;
 
     // The luminance that maps to white. Reinhard Modified, Exponential and Logarithmic use it.
     [Default(1.0f)]
@@ -28,13 +16,6 @@ shader CMiXToneMapping_TextureFX : CMiXFilterBase, CMiXColorSpaceMath, CMiXToneM
     // The power of the color ratio. 1 keeps the saturation, 0 gives grey.
     [Default(1.0f)]
     compose ComputeFloat Saturation;
-
-    // Clamps each channel of the result to 0 to Max Value.
-    [Default(1.25f)]
-    compose ComputeFloat MaxValue;
-
-    [Default(0.0f)]
-    compose ComputeFloat Amount;
 
     float MapLuminance(float l)
     {
@@ -48,13 +29,9 @@ shader CMiXToneMapping_TextureFX : CMiXFilterBase, CMiXColorSpaceMath, CMiXToneM
         }
     }
 
-    float4 Core(float2 cuv, float4 src)
+    float3 MapColor(float3 c)
     {
-        float exposure = ExposureScale(Exposure.Compute(), KeyValue.Compute(), AverageLuminance.Compute());
-        float3 c = max(src.rgb, 0) * exposure;
-
         float l = max(Luma(c), 1e-4);
-        float3 mapped = ScaleByLuminance(c, l, MapLuminance(l), Saturation.Compute());
-        return FinishToneMap(src, mapped, MaxValue.Compute(), Amount.Compute());
+        return ScaleByLuminance(c, l, MapLuminance(l), Saturation.Compute());
     }
 };

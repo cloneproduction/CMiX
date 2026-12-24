@@ -1,32 +1,13 @@
 ﻿[Category("Filter.ColorManipulation")]
 [Summary("Maps a high range of light into the display range with a curve on each channel: Linear or Filmic ALU")]
 [Tags("tonemap hdr filmic exposure")]
-shader CMiXToneMappingChannel_TextureFX : CMiXFilterBase, CMiXToneMapSteps
+shader CMiXToneMappingChannel_TextureFX : CMiXToneMapFilterBase
 {
     // The curve runs on each channel of the linear color, so a bright color goes to white.
     // The result is a display value, kept linear, so the next filter and the sRGB write stay correct.
     // Amount 0 gives the exact input. The presets set Amount 1.
     [EnumType("CMiX.Shaders.ToneMappingChannelCurve, CMiX.Core")]
     int Curve;
-
-    // In stops, on linear values.
-    [Default(0.0f)]
-    compose ComputeFloat Exposure;
-
-    // The luminance that the average of the picture maps to. The exposure is multiplied by Key Value / Average Luminance.
-    [Default(1.0f)]
-    compose ComputeFloat KeyValue;
-
-    // The average luminance of the whole composition, a global statistic that the patch supplies.
-    [Default(1.0f)]
-    compose ComputeFloat AverageLuminance;
-
-    // Clamps each channel of the result to 0 to Max Value.
-    [Default(1.25f)]
-    compose ComputeFloat MaxValue;
-
-    [Default(0.0f)]
-    compose ComputeFloat Amount;
 
     // The filmic curve of John Hable. The curve gives encoded values, so the power 2.2 decodes them.
     float3 FilmicAlu(float3 c)
@@ -45,10 +26,8 @@ shader CMiXToneMappingChannel_TextureFX : CMiXFilterBase, CMiXToneMapSteps
         }
     }
 
-    float4 Core(float2 cuv, float4 src)
+    float3 MapColor(float3 c)
     {
-        float exposure = ExposureScale(Exposure.Compute(), KeyValue.Compute(), AverageLuminance.Compute());
-        float3 c = max(src.rgb, 0) * exposure;
-        return FinishToneMap(src, MapChannels(c), MaxValue.Compute(), Amount.Compute());
+        return MapChannels(c);
     }
 };

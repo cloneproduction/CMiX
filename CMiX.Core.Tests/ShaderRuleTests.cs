@@ -36,7 +36,7 @@ public class ShaderRuleTests
     private static readonly Regex BlendCase = new(@"case\s+(\d+)\s*:\s*col\s*=\s*Blend(\w+)\s*\(", RegexOptions.Compiled);
 
     private static readonly string[] SourceBases = ["CMiXSourceBase", "CMiXLevelSourceBase"];
-    private static readonly string[] UberBases = ["CMiXFilterBase", "CMiXMixerBase", .. SourceBases];
+    private static readonly string[] UberBases = ["CMiXFilterBase", "CMiXToneMapFilterBase", "CMiXMixerBase", .. SourceBases];
     private static readonly string[] OldBases = ["FilterBase", "MixerBase"];
 
     // A file (the end of its path) and why it breaks the rule. The test fails for an entry that no longer breaks it.
