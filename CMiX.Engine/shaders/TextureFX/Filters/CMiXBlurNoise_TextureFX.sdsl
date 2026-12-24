@@ -121,7 +121,8 @@ shader CMiXBlurNoise_TextureFX : CMiXFilterBase, CMiXNoiseHash, CMiXColorSpaceMa
         float2 end = FlowDirection(center.End * Aspect(), time, size);
         c *= 0.65 + 0.35 * dot(end, float2(0.70710678, 0.70710678));
 
-        float edge = pow(saturate(16 * cuv.x * cuv.y * (1 - cuv.x) * (1 - cuv.y)), 0.1);
+        float2 inside = saturate(cuv);
+        float edge = pow(saturate(16 * inside.x * inside.y * (1 - inside.x) * (1 - inside.y)), 0.1);
         float vignette = saturate(Vignette.Compute());
         c *= (1 - vignette) + vignette * edge;
 
