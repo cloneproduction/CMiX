@@ -14,7 +14,7 @@ using CMiX.Studio.Avalonia.Shell.Settings;
 
 namespace CMiX.Studio.Avalonia.Shell.Persistence;
 
-// Writes a copy of the project at each period of the timer, when the project changed since the last copy.
+// Writes a copy of the project at each period of the timer, when the project or the path of the copy changed since the last copy.
 public sealed class AutoSave
 {
     private readonly ProjectSession session;
@@ -28,6 +28,7 @@ public sealed class AutoSave
 
     private ITimer? timer;
     private string? lastWrittenHash;
+    private string? lastWrittenPath;
     private bool isWriting;
     private bool hasFailed;
 
@@ -93,13 +94,15 @@ public sealed class AutoSave
     private async Task WriteWhenChangedAsync(ProjectModel model, string? projectPath, string chosenFolder)
     {
         var hash = ProjectStateHash.Compute(model);
-        if (hash == lastWrittenHash)
+        var folder = AutoSaveFolder.Resolve(chosenFolder, tempFolder);
+        var path = CopyPath(folder, projectPath);
+        if (hash == lastWrittenHash && path == lastWrittenPath)
             return;
 
-        var folder = AutoSaveFolder.Resolve(chosenFolder, tempFolder);
         Directory.CreateDirectory(folder);
-        await write(model, CopyPath(folder, projectPath));
+        await write(model, path);
         lastWrittenHash = hash;
+        lastWrittenPath = path;
         hasFailed = false;
     }
 
@@ -118,7 +121,7 @@ public sealed class AutoSave
             return;
 
         hasFailed = true;
-        log.ErrorOfAction($"Auto Save: {ex.Message}");
+        log.Error($"Auto Save: {ex.Message}");
     }
 
     private void OnStateChanged(object? sender, PropertyChangedEventArgs e)

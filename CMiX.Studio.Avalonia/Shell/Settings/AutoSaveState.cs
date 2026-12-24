@@ -11,6 +11,7 @@ namespace CMiX.Studio.Avalonia.Shell.Settings;
 public sealed partial class AutoSaveState : ObservableObject
 {
     public const int MinMinutes = 1;
+    public const int MaxMinutes = 60;
 
     private readonly StudioSettingsFile? file;
 
@@ -27,7 +28,7 @@ public sealed partial class AutoSaveState : ObservableObject
     [ObservableProperty]
     private bool isEnabled = Defaults.IsEnabled;
 
-    // The time between two copies. A value below MinMinutes becomes MinMinutes.
+    // The time between two copies. It stays from MinMinutes to MaxMinutes.
     [ObservableProperty]
     private int minutes = Defaults.Minutes;
 
@@ -51,9 +52,10 @@ public sealed partial class AutoSaveState : ObservableObject
 
     partial void OnMinutesChanged(int value)
     {
-        if (value < MinMinutes)
+        var allowed = Math.Clamp(value, MinMinutes, MaxMinutes);
+        if (value != allowed)
         {
-            Minutes = MinMinutes;
+            Minutes = allowed;
             return;
         }
 

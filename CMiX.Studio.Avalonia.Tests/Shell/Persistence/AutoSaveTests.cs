@@ -100,6 +100,33 @@ public class AutoSaveTests : IDisposable
     }
 
     [AvaloniaFact]
+    public async Task TickAsync_ANewProjectPath_WritesTheCopyWithTheNewNameOnce()
+    {
+        projectFile.ProjectPath = temp.PathOf("Show.cmix");
+        var autoSave = Create();
+        await autoSave.TickAsync();
+
+        projectFile.ProjectPath = temp.PathOf("Tour.cmix");
+        await autoSave.TickAsync();
+        await autoSave.TickAsync();
+
+        Assert.Equal(["Show_autosave.cmix", "Tour_autosave.cmix"], writtenPaths.Select(Path.GetFileName));
+    }
+
+    [AvaloniaFact]
+    public async Task TickAsync_ANewChosenFolder_WritesTheCopyThereOnce()
+    {
+        var autoSave = Create();
+        await autoSave.TickAsync();
+
+        state.Folder = temp.Folder("Chosen");
+        await autoSave.TickAsync();
+        await autoSave.TickAsync();
+
+        Assert.Equal([ProcessCopy, AutoSaveFolder.CopyOfProcess(state.Folder, ProcessId)], writtenPaths);
+    }
+
+    [AvaloniaFact]
     public async Task TickAsync_WhenAutoSaveIsOff_WritesNothing()
     {
         state.IsEnabled = false;
@@ -149,6 +176,8 @@ public class AutoSaveTests : IDisposable
     {
         // A file is in the place of the temp folder, so the folder of the copies cannot be made.
         var autoSave = Create(temp.File("blocked"));
+        var popups = 0;
+        log.ErrorOfActionAdded += (_, _) => popups++;
 
         await autoSave.TickAsync();
         await autoSave.TickAsync();
@@ -166,6 +195,7 @@ public class AutoSaveTests : IDisposable
         await autoSave.TickAsync();
         Assert.Equal(2, LoggedErrors());
         Assert.Single(writtenPaths);
+        Assert.Equal(0, popups);
     }
 
     [AvaloniaFact]

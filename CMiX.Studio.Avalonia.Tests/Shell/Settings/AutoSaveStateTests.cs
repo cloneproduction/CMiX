@@ -53,6 +53,18 @@ public class AutoSaveStateTests : IDisposable
     }
 
     [Fact]
+    public void Load_TooManyMinutes_GivesSixtyMinutes()
+    {
+        var file = FileWith("{ \"Minutes\": 100000 }");
+        var state = new AutoSaveState(file);
+
+        state.Load();
+
+        Assert.Equal(AutoSaveState.MaxMinutes, state.Minutes);
+        Assert.Equal(AutoSaveState.MaxMinutes, file.Current.AutoSave.Minutes);
+    }
+
+    [Fact]
     public void Properties_Changed_WriteIntoTheCurrentSettings()
     {
         var file = FileWith("{ }");
@@ -81,6 +93,21 @@ public class AutoSaveStateTests : IDisposable
 
         Assert.Equal(1, state.Minutes);
         Assert.Equal(1, file.Current.AutoSave.Minutes);
+    }
+
+    [Theory]
+    [InlineData(61)]
+    [InlineData(int.MaxValue)]
+    public void Minutes_AboveSixty_BecomesSixty(int minutes)
+    {
+        var file = FileWith("{ }");
+        var state = new AutoSaveState(file);
+        state.Load();
+
+        state.Minutes = minutes;
+
+        Assert.Equal(60, state.Minutes);
+        Assert.Equal(60, file.Current.AutoSave.Minutes);
     }
 
     [Fact]
