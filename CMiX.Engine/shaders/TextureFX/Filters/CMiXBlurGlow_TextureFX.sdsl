@@ -26,7 +26,7 @@ shader CMiXBlurGlow_TextureFX : CMiXFilterBase
 
     static const int MaxLevel = 14;
 
-    // A glow is light, so it runs on linear values. The mip chain belongs to the tile.
+    // A glow is light, so it runs on linear values. The mip chain belongs to the tile. The alpha of a level weights its color.
     float4 Core(float2 cuv, float4 src)
     {
         float amount = max(Amount.Compute(), 0);
@@ -44,11 +44,11 @@ shader CMiXBlurGlow_TextureFX : CMiXFilterBase
             if (w <= 0)
                 break;
 
-            sum += Texture0.SampleLevel(TileSampler, uv, level) * w;
+            sum += PremultiplyAlpha(Texture0.SampleLevel(TileSampler, uv, level)) * w;
             weights += w;
         }
 
-        float4 glow = sum / max(weights, 1e-5);
+        float4 glow = UnpremultiplyAlpha(sum / max(weights, 1e-5));
         glow.rgb *= Brightness.Compute();
         glow.a = lerp(src.a, glow.a, saturate(GlowAlpha.Compute()));
         // Above 1, Amount makes the light stronger. The alpha stays in 0 to 1.
