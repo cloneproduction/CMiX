@@ -447,6 +447,7 @@ are in `.claude/CLAUDE.md`, section Folders and names of the Studio.
   One exception: `BlendModeOrder` is next to its enum in `CMiX.Core/Shaders`, because several views use it.
   The Studio shows an enum value with spaces: `ColorBurn` is Color Burn. `EnumToDisplayNameConverter` gives the text, and the style
   `EnumValueStyles` (in `Shell/Themes/Styles`) sets it on every `ComboBoxCaptioned` and `ListBoxCaptioned`. A new list of enum values in one of them needs nothing.
+  A value with a `[Description]` shows that text: `SRgb` is sRGB. The search of a list finds an entry by its code name and by the text that it shows.
   A behavior is next to the views it serves, for example `ModulatorHoverBehavior` in `Views/Modulation`.
 - `Tempo`: the master beat of the Studio: the clock sources, the tempo strip and the beat animation
   (`BeatAnimations`, `AnimatedDouble` and the beat converter).
