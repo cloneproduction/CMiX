@@ -42,7 +42,7 @@ shader CMiXCRT_TextureFX : CMiXFilterBase
         return exp2(-sharpness * d * d);
     }
 
-    // The weighted mean of the taps from -reach to reach on the line row. dx is the distance from the pixel to the center of its emulated pixel.
+    // The premultiplied weighted mean of the taps from -reach to reach on the line row. dx is the distance from the pixel to the center of its emulated pixel.
     float4 Line(float2 pixel, float dx, float row, int reach, float sharpness, float size, float2 middle)
     {
         float4 sum = 0;
@@ -50,7 +50,7 @@ shader CMiXCRT_TextureFX : CMiXFilterBase
         for (int i = -reach; i <= reach; i++)
         {
             float w = Gauss(dx + i, sharpness);
-            sum += Fetch(pixel + float2(i, row), size, middle) * w;
+            sum += PremultiplyAlpha(Fetch(pixel + float2(i, row), size, middle)) * w;
             weights += w;
         }
 
@@ -93,8 +93,8 @@ shader CMiXCRT_TextureFX : CMiXFilterBase
             float total = wa + wb + wc;
 
             // The spread is light. Between two lines the weights sum to less than 1, so the gap is dark. The sum never brightens.
-            color.rgb = (above.rgb * wa + current.rgb * wb + below.rgb * wc) / max(total, 1);
-            color.a = (above.a * wa + current.a * wb + below.a * wc) / total;
+            color = UnpremultiplyAlpha((above * wa + current * wb + below * wc) / total);
+            color.rgb *= min(total, 1);
         }
 
         // The mask is a stripe of two composition texels per channel. Each row moves the stripes by three texels.
