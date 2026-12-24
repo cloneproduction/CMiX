@@ -34,7 +34,7 @@ shader CMiXBlurGlow_TextureFX : CMiXFilterBase
             return src;
 
         float top = clamp(Mip.Compute(), 1, MaxLevel);
-        float shape = Shape.Compute();
+        float shape = clamp(Shape.Compute(), -8, 8);
         float2 uv = CompositionToTileUV(cuv);
         float4 sum = 0;
         float weights = 0;

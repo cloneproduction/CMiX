@@ -55,7 +55,7 @@ shader CMiXSharpen_TextureFX : CMiXFilterBase
 
         int levels = clamp(Levels, 1, MaxLevels);
         float radius = max(Radius.Compute(), 0);
-        float3 detail = Detail(cuv, src.rgb, levels, Shape.Compute(), radius);
+        float3 detail = Detail(cuv, src.rgb, levels, clamp(Shape.Compute(), -8, 8), radius);
 
         float3 c;
         switch (Combine)

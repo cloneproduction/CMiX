@@ -61,7 +61,7 @@ shader CMiXMetallica_TextureFX : CMiXFilterBase, CMiXColorSpaceMath, CMiXTurn
     float2 Slope(float2 cuv)
     {
         float top = clamp(Mip.Compute(), 0, MaxLevels);
-        float shape = Shape.Compute();
+        float shape = clamp(Shape.Compute(), -8, 8);
         float2 sum = 0;
         float lengths = 0;
         float weights = 0;
