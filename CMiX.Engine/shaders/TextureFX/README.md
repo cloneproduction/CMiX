@@ -128,7 +128,7 @@ The curve modes are the last six. Each one works as the mode of the same name in
 
 * `EasyDodge` and `EasyBurn` are a softer dodge and a softer burn, made with a power.
 * `PNormA` adds the two layers with a power of 7/3. The result stops at 1.
-* `SuperLight` burns below mid grey of the top layer and dodges above it, with a power of 2.875. The result can go above 1.
+* `SuperLight` burns below mid grey of the top layer and dodges above it, with a power of 2.875. The result is limited to 0 to 1.
 * `Interpolation` is an average on a cosine curve.
 * `ModuloShift` adds the two layers. A sum of 1 or more starts again at 0, so white over white gives black.
 
