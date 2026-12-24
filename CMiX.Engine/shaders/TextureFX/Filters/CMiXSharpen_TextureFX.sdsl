@@ -2,7 +2,7 @@
 [Summary("Sharpens the input with an unsharp mask over up to 7 mip levels: it adds or multiplies the weighted detail")]
 [Tags("sharpen, unsharp mask, detail, enhance")]
 [WantsMips("Texture0")]
-shader CMiXSharpen_TextureFX : CMiXFilterBase
+shader CMiXSharpen_TextureFX : CMiXFilterBase, CMiXPremultipliedInput
 {
     // The strength of the sharpen. 0 gives the input, with values below 0 clamped to 0.
     [Default(0.0f)]
@@ -37,7 +37,7 @@ shader CMiXSharpen_TextureFX : CMiXFilterBase
                 break;
 
             float weight = exp2(-i * shape);
-            float3 blurred = Texture0.SampleLevel(TileSampler, uv, i + 1 + radius).rgb;
+            float3 blurred = StraightInput(Texture0.SampleLevel(TileSampler, uv, i + 1 + radius)).rgb;
             detail += weight * (center - blurred);
             weightSum += weight;
         }
