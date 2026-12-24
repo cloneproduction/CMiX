@@ -2,7 +2,7 @@
 [Category("Source")]
 [Summary("Generates bubbles between two colors: the sum of octaves of the absolute value of a gradient noise, with dark creases between the bubbles")]
 [Tags("noise, bubbles, turbulence, foam, cells")]
-shader CMiXBubbleNoise_TextureFX : CMiXSourceBase, CMiXNoiseHash, CMiXColorSpaceMath, CMiXLevelColor
+shader CMiXBubbleNoise_TextureFX : CMiXSourceBase, CMiXNoiseHash, CMiXLevelColor
 {
     // The number of cells of the first octave per composition height. The cells are square on any composition.
     static const float Cells = 3.5;

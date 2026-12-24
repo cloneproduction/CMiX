@@ -2,7 +2,7 @@
 [Category("Source")]
 [Summary("Generates a linear, radial, angular or diamond gradient between two colors or along the ramp strip")]
 [Tags("gradient, ramp, halo, radial, angular, diamond")]
-shader CMiXGradient_TextureFX : CMiXSourceBase, CMiXColorSpaceMath, CMiXGradientLookup
+shader CMiXGradient_TextureFX : CMiXSourceBase, CMiXGradientLookup
 {
     // 0 Linear, 1 Radial, 2 Angular, 3 Diamond.
     [EnumType("CMiX.Shaders.GradientKind, CMiX.Core")]

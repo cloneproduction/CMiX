@@ -2,7 +2,7 @@
 [Category("Source")]
 [Summary("Generates a square or hex grid between two colors: lines on the cell borders, a dot in each cell or a flat value per cell")]
 [Tags("grid, square, hex, lines, dots, cells, lattice")]
-shader CMiXGrid_TextureFX : CMiXSourceBase, CMiXLatticeCells, CMiXNoiseHash, CMiXColorSpaceMath, CMiXTurn
+shader CMiXGrid_TextureFX : CMiXSourceBase, CMiXLatticeCells, CMiXNoiseHash, CMiXTurn
 {
     // The distance between two cell centers. One unit is 10 composition texels.
     [Default(6.4f)]

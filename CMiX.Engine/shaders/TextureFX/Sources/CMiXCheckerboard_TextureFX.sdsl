@@ -2,7 +2,7 @@
 [Category("Source")]
 [Summary("Generates a checkerboard of two colors, with four cells that meet at the composition center")]
 [Tags("checkerboard, chessboard, checker, cells")]
-shader CMiXCheckerboard_TextureFX : CMiXSourceBase, CMiXColorSpaceMath
+shader CMiXCheckerboard_TextureFX : CMiXSourceBase
 {
     // The width of a cell. One unit is 10 composition texels.
     [Default(6.4f)]

@@ -2,7 +2,7 @@
 [Category("Source")]
 [Summary("Generates a pillow between two colors: a soft shape that is full in the middle and falls to the edges of the composition")]
 [Tags("pillow, vignette, soft, frame, edges")]
-shader CMiXPillow_TextureFX : CMiXSourceBase, CMiXColorSpaceMath
+shader CMiXPillow_TextureFX : CMiXSourceBase
 {
     // The width and the height of the full middle, as parts of the composition width and height. 0 gives no flat middle.
     [Default(0.0f, 0.0f)]

@@ -2,7 +2,7 @@
 [Category("Source")]
 [Summary("Generates a mesh gradient of four corner colors, turned by a slow noise and bent by waves")]
 [Tags("gradient, mesh, four colors, corners, soft")]
-shader CMiXGradientMesh_TextureFX : CMiXSourceBase, CMiXNoiseHash, CMiXColorSpaceMath, Spectral
+shader CMiXGradientMesh_TextureFX : CMiXSourceBase, CMiXNoiseHash, Spectral
 {
     // The shared time pin. 1 moves the waves by 2 radians and the twist noise by Twist Speed cells.
     [Default(0.0f)]

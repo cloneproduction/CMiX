@@ -2,7 +2,7 @@
 [Category("Source")]
 [Summary("Generates a soft rectangle, polygon or ellipse with a glow between two colors")]
 [Tags("rectangle, glow, shape, polygon, circle, ellipse, rounded")]
-shader CMiXRectangle_TextureFX : CMiXSourceBase, CMiXShapeDistance, CMiXColorSpaceMath
+shader CMiXRectangle_TextureFX : CMiXSourceBase, CMiXShapeDistance
 {
     // The width and the height of the shape, in composition heights.
     [Default(0.5f, 0.5f)]

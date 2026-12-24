@@ -2,7 +2,7 @@
 [Category("Source")]
 [Summary("Generates a plasma between two colors: rings of sine waves, warped three times by more sine waves")]
 [Tags("plasma, sine, waves, rings, psychedelic")]
-shader CMiXPlasma_TextureFX : CMiXSourceBase, CMiXColorSpaceMath, CMiXLevelColor
+shader CMiXPlasma_TextureFX : CMiXSourceBase, CMiXLevelColor
 {
     // The shared time pin: 1 moves the phase of each wave by one radian.
     [Default(0.0f)]

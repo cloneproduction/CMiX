@@ -2,7 +2,7 @@
 [Category("Source")]
 [Summary("Generates a lava noise between two colors: a turbulence of a gradient noise whose gradients Phi distorts")]
 [Tags("lava, turbulence, noise, fbm, fire")]
-shader CMiXLava_TextureFX : CMiXSourceBase, CMiXNoiseHash, CMiXColorSpaceMath, CMiXLevelColor
+shader CMiXLava_TextureFX : CMiXSourceBase, CMiXNoiseHash, CMiXLevelColor
 {
     // The number of cells of the first octave per composition height. The cells are square on any composition.
     static const float Cells = 4.0;

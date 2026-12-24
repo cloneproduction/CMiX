@@ -2,7 +2,7 @@
 [Category("Source")]
 [Summary("Generates a quasicrystal between two colors: the folded sum of plane waves at equal angles around the composition center")]
 [Tags("quasicrystal, waves, interference, symmetry, moire")]
-shader CMiXQuasiCrystal_TextureFX : CMiXSourceBase, CMiXColorSpaceMath, CMiXLevelColor
+shader CMiXQuasiCrystal_TextureFX : CMiXSourceBase, CMiXLevelColor
 {
     // The most waves.
     static const int MaxWaves = 16;

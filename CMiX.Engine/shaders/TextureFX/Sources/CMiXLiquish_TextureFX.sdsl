@@ -2,7 +2,7 @@
 [Category("Source")]
 [Summary("Generates a liquid pattern of three colors: a fractal noise warped by two more fractal noises")]
 [Tags("noise, liquid, warp, fbm, marble")]
-shader CMiXLiquish_TextureFX : CMiXSourceBase, CMiXNoiseHash, CMiXColorSpaceMath
+shader CMiXLiquish_TextureFX : CMiXSourceBase, CMiXNoiseHash
 {
     // The number of cells of the first octave per composition height. The cells are square on any composition.
     static const float Cells = 5.0;

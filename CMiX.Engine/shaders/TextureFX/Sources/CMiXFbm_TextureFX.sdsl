@@ -2,7 +2,7 @@
 [Category("Source")]
 [Summary("Generates a fractal sum of octaves of a value or gradient noise between two colors, plain or ridged")]
 [Tags("noise, fbm, fractal, octaves, ridged, clouds")]
-shader CMiXFbm_TextureFX : CMiXSourceBase, CMiXNoiseHash, CMiXColorSpaceMath, CMiXLevelColor
+shader CMiXFbm_TextureFX : CMiXSourceBase, CMiXNoiseHash, CMiXLevelColor
 {
     // The number of cells of the first octave per composition height. The cells are square on any composition.
     static const float Cells = 8.0;

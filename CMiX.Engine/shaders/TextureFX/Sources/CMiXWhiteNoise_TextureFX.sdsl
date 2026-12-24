@@ -2,7 +2,7 @@
 [Category("Source")]
 [Summary("Generates a white noise between two colors: one random value per grain, which fades to a new value over each unit of Time")]
 [Tags("noise, white noise, grain, static, random")]
-shader CMiXWhiteNoise_TextureFX : CMiXSourceBase, CMiXNoiseHash, CMiXColorSpaceMath, CMiXLevelColor
+shader CMiXWhiteNoise_TextureFX : CMiXSourceBase, CMiXNoiseHash, CMiXLevelColor
 {
     // The width and the height of a grain, in composition texels. 1 gives one value per composition texel.
     [Default(1.0f)]

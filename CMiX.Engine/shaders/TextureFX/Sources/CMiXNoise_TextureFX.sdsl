@@ -2,7 +2,7 @@
 [Category("Source")]
 [Summary("Generates a value, gradient or white noise between two colors")]
 [Tags("noise, value noise, perlin, gradient noise, white noise, grain")]
-shader CMiXNoise_TextureFX : CMiXSourceBase, CMiXNoiseHash, CMiXColorSpaceMath, CMiXLevelColor
+shader CMiXNoise_TextureFX : CMiXSourceBase, CMiXNoiseHash, CMiXLevelColor
 {
     // The number of cells per composition height. The cells are square on any composition.
     static const float Cells = 4.0;
