@@ -172,12 +172,15 @@ It also holds three functions for the rows and the borders of the cells:
   * A shape with a soft edge: the tap with the highest alpha wins, so Dilate grows more and Erode shrinks more than with the pin off.
   * A layer with a part alpha everywhere: another tap can win for under 1 % of the dark color pairs, because the encoded read is not linear near black.
 * Reduce By Channel takes the min and the max of the stored values, then divides the color by the alpha.
-* A clear texel that held a color loses it. In the filter this shows only with Compute Alpha off and a blend mode such as Multiply.
+* A clear texel that held a color loses it. This shows in three places: with Compute Alpha off and a blend mode such as Multiply, in the variance of Kuwahara, and in a kernel of Convolution with a sum of 0.
 * `CMiXPremultiply` writes 16 bit float, also for an 8 bit input. vvvv makes the mip levels in the format of the input of the filter, so they are 16 bit float too. The filters with the pin have no format of their own: they then write the format of their input, 16 bit float. The Output Format pin of a node replaces its format.
 * Keep that format. With 8 bit premultiplied mip levels a low alpha has few color steps, and Blur Glow at a Shape above 1 with many levels is wrong: a dot of 2 by 2 pixels with the value 0.5, on an sRGB input of 64 pixels with Mip 6, gave up to 1.26 at Shape 2 and up to 32 at Shape 4. With 16 bit float it gives 0.50.
-* A read of the input inside a filter with the pin goes through `StraightInput` when the filter uses one color, and through `PremultipliedInput` when it sums taps. Kuwahara and Kuwahara Square keep the stored values for the variance, so the edge of a cutout counts as an edge.
-* Kuwahara on a layer with a part alpha differs from the pin off by up to 0.03 at alpha 0.5, because the variance reads the stored values.
+* A read of the input inside a filter with the pin goes through `StraightInput` when the filter uses one color. A filter that sums taps weights each tap by its alpha: Kuwahara does it through `PremultipliedInput`, Convolution with its own weight. Kuwahara and Kuwahara Square keep the stored values for the variance, so the edge of a cutout counts as an edge.
+* Kuwahara on a full picture and on a shape with a full alpha is correct. On a layer with a part alpha it differs from the pin off, because the variance reads the stored values: by up to 0.03 at alpha 0.5 near the default values, and by about 0.4 at single values with the presets Papari and Polynomial Weighting, where the picture is softer.
 * Remove Grain gives the same picture as with the pin off at alpha 0.5. At alpha 0.3 it differs by up to 0.3 at a few single pixels, because its edge test turns a rounding error near 0 into a visible change.
+* Remove Grain and Kuwahara Square differ from the pin off at a few single pixels of a full picture. The cause is the 16 bit float mip levels, not the pin.
+* A kernel of Convolution with a sum of 0 (Edge, Emboss, High Pass, or such a Custom kernel) keeps the line around a shape. With the pin on, it also draws a line in the soft edge of a flat shape: Edge gives up to 2.7 on an edge of 4 texels, and 0 with the pin off. At a Mip above 0 it writes a color at alpha 0. The alpha hides it, but a later read with a linear sampler can show it.
+* A shape of one pixel, read at Mip 8 or more, is too dark: its alpha is below the floor of `UnpremultiplyAlpha`. With the pin off it is black.
 * Do not put `CMiXPremultiply` before a filter with no pin. These filters ask for mip levels and have no pin:
   * Drop Shadow reads only the alpha of the mip levels.
   * Height Shadows reads the mip levels of Input 2, not of the input.
