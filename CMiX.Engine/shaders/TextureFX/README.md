@@ -1240,9 +1240,9 @@ defaults.
 ### CartesianToPolar
 
 CartesianToPolar wraps the input around Center, in composition heights: 0 is the composition center and y points up, as
-the Transform. The angle reads x of the input: x from 0 to 1 is one turn counterclockwise from straight up, Repeats
-times per turn. The distance d, 0 at Center and 1 at Radius, reads y: `d ^ (1 / Squeeze) * Zoom`, then
-`lerp(d, d * d / sqrt(2), Lens)`. Twirl adds `(1 - smoothstep(-1, 1, d)) * Twirl` to x. Phase moves the read. x repeats
+the Transform. The angle reads x of the input: x is -0.25 straight right and grows by Repeats in one turn
+counterclockwise. At Repeats 1, x is 0 straight up. The distance d, 0 at Center and 1 at Radius, reads y:
+`d ^ (1 / Squeeze) * Zoom`, then `lerp(d, d * d / sqrt(2), Lens)`. Twirl adds `(1 - smoothstep(-1, 1, d)) * Twirl` to x. Phase moves the read. x repeats
 in the position math; past Radius the Tile Sampler pin decides: Linear Clamp stretches the bottom row, Wrap or Mirror
 repeats the input outward on one machine. Amount moves the read
 from the pixel to the polar position. At the default, Amount 0, the node gives the exact input. A row names only the pins

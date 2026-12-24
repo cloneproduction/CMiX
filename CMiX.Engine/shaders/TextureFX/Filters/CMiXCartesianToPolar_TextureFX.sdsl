@@ -31,7 +31,7 @@ shader CMiXCartesianToPolar_TextureFX : CMiXFilterBase
     [Default(0.0f)]
     compose ComputeFloat Lens;
 
-    // Turns the inner part of the circle, in cycles at Center, less outward.
+    // Moves x around the circle, in input widths: half of Twirl at Center, 0 where the distance after Lens is 1 or more.
     [Default(0.0f)]
     compose ComputeFloat Twirl;
 
@@ -51,16 +51,16 @@ shader CMiXCartesianToPolar_TextureFX : CMiXFilterBase
         if (dot(d, d) > 1e-12)
             angle = atan2(d.y, d.x) / TwoPi;
 
-        // x from 0 to 1 is one turn counterclockwise from straight up.
+        // x is -0.25 straight right and grows by Repeats in one turn counterclockwise. At Repeats 1, x is 0 straight up.
         float around = angle * Repeats.Compute() - 0.25;
         float distance = length(d) / max(Radius.Compute(), 1e-5);
         distance = pow(distance, 1 / max(Squeeze.Compute(), 1e-3)) * Zoom.Compute();
         distance = lerp(distance, distance * distance / sqrt(2.0), Lens.Compute());
         around += (1 - smoothstep(-1, 1, distance)) * Twirl.Compute();
 
-        // The input repeats around the circle in the position math, so the seam is closed with every sampler. Past
-        // Radius the Tile Sampler pin decides: Linear Clamp stretches the bottom row, Wrap or Mirror repeats the input
-        // outward, on one machine.
+        // frac repeats the input along x with every sampler. The cut straight left is closed when Amount * Repeats is a
+        // whole number. Where y is above 1, the Tile Sampler pin decides, but not in Sample Mode Point: Linear Clamp
+        // stretches the bottom row, Wrap or Mirror repeats the input outward, on one machine.
         float2 position = lerp(cuv, float2(around, distance) + Phase.Compute(), amount);
         position.x = frac(position.x);
 
