@@ -75,7 +75,7 @@ shader CMiXElectricity_TextureFX : CMiXSourceBase, CMiXNoiseHash
         float glow = saturate(1 - pow(0.5 * (3 * distance0 + distance1), max(GlowFalloff.Compute() / 10, 1e-5)));
 
         float heightScale = AmbientGlowHeightScale.Compute();
-        float ambient = AmbientGlow.Compute() * (1 - uv.x * uv.x) * (1 - heightScale * heightScale * uv.y * uv.y);
+        float ambient = AmbientGlow.Compute() * (1 - uv.x * uv.x) * max(1 - heightScale * heightScale * uv.y * uv.y, 0);
         float s = GlowStrength.Compute() * glow * glow * 20 + ambient * ambient;
         float light = s * s;
 
