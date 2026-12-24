@@ -267,6 +267,9 @@ in the autocomplete. The Color, Popup and Drag families work the same way.
   A plain `ComboBox` loses a selection that comes before its items, and it sends an
   empty selection to the bound value while its items are replaced.
   `ComboBoxCaptionedSelectionTests` keeps this protection.
+  Two options mark entries of its list. `DisabledItems` greys out entries that the user cannot pick. `GroupStarts` holds the first entry
+  of each group: the list shows a line above it. No line shows above the first entry of the list, or while the search field holds a text.
+  The line is a `Separator`, as in a menu and under the title of a popup. It is not an entry: the keys and the pointer do not stop on it.
 - `UserControlCaptioned` is the base of the other controls that have a `Caption`.
 - The word `Value` ends the names of the editors of one value: `DragValue`,
   `RangeValue`. No standard control is called
