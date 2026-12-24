@@ -3,10 +3,9 @@
 
 namespace CMiX.Core.Modulation.Modifiers;
 
-public record RotationModifierModel : ModulatableModifierModel
+public record RotationModifierModel : ModeModifierModel
 {
     public ModulatableValueModel<float> X { get; set; } = ModulatableValueModel<float>.Of(0f);
     public ModulatableValueModel<float> Y { get; set; } = ModulatableValueModel<float>.Of(0f);
     public ModulatableValueModel<float> Z { get; set; } = ModulatableValueModel<float>.Of(0f);
-    public ModifierModeSelectorModel ModifierModeSelector { get; set; } = new(ModifierMode.PerInstance, 1);
 }

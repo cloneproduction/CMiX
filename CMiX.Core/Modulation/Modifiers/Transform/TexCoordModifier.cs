@@ -7,12 +7,10 @@ using CMiX.Foundation.Factories;
 namespace CMiX.Core.Modulation.Modifiers;
 
 [ModifierPanel(typeof(Entity))]
-public class TexCoordModifier : ModulatableModifier, IModeModifier
+public class TexCoordModifier : ModeModifier
 {
     public TexCoordModifier(PartFactory parts) : base(parts)
     {
-        ModifierModeSelector = parts.Make<ModifierModeSelector>();
-        Modulators.Add(ModifierModeSelector.Bindables);
         Transform = new TexCoordTransform(parts);
         Bindables = Transform.Bindables;
     }
@@ -22,6 +20,4 @@ public class TexCoordModifier : ModulatableModifier, IModeModifier
     public ModulatableVector2 Scale => Transform.Scale;
     public ModulatableValue<float> Rotation => Transform.Rotation;
     public ModulatableValue<float> Uniform => Transform.Uniform;
-
-    public ModifierModeSelector ModifierModeSelector { get; set; }
 }

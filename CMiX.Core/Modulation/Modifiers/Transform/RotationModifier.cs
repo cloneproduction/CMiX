@@ -9,12 +9,10 @@ namespace CMiX.Core.Modulation.Modifiers;
 
 [ModifierPanel(typeof(LightEntity))]
 [ModifierPanel(typeof(Entity))]
-public class RotationModifier : ModulatableModifier, IModeModifier
+public class RotationModifier : ModeModifier
 {
     public RotationModifier(PartFactory parts) : base(parts)
     {
-        ModifierModeSelector = parts.Make<ModifierModeSelector>();
-        Modulators.Add(ModifierModeSelector.Bindables);
         X = parts.Modulatable<float>().Labeled(nameof(X));
         Y = parts.Modulatable<float>().Labeled(nameof(Y));
         Z = parts.Modulatable<float>().Labeled(nameof(Z));
@@ -24,6 +22,4 @@ public class RotationModifier : ModulatableModifier, IModeModifier
     public ModulatableValue<float> X { get; }
     public ModulatableValue<float> Y { get; }
     public ModulatableValue<float> Z { get; }
-
-    public ModifierModeSelector ModifierModeSelector { get; set; }
 }

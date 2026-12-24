@@ -9,12 +9,10 @@ using CMiX.Foundation.Factories;
 namespace CMiX.Core.Modulation.Modifiers;
 
 [ModifierPanel(typeof(Entity))]
-public class TransformSRTModifier : ModulatableModifier, IModeModifier
+public class TransformSRTModifier : ModeModifier
 {
     public TransformSRTModifier(PartFactory parts) : base(parts)
     {
-        ModifierModeSelector = parts.Make<ModifierModeSelector>();
-        Modulators.Add(ModifierModeSelector.Bindables);
         DirectionXYZ = parts.Make<DirectionXYZ>();
 
         TranslateX = parts.Modulatable<float>().Labeled(nameof(TranslateX));
@@ -35,7 +33,6 @@ public class TransformSRTModifier : ModulatableModifier, IModeModifier
         ];
     }
 
-    public ModifierModeSelector ModifierModeSelector { get; set; }
     public DirectionXYZ DirectionXYZ { get; set; }
 
     public ModulatableValue<float> TranslateX { get; }

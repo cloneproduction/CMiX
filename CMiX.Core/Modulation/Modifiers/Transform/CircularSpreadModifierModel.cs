@@ -3,11 +3,10 @@
 
 namespace CMiX.Core.Modulation.Modifiers;
 
-public record CircularSpreadModifierModel : ModulatableModifierModel
+public record CircularSpreadModifierModel : ModeModifierModel
 {
     public ModulatableValueModel<float> X { get; set; } = ModulatableValueModel<float>.Of(1.0f);
     public ModulatableValueModel<float> Y { get; set; } = ModulatableValueModel<float>.Of(1.0f);
     public ModulatableValueModel<float> Phase { get; set; } = ModulatableValueModel<float>.Of(0f);
     public ModulatableValueModel<float> Factor { get; set; } = ModulatableValueModel<float>.Of(1.0f);
-    public ModifierModeSelectorModel ModifierModeSelector { get; set; } = new(ModifierMode.PerInstance, 1);
 }

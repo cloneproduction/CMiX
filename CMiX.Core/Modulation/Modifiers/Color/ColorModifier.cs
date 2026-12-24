@@ -11,12 +11,10 @@ namespace CMiX.Core.Modulation.Modifiers;
 
 [ModifierPanel(typeof(LightEntity))]
 [ModifierPanel(typeof(Entity))]
-public class ColorModifier : ModulatableModifier, IModeModifier
+public class ColorModifier : ModeModifier
 {
     public ColorModifier(PartFactory parts) : base(parts)
     {
-        ModifierModeSelector = parts.Make<ModifierModeSelector>();
-        Modulators.Add(ModifierModeSelector.Bindables);
         ColorMode = parts.Value<ColorMode>();
 
         Hue = parts.Modulatable<float>().Labeled(nameof(Hue));
@@ -45,7 +43,6 @@ public class ColorModifier : ModulatableModifier, IModeModifier
     public ModulatableValue<float> Value { get; }
     public ModulatableValue<float> Alpha { get; }
 
-    public ModifierModeSelector ModifierModeSelector { get; set; }
     public GenericValue<ColorMode> ColorMode { get; set; }
 
     public string FirstCaption => ColorMode.Value switch

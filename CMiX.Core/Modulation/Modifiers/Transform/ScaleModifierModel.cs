@@ -3,11 +3,10 @@
 
 namespace CMiX.Core.Modulation.Modifiers;
 
-public record ScaleModifierModel : ModulatableModifierModel
+public record ScaleModifierModel : ModeModifierModel
 {
     public ModulatableValueModel<float> X { get; set; } = ModulatableValueModel<float>.Of(1f);
     public ModulatableValueModel<float> Y { get; set; } = ModulatableValueModel<float>.Of(1f);
     public ModulatableValueModel<float> Z { get; set; } = ModulatableValueModel<float>.Of(1f);
     public ModulatableValueModel<float> Uniform { get; set; } = ModulatableValueModel<float>.Of(1f);
-    public ModifierModeSelectorModel ModifierModeSelector { get; set; } = new(ModifierMode.PerInstance, 1);
 }

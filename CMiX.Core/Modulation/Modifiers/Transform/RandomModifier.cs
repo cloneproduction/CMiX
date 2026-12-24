@@ -7,12 +7,10 @@ using CMiX.Foundation.Factories;
 namespace CMiX.Core.Modulation.Modifiers;
 
 [ModifierPanel(typeof(Entity))]
-public class RandomModifier : ModulatableModifier, IModeModifier
+public class RandomModifier : ModeModifier
 {
     public RandomModifier(PartFactory parts) : base(parts)
     {
-        ModifierModeSelector = parts.Make<ModifierModeSelector>();
-        Modulators.Add(ModifierModeSelector.Bindables);
         Seed = parts.Modulatable<float>().Labeled(nameof(Seed));
         Center = parts.Modulatable<float>().Labeled(nameof(Center));
         Width = parts.Modulatable<float>().Labeled(nameof(Width));
@@ -22,6 +20,4 @@ public class RandomModifier : ModulatableModifier, IModeModifier
     public ModulatableValue<float> Seed { get; }
     public ModulatableValue<float> Center { get; }
     public ModulatableValue<float> Width { get; }
-
-    public ModifierModeSelector ModifierModeSelector { get; set; }
 }

@@ -1,6 +1,7 @@
 using System.Collections.ObjectModel;
 using CMiX.Core.Compositing;
 using CMiX.Core.Factories;
+using CMiX.Core.Modulation;
 using CMiX.Core.Modulation.Modifiers;
 using CMiX.Core.Prefabs;
 using CMiX.Core.Prefabs.Managers;
@@ -31,20 +32,32 @@ public class ControlRepositoryVlMembersTests
         Assert.IsType<ObservableCollection<IControl>>(repository.Controls);
     }
 
+    public static IEnumerable<object[]> ModeModifierTypes() =>
+        typeof(ModeModifier).Assembly.GetTypes()
+            .Where(t => !t.IsAbstract && typeof(ModeModifier).IsAssignableFrom(t))
+            .Select(t => new object[] { t });
+
     [Theory]
-    [InlineData(typeof(ScaleModifier))]
-    [InlineData(typeof(TranslateModifier))]
-    [InlineData(typeof(RotationModifier))]
-    [InlineData(typeof(ColorModifier))]
-    [InlineData(typeof(TexCoordModifier))]
-    [InlineData(typeof(TransformSRTModifier))]
-    [InlineData(typeof(CircularSpreadModifier))]
-    [InlineData(typeof(LinearModifier))]
-    [InlineData(typeof(RandomModifier))]
+    [MemberData(nameof(ModeModifierTypes))]
     public void Type_OfAModifierWithAMode_ImplementsIModeModifier(Type modifierType)
     {
         Assert.True(typeof(IModeModifier).IsAssignableFrom(modifierType),
-            $"{modifierType.Name} must implement IModeModifier to stay eligible for VL-side Spread grouping, matching its old counterpart.");
+            $"{modifierType.Name} must implement IModeModifier: the engine patch reads the mode through it.");
+    }
+
+    [Fact]
+    public void ModeModifierTypes_OfTheCoreAssembly_AreTheNineModifiersWithAMode()
+    {
+        string[] expected =
+        [
+            nameof(CircularSpreadModifier), nameof(ColorModifier), nameof(LinearModifier), nameof(RandomModifier),
+            nameof(RotationModifier), nameof(ScaleModifier), nameof(TexCoordModifier), nameof(TransformSRTModifier),
+            nameof(TranslateModifier)
+        ];
+
+        var actual = ModeModifierTypes().Select(row => ((Type)row[0]).Name).Order(StringComparer.Ordinal);
+
+        Assert.Equal(expected, actual);
     }
 
     [Theory]

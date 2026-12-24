@@ -6,7 +6,7 @@ using CMiX.Foundation.BaseControls;
 
 namespace CMiX.Core.Modulation.Modifiers;
 
-public record TransformSRTModifierModel : ModulatableModifierModel
+public record TransformSRTModifierModel : ModeModifierModel
 {
     public ModulatableValueModel<float> TranslateX { get; set; } = ModulatableValueModel<float>.Of(0f);
     public ModulatableValueModel<float> TranslateY { get; set; } = ModulatableValueModel<float>.Of(0f);
@@ -18,6 +18,5 @@ public record TransformSRTModifierModel : ModulatableModifierModel
     public ModulatableValueModel<float> RotationX { get; set; } = ModulatableValueModel<float>.Of(0f);
     public ModulatableValueModel<float> RotationY { get; set; } = ModulatableValueModel<float>.Of(0f);
     public ModulatableValueModel<float> RotationZ { get; set; } = ModulatableValueModel<float>.Of(0f);
-    public ModifierModeSelectorModel ModifierModeSelector { get; set; } = new(ModifierMode.PerInstance, 1);
     public DirectionXYZModel DirectionXYZ { get; set; } = new(false, false, false);
 }

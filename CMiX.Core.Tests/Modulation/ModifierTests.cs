@@ -39,7 +39,7 @@ public class ModifierTests
 
     public static IEnumerable<object[]> ModifierTypesWithAModeSelector() =>
         AddableTypes()
-            .Where(t => t.GetProperty(nameof(ScaleModifier.ModifierModeSelector))?.PropertyType == typeof(ModifierModeSelector))
+            .Where(t => typeof(ModeModifier).IsAssignableFrom(t))
             .Select(t => new object[] { t });
 
     public static TheoryData<Type, Type[]> Owners => new TheoryData<Type, Type[]>

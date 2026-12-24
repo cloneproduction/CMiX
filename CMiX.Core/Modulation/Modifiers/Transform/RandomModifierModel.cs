@@ -3,10 +3,9 @@
 
 namespace CMiX.Core.Modulation.Modifiers;
 
-public record RandomModifierModel : ModulatableModifierModel
+public record RandomModifierModel : ModeModifierModel
 {
     public ModulatableValueModel<float> Seed { get; set; } = ModulatableValueModel<float>.Of(0f);
     public ModulatableValueModel<float> Center { get; set; } = ModulatableValueModel<float>.Of(0f);
     public ModulatableValueModel<float> Width { get; set; } = ModulatableValueModel<float>.Of(1.0f);
-    public ModifierModeSelectorModel ModifierModeSelector { get; set; } = new(ModifierMode.PerInstance, 1);
 }

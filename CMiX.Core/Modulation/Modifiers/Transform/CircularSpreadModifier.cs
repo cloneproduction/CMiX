@@ -9,12 +9,10 @@ namespace CMiX.Core.Modulation.Modifiers;
 
 [ModifierPanel(typeof(LightEntity))]
 [ModifierPanel(typeof(Entity))]
-public class CircularSpreadModifier : ModulatableModifier, IModeModifier
+public class CircularSpreadModifier : ModeModifier
 {
     public CircularSpreadModifier(PartFactory parts) : base(parts)
     {
-        ModifierModeSelector = parts.Make<ModifierModeSelector>();
-        Modulators.Add(ModifierModeSelector.Bindables);
         X = parts.Modulatable<float>().Labeled(nameof(X));
         Y = parts.Modulatable<float>().Labeled(nameof(Y));
         Phase = parts.Modulatable<float>().Labeled(nameof(Phase));
@@ -26,6 +24,4 @@ public class CircularSpreadModifier : ModulatableModifier, IModeModifier
     public ModulatableValue<float> Y { get; }
     public ModulatableValue<float> Phase { get; }
     public ModulatableValue<float> Factor { get; }
-
-    public ModifierModeSelector ModifierModeSelector { get; set; }
 }

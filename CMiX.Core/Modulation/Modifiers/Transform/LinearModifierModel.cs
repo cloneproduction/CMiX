@@ -3,9 +3,8 @@
 
 namespace CMiX.Core.Modulation.Modifiers;
 
-public record LinearModifierModel : ModulatableModifierModel
+public record LinearModifierModel : ModeModifierModel
 {
     public ModulatableValueModel<float> Width { get; set; } = ModulatableValueModel<float>.Of(0f);
     public ModulatableValueModel<float> Phase { get; set; } = ModulatableValueModel<float>.Of(0f);
-    public ModifierModeSelectorModel ModifierModeSelector { get; set; } = new(ModifierMode.PerInstance, 1);
 }

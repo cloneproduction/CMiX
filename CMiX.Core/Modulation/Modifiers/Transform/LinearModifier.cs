@@ -7,12 +7,10 @@ using CMiX.Foundation.Factories;
 namespace CMiX.Core.Modulation.Modifiers;
 
 [ModifierPanel(typeof(Entity))]
-public class LinearModifier : ModulatableModifier, IModeModifier
+public class LinearModifier : ModeModifier
 {
     public LinearModifier(PartFactory parts) : base(parts)
     {
-        ModifierModeSelector = parts.Make<ModifierModeSelector>();
-        Modulators.Add(ModifierModeSelector.Bindables);
         Width = parts.Modulatable<float>().Labeled(nameof(Width));
         Phase = parts.Modulatable<float>().Labeled(nameof(Phase));
         Bindables = [Width, Phase];
@@ -20,6 +18,4 @@ public class LinearModifier : ModulatableModifier, IModeModifier
 
     public ModulatableValue<float> Width { get; }
     public ModulatableValue<float> Phase { get; }
-
-    public ModifierModeSelector ModifierModeSelector { get; set; }
 }
