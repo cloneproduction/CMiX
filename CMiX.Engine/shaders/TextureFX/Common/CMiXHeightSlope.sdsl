@@ -1,0 +1,9 @@
+shader CMiXHeightSlope
+{
+    // The change of a height from the left tap to the right tap, and from the top tap to the bottom tap.
+    // It points toward the higher values, x right and y down.
+    float2 HeightSlope(float left, float right, float top, float bottom)
+    {
+        return float2(right - left, bottom - top);
+    }
+};
