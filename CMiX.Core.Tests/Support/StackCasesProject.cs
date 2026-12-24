@@ -24,6 +24,7 @@ internal static class StackCasesProject
     public const string RootFilterFile = "root-filter-case.cmix";
     public const string RootFilterHiddenFile = "root-filter-hidden-case.cmix";
     public const string EchoFile = "echo-case.cmix";
+    public const string TwoRootFiltersFile = "two-root-filters-case.cmix";
 
     private const string Red = "#FFFF0000";
     private const string Blue = "#FF0000FF";
@@ -36,7 +37,27 @@ internal static class StackCasesProject
         [RootFilterFile] = FillRootFilter,
         [RootFilterHiddenFile] = FillRootFilterHidden,
         [EchoFile] = FillEcho,
+        [TwoRootFiltersFile] = FillTwoRootFilters,
     };
+
+    // C4c: two root filters with an item between them. The Blur acts on the Rectangle and on the Mosaic of the CheckerBoard.
+    public static void FillTwoRootFilters(Project project)
+    {
+        var root = project.CompositionManager;
+        var twin = AddTwin(root, "T4c");
+        Add<Blur>(twin.TextureModifierManager);
+        AddRedRectangle(AddQuadScene(twin, "T4c Rectangle"));
+        AddFilteredCheckerBoardScene(twin, "T4c CheckerBoard");
+
+        Add<Blur>(root).Name.Value = "C4c Blur";
+        var rectangle = AddRedRectangle(root);
+        rectangle.Name.Value = "C4c Rectangle";
+        rectangle.SelectedOutput.Value = 1;
+        Add<Mosaic>(root).Name.Value = "C4c Mosaic";
+        var checkerBoard = Add<CheckerBoard>(root);
+        checkerBoard.Name.Value = "C4c CheckerBoard";
+        checkerBoard.SelectedOutput.Value = 1;
+    }
 
     // 6.2: one Echo per output. A shared engine object shows the trail of the other colour.
     public static void FillEcho(Project project)

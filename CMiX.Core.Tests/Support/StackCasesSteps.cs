@@ -198,5 +198,22 @@ internal static class StackCasesSteps
             Filter  [Echo.001]    -> 2    Source 1
             Picture E2, target 2, output 2
             """,
+        [StackCasesProject.TwoRootFiltersFile] =
+            """
+            Output 1
+            Texture C4c CheckerBoard -> 0
+            Blend   (hidden)         -> 1    Source -1, ItemIds [C4c CheckerBoard], Targets [0]
+            Filter  [C4c Mosaic]     -> 2    Source 1
+            Texture C4c Rectangle    -> 3
+            Blend   (hidden)         -> 4    Source -1, ItemIds [00000000-0000-0000-0000-000000000000, C4c Rectangle], Targets [2, 3]
+            Filter  [C4c Blur]       -> 5    Source 4
+            Picture (hidden), target 5, output 1
+
+            Scene   T4c CheckerBoard -> 6
+            Scene   T4c Rectangle    -> 7
+            Blend   T4c              -> 8    Source -1, ItemIds [T4c CheckerBoard, T4c Rectangle], Targets [6, 7]
+            Filter  [Blur]           -> 9    Source 8
+            Picture T4c, target 9, output 1
+            """,
     };
 }
