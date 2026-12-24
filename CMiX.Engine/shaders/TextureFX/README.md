@@ -915,7 +915,7 @@ pins that it sets. The other pins keep their defaults.
 
 | Preset | Pins | What differs |
 |---|---|---|
-| Blend | Mix Mode: Type of the old node. Mix Compute Alpha: ComputeAlpha of the old node | The compositing has the missing `as / ar` factor, so a half transparent B is not too bright. The pivot and component modes run on encoded values, so mid grey is neutral. The ink modes Cyan, Magenta, Yellow and Black are new: one ink of the CMYK of the encoded B replaces that ink of A. Divide, ColorDodge, GeometricMean and AdditiveSubstractive give no NaN, and B with no coverage gives the exact A. GrainMerge is `c0 + c1 - 0.5` in place of the old `c0 - c1 - 0.5`. With Compute Alpha off, the old node returned the raw result of the mode |
+| Blend | Mix Mode: Type of the old node. Mix Compute Alpha: ComputeAlpha of the old node | The compositing has the missing `as / ar` factor, so a half transparent B is not too bright. The pivot and component modes run on encoded values, so mid grey is neutral. The ink modes Cyan, Magenta, Yellow and Black are new: one ink of the CMYK of the encoded B replaces that ink of A. Divide, ColorDodge, GeometricMean and AdditiveSubtractive give no NaN, and B with no coverage gives the exact A. GrainMerge is `c0 + c1 - 0.5` in place of the old `c0 - c1 - 0.5`. With Compute Alpha off, the old node returned the raw result of the mode |
 
 ### ShiftRGB
 

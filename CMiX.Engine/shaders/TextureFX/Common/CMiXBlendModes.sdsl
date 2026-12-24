@@ -41,7 +41,7 @@ shader CMiXBlendModes : ShaderUtils, CMiXColorSpaceMath
         float4 source = c1;
 
         // Linear, light math: 0 Normal, 1 Average, 2 GeometricMean, 3 Darken, 4 Multiply, 5 ColorBurn, 6 LinearBurn, 7 DarkerColor, 8 Lighten, 9 Screen, 10 Add, 11 LighterColor, 15 ColorDodge, 23 Difference, 25 Subtract, 26 Divide.
-        // Encoded, a pivot at mid grey or a component: 12 Glow, 13 Overlay, 14 Softlight, 16 Reflect, 17 HardMix, 18 Freeze, 19 Pinlight, 20 Hardlight, 21 VividLight, 22 LinearLight, 24 Exclusion, 27 Negation, 28 AdditiveSubstractive, 29 Heat, 30 Phoenix, 31 GrainExtract, 32 GrainMerge, 33 Hue, 34 Saturation, 35 Color, 36 Lightness, 37 Value, 38 Red, 39 Green, 40 Blue.
+        // Encoded, a pivot at mid grey or a component: 12 Glow, 13 Overlay, 14 SoftLight, 16 Reflect, 17 HardMix, 18 Freeze, 19 PinLight, 20 HardLight, 21 VividLight, 22 LinearLight, 24 Exclusion, 27 Negation, 28 AdditiveSubtractive, 29 Heat, 30 Phoenix, 31 GrainExtract, 32 GrainMerge, 33 Hue, 34 Saturation, 35 Color, 36 Lightness, 37 Value, 38 Red, 39 Green, 40 Blue.
         // Encoded, an ink of CMYK: 41 Cyan, 42 Magenta, 43 Yellow, 44 Black.
         // Encoded, a curve on values from 0 to 1: 45 EasyDodge, 46 EasyBurn, 47 PNormA, 48 SuperLight, 49 Interpolation, 50 ModuloShift.
         bool encoded = type >= 12 && type != 15 && type != 23 && type != 25 && type != 26;
@@ -74,13 +74,13 @@ shader CMiXBlendModes : ShaderUtils, CMiXColorSpaceMath
 
             //CONTRAST
             case 13 : col = BlendOverlay(c0, c1); break;
-            case 14 : col = BlendSoftlight(c0, c1); break;
+            case 14 : col = BlendSoftLight(c0, c1); break;
             case 15 : col = BlendColorDodge(c0, c1); break;
             case 16 : col = BlendReflect(c0, c1); break;
             case 17 : col = BlendHardMix(c0, c1); break;
             case 18 : col = BlendFreeze(c0, c1); break;
-            case 19 : col = BlendPinlight(c0, c1); break;
-            case 20 : col = BlendHardlight(c0, c1); break;
+            case 19 : col = BlendPinLight(c0, c1); break;
+            case 20 : col = BlendHardLight(c0, c1); break;
             case 21 : col = BlendVividLight(c0, c1); break;
             case 22 : col = BlendLinearLight(c0, c1); break;
 
@@ -90,7 +90,7 @@ shader CMiXBlendModes : ShaderUtils, CMiXColorSpaceMath
             case 25 : col = BlendSubtract(c0, c1); break;
             case 26 : col = BlendDivide(c0, c1); break;
             case 27 : col = BlendNegation(c0, c1); break;
-            case 28 : col = BlendAdditiveSubstractive(c0, c1); break;
+            case 28 : col = BlendAdditiveSubtractive(c0, c1); break;
             case 29 : col = BlendHeat(c0, c1); break;
             case 30 : col = BlendPhoenix(c0, c1); break;
             case 31 : col = BlendGrainExtract(c0, c1); break;
@@ -230,7 +230,7 @@ shader CMiXBlendModes : ShaderUtils, CMiXColorSpaceMath
         return min(c0 / max(1.0 - c1, 1e-5), max(c0, 1.0));
     }
 
-    float4 BlendHardlight(float4 c0, float4 c1)
+    float4 BlendHardLight(float4 c0, float4 c1)
     {
         return (c1 < 0.5) ? (2.0 * c0 * c1) : 1.0 - 2.0 * (1.0 - c0) * (1.0 - c1);
     }
@@ -240,12 +240,12 @@ shader CMiXBlendModes : ShaderUtils, CMiXColorSpaceMath
         return BlendReflect(c1, c0);
     }
 
-    float4 BlendPinlight(float4 c0, float4 c1)
+    float4 BlendPinLight(float4 c0, float4 c1)
     {
         return (c1 < 0.5) ? BlendDarken(c0, (2.0 * c1)) : BlendLighten(c0, (2.0 * (c1 - 0.5)));
     }
  
-    float4 BlendSoftlight(float4 c0, float4 c1)
+    float4 BlendSoftLight(float4 c0, float4 c1)
     {
         return 2.0 * c0 * c1 + c0 * c0 - 2.0 * c0 * c0 * c1;
     }
@@ -363,7 +363,7 @@ shader CMiXBlendModes : ShaderUtils, CMiXColorSpaceMath
         return c0 + c1 - 0.5;
     }
 
-    float4 BlendAdditiveSubstractive(float4 c0, float4 c1)
+    float4 BlendAdditiveSubtractive(float4 c0, float4 c1)
     {
         return c1 - sqrt(max(c0, 0.0));
     }
