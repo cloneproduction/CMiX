@@ -9,6 +9,7 @@ using CMiX.Core.Persistence;
 using CMiX.Core.Tempo;
 using CMiX.Core.Tests.Support;
 using CMiX.Foundation;
+using CMiX.Foundation.Undo;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 
@@ -118,6 +119,71 @@ public class CurveModulatorTests
 
         Assert.Equal(0, modulator.PlayheadAt(1000), 6);
         Assert.Equal(0.5, modulator.PlayheadAt(1250), 6);
+    }
+
+    [Fact]
+    public void PlayInLoop_OnDifferentEnds_LinksTheEndsAndSetsLoopAsOneUndoStep()
+    {
+        var provider = TestServiceProviderFactory.Create();
+        var modulator = (CurveModulator)provider.GetRequiredService<ControlFactory>().Create(typeof(CurveModulator));
+        var undo = provider.GetRequiredService<UndoManager>();
+        modulator.Curve.Value = Curve.Identity();
+        modulator.PlayOnce();
+        var steps = undo.StepCount;
+
+        modulator.PlayInLoop();
+
+        Assert.Equal(steps + 1, undo.StepCount);
+        AssertPlays(modulator, CurvePlayMode.Loop, Curve.Flat(0f));
+        for (var i = 0; i < 2; i++)
+        {
+            undo.Undo();
+            AssertPlays(modulator, CurvePlayMode.Once, Curve.Identity());
+            undo.Redo();
+            AssertPlays(modulator, CurvePlayMode.Loop, Curve.Flat(0f));
+        }
+    }
+
+    private static void AssertPlays(CurveModulator modulator, CurvePlayMode mode, Curve curve)
+    {
+        Assert.Equal(mode, modulator.Mode.Value);
+        Assert.Equal(curve, modulator.Curve.Value);
+    }
+
+    [Fact]
+    public void PlayInLoop_AlreadyInLoopWithEqualEnds_AddsNoUndoStep()
+    {
+        var provider = TestServiceProviderFactory.Create();
+        var modulator = (CurveModulator)provider.GetRequiredService<ControlFactory>().Create(typeof(CurveModulator));
+        var undo = provider.GetRequiredService<UndoManager>();
+        var steps = undo.StepCount;
+
+        modulator.PlayInLoop();
+
+        Assert.Equal(steps, undo.StepCount);
+    }
+
+    [Fact]
+    public void PlayOnce_OnACurve_KeepsTheCurve()
+    {
+        var modulator = Create();
+        var curve = modulator.Curve.Value;
+
+        modulator.PlayOnce();
+
+        AssertPlays(modulator, CurvePlayMode.Once, curve);
+    }
+
+    [Fact]
+    public void ToggleOnceCommand_ExecutedTwice_SetsOnceThenLoop()
+    {
+        var modulator = Create();
+
+        modulator.ToggleOnceCommand.Execute(null);
+        Assert.Equal(CurvePlayMode.Once, modulator.Mode.Value);
+
+        modulator.ToggleOnceCommand.Execute(null);
+        Assert.Equal(CurvePlayMode.Loop, modulator.Mode.Value);
     }
 
     [Fact]

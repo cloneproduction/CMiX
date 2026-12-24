@@ -2,11 +2,13 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 using System.ComponentModel;
+using System.Windows.Input;
 using CMiX.Core.Curves;
 using CMiX.Core.Tempo;
 using CMiX.Foundation.BaseControls;
 using CMiX.Foundation.Factories;
 using CMiX.Foundation.Undo;
+using CommunityToolkit.Mvvm.Input;
 
 namespace CMiX.Core.Modulation.Modulators;
 
@@ -20,6 +22,31 @@ public class CurveModulator : TimedModulatorBase
         Mode = parts.Value<CurvePlayMode>().Labeled(nameof(Mode));
         Play = parts.Make<CMiXButton>();
         Play.Click += OnPlayClick;
+        ToggleOnceCommand = new RelayCommand(ToggleOnce);
+    }
+
+    public ICommand ToggleOnceCommand { get; }
+
+    // Undo runs in the reverse order: the mode goes back before the curve.
+    public void PlayInLoop()
+    {
+        using (_transactions.Begin())
+        {
+            Curve.Value = Curve.Value.WithLinkedEnds();
+            Mode.Value = CurvePlayMode.Loop;
+        }
+    }
+
+    public void PlayOnce() => Mode.Value = CurvePlayMode.Once;
+
+    private void ToggleOnce()
+    {
+        if (Mode.Value == CurvePlayMode.Loop)
+        {
+            PlayOnce();
+            return;
+        }
+        PlayInLoop();
     }
 
     private double _playStartMilliseconds = double.NaN;

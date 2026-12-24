@@ -4,7 +4,9 @@
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
+using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
+using Avalonia.Input;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using CMiX.Core.Curves;
@@ -12,6 +14,8 @@ using CMiX.Core.Factories;
 using CMiX.Core.Modulation.Modulators;
 using CMiX.Core.Tempo;
 using CMiX.Core.Texturing.Filters;
+using CMiX.Foundation.Undo;
+using CMiX.Studio.Avalonia.Shell.Editing;
 using CMiX.Studio.Avalonia.Tempo;
 using CMiX.Studio.Avalonia.Tests.Support;
 using CMiX.Studio.Avalonia.Views.Curves;
@@ -91,15 +95,76 @@ public class CurveModulatorViewTests : IDisposable
         Assert.False(once.IsChecked);
         Assert.False(trigger.IsEnabled);
 
-        once.IsChecked = true;
-        Dispatcher.UIThread.RunJobs();
-        Assert.Equal(CurvePlayMode.Once, modulator.Mode.Value);
-        Assert.True(trigger.IsEnabled);
+        for (var i = 0; i < 2; i++)
+        {
+            Click(once);
+            Assert.Equal(CurvePlayMode.Once, modulator.Mode.Value);
+            Assert.True(once.IsChecked);
+            Assert.True(trigger.IsEnabled);
 
-        once.IsChecked = false;
+            Click(once);
+            Assert.Equal(CurvePlayMode.Loop, modulator.Mode.Value);
+            Assert.False(once.IsChecked);
+            Assert.False(trigger.IsEnabled);
+        }
+    }
+
+    private static void Click(Control control) =>
+        PopupMouse.Click((Window)TopLevel.GetTopLevel(control)!, control, MouseButton.Left);
+
+    [AvaloniaFact]
+    public void OnceToggle_ClickedOffOnDifferentEnds_UndoAndRedoMoveTheEndsAndTheModeTogether()
+    {
+        var modulator = NewModulator();
+        var editor = ShowEditor(modulator);
+        var once = editor.GetVisualAncestors().OfType<ViewCurveModulator>().Single().FindControl<ToggleButton>("onceToggle")!;
+        var transactions = _provider.GetRequiredService<TransactionManager>();
+        Click(once);
+        modulator.Curve.Value = Curve.Identity();
         Dispatcher.UIThread.RunJobs();
-        Assert.Equal(CurvePlayMode.Loop, modulator.Mode.Value);
-        Assert.False(trigger.IsEnabled);
+
+        Click(once);
+
+        AssertShows(modulator, editor, once, CurvePlayMode.Loop, 0f);
+        for (var i = 0; i < 2; i++)
+        {
+            transactions.Undo();
+            Dispatcher.UIThread.RunJobs();
+            AssertShows(modulator, editor, once, CurvePlayMode.Once, 1f);
+
+            transactions.Redo();
+            Dispatcher.UIThread.RunJobs();
+            AssertShows(modulator, editor, once, CurvePlayMode.Loop, 0f);
+        }
+    }
+
+    private static void AssertShows(CurveModulator modulator, EditorCurveValue editor, ToggleButton once, CurvePlayMode mode, float lastY)
+    {
+        var sync = (CurveEditSync)editor.GetVisualDescendants().OfType<EditorCurve>().Single().DataContext!;
+
+        Assert.Equal(mode, modulator.Mode.Value);
+        Assert.Equal(mode == CurvePlayMode.Once, once.IsChecked);
+        Assert.Equal(0f, modulator.Curve.Value.Points[0].Y);
+        Assert.Equal(lastY, modulator.Curve.Value.Points[^1].Y);
+        Assert.Equal(lastY, sync.Editor.Points[^1].Y);
+    }
+
+    [AvaloniaFact]
+    public void OnceToggle_CtrlAndWheel_FlipsTheModeAtEachStep()
+    {
+        var modulator = NewModulator();
+        var editor = ShowEditor(modulator);
+        var once = editor.GetVisualAncestors().OfType<ViewCurveModulator>().Single().FindControl<ToggleButton>("onceToggle")!;
+        var window = (Window)TopLevel.GetTopLevel(once)!;
+
+        foreach (var expected in new[] { CurvePlayMode.Once, CurvePlayMode.Loop, CurvePlayMode.Once })
+        {
+            window.MouseWheel(PopupMouse.PointOf(window, once), new Vector(0, 1), RawInputModifiers.Control);
+            Dispatcher.UIThread.RunJobs();
+
+            Assert.Equal(expected, modulator.Mode.Value);
+            Assert.Equal(expected == CurvePlayMode.Once, once.IsChecked);
+        }
     }
 
     [AvaloniaFact]

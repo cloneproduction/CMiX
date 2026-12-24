@@ -48,7 +48,8 @@
             <ui:ContentControlSlots.LeadingContent>
                 <ToggleButton
                     x:Name="onceToggle"
-                    IsChecked="{Binding Mode.Value, Converter={StaticResource CurvePlayModeToBool}}"
+                    Command="{Binding ToggleOnceCommand}"
+                    IsChecked="{Binding Mode.Value, Mode=OneWay, Converter={StaticResource CurvePlayModeToBool}}"
                     Theme="{StaticResource ToggleButtonBox}"
                     ToolTip.Tip="Manual trigger" />
             </ui:ContentControlSlots.LeadingContent>

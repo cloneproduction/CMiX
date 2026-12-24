@@ -39,7 +39,7 @@ public abstract class TimedModulatorBase : ModulatorBase, IDisposable, IBeatModu
     }
 
     private readonly System.ComponentModel.PropertyChangedEventHandler _onBPMChanged;
-    private readonly TransactionManager _transactions;
+    protected readonly TransactionManager _transactions;
 
     public ICommand MultiplyCommand { get; set; }
     public ICommand DivideCommand { get; set; }
