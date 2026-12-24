@@ -2,7 +2,7 @@
 [Summary("Reads one value of each pixel, selects the band from Low to High, and colors the band with the ramp on Input 2")]
 // The mips of the input for Blur. The strip on Input 2 comes with its own mips from the patch.
 [WantsMips("Texture0")]
-shader CMiXThreshold_TextureFX : CMiXFilterBase, CMiXValueRead, CMiXBandSelect, CMiXGradientLookup
+shader CMiXThreshold_TextureFX : CMiXFilterBase, CMiXValueRead, CMiXBandSelect, CMiXGradientLookup, CMiXPremultipliedInput
 {
     [EnumType("CMiX.Shaders.Read, CMiX.Core")]
     int Read;
@@ -37,7 +37,7 @@ shader CMiXThreshold_TextureFX : CMiXFilterBase, CMiXValueRead, CMiXBandSelect, 
         float4 c = src;
         float blur = Blur.Compute();
         if (blur > 0)
-            c = Texture0.SampleLevel(TileSampler, CompositionToTileUV(cuv), blur);
+            c = StraightInput(Texture0.SampleLevel(TileSampler, CompositionToTileUV(cuv), blur));
 
         float m = Band(ReadValue(c, Read), Low.Compute(), High.Compute(), Softness.Compute());
         m = lerp(m, 1 - m, Invert.Compute());
