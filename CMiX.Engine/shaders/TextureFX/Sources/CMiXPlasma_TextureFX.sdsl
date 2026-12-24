@@ -33,7 +33,7 @@ shader CMiXPlasma_TextureFX : CMiXLevelSourceBase
 
     float Level(float2 cuv)
     {
-        float2 x = (cuv - 0.5) * Aspect();
+        float2 x = UVToCentered(cuv);
         return PlasmaValue(x, Time.Compute());
     }
 };

@@ -33,7 +33,7 @@ shader CMiXBubbleNoise_TextureFX : CMiXLevelSourceBase, CMiXNoiseHash
     // The sum of the octaves of abs(2n - 1), from 0 to 1: 0 on the creases, where the noise crosses 0.5.
     float Bubbles(float2 cuv, float seed, int octaves, float lacunarity, float gain)
     {
-        float3 p = float3((cuv - 0.5) * Aspect() * Cells, Time.Compute());
+        float3 p = float3(UVToCentered(cuv) * Cells, Time.Compute());
         return 1 - Fbm(p, seed, 1, octaves, lacunarity, gain, 1);
     }
 

@@ -55,7 +55,7 @@ shader CMiXLiquish_TextureFX : CMiXSourceBase, CMiXNoiseHash
     {
         float seed = Seed.Compute();
         float time = Time.Compute();
-        float2 p = (cuv - 0.5) * Aspect() * Cells;
+        float2 p = UVToCentered(cuv) * Cells;
 
         float2 q = float2(LiquidFbm(p, seed), LiquidFbm(p + 1, seed));
         float2 r = float2(LiquidFbm(p + q + float2(1.7, 9.2) + 0.15 * time, seed), LiquidFbm(p + q + float2(8.3, 2.8) + 0.126 * time, seed));

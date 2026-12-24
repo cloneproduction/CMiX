@@ -37,7 +37,7 @@ shader CMiXFbm_TextureFX : CMiXLevelSourceBase, CMiXNoiseHash
     float Level(float2 cuv)
     {
         float seed = Seed.Compute();
-        float3 p = float3((cuv - 0.5) * Aspect() * Cells, Time.Compute());
+        float3 p = float3(UVToCentered(cuv) * Cells, Time.Compute());
         return Fbm(p, seed, Kind, clamp(Octaves, 1, MaxOctaves), Lacunarity.Compute(), max(Gain.Compute(), 0), saturate(Ridged.Compute()));
     }
 };

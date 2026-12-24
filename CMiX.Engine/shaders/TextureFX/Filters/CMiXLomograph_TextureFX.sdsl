@@ -128,7 +128,7 @@ shader CMiXLomograph_TextureFX : CMiXFilterBase, CMiXColorSpaceMath
         // The curves are fitted on 0 to 1. A brighter color keeps its ratio.
         float peak = max(1, max(x.r, max(x.g, x.b)));
         x /= peak;
-        float d = length((cuv - 0.5) * Aspect()) / Aspect().x;
+        float d = length(UVToCentered(cuv)) / Aspect().x;
 
         float color = Color.Compute();
         float contrast = Contrast.Compute();

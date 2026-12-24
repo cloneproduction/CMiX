@@ -25,7 +25,7 @@ shader CMiXNoise_TextureFX : CMiXLevelSourceBase, CMiXNoiseHash
         if (Kind == 2)
             return Hash3(int3(CompositionTexel(), int(floor(time))), seed);
 
-        float3 p = float3((cuv - 0.5) * Aspect() * Cells, time);
+        float3 p = float3(UVToCentered(cuv) * Cells, time);
         return SmoothNoise(p, seed, Kind);
     }
 

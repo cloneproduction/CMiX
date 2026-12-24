@@ -73,7 +73,7 @@ shader CMiXDisplace_TextureFX : CMiXFilterBase, CMiXValueRead
             case 1:  return HeightOffset(uv, texel);                             // Height
             case 2:  return NormalOffset(uv, neutral);                           // Normal
             case 3:  return float2(MapValue(uv) - neutral, 0);                   // Direction
-            case 4:  return (cuv - 0.5) * Aspect() * (MapValue(uv) - neutral);   // Radial
+            case 4:  return UVToCentered(cuv) * (MapValue(uv) - neutral);        // Radial
             default: return ToPerceptual(ReadMap(uv).rgb).rg - neutral;          // Vector
         }
     }

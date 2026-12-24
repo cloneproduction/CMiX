@@ -66,7 +66,7 @@ shader CMiXVoronoise_TextureFX : CMiXLevelSourceBase, CMiXNoiseHash
     float Level(float2 cuv)
     {
         float seed = Seed.Compute();
-        float2 p = (cuv - 0.5) * Aspect() * Cells;
+        float2 p = UVToCentered(cuv) * Cells;
         return VoronoiseValue(p, seed);
     }
 };

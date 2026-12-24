@@ -13,7 +13,7 @@ shader CMiXBarrelBlurChroma_TextureFX : CMiXFilterBase
     // The read of a barrel around the composition center, in composition heights. amount 0 reads at cuv.
     float2 Barrel(float2 cuv, float amount)
     {
-        float2 d = (cuv - 0.5) * Aspect();
+        float2 d = UVToCentered(cuv);
         return cuv + d * dot(d, d) * amount / Aspect();
     }
 

@@ -43,7 +43,7 @@ shader CMiXQuasiCrystal_TextureFX : CMiXLevelSourceBase
 
     float Level(float2 cuv)
     {
-        float2 p = (cuv - 0.5) * Aspect() * Crests;
+        float2 p = UVToCentered(cuv) * Crests;
         return CrystalValue(p, Time.Compute());
     }
 };
