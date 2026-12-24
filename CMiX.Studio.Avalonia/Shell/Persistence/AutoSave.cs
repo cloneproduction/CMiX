@@ -14,7 +14,7 @@ using CMiX.Studio.Avalonia.Shell.Settings;
 
 namespace CMiX.Studio.Avalonia.Shell.Persistence;
 
-// Writes a copy of the project at each period of the timer, when the project or the path of the copy changed since the last copy.
+// Writes a copy of a project with unsaved changes at each period of the timer, when the project or the path of the copy changed since the last copy.
 public sealed class AutoSave
 {
     private readonly ProjectSession session;
@@ -79,7 +79,8 @@ public sealed class AutoSave
             var model = session.CaptureProject();
             var projectPath = projectFile.ProjectPath;
             var chosenFolder = state.Folder;
-            await Task.Run(() => WriteWhenChangedAsync(model, projectPath, chosenFolder));
+            var savedHash = projectFile.SavedFingerprint;
+            await Task.Run(() => WriteWhenChangedAsync(model, projectPath, chosenFolder, savedHash));
         }
         catch (Exception ex)
         {
@@ -91,9 +92,13 @@ public sealed class AutoSave
         }
     }
 
-    private async Task WriteWhenChangedAsync(ProjectModel model, string? projectPath, string chosenFolder)
+    private async Task WriteWhenChangedAsync(ProjectModel model, string? projectPath, string chosenFolder, string? savedHash)
     {
         var hash = ProjectStateHash.Compute(model);
+        // A project with no unsaved change gets no copy, so the copy of a crash stays after Open.
+        if (hash == savedHash)
+            return;
+
         var folder = AutoSaveFolder.Resolve(chosenFolder, tempFolder);
         var path = AutoSaveFolder.CopyOf(folder, projectPath, processId);
         if (hash == lastWrittenHash && path == lastWrittenPath)

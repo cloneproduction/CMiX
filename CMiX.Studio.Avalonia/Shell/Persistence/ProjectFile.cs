@@ -50,6 +50,9 @@ public sealed partial class ProjectFile : ObservableObject
     // One fingerprint of the whole project. A caller reads it once and then asks with AskToDiscardAsync.
     public bool HasUnsavedChanges => _unsavedChanges.HasChanges;
 
+    // The hash of the saved state, for the autosave. Null: the project counts as changed.
+    public string? SavedFingerprint => _unsavedChanges.SavedFingerprint;
+
     // True: the project may be discarded.
     public async Task<bool> ConfirmDiscardAsync() => !HasUnsavedChanges || await AskToDiscardAsync();
 

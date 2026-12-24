@@ -21,6 +21,9 @@ public sealed class UnsavedChanges
     // Before the first MarkSaved the project counts as changed.
     public bool HasChanges => _savedFingerprint != ProjectStateHash.Compute(_project);
 
+    // The hash of the saved state. Null: the project counts as changed.
+    public string? SavedFingerprint => _savedFingerprint;
+
     public void MarkSaved() => _savedFingerprint = ProjectStateHash.Compute(_project);
 
     // The model that was just written is the saved state, so the project is not traversed again.

@@ -25,6 +25,7 @@ public class AutoSaveTests : IDisposable
     private readonly Project project;
     private readonly ProjectSession session;
     private readonly ProjectFile projectFile;
+    private readonly UnsavedChanges unsavedChanges;
     private readonly List<string> writtenPaths = [];
 
     public AutoSaveTests()
@@ -33,6 +34,7 @@ public class AutoSaveTests : IDisposable
         project = provider.GetRequiredService<Project>();
         session = provider.GetRequiredService<ProjectSession>();
         projectFile = provider.GetRequiredService<ProjectFile>();
+        unsavedChanges = provider.GetRequiredService<UnsavedChanges>();
         log = new Log(time);
     }
 
@@ -83,6 +85,21 @@ public class AutoSaveTests : IDisposable
         await Create().TickAsync();
 
         Assert.Equal(Path.Combine(DefaultFolder, "Show_autosave.cmix"), Assert.Single(writtenPaths));
+    }
+
+    [AvaloniaFact]
+    public async Task TickAsync_AProjectWithNoUnsavedChange_WritesOnlyAfterAChange()
+    {
+        var autoSave = Create();
+        unsavedChanges.MarkSaved();
+
+        await autoSave.TickAsync();
+        await autoSave.TickAsync();
+        Assert.Empty(writtenPaths);
+
+        project.Name.Value = "Changed";
+        await autoSave.TickAsync();
+        Assert.Single(writtenPaths);
     }
 
     [AvaloniaFact]
