@@ -5,8 +5,7 @@ namespace CMiX.Core.Modulation.Modifiers;
 
 public record CircularSpreadModifierModel : SpreadModifierModel
 {
-    public ModulatableValueModel<float> X { get; set; } = ModulatableValueModel<float>.Of(1.0f);
-    public ModulatableValueModel<float> Y { get; set; } = ModulatableValueModel<float>.Of(1.0f);
+    public ModulatableVector2Model Width { get; set; } = ModulatableVector2Model.Of(1.0f, 1.0f);
     public ModulatableValueModel<float> Phase { get; set; } = ModulatableValueModel<float>.Of(0f);
     public ModulatableValueModel<float> Factor { get; set; } = ModulatableValueModel<float>.Of(1.0f);
 }

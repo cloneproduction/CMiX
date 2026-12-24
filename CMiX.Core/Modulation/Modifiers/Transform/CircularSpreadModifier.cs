@@ -13,15 +13,13 @@ public class CircularSpreadModifier : SpreadModifier
 {
     public CircularSpreadModifier(PartFactory parts) : base(parts)
     {
-        X = parts.Modulatable<float>().Labeled(nameof(X));
-        Y = parts.Modulatable<float>().Labeled(nameof(Y));
+        Width = parts.Make<ModulatableVector2>().Labeled(nameof(Width));
         Phase = parts.Modulatable<float>().Labeled(nameof(Phase));
         Factor = parts.Modulatable<float>().Labeled(nameof(Factor));
-        Bindables = [X, Y, Phase, Factor];
+        Bindables = [Width.X, Width.Y, Phase, Factor];
     }
 
-    public ModulatableValue<float> X { get; }
-    public ModulatableValue<float> Y { get; }
+    public ModulatableVector2 Width { get; }
     public ModulatableValue<float> Phase { get; }
     public ModulatableValue<float> Factor { get; }
 }

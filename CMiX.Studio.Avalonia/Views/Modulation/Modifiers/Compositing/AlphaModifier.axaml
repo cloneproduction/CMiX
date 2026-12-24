@@ -10,8 +10,8 @@
     <StackPanel>
 
         <Modulation:SliderModulatable
-            Caption="Alpha"
-            DataContext="{Binding Value}"
+            Caption="{Binding Label}"
+            DataContext="{Binding Alpha}"
             Minimum="0"
             Maximum="1" />
 

@@ -12,9 +12,9 @@ public class AlphaModifier : ModulatableModifier
 {
     public AlphaModifier(PartFactory parts) : base(parts)
     {
-        Value = parts.Modulatable<float>().Labeled(nameof(Value));
-        Bindables = [Value];
+        Alpha = parts.Modulatable<float>().Labeled(nameof(Alpha));
+        Bindables = [Alpha];
     }
 
-    public ModulatableValue<float> Value { get; }
+    public ModulatableValue<float> Alpha { get; }
 }

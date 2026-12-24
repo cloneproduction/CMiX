@@ -76,8 +76,8 @@ public class ModifierTests
 
     public static TheoryData<Type, string[]> ValuePaths => new TheoryData<Type, string[]>
     {
-        { typeof(AlphaModifier), new[] { "Value" } },
-        { typeof(CircularSpreadModifier), new[] { "X", "Y", "Phase", "Factor" } },
+        { typeof(AlphaModifier), new[] { "Alpha" } },
+        { typeof(CircularSpreadModifier), new[] { "Width.X", "Width.Y", "Phase", "Factor" } },
         { typeof(ColorModifier), new[] { "Hue", "Saturation", "Value", "Alpha" } },
         { typeof(GridModifier), new[] { "Width.X", "Width.Y", "Width.Z", "Phase.X", "Phase.Y", "Phase.Z" } },
         { typeof(LinearModifier), new[] { "Width", "Phase" } },
@@ -88,7 +88,7 @@ public class ModifierTests
         { typeof(RotationModifier), new[] { "Rotation.X", "Rotation.Y", "Rotation.Z" } },
         { typeof(ScaleModifier), new[] { "Scale.X", "Scale.Y", "Scale.Z", "Uniform" } },
         { typeof(TargetModifier), new[] { "Target.X", "Target.Y", "Target.Z" } },
-        { typeof(TexCoordModifier), new[] { "Location.X", "Location.Y", "Scale.X", "Scale.Y", "Rotation", "Uniform" } },
+        { typeof(TexCoordModifier), new[] { "Translate.X", "Translate.Y", "Scale.X", "Scale.Y", "Rotation", "Uniform" } },
         { typeof(TransformSRTModifier), new[]
             {
                 "Translate.X", "Translate.Y", "Translate.Z",
@@ -102,7 +102,8 @@ public class ModifierTests
 
     public static TheoryData<Type, string[]> ValueLabels => new TheoryData<Type, string[]>
     {
-        { typeof(CircularSpreadModifier), new[] { "X", "Y", "Phase", "Factor" } },
+        { typeof(AlphaModifier), new[] { "Alpha" } },
+        { typeof(CircularSpreadModifier), new[] { "Width X", "Width Y", "Phase", "Factor" } },
         { typeof(ColorModifier), new[] { "Hue", "Saturation", "Value", "Alpha" } },
         { typeof(LinearModifier), new[] { "Width", "Phase" } },
         { typeof(RenderRandomEntityModifier), new[] { "Control" } },
@@ -110,6 +111,7 @@ public class ModifierTests
         { typeof(RotationModifier), new[] { "Rotation X", "Rotation Y", "Rotation Z" } },
         { typeof(ScaleModifier), new[] { "Scale X", "Scale Y", "Scale Z", "Uniform" } },
         { typeof(TargetModifier), new[] { "Target X", "Target Y", "Target Z" } },
+        { typeof(TexCoordModifier), new[] { "Translate X", "Translate Y", "Scale X", "Scale Y", "Rotation", "Uniform" } },
         { typeof(TransformSRTModifier), new[]
             {
                 "Translate X", "Translate Y", "Translate Z",
@@ -122,7 +124,9 @@ public class ModifierTests
 
     public static TheoryData<Type, string, object> Defaults => new TheoryData<Type, string, object>
     {
-        { typeof(AlphaModifier), "Value", 1f },
+        { typeof(AlphaModifier), "Alpha", 1f },
+        { typeof(CircularSpreadModifier), "Width.X", 1f },
+        { typeof(CircularSpreadModifier), "Width.Y", 1f },
         { typeof(ColorModifier), "Hue", 0f },
         { typeof(ColorModifier), "Saturation", 0f },
         { typeof(ColorModifier), "Value", 1f },
@@ -153,13 +157,13 @@ public class ModifierTests
 
     public static TheoryData<Type, string[]> SavedKeys => new TheoryData<Type, string[]>
     {
-        { typeof(AlphaModifier), new[] { "IsExpanded", "ModulatorManager", "Value" } },
+        { typeof(AlphaModifier), new[] { "Alpha", "IsExpanded", "ModulatorManager" } },
         { typeof(BillboardModifier), new[] { "IsExpanded" } },
         { typeof(CharWriterModifier), new[] { "IsExpanded" } },
         { typeof(CircularSpreadModifier), new[]
             {
                 "Count", "Factor", "IsExpanded", "ModifierModeSelector.Mode", "ModulatorManager",
-                "Phase", "X", "Y",
+                "Phase", "Width.X", "Width.Y",
             }
         },
         { typeof(ColorModifier), new[]
@@ -213,8 +217,8 @@ public class ModifierTests
         { typeof(TargetModifier), new[] { "IsExpanded", "ModulatorManager", "Target.X", "Target.Y", "Target.Z" } },
         { typeof(TexCoordModifier), new[]
             {
-                "IsExpanded", "Location.X", "Location.Y", "ModifierModeSelector.Mode",
-                "ModulatorManager", "Rotation", "Scale.X", "Scale.Y", "Uniform",
+                "IsExpanded", "ModifierModeSelector.Mode", "ModulatorManager", "Rotation",
+                "Scale.X", "Scale.Y", "Translate.X", "Translate.Y", "Uniform",
             }
         },
         { typeof(TransformSRTModifier), new[]

@@ -24,7 +24,6 @@ public class CaptionBindingTests
     private const string NotACoreValue = "Not a Core value.";
     private const string TextDiffers = "The caption text differs from the label of the value.";
     private const string ShortCaption = "The card shows the short name under the full name, as Blender shows X, Y and Z under Location.";
-    private const string NoVectorLabel = "The vector has no label, or the view shows values that no vector holds.";
     private const string VectorPart = "In a filter the label of the part holds the name of the vector.";
 
     // A folder (ends with /) or a file under Views, a caption or null for every caption, and why the scan skips it.
@@ -73,13 +72,10 @@ public class CaptionBindingTests
         ("Texturing/Filters/Convolution.axaml", "Bottom", "The card names the place of the row Row2 in the kernel grid."),
         ("Texturing/PlayerTransport.axaml", "Play", TextDiffers),
         ("Texturing/UVTransform.axaml", "Translate", TextDiffers),
-        ("Modulation/Modifiers/Compositing/AlphaModifier.axaml", "Alpha", TextDiffers),
         ("Modulation/Modifiers/Transform/GridModifier.axaml", "Y", ShortCaption),
         ("Modulation/Modifiers/Transform/GridModifier.axaml", "Z", ShortCaption),
         ("Modulation/Modifiers/Transform/TransformSRTModifier.axaml", "Uniform", ShortCaption),
         ("Texturing/Sources/VideoPlayer.axaml", "Seek Position", TextDiffers),
-        ("Modulation/Modifiers/Transform/CircularSpreadModifier.axaml", "Width", NoVectorLabel),
-        ("Modulation/Modifiers/Transform/TexCoordModifier.axaml", "Translate", TextDiffers),
         ("Modulation/Editors/Vector2Modulatable.axaml", "Y", VectorPart),
         ("Modulation/Editors/Vector3Modulatable.axaml", "Y", VectorPart),
         ("Modulation/Editors/Vector3Modulatable.axaml", "Z", VectorPart),

@@ -17,7 +17,8 @@
         <Views:EditorSpreadCount />
 
         <Modulation:Vector2Modulatable
-            Caption="Width" />
+            Caption="{Binding Label}"
+            DataContext="{Binding Width}" />
 
         <ui:StackPanelPositioned>
 

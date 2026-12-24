@@ -5,5 +5,5 @@ namespace CMiX.Core.Modulation.Modifiers;
 
 public record AlphaModifierModel : ModulatableModifierModel
 {
-    public ModulatableValueModel<float> Value { get; set; } = ModulatableValueModel<float>.Of(1.0f);
+    public ModulatableValueModel<float> Alpha { get; set; } = ModulatableValueModel<float>.Of(1.0f);
 }

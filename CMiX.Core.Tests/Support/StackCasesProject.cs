@@ -139,7 +139,7 @@ internal static class StackCasesProject
     private static void AddTodaysParts(PrefabManager root)
     {
         var group = AddRootGroup(root, "C0c", 1);
-        Add<AlphaModifier>(group.ModifierManager).Value.Value = 0.5f;
+        Add<AlphaModifier>(group.ModifierManager).Alpha.Value = 0.5f;
 
         var mask = AddScene(group.LayerManager, "C0c Mask");
         mask.Mask.IsMask.Value = true;
