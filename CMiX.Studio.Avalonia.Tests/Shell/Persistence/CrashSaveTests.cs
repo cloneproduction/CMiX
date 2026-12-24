@@ -40,7 +40,7 @@ public class CrashSaveTests : IDisposable
 
     private string DefaultFolder => temp.PathOf(AutoSaveFolder.TempFolderName);
 
-    private string ProcessCopy => Path.Combine(DefaultFolder, "4321_autosave.cmix");
+    private string ProcessCopy => Path.Combine(DefaultFolder, "4321_crash.cmix");
 
     private CrashSave Create() => Create(temp.Path);
 
@@ -75,7 +75,7 @@ public class CrashSaveTests : IDisposable
 
         Create().Handle(new InvalidOperationException());
 
-        var saved = ProjectSerializer.Load(Path.Combine(DefaultFolder, "Show_autosave.cmix"));
+        var saved = ProjectSerializer.Load(Path.Combine(DefaultFolder, "Show_crash.cmix"));
         Assert.Single(saved.CompositionManager.ManagerData.Items);
         Assert.False(File.Exists(ProcessCopy));
         Assert.False(File.Exists(projectFile.ProjectPath));
@@ -88,7 +88,7 @@ public class CrashSaveTests : IDisposable
 
         Create().Handle(new InvalidOperationException());
 
-        Assert.True(File.Exists(AutoSaveFolder.CopyOfProcess(state.Folder, ProcessId)));
+        Assert.True(File.Exists(AutoSaveFolder.CrashCopyOf(state.Folder, null, ProcessId)));
         Assert.True(File.Exists(Path.Combine(state.Folder, CrashSave.LogFileName)));
         Assert.False(Directory.Exists(DefaultFolder));
     }
@@ -130,7 +130,7 @@ public class CrashSaveTests : IDisposable
 
         state.Folder = temp.Folder("Good");
         crashSave.Handle(new InvalidOperationException());
-        Assert.True(File.Exists(AutoSaveFolder.CopyOfProcess(state.Folder, ProcessId)));
+        Assert.True(File.Exists(AutoSaveFolder.CrashCopyOf(state.Folder, null, ProcessId)));
     }
 
     [AvaloniaFact]

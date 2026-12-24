@@ -367,7 +367,7 @@ The Studio keeps copies of the project, as Blender does. The screen uses the wor
 - A failed write adds one error to the Log with `Log.Error`, so no popup opens. The next tick tries again. A second failure in a row adds no entry.
 - The folder: `AutoSaveFolder.Resolve` gives the folder that the user chose in Preferences, when it exists. Else it gives the folder `CMiX` in the temp folder of Windows.
 - The names: the copy of `Show.cmix` is `Show_autosave.cmix`. The copy of a project that was never saved is `<process id>_autosave.cmix`. Two projects with the same file name share one copy.
-- `CrashSave` writes its copy with the same name into the same folder, with the crash log `cmix-crash.txt`. It does this also when Auto Save is off.
+- `CrashSave` writes its copy into the same folder as `Show_crash.cmix`, else `<process id>_crash.cmix`, with the crash log `cmix-crash.txt`. It does this also when Auto Save is off.
 - A normal close writes `quit.cmix` into the folder (`ProjectFile.WriteLastSession`).
 - File > Recover > Auto Save (`ProjectFile.RecoverAutoSaveCommand`) opens the file dialog on the folder. File > Recover > Last Session (`RecoverLastSessionCommand`) opens `quit.cmix`. Both ask about unsaved changes first.
 - A recovered project has no path and counts as unsaved (`ProjectFile.RecoverProjectFromPath`, `UnsavedChanges.MarkUnsaved`), so Save asks for a path. The sync does what it does after Open.

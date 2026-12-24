@@ -72,6 +72,20 @@ public class AutoSaveFolderTests : IDisposable
     }
 
     [Fact]
+    public void CrashCopyOf_AProjectPath_GivesTheProjectNameWithTheCrashSuffix()
+    {
+        Assert.Equal(temp.PathOf("Show_crash.cmix"), AutoSaveFolder.CrashCopyOf(temp.Path, @"C:\shows\Show.cmix", 1234));
+    }
+
+    [Theory]
+    [InlineData(null)]
+    [InlineData("")]
+    public void CrashCopyOf_NoProjectPath_GivesTheIdWithTheCrashSuffix(string? projectPath)
+    {
+        Assert.Equal(temp.PathOf("1234_crash.cmix"), AutoSaveFolder.CrashCopyOf(temp.Path, projectPath, 1234));
+    }
+
+    [Fact]
     public void QuitFile_AFolder_GivesTheQuitFileInTheFolder()
     {
         Assert.Equal(temp.PathOf("quit.cmix"), AutoSaveFolder.QuitFile(temp.Path));

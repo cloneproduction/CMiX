@@ -9,6 +9,7 @@ namespace CMiX.Studio.Avalonia.Shell.Persistence;
 public static class AutoSaveFolder
 {
     public const string CopySuffix = "_autosave";
+    public const string CrashSuffix = "_crash";
     public const string QuitFileName = "quit.cmix";
     public const string TempFolderName = "CMiX";
 
@@ -38,6 +39,15 @@ public static class AutoSaveFolder
     // The copy of a project that was never saved.
     public static string CopyOfProcess(string folder, int processId) =>
         Path.Combine(folder, processId + CopySuffix + ProjectExtension);
+
+    // The copy of a crash has its own name, so it never replaces the autosave copy.
+    public static string CrashCopyOf(string folder, string? projectPath, int processId)
+    {
+        if (string.IsNullOrWhiteSpace(projectPath))
+            return Path.Combine(folder, processId + CrashSuffix + ProjectExtension);
+
+        return Path.Combine(folder, Path.GetFileNameWithoutExtension(projectPath) + CrashSuffix + ProjectExtension);
+    }
 
     public static string QuitFile(string folder) => Path.Combine(folder, QuitFileName);
 }

@@ -49,7 +49,7 @@ public sealed class CrashSave
     {
         try
         {
-            File.AppendAllText(Path.Combine(CreateFolder(), LogFileName),$"{DateTime.Now}: {exception}\n");
+            File.AppendAllText(Path.Combine(CreateFolder(), LogFileName), $"{DateTime.Now}: {exception}\n");
         }
         catch
         {
@@ -64,7 +64,7 @@ public sealed class CrashSave
         try
         {
             var projectModel = (ProjectModel)_project.ToModel();
-            ProjectSerializer.Save(projectModel, AutoSaveFolder.CopyOf(CreateFolder(), _projectFile.ProjectPath, _processId));
+            ProjectSerializer.Save(projectModel, AutoSaveFolder.CrashCopyOf(CreateFolder(), _projectFile.ProjectPath, _processId));
             _settingsFile.SaveCurrent();
         }
         catch
