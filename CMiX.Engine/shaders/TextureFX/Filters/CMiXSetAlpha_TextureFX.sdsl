@@ -10,7 +10,7 @@ shader CMiXSetAlpha_TextureFX : CMiXFilterBase, CMiXValueRead
     int AlphaFromSpace;
 
     [EnumType("CMiX.Shaders.Read, CMiX.Core")]
-    int Read = 15;
+    int Read = 4;
 
     [Default(0.0f)]
     compose ComputeFloat Invert;

@@ -305,7 +305,7 @@ The patch must check this: a default texture that the node binds has a size, and
 
 | Preset | Alpha From Space | Read | Invert | Opacity | Alpha Blend | Premultiply | Blend Mode | Mix | What the preset corrects |
 |---|---|---|---|---|---|---|---|---|---|
-| SetAlpha | Tile, a mask on Input 2 | The Alpha Channel of the old node, Red by default. Value for Lightness | 0 | 1 | Normal | 0 | Normal | (1, 1, 1, 1) | The read runs on encoded values in place of linear values. The old Lightness was the max of the channels, which is Value. Invert is 0 in place of the old default true. The old node multiplied the alpha: Alpha Blend Multiply gives the old look, Normal replaces the alpha |
+| SetAlpha | Tile, a mask on Input 2 | Alpha by default, else the Alpha Channel of the old node. Value for Lightness | 0 | 1 | Normal | 0 | Normal | (1, 1, 1, 1) | The read runs on encoded values in place of linear values. The old Lightness was the max of the channels, which is Value. Invert is 0 in place of the old default true. The old node multiplied the alpha: Alpha Blend Multiply gives the old look, Normal replaces the alpha |
 | UnPremultiply | Tile, nothing on Input 2 | Alpha | 0 | 1 | Normal | -0.5 | Normal | (1, 1, 1, 1) | A pixel with alpha 0 keeps its color, so it gives no division by zero. The old Power 0.5 divided by the square root of the alpha: Premultiply -0.5 gives it |
 | Premultiply | Tile, nothing on Input 2 | Alpha | 0 | 1 | Normal | 1 | Normal | (1, 1, 1, 1) | The color is multiplied by the final alpha only when the user asks, so the layer composite gets straight alpha by default |
 
