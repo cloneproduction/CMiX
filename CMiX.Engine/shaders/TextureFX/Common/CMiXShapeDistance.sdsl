@@ -12,6 +12,9 @@ shader CMiXShapeDistance : ShaderUtils, CMiXTurn
         float2 r = Turn(p, -rotation);
         r.x /= aspect;
         float len = length(r);
+        // The center has no angle.
+        if (len < 1e-6)
+            return 0;
         float n = max(3, round(sides));
         float sector = TwoPi / n;
         float f = Wrap(atan2(r.y, r.x) + sector / 2, sector) - sector / 2;
