@@ -298,49 +298,49 @@ shader CMiXBlendModes : ShaderUtils, CMiXColorSpaceMath
 
     float4 BlendValue(float4 c0, float4 c1)
     {
-        float3 hsv0 = RGBtoHSV(c0.rgb);
-        float3 hsv1 = RGBtoHSV(c1.rgb);
-        float3 col = HSVtoRGB(float3(hsv0.x, hsv0.y, hsv1.z));
+        float3 hsv0 = RgbToHsv(c0.rgb);
+        float3 hsv1 = RgbToHsv(c1.rgb);
+        float3 col = HsvToRgb(float3(hsv0.x, hsv0.y, hsv1.z));
         return float4(col, c1.a);
     }
 
     float4 BlendLightness(float4 c0, float4 c1)
     {
-        float3 hsv0 = RGBtoHSL(c0.rgb);
-        float3 hsv1 = RGBtoHSL(c1.rgb);
-        float3 col = HSLtoRGB(float3(hsv0.x, hsv0.y, hsv1.z));
+        float3 hsl0 = RgbToHsl(c0.rgb);
+        float3 hsl1 = RgbToHsl(c1.rgb);
+        float3 col = HslToRgb(float3(hsl0.x, hsl0.y, hsl1.z));
         return float4(col, c1.a);
     }
 
     float4 BlendColor(float4 c0, float4 c1)
     {
-        float3 hsv0 = RGBtoHSL(c0.rgb);
-        float3 hsv1 = RGBtoHSL(c1.rgb);
-        float3 col = HSLtoRGB(float3(hsv1.x, hsv1.y, hsv0.z));
+        float3 hsl0 = RgbToHsl(c0.rgb);
+        float3 hsl1 = RgbToHsl(c1.rgb);
+        float3 col = HslToRgb(float3(hsl1.x, hsl1.y, hsl0.z));
         return float4(col, c1.a);
     }
 
     float4 BlendHue(float4 c0, float4 c1)
     {
-        float3 hsv0 = RGBtoHSL(c0.rgb);
-        float3 hsv1 = RGBtoHSL(c1.rgb);
+        float3 hsl0 = RgbToHsl(c0.rgb);
+        float3 hsl1 = RgbToHsl(c1.rgb);
         // A grey has no hue.
-        float saturation = hsv0.y;
-        if (hsv1.y <= 1e-4)
+        float saturation = hsl0.y;
+        if (hsl1.y <= 1e-4)
             saturation = 0;
-        float3 col = HSLtoRGB(float3(hsv1.x, saturation, hsv0.z));
+        float3 col = HslToRgb(float3(hsl1.x, saturation, hsl0.z));
         return float4(col, c1.a);
     }
 
     float4 BlendSaturation(float4 c0, float4 c1)
     {
-        float3 hsv0 = RGBtoHSV(c0.rgb);
-        float3 hsv1 = RGBtoHSV(c1.rgb);
+        float3 hsv0 = RgbToHsv(c0.rgb);
+        float3 hsv1 = RgbToHsv(c1.rgb);
         // A grey has no hue.
         float saturation = hsv1.y;
         if (hsv0.y <= 1e-4)
             saturation = 0;
-        float3 col = HSVtoRGB(float3(hsv0.x, saturation, hsv0.z));
+        float3 col = HsvToRgb(float3(hsv0.x, saturation, hsv0.z));
         return float4(col, c1.a);
     }
 
