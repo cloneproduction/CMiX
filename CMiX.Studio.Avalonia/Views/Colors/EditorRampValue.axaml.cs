@@ -12,12 +12,11 @@ namespace CMiX.Studio.Avalonia.Views.Colors;
 // Edits a ramp value with an EditorRamp. The sync of the value lives while the control is in the visual tree.
 public partial class EditorRampValue : UserControl
 {
-    private RampEditSync? rampEditSync;
-
     public EditorRampValue()
     {
         InitializeComponent();
         editor.DataContext = null;
+        _ = new EditSyncLifetime<Ramp, RampEditSync>(this, ValueProperty, value => new RampEditSync(value), Show, Hide);
     }
 
     public static readonly StyledProperty<GenericValue<Ramp>?> ValueProperty =
@@ -36,40 +35,7 @@ public partial class EditorRampValue : UserControl
         set => SetValue(CaptionProperty, value);
     }
 
-    protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
-    {
-        base.OnPropertyChanged(change);
-        if (change.Property == ValueProperty)
-            Rebuild();
-    }
+    private void Show(RampEditSync sync) => editor.DataContext = sync;
 
-    protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
-    {
-        base.OnAttachedToVisualTree(e);
-        Rebuild();
-    }
-
-    protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
-    {
-        base.OnDetachedFromVisualTree(e);
-        Release();
-    }
-
-    private void Rebuild()
-    {
-        Release();
-        var value = Value;
-        if (VisualRoot is null || value is null)
-            return;
-
-        rampEditSync = new RampEditSync(value);
-        editor.DataContext = rampEditSync;
-    }
-
-    private void Release()
-    {
-        editor.DataContext = null;
-        rampEditSync?.Dispose();
-        rampEditSync = null;
-    }
+    private void Hide(RampEditSync sync) => editor.DataContext = null;
 }

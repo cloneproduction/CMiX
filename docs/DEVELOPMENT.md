@@ -435,7 +435,7 @@ are in `.claude/CLAUDE.md`, section Folders and names of the Studio.
   - `Shell/FileDrop`: the files that the user drops from disk: the rules of the tree (`TreeFileDropRules`) and the drop behaviors. The rules of a path (`PathDropRules`) are in `CMiX.Core/Assets`.
   - `Shell/Areas`: what each area of the main window can show (`PanelChoice`).
   - `Shell/Windows`: what the main window and the main menu bind (`Main`, `MainMenu`).
-  - `Shell/Editing`: the types that join an edit of a CMiX.UI control to Core: the undo scope of a stroke (`StrokeUndoScope`), the sync of an editor with a Core value (`EditSync`, the base of `CurveEditSync`, `StepsEditSync` and `RampEditSync`), the value drag of an editor (`ValueDragOfEditor`).
+  - `Shell/Editing`: the types that join an edit of a CMiX.UI control to Core: the undo scope of a stroke (`StrokeUndoScope`), the sync of an editor with a Core value (`EditSync`, the base of `CurveEditSync`, `StepsEditSync` and `RampEditSync`), the lifetime of that sync in a value view (`EditSyncLifetime`), the value drag of an editor (`ValueDragOfEditor`).
   - `Shell/Themes`: `Generic.axaml`, the shared styles in `Styles`, the icons in `StudioIcons` and the converters in `Converters.axaml`.
     The control theme of a Studio control is next to its class, for example `Views/Assets/Mesh/FrameMeshShape.axaml`.
   - `Shell/DependencyInjection`: `AddCMiXStudio`, the one registration of the Studio graph that the app and the tests call.

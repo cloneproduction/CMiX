@@ -15,11 +15,12 @@ namespace CMiX.Studio.Avalonia.Views.Modulation;
 // The sync of the pattern lives while the control is in the visual tree.
 public partial class EditorStepsValue : UserControl
 {
-    private StepsEditSync? stepsEditSync;
+    private readonly EditSyncLifetime<StepPattern, StepsEditSync> editSyncLifetime;
     private GenericValue<int>? watchedCount;
 
     public EditorStepsValue()
     {
+        editSyncLifetime = new(this, ValueProperty, value => new StepsEditSync(value), Show, Hide);
         InitializeComponent();
         dragValueCount.Minimum = StepsEdit.MinimumCount;
         dragValueCount.Maximum = StepsEdit.ValueCount;
@@ -72,12 +73,6 @@ public partial class EditorStepsValue : UserControl
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
         base.OnPropertyChanged(change);
-        if (change.Property == ValueProperty)
-        {
-            Rebuild();
-            return;
-        }
-
         if (change.Property == CountProperty)
             WatchCount();
     }
@@ -85,36 +80,26 @@ public partial class EditorStepsValue : UserControl
     protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
     {
         base.OnAttachedToVisualTree(e);
-        Rebuild();
         WatchCount();
     }
 
     protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
     {
         base.OnDetachedFromVisualTree(e);
-        Release();
         UnwatchCount();
     }
 
-    private void Rebuild()
+    private void Show(StepsEditSync sync)
     {
-        Release();
-        var value = Value;
-        if (VisualRoot is null || value is null)
-            return;
-
-        stepsEditSync = new StepsEditSync(value);
         ApplyCount();
-        editor.DataContext = stepsEditSync;
-        panelStep.DataContext = stepsEditSync;
+        editor.DataContext = sync;
+        panelStep.DataContext = sync;
     }
 
-    private void Release()
+    private void Hide(StepsEditSync sync)
     {
         editor.DataContext = null;
         panelStep.DataContext = null;
-        stepsEditSync?.Dispose();
-        stepsEditSync = null;
     }
 
     private void WatchCount()
@@ -144,10 +129,11 @@ public partial class EditorStepsValue : UserControl
 
     private void ApplyCount()
     {
+        var sync = editSyncLifetime.Sync;
         var count = Count;
-        if (stepsEditSync is null || count is null)
+        if (sync is null || count is null)
             return;
 
-        stepsEditSync.Editor.SetCount(count.Value);
+        sync.Editor.SetCount(count.Value);
     }
 }

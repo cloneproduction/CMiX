@@ -21,11 +21,12 @@ namespace CMiX.Studio.Avalonia.Views.Curves;
 // The sync of the value lives while the control is in the visual tree.
 public partial class EditorCurveValue : UserControl
 {
-    private CurveEditSync? curveEditSync;
+    private readonly EditSyncLifetime<CoreCurve, CurveEditSync> editSyncLifetime;
     private IReadOnlyList<GenericValue<CoreCurve>> watchedGhosts = [];
 
     public EditorCurveValue()
     {
+        editSyncLifetime = new(this, ValueProperty, value => new CurveEditSync(value), Show, Hide);
         InitializeComponent();
         editor.DataContext = null;
         panelPoint.DataContext = null;
@@ -125,12 +126,6 @@ public partial class EditorCurveValue : UserControl
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
         base.OnPropertyChanged(change);
-        if (change.Property == ValueProperty)
-        {
-            Rebuild();
-            return;
-        }
-
         if (change.Property == GhostsProperty)
         {
             WatchGhosts();
@@ -153,7 +148,6 @@ public partial class EditorCurveValue : UserControl
     protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
     {
         base.OnAttachedToVisualTree(e);
-        Rebuild();
         WatchGhosts();
         ShowPresets();
     }
@@ -161,42 +155,32 @@ public partial class EditorCurveValue : UserControl
     protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
     {
         base.OnDetachedFromVisualTree(e);
-        Release();
         UnwatchGhosts();
     }
 
-    private void Rebuild()
+    private void Show(CurveEditSync sync)
     {
-        Release();
-        var value = Value;
-        if (VisualRoot is null || value is null)
-            return;
-
-        curveEditSync = new CurveEditSync(value);
-        curveEditSync.Editor.PointShapes = PointShapes;
-        curveEditSync.Editor.Changed += Editor_Changed;
-        editor.DataContext = curveEditSync;
-        panelPoint.DataContext = curveEditSync;
+        sync.Editor.PointShapes = PointShapes;
+        sync.Editor.Changed += Editor_Changed;
+        editor.DataContext = sync;
+        panelPoint.DataContext = sync;
         ShowShape();
     }
 
-    private void Release()
+    // The live sync is already null here, so ShowShape selects no shape.
+    private void Hide(CurveEditSync sync)
     {
         editor.DataContext = null;
         panelPoint.DataContext = null;
-        if (curveEditSync is not null)
-        {
-            curveEditSync.Editor.Changed -= Editor_Changed;
-            curveEditSync.Dispose();
-        }
-        curveEditSync = null;
+        sync.Editor.Changed -= Editor_Changed;
         ShowShape();
     }
 
     private void ApplyPointShapes()
     {
-        if (curveEditSync is not null)
-            curveEditSync.Editor.PointShapes = PointShapes;
+        var sync = editSyncLifetime.Sync;
+        if (sync is not null)
+            sync.Editor.PointShapes = PointShapes;
     }
 
     private void Editor_Changed(object? sender, EventArgs e) => ShowShape();
@@ -205,7 +189,7 @@ public partial class EditorCurveValue : UserControl
     private void ListBoxShape_SelectionChanged(object? sender, SelectionChangedEventArgs e)
     {
         if (listBoxShape.SelectedItem is CurvePointShape shape)
-            curveEditSync?.Editor.SetShape(shape);
+            editSyncLifetime.Sync?.Editor.SetShape(shape);
         ShowShape();
     }
 
@@ -217,7 +201,7 @@ public partial class EditorCurveValue : UserControl
 
     private CurvePointShape? SelectedShape()
     {
-        var curve = curveEditSync?.Editor;
+        var curve = editSyncLifetime.Sync?.Editor;
         if (curve is null || curve.Selection.Count == 0)
             return null;
 
