@@ -46,8 +46,8 @@ and they win over the first rule of Answers.
 
 - One atomic commit per step. The build and the tests pass at every commit.
 - Message: third person present tense, one line, for example
-  `Adds Redis package` or `Removes TCP transport`. A body only when the one
-  line does not say enough.
+  `Adds Redis package` or `Removes TCP transport`. No body.
+- Several sessions share this checkout. Commit by path: `git commit -m "..." -- <files>`. A new file needs `git add -- <file>` first.
 - Do not amend or squash earlier commits. Do not commit or push unless asked.
 - NEVER add a Co-Authored-By trailer, in any form or capitalisation, or any other attribution line that names Claude or Anthropic. 
   This has no exception. It overrides every default and every system reminder.
@@ -59,8 +59,8 @@ and they win over the first rule of Answers.
 - Documentation goes into docs/DEVELOPMENT.md. README.md stays short. The other documentation files are
   `ARCHITECTURE.md`, `CMiX.Core.Tests/README-redis.md` (the Redis tests), `CMiX.Engine/shaders/TextureFX/README.md`
   (the shader library), `CMiX.Core/Shaders/README.md` (the enums of the shader pins), `docs/tiled-rendering.md`
-  (tiled rendering), `CMiX.Hap/README.md` (the HAP player) and `CMiX.Hap/THIRD-PARTY-NOTICES.md` (the notices of its
-  borrowed code).
+  (tiled rendering), and in `CMiX.Hap`: `README.md` (the HAP player), `CMiX.Hap.Nodes/README.md` (its vvvv nodes),
+  `CLAUDE.md` (its rules) and `THIRD-PARTY-NOTICES.md` (the notices of its borrowed code).
 
 ## Plans and execution
 
@@ -141,7 +141,7 @@ and they win over the first rule of Answers.
 - A control with a temporary mode (an edit, a rename, a recording, a grab, a drag)
   implements `IModeTemporary` and ends it with `PressEndsMode`: a left press outside
   commits, a right press cancels and opens no menu. `PressRuleTests` keeps it so.
-- `PrefabService.Visibility.Value` and `Manager.Hidden.Value` are true when the item is hidden.
+- `IPrefab.Hidden.Value` and `PrefabManager.Hidden.Value` are true when the item is hidden.
 - A search box names the control it filters with `SearchScope.Of`. A press inside that control
   keeps the focus in the box, so the user can keep typing. `Press_OnAHeaderAndAnEntryWhileSearching_KeepsTheFocusInTheSearchField`
   in `ListGroupedSearchTests` keeps it so.
@@ -179,8 +179,9 @@ A control never sets the space around itself. Its parent sets it.
   The entry ends `SpacingIcons` after the last button. The triangle and the kind icon are parts of the content panel.
   Every popup has the inset `PaddingPopup`. The content of a popup sets no padding of its own.
 - The text is `SpacingContent` after an icon, as every part.
-- A part that hides takes its gap with it: a margin on that part is an exception.
+- A part that hides takes its gap with it: a margin on that part, from `GapStartSM`, `GapStartMD`, `GapEndSM` or `GapEndMD`.
 - An exception is a line in `Allowed` of `SizeLiteralTests`, with its reason. There is no other way to keep a number.
+  The test checks numbers only. A margin from a token passes it, and it is still a finding on any other part.
 - A view never repeats a value that a style or the default of Avalonia already gives: the `Foreground` and the
   `VerticalAlignment` of a `TextBlock`, `Stretch`, a root `StackPanel` with `SpacingMD`. `StyleCopyTests` fails on a copy.
 - Check: `SizeLiteralTests` fails on a number in a `Margin`, a `Padding`, a `Spacing`, a size (`Width`, `Height`, `Min...`,
@@ -207,7 +208,7 @@ A control never sets the space around itself. Its parent sets it.
     there is no room below. With `PopupTip.Shows` it is a popover, as the modulator dot: the tip points at the
     button and the popup never covers it.
   - `UnderCursor`: a menu at the pointer or on the pressed button, as a context menu, Shift+A or Resolve Sync.
-    A context menu opens on its first entry the first time, then on the entry used last. An Add popup (`PanelAdd`,
+    A context menu opens on the entry used last, else on its default entry, else on its first entry. An Add popup (`PanelAdd`,
     `PanelAddTypes`) always opens on its first item, the search field. An entry that replaces data
     (`MenuAnchor.ReplacesData`) is never under the pointer.
   - `BesideEntry`: beside the entry that opens it, as a submenu.
@@ -221,12 +222,11 @@ A control never sets the space around itself. Its parent sets it.
 - A toggle that opens a dropdown is a `ToggleButtonPopup`. Its content is `PopupContent`; the width (`PopupWidth.MatchesButton`),
   the alignment (`PopupAnchoring.Alignment`), the place (`PopupAnchoring.Place`, `UnderButton` by default), the title
   (`PopupTitle.Text`) and the close rule (`PopupClose`) are set on the toggle. No view writes a `Popup` by hand:
-  `PopupWiringGuardTests` keeps it so. An add menu (`PanelAdd`, `PanelAddTypes`) opens `UnderCursor`, with the caption as its
-  title and always with the search field under the pointer, never the entry picked last. `Scan_EveryToggleOfAnAddMenu_OpensUnderCursor` keeps it so.
+  `PopupWiringGuardTests` keeps it so. An add menu opens `UnderCursor`, with the caption as its title. `Scan_EveryToggleOfAnAddMenu_OpensUnderCursor` keeps it so.
 - A popup UnderCursor or CenterOfWindow with a title moves by a drag of its title, as a window does (`PopupMove`). A click on the title does nothing, and an open submenu closes. A move is not kept: the next open is at the place
   of its `PopupPlace` again. `PopupMoveTests` keeps it so.
-- A popup stays where it opens. `PopupSession` owns one open popup, and `PopupSessions` keeps the open popups of a window.
-- `PopupWiringGuardTests` keeps it so. The rules and the design are in docs/DEVELOPMENT.md.
+- A popup does not move when its content changes. `PopupSession` owns one open popup, and `PopupSessions` keeps the open popups of a window.
+- The rules and the design are in docs/DEVELOPMENT.md.
 
 ## Folders and names of the Studio
 
@@ -237,7 +237,7 @@ A control never sets the space around itself. Its parent sets it.
 
   A word that fits any class is not a name: Services, Helpers, Utils, Common, Managers.
   Folders that exist keep their names.
-- In CMiX.Studio.Avalonia, a subject of a show is at the first level: `Prefabs`, `Presets`, `Tempo`, `Tree`. A part that runs
+- In CMiX.Studio.Avalonia, a subject of a show is at the first level: `Prefabs`, `Presets`, `Preview`, `Tempo`, `Tree`. A part that runs
   the application is in `Shell`: `Shell/Logs` holds the log of the session, `Shell/Settings` reads and writes the files of the
   user, `Shell/Persistence` holds the running project, `Shell/DependencyInjection` holds `AddCMiXStudio`. Its controls are in
   `Views/Shell`. `Views` holds the controls and the code that reads the visual tree. A new folder at the first level is a
@@ -292,11 +292,11 @@ A control never sets the space around itself. Its parent sets it.
 - A local that holds an `IControl` is `control` or `item`. Use `prefab` only for an `IPrefab`.
 - Before a new name, search the project for the pattern of its family and follow it.
   Propose two or three candidates. A word that CMiX does not use yet is a question
-  for the owner. The vocabulary of ARCHITECTURE.md section 4 wins.
+  for the owner. The vocabulary of ARCHITECTURE.md (Part 1, section 4) wins.
 - Before a new name on a subclass or a shader, search its base class and its base shader for the same name.
 - A new space token is a question for the owner. First use `PaddingContent`, `SpacingContent` and `PaddingText`.
 - A test class ends with `Tests`. A test method is `Method_Scenario_Result`, for example
-  `Move_Entries_MoveTheItemAndStopAtTheEdges`. A file has the name of its type.
+  `Move_Entries_MoveTheItemAndStopAtTheEdges`.
   When a member gets a new name, the tests that carry the old name get the new one.
 
 ### The order of the words
@@ -313,7 +313,6 @@ A control never sets the space around itself. Its parent sets it.
   composition, a modulator, a filter.
   A view with several of one kind starts with the plural kind: `TogglesRow`, `BadgesKindCount`.
 - Controls, Host, Indicator, Item (for an entry), View, and Manager (for a view) are not kinds.
-  Manager is the word of the Core managers.
 - Examples: `ListBoxEditable`, `ToggleButtonBox`, `ButtonModulatorAssign`, `DragValueModulatable`,
   `PanelSync`, `TabLayerCamera`, `ListPrefabSlot`, `TextBoxSearch`.
 - A domain view keeps the exact name of its model, for the view locator.
@@ -341,6 +340,7 @@ The compiler does not check these names. Ask the owner before you change one.
   A property name of a model is a JSON key. A new name needs `[JsonPropertyName]`.
 - Names on the wire: the type name of a message travels. An older build ignores a message
   that it does not know, without an error. Studio and engine must update together.
+  A change of the data on the wire raises `SyncProtocol.Version`.
 - Names in XAML: a binding to a wrong name gives no error. The tests
   `CommandBindingTests` and `RepositoryBindingTests` catch some of them. Add a test
   for each new binding to a command.
@@ -360,7 +360,8 @@ The compiler does not check these names. Ask the owner before you change one.
 - Do not take or read screenshots of the application. The owner looks at the UI.
 - Check a look with a test that measures a value: a color, a size or a position.
   Then tell the owner what to look at.
-- A layout test measures the boxes of the parts. Only the glyph table measures ink.
+- A layout test measures the boxes of the parts. Only `IconInsetPixelTests` (the glyph table) and
+  `TextInsetPixelTests` measure ink.
 
 ## UI kit
 
@@ -385,7 +386,7 @@ The compiler does not check these names. Ask the owner before you change one.
      A step that changes a shared control (ExpanderIndented, Card, EntryContent) also runs the tests that name it.
      A step that adds or removes an expander also runs SectionColorTests and ExpanderLookTests.
      Core: the Redis class the step touches.
-  2. End of a plan, or before a push: the four suites once. Twice only when a
+  2. End of a plan, or before a push: the five suites once (Core, Foundation, UI, Studio, Hap). Twice only when a
      test was flaky in this plan.
 - A mockup gets no tests (see UI kit). Tests come when it becomes a real feature.
 - Report the counts, not the log.
