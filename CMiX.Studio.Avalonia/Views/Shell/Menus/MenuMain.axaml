@@ -65,6 +65,15 @@
                     </MenuItem.Icon>
                 </MenuItem>
 
+                <MenuItem Header="Recover">
+                    <MenuItem
+                        Command="{Binding $parent[Window].DataContext.ProjectFile.RecoverLastSessionCommand}"
+                        Header="Last Session" />
+                    <MenuItem
+                        Command="{Binding $parent[Window].DataContext.ProjectFile.RecoverAutoSaveCommand}"
+                        Header="Auto Save" />
+                </MenuItem>
+
                 <MenuItem Header="-" />
 
                 <MenuItem

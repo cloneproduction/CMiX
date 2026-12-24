@@ -132,6 +132,22 @@ public class MenuMainClickTests : IDisposable
     }
 
     [AvaloniaFact]
+    public void Click_LastSessionWithNoFile_LogsItAndClosesTheMenu()
+    {
+        var (window, viewModel) = ShowWithViewModel();
+        var file = MenuMainEntries.TopItem(window, "File");
+        Click(window, file);
+        var recover = file.Items.OfType<MenuItem>().Single(item => (string?)item.Header == "Recover");
+        ClickEntry(recover);
+        Assert.True(PopupOf(recover).IsOpen);
+
+        ClickEntry(recover.Items.OfType<MenuItem>().Single(item => (string?)item.Header == "Last Session"));
+
+        Assert.Equal("No last session to recover", viewModel.Log.Latest?.Text);
+        Assert.False(PopupOf(file).IsOpen);
+    }
+
+    [AvaloniaFact]
     public void Press_OnTheMainWindow_LeavesPreferencesOpenAndAboutStillOpens()
     {
         var (window, _) = ShowWithViewModel();

@@ -27,6 +27,7 @@
             Caption="Temporary Files"
             ItemsSource="{Binding FolderChoices}"
             PathChosen="FolderPath_PathChosen"
+            PathsDropped="FolderPath_PathsDropped"
             SelectedItem="{Binding SelectedFolderChoice, Mode=TwoWay}" />
 
     </ui:StackPanelSections>

@@ -28,6 +28,21 @@ public class AutoSaveStateTests : IDisposable
         Assert.Equal("D:/Copies", state.Folder);
     }
 
+    [Fact]
+    public void Load_Twice_KeepsTheCurrentSettingsOfTheFile()
+    {
+        var file = FileWith("{ \"Minutes\": 7 }");
+        var state = new AutoSaveState(file);
+        var current = file.Current;
+        current.AutoSave.Minutes = 9;
+
+        state.Load();
+        state.Load();
+
+        Assert.Same(current, file.Current);
+        Assert.Equal(9, state.Minutes);
+    }
+
     [Theory]
     [InlineData("null")]
     [InlineData("{ \"Folder\": null }")]

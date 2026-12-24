@@ -31,7 +31,8 @@ namespace CMiX.Studio.Avalonia.Shell.DependencyInjection;
 // The object graph of the Studio. The app and the tests call it; a test registers its fakes after the call.
 public static class StudioServiceCollectionExtensions
 {
-    public static IServiceCollection AddCMiXStudio(this IServiceCollection services, string settingsPath, string shortcutsPath)
+    public static IServiceCollection AddCMiXStudio(this IServiceCollection services, string settingsPath, string shortcutsPath,
+                                                      string tempFolder)
     {
         services.AddSingleton<Views.Shell.Windows.MainWindow>();
         services.AddSingleton<Main>();
@@ -46,7 +47,7 @@ public static class StudioServiceCollectionExtensions
                                                           provider.GetRequiredService<IUnsavedChangesPrompt>(),
                                                           provider.GetRequiredService<Log>(),
                                                           provider.GetRequiredService<AutoSaveState>(),
-                                                          Path.GetTempPath()));
+                                                          tempFolder));
         services.AddSingleton<SyncSetup>();
         services.AddSingleton<Preferences>();
         services.AddSingleton(ProjectSession.Create);
@@ -55,7 +56,13 @@ public static class StudioServiceCollectionExtensions
                                                         provider.GetRequiredService<StudioSettingsFile>(),
                                                         provider.GetRequiredService<ProjectFile>(),
                                                         provider.GetRequiredService<AutoSaveState>(),
-                                                        Path.GetTempPath(), Environment.ProcessId));
+                                                        tempFolder, Environment.ProcessId));
+        services.AddSingleton(provider => new AutoSave(provider.GetRequiredService<ProjectSession>(),
+                                                       provider.GetRequiredService<ProjectFile>(),
+                                                       provider.GetRequiredService<AutoSaveState>(),
+                                                       provider.GetRequiredService<Log>(),
+                                                       provider.GetRequiredService<TimeProvider>(),
+                                                       tempFolder, Environment.ProcessId));
         services.AddSingleton<StudioStartup>();
         services.AddSingleton<IUnsavedChangesPrompt, UnsavedChangesPrompt>();
         services.AddSingleton<Log>();

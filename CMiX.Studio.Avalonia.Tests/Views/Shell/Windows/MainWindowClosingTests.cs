@@ -5,6 +5,7 @@ using CMiX.Core.Tests.Support;
 using CMiX.Studio.Avalonia.Shell.Logs;
 using CMiX.Studio.Avalonia.Shell.Persistence;
 using CMiX.Studio.Avalonia.Shell.Prompts;
+using CMiX.Studio.Avalonia.Shell.Settings;
 using CMiX.Studio.Avalonia.Tests.Integration;
 using CMiX.Studio.Avalonia.Tests.Support;
 using CommunityToolkit.Mvvm.Input;
@@ -60,6 +61,36 @@ public class MainWindowClosingTests : IDisposable
 
         Assert.True(closed);
         Assert.Equal(0, provider.GetRequiredService<FakeUnsavedChangesPrompt>().TimesAsked);
+    }
+
+    [AvaloniaFact]
+    public async Task Close_TheWindow_WritesTheLastSessionIntoTheChosenFolder()
+    {
+        using var temp = TempFolder.Create("closing");
+        var (provider, window, viewModel) = windows.ShowMainWindow();
+        provider.GetRequiredService<AutoSaveState>().ChooseFolder(temp.Path);
+        viewModel.Project.Name.Value = "The last session";
+        provider.GetRequiredService<UnsavedChanges>().MarkSaved();
+
+        var closed = await ClosesWithin(window, TimeSpan.FromSeconds(2));
+
+        Assert.True(closed);
+        Assert.Contains("The last session", File.ReadAllText(temp.PathOf("quit.cmix")));
+    }
+
+    // A folder in the place of quit.cmix makes the write fail.
+    [AvaloniaFact]
+    public async Task Close_WithAFolderThatRefusesTheWrite_ClosesTheWindow()
+    {
+        using var temp = TempFolder.Create("closing");
+        temp.Folder("quit.cmix");
+        var (provider, window, _) = windows.ShowMainWindow();
+        provider.GetRequiredService<AutoSaveState>().ChooseFolder(temp.Path);
+
+        var closed = await ClosesWithin(window, TimeSpan.FromSeconds(2));
+
+        Assert.True(closed);
+        Assert.False(File.Exists(temp.PathOf("quit.cmix")));
     }
 
     [AvaloniaFact]

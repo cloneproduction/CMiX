@@ -1,11 +1,14 @@
 // SPDX-FileCopyrightText: 2017-2026 CloneProduction Shanghai Company Limited and CMiX contributors
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
+using Avalonia.Headless.XUnit;
 using CMiX.Core.DependencyInjection;
 using CMiX.Core.Tests.Support;
 using CMiX.Studio.Avalonia.Shell.DependencyInjection;
+using CMiX.Studio.Avalonia.Shell.Persistence;
 using CMiX.Studio.Avalonia.Shell.Settings;
 using CMiX.Studio.Avalonia.Shell.Settings.Shortcuts;
+using CMiX.Studio.Avalonia.Tests.Support;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 
@@ -18,9 +21,17 @@ public class StudioServiceCollectionExtensionsTests
     {
         using var temp = TempFolder.PathOnly("studioservices");
         var services = new ServiceCollection().AddCMiXCore()
-            .AddCMiXStudio(temp.PathOf(StudioSettings.FileName), temp.PathOf(ShortcutMap.FileName));
+            .AddCMiXStudio(temp.PathOf(StudioSettings.FileName), temp.PathOf(ShortcutMap.FileName), temp.Path);
         var options = new ServiceProviderOptions { ValidateOnBuild = true, ValidateScopes = true };
 
         Assert.Null(Record.Exception(() => services.BuildServiceProvider(options)));
+    }
+
+    [AvaloniaFact]
+    public void GetRequiredService_AutoSaveTwice_GivesOneObject()
+    {
+        var provider = TestServiceProviderFactory.Create();
+
+        Assert.Same(provider.GetRequiredService<AutoSave>(), provider.GetRequiredService<AutoSave>());
     }
 }

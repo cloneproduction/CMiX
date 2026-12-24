@@ -30,7 +30,10 @@ public static class TestServiceProviderFactory
         var settingsPath = Path.Combine(Path.GetTempPath(), $"cmix-studiosettings-{Guid.NewGuid():N}", StudioSettings.FileName);
         // The defaults, with a file path in the temp folder. A test never reads or writes the file of the user.
         var shortcutsPath = Path.Combine(Path.GetTempPath(), $"cmix-shortcuts-{Guid.NewGuid():N}", ShortcutMap.FileName);
-        serviceCollection.AddCMiXStudio(settingsPath, shortcutsPath);
+        // The copies of the project go here, never into the temp folder of the system. The close of the main window removes it.
+        var tempFolder = TempFolder.PathOnly("studiotemp");
+        serviceCollection.AddSingleton(tempFolder);
+        serviceCollection.AddCMiXStudio(settingsPath, shortcutsPath, tempFolder.Path);
         serviceCollection.AddSingleton<FakeUnsavedChangesPrompt>();
         serviceCollection.AddSingleton<IUnsavedChangesPrompt>(provider => provider.GetRequiredService<FakeUnsavedChangesPrompt>());
         // The defaults, with no file. A test never reads or writes the settings file of the Studio.
@@ -43,8 +46,13 @@ public static class TestServiceProviderFactory
         return serviceCollection.BuildServiceProvider();
     }
 
-    public static CMiX.Studio.Avalonia.Views.Shell.Windows.MainWindow CreateMainWindow(IServiceProvider provider) =>
-        provider.GetRequiredService<StudioStartup>().CreateMainWindow();
+    public static CMiX.Studio.Avalonia.Views.Shell.Windows.MainWindow CreateMainWindow(IServiceProvider provider)
+    {
+        var window = provider.GetRequiredService<StudioStartup>().CreateMainWindow();
+        var tempFolder = provider.GetRequiredService<TempFolder>();
+        window.Closed += (_, _) => tempFolder.Dispose();
+        return window;
+    }
 
     // The common starting point for a test that exercises the app through its real window:
     // build a provider, resolve and show MainWindow, and pump once so the initial layout and

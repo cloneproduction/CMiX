@@ -44,7 +44,7 @@ public sealed partial class AutoSaveState : ObservableObject
         if (file is null)
             return;
 
-        var settings = file.Load().AutoSave ?? new AutoSaveSettings();
+        var settings = file.Current.AutoSave ?? new AutoSaveSettings();
         IsEnabled = settings.IsEnabled;
         Minutes = settings.Minutes;
         Folder = settings.Folder ?? Defaults.Folder;

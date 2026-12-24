@@ -30,7 +30,7 @@ public sealed class StudioStartup
         _provider = provider;
     }
 
-    // Starts the sync, applies the theme roles to the resources, starts the beat animations, and creates the main window.
+    // Starts the sync, applies the theme roles to the resources, starts the beat animations and the autosave timer, and creates the main window.
     public MainWindow Start(IResourceDictionary resources)
     {
         var settingsFile = Get<StudioSettingsFile>();
@@ -42,6 +42,7 @@ public sealed class StudioStartup
         ThemeColors.Apply(resources, Get<ThemeSettingsFile>().Load().Roles());
 
         Get<BeatAnimations>().Attach();
+        Get<AutoSave>().Attach();
 
         return CreateMainWindow();
     }

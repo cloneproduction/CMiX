@@ -24,4 +24,13 @@ public static class MenuMainEntries
     // Opens the top item and returns one of its entries.
     public static MenuItem OpenEntry(Window window, string top, string entry) =>
         EntriesOf(window, top).Single(menuItem => (string?)menuItem.Header == entry);
+
+    // Opens the top item and the submenu of one of its entries, and returns the entries of the submenu.
+    public static List<MenuItem> OpenSubmenu(Window window, string top, string entry)
+    {
+        var item = OpenEntry(window, top, entry);
+        item.Open();
+        TestServiceProviderFactory.Pump();
+        return item.Items.OfType<MenuItem>().ToList();
+    }
 }

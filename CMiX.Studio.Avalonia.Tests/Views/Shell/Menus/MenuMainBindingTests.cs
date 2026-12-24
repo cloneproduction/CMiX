@@ -66,6 +66,22 @@ public class MenuMainBindingTests : IDisposable
     }
 
     [AvaloniaFact]
+    public void Open_TheRecoverEntry_ShowsItsEntriesWithTheirCommandsAndTheLookOfTheMenu()
+    {
+        var (_, window, viewModel) = windows.ShowMainWindow();
+
+        var entries = MenuMainEntries.OpenSubmenu(window, "File", "Recover");
+        var open = MenuMainEntries.OpenEntry(window, "File", "Open");
+
+        Assert.Equal(["Last Session", "Auto Save"], entries.Select(item => (string?)item.Header));
+        Assert.Equal(
+            new ICommand?[] { viewModel.ProjectFile.RecoverLastSessionCommand, viewModel.ProjectFile.RecoverAutoSaveCommand },
+            entries.Select(item => item.Command));
+        Assert.All(entries, item => Assert.True(item.IsEffectivelyVisible));
+        Assert.All(entries, item => Assert.Equal(open.Bounds.Height, item.Bounds.Height));
+    }
+
+    [AvaloniaFact]
     public void Show_TheMainWindow_HasTheTopItemsFileAndEdit()
     {
         var (_, window, _) = windows.ShowMainWindow();
@@ -76,7 +92,7 @@ public class MenuMainBindingTests : IDisposable
     }
 
     [AvaloniaTheory]
-    [InlineData("File", "New,Open,-,Save,Save As,-,Quit")]
+    [InlineData("File", "New,Open,-,Save,Save As,Recover,-,Quit")]
     [InlineData("Edit", "Undo,Redo,-,Preferences,-,About CMiX")]
     public void Open_ATopItem_ShowsItsEntriesInOrder(string top, string entries)
     {

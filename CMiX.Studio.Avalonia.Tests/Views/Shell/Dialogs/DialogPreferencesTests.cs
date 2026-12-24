@@ -6,6 +6,7 @@ using Avalonia.Controls;
 using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
 using Avalonia.Input;
+using Avalonia.Input.Raw;
 using Avalonia.Styling;
 using Avalonia.VisualTree;
 using CMiX.Core.Tests.Support;
@@ -22,6 +23,7 @@ using CMiX.UI.Controls.Paths;
 using CMiX.UI.Controls.Texts;
 using CMiX.UI.Controls.Toggles;
 using CMiX.UI.Panels;
+using CMiX.UI.Tests.Support;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 
@@ -267,6 +269,24 @@ public class DialogPreferencesTests : IDisposable
             Assert.Equal(2, list.ItemCount);
             Assert.Equal(folder, ((AutoSaveFolderChoice)list.SelectedItem!).Name);
         }
+    }
+
+    [AvaloniaFact]
+    public void Drop_AFolderOnTheFolderSelector_SetsAndSelectsTheFolder()
+    {
+        using var temp = TempFolder.Create("preferences");
+        var (autoSave, dialog) = ShowSaveLoadInWindow();
+        var list = Named<ComboBox>(dialog, "pathComboBox");
+        var window = (Window)TopLevel.GetTopLevel(dialog)!;
+        var data = FakeStorageItem.Drag(window, temp.Path);
+        var point = PopupMouse.PointOf(window, list);
+
+        window.DragDrop(point, RawDragEventType.DragEnter, data, DragDropEffects.Copy);
+        window.DragDrop(point, RawDragEventType.Drop, data, DragDropEffects.Copy);
+        TestServiceProviderFactory.Pump();
+
+        Assert.Equal(temp.Path, autoSave.Folder);
+        Assert.Equal(temp.Path, ((AutoSaveFolderChoice)list.SelectedItem!).Name);
     }
 
     [AvaloniaFact]

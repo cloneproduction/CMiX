@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 using System;
+using System.IO;
 using Avalonia;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Markup.Xaml;
@@ -38,7 +39,7 @@ public partial class App : Application
         {
             var serviceCollection = new ServiceCollection();
             serviceCollection.AddCMiXCore();
-            serviceCollection.AddCMiXStudio(StudioSettings.DefaultPath, ShortcutMap.DefaultPath);
+            serviceCollection.AddCMiXStudio(StudioSettings.DefaultPath, ShortcutMap.DefaultPath, Path.GetTempPath());
 
             IServiceProvider serviceProvider = serviceCollection.BuildServiceProvider();
             serviceProvider.GetRequiredService<CrashSave>().Install();

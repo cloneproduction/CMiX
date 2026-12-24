@@ -21,12 +21,23 @@ namespace CMiX.Studio.Avalonia.Tests.Shell.DependencyInjection;
 // The start of the Studio, with an in-memory store, so no test connects to Redis.
 public class StudioStartupTests : IDisposable
 {
-    private readonly IServiceProvider provider = TestServiceProviderFactory.Create(services =>
-        services.AddSingleton<Func<SyncOptions, ISyncStore>>(_ => _ => new InMemorySyncStore()));
+    private readonly FakeTimeProvider time = new();
+    private readonly IServiceProvider provider;
+
+    public StudioStartupTests()
+    {
+        provider = TestServiceProviderFactory.Create(services =>
+        {
+            services.AddSingleton<Func<SyncOptions, ISyncStore>>(_ => _ => new InMemorySyncStore());
+            services.AddSingleton<TimeProvider>(time);
+        });
+    }
 
     public void Dispose()
     {
+        provider.GetRequiredService<AutoSave>().Detach();
         provider.GetRequiredService<SyncPeer>().Stop();
+        provider.GetRequiredService<TempFolder>().Dispose();
         TestServiceProviderFactory.RemoveSettingsFolderOf(provider.GetRequiredService<StudioSettingsFile>());
     }
 
@@ -58,6 +69,17 @@ public class StudioStartupTests : IDisposable
         Assert.True(project.Name.IsActive);
         Assert.True(project.Hidden.IsActive);
         Assert.True(project.Solo.IsActive);
+    }
+
+    [AvaloniaFact]
+    public void Start_TheStudio_StartsTheTimerOfTheAutoSave()
+    {
+        Start();
+        var timersAfterStart = time.TimerCount;
+
+        provider.GetRequiredService<AutoSave>().Detach();
+
+        Assert.Equal(timersAfterStart - 1, time.TimerCount);
     }
 
     [AvaloniaFact]

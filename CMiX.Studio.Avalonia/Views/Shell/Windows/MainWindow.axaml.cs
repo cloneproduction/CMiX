@@ -11,6 +11,7 @@ using Avalonia.LogicalTree;
 using Avalonia.VisualTree;
 using Avalonia.Xaml.Interactivity;
 using CMiX.Studio.Avalonia.Shell.Logs;
+using CMiX.Studio.Avalonia.Shell.Persistence;
 using CMiX.Studio.Avalonia.Shell.Settings;
 using CMiX.Studio.Avalonia.Shell.Windows;
 using CMiX.Studio.Avalonia.Views.Shell.Keyboard;
@@ -43,13 +44,19 @@ public partial class MainWindow : Window
 
     private readonly WindowCloseRules? closeRules;
 
-    public MainWindow(PanelFocusCycle panelFocus, StudioSettingsFile settingsFile, WindowContext context, WindowCloseRules closeRules)
+    public MainWindow(PanelFocusCycle panelFocus, StudioSettingsFile settingsFile, WindowContext context, WindowCloseRules closeRules,
+                      ProjectFile projectFile, AutoSave autoSave)
     {
         PanelFocus = panelFocus;
         this.closeRules = closeRules;
         textGuard = Build();
         WindowContext.SetContext(this, context);
-        Closed += (_, _) => settingsFile.SaveCurrent();
+        Closed += (_, _) =>
+        {
+            projectFile.WriteLastSession();
+            autoSave.Detach();
+            settingsFile.SaveCurrent();
+        };
     }
 
     public MainWindow()
