@@ -66,14 +66,18 @@ shader CMiXGrid_TextureFX : CMiXSourceBase, CMiXLatticeCells, CMiXNoiseHash, CMi
     }
 
     // The distance of local to the nearest border of its cell. local is in the grid, not turned.
-    // The neighbours are the next cell of the row and the two nearest cells of the next row.
+    // The neighbours are the next cell of the row, the two nearest cells of the next row
+    // and the nearest cell two rows away, which touches this cell on a flat staggered grid.
     float BorderDistance(float2 local, float size, float stagger, float rowHeight)
     {
         float rh = size * rowHeight;
         float shift = frac(stagger) * size;
         float d = BisectorDistance(local, float2(size, 0));
         d = min(d, BisectorDistance(local, float2(shift, rh)));
-        return min(d, BisectorDistance(local, float2(shift - size, rh)));
+        d = min(d, BisectorDistance(local, float2(shift - size, rh)));
+        float shift2 = frac(2 * stagger);
+        shift2 = shift2 - floor(shift2 + 0.5);
+        return min(d, BisectorDistance(local, float2(shift2 * size, 2 * rh)));
     }
 
     // Turns Local of the lattice back into the grid.
