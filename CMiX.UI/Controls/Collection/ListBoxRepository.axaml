@@ -18,7 +18,7 @@
 
             <ui:ButtonIcon
                 x:Name="removeButton"
-                Command="{Binding DeleteCommand, ElementName=listBoxRepository}"
+                Command="{Binding RemoveCommand,ElementName=listBoxRepository}"
                 CommandParameter="{Binding SelectedItem, ElementName=listBoxRepository}"
                 DockPanel.Dock="Right"
                 IconKey="Remove" />

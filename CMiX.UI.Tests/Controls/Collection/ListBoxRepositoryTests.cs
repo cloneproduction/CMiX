@@ -85,7 +85,7 @@ public class ListBoxRepositoryTests
     {
         object? received = null;
         var command = new RelayCommand<object?>(p => received = p);
-        var (_, detail, entries) = Show(d => d.DeleteCommand = command);
+        var (_, detail, entries) = Show(d => d.RemoveCommand = command);
         detail.SelectedItem = entries[1];
         Dispatcher.UIThread.RunJobs();
         var delete = detail.GetVisualDescendants().OfType<Button>().Single(b => b.Name == "removeButton");

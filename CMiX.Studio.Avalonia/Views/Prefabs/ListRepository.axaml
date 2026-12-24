@@ -11,9 +11,9 @@
     <ui:ListBoxRepository
         x:Name="detailList"
         AddContent="{Binding AddContent, ElementName=listRepository}"
-        DeleteCommand="{Binding RemoveEverywhereCommand}"
         DetailContent="{Binding EditingPanel, ElementName=listRepository}"
         ItemsSource="{Binding ItemsSource, ElementName=listRepository}"
+        RemoveCommand="{Binding RemoveEverywhereCommand}"
         SelectedItem="{Binding SelectedItem, Mode=TwoWay}">
 
         <ui:ListBoxRepository.DataTemplates>

@@ -174,7 +174,7 @@ public class CommandBindingTests : IDisposable
 
         var list = view.GetVisualDescendants().OfType<ListBoxRepository>().Single();
 
-        Assert.Same(manager.RemoveEverywhereCommand, list.DeleteCommand);
+        Assert.Same(manager.RemoveEverywhereCommand, list.RemoveCommand);
     }
 
     [AvaloniaFact]

@@ -44,13 +44,13 @@ public partial class ListBoxRepository : UserControl
     }
 
     // Runs with the selected item as its parameter.
-    public static readonly StyledProperty<ICommand?> DeleteCommandProperty =
-        AvaloniaProperty.Register<ListBoxRepository, ICommand?>(nameof(DeleteCommand));
+    public static readonly StyledProperty<ICommand?> RemoveCommandProperty =
+        AvaloniaProperty.Register<ListBoxRepository, ICommand?>(nameof(RemoveCommand));
 
-    public ICommand? DeleteCommand
+    public ICommand? RemoveCommand
     {
-        get => GetValue(DeleteCommandProperty);
-        set => SetValue(DeleteCommandProperty, value);
+        get => GetValue(RemoveCommandProperty);
+        set => SetValue(RemoveCommandProperty, value);
     }
 
     public static readonly StyledProperty<Control?> AddContentProperty =
