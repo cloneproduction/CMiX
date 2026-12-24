@@ -15,7 +15,7 @@
       </p:NodeReference>
       <Patch Id="BjnNngzXQuqQR82LV9HIT9">
         <Canvas Id="JfmXxCYustaPonif9cOSKH" CanvasType="Group">
-          <Node Bounds="93,1597,424,399" Id="JKutNzeJ7m2MHlBlFzCGca">
+          <Node Bounds="93,1577,424,419" Id="JKutNzeJ7m2MHlBlFzCGca">
             <p:NodeReference LastCategoryFullName="Primitive" LastDependency="Builtin">
               <Choice Kind="StatefulRegion" Name="Region (Stateful)" Fixed="true" />
               <CategoryReference Kind="Category" Name="Primitive" />
@@ -258,6 +258,39 @@
                 <Pin Id="PJdsVIYQFUeLLcW3VOazYf" Name="Tex Coord" Kind="InputPin" />
                 <Pin Id="U5Mnb8f3V9zNckdCsHaRHY" Name="BackgroundColor" Kind="InputPin" />
                 <Pin Id="TJ3oHbFeQJgQdwIRQlby63" Name="Output 2" Kind="OutputPin" />
+              </Node>
+              <Node Bounds="303,1600,46,26" Id="Qb2tapCcL5xOjsw0aKKCcw">
+                <p:NodeReference LastCategoryFullName="CMiX.Engine.Texturing.Filters.Blur" LastDependency="CMiX_ENGINE.Definitions.vl">
+                  <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
+                  <CategoryReference Kind="Category" Name="CMiX" />
+                  <CategoryReference Kind="ClassType" Name="Blur" />
+                  <Choice Kind="OperationCallFlag" Name="Create" />
+                </p:NodeReference>
+                <Pin Id="POKBdM7URsFNUWZV0LGXJx" Name="Node Context" Kind="InputPin" IsHidden="true" />
+                <Pin Id="ITttCZAeOt6PDle1BZaqck" Name="ViewModel" Kind="InputPin" />
+                <Pin Id="APVGT556qA6LiK7a4xtVmm" Name="Output" Kind="StateOutputPin" />
+              </Node>
+              <Node Bounds="303,1630,48,26" Id="M6LVHQ85uBVMbTwzBqNbtv">
+                <p:NodeReference LastCategoryFullName="CMiX.Engine.Texturing.Filters.BlurGlow" LastDependency="CMiX_ENGINE.Definitions.vl">
+                  <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
+                  <CategoryReference Kind="Category" Name="CMiX" />
+                  <CategoryReference Kind="ClassType" Name="BlurGlow" />
+                  <Choice Kind="OperationCallFlag" Name="Create" />
+                </p:NodeReference>
+                <Pin Id="RaL438TUA3pPcMiWulez97" Name="Node Context" Kind="InputPin" IsHidden="true" />
+                <Pin Id="RV79ppMPa1pM4BbtplwMo1" Name="ViewModel" Kind="InputPin" />
+                <Pin Id="JLAacdeabanNJIKdOoCCq0" Name="Output" Kind="StateOutputPin" />
+              </Node>
+              <Node Bounds="401,1641,60,26" Id="Uh9Flu1902DMwoGL18OepA">
+                <p:NodeReference LastCategoryFullName="CMiX.Engine.Texturing.Filters.Convolution" LastDependency="CMiX_ENGINE.Definitions.vl">
+                  <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
+                  <CategoryReference Kind="Category" Name="CMiX" />
+                  <CategoryReference Kind="ClassType" Name="Convolution" />
+                  <Choice Kind="OperationCallFlag" Name="Create" />
+                </p:NodeReference>
+                <Pin Id="OZ8zz50SsTsLujZGqib6Nu" Name="Node Context" Kind="InputPin" IsHidden="true" />
+                <Pin Id="RLsU4zSjXmTOUujAmzBElR" Name="ViewModel" Kind="InputPin" />
+                <Pin Id="FVamIck2e0pMEr7qSqtBVg" Name="Output" Kind="StateOutputPin" />
               </Node>
             </Patch>
           </Node>
