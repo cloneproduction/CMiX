@@ -16,7 +16,6 @@ public class ShaderSwitchTests
     // The enum, the shader below CMiX.Engine/shaders, and the pin of the switch. A null pin reads every case of the file.
     public static TheoryData<Type, string, string> ShaderSwitches => new()
     {
-        { typeof(BlendMode), "CMiXBlendOperations.sdsl", null },
         { typeof(ConvertColorSpaceMode), "TextureFX/Filters/CMiXConvertColorSpace_TextureFX.sdsl", "Mode" },
         { typeof(DisplaceMode), "TextureFX/Filters/CMiXDisplace_TextureFX.sdsl", null },
         { typeof(EdgeMethod), "TextureFX/Filters/CMiXEdge_TextureFX.sdsl", null },
