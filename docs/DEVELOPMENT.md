@@ -80,8 +80,10 @@ server, so composing and rendering can run on separate machines.
 ## Test
 
     dotnet test CMiX.Core.Tests\CMiX.Core.Tests.csproj
+    dotnet test CMiX.Foundation.Tests\CMiX.Foundation.Tests.csproj
     dotnet test CMiX.UI.Tests\CMiX.UI.Tests.csproj
     dotnet test CMiX.Studio.Avalonia.Tests\CMiX.Studio.Avalonia.Tests.csproj
+    dotnet test CMiX.Hap\CMiX.Hap.Tests\CMiX.Hap.Tests.csproj
 
 ## Code style
 
@@ -490,7 +492,7 @@ come from the value editors of vvvv:
 - When the owner is outside the control, it sets the pseudo class through `IPseudoClasses`.
 - A variant that XAML chooses is a class.
 - A class with no user is removed. A state property with no reader is not registered.
-- `OutsideClick` is the one static class with state, because an Avalonia class handler is static.
+- Static state follows the rule in `.claude/CLAUDE.md`, section Code patterns. `OutsideClick` has static state because an Avalonia class handler is static.
 
 The project tree view, `PanelProjectTree`, is made of behaviors in `CMiX.Studio.Avalonia/Views/Tree/Input`. The view declares them in
 `Interaction.Behaviors`, in the order that they watch the tree, and builds one `TreeContext`: its named controls, its lifetime, its
@@ -683,8 +685,8 @@ in the autocomplete. The Color, Popup and Drag families work the same way.
   `EditorVector2`, `SelectorColor`.
 - The dimension is a digit: `EditorVector3`, `EditorInteger2`, `SelectorAxis3`. Never 2D, 3D, XY
   or XYZ.
-- The kind stays at the end for converters (`...Converter`), for a real
-  `Behavior<T>` (`...Behavior`) and for static helpers (`...Helper`). An attached
+- The kind stays at the end for converters (`...Converter`) and for a real
+  `Behavior<T>` (`...Behavior`). An attached
   feature has a plain name: `IpAddressOnly`, `SelectOnFocus`, `DragHandle`, `ScrollStep`.
   Its on/off switch is `IsEnabled`.
 - The word `Captioned` is at the end of a name only when the control is the standard
