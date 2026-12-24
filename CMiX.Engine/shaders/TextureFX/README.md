@@ -255,7 +255,7 @@ Categories: G1 source, G2 per pixel, G3 neighbourhood, G4 position dependent, G5
 | `Sources/CMiXSolidColor_TextureFX.sdsl` | G1 | New. The own file of AddonColor. Every pixel takes Color, its alpha too | 0 | Yes |
 | `Sources/CMiXTexCoord_TextureFX.sdsl` | G1 | New. The own file of TexCoord. Red and green hold x and y of the composition position after Transform, 0 to 1, y down; blue is 0 and alpha 1. The output is data, not a color, in a 32 bit float texture. The position is the composition position, so a sub rectangle equals the crop of the whole composition | 0 | Yes. The value is the float composition position of the pixel center, so two machines can differ by a bit |
 | `Sources/CMiXLava_TextureFX.sdsl` | G1, G9 | New. The own file of Lava. The sum of Octaves octaves of the absolute value of a gradient noise, between two colors. The noise is the classic noise of the old node, with its gradients near an octahedron, its scale `2.2` and the gradient scale `1.79 - 4.27 * Phi * g . g` that Phi changes; the integer hash of the cell corners of `CMiXNoiseHash` replaces its permutation polynomial. The position is the composition position in cells, so a sub rectangle equals the crop of the whole composition. Time is the shared pin, never a local clock | 0 | Yes. A cell edge can move by one pixel between two machines: the position of a cell is the floor of a float |
-| `Sources/CMiXPillow_TextureFX.sdsl` | G1 | New. The own file of Pillow. The product of two one axis smoothsteps of the distance to the composition edges, each with a flat middle of Size and a curve of Falloff, mixes two colors in linear light. The position is in parts of the composition, so a sub rectangle equals the crop of the whole composition | 0 | Yes. The shape is smooth, so a float position that differs by a bit gives the same color |
+| `Sources/CMiXPillow_TextureFX.sdsl` | G1 | New. The own file of Pillow. The product of two one axis smoothsteps of the distance to the composition edges, each with a flat middle of Size and a curve of Falloff, mixes two colors on encoded values. The position is in parts of the composition, so a sub rectangle equals the crop of the whole composition | 0 | Yes. The shape is smooth, so a float position that differs by a bit gives the same color |
 | `Filters/CMiXColorCurves_TextureFX.sdsl` | G2, the curve strip on Input 2 | New. The file of ColorCurves. Each encoded channel reads its own curve in the strip on Input 2, and the alpha reads the alpha curve. Nothing on Input 2 gives the exact input | 0, plus the Transform reach | Yes. The strip is a shared static texture, not a tile. Transform rotation and scale are single machine |
 
 `Texturize_CMiX` samples `Texture0` near the tile origin for every pixel. A later conversion is possible: a grid in composition space and the aspect from `CompositionResolution`.
@@ -834,7 +834,7 @@ Grid is the lattice of `CMiXLatticeCells`: `10 * Size` composition texels betwee
 distance between two rows, each row moved by Stagger cells, turned by Grid Rotation around the composition center. A cell center
 is at the composition center, so the grid is the same on every machine. Shape Lines draws a line of Line texels on the
 cell borders, Dots a dot of radius Dot times the distance of two cell centers at each center, Cells a flat hash per cell from Seed. Softness is in
-composition texels, and the soft edge of a line or a dot mixes in linear light. The value of Cells is a level, so its lerp
+composition texels, and the soft edge of a line or a dot mixes on encoded colors. The value of Cells is a level, so its lerp
 runs on encoded colors. ColorA is the background, ColorB the line or the dot. A row names only the pins that it sets. The
 other pins keep their defaults. R is `CompositionResolution`.
 
@@ -866,8 +866,8 @@ other pins keep their defaults. g is the Gamma of the old node.
 Rectangle draws a shape around the composition center with the width and the height Size, in composition heights.
 The Transform moves and turns it. Sides is a whole number, 3 and more: 4 is a rectangle, and Roundness is its corner radius as a part of the half of the shorter side. Sides 3
 and more is a polygon, Roundness 1 makes it round. Softness is the width of the glow outside
-the edge, and Falloff is the curve of the glow: a pow on the coverage. The coverage is light, so the glow mixes ColorA
-(outside) and ColorB (inside) in linear light, the alpha too. The glow of a polygon is exact only when
+the edge, and Falloff is the curve of the glow: a pow on the coverage. The coverage is a level, so the glow mixes ColorA
+(outside) and ColorB (inside) on encoded colors, the alpha too. The glow of a polygon is exact only when
 Size is square. A row names only the pins that it sets. The other pins keep their defaults. a is the aspect `R.x / R.y`.
 
 | Preset | Pins | What differs |
@@ -931,7 +931,7 @@ defaults.
 Checkerboard cuts the composition into cells of `10 * Size` composition texels wide and `10 * Size * RowHeight` high. Four cells
 meet at the composition center, so the board is the same on every machine. The cells of the same parity in x and y have
 ColorA, the others ColorB. Softness is the width of the soft edge in composition texels: the step is blurred with a box
-of that width, and the two colors mix in linear light, the alpha too. The defaults give square cells of 64 texels. A row
+of that width, and the two colors mix on encoded values, the alpha too. The defaults give square cells of 64 texels. A row
 names only the pins that it sets. The other pins keep their defaults. R is `CompositionResolution`.
 
 | Preset | Pins | What differs |
@@ -1568,7 +1568,7 @@ and the colors are as in Noise. A row names only the pins that it sets. The othe
 Pillow takes on each axis `e = 1 - 2 * abs(cuv - 0.5)`: 1 on the center line, 0 at the edges of the composition, in parts
 of the composition, so the shape fills the frame on any aspect. Each axis gives `smoothstep(0, 1 - Size, e) ^ Falloff`,
 and the coverage is the product of the two axes. Size is the width and the height of the full middle, as parts of the
-composition. The coverage is light, so it mixes ColorA (at the edges) and ColorB (in the middle) in linear light, the
+composition. The coverage is a level, so it mixes ColorA (at the edges) and ColorB (in the middle) on encoded colors, the
 alpha too. A row names only the pins that it sets. The other pins keep their defaults.
 
 | Preset | Pins | What the preset corrects |
