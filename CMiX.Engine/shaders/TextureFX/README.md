@@ -162,7 +162,7 @@ It also holds three functions for the rows and the borders of the cells:
 * `PremultipliedInput(c)`: a read of the input that is ready for a sum of taps.
 * `LerpInput(a, b, t)`: the lerp of two straight colors. The filter base uses it for Mix, `CMiXKernelReduce` for Reduce, and Blur Glow for Amount.
 
-`Common/CMiXPremultipliedInput.sdsl` holds the pin `InputPremultiplied`, off by default, and replaces the three methods. Ten filters list it last in their inheritance list: Blur, Blur Glow, Sharpen, Remove Grain, Motion, Spreading, Kuwahara, Kuwahara Square, Gradient Map and Threshold. With the pin off, the filter gives the same output as without the mixin. With the pin on, every read of the input is premultiplied:
+`Common/CMiXPremultipliedInput.sdsl` holds the pin `InputPremultiplied`, off by default, and replaces the three methods. Eleven filters list it last in their inheritance list: Blur, Blur Glow, Sharpen, Remove Grain, Motion, Spreading, Kuwahara, Kuwahara Square, Gradient Map, Threshold and Convolution. With the pin off, the filter gives the same output as without the mixin. With the pin on, every read of the input is premultiplied:
 
 * vvvv makes each mip level with a plain mean. The mean of straight colors mixes the black of a clear area into the edge, and a dark ring shows. The mean of premultiplied colors is correct.
 * Put `CMiXPremultiply` before the filter and set Input Premultiplied on. The two go together: the node alone darkens, the pin alone brightens.
@@ -182,7 +182,6 @@ It also holds three functions for the rows and the borders of the cells:
   * Drop Shadow reads only the alpha of the mip levels.
   * Height Shadows reads the mip levels of Input 2, not of the input.
   * Edge, Emboss, Normal Map, Metallica and Anaglyph read a change, a height or a depth, and keep plain mips.
-  * Convolution is open. It still reads plain mips.
 
 `Common/CMiXNoiseHash.sdsl` holds the integer hash and the noises. The cell corners are integer, so they hash the same on every machine.
 
@@ -773,7 +772,18 @@ Blend stage. Normalize acts on Custom only: Normalize 1 divides the sum of the t
 is not 0; Normalize 0 keeps the raw sum. The fixed grids already give the right level.
 Bias is a level added after: it is encoded, so 0.5 is mid grey. The result is clamped at 0 and not at 1. The clamp
 comes before the Blend stage, because the encode of a value below 0 gives NaN. Amount mixes the result with the input: 0
-gives the exact input, 1 the full kernel. The alpha of the result is the alpha of the input: a convolution of the alpha gives dark fringes. A row names
+gives the exact input, 1 the full kernel. The alpha of the result is the alpha of the input: a convolution of the alpha gives dark fringes.
+
+What a tap on a clear area counts as:
+
+* Sharpen and Soften: the color of the center tap, so a flat shape stays flat at its edge. A tap with a part alpha mixes the two
+  colors by its alpha, so on a layer with alpha 0.5 everywhere the kernel has half its effect.
+* Edge, HighPass, Emboss and Custom: the color that the clear texel holds, black in the normal case, so a line or a relief shows
+  around a shape. With Input Premultiplied on, a clear texel is always black, and a tap with less alpha than the pixel reads darker.
+* With Input Premultiplied on, Sharpen and Soften keep the edge color also at a Mip above 0 and at an Angle that puts the taps
+  between texels. With it off, such a tap is already mixed with the clear area, and the edge of a shape changes.
+
+A row names
 only the pins that it sets. The other pins keep their defaults, Blend Mode is Normal and Mix is (1, 1, 1, 1). C is the
 Contrast of the old HighPass node.
 
