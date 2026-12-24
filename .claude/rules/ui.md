@@ -88,3 +88,11 @@ A control never sets the space around itself. Its parent sets it.
   of its `PopupPlace` again. `PopupMoveTests` keeps it so.
 - A popup does not move when its content changes. `PopupSession` owns one open popup, and `PopupSessions` keeps the open popups of a window.
 - The rules and the design are in docs/popups.md.
+
+## Input
+
+- A control with a temporary mode (an edit, a rename, a recording, a grab, a drag) implements `IModeTemporary`
+  and ends it with `PressEndsMode`: a left press outside commits, a right press cancels and opens no menu
+  (`PressRuleTests`).
+- A search box names the control it filters with `SearchScope.Of`. A press inside that control keeps the
+  focus in the box, so the user can keep typing (`ListGroupedSearchTests`).

@@ -106,41 +106,25 @@ A schema in the chat follows these rules:
 
 ## Code patterns
 
-- State objects use CommunityToolkit.Mvvm (ObservableObject, [ObservableProperty],
-  RelayCommand, AsyncRelayCommand). Services are singletons, registered in
-  `AddCMiXCore` with constructor injection. Each host starts its peer
-  with `SyncPeerStartup` (`StartAsStudio`, `StartAsEngineInline`, `StartAsEngineOnQueue`).
+- State objects use CommunityToolkit.Mvvm. Services are singletons, registered in `AddCMiXCore` with
+  constructor injection. Each host starts its peer with `SyncPeerStartup`.
 - No static state. A new one needs a yes from the owner. `StaticStateTests` holds the list, with a reason for each.
-- A setting of the user or of the machine goes into Preferences (DialogPreferences), never into a panel of the main UI.
-  Project data stays in the project.
-- Wire data uses MessagePack through VL.Serialization.MessagePack. Project
-  files and hashes use System.Text.Json with ProjectSerializer.Options.
-- Namespaces follow the folder. The view of a Core class is in the folder that the class has in CMiX.Core
-  (`ViewFolderTests`). The enums in `CMiX.Core/Shaders` keep the namespace `CMiX.Shaders`:
-  the VL patches and the `EnumType` of the shader files name it. The views of CMiX.Studio.Avalonia keep the one namespace
-  CMiX.Studio.Avalonia.Views for the view locator (see docs/DEVELOPMENT.md).
-  Every other control has the namespace of its folder (`FolderTests`).
-  CMiX.Core has nullable disabled; the Avalonia
-  projects have it enabled.
+- A setting of the user or of the machine goes into Preferences, never into a panel of the main UI. Project
+  data stays in the project.
+- Wire data uses MessagePack through VL.Serialization.MessagePack. Project files and hashes use
+  System.Text.Json with `ProjectSerializer.Options`.
+- A namespace follows its folder (`FolderTests`, `ViewFolderTests`). Two exceptions: the views of the Studio
+  are all in `CMiX.Studio.Avalonia.Views`, and the enums in `CMiX.Core/Shaders` are in `CMiX.Shaders`.
+- CMiX.Core has nullable disabled. The Avalonia projects have it enabled.
 - The UI never waits for Redis. Every store call runs on a background task.
 - StackExchange.Redis stays on 2.8.31, the version the vvvv Redis package ships.
-- No boolean flag parameter: two named methods. No optional parameter that
-  changes what a method does.
-- A constructor assigns fields. It may subscribe to events of its parameters and register itself.
-  It never starts a task or opens a connection. No tuple across a method boundary.
-- A condition reads as plain text: an if block before a ternary, a switch
-  expression or a one-liner.
-- A size, a color or a margin comes from a token. A new hardcoded value is a
-  finding.
-- The SPDX header on every new .cs file. The files are CRLF: edit with the Edit
-  tool, never with sed -i.
-- A control with a temporary mode (an edit, a rename, a recording, a grab, a drag)
-  implements `IModeTemporary` and ends it with `PressEndsMode`: a left press outside
-  commits, a right press cancels and opens no menu. `PressRuleTests` keeps it so.
+- No boolean flag parameter: two named methods. No optional parameter that changes what a method does.
+  No tuple across a method boundary.
+- A constructor assigns fields. It may subscribe to events of its parameters and register itself. It never
+  starts a task or opens a connection.
+- A condition reads as plain text: an if block before a ternary, a switch expression or a one-liner.
+- The SPDX header on every new .cs file. The files are CRLF: edit with the Edit tool, never with `sed -i`.
 - `IPrefab.Hidden.Value` and `PrefabManager.Hidden.Value` are true when the item is hidden.
-- A search box names the control it filters with `SearchScope.Of`. A press inside that control
-  keeps the focus in the box, so the user can keep typing. `Press_OnAHeaderAndAnEntryWhileSearching_KeepsTheFocusInTheSearchField`
-  in `ListGroupedSearchTests` keeps it so.
 
 ## UI rules
 
