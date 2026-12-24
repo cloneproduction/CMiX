@@ -13,10 +13,10 @@ server, so composing and rendering can run on separate machines.
   The rule: a type that uses no subject is in CMiX.Foundation. A subject is in CMiX.Core.
 - CMiX.Core: shared domain model and services (compositions, layers, prefabs, modulation) used by both the Studio
   and the engine. It references CMiX.Foundation.
-- CMiX.UI: the controls, styles and helpers of the UI that do not need the
-  model. It does not reference CMiX.Core. See "The UI library" below.
+- CMiX.UI: the controls, styles and helpers of the UI that know no
+  Core class. It does not reference CMiX.Core. See "The UI library" below.
 - CMiX.Studio.Avalonia: the Studio UI, built on Avalonia. It holds the views of
-  the model and uses CMiX.UI for the generic controls. This is where active UI
+  the Core classes and uses CMiX.UI for the generic controls. This is where active UI
   work happens.
 - CMiX.UI.Gallery: a window that shows every control of CMiX.UI in every state.
 - CMiX.Hap: the HAP player of the engine, with its vvvv node and its tests. See [CMiX.Hap/README.md](../CMiX.Hap/README.md).
@@ -44,7 +44,7 @@ server, so composing and rendering can run on separate machines.
       in the saved projects.
     - `CMiX.Core/Shaders`: see below.
   - When a Core type gets another namespace, vvvv finds the type again in most nodes. A slot whose type is pinned
-    does not: choose its type again in the patch. Also raise `SyncProtocol.Version` and add the model to `LegacyTypeNames`.
+    does not: choose its type again in the patch. Also raise `SyncProtocol.Version`. An old project can break for now (see Project files). A model that a preset holds still gets a line in `LegacyTypeNames`.
     To check the patch, run `build/check-patch.ps1` one time at the end of the work, in a scratch copy. It compiles the patch with the compiler of vvvv and
     prints `OK` or the errors. It does not see a node whose pins changed, and it does not prove that the engine runs.
   - `CMiX.Engine/shaders`: the shaders of the engine. `shaders/TextureFX` holds the
@@ -65,7 +65,7 @@ server, so composing and rendering can run on separate machines.
 - CMiX.Console: a headless engine. It joins the sync and applies the updates,
   without a window.
 - CMiX.Foundation.Tests, CMiX.Core.Tests, CMiX.UI.Tests and CMiX.Studio.Avalonia.Tests: automated
-  tests for the base, the shared model, the UI library and the Studio views respectively. A test is in
+  tests for the base, the shared Core, the UI library and the Studio views respectively. A test is in
   the folder of the type that it tests. A test of a rule of the whole project is in the root.
   CMiX.Foundation.Tests references only CMiX.Foundation, so its build proves the cut. A test of the base that
   needs a subject stays in CMiX.Core.Tests.
@@ -197,7 +197,7 @@ the editor.
 
 The editors with a Reset menu are `SliderCMiX`, `DragValue`,
 `ToggleButtonCaptioned`, `ComboBoxCaptioned` and `ToggleButtonCMiX`. Use
-`ToggleButtonCMiX`, not `ToggleButton`, for a toggle that edits a model value.
+`ToggleButtonCMiX`, not `ToggleButton`, for a toggle that edits a value of a Core class.
 Bind the `ResetCommand` of an editor to the `ResetCommand` of the value.
 `DragValueInteger` is a `DragValue` for whole numbers: it starts with `IsInteger` on and
 steps of 1. It takes the same bindings as `DragValue`:
@@ -287,8 +287,8 @@ public GenericValueModel<float> Speed { get; set; } = new(1.0f);        // BlurM
 ```
 
 - A control with a part under another name than its model implements `IHasParts`.
-- A property with a new name gives its part a new ID. Keep the old key of the file in `LegacyProperties`, and add one
-  to `SyncProtocol.Version`.
+- A property with a new name gives its part a new ID. Add one to `SyncProtocol.Version`. An old project can break for
+  now (see Project files). A property that a preset holds keeps its old key.
 - `UniqueIdTests` fails when two parts have one ID. `TwoPeerTests` fails when a value does not reach the engine.
   `ModelNamesTests` fails when a property of a model has no control property with its name.
 
@@ -353,6 +353,8 @@ The emergency save in the temp folder holds paths relative to that folder. Open 
 
 The start check reports "Not in sync" when you open a project on a machine other than the one that pushed the Redis snapshot, because the absolute paths differ. Click Push on that machine.
 
+For now, a project file of an older version can break. A change of a model, a JSON key or a fixed ID needs no upgrade code for a project file. Say in one line what breaks. The presets of the user keep working: a renamed model or property that a preset holds (a filter, a source, a value in it) keeps its old name, as `.claude/CLAUDE.md` says in "Names in a preset file". The upgrade code that exists stays. The owner says when this rule changes.
+
 A project file saved before version 1.0.0 stores the Gamma of a gradient, the Frequency and Contrast of a bubble noise and the Cell Count of a checker board as plain values. `ModulatableValueUpgradeJsonConverter` reads that shape into the modulatable shape when the file opens, and the next save writes the new shape. Remove the class, its line in `ProjectSerializer.Options`, its test class and this note when no project file from before that version needs to open.
 
 ## Views and folders
@@ -360,12 +362,12 @@ A project file saved before version 1.0.0 stores the Gamma of a gradient, the Fr
 One subject has one word: CMiX.Core gives it, else CMiX.UI, else the Studio. The code of a subject is in `<Subject>`,
 its controls are in `Views/<Subject>`. `FolderWordsTests` keeps it so.
 
-`ViewModelToViewTemplate` finds the view of a model by name. The view has the type
-name of the model, for example `Blur` for the model `Blur`. It looks only at the
+`ViewModelToViewTemplate` finds the view of a Core class by name. The view has the type
+name of the class, for example `Blur` for the class `Blur`. It looks only at the
 controls in the namespace `CMiX.Studio.Avalonia.Views`. Two views with the same name
 make the locator throw.
 
-The view of a model has the namespace `CMiX.Studio.Avalonia.Views`, whatever the
+The view of a Core class has the namespace `CMiX.Studio.Avalonia.Views`, whatever the
 folder. A view can move to another folder without a change to its namespace or its
 `x:Class`. The view of a Core class is in the folder that the class has in CMiX.Core. `ViewFolderTests` keeps it so.
 Every other type has the namespace of its folder, so the locator does not see it. `FolderTests` keeps it so.
@@ -432,13 +434,13 @@ are in `.claude/CLAUDE.md`, section Folders and names of the Studio.
 
 ## The UI library
 
-`CMiX.UI` holds what does not need the model: the value editors, the color picker,
+`CMiX.UI` holds what needs no Core class: the value editors, the color picker,
 the text inputs, the panels, the popups, the menus, the drag code,
 the converters and the theme. It does not reference `CMiX.Core` or the Studio.
 `LibraryBoundaryTests` in CMiX.UI.Tests fails when it does.
 
 A type belongs in the library when it uses no Core type and has no domain name. A
-control binds to its model by property name only, for example `Value`, `Caption`
+control binds to its data by property name only, for example `Value`, `Caption`
 and `ResetCommand`.
 
 An application uses the library in two steps:
@@ -571,7 +573,7 @@ DragValue and a slider.
 ### Panels of a list
 
 The panels in `Collection` get their data only through their own properties. They never
-read the DataContext, so they know no model. The application sets the properties in its
+read the DataContext, so they know no Core class. The application sets the properties in its
 own XAML, for example `Title="{Binding Name.Value}"`. The test
 `CollectionPanelContractTests` fails when a binding in these files reads the DataContext.
 
@@ -602,7 +604,7 @@ own XAML, for example `Title="{Binding Name.Value}"`. The test
   (`BadgesKindCount`) into the `Suffix`: a closed section shows the icon of the kind with the number of items.
   Each section keeps its own `BadgesState` and lets go of the items when it leaves the visual tree.
   `SectionBadges.CountsModulated` adds the Modulator badge with the number of modulated values. A section counts the
-  editors in its body, nested sections included. A `Card` counts the values of its model (`IModulatable.Modulators.Bindables`)
+  editors in its body, nested sections included. A `Card` counts the values of its item (`IModulatable.Modulators.Bindables`)
   and shows the badges in its own `Suffix`. The style `Shell/Themes/Styles/SectionBadges.axaml` of the Studio sets
   `CountsModulated` on every `ExpanderIndented` and every `Card`. A host with no modulated value shows no badge, and its
   name and its toggles stay in place. A section scans its body again only when an editor loads or leaves, or when a DataContext changes,
@@ -648,7 +650,7 @@ own XAML, for example `Title="{Binding Name.Value}"`. The test
   parent of the content that it shows in its template. Then a `TemplateBinding` inside that
   content, such as the owner type of the add panel of an entity, reads from the wrong
   control and finds nothing. `SectionEntityModifiersTests` keeps this case.
-- A Studio control tells the library control which properties of the model to use.
+- A Studio control tells the library control which properties of the Core class to use.
   `ListCardModifier` is a `ListCard` of `Card` entries. `ListRepository` is a
   `ListBoxRepository` with the icon templates of the prefabs. `ModulatorHoverBehavior` tells
   a modulator that the pointer is over its panel, because the library panel knows no
@@ -693,9 +695,9 @@ in the autocomplete. The Color, Popup and Drag families work the same way.
   control with a caption added. `ButtonCaptioned` is a `Button` and
   `ToggleButtonCaptioned` is a `ToggleButtonCMiX`, so both keep the whole API of the
   standard control. `ComboBoxCaptioned` is a `UserControl` with a `ComboBox` inside, on
-  purpose. It keeps its own `SelectedItem` and sends only real picks to the model.
+  purpose. It keeps its own `SelectedItem` and sends only real picks to the bound value.
   A plain `ComboBox` loses a selection that comes before its items, and it sends an
-  empty selection to the model while its items are replaced.
+  empty selection to the bound value while its items are replaced.
   `ComboBoxCaptionedSelectionTests` keeps this protection.
 - `UserControlCaptioned` is the base of the other controls that have a `Caption`.
 - The word `Value` ends the names of the editors of one value: `DragValue`,
@@ -1245,7 +1247,7 @@ The tree has two halves. Each half is a hub that owns small parts. A part has on
             |  bind to
             v
  +------------------------------+     requests (hook calls)   +-------------------------------+
- |  ProjectTree  (model hub)    | --------------------------> |  PanelProjectTree (screen hub) |
+ |  ProjectTree  (state hub)    | --------------------------> |  PanelProjectTree (screen hub) |
  |  Tree                        | <-------------------------- |  Views/Tree                    |
  |  one ObservableObject,       |     hooks (TreeViewHooks,   |  one UserControl,              |
  |  six partial files           |      one set per view)      |  behaviors in Views/Tree/Input |
@@ -1258,9 +1260,9 @@ The tree has two halves. Each half is a hub that owns small parts. A part has on
    Project, PrefabManager lists, UndoManager (CMiX.Core)      PanelTreeEntries, EntryTree entries
 ```
 
-- `ProjectTree` is the model hub. It is the one object that XAML binds. Its surface is in partial files, one for each concern. It holds the bound state and the commands. The parts hold the logic. The view uses its commands, the gate `CanRunTreeKey`, the `Tree.*` shortcuts and the requests. The view has no model of its own.
+- `ProjectTree` is the state hub. It is the one object that XAML binds. Its surface is in partial files, one for each concern. It holds the bound state and the commands. The parts hold the logic. The view uses its commands, the gate `CanRunTreeKey`, the `Tree.*` shortcuts and the requests. The view has no state of its own.
 - `PanelProjectTree` is the screen hub. It builds one `TreeContext` and attaches its `TreeViewHooks` to the tree while it is in the visual tree. Its XAML declares the behaviors that do the work. It holds no logic.
-- The model never touches the screen. When the model needs the screen (reveal an entry, open a menu, start a rename, start a grab), it calls a hook action of the active view (`TreeViewSet.ActiveView`). `TreeScreenRequests` answers. `SearchFocusRequested` stays an event, because `TextBoxSearchTree` also answers when no tree view is attached.
+- The state hub never touches the screen. When it needs the screen (reveal an entry, open a menu, start a rename, start a grab), it calls a hook action of the active view (`TreeViewSet.ActiveView`). `TreeScreenRequests` answers. `SearchFocusRequested` stays an event, because `TextBoxSearchTree` also answers when no tree view is attached.
 - `TreeViewState` holds what the view knows: the pointer is over the tree, the tree has the focus, a text box has the focus, the focus is in another panel, the panel has the focus. The view pushes these values. Each view gives its own set of hooks. `TreeViewSet` holds them, picks the active view and reads the values. Two views can show one tree.
 - Every key command goes through one gate, `CanRunTreeKey`, in `ProjectTree.Commands.cs`.
 
@@ -1311,7 +1313,7 @@ The parts of the hub, by what the user does:
 
 The core has no Avalonia type. Most of it is records and static classes of pure functions.
 
-- Snapshot. `TreeSnapshot.Of(roots)` copies the live `TreeNode` entries into `TreeEntry` records: key, node, depth, card, group, open, children. A `TreeEntryKey` identifies an entry: the model that the entry shows (the item, or the list of a group entry) and the key of its parent entry. The `TreeNode` is not the identity, because a move to another list builds new nodes, and one item can show under several layers.
+- Snapshot. `TreeSnapshot.Of(roots)` copies the live `TreeNode` entries into `TreeEntry` records: key, node, depth, card, group, open, children. A `TreeEntryKey` identifies an entry: the object that the entry shows (the item, or the list of a group entry) and the key of its parent entry. The `TreeNode` is not the identity, because a move to another list builds new nodes, and one item can show under several layers.
 - Layout. `TreeLayout.Of(snapshot, sizes)` gives a `TreePlace` for each visible entry: the top, the entry height, the height of its card area, the depth and the indent. An entry is full width, so a place has no x. `TreeSizes.Default` is an entry of 24, a gap of 2 (a pitch of 26) and an indent of 20 for each level. Each entry takes half of the gap above and below its box, so a press in the gap goes to the nearest entry.
 - A group entry with no item is not in the snapshot. A drop Inside a card can still go to its empty list: the slot then targets the hidden group, and `TreeSlot.ShownTarget` is the key of the visible card that gets the outline.
 
@@ -1319,7 +1321,7 @@ The core has no Avalonia type. Most of it is records and static classes of pure 
 
 - `TreeSlots` lists every place in the visible tree where the dragged entry can land, from the rules of `TreeDropRules`, one slot for each list and index.
 - `TreeCandidates` keeps the slots that the real drop takes for every entry of the block. It gives each one a `TreeCandidate`: the slot, the place of the moved entry, and the moved tree.
-- `TreeLiveEntries` finds the entries of the live snapshot by key and by node, and the node of a model. A drag makes it once for each set of candidates.
+- `TreeLiveEntries` finds the entries of the live snapshot by key and by node, and the node of an item or a list. A drag makes it once for each set of candidates.
 - `TreePick` picks the nearest candidate. The pointer x gives the depth: 24 px of pointer movement is one level, with a weight of 1.5 on x (`TreeDragNumbers`). The current candidate stays until another one is 6 px closer. A drag starts after 4 px.
 - `TreeMove` gives the snapshot as if the block drops on the slot. An entry that the move does not change is the same object as in the live snapshot. `TreeCandidate` builds this snapshot and its layout only for the candidate that the drag shows, then keeps them.
 - `TreeDrag` holds one drag: the candidates and the one that the pointer picks. `TreeDragLook` is the tree during the drag: the entries, the layout of the candidate, the light of each entry (`TreeEntryLight`) and the drop target.
@@ -1397,7 +1399,7 @@ The shared rule of an entry header is `EntryPressRules` in CMiX.UI. The keys of 
 
 One view shows the `ProjectTree`: `PanelProjectTree`, a flat list of entries with a declarative drag. The entry Tree of the combo box of a side panel shows it (`PanelChoice.Tree`). Two side panels can show the tree side by side.
 
-- The commands, the gate `CanRunTreeKey` and the search state are in `ProjectTree`. The view uses them and has no model of its own.
+- The commands, the gate `CanRunTreeKey` and the search state are in `ProjectTree`. The view uses them and has no state of its own.
 - During a drag the entries show the tree as if the entry were dropped on the nearest place (`TreeMove`). A rest next to a closed card opens it (`TreeDragRest`), and the line under the entries says where the entry goes (`TreeDragNote`).
 
 ### The keys of the tree
@@ -1423,7 +1425,7 @@ Text in the field means that the search is on. Down, a click on an entry or a mo
 
 There is no search during a drag of an entry. The box takes no text and Ctrl+F does nothing. During a search, no entry drag and no grab starts, but you can still drop a file on the shown entries.
 
-The model holds the search. The view shows it.
+The state hub holds the search. The view shows it.
 
 - `ProjectTree.SearchText` holds the text. `RefreshSearch` walks the tree and sets `TreeNode.IsSearchMatch` and `TreeNode.HasSearchMatchBelow` (`ShowSearchLook`, `TreeSearch.ShowLooks` and `ClearSearchLook` raise only the properties that change). It runs when the text changes, from `ListChanged` (an add, a remove, a move or a replace of a list), and after a rename (`TreeNode.OnHeaderChanged`). With an empty text and no match before, it returns at once.
 - An entry matches when `SearchRules.MatchesAny(text, Header, kind label)` is true (`TreeNode.ShowSearchLook`). `SearchRules` (`CMiX.UI/Search`) is the one rule of every search field: the tree, `ListGroupedSearch`, `ListPickerSearch` and `ComboBoxSearch`. It is `OrdinalIgnoreCase`. An empty query matches every text. The kind is `AddableTypes.LabelOf` of the type of the item, the label of the Add panel, kept in `kindLabel`. A group entry matches on its header only, and only when an entry under it matches: an empty group entry does not show (`TreeSearch`). `SearchMatches` holds the matches in tree order, and `SearchMatchCount` their number.

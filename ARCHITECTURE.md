@@ -8,7 +8,7 @@ Date of the survey: 2026-11-13. Sizes are `.cs` files and lines of C# without AX
 **How to use it.**
 
 - Part 1 is facts about the code at the date of the survey. Check a fact against the code before you build on it. Where the text says "not sure", read the code.
-- Part 2 is a proposal. The owner has not approved it. Do not start a step of Part 2 section 4 without his approval, and do not decide an open question of section 5: ask.
+- Part 2 is a proposal. The owner has not approved it. Do not start a step of Part 2 section 4 without his approval, and do not decide an open question of section 6: ask.
 - The class rules (one job, required dependencies, the tripwires, the MVVM rules) are in the agent file. This document does not repeat them and does not change them.
 - The working rules of the repository are in `.claude/CLAUDE.md`: the language, the commits, the pinned names, the tests. Read it too. `docs/DEVELOPMENT.md` describes the UI library, the tree and the sync in detail.
 - Names that the VL patches, the saved files and the wire use do not change without a plan. See "Names that do not change without a plan" in `.claude/CLAUDE.md`.
@@ -201,7 +201,7 @@ Names that collide:
 | Problem | Where |
 |---|---|
 | **Control** means three things | A domain object (`IControl`), an Avalonia control, and the folder `Controls` of `CMiX.UI`. |
-| **Model** means three things | A data record (`BlurModel`). The live control: `DEVELOPMENT.md` says "the view of a model", and `ControlFactory` names the same thing `viewModelType`. A 3D model (`ModelEntityManager`, `ControlRepository.ModelEntities`). |
+| **Model** means three things | A data record (`BlurModel`). The live control: `ControlFactory` names it `viewModelType`. A 3D model (`ModelEntityManager`, `ControlRepository.ModelEntities`). |
 | **Manager** means five things | A list (`PrefabManager`), its inner part (`CollectionManager`), a singleton (`AssetManager`, `OutputMappingManager`, `UndoManager`), a view (`ListCardModifier`), a dialog helper. |
 | **Entity** | `Entity` is the mesh object. The view is `PanelEntity`. `ControlRepository.ModelEntities` is `Entity`, `TextEntity` and `FullscreenQuad`. `LightEntity` is a light. |
 | **Texture** | `Texture` is the pair of diffuse and mask. `ControlRepository.Textures` and `Main.TextureManager` hold texture sources. |
@@ -209,7 +209,7 @@ Names that collide:
 | **Message** | A wire message (`IMessage`) and a dialog to the user (`DialogMessage`). The classes of the folder `Networking` say `Sync`. |
 | **Command** | `...Command` is for XAML and `...UndoCommand` is an undo step. |
 | **Visible, Visibility, Hidden** | `IPrefab.Hidden` and `PrefabManager.Hidden`, where true means hidden. |
-| **Repository** | `ControlRepository` is the index. `ListRepository` and `TabRepository` are views of the six lists that `Main` owns. |
+| **Repository** | `ControlRepository` is the index. `ListRepository` and `TabRepository` are views of the six lists that `ProjectSession` owns. |
 | **Tree, SelectorPrefab** | `ProjectTree` is the tree. `Views/Prefabs/SelectorPrefab` is another control, used in the `Mesh` view. |
 | **Delete** | The rule says no `Delete` in code. The tree has `RemoveItemCommand`. Only a menu header or a button says Delete. |
 
@@ -258,7 +258,7 @@ Core has no Avalonia reference.
 
 - Three places in Core keep a namespace that differs from their folder: `Assets/Mesh`, `Modulation/Modifiers/<Kind>` and `Shaders`. `FolderTests` holds the list.
 - `CMiX_ENGINE.vl` holds the name `CMiX.Core.Presentation.ViewModels.Beat.MasterBeat` 8 times. No such namespace exists in Core now. vvvv finds the type by its short name, so the nodes are not red.
-- The six lists of `Main` (textures, entities, cameras, lights, beats, color palettes) are not part of `ProjectModel`. A snapshot apply empties them.
+- The six lists of `ProjectSession` (textures, entities, cameras, lights, beats, color palettes) are not part of `ProjectModel`. A snapshot apply empties them.
 
 ## 6. The ten worst classes
 
@@ -323,8 +323,8 @@ For a feature of the Studio with no domain object (the tree, the sync panel, the
 
 | File | Place | Content |
 |---|---|---|
-| `FeatureViewModel.cs` | `Feature/` | State and commands. One class for one job: the tree, the search and the Add catalogue are three classes. |
-| `FeatureView.axaml` | `Views/Feature/` | The view. |
+| `Feature.cs`, as `ProjectTree.cs` | `Feature/` | State and commands. One class for one job: the tree, the search and the Add catalogue are three classes. |
+| `PanelFeature.axaml`, as `PanelProjectTree.axaml` | `Views/Feature/` | The view. Its name starts with its kind. |
 | `IFeatureXxx.cs` and its class | `Logs/`, `Settings/` or `Persistence/` | What the ViewModel needs from the window or the disk. |
 
 The namespace follows the folder, with the one known exception of the domain views.
@@ -338,7 +338,7 @@ These add to the rules in `.claude/CLAUDE.md`. They do not replace them.
 - **Filter** for an `ITextureFilter`, in every layer. **Modifier** only for an `IModifier`.
 - **List** in sentences for a `PrefabManager`. The class name stays until the owner decides (see the open questions).
 - **Service** only for the Service shape. **Manager** for no new class.
-- A Studio ViewModel ends with `ViewModel`. A view of a Studio feature ends with `View`. A domain view has the name of its control.
+- A Studio class follows the order of the words in `.claude/CLAUDE.md`: no name ends with `ViewModel` or `View`. A domain view has the name of its control.
 - An undo step ends with `UndoCommand`: `ValueChangedUndoCommand`, `CompositeUndoCommand`.
 - No `Delete` in code: `RemoveItemCommand`.
 - A flag says what true means: `IsHidden` or `IsVisible`, never `Visible` that means hidden.
@@ -394,6 +394,6 @@ Only the owner can decide these. Question 1 is parked: see section 5.
 3. **Is the selection of a list show state or editor state?** It is in the file, on the wire and in undo, and the patches read it. Does the engine need it, and must a selection be an undo step?
 4. **Can pinned names change?** `PrefabManager`, `ManagerData` and `TextureModifierManager` are misleading, and the patches, the saved files and the wire use them. Is a rename worth a change of the patches and an entry in `LegacyTypeNames`?
 5. **The global messenger.** Done on 2026-11-25: `ProjectSyncTarget` delivers to the one control that `ControlRegistry` finds by id. No static messenger remains in Core.
-6. **The six lists of the main window.** They are not in `ProjectModel`, and a snapshot empties them. Is that intended?
+6. **The six lists of `ProjectSession`.** They are not in `ProjectModel`, and a snapshot empties them. Is that intended?
 7. **Will an engine write again?** `DEVELOPMENT.md` describes how. The answer changes how strict "one writer" can be in the design.
 8. **The old name in the patch.** Answered on 2026-12-11: `CMiX.Core.Presentation.ViewModels.Beat.MasterBeat` in `CMiX_ENGINE.vl` is a dead text.
