@@ -21,7 +21,7 @@ public static class EntryMenuActions
     public static IReadOnlyList<MenuAction?> Of(EntryMenuKind kind, EntryMenuContext context)
     {
         if (kind == EntryMenuKind.Repository)
-            return [Duplicate(context), Rename(context), null, DeleteEverywhere(context)];
+            return [Duplicate(context), Rename(context), null, RemoveEverywhere(context)];
 
         if (kind is not (EntryMenuKind.Slot or EntryMenuKind.Group or EntryMenuKind.Composable))
             return [];
@@ -75,7 +75,7 @@ public static class EntryMenuActions
         Entry(ShortcutCommands.ListRemove, "Remove", () => ListEdit.RemoveItem(context.Place!))
             with { CanRun = context.Place is not null, ReplacesData = true };
 
-    private static MenuAction DeleteEverywhere(EntryMenuContext context) =>
+    private static MenuAction RemoveEverywhere(EntryMenuContext context) =>
         Entry(ShortcutCommands.ListRemoveEverywhere, "Remove", () => context.Place!.List.RemoveEverywhere(context.Place.Item))
             with { CanRun = context.Place is not null, ReplacesData = true };
 
