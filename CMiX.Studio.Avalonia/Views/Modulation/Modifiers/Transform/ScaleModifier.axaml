@@ -19,7 +19,8 @@
             DataContext="{Binding Uniform}" />
 
         <Modulation:Vector3Modulatable
-            Caption="Scale" />
+            Caption="{Binding Label}"
+            DataContext="{Binding Scale}" />
 
     </ui:StackPanelSections>
 

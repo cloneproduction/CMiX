@@ -11,13 +11,9 @@ public class TargetModifier : ModulatableModifier
 {
     public TargetModifier(PartFactory parts) : base(parts)
     {
-        X = parts.Modulatable<float>().Labeled(nameof(X));
-        Y = parts.Modulatable<float>().Labeled(nameof(Y));
-        Z = parts.Modulatable<float>().Labeled(nameof(Z));
-        Bindables = [X, Y, Z];
+        Target = parts.Make<ModulatableVector3>().Labeled(nameof(Target));
+        Bindables = [Target.X, Target.Y, Target.Z];
     }
 
-    public ModulatableValue<float> X { get; }
-    public ModulatableValue<float> Y { get; }
-    public ModulatableValue<float> Z { get; }
+    public ModulatableVector3 Target { get; }
 }

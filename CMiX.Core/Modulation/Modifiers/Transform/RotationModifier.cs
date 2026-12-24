@@ -13,13 +13,9 @@ public class RotationModifier : ModeModifier
 {
     public RotationModifier(PartFactory parts) : base(parts)
     {
-        X = parts.Modulatable<float>().Labeled(nameof(X));
-        Y = parts.Modulatable<float>().Labeled(nameof(Y));
-        Z = parts.Modulatable<float>().Labeled(nameof(Z));
-        Bindables = [X, Y, Z];
+        Rotation = parts.Make<ModulatableVector3>().Labeled(nameof(Rotation));
+        Bindables = [Rotation.X, Rotation.Y, Rotation.Z];
     }
 
-    public ModulatableValue<float> X { get; }
-    public ModulatableValue<float> Y { get; }
-    public ModulatableValue<float> Z { get; }
+    public ModulatableVector3 Rotation { get; }
 }

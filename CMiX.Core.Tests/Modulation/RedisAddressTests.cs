@@ -86,11 +86,11 @@ public class RedisAddressTests
         var scale = (ScaleModifier)_provider.GetRequiredService<ControlFactory>().Create(typeof(ScaleModifier));
         var modulator = AddModulator(scale.ModulatorManager);
         var address = AddAddress("cmix:a");
-        Bind(scale.X, modulator, address);
+        Bind(scale.Scale.X, modulator, address);
 
         Registry.RemoveAddress(address);
 
-        Assert.Null(scale.X.ModulatorID);
+        Assert.Null(scale.Scale.X.ModulatorID);
     }
 
     [Fact]

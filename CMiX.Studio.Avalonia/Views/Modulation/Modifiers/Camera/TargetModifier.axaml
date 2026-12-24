@@ -8,6 +8,7 @@
     d:DesignWidth="400">
 
     <Modulation:Vector3Modulatable
-        Caption="Target" />
+        Caption="{Binding Label}"
+        DataContext="{Binding Target}" />
 
 </Modulation:PanelModulatable>

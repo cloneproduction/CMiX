@@ -5,7 +5,5 @@ namespace CMiX.Core.Modulation.Modifiers;
 
 public record TranslateModifierModel : ModeModifierModel
 {
-    public ModulatableValueModel<float> X { get; set; } = ModulatableValueModel<float>.Of(0f);
-    public ModulatableValueModel<float> Y { get; set; } = ModulatableValueModel<float>.Of(0f);
-    public ModulatableValueModel<float> Z { get; set; } = ModulatableValueModel<float>.Of(0f);
+    public ModulatableVector3Model Position { get; set; } = ModulatableVector3Model.Of(0f, 0f, 0f);
 }

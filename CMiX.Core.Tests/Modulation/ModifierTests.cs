@@ -85,9 +85,9 @@ public class ModifierTests
         { typeof(RandomModifier), new[] { "Seed", "Center", "Width" } },
         { typeof(RenderRandomEntityModifier), new[] { "Control" } },
         { typeof(RenderSequenceEntityModifier), new[] { "Control" } },
-        { typeof(RotationModifier), new[] { "X", "Y", "Z" } },
-        { typeof(ScaleModifier), new[] { "X", "Y", "Z", "Uniform" } },
-        { typeof(TargetModifier), new[] { "X", "Y", "Z" } },
+        { typeof(RotationModifier), new[] { "Rotation.X", "Rotation.Y", "Rotation.Z" } },
+        { typeof(ScaleModifier), new[] { "Scale.X", "Scale.Y", "Scale.Z", "Uniform" } },
+        { typeof(TargetModifier), new[] { "Target.X", "Target.Y", "Target.Z" } },
         { typeof(TexCoordModifier), new[] { "Location.X", "Location.Y", "Scale.X", "Scale.Y", "Rotation", "Uniform" } },
         { typeof(TransformSRTModifier), new[]
             {
@@ -96,7 +96,7 @@ public class ModifierTests
                 "RotationX", "RotationY", "RotationZ",
             }
         },
-        { typeof(TranslateModifier), new[] { "X", "Y", "Z" } },
+        { typeof(TranslateModifier), new[] { "Position.X", "Position.Y", "Position.Z" } },
         { typeof(ZoomModifier), new[] { "Distance", "FOV" } },
     };
 
@@ -107,9 +107,10 @@ public class ModifierTests
         { typeof(LinearModifier), new[] { "Width", "Phase" } },
         { typeof(RenderRandomEntityModifier), new[] { "Control" } },
         { typeof(RenderSequenceEntityModifier), new[] { "Control" } },
-        { typeof(RotationModifier), new[] { "X", "Y", "Z" } },
-        { typeof(ScaleModifier), new[] { "X", "Y", "Z", "Uniform" } },
-        { typeof(TranslateModifier), new[] { "X", "Y", "Z" } },
+        { typeof(RotationModifier), new[] { "Rotation X", "Rotation Y", "Rotation Z" } },
+        { typeof(ScaleModifier), new[] { "Scale X", "Scale Y", "Scale Z", "Uniform" } },
+        { typeof(TargetModifier), new[] { "Target X", "Target Y", "Target Z" } },
+        { typeof(TranslateModifier), new[] { "Position X", "Position Y", "Position Z" } },
     };
 
     public static TheoryData<Type, string, object> Defaults => new TheoryData<Type, string, object>
@@ -123,9 +124,9 @@ public class ModifierTests
         { typeof(GridModifier), "Count.X", 1 },
         { typeof(GridModifier), "Count.Y", 1 },
         { typeof(GridModifier), "Count.Z", 1 },
-        { typeof(ScaleModifier), "X", 1f },
-        { typeof(ScaleModifier), "Y", 1f },
-        { typeof(ScaleModifier), "Z", 1f },
+        { typeof(ScaleModifier), "Scale.X", 1f },
+        { typeof(ScaleModifier), "Scale.Y", 1f },
+        { typeof(ScaleModifier), "Scale.Z", 1f },
         { typeof(ScaleModifier), "Uniform", 1f },
         { typeof(VisibilityModifier), "Visible", true },
     };
@@ -182,17 +183,17 @@ public class ModifierTests
         { typeof(RotationModifier), new[]
             {
                 "IsExpanded", "ModifierModeSelector.Mode", "ModulatorManager",
-                "X", "Y", "Z",
+                "Rotation.X", "Rotation.Y", "Rotation.Z",
             }
         },
         { typeof(ScaleModifier), new[]
             {
                 "IsExpanded", "ModifierModeSelector.Mode", "ModulatorManager",
-                "Uniform", "X", "Y", "Z",
+                "Scale.X", "Scale.Y", "Scale.Z", "Uniform",
             }
         },
         { typeof(SplitModifier), new[] { "IsExpanded", "Separator", "Type" } },
-        { typeof(TargetModifier), new[] { "IsExpanded", "ModulatorManager", "X", "Y", "Z" } },
+        { typeof(TargetModifier), new[] { "IsExpanded", "ModulatorManager", "Target.X", "Target.Y", "Target.Z" } },
         { typeof(TexCoordModifier), new[]
             {
                 "IsExpanded", "Location.X", "Location.Y", "ModifierModeSelector.Mode",
@@ -210,7 +211,7 @@ public class ModifierTests
         { typeof(TranslateModifier), new[]
             {
                 "IsExpanded", "ModifierModeSelector.Mode", "ModulatorManager",
-                "X", "Y", "Z",
+                "Position.X", "Position.Y", "Position.Z",
             }
         },
         { typeof(VisibilityModifier), new[] { "IsExpanded", "ModulatorManager", "Visible" } },
@@ -629,13 +630,13 @@ public class ModifierTests
         var factory = TestServiceProviderFactory.Create().GetRequiredService<ControlFactory>();
         var scale = (ScaleModifier)factory.Create(typeof(ScaleModifier));
         var modulator = AddModulator<RandomModulator>(scale);
-        Bind(scale.X, modulator);
+        Bind(scale.Scale.X, modulator);
 
         var loaded = (ScaleModifier)factory.Create(scale.ToModel());
 
-        Assert.Equal(modulator.ID, loaded.X.ModulatorID);
-        Assert.NotNull(loaded.X.BoundModulator);
-        Assert.Equal(modulator.ID, loaded.X.BoundModulator.ID);
+        Assert.Equal(modulator.ID, loaded.Scale.X.ModulatorID);
+        Assert.NotNull(loaded.Scale.X.BoundModulator);
+        Assert.Equal(modulator.ID, loaded.Scale.X.BoundModulator.ID);
     }
 
     [Fact]
@@ -658,17 +659,17 @@ public class ModifierTests
         var scale = (ScaleModifier)provider.GetRequiredService<ControlFactory>().Create(typeof(ScaleModifier));
         var modulator = AddModulator<RandomModulator>(scale);
 
-        Bind(scale.X, modulator);
+        Bind(scale.Scale.X, modulator);
 
-        Assert.Equal(modulator.ID, scale.X.ModulatorID);
-        Assert.Equal("Value", scale.X.BoundOutputName);
-        Assert.NotNull(scale.X.BoundModulator);
+        Assert.Equal(modulator.ID, scale.Scale.X.ModulatorID);
+        Assert.Equal("Value", scale.Scale.X.BoundOutputName);
+        Assert.NotNull(scale.Scale.X.BoundModulator);
 
         undoManager.Undo();
 
-        Assert.Null(scale.X.ModulatorID);
-        Assert.Null(scale.X.BoundOutputName);
-        Assert.Null(scale.X.BoundModulator);
+        Assert.Null(scale.Scale.X.ModulatorID);
+        Assert.Null(scale.Scale.X.BoundOutputName);
+        Assert.Null(scale.Scale.X.BoundModulator);
     }
 
     [Theory]

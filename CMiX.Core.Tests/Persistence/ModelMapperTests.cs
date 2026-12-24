@@ -72,11 +72,11 @@ public class ModelMapperTests
     {
         var source = (ScaleModifier)CreateFactory().Create(typeof(ScaleModifier));
         source.ModulatorManager.AddItem(typeof(LFOModulator));
-        source.X.ModulatorID = source.ModulatorManager.SelectedItem.ID;
+        source.Scale.X.ModulatorID = source.ModulatorManager.SelectedItem.ID;
 
         var loaded = (ScaleModifier)CreateFactory().Create(ModelMapper.Save(source));
 
-        Assert.NotNull(loaded.X.BoundModulator);
+        Assert.NotNull(loaded.Scale.X.BoundModulator);
     }
 
     [Fact]

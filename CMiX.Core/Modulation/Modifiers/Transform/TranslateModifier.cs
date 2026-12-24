@@ -13,13 +13,9 @@ public class TranslateModifier : ModeModifier
 {
     public TranslateModifier(PartFactory parts) : base(parts)
     {
-        X = parts.Modulatable<float>().Labeled(nameof(X));
-        Y = parts.Modulatable<float>().Labeled(nameof(Y));
-        Z = parts.Modulatable<float>().Labeled(nameof(Z));
-        Bindables = [X, Y, Z];
+        Position = parts.Make<ModulatableVector3>().Labeled(nameof(Position));
+        Bindables = [Position.X, Position.Y, Position.Z];
     }
 
-    public ModulatableValue<float> X { get; }
-    public ModulatableValue<float> Y { get; }
-    public ModulatableValue<float> Z { get; }
+    public ModulatableVector3 Position { get; }
 }

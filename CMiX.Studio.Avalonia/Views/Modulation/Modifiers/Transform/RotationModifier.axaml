@@ -15,7 +15,8 @@
             DataContext="{Binding ModifierModeSelector}" />
 
         <Modulation:Vector3Modulatable
-            Caption="Rotation" />
+            Caption="{Binding Label}"
+            DataContext="{Binding Rotation}" />
 
     </ui:StackPanelSections>
 

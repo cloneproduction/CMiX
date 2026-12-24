@@ -11,16 +11,11 @@ public class ScaleModifier : ModeModifier
 {
     public ScaleModifier(PartFactory parts) : base(parts)
     {
-        X = parts.Modulatable<float>().Labeled(nameof(X));
-        Y = parts.Modulatable<float>().Labeled(nameof(Y));
-        Z = parts.Modulatable<float>().Labeled(nameof(Z));
+        Scale = parts.Make<ModulatableVector3>().Labeled(nameof(Scale));
         Uniform = parts.Modulatable<float>().Labeled(nameof(Uniform));
-        Bindables = [X, Y, Z, Uniform];
+        Bindables = [Scale.X, Scale.Y, Scale.Z, Uniform];
     }
 
-    public ModulatableValue<float> X { get; }
-    public ModulatableValue<float> Y { get; }
-    public ModulatableValue<float> Z { get; }
-
+    public ModulatableVector3 Scale { get; }
     public ModulatableValue<float> Uniform { get; }
 }
