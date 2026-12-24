@@ -462,6 +462,49 @@ public class RenderStepProcessorTests
     }
 
     [Fact]
+    public void OutputPictures_AnOutputChange_KeepsTheCountAndTheOrder()
+    {
+        var a = AddToRoot(typeof(Layer), 1);
+        var b = AddToRoot(typeof(Layer), 2);
+        var c = AddToRoot(typeof(Layer), 1);
+        Assert.Equal(
+            [
+                new RenderOutputPicture(c.ID, 0, 1),
+                new RenderOutputPicture(b.ID, 1, 2),
+                new RenderOutputPicture(a.ID, 2, 1),
+            ],
+            processor.OutputPictures);
+
+        ((IComposable)b).SelectedOutput.Value = 1;
+
+        Assert.Equal(
+            [
+                new RenderOutputPicture(c.ID, 0, 1),
+                new RenderOutputPicture(b.ID, 1, 1),
+                new RenderOutputPicture(a.ID, 2, 1),
+            ],
+            processor.OutputPictures);
+    }
+
+    [Fact]
+    public void OutputPictures_AnOutputChangeUnderARootFilter_ChangesTheCount()
+    {
+        AddToRoot(typeof(Blur));
+        AddToRoot(typeof(Layer), 1);
+        var b = AddToRoot(typeof(Layer), 2);
+        Assert.Equal(
+            [
+                new RenderOutputPicture(Guid.Empty, 3, 2),
+                new RenderOutputPicture(Guid.Empty, 5, 1),
+            ],
+            processor.OutputPictures);
+
+        ((IComposable)b).SelectedOutput.Value = 1;
+
+        Assert.Equal([new RenderOutputPicture(Guid.Empty, 3, 1)], processor.OutputPictures);
+    }
+
+    [Fact]
     public void GetSteps_ARootFilter_MarksTheStepsOfItsHiddenGroup()
     {
         AddToRoot(typeof(Blur));
