@@ -101,12 +101,11 @@ public partial class MainWindow
         return Frame("Curve editor: Tone", "curvetone", holder);
     }
 
-    // The Time axis with a loop, the beats and a playhead that plays at 120 BPM.
+    // The Time axis with the beats and a playhead that plays at 120 BPM.
     private Control CurveEditorTime()
     {
         var curve = CurveEdit.Identity();
         curve.PointShapes = Shapes;
-        curve.IsLooping = true;
         curve.Load(TimePresets[2].Points);
 
         var editor = new EditorCurve
@@ -120,9 +119,6 @@ public partial class MainWindow
             HorizontalAlignment = HorizontalAlignment.Left,
         };
         editor.ResetCommand = new RelayCommand(() => curve.Load(CurveEdit.Identity().Points));
-
-        var loop = new ToggleButton { Content = "Loop", IsChecked = true };
-        loop.IsCheckedChanged += (_, _) => curve.IsLooping = loop.IsChecked == true;
 
         var beats = new DragValueInteger { Caption = "Beats", Minimum = 1, Maximum = 16, Value = editor.Grid.Length, Width = 120 };
         beats.PropertyChanged += (_, e) =>
@@ -158,7 +154,6 @@ public partial class MainWindow
         };
 
         var options = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 4 };
-        options.Children.Add(loop);
         options.Children.Add(beats);
         options.Children.Add(play);
         options.Children.Add(value);

@@ -28,7 +28,7 @@ using ViewCurveModulator = CMiX.Studio.Avalonia.Views.CurveModulator;
 
 namespace CMiX.Studio.Avalonia.Tests.Views.Modulation.Modulators.Timed;
 
-// The card of a CurveModulator: the time editor of its curve, the loop rule of its mode, its length and its playhead.
+// The card of a CurveModulator: the time editor of its curve, its mode, its length and its playhead.
 public class CurveModulatorViewTests : IDisposable
 {
     private readonly IServiceProvider _provider = TestServiceProviderFactory.Create();
@@ -66,22 +66,44 @@ public class CurveModulatorViewTests : IDisposable
     }
 
     [AvaloniaFact]
-    public void Mode_SetToOnceAndBack_IsLoopingFollowsAndThePlayheadWaitsAtTheEndInOnce()
+    public void Mode_SetToOnceAndBack_ThePlayheadWaitsAtTheEndInOnce()
     {
         var modulator = NewModulator();
         var editor = ShowEditor(modulator);
-        Assert.True(editor.IsLooping);
         Assert.Equal(modulator.PlayheadAt(modulator.AnimatedDouble.ElapsedMilliseconds), editor.Playhead);
 
         modulator.Mode.Value = CurvePlayMode.Once;
         Dispatcher.UIThread.RunJobs();
-        Assert.False(editor.IsLooping);
         Assert.Equal(1d, editor.Playhead);
 
         modulator.Mode.Value = CurvePlayMode.Loop;
         Dispatcher.UIThread.RunJobs();
-        Assert.True(editor.IsLooping);
         Assert.Equal(modulator.PlayheadAt(modulator.AnimatedDouble.ElapsedMilliseconds), editor.Playhead);
+    }
+
+    [AvaloniaFact]
+    public void Mode_InLoopOnDifferentEnds_KeepsTheEndsInTheCoreAndInTheEditor()
+    {
+        var modulator = NewModulator();
+        modulator.Curve.Value = Curve.Identity();
+
+        var editor = ShowEditor(modulator);
+        Assert.Equal(CurvePlayMode.Loop, modulator.Mode.Value);
+        AssertEndsAreZeroAndOne(modulator, editor);
+
+        modulator.Mode.Value = CurvePlayMode.Once;
+        Dispatcher.UIThread.RunJobs();
+        modulator.Mode.Value = CurvePlayMode.Loop;
+        Dispatcher.UIThread.RunJobs();
+        AssertEndsAreZeroAndOne(modulator, editor);
+    }
+
+    private static void AssertEndsAreZeroAndOne(CurveModulator modulator, EditorCurveValue editor)
+    {
+        var sync = (CurveEditSync)editor.GetVisualDescendants().OfType<EditorCurve>().Single().DataContext!;
+
+        Assert.Equal(Curve.Identity(), modulator.Curve.Value);
+        Assert.Equal(Curve.Identity(), CurveEditSync.CurveOf(sync.Editor.Points));
     }
 
     [AvaloniaFact]
@@ -113,40 +135,19 @@ public class CurveModulatorViewTests : IDisposable
         PopupMouse.Click((Window)TopLevel.GetTopLevel(control)!, control, MouseButton.Left);
 
     [AvaloniaFact]
-    public void OnceToggle_ClickedOffOnDifferentEnds_UndoAndRedoMoveTheEndsAndTheModeTogether()
+    public void OnceToggle_ClickedThenOneUndo_BringsTheModeBack()
     {
         var modulator = NewModulator();
         var editor = ShowEditor(modulator);
         var once = editor.GetVisualAncestors().OfType<ViewCurveModulator>().Single().FindControl<ToggleButton>("onceToggle")!;
-        var transactions = _provider.GetRequiredService<TransactionManager>();
         Click(once);
-        modulator.Curve.Value = Curve.Identity();
+        Assert.Equal(CurvePlayMode.Once, modulator.Mode.Value);
+
+        _provider.GetRequiredService<TransactionManager>().Undo();
         Dispatcher.UIThread.RunJobs();
 
-        Click(once);
-
-        AssertShows(modulator, editor, once, CurvePlayMode.Loop, 0f);
-        for (var i = 0; i < 2; i++)
-        {
-            transactions.Undo();
-            Dispatcher.UIThread.RunJobs();
-            AssertShows(modulator, editor, once, CurvePlayMode.Once, 1f);
-
-            transactions.Redo();
-            Dispatcher.UIThread.RunJobs();
-            AssertShows(modulator, editor, once, CurvePlayMode.Loop, 0f);
-        }
-    }
-
-    private static void AssertShows(CurveModulator modulator, EditorCurveValue editor, ToggleButton once, CurvePlayMode mode, float lastY)
-    {
-        var sync = (CurveEditSync)editor.GetVisualDescendants().OfType<EditorCurve>().Single().DataContext!;
-
-        Assert.Equal(mode, modulator.Mode.Value);
-        Assert.Equal(mode == CurvePlayMode.Once, once.IsChecked);
-        Assert.Equal(0f, modulator.Curve.Value.Points[0].Y);
-        Assert.Equal(lastY, modulator.Curve.Value.Points[^1].Y);
-        Assert.Equal(lastY, sync.Editor.Points[^1].Y);
+        Assert.Equal(CurvePlayMode.Loop, modulator.Mode.Value);
+        Assert.False(once.IsChecked);
     }
 
     [AvaloniaFact]

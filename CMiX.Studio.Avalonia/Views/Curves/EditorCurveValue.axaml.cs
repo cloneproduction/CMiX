@@ -98,15 +98,6 @@ public partial class EditorCurveValue : UserControl
         set => SetValue(PlayheadProperty, value);
     }
 
-    // When true, the last point keeps the Y of the first point.
-    public static readonly StyledProperty<bool> IsLoopingProperty =
-        AvaloniaProperty.Register<EditorCurveValue, bool>(nameof(IsLooping));
-    public bool IsLooping
-    {
-        get => GetValue(IsLoopingProperty);
-        set => SetValue(IsLoopingProperty, value);
-    }
-
     public static readonly StyledProperty<IBrush?> CurveBrushProperty =
         EditorCurve.CurveBrushProperty.AddOwner<EditorCurveValue>();
     public IBrush? CurveBrush
@@ -156,11 +147,7 @@ public partial class EditorCurveValue : UserControl
         {
             ApplyPointShapes();
             ShowShape();
-            return;
         }
-
-        if (change.Property == IsLoopingProperty && curveEditSync is not null)
-            curveEditSync.Editor.IsLooping = IsLooping;
     }
 
     protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
@@ -187,7 +174,6 @@ public partial class EditorCurveValue : UserControl
 
         curveEditSync = new CurveEditSync(value);
         curveEditSync.Editor.PointShapes = PointShapes;
-        curveEditSync.Editor.IsLooping = IsLooping;
         curveEditSync.Editor.Changed += Editor_Changed;
         editor.DataContext = curveEditSync;
         panelPoint.DataContext = curveEditSync;

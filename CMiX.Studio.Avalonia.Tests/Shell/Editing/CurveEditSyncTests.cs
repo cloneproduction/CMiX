@@ -136,26 +136,6 @@ public class CurveEditSyncTests
     }
 
     [AvaloniaFact]
-    public void Value_WithUnequalEndsInALoopingEditor_LinksTheEndsInBoth()
-    {
-        var value = CreateActiveCurve(TestServiceProviderFactory.Create());
-        value.Value = CoreCurve.Flat(0.5f);
-        using var sync = new CurveEditSync(value);
-        sync.Editor.IsLooping = true;
-
-        value.Value = WithMiddlePoint();
-
-        var linked = new CoreCurve(
-        [
-            new CoreCurvePoint(0f, 0f, CoreCurvePointShape.Smooth, 0f),
-            new CoreCurvePoint(0.5f, 0.25f, CoreCurvePointShape.Hold, 0f),
-            new CoreCurvePoint(1f, 0f, CoreCurvePointShape.Smooth, 0f),
-        ]);
-        Assert.Equal(linked, CurveEditSync.CurveOf(sync.Editor.Points));
-        Assert.Equal(linked, value.Value);
-    }
-
-    [AvaloniaFact]
     public void Dispose_ThenAnEdit_WritesNothing()
     {
         var value = CreateActiveCurve(TestServiceProviderFactory.Create());

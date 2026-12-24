@@ -14,7 +14,6 @@ using CoreCurvePreset = CMiX.Core.Curves.CurvePreset;
 namespace CMiX.Studio.Avalonia.Shell.Editing;
 
 // Keeps the points of the editor and the Core curve value the same, in both directions.
-// A load in a looping editor writes the curve with linked ends back to the value.
 public sealed partial class CurveEditSync : EditSync<CoreCurve, CurveEdit>
 {
     public CurveEditSync(GenericValue<CoreCurve> value)

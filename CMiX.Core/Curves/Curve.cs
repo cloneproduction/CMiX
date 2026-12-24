@@ -19,14 +19,6 @@ public sealed record Curve(IReadOnlyList<CurvePoint> Points)
         new CurvePoint(1f, y, CurvePointShape.Smooth, 0f),
     ]);
 
-    // The last point takes the Y of the first point.
-    public Curve WithLinkedEnds()
-    {
-        if (Points[^1].Y == Points[0].Y)
-            return this;
-        return new Curve([.. Points.SkipLast(1), Points[^1] with { Y = Points[0].Y }]);
-    }
-
     public bool Equals(Curve other)
     {
         if (other is null)

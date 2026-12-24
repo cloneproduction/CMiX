@@ -327,34 +327,16 @@ public class CurveEditTests
     }
 
     [Fact]
-    public void IsLooping_AnyChange_KeepsTheLastYOnTheFirst()
+    public void MoveSelectionBy_TheLastPoint_KeepsTheYOfTheFirst()
     {
         var curve = ThreePoints();
-
-        curve.IsLooping = true;
-        Assert.Equal(0f, curve.Points[2].Y);
-
-        curve.Select(0);
-        curve.BeginMove();
-        curve.MoveSelectionBy(0f, 0.4f);
-        Assert.Equal(0.4f, curve.Points[2].Y, Tolerance);
-
-        curve.Load([Smooth(0f, 0.2f), Smooth(1f, 0.9f)]);
-        Assert.Equal(0.2f, curve.Points[1].Y);
-    }
-
-    [Fact]
-    public void IsLooping_AMoveOfTheLastPoint_MovesTheFirst()
-    {
-        var curve = ThreePoints();
-        curve.IsLooping = true;
         curve.Select(2);
 
         curve.BeginMove();
-        curve.MoveSelectionBy(0f, 0.3f);
+        curve.MoveSelectionBy(0f, -0.3f);
 
-        Assert.Equal(0.3f, curve.Points[0].Y, Tolerance);
-        Assert.Equal(0.3f, curve.Points[2].Y, Tolerance);
+        Assert.Equal(0f, curve.Points[0].Y);
+        Assert.Equal(0.7f, curve.Points[2].Y, Tolerance);
     }
 
     [Fact]
@@ -384,7 +366,6 @@ public class CurveEditTests
         curve.EndMove();
         Once(() => curve.RemoveSelection());
         Once(() => curve.Load([Smooth(0f, 1f), Smooth(1f, 0f)]));
-        Once(() => curve.IsLooping = true);
     }
 
     [Fact]

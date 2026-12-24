@@ -23,7 +23,6 @@ public sealed class CurveEdit : IEditorData
     private IReadOnlyList<CurvePointShape> _pointShapes = AllShapes();
     private CurvePoint[]? _moveStarts;
     private float _lastMoveX;
-    private bool _isLooping;
     private int _gridColumns = 8;
     private int _gridRows = 8;
 
@@ -84,21 +83,6 @@ public sealed class CurveEdit : IEditorData
         }
     }
 
-    // When true, the last point keeps the Y of the first point.
-    public bool IsLooping
-    {
-        get => _isLooping;
-        set
-        {
-            _isLooping = value;
-            if (!value || _points[^1].Y == _points[0].Y)
-                return;
-
-            LinkEnds();
-            OnChanged();
-        }
-    }
-
     // The number of grid cells in X, one at least.
     public int GridColumns
     {
@@ -126,9 +110,6 @@ public sealed class CurveEdit : IEditorData
             return;
 
         var loaded = points.Select(Offered).ToList();
-        if (_isLooping)
-            loaded[^1] = loaded[^1] with { Y = loaded[0].Y };
-
         if (_points.SequenceEqual(loaded) && _selection.Count == 0)
             return;
 
@@ -158,7 +139,6 @@ public sealed class CurveEdit : IEditorData
         _points.Insert(index, new CurvePoint(x, Math.Clamp(y, 0f, 1f), CurvePointShape.Smooth, 0f));
         _selection.Clear();
         _selection.Add(index);
-        LinkEnds();
         OnChanged();
         return index;
     }
@@ -238,14 +218,7 @@ public sealed class CurveEdit : IEditorData
 
         var before = _points.ToArray();
         Place(index, x, y);
-        var last = _points.Count - 1;
-        if (_isLooping && index == last)
-            _points[0] = _points[0] with { Y = _points[last].Y };
-        else
-            LinkEnds();
-
-        if (!_points.SequenceEqual(before))
-            OnChanged();
+        FinishMove(before);
     }
 
     // Moves the selection by one step from where it is now, off the grid.
@@ -339,25 +312,10 @@ public sealed class CurveEdit : IEditorData
         _points[index] = _points[index] with { X = placedX, Y = Math.Clamp(y, 0f, 1f) };
     }
 
-    // When the last point moves alone, the first point takes its Y. Else the last point takes the Y of the first.
     private void FinishMove(CurvePoint[] before)
     {
-        var last = _points.Count - 1;
-        if (_isLooping && _selection.Contains(last) && !_selection.Contains(0))
-            _points[0] = _points[0] with { Y = _points[last].Y };
-        else
-            LinkEnds();
-
         if (!_points.SequenceEqual(before))
             OnChanged();
-    }
-
-    private void LinkEnds()
-    {
-        if (!_isLooping)
-            return;
-
-        _points[^1] = _points[^1] with { Y = _points[0].Y };
     }
 
     private CurvePoint Offered(CurvePoint point)
