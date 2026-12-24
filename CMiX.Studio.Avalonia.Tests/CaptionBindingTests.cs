@@ -59,6 +59,7 @@ public class CaptionBindingTests
         ("Shell/Areas/PanelInspector.axaml", null, NotACoreValue),
         ("Shell/Dialogs/", null, NotACoreValue),
         ("Shell/Networking/", null, NotACoreValue),
+        ("Shell/Settings/", null, NotACoreValue),
         ("Tempo/", null, NotACoreValue),
         ("Texturing/PanelFilter.axaml", null, NotACoreValue),
     ];
