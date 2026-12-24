@@ -122,6 +122,12 @@ A source adds `CMiXScreenTile` as the last entry of its inheritance list. `CMiXS
 * `Local`: the position seen from that center, in composition texels, turned back so that a shape keeps its own rotation.
 * `Index`: the column and the row of the cell in the turned grid, an `int2`. Step 5.1 added it for Mosaic: a hash per cell (Jitter) and Mirror start here. With a centered and turned grid, `round(Center / size)` is not the index.
 
+It also holds three functions for the rows and the borders of the cells:
+
+* `StaggerShift(row, stagger, size)`: the x shift of a row. `Cell` and `BorderDistance` use it.
+* `BisectorDistance(local, n)`: the distance to the border between a cell and the neighbour cell at the offset `n`.
+* `BorderDistance(local, size, stagger, rowHeight)`: the distance to the nearest border of the cell. Its `local` is in the grid, so turn `Local` of the `LatticeHit` by minus `gridRotation` first. Grid uses it for Lines.
+
 `Common/CMiXShapeDistance.sdsl` holds `Shape(p, sides, star, roundness, aspect, rotation)`: 1 is the edge, below 1 is inside. Step 5.1 did not change it.
 
 `Common/CMiXKernelReduce.sdsl` reduces the taps of a kernel. A file places the taps with `KernelOffset(i, count)`: an offset of 1 is `radius` composition texels. Every tap reads the tile with `SampleLevel` at the level `mip`, so a read clamps at the tile edge.

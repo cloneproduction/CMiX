@@ -58,31 +58,6 @@ shader CMiXGrid_TextureFX : CMiXSourceBase, CMiXLatticeCells, CMiXNoiseHash, CMi
         return saturate(overlap / s);
     }
 
-    // The distance of local to the border between its cell and the neighbour cell at the offset n.
-    float BisectorDistance(float2 local, float2 n)
-    {
-        float len = max(length(n), 1e-3);
-        return len * 0.5 - abs(dot(local, n)) / len;
-    }
-
-    // The rows that BorderDistance tests. A row farther away touches the cell only below a Row Height of about 0.1.
-    static const int BorderRows = 5;
-
-    // The distance of local to the nearest border of its cell. local is in the grid, not turned.
-    // The neighbours are the next cell of the row and the two nearest cells of each near row.
-    float BorderDistance(float2 local, float size, float stagger, float rowHeight)
-    {
-        float rh = size * rowHeight;
-        float d = BisectorDistance(local, float2(size, 0));
-        for (int k = 1; k <= BorderRows; k++)
-        {
-            float shift = frac(k * stagger) * size;
-            d = min(d, BisectorDistance(local, float2(shift, k * rh)));
-            d = min(d, BisectorDistance(local, float2(shift - size, k * rh)));
-        }
-        return d;
-    }
-
     // Turns Local of the lattice back into the grid.
     float2 GridLocal(float2 local, float gridRotation)
     {

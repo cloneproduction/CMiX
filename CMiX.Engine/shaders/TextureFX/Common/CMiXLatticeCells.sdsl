@@ -8,6 +8,12 @@ shader CMiXLatticeCells : ShaderUtils
         int2 Index;
     };
 
+    // The x shift of a row. Row j moves by j times stagger, in cells.
+    float StaggerShift(float row, float stagger, float size)
+    {
+        return frac(row * stagger) * size;
+    }
+
     // The nearest cell center of ctex, and ctex seen from that center. ctex and Center are in composition texels.
     // The grid is centered on the composition center and turns around it by gridRotation, in cycles.
     // Local turns back, so a shape in the cell keeps its own rotation.
@@ -29,7 +35,7 @@ shader CMiXLatticeCells : ShaderUtils
         for (int di = -1; di <= 2; di++)
         {
             float j = j0 + dj;
-            float off = frac(j * stagger) * size;
+            float off = StaggerShift(j, stagger, size);
             float i = floor((g.x - off) / size) + di;
             float2 c = float2(i * size + off, j * rh);
             float d = distance(g, c);
@@ -45,5 +51,30 @@ shader CMiXLatticeCells : ShaderUtils
         hit.Center = float2(hit.Center.x * turnCos - hit.Center.y * turnSin, hit.Center.x * turnSin + hit.Center.y * turnCos) + middle;
         hit.Local = float2(hit.Local.x * turnCos - hit.Local.y * turnSin, hit.Local.x * turnSin + hit.Local.y * turnCos);
         return hit;
+    }
+
+    // The distance of local to the border between its cell and the neighbour cell at the offset n.
+    float BisectorDistance(float2 local, float2 n)
+    {
+        float len = max(length(n), 1e-3);
+        return len * 0.5 - abs(dot(local, n)) / len;
+    }
+
+    // The rows that BorderDistance tests. A row farther away touches the cell only below a Row Height of about 0.1.
+    static const int BorderRows = 5;
+
+    // The distance of local to the nearest border of its cell. local is in the grid, not turned.
+    // The neighbours are the next cell of the row and the two nearest cells of each near row.
+    float BorderDistance(float2 local, float size, float stagger, float rowHeight)
+    {
+        float rh = size * rowHeight;
+        float d = BisectorDistance(local, float2(size, 0));
+        for (int k = 1; k <= BorderRows; k++)
+        {
+            float shift = StaggerShift(k, stagger, size);
+            d = min(d, BisectorDistance(local, float2(shift, k * rh)));
+            d = min(d, BisectorDistance(local, float2(shift - size, k * rh)));
+        }
+        return d;
     }
 };
