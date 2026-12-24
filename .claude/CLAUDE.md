@@ -179,59 +179,34 @@ an answer about the UI. It loads by itself only when you open a UI file.
 
 ## Names
 
-- One verb for one action, and the same word in every layer: the list
-  (`ManagerData`), the manager (`PrefabManager`), the view command (`...Command`),
-  the undo class (`...UndoCommand`), the wire message (`Message...`) and the sender
-  (`CollectionSync.Send...`). One search for the verb finds the whole chain.
-- The verbs of the list code:
-  - `AddItem` adds an item as one undo step. `AddItemFromModel` adds from a model
-    and is not an undo step. `InsertItem` and `LoadItem` are the low level forms.
+- One verb for one action, and the same word in every layer: `RemoveItem`, `RemoveItemCommand` (for the XAML),
+  `RemoveItemUndoCommand` (the undo step), `MessageRemoveItem` (the wire). One search finds the whole chain.
+- The verbs of a list:
+  - `AddItem` adds as one undo step. `AddItemFromModel`, `InsertItem` and `LoadItem` are no undo step.
   - `RemoveItem` takes an item out of one list. `RemoveEverywhere` takes it out of every list.
-  - `Select` and `SelectAt` select. `ClearSelection` selects nothing.
-  - `Move` moves in the list. `MoveItem(old, new)`, `MoveItemTo(item, index)`,
-    `MoveItemUp` and `MoveItemDown` move as one undo step.
-  - `DuplicateItem` copies an item and puts the copy after it.
+  - `Select`, `SelectAt` and `ClearSelection`. `DuplicateItem` puts the copy after the item.
+  - `Move` only moves in the list. `MoveItem`, `MoveItemTo`, `MoveItemUp` and `MoveItemDown` are one undo step.
 - Do not use Delete in the code. A menu or a button can say Delete to the user.
 - The verb comes first: `MoveItemUp`, not `ItemUp`.
-- `...Command` is a command of a view for the XAML. `...UndoCommand` is an undo step.
-  The two never share a name.
-- A wire message has the name of its action: `MessageAddItem`, `MessageRemoveItem`,
-  `MessageMoveItem`, `MessageSelectItem`, `MessageClearSelection`.
 - A local that holds an `IControl` is `control` or `item`. Use `prefab` only for an `IPrefab`.
-- Before a new name, search the project for the pattern of its family and follow it.
-  Propose two or three candidates. A word that CMiX does not use yet is a question
-  for the owner. The vocabulary of ARCHITECTURE.md (Part 1, section 4) wins.
-- Before a new name on a subclass or a shader, search its base class and its base shader for the same name.
-- A new space token is a question for the owner. First use `PaddingContent`, `SpacingContent` and `PaddingText`.
-- A test class ends with `Tests`. A test method is `Method_Scenario_Result`, for example
-  `Move_Entries_MoveTheItemAndStopAtTheEdges`.
-  When a member gets a new name, the tests that carry the old name get the new one.
+- Before a new name, search the project for its family, its base class and its base shader. Propose two or
+  three candidates. A word that CMiX does not use yet is a question for the owner.
+  The vocabulary of ARCHITECTURE.md (Part 1, section 4) wins.
+- A new space token is a question for the owner.
+- A test is `Method_Scenario_Result` in a class that ends with `Tests` (`TestNameTests`). A renamed member
+  renames its tests.
 
 ### The order of the words
 
-- A name reads from the kind to the thing: the kind first, then what it is for.
-  The first word is what a person types first in a search.
-  A person looks for a Button, then for the right button.
-- The kind is the Avalonia base control when there is one: Button, ToggleButton, ListBox,
-  ComboBox, TextBox, Slider, ScrollViewer, TabItem, Expander, Menu, DragValue.
-  Else the kind is one of the CMiX kinds: Panel, Card, Tab, List, Editor, Selector, Settings,
-  Section, Entry, Frame, Dialog, Window, Toolbar, Badge, Notification.
-- A Panel is an area of the window or a part of a view that holds other controls: `PanelInspector`,
-  `PanelSide`, `PanelAddTypes`. A Card is one item of a list, on its own surface: a layer, a
-  composition, a modulator, a filter.
-  A view with several of one kind starts with the plural kind: `TogglesRow`, `BadgesKindCount`.
-- Controls, Host, Indicator, Item (for an entry), View, and Manager (for a view) are not kinds.
-- Examples: `ListBoxEditable`, `ToggleButtonBox`, `ButtonModulatorAssign`, `DragValueModulatable`,
-  `PanelSync`, `TabLayerCamera`, `ListPrefabSlot`, `TextBoxSearch`.
-- A domain view keeps the exact name of its model, for the view locator.
-  Theme keys follow the same order.
-  `x:Name` in XAML is camelCase.
-- A type that is not a control reads from the thing to its role: the thing first, then what it does
-  with it. Examples: `DragStartRules`, `PointerAwayCloser`, `SearchScope`, `TreeDropRules`.
-- A subclass keeps the word of its base class: `MainWindowDialogManager : DialogManager`.
-- A converter is `<Input>To<Output>Converter` when it changes one value of one type
-  (`ColorToBrushConverter`, `NullToBoolConverter`). Else it is `<Thing>Converter`
-  (`CategoryToneConverter`, `PeerSyncStateConverter`).
+- A control: the kind first, then what it is for: `ButtonModulatorAssign`, `PanelSync`, `ListBoxEditable`.
+- The kind is the Avalonia control (Button, ListBox, Slider). Else it is Panel, Card, Tab, List, Editor,
+  Selector, Settings, Section, Entry, Frame, Dialog, Window, Toolbar, Badge or Notification.
+  Controls, Host, Indicator, Item, View and Manager are not kinds.
+- Several of one kind start with the plural: `TogglesRow`.
+- A type that is not a control: the thing first, then its role: `DragStartRules`, `TreeDropRules`.
+- A domain view has the exact name of its model. A subclass keeps the word of its base class.
+- A converter is `<Input>To<Output>Converter`, else `<Thing>Converter`.
+- Theme keys follow the same order. `x:Name` in XAML is camelCase.
 
 ### Names that do not change without a plan
 
