@@ -137,13 +137,13 @@
                         Command="{Binding MultiplyCommand}"
                         DockPanel.Dock="Right"
                         IconKey="Add"
-                        ToolTip.Tip="Twice as fast" />
+                        Tip="Twice as fast" />
 
                     <ui:ButtonIcon
                         Command="{Binding DivideCommand}"
                         DockPanel.Dock="Right"
                         IconKey="Sub"
-                        ToolTip.Tip="Half as fast" />
+                        Tip="Half as fast" />
 
                     <Panel MinWidth="{DynamicResource TempoTapMinWidth}">
                         <Button

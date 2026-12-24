@@ -56,6 +56,13 @@ public class BeatButtonsLookTests : IDisposable
             Dispatcher.UIThread.RunJobs();
             var buttons = view.GetVisualDescendants().OfType<CMiX.UI.Controls.Buttons.ButtonIcon>().Where(button => button.Name is null).ToList();
 
+            // A button that changes its enabled state writes its tooltip again.
+            foreach (var button in buttons)
+            {
+                button.IsEnabled = false;
+                button.IsEnabled = true;
+            }
+
             tips.Add(new[] { "Add", "Sub" }.Select(key => ToolTip.GetTip(buttons.Single(button => button.IconKey == key))).ToArray());
         }
 
