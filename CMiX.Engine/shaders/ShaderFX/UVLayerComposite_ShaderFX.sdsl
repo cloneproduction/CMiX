@@ -1,4 +1,4 @@
-shader UVLayerComposite_ShaderFX : ComputeColor, Texturing, CMiXBlendOperations
+shader UVLayerComposite_ShaderFX : ComputeColor, Texturing, CMiXBlendModes
 {
     compose ComputeColor LayerIn;
     compose ComputeColor TextureIn;
