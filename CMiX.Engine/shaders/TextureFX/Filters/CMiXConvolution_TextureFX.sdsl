@@ -118,31 +118,36 @@ shader CMiXConvolution_TextureFX : CMiXFilterBase, CMiXColorSpaceMath
         float angle = Angle.Compute();
         float normalizeMix = saturate(Normalize.Compute());
 
-        float3 center = src.rgb;
+        float4 center = float4(src.rgb, 1);
         if (mip > 0)
-            center = Tap(cuv, float2(0, 0), mip).rgb;
+            center = Tap(cuv, float2(0, 0), mip);
 
         // Row0 is at -r on y, the top of the composition.
-        float3 taps[9];
-        taps[0] = Tap(cuv, TapOffset(float2(-r, -r), angle), mip).rgb;
-        taps[1] = Tap(cuv, TapOffset(float2( 0, -r), angle), mip).rgb;
-        taps[2] = Tap(cuv, TapOffset(float2( r, -r), angle), mip).rgb;
-        taps[3] = Tap(cuv, TapOffset(float2(-r,  0), angle), mip).rgb;
+        float4 taps[9];
+        taps[0] = Tap(cuv, TapOffset(float2(-r, -r), angle), mip);
+        taps[1] = Tap(cuv, TapOffset(float2( 0, -r), angle), mip);
+        taps[2] = Tap(cuv, TapOffset(float2( r, -r), angle), mip);
+        taps[3] = Tap(cuv, TapOffset(float2(-r,  0), angle), mip);
         taps[4] = center;
-        taps[5] = Tap(cuv, TapOffset(float2( r,  0), angle), mip).rgb;
-        taps[6] = Tap(cuv, TapOffset(float2(-r,  r), angle), mip).rgb;
-        taps[7] = Tap(cuv, TapOffset(float2( 0,  r), angle), mip).rgb;
-        taps[8] = Tap(cuv, TapOffset(float2( r,  r), angle), mip).rgb;
+        taps[5] = Tap(cuv, TapOffset(float2( r,  0), angle), mip);
+        taps[6] = Tap(cuv, TapOffset(float2(-r,  r), angle), mip);
+        taps[7] = Tap(cuv, TapOffset(float2( 0,  r), angle), mip);
+        taps[8] = Tap(cuv, TapOffset(float2( r,  r), angle), mip);
 
-        if (bias != 0)
+        // Sharpen and Soften: a clear tap counts as the center color, so a flat shape stays flat at its edge.
+        bool fill = Kernel == 1 || Kernel == 2;
+        for (int i = 0; i < 9; i++)
         {
-            for (int i = 0; i < 9; i++)
-                taps[i] = ToPerceptual(taps[i]);
+            if (fill)
+                taps[i].rgb = PremultiplyAlpha(taps[i]).rgb + center.rgb * (1 - taps[i].a);
+
+            if (bias != 0)
+                taps[i].rgb = ToPerceptual(taps[i].rgb);
         }
 
-        float3 c = row0.x * taps[0] + row0.y * taps[1] + row0.z * taps[2]
-                 + row1.x * taps[3] + row1.y * taps[4] + row1.z * taps[5]
-                 + row2.x * taps[6] + row2.y * taps[7] + row2.z * taps[8];
+        float3 c = row0.x * taps[0].rgb + row0.y * taps[1].rgb + row0.z * taps[2].rgb
+                 + row1.x * taps[3].rgb + row1.y * taps[4].rgb + row1.z * taps[5].rgb
+                 + row2.x * taps[6].rgb + row2.y * taps[7].rgb + row2.z * taps[8].rgb;
 
         if (custom)
         {
