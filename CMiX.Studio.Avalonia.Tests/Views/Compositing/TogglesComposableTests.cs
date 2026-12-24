@@ -209,7 +209,7 @@ public class TogglesComposableTests : IDisposable
         {
             Assert.Equal(size, slot.Bounds.Width, 3);
             Assert.Equal(size, slot.Bounds.Height, 3);
-            Assert.Equal(Colors.Transparent, ((ISolidColorBrush)slot.Background!).Color);
+            Assert.Equal(global::Avalonia.Media.Colors.Transparent, ((ISolidColorBrush)slot.Background!).Color);
         });
         var filters = ToggleWithTheme(toggles, "ToggleButtonFilters");
         var mask = ToggleWithTheme(toggles, "ToggleButtonMask");

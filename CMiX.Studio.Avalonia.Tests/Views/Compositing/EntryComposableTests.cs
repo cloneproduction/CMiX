@@ -173,7 +173,7 @@ public class EntryComposableTests : IDisposable
     [AvaloniaFact]
     public void Show_AnEntryWithIconKey_ShowsTheKeyAndTheBrushBeforeTheName()
     {
-        var brush = new SolidColorBrush(Colors.Orange);
+        var brush = new SolidColorBrush(global::Avalonia.Media.Colors.Orange);
         var (entry, icon, name) = ShowIcon(set => { set.IconKey = "LayerScene"; set.IconBrush = brush; });
 
         Assert.True(icon.IsVisible);

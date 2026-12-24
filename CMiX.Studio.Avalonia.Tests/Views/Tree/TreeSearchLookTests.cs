@@ -166,7 +166,7 @@ public class TreeSearchLookTests : IDisposable
 
         Assert.Contains("searchparent", entry.Classes);
         Assert.Equal(Token("EntrySelectedBrush"), FillOf(entry.Background));
-        Assert.Equal(Colors.Transparent, FillOf(Named(entry, "band").Background));
+        Assert.Equal(global::Avalonia.Media.Colors.Transparent, FillOf(Named(entry, "band").Background));
         Assert.Equal(Token("ActiveForegroundBrush"), TextOf(entry));
         Assert.NotEqual(Token("IconMutedBrush"), IconOf(entry));
     }
@@ -196,7 +196,7 @@ public class TreeSearchLookTests : IDisposable
 
     private static void AssertDimmedSurface(EntryTree entry)
     {
-        Assert.Equal(Colors.Transparent, FillOf(entry.Background));
+        Assert.Equal(global::Avalonia.Media.Colors.Transparent, FillOf(entry.Background));
         Assert.Equal(Token("TreeEntryDimmedBandBrush"), ColorOf(Named(entry, "band").Background));
         Assert.Equal(Token("TextMutedBrush"), TextOf(entry));
     }

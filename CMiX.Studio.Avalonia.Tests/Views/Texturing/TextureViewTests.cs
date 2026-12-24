@@ -58,6 +58,6 @@ public class TextureViewTests : IDisposable
         var expander = Show().GetVisualDescendants().OfType<ExpanderIndented>().Single();
 
         var brush = Assert.IsAssignableFrom<ISolidColorBrush>(expander.Background);
-        Assert.Equal(Colors.Transparent, brush.Color);
+        Assert.Equal(global::Avalonia.Media.Colors.Transparent, brush.Color);
     }
 }

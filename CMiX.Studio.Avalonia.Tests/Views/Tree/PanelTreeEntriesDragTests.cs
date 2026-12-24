@@ -69,7 +69,7 @@ public class PanelTreeEntriesDragTests : IDisposable
 
     private EntryTree EntryOf(TreeEntryKey key) => Assert.IsType<EntryTree>(Panel.EntryOf(key));
 
-    private static Color ColorOf(IBrush? brush) => brush is ISolidColorBrush solid ? solid.Color : Colors.Transparent;
+    private static Color ColorOf(IBrush? brush) => brush is ISolidColorBrush solid ? solid.Color : global::Avalonia.Media.Colors.Transparent;
 
     private static Color Token(string key) => ColorOf((IBrush)Application.Current!.FindResource(key)!);
 
@@ -151,7 +151,7 @@ public class PanelTreeEntriesDragTests : IDisposable
         PointAt(modifier);
 
         Assert.True(modifier.IsPointerOver);
-        Assert.Equal(Colors.Transparent, ColorOf(modifier.Background));
+        Assert.Equal(global::Avalonia.Media.Colors.Transparent, ColorOf(modifier.Background));
         Assert.Equal(Token("TreeEntryDimmedBandBrush"), ColorOf(modifier.Band.Background));
     }
 

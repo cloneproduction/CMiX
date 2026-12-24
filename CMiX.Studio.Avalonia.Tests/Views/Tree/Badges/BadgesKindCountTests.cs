@@ -285,7 +285,7 @@ public class BadgesKindCountTests : IDisposable
 
         Assert.All(KindBadgesOf(BadgesOf(Layer)), badge =>
         {
-            Assert.Equal(Colors.Transparent, ColorOf(badge.Background));
+            Assert.Equal(global::Avalonia.Media.Colors.Transparent, ColorOf(badge.Background));
             Assert.Empty(badge.GetVisualDescendants().OfType<Border>().Where(border => border.Background is ISolidColorBrush { Color.A: > 0 }));
         });
     }

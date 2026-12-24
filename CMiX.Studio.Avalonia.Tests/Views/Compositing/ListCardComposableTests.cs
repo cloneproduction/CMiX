@@ -108,7 +108,7 @@ public class ListCardComposableTests : IDisposable
     public void Show_AListWithAnIcon_GivesEachCardHeaderTheKeyAndTheBrush()
     {
         var (_, view) = Show(2);
-        var brush = new SolidColorBrush(Colors.Orange);
+        var brush = new SolidColorBrush(global::Avalonia.Media.Colors.Orange);
 
         view.IconKey = "LayerScene";
         view.IconBrush = brush;
@@ -207,7 +207,7 @@ public class ListCardComposableTests : IDisposable
             card.GetVisualDescendants().OfType<BorderPositioned>().Single(part => part.Name == "mainBorder").Background).Color;
 
         Assert.Equal(((ISolidColorBrush)Application.Current!.FindResource("EntrySelectedBrush")!).Color, Fill(cards[1]));
-        Assert.Equal(Colors.Transparent, Fill(cards[0]));
+        Assert.Equal(global::Avalonia.Media.Colors.Transparent, Fill(cards[0]));
     }
 
     [AvaloniaFact]

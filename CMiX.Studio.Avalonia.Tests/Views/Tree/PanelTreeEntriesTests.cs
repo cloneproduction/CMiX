@@ -529,7 +529,7 @@ public class PanelTreeEntriesTests : IDisposable
         var indent = entry.Place!.Indent;
 
         Assert.True(indent > 0);
-        Assert.Equal(Colors.Transparent, TreeLook.FillOf(entry.Background));
+        Assert.Equal(global::Avalonia.Media.Colors.Transparent, TreeLook.FillOf(entry.Background));
         Assert.Equal(Token("EntryRestBandBrush"), ColorOf(band.Background));
         Assert.Equal(0, band.Bounds.X);
         Assert.Equal(entry.Bounds.Width, band.Bounds.Width);
@@ -548,7 +548,7 @@ public class PanelTreeEntriesTests : IDisposable
 
         Assert.True(entry.Place!.Indent > 0);
         Assert.Equal(Token("EntryRestBandBrush"), ColorOf(entry.Background));
-        Assert.Equal(Colors.Transparent, TreeLook.FillOf(Named<Border>(entry, "band").Background));
+        Assert.Equal(global::Avalonia.Media.Colors.Transparent, TreeLook.FillOf(Named<Border>(entry, "band").Background));
         Assert.Equal(0, entry.Bounds.X);
         Assert.Equal(Panel.Bounds.Width, entry.Bounds.Width);
     }

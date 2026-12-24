@@ -67,10 +67,10 @@ public class TreeHoverAndSelectionTests : IDisposable
     {
         var entry = EntryOf(Entity);
 
-        Assert.Equal(Colors.Transparent, FillOf(entry.Background));
+        Assert.Equal(global::Avalonia.Media.Colors.Transparent, FillOf(entry.Background));
         Assert.Equal(Token("EntryRestBandBrush"), FillOf(Named(entry, "band").Background));
         Assert.Equal(Token("TextQuietBrush"), TextOf(entry));
-        Assert.Equal(Colors.Transparent, FillOf(AreaOf(Layer).Surface.Background));
+        Assert.Equal(global::Avalonia.Media.Colors.Transparent, FillOf(AreaOf(Layer).Surface.Background));
     }
 
     [AvaloniaFact]
@@ -81,7 +81,7 @@ public class TreeHoverAndSelectionTests : IDisposable
         window.Hover(BlankOf(entry));
 
         Assert.Equal(Token("EntryHoverBrush"), FillOf(entry.Background));
-        Assert.Equal(Colors.Transparent, FillOf(Named(entry, "band").Background));
+        Assert.Equal(global::Avalonia.Media.Colors.Transparent, FillOf(Named(entry, "band").Background));
         Assert.Equal(Token("ForegroundBrush"), TextOf(entry));
         Assert.Equal(1, entry.Opacity);
     }
@@ -106,9 +106,9 @@ public class TreeHoverAndSelectionTests : IDisposable
         window.Hover(below);
 
         Assert.True(view.Entries.EntryOf(next.Key)!.IsPointerOver);
-        Assert.Equal(Colors.Transparent, FillOf(entry.Background));
+        Assert.Equal(global::Avalonia.Media.Colors.Transparent, FillOf(entry.Background));
         Assert.All(view.Entries.Layout.Places.Where(place => place.CanToggle),
-            place => Assert.Equal(Colors.Transparent, FillOf(view.Entries.Surfaces.CardAreaOf(place.Key)!.Surface.Background)));
+            place => Assert.Equal(global::Avalonia.Media.Colors.Transparent, FillOf(view.Entries.Surfaces.CardAreaOf(place.Key)!.Surface.Background)));
     }
 
     [AvaloniaFact]
@@ -119,8 +119,8 @@ public class TreeHoverAndSelectionTests : IDisposable
         window.Hover(BlankOf(entry));
 
         Assert.Equal(Token("EntryHoverBrush"), FillOf(entry.Background));
-        Assert.Equal(Colors.Transparent, FillOf(Named(entry, "band").Background));
-        Assert.Equal(Colors.Transparent, FillOf(AreaOf(Layer).Surface.Background));
+        Assert.Equal(global::Avalonia.Media.Colors.Transparent, FillOf(Named(entry, "band").Background));
+        Assert.Equal(global::Avalonia.Media.Colors.Transparent, FillOf(AreaOf(Layer).Surface.Background));
         Assert.Equal(Token("ForegroundBrush"), TextOf(entry));
         Assert.Equal(Token("TextQuietBrush"), TextOf(EntryOf(Entity)));
     }
@@ -143,11 +143,11 @@ public class TreeHoverAndSelectionTests : IDisposable
         var entry = EntryOf(Layer);
 
         Assert.Equal(Token("EntrySelectedBrush"), FillOf(entry.Background));
-        Assert.Equal(Colors.Transparent, FillOf(AreaOf(Layer).Surface.Background));
+        Assert.Equal(global::Avalonia.Media.Colors.Transparent, FillOf(AreaOf(Layer).Surface.Background));
         Assert.Equal(Token("ActiveForegroundBrush"), TextOf(entry));
         Assert.Equal(Token("TextQuietBrush"), TextOf(EntryOf(Entities)));
         Assert.Equal(Token("TextQuietBrush"), TextOf(EntryOf(Entity)));
-        Assert.Equal(Colors.Transparent, FillOf(EntryOf(Entity).Background));
+        Assert.Equal(global::Avalonia.Media.Colors.Transparent, FillOf(EntryOf(Entity).Background));
     }
 
     [AvaloniaFact]
@@ -200,7 +200,7 @@ public class TreeHoverAndSelectionTests : IDisposable
         window.Hover(BlankOf(entry));
 
         Assert.Equal(Token("EntrySelectedHoverBrush"), FillOf(entry.Background));
-        Assert.Equal(Colors.Transparent, FillOf(AreaOf(Layer).Surface.Background));
+        Assert.Equal(global::Avalonia.Media.Colors.Transparent, FillOf(AreaOf(Layer).Surface.Background));
     }
 
     [AvaloniaFact]
@@ -212,9 +212,9 @@ public class TreeHoverAndSelectionTests : IDisposable
         window.Hover(BlankOf(entry));
 
         Assert.Equal(Token("EntrySelectedBrush"), FillOf(EntryOf(Layer).Background));
-        Assert.Equal(Colors.Transparent, FillOf(AreaOf(Layer).Surface.Background));
+        Assert.Equal(global::Avalonia.Media.Colors.Transparent, FillOf(AreaOf(Layer).Surface.Background));
         Assert.Equal(Token("EntryHoverBrush"), FillOf(entry.Background));
-        Assert.Equal(Colors.Transparent, FillOf(Named(entry, "band").Background));
+        Assert.Equal(global::Avalonia.Media.Colors.Transparent, FillOf(Named(entry, "band").Background));
         Assert.Equal(Token("ForegroundBrush"), TextOf(entry));
     }
 
@@ -228,8 +228,8 @@ public class TreeHoverAndSelectionTests : IDisposable
 
         Assert.Equal(Token("EntrySelectedBrush"), FillOf(EntryOf(Layer).Background));
         Assert.Equal(Token("EntryHoverBrush"), FillOf(entry.Background));
-        Assert.Equal(Colors.Transparent, FillOf(AreaOf(Layer).Surface.Background));
-        Assert.Equal(Colors.Transparent, FillOf(AreaOf(Entities).Surface.Background));
+        Assert.Equal(global::Avalonia.Media.Colors.Transparent, FillOf(AreaOf(Layer).Surface.Background));
+        Assert.Equal(global::Avalonia.Media.Colors.Transparent, FillOf(AreaOf(Entities).Surface.Background));
     }
 
     [AvaloniaFact]

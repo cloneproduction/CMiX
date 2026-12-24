@@ -162,7 +162,7 @@ public class TreeMultiSelectionTests : IDisposable
 
         Assert.Equal(Token("EntrySelectedBrush"), FillOf(entry.Background));
         Assert.Equal(Token("ActiveForegroundBrush"), TextOf(entry));
-        Assert.Equal(Colors.Transparent, FillOf(EntryOf(EntityAt(1)).Background));
+        Assert.Equal(global::Avalonia.Media.Colors.Transparent, FillOf(EntryOf(EntityAt(1)).Background));
     }
 
     [AvaloniaFact]
@@ -173,7 +173,7 @@ public class TreeMultiSelectionTests : IDisposable
 
         Assert.Same(EntityOfLayer2, Tree.SelectedNode);
         Assert.Equal(Token("EntrySelectedBrush"), FillOf(EntryOf(Layer).Background));
-        Assert.Equal(Colors.Transparent, FillOf(AreaOf(Layer).Surface.Background));
+        Assert.Equal(global::Avalonia.Media.Colors.Transparent, FillOf(AreaOf(Layer).Surface.Background));
         Assert.Equal(Token("TextQuietBrush"), TextOf(EntryOf(EntityAt(0))));
     }
 
@@ -187,7 +187,7 @@ public class TreeMultiSelectionTests : IDisposable
         window.Settle();
 
         Assert.Equal([EntityAt(3)], Tree.SelectedNodes);
-        Assert.Equal(Colors.Transparent, FillOf(EntryOf(EntityAt(0)).Background));
+        Assert.Equal(global::Avalonia.Media.Colors.Transparent, FillOf(EntryOf(EntityAt(0)).Background));
     }
 
     [AvaloniaFact]
