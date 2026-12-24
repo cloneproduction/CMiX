@@ -9,7 +9,7 @@ namespace CMiX.Core.Modulation.Modifiers;
 
 [ModifierPanel(typeof(LightEntity))]
 [ModifierPanel(typeof(Entity))]
-public class GridModifier : Modifier
+public class GridModifier : ModulatableModifier
 {
     public GridModifier(PartFactory parts) : base(parts)
     {

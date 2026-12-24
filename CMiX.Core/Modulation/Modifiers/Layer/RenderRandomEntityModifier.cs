@@ -9,7 +9,7 @@ namespace CMiX.Core.Modulation.Modifiers;
 
 [HiddenInMenu]
 [ModifierPanel(typeof(Layer))]
-public class RenderRandomEntityModifier : Modifier
+public class RenderRandomEntityModifier : ModulatableModifier
 {
     public RenderRandomEntityModifier(PartFactory parts) : base(parts)
     {

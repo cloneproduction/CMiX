@@ -9,7 +9,7 @@ namespace CMiX.Core.Modulation.Modifiers;
 // Shows or hides a Layer or a Composition, in addition to its own visibility toggle. Named apart from VisibilityModifier, which acts on entities.
 [ModifierLabel("Visibility")]
 [ModifierPanel(typeof(IComposable))]
-public class ComposableVisibilityModifier : Modifier
+public class ComposableVisibilityModifier : ModulatableModifier
 {
     public ComposableVisibilityModifier(PartFactory parts) : base(parts)
     {

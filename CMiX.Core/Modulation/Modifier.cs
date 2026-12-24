@@ -3,35 +3,12 @@
 
 using CMiX.Core.Modulation.Modifiers;
 using CMiX.Core.Prefabs;
-using CMiX.Core.Prefabs.Managers;
-using CMiX.Foundation;
-using CMiX.Foundation.BaseControls;
-using CMiX.Foundation.Factories;
 using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace CMiX.Core.Modulation;
 
-public abstract partial class Modifier : Item, IModifier, IModulatable, IDisposable
+public abstract partial class Modifier : Item, IModifier
 {
-    protected Modifier(PartFactory parts)
-    {
-        Modulators = parts.MakeModulators();
-    }
-
-    public void Dispose() => Modulators.Dispose();
-
-    public ModulatorHost Modulators { get; }
-    public PrefabManager ModulatorManager => Modulators.Manager;
-
     [ObservableProperty]
     private bool isExpanded = true;
-
-    public List<ModulatableValue<float>> Bindables { get; set; } = [];
-
-    public override void FromModel(IControlModel model)
-    {
-        // The subclass makes its own bindables after the base constructor runs.
-        Modulators.Add(Bindables);
-        base.FromModel(model);
-    }
 }

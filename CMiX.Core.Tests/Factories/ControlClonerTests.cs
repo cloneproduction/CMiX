@@ -111,14 +111,14 @@ public class ControlClonerTests
         var address = (RedisAddress)registry.AddressManager.SelectedItem;
         address.Value = "cmix:a";
         composition.ModifierManager.AddItem(typeof(AlphaModifier));
-        var modifier = (Modifier)composition.ModifierManager.SelectedItem;
+        var modifier = (ModulatableModifier)composition.ModifierManager.SelectedItem;
         modifier.ModulatorManager.AddItem(typeof(RedisFloatModulator));
         var modulator = (RedisFloatModulator)modifier.ModulatorManager.SelectedItem;
         modulator.SelectedAddress = address;
         modulator.Range.Maximum.Value = 0.5f;
 
         var copy = (Composition)compositions.DuplicateItem(composition);
-        var copyModulator = (RedisFloatModulator)((Modifier)copy.ModifierManager.ManagerData.Items.First()).ModulatorManager.ManagerData.Items.First();
+        var copyModulator = (RedisFloatModulator)((ModulatableModifier)copy.ModifierManager.ManagerData.Items.First()).ModulatorManager.ManagerData.Items.First();
 
         Assert.Same(address, copyModulator.SelectedAddress);
         Assert.Equal(0.5f, copyModulator.Range.Maximum.Value);
@@ -132,13 +132,13 @@ public class ControlClonerTests
     {
         var (_, compositions, composition) = NewComposition();
         composition.ModifierManager.AddItem(typeof(AlphaModifier));
-        var modifier = (Modifier)composition.ModifierManager.SelectedItem;
+        var modifier = (ModulatableModifier)composition.ModifierManager.SelectedItem;
         modifier.ModulatorManager.AddItem(typeof(FFTModulator));
         var modulator = (FFTModulator)modifier.ModulatorManager.SelectedItem;
         modulator.LowerMidRange.Maximum.Value = 0.5f;
 
         var copy = (Composition)compositions.DuplicateItem(composition);
-        var copyModulator = (FFTModulator)((Modifier)copy.ModifierManager.ManagerData.Items.First()).ModulatorManager.ManagerData.Items.First();
+        var copyModulator = (FFTModulator)((ModulatableModifier)copy.ModifierManager.ManagerData.Items.First()).ModulatorManager.ManagerData.Items.First();
 
         Assert.Equal(0.5f, copyModulator.LowerMidRange.Maximum.Value);
         Assert.NotEqual(modulator.ID, copyModulator.ID);

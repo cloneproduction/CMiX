@@ -9,7 +9,7 @@ namespace CMiX.Core.Modulation.Modifiers;
 
 [ModifierPanel(typeof(LightEntity))]
 [ModifierPanel(typeof(Entity))]
-public class VisibilityModifier : Modifier
+public class VisibilityModifier : ModulatableModifier
 {
     public VisibilityModifier(PartFactory parts) : base(parts)
     {

@@ -11,7 +11,7 @@ namespace CMiX.Core.Modulation.Modifiers;
 
 [ModifierPanel(typeof(LightEntity))]
 [ModifierPanel(typeof(Entity))]
-public class ColorModifier : Modifier, ISpreadableModifier
+public class ColorModifier : ModulatableModifier, ISpreadableModifier
 {
     public ColorModifier(PartFactory parts) : base(parts)
     {

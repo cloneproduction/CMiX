@@ -7,7 +7,7 @@ using CMiX.Foundation.Factories;
 namespace CMiX.Core.Modulation.Modifiers;
 
 [ModifierPanel(typeof(Camera))]
-public class OrbitModifier : Modifier
+public class OrbitModifier : ModulatableModifier
 {
     public OrbitModifier(PartFactory parts) : base(parts)
     {

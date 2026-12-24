@@ -72,10 +72,8 @@ public class ModifierTests
     public static TheoryData<Type, string[]> ValuePaths => new TheoryData<Type, string[]>
     {
         { typeof(AlphaModifier), new[] { "Value" } },
-        { typeof(CharWriterModifier), new string[0] },
         { typeof(CircularSpreadModifier), new[] { "X", "Y", "Phase", "Factor" } },
         { typeof(ColorModifier), new[] { "Hue", "Saturation", "Value", "Alpha" } },
-        { typeof(FlipModifier), new string[0] },
         { typeof(GridModifier), new[] { "Width.X", "Width.Y", "Width.Z", "Phase.X", "Phase.Y", "Phase.Z" } },
         { typeof(LinearModifier), new[] { "Width", "Phase" } },
         { typeof(OrbitModifier), new[] { "Yaw", "Pitch" } },
@@ -134,7 +132,7 @@ public class ModifierTests
     {
         { typeof(AlphaModifier), new[] { "IsExpanded", "ModulatorManager", "Value" } },
         { typeof(BillboardModifier), new string[0] },
-        { typeof(CharWriterModifier), new[] { "IsExpanded", "ModulatorManager" } },
+        { typeof(CharWriterModifier), new[] { "IsExpanded" } },
         { typeof(CircularSpreadModifier), new[]
             {
                 "Factor", "IsExpanded", "ModifierModeSelector.Count", "ModifierModeSelector.Mode", "ModulatorManager",
@@ -152,7 +150,7 @@ public class ModifierTests
         { typeof(FlipModifier), new[]
             {
                 "DirectionXYZ.DirectionX", "DirectionXYZ.DirectionY", "DirectionXYZ.DirectionZ",
-                "IsExpanded", "ModulatorManager",
+                "IsExpanded",
             }
         },
         { typeof(GridModifier), new[]
@@ -226,16 +224,15 @@ public class ModifierTests
             .Where(t => t.GetCustomAttributes(typeof(ModifierPanelAttribute), false).Length > 0)
             .OrderBy(t => t.Name, StringComparer.Ordinal);
 
-    // The modifiers that derive from Modifier hold a modulator list and bind their values to it.
     private static IEnumerable<Type> ModulatedTypes() =>
-        AddableTypes().Where(t => typeof(Modifier).IsAssignableFrom(t));
+        AddableTypes().Where(t => typeof(ModulatableModifier).IsAssignableFrom(t));
 
-    private static Modifier Create(Type type) =>
-        (Modifier)TestServiceProviderFactory.Create().GetRequiredService<ControlFactory>().Create(type);
+    private static ModulatableModifier Create(Type type) =>
+        (ModulatableModifier)TestServiceProviderFactory.Create().GetRequiredService<ControlFactory>().Create(type);
 
-    private static T Create<T>() where T : Modifier => (T)Create(typeof(T));
+    private static T Create<T>() where T : ModulatableModifier => (T)Create(typeof(T));
 
-    private static T AddModulator<T>(Modifier modifier) where T : IModulator
+    private static T AddModulator<T>(ModulatableModifier modifier) where T : IModulator
     {
         modifier.ModulatorManager.AddItem(typeof(T));
         return (T)modifier.ModulatorManager.ManagerData.Items[^1];
@@ -266,7 +263,7 @@ public class ModifierTests
         }
     }
 
-    private static ModulatableValue<bool> VisibleOf(Modifier modifier) =>
+    private static ModulatableValue<bool> VisibleOf(ModulatableModifier modifier) =>
         (ModulatableValue<bool>)Resolve(modifier, "Visible");
 
     [Fact]

@@ -7,7 +7,7 @@ using CMiX.Foundation.Factories;
 namespace CMiX.Core.Modulation.Modifiers;
 
 [ModifierPanel(typeof(Camera))]
-public class TargetModifier : Modifier
+public class TargetModifier : ModulatableModifier
 {
     public TargetModifier(PartFactory parts) : base(parts)
     {

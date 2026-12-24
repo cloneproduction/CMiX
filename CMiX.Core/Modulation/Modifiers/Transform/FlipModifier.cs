@@ -10,11 +10,10 @@ namespace CMiX.Core.Modulation.Modifiers;
 [ModifierPanel(typeof(Entity))]
 public class FlipModifier : Modifier
 {
-    public FlipModifier(PartFactory parts) : base(parts)
+    public FlipModifier(PartFactory parts)
     {
         DirectionXYZ = parts.Make<DirectionXYZ>();
     }
 
-    // Not modulatable.
     public DirectionXYZ DirectionXYZ { get; set; }
 }

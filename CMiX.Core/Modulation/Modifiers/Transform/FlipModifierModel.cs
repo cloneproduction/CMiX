@@ -2,7 +2,6 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 using CMiX.Core.Prefabs;
-using CMiX.Core.Prefabs.Managers;
 using CMiX.Foundation.BaseControls;
 
 namespace CMiX.Core.Modulation.Modifiers;
@@ -10,6 +9,5 @@ namespace CMiX.Core.Modulation.Modifiers;
 public record FlipModifierModel : ItemModel
 {
     public bool IsExpanded { get; set; } = true;
-    public PrefabManagerModel ModulatorManager { get; set; } = new();
     public DirectionXYZModel DirectionXYZ { get; set; } = new();
 }

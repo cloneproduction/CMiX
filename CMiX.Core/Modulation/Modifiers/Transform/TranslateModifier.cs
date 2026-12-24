@@ -9,7 +9,7 @@ namespace CMiX.Core.Modulation.Modifiers;
 
 [ModifierPanel(typeof(LightEntity))]
 [ModifierPanel(typeof(Entity))]
-public class TranslateModifier : Modifier, ISpreadableModifier
+public class TranslateModifier : ModulatableModifier, ISpreadableModifier
 {
     public TranslateModifier(PartFactory parts) : base(parts)
     {

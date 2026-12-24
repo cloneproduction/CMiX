@@ -7,7 +7,7 @@ using CMiX.Foundation.Factories;
 namespace CMiX.Core.Modulation.Modifiers;
 
 [ModifierPanel(typeof(Entity))]
-public class RandomModifier : Modifier, ISpreadableModifier
+public class RandomModifier : ModulatableModifier, ISpreadableModifier
 {
     public RandomModifier(PartFactory parts) : base(parts)
     {
