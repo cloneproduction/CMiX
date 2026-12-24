@@ -8,7 +8,7 @@ namespace CMiX.Foundation.Networking.Store;
 // The version of the data in the store. A store without a version holds version 1.
 public static class SyncProtocol
 {
-    public const int Version = 8;
+    public const int Version = 9;
 
     // The name of the version field in the snapshot hash and in the peer key.
     public const string Field = "protocol";

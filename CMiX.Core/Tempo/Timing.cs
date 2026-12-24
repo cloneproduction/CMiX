@@ -38,12 +38,7 @@ public class Timing : ControlBase
         if (Timebase.Value == Tempo.Timebase.Beats)
             return beat.Phase;
 
-        var resyncMilliseconds = 0.0;
-        if (beat is not null)
-            resyncMilliseconds = beat.ResyncMilliseconds;
-        // The last tick can come just before the Resync. That time counts as the Resync.
-        var sinceResync = Math.Max(0, elapsedMilliseconds - resyncMilliseconds);
-        return sinceResync % length / length;
+        return TimeSinceResync(beat, elapsedMilliseconds) % length / length;
     }
 
     // The number of whole loops since the last Resync, from the clock of the Studio. 0 when the length is not known or not positive.
@@ -53,10 +48,15 @@ public class Timing : ControlBase
         if (double.IsNaN(length) || length <= 0)
             return 0;
 
+        return (int)Math.Floor(TimeSinceResync(beat, elapsedMilliseconds) / length);
+    }
+
+    // The last tick can come just before the Resync. That time counts as the Resync.
+    private static double TimeSinceResync(IAnimatedDouble beat, double elapsedMilliseconds)
+    {
         var resyncMilliseconds = 0.0;
         if (beat is not null)
             resyncMilliseconds = beat.ResyncMilliseconds;
-        var sinceResync = Math.Max(0, elapsedMilliseconds - resyncMilliseconds);
-        return (int)Math.Floor(sinceResync / length);
+        return Math.Max(0, elapsedMilliseconds - resyncMilliseconds);
     }
 }

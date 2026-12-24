@@ -10,11 +10,12 @@ using CommunityToolkit.Mvvm.Input;
 
 namespace CMiX.Core.Modulation.Modulators;
 
-// A modulator that follows the master beat: a beat index, an easing, a center and a width.
-public abstract class TimedModulatorBase : ModulatorBase, IDisposable, IBeatModulator
+// A modulator that plays over a Timing, with a beat index, an easing, a center and a width.
+public abstract class TimedModulatorBase : ModulatorBase, IDisposable, IBeatModulator, ITimedModulator
 {
     protected TimedModulatorBase(PartFactory parts, MasterBeat masterBeat, TransactionManager transactions)
     {
+        Timing = parts.Make<Timing>();
         BeatIndex = parts.Value<int>();
         Easing = parts.Make<Easing>();
         Center = parts.Value<float>();
@@ -45,12 +46,15 @@ public abstract class TimedModulatorBase : ModulatorBase, IDisposable, IBeatModu
     public ICommand ResetCommand { get; set; }
     public ICommand MultiplyCommand { get; set; }
     public ICommand DivideCommand { get; set; }
+    public Timing Timing { get; set; }
     public GenericValue<int> BeatIndex { get; set; }
 
     public GenericValue<float> Center { get; set; }
     public GenericValue<float> Width { get; set; }
 
     public Easing Easing { get; set; }
+
+    public abstract double PlayheadAt(double elapsedMilliseconds);
 
     private IAnimatedDouble _animatedDouble;
     public IAnimatedDouble AnimatedDouble

@@ -4,6 +4,7 @@
 using System;
 using CMiX.Core.Factories;
 using CMiX.Core.Modulation.Modulators;
+using CMiX.Core.Tempo;
 using CMiX.Core.Tests.Support;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
@@ -24,5 +25,24 @@ public class ITimedModulatorTests
         var timed = Assert.IsAssignableFrom<ITimedModulator>(modulator);
         Assert.NotNull(timed.Timing);
         Assert.Same(type.GetProperty(nameof(ITimedModulator.Timing))!.GetValue(modulator), timed.Timing);
+    }
+
+    [Theory]
+    [InlineData(typeof(CurveModulator))]
+    [InlineData(typeof(LFOModulator))]
+    [InlineData(typeof(RandomModulator))]
+    [InlineData(typeof(StepModulator))]
+    public void FromModel_OfASavedTimedModulator_KeepsTheTiming(Type type)
+    {
+        var factory = TestServiceProviderFactory.Create().GetRequiredService<ControlFactory>();
+        var saved = (TimedModulatorBase)factory.Create(type);
+        saved.Timing.Timebase.Value = Timebase.Seconds;
+        saved.Timing.Seconds.Value = 4f;
+        var loaded = (TimedModulatorBase)factory.Create(type);
+
+        loaded.FromModel(saved.ToModel());
+
+        Assert.Equal(Timebase.Seconds, loaded.Timing.Timebase.Value);
+        Assert.Equal(4f, loaded.Timing.Seconds.Value);
     }
 }

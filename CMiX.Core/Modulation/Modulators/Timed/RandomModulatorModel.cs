@@ -2,13 +2,11 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 using CMiX.Core.Prefabs;
-using CMiX.Core.Tempo;
 using CMiX.Foundation.BaseControls;
 
 namespace CMiX.Core.Modulation.Modulators;
 
 public record RandomModulatorModel : TimedModulatorModelBase
 {
-    public TimingModel Timing { get; set; } = new();
     public GenericValueModel<int> Seed { get; set; } = new(0);
 }

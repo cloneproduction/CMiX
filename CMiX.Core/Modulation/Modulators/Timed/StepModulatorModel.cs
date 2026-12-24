@@ -1,7 +1,6 @@
 // SPDX-FileCopyrightText: 2017-2026 CloneProduction Shanghai Company Limited and CMiX contributors
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
-using CMiX.Core.Tempo;
 using CMiX.Foundation.BaseControls;
 
 namespace CMiX.Core.Modulation.Modulators;
@@ -12,5 +11,4 @@ public record StepModulatorModel : TimedModulatorModelBase
     public GenericValueModel<int> StepCount { get; set; } = new(16);
     public GenericValueModel<StepDirection> Direction { get; set; } = new(StepDirection.Forward);
     public GenericValueModel<bool> Bipolar { get; set; } = new(false);
-    public TimingModel Timing { get; set; } = new();
 }

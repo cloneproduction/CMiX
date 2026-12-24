@@ -10,6 +10,7 @@ namespace CMiX.Core.Modulation.Modulators;
 // The model part that the modulators of TimedModulatorBase share. The JSON keys are fixed.
 public abstract record TimedModulatorModelBase : ItemModel
 {
+    public TimingModel Timing { get; set; } = new();
     public EasingModel Easing { get; set; } = new();
     public GenericValueModel<int> BeatIndex { get; set; } = new(0);
 
