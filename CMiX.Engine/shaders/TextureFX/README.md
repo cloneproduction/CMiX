@@ -83,7 +83,7 @@ A file follows these rules:
 
 ## Counts
 
-* `Filters` holds 66 `CMiX` files, `Sources` 19, `Mixer` 1 and `Common` 22 (the bases and the mixins).
+* `Filters` holds 67 `CMiX` files, `Sources` 19, `Mixer` 1 and `Common` 24 (the bases and the mixins).
 * The 31 files of the waves 1 to 3 each stand for several old nodes. The preset tables list them.
 * Wave 4 added 52 own files. The 16 mixers other than Blend were removed on 2026-12-08: the owner does not need them.
 * The old copies are the 2 `_CMiX` files in `Filters`.
@@ -156,6 +156,20 @@ It also holds three functions for the rows and the borders of the cells:
 * `SumKernel(t, sampler, cuv, radius, samples, mip, softness)`: the weighted mean of the taps, with no min and no max. DropShadow uses it.
 * `VogelOffset(i, count)`: tap i of a Vogel spiral, at the distance `sqrt(i / count)` and at the angle `i` times the golden angle. Each tap covers the same area. `SmoothFalloff(offset)` gives `(1 - d * d) ^ 2`.
 
+`Common/CMiXInputAlpha.sdsl` holds how a filter reads the alpha of its input. `CMiXFilterBase` and `CMiXKernelReduce` inherit it. It has no pin, and the default is an input with a straight alpha:
+
+* `StraightInput(c)`: a read of the input as a straight color. The filter base uses it for the input and for `src`, so `src` in `Core` is always straight. `CMiXKernelReduce` uses it for the min, the max and `ReadValue`.
+* `PremultipliedInput(c)`: a read of the input that is ready for a sum of taps.
+* `LerpInput(a, b, t)`: the lerp of two straight colors. The filter base uses it for Mix, `CMiXKernelReduce` for Reduce, and Blur Glow for Amount.
+
+`Common/CMiXPremultipliedInput.sdsl` holds the pin `InputPremultiplied`, off by default, and replaces the three methods. Blur and Blur Glow list it last in their inheritance list. With the pin off, the filter gives the same output as without the mixin. With the pin on, every read of the input is premultiplied:
+
+* vvvv makes each mip level with a plain mean. The mean of straight colors mixes the black of a clear area into the edge, and a dark ring shows. The mean of premultiplied colors is correct.
+* Put `CMiXPremultiply` before the filter and set Input Premultiplied on. The two go together: the node alone darkens, the pin alone brightens.
+* A tap with alpha 0 has no color. It adds no color to a mean or to a lerp. In the min and the max it counts as black with alpha 0.
+* Reduce By Pixel compares the straight colors, so the taps on the soft edge of a flat shape have the same value. The alpha of the picked tap can be low: Dilate grows the shape less than with the pin off, and Erode shrinks it less.
+* The other 16 filters that read mip levels have no such pin. They still read plain mips, so do not put `CMiXPremultiply` before them.
+
 `Common/CMiXNoiseHash.sdsl` holds the integer hash and the noises. The cell corners are integer, so they hash the same on every machine.
 
 * `Hash(p, seed)` and `ValueNoise(p, seed)`: the 2D hash and value noise. They have no time input: a caller that animates them moves `p`.
@@ -206,6 +220,7 @@ Categories: G1 source, G2 per pixel, G3 neighbourhood, G4 position dependent, G5
 | `Filters/CMiXThreshold_TextureFX.sdsl` | G2 | New. The uber file of Threshold, Pulse, Shadows, Midtones, Highlights, Keying_Luma and Keying_Channel | `2 ^ Blur` texels, plus the Transform reach | Yes. Transform rotation and scale are single machine |
 | `Filters/CMiXGradientMap_TextureFX.sdsl` | G2 | New. The file of GradientMap, Wave_Display, Colorama, Colorize, TriColor and the 1D modes of MapColor | `2 ^ Blur` texels, plus the Transform reach | Yes. Transform rotation and scale are single machine |
 | `Filters/CMiXSetAlpha_TextureFX.sdsl` | G2 | New. The file of SetAlpha, UnPremultiply and Premultiply. Alpha From reads the same tile or a whole picture | 0, plus the Transform reach | Yes. Transform rotation and scale are single machine |
+| `Filters/CMiXPremultiply_TextureFX.sdsl` | G2 | New. A helper of the engine patch, not a filter of the Studio. It multiplies the color of the input by its alpha and keeps the alpha. It inherits `TextureFX`, not `CMiXFilterBase`: no Transform, no Mix and no blend. It stands before a node with Input Premultiplied on | 0 | Yes. It reads the pixel of the input with the point sampler |
 | `Filters/CMiXFeedback_TextureFX.sdsl` | G2 | New. Draws the trail buffer of `CMiXFeedback_ComputeFX` into a texture. The buffer has the size of the input, so the draw reads it at the pixel of the input. The next pass lays this texture on the input with the Blend of the filter | 0 | Yes. The trail belongs to the tile |
 | `Filters/CMiXBlendTexture_TextureFX.sdsl` | G2 | New. Lays Input 2 on the input with Blend Mode, Opacity, Mix, Transform and the Tile Sampler of the filter. The output pass of Echo (Input 2 is the output of the Echo node) and of Feedback (Input 2 is the output of `CMiXFeedback`). Without Input 2, the node gives the input | 0, plus the Transform reach | Yes. Input 2 belongs to the same tile |
 | `Filters/CMiXKeying_TextureFX.sdsl` | G2 | New. The file of Keying_Chroma | 0, plus the Transform reach | Yes. Transform rotation and scale are single machine |
