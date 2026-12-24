@@ -1,7 +1,6 @@
 // SPDX-FileCopyrightText: 2017-2026 CloneProduction Shanghai Company Limited and CMiX contributors
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
-using System;
 using Avalonia;
 using Avalonia.Controls;
 using CMiX.Core.Colors;
@@ -10,7 +9,7 @@ using CMiX.Studio.Avalonia.Shell.Editing;
 
 namespace CMiX.Studio.Avalonia.Views.Colors;
 
-// Edits a ramp value with an EditorRamp. The ramp view model lives while the control is in the visual tree.
+// Edits a ramp value with an EditorRamp. The sync of the value lives while the control is in the visual tree.
 public partial class EditorRampValue : UserControl
 {
     private RampEditSync? rampEditSync;
@@ -18,6 +17,15 @@ public partial class EditorRampValue : UserControl
     public EditorRampValue()
     {
         InitializeComponent();
+        editor.DataContext = null;
+    }
+
+    public static readonly StyledProperty<GenericValue<Ramp>?> ValueProperty =
+        AvaloniaProperty.Register<EditorRampValue, GenericValue<Ramp>?>(nameof(Value));
+    public GenericValue<Ramp>? Value
+    {
+        get => GetValue(ValueProperty);
+        set => SetValue(ValueProperty, value);
     }
 
     public static readonly StyledProperty<string> CaptionProperty =
@@ -28,10 +36,11 @@ public partial class EditorRampValue : UserControl
         set => SetValue(CaptionProperty, value);
     }
 
-    protected override void OnDataContextChanged(EventArgs e)
+    protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
-        base.OnDataContextChanged(e);
-        Rebuild();
+        base.OnPropertyChanged(change);
+        if (change.Property == ValueProperty)
+            Rebuild();
     }
 
     protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
@@ -49,7 +58,8 @@ public partial class EditorRampValue : UserControl
     private void Rebuild()
     {
         Release();
-        if (VisualRoot is null || DataContext is not GenericValue<Ramp> value)
+        var value = Value;
+        if (VisualRoot is null || value is null)
             return;
 
         rampEditSync = new RampEditSync(value);

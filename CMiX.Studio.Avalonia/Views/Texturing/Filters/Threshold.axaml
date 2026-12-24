@@ -55,8 +55,8 @@
       <ui:StackPanelSections>
 
         <ViewsColors:EditorRampValue
-            Caption="{Binding Label}"
-            DataContext="{Binding Ramp}" />
+            Caption="{Binding Ramp.Label}"
+            Value="{Binding Ramp}" />
 
         <ui:StackPanelPositioned>
 
