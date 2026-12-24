@@ -614,12 +614,12 @@ exact input. A row names only the pins that it sets. The other pins keep their d
 
 | Preset | Pins | What the preset corrects |
 |---|---|---|
-| AddonBlur | Amount S. Samples 48 | One node replaces the chain of AddonBlurPass1, 2 and 3: 48 taps fill a disk as wide as the whole chain, and the level comes from the composition, not from the size of the tile |
-| BlurNoMips | Radius `3.1 * 2 ^ (S * L)`. Softness 1. Samples 64 | The taps fill a disk with a smooth weight in place of 9 taps at two distances, and the offset comes from the composition, not from the size of the tile |
-| BlurMips | Mip `S * L` | The level comes from the composition, so every machine reads the same level |
-| BlurMax | Reduce 1. Reduce By Channel. Radius `0.93 * (2 * 2 ^ (W * L) + 2 ^ (0.75 * W * L))`. Mip `W * L - 2`. Samples 32 | One node replaces the three passes, and Radius is the reach of the three passes together, and the max starts at the first tap, not at 0, so a negative value of a float input stays |
-| Dilate | Reduce 1. Reduce By Pixel. Read Luma. Radius `Size * Separation`. Samples `min((2 * Size + 1) ^ 2, 64)` | The taps fill a disk, the luma is Rec.709 on the encoded color in place of Rec.601 on the linear color, the picked tap gives its alpha too, and MinThreshold and MaxThreshold have no pin: every pixel takes the picked tap. The old Shape pin, Box by default, has no pin |
-| Erode | Reduce -1. Reduce By Pixel. Read Luma. Radius `Size * Separation`. Samples `min((2 * Size + 1) ^ 2, 64)` | As Dilate, with the tap of the lowest luma. The old Shape pin, Box by default, has no pin |
+| AddonBlur | Amount S. Mip 0. Samples 48 | One node replaces the chain of AddonBlurPass1, 2 and 3: 48 taps fill a disk as wide as the whole chain, and the level comes from the composition, not from the size of the tile |
+| BlurNoMips | Amount 0. Radius `3.1 * 2 ^ (S * L)`. Mip 0. Softness 1. Samples 64 | The taps fill a disk with a smooth weight in place of 9 taps at two distances, and the offset comes from the composition, not from the size of the tile |
+| BlurMips | Amount 0. Mip `S * L`. Samples 32 | The level comes from the composition, so every machine reads the same level |
+| BlurMax | Amount 0. Reduce 1. Reduce By Channel. Radius `0.93 * (2 * 2 ^ (W * L) + 2 ^ (0.75 * W * L))`. Mip `W * L - 2`. Samples 32 | One node replaces the three passes, and Radius is the reach of the three passes together, and the max starts at the first tap, not at 0, so a negative value of a float input stays |
+| Dilate | Amount 0. Reduce 1. Reduce By Pixel. Read Luma. Radius `Size * Separation`. Mip 0. Samples `min((2 * Size + 1) ^ 2, 64)` | The taps fill a disk, the luma is Rec.709 on the encoded color in place of Rec.601 on the linear color, the picked tap gives its alpha too, and MinThreshold and MaxThreshold have no pin: every pixel takes the picked tap. The old Shape pin, Box by default, has no pin |
+| Erode | Amount 0. Reduce -1. Reduce By Pixel. Read Luma. Radius `Size * Separation`. Mip 0. Samples `min((2 * Size + 1) ^ 2, 64)` | As Dilate, with the tap of the lowest luma. The old Shape pin, Box by default, has no pin |
 
 ### Motion
 
