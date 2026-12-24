@@ -14,7 +14,7 @@ namespace CMiX.UI.Controls.Steps;
 public sealed class StepsEdit : IEditorData
 {
     public const int ValueCount = 64;
-    public const int MinimumCount = 1;
+    public const int MinimumCount = 2;
     public const int DefaultCount = 16;
 
     private readonly float[] _values = new float[ValueCount];
@@ -87,7 +87,7 @@ public sealed class StepsEdit : IEditorData
             OnChanged();
     }
 
-    // Sets the number of shown steps, from MinimumCount to ValueCount, as the Core clamps it. The active index stays a shown step.
+    // Sets the number of shown steps, from MinimumCount to ValueCount. The active index stays a shown step.
     public void SetCount(int count)
     {
         var clamped = Math.Clamp(count, MinimumCount, ValueCount);

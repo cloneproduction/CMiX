@@ -106,7 +106,17 @@ public class StepsEditTests
     }
 
     [Fact]
-    public void SetCount_OutOfTheRange_ClampsAsTheCore()
+    public void SetCount_One_GivesTwo()
+    {
+        var steps = new StepsEdit();
+
+        steps.SetCount(1);
+
+        Assert.Equal(2, steps.Count);
+    }
+
+    [Fact]
+    public void SetCount_OutOfTheRange_ClampsToTheMinimumAndTheMaximum()
     {
         var steps = new StepsEdit();
 

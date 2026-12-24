@@ -170,6 +170,34 @@ public class EditorStepsValueTests : IDisposable
     }
 
     [AvaloniaFact]
+    public void Show_AModulator_GivesTheStepsFieldTheLimitsOfTheEditor()
+    {
+        var shown = Show(NewModulator());
+
+        var count = FieldOf(shown, "dragValueCount");
+
+        Assert.Equal(StepsEdit.MinimumCount, count.Minimum);
+        Assert.Equal(StepsEdit.ValueCount, count.Maximum);
+    }
+
+    [AvaloniaFact]
+    public void Show_ASavedCountOfOne_ShowsTwoStepsAndWritesNothingBack()
+    {
+        var undoManager = _provider.GetRequiredService<UndoManager>();
+        var modulator = NewModulator();
+        modulator.StepCount.Value = 1;
+        var pattern = modulator.Steps.Value;
+        var stepsBefore = undoManager.StepCount;
+
+        var shown = Show(modulator);
+
+        Assert.Equal(2, shown.Editor.Steps!.Count);
+        Assert.Equal(1, modulator.StepCount.Value);
+        Assert.Same(pattern, modulator.Steps.Value);
+        Assert.Equal(stepsBefore, undoManager.StepCount);
+    }
+
+    [AvaloniaFact]
     public void Drag_OfTheStepsField_IsOneUndoStepOnTheCount()
     {
         var undoManager = _provider.GetRequiredService<UndoManager>();

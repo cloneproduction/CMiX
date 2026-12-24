@@ -60,8 +60,6 @@
                     x:Name="dragValueCount"
                     Caption="Steps"
                     DataContext="{Binding Count, ElementName=editorStepsValue}"
-                    Maximum="64"
-                    Minimum="2"
                     ResetCommand="{Binding ResetCommand}"
                     Theme="{StaticResource DragValueInlineCaption}"
                     Value="{Binding Value}" />

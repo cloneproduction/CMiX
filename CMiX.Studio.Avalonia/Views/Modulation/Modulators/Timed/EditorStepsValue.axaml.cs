@@ -21,6 +21,8 @@ public partial class EditorStepsValue : UserControl
     public EditorStepsValue()
     {
         InitializeComponent();
+        dragValueCount.Minimum = StepsEdit.MinimumCount;
+        dragValueCount.Maximum = StepsEdit.ValueCount;
         editor.DataContext = null;
         panelStep.DataContext = null;
         editor.Presets = StepsEditSync.PresetsOf(StepPatternPresets.All);
