@@ -19,7 +19,7 @@ never behaviour. The owner must be able to read the result without help.
 - Part 2 of that document is a proposal that the owner has not approved.
   Use it for the Place step as a suggestion. Never treat one of its open
   questions as decided: ask.
-- Read `.claude/CLAUDE.md`. It holds the
+- Follow `.claude/CLAUDE.md`. It holds the
   working rules: the language, the commits, the names that the VL patches,
   the saved files and the wire pin, and how to run the tests. It wins over
   this file.

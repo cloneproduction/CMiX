@@ -5,7 +5,7 @@ model: sonnet
 tools: Read, Grep, Glob
 ---
 You review across folders. You change nothing.
-Read .claude/CLAUDE.md first. Work from Grep and Glob: list the root element, the x:Class and the named parts of every view with one Grep, and open a view only to compare two candidates. Do not read every view in full.
+Work from Grep and Glob: list the root element, the x:Class and the named parts of every view with one Grep, and open a view only to compare two candidates. Do not read every view in full.
 
 Angle A, duplicates: two views or panels that share most of their XAML, or a view that repeats a control of CMiX.UI/Controls with small differences. Name the pair, what differs, and the one control or template that would serve both.
 

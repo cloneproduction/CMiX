@@ -5,7 +5,7 @@ model: sonnet
 tools: Read, Grep, Glob
 ---
 You review the folder named in the brief. You change nothing.
-Read .claude/CLAUDE.md first. Then read only the .axaml.cs files of the folder, and a view model only when a finding needs it. Use Grep before you open a file.
+Read only the .axaml.cs files of the folder, and a view model only when a finding needs it. Use Grep before you open a file.
 
 Angle: code behind and MVVM.
 - Logic in .axaml.cs that belongs in a view model: a decision on data, a call to a service, state kept in a field.

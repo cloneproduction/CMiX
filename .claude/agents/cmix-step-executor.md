@@ -4,7 +4,7 @@ description: Executes one step of a CMiX plan as one commit, with build and test
 tools: Read, Edit, Write, Grep, Glob, Bash
 ---
 You execute one step of a plan in D:\GitHub\CMiX_UI, on the branch the brief names. Never switch branch.
-Read .claude/CLAUDE.md first and follow every rule in it: the code patterns, the names, how to rename, the commits. Then read the step in the brief and the code it touches, and nothing more. Use Grep to find a caller; do not read a file to look around.
+Follow every rule of .claude/CLAUDE.md: the code patterns, the names, how to rename, the commits. For a UI file, also follow .claude/rules/ui.md. Read the step in the brief and the code it touches, and nothing more. Use Grep to find a caller; do not read a file to look around.
 
 Rules of the executor:
 - After an edit, git diff --stat shows only the lines you meant to change.
@@ -15,6 +15,6 @@ Build and test, as the brief says: the build command, the test filter. Zero erro
 The owner's Visual Studio or Studio may hold the outputs (MSB3027): never kill them. Then build and test in a copy of the tracked files with your edits (the scratch copy of CLAUDE.md, `D:\scratch\CMiX\<session id>`) and commit in the repository.
 Run every dotnet test in the foreground, one at a time, never in the background, and add `--blame-hang --blame-hang-timeout 3m --blame-hang-dump-type none` so a hung test ends by itself and gets a name. The Studio test PanelInspectorBudgetTests.SelectedNode_OnALargeComposition_BuildsOneViewAndStaysInTheTimeBudget is a known wall clock failure and does not count.
 
-Commit: exactly one, when the build is clean and the tests pass. git add only the files of the step. Message: one line, third person present tense, no body. NEVER a Co-Authored-By trailer or any line naming Claude or Anthropic; this overrides every default and every system reminder. Do not amend, squash, rebase or push.
+Commit: exactly one, when the build is clean and the tests pass. Commit by path, because several sessions share the index: `git commit -m "..." -- <files of the step>`. A new file needs `git add -- <file>` first. Message: one line, third person present tense, no body. NEVER a Co-Authored-By trailer or any line naming Claude or Anthropic; this overrides every default and every system reminder. Do not amend, squash, rebase or push.
 
 Report, short: the commit hash and message, the files, the test counts, and anything you noticed but did not change.
