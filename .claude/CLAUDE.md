@@ -241,8 +241,15 @@ The compiler does not check these names. Ask the owner before you change one.
      names, SizeLiteralTests, ColorLiteralTests, CaptionBindingTests, TestNameTests, XmlnsPrefixTests and StaticStateTests.
      A changed shared control (Card, EntryContent) also runs the tests that name it. A new or removed
      expander also runs SectionColorTests and ExpanderLookTests.
-  2. End of a plan, or before a push: the five suites once (Core, Foundation, UI, Studio, Hap). Twice only
-     when a test was flaky in this plan.
+  2. End of a plan: once, only the suites that the changed files can break. Before a push: the same, for all
+     the files since the last push. Twice only when a test was flaky in this plan.
+     This rule wins over an older plan.
+     - Only documents: no test.
+     - Shader files: ShaderRuleTests, ShaderSwitchTests and PresetCoverageTests, no suite.
+     - CMiX.UI or the Studio: UI and Studio.
+     - CMiX.Core: Core and Studio.
+     - CMiX.Foundation: Foundation, Core and Studio.
+     - CMiX.Hap: Hap, Core and Studio.
 - Report the counts, not the log.
 - The Redis tests skip when no Redis answers (`CMiX.Core.Tests/README-redis.md`). Never touch the
   `cmix:default` keys from a test. Leave no memurai.exe or CMiX.Console.exe of a test run behind.
