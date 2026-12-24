@@ -71,8 +71,8 @@ in the visual tree (`OnWatch`, `OnUnwatch`), and finds a peer with `Part<T>()` w
 
 ## Heights of lists and drop downs
 
-A list or a drop down shows a whole number of entries, so no entry is cut at the bottom, and the wheel moves it
-by one entry. The height of an entry is the token `ControlHeightMD`. No file holds a height as a number. The
+A list or a drop down is as high as a whole number of entries, and the wheel stops on the top of an entry. No entry is
+cut at the bottom when the entries have the same height. In a list with groups, the bottom entry can be cut. The height of an entry is the token `ControlHeightMD`. No file holds a height as a number. The
 sizes come from the tokens in `Themes/Tokens/Geometry.axaml`:
 
 - `ListBoxCMiX`: `MinItemCount` entries (the token `ListVisibleItems`), the spaces of `ListSpacing` between them, plus the top and the bottom of

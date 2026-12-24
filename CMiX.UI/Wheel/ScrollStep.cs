@@ -2,8 +2,11 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 using System;
+using System.Collections.Generic;
+using System.Linq;
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Controls.Presenters;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 
@@ -11,8 +14,9 @@ namespace CMiX.UI.Wheel;
 
 // Makes the mouse wheel move a ScrollViewer by whole items. The default step is 50 pixels, which
 // is not a multiple of the height of an item, so an entry is cut at the top and at the bottom.
+// The wheel stops on the top of an item, also when the items have different heights.
 // ItemHeight is the height of one item. Zero, the default, leaves the wheel as it is.
-// ItemSpacing is the space between two items. A step is an item and a space.
+// ItemSpacing is the space between two items.
 // VisibleItemCount, when it is above zero, makes the ScrollViewer as high as that many items.
 public static class ScrollStep
 {
@@ -69,17 +73,16 @@ public static class ScrollStep
     private static void OnPointerWheelChanged(object? sender, PointerWheelEventArgs e)
     {
         var scroll = (ScrollViewer)sender!;
-        var step = GetItemHeight(scroll);
 
-        if (step <= 0 || e.Delta.Y == 0 || WheelStepRules.IsStep(e))
+        if (e.Delta.Y == 0 || WheelStepRules.IsStep(e))
             return;
 
-        step += GetItemSpacing(scroll);
+        var tops = TopsOfItems(scroll);
+        if (tops.Count == 0)
+            return;
 
         var maximum = Math.Max(0, scroll.Extent.Height - scroll.Viewport.Height);
-        var entry = Math.Round(scroll.Offset.Y / step) + (e.Delta.Y > 0 ? -1 : 1);
-
-        var target = Math.Clamp(entry * step, 0, maximum);
+        var target = Math.Clamp(TopBesideNearest(tops, scroll.Offset.Y, e.Delta.Y > 0 ? -1 : 1), 0, maximum);
 
         // At the start or at the end, and in a list that does not scroll, the wheel goes on to the
         // panel around the list.
@@ -88,5 +91,36 @@ public static class ScrollStep
 
         scroll.Offset = scroll.Offset.WithY(target);
         e.Handled = true;
+    }
+
+    // The tops of the items that show, from the top of the first one.
+    private static List<double> TopsOfItems(ScrollViewer scroll)
+    {
+        if (PanelOf(scroll.Content) is not { } panel)
+            return [];
+
+        var tops = panel.Children.Where(item => item.IsVisible).Select(item => item.Bounds.Y).ToList();
+        return tops.Select(top => top - tops[0]).ToList();
+    }
+
+    private static Panel? PanelOf(object? content) => content switch
+    {
+        ItemsPresenter presenter => presenter.Panel,
+        ItemsControl items => items.ItemsPanelRoot,
+        Panel panel => panel,
+        _ => null,
+    };
+
+    // The top of the item before (-1) or after (1) the item that is nearest to the offset. Past an end, it is out of the range of the scroll.
+    private static double TopBesideNearest(List<double> tops, double offset, int direction)
+    {
+        var nearest = Enumerable.Range(0, tops.Count).MinBy(index => Math.Abs(tops[index] - offset));
+        var index = nearest + direction;
+        if (index < 0)
+            return double.NegativeInfinity;
+        if (index >= tops.Count)
+            return double.PositiveInfinity;
+
+        return tops[index];
     }
 }

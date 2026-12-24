@@ -392,6 +392,41 @@ public class ScrollStepTests
             Assert.True(scroll.Offset.Y > 0, "no scroll to the selection: offset=" + scroll.Offset.Y);
     }
 
+    // The end of the list shows the bottom of the last item, so only there can the top item be cut.
+    [AvaloniaFact]
+    public void Wheel_AListWithOneTallerItem_StopsOnTheTopOfEachItemAndAtTheTwoEnds()
+    {
+        var (combo, scroll) = OpenCombo(12);
+        combo.ContainerFromIndex(2)!.Height = ItemHeight + 11;
+        combo.UpdateLayout();
+        Dispatcher.UIThread.RunJobs();
+        var tops = Enumerable.Range(0, combo.ItemCount).Select(index => combo.ContainerFromIndex(index)!.Bounds.Y).ToList();
+        var end = scroll.Extent.Height - scroll.Viewport.Height;
+        var stops = tops.Where(top => top < end).Append(end).ToList();
+        Assert.Equal(2 * ComboStep, tops[2]);
+        Assert.Equal(3 * ComboStep + 11, tops[3]);
+
+        foreach (var stop in stops.Skip(1))
+        {
+            Wheel(scroll, -1);
+            Assert.Equal(stop, scroll.Offset.Y);
+        }
+
+        Wheel(scroll, -1);
+        Assert.Equal(end, scroll.Offset.Y);
+
+        while (scroll.Offset.Y > 0)
+        {
+            var before = scroll.Offset.Y;
+            Wheel(scroll, 1);
+            Assert.True(scroll.Offset.Y < before);
+            Assert.Contains(scroll.Offset.Y, tops);
+        }
+
+        Wheel(scroll, 1);
+        Assert.Equal(0, scroll.Offset.Y);
+    }
+
     [AvaloniaFact]
     public void Wheel_AShortComboBox_DoesNotScroll()
     {
