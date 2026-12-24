@@ -2,7 +2,7 @@
 [Summary("Smooths the input and keeps its edges: the mean of the sectors of a disk, each weighted by how flat it is")]
 [Tags("kuwahara, papari, painterly, oil paint, smooth, stylize")]
 [WantsMips("Texture0")]
-shader CMiXKuwahara_TextureFX : CMiXFilterBase, CMiXColorSpaceMath
+shader CMiXKuwahara_TextureFX : CMiXFilterBase, CMiXColorSpaceMath, CMiXPremultipliedInput
 {
     // The number of equal wedges of the disk, 2 to 8.
     int Sectors = 8;
@@ -91,7 +91,7 @@ shader CMiXKuwahara_TextureFX : CMiXFilterBase, CMiXColorSpaceMath
                 float angle = i * wedge + across;
                 float4 c = Tap(cuv, distance * radius * AngleToDirection(angle / TwoPi), mip);
                 float w = TapWeight(distance * cos(across), distance * sin(across), wedge / 2);
-                premultipliedSum += PremultiplyAlpha(c) * w;
+                premultipliedSum += PremultipliedInput(c) * w;
                 colorSum += c.rgb * w;
                 squareSum += c.rgb * c.rgb * w;
                 tapWeights += w;
