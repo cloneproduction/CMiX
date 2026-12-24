@@ -37,9 +37,14 @@ public class ModifierTests
     public static IEnumerable<object[]> ModifierTypesWithAValue() =>
         ModulatedTypes().Where(t => Create(t).Bindables.Count >= 1).Select(t => new object[] { t });
 
-    public static IEnumerable<object[]> ModifierTypesWithAModeSelector() =>
+    public static IEnumerable<object[]> SpreadModifierTypes() =>
         AddableTypes()
-            .Where(t => typeof(ModeModifier).IsAssignableFrom(t))
+            .Where(t => typeof(SpreadModifier).IsAssignableFrom(t))
+            .Select(t => new object[] { t });
+
+    public static IEnumerable<object[]> ModeModifierTypesWithNoCount() =>
+        AddableTypes()
+            .Where(t => typeof(ModeModifier).IsAssignableFrom(t) && !typeof(SpreadModifier).IsAssignableFrom(t))
             .Select(t => new object[] { t });
 
     public static TheoryData<Type, Type[]> Owners => new TheoryData<Type, Type[]>
@@ -135,13 +140,13 @@ public class ModifierTests
         { typeof(CharWriterModifier), new[] { "IsExpanded" } },
         { typeof(CircularSpreadModifier), new[]
             {
-                "Factor", "IsExpanded", "ModifierModeSelector.Count", "ModifierModeSelector.Mode", "ModulatorManager",
+                "Count", "Factor", "IsExpanded", "ModifierModeSelector.Mode", "ModulatorManager",
                 "Phase", "X", "Y",
             }
         },
         { typeof(ColorModifier), new[]
             {
-                "Alpha", "ColorMode", "Hue", "IsExpanded", "ModifierModeSelector.Count", "ModifierModeSelector.Mode",
+                "Alpha", "ColorMode", "Hue", "IsExpanded", "ModifierModeSelector.Mode",
                 "ModulatorManager", "Saturation", "Value",
             }
         },
@@ -161,14 +166,14 @@ public class ModifierTests
         },
         { typeof(LinearModifier), new[]
             {
-                "IsExpanded", "ModifierModeSelector.Count", "ModifierModeSelector.Mode", "ModulatorManager",
+                "Count", "IsExpanded", "ModifierModeSelector.Mode", "ModulatorManager",
                 "Phase", "Width",
             }
         },
         { typeof(OrbitModifier), new[] { "IsExpanded", "ModulatorManager", "Pitch", "Yaw" } },
         { typeof(RandomModifier), new[]
             {
-                "Center", "IsExpanded", "ModifierModeSelector.Count", "ModifierModeSelector.Mode", "ModulatorManager",
+                "Center", "Count", "IsExpanded", "ModifierModeSelector.Mode", "ModulatorManager",
                 "Seed", "Width",
             }
         },
@@ -176,13 +181,13 @@ public class ModifierTests
         { typeof(RenderSequenceEntityModifier), new[] { "Control", "EntityType", "IsExpanded", "ModulatorManager" } },
         { typeof(RotationModifier), new[]
             {
-                "IsExpanded", "ModifierModeSelector.Count", "ModifierModeSelector.Mode", "ModulatorManager",
+                "IsExpanded", "ModifierModeSelector.Mode", "ModulatorManager",
                 "X", "Y", "Z",
             }
         },
         { typeof(ScaleModifier), new[]
             {
-                "IsExpanded", "ModifierModeSelector.Count", "ModifierModeSelector.Mode", "ModulatorManager",
+                "IsExpanded", "ModifierModeSelector.Mode", "ModulatorManager",
                 "Uniform", "X", "Y", "Z",
             }
         },
@@ -190,21 +195,21 @@ public class ModifierTests
         { typeof(TargetModifier), new[] { "IsExpanded", "ModulatorManager", "X", "Y", "Z" } },
         { typeof(TexCoordModifier), new[]
             {
-                "IsExpanded", "Location.X", "Location.Y", "ModifierModeSelector.Count", "ModifierModeSelector.Mode",
+                "IsExpanded", "Location.X", "Location.Y", "ModifierModeSelector.Mode",
                 "ModulatorManager", "Rotation", "Scale.X", "Scale.Y", "Uniform",
             }
         },
         { typeof(TransformSRTModifier), new[]
             {
                 "DirectionXYZ.DirectionX", "DirectionXYZ.DirectionY", "DirectionXYZ.DirectionZ",
-                "IsExpanded", "ModifierModeSelector.Count", "ModifierModeSelector.Mode", "ModulatorManager",
+                "IsExpanded", "ModifierModeSelector.Mode", "ModulatorManager",
                 "RotationX", "RotationY", "RotationZ", "ScaleUniform", "ScaleX", "ScaleY", "ScaleZ",
                 "TranslateX", "TranslateY", "TranslateZ",
             }
         },
         { typeof(TranslateModifier), new[]
             {
-                "IsExpanded", "ModifierModeSelector.Count", "ModifierModeSelector.Mode", "ModulatorManager",
+                "IsExpanded", "ModifierModeSelector.Mode", "ModulatorManager",
                 "X", "Y", "Z",
             }
         },
@@ -367,12 +372,12 @@ public class ModifierTests
     }
 
     [Theory]
-    [MemberData(nameof(ModifierTypesWithAModeSelector))]
-    public void Create_OfAModifierWithAModeSelector_SetsTheCountToOne(Type type)
+    [MemberData(nameof(SpreadModifierTypes))]
+    public void Create_OfASpreadModifier_SetsTheCountToOne(Type type)
     {
-        var selector = (ModifierModeSelector)Resolve(Create(type), nameof(ScaleModifier.ModifierModeSelector));
+        var modifier = (SpreadModifier)Create(type);
 
-        Assert.Equal(1, selector.Count.Value);
+        Assert.Equal(1, modifier.Count.Value);
     }
 
     [Theory]
@@ -414,13 +419,19 @@ public class ModifierTests
     }
 
     [Theory]
-    [MemberData(nameof(ModifierTypesWithAModeSelector))]
-    public void Integers_OfAModifierWithAModeSelector_AreItsCount(Type type)
+    [MemberData(nameof(SpreadModifierTypes))]
+    public void Integers_OfASpreadModifier_AreItsCount(Type type)
     {
-        var modifier = Create(type);
-        var selector = (ModifierModeSelector)Resolve(modifier, nameof(ScaleModifier.ModifierModeSelector));
+        var modifier = (SpreadModifier)Create(type);
 
-        Assert.Same(selector.Count, Assert.Single(modifier.Modulators.Integers));
+        Assert.Same(modifier.Count, Assert.Single(modifier.Modulators.Integers));
+    }
+
+    [Theory]
+    [MemberData(nameof(ModeModifierTypesWithNoCount))]
+    public void Integers_OfAModeModifierWithNoCount_AreEmpty(Type type)
+    {
+        Assert.Empty(Create(type).Modulators.Integers);
     }
 
     [Fact]
@@ -586,30 +597,30 @@ public class ModifierTests
     }
 
     [Fact]
-    public void RemoveItem_OfAModulatorOnTheModeCount_UnbindsTheCount()
+    public void RemoveItem_OfAModulatorOnTheSpreadCount_UnbindsTheCount()
     {
-        var scale = Create<ScaleModifier>();
-        var modulator = AddModulator<RandomModulator>(scale);
-        Bind(scale.ModifierModeSelector.Count, modulator);
+        var linear = Create<LinearModifier>();
+        var modulator = AddModulator<RandomModulator>(linear);
+        Bind(linear.Count, modulator);
 
-        scale.ModulatorManager.RemoveItem(modulator);
+        linear.ModulatorManager.RemoveItem(modulator);
 
-        Assert.Null(scale.ModifierModeSelector.Count.ModulatorID);
-        Assert.Null(scale.ModifierModeSelector.Count.BoundModulator);
+        Assert.Null(linear.Count.ModulatorID);
+        Assert.Null(linear.Count.BoundModulator);
     }
 
     [Fact]
-    public void FromModel_OfABoundModeCount_BindsTheLoadedModulator()
+    public void FromModel_OfABoundSpreadCount_BindsTheLoadedModulator()
     {
-        var scale = Create<ScaleModifier>();
-        var modulator = AddModulator<RandomModulator>(scale);
-        Bind(scale.ModifierModeSelector.Count, modulator);
+        var linear = Create<LinearModifier>();
+        var modulator = AddModulator<RandomModulator>(linear);
+        Bind(linear.Count, modulator);
 
-        var loaded = Create<ScaleModifier>();
-        loaded.FromModel(scale.ToModel());
+        var loaded = Create<LinearModifier>();
+        loaded.FromModel(linear.ToModel());
 
         var loadedModulator = Assert.IsType<RandomModulator>(loaded.ModulatorManager.ManagerData.Items[0]);
-        Assert.Same(loadedModulator, loaded.ModifierModeSelector.Count.BoundModulator);
+        Assert.Same(loadedModulator, loaded.Count.BoundModulator);
     }
 
     [Fact]

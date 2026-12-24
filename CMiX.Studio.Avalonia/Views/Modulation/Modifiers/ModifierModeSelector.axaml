@@ -6,27 +6,17 @@
     xmlns:Modulation="clr-namespace:CMiX.Studio.Avalonia.Views.Modulation"
     xmlns:Modifiers="clr-namespace:CMiX.Core.Modulation.Modifiers;assembly=CMiX.Core"
     xmlns:Views="clr-namespace:CMiX.Studio.Avalonia.Views"
-    x:Name="modifierModeSelector"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     d:DesignWidth="400">
 
-    <ui:StackPanelSections>
-
-        <ui:ListBoxCaptioned
-            Caption="Type"
-            ItemsSource="{Views:EnumValues {x:Type Modifiers:ModifierMode}}"
-            ResetCommand="{Binding Mode.ResetCommand}"
-            SelectedItem="{Binding Mode.Value}">
-          <ui:ListBoxCaptioned.TrailingContent>
+    <ui:ListBoxCaptioned
+        Caption="Type"
+        ItemsSource="{Views:EnumValues {x:Type Modifiers:ModifierMode}}"
+        ResetCommand="{Binding Mode.ResetCommand}"
+        SelectedItem="{Binding Mode.Value}">
+        <ui:ListBoxCaptioned.TrailingContent>
             <Border Width="{DynamicResource ControlHeightMD}" />
-          </ui:ListBoxCaptioned.TrailingContent>
-        </ui:ListBoxCaptioned>
-
-        <Modulation:DragValueIntegerModulatable
-            Caption="{Binding Label}"
-            DataContext="{Binding Count}"
-            IsEnabled="{Binding DataContext.Mode.Value, ElementName=modifierModeSelector, Converter={x:Static ui:EnumMatchConverter.Instance}, ConverterParameter={x:Static Modifiers:ModifierMode.ToSpread}}" />
-
-    </ui:StackPanelSections>
+        </ui:ListBoxCaptioned.TrailingContent>
+    </ui:ListBoxCaptioned>
 
 </Modulation:UserControlModulatable>

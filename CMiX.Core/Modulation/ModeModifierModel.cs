@@ -8,5 +8,5 @@ namespace CMiX.Core.Modulation;
 // The model part that the subclasses of ModeModifier share. The JSON keys are fixed.
 public abstract record ModeModifierModel : ModulatableModifierModel
 {
-    public ModifierModeSelectorModel ModifierModeSelector { get; set; } = new(ModifierMode.PerInstance, 1);
+    public ModifierModeSelectorModel ModifierModeSelector { get; set; } = new();
 }

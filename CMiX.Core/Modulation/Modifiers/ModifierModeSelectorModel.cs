@@ -8,16 +8,5 @@ namespace CMiX.Core.Modulation.Modifiers;
 
 public record ModifierModeSelectorModel : IControlModel
 {
-    public ModifierModeSelectorModel()
-    {
-
-    }
-
-    public ModifierModeSelectorModel(ModifierMode modifierMode, int count)
-    {
-        Mode = new GenericValueModel<ModifierMode>(modifierMode);
-        Count = new ModulatableValueModel<int> { Value = new GenericValueModel<int>(count) };
-    }
     public GenericValueModel<ModifierMode> Mode { get; set; } = new(ModifierMode.PerInstance);
-    public ModulatableValueModel<int> Count { get; set; } = new();
 }

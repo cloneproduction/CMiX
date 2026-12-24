@@ -3,7 +3,7 @@
 
 namespace CMiX.Core.Modulation.Modifiers;
 
-public record RandomModifierModel : ModeModifierModel
+public record RandomModifierModel : SpreadModifierModel
 {
     public ModulatableValueModel<float> Seed { get; set; } = ModulatableValueModel<float>.Of(0f);
     public ModulatableValueModel<float> Center { get; set; } = ModulatableValueModel<float>.Of(0f);

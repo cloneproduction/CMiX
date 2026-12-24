@@ -3,7 +3,7 @@
 
 namespace CMiX.Core.Modulation.Modifiers;
 
-public record LinearModifierModel : ModeModifierModel
+public record LinearModifierModel : SpreadModifierModel
 {
     public ModulatableValueModel<float> Width { get; set; } = ModulatableValueModel<float>.Of(0f);
     public ModulatableValueModel<float> Phase { get; set; } = ModulatableValueModel<float>.Of(0f);

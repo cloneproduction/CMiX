@@ -11,7 +11,6 @@ public abstract class ModeModifier : ModulatableModifier, IModeModifier
     protected ModeModifier(PartFactory parts) : base(parts)
     {
         ModifierModeSelector = parts.Make<ModifierModeSelector>();
-        Modulators.Add(ModifierModeSelector.Bindables);
     }
 
     public ModifierModeSelector ModifierModeSelector { get; set; }

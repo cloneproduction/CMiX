@@ -14,6 +14,8 @@
         <Views:ModifierModeSelector
             DataContext="{Binding ModifierModeSelector}" />
 
+        <Views:EditorSpreadCount />
+
         <Modulation:Vector2Modulatable
             Caption="Width" />
 

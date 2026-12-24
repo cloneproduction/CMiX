@@ -1,0 +1,17 @@
+<Modulation:UserControlModulatable
+    x:Class="CMiX.Studio.Avalonia.Views.EditorSpreadCount"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:ui="https://github.com/cloneproduction/CMiX.UI"
+    xmlns:Modulation="clr-namespace:CMiX.Studio.Avalonia.Views.Modulation"
+    xmlns:Modifiers="clr-namespace:CMiX.Core.Modulation.Modifiers;assembly=CMiX.Core"
+    x:Name="editorSpreadCount"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    d:DesignWidth="400">
+
+    <Modulation:DragValueIntegerModulatable
+        Caption="{Binding Label}"
+        DataContext="{Binding Count}"
+        IsEnabled="{Binding DataContext.ModifierModeSelector.Mode.Value, ElementName=editorSpreadCount, Converter={x:Static ui:EnumMatchConverter.Instance}, ConverterParameter={x:Static Modifiers:ModifierMode.ToSpread}}" />
+
+</Modulation:UserControlModulatable>

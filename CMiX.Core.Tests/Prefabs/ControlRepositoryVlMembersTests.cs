@@ -60,6 +60,19 @@ public class ControlRepositoryVlMembersTests
         Assert.Equal(expected, actual);
     }
 
+    [Fact]
+    public void SpreadModifierTypes_OfTheCoreAssembly_AreTheThreeModifiersWithACount()
+    {
+        string[] expected = [nameof(CircularSpreadModifier), nameof(LinearModifier), nameof(RandomModifier)];
+
+        var actual = typeof(SpreadModifier).Assembly.GetTypes()
+            .Where(t => !t.IsAbstract && typeof(SpreadModifier).IsAssignableFrom(t))
+            .Select(t => t.Name)
+            .Order(StringComparer.Ordinal);
+
+        Assert.Equal(expected, actual);
+    }
+
     [Theory]
     [InlineData(typeof(Layer))]
     [InlineData(typeof(Composition))]

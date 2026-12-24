@@ -9,7 +9,7 @@ namespace CMiX.Core.Modulation.Modifiers;
 
 [ModifierPanel(typeof(LightEntity))]
 [ModifierPanel(typeof(Entity))]
-public class CircularSpreadModifier : ModeModifier
+public class CircularSpreadModifier : SpreadModifier
 {
     public CircularSpreadModifier(PartFactory parts) : base(parts)
     {
