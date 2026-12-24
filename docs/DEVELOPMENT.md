@@ -357,6 +357,23 @@ For now, a project file of an older version can break. A change of a model, a JS
 
 A project file saved before version 1.0.0 stores the Gamma of a gradient, the Frequency and Contrast of a bubble noise and the Cell Count of a checker board as plain values. `ModulatableValueUpgradeJsonConverter` reads that shape into the modulatable shape when the file opens, and the next save writes the new shape. Remove the class, its line in `ProjectSerializer.Options`, its test class and this note when no project file from before that version needs to open.
 
+### Auto Save and Recover
+
+The Studio keeps copies of the project, as Blender does. The screen uses the words of Blender: Auto Save, Timer (Minutes), Temporary Files, Recover, Last Session.
+
+- `AutoSave` runs a timer. `StudioStartup.Start` attaches it, and the close of the main window detaches it. The period is `AutoSaveState.Minutes`: from 1 to 60, 2 by default.
+- One tick captures the project on the UI thread (`ProjectSession.CaptureProject`). The hash and the write run on a background task.
+- A tick writes when the project or the path of the copy changed since the last copy. It does nothing when Auto Save is off, or while the write of the tick before still runs.
+- A failed write adds one error to the Log with `Log.Error`, so no popup opens. The next tick tries again. A second failure in a row adds no entry.
+- The folder: `AutoSaveFolder.Resolve` gives the folder that the user chose in Preferences, when it exists. Else it gives the folder `CMiX` in the temp folder of Windows.
+- The names: the copy of `Show.cmix` is `Show_autosave.cmix`. The copy of a project that was never saved is `<process id>_autosave.cmix`. Two projects with the same file name share one copy.
+- `CrashSave` writes its copy with the same name into the same folder, with the crash log `cmix-crash.txt`. It does this also when Auto Save is off.
+- A normal close writes `quit.cmix` into the folder (`ProjectFile.WriteLastSession`).
+- File > Recover > Auto Save (`ProjectFile.RecoverAutoSaveCommand`) opens the file dialog on the folder. File > Recover > Last Session (`RecoverLastSessionCommand`) opens `quit.cmix`. Both ask about unsaved changes first.
+- A recovered project has no path and counts as unsaved (`ProjectFile.RecoverProjectFromPath`, `UnsavedChanges.MarkUnsaved`), so Save asks for a path. The sync does what it does after Open.
+- The Studio removes no copy.
+- One capture of a project of 320 entities held the UI thread for about 18 ms in a Release build, measured on 2026-12-24.
+
 ## Views and folders
 
 One subject has one word: CMiX.Core gives it, else CMiX.UI, else the Studio. The code of a subject is in `<Subject>`,
@@ -742,6 +759,14 @@ The same file holds an `Interface` object (`InterfaceSettings`, read and written
 `Areas` is the tree of the areas of the main window (see The areas). A save of one key keeps the other keys of the
 file, also the `Redis` object.
 
+The same file holds an `AutoSave` object (`AutoSaveSettings`, read and written by `AutoSaveState`):
+
+```json
+{ "AutoSave": { "IsEnabled": true, "Minutes": 2, "Folder": "" } }
+```
+
+These values are the defaults. An empty `Folder` gives the folder `CMiX` in the temp folder of Windows (see Auto Save and Recover).
+
 ## Preferences
 
 Edit > Preferences opens `WindowPreferences`, an OS window that the main window owns, in the middle of the main window.
@@ -750,8 +775,8 @@ It is a window and not a popup, so the user can copy a value from another applic
 - What goes in Preferences: a setting of the user or of the machine. It is saved in `studio-settings.json` or in its own
   file, never in the `.cmix` project.
 - What stays on the main UI: the data of the project, and the live state of a show (the sync status, Push and Pull).
-- The pages and the state that each binds: Interface (`InterfaceState`), Keymap (`ShortcutTable`), Sync (`SyncSetup`).
-  `Preferences` holds these three and the selected `PreferencesPage`. A change applies at once. There is no OK.
+- The pages and the state that each binds: Interface (`InterfaceState`), Save & Load (`AutoSaveState`), Keymap (`ShortcutTable`), Sync (`SyncSetup`).
+  `Preferences` holds these four and the selected `PreferencesPage`. A change applies at once. There is no OK.
 - The rules of the window: `MainWindow` shows one `WindowPreferences` on `Preferences.OpenRequested`, or activates the
   open one. A button in a page never closes it. The close button of its title bar and Escape close it. A drag of the
   title bar moves it. `WindowOwned` gives the title bar, the moves and the first size of the pages, `WindowOwnedWidth` and
