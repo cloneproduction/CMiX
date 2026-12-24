@@ -4,7 +4,6 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:ui="https://github.com/cloneproduction/CMiX.UI"
     xmlns:Shaders="clr-namespace:CMiX.Shaders;assembly=CMiX.Core"
-    xmlns:Views="clr-namespace:CMiX.Studio.Avalonia.Views"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     d:DesignWidth="400">
 
@@ -23,7 +22,7 @@
             IsVisible="{Binding !Mask.IsMask.Value}"
             Caption="Blend Mode"
             IsSearchable="True"
-            ItemsSource="{Views:EnumValues {x:Type Shaders:BlendMode}}"
+            ItemsSource="{x:Static Shaders:BlendModeOrder.All}"
             ResetCommand="{Binding Compositing.BlendMode.ResetCommand}"
             SelectedItem="{Binding Compositing.BlendMode.Value, Mode=TwoWay}" />
 

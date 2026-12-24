@@ -28,7 +28,7 @@
                 <ui:ComboBoxCaptioned
                     Caption="Blend Mode"
                     IsSearchable="True"
-                    ItemsSource="{Views:EnumValues {x:Type Shaders:BlendMode}}"
+                    ItemsSource="{x:Static Shaders:BlendModeOrder.All}"
                     ResetCommand="{Binding Blend.BlendMode.ResetCommand}"
                     SelectedItem="{Binding Blend.BlendMode.Value}" />
 

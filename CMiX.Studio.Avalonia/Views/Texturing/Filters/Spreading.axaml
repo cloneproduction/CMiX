@@ -4,7 +4,6 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:Modulation="clr-namespace:CMiX.Studio.Avalonia.Views.Modulation"
     xmlns:ui="https://github.com/cloneproduction/CMiX.UI"
-    xmlns:Views="clr-namespace:CMiX.Studio.Avalonia.Views"
     xmlns:Shaders="clr-namespace:CMiX.Shaders;assembly=CMiX.Core"
     xmlns:ViewsTexturing="clr-namespace:CMiX.Studio.Avalonia.Views.Texturing"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
@@ -52,7 +51,7 @@
         <ui:ComboBoxCaptioned
             Caption="{Binding TapBlend.Label}"
             IsSearchable="True"
-            ItemsSource="{Views:EnumValues {x:Type Shaders:BlendMode}}"
+            ItemsSource="{x:Static Shaders:BlendModeOrder.All}"
             ResetCommand="{Binding TapBlend.ResetCommand}"
             SelectedItem="{Binding TapBlend.Value}" />
 
