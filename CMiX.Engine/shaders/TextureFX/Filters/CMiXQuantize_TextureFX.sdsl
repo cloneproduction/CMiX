@@ -30,9 +30,6 @@ shader CMiXQuantize_TextureFX : CMiXFilterBase, CMiXColorSpaceMath, CMiXNoiseHas
     [Default(0.0f)]
     compose ComputeFloat Softness;
 
-    // The encoded value of white is a little below 1, so a level has a small tolerance.
-    static const float LevelTolerance = 1e-4;
-
     // The Bayer 8 by 8 matrix, row by row, values 0 to 63.
     static const float BayerTable[64] =
     {

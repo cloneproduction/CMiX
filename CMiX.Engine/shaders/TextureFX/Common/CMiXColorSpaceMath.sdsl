@@ -1,6 +1,9 @@
 // Linear in, linear out: a perceptual step encodes at its start and decodes at its end.
 shader CMiXColorSpaceMath
 {
+    // The encoded value of white is a little below 1, so a level has a small tolerance.
+    static const float LevelTolerance = 1e-4;
+
     // The sRGB curve, as LinearToSRgbPrecise of VL.Addons. It gives NaN for a negative channel.
     float3 ToPerceptual(float3 c)
     {

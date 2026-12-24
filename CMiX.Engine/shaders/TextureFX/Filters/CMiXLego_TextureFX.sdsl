@@ -46,7 +46,7 @@ shader CMiXLego_TextureFX : CMiXFilterBase, CMiXColorSpaceMath, CMiXNoiseHash
             if (levels < 256)
             {
                 float steps = max(levels - 1, 1);
-                encoded = saturate(floor(encoded * steps + 0.5) / steps);
+                encoded = saturate(floor(encoded * steps + 0.5 + LevelTolerance) / steps);
             }
 
             if (hueJitter != 0)
