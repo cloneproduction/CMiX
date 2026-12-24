@@ -27,6 +27,17 @@ public static class ToggleButtonWheel
 
         // SetCurrentValue keeps every binding of IsChecked, as a click of Avalonia does.
         toggle.SetCurrentValue(ToggleButton.IsCheckedProperty, toggle.IsChecked != true);
+        RunCommandOf(toggle);
         e.Handled = true;
+    }
+
+    // A wheel step runs the command of the toggle, as a click does.
+    private static void RunCommandOf(ToggleButton toggle)
+    {
+        var command = toggle.Command;
+        if (command is null || !command.CanExecute(toggle.CommandParameter))
+            return;
+
+        command.Execute(toggle.CommandParameter);
     }
 }

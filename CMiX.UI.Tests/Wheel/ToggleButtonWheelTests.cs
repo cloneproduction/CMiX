@@ -12,6 +12,7 @@ using Avalonia.Threading;
 using CMiX.UI.Controls.Toggles;
 using CMiX.UI.Tests.Support;
 using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
 using Xunit;
 
 namespace CMiX.UI.Tests.Wheel;
@@ -109,6 +110,18 @@ public partial class ToggleButtonWheelTests
         Wheel(shown.Toggle, KeyModifiers.Control, -1);
 
         Assert.False(shown.Toggle.IsChecked);
+    }
+
+    [AvaloniaFact]
+    public void Wheel_CtrlOnAToggleWithACommand_RunsTheCommandAtEachStep()
+    {
+        var runs = 0;
+        var shown = Show(new ToggleButton { Command = new RelayCommand(() => runs++) });
+
+        Wheel(shown.Toggle, KeyModifiers.Control, -1);
+        Wheel(shown.Toggle, KeyModifiers.Control, -1);
+
+        Assert.Equal(2, runs);
     }
 
     [AvaloniaFact]
