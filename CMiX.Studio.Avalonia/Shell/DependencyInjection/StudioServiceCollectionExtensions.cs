@@ -72,6 +72,7 @@ public static class StudioServiceCollectionExtensions
                                                               provider.GetRequiredService<IPreviewImage>(),
                                                               PreviewReceiver.DefaultSenderName));
         services.AddSingleton<LutErrorWatcher>();
+        services.AddSingleton<OtherStudioWatcher>();
         services.AddSingleton<ExpressionErrorWatcher>();
         services.AddSingleton<RenderStepLog>();
         services.AddSingleton<Views.Shell.Windows.WindowContext>();
