@@ -40,7 +40,13 @@ public static class StudioServiceCollectionExtensions
         services.AddSingleton<Views.Shell.Windows.WindowCommands>();
         services.AddSingleton<Views.Shell.Windows.WindowCloseRules>();
         services.AddSingleton<MainMenu>();
-        services.AddSingleton<ProjectFile>();
+        services.AddSingleton(provider => new ProjectFile(provider.GetRequiredService<ProjectSession>(),
+                                                          provider.GetRequiredService<UnsavedChanges>(),
+                                                          provider.GetRequiredService<IDialogService>(),
+                                                          provider.GetRequiredService<IUnsavedChangesPrompt>(),
+                                                          provider.GetRequiredService<Log>(),
+                                                          provider.GetRequiredService<AutoSaveState>(),
+                                                          Path.GetTempPath()));
         services.AddSingleton<SyncSetup>();
         services.AddSingleton<Preferences>();
         services.AddSingleton(ProjectSession.Create);

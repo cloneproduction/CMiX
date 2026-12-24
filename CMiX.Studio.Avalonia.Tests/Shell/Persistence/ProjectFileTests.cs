@@ -11,6 +11,9 @@ using CMiX.Foundation.Networking.Messages;
 using CMiX.Foundation.Networking.Status;
 using CMiX.Foundation.Networking.Store;
 using CMiX.Studio.Avalonia.Shell.Logs;
+using CMiX.Studio.Avalonia.Shell.Persistence;
+using CMiX.Studio.Avalonia.Shell.Prompts;
+using CMiX.Studio.Avalonia.Shell.Settings;
 using CMiX.Studio.Avalonia.Shell.Windows;
 using CMiX.Studio.Avalonia.Tests.Support;
 using CommunityToolkit.Mvvm.Input;
@@ -124,6 +127,235 @@ public class ProjectFileTests : IDisposable
         Assert.Equal(LogLevel.Info, entry.Level);
         Assert.Equal("Saved project.cmix", entry.Text);
     }
+
+    [AvaloniaFact]
+    public async Task RecoverProjectFromPath_AGoodCopy_LoadsItWithNoPathAndAsUnsaved()
+    {
+        using var temp = TempFolder.Create("projectfile");
+        var path = WriteProject(temp);
+        var (provider, viewModel) = ShowStudioWithCopies(temp, new FakeFileDialogManager(null));
+        await viewModel.ProjectFile.OpenProjectFromPath(path);
+        AddFourCompositions(viewModel);
+
+        await viewModel.ProjectFile.RecoverProjectFromPath(path);
+
+        Assert.Equal(1, CompositionsOf(viewModel.Project));
+        Assert.Null(viewModel.ProjectFile.ProjectPath);
+        Assert.Equal("CMiX - (Unsaved)", viewModel.ProjectFile.TitleBarText);
+        Assert.True(viewModel.ProjectFile.HasUnsavedChanges);
+        Assert.Equal("Recovered project.cmix", provider.GetRequiredService<Log>().Latest?.Text);
+    }
+
+    [AvaloniaFact]
+    public async Task RecoverProjectFromPath_WhileThePeerIsJoined_PushesTheProject()
+    {
+        using var temp = TempFolder.Create("projectfile");
+        var path = WriteProject(temp);
+        var (provider, viewModel) = ShowStudio(_ => { });
+        AddFourCompositions(viewModel);
+        await StartAndJoinStudio(provider);
+        Assert.Equal(4, await CompositionsIn(store));
+
+        await viewModel.ProjectFile.RecoverProjectFromPath(path);
+
+        Assert.Equal(1, await CompositionsIn(store));
+    }
+
+    [AvaloniaFact]
+    public async Task RecoverProjectFromPath_WhenTheLoadFails_LeavesTheEmptyProjectAndLogsTheError()
+    {
+        using var temp = TempFolder.Create("projectfile");
+        var path = WriteProject(temp);
+        var (provider, viewModel) = ShowStudio(services => services.AddSingleton<ISyncTarget, FailingLoadTarget>());
+        AddFourCompositions(viewModel);
+
+        await viewModel.ProjectFile.RecoverProjectFromPath(path);
+
+        Assert.Equal(0, CompositionsOf(viewModel.Project));
+        Assert.Null(viewModel.ProjectFile.ProjectPath);
+        Assert.False(viewModel.ProjectFile.HasUnsavedChanges);
+        Assert.Equal("Recover: project.cmix: The apply failed.", provider.GetRequiredService<Log>().Latest?.Text);
+    }
+
+    [AvaloniaFact]
+    public async Task RecoverProjectFromPath_ABrokenFileTwoTimes_KeepsTheProjectAndThePathBothTimes()
+    {
+        using var temp = TempFolder.Create("projectfile");
+        var path = WriteProject(temp);
+        var broken = temp.File("broken.cmix", "not a project");
+        var (provider, viewModel) = ShowStudioWithCopies(temp, new FakeFileDialogManager(null));
+        await viewModel.ProjectFile.OpenProjectFromPath(path);
+        var raised = new List<LogEntry>();
+        provider.GetRequiredService<Log>().ErrorOfActionAdded += (_, added) => raised.Add(added);
+
+        for (var call = 1; call <= 2; call++)
+        {
+            await viewModel.ProjectFile.RecoverProjectFromPath(broken);
+
+            Assert.Equal(call, raised.Count);
+            Assert.StartsWith("Recover: broken.cmix: ", raised[^1].Text);
+            Assert.Equal(1, CompositionsOf(viewModel.Project));
+            Assert.Equal(path, viewModel.ProjectFile.ProjectPath);
+            Assert.False(viewModel.ProjectFile.HasUnsavedChanges);
+        }
+    }
+
+    [AvaloniaFact]
+    public async Task RecoverAutoSaveCommand_WithUnsavedChangesAndCancel_LoadsNothing()
+    {
+        using var temp = TempFolder.Create("projectfile");
+        var dialogs = new FakeFileDialogManager(WriteProject(temp));
+        var (provider, viewModel) = ShowStudioWithCopies(temp, dialogs);
+        AddFourCompositions(viewModel);
+
+        await viewModel.ProjectFile.RecoverAutoSaveCommand.ExecuteAsync(null);
+
+        Assert.Equal(1, provider.GetRequiredService<FakeUnsavedChangesPrompt>().TimesAsked);
+        Assert.Equal(0, dialogs.TimesShown);
+        Assert.Equal(4, CompositionsOf(viewModel.Project));
+    }
+
+    [AvaloniaFact]
+    public async Task RecoverAutoSaveCommand_AChosenCopy_OpensTheDialogOnTheCopiesAndRecoversIt()
+    {
+        using var temp = TempFolder.Create("projectfile");
+        var dialogs = new FakeFileDialogManager(WriteProject(temp));
+        var (_, viewModel) = ShowStudioWithCopies(temp, dialogs);
+
+        await viewModel.ProjectFile.RecoverAutoSaveCommand.ExecuteAsync(null);
+
+        Assert.Equal(temp.Path, dialogs.LastOpenSettings?.SuggestedStartLocation?.LocalPath);
+        Assert.Equal(1, CompositionsOf(viewModel.Project));
+        Assert.Null(viewModel.ProjectFile.ProjectPath);
+        Assert.True(viewModel.ProjectFile.HasUnsavedChanges);
+    }
+
+    [AvaloniaFact]
+    public async Task RecoverAutoSaveCommand_ACancelledDialog_ChangesNothing()
+    {
+        using var temp = TempFolder.Create("projectfile");
+        var path = WriteProject(temp);
+        var dialogs = new FakeFileDialogManager(null);
+        var (_, viewModel) = ShowStudioWithCopies(temp, dialogs);
+        await viewModel.ProjectFile.OpenProjectFromPath(path);
+
+        await viewModel.ProjectFile.RecoverAutoSaveCommand.ExecuteAsync(null);
+
+        Assert.Equal(1, dialogs.TimesShown);
+        Assert.Equal(1, CompositionsOf(viewModel.Project));
+        Assert.Equal(path, viewModel.ProjectFile.ProjectPath);
+        Assert.False(viewModel.ProjectFile.HasUnsavedChanges);
+    }
+
+    [AvaloniaFact]
+    public async Task RecoverAutoSaveCommand_WithNoFolderOfCopies_OpensTheDialogWithNoStartLocation()
+    {
+        using var temp = TempFolder.Create("projectfile");
+        var dialogs = new FakeFileDialogManager(null);
+        var (provider, _) = ShowStudioWithCopies(temp, dialogs);
+
+        await ProjectFileWithTempFolder(provider, temp.Path).RecoverAutoSaveCommand.ExecuteAsync(null);
+
+        Assert.NotNull(dialogs.LastOpenSettings);
+        Assert.Null(dialogs.LastOpenSettings.SuggestedStartLocation);
+    }
+
+    [AvaloniaFact]
+    public async Task RecoverLastSessionCommand_WithNoQuitFileTwoTimes_AddsTheInfoAndChangesNothing()
+    {
+        using var temp = TempFolder.Create("projectfile");
+        var (provider, viewModel) = ShowStudioWithCopies(temp, new FakeFileDialogManager(null));
+        AddFourCompositions(viewModel);
+
+        for (var call = 1; call <= 2; call++)
+        {
+            await viewModel.ProjectFile.RecoverLastSessionCommand.ExecuteAsync(null);
+
+            // The log counts an equal entry and does not add it again.
+            var entry = Assert.IsType<LogEntry>(provider.GetRequiredService<Log>().Latest);
+            Assert.Equal(LogLevel.Info, entry.Level);
+            Assert.Equal("No last session to recover", entry.Text);
+            Assert.Equal(call, entry.Count);
+            Assert.Equal(4, CompositionsOf(viewModel.Project));
+        }
+        Assert.Equal(0, provider.GetRequiredService<FakeUnsavedChangesPrompt>().TimesAsked);
+    }
+
+    [AvaloniaFact]
+    public async Task RecoverLastSessionCommand_WithUnsavedChangesAndCancel_LoadsNothing()
+    {
+        using var temp = TempFolder.Create("projectfile");
+        File.Move(WriteProject(temp), AutoSaveFolder.QuitFile(temp.Path));
+        var (provider, viewModel) = ShowStudioWithCopies(temp, new FakeFileDialogManager(null));
+        AddFourCompositions(viewModel);
+
+        await viewModel.ProjectFile.RecoverLastSessionCommand.ExecuteAsync(null);
+
+        Assert.Equal(1, provider.GetRequiredService<FakeUnsavedChangesPrompt>().TimesAsked);
+        Assert.Equal(4, CompositionsOf(viewModel.Project));
+    }
+
+    [AvaloniaFact]
+    public async Task WriteLastSession_ThenRecoverLastSessionCommand_LoadsTheProjectWithNoPathAndAsUnsaved()
+    {
+        using var temp = TempFolder.Create("projectfile");
+        var (provider, viewModel) = ShowStudioWithCopies(temp, new FakeFileDialogManager(null));
+        provider.GetRequiredService<FakeUnsavedChangesPrompt>().Answer = UnsavedChangesChoice.DontSave;
+        AddFourCompositions(viewModel);
+
+        viewModel.ProjectFile.WriteLastSession();
+
+        Assert.True(File.Exists(temp.PathOf("quit.cmix")));
+        await viewModel.ProjectFile.NewProjectCommand.ExecuteAsync(null);
+        Assert.Equal(0, CompositionsOf(viewModel.Project));
+
+        await viewModel.ProjectFile.RecoverLastSessionCommand.ExecuteAsync(null);
+
+        Assert.Equal(4, CompositionsOf(viewModel.Project));
+        Assert.Null(viewModel.ProjectFile.ProjectPath);
+        Assert.True(viewModel.ProjectFile.HasUnsavedChanges);
+    }
+
+    [AvaloniaFact]
+    public void WriteLastSession_WithNoFolderOfCopies_MakesTheFolder()
+    {
+        using var temp = TempFolder.Create("projectfile");
+        var (provider, _) = ShowStudioWithCopies(temp, new FakeFileDialogManager(null));
+
+        ProjectFileWithTempFolder(provider, temp.Path).WriteLastSession();
+
+        Assert.True(File.Exists(temp.PathOf(Path.Combine(AutoSaveFolder.TempFolderName, "quit.cmix"))));
+    }
+
+    [AvaloniaFact]
+    public void WriteLastSession_AFolderThatCannotBeMadeTwoTimes_DoesNotThrowAndAddsNothingToTheLog()
+    {
+        using var temp = TempFolder.Create("projectfile");
+        var (provider, _) = ShowStudioWithCopies(temp, new FakeFileDialogManager(null));
+        // A file is in the place of the temp folder.
+        var projectFile = ProjectFileWithTempFolder(provider, temp.File("file"));
+        var log = provider.GetRequiredService<Log>();
+        var entries = log.All.Count;
+
+        projectFile.WriteLastSession();
+        projectFile.WriteLastSession();
+
+        Assert.Equal(entries, log.All.Count);
+    }
+
+    // The folder of the copies is the temp folder of the test.
+    private (IServiceProvider Provider, Main ViewModel) ShowStudioWithCopies(TempFolder temp, FakeFileDialogManager dialogs) =>
+        ShowStudio(services =>
+        {
+            services.AddSingleton(_ => new AutoSaveState { Folder = temp.Path });
+            services.AddSingleton<IDialogService>(_ => new DialogService(dialogs));
+        });
+
+    // A project file with no chosen folder of copies, so the copies go to the folder CMiX in this temp folder.
+    private static ProjectFile ProjectFileWithTempFolder(IServiceProvider provider, string tempFolder) =>
+        new(provider.GetRequiredService<ProjectSession>(), provider.GetRequiredService<UnsavedChanges>(),
+            provider.GetRequiredService<IDialogService>(), provider.GetRequiredService<IUnsavedChangesPrompt>(),
+            provider.GetRequiredService<Log>(), new AutoSaveState(), tempFolder);
 
     private static string WriteProject(TempFolder temp)
     {

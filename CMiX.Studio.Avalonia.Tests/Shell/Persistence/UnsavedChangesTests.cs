@@ -66,6 +66,19 @@ public class UnsavedChangesTests : IDisposable
     }
 
     [AvaloniaFact]
+    public void MarkUnsaved_WithNoEdit_CountsAsChangedUntilTheNextMarkSaved()
+    {
+        var (provider, _, _) = windows.ShowMainWindow();
+        var unsaved = provider.GetRequiredService<UnsavedChanges>();
+
+        unsaved.MarkUnsaved();
+        Assert.True(unsaved.HasChanges);
+
+        unsaved.MarkSaved();
+        Assert.False(unsaved.HasChanges);
+    }
+
+    [AvaloniaFact]
     public void HasChanges_ARunningSessionOverTenFrames_StaysFalse()
     {
         var (provider, _, _) = windows.ShowMainWindow();

@@ -6,26 +6,32 @@ using System.Collections.Generic;
 using System.IO;
 using System.Threading.Tasks;
 using CMiX.Core.Compositing;
+using CMiX.Core.Persistence;
 using CMiX.Studio.Avalonia.Shell.Logs;
 using CMiX.Studio.Avalonia.Shell.Prompts;
+using CMiX.Studio.Avalonia.Shell.Settings;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using HanumanInstitute.MvvmDialogs;
+using HanumanInstitute.MvvmDialogs.FileSystem;
 using HanumanInstitute.MvvmDialogs.FrameworkDialogs;
 
 namespace CMiX.Studio.Avalonia.Shell.Persistence;
 
-// The project file of the session: its path, the title bar text and the four file commands with their dialogs.
+// The project file of the session: its path, the title bar text and the file commands with their dialogs.
 public sealed partial class ProjectFile : ObservableObject
 {
     public ProjectFile(ProjectSession session, UnsavedChanges unsavedChanges, IDialogService dialogService,
-                                IUnsavedChangesPrompt unsavedChangesPrompt, Log log)
+                                IUnsavedChangesPrompt unsavedChangesPrompt, Log log, AutoSaveState autoSaveState,
+                                string tempFolder)
     {
         _session = session;
         _unsavedChanges = unsavedChanges;
         _dialogService = dialogService;
         _unsavedChangesPrompt = unsavedChangesPrompt;
         _log = log;
+        _autoSaveState = autoSaveState;
+        _tempFolder = tempFolder;
     }
 
     private readonly ProjectSession _session;
@@ -33,7 +39,13 @@ public sealed partial class ProjectFile : ObservableObject
     private readonly IDialogService _dialogService;
     private readonly IUnsavedChangesPrompt _unsavedChangesPrompt;
     private readonly Log _log;
+    private readonly AutoSaveState _autoSaveState;
+    private readonly string _tempFolder;
     private static readonly List<FileFilter> ProjectFilters = [new FileFilter("CMiX Project", "cmix")];
+    private const string OpenAction = "Open Project";
+    private const string RecoverAction = "Recover";
+
+    private string CopiesFolder => AutoSaveFolder.Resolve(_autoSaveState.Folder, _tempFolder);
 
     // One fingerprint of the whole project. A caller reads it once and then asks with AskToDiscardAsync.
     public bool HasUnsavedChanges => _unsavedChanges.HasChanges;
@@ -83,46 +95,129 @@ public sealed partial class ProjectFile : ObservableObject
 
     public async Task OpenProjectFromPath(string path)
     {
-        ProjectModel model;
-        try
-        {
-            model = await _session.ReadAsync(path);
-        }
-        catch (Exception ex)
-        {
-            LogOpenFailure(path, ex);
+        var model = await ReadProjectGuarded(path, OpenAction);
+        if (model is null)
             return;
-        }
 
-        // A failed apply leaves an empty session, which is the saved state with no path.
-        ProjectPath = null;
-        Exception? failure = null;
-        try
-        {
-            _session.LoadProject(model);
+        var failure = LoadProjectWithNoPath(model);
+        if (failure is null)
             ProjectPath = path;
-        }
-        catch (Exception ex)
-        {
-            failure = ex;
-        }
-        finally
-        {
-            _unsavedChanges.MarkSaved();
-        }
 
         // The load sends nothing, so a failed load pushes too. A push failure shows in the sync status.
         await _session.PushToPeersAsync();
 
         // The entry goes to the footer and the popup after the push.
         if (failure is not null)
-            LogOpenFailure(path, failure);
+            LogFailure(OpenAction, path, failure);
         else
             _log.Info($"Opened {Path.GetFileName(path)}");
     }
 
-    private void LogOpenFailure(string path, Exception ex) =>
-        _log.ErrorOfAction($"Open Project: {Path.GetFileName(path)}: {ex.Message}");
+    // Opens a copy as a project that was never saved: it has no path and unsaved changes.
+    public async Task RecoverProjectFromPath(string path)
+    {
+        var model = await ReadProjectGuarded(path, RecoverAction);
+        if (model is null)
+            return;
+
+        var failure = LoadProjectWithNoPath(model);
+        if (failure is null)
+            _unsavedChanges.MarkUnsaved();
+
+        await _session.PushToPeersAsync();
+
+        if (failure is not null)
+            LogFailure(RecoverAction, path, failure);
+        else
+            _log.Info($"Recovered {Path.GetFileName(path)}");
+    }
+
+    // Null when the file cannot be read. The log then has the error, and the loaded project stays.
+    private async Task<ProjectModel?> ReadProjectGuarded(string path, string action)
+    {
+        try
+        {
+            return await _session.ReadAsync(path);
+        }
+        catch (Exception ex)
+        {
+            LogFailure(action, path, ex);
+            return null;
+        }
+    }
+
+    // Gives the exception of a failed load, else null. A failed load leaves an empty session, which is the saved state with no path.
+    private Exception? LoadProjectWithNoPath(ProjectModel model)
+    {
+        ProjectPath = null;
+        try
+        {
+            _session.LoadProject(model);
+            return null;
+        }
+        catch (Exception ex)
+        {
+            return ex;
+        }
+        finally
+        {
+            _unsavedChanges.MarkSaved();
+        }
+    }
+
+    private void LogFailure(string action, string path, Exception ex) =>
+        _log.ErrorOfAction($"{action}: {Path.GetFileName(path)}: {ex.Message}");
+
+    [RelayCommand]
+    private async Task RecoverAutoSave()
+    {
+        if (!await ConfirmDiscardAsync())
+            return;
+
+        var settings = new OpenFileDialogSettings { Filters = ProjectFilters };
+        var folder = CopiesFolder;
+        if (Directory.Exists(folder))
+            settings.SuggestedStartLocation = new DesktopDialogStorageFolder(folder);
+
+        var file = await _dialogService.ShowOpenFileDialogAsync(this, settings);
+
+        var path = file?.LocalPath;
+        if (string.IsNullOrWhiteSpace(path))
+            return;
+
+        await RecoverProjectFromPath(path);
+    }
+
+    [RelayCommand]
+    private async Task RecoverLastSession()
+    {
+        var path = AutoSaveFolder.QuitFile(CopiesFolder);
+        if (!File.Exists(path))
+        {
+            _log.Info("No last session to recover");
+            return;
+        }
+
+        if (!await ConfirmDiscardAsync())
+            return;
+
+        await RecoverProjectFromPath(path);
+    }
+
+    // Keeps the project for RecoverLastSession. The caller closes the window next, so it writes on this thread.
+    public void WriteLastSession()
+    {
+        try
+        {
+            var folder = CopiesFolder;
+            Directory.CreateDirectory(folder);
+            ProjectSerializer.Save(_session.CaptureProject(), AutoSaveFolder.QuitFile(folder));
+        }
+        catch
+        {
+            // A failed write must never stop the close of the window.
+        }
+    }
 
     [RelayCommand]
     private Task SaveProject() => WriteOrAskForPath();

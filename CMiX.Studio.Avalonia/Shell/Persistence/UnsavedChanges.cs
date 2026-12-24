@@ -25,4 +25,7 @@ public sealed class UnsavedChanges
 
     // The model that was just written is the saved state, so the project is not traversed again.
     public void MarkSaved(ProjectModel written) => _savedFingerprint = ProjectStateHash.Compute(written);
+
+    // The project counts as changed until the next MarkSaved.
+    public void MarkUnsaved() => _savedFingerprint = null;
 }
