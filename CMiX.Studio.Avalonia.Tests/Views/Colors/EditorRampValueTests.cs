@@ -19,8 +19,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 using EditorRamp = CMiX.UI.Controls.ColorRamp.EditorRamp;
 
-// The namespace stops at Views: a namespace that ends with Colors hides Avalonia.Media.Colors in the tests below Views.
-namespace CMiX.Studio.Avalonia.Tests.Views;
+namespace CMiX.Studio.Avalonia.Tests.Views.Colors;
 
 // The ramp editor of a value: the sync of the value and its lifetime, and the views that use it.
 public class EditorRampValueTests : IDisposable
