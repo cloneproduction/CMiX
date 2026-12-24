@@ -44,7 +44,7 @@ public class EditorCurve : TemplatedControl, IValueText, IValuePresets, ICaption
     private const string PlayheadBrushKey = "OutlineActiveBrush";
     private const string PlayheadDotBrushKey = "ActiveForegroundBrush";
 
-    private CurveEdit? _subscribed;
+    private readonly EditorDataWatcher _watcher;
     private StreamGeometry? _curveGeometry;
     private Size _curveGeometrySize;
     private DragGesture? _gesture;
@@ -74,6 +74,7 @@ public class EditorCurve : TemplatedControl, IValueText, IValuePresets, ICaption
     // The default curve is made per control, so two editors never share one.
     public EditorCurve()
     {
+        _watcher = new EditorDataWatcher(Curve_Changed);
         SetCurrentValue(CurveProperty, CurveEdit.Identity());
         ContextMenuGuard.InstallWithEditMode(this, () => IsReadOnly);
         ValueMenu.Follow(this, ResetCommandProperty);
@@ -336,7 +337,7 @@ public class EditorCurve : TemplatedControl, IValueText, IValuePresets, ICaption
     protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
     {
         base.OnAttachedToVisualTree(e);
-        Subscribe(Curve);
+        _watcher.Watch(Curve);
         _curveGeometry = null;
         InvalidateVisual();
     }
@@ -344,7 +345,7 @@ public class EditorCurve : TemplatedControl, IValueText, IValuePresets, ICaption
     protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
     {
         base.OnDetachedFromVisualTree(e);
-        Subscribe(null);
+        _watcher.Watch(null);
     }
 
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
@@ -366,7 +367,7 @@ public class EditorCurve : TemplatedControl, IValueText, IValuePresets, ICaption
             return;
 
         if (VisualRoot is not null)
-            Subscribe(Curve);
+            _watcher.Watch(Curve);
         ApplyGrid();
         InvalidateVisual();
     }
@@ -378,18 +379,6 @@ public class EditorCurve : TemplatedControl, IValueText, IValuePresets, ICaption
             return;
 
         CurveAxisStrategy.Of(Axis).ApplyGrid(this, curve);
-    }
-
-    private void Subscribe(CurveEdit? curve)
-    {
-        if (ReferenceEquals(_subscribed, curve))
-            return;
-
-        if (_subscribed is not null)
-            _subscribed.Changed -= Curve_Changed;
-        _subscribed = curve;
-        if (_subscribed is not null)
-            _subscribed.Changed += Curve_Changed;
     }
 
     private void Curve_Changed(object? sender, EventArgs e)

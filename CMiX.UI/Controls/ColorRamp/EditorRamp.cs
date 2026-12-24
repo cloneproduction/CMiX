@@ -38,7 +38,7 @@ public class EditorRamp : TemplatedControl, IValueText, ICaptioned, IDragTarget
     private DragValue? _index;
     private ToggleButton? _color;
     private ColorPickerBase? _picker;
-    private RampEdit? _subscribed;
+    private readonly EditorDataWatcher _watcher;
     private DragGesture? _gesture;
 
     // The point that moves the active stop during a drag, in the units of the handles. It stays on the track.
@@ -61,6 +61,7 @@ public class EditorRamp : TemplatedControl, IValueText, ICaptioned, IDragTarget
     // The default stops are made per control, so two editors never share one.
     public EditorRamp()
     {
+        _watcher = new EditorDataWatcher(Stops_Changed);
         SetCurrentValue(RampProperty, RampEdit.Default());
         ContextMenuGuard.Install(this);
         ValueMenu.Follow(this, ResetCommandProperty);
@@ -148,14 +149,14 @@ public class EditorRamp : TemplatedControl, IValueText, ICaptioned, IDragTarget
     protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
     {
         base.OnAttachedToVisualTree(e);
-        Subscribe(Ramp);
+        _watcher.Watch(Ramp);
         Refresh();
     }
 
     protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
     {
         base.OnDetachedFromVisualTree(e);
-        Subscribe(null);
+        _watcher.Watch(null);
     }
 
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
@@ -177,7 +178,7 @@ public class EditorRamp : TemplatedControl, IValueText, ICaptioned, IDragTarget
             return;
 
         if (VisualRoot is not null)
-            Subscribe(Ramp);
+            _watcher.Watch(Ramp);
         Refresh();
     }
 
@@ -195,18 +196,6 @@ public class EditorRamp : TemplatedControl, IValueText, ICaptioned, IDragTarget
             return;
 
         Ramp.Move(Ramp.ActiveIndex, (float)ActivePosition);
-    }
-
-    private void Subscribe(RampEdit? ramp)
-    {
-        if (ReferenceEquals(_subscribed, ramp))
-            return;
-
-        if (_subscribed is not null)
-            _subscribed.Changed -= Stops_Changed;
-        _subscribed = ramp;
-        if (_subscribed is not null)
-            _subscribed.Changed += Stops_Changed;
     }
 
     private void Stops_Changed(object? sender, EventArgs e) => Refresh();

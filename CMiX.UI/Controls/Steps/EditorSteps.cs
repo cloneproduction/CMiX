@@ -50,7 +50,7 @@ public class EditorSteps : TemplatedControl, IValueText, IValuePresets, IDragPos
     private const string MiddleLineBrushKey = "OutlineInputBrush";
     private const string ActiveOutlineBrushKey = "OutlineActiveBrush";
 
-    private StepsEdit? _subscribed;
+    private readonly EditorDataWatcher _watcher;
     private int _hoveredIndex = -1;
     private int _pressedIndex = -1;
     private readonly DragRun _run = new();
@@ -70,6 +70,7 @@ public class EditorSteps : TemplatedControl, IValueText, IValuePresets, IDragPos
     // The default steps are made per control, so two editors never share them.
     public EditorSteps()
     {
+        _watcher = new EditorDataWatcher(Steps_Changed);
         SetCurrentValue(StepsProperty, new StepsEdit());
         ContextMenuGuard.Install(this);
         ValueMenu.Follow(this, ResetCommandProperty);
@@ -192,33 +193,21 @@ public class EditorSteps : TemplatedControl, IValueText, IValuePresets, IDragPos
     protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
     {
         base.OnAttachedToVisualTree(e);
-        Subscribe(Steps);
+        _watcher.Watch(Steps);
         InvalidateVisual();
     }
 
     protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
     {
         base.OnDetachedFromVisualTree(e);
-        Subscribe(null);
+        _watcher.Watch(null);
     }
 
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
         base.OnPropertyChanged(change);
         if (change.Property == StepsProperty && VisualRoot is not null)
-            Subscribe(Steps);
-    }
-
-    private void Subscribe(StepsEdit? steps)
-    {
-        if (ReferenceEquals(_subscribed, steps))
-            return;
-
-        if (_subscribed is not null)
-            _subscribed.Changed -= Steps_Changed;
-        _subscribed = steps;
-        if (_subscribed is not null)
-            _subscribed.Changed += Steps_Changed;
+            _watcher.Watch(Steps);
     }
 
     private void Steps_Changed(object? sender, EventArgs e) => InvalidateVisual();

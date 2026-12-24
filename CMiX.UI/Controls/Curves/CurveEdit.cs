@@ -5,12 +5,13 @@ using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Linq;
+using CMiX.UI.Values;
 
 namespace CMiX.UI.Controls.Curves;
 
 // The points of a curve, in the order of X, two at least, and the selected points.
 // The first point stays at X 0 and the last point at X 1. Two points are MinimumGap apart at least.
-public sealed class CurveEdit
+public sealed class CurveEdit : IEditorData
 {
     public const float MinimumGap = 1f / 1024f;
     internal const int MinimumCount = 2;

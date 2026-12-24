@@ -5,12 +5,13 @@ using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Linq;
+using CMiX.UI.Values;
 
 namespace CMiX.UI.Controls.Steps;
 
 // The values of the steps from 0 to 1, the count of the shown steps and the active step.
 // The values after the count stay and show again when the count grows.
-public sealed class StepsEdit
+public sealed class StepsEdit : IEditorData
 {
     public const int ValueCount = 64;
     public const int MinimumCount = 1;

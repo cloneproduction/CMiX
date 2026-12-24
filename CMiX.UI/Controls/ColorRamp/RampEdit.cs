@@ -12,7 +12,7 @@ using CMiX.UI.Values;
 namespace CMiX.UI.Controls.ColorRamp;
 
 // The color stops of a gradient, in the order of the position, two at least, and the active stop.
-public sealed class RampEdit
+public sealed class RampEdit : IEditorData
 {
     private const string Black = "#FF000000";
     private const string White = "#FFFFFFFF";
