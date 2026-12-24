@@ -91,9 +91,9 @@ public class ModifierTests
         { typeof(TexCoordModifier), new[] { "Location.X", "Location.Y", "Scale.X", "Scale.Y", "Rotation", "Uniform" } },
         { typeof(TransformSRTModifier), new[]
             {
-                "TranslateX", "TranslateY", "TranslateZ",
-                "ScaleX", "ScaleY", "ScaleZ", "ScaleUniform",
-                "RotationX", "RotationY", "RotationZ",
+                "Translate.X", "Translate.Y", "Translate.Z",
+                "Scale.X", "Scale.Y", "Scale.Z", "ScaleUniform",
+                "Rotation.X", "Rotation.Y", "Rotation.Z",
             }
         },
         { typeof(TranslateModifier), new[] { "Position.X", "Position.Y", "Position.Z" } },
@@ -110,6 +110,13 @@ public class ModifierTests
         { typeof(RotationModifier), new[] { "Rotation X", "Rotation Y", "Rotation Z" } },
         { typeof(ScaleModifier), new[] { "Scale X", "Scale Y", "Scale Z", "Uniform" } },
         { typeof(TargetModifier), new[] { "Target X", "Target Y", "Target Z" } },
+        { typeof(TransformSRTModifier), new[]
+            {
+                "Translate X", "Translate Y", "Translate Z",
+                "Scale X", "Scale Y", "Scale Z", "Scale Uniform",
+                "Rotation X", "Rotation Y", "Rotation Z",
+            }
+        },
         { typeof(TranslateModifier), new[] { "Position X", "Position Y", "Position Z" } },
     };
 
@@ -128,6 +135,16 @@ public class ModifierTests
         { typeof(ScaleModifier), "Scale.Y", 1f },
         { typeof(ScaleModifier), "Scale.Z", 1f },
         { typeof(ScaleModifier), "Uniform", 1f },
+        { typeof(TransformSRTModifier), "Translate.X", 0f },
+        { typeof(TransformSRTModifier), "Translate.Y", 0f },
+        { typeof(TransformSRTModifier), "Translate.Z", 0f },
+        { typeof(TransformSRTModifier), "Scale.X", 1f },
+        { typeof(TransformSRTModifier), "Scale.Y", 1f },
+        { typeof(TransformSRTModifier), "Scale.Z", 1f },
+        { typeof(TransformSRTModifier), "ScaleUniform", 1f },
+        { typeof(TransformSRTModifier), "Rotation.X", 0f },
+        { typeof(TransformSRTModifier), "Rotation.Y", 0f },
+        { typeof(TransformSRTModifier), "Rotation.Z", 0f },
         { typeof(VisibilityModifier), "Visible", true },
     };
 
@@ -204,8 +221,8 @@ public class ModifierTests
             {
                 "DirectionXYZ.DirectionX", "DirectionXYZ.DirectionY", "DirectionXYZ.DirectionZ",
                 "IsExpanded", "ModifierModeSelector.Mode", "ModulatorManager",
-                "RotationX", "RotationY", "RotationZ", "ScaleUniform", "ScaleX", "ScaleY", "ScaleZ",
-                "TranslateX", "TranslateY", "TranslateZ",
+                "Rotation.X", "Rotation.Y", "Rotation.Z", "Scale.X", "Scale.Y", "Scale.Z", "ScaleUniform",
+                "Translate.X", "Translate.Y", "Translate.Z",
             }
         },
         { typeof(TranslateModifier), new[]

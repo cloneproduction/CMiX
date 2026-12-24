@@ -77,8 +77,6 @@ public class CaptionBindingTests
         ("Modulation/Modifiers/Transform/GridModifier.axaml", "Y", ShortCaption),
         ("Modulation/Modifiers/Transform/GridModifier.axaml", "Z", ShortCaption),
         ("Modulation/Modifiers/Transform/TransformSRTModifier.axaml", "Uniform", ShortCaption),
-        ("Modulation/Modifiers/Transform/TransformSRTModifier.axaml", "Y", ShortCaption),
-        ("Modulation/Modifiers/Transform/TransformSRTModifier.axaml", "Z", ShortCaption),
         ("Texturing/Sources/VideoPlayer.axaml", "Seek Position", TextDiffers),
         ("Modulation/Modifiers/Transform/CircularSpreadModifier.axaml", "Width", NoVectorLabel),
         ("Modulation/Modifiers/Transform/TexCoordModifier.axaml", "Translate", TextDiffers),

@@ -18,31 +18,17 @@
             Caption="Uniform"
             DataContext="{Binding ScaleUniform}" />
 
-        <ui:StackPanelPositioned>
-            <Modulation:DragValueModulatable Caption="{Binding Label}" DataContext="{Binding ScaleX}" />
-            <Modulation:DragValueModulatable ui:ControlTitle.Text="Scale Y" Caption="Y" DataContext="{Binding ScaleY}" />
-            <Modulation:DragValueModulatable ui:ControlTitle.Text="Scale Z" Caption="Z" DataContext="{Binding ScaleZ}" />
-        </ui:StackPanelPositioned>
+        <Modulation:Vector3Modulatable
+            Caption="{Binding Label}"
+            DataContext="{Binding Scale}" />
 
-        <ui:StackPanelPositioned>
-            <Modulation:DragValueModulatable 
-                Caption="{Binding Label}" 
-                DataContext="{Binding TranslateX}" />
-            <Modulation:DragValueModulatable 
-                ui:ControlTitle.Text="Translate Y" 
-                Caption="Y" 
-                DataContext="{Binding TranslateY}" />
-            <Modulation:DragValueModulatable 
-                ui:ControlTitle.Text="Translate Z" 
-                Caption="Z" 
-                DataContext="{Binding TranslateZ}" />
-        </ui:StackPanelPositioned>
+        <Modulation:Vector3Modulatable
+            Caption="{Binding Label}"
+            DataContext="{Binding Translate}" />
 
-        <ui:StackPanelPositioned>
-            <Modulation:DragValueModulatable Caption="{Binding Label}" DataContext="{Binding RotationX}" />
-            <Modulation:DragValueModulatable ui:ControlTitle.Text="Rotation Y" Caption="Y" DataContext="{Binding RotationY}" />
-            <Modulation:DragValueModulatable ui:ControlTitle.Text="Rotation Z" Caption="Z" DataContext="{Binding RotationZ}" />
-        </ui:StackPanelPositioned>
+        <Modulation:Vector3Modulatable
+            Caption="{Binding Label}"
+            DataContext="{Binding Rotation}" />
 
         <ui:SelectorAxis3
             Caption="Flip"

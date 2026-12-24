@@ -15,34 +15,22 @@ public class TransformSRTModifier : ModeModifier
     {
         DirectionXYZ = parts.Make<DirectionXYZ>();
 
-        TranslateX = parts.Modulatable<float>().Labeled(nameof(TranslateX));
-        TranslateY = parts.Modulatable<float>().Labeled(nameof(TranslateY));
-        TranslateZ = parts.Modulatable<float>().Labeled(nameof(TranslateZ));
-        ScaleX = parts.Modulatable<float>().Labeled(nameof(ScaleX));
-        ScaleY = parts.Modulatable<float>().Labeled(nameof(ScaleY));
-        ScaleZ = parts.Modulatable<float>().Labeled(nameof(ScaleZ));
+        Translate = parts.Make<ModulatableVector3>().Labeled(nameof(Translate));
+        Scale = parts.Make<ModulatableVector3>().Labeled(nameof(Scale));
         ScaleUniform = parts.Modulatable<float>().Labeled(nameof(ScaleUniform));
-        RotationX = parts.Modulatable<float>().Labeled(nameof(RotationX));
-        RotationY = parts.Modulatable<float>().Labeled(nameof(RotationY));
-        RotationZ = parts.Modulatable<float>().Labeled(nameof(RotationZ));
+        Rotation = parts.Make<ModulatableVector3>().Labeled(nameof(Rotation));
         Bindables =
         [
-            TranslateX, TranslateY, TranslateZ,
-            ScaleX, ScaleY, ScaleZ, ScaleUniform,
-            RotationX, RotationY, RotationZ
+            Translate.X, Translate.Y, Translate.Z,
+            Scale.X, Scale.Y, Scale.Z, ScaleUniform,
+            Rotation.X, Rotation.Y, Rotation.Z
         ];
     }
 
     public DirectionXYZ DirectionXYZ { get; set; }
 
-    public ModulatableValue<float> TranslateX { get; }
-    public ModulatableValue<float> TranslateY { get; }
-    public ModulatableValue<float> TranslateZ { get; }
-    public ModulatableValue<float> ScaleX { get; }
-    public ModulatableValue<float> ScaleY { get; }
-    public ModulatableValue<float> ScaleZ { get; }
+    public ModulatableVector3 Translate { get; }
+    public ModulatableVector3 Scale { get; }
     public ModulatableValue<float> ScaleUniform { get; }
-    public ModulatableValue<float> RotationX { get; }
-    public ModulatableValue<float> RotationY { get; }
-    public ModulatableValue<float> RotationZ { get; }
+    public ModulatableVector3 Rotation { get; }
 }
