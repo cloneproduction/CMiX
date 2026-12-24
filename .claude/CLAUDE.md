@@ -12,35 +12,43 @@ These rules apply to every task in this repository.
 
 ## Answers
 
-- Lead with the answer or the action. Name the file, the class or the node first.
-- One recommendation and the reason. Options only when the owner asks for them,
-  then as a table of pro and cons.
-- One question at a time. Wait for the answer.
+- Say what the owner sees or does. Then what to do about it. Then stop.
+- Five short lines at most. Code and schemas are not counted. A report is longer only when the owner asks for it.
+- No name of a class, a test or a file, unless the owner must open it or decide on it.
+- One question at the end, with your advice. Wait for the answer.
 - No analogy. Use the words of CMiX.
+- When the owner asks again, the next answer is shorter, not longer.
 - After a step that changes the UI, list three to five things to look at in the Studio.
-- An answer is short: the answer, the reason, the next step. Under ten lines unless
-  the owner asks for more. Do not write a long report on your own. Say that one is
-  possible and ask. The owner asks for more when needed.
-- Code is shown, not described. When a change, a shape or a bug can be shown as
-  code, show the code and write one sentence.
 
-## Explaining
+Bad: "`LegacyTypeNames` maps the old `$type`, else `Read` throws and `PresetFiles` returns null."
+Good: "If we rename a filter, your saved presets of it disappear. I can prevent that. Do you want it?"
 
-An explanation answers why, what the problem is, or how something works. It follows these rules,
-and they win over the first rule of Answers.
+Choose one form. Use a second form only when the first is not clear without it.
 
-- Start with what the owner sees or does in the Studio, as one concrete CMiX case.
-- Then say what happens today, then the fix, in that order.
-- Name at most three types in an explanation. Give each one a few plain words the first time.
-- One idea per answer. Code shows today and the fix, not the whole class.
-- Stay in the layer the owner asks about: Studio or engine, C# or VL.
-- No hedge words: probably, worth noting, genuinely, basically.
-- Write so the owner understands at the first read. Five short lines at most before the question.
-- Say what the owner sees on the wall or in the Studio, with a number: "the second wall is 3 frames late".
-  Not how the code makes it happen, unless the owner asks.
-- One reason, not a list of reasons.
-- A choice is three lines: "A does this. B does that. I recommend A."
-- When the owner asks to explain again, the first answer was too complex. Make the next one shorter, not longer.
+- A change in the code: the lines before and after, and one sentence.
+- How parts work together: a schema.
+- Why, or a choice: a few plain sentences.
+
+A schema in the chat follows these rules:
+
+- Boxes from top to bottom, as a vvvv patch: what comes in is above, what comes out is below.
+- A thing that holds other things (a project, a layer, folders) is a tree. Each thing is under what it acts on.
+- A change is two drawings: BEFORE and AFTER.
+- One real case with real CMiX names. No "or", and nothing left out of the drawing.
+- Few words in a box. No symbol that needs a legend.
+
+```
+┌─────────────────────┐
+│ Preset "Soft"       │
+│ made for: Blur      │
+└──────────┬──────────┘
+           ▼
+┌─────────────────────┐
+│ Studio knows: Blur  │
+└──────────┬──────────┘
+           ▼
+   "Soft" is in the list
+```
 
 ## Commits
 
