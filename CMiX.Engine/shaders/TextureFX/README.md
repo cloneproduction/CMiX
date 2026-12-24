@@ -167,7 +167,13 @@ It also holds three functions for the rows and the borders of the cells:
 * vvvv makes each mip level with a plain mean. The mean of straight colors mixes the black of a clear area into the edge, and a dark ring shows. The mean of premultiplied colors is correct.
 * Put `CMiXPremultiply` before the filter and set Input Premultiplied on. The two go together: the node alone darkens, the pin alone brightens.
 * A tap with alpha 0 has no color. It adds no color to a mean or to a lerp. In the min and the max it counts as black with alpha 0.
-* Reduce By Pixel compares the stored value of the taps, the color times the alpha, for every Read value. A tap on the edge of a clear area reads darker than a full tap, so Dilate and Erode give the same shape as with the pin off on a black clear area. The output is the straight color of the picked tap.
+* Reduce By Pixel compares the stored value of the taps, the color times the alpha, for every Read value. A tap on the edge of a clear area reads darker than a full tap. The output is the straight color of the picked tap.
+  * A shape with a hard edge on a black clear area: Dilate and Erode give the same shape as with the pin off.
+  * A shape with a soft edge: the tap with the highest alpha wins, so Dilate grows more and Erode shrinks more than with the pin off.
+  * A layer with a part alpha everywhere: another tap can win for under 1 % of the dark color pairs, because the encoded read is not linear near black.
+* Reduce By Channel takes the min and the max of the stored values, then divides the color by the alpha.
+* A clear texel that held a color loses it. In the filter this shows only with Compute Alpha off and a blend mode such as Multiply.
+* On an 8 bit input the premultiplied mip levels have fewer color steps at a low alpha. Blur Glow at a Shape above 1 with many levels can then be wrong: a dot of 2 by 2 pixels with the value 0.5, on an sRGB input of 64 pixels with Mip 6, gives up to 1.26 at Shape 2 and up to 32 at Shape 4. A 16 bit float input gives 0.50.
 * The other 16 filters that read mip levels have no such pin. They still read plain mips, so do not put `CMiXPremultiply` before them.
 
 `Common/CMiXNoiseHash.sdsl` holds the integer hash and the noises. The cell corners are integer, so they hash the same on every machine.
