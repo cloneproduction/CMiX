@@ -122,7 +122,8 @@ shader CMiXColorSpaceMath
         float lightness = (hi + lo) / 2;
         // Above white the range is the distance past white, so the saturation stays positive. HslToRgb uses the same range.
         float range = max(abs(1 - abs(2 * lightness - 1)), 1e-5);
-        float saturation = (hi - lo) / range;
+        // A color from 0 to 1 never goes above 1. The limit stops a very large value when the lightness of a brighter color is near 1.
+        float saturation = min((hi - lo) / range, 1);
         return float3(RgbToHsv(c).x, saturation, lightness);
     }
 
