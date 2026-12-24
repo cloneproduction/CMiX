@@ -49,7 +49,7 @@ shader CMiXColorWaveShaper_TextureFX : CMiXFilterBase, CMiXColorSpaceMath
         p = lerp(p, Luma(p), Grayscale.Compute());
 
         float4 shaped = Shape(float4(p, src.a) * Frequency.Compute() + Phase.Compute());
-        float alpha = lerp(src.a, shaped.a, ShapeAlpha.Compute());
+        float alpha = lerp(src.a, saturate(shaped.a), ShapeAlpha.Compute());
 
         return float4(ToLinear(shaped.rgb), alpha);
     }
