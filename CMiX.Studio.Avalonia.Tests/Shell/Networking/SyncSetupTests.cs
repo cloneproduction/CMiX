@@ -238,4 +238,33 @@ public class SyncSetupTests
 
         Assert.Equal(0, prompt.TimesAsked);
     }
+
+    [Fact]
+    public void Connect_WithChangedAutoSaveSettings_KeepsThemInTheFileAfterEachConnect()
+    {
+        var provider = TestServiceProviderFactory.Create();
+        var viewModel = provider.GetRequiredService<SyncSetup>();
+        var file = provider.GetRequiredService<StudioSettingsFile>();
+        var peer = provider.GetRequiredService<SyncPeer>();
+        var autoSave = provider.GetRequiredService<AutoSaveState>();
+        autoSave.Minutes = 10;
+        autoSave.Folder = @"D:\Backups";
+        FillGoodValues(viewModel);
+
+        try
+        {
+            viewModel.ConnectCommand.Execute(null);
+            viewModel.ConnectCommand.Execute(null);
+
+            var saved = new StudioSettingsFile(file.FilePath).Load().AutoSave;
+            Assert.Equal(10, saved.Minutes);
+            Assert.Equal(@"D:\Backups", saved.Folder);
+            Assert.Equal(10, file.Current.AutoSave.Minutes);
+        }
+        finally
+        {
+            peer.Dispose();
+            TestServiceProviderFactory.RemoveSettingsFolderOf(file);
+        }
+    }
 }

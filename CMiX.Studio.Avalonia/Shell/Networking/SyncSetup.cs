@@ -168,9 +168,10 @@ public sealed partial class SyncSetup : ObservableObject
         var settings = StudioSettings.FromSyncOptions(edited);
         settings.Redis.UseCredentialManager = UseCredentialManager;
         settings.Redis.CredentialName = CredentialName ?? string.Empty;
-        // The file also holds the interface settings and unknown keys. They stay as they are.
+        // The file also holds the interface settings, the autosave settings and unknown keys. They stay as they are.
         var saved = _file.Current;
         settings.Interface = saved.Interface ?? new InterfaceSettings();
+        settings.AutoSave = saved.AutoSave ?? new AutoSaveSettings();
         settings.ExtensionData = saved.ExtensionData;
         return settings;
     }
