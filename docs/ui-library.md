@@ -427,39 +427,6 @@ A rename of a role follows these rules:
 - A rename changes the UI kit: run `docs/ui-kit/tools/Update-Tokens.ps1` again.
 - One family is one step and one commit. The tests that name a token get the new name.
 
-These names do not follow the grammar yet. The new names are a proposal: no rename before the owner says go.
-
-| Name | Proposal |
-|---|---|
-| `SurfaceRaised` | `SurfaceControl`: the fill of a button, a combo box, a radio |
-| `SurfaceOn` | `SurfaceControlOn` |
-| `SurfaceOpen` | `SurfaceControlOpen` |
-| `SurfaceSelected` | `SurfaceEntrySelected` |
-| `SurfaceSubBand` | `SurfaceSection` |
-| `EntryRestBand` | `SurfaceEntry` |
-| `EntryHover` | `SurfaceEntryHover` |
-| `EntrySelected` | `SurfaceEntrySelected` |
-| `EntrySelectedHover` | `SurfaceEntrySelectedHover` |
-| `TreeEntryDragged` | `SurfaceEntryDragged` |
-| `TreeEntryDimmedBand` | `SurfaceEntryMuted` |
-| `SliderFill` | `SurfaceFill` |
-| `OutlineWidget` | `OutlineControl` |
-| `Separator` | `OutlineSeparator` |
-| `TextQuiet` | `TextEntry`: the text of an entry at rest (tree, list, Expander header) |
-| (new) | `TextEntrySelected`: the text of the selected entry and of the cursor entry, now `TextOn` |
-| `TextMuted` on a hidden entry (`EntryTree`, `EntryIcon`) | `TextEntryMuted` |
-| `TextMuted` on a shortcut, a tooltip, a key hint, a menu title | `TextHint` |
-| `TextQuiet` on the footer and the no-match line of `PanelProjectTree` | `TextHint` |
-| `ShortcutTextHoverBrush` | `TextHintHover` |
-| `ActiveText` | remove, `TextOn` reads it |
-| `IconMutedBrush` | `IconCategoryMutedBrush` |
-| `AccentMuted` | `AccentFill`: the checked box of a toggle, the hover of `ButtonCaptioned` |
-| `AccentMuted` on the caret of `TextBoxEditable` | `Accent`: a caret is a line |
-| `WarningMuted` | `StatusRefused`: a target that refuses a drop, the mark of a conflict (open: a new status word) |
-| `StatusConnectedBrush`, `StatusSyncedBrush` | point to `StatusSuccess` |
-| `StatusDisconnectedBrush`, `StatusUnsyncedBrush` | point to `StatusDanger` |
-| `StatusPendingBrush` | `StatusPending`, a new status word with a neutral value |
-
 ## Corners
 
 A control draws its surface and its outline with one `BorderPositioned` (`CMiX.UI/Controls/Parts`). The part reads the place of the control (`PositionedControl.Position`, `Stitched` and `ColumnPosition`) and keeps round only the outer corners of a joined block. `CornerRadiusAll` in `Geometry.axaml` is the one radius, and `CornerRadiusNone` is the square corner. `theme.json` does not hold the radius. A fill that covers a part of a shape is a `BorderPositioned` with the place of the shape and `Corners="Start"` or `End`. `CornerPixelTests` measures the corners of every positioned control in a render. `CornerRuleTests` fails on another corner key, a corner number or a removed corner part in the AXAML. An exception is a line in its `Allowed` list, with its reason.
