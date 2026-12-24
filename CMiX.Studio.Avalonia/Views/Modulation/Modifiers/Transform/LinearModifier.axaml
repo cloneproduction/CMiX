@@ -4,6 +4,7 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:Modulation="clr-namespace:CMiX.Studio.Avalonia.Views.Modulation"
     xmlns:Views="clr-namespace:CMiX.Studio.Avalonia.Views"
+    xmlns:ViewsModulationModifiers="clr-namespace:CMiX.Studio.Avalonia.Views.Modulation.Modifiers"
     xmlns:ui="https://github.com/cloneproduction/CMiX.UI"
     Modulation:UserControlModulatable.ModulatorManager="{Binding ModulatorManager}"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
@@ -14,7 +15,7 @@
         <Views:ModifierModeSelector
             DataContext="{Binding ModifierModeSelector}" />
 
-        <Views:EditorSpreadCount />
+        <ViewsModulationModifiers:EditorSpreadCount />
 
         <ui:StackPanelPositioned>
 

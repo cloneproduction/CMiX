@@ -1,5 +1,5 @@
 <Modulation:UserControlModulatable
-    x:Class="CMiX.Studio.Avalonia.Views.EditorSpreadCount"
+    x:Class="CMiX.Studio.Avalonia.Views.Modulation.Modifiers.EditorSpreadCount"
     xmlns="https://github.com/avaloniaui"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:ui="https://github.com/cloneproduction/CMiX.UI"
