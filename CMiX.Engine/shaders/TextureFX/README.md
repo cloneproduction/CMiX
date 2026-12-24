@@ -777,7 +777,8 @@ gives the exact input, 1 the full kernel. The alpha of the result is the alpha o
 What a tap on a clear area counts as:
 
 * Sharpen and Soften: the color of the center tap, so a flat shape stays flat at its edge. A tap with a part alpha mixes the two
-  colors by its alpha, so on a layer with alpha 0.5 everywhere the kernel has half its effect.
+  colors: the weight of its own color is its alpha divided by the alpha of the pixel, limited to 1. So the kernel has its full
+  effect on a layer with the same alpha everywhere.
 * Edge, HighPass, Emboss and Custom: the color that the clear texel holds, black in the normal case, so a line or a relief shows
   around a shape. With Input Premultiplied on, a clear texel is always black, and a tap with less alpha than the pixel reads darker.
 * With Input Premultiplied on, Sharpen and Soften keep the edge color also at a Mip above 0 and at an Angle that puts the taps
