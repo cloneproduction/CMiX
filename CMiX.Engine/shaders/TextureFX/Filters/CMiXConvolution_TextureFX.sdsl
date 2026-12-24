@@ -2,7 +2,7 @@
 [Summary("Convolves the input with a 3 by 3 kernel of taps at Radius composition texels, at one mip level")]
 [Tags("convolution, kernel, highpass, sharpen, soften, edge, emboss")]
 [WantsMips("Texture0")]
-shader CMiXConvolution_TextureFX : CMiXFilterBase, CMiXColorSpaceMath
+shader CMiXConvolution_TextureFX : CMiXFilterBase, CMiXColorSpaceMath, CMiXPremultipliedInput
 {
     // The grid of the kernel: Custom reads Row0, Row1 and Row2, the other values use a fixed grid.
     [EnumType("CMiX.Shaders.ConvolutionKernel, CMiX.Core")]
@@ -135,11 +135,15 @@ shader CMiXConvolution_TextureFX : CMiXFilterBase, CMiXColorSpaceMath
         taps[8] = Tap(cuv, TapOffset(float2( r,  r), angle), mip);
 
         // Sharpen and Soften: a clear tap counts as the center color, so a flat shape stays flat at its edge.
+        // The other kernels: with a premultiplied input, a tap with less alpha than the pixel reads darker, so the line around a shape stays.
         bool fill = Kernel == 1 || Kernel == 2;
+        float3 centerColor = StraightInput(center).rgb;
         for (int i = 0; i < 9; i++)
         {
             if (fill)
-                taps[i].rgb = PremultiplyAlpha(taps[i]).rgb + center.rgb * (1 - taps[i].a);
+                taps[i].rgb = PremultipliedInput(taps[i]).rgb + centerColor * (1 - taps[i].a);
+            else if (InputPremultiplied)
+                taps[i].rgb = StraightInput(taps[i]).rgb * saturate(taps[i].a / max(src.a, 1e-5));
 
             if (bias != 0)
                 taps[i].rgb = ToPerceptual(taps[i].rgb);
