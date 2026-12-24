@@ -68,7 +68,7 @@ shader CMiXLego_TextureFX : CMiXFilterBase, CMiXColorSpaceMath, CMiXNoiseHash
 
         // The border darkens the edge of the brick to 8/9 of its color. The center of the brick keeps its color.
         float2 l2 = local * local;
-        float2 border = 1.05 - l2 * l2 * l2 * l2 * MaskBorder.Compute();
+        float2 border = max(1.05 - l2 * l2 * l2 * l2 * MaskBorder.Compute(), 0);
         float shade = 1 - (1 - smoothstep(0, 0.8, border.x * border.y)) / 9;
 
         // The stud and the border are light: they multiply the linear color, never below 0. The alpha of the brick stays.
