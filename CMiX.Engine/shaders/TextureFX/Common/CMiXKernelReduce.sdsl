@@ -100,20 +100,20 @@ shader CMiXKernelReduce : Texturing, CMiXTileParams, CMiXValueRead, CMiXInputAlp
             sum += PremultipliedInput(c) * w;
             weights += w;
 
-            float4 straight = StraightInput(c);
-            float value = ReadValue(straight, read);
+            // The stored value: with a premultiplied input, a tap that is half clear reads darker than a full tap.
+            float value = ReadValue(c, read);
             if (value < loValue)
             {
                 loValue = value;
-                lo = straight;
+                lo = c;
             }
             if (value > hiValue)
             {
                 hiValue = value;
-                hi = straight;
+                hi = c;
             }
         }
 
-        return ReduceEnds(UnpremultiplyAlpha(sum / max(weights, 1e-5)), lo, hi, reduce);
+        return ReduceEnds(UnpremultiplyAlpha(sum / max(weights, 1e-5)), StraightInput(lo), StraightInput(hi), reduce);
     }
 };

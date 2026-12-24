@@ -158,7 +158,7 @@ It also holds three functions for the rows and the borders of the cells:
 
 `Common/CMiXInputAlpha.sdsl` holds how a filter reads the alpha of its input. `CMiXFilterBase` and `CMiXKernelReduce` inherit it. It has no pin, and the default is an input with a straight alpha:
 
-* `StraightInput(c)`: a read of the input as a straight color. The filter base uses it for the input and for `src`, so `src` in `Core` is always straight. `CMiXKernelReduce` uses it for the min, the max and `ReadValue`.
+* `StraightInput(c)`: a read of the input as a straight color. The filter base uses it for the input and for `src`, so `src` in `Core` is always straight. `CMiXKernelReduce` uses it for the color of the min and the max.
 * `PremultipliedInput(c)`: a read of the input that is ready for a sum of taps.
 * `LerpInput(a, b, t)`: the lerp of two straight colors. The filter base uses it for Mix, `CMiXKernelReduce` for Reduce, and Blur Glow for Amount.
 
@@ -167,7 +167,7 @@ It also holds three functions for the rows and the borders of the cells:
 * vvvv makes each mip level with a plain mean. The mean of straight colors mixes the black of a clear area into the edge, and a dark ring shows. The mean of premultiplied colors is correct.
 * Put `CMiXPremultiply` before the filter and set Input Premultiplied on. The two go together: the node alone darkens, the pin alone brightens.
 * A tap with alpha 0 has no color. It adds no color to a mean or to a lerp. In the min and the max it counts as black with alpha 0.
-* Reduce By Pixel compares the straight colors, so the taps on the soft edge of a flat shape have the same value. The alpha of the picked tap can be low: Dilate grows the shape less than with the pin off, and Erode shrinks it less.
+* Reduce By Pixel compares the stored value of the taps, the color times the alpha, for every Read value. A tap on the edge of a clear area reads darker than a full tap, so Dilate and Erode give the same shape as with the pin off on a black clear area. The output is the straight color of the picked tap.
 * The other 16 filters that read mip levels have no such pin. They still read plain mips, so do not put `CMiXPremultiply` before them.
 
 `Common/CMiXNoiseHash.sdsl` holds the integer hash and the noises. The cell corners are integer, so they hash the same on every machine.
