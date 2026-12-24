@@ -2,7 +2,7 @@
 [Summary("Reads one value of each pixel, maps the range from Low to High onto the ramp on Input 2, and gives the ramp color")]
 // The mips of the input for Blur. The strip on Input 2 comes with its own mips from the patch, so Soften can read them.
 [WantsMips("Texture0")]
-shader CMiXGradientMap_TextureFX : CMiXFilterBase, CMiXValueRead, CMiXGradientLookup
+shader CMiXGradientMap_TextureFX : CMiXFilterBase, CMiXValueRead, CMiXGradientLookup, CMiXPremultipliedInput
 {
     [EnumType("CMiX.Shaders.Read, CMiX.Core")]
     int Read;
@@ -45,7 +45,7 @@ shader CMiXGradientMap_TextureFX : CMiXFilterBase, CMiXValueRead, CMiXGradientLo
         float4 c = src;
         float blur = Blur.Compute();
         if (blur > 0)
-            c = Texture0.SampleLevel(TileSampler, CompositionToTileUV(cuv), blur);
+            c = StraightInput(Texture0.SampleLevel(TileSampler, CompositionToTileUV(cuv), blur));
 
         float t = MapRange(ReadValue(c, Read), Low.Compute(), High.Compute());
         float4 color = LookupGradient(Texture1, TileSampler, t, Cycles.Compute(), Phase.Compute(), Soften.Compute());
