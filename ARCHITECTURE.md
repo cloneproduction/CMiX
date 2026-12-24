@@ -3,7 +3,7 @@
 This document is context for Claude and for the refactorer agent (`.claude/agents/Refactorer.md` in the parent repository).
 It is the map of the code. Read it before you change code.
 
-Date of the survey: 2026-11-13. Sizes are lines of C# without AXAML.
+Date of the survey: 2026-11-13. Sizes are `.cs` files and lines of C# without AXAML, counted on 2026-12-24.
 
 **How to use it.**
 
@@ -33,15 +33,15 @@ In Part 1, a class counts as a Service when it is one capability with no UI stat
 
 | Project | Purpose | References | Size |
 |---|---|---|---|
-| `CMiX.Foundation` | The base that uses no CMiX subject: undo, the sync core, the mapper of models, the base controls. The rule: a type that uses no subject is here. A subject is in `CMiX.Core`. | Packages only | not read |
-| `CMiX.Core` | The domain objects, their models, the lists, the sync target of the project. The Studio and the engine both load it. | `CMiX.Foundation` and packages: CommunityToolkit.Mvvm, StackExchange.Redis, VL.Core, VL.Serialization.MessagePack, Scrutor | 402 files, 17,800 lines |
-| `CMiX.UI` | Generic Avalonia controls, behaviors, converters and the theme. It knows no domain type. | Avalonia only. A test (`LibraryBoundaryTests`) keeps it free of Core. | 133 files, 10,800 lines, 68 AXAML |
-| `CMiX.Studio.Avalonia` | The Studio application: the views of the domain objects, the project tree, the main window. | `CMiX.Core`, `CMiX.UI` | 258 files, 13,700 lines, 176 AXAML |
+| `CMiX.Foundation` | The base that uses no CMiX subject: undo, the sync core, the mapper of models, the base controls. The rule: a type that uses no subject is here. A subject is in `CMiX.Core`. | Packages only | 114 files, 6,000 lines |
+| `CMiX.Core` | The domain objects, their models, the lists, the sync target of the project. The Studio and the engine both load it. | `CMiX.Foundation` and packages: CommunityToolkit.Mvvm, StackExchange.Redis, VL.Core, VL.Serialization.MessagePack, Scrutor | 562 files, 17,900 lines |
+| `CMiX.UI` | Generic Avalonia controls, behaviors, converters and the theme. It knows no domain type. | Avalonia only. A test (`LibraryBoundaryTests`) keeps it free of Core. | 288 files, 22,900 lines, 89 AXAML |
+| `CMiX.Studio.Avalonia` | The Studio application: the views of the domain objects, the project tree, the main window. | `CMiX.Core`, `CMiX.UI` | 567 files, 23,700 lines, 275 AXAML |
 | `CMiX.Console` | An engine without a window. It joins the sync and applies the updates. | `CMiX.Core` | 2 files |
 | `CMiX.UI.Gallery` | A window that shows each control of `CMiX.UI` in each state. | `CMiX.UI` | 3 files |
 | `CMiX.Engine` | The vvvv patches (`*.vl`), the shaders, and the helper project `CMiX_ENGINEUtils`. The patch references `CMiX.Core` as a project. | `CMiX_ENGINEUtils` references VL.Core and VL.IO.Redis, not Core | 3 patches, 8 C# files |
 | `CMiX.Hap` | The HAP player for the engine: the library `CMiX.Hap`, the vvvv node `CMiX.Hap.Nodes` and the tests `CMiX.Hap.Tests`. See `CMiX.Hap/README.md`. | Packages only: Snappier, and VL.Core and VL.Stride.Runtime for the node. It references no other CMiX project. A test (`LibraryBoundaryTests`) keeps it so. | 89 files, 5,700 lines (library and node), tests 6,950 lines |
-| `CMiX.Foundation.Tests`, `CMiX.Core.Tests`, `CMiX.UI.Tests`, `CMiX.Studio.Avalonia.Tests` | The tests of the project with the same name. `CMiX.Foundation.Tests` references only `CMiX.Foundation`, so its build proves the cut. | That project | 18,700, 13,800 and 32,900 lines |
+| `CMiX.Foundation.Tests`, `CMiX.Core.Tests`, `CMiX.UI.Tests`, `CMiX.Studio.Avalonia.Tests` | The tests of the project with the same name. `CMiX.Foundation.Tests` references only `CMiX.Foundation`, so its build proves the cut. | That project | 1,900, 30,500, 41,500 and 55,700 lines |
 | `build` | The build script project. | Fallout.Common | not read |
 
 The reference graph has no cycle: `Studio` to `Core` and `UI`, and `Core` to `Foundation`. `Core` and `UI` do not know each other.
@@ -56,7 +56,11 @@ The most important fact: **a domain object in Core is not one shape.**
 
 The view `Blur.axaml` in the Studio binds straight to the Core `Blur`. There is no ViewModel class between them. The engine loads the same `Blur`.
 
-### CMiX.Core
+### CMiX.Core and CMiX.Foundation
+
+The messages, the undo and the sync core are in `CMiX.Foundation`. Of the services below, these are in `CMiX.Core`:
+`ControlFactory`, `ControlRepository`, `ModulatorHost`, `AssetRepository`, the six processors, `ProjectSyncTarget` and
+`EngineHost`.
 
 | Shape | Main classes |
 |---|---|
@@ -96,7 +100,6 @@ Several at once, or none:
 
 | Class | What it is |
 |---|---|
-| `Main` | ViewModels that also implement `IControl`. `ToModel` and `FromModel` throw. `MainMenu` dropped it on 2026-11-19. |
 | `ViewModelToViewTemplate` | The view locator. It finds the view by the type name of the control. |
 | `TreeViewHooks` | A set of callbacks, one per tree view. `TreeViewSet` in `ProjectTree` holds them and picks the active view. See `docs/DEVELOPMENT.md`, section The project tree. |
 | `AnimatedDouble`, `BeatAnimations` | Animation helpers. I did not read them in detail. |
@@ -150,7 +153,7 @@ A snapshot apply (join, pull, File Open) clears both stacks. The construction of
 There are two selections, and they are linked.
 
 - **The selection of a list.** `ManagerData.SelectedItem`. Each `PrefabManager` has one. It is saved in the file (`ManagerDataModel.SelectedIndex`), it is sent (`MessageSelectItem`), and it is an undo step (`SelectItemUndoCommand`). The VL patches read `SelectedIndex` and `SelectedItem`.
-- **The selection of the tree.** `ProjectTree.SelectedNode`. It exists only in the Studio. `ProjectTree.Select` calls `SelectChain`, which sets `SelectedItem` on each list from the node up to the root. So one click in the tree can send several select messages. A change that comes from a list goes back to the tree through `SelectFromModel`. `Inspector` binds to `SelectedNode.Item` and shows the view of that control.
+- **The selection of the tree.** `ProjectTree.SelectedNode`. It exists only in the Studio. `ProjectTree.Select` calls `SelectChain`, which sets `SelectedItem` on each list from the node up to the root. So one click in the tree can send several select messages. A change that comes from a list goes back to the tree through `SelectFromModel`. `PanelInspector` binds to `ProjectTree.InspectedNode` and shows the view of its item. Only `Tree.Inspect` (Space) and a middle click set it: a selection never moves the inspector.
 
 The tree also has a **cursor entry** for the keyboard (`TargetNode`). It is not the selection.
 
@@ -221,7 +224,7 @@ Names that collide:
 | `ShortcutTable`, `ShortcutMap` | Avalonia input types. |
 | `PanelFocusCycle` | Uses `CMiX.Studio.Avalonia.Views` and Avalonia. |
 | `UnsavedChangesPrompt` | Opens a window from `Views.Dialogs`. It sits behind an interface, so its users stay clean. |
-| `ProjectTree`, `TreeNode` | No Avalonia type. The tree reaches the view through `TreeViewHooks` (one set per view) and 8 request events. Since 2026-11-19 the tree is a hub with parts, see `docs/DEVELOPMENT.md`, section The project tree. |
+| `ProjectTree`, `TreeNode` | No Avalonia type. The tree reaches the view through `TreeViewHooks` (one set per view) and one request event, `SearchFocusRequested`. Since 2026-11-19 the tree is a hub with parts, see `docs/DEVELOPMENT.md`, section The project tree. |
 
 Core has no Avalonia reference.
 
@@ -233,7 +236,7 @@ Core has no Avalonia reference.
 | `ValueDragSource.BeginDragHandler`, `Icons.Register`, `StudioIcons.Register` | CMiX.UI, Studio | The library has no container. `App` sets them once. |
 | `GlobalInput.Install`, the `installed` flags of `OutsideClick`, `PopupPressDrag` and `PopupMove`, `PopupMove.moveCursor`, `ToolTipDefaults.applied` | CMiX.UI | One set of input handlers and one cursor per process. |
 | `CursorWin32` | CMiX.UI | The platform seam: one system cursor per process. A test replaces user32 by its statics. |
-| `Application.Current` | 2 converters, `CategoryPalette`, 3 log services, `WindowCommands` | To find a resource or the main window. |
+| `Application.Current` | 3 converters (`KindIconBrushConverter`, `ModulatorStateToBrushConverter`, `ColorCurvesChannelToBrushConverter`), `CategoryPalette`, `MainWindowOwner`, `PopupFrame`, `PopupSession` | To find a resource or the main window. |
 
 ### Optional and hidden dependencies
 
@@ -266,7 +269,7 @@ Core has no Avalonia reference.
 | 3 | `TreeViewProject` code-behind (Studio) | 233 | 0 | 0 | Done on 2026-11-19: the hub builds the parts (`TreeKeyInput`, `TreePointerInput`, `TreeFocusKeeper`, `TreeScreenRequests`, `TreeMenus`, `TreeEntryReveal`, `TreeFileDropInput`, `TreeHints`). The view and these parts were removed on 2026-11-24. `PanelProjectTree` replaces them. |
 | 4 | `PrefabManager` (Core) | 350 | 9, 1 optional | 7 | List ViewModel, undo, send, receive, model converter. Every domain object has several. VL uses its names. |
 | 5 | `GenericValue<T>` (Core) | 190 | 2 or 0 | 1 | Value, undo, send and receive. The drag and the send go through `IValueSync`. |
-| 6 | `Main` (Studio) | 160 | 18 | 2 | A bag of everything for the bindings. It also sets ids and activates lists. A false `IControl`. |
+| 6 | `Main` (Studio) | 160 | 18 | 2 | A bag of everything for the bindings. It also sets ids and activates lists. It is no `IControl` now. |
 | 7 | `MainMenu` (Studio) | 68, as `MainMenu`, plus `ProjectFile` 148 and `ProjectSession` 130 | 1 | 7 | Done on 2026-11-19: the project file is a ViewModel of its own, the session and the six lists are one service, the dispatcher and `Application.Current` are gone, Quit is a request event. |
 | 8 | `TreeNode` (Studio) | 430 | 7 | 0 | Done in part on 2026-11-19: the counts are in `EntryCounts`, the drag look in `DragLook`, the search look computed by the entry itself, and the entry reports to the tree through `ITreeNodeOwner`. It still knows many Core types by name. |
 | 9 | `ControlFactory` (Core) | 222 | 3 | 0 | Creation by name convention, defaults, activation, and the naming of prefabs with its own cache. |
@@ -348,7 +351,7 @@ The order goes from low risk to high risk. First the classes that only the Studi
 
 | Step | Class | First action | Why here | Complexity |
 |---|---|---|---|---|
-| 1 | `Main` | Half done on 2026-11-19: the six lists are in `ProjectSession`. Left: remove `IControl`. | Small, Studio only, and it shows the true dependencies of the window. | 2 |
+| 1 | `Main` | Done: the six lists are in `ProjectSession` since 2026-11-19, and `Main` is an `ObservableObject`, not an `IControl`. | Small, Studio only, and it shows the true dependencies of the window. | 2 |
 | 2 | `MainMenu` | Done on 2026-11-19 on the branch `refactor/tree-structure`: `ProjectSession` (Service), `ProjectFile`, `MainMenu`, the attached property `RunCommandAfterClose`. | Studio only. | 3 |
 | 3 | `ProjectTree` | Done on 2026-11-19 on the branch `refactor/tree-structure`. | The bound state stayed on the hub in partial files, the logic went into parts. | 4 |
 | 4 | `TreeNode` | Done on 2026-11-19: `DragLook`, `EntryCounts`, `ITreeNodeOwner`, and the entry computes its own search look. | The entry keeps its identity and its list mirroring. | 3 |
