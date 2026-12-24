@@ -9,7 +9,7 @@ using CMiX.UI.Popups.Frames;
 
 namespace CMiX.UI.Popups.Placement;
 
-// Puts the tooltip of a control where PopupPlacement says (the rule is in docs/DEVELOPMENT.md).
+// Puts the tooltip of a control where PopupPlacement says (the rule is in docs/popups.md).
 public sealed class ToolTipAnchoring
 {
     // The side of the anchor where the card goes, before a flip.

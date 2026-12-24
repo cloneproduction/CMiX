@@ -1,0 +1,201 @@
+# Sync over Redis
+
+This file is a part of the development notes. The start is [DEVELOPMENT.md](DEVELOPMENT.md).
+
+## The three parts
+
+A sync has three parts: the Studio, one or more engines, and one Redis server.
+A **peer** is one running process that connects to Redis: the Studio, one vvvv
+engine, or one CMiX.Console.
+
+Redis is the source of truth. All peers connect to Redis. No peer connects to
+another peer.
+
+There is one writer. Only the Studio appends to the stream and writes the
+snapshot. Engines read and apply. An engine never appends and never pushes.
+
+## The keys
+
+All keys live under one prefix. The default prefix is `cmix:default`. Give each
+show its own prefix if several shows share one server.
+
+| Key | Type | Content |
+|---|---|---|
+| `{prefix}:updates` | stream | one entry per message, field `env` with the MessagePack bytes of a `MessageEnvelope` |
+| `{prefix}:snapshot` | hash | `model` (the MessagePack bytes of the `ProjectModel`), `streamId` (the stream position the model is valid for), `writtenBy` (the peer ID), `writtenAt` (the UTC time), `protocol` (`SyncProtocol.Version` of the writer, 1 when missing). A write replaces the whole hash |
+| `{prefix}:tail` | string | the ID of the newest entry, written in one step with the entry |
+| `{prefix}:peers:{peerId}` | hash with a 6 s TTL | `name`, `role`, `host`, `lastAppliedId`, `protocol` |
+| `{prefix}:wake` | pub/sub channel | an empty message after each append, to wake the readers |
+
+## The rules
+
+**Send.** The messenger gives the message to the peer. A transaction ends with one message: a `MessageTransaction` when it holds two or more. A peer that is not a
+writer drops it. A writer wraps the message in an envelope with its peer ID and
+a new message ID, serializes the envelope, and puts the bytes in one queue. One
+task appends the entries in queue order, so a slider drag keeps its order. A
+failed append waits 500 ms and tries the same entry again. The queue appends
+only while the peer is joined and connected, and not during a push. The edits of a push
+wait and go out after the project. Each edit carries the position of the Studio. Redis
+refuses an edit, a snapshot or a trim when its tail is below that position. A Lua script
+(`RedisScripts`) checks it and writes in one step. The entry of a push is never refused.
+
+**Receive.** One follower task reads the entries after the last applied
+position. It waits for the wake signal, or for 250 ms, whichever comes first.
+The follower skips an entry that the peer sent itself, but it still moves its position
+forward. The peer also skips an entry with a message ID that it applied before.
+It remembers the last 1000 message IDs for this. The follower applies one read
+batch, up to 256 entries, in one action on the dispatcher. On the Studio that
+is the UI thread. On the vvvv engine it is the mainloop.
+
+**Join.** The peer reads the snapshot and applies the model. It then replays
+the stream from the snapshot position to the tail, in batches of 256 entries.
+The replay after a snapshot also applies the entries that the peer sent itself, because the snapshot can be older.
+Then it starts the follower. An engine joins by itself and tries again until it
+succeeds.
+
+**Push.** Only the Studio pushes. It drops the queue, captures the loaded
+project, appends it as one snapshot entry, writes the snapshot key with the ID
+of that entry, and trims the stream to that ID. The running peers get the
+entry. A late peer gets the snapshot. A push that fails while the Studio is connected
+shows "Not in sync". A push that fails in an outage is sent again at the reconnect.
+A project that the user opens during a push is pushed after it.
+
+**Pull.** Only the Studio pulls, and only while it is not joined. A pull is a
+join: the Redis state replaces the loaded project. A pull of older data also pushes (see Gap).
+
+**Compaction.** Only the Studio compacts. After a structural edit it writes a
+new snapshot at once. A `MessageTransaction` is structural when one of its parts is. After a value change or a selection it writes a new snapshot 5 s later.
+More of these messages in that window do not restart the timer. The compactor then
+trims the stream. It keeps every entry that is younger than 60 s, so a peer
+that lags a little does not lose entries. The compactor waits with the capture
+while own entries are not applied yet, so the snapshot position is never below
+the entries of the edits that the snapshot holds.
+
+**Gap.** A peer has a gap when the snapshot position is ahead of its own
+position, and the oldest entry in the stream is newer than its own position.
+The entries in between are trimmed, and only the snapshot has the state. An
+empty stream has no gap. A tail below the own position is older data, for example
+after Redis restarts on an old file. Every peer checks both on each store check.
+On older data the Studio and the engines keep their project and leave the joined state.
+An engine joins again when the tail is above its position again, after a push.
+A pull of older data pushes the project at once, before any edit, so it reaches every engine. When that push
+fails, the Studio shows "Not in sync" and the next pull pushes again. A start check that finds the same project in
+older data pushes it too. A joined Studio that sees an engine ahead of the tail, for example after a restart of the
+Studio or a clock that went back, pushes the project one time more. After a gap an engine joins again by itself from the store. The Studio keeps
+its project, leaves the joined state and shows "Not in sync", until the user pushes or pulls. A push that waits
+for its retry goes first. Data of another version shows "Update needed" or "Older data in Redis".
+
+**Stale pause.** A follower that made no read for 30 s checks the gap before it
+applies anything. This catches a process that was suspended.
+
+**Reconnect.** The Redis client reconnects by itself. The follower waits with a
+backoff from 1 s to 10 s and checks the gap before it reads again. It never replaces
+the project of the Studio. A joined Studio runs the store check before it shows "Connected" and sends
+the edits of the outage, so no edit hides older data. A reconnect
+wakes the follower, so it does not sleep out the backoff. An engine that shows a project
+runs the store check first, then it reads on, joins or waits. A compaction that
+failed during the outage runs again when the store is back. A push of a joined
+Studio that failed stays pending, and the Studio pushes again with the state
+at the reconnect. A Stop and a Start forget it. The Studio also
+writes the snapshot again when the store check finds no snapshot, for example
+after a Redis restart without the data.
+
+**Store check.** Every peer writes its own peer key every 2 s with a 6 s TTL. The
+Studio reads the peer list and shows the lag of each peer, the difference
+between the tail and the position of that peer. Engines do not read the list.
+
+**Follower.** After a join or a push that failed, a joined peer reads again. It
+checks the gap first.
+
+**Start check.** The Studio runs a check after it connects. On an empty store it
+pushes without a click, because there is no show to lose. When the stored state
+equals the loaded project, the Studio is in sync and empties the queue. In every other case the state
+shows "Not in sync", sending is blocked, and the user clicks Push or Pull.
+
+**Protocol.** `SyncProtocol.Version` is the version of the data in the store. A peer
+loads only a snapshot of its own version, and it ignores a message of another version. A peer of an older version ignores a `MessageTransaction`. On a newer one it shows "Update needed", until the store holds
+a version that it can load. On an
+older one it shows "Older data in Redis": the Studio can push over it and cannot pull, and
+an engine joins by itself after the push.
+
+**Type names on the wire.** MessagePack writes assembly-qualified type names. A move of a message type or a model type
+between projects changes the wire. Studio and engine update together, and `SyncProtocol.Version` goes up.
+
+**In sync.** A peer is in sync when it is connected, joined, and its position
+equals the tail.
+
+**The UI and the engine mainloop.** No Redis call runs on the UI thread. The
+one accepted UI pause is the apply of a large snapshot, because the controls
+are bound to the UI. The engine patch uses one `EngineHost` object. `Create`
+makes it. `Start (Options, Read Batch)` builds the services and starts the
+engine peer with a `MainloopQueue`. The getters `ServiceProvider` and
+`MainloopQueue` give the rest of the patch what it needs. `Start` runs once,
+and a second call throws. The patch drains the queue once per frame with
+`Drain`. Every apply, every event and every property change of the peer then
+run on the mainloop. The read batch is the number of entries that one such
+action applies. The default is 256. A larger value gives a faster catch-up and
+a longer frame. A patch that stops draining stalls the peer. `Dispose` calls
+`SyncPeer.Stop` and then `Close` on the queue, so the peer stops at once. `Stop`
+ends the `SyncRun` of the last `Start`. The `Dispose` of the patch must call it. `CMiX.Console` has no mainloop, has no
+`EngineHost`, and applies inline.
+
+## Load
+
+Up to 42 peers give about 275 commands per second while the show is idle, and
+about 3,000 commands per second while the user drags a slider.
+
+The Studio finds the peers with a SCAN over the whole database. Give CMiX its
+own database number in the settings file if other tools fill the same database
+with many keys.
+
+## The headless engine
+
+`CMiX.Console` is an engine without a window. It takes these arguments:
+
+    --ip <address>      Redis server address. Default 127.0.0.1.
+    --port <number>     Redis server port. Default 6379.
+    --db <number>       Redis database index. Default 0.
+    --user <name>       Redis user name. Default default.
+    --password <text>   Redis password. Default empty.
+    --prefix <text>     Key prefix for the store. Default cmix:default.
+    --name <text>       Peer name. Default is the machine name.
+    --credential <text> Name of a generic credential in the Windows Credential Manager.
+                        Its user name and password replace --user and --password. Default empty.
+    --help              Show this usage text.
+
+The Console prints the user name and its source after it reads the arguments.
+
+It prints the status, the applied count and the positions when they change.
+
+To run two engines for a test, start it twice with two names:
+
+    CMiX.Console --name Engine-1
+    CMiX.Console --name Engine-2
+
+Both join, and the peer list of the Studio shows both with lag 0.
+
+## The tests
+
+`CMiX.Core.Tests/README-redis.md` tells you how to run the sync tests. The fast
+set skips the tests that need a server:
+
+    dotnet test CMiX.Core.Tests\CMiX.Core.Tests.csproj --filter "Category!=Redis"
+
+The Redis set needs a Redis or a Memurai on `127.0.0.1:6379`:
+
+    dotnet test CMiX.Core.Tests\CMiX.Core.Tests.csproj --filter "Category=Redis"
+
+The tests skip when no server answers.
+
+## How to get engine input back
+
+Today an engine does not write. To let an engine send values, do this:
+
+1. Register the engine peer with the messenger again in
+   `SyncPeerStartup.StartAsEngineInline` and `StartAsEngineOnQueue`, and set `IsWriter`.
+2. Handle the own entries of the engine after a snapshot apply. Keep a set of
+   the message IDs that the engine sent since the last snapshot apply. An own
+   entry that the snapshot overwrote is applied again. An own entry that came
+   after the snapshot is skipped.
+3. Make `MessageMoveItem` safe to apply twice, or make the compactor wait for
+   the own entries on the engine too.

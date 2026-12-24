@@ -64,7 +64,9 @@ A schema in the chat follows these rules:
 
 - No comment when a name can carry the meaning. Else one line, in STE, that says
   what the code does. No narrative, no history, no comment on obvious code.
-- Documentation goes into docs/DEVELOPMENT.md. README.md stays short. The other documentation files are
+- Documentation goes into docs/DEVELOPMENT.md. Four subjects have their own file in `docs`: `tree.md` (the project tree),
+  `ui-library.md` (CMiX.UI), `popups.md` (the menus and the popups) and `sync.md` (the sync over Redis). Read only the
+  file of the subject. README.md stays short. The other documentation files are
   `ARCHITECTURE.md`, `CMiX.Core.Tests/README-redis.md` (the Redis tests), `CMiX.Engine/shaders/TextureFX/README.md`
   (the shader library), `CMiX.Core/Shaders/README.md` (the enums of the shader pins), `docs/tiled-rendering.md`
   (tiled rendering), and in `CMiX.Hap`: `README.md` (the HAP player), `CMiX.Hap.Nodes/README.md` (its vvvv nodes),

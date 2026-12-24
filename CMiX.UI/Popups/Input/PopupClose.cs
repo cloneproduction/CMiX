@@ -6,7 +6,7 @@ using Avalonia.Interactivity;
 
 namespace CMiX.UI.Popups.Input;
 
-// Holds the options of the close rule of a popup that PopupAnchoring places. PopupSession applies the rule (see docs/DEVELOPMENT.md).
+// Holds the options of the close rule of a popup that PopupAnchoring places. PopupSession applies the rule (see docs/popups.md).
 public static class PopupClose
 {
     // True (the default): the popup closes when the pointer is farther than PointerAwayDistance from it and from its opener.

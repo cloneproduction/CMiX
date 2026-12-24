@@ -16,7 +16,7 @@ using CMiX.UI.VisualTree;
 
 namespace CMiX.UI.Popups.Input;
 
-// Makes a press outside the open popups only end them (the rule is in docs/DEVELOPMENT.md). Install it once for the application.
+// Makes a press outside the open popups only end them (the rule is in docs/popups.md). Install it once for the application.
 public static class OutsideClick
 {
     // The input of a window and of its popups, on the window.

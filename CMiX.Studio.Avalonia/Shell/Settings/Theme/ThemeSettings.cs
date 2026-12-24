@@ -11,7 +11,7 @@ using System.Text.Json.Serialization;
 namespace CMiX.Studio.Avalonia.Shell.Settings.Theme;
 
 // The colors of the roles of the theme. The Studio reads this file from theme.json, next to studio-settings.json.
-// A key that the file does not name keeps the value of the theme. docs/DEVELOPMENT.md shows the file.
+// A key that the file does not name keeps the value of the theme. docs/ui-library.md shows the file.
 public class ThemeSettings
 {
     public const string FileName = "theme.json";

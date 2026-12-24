@@ -87,4 +87,4 @@ A control never sets the space around itself. Its parent sets it.
 - A popup UnderCursor or CenterOfWindow with a title moves by a drag of its title, as a window does (`PopupMove`). A click on the title does nothing, and an open submenu closes. A move is not kept: the next open is at the place
   of its `PopupPlace` again. `PopupMoveTests` keeps it so.
 - A popup does not move when its content changes. `PopupSession` owns one open popup, and `PopupSessions` keeps the open popups of a window.
-- The rules and the design are in docs/DEVELOPMENT.md.
+- The rules and the design are in docs/popups.md.

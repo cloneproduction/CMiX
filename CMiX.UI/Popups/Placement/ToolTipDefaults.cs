@@ -9,7 +9,7 @@ using CMiX.UI.Popups.Frames;
 
 namespace CMiX.UI.Popups.Placement;
 
-// Gives a control the place of its tooltip when it gets a tip (the rule is in docs/DEVELOPMENT.md).
+// Gives a control the place of its tooltip when it gets a tip (the rule is in docs/popups.md).
 public static class ToolTipDefaults
 {
     public const double Gap = 8;

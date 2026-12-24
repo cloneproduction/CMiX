@@ -17,7 +17,7 @@ using PositionerAnchor = Avalonia.Controls.Primitives.PopupPositioning.PopupAnch
 
 namespace CMiX.UI.Popups.Placement;
 
-// Puts a popup or a context menu where PopupPlacement says (the rule is in docs/DEVELOPMENT.md). ToolTipAnchoring places a tooltip.
+// Puts a popup or a context menu where PopupPlacement says (the rule is in docs/popups.md). ToolTipAnchoring places a tooltip.
 public sealed class PopupAnchoring
 {
     public double Margin { get; set; } = 8;

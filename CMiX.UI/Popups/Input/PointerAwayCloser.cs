@@ -13,7 +13,7 @@ using CMiX.UI.Modes;
 
 namespace CMiX.UI.Popups.Input;
 
-// Closes a popup, a flyout or a menu when the pointer goes away from it (the rule is in docs/DEVELOPMENT.md).
+// Closes a popup, a flyout or a menu when the pointer goes away from it (the rule is in docs/popups.md).
 internal sealed class PointerAwayCloser
 {
     public const double DefaultDistance = 64;

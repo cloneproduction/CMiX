@@ -10,7 +10,7 @@ Date of the survey: 2026-11-13. Sizes are `.cs` files and lines of C# without AX
 - Part 1 is facts about the code at the date of the survey. Check a fact against the code before you build on it. Where the text says "not sure", read the code.
 - Part 2 is a proposal. The owner has not approved it. Do not start a step of Part 2 section 4 without his approval, and do not decide an open question of section 6: ask.
 - The class rules (one job, required dependencies, the tripwires, the MVVM rules) are in the agent file. This document does not repeat them and does not change them.
-- The working rules of the repository are in `.claude/CLAUDE.md`: the language, the commits, the pinned names, the tests. Read it too. `docs/DEVELOPMENT.md` describes the UI library, the tree and the sync in detail.
+- The working rules of the repository are in `.claude/CLAUDE.md`: the language, the commits, the pinned names, the tests. Read it too. `docs/DEVELOPMENT.md` is the start of the development notes. `docs/ui-library.md`, `docs/popups.md`, `docs/tree.md` and `docs/sync.md` describe the UI library, the popups, the tree and the sync in detail.
 - Names that the VL patches, the saved files and the wire use do not change without a plan. See "Names that do not change without a plan" in `.claude/CLAUDE.md`.
 
 **The five shapes.** These are the definitions of the agent file.
@@ -101,14 +101,14 @@ Several at once, or none:
 | Class | What it is |
 |---|---|
 | `ViewModelToViewTemplate` | The view locator. It finds the view by the type name of the control. |
-| `TreeViewHooks` | A set of callbacks, one per tree view. `TreeViewSet` in `ProjectTree` holds them and picks the active view. See `docs/DEVELOPMENT.md`, section The project tree. |
+| `TreeViewHooks` | A set of callbacks, one per tree view. `TreeViewSet` in `ProjectTree` holds them and picks the active view. See `docs/tree.md`. |
 | `AnimatedDouble`, `BeatAnimations` | Animation helpers. I did not read them in detail. |
 
 ### CMiX.UI
 
 All classes are Views or view helpers: controls, panels, attached properties, behaviors, converters, the theme.
 Three static entry points connect it to an application: `ValueDragSource`, `Icons` and `OutsideClick`.
-`docs/DEVELOPMENT.md` describes this library in detail and it matches the code I read.
+`docs/ui-library.md` describes this library in detail and it matches the code I read.
 
 ## 3. Flows
 
@@ -224,7 +224,7 @@ Names that collide:
 | `ShortcutTable`, `ShortcutMap` | Avalonia input types. |
 | `PanelFocusCycle` | Uses `CMiX.Studio.Avalonia.Views` and Avalonia. |
 | `UnsavedChangesPrompt` | Opens a window from `Views.Dialogs`. It sits behind an interface, so its users stay clean. |
-| `ProjectTree`, `TreeNode` | No Avalonia type. The tree reaches the view through `TreeViewHooks` (one set per view) and one request event, `SearchFocusRequested`. Since 2026-11-19 the tree is a hub with parts, see `docs/DEVELOPMENT.md`, section The project tree. |
+| `ProjectTree`, `TreeNode` | No Avalonia type. The tree reaches the view through `TreeViewHooks` (one set per view) and one request event, `SearchFocusRequested`. Since 2026-11-19 the tree is a hub with parts, see `docs/tree.md`. |
 
 Core has no Avalonia reference.
 
@@ -264,7 +264,7 @@ Core has no Avalonia reference.
 
 | # | Class | Lines | Ctor params | Commands | Why |
 |---|---|---|---|---|---|
-| 1 | `ProjectTree` (Studio) | 169, six partial files, 873 in all | 7 | 27 | Done on 2026-11-19: the state and the commands stay on the hub, the logic is in parts (`TreeSearch`, `TreeEdit`, `TreeOpenState`, `TreeAddCatalogue`, `TreeDragState`, `TreeDrop`, `TreeFileDropRules`, `TreeViewSet`). See `docs/DEVELOPMENT.md`, section The project tree. |
+| 1 | `ProjectTree` (Studio) | 169, six partial files, 873 in all | 7 | 27 | Done on 2026-11-19: the state and the commands stay on the hub, the logic is in parts (`TreeSearch`, `TreeEdit`, `TreeOpenState`, `TreeAddCatalogue`, `TreeDragState`, `TreeDrop`, `TreeFileDropRules`, `TreeViewSet`). See `docs/tree.md`. |
 | 2 | `SyncPeer` (Core) | 343 | 3 | 2 | Done on 2026-12-11: one class per job. `SyncState` holds the state, and `SyncRun` the resources of one Start. |
 | 3 | `TreeViewProject` code-behind (Studio) | 233 | 0 | 0 | Done on 2026-11-19: the hub builds the parts (`TreeKeyInput`, `TreePointerInput`, `TreeFocusKeeper`, `TreeScreenRequests`, `TreeMenus`, `TreeEntryReveal`, `TreeFileDropInput`, `TreeHints`). The view and these parts were removed on 2026-11-24. `PanelProjectTree` replaces them. |
 | 4 | `PrefabManager` (Core) | 350 | 9, 1 optional | 7 | List ViewModel, undo, send, receive, model converter. Every domain object has several. VL uses its names. |
@@ -395,5 +395,5 @@ Only the owner can decide these. Question 1 is parked: see section 5.
 4. **Can pinned names change?** `PrefabManager`, `ManagerData` and `TextureModifierManager` are misleading, and the patches, the saved files and the wire use them. Is a rename worth a change of the patches and an entry in `LegacyTypeNames`?
 5. **The global messenger.** Done on 2026-11-25: `ProjectSyncTarget` delivers to the one control that `ControlRegistry` finds by id. No static messenger remains in Core.
 6. **The six lists of `ProjectSession`.** They are not in `ProjectModel`, and a snapshot empties them. Is that intended?
-7. **Will an engine write again?** `DEVELOPMENT.md` describes how. The answer changes how strict "one writer" can be in the design.
+7. **Will an engine write again?** `docs/sync.md` describes how. The answer changes how strict "one writer" can be in the design.
 8. **The old name in the patch.** Answered on 2026-12-11: `CMiX.Core.Presentation.ViewModels.Beat.MasterBeat` in `CMiX_ENGINE.vl` is a dead text.
