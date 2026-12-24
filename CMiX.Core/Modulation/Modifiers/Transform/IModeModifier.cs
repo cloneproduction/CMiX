@@ -3,7 +3,7 @@
 
 namespace CMiX.Core.Modulation.Modifiers;
 
-public interface ISpreadableModifier : IModifier
+public interface IModeModifier : IModifier
 {
     public ModifierModeSelector ModifierModeSelector { get; set; }
 }

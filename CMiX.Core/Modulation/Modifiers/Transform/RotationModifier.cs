@@ -9,7 +9,7 @@ namespace CMiX.Core.Modulation.Modifiers;
 
 [ModifierPanel(typeof(LightEntity))]
 [ModifierPanel(typeof(Entity))]
-public class RotationModifier : ModulatableModifier, ISpreadableModifier
+public class RotationModifier : ModulatableModifier, IModeModifier
 {
     public RotationModifier(PartFactory parts) : base(parts)
     {

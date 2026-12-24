@@ -7,7 +7,7 @@ using CMiX.Foundation.Factories;
 namespace CMiX.Core.Modulation.Modifiers;
 
 [ModifierPanel(typeof(Entity))]
-public class TexCoordModifier : ModulatableModifier, ISpreadableModifier
+public class TexCoordModifier : ModulatableModifier, IModeModifier
 {
     public TexCoordModifier(PartFactory parts) : base(parts)
     {

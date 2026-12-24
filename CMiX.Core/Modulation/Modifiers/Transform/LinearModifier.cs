@@ -7,7 +7,7 @@ using CMiX.Foundation.Factories;
 namespace CMiX.Core.Modulation.Modifiers;
 
 [ModifierPanel(typeof(Entity))]
-public class LinearModifier : ModulatableModifier, ISpreadableModifier
+public class LinearModifier : ModulatableModifier, IModeModifier
 {
     public LinearModifier(PartFactory parts) : base(parts)
     {

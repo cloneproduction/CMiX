@@ -41,10 +41,10 @@ public class ControlRepositoryVlMembersTests
     [InlineData(typeof(CircularSpreadModifier))]
     [InlineData(typeof(LinearModifier))]
     [InlineData(typeof(RandomModifier))]
-    public void Type_OfASpreadableModifier_ImplementsISpreadableModifier(Type modifierType)
+    public void Type_OfAModifierWithAMode_ImplementsIModeModifier(Type modifierType)
     {
-        Assert.True(typeof(ISpreadableModifier).IsAssignableFrom(modifierType),
-            $"{modifierType.Name} must implement ISpreadableModifier to stay eligible for VL-side Spread grouping, matching its old counterpart.");
+        Assert.True(typeof(IModeModifier).IsAssignableFrom(modifierType),
+            $"{modifierType.Name} must implement IModeModifier to stay eligible for VL-side Spread grouping, matching its old counterpart.");
     }
 
     [Theory]
