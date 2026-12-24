@@ -100,7 +100,11 @@ shader CMiXColorSpaceMath
         float hi = max(c.r, max(c.g, c.b));
         float lo = min(c.r, min(c.g, c.b));
         float lightness = (hi + lo) / 2;
-        float saturation = (hi - lo) / max(1 - abs(2 * lightness - 1), 1e-5);
+        // The range is negative above white. The sign stays, so HslToRgb gives the color back.
+        float range = 1 - abs(2 * lightness - 1);
+        if (abs(range) < 1e-5)
+            range = 1e-5;
+        float saturation = (hi - lo) / range;
         return float3(RgbToHsv(c).x, saturation, lightness);
     }
 
