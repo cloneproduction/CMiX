@@ -7,7 +7,7 @@ using CMiX.Foundation.BaseControls;
 
 namespace CMiX.Core.Modulation.Modulators;
 
-public record LFOModulatorModel : TimedModulatorModelBase
+public record LFOModulatorModel : EasedModulatorModelBase
 {
     public QuantizeModel Quantize { get; set; } = new();
     public GenericValueModel<WaveType> WaveType { get; set; } = new(Modulators.WaveType.Triangle);

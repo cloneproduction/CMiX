@@ -9,7 +9,7 @@ using CMiX.Foundation.Undo;
 namespace CMiX.Core.Modulation.Modulators;
 
 // Picks a new random value of a Seed on each loop, over a length in beats of the master beat or in seconds, bent by the Easing.
-public class RandomModulator : TimedModulatorBase
+public class RandomModulator : EasedModulatorBase
 {
     public RandomModulator(PartFactory parts, MasterBeat masterBeat, TransactionManager transactions)
         : base(parts, masterBeat, transactions)

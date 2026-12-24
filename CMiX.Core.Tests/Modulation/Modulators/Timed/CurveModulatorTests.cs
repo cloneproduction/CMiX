@@ -1,11 +1,14 @@
 // SPDX-FileCopyrightText: 2017-2026 CloneProduction Shanghai Company Limited and CMiX contributors
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
+using System.Text.Json;
 using CMiX.Core.Curves;
 using CMiX.Core.Factories;
 using CMiX.Core.Modulation.Modulators;
+using CMiX.Core.Persistence;
 using CMiX.Core.Tempo;
 using CMiX.Core.Tests.Support;
+using CMiX.Foundation;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 
@@ -137,6 +140,54 @@ public class CurveModulatorTests
         Assert.Single(paths, path => path == $"{nameof(CurveModulator)}.{nameof(CurveModulator.Mode)}");
         Assert.Single(paths, path => path == $"{nameof(CurveModulator)}.{nameof(CurveModulator.Timing)}.{nameof(Timing.Timebase)}");
         Assert.Single(paths, path => path == $"{nameof(CurveModulator)}.{nameof(CurveModulator.Timing)}.{nameof(Timing.Seconds)}");
+    }
+
+    private const string ModelWithAnEasing = """
+        {
+          "$type": "CMiX.Core.Modulation.Modulators.CurveModulatorModel",
+          "Curve": {
+            "Value": {
+              "Points": [
+                { "X": 0, "Y": 0.5, "Shape": 1, "Bend": 0 },
+                { "X": 1, "Y": 0.5, "Shape": 1, "Bend": 0 }
+              ]
+            }
+          },
+          "Mode": { "Value": 1 },
+          "Play": {},
+          "Timing": {
+            "Timebase": { "Value": 1 },
+            "Seconds": { "Value": 4 }
+          },
+          "Easing": {
+            "IsEnabled": { "Value": true },
+            "Transition": { "Value": 1 },
+            "Mode": { "Value": 1 }
+          },
+          "BeatIndex": { "Value": 2 },
+          "Center": { "Value": 0.25 },
+          "Width": { "Value": 0.5 },
+          "ID": "c0d2fac6-254b-4174-81ca-c3bd67b215f8",
+          "Name": { "Value": "" },
+          "Hidden": { "Value": false },
+          "Solo": { "Value": false }
+        }
+        """;
+
+    [Fact]
+    public void FromModel_OfASavedModelWithAnEasing_KeepsTheOtherValues()
+    {
+        var modulator = Create();
+
+        modulator.FromModel(JsonSerializer.Deserialize<IControlModel>(ModelWithAnEasing, ProjectSerializer.Options));
+
+        Assert.Equal(2, modulator.Curve.Value.Points.Count);
+        Assert.Equal(CurvePlayMode.Once, modulator.Mode.Value);
+        Assert.Equal(Timebase.Seconds, modulator.Timing.Timebase.Value);
+        Assert.Equal(4f, modulator.Timing.Seconds.Value);
+        Assert.Equal(2, modulator.BeatIndex.Value);
+        Assert.Equal(0.25f, modulator.Center.Value);
+        Assert.Equal(0.5f, modulator.Width.Value);
     }
 
     [Fact]

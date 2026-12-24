@@ -6,7 +6,7 @@ using CMiX.Foundation.BaseControls;
 
 namespace CMiX.Core.Modulation.Modulators;
 
-public record RandomModulatorModel : TimedModulatorModelBase
+public record RandomModulatorModel : EasedModulatorModelBase
 {
     public GenericValueModel<int> Seed { get; set; } = new(0);
 }

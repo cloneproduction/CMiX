@@ -11,7 +11,6 @@ namespace CMiX.Core.Modulation.Modulators;
 public abstract record TimedModulatorModelBase : ItemModel
 {
     public TimingModel Timing { get; set; } = new();
-    public EasingModel Easing { get; set; } = new();
     public GenericValueModel<int> BeatIndex { get; set; } = new(0);
 
     public GenericValueModel<float> Center { get; set; } = new(0.0f);

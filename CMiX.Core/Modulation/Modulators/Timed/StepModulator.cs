@@ -9,7 +9,7 @@ using CMiX.Foundation.Undo;
 namespace CMiX.Core.Modulation.Modulators;
 
 // Plays a pattern of steps, one step for each loop of the Timing, in the order of the Direction.
-public class StepModulator : TimedModulatorBase
+public class StepModulator : EasedModulatorBase
 {
     public StepModulator(PartFactory parts, MasterBeat masterBeat, TransactionManager transactions)
         : base(parts, masterBeat, transactions)

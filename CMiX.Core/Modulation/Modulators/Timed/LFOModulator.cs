@@ -9,7 +9,7 @@ using CMiX.Foundation.Undo;
 namespace CMiX.Core.Modulation.Modulators;
 
 // Plays a wave of a Wave Type over a length in beats of the master beat or in seconds, bent by the Easing and shifted by the Phase.
-public class LFOModulator : TimedModulatorBase
+public class LFOModulator : EasedModulatorBase
 {
     public LFOModulator(PartFactory parts, MasterBeat masterBeat, TransactionManager transactions)
         : base(parts, masterBeat, transactions)

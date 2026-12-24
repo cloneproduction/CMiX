@@ -5,7 +5,7 @@ using CMiX.Foundation.BaseControls;
 
 namespace CMiX.Core.Modulation.Modulators;
 
-public record StepModulatorModel : TimedModulatorModelBase
+public record StepModulatorModel : EasedModulatorModelBase
 {
     public GenericValueModel<StepPattern> Steps { get; set; } = new(StepPatternPresets.All.Single(preset => preset.Name == "Ramp up").Pattern);
     public GenericValueModel<int> StepCount { get; set; } = new(16);
