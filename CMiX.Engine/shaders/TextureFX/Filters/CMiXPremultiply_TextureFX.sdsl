@@ -1,6 +1,7 @@
 ﻿[Category("Filter.ColorManipulation")]
 [Summary("Multiplies the color of the input by its alpha, before a filter with Input Premultiplied on")]
 [Tags("premultiply, alpha, mip")]
+[OutputFormat("R16G16B16A16_Float")]
 shader CMiXPremultiply_TextureFX : TextureFX, CMiXColorSpaceMath
 {
     stage override float4 Shading()
