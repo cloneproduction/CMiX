@@ -74,36 +74,25 @@ A schema in the chat follows these rules:
 
 ## Plans and execution
 
-- Analyze first and report the findings.
-- An audit reads each file that it names before it reports it. A search finds candidates only.
-- A plan starts with its purpose, in one to three sentences: who uses the feature
-  at Dataland, at which moment of a show, and why.
-- A plan proves each claim about a failure (an outage, an error, a cancel) with a test or a line of code.
+- Analyze first and report the findings. An audit reads each file that it names. A search finds candidates only.
+- A plan starts with its purpose, in one to three sentences: who uses the feature at Dataland, at which
+  moment of a show, and why.
+- A plan proves its claims before the owner reads it: a failure (an outage, an error, a cancel) with a test or
+  a line of code, a claim about Avalonia or a pixel place with a probe test.
 - A fix of a failure path says what the next tick or the next call does, and its test calls twice.
-- A plan proves each claim about Avalonia (a pseudo class, a priority, a layout) or a pixel place with a probe test before the owner reads it.
-- A plan has phases and steps. Each step carries a complexity from 1 to 5:
-  1 goes to a Sonnet subagent, 2, 3 and 4 to an Opus subagent.
-  5 is a step needing the whole context and it goes to the main agent. 
-  Execute phase by phase.
-- Each step names what the owner checks in the Studio to call it done. A step
-  with no visible change names the test that proves it.
-- A plan for a refactor lists each name it keeps, changes or adds, with the reason.
-- A plan for a new control compares it, part by part, with the nearest control that exists (frame, theme, input, menu),
-  and names the shared part that each common part uses or becomes.
-- Every subagent prompt carries these rules. A subagent reads its step and the
-  code it touches first. When it finds a problem that can change other steps
-  or the shared design, it stops and asks instead of working around it.
-- The main agent checks every commit before the next step starts: message
-  form, no trailer, only the files of the step, no em or en dash, comments in
-  STE.
-- After the last phase, the main agent gives a short retrospective in the answer:
-  what went wrong, and one change that prevents it, only when it can happen again. A test comes first.
-  Else a rule in CLAUDE.md that replaces or shortens another rule.
-  The owner approves the change before it is written. No retrospective file.
-- Before a plan or a proposal names a token, a brush, a type or a control, a search finds it and the
-  agent reads its definition and one use. The plan names only a part whose role fits the need. When
-  no part fits, the plan says so and proposes the new part as a question for the owner.
-- The main agent does not edit the files of a step while its subagent runs.
+- Before a plan names a token, a brush, a type or a control, read its definition and one use. When no part
+  fits the need, propose the new part as a question for the owner.
+- A plan for a refactor lists each name it keeps, changes or adds, with the reason. A plan for a new control
+  compares it, part by part, with the nearest control that exists, and names the parts that they share.
+- A plan has phases and steps. Each step has a complexity: 1 goes to a Sonnet subagent, 2 to 4 to an Opus
+  subagent, 5 needs the whole context and stays with the main agent. Execute phase by phase.
+- Each step names what the owner checks in the Studio, else the test that proves it.
+- A subagent that finds a problem outside its step stops and asks. The main agent does not edit the files of
+  a step while its subagent runs.
+- The main agent checks every commit before the next step: the message, no trailer, only the files of the
+  step, no em or en dash, comments in STE.
+- After the last phase, say what went wrong only when it can happen again, with one change that prevents it:
+  a test first, else a rule that replaces or shortens another rule. The owner approves it first. No file.
 
 ## Approval
 
