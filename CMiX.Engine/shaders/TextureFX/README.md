@@ -162,7 +162,7 @@ It also holds three functions for the rows and the borders of the cells:
 * `PremultipliedInput(c)`: a read of the input that is ready for a sum of taps.
 * `LerpInput(a, b, t)`: the lerp of two straight colors. The filter base uses it for Mix, `CMiXKernelReduce` for Reduce, and Blur Glow for Amount.
 
-`Common/CMiXPremultipliedInput.sdsl` holds the pin `InputPremultiplied`, off by default, and replaces the three methods. Eight filters list it last in their inheritance list: Blur, Blur Glow, Sharpen, Motion, Spreading, Kuwahara Square, Gradient Map and Threshold. With the pin off, the filter gives the same output as without the mixin. With the pin on, every read of the input is premultiplied:
+`Common/CMiXPremultipliedInput.sdsl` holds the pin `InputPremultiplied`, off by default, and replaces the three methods. Ten filters list it last in their inheritance list: Blur, Blur Glow, Sharpen, Remove Grain, Motion, Spreading, Kuwahara, Kuwahara Square, Gradient Map and Threshold. With the pin off, the filter gives the same output as without the mixin. With the pin on, every read of the input is premultiplied:
 
 * vvvv makes each mip level with a plain mean. The mean of straight colors mixes the black of a clear area into the edge, and a dark ring shows. The mean of premultiplied colors is correct.
 * Put `CMiXPremultiply` before the filter and set Input Premultiplied on. The two go together: the node alone darkens, the pin alone brightens.
@@ -175,12 +175,14 @@ It also holds three functions for the rows and the borders of the cells:
 * A clear texel that held a color loses it. In the filter this shows only with Compute Alpha off and a blend mode such as Multiply.
 * `CMiXPremultiply` writes 16 bit float, also for an 8 bit input. vvvv makes the mip levels in the format of the input of the filter, so they are 16 bit float too. The filters with the pin have no format of their own: they then write the format of their input, 16 bit float. The Output Format pin of a node replaces its format.
 * Keep that format. With 8 bit premultiplied mip levels a low alpha has few color steps, and Blur Glow at a Shape above 1 with many levels is wrong: a dot of 2 by 2 pixels with the value 0.5, on an sRGB input of 64 pixels with Mip 6, gave up to 1.26 at Shape 2 and up to 32 at Shape 4. With 16 bit float it gives 0.50.
-* A read of the input inside a filter with the pin goes through `StraightInput` when the filter uses one color, and through `PremultipliedInput` when it sums taps. Kuwahara Square keeps the stored values for the variance, so the edge of a cutout counts as an edge.
+* A read of the input inside a filter with the pin goes through `StraightInput` when the filter uses one color, and through `PremultipliedInput` when it sums taps. Kuwahara and Kuwahara Square keep the stored values for the variance, so the edge of a cutout counts as an edge.
+* Kuwahara on a layer with a part alpha differs from the pin off by up to 0.03 at alpha 0.5, because the variance reads the stored values.
+* Remove Grain gives the same picture as with the pin off at alpha 0.5. At alpha 0.3 it differs by up to 0.3 at a few single pixels, because its edge test turns a rounding error near 0 into a visible change.
 * Do not put `CMiXPremultiply` before a filter with no pin. These filters ask for mip levels and have no pin:
   * Drop Shadow reads only the alpha of the mip levels.
   * Height Shadows reads the mip levels of Input 2, not of the input.
   * Edge, Emboss, Normal Map, Metallica and Anaglyph read a change, a height or a depth, and keep plain mips.
-  * Remove Grain, Kuwahara and Convolution are open. They still read plain mips.
+  * Convolution is open. It still reads plain mips.
 
 `Common/CMiXNoiseHash.sdsl` holds the integer hash and the noises. The cell corners are integer, so they hash the same on every machine.
 
