@@ -81,6 +81,7 @@ shader CMiXTunnels_TextureFX : CMiXFilterBase
         // The fog is light: it mixes the linear color toward FogColor, near 1 at the far end.
         float depth = min(tunnel.z / distance, 1e6);
         float fog = 1 / (1 + FogDistance.Compute() * 10 * depth * depth);
-        return lerp(color, FogColor.Compute(), fog * amount);
+        float4 mixed = lerp(PremultiplyAlpha(color), PremultiplyAlpha(FogColor.Compute()), fog * amount);
+        return UnpremultiplyAlpha(mixed);
     }
 };
