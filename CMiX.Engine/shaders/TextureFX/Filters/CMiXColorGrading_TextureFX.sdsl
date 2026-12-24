@@ -2,6 +2,9 @@
 [Summary("Grades the color in a fixed chain: exposure, levels, the Lift, Gamma and Gain wheels, contrast, saturation, vibrance, hue, invert and a clamp at 0")]
 shader CMiXColorGrading_TextureFX : CMiXFilterBase, CMiXColorSpaceMath
 {
+    // The largest value of a 16 bit float.
+    static const float LargestHalf = 65504;
+
     // In stops, on linear values.
     [Default(0.0f)]
     compose ComputeFloat Exposure;
@@ -46,7 +49,7 @@ shader CMiXColorGrading_TextureFX : CMiXFilterBase, CMiXColorSpaceMath
     [Default(0.0f)]
     compose ComputeFloat LiftValue;
 
-    // p = pow(p, 1 / max(2 * Gamma * GammaValue, 1e-3)). A light wheel makes the mid tones lighter.
+    // p = pow(p, 1 / max(2 * Gamma * GammaValue, 0.1)). A light wheel makes the mid tones lighter.
     [Color]
     [Default(0.2140f, 0.2140f, 0.2140f, 1.0f)]
     compose ComputeColor Gamma;
@@ -90,7 +93,7 @@ shader CMiXColorGrading_TextureFX : CMiXFilterBase, CMiXColorSpaceMath
         float3 gain = ToPerceptual(Gain.Compute().rgb) * 2 * GainValue.Compute();
         p = p * gain + lift * (1 - p);
 
-        float3 exponent = 1 / max(ToPerceptual(Gamma.Compute().rgb) * 2 * GammaValue.Compute(), 1e-3);
+        float3 exponent = 1 / max(ToPerceptual(Gamma.Compute().rgb) * 2 * GammaValue.Compute(), 0.1);
         if (any(exponent != 1))
             p = pow(max(p, 0), exponent);
 
@@ -118,6 +121,6 @@ shader CMiXColorGrading_TextureFX : CMiXFilterBase, CMiXColorSpaceMath
         // A value below 0 is clamped. A value above 1 stays, so a float chain keeps its range.
         p = max(p, 0);
 
-        return float4(ToLinear(p), src.a);
+        return float4(min(ToLinear(p), LargestHalf), src.a);
     }
 };
