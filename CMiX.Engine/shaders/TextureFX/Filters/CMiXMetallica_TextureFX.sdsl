@@ -2,7 +2,7 @@
 [Summary("Draws the input as embossed metal: the slope of the brightest channel over the mip levels 0 to Mip lights two colors")]
 [Tags("metal, emboss, bump, relief, chrome, gold")]
 [WantsMips("Texture0")]
-shader CMiXMetallica_TextureFX : CMiXFilterBase, CMiXColorSpaceMath, CMiXTurn, CMiXHeightSlope
+shader CMiXMetallica_TextureFX : CMiXFilterBase, CMiXColorSpaceMath, CMiXHeightSlope
 {
     // 0 gives the exact input, 1 the full metal.
     [Default(0.0f)]

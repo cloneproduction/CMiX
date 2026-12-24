@@ -1,7 +1,7 @@
 ﻿[Category("Filter.Distortion")]
 [Summary("Moves the input by a wave across the picture: a sine, a triangle, a square or a saw, with octaves and noise")]
 [Tags("wave, sine, square, saw, warp, distort")]
-shader CMiXWave_TextureFX : CMiXFilterBase, CMiXNoiseHash, CMiXTurn
+shader CMiXWave_TextureFX : CMiXFilterBase, CMiXNoiseHash
 {
     // The read offset at the peak of each wave, in composition heights. x is the wave along Angle, y is the cross wave,
     // a quarter turn counterclockwise. 0 gives the exact input.

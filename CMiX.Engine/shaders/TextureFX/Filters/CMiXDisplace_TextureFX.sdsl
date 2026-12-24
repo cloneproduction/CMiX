@@ -1,7 +1,7 @@
 ﻿[Category("Filter.Distortion")]
 [Summary("Moves the input by an offset that the map on Input 2 gives: a vector, the slope of a height, a normal, a direction or a push from the center")]
 [Tags("uv, offset, distort, displace")]
-shader CMiXDisplace_TextureFX : CMiXFilterBase, CMiXValueRead, CMiXTurn
+shader CMiXDisplace_TextureFX : CMiXFilterBase, CMiXValueRead
 {
     // The map. The node shows it as Input 2. It is read in linear and then encoded, as Alpha From of SetAlpha.
     // So an 8 bit sRGB map gives the values it stores, and a float picture gives the values the user sees.

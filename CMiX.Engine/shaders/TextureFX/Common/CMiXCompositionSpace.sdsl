@@ -1,5 +1,5 @@
 // Steps between composition UV and a point in heights: y up, 0 at the composition center, a unit is one composition height.
-shader CMiXCompositionSpace : CMiXTileParams
+shader CMiXCompositionSpace : CMiXTileParams, CMiXTurn
 {
     float2 Aspect()
     {

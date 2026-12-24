@@ -2,7 +2,7 @@
 [Summary("Convolves the input with a 3 by 3 kernel of taps at Radius composition texels, at one mip level")]
 [Tags("convolution, kernel, highpass, sharpen, soften, edge, emboss")]
 [WantsMips("Texture0")]
-shader CMiXConvolution_TextureFX : CMiXFilterBase, CMiXColorSpaceMath, CMiXTurn
+shader CMiXConvolution_TextureFX : CMiXFilterBase, CMiXColorSpaceMath
 {
     // The grid of the kernel: Custom reads Row0, Row1 and Row2, the other values use a fixed grid.
     [EnumType("CMiX.Shaders.ConvolutionKernel, CMiX.Core")]
