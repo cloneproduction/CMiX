@@ -12,7 +12,9 @@ shader CMiXBandSelect
     float Band(float v, float low, float high, float softness)
     {
         float rise = Edge(low - softness, low, v);
-        float fall = 1 - Edge(high, high + softness, v);
+        float fall = step(v, high);
+        if (softness > 0)
+            fall = 1 - smoothstep(high, high + softness, v);
         if (low <= high)
             return rise * fall;
 
