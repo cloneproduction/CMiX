@@ -3,6 +3,7 @@
 
 using System.Reflection;
 using System.Text.Json;
+using System.Text.Json.Nodes;
 using CMiX.Core.Compositing;
 using CMiX.Core.Entities;
 using CMiX.Core.Factories;
@@ -126,6 +127,93 @@ public class ModifierTests
         { typeof(VisibilityModifier), "Visible", true },
     };
 
+    // Every modifier saves these keys. The table SavedKeys does not repeat them.
+    private static readonly string[] ItemKeys = ["Hidden", "ID", "Name", "Solo"];
+
+    public static TheoryData<Type, string[]> SavedKeys => new TheoryData<Type, string[]>
+    {
+        { typeof(AlphaModifier), new[] { "IsExpanded", "ModulatorManager", "Value" } },
+        { typeof(BillboardModifier), new string[0] },
+        { typeof(CharWriterModifier), new[] { "IsExpanded", "ModulatorManager" } },
+        { typeof(CircularSpreadModifier), new[]
+            {
+                "Factor", "IsExpanded", "ModifierModeSelector.Count", "ModifierModeSelector.Mode", "ModulatorManager",
+                "Phase", "X", "Y",
+            }
+        },
+        { typeof(ColorModifier), new[]
+            {
+                "Alpha", "ColorMode", "Hue", "IsExpanded", "ModifierModeSelector.Count", "ModifierModeSelector.Mode",
+                "ModulatorManager", "Saturation", "Value",
+            }
+        },
+        { typeof(ColorPaletteModifier), new[] { "ColorManager", "Resample" } },
+        { typeof(ComposableVisibilityModifier), new[] { "IsExpanded", "ModulatorManager", "Visible" } },
+        { typeof(FlipModifier), new[]
+            {
+                "DirectionXYZ.DirectionX", "DirectionXYZ.DirectionY", "DirectionXYZ.DirectionZ",
+                "IsExpanded", "ModulatorManager",
+            }
+        },
+        { typeof(GridModifier), new[]
+            {
+                "CountX", "CountY", "CountZ", "IsExpanded", "ModulatorManager",
+                "Phase.X", "Phase.Y", "Phase.Z", "Width.X", "Width.Y", "Width.Z",
+            }
+        },
+        { typeof(LinearModifier), new[]
+            {
+                "IsExpanded", "ModifierModeSelector.Count", "ModifierModeSelector.Mode", "ModulatorManager",
+                "Phase", "Width",
+            }
+        },
+        { typeof(OrbitModifier), new[] { "IsExpanded", "ModulatorManager", "Pitch", "Yaw" } },
+        { typeof(RandomModifier), new[]
+            {
+                "Center", "IsExpanded", "ModifierModeSelector.Count", "ModifierModeSelector.Mode", "ModulatorManager",
+                "Seed", "Width",
+            }
+        },
+        { typeof(RenderRandomEntityModifier), new[] { "Control", "EntityType", "IsExpanded", "ModulatorManager" } },
+        { typeof(RenderSequenceEntityModifier), new[] { "Control", "EntityType", "IsExpanded", "ModulatorManager" } },
+        { typeof(RotationModifier), new[]
+            {
+                "IsExpanded", "ModifierModeSelector.Count", "ModifierModeSelector.Mode", "ModulatorManager",
+                "X", "Y", "Z",
+            }
+        },
+        { typeof(ScaleModifier), new[]
+            {
+                "IsExpanded", "ModifierModeSelector.Count", "ModifierModeSelector.Mode", "ModulatorManager",
+                "Uniform", "X", "Y", "Z",
+            }
+        },
+        { typeof(SplitModifier), new[] { "Separator", "Type" } },
+        { typeof(TargetModifier), new[] { "IsExpanded", "ModulatorManager", "X", "Y", "Z" } },
+        { typeof(TexCoordModifier), new[]
+            {
+                "IsExpanded", "Location.X", "Location.Y", "ModifierModeSelector.Count", "ModifierModeSelector.Mode",
+                "ModulatorManager", "Rotation", "Scale.X", "Scale.Y", "Uniform",
+            }
+        },
+        { typeof(TransformSRTModifier), new[]
+            {
+                "DirectionXYZ.DirectionX", "DirectionXYZ.DirectionY", "DirectionXYZ.DirectionZ",
+                "IsExpanded", "Mode", "ModifierModeSelector.Count", "ModifierModeSelector.Mode", "ModulatorManager",
+                "RotationX", "RotationY", "RotationZ", "ScaleUniform", "ScaleX", "ScaleY", "ScaleZ",
+                "TranslateX", "TranslateY", "TranslateZ",
+            }
+        },
+        { typeof(TranslateModifier), new[]
+            {
+                "IsExpanded", "ModifierModeSelector.Count", "ModifierModeSelector.Mode", "ModulatorManager",
+                "X", "Y", "Z",
+            }
+        },
+        { typeof(VisibilityModifier), new[] { "IsExpanded", "ModulatorManager", "Visible" } },
+        { typeof(ZoomModifier), new[] { "Distance", "FOV", "IsExpanded", "ModulatorManager" } },
+    };
+
     public static TheoryData<Type> VisibilityModifierTypes =>
     [
         typeof(VisibilityModifier),
@@ -159,6 +247,25 @@ public class ModifierTests
     private static object Resolve(object root, string path) =>
         path.Split('.').Aggregate(root, (o, name) => o.GetType().GetProperty(name)!.GetValue(o));
 
+    // A part gives one path per key, for example Width.X. A value and a manager give only their own key.
+    private static IEnumerable<string> SavedKeysOf(IControlModel model)
+    {
+        var json = JsonSerializer.SerializeToNode(model, model.GetType(), ProjectSerializer.Options)!.AsObject();
+
+        foreach (var (key, node) in json)
+        {
+            if (node is JsonObject part && !part.ContainsKey("Value") && !key.EndsWith("Manager"))
+            {
+                foreach (var child in part)
+                    yield return $"{key}.{child.Key}";
+            }
+            else
+            {
+                yield return key;
+            }
+        }
+    }
+
     private static ModulatableValue<bool> VisibleOf(Modifier modifier) =>
         (ModulatableValue<bool>)Resolve(modifier, "Visible");
 
@@ -187,6 +294,25 @@ public class ModifierTests
         var withValues = ModulatedTypes().Where(t => Create(t).Bindables.Count >= 1);
 
         Assert.All(withValues, type => Assert.Contains(type, inTable));
+    }
+
+    [Fact]
+    public void SavedKeys_OfTheTable_HoldEveryAddableModifier()
+    {
+        var inTable = SavedKeys.Select(row => (Type)row[0]).ToHashSet();
+
+        Assert.All(AddableTypes(), type => Assert.Contains(type, inTable));
+    }
+
+    [Theory]
+    [MemberData(nameof(SavedKeys))]
+    public void ToModel_OfEveryModifier_SavesTheKeysOfTheTable(Type type, string[] keys)
+    {
+        var modifier = TestServiceProviderFactory.Create().GetRequiredService<ControlFactory>().Create(type);
+
+        var actual = SavedKeysOf(modifier.ToModel());
+
+        Assert.Equal(ItemKeys.Concat(keys).Order(StringComparer.Ordinal), actual.Order(StringComparer.Ordinal));
     }
 
     [Theory]
