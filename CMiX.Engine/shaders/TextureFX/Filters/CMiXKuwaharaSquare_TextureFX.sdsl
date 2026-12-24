@@ -2,7 +2,7 @@
 [Summary("Smooths the input and keeps its edges: the mean of the flattest of four square boxes around the pixel")]
 [Tags("kuwahara, painterly, oil paint, smooth, stylize")]
 [WantsMips("Texture0")]
-shader CMiXKuwaharaSquare_TextureFX : CMiXFilterBase, CMiXColorSpaceMath
+shader CMiXKuwaharaSquare_TextureFX : CMiXFilterBase, CMiXColorSpaceMath, CMiXPremultipliedInput
 {
     // The side of each box in composition texels. 0 gives the exact input.
     [Default(4.0f)]
@@ -55,7 +55,7 @@ shader CMiXKuwaharaSquare_TextureFX : CMiXFilterBase, CMiXColorSpaceMath
                 for (int x = 0; x < samples; x++)
                 {
                     float4 c = Tap(cuv, float2(x, y) * direction, mip);
-                    premultipliedSum += PremultiplyAlpha(c);
+                    premultipliedSum += PremultipliedInput(c);
                     colorSum += c.rgb;
                     squareSum += c.rgb * c.rgb;
                 }
