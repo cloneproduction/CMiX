@@ -15,7 +15,7 @@ public static class DitherPresets
         Preset.Named("Default", new DitherModel()),
         Preset.Named("PS1", new DitherModel
         {
-            Levels = Of(32f), Bias = Of(0f),
+            Levels = Of(32f),
         }),
         Preset.Named("Quantize", new DitherModel
         {

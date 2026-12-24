@@ -465,6 +465,14 @@ public class FactoryPresetsTests
     }
 
     [Fact]
+    public void All_DitherPS1_HasBiasHalf()
+    {
+        var ps1 = (DitherModel)DitherPresets.All().Single(p => p.Name == "PS1").Model;
+
+        Assert.Equal(0.5f, ps1.Bias.Value.Value);
+    }
+
+    [Fact]
     public void All_NoiseDithering_HasLevels256AndNoiseOne()
     {
         var noise = (DitherModel)DitherPresets.All().Single(p => p.Name == "Noise Dithering").Model;
