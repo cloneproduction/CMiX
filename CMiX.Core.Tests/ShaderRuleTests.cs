@@ -277,6 +277,17 @@ public class ShaderRuleTests
         AssertOnlyAllowed(otherBase, AllowedOtherBase, $"Inherit one of {string.Join(", ", UberBases)}, or add the file to the list with its reason:");
     }
 
+    [Theory]
+    [InlineData("CMiXLevelSourceBase", "CMiXSourceBase")]
+    [InlineData("CMiXToneMapFilterBase", "CMiXFilterBase")]
+    [InlineData("CMiXMixerBase", "CMiXFilterBase")]
+    public void FamilyBase_InCommon_InheritsItsParentBase(string familyBase, string parentBase)
+    {
+        var bases = Bases(Code(CommonFile(familyBase + ".sdsl")));
+
+        Assert.Contains(parentBase, bases);
+    }
+
     [Fact]
     public void UberShader_WithThePrefix_KeepsTheKindOfItsBase()
     {
