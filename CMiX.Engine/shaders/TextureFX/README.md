@@ -1324,7 +1324,7 @@ L is `log2(max R)`.
 
 Cartoon reads Samples taps on a circle of Radius composition texels around the pixel and keeps the brightest HSV value.
 The value of the pixel is divided by `lerp(brightest, value, 1 - 2 * EdgeBoost)`, so a pixel next to a bright edge goes
-dark. The saturation grows by `value * saturation ^ 2 * 9 ^ ColorBoost`, at most 1. The value is then multiplied by
+dark. The divisor is at least half the value, so the gain stops at 2. The saturation grows by `value * saturation ^ 2 * 9 ^ ColorBoost`, at most 1. The value is then multiplied by
 `smoothstep(0.2, 0.8, sqrt(value ^ ShadeGamma)) ^ 2`, with the value of the pixel before the steps. The steps are levels,
 so they work on the encoded color. The alpha of the input passes through. Amount lerps from the input to the cartoon. At
 the default, Amount 0, the node gives the exact input. A row names only the pins that it sets. The other pins keep their

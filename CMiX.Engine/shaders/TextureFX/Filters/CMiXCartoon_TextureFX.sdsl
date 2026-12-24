@@ -58,7 +58,8 @@ shader CMiXCartoon_TextureFX : CMiXFilterBase, CMiXColorSpaceMath
         float edge = lerp(brightest, hsv.z, 1 - 2 * EdgeBoost.Compute());
 
         hsv.y = saturate(hsv.y + hsv.z * hsv.y * hsv.y * pow(9, ColorBoost.Compute()));
-        hsv.z /= max(edge, 1e-5);
+        // The gain of the edge stops at 2.
+        hsv.z /= max(edge, max(0.5 * hsv.z, 1e-5));
 
         float steps = smoothstep(0.2, 0.8, sqrt(pow(max(shade, 1e-6), max(ShadeGamma.Compute(), 0))));
         hsv.z *= steps * steps;
