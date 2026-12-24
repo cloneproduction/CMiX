@@ -45,6 +45,24 @@ public class BeatButtonsLookTests : IDisposable
     public void PanelTempo_Buttons_TakeTheirCorners(string content, ControlPosition expected) =>
         Assert.Equal(expected, PositionOfButton(new PanelTempo(), content));
 
+    [AvaloniaFact]
+    public void Show_PanelBeat_TheSpeedButtonsHaveTheTooltipsOfPanelTempo()
+    {
+        var tips = new List<object?[]>();
+
+        foreach (var view in new Control[] { new PanelBeat(), new PanelTempo() })
+        {
+            windows.Add(new Window { Content = view, Width = 400, Height = 100 }).Show();
+            Dispatcher.UIThread.RunJobs();
+            var buttons = view.GetVisualDescendants().OfType<CMiX.UI.Controls.Buttons.ButtonIcon>().Where(button => button.Name is null).ToList();
+
+            tips.Add(new[] { "Add", "Sub" }.Select(key => ToolTip.GetTip(buttons.Single(button => button.IconKey == key))).ToArray());
+        }
+
+        Assert.All(tips[1], Assert.NotNull);
+        Assert.Equal(tips[1], tips[0]);
+    }
+
     // The BPM value is the first field of the stitched row: it draws the full input outline, so Sub has its left line.
     [AvaloniaFact]
     public void Show_PanelBeat_TheBpmValueHasTheInputOutline()

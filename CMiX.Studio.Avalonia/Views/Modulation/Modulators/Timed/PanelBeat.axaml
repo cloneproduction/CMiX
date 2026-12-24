@@ -13,12 +13,14 @@
             <ui:ButtonIcon
                 Command="{Binding MultiplyCommand}"
                 DockPanel.Dock="Right"
-                IconKey="Add" />
+                IconKey="Add"
+                ToolTip.Tip="Twice as fast" />
 
             <ui:ButtonIcon
                 Command="{Binding DivideCommand}"
                 DockPanel.Dock="Right"
-                IconKey="Sub" />
+                IconKey="Sub"
+                ToolTip.Tip="Half as fast" />
 
             <ui:BorderPositioned
                 x:Name="mainBorder"
