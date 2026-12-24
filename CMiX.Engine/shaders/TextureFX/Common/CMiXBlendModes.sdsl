@@ -258,7 +258,7 @@ shader CMiXBlendModes : ShaderUtils, CMiXColorSpaceMath
 
     float4 BlendFreeze(float4 c0, float4 c1)
     {
-        return 1.0 - pow(1.0 - c0, 2.0) / max(c1, 1e-5);
+        return 1.0 - (1.0 - c0) * (1.0 - c0) / max(c1, 1e-5);
     }
 
     float4 BlendVividLight(float4 c0, float4 c1)
