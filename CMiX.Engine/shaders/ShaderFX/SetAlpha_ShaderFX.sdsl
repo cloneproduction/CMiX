@@ -1,4 +1,4 @@
-shader SetAlpha_ShaderFX : ComputeColor, CMiXBlendOperations
+shader SetAlpha_ShaderFX : ComputeColor, ShaderUtils
 {
     compose ComputeColor ColorIn;
 
