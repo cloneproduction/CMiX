@@ -2,7 +2,7 @@
 [Summary("Blurs the input along a path from each pixel: a straight line, a zoom and a spin around Center, and a flow from the map on Input 2")]
 [Tags("blur, motion, directional, radial, zoom, spin, flow")]
 [WantsMips("Texture0")]
-shader CMiXMotion_TextureFX : CMiXFilterBase, CMiXPolarCoords, CMiXColorSpaceMath
+shader CMiXMotion_TextureFX : CMiXFilterBase, CMiXPolarCoords, CMiXColorSpaceMath, CMiXPremultipliedInput
 {
     // The length of the straight path in composition heights. 0 gives no straight path.
     [Default(0.0f)]
@@ -109,7 +109,7 @@ shader CMiXMotion_TextureFX : CMiXFilterBase, CMiXPolarCoords, CMiXColorSpaceMat
             float falloff = 1 - d * d;
             float w = lerp(1, falloff * falloff, softness);
 
-            sum += PremultiplyAlpha(Texture0.SampleLevel(TileSampler, CompositionToTileUV(position), mip)) * w;
+            sum += PremultipliedInput(Texture0.SampleLevel(TileSampler, CompositionToTileUV(position), mip)) * w;
             weights += w;
         }
 
