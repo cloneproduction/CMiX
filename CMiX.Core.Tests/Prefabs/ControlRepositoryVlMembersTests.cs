@@ -40,6 +40,7 @@ public class ControlRepositoryVlMembersTests
     [InlineData(typeof(TransformSRTModifier))]
     [InlineData(typeof(CircularSpreadModifier))]
     [InlineData(typeof(LinearModifier))]
+    [InlineData(typeof(RandomModifier))]
     public void Type_OfASpreadableModifier_ImplementsISpreadableModifier(Type modifierType)
     {
         Assert.True(typeof(ISpreadableModifier).IsAssignableFrom(modifierType),

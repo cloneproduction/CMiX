@@ -77,12 +77,23 @@ public class ModifierTests
         { typeof(FlipModifier), new string[0] },
         { typeof(GridModifier), new[] { "Width.X", "Width.Y", "Width.Z", "Phase.X", "Phase.Y", "Phase.Z" } },
         { typeof(LinearModifier), new[] { "Width", "Phase" } },
+        { typeof(OrbitModifier), new[] { "Yaw", "Pitch" } },
+        { typeof(RandomModifier), new[] { "Seed", "Center", "Width" } },
         { typeof(RenderRandomEntityModifier), new[] { "Control" } },
         { typeof(RenderSequenceEntityModifier), new[] { "Control" } },
         { typeof(RotationModifier), new[] { "X", "Y", "Z" } },
         { typeof(ScaleModifier), new[] { "X", "Y", "Z", "Uniform" } },
+        { typeof(TargetModifier), new[] { "X", "Y", "Z" } },
         { typeof(TexCoordModifier), new[] { "Location.X", "Location.Y", "Scale.X", "Scale.Y", "Rotation", "Uniform" } },
+        { typeof(TransformSRTModifier), new[]
+            {
+                "TranslateX", "TranslateY", "TranslateZ",
+                "ScaleX", "ScaleY", "ScaleZ", "ScaleUniform",
+                "RotationX", "RotationY", "RotationZ",
+            }
+        },
         { typeof(TranslateModifier), new[] { "X", "Y", "Z" } },
+        { typeof(ZoomModifier), new[] { "Distance", "FOV" } },
     };
 
     public static TheoryData<Type, string[]> ValueLabels => new TheoryData<Type, string[]>
@@ -167,6 +178,15 @@ public class ModifierTests
         var inTable = Owners.Select(row => (Type)row[0]).ToHashSet();
 
         Assert.All(AddableTypes(), type => Assert.Contains(type, inTable));
+    }
+
+    [Fact]
+    public void ValuePaths_OfTheTable_HoldEveryModifierWithFloats()
+    {
+        var inTable = ValuePaths.Select(row => (Type)row[0]).ToHashSet();
+        var withValues = ModulatedTypes().Where(t => Create(t).Bindables.Count >= 1);
+
+        Assert.All(withValues, type => Assert.Contains(type, inTable));
     }
 
     [Theory]
