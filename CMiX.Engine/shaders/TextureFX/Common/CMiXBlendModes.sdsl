@@ -176,7 +176,7 @@ shader CMiXBlendModes : ShaderUtils, CMiXColorSpaceMath
 
     float4 BlendSubtract(float4 c0, float4 c1)
     {
-        return c0 - c1;
+        return max(c0 - c1, 0.0);
     }
 
     float4 BlendDarken(float4 c0, float4 c1)
@@ -246,7 +246,7 @@ shader CMiXBlendModes : ShaderUtils, CMiXColorSpaceMath
 
     float4 BlendLinearBurn(float4 c0, float4 c1)
     {
-        return (c0 + c1) - 1.0;
+        return max(c0 + c1 - 1.0, 0.0);
     }
 
     float4 BlendHeat(float4 c0, float4 c1)
