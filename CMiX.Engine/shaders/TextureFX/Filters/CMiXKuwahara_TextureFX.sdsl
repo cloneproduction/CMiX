@@ -89,7 +89,7 @@ shader CMiXKuwahara_TextureFX : CMiXFilterBase, CMiXColorSpaceMath
                 float distance = sqrt((j + 0.5) / samples);
                 float across = (frac((j + 0.5) * GoldenFraction) - 0.5) * wedge;
                 float angle = i * wedge + across;
-                float4 c = Tap(cuv, distance * radius * float2(cos(angle), sin(angle)), mip);
+                float4 c = Tap(cuv, distance * radius * AngleToDirection(angle / TwoPi), mip);
                 float w = TapWeight(distance * cos(across), distance * sin(across), wedge / 2);
                 premultipliedSum += PremultiplyAlpha(c) * w;
                 colorSum += c.rgb * w;

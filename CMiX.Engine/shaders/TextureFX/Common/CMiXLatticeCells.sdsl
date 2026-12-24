@@ -1,4 +1,4 @@
-shader CMiXLatticeCells : ShaderUtils
+shader CMiXLatticeCells : ShaderUtils, CMiXTurn
 {
     struct LatticeHit
     {
@@ -23,11 +23,9 @@ shader CMiXLatticeCells : ShaderUtils
     // size is in composition texels. stagger 0.5 and rowHeight 0.866 give hex.
     LatticeHit Cell(float2 ctex, float2 compositionResolution, float size, float stagger, float rowHeight, float gridRotation)
     {
-        float turnSin, turnCos;
-        sincos(gridRotation * TwoPi, turnSin, turnCos);
         float2 middle = compositionResolution * 0.5;
         float2 p = ctex - middle;
-        float2 g = float2(p.x * turnCos + p.y * turnSin, -p.x * turnSin + p.y * turnCos);
+        float2 g = Turn(p, -gridRotation);
 
         float rh = size * rowHeight;
         float best = 1e9;
@@ -53,8 +51,8 @@ shader CMiXLatticeCells : ShaderUtils
             }
         }
 
-        hit.Center = float2(hit.Center.x * turnCos - hit.Center.y * turnSin, hit.Center.x * turnSin + hit.Center.y * turnCos) + middle;
-        hit.Local = float2(hit.Local.x * turnCos - hit.Local.y * turnSin, hit.Local.x * turnSin + hit.Local.y * turnCos);
+        hit.Center = Turn(hit.Center, gridRotation) + middle;
+        hit.Local = Turn(hit.Local, gridRotation);
         return hit;
     }
 

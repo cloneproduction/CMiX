@@ -10,8 +10,6 @@ shader CMiXPolarCoords : CMiXCompositionSpace, ShaderUtils
     // Gives the point in heights from the center of the polar frame.
     float2 FromPolar(float2 polar)
     {
-        float s, c;
-        sincos(polar.x * TwoPi, s, c);
-        return polar.y * float2(c, s);
+        return polar.y * AngleToDirection(polar.x);
     }
 };

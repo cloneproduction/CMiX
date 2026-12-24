@@ -45,9 +45,8 @@ shader CMiXCartoon_TextureFX : CMiXFilterBase, CMiXColorSpaceMath
         float brightest = 0;
         for (int i = 0; i < samples; i++)
         {
-            float s, c;
-            sincos(TwoPi * float(i) / float(samples), s, c);
-            brightest = max(brightest, TapMaxChannel(cuv, radius * float2(c, s)));
+            float2 direction = AngleToDirection(float(i) / float(samples));
+            brightest = max(brightest, TapMaxChannel(cuv, radius * direction));
         }
 
         // ToPerceptual is monotonic, so the encoded largest channel is the largest value of HSV.

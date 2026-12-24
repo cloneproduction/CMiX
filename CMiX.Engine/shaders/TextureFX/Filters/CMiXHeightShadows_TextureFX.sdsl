@@ -32,8 +32,7 @@ shader CMiXHeightShadows_TextureFX : CMiXFilterBase, CMiXNoiseHash
 
     float2 TapDirection(int i)
     {
-        float angle = TwoPi * i / BlurTaps;
-        return float2(cos(angle), sin(angle));
+        return AngleToDirection(float(i) / float(BlurTaps));
     }
 
     // The input times the color of the shadow. The alpha of the result is the alpha of the input.

@@ -68,15 +68,11 @@ shader CMiXSpreading_TextureFX : CMiXFilterBase, CMiXNoiseHash
             // On the line, the copies lie evenly from -Width to Width. On the circle, they lie evenly around the turn.
             float t = (float(i) + 0.5) / float(count);
             float2 onLine = (2 * t - 1) * direction;
-            float circleSin, circleCos;
-            sincos((angle + float(i) / float(count)) * TwoPi, circleSin, circleCos);
-            float2 onCircle = float2(circleCos, circleSin);
+            float2 onCircle = AngleToDirection(angle + float(i) / float(count));
             float2 even = lerp(onLine, onCircle, curve);
 
             // A random point in the unit disk. The square root spreads the points evenly over the area.
-            float scatterSin, scatterCos;
-            sincos(TapHash(i, 0) * TwoPi, scatterSin, scatterCos);
-            float2 scatter = sqrt(TapHash(i, 1)) * float2(scatterCos, scatterSin);
+            float2 scatter = sqrt(TapHash(i, 1)) * AngleToDirection(TapHash(i, 0));
 
             float2 offset = width * lerp(even, scatter, jitter);
             float4 tap = Texture0.SampleLevel(TileSampler, CompositionToTileUV(cuv + HeightsToUV(offset)), mip);

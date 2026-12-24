@@ -34,9 +34,8 @@ shader CMiXQuasiCrystal_TextureFX : CMiXLevelSourceBase
             if (i >= waves)
                 break;
 
-            float s, c;
-            sincos(TwoPi * i / waves, s, c);
-            sum += cos(TwoPi * (p.x * c + p.y * s + time)) / 2;
+            float2 direction = AngleToDirection(float(i) / float(waves));
+            sum += cos(TwoPi * (dot(p, direction) + time)) / 2;
         }
 
         return Fold(sum);
