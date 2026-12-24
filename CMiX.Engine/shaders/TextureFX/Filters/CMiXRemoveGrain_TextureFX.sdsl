@@ -2,7 +2,7 @@
 [Summary("Removes the grain of the input: a flat area reads a high mip level, an edge a low one")]
 [Tags("denoise, grain, smooth, blur, edge")]
 [WantsMips("Texture0")]
-shader CMiXRemoveGrain_TextureFX : CMiXFilterBase
+shader CMiXRemoveGrain_TextureFX : CMiXFilterBase, CMiXPremultipliedInput
 {
     // The mip level that a flat area reads. With Mip 0 and EdgeMip 0, the node gives the exact input.
     [Default(0.0f)]
@@ -27,7 +27,7 @@ shader CMiXRemoveGrain_TextureFX : CMiXFilterBase
     // The length of the color at an offset in composition texels, at a mip level.
     float Brightness(float2 cuv, float2 offset, float mip)
     {
-        return length(Tap(cuv, offset, mip).rgb);
+        return length(StraightInput(Tap(cuv, offset, mip)).rgb);
     }
 
     // The change of the length to the next texel on x and on y, at a mip level: two taps in place of fwidth.
@@ -54,7 +54,7 @@ shader CMiXRemoveGrain_TextureFX : CMiXFilterBase
 
         float flatness = saturate(1 - pow(max(sharp * SharpEdges.Compute(), 0), 0.05));
         float level = lerp(edgeMip, flatMip, pow(flatness, max(Falloff.Compute(), 1e-3)));
-        float4 c = Texture0.SampleLevel(TileSampler, CompositionToTileUV(cuv), level);
+        float4 c = StraightInput(Texture0.SampleLevel(TileSampler, CompositionToTileUV(cuv), level));
         return float4(c.rgb, src.a);
     }
 };
