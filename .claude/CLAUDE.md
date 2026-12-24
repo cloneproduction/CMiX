@@ -241,11 +241,12 @@ The compiler does not check these names. Ask the owner before you change one.
      names, SizeLiteralTests, ColorLiteralTests, CaptionBindingTests, TestNameTests, XmlnsPrefixTests and StaticStateTests.
      A changed shared control (Card, EntryContent) also runs the tests that name it. A new or removed
      expander also runs SectionColorTests and ExpanderLookTests.
+     A step that changes only shader files runs only the three shader test classes.
   2. End of a plan: once, only the suites that the changed files can break. Before a push: the same, for all
      the files since the last push. Twice only when a test was flaky in this plan.
      This rule wins over an older plan.
      - Only documents: no test.
-     - Shader files: ShaderRuleTests, ShaderSwitchTests and PresetCoverageTests, no suite.
+     - Shader files: the three shader test classes (ShaderRuleTests, ShaderSwitchTests, PresetCoverageTests), no suite.
      - CMiX.UI or the Studio: UI and Studio.
      - CMiX.Core: Core and Studio.
      - CMiX.Foundation: Foundation, Core and Studio.
