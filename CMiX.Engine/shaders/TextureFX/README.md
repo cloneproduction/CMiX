@@ -779,10 +779,12 @@ What a tap on a clear area counts as:
 * Sharpen and Soften: the color of the center tap, so a flat shape stays flat at its edge. A tap with a part alpha mixes the two
   colors: the weight of its own color is its alpha divided by the alpha of the pixel, limited to 1. So the kernel has its full
   effect on a layer with the same alpha everywhere.
-* Edge, HighPass, Emboss and Custom: the color that the clear texel holds, black in the normal case, so a line or a relief shows
+* Edge, HighPass and Emboss: the color that the clear texel holds, black in the normal case, so a line or a relief shows
   around a shape. With Input Premultiplied on, a clear texel is always black, and a tap with less alpha than the pixel reads darker.
-* With Input Premultiplied on, Sharpen and Soften keep the edge color also at a Mip above 0 and at an Angle that puts the taps
-  between texels. With it off, such a tap is already mixed with the clear area, and the edge of a shape changes.
+* Custom: as Sharpen and Soften when the sum of its nine values is not 0, as Edge when the sum is 0. So the line around a shape
+  comes or goes in one step when a live value moves the sum to 0 or away from 0.
+* With Input Premultiplied on, a kernel with a sum other than 0 keeps the edge color also at a Mip above 0 and at an Angle that
+  puts the taps between texels. With it off, such a tap is already mixed with the clear area, and the edge of a shape changes.
 
 A row names
 only the pins that it sets. The other pins keep their defaults, Blend Mode is Normal and Mix is (1, 1, 1, 1). C is the

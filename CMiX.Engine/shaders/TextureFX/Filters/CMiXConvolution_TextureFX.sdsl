@@ -134,15 +134,16 @@ shader CMiXConvolution_TextureFX : CMiXFilterBase, CMiXColorSpaceMath, CMiXPremu
         taps[7] = Tap(cuv, TapOffset(float2( 0,  r), angle), mip);
         taps[8] = Tap(cuv, TapOffset(float2( r,  r), angle), mip);
 
-        // Sharpen and Soften: a tap with less alpha than the pixel counts in part as the center color, so a flat shape stays flat at its edge.
-        // The other kernels: with a premultiplied input, a tap with less alpha than the pixel reads darker, so the line around a shape stays.
-        bool fill = Kernel == 1 || Kernel == 2;
+        // A sum other than 0, as Sharpen and Soften: a tap with less alpha than the pixel counts in part as the center color, so a flat shape stays flat at its edge.
+        // A sum of 0, as Edge, HighPass and Emboss: with a premultiplied input, a tap with less alpha than the pixel reads darker, so the line around a shape stays.
+        float sum = dot(row0 + row1 + row2, float3(1, 1, 1));
+        bool hasSum = abs(sum) > 1e-5;
         float3 centerColor = StraightInput(center).rgb;
         for (int i = 0; i < 9; i++)
         {
             float3 color = StraightInput(taps[i]).rgb;
             float coverage = saturate(taps[i].a / max(src.a, 1e-5));
-            if (fill)
+            if (hasSum)
                 taps[i].rgb = color * coverage + centerColor * (1 - coverage);
             else if (InputPremultiplied)
                 taps[i].rgb = color * coverage;
@@ -155,15 +156,8 @@ shader CMiXConvolution_TextureFX : CMiXFilterBase, CMiXColorSpaceMath, CMiXPremu
                  + row1.x * taps[3].rgb + row1.y * taps[4].rgb + row1.z * taps[5].rgb
                  + row2.x * taps[6].rgb + row2.y * taps[7].rgb + row2.z * taps[8].rgb;
 
-        if (custom)
-        {
-            float sum = dot(row0 + row1 + row2, float3(1, 1, 1));
-            float3 normalized = c;
-            if (abs(sum) > 1e-5)
-                normalized = c / sum;
-
-            c = lerp(c, normalized, normalizeMix);
-        }
+        if (custom && hasSum)
+            c = lerp(c, c / sum, normalizeMix);
 
         // Light is not negative. The result is not clamped at 1, so a float chain keeps its range.
         float3 result = max(c, 0);
