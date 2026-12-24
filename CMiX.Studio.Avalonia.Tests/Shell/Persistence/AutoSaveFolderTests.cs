@@ -1,0 +1,64 @@
+// SPDX-FileCopyrightText: 2017-2026 CloneProduction Shanghai Company Limited and CMiX contributors
+// SPDX-License-Identifier: LGPL-3.0-or-later
+
+using CMiX.Core.Tests.Support;
+using CMiX.Studio.Avalonia.Shell.Persistence;
+using Xunit;
+
+namespace CMiX.Studio.Avalonia.Tests.Shell.Persistence;
+
+public class AutoSaveFolderTests : IDisposable
+{
+    private readonly TempFolder temp = TempFolder.Create("autosave-folder");
+
+    public void Dispose() => temp.Dispose();
+
+    [Fact]
+    public void Resolve_AChosenFolderThatExists_GivesTheChosenFolder()
+    {
+        var chosen = temp.Folder("Recovery");
+
+        Assert.Equal(chosen, AutoSaveFolder.Resolve(chosen, temp.Path));
+    }
+
+    [Theory]
+    [InlineData(null)]
+    [InlineData("")]
+    [InlineData("  ")]
+    public void Resolve_NoChosenFolder_GivesTheFolderInTheTempFolder(string? chosen)
+    {
+        Assert.Equal(temp.PathOf("CMiX"), AutoSaveFolder.Resolve(chosen, temp.Path));
+    }
+
+    [Fact]
+    public void Resolve_AChosenFolderThatDoesNotExist_GivesTheFolderInTheTempFolder()
+    {
+        Assert.Equal(temp.PathOf("CMiX"), AutoSaveFolder.Resolve(temp.PathOf("Missing"), temp.Path));
+    }
+
+    [Fact]
+    public void Resolve_NoChosenFolder_CreatesNoFolder()
+    {
+        var folder = AutoSaveFolder.Resolve("", temp.Path);
+
+        Assert.False(Directory.Exists(folder));
+    }
+
+    [Fact]
+    public void CopyOfProject_AProjectPath_GivesTheProjectNameWithTheSuffix()
+    {
+        Assert.Equal(temp.PathOf("Show_autosave.cmix"), AutoSaveFolder.CopyOfProject(temp.Path, @"C:\shows\Show.cmix"));
+    }
+
+    [Fact]
+    public void CopyOfProcess_AProcessId_GivesTheIdWithTheSuffix()
+    {
+        Assert.Equal(temp.PathOf("1234_autosave.cmix"), AutoSaveFolder.CopyOfProcess(temp.Path, 1234));
+    }
+
+    [Fact]
+    public void QuitFile_AFolder_GivesTheQuitFileInTheFolder()
+    {
+        Assert.Equal(temp.PathOf("quit.cmix"), AutoSaveFolder.QuitFile(temp.Path));
+    }
+}

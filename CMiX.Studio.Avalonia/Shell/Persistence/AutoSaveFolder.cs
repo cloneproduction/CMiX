@@ -1,0 +1,34 @@
+// SPDX-FileCopyrightText: 2017-2026 CloneProduction Shanghai Company Limited and CMiX contributors
+// SPDX-License-Identifier: LGPL-3.0-or-later
+
+using System.IO;
+
+namespace CMiX.Studio.Avalonia.Shell.Persistence;
+
+// Gives the folder of the project copies and the names of the files in it.
+public static class AutoSaveFolder
+{
+    public const string CopySuffix = "_autosave";
+    public const string QuitFileName = "quit.cmix";
+    public const string TempFolderName = "CMiX";
+
+    private const string ProjectExtension = ".cmix";
+
+    // Gives the chosen folder when it exists, else the folder CMiX in the temp folder. It creates no folder.
+    public static string Resolve(string? chosenFolder, string tempFolder)
+    {
+        if (!string.IsNullOrWhiteSpace(chosenFolder) && Directory.Exists(chosenFolder))
+            return chosenFolder;
+
+        return Path.Combine(tempFolder, TempFolderName);
+    }
+
+    public static string CopyOfProject(string folder, string projectPath) =>
+        Path.Combine(folder, Path.GetFileNameWithoutExtension(projectPath) + CopySuffix + ProjectExtension);
+
+    // The copy of a project that was never saved.
+    public static string CopyOfProcess(string folder, int processId) =>
+        Path.Combine(folder, processId + CopySuffix + ProjectExtension);
+
+    public static string QuitFile(string folder) => Path.Combine(folder, QuitFileName);
+}

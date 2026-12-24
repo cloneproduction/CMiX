@@ -11,7 +11,7 @@ using CMiX.Foundation.Networking.Credentials;
 
 namespace CMiX.Studio.Avalonia.Shell.Settings;
 
-// The settings of the Studio in studio-settings.json: the Redis connection and the interface. docs/DEVELOPMENT.md shows the file.
+// The settings of the Studio in studio-settings.json: the Redis connection, the interface and the autosave. docs/DEVELOPMENT.md shows the file.
 public class StudioSettings
 {
     public const string FileName = "studio-settings.json";
@@ -21,6 +21,8 @@ public class StudioSettings
     public RedisSettings Redis { get; set; } = new();
 
     public InterfaceSettings Interface { get; set; } = new();
+
+    public AutoSaveSettings AutoSave { get; set; } = new();
 
     // The keys that this build does not know. A save writes them back.
     [JsonExtensionData]

@@ -35,6 +35,39 @@ public class StudioSettingsFileTests
     }
 
     [Fact]
+    public void Load_FileWithoutAutoSave_GivesTheDefaults()
+    {
+        using var temp = TempFolder.Create("studiosettingsfile");
+        var file = new StudioSettingsFile(temp.PathOf(StudioSettings.FileName));
+        File.WriteAllText(file.FilePath, "{ \"Redis\": { \"Ip\": \"10.0.0.5\" } }");
+
+        var loaded = file.Load();
+
+        Assert.Equal("10.0.0.5", loaded.Redis.Ip);
+        Assert.True(loaded.AutoSave.IsEnabled);
+        Assert.Equal(2, loaded.AutoSave.Minutes);
+        Assert.Equal("", loaded.AutoSave.Folder);
+    }
+
+    [Fact]
+    public void Save_ThenLoad_KeepsTheAutoSavePart()
+    {
+        using var temp = TempFolder.Create("studiosettingsfile");
+        var file = new StudioSettingsFile(temp.PathOf(StudioSettings.FileName));
+        var settings = new StudioSettings
+        {
+            AutoSave = new AutoSaveSettings { IsEnabled = false, Minutes = 5, Folder = @"D:\CMiX Recovery" }
+        };
+
+        file.Save(settings);
+        var loaded = file.Load();
+
+        Assert.False(loaded.AutoSave.IsEnabled);
+        Assert.Equal(5, loaded.AutoSave.Minutes);
+        Assert.Equal(@"D:\CMiX Recovery", loaded.AutoSave.Folder);
+    }
+
+    [Fact]
     public void Load_MissingFile_ToSyncOptionsGivesAllFallbacks()
     {
         using var temp = TempFolder.Create("studiosettingsfile");
