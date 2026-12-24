@@ -267,4 +267,20 @@ public class SyncSetupTests
             TestServiceProviderFactory.RemoveSettingsFolderOf(file);
         }
     }
+
+    [Fact]
+    public void Pull_ThatDoesNotJoin_KeepsThePathOfTheProject()
+    {
+        var provider = TestServiceProviderFactory.Create();
+        var viewModel = provider.GetRequiredService<SyncSetup>();
+        var projectFile = provider.GetRequiredService<ProjectFile>();
+        provider.GetRequiredService<UnsavedChanges>().MarkSaved();
+        projectFile.ProjectPath = @"C:\shows\Old.cmix";
+
+        viewModel.PullCommand.Execute(null);
+        viewModel.PullCommand.Execute(null);
+
+        Assert.Equal(@"C:\shows\Old.cmix", projectFile.ProjectPath);
+        Assert.False(projectFile.HasUnsavedChanges);
+    }
 }

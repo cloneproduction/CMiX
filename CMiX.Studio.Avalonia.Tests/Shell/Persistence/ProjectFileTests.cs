@@ -442,4 +442,19 @@ public class ProjectFileTests : IDisposable
 
         public bool AreSame(IControlModel local, IControlModel stored) => false;
     }
+
+    [Fact]
+    public void ClearPath_OfASavedProject_GivesNoPathAndUnsavedChanges()
+    {
+        var provider = TestServiceProviderFactory.Create();
+        var projectFile = provider.GetRequiredService<ProjectFile>();
+        provider.GetRequiredService<UnsavedChanges>().MarkSaved();
+        projectFile.ProjectPath = @"C:\shows\Old.cmix";
+
+        projectFile.ClearPath();
+
+        Assert.Null(projectFile.ProjectPath);
+        Assert.True(projectFile.HasUnsavedChanges);
+        Assert.Equal("CMiX - (Unsaved)", projectFile.TitleBarText);
+    }
 }

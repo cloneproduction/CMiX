@@ -83,7 +83,7 @@ public sealed partial class SyncSetup : ObservableObject
     // The credential gives the user and the password, so the two boxes are off.
     public bool IsUserEditable => !(UseCredentialManager && !string.IsNullOrEmpty(CredentialName));
 
-    // The pull replaces the open project, so it asks about unsaved changes first.
+    // The pull replaces the open project, so it asks about unsaved changes first. After the pull, the project has no path.
     [RelayCommand]
     private async Task Pull()
     {
@@ -93,6 +93,8 @@ public sealed partial class SyncSetup : ObservableObject
             return;
 
         await Peer.JoinAsync();
+        if (Peer.IsJoined)
+            _projectFile.ClearPath();
     }
 
     // The endpoint line shows the options of the running peer.

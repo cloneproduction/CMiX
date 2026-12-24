@@ -135,6 +135,13 @@ public sealed partial class ProjectFile : ObservableObject
             _log.Info($"Recovered {Path.GetFileName(path)}");
     }
 
+    // The loaded project is no longer the file: it has no path and unsaved changes, so Save asks for a place.
+    public void ClearPath()
+    {
+        ProjectPath = null;
+        _unsavedChanges.MarkUnsaved();
+    }
+
     // Null when the file cannot be read. The log then has the error, and the loaded project stays.
     private async Task<ProjectModel?> ReadProjectGuarded(string path, string action)
     {
