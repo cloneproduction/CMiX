@@ -41,6 +41,20 @@ shader CMiXVoronoise_TextureFX : CMiXSourceBase, CMiXNoiseHash, CMiXColorSpaceMa
     [Default(1.0f, 1.0f, 1.0f, 1.0f)]
     compose ComputeColor ColorB;
 
+    // The distance from p to the nearest point of the 5 by 5 cells around home. p is in cells.
+    float NearestDistance(float2 p, int2 home, float seed, float time, float jitter)
+    {
+        float nearest = 1e5;
+        for (int dy = -2; dy <= 2; dy++)
+        for (int dx = -2; dx <= 2; dx++)
+        {
+            int2 cell = home + int2(dx, dy);
+            nearest = min(nearest, length(FeaturePoint(cell, seed, time, jitter) - p));
+        }
+
+        return nearest;
+    }
+
     // The mean of the values of the 5 by 5 cells around p, each weighted by the distance to its point. p is in cells.
     // Blur 0 gives the weight only to the nearest point. A weight is 0 at 1.414 cells.
     float VoronoiseValue(float2 p, float seed)
@@ -49,6 +63,9 @@ shader CMiXVoronoise_TextureFX : CMiXSourceBase, CMiXNoiseHash, CMiXColorSpaceMa
         float jitter = saturate(Jitter.Compute());
         float sharpness = 1 + 63 * pow(1 - saturate(Blur.Compute()), 4);
         int2 home = int2(floor(p));
+        float nearest = NearestDistance(p, home, seed, time, jitter);
+        // The weight of the nearest point is 1, so the sum of the weights is at least 1.
+        float peak = max(1 - smoothstep(0, 1.414, nearest), 1e-5);
         float sum = 0;
         float weights = 0;
         for (int dy = -2; dy <= 2; dy++)
@@ -56,12 +73,12 @@ shader CMiXVoronoise_TextureFX : CMiXSourceBase, CMiXNoiseHash, CMiXColorSpaceMa
         {
             int2 cell = home + int2(dx, dy);
             float d = length(FeaturePoint(cell, seed, time, jitter) - p);
-            float w = pow(1 - smoothstep(0, 1.414, d), sharpness);
+            float w = pow(saturate((1 - smoothstep(0, 1.414, d)) / peak), sharpness);
             sum += w * Hash3(int3(cell, 3), seed);
             weights += w;
         }
 
-        return sum / max(weights, 1e-5);
+        return sum / weights;
     }
 
     // The value is a level: 0.5 shows as mid grey. The lerp of the two colors runs on encoded values, then decodes.
