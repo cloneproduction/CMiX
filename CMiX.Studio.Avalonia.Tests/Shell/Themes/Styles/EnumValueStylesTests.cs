@@ -109,4 +109,37 @@ public class EnumValueStylesTests : IDisposable
         var shown = BlendModeOrder.All.Where(mode => box.ContainerFromItem(mode)!.IsVisible);
         Assert.Equal([BlendMode.ColorBurn], shown);
     }
+
+    [AvaloniaTheory]
+    [InlineData(TransferCurve.SRgb, "sRGB")]
+    [InlineData(LomographKind.BlackWhite, "Black & White")]
+    public void Show_AComboBoxOfAValueWithADescription_ShowsTheDescriptionInTheBoxAndInTheList(Enum value, string expected)
+    {
+        var box = ShowComboBox(new ComboBoxCaptioned { ItemsSource = Enum.GetValues(value.GetType()), SelectedItem = value });
+
+        Assert.Equal(expected, ClosedText(box).Text);
+        Assert.IsNotType<AccessText>(ClosedText(box));
+
+        Open(box);
+        Assert.Equal(expected, EntryText(box, value).Text);
+        Assert.IsNotType<AccessText>(EntryText(box, value));
+    }
+
+    [AvaloniaTheory]
+    [InlineData(TransferCurve.SRgb, "srgb")]
+    [InlineData(BlendMode.PNormA, "p-norm")]
+    [InlineData(BlendMode.PNormA, "pnorm")]
+    [InlineData(Read.OklabL, "oklab lightness")]
+    public void Search_TheDescriptionOrTheName_KeepsOnlyThatValue(Enum value, string text)
+    {
+        var values = Enum.GetValues(value.GetType());
+        var box = ShowComboBox(new ComboBoxCaptioned { ItemsSource = values, IsSearchable = true });
+        Open(box);
+
+        PopupOf(box).GetVisualDescendants().OfType<TextBoxSearch>().Single().Text = text;
+        TestServiceProviderFactory.Pump();
+
+        var shown = values.Cast<Enum>().Where(item => box.ContainerFromItem(item)!.IsVisible);
+        Assert.Equal([value], shown);
+    }
 }

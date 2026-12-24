@@ -17,6 +17,17 @@ public static class TypeDisplayName
     public static string Of(Type type) =>
         type.GetCustomAttribute<DisplayNameAttribute>()?.DisplayName ?? PascalCaseToDisplay(type.Name);
 
+    // The Description of an enum value, else its name with spaces: ColorBurn gives Color Burn.
+    public static string OfValue(Enum value)
+    {
+        var name = value.ToString();
+        var description = value.GetType().GetField(name)?.GetCustomAttribute<DescriptionAttribute>();
+        if (description is not null)
+            return description.Description;
+
+        return PascalCaseToDisplay(name);
+    }
+
     public static string PascalCaseToDisplay(string name) =>
         Regex.Replace(
             Regex.Replace(name, @"(\P{Ll})(\P{Ll}\p{Ll})", "$1 $2"),

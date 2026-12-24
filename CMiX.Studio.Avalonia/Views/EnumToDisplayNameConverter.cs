@@ -8,13 +8,13 @@ using CMiX.Core.Factories;
 
 namespace CMiX.Studio.Avalonia.Views;
 
-// The text of an enum value: its name with spaces. Any other value keeps its ToString.
+// The text of an enum value: its Description, else its name with spaces. Any other value keeps its ToString.
 public class EnumToDisplayNameConverter : IValueConverter
 {
     public object? Convert(object? value, Type targetType, object? parameter, CultureInfo culture)
     {
-        if (value is Enum)
-            return TypeDisplayName.PascalCaseToDisplay(value.ToString());
+        if (value is Enum enumValue)
+            return TypeDisplayName.OfValue(enumValue);
 
         return value?.ToString();
     }

@@ -3,6 +3,8 @@
 
 using System.ComponentModel;
 using CMiX.Core.Factories;
+using CMiX.Hap.Playback;
+using CMiX.Shaders;
 using Xunit;
 
 namespace CMiX.Core.Tests.Factories;
@@ -24,6 +26,32 @@ public class TypeDisplayNameTests
     public void Of_ATypeWithNoDisplayName_GivesItsNameWithSpaces()
     {
         Assert.Equal("Plain Pattern", TypeDisplayName.Of(typeof(PlainPattern)));
+    }
+
+    [Theory]
+    [InlineData(TransferCurve.SRgb, "sRGB")]
+    [InlineData(BlendMode.PNormA, "P-Norm A")]
+    [InlineData(SampleMode.CubicBSpline, "Cubic B-Spline")]
+    [InlineData(SampleMode.CubicCatmullRom, "Cubic Catmull-Rom")]
+    [InlineData(VoronoiOutput.CellId, "Cell ID")]
+    [InlineData(LomographKind.BlackWhite, "Black & White")]
+    [InlineData(LomographKind.E6C41, "E-6 in C-41")]
+    [InlineData(ToneMappingChannelCurve.FilmicAlu, "Filmic ALU")]
+    [InlineData(Read.OklabL, "Oklab Lightness")]
+    [InlineData(PlayMode.PlayOnceAndEject, "Once Then Eject")]
+    [InlineData(PlayMode.PlayOnceAndHold, "Once Then Hold")]
+    public void OfValue_AValueWithADescription_GivesTheDescription(Enum value, string expected)
+    {
+        Assert.Equal(expected, TypeDisplayName.OfValue(value));
+    }
+
+    [Theory]
+    [InlineData(BlendMode.ColorBurn, "Color Burn")]
+    [InlineData(PlayMode.PingPong, "Ping Pong")]
+    [InlineData((BlendMode)999, "999")]
+    public void OfValue_AValueWithNoDescription_GivesItsNameWithSpaces(Enum value, string expected)
+    {
+        Assert.Equal(expected, TypeDisplayName.OfValue(value));
     }
 
     [Theory]

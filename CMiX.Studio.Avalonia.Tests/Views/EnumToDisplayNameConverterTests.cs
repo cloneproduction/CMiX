@@ -19,6 +19,12 @@ public class EnumToDisplayNameConverterTests
         Assert.Equal("Color Burn", TextOf(BlendMode.ColorBurn));
     }
 
+    [Fact]
+    public void Convert_AnEnumValueWithADescription_GivesTheDescription()
+    {
+        Assert.Equal("P-Norm A", TextOf(BlendMode.PNormA));
+    }
+
     [Theory]
     [InlineData("ColorBurn", "ColorBurn")]
     [InlineData(12, "12")]
