@@ -95,7 +95,8 @@ A schema in the chat follows these rules:
   form, no trailer, only the files of the step, no em or en dash, comments in
   STE.
 - After the last phase, the main agent gives a short retrospective in the answer:
-  what went wrong, and one change to CLAUDE.md or to memory that prevents it.
+  what went wrong, and one change that prevents it, only when it can happen again. A test comes first.
+  Else a rule in CLAUDE.md that replaces or shortens another rule.
   The owner approves the change before it is written. No retrospective file.
 - Before a plan or a proposal names a token, a brush, a type or a control, a search finds it and the
   agent reads its definition and one use. The plan names only a part whose role fits the need. When
@@ -343,9 +344,10 @@ The compiler does not check these names. Ask the owner before you change one.
   The test `ControlRepositoryVlMembersTests` pins `Controls`. The patches are `CMiX.Engine/*.vl` in this repository, and
   `dependencies/extensions/CMiX.Extensions.vl` and `dl_pm.vl` in the parent repository.
   A renamed name turns a node red.
-- Names in a project file: `$type` is the full name of the `...Model` class. When you
-  rename a model class, add a line to `LegacyTypeNames` in `ControlModelJsonConverter`.
-  A property name of a model is a JSON key. A new name needs `[JsonPropertyName]`.
+- Names in a preset file: the presets of the user keep working. `$type` is the full name of the `...Model` class. A renamed
+  model that a preset holds (a filter, a source, a value in it) gets a line in `LegacyTypeNames` of `ControlModelJsonConverter`.
+  The preset folder has the name of the filter model or the source model, so it gets the new name too.
+  A property name is a JSON key: a renamed property keeps the old key with `[JsonPropertyName]`.
 - Names on the wire: the type name of a message travels. An older build ignores a message
   that it does not know, without an error. Studio and engine must update together.
   A change of the data on the wire raises `SyncProtocol.Version`.
@@ -373,8 +375,8 @@ The compiler does not check these names. Ask the owner before you change one.
 
 ## UI kit
 
-- `docs/ui-kit/` is the HTML copy of the UI, a reference for the mockups. It is not kept up to date: no new entry, no
-  update of an entry, no report of entries that are out of date. The owner asks when the kit must change.
+- `docs/ui-kit/` is the HTML copy of the UI, a reference for the mockups. It changes only when the owner asks: an update
+  costs too many tokens. Do not offer one, and do not report entries that are out of date.
 - A design mockup is HTML, never code of CMiX: one file in `docs/ui-kit/mockups/`. No C#, no AXAML, no sandbox window,
   no build and no test. Code in CMiX starts when the owner says go for the mockup.
 - A mockup spends few tokens. It links `tokens.css`, `cmix.css`, `cmix.js` and `icons.js` and copies nothing of them.
@@ -408,6 +410,5 @@ The compiler does not check these names. Ask the owner before you change one.
   `robocopy <repo> <copy> /MIR /XD bin obj .git .vs`. Edit only in the repo.
   Never delete a folder outside your own scratch copy. At the end of the work, the session
   asks the owner to remove its own scratch copy, as it does for a finished plan.
-- Saved projects of users must keep opening. Before a change of a model, a JSON key or a fixed id, set
-  `CMIX_SAMPLE_PROJECTS` to a folder with `.cmix` files and run `ProjectFileCompatibilityTests`.
-  The test is skipped when the variable is not set. No user file is stored in the repository.
+- Old `.cmix` files can break. Say in one line what breaks. `ProjectFileCompatibilityTests` shows it when
+  `CMIX_SAMPLE_PROJECTS` names a folder with `.cmix` files. No user file is stored in the repository.
