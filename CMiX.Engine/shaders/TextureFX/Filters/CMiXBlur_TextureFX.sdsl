@@ -2,7 +2,7 @@
 [Summary("Blurs the input with taps on a disk at a mip level: the mean, the min or the max of the taps")]
 [Tags("blur, max, min, dilate, erode, morphology")]
 [WantsMips("Texture0")]
-shader CMiXBlur_TextureFX : CMiXFilterBase, CMiXKernelReduce
+shader CMiXBlur_TextureFX : CMiXFilterBase, CMiXKernelReduce, CMiXPremultipliedInput
 {
     // The blur in one value, 0 to 1, as the Strength of the old node: it adds 2.6 * 2 ^ lod texels to Radius and
     // lod - 1 to Mip, with lod = Amount * log2(max R). With Amount, Radius and Mip at 0, the node gives the exact input.

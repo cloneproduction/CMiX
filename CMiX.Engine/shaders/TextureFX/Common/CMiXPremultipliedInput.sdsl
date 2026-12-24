@@ -1,0 +1,38 @@
+// The pin of a filter that can read an input premultiplied before its mip levels are made. List it last in the inheritance list.
+shader CMiXPremultipliedInput : CMiXInputAlpha
+{
+    // On when a Premultiply node is before this node. The two go together.
+    bool InputPremultiplied = false;
+
+    override float4 StraightInput(float4 c)
+    {
+        if (!InputPremultiplied)
+            return c;
+
+        // A read with no alpha has no color. The overshoot of CubicCatmullRom can give an alpha below 0.
+        if (c.a <= 0)
+            return float4(0, 0, 0, c.a);
+
+        return UnpremultiplyAlpha(c);
+    }
+
+    override float4 PremultipliedInput(float4 c)
+    {
+        if (InputPremultiplied)
+            return c;
+
+        return PremultiplyAlpha(c);
+    }
+
+    // The alpha weights the color, so a clear color gives no dark rim. Where the two alphas are 0, the lerp is plain.
+    override float4 LerpInput(float4 a, float4 b, float4 t)
+    {
+        float4 plain = lerp(a, b, t);
+        if (!InputPremultiplied)
+            return plain;
+
+        float3 alpha = lerp(a.aaa, b.aaa, t.rgb);
+        float3 color = lerp(a.rgb * a.a, b.rgb * b.a, t.rgb) / max(alpha, 1e-5);
+        return float4(lerp(plain.rgb, color, step(1e-5, alpha)), plain.a);
+    }
+};

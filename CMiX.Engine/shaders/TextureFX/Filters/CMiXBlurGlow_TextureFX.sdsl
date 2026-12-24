@@ -2,7 +2,7 @@
 [Summary("Glows the input: the weighted sum of the mip levels 1 to Mip at the pixel, times Brightness")]
 [Tags("glow, bloom, blur, mip")]
 [WantsMips("Texture0")]
-shader CMiXBlurGlow_TextureFX : CMiXFilterBase
+shader CMiXBlurGlow_TextureFX : CMiXFilterBase, CMiXPremultipliedInput
 {
     // 0 gives the exact input, 1 the full glow. A value above 1 gives a stronger glow.
     [Default(0.0f)]
@@ -44,7 +44,7 @@ shader CMiXBlurGlow_TextureFX : CMiXFilterBase
             if (w <= 0)
                 break;
 
-            sum += PremultiplyAlpha(Texture0.SampleLevel(TileSampler, uv, level)) * w;
+            sum += PremultipliedInput(Texture0.SampleLevel(TileSampler, uv, level)) * w;
             weights += w;
         }
 
@@ -53,6 +53,6 @@ shader CMiXBlurGlow_TextureFX : CMiXFilterBase
         glow.a = lerp(src.a, glow.a, saturate(GlowAlpha.Compute()));
         // Above 1, Amount makes the light stronger. The alpha stays in 0 to 1.
         glow.rgb *= max(amount, 1);
-        return lerp(src, glow, saturate(amount));
+        return LerpInput(src, glow, saturate(amount));
     }
 };

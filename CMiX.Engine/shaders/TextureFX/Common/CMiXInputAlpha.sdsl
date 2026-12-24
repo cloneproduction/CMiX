@@ -1,0 +1,21 @@
+// How a filter reads the alpha of its input. The default is an input with a straight alpha. CMiXPremultipliedInput replaces the three methods.
+shader CMiXInputAlpha : CMiXColorSpaceMath
+{
+    // c is a read of the input, at any mip level. The result has a straight alpha.
+    float4 StraightInput(float4 c)
+    {
+        return c;
+    }
+
+    // c is a read of the input, at any mip level. The result is ready for a sum of taps.
+    float4 PremultipliedInput(float4 c)
+    {
+        return PremultiplyAlpha(c);
+    }
+
+    // a and b have a straight alpha.
+    float4 LerpInput(float4 a, float4 b, float4 t)
+    {
+        return lerp(a, b, t);
+    }
+};

@@ -1,5 +1,5 @@
 // The base of every uber filter. It works in composition space: it moves the input, calls Core, blends and mixes.
-shader CMiXFilterBase : TextureFX, CMiXBlendModes, CMiXCompositionSpace, TextureUtils
+shader CMiXFilterBase : TextureFX, CMiXBlendModes, CMiXCompositionSpace, CMiXInputAlpha, TextureUtils
 {
     [Default(1, 1, 1, 1)]
     compose ComputeFloat4 Mix;
@@ -71,13 +71,13 @@ shader CMiXFilterBase : TextureFX, CMiXBlendModes, CMiXCompositionSpace, Texture
 
     stage override float4 Shading()
     {
-        float4 col = InTex0();
+        float4 col = StraightInput(InTex0());
         float2 cuv = TransformedUV();
-        float4 src = SampleComposition(Texture0, cuv);
+        float4 src = StraightInput(SampleComposition(Texture0, cuv));
         float4 fx = Core(cuv, src);
         // The Blend stage composites the colors only, at full coverage: the alpha of the core does not weight the color.
         // The alpha of the result is the alpha of the core, so a core can cut a hole or premultiply.
         float4 b = Blend(col, float4(fx.rgb, 1), 1, ComputeAlpha, BlendMode);
-        return lerp(col, float4(b.rgb, fx.a), Mix.Compute());
+        return LerpInput(col, float4(b.rgb, fx.a), Mix.Compute());
     }
 };

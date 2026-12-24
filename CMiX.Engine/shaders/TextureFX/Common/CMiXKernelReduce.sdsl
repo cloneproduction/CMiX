@@ -1,4 +1,4 @@
-shader CMiXKernelReduce : Texturing, CMiXTileParams, CMiXValueRead
+shader CMiXKernelReduce : Texturing, CMiXTileParams, CMiXValueRead, CMiXInputAlpha
 {
     // Each file places the points of its kernel: a disk, a line, a path. An offset of 1 is radius composition texels.
     abstract float2 KernelOffset(int i, int count);
@@ -38,12 +38,12 @@ shader CMiXKernelReduce : Texturing, CMiXTileParams, CMiXValueRead
     float4 ReduceEnds(float4 mean, float4 lo, float4 hi, float reduce)
     {
         if (reduce >= 0)
-            return lerp(mean, hi, reduce);
+            return LerpInput(mean, hi, reduce);
 
-        return lerp(mean, lo, -reduce);
+        return LerpInput(mean, lo, -reduce);
     }
 
-    // The weighted mean of the taps, with no min and no max. radius is in composition texels. mip is the level of each read.
+    // The weighted mean of the taps, with no min and no max. radius is in composition texels. mip is the level of each read. t is the input.
     float4 SumKernel(Texture2D t, SamplerState linearSampler, float2 cuv, float radius, int samples, float mip, float softness)
     {
         float4 sum = 0;
@@ -53,7 +53,7 @@ shader CMiXKernelReduce : Texturing, CMiXTileParams, CMiXValueRead
             float2 offset = KernelOffset(i, samples);
             float4 c = t.SampleLevel(linearSampler, KernelUV(cuv, offset, radius), mip);
             float w = KernelWeight(offset, softness);
-            sum += PremultiplyAlpha(c) * w;
+            sum += PremultipliedInput(c) * w;
             weights += w;
         }
 
@@ -72,10 +72,12 @@ shader CMiXKernelReduce : Texturing, CMiXTileParams, CMiXValueRead
             float2 offset = KernelOffset(i, samples);
             float4 c = t.SampleLevel(linearSampler, KernelUV(cuv, offset, radius), mip);
             float w = KernelWeight(offset, softness);
-            sum += PremultiplyAlpha(c) * w;
+            sum += PremultipliedInput(c) * w;
             weights += w;
-            lo = min(lo, c);
-            hi = max(hi, c);
+
+            float4 straight = StraightInput(c);
+            lo = min(lo, straight);
+            hi = max(hi, straight);
         }
 
         return ReduceEnds(UnpremultiplyAlpha(sum / max(weights, 1e-5)), lo, hi, reduce);
@@ -95,19 +97,20 @@ shader CMiXKernelReduce : Texturing, CMiXTileParams, CMiXValueRead
             float2 offset = KernelOffset(i, samples);
             float4 c = t.SampleLevel(linearSampler, KernelUV(cuv, offset, radius), mip);
             float w = KernelWeight(offset, softness);
-            sum += PremultiplyAlpha(c) * w;
+            sum += PremultipliedInput(c) * w;
             weights += w;
 
-            float value = ReadValue(c, read);
+            float4 straight = StraightInput(c);
+            float value = ReadValue(straight, read);
             if (value < loValue)
             {
                 loValue = value;
-                lo = c;
+                lo = straight;
             }
             if (value > hiValue)
             {
                 hiValue = value;
-                hi = c;
+                hi = straight;
             }
         }
 
