@@ -14,4 +14,13 @@ shader CMiXTurn : ShaderUtils
         sincos(cycles * TwoPi, s, c);
         return float2(c, s);
     }
+
+    // The angle of v in cycles, from -0.5 to 0.5, counterclockwise with y up. The center has the angle 0.
+    float DirectionToAngle(float2 v)
+    {
+        if (dot(v, v) <= 1e-12)
+            return 0;
+
+        return atan2(v.y, v.x) / TwoPi;
+    }
 };

@@ -38,10 +38,7 @@ shader CMiXTunnels_TextureFX : CMiXFilterBase
         float offset = Offset.Compute();
 
         // The input wraps clockwise, as the old node with y down.
-        // The center has no angle.
-        float angle = 0;
-        if (dot(p, p) > 1e-12)
-            angle = atan2(-p.y, p.x);
+        float angle = DirectionToAngle(float2(p.x, -p.y)) * TwoPi;
         float around = angle / Pi + offset;
         switch (Kind)
         {

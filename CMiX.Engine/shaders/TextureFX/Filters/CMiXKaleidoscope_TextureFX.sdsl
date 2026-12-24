@@ -66,7 +66,7 @@ shader CMiXKaleidoscope_TextureFX : CMiXFilterBase, CMiXColorSpaceMath
         if (dot(v, v) < 1e-12)
             return v;
 
-        float angle = atan2(v.x, -v.y) / TwoPi;
+        float angle = DirectionToAngle(float2(-v.y, v.x));
         v = Turn(v, -round(angle * count) / count);
         v.x = abs(v.x);
         return v;

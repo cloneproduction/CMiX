@@ -47,9 +47,7 @@ shader CMiXCartesianToPolar_TextureFX : CMiXFilterBase
 
         // The position in composition heights from Center, y up. The angle is not defined at Center, so Center reads the angle 0.
         float2 d = UVToPosition(cuv) - Center.Compute();
-        float angle = 0;
-        if (dot(d, d) > 1e-12)
-            angle = atan2(d.y, d.x) / TwoPi;
+        float angle = DirectionToAngle(d);
 
         // x is -0.25 straight right and grows by Repeats in one turn counterclockwise. At Repeats 1, x is 0 straight up.
         float around = angle * Repeats.Compute() - 0.25;

@@ -4,7 +4,7 @@ shader CMiXPolarCoords : CMiXCompositionSpace, ShaderUtils
     // x: the angle in cycles, 0 to 1, counterclockwise from +x. y: the distance in heights.
     float2 ToPolar(float2 p)
     {
-        return float2(frac(atan2(p.y, p.x) / TwoPi), length(p));
+        return float2(frac(DirectionToAngle(p)), length(p));
     }
 
     // Gives the point in heights from the center of the polar frame.
