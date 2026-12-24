@@ -42,12 +42,12 @@
                         ui:PopupTitle.Text="Resolve Sync">
                         <MenuItem
                             Command="{Binding Peer.PushCommand}"
-                            Header="Push"
+                            Header="Send to engine"
                             IsEnabled="{Binding Peer.IsConnected}"
                             ui:MenuAnchor.IsAnchor="True" />
                         <MenuItem
                             Command="{Binding Peer.PullCommand}"
-                            Header="Pull"
+                            Header="Load from engine"
                             IsEnabled="{Binding Peer.CanPull}"
                             ui:MenuAnchor.ReplacesData="True" />
                     </MenuFlyout>

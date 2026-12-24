@@ -15,7 +15,7 @@ public static class SyncPhaseText
         SyncPhase.Reconnecting => "Reconnecting",
         SyncPhase.Checking => "Checking",
         SyncPhase.Joining => "Joining",
-        SyncPhase.Pushing => "Pushing",
+        SyncPhase.Pushing => "Sending",
         SyncPhase.NotInSync => "Not in sync",
         SyncPhase.Connected => "Connected",
         SyncPhase.UpdateNeeded => "Update needed",

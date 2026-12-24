@@ -276,7 +276,7 @@ public class PressReleaseTests : IDisposable
         var view = new SettingsSync { DataContext = provider.GetRequiredService<SyncSetup>() };
         var window = ShowWindow(view, 400, 600);
         var button = view.FindControl<Button>("syncButton")!;
-        var pull = ((MenuFlyout)button.Flyout!).Items.OfType<MenuItem>().Single(entry => (string?)entry.Header == "Pull");
+        var pull = ((MenuFlyout)button.Flyout!).Items.OfType<MenuItem>().Single(entry => (string?)entry.Header == "Load from engine");
         var pulls = 0;
         pull.DataContext = new { Peer = new { PullCommand = new RelayCommand(() => pulls++), CanPull = true } };
 

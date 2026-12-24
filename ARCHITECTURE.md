@@ -133,7 +133,7 @@ The view calls a command of `PrefabManager`, for example `AddItemCommand`. `Pref
 The engine does not write to the stream. Three things come back to the Studio:
 
 - **Peer list.** Each peer writes its peer key every 2 s. The Studio lists the peers and shows the lag of each.
-- **Start check, Push, Pull.** `SyncPeer.CheckStartAsync` compares the stored state with the loaded project. The sync panel offers Push or Pull.
+- **Start check, Push, Pull.** `SyncPeer.CheckStartAsync` compares the stored state with the loaded project. The menu Resolve Sync offers Send to engine (the push) and Load from engine (the pull).
 - **Engine values.** `DEVELOPMENT.md` says that the patch can write plain Redis keys. The Redis modulators and `RedisAddressRegistry` hold addresses for this. I did not find the place where the Studio reads such a key, and I am not sure there is one.
 
 ### Undo and redo

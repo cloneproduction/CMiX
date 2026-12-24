@@ -110,7 +110,7 @@ checks the gap first.
 **Start check.** The Studio runs a check after it connects. On an empty store it
 pushes without a click, because there is no show to lose. When the stored state
 equals the loaded project, the Studio is in sync and empties the queue. In every other case the state
-shows "Not in sync", sending is blocked, and the user clicks Push or Pull.
+shows "Not in sync", sending is blocked, and the user clicks Send to engine (a push) or Load from engine (a pull).
 
 **Protocol.** `SyncProtocol.Version` is the version of the data in the store. A peer
 loads only a snapshot of its own version, and it ignores a message of another version. A peer of an older version ignores a `MessageTransaction`. On a newer one it shows "Update needed", until the store holds

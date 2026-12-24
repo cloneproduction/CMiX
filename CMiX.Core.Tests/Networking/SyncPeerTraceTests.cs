@@ -14,8 +14,8 @@ namespace CMiX.Core.Tests.Networking;
 // The store is in memory, the dispatcher has its own thread, and the store check is silent.
 public sealed class SyncPeerTraceTests : IDisposable
 {
-    private const string OlderStoreOfTheEngine = "The data in Redis comes from an older CMiX. The engine waits until the Studio pushes.";
-    private const string OlderStoreOfTheStudio = "The data in Redis comes from an older CMiX. Push replaces it with the open project.";
+    private const string OlderStoreOfTheEngine = "The data in Redis comes from an older CMiX. The engine waits until the Studio sends its project.";
+    private const string OlderStoreOfTheStudio = "The data in Redis comes from an older CMiX. Send to engine replaces it with the open project.";
 
     private readonly SingleThreadDispatcher _dispatcher = new();
     private readonly ControlMessenger _messenger = CreateMessenger();

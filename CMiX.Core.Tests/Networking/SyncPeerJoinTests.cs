@@ -118,7 +118,7 @@ public class SyncPeerJoinTests
         await SettleAsync();
 
         Assert.False(engine.IsJoined);
-        Assert.Equal("The data in Redis comes from an older CMiX. The engine waits until the Studio pushes.", engine.ErrorMessage);
+        Assert.Equal("The data in Redis comes from an older CMiX. The engine waits until the Studio sends its project.", engine.ErrorMessage);
         Assert.Equal(0, target.SnapshotsApplied);
         Assert.Empty(target.Applied);
 

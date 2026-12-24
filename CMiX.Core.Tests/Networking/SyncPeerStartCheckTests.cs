@@ -150,7 +150,7 @@ public class SyncPeerStartCheckTests
         Assert.False(peer.CanPull);
         Assert.True(messenger.IsSendingBlocked);
         Assert.Equal("Older data in Redis", peer.Status);
-        Assert.Equal("The data in Redis comes from an older CMiX. Push replaces it with the open project.", peer.ErrorMessage);
+        Assert.Equal("The data in Redis comes from an older CMiX. Send to engine replaces it with the open project.", peer.ErrorMessage);
         Assert.Equal(StartCheck.OlderStore, await peer.CheckStartAsync());
 
         await peer.JoinAsync();

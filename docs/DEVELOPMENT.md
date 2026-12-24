@@ -351,7 +351,7 @@ An asset on another drive than the project file keeps its absolute path. A proje
 
 A copy in the autosave folder (an autosave copy, the copy of a crash, `quit.cmix`) holds paths relative to that folder. Recover it from there and the paths work. Copy the file to another folder before you open it and the paths break.
 
-The start check reports "Not in sync" when you open a project on a machine other than the one that pushed the Redis snapshot, because the absolute paths differ. Click Push on that machine.
+The start check reports "Not in sync" when you open a project on a machine other than the one that pushed the Redis snapshot, because the absolute paths differ. Click Send to engine on that machine.
 
 For now, a project file of an older version can break. A change of a model, a JSON key or a fixed ID needs no upgrade code for a project file. Say in one line what breaks. The presets of the user keep working: a renamed model or property that a preset holds (a filter, a source, a value in it) keeps its old name, as `.claude/CLAUDE.md` says in "Names in a preset file". The upgrade code that exists stays. The owner says when this rule changes.
 
@@ -774,7 +774,7 @@ It is a window and not a popup, so the user can copy a value from another applic
 
 - What goes in Preferences: a setting of the user or of the machine. It is saved in `studio-settings.json` or in its own
   file, never in the `.cmix` project.
-- What stays on the main UI: the data of the project, and the live state of a show (the sync status, Push and Pull).
+- What stays on the main UI: the data of the project, and the live state of a show (the sync status, Send to engine and Load from engine).
 - The pages and the state that each binds: Interface (`InterfaceState`), Save & Load (`AutoSaveState`), Keymap (`ShortcutTable`), Sync (`SyncSetup`).
   `Preferences` holds these four and the selected `PreferencesPage`. A change applies at once. There is no OK.
 - The rules of the window: `MainWindow` shows one `WindowPreferences` on `Preferences.OpenRequested`, or activates the

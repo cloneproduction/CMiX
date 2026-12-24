@@ -42,12 +42,12 @@ public class SettingsSyncTests
         var presenter = window.GetVisualDescendants().OfType<MenuFlyoutPresenter>().Single();
         var entries = presenter.GetVisualDescendants().OfType<MenuItem>().ToList();
         Assert.Equal("Resolve Sync", PopupTitle.GetText(presenter));
-        Assert.Equal(["Push", "Pull"], entries.Select(entry => entry.Header));
+        Assert.Equal(["Send to engine", "Load from engine"], entries.Select(entry => entry.Header));
         var push = entries[0];
         var pushTop = push.PointToScreen(default).Y;
         var pushBottom = push.PointToScreen(new Point(0, push.Bounds.Height)).Y;
         var pointer = window.PointToScreen(press).Y;
-        Assert.True(pointer >= pushTop && pointer < pushBottom, $"The pointer {pointer} is not on the entry Push {pushTop} to {pushBottom}.");
+        Assert.True(pointer >= pushTop && pointer < pushBottom, $"The pointer {pointer} is not on the entry Send to engine {pushTop} to {pushBottom}.");
 
         button.Flyout.Hide();
         peer.Dispose();
