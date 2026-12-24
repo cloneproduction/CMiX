@@ -14,6 +14,9 @@ shader CMiXLatticeCells : ShaderUtils
         return frac(row * stagger) * size;
     }
 
+    // The rows that Cell tests below and above the two rows around the pixel. The search is exact down to a Row Height of 0.1.
+    static const int CellRows = 2;
+
     // The nearest cell center of ctex, and ctex seen from that center. ctex and Center are in composition texels.
     // The grid is centered on the composition center and turns around it by gridRotation, in cycles.
     // Local turns back, so a shape in the cell keeps its own rotation.
@@ -29,22 +32,24 @@ shader CMiXLatticeCells : ShaderUtils
         float rh = size * rowHeight;
         float best = 1e9;
         LatticeHit hit = (LatticeHit)0;
-        // The rows below and above too: on a flat staggered row the nearest center can be in the next row.
+        // In each row, the nearest center is one of the two centers around the pixel.
         float j0 = floor(g.y / rh);
-        for (int dj = -1; dj <= 2; dj++)
-        for (int di = -1; di <= 2; di++)
+        for (int dj = -CellRows; dj <= CellRows + 1; dj++)
         {
-            float j = j0 + dj;
-            float off = StaggerShift(j, stagger, size);
-            float i = floor((g.x - off) / size) + di;
-            float2 c = float2(i * size + off, j * rh);
-            float d = distance(g, c);
-            if (d < best)
+            for (int di = 0; di <= 1; di++)
             {
-                best = d;
-                hit.Center = c;
-                hit.Local = g - c;
-                hit.Index = int2(i, j);
+                float j = j0 + dj;
+                float off = StaggerShift(j, stagger, size);
+                float i = floor((g.x - off) / size) + di;
+                float2 c = float2(i * size + off, j * rh);
+                float d = distance(g, c);
+                if (d < best)
+                {
+                    best = d;
+                    hit.Center = c;
+                    hit.Local = g - c;
+                    hit.Index = int2(i, j);
+                }
             }
         }
 
