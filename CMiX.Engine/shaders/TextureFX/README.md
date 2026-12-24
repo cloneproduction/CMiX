@@ -80,7 +80,7 @@ A file follows these rules:
 
 ## Counts
 
-* `Filters` holds 66 `CMiX` files, `Sources` 19, `Mixer` 1 and `Common` 19 (the bases and the mixins).
+* `Filters` holds 66 `CMiX` files, `Sources` 19, `Mixer` 1 and `Common` 20 (the bases and the mixins).
 * The 31 files of the waves 1 to 3 each stand for several old nodes. The preset tables list them.
 * Wave 4 added 52 own files. The 16 mixers other than Blend were removed on 2026-12-08: the owner does not need them.
 * The old copies are the 2 `_CMiX` files in `Filters`.
@@ -105,16 +105,20 @@ A file follows these rules:
 
 `Common/CMiXScreenTile.sdsl` is the vertex stage remap for sources. It must be the last entry of the inheritance list.
 
-A source adds `CMiXScreenTile` as the last entry of its inheritance list. `CMiXScreenTile` changes `streams.TexCoord` to composition UV in the vertex stage, so the body of the source stays the same. A filter adds `CMiXTileParams`, keeps `streams.TexCoord` in tile UV to sample its input, and uses the methods for its position math and its offsets.
+`CMiXSourceBase` has `CMiXScreenTile` as the last entry of its inheritance list, so a source does not add it. `CMiXScreenTile` changes `streams.TexCoord` to composition UV in the vertex stage, so the body of the source stays the same. A filter does not add `CMiXTileParams`: `CMiXFilterBase` gets it through `CMiXCompositionSpace`. A filter keeps `streams.TexCoord` in tile UV to sample its input, and uses the methods for its position math and its offsets.
 
 `Common/CMiXColorSpaceMath.sdsl` holds the color space conversions of the uber files:
 
 * `ToPerceptual(c)` and `ToLinear(c)`: the sRGB encode and decode. `Luma(c)`: Rec.709.
+* `LerpPremultiplied(a, b, t)`: the lerp of two colors, weighted by their alpha, so a transparent color gives no dark rim. Mosaic, Ascii, Tunnels and Frost use it.
+* `LevelTolerance`: the small tolerance of a level, because the encoded value of white is a little below 1. Quantize and Lego use it.
 * `RgbToHsv(c)`, `HsvToRgb(c)`, `RgbToHsl(c)`, `HslToRgb(c)`: on the encoded color.
 * `RgbToCmyk(c)` gives cyan, magenta and yellow in xyz and black in w. `CmykToRgb(c)` takes the same `float4`. On the encoded color.
 * `RgbToOklab(c)` and `OklabToRgb(c)`: on the linear color.
 * `OklabDistance(a, b)`: the distance of two linear colors in Oklab, with the difference of the alpha. Black to white is 1.
 * `FromRgb(rgb, space)` and `ToRgb(c, space)`: a switch on the enum `CMiX.Shaders.ColorSpace`. The fourth component is the black of CMYK, and 0 for the other spaces. The caller gives the encoded color for RGB, HSV, HSL and CMYK, and the linear color for Oklab.
+
+`Common/CMiXBlendModes.sdsl` holds the blend modes and `Blend`. `CMiXFilterBase` and the layer composite `ShaderFX/UVLayerComposite_ShaderFX.sdsl` inherit it, so a layer and a filter use the same blend modes. Hue, Saturation, Color, Lightness and Value use `RgbToHsl` or `RgbToHsv` of `CMiXColorSpaceMath`.
 
 `Common/CMiXLatticeCells.sdsl` holds `Cell(ctex, compositionResolution, size, stagger, rowHeight, gridRotation)`. It gives a `LatticeHit`:
 
@@ -140,7 +144,7 @@ It also holds three functions for the rows and the borders of the cells:
 
 `Common/CMiXNoiseHash.sdsl` holds the integer hash and the noises. The cell corners are integer, so they hash the same on every machine.
 
-* `Hash(p, seed)` and `ValueNoise(p, seed, time)`: the 2D hash and value noise. `ValueNoise` adds `time` to the position.
+* `Hash(p, seed)` and `ValueNoise(p, seed)`: the 2D hash and value noise. They have no time input: a caller that animates them moves `p`.
 * `Hash3(p, seed)`: the hash of an `int3`, with z for the time. z 0 gives the value of `Hash`. Step 6.9 added it, and the functions below, for Noise and Fbm.
 * `ValueNoise3(p, seed)` and `GradientNoise3(p, seed)`: a value noise and a Perlin style gradient noise from 0 to 1. p.xy is in cells, p.z is the shared time pin, so the noise changes smoothly in time.
 * `SmoothNoise(p, seed, kind)`: a switch on the enum `CMiX.Shaders.NoiseKind`. Value is `ValueNoise3`, Gradient is `GradientNoise3`. White has no case: Noise handles it before the call, and the default gives `ValueNoise3`.
@@ -149,6 +153,8 @@ It also holds three functions for the rows and the borders of the cells:
 `Common/CMiXCompositionSpace.sdsl` holds the steps between composition UV and a point in heights: y up, 0 at the composition center, a unit is one composition height. `UVToPosition(cuv)` and `PositionToUV(p)` step a point, `HeightsToUV(v)` steps a vector, and `TransformUV(cuv, m)` applies the Transform matrix. `Aspect()` gives the composition aspect. The filter base and the source base inherit it.
 
 `Common/CMiXTurn.sdsl` holds `Turn(v, cycles)` and `AngleToDirection(cycles)`: a turn in cycles, counterclockwise with y up.
+
+`Common/CMiXHeightSlope.sdsl` holds `HeightSlope(left, right, top, bottom)`: the change of a height between the taps. The result points toward the higher values, x right and y down. Emboss, Metallica and Height Shadows use it. Emboss and Metallica turn x, so their slope points down the height with y up.
 
 `Common/CMiXPolarCoords.sdsl` holds `ToPolar(p)` and `FromPolar(polar)`. p is a point in heights, y up, from the center of the polar frame. x of the polar value is the angle in cycles, 0 to 1, counterclockwise from +x. y is the distance in heights. Lens, PolarToCartesian and Motion use it.
 
@@ -1167,8 +1173,9 @@ CRT shows the input as emulated pixels of `10 * Size` composition texels, from a
 Each pixel mixes five taps on its line and three taps on the line above and below. A tap at the distance d along x, in
 emulated pixels, weighs `exp2(-PixelSharpness * d * d)`, and a line at the distance d weighs
 `exp2(-LineSharpness * d * d)`. Between two lines the line weights sum to less than 1, so the gap is dark; the sum never
-brightens. The shadow mask is a stripe of two composition texels per channel: the lit channel takes MaskLight, the other
-two MaskDark. Warp curves the screen: x reads `x * (1 + y * y * Warp.x)` and y reads `y * (1 + x * x * Warp.y)`, with x
+brightens. The alpha of a tap weights its color, so a transparent tap adds no color. The shadow mask is a stripe of two
+composition texels per channel: the lit channel takes MaskLight, the other two MaskDark. Warp curves the screen: x reads
+`x * (1 + y * y * Warp.x)` and y reads `y * (1 + x * x * Warp.y)`, with x
 and y from -1 to 1 across the composition. The read clamps at the edge of the input. The spread and the mask are light
 and multiply the linear color. Size 0.1 and below reads the input once. At the defaults, Size 0.1, MaskDark 1, MaskLight 1
 and Warp 0, the node gives the exact input. A row names only the pins that it sets. The other pins keep their defaults.
@@ -1317,8 +1324,8 @@ it sets. The other pins keep their defaults. a is R.x / R.y.
 
 BlurGlow reads the input at the pixel on each mip level l from 1 to Mip, with the weight `2 ^ ((l - 1) * Shape)`. A
 fraction of Mip gives that part of the weight to the last level. The glow is the weighted mean of the levels times
-Brightness. GlowAlpha 0 keeps the alpha of the input, 1 takes the alpha of the glow. A glow is light, so it runs on
-linear values. Amount lerps from the input to the glow. Above 1, Amount multiplies the glow. At the default, Amount 0, the node gives the exact input. A glow
+Brightness. The alpha of a level weights its color, so a transparent level adds no color. GlowAlpha 0 keeps the alpha of
+the input, 1 takes the alpha of the glow. A glow is light, so it runs on linear values. Amount lerps from the input to the glow. Above 1, Amount multiplies the glow. At the default, Amount 0, the node gives the exact input. A glow
 over the input is Blend Mode Screen or Add. A row names only the pins that it sets. The other pins keep their defaults.
 L is `log2(max R)`.
 
