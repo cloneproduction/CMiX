@@ -918,8 +918,7 @@ The other pins keep their defaults. a is R.x / R.y.
 BubbleNoise sums Octaves octaves of `abs(2n - 1)` of the gradient noise n at the position of Fbm, with Lacunarity and
 Gain, and divides the sum by the sum of the amplitudes: 0 on the creases, where the noise crosses 0.5, and higher inside
 the bubbles. With Softness above 0, four more taps Softness composition texels away in x and y average with the pixel,
-so the creases are soft; Softness 0 reads one tap. Contrast and Bias are as in Noise. Their defaults, 2 and 0.5, give
-two times the sum, so the middle of a bubble comes near 1. The lerp from ColorA (the creases) to ColorB (the bubbles)
+so the creases are soft; Softness 0 reads one tap. Contrast and Bias are as in Noise. The lerp from ColorA (the creases) to ColorB (the bubbles)
 runs on encoded colors and decodes at the end. A row names only the pins that it sets. The other pins keep their
 defaults. c is the Contrast of the old node.
 
