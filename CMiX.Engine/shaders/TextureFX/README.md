@@ -49,7 +49,7 @@ The uber shaders have three layers: the enum package, the bases and the mixins.
 
 ### The bases
 
-The bases are in `Common`. A file inherits one base and writes `Core`.
+The bases are in `Common`. A file inherits one base and writes the method that the base leaves abstract.
 
 * `CMiXCompositionSpace` holds the space steps: `UVToPosition`, `PositionToUV`, `HeightsToUV` and `TransformUV`. The filter base and the source base inherit it.
 * `CMiXTurn` holds the turns: `Turn(v, cycles)` and `AngleToDirection(cycles)`, counterclockwise with y up.
@@ -58,10 +58,12 @@ The bases are in `Common`. A file inherits one base and writes `Core`.
 * Every tile read uses `TileSampler` of `CMiXTileParams`, the Tile Sampler pin of the node. Unconnected it is Linear Clamp. A Wrap or
   a Mirror sampler wraps at the edge of the tile, so it is for one machine, not for a multi machine setup.
 
-| Base | Pins | Core | Notes |
+| Base | Pins | The file writes | Notes |
 |---|---|---|---|
 | `CMiXFilterBase` | Input, Tile Sampler, Transform, SampleMode, BlendMode, ComputeAlpha, Mix | `Core(cuv, src)` | The core color composites at full coverage. The alpha of the result is the alpha of the core. y points up. A unit is one composition height. |
 | `CMiXSourceBase` | Transform. No Input, no Mix, no Blend. | `Core(cuv)` | A file carries `[TextureSource]`. A pattern over a picture is a Blend node after the source. |
+| `CMiXLevelSourceBase` | Contrast, Bias, Color A, Color B and the pins of the source base | `Level(cuv)`, a level from 0 to 1 | A `CMiXSourceBase` with its own `Core`. The base of Bubble Noise, Fbm, Lava, Noise, Plasma, Quasi Crystal, Voronoi, Voronoise and White Noise. On the vvvv node, Contrast, Bias, Color A and Color B come before the pins of the source. |
+| `CMiXToneMapFilterBase` | Exposure, Key Value, Average Luminance, Max Value, Amount and the pins of the filter base | `MapColor(c)`, the mapped color of the linear color after the exposure | A `CMiXFilterBase` with its own `Core`. The base of the four tone mapping filters. |
 | `CMiXMixerBase` | The pins of the filter base, Input B and Fader | `CoreMix` | Input B must be the same tile. B follows SampleMode, as A does. |
 
 ### The mixins
@@ -70,7 +72,7 @@ The mixins are in `Common` and carry the prefix `CMiX`. The section Shared mixin
 
 A file follows these rules:
 
-* A file has no `override` on `Core`. `Core` is abstract in the base.
+* A file has no `override` on `Core`, `Level` or `MapColor`. Each is abstract in its base.
 * No `ViewSize` outside `CompositionTexelIndex`.
 * A tile read has no wrapping sampler.
 * A mode pin is an `int` with named cases, until the enum decision.
@@ -80,7 +82,7 @@ A file follows these rules:
 
 ## Counts
 
-* `Filters` holds 66 `CMiX` files, `Sources` 19, `Mixer` 1 and `Common` 20 (the bases and the mixins).
+* `Filters` holds 66 `CMiX` files, `Sources` 19, `Mixer` 1 and `Common` 22 (the bases and the mixins).
 * The 31 files of the waves 1 to 3 each stand for several old nodes. The preset tables list them.
 * Wave 4 added 52 own files. The 16 mixers other than Blend were removed on 2026-12-08: the owner does not need them.
 * The old copies are the 2 `_CMiX` files in `Filters`.
@@ -106,7 +108,7 @@ A file follows these rules:
 
 `Common/CMiXScreenTile.sdsl` is the vertex stage remap for sources. It must be the last entry of the inheritance list.
 
-`CMiXSourceBase` has `CMiXScreenTile` as the last entry of its inheritance list, so a source does not add it. `CMiXScreenTile` changes `streams.TexCoord` to composition UV in the vertex stage, so the body of the source stays the same. A filter does not add `CMiXTileParams`: `CMiXFilterBase` gets it through `CMiXCompositionSpace`. A filter keeps `streams.TexCoord` in tile UV to sample its input, and uses the methods for its position math and its offsets.
+`CMiXSourceBase` has `CMiXScreenTile` as the last entry of its inheritance list, so a source does not add it. `CMiXSourceBase` also inherits `CMiXColorSpaceMath`, so a source does not add that mixin. `CMiXScreenTile` changes `streams.TexCoord` to composition UV in the vertex stage, so the body of the source stays the same. A filter does not add `CMiXTileParams`: `CMiXFilterBase` gets it through `CMiXCompositionSpace`. A filter keeps `streams.TexCoord` in tile UV to sample its input, and uses the methods for its position math and its offsets.
 
 `Common/CMiXColorSpaceMath.sdsl` holds the color space conversions of the uber files:
 
@@ -159,9 +161,9 @@ It also holds three functions for the rows and the borders of the cells:
 
 `Common/CMiXPolarCoords.sdsl` holds `ToPolar(p)` and `FromPolar(polar)`. p is a point in heights, y up, from the center of the polar frame. x of the polar value is the angle in cycles, 0 to 1, counterclockwise from +x. y is the distance in heights. Lens, PolarToCartesian and Motion use it.
 
-`Common/CMiXLevelColor.sdsl` holds `LevelContrast(n, contrast, bias)`: the contrast and the bias of a level from 0 to 1, as the noise sources apply them. BubbleNoise, Fbm, Lava, Noise, Plasma, QuasiCrystal, Voronoi, Voronoise and WhiteNoise use it.
+`Common/CMiXLevelColor.sdsl` holds `LevelContrast(n, contrast, bias)`: the contrast and the bias of a level from 0 to 1, as the noise sources apply them. `CMiXLevelSourceBase` inherits it, so its sources do not add it.
 
-`Common/CMiXToneMapSteps.sdsl` holds the steps that the tone mapping filters share: `ExposureScale(exposure, keyValue, averageLuminance)`, `ScaleByLuminance(c, luma, mappedLuma, saturation)` and `FinishToneMap(src, mapped, maxValue, amount)`. ToneMapping, ToneMappingChannel, ToneMappingDrago and ToneMappingFilmicU2 use it.
+`Common/CMiXToneMapSteps.sdsl` holds the steps that the tone mapping filters share: `ExposureScale(exposure, keyValue, averageLuminance)`, `ScaleByLuminance(c, luma, mappedLuma, saturation)` and `FinishToneMap(src, mapped, maxValue, amount)`. `CMiXToneMapFilterBase` inherits it. ToneMapping, ToneMappingChannel, ToneMappingDrago and ToneMappingFilmicU2 inherit that base.
 
 `Common/CMiXGradientLookup.sdsl` reads a strip, a row of texels 1 pixel high. `LookupGradient(strip, sampler, t, cycles, phase, blur)`
 reads a color ramp: `Repeat` wraps a t above 1. Edge, Threshold, GradientMap and Gradient use it. `LookupCurve(strip, sampler, x)`
