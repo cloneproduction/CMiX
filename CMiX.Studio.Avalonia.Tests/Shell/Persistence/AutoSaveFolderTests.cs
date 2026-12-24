@@ -57,6 +57,21 @@ public class AutoSaveFolderTests : IDisposable
     }
 
     [Fact]
+    public void CopyOf_AProjectPath_GivesTheCopyOfTheProject()
+    {
+        Assert.Equal(temp.PathOf("Show_autosave.cmix"), AutoSaveFolder.CopyOf(temp.Path, @"C:\shows\Show.cmix", 1234));
+    }
+
+    [Theory]
+    [InlineData(null)]
+    [InlineData("")]
+    [InlineData("  ")]
+    public void CopyOf_NoProjectPath_GivesTheCopyOfTheProcess(string? projectPath)
+    {
+        Assert.Equal(temp.PathOf("1234_autosave.cmix"), AutoSaveFolder.CopyOf(temp.Path, projectPath, 1234));
+    }
+
+    [Fact]
     public void QuitFile_AFolder_GivesTheQuitFileInTheFolder()
     {
         Assert.Equal(temp.PathOf("quit.cmix"), AutoSaveFolder.QuitFile(temp.Path));

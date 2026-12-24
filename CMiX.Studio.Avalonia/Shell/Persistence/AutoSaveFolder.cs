@@ -23,6 +23,15 @@ public static class AutoSaveFolder
         return Path.Combine(tempFolder, TempFolderName);
     }
 
+    // The copy has the name of the project file, else the id of the process.
+    public static string CopyOf(string folder, string? projectPath, int processId)
+    {
+        if (string.IsNullOrWhiteSpace(projectPath))
+            return CopyOfProcess(folder, processId);
+
+        return CopyOfProject(folder, projectPath);
+    }
+
     public static string CopyOfProject(string folder, string projectPath) =>
         Path.Combine(folder, Path.GetFileNameWithoutExtension(projectPath) + CopySuffix + ProjectExtension);
 

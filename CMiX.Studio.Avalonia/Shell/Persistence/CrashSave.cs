@@ -11,21 +11,27 @@ using CMiX.Studio.Avalonia.Shell.Settings;
 namespace CMiX.Studio.Avalonia.Shell.Persistence;
 
 // Keeps what it can when an exception ends the process: a line in the crash log, the project and the settings.
-// The files go into the folder that the constructor gets. Nothing here throws.
+// The log and the project go into the autosave folder, also when Auto Save is off. Nothing here throws.
 public sealed class CrashSave
 {
     public const string LogFileName = "cmix-crash.txt";
-    public const string ProjectFileName = "cmix-emergency.cmix";
 
     private readonly Project _project;
     private readonly StudioSettingsFile _settingsFile;
-    private readonly string _folder;
+    private readonly ProjectFile _projectFile;
+    private readonly AutoSaveState _autoSaveState;
+    private readonly string _tempFolder;
+    private readonly int _processId;
 
-    public CrashSave(Project project, StudioSettingsFile settingsFile, string folder)
+    public CrashSave(Project project, StudioSettingsFile settingsFile, ProjectFile projectFile, AutoSaveState autoSaveState,
+                     string tempFolder, int processId)
     {
         _project = project;
         _settingsFile = settingsFile;
-        _folder = folder;
+        _projectFile = projectFile;
+        _autoSaveState = autoSaveState;
+        _tempFolder = tempFolder;
+        _processId = processId;
     }
 
     // Sends every exception that no code catches, on any thread or in any task, to Handle. The app calls this once.
@@ -43,7 +49,7 @@ public sealed class CrashSave
     {
         try
         {
-            File.AppendAllText(Path.Combine(_folder, LogFileName), $"{DateTime.Now}: {exception}\n");
+            File.AppendAllText(Path.Combine(CreateFolder(), LogFileName),$"{DateTime.Now}: {exception}\n");
         }
         catch
         {
@@ -58,12 +64,20 @@ public sealed class CrashSave
         try
         {
             var projectModel = (ProjectModel)_project.ToModel();
-            ProjectSerializer.Save(projectModel, Path.Combine(_folder, ProjectFileName));
+            ProjectSerializer.Save(projectModel, AutoSaveFolder.CopyOf(CreateFolder(), _projectFile.ProjectPath, _processId));
             _settingsFile.SaveCurrent();
         }
         catch
         {
             // The save must never throw during crash handling.
         }
+    }
+
+    // Gives the autosave folder. It creates the folder when it is missing.
+    private string CreateFolder()
+    {
+        var folder = AutoSaveFolder.Resolve(_autoSaveState.Folder, _tempFolder);
+        Directory.CreateDirectory(folder);
+        return folder;
     }
 }

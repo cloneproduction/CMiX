@@ -46,7 +46,10 @@ public static class StudioServiceCollectionExtensions
         services.AddSingleton(ProjectSession.Create);
         services.AddSingleton<UnsavedChanges>();
         services.AddSingleton(provider => new CrashSave(provider.GetRequiredService<CMiX.Core.Compositing.Project>(),
-                                                        provider.GetRequiredService<StudioSettingsFile>(), Path.GetTempPath()));
+                                                        provider.GetRequiredService<StudioSettingsFile>(),
+                                                        provider.GetRequiredService<ProjectFile>(),
+                                                        provider.GetRequiredService<AutoSaveState>(),
+                                                        Path.GetTempPath(), Environment.ProcessId));
         services.AddSingleton<StudioStartup>();
         services.AddSingleton<IUnsavedChangesPrompt, UnsavedChangesPrompt>();
         services.AddSingleton<Log>();
@@ -69,6 +72,12 @@ public static class StudioServiceCollectionExtensions
         services.AddSingleton(provider =>
         {
             var state = new InterfaceState(provider.GetRequiredService<StudioSettingsFile>());
+            state.Load();
+            return state;
+        });
+        services.AddSingleton(provider =>
+        {
+            var state = new AutoSaveState(provider.GetRequiredService<StudioSettingsFile>());
             state.Load();
             return state;
         });

@@ -95,7 +95,7 @@ public sealed class AutoSave
     {
         var hash = ProjectStateHash.Compute(model);
         var folder = AutoSaveFolder.Resolve(chosenFolder, tempFolder);
-        var path = CopyPath(folder, projectPath);
+        var path = AutoSaveFolder.CopyOf(folder, projectPath, processId);
         if (hash == lastWrittenHash && path == lastWrittenPath)
             return;
 
@@ -104,14 +104,6 @@ public sealed class AutoSave
         lastWrittenHash = hash;
         lastWrittenPath = path;
         hasFailed = false;
-    }
-
-    private string CopyPath(string folder, string? projectPath)
-    {
-        if (string.IsNullOrWhiteSpace(projectPath))
-            return AutoSaveFolder.CopyOfProcess(folder, processId);
-
-        return AutoSaveFolder.CopyOfProject(folder, projectPath);
     }
 
     // A second failure in a row adds no entry, so the Log does not fill during a show.
