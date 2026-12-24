@@ -108,7 +108,7 @@ shader CMiXBlurNoise_TextureFX : CMiXFilterBase, CMiXNoiseHash, CMiXColorSpaceMa
         float3 tintB = ToPerceptual(TintB.Compute().rgb);
         float2 texel = 1 / max(CompositionResolution, 1);
 
-        // The relief takes the change of the grey to the paths of the next composition texel on x and on y.
+        // The relief takes the change of the grey to the paths of the next composition texel. It points toward the higher grey, x right and y down.
         PathResult center = Walk(cuv, samples, stepLength, time, size, tintA, tintB);
         PathResult right = Walk(cuv + float2(texel.x, 0), samples, stepLength, time, size, tintA, tintB);
         PathResult below = Walk(cuv + float2(0, texel.y), samples, stepLength, time, size, tintA, tintB);

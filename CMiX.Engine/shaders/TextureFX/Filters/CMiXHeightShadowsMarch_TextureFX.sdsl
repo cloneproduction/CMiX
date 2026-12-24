@@ -1,7 +1,7 @@
 ﻿[Category("Filter.Rendering")]
 [Summary("The first pass of HeightShadows: marches a ray over the height of the input toward the light and writes a data texture")]
 [OutputFormat("R16G16B16A16_Float")]
-shader CMiXHeightShadowsMarch_TextureFX : TextureFX, CMiXCompositionSpace, CMiXValueRead, CMiXNoiseHash
+shader CMiXHeightShadowsMarch_TextureFX : TextureFX, CMiXCompositionSpace, CMiXValueRead, CMiXNoiseHash, CMiXHeightSlope
 {
     // The value that gives the height of a pixel. The read is encoded, so the slope is the slope of the level the user sees.
     [EnumType("CMiX.Shaders.Read, CMiX.Core")]
@@ -48,12 +48,12 @@ shader CMiXHeightShadowsMarch_TextureFX : TextureFX, CMiXCompositionSpace, CMiXV
         return ReadValue(Texture0.SampleLevel(TileSampler, CompositionToTileUV(cuv), 0), Read);
     }
 
-    // The change of the height over one composition texel on each side, x right and y down.
+    // The slope over one composition texel on each side. It points toward the higher values, x right and y down.
     float2 Slope(float2 cuv)
     {
         float2 x = TexelsToUV(float2(1, 0));
         float2 y = TexelsToUV(float2(0, 1));
-        return float2(HeightAt(cuv + x) - HeightAt(cuv - x), HeightAt(cuv + y) - HeightAt(cuv - y));
+        return HeightSlope(HeightAt(cuv - x), HeightAt(cuv + x), HeightAt(cuv - y), HeightAt(cuv + y));
     }
 
     // The output is data: x the light (1 is lit), y the blur amount, z the height, w the depth of the ray under the height.

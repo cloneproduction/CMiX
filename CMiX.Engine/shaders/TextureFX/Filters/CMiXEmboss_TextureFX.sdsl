@@ -2,7 +2,7 @@
 [Summary("Lights the input with the slope of a height: the height map on Input 2, or the input itself when Input 2 is not connected")]
 [Tags("emboss, bump, relief, height, light")]
 [WantsMips("Texture0")]
-shader CMiXEmboss_TextureFX : CMiXFilterBase, CMiXValueRead
+shader CMiXEmboss_TextureFX : CMiXFilterBase, CMiXValueRead, CMiXHeightSlope
 {
     // The strength of the light of the slope. With Colored 1, 0 gives the exact input.
     [Default(0.0f)]
@@ -49,8 +49,8 @@ shader CMiXEmboss_TextureFX : CMiXFilterBase, CMiXValueRead
     // The slope points down the height, y up. r is the distance of the taps in composition texels.
     float2 HeightSlope(Texture2D map, int space, float2 cuv, float r, float mip)
     {
-        return float2(Height(map, space, cuv, float2(-r, 0), mip) - Height(map, space, cuv, float2(r, 0), mip),
-                      Height(map, space, cuv, float2(0, r), mip) - Height(map, space, cuv, float2(0, -r), mip));
+        return HeightSlope(Height(map, space, cuv, float2(-r, 0), mip), Height(map, space, cuv, float2(r, 0), mip),
+                           Height(map, space, cuv, float2(0, -r), mip), Height(map, space, cuv, float2(0, r), mip)) * float2(-1, 1);
     }
 
     // The light is a level added to the encoded color: 0.5 is mid grey. The alpha of the result is the alpha of the input.

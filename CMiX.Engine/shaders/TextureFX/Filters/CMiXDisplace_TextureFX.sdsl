@@ -49,7 +49,7 @@ shader CMiXDisplace_TextureFX : CMiXFilterBase, CMiXValueRead, CMiXTurn
         return ReadValue(ReadMap(uv), MapRead);
     }
 
-    // The slope of the value toward +x and +y, from two neighbour reads. It points toward the higher values.
+    // The slope of the value from two neighbour reads. It points toward the higher values, x right and y down.
     float2 HeightOffset(float2 uv, float2 texel)
     {
         float2 delta = texel * max(Step.Compute(), 1e-3);

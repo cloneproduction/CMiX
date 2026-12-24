@@ -2,7 +2,7 @@
 [Summary("Draws the input as embossed metal: the slope of the brightest channel over the mip levels 0 to Mip lights two colors")]
 [Tags("metal, emboss, bump, relief, chrome, gold")]
 [WantsMips("Texture0")]
-shader CMiXMetallica_TextureFX : CMiXFilterBase, CMiXColorSpaceMath, CMiXTurn
+shader CMiXMetallica_TextureFX : CMiXFilterBase, CMiXColorSpaceMath, CMiXTurn, CMiXHeightSlope
 {
     // 0 gives the exact input, 1 the full metal.
     [Default(0.0f)]
@@ -57,7 +57,7 @@ shader CMiXMetallica_TextureFX : CMiXFilterBase, CMiXColorSpaceMath, CMiXTurn
         return ToPerceptual(float3(m, m, m)).x;
     }
 
-    // The weighted slope of all levels, y up, scaled by Emboss. Level i reads four taps 2 ^ (i - 1) composition texels away.
+    // The weighted slope of all levels, down the height, y up, scaled by Emboss. Level i reads four taps 2 ^ (i - 1) composition texels away.
     float2 Slope(float2 cuv)
     {
         float top = clamp(Mip.Compute(), 0, MaxLevels);
@@ -72,8 +72,8 @@ shader CMiXMetallica_TextureFX : CMiXFilterBase, CMiXColorSpaceMath, CMiXTurn
                 break;
 
             float d = exp2(i - 1);
-            float2 slope = float2(Height(cuv, float2(-d, 0), i) - Height(cuv, float2(d, 0), i),
-                                  Height(cuv, float2(0, d), i) - Height(cuv, float2(0, -d), i));
+            float2 slope = HeightSlope(Height(cuv, float2(-d, 0), i), Height(cuv, float2(d, 0), i),
+                                       Height(cuv, float2(0, -d), i), Height(cuv, float2(0, d), i)) * float2(-1, 1);
             sum += slope * k;
             lengths += length(slope * k);
             weights += k;
