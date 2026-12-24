@@ -16,6 +16,13 @@
             <TextBlock Text="{Binding Converter={StaticResource EnumToDisplayName}}" />
         </DataTemplate>
 
+        <!-- The icon of the value, with the name as its tooltip. -->
+        <DataTemplate x:Key="DataTemplateEnumIcon" DataType="sys:Enum">
+            <ui:AppIcon
+                IconKey="{Binding Converter={StaticResource ValueToIconKey}}"
+                ToolTip.Tip="{Binding Converter={StaticResource EnumToDisplayName}}" />
+        </DataTemplate>
+
         <!-- The icon of the value, then the name. -->
         <DataTemplate x:Key="DataTemplateEnumIconName" DataType="sys:Enum">
             <ui:ContentIconName

@@ -106,6 +106,16 @@ public class EditorStepsValueTests : IDisposable
     }
 
     [AvaloniaFact]
+    public void Show_TheDirections_HaveTheirNamesWithSpacesAsTooltips()
+    {
+        var shown = Show(NewModulator());
+
+        var icons = DirectionOf(shown).GetVisualDescendants().OfType<AppIcon>();
+
+        Assert.Equal(["Forward", "Backward", "Ping Pong", "Random"], icons.Select(ToolTip.GetTip));
+    }
+
+    [AvaloniaFact]
     public void Click_OnTheBipolarToggle_SetsBipolarOnTheModelAndTheGraph()
     {
         var modulator = NewModulator();

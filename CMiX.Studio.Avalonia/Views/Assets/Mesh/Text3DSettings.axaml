@@ -34,14 +34,14 @@
         <ui:StackPanelPositioned>
             <ui:ListBoxCaptioned
                 Caption="Text Alignment"
-                ItemTemplate="{StaticResource DataTemplateValueIcon}"
+                ItemTemplate="{StaticResource DataTemplateEnumIcon}"
                 ItemsSource="{x:Static ViewsAssetsMesh:Text3DAlignments.Horizontal}"
                 ResetCommand="{Binding HorizontalAlignment.ResetCommand}"
                 SelectedItem="{Binding HorizontalAlignment.Value}" />
 
             <ui:ListBoxCaptioned
                 Caption="Paragraph Alignment"
-                ItemTemplate="{StaticResource DataTemplateValueIcon}"
+                ItemTemplate="{StaticResource DataTemplateEnumIcon}"
                 ItemsSource="{x:Static ViewsAssetsMesh:Text3DAlignments.Paragraph}"
                 ResetCommand="{Binding ParagraphAlignment.ResetCommand}"
                 SelectedItem="{Binding ParagraphAlignment.Value}" />

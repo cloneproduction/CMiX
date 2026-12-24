@@ -44,7 +44,8 @@ public class Text3DSettingsViewTests : IDisposable
 
         var row = view.GetVisualDescendants().OfType<ListBoxCaptioned>().Single(c => c.Caption == caption);
 
-        var keys = row.GetVisualDescendants().OfType<AppIcon>().Select(icon => icon.IconKey);
-        Assert.Equal(["AlignLeft", "AlignCenter", "AlignRight", "AlignJustify"], keys);
+        var icons = row.GetVisualDescendants().OfType<AppIcon>().ToArray();
+        Assert.Equal(["AlignLeft", "AlignCenter", "AlignRight", "AlignJustify"], icons.Select(icon => icon.IconKey));
+        Assert.Equal(["Leading", "Center", "Trailing", "Justified"], icons.Select(ToolTip.GetTip));
     }
 }

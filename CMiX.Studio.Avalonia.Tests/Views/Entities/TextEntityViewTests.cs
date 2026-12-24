@@ -40,8 +40,9 @@ public class TextEntityViewTests : IDisposable
 
         var row = view.GetVisualDescendants().OfType<ListBoxCaptioned>().Single(c => c.Caption == "Horizontal Alignment");
 
-        var keys = row.GetVisualDescendants().OfType<AppIcon>().Select(icon => icon.IconKey);
-        Assert.Equal(["AlignLeft", "AlignCenter", "AlignRight"], keys);
+        var icons = row.GetVisualDescendants().OfType<AppIcon>().ToArray();
+        Assert.Equal(["AlignLeft", "AlignCenter", "AlignRight"], icons.Select(icon => icon.IconKey));
+        Assert.Equal(["Left", "Center", "Right"], icons.Select(ToolTip.GetTip));
     }
 
     [AvaloniaFact]

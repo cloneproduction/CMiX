@@ -58,7 +58,7 @@
 
                 <ui:ListBoxCaptioned
                     Caption="Horizontal Alignment"
-                    ItemTemplate="{StaticResource DataTemplateValueIcon}"
+                    ItemTemplate="{StaticResource DataTemplateEnumIcon}"
                     ItemsSource="{Views:EnumValues {x:Type Text:TextHorizontalAlignment}}"
                     ResetCommand="{Binding HorizontalAlignment.ResetCommand}"
                     SelectedItem="{Binding HorizontalAlignment.Value}" />

@@ -27,6 +27,7 @@
                 x:Name="listBoxDirection"
                 DockPanel.Dock="Left"
                 Theme="{StaticResource ListBoxInlineIcons}"
+                ItemTemplate="{StaticResource DataTemplateEnumIcon}"
                 ItemsSource="{Views:EnumValues {x:Type Modulators:StepDirection}}"
                 SelectedItem="{Binding Direction.Value, ElementName=editorStepsValue}" />
 
