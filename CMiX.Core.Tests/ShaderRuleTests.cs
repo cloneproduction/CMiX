@@ -60,6 +60,7 @@ public class ShaderRuleTests
     private static readonly (string File, string Reason)[] AllowedOtherBase =
     [
         ("Filters/CMiXHeightShadowsMarch_TextureFX.sdsl", "The March output is data, with no Transform and no blend."),
+        ("Filters/CMiXPremultiply_TextureFX.sdsl", "It prepares the input of a mip filter: color times alpha, with no Transform and no blend."),
         ("Filters/CMiXFeedback_TextureFX.sdsl", "It draws the trail buffer only. CMiXBlendTexture blends it on the input."),
     ];
 

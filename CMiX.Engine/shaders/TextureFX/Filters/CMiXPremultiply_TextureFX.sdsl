@@ -1,0 +1,10 @@
+﻿[Category("Filter.ColorManipulation")]
+[Summary("Multiplies the color of the input by its alpha, before a filter with Input Premultiplied on")]
+[Tags("premultiply, alpha, mip")]
+shader CMiXPremultiply_TextureFX : TextureFX, CMiXColorSpaceMath
+{
+    stage override float4 Shading()
+    {
+        return PremultiplyAlpha(Texture0.SampleLevel(PointSampler, streams.TexCoord, 0));
+    }
+};
