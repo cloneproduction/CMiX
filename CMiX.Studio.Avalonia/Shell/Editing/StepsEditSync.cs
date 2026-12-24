@@ -1,43 +1,28 @@
 // SPDX-FileCopyrightText: 2017-2026 CloneProduction Shanghai Company Limited and CMiX contributors
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
-using System;
 using System.Collections.Generic;
-using System.ComponentModel;
 using System.Globalization;
 using System.Linq;
-using System.Windows.Input;
 using CMiX.Core.Modulation.Modulators;
 using CMiX.Foundation.BaseControls;
 using CMiX.UI.Controls.Steps;
-using CommunityToolkit.Mvvm.ComponentModel;
 using CoreStepPatternPreset = CMiX.Core.Modulation.Modulators.StepPatternPreset;
 using StepPatternPreset = CMiX.UI.Controls.Steps.StepPatternPreset;
 
 namespace CMiX.Studio.Avalonia.Shell.Editing;
 
 // Keeps the values of the step editor and the Core pattern value the same, in both directions.
-// The edit writes only a pattern that differs from the value. A load writes nothing back.
-public sealed class StepsEditSync : ObservableObject, IDraggable, IDisposable
+// A load writes nothing back.
+public sealed class StepsEditSync : EditSync<StepPattern, StepsEdit>
 {
-    private readonly GenericValue<StepPattern> value;
     private bool loading;
 
     public StepsEditSync(GenericValue<StepPattern> value)
+        : base(value, new StepsEdit())
     {
-        this.value = value;
-        Editor = new StepsEdit();
-        LoadEditor();
-        Editor.Changed += OnEditorChanged;
-        value.PropertyChanged += OnValueChanged;
+        Start();
     }
-
-    public StepsEdit Editor { get; }
-
-    public ICommand ResetCommand => value.ResetCommand;
-
-    // A drag of a bar or a paint of many bars is one undo step and one send: the whole pattern is one value.
-    public IValueDrag BeginDrag() => value.BeginDrag();
 
     // The caption of the field of the active bar: the number of the bar, from 1.
     public string ActiveCaption => (Editor.ActiveIndex + 1).ToString(CultureInfo.InvariantCulture);
@@ -54,41 +39,15 @@ public sealed class StepsEditSync : ObservableObject, IDraggable, IDisposable
     public static IReadOnlyList<StepPatternPreset> PresetsOf(IReadOnlyList<CoreStepPatternPreset> presets) =>
         presets.Select(preset => new StepPatternPreset(preset.Name, preset.Pattern.Values)).ToList();
 
-    private void OnEditorChanged(object? sender, EventArgs e)
-    {
-        OnPropertyChanged(nameof(ActiveCaption));
-        OnPropertyChanged(nameof(ActiveValue));
-        if (loading)
-            return;
-
-        WriteValue();
-    }
-
-    private void WriteValue()
-    {
-        var pattern = PatternOf(Editor.Values);
-        if (pattern.Equals(value.Value))
-            return;
-
-        value.Value = pattern;
-    }
-
-    private void OnValueChanged(object? sender, PropertyChangedEventArgs e)
-    {
-        if (e.PropertyName == nameof(GenericValue<StepPattern>.Value))
-            LoadEditor();
-    }
+    protected override StepPattern ValueOf(StepsEdit editor) => PatternOf(editor.Values);
 
     // The edit clamps and pads the values, so a load must not write its own result back as a new value.
-    private void LoadEditor()
+    protected override void Load(StepsEdit editor, StepPattern value)
     {
-        if (value.Value is null)
-            return;
-
         loading = true;
         try
         {
-            Editor.Load(value.Value.Values);
+            editor.Load(value.Values);
         }
         finally
         {
@@ -96,9 +55,11 @@ public sealed class StepsEditSync : ObservableObject, IDraggable, IDisposable
         }
     }
 
-    public void Dispose()
+    protected override bool CanWrite() => !loading;
+
+    protected override void ShowActive()
     {
-        Editor.Changed -= OnEditorChanged;
-        value.PropertyChanged -= OnValueChanged;
+        OnPropertyChanged(nameof(ActiveCaption));
+        OnPropertyChanged(nameof(ActiveValue));
     }
 }

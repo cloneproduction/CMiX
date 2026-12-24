@@ -1,15 +1,10 @@
 // SPDX-FileCopyrightText: 2017-2026 CloneProduction Shanghai Company Limited and CMiX contributors
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
-using System;
 using System.Collections.Generic;
-using System.ComponentModel;
 using System.Linq;
-using System.Windows.Input;
-using CMiX.Core;
 using CMiX.Foundation.BaseControls;
 using CMiX.UI.Controls.Curves;
-using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using CoreCurve = CMiX.Core.Curves.Curve;
 using CoreCurvePoint = CMiX.Core.Curves.CurvePoint;
@@ -19,26 +14,14 @@ using CoreCurvePreset = CMiX.Core.Curves.CurvePreset;
 namespace CMiX.Studio.Avalonia.Shell.Editing;
 
 // Keeps the points of the editor and the Core curve value the same, in both directions.
-// The edit writes only a curve that differs from the value, so a change of the selection writes nothing.
-public sealed partial class CurveEditSync : ObservableObject, IDraggable, IDisposable
+// A load in a looping editor writes the curve with linked ends back to the value.
+public sealed partial class CurveEditSync : EditSync<CoreCurve, CurveEdit>
 {
-    private readonly GenericValue<CoreCurve> value;
-
     public CurveEditSync(GenericValue<CoreCurve> value)
+        : base(value, CurveEdit.Identity())
     {
-        this.value = value;
-        Editor = CurveEdit.Identity();
-        LoadEditor();
-        Editor.Changed += OnEditorChanged;
-        value.PropertyChanged += OnValueChanged;
+        Start();
     }
-
-    public CurveEdit Editor { get; }
-
-    public ICommand ResetCommand => value.ResetCommand;
-
-    // A drag of a point is one undo step and one send, as a drag of a number.
-    public IValueDrag BeginDrag() => value.BeginDrag();
 
     public bool HasActivePoint => Editor.ActiveIndex >= 0;
 
@@ -79,49 +62,15 @@ public sealed partial class CurveEditSync : ObservableObject, IDraggable, IDispo
         return Editor.Points[index];
     }
 
-    private void OnEditorChanged(object? sender, EventArgs e)
-    {
-        ShowActivePoint();
-        WriteValue();
-    }
+    protected override CoreCurve ValueOf(CurveEdit editor) => CurveOf(editor.Points);
 
-    private void ShowActivePoint()
+    protected override void Load(CurveEdit editor, CoreCurve value) => editor.Load(PointsOf(value));
+
+    protected override void ShowActive()
     {
         OnPropertyChanged(nameof(HasActivePoint));
         OnPropertyChanged(nameof(ActiveX));
         OnPropertyChanged(nameof(ActiveY));
         RemoveSelectionCommand.NotifyCanExecuteChanged();
-    }
-
-    private void WriteValue()
-    {
-        var curve = CurveOf(Editor.Points);
-        if (curve.Equals(value.Value))
-            return;
-
-        value.Value = curve;
-    }
-
-    private void OnValueChanged(object? sender, PropertyChangedEventArgs e)
-    {
-        if (e.PropertyName == nameof(GenericValue<CoreCurve>.Value))
-            LoadEditor();
-    }
-
-    // A value that the editor already shows keeps the selection: Load clears it.
-    private void LoadEditor()
-    {
-        if (value.Value is null)
-            return;
-        if (value.Value.Equals(CurveOf(Editor.Points)))
-            return;
-
-        Editor.Load(PointsOf(value.Value));
-    }
-
-    public void Dispose()
-    {
-        Editor.Changed -= OnEditorChanged;
-        value.PropertyChanged -= OnValueChanged;
     }
 }

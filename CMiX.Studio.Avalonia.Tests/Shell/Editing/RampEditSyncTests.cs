@@ -110,4 +110,51 @@ public class RampEditSyncTests
         Assert.Equal(Ramp.Default().Stops, value.Value.Stops);
         Assert.Equal([0f, 1f], EditorPositions(ramp));
     }
+
+    [AvaloniaFact]
+    public void Value_SetToAnEqualRampAfterAnEdit_KeepsTheActiveStopAndWritesNothing()
+    {
+        var provider = TestServiceProviderFactory.Create();
+        var value = CreateActiveRamp(provider);
+        using var ramp = new RampEditSync(value);
+        ramp.Editor.Select(0);
+        ramp.Editor.SetColor("#FFFF0000");
+        var edited = value.Value;
+
+        value.Value = new Ramp(edited.Stops.ToList());
+
+        Assert.Equal("#FFFF0000", edited.Stops[0].Color);
+        Assert.Equal(0, ramp.Editor.ActiveIndex);
+        Assert.Same(edited, value.Value);
+        Assert.Equal(1, provider.GetRequiredService<UndoManager>().StepCount);
+    }
+
+    [AvaloniaFact]
+    public void Dispose_ThenTwoChangesOfTheValue_LoadsNothing()
+    {
+        var value = CreateActiveRamp(TestServiceProviderFactory.Create());
+        var ramp = new RampEditSync(value);
+
+        ramp.Dispose();
+
+        value.Value = new Ramp([new RampStop(0f, "#FFFF0000"), new RampStop(0.75f, "#FF00FF00"), new RampStop(1f, "#FF0000FF")]);
+        Assert.Equal([0f, 1f], EditorPositions(ramp));
+        value.Value = new Ramp([new RampStop(0.25f, "#FFFF0000"), new RampStop(1f, "#FF0000FF")]);
+        Assert.Equal([0f, 1f], EditorPositions(ramp));
+    }
+
+    [AvaloniaFact]
+    public void Dispose_ThenTwoEdits_WritesNothing()
+    {
+        var value = CreateActiveRamp(TestServiceProviderFactory.Create());
+        var ramp = new RampEditSync(value);
+        var before = value.Value;
+
+        ramp.Dispose();
+
+        ramp.Editor.Add(0.5f);
+        Assert.Same(before, value.Value);
+        ramp.Editor.Add(0.75f);
+        Assert.Same(before, value.Value);
+    }
 }
