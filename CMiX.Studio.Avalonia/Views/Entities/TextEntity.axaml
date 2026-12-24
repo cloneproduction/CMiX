@@ -65,7 +65,7 @@
 
                 <ui:ComboBoxCaptioned
                     Caption="Anchor"
-                    ComboBoxTheme="{StaticResource ComboBoxIconName}"
+                    ItemTemplate="{StaticResource DataTemplateEnumIconName}"
                     ItemsSource="{Views:EnumValues {x:Type Text:TextAnchor}}"
                     ResetCommand="{Binding Anchor.ResetCommand}"
                     SelectedItem="{Binding Anchor.Value}" />

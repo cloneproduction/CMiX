@@ -58,9 +58,15 @@ public class TextEntityViewTests : IDisposable
         var anchor = view.GetVisualDescendants().OfType<ComboBoxCaptioned>().Single(c => c.Caption == "Anchor");
 
         var box = anchor.GetVisualDescendants().OfType<ComboBox>().Single();
-        Assert.Same(Application.Current!.FindResource("ComboBoxIconName"), anchor.ComboBoxTheme);
-        Assert.Same(Application.Current!.FindResource("DataTemplateValueIconName"), box.ItemTemplate);
-        Assert.Single(box.GetVisualDescendants().OfType<ContentIconName>());
+        var entry = Assert.Single(box.GetVisualDescendants().OfType<ContentIconName>());
+        Assert.Equal("AnchorCenter", entry.IconKey);
+        Assert.Equal("Center", entry.Text);
+
+        box.SelectedItem = TextAnchor.TopLeft;
+        Dispatcher.UIThread.RunJobs();
+        entry = Assert.Single(box.GetVisualDescendants().OfType<ContentIconName>());
+        Assert.Equal("AnchorTopLeft", entry.IconKey);
+        Assert.Equal("Top Left", entry.Text);
     }
 
     [AvaloniaFact]

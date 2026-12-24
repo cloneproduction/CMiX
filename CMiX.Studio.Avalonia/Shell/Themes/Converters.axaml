@@ -5,11 +5,13 @@
     xmlns:Kinds="clr-namespace:CMiX.Studio.Avalonia.Tree.Kinds"
     xmlns:tempo="clr-namespace:CMiX.Studio.Avalonia.Tempo"
     xmlns:Areas="clr-namespace:CMiX.Studio.Avalonia.Views.Shell.Areas"
+    xmlns:Views="clr-namespace:CMiX.Studio.Avalonia.Views"
     xmlns:ViewsNetworking="clr-namespace:CMiX.Studio.Avalonia.Views.Shell.Networking"
     xmlns:ViewsPreview="clr-namespace:CMiX.Studio.Avalonia.Views.Preview"
     xmlns:Modulation="clr-namespace:CMiX.Studio.Avalonia.Views.Modulation"
     xmlns:ViewsFilters="clr-namespace:CMiX.Studio.Avalonia.Views.Texturing.Filters">
 
+    <Views:EnumToDisplayNameConverter x:Key="EnumToDisplayName" />
     <Modulation:TimedPlayheadConverter x:Key="TimedPlayhead" />
     <Modulation:CurveTimeGridConverter x:Key="CurveTimeGrid" />
     <Modulation:CurvePlayModeToBoolConverter x:Key="CurvePlayModeToBool" />

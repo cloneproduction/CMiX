@@ -1,0 +1,35 @@
+<Styles
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:sys="using:System"
+    xmlns:ui="https://github.com/cloneproduction/CMiX.UI">
+
+    <!-- The lists of enum values show each name with spaces. A template takes only an enum: another item keeps the template that it had. -->
+    <Styles.Resources>
+        <!-- The name in a combo box, with the padding of a text part. -->
+        <DataTemplate x:Key="DataTemplateEnumName" DataType="sys:Enum">
+            <TextBlock Padding="{DynamicResource PaddingText}" Text="{Binding Converter={StaticResource EnumToDisplayName}}" />
+        </DataTemplate>
+
+        <!-- The name in a row of joined buttons. -->
+        <DataTemplate x:Key="DataTemplateEnumNameInline" DataType="sys:Enum">
+            <TextBlock Text="{Binding Converter={StaticResource EnumToDisplayName}}" />
+        </DataTemplate>
+
+        <!-- The icon of the value, then the name. -->
+        <DataTemplate x:Key="DataTemplateEnumIconName" DataType="sys:Enum">
+            <ui:ContentIconName
+                HorizontalAlignment="Center"
+                IconKey="{Binding Converter={StaticResource ValueToIconKey}}"
+                Text="{Binding Converter={StaticResource EnumToDisplayName}}" />
+        </DataTemplate>
+    </Styles.Resources>
+
+    <Style Selector="ui|ComboBoxCaptioned">
+        <Setter Property="ItemTemplate" Value="{StaticResource DataTemplateEnumName}" />
+    </Style>
+    <Style Selector="ui|ListBoxCaptioned">
+        <Setter Property="ItemTemplate" Value="{StaticResource DataTemplateEnumNameInline}" />
+    </Style>
+
+</Styles>

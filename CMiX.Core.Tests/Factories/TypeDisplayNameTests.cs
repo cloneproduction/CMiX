@@ -25,4 +25,18 @@ public class TypeDisplayNameTests
     {
         Assert.Equal("Plain Pattern", TypeDisplayName.Of(typeof(PlainPattern)));
     }
+
+    [Theory]
+    [InlineData("BubbleNoise", "Bubble Noise")]
+    [InlineData("ColorBurn", "Color Burn")]
+    [InlineData("SoftLight", "Soft Light")]
+    [InlineData("AdditiveSubtractive", "Additive Subtractive")]
+    [InlineData("PNormA", "P Norm A")]
+    [InlineData("RGB", "RGB")]
+    [InlineData("LinearRGB", "Linear RGB")]
+    [InlineData("Texcoord0", "Texcoord 0")]
+    public void PascalCaseToDisplay_AName_PutsASpaceBetweenItsWords(string name, string expected)
+    {
+        Assert.Equal(expected, TypeDisplayName.PascalCaseToDisplay(name));
+    }
 }

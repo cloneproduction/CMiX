@@ -52,7 +52,7 @@ public class MeshViewTests : IDisposable
         var popup = combo.GetVisualDescendants().OfType<Popup>().Single(part => part.Name == "PART_Popup");
         var entries = popup.Child!.GetVisualDescendants().OfType<ContentIconName>().ToList();
         Assert.Equal(Enum.GetValues<MeshType>().Select(value => Icons.KeyOfValue(value)), entries.Select(entry => entry.IconKey));
-        Assert.Equal(Enum.GetValues<MeshType>().Select(value => value.ToString()), entries.Select(entry => entry.Text));
+        Assert.Equal(["Plane", "Box", "Sphere", "Torus", "Cone", "Cylinder", "From File", "Text"], entries.Select(entry => entry.Text));
         combo.IsDropDownOpen = false;
     }
 
