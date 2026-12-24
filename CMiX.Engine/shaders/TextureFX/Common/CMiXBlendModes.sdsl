@@ -322,7 +322,11 @@ shader CMiXBlendModes : ShaderUtils, CMiXColorSpaceMath
     {
         float3 hsv0 = RGBtoHSL(c0.rgb);
         float3 hsv1 = RGBtoHSL(c1.rgb);
-        float3 col = HSLtoRGB(float3(hsv1.x, hsv0.y, hsv0.z));
+        // A grey has no hue.
+        float saturation = hsv0.y;
+        if (hsv1.y <= 1e-4)
+            saturation = 0;
+        float3 col = HSLtoRGB(float3(hsv1.x, saturation, hsv0.z));
         return float4(col, c1.a);
     }
 
@@ -330,7 +334,11 @@ shader CMiXBlendModes : ShaderUtils, CMiXColorSpaceMath
     {
         float3 hsv0 = RGBtoHSV(c0.rgb);
         float3 hsv1 = RGBtoHSV(c1.rgb);
-        float3 col = HSVtoRGB(float3(hsv0.x, hsv1.y, hsv0.z));
+        // A grey has no hue.
+        float saturation = hsv1.y;
+        if (hsv0.y <= 1e-4)
+            saturation = 0;
+        float3 col = HSVtoRGB(float3(hsv0.x, saturation, hsv0.z));
         return float4(col, c1.a);
     }
 
