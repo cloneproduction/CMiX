@@ -18,6 +18,15 @@ public class BlendModeOrderTests
         BlendMode.Hue, BlendMode.Saturation, BlendMode.Color, BlendMode.Lightness,
     ];
 
+    private static readonly BlendMode[] OtherModes =
+    [
+        BlendMode.Average, BlendMode.Interpolation, BlendMode.GeometricMean, BlendMode.GrainExtract, BlendMode.GrainMerge,
+        BlendMode.EasyDodge, BlendMode.EasyBurn, BlendMode.PNormA, BlendMode.SuperLight,
+        BlendMode.Reflect, BlendMode.Glow, BlendMode.Freeze, BlendMode.Heat,
+        BlendMode.Negation, BlendMode.AdditiveSubstractive, BlendMode.Phoenix, BlendMode.ModuloShift,
+        BlendMode.Value, BlendMode.Red, BlendMode.Green, BlendMode.Blue, BlendMode.Cyan, BlendMode.Magenta, BlendMode.Yellow, BlendMode.Black,
+    ];
+
     [Fact]
     public void All_EveryBlendMode_IsInTheOrderOnce()
     {
@@ -29,5 +38,11 @@ public class BlendModeOrderTests
     {
         Assert.Equal(26, PhotoshopModes.Length);
         Assert.Equal(PhotoshopModes, BlendModeOrder.All.Take(PhotoshopModes.Length));
+    }
+
+    [Fact]
+    public void All_TheOtherModes_ComeAfterThoseOfPhotoshop()
+    {
+        Assert.Equal(OtherModes, BlendModeOrder.All.Skip(PhotoshopModes.Length));
     }
 }

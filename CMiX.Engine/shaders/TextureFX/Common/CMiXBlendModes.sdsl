@@ -43,6 +43,7 @@ shader CMiXBlendModes : ShaderUtils, CMiXColorSpaceMath
         // Linear, light math: 0 Normal, 1 Average, 2 GeometricMean, 3 Darken, 4 Multiply, 5 ColorBurn, 6 LinearBurn, 7 DarkerColor, 8 Lighten, 9 Screen, 10 Add, 11 LighterColor, 15 ColorDodge, 23 Difference, 25 Subtract, 26 Divide.
         // Encoded, a pivot at mid grey or a component: 12 Glow, 13 Overlay, 14 Softlight, 16 Reflect, 17 HardMix, 18 Freeze, 19 Pinlight, 20 Hardlight, 21 VividLight, 22 LinearLight, 24 Exclusion, 27 Negation, 28 AdditiveSubstractive, 29 Heat, 30 Phoenix, 31 GrainExtract, 32 GrainMerge, 33 Hue, 34 Saturation, 35 Color, 36 Lightness, 37 Value, 38 Red, 39 Green, 40 Blue.
         // Encoded, an ink of CMYK: 41 Cyan, 42 Magenta, 43 Yellow, 44 Black.
+        // Encoded, a curve on values from 0 to 1: 45 EasyDodge, 46 EasyBurn, 47 PNormA, 48 SuperLight, 49 Interpolation, 50 ModuloShift.
         bool encoded = type >= 12 && type != 15 && type != 23 && type != 25 && type != 26;
         if (encoded)
         {
@@ -110,6 +111,14 @@ shader CMiXBlendModes : ShaderUtils, CMiXColorSpaceMath
             case 42 : col = BlendMagenta(c0, c1); break;
             case 43 : col = BlendYellow(c0, c1); break;
             case 44 : col = BlendBlack(c0, c1); break;
+
+            //CURVE
+            case 45 : col = BlendEasyDodge(c0, c1); break;
+            case 46 : col = BlendEasyBurn(c0, c1); break;
+            case 47 : col = BlendPNormA(c0, c1); break;
+            case 48 : col = BlendSuperLight(c0, c1); break;
+            case 49 : col = BlendInterpolation(c0, c1); break;
+            case 50 : col = BlendModuloShift(c0, c1); break;
         }
 
         // Only the color of the blend result is used: col.a is the blend mode applied to the alpha values.
@@ -390,5 +399,48 @@ shader CMiXBlendModes : ShaderUtils, CMiXColorSpaceMath
         float4 cmyk1 = RgbToCmyk(c1.rgb);
         float3 col = CmykToRgb(float4(cmyk0.x, cmyk0.y, cmyk0.z, cmyk1.w));
         return float4(col, c1.a);
+    }
+
+    // The curve modes limit both layers to 0 to 1 first. LevelTolerance finds the encoded white, which is a little below 1.
+    float4 BlendEasyDodge(float4 c0, float4 c1)
+    {
+        float4 bottom = saturate(c0);
+        float4 top = saturate(c1);
+        return (top >= 1.0 - LevelTolerance) ? float4(1.0, 1.0, 1.0, 1.0) : pow(bottom, (1.0 - top) * 1.04);
+    }
+
+    float4 BlendEasyBurn(float4 c0, float4 c1)
+    {
+        float4 bottom = saturate(c0);
+        float4 top = saturate(c1);
+        // A white top gives white, and keeps a black bottom black.
+        return (top >= 1.0 - LevelTolerance) ? ceil(bottom) : 1.0 - pow(1.0 - top, bottom * 1.04);
+    }
+
+    float4 BlendPNormA(float4 c0, float4 c1)
+    {
+        float power = 7.0 / 3.0;
+        return saturate(pow(pow(saturate(c0), power) + pow(saturate(c1), power), 1.0 / power));
+    }
+
+    float4 BlendSuperLight(float4 c0, float4 c1)
+    {
+        float power = 2.875;
+        float4 bottom = saturate(c0);
+        float4 top = saturate(c1);
+        float4 dark = 1.0 - pow(pow(1.0 - bottom, power) + pow(saturate(1.0 - 2.0 * top), power), 1.0 / power);
+        float4 light = pow(pow(bottom, power) + pow(saturate(2.0 * top - 1.0), power), 1.0 / power);
+        return (top < 0.5) ? dark : light;
+    }
+
+    float4 BlendInterpolation(float4 c0, float4 c1)
+    {
+        return 0.5 - 0.25 * cos(Pi * saturate(c1)) - 0.25 * cos(Pi * saturate(c0));
+    }
+
+    float4 BlendModuloShift(float4 c0, float4 c1)
+    {
+        // The tolerance wraps a sum of 1 or 2 to 0.
+        return max(frac(saturate(c0) + saturate(c1) + LevelTolerance) - LevelTolerance, 0.0);
     }
 };

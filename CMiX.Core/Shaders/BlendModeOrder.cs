@@ -16,9 +16,10 @@ public static class BlendModeOrder
         BlendMode.Overlay, BlendMode.Softlight, BlendMode.Hardlight, BlendMode.VividLight, BlendMode.LinearLight, BlendMode.Pinlight, BlendMode.HardMix,
         BlendMode.Difference, BlendMode.Exclusion, BlendMode.Subtract, BlendMode.Divide,
         BlendMode.Hue, BlendMode.Saturation, BlendMode.Color, BlendMode.Lightness,
-        BlendMode.Average, BlendMode.GeometricMean, BlendMode.GrainExtract, BlendMode.GrainMerge,
+        BlendMode.Average, BlendMode.Interpolation, BlendMode.GeometricMean, BlendMode.GrainExtract, BlendMode.GrainMerge,
+        BlendMode.EasyDodge, BlendMode.EasyBurn, BlendMode.PNormA, BlendMode.SuperLight,
         BlendMode.Reflect, BlendMode.Glow, BlendMode.Freeze, BlendMode.Heat,
-        BlendMode.Negation, BlendMode.AdditiveSubstractive, BlendMode.Phoenix,
+        BlendMode.Negation, BlendMode.AdditiveSubstractive, BlendMode.Phoenix, BlendMode.ModuloShift,
         BlendMode.Value, BlendMode.Red, BlendMode.Green, BlendMode.Blue, BlendMode.Cyan, BlendMode.Magenta, BlendMode.Yellow, BlendMode.Black,
     ];
 }

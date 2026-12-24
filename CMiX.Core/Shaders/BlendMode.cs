@@ -50,5 +50,11 @@ public enum BlendMode
     Cyan,
     Magenta,
     Yellow,
-    Black
+    Black,
+    EasyDodge,
+    EasyBurn,
+    PNormA,
+    SuperLight,
+    Interpolation,
+    ModuloShift
 }
