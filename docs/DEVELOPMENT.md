@@ -444,6 +444,7 @@ are in `.claude/CLAUDE.md`, section Folders and names of the Studio.
 - `Views`: the controls and the code that reads the visual tree.
   `EnumValuesExtension` lists the values of an enum for a list (`{Views:EnumValues {x:Type P:T}}`).
   A list with its own order is a static class next to its view, as `Text3DAlignments`.
+  One exception: `BlendModeOrder` is next to its enum in `CMiX.Core/Shaders`, because several views use it.
   A behavior is next to the views it serves, for example `ModulatorHoverBehavior` in `Views/Modulation`.
 - `Tempo`: the master beat of the Studio: the clock sources, the tempo strip and the beat animation
   (`BeatAnimations`, `AnimatedDouble` and the beat converter).

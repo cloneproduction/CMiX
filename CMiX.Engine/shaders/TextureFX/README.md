@@ -24,7 +24,7 @@ The uber shaders have three layers: the enum package, the bases and the mixins.
 | `SampleMode` | How a tile read samples: NearestNeighbor, Linear, CubicBSpline and CubicCatmullRom. |
 | `Orientation` | Horizontal or Vertical. |
 | `TextureSpace` | Where a second input is read: Tile (as Input) or Composition (a whole picture). The selected source gives the space: Tile for a shader source with Use Composition Resolution on, else Composition. |
-| `BlendMode` | The 45 blend modes of `CMiX.Shaders.BlendMode`, in the order of the switch of `CMiXBlendModes`. The ink modes Cyan, Magenta, Yellow and Black are new: VL.Addons had no ink modes. |
+| `BlendMode` | The 51 blend modes of `CMiX.Shaders.BlendMode`, in the order of the switch of `CMiXBlendModes`. The ink modes Cyan, Magenta, Yellow and Black are new: VL.Addons had no ink modes. |
 | `ColorSpace` | The five spaces: RGB, HSV, HSL, CMYK and Oklab. |
 | `NoiseKind` | The noise of Noise and Fbm: Value, Gradient and White. Fbm renders Value for White. |
 | `DisplaceMode` | The five modes of Displace: Vector, Height, Normal, Direction and Radial. |
@@ -123,6 +123,16 @@ A file follows these rules:
 * `FromRgb(rgb, space)` and `ToRgb(c, space)`: a switch on the enum `CMiX.Shaders.ColorSpace`. The fourth component is the black of CMYK, and 0 for the other spaces. The caller gives the encoded color for RGB, HSV, HSL and CMYK, and the linear color for Oklab.
 
 `Common/CMiXBlendModes.sdsl` holds the blend modes and `Blend`. `CMiXFilterBase` and the layer composite `ShaderFX/UVLayerComposite_ShaderFX.sdsl` inherit it, so a layer and a filter use the same blend modes. Hue, Saturation, Color, Lightness and Value use `RgbToHsl` or `RgbToHsv` of `CMiXColorSpaceMath`.
+
+The curve modes are the last six. Each one works as the mode of the same name in Krita. They run on encoded values and limit both layers to 0 to 1 first:
+
+* `EasyDodge` and `EasyBurn` are a softer dodge and a softer burn, made with a power.
+* `PNormA` adds the two layers with a power of 7/3. The result stops at 1.
+* `SuperLight` burns below mid grey of the top layer and dodges above it, with a power of 2.875. The result can go above 1.
+* `Interpolation` is an average on a cosine curve.
+* `ModuloShift` adds the two layers. A sum of 1 or more starts again at 0, so white over white gives black.
+
+The integer of a mode is its case in the switch. A new mode goes at the end of the enum. `BlendModeOrder` in `CMiX.Core/Shaders` gives the order of the list in the UI.
 
 `Common/CMiXLatticeCells.sdsl` holds `Cell(ctex, compositionResolution, size, stagger, rowHeight, gridRotation)`. It gives a `LatticeHit`:
 
