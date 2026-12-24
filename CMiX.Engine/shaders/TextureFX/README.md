@@ -51,8 +51,8 @@ The uber shaders have three layers: the enum package, the bases and the mixins.
 
 The bases are in `Common`. A file inherits one base and writes the method that the base leaves abstract.
 
-* `CMiXCompositionSpace` holds the space steps: `UVToPosition`, `PositionToUV`, `HeightsToUV` and `TransformUV`. The filter base and the source base inherit it.
-* `CMiXTurn` holds the turns: `Turn(v, cycles)` and `AngleToDirection(cycles)`, counterclockwise with y up.
+* `CMiXCompositionSpace` holds the space steps: `UVToPosition`, `UVToCentered`, `PositionToUV`, `HeightsToUV` and `TransformUV`. The filter base and the source base inherit it.
+* `CMiXTurn` holds the turns and the angles: `Turn(v, cycles)`, `AngleToDirection(cycles)` and `DirectionToAngle(v)`, in cycles, counterclockwise with y up. `CMiXCompositionSpace` inherits it, so every filter and every source has it.
 * `IsConnected(t)` of `CMiXTileParams` and `SampleInSpace(t, space, cuv, mip)` of the filter base read an optional second texture.
 * `Tap(cuv, offset, mip)` of the filter base reads the input at an offset in composition texels.
 * Every tile read uses `TileSampler` of `CMiXTileParams`, the Tile Sampler pin of the node. Unconnected it is Linear Clamp. A Wrap or
@@ -75,6 +75,7 @@ A file follows these rules:
 * A file has no `override` on `Core`, `Level` or `MapColor`. Each is abstract in its base.
 * No `ViewSize` outside `CompositionTexelIndex`.
 * A tile read has no wrapping sampler.
+* A turn or a direction uses `Turn` or `AngleToDirection`, not `cos` and `sin` by hand. An angle of a vector uses `DirectionToAngle`, not `atan2`.
 * A mode pin is an `int` with named cases, until the enum decision.
 * A level encodes at the start and decodes at the end. Light stays linear.
 * At the default pins, a filter gives the exact input. The exception: Color Grading, Color Matrix and Sharpen always clamp a value below 0 to 0. A value above 1 stays.
@@ -153,9 +154,15 @@ It also holds three functions for the rows and the borders of the cells:
 * `SmoothNoise(p, seed, kind)`: a switch on the enum `CMiX.Shaders.NoiseKind`. Value is `ValueNoise3`, Gradient is `GradientNoise3`. White has no case: Noise handles it before the call, and the default gives `ValueNoise3`.
 * `Fbm(p, seed, kind, octaves, lacunarity, gain, ridged)`: the sum of up to 8 octaves of `SmoothNoise`, divided by the sum of the amplitudes, so it stays in 0 to 1.
 
-`Common/CMiXCompositionSpace.sdsl` holds the steps between composition UV and a point in heights: y up, 0 at the composition center, a unit is one composition height. `UVToPosition(cuv)` and `PositionToUV(p)` step a point, `HeightsToUV(v)` steps a vector, and `TransformUV(cuv, m)` applies the Transform matrix. `Aspect()` gives the composition aspect. The filter base and the source base inherit it.
+`Common/CMiXCompositionSpace.sdsl` holds the steps between composition UV and a point in heights: y up, 0 at the composition center, a unit is one composition height. `UVToPosition(cuv)` and `PositionToUV(p)` step a point, `HeightsToUV(v)` steps a vector, and `TransformUV(cuv, m)` applies the Transform matrix. `UVToCentered(cuv)` gives the position from the composition center in heights, y down. `UVToPosition` is the same with y up. A source uses `UVToCentered` for its cell position. `Aspect()` gives the composition aspect. The filter base and the source base inherit it.
 
-`Common/CMiXTurn.sdsl` holds `Turn(v, cycles)` and `AngleToDirection(cycles)`: a turn in cycles, counterclockwise with y up.
+`Common/CMiXTurn.sdsl` holds the turns and the angles, in cycles, counterclockwise with y up:
+
+* `Turn(v, cycles)`: v after a turn.
+* `AngleToDirection(cycles)`: the unit vector at an angle.
+* `DirectionToAngle(v)`: the angle of v, from -0.5 to 0.5. The center gives 0. A shader that needs an angle uses it in place of `atan2`. The exception: `CMiXShapeDistance` keeps its own `atan2`, in radians.
+
+`CMiXCompositionSpace` inherits `CMiXTurn`, so a filter and a source do not add it. A mixin with no `CMiXCompositionSpace` in its chain lists `CMiXTurn` itself: `CMiXLatticeCells`, `CMiXNoiseHash` and `CMiXShapeDistance`.
 
 `Common/CMiXHeightSlope.sdsl` holds `HeightSlope(left, right, top, bottom)`: the change of a height between the taps. The result points toward the higher values, x right and y down. Emboss, Metallica and Height Shadows use it. Emboss and Metallica turn x, so their slope points down the height with y up.
 
