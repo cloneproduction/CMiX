@@ -95,10 +95,7 @@
             <Setter Property="Height" Value="NaN" />
             <Setter Property="Template">
                 <ControlTemplate>
-                    <Separator
-                        Height="{DynamicResource SeparatorSize}"
-                        Margin="{DynamicResource PaddingRule}"
-                        Background="{DynamicResource SeparatorBrush}" />
+                    <Separator />
                 </ControlTemplate>
             </Setter>
         </Style>

@@ -1,8 +1,12 @@
 // SPDX-FileCopyrightText: 2017-2026 CloneProduction Shanghai Company Limited and CMiX contributors
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
+using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Controls.Presenters;
+using Avalonia.Controls.Primitives;
 using Avalonia.Headless.XUnit;
+using Avalonia.Input;
 using Avalonia.VisualTree;
 using CMiX.Core.Factories;
 using CMiX.Shaders;
@@ -74,6 +78,53 @@ public class BlendModeListTests : IDisposable
         var (filter, editor) = ShowSpreading();
 
         Assert.Equal(BlendModeOrder.All, InnerBoxOf(ComboBoxOf(editor, filter.TapBlend.Label)).Items.Cast<BlendMode>());
+    }
+
+    [AvaloniaFact]
+    public void Show_TheThreeListsOfBlendModes_HaveTheGroupStarts()
+    {
+        var (_, layerComboBox) = ShowLayer();
+        var (filter, editor) = ShowSpreading();
+
+        Assert.Equal(BlendModeOrder.GroupStarts, layerComboBox.GroupStarts);
+        Assert.Equal(BlendModeOrder.GroupStarts, ComboBoxOf(editor, "Blend Mode").GroupStarts);
+        Assert.Equal(BlendModeOrder.GroupStarts, ComboBoxOf(editor, filter.TapBlend.Label).GroupStarts);
+    }
+
+    private static void AssertTheTopEntryIsWhole(ComboBox inner, ScrollViewer scroll)
+    {
+        var top = Enumerable.Range(0, inner.ItemCount)
+            .Select(index => inner.ContainerFromIndex(index)!)
+            .First(entry => entry.Bounds.Bottom > scroll.Offset.Y);
+
+        Assert.Equal(top.Bounds.Y, scroll.Offset.Y);
+    }
+
+    [AvaloniaFact]
+    public void Wheel_InTheOpenList_KeepsTheTopEntryWhole()
+    {
+        var (_, comboBox) = ShowLayer();
+        var inner = InnerBoxOf(comboBox);
+        inner.IsDropDownOpen = true;
+        TestServiceProviderFactory.Pump();
+        var popup = inner.GetVisualDescendants().OfType<Popup>().Single();
+        var scroll = popup.Child!.GetVisualDescendants().OfType<ScrollViewer>().Single(viewer => viewer.Name == "DropDownScrollViewer");
+        AssertTheTopEntryIsWhole(inner, scroll);
+
+        foreach (var delta in new double[] { -1, -1, 1 })
+        {
+            var before = scroll.Offset.Y;
+            var presenter = scroll.GetVisualDescendants().OfType<ScrollContentPresenter>().First();
+            presenter.RaiseEvent(new PointerWheelEventArgs(
+                presenter, new Pointer(Pointer.GetNextFreeId(), PointerType.Mouse, true), TopLevel.GetTopLevel(scroll)!,
+                new Point(20, 20), 0, new PointerPointProperties(RawInputModifiers.None, PointerUpdateKind.Other),
+                KeyModifiers.None, new Vector(0, delta))
+            { RoutedEvent = InputElement.PointerWheelChangedEvent });
+            TestServiceProviderFactory.Pump();
+
+            Assert.NotEqual(before, scroll.Offset.Y);
+            AssertTheTopEntryIsWhole(inner, scroll);
+        }
     }
 
     [AvaloniaFact]

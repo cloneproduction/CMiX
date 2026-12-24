@@ -26,7 +26,8 @@ public partial class ComboBoxCaptioned : SelectorCaptioned
         if (_innerComboBox is not null)
         {
             _innerComboBox.PropertyChanged += OnInnerComboBoxPropertyChanged;
-            _innerComboBox.ContainerPrepared += (s, e) => EnableContainer(e.Container);
+            _innerComboBox.ContainerPrepared += (s, e) => PrepareContainer(e.Container);
+            _innerComboBox.ContainerIndexChanged += (s, e) => PrepareContainer(e.Container);
         }
     }
 
@@ -37,6 +38,15 @@ public partial class ComboBoxCaptioned : SelectorCaptioned
     {
         get => GetValue(DisabledItemsProperty);
         set => SetValue(DisabledItemsProperty, value);
+    }
+
+    // The entries that start a group. The list shows a line above each of them, but not above its first entry. Null shows no line.
+    public static readonly StyledProperty<IEnumerable?> GroupStartsProperty =
+        AvaloniaProperty.Register<ComboBoxCaptioned, IEnumerable?>(nameof(GroupStarts));
+    public IEnumerable? GroupStarts
+    {
+        get => GetValue(GroupStartsProperty);
+        set => SetValue(GroupStartsProperty, value);
     }
 
     // True when the drop-down has a search field (see ComboBoxSearch).
@@ -62,35 +72,39 @@ public partial class ComboBoxCaptioned : SelectorCaptioned
         base.OnPropertyChanged(change);
         if (change.Property == ItemTemplateProperty)
             SendItemTemplate();
-        if (change.Property == DisabledItemsProperty)
-            EnableRealizedContainers();
+        if (change.Property == DisabledItemsProperty || change.Property == GroupStartsProperty)
+            PrepareRealizedContainers();
     }
 
-    private void EnableRealizedContainers()
+    private void PrepareRealizedContainers()
     {
         if (_innerComboBox is null)
             return;
 
         foreach (var container in _innerComboBox.GetRealizedContainers())
-            EnableContainer(container);
+            PrepareContainer(container);
     }
 
-    private void EnableContainer(Control container)
+    private void PrepareContainer(Control container)
     {
-        var item = _innerComboBox?.ItemFromContainer(container);
-        container.IsEnabled = !IsDisabled(item);
+        if (_innerComboBox is null)
+            return;
+
+        var item = _innerComboBox.ItemFromContainer(container);
+        container.IsEnabled = !Holds(DisabledItems, item);
+        container.Classes.Set("group-start", _innerComboBox.IndexFromContainer(container) > 0 && Holds(GroupStarts, item));
     }
 
-    protected override bool Takes(object? item) => !IsDisabled(item);
+    protected override bool Takes(object? item) => !Holds(DisabledItems, item);
 
-    private bool IsDisabled(object? item)
+    private static bool Holds(IEnumerable? items, object? item)
     {
-        if (DisabledItems is null)
+        if (items is null)
             return false;
 
-        foreach (var disabled in DisabledItems)
+        foreach (var held in items)
         {
-            if (Equals(disabled, item))
+            if (Equals(held, item))
                 return true;
         }
         return false;

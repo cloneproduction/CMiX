@@ -45,4 +45,35 @@ public class BlendModeOrderTests
     {
         Assert.Equal(OtherModes, BlendModeOrder.All.Skip(PhotoshopModes.Length));
     }
+
+    [Fact]
+    public void All_TheGroupsJoined_IsTheSameOrder()
+    {
+        Assert.Equal(11, BlendModeOrder.Groups.Count);
+        Assert.Equal(BlendModeOrder.Groups.SelectMany(group => group), BlendModeOrder.All);
+    }
+
+    [Fact]
+    public void Groups_TheFirstGroup_IsNormalAlone()
+    {
+        Assert.Equal([BlendMode.Normal], BlendModeOrder.Groups[0]);
+    }
+
+    [Fact]
+    public void Groups_TheFirstSix_AreTheGroupsOfPhotoshop()
+    {
+        Assert.Equal([1, 5, 5, 7, 4, 4], BlendModeOrder.Groups.Take(6).Select(group => group.Count));
+        Assert.Equal(PhotoshopModes, BlendModeOrder.Groups.Take(6).SelectMany(group => group));
+    }
+
+    [Fact]
+    public void GroupStarts_EveryGroupButTheFirst_GivesItsFirstMode()
+    {
+        Assert.Equal(
+            [
+                BlendMode.Darken, BlendMode.Lighten, BlendMode.Overlay, BlendMode.Difference, BlendMode.Hue,
+                BlendMode.Average, BlendMode.EasyDodge, BlendMode.Reflect, BlendMode.Negation, BlendMode.Value,
+            ],
+            BlendModeOrder.GroupStarts);
+    }
 }

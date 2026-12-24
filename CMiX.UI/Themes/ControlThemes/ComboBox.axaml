@@ -156,6 +156,16 @@
         <Style Selector="^ /template/ ContentPresenter#PART_ContentPresenter">
             <Setter Property="TextTrimming" Value="CharacterEllipsis" />
         </Style>
+        <!-- The first entry of a group has a line above it (see GroupStarts of ComboBoxCaptioned). The root keeps the height of an entry. -->
+        <Style Selector="^.group-start:not(.searching)">
+            <Setter Property="Height" Value="NaN" />
+        </Style>
+        <Style Selector="^.group-start:not(.searching) /template/ Border#root">
+            <Setter Property="Height" Value="{DynamicResource ControlHeightMD}" />
+        </Style>
+        <Style Selector="^.group-start:not(.searching) /template/ Separator#groupLine">
+            <Setter Property="IsVisible" Value="True" />
+        </Style>
     </ControlTheme>
 
     <!-- The chevron box of a selector: the toggle with only the chevron. The list is as wide as its entries. -->

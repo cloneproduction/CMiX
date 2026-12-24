@@ -21,6 +21,7 @@
         <ui:ComboBoxCaptioned
             IsVisible="{Binding !Mask.IsMask.Value}"
             Caption="Blend Mode"
+            GroupStarts="{x:Static Shaders:BlendModeOrder.GroupStarts}"
             IsSearchable="True"
             ItemsSource="{x:Static Shaders:BlendModeOrder.All}"
             ResetCommand="{Binding Compositing.BlendMode.ResetCommand}"

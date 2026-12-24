@@ -115,15 +115,19 @@ public static class ComboBoxSearch
         private List<int> Visible() =>
             Enumerable.Range(0, comboBox.ItemCount).Where(IsShown).ToList();
 
-        // An entry that does not match is hidden. The entries are in the order of the items. The highlight goes to the first entry that is left,
+        // An entry that does not match is hidden. During a search no group shows its line. The entries are in the order of the items.
+        // The highlight goes to the first entry that is left,
         // or to the selected entry when the field is empty and the entry shows.
         private void Filter()
         {
             var text = box?.Text;
             for (var index = 0; index < comboBox.ItemCount; index++)
             {
-                if (comboBox.ContainerFromIndex(index) is Control entry)
-                    entry.IsVisible = Matches(comboBox.Items[index], text);
+                if (comboBox.ContainerFromIndex(index) is not Control entry)
+                    continue;
+
+                entry.IsVisible = Matches(comboBox.Items[index], text);
+                entry.Classes.Set("searching", !string.IsNullOrEmpty(text));
             }
 
             var visible = Visible();

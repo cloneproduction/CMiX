@@ -71,6 +71,21 @@ public class EntryTests
         Assert.All(places, place => Assert.Equal(places[0].Text, place.Text));
     }
 
+    // The template of EntryWithContent holds the line of a group. Only an entry of a combo box shows it.
+    [AvaloniaTheory]
+    [InlineData("ButtonItem")]
+    [InlineData("ContentControlEntry")]
+    [InlineData("ComboBoxItem")]
+    public void Show_AContentEntry_HidesTheLineOfAGroupAndFillsItsHeight(string theme)
+    {
+        var entry = Entry(theme);
+        TestWindow.Show(entry, 300, 100);
+
+        Assert.False(Parts.Find<Separator>(entry, "groupLine").IsVisible);
+        Assert.Equal(Tokens.EntryHeight, entry.Bounds.Height);
+        Assert.Equal(new Rect(entry.Bounds.Size), Parts.Find<Border>(entry, "root").Bounds);
+    }
+
     private static Control Entry(string theme)
     {
         if (theme == "ButtonItem")

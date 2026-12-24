@@ -50,6 +50,7 @@
 
         <ui:ComboBoxCaptioned
             Caption="{Binding TapBlend.Label}"
+            GroupStarts="{x:Static Shaders:BlendModeOrder.GroupStarts}"
             IsSearchable="True"
             ItemsSource="{x:Static Shaders:BlendModeOrder.All}"
             ResetCommand="{Binding TapBlend.ResetCommand}"

@@ -39,6 +39,7 @@
                 <ResourceInclude Source="avares://CMiX.UI/Themes/ControlThemes/ContentCaptioned.axaml" />
                 <ResourceInclude Source="avares://CMiX.UI/Themes/ControlThemes/ContentControlSlots.axaml" />
                 <ResourceInclude Source="avares://CMiX.UI/Themes/ControlThemes/Chevron.axaml" />
+                <ResourceInclude Source="avares://CMiX.UI/Themes/ControlThemes/Separator.axaml" />
                 <ResourceInclude Source="avares://CMiX.UI/Themes/ControlThemes/Entry.axaml" />
                 <ResourceInclude Source="avares://CMiX.UI/Themes/ControlThemes/EntryContent.axaml" />
                 <ResourceInclude Source="avares://CMiX.UI/Themes/ControlThemes/Button.axaml" />

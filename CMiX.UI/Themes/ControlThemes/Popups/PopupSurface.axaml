@@ -41,10 +41,7 @@
                                             FontWeight="Medium"
                                             Text="{TemplateBinding Title}" />
                                     </Border>
-                                    <Separator
-                                        Height="{DynamicResource SeparatorSize}"
-                                        Margin="{DynamicResource PaddingRule}"
-                                        Background="{DynamicResource SeparatorBrush}" />
+                                    <Separator />
                                 </StackPanel>
                                 <ContentPresenter
                                     Name="PART_ContentPresenter"

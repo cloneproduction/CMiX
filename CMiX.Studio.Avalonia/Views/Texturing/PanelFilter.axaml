@@ -27,6 +27,7 @@
 
                 <ui:ComboBoxCaptioned
                     Caption="Blend Mode"
+                    GroupStarts="{x:Static Shaders:BlendModeOrder.GroupStarts}"
                     IsSearchable="True"
                     ItemsSource="{x:Static Shaders:BlendModeOrder.All}"
                     ResetCommand="{Binding Blend.BlendMode.ResetCommand}"

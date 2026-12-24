@@ -41,26 +41,34 @@
         <Setter Property="Background" Value="Transparent" />
         <Setter Property="Template">
             <ControlTemplate>
-                <Border
-                    Name="root"
-                    Padding="{TemplateBinding Padding}"
-                    Background="{TemplateBinding Background}"
-                    CornerRadius="{TemplateBinding CornerRadius}">
-                    <ui:DockPanelContent>
-                        <ContentPresenter
-                            Name="PART_ContentPresenter"
-                            VerticalAlignment="Center"
-                            HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
-                            Content="{TemplateBinding Content}"
-                            ContentTemplate="{TemplateBinding ContentTemplate}">
-                            <!-- The text of the entry is a text part. The style of the content panel does not reach it: its logical parent is the entry. -->
-                            <ContentPresenter.DataTemplates>
-                                <StaticResource ResourceKey="DataTemplateTextString" />
-                                <StaticResource ResourceKey="DataTemplateTextEnum" />
-                            </ContentPresenter.DataTemplates>
-                        </ContentPresenter>
-                    </ui:DockPanelContent>
-                </Border>
+                <DockPanel VerticalSpacing="{DynamicResource SpacingItem}">
+                    <!-- The line above the first entry of a group. Only the theme of ComboBoxItem shows it. -->
+                    <Separator
+                        Name="groupLine"
+                        DockPanel.Dock="Top"
+                        IsHitTestVisible="False"
+                        IsVisible="False" />
+                    <Border
+                        Name="root"
+                        Padding="{TemplateBinding Padding}"
+                        Background="{TemplateBinding Background}"
+                        CornerRadius="{TemplateBinding CornerRadius}">
+                        <ui:DockPanelContent>
+                            <ContentPresenter
+                                Name="PART_ContentPresenter"
+                                VerticalAlignment="Center"
+                                HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                Content="{TemplateBinding Content}"
+                                ContentTemplate="{TemplateBinding ContentTemplate}">
+                                <!-- The text of the entry is a text part. The style of the content panel does not reach it: its logical parent is the entry. -->
+                                <ContentPresenter.DataTemplates>
+                                    <StaticResource ResourceKey="DataTemplateTextString" />
+                                    <StaticResource ResourceKey="DataTemplateTextEnum" />
+                                </ContentPresenter.DataTemplates>
+                            </ContentPresenter>
+                        </ui:DockPanelContent>
+                    </Border>
+                </DockPanel>
             </ControlTemplate>
         </Setter>
     </ControlTheme>
