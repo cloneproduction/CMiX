@@ -117,13 +117,9 @@ A schema in the chat follows these rules:
 
 - State objects use CommunityToolkit.Mvvm (ObservableObject, [ObservableProperty],
   RelayCommand, AsyncRelayCommand). Services are singletons, registered in
-  `AddCMiXCore` with constructor injection. No static state. The exceptions hold one thing per process:
-  the platform seam `CursorWin32` (one system cursor per process; its settable statics let a test replace
-  user32), the input hooks that an app installs once (`GlobalInput.Install`, the `installed` flags of
-  `OutsideClick`, `PopupPressDrag` and `PopupMove`, and `CrashSave.Install`), `PopupMove.moveCursor`,
-  `ValueDragSource.BeginDragHandler`, `ToolTipDefaults.applied`, and the icon keys (`Icons.Register`,
-  `StudioIcons.Register`). Each host starts its peer
+  `AddCMiXCore` with constructor injection. Each host starts its peer
   with `SyncPeerStartup` (`StartAsStudio`, `StartAsEngineInline`, `StartAsEngineOnQueue`).
+- No static state. A new one needs a yes from the owner. `StaticStateTests` holds the list, with a reason for each.
 - A setting of the user or of the machine goes into Preferences (DialogPreferences), never into a panel of the main UI.
   Project data stays in the project.
 - Wire data uses MessagePack through VL.Serialization.MessagePack. Project
