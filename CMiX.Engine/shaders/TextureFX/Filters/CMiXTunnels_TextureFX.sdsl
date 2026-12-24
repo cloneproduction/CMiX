@@ -38,7 +38,11 @@ shader CMiXTunnels_TextureFX : CMiXFilterBase
         float offset = Offset.Compute();
 
         // The input wraps clockwise, as the old node with y down.
-        float around = atan2(-p.y, p.x) / Pi + offset;
+        // The center has no angle.
+        float angle = 0;
+        if (dot(p, p) > 1e-12)
+            angle = atan2(-p.y, p.x);
+        float around = angle / Pi + offset;
         switch (Kind)
         {
             case 2: // Fly
@@ -75,7 +79,7 @@ shader CMiXTunnels_TextureFX : CMiXFilterBase
         float4 color = SampleComposition(Texture0, lerp(cuv, tunnel.xy, amount));
 
         // The fog is light: it mixes the linear color toward FogColor, near 1 at the far end.
-        float depth = tunnel.z / distance;
+        float depth = min(tunnel.z / distance, 1e6);
         float fog = 1 / (1 + FogDistance.Compute() * 10 * depth * depth);
         return lerp(color, FogColor.Compute(), fog * amount);
     }

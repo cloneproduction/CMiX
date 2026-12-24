@@ -35,7 +35,9 @@ shader CMiXDroste_TextureFX : CMiXFilterBase
 
         // The position in composition heights from Center, y up. The logarithm is not defined at Center, so Center reads a near point.
         float2 d = UVToPosition(cuv) - Center.Compute();
-        float angle = atan2(d.y, d.x);
+        float angle = 0;
+        if (dot(d, d) > 1e-12)
+            angle = atan2(d.y, d.x);
         float radius = log(max(length(d), 1e-6));
 
         // The log polar position turns, so one turn around Center steps the zoom by Strands copies.
