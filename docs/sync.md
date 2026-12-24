@@ -62,6 +62,7 @@ A project that the user opens during a push is pushed after it.
 
 **Pull.** Only the Studio pulls, and only while it is not joined. A pull is a
 join: the Redis state replaces the loaded project. A pull of older data also pushes (see Gap).
+The menu entry Load from engine calls `SyncSetup.PullCommand`, which asks about unsaved changes first, as Open does.
 
 **Compaction.** Only the Studio compacts. After a structural edit it writes a
 new snapshot at once. A `MessageTransaction` is structural when one of its parts is. After a value change or a selection it writes a new snapshot 5 s later.

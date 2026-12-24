@@ -4,8 +4,10 @@
 using System;
 using System.Globalization;
 using System.IO;
+using System.Threading.Tasks;
 using CMiX.Foundation.Networking;
 using CMiX.Foundation.Networking.Credentials;
+using CMiX.Studio.Avalonia.Shell.Persistence;
 using CMiX.Studio.Avalonia.Shell.Settings;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -13,17 +15,20 @@ using CommunityToolkit.Mvvm.Input;
 namespace CMiX.Studio.Avalonia.Shell.Networking;
 
 // The connection settings of the sync peer: the edit boxes, the checks, the save to the file and the restart of the peer.
+// It also holds the pull that asks about unsaved changes first.
 public sealed partial class SyncSetup : ObservableObject
 {
-    public SyncSetup(SyncPeer peer, ICredentialStore store, StudioSettingsFile file)
+    public SyncSetup(SyncPeer peer, ICredentialStore store, StudioSettingsFile file, ProjectFile projectFile)
     {
         Peer = peer;
         _store = store;
         _file = file;
+        _projectFile = projectFile;
     }
 
     private readonly ICredentialStore _store;
     private readonly StudioSettingsFile _file;
+    private readonly ProjectFile _projectFile;
 
     public SyncPeer Peer { get; }
 
@@ -77,6 +82,18 @@ public sealed partial class SyncSetup : ObservableObject
 
     // The credential gives the user and the password, so the two boxes are off.
     public bool IsUserEditable => !(UseCredentialManager && !string.IsNullOrEmpty(CredentialName));
+
+    // The pull replaces the open project, so it asks about unsaved changes first.
+    [RelayCommand]
+    private async Task Pull()
+    {
+        if (!Peer.CanPull)
+            return;
+        if (!await _projectFile.ConfirmDiscardAsync())
+            return;
+
+        await Peer.JoinAsync();
+    }
 
     // The endpoint line shows the options of the running peer.
     [RelayCommand]

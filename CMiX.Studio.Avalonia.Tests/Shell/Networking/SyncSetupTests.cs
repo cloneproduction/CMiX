@@ -7,6 +7,8 @@ using CMiX.Core.Tests.Support;
 using CMiX.Foundation.Networking;
 using CMiX.Foundation.Networking.Credentials;
 using CMiX.Studio.Avalonia.Shell.Networking;
+using CMiX.Studio.Avalonia.Shell.Persistence;
+using CMiX.Studio.Avalonia.Shell.Prompts;
 using CMiX.Studio.Avalonia.Shell.Settings;
 using CMiX.Studio.Avalonia.Tests.Support;
 using Microsoft.Extensions.DependencyInjection;
@@ -208,5 +210,32 @@ public class SyncSetupTests
             peer.Dispose();
             TestServiceProviderFactory.RemoveSettingsFolderOf(file);
         }
+    }
+
+    [Fact]
+    public void Pull_WithUnsavedChanges_AsksBeforeEachPull()
+    {
+        var provider = TestServiceProviderFactory.Create();
+        var viewModel = provider.GetRequiredService<SyncSetup>();
+        var prompt = provider.GetRequiredService<FakeUnsavedChangesPrompt>();
+        prompt.Answer = UnsavedChangesChoice.Cancel;
+
+        viewModel.PullCommand.Execute(null);
+        viewModel.PullCommand.Execute(null);
+
+        Assert.Equal(2, prompt.TimesAsked);
+    }
+
+    [Fact]
+    public void Pull_OfASavedProject_AsksNothing()
+    {
+        var provider = TestServiceProviderFactory.Create();
+        var viewModel = provider.GetRequiredService<SyncSetup>();
+        var prompt = provider.GetRequiredService<FakeUnsavedChangesPrompt>();
+        provider.GetRequiredService<UnsavedChanges>().MarkSaved();
+
+        viewModel.PullCommand.Execute(null);
+
+        Assert.Equal(0, prompt.TimesAsked);
     }
 }

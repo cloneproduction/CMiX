@@ -295,7 +295,7 @@ public class CommandBindingTests : IDisposable
 
         var entries = ((MenuFlyout)syncButton.Flyout).Items.OfType<MenuItem>().ToList();
 
-        Assert.Equal([viewModel.Peer.PushCommand, viewModel.Peer.PullCommand], entries.Select(entry => entry.Command));
+        Assert.Equal([viewModel.Peer.PushCommand, viewModel.PullCommand], entries.Select(entry => entry.Command));
         syncButton.Flyout.Hide();
     }
 

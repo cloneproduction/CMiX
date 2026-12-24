@@ -278,7 +278,7 @@ public class PressReleaseTests : IDisposable
         var button = view.FindControl<Button>("syncButton")!;
         var pull = ((MenuFlyout)button.Flyout!).Items.OfType<MenuItem>().Single(entry => (string?)entry.Header == "Load from engine");
         var pulls = 0;
-        pull.DataContext = new { Peer = new { PullCommand = new RelayCommand(() => pulls++), CanPull = true } };
+        pull.DataContext = new { PullCommand = new RelayCommand(() => pulls++), Peer = new { CanPull = true } };
 
         return new Shown
         {

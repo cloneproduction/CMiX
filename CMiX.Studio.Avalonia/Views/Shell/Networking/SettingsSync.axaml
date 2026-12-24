@@ -46,7 +46,7 @@
                             IsEnabled="{Binding Peer.IsConnected}"
                             ui:MenuAnchor.IsAnchor="True" />
                         <MenuItem
-                            Command="{Binding Peer.PullCommand}"
+                            Command="{Binding PullCommand}"
                             Header="Load from engine"
                             IsEnabled="{Binding Peer.CanPull}"
                             ui:MenuAnchor.ReplacesData="True" />
