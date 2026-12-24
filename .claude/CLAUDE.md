@@ -250,30 +250,20 @@ The compiler does not check these names. Ask the owner before you change one.
 
 ## Tests
 
-- Unit tests use xUnit, TestServiceProviderFactory.Create() for a real object
-  graph, and the test doubles of the `Support` folder of each test project.
-  CMiX.Studio.Avalonia.Tests links `TempFolder`, `FakeCredentialStore`, `FakeTimeProvider` and `InMemorySyncStore` of
-  CMiX.Core.Tests and `PointerInput` of CMiX.UI.Tests as linked files. `SourceTree` is in
-  CMiX.Studio.Avalonia.Tests only.
+- Unit tests use xUnit, `TestServiceProviderFactory.Create()` for a real object graph, and the test doubles
+  of the `Support` folder of each test project.
 - Tests run in two tiers. Never a full suite before the end of a plan.
-  1. Step and phase: `--filter FullyQualifiedName~<Type>Tests` for every type that changed,
-     plus SizeLiteralTests, ColorLiteralTests, TestNameTests, XmlnsPrefixTests and the tests the brief names.
-     A step that changes a shared control (ExpanderIndented, Card, EntryContent) also runs the tests that name it.
-     A step that adds or removes an expander also runs SectionColorTests and ExpanderLookTests.
-     Core: the Redis class the step touches.
-  2. End of a plan, or before a push: the five suites once (Core, Foundation, UI, Studio, Hap). Twice only when a
-     test was flaky in this plan.
-- A mockup gets no tests (see UI kit). Tests come when it becomes a real feature.
+  1. Each step: `--filter FullyQualifiedName~<Type>Tests` for every type that changed, the tests that the brief
+     names, SizeLiteralTests, ColorLiteralTests, TestNameTests, XmlnsPrefixTests and StaticStateTests.
+     A changed shared control (Card, EntryContent) also runs the tests that name it. A new or removed
+     expander also runs SectionColorTests and ExpanderLookTests.
+  2. End of a plan, or before a push: the five suites once (Core, Foundation, UI, Studio, Hap). Twice only
+     when a test was flaky in this plan.
 - Report the counts, not the log.
-- The Redis tests need a Memurai or Redis on 127.0.0.1:6379 and skip when it
-  does not answer. The outage tests start their own Memurai on port 6380 and
-  skip when the port is busy. Never touch the cmix:default keys from a test.
-- Leave no memurai.exe or CMiX.Console.exe of a test run behind.
-- First check if the Studio runs (`Get-Process CMiX.Studio.Avalonia`). Else build and test in the repo.
-  Only while it runs, build and test in a scratch copy of the repo at
-  `D:\scratch\CMiX\<session id>`, never on C:. Sync it with
-  `robocopy <repo> <copy> /MIR /XD bin obj .git .vs`. Edit only in the repo.
-  Never delete a folder outside your own scratch copy. At the end of the work, the session
-  asks the owner to remove its own scratch copy, as it does for a finished plan.
-- Old `.cmix` files can break. Say in one line what breaks. `ProjectFileCompatibilityTests` shows it when
-  `CMIX_SAMPLE_PROJECTS` names a folder with `.cmix` files. No user file is stored in the repository.
+- The Redis tests skip when no Redis answers (`CMiX.Core.Tests/README-redis.md`). Never touch the
+  `cmix:default` keys from a test. Leave no memurai.exe or CMiX.Console.exe of a test run behind.
+- Build and test in the repo. Only while the Studio runs (`Get-Process CMiX.Studio.Avalonia`), use a scratch
+  copy at `D:\scratch\CMiX\<session id>`: `robocopy <repo> <copy> /MIR /XD bin obj .git .vs`. Edit only in
+  the repo. Never delete the copy of another session. At the end, ask the owner to remove your own copy.
+- Old `.cmix` files can break. Say in one line what breaks (`ProjectFileCompatibilityTests`). No user file is
+  stored in the repository.
