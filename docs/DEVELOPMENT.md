@@ -349,7 +349,7 @@ The file stores the asset as `..\textures\foo.jpg`.
 
 An asset on another drive than the project file keeps its absolute path. A project file from an older version keeps its absolute paths until the next save.
 
-The emergency save in the temp folder holds paths relative to that folder. Open it from there and the paths work. Copy the file to another folder before you open it and the paths break.
+A copy in the autosave folder (an autosave copy, the copy of a crash, `quit.cmix`) holds paths relative to that folder. Recover it from there and the paths work. Copy the file to another folder before you open it and the paths break.
 
 The start check reports "Not in sync" when you open a project on a machine other than the one that pushed the Redis snapshot, because the absolute paths differ. Click Push on that machine.
 
