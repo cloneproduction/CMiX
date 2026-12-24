@@ -24,5 +24,4 @@ public record TransformSRTModifierModel : ItemModel
     public PrefabManagerModel ModulatorManager { get; set; } = new();
     public ModifierModeSelectorModel ModifierModeSelector { get; set; } = new(ModifierMode.PerInstance, 1);
     public DirectionXYZModel DirectionXYZ { get; set; } = new(false, false, false);
-    public GenericValueModel<ModifierMode> Mode { get; set; } = new(ModifierMode.ToSpread);
 }

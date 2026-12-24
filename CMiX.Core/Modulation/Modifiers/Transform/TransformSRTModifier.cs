@@ -16,7 +16,6 @@ public class TransformSRTModifier : Modifier, ISpreadableModifier
         ModifierModeSelector = parts.Make<ModifierModeSelector>();
         Modulators.Add(ModifierModeSelector.Bindables);
         DirectionXYZ = parts.Make<DirectionXYZ>();
-        Mode = parts.Value<ModifierMode>();
 
         TranslateX = parts.Modulatable<float>().Labeled(nameof(TranslateX));
         TranslateY = parts.Modulatable<float>().Labeled(nameof(TranslateY));
@@ -37,7 +36,6 @@ public class TransformSRTModifier : Modifier, ISpreadableModifier
     }
 
     public ModifierModeSelector ModifierModeSelector { get; set; }
-    public GenericValue<ModifierMode> Mode { get; set; }
     public DirectionXYZ DirectionXYZ { get; set; }
 
     public ModulatableValue<float> TranslateX { get; }

@@ -199,7 +199,7 @@ public class ModifierTests
         { typeof(TransformSRTModifier), new[]
             {
                 "DirectionXYZ.DirectionX", "DirectionXYZ.DirectionY", "DirectionXYZ.DirectionZ",
-                "IsExpanded", "Mode", "ModifierModeSelector.Count", "ModifierModeSelector.Mode", "ModulatorManager",
+                "IsExpanded", "ModifierModeSelector.Count", "ModifierModeSelector.Mode", "ModulatorManager",
                 "RotationX", "RotationY", "RotationZ", "ScaleUniform", "ScaleX", "ScaleY", "ScaleZ",
                 "TranslateX", "TranslateY", "TranslateZ",
             }
