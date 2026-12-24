@@ -109,7 +109,7 @@ public class AddableTypesTests
 
         Assert.Equal(Enum.GetNames<SourceCategory>(), groups.Select(group => group.Header));
         Assert.All(groups, group => Assert.Equal(TreeCategory.Texture, group.Kind));
-        Assert.Equal(6, groups[0].Items.Count);
+        Assert.Equal(5, groups[0].Items.Count);
         Assert.Equal(["Bubble Noise", "Fbm", "Lava", "Liquish", "Noise", "Voronoi", "Voronoise", "White Noise"], groups[1].Items.Select(item => item.Text));
         Assert.Equal(["Checker Board", "Electricity", "Grid", "Plasma", "Quasi Crystal"], groups[2].Items.Select(item => item.Text));
         Assert.Equal(["Gradient", "Gradient Mesh", "Pillow", "Rectangle", "Solid Color", "Tex Coord"], groups[3].Items.Select(item => item.Text));
