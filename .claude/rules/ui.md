@@ -1,0 +1,90 @@
+---
+paths:
+  - "**/*.axaml"
+  - "CMiX.UI/**/*.cs"
+  - "CMiX.Studio.Avalonia/Views/**/*.cs"
+---
+
+# UI rules for CMiX
+
+## Layout and spacing
+
+A control never sets the space around itself. Its parent sets it.
+
+- A control theme sets no outer `Margin` on the control. A part inside a box of 24 has no margin and no padding. The box
+  pads its content with `PaddingContent`, and `DockPanelContent` spaces the parts with `SpacingContent`.
+- The parent sets the gap between children: `Spacing` (StackPanel), `RowSpacing` and `ColumnSpacing`
+  (Grid, UniformGrid), `HorizontalSpacing` (DockPanel), `ItemSpacing` (WrapPanel), or a spaced `ItemsPanel`.
+  Good: `<StackPanel Spacing="{DynamicResource SpacingMD}"><A /><B /></StackPanel>`.
+  Bad: `<StackPanel><A Margin="0,8" /><B Margin="0,8" /></StackPanel>`.
+- The parent sets the space around its content with `Padding`, never with a margin on the first or the last child.
+  Good: `<Border Padding="{DynamicResource PaddingSection}">`. Bad: `<Border><StackPanel Margin="8" /></Border>`.
+- Gaps, small to large: `SpacingXS`, `SpacingSM`, `SpacingMD`, `SpacingLG` (values in `Geometry.axaml`).
+  Insides: `PaddingPanel` (root of a panel), `PaddingSection` (content of a card), `PaddingContent` (content of a box
+  of 24), `PaddingText` (a text part), `PaddingTight` (4 on every side), `PaddingRule` (around a line).
+  All in `Geometry.axaml`.
+- The panels that hold their gap: `StackPanelPositioned` and `DockPanelPositioned` are stitched: no gap, and the joined controls share one line (set no Spacing on them).
+  The body of a card or a section is a `PanelSectionBody`, with `PaddingSection` around its content. A section in a
+  body reaches the edges of the body, with square corners. Its rows are inset once, by its own body. A card of a list
+  in a body stays inset as a row. A view never pads its own root. Two sections next to each other are `SpacingItem`
+  apart. A control in a header is always at the right end, in `Toggles`. `ContentCaptioned` holds the gap of a
+  label and its value. A row of icon buttons is a `DockPanelPositioned` with `HorizontalSpacing`.
+  The root of the content of a view is a `StackPanelSections`: its style holds the gap `SpacingMD` between the sections.
+- An entry of a menu, of a list to pick from or of a search list has the look of `Entry` (`Entry.axaml`): use
+  `MenuItemContext`, `ButtonItem` or `ContentControlEntry`. A new entry theme is `BasedOn` `Entry`, or `EntryWithContent`
+  when it shows content. `Entry` holds only the states. Each entry theme sets its own size, and it never targets a
+  type that its template also holds: Avalonia gives the setters of a theme to the parts of its template.
+- One gap between two items of every stack (entries of a list, a tree, a menu, a drop down): `SpacingItem` (2).
+  The add button above a list of cards is one more item. Each card takes `PaddingCardGapHalf` above and below: the cards are `SpacingMD` apart.
+- The icon buttons at the end of an entry are a `StackPanelIcons`, `SpacingIcons` apart (boxes of `ControlHeightXS`).
+  The entry ends `SpacingIcons` after the last button. The triangle and the kind icon are parts of the content panel.
+  Every popup has the inset `PaddingPopup`. The content of a popup sets no padding of its own.
+- The text is `SpacingContent` after an icon, as every part.
+- A part that hides takes its gap with it: a margin on that part, from `GapStartSM`, `GapStartMD`, `GapEndSM` or `GapEndMD`.
+- An exception is a line in `Allowed` of `SizeLiteralTests`, with its reason. There is no other way to keep a number.
+  The test checks numbers only. A margin from a token passes it, and it is still a finding on any other part.
+- A view never repeats a value that a style or the default of Avalonia already gives: the `Foreground` and the
+  `VerticalAlignment` of a `TextBlock`, `Stretch`, a root `StackPanel` with `SpacingMD`. `StyleCopyTests` fails on a copy.
+- Check: `SizeLiteralTests` fails on a number in a `Margin`, a `Padding`, a `Spacing`, a size (`Width`, `Height`, `Min...`,
+  `Max...`), an `Indentation`, an `Opacity` or a `StrokeThickness` in every `.axaml` file.
+  A UI task is done only when this test passes:
+  `dotnet test CMiX.Studio.Avalonia.Tests --filter FullyQualifiedName~SizeLiteralTests`.
+
+## Corners
+
+- A positioned control draws its surface and its outline with one `BorderPositioned`. Its corners come from its place.
+- `CornerRadiusAll` is the one radius. Change it in `Geometry.axaml` only.
+- A part inside a `BorderPositioned` paints no square fill at its edge. A round clip never makes the corner of a fill.
+- A fill that covers a part of a shape is a `BorderPositioned` with the place of the shape and `Corners` Start or End.
+- A shape made of parts gives each part its place: the header of a card is Top, its content is Bottom.
+- An open toggle with an attached dropdown keeps only its top corners: the class `dropdown`. When the dropdown
+  opens up, the toggle keeps only its bottom corners: the class `dropdown-up`.
+- The parts of a stitched group overlap by one line: `SpacingStitched`.
+- Check: `CornerPixelTests` and `CornerRuleTests`.
+
+## Popups
+
+- A popup, a flyout, a menu and a context menu open with `PopupAnchoring` at one `PopupPlace`:
+  - `UnderButton`: a dropdown under its button, as a ComboBox list or the + of the tree. It opens up only when
+    there is no room below. With `PopupTip.Shows` it is a popover, as the modulator dot: the tip points at the
+    button and the popup never covers it.
+  - `UnderCursor`: a menu at the pointer or on the pressed button, as a context menu, Shift+A or Resolve Sync.
+    A context menu opens on the entry used last, else on its default entry, else on its first entry. An Add popup (`PanelAdd`,
+    `PanelAddTypes`) always opens on its first item, the search field. An entry that replaces data
+    (`MenuAnchor.ReplacesData`) is never under the pointer.
+  - `BesideEntry`: beside the entry that opens it, as a submenu.
+  - `CenterOfWindow`: a popup in the middle of the window, as the About screen. A press outside closes it and does nothing else.
+- A new place is a question for the owner. The question also says where the popup opens again after a move.
+- The options are set per use: the title (`PopupTitle.Text`), the width (`PopupWidth`), the tip (`PopupTip.Shows`)
+  and the close rule (`PopupClose`). Never a `Placement` or an offset on a popup.
+- A control that opens a popup on a press declares it with `PopupPressDrag.Opens`. A press opens, a release after a move
+  picks, a click keeps the popup open. An entry of a popup uses `Entry` (it sets `PopupPressDrag.IsEntry`). A tooltip closes
+  when the pointer enters it. `PressReleaseTests` keeps it so.
+- A toggle that opens a dropdown is a `ToggleButtonPopup`. Its content is `PopupContent`; the width (`PopupWidth.MatchesButton`),
+  the alignment (`PopupAnchoring.Alignment`), the place (`PopupAnchoring.Place`, `UnderButton` by default), the title
+  (`PopupTitle.Text`) and the close rule (`PopupClose`) are set on the toggle. No view writes a `Popup` by hand:
+  `PopupWiringGuardTests` keeps it so. An add menu opens `UnderCursor`, with the caption as its title. `Scan_EveryToggleOfAnAddMenu_OpensUnderCursor` keeps it so.
+- A popup UnderCursor or CenterOfWindow with a title moves by a drag of its title, as a window does (`PopupMove`). A click on the title does nothing, and an open submenu closes. A move is not kept: the next open is at the place
+  of its `PopupPlace` again. `PopupMoveTests` keeps it so.
+- A popup does not move when its content changes. `PopupSession` owns one open popup, and `PopupSessions` keeps the open popups of a window.
+- The rules and the design are in docs/DEVELOPMENT.md.
