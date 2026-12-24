@@ -31,6 +31,13 @@
                 </ui:ExpanderIndented>
             </StackPanel>
         </TabItem>
+        <TabItem Header="Save &amp; Load">
+            <StackPanel Spacing="{DynamicResource SpacingItem}">
+                <ui:ExpanderIndented x:Name="autoSaveCard" Header="Auto Save" Background="{DynamicResource SurfaceCardBrush}">
+                    <Settings:SettingsAutoSave DataContext="{Binding AutoSave}" />
+                </ui:ExpanderIndented>
+            </StackPanel>
+        </TabItem>
         <TabItem Header="Keymap">
             <Settings:SettingsShortcut DataContext="{Binding Shortcuts}" />
         </TabItem>

@@ -12,14 +12,17 @@ namespace CMiX.Studio.Avalonia.Shell.Settings;
 // The settings of the user on pages. Each page binds a state that exists and copies no value.
 public sealed partial class Preferences : ObservableObject
 {
-    public Preferences(InterfaceState interfaceState, ShortcutTable shortcuts, SyncSetup sync)
+    public Preferences(InterfaceState interfaceState, AutoSaveState autoSave, ShortcutTable shortcuts, SyncSetup sync)
     {
         Interface = interfaceState;
+        AutoSave = autoSave;
         Shortcuts = shortcuts;
         Sync = sync;
     }
 
     public InterfaceState Interface { get; }
+
+    public AutoSaveState AutoSave { get; }
 
     public ShortcutTable Shortcuts { get; }
 

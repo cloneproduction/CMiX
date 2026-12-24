@@ -7,6 +7,7 @@ namespace CMiX.Studio.Avalonia.Shell.Settings;
 public enum PreferencesPage
 {
     Interface,
+    SaveLoad,
     Keymap,
     Sync,
 }

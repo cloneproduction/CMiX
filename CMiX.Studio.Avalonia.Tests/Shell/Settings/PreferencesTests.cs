@@ -58,6 +58,7 @@ public class PreferencesTests
 
         Assert.Same(preferences, provider.GetRequiredService<Preferences>());
         Assert.Same(provider.GetRequiredService<InterfaceState>(), preferences.Interface);
+        Assert.Same(provider.GetRequiredService<AutoSaveState>(), preferences.AutoSave);
         Assert.Same(provider.GetRequiredService<ShortcutTable>(), preferences.Shortcuts);
         Assert.Same(provider.GetRequiredService<SyncSetup>(), preferences.Sync);
     }

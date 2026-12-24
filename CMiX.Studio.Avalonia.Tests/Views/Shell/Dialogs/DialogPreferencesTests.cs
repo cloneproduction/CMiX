@@ -8,6 +8,7 @@ using Avalonia.Headless.XUnit;
 using Avalonia.Input;
 using Avalonia.Styling;
 using Avalonia.VisualTree;
+using CMiX.Core.Tests.Support;
 using CMiX.Foundation.Networking;
 using CMiX.Studio.Avalonia.Shell.Settings;
 using CMiX.Studio.Avalonia.Shell.Settings.Shortcuts;
@@ -16,6 +17,8 @@ using CMiX.Studio.Avalonia.Views.Shell.Dialogs;
 using CMiX.Studio.Avalonia.Views.Shell.Networking;
 using CMiX.Studio.Avalonia.Views.Shell.Settings;
 using CMiX.Studio.Avalonia.Views.Shell.Windows;
+using CMiX.UI.Controls.Number;
+using CMiX.UI.Controls.Paths;
 using CMiX.UI.Controls.Texts;
 using CMiX.UI.Controls.Toggles;
 using CMiX.UI.Panels;
@@ -24,7 +27,7 @@ using Xunit;
 
 namespace CMiX.Studio.Avalonia.Tests.Views.Shell.Dialogs;
 
-// The pages of Preferences: a strip of three text tabs that follows Preferences.Page. They show in the Preferences window.
+// The pages of Preferences: a strip of four text tabs that follows Preferences.Page. They show in the Preferences window.
 public class DialogPreferencesTests : IDisposable
 {
     private readonly TestWindows windows = new();
@@ -62,13 +65,13 @@ public class DialogPreferencesTests : IDisposable
     private static List<TabItem> Tabs(DialogPreferences dialog) => Pages(dialog).Items.OfType<TabItem>().ToList();
 
     [AvaloniaFact]
-    public void Show_TheDialog_ShowsThreeTabsWithTextHeaders()
+    public void Show_TheDialog_ShowsFourTabsWithTextHeaders()
     {
         var (_, dialog) = Show();
 
         var tabs = Tabs(dialog);
 
-        Assert.Equal(["Interface", "Keymap", "Sync"], tabs.Select(tab => tab.Header as string));
+        Assert.Equal(["Interface", "Save & Load", "Keymap", "Sync"], tabs.Select(tab => tab.Header as string));
         var textTheme = (ControlTheme)Application.Current!.FindResource("TabItemText")!;
         Assert.All(tabs, tab => Assert.Same(textTheme, tab.Theme ?? Pages(dialog).ItemContainerTheme));
     }
@@ -78,7 +81,7 @@ public class DialogPreferencesTests : IDisposable
     {
         var (preferences, dialog) = Show();
 
-        Tabs(dialog)[2].IsSelected = true;
+        Tabs(dialog)[3].IsSelected = true;
         TestServiceProviderFactory.Pump();
 
         Assert.Equal(PreferencesPage.Sync, preferences.Page);
@@ -93,8 +96,8 @@ public class DialogPreferencesTests : IDisposable
         preferences.Page = PreferencesPage.Keymap;
         TestServiceProviderFactory.Pump();
 
-        Assert.True(Tabs(dialog)[1].IsSelected);
-        Assert.Equal(1, Pages(dialog).SelectedIndex);
+        Assert.True(Tabs(dialog)[2].IsSelected);
+        Assert.Equal(2, Pages(dialog).SelectedIndex);
     }
 
     [AvaloniaFact]
@@ -191,6 +194,104 @@ public class DialogPreferencesTests : IDisposable
         Assert.False(preferences.Interface.LogRenderList);
     }
 
+    // The dialog in the Preferences window, on the Save & Load page.
+    private (AutoSaveState AutoSave, DialogPreferences Dialog) ShowSaveLoadInWindow()
+    {
+        var (window, dialog) = ShowInWindow();
+        var preferences = (Preferences)dialog.DataContext!;
+        preferences.Page = PreferencesPage.SaveLoad;
+        window.Settle();
+        return (preferences.AutoSave, dialog);
+    }
+
+    [AvaloniaFact]
+    public void Show_TheSaveLoadPage_IsTheSecondTabWithAnOpenCardAutoSave()
+    {
+        var (autoSave, dialog) = ShowSaveLoadInWindow();
+
+        var view = dialog.GetVisualDescendants().OfType<SettingsAutoSave>().Single();
+        var card = view.FindAncestorOfType<ExpanderIndented>()!;
+
+        Assert.True(Tabs(dialog)[1].IsSelected);
+        Assert.Same(autoSave, view.DataContext);
+        Assert.Equal("autoSaveCard", card.Name);
+        Assert.Equal("Auto Save", card.Header);
+        Assert.True(card.IsExpanded);
+    }
+
+    [AvaloniaFact]
+    public void Click_TheAutoSaveToggle_ChangesIsEnabled()
+    {
+        var (autoSave, dialog) = ShowSaveLoadInWindow();
+        var toggle = Named<ToggleButtonCaptioned>(dialog, "autoSaveToggle");
+        Assert.True(toggle.IsChecked);
+
+        PopupMouse.ClickEntry(toggle);
+        Assert.False(autoSave.IsEnabled);
+
+        PopupMouse.ClickEntry(toggle);
+        Assert.True(autoSave.IsEnabled);
+    }
+
+    [AvaloniaFact]
+    public void Change_TheMinutesEditor_ChangesTheMinutesInTheLimits()
+    {
+        var (autoSave, dialog) = ShowSaveLoadInWindow();
+        var editor = Named<DragValueInteger>(dialog, "minutesValue");
+        Assert.Equal(autoSave.Minutes, editor.Value);
+        Assert.Equal(AutoSaveState.MinMinutes, editor.Minimum);
+        Assert.Equal(AutoSaveState.MaxMinutes, editor.Maximum);
+
+        editor.Value = 7;
+        Assert.Equal(7, autoSave.Minutes);
+
+        autoSave.Minutes = 9;
+        Assert.Equal(9, editor.Value);
+    }
+
+    [AvaloniaFact]
+    public void ChoosePath_TwoFolders_SetsAndSelectsEachFolder()
+    {
+        using var temp = TempFolder.Create("preferences");
+        var (autoSave, dialog) = ShowSaveLoadInWindow();
+        var selector = Named<ComboBoxPath>(dialog, "folderPath");
+        var list = Named<ComboBox>(dialog, "pathComboBox");
+        Assert.Equal("Windows Temp", ((AutoSaveFolderChoice)list.SelectedItem!).Name);
+
+        foreach (var folder in new[] { temp.Folder("first"), temp.Folder("second") })
+        {
+            selector.ChoosePath(folder);
+            TestServiceProviderFactory.Pump();
+
+            Assert.Equal(folder, autoSave.Folder);
+            Assert.Equal(2, list.ItemCount);
+            Assert.Equal(folder, ((AutoSaveFolderChoice)list.SelectedItem!).Name);
+        }
+    }
+
+    [AvaloniaFact]
+    public void Pick_WindowsTempThenTheFolder_ChangesTheFolderEachTime()
+    {
+        using var temp = TempFolder.Create("preferences");
+        var (autoSave, dialog) = ShowSaveLoadInWindow();
+        var list = Named<ComboBox>(dialog, "pathComboBox");
+        Named<ComboBoxPath>(dialog, "folderPath").ChoosePath(temp.Path);
+        TestServiceProviderFactory.Pump();
+
+        for (var pick = 0; pick < 2; pick++)
+        {
+            list.SelectedIndex = 0;
+            TestServiceProviderFactory.Pump();
+            Assert.Equal("", autoSave.Folder);
+            Assert.Equal("Windows Temp", ((AutoSaveFolderChoice)list.SelectedItem!).Name);
+
+            list.SelectedIndex = 1;
+            TestServiceProviderFactory.Pump();
+            Assert.Equal(temp.Path, autoSave.Folder);
+            Assert.Equal(temp.Path, ((AutoSaveFolderChoice)list.SelectedItem!).Name);
+        }
+    }
+
     // The dialog in the Preferences window, on the Keymap page.
     private (WindowPreferences Window, DialogPreferences Dialog) ShowKeymapInWindow()
     {
@@ -231,7 +332,7 @@ public class DialogPreferencesTests : IDisposable
         var view = dialog.GetVisualDescendants().OfType<SettingsShortcut>().Single();
 
         Assert.Same(preferences.Shortcuts, view.DataContext);
-        Assert.Same(Tabs(dialog)[1], view.FindAncestorOfType<TabControl>()!.SelectedItem);
+        Assert.Same(Tabs(dialog)[2], view.FindAncestorOfType<TabControl>()!.SelectedItem);
     }
 
     [AvaloniaFact]
@@ -374,7 +475,7 @@ public class DialogPreferencesTests : IDisposable
 
         Assert.Same(preferences.Sync, status.DataContext);
         Assert.Same(preferences.Sync, connection.DataContext);
-        Assert.Same(Tabs(dialog)[2], connection.FindAncestorOfType<TabControl>()!.SelectedItem);
+        Assert.Same(Tabs(dialog)[3], connection.FindAncestorOfType<TabControl>()!.SelectedItem);
         Assert.Same(connection, Named<TextBox>(dialog, "portBox").FindAncestorOfType<SettingsSyncConnection>());
     }
 
@@ -442,12 +543,19 @@ public class DialogPreferencesTests : IDisposable
         Assert.Equal('*', Named<TextBox>(dialog, "passwordBox").PasswordChar);
     }
 
+    // The first use of Preferences reads the settings file, so the port is set after it.
+    private static Preferences PreferencesWithPort7001(IServiceProvider provider)
+    {
+        var preferences = provider.GetRequiredService<Preferences>();
+        provider.GetRequiredService<StudioSettingsFile>().Current.Redis.Port = 7001;
+        return preferences;
+    }
+
     [AvaloniaFact]
     public void Show_TheSyncPageTheFirstTime_LoadsTheSavedValues()
     {
         var provider = TestServiceProviderFactory.Create();
-        provider.GetRequiredService<StudioSettingsFile>().Current.Redis.Port = 7001;
-        var preferences = provider.GetRequiredService<Preferences>();
+        var preferences = PreferencesWithPort7001(provider);
         Assert.Null(preferences.Sync.Port);
 
         var (_, dialog) = ShowSyncInWindow(provider);
@@ -476,7 +584,7 @@ public class DialogPreferencesTests : IDisposable
     public void Click_Revert_GivesTheSavedValuesBackAndKeepsPreferencesOpen()
     {
         var provider = TestServiceProviderFactory.Create();
-        provider.GetRequiredService<StudioSettingsFile>().Current.Redis.Port = 7001;
+        PreferencesWithPort7001(provider);
         var (window, dialog) = ShowSyncInWindow(provider);
         var sync = ((Preferences)dialog.DataContext!).Sync;
         sync.Port = "7002";

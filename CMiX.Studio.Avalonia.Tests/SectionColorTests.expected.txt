@@ -1,5 +1,6 @@
 Alpha From = SurfaceCardBrush
 Ambient Occlusion = SurfacePanelBrush
+Auto Save = SurfaceCardBrush
 Blend = SurfaceCardBrush
 Blur = SurfaceCardBrush
 Bump = SurfaceCardBrush

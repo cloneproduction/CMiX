@@ -120,6 +120,69 @@ public class AutoSaveStateTests : IDisposable
         AssertDefaults(state);
     }
 
+    [Fact]
+    public void FolderChoices_WithNoFolder_HoldWindowsTempSelected()
+    {
+        var state = new AutoSaveState();
+
+        var choice = Assert.Single(state.FolderChoices);
+
+        Assert.Equal(new AutoSaveFolderChoice("Windows Temp", ""), choice);
+        Assert.Same(choice, state.SelectedFolderChoice);
+    }
+
+    [Fact]
+    public void FolderChoices_WithAFolderInTheFile_HoldWindowsTempAndTheFolderSelected()
+    {
+        var state = new AutoSaveState(FileWith("{ \"Folder\": \"D:/Copies\" }"));
+
+        state.Load();
+
+        Assert.Equal(["Windows Temp", "D:/Copies"], state.FolderChoices.Select(choice => choice.Name));
+        Assert.Same(state.FolderChoices[1], state.SelectedFolderChoice);
+    }
+
+    [Fact]
+    public void ChooseFolder_TwoFolders_KeepsTheLastInTheSettingsAndInTheChoices()
+    {
+        var file = FileWith("{ }");
+        var state = new AutoSaveState(file);
+        state.Load();
+
+        state.ChooseFolder("D:/First");
+        state.ChooseFolder("D:/Second");
+
+        Assert.Equal("D:/Second", state.Folder);
+        Assert.Equal("D:/Second", file.Current.AutoSave.Folder);
+        Assert.Equal(["Windows Temp", "D:/Second"], state.FolderChoices.Select(choice => choice.Name));
+    }
+
+    [Fact]
+    public void SelectedFolderChoice_WindowsTemp_ClearsTheFolderAndKeepsItsChoice()
+    {
+        var file = FileWith("{ \"Folder\": \"D:/Copies\" }");
+        var state = new AutoSaveState(file);
+        state.Load();
+
+        state.SelectedFolderChoice = state.FolderChoices[0];
+
+        Assert.Equal("", state.Folder);
+        Assert.Equal("", file.Current.AutoSave.Folder);
+        Assert.Same(state.FolderChoices[0], state.SelectedFolderChoice);
+        Assert.Equal(["Windows Temp", "D:/Copies"], state.FolderChoices.Select(choice => choice.Name));
+    }
+
+    [Fact]
+    public void SelectedFolderChoice_Null_KeepsTheFolder()
+    {
+        var state = new AutoSaveState();
+        state.ChooseFolder("D:/Copies");
+
+        state.SelectedFolderChoice = null;
+
+        Assert.Equal("D:/Copies", state.Folder);
+    }
+
     private static void AssertDefaults(AutoSaveState state)
     {
         var defaults = new AutoSaveSettings();

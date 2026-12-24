@@ -2,6 +2,8 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 using System;
+using System.Collections.Generic;
+using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace CMiX.Studio.Avalonia.Shell.Settings;
@@ -62,7 +64,50 @@ public sealed partial class AutoSaveState : ObservableObject
         Change(settings => settings.Minutes = value);
     }
 
-    partial void OnFolderChanged(string value) => Change(settings => settings.Folder = value);
+    private readonly ObservableCollection<AutoSaveFolderChoice> folderChoices = [new("Windows Temp", "")];
+
+    // The temp folder of Windows, then the last folder that the user chose, if any.
+    // That folder stays after a pick of the temp folder: a combo box fails when its list loses an item during a pick.
+    public IReadOnlyList<AutoSaveFolderChoice> FolderChoices => folderChoices;
+
+    // A combo box writes null while its list changes. Null is no pick.
+    public AutoSaveFolderChoice? SelectedFolderChoice
+    {
+        get
+        {
+            if (string.IsNullOrWhiteSpace(Folder))
+                return folderChoices[0];
+
+            return folderChoices[^1];
+        }
+        set
+        {
+            if (value is not null)
+                Folder = value.Path;
+        }
+    }
+
+    public void ChooseFolder(string path) => Folder = path;
+
+    partial void OnFolderChanged(string value)
+    {
+        Change(settings => settings.Folder = value);
+        if (!string.IsNullOrWhiteSpace(value))
+            ShowChosenFolder(new AutoSaveFolderChoice(value, value));
+
+        OnPropertyChanged(nameof(SelectedFolderChoice));
+    }
+
+    private void ShowChosenFolder(AutoSaveFolderChoice chosen)
+    {
+        if (folderChoices.Contains(chosen))
+            return;
+
+        if (folderChoices.Count > 1)
+            folderChoices.RemoveAt(1);
+
+        folderChoices.Add(chosen);
+    }
 
     // Changes one key of the current autosave settings. The other keys keep their values.
     private void Change(Action<AutoSaveSettings> change)
