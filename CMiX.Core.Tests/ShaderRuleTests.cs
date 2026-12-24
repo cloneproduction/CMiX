@@ -24,7 +24,7 @@ public class ShaderRuleTests
     private static readonly Regex OwnTexture = new(@"\bstage\s+Texture2D\s+\w+\s*;", RegexOptions.Compiled);
     private static readonly Regex NegativeDefault = new(@"\[\s*Default\s*\([^)]*-", RegexOptions.Compiled);
     private static readonly Regex BaseAsName = new(@"\bbase\b(?!\s*\.)", RegexOptions.Compiled);
-    private static readonly Regex OverrideCore = new(@"\boverride\b[^;{}()]*\bCore\s*\(", RegexOptions.Compiled);
+    private static readonly Regex OverrideCore = new(@"\boverride\b[^;{}()]*\b(Core|CoreMix|Level|MapColor)\s*\(", RegexOptions.Compiled);
     private static readonly Regex ShaderBases = new(@"\bshader\s+\w+[^:{]*:([^{]*)\{", RegexOptions.Compiled);
     // A read without a level. SampleLevel is a read with a level.
     private static readonly Regex SampleWithoutLevel = new(@"\.\s*Sample\s*\(", RegexOptions.Compiled);
@@ -114,7 +114,7 @@ public class ShaderRuleTests
     {
         var hits = AllShaders().Where(file => OverrideCore.IsMatch(Code(file))).Select(Relative).ToList();
 
-        Assert.True(hits.Count == 0, "Remove override before Core. It is a compile error (E0213):" + Environment.NewLine + string.Join(Environment.NewLine, hits));
+        Assert.True(hits.Count == 0, "Remove override before Core, CoreMix, Level or MapColor. It is a compile error (E0213):" + Environment.NewLine + string.Join(Environment.NewLine, hits));
     }
 
     [Fact]
