@@ -1437,7 +1437,8 @@ BarrelBlurChroma reads Samples taps; tap i has the place `t = i / Samples` and r
 with d the position of the pixel from the composition center in composition heights. So a positive Distort pulls the
 reads toward the center. The weight of tap i is `(lo * (1 - w), w, (1 - lo) * (1 - w)) ^ (1 / 2.2)` for red, green and
 blue, with lo 1 for t up to 0.5, else 0, and w a tent that is 1 at t 0.5 and 0 at t 1/6 and 5/6. Each channel is the
-weighted mean of its taps. The alpha is the mean of the tap alphas, weighted by the mean of the three weights. A blur is
+weighted mean of its taps, each multiplied by its alpha, divided by the alpha of the result. The alpha is the mean of the
+tap alphas, weighted by the mean of the three weights. A blur is
 light, so it runs on linear values. At the default, Distort 0, the node gives the exact input. A row names only the pins
 that it sets. The other pins keep their defaults.
 

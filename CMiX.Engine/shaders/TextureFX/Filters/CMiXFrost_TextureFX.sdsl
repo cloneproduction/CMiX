@@ -45,6 +45,8 @@ shader CMiXFrost_TextureFX : CMiXFilterBase, CMiXNoiseHash, CMiXColorSpaceMath
 
         float t = Random(cuv) * (TapCount - 1);
         int k = min(int(t), TapCount - 2);
-        return lerp(TapRing(cuv, k, radius), TapRing(cuv, k + 1, radius), saturate(t - k));
+        float4 a = PremultiplyAlpha(TapRing(cuv, k, radius));
+        float4 b = PremultiplyAlpha(TapRing(cuv, k + 1, radius));
+        return UnpremultiplyAlpha(lerp(a, b, saturate(t - k)));
     }
 };

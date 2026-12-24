@@ -76,13 +76,13 @@ shader CMiXBlurNoise_TextureFX : CMiXFilterBase, CMiXNoiseHash, CMiXColorSpaceMa
             // A tint lerps on encoded values.
             float f = 0.5 - 0.5 * 0.70710678 * (dir.y - dir.x);
             float3 tint = ToLinear(lerp(tintA, tintB, f));
-            sum += w * float4(c.rgb * tint, c.a);
+            sum += w * PremultiplyAlpha(float4(c.rgb * tint, c.a));
             weights += w;
             position += stepLength * dir / Aspect();
         }
 
         PathResult result = (PathResult)0;
-        result.Color = sum / max(weights, 1e-5);
+        result.Color = UnpremultiplyAlpha(sum / max(weights, 1e-5));
         result.End = position;
         return result;
     }

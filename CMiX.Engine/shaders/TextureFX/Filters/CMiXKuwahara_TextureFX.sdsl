@@ -78,7 +78,9 @@ shader CMiXKuwahara_TextureFX : CMiXFilterBase, CMiXColorSpaceMath
         float sectorWeights = 0;
         for (int i = 0; i < sectors; i++)
         {
-            float4 colorSum = 0;
+            // The variance uses the plain colors, so the edge of a cutout still counts as an edge.
+            float4 premultipliedSum = 0;
+            float3 colorSum = 0;
             float3 squareSum = 0;
             float tapWeights = 0;
             for (int j = 0; j < samples; j++)
@@ -89,19 +91,20 @@ shader CMiXKuwahara_TextureFX : CMiXFilterBase, CMiXColorSpaceMath
                 float angle = i * wedge + across;
                 float4 c = Tap(cuv, distance * radius * float2(cos(angle), sin(angle)), mip);
                 float w = TapWeight(distance * cos(across), distance * sin(across), wedge / 2);
-                colorSum += c * w;
+                premultipliedSum += PremultiplyAlpha(c) * w;
+                colorSum += c.rgb * w;
                 squareSum += c.rgb * c.rgb * w;
                 tapWeights += w;
             }
 
-            float4 mean = colorSum / max(tapWeights, 1e-5);
-            float variance = max(Luma(squareSum / max(tapWeights, 1e-5) - mean.rgb * mean.rgb), 0);
+            float3 mean = colorSum / max(tapWeights, 1e-5);
+            float variance = max(Luma(squareSum / max(tapWeights, 1e-5) - mean * mean), 0);
             float deviation = clamp(sqrt(variance) * StepsPerUnit, 1e-6, StepsPerUnit);
             float sectorWeight = 1 / (1 + pow(deviation, sharpness));
-            sum += mean * sectorWeight;
+            sum += premultipliedSum / max(tapWeights, 1e-5) * sectorWeight;
             sectorWeights += sectorWeight;
         }
 
-        return sum / max(sectorWeights, 1e-30);
+        return UnpremultiplyAlpha(sum / max(sectorWeights, 1e-30));
     }
 };

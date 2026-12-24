@@ -26,6 +26,17 @@ shader CMiXColorSpaceMath
         return float4(c, lerp(a.a, b.a, n));
     }
 
+    // A mean of texels weights the color by the alpha, so a transparent texel adds no color.
+    float4 PremultiplyAlpha(float4 c)
+    {
+        return float4(c.rgb * c.a, c.a);
+    }
+
+    float4 UnpremultiplyAlpha(float4 c)
+    {
+        return float4(c.rgb / max(c.a, 1e-5), c.a);
+    }
+
     // Rec.709.
     float Luma(float3 c)
     {

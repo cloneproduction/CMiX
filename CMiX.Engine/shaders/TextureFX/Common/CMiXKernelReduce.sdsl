@@ -53,11 +53,11 @@ shader CMiXKernelReduce : Texturing, CMiXTileParams, CMiXValueRead
             float2 offset = KernelOffset(i, samples);
             float4 c = t.SampleLevel(linearSampler, KernelUV(cuv, offset, radius), mip);
             float w = KernelWeight(offset, softness);
-            sum += c * w;
+            sum += PremultiplyAlpha(c) * w;
             weights += w;
         }
 
-        return sum / max(weights, 1e-5);
+        return UnpremultiplyAlpha(sum / max(weights, 1e-5));
     }
 
     // reduce: -1 the min, 0 the mean, 1 the max, per channel. radius is in composition texels: the pad reach. mip is the level of each read.
@@ -72,13 +72,13 @@ shader CMiXKernelReduce : Texturing, CMiXTileParams, CMiXValueRead
             float2 offset = KernelOffset(i, samples);
             float4 c = t.SampleLevel(linearSampler, KernelUV(cuv, offset, radius), mip);
             float w = KernelWeight(offset, softness);
-            sum += c * w;
+            sum += PremultiplyAlpha(c) * w;
             weights += w;
             lo = min(lo, c);
             hi = max(hi, c);
         }
 
-        return ReduceEnds(sum / max(weights, 1e-5), lo, hi, reduce);
+        return ReduceEnds(UnpremultiplyAlpha(sum / max(weights, 1e-5)), lo, hi, reduce);
     }
 
     // As ReduceKernel, but the min and the max are the whole tap with the lowest or the highest ReadValue: its color and its alpha.
@@ -95,7 +95,7 @@ shader CMiXKernelReduce : Texturing, CMiXTileParams, CMiXValueRead
             float2 offset = KernelOffset(i, samples);
             float4 c = t.SampleLevel(linearSampler, KernelUV(cuv, offset, radius), mip);
             float w = KernelWeight(offset, softness);
-            sum += c * w;
+            sum += PremultiplyAlpha(c) * w;
             weights += w;
 
             float value = ReadValue(c, read);
@@ -111,6 +111,6 @@ shader CMiXKernelReduce : Texturing, CMiXTileParams, CMiXValueRead
             }
         }
 
-        return ReduceEnds(sum / max(weights, 1e-5), lo, hi, reduce);
+        return ReduceEnds(UnpremultiplyAlpha(sum / max(weights, 1e-5)), lo, hi, reduce);
     }
 };

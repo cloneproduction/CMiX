@@ -46,25 +46,28 @@ shader CMiXKuwaharaSquare_TextureFX : CMiXFilterBase, CMiXColorSpaceMath
         for (int box = 0; box < BoxCount; box++)
         {
             float2 direction = BoxDirection(box) * spacing;
-            float4 colorSum = 0;
+            // The variance uses the plain colors, so the edge of a cutout still counts as an edge.
+            float4 premultipliedSum = 0;
+            float3 colorSum = 0;
             float3 squareSum = 0;
             for (int y = 0; y < samples; y++)
             {
                 for (int x = 0; x < samples; x++)
                 {
                     float4 c = Tap(cuv, float2(x, y) * direction, mip);
-                    colorSum += c;
+                    premultipliedSum += PremultiplyAlpha(c);
+                    colorSum += c.rgb;
                     squareSum += c.rgb * c.rgb;
                 }
             }
 
             float count = samples * samples;
-            float4 mean = colorSum / count;
-            float variance = Luma(squareSum / count - mean.rgb * mean.rgb);
+            float3 mean = colorSum / count;
+            float variance = Luma(squareSum / count - mean * mean);
             if (variance < lowest)
             {
                 lowest = variance;
-                result = mean;
+                result = UnpremultiplyAlpha(premultipliedSum / count);
             }
         }
 
