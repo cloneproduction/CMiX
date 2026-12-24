@@ -430,7 +430,7 @@ shader CMiXBlendModes : ShaderUtils, CMiXColorSpaceMath
         float4 top = saturate(c1);
         float4 dark = 1.0 - pow(pow(1.0 - bottom, power) + pow(saturate(1.0 - 2.0 * top), power), 1.0 / power);
         float4 light = pow(pow(bottom, power) + pow(saturate(2.0 * top - 1.0), power), 1.0 / power);
-        return (top < 0.5) ? dark : light;
+        return saturate((top < 0.5) ? dark : light);
     }
 
     float4 BlendInterpolation(float4 c0, float4 c1)
