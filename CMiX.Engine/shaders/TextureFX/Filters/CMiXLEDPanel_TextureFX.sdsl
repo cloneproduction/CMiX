@@ -24,8 +24,8 @@ shader CMiXLEDPanel_TextureFX : CMiXFilterBase, CMiXColorSpaceMath
         float size = max(Size.Compute(), 1e-3);
         float stagger = Stagger.Compute();
 
-        // The position in cells. The grid starts at a composition texel corner next to the composition center.
-        float2 middle = floor(CompositionResolution * 0.5);
+        // The position in cells. The grid starts at GridOrigin.
+        float2 middle = GridOrigin();
         float2 p = (cuv * CompositionResolution - middle) / size;
 
         int column = int(floor(p.x));

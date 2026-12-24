@@ -27,8 +27,8 @@ shader CMiXLego_TextureFX : CMiXFilterBase, CMiXColorSpaceMath, CMiXNoiseHash
     {
         float size = max(Size.Compute() * 10, 1e-3);
 
-        // The position in bricks. The grid starts at a composition texel corner next to the composition center.
-        float2 middle = floor(CompositionResolution * 0.5);
+        // The position in bricks. The grid starts at GridOrigin.
+        float2 middle = GridOrigin();
         float2 p = (cuv * CompositionResolution - middle) / size;
         float2 brick = floor(p);
 

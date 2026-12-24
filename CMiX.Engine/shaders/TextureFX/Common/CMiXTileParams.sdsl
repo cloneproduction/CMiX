@@ -53,6 +53,12 @@ shader CMiXTileParams
         return (floor(ctex) + 0.5) / CompositionResolution;
     }
 
+    // The start of a grid of whole composition texels: the texel corner at the composition center. On an odd size it is half a texel before the center.
+    float2 GridOrigin()
+    {
+        return floor(CompositionResolution * 0.5);
+    }
+
     // A texture that is not connected has the size 0.
     bool IsConnected(Texture2D t)
     {

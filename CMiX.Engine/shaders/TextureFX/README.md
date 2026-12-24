@@ -102,6 +102,7 @@ A file follows these rules:
 * `CompositionToTileUV(compositionUV)`: composition UV to tile UV.
 * `TileToCompositionTexel(tileUV)`: tile UV to a position in composition texels.
 * `CompositionTexelIndex(tileUV, viewSize)`: the integer composition texel of a tile pixel. The integer math gives the same bits on every machine.
+* `GridOrigin()`: the start of a grid of whole composition texels, the texel corner at the composition center. On an odd size it is half a texel before the center. Lego, LED Panel and CRT use it. The lattice of `CMiXLatticeCells` starts at the exact center.
 
 `Common/CMiXScreenTile.sdsl` is the vertex stage remap for sources. It must be the last entry of the inheritance list.
 

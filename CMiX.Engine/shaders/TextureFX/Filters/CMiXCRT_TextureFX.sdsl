@@ -76,8 +76,8 @@ shader CMiXCRT_TextureFX : CMiXFilterBase
         }
         else
         {
-            // The position in emulated pixels. The grid starts at a composition texel corner next to the composition center.
-            float2 middle = floor(CompositionResolution * 0.5);
+            // The position in emulated pixels. The grid starts at GridOrigin.
+            float2 middle = GridOrigin();
             float2 p = (position * CompositionResolution - middle) / size;
             float2 pixel = floor(p);
             float2 dst = pixel + 0.5 - p;
