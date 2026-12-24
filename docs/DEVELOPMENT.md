@@ -185,6 +185,18 @@ To add a value to a control:
    - A filter adds the value to the list of its type, in the order of the shader pins: `Bindables` (float),
      `BindableIntegers` (integer), `Colors` or `Switches`. An enum is in no list.
    - A modifier adds a float to `Bindables`. It adds an integer or a boolean with `Modulators.Add`.
+   - A new modifier takes one of these bases. Its model takes the base with the same name plus `Model`.
+     - No value that a modulator can change: `Modifier`. With such a value: `ModulatableModifier`.
+     - With the Type list (each entity or the whole group): `ModeModifier`. With Type and a Count: `SpreadModifier`.
+     - Add a row to `Owners` and `SavedKeys` of `ModifierTests`, and to `ValuePaths` if it has float values.
+       The tests fail without these rows.
+
+     ```
+     Modifier
+     └── ModulatableModifier     + modulators
+         └── ModeModifier        + Type
+             └── SpreadModifier  + Count
+     ```
 3. In a test, build the control with `ControlFactory.Create(typeof(X))`. Do not
    use `GetRequiredService<X>()`: a control that DI builds has no default.
 
