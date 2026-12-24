@@ -435,7 +435,7 @@ are in `.claude/CLAUDE.md`, section Folders and names of the Studio.
   - `Shell/FileDrop`: the files that the user drops from disk: the rules of the tree (`TreeFileDropRules`) and the drop behaviors. The rules of a path (`PathDropRules`) are in `CMiX.Core/Assets`.
   - `Shell/Areas`: what each area of the main window can show (`PanelChoice`).
   - `Shell/Windows`: what the main window and the main menu bind (`Main`, `MainMenu`).
-  - `Shell/Editing`: the types that join an edit of a CMiX.UI control to Core: the undo scope of a stroke (`StrokeUndoScope`), the ramp sync (`RampEditSync`), the value drag of an editor (`ValueDragOfEditor`).
+  - `Shell/Editing`: the types that join an edit of a CMiX.UI control to Core: the undo scope of a stroke (`StrokeUndoScope`), the sync of an editor with a Core value (`EditSync`, the base of `CurveEditSync`, `StepsEditSync` and `RampEditSync`), the value drag of an editor (`ValueDragOfEditor`).
   - `Shell/Themes`: `Generic.axaml`, the shared styles in `Styles`, the icons in `StudioIcons` and the converters in `Converters.axaml`.
     The control theme of a Studio control is next to its class, for example `Views/Assets/Mesh/FrameMeshShape.axaml`.
   - `Shell/DependencyInjection`: `AddCMiXStudio`, the one registration of the Studio graph that the app and the tests call.
@@ -649,7 +649,7 @@ The keys are in the shortcut scope `Curve`. [`CurveGestureDefaults`](../CMiX.UI/
 
 ### The bridge
 
-[`CurveEditSync`](../CMiX.Studio.Avalonia/Shell/Editing/CurveEditSync.cs) keeps the points of the editor and the Core value equal in both directions. [`EditorCurveValue`](../CMiX.Studio.Avalonia/Views/Curves/EditorCurveValue.axaml) takes the value in its `Value` property. It builds the sync, and it adds the row of shape toggles. The views [`ColorCurves`](../CMiX.Studio.Avalonia/Views/Texturing/Filters/ColorCurves.axaml) and [`CurveModulator`](../CMiX.Studio.Avalonia/Views/Modulation/Modulators/Timed/CurveModulator.axaml) use it.
+[`CurveEditSync`](../CMiX.Studio.Avalonia/Shell/Editing/CurveEditSync.cs) keeps the points of the editor and the Core value equal in both directions. [`EditorCurveValue`](../CMiX.Studio.Avalonia/Views/Curves/EditorCurveValue.axaml) takes the value in its `Value` property. It builds the sync, and it adds the row of shape toggles. `EditorStepsValue` and `EditorRampValue` take their value in the same way: the sync lives while the view is in the window, and a new value makes a new sync. [`EditSync`](../CMiX.Studio.Avalonia/Shell/Editing/EditSync.cs) is the base of the three syncs: it does not load a value that the editor already shows, and it writes only a value that differs. In CMiX.UI, the data of an Editor control is an `IEditorData`, and the control follows its `Changed` event with an `EditorDataWatcher`. The views [`ColorCurves`](../CMiX.Studio.Avalonia/Views/Texturing/Filters/ColorCurves.axaml) and [`CurveModulator`](../CMiX.Studio.Avalonia/Views/Modulation/Modulators/Timed/CurveModulator.axaml) use it.
 
 The ghost curves of Red, Green and Blue have the dimmed color of their channel (`ColorCurvesGhostBrushesConverter`). The ghost curves of Master and Alpha are gray. The `Channel` of the filter is view state. It writes no undo step and no message.
 
@@ -698,6 +698,14 @@ The light bar is the step of `PlayheadAt`. It follows the clock of the Studio th
 [`LFOModulator`](../CMiX.Core/Modulation/Modulators/Timed/LFOModulator.cs) and [`RandomModulator`](../CMiX.Core/Modulation/Modulators/Timed/RandomModulator.cs) follow the beat or the seconds. They are in the `Timed` folder with the Curve and the Step, the modulators of `TimedModulatorBase`. `TimedModulatorBase` holds the beat, the Center, the Width and the `Timing` of the four. `EasedModulatorBase` adds the Easing for the LFO, the Random and the Step. The Curve modulator has no Easing: its curve is the shape. `Signal` holds the FFT and the Integrator. There is no Beat LFO and no Beat Random. `LegacyTypeNames` opens their old models as an LFO and a Random. The output of the LFO is `Value`, then `Cycles` and `Gate`. `Phase` moves the LFO along its wave, from 0 to 1.
 
 The LFO card shows the wave in a read-only `EditorCurve` (`IsReadOnly`): no press, no key, no menu, no focus and no point marks. [`WaveCurve`](../CMiX.Core/Modulation/Modulators/Timed/WaveCurve.cs) gives the curve of the `WaveType`, bent by the Easing through `TweenerFloat32` of VL.CoreLib, the easing that the engine uses. The graph clips Back and Elastic easings to its box. The output does not clip.
+
+A new timed modulator has three files, and no list to change:
+
+- The class, in `CMiX.Core/Modulation/Modulators/Timed`: it extends `EasedModulatorBase` when it has an Easing, else `TimedModulatorBase`. It writes `PlayheadAt`, its `Outputs` and its own values. `RandomModulator` is the shortest example. The Add menu finds it because it is an `IModulator`.
+- The model, next to the class: `<Class>Model`, a record of `EasedModulatorModelBase` or `TimedModulatorModelBase`, with one property for each own value, of the same name.
+- The view, in `Views/Modulation/Modulators/Timed`: it has the name of the class. It holds `PanelCenterWidth`, `PanelTiming`, its own fields and, with an Easing, the `Easing` view.
+
+The engine needs a patch for the new modulator. A change of a model raises `SyncProtocol.Version`.
 
 ## Sync over Redis
 
