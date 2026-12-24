@@ -131,7 +131,7 @@ public class ModifierTests
     public static TheoryData<Type, string[]> SavedKeys => new TheoryData<Type, string[]>
     {
         { typeof(AlphaModifier), new[] { "IsExpanded", "ModulatorManager", "Value" } },
-        { typeof(BillboardModifier), new string[0] },
+        { typeof(BillboardModifier), new[] { "IsExpanded" } },
         { typeof(CharWriterModifier), new[] { "IsExpanded" } },
         { typeof(CircularSpreadModifier), new[]
             {
@@ -145,7 +145,7 @@ public class ModifierTests
                 "ModulatorManager", "Saturation", "Value",
             }
         },
-        { typeof(ColorPaletteModifier), new[] { "ColorManager", "Resample" } },
+        { typeof(ColorPaletteModifier), new[] { "ColorManager", "IsExpanded", "Resample" } },
         { typeof(ComposableVisibilityModifier), new[] { "IsExpanded", "ModulatorManager", "Visible" } },
         { typeof(FlipModifier), new[]
             {
@@ -186,7 +186,7 @@ public class ModifierTests
                 "Uniform", "X", "Y", "Z",
             }
         },
-        { typeof(SplitModifier), new[] { "Separator", "Type" } },
+        { typeof(SplitModifier), new[] { "IsExpanded", "Separator", "Type" } },
         { typeof(TargetModifier), new[] { "IsExpanded", "ModulatorManager", "X", "Y", "Z" } },
         { typeof(TexCoordModifier), new[]
             {
@@ -335,6 +335,27 @@ public class ModifierTests
     public void AddableModifierType_OfThePanel_IsAnIModifier(Type type)
     {
         Assert.True(typeof(IModifier).IsAssignableFrom(type), $"{type.Name} is not an IModifier.");
+    }
+
+    [Theory]
+    [MemberData(nameof(AddableModifierTypes))]
+    public void AddableModifierType_OfThePanel_IsAModifier(Type type)
+    {
+        Assert.True(typeof(Modifier).IsAssignableFrom(type), $"{type.Name} is not a Modifier.");
+    }
+
+    [Theory]
+    [MemberData(nameof(AddableModifierTypes))]
+    public void FromModel_OfAClosedModifier_StaysClosed(Type type)
+    {
+        var factory = TestServiceProviderFactory.Create().GetRequiredService<ControlFactory>();
+        var modifier = (Modifier)factory.Create(type);
+        modifier.IsExpanded = false;
+
+        var loaded = (Modifier)factory.Create(type);
+        loaded.FromModel(modifier.ToModel());
+
+        Assert.False(loaded.IsExpanded);
     }
 
     [Fact]

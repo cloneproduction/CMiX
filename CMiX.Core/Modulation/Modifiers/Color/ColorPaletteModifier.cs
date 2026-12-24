@@ -2,18 +2,16 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 using CMiX.Core.Entities;
-using CMiX.Core.Prefabs;
 using CMiX.Core.Prefabs.Managers;
 using CMiX.Core.Rendering.Lights;
 using CMiX.Foundation.BaseControls;
 using CMiX.Foundation.Factories;
-using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace CMiX.Core.Modulation.Modifiers;
 
 [ModifierPanel(typeof(LightEntity))]
 [ModifierPanel(typeof(Entity))]
-public partial class ColorPaletteModifier : Item, IModifier, IDisposable
+public class ColorPaletteModifier : Modifier, IDisposable
 {
     public ColorPaletteModifier(PartFactory parts)
     {
@@ -23,9 +21,6 @@ public partial class ColorPaletteModifier : Item, IModifier, IDisposable
 
     public PrefabManager ColorManager { get; set; }
     public GenericValue<ResamplingMethod> Resample { get; set; }
-
-    [ObservableProperty]
-    private bool isExpanded = true;
 
     public void Dispose()
     {

@@ -2,15 +2,13 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 using CMiX.Core.Entities;
-using CMiX.Core.Prefabs;
 using CMiX.Foundation.BaseControls;
 using CMiX.Foundation.Factories;
-using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace CMiX.Core.Modulation.Modifiers;
 
 [ModifierPanel(typeof(TextEntity))]
-public partial class SplitModifier : Item, IModifier
+public class SplitModifier : Modifier
 {
     public SplitModifier(PartFactory parts)
     {
@@ -20,7 +18,4 @@ public partial class SplitModifier : Item, IModifier
 
     public GenericValue<string> Separator { get; set; }
     public GenericValue<SplitType> Type { get; set; }
-
-    [ObservableProperty]
-    private bool isExpanded = true;
 }

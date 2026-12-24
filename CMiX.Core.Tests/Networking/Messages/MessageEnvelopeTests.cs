@@ -3,6 +3,8 @@
 
 using System.Text.Json;
 using CMiX.Core.Compositing;
+using CMiX.Core.Factories;
+using CMiX.Core.Modulation.Modifiers;
 using CMiX.Core.Persistence;
 using CMiX.Core.Tests.Support;
 using CMiX.Foundation;
@@ -50,5 +52,20 @@ public class MessageEnvelopeTests
                 Assert.Equal(Json(add.Model), Json(readAdd.Model));
             },
             message => Assert.Equal(remove, message));
+    }
+
+    [Fact]
+    public void Envelope_OfAClosedModifier_ComesBackClosed()
+    {
+        var factory = TestServiceProviderFactory.Create().GetRequiredService<ControlFactory>();
+        var modifier = (TranslateModifier)factory.Create(typeof(TranslateModifier));
+        modifier.IsExpanded = false;
+        var envelope = MessageEnvelope.Of("peer", new MessageAddItem(Guid.NewGuid(), modifier.ToModel(), 0));
+
+        var read = MessagePackSerialization.Deserialize<MessageEnvelope>(
+            new ReadOnlyMemory<byte>(MessagePackSerialization.Serialize(envelope)));
+
+        var add = Assert.IsType<MessageAddItem>(read.Payload);
+        Assert.False(Assert.IsType<TranslateModifierModel>(add.Model).IsExpanded);
     }
 }

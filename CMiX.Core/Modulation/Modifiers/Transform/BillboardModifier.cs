@@ -2,21 +2,11 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 using CMiX.Core.Entities;
-using CMiX.Core.Prefabs;
-using CMiX.Foundation.BaseControls;
-using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace CMiX.Core.Modulation.Modifiers;
 
 [HiddenInMenu]
 [ModifierPanel(typeof(Entity))]
-public partial class BillboardModifier : Item, IModifier
+public class BillboardModifier : Modifier
 {
-    public BillboardModifier()
-    {
-        isExpanded = true;
-    }
-
-    [ObservableProperty]
-    private bool isExpanded = true;
 }
