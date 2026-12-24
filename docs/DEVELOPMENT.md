@@ -665,7 +665,7 @@ The shader [`CMiXColorCurves_TextureFX.sdsl`](../CMiX.Engine/shaders/TextureFX/F
 
 The length of the curve in beats comes from `BeatIndex`: 2 to the power of the index. In Seconds it is the `Seconds` value. [`CurveTimeGridConverter`](../CMiX.Studio.Avalonia/Views/Modulation/Modulators/Timed/CurveTimeGridConverter.cs) gives the editor a [`TimeGrid`](../CMiX.UI/Controls/Graphs/TimeGrid.cs): the length, the band steps, the most bands and the cells of a unit. The graph draws every other band darker, with the start of each band as a label. [`GraphBands`](../CMiX.UI/Controls/Graphs/GraphBands.cs) draws the bands, the cell lines and the labels. The step editor uses it too, with `TimeGrid.Steps(count)`: a band is 4 steps, and it has no labels. `Center` and `Width` scale the output.
 
-The playhead of the editor shows in both modes. In Loop it reads the steady `Phase` of `BeatAnimations` through the animated value of the beat of the modulator. In Once it runs from the last Trigger to the end of the curve and waits there. The playhead follows the clock of the Studio, not the phase of the engine.
+The playhead of the editor shows in both modes. In Loop it reads the steady `Phase` of `BeatAnimations` through the animated value of the beat of the modulator. In Once it runs from the last Trigger to the end of the curve and waits there. The playhead follows the clock of the Studio, not the phase of the engine. Pause of the master beat holds the clock of the Studio, so the pulse of the beat and every playhead hold too.
 
 ### The Step modulator
 

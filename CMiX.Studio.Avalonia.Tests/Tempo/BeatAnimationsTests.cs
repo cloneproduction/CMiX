@@ -2,6 +2,7 @@
 using Avalonia.Headless.XUnit;
 using CMiX.Core.Modulation.Modulators;
 using CMiX.Core.Tempo;
+using CMiX.Foundation.BaseControls;
 using CMiX.Studio.Avalonia.Tempo;
 using CMiX.Studio.Avalonia.Tests.Support;
 using Microsoft.Extensions.DependencyInjection;
@@ -263,6 +264,135 @@ public class BeatAnimationsTests
         animatedDouble.Tick(1000, 0);
 
         Assert.Equal(0, animatedDouble.Phase, 9);
+    }
+
+    [AvaloniaFact]
+    public void Pause_OnAndOffTwice_HoldsTheClockAndLetsItGoOn()
+    {
+        var animations = NewAttached(out var masterBeat);
+
+        for (var i = 0; i < 2; i++)
+        {
+            masterBeat.Pause.Value = true;
+            AssertClockHolds(animations);
+
+            masterBeat.Pause.Value = false;
+            AssertClockRuns(animations);
+        }
+    }
+
+    [AvaloniaFact]
+    public void Tick_InPause_KeepsThePulseAndTheTimeOfAnObservedBeat()
+    {
+        var animations = NewAttached(out var masterBeat);
+        var beat = (AnimatedDouble)masterBeat.AnimatedDouble;
+        var changes = 0;
+        PropertyChangedEventHandler handler = (_, _) => changes++;
+        beat.PropertyChanged += handler;
+        System.Threading.Thread.Sleep(ShortWait);
+        masterBeat.Pause.Value = true;
+        animations.Tick();
+        var position = beat.AnimationPosition;
+        var elapsed = beat.ElapsedMilliseconds;
+        changes = 0;
+
+        System.Threading.Thread.Sleep(ShortWait);
+        animations.Tick();
+
+        Assert.True(elapsed > 0);
+        Assert.Equal(position, beat.AnimationPosition);
+        Assert.Equal(elapsed, beat.ElapsedMilliseconds);
+        Assert.Equal(0, changes);
+        beat.PropertyChanged -= handler;
+    }
+
+    [AvaloniaFact]
+    public void BPM_ChangedInPause_MakesANewStoryboardAndKeepsTheClockOnHold()
+    {
+        var animations = NewAttached(out var masterBeat);
+        masterBeat.Pause.Value = true;
+        var held = animations.ClockMilliseconds;
+        var built = animations.AnimatedDoubles[0];
+
+        masterBeat.BPM = masterBeat.BPM / 2;
+
+        Assert.NotSame(built, animations.AnimatedDoubles[0]);
+        AssertClockHolds(animations);
+        Assert.Equal(held, animations.ClockMilliseconds);
+    }
+
+    [AvaloniaFact]
+    public void Resync_InPause_StartsThePhaseFromZeroAtThePlay()
+    {
+        var animations = NewAttached(out var masterBeat);
+        var beat = (AnimatedDouble)masterBeat.AnimatedDouble;
+        PropertyChangedEventHandler handler = (_, _) => { };
+        beat.PropertyChanged += handler;
+        System.Threading.Thread.Sleep(ShortWait);
+        masterBeat.Pause.Value = true;
+        animations.Tick();
+        Assert.True(beat.Phase > 0);
+
+        masterBeat.Resync.ClickCommand.Execute(null);
+        System.Threading.Thread.Sleep(ShortWait);
+        animations.Tick();
+        Assert.Equal(0, beat.Phase);
+
+        var held = animations.ClockMilliseconds;
+        masterBeat.Pause.Value = false;
+        System.Threading.Thread.Sleep(ShortWait);
+        animations.Tick();
+
+        Assert.True(beat.Phase > 0);
+        Assert.Equal((beat.ElapsedMilliseconds - held) % beat.Period / beat.Period, beat.Phase, 9);
+        beat.PropertyChanged -= handler;
+    }
+
+    [AvaloniaTheory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void FromModel_WithPauseOn_HoldsTheClock(bool isLoadedBeforeAttach)
+    {
+        var provider = TestServiceProviderFactory.Create();
+        var masterBeat = provider.GetRequiredService<MasterBeat>();
+        var animations = provider.GetRequiredService<BeatAnimations>();
+        var model = new MasterBeatModel { Pause = new GenericValueModel<bool>(true) };
+
+        if (isLoadedBeforeAttach)
+            masterBeat.FromModel(model);
+        animations.Attach();
+        if (!isLoadedBeforeAttach)
+            masterBeat.FromModel(model);
+
+        AssertClockHolds(animations);
+
+        masterBeat.FromModel(new MasterBeatModel());
+        AssertClockRuns(animations);
+    }
+
+    private const int ShortWait = 20;
+
+    private static void AssertClockHolds(BeatAnimations animations)
+    {
+        var before = animations.ClockMilliseconds;
+        System.Threading.Thread.Sleep(ShortWait);
+        Assert.Equal(before, animations.ClockMilliseconds);
+    }
+
+    private static void AssertClockRuns(BeatAnimations animations)
+    {
+        var before = animations.ClockMilliseconds;
+        System.Threading.Thread.Sleep(ShortWait);
+        Assert.True(animations.ClockMilliseconds > before);
+    }
+
+    private static BeatAnimations NewAttached(out MasterBeat masterBeat)
+    {
+        var provider = TestServiceProviderFactory.Create();
+        var animations = provider.GetRequiredService<BeatAnimations>();
+        animations.Attach();
+        masterBeat = provider.GetRequiredService<MasterBeat>();
+        return animations;
     }
 
     private static BeatAnimations NewBeatAnimations() =>

@@ -34,7 +34,9 @@ public class BeatAnimations : ObservableObject
     {
         _masterBeat.PropertyChanged += OnMasterBeatChanged;
         _masterBeat.Resync.Click += OnResync;
+        _masterBeat.Pause.PropertyChanged += OnPauseChanged;
 
+        ApplyPause();
         MakeStoryBoard(_masterBeat.Periods);
         _masterBeat.AnimatedDoubleProvider = AnimatedDoubleAt;
         UpdateAnimatedDouble();
@@ -48,6 +50,24 @@ public class BeatAnimations : ObservableObject
         // A multiply or a divide moves only the index, and MakeStoryBoard keeps a storyboard with the same periods.
         MakeStoryBoard(_masterBeat.Periods);
         UpdateAnimatedDouble();
+    }
+
+    private void OnPauseChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName == nameof(MasterBeat.Pause.Value))
+            ApplyPause();
+    }
+
+    // Pause holds the clock. The pulse and every playhead hold with it.
+    private void ApplyPause()
+    {
+        if (_masterBeat.Pause.Value)
+        {
+            _stopwatch.Stop();
+            return;
+        }
+
+        _stopwatch.Start();
     }
 
     private IAnimatedDouble? AnimatedDoubleAt(int index)
@@ -83,7 +103,7 @@ public class BeatAnimations : ObservableObject
         }
 
         // The clock never goes back: a new storyboard only starts its phases again.
-        _stopwatch.Start();
+        ApplyPause();
         _storyBoardStartMilliseconds = ClockMilliseconds;
         StartIfObserved();
     }
@@ -104,7 +124,7 @@ public class BeatAnimations : ObservableObject
 
     public bool IsRunning => _timer.IsEnabled;
 
-    // The time of the clock in milliseconds since the first storyboard. It never goes back.
+    // The time that the clock ran, in milliseconds. It holds in Pause and never goes back.
     public double ClockMilliseconds => _stopwatch.Elapsed.TotalMilliseconds;
 
     private void OnObservationStarted(object? sender, EventArgs e)

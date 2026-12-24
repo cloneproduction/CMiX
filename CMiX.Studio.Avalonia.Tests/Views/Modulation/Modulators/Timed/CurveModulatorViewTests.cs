@@ -82,6 +82,52 @@ public class CurveModulatorViewTests : IDisposable
     }
 
     [AvaloniaFact]
+    public void Playhead_InPause_HoldsAndMovesAgainAfterPlay()
+    {
+        var modulator = NewModulator();
+        var editor = ShowEditor(modulator);
+        TickAfterAWait();
+        modulator.MasterBeat.Pause.Value = true;
+        TickAfterAWait();
+        var held = editor.Playhead;
+
+        TickAfterAWait();
+        Assert.Equal(held, editor.Playhead);
+
+        modulator.MasterBeat.Pause.Value = false;
+        TickAfterAWait();
+        Assert.NotEqual(held, editor.Playhead);
+    }
+
+    [AvaloniaFact]
+    public void Play_InPauseInOnce_StartsThePlayheadWhenTheClockGoesOn()
+    {
+        var modulator = NewModulator();
+        modulator.Mode.Value = CurvePlayMode.Once;
+        modulator.Timing.Timebase.Value = Timebase.Seconds;
+        modulator.Timing.Seconds.Value = 60;
+        var editor = ShowEditor(modulator);
+        modulator.MasterBeat.Pause.Value = true;
+        TickAfterAWait();
+
+        modulator.Play.ClickCommand.Execute(null);
+        TickAfterAWait();
+        Assert.Equal(0d, modulator.PlayheadAt(modulator.AnimatedDouble.ElapsedMilliseconds));
+        Assert.Equal(1d, editor.Playhead);
+
+        modulator.MasterBeat.Pause.Value = false;
+        TickAfterAWait();
+        Assert.InRange(editor.Playhead, double.Epsilon, 0.5);
+    }
+
+    private void TickAfterAWait()
+    {
+        Thread.Sleep(20);
+        _provider.GetRequiredService<BeatAnimations>().Tick();
+        Dispatcher.UIThread.RunJobs();
+    }
+
+    [AvaloniaFact]
     public void Mode_InLoopOnDifferentEnds_KeepsTheEndsInTheCoreAndInTheEditor()
     {
         var modulator = NewModulator();
