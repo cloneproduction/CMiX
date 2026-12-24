@@ -211,12 +211,13 @@ shader CMiXBlendModes : ShaderUtils, CMiXColorSpaceMath
 
     float4 BlendDivide(float4 c0, float4 c1)
     {
-        return c0 / max(c1, 1e-5);
+        // The result stops at 1, or at the backdrop when the backdrop is above 1.
+        return min(c0 / max(c1, 1e-5), max(c0, 1.0));
     }
 
     float4 BlendColorDodge(float4 c0, float4 c1)
     {
-        return c0 / max(1.0 - c1, 1e-5);
+        return min(c0 / max(1.0 - c1, 1e-5), max(c0, 1.0));
     }
 
     float4 BlendHardlight(float4 c0, float4 c1)
