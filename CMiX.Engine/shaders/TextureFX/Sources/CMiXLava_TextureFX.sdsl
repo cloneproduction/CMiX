@@ -2,7 +2,7 @@
 [Category("Source")]
 [Summary("Generates a lava noise between two colors: a turbulence of a gradient noise whose gradients Phi distorts")]
 [Tags("lava, turbulence, noise, fbm, fire")]
-shader CMiXLava_TextureFX : CMiXSourceBase, CMiXNoiseHash, CMiXLevelColor
+shader CMiXLava_TextureFX : CMiXLevelSourceBase, CMiXNoiseHash
 {
     // The number of cells of the first octave per composition height. The cells are square on any composition.
     static const float Cells = 4.0;
@@ -21,24 +21,6 @@ shader CMiXLava_TextureFX : CMiXSourceBase, CMiXNoiseHash, CMiXLevelColor
     // Scales each gradient by 1.79 - 4.27 * Phi * its squared length, so Phi weakens the long gradients more than the short ones.
     [Default(0.0f)]
     compose ComputeFloat Phi;
-
-    // Scales the noise around 0.5.
-    [Default(1.0f)]
-    compose ComputeFloat Contrast;
-
-    // Adds to the noise after Contrast.
-    [Default(0.0f)]
-    compose ComputeFloat Bias;
-
-    // The color at the noise 0.
-    [Color]
-    [Default(0.0f, 0.0f, 0.0f, 1.0f)]
-    compose ComputeColor ColorA;
-
-    // The color at the noise 1.
-    [Color]
-    [Default(1.0f, 1.0f, 1.0f, 1.0f)]
-    compose ComputeColor ColorB;
 
     // The gradient of the corner i: a point near an octahedron, from the integer hash as from the permutation of the old noise.
     float3 CornerGradient(int3 i, float seed)
@@ -96,13 +78,10 @@ shader CMiXLava_TextureFX : CMiXSourceBase, CMiXNoiseHash, CMiXLevelColor
         return sum;
     }
 
-    // The noise is a level: 0.5 shows as mid grey. The lerp of the two colors runs on encoded values, then decodes.
-    float4 Core(float2 cuv)
+    float Level(float2 cuv)
     {
         float seed = Seed.Compute();
         float3 p = float3((cuv - 0.5) * Aspect() * Cells, Time.Compute());
-        float n = Turbulence(p, seed, Phi.Compute());
-        n = LevelContrast(n, Contrast.Compute(), Bias.Compute());
-        return LerpPerceptual(ColorA.Compute(), ColorB.Compute(), n);
+        return Turbulence(p, seed, Phi.Compute());
     }
 };

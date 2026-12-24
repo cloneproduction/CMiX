@@ -35,7 +35,8 @@ public class ShaderRuleTests
     // The methods carry the prefix Blend, so a pin of a filter can take the name of a mode (Hue, Saturation, Color).
     private static readonly Regex BlendCase = new(@"case\s+(\d+)\s*:\s*col\s*=\s*Blend(\w+)\s*\(", RegexOptions.Compiled);
 
-    private static readonly string[] UberBases = ["CMiXFilterBase", "CMiXSourceBase", "CMiXMixerBase"];
+    private static readonly string[] SourceBases = ["CMiXSourceBase", "CMiXLevelSourceBase"];
+    private static readonly string[] UberBases = ["CMiXFilterBase", "CMiXMixerBase", .. SourceBases];
     private static readonly string[] OldBases = ["FilterBase", "MixerBase"];
 
     // A file (the end of its path) and why it breaks the rule. The test fails for an entry that no longer breaks it.
@@ -268,8 +269,8 @@ public class ShaderRuleTests
             if (file.EndsWith("_TextureFX.sdsl", StringComparison.Ordinal) && !bases.Any(UberBases.Contains))
                 otherBase.Add(file);
 
-            if (TextureSource.IsMatch(code) && !bases.Contains("CMiXSourceBase"))
-                wrong.Add($"{Relative(file)} is a [TextureSource] and does not inherit CMiXSourceBase");
+            if (TextureSource.IsMatch(code) && !bases.Any(SourceBases.Contains))
+                wrong.Add($"{Relative(file)} is a [TextureSource] and does not inherit one of {string.Join(", ", SourceBases)}");
         }
 
         Assert.True(wrong.Count == 0, string.Join(Environment.NewLine, wrong));
@@ -286,8 +287,9 @@ public class ShaderRuleTests
             var code = Code(file);
             var bases = Bases(code);
 
-            if (bases.Contains("CMiXSourceBase") && !TextureSource.IsMatch(code))
-                wrong.Add($"{Relative(file)} inherits CMiXSourceBase and is not a [TextureSource]");
+            var isSourceBase = SourceBases.Contains(Path.GetFileNameWithoutExtension(file));
+            if (bases.Any(SourceBases.Contains) && !isSourceBase && !TextureSource.IsMatch(code))
+                wrong.Add($"{Relative(file)} inherits a source base and is not a [TextureSource]");
 
             foreach (var name in OldBases.Where(bases.Contains))
                 wrong.Add($"{Relative(file)} inherits {name}. Use the CMiX base");

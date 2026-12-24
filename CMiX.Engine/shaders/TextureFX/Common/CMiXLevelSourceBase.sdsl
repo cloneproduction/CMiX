@@ -1,0 +1,31 @@
+// The base of a source that gives one level per pixel. The base applies Contrast and Bias, then lerps from Color A to Color B.
+shader CMiXLevelSourceBase : CMiXSourceBase, CMiXLevelColor
+{
+    // Scales the level around 0.5.
+    [Default(1.0f)]
+    compose ComputeFloat Contrast;
+
+    // Adds to the level after Contrast.
+    [Default(0.0f)]
+    compose ComputeFloat Bias;
+
+    // The color at the level 0.
+    [Color]
+    [Default(0.0f, 0.0f, 0.0f, 1.0f)]
+    compose ComputeColor ColorA;
+
+    // The color at the level 1.
+    [Color]
+    [Default(1.0f, 1.0f, 1.0f, 1.0f)]
+    compose ComputeColor ColorB;
+
+    // The level of the source at cuv, from 0 to 1, before Contrast and Bias.
+    abstract float Level(float2 cuv);
+
+    // The level 0.5 shows as mid grey. The lerp of the two colors runs on encoded values, then decodes.
+    float4 Core(float2 cuv)
+    {
+        float n = LevelContrast(Level(cuv), Contrast.Compute(), Bias.Compute());
+        return LerpPerceptual(ColorA.Compute(), ColorB.Compute(), n);
+    }
+};

@@ -2,7 +2,7 @@
 [Category("Source")]
 [Summary("Generates a fractal sum of octaves of a value or gradient noise between two colors, plain or ridged")]
 [Tags("noise, fbm, fractal, octaves, ridged, clouds")]
-shader CMiXFbm_TextureFX : CMiXSourceBase, CMiXNoiseHash, CMiXLevelColor
+shader CMiXFbm_TextureFX : CMiXLevelSourceBase, CMiXNoiseHash
 {
     // The number of cells of the first octave per composition height. The cells are square on any composition.
     static const float Cells = 8.0;
@@ -19,14 +19,6 @@ shader CMiXFbm_TextureFX : CMiXSourceBase, CMiXNoiseHash, CMiXLevelColor
     [EnumType("CMiX.Shaders.NoiseKind, CMiX.Core")]
     int Kind = 1;
 
-    // Scales the noise around 0.5.
-    [Default(1.0f)]
-    compose ComputeFloat Contrast;
-
-    // Adds to the noise after Contrast.
-    [Default(0.0f)]
-    compose ComputeFloat Bias;
-
     // The number of octaves, 1 to 8.
     int Octaves = 4;
 
@@ -42,23 +34,10 @@ shader CMiXFbm_TextureFX : CMiXSourceBase, CMiXNoiseHash, CMiXLevelColor
     [Default(0.0f)]
     compose ComputeFloat Ridged;
 
-    // The color at the noise 0.
-    [Color]
-    [Default(0.0f, 0.0f, 0.0f, 1.0f)]
-    compose ComputeColor ColorA;
-
-    // The color at the noise 1.
-    [Color]
-    [Default(1.0f, 1.0f, 1.0f, 1.0f)]
-    compose ComputeColor ColorB;
-
-    // The noise is a level: 0.5 shows as mid grey. The lerp of the two colors runs on encoded values, then decodes.
-    float4 Core(float2 cuv)
+    float Level(float2 cuv)
     {
         float seed = Seed.Compute();
         float3 p = float3((cuv - 0.5) * Aspect() * Cells, Time.Compute());
-        float n = Fbm(p, seed, Kind, clamp(Octaves, 1, MaxOctaves), Lacunarity.Compute(), max(Gain.Compute(), 0), saturate(Ridged.Compute()));
-        n = LevelContrast(n, Contrast.Compute(), Bias.Compute());
-        return LerpPerceptual(ColorA.Compute(), ColorB.Compute(), n);
+        return Fbm(p, seed, Kind, clamp(Octaves, 1, MaxOctaves), Lacunarity.Compute(), max(Gain.Compute(), 0), saturate(Ridged.Compute()));
     }
 };

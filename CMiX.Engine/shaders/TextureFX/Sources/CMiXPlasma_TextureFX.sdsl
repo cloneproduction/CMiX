@@ -2,7 +2,7 @@
 [Category("Source")]
 [Summary("Generates a plasma between two colors: rings of sine waves, warped three times by more sine waves")]
 [Tags("plasma, sine, waves, rings, psychedelic")]
-shader CMiXPlasma_TextureFX : CMiXSourceBase, CMiXLevelColor
+shader CMiXPlasma_TextureFX : CMiXLevelSourceBase
 {
     // The shared time pin: 1 moves the phase of each wave by one radian.
     [Default(0.0f)]
@@ -11,24 +11,6 @@ shader CMiXPlasma_TextureFX : CMiXSourceBase, CMiXLevelColor
     // The frequency of the last rings along x and y: sqrt(100 * Frequency) radians per unit of position.
     [Default(1.0f, 1.0f)]
     compose ComputeFloat2 Frequency;
-
-    // Scales the value around 0.5.
-    [Default(1.0f)]
-    compose ComputeFloat Contrast;
-
-    // Adds to the value after Contrast.
-    [Default(0.0f)]
-    compose ComputeFloat Bias;
-
-    // The color at the value 0.
-    [Color]
-    [Default(0.0f, 0.0f, 0.0f, 1.0f)]
-    compose ComputeColor ColorA;
-
-    // The color at the value 1.
-    [Color]
-    [Default(1.0f, 1.0f, 1.0f, 1.0f)]
-    compose ComputeColor ColorB;
 
     // The distance of x to the three points -c.r, -c.g and -c.b on the diagonal.
     float3 Lengths(float2 x, float3 c)
@@ -49,12 +31,9 @@ shader CMiXPlasma_TextureFX : CMiXSourceBase, CMiXLevelColor
         return Luma(c);
     }
 
-    // The value is a level: 0.5 shows as mid grey. The lerp of the two colors runs on encoded values, then decodes.
-    float4 Core(float2 cuv)
+    float Level(float2 cuv)
     {
         float2 x = (cuv - 0.5) * Aspect();
-        float n = PlasmaValue(x, Time.Compute());
-        n = LevelContrast(n, Contrast.Compute(), Bias.Compute());
-        return LerpPerceptual(ColorA.Compute(), ColorB.Compute(), n);
+        return PlasmaValue(x, Time.Compute());
     }
 };

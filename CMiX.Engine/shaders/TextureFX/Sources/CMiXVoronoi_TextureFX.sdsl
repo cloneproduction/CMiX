@@ -2,7 +2,7 @@
 [Category("Source")]
 [Summary("Generates a cellular noise between two colors: the distance to the nearest point, the cell borders, a flat value per cell or rings inside the cells")]
 [Tags("voronoi, worley, cellular, cells, border, dots")]
-shader CMiXVoronoi_TextureFX : CMiXSourceBase, CMiXNoiseHash, CMiXLevelColor
+shader CMiXVoronoi_TextureFX : CMiXLevelSourceBase, CMiXNoiseHash
 {
     // The number of cells per composition height. The cells are square on any composition.
     static const float Cells = 8.0;
@@ -34,24 +34,6 @@ shader CMiXVoronoi_TextureFX : CMiXSourceBase, CMiXNoiseHash, CMiXLevelColor
     // 0 keeps the full contrast of the rings of Inside. 1 fades them out toward the cell border.
     [Default(0.0f)]
     compose ComputeFloat InsideFade;
-
-    // Scales the value around 0.5.
-    [Default(1.0f)]
-    compose ComputeFloat Contrast;
-
-    // Adds to the value after Contrast.
-    [Default(0.0f)]
-    compose ComputeFloat Bias;
-
-    // The color at the value 0.
-    [Color]
-    [Default(0.0f, 0.0f, 0.0f, 1.0f)]
-    compose ComputeColor ColorA;
-
-    // The color at the value 1.
-    [Color]
-    [Default(1.0f, 1.0f, 1.0f, 1.0f)]
-    compose ComputeColor ColorB;
 
     float MetricDistance(float2 d)
     {
@@ -105,13 +87,10 @@ shader CMiXVoronoi_TextureFX : CMiXSourceBase, CMiXNoiseHash, CMiXLevelColor
         }
     }
 
-    // The value is a level: 0.5 shows as mid grey. The lerp of the two colors runs on encoded values, then decodes.
-    float4 Core(float2 cuv)
+    float Level(float2 cuv)
     {
         float seed = Seed.Compute();
         float2 p = (cuv - 0.5) * Aspect() * Cells;
-        float n = VoronoiValue(p, seed);
-        n = LevelContrast(n, Contrast.Compute(), Bias.Compute());
-        return LerpPerceptual(ColorA.Compute(), ColorB.Compute(), n);
+        return VoronoiValue(p, seed);
     }
 };
