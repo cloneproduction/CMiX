@@ -84,6 +84,7 @@ A schema in the chat follows these rules:
   fits the need, propose the new part as a question for the owner.
 - A plan for a refactor lists each name it keeps, changes or adds, with the reason. A plan for a new control
   compares it, part by part, with the nearest control that exists, and names the parts that they share.
+- A plan that merges copies says what each copy does alone, with a test. No shared part for two uses.
 - A plan has phases and steps. Each step has a complexity: 1 goes to a Sonnet subagent, 2 to 4 to an Opus
   subagent, 5 needs the whole context and stays with the main agent. Execute phase by phase.
 - Each step names what the owner checks in the Studio, else the test that proves it.
@@ -236,6 +237,7 @@ The compiler does not check these names. Ask the owner before you change one.
 
 - Unit tests use xUnit, `TestServiceProviderFactory.Create()` for a real object graph, and the test doubles
   of the `Support` folder of each test project.
+- A view test uses the real model.
 - Tests run in two tiers. Never a full suite before the end of a plan.
   1. Each step: `--filter FullyQualifiedName~<Type>Tests` for every type that changed, the tests that the brief
      names, SizeLiteralTests, ColorLiteralTests, CaptionBindingTests, TestNameTests, XmlnsPrefixTests and StaticStateTests.
@@ -257,5 +259,6 @@ The compiler does not check these names. Ask the owner before you change one.
 - Build and test in the repo. Only while the Studio runs (`Get-Process CMiX.Studio.Avalonia`), use a scratch
   copy at `D:\scratch\CMiX\<session id>`: `robocopy <repo> <copy> /MIR /XD bin obj .git .vs`. Edit only in
   the repo. Never delete the copy of another session. At the end, ask the owner to remove your own copy.
+- After a probe in the scratch copy, touch the changed files before the build.
 - Old `.cmix` files can break. Say in one line what breaks (`ProjectFileCompatibilityTests`). No user file is
   stored in the repository.
