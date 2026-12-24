@@ -10,13 +10,10 @@
     d:DesignWidth="400">
 
     <ui:ListBoxCaptioned
+        ui:ContentControlSlots.ReservesTrailing="True"
         Caption="Type"
         ItemsSource="{Views:EnumValues {x:Type Modifiers:ModifierMode}}"
         ResetCommand="{Binding Mode.ResetCommand}"
-        SelectedItem="{Binding Mode.Value}">
-        <ui:ListBoxCaptioned.TrailingContent>
-            <Border Width="{DynamicResource ControlHeightMD}" />
-        </ui:ListBoxCaptioned.TrailingContent>
-    </ui:ListBoxCaptioned>
+        SelectedItem="{Binding Mode.Value}" />
 
 </Modulation:UserControlModulatable>

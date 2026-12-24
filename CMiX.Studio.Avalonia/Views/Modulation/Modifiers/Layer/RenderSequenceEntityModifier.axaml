@@ -19,6 +19,7 @@
             DataContext="{Binding Control}" />
 
         <ui:ListBoxCaptioned
+            ui:ContentControlSlots.ReservesTrailing="True"
             Caption="Entity Type"
             ItemsSource="{Views:EnumValues {x:Type Modifiers:EntityType}}"
             ResetCommand="{Binding EntityType.ResetCommand}"

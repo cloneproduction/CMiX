@@ -17,14 +17,11 @@
             DataContext="{Binding ModifierModeSelector}" />
 
         <ui:ListBoxCaptioned
+            ui:ContentControlSlots.ReservesTrailing="True"
             Caption="Color Mode"
             ItemsSource="{Views:EnumValues {x:Type Colors:ColorMode}}"
             ResetCommand="{Binding ColorMode.ResetCommand}"
-            SelectedItem="{Binding ColorMode.Value}">
-          <ui:ListBoxCaptioned.TrailingContent>
-            <Border Width="{DynamicResource ControlHeightMD}" />
-          </ui:ListBoxCaptioned.TrailingContent>
-        </ui:ListBoxCaptioned>
+            SelectedItem="{Binding ColorMode.Value}" />
 
         <ui:StackPanelPositioned>
 
