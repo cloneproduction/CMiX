@@ -45,7 +45,7 @@ shader CMiXHeightShadows_TextureFX : CMiXFilterBase, CMiXNoiseHash
         int2 texel = CompositionTexel();
         float blur = Blur.Compute();
         float sharpness = Sharpness.Compute();
-        float blurPower = BlurPower.Compute();
+        float blurPower = max(BlurPower.Compute(), 1e-3);
         float4 center = MarchAt(cuv, 0);
 
         // The largest blur amount of the taps that are not lower than the pixel.
