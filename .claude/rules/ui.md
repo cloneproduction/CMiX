@@ -92,7 +92,7 @@ A control never sets the space around itself. Its parent sets it.
 ## Input
 
 - A float value from 0 to 1 is a `SliderModulatable`, with no limits written. Every other number is a drag value.
-  `FilterSliderRuleTests` keeps it so for the filter views.
+  `SliderRuleTests` keeps it so for the views of the filters and of the texture sources.
 - A slider and a drag value are not the same kind of control: a stitched group holds only sliders, or no slider.
   The same test keeps it so.
 - A control with a temporary mode (an edit, a rename, a recording, a grab, a drag) implements `IModeTemporary`
