@@ -4,6 +4,7 @@
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
+using Avalonia.Controls.Templates;
 using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
 using Avalonia.Layout;
@@ -537,5 +538,87 @@ public class StitchedGroupTests
 
         Assert.Equal(new Thickness(Line), SwatchOutline(swatch).BorderThickness);
         Assert.Equal(Tokens.Get<CornerRadius>("CornerRadiusAll"), SwatchOutline(swatch).CornerRadius);
+    }
+
+    // The rows of a list do not inherit the Stitched flag of its panel, so the list sets it.
+    private static ItemsControl CreateList(int count)
+    {
+        var list = new ItemsControl
+        {
+            ItemsPanel = new FuncTemplate<Panel?>(() => new StackPanelPositioned()),
+            ItemTemplate = new FuncDataTemplate<string>((_, _) => new DragValue()),
+            ItemsSource = Enumerable.Range(0, count).Select(index => $"Row {index}").ToList(),
+        };
+        PositionedControl.SetStitched(list, true);
+        return list;
+    }
+
+    private static List<DragValue> ShowRows(Control root)
+    {
+        TestWindow.Show(root, 300, 300);
+        Dispatcher.UIThread.RunJobs();
+        return RowsOf(root);
+    }
+
+    private static List<DragValue> RowsOf(Control root) => root.GetVisualDescendants().OfType<DragValue>().ToList();
+
+    private static List<ControlPosition> PositionsOf(List<DragValue> rows) => rows.Select(PositionedControl.GetPosition).ToList();
+
+    private static List<ControlPosition> InnerPositionsOf(List<DragValue> rows) =>
+        rows.Select(row => PositionedControl.GetPosition(Parts.Find<BorderPositioned>(row, "borderValueDisplay"))).ToList();
+
+    [AvaloniaTheory]
+    [InlineData(1, new[] { ControlPosition.All })]
+    [InlineData(2, new[] { ControlPosition.Top, ControlPosition.Bottom })]
+    [InlineData(3, new[] { ControlPosition.Top, ControlPosition.Middle, ControlPosition.Bottom })]
+    public void Show_TheRowsOfAList_TakeTheirPlacesInTheColumn(int count, ControlPosition[] expected)
+    {
+        var rows = ShowRows(CreateList(count));
+
+        Assert.Equal(expected, PositionsOf(rows));
+        Assert.Equal(expected, InnerPositionsOf(rows));
+    }
+
+    [AvaloniaFact]
+    public void Show_AListAfterAWrittenRow_EqualsAWrittenColumn()
+    {
+        var written = new StackPanelPositioned { Children = { new DragValue(), new DragValue(), new DragValue() } };
+        var expected = ShowRows(new StackPanelPositioned { Children = { new DragValue(), written } });
+        var rows = ShowRows(new StackPanelPositioned { Children = { new DragValue(), CreateList(3) } });
+
+        Assert.Equal(4, rows.Count);
+        Assert.Equal(ControlPosition.Top, PositionedControl.GetPosition(rows[0]));
+        Assert.Equal(PositionsOf(expected), PositionsOf(rows));
+        Assert.Equal(InnerPositionsOf(expected), InnerPositionsOf(rows));
+        Assert.Equal(expected.Select(PositionedControl.GetColumnPosition), rows.Select(PositionedControl.GetColumnPosition));
+        Assert.Equal(ValueCornersOf(expected), ValueCornersOf(rows));
+    }
+
+    private static List<CornerRadius> ValueCornersOf(List<DragValue> rows) =>
+        rows.Select(row => Parts.Find<Border>(row, "borderValueDisplay").CornerRadius).ToList();
+
+    [AvaloniaFact]
+    public void Position_ARowOfAListThatShowsOrHides_GivesThePositionsAgain()
+    {
+        var list = CreateList(3);
+        var rows = ShowRows(list);
+        var wrapper = list.ContainerFromIndex(2)!;
+
+        wrapper.IsVisible = false;
+        Dispatcher.UIThread.RunJobs();
+        Assert.Equal([ControlPosition.Top, ControlPosition.Bottom], PositionsOf(rows).Take(2));
+
+        wrapper.IsVisible = true;
+        Dispatcher.UIThread.RunJobs();
+        Assert.Equal([ControlPosition.Top, ControlPosition.Middle, ControlPosition.Bottom], PositionsOf(rows));
+    }
+
+    [AvaloniaFact]
+    public void Show_TheRowsOfAStitchedList_AreStitched()
+    {
+        var rows = ShowRows(CreateList(3));
+
+        Assert.Equal(3, rows.Count);
+        Assert.All(rows, row => Assert.True(PositionedControl.GetStitched(row)));
     }
 }

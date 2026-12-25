@@ -5,6 +5,7 @@ using System.Collections.Generic;
 using System.Linq;
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Controls.Presenters;
 using Avalonia.Controls.Primitives;
 using Avalonia.Input;
 using Avalonia.VisualTree;
@@ -12,7 +13,7 @@ using Avalonia.VisualTree;
 namespace CMiX.UI.Positioning;
 
 // Gives a row of controls their positions: the first and the last visible control take the outer corners.
-// A plain Panel or a plain ContentControl in a row is a slot: it draws nothing, so its content takes its position and its Stitched flag.
+// A plain Panel, a plain ContentControl or the ContentPresenter of a list item in a row is a slot: it draws nothing, so its content takes its position and its Stitched flag.
 // A column also gives each control its place as the column position: a row inside the control inherits it.
 internal static class ChildPositions
 {
@@ -22,6 +23,7 @@ internal static class ChildPositions
         PositionedControl.StitchedProperty.Changed.AddClassHandler<Control>((slot, _) => PassToContent(slot));
         PositionedControl.ColumnPositionProperty.Changed.AddClassHandler<Control>((slot, _) => PassToContent(slot));
         ContentControl.ContentProperty.Changed.AddClassHandler<ContentControl>((slot, _) => PassToContent(slot));
+        ContentPresenter.ChildProperty.Changed.AddClassHandler<ContentPresenter>((slot, _) => PassToContent(slot));
         StyledElement.ParentProperty.Changed.AddClassHandler<Control>((content, _) => PassToContent(content.Parent as Control));
         Visual.IsVisibleProperty.Changed.AddClassHandler<Control>((child, _) => (child.GetVisualParent() as IPanelPositioned)?.UpdateChildPositions());
         StackPanel.SpacingProperty.Changed.AddClassHandler<StackPanelPositioned>((row, _) => UpdateInnerPanels(row));
@@ -97,12 +99,15 @@ internal static class ChildPositions
     }
 
     private static bool IsSlot(Control control) =>
-        control.GetType() == typeof(Panel) || control.GetType() == typeof(ContentControl);
+        control.GetType() == typeof(Panel) || control.GetType() == typeof(ContentControl) || control.GetType() == typeof(ContentPresenter);
 
     private static bool IsSlotInRow(Control slot)
     {
         if (!IsSlot(slot))
             return false;
+        // The wrapper of a list item: its logical parent is the list, its visual parent is the panel.
+        if (slot is ContentPresenter)
+            return slot.GetVisualParent() is DockPanelPositioned or StackPanelPositioned;
         if (slot.Parent is DockPanelPositioned or StackPanelPositioned)
             return true;
         return slot.Parent is Control parent && IsSlotInRow(parent);
@@ -111,6 +116,7 @@ internal static class ChildPositions
     private static IEnumerable<Control> ContentOf(Control slot) => slot switch
     {
         ContentControl { Content: Control content } => [content],
+        ContentPresenter { Child: Control child } => [child],
         Panel panel => panel.Children,
         _ => [],
     };
