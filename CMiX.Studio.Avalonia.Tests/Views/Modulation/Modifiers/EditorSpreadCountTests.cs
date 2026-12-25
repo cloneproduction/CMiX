@@ -84,7 +84,6 @@ public class EditorSpreadCountTests : IDisposable
 
         var editor = Part<EditorSpreadCount>(view);
 
-        Assert.Equal(string.Empty, editor.Caption);
         Assert.Equal(["Count"], ModulatableCaptions.Of(editor));
         Assert.Equal(["Count", "1"], VisibleTexts.Of(editor));
     }

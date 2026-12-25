@@ -1,4 +1,4 @@
-<Modulation:UserControlModulatable
+<UserControl
     x:Class="CMiX.Studio.Avalonia.Views.Modulation.Modifiers.EditorSpreadCount"
     xmlns="https://github.com/avaloniaui"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
@@ -13,4 +13,4 @@
         DataContext="{Binding Count}"
         IsEnabled="{Binding DataContext.ModifierModeSelector.Mode.Value, ElementName=editorSpreadCount, Converter={x:Static ui:EnumMatchConverter.Instance}, ConverterParameter={x:Static Modifiers:ModifierMode.ToSpread}}" />
 
-</Modulation:UserControlModulatable>
+</UserControl>

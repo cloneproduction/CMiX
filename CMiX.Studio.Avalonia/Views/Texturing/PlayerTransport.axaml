@@ -1,4 +1,4 @@
-<Modulation:UserControlModulatable
+<UserControl
     x:Class="CMiX.Studio.Avalonia.Views.Texturing.PlayerTransport"
     xmlns="https://github.com/avaloniaui"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
@@ -19,4 +19,4 @@
 
     </ui:StackPanelPositioned>
 
-</Modulation:UserControlModulatable>
+</UserControl>

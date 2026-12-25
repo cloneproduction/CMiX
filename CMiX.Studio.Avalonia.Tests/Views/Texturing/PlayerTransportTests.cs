@@ -62,7 +62,6 @@ public class PlayerTransportTests : IDisposable
     {
         var transport = Show();
 
-        Assert.Equal(string.Empty, transport.Caption);
         Assert.Equal(["Play", "Do Seek"], ModulatableCaptions.Of(transport));
         Assert.Equal(["Play", "Do Seek"], VisibleTexts.Of(transport));
     }
@@ -74,7 +73,7 @@ public class PlayerTransportTests : IDisposable
         var transport = Show((t, p) =>
         {
             player = p;
-            t.ModulatorManager = player.ModulatorManager;
+            UserControlModulatable.SetModulatorManager(t, player.ModulatorManager);
         });
 
         var assigns = transport.GetVisualDescendants().OfType<ButtonModulatorAssign>().ToList();

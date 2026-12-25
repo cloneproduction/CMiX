@@ -29,7 +29,6 @@ public class ModifierModeSelectorTests : IDisposable
         window.Show();
         window.Settle();
 
-        Assert.Equal(string.Empty, view.Caption);
         Assert.True(string.IsNullOrEmpty(ControlTitle.Of(view)));
         Assert.Equal(["Type", "Per Instance", "To Spread"], VisibleTexts.Of(view));
     }
