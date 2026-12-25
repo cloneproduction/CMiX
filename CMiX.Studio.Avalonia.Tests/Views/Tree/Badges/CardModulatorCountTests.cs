@@ -4,13 +4,10 @@
 using Avalonia.Controls;
 using Avalonia.Headless.XUnit;
 using Avalonia.VisualTree;
-using CMiX.Core.Entities;
 using CMiX.Core.Modulation;
 using CMiX.Core.Modulation.Modifiers;
 using CMiX.Core.Modulation.Modulators;
 using CMiX.Core.Prefabs.Managers;
-using CMiX.Core.Texturing.Filters;
-using CMiX.Core.Texturing.Sources;
 using CMiX.Studio.Avalonia.Tests.Support;
 using CMiX.Studio.Avalonia.Tree.Badges;
 using CMiX.Studio.Avalonia.Tree.Kinds;
@@ -20,8 +17,6 @@ using CMiX.Studio.Avalonia.Views.Modulation;
 using CMiX.Studio.Avalonia.Views.Tree.Badges;
 using CMiX.UI.Controls.Collection;
 using Xunit;
-using Camera = CMiX.Core.Rendering.Cameras.Camera;
-using LightEntity = CMiX.Core.Rendering.Lights.LightEntity;
 
 namespace CMiX.Studio.Avalonia.Tests.Views.Tree.Badges;
 
@@ -46,16 +41,9 @@ public class CardModulatorCountTests : IDisposable
         }
     }
 
-    // A type that no list of the project can hold fails in ListOf.
-    private static IEnumerable<Type> ItemTypes() =>
-        typeof(IModulatable).Assembly.GetTypes()
-            .Where(type => type.IsClass && !type.IsAbstract)
-            .Where(type => IsFilter(type) || IsSource(type) || typeof(IModulatable).IsAssignableFrom(type))
-            .OrderBy(type => type.FullName, StringComparer.Ordinal);
+    private static IEnumerable<Type> ItemTypes() => CardItems.Types();
 
-    private static bool IsFilter(Type type) => typeof(ITextureFilter).IsAssignableFrom(type);
-
-    private static bool IsSource(Type type) => typeof(ITextureSource).IsAssignableFrom(type);
+    private static bool IsSource(Type type) => CardItems.IsSource(type);
 
     public static TheoryData<Type> Items() => new(ItemTypes());
 
@@ -72,37 +60,6 @@ public class CardModulatorCountTests : IDisposable
         return data;
     }
 
-    // The list of the project that holds an item of this type.
-    private static PrefabManager ListOf(TreeFixtures.Scene scene, Type type)
-    {
-        if (IsSource(type))
-            return scene.Composition.LayerManager;
-
-        if (IsFilter(type))
-            return scene.Layer.TextureModifierManager;
-
-        if (ListRules.CanHold(scene.Layer.GetType(), type))
-            return scene.Layer.ModifierManager;
-
-        if (ListRules.CanHold(typeof(Entity), type))
-            return ModifiersOfNew(scene.Layer.ModelEntityManager, typeof(Entity));
-
-        if (ListRules.CanHold(typeof(TextEntity), type))
-            return ModifiersOfNew(scene.Layer.ModelEntityManager, typeof(TextEntity));
-
-        if (ListRules.CanHold(typeof(Camera), type))
-            return ModifiersOfNew(scene.Layer.CameraManager, typeof(Camera));
-
-        Assert.True(ListRules.CanHold(typeof(LightEntity), type), $"{type.Name}: no owner can hold this modifier.");
-        return ModifiersOfNew(scene.Layer.LightManager, typeof(LightEntity));
-    }
-
-    private static PrefabManager ModifiersOfNew(PrefabManager owners, Type ownerType)
-    {
-        owners.AddItem(ownerType);
-        return ((IModifiable)owners.ManagerData.Items[^1]).ModifierManager;
-    }
-
     private static void AddModulators(IModulatable item, int count)
     {
         for (var i = 0; i < count; i++)
@@ -114,7 +71,7 @@ public class CardModulatorCountTests : IDisposable
         PrefabManager list = null!;
         var scene = TreeFixtures.CreateScene([1], s =>
         {
-            list = ListOf(s, type);
+            list = CardItems.ListOf(s, type);
             list.AddItem(type);
             AddModulators((IModulatable)list.ManagerData.Items[^1], modulators);
         });
