@@ -720,7 +720,7 @@ public class FactoryPresetsTests
         Assert.Equal(1f, model.Size.Value.Value);
         Assert.Equal(0f, model.Time.Value.Value);
         Assert.Equal(0f, model.Seed.Value.Value);
-        Assert.Equal(1f, model.GreyScale.Value.Value);
+        Assert.Equal(1f, model.Grayscale.Value.Value);
     }
 
     [Fact]

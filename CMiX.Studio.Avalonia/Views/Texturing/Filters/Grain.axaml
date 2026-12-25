@@ -30,7 +30,7 @@
         </ui:StackPanelPositioned>
 
         <Modulation:SliderModulatable
-            DataContext="{Binding GreyScale}" />
+            DataContext="{Binding Grayscale}" />
 
     </ui:StackPanelSections>
 
