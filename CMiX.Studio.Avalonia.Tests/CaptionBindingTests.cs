@@ -21,6 +21,8 @@ public class CaptionBindingTests
     private static readonly Regex Tag = new(@"<([\w:.]+)((?:\s+[\w:.]+\s*=\s*""[^""]*"")*)\s*/?>", RegexOptions.Compiled);
     private static readonly Regex Caption = new(@"(?<![\w:.])Caption\s*=\s*""([^""]*)""", RegexOptions.Compiled);
 
+    private const string ColorSelector = "SelectorColor";
+
     private static readonly string[] ModulatableEditors =
     [
         "SliderModulatable",
@@ -110,8 +112,11 @@ public class CaptionBindingTests
             .Where(c => !c.Caption.StartsWith("{Binding", StringComparison.Ordinal))
             .Where(c => !c.Element.EndsWith("ContentCaptioned", StringComparison.Ordinal));
 
-    private static bool IsModulatableEditor(string element) =>
-        ModulatableEditors.Contains(element.Split(':')[^1]);
+    private static bool TakesTheLabelByItself(string element)
+    {
+        var name = element.Split(':')[^1];
+        return name == ColorSelector || ModulatableEditors.Contains(name);
+    }
 
     private static bool Covers((string Path, string? Caption, string Reason) skip, (string File, string Element, string Caption) written)
     {
@@ -143,15 +148,15 @@ public class CaptionBindingTests
     }
 
     [Fact]
-    public void Scan_EveryModulatableEditor_DoesNotWriteTheLabelOfItsValue()
+    public void Scan_EveryModulatableEditorAndColorSelector_DoesNotWriteTheLabelOfItsValue()
     {
         var wrong = Captions()
-            .Where(c => IsModulatableEditor(c.Element) && c.Caption is ("{Binding Label}" or "{Binding Label, Mode=OneWay}"))
+            .Where(c => TakesTheLabelByItself(c.Element) && c.Caption is ("{Binding Label}" or "{Binding Label, Mode=OneWay}"))
             .Select(c => $"{c.Element} in {c.File}")
             .ToList();
 
         Assert.True(wrong.Count == 0,
-            "Remove the caption line, the editor takes the label by itself:" + Environment.NewLine + string.Join(Environment.NewLine, wrong));
+            "Remove the caption line, the control takes the label by itself:" + Environment.NewLine + string.Join(Environment.NewLine, wrong));
     }
 
     [Fact]
