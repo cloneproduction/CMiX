@@ -57,4 +57,12 @@ public class ModulatableVector4Tests
 
         Assert.Equal("Cell Size", vector.Label);
     }
+
+    [Fact]
+    public void Bindables_OfAVector4_AreXYZWInOrder()
+    {
+        var vector = TestServiceProviderFactory.Create().GetRequiredService<ModulatableVector4>();
+
+        Assert.Equal([vector.X, vector.Y, vector.Z, vector.W], vector.Bindables);
+    }
 }

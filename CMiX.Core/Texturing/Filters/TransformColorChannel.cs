@@ -25,7 +25,7 @@ public partial class TransformColorChannel : TextureFilterBase
     public override void FromModel(IControlModel model)
     {
         foreach (var transform in new[] { Transform0, Transform1, Transform2, Transform3 })
-            Modulators.AddOutsidePins(transform.Modulatables);
+            Modulators.AddOutsidePins(transform.Bindables);
         base.FromModel(model);
     }
 

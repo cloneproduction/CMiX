@@ -230,7 +230,7 @@ public class TextureShaderBaseTests
     public void Modulators_OfEveryShader_HoldTheTransformValuesAndTheOpacityOfAFilter(Type type)
     {
         var shader = Create(type);
-        var expected = shader.Transform2D.Modulatables.Cast<IModulatorBindable>().ToList();
+        var expected = shader.Transform2D.Bindables.Cast<IModulatorBindable>().ToList();
         if (shader is TextureFilterBase filter)
             expected.Add(filter.Blend.Opacity);
 
@@ -263,7 +263,7 @@ public class TextureShaderBaseTests
 
         var transforms = new[] { filter.Transform0, filter.Transform1, filter.Transform2, filter.Transform3 };
 
-        Assert.All(transforms.SelectMany(transform => transform.Modulatables),
+        Assert.All(transforms.SelectMany(transform => transform.Bindables),
             value => Assert.Contains((IModulatorBindable)value, filter.Modulators.Bindables));
     }
 

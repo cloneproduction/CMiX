@@ -23,6 +23,6 @@ public class Transform2D : ControlBase
     public ModulatableValue<float> Rotate { get; }
 
     // The values that an owner with modulators adds to them.
-    public IEnumerable<ModulatableValue<float>> Modulatables =>
-        [Translate.X, Translate.Y, Scale.X, Scale.Y, Rotate, UniformScale];
+    public IEnumerable<ModulatableValue<float>> Bindables =>
+        [.. Translate.Bindables, .. Scale.Bindables, Rotate, UniformScale];
 }

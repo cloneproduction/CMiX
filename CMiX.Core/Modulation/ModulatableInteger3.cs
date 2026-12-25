@@ -28,5 +28,5 @@ public class ModulatableInteger3
         return this;
     }
 
-    public IEnumerable<IModulatorBindable> Bindables => [X, Y, Z];
+    public IEnumerable<ModulatableValue<int>> Bindables => [X, Y, Z];
 }

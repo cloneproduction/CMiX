@@ -29,4 +29,6 @@ public class ModulatableVector4 : ControlBase
         Label = LabelText.OfParts(name, X.ValueSource, Y.ValueSource, Z.ValueSource, W.ValueSource);
         return this;
     }
+
+    public IEnumerable<ModulatableValue<float>> Bindables => [X, Y, Z, W];
 }

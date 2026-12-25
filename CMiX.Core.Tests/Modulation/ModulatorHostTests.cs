@@ -135,11 +135,11 @@ public class ModulatorHostTests
     {
         var values = new List<IModulatorBindable>();
         if (control is TextureShaderBase shader)
-            values.AddRange(shader.Transform2D.Modulatables);
+            values.AddRange(shader.Transform2D.Bindables);
         if (control is TextureFilterBase filter)
             values.Add(filter.Blend.Opacity);
         if (control is TransformColorChannel channel)
-            values.AddRange(new[] { channel.Transform0, channel.Transform1, channel.Transform2, channel.Transform3 }.SelectMany(transform => transform.Modulatables));
+            values.AddRange(new[] { channel.Transform0, channel.Transform1, channel.Transform2, channel.Transform3 }.SelectMany(transform => transform.Bindables));
         return values;
     }
 
@@ -193,6 +193,35 @@ public class ModulatorHostTests
         var missing = ValuesOf(control).Except(((IModulatable)control).Modulators.Bindables).ToList();
 
         Assert.Empty(missing);
+    }
+
+    // The parts by name, not from Bindables of the vector. A value that is not a vector has none.
+    private static IModulatorBindable[] PartsOf(object value)
+    {
+        switch (value)
+        {
+            case ModulatableVector2 vector: return [vector.X, vector.Y];
+            case ModulatableVector3 vector: return [vector.X, vector.Y, vector.Z];
+            case ModulatableVector4 vector: return [vector.X, vector.Y, vector.Z, vector.W];
+            case ModulatableInteger3 vector: return [vector.X, vector.Y, vector.Z];
+            default: return [];
+        }
+    }
+
+    [Theory]
+    [MemberData(nameof(ModulatableTypes))]
+    public void Bindables_OfEveryModulatable_HoldThePartsOfEachVectorInOrder(Type type)
+    {
+        var control = Create(type);
+        var bindables = ((IModulatable)control).Modulators.Bindables;
+
+        foreach (var property in type.GetProperties())
+        {
+            var parts = PartsOf(property.GetValue(control));
+            var listed = bindables.SkipWhile(value => value != parts.FirstOrDefault()).Take(parts.Length);
+
+            Assert.True(parts.SequenceEqual(listed), $"{type.Name}.{property.Name}: a part is missing or not in the order X, Y, Z, W.");
+        }
     }
 
     // The engine patch uses these names.
