@@ -6,16 +6,11 @@
     xmlns:Views="clr-namespace:CMiX.Studio.Avalonia.Views"
     xmlns:ViewsTexturing="clr-namespace:CMiX.Studio.Avalonia.Views.Texturing"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
-    d:DesignWidth="400"
-    x:Name="transformColorChannel">
+    d:DesignWidth="400">
 
     <ui:StackPanelSections>
 
-        <ui:StackPanelPositioned>
-
-            <Views:ComboBoxEnumValue Value="{Binding Space}" />
-
-        </ui:StackPanelPositioned>
+        <Views:ComboBoxEnumValue Value="{Binding Space}" />
 
         <ui:ExpanderIndented
             Header="Transform 0"

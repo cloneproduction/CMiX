@@ -23,4 +23,4 @@
         <Views:SamplerState DataContext="{Binding SamplerState}" />
 
     </ui:StackPanelSections>
-</ViewsTexturing:PanelFilter>
+</ViewsTexturing:PanelFilter>

@@ -11,12 +11,8 @@
 
     <ui:StackPanelSections>
 
-        <ui:StackPanelPositioned>
-
-            <Modulation:DragValueModulatable
-                DataContext="{Binding Amount}" />
-
-        </ui:StackPanelPositioned>
+        <Modulation:DragValueModulatable
+            DataContext="{Binding Amount}" />
 
         <Views:ComboBoxEnumValue Value="{Binding Combine}" />
 
