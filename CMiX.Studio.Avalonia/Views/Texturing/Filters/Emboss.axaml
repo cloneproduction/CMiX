@@ -23,10 +23,8 @@
 
         <ui:StackPanelPositioned>
 
-            <Modulation:DragValueModulatable
-                DataContext="{Binding Colored}"
-                Maximum="1"
-                Minimum="0" />
+            <Modulation:SliderModulatable
+                DataContext="{Binding Colored}" />
 
             <Modulation:DragValueModulatable
                 DataContext="{Binding Sharpness}" />

@@ -32,10 +32,8 @@
                 DataContext="{Binding MaskBorder}"
                 Minimum="0" />
 
-            <Modulation:DragValueModulatable
-                DataContext="{Binding HueJitter}"
-                Maximum="1"
-                Minimum="0" />
+            <Modulation:SliderModulatable
+                DataContext="{Binding HueJitter}" />
 
         </ui:StackPanelPositioned>
 

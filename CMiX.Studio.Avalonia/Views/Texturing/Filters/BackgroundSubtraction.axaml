@@ -16,20 +16,14 @@
 
         <ui:StackPanelPositioned>
 
-            <Modulation:DragValueModulatable
-                DataContext="{Binding Threshold}"
-                Maximum="1"
-                Minimum="0" />
+            <Modulation:SliderModulatable
+                DataContext="{Binding Threshold}" />
 
-            <Modulation:DragValueModulatable
-                DataContext="{Binding Softness}"
-                Maximum="1"
-                Minimum="0" />
+            <Modulation:SliderModulatable
+                DataContext="{Binding Softness}" />
 
-            <Modulation:DragValueModulatable
-                DataContext="{Binding Invert}"
-                Maximum="1"
-                Minimum="0" />
+            <Modulation:SliderModulatable
+                DataContext="{Binding Invert}" />
 
         </ui:StackPanelPositioned>
 

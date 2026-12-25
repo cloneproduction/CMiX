@@ -20,8 +20,6 @@
             <ui:StackPanelSections>
 
                 <Modulation:SliderModulatable
-                    Maximum="1"
-                    Minimum="0"
                     DataContext="{Binding Blend.Opacity}" />
 
                 <ui:ComboBoxCaptioned

@@ -15,10 +15,8 @@
 
       <ui:StackPanelPositioned>
 
-        <Modulation:DragValueModulatable
-            DataContext="{Binding Invert}"
-            Maximum="1"
-            Minimum="0" />
+        <Modulation:SliderModulatable
+            DataContext="{Binding Invert}" />
 
         <Modulation:DragValueModulatable
             DataContext="{Binding Opacity}"

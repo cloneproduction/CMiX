@@ -15,25 +15,17 @@
 
         <ui:StackPanelPositioned>
 
-            <Modulation:DragValueModulatable
-                DataContext="{Binding Effect}"
-                Maximum="1"
-                Minimum="0" />
+            <Modulation:SliderModulatable
+                DataContext="{Binding Effect}" />
 
-            <Modulation:DragValueModulatable
-                DataContext="{Binding Color}"
-                Maximum="1"
-                Minimum="0" />
+            <Modulation:SliderModulatable
+                DataContext="{Binding Color}" />
 
-            <Modulation:DragValueModulatable
-                DataContext="{Binding Contrast}"
-                Maximum="1"
-                Minimum="0" />
+            <Modulation:SliderModulatable
+                DataContext="{Binding Contrast}" />
 
-            <Modulation:DragValueModulatable
-                DataContext="{Binding Level}"
-                Maximum="1"
-                Minimum="0" />
+            <Modulation:SliderModulatable
+                DataContext="{Binding Level}" />
 
         </ui:StackPanelPositioned>
 

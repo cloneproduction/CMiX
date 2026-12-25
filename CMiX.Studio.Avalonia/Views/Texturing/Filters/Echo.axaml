@@ -6,8 +6,6 @@
     xmlns:ViewsTexturing="clr-namespace:CMiX.Studio.Avalonia.Views.Texturing">
 
     <Modulation:SliderModulatable
-        DataContext="{Binding Factor}"
-        Maximum="1"
-        Minimum="0" />
+        DataContext="{Binding Factor}" />
 
 </ViewsTexturing:PanelFilter>

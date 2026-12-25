@@ -26,10 +26,8 @@
                 DataContext="{Binding Shape}"
                 Minimum="0" />
 
-            <Modulation:DragValueModulatable
-                DataContext="{Binding FlipY}"
-                Maximum="1"
-                Minimum="0" />
+            <Modulation:SliderModulatable
+                DataContext="{Binding FlipY}" />
 
             <Modulation:DragValueModulatable
                 DataContext="{Binding Mip}"

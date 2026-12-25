@@ -11,10 +11,8 @@
 
     <ui:StackPanelPositioned>
 
-      <Modulation:DragValueModulatable
-          DataContext="{Binding Amount}"
-          Maximum="1"
-          Minimum="0" />
+      <Modulation:SliderModulatable
+          DataContext="{Binding Amount}" />
 
       <Modulation:DragValueModulatable
           DataContext="{Binding Radius}"
@@ -49,10 +47,8 @@
 
         </ui:StackPanelPositioned>
 
-        <Modulation:DragValueModulatable
-            DataContext="{Binding Softness}"
-            Maximum="1"
-            Minimum="0" />
+        <Modulation:SliderModulatable
+            DataContext="{Binding Softness}" />
 
       </ui:StackPanelSections>
 

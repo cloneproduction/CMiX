@@ -20,10 +20,8 @@
           Maximum="1"
           Minimum="-1" />
 
-      <Modulation:DragValueModulatable
-          DataContext="{Binding Pivot}"
-          Maximum="1"
-          Minimum="0" />
+      <Modulation:SliderModulatable
+          DataContext="{Binding Pivot}" />
 
     </ui:StackPanelPositioned>
 
@@ -34,10 +32,8 @@
     <ui:SelectorColor
         DataContext="{Binding Vibrance}" />
 
-    <Modulation:DragValueModulatable
-        DataContext="{Binding Hue}"
-        Maximum="1"
-        Minimum="0" />
+    <Modulation:SliderModulatable
+        DataContext="{Binding Hue}" />
 
     <ui:ExpanderIndented
         Header="Wheels"
@@ -89,32 +85,22 @@
 
         <ui:StackPanelPositioned>
 
-          <Modulation:DragValueModulatable
-              DataContext="{Binding InLow}"
-              Maximum="1"
-              Minimum="0" />
+          <Modulation:SliderModulatable
+              DataContext="{Binding InLow}" />
 
-          <Modulation:DragValueModulatable
-              DataContext="{Binding InHigh}"
-              Maximum="1"
-              Minimum="0" />
+          <Modulation:SliderModulatable
+              DataContext="{Binding InHigh}" />
 
-          <Modulation:DragValueModulatable
-              DataContext="{Binding OutLow}"
-              Maximum="1"
-              Minimum="0" />
+          <Modulation:SliderModulatable
+              DataContext="{Binding OutLow}" />
 
-          <Modulation:DragValueModulatable
-              DataContext="{Binding OutHigh}"
-              Maximum="1"
-              Minimum="0" />
+          <Modulation:SliderModulatable
+              DataContext="{Binding OutHigh}" />
 
         </ui:StackPanelPositioned>
 
-        <Modulation:DragValueModulatable
-            DataContext="{Binding Invert}"
-            Maximum="1"
-            Minimum="0" />
+        <Modulation:SliderModulatable
+            DataContext="{Binding Invert}" />
 
       </ui:StackPanelSections>
 

@@ -34,15 +34,11 @@
           DataContext="{Binding Softness}"
           Minimum="0" />
 
-      <Modulation:DragValueModulatable
-          DataContext="{Binding Invert}"
-          Maximum="1"
-          Minimum="0" />
+      <Modulation:SliderModulatable
+          DataContext="{Binding Invert}" />
 
-      <Modulation:DragValueModulatable
-          DataContext="{Binding Desaturate}"
-          Maximum="1"
-          Minimum="0" />
+      <Modulation:SliderModulatable
+          DataContext="{Binding Desaturate}" />
 
     </ui:StackPanelPositioned>
 

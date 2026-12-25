@@ -91,7 +91,7 @@ public class EditorFilterRampTests : IDisposable
         var view = new ViewGradientMap { DataContext = gradientMap };
 
         var part = Show(view);
-        var soften = view.GetVisualDescendants().OfType<DragValueModulatable>().Single(row => row.DataContext == gradientMap.Soften);
+        var soften = view.GetVisualDescendants().OfType<SliderModulatable>().Single(row => row.DataContext == gradientMap.Soften);
         var bottomOfPart = part.TranslatePoint(new Point(0, part.Bounds.Height), view)!.Value.Y;
         var topOfSoften = soften.TranslatePoint(new Point(), view)!.Value.Y;
 

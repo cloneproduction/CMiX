@@ -25,10 +25,8 @@
         <Modulation:DragValueModulatable
             DataContext="{Binding Angle}" />
 
-        <Modulation:DragValueModulatable
-            DataContext="{Binding Chromatic}"
-            Maximum="1"
-            Minimum="0" />
+        <Modulation:SliderModulatable
+            DataContext="{Binding Chromatic}" />
 
       </ui:StackPanelPositioned>
 
@@ -42,10 +40,8 @@
 
           <ui:StackPanelPositioned>
 
-            <Modulation:DragValueModulatable
-                DataContext="{Binding Neutral}"
-                Maximum="1"
-                Minimum="0" />
+            <Modulation:SliderModulatable
+                DataContext="{Binding Neutral}" />
 
             <Modulation:DragValueModulatable
                 DataContext="{Binding Step}"

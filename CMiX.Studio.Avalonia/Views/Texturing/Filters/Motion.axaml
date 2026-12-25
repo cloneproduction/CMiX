@@ -39,10 +39,8 @@
                 DataContext="{Binding Mip}"
                 Minimum="0" />
 
-            <Modulation:DragValueModulatable
-                DataContext="{Binding Softness}"
-                Maximum="1"
-                Minimum="0" />
+            <Modulation:SliderModulatable
+                DataContext="{Binding Softness}" />
 
         </ui:StackPanelPositioned>
 
@@ -61,10 +59,8 @@
                     <Modulation:DragValueModulatable
                         DataContext="{Binding Flow}" />
 
-                    <Modulation:DragValueModulatable
-                        DataContext="{Binding FlowNeutral}"
-                        Maximum="1"
-                        Minimum="0" />
+                    <Modulation:SliderModulatable
+                        DataContext="{Binding FlowNeutral}" />
 
                 </ui:StackPanelPositioned>
 

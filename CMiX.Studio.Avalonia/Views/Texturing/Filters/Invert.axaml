@@ -10,9 +10,7 @@
     <ui:StackPanelSections>
 
         <Modulation:SliderModulatable
-            DataContext="{Binding Factor}"
-            Maximum="1.0"
-            Minimum="0.0" />
+            DataContext="{Binding Factor}" />
 
         <Views:ComboBoxEnumValue Value="{Binding Channel}" />
 

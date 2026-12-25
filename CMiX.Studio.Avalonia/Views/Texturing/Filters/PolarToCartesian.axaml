@@ -10,10 +10,8 @@
 
   <ui:StackPanelSections>
 
-    <Modulation:DragValueModulatable
-        DataContext="{Binding Amount}"
-        Maximum="1"
-        Minimum="0" />
+    <Modulation:SliderModulatable
+        DataContext="{Binding Amount}" />
 
     <Modulation:VectorModulatable
         DataContext="{Binding Center}" />

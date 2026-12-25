@@ -12,19 +12,15 @@
 
         <ui:StackPanelPositioned>
 
-            <Modulation:DragValueModulatable
-                DataContext="{Binding Amount}"
-                Maximum="1"
-                Minimum="0" />
+            <Modulation:SliderModulatable
+                DataContext="{Binding Amount}" />
 
             <Modulation:DragValueModulatable
                 DataContext="{Binding Radius}"
                 Minimum="0" />
 
-            <Modulation:DragValueModulatable
-                DataContext="{Binding EdgeBoost}"
-                Maximum="1"
-                Minimum="0" />
+            <Modulation:SliderModulatable
+                DataContext="{Binding EdgeBoost}" />
 
             <Modulation:DragValueModulatable
                 DataContext="{Binding ColorBoost}" />

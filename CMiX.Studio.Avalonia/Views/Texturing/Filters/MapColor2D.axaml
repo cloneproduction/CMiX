@@ -23,10 +23,8 @@
         <Modulation:VectorModulatable
             DataContext="{Binding End}" />
 
-        <Modulation:DragValueModulatable
-            DataContext="{Binding Soften}"
-            Maximum="1"
-            Minimum="0" />
+        <Modulation:SliderModulatable
+            DataContext="{Binding Soften}" />
 
     </ui:StackPanelSections>
 

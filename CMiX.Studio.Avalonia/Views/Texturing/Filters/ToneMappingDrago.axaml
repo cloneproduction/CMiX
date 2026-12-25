@@ -19,15 +19,11 @@
                 DataContext="{Binding WhiteLevel}"
                 Minimum="0" />
 
-            <Modulation:DragValueModulatable
-                DataContext="{Binding Bias}"
-                Maximum="1"
-                Minimum="0" />
+            <Modulation:SliderModulatable
+                DataContext="{Binding Bias}" />
 
-            <Modulation:DragValueModulatable
-                DataContext="{Binding Amount}"
-                Maximum="1"
-                Minimum="0" />
+            <Modulation:SliderModulatable
+                DataContext="{Binding Amount}" />
 
         </ui:StackPanelPositioned>
 

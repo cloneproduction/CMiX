@@ -10,10 +10,8 @@
 
     <ui:StackPanelSections>
 
-        <Modulation:DragValueModulatable
-            DataContext="{Binding Opacity}"
-            Maximum="1"
-            Minimum="0" />
+        <Modulation:SliderModulatable
+            DataContext="{Binding Opacity}" />
 
         <ui:SelectorColor
             DataContext="{Binding Color}" />

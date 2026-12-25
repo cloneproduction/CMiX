@@ -12,10 +12,8 @@
 
         <ui:StackPanelPositioned>
 
-            <Modulation:DragValueModulatable
-                DataContext="{Binding Amount}"
-                Maximum="1"
-                Minimum="0" />
+            <Modulation:SliderModulatable
+                DataContext="{Binding Amount}" />
 
             <Modulation:DragValueModulatable
                 DataContext="{Binding Length}" />
@@ -48,10 +46,8 @@
 
         <ui:StackPanelPositioned>
 
-            <Modulation:DragValueModulatable
-                DataContext="{Binding Vignette}"
-                Maximum="1"
-                Minimum="0" />
+            <Modulation:SliderModulatable
+                DataContext="{Binding Vignette}" />
 
             <Modulation:DragValueModulatable
                 DataContext="{Binding Gain}"

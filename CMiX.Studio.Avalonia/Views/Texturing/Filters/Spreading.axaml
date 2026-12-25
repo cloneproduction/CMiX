@@ -21,18 +21,14 @@
 
         <ui:StackPanelPositioned>
 
-            <Modulation:DragValueModulatable
-                DataContext="{Binding Curve}"
-                Maximum="1"
-                Minimum="0" />
+            <Modulation:SliderModulatable
+                DataContext="{Binding Curve}" />
 
             <Modulation:DragValueModulatable
                 DataContext="{Binding Angle}" />
 
-            <Modulation:DragValueModulatable
-                DataContext="{Binding Jitter}"
-                Maximum="1"
-                Minimum="0" />
+            <Modulation:SliderModulatable
+                DataContext="{Binding Jitter}" />
 
         </ui:StackPanelPositioned>
 
@@ -51,10 +47,8 @@
 
         <ui:StackPanelPositioned>
 
-            <Modulation:DragValueModulatable
-                DataContext="{Binding Fade}"
-                Maximum="1"
-                Minimum="0" />
+            <Modulation:SliderModulatable
+                DataContext="{Binding Fade}" />
 
             <Modulation:DragValueModulatable
                 DataContext="{Binding Mip}"

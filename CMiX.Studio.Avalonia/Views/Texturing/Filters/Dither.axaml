@@ -15,20 +15,14 @@
                 Maximum="256"
                 Minimum="1" />
 
-            <Modulation:DragValueModulatable
-                DataContext="{Binding Bias}"
-                Maximum="1"
-                Minimum="0" />
+            <Modulation:SliderModulatable
+                DataContext="{Binding Bias}" />
 
-            <Modulation:DragValueModulatable
-                DataContext="{Binding Amount}"
-                Maximum="1"
-                Minimum="0" />
+            <Modulation:SliderModulatable
+                DataContext="{Binding Amount}" />
 
-            <Modulation:DragValueModulatable
-                DataContext="{Binding Noise}"
-                Maximum="1"
-                Minimum="0" />
+            <Modulation:SliderModulatable
+                DataContext="{Binding Noise}" />
 
         </ui:StackPanelPositioned>
 
@@ -39,10 +33,8 @@
             DataContext="{Binding Size}"
             Minimum="1" />
 
-        <Modulation:DragValueModulatable
-            DataContext="{Binding Softness}"
-            Maximum="1"
-            Minimum="0" />
+        <Modulation:SliderModulatable
+            DataContext="{Binding Softness}" />
 
     </ui:StackPanelSections>
 

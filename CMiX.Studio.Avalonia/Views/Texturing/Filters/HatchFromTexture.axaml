@@ -27,10 +27,8 @@
                 DataContext="{Binding Size}"
                 Minimum="1" />
 
-            <Modulation:DragValueModulatable
-                DataContext="{Binding Amount}"
-                Maximum="1"
-                Minimum="0" />
+            <Modulation:SliderModulatable
+                DataContext="{Binding Amount}" />
 
         </ui:StackPanelPositioned>
 

@@ -15,20 +15,14 @@
 
         <ui:StackPanelPositioned>
 
-            <Modulation:DragValueModulatable
-                DataContext="{Binding HueRange}"
-                Maximum="1"
-                Minimum="0" />
+            <Modulation:SliderModulatable
+                DataContext="{Binding HueRange}" />
 
-            <Modulation:DragValueModulatable
-                DataContext="{Binding SaturationRange}"
-                Maximum="1"
-                Minimum="0" />
+            <Modulation:SliderModulatable
+                DataContext="{Binding SaturationRange}" />
 
-            <Modulation:DragValueModulatable
-                DataContext="{Binding ValueRange}"
-                Maximum="1"
-                Minimum="0" />
+            <Modulation:SliderModulatable
+                DataContext="{Binding ValueRange}" />
 
         </ui:StackPanelPositioned>
 
@@ -45,10 +39,8 @@
                 <ui:SelectorColor
                     DataContext="{Binding MatchColor}" />
 
-                <Modulation:DragValueModulatable
-                    DataContext="{Binding MatchAmount}"
-                    Maximum="1"
-                    Minimum="0" />
+                <Modulation:SliderModulatable
+                    DataContext="{Binding MatchAmount}" />
 
                 <ui:ContentCaptioned Caption="Other Texture">
                     <ViewsTexturing:SelectorTexture DataContext="{Binding OtherSelector}" />
@@ -57,10 +49,8 @@
                 <ui:SelectorColor
                     DataContext="{Binding OtherColor}" />
 
-                <Modulation:DragValueModulatable
-                    DataContext="{Binding OtherAmount}"
-                    Maximum="1"
-                    Minimum="0" />
+                <Modulation:SliderModulatable
+                    DataContext="{Binding OtherAmount}" />
 
             </ui:StackPanelSections>
 

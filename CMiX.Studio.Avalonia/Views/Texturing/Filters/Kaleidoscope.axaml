@@ -12,9 +12,7 @@
 
         <ui:StackPanelPositioned>
 
-            <Modulation:DragValueModulatable
-                Minimum="0"
-                Maximum="1"
+            <Modulation:SliderModulatable
                 DataContext="{Binding Amount}" />
 
             <Modulation:DragValueModulatable

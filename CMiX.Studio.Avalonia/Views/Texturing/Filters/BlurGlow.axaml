@@ -28,10 +28,8 @@
                 DataContext="{Binding Brightness}"
                 Minimum="0" />
 
-            <Modulation:DragValueModulatable
-                DataContext="{Binding GlowAlpha}"
-                Maximum="1"
-                Minimum="0" />
+            <Modulation:SliderModulatable
+                DataContext="{Binding GlowAlpha}" />
 
         </ui:StackPanelPositioned>
 

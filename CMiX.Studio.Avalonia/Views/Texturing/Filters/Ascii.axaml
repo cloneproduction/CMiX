@@ -23,20 +23,16 @@
             DataContext="{Binding Response}"
             Minimum="0" />
 
-        <Modulation:DragValueModulatable
-            DataContext="{Binding Colorize}"
-            Maximum="1"
-            Minimum="0" />
+        <Modulation:SliderModulatable
+            DataContext="{Binding Colorize}" />
 
       </ui:StackPanelPositioned>
 
       <ui:SelectorColor
           DataContext="{Binding Outside}" />
 
-      <Modulation:DragValueModulatable
-          DataContext="{Binding Invert}"
-          Maximum="1"
-          Minimum="0" />
+      <Modulation:SliderModulatable
+          DataContext="{Binding Invert}" />
 
       <ui:ExpanderIndented
           Header="Glyphs"

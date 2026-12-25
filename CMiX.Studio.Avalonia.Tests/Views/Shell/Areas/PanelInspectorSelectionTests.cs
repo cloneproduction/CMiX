@@ -238,11 +238,11 @@ public class PanelInspectorSelectionTests : IDisposable
         var folds = screen.Editor.GetVisualDescendants().OfType<ExpanderIndented>().Single(section => section.Header as string == "Folds");
         folds.IsExpanded = true;
         TestServiceProviderFactory.Pump();
-        var amount = screen.Editor.GetVisualDescendants().OfType<DragValueModulatable>().First();
+        var count = screen.Editor.GetVisualDescendants().OfType<DragValueModulatable>().First();
         var iterations = folds.GetVisualDescendants().OfType<DragValueModulatable>().First();
         var padding = (Thickness)Application.Current!.FindResource("PaddingSection")!;
 
-        Assert.Equal(0, amount.TranslatePoint(new Point(0, 0), screen.Scroller)!.Value.X, 3);
+        Assert.Equal(0, count.TranslatePoint(new Point(0, 0), screen.Scroller)!.Value.X, 3);
         Assert.Equal(padding.Left, iterations.TranslatePoint(new Point(0, 0), screen.Scroller)!.Value.X, 3);
     }
 

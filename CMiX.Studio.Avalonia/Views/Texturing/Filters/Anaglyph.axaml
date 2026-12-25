@@ -16,10 +16,8 @@
             <Modulation:DragValueModulatable
                 DataContext="{Binding Shift}" />
 
-            <Modulation:DragValueModulatable
-                DataContext="{Binding Neutral}"
-                Maximum="1"
-                Minimum="0" />
+            <Modulation:SliderModulatable
+                DataContext="{Binding Neutral}" />
 
         </ui:StackPanelPositioned>
 

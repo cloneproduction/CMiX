@@ -21,15 +21,11 @@
 
         <ui:StackPanelPositioned>
 
-            <Modulation:DragValueModulatable
-                DataContext="{Binding Grayscale}"
-                Maximum="1"
-                Minimum="0" />
+            <Modulation:SliderModulatable
+                DataContext="{Binding Grayscale}" />
 
-            <Modulation:DragValueModulatable
-                DataContext="{Binding ShapeAlpha}"
-                Maximum="1"
-                Minimum="0" />
+            <Modulation:SliderModulatable
+                DataContext="{Binding ShapeAlpha}" />
 
         </ui:StackPanelPositioned>
 
