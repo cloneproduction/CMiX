@@ -400,9 +400,9 @@ public class ApplyPresetTests
         var filter = (SetAlpha)factory.Create(typeof(SetAlpha));
         var empty = filter.ToModel();
 
-        filter.TextureSelector.AddExistingItem(factory.Create(typeof(Gradient)));
+        filter.AlphaSelector.AddExistingItem(factory.Create(typeof(Gradient)));
 
-        Assert.Single(((SetAlphaModel)filter.ToModel()).TextureSelector.ManagerData.Items);
+        Assert.Single(((SetAlphaModel)filter.ToModel()).AlphaSelector.ManagerData.Items);
         Assert.True(PresetComparer.AreSame(empty, filter.ToModel()));
     }
 }

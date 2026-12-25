@@ -15,7 +15,7 @@ public partial class SetAlpha : TextureFilterBase
 {
     public SetAlpha(PartFactory parts) : base(parts)
     {
-        TextureSelector = parts.Make<PrefabManager>();
+        AlphaSelector = parts.Make<PrefabManager>();
         Read = parts.Value<Read>().Labeled(nameof(Read));
         Invert = parts.Modulatable<float>().Labeled(nameof(Invert));
         Opacity = parts.Modulatable<float>().Labeled(nameof(Opacity));
@@ -27,8 +27,8 @@ public partial class SetAlpha : TextureFilterBase
     }
 
     // The texture the alpha is read from, Input 2 of the node.
-    public PrefabManager TextureSelector { get; }
-    public override IEnumerable<PrefabManager> TextureSelectors => [TextureSelector];
+    public PrefabManager AlphaSelector { get; }
+    public override IEnumerable<PrefabManager> TextureSelectors => [AlphaSelector];
 
     public GenericValue<Read> Read { get; }
     public ModulatableValue<float> Invert { get; }

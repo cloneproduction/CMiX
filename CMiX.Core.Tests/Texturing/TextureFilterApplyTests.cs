@@ -47,13 +47,13 @@ public class TextureFilterApplyTests
     {
         var scene = SetAlphaAndAModelWithGreen();
         var texture = scene.Factory.Create(typeof(Gradient));
-        scene.Live.TextureSelector.AddExistingItem(texture);
+        scene.Live.AlphaSelector.AddExistingItem(texture);
         var id = scene.Live.ID;
 
         scene.Live.ApplyFrom(scene.Model);
 
         Assert.Equal(Read.Green, scene.Live.Read.Value);
-        Assert.Same(texture, Assert.Single(scene.Live.TextureSelector.ManagerData.Items));
+        Assert.Same(texture, Assert.Single(scene.Live.AlphaSelector.ManagerData.Items));
         Assert.Equal(id, scene.Live.ID);
         Assert.Equal("Live alpha", scene.Live.Name.Value);
     }

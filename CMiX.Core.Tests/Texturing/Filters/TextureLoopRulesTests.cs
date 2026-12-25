@@ -68,9 +68,9 @@ public class TextureLoopRulesTests
         var factory = TestServiceProviderFactory.Create().GetRequiredService<ControlFactory>();
         var texture = TextureWith<SetAlpha>(factory, out var filter);
 
-        filter.TextureSelector.AddExistingItem(texture);
+        filter.AlphaSelector.AddExistingItem(texture);
 
-        Assert.Empty(filter.TextureSelector.ManagerData.Items);
+        Assert.Empty(filter.AlphaSelector.ManagerData.Items);
     }
 
     [Fact]

@@ -50,7 +50,7 @@
         <ui:StackPanelSections>
 
           <ui:ContentCaptioned Caption="Texture">
-            <ViewsTexturing:SelectorTexture DataContext="{Binding TextureSelector}" />
+            <ViewsTexturing:SelectorTexture DataContext="{Binding AlphaSelector}" />
           </ui:ContentCaptioned>
 
         </ui:StackPanelSections>
