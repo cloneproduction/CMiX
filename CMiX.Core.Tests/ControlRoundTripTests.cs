@@ -80,10 +80,10 @@ public class ControlRoundTripTests
         var composition = Add<Composition>(project.CompositionManager);
         var layer = Add<Layer>(composition.LayerManager);
         var displace = Add<Displace>(composition.TextureModifierManager);
-        var texture = Add<CheckerBoard>(displace.TextureSelector);
+        var texture = Add<CheckerBoard>(displace.MapSelector);
         Add<Blur>(texture.TextureModifierManager);
         Add<Blur>(composition.TextureModifierManager);
-        Add<Displace>(layer.TextureModifierManager).TextureSelector.AddExistingItem(texture);
+        Add<Displace>(layer.TextureModifierManager).MapSelector.AddExistingItem(texture);
         var saved = JsonOf(project);
 
         var loaded = NewProject();
@@ -111,5 +111,5 @@ public class ControlRoundTripTests
 
     private static IControl TextureOfTheDisplace(IComposable composable) =>
         composable.TextureModifierManager.ManagerData.Items.OfType<Displace>().Single()
-            .TextureSelector.ManagerData.Items.Single();
+            .MapSelector.ManagerData.Items.Single();
 }

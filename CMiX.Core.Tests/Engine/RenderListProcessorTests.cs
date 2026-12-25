@@ -281,7 +281,7 @@ public class RenderListProcessorTests
         var second = AddComposition(project, 1);
         var source = AddSourceTo(AddEntity(first).Texture.DiffuseTexture.TextureManager);
         source.TextureModifierManager.AddItem(typeof(Displace));
-        var map = AddSourceTo(((Displace)source.TextureModifierManager.SelectedItem).TextureSelector);
+        var map = AddSourceTo(((Displace)source.TextureModifierManager.SelectedItem).MapSelector);
         var secondList = AddEntity(second).Texture.DiffuseTexture.TextureManager;
 
         secondList.AddExistingItem(source);

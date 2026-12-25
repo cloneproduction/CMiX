@@ -15,7 +15,7 @@ public partial class Displace : TextureFilterBase
 {
     public Displace(PartFactory parts) : base(parts)
     {
-        TextureSelector = parts.Make<PrefabManager>();
+        MapSelector = parts.Make<PrefabManager>();
         MapRead = parts.Value<Read>().Labeled(nameof(MapRead));
         Mode = parts.Value<DisplaceMode>().Labeled(nameof(Mode));
         Neutral = parts.Modulatable<float>().Labeled(nameof(Neutral));
@@ -28,8 +28,8 @@ public partial class Displace : TextureFilterBase
         Bindables = [Neutral, Amount, Angle, Step, Chromatic];
     }
 
-    public PrefabManager TextureSelector { get; }
-    public override IEnumerable<PrefabManager> TextureSelectors => [TextureSelector];
+    public PrefabManager MapSelector { get; }
+    public override IEnumerable<PrefabManager> TextureSelectors => [MapSelector];
 
     public GenericValue<Read> MapRead { get; }
     public GenericValue<DisplaceMode> Mode { get; }

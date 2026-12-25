@@ -33,7 +33,7 @@ public class TextureLoopRulesTests
         var a = TextureWith<Displace>(factory, out var filterA);
         var b = TextureWith<Displace>(factory, out var filterB);
 
-        filterA.TextureSelector.AddExistingItem(b);
+        filterA.MapSelector.AddExistingItem(b);
 
         Assert.True(TextureLoopRules.WouldLoop(filterB, a));
     }
@@ -46,8 +46,8 @@ public class TextureLoopRulesTests
         var b = TextureWith<Displace>(factory, out var filterB);
         var c = TextureWith<Displace>(factory, out var filterC);
 
-        filterA.TextureSelector.AddExistingItem(b);
-        filterB.TextureSelector.AddExistingItem(c);
+        filterA.MapSelector.AddExistingItem(b);
+        filterB.MapSelector.AddExistingItem(c);
 
         Assert.True(TextureLoopRules.WouldLoop(filterC, a));
     }
@@ -81,9 +81,9 @@ public class TextureLoopRulesTests
         var b = TextureWith<Displace>(factory, out var displace);
 
         sift.OtherTextureSelector.AddExistingItem(b);
-        displace.TextureSelector.AddExistingItem(a);
+        displace.MapSelector.AddExistingItem(a);
 
         Assert.Same(b, Assert.Single(sift.OtherTextureSelector.ManagerData.Items));
-        Assert.Empty(displace.TextureSelector.ManagerData.Items);
+        Assert.Empty(displace.MapSelector.ManagerData.Items);
     }
 }

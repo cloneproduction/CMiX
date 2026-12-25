@@ -21,4 +21,10 @@ public class FilterLegacyKeyTests
     {
         Assert.Equal(3, Load<AsciiModel>("TextureSelector", SavedSelector).GlyphsSelector.ManagerData.SelectedIndex);
     }
+
+    [Fact]
+    public void Deserialize_TheKeyTextureSelectorOfDisplace_LoadsMapSelector()
+    {
+        Assert.Equal(3, Load<DisplaceModel>("TextureSelector", SavedSelector).MapSelector.ManagerData.SelectedIndex);
+    }
 }

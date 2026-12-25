@@ -24,9 +24,9 @@ public class DisplaceTests
         var factory = TestServiceProviderFactory.Create().GetRequiredService<ControlFactory>();
         var (texture, filter) = TextureWithDisplace(factory);
 
-        filter.TextureSelector.AddExistingItem(texture);
+        filter.MapSelector.AddExistingItem(texture);
 
-        Assert.Empty(filter.TextureSelector.ManagerData.Items);
+        Assert.Empty(filter.MapSelector.ManagerData.Items);
     }
 
     [Fact]
@@ -35,10 +35,10 @@ public class DisplaceTests
         var factory = TestServiceProviderFactory.Create().GetRequiredService<ControlFactory>();
         var (texture, filter) = TextureWithDisplace(factory);
 
-        filter.TextureSelector.SelectedItem = texture;
+        filter.MapSelector.SelectedItem = texture;
 
-        Assert.Empty(filter.TextureSelector.ManagerData.Items);
-        Assert.Null(filter.TextureSelector.SelectedItem);
+        Assert.Empty(filter.MapSelector.ManagerData.Items);
+        Assert.Null(filter.MapSelector.SelectedItem);
     }
 
     [Fact]
@@ -48,11 +48,11 @@ public class DisplaceTests
         var (a, filterA) = TextureWithDisplace(factory);
         var (b, filterB) = TextureWithDisplace(factory);
 
-        filterA.TextureSelector.AddExistingItem(b);
-        filterB.TextureSelector.AddExistingItem(a);
+        filterA.MapSelector.AddExistingItem(b);
+        filterB.MapSelector.AddExistingItem(a);
 
-        Assert.Same(b, Assert.Single(filterA.TextureSelector.ManagerData.Items));
-        Assert.Empty(filterB.TextureSelector.ManagerData.Items);
+        Assert.Same(b, Assert.Single(filterA.MapSelector.ManagerData.Items));
+        Assert.Empty(filterB.MapSelector.ManagerData.Items);
     }
 
     [Fact]
@@ -63,11 +63,11 @@ public class DisplaceTests
         var (b, filterB) = TextureWithDisplace(factory);
         var (c, filterC) = TextureWithDisplace(factory);
 
-        filterA.TextureSelector.AddExistingItem(b);
-        filterB.TextureSelector.AddExistingItem(c);
-        filterC.TextureSelector.AddExistingItem(a);
+        filterA.MapSelector.AddExistingItem(b);
+        filterB.MapSelector.AddExistingItem(c);
+        filterC.MapSelector.AddExistingItem(a);
 
-        Assert.Empty(filterC.TextureSelector.ManagerData.Items);
+        Assert.Empty(filterC.MapSelector.ManagerData.Items);
     }
 
     [Fact]
@@ -77,8 +77,8 @@ public class DisplaceTests
         var (_, filter) = TextureWithDisplace(factory);
         var other = (ITextureSource)factory.Create(typeof(Gradient));
 
-        filter.TextureSelector.AddExistingItem(other);
+        filter.MapSelector.AddExistingItem(other);
 
-        Assert.Same(other, filter.TextureSelector.SelectedItem);
+        Assert.Same(other, filter.MapSelector.SelectedItem);
     }
 }

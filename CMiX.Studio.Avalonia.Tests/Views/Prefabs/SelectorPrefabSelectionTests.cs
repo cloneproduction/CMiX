@@ -32,7 +32,7 @@ public class SelectorPrefabSelectionTests : IDisposable
 
         var outliner = view.GetVisualDescendants().OfType<SelectorPrefab>().Single();
         var comboBox = outliner.GetVisualDescendants().OfType<ComboBox>().First();
-        return (comboBox, displace.TextureSelector);
+        return (comboBox, displace.MapSelector);
     }
 
     // Create an item, clear the selection, create a second item, then pick the first from the dropdown.

@@ -70,7 +70,7 @@ public class ProjectFileTests : IDisposable
         var filters = ((Composition)project.CompositionManager.SelectedItem).TextureModifierManager;
         filters.AddItem(typeof(Displace));
         var displace = (Displace)filters.SelectedItem;
-        displace.TextureSelector.AddItem(typeof(CheckerBoard));
+        displace.MapSelector.AddItem(typeof(CheckerBoard));
         filters.DuplicateItem(displace);
         var path = Path.Combine(_directory, "shared-texture.cmix");
         ProjectSerializer.Save((ProjectModel)project.ToModel(), path);
@@ -82,9 +82,9 @@ public class ProjectFileTests : IDisposable
 
         var loadedFilters = ((Composition)target.CompositionManager.SelectedItem).TextureModifierManager.ManagerData.Items;
         var texture = Assert.Single(provider.GetRequiredService<ControlRepository>().Textures);
-        Assert.Equal(displace.TextureSelector.ManagerData.Items[0].ID, texture.ID);
+        Assert.Equal(displace.MapSelector.ManagerData.Items[0].ID, texture.ID);
         Assert.Equal(2, loadedFilters.Count);
-        Assert.All(loadedFilters, filter => Assert.Same(texture, Assert.Single(((Displace)filter).TextureSelector.ManagerData.Items)));
+        Assert.All(loadedFilters, filter => Assert.Same(texture, Assert.Single(((Displace)filter).MapSelector.ManagerData.Items)));
     }
 
     [Fact]

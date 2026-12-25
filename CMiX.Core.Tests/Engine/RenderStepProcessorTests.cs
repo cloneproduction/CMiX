@@ -617,7 +617,7 @@ public class RenderStepProcessorTests
         var first = AddComposition(0);
         var texture = (CheckerBoard)AddToStack(first, typeof(CheckerBoard));
         texture.TextureModifierManager.AddItem(typeof(Displace));
-        var inputs = ((Displace)texture.TextureModifierManager.SelectedItem).TextureSelector;
+        var inputs = ((Displace)texture.TextureModifierManager.SelectedItem).MapSelector;
         inputs.AddItem(typeof(Rectangle));
         var input = inputs.SelectedItem;
         var second = AddComposition(0);

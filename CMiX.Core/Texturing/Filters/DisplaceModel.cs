@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2017-2026 CloneProduction Shanghai Company Limited and CMiX contributors
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
+using System.Text.Json.Serialization;
 using CMiX.Core.Modulation;
 using CMiX.Core.Prefabs;
 using CMiX.Core.Prefabs.Managers;
@@ -12,7 +13,8 @@ namespace CMiX.Core.Texturing.Filters;
 
 public record DisplaceModel : TextureFilterModel
 {
-    public PrefabManagerModel TextureSelector { get; set; } = new();
+    [JsonPropertyName("TextureSelector")]
+    public PrefabManagerModel MapSelector { get; set; } = new();
     public GenericValueModel<Read> MapRead { get; set; } = new(Read.Luma);
     public GenericValueModel<DisplaceMode> Mode { get; set; } = new(DisplaceMode.Vector);
     public ModulatableValueModel<float> Neutral { get; set; } = ModulatableValueModel<float>.Of(0.50196f);

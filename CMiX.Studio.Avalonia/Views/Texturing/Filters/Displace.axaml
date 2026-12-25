@@ -12,7 +12,7 @@
 
     <ui:StackPanelSections>
 
-      <ViewsTexturing:SelectorTexture DataContext="{Binding TextureSelector}" />
+      <ViewsTexturing:SelectorTexture DataContext="{Binding MapSelector}" />
 
       <ui:ComboBoxCaptioned
           Caption="{Binding Mode.Label}"
