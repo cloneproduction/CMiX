@@ -3,8 +3,6 @@
 
 using CMiX.Core.Modulation;
 using CMiX.Core.Presets;
-using CMiX.Foundation.BaseControls;
-using CMiX.Shaders;
 using static CMiX.Core.Modulation.ModulatableValueModel<float>;
 
 namespace CMiX.Core.Texturing.Filters;
@@ -21,9 +19,7 @@ public static class KuwaharaPresets
         }),
         Preset.Named("Polynomial Weighting", new KuwaharaModel
         {
-            Weight = WeightOf(Shaders.KuwaharaWeight.Polynomial), Radius = Of(16f), Samples = ModulatableValueModel<int>.Of(32), Mip = Of(1f),
+            Weight = new(Shaders.KuwaharaWeight.Polynomial), Radius = Of(16f), Samples = ModulatableValueModel<int>.Of(32), Mip = Of(1f),
         }),
     ];
-
-    private static GenericValueModel<KuwaharaWeight> WeightOf(KuwaharaWeight value) => new(value);
 }

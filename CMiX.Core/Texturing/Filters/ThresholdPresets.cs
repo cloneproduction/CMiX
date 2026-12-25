@@ -18,7 +18,7 @@ public static class ThresholdPresets
         Preset.Named("Default", new ThresholdModel()),
         Preset.Named("Pulse", new ThresholdModel
         {
-            Read = ReadOf(Shaders.Read.Red), Low = Of(0.5f), High = Of(1.5f), Softness = Of(1f),
+            Read = new(Shaders.Read.Red), Low = Of(0.5f), High = Of(1.5f), Softness = Of(1f),
         }),
         Preset.Named("Pulse Amber", new ThresholdModel
         {
@@ -43,12 +43,10 @@ public static class ThresholdPresets
         }),
         Preset.Named("Keying Channel", new ThresholdModel
         {
-            Read = ReadOf(Shaders.Read.Alpha), Low = Of(0.4f), High = Of(2f), Softness = Of(0.2f),
+            Read = new(Shaders.Read.Alpha), Low = Of(0.4f), High = Of(2f), Softness = Of(0.2f),
             Ramp = RampOf(new RampStop(0f, "#00FFFFFF"), new RampStop(1f, "#FFFFFFFF")),
         }),
     ];
-
-    private static GenericValueModel<Read> ReadOf(Read value) => new(value);
 
     private static GenericValueModel<Ramp> RampOf(params RampStop[] stops) => new(new Ramp(stops));
 }

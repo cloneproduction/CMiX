@@ -4,7 +4,6 @@
 using CMiX.Core.Colors;
 using CMiX.Core.Presets;
 using CMiX.Foundation.BaseControls;
-using CMiX.Shaders;
 
 namespace CMiX.Core.Texturing.Filters;
 
@@ -31,7 +30,7 @@ public static class GradientMapPresets
         }),
         Preset.Named("Colorize", new GradientMapModel
         {
-            Read = ReadOf(Shaders.Read.Length),
+            Read = new(Shaders.Read.Length),
             Ramp = RampOf(new RampStop(0f, "#FF000000"), new RampStop(0.5f, "#FFFFFFFF"), new RampStop(1f, "#FFFFFFFF")),
         }),
         Preset.Named("Tri Color", new GradientMapModel
@@ -39,16 +38,14 @@ public static class GradientMapPresets
             Ramp = RampOf(new RampStop(0f, "#FF000000"), new RampStop(0.5f, "#FFFFFFFF"), new RampStop(1f, "#FFFFFFFF")),
         }),
         Preset.Named("Map Luma", new GradientMapModel()),
-        Preset.Named("Map Red", new GradientMapModel { Read = ReadOf(Shaders.Read.Red) }),
-        Preset.Named("Map Green", new GradientMapModel { Read = ReadOf(Shaders.Read.Green) }),
-        Preset.Named("Map Blue", new GradientMapModel { Read = ReadOf(Shaders.Read.Blue) }),
-        Preset.Named("Map Alpha", new GradientMapModel { Read = ReadOf(Shaders.Read.Alpha) }),
-        Preset.Named("Map Hue", new GradientMapModel { Read = ReadOf(Shaders.Read.Hue) }),
-        Preset.Named("Map Saturation", new GradientMapModel { Read = ReadOf(Shaders.Read.Saturation) }),
-        Preset.Named("Map Value", new GradientMapModel { Read = ReadOf(Shaders.Read.Value) }),
+        Preset.Named("Map Red", new GradientMapModel { Read = new(Shaders.Read.Red) }),
+        Preset.Named("Map Green", new GradientMapModel { Read = new(Shaders.Read.Green) }),
+        Preset.Named("Map Blue", new GradientMapModel { Read = new(Shaders.Read.Blue) }),
+        Preset.Named("Map Alpha", new GradientMapModel { Read = new(Shaders.Read.Alpha) }),
+        Preset.Named("Map Hue", new GradientMapModel { Read = new(Shaders.Read.Hue) }),
+        Preset.Named("Map Saturation", new GradientMapModel { Read = new(Shaders.Read.Saturation) }),
+        Preset.Named("Map Value", new GradientMapModel { Read = new(Shaders.Read.Value) }),
     ];
-
-    private static GenericValueModel<Read> ReadOf(Read value) => new(value);
 
     private static GenericValueModel<Ramp> RampOf(params RampStop[] stops) => new(new Ramp(stops));
 }

@@ -3,7 +3,6 @@
 
 using CMiX.Core.Modulation;
 using CMiX.Core.Presets;
-using CMiX.Foundation.BaseControls;
 using CMiX.Shaders;
 
 namespace CMiX.Core.Texturing.Filters;
@@ -28,19 +27,19 @@ public static class ColorMatrixPresets
         Preset.Named("Invert Green Blue", new ColorMatrixModel { Scale = Vector(1f, -1f, -1f, 1f) }),
         Preset.Named("Invert Value", new ColorMatrixModel
         {
-            Space = SpaceOf(ColorSpace.HSV), Scale = Vector(1f, 1f, -1f, 1f),
+            Space = new(ColorSpace.HSV), Scale = Vector(1f, 1f, -1f, 1f),
         }),
         Preset.Named("Invert Lightness", new ColorMatrixModel
         {
-            Space = SpaceOf(ColorSpace.HSL), Scale = Vector(1f, 1f, -1f, 1f),
+            Space = new(ColorSpace.HSL), Scale = Vector(1f, 1f, -1f, 1f),
         }),
         Preset.Named("Invert Saturation", new ColorMatrixModel
         {
-            Space = SpaceOf(ColorSpace.HSL), Scale = Vector(1f, -1f, 1f, 1f),
+            Space = new(ColorSpace.HSL), Scale = Vector(1f, -1f, 1f, 1f),
         }),
         Preset.Named("Invert Hue", new ColorMatrixModel
         {
-            Space = SpaceOf(ColorSpace.HSV), Translate = Vector(0.5f, 0f, 0f, 0f),
+            Space = new(ColorSpace.HSV), Translate = Vector(0.5f, 0f, 0f, 0f),
         }),
         Preset.Named("Invert Lightness RGB", new ColorMatrixModel
         {
@@ -49,24 +48,22 @@ public static class ColorMatrixPresets
         }),
         Preset.Named("Invert Cyan", new ColorMatrixModel
         {
-            Space = SpaceOf(ColorSpace.CMYK), Scale = Vector(-1f, 1f, 1f, 1f),
+            Space = new(ColorSpace.CMYK), Scale = Vector(-1f, 1f, 1f, 1f),
         }),
         Preset.Named("Invert Magenta", new ColorMatrixModel
         {
-            Space = SpaceOf(ColorSpace.CMYK), Scale = Vector(1f, -1f, 1f, 1f),
+            Space = new(ColorSpace.CMYK), Scale = Vector(1f, -1f, 1f, 1f),
         }),
         Preset.Named("Invert Yellow", new ColorMatrixModel
         {
-            Space = SpaceOf(ColorSpace.CMYK), Scale = Vector(1f, 1f, -1f, 1f),
+            Space = new(ColorSpace.CMYK), Scale = Vector(1f, 1f, -1f, 1f),
         }),
         Preset.Named("Invert Black", new ColorMatrixModel
         {
-            Space = SpaceOf(ColorSpace.CMYK), Scale = Vector(1f, 1f, 1f, -1f),
+            Space = new(ColorSpace.CMYK), Scale = Vector(1f, 1f, 1f, -1f),
         }),
     ];
 
     private static ModulatableVector4Model Vector(float x, float y, float z, float w) =>
         ModulatableVector4Model.Of(x, y, z, w);
-
-    private static GenericValueModel<ColorSpace> SpaceOf(ColorSpace value) => new(value);
 }

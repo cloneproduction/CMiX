@@ -3,8 +3,6 @@
 
 using CMiX.Core.Modulation;
 using CMiX.Core.Presets;
-using CMiX.Foundation.BaseControls;
-using CMiX.Shaders;
 using static CMiX.Core.Modulation.ModulatableValueModel<float>;
 
 namespace CMiX.Core.Texturing.Filters;
@@ -17,13 +15,11 @@ public static class SetAlphaPresets
         Preset.Named("Default", new SetAlphaModel()),
         Preset.Named("Unpremultiply", new SetAlphaModel
         {
-            Read = ReadOf(Shaders.Read.Alpha), Premultiply = Of(-0.5f),
+            Read = new(Shaders.Read.Alpha), Premultiply = Of(-0.5f),
         }),
         Preset.Named("Premultiply", new SetAlphaModel
         {
-            Read = ReadOf(Shaders.Read.Alpha), Premultiply = Of(1f),
+            Read = new(Shaders.Read.Alpha), Premultiply = Of(1f),
         }),
     ];
-
-    private static GenericValueModel<Read> ReadOf(Read value) => new(value);
 }

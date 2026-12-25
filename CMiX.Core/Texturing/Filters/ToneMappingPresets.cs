@@ -3,7 +3,6 @@
 
 using CMiX.Core.Modulation;
 using CMiX.Core.Presets;
-using CMiX.Foundation.BaseControls;
 using CMiX.Shaders;
 using static CMiX.Core.Modulation.ModulatableValueModel<float>;
 
@@ -17,11 +16,9 @@ public static class ToneMappingPresets
         Preset.Named("Reinhard", new ToneMappingModel()),
         Preset.Named("Reinhard Modified", new ToneMappingModel
         {
-            Curve = CurveOf(ToneMappingCurve.ReinhardModified), WhiteLevel = Of(4f),
+            Curve = new(ToneMappingCurve.ReinhardModified), WhiteLevel = Of(4f),
         }),
-        Preset.Named("Exponential", new ToneMappingModel { Curve = CurveOf(ToneMappingCurve.Exponential) }),
-        Preset.Named("Logarithmic", new ToneMappingModel { Curve = CurveOf(ToneMappingCurve.Logarithmic) }),
+        Preset.Named("Exponential", new ToneMappingModel { Curve = new(ToneMappingCurve.Exponential) }),
+        Preset.Named("Logarithmic", new ToneMappingModel { Curve = new(ToneMappingCurve.Logarithmic) }),
     ];
-
-    private static GenericValueModel<ToneMappingCurve> CurveOf(ToneMappingCurve value) => new(value);
 }

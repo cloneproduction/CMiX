@@ -3,8 +3,6 @@
 
 using CMiX.Core.Modulation;
 using CMiX.Core.Presets;
-using CMiX.Foundation.BaseControls;
-using CMiX.Shaders;
 using static CMiX.Core.Modulation.ModulatableValueModel<float>;
 
 namespace CMiX.Core.Texturing.Filters;
@@ -33,13 +31,11 @@ public static class BlurPresets
         }),
         Preset.Named("Dilate", new BlurModel
         {
-            Amount = Of(0f), Reduce = Of(1f), ReduceBy = ReduceByOf(Shaders.ReduceBy.Pixel), Radius = Of(1f), Mip = Of(0f), Samples = ModulatableValueModel<int>.Of(9),
+            Amount = Of(0f), Reduce = Of(1f), ReduceBy = new(Shaders.ReduceBy.Pixel), Radius = Of(1f), Mip = Of(0f), Samples = ModulatableValueModel<int>.Of(9),
         }),
         Preset.Named("Erode", new BlurModel
         {
-            Amount = Of(0f), Reduce = Of(-1f), ReduceBy = ReduceByOf(Shaders.ReduceBy.Pixel), Radius = Of(1f), Mip = Of(0f), Samples = ModulatableValueModel<int>.Of(9),
+            Amount = Of(0f), Reduce = Of(-1f), ReduceBy = new(Shaders.ReduceBy.Pixel), Radius = Of(1f), Mip = Of(0f), Samples = ModulatableValueModel<int>.Of(9),
         }),
     ];
-
-    private static GenericValueModel<ReduceBy> ReduceByOf(ReduceBy value) => new(value);
 }
