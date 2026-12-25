@@ -1,0 +1,24 @@
+// SPDX-FileCopyrightText: 2017-2026 CloneProduction Shanghai Company Limited and CMiX contributors
+// SPDX-License-Identifier: LGPL-3.0-or-later
+
+using System.Text.Json;
+using CMiX.Core.Persistence;
+using CMiX.Core.Texturing.Filters;
+using Xunit;
+
+namespace CMiX.Core.Tests.Texturing.Filters;
+
+// A renamed value of a filter keeps its old key in a project file and in a preset.
+public class FilterLegacyKeyTests
+{
+    private const string SavedSelector = """{ "ManagerData": { "SelectedIndex": 3 } }""";
+
+    private static TModel Load<TModel>(string key, string value) =>
+        JsonSerializer.Deserialize<TModel>($$"""{ "{{key}}": {{value}} }""", ProjectSerializer.Options)!;
+
+    [Fact]
+    public void Deserialize_TheKeyTextureSelectorOfAscii_LoadsGlyphsSelector()
+    {
+        Assert.Equal(3, Load<AsciiModel>("TextureSelector", SavedSelector).GlyphsSelector.ManagerData.SelectedIndex);
+    }
+}
