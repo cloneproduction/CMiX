@@ -11,16 +11,13 @@
     <ui:StackPanelSections>
 
         <Modulation:VectorModulatable
-            Caption="{Binding Label}"
             DataContext="{Binding Count}"
             Minimum="1" />
 
         <Modulation:VectorModulatable
-            Caption="{Binding Label}"
             DataContext="{Binding Width}" />
 
         <Modulation:VectorModulatable
-            Caption="{Binding Label}"
             DataContext="{Binding Phase}" />
 
     </ui:StackPanelSections>

@@ -13,23 +13,18 @@
         <ui:StackPanelPositioned>
 
             <Modulation:DragValueModulatable
-                Caption="{Binding Label}"
                 DataContext="{Binding Time}" />
 
             <Modulation:DragValueModulatable
-                Caption="{Binding Label}"
                 DataContext="{Binding TwistSpeed}" />
 
             <Modulation:DragValueModulatable
-                Caption="{Binding Label}"
                 DataContext="{Binding Twist}" />
 
             <Modulation:DragValueModulatable
-                Caption="{Binding Label}"
                 DataContext="{Binding Wave}" />
 
             <Modulation:DragValueModulatable
-                Caption="{Binding Label}"
                 DataContext="{Binding Seed}"
                 Maximum="65535"
                 Minimum="0" />

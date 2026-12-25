@@ -13,18 +13,15 @@
         <ui:StackPanelPositioned>
 
             <Modulation:DragValueModulatable
-                Caption="{Binding Label}"
                 DataContext="{Binding Size}"
                 Minimum="0.1" />
 
             <Modulation:DragValueModulatable
-                Caption="{Binding Label}"
                 DataContext="{Binding PixelSharpness}"
                 Maximum="100"
                 Minimum="0" />
 
             <Modulation:DragValueModulatable
-                Caption="{Binding Label}"
                 DataContext="{Binding LineSharpness}"
                 Maximum="100"
                 Minimum="0" />
@@ -32,18 +29,15 @@
         </ui:StackPanelPositioned>
 
         <Modulation:VectorModulatable
-            Caption="{Binding Label}"
             DataContext="{Binding Warp}" />
 
         <ui:StackPanelPositioned>
 
             <Modulation:DragValueModulatable
-                Caption="{Binding Label}"
                 DataContext="{Binding MaskDark}"
                 Minimum="0" />
 
             <Modulation:DragValueModulatable
-                Caption="{Binding Label}"
                 DataContext="{Binding MaskLight}"
                 Minimum="0" />
 

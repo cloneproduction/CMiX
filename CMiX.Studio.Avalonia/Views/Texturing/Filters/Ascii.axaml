@@ -13,7 +13,6 @@
     <ui:StackPanelSections>
 
       <Modulation:DragValueModulatable
-          Caption="{Binding Label}"
           DataContext="{Binding Size}"
           Minimum="0.1" />
 
@@ -27,12 +26,10 @@
       <ui:StackPanelPositioned>
 
         <Modulation:DragValueModulatable
-            Caption="{Binding Label}"
             DataContext="{Binding Response}"
             Minimum="0" />
 
         <Modulation:DragValueModulatable
-            Caption="{Binding Label}"
             DataContext="{Binding Colorize}"
             Maximum="1"
             Minimum="0" />
@@ -44,7 +41,6 @@
           DataContext="{Binding Outside}" />
 
       <Modulation:DragValueModulatable
-          Caption="{Binding Label}"
           DataContext="{Binding Invert}"
           Maximum="1"
           Minimum="0" />
@@ -58,7 +54,6 @@
           <ViewsTexturing:SelectorTexture DataContext="{Binding TextureSelector}" />
 
           <Modulation:DragValueIntegerModulatable
-            Caption="{Binding Label}"
             Maximum="256"
             DataContext="{Binding GlyphCount}" />
 

@@ -12,6 +12,7 @@ namespace CMiX.Studio.Avalonia.Tests;
 
 // The caption of a control shows the label of its value. A written caption fails this test, unless the control
 // is a ContentCaptioned, the view is in Skipped, or the caption is in Allowed with its reason.
+// A Modulatable editor takes the label of its value by itself: its row writes a caption only for another text.
 public class CaptionBindingTests
 {
     private const string ViewsFolder = "CMiX.Studio.Avalonia/Views";
@@ -19,6 +20,16 @@ public class CaptionBindingTests
     private static readonly Regex Comment = new("<!--.*?-->", RegexOptions.Singleline | RegexOptions.Compiled);
     private static readonly Regex Tag = new(@"<([\w:.]+)((?:\s+[\w:.]+\s*=\s*""[^""]*"")*)\s*/?>", RegexOptions.Compiled);
     private static readonly Regex Caption = new(@"(?<![\w:.])Caption\s*=\s*""([^""]*)""", RegexOptions.Compiled);
+
+    private static readonly string[] ModulatableEditors =
+    [
+        "SliderModulatable",
+        "DragValueModulatable",
+        "DragValueIntegerModulatable",
+        "ToggleButtonModulatable",
+        "ButtonMomentaryModulatable",
+        "VectorModulatable",
+    ];
 
     private const string NoLabelYet = "The owner sets no label yet.";
     private const string NotACoreValue = "Not a Core value.";
@@ -76,7 +87,7 @@ public class CaptionBindingTests
         ("Curves/EditorCurveValue.axaml", "Y", NotACoreValue),
     ];
 
-    private static IEnumerable<(string File, string Element, string Caption)> WrittenCaptions()
+    private static IEnumerable<(string File, string Element, string Caption)> Captions()
     {
         var folder = Path.Combine(SourceTree.Root(), ViewsFolder);
         foreach (var file in Directory.GetFiles(folder, "*.axaml", SearchOption.AllDirectories))
@@ -89,16 +100,18 @@ public class CaptionBindingTests
                 if (!caption.Success)
                     continue;
 
-                if (caption.Groups[1].Value.StartsWith("{Binding", StringComparison.Ordinal))
-                    continue;
-
-                if (tag.Groups[1].Value.EndsWith("ContentCaptioned", StringComparison.Ordinal))
-                    continue;
-
                 yield return (relative, tag.Groups[1].Value, caption.Groups[1].Value);
             }
         }
     }
+
+    private static IEnumerable<(string File, string Element, string Caption)> WrittenCaptions() =>
+        Captions()
+            .Where(c => !c.Caption.StartsWith("{Binding", StringComparison.Ordinal))
+            .Where(c => !c.Element.EndsWith("ContentCaptioned", StringComparison.Ordinal));
+
+    private static bool IsModulatableEditor(string element) =>
+        ModulatableEditors.Contains(element.Split(':')[^1]);
 
     private static bool Covers((string Path, string? Caption, string Reason) skip, (string File, string Element, string Caption) written)
     {
@@ -127,6 +140,18 @@ public class CaptionBindingTests
 
         Assert.True(wrong.Count == 0,
             "Bind the caption to the label of the value, or add it to the list with its reason:" + Environment.NewLine + string.Join(Environment.NewLine, wrong));
+    }
+
+    [Fact]
+    public void Scan_EveryModulatableEditor_DoesNotWriteTheLabelOfItsValue()
+    {
+        var wrong = Captions()
+            .Where(c => IsModulatableEditor(c.Element) && c.Caption is ("{Binding Label}" or "{Binding Label, Mode=OneWay}"))
+            .Select(c => $"{c.Element} in {c.File}")
+            .ToList();
+
+        Assert.True(wrong.Count == 0,
+            "Remove the caption line, the editor takes the label by itself:" + Environment.NewLine + string.Join(Environment.NewLine, wrong));
     }
 
     [Fact]

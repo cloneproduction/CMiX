@@ -21,25 +21,21 @@
         <ui:StackPanelPositioned>
 
             <Modulation:DragValueModulatable
-                Caption="{Binding Label}"
                 DataContext="{Binding Effect}"
                 Maximum="1"
                 Minimum="0" />
 
             <Modulation:DragValueModulatable
-                Caption="{Binding Label}"
                 DataContext="{Binding Color}"
                 Maximum="1"
                 Minimum="0" />
 
             <Modulation:DragValueModulatable
-                Caption="{Binding Label}"
                 DataContext="{Binding Contrast}"
                 Maximum="1"
                 Minimum="0" />
 
             <Modulation:DragValueModulatable
-                Caption="{Binding Label}"
                 DataContext="{Binding Level}"
                 Maximum="1"
                 Minimum="0" />
@@ -55,24 +51,20 @@
                 <ui:StackPanelPositioned>
 
                     <Modulation:DragValueModulatable
-                        Caption="{Binding Label}"
                         DataContext="{Binding VignetteStart}"
                         Minimum="0" />
 
                     <Modulation:DragValueModulatable
-                        Caption="{Binding Label}"
                         DataContext="{Binding VignetteAmount}"
                         Minimum="0" />
 
                     <Modulation:DragValueModulatable
-                        Caption="{Binding Label}"
                         DataContext="{Binding VignetteDodge}"
                         Minimum="0" />
 
                 </ui:StackPanelPositioned>
 
                 <Modulation:DragValueIntegerModulatable
-                    Caption="{Binding Label}"
                     Maximum="20"
                     Minimum="0"
                     DataContext="{Binding Iterations}" />

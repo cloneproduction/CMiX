@@ -13,15 +13,12 @@
       <ui:StackPanelPositioned>
 
         <Modulation:DragValueModulatable
-            Caption="{Binding Label}"
             DataContext="{Binding Shift}" />
 
         <Modulation:DragValueModulatable
-            Caption="{Binding Label}"
             DataContext="{Binding Angle}" />
 
         <Modulation:DragValueModulatable
-            Caption="{Binding Label}"
             DataContext="{Binding Hue}" />
 
       </ui:StackPanelPositioned>

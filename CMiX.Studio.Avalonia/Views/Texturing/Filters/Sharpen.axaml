@@ -15,7 +15,6 @@
         <ui:StackPanelPositioned>
 
             <Modulation:DragValueModulatable
-                Caption="{Binding Label}"
                 DataContext="{Binding Amount}" />
 
         </ui:StackPanelPositioned>
@@ -27,18 +26,15 @@
             SelectedItem="{Binding Combine.Value}" />
 
         <Modulation:DragValueIntegerModulatable
-            Caption="{Binding Label}"
             Maximum="7"
             DataContext="{Binding Levels}" />
 
         <ui:StackPanelPositioned>
 
             <Modulation:DragValueModulatable
-                Caption="{Binding Label}"
                 DataContext="{Binding Shape}" />
 
             <Modulation:DragValueModulatable
-                Caption="{Binding Label}"
                 DataContext="{Binding Radius}"
                 Minimum="0" />
 

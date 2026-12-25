@@ -6,6 +6,7 @@ using Avalonia.Controls;
 using Avalonia.Headless.XUnit;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
+using CMiX.Core.Colors;
 using CMiX.Core.Factories;
 using CMiX.Studio.Avalonia.Tests.Support;
 using CMiX.Studio.Avalonia.Views.Modulation;
@@ -41,5 +42,21 @@ public class ColorModifierTests : IDisposable
             .GetVisualDescendants().OfType<Border>().First(border => border.Name == "mainBorder");
 
         Assert.Equal(RightOf(value, view), RightOf(list, view), 0.5);
+    }
+
+    [AvaloniaTheory]
+    [InlineData(ColorMode.RGB, "Red", "Green", "Blue")]
+    [InlineData(ColorMode.HSV, "Hue", "Saturation", "Value")]
+    [InlineData(ColorMode.HSL, "Hue", "Saturation", "Lightness")]
+    public void ColorMode_Changed_NamesTheFirstThreeRowsAndKeepsAlpha(ColorMode mode, string first, string second, string third)
+    {
+        var modifier = (ColorModifier)TestServiceProviderFactory.Create().GetRequiredService<ControlFactory>().Create(typeof(ColorModifier));
+        var view = new ViewColorModifier { DataContext = modifier };
+        windows.Add(new Window { Content = view, Width = 400, Height = 400 }).Show();
+
+        modifier.ColorMode.Value = mode;
+        Dispatcher.UIThread.RunJobs();
+
+        Assert.Equal([first, second, third, "Alpha"], ModulatableCaptions.Of(view));
     }
 }

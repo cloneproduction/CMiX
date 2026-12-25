@@ -14,13 +14,11 @@
         <ui:StackPanelPositioned>
 
             <Modulation:DragValueModulatable
-                Caption="{Binding Label}"
                 DataContext="{Binding Jitter}"
                 Maximum="1"
                 Minimum="0" />
 
             <Modulation:DragValueModulatable
-                Caption="{Binding Label}"
                 DataContext="{Binding Blur}"
                 Maximum="1"
                 Minimum="0" />

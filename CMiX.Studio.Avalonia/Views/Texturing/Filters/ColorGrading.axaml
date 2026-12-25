@@ -11,19 +11,16 @@
   <ui:StackPanelSections>
 
     <Modulation:DragValueModulatable
-        Caption="{Binding Label}"
         DataContext="{Binding Exposure}" />
 
     <ui:StackPanelPositioned>
 
       <Modulation:DragValueModulatable
-          Caption="{Binding Label}"
           DataContext="{Binding Contrast}"
           Maximum="1"
           Minimum="-1" />
 
       <Modulation:DragValueModulatable
-          Caption="{Binding Label}"
           DataContext="{Binding Pivot}"
           Maximum="1"
           Minimum="0" />
@@ -31,7 +28,6 @@
     </ui:StackPanelPositioned>
 
     <Modulation:DragValueModulatable
-        Caption="{Binding Label}"
         DataContext="{Binding Saturation}"
         Minimum="0" />
 
@@ -40,7 +36,6 @@
         DataContext="{Binding Vibrance}" />
 
     <Modulation:DragValueModulatable
-        Caption="{Binding Label}"
         DataContext="{Binding Hue}"
         Maximum="1"
         Minimum="0" />
@@ -58,7 +53,6 @@
               DataContext="{Binding Lift}" />
 
           <Modulation:DragValueModulatable
-              Caption="{Binding Label}"
               DataContext="{Binding LiftValue}" />
 
         </ui:StackPanelPositioned>
@@ -70,7 +64,6 @@
               DataContext="{Binding Gamma}" />
 
           <Modulation:DragValueModulatable
-              Caption="{Binding Label}"
               DataContext="{Binding GammaValue}"
               Minimum="0" />
 
@@ -83,7 +76,6 @@
               DataContext="{Binding Gain}" />
 
           <Modulation:DragValueModulatable
-              Caption="{Binding Label}"
               DataContext="{Binding GainValue}"
               Minimum="0" />
 
@@ -102,25 +94,21 @@
         <ui:StackPanelPositioned>
 
           <Modulation:DragValueModulatable
-              Caption="{Binding Label}"
               DataContext="{Binding InLow}"
               Maximum="1"
               Minimum="0" />
 
           <Modulation:DragValueModulatable
-              Caption="{Binding Label}"
               DataContext="{Binding InHigh}"
               Maximum="1"
               Minimum="0" />
 
           <Modulation:DragValueModulatable
-              Caption="{Binding Label}"
               DataContext="{Binding OutLow}"
               Maximum="1"
               Minimum="0" />
 
           <Modulation:DragValueModulatable
-              Caption="{Binding Label}"
               DataContext="{Binding OutHigh}"
               Maximum="1"
               Minimum="0" />
@@ -128,7 +116,6 @@
         </ui:StackPanelPositioned>
 
         <Modulation:DragValueModulatable
-            Caption="{Binding Label}"
             DataContext="{Binding Invert}"
             Maximum="1"
             Minimum="0" />

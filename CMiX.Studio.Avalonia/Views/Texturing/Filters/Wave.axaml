@@ -11,25 +11,20 @@
   <ui:StackPanelSections>
 
     <Modulation:VectorModulatable
-        Caption="{Binding Label}"
         DataContext="{Binding Amplitude}" />
 
     <Modulation:VectorModulatable
-        Caption="{Binding Label}"
         DataContext="{Binding Frequency}" />
 
     <Modulation:VectorModulatable
-        Caption="{Binding Label}"
         DataContext="{Binding Phase}" />
 
     <ui:StackPanelPositioned>
 
       <Modulation:DragValueModulatable
-          Caption="{Binding Label}"
           DataContext="{Binding Angle}" />
 
       <Modulation:DragValueModulatable
-          Caption="{Binding Label}"
           DataContext="{Binding Direction}"
           Maximum="1"
           Minimum="0" />
@@ -39,13 +34,11 @@
     <ui:StackPanelPositioned>
 
       <Modulation:DragValueModulatable
-          Caption="{Binding Label}"
           DataContext="{Binding Sharpness}"
           Maximum="1"
           Minimum="-1" />
 
       <Modulation:DragValueModulatable
-          Caption="{Binding Label}"
           DataContext="{Binding Skew}"
           Maximum="1"
           Minimum="0" />
@@ -53,13 +46,11 @@
     </ui:StackPanelPositioned>
 
     <Modulation:DragValueIntegerModulatable
-        Caption="{Binding Label}"
         Maximum="8"
         Minimum="0"
         DataContext="{Binding Octaves}" />
 
     <Modulation:DragValueModulatable
-        Caption="{Binding Label}"
         DataContext="{Binding OctaveScale}"
         Maximum="1"
         Minimum="0" />
@@ -67,12 +58,10 @@
     <ui:StackPanelPositioned>
 
       <Modulation:DragValueModulatable
-          Caption="{Binding Label}"
           DataContext="{Binding Noise}"
           Minimum="0" />
 
       <Modulation:DragValueModulatable
-          Caption="{Binding Label}"
           DataContext="{Binding NoiseScale}"
           Minimum="0" />
 

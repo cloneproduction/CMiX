@@ -22,13 +22,11 @@
       <ui:StackPanelPositioned>
 
         <Modulation:DragValueModulatable
-            Caption="{Binding Label}"
             DataContext="{Binding Invert}"
             Maximum="1"
             Minimum="0" />
 
         <Modulation:DragValueModulatable
-            Caption="{Binding Label}"
             DataContext="{Binding Opacity}"
             Minimum="0" />
 
@@ -41,7 +39,6 @@
           SelectedItem="{Binding AlphaBlend.Value}" />
 
       <Modulation:DragValueModulatable
-          Caption="{Binding Label}"
           DataContext="{Binding Premultiply}"
           Maximum="1"
           Minimum="-1" />

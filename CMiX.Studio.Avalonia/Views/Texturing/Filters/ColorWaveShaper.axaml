@@ -19,23 +19,19 @@
             SelectedItem="{Binding Curve.Value}" />
 
         <Modulation:VectorModulatable
-            Caption="{Binding Label}"
             DataContext="{Binding Frequency}" />
 
         <Modulation:VectorModulatable
-            Caption="{Binding Label}"
             DataContext="{Binding Phase}" />
 
         <ui:StackPanelPositioned>
 
             <Modulation:DragValueModulatable
-                Caption="{Binding Label}"
                 DataContext="{Binding Grayscale}"
                 Maximum="1"
                 Minimum="0" />
 
             <Modulation:DragValueModulatable
-                Caption="{Binding Label}"
                 DataContext="{Binding ShapeAlpha}"
                 Maximum="1"
                 Minimum="0" />

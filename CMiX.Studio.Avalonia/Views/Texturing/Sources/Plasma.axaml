@@ -10,11 +10,9 @@
     <ui:StackPanelSections>
 
         <Modulation:DragValueModulatable
-            Caption="{Binding Label}"
             DataContext="{Binding Time}" />
 
         <Modulation:VectorModulatable
-            Caption="{Binding Label}"
             DataContext="{Binding Frequency}"
             Minimum="0" />
 

@@ -15,7 +15,6 @@
             ui:ContentIconLead.IconKeyChecked="Pause" />
 
         <Modulation:ButtonMomentaryModulatable
-            Caption="{Binding Label}"
             DataContext="{Binding DoSeek}" />
 
     </ui:StackPanelPositioned>

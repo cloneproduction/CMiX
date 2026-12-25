@@ -17,19 +17,16 @@
         <ui:StackPanelPositioned>
 
             <Modulation:DragValueModulatable
-                Caption="{Binding Label}"
                 DataContext="{Binding HueRange}"
                 Maximum="1"
                 Minimum="0" />
 
             <Modulation:DragValueModulatable
-                Caption="{Binding Label}"
                 DataContext="{Binding SaturationRange}"
                 Maximum="1"
                 Minimum="0" />
 
             <Modulation:DragValueModulatable
-                Caption="{Binding Label}"
                 DataContext="{Binding ValueRange}"
                 Maximum="1"
                 Minimum="0" />
@@ -51,7 +48,6 @@
                     DataContext="{Binding MatchColor}" />
 
                 <Modulation:DragValueModulatable
-                    Caption="{Binding Label}"
                     DataContext="{Binding MatchAmount}"
                     Maximum="1"
                     Minimum="0" />
@@ -65,7 +61,6 @@
                     DataContext="{Binding OtherColor}" />
 
                 <Modulation:DragValueModulatable
-                    Caption="{Binding Label}"
                     DataContext="{Binding OtherAmount}"
                     Maximum="1"
                     Minimum="0" />

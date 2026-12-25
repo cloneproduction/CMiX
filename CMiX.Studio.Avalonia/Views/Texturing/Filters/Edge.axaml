@@ -20,38 +20,31 @@
     <ui:StackPanelPositioned>
 
       <Modulation:DragValueModulatable
-          Caption="{Binding Label}"
           DataContext="{Binding Radius}"
           Minimum="0" />
 
       <Modulation:DragValueModulatable
-          Caption="{Binding Label}"
           DataContext="{Binding Mip}"
           Minimum="0" />
 
       <Modulation:DragValueModulatable
-          Caption="{Binding Label}"
           DataContext="{Binding Gain}"
           Minimum="0" />
 
       <Modulation:DragValueModulatable
-          Caption="{Binding Label}"
           DataContext="{Binding Threshold}"
           Minimum="0" />
 
       <Modulation:DragValueModulatable
-          Caption="{Binding Label}"
           DataContext="{Binding Softness}"
           Minimum="0" />
 
       <Modulation:DragValueModulatable
-          Caption="{Binding Label}"
           DataContext="{Binding Invert}"
           Maximum="1"
           Minimum="0" />
 
       <Modulation:DragValueModulatable
-          Caption="{Binding Label}"
           DataContext="{Binding Desaturate}"
           Maximum="1"
           Minimum="0" />
@@ -71,12 +64,10 @@
         <ui:StackPanelPositioned>
 
           <Modulation:DragValueModulatable
-              Caption="{Binding Label}"
               DataContext="{Binding Cycles}"
               Minimum="0" />
 
           <Modulation:DragValueModulatable
-              Caption="{Binding Label}"
               DataContext="{Binding Phase}" />
 
         </ui:StackPanelPositioned>

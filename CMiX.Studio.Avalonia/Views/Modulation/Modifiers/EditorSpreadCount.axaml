@@ -10,7 +10,6 @@
     d:DesignWidth="400">
 
     <Modulation:DragValueIntegerModulatable
-        Caption="{Binding Label}"
         DataContext="{Binding Count}"
         IsEnabled="{Binding DataContext.ModifierModeSelector.Mode.Value, ElementName=editorSpreadCount, Converter={x:Static ui:EnumMatchConverter.Instance}, ConverterParameter={x:Static Modifiers:ModifierMode.ToSpread}}" />
 

@@ -13,12 +13,10 @@
         <ui:StackPanelPositioned>
 
             <Modulation:DragValueModulatable
-                Caption="{Binding Label}"
                 DataContext="{Binding Radius}"
                 Minimum="0" />
 
             <Modulation:DragValueModulatable
-                Caption="{Binding Label}"
                 DataContext="{Binding Sharpness}"
                 Maximum="12"
                 Minimum="0" />
@@ -34,20 +32,17 @@
         <ui:StackPanelPositioned>
 
             <Modulation:DragValueIntegerModulatable
-                Caption="{Binding Label}"
                 Maximum="8"
                 Minimum="2"
                 DataContext="{Binding Sectors}" />
 
             <Modulation:DragValueIntegerModulatable
-                Caption="{Binding Label}"
                 Maximum="32"
                 DataContext="{Binding Samples}" />
 
         </ui:StackPanelPositioned>
 
         <Modulation:DragValueModulatable
-            Caption="{Binding Label}"
             DataContext="{Binding Mip}"
             Minimum="0" />
 

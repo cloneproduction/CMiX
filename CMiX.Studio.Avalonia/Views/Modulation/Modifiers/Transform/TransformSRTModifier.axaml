@@ -15,15 +15,12 @@
             DataContext="{Binding ScaleUniform}" />
 
         <Modulation:VectorModulatable
-            Caption="{Binding Label}"
             DataContext="{Binding Scale}" />
 
         <Modulation:VectorModulatable
-            Caption="{Binding Label}"
             DataContext="{Binding Translate}" />
 
         <Modulation:VectorModulatable
-            Caption="{Binding Label}"
             DataContext="{Binding Rotation}" />
 
         <ui:SelectorAxis3

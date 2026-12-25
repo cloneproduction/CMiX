@@ -14,12 +14,10 @@
         <ui:StackPanelPositioned>
 
             <Modulation:DragValueIntegerModulatable
-                Caption="{Binding Label}"
                 DataContext="{Binding Octaves}"
                 Maximum="8" />
 
             <Modulation:DragValueModulatable
-                Caption="{Binding Label}"
                 DataContext="{Binding Phi}" />
 
         </ui:StackPanelPositioned>

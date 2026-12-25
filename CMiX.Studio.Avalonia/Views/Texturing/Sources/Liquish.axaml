@@ -12,7 +12,6 @@
         <ViewsTexturingSources:EditorSourceField />
 
         <Modulation:DragValueModulatable
-            Caption="{Binding Label}"
             DataContext="{Binding Shade}"
             Maximum="1"
             Minimum="0" />

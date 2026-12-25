@@ -6,7 +6,6 @@ using Avalonia.Headless.XUnit;
 using Avalonia.Logging;
 using Avalonia.VisualTree;
 using CMiX.Core.Factories;
-using CMiX.Core.Modulation.Modifiers;
 using CMiX.Core.Texturing.Filters;
 using CMiX.Core.Texturing.Sources;
 using CMiX.Studio.Avalonia.Tests.Support;
@@ -40,9 +39,6 @@ public class UserControlModulatableTests : IDisposable
 
     private static TInner Inner<TInner>(Control view) where TInner : Control =>
         view.GetVisualDescendants().OfType<TInner>().Single();
-
-    private static List<DragValueModulatable> Rows(Control vector) =>
-        vector.GetVisualDescendants().OfType<DragValueModulatable>().ToList();
 
     [AvaloniaFact]
     public void Caption_NotSetOnADragValue_IsTheLabelOfTheValue()
@@ -99,24 +95,6 @@ public class UserControlModulatableTests : IDisposable
 
         Assert.Equal("Other", Inner<DragValue>(view).Caption);
         Assert.Equal("Amount", amount.Label);
-    }
-
-    [AvaloniaFact]
-    public void Caption_NotSetOnAVector_NamesEachRowWithTheLabelOfTheVector()
-    {
-        var rows = Rows(Show(new VectorModulatable { DataContext = Create<TransformSRTModifier>().Translate }));
-
-        Assert.Equal(["Translate X", "Y", "Z"], rows.Select(row => row.Caption));
-        Assert.Equal([null, "Translate Y", "Translate Z"], rows.Select(ControlTitle.GetText));
-    }
-
-    [AvaloniaFact]
-    public void Caption_WrittenOnAVector_NamesEachRowWithTheWrittenText()
-    {
-        var rows = Rows(Show(new VectorModulatable { Caption = "Position", DataContext = Create<TransformSRTModifier>().Translate }));
-
-        Assert.Equal(["Position X", "Y", "Z"], rows.Select(row => row.Caption));
-        Assert.Equal([null, "Position Y", "Position Z"], rows.Select(ControlTitle.GetText));
     }
 
     [AvaloniaFact]

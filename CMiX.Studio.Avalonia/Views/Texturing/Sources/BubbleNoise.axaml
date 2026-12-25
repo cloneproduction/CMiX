@@ -12,18 +12,15 @@
         <ViewsTexturingSources:EditorSourceField />
 
         <Modulation:DragValueIntegerModulatable
-            Caption="{Binding Label}"
             DataContext="{Binding Octaves}"
             Maximum="8" />
 
         <ui:StackPanelPositioned>
 
             <Modulation:DragValueModulatable
-                Caption="{Binding Label}"
                 DataContext="{Binding Lacunarity}" />
 
             <Modulation:DragValueModulatable
-                Caption="{Binding Label}"
                 DataContext="{Binding Gain}"
                 Minimum="0" />
 
@@ -32,7 +29,6 @@
         <ViewsTexturingSources:EditorSourceLevels />
 
         <Modulation:DragValueModulatable
-            Caption="{Binding Label}"
             DataContext="{Binding Softness}"
             Minimum="0" />
 

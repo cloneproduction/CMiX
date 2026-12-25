@@ -13,16 +13,13 @@
         <ui:StackPanelPositioned>
 
             <Modulation:DragValueModulatable
-                Caption="{Binding Label}"
                 DataContext="{Binding Exposure}" />
 
             <Modulation:DragValueModulatable
-                Caption="{Binding Label}"
                 DataContext="{Binding LinearWhite}"
                 Minimum="0" />
 
             <Modulation:DragValueModulatable
-                Caption="{Binding Label}"
                 DataContext="{Binding Amount}"
                 Maximum="1"
                 Minimum="0" />
@@ -36,47 +33,38 @@
             <ui:StackPanelPositioned>
 
                 <Modulation:DragValueModulatable
-                    Caption="{Binding Label}"
                     DataContext="{Binding ShoulderStrength}"
                     Minimum="0" />
 
                 <Modulation:DragValueModulatable
-                    Caption="{Binding Label}"
                     DataContext="{Binding LinearStrength}"
                     Minimum="0" />
 
                 <Modulation:DragValueModulatable
-                    Caption="{Binding Label}"
                     DataContext="{Binding LinearAngle}"
                     Minimum="0" />
 
                 <Modulation:DragValueModulatable
-                    Caption="{Binding Label}"
                     DataContext="{Binding ToeStrength}"
                     Minimum="0" />
 
                 <Modulation:DragValueModulatable
-                    Caption="{Binding Label}"
                     DataContext="{Binding ToeNumerator}"
                     Minimum="0" />
 
                 <Modulation:DragValueModulatable
-                    Caption="{Binding Label}"
                     DataContext="{Binding ToeDenominator}"
                     Minimum="0" />
 
                 <Modulation:DragValueModulatable
-                    Caption="{Binding Label}"
                     DataContext="{Binding KeyValue}"
                     Minimum="0" />
 
                 <Modulation:DragValueModulatable
-                    Caption="{Binding Label}"
                     DataContext="{Binding AverageLuminance}"
                     Minimum="0" />
 
                 <Modulation:DragValueModulatable
-                    Caption="{Binding Label}"
                     DataContext="{Binding MaxValue}"
                     Minimum="0" />
 

@@ -10,7 +10,6 @@
     <StackPanel>
 
         <Modulation:ToggleButtonModulatable
-            Caption="{Binding Label}"
             DataContext="{Binding Visible}" />
 
     </StackPanel>

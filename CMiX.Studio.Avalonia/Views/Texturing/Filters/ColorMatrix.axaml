@@ -19,15 +19,12 @@
             SelectedItem="{Binding Space.Value}" />
 
         <Modulation:VectorModulatable
-            Caption="{Binding Label}"
             DataContext="{Binding Translate}" />
 
         <Modulation:VectorModulatable
-            Caption="{Binding Label}"
             DataContext="{Binding Rotation}" />
 
         <Modulation:VectorModulatable
-            Caption="{Binding Label}"
             DataContext="{Binding Scale}" />
 
     </ui:StackPanelSections>

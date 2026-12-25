@@ -19,16 +19,13 @@
 
         <ui:StackPanelPositioned>
             <Modulation:DragValueModulatable
-                Caption="{Binding Label}"
                 DataContext="{Binding Center}" />
 
             <Modulation:DragValueModulatable
-                Caption="{Binding Label}"
                 DataContext="{Binding Width}" />
         </ui:StackPanelPositioned>
 
         <Modulation:DragValueModulatable
-            Caption="{Binding Label}"
             DataContext="{Binding Seed}" />
 
     </ui:StackPanelSections>

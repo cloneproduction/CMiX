@@ -15,11 +15,9 @@
         <ui:StackPanelPositioned>
 
             <Modulation:DragValueModulatable
-                Caption="{Binding Label}"
                 DataContext="{Binding Shift}" />
 
             <Modulation:DragValueModulatable
-                Caption="{Binding Label}"
                 DataContext="{Binding Neutral}"
                 Maximum="1"
                 Minimum="0" />
@@ -34,7 +32,6 @@
             SelectedItem="{Binding DepthRead.Value}" />
 
         <Modulation:DragValueModulatable
-            Caption="{Binding Label}"
             DataContext="{Binding Mip}"
             Minimum="0" />
 

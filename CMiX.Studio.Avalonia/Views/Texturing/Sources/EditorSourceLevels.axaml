@@ -8,11 +8,9 @@
     <ui:StackPanelPositioned>
 
         <Modulation:DragValueModulatable
-            Caption="{Binding Label}"
             DataContext="{Binding Contrast}" />
 
         <Modulation:DragValueModulatable
-            Caption="{Binding Label}"
             DataContext="{Binding Bias}" />
 
     </ui:StackPanelPositioned>

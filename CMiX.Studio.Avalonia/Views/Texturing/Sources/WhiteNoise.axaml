@@ -10,18 +10,15 @@
     <ui:StackPanelSections>
 
         <Modulation:DragValueModulatable
-            Caption="{Binding Label}"
             DataContext="{Binding Size}"
             Minimum="1" />
 
         <ui:StackPanelPositioned>
 
             <Modulation:DragValueModulatable
-                Caption="{Binding Label}"
                 DataContext="{Binding Time}" />
 
             <Modulation:DragValueModulatable
-                Caption="{Binding Label}"
                 DataContext="{Binding Seed}"
                 Maximum="65535"
                 Minimum="0" />
@@ -29,7 +26,6 @@
         </ui:StackPanelPositioned>
 
         <Modulation:DragValueModulatable
-            Caption="{Binding Label}"
             DataContext="{Binding Morph}"
             Maximum="1"
             Minimum="0" />

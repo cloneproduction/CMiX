@@ -23,15 +23,12 @@
             SelectedItem="{Binding Mode.Value}" />
 
         <Modulation:VectorModulatable
-            Caption="{Binding Label}"
             DataContext="{Binding Start}" />
 
         <Modulation:VectorModulatable
-            Caption="{Binding Label}"
             DataContext="{Binding End}" />
 
         <Modulation:DragValueModulatable
-            Caption="{Binding Label}"
             DataContext="{Binding Soften}"
             Maximum="1"
             Minimum="0" />

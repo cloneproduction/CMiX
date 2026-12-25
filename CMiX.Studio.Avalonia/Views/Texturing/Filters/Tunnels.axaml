@@ -21,22 +21,18 @@
         <ui:StackPanelPositioned>
 
             <Modulation:DragValueModulatable
-                Caption="{Binding Label}"
                 DataContext="{Binding Amount}"
                 Maximum="1"
                 Minimum="0" />
 
             <Modulation:DragValueModulatable
-                Caption="{Binding Label}"
                 DataContext="{Binding Distance}"
                 Minimum="0" />
 
             <Modulation:DragValueModulatable
-                Caption="{Binding Label}"
                 DataContext="{Binding Phase}" />
 
             <Modulation:DragValueModulatable
-                Caption="{Binding Label}"
                 DataContext="{Binding Offset}" />
 
         </ui:StackPanelPositioned>
@@ -48,7 +44,6 @@
             <ui:StackPanelSections>
 
                 <Modulation:DragValueModulatable
-                    Caption="{Binding Label}"
                     DataContext="{Binding FogDistance}"
                     Minimum="0" />
 

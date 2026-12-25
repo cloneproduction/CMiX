@@ -22,25 +22,21 @@
         <ViewsTexturingSources:EditorSourceLevels />
 
         <Modulation:DragValueIntegerModulatable
-            Caption="{Binding Label}"
             DataContext="{Binding Octaves}"
             Maximum="8" />
 
         <ui:StackPanelPositioned>
 
             <Modulation:DragValueModulatable
-                Caption="{Binding Label}"
                 DataContext="{Binding Lacunarity}" />
 
             <Modulation:DragValueModulatable
-                Caption="{Binding Label}"
                 DataContext="{Binding Gain}"
                 Minimum="0" />
 
         </ui:StackPanelPositioned>
 
         <Modulation:DragValueModulatable
-            Caption="{Binding Label}"
             DataContext="{Binding Ridged}"
             Maximum="1"
             Minimum="0" />

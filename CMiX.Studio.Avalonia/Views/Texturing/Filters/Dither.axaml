@@ -11,25 +11,21 @@
         <ui:StackPanelPositioned>
 
             <Modulation:DragValueModulatable
-                Caption="{Binding Label}"
                 DataContext="{Binding Levels}"
                 Maximum="256"
                 Minimum="1" />
 
             <Modulation:DragValueModulatable
-                Caption="{Binding Label}"
                 DataContext="{Binding Bias}"
                 Maximum="1"
                 Minimum="0" />
 
             <Modulation:DragValueModulatable
-                Caption="{Binding Label}"
                 DataContext="{Binding Amount}"
                 Maximum="1"
                 Minimum="0" />
 
             <Modulation:DragValueModulatable
-                Caption="{Binding Label}"
                 DataContext="{Binding Noise}"
                 Maximum="1"
                 Minimum="0" />
@@ -37,16 +33,13 @@
         </ui:StackPanelPositioned>
 
         <Modulation:VectorModulatable
-            Caption="{Binding Label}"
             DataContext="{Binding Offset}" />
 
         <Modulation:DragValueModulatable
-            Caption="{Binding Label}"
             DataContext="{Binding Size}"
             Minimum="1" />
 
         <Modulation:DragValueModulatable
-            Caption="{Binding Label}"
             DataContext="{Binding Softness}"
             Maximum="1"
             Minimum="0" />

@@ -29,7 +29,6 @@
         </ui:StackPanelPositioned>
 
         <Modulation:DragValueModulatable
-            Caption="{Binding Label}"
             DataContext="{Binding Gamma}"
             Minimum="0" />
 

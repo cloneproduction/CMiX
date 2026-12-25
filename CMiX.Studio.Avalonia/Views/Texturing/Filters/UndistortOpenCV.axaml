@@ -13,19 +13,15 @@
     <ui:StackPanelSections>
 
         <Modulation:VectorModulatable
-            Caption="{Binding Label}"
             DataContext="{Binding FocalLength}" />
 
         <Modulation:VectorModulatable
-            Caption="{Binding Label}"
             DataContext="{Binding OpticalCenter}" />
 
         <Modulation:VectorModulatable
-            Caption="{Binding Label}"
             DataContext="{Binding RadialCoefficients}" />
 
         <Modulation:VectorModulatable
-            Caption="{Binding Label}"
             DataContext="{Binding TangentialCoefficients}" />
 
         <ui:ComboBoxCaptioned

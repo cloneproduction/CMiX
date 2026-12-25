@@ -34,7 +34,6 @@
             SelectedItem="{Binding PlayMode.Value}" />
 
         <Modulation:DragValueModulatable
-            Caption="{Binding Label}"
             DataContext="{Binding Speed}"
             IsEnabled="{Binding $parent[Views:VideoPlayer].DataContext.TakesSpeed}"
             ToolTip.ShowOnDisabled="True"
@@ -42,7 +41,6 @@
             Minimum="0" />
 
         <Modulation:DragValueModulatable
-            Caption="{Binding Label}"
             DataContext="{Binding Volume}"
             IsEnabled="{Binding $parent[Views:VideoPlayer].DataContext.TakesVolume}"
             ToolTip.ShowOnDisabled="True"

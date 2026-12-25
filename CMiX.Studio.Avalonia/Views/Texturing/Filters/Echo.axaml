@@ -6,7 +6,6 @@
     xmlns:ViewsTexturing="clr-namespace:CMiX.Studio.Avalonia.Views.Texturing">
 
     <Modulation:SliderModulatable
-        Caption="{Binding Label}"
         DataContext="{Binding Factor}"
         Maximum="1"
         Minimum="0" />

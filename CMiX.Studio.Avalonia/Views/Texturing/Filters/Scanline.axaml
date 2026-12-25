@@ -13,20 +13,17 @@
         <ui:StackPanelPositioned>
 
             <Modulation:DragValueModulatable
-                Caption="{Binding Label}"
                 DataContext="{Binding Amount}"
                 Maximum="1"
                 Minimum="0" />
 
             <Modulation:DragValueModulatable
-                Caption="{Binding Label}"
                 DataContext="{Binding Brightness}"
                 Minimum="0" />
 
         </ui:StackPanelPositioned>
 
         <Modulation:VectorModulatable
-            Caption="{Binding Label}"
             DataContext="{Binding Frequency}" />
 
         <ui:ExpanderIndented
@@ -36,15 +33,12 @@
             <ui:StackPanelSections>
 
                 <Modulation:VectorModulatable
-                    Caption="{Binding Label}"
                     DataContext="{Binding RedShift}" />
 
                 <Modulation:VectorModulatable
-                    Caption="{Binding Label}"
                     DataContext="{Binding GreenShift}" />
 
                 <Modulation:VectorModulatable
-                    Caption="{Binding Label}"
                     DataContext="{Binding BlueShift}" />
 
             </ui:StackPanelSections>

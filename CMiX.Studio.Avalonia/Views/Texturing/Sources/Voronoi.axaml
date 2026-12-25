@@ -14,7 +14,6 @@
         <ViewsTexturingSources:EditorSourceField />
 
         <Modulation:DragValueModulatable
-            Caption="{Binding Label}"
             DataContext="{Binding Jitter}"
             Maximum="1"
             Minimum="0" />
@@ -34,12 +33,10 @@
         <ui:StackPanelPositioned>
 
             <Modulation:DragValueModulatable
-                Caption="{Binding Label}"
                 DataContext="{Binding Inside}"
                 Minimum="0" />
 
             <Modulation:DragValueModulatable
-                Caption="{Binding Label}"
                 DataContext="{Binding InsideFade}"
                 Maximum="1"
                 Minimum="0" />

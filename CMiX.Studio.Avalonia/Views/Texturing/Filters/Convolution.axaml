@@ -21,17 +21,14 @@
         <ui:StackPanelPositioned>
 
             <Modulation:DragValueModulatable
-                Caption="{Binding Label}"
                 DataContext="{Binding Amount}"
                 Maximum="1"
                 Minimum="0" />
 
             <Modulation:DragValueModulatable
-                Caption="{Binding Label}"
                 DataContext="{Binding Angle}" />
 
             <Modulation:DragValueModulatable
-                Caption="{Binding Label}"
                 DataContext="{Binding Radius}"
                 Minimum="0" />
 
@@ -40,11 +37,9 @@
         <ui:StackPanelPositioned>
 
             <Modulation:DragValueModulatable
-                Caption="{Binding Label}"
                 DataContext="{Binding Bias}" />
 
             <Modulation:DragValueModulatable
-                Caption="{Binding Label}"
                 DataContext="{Binding Mip}"
                 Minimum="0" />
 
@@ -70,7 +65,6 @@
                     DataContext="{Binding Row2}" />
 
                 <Modulation:DragValueModulatable
-                    Caption="{Binding Label}"
                     DataContext="{Binding Normalize}"
                     Maximum="1"
                     Minimum="0" />

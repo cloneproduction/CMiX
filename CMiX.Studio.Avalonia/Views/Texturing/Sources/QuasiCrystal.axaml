@@ -10,11 +10,9 @@
     <ui:StackPanelSections>
 
         <Modulation:DragValueModulatable
-            Caption="{Binding Label}"
             DataContext="{Binding Time}" />
 
         <Modulation:DragValueIntegerModulatable
-            Caption="{Binding Label}"
             DataContext="{Binding Waves}"
             Maximum="16" />
 

@@ -10,11 +10,9 @@
     <ui:StackPanelSections>
 
         <Modulation:VectorModulatable
-            Caption="{Binding Label}"
             DataContext="{Binding Size}" />
 
         <Modulation:VectorModulatable
-            Caption="{Binding Label}"
             DataContext="{Binding Falloff}" />
 
         <ViewsTexturingSources:EditorSourceColors />

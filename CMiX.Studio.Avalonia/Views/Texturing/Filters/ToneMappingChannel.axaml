@@ -21,11 +21,9 @@
         <ui:StackPanelPositioned>
 
             <Modulation:DragValueModulatable
-                Caption="{Binding Label}"
                 DataContext="{Binding Exposure}" />
 
             <Modulation:DragValueModulatable
-                Caption="{Binding Label}"
                 DataContext="{Binding Amount}"
                 Maximum="1"
                 Minimum="0" />
@@ -39,17 +37,14 @@
             <ui:StackPanelPositioned>
 
                 <Modulation:DragValueModulatable
-                    Caption="{Binding Label}"
                     DataContext="{Binding KeyValue}"
                     Minimum="0" />
 
                 <Modulation:DragValueModulatable
-                    Caption="{Binding Label}"
                     DataContext="{Binding AverageLuminance}"
                     Minimum="0" />
 
                 <Modulation:DragValueModulatable
-                    Caption="{Binding Label}"
                     DataContext="{Binding MaxValue}"
                     Minimum="0" />
 

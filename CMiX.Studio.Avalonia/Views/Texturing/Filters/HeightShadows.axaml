@@ -24,27 +24,22 @@
             SelectedItem="{Binding Read.Value}" />
 
         <Modulation:DragValueModulatable
-            Caption="{Binding Label}"
             DataContext="{Binding Height}" />
 
         <Modulation:VectorModulatable
-            Caption="{Binding Label}"
             DataContext="{Binding Direction}" />
 
         <ui:StackPanelPositioned>
 
             <Modulation:DragValueModulatable
-                Caption="{Binding Label}"
                 DataContext="{Binding RayLength}"
                 Minimum="0" />
 
             <Modulation:DragValueModulatable
-                Caption="{Binding Label}"
                 DataContext="{Binding RayJitter}"
                 Minimum="0" />
 
             <Modulation:DragValueModulatable
-                Caption="{Binding Label}"
                 DataContext="{Binding DotTolerance}" />
 
         </ui:StackPanelPositioned>
@@ -52,11 +47,9 @@
         <ui:StackPanelPositioned>
 
             <Modulation:DragValueModulatable
-                Caption="{Binding Label}"
                 DataContext="{Binding Fade}" />
 
             <Modulation:DragValueModulatable
-                Caption="{Binding Label}"
                 DataContext="{Binding Falloff}" />
 
         </ui:StackPanelPositioned>
@@ -70,18 +63,15 @@
                 <ui:StackPanelPositioned>
 
                     <Modulation:DragValueModulatable
-                        Caption="{Binding Label}"
                         DataContext="{Binding Blur}"
                         Minimum="0" />
 
                     <Modulation:DragValueModulatable
-                        Caption="{Binding Label}"
                         DataContext="{Binding BlurPower}" />
 
                 </ui:StackPanelPositioned>
 
                 <Modulation:DragValueModulatable
-                    Caption="{Binding Label}"
                     DataContext="{Binding Sharpness}" />
 
             </ui:StackPanelSections>

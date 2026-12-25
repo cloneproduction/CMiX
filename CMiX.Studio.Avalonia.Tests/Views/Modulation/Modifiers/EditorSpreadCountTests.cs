@@ -77,6 +77,19 @@ public class EditorSpreadCountTests : IDisposable
     }
 
     [AvaloniaFact]
+    public void Show_TheCountRow_HasNoCaptionOfItsOwn()
+    {
+        var view = new ViewLinearModifier();
+        Show(view, Create<Core.Modulation.Modifiers.LinearModifier>());
+
+        var editor = Part<EditorSpreadCount>(view);
+
+        Assert.Equal(string.Empty, editor.Caption);
+        Assert.Equal(["Count"], ModulatableCaptions.Of(editor));
+        Assert.Equal(["Count", "1"], VisibleTexts.Of(editor));
+    }
+
+    [AvaloniaFact]
     public void Mode_OfASpreadModifier_EnablesTheCountOnlyInToSpread()
     {
         var modifier = Create<Core.Modulation.Modifiers.LinearModifier>();

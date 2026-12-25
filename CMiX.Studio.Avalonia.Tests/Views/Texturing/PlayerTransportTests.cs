@@ -58,6 +58,16 @@ public class PlayerTransportTests : IDisposable
     }
 
     [AvaloniaFact]
+    public void Show_TheTransport_HasNoCaptionOfItsOwn()
+    {
+        var transport = Show();
+
+        Assert.Equal(string.Empty, transport.Caption);
+        Assert.Equal(["Play", "Do Seek"], ModulatableCaptions.Of(transport));
+        Assert.Equal(["Play", "Do Seek"], VisibleTexts.Of(transport));
+    }
+
+    [AvaloniaFact]
     public void ModulatorManager_OfTheTransport_ReachesEveryAssignButton()
     {
         VideoPlayer? player = null;

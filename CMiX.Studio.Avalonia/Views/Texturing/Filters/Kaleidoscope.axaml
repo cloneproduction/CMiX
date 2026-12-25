@@ -13,28 +13,23 @@
         <ui:StackPanelPositioned>
 
             <Modulation:DragValueModulatable
-                Caption="{Binding Label}"
                 Minimum="0"
                 Maximum="1"
                 DataContext="{Binding Amount}" />
 
             <Modulation:DragValueModulatable
-                Caption="{Binding Label}"
                 Minimum="1"
                 DataContext="{Binding Count}" />
 
             <Modulation:DragValueModulatable
-                Caption="{Binding Label}"
                 DataContext="{Binding Rotation}" />
 
             <Modulation:DragValueModulatable
-                Caption="{Binding Label}"
                 DataContext="{Binding Zoom}" />
 
         </ui:StackPanelPositioned>
 
         <Modulation:VectorModulatable
-            Caption="{Binding Label}"
             DataContext="{Binding Center}" />
 
         <ui:ExpanderIndented
@@ -44,17 +39,14 @@
             <ui:StackPanelPositioned>
 
                 <Modulation:DragValueModulatable
-                    Caption="{Binding Label}"
                     Minimum="1"
                     Maximum="90"
                     DataContext="{Binding Iterations}" />
 
                 <Modulation:DragValueModulatable
-                    Caption="{Binding Label}"
                     DataContext="{Binding IterationZoom}" />
 
                 <Modulation:DragValueModulatable
-                    Caption="{Binding Label}"
                     Minimum="0"
                     DataContext="{Binding FoldRadius}" />
 
@@ -69,15 +61,12 @@
             <ui:StackPanelSections>
 
                 <Modulation:DragValueModulatable
-                    Caption="{Binding Label}"
                     DataContext="{Binding CellRotation}" />
 
                 <Modulation:VectorModulatable
-                    Caption="{Binding Label}"
                     DataContext="{Binding CellOffset}" />
 
                 <Modulation:VectorModulatable
-                    Caption="{Binding Label}"
                     DataContext="{Binding CellScale}" />
 
             </ui:StackPanelSections>
@@ -95,7 +84,6 @@
                 </ui:ContentCaptioned>
 
                 <Modulation:VectorModulatable
-                    Caption="{Binding Label}"
                     DataContext="{Binding MapFactors}" />
 
             </ui:StackPanelSections>

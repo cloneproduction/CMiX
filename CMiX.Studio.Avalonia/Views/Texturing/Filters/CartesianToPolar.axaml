@@ -11,24 +11,20 @@
   <ui:StackPanelSections>
 
     <Modulation:DragValueModulatable
-        Caption="{Binding Label}"
         DataContext="{Binding Amount}"
         Maximum="1"
         Minimum="0" />
 
     <Modulation:VectorModulatable
-        Caption="{Binding Label}"
         DataContext="{Binding Center}" />
 
     <ui:StackPanelPositioned>
 
       <Modulation:DragValueModulatable
-          Caption="{Binding Label}"
           DataContext="{Binding Radius}"
           Minimum="0" />
 
       <Modulation:DragValueModulatable
-          Caption="{Binding Label}"
           DataContext="{Binding Repeats}"
           Minimum="0" />
 
@@ -41,17 +37,14 @@
       <ui:StackPanelPositioned>
 
         <Modulation:DragValueModulatable
-            Caption="{Binding Label}"
             DataContext="{Binding Squeeze}"
             Minimum="0" />
 
         <Modulation:DragValueModulatable
-            Caption="{Binding Label}"
             DataContext="{Binding Zoom}"
             Minimum="0" />
 
         <Modulation:DragValueModulatable
-            Caption="{Binding Label}"
             DataContext="{Binding Lens}"
             Maximum="1"
             Minimum="0" />
@@ -67,11 +60,9 @@
       <ui:StackPanelSections>
 
         <Modulation:DragValueModulatable
-            Caption="{Binding Label}"
             DataContext="{Binding Twirl}" />
 
         <Modulation:VectorModulatable
-            Caption="{Binding Label}"
             DataContext="{Binding Phase}" />
 
       </ui:StackPanelSections>

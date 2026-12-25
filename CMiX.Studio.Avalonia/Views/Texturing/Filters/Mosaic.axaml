@@ -13,19 +13,16 @@
   <ui:StackPanelSections>
 
     <Modulation:VectorModulatable
-        Caption="{Binding Label}"
         DataContext="{Binding CellSize}" />
 
     <ui:StackPanelPositioned>
 
       <Modulation:DragValueModulatable
-          Caption="{Binding Label}"
           DataContext="{Binding Stagger}"
           Maximum="1"
           Minimum="0" />
 
       <Modulation:DragValueModulatable
-          Caption="{Binding Label}"
           DataContext="{Binding GridAngle}" />
 
     </ui:StackPanelPositioned>
@@ -33,44 +30,36 @@
     <ui:StackPanelPositioned>
 
       <Modulation:DragValueModulatable
-          Caption="{Binding Label}"
           DataContext="{Binding Sides}"
           Minimum="0" />
 
       <Modulation:DragValueModulatable
-          Caption="{Binding Label}"
           DataContext="{Binding Roundness}"
           Maximum="1"
           Minimum="0" />
 
       <Modulation:DragValueModulatable
-          Caption="{Binding Label}"
           DataContext="{Binding Star}"
           Maximum="1"
           Minimum="0" />
 
       <Modulation:DragValueModulatable
-          Caption="{Binding Label}"
           DataContext="{Binding ShapeStretch}"
           Maximum="1"
           Minimum="-1" />
 
       <Modulation:DragValueModulatable
-          Caption="{Binding Label}"
           DataContext="{Binding ShapeAngle}" />
 
       <Modulation:DragValueModulatable
-          Caption="{Binding Label}"
           DataContext="{Binding ShapeSize}"
           Minimum="0" />
 
       <Modulation:DragValueModulatable
-          Caption="{Binding Label}"
           DataContext="{Binding Edge}"
           Minimum="0" />
 
       <Modulation:DragValueModulatable
-          Caption="{Binding Label}"
           DataContext="{Binding EdgeGlow}"
           Minimum="0" />
 
@@ -86,7 +75,6 @@
     <ui:StackPanelPositioned>
 
       <Modulation:DragValueModulatable
-          Caption="{Binding Label}"
           DataContext="{Binding SizeResponse}"
           Maximum="1"
           Minimum="-1" />
@@ -100,23 +88,19 @@
     <ui:StackPanelPositioned>
 
       <Modulation:DragValueModulatable
-          Caption="{Binding Label}"
           DataContext="{Binding Flatten}"
           Maximum="1"
           Minimum="0" />
 
       <Modulation:DragValueModulatable
-          Caption="{Binding Label}"
           DataContext="{Binding Jitter}"
           Minimum="0" />
 
       <Modulation:DragValueModulatable
-          Caption="{Binding Label}"
           DataContext="{Binding Repeat}"
           Minimum="0" />
 
       <Modulation:DragValueModulatable
-          Caption="{Binding Label}"
           DataContext="{Binding Mirror}"
           Maximum="1"
           Minimum="0" />

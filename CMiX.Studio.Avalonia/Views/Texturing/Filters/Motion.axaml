@@ -13,41 +13,33 @@
         <ui:StackPanelPositioned>
 
             <Modulation:DragValueModulatable
-                Caption="{Binding Label}"
                 DataContext="{Binding Zoom}" />
 
             <Modulation:DragValueModulatable
-                Caption="{Binding Label}"
                 DataContext="{Binding Length}" />
 
             <Modulation:DragValueModulatable
-                Caption="{Binding Label}"
                 DataContext="{Binding Angle}" />
 
             <Modulation:DragValueModulatable
-                Caption="{Binding Label}"
                 DataContext="{Binding Spin}" />
 
         </ui:StackPanelPositioned>
 
         <Modulation:VectorModulatable
-            Caption="{Binding Label}"
             DataContext="{Binding Center}" />
 
         <Modulation:DragValueIntegerModulatable
-            Caption="{Binding Label}"
             Maximum="64"
             DataContext="{Binding Samples}" />
 
         <ui:StackPanelPositioned>
 
             <Modulation:DragValueModulatable
-                Caption="{Binding Label}"
                 DataContext="{Binding Mip}"
                 Minimum="0" />
 
             <Modulation:DragValueModulatable
-                Caption="{Binding Label}"
                 DataContext="{Binding Softness}"
                 Maximum="1"
                 Minimum="0" />
@@ -67,11 +59,9 @@
                 <ui:StackPanelPositioned>
 
                     <Modulation:DragValueModulatable
-                        Caption="{Binding Label}"
                         DataContext="{Binding Flow}" />
 
                     <Modulation:DragValueModulatable
-                        Caption="{Binding Label}"
                         DataContext="{Binding FlowNeutral}"
                         Maximum="1"
                         Minimum="0" />

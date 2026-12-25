@@ -20,7 +20,6 @@
             <ui:StackPanelSections>
 
                 <Modulation:SliderModulatable
-                    Caption="{Binding Label}"
                     Maximum="1"
                     Minimum="0"
                     DataContext="{Binding Blend.Opacity}" />
