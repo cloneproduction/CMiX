@@ -1,0 +1,11 @@
+<Styles
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:Modulation="clr-namespace:CMiX.Studio.Avalonia.Views.Modulation">
+
+    <!-- An editor shows the label of its value. A caption written on the row wins. OneWay: a written caption never changes the label. -->
+    <Style Selector=":is(Modulation|UserControlModulatable):not(Modulation|ButtonModulatorAssign)">
+        <Setter Property="Caption" Value="{Binding Label, Mode=OneWay}" />
+    </Style>
+
+</Styles>
