@@ -9,14 +9,14 @@
     <ui:StackPanelPositioned>
 
         <ui:DragValueInteger
-            Caption="{Binding Caption, StringFormat=' {0} X', ElementName=integer2Value, Mode=OneWay}"
+            Caption="{Binding Caption, StringFormat='{}{0} X', ElementName=integer2Value, Mode=OneWay}"
             DataContext="{Binding X}"
             ResetAllCommand="{Binding DataContext.ResetAllCommand, ElementName=integer2Value}"
             ResetCommand="{Binding ResetCommand}"
             Value="{Binding Value}" />
 
         <ui:DragValueInteger
-            ui:ControlTitle.Text="{Binding Caption, StringFormat=' {0} Y', ElementName=integer2Value, Mode=OneWay}"
+            ui:ControlTitle.Text="{Binding Caption, StringFormat='{}{0} Y', ElementName=integer2Value, Mode=OneWay}"
             Caption="Y"
             DataContext="{Binding Y}"
             ResetAllCommand="{Binding DataContext.ResetAllCommand, ElementName=integer2Value}"

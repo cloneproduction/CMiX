@@ -8,6 +8,7 @@ using Avalonia.VisualTree;
 using CMiX.UI.Controls.Number;
 using CMiX.UI.Controls.Vectors;
 using CMiX.UI.Tests.Support;
+using CMiX.UI.Values;
 using Xunit;
 
 namespace CMiX.UI.Tests.Controls.Vectors;
@@ -19,11 +20,25 @@ public class EditorVectorTests
     {
         public Field X { get; } = new();
         public Field Y { get; } = new();
+        public Field Z { get; } = new();
     }
 
     private sealed class Field
     {
         public double Value { get; set; }
+    }
+
+    [AvaloniaFact]
+    public void Caption_OfAVector3_NamesEachRowWithNoSpaceBefore()
+    {
+        var editor = new EditorVector3 { Caption = "Position", DataContext = new Vector(), Width = 200 };
+        TestWindow.Show(editor, 300, 100);
+        Dispatcher.UIThread.RunJobs();
+
+        var drags = editor.GetVisualDescendants().OfType<DragValue>().ToList();
+
+        Assert.Equal(["Position X", "Y", "Z"], drags.Select(drag => drag.Caption));
+        Assert.Equal([null, "Position Y", "Position Z"], drags.Select(ControlTitle.GetText));
     }
 
     [AvaloniaFact]

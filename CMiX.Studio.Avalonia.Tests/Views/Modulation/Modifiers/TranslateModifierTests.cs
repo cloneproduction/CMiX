@@ -35,7 +35,7 @@ public class TranslateModifierTests : IDisposable
         var rows = view.GetVisualDescendants().OfType<DragValueModulatable>().ToList();
 
         Assert.Equal(3, rows.Count);
-        Assert.Equal("Position X", rows[0].Caption?.Trim());
+        Assert.Equal("Position X", rows[0].Caption);
         Assert.Same(modifier.Position.X, rows[0].DataContext);
         Assert.Same(modifier.Position.Y, rows[1].DataContext);
         Assert.Same(modifier.Position.Z, rows[2].DataContext);

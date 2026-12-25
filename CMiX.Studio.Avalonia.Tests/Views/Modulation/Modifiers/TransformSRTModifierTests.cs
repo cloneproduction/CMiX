@@ -45,7 +45,7 @@ public class TransformSRTModifierTests : IDisposable
             rows.Select(ControlTitle.Of));
         Assert.Equal(
             ["Uniform", "Scale X", "Y", "Z", "Translate X", "Y", "Z", "Rotation X", "Y", "Z"],
-            rows.Select(row => row.Caption?.Trim()));
+            rows.Select(row => row.Caption));
 
         object[] values =
         [

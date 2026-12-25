@@ -11,14 +11,14 @@
 
         <!-- Mode OneWay stops the TwoWay default from writing the formatted string back. -->
         <ui:DragValue
-            Caption="{Binding Caption, StringFormat=' {0} X', ElementName=vectorXYZ, Mode=OneWay}"
+            Caption="{Binding Caption, StringFormat='{}{0} X', ElementName=vectorXYZ, Mode=OneWay}"
             DataContext="{Binding X}"
             ResetAllCommand="{Binding DataContext.ResetAllCommand, ElementName=vectorXYZ}"
             ResetCommand="{Binding ResetCommand}"
             Value="{Binding Value}" />
 
         <ui:DragValue
-            ui:ControlTitle.Text="{Binding Caption, StringFormat=' {0} Y', ElementName=vectorXYZ, Mode=OneWay}"
+            ui:ControlTitle.Text="{Binding Caption, StringFormat='{}{0} Y', ElementName=vectorXYZ, Mode=OneWay}"
             Caption="Y"
             DataContext="{Binding Y}"
             ResetAllCommand="{Binding DataContext.ResetAllCommand, ElementName=vectorXYZ}"
@@ -26,7 +26,7 @@
             Value="{Binding Value}" />
 
         <ui:DragValue
-            ui:ControlTitle.Text="{Binding Caption, StringFormat=' {0} Z', ElementName=vectorXYZ, Mode=OneWay}"
+            ui:ControlTitle.Text="{Binding Caption, StringFormat='{}{0} Z', ElementName=vectorXYZ, Mode=OneWay}"
             Caption="Z"
             DataContext="{Binding Z}"
             ResetAllCommand="{Binding DataContext.ResetAllCommand, ElementName=vectorXYZ}"

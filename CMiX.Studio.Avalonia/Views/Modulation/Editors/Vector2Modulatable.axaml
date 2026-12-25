@@ -9,13 +9,13 @@
     <ui:StackPanelPositioned>
 
         <Modulation:DragValueModulatable
-            Caption="{Binding Caption, ElementName=vector2Modulatable, StringFormat=' {0} X', Mode=OneWay}"
+            Caption="{Binding Caption, ElementName=vector2Modulatable, StringFormat='{}{0} X', Mode=OneWay}"
             DataContext="{Binding X}"
             Maximum="{Binding Maximum, ElementName=vector2Modulatable}"
             Minimum="{Binding Minimum, ElementName=vector2Modulatable}" />
 
         <Modulation:DragValueModulatable
-            ui:ControlTitle.Text="{Binding Caption, StringFormat=' {0} Y', ElementName=vector2Modulatable, Mode=OneWay}"
+            ui:ControlTitle.Text="{Binding Caption, StringFormat='{}{0} Y', ElementName=vector2Modulatable, Mode=OneWay}"
             Caption="Y"
             DataContext="{Binding Y}"
             Maximum="{Binding Maximum, ElementName=vector2Modulatable}"

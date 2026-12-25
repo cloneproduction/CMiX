@@ -8,14 +8,14 @@
     <ui:StackPanelPositioned>
 
         <ui:DragValue
-            Caption="{Binding Caption, StringFormat=' {0} X', ElementName=vector2, Mode=OneWay}"
+            Caption="{Binding Caption, StringFormat='{}{0} X', ElementName=vector2, Mode=OneWay}"
             DataContext="{Binding X}"
             ResetAllCommand="{Binding DataContext.ResetAllCommand, ElementName=vector2}"
             ResetCommand="{Binding ResetCommand}"
             Value="{Binding Value}" />
 
         <ui:DragValue
-            ui:ControlTitle.Text="{Binding Caption, StringFormat=' {0} Y', ElementName=vector2, Mode=OneWay}"
+            ui:ControlTitle.Text="{Binding Caption, StringFormat='{}{0} Y', ElementName=vector2, Mode=OneWay}"
             Caption="Y"
             DataContext="{Binding Y}"
             ResetAllCommand="{Binding DataContext.ResetAllCommand, ElementName=vector2}"

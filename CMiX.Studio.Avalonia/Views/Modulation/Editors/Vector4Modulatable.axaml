@@ -11,21 +11,21 @@
     <ui:StackPanelPositioned>
 
         <Modulation:DragValueModulatable
-            Caption="{Binding Caption, ElementName=vector4Modulatable, StringFormat=' {0} X', Mode=OneWay}"
+            Caption="{Binding Caption, ElementName=vector4Modulatable, StringFormat='{}{0} X', Mode=OneWay}"
             DataContext="{Binding X}" />
 
         <Modulation:DragValueModulatable
-            ui:ControlTitle.Text="{Binding Caption, StringFormat=' {0} Y', ElementName=vector4Modulatable, Mode=OneWay}"
+            ui:ControlTitle.Text="{Binding Caption, StringFormat='{}{0} Y', ElementName=vector4Modulatable, Mode=OneWay}"
             Caption="Y"
             DataContext="{Binding Y}" />
 
         <Modulation:DragValueModulatable
-            ui:ControlTitle.Text="{Binding Caption, StringFormat=' {0} Z', ElementName=vector4Modulatable, Mode=OneWay}"
+            ui:ControlTitle.Text="{Binding Caption, StringFormat='{}{0} Z', ElementName=vector4Modulatable, Mode=OneWay}"
             Caption="Z"
             DataContext="{Binding Z}" />
 
         <Modulation:DragValueModulatable
-            ui:ControlTitle.Text="{Binding Caption, StringFormat=' {0} W', ElementName=vector4Modulatable, Mode=OneWay}"
+            ui:ControlTitle.Text="{Binding Caption, StringFormat='{}{0} W', ElementName=vector4Modulatable, Mode=OneWay}"
             Caption="W"
             DataContext="{Binding W}" />
 
