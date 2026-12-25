@@ -11,7 +11,9 @@
 
     <ui:StackPanelSections>
 
-      <ViewsTexturing:SelectorTexture DataContext="{Binding MapSelector}" />
+      <ui:ContentCaptioned Caption="Map">
+        <ViewsTexturing:SelectorTexture DataContext="{Binding MapSelector}" />
+      </ui:ContentCaptioned>
 
       <Views:ComboBoxEnumValue Value="{Binding Mode}" />
 
