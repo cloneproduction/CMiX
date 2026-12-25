@@ -23,10 +23,8 @@
             ResetCommand="{Binding Orientation.ResetCommand}"
             SelectedItem="{Binding Orientation.Value}" />
 
-        <Modulation:DragValueModulatable
-            DataContext="{Binding Flip}"
-            Maximum="1"
-            Minimum="0" />
+        <Modulation:SliderModulatable
+            DataContext="{Binding Flip}" />
 
         <Modulation:VectorModulatable
             DataContext="{Binding Center}" />

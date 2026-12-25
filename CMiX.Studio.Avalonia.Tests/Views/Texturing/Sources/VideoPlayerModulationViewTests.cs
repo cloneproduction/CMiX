@@ -118,15 +118,14 @@ public class VideoPlayerModulationViewTests : IDisposable
     }
 
     [AvaloniaFact]
-    public void Show_SeekPosition_IsAModulatableDragValueFromZeroToOne()
+    public void Show_SeekPosition_IsAModulatableSliderFromZeroToOne()
     {
         var (player, view) = Show();
 
-        var seek = view.GetVisualDescendants().OfType<DragValue>().Single(d => d.Caption == "Seek Position");
+        var seek = view.GetVisualDescendants().OfType<SliderCMiX>().Single(d => d.Caption == "Seek Position");
 
         Assert.Equal(0, seek.Minimum);
         Assert.Equal(1, seek.Maximum);
-        Assert.Same(NumberKind.Decimal, seek.Kind);
         Assert.IsType<ButtonModulatorAssign>(seek.TrailingContent);
         Assert.Same(player.ModulatorManager, ((ButtonModulatorAssign)seek.TrailingContent!).ModulatorManager);
     }
@@ -169,13 +168,12 @@ public class VideoPlayerModulationViewTests : IDisposable
     }
 
     [AvaloniaFact]
-    public void Show_SpeedAndVolume_AreModulatableDragValuesFromZero()
+    public void Show_SpeedAndVolume_AreAModulatableDragValueAndSliderFromZero()
     {
         var (_, view) = Show();
-        var values = view.GetVisualDescendants().OfType<DragValue>().ToList();
 
-        var speed = values.Single(d => d.Caption == "Speed");
-        var volume = values.Single(d => d.Caption == "Volume");
+        var speed = view.GetVisualDescendants().OfType<DragValue>().Single(d => d.Caption == "Speed");
+        var volume = view.GetVisualDescendants().OfType<SliderCMiX>().Single(s => s.Caption == "Volume");
 
         Assert.Equal(0, speed.Minimum);
         Assert.Equal(0, volume.Minimum);
@@ -220,21 +218,25 @@ public class VideoPlayerModulationViewTests : IDisposable
 
     private static string HapFixture => Path.Combine(AppContext.BaseDirectory, "Assets", "Fixtures", "hap-noaudio.mov");
 
-    // The control that shows the caption: a DragValue or a ComboBoxCaptioned.
+    // The control that shows the caption: a DragValue, a SliderCMiX or a ComboBoxCaptioned.
     private static Control Captioned(CMiX.Studio.Avalonia.Views.VideoPlayer view, string caption)
     {
         var combo = view.GetVisualDescendants().OfType<ComboBoxCaptioned>().SingleOrDefault(c => c.Caption == caption);
         if (combo is not null)
             return combo;
 
+        var slider = view.GetVisualDescendants().OfType<SliderCMiX>().SingleOrDefault(s => s.Caption == caption);
+        if (slider is not null)
+            return slider;
+
         return view.GetVisualDescendants().OfType<DragValue>().Single(d => d.Caption == caption);
     }
 
-    // The control of the view that carries the caption: a DragValueModulatable holds its DragValue.
+    // The control of the view that carries the caption: a Modulatable editor holds its DragValue or its SliderCMiX.
     private static Control Row(CMiX.Studio.Avalonia.Views.VideoPlayer view, string caption)
     {
         var captioned = Captioned(view, caption);
-        var modulatable = captioned.FindAncestorOfType<DragValueModulatable>();
+        var modulatable = captioned.FindAncestorOfType<UserControlLimitedModulatable>();
         if (modulatable is not null)
             return modulatable;
 

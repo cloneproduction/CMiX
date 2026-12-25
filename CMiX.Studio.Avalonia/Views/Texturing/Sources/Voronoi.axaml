@@ -13,10 +13,8 @@
 
         <ViewsTexturingSources:EditorSourceField />
 
-        <Modulation:DragValueModulatable
-            DataContext="{Binding Jitter}"
-            Maximum="1"
-            Minimum="0" />
+        <Modulation:SliderModulatable
+            DataContext="{Binding Jitter}" />
 
         <ui:ListBoxCaptioned
             Caption="{Binding Metric.Label}"
@@ -30,18 +28,12 @@
             ResetCommand="{Binding Kind.ResetCommand}"
             SelectedItem="{Binding Kind.Value}" />
 
-        <ui:StackPanelPositioned>
+        <Modulation:DragValueModulatable
+            DataContext="{Binding Inside}"
+            Minimum="0" />
 
-            <Modulation:DragValueModulatable
-                DataContext="{Binding Inside}"
-                Minimum="0" />
-
-            <Modulation:DragValueModulatable
-                DataContext="{Binding InsideFade}"
-                Maximum="1"
-                Minimum="0" />
-
-        </ui:StackPanelPositioned>
+        <Modulation:SliderModulatable
+            DataContext="{Binding InsideFade}" />
 
         <ViewsTexturingSources:EditorSourceLevels />
 

@@ -20,11 +20,9 @@
             SelectedItem="{Binding Asset}"
             Accepts="FilesAndFolders" />
 
-        <Modulation:DragValueModulatable
+        <Modulation:SliderModulatable
             Caption="Seek Position"
-            DataContext="{Binding SeekTarget}"
-            Maximum="1"
-            Minimum="0" />
+            DataContext="{Binding SeekTarget}" />
 
         <ui:ComboBoxCaptioned
             Caption="{Binding PlayMode.Label}"
@@ -40,13 +38,11 @@
             ToolTip.Tip="Not for an image sequence"
             Minimum="0" />
 
-        <Modulation:DragValueModulatable
+        <Modulation:SliderModulatable
             DataContext="{Binding Volume}"
             IsEnabled="{Binding $parent[Views:VideoPlayer].DataContext.TakesVolume}"
             ToolTip.ShowOnDisabled="True"
-            ToolTip.Tip="Not for an image sequence"
-            Maximum="1"
-            Minimum="0" />
+            ToolTip.Tip="Not for an image sequence" />
 
         <ui:ComboBoxCaptioned
             Caption="{Binding Direction.Label}"

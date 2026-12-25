@@ -13,15 +13,11 @@
 
         <ui:StackPanelPositioned>
 
-            <Modulation:DragValueModulatable
-                DataContext="{Binding Jitter}"
-                Maximum="1"
-                Minimum="0" />
+            <Modulation:SliderModulatable
+                DataContext="{Binding Jitter}" />
 
-            <Modulation:DragValueModulatable
-                DataContext="{Binding Blur}"
-                Maximum="1"
-                Minimum="0" />
+            <Modulation:SliderModulatable
+                DataContext="{Binding Blur}" />
 
         </ui:StackPanelPositioned>
 

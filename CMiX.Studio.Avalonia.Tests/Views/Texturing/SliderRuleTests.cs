@@ -9,13 +9,14 @@ using System.Xml.Linq;
 using CMiX.Studio.Avalonia.Tests.Support;
 using Xunit;
 
-namespace CMiX.Studio.Avalonia.Tests.Views.Texturing.Filters;
+namespace CMiX.Studio.Avalonia.Tests.Views.Texturing;
 
-// A float value from 0 to 1 of a filter is a SliderModulatable. A drag value has another range.
-// A stitched group of a filter holds only sliders, or no slider.
-public class FilterSliderRuleTests
+// A float value from 0 to 1 of a filter or a source is a SliderModulatable. A drag value has another range.
+// A stitched group of a filter or a source holds only sliders, or no slider.
+public class SliderRuleTests
 {
     private const string FiltersFolder = "CMiX.Studio.Avalonia/Views/Texturing/Filters";
+    private const string SourcesFolder = "CMiX.Studio.Avalonia/Views/Texturing/Sources";
     private const string PanelFilterFile = "CMiX.Studio.Avalonia/Views/Texturing/PanelFilter.axaml";
     private const string StitchedGroup = "StackPanelPositioned";
     private const string Slider = "SliderModulatable";
@@ -26,10 +27,17 @@ public class FilterSliderRuleTests
     private static readonly Regex Maximum1 = new(@"\sMaximum\s*=\s*""1(?:\.0)?""", RegexOptions.Compiled);
     private static readonly Regex Binding = new(@"\sDataContext\s*=\s*""([^""]*)""", RegexOptions.Compiled);
 
+    private static IEnumerable<string> ViewFiles()
+    {
+        var root = SourceTree.Root();
+        return Directory.GetFiles(Path.Combine(root, FiltersFolder), "*.axaml")
+            .Concat(Directory.GetFiles(Path.Combine(root, SourcesFolder), "*.axaml"))
+            .Append(Path.Combine(root, PanelFilterFile));
+    }
+
     private static IEnumerable<string> DragValuesFrom0To1()
     {
-        var folder = Path.Combine(SourceTree.Root(), FiltersFolder);
-        foreach (var file in Directory.GetFiles(folder, "*.axaml"))
+        foreach (var file in ViewFiles())
         {
             var text = Comment.Replace(File.ReadAllText(file), "");
             foreach (Match element in DragValue.Matches(text))
@@ -45,9 +53,7 @@ public class FilterSliderRuleTests
 
     private static IEnumerable<string> GroupsWithASliderAndAnotherKind()
     {
-        var root = SourceTree.Root();
-        var files = Directory.GetFiles(Path.Combine(root, FiltersFolder), "*.axaml").Append(Path.Combine(root, PanelFilterFile));
-        foreach (var file in files)
+        foreach (var file in ViewFiles())
         {
             foreach (var group in XDocument.Load(file).Descendants().Where(element => element.Name.LocalName == StitchedGroup))
             {
@@ -61,7 +67,7 @@ public class FilterSliderRuleTests
     }
 
     [Fact]
-    public void Scan_EveryStitchedGroupWithASliderOfAFilter_HoldsOnlySliders()
+    public void Scan_EveryStitchedGroupWithASliderOfATextureView_HoldsOnlySliders()
     {
         var wrong = GroupsWithASliderAndAnotherKind().ToList();
 
@@ -70,7 +76,7 @@ public class FilterSliderRuleTests
     }
 
     [Fact]
-    public void Scan_EveryDragValueFrom0To1OfAFilter_IsNotFound()
+    public void Scan_EveryDragValueFrom0To1OfATextureView_IsNotFound()
     {
         var wrong = DragValuesFrom0To1().ToList();
 

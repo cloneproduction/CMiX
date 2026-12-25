@@ -12,18 +12,12 @@
         <Modulation:VectorModulatable
             DataContext="{Binding Size}" />
 
-        <ui:StackPanelPositioned>
+        <Modulation:DragValueIntegerModulatable
+            DataContext="{Binding Sides}"
+            Minimum="3" />
 
-            <Modulation:DragValueIntegerModulatable
-                DataContext="{Binding Sides}"
-                Minimum="3" />
-
-            <Modulation:DragValueModulatable
-                DataContext="{Binding Roundness}"
-                Maximum="1"
-                Minimum="0" />
-
-        </ui:StackPanelPositioned>
+        <Modulation:SliderModulatable
+            DataContext="{Binding Roundness}" />
 
         <ui:StackPanelPositioned>
 
