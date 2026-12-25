@@ -25,10 +25,10 @@ public class HatchFromTexture : TextureFilterBase
     }
 
     // The strokes of the dark, the middle and the light tones, Input 2 of the node.
-    public PrefabManager HatchSelector { get; set; }
+    public PrefabManager HatchSelector { get; }
     public override IEnumerable<PrefabManager> TextureSelectors => [HatchSelector];
 
-    public GenericValue<string> Color { get; set; }
+    public GenericValue<string> Color { get; }
     public ModulatableValue<float> Brightness { get; }
     public ModulatableValue<float> Size { get; }
     public ModulatableValue<float> Amount { get; }

@@ -11,7 +11,7 @@ using CMiX.Shaders;
 
 namespace CMiX.Core.Texturing.Filters;
 
-public record class LEDPanelModel : TextureFilterModel
+public record LEDPanelModel : TextureFilterModel
 {
     [JsonPropertyName("PixelSize")]
     public ModulatableValueModel<float> Size { get; set; } = ModulatableValueModel<float>.Of(8.0f);

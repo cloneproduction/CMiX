@@ -27,7 +27,7 @@ public partial class ToneMapping : TextureFilterBase
         Bindables = [Exposure, KeyValue, AverageLuminance, WhiteLevel, Saturation, MaxValue, Amount];
     }
 
-    public GenericValue<ToneMappingCurve> Curve { get; set; }
+    public GenericValue<ToneMappingCurve> Curve { get; }
     public ModulatableValue<float> Exposure { get; }
     public ModulatableValue<float> KeyValue { get; }
     public ModulatableValue<float> AverageLuminance { get; }

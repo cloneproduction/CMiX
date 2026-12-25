@@ -27,10 +27,11 @@ public partial class NormalMap : TextureFilterBase
         BindableIntegers = [Levels];
     }
 
-    public GenericValue<Read> Read { get; set; }
+    public GenericValue<Read> Read { get; }
     public ModulatableValue<float> Strength { get; }
     public ModulatableValue<float> Radius { get; }
     public ModulatableValue<float> Shape { get; }
     public ModulatableValue<float> FlipY { get; }
     public ModulatableValue<float> Mip { get; }
-    public ModulatableValue<int> Levels { get; set; }    }
+    public ModulatableValue<int> Levels { get; }
+}

@@ -23,7 +23,7 @@ public class BackgroundSubtraction : TextureFilterBase
     }
 
     // The empty scene, Input 2 of the node.
-    public PrefabManager BackgroundSelector { get; set; }
+    public PrefabManager BackgroundSelector { get; }
     public override IEnumerable<PrefabManager> TextureSelectors => [BackgroundSelector];
 
     public ModulatableValue<float> Threshold { get; }

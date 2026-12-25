@@ -46,16 +46,16 @@ public partial class ColorGrading : TextureFilterBase
     public ModulatableValue<float> InHigh { get; }
     public ModulatableValue<float> OutLow { get; }
     public ModulatableValue<float> OutHigh { get; }
-    public GenericValue<string> Lift { get; set; }
+    public GenericValue<string> Lift { get; }
     public ModulatableValue<float> LiftValue { get; }
-    public GenericValue<string> Gamma { get; set; }
+    public GenericValue<string> Gamma { get; }
     public ModulatableValue<float> GammaValue { get; }
-    public GenericValue<string> Gain { get; set; }
+    public GenericValue<string> Gain { get; }
     public ModulatableValue<float> GainValue { get; }
     public ModulatableValue<float> Contrast { get; }
     public ModulatableValue<float> Pivot { get; }
     public ModulatableValue<float> Saturation { get; }
-    public GenericValue<string> Vibrance { get; set; }
+    public GenericValue<string> Vibrance { get; }
     public ModulatableValue<float> Hue { get; }
     public ModulatableValue<float> Invert { get; }
 

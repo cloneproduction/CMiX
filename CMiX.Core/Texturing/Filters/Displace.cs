@@ -28,11 +28,11 @@ public partial class Displace : TextureFilterBase
         Bindables = [Neutral, Amount, Angle, Step, Chromatic];
     }
 
-    public PrefabManager TextureSelector { get; set; }
+    public PrefabManager TextureSelector { get; }
     public override IEnumerable<PrefabManager> TextureSelectors => [TextureSelector];
 
-    public GenericValue<Read> MapRead { get; set; }
-    public GenericValue<DisplaceMode> Mode { get; set; }
+    public GenericValue<Read> MapRead { get; }
+    public GenericValue<DisplaceMode> Mode { get; }
     public ModulatableValue<float> Neutral { get; }
     public ModulatableValue<float> Amount { get; }
     public ModulatableValue<float> Angle { get; }

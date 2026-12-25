@@ -32,11 +32,12 @@ public partial class BlurNoise : TextureFilterBase
 
     public ModulatableValue<float> Amount { get; }
     public ModulatableValue<float> Length { get; }
-    public ModulatableValue<int> Samples { get; set; }
+    public ModulatableValue<int> Samples { get; }
     public ModulatableValue<float> Size { get; }
     public ModulatableValue<float> Time { get; }
-    public GenericValue<string> TintA { get; set; }
-    public GenericValue<string> TintB { get; set; }
+    public GenericValue<string> TintA { get; }
+    public GenericValue<string> TintB { get; }
     public ModulatableValue<float> Emboss { get; }
     public ModulatableValue<float> Vignette { get; }
-    public ModulatableValue<float> Gain { get; }    }
+    public ModulatableValue<float> Gain { get; }
+}

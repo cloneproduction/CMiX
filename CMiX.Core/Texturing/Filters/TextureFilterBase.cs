@@ -38,15 +38,15 @@ public abstract partial class TextureFilterBase : TextureShaderBase, ITextureFil
         base.FromModel(model);
     }
 
-    public Blend Blend { get; set; }
-    public GenericValue<SampleMode> SampleMode { get; set; }
-    public SamplerState SamplerState { get; set; }
+    public Blend Blend { get; }
+    public GenericValue<SampleMode> SampleMode { get; }
+    public SamplerState SamplerState { get; }
 
     // The selectors that hold the textures this filter reads.
     public virtual IEnumerable<PrefabManager> TextureSelectors => [];
 
     // Every selector refuses a texture that would make this filter read itself.
-    protected void RefuseLoops()
+    private void RefuseLoops()
     {
         foreach (var selector in TextureSelectors)
             selector.CanAddExistingItem = control => control is not ITextureSource texture || !TextureLoopRules.WouldLoop(this, texture);

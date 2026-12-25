@@ -22,6 +22,6 @@ public class Invert : TextureFilterBase
     }
 
     public ModulatableValue<float> Factor { get; }
-    public GenericValue<bool> InvertAlpha { get; set; }
-    public GenericValue<InvertChannel> InvertChannelSelector { get; set; }
+    public GenericValue<bool> InvertAlpha { get; }
+    public GenericValue<InvertChannel> InvertChannelSelector { get; }
 }

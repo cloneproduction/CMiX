@@ -24,6 +24,6 @@ public class Anaglyph : TextureFilterBase
 
     public ModulatableValue<float> Shift { get; }
     public ModulatableValue<float> Neutral { get; }
-    public GenericValue<Read> DepthRead { get; set; }
+    public GenericValue<Read> DepthRead { get; }
     public ModulatableValue<float> Mip { get; }
 }

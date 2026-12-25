@@ -30,11 +30,12 @@ public partial class Spreading : TextureFilterBase
     }
 
     public ModulatableValue<float> Width { get; }
-    public ModulatableValue<int> Count { get; set; }
+    public ModulatableValue<int> Count { get; }
     public ModulatableValue<float> Curve { get; }
     public ModulatableValue<float> Angle { get; }
     public ModulatableValue<float> Jitter { get; }
-    public ModulatableValue<int> Seed { get; set; }
-    public GenericValue<BlendMode> TapBlend { get; set; }
+    public ModulatableValue<int> Seed { get; }
+    public GenericValue<BlendMode> TapBlend { get; }
     public ModulatableValue<float> Fade { get; }
-    public ModulatableValue<float> Mip { get; }    }
+    public ModulatableValue<float> Mip { get; }
+}

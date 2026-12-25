@@ -30,7 +30,7 @@ public partial class ColorEncoderLUTZ : TextureFilterBase
     }
 
     // The .cube file of the lookup table. Only its path syncs.
-    public AssetSelector LutFile { get; set; }
+    public AssetSelector LutFile { get; }
 
     // The table of the .cube file, read on each peer from its own disk. It does not sync and is not saved.
     // The patch makes the texture of Input 2 from its Colors and its Size.

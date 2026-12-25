@@ -26,7 +26,8 @@ public partial class Cartoon : TextureFilterBase
 
     public ModulatableValue<float> Amount { get; }
     public ModulatableValue<float> Radius { get; }
-    public ModulatableValue<int> Samples { get; set; }
+    public ModulatableValue<int> Samples { get; }
     public ModulatableValue<float> EdgeBoost { get; }
     public ModulatableValue<float> ColorBoost { get; }
-    public ModulatableValue<float> ShadeGamma { get; }    }
+    public ModulatableValue<float> ShadeGamma { get; }
+}

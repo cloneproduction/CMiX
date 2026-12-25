@@ -28,7 +28,7 @@ public class ColorWaveShaper : TextureFilterBase
         ];
     }
 
-    public GenericValue<WaveShaperCurve> Curve { get; set; }
+    public GenericValue<WaveShaperCurve> Curve { get; }
     public ModulatableVector4 Frequency { get; }
     public ModulatableVector4 Phase { get; }
     public ModulatableValue<float> Grayscale { get; }

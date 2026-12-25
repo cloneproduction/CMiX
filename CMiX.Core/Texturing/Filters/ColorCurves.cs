@@ -26,11 +26,11 @@ public partial class ColorCurves : TextureFilterBase
         Alpha = parts.Value<Curve>().Labeled(nameof(Alpha));
     }
 
-    public GenericValue<Curve> Master { get; set; }
-    public GenericValue<Curve> Red { get; set; }
-    public GenericValue<Curve> Green { get; set; }
-    public GenericValue<Curve> Blue { get; set; }
-    public GenericValue<Curve> Alpha { get; set; }
+    public GenericValue<Curve> Master { get; }
+    public GenericValue<Curve> Red { get; }
+    public GenericValue<Curve> Green { get; }
+    public GenericValue<Curve> Blue { get; }
+    public GenericValue<Curve> Alpha { get; }
 
     // The channel that the view edits. It is view state: it makes no undo step and no message, and the project does not keep it.
     [ObservableProperty]

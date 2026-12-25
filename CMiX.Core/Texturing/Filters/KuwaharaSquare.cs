@@ -21,6 +21,6 @@ public class KuwaharaSquare : TextureFilterBase
     }
 
     public ModulatableValue<float> Radius { get; }
-    public ModulatableValue<int> Samples { get; set; }
+    public ModulatableValue<int> Samples { get; }
     public ModulatableValue<float> Mip { get; }
 }

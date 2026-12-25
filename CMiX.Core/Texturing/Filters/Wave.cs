@@ -39,7 +39,7 @@ public class Wave : TextureFilterBase
     public ModulatableValue<float> Direction { get; }
     public ModulatableValue<float> Sharpness { get; }
     public ModulatableValue<float> Skew { get; }
-    public ModulatableValue<int> Octaves { get; set; }
+    public ModulatableValue<int> Octaves { get; }
     public ModulatableValue<float> OctaveScale { get; }
     public ModulatableValue<float> Noise { get; }
     public ModulatableValue<float> NoiseScale { get; }

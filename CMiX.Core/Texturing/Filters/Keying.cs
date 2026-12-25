@@ -26,7 +26,7 @@ public partial class Keying : TextureFilterBase
         Colors = [KeyColor];
     }
 
-    public GenericValue<string> KeyColor { get; set; }
+    public GenericValue<string> KeyColor { get; }
     public ModulatableValue<float> LumaWeight { get; }
     public ModulatableValue<float> Low { get; }
     public ModulatableValue<float> High { get; }

@@ -31,15 +31,15 @@ public partial class SiftHSV : TextureFilterBase
     }
 
     // The texture of the matching pixels, Input 2 of the node.
-    public PrefabManager MatchTextureSelector { get; set; }
+    public PrefabManager MatchTextureSelector { get; }
 
     // The texture of the other pixels, Input 3 of the node.
-    public PrefabManager OtherTextureSelector { get; set; }
+    public PrefabManager OtherTextureSelector { get; }
     public override IEnumerable<PrefabManager> TextureSelectors => [MatchTextureSelector, OtherTextureSelector];
 
-    public GenericValue<string> KeyColor { get; set; }
-    public GenericValue<string> MatchColor { get; set; }
-    public GenericValue<string> OtherColor { get; set; }
+    public GenericValue<string> KeyColor { get; }
+    public GenericValue<string> MatchColor { get; }
+    public GenericValue<string> OtherColor { get; }
     public ModulatableValue<float> HueRange { get; }
     public ModulatableValue<float> SaturationRange { get; }
     public ModulatableValue<float> ValueRange { get; }

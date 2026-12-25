@@ -29,11 +29,11 @@ public partial class Shadow : TextureFilterBase
     }
 
     public ModulatableValue<float> Opacity { get; }
-    public GenericValue<string> Color { get; set; }
+    public GenericValue<string> Color { get; }
     public ModulatableValue<float> Offset { get; }
     public ModulatableValue<float> Angle { get; }
     public ModulatableValue<float> Radius { get; }
-    public ModulatableValue<int> Samples { get; set; }
+    public ModulatableValue<int> Samples { get; }
     public ModulatableValue<float> Mip { get; }
     public ModulatableValue<float> Extension { get; }
 

@@ -27,13 +27,13 @@ public partial class Tunnels : TextureFilterBase
         Colors = [FogColor];
     }
 
-    public GenericValue<TunnelKind> Kind { get; set; }
+    public GenericValue<TunnelKind> Kind { get; }
     public ModulatableValue<float> Amount { get; }
     public ModulatableValue<float> Distance { get; }
     public ModulatableValue<float> Phase { get; }
     public ModulatableValue<float> Offset { get; }
     public ModulatableValue<float> FogDistance { get; }
-    public GenericValue<string> FogColor { get; set; }
+    public GenericValue<string> FogColor { get; }
 
     [ObservableProperty]
     private bool fogIsExpanded;

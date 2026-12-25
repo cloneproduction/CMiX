@@ -40,7 +40,7 @@ public partial class Kaleidoscope : TextureFilterBase
     }
 
     // The map, Input 2 of the node. An empty selector changes nothing.
-    public PrefabManager MapSelector { get; set; }
+    public PrefabManager MapSelector { get; }
     public override IEnumerable<PrefabManager> TextureSelectors => [MapSelector];
 
     public ModulatableVector4 MapFactors { get; }

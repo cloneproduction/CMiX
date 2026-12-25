@@ -35,7 +35,7 @@ public partial class Convolution : TextureFilterBase
         ];
     }
 
-    public GenericValue<ConvolutionKernel> Kernel { get; set; }
+    public GenericValue<ConvolutionKernel> Kernel { get; }
     public ModulatableValue<float> Amount { get; }
     public ModulatableValue<float> Angle { get; }
     public ModulatableVector3 Row0 { get; }

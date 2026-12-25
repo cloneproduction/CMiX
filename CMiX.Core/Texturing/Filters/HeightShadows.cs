@@ -36,7 +36,7 @@ public partial class HeightShadows : TextureFilterBase
         Colors = [Color];
     }
 
-    public GenericValue<Read> Read { get; set; }
+    public GenericValue<Read> Read { get; }
     public ModulatableValue<float> Height { get; }
     public ModulatableVector3 Direction { get; }
     public ModulatableValue<float> DotTolerance { get; }
@@ -47,7 +47,7 @@ public partial class HeightShadows : TextureFilterBase
     public ModulatableValue<float> Blur { get; }
     public ModulatableValue<float> BlurPower { get; }
     public ModulatableValue<float> Sharpness { get; }
-    public GenericValue<string> Color { get; set; }
+    public GenericValue<string> Color { get; }
 
     [ObservableProperty]
     private bool blurIsExpanded;

@@ -25,8 +25,8 @@ public partial class PhotoFilm : TextureFilterBase
         Colors = [ColorA, ColorB];
     }
 
-    public GenericValue<string> ColorA { get; set; }
-    public GenericValue<string> ColorB { get; set; }
+    public GenericValue<string> ColorA { get; }
+    public GenericValue<string> ColorB { get; }
     public ModulatableValue<float> Brightness { get; }
     public ModulatableValue<float> Chroma { get; }
     public ModulatableValue<float> ChromaGamma { get; }

@@ -28,11 +28,11 @@ public partial class GradientMap : TextureFilterBase
         Bindables = [Low, High, Blur, Cycles, Phase, Soften];
     }
 
-    public GenericValue<Read> Read { get; set; }
+    public GenericValue<Read> Read { get; }
     public ModulatableValue<float> Low { get; }
     public ModulatableValue<float> High { get; }
     public ModulatableValue<float> Blur { get; }
-    public GenericValue<Ramp> Ramp { get; set; }
+    public GenericValue<Ramp> Ramp { get; }
     public ModulatableValue<float> Cycles { get; }
     public ModulatableValue<float> Phase { get; }
     public ModulatableValue<float> Soften { get; }

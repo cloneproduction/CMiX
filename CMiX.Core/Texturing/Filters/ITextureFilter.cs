@@ -5,5 +5,5 @@ namespace CMiX.Core.Texturing.Filters;
 
 public interface ITextureFilter
 {
-    public Blend Blend { get; set; }
+    public Blend Blend { get; }
 }

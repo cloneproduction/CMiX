@@ -5,11 +5,10 @@ using CMiX.Core.Modulation;
 using CMiX.Foundation.BaseControls;
 using CMiX.Foundation.Factories;
 using CMiX.Shaders;
-using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace CMiX.Core.Texturing.Filters;
 
-public partial class Blend : ControlBase
+public class Blend : ControlBase
 {
     public Blend(PartFactory parts)
     {
@@ -17,9 +16,6 @@ public partial class Blend : ControlBase
         Opacity = parts.Modulatable<float>().Labeled(nameof(Opacity));
     }
 
-    public GenericValue<BlendMode> BlendMode { get; set; }
+    public GenericValue<BlendMode> BlendMode { get; }
     public ModulatableValue<float> Opacity { get; }
-
-    [ObservableProperty]
-    private bool isExpanded = false;
 }

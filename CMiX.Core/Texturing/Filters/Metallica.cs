@@ -34,8 +34,8 @@ public partial class Metallica : TextureFilterBase
     }
 
     public ModulatableValue<float> Amount { get; }
-    public GenericValue<string> ColorA { get; set; }
-    public GenericValue<string> ColorB { get; set; }
+    public GenericValue<string> ColorA { get; }
+    public GenericValue<string> ColorB { get; }
     public ModulatableVector2 Angle { get; }
     public ModulatableVector2 BumpAmount { get; }
     public ModulatableVector2 BumpGamma { get; }

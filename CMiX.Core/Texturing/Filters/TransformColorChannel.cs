@@ -29,13 +29,13 @@ public partial class TransformColorChannel : TextureFilterBase
         base.FromModel(model);
     }
 
-    public GenericValue<ColorSpace> Space { get; set; }
+    public GenericValue<ColorSpace> Space { get; }
 
     // Each transform moves the read of one component of Space. Transform3 moves the alpha, or the black in CMYK.
-    public Transform2D Transform0 { get; set; }
-    public Transform2D Transform1 { get; set; }
-    public Transform2D Transform2 { get; set; }
-    public Transform2D Transform3 { get; set; }
+    public Transform2D Transform0 { get; }
+    public Transform2D Transform1 { get; }
+    public Transform2D Transform2 { get; }
+    public Transform2D Transform3 { get; }
 
     [ObservableProperty]
     private bool transform0IsExpanded;

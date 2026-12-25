@@ -31,15 +31,15 @@ public partial class Ascii : TextureFilterBase
     }
 
     // The glyph atlas, Input 2 of the node. The engine binds Filters/charset_8x12.png when the selector is empty.
-    public PrefabManager TextureSelector { get; set; }
+    public PrefabManager TextureSelector { get; }
     public override IEnumerable<PrefabManager> TextureSelectors => [TextureSelector];
 
-    public ModulatableValue<int> GlyphCount { get; set; }
+    public ModulatableValue<int> GlyphCount { get; }
     public ModulatableValue<float> Size { get; }
-    public GenericValue<Read> Read { get; set; }
+    public GenericValue<Read> Read { get; }
     public ModulatableValue<float> Response { get; }
     public ModulatableValue<float> Colorize { get; }
-    public GenericValue<string> Outside { get; set; }
+    public GenericValue<string> Outside { get; }
     public ModulatableValue<float> Invert { get; }
 
     [ObservableProperty]

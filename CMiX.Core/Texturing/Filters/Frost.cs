@@ -23,10 +23,10 @@ public class Frost : TextureFilterBase
     }
 
     // The noise map, Input 2 of the node. A hash of the composition texel gives the random number when it is empty.
-    public PrefabManager NoiseMapSelector { get; set; }
+    public PrefabManager NoiseMapSelector { get; }
     public override IEnumerable<PrefabManager> TextureSelectors => [NoiseMapSelector];
 
     public ModulatableVector2 Radius { get; }
-    public ModulatableValue<int> Seed { get; set; }
+    public ModulatableValue<int> Seed { get; }
     public ModulatableValue<float> Frequency { get; }
 }

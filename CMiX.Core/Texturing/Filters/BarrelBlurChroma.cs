@@ -20,5 +20,5 @@ public class BarrelBlurChroma : TextureFilterBase
     }
 
     public ModulatableValue<float> Distort { get; }
-    public ModulatableValue<int> Samples { get; set; }
+    public ModulatableValue<int> Samples { get; }
 }

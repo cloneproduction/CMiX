@@ -29,7 +29,7 @@ public partial class Lomograph : TextureFilterBase
         BindableIntegers = [Iterations];
     }
 
-    public GenericValue<LomographKind> Kind { get; set; }
+    public GenericValue<LomographKind> Kind { get; }
     public ModulatableValue<float> Effect { get; }
     public ModulatableValue<float> Color { get; }
     public ModulatableValue<float> Contrast { get; }
@@ -37,7 +37,7 @@ public partial class Lomograph : TextureFilterBase
     public ModulatableValue<float> VignetteStart { get; }
     public ModulatableValue<float> VignetteAmount { get; }
     public ModulatableValue<float> VignetteDodge { get; }
-    public ModulatableValue<int> Iterations { get; set; }
+    public ModulatableValue<int> Iterations { get; }
 
     [ObservableProperty]
     private bool vignetteIsExpanded;

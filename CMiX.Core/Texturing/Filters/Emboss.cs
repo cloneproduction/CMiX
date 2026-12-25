@@ -29,10 +29,10 @@ public partial class Emboss : TextureFilterBase
     }
 
     // The height map, Input 2 of the node. The input gives the height when it is empty.
-    public PrefabManager HeightMapSelector { get; set; }
+    public PrefabManager HeightMapSelector { get; }
     public override IEnumerable<PrefabManager> TextureSelectors => [HeightMapSelector];
 
-    public GenericValue<Read> HeightRead { get; set; }
+    public GenericValue<Read> HeightRead { get; }
     public ModulatableValue<float> Amount { get; }
     public ModulatableValue<float> Colored { get; }
     public ModulatableVector3 Direction { get; }

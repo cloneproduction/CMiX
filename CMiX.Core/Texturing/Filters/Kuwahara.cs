@@ -27,8 +27,9 @@ public partial class Kuwahara : TextureFilterBase
     }
 
     public ModulatableValue<float> Radius { get; }
-    public ModulatableValue<int> Sectors { get; set; }
-    public GenericValue<KuwaharaWeight> Weight { get; set; }
+    public ModulatableValue<int> Sectors { get; }
+    public GenericValue<KuwaharaWeight> Weight { get; }
     public ModulatableValue<float> Sharpness { get; }
-    public ModulatableValue<int> Samples { get; set; }
-    public ModulatableValue<float> Mip { get; }    }
+    public ModulatableValue<int> Samples { get; }
+    public ModulatableValue<float> Mip { get; }
+}

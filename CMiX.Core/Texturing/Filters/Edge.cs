@@ -31,14 +31,14 @@ public partial class Edge : TextureFilterBase
         Bindables = [Radius, Mip, Gain, Threshold, Softness, Invert, Cycles, Phase, Desaturate];
     }
 
-    public GenericValue<EdgeMethod> Method { get; set; }
+    public GenericValue<EdgeMethod> Method { get; }
     public ModulatableValue<float> Radius { get; }
     public ModulatableValue<float> Mip { get; }
     public ModulatableValue<float> Gain { get; }
     public ModulatableValue<float> Threshold { get; }
     public ModulatableValue<float> Softness { get; }
     public ModulatableValue<float> Invert { get; }
-    public GenericValue<Ramp> Ramp { get; set; }
+    public GenericValue<Ramp> Ramp { get; }
     public ModulatableValue<float> Cycles { get; }
     public ModulatableValue<float> Phase { get; }
     public ModulatableValue<float> Desaturate { get; }

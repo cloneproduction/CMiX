@@ -16,6 +16,6 @@ public class ConvertColor : TextureFilterBase
         To = parts.Value<ColorSpace>().Labeled(nameof(To));
     }
 
-    public GenericValue<ColorSpace> From { get; set; }
-    public GenericValue<ColorSpace> To { get; set; }
+    public GenericValue<ColorSpace> From { get; }
+    public GenericValue<ColorSpace> To { get; }
 }

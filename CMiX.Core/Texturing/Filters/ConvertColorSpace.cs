@@ -21,7 +21,7 @@ public class ConvertColorSpace : TextureFilterBase
         Bindables = [Gamma];
     }
 
-    public GenericValue<ConvertColorSpaceMode> Mode { get; set; }
-    public GenericValue<TransferCurve> Curve { get; set; }
+    public GenericValue<ConvertColorSpaceMode> Mode { get; }
+    public GenericValue<TransferCurve> Curve { get; }
     public ModulatableValue<float> Gamma { get; }
 }

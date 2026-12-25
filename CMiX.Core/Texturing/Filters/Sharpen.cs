@@ -26,8 +26,8 @@ public partial class Sharpen : TextureFilterBase
     }
 
     public ModulatableValue<float> Amount { get; }
-    public GenericValue<SharpenCombine> Combine { get; set; }
-    public ModulatableValue<int> Levels { get; set; }
+    public GenericValue<SharpenCombine> Combine { get; }
+    public ModulatableValue<int> Levels { get; }
     public ModulatableValue<float> Shape { get; }
     public ModulatableValue<float> Radius { get; }
 }

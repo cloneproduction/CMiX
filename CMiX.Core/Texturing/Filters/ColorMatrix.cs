@@ -27,7 +27,7 @@ public partial class ColorMatrix : TextureFilterBase
         ];
     }
 
-    public GenericValue<ColorSpace> Space { get; set; }
+    public GenericValue<ColorSpace> Space { get; }
     public ModulatableVector4 Translate { get; }
     public ModulatableVector3 Rotation { get; }
     public ModulatableVector4 Scale { get; }

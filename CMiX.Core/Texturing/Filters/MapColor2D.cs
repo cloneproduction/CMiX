@@ -25,10 +25,10 @@ public class MapColor2D : TextureFilterBase
     }
 
     // The color map, Input 2 of the node.
-    public PrefabManager MapTextureSelector { get; set; }
+    public PrefabManager MapTextureSelector { get; }
     public override IEnumerable<PrefabManager> TextureSelectors => [MapTextureSelector];
 
-    public GenericValue<MapColor2DMode> Mode { get; set; }
+    public GenericValue<MapColor2DMode> Mode { get; }
     public ModulatableVector2 Start { get; }
     public ModulatableVector2 End { get; }
     public ModulatableValue<float> Soften { get; }

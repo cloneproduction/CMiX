@@ -33,5 +33,5 @@ public class UndistortOpenCV : TextureFilterBase
     public ModulatableVector2 OpticalCenter { get; }
     public ModulatableVector3 RadialCoefficients { get; }
     public ModulatableVector2 TangentialCoefficients { get; }
-    public GenericValue<PixelCenter> PixelCenter { get; set; }
+    public GenericValue<PixelCenter> PixelCenter { get; }
 }

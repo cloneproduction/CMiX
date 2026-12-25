@@ -38,14 +38,15 @@ public partial class Motion : TextureFilterBase
     public ModulatableValue<float> Flow { get; }
 
     // The flow map, Input 2 of the node.
-    public PrefabManager FlowMapSelector { get; set; }
+    public PrefabManager FlowMapSelector { get; }
     public override IEnumerable<PrefabManager> TextureSelectors => [FlowMapSelector];
 
     public ModulatableValue<float> FlowNeutral { get; }
     public ModulatableVector2 Center { get; }
-    public ModulatableValue<int> Samples { get; set; }
+    public ModulatableValue<int> Samples { get; }
     public ModulatableValue<float> Mip { get; }
     public ModulatableValue<float> Softness { get; }
 
     [ObservableProperty]
-    private bool flowIsExpanded;    }
+    private bool flowIsExpanded;
+}

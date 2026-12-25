@@ -27,13 +27,13 @@ public partial class SetAlpha : TextureFilterBase
     }
 
     // The texture the alpha is read from, Input 2 of the node.
-    public PrefabManager TextureSelector { get; set; }
+    public PrefabManager TextureSelector { get; }
     public override IEnumerable<PrefabManager> TextureSelectors => [TextureSelector];
 
-    public GenericValue<Read> Read { get; set; }
+    public GenericValue<Read> Read { get; }
     public ModulatableValue<float> Invert { get; }
     public ModulatableValue<float> Opacity { get; }
-    public GenericValue<AlphaBlend> AlphaBlend { get; set; }
+    public GenericValue<AlphaBlend> AlphaBlend { get; }
     public ModulatableValue<float> Premultiply { get; }
 
     [ObservableProperty]

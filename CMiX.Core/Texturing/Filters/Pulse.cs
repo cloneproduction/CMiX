@@ -26,6 +26,6 @@ public class Pulse : TextureFilterBase
     public ModulatableValue<float> Center { get; }
     public ModulatableValue<float> SlopeWidth { get; }
     public ModulatableValue<float> CenterWidth { get; }
-    public GenericValue<bool> Invert { get; set; }
-    public GenericValue<PulseChannel> Channel { get; set; }
+    public GenericValue<bool> Invert { get; }
+    public GenericValue<PulseChannel> Channel { get; }
 }
