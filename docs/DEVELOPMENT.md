@@ -196,7 +196,11 @@ To add a value to a control:
      └── ModulatableModifier     + modulators
          └── SpreadModifier      + Type and Count
      ```
-3. In a test, build the control with `ControlFactory.Create(typeof(X))`. Do not
+3. Add the row to the view. An editor shows the label of its value, so write no caption line:
+   - A value: `<Modulation:DragValueModulatable DataContext="{Binding Amount}" />`.
+   - A vector: `<Modulation:VectorModulatable DataContext="{Binding Scale}" />`. The owner adds its parts with
+     `Bindables = [.. Scale.Bindables, Uniform];`.
+4. In a test, build the control with `ControlFactory.Create(typeof(X))`. Do not
    use `GetRequiredService<X>()`: a control that DI builds has no default.
 
 `ModelNamesTests` fails when a property of the model is not on its control. `ResetMenuTests` (Studio tests) fails when an editor in a view has no
@@ -210,8 +214,8 @@ The editors with a Reset menu are `SliderCMiX`, `DragValue`,
 `ToggleButtonCaptioned`, `ComboBoxCaptioned` and `ToggleButtonCMiX`. Use
 `ToggleButtonCMiX`, not `ToggleButton`, for a toggle that edits a value of a Core class.
 Bind the `ResetCommand` of an editor to the `ResetCommand` of the value.
-`DragValueInteger` is a `DragValue` for whole numbers: it starts with `IsInteger` on and
-steps of 1. It takes the same bindings as `DragValue`:
+`DragValueInteger` is a `DragValue` for whole numbers: its `Kind` is `NumberKind.Integer` and it
+steps by 1. It takes the same bindings as `DragValue`:
 `Value="{Binding Name.Value}"` and `ResetCommand="{Binding Name.ResetCommand}"`.
 An editor that is one part of a group (a vector) also takes a `ResetAllCommand`, and
 its Reset menu then has a Reset All entry. `ValueBindingTests` fails when a

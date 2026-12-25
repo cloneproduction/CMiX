@@ -47,6 +47,9 @@ come from the value editors of vvvv:
 | `Pickers` | one item of a long list, with a search | `ListPicker`, `ListPickerSearch`, `ListGroupedSearch` |
 | `Parts` | nothing: what every editor is made of | `AppIcon`, `Chevron`, `ContentCaptioned`, `ContentControlSlots`, `ContentIconName`, `ICaptioned`, `SelectorCaptioned`, `UserControlCaptioned` |
 
+`NumberKind` holds the rules that differ between a decimal number and a whole number: `NumberKind.Decimal` and
+`NumberKind.Integer`. The `Kind` of a `DragValue` is read only. A view that needs a whole number uses `ui:DragValueInteger`.
+
 ## Attached properties and behaviors
 
 - An attached property carries a value or a switch. It is a static class with a `Changed` handler.
@@ -172,7 +175,7 @@ own XAML, for example `Title="{Binding Name.Value}"`. The test
   (`BadgesKindCount`) into the `Suffix`: a closed section shows the icon of the kind with the number of items.
   Each section keeps its own `BadgesState` and lets go of the items when it leaves the visual tree.
   `SectionBadges.CountsModulated` adds the Modulator badge with the number of modulated values. A section counts the
-  editors in its body, nested sections included. A `Card` counts the values of its item (`IModulatable.Modulators.Bindables`)
+  editors in its body, nested sections included. A vector editor counts through its parts (`VectorModulatable.Parts`). A `Card` counts the values of its item (`IModulatable.Modulators.Bindables`)
   and shows the badges in its own `Suffix`. The style `Shell/Themes/Styles/SectionBadges.axaml` of the Studio sets
   `CountsModulated` on every `ExpanderIndented` and every `Card`. A host with no modulated value shows no badge, and its
   name and its toggles stay in place. A section scans its body again only when an editor loads or leaves, or when a DataContext changes,
@@ -277,9 +280,14 @@ in the autocomplete. The Color, Popup and Drag families work the same way.
   `DragValueInteger` derives from `DragValue`, so its name starts with that kind.
 - In the Studio, the ending `Modulatable` marks a control that takes modulators. An
   editor has a modulator button: `DragValueModulatable`, `SliderModulatable`,
-  `Vector2Modulatable`. Their base is `UserControlModulatable`. The button is
+  `VectorModulatable`. Their base is `UserControlModulatable`. The button is
   `ButtonModulatorAssign`. A panel has a list of modulators: `PanelModulatable` is the
   base of the modifier views.
+- `VectorModulatable` is the one editor for every vector. It has a `Minimum` and a `Maximum`. A whole number vector
+  sets `Minimum="1"` when it must not go below 1. `DragValueIntegerModulatable` has the minimum 1 by default.
+- `FrameModulatable` is the shared frame of `ToggleButtonModulatable` and `ButtonMomentaryModulatable`.
+- A Modulatable editor with no caption shows the label of its value (`Shell/Themes/Styles/ModulatableStyles.axaml`).
+  A view writes a caption only when it differs. `CaptionBindingTests` refuses `Caption="{Binding Label}"` on an editor.
 - `CMiXTheme` is the one name that keeps the brand in front, like `FluentTheme` in
   Avalonia.
 
@@ -433,6 +441,11 @@ A rename of a role follows these rules:
 ## Corners
 
 A control draws its surface and its outline with one `BorderPositioned` (`CMiX.UI/Controls/Parts`). The part reads the place of the control (`PositionedControl.Position`, `Stitched` and `ColumnPosition`) and keeps round only the outer corners of a joined block. `CornerRadiusAll` in `Geometry.axaml` is the one radius, and `CornerRadiusNone` is the square corner. `theme.json` does not hold the radius. A fill that covers a part of a shape is a `BorderPositioned` with the place of the shape and `Corners="Start"` or `End`. `CornerPixelTests` measures the corners of every positioned control in a render. `CornerRuleTests` fails on another corner key, a corner number or a removed corner part in the AXAML. An exception is a line in its `Allowed` list, with its reason.
+
+A slot draws nothing, so its content takes its position and its `Stitched` flag (`CMiX.UI/Positioning/ChildPositions.cs`).
+A plain `Panel` or `ContentControl` in a positioned row is a slot. The wrapper of a list item is a slot too: the
+`ContentPresenter` of an `ItemsControl` with a `StackPanelPositioned` or a `DockPanelPositioned` as its items panel. So
+the rows of a list get their joined corners. The list sets `ui:PositionedControl.Stitched="True"`.
 
 ## Toggle buttons
 
