@@ -2,6 +2,7 @@
     xmlns="https://github.com/avaloniaui"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:Modulation="clr-namespace:CMiX.Studio.Avalonia.Views.Modulation"
+    xmlns:Views="clr-namespace:CMiX.Studio.Avalonia.Views"
     xmlns:ui="https://github.com/cloneproduction/CMiX.UI">
 
     <!-- An editor shows the label of its value. A caption written on the row wins. OneWay: a written caption never changes the label. -->
@@ -12,6 +13,11 @@
     <!-- A color selector shows the label of its color, with the same rules. -->
     <Style Selector="ui|SelectorColor">
         <Setter Property="Caption" Value="{Binding Label, Mode=OneWay}" />
+    </Style>
+
+    <!-- The combo box of an enum value shows the label of its Value, with the same rules. -->
+    <Style Selector="Views|ComboBoxEnumValue">
+        <Setter Property="Caption" Value="{Binding Value.Label, RelativeSource={RelativeSource Self}, Mode=OneWay}" />
     </Style>
 
 </Styles>

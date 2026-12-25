@@ -1,0 +1,16 @@
+<ui:UserControlCaptioned
+    x:Class="CMiX.Studio.Avalonia.Views.ComboBoxEnumValue"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:ui="https://github.com/cloneproduction/CMiX.UI"
+    x:Name="comboBoxEnumValue">
+
+    <ui:ComboBoxCaptioned
+        x:Name="comboBox"
+        ui:PositionedControl.Position="{Binding (ui:PositionedControl.Position), ElementName=comboBoxEnumValue}"
+        Caption="{Binding Caption, ElementName=comboBoxEnumValue, Mode=OneWay}"
+        IsSearchable="{Binding IsSearchable, ElementName=comboBoxEnumValue}"
+        ResetCommand="{Binding ResetCommand}"
+        SelectedItem="{Binding Value}" />
+
+</ui:UserControlCaptioned>
