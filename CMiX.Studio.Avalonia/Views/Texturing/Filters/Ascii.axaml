@@ -36,7 +36,7 @@
 
         <ui:StackPanelSections>
 
-          <ui:ContentCaptioned Caption="Glyphs">
+          <ui:ContentCaptioned Caption="Texture">
             <ViewsTexturing:SelectorTexture DataContext="{Binding GlyphsSelector}" />
           </ui:ContentCaptioned>
 

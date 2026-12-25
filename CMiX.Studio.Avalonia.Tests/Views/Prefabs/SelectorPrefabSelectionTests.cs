@@ -24,6 +24,7 @@ public class SelectorPrefabSelectionTests : IDisposable
     {
         var provider = TestServiceProviderFactory.Create();
         var displace = (Displace)provider.GetRequiredService<ControlFactory>().Create(typeof(Displace));
+        displace.MapIsExpanded = true;
 
         var view = new CMiX.Studio.Avalonia.Views.Displace { DataContext = displace };
         var window = windows.Add(new Window { Content = view, Width = 500, Height = 600 });

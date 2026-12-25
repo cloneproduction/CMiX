@@ -11,10 +11,6 @@
 
     <ui:StackPanelSections>
 
-      <ui:ContentCaptioned Caption="Map">
-        <ViewsTexturing:SelectorTexture DataContext="{Binding MapSelector}" />
-      </ui:ContentCaptioned>
-
       <Views:ComboBoxEnumValue Value="{Binding Mode}" />
 
       <ui:StackPanelPositioned>
@@ -35,6 +31,10 @@
           IsExpanded="{Binding MapIsExpanded}">
 
         <ui:StackPanelSections>
+
+          <ui:ContentCaptioned Caption="Texture">
+            <ViewsTexturing:SelectorTexture DataContext="{Binding MapSelector}" />
+          </ui:ContentCaptioned>
 
           <Views:ComboBoxEnumValue IsSearchable="True" Value="{Binding MapRead}" />
 
