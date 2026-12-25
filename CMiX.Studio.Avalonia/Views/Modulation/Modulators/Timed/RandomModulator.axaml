@@ -14,11 +14,8 @@
 
         <Modulation:PanelTiming />
 
-        <ui:DragValue
+        <ui:DragValueInteger
             Caption="Seed"
-            IsInteger="True"
-            LargeChange="1.0"
-            SmallChange="1.0"
             DataContext="{Binding Seed}"
             Value="{Binding Value}"
             ResetCommand="{Binding ResetCommand}" />

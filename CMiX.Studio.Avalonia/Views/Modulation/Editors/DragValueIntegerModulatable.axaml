@@ -8,21 +8,18 @@
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     d:DesignWidth="400">
 
-    <ui:DragValue
+    <ui:DragValueInteger
         ui:PositionedControl.Position="{Binding (ui:PositionedControl.Position), ElementName=countValue}"
         Caption="{Binding Caption, ElementName=countValue, Mode=OneWay}"
         ui:ControlTitle.Text="{Binding (ui:ControlTitle.Text), ElementName=countValue}"
-        IsInteger="True"
         IsReadOnly="{Binding IsModulated}"
-        LargeChange="1.0"
         Maximum="{Binding Maximum, ElementName=countValue}"
         Minimum="{Binding Minimum, ElementName=countValue}"
         ResetCommand="{Binding ResetCommand}"
-        SmallChange="1.0"
         Value="{Binding Value}">
         <ui:DragValue.TrailingContent>
             <Modulation:ButtonModulatorAssign />
         </ui:DragValue.TrailingContent>
-    </ui:DragValue>
+    </ui:DragValueInteger>
 
 </Modulation:UserControlLimitedModulatable>

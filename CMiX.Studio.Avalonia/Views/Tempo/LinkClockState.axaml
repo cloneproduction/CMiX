@@ -8,13 +8,10 @@
     x:CompileBindings="True">
 
     <ui:StackPanelSections>
-        <ui:DragValue
+        <ui:DragValueInteger
             Caption="Beats per bar"
-            IsInteger="True"
-            LargeChange="1"
             Maximum="16"
             Minimum="1"
-            SmallChange="1"
             Value="{Binding Quantum, Mode=TwoWay}" />
         <ui:ToggleButtonCaptioned Caption="Sync start and stop" IsChecked="{Binding SyncStartStop, Mode=TwoWay}" />
     </ui:StackPanelSections>

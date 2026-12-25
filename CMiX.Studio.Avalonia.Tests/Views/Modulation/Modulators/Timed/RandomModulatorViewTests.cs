@@ -55,7 +55,7 @@ public class RandomModulatorViewTests : IDisposable
 
         Assert.IsType<PanelCenterWidth>(sections[0]);
         Assert.IsType<PanelTiming>(sections[1]);
-        Assert.Equal("Seed", Assert.IsType<DragValue>(sections[2]).Caption);
+        Assert.Equal("Seed", Assert.IsType<DragValueInteger>(sections[2]).Caption);
         Assert.IsType<ViewEasing>(sections[3]);
         Assert.Equal(4, sections.Count);
     }
@@ -74,7 +74,7 @@ public class RandomModulatorViewTests : IDisposable
     {
         var modulator = NewModulator();
         modulator.Seed.Value = 5;
-        var seed = Assert.IsType<DragValue>(SectionsOf(Show(modulator))[2]);
+        var seed = Assert.IsType<DragValueInteger>(SectionsOf(Show(modulator))[2]);
 
         Assert.Same(modulator.Seed, seed.DataContext);
         Assert.Equal(5d, seed.Value);

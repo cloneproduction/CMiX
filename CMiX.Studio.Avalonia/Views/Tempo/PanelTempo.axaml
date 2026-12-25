@@ -205,7 +205,6 @@
                         Caption="BPM"
                         DataContext="{Binding BpmSource}"
                         Classes.shared="{Binding $parent[UserControl].((tempo:MasterBeatTempo)DataContext).IsBpmShared}"
-                        IsInteger="False"
                         IsVisible="{Binding $parent[UserControl].((tempo:MasterBeatTempo)DataContext).IsBpmEditable}"
                         LargeChange="1.0"
                         Minimum="1"
