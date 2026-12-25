@@ -174,12 +174,11 @@ own XAML, for example `Title="{Binding Name.Value}"`. The test
   knows no kind. In the Studio, `SectionBadges.Items` and `SectionBadges.Category` put the badges of the tree
   (`BadgesKindCount`) into the `Suffix`: a closed section shows the icon of the kind with the number of items.
   Each section keeps its own `BadgesState` and lets go of the items when it leaves the visual tree.
-  `SectionBadges.CountsModulated` adds the Modulator badge with the number of modulated values. A section counts the
-  editors in its body, nested sections included. A vector editor counts through its parts (`VectorModulatable.Parts`). A `Card` counts the values of its item (`IModulatable.Modulators.Bindables`)
-  and shows the badges in its own `Suffix`. The style `Shell/Themes/Styles/SectionBadges.axaml` of the Studio sets
-  `CountsModulated` on every `ExpanderIndented` and every `Card`. A host with no modulated value shows no badge, and its
-  name and its toggles stay in place. A section scans its body again only when an editor loads or leaves, or when a DataContext changes,
-  once per pass of the dispatcher.
+  A `Card` shows the Modulator badge with the number of modulators that its item holds, in its own `Suffix`. The
+  style `Shell/Themes/Styles/SectionBadges.axaml` of the Studio gives the list to `SectionBadges.Items` of every `Card`
+  (`ModulatableToModulatorsConverter`). The row of the item in the tree shows the same number: both count with
+  `KindCount.OfItems`. A section inside a card shows no Modulator badge. A host with no item shows no badge, and its
+  name and its toggles stay in place.
 - The body of a card or a section is a `PanelSectionBody`. A section in a body reaches the edges of the body.
   Its rows are inset once, by its own body. A card of a list in a body stays inset as a row.
   A section in a body has square corners at every depth, open or closed: `ExpanderIndented` gets the pseudo class
