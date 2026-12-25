@@ -4,6 +4,7 @@
 using System.Text.Json;
 using CMiX.Core.Persistence;
 using CMiX.Core.Texturing.Filters;
+using CMiX.Foundation.BaseControls;
 using Xunit;
 
 namespace CMiX.Core.Tests.Texturing.Filters;
@@ -50,5 +51,13 @@ public class FilterLegacyKeyTests
     public void Deserialize_TheKeyOtherTextureSelectorOfSiftHSV_LoadsOtherSelector()
     {
         Assert.Equal(3, Load<SiftHSVModel>("OtherTextureSelector", SavedSelector).OtherSelector.ManagerData.SelectedIndex);
+    }
+
+    [Fact]
+    public void Deserialize_TheKeyInvertChannelSelectorOfInvert_LoadsChannel()
+    {
+        var savedChannel = JsonSerializer.Serialize(new GenericValueModel<InvertChannel>(InvertChannel.Hue), ProjectSerializer.Options);
+
+        Assert.Equal(InvertChannel.Hue, Load<InvertModel>("InvertChannelSelector", savedChannel).Channel.Value);
     }
 }

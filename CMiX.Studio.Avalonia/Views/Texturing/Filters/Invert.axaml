@@ -16,10 +16,10 @@
             Minimum="0.0" />
 
         <ui:ComboBoxCaptioned
-            Caption="{Binding InvertChannelSelector.Label}"
+            Caption="{Binding Channel.Label}"
             ItemsSource="{Views:EnumValues {x:Type Filters:InvertChannel}}"
-            ResetCommand="{Binding InvertChannelSelector.ResetCommand}"
-            SelectedItem="{Binding InvertChannelSelector.Value}" />
+            ResetCommand="{Binding Channel.ResetCommand}"
+            SelectedItem="{Binding Channel.Value}" />
 
         <ui:ToggleButtonCaptioned
             Caption="{Binding InvertAlpha.Label}"

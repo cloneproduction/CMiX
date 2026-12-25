@@ -14,7 +14,7 @@ public class Invert : TextureFilterBase
     {
         Factor = parts.Modulatable<float>().Labeled(nameof(Factor));
         InvertAlpha = parts.Value<bool>().Labeled(nameof(InvertAlpha));
-        InvertChannelSelector = parts.Value<InvertChannel>().Labeled(nameof(InvertChannelSelector));
+        Channel = parts.Value<InvertChannel>().Labeled(nameof(Channel));
 
         // The order of the shader pins.
         Bindables = [Factor];
@@ -23,5 +23,5 @@ public class Invert : TextureFilterBase
 
     public ModulatableValue<float> Factor { get; }
     public GenericValue<bool> InvertAlpha { get; }
-    public GenericValue<InvertChannel> InvertChannelSelector { get; }
+    public GenericValue<InvertChannel> Channel { get; }
 }
