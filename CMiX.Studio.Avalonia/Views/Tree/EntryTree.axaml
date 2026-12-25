@@ -50,11 +50,6 @@
                          ViewsTree|EntryTree.inspected ViewsTree|TogglesRow ToggleButton">
             <Setter Property="Foreground" Value="{DynamicResource ActiveForegroundBrush}" />
         </Style>
-        <!-- The filters toggle colours its icon in its theme. A selected or inspected entry makes it white as the other toggles. -->
-        <Style Selector="ViewsTree|EntryTree:selected ViewsTree|TogglesRow Border.filters ToggleButton /template/ ui|AppIcon#icon,
-                         ViewsTree|EntryTree.inspected ViewsTree|TogglesRow Border.filters ToggleButton /template/ ui|AppIcon#icon">
-            <Setter Property="Foreground" Value="{DynamicResource ActiveForegroundBrush}" />
-        </Style>
 
         <Style Selector="ViewsTree|EntryTree:pointerover:not(:selected):not(:dimmed):not(.searchparent)">
             <Setter Property="Background" Value="{DynamicResource EntryHoverBrush}" />

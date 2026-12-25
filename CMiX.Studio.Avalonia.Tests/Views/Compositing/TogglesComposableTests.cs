@@ -18,7 +18,7 @@ using Layer = CMiX.Core.Compositing.Layer;
 
 namespace CMiX.Studio.Avalonia.Tests.Views.Compositing;
 
-// The filters, solo, mask and visibility toggles of an item, on their squares.
+// The mask, solo and visibility toggles of an item, on their squares.
 public class TogglesComposableTests : IDisposable
 {
     private readonly TestWindows windows = new();
@@ -56,52 +56,28 @@ public class TogglesComposableTests : IDisposable
     }
 
     [AvaloniaFact]
-    public void Show_ALayerEntryWithAFilter_HasAFiltersAMaskASoloAndAVisibilityToggleWithNoFill()
+    public void Show_ALayerEntryWithAFilter_HasAMaskASoloAndAVisibilityToggleWithNoFill()
     {
         var slots = Slots(Show(LayerWithAFilter()));
 
-        Assert.Equal(4, slots.Count);
-        Assert.Same(Application.Current!.FindResource("ToggleButtonFilters"), Visible(slots[0])!.Theme);
-        Assert.Same(Application.Current!.FindResource("ToggleButtonMask"), Visible(slots[1])!.Theme);
-        Assert.Same(Application.Current!.FindResource("ToggleButtonSolo"), Visible(slots[2])!.Theme);
-        Assert.Same(Application.Current!.FindResource("ToggleButtonVisibility"), Visible(slots[3])!.Theme);
+        Assert.Equal(3, slots.Count);
+        Assert.Same(Application.Current!.FindResource("ToggleButtonMask"), Visible(slots[0])!.Theme);
+        Assert.Same(Application.Current!.FindResource("ToggleButtonSolo"), Visible(slots[1])!.Theme);
+        Assert.Same(Application.Current!.FindResource("ToggleButtonVisibility"), Visible(slots[2])!.Theme);
         Assert.All(slots, slot => Assert.Equal(global::Avalonia.Media.Colors.Transparent, ((ISolidColorBrush)slot.Background!).Color));
     }
 
     [AvaloniaFact]
-    public void Show_ALayerWithNoFilter_KeepsAnEmptyFiltersSlotOfTheSlotSize()
+    public void Show_AnEntity_HasASoloAndAVisibilityToggleAndAnEmptyMaskSlot()
     {
-        var slots = Slots(Show(Create(typeof(Layer))));
+        var slots = Slots(Show(Create(typeof(Entity))));
         var size = Convert.ToDouble(Application.Current!.FindResource("ControlHeightXS"));
 
-        Assert.Equal(4, slots.Count);
+        Assert.Equal(3, slots.Count);
         Assert.Null(Visible(slots[0]));
         Assert.Equal(size, slots[0].Bounds.Width, 3);
         Assert.NotNull(Visible(slots[1]));
-    }
-
-    [AvaloniaFact]
-    public void AddItem_TheFirstFilter_ShowsTheFiltersToggle()
-    {
-        var layer = (Layer)Create(typeof(Layer));
-        var toggles = Show(layer);
-
-        layer.TextureModifierManager.AddItem(typeof(Blur));
-        Dispatcher.UIThread.RunJobs();
-
-        Assert.Same(Application.Current!.FindResource("ToggleButtonFilters"), Visible(Slots(toggles)[0])!.Theme);
-    }
-
-    [AvaloniaFact]
-    public void Show_AnEntity_HasASoloAndAVisibilityToggleAndEmptyFiltersAndMaskSlots()
-    {
-        var slots = Slots(Show(Create(typeof(Entity))));
-
-        Assert.Equal(4, slots.Count);
-        Assert.Null(Visible(slots[0]));
-        Assert.Null(Visible(slots[1]));
         Assert.NotNull(Visible(slots[2]));
-        Assert.NotNull(Visible(slots[3]));
     }
 
     [AvaloniaFact]
@@ -109,13 +85,13 @@ public class TogglesComposableTests : IDisposable
     {
         var slots = Slots(Show(Create(typeof(CheckerBoard))));
 
-        Assert.Equal(4, slots.Count);
-        Assert.Null(Visible(slots[1]));
-        Assert.NotNull(Visible(slots[2]));
+        Assert.Equal(3, slots.Count);
+        Assert.Null(Visible(slots[0]));
+        Assert.NotNull(Visible(slots[1]));
     }
 
     [AvaloniaFact]
-    public void Show_AnEntityOnACard_HidesTheEmptyFiltersAndMaskSlots()
+    public void Show_AnEntityOnACard_HidesTheEmptyMaskSlot()
     {
         var toggles = new TogglesComposable { DataContext = Create(typeof(Entity)) };
         toggles.Classes.Add("card");
@@ -130,35 +106,23 @@ public class TogglesComposableTests : IDisposable
     }
 
     [AvaloniaFact]
-    public void Show_ALayerWithAFilterOnACard_KeepsTheFourSlots()
+    public void Show_ALayerWithAFilterOnACard_KeepsTheThreeSlots()
     {
         var toggles = new TogglesComposable { DataContext = LayerWithAFilter() };
         toggles.Classes.Add("card");
         windows.Add(new Window { Width = 300, Height = 100, Content = toggles }).Show();
         Dispatcher.UIThread.RunJobs();
 
-        Assert.Equal(4, Slots(toggles).Count);
+        Assert.Equal(3, Slots(toggles).Count);
     }
 
     [AvaloniaFact]
-    public void Show_AGroup_HasFourEmptySlots()
+    public void Show_AGroup_HasThreeEmptySlots()
     {
         var slots = Slots(Show(null));
 
-        Assert.Equal(4, slots.Count);
+        Assert.Equal(3, slots.Count);
         Assert.All(slots, slot => Assert.Null(Visible(slot)));
-    }
-
-    [AvaloniaFact]
-    public void FiltersToggle_Toggles_TheHiddenValueOfTheFilters()
-    {
-        var layer = LayerWithAFilter();
-        var toggle = ToggleWithTheme(Show(layer), "ToggleButtonFilters");
-        var before = layer.TextureModifierManager.Hidden.Value;
-
-        toggle.IsChecked = !before;
-
-        Assert.Equal(!before, layer.TextureModifierManager.Hidden.Value);
     }
 
     [AvaloniaFact]
@@ -204,18 +168,16 @@ public class TogglesComposableTests : IDisposable
         var slots = Slots(toggles);
         var size = Convert.ToDouble(Application.Current!.FindResource("ControlHeightXS"));
 
-        Assert.Equal(4, slots.Count);
+        Assert.Equal(3, slots.Count);
         Assert.All(slots, slot =>
         {
             Assert.Equal(size, slot.Bounds.Width, 3);
             Assert.Equal(size, slot.Bounds.Height, 3);
             Assert.Equal(global::Avalonia.Media.Colors.Transparent, ((ISolidColorBrush)slot.Background!).Color);
         });
-        var filters = ToggleWithTheme(toggles, "ToggleButtonFilters");
         var mask = ToggleWithTheme(toggles, "ToggleButtonMask");
         var solo = ToggleWithTheme(toggles, "ToggleButtonSolo");
         var visibility = ToggleWithTheme(toggles, "ToggleButtonVisibility");
-        Assert.True(filters.TranslatePoint(new Point(filters.Bounds.Width, 0), toggles)!.Value.X <= mask.TranslatePoint(new Point(0, 0), toggles)!.Value.X);
         Assert.True(mask.TranslatePoint(new Point(mask.Bounds.Width, 0), toggles)!.Value.X <= solo.TranslatePoint(new Point(0, 0), toggles)!.Value.X);
         Assert.True(solo.TranslatePoint(new Point(solo.Bounds.Width, 0), toggles)!.Value.X <= visibility.TranslatePoint(new Point(0, 0), toggles)!.Value.X);
     }

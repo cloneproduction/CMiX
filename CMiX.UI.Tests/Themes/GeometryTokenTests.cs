@@ -54,9 +54,9 @@ public class GeometryTokenTests
     }
 
     [AvaloniaFact]
-    public void TreeToggleWidth_Token_IsFourIconButtonsAndTheirGaps()
+    public void TreeToggleWidth_Token_IsThreeIconButtonsAndTheirGaps()
     {
-        Assert.Equal(4 * Size("ControlHeightXS") + 4 * Size("SpacingIcons"), Size("TreeToggleWidth"));
+        Assert.Equal(3 * Size("ControlHeightXS") + 3 * Size("SpacingIcons"), Size("TreeToggleWidth"));
     }
 
     [AvaloniaFact]

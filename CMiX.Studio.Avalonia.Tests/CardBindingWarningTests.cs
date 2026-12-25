@@ -26,13 +26,6 @@ public class CardBindingWarningTests : IDisposable
 
     private const string WrongName = "Could not find a matching property accessor";
 
-    // A known warning, held until the owner decides. Each entry is a part of the text of the warning.
-    private static readonly string[] Held =
-    [
-        // The Filters toggle of a card asks every item for its filters. A filter and a modifier have none.
-        "IsVisible TextureModifierManager.ManagerData.Items.Count",
-    ];
-
     public static TheoryData<Type> Items() => new(CardItems.Types());
 
     private static void Open(object item)
@@ -78,7 +71,6 @@ public class CardBindingWarningTests : IDisposable
             .Where(entry => entry.Area == LogArea.Binding)
             .Select(entry => entry.FlattenedText)
             .Where(text => text.Contains(WrongName))
-            .Where(text => !Held.Any(text.Contains))
             .Distinct()
             .ToList();
         Assert.True(warnings.Count == 0, string.Join(Environment.NewLine, warnings));

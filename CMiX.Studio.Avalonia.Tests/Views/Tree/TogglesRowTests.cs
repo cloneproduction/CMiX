@@ -77,44 +77,10 @@ public class TogglesRowTests : IDisposable
         toggles.GetVisualDescendants().OfType<ToggleButton>().First(toggle => toggle.Name == name && toggle.IsEffectivelyVisible);
 
     [AvaloniaFact]
-    public void Toggles_OfAComposableEntry_AreTheSoloTheMaskTheEyeAndTheFiltersWhenItHasAFilter()
+    public void Toggles_OfAComposableEntry_AreTheMaskTheSoloAndTheEyeAlsoWithAFilter()
     {
         Assert.Equal(new[] { "maskToggle", "soloToggle", "visibilityToggle" }, NamesOf(EntryOf(scene.NodeA).Toggles));
-        Assert.Equal(new[] { "filtersToggle", "maskToggle", "soloToggle", "visibilityToggle" }, NamesOf(EntryOf(Layer).Toggles));
-    }
-
-    [AvaloniaFact]
-    public void Click_TheFiltersToggleOfALayer_SetsHiddenOfTheFiltersAndTheEyeOfTheFiltersEntryShowsIt()
-    {
-        Layer.IsExpanded = true;
-        window.Settle();
-        var filtersEntry = scene.Group<FiltersGroup>(0);
-
-        window.Click(ToggleNamed(EntryOf(Layer).Toggles, "filtersToggle"));
-
-        Assert.True(scene.Layer.TextureModifierManager.Hidden.Value);
-        Assert.True(ToggleNamed(EntryOf(filtersEntry).Toggles, "groupHideToggle").IsChecked);
-
-        window.Click(ToggleNamed(EntryOf(filtersEntry).Toggles, "groupHideToggle"));
-
-        Assert.False(scene.Layer.TextureModifierManager.Hidden.Value);
-        Assert.False(ToggleNamed(EntryOf(Layer).Toggles, "filtersToggle").IsChecked);
-    }
-
-    [AvaloniaFact]
-    public void Toggles_OfALayerWithItsFiltersOnAndOff_ShowTheFilterColorThenTheDimIcon()
-    {
-        var on = LookOf(EntryOf(Layer).Toggles).Single(look => look.Name == "filtersToggle");
-
-        scene.Layer.TextureModifierManager.Hidden.Value = true;
-        window.Settle();
-        var off = LookOf(EntryOf(Layer).Toggles).Single(look => look.Name == "filtersToggle");
-
-        Assert.Equal("Filter", on.IconKey);
-        Assert.Equal(Token("CategoryFilterBrush"), on.Icon);
-        Assert.Equal((double)Application.Current!.FindResource("OpacityIconAction")!, on.Opacity);
-        Assert.NotEqual(Token("CategoryFilterBrush"), off.Icon);
-        Assert.Equal((double)Application.Current!.FindResource("OpacityIconIdle")!, off.Opacity);
+        Assert.Equal(new[] { "maskToggle", "soloToggle", "visibilityToggle" }, NamesOf(EntryOf(Layer).Toggles));
     }
 
     [AvaloniaFact]
@@ -132,16 +98,16 @@ public class TogglesRowTests : IDisposable
         var layerEye = ToggleNamed(EntryOf(Layer).Toggles, "visibilityToggle");
         var groupEye = ToggleNamed(EntryOf(Scene.LayersOf(scene.NodeA)).Toggles, "groupHideToggle");
         var toggles = EntryOf(Layer).Toggles;
-        var filters = ToggleNamed(toggles, "filtersToggle");
+        var mask = ToggleNamed(toggles, "maskToggle");
         var solo = ToggleNamed(toggles, "soloToggle");
         var size = (double)Application.Current!.FindResource("ControlHeightXS")!;
         var gap = (double)Application.Current!.FindResource("SpacingIcons")!;
 
         Assert.Equal(layerEye.TranslatePoint(new Point(0, 0), window)!.Value.X, groupEye.TranslatePoint(new Point(0, 0), window)!.Value.X, 0.5);
         Assert.Equal((double)Application.Current!.FindResource("TreeToggleWidth")!, toggles.Bounds.Width, 0.5);
-        Assert.Equal(gap, filters.TranslatePoint(new Point(0, 0), toggles)!.Value.X, 0.5);
-        Assert.Equal(gap + 2 * (size + gap), solo.TranslatePoint(new Point(0, 0), toggles)!.Value.X, 0.5);
-        Assert.Equal(gap + 3 * (size + gap), layerEye.TranslatePoint(new Point(0, 0), toggles)!.Value.X, 0.5);
+        Assert.Equal(gap, mask.TranslatePoint(new Point(0, 0), toggles)!.Value.X, 0.5);
+        Assert.Equal(gap + 1 * (size + gap), solo.TranslatePoint(new Point(0, 0), toggles)!.Value.X, 0.5);
+        Assert.Equal(gap + 2 * (size + gap), layerEye.TranslatePoint(new Point(0, 0), toggles)!.Value.X, 0.5);
     }
 
     [AvaloniaFact]
@@ -212,7 +178,6 @@ public class TogglesRowTests : IDisposable
     [InlineData("visibilityToggle")]
     [InlineData("maskToggle")]
     [InlineData("soloToggle")]
-    [InlineData("filtersToggle")]
     public void Click_AToggleOfALayer_ChangesTheModelAndBack(string name)
     {
         var before = ValueOf(name);
@@ -245,8 +210,6 @@ public class TogglesRowTests : IDisposable
             return scene.Layer.Mask.IsMask.Value;
         if (name == "soloToggle")
             return scene.Layer.Solo.Value;
-        if (name == "filtersToggle")
-            return scene.Layer.TextureModifierManager.Hidden.Value;
         return scene.Layer.Hidden.Value;
     }
 }

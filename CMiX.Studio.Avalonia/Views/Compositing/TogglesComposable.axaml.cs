@@ -6,13 +6,12 @@ using System.Collections.Generic;
 using Avalonia;
 using Avalonia.Controls;
 using CMiX.Core.Compositing;
-using CMiX.Core.Texturing;
 using CMiX.UI.KeyHints;
 using CMiX.UI.Values;
 
 namespace CMiX.Studio.Avalonia.Views.Compositing;
 
-// The filters, solo, mask and visibility toggles of an item. The DataContext is the item.
+// The mask, solo and visibility toggles of an item. The DataContext is the item.
 public partial class TogglesComposable : UserControl
 {
     public static readonly DirectProperty<TogglesComposable, IComposable?> ComposableProperty =
@@ -25,25 +24,12 @@ public partial class TogglesComposable : UserControl
         private set => SetAndRaise(ComposableProperty, ref composable, value);
     }
 
-    public static readonly DirectProperty<TogglesComposable, ITextureModifiable?> TextureModifiableProperty =
-        AvaloniaProperty.RegisterDirect<TogglesComposable, ITextureModifiable?>(nameof(TextureModifiable), toggles => toggles.TextureModifiable);
-
-    // The item that has filters, or null.
-    public ITextureModifiable? TextureModifiable
-    {
-        get => textureModifiable;
-        private set => SetAndRaise(TextureModifiableProperty, ref textureModifiable, value);
-    }
-
     // A click switches the toggle. The words are the words of its tooltip.
-    public static readonly IReadOnlyList<KeyHint> FiltersHints = [new KeyHint(ValueKeyHints.Click, "filters")];
-
     public static readonly IReadOnlyList<KeyHint> MaskHints = [new KeyHint(ValueKeyHints.Click, "mask")];
 
     public static readonly IReadOnlyList<KeyHint> SoloHints = [new KeyHint(ValueKeyHints.Click, "solo")];
 
     private IComposable? composable;
-    private ITextureModifiable? textureModifiable;
 
     public TogglesComposable()
     {
@@ -55,6 +41,5 @@ public partial class TogglesComposable : UserControl
         base.OnDataContextChanged(e);
         // Only a composition and a layer show the mask toggle. A texture is a composable, but it shows none.
         Composable = DataContext as ComposableBase;
-        TextureModifiable = DataContext as ITextureModifiable;
     }
 }

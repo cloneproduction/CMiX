@@ -34,7 +34,7 @@ public class GeometryScaleTests
     private static readonly Dictionary<string, Func<object>> Sums = new()
     {
         ["TreeIndent"] = () => Size("IconSize") + Size("SpacingContent"),
-        ["TreeToggleWidth"] = () => 4 * (Size("ControlHeightXS") + Size("SpacingIcons")),
+        ["TreeToggleWidth"] = () => 3 * (Size("ControlHeightXS") + Size("SpacingIcons")),
         ["MarginHitArea"] = () => new Thickness(-(Size("ControlHeightMD") - Size("IconSize")) / 2),
         ["SplitterRowOverlap"] = () => new Thickness(0, -Size("SplitterSize") / 2),
         ["SpacingStitched"] = () => -Space("OutlineThickness").Left,
