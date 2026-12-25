@@ -5,18 +5,13 @@
     xmlns:Modulation="clr-namespace:CMiX.Studio.Avalonia.Views.Modulation"
     xmlns:ui="https://github.com/cloneproduction/CMiX.UI"
     xmlns:Views="clr-namespace:CMiX.Studio.Avalonia.Views"
-    xmlns:Shaders="clr-namespace:CMiX.Shaders;assembly=CMiX.Core"
     xmlns:ViewsTexturing="clr-namespace:CMiX.Studio.Avalonia.Views.Texturing"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     d:DesignWidth="400">
 
     <ui:StackPanelSections>
 
-        <ui:ComboBoxCaptioned
-            Caption="{Binding Curve.Label}"
-            ItemsSource="{Views:EnumValues {x:Type Shaders:WaveShaperCurve}}"
-            ResetCommand="{Binding Curve.ResetCommand}"
-            SelectedItem="{Binding Curve.Value}" />
+        <Views:ComboBoxEnumValue Value="{Binding Curve}" />
 
         <Modulation:VectorModulatable
             DataContext="{Binding Frequency}" />

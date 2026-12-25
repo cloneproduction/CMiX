@@ -6,7 +6,6 @@
     xmlns:ui="https://github.com/cloneproduction/CMiX.UI"
     xmlns:ViewsTexturing="clr-namespace:CMiX.Studio.Avalonia.Views.Texturing"
     xmlns:Views="clr-namespace:CMiX.Studio.Avalonia.Views"
-    xmlns:Shaders="clr-namespace:CMiX.Shaders;assembly=CMiX.Core"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     d:DesignWidth="400">
 
@@ -19,11 +18,7 @@
 
         </ui:StackPanelPositioned>
 
-        <ui:ComboBoxCaptioned
-            Caption="{Binding Combine.Label}"
-            ItemsSource="{Views:EnumValues {x:Type Shaders:SharpenCombine}}"
-            ResetCommand="{Binding Combine.ResetCommand}"
-            SelectedItem="{Binding Combine.Value}" />
+        <Views:ComboBoxEnumValue Value="{Binding Combine}" />
 
         <Modulation:DragValueIntegerModulatable
             Maximum="7"

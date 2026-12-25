@@ -6,18 +6,12 @@
     xmlns:Modulation="clr-namespace:CMiX.Studio.Avalonia.Views.Modulation"
     xmlns:ui="https://github.com/cloneproduction/CMiX.UI"
     xmlns:Views="clr-namespace:CMiX.Studio.Avalonia.Views"
-    xmlns:Shaders="clr-namespace:CMiX.Shaders;assembly=CMiX.Core"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     d:DesignWidth="400">
 
     <ui:StackPanelSections>
 
-      <ui:ComboBoxCaptioned
-          Caption="{Binding Read.Label}"
-          IsSearchable="True"
-          ItemsSource="{Views:EnumValues {x:Type Shaders:Read}}"
-          ResetCommand="{Binding Read.ResetCommand}"
-          SelectedItem="{Binding Read.Value}" />
+      <Views:ComboBoxEnumValue IsSearchable="True" Value="{Binding Read}" />
 
       <ui:StackPanelPositioned>
 
@@ -32,11 +26,7 @@
 
       </ui:StackPanelPositioned>
 
-      <ui:ComboBoxCaptioned
-          Caption="{Binding AlphaBlend.Label}"
-          ItemsSource="{Views:EnumValues {x:Type Shaders:AlphaBlend}}"
-          ResetCommand="{Binding AlphaBlend.ResetCommand}"
-          SelectedItem="{Binding AlphaBlend.Value}" />
+      <Views:ComboBoxEnumValue Value="{Binding AlphaBlend}" />
 
       <Modulation:DragValueModulatable
           DataContext="{Binding Premultiply}"

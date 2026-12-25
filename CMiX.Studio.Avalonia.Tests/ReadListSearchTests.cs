@@ -2,9 +2,13 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Text.RegularExpressions;
+using CMiX.Core.Texturing.Filters;
+using CMiX.Foundation.BaseControls;
+using CMiX.Shaders;
 using CMiX.Studio.Avalonia.Tests.Support;
 using Xunit;
 
@@ -14,14 +18,26 @@ namespace CMiX.Studio.Avalonia.Tests;
 public class ReadListSearchTests
 {
     private static readonly Regex ComboBoxCaptioned = new(@"<ui:ComboBoxCaptioned\b[^>]*>", RegexOptions.Compiled);
+    private static readonly Regex ComboBoxEnumValue = new(@"<Views:ComboBoxEnumValue\b[^>]*\bValue=""\{Binding (?<name>\w+)\}""[^>]*>", RegexOptions.Compiled);
+
+    // A filter view has the name of its filter, so the bound property gives the enum of the list.
+    private static bool IsReadValue(string file, string name) =>
+        typeof(SetAlpha).Assembly.GetType($"{typeof(SetAlpha).Namespace}.{Path.GetFileNameWithoutExtension(file)}")
+            ?.GetProperty(name)?.PropertyType == typeof(GenericValue<Read>);
+
+    private static IEnumerable<string> ReadLists(string file)
+    {
+        var text = File.ReadAllText(file);
+        var written = ComboBoxCaptioned.Matches(text).Where(match => match.Value.Contains("{Views:EnumValues {x:Type Shaders:Read}}"));
+        var fromValue = ComboBoxEnumValue.Matches(text).Where(match => IsReadValue(file, match.Groups["name"].Value));
+        return written.Concat(fromValue).Select(match => match.Value);
+    }
 
     [Fact]
     public void Scan_EveryReadList_IsSearchable()
     {
         var readLists = SourceTree.AxamlFiles()
-            .SelectMany(file => ComboBoxCaptioned.Matches(File.ReadAllText(file))
-                .Where(match => match.Value.Contains("{Views:EnumValues {x:Type Shaders:Read}}"))
-                .Select(match => (File: SourceTree.Relative(file), Tag: match.Value)))
+            .SelectMany(file => ReadLists(file).Select(tag => (File: SourceTree.Relative(file), Tag: tag)))
             .ToList();
         var notSearchable = readLists
             .Where(list => !list.Tag.Contains("IsSearchable=\"True\""))

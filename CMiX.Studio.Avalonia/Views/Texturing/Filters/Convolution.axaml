@@ -12,11 +12,7 @@
 
     <ui:StackPanelSections>
 
-        <ui:ComboBoxCaptioned
-            Caption="{Binding Kernel.Label}"
-            ItemsSource="{Views:EnumValues {x:Type Shaders:ConvolutionKernel}}"
-            ResetCommand="{Binding Kernel.ResetCommand}"
-            SelectedItem="{Binding Kernel.Value}" />
+        <Views:ComboBoxEnumValue Value="{Binding Kernel}" />
 
         <ui:StackPanelPositioned>
 

@@ -6,19 +6,13 @@
     xmlns:ViewsColors="clr-namespace:CMiX.Studio.Avalonia.Views.Colors"
     xmlns:Modulation="clr-namespace:CMiX.Studio.Avalonia.Views.Modulation"
     xmlns:Views="clr-namespace:CMiX.Studio.Avalonia.Views"
-    xmlns:Shaders="clr-namespace:CMiX.Shaders;assembly=CMiX.Core"
     xmlns:ViewsTexturing="clr-namespace:CMiX.Studio.Avalonia.Views.Texturing"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     d:DesignWidth="400">
 
   <ui:StackPanelSections>
 
-    <ui:ComboBoxCaptioned
-        Caption="{Binding Read.Label}"
-        IsSearchable="True"
-        ItemsSource="{Views:EnumValues {x:Type Shaders:Read}}"
-        ResetCommand="{Binding Read.ResetCommand}"
-        SelectedItem="{Binding Read.Value}" />
+    <Views:ComboBoxEnumValue IsSearchable="True" Value="{Binding Read}" />
 
     <ui:StackPanelPositioned>
 

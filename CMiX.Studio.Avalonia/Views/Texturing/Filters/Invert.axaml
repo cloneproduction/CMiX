@@ -5,7 +5,6 @@
     xmlns:ui="https://github.com/cloneproduction/CMiX.UI"
     xmlns:Modulation="clr-namespace:CMiX.Studio.Avalonia.Views.Modulation"
     xmlns:Views="clr-namespace:CMiX.Studio.Avalonia.Views"
-    xmlns:Filters="clr-namespace:CMiX.Core.Texturing.Filters;assembly=CMiX.Core"
     xmlns:ViewsTexturing="clr-namespace:CMiX.Studio.Avalonia.Views.Texturing">
 
     <ui:StackPanelSections>
@@ -15,11 +14,7 @@
             Maximum="1.0"
             Minimum="0.0" />
 
-        <ui:ComboBoxCaptioned
-            Caption="{Binding Channel.Label}"
-            ItemsSource="{Views:EnumValues {x:Type Filters:InvertChannel}}"
-            ResetCommand="{Binding Channel.ResetCommand}"
-            SelectedItem="{Binding Channel.Value}" />
+        <Views:ComboBoxEnumValue Value="{Binding Channel}" />
 
         <ui:ToggleButtonCaptioned
             Caption="{Binding InvertAlpha.Label}"

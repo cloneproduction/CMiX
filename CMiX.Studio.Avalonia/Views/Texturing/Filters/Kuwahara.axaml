@@ -5,7 +5,6 @@
     xmlns:ui="https://github.com/cloneproduction/CMiX.UI"
     xmlns:Modulation="clr-namespace:CMiX.Studio.Avalonia.Views.Modulation"
     xmlns:Views="clr-namespace:CMiX.Studio.Avalonia.Views"
-    xmlns:Shaders="clr-namespace:CMiX.Shaders;assembly=CMiX.Core"
     xmlns:ViewsTexturing="clr-namespace:CMiX.Studio.Avalonia.Views.Texturing">
 
     <ui:StackPanelSections>
@@ -23,11 +22,7 @@
 
         </ui:StackPanelPositioned>
 
-        <ui:ComboBoxCaptioned
-            Caption="{Binding Weight.Label}"
-            ItemsSource="{Views:EnumValues {x:Type Shaders:KuwaharaWeight}}"
-            ResetCommand="{Binding Weight.ResetCommand}"
-            SelectedItem="{Binding Weight.Value}" />
+        <Views:ComboBoxEnumValue Value="{Binding Weight}" />
 
         <ui:StackPanelPositioned>
 

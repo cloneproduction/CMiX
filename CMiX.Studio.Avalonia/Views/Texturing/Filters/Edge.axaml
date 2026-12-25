@@ -6,16 +6,11 @@
     xmlns:ViewsColors="clr-namespace:CMiX.Studio.Avalonia.Views.Colors"
     xmlns:Modulation="clr-namespace:CMiX.Studio.Avalonia.Views.Modulation"
     xmlns:Views="clr-namespace:CMiX.Studio.Avalonia.Views"
-    xmlns:Shaders="clr-namespace:CMiX.Shaders;assembly=CMiX.Core"
     xmlns:ViewsTexturing="clr-namespace:CMiX.Studio.Avalonia.Views.Texturing">
 
   <ui:StackPanelSections>
 
-    <ui:ComboBoxCaptioned
-        Caption="{Binding Method.Label}"
-        ItemsSource="{Views:EnumValues {x:Type Shaders:EdgeMethod}}"
-        ResetCommand="{Binding Method.ResetCommand}"
-        SelectedItem="{Binding Method.Value}" />
+    <Views:ComboBoxEnumValue Value="{Binding Method}" />
 
     <ui:StackPanelPositioned>
 
