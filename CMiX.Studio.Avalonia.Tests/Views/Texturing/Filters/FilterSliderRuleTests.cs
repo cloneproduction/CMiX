@@ -20,12 +20,6 @@ public class FilterSliderRuleTests
     private const string StitchedGroup = "StackPanelPositioned";
     private const string Slider = "SliderModulatable";
 
-    // The group is the only content of its expander: no panel spaces the pieces of a cut.
-    private static readonly string[] Allowed =
-    {
-        "CartesianToPolar.axaml: DragValueModulatable, DragValueModulatable, SliderModulatable",
-    };
-
     private static readonly Regex Comment = new("<!--.*?-->", RegexOptions.Singleline | RegexOptions.Compiled);
     private static readonly Regex DragValue = new(@"<(?:[\w.]+:)?DragValueModulatable((?:\s+[\w:.]+\s*=\s*""[^""]*"")*)\s*/?>", RegexOptions.Compiled);
     private static readonly Regex Minimum0 = new(@"\sMinimum\s*=\s*""0(?:\.0)?""", RegexOptions.Compiled);
@@ -69,7 +63,7 @@ public class FilterSliderRuleTests
     [Fact]
     public void Scan_EveryStitchedGroupWithASliderOfAFilter_HoldsOnlySliders()
     {
-        var wrong = GroupsWithASliderAndAnotherKind().Except(Allowed).ToList();
+        var wrong = GroupsWithASliderAndAnotherKind().ToList();
 
         Assert.True(wrong.Count == 0,
             "Cut the group between a slider and another kind of control:" + Environment.NewLine + string.Join(Environment.NewLine, wrong));

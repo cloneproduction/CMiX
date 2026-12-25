@@ -32,20 +32,24 @@
         Header="Distance"
         IsExpanded="{Binding DistanceIsExpanded}">
 
-      <ui:StackPanelPositioned>
+      <ui:StackPanelSections>
 
-        <Modulation:DragValueModulatable
-            DataContext="{Binding Squeeze}"
-            Minimum="0" />
+        <ui:StackPanelPositioned>
 
-        <Modulation:DragValueModulatable
-            DataContext="{Binding Zoom}"
-            Minimum="0" />
+          <Modulation:DragValueModulatable
+              DataContext="{Binding Squeeze}"
+              Minimum="0" />
+
+          <Modulation:DragValueModulatable
+              DataContext="{Binding Zoom}"
+              Minimum="0" />
+
+        </ui:StackPanelPositioned>
 
         <Modulation:SliderModulatable
             DataContext="{Binding Lens}" />
 
-      </ui:StackPanelPositioned>
+      </ui:StackPanelSections>
 
     </ui:ExpanderIndented>
 
