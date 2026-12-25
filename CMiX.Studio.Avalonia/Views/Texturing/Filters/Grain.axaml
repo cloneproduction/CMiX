@@ -28,7 +28,7 @@
                 Minimum="0" />
 
             <Modulation:SliderModulatable
-                DataContext="{Binding Grayscale}" />
+                DataContext="{Binding GreyScale}" />
 
         </ui:StackPanelPositioned>
 

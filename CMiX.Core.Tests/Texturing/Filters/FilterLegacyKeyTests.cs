@@ -60,10 +60,4 @@ public class FilterLegacyKeyTests
 
         Assert.Equal(InvertChannel.Hue, Load<InvertModel>("InvertChannelSelector", savedChannel).Channel.Value);
     }
-
-    [Fact]
-    public void Deserialize_TheKeyGreyScaleOfGrain_LoadsGrayscale()
-    {
-        Assert.Equal(0.3f, Load<GrainModel>("GreyScale", """{ "Value": { "Value": 0.3 } }""").Grayscale.Value.Value);
-    }
 }

@@ -15,15 +15,15 @@ public class Grain : TextureFilterBase
         Size = parts.Modulatable<float>().Labeled(nameof(Size));
         Time = parts.Modulatable<float>().Labeled(nameof(Time));
         Seed = parts.Modulatable<float>().Labeled(nameof(Seed));
-        Grayscale = parts.Modulatable<float>().Labeled(nameof(Grayscale));
+        GreyScale = parts.Modulatable<float>().Labeled(nameof(GreyScale));
 
         // The order of the shader pins.
-        Bindables = [Amount, Size, Time, Seed, Grayscale];
+        Bindables = [Amount, Size, Time, Seed, GreyScale];
     }
 
     public ModulatableValue<float> Amount { get; }
     public ModulatableValue<float> Size { get; }
     public ModulatableValue<float> Time { get; }
     public ModulatableValue<float> Seed { get; }
-    public ModulatableValue<float> Grayscale { get; }
+    public ModulatableValue<float> GreyScale { get; }
 }
