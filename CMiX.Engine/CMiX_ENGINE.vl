@@ -15,7 +15,7 @@
       </p:NodeReference>
       <Patch Id="BjnNngzXQuqQR82LV9HIT9">
         <Canvas Id="JfmXxCYustaPonif9cOSKH" CanvasType="Group">
-          <Node Bounds="93,1577,587,419" Id="JKutNzeJ7m2MHlBlFzCGca">
+          <Node Bounds="93,1577,587,420" Id="JKutNzeJ7m2MHlBlFzCGca">
             <p:NodeReference LastCategoryFullName="Primitive" LastDependency="Builtin">
               <Choice Kind="StatefulRegion" Name="Region (Stateful)" Fixed="true" />
               <CategoryReference Kind="Category" Name="Primitive" />
@@ -321,6 +321,16 @@
                 <Pin Id="GgssbjFs6AUMOuD7dpvahc" Name="Node Context" Kind="InputPin" IsHidden="true" />
                 <Pin Id="UWZlpLnrqZeQYCbuUJWSdm" Name="ViewModel" Kind="InputPin" />
                 <Pin Id="FCSvCgCWf3ILG6EjLjeKsA" Name="Output" Kind="StateOutputPin" />
+              </Node>
+              <Node Bounds="304,1951,65,26" Id="FaWjlnKXGFsPCwK8ZeUStr">
+                <p:NodeReference LastCategoryFullName="CMiX.Engine.Texturing.Filters.ToneMapping" LastDependency="CMiX_ENGINE.Definitions.vl">
+                  <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
+                  <CategoryReference Kind="ClassType" Name="ToneMapping" />
+                  <Choice Kind="OperationCallFlag" Name="Create" />
+                </p:NodeReference>
+                <Pin Id="JvHkwdRdR7zMTChBbxTlAj" Name="Node Context" Kind="InputPin" IsHidden="true" />
+                <Pin Id="DEpBcy2gjMtOPeLXOj2DgG" Name="ViewModel" Kind="InputPin" />
+                <Pin Id="TL8HozHYiH2L46lmfPmHPh" Name="Output" Kind="StateOutputPin" />
               </Node>
             </Patch>
           </Node>
