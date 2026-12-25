@@ -1,8 +1,11 @@
 // SPDX-FileCopyrightText: 2017-2026 CloneProduction Shanghai Company Limited and CMiX contributors
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
+using CMiX.Core.Compositing;
 using CMiX.Core.Entities;
+using CMiX.Core.Texturing.Filters;
 using CMiX.Core.Texturing.Sources;
+using CMiX.Studio.Avalonia.Tests.Support;
 using CMiX.Studio.Avalonia.Tree.Entries;
 using CMiX.Studio.Avalonia.Tree.Nodes;
 using Xunit;
@@ -176,5 +179,74 @@ public class TreeNodeTests
         var group = Scene.LayersOf(CreateScene().NodeA);
 
         Assert.Equal(-1, group.IndexInOwner);
+    }
+
+    [Fact]
+    public void BadgesIsOpen_AFilterAddedToALiveTree_IsFalseAndTheEntryStaysExpanded()
+    {
+        var scene = CreateScene();
+
+        scene.Layer.TextureModifierManager.AddItem(typeof(Blur));
+
+        var blur = Assert.Single(scene.Group<FiltersGroup>(0).Children);
+        Assert.Empty(blur.Children);
+        Assert.True(blur.IsExpanded);
+        Assert.False(blur.Badges.IsOpen);
+    }
+
+    [Fact]
+    public void BadgesIsOpen_TheFirstChildAddedAndTheLastRemoved_FollowsTheChildren()
+    {
+        var scene = CreateScene();
+        var filters = scene.Group<FiltersGroup>(0);
+        Assert.True(filters.IsExpanded);
+        Assert.False(filters.Badges.IsOpen);
+
+        scene.Layer.TextureModifierManager.AddItem(typeof(Blur));
+        Assert.True(filters.Badges.IsOpen);
+
+        scene.Layer.TextureModifierManager.RemoveItem(scene.Layer.TextureModifierManager.ManagerData.Items[0]);
+        Assert.False(filters.Badges.IsOpen);
+        Assert.True(filters.IsExpanded);
+    }
+
+    [Fact]
+    public void BadgesIsOpen_AnEntryWithChildren_FollowsIsExpanded()
+    {
+        var node = CreateScene().NodeA;
+        Assert.True(node.Badges.IsOpen);
+
+        node.IsExpanded = false;
+        Assert.False(node.Badges.IsOpen);
+
+        node.IsExpanded = true;
+        Assert.True(node.Badges.IsOpen);
+    }
+
+    [Fact]
+    public void BadgesIsOpen_ALoadedProject_IsFalseForEveryLoadedEntry()
+    {
+        var scene = CreateScene(fill: s => AddKinds(s.Layer));
+
+        scene.Project.ApplySnapshot((ProjectModel)scene.Project.ToModel());
+
+        var loaded = TreeTestScreen.All(scene.Tree.CompositionNodes()).ToList();
+        Assert.Contains(loaded, node => node.Item is Blur);
+        Assert.All(loaded, node => Assert.False(node.IsExpanded));
+        Assert.All(loaded, node => Assert.False(node.Badges.IsOpen));
+    }
+
+    [Fact]
+    public void BadgesShowsMissingSign_AnImageWithNoFile_IsTrueWhenOpenAndWhenClosed()
+    {
+        var scene = CreateScene(fill: s => s.A.LayerManager.AddItem(typeof(Image)));
+        var node = Scene.LayersOf(scene.NodeA).Children.Single(child => child.Item is Image);
+
+        ((Image)node.Item!).AssetSelector.FilePath.Value = "missing.png";
+        Assert.True(node.Badges.IsOpen);
+        Assert.True(node.Badges.ShowsMissingSign);
+
+        node.IsExpanded = false;
+        Assert.True(node.Badges.ShowsMissingSign);
     }
 }

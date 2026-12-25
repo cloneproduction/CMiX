@@ -34,6 +34,7 @@ internal sealed class EntryCounts
 
     public void Count()
     {
+        UpdateIsOpen();
         entry.Badges.SetKindCounts(ComputeKindCounts());
         hiddenCount = ComputeHiddenCount();
         entry.Badges.HasHiddenEntries = HasHiddenEntries;
@@ -53,8 +54,12 @@ internal sealed class EntryCounts
             selector.PropertyChanged -= OnAssetSelectorChanged;
     }
 
+    // An entry with no entries below is closed for its badges.
+    public void UpdateIsOpen() => entry.Badges.IsOpen = entry.IsExpanded && entry.Children.Count > 0;
+
     public void RecountAll()
     {
+        UpdateIsOpen();
         RecountKinds();
         RecountHidden();
         RecountMissing();

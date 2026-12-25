@@ -38,7 +38,6 @@ public sealed partial class TreeNode : ObservableObject, IDisposable
 
         // An entry made while the project loads starts collapsed.
         isExpanded = !host.IsLoading;
-        Badges.IsOpen = isExpanded;
         Parent = parent;
         Owner = owner;
         Item = item;
@@ -177,7 +176,7 @@ public sealed partial class TreeNode : ObservableObject, IDisposable
 
     partial void OnIsExpandedChanged(bool value)
     {
-        Badges.IsOpen = value;
+        counts.UpdateIsOpen();
         host.EntryExpandedChanged(this);
     }
 
