@@ -221,6 +221,22 @@ public class VectorModulatableTests : IDisposable
             Rows(view).Select(row => PositionedControl.GetPosition(Inner<DragValueInteger>(row))));
     }
 
+    [AvaloniaFact]
+    public void Parts_BeforeAnyLayout_AreThePartsOfTheVectorInOrder()
+    {
+        var scale = Create<ColorMatrix>().Scale;
+        var view = new VectorModulatable { DataContext = scale };
+
+        Assert.Empty(Rows(view));
+        Assert.Equal([scale.X, scale.Y, scale.Z, scale.W], view.Parts);
+    }
+
+    [AvaloniaFact]
+    public void Parts_WithNoVector_AreEmpty()
+    {
+        Assert.Empty(new VectorModulatable().Parts);
+    }
+
     // The badges of a section count the modulated values with the logical tree.
     [AvaloniaFact]
     public void LogicalTree_OfTheEditor_HoldsEachRow()

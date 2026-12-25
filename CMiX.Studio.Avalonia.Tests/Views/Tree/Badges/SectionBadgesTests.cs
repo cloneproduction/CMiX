@@ -187,6 +187,73 @@ public class SectionBadgesTests : IDisposable
         Assert.Equal([new KindCount(TreeCategory.Modulator, 1)], CountsOf(section));
     }
 
+    private static ExpanderIndented ClosedVector(ModulatableVector4 vector)
+    {
+        var section = new ExpanderIndented { Header = "Vector", IsExpanded = false, Content = new VectorModulatable { DataContext = vector } };
+        SectionBadges.SetCountsModulated(section, true);
+        return section;
+    }
+
+    [AvaloniaFact]
+    public void Count_AVectorInASectionNeverOpened_CountsTheModulatedPart()
+    {
+        var filter = NewKaleidoscope();
+        Bind(filter, filter.MapFactors.Y);
+        var section = ClosedVector(filter.MapFactors);
+
+        Show(section);
+
+        Assert.Empty(section.GetLogicalDescendants().OfType<DragValueModulatable>());
+        Assert.Equal([new KindCount(TreeCategory.Modulator, 1)], CountsOf(section));
+    }
+
+    [AvaloniaFact]
+    public void Count_AVectorInAnOpenedSection_CountsThePartOnce()
+    {
+        var filter = NewKaleidoscope();
+        Bind(filter, filter.MapFactors.Y);
+        var section = ClosedVector(filter.MapFactors);
+        Show(section);
+
+        section.IsExpanded = true;
+        TestServiceProviderFactory.Pump();
+        Assert.Equal(4, section.GetLogicalDescendants().OfType<DragValueModulatable>().Count());
+
+        section.IsExpanded = false;
+        TestServiceProviderFactory.Pump();
+        Assert.Equal([new KindCount(TreeCategory.Modulator, 1)], CountsOf(section));
+    }
+
+    [AvaloniaFact]
+    public void Count_AModulatorAddedToAnotherPartAfterTheScan_CountsTwo()
+    {
+        var filter = NewKaleidoscope();
+        Bind(filter, filter.MapFactors.Y);
+        var section = ClosedVector(filter.MapFactors);
+        Show(section);
+
+        Bind(filter, filter.MapFactors.Z);
+
+        Assert.Equal([new KindCount(TreeCategory.Modulator, 2)], CountsOf(section));
+    }
+
+    [AvaloniaFact]
+    public void Count_TheVectorEditorShowsAnotherVector_CountsThePartsOfThatVector()
+    {
+        var filter = NewKaleidoscope();
+        Bind(filter, filter.MapFactors.Y);
+        Bind(filter, filter.CellScale.X);
+        Bind(filter, filter.CellScale.Y);
+        var section = ClosedVector(filter.MapFactors);
+        Show(section);
+        Assert.Equal([new KindCount(TreeCategory.Modulator, 1)], CountsOf(section));
+
+        ((VectorModulatable)section.Content!).DataContext = filter.CellScale;
+        TestServiceProviderFactory.Pump();
+
+        Assert.Equal([new KindCount(TreeCategory.Modulator, 2)], CountsOf(section));
+    }
+
     [AvaloniaFact]
     public void Count_OtherFilterSelected_CountsTheNewValues()
     {

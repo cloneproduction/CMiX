@@ -235,7 +235,7 @@ public static class SectionBadges
                 FollowValue(value);
         }
 
-        // The editors of a vector hold one editor per part, so each part counts once.
+        // A vector editor gives its parts, because its rows exist only after a layout. Each part counts once.
         private void SubscribeEditors()
         {
             foreach (var editor in host.GetLogicalDescendants().OfType<UserControlModulatable>())
@@ -246,7 +246,16 @@ public static class SectionBadges
 
                 if (editor.DataContext is IModulatorBindable value)
                     FollowValue(value);
+
+                if (editor is VectorModulatable vector)
+                    FollowParts(vector);
             }
+        }
+
+        private void FollowParts(VectorModulatable vector)
+        {
+            foreach (var part in vector.Parts)
+                FollowValue(part);
         }
 
         private void FollowValue(IModulatorBindable value)
