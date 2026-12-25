@@ -10,11 +10,13 @@ using CMiX.Shaders;
 
 namespace CMiX.Core.Texturing.Filters;
 
-public record ToneMappingFilmicU2Model : TextureFilterModel
+public record ToneMappingFilmicU2Model : ToneMappingBaseModel
 {
-    public ModulatableValueModel<float> Exposure { get; set; } = ModulatableValueModel<float>.Of(1.0f);
-    public ModulatableValueModel<float> KeyValue { get; set; } = ModulatableValueModel<float>.Of(1.0f);
-    public ModulatableValueModel<float> AverageLuminance { get; set; } = ModulatableValueModel<float>.Of(1.0f);
+    public ToneMappingFilmicU2Model()
+    {
+        Exposure = ModulatableValueModel<float>.Of(1.0f);
+    }
+
     public ModulatableValueModel<float> ShoulderStrength { get; set; } = ModulatableValueModel<float>.Of(0.15f);
     public ModulatableValueModel<float> LinearStrength { get; set; } = ModulatableValueModel<float>.Of(0.5f);
     public ModulatableValueModel<float> LinearAngle { get; set; } = ModulatableValueModel<float>.Of(0.1f);
@@ -22,6 +24,4 @@ public record ToneMappingFilmicU2Model : TextureFilterModel
     public ModulatableValueModel<float> ToeNumerator { get; set; } = ModulatableValueModel<float>.Of(0.02f);
     public ModulatableValueModel<float> ToeDenominator { get; set; } = ModulatableValueModel<float>.Of(0.3f);
     public ModulatableValueModel<float> LinearWhite { get; set; } = ModulatableValueModel<float>.Of(11.2f);
-    public ModulatableValueModel<float> MaxValue { get; set; } = ModulatableValueModel<float>.Of(1.25f);
-    public ModulatableValueModel<float> Amount { get; set; } = ModulatableValueModel<float>.Of(1.0f);
 }

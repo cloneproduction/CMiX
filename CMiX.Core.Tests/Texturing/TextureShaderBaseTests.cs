@@ -120,8 +120,13 @@ public class TextureShaderBaseTests
         }
     }
 
+    // The properties of a shader and of its family, as ToneMappingBase. The two bases of every shader do not count.
+    private static IEnumerable<PropertyInfo> DeclaredProperties(Type type) =>
+        type.GetProperties(BindingFlags.Public | BindingFlags.Instance)
+            .Where(p => p.DeclaringType.IsSubclassOf(typeof(TextureShaderBase)) && p.DeclaringType != typeof(TextureFilterBase));
+
     private static List<PropertyInfo> DeclaredValues(Type type, Func<Type, bool> valueType) =>
-        type.GetProperties(BindingFlags.Public | BindingFlags.Instance | BindingFlags.DeclaredOnly)
+        DeclaredProperties(type)
             .Where(p => p.PropertyType.IsGenericType
                 && p.PropertyType.GetGenericTypeDefinition() == typeof(GenericValue<>)
                 && valueType(p.PropertyType.GetGenericArguments()[0]))
@@ -153,7 +158,7 @@ public class TextureShaderBaseTests
     public void BindableIntegers_OfEveryShader_HoldEveryIntMember(Type type)
     {
         var shader = Create(type);
-        var properties = type.GetProperties(BindingFlags.Public | BindingFlags.Instance | BindingFlags.DeclaredOnly)
+        var properties = DeclaredProperties(type)
             .Where(p => p.PropertyType == typeof(ModulatableValue<int>))
             .ToList();
 
@@ -175,7 +180,7 @@ public class TextureShaderBaseTests
     private static List<KeyValuePair<object, string>> ExpectedLabels(TextureShaderBase shader)
     {
         var expected = new List<KeyValuePair<object, string>>();
-        foreach (var property in shader.GetType().GetProperties(BindingFlags.Public | BindingFlags.Instance | BindingFlags.DeclaredOnly))
+        foreach (var property in DeclaredProperties(shader.GetType()))
         {
             if (IsPart(property))
                 expected.Add(new(property.GetValue(shader), LabelOf(property.Name)));
