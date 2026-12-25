@@ -26,7 +26,7 @@
                 <!-- Every part except the modulators reaches the modulators of the shader, and its rows keep the cell of the dot. -->
                 <ui:StackPanelSections.Styles>
                     <Style Selector="ui|StackPanelSections.shader > :is(Control):not(Modulation|ListModulators)">
-                        <Setter Property="ui:ContentControlSlots.ReservesTrailing" Value="True" />
+                        <Setter Property="ui:ContentControlSlots.KeepsEmptyTrailing" Value="True" />
                         <Setter Property="Modulation:UserControlModulatable.ModulatorManager" Value="{Binding ModulatorManager}" />
                     </Style>
                 </ui:StackPanelSections.Styles>

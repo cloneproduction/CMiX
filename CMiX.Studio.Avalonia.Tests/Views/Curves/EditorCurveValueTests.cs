@@ -72,7 +72,7 @@ public class EditorCurveValueTests : IDisposable
     {
         var view = new EditorCurveValue { Value = value, Width = EditorWidth };
         var card = new StackPanel();
-        ContentControlSlots.SetReservesTrailing(card, true);
+        ContentControlSlots.SetKeepsEmptyTrailing(card, true);
         card.Children.Add(view);
         var window = windows.Add(new Window { Content = new Border { Padding = new Thickness(20), Child = card }, Width = 340, Height = 500, DataContext = windowContext });
         window.Show();

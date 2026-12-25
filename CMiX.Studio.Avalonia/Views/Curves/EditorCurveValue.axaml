@@ -47,7 +47,7 @@
         <DockPanel
             x:Name="panelPoint"
             HorizontalSpacing="{DynamicResource SpacingSM}"
-            ui:ContentControlSlots.ReservesTrailing="False">
+            ui:ContentControlSlots.KeepsEmptyTrailing="False">
 
             <!-- The code selects the shape of the selected points and gives a picked shape to them. -->
             <ListBox

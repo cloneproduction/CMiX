@@ -4,7 +4,7 @@
     xmlns:ui="https://github.com/cloneproduction/CMiX.UI">
 
     <!-- A slot is a square cell of ControlHeightMD with its content centered, and touches the field. An empty slot hides,
-         but an empty trailing cell stays when ReservesTrailing is true. -->
+         but an empty trailing cell stays when KeepsEmptyTrailing is true. -->
     <ControlTheme x:Key="{x:Type ui:ContentControlSlots}" TargetType="ui:ContentControlSlots">
         <Setter Property="Template">
             <ControlTemplate>
@@ -31,7 +31,7 @@
                                     Path="TrailingContent"
                                     RelativeSource="{RelativeSource TemplatedParent}" />
                                 <Binding
-                                    Path="(ui:ContentControlSlots.ReservesTrailing)"
+                                    Path="(ui:ContentControlSlots.KeepsEmptyTrailing)"
                                     RelativeSource="{RelativeSource TemplatedParent}" />
                             </MultiBinding>
                         </Panel.IsVisible>

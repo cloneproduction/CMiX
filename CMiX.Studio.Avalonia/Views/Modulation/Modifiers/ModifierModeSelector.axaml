@@ -10,7 +10,7 @@
     d:DesignWidth="400">
 
     <ui:ListBoxCaptioned
-        ui:ContentControlSlots.ReservesTrailing="True"
+        ui:ContentControlSlots.KeepsEmptyTrailing="True"
         Caption="Type"
         ItemsSource="{Views:EnumValues {x:Type Modifiers:ModifierMode}}"
         ResetCommand="{Binding Mode.ResetCommand}"

@@ -21,7 +21,7 @@
         <DockPanel
             x:Name="panelStep"
             HorizontalSpacing="{DynamicResource SpacingSM}"
-            ui:ContentControlSlots.ReservesTrailing="False">
+            ui:ContentControlSlots.KeepsEmptyTrailing="False">
 
             <ListBox
                 x:Name="listBoxDirection"

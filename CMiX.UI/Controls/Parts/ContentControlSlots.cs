@@ -28,13 +28,13 @@ public class ContentControlSlots : ContentControl
         set => SetValue(TrailingContentProperty, value);
     }
 
-    // Set on a panel: each ContentControlSlots below it keeps its trailing cell, also when the cell is empty.
-    public static readonly AttachedProperty<bool> ReservesTrailingProperty =
-        AvaloniaProperty.RegisterAttached<ContentControlSlots, Control, bool>("ReservesTrailing", inherits: true);
+    // Set on a panel or a row: each ContentControlSlots below it keeps its trailing cell, also when the cell is empty.
+    public static readonly AttachedProperty<bool> KeepsEmptyTrailingProperty =
+        AvaloniaProperty.RegisterAttached<ContentControlSlots, Control, bool>("KeepsEmptyTrailing", inherits: true);
 
-    public static bool GetReservesTrailing(Control control) => control.GetValue(ReservesTrailingProperty);
+    public static bool GetKeepsEmptyTrailing(Control control) => control.GetValue(KeepsEmptyTrailingProperty);
 
-    public static void SetReservesTrailing(Control control, bool value) => control.SetValue(ReservesTrailingProperty, value);
+    public static void SetKeepsEmptyTrailing(Control control, bool value) => control.SetValue(KeepsEmptyTrailingProperty, value);
 
     // A slot control is a logical child, so the presenter that shows it leaves its template parent alone.
     static ContentControlSlots()

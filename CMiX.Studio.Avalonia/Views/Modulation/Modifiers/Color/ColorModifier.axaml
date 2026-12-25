@@ -14,7 +14,7 @@
     <ui:StackPanelSections>
 
         <ui:ListBoxCaptioned
-            ui:ContentControlSlots.ReservesTrailing="True"
+            ui:ContentControlSlots.KeepsEmptyTrailing="True"
             Caption="Color Mode"
             ItemsSource="{Views:EnumValues {x:Type Colors:ColorMode}}"
             ResetCommand="{Binding ColorMode.ResetCommand}"

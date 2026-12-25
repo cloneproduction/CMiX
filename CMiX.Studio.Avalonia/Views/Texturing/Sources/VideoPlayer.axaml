@@ -10,7 +10,7 @@
     xmlns:Views="clr-namespace:CMiX.Studio.Avalonia.Views"
     Modulation:UserControlModulatable.ModulatorManager="{Binding ModulatorManager}">
 
-    <ui:StackPanelSections ui:ContentControlSlots.ReservesTrailing="True">
+    <ui:StackPanelSections ui:ContentControlSlots.KeepsEmptyTrailing="True">
 
         <ViewsTexturing:PlayerTransport />
 

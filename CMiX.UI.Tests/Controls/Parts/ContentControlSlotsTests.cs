@@ -61,11 +61,11 @@ public class ContentControlSlotsTests
     }
 
     [AvaloniaFact]
-    public void Show_NoTrailingContentUnderAPanelThatReservesTrailing_EndsTheContentAtTheCell()
+    public void Show_NoTrailingContentUnderAPanelThatKeepsEmptyTrailing_EndsTheContentAtTheCell()
     {
         var slots = new ContentControlSlots { Content = new Border() };
         var panel = new StackPanel { Children = { slots } };
-        ContentControlSlots.SetReservesTrailing(panel, true);
+        ContentControlSlots.SetKeepsEmptyTrailing(panel, true);
         TestWindow.Show(panel, 400, 100);
 
         Assert.Equal(slots.Bounds.Width - CellWidth, RightOf(slots), 3);
