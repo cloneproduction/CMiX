@@ -9,6 +9,7 @@
     <ui:SliderCMiX
         ui:PositionedControl.Position="{Binding (ui:PositionedControl.Position), ElementName=sliderModulatable}"
         Caption="{Binding Caption, ElementName=sliderModulatable, Mode=OneWay}"
+        ui:ControlTitle.Text="{Binding (ui:ControlTitle.Text), ElementName=sliderModulatable}"
         IsReadOnly="{Binding IsModulated}"
         Minimum="{Binding Minimum, ElementName=sliderModulatable}"
         Maximum="{Binding Maximum, ElementName=sliderModulatable}"
