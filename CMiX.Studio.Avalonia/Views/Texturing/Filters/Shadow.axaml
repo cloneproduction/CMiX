@@ -55,7 +55,6 @@
                 <Modulation:DragValueIntegerModulatable
                     Caption="{Binding Label}"
                     Maximum="64"
-                    Minimum="1"
                     DataContext="{Binding Samples}" />
 
                 <Modulation:DragValueModulatable

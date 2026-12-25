@@ -42,7 +42,6 @@
             <Modulation:DragValueIntegerModulatable
                 Caption="{Binding Label}"
                 Maximum="32"
-                Minimum="1"
                 DataContext="{Binding Samples}" />
 
         </ui:StackPanelPositioned>

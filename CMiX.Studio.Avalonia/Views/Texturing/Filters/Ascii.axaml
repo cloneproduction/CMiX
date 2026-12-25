@@ -60,7 +60,6 @@
           <Modulation:DragValueIntegerModulatable
             Caption="{Binding Label}"
             Maximum="256"
-            Minimum="1"
             DataContext="{Binding GlyphCount}" />
 
         </ui:StackPanelSections>

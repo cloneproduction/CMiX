@@ -16,8 +16,7 @@
             <Modulation:DragValueIntegerModulatable
                 Caption="{Binding Label}"
                 DataContext="{Binding Octaves}"
-                Maximum="8"
-                Minimum="1" />
+                Maximum="8" />
 
             <Modulation:DragValueModulatable
                 Caption="{Binding Label}"

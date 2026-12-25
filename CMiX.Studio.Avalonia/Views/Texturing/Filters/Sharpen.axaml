@@ -29,7 +29,6 @@
         <Modulation:DragValueIntegerModulatable
             Caption="{Binding Label}"
             Maximum="7"
-            Minimum="1"
             DataContext="{Binding Levels}" />
 
         <ui:StackPanelPositioned>
