@@ -22,10 +22,10 @@ public class UndistortOpenCV : TextureFilterBase
         // The order of the shader pins.
         Bindables =
         [
-            FocalLength.X, FocalLength.Y,
-            OpticalCenter.X, OpticalCenter.Y,
-            RadialCoefficients.X, RadialCoefficients.Y, RadialCoefficients.Z,
-            TangentialCoefficients.X, TangentialCoefficients.Y
+            .. FocalLength.Bindables,
+            .. OpticalCenter.Bindables,
+            .. RadialCoefficients.Bindables,
+            .. TangentialCoefficients.Bindables
         ];
     }
 

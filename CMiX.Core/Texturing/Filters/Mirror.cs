@@ -16,7 +16,7 @@ public class Mirror : TextureFilterBase
         Amount = parts.Modulatable<float>().Labeled(nameof(Amount));
 
         // The order of the shader pins.
-        Bindables = [Angle, Amount, Center.X, Center.Y];
+        Bindables = [Angle, Amount, .. Center.Bindables];
     }
 
     public ModulatableVector2 Center { get; }

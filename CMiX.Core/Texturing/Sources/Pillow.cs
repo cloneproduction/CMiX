@@ -18,7 +18,7 @@ public class Pillow : TextureSourceShaderBase
         ColorB = parts.Value<string>().Labeled(nameof(ColorB));
 
         // The order of the shader pins.
-        Bindables = [Size.X, Size.Y, Falloff.X, Falloff.Y];
+        Bindables = [.. Size.Bindables, .. Falloff.Bindables];
         Colors = [ColorA, ColorB];
     }
 

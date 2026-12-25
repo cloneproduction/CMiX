@@ -25,7 +25,7 @@ public partial class Emboss : TextureFilterBase
         Sharpness = parts.Modulatable<float>().Labeled(nameof(Sharpness));
 
         // The order of the shader pins.
-        Bindables = [Amount, Colored, Radius, Mip, Sharpness, Direction.X, Direction.Y, Direction.Z];
+        Bindables = [Amount, Colored, Radius, Mip, Sharpness, .. Direction.Bindables];
 
         RefuseLoops();
     }

@@ -22,5 +22,5 @@ public class TexCoordTransform
     public ModulatableValue<float> Uniform { get; }
 
     public List<ModulatableValue<float>> Bindables =>
-        [Translate.X, Translate.Y, Scale.X, Scale.Y, Rotation, Uniform];
+        [.. Translate.Bindables, .. Scale.Bindables, Rotation, Uniform];
 }

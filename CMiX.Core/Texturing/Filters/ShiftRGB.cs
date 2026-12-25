@@ -21,7 +21,7 @@ public partial class ShiftRGB : TextureFilterBase
         Bindables =
         [
             Shift, Angle, Hue,
-            ChannelFactors.X, ChannelFactors.Y, ChannelFactors.Z
+            .. ChannelFactors.Bindables
         ];
     }
 

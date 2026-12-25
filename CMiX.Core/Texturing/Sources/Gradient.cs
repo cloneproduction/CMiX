@@ -26,7 +26,7 @@ public class Gradient : TextureSourceShaderBase
         Ramp = parts.Value<Ramp>().Labeled(nameof(Ramp));
 
         // The order of the shader pins.
-        Bindables = [Flip, Center.X, Center.Y, Radius, Angle, Gamma, Cycles, Phase];
+        Bindables = [Flip, .. Center.Bindables, Radius, Angle, Gamma, Cycles, Phase];
     }
 
     public GenericValue<GradientKind> Kind { get; set; }

@@ -26,7 +26,7 @@ public partial class CartesianToPolar : TextureFilterBase
         Bindables =
         [
             Amount, Radius, Repeats, Squeeze, Zoom, Lens, Twirl,
-            Center.X, Center.Y, Phase.X, Phase.Y
+            .. Center.Bindables, .. Phase.Bindables
         ];
     }
 

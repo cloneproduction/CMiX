@@ -21,9 +21,9 @@ public class TransformSRTModifier : ModulatableModifier
         Rotation = parts.Make<ModulatableVector3>().Labeled(nameof(Rotation));
         Bindables =
         [
-            Translate.X, Translate.Y, Translate.Z,
-            Scale.X, Scale.Y, Scale.Z, ScaleUniform,
-            Rotation.X, Rotation.Y, Rotation.Z
+            .. Translate.Bindables,
+            .. Scale.Bindables, ScaleUniform,
+            .. Rotation.Bindables
         ];
     }
 

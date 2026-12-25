@@ -23,10 +23,10 @@ public partial class Scanline : TextureFilterBase
         Bindables =
         [
             Amount, Brightness,
-            Frequency.X, Frequency.Y,
-            RedShift.X, RedShift.Y,
-            GreenShift.X, GreenShift.Y,
-            BlueShift.X, BlueShift.Y
+            .. Frequency.Bindables,
+            .. RedShift.Bindables,
+            .. GreenShift.Bindables,
+            .. BlueShift.Bindables
         ];
     }
 

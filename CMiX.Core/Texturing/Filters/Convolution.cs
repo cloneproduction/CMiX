@@ -29,9 +29,9 @@ public partial class Convolution : TextureFilterBase
         Bindables =
         [
             Amount, Angle, Radius, Bias, Mip, Normalize,
-            Row0.X, Row0.Y, Row0.Z,
-            Row1.X, Row1.Y, Row1.Z,
-            Row2.X, Row2.Y, Row2.Z
+            .. Row0.Bindables,
+            .. Row1.Bindables,
+            .. Row2.Bindables
         ];
     }
 

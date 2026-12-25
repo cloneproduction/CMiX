@@ -21,9 +21,9 @@ public partial class ColorMatrix : TextureFilterBase
         // The order of the shader pins.
         Bindables =
         [
-            Translate.X, Translate.Y, Translate.Z, Translate.W,
-            Rotation.X, Rotation.Y, Rotation.Z,
-            Scale.X, Scale.Y, Scale.Z, Scale.W
+            .. Translate.Bindables,
+            .. Rotation.Bindables,
+            .. Scale.Bindables
         ];
     }
 

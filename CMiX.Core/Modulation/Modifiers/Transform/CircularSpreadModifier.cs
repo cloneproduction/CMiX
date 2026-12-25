@@ -16,7 +16,7 @@ public class CircularSpreadModifier : SpreadModifier
         Width = parts.Make<ModulatableVector2>().Labeled(nameof(Width));
         Phase = parts.Modulatable<float>().Labeled(nameof(Phase));
         Factor = parts.Modulatable<float>().Labeled(nameof(Factor));
-        Bindables = [Width.X, Width.Y, Phase, Factor];
+        Bindables = [.. Width.Bindables, Phase, Factor];
     }
 
     public ModulatableVector2 Width { get; }

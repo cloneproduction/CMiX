@@ -24,7 +24,7 @@ public class Lens : TextureFilterBase
         Bindables =
         [
             Radius, Softness, Twirl, Rings, RingCount, RingPhase,
-            Center.X, Center.Y, Magnify.X, Magnify.Y
+            .. Center.Bindables, .. Magnify.Bindables
         ];
     }
 

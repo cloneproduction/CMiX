@@ -14,7 +14,7 @@ public class RotationModifier : ModulatableModifier
     public RotationModifier(PartFactory parts) : base(parts)
     {
         Rotation = parts.Make<ModulatableVector3>().Labeled(nameof(Rotation));
-        Bindables = [Rotation.X, Rotation.Y, Rotation.Z];
+        Bindables = [.. Rotation.Bindables];
     }
 
     public ModulatableVector3 Rotation { get; }

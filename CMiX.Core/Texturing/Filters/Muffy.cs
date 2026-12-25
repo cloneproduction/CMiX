@@ -16,7 +16,7 @@ public class Muffy : TextureFilterBase
         Phase = parts.Make<ModulatableVector2>().Labeled(nameof(Phase));
 
         // The order of the shader pins.
-        Bindables = [Amount, Frequency.X, Frequency.Y, Phase.X, Phase.Y];
+        Bindables = [Amount, .. Frequency.Bindables, .. Phase.Bindables];
     }
 
     public ModulatableValue<float> Amount { get; }

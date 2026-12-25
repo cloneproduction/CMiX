@@ -20,7 +20,7 @@ public class Plasma : TextureSourceShaderBase
         ColorB = parts.Value<string>().Labeled(nameof(ColorB));
 
         // The order of the shader pins.
-        Bindables = [Time, Frequency.X, Frequency.Y, Contrast, Bias];
+        Bindables = [Time, .. Frequency.Bindables, Contrast, Bias];
         Colors = [ColorA, ColorB];
     }
 

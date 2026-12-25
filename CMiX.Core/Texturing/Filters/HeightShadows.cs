@@ -31,7 +31,7 @@ public partial class HeightShadows : TextureFilterBase
         Bindables =
         [
             Height, DotTolerance, RayJitter, RayLength, Fade, Falloff, Blur, BlurPower, Sharpness,
-            Direction.X, Direction.Y, Direction.Z,
+            .. Direction.Bindables,
         ];
         Colors = [Color];
     }

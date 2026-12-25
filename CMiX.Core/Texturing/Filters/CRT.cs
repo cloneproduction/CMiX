@@ -19,7 +19,7 @@ public class CRT : TextureFilterBase
         Warp = parts.Make<ModulatableVector2>().Labeled(nameof(Warp));
 
         // The order of the shader pins.
-        Bindables = [Size, PixelSharpness, LineSharpness, MaskDark, MaskLight, Warp.X, Warp.Y];
+        Bindables = [Size, PixelSharpness, LineSharpness, MaskDark, MaskLight, .. Warp.Bindables];
     }
 
     public ModulatableValue<float> Size { get; }

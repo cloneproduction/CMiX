@@ -27,7 +27,7 @@ public partial class Motion : TextureFilterBase
         Softness = parts.Modulatable<float>().Labeled(nameof(Softness));
 
         // The order of the shader pins.
-        Bindables = [Length, Angle, Zoom, Spin, Flow, FlowNeutral, Mip, Softness, Center.X, Center.Y];
+        Bindables = [Length, Angle, Zoom, Spin, Flow, FlowNeutral, Mip, Softness, .. Center.Bindables];
         BindableIntegers = [Samples];
 
         RefuseLoops();

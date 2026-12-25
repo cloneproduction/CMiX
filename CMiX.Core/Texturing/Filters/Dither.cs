@@ -20,7 +20,7 @@ public class Dither : TextureFilterBase
         Softness = parts.Modulatable<float>().Labeled(nameof(Softness));
 
         // The order of the shader pins.
-        Bindables = [Levels, Bias, Amount, Noise, Size, Softness, Offset.X, Offset.Y];
+        Bindables = [Levels, Bias, Amount, Noise, Size, Softness, .. Offset.Bindables];
     }
 
     public ModulatableValue<float> Levels { get; }

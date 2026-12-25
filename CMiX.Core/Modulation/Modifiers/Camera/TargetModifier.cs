@@ -12,7 +12,7 @@ public class TargetModifier : ModulatableModifier
     public TargetModifier(PartFactory parts) : base(parts)
     {
         Target = parts.Make<ModulatableVector3>().Labeled(nameof(Target));
-        Bindables = [Target.X, Target.Y, Target.Z];
+        Bindables = [.. Target.Bindables];
     }
 
     public ModulatableVector3 Target { get; }

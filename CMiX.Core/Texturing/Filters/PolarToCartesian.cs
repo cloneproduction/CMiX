@@ -19,7 +19,7 @@ public class PolarToCartesian : TextureFilterBase
         // The order of the shader pins.
         Bindables =
         [
-            Amount, Radius, Angle, Center.X, Center.Y
+            Amount, Radius, Angle, .. Center.Bindables
         ];
     }
 

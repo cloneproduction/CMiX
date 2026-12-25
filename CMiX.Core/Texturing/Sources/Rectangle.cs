@@ -21,7 +21,7 @@ public class Rectangle : TextureSourceShaderBase
         ColorB = parts.Value<string>().Labeled(nameof(ColorB));
 
         // The order of the shader pins.
-        Bindables = [Size.X, Size.Y, Roundness, Softness, Falloff];
+        Bindables = [.. Size.Bindables, Roundness, Softness, Falloff];
         BindableIntegers = [Sides];
         Colors = [ColorA, ColorB];
     }

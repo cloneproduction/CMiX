@@ -28,7 +28,7 @@ public partial class Metallica : TextureFilterBase
         Bindables =
         [
             Amount, Emboss, Shape, Mip,
-            Angle.X, Angle.Y, BumpAmount.X, BumpAmount.Y, BumpGamma.X, BumpGamma.Y, Brightness.X, Brightness.Y
+            .. Angle.Bindables, .. BumpAmount.Bindables, .. BumpGamma.Bindables, .. Brightness.Bindables
         ];
         Colors = [ColorA, ColorB];
     }

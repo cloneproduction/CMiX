@@ -21,7 +21,7 @@ public class MapColor2D : TextureFilterBase
         Soften = parts.Modulatable<float>().Labeled(nameof(Soften));
 
         // The order of the shader pins.
-        Bindables = [Soften, Start.X, Start.Y, End.X, End.Y];
+        Bindables = [Soften, .. Start.Bindables, .. End.Bindables];
 
         RefuseLoops();
     }

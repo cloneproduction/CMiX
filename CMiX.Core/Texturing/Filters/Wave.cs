@@ -27,7 +27,7 @@ public class Wave : TextureFilterBase
         Bindables =
         [
             Angle, Direction, Sharpness, Skew, OctaveScale, Noise, NoiseScale,
-            Amplitude.X, Amplitude.Y, Frequency.X, Frequency.Y, Phase.X, Phase.Y
+            .. Amplitude.Bindables, .. Frequency.Bindables, .. Phase.Bindables
         ];
         BindableIntegers = [Octaves];
     }

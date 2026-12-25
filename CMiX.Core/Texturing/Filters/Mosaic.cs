@@ -35,7 +35,7 @@ public class Mosaic : TextureFilterBase
         // The order of the shader pins.
         Bindables =
         [
-            CellSize.X, CellSize.Y, Stagger, GridAngle, Sides, Roundness, Star, ShapeStretch, ShapeAngle,
+            .. CellSize.Bindables, Stagger, GridAngle, Sides, Roundness, Star, ShapeStretch, ShapeAngle,
             ShapeSize, Edge, EdgeGlow, SizeResponse, Flatten, Jitter, Repeat, Mirror
         ];
         Colors = [Background];

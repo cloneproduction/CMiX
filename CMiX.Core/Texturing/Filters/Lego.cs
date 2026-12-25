@@ -18,7 +18,7 @@ public class Lego : TextureFilterBase
         HueJitter = parts.Modulatable<float>().Labeled(nameof(HueJitter));
 
         // The order of the shader pins.
-        Bindables = [Size, Levels, MaskBorder, HueJitter, Light.X, Light.Y];
+        Bindables = [Size, Levels, MaskBorder, HueJitter, .. Light.Bindables];
     }
 
     public ModulatableValue<float> Size { get; }

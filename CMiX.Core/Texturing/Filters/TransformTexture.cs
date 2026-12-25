@@ -20,8 +20,8 @@ public class TransformTexture : TextureFilterBase
         Bindables =
         [
             Rotation, Uniform,
-            Translate.X, Translate.Y,
-            Scale.X, Scale.Y
+            .. Translate.Bindables,
+            .. Scale.Bindables
         ];
     }
 

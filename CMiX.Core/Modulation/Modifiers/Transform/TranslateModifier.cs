@@ -14,7 +14,7 @@ public class TranslateModifier : ModulatableModifier
     public TranslateModifier(PartFactory parts) : base(parts)
     {
         Position = parts.Make<ModulatableVector3>().Labeled(nameof(Position));
-        Bindables = [Position.X, Position.Y, Position.Z];
+        Bindables = [.. Position.Bindables];
     }
 
     public ModulatableVector3 Position { get; }

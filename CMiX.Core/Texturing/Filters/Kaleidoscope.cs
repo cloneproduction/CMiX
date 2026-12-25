@@ -31,11 +31,11 @@ public partial class Kaleidoscope : TextureFilterBase
         // The order of the shader pins.
         Bindables =
         [
-            Center.X, Center.Y,
+            .. Center.Bindables,
             Amount, Count, Rotation, Zoom, Iterations, IterationZoom, FoldRadius, CellRotation,
-            CellOffset.X, CellOffset.Y,
-            CellScale.X, CellScale.Y,
-            MapFactors.X, MapFactors.Y, MapFactors.Z, MapFactors.W
+            .. CellOffset.Bindables,
+            .. CellScale.Bindables,
+            .. MapFactors.Bindables
         ];
 
         RefuseLoops();

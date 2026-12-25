@@ -17,7 +17,7 @@ public class GridModifier : ModulatableModifier
         Width = parts.Make<ModulatableVector3>().Labeled(nameof(Width));
         Phase = parts.Make<ModulatableVector3>().Labeled(nameof(Phase));
         Modulators.Add(Count.Bindables);
-        Bindables = [Width.X, Width.Y, Width.Z, Phase.X, Phase.Y, Phase.Z];
+        Bindables = [.. Width.Bindables, .. Phase.Bindables];
     }
 
     public ModulatableVector3 Width { get; }

@@ -19,7 +19,7 @@ public class Droste : TextureFilterBase
         Phase = parts.Make<ModulatableVector2>().Labeled(nameof(Phase));
 
         // The order of the shader pins.
-        Bindables = [Amount, Scale, Strands, Periodicity, Center.X, Center.Y, Phase.X, Phase.Y];
+        Bindables = [Amount, Scale, Strands, Periodicity, .. Center.Bindables, .. Phase.Bindables];
     }
 
     public ModulatableVector2 Center { get; }

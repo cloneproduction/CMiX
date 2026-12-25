@@ -18,7 +18,7 @@ public class Frost : TextureFilterBase
         Frequency = parts.Modulatable<float>().Labeled(nameof(Frequency));
 
         // The order of the shader pins.
-        Bindables = [Frequency, Radius.X, Radius.Y];
+        Bindables = [Frequency, .. Radius.Bindables];
         BindableIntegers = [Seed];
 
         RefuseLoops();

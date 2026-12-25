@@ -23,8 +23,8 @@ public class ColorWaveShaper : TextureFilterBase
         Bindables =
         [
             Grayscale, ShapeAlpha,
-            Frequency.X, Frequency.Y, Frequency.Z, Frequency.W,
-            Phase.X, Phase.Y, Phase.Z, Phase.W
+            .. Frequency.Bindables,
+            .. Phase.Bindables
         ];
     }
 
