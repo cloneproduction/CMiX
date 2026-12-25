@@ -33,7 +33,7 @@
 
         </ui:StackPanelPositioned>
 
-        <Modulation:Vector2Modulatable
+        <Modulation:VectorModulatable
             Caption="{Binding Label}"
             DataContext="{Binding Center}" />
 
@@ -72,11 +72,11 @@
                     Caption="{Binding Label}"
                     DataContext="{Binding CellRotation}" />
 
-                <Modulation:Vector2Modulatable
+                <Modulation:VectorModulatable
                     Caption="{Binding Label}"
                     DataContext="{Binding CellOffset}" />
 
-                <Modulation:Vector2Modulatable
+                <Modulation:VectorModulatable
                     Caption="{Binding Label}"
                     DataContext="{Binding CellScale}" />
 
@@ -94,7 +94,7 @@
                     <ViewsTexturing:SelectorTexture DataContext="{Binding MapSelector}" />
                 </ui:ContentCaptioned>
 
-                <Modulation:Vector4Modulatable
+                <Modulation:VectorModulatable
                     Caption="{Binding Label}"
                     DataContext="{Binding MapFactors}" />
 

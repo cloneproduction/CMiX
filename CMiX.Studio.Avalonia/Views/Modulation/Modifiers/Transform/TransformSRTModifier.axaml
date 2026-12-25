@@ -14,15 +14,15 @@
             Caption="Uniform"
             DataContext="{Binding ScaleUniform}" />
 
-        <Modulation:Vector3Modulatable
+        <Modulation:VectorModulatable
             Caption="{Binding Label}"
             DataContext="{Binding Scale}" />
 
-        <Modulation:Vector3Modulatable
+        <Modulation:VectorModulatable
             Caption="{Binding Label}"
             DataContext="{Binding Translate}" />
 
-        <Modulation:Vector3Modulatable
+        <Modulation:VectorModulatable
             Caption="{Binding Label}"
             DataContext="{Binding Rotation}" />
 

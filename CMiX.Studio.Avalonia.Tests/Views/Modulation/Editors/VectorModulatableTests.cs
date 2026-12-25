@@ -18,7 +18,6 @@ using CMiX.UI.Positioning;
 using CMiX.UI.Values;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
-using ViewGridModifier = CMiX.Studio.Avalonia.Views.GridModifier;
 
 namespace CMiX.Studio.Avalonia.Tests.Views.Modulation.Editors;
 
@@ -45,95 +44,102 @@ public class VectorModulatableTests : IDisposable
     private static Window WindowOf(Control view) => (Window)TopLevel.GetTopLevel(view)!;
 
     private static List<UserControlLimitedModulatable> Rows(Control view) =>
-        view.GetVisualDescendants().OfType<UserControlLimitedModulatable>().Where(row => row is not Vector2Modulatable and not VectorModulatable).ToList();
-
-    private static List<UserControlLimitedModulatable> CountRows(ViewGridModifier view) =>
-        Rows(view).Where(row => row is DragValueIntegerModulatable).ToList();
+        view.GetVisualDescendants().OfType<UserControlLimitedModulatable>().Where(row => row is not VectorModulatable).ToList();
 
     private static T Inner<T>(Control row) where T : Control => row.GetVisualDescendants().OfType<T>().Single();
 
     private static Rect Box(Control part, Control root) => new(part.TranslatePoint(default, root)!.Value, part.Bounds.Size);
 
-    // What the user sees of a row, with its boxes from the top left of the first row.
-    private static string Look(UserControlLimitedModulatable row, Control first)
+    private static void AssertCaptions(VectorModulatable view, string[] captions, string?[] titles)
     {
-        var dragValue = Inner<DragValue>(row);
-        var assign = Inner<ButtonModulatorAssign>(row);
-        return string.Join(" | ",
-            row.GetType().Name, dragValue.GetType().Name,
-            row.Caption, dragValue.Caption, ControlTitle.GetText(row) ?? "no title", ControlTitle.GetText(dragValue) ?? "no title",
-            PositionedControl.GetPosition(row), PositionedControl.GetPosition(dragValue),
-            PositionedControl.GetColumnPosition(row), PositionedControl.GetColumnPosition(dragValue),
-            PositionedControl.GetStitched(row), PositionedControl.GetStitched(dragValue),
-            row.Minimum, row.Maximum, dragValue.Minimum, dragValue.Maximum,
-            Box(row, first), Box(dragValue, first), Box(assign, first));
+        Assert.Equal(captions, Rows(view).Select(row => row.Caption));
+        Assert.Equal(captions, Rows(view).Select(row => Inner<DragValue>(row).Caption));
+        Assert.Equal(titles, Rows(view).Select(ControlTitle.GetText));
+        Assert.Equal(titles, Rows(view).Select(row => ControlTitle.GetText(Inner<DragValue>(row))));
     }
 
-    private static List<string> Looks(List<UserControlLimitedModulatable> rows) =>
-        rows.Select(row => Look(row, rows[0])).ToList();
-
-    private static void AssertSameRows(List<UserControlLimitedModulatable> expected, List<UserControlLimitedModulatable> actual)
+    private static void AssertLimits(VectorModulatable view, double minimum, double maximum)
     {
-        Assert.Equal(Looks(expected), Looks(actual));
-        Assert.Equal(expected.Select(row => row.DataContext), actual.Select(row => row.DataContext));
+        Assert.All(Rows(view), row => Assert.Equal((minimum, maximum), (row.Minimum, row.Maximum)));
+        Assert.All(Rows(view).Select(Inner<DragValue>), dragValue => Assert.Equal((minimum, maximum), (dragValue.Minimum, dragValue.Maximum)));
+    }
+
+    // The rows fill the window of 400. Each row is 24 high and shares one line with the row above it.
+    private static void AssertPlaces(VectorModulatable view, ControlPosition[] places)
+    {
+        var rows = Rows(view);
+        var dragValues = rows.Select(Inner<DragValue>).ToList();
+        var boxes = places.Select((_, index) => new Rect(0, 23 * index, 400, 24)).ToList();
+
+        foreach (IEnumerable<Control> parts in new IEnumerable<Control>[] { rows, dragValues })
+        {
+            Assert.Equal(places, parts.Select(PositionedControl.GetPosition));
+            Assert.Equal(places, parts.Select(PositionedControl.GetColumnPosition));
+            Assert.All(parts, part => Assert.True(PositionedControl.GetStitched(part)));
+            Assert.Equal(boxes, parts.Select(part => Box(part, view)));
+        }
+
+        Assert.Equal(boxes.Select(box => new Rect(376, box.Y, 24, 24)), rows.Select(row => Box(Inner<ButtonModulatorAssign>(row), view)));
+        Assert.Equal(boxes[^1].Bottom, view.DesiredSize.Height);
     }
 
     [AvaloniaTheory]
     [InlineData("Offset")]
     [InlineData("")]
     [InlineData(null)]
-    public void Show_AVector2_LooksAsTheOldEditor(string? caption)
+    public void Show_AVector2_HasTwoJoinedRowsWithTheLimitsOfTheEditor(string? caption)
     {
         var center = Create<Kaleidoscope>().Center;
-        var old = Show(new Vector2Modulatable { Caption = caption!, DataContext = center, Minimum = -1, Maximum = 1 });
         var view = Show(new VectorModulatable { Caption = caption!, DataContext = center, Minimum = -1, Maximum = 1 });
 
-        Assert.Equal(2, Rows(view).Count);
-        AssertSameRows(Rows(old), Rows(view));
-        Assert.Equal(old.Bounds, view.Bounds);
-        Assert.Equal(old.DesiredSize, view.DesiredSize);
+        Assert.Equal([center.X, center.Y], Rows(view).Select(row => row.DataContext));
+        AssertCaptions(view, [$"{caption} X", "Y"], [null, $"{caption} Y"]);
+        AssertLimits(view, -1, 1);
+        AssertPlaces(view, [ControlPosition.Top, ControlPosition.Bottom]);
     }
 
     [AvaloniaTheory]
     [InlineData("Position")]
     [InlineData("")]
     [InlineData(null)]
-    public void Show_AVector3_LooksAsTheOldEditor(string? caption)
+    public void Show_AVector3_HasThreeJoinedRowsWithTheDefaultLimits(string? caption)
     {
         var translate = Create<TransformSRTModifier>().Translate;
-        var old = Show(new Vector3Modulatable { Caption = caption!, DataContext = translate });
         var view = Show(new VectorModulatable { Caption = caption!, DataContext = translate });
 
-        Assert.Equal(3, Rows(view).Count);
-        AssertSameRows(Rows(old), Rows(view));
-        Assert.Equal(old.DesiredSize, view.DesiredSize);
+        Assert.Equal([translate.X, translate.Y, translate.Z], Rows(view).Select(row => row.DataContext));
+        AssertCaptions(view, [$"{caption} X", "Y", "Z"], [null, $"{caption} Y", $"{caption} Z"]);
+        AssertLimits(view, -10000, 10000);
+        AssertPlaces(view, [ControlPosition.Top, ControlPosition.Middle, ControlPosition.Bottom]);
     }
 
     [AvaloniaTheory]
     [InlineData("Gain")]
     [InlineData("")]
     [InlineData(null)]
-    public void Show_AVector4_LooksAsTheOldEditor(string? caption)
+    public void Show_AVector4_HasFourJoinedRowsWithTheDefaultLimits(string? caption)
     {
         var scale = Create<ColorMatrix>().Scale;
-        var old = Show(new Vector4Modulatable { Caption = caption!, DataContext = scale });
         var view = Show(new VectorModulatable { Caption = caption!, DataContext = scale });
 
-        Assert.Equal(4, Rows(view).Count);
-        AssertSameRows(Rows(old), Rows(view));
-        Assert.Equal(old.DesiredSize, view.DesiredSize);
+        Assert.Equal([scale.X, scale.Y, scale.Z, scale.W], Rows(view).Select(row => row.DataContext));
+        AssertCaptions(view, [$"{caption} X", "Y", "Z", "W"], [null, $"{caption} Y", $"{caption} Z", $"{caption} W"]);
+        AssertLimits(view, -10000, 10000);
+        AssertPlaces(view, [ControlPosition.Top, ControlPosition.Middle, ControlPosition.Middle, ControlPosition.Bottom]);
     }
 
     [AvaloniaFact]
-    public void Show_AWholeNumberVectorWithAMinimumOf1_LooksAsTheCountRowsOfTheGridCard()
+    public void Show_AWholeNumberVectorWithAMinimumOf1_HasThreeJoinedWholeNumberRows()
     {
-        var modifier = Create<GridModifier>();
-        var card = Show(new ViewGridModifier { DataContext = modifier });
-        var view = Show(new VectorModulatable { DataContext = modifier.Count, Minimum = 1, Width = CountRows(card)[0].Bounds.Width });
+        var count = Create<GridModifier>().Count;
+        var view = Show(new VectorModulatable { DataContext = count, Minimum = 1 });
 
-        Assert.Equal(3, Rows(view).Count);
-        Assert.All(Rows(view), row => Assert.Equal(1.0, Inner<DragValueInteger>(row).Minimum));
-        AssertSameRows(CountRows(card), Rows(view));
+        Assert.Equal([count.X, count.Y, count.Z], Rows(view).Select(row => row.DataContext));
+        Assert.All(Rows(view), row => Assert.IsType<DragValueIntegerModulatable>(row));
+        Assert.All(Rows(view), row => Assert.IsType<DragValueInteger>(Inner<DragValue>(row)));
+        AssertCaptions(view, ["Count X", "Y", "Z"], [null, "Count Y", "Count Z"]);
+        AssertLimits(view, 1, 10000);
+        AssertPlaces(view, [ControlPosition.Top, ControlPosition.Middle, ControlPosition.Bottom]);
     }
 
     [AvaloniaFact]

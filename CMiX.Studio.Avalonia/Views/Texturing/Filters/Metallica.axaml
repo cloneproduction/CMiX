@@ -48,19 +48,19 @@
 
             <ui:StackPanelSections>
 
-                <Modulation:Vector2Modulatable
+                <Modulation:VectorModulatable
                     Caption="{Binding Label}"
                     DataContext="{Binding Angle}" />
 
-                <Modulation:Vector2Modulatable
+                <Modulation:VectorModulatable
                     Caption="{Binding Label}"
                     DataContext="{Binding BumpAmount}" />
 
-                <Modulation:Vector2Modulatable
+                <Modulation:VectorModulatable
                     Caption="{Binding Label}"
                     DataContext="{Binding BumpGamma}" />
 
-                <Modulation:Vector2Modulatable
+                <Modulation:VectorModulatable
                     Caption="{Binding Label}"
                     DataContext="{Binding Brightness}" />
 

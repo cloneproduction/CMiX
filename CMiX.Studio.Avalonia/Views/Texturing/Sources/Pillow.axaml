@@ -9,11 +9,11 @@
 
     <ui:StackPanelSections>
 
-        <Modulation:Vector2Modulatable
+        <Modulation:VectorModulatable
             Caption="{Binding Label}"
             DataContext="{Binding Size}" />
 
-        <Modulation:Vector2Modulatable
+        <Modulation:VectorModulatable
             Caption="{Binding Label}"
             DataContext="{Binding Falloff}" />
 

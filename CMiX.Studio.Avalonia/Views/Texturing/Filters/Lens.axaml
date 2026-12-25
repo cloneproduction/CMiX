@@ -10,7 +10,7 @@
 
   <ui:StackPanelSections>
 
-    <Modulation:Vector2Modulatable
+    <Modulation:VectorModulatable
         Caption="{Binding Label}"
         DataContext="{Binding Center}" />
 
@@ -33,7 +33,7 @@
         Caption="{Binding Label}"
         DataContext="{Binding Twirl}" />
 
-    <Modulation:Vector2Modulatable
+    <Modulation:VectorModulatable
         Caption="{Binding Label}"
         DataContext="{Binding Magnify}" />
 

@@ -57,15 +57,15 @@
 
             <ui:StackPanelSections>
 
-                <Modulation:Vector3Modulatable
+                <Modulation:VectorModulatable
                     Caption="Top"
                     DataContext="{Binding Row0}" />
 
-                <Modulation:Vector3Modulatable
+                <Modulation:VectorModulatable
                     Caption="Middle"
                     DataContext="{Binding Row1}" />
 
-                <Modulation:Vector3Modulatable
+                <Modulation:VectorModulatable
                     Caption="Bottom"
                     DataContext="{Binding Row2}" />
 

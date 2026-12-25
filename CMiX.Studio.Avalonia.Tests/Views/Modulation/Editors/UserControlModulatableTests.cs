@@ -104,7 +104,7 @@ public class UserControlModulatableTests : IDisposable
     [AvaloniaFact]
     public void Caption_NotSetOnAVector_NamesEachRowWithTheLabelOfTheVector()
     {
-        var rows = Rows(Show(new Vector3Modulatable { DataContext = Create<TransformSRTModifier>().Translate }));
+        var rows = Rows(Show(new VectorModulatable { DataContext = Create<TransformSRTModifier>().Translate }));
 
         Assert.Equal(["Translate X", "Y", "Z"], rows.Select(row => row.Caption));
         Assert.Equal([null, "Translate Y", "Translate Z"], rows.Select(ControlTitle.GetText));
@@ -113,7 +113,7 @@ public class UserControlModulatableTests : IDisposable
     [AvaloniaFact]
     public void Caption_WrittenOnAVector_NamesEachRowWithTheWrittenText()
     {
-        var rows = Rows(Show(new Vector3Modulatable { Caption = "Position", DataContext = Create<TransformSRTModifier>().Translate }));
+        var rows = Rows(Show(new VectorModulatable { Caption = "Position", DataContext = Create<TransformSRTModifier>().Translate }));
 
         Assert.Equal(["Position X", "Y", "Z"], rows.Select(row => row.Caption));
         Assert.Equal([null, "Position Y", "Position Z"], rows.Select(ControlTitle.GetText));

@@ -20,7 +20,7 @@
             Caption="{Binding Label}"
             DataContext="{Binding Amount}" />
 
-        <Modulation:Vector3Modulatable
+        <Modulation:VectorModulatable
             Caption="{Binding Label}"
             DataContext="{Binding Direction}" />
 

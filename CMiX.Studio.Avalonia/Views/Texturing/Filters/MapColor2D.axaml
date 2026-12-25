@@ -22,11 +22,11 @@
             ResetCommand="{Binding Mode.ResetCommand}"
             SelectedItem="{Binding Mode.Value}" />
 
-        <Modulation:Vector2Modulatable
+        <Modulation:VectorModulatable
             Caption="{Binding Label}"
             DataContext="{Binding Start}" />
 
-        <Modulation:Vector2Modulatable
+        <Modulation:VectorModulatable
             Caption="{Binding Label}"
             DataContext="{Binding End}" />
 

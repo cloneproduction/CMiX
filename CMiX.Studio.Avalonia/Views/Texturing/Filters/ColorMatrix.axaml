@@ -18,15 +18,15 @@
             ResetCommand="{Binding Space.ResetCommand}"
             SelectedItem="{Binding Space.Value}" />
 
-        <Modulation:Vector4Modulatable
+        <Modulation:VectorModulatable
             Caption="{Binding Label}"
             DataContext="{Binding Translate}" />
 
-        <Modulation:Vector3Modulatable
+        <Modulation:VectorModulatable
             Caption="{Binding Label}"
             DataContext="{Binding Rotation}" />
 
-        <Modulation:Vector4Modulatable
+        <Modulation:VectorModulatable
             Caption="{Binding Label}"
             DataContext="{Binding Scale}" />
 

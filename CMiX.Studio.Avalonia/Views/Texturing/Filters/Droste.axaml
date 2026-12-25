@@ -25,11 +25,11 @@
 
         </ui:StackPanelPositioned>
 
-        <Modulation:Vector2Modulatable
+        <Modulation:VectorModulatable
             Caption="{Binding Label}"
             DataContext="{Binding Center}" />
 
-        <Modulation:Vector2Modulatable
+        <Modulation:VectorModulatable
             Caption="{Binding Label}"
             DataContext="{Binding Phase}" />
 

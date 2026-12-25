@@ -6,9 +6,12 @@ using Avalonia.Controls;
 using Avalonia.Headless.XUnit;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
+using CMiX.Core.Factories;
+using CMiX.Core.Texturing.Filters;
 using CMiX.Studio.Avalonia.Tests.Support;
 using CMiX.Studio.Avalonia.Views.Modulation;
 using CMiX.UI.Controls.Number;
+using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 
 namespace CMiX.Studio.Avalonia.Tests.Views.Modulation.Editors;
@@ -55,8 +58,11 @@ public class UserControlLimitedModulatableTests : IDisposable
     [AvaloniaFact]
     public void Limits_OfAVector2_ReachTheDragValuesOfXAndY()
     {
-        var vector = Show<Vector2Modulatable>();
+        var filter = (Kaleidoscope)TestServiceProviderFactory.Create()
+            .GetRequiredService<ControlFactory>().Create(typeof(Kaleidoscope));
+        var vector = Show<VectorModulatable>();
 
+        vector.DataContext = filter.Center;
         vector.Minimum = 0;
         vector.Maximum = 5;
         Dispatcher.UIThread.RunJobs();

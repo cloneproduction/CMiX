@@ -10,15 +10,15 @@
 
   <ui:StackPanelSections>
 
-    <Modulation:Vector2Modulatable
+    <Modulation:VectorModulatable
         Caption="{Binding Label}"
         DataContext="{Binding Amplitude}" />
 
-    <Modulation:Vector2Modulatable
+    <Modulation:VectorModulatable
         Caption="{Binding Label}"
         DataContext="{Binding Frequency}" />
 
-    <Modulation:Vector2Modulatable
+    <Modulation:VectorModulatable
         Caption="{Binding Label}"
         DataContext="{Binding Phase}" />
 

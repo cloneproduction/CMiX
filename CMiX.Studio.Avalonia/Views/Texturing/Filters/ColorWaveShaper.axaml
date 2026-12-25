@@ -18,11 +18,11 @@
             ResetCommand="{Binding Curve.ResetCommand}"
             SelectedItem="{Binding Curve.Value}" />
 
-        <Modulation:Vector4Modulatable
+        <Modulation:VectorModulatable
             Caption="{Binding Label}"
             DataContext="{Binding Frequency}" />
 
-        <Modulation:Vector4Modulatable
+        <Modulation:VectorModulatable
             Caption="{Binding Label}"
             DataContext="{Binding Phase}" />
 

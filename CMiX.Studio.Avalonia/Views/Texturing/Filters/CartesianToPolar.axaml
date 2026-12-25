@@ -16,7 +16,7 @@
         Maximum="1"
         Minimum="0" />
 
-    <Modulation:Vector2Modulatable
+    <Modulation:VectorModulatable
         Caption="{Binding Label}"
         DataContext="{Binding Center}" />
 
@@ -70,7 +70,7 @@
             Caption="{Binding Label}"
             DataContext="{Binding Twirl}" />
 
-        <Modulation:Vector2Modulatable
+        <Modulation:VectorModulatable
             Caption="{Binding Label}"
             DataContext="{Binding Phase}" />
 

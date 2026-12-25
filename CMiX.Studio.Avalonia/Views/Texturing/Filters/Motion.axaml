@@ -30,7 +30,7 @@
 
         </ui:StackPanelPositioned>
 
-        <Modulation:Vector2Modulatable
+        <Modulation:VectorModulatable
             Caption="{Binding Label}"
             DataContext="{Binding Center}" />
 

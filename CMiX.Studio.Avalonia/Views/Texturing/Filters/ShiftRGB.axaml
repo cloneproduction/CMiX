@@ -32,7 +32,7 @@
 
         <ui:StackPanelSections>
 
-          <Modulation:Vector3Modulatable
+          <Modulation:VectorModulatable
               Caption="Factors"
               DataContext="{Binding ChannelFactors}" />
 

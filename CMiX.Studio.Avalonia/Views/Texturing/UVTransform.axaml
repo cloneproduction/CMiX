@@ -14,7 +14,7 @@
             Caption="{Binding Label}"
             DataContext="{Binding Uniform}" />
 
-        <Modulation:Vector2Modulatable
+        <Modulation:VectorModulatable
             Caption="{Binding Label}"
             DataContext="{Binding Scale}" />
 
@@ -22,7 +22,7 @@
             Caption="{Binding Label}"
             DataContext="{Binding Rotation}" />
 
-        <Modulation:Vector2Modulatable
+        <Modulation:VectorModulatable
             Caption="{Binding Label}"
             DataContext="{Binding Translate}" />
 

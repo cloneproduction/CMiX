@@ -14,7 +14,7 @@
             Caption="{Binding Label}"
             DataContext="{Binding Uniform}" />
 
-        <Modulation:Vector3Modulatable
+        <Modulation:VectorModulatable
             Caption="{Binding Label}"
             DataContext="{Binding Scale}" />
 

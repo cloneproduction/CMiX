@@ -25,7 +25,7 @@
 
         </ui:StackPanelPositioned>
 
-        <Modulation:Vector2Modulatable
+        <Modulation:VectorModulatable
             Caption="{Binding Label}"
             DataContext="{Binding Frequency}" />
 
@@ -35,15 +35,15 @@
 
             <ui:StackPanelSections>
 
-                <Modulation:Vector2Modulatable
+                <Modulation:VectorModulatable
                     Caption="{Binding Label}"
                     DataContext="{Binding RedShift}" />
 
-                <Modulation:Vector2Modulatable
+                <Modulation:VectorModulatable
                     Caption="{Binding Label}"
                     DataContext="{Binding GreenShift}" />
 
-                <Modulation:Vector2Modulatable
+                <Modulation:VectorModulatable
                     Caption="{Binding Label}"
                     DataContext="{Binding BlueShift}" />
 
