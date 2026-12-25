@@ -276,6 +276,28 @@ public class SectionBadgesTests : IDisposable
     }
 
     [AvaloniaFact]
+    public void Items_TheFiltersOfATextureNeverOpened_CountTheFilter()
+    {
+        var source = (BubbleNoise)provider.GetRequiredService<ControlFactory>().Create(typeof(BubbleNoise));
+        source.TextureModifierManager.AddItem(typeof(KaleidoscopeFilter));
+        source.TextureModifierManager.IsExpanded = false;
+        var view = new CMiX.Studio.Avalonia.Views.Texture { DataContext = source };
+        windows.Add(new Window { Content = view, Width = 400, Height = 1200 }).Show();
+        TestServiceProviderFactory.Pump();
+
+        var section = SectionOf(view, "Filter");
+
+        Assert.False(section.IsExpanded);
+        Assert.Equal([new KindCount(TreeCategory.Filter, 1)], CountsOf(section));
+        Assert.True(BadgesOf(section).IsEffectivelyVisible);
+
+        source.TextureModifierManager.AddItem(typeof(KaleidoscopeFilter));
+        TestServiceProviderFactory.Pump();
+
+        Assert.Equal([new KindCount(TreeCategory.Filter, 2)], CountsOf(section));
+    }
+
+    [AvaloniaFact]
     public void Style_CardsOfItemsWithNoModulatorList_ShowNoBadgeAndGiveNoBindingError()
     {
         var composition = (Composition)provider.GetRequiredService<ControlFactory>().Create(typeof(Composition));

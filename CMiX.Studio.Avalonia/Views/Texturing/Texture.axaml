@@ -22,7 +22,7 @@
 
         <ui:ExpanderIndented
             Header="Filter"
-            ViewsBadges:SectionBadges.Items="{Binding #filterManager.DataContext.ManagerData.Items}"
+            ViewsBadges:SectionBadges.Items="{Binding TextureModifierManager.ManagerData.Items, FallbackValue={x:Null}}"
             ViewsBadges:SectionBadges.Category="Filter"
             Background="Transparent"
             Indentation="{DynamicResource ExpanderIndent}"
@@ -33,7 +33,6 @@
             </ui:ExpanderIndented.Toggles>
 
             <Modulation:ListCardModifier
-                x:Name="filterManager"
                 Caption="Add Filter"
                 Category="Filter"
                 AddPanelInterface="{x:Type Filters:ITextureFilter}"
