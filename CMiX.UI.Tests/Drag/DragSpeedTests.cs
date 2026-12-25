@@ -183,7 +183,7 @@ public class DragSpeedTests
     public void Drag_AnIntegerDragValueWithCtrl_LandsOnMultiplesOfTen()
     {
         // 1 per pixel: 14 pixels is 14, 26 pixels is 26.
-        var drag = new DragValue { Value = 0, LargeChange = 1, IsInteger = true };
+        var drag = new DragValueInteger { Value = 0, LargeChange = 1 };
         var values = DragValueValuesWith(drag, RawInputModifiers.Control, 14, 26);
 
         AssertOnMultiplesOf(10, values);
@@ -229,8 +229,8 @@ public class DragSpeedTests
     [AvaloniaFact]
     public void Drag_AnIntegerDragValueWithShift_ChangesNothingComparedToNoKey()
     {
-        var normal = DragValueValuesWith(new DragValue { Value = 0, LargeChange = 1, IsInteger = true }, RawInputModifiers.None, 10, 20);
-        var shift = DragValueValuesWith(new DragValue { Value = 0, LargeChange = 1, IsInteger = true }, RawInputModifiers.Shift, 10, 20);
+        var normal = DragValueValuesWith(new DragValueInteger { Value = 0, LargeChange = 1 }, RawInputModifiers.None, 10, 20);
+        var shift = DragValueValuesWith(new DragValueInteger { Value = 0, LargeChange = 1 }, RawInputModifiers.Shift, 10, 20);
 
         Assert.Equal(normal, shift);
         Assert.Equal(20, shift[^1], 6);

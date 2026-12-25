@@ -167,7 +167,7 @@ public class ValueKeyHintsTests
     [AvaloniaFact]
     public void IsReadOnly_OnADragValue_ShowsTheReadOnlyHints()
     {
-        var drag = new DragValue { IsInteger = true };
+        var drag = new DragValueInteger();
         Assert.Same(ValueKeyHints.For(ValueKeyHintKind.Integer, ValueKeyHintState.Idle), KeyHintSource.GetHints(drag));
 
         drag.IsReadOnly = true;

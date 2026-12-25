@@ -15,7 +15,6 @@
 
         <ui:DragValue
             Caption="{Binding LeftCaption, ElementName=rangeValue}"
-            IsInteger="{Binding IsInteger, ElementName=rangeValue}"
             LargeChange="{Binding LargeChange, ElementName=rangeValue}"
             Maximum="{Binding Maximum, ElementName=rangeValue}"
             Minimum="{Binding Minimum, ElementName=rangeValue}"
@@ -26,7 +25,6 @@
 
         <ui:DragValue
             Caption="{Binding RightCaption, ElementName=rangeValue}"
-            IsInteger="{Binding IsInteger, ElementName=rangeValue}"
             LargeChange="{Binding LargeChange, ElementName=rangeValue}"
             Maximum="{Binding Maximum, ElementName=rangeValue}"
             Minimum="{Binding Minimum, ElementName=rangeValue}"

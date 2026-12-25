@@ -24,7 +24,7 @@
                                     <!-- The edit text lies between the places of the sub and add buttons, where the value text lies. -->
                                     <ui:NumericInput
                                         Name="numericInput"
-                                        IsInteger="{TemplateBinding IsInteger}">
+                                        Kind="{TemplateBinding Kind}">
                                         <ui:NumericInput.InnerLeftContent>
                                             <Panel Width="{DynamicResource IconSize}" />
                                         </ui:NumericInput.InnerLeftContent>
@@ -77,7 +77,7 @@
                                                 Padding="{DynamicResource PaddingText}">
                                                 <ContentPresenter
                                                     Name="PART_Display"
-                                                    Classes.integer="{TemplateBinding IsInteger}"
+                                                    Content="{TemplateBinding DisplayText}"
                                                     ContentTemplate="{TemplateBinding DisplayTemplate}" />
                                             </Border>
                                         </ui:DockPanelContent>
@@ -135,14 +135,6 @@
         </Style>
         <Style Selector="^:pressed /template/ ui|ButtonIcon#SubButton, ^:pressed /template/ ui|ButtonIcon#AddButton">
             <Setter Property="Opacity" Value="1" />
-        </Style>
-
-        <!-- The content of the display is the value as text. -->
-        <Style Selector="^ /template/ ContentPresenter#PART_Display">
-            <Setter Property="Content" Value="{Binding Value, RelativeSource={RelativeSource TemplatedParent}, Converter={StaticResource DoubleToString}}" />
-        </Style>
-        <Style Selector="^ /template/ ContentPresenter#PART_Display.integer">
-            <Setter Property="Content" Value="{Binding Value, RelativeSource={RelativeSource TemplatedParent}, Converter={StaticResource DoubleToIntegerString}}" />
         </Style>
     </ControlTheme>
 

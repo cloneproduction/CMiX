@@ -126,7 +126,7 @@ public class VideoPlayerModulationViewTests : IDisposable
 
         Assert.Equal(0, seek.Minimum);
         Assert.Equal(1, seek.Maximum);
-        Assert.False(seek.IsInteger);
+        Assert.Same(NumberKind.Decimal, seek.Kind);
         Assert.IsType<ButtonModulatorAssign>(seek.TrailingContent);
         Assert.Same(player.ModulatorManager, ((ButtonModulatorAssign)seek.TrailingContent!).ModulatorManager);
     }

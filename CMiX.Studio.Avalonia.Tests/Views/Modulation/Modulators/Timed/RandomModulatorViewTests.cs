@@ -78,6 +78,6 @@ public class RandomModulatorViewTests : IDisposable
 
         Assert.Same(modulator.Seed, seed.DataContext);
         Assert.Equal(5d, seed.Value);
-        Assert.True(seed.IsInteger);
+        Assert.Same(NumberKind.Integer, seed.Kind);
     }
 }

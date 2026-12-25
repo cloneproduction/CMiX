@@ -19,9 +19,9 @@ using Parts = CMiX.UI.Tests.Support.Parts;
 // The text editor of DragValue and SliderCMiX: the commit of a typed value and the end of an edit on detach.
 public class NumericInputTests
 {
-    private static NumericInput StartEdit(double value, bool isInteger)
+    private static NumericInput StartEdit(double value, NumberKind kind)
     {
-        var input = new NumericInput { Value = value, Minimum = 0, Maximum = 10, IsInteger = isInteger };
+        var input = new NumericInput { Value = value, Minimum = 0, Maximum = 10, Kind = kind };
         var panel = new StackPanel();
         panel.Children.Add(input);
         TestWindow.Show(panel);
@@ -33,9 +33,19 @@ public class NumericInputTests
     private static TextBox EditBox(NumericInput input) => Parts.Find<TextBox>(input, "PART_TextBox");
 
     [AvaloniaFact]
+    public void IsEditing_EachKind_StartsWithTheTextOfTheKind()
+    {
+        CultureScope.Run("en-US", () =>
+        {
+            Assert.Equal("7.400", EditBox(StartEdit(7.4, NumberKind.Decimal)).Text);
+            Assert.Equal("7", EditBox(StartEdit(7.4, NumberKind.Integer)).Text);
+        });
+    }
+
+    [AvaloniaFact]
     public void Commit_IntegerText_RoundsTheValue()
     {
-        var input = StartEdit(1, isInteger: true);
+        var input = StartEdit(1, NumberKind.Integer);
 
         EditBox(input).Text = "2.7";
         input.Commit();
@@ -47,7 +57,7 @@ public class NumericInputTests
     [AvaloniaFact]
     public void Commit_TextOutOfRange_ClampsTheValue()
     {
-        var input = StartEdit(1, isInteger: false);
+        var input = StartEdit(1, NumberKind.Decimal);
 
         EditBox(input).Text = "25";
         input.Commit();
@@ -58,7 +68,7 @@ public class NumericInputTests
     [AvaloniaFact]
     public void Commit_TextNotANumber_KeepsTheValue()
     {
-        var input = StartEdit(4, isInteger: false);
+        var input = StartEdit(4, NumberKind.Decimal);
 
         EditBox(input).Text = "abc";
         input.Commit();
@@ -70,7 +80,7 @@ public class NumericInputTests
     [AvaloniaFact]
     public void Commit_Expression_SetsTheResult()
     {
-        var input = StartEdit(1, isInteger: false);
+        var input = StartEdit(1, NumberKind.Decimal);
 
         EditBox(input).Text = "2*3";
         input.Commit();
@@ -82,7 +92,7 @@ public class NumericInputTests
     [AvaloniaFact]
     public void Commit_ExpressionInAnIntegerField_RoundsTheResult()
     {
-        var input = StartEdit(1, isInteger: true);
+        var input = StartEdit(1, NumberKind.Integer);
 
         EditBox(input).Text = "7/2";
         input.Commit();
@@ -93,7 +103,7 @@ public class NumericInputTests
     [AvaloniaFact]
     public void Commit_ExpressionOutOfRange_ClampsTheResult()
     {
-        var input = StartEdit(1, isInteger: false);
+        var input = StartEdit(1, NumberKind.Decimal);
 
         EditBox(input).Text = "25*2";
         input.Commit();
@@ -104,7 +114,7 @@ public class NumericInputTests
     [AvaloniaFact]
     public void Commit_InvalidExpression_RaisesEvaluationFailedAndKeepsTheValue()
     {
-        var input = StartEdit(4, isInteger: false);
+        var input = StartEdit(4, NumberKind.Decimal);
         var errors = new List<string>();
         input.EvaluationFailed += (_, e) => errors.Add(e.Error);
 
@@ -120,7 +130,7 @@ public class NumericInputTests
     [AvaloniaFact]
     public void Commit_ValidExpression_RaisesNoEvaluationFailed()
     {
-        var input = StartEdit(1, isInteger: false);
+        var input = StartEdit(1, NumberKind.Decimal);
         var count = 0;
         input.EvaluationFailed += (_, _) => count++;
 
@@ -136,7 +146,7 @@ public class NumericInputTests
     [InlineData("  ")]
     public void Commit_EmptyText_RaisesNoEvaluationFailedAndKeepsTheValue(string text)
     {
-        var input = StartEdit(4, isInteger: false);
+        var input = StartEdit(4, NumberKind.Decimal);
         var count = 0;
         input.EvaluationFailed += (_, _) => count++;
 
@@ -151,7 +161,7 @@ public class NumericInputTests
     [AvaloniaFact]
     public void Detach_WhileEditing_KeepsTheValueAndStopsEditing()
     {
-        var input = StartEdit(4, isInteger: false);
+        var input = StartEdit(4, NumberKind.Decimal);
         EditBox(input).Text = "7";
         input.Value = 6;
 
@@ -165,7 +175,7 @@ public class NumericInputTests
     [AvaloniaFact]
     public void EditBox_Text_StartsAtTheSameXAsThePlainTextBox()
     {
-        var input = StartEdit(4, isInteger: false);
+        var input = StartEdit(4, NumberKind.Decimal);
         var plain = new TextBox { Width = EditBox(input).Bounds.Width, Text = "4" };
         TestWindow.Show(plain);
         Dispatcher.UIThread.RunJobs();

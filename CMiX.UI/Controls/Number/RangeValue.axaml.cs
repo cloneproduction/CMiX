@@ -94,12 +94,4 @@ public partial class RangeValue : UserControl
         get => GetValue(LargeChangeProperty);
         set => SetValue(LargeChangeProperty, value);
     }
-
-    public static readonly StyledProperty<bool> IsIntegerProperty =
-        AvaloniaProperty.Register<RangeValue, bool>(nameof(IsInteger), false);
-    public bool IsInteger
-    {
-        get => GetValue(IsIntegerProperty);
-        set => SetValue(IsIntegerProperty, value);
-    }
 }

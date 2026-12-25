@@ -11,7 +11,6 @@
     <ui:RampToBrushConverter x:Key="RampToBrush" />
 
     <ui:DoubleToStringConverter x:Key="DoubleToString" />
-    <ui:DoubleToIntegerStringConverter x:Key="DoubleToIntegerString" />
     <ui:KeyGestureToTextConverter x:Key="KeyGestureToText" />
     <ui:TextToNotBlankConverter x:Key="TextToNotBlank" />
 

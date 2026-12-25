@@ -29,7 +29,7 @@ public class DragValueTests
     {
         var box = new DragValueInteger();
 
-        Assert.True(box.IsInteger);
+        Assert.Same(NumberKind.Integer, box.Kind);
         Assert.Equal(1.0, box.SmallChange);
         Assert.Equal(1.0, box.LargeChange);
         Assert.Equal(-10000.0, box.Minimum);
@@ -41,9 +41,27 @@ public class DragValueTests
     {
         var drag = new DragValue();
 
-        Assert.False(drag.IsInteger);
+        Assert.Same(NumberKind.Decimal, drag.Kind);
         Assert.Equal(DragValue.DefaultSmallChange, drag.SmallChange);
     }
+
+    [AvaloniaFact]
+    public void Kind_SetValue_Throws() =>
+        Assert.Throws<ArgumentException>(() => new DragValue().SetValue(DragValue.KindProperty, NumberKind.Integer));
+
+    private static NumericInput EditBoxOf(DragValue drag)
+    {
+        TestWindow.Show(drag, 300, 100);
+        return Parts.Find<NumericInput>(drag, "numericInput");
+    }
+
+    [AvaloniaFact]
+    public void Show_ADragValue_GivesItsKindToTheEditBox() =>
+        Assert.Same(NumberKind.Decimal, EditBoxOf(new DragValue()).Kind);
+
+    [AvaloniaFact]
+    public void Show_ADragValueInteger_GivesItsKindToTheEditBox() =>
+        Assert.Same(NumberKind.Integer, EditBoxOf(new DragValueInteger()).Kind);
 
     [AvaloniaFact]
     public void DragValueInteger_BoundToAModel_FollowsItBothWays()
@@ -190,11 +208,33 @@ public class DragValueTests
     [AvaloniaFact]
     public void DisplayTemplate_Integer_ShowsAWholeNumber()
     {
-        var drag = new DragValue { Value = 7, IsInteger = true };
+        var drag = new DragValueInteger { Value = 7 };
         TestWindow.Show(drag, 300, 100);
 
         Assert.Equal(ValueText.FormatDisplayInteger(7), Parts.Find<TextBlock>(drag, "valueDisplay").Text);
     }
+
+    private static void AssertShownTexts(DragValue drag, string first, string second)
+    {
+        CultureScope.Run("en-US", () =>
+        {
+            drag.Value = 7.4;
+            TestWindow.Show(drag, 300, 100);
+            Assert.Equal(first, Parts.Find<TextBlock>(drag, "valueDisplay").Text);
+
+            drag.Value = 8.2;
+            Dispatcher.UIThread.RunJobs();
+            Assert.Equal(second, Parts.Find<TextBlock>(drag, "valueDisplay").Text);
+        });
+    }
+
+    [AvaloniaFact]
+    public void DisplayText_OfADragValue_ShowsThreeDecimalsAndFollowsTheValue() =>
+        AssertShownTexts(new DragValue(), "7.400", "8.200");
+
+    [AvaloniaFact]
+    public void DisplayText_OfADragValueInteger_ShowsNoDecimalsAndFollowsTheValue() =>
+        AssertShownTexts(new DragValueInteger(), "7", "8");
 
     // The display text follows ValueText, as the slider does: no group separator.
     [AvaloniaFact]
@@ -214,7 +254,7 @@ public class DragValueTests
     {
         CultureScope.Run("en-US", () =>
         {
-            var drag = new DragValue { Minimum = 0, Maximum = 10000, Value = 1234, IsInteger = true };
+            var drag = new DragValueInteger { Minimum = 0, Maximum = 10000, Value = 1234 };
             TestWindow.Show(drag, 300, 100);
 
             Assert.Equal("1234", Parts.Find<TextBlock>(drag, "valueDisplay").Text);

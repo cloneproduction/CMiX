@@ -44,18 +44,16 @@ public class DragValue : TemplatedControl, IValueText, ICaptioned, IEditableValu
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
         base.OnPropertyChanged(change);
-        if (change.Property == IsEditingProperty || change.Property == IsReadOnlyProperty || change.Property == IsIntegerProperty)
+        if (change.Property == IsEditingProperty || change.Property == IsReadOnlyProperty)
             ShowKeyHints();
+        if (change.Property == ValueProperty)
+            RaisePropertyChanged(DisplayTextProperty, Kind.DisplayText(change.GetOldValue<double>()), DisplayText);
     }
 
     // The control is the one writer of its key hints.
     private void ShowKeyHints()
     {
-        var kind = ValueKeyHintKind.Decimal;
-        if (IsInteger)
-            kind = ValueKeyHintKind.Integer;
-
-        KeyHintSource.SetHints(this, ValueKeyHints.Of(kind, this, _press));
+        KeyHintSource.SetHints(this, ValueKeyHints.Of(Kind.KeyHintKind, this, _press));
     }
 
     protected override void OnApplyTemplate(TemplateAppliedEventArgs e)
@@ -96,9 +94,7 @@ public class DragValue : TemplatedControl, IValueText, ICaptioned, IEditableValu
         if (IsReadOnly || !ValueText.TryParse(text, out var number))
             return;
 
-        if (IsInteger)
-            number = NumberRules.ToInteger(number);
-        SetCurrentValue(ValueProperty, Math.Clamp(number, Minimum, Maximum));
+        SetCurrentValue(ValueProperty, Math.Clamp(Kind.Round(number), Minimum, Maximum));
     }
 
     bool IEditableValue.CanEdit => !IsReadOnly;
@@ -134,9 +130,7 @@ public class DragValue : TemplatedControl, IValueText, ICaptioned, IEditableValu
     void IDragTarget.DragBy(global::Avalonia.Vector delta, KeyModifiers modifiers)
     {
         var scaling = TopLevel.GetTopLevel(this)?.RenderScaling ?? 1;
-        var move = delta.X * scaling * LargeChange;
-        if (!IsInteger)
-            move *= DragStepRules.FineFactorOf(modifiers);
+        var move = delta.X * scaling * LargeChange * Kind.DragFactorOf(modifiers);
 
         var running = _press.Move(move, Minimum, Maximum);
 
@@ -146,11 +140,7 @@ public class DragValue : TemplatedControl, IValueText, ICaptioned, IEditableValu
             return;
         }
 
-        var step = DragStepRules.SnapStepDecimal;
-        if (IsInteger)
-            step = DragStepRules.SnapStepInteger;
-
-        SetCurrentValue(ValueProperty, _press.Snap(step, Minimum, Maximum));
+        SetCurrentValue(ValueProperty, _press.Snap(Kind.SnapStep, Minimum, Maximum));
     }
 
     void IDragTarget.Click() => _edit.EnterEditMode();
@@ -177,12 +167,7 @@ public class DragValue : TemplatedControl, IValueText, ICaptioned, IEditableValu
         if (!WheelStepRules.IsStepFor(this, e) || IsEditing || IsReadOnly)
             return;
 
-        // An integer steps by 1, also with Shift. A decimal steps by WheelChange.
-        if (IsInteger)
-            AdjustValue(WheelStepRules.SignedWholeStep(e));
-        else
-            AdjustValue(WheelStepRules.SignedStep(e, WheelChange));
-
+        AdjustValue(Kind.WheelStepOf(e, WheelChange));
         e.Handled = true;
     }
 
@@ -275,13 +260,14 @@ public class DragValue : TemplatedControl, IValueText, ICaptioned, IEditableValu
         set => SetValue(IsEditingProperty, value);
     }
 
-    public static readonly StyledProperty<bool> IsIntegerProperty =
-        AvaloniaProperty.Register<DragValue, bool>(nameof(IsInteger), false, defaultBindingMode: BindingMode.TwoWay);
-    public bool IsInteger
-    {
-        get => GetValue(IsIntegerProperty);
-        set => SetValue(IsIntegerProperty, value);
-    }
+    // The class gives the kind, so a view cannot set it.
+    public static readonly DirectProperty<DragValue, NumberKind> KindProperty =
+        AvaloniaProperty.RegisterDirect<DragValue, NumberKind>(nameof(Kind), control => control.Kind);
+    public virtual NumberKind Kind => NumberKind.Decimal;
+
+    public static readonly DirectProperty<DragValue, string> DisplayTextProperty =
+        AvaloniaProperty.RegisterDirect<DragValue, string>(nameof(DisplayText), control => control.DisplayText);
+    public string DisplayText => Kind.DisplayText(Value);
 
     public static readonly StyledProperty<bool> IsReadOnlyProperty =
         AvaloniaProperty.Register<DragValue, bool>(nameof(IsReadOnly), false, defaultBindingMode: BindingMode.OneWay);

@@ -58,12 +58,12 @@ public class NumericInput : TemplatedControl, IModeTemporary
         set => SetValue(MaximumProperty, value);
     }
 
-    public static readonly StyledProperty<bool> IsIntegerProperty =
-        AvaloniaProperty.Register<NumericInput, bool>(nameof(IsInteger));
-    public bool IsInteger
+    public static readonly StyledProperty<NumberKind> KindProperty =
+        AvaloniaProperty.Register<NumericInput, NumberKind>(nameof(Kind), NumberKind.Decimal);
+    public NumberKind Kind
     {
-        get => GetValue(IsIntegerProperty);
-        set => SetValue(IsIntegerProperty, value);
+        get => GetValue(KindProperty);
+        set => SetValue(KindProperty, value);
     }
 
     // The text of the box. TextEdit writes the typed text here on a commit.
@@ -185,10 +185,7 @@ public class NumericInput : TemplatedControl, IModeTemporary
         if (_textBox is null)
             return;
 
-        if (IsInteger)
-            SetCurrentValue(TextProperty, ValueText.FormatDisplayInteger(Value));
-        else
-            SetCurrentValue(TextProperty, ValueText.FormatDisplay(Value));
+        SetCurrentValue(TextProperty, Kind.DisplayText(Value));
         Dispatcher.UIThread.Post(() =>
         {
             _textBox.Focus();
@@ -218,9 +215,7 @@ public class NumericInput : TemplatedControl, IModeTemporary
             return;
         }
 
-        if (IsInteger)
-            result = NumberRules.ToInteger(result);
-        SetCurrentValue(ValueProperty, Math.Clamp(result, Minimum, Maximum));
+        SetCurrentValue(ValueProperty, Math.Clamp(Kind.Round(result), Minimum, Maximum));
     }
 
     public void Commit()

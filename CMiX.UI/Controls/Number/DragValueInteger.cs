@@ -5,16 +5,17 @@ using System;
 
 namespace CMiX.UI.Controls.Number;
 
-// A DragValue for whole numbers. It starts as a whole number editor with steps of 1.
+// A DragValue for whole numbers, with steps of 1.
 // It takes the same bindings as DragValue: Value and ResetCommand.
 public class DragValueInteger : DragValue
 {
     static DragValueInteger()
     {
-        IsIntegerProperty.OverrideDefaultValue<DragValueInteger>(true);
         SmallChangeProperty.OverrideDefaultValue<DragValueInteger>(1.0);
         LargeChangeProperty.OverrideDefaultValue<DragValueInteger>(1.0);
     }
+
+    public override NumberKind Kind => NumberKind.Integer;
 
     protected override Type StyleKeyOverride => typeof(DragValue);
 }

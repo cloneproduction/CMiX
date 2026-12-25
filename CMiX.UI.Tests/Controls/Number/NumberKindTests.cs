@@ -85,8 +85,8 @@ public class NumberKindTests
         Assert.Equal(expected, NumberKind.Integer.WheelStepOf(WheelArgs(modifiers, deltaY), 0.01));
 
     [Fact]
-    public void KeyHintKind_Decimal_IsDecimal() => Assert.Equal(ValueKeyHintKind.Decimal, NumberKind.Decimal.KeyHintKind);
+    public void KeyHintKind_Decimal_GivesTheDecimalHints() => Assert.Equal(ValueKeyHintKind.Decimal, NumberKind.Decimal.KeyHintKind);
 
     [Fact]
-    public void KeyHintKind_Integer_IsInteger() => Assert.Equal(ValueKeyHintKind.Integer, NumberKind.Integer.KeyHintKind);
+    public void KeyHintKind_Integer_GivesTheIntegerHints() => Assert.Equal(ValueKeyHintKind.Integer, NumberKind.Integer.KeyHintKind);
 }

@@ -115,10 +115,9 @@ public class DragValueWheelTests
         Wheel(integer, KeyModifiers.Control | KeyModifiers.Shift, 1);
         Assert.Equal(6.0, integer.Value);
 
-        var isInteger = Show(new DragValue { IsInteger = true, Value = 4 });
-        Wheel(isInteger, KeyModifiers.Control, -1);
-        Wheel(isInteger, KeyModifiers.Control | KeyModifiers.Shift, -1);
-        Assert.Equal(2.0, isInteger.Value);
+        Wheel(integer, KeyModifiers.Control, -1);
+        Wheel(integer, KeyModifiers.Control | KeyModifiers.Shift, -1);
+        Assert.Equal(4.0, integer.Value);
     }
 
     [AvaloniaFact]
