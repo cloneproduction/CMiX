@@ -29,8 +29,6 @@ public partial class Motion : TextureFilterBase
         // The order of the shader pins.
         Bindables = [Length, Angle, Zoom, Spin, Flow, FlowNeutral, Mip, Softness, .. Center.Bindables];
         BindableIntegers = [Samples];
-
-        RefuseLoops();
     }
 
     public ModulatableValue<float> Length { get; }

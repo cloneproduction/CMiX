@@ -26,8 +26,6 @@ public partial class Displace : TextureFilterBase
 
         // The order of the shader pins.
         Bindables = [Neutral, Amount, Angle, Step, Chromatic];
-
-        RefuseLoops();
     }
 
     public PrefabManager TextureSelector { get; set; }

@@ -75,6 +75,29 @@ public class TextureFilterBaseTests
 
     [Theory]
     [MemberData(nameof(FilterTypesWithSelectors))]
+    public void AddExistingItem_TheOwnTextureOfEveryFilterWithASelector_IsRefused(Type type)
+    {
+        var factory = TestServiceProviderFactory.Create().GetRequiredService<ControlFactory>();
+        var texture = (ITextureSource)factory.Create(typeof(Gradient));
+        texture.TextureModifierManager.AddItem(type);
+        var filter = (TextureFilterBase)texture.TextureModifierManager.ManagerData.Items[0];
+        Assert.True(TextureLoopRules.WouldLoop(filter, texture));
+
+        foreach (var selector in filter.TextureSelectors)
+        {
+            // A loop overflows the stack and ends the test host, so a missing rule fails here first.
+            Assert.NotNull(selector.CanAddExistingItem);
+
+            selector.AddExistingItem(texture);
+            Assert.Empty(selector.ManagerData.Items);
+
+            selector.AddExistingItem(texture);
+            Assert.Empty(selector.ManagerData.Items);
+        }
+    }
+
+    [Theory]
+    [MemberData(nameof(FilterTypesWithSelectors))]
     public void Dispose_OfAFilterWithSelectors_EmptiesEverySelector(Type type)
     {
         var factory = TestServiceProviderFactory.Create().GetRequiredService<ControlFactory>();

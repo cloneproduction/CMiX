@@ -34,6 +34,7 @@ public abstract partial class TextureFilterBase : TextureShaderBase, ITextureFil
     public override void FromModel(IControlModel model)
     {
         Modulators.AddOutsidePins([Blend.Opacity]);
+        RefuseLoops();
         base.FromModel(model);
     }
 

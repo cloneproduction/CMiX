@@ -26,8 +26,6 @@ public partial class Emboss : TextureFilterBase
 
         // The order of the shader pins.
         Bindables = [Amount, Colored, Radius, Mip, Sharpness, .. Direction.Bindables];
-
-        RefuseLoops();
     }
 
     // The height map, Input 2 of the node. The input gives the height when it is empty.

@@ -28,8 +28,6 @@ public partial class SiftHSV : TextureFilterBase
         // The order of the shader pins.
         Bindables = [HueRange, SaturationRange, ValueRange, MatchAmount, OtherAmount];
         Colors = [KeyColor, MatchColor, OtherColor];
-
-        RefuseLoops();
     }
 
     // The texture of the matching pixels, Input 2 of the node.

@@ -22,8 +22,6 @@ public class MapColor2D : TextureFilterBase
 
         // The order of the shader pins.
         Bindables = [Soften, .. Start.Bindables, .. End.Bindables];
-
-        RefuseLoops();
     }
 
     // The color map, Input 2 of the node.

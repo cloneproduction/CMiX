@@ -37,8 +37,6 @@ public partial class Kaleidoscope : TextureFilterBase
             .. CellScale.Bindables,
             .. MapFactors.Bindables
         ];
-
-        RefuseLoops();
     }
 
     // The map, Input 2 of the node. An empty selector changes nothing.

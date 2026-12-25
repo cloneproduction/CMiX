@@ -24,8 +24,6 @@ public partial class SetAlpha : TextureFilterBase
 
         // The order of the shader pins.
         Bindables = [Invert, Opacity, Premultiply];
-
-        RefuseLoops();
     }
 
     // The texture the alpha is read from, Input 2 of the node.

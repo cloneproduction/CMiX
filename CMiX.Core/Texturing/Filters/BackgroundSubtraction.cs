@@ -20,8 +20,6 @@ public class BackgroundSubtraction : TextureFilterBase
 
         // The order of the shader pins.
         Bindables = [Threshold, Softness, Invert];
-
-        RefuseLoops();
     }
 
     // The empty scene, Input 2 of the node.

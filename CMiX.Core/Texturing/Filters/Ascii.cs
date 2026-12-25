@@ -28,8 +28,6 @@ public partial class Ascii : TextureFilterBase
         Bindables = [Size, Response, Colorize, Invert];
         BindableIntegers = [GlyphCount];
         Colors = [Outside];
-
-        RefuseLoops();
     }
 
     // The glyph atlas, Input 2 of the node. The engine binds Filters/charset_8x12.png when the selector is empty.

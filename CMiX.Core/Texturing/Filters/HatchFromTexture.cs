@@ -22,8 +22,6 @@ public class HatchFromTexture : TextureFilterBase
         // The order of the shader pins.
         Bindables = [Brightness, Size, Amount];
         Colors = [Color];
-
-        RefuseLoops();
     }
 
     // The strokes of the dark, the middle and the light tones, Input 2 of the node.

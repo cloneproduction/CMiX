@@ -20,8 +20,6 @@ public class Frost : TextureFilterBase
         // The order of the shader pins.
         Bindables = [Frequency, .. Radius.Bindables];
         BindableIntegers = [Seed];
-
-        RefuseLoops();
     }
 
     // The noise map, Input 2 of the node. A hash of the composition texel gives the random number when it is empty.
