@@ -18,6 +18,7 @@ using CMiX.Core.Tests.Support;
 using CMiX.Foundation;
 using CMiX.Foundation.Undo;
 using Microsoft.Extensions.DependencyInjection;
+using VL.Serialization.MessagePack;
 using Xunit;
 
 namespace CMiX.Core.Tests.Modulation;
@@ -187,7 +188,7 @@ public class ModifierTests
         },
         { typeof(GridModifier), new[]
             {
-                "CountX", "CountY", "CountZ", "IsExpanded", "ModulatorManager",
+                "Count.X", "Count.Y", "Count.Z", "IsExpanded", "ModulatorManager",
                 "Phase.X", "Phase.Y", "Phase.Z", "Width.X", "Width.Y", "Width.Z",
             }
         },
@@ -604,6 +605,72 @@ public class ModifierTests
 
         Assert.True(loaded.Count.Y.IsModulated);
         Assert.Equal(modulator.ID, loaded.Count.Y.BoundModulator.ID);
+    }
+
+    // A Grid with the counts 4, 3, 2 and a modulator on Count Y.
+    private static GridModifier GridWithABoundCount()
+    {
+        var grid = Create<GridModifier>();
+        grid.Count.X.Value = 4;
+        grid.Count.Y.Value = 3;
+        grid.Count.Z.Value = 2;
+        Bind(grid.Count.Y, AddModulator<RandomModulator>(grid));
+        return grid;
+    }
+
+    private static void AssertLoadsTheBoundCount(GridModifier saved, IControlModel model)
+    {
+        var loaded = Create<GridModifier>();
+        loaded.FromModel(model);
+
+        Assert.Equal([4, 3, 2], loaded.Count.Bindables.Select(count => count.Value));
+        Assert.Equal(saved.Count.Y.ModulatorID, loaded.Count.Y.ModulatorID);
+        Assert.Same(Assert.Single(loaded.ModulatorManager.ManagerData.Items), loaded.Count.Y.BoundModulator);
+        Assert.Null(loaded.Count.X.BoundModulator);
+        Assert.Null(loaded.Count.Z.BoundModulator);
+    }
+
+    [Fact]
+    public void FromModel_OfAGridFromAProjectFile_KeepsTheCountAndItsModulator()
+    {
+        var grid = GridWithABoundCount();
+        var json = JsonSerializer.Serialize(grid.ToModel(), ProjectSerializer.Options);
+
+        AssertLoadsTheBoundCount(grid, JsonSerializer.Deserialize<IControlModel>(json, ProjectSerializer.Options)!);
+    }
+
+    [Fact]
+    public void FromModel_OfAGridFromTheWire_KeepsTheCountAndItsModulator()
+    {
+        var grid = GridWithABoundCount();
+        var bytes = MessagePackSerialization.Serialize(grid.ToModel());
+
+        AssertLoadsTheBoundCount(grid, MessagePackSerialization.Deserialize<IControlModel>(new ReadOnlyMemory<byte>(bytes)));
+    }
+
+    [Fact]
+    public void Reset_OfTheCountOfAGrid_GivesOne()
+    {
+        var grid = GridWithABoundCount();
+
+        foreach (var count in grid.Count.Bindables)
+            count.ResetCommand.Execute(null);
+
+        Assert.Equal([1, 1, 1], grid.Count.Bindables.Select(count => count.Value));
+    }
+
+    // An older project saved the counts as CountX, CountY and CountZ. The file must open.
+    [Fact]
+    public void FromModel_OfAnOldGridFile_GivesTheCountOne()
+    {
+        const string json = "{\"$type\":\"CMiX.Core.Modulation.Modifiers.GridModifierModel\"," +
+            "\"CountX\":{\"Value\":{\"Value\":4}},\"CountY\":{\"Value\":{\"Value\":3}},\"CountZ\":{\"Value\":{\"Value\":2}}}";
+        var model = JsonSerializer.Deserialize<IControlModel>(json, ProjectSerializer.Options)!;
+
+        var grid = Create<GridModifier>();
+        grid.FromModel(model);
+
+        Assert.Equal([1, 1, 1], grid.Count.Bindables.Select(count => count.Value));
     }
 
     [Fact]

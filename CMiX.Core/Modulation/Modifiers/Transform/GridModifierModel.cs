@@ -7,7 +7,5 @@ public record GridModifierModel : ModulatableModifierModel
 {
     public ModulatableVector3Model Width { get; set; } = ModulatableVector3Model.Of(0f, 0f, 0f);
     public ModulatableVector3Model Phase { get; set; } = ModulatableVector3Model.Of(0f, 0f, 0f);
-    public ModulatableValueModel<int> CountX { get; set; } = ModulatableValueModel<int>.Of(1);
-    public ModulatableValueModel<int> CountY { get; set; } = ModulatableValueModel<int>.Of(1);
-    public ModulatableValueModel<int> CountZ { get; set; } = ModulatableValueModel<int>.Of(1);
+    public ModulatableInteger3Model Count { get; set; } = ModulatableInteger3Model.Of(1, 1, 1);
 }

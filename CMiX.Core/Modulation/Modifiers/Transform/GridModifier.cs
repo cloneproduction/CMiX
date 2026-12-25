@@ -13,7 +13,7 @@ public class GridModifier : ModulatableModifier
 {
     public GridModifier(PartFactory parts) : base(parts)
     {
-        Count = new ModulatableInteger3(parts).Labeled(nameof(Count));
+        Count = parts.Make<ModulatableInteger3>().Labeled(nameof(Count));
         Width = parts.Make<ModulatableVector3>().Labeled(nameof(Width));
         Phase = parts.Make<ModulatableVector3>().Labeled(nameof(Phase));
         Modulators.Add(Count.Bindables);
@@ -23,9 +23,4 @@ public class GridModifier : ModulatableModifier
     public ModulatableVector3 Width { get; }
     public ModulatableVector3 Phase { get; }
     public ModulatableInteger3 Count { get; }
-
-    // The model holds the three counts by these names.
-    public ModulatableValue<int> CountX => Count.X;
-    public ModulatableValue<int> CountY => Count.Y;
-    public ModulatableValue<int> CountZ => Count.Z;
 }

@@ -146,6 +146,26 @@ public class ControlClonerTests
         Assert.NotEqual(modulator.LowerMidRange.Maximum.ID, copyModulator.LowerMidRange.Maximum.ID);
     }
 
+    [Fact]
+    public void CloneWithNewGuids_OfAGridWithABoundCount_KeepsTheCountAndBindsTheCopyOfTheModulator()
+    {
+        var factory = TestServiceProviderFactory.Create().GetRequiredService<ControlFactory>();
+        var grid = (GridModifier)factory.Create(typeof(GridModifier));
+        grid.Count.X.Value = 4;
+        grid.Count.Y.Value = 3;
+        grid.Count.Z.Value = 2;
+        grid.ModulatorManager.AddItem(typeof(RandomModulator));
+        var modulator = (RandomModulator)grid.ModulatorManager.SelectedItem;
+        grid.Count.Y.SetModulatorCommand.Execute(new ModulatorOutputSelection(modulator, modulator.Outputs[0]));
+
+        var copy = (GridModifier)factory.Create(ControlCloner.CloneWithNewGuids(grid.ToModel()));
+
+        Assert.Equal([4, 3, 2], copy.Count.Bindables.Select(count => count.Value));
+        Assert.Same(Assert.Single(copy.ModulatorManager.ManagerData.Items), copy.Count.Y.BoundModulator);
+        Assert.NotEqual(modulator.ID, copy.Count.Y.ModulatorID);
+        Assert.NotEqual(grid.Count.ID, copy.Count.ID);
+    }
+
     // A Threshold with an LFO bound to Low.
     private static Threshold ThresholdWithABoundLFO(ControlFactory factory)
     {

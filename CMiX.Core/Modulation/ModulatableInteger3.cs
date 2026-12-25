@@ -6,7 +6,7 @@ using CMiX.Foundation.Factories;
 
 namespace CMiX.Core.Modulation;
 
-public class ModulatableInteger3
+public class ModulatableInteger3 : ControlBase
 {
     public ModulatableInteger3(PartFactory parts)
     {
