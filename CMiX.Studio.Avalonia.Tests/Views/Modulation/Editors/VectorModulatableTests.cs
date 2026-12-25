@@ -4,7 +4,6 @@
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Headless.XUnit;
-using Avalonia.LogicalTree;
 using Avalonia.VisualTree;
 using CMiX.Core.Factories;
 using CMiX.Core.Modulation;
@@ -225,30 +224,5 @@ public class VectorModulatableTests : IDisposable
         Assert.Equal(
             [ControlPosition.Top, ControlPosition.Middle, ControlPosition.Bottom],
             Rows(view).Select(row => PositionedControl.GetPosition(Inner<DragValueInteger>(row))));
-    }
-
-    [AvaloniaFact]
-    public void Parts_BeforeAnyLayout_AreThePartsOfTheVectorInOrder()
-    {
-        var scale = Create<ColorMatrix>().Scale;
-        var view = new VectorModulatable { DataContext = scale };
-
-        Assert.Empty(Rows(view));
-        Assert.Equal([scale.X, scale.Y, scale.Z, scale.W], view.Parts);
-    }
-
-    [AvaloniaFact]
-    public void Parts_WithNoVector_AreEmpty()
-    {
-        Assert.Empty(new VectorModulatable().Parts);
-    }
-
-    // The badges of a section count the modulated values with the logical tree.
-    [AvaloniaFact]
-    public void LogicalTree_OfTheEditor_HoldsEachRow()
-    {
-        var view = Show(new VectorModulatable { DataContext = Create<ColorMatrix>().Scale });
-
-        Assert.Equal(Rows(view), view.GetLogicalDescendants().OfType<DragValueModulatable>());
     }
 }

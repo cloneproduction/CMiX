@@ -43,7 +43,8 @@ public class InspectorGroupHeaderTests : IDisposable
     private static ExpanderIndented Group(Control view, string header) =>
         view.GetVisualDescendants().OfType<ExpanderIndented>().First(expander => Equals(expander.Header, header));
 
-    private static IReadOnlyList<KindCount> KindCounts(ExpanderIndented group) => SectionBadges.GetState(group)!.KindCounts;
+    // A group with no list has no state.
+    private static IReadOnlyList<KindCount> KindCounts(ExpanderIndented group) => SectionBadges.GetState(group)?.KindCounts ?? [];
 
     private static (Layer layer, TabLayerPostFX view) ShowLayer()
     {

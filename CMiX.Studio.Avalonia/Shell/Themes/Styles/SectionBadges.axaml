@@ -4,9 +4,14 @@
     xmlns:ui="https://github.com/cloneproduction/CMiX.UI"
     xmlns:ViewsBadges="clr-namespace:CMiX.Studio.Avalonia.Views.Tree.Badges">
 
-    <!-- Every closed section and every closed card shows the number of its modulated values after its name. -->
-    <Style Selector="ui|ExpanderIndented, ui|Card">
-        <Setter Property="ViewsBadges:SectionBadges.CountsModulated" Value="True" />
+    <Styles.Resources>
+        <ViewsBadges:ModulatableToModulatorsConverter x:Key="ModulatableToModulators" />
+    </Styles.Resources>
+
+    <!-- Every closed card shows the number of the modulators of its item after its name. An item with no modulator list shows no number. -->
+    <Style Selector="ui|Card">
+        <Setter Property="ViewsBadges:SectionBadges.Category" Value="Modulator" />
+        <Setter Property="ViewsBadges:SectionBadges.Items" Value="{Binding Converter={StaticResource ModulatableToModulators}}" />
     </Style>
 
 </Styles>

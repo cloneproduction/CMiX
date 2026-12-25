@@ -8,7 +8,6 @@
     x:Name="vectorModulatable">
 
     <ItemsControl
-        x:Name="listParts"
         ui:PositionedControl.Stitched="True"
         ItemsSource="{Binding Bindables}">
 
