@@ -30,7 +30,7 @@
                 Minimum="0" />
 
             <Modulation:DragValueModulatable
-                DataContext="{Binding GreyScale}"
+                DataContext="{Binding Grayscale}"
                 Maximum="1"
                 Minimum="0" />
 
