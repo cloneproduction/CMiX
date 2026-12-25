@@ -285,8 +285,8 @@ in the autocomplete. The Color, Popup and Drag families work the same way.
 - `VectorModulatable` is the one editor for every vector. It has a `Minimum` and a `Maximum`. A whole number vector
   sets `Minimum="1"` when it must not go below 1. `DragValueIntegerModulatable` has the minimum 1 by default.
 - `FrameModulatable` is the shared frame of `ToggleButtonModulatable` and `ButtonMomentaryModulatable`.
-- A Modulatable editor with no caption shows the label of its value (`Shell/Themes/Styles/ModulatableStyles.axaml`).
-  A view writes a caption only when it differs. `CaptionBindingTests` refuses `Caption="{Binding Label}"` on an editor.
+- A Modulatable editor or a `SelectorColor` with no caption shows the label of its value (`Shell/Themes/Styles/CaptionStyles.axaml`).
+  A view writes a caption only when it differs. `CaptionBindingTests` refuses `Caption="{Binding Label}"` on a Modulatable editor.
 - `CMiXTheme` is the one name that keeps the brand in front, like `FluentTheme` in
   Avalonia.
 

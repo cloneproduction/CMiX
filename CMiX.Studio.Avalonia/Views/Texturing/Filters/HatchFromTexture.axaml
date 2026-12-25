@@ -15,7 +15,6 @@
         </ui:ContentCaptioned>
 
         <ui:SelectorColor
-            Caption="{Binding Label}"
             DataContext="{Binding Color}" />
 
         <ui:StackPanelPositioned>

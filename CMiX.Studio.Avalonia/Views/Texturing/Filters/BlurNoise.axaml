@@ -39,11 +39,9 @@
         <ui:StackPanelPositioned>
 
             <ui:SelectorColor
-                Caption="{Binding Label}"
                 DataContext="{Binding TintA}" />
 
             <ui:SelectorColor
-                Caption="{Binding Label}"
                 DataContext="{Binding TintB}" />
 
         </ui:StackPanelPositioned>

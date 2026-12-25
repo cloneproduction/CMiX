@@ -48,7 +48,6 @@
                     Minimum="0" />
 
                 <ui:SelectorColor
-                    Caption="{Binding Label}"
                     DataContext="{Binding FogColor}" />
 
             </ui:StackPanelSections>

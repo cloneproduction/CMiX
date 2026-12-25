@@ -18,11 +18,9 @@
         <ui:StackPanelPositioned>
 
             <ui:SelectorColor
-                Caption="{Binding Label}"
                 DataContext="{Binding ColorA}" />
 
             <ui:SelectorColor
-                Caption="{Binding Label}"
                 DataContext="{Binding ColorB}" />
 
         </ui:StackPanelPositioned>

@@ -22,6 +22,6 @@
     <StyleInclude Source="avares://CMiX.Studio.Avalonia/Shell/Themes/Styles/SectionBadges.axaml" />
     <StyleInclude Source="avares://CMiX.Studio.Avalonia/Shell/Themes/Styles/LogLevelStyles.axaml" />
     <StyleInclude Source="avares://CMiX.Studio.Avalonia/Shell/Themes/Styles/EnumValueStyles.axaml" />
-    <StyleInclude Source="avares://CMiX.Studio.Avalonia/Shell/Themes/Styles/ModulatableStyles.axaml" />
+    <StyleInclude Source="avares://CMiX.Studio.Avalonia/Shell/Themes/Styles/CaptionStyles.axaml" />
 
 </Styles>

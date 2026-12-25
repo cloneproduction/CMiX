@@ -32,7 +32,6 @@
         Minimum="0" />
 
     <ui:SelectorColor
-        Caption="{Binding Label}"
         DataContext="{Binding Vibrance}" />
 
     <Modulation:DragValueModulatable
@@ -49,7 +48,6 @@
         <ui:StackPanelPositioned>
 
           <ui:SelectorColor
-              Caption="{Binding Label}"
               DataContext="{Binding Lift}" />
 
           <Modulation:DragValueModulatable
@@ -60,7 +58,6 @@
         <ui:StackPanelPositioned>
 
           <ui:SelectorColor
-              Caption="{Binding Label}"
               DataContext="{Binding Gamma}" />
 
           <Modulation:DragValueModulatable
@@ -72,7 +69,6 @@
         <ui:StackPanelPositioned>
 
           <ui:SelectorColor
-              Caption="{Binding Label}"
               DataContext="{Binding Gain}" />
 
           <Modulation:DragValueModulatable

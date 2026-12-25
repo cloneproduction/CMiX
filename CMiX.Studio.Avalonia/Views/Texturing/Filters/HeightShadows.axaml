@@ -13,7 +13,6 @@
     <ui:StackPanelSections>
 
         <ui:SelectorColor
-            Caption="{Binding Label}"
             DataContext="{Binding Color}" />
 
         <ui:ComboBoxCaptioned
