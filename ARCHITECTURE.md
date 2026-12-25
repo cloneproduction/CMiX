@@ -74,7 +74,7 @@ Classes that are several shapes at once, or none:
 
 | Class | What it is |
 |---|---|
-| Every control: `Project`, `Composition`, `Layer`, `Entity`, `TextEntity`, `FullscreenQuad`, `Camera`, `LightEntity`, `Texture`, the 22 filters, the 11 texture sources, the 20 modifiers, the 13 modulators, the settings objects | Domain state, ViewModel (commands, `IsExpanded`) and model converter in one class. |
+| Every control: `Project`, `Composition`, `Layer`, `Entity`, `TextEntity`, `FullscreenQuad`, `Camera`, `LightEntity`, `Texture`, the 22 filters, the 11 texture sources, the 23 modifiers, the 13 modulators, the settings objects | Domain state, ViewModel (commands, `IsExpanded`) and model converter in one class. |
 | `GenericValue<T>` | One value. It receives its message itself. The undo step, the send and the drag go through `IValueSync`. |
 | `CMiXButton` | One click. It sends through `IValueSync` and receives its message itself. |
 | `ModulatableValue<T>` | Three `GenericValue` in one: the value, the id of the modulator, the name of the output. Also commands. |
@@ -248,7 +248,7 @@ Core has no Avalonia reference.
 
 ### Models and Core that hold editor concerns
 
-- `IsExpanded` of the 21 modifier models: the open state of a panel is in the project file and on the wire.
+- `IsExpanded` of the 23 modifier models: the open state of a panel is in the project file and on the wire.
 - `ManagerDataModel.SelectedIndex`: selection is in the file, on the wire and in undo. The engine reads it, so this can be intended. See the open questions.
 - 26 Core controls hold view state: `IsExpanded`, `Layer.SelectedTabItemIndex`, `IModulator.IsHovered`, five `...IsExpanded` flags on `Entity`. The engine loads all of it.
 - Core controls expose `ICommand` for XAML.

@@ -339,8 +339,8 @@ case Kind.Video:
 
 - The four suites once (tier 2).
 - `docs/DEVELOPMENT.md`: one paragraph "One VideoPlayer" with the kinds and the greyed controls.
-- `docs/plans/vl-categories-plan.md` and `modulated-values-plan.md` name `SequencePlayer`. Ask the owner whether those plans
-  are finished, then remove them or fix the line.
+- `docs/plans/vl-categories-plan.md` names `SequencePlayer`. Ask the owner whether that plan is finished, then remove it
+  or fix the line.
 - Retrospective in the answer. Remove this plan when the owner confirms the work is done.
 
 ## Risks
