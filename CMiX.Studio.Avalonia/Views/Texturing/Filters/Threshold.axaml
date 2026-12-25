@@ -30,10 +30,10 @@
           DataContext="{Binding Blur}"
           Minimum="0" />
 
-      <Modulation:SliderModulatable
-          DataContext="{Binding Invert}" />
-
     </ui:StackPanelPositioned>
+
+    <Modulation:SliderModulatable
+        DataContext="{Binding Invert}" />
 
     <ui:ExpanderIndented
         Header="Ramp"

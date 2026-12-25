@@ -9,10 +9,10 @@
 
   <ui:StackPanelSections>
 
-    <ui:StackPanelPositioned>
+    <Modulation:SliderModulatable
+        DataContext="{Binding Amount}" />
 
-      <Modulation:SliderModulatable
-          DataContext="{Binding Amount}" />
+    <ui:StackPanelPositioned>
 
       <Modulation:DragValueModulatable
           DataContext="{Binding Radius}"

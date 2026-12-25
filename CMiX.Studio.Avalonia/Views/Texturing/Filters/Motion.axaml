@@ -33,16 +33,12 @@
             Maximum="64"
             DataContext="{Binding Samples}" />
 
-        <ui:StackPanelPositioned>
+        <Modulation:DragValueModulatable
+            DataContext="{Binding Mip}"
+            Minimum="0" />
 
-            <Modulation:DragValueModulatable
-                DataContext="{Binding Mip}"
-                Minimum="0" />
-
-            <Modulation:SliderModulatable
-                DataContext="{Binding Softness}" />
-
-        </ui:StackPanelPositioned>
+        <Modulation:SliderModulatable
+            DataContext="{Binding Softness}" />
 
         <ui:ExpanderIndented
             Header="Flow"
@@ -54,15 +50,11 @@
                     <ViewsTexturing:SelectorTexture DataContext="{Binding FlowMapSelector}" />
                 </ui:ContentCaptioned>
 
-                <ui:StackPanelPositioned>
+                <Modulation:DragValueModulatable
+                    DataContext="{Binding Flow}" />
 
-                    <Modulation:DragValueModulatable
-                        DataContext="{Binding Flow}" />
-
-                    <Modulation:SliderModulatable
-                        DataContext="{Binding FlowNeutral}" />
-
-                </ui:StackPanelPositioned>
+                <Modulation:SliderModulatable
+                    DataContext="{Binding FlowNeutral}" />
 
             </ui:StackPanelSections>
 

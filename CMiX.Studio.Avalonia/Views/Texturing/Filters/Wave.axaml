@@ -19,27 +19,19 @@
     <Modulation:VectorModulatable
         DataContext="{Binding Phase}" />
 
-    <ui:StackPanelPositioned>
+    <Modulation:DragValueModulatable
+        DataContext="{Binding Angle}" />
 
-      <Modulation:DragValueModulatable
-          DataContext="{Binding Angle}" />
+    <Modulation:SliderModulatable
+        DataContext="{Binding Direction}" />
 
-      <Modulation:SliderModulatable
-          DataContext="{Binding Direction}" />
+    <Modulation:DragValueModulatable
+        DataContext="{Binding Sharpness}"
+        Maximum="1"
+        Minimum="-1" />
 
-    </ui:StackPanelPositioned>
-
-    <ui:StackPanelPositioned>
-
-      <Modulation:DragValueModulatable
-          DataContext="{Binding Sharpness}"
-          Maximum="1"
-          Minimum="-1" />
-
-      <Modulation:SliderModulatable
-          DataContext="{Binding Skew}" />
-
-    </ui:StackPanelPositioned>
+    <Modulation:SliderModulatable
+        DataContext="{Binding Skew}" />
 
     <Modulation:DragValueIntegerModulatable
         Maximum="8"

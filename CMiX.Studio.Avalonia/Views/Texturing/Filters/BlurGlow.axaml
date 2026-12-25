@@ -28,10 +28,10 @@
                 DataContext="{Binding Brightness}"
                 Minimum="0" />
 
-            <Modulation:SliderModulatable
-                DataContext="{Binding GlowAlpha}" />
-
         </ui:StackPanelPositioned>
+
+        <Modulation:SliderModulatable
+            DataContext="{Binding GlowAlpha}" />
 
     </ui:StackPanelSections>
 

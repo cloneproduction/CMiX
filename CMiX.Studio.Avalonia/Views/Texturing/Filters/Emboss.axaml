@@ -21,15 +21,11 @@
         <Modulation:VectorModulatable
             DataContext="{Binding Direction}" />
 
-        <ui:StackPanelPositioned>
+        <Modulation:SliderModulatable
+            DataContext="{Binding Colored}" />
 
-            <Modulation:SliderModulatable
-                DataContext="{Binding Colored}" />
-
-            <Modulation:DragValueModulatable
-                DataContext="{Binding Sharpness}" />
-
-        </ui:StackPanelPositioned>
+        <Modulation:DragValueModulatable
+            DataContext="{Binding Sharpness}" />
 
         <ui:ExpanderIndented
             Header="Height"

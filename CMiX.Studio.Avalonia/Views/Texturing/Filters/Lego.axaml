@@ -26,16 +26,12 @@
         <Modulation:VectorModulatable
             DataContext="{Binding Light}" />
 
-        <ui:StackPanelPositioned>
+        <Modulation:DragValueModulatable
+            DataContext="{Binding MaskBorder}"
+            Minimum="0" />
 
-            <Modulation:DragValueModulatable
-                DataContext="{Binding MaskBorder}"
-                Minimum="0" />
-
-            <Modulation:SliderModulatable
-                DataContext="{Binding HueJitter}" />
-
-        </ui:StackPanelPositioned>
+        <Modulation:SliderModulatable
+            DataContext="{Binding HueJitter}" />
 
     </ui:StackPanelSections>
 

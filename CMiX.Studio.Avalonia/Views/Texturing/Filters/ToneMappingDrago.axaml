@@ -19,6 +19,10 @@
                 DataContext="{Binding WhiteLevel}"
                 Minimum="0" />
 
+        </ui:StackPanelPositioned>
+
+        <ui:StackPanelPositioned>
+
             <Modulation:SliderModulatable
                 DataContext="{Binding Bias}" />
 

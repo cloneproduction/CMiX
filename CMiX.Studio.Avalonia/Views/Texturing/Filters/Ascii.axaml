@@ -17,16 +17,12 @@
 
       <Views:ComboBoxEnumValue IsSearchable="True" Value="{Binding Read}" />
 
-      <ui:StackPanelPositioned>
+      <Modulation:DragValueModulatable
+          DataContext="{Binding Response}"
+          Minimum="0" />
 
-        <Modulation:DragValueModulatable
-            DataContext="{Binding Response}"
-            Minimum="0" />
-
-        <Modulation:SliderModulatable
-            DataContext="{Binding Colorize}" />
-
-      </ui:StackPanelPositioned>
+      <Modulation:SliderModulatable
+          DataContext="{Binding Colorize}" />
 
       <ui:SelectorColor
           DataContext="{Binding Outside}" />

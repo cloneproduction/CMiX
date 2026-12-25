@@ -13,17 +13,13 @@
     <Modulation:DragValueModulatable
         DataContext="{Binding Exposure}" />
 
-    <ui:StackPanelPositioned>
+    <Modulation:DragValueModulatable
+        DataContext="{Binding Contrast}"
+        Maximum="1"
+        Minimum="-1" />
 
-      <Modulation:DragValueModulatable
-          DataContext="{Binding Contrast}"
-          Maximum="1"
-          Minimum="-1" />
-
-      <Modulation:SliderModulatable
-          DataContext="{Binding Pivot}" />
-
-    </ui:StackPanelPositioned>
+    <Modulation:SliderModulatable
+        DataContext="{Binding Pivot}" />
 
     <Modulation:DragValueModulatable
         DataContext="{Binding Saturation}"

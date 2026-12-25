@@ -10,10 +10,10 @@
 
     <ui:StackPanelSections>
 
-        <ui:StackPanelPositioned>
+        <Modulation:SliderModulatable
+            DataContext="{Binding Amount}" />
 
-            <Modulation:SliderModulatable
-                DataContext="{Binding Amount}" />
+        <ui:StackPanelPositioned>
 
             <Modulation:DragValueModulatable
                 DataContext="{Binding Size}"
@@ -27,10 +27,10 @@
                 Maximum="65535"
                 Minimum="0" />
 
-            <Modulation:SliderModulatable
-                DataContext="{Binding GreyScale}" />
-
         </ui:StackPanelPositioned>
+
+        <Modulation:SliderModulatable
+            DataContext="{Binding GreyScale}" />
 
     </ui:StackPanelSections>
 

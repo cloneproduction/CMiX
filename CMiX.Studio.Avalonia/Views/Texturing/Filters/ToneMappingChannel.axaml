@@ -13,15 +13,11 @@
 
         <Views:ComboBoxEnumValue Value="{Binding Curve}" />
 
-        <ui:StackPanelPositioned>
+        <Modulation:DragValueModulatable
+            DataContext="{Binding Exposure}" />
 
-            <Modulation:DragValueModulatable
-                DataContext="{Binding Exposure}" />
-
-            <Modulation:SliderModulatable
-                DataContext="{Binding Amount}" />
-
-        </ui:StackPanelPositioned>
+        <Modulation:SliderModulatable
+            DataContext="{Binding Amount}" />
 
         <ui:ExpanderIndented
             Header="Luminance"

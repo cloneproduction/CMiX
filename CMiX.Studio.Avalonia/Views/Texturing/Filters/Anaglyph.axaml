@@ -11,15 +11,11 @@
 
     <ui:StackPanelSections>
 
-        <ui:StackPanelPositioned>
+        <Modulation:DragValueModulatable
+            DataContext="{Binding Shift}" />
 
-            <Modulation:DragValueModulatable
-                DataContext="{Binding Shift}" />
-
-            <Modulation:SliderModulatable
-                DataContext="{Binding Neutral}" />
-
-        </ui:StackPanelPositioned>
+        <Modulation:SliderModulatable
+            DataContext="{Binding Neutral}" />
 
         <Views:ComboBoxEnumValue IsSearchable="True" Value="{Binding DepthRead}" />
 

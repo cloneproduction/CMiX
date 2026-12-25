@@ -10,10 +10,10 @@
 
     <ui:StackPanelSections>
 
-        <ui:StackPanelPositioned>
+        <Modulation:SliderModulatable
+            DataContext="{Binding Amount}" />
 
-            <Modulation:SliderModulatable
-                DataContext="{Binding Amount}" />
+        <ui:StackPanelPositioned>
 
             <Modulation:DragValueModulatable
                 DataContext="{Binding Length}" />
@@ -44,16 +44,12 @@
 
         </ui:StackPanelPositioned>
 
-        <ui:StackPanelPositioned>
+        <Modulation:SliderModulatable
+            DataContext="{Binding Vignette}" />
 
-            <Modulation:SliderModulatable
-                DataContext="{Binding Vignette}" />
-
-            <Modulation:DragValueModulatable
-                DataContext="{Binding Gain}"
-                Minimum="0" />
-
-        </ui:StackPanelPositioned>
+        <Modulation:DragValueModulatable
+            DataContext="{Binding Gain}"
+            Minimum="0" />
 
     </ui:StackPanelSections>
 

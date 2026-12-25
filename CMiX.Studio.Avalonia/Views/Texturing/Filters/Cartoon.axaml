@@ -10,17 +10,17 @@
 
     <ui:StackPanelSections>
 
+        <Modulation:SliderModulatable
+            DataContext="{Binding Amount}" />
+
+        <Modulation:DragValueModulatable
+            DataContext="{Binding Radius}"
+            Minimum="0" />
+
+        <Modulation:SliderModulatable
+            DataContext="{Binding EdgeBoost}" />
+
         <ui:StackPanelPositioned>
-
-            <Modulation:SliderModulatable
-                DataContext="{Binding Amount}" />
-
-            <Modulation:DragValueModulatable
-                DataContext="{Binding Radius}"
-                Minimum="0" />
-
-            <Modulation:SliderModulatable
-                DataContext="{Binding EdgeBoost}" />
 
             <Modulation:DragValueModulatable
                 DataContext="{Binding ColorBoost}" />

@@ -19,18 +19,14 @@
             Maximum="64"
             DataContext="{Binding Count}" />
 
-        <ui:StackPanelPositioned>
+        <Modulation:SliderModulatable
+            DataContext="{Binding Curve}" />
 
-            <Modulation:SliderModulatable
-                DataContext="{Binding Curve}" />
+        <Modulation:DragValueModulatable
+            DataContext="{Binding Angle}" />
 
-            <Modulation:DragValueModulatable
-                DataContext="{Binding Angle}" />
-
-            <Modulation:SliderModulatable
-                DataContext="{Binding Jitter}" />
-
-        </ui:StackPanelPositioned>
+        <Modulation:SliderModulatable
+            DataContext="{Binding Jitter}" />
 
         <Modulation:DragValueIntegerModulatable
             Maximum="65535"
@@ -45,16 +41,12 @@
             ResetCommand="{Binding TapBlend.ResetCommand}"
             SelectedItem="{Binding TapBlend.Value}" />
 
-        <ui:StackPanelPositioned>
+        <Modulation:SliderModulatable
+            DataContext="{Binding Fade}" />
 
-            <Modulation:SliderModulatable
-                DataContext="{Binding Fade}" />
-
-            <Modulation:DragValueModulatable
-                DataContext="{Binding Mip}"
-                Minimum="0" />
-
-        </ui:StackPanelPositioned>
+        <Modulation:DragValueModulatable
+            DataContext="{Binding Mip}"
+            Minimum="0" />
 
     </ui:StackPanelSections>
 

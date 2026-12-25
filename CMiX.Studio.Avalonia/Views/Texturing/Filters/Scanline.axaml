@@ -10,16 +10,12 @@
 
     <ui:StackPanelSections>
 
-        <ui:StackPanelPositioned>
+        <Modulation:SliderModulatable
+            DataContext="{Binding Amount}" />
 
-            <Modulation:SliderModulatable
-                DataContext="{Binding Amount}" />
-
-            <Modulation:DragValueModulatable
-                DataContext="{Binding Brightness}"
-                Minimum="0" />
-
-        </ui:StackPanelPositioned>
+        <Modulation:DragValueModulatable
+            DataContext="{Binding Brightness}"
+            Minimum="0" />
 
         <Modulation:VectorModulatable
             DataContext="{Binding Frequency}" />

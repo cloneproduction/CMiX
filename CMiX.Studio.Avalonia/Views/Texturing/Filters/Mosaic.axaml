@@ -14,27 +14,27 @@
     <Modulation:VectorModulatable
         DataContext="{Binding CellSize}" />
 
+    <Modulation:SliderModulatable
+        DataContext="{Binding Stagger}" />
+
+    <Modulation:DragValueModulatable
+        DataContext="{Binding GridAngle}" />
+
+    <Modulation:DragValueModulatable
+        DataContext="{Binding Sides}"
+        Minimum="0" />
+
     <ui:StackPanelPositioned>
-
-      <Modulation:SliderModulatable
-          DataContext="{Binding Stagger}" />
-
-      <Modulation:DragValueModulatable
-          DataContext="{Binding GridAngle}" />
-
-    </ui:StackPanelPositioned>
-
-    <ui:StackPanelPositioned>
-
-      <Modulation:DragValueModulatable
-          DataContext="{Binding Sides}"
-          Minimum="0" />
 
       <Modulation:SliderModulatable
           DataContext="{Binding Roundness}" />
 
       <Modulation:SliderModulatable
           DataContext="{Binding Star}" />
+
+    </ui:StackPanelPositioned>
+
+    <ui:StackPanelPositioned>
 
       <Modulation:DragValueModulatable
           DataContext="{Binding ShapeStretch}"
@@ -68,10 +68,10 @@
     <ui:SelectorColor
         DataContext="{Binding Background}" />
 
-    <ui:StackPanelPositioned>
+    <Modulation:SliderModulatable
+        DataContext="{Binding Flatten}" />
 
-      <Modulation:SliderModulatable
-          DataContext="{Binding Flatten}" />
+    <ui:StackPanelPositioned>
 
       <Modulation:DragValueModulatable
           DataContext="{Binding Jitter}"
@@ -81,10 +81,10 @@
           DataContext="{Binding Repeat}"
           Minimum="0" />
 
-      <Modulation:SliderModulatable
-          DataContext="{Binding Mirror}" />
-
     </ui:StackPanelPositioned>
+
+    <Modulation:SliderModulatable
+        DataContext="{Binding Mirror}" />
 
   </ui:StackPanelSections>
 

@@ -22,10 +22,10 @@
                 DataContext="{Binding WhiteLevel}"
                 Minimum="0" />
 
-            <Modulation:SliderModulatable
-                DataContext="{Binding Amount}" />
-
         </ui:StackPanelPositioned>
+
+        <Modulation:SliderModulatable
+            DataContext="{Binding Amount}" />
 
         <ui:ExpanderIndented
             Header="Luminance"

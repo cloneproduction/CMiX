@@ -13,16 +13,12 @@
 
       <Views:ComboBoxEnumValue IsSearchable="True" Value="{Binding Read}" />
 
-      <ui:StackPanelPositioned>
+      <Modulation:SliderModulatable
+          DataContext="{Binding Invert}" />
 
-        <Modulation:SliderModulatable
-            DataContext="{Binding Invert}" />
-
-        <Modulation:DragValueModulatable
-            DataContext="{Binding Opacity}"
-            Minimum="0" />
-
-      </ui:StackPanelPositioned>
+      <Modulation:DragValueModulatable
+          DataContext="{Binding Opacity}"
+          Minimum="0" />
 
       <Views:ComboBoxEnumValue Value="{Binding AlphaBlend}" />
 

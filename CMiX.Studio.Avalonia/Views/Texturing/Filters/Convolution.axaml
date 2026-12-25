@@ -14,10 +14,10 @@
 
         <Views:ComboBoxEnumValue Value="{Binding Kernel}" />
 
-        <ui:StackPanelPositioned>
+        <Modulation:SliderModulatable
+            DataContext="{Binding Amount}" />
 
-            <Modulation:SliderModulatable
-                DataContext="{Binding Amount}" />
+        <ui:StackPanelPositioned>
 
             <Modulation:DragValueModulatable
                 DataContext="{Binding Angle}" />
