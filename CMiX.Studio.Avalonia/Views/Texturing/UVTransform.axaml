@@ -23,8 +23,8 @@
             DataContext="{Binding Rotation}" />
 
         <Modulation:Vector2Modulatable
-            Caption="Translate"
-            DataContext="{Binding Location}" />
+            Caption="{Binding Label}"
+            DataContext="{Binding Translate}" />
 
     </ui:StackPanelSections>
 

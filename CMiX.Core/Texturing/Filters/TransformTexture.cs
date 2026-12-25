@@ -11,7 +11,7 @@ public class TransformTexture : TextureFilterBase
 {
     public TransformTexture(PartFactory parts) : base(parts)
     {
-        Location = parts.Make<ModulatableVector2>().Labeled(nameof(Location));
+        Translate = parts.Make<ModulatableVector2>().Labeled(nameof(Translate));
         Scale = parts.Make<ModulatableVector2>().Labeled(nameof(Scale));
         Rotation = parts.Modulatable<float>().Labeled(nameof(Rotation));
         Uniform = parts.Modulatable<float>().Labeled(nameof(Uniform));
@@ -20,12 +20,12 @@ public class TransformTexture : TextureFilterBase
         Bindables =
         [
             Rotation, Uniform,
-            Location.X, Location.Y,
+            Translate.X, Translate.Y,
             Scale.X, Scale.Y
         ];
     }
 
-    public ModulatableVector2 Location { get; }
+    public ModulatableVector2 Translate { get; }
     public ModulatableVector2 Scale { get; }
     public ModulatableValue<float> Rotation { get; }
     public ModulatableValue<float> Uniform { get; }
