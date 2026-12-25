@@ -79,6 +79,7 @@ public sealed partial class TreeNode : ObservableObject, IDisposable
 
         counts.Count();
         counts.WatchAsset();
+        counts.WatchModulators();
         Children.CollectionChanged += OnChildrenChanged;
     }
 
@@ -208,6 +209,7 @@ public sealed partial class TreeNode : ObservableObject, IDisposable
             hiddenSource.PropertyChanged -= OnHiddenChanged;
 
         counts.UnwatchAsset();
+        counts.UnwatchModulators();
 
         if (ChildManager is not null)
         {

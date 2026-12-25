@@ -2,9 +2,11 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 using System.Collections.Generic;
+using System.Collections.Specialized;
 using System.ComponentModel;
 using System.Linq;
 using CMiX.Core.Assets;
+using CMiX.Core.Modulation;
 using CMiX.Core.Texturing.Sources;
 using CMiX.Studio.Avalonia.Tree.Badges;
 using CMiX.Studio.Avalonia.Tree.Kinds;
@@ -54,6 +56,18 @@ internal sealed class EntryCounts
             selector.PropertyChanged -= OnAssetSelectorChanged;
     }
 
+    public void WatchModulators()
+    {
+        if (entry.Item is IModulatable modulatable)
+            modulatable.ModulatorManager.ManagerData.Items.CollectionChanged += OnModulatorsChanged;
+    }
+
+    public void UnwatchModulators()
+    {
+        if (entry.Item is IModulatable modulatable)
+            modulatable.ModulatorManager.ManagerData.Items.CollectionChanged -= OnModulatorsChanged;
+    }
+
     // An entry with no entries below is closed for its badges.
     public void UpdateIsOpen() => entry.Badges.IsOpen = entry.IsExpanded && entry.Children.Count > 0;
 
@@ -80,7 +94,15 @@ internal sealed class EntryCounts
                 counts[category] = counts.GetValueOrDefault(category) + number;
         }
 
-        return counts.Select(count => new KindCount(count.Key, count.Value)).ToList();
+        var kindCounts = counts.Select(count => new KindCount(count.Key, count.Value)).ToList();
+        if (entry.Item is IModulatable modulatable)
+        {
+            var modulators = KindCount.OfItems(TreeCategory.Modulator, modulatable.ModulatorManager.ManagerData.Items);
+            if (modulators.Count > 0)
+                kindCounts.Add(modulators);
+        }
+
+        return kindCounts;
     }
 
     private int ComputeMissingCount() => (IsMissingAsset ? 1 : 0) + entry.Children.Sum(child => child.Badges.MissingCount);
@@ -118,6 +140,8 @@ internal sealed class EntryCounts
 
         parentCounts?.RecountHidden();
     }
+
+    private void OnModulatorsChanged(object? sender, NotifyCollectionChangedEventArgs e) => RecountKinds();
 
     private void OnAssetSelectorChanged(object? sender, PropertyChangedEventArgs e)
     {

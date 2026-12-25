@@ -1,6 +1,11 @@
+using CMiX.Core.Compositing;
 using CMiX.Core.Entities;
+using CMiX.Core.Modulation;
 using CMiX.Core.Modulation.Modifiers;
+using CMiX.Core.Modulation.Modulators;
 using CMiX.Core.Texturing.Filters;
+using CMiX.Core.Texturing.Sources;
+using CMiX.Foundation;
 using CMiX.Foundation.Undo;
 using CMiX.Studio.Avalonia.Tests.Support;
 using CMiX.Studio.Avalonia.Tree.Badges;
@@ -117,6 +122,130 @@ public class ProjectTreeKindCountsTests
         scene.Layer.ModelEntityManager.AddItem(typeof(Entity));
 
         Assert.Contains(new KindCount(TreeCategory.Entity, 3), scene.LayerNode.Badges.KindCounts);
+    }
+
+    private static void AddModulators(IControl item, int count)
+    {
+        for (var i = 0; i < count; i++)
+            ((IModulatable)item).ModulatorManager.AddItem(typeof(LFOModulator));
+    }
+
+    private static TreeNode FilterNode(Scene scene) => Scene.Group<FiltersGroup>(scene.LayerNode).Children[0];
+
+    [Fact]
+    public void KindCounts_AFilterWithTwoModulators_FollowsTheListOfTheModulators()
+    {
+        var scene = CreateScene();
+        var node = FilterNode(scene);
+        var manager = ((IModulatable)node.Item!).ModulatorManager;
+        Assert.Empty(node.Badges.KindCounts);
+
+        AddModulators(node.Item!, 2);
+        Assert.Equal([new KindCount(TreeCategory.Modulator, 2)], node.Badges.KindCounts);
+
+        AddModulators(node.Item!, 1);
+        Assert.Equal([new KindCount(TreeCategory.Modulator, 3)], node.Badges.KindCounts);
+
+        manager.RemoveItem(manager.ManagerData.Items[0]);
+        Assert.Equal([new KindCount(TreeCategory.Modulator, 2)], node.Badges.KindCounts);
+
+        manager.ClearItems();
+        Assert.Empty(node.Badges.KindCounts);
+    }
+
+    [Fact]
+    public void KindCounts_AModifierWithAModulator_CountsIt()
+    {
+        var scene = CreateScene();
+        var node = Scene.Group<ModifiersGroup>(scene.LayerNode).Children[0];
+
+        AddModulators(node.Item!, 1);
+
+        Assert.Equal([new KindCount(TreeCategory.Modulator, 1)], node.Badges.KindCounts);
+    }
+
+    [Fact]
+    public void KindCounts_AModulatorOnAFilter_StaysOnTheEntryOfTheFilter()
+    {
+        var scene = CreateScene();
+        var node = FilterNode(scene);
+        var layerCounts = scene.LayerNode.Badges.KindCounts.ToList();
+
+        AddModulators(node.Item!, 2);
+
+        Assert.Equal([new KindCount(TreeCategory.Filter, 1)], node.Parent!.Badges.KindCounts);
+        Assert.Equal(layerCounts, scene.LayerNode.Badges.KindCounts);
+        Assert.All(
+            scene.All().Where(entry => !ReferenceEquals(entry, node)),
+            entry => Assert.DoesNotContain(entry.Badges.KindCounts, count => count.Category == TreeCategory.Modulator));
+    }
+
+    [Fact]
+    public void KindCounts_ATextureWithAFilterAndModulators_ShowsTheFilterThenTheModulators()
+    {
+        var scene = TreeFixtures.CreateScene([1], s =>
+        {
+            s.Composition.LayerManager.AddItem(typeof(Gradient));
+            var gradient = (Gradient)s.Composition.LayerManager.ManagerData.Items.Single(item => item is Gradient);
+            gradient.TextureModifierManager.AddItem(typeof(Blur));
+            AddModulators(gradient, 2);
+        });
+        var node = scene.All().Single(entry => entry.Item is Gradient);
+
+        Assert.Equal([new KindCount(TreeCategory.Filter, 1), new KindCount(TreeCategory.Modulator, 2)], node.Badges.KindCounts);
+        Assert.False(node.Badges.ShowsKindCounts);
+
+        node.IsExpanded = false;
+        Assert.True(node.Badges.ShowsKindCounts);
+    }
+
+    [Fact]
+    public void KindCounts_ALoadedProject_CountsTheModulators()
+    {
+        var scene = CreateScene();
+        AddModulators(FilterNode(scene).Item!, 2);
+
+        scene.Project.ApplySnapshot((ProjectModel)scene.Project.ToModel());
+
+        var badges = scene.All().Single(entry => entry.Item is Blur).Badges;
+        Assert.Equal([new KindCount(TreeCategory.Modulator, 2)], badges.KindCounts);
+        Assert.True(badges.ShowsKindCounts);
+        Assert.Equal([new KindCount(TreeCategory.Modulator, 2)], CreateTreeEntryOfBlur(scene).Badges.KindCounts);
+    }
+
+    // The entry in a new tree, made after the modulators.
+    private static TreeNode CreateTreeEntryOfBlur(Scene scene) =>
+        TreeTestScreen.All(CreateTree(scene.Provider).Roots).Single(entry => entry.Item is Blur);
+
+    [Fact]
+    public void KindCounts_AfterTheFilterIsRemoved_DoNotFollowItsModulators()
+    {
+        var scene = CreateScene();
+        var node = FilterNode(scene);
+        var filter = node.Item!;
+        AddModulators(filter, 1);
+        scene.Layer.TextureModifierManager.RemoveItem(filter);
+        var changes = new List<string?>();
+        node.Badges.PropertyChanged += (_, e) => changes.Add(e.PropertyName);
+
+        ((IModulatable)filter).ModulatorManager.ManagerData.Items.Clear();
+
+        Assert.Empty(changes);
+        Assert.Equal([new KindCount(TreeCategory.Modulator, 1)], node.Badges.KindCounts);
+    }
+
+    [Fact]
+    public void ShowsKindCounts_AModulatorOnAFilterAddedToALiveTree_IsTrueAndTheEntryStaysExpanded()
+    {
+        var scene = TreeFixtures.CreateScene();
+        scene.Layer.TextureModifierManager.AddItem(typeof(Blur));
+        var node = FilterNode(scene);
+        var wasExpanded = node.IsExpanded;
+
+        AddModulators(node.Item!, 1);
+
+        Assert.True(node.Badges.ShowsKindCounts);
+        Assert.Equal(wasExpanded, node.IsExpanded);
     }
 
     [Theory]
