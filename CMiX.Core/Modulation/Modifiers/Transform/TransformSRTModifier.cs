@@ -9,7 +9,7 @@ using CMiX.Foundation.Factories;
 namespace CMiX.Core.Modulation.Modifiers;
 
 [ModifierPanel(typeof(Entity))]
-public class TransformSRTModifier : ModeModifier
+public class TransformSRTModifier : ModulatableModifier
 {
     public TransformSRTModifier(PartFactory parts) : base(parts)
     {

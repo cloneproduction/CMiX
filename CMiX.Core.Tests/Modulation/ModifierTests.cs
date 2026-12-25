@@ -42,10 +42,15 @@ public class ModifierTests
             .Where(t => typeof(SpreadModifier).IsAssignableFrom(t))
             .Select(t => new object[] { t });
 
-    public static IEnumerable<object[]> ModeModifierTypesWithNoCount() =>
-        AddableTypes()
-            .Where(t => typeof(ModeModifier).IsAssignableFrom(t) && !typeof(SpreadModifier).IsAssignableFrom(t))
-            .Select(t => new object[] { t });
+    public static TheoryData<Type> TransformModifierTypes =>
+    [
+        typeof(ColorModifier),
+        typeof(RotationModifier),
+        typeof(ScaleModifier),
+        typeof(TexCoordModifier),
+        typeof(TransformSRTModifier),
+        typeof(TranslateModifier),
+    ];
 
     public static TheoryData<Type, Type[]> Owners => new TheoryData<Type, Type[]>
     {
@@ -168,7 +173,7 @@ public class ModifierTests
         },
         { typeof(ColorModifier), new[]
             {
-                "Alpha", "ColorMode", "Hue", "IsExpanded", "ModifierModeSelector.Mode",
+                "Alpha", "ColorMode", "Hue", "IsExpanded",
                 "ModulatorManager", "Saturation", "Value",
             }
         },
@@ -203,13 +208,13 @@ public class ModifierTests
         { typeof(RenderSequenceEntityModifier), new[] { "Control", "EntityType", "IsExpanded", "ModulatorManager" } },
         { typeof(RotationModifier), new[]
             {
-                "IsExpanded", "ModifierModeSelector.Mode", "ModulatorManager",
+                "IsExpanded", "ModulatorManager",
                 "Rotation.X", "Rotation.Y", "Rotation.Z",
             }
         },
         { typeof(ScaleModifier), new[]
             {
-                "IsExpanded", "ModifierModeSelector.Mode", "ModulatorManager",
+                "IsExpanded", "ModulatorManager",
                 "Scale.X", "Scale.Y", "Scale.Z", "Uniform",
             }
         },
@@ -217,21 +222,21 @@ public class ModifierTests
         { typeof(TargetModifier), new[] { "IsExpanded", "ModulatorManager", "Target.X", "Target.Y", "Target.Z" } },
         { typeof(TexCoordModifier), new[]
             {
-                "IsExpanded", "ModifierModeSelector.Mode", "ModulatorManager", "Rotation",
+                "IsExpanded", "ModulatorManager", "Rotation",
                 "Scale.X", "Scale.Y", "Translate.X", "Translate.Y", "Uniform",
             }
         },
         { typeof(TransformSRTModifier), new[]
             {
                 "DirectionXYZ.DirectionX", "DirectionXYZ.DirectionY", "DirectionXYZ.DirectionZ",
-                "IsExpanded", "ModifierModeSelector.Mode", "ModulatorManager",
+                "IsExpanded", "ModulatorManager",
                 "Rotation.X", "Rotation.Y", "Rotation.Z", "Scale.X", "Scale.Y", "Scale.Z", "ScaleUniform",
                 "Translate.X", "Translate.Y", "Translate.Z",
             }
         },
         { typeof(TranslateModifier), new[]
             {
-                "IsExpanded", "ModifierModeSelector.Mode", "ModulatorManager",
+                "IsExpanded", "ModulatorManager",
                 "Position.X", "Position.Y", "Position.Z",
             }
         },
@@ -450,10 +455,17 @@ public class ModifierTests
     }
 
     [Theory]
-    [MemberData(nameof(ModeModifierTypesWithNoCount))]
-    public void Integers_OfAModeModifierWithNoCount_AreEmpty(Type type)
+    [MemberData(nameof(TransformModifierTypes))]
+    public void Integers_OfATransformModifier_AreEmpty(Type type)
     {
         Assert.Empty(Create(type).Modulators.Integers);
+    }
+
+    [Theory]
+    [MemberData(nameof(TransformModifierTypes))]
+    public void ModifierModeSelector_OfATransformModifier_IsNoProperty(Type type)
+    {
+        Assert.Null(type.GetProperty(nameof(SpreadModifier.ModifierModeSelector)));
     }
 
     [Fact]

@@ -3,7 +3,7 @@
 
 namespace CMiX.Core.Modulation.Modifiers;
 
-public record TranslateModifierModel : ModeModifierModel
+public record TranslateModifierModel : ModulatableModifierModel
 {
     public ModulatableVector3Model Position { get; set; } = ModulatableVector3Model.Of(0f, 0f, 0f);
 }

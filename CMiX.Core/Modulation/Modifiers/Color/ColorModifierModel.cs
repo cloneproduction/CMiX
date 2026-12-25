@@ -6,7 +6,7 @@ using CMiX.Foundation.BaseControls;
 
 namespace CMiX.Core.Modulation.Modifiers;
 
-public record ColorModifierModel : ModeModifierModel
+public record ColorModifierModel : ModulatableModifierModel
 {
     public ModulatableValueModel<float> Hue { get; set; } = ModulatableValueModel<float>.Of(0f);
     public ModulatableValueModel<float> Saturation { get; set; } = ModulatableValueModel<float>.Of(0f);

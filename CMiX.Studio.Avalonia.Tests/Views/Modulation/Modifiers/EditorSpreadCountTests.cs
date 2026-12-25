@@ -31,10 +31,10 @@ public class EditorSpreadCountTests : IDisposable
 
     public void Dispose() => windows.Dispose();
 
-    private static T Create<T>() where T : ModeModifier =>
+    private static T Create<T>() where T : ModulatableModifier =>
         (T)TestServiceProviderFactory.Create().GetRequiredService<ControlFactory>().Create(typeof(T));
 
-    private void Show(Control view, ModeModifier modifier)
+    private void Show(Control view, ModulatableModifier modifier)
     {
         view.DataContext = modifier;
         windows.Add(new Window { Content = view, Width = 400, Height = 400 }).Show();
@@ -96,12 +96,12 @@ public class EditorSpreadCountTests : IDisposable
     }
 
     [AvaloniaFact]
-    public void Show_ATranslateCard_HasTheTypeRowAndNoCount()
+    public void Show_ATranslateCard_HasNoTypeRowAndNoCount()
     {
         var view = new ViewTranslateModifier();
         Show(view, Create<Core.Modulation.Modifiers.TranslateModifier>());
 
-        Assert.Single(view.GetVisualDescendants().OfType<ViewModifierModeSelector>());
+        Assert.Empty(view.GetVisualDescendants().OfType<ViewModifierModeSelector>());
         Assert.Empty(view.GetVisualDescendants().OfType<DragValueIntegerModulatable>());
     }
 }

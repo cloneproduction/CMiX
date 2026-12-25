@@ -13,9 +13,6 @@
 
     <ui:StackPanelSections>
 
-        <Views:ModifierModeSelector
-            DataContext="{Binding ModifierModeSelector}" />
-
         <ui:ListBoxCaptioned
             ui:ContentControlSlots.ReservesTrailing="True"
             Caption="Color Mode"

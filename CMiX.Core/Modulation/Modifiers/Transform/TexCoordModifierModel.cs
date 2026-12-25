@@ -3,7 +3,7 @@
 
 namespace CMiX.Core.Modulation.Modifiers;
 
-public record TexCoordModifierModel : ModeModifierModel
+public record TexCoordModifierModel : ModulatableModifierModel
 {
     public ModulatableVector2Model Translate { get; set; } = ModulatableVector2Model.Of(0f, 0f);
     public ModulatableVector2Model Scale { get; set; } = ModulatableVector2Model.Of(1.0f, 1.0f);

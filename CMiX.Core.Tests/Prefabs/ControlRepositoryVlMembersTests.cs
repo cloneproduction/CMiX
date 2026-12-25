@@ -32,13 +32,15 @@ public class ControlRepositoryVlMembersTests
         Assert.IsType<ObservableCollection<IControl>>(repository.Controls);
     }
 
-    public static IEnumerable<object[]> ModeModifierTypes() =>
-        typeof(ModeModifier).Assembly.GetTypes()
-            .Where(t => !t.IsAbstract && typeof(ModeModifier).IsAssignableFrom(t))
-            .Select(t => new object[] { t });
+    private static IEnumerable<Type> ConcreteTypesOf(Type baseType) =>
+        typeof(SpreadModifier).Assembly.GetTypes()
+            .Where(t => !t.IsAbstract && baseType.IsAssignableFrom(t));
+
+    public static IEnumerable<object[]> SpreadModifierTypes() =>
+        ConcreteTypesOf(typeof(SpreadModifier)).Select(t => new object[] { t });
 
     [Theory]
-    [MemberData(nameof(ModeModifierTypes))]
+    [MemberData(nameof(SpreadModifierTypes))]
     public void Type_OfAModifierWithAMode_ImplementsIModeModifier(Type modifierType)
     {
         Assert.True(typeof(IModeModifier).IsAssignableFrom(modifierType),
@@ -46,31 +48,12 @@ public class ControlRepositoryVlMembersTests
     }
 
     [Fact]
-    public void ModeModifierTypes_OfTheCoreAssembly_AreTheNineModifiersWithAMode()
-    {
-        string[] expected =
-        [
-            nameof(CircularSpreadModifier), nameof(ColorModifier), nameof(LinearModifier), nameof(RandomModifier),
-            nameof(RotationModifier), nameof(ScaleModifier), nameof(TexCoordModifier), nameof(TransformSRTModifier),
-            nameof(TranslateModifier)
-        ];
-
-        var actual = ModeModifierTypes().Select(row => ((Type)row[0]).Name).Order(StringComparer.Ordinal);
-
-        Assert.Equal(expected, actual);
-    }
-
-    [Fact]
-    public void SpreadModifierTypes_OfTheCoreAssembly_AreTheThreeModifiersWithACount()
+    public void SpreadModifierTypes_OfTheCoreAssembly_AreTheThreeModifiersWithAModeAndACount()
     {
         string[] expected = [nameof(CircularSpreadModifier), nameof(LinearModifier), nameof(RandomModifier)];
 
-        var actual = typeof(SpreadModifier).Assembly.GetTypes()
-            .Where(t => !t.IsAbstract && typeof(SpreadModifier).IsAssignableFrom(t))
-            .Select(t => t.Name)
-            .Order(StringComparer.Ordinal);
-
-        Assert.Equal(expected, actual);
+        Assert.Equal(expected, ConcreteTypesOf(typeof(SpreadModifier)).Select(t => t.Name).Order(StringComparer.Ordinal));
+        Assert.Equal(expected, ConcreteTypesOf(typeof(IModeModifier)).Select(t => t.Name).Order(StringComparer.Ordinal));
     }
 
     [Theory]

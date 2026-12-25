@@ -6,7 +6,7 @@ using CMiX.Foundation.BaseControls;
 
 namespace CMiX.Core.Modulation.Modifiers;
 
-public record TransformSRTModifierModel : ModeModifierModel
+public record TransformSRTModifierModel : ModulatableModifierModel
 {
     public ModulatableVector3Model Translate { get; set; } = ModulatableVector3Model.Of(0f, 0f, 0f);
     public ModulatableVector3Model Scale { get; set; } = ModulatableVector3Model.Of(1f, 1f, 1f);

@@ -27,17 +27,15 @@ public class ColorModifierTests : IDisposable
     private static double RightOf(Control control, Control root) =>
         control.TranslatePoint(new Point(control.Bounds.Width, 0), root)!.Value.X;
 
-    [AvaloniaTheory]
-    [InlineData("Type")]
-    [InlineData("Color Mode")]
-    public void Show_AListRowAndTheValueRows_EndTheirValueAtTheSameX(string caption)
+    [AvaloniaFact]
+    public void Show_TheColorModeRowAndTheValueRows_EndTheirValueAtTheSameX()
     {
         var modifier = TestServiceProviderFactory.Create().GetRequiredService<ControlFactory>().Create(typeof(ColorModifier));
         var view = new ViewColorModifier { DataContext = modifier };
         windows.Add(new Window { Content = view, Width = 400, Height = 400 }).Show();
         Dispatcher.UIThread.RunJobs();
 
-        var list = view.GetVisualDescendants().OfType<ListBoxCaptioned>().Single(row => row.Caption == caption)
+        var list = view.GetVisualDescendants().OfType<ListBoxCaptioned>().Single(row => row.Caption == "Color Mode")
             .GetVisualDescendants().OfType<ListBox>().Single();
         var value = view.GetVisualDescendants().OfType<DragValueModulatable>().First()
             .GetVisualDescendants().OfType<Border>().First(border => border.Name == "mainBorder");
