@@ -40,7 +40,7 @@
             <ui:StackPanelSections>
 
                 <ui:ContentCaptioned Caption="Match Texture">
-                    <ViewsTexturing:SelectorTexture DataContext="{Binding MatchTextureSelector}" />
+                    <ViewsTexturing:SelectorTexture DataContext="{Binding MatchSelector}" />
                 </ui:ContentCaptioned>
 
                 <ui:SelectorColor

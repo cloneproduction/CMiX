@@ -39,4 +39,10 @@ public class FilterLegacyKeyTests
     {
         Assert.Equal(3, Load<MapColor2DModel>("MapTextureSelector", SavedSelector).MapSelector.ManagerData.SelectedIndex);
     }
+
+    [Fact]
+    public void Deserialize_TheKeyMatchTextureSelectorOfSiftHSV_LoadsMatchSelector()
+    {
+        Assert.Equal(3, Load<SiftHSVModel>("MatchTextureSelector", SavedSelector).MatchSelector.ManagerData.SelectedIndex);
+    }
 }
