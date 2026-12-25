@@ -33,4 +33,10 @@ public class FilterLegacyKeyTests
     {
         Assert.Equal(3, Load<SetAlphaModel>("TextureSelector", SavedSelector).AlphaSelector.ManagerData.SelectedIndex);
     }
+
+    [Fact]
+    public void Deserialize_TheKeyMapTextureSelectorOfMapColor2D_LoadsMapSelector()
+    {
+        Assert.Equal(3, Load<MapColor2DModel>("MapTextureSelector", SavedSelector).MapSelector.ManagerData.SelectedIndex);
+    }
 }

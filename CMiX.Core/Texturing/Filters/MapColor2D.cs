@@ -14,7 +14,7 @@ public class MapColor2D : TextureFilterBase
 {
     public MapColor2D(PartFactory parts) : base(parts)
     {
-        MapTextureSelector = parts.Make<PrefabManager>();
+        MapSelector = parts.Make<PrefabManager>();
         Mode = parts.Value<MapColor2DMode>().Labeled(nameof(Mode));
         Start = parts.Make<ModulatableVector2>().Labeled(nameof(Start));
         End = parts.Make<ModulatableVector2>().Labeled(nameof(End));
@@ -25,8 +25,8 @@ public class MapColor2D : TextureFilterBase
     }
 
     // The color map, Input 2 of the node.
-    public PrefabManager MapTextureSelector { get; }
-    public override IEnumerable<PrefabManager> TextureSelectors => [MapTextureSelector];
+    public PrefabManager MapSelector { get; }
+    public override IEnumerable<PrefabManager> TextureSelectors => [MapSelector];
 
     public GenericValue<MapColor2DMode> Mode { get; }
     public ModulatableVector2 Start { get; }
