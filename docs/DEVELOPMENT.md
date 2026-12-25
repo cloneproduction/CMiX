@@ -307,6 +307,32 @@ public GenericValueModel<float> Speed { get; set; } = new(1.0f);        // BlurM
 - `UniqueIdTests` fails when two parts have one ID. `TwoPeerTests` fails when a value does not reach the engine.
   `ModelNamesTests` fails when a property of a model has no control property with its name.
 
+## A new filter
+
+A filter has these files. Reflection finds the filter, its model and its view by name.
+
+- `CMiX.Core/Texturing/Filters`: the class `X : TextureFilterBase` with `[FilterCategory(...)]`, the model
+  `record XModel : TextureFilterModel`, and `XPresets` when the filter has presets.
+- `CMiX.Studio.Avalonia/Views/Texturing/Filters`: the view `X.axaml`.
+
+Add the filter by hand to these lists:
+
+- `FactoryPresets.Lists`, when it has presets.
+- `CMiX.Studio.Avalonia.Tests/SectionColorTests.expected.txt`, when its view has a section.
+- `CMiX.Engine/CMiX_ENGINE.Definitions.vl`. The owner patches this file.
+
+The rules of the class and the view (see also Values, defaults and reset):
+
+- A part property is `{ get; }`. The constructor makes it with `parts...Labeled(nameof(X))`.
+- A texture selector has the name `<Role>Selector`, for example `MapSelector`. List it in `TextureSelectors`.
+  Put its row in a `ContentCaptioned` with a caption. Each selector refuses a texture loop.
+- An enum value row is `<Views:ComboBoxEnumValue Value="{Binding X}" />`. The value gives the list, the caption and the reset.
+- A color row is a `ui:SelectorColor` with only a `DataContext`. The label gives the caption.
+- A float value from 0 to 1 is a `SliderModulatable` with no limits written. Another number is a drag value.
+- The rows Ramp, Cycles and Phase are the part `EditorFilterRamp`.
+- A ToneMapping filter derives from `ToneMappingBase`, and its model from `ToneMappingBaseModel`.
+- A renamed property keeps its old JSON key with `[JsonPropertyName]`. `FilterLegacyKeyTests` shows the test.
+
 ## Presets
 
 A preset is a set of settings of one filter. The user picks it in the preset list
