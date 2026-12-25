@@ -364,13 +364,6 @@ public class ModifierTests
 
     [Theory]
     [MemberData(nameof(AddableModifierTypes))]
-    public void AddableModifierType_OfThePanel_IsAnIModifier(Type type)
-    {
-        Assert.True(typeof(IModifier).IsAssignableFrom(type), $"{type.Name} is not an IModifier.");
-    }
-
-    [Theory]
-    [MemberData(nameof(AddableModifierTypes))]
     public void AddableModifierType_OfThePanel_IsAModifier(Type type)
     {
         Assert.True(typeof(Modifier).IsAssignableFrom(type), $"{type.Name} is not a Modifier.");
