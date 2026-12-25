@@ -241,6 +241,7 @@ The compiler does not check these names. Ask the owner before you change one.
 - Tests run in two tiers. Never a full suite before the end of a plan.
   1. Each step: `--filter FullyQualifiedName~<Type>Tests` for every type that changed, the tests that the brief
      names, SizeLiteralTests, ColorLiteralTests, CaptionBindingTests, TestNameTests, XmlnsPrefixTests and StaticStateTests.
+     A new or moved file also runs FolderTests and OneTypePerFileTests.
      A changed shared control (Card, EntryContent) also runs the tests that name it. A new or removed
      expander also runs SectionColorTests and ExpanderLookTests.
      A step that changes only shader files runs only the three shader test classes.
