@@ -91,6 +91,8 @@ A control never sets the space around itself. Its parent sets it.
 
 ## Input
 
+- A float value from 0 to 1 is a `SliderModulatable`, with no limits written. Every other number is a drag value.
+  `FilterSliderRuleTests` keeps it so for the filter views.
 - A control with a temporary mode (an edit, a rename, a recording, a grab, a drag) implements `IModeTemporary`
   and ends it with `PressEndsMode`: a left press outside commits, a right press cancels and opens no menu
   (`PressRuleTests`).
