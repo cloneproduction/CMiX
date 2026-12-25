@@ -1,0 +1,53 @@
+<Modulation:UserControlLimitedModulatable
+    x:Class="CMiX.Studio.Avalonia.Views.Modulation.VectorModulatable"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:CoreModulation="clr-namespace:CMiX.Core.Modulation;assembly=CMiX.Core"
+    xmlns:Modulation="clr-namespace:CMiX.Studio.Avalonia.Views.Modulation"
+    xmlns:ui="https://github.com/cloneproduction/CMiX.UI"
+    x:Name="vectorModulatable">
+
+    <ItemsControl
+        ui:PositionedControl.Stitched="True"
+        ItemsSource="{Binding Bindables}">
+
+        <ItemsControl.ItemsPanel>
+            <ItemsPanelTemplate>
+                <ui:StackPanelPositioned />
+            </ItemsPanelTemplate>
+        </ItemsControl.ItemsPanel>
+
+        <ItemsControl.DataTemplates>
+            <DataTemplate DataType="{x:Type CoreModulation:ModulatableValue, x:TypeArguments=x:Single}">
+                <Modulation:DragValueModulatable />
+            </DataTemplate>
+            <DataTemplate DataType="{x:Type CoreModulation:ModulatableValue, x:TypeArguments=x:Int32}">
+                <Modulation:DragValueIntegerModulatable />
+            </DataTemplate>
+        </ItemsControl.DataTemplates>
+
+        <ItemsControl.Styles>
+            <Style Selector="ContentPresenter > :is(Modulation|UserControlLimitedModulatable)">
+                <Setter Property="Maximum" Value="{Binding Maximum, ElementName=vectorModulatable}" />
+                <Setter Property="Minimum" Value="{Binding Minimum, ElementName=vectorModulatable}" />
+            </Style>
+            <Style Selector="ContentPresenter:nth-child(1) > :is(Modulation|UserControlLimitedModulatable)">
+                <Setter Property="Caption" Value="{Binding Caption, ElementName=vectorModulatable, StringFormat='{}{0} X', Mode=OneWay}" />
+            </Style>
+            <Style Selector="ContentPresenter:nth-child(2) > :is(Modulation|UserControlLimitedModulatable)">
+                <Setter Property="Caption" Value="Y" />
+                <Setter Property="ui:ControlTitle.Text" Value="{Binding Caption, ElementName=vectorModulatable, StringFormat='{}{0} Y', Mode=OneWay}" />
+            </Style>
+            <Style Selector="ContentPresenter:nth-child(3) > :is(Modulation|UserControlLimitedModulatable)">
+                <Setter Property="Caption" Value="Z" />
+                <Setter Property="ui:ControlTitle.Text" Value="{Binding Caption, ElementName=vectorModulatable, StringFormat='{}{0} Z', Mode=OneWay}" />
+            </Style>
+            <Style Selector="ContentPresenter:nth-child(4) > :is(Modulation|UserControlLimitedModulatable)">
+                <Setter Property="Caption" Value="W" />
+                <Setter Property="ui:ControlTitle.Text" Value="{Binding Caption, ElementName=vectorModulatable, StringFormat='{}{0} W', Mode=OneWay}" />
+            </Style>
+        </ItemsControl.Styles>
+
+    </ItemsControl>
+
+</Modulation:UserControlLimitedModulatable>

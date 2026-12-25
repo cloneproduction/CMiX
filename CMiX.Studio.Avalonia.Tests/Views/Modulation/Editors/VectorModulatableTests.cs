@@ -1,0 +1,232 @@
+// SPDX-FileCopyrightText: 2017-2026 CloneProduction Shanghai Company Limited and CMiX contributors
+// SPDX-License-Identifier: LGPL-3.0-or-later
+
+using Avalonia;
+using Avalonia.Controls;
+using Avalonia.Headless.XUnit;
+using Avalonia.LogicalTree;
+using Avalonia.VisualTree;
+using CMiX.Core.Factories;
+using CMiX.Core.Modulation;
+using CMiX.Core.Modulation.Modifiers;
+using CMiX.Core.Modulation.Modulators;
+using CMiX.Core.Texturing.Filters;
+using CMiX.Studio.Avalonia.Tests.Support;
+using CMiX.Studio.Avalonia.Views.Modulation;
+using CMiX.UI.Controls.Number;
+using CMiX.UI.Positioning;
+using CMiX.UI.Values;
+using Microsoft.Extensions.DependencyInjection;
+using Xunit;
+using ViewGridModifier = CMiX.Studio.Avalonia.Views.GridModifier;
+
+namespace CMiX.Studio.Avalonia.Tests.Views.Modulation.Editors;
+
+public class VectorModulatableTests : IDisposable
+{
+    private readonly TestWindows windows = new();
+    private readonly ControlFactory factory = TestServiceProviderFactory.Create().GetRequiredService<ControlFactory>();
+
+    public void Dispose() => windows.Dispose();
+
+    private T Create<T>() => (T)factory.Create(typeof(T));
+
+    private TView Show<TView>(TView view) where TView : Control
+    {
+        // The assign button of a row shows only with a manager.
+        if (UserControlModulatable.GetModulatorManager(view) is null)
+            UserControlModulatable.SetModulatorManager(view, Create<Kaleidoscope>().ModulatorManager);
+        var window = windows.Add(new Window { Content = view, Width = 400, Height = 400 });
+        window.Show();
+        window.Settle();
+        return view;
+    }
+
+    private static Window WindowOf(Control view) => (Window)TopLevel.GetTopLevel(view)!;
+
+    private static List<UserControlLimitedModulatable> Rows(Control view) =>
+        view.GetVisualDescendants().OfType<UserControlLimitedModulatable>().Where(row => row is not Vector2Modulatable and not VectorModulatable).ToList();
+
+    private static List<UserControlLimitedModulatable> CountRows(ViewGridModifier view) =>
+        Rows(view).Where(row => row is DragValueIntegerModulatable).ToList();
+
+    private static T Inner<T>(Control row) where T : Control => row.GetVisualDescendants().OfType<T>().Single();
+
+    private static Rect Box(Control part, Control root) => new(part.TranslatePoint(default, root)!.Value, part.Bounds.Size);
+
+    // What the user sees of a row, with its boxes from the top left of the first row.
+    private static string Look(UserControlLimitedModulatable row, Control first)
+    {
+        var dragValue = Inner<DragValue>(row);
+        var assign = Inner<ButtonModulatorAssign>(row);
+        return string.Join(" | ",
+            row.GetType().Name, dragValue.GetType().Name,
+            row.Caption, dragValue.Caption, ControlTitle.GetText(row) ?? "no title", ControlTitle.GetText(dragValue) ?? "no title",
+            PositionedControl.GetPosition(row), PositionedControl.GetPosition(dragValue),
+            PositionedControl.GetColumnPosition(row), PositionedControl.GetColumnPosition(dragValue),
+            PositionedControl.GetStitched(row), PositionedControl.GetStitched(dragValue),
+            row.Minimum, row.Maximum, dragValue.Minimum, dragValue.Maximum,
+            Box(row, first), Box(dragValue, first), Box(assign, first));
+    }
+
+    private static List<string> Looks(List<UserControlLimitedModulatable> rows) =>
+        rows.Select(row => Look(row, rows[0])).ToList();
+
+    private static void AssertSameRows(List<UserControlLimitedModulatable> expected, List<UserControlLimitedModulatable> actual)
+    {
+        Assert.Equal(Looks(expected), Looks(actual));
+        Assert.Equal(expected.Select(row => row.DataContext), actual.Select(row => row.DataContext));
+    }
+
+    [AvaloniaTheory]
+    [InlineData("Offset")]
+    [InlineData("")]
+    [InlineData(null)]
+    public void Show_AVector2_LooksAsTheOldEditor(string? caption)
+    {
+        var center = Create<Kaleidoscope>().Center;
+        var old = Show(new Vector2Modulatable { Caption = caption!, DataContext = center, Minimum = -1, Maximum = 1 });
+        var view = Show(new VectorModulatable { Caption = caption!, DataContext = center, Minimum = -1, Maximum = 1 });
+
+        Assert.Equal(2, Rows(view).Count);
+        AssertSameRows(Rows(old), Rows(view));
+        Assert.Equal(old.Bounds, view.Bounds);
+        Assert.Equal(old.DesiredSize, view.DesiredSize);
+    }
+
+    [AvaloniaTheory]
+    [InlineData("Position")]
+    [InlineData("")]
+    [InlineData(null)]
+    public void Show_AVector3_LooksAsTheOldEditor(string? caption)
+    {
+        var translate = Create<TransformSRTModifier>().Translate;
+        var old = Show(new Vector3Modulatable { Caption = caption!, DataContext = translate });
+        var view = Show(new VectorModulatable { Caption = caption!, DataContext = translate });
+
+        Assert.Equal(3, Rows(view).Count);
+        AssertSameRows(Rows(old), Rows(view));
+        Assert.Equal(old.DesiredSize, view.DesiredSize);
+    }
+
+    [AvaloniaTheory]
+    [InlineData("Gain")]
+    [InlineData("")]
+    [InlineData(null)]
+    public void Show_AVector4_LooksAsTheOldEditor(string? caption)
+    {
+        var scale = Create<ColorMatrix>().Scale;
+        var old = Show(new Vector4Modulatable { Caption = caption!, DataContext = scale });
+        var view = Show(new VectorModulatable { Caption = caption!, DataContext = scale });
+
+        Assert.Equal(4, Rows(view).Count);
+        AssertSameRows(Rows(old), Rows(view));
+        Assert.Equal(old.DesiredSize, view.DesiredSize);
+    }
+
+    [AvaloniaFact]
+    public void Show_AWholeNumberVectorWithAMinimumOf1_LooksAsTheCountRowsOfTheGridCard()
+    {
+        var modifier = Create<GridModifier>();
+        var card = Show(new ViewGridModifier { DataContext = modifier });
+        var view = Show(new VectorModulatable { DataContext = modifier.Count, Minimum = 1, Width = CountRows(card)[0].Bounds.Width });
+
+        Assert.Equal(3, Rows(view).Count);
+        Assert.All(Rows(view), row => Assert.Equal(1.0, Inner<DragValueInteger>(row).Minimum));
+        AssertSameRows(CountRows(card), Rows(view));
+    }
+
+    [AvaloniaFact]
+    public void Limits_ChangedAfterTheShow_ReachTheDragValuesOfXAndY()
+    {
+        var view = Show(new VectorModulatable { DataContext = Create<Kaleidoscope>().Center });
+
+        view.Minimum = -1;
+        view.Maximum = 1;
+
+        Assert.Equal([-1.0, -1.0], Rows(view).Select(row => Inner<DragValue>(row).Minimum));
+        Assert.Equal([1.0, 1.0], Rows(view).Select(row => Inner<DragValue>(row).Maximum));
+    }
+
+    [AvaloniaFact]
+    public void Caption_NotSet_NamesEachRowWithTheLabelOfTheVector()
+    {
+        var rows = Rows(Show(new VectorModulatable { DataContext = Create<TransformSRTModifier>().Translate }));
+
+        Assert.Equal(["Translate X", "Y", "Z"], rows.Select(row => row.Caption));
+        Assert.Equal([null, "Translate Y", "Translate Z"], rows.Select(ControlTitle.GetText));
+    }
+
+    [AvaloniaFact]
+    public void Caption_Written_WinsAndKeepsTheLabelsOfTheVector()
+    {
+        var translate = Create<TransformSRTModifier>().Translate;
+        var rows = Rows(Show(new VectorModulatable { Caption = "Position", DataContext = translate }));
+
+        Assert.Equal(["Position X", "Y", "Z"], rows.Select(row => row.Caption));
+        Assert.Equal([null, "Position Y", "Position Z"], rows.Select(ControlTitle.GetText));
+        Assert.Equal("Translate", translate.Label);
+        Assert.Equal(["Translate X", "Translate Y", "Translate Z"], translate.Bindables.Select(part => part.Label));
+    }
+
+    [AvaloniaFact]
+    public void ModulatorManager_OfTheEditor_ReachesEachAssignButton()
+    {
+        var filter = Create<ColorMatrix>();
+        var view = new VectorModulatable { DataContext = filter.Scale };
+        UserControlModulatable.SetModulatorManager(view, filter.ModulatorManager);
+        Show(view);
+
+        var buttons = view.GetVisualDescendants().OfType<ButtonModulatorAssign>().ToList();
+
+        Assert.Equal(4, buttons.Count);
+        Assert.All(buttons, button => Assert.Same(filter.ModulatorManager, button.ModulatorManager));
+        Assert.Equal(filter.Scale.Bindables, buttons.Select(button => button.DataContext));
+    }
+
+    [AvaloniaFact]
+    public void IsReadOnly_OfARowWithAModulator_IsTrueForThatRowOnly()
+    {
+        var filter = Create<Kaleidoscope>();
+        var view = Show(new VectorModulatable { DataContext = filter.Center });
+        filter.ModulatorManager.AddItem(typeof(RandomModulator));
+        var modulator = (RandomModulator)filter.ModulatorManager.ManagerData.Items[0];
+
+        filter.Center.Y.SetModulatorCommand.Execute(new ModulatorOutputSelection(modulator, modulator.Outputs[0]));
+        TestServiceProviderFactory.Pump();
+
+        Assert.Equal([false, true], Rows(view).Select(row => Inner<DragValue>(row).IsReadOnly));
+        Assert.All(Rows(view), row => Assert.True(Inner<ButtonModulatorAssign>(row).IsEffectivelyEnabled));
+    }
+
+    [AvaloniaFact]
+    public void DataContext_ChangedToAnotherVector_ShowsTheRowsOfThatVector()
+    {
+        var filter = Create<ColorMatrix>();
+        var count = Create<GridModifier>().Count;
+        var view = Show(new VectorModulatable { DataContext = filter.Scale });
+
+        view.DataContext = filter.Translate;
+        WindowOf(view).Settle();
+        Assert.Equal(filter.Translate.Bindables, Rows(view).Select(row => row.DataContext));
+        Assert.Equal(["Translate X", "Y", "Z", "W"], Rows(view).Select(row => row.Caption));
+
+        view.DataContext = count;
+        WindowOf(view).Settle();
+        Assert.Equal(count.Bindables, Rows(view).Select(row => row.DataContext));
+        Assert.All(Rows(view), row => Assert.IsType<DragValueIntegerModulatable>(row));
+        Assert.Equal(["Count X", "Y", "Z"], Rows(view).Select(row => row.Caption));
+        Assert.Equal(
+            [ControlPosition.Top, ControlPosition.Middle, ControlPosition.Bottom],
+            Rows(view).Select(row => PositionedControl.GetPosition(Inner<DragValueInteger>(row))));
+    }
+
+    // The badges of a section count the modulated values with the logical tree.
+    [AvaloniaFact]
+    public void LogicalTree_OfTheEditor_HoldsEachRow()
+    {
+        var view = Show(new VectorModulatable { DataContext = Create<ColorMatrix>().Scale });
+
+        Assert.Equal(Rows(view), view.GetLogicalDescendants().OfType<DragValueModulatable>());
+    }
+}
