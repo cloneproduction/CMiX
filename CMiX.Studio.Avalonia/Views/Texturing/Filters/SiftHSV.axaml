@@ -53,7 +53,7 @@
                     Minimum="0" />
 
                 <ui:ContentCaptioned Caption="Other Texture">
-                    <ViewsTexturing:SelectorTexture DataContext="{Binding OtherTextureSelector}" />
+                    <ViewsTexturing:SelectorTexture DataContext="{Binding OtherSelector}" />
                 </ui:ContentCaptioned>
 
                 <ui:SelectorColor

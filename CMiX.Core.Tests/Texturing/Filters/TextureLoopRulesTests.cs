@@ -80,10 +80,10 @@ public class TextureLoopRulesTests
         var a = TextureWith<SiftHSV>(factory, out var sift);
         var b = TextureWith<Displace>(factory, out var displace);
 
-        sift.OtherTextureSelector.AddExistingItem(b);
+        sift.OtherSelector.AddExistingItem(b);
         displace.MapSelector.AddExistingItem(a);
 
-        Assert.Same(b, Assert.Single(sift.OtherTextureSelector.ManagerData.Items));
+        Assert.Same(b, Assert.Single(sift.OtherSelector.ManagerData.Items));
         Assert.Empty(displace.MapSelector.ManagerData.Items);
     }
 }

@@ -14,7 +14,8 @@ public record SiftHSVModel : TextureFilterModel
 {
     [JsonPropertyName("MatchTextureSelector")]
     public PrefabManagerModel MatchSelector { get; set; } = new();
-    public PrefabManagerModel OtherTextureSelector { get; set; } = new();
+    [JsonPropertyName("OtherTextureSelector")]
+    public PrefabManagerModel OtherSelector { get; set; } = new();
     public GenericValueModel<string> KeyColor { get; set; } = new("#FFFFFFFF");
     public ModulatableValueModel<float> HueRange { get; set; } = ModulatableValueModel<float>.Of(1.0f);
     public ModulatableValueModel<float> SaturationRange { get; set; } = ModulatableValueModel<float>.Of(1.0f);

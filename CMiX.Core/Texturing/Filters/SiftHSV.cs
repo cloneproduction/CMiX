@@ -15,7 +15,7 @@ public partial class SiftHSV : TextureFilterBase
     public SiftHSV(PartFactory parts) : base(parts)
     {
         MatchSelector = parts.Make<PrefabManager>();
-        OtherTextureSelector = parts.Make<PrefabManager>();
+        OtherSelector = parts.Make<PrefabManager>();
         KeyColor = parts.Value<string>().Labeled(nameof(KeyColor));
         HueRange = parts.Modulatable<float>().Labeled(nameof(HueRange));
         SaturationRange = parts.Modulatable<float>().Labeled(nameof(SaturationRange));
@@ -34,8 +34,8 @@ public partial class SiftHSV : TextureFilterBase
     public PrefabManager MatchSelector { get; }
 
     // The texture of the other pixels, Input 3 of the node.
-    public PrefabManager OtherTextureSelector { get; }
-    public override IEnumerable<PrefabManager> TextureSelectors => [MatchSelector, OtherTextureSelector];
+    public PrefabManager OtherSelector { get; }
+    public override IEnumerable<PrefabManager> TextureSelectors => [MatchSelector, OtherSelector];
 
     public GenericValue<string> KeyColor { get; }
     public GenericValue<string> MatchColor { get; }
