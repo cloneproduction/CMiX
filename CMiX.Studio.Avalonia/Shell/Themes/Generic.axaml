@@ -10,6 +10,7 @@
                 <ResourceInclude Source="avares://CMiX.Studio.Avalonia/Shell/Themes/Styles/TextBoxTypeWriter.axaml" />
                 <ResourceInclude Source="avares://CMiX.Studio.Avalonia/Shell/Themes/Styles/EllipseSync.axaml" />
                 <ResourceInclude Source="avares://CMiX.Studio.Avalonia/Views/Modulation/SectionEntityModifiers.axaml" />
+                <ResourceInclude Source="avares://CMiX.Studio.Avalonia/Views/Modulation/Editors/FrameModulatable.axaml" />
                 <ResourceInclude Source="avares://CMiX.Studio.Avalonia/Views/Assets/Mesh/FrameMeshShape.axaml" />
                 <ResourceInclude Source="avares://CMiX.Studio.Avalonia/Views/Entities/SectionEntityTexture.axaml" />
                 <ResourceInclude Source="avares://CMiX.Studio.Avalonia/Shell/Themes/Styles/CardComposable.axaml" />

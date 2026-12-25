@@ -6,23 +6,15 @@
     xmlns:Modulation="clr-namespace:CMiX.Studio.Avalonia.Views.Modulation"
     x:Name="toggleButtonModulatable">
 
-    <!-- The caption space of a value row, empty: the button takes the value column. -->
-    <ui:ContentCaptioned>
-        <DockPanel>
-
-            <Modulation:ButtonModulatorAssign
-                DockPanel.Dock="Right" />
-
-            <ui:ToggleButtonCMiX
-                Content="{Binding Caption, ElementName=toggleButtonModulatable, Mode=OneWay}"
-                IsChecked="{Binding Value, Mode=TwoWay}"
-                IsHitTestVisible="{Binding !IsModulated}"
-                ResetCommand="{Binding ResetCommand}"
-                ui:ContentIconLead.IconKey="{Binding (ui:ContentIconLead.IconKey), ElementName=toggleButtonModulatable}"
-                ui:ContentIconLead.IconKeyChecked="{Binding (ui:ContentIconLead.IconKeyChecked), ElementName=toggleButtonModulatable}"
-                ui:PositionedControl.Position="{Binding (ui:PositionedControl.Position), ElementName=toggleButtonModulatable}" />
-
-        </DockPanel>
-    </ui:ContentCaptioned>
+    <Modulation:FrameModulatable>
+        <ui:ToggleButtonCMiX
+            Content="{Binding Caption, ElementName=toggleButtonModulatable, Mode=OneWay}"
+            IsChecked="{Binding Value, Mode=TwoWay}"
+            IsHitTestVisible="{Binding !IsModulated}"
+            ResetCommand="{Binding ResetCommand}"
+            ui:ContentIconLead.IconKey="{Binding (ui:ContentIconLead.IconKey), ElementName=toggleButtonModulatable}"
+            ui:ContentIconLead.IconKeyChecked="{Binding (ui:ContentIconLead.IconKeyChecked), ElementName=toggleButtonModulatable}"
+            ui:PositionedControl.Position="{Binding (ui:PositionedControl.Position), ElementName=toggleButtonModulatable}" />
+    </Modulation:FrameModulatable>
 
 </Modulation:UserControlModulatable>

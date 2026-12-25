@@ -51,8 +51,8 @@ public class VideoPlayerModulationViewTests : IDisposable
 
         var toggle = PlayToggle(view);
 
-        var assign = view.GetVisualDescendants().OfType<ButtonModulatorAssign>()
-            .Single(a => ReferenceEquals(a.GetVisualParent(), toggle.GetVisualParent()));
+        var assign = toggle.FindAncestorOfType<FrameModulatable>()!
+            .GetVisualDescendants().OfType<ButtonModulatorAssign>().Single();
         Assert.Same(player.ModulatorManager, assign.ModulatorManager);
         Assert.True(assign.TranslatePoint(new Point(0, 0), view)!.Value.X > toggle.TranslatePoint(new Point(0, 0), view)!.Value.X);
     }
@@ -138,8 +138,8 @@ public class VideoPlayerModulationViewTests : IDisposable
 
         var doSeek = DoSeekButton(view);
 
-        var assign = view.GetVisualDescendants().OfType<ButtonModulatorAssign>()
-            .Single(a => ReferenceEquals(a.GetVisualParent(), doSeek.GetVisualParent()));
+        var assign = doSeek.FindAncestorOfType<FrameModulatable>()!
+            .GetVisualDescendants().OfType<ButtonModulatorAssign>().Single();
         Assert.Same(player.ModulatorManager, assign.ModulatorManager);
         Assert.True(assign.TranslatePoint(new Point(0, 0), view)!.Value.X > doSeek.TranslatePoint(new Point(0, 0), view)!.Value.X);
     }

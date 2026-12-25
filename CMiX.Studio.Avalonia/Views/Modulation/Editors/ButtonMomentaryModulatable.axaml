@@ -6,21 +6,13 @@
     xmlns:Modulation="clr-namespace:CMiX.Studio.Avalonia.Views.Modulation"
     x:Name="buttonMomentaryModulatable">
 
-    <!-- The caption space of a value row, empty: the button takes the value column. -->
-    <ui:ContentCaptioned>
-        <DockPanel>
-
-            <Modulation:ButtonModulatorAssign
-                DockPanel.Dock="Right" />
-
-            <ui:ButtonMomentary
-                Content="{Binding Caption, ElementName=buttonMomentaryModulatable, Mode=OneWay}"
-                Value="{Binding Value, Mode=TwoWay}"
-                IsHitTestVisible="{Binding !IsModulated}"
-                ResetCommand="{Binding ResetCommand}"
-                ui:PositionedControl.Position="{Binding (ui:PositionedControl.Position), ElementName=buttonMomentaryModulatable}" />
-
-        </DockPanel>
-    </ui:ContentCaptioned>
+    <Modulation:FrameModulatable>
+        <ui:ButtonMomentary
+            Content="{Binding Caption, ElementName=buttonMomentaryModulatable, Mode=OneWay}"
+            Value="{Binding Value, Mode=TwoWay}"
+            IsHitTestVisible="{Binding !IsModulated}"
+            ResetCommand="{Binding ResetCommand}"
+            ui:PositionedControl.Position="{Binding (ui:PositionedControl.Position), ElementName=buttonMomentaryModulatable}" />
+    </Modulation:FrameModulatable>
 
 </Modulation:UserControlModulatable>

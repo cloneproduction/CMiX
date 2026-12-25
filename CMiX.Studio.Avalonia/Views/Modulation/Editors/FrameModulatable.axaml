@@ -1,0 +1,25 @@
+<ResourceDictionary
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:ui="https://github.com/cloneproduction/CMiX.UI"
+    xmlns:Modulation="clr-namespace:CMiX.Studio.Avalonia.Views.Modulation">
+
+    <ControlTheme x:Key="{x:Type Modulation:FrameModulatable}" TargetType="Modulation:FrameModulatable">
+        <Setter Property="Template">
+            <ControlTemplate>
+                <!-- The caption space of a value row, empty: the content takes the value column. -->
+                <ui:ContentCaptioned>
+                    <DockPanel>
+
+                        <Modulation:ButtonModulatorAssign
+                            DockPanel.Dock="Right" />
+
+                        <ContentPresenter Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}" />
+
+                    </DockPanel>
+                </ui:ContentCaptioned>
+            </ControlTemplate>
+        </Setter>
+    </ControlTheme>
+
+</ResourceDictionary>
