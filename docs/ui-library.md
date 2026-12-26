@@ -25,7 +25,7 @@ the folder of the types it serves, for example `PopupClose` in `Popups/Input`. `
 `Popups/Placement` holds where a popup opens: the anchor, the place and the rule (`PopupAnchoring`, `PopupPlacement`).
 `Popups/Frames` holds what a popup looks like: the frame, the card, the tip and the title (`PopupFrame`, `TipContent`).
 `Popups/Input` holds what a press does: open, close, move and pick (`OutsideClick`, `PointerAwayCloser`, `PopupPressDrag`).
-`Drag` holds `ListBoxReorder`, `DragHandle` and `CursorWin32`, the one place that calls user32.
+`Drag` holds `ListBoxReorder`, `DragHandle`, `ResizeDrag` (a grip that changes the height of a body) and `CursorWin32`, the one place that calls user32.
 `Themes` holds `Tokens` (the colors, the sizes, the brushes and the typography), `Styles`, `ControlThemes` (with
 `Menu` and `Popups`) and `Templates` (the shared data templates and items panels).
 

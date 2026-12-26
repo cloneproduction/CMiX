@@ -7,7 +7,7 @@ using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Media;
 using Avalonia.VisualTree;
-using CMiX.UI.Modes;
+using CMiX.UI.Drag;
 using CMiX.UI.Themes;
 using CMiX.UI.Wheel;
 
@@ -82,34 +82,25 @@ public partial class ListBoxCMiX : ListBox
             Bd.Height = MinHeight;
     }
 
-    // The nearest height that shows a whole number of entries, and not less than the minimum.
-    private double SnapHeight(double height, double minimum)
+    // The nearest height that shows a whole number of entries.
+    private double SnapHeight(double height)
     {
-        if (TryGetMetrics(out var entryHeight, out var spacing, out var verticalMargin) && entryHeight > 0)
-        {
-            var entries = (int)Math.Max(0, Math.Round((height - verticalMargin + spacing) / (entryHeight + spacing)));
-            height = HeightOfEntries(entries, entryHeight, spacing, verticalMargin);
-        }
+        if (!TryGetMetrics(out var entryHeight, out var spacing, out var verticalMargin) || entryHeight <= 0)
+            return height;
 
-        return Math.Max(height, minimum);
+        var entries = (int)Math.Max(0, Math.Round((height - verticalMargin + spacing) / (entryHeight + spacing)));
+        return HeightOfEntries(entries, entryHeight, spacing, verticalMargin);
     }
 
     Border? Border { get; set; }
     Border? Bd { get; set; }
-
-    private ResizeDrag? _resize;
 
     protected override void OnApplyTemplate(TemplateAppliedEventArgs e)
     {
         base.OnApplyTemplate(e);
 
         if (Border is not null)
-        {
-            Border.PointerMoved -= Border_PointerMoved;
-            Border.PointerCaptureLost -= Border_PointerCaptureLost;
             Border.RemoveHandler(PointerPressedEvent, Border_PointerPressed);
-            Border.RemoveHandler(PointerReleasedEvent, Border_PointerReleased);
-        }
 
         if (Bd is not null)
             Bd.RemoveHandler(PointerWheelChangedEvent, Bd_PointerWheelChanged);
@@ -118,12 +109,7 @@ public partial class ListBoxCMiX : ListBox
         Bd = e.NameScope.Find<Border>("Bd");
 
         if (Border is not null)
-        {
-            Border.PointerMoved += Border_PointerMoved;
-            Border.PointerCaptureLost += Border_PointerCaptureLost;
             Border.AddHandler(PointerPressedEvent, Border_PointerPressed, RoutingStrategies.Tunnel);
-            Border.AddHandler(PointerReleasedEvent, Border_PointerReleased, RoutingStrategies.Tunnel);
-        }
 
         if (Bd is not null)
         {
@@ -162,90 +148,9 @@ public partial class ListBoxCMiX : ListBox
 
     private void Border_PointerPressed(object? sender, PointerPressedEventArgs e)
     {
-        if (Bd is null || !e.GetCurrentPoint(this).Properties.IsLeftButtonPressed)
+        if (Border is null || Bd is null || !e.GetCurrentPoint(this).Properties.IsLeftButtonPressed)
             return;
 
-        e.Pointer.Capture(Border);
-        _resize = ResizeDrag.Start(this, Bd, e.Pointer, e.GetPosition(this));
-    }
-
-    private void Border_PointerMoved(object? sender, PointerEventArgs e) => _resize?.Track(e.GetPosition(this));
-
-    // The resize ends when the pointer is taken away without a release.
-    private void Border_PointerCaptureLost(object? sender, PointerCaptureLostEventArgs e) => _resize?.CommitMode();
-
-    private void Border_PointerReleased(object? sender, PointerReleasedEventArgs e)
-    {
-        _resize?.CommitMode();
-        e.Pointer.Capture(null);
-    }
-
-    // One resize of the list. A release or a lost capture commits it. Escape or a right press gives back the height of the press.
-    private sealed class ResizeDrag : IModeTemporary
-    {
-        private readonly ListBoxCMiX list;
-        private readonly Border bd;
-        private readonly IPointer pointer;
-        private readonly Point startPoint;
-        private readonly double startBoundsHeight;
-        private readonly double startHeight;
-        private PressEndsMode? pressEnds;
-        private bool ended;
-
-        private ResizeDrag(ListBoxCMiX list, Border bd, IPointer pointer, Point startPoint, double startBoundsHeight, double startHeight)
-        {
-            this.list = list;
-            this.bd = bd;
-            this.pointer = pointer;
-            this.startPoint = startPoint;
-            this.startBoundsHeight = startBoundsHeight;
-            this.startHeight = startHeight;
-        }
-
-        public static ResizeDrag Start(ListBoxCMiX list, Border bd, IPointer pointer, Point startPoint)
-        {
-            var resize = new ResizeDrag(list, bd, pointer, startPoint, bd.Bounds.Height, bd.Height);
-            resize.pressEnds = PressEndsMode.StartTakingClick(list, resize);
-            return resize;
-        }
-
-        public bool IsInMode => !ended;
-
-        // The position is in the units of the list.
-        public void Track(Point at)
-        {
-            if (ended)
-                return;
-
-            bd.Height = list.SnapHeight(at.Y - startPoint.Y + startBoundsHeight, bd.MinHeight);
-        }
-
-        public void CommitMode()
-        {
-            if (ended)
-                return;
-
-            End();
-        }
-
-        public void CancelMode()
-        {
-            if (ended)
-                return;
-
-            bd.Height = startHeight;
-            End();
-        }
-
-        // The release of the capture comes back as a capture lost, which then does nothing.
-        private void End()
-        {
-            ended = true;
-            list._resize = null;
-            pressEnds?.Dispose();
-            pressEnds = null;
-            if (ReferenceEquals(pointer.Captured, list.Border))
-                pointer.Capture(null);
-        }
+        ResizeDrag.Start(this, Border, Bd, SnapHeight, e);
     }
 }
