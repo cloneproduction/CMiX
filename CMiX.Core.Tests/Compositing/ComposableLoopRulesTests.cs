@@ -115,6 +115,37 @@ public class ComposableLoopRulesTests
     }
 
     [Fact]
+    public void MoveItemToManager_AnEntityIntoASceneOfAGroupThatItWears_IsRefused()
+    {
+        var scene = GroupWith(typeof(Entity));
+        var other = (Composition)AddTo(scene.Compositions, typeof(Composition));
+        var otherLayer = (Layer)AddTo(other.LayerManager, typeof(Layer));
+        var entity = AddTo(otherLayer.ModelEntityManager, typeof(Entity));
+        WornBy(entity).AddExistingItem(scene.Group);
+
+        Assert.False(scene.Layer.ModelEntityManager.MoveItemToManager(entity, otherLayer.ModelEntityManager, 0).Moved);
+        Assert.False(scene.Layer.ModelEntityManager.MoveItemToManager(entity, otherLayer.ModelEntityManager, 0).Moved);
+
+        Assert.DoesNotContain(entity, scene.Layer.ModelEntityManager.ManagerData.Items);
+        Assert.Same(entity, Assert.Single(otherLayer.ModelEntityManager.ManagerData.Items));
+    }
+
+    [Fact]
+    public void MoveItemToManager_AnEntityIntoASceneOfAGroupThatItDoesNotWear_Moves()
+    {
+        var scene = GroupWith(typeof(Entity));
+        var other = (Composition)AddTo(scene.Compositions, typeof(Composition));
+        var otherLayer = (Layer)AddTo(other.LayerManager, typeof(Layer));
+        var entity = AddTo(otherLayer.ModelEntityManager, typeof(Entity));
+        var beside = (Composition)AddTo(scene.Compositions, typeof(Composition));
+        WornBy(entity).AddExistingItem(beside);
+
+        Assert.True(scene.Layer.ModelEntityManager.MoveItemToManager(entity, otherLayer.ModelEntityManager, 0).Moved);
+
+        Assert.Contains(entity, scene.Layer.ModelEntityManager.ManagerData.Items);
+    }
+
+    [Fact]
     public void MoveItemToManager_AGroupIntoAGroupBeside_Moves()
     {
         var scene = GroupWith(typeof(Entity));

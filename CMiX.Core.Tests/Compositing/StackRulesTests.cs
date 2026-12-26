@@ -191,6 +191,26 @@ public class StackRulesTests
     }
 
     [Fact]
+    public void MoveItemInNewScene_AnEntityIntoAGroupThatItWears_ChangesNothing()
+    {
+        var group = AddGroup(Root, 1);
+        var other = AddGroup(Root, 2);
+        AddScene(group.LayerManager);
+        var from = AddScene(other.LayerManager);
+        from.ModelEntityManager.AddItem(typeof(Entity));
+        var entity = (Entity)from.ModelEntityManager.ManagerData.Items[0];
+        entity.Texture.DiffuseTexture.TextureManager.AddExistingItem(group);
+        undo.Clear();
+
+        Assert.Null(rules.MoveItemInNewScene(entity, from.ModelEntityManager, group.LayerManager, 0));
+        Assert.Null(rules.MoveItemInNewScene(entity, from.ModelEntityManager, group.LayerManager, 0));
+
+        Assert.Single(group.LayerManager.ManagerData.Items);
+        Assert.Same(entity, Assert.Single(from.ModelEntityManager.ManagerData.Items));
+        Assert.Equal(0, undo.StepCount);
+    }
+
+    [Fact]
     public void GroupItems_TwoItems_KeepsTheirOrder()
     {
         var a = AddGroup(Root, 1);

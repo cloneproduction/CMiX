@@ -8,17 +8,17 @@ namespace CMiX.Core.Compositing;
 
 public static class ComposableLoopRules
 {
-    // True when the composable holds the wearer, at any depth. The wearer would render itself.
-    public static bool WouldLoop(IControl wearer, IComposable worn) => Reaches((IControl)worn, wearer, []);
+    // True when the item reaches the holder through the items that it holds or wears, at any depth. The holder would render itself.
+    public static bool WouldLoop(IControl holder, IControl item) => Reaches(item, holder, []);
 
-    private static bool Reaches(IControl control, IControl wearer, HashSet<IControl> visited)
+    private static bool Reaches(IControl control, IControl holder, HashSet<IControl> visited)
     {
-        if (ReferenceEquals(control, wearer))
+        if (ReferenceEquals(control, holder))
             return true;
         if (!visited.Add(control))
             return false;
 
-        return HeldOrWornBy(control).Any(item => Reaches(item, wearer, visited));
+        return HeldOrWornBy(control).Any(item => Reaches(item, holder, visited));
     }
 
     // The items in the stack or the entity list of the control, and the composables that it wears.

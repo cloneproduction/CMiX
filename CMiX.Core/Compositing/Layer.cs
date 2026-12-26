@@ -19,6 +19,9 @@ public partial class Layer : ComposableBase, IMoveRestricted
         LocalReflection = parts.Make<LocalReflection>();
 
         ModelEntityManager = parts.Make<PrefabManager>();
+
+        // An entity that wears a group or a scene that holds this scene, at any depth, cannot go into it.
+        ModelEntityManager.CanAddExistingItem = control => !ComposableLoopRules.WouldLoop(this, control);
         CameraManager = parts.Make<PrefabManager>();
         LightManager = parts.Make<PrefabManager>();
     }

@@ -475,6 +475,48 @@ public partial class TreeDropRulesTests
         Assert.Equal($"\"{scene.NodeB.Header}\" cannot take \"{scene.LayerNodeOfA(0).Header}\"", scene.DropRules.BlockReason(scene.LayerNodeOfA(0), scene.NodeB));
     }
 
+    // B holds an entity that wears A.
+    private static Scene CreateSceneWithAnEntityThatWearsA() => CreateScene(fill: scene =>
+    {
+        SceneOfB.LayerOfB(scene).ModelEntityManager.AddItem(typeof(Entity));
+        var entity = (Entity)SceneOfB.LayerOfB(scene).ModelEntityManager.ManagerData.Items[0];
+        entity.Texture.DiffuseTexture.TextureManager.AddExistingItem(scene.A);
+    });
+
+    [Fact]
+    public void Drop_AnEntityOnASceneOfAGroupThatItWears_IsRefusedWithTheReason()
+    {
+        var scene = CreateSceneWithAnEntityThatWearsA();
+        var entity = SceneOfB.LayerOfB(scene).ModelEntityManager.ManagerData.Items[0];
+        var source = Scene.Rows<EntitiesGroup>(scene.LayerNodeOfB(0))[0];
+        var expected = $"\"{scene.LayerOfA(0).Name.Value}\" cannot take \"{source.Header}\"";
+
+        Assert.Equal(expected, scene.DropRules.BlockReason(source, scene.LayerNodeOfA(0)));
+        Assert.False(scene.Drop(source, scene.LayerNodeOfA(0), DropPosition.Inside).Moved);
+        Assert.Equal(expected, scene.DropRules.BlockReason(source, scene.LayerNodeOfA(0)));
+        Assert.False(scene.Drop(source, scene.LayerNodeOfA(0), DropPosition.Inside).Moved);
+
+        Assert.DoesNotContain(entity, scene.LayerOfA(0).ModelEntityManager.ManagerData.Items);
+        Assert.Contains(entity, SceneOfB.LayerOfB(scene).ModelEntityManager.ManagerData.Items);
+    }
+
+    [Fact]
+    public void Drop_AnEntityInANewSceneOfAGroupThatItWears_IsRefusedWithTheReason()
+    {
+        var scene = CreateSceneWithAnEntityThatWearsA();
+        var entity = SceneOfB.LayerOfB(scene).ModelEntityManager.ManagerData.Items[0];
+        var source = Scene.Rows<EntitiesGroup>(scene.LayerNodeOfB(0))[0];
+        var expected = $"\"{scene.A.Name.Value}\" cannot take \"{source.Header}\"";
+
+        Assert.Equal(expected, scene.DropRules.BlockReason(source, scene.NodeA));
+        Assert.False(scene.Drop(source, scene.NodeA, DropPosition.Inside).Moved);
+        Assert.Equal(expected, scene.DropRules.BlockReason(source, scene.NodeA));
+        Assert.False(scene.Drop(source, scene.NodeA, DropPosition.Inside).Moved);
+
+        Assert.Equal(2, scene.A.LayerManager.ManagerData.Items.Count);
+        Assert.Contains(entity, SceneOfB.LayerOfB(scene).ModelEntityManager.ManagerData.Items);
+    }
+
     [Fact]
     public void BlockReason_AnAllowedDrop_IsNull()
     {

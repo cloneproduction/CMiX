@@ -50,13 +50,16 @@ public class StackRules
 
     // Adds a scene with the name of the content at the index of the stack, then moves the content into it. One undo step.
     // At the root the scene gets the output that the content showed on.
-    // A content that is not in the source, or that no list of a scene holds, changes nothing and gives null.
+    // A content that is not in the source, that the stack refuses, or that no list of a scene holds, changes nothing and gives null.
     public IControl MoveItemInNewScene(IControl content, PrefabManager source, PrefabManager stack, int index)
     {
         if (content is null || source is null || stack is null || ListOfContent(content.GetType()) is not { } listOf)
             return null;
 
         if (!source.ManagerData.Items.Contains(content))
+            return null;
+
+        if (stack.CanAddExistingItem?.Invoke(content) == false)
             return null;
 
         var shownOutput = outputRules.OutputOf(source);

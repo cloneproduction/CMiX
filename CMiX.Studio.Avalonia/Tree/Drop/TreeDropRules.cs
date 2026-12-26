@@ -201,7 +201,7 @@ public sealed class TreeDropRules
             return TreeDropText.CannotHold(item, ownerType);
 
         var action = ActionIn(source, list);
-        if (action is DropAction.Move or DropAction.Wear && list.Manager.CanAddExistingItem?.Invoke(item) == false)
+        if (action is DropAction.Move or DropAction.Wear or DropAction.MoveInNewScene && list.Manager.CanAddExistingItem?.Invoke(item) == false)
             return TreeDropText.CannotTake(list, source);
 
         if (action is DropAction.Wear or DropAction.Copy)
@@ -229,7 +229,7 @@ public sealed class TreeDropRules
         if (ReferenceEquals(place.List, source.Owner) || place.Action == DropAction.Copy)
             return null;
 
-        if (place.Action is DropAction.Move or DropAction.Wear && place.List.CanAddExistingItem?.Invoke(source.Item!) == false)
+        if (place.Action is DropAction.Move or DropAction.Wear or DropAction.MoveInNewScene && place.List.CanAddExistingItem?.Invoke(source.Item!) == false)
             return DropOutcome.None;
 
         if (place.Action == DropAction.Wear)
