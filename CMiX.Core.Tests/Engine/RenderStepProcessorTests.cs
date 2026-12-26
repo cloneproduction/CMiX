@@ -52,6 +52,14 @@ public class RenderStepProcessorTests
         return added;
     }
 
+    // Adds an item at the top of the stack of the group and gives it.
+    private static IPrefab AddToTop(Composition group, Type type)
+    {
+        var added = AddToStack(group, type);
+        group.LayerManager.MoveItemTo(added, 0);
+        return added;
+    }
+
     // Adds an item at the bottom of the root stack and gives it.
     private IPrefab AddToRoot(Type type)
     {
@@ -98,16 +106,15 @@ public class RenderStepProcessorTests
     public void GetSteps_AGroupWithFilters_RunsThemAfterTheBlend()
     {
         var composition = AddComposition(1);
-        composition.TextureModifierManager.AddItem(typeof(Blur));
-        composition.TextureModifierManager.AddItem(typeof(Mosaic));
-        var filters = composition.TextureModifierManager.ManagerData.Items.Select(filter => filter.ID).ToList();
+        var blur = AddToTop(composition, typeof(Blur));
+        var mosaic = AddToTop(composition, typeof(Mosaic));
 
         var steps = processor.GetSteps(1);
 
         Assert.Equal(3, steps.Count);
-        AssertStep(steps[1], RenderStepKind.Blend, composition.ID, 1, -1);
-        AssertStep(steps[2], RenderStepKind.Filter, composition.ID, 2, 1);
-        Assert.Equal(filters, steps[2].ItemIds);
+        AssertStep(steps[1], RenderStepKind.Blend, Guid.Empty, 1, -1);
+        AssertStep(steps[2], RenderStepKind.Filter, Guid.Empty, 2, 1);
+        Assert.Equal([blur.ID, mosaic.ID], steps[2].ItemIds);
         Assert.Equal([new RenderOutputPicture(composition.ID, 2, 1)], processor.OutputPictures);
     }
 
@@ -684,7 +691,7 @@ public class RenderStepProcessorTests
         var composition = AddComposition(1);
         Assert.Equal(2, processor.GetSteps(1).Count);
 
-        composition.TextureModifierManager.AddItem(typeof(Blur));
+        AddToTop(composition, typeof(Blur));
         var first = processor.GetSteps(1);
         var second = processor.GetSteps(1);
 
@@ -753,13 +760,13 @@ public class RenderStepProcessorTests
     public void Key_AnUnrelatedItemAddedBelow_StaysTheSame()
     {
         var group = AddComposition(1);
-        group.TextureModifierManager.AddItem(typeof(Blur));
+        var blur = AddToTop(group, typeof(Blur));
         var before = Assert.Single(FilterSteps(1));
 
         AddToRoot(typeof(Layer), 1);
         var after = Assert.Single(FilterSteps(1));
 
-        Assert.Equal($"1/{group.ID}", before.Key);
+        Assert.Equal($"1/{blur.ID}", before.Key);
         Assert.Equal(before.Key, after.Key);
         Assert.NotEqual(before.Target, after.Target);
     }
@@ -805,30 +812,30 @@ public class RenderStepProcessorTests
     public void Key_GroupMovedToAnotherOutput_Changes()
     {
         var group = AddComposition(1);
-        group.TextureModifierManager.AddItem(typeof(Blur));
+        var blur = AddToTop(group, typeof(Blur));
         var before = Assert.Single(FilterSteps(1));
 
         group.SelectedOutput.Value = 2;
         var after = Assert.Single(FilterSteps(2));
 
         Assert.NotEqual(before.Key, after.Key);
-        Assert.Equal($"2/{group.ID}", after.Key);
+        Assert.Equal($"2/{blur.ID}", after.Key);
     }
 
     [Fact]
-    public void Key_OwnFiltersAndSplitInOneGroup_Differ()
+    public void Key_TwoSplitsInOneGroup_Differ()
     {
         var group = AddComposition(0);
         AddToStack(group, typeof(Rectangle));
         var mosaic = AddToStack(group, typeof(Mosaic));
         AddToStack(group, typeof(CheckerBoard));
-        group.TextureModifierManager.AddItem(typeof(Blur));
+        var blur = AddToTop(group, typeof(Blur));
 
         var steps = FilterSteps(1);
 
         Assert.Equal(2, steps.Count);
         Assert.Equal($"1/{mosaic.ID}", steps[0].Key);
-        Assert.Equal($"1/{group.ID}", steps[1].Key);
+        Assert.Equal($"1/{blur.ID}", steps[1].Key);
     }
 
     [Fact]
@@ -864,7 +871,7 @@ public class RenderStepProcessorTests
     public void FilterKeys_AGroupWithAFilter_HoldsTheKeyOfThatFilter()
     {
         var group = AddComposition(1);
-        group.TextureModifierManager.AddItem(typeof(Blur));
+        AddToTop(group, typeof(Blur));
 
         var step = Assert.Single(FilterSteps(1));
         var filterId = Assert.Single(step.ItemIds);
@@ -893,15 +900,15 @@ public class RenderStepProcessorTests
     public void FilterKeys_AFilterHidden_LosesItsKey()
     {
         var group = AddComposition(1);
-        group.TextureModifierManager.AddItem(typeof(Blur));
-        group.TextureModifierManager.AddItem(typeof(Blur));
+        // The key of the step names the first filter to run, so the hidden filter is the second.
+        var shown = AddToTop(group, typeof(Blur));
+        var hidden = AddToTop(group, typeof(Blur));
         var step = Assert.Single(FilterSteps(1));
-        var filters = group.TextureModifierManager.ManagerData.Items.Cast<IPrefab>().ToList();
-        var hiddenKey = step.FilterKeyOf(filters[0].ID);
-        var shownKey = step.FilterKeyOf(filters[1].ID);
+        var hiddenKey = step.FilterKeyOf(hidden.ID);
+        var shownKey = step.FilterKeyOf(shown.ID);
         Assert.Contains(hiddenKey, processor.FilterKeys);
 
-        filters[0].Hidden.Value = true;
+        hidden.Hidden.Value = true;
 
         Assert.DoesNotContain(hiddenKey, processor.FilterKeys);
         Assert.Contains(shownKey, processor.FilterKeys);
@@ -911,7 +918,7 @@ public class RenderStepProcessorTests
     public void FilterKeyOf_AFilterId_IsTheIdThenTheKey()
     {
         var group = AddComposition(1);
-        group.TextureModifierManager.AddItem(typeof(Blur));
+        AddToTop(group, typeof(Blur));
         var step = Assert.Single(FilterSteps(1));
         var filterId = Guid.NewGuid();
 
@@ -967,15 +974,15 @@ public class RenderStepProcessorTests
     {
         var worn = AddComposition(0);
         AddToStack(worn, typeof(CheckerBoard));
-        worn.TextureModifierManager.AddItem(typeof(Blur));
+        var blur = AddToTop(worn, typeof(Blur));
         var wearer = AddComposition(1);
         Wear((Layer)Layers(wearer)[0], worn);
 
         Assert.Equal([-1, 1], processor.Outputs);
         var wornFilter = Assert.Single(processor.GetSteps(-1), step => step.Kind == RenderStepKind.Filter);
         var wallFilter = Assert.Single(processor.GetSteps(1), step => step.Kind == RenderStepKind.Filter);
-        Assert.Equal(worn.ID, wornFilter.ItemId);
-        Assert.Equal(worn.ID, wallFilter.ItemId);
+        Assert.Equal([blur.ID], wornFilter.ItemIds);
+        Assert.Equal([blur.ID], wallFilter.ItemIds);
         Assert.Equal(processor.GetWornTarget(worn.ID), wornFilter.Target);
         Assert.NotEqual(wornFilter.Key, wallFilter.Key);
         Assert.Contains(processor.OutputPictures, picture => picture.ItemId == worn.ID && picture.Target == wallFilter.Target);
@@ -1094,11 +1101,20 @@ public class RenderStepProcessorTests
 
     public static TheoryData<string> CaseFiles => new(StackCasesProject.Files.Keys);
 
+    // Opens the case as the owner does: the case is saved, then loaded, so the twins get the shapes of a loaded file.
+    private void LoadCase(string file)
+    {
+        var source = TestServiceProviderFactory.Create().GetRequiredService<Project>();
+        StackCasesProject.Files[file](source);
+        var saved = JsonSerializer.Serialize((ProjectModel)source.ToModel(), ProjectSerializer.Options);
+        project.ApplySnapshot(JsonSerializer.Deserialize<ProjectModel>(saved, ProjectSerializer.Options));
+    }
+
     [Theory]
     [MemberData(nameof(CaseFiles))]
     public void GetSteps_EveryCase_ReadsOnlyTargetsWrittenBefore(string file)
     {
-        StackCasesProject.Files[file](project);
+        LoadCase(file);
 
         Assert.NotEmpty(processor.Outputs);
         foreach (var output in processor.Outputs)
@@ -1122,7 +1138,7 @@ public class RenderStepProcessorTests
     [MemberData(nameof(CaseFiles))]
     public void GetSteps_EveryCase_MatchesItsExpectedSteps(string file)
     {
-        StackCasesProject.Files[file](project);
+        LoadCase(file);
 
         var text = RenderStepText.Of(processor, repository);
 

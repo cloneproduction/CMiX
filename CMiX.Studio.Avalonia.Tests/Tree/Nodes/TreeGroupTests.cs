@@ -3,13 +3,16 @@ using System.Linq;
 using CMiX.Core.Entities;
 using CMiX.Core.Factories;
 using CMiX.Core.Prefabs.Managers;
+using CMiX.Core.Texturing.Filters;
 using CMiX.Foundation;
 using CMiX.Studio.Avalonia.Tests.Support;
 using CMiX.Studio.Avalonia.Shell.Themes;
+using CMiX.Studio.Avalonia.Tree.Add;
 using CMiX.Studio.Avalonia.Tree.Nodes;
 using CMiX.UI.Themes;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
+using Composition = CMiX.Core.Compositing.Composition;
 using Layer = CMiX.Core.Compositing.Layer;
 
 namespace CMiX.Studio.Avalonia.Tests.Tree.Nodes;
@@ -52,5 +55,28 @@ public class TreeGroupTests
         Assert.IsType<CamerasGroup>(TreeGroup.For(layer, layer.CameraManager));
         Assert.IsType<FiltersGroup>(TreeGroup.For(layer, layer.TextureModifierManager));
         Assert.Null(TreeGroup.For(layer, null));
+    }
+
+    [Fact]
+    public void GroupsOf_AComposition_GivesNoFiltersGroup()
+    {
+        var composition = (Composition)TestServiceProviderFactory.Create().GetRequiredService<ControlFactory>().Create(typeof(Composition));
+
+        var groups = TreeGroup.GroupsOf(composition);
+
+        Assert.DoesNotContain(groups, group => group is FiltersGroup);
+        Assert.Null(TreeGroup.For(composition, composition.TextureModifierManager));
+    }
+
+    [Fact]
+    public void Adds_OfAFilterOnTheLayersGroup_AddTheFilterIntoTheStack()
+    {
+        var composition = (Composition)TestServiceProviderFactory.Create().GetRequiredService<ControlFactory>().Create(typeof(Composition));
+        var layers = Assert.IsType<LayersGroup>(Assert.Single(TreeGroup.GroupsOf(composition), group => group is LayersGroup));
+
+        layers.Adds().Single(add => add.Id == TreeAddIds.ForType(typeof(Blur))).Execute!();
+
+        Assert.IsType<Blur>(Assert.Single(composition.LayerManager.ManagerData.Items));
+        Assert.Empty(composition.TextureModifierManager.ManagerData.Items);
     }
 }

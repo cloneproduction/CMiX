@@ -59,7 +59,8 @@ public abstract class TreeGroup
         if (owner is ITexturable textured && textured.Texture?.DiffuseTexture?.TextureManager is { } textures)
             groups.Add(new TexturesGroup(owner, textures));
 
-        if (owner is ITextureModifiable filtered && filtered.TextureModifierManager is { } filters)
+        // The filters of a composition are rows of its stack.
+        if (owner is ITextureModifiable filtered && filtered.TextureModifierManager is { } filters && owner is not Composition)
             groups.Add(new FiltersGroup(owner, filters));
 
         // A texture shows no modifiers yet: the engine does not apply them to a texture.

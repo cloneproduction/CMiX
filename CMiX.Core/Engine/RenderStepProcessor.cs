@@ -132,15 +132,12 @@ public class RenderStepProcessor
         Stale?.Invoke();
     }
 
-    // Listens to what Build reads of a control: the stack and its Hidden, the filters of a group and their Hidden,
-    // the output of a composable, the entities of a scene, and the composables that an entity wears.
+    // Listens to what Build reads of a control: the stack and its Hidden, the output of a composable, the entities of
+    // a scene, and the composables that an entity wears.
     private void Listen(IControl control)
     {
         if (control is IStack stack)
             ListenTo(stack.Stack);
-
-        if (control is Composition group)
-            ListenTo(group.TextureModifierManager);
 
         if (control is IComposable composable)
             composable.SelectedOutput.PropertyChanged += OnValueChanged;
@@ -156,9 +153,6 @@ public class RenderStepProcessor
     {
         if (control is IStack stack)
             StopListeningTo(stack.Stack);
-
-        if (control is Composition group)
-            StopListeningTo(group.TextureModifierManager);
 
         if (control is IComposable composable)
             composable.SelectedOutput.PropertyChanged -= OnValueChanged;
@@ -263,21 +257,6 @@ public class RenderStepProcessor
         list.AddHiddenPicture(new RenderOutputPicture(Guid.Empty, target, output), backItemId);
     }
 
-    // Gives the target of the group, or -1 when the group gives no step.
-    private int AddGroup(Composition group, int output, RenderList list)
-    {
-        var target = AddStack(group, output, list);
-        if (target < 0)
-            return -1;
-
-        // Today the top filter of the list runs first, so the filters keep the order of the list.
-        var filterIds = items.GetVisibleIds(group.TextureModifierManager);
-        if (filterIds.Count == 0)
-            return target;
-
-        return list.Write(output, RenderStepKind.Filter, group.ID, target, filterIds, [], $"{output}/{group.ID}");
-    }
-
     // Walks the stack of the group from the back. A filter row splits the stack: the items below it blend to one target,
     // the filters that touch run on that target as one step, and the result is the source of the blend above them.
     // In a stack the bottom filter runs first. The blend and the filter of a split have no item id.
@@ -333,7 +312,7 @@ public class RenderStepProcessor
     private int AddStackItem(IControl item, int output, RenderList list)
     {
         if (item is Composition group)
-            return AddGroup(group, output, list);
+            return AddStack(group, output, list);
 
         if (item is Layer scene)
         {

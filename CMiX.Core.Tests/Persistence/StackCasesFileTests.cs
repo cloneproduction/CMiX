@@ -40,10 +40,14 @@ public class StackCasesFileTests
 
             var path = Path.Combine(folder, file);
             ProjectSerializer.Save((ProjectModel)project.ToModel(), path);
-            var steps = RenderStepText.Of(provider.GetRequiredService<RenderStepProcessor>(), provider.GetRequiredService<ControlRepository>());
+            var saved = ProjectSerializer.Load(path);
+
+            // The steps of the file as the Studio opens it: the load moves the filters of each group into its stack.
+            var opened = TestServiceProviderFactory.Create();
+            opened.GetRequiredService<Project>().ApplySnapshot(saved);
+            var steps = RenderStepText.Of(opened.GetRequiredService<RenderStepProcessor>(), opened.GetRequiredService<ControlRepository>());
             File.WriteAllText(Path.ChangeExtension(path, ".steps.txt"), steps);
 
-            var saved = ProjectSerializer.Load(path);
             Assert.Equal(project.CompositionManager.ManagerData.Items.Count, saved.CompositionManager.ManagerData.Items.Count);
             Assert.Equal(outputMappings.Items, saved.OutputMappingManager.Items);
         }

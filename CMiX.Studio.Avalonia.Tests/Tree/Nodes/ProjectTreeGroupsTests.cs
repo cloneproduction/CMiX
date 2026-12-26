@@ -29,15 +29,14 @@ public class ProjectTreeGroupsTests
     private static Scene CreateScene() => TreeFixtures.CreateScene([2]);
 
     [Fact]
-    public void Build_ACompositionNode_HasTheLayersThenTheFilterAndModifierGroups()
+    public void Build_ACompositionNode_HasTheLayersThenTheModifierGroups()
     {
         var scene = CreateScene();
 
-        Assert.Equal(new[] { "Layers", "Filters", "Modifiers" }, Scene.Headers(scene.CompositionNode));
+        Assert.Equal(new[] { "Layers", "Modifiers" }, Scene.Headers(scene.CompositionNode));
         Assert.All(scene.CompositionNode.Children, child => Assert.Null(child.Item));
         Assert.Same(scene.Composition.LayerManager, Scene.Group<LayersGroup>(scene.CompositionNode).Lists[0].Manager);
         Assert.Equal([true, true], Scene.LayersOf(scene.CompositionNode).Children.Select(child => child.Item is not null));
-        Assert.Same(scene.Composition.TextureModifierManager, Scene.Group<FiltersGroup>(scene.CompositionNode).Lists[0].Manager);
         Assert.Same(scene.Composition.ModifierManager, Scene.Group<ModifiersGroup>(scene.CompositionNode).Lists[0].Manager);
     }
 
@@ -137,7 +136,7 @@ public class ProjectTreeGroupsTests
         Assert.Equal(2, layers.Children.Count);
 
         // The groups of the composition stay after its Layers entry.
-        Assert.Equal(new[] { "Layers", "Filters", "Modifiers" }, Scene.Headers(scene.CompositionNode));
+        Assert.Equal(new[] { "Layers", "Modifiers" }, Scene.Headers(scene.CompositionNode));
     }
 
     [Fact]
@@ -147,7 +146,7 @@ public class ProjectTreeGroupsTests
 
         scene.Composition.LayerManager.ClearItems();
 
-        Assert.Equal(new[] { "Layers", "Filters", "Modifiers" }, Scene.Headers(scene.CompositionNode));
+        Assert.Equal(new[] { "Layers", "Modifiers" }, Scene.Headers(scene.CompositionNode));
         Assert.Empty(Scene.LayersOf(scene.CompositionNode).Children);
     }
 
@@ -341,7 +340,7 @@ public class ProjectTreeGroupsTests
     }
 
     [Fact]
-    public void Drop_AFilter_MovesToAnotherLayerOrAComposition()
+    public void Drop_AFilter_MovesToAnotherLayer()
     {
         var scene = CreateScene();
         var other = (Layer)scene.Composition.LayerManager.ManagerData.Items[1];
@@ -354,10 +353,6 @@ public class ProjectTreeGroupsTests
         Assert.True(service.Drop(Scene.Group<FiltersGroup>(scene.LayerNode).Children[0], otherFilters, DropPosition.Inside).Moved);
         Assert.Empty(scene.Layer.TextureModifierManager.ManagerData.Items);
         Assert.Same(filter, Assert.Single(other.TextureModifierManager.ManagerData.Items));
-
-        var compositionFilters = Scene.Group<FiltersGroup>(scene.CompositionNode);
-        Assert.True(service.Drop(otherFilters.Children[0], compositionFilters, DropPosition.Inside).Moved);
-        Assert.Same(filter, Assert.Single(scene.Composition.TextureModifierManager.ManagerData.Items));
     }
 
     [Fact]
@@ -378,7 +373,7 @@ public class ProjectTreeGroupsTests
         var scene = CreateScene();
         var layers = Scene.LayersOf(scene.CompositionNode);
 
-        var add = Assert.Single(OwnAddsOf(scene.Tree, layers));
+        var add = Assert.Single(OwnAddsOf(scene.Tree, layers), add => add.Category == TreeCategory.Composable);
         add.Execute!.Invoke();
 
         Assert.Equal("entry.add-layer", add.Id);
@@ -398,14 +393,16 @@ public class ProjectTreeGroupsTests
     }
 
     [Fact]
-    public void GetAddGroups_TheLayersEntry_EnablesTheCompositionAndTheLayer()
+    public void GetAddGroups_TheLayersEntry_EnablesTheCompositionTheLayerAndTheFilters()
     {
         var scene = CreateScene();
 
         var enabled = scene.Tree.GetAddGroups(Scene.LayersOf(scene.CompositionNode))
             .SelectMany(group => group.Items).Where(item => item.Enabled).Select(item => item.Id).ToList();
 
-        Assert.Equal(new[] { "entry.add-composition", "entry.add-layer" }, enabled);
+        Assert.Equal(new[] { "entry.add-composition", "entry.add-layer" }, enabled.Take(2));
+        Assert.NotEmpty(enabled.Skip(2));
+        Assert.All(enabled.Skip(2), id => Assert.StartsWith("entry.add-filter-", id));
     }
 
     [Fact]
@@ -423,14 +420,14 @@ public class ProjectTreeGroupsTests
     }
 
     [Fact]
-    public void Hide_TheLayersEntry_GreysTheLayersAndNotTheFiltersOfTheComposition()
+    public void Hide_TheLayersEntry_GreysTheLayersAndNotTheModifiersOfTheComposition()
     {
         var scene = CreateScene();
 
         Scene.LayersOf(scene.CompositionNode).Group!.Manager.Hidden.Value = true;
 
         Assert.True(scene.LayerNode.IsUnderHiddenParent);
-        Assert.False(Scene.Group<FiltersGroup>(scene.CompositionNode).IsUnderHiddenParent);
+        Assert.False(Scene.Group<ModifiersGroup>(scene.CompositionNode).IsUnderHiddenParent);
         Assert.False(scene.CompositionNode.IsUnderHiddenParent);
     }
 }

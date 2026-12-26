@@ -167,7 +167,7 @@ public class TwoPeerTests
         ChangeEveryValue(studio);
 
         Assert.NotEqual(studio.Layer.ID, copy.ID);
-        Assert.Equal(2, layers.ManagerData.Items.Count);
+        Assert.Equal(2, layers.ManagerData.Items.OfType<Layer>().Count());
         AssertSameValues(studio, engine);
     }
 

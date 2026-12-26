@@ -107,7 +107,7 @@ public class PanelInspectorSelectionTests : IDisposable
     }
 
     [AvaloniaFact]
-    public void Select_TheFiltersGroupOfALayerOrAComposition_ShowsTheListOfFilters()
+    public void Select_TheFiltersGroupOfALayer_ShowsTheListOfFilters()
     {
         var screen = PanelInspectorScreen.Show(windows);
 
@@ -117,9 +117,6 @@ public class PanelInspectorSelectionTests : IDisposable
         Assert.Equal("Add Filter", layerPanel.Caption);
         Assert.Equal(typeof(CMiX.Core.Texturing.Filters.ITextureFilter), layerPanel.AddPanelInterface);
         Assert.Null(layerPanel.AddContent);
-
-        screen.Select(screen.CompositionNode.Children.Single(group => group.Group is FiltersGroup));
-        Assert.Same(((Composition)screen.CompositionNode.Item!).TextureModifierManager, screen.Find<ListCardModifier>()!.DataContext);
     }
 
     [AvaloniaFact]

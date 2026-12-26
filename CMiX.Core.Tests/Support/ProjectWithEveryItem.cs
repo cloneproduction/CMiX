@@ -32,11 +32,12 @@ internal static class ProjectWithEveryItem
         project.RedisAddressRegistry.AddAddress();
 
         var composition = (Composition)Add(project.CompositionManager, typeof(Composition));
-        foreach (var filter in TypesOf<ITextureFilter>())
-            FillFilter(Add(composition.TextureModifierManager, filter), typeof(LFOModulator));
-        FillModifiers(composition.ModifierManager, typeof(Composition));
-
         FillLayer((Layer)Add(composition.LayerManager, typeof(Layer)));
+
+        // The filters of a composition are rows of its stack.
+        foreach (var filter in TypesOf<ITextureFilter>())
+            FillFilter(Add(composition.LayerManager, filter), typeof(LFOModulator));
+        FillModifiers(composition.ModifierManager, typeof(Composition));
     }
 
     private static void FillLayer(Layer layer)

@@ -1,8 +1,8 @@
 // SPDX-FileCopyrightText: 2017-2026 CloneProduction Shanghai Company Limited and CMiX contributors
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
+using CMiX.Core.Modulation.Modifiers;
 using CMiX.Core.Prefabs;
-using CMiX.Core.Texturing.Filters;
 using CMiX.Studio.Avalonia.Tests.Support;
 using CMiX.Studio.Avalonia.Tree.Entries;
 using CMiX.Studio.Avalonia.Tree.Move;
@@ -117,17 +117,17 @@ public class TreeSnapshotTests
     public void Of_AGroupEntryWithItems_KeepsItAsTheParentOfItsItems()
     {
         var scene = CreateOpenScene();
-        scene.Composition.TextureModifierManager.AddItem(typeof(Blur));
-        var filters = Scene.Group<FiltersGroup>(scene.NodeA);
+        scene.Composition.ModifierManager.AddItem(typeof(AlphaModifier));
+        var modifiers = Scene.Group<ModifiersGroup>(scene.NodeA);
 
         var snapshot = TreeSnapshot.Of(scene.Tree.Roots);
 
-        Assert.Equal(["Layers", "Filters"], EntryOf(snapshot, scene.NodeA).Children.Select(entry => entry.Node!.Header));
-        var group = EntryOf(snapshot, filters);
+        Assert.Equal(["Layers", "Modifiers"], EntryOf(snapshot, scene.NodeA).Children.Select(entry => entry.Node!.Header));
+        var group = EntryOf(snapshot, modifiers);
         Assert.Equal(2, group.Depth);
-        var filter = Assert.Single(group.Children);
-        Assert.Same(filters.Children[0], filter.Node);
-        Assert.Equal(3, filter.Depth);
+        var modifier = Assert.Single(group.Children);
+        Assert.Same(modifiers.Children[0], modifier.Node);
+        Assert.Equal(3, modifier.Depth);
     }
 
     [Fact]

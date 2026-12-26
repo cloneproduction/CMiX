@@ -42,8 +42,8 @@ public class ProjectFileTests : IDisposable
         var project = TestServiceProviderFactory.Create().GetRequiredService<Project>();
         project.CompositionManager.AddItem(typeof(Composition));
         var composition = (Composition)project.CompositionManager.SelectedItem;
-        composition.TextureModifierManager.AddItem(typeof(Blur));
-        var blur = (Blur)composition.TextureModifierManager.SelectedItem;
+        composition.LayerManager.AddItem(typeof(Blur));
+        var blur = (Blur)composition.LayerManager.SelectedItem;
         blur.ModulatorManager.AddItem(typeof(RedisFloatModulator));
         var path = Path.Combine(_directory, "old-modulator.cmix");
         ProjectSerializer.Save((ProjectModel)project.ToModel(), path);
@@ -58,7 +58,7 @@ public class ProjectFileTests : IDisposable
         target.CompositionManager.AddItemFromModel(loaded.CompositionManager.ManagerData.Items[0]);
 
         var loadedComposition = (Composition)target.CompositionManager.SelectedItem;
-        var loadedBlur = (Blur)loadedComposition.TextureModifierManager.ManagerData.Items[0];
+        var loadedBlur = (Blur)loadedComposition.LayerManager.ManagerData.Items[0];
         Assert.IsType<RedisFloatModulator>(Assert.Single(loadedBlur.ModulatorManager.ManagerData.Items));
     }
 
@@ -67,7 +67,7 @@ public class ProjectFileTests : IDisposable
     {
         var project = TestServiceProviderFactory.Create().GetRequiredService<Project>();
         project.CompositionManager.AddItem(typeof(Composition));
-        var filters = ((Composition)project.CompositionManager.SelectedItem).TextureModifierManager;
+        var filters = ((Composition)project.CompositionManager.SelectedItem).LayerManager;
         filters.AddItem(typeof(Displace));
         var displace = (Displace)filters.SelectedItem;
         displace.MapSelector.AddItem(typeof(CheckerBoard));
@@ -80,7 +80,7 @@ public class ProjectFileTests : IDisposable
         var target = provider.GetRequiredService<Project>();
         target.CompositionManager.AddItemFromModel(loaded.CompositionManager.ManagerData.Items[0]);
 
-        var loadedFilters = ((Composition)target.CompositionManager.SelectedItem).TextureModifierManager.ManagerData.Items;
+        var loadedFilters = ((Composition)target.CompositionManager.SelectedItem).LayerManager.ManagerData.Items;
         var texture = Assert.Single(provider.GetRequiredService<ControlRepository>().Textures);
         Assert.Equal(displace.MapSelector.ManagerData.Items[0].ID, texture.ID);
         Assert.Equal(2, loadedFilters.Count);

@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 using CMiX.Core.Entities;
+using CMiX.Core.Modulation.Modifiers;
 using CMiX.Core.Texturing.Filters;
 using CMiX.Studio.Avalonia.Tests.Support;
 using CMiX.Studio.Avalonia.Tree.Drop;
@@ -21,7 +22,8 @@ public class TreePickTests
 {
     private readonly TreePick pick = new(TreeDragNumbers.Default);
 
-    // Layer 1 of A has two entities and a filter. Layer 2 of A has only a filter. Every empty list is closed.
+    // Layer 1 of A has two entities and a filter. Layer 2 of A has only a modifier, which composition A can also hold.
+    // Every empty list is closed.
     private static Scene CreateScene() => Opened(TreeFixtures.CreateScene([2], Fill));
 
     private static void Fill(Scene scene)
@@ -29,10 +31,10 @@ public class TreePickTests
         scene.LayerOfA(0).ModelEntityManager.AddItem(typeof(Entity));
         scene.LayerOfA(0).ModelEntityManager.AddItem(typeof(Entity));
         scene.LayerOfA(0).TextureModifierManager.AddItem(typeof(Blur));
-        scene.LayerOfA(1).TextureModifierManager.AddItem(typeof(Blur));
+        scene.LayerOfA(1).ModifierManager.AddItem(typeof(AlphaModifier));
     }
 
-    private static TreeNode FilterOfTheSecondLayer(Scene scene) => scene.Group<FiltersGroup>(1).Children[0];
+    private static TreeNode ModifierOfTheSecondLayer(Scene scene) => scene.Group<ModifiersGroup>(1).Children[0];
 
     private static IReadOnlyList<TreeCandidate> CandidatesOf(Scene scene, TreeNode source)
     {
@@ -46,7 +48,7 @@ public class TreePickTests
     private static TreeCandidate CandidateAt(double y, int depth)
     {
         var scene = CreateScene();
-        var candidate = CandidatesOf(scene, FilterOfTheSecondLayer(scene))[0];
+        var candidate = CandidatesOf(scene, ModifierOfTheSecondLayer(scene))[0];
         return candidate with { Place = candidate.Place with { Y = y, Depth = depth } };
     }
 
@@ -54,7 +56,7 @@ public class TreePickTests
     private static IReadOnlyList<TreeCandidate> SlotsOfOneScene()
     {
         var scene = CreateScene();
-        return CandidatesOf(scene, FilterOfTheSecondLayer(scene));
+        return CandidatesOf(scene, ModifierOfTheSecondLayer(scene));
     }
 
     private static TreeCandidate At(TreeCandidate candidate, double y) => candidate with { Place = candidate.Place with { Y = y, Depth = 0 } };
@@ -106,7 +108,7 @@ public class TreePickTests
     public void Nearest_TwoSlotsAtTheSameY_PicksTheSlotAtTheDepthOfThePointerX()
     {
         var scene = CreateScene();
-        var source = FilterOfTheSecondLayer(scene);
+        var source = ModifierOfTheSecondLayer(scene);
         var candidates = CandidatesOf(scene, source);
         var current = Assert.Single(candidates, candidate => ReferenceEquals(candidate.Slot.Target, source));
         var parentEnd = Assert.Single(candidates, candidate => candidate.Place.Y == current.Place.Y && candidate.Place.Depth < current.Place.Depth);
@@ -186,7 +188,7 @@ public class TreePickTests
     public void NearestOrCurrent_ARebuiltCandidateListLessThan6PxCloser_KeepsTheSlotOfTheCurrent()
     {
         var scene = CreateScene();
-        var source = FilterOfTheSecondLayer(scene);
+        var source = ModifierOfTheSecondLayer(scene);
         var current = At(CandidatesOf(scene, source)[0], 20);
         var rebuilt = CandidatesOf(scene, source);
         var kept = At(rebuilt[0], 20);

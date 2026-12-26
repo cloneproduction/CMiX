@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 using CMiX.Core.Entities;
+using CMiX.Core.Modulation.Modifiers;
 using CMiX.Studio.Avalonia.Tests.Support;
 using CMiX.Studio.Avalonia.Tree.Drop;
 using CMiX.Studio.Avalonia.Tree.Layout;
@@ -83,15 +84,16 @@ public class TreeSlotsTests
     }
 
     [Fact]
-    public void Of_AFilterOverAnOpenComposition_GivesInsideItsHiddenFiltersList()
+    public void Of_AModifierOverAnOpenComposition_GivesInsideItsHiddenModifiersList()
     {
         var scene = CreateOpenScene();
-        var filters = Scene.Group<FiltersGroup>(scene.NodeA);
-        var place = new ListPlace(scene.A.TextureModifierManager, 0);
+        scene.LayerOfA(1).ModifierManager.AddItem(typeof(AlphaModifier));
+        var modifiers = Scene.Group<ModifiersGroup>(scene.NodeA);
+        var place = new ListPlace(scene.A.ModifierManager, 0);
 
-        var slots = SlotsOf(scene, Scene.Group<FiltersGroup>(scene.LayerNodeOfA(1)).Children[0]);
+        var slots = SlotsOf(scene, Scene.Group<ModifiersGroup>(scene.LayerNodeOfA(1)).Children[0]);
 
-        Assert.Contains(new TreeSlot(filters, DropPosition.Inside, place, TreeKeys.Of(scene.NodeA)), slots);
+        Assert.Contains(new TreeSlot(modifiers, DropPosition.Inside, place, TreeKeys.Of(scene.NodeA)), slots);
     }
 
     [Fact]

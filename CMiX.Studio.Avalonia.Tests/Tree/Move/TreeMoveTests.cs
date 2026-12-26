@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 using CMiX.Core.Entities;
+using CMiX.Core.Modulation.Modifiers;
 using CMiX.Core.Prefabs;
 using CMiX.Core.Rendering.Lights;
 using CMiX.Foundation;
@@ -239,17 +240,20 @@ public class TreeMoveTests
     public void Of_ADropIntoAHiddenList_MakesTheGroupEntryAppearWithTheSourceAsItsOnlyEntry()
     {
         var scene = CreateScene();
-        var source = Scene.Group<FiltersGroup>(scene.LayerNodeOfA(1)).Children[0];
+        scene.LayerOfA(1).ModifierManager.AddItem(typeof(AlphaModifier));
+        var layerModifiers = Scene.Group<ModifiersGroup>(scene.LayerNodeOfA(1));
+        layerModifiers.IsExpanded = true;
+        var source = layerModifiers.Children[0];
 
-        var moved = MoveOf(scene, source, SlotAt(scene, source, new ListPlace(scene.A.TextureModifierManager, 0)));
+        var moved = MoveOf(scene, source, SlotAt(scene, source, new ListPlace(scene.A.ModifierManager, 0)));
 
         var composition = EntryOf(moved, scene.NodeA);
-        Assert.Equal(["Layers", "Filters"], composition.Children.Select(entry => entry.Node!.Header));
-        var filters = composition.Children[1];
-        Assert.Same(Scene.Group<FiltersGroup>(scene.NodeA), filters.Node);
-        Assert.Equal(2, filters.Depth);
-        Assert.Same(source, Assert.Single(filters.Children).Node);
-        Assert.Equal(3, filters.Children[0].Depth);
+        Assert.Equal(["Layers", "Modifiers"], composition.Children.Select(entry => entry.Node!.Header));
+        var modifiers = composition.Children[1];
+        Assert.Same(Scene.Group<ModifiersGroup>(scene.NodeA), modifiers.Node);
+        Assert.Equal(2, modifiers.Depth);
+        Assert.Same(source, Assert.Single(modifiers.Children).Node);
+        Assert.Equal(3, modifiers.Children[0].Depth);
     }
 
     [Fact]

@@ -79,10 +79,10 @@ public class ControlRoundTripTests
         var project = NewProject();
         var composition = Add<Composition>(project.CompositionManager);
         var layer = Add<Layer>(composition.LayerManager);
-        var displace = Add<Displace>(composition.TextureModifierManager);
+        var displace = Add<Displace>(composition.LayerManager);
         var texture = Add<CheckerBoard>(displace.MapSelector);
         Add<Blur>(texture.TextureModifierManager);
-        Add<Blur>(composition.TextureModifierManager);
+        Add<Blur>(composition.LayerManager);
         Add<Displace>(layer.TextureModifierManager).MapSelector.AddExistingItem(texture);
         var saved = JsonOf(project);
 
@@ -91,10 +91,10 @@ public class ControlRoundTripTests
 
         Assert.Equal(saved, JsonOf(loaded));
         var loadedComposition = (Composition)loaded.CompositionManager.ManagerData.Items.Single();
-        var loadedLayer = (Layer)loadedComposition.LayerManager.ManagerData.Items.Single();
-        var loadedTexture = TextureOfTheDisplace(loadedComposition);
+        var loadedLayer = loadedComposition.LayerManager.ManagerData.Items.OfType<Layer>().Single();
+        var loadedTexture = TextureOfTheDisplace(loadedComposition.LayerManager);
         Assert.Equal(texture.ID, loadedTexture.ID);
-        Assert.Same(loadedTexture, TextureOfTheDisplace(loadedLayer));
+        Assert.Same(loadedTexture, TextureOfTheDisplace(loadedLayer.TextureModifierManager));
     }
 
     private static Project NewProject() =>
@@ -109,7 +109,7 @@ public class ControlRoundTripTests
     private static string JsonOf(Project project) =>
         JsonSerializer.Serialize((ProjectModel)project.ToModel(), ProjectSerializer.Options);
 
-    private static IControl TextureOfTheDisplace(IComposable composable) =>
-        composable.TextureModifierManager.ManagerData.Items.OfType<Displace>().Single()
+    private static IControl TextureOfTheDisplace(PrefabManager list) =>
+        list.ManagerData.Items.OfType<Displace>().Single()
             .MapSelector.ManagerData.Items.Single();
 }

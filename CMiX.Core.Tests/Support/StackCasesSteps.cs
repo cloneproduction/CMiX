@@ -118,7 +118,7 @@ internal static class StackCasesSteps
 
             Scene   T1b CheckerBoard  -> 65
             Scene   T1b Rectangle     -> 66
-            Blend   T1b               -> 67    Source -1, ItemIds [T1b CheckerBoard, T1b Rectangle], Targets [65, 66]
+            Blend   (run)             -> 67    Source -1, ItemIds [T1b CheckerBoard, T1b Rectangle], Targets [65, 66]
             Filter  [Mosaic.003]      -> 68    Source 67
             Picture T1b, target 68, output 1
 
@@ -154,7 +154,7 @@ internal static class StackCasesSteps
 
             Scene   C0a Scene B       -> 89
             Scene   C0a Scene A       -> 90
-            Blend   C0a               -> 91    Source -1, ItemIds [C0a Scene B, C0a Scene A], Targets [89, 90]
+            Blend   (run)             -> 91    Source -1, ItemIds [C0a Scene B, C0a Scene A], Targets [89, 90]
             Filter  [Blur]            -> 92    Source 91
             Picture C0a, target 92, output 1
 
@@ -172,7 +172,7 @@ internal static class StackCasesSteps
             Picture (hidden), target 5, output 1
 
             Scene   T4a CheckerBoard -> 9
-            Blend   T4a              -> 10    Source -1, ItemIds [T4a CheckerBoard], Targets [9]
+            Blend   (run)            -> 10    Source -1, ItemIds [T4a CheckerBoard], Targets [9]
             Filter  [Mosaic]         -> 11    Source 10
             Picture T4a, target 11, output 1
 
@@ -183,7 +183,7 @@ internal static class StackCasesSteps
             Picture (hidden), target 3, output 2
 
             Scene   T4b Rectangle -> 6
-            Blend   T4b           -> 7    Source -1, ItemIds [T4b Rectangle], Targets [6]
+            Blend   (run)         -> 7    Source -1, ItemIds [T4b Rectangle], Targets [6]
             Filter  [Mosaic.001]  -> 8    Source 7
             Picture T4b, target 8, output 2
             """,
@@ -232,7 +232,7 @@ internal static class StackCasesSteps
 
             Scene   T4c CheckerBoard -> 6
             Scene   T4c Rectangle    -> 7
-            Blend   T4c              -> 8    Source -1, ItemIds [T4c CheckerBoard, T4c Rectangle], Targets [6, 7]
+            Blend   (run)            -> 8    Source -1, ItemIds [T4c CheckerBoard, T4c Rectangle], Targets [6, 7]
             Filter  [Blur]           -> 9    Source 8
             Picture T4c, target 9, output 1
             """,
