@@ -13,17 +13,7 @@
             DataContext="{Binding Scale}"
             Minimum="0" />
 
-        <ui:StackPanelPositioned>
-
-            <Modulation:DragValueModulatable
-                DataContext="{Binding Time}" />
-
-            <Modulation:DragValueModulatable
-                DataContext="{Binding Seed}"
-                Maximum="65535"
-                Minimum="0" />
-
-        </ui:StackPanelPositioned>
+        <ViewsTexturingSources:EditorSourceField />
 
         <ui:StackPanelPositioned>
 

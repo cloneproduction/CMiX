@@ -5,7 +5,8 @@
     xmlns:ui="https://github.com/cloneproduction/CMiX.UI"
     xmlns:Modulation="clr-namespace:CMiX.Studio.Avalonia.Views.Modulation"
     xmlns:Views="clr-namespace:CMiX.Studio.Avalonia.Views"
-    xmlns:ViewsTexturing="clr-namespace:CMiX.Studio.Avalonia.Views.Texturing">
+    xmlns:ViewsTexturing="clr-namespace:CMiX.Studio.Avalonia.Views.Texturing"
+    xmlns:ViewsTexturingSources="clr-namespace:CMiX.Studio.Avalonia.Views.Texturing.Sources">
 
     <ui:StackPanelSections>
 
@@ -23,10 +24,8 @@
             <Modulation:DragValueModulatable
                 DataContext="{Binding Wave}" />
 
-            <Modulation:DragValueModulatable
-                DataContext="{Binding Seed}"
-                Maximum="65535"
-                Minimum="0" />
+            <ViewsTexturingSources:DragValueSeed
+                DataContext="{Binding Seed}" />
 
         </ui:StackPanelPositioned>
 

@@ -1,18 +1,25 @@
 ﻿// SPDX-FileCopyrightText: 2017-2026 CloneProduction Shanghai Company Limited and CMiX contributors
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
+using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Headless.XUnit;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
+using CMiX.Core.Factories;
 using CMiX.Core.Modulation;
+using CMiX.Core.Texturing.Sources;
 using CMiX.Foundation.Factories;
 using CMiX.Studio.Avalonia.Tests.Support;
 using CMiX.Studio.Avalonia.Views.Modulation;
 using CMiX.Studio.Avalonia.Views.Texturing.Sources;
+using CMiX.UI.Panels;
 using CommunityToolkit.Mvvm.ComponentModel;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
+using ViewElectricity = CMiX.Studio.Avalonia.Views.Electricity;
+using ViewNoise = CMiX.Studio.Avalonia.Views.Noise;
+using ViewWhiteNoise = CMiX.Studio.Avalonia.Views.WhiteNoise;
 
 namespace CMiX.Studio.Avalonia.Tests.Views.Texturing.Sources;
 
@@ -72,5 +79,41 @@ public class EditorSourceFieldTests : IDisposable
         Assert.Equal(65535, seed.Maximum);
         Assert.Equal(DragValueModulatable.MinimumProperty.GetDefaultValue(typeof(DragValueModulatable)), time.Minimum);
         Assert.Equal(DragValueModulatable.MaximumProperty.GetDefaultValue(typeof(DragValueModulatable)), time.Maximum);
+    }
+
+    // The field of a real source in the view of that source.
+    private EditorSourceField FieldOf<TSource>(Control view)
+    {
+        view.DataContext = TestServiceProviderFactory.Create().GetRequiredService<ControlFactory>().Create(typeof(TSource));
+        var window = windows.Add(new Window { Content = view, Width = 500, Height = 1200 });
+        window.Show();
+        window.Settle();
+        return view.GetVisualDescendants().OfType<EditorSourceField>().Single();
+    }
+
+    // The box of each row, from the top left of the field.
+    private static List<Rect> BoxesOf(EditorSourceField field) =>
+        ValuesOf(field).Select(value => new Rect(value.TranslatePoint(new Point(), field)!.Value, value.Bounds.Size)).ToList();
+
+    private static double GapAfter(EditorSourceField field)
+    {
+        var rows = ((StackPanelSections)field.GetVisualParent()!).Children;
+        return rows[rows.IndexOf(field) + 1].Bounds.Top - field.Bounds.Bottom;
+    }
+
+    [AvaloniaFact]
+    public void Show_AnElectricityAndAWhiteNoise_HaveTheTimeAndTheSeedOfANoise()
+    {
+        var noise = FieldOf<Noise>(new ViewNoise());
+        var gap = (double)Application.Current!.FindResource("SpacingSM")!;
+
+        Assert.Equal(gap, GapAfter(noise), 3);
+        foreach (var field in new[] { FieldOf<Electricity>(new ViewElectricity()), FieldOf<WhiteNoise>(new ViewWhiteNoise()) })
+        {
+            Assert.Equal(["Time", "Seed"], ValuesOf(field).Select(value => value.Caption));
+            Assert.Equal(BoxesOf(noise), BoxesOf(field));
+            Assert.Equal(noise.Bounds.Size, field.Bounds.Size);
+            Assert.Equal(gap, GapAfter(field), 3);
+        }
     }
 }
