@@ -175,7 +175,7 @@ public class TreeMoveBlockTests
         scene.Tree.DropBlock(nodes, nodes[0], modifiers, DropPosition.Inside);
 
         Assert.Equal(items, entity.ModifierManager.ManagerData.Items);
-        Assert.Empty(modifiers.ChildManager!.ManagerData.Items);
+        Assert.Empty(modifiers.Lists[0].Manager.ManagerData.Items);
     }
 
     [Fact]
@@ -230,7 +230,7 @@ public class TreeMoveBlockTests
         var slots = SlotsOf(snapshot, BlockOf(snapshot, new BlockNodes([Modifier(scene, 0, 0), Modifier(scene, 0, 1)], 0)));
 
         Assert.NotEmpty(slots);
-        Assert.DoesNotContain(slots, slot => ReferenceEquals(slot.ListPlace.List, modifiers.ChildManager));
+        Assert.DoesNotContain(slots, slot => ReferenceEquals(slot.ListPlace.List, modifiers.Lists[0].Manager));
     }
 
     [Fact]

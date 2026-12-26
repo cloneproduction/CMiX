@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 using System;
+using System.Linq;
 using System.Runtime.CompilerServices;
 using CMiX.Studio.Avalonia.Tree.Nodes;
 
@@ -12,7 +13,7 @@ public sealed record TreeEntryKey(object Model, TreeEntryKey? Parent)
 {
     public static TreeEntryKey Of(TreeNode node, TreeEntryKey? parent) => new(ModelOf(node), parent);
 
-    public static object ModelOf(TreeNode node) => (object?)node.Item ?? (object?)node.ChildManager ?? node;
+    public static object ModelOf(TreeNode node) => (object?)node.Item ?? (object?)node.Lists.FirstOrDefault()?.Manager ?? node;
 
     public bool Equals(TreeEntryKey? other) =>
         other is not null && ReferenceEquals(Model, other.Model) && Equals(Parent, other.Parent);

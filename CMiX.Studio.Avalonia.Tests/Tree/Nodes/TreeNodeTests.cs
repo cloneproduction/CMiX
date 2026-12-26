@@ -3,6 +3,7 @@
 
 using CMiX.Core.Compositing;
 using CMiX.Core.Entities;
+using CMiX.Core.Rendering.Cameras;
 using CMiX.Core.Texturing.Filters;
 using CMiX.Core.Texturing.Sources;
 using CMiX.Studio.Avalonia.Tests.Support;
@@ -171,6 +172,47 @@ public class TreeNodeTests
 
         Assert.True(scene.LayerNodeOfA(0).IsInStack);
         Assert.False(Scene.LayersOf(scene.NodeA).IsInStack);
+    }
+
+    [Fact]
+    public void Children_AnAddInTheSecondListOfAnEntry_GoesAfterTheRowsOfTheFirstList()
+    {
+        var scene = CreateScene(fill: s => AddEntitiesAndCameras(s.Layer));
+        using var entry = EntryOfEntitiesAndCameras(scene);
+
+        scene.Layer.CameraManager.AddItem(typeof(Camera));
+
+        Assert.Equal(EntitiesThenCameras(scene.Layer), entry.Children.Select(child => child.Item));
+        Assert.Same(entry.Lists[1], entry.Children[^1].List);
+    }
+
+    [Fact]
+    public void Children_ARemoveInTheSecondList_RemovesOnlyItsRow()
+    {
+        var scene = CreateScene(fill: s => AddEntitiesAndCameras(s.Layer));
+        using var entry = EntryOfEntitiesAndCameras(scene);
+        var cameras = scene.Layer.CameraManager;
+
+        cameras.RemoveItem(cameras.ManagerData.Items[0]);
+
+        Assert.Equal(EntitiesThenCameras(scene.Layer), entry.Children.Select(child => child.Item));
+        Assert.Equal(3, entry.Children.Count);
+    }
+
+    [Fact]
+    public void Children_AMoveInTheSecondListAndItsUndo_KeepTheRowsOfTheFirstList()
+    {
+        var scene = CreateScene(fill: s => AddEntitiesAndCameras(s.Layer));
+        using var entry = EntryOfEntitiesAndCameras(scene);
+        var before = EntitiesThenCameras(scene.Layer);
+        var cameras = scene.Layer.CameraManager;
+
+        cameras.MoveItemTo(cameras.ManagerData.Items[1], 0);
+        var moved = entry.Children.Select(child => child.Item).ToArray();
+        scene.Undo.Undo();
+
+        Assert.Equal([before[0], before[1], before[3], before[2]], moved);
+        Assert.Equal(before, entry.Children.Select(child => child.Item));
     }
 
     [Fact]

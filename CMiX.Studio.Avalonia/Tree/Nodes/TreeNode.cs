@@ -30,8 +30,9 @@ public sealed partial class TreeNode : ObservableObject, IDisposable
 {
     private readonly ITreeNodeOwner host;
     private readonly EntryCounts counts;
+    private readonly TreeList[] lists;
 
-    internal TreeNode(ITreeNodeOwner host, TreeNode? parent, PrefabManager? owner, IControl? item, string header, PrefabManager? childManager, TreeGroup? group)
+    internal TreeNode(ITreeNodeOwner host, TreeNode? parent, TreeList? list, IControl? item, string header, IReadOnlyList<TreeGroup> shownGroups, TreeGroup? group)
     {
         this.host = host;
         counts = new EntryCounts(this, parent?.counts);
@@ -39,7 +40,7 @@ public sealed partial class TreeNode : ObservableObject, IDisposable
         // An entry made while the project loads starts collapsed.
         isExpanded = !host.IsLoading;
         Parent = parent;
-        Owner = owner;
+        List = list;
         Item = item;
         Group = group;
         this.header = group?.Header ?? header;
@@ -63,15 +64,10 @@ public sealed partial class TreeNode : ObservableObject, IDisposable
         ComposableDepth = parent is null ? 0 : parent.ComposableDepth + (parent.Category == TreeCategory.Composable && parent.Item is not null ? 1 : 0);
         KindDepth = parent is null ? 0 : parent.KindDepth + (parent.Category is not null && Category is not null && parent.Category != Category ? 1 : 0);
 
-        ChildManager = childManager ?? (group?.Manager);
-        if (ChildManager is not null)
-        {
-            foreach (var child in ChildManager.ManagerData.Items)
-                Children.Add(CreateItemNode(child));
-
-            ChildManager.ManagerData.Items.CollectionChanged += OnItemsChanged;
-            ChildManager.ManagerData.PropertyChanged += OnManagerDataChanged;
-        }
+        lists = shownGroups.Select(shown => new TreeList(this, shown)).ToArray();
+        foreach (var shownList in lists)
+            foreach (var child in shownList.Manager.ManagerData.Items)
+                Children.Add(CreateItemNode(shownList, child));
 
         // The groups come after the items, so the index of an item in its list is its index in the children.
         if (item is not null)
@@ -123,14 +119,17 @@ public sealed partial class TreeNode : ObservableObject, IDisposable
     public int KindDepth { get; }
 
     public object? InspectorContent => (object?)Item ?? Group;
-    public PrefabManager? Owner { get; }
+    // The list that holds the item of the entry. Null for a group entry and the root.
+    public TreeList? List { get; }
+
+    public PrefabManager? Owner => List?.Manager;
 
     // True when the list of the item is the stack of a composition or of the project.
     public bool IsInStack
     {
         get
         {
-            if (Item is null || Parent?.Group?.Owner is not IStack stack)
+            if (List?.OwnerItem is not IStack stack)
                 return false;
             return ReferenceEquals(stack.Stack, Owner);
         }
@@ -146,7 +145,9 @@ public sealed partial class TreeNode : ObservableObject, IDisposable
         }
     }
 
-    public PrefabManager? ChildManager { get; }
+    // The lists whose items are the children of the entry, in the order of the children.
+    public IReadOnlyList<TreeList> Lists => lists;
+
     public ObservableCollection<TreeNode> Children { get; } = [];
 
     // The kinds and the missing assets under the entry, for the badges of a closed entry.
@@ -211,11 +212,8 @@ public sealed partial class TreeNode : ObservableObject, IDisposable
         counts.UnwatchAsset();
         counts.UnwatchModulators();
 
-        if (ChildManager is not null)
-        {
-            ChildManager.ManagerData.Items.CollectionChanged -= OnItemsChanged;
-            ChildManager.ManagerData.PropertyChanged -= OnManagerDataChanged;
-        }
+        foreach (var shownList in Lists)
+            shownList.Dispose();
 
         foreach (var child in Children)
             child.Dispose();

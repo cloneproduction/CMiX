@@ -27,10 +27,10 @@ public sealed class TreeDropRules
 
         // A group takes an item of another list only when it does not have the item already.
         if (target.Item is null)
-            return target.ChildManager is not null
+            return ListInside(source, target) is { } list
                 && KindOfItem(source) is { } kind
                 && KindOfGroup(target) == kind
-                && (ReferenceEquals(target.ChildManager, source.Owner) || !target.ChildManager.ManagerData.Items.Contains(source.Item!));
+                && (ReferenceEquals(list.Manager, source.Owner) || !list.Manager.ManagerData.Items.Contains(source.Item!));
 
         if (target.Owner is null)
             return false;
@@ -41,8 +41,8 @@ public sealed class TreeDropRules
 
     private static bool ListOfTargetAccepts(TreeNode source, TreeNode target) =>
         target.Item is null
-            ? Accepts(source.Item!, target.Group)
-            : ReferenceEquals(source.Owner, target.Owner) || Accepts(source.Item!, target.Parent?.Group);
+            ? Accepts(source.Item!, ListInside(source, target))
+            : ReferenceEquals(source.Owner, target.Owner) || Accepts(source.Item!, target.List);
 
     private static TreeNode? GroupUnder(TreeNode source, TreeNode target)
     {
@@ -57,18 +57,20 @@ public sealed class TreeDropRules
     public static TreeNode InsideOf(TreeNode source, TreeNode target) =>
         GroupUnder(source, target) ?? target;
 
-    // The type of the group is the kind of its list.
-    private static Type? KindOfItem(TreeNode item) =>
-        item.Item is not null ? item.Parent?.Group?.GetType() : null;
+    // The list that takes a drop inside the target. Null when the entry shows no list.
+    public static TreeList? ListInside(TreeNode source, TreeNode target) =>
+        InsideOf(source, target).Lists.FirstOrDefault();
+
+    private static Type? KindOfItem(TreeNode item) => item.List?.Kind;
 
     private static Type? KindOfGroup(TreeNode group) =>
         group.Item is null ? group.Group?.GetType() : null;
 
-    private static bool Accepts(IControl item, TreeGroup? group) =>
-        group is null || ListRules.CanHold(group.OwnerType, item.GetType());
+    private static bool Accepts(IControl item, TreeList? list) =>
+        list is null || ListRules.CanHold(list.OwnerItem.GetType(), item.GetType());
 
     private static bool CanMoveBetweenLists(TreeNode source, TreeNode target) =>
-        CanMoveBetweenListsByKind(source, target) && Accepts(source.Item!, target.Parent?.Group);
+        CanMoveBetweenListsByKind(source, target) && Accepts(source.Item!, target.List);
 
     private static bool CanMoveBetweenListsByKind(TreeNode source, TreeNode target) =>
         KindOfItem(source) is { } kind
@@ -82,7 +84,7 @@ public sealed class TreeDropRules
         if (TreeEntryOrder.CompositionOf(source) is not { Item: Composition composition } || source.Parent?.Parent?.Item is not Layer ownLayer)
             return [];
 
-        if (source.Item is null || source.Parent?.Group is not LayerGroup)
+        if (source.Item is null || !typeof(LayerGroup).IsAssignableFrom(source.List?.Kind))
             return [];
 
         return ownLayer.GetLayersHolding(source.Item, composition.LayerManager.ManagerData.Items.OfType<Layer>());
@@ -107,18 +109,18 @@ public sealed class TreeDropRules
 
     public string? BlockReason(TreeNode source, TreeNode target)
     {
-        if (source.Item is null || source.Owner is null || target.IsOrIsUnder(source) || ListOf(source, target) is not { } place)
+        if (source.Item is null || source.Owner is null || target.IsOrIsUnder(source) || ListOf(source, target) is not { } list)
             return null;
 
-        var (list, group) = place;
-        if (ReferenceEquals(list, source.Owner))
+        if (ReferenceEquals(list.Manager, source.Owner))
             return null;
 
-        if (group is not null && !ListRules.CanHold(group.OwnerType, source.Item.GetType()))
-            return TreeDropText.CannotHold(source.Item, group.OwnerType);
+        var ownerType = list.OwnerItem.GetType();
+        if (!ListRules.CanHold(ownerType, source.Item.GetType()))
+            return TreeDropText.CannotHold(source.Item, ownerType);
 
-        if (list.CanAddExistingItem?.Invoke(source.Item) == false)
-            return TreeDropText.CannotTake(InsideOf(source, target), source);
+        if (list.Manager.CanAddExistingItem?.Invoke(source.Item) == false)
+            return TreeDropText.CannotTake(list, source);
 
         if (ReferenceEquals(TreeEntryOrder.CompositionOf(source), TreeEntryOrder.CompositionOf(target)))
             return null;
@@ -132,13 +134,13 @@ public sealed class TreeDropRules
         return null;
     }
 
-    private static ListAndGroup? ListOf(TreeNode source, TreeNode target)
+    private static TreeList? ListOf(TreeNode source, TreeNode target)
     {
         var inside = InsideOf(source, target);
         if (inside.Item is null)
-            return inside.ChildManager is null ? null : new ListAndGroup(inside.ChildManager, inside.Group);
+            return ListInside(source, target);
 
-        return inside.Owner is null ? null : new ListAndGroup(inside.Owner, inside.Parent?.Group);
+        return inside.List;
     }
 
     public bool IsNeighbor(TreeNode source, TreeNode target) =>
@@ -188,7 +190,7 @@ public sealed class TreeDropRules
     }
 
     private static PrefabManager? ListAt(TreeNode source, TreeNode target, DropPosition position) =>
-        position == DropPosition.Inside ? InsideOf(source, target).ChildManager : target.Owner;
+        position == DropPosition.Inside ? ListInside(source, target)?.Manager : target.Owner;
 
     // An item of a layer goes to another composition only if no other layer of its composition uses it.
     private static IReadOnlyList<IPrefab> SharingOf(TreeNode source, TreeNode target) =>
@@ -210,14 +212,13 @@ public sealed class TreeDropRules
         ListPlace place;
         if (position == DropPosition.Inside)
         {
-            var inside = InsideOf(source, target);
-            if (inside.ChildManager is null)
+            if (ListInside(source, target) is not { } list)
                 return null;
 
-            if (!TakesDropOf(source, inside))
+            if (!TakesDropOf(source, InsideOf(source, target)))
                 return null;
 
-            place = new ListPlace(inside.ChildManager, inside.ChildManager.ManagerData.Items.Count);
+            place = new ListPlace(list.Manager, list.Manager.ManagerData.Items.Count);
         }
         else
         {

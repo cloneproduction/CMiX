@@ -16,8 +16,8 @@ public static class TreeDropText
     public static string CannotHold(IControl item, Type ownerType) =>
         $"{Capitalized(WithArticle(ItemName(item)))} cannot go to {WithArticle(OwnerName(ownerType))}";
 
-    public static string CannotTake(TreeNode inside, TreeNode source) =>
-        $"\"{NameOfList(inside)}\" cannot take \"{source.Header}\"";
+    public static string CannotTake(TreeList list, TreeNode source) =>
+        $"\"{NameOf(list.OwnerItem)}\" cannot take \"{source.Header}\"";
 
     public static string AlsoHeldBy(IReadOnlyList<Layer> sharing)
     {
@@ -32,7 +32,7 @@ public static class TreeDropText
     {
         if (source.Item is not Layer)
         {
-            var toLayer = (target.Item is Layer ? target : target.Item is null ? target.Parent : target.Parent?.Parent)?.Header ?? string.Empty;
+            var toLayer = LayerNameOf(target);
             var fromComposition = TreeEntryOrder.CompositionOf(source)?.Header ?? string.Empty;
             var layers = string.Join(", ", blocking.Select(layer => $"\"{layer.Name.Value}\""));
 
@@ -53,11 +53,18 @@ public static class TreeDropText
             + "Remove the item from the other layers first, or duplicate it, then move the layer.";
     }
 
-    private static string NameOfList(TreeNode inside)
+    private static string LayerNameOf(TreeNode target)
     {
-        var holder = inside.Item is null ? inside : inside.Parent;
-        return (holder?.Item is null ? holder?.Parent : holder)?.Header ?? string.Empty;
+        if (target.Item is Layer)
+            return target.Header;
+
+        if (target.Item is null)
+            return target.Parent?.Header ?? string.Empty;
+
+        return NameOf(target.List?.OwnerItem);
     }
+
+    private static string NameOf(IControl? owner) => (owner as IPrefab)?.Name.Value ?? string.Empty;
 
     // TranslateModifier is Translate.
     private static string ItemName(IControl item)

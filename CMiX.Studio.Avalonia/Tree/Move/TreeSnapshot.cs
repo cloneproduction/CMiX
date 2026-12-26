@@ -66,5 +66,5 @@ public sealed class TreeSnapshot
     private static TreeEntry EntryOf(TreeNode node, int depth, TreeEntryKey key, TreeSearchFilter filter) =>
         new(key, node, depth, IsCard(node), node.Group is not null, filter.ShowsOpen(node), EntriesOf(node.Children, depth + 1, key, filter));
 
-    private static bool IsCard(TreeNode node) => node.ChildManager is not null || node.Children.Count > 0;
+    private static bool IsCard(TreeNode node) => node.Lists.Count > 0 || node.Children.Count > 0;
 }

@@ -556,6 +556,20 @@ public class TreeDropRulesTests
     }
 
     [Fact]
+    public void Drop_ARowWhoseParentEntryIsNotItsList_MovesInItsList()
+    {
+        var scene = CreateScene(fill: s => AddEntitiesAndCameras(s.Layer));
+        using var entry = EntryOfEntitiesAndCameras(scene);
+        var before = EntitiesThenCameras(scene.Layer);
+
+        var outcome = service.Drop(entry.Children[3], entry.Children[2], DropPosition.Before);
+
+        Assert.True(outcome.Moved);
+        Assert.Equal([before[3], before[2]], scene.Layer.CameraManager.ManagerData.Items);
+        Assert.Equal([before[0], before[1], before[3], before[2]], entry.Children.Select(child => child.Item));
+    }
+
+    [Fact]
     public void DropIndexAt_AfterAnEntry_GivesTheNextIndex()
     {
         var scene = CreateScene();

@@ -62,7 +62,7 @@ public sealed partial class ProjectTree : ObservableObject, IDisposable, ITreeNo
         search = new TreeSearch();
         openState = new TreeOpenState(Views);
         // The one entry under the root is the group of the compositions.
-        root = new TreeNode(this, null, null, null, "Project", null, group: null);
+        root = new TreeNode(this, null, null, null, "Project", [], group: null);
         root.AddGroups(project);
         isAnySoloOn = soloRules.IsAnyOn;
         visibility.Changed += OnVisibilityChanged;

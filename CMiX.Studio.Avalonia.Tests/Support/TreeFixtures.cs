@@ -4,7 +4,9 @@ using CMiX.Core.Engine;
 using CMiX.Core.Entities;
 using CMiX.Core.Modulation.Modifiers;
 using CMiX.Core.Prefabs;
+using CMiX.Core.Rendering.Cameras;
 using CMiX.Core.Texturing.Filters;
+using CMiX.Foundation;
 using CMiX.Foundation.Undo;
 using CMiX.Studio.Avalonia.Shell.FileDrop;
 using CMiX.Studio.Avalonia.Shell.Logs;
@@ -96,6 +98,25 @@ internal static class TreeFixtures
             provider.GetRequiredService<InterfaceState>(),
             provider.GetRequiredService<VisibilityProcessor>(),
             provider.GetRequiredService<SoloRules>());
+
+    // One entry of the first layer that shows two lists: its entities, then its cameras.
+    public static TreeNode EntryOfEntitiesAndCameras(Scene scene) =>
+        new(scene.Tree, null, null, null, "Layer",
+            [new EntitiesGroup(scene.Layer, scene.Layer.ModelEntityManager), new CamerasGroup(scene.Layer, scene.Layer.CameraManager)],
+            group: null);
+
+    // Adds two entities and two cameras to the layer.
+    public static void AddEntitiesAndCameras(Layer layer)
+    {
+        layer.ModelEntityManager.AddItem(typeof(Entity));
+        layer.ModelEntityManager.AddItem(typeof(Entity));
+        layer.CameraManager.AddItem(typeof(Camera));
+        layer.CameraManager.AddItem(typeof(Camera));
+    }
+
+    // The items of the entities, then the items of the cameras: the rows of EntryOfEntitiesAndCameras.
+    public static IControl[] EntitiesThenCameras(Layer layer) =>
+        layer.ModelEntityManager.ManagerData.Items.Concat(layer.CameraManager.ManagerData.Items).ToArray();
 
     // Adds two entities, one filter and three modifiers to the layer.
     public static void AddKinds(Layer layer)

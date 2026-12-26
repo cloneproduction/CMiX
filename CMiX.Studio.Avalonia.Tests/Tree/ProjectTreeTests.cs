@@ -107,7 +107,7 @@ public class ProjectTreeTests
         var root = Assert.Single(scene.Tree.Roots);
         Assert.IsType<CompositionsGroup>(root.Group);
         Assert.Equal("Compositions", root.Header);
-        Assert.Same(scene.Project.CompositionManager, root.ChildManager);
+        Assert.Same(scene.Project.CompositionManager, root.Lists[0].Manager);
         Assert.Equal([scene.A, scene.B], scene.Tree.CompositionNodes().Select(node => node.Item));
         Assert.Equal([NameOf(scene.A), NameOf(scene.B)], scene.Tree.CompositionNodes().Select(node => node.Header));
     }
@@ -118,8 +118,8 @@ public class ProjectTreeTests
         var scene = CreateScene();
 
         Assert.Equal(scene.A.LayerManager.ManagerData.Items, LayersOf(scene.Tree.CompositionNodes()[0]).Select(node => node.Item));
-        Assert.Null(scene.Tree.CompositionNodes()[0].ChildManager);
-        Assert.Same(scene.A.LayerManager, scene.Tree.CompositionNodes()[0].Children[0].ChildManager);
+        Assert.Empty(scene.Tree.CompositionNodes()[0].Lists);
+        Assert.Same(scene.A.LayerManager, scene.Tree.CompositionNodes()[0].Children[0].Lists[0].Manager);
         Assert.Same(scene.A.LayerManager, LayerNode(scene, 0).Owner);
     }
 

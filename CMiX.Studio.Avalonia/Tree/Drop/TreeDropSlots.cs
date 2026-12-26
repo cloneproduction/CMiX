@@ -4,7 +4,6 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using CMiX.Core.Prefabs.Managers;
 using CMiX.Studio.Avalonia.Tree.Nodes;
 
 namespace CMiX.Studio.Avalonia.Tree.Drop;
@@ -97,8 +96,8 @@ public sealed class TreeDropSlots
             return new SlotKey(slot, 0);
 
         if (slot.Position == DropPosition.Inside)
-            return TreeDropRules.InsideOf(Source, slot.Target).ChildManager is PrefabManager inside
-                ? new SlotKey(inside, inside.ManagerData.Items.Count)
+            return TreeDropRules.ListInside(Source, slot.Target) is { } inside
+                ? new SlotKey(inside.Manager, inside.Manager.ManagerData.Items.Count)
                 : null;
 
         if (slot.Target.Owner is not { } owner || slot.Target.Item is null)

@@ -35,9 +35,9 @@ public sealed record TreeDragNodes(IReadOnlyList<TreeNode> Nodes, TreeNode Press
         return blockEntries.Length == Nodes.Count && live.EntryOf(Pressed) is { } pressed ? new TreeBlock(blockEntries, pressed) : null;
     }
 
-    // The kind of an item is the kind of its group, as in TreeDropRules.
+    // The kind of an item is the kind of its list, as in TreeDropRules.
     private static bool IsOneKind(IReadOnlyList<TreeNode> nodes) =>
-        nodes.All(node => node.Item is not null && node.Owner is not null && node.Parent?.Group is not null)
-        && nodes.Select(node => node.Parent!.Group!.GetType()).Distinct().Count() == 1
+        nodes.All(node => node.Item is not null && node.List is not null)
+        && nodes.Select(node => node.List!.Kind).Distinct().Count() == 1
         && nodes.Select(node => node.Item!).Distinct(ReferenceEqualityComparer.Instance).Count() == nodes.Count;
 }

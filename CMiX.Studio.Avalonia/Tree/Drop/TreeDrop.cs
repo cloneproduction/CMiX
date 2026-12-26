@@ -69,7 +69,7 @@ public sealed class TreeDrop
     // A drop in the list of the entry that moves nothing and has no reason leaves the entry in its place.
     private static TreeNode? StayingNodeOf(TreeNode source, TreeNode anchor, DropPosition position, DropOutcome outcome)
     {
-        var list = position == DropPosition.Inside ? TreeDropRules.InsideOf(source, anchor).ChildManager : anchor.Owner;
+        var list = position == DropPosition.Inside ? TreeDropRules.ListInside(source, anchor)?.Manager : anchor.Owner;
         return !outcome.Moved && outcome.Blocking.Count == 0 && ReferenceEquals(source.Owner, list) ? source : null;
     }
 

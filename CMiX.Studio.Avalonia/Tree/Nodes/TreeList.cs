@@ -1,0 +1,55 @@
+// SPDX-FileCopyrightText: 2017-2026 CloneProduction Shanghai Company Limited and CMiX contributors
+// SPDX-License-Identifier: LGPL-3.0-or-later
+
+using System;
+using System.Collections.Specialized;
+using System.ComponentModel;
+using CMiX.Core.Prefabs.Managers;
+using CMiX.Foundation;
+using CMiX.Foundation.BaseControls;
+using CMiX.Studio.Avalonia.Tree.Kinds;
+
+namespace CMiX.Studio.Avalonia.Tree.Nodes;
+
+// One list that an entry shows. It tells the entry when its items or its selected item change.
+public sealed class TreeList : IDisposable
+{
+    private readonly TreeNode entry;
+
+    internal TreeList(TreeNode entry, TreeGroup group)
+    {
+        this.entry = entry;
+        Manager = group.Manager;
+        OwnerItem = group.Owner;
+        Kind = group.GetType();
+        Category = group.Category;
+
+        Manager.ManagerData.Items.CollectionChanged += OnItemsChanged;
+        Manager.ManagerData.PropertyChanged += OnManagerDataChanged;
+    }
+
+    public PrefabManager Manager { get; }
+
+    public IControl OwnerItem { get; }
+
+    // Two lists of the same kind can trade their items.
+    public Type Kind { get; }
+
+    public TreeCategory Category { get; }
+
+    public GenericValue<bool> Hidden => Manager.Hidden;
+
+    private void OnItemsChanged(object? sender, NotifyCollectionChangedEventArgs e) => entry.OnListItemsChanged(this, e);
+
+    private void OnManagerDataChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName == nameof(ManagerData.SelectedItem))
+            entry.OnListSelectedItemChanged(this);
+    }
+
+    public void Dispose()
+    {
+        Manager.ManagerData.Items.CollectionChanged -= OnItemsChanged;
+        Manager.ManagerData.PropertyChanged -= OnManagerDataChanged;
+    }
+}

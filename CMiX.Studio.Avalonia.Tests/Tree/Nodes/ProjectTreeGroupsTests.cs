@@ -35,10 +35,10 @@ public class ProjectTreeGroupsTests
 
         Assert.Equal(new[] { "Layers", "Filters", "Modifiers" }, Scene.Headers(scene.CompositionNode));
         Assert.All(scene.CompositionNode.Children, child => Assert.Null(child.Item));
-        Assert.Same(scene.Composition.LayerManager, Scene.Group<LayersGroup>(scene.CompositionNode).ChildManager);
+        Assert.Same(scene.Composition.LayerManager, Scene.Group<LayersGroup>(scene.CompositionNode).Lists[0].Manager);
         Assert.Equal([true, true], Scene.LayersOf(scene.CompositionNode).Children.Select(child => child.Item is not null));
-        Assert.Same(scene.Composition.TextureModifierManager, Scene.Group<FiltersGroup>(scene.CompositionNode).ChildManager);
-        Assert.Same(scene.Composition.ModifierManager, Scene.Group<ModifiersGroup>(scene.CompositionNode).ChildManager);
+        Assert.Same(scene.Composition.TextureModifierManager, Scene.Group<FiltersGroup>(scene.CompositionNode).Lists[0].Manager);
+        Assert.Same(scene.Composition.ModifierManager, Scene.Group<ModifiersGroup>(scene.CompositionNode).Lists[0].Manager);
     }
 
     [Fact]
@@ -47,8 +47,8 @@ public class ProjectTreeGroupsTests
         var scene = CreateScene();
 
         Assert.Equal(new[] { "Entities", "Filters", "Modifiers", "Cameras", "Lights" }, Scene.Headers(scene.LayerNode));
-        Assert.Same(scene.Layer.TextureModifierManager, Scene.Group<FiltersGroup>(scene.LayerNode).ChildManager);
-        Assert.Same(scene.Layer.ModifierManager, Scene.Group<ModifiersGroup>(scene.LayerNode).ChildManager);
+        Assert.Same(scene.Layer.TextureModifierManager, Scene.Group<FiltersGroup>(scene.LayerNode).Lists[0].Manager);
+        Assert.Same(scene.Layer.ModifierManager, Scene.Group<ModifiersGroup>(scene.LayerNode).Lists[0].Manager);
     }
 
     [Theory]
