@@ -16,6 +16,7 @@ using CMiX.Studio.Avalonia.Views.Texturing;
 using CMiX.UI.Controls.Choices;
 using CMiX.UI.Controls.Parts;
 using CMiX.UI.Controls.Toggles;
+using CMiX.UI.Controls.Vectors;
 using CMiX.UI.Panels;
 using CMiX.UI.Themes;
 using Microsoft.Extensions.DependencyInjection;
@@ -30,6 +31,37 @@ public class MeshViewTests : IDisposable
     private readonly TestWindows windows = new();
 
     public void Dispose() => windows.Dispose();
+
+    private CMiX.Studio.Avalonia.Views.Mesh ShowMeshOf(MeshType type)
+    {
+        var mesh = CreateMesh();
+        mesh.MeshTypeSelector.Value = type;
+        var view = new CMiX.Studio.Avalonia.Views.Mesh { DataContext = mesh };
+        windows.Add(new Window { Content = view, Width = 500, Height = 900 }).Show();
+        Dispatcher.UIThread.RunJobs();
+        return view;
+    }
+
+    private static IEnumerable<string> VisibleCaptions<T>(Control view) where T : UserControlCaptioned =>
+        view.GetVisualDescendants().OfType<T>().Where(editor => editor.IsEffectivelyVisible).Select(editor => editor.Caption);
+
+    [AvaloniaFact]
+    public void Show_ABox_ItsVectorRowsHaveTheCaptionsOfTheirLabels()
+    {
+        var view = ShowMeshOf(MeshType.Box);
+
+        Assert.Equal(["Scale", "Offset"], VisibleCaptions<EditorVector3>(view));
+    }
+
+    [AvaloniaFact]
+    public void Show_APlane_ItsVectorRowsKeepTheirCaptions()
+    {
+        var view = ShowMeshOf(MeshType.Plane);
+
+        Assert.Equal(["Scale"], VisibleCaptions<EditorVector2>(view));
+        Assert.Equal(["Offset"], VisibleCaptions<EditorVector3>(view));
+        Assert.Equal(["Tessellation"], VisibleCaptions<EditorInteger2>(view));
+    }
 
     [AvaloniaFact]
     public void Show_Type_ShowsTheIconAndTheNameInTheBoxAndInTheList()

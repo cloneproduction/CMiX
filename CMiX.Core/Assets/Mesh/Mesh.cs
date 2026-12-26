@@ -15,8 +15,8 @@ public partial class Mesh : ControlBase, IDisposable
     public Mesh(PartFactory parts)
     {
         MeshTypeSelector = parts.Value<MeshType>();
-        Scale = parts.Make<Vector3>();
-        Offset = parts.Make<Vector3>();
+        Scale = parts.Make<Vector3>().Labeled(nameof(Scale));
+        Offset = parts.Make<Vector3>().Labeled(nameof(Offset));
         Radius = parts.Value<float>();
         Height = parts.Value<float>();
         Thickness = parts.Value<float>();

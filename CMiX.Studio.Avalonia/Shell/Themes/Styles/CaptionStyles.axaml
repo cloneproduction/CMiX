@@ -15,6 +15,11 @@
         <Setter Property="Caption" Value="{Binding Label, Mode=OneWay}" />
     </Style>
 
+    <!-- A vector editor shows the label of its vector, with the same rules. -->
+    <Style Selector="ui|EditorVector2, ui|EditorVector3, ui|EditorInteger2">
+        <Setter Property="Caption" Value="{Binding Label, Mode=OneWay}" />
+    </Style>
+
     <!-- The combo box of an enum value shows the label of its Value, with the same rules. -->
     <Style Selector="Views|ComboBoxEnumValue">
         <Setter Property="Caption" Value="{Binding Value.Label, RelativeSource={RelativeSource Self}, Mode=OneWay}" />

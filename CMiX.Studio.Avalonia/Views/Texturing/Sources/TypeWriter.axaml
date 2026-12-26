@@ -40,9 +40,7 @@
 
         </ui:StackPanelPositioned>
 
-        <ui:EditorVector2
-            Caption="Position"
-            DataContext="{Binding Position}" />
+        <ui:EditorVector2 DataContext="{Binding Position}" />
 
         <ViewsTexturing:TextureResolution DataContext="{Binding TextureResolution}" />
 

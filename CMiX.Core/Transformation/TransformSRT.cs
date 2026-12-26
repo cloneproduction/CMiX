@@ -11,9 +11,9 @@ public class TransformSRT : ControlBase
     public TransformSRT(PartFactory parts)
     {
         UniformScale = parts.Value<float>();
-        Scale = parts.Make<Vector3>();
-        Position =parts.Make<Vector3>();
-        Rotation = parts.Make<Vector3>();
+        Scale = parts.Make<Vector3>().Labeled(nameof(Scale));
+        Position = parts.Make<Vector3>().Labeled(nameof(Position));
+        Rotation = parts.Make<Vector3>().Labeled(nameof(Rotation));
     }
 
     public GenericValue<float> UniformScale { get; set; }

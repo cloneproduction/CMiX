@@ -6,9 +6,7 @@
 
     <ui:StackPanelSections>
 
-        <ui:EditorInteger2
-            Caption="Resolution"
-            DataContext="{Binding Resolution}" />
+        <ui:EditorInteger2 DataContext="{Binding Resolution}" />
 
     </ui:StackPanelSections>
 

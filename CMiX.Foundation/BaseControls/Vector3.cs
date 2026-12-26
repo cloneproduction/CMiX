@@ -15,14 +15,23 @@ public partial class Vector3 : ControlBase
     {
         _transactions = transactions;
 
-        X = parts.Value<float>();
-        Y = parts.Value<float>();
-        Z = parts.Value<float>();
+        X = parts.Value<float>().Labeled(nameof(X));
+        Y = parts.Value<float>().Labeled(nameof(Y));
+        Z = parts.Value<float>().Labeled(nameof(Z));
     }
 
     public GenericValue<float> X { get; set; }
     public GenericValue<float> Y { get; set; }
     public GenericValue<float> Z { get; set; }
+
+    public string Label { get; private set; } = string.Empty;
+
+    // Labels the vector with the name, and the parts with Name X, Name Y, Name Z.
+    public Vector3 Labeled(string name)
+    {
+        Label = LabelText.OfParts(name, X, Y, Z);
+        return this;
+    }
 
     [RelayCommand]
     private void ResetAll()

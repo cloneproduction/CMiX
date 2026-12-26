@@ -15,12 +15,21 @@ public partial class Vector2 : ControlBase
     {
         _transactions = transactions;
 
-        X = parts.Value<float>();
-        Y = parts.Value<float>();
+        X = parts.Value<float>().Labeled(nameof(X));
+        Y = parts.Value<float>().Labeled(nameof(Y));
     }
 
     public GenericValue<float> X { get; set; }
     public GenericValue<float> Y { get; set; }
+
+    public string Label { get; private set; } = string.Empty;
+
+    // Labels the vector with the name, and the parts with Name X, Name Y.
+    public Vector2 Labeled(string name)
+    {
+        Label = LabelText.OfParts(name, X, Y);
+        return this;
+    }
 
     [RelayCommand]
     private void ResetAll()

@@ -10,7 +10,7 @@ public class TextureResolution : ControlBase
 {
     public TextureResolution(PartFactory parts)
     {
-        Resolution = parts.Make<Integer2>();
+        Resolution = parts.Make<Integer2>().Labeled(nameof(Resolution));
         UseCompositionResolution = parts.Value<bool>();
     }
 

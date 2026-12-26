@@ -15,12 +15,21 @@ public partial class Integer2 : ControlBase
     {
         _transactions = transactions;
 
-        X = parts.Value<int>();
-        Y = parts.Value<int>();
+        X = parts.Value<int>().Labeled(nameof(X));
+        Y = parts.Value<int>().Labeled(nameof(Y));
     }
 
     public GenericValue<int> X { get; set; }
     public GenericValue<int> Y { get; set; }
+
+    public string Label { get; private set; } = string.Empty;
+
+    // Labels the vector with the name, and the parts with Name X, Name Y.
+    public Integer2 Labeled(string name)
+    {
+        Label = LabelText.OfParts(name, X, Y);
+        return this;
+    }
 
     [RelayCommand]
     private void ResetAll()

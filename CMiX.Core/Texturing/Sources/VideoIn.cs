@@ -10,7 +10,7 @@ public class VideoIn : TextureSourceBase
 {
     public VideoIn(PartFactory parts) : base(parts)
     {
-        Resolution = parts.Make<Integer2>();
+        Resolution = parts.Make<Integer2>().Labeled(nameof(Resolution));
     }
 
     // The size that the engine asks the camera for.

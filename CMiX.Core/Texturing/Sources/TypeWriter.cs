@@ -18,7 +18,7 @@ public class TypeWriter : TextureSourceBase
         FontColor = parts.Value<string>().Labeled(nameof(FontColor));
         BackgroundColor = parts.Value<string>().Labeled(nameof(BackgroundColor));
         TextureResolution = parts.Make<TextureResolution>();
-        Position = parts.Make<Vector2>();
+        Position = parts.Make<Vector2>().Labeled(nameof(Position));
     }
 
     public GenericValue<string> Text { get; }
