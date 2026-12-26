@@ -20,7 +20,7 @@ public class TextureSourceModelTests
     [Theory]
     [InlineData(typeof(ImageModel), "AssetSelector")]
     [InlineData(typeof(VideoPlayerModel), "DoSeek", "SeekTarget", "Playing", "Speed", "Volume", "PlayMode", "Direction", "FPS", "AssetSelector")]
-    [InlineData(typeof(VideoInModel), "SizeX", "SizeY")]
+    [InlineData(typeof(VideoInModel), "Resolution")]
     [InlineData(typeof(TouchBlobModel), "TextureResolution", "Size", "Color", "Background")]
     [InlineData(typeof(TypeWriterModel), "StringControl", "FontColor", "BackgroundColor", "TextureResolution", "Position", "FontSize", "FontFamily", "Style")]
     public void Serialize_OfAMediaModel_WritesTheKeysOfTheProjectFile(Type type, params string[] ownKeys)

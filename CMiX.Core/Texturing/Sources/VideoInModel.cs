@@ -7,6 +7,5 @@ namespace CMiX.Core.Texturing.Sources;
 
 public record VideoInModel : TextureSourceModel
 {
-    public GenericValueModel<int> SizeX { get; set; } = new(1920);
-    public GenericValueModel<int> SizeY { get; set; } = new(1080);
+    public Integer2Model Resolution { get; set; } = new(1920, 1080);
 }

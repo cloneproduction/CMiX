@@ -200,18 +200,6 @@ public class TextureSourceTests
     public void TextureSpace_EveryMediaSource_IsComposition(Type type) =>
         Assert.Equal(CMiX.Shaders.TextureSpace.Composition, Create(type).TextureSpace);
 
-    // A camera has no size of its own: the user sets the size that the engine asks it for.
-    [Fact]
-    public void Resolution_OfAVideoIn_IsSizeXAndSizeYAndStartsAt1920By1080()
-    {
-        var videoIn = Create<VideoIn>();
-
-        Assert.Same(videoIn.SizeX, videoIn.Resolution.X);
-        Assert.Same(videoIn.SizeY, videoIn.Resolution.Y);
-        Assert.Equal(1920, videoIn.SizeX.Value);
-        Assert.Equal(1080, videoIn.SizeY.Value);
-    }
-
     [Fact]
     public void FloatsAndBooleans_OfAVideoPlayer_AreItsValuesInOrder()
     {
