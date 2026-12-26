@@ -48,9 +48,6 @@ public partial class Entity : Item, IModelEntity, ITexturable, IModifiable, IDis
     private bool materialIsExpanded = true;
 
     [ObservableProperty]
-    private bool colorPaletteManagerIsExpanded = true;
-
-    [ObservableProperty]
     private bool meshIsExpanded = true;
 
     public void Dispose()

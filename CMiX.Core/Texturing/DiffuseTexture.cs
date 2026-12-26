@@ -5,11 +5,10 @@ using CMiX.Core.Prefabs.Managers;
 using CMiX.Core.Transformation;
 using CMiX.Foundation.BaseControls;
 using CMiX.Foundation.Factories;
-using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace CMiX.Core.Texturing;
 
-public partial class DiffuseTexture : ControlBase, ITexture
+public class DiffuseTexture : ControlBase, ITexture
 {
     public DiffuseTexture(PartFactory parts)
     {
@@ -21,7 +20,4 @@ public partial class DiffuseTexture : ControlBase, ITexture
     public PrefabManager TextureManager { get; set; }
     public Transform2D Transform2D { get; set; }
     public SamplerState SamplerState { get; set; }
-
-    [ObservableProperty]
-    private bool isExpanded = true;
 }

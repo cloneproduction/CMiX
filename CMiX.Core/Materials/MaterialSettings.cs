@@ -3,11 +3,10 @@
 
 using CMiX.Foundation.BaseControls;
 using CMiX.Foundation.Factories;
-using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace CMiX.Core.Materials;
 
-public partial class MaterialSettings : ControlBase
+public class MaterialSettings : ControlBase
 {
     public MaterialSettings(PartFactory parts)
     {
@@ -33,7 +32,4 @@ public partial class MaterialSettings : ControlBase
     public GenericValue<float> Glossiness { get; set; }
     public GenericValue<float> Alpha { get; set; }
     public GenericValue<bool> IsShadowCaster { get; set; }
-
-    [ObservableProperty]
-    private bool isExpanded = true;
 }

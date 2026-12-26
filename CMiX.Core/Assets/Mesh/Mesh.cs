@@ -34,9 +34,6 @@ public partial class Mesh : ControlBase, IDisposable
     }
 
     [ObservableProperty]
-    private bool isExpanded = true;
-
-    [ObservableProperty]
     private bool geometryFXIsExpanded = true;
 
     [ObservableProperty]

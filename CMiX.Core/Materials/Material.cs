@@ -3,11 +3,10 @@
 
 using CMiX.Foundation.BaseControls;
 using CMiX.Foundation.Factories;
-using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace CMiX.Core.Materials;
 
-public partial class Material : ControlBase
+public class Material : ControlBase
 {
     public Material(PartFactory parts)
     {
@@ -15,7 +14,4 @@ public partial class Material : ControlBase
     }
 
     public MaterialSettings MaterialSettings { get; set; }
-
-    [ObservableProperty]
-    private bool isExpanded = true;
 }
