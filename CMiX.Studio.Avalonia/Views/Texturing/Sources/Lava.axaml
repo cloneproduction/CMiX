@@ -13,9 +13,8 @@
 
         <ui:StackPanelPositioned>
 
-            <Modulation:DragValueIntegerModulatable
-                DataContext="{Binding Octaves}"
-                Maximum="8" />
+            <ViewsTexturingSources:DragValueOctaves
+                DataContext="{Binding Octaves}" />
 
             <Modulation:DragValueModulatable
                 DataContext="{Binding Phi}" />
