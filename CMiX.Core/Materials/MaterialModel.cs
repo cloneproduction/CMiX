@@ -8,5 +8,14 @@ namespace CMiX.Core.Materials;
 
 public record MaterialModel : IControlModel
 {
-    public MaterialSettingsModel MaterialSettings { get; set; } = new();
+    public GenericValueModel<PipelineType> Pipeline { get; set; } = new(PipelineType.Constant);
+    public GenericValueModel<CullModeType> CullMode { get; set; } = new(CullModeType.Back);
+    public GenericValueModel<TransparencyType> Transparency { get; set; } = new(TransparencyType.CutOff);
+    public GenericValueModel<string> BaseColor { get; set; } = new("#FFFFFFFF");
+    public GenericValueModel<float> Metalness { get; set; } = new(0.0f);
+    public GenericValueModel<float> Roughness { get; set; } = new(0.0f);
+    public GenericValueModel<float> Specularity { get; set; } = new(0.5f);
+    public GenericValueModel<float> Glossiness { get; set; } = new(0.5f);
+    public GenericValueModel<float> Alpha { get; set; } = new(1.0f);
+    public GenericValueModel<bool> IsShadowCaster { get; set; } = new(false);
 }

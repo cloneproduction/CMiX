@@ -10,8 +10,26 @@ public class Material : ControlBase
 {
     public Material(PartFactory parts)
     {
-        MaterialSettings = parts.Make<MaterialSettings>();
+        Pipeline = parts.Value<PipelineType>();
+        CullMode = parts.Value<CullModeType>();
+        Transparency = parts.Value<TransparencyType>();
+        Metalness = parts.Value<float>();
+        Roughness = parts.Value<float>();
+        Specularity = parts.Value<float>();
+        Glossiness = parts.Value<float>();
+        Alpha = parts.Value<float>();
+        IsShadowCaster = parts.Value<bool>();
+        BaseColor = parts.Value<string>();
     }
 
-    public MaterialSettings MaterialSettings { get; set; }
+    public GenericValue<string> BaseColor { get; set; }
+    public GenericValue<PipelineType> Pipeline { get; set; }
+    public GenericValue<TransparencyType> Transparency { get; set; }
+    public GenericValue<CullModeType> CullMode { get; set; }
+    public GenericValue<float> Metalness { get; set; }
+    public GenericValue<float> Roughness { get; set; }
+    public GenericValue<float> Specularity { get; set; }
+    public GenericValue<float> Glossiness { get; set; }
+    public GenericValue<float> Alpha { get; set; }
+    public GenericValue<bool> IsShadowCaster { get; set; }
 }
