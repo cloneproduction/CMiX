@@ -76,7 +76,8 @@
         <ui:ExpanderIndented
             Background="Transparent"
             Header="Geometry FX"
-            Indentation="{DynamicResource ExpanderIndent}">
+            Indentation="{DynamicResource ExpanderIndent}"
+            IsExpanded="{Binding GeometryFXIsExpanded}">
 
             <StackPanel 
               Spacing="{DynamicResource SpacingMD}">
@@ -105,7 +106,8 @@
         <ui:ExpanderIndented
             Background="Transparent"
             Header="Displacement"
-            Indentation="{DynamicResource ExpanderIndent}">
+            Indentation="{DynamicResource ExpanderIndent}"
+            IsExpanded="{Binding DisplacementIsExpanded}">
 
             <StackPanel 
               Spacing="{DynamicResource SpacingMD}">

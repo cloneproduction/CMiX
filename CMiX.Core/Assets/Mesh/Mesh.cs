@@ -36,6 +36,12 @@ public partial class Mesh : ControlBase, IDisposable
     [ObservableProperty]
     private bool isExpanded = true;
 
+    [ObservableProperty]
+    private bool geometryFXIsExpanded = true;
+
+    [ObservableProperty]
+    private bool displacementIsExpanded = true;
+
     public GenericValue<MeshType> MeshTypeSelector { get; set; }
     public Text3DSettings Text3DSettings { get; set; }
     public AssetSelector Geometry { get; set; }

@@ -100,4 +100,46 @@ public class MeshViewTests : IDisposable
 
         Assert.Equal(["Add Map", "Add Map"], buttons.Select(button => button.Content));
     }
+
+    private static CMiX.Core.Mesh CreateMesh() =>
+        (CMiX.Core.Mesh)TestServiceProviderFactory.Create().GetRequiredService<ControlFactory>()
+            .Create(typeof(CMiX.Core.Mesh));
+
+    private ExpanderIndented ShowExpanderOf(CMiX.Core.Mesh mesh, string header)
+    {
+        var view = new CMiX.Studio.Avalonia.Views.Mesh { DataContext = mesh };
+        var window = windows.Add(new Window { Content = view, Width = 500, Height = 900 });
+        window.Show();
+        Dispatcher.UIThread.RunJobs();
+
+        return view.GetVisualDescendants().OfType<ExpanderIndented>().Single(e => Equals(e.Header, header));
+    }
+
+    [AvaloniaFact]
+    public void IsExpanded_CloseAndOpenTheGeometryFxSection_WritesTheStateToTheMesh()
+    {
+        var mesh = CreateMesh();
+        var section = ShowExpanderOf(mesh, "Geometry FX");
+
+        section.IsExpanded = false;
+        Assert.False(mesh.GeometryFXIsExpanded);
+        Assert.True(mesh.DisplacementIsExpanded);
+
+        section.IsExpanded = true;
+        Assert.True(mesh.GeometryFXIsExpanded);
+    }
+
+    [AvaloniaFact]
+    public void IsExpanded_CloseAndOpenTheDisplacementSection_WritesTheStateToTheMesh()
+    {
+        var mesh = CreateMesh();
+        var section = ShowExpanderOf(mesh, "Displacement");
+
+        section.IsExpanded = false;
+        Assert.False(mesh.DisplacementIsExpanded);
+        Assert.True(mesh.GeometryFXIsExpanded);
+
+        section.IsExpanded = true;
+        Assert.True(mesh.DisplacementIsExpanded);
+    }
 }
