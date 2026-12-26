@@ -215,5 +215,13 @@ internal static class StackCasesSteps
             Filter  [Blur]           -> 9    Source 8
             Picture T4c, target 9, output 1
             """,
+
+        [StackCasesProject.OutputRampFile] =
+            """
+            Output 1
+            Scene   C0d Scene -> 0
+            Blend   C0d       -> 1    Source -1, ItemIds [C0d Scene], Targets [0]
+            Picture C0d, target 1, output 1
+            """,
     };
 }

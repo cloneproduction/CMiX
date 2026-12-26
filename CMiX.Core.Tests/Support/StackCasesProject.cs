@@ -25,6 +25,7 @@ internal static class StackCasesProject
     public const string RootFilterHiddenFile = "root-filter-hidden-case.cmix";
     public const string EchoFile = "echo-case.cmix";
     public const string TwoRootFiltersFile = "two-root-filters-case.cmix";
+    public const string OutputRampFile = "output-ramp-case.cmix";
 
     private const string Red = "#FFFF0000";
     private const string Blue = "#FF0000FF";
@@ -38,7 +39,14 @@ internal static class StackCasesProject
         [RootFilterHiddenFile] = FillRootFilterHidden,
         [EchoFile] = FillEcho,
         [TwoRootFiltersFile] = FillTwoRootFilters,
+        [OutputRampFile] = FillOutputRamp,
     };
+
+    // C0d: a TexCoord ramp on output 1. The owner switches the group to output 2 and looks for a seam.
+    public static void FillOutputRamp(Project project)
+    {
+        Add<TexCoord>(AddQuadScene(AddRootGroup(project.CompositionManager, "C0d", 1), "C0d Scene"));
+    }
 
     // C4c: two root filters with an item between them. The Blur acts on the Rectangle and on the Mosaic of the CheckerBoard.
     public static void FillTwoRootFilters(Project project)
