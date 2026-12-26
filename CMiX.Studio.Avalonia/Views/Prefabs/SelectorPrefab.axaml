@@ -40,7 +40,8 @@
                 Focusable="False"
                 IsVisible="{Binding SelectedItem, Converter={StaticResource NullToBool}}"
                 Text="{Binding SelectedItem.Name.Value, Mode=TwoWay}"
-                Theme="{StaticResource TextBoxEditableOutlined}" />
+                Theme="{StaticResource TextBoxEditableOutlined}"
+                ToolTip.Tip="{Binding SelectedItem.Name.Value, Converter={StaticResource NameToTipContent}}" />
 
         </Panel>
 

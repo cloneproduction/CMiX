@@ -7,6 +7,7 @@ using Avalonia.Controls;
 using Avalonia.Data;
 using Avalonia.Input;
 using Avalonia.Interactivity;
+using Avalonia.Media;
 using Avalonia.VisualTree;
 using CMiX.UI.KeyHints;
 using CMiX.UI.Menus;
@@ -68,6 +69,15 @@ public partial class TextBoxEditable : UserControl, IModeTemporary
         set => SetValue(IsReadOnlyProperty, value);
     }
 
+    // How the shown text ends when it does not fit in the box. None, the default, cuts it at the edge. The input does not trim.
+    public static readonly StyledProperty<TextTrimming> TextTrimmingProperty =
+        TextBlock.TextTrimmingProperty.AddOwner<TextBoxEditable>();
+    public TextTrimming TextTrimming
+    {
+        get => GetValue(TextTrimmingProperty);
+        set => SetValue(TextTrimmingProperty, value);
+    }
+
     // The hints of an edit. The edit box holds the footer while it edits.
     public static readonly IReadOnlyList<KeyHint> EditingHints =
     [
@@ -99,6 +109,8 @@ public partial class TextBoxEditable : UserControl, IModeTemporary
 
             textbox.OnSwitchToEditingMode();
         });
+
+        TextTrimmingProperty.Changed.AddClassHandler<TextBoxEditable>((textbox, _) => textbox.UpdateTextColumn());
     }
 
     public TextBoxEditable()
@@ -111,6 +123,16 @@ public partial class TextBoxEditable : UserControl, IModeTemporary
         KeyHintSource.SetHints(inputValue, EditingHints);
         DoubleTapped += TextBoxEditable_DoubleTapped;
         AddHandler(PointerPressedEvent, TextBoxEditable_PointerPressed, RoutingStrategies.Tunnel);
+    }
+
+    // A text can only trim in a column that is not wider than the box: a star column. An auto column is as wide as its text.
+    private void UpdateTextColumn()
+    {
+        var width = GridLength.Star;
+        if (TextTrimming == TextTrimming.None)
+            width = GridLength.Auto;
+
+        displayRow.ColumnDefinitions[0].Width = width;
     }
 
     private void SetInputVisible(bool editing)

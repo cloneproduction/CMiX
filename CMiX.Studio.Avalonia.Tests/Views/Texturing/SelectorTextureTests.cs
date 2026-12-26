@@ -8,11 +8,14 @@ using Avalonia.Headless.XUnit;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using CMiX.Core.Factories;
+using CMiX.Core.Prefabs;
 using CMiX.Core.Texturing.Filters;
+using CMiX.Core.Texturing.Sources;
 using CMiX.Studio.Avalonia.Tests.Support;
 using CMiX.Studio.Avalonia.Views.Prefabs;
 using CMiX.Studio.Avalonia.Views.Texturing;
 using CMiX.UI.Controls.Parts;
+using CMiX.UI.Controls.Texts;
 using CMiX.UI.Controls.Toggles;
 using CMiX.UI.Panels;
 using CMiX.UI.Popups.Frames;
@@ -121,6 +124,60 @@ public class SelectorTextureTests : IDisposable
         Dispatcher.UIThread.RunJobs();
 
         Assert.Equal("Add Texture", AddButton(selector).Content);
+    }
+
+    // A selector in a window of 250 with a selected texture of that name.
+    private SelectorTexture ShowSelectorWithATextureNamed(string name)
+    {
+        var emboss = (Emboss)TestServiceProviderFactory.Create().GetRequiredService<ControlFactory>().Create(typeof(Emboss));
+        emboss.HeightMapSelector.AddItem(typeof(BubbleNoise));
+        ((IPrefab)emboss.HeightMapSelector.SelectedItem!).Name.Value = name;
+        var selector = new SelectorTexture { Role = "Height Map", DataContext = emboss.HeightMapSelector };
+        windows.Add(new Window { Content = selector, Width = 250, Height = 100 }).Show();
+        Dispatcher.UIThread.RunJobs();
+        return selector;
+    }
+
+    private static T Part<T>(SelectorTexture selector, string name) where T : Control =>
+        selector.GetVisualDescendants().OfType<T>().Single(part => part.Name == name);
+
+    private static double RightIn(Visual part, Visual root) => part.TranslatePoint(new Point(part.Bounds.Width, 0), root)!.Value.X;
+
+    [AvaloniaFact]
+    public void Show_ATextureWithALongName_TrimsTheNameInItsBoxAndKeepsTheRemoveButtonInTheRow()
+    {
+        var selector = ShowSelectorWithATextureNamed("A very long name of a texture that never fits in the row of a selector");
+
+        var box = Part<TextBoxEditable>(selector, "nameBox");
+        var text = Part<TextBlockHighlighted>(selector, "textDisplay");
+        var remove = Part<Button>(selector, "deleteItemButton");
+
+        var measured = $"The text ends at {RightIn(text, selector)}, the box at {RightIn(box, selector)}, the button at {RightIn(remove, selector)} in a selector of {selector.Bounds.Width}.";
+        Assert.True(text.TextLayout.TextLines[0].HasCollapsed, "The name is not trimmed. " + measured);
+        Assert.True(RightIn(text, selector) <= RightIn(box, selector), measured);
+        Assert.True(RightIn(remove, selector) <= selector.Bounds.Width, measured);
+    }
+
+    [AvaloniaFact]
+    public void Show_ATextureWithAShortName_ShowsTheWholeName()
+    {
+        var selector = ShowSelectorWithATextureNamed("Clouds");
+
+        Assert.False(Part<TextBlockHighlighted>(selector, "textDisplay").TextLayout.TextLines[0].HasCollapsed);
+    }
+
+    [AvaloniaFact]
+    public void Edit_ALongName_ShowsTheWholeNameInTheInput()
+    {
+        const string name = "A very long name of a texture that never fits in the row of a selector";
+        var selector = ShowSelectorWithATextureNamed(name);
+
+        Part<TextBoxEditable>(selector, "nameBox").IsEditing = true;
+        Dispatcher.UIThread.RunJobs();
+
+        var input = Part<TextBox>(selector, "inputValue");
+        Assert.True(input.IsVisible);
+        Assert.Equal(name, input.Text);
     }
 
     [AvaloniaFact]

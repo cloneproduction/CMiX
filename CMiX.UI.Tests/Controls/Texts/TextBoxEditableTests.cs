@@ -612,4 +612,42 @@ public class TextBoxEditableTests
 
         Assert.Equal(withoutSuffix, withSuffix);
     }
+
+    private const string LongName = "A very long name that never fits in a box of four hundred pixels, whatever the font of the test machine is";
+
+    [AvaloniaFact]
+    public void Show_ALongTextWithATrimming_TrimsItAndKeepsTheSuffixInTheBox()
+    {
+        var suffix = new Border { Width = 20, Height = 10 };
+        var shown = Show(LongName, suffix);
+
+        shown.Box.TextTrimming = TextTrimming.CharacterEllipsis;
+        Dispatcher.UIThread.RunJobs();
+
+        Assert.True(shown.Text.TextLayout.TextLines[0].HasCollapsed);
+        Assert.Equal(20, suffix.Bounds.Width);
+        Assert.True(SuffixLeft(shown, suffix) + suffix.Bounds.Width <= shown.Box.Bounds.Width);
+    }
+
+    [AvaloniaFact]
+    public void Show_ALongTextWithNoTrimming_StaysAsWideAsItsText()
+    {
+        var shown = Show(LongName);
+
+        Assert.False(shown.Text.TextLayout.TextLines[0].HasCollapsed);
+        Assert.True(shown.Text.Bounds.Width > shown.Box.Bounds.Width);
+    }
+
+    [AvaloniaFact]
+    public void Show_ATextThatFitsWithATrimming_KeepsItsWidth()
+    {
+        var shown = Show();
+        var width = shown.Text.Bounds.Width;
+
+        shown.Box.TextTrimming = TextTrimming.CharacterEllipsis;
+        Dispatcher.UIThread.RunJobs();
+
+        Assert.False(shown.Text.TextLayout.TextLines[0].HasCollapsed);
+        Assert.Equal(width, shown.Text.Bounds.Width);
+    }
 }

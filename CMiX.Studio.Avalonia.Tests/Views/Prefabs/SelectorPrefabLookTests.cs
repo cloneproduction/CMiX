@@ -10,6 +10,7 @@ using CMiX.Core.Prefabs.Managers;
 using CMiX.Studio.Avalonia.Tests.Support;
 using CMiX.Studio.Avalonia.Views.Prefabs;
 using CMiX.UI.Controls.Texts;
+using CMiX.UI.Popups.Frames;
 using CMiX.UI.Positioning;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
@@ -176,5 +177,34 @@ public class SelectorPrefabLookTests : IDisposable
         var text = name.GetVisualDescendants().OfType<TextBlockHighlighted>().Single(block => block.Name == "textDisplay");
 
         Assert.Same(Application.Current!.FindResource("ForegroundBrush"), text.Foreground);
+    }
+
+    private static object? TipOfTheName(SelectorPrefab outliner) =>
+        ToolTip.GetTip(outliner.GetVisualDescendants().OfType<TextBoxEditable>().Single(box => box.Name == "nameBox"));
+
+    [AvaloniaFact]
+    public void Show_APrefabSelected_TheTooltipHasTheTitleNameAndTheWholeName()
+    {
+        const string name = "A very long name of a composition that never fits in the row of a selector of this width";
+        var compositions = CompositionsWithOne();
+        var outliner = ShowSelector(compositions, new Button());
+
+        ((Composition)compositions.SelectedItem!).Name.Value = name;
+        Dispatcher.UIThread.RunJobs();
+
+        Assert.Equal(new TipContent("Name", Description: name), TipOfTheName(outliner));
+    }
+
+    [AvaloniaFact]
+    public void ClearSelection_AfterASelection_TakesTheTooltipAway()
+    {
+        var compositions = CompositionsWithOne();
+        var outliner = ShowSelector(compositions, new Button());
+        Assert.NotNull(TipOfTheName(outliner));
+
+        compositions.ClearSelection();
+        Dispatcher.UIThread.RunJobs();
+
+        Assert.Null(TipOfTheName(outliner));
     }
 }

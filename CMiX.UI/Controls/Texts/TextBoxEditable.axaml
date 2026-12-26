@@ -29,12 +29,12 @@
         <!-- Only as wide as its text: a double tap on the text starts the edit mode, a double tap on the rest of the entry does not.
              The least width keeps an empty name easy to hit. -->
         <!-- The suffix is something that follows the text, such as the counts of an entry of a tree. It shows with the text. -->
-        <StackPanel
+        <!-- With a TextTrimming the column of the text ends at the edge of the box (see UpdateTextColumn). -->
+        <Grid
             x:Name="displayRow"
             HorizontalAlignment="Left"
             VerticalAlignment="Center"
-            Orientation="Horizontal"
-            Spacing="{DynamicResource SpacingSM}">
+            ColumnDefinitions="Auto,Auto">
             <Border
                 x:Name="textDisplayBorder"
                 MinWidth="{DynamicResource ControlHeightMD}"
@@ -45,13 +45,17 @@
                     x:Name="textDisplay"
                     Foreground="{Binding Foreground, RelativeSource={RelativeSource FindAncestor, AncestorType=local:TextBoxEditable, Tree=Visual}}"
                     HighlightText="{Binding HighlightText, ElementName=textBoxEditable}"
-                    Text="{Binding Text, ElementName=textBoxEditable}" />
+                    Text="{Binding Text, ElementName=textBoxEditable}"
+                    TextTrimming="{Binding TextTrimming, ElementName=textBoxEditable}" />
             </Border>
             <ContentPresenter
                 x:Name="suffixPresenter"
+                Grid.Column="1"
+                Margin="{DynamicResource GapStartSM}"
                 VerticalAlignment="Center"
-                Content="{Binding Suffix, ElementName=textBoxEditable}" />
-        </StackPanel>
+                Content="{Binding Suffix, ElementName=textBoxEditable}"
+                IsVisible="{Binding Suffix, ElementName=textBoxEditable, Converter={x:Static ObjectConverters.IsNotNull}}" />
+        </Grid>
 
         <!-- TextEdit gives the typed text to Text only on a commit, and an empty text not at all.
              So the text of the owner never holds a half edited or an empty text. -->
