@@ -382,8 +382,9 @@ public class ButtonModulatorAssignTests : IDisposable
         var view = new CMiX.Studio.Avalonia.Views.FullscreenQuad { DataContext = quad };
         windows.Add(new Window { Content = new ScrollViewer { Content = view }, Width = 500, Height = 1600 }).Show();
         Dispatcher.UIThread.RunJobs();
-        var expander = view.GetVisualDescendants().OfType<ExpanderIndented>()
-            .First(expander => Equals(expander.Header, "Transform Texture"));
+        var section = view.GetVisualDescendants().OfType<CMiX.Studio.Avalonia.Views.Entities.SectionEntityTexture>().Single();
+        var expander = section.GetVisualDescendants().OfType<ExpanderIndented>()
+            .Single(expander => Equals(expander.Header, "Transform") && !expander.GetVisualAncestors().OfType<ExpanderIndented>().Any());
         expander.IsExpanded = true;
         Dispatcher.UIThread.RunJobs();
 

@@ -54,6 +54,17 @@ public class MeshViewTests : IDisposable
     }
 
     [AvaloniaFact]
+    public void Show_TheGeometryFx_ItsStrengthRowDoesNotRepeatTheSection()
+    {
+        var section = ShowExpanderOf(CreateMesh(), "Geometry FX");
+
+        var captions = section.GetVisualDescendants().OfType<CMiX.UI.Controls.Number.DragValue>().Select(row => row.Caption).ToList();
+
+        Assert.Contains("Strength", captions);
+        Assert.DoesNotContain("Explode Strength", captions);
+    }
+
+    [AvaloniaFact]
     public void Show_APlane_ItsVectorRowsKeepTheirCaptions()
     {
         var view = ShowMeshOf(MeshType.Plane);

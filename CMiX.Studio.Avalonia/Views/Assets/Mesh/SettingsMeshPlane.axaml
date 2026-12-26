@@ -10,9 +10,7 @@
 
         <ui:EditorVector3 DataContext="{Binding Offset}" />
 
-        <ui:EditorInteger2
-            Caption="Tessellation"
-            DataContext="{Binding TessellationXY}" />
+        <ui:EditorInteger2 DataContext="{Binding TessellationXY}" />
 
         <ui:ToggleButtonCaptioned
             Caption="Generate Backface"

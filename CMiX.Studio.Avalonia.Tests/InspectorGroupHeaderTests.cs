@@ -155,7 +155,6 @@ public class InspectorGroupHeaderTests : IDisposable
         "Transform",
         "Material",
         "Geometry",
-        "Transform Texture",
     ];
 
     [AvaloniaTheory]
@@ -165,8 +164,9 @@ public class InspectorGroupHeaderTests : IDisposable
         var (_, view) = ShowEntity();
         Show(view);
 
-        var group = Group(view, header);
+        var groups = view.GetVisualDescendants().OfType<ExpanderIndented>().Where(expander => Equals(expander.Header, header)).ToList();
 
-        Assert.Empty(KindCounts(group));
+        Assert.NotEmpty(groups);
+        Assert.All(groups, group => Assert.Empty(KindCounts(group)));
     }
 }

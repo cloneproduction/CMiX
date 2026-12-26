@@ -56,7 +56,7 @@ public class SectionEntityTextureTests : IDisposable
             var expanders = TopExpandersOf(section);
             expanders[0].IsExpanded = true;
             Dispatcher.UIThread.RunJobs();
-            Assert.Equal(["Texture", "Transform Texture"], expanders.Select(expander => expander.Header));
+            Assert.Equal(["Texture", "Transform"], expanders.Select(expander => expander.Header));
             Assert.Single(expanders[0].GetVisualDescendants().OfType<ExpanderIndented>(), IsMask);
         });
     }

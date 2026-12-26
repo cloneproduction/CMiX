@@ -21,7 +21,7 @@ public partial class Mesh : ControlBase, IDisposable
         Height = parts.Value<float>();
         Thickness = parts.Value<float>();
         Tessellation = parts.Value<int>();
-        TessellationXY = parts.Make<Integer2>();
+        TessellationXY = parts.Make<Integer2>().Labeled(nameof(Tessellation));
         GenerateBackFace = parts.Value<bool>();
         Visibility = parts.Value<bool>();
         Geometry = parts.Make<AssetSelector>().OfKind(AssetKind.Geometry);

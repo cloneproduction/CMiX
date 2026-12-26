@@ -83,7 +83,6 @@ public class CaptionBindingTests
         ("Texturing/Filters/Convolution.axaml", "Bottom", "The card names the place of the row Row2 in the kernel grid."),
         ("Texturing/PlayerTransport.axaml", "Play", TextDiffers),
         ("Texturing/SamplerState.axaml", "V", TextDiffers),
-        ("Modulation/Modifiers/Transform/TransformSRTModifier.axaml", "Uniform", ShortCaption),
         ("Curves/EditorCurveValue.axaml", "X", NotACoreValue),
         ("Curves/EditorCurveValue.axaml", "Y", NotACoreValue),
     ];

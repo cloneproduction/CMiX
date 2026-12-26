@@ -83,7 +83,7 @@
               Spacing="{DynamicResource SpacingMD}">
 
                 <ui:DragValue
-                    Caption="Explode Strength"
+                    Caption="Strength"
                     DataContext="{Binding ExplodeStrength}"
                     Value="{Binding Value}"
                     ResetCommand="{Binding ResetCommand}" />

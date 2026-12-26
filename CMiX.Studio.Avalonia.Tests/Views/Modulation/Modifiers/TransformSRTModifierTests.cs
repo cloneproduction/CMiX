@@ -37,14 +37,14 @@ public class TransformSRTModifierTests : IDisposable
 
         Assert.Equal(
             [
-                "Uniform",
+                "Uniform Scale",
                 "Scale X", "Scale Y", "Scale Z",
                 "Position X", "Position Y", "Position Z",
                 "Rotation X", "Rotation Y", "Rotation Z",
             ],
             rows.Select(ControlTitle.Of));
         Assert.Equal(
-            ["Uniform", "Scale X", "Y", "Z", "Position X", "Y", "Z", "Rotation X", "Y", "Z"],
+            ["Uniform Scale", "Scale X", "Y", "Z", "Position X", "Y", "Z", "Rotation X", "Y", "Z"],
             rows.Select(row => row.Caption));
 
         object[] values =

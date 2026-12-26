@@ -5,13 +5,14 @@ using Avalonia.VisualTree;
 using CMiX.Core.Entities;
 using CMiX.Core.Factories;
 using CMiX.Studio.Avalonia.Tests.Support;
+using CMiX.Studio.Avalonia.Views.Entities;
 using CMiX.UI.Panels;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 
 namespace CMiX.Studio.Avalonia.Tests.Views.Entities;
 
-// The engine applies the transform of the diffuse texture, so the Transform Texture panel of the quad shows that one.
+// The engine applies the transform of the diffuse texture, so the Transform section of its texture shows that one.
 public class FullscreenQuadViewTests : IDisposable
 {
     private readonly TestWindows windows = new();
@@ -26,8 +27,9 @@ public class FullscreenQuadViewTests : IDisposable
         windows.Add(new Window { Content = new ScrollViewer { Content = view }, Width = 400, Height = 1200 }).Show();
         Dispatcher.UIThread.RunJobs();
 
-        var expander = view.GetVisualDescendants().OfType<ExpanderIndented>()
-            .First(expander => Equals(expander.Header, "Transform Texture"));
+        var section = view.GetVisualDescendants().OfType<SectionEntityTexture>().Single();
+        var expander = section.GetVisualDescendants().OfType<ExpanderIndented>()
+            .Single(expander => Equals(expander.Header, "Transform") && !expander.GetVisualAncestors().OfType<ExpanderIndented>().Any());
         expander.IsExpanded = true;
         Dispatcher.UIThread.RunJobs();
         return (quad, expander);
