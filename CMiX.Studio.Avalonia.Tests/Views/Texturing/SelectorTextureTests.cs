@@ -195,4 +195,18 @@ public class SelectorTextureTests : IDisposable
         Assert.Equal(0, row.TranslatePoint(default, content)!.Value.X, 0.5);
         Assert.Equal(content.Bounds.Width - (double)Application.Current!.FindResource("ControlHeightMD")!, row.Bounds.Width, 0.5);
     }
+
+    [AvaloniaFact]
+    public void Show_InASectionWithNoModulatorDot_ReachesTheEdgeOfTheSection()
+    {
+        var setAlpha = (SetAlpha)TestServiceProviderFactory.Create().GetRequiredService<ControlFactory>().Create(typeof(SetAlpha));
+        setAlpha.AlphaFromIsExpanded = true;
+        var selector = ShowFilterView(setAlpha).GetVisualDescendants().OfType<SelectorTexture>().Single();
+
+        var content = selector.FindAncestorOfType<StackPanelSections>()!;
+        var row = selector.GetVisualDescendants().OfType<SelectorPrefab>().Single();
+
+        Assert.True(content.Bounds.Width > 0);
+        Assert.Equal(content.Bounds.Width, row.Bounds.Width, 0.5);
+    }
 }

@@ -33,7 +33,8 @@
 
         <ui:StackPanelSections>
 
-          <ViewsTexturing:SelectorTexture Role="Alpha" DataContext="{Binding AlphaSelector}" />
+          <!-- No row of this section has a modulator dot: the selector reaches the edge. -->
+          <ViewsTexturing:SelectorTexture Role="Alpha" DataContext="{Binding AlphaSelector}" ui:ContentControlSlots.KeepsEmptyTrailing="False" />
 
         </ui:StackPanelSections>
 
