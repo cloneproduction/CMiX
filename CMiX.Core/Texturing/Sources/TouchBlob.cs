@@ -6,7 +6,7 @@ using CMiX.Foundation.Factories;
 
 namespace CMiX.Core.Texturing.Sources;
 
-public class TouchBlob : TextureSourceBase, ITextureSource
+public class TouchBlob : TextureSourceBase
 {
     public TouchBlob(PartFactory parts) : base(parts)
     {

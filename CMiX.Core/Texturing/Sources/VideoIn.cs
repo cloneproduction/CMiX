@@ -6,7 +6,7 @@ using CMiX.Foundation.Factories;
 
 namespace CMiX.Core.Texturing.Sources;
 
-public class VideoIn : TextureSourceBase, ITextureSource
+public class VideoIn : TextureSourceBase
 {
     public VideoIn(PartFactory parts) : base(parts)
     {

@@ -22,30 +22,16 @@ namespace CMiX.Core.Tests.Texturing.Sources;
 // Every texture source has a modulator host and keeps its modulators. The values that each source modulates, and the players.
 public class TextureSourceTests
 {
-    public static IEnumerable<object[]> SourceTypes => new[]
-    {
-        typeof(BubbleNoise), typeof(CheckerBoard), typeof(Gradient), typeof(GradientMesh),
-        typeof(Image), typeof(Liquish), typeof(TouchBlob),
-        typeof(TypeWriter), typeof(VideoIn), typeof(VideoPlayer), typeof(Noise),
-        typeof(Fbm), typeof(Lava), typeof(Voronoi), typeof(Voronoise), typeof(WhiteNoise),
-        typeof(Plasma),
-        typeof(QuasiCrystal),
-        typeof(Electricity),
-        typeof(Pillow),
-        typeof(SolidColor),
-        typeof(TexCoord),
-        typeof(Rectangle),
-        typeof(GridPattern),
-    }.Select(type => new object[] { type });
+    // Every concrete class on one of the two bases, so a new source cannot skip the tests.
+    private static IEnumerable<Type> TypesOnASourceBase =>
+        typeof(TextureSourceBase).Assembly.GetTypes()
+            .Where(t => !t.IsAbstract && (t.IsSubclassOf(typeof(TextureSourceBase)) || t.IsSubclassOf(typeof(TextureSourceShaderBase))));
 
-    // Runs over every concrete texture source, so a new source cannot skip ITextureSource.
-    public static IEnumerable<object[]> SourceTypeNames() =>
-        typeof(ITextureSource).Assembly.GetTypes()
-            .Where(t => t.IsClass && !t.IsAbstract && typeof(ITextureSource).IsAssignableFrom(t))
-            .Select(t => new object[] { t.Name });
+    public static IEnumerable<object[]> SourceTypes => TypesOnASourceBase.Select(type => new object[] { type });
 
-    private static Type SourceType(string name) =>
-        typeof(ITextureSource).Assembly.GetTypes().Single(t => t.Name == name && typeof(ITextureSource).IsAssignableFrom(t));
+    public static IEnumerable<object[]> SourceTypeNames() => TypesOnASourceBase.Select(type => new object[] { type.Name });
+
+    private static Type SourceType(string name) => TypesOnASourceBase.Single(type => type.Name == name);
 
     private static ITextureSource Create(Type type) =>
         (ITextureSource)TestServiceProviderFactory.Create().GetRequiredService<ControlFactory>().Create(type);
@@ -100,7 +86,7 @@ public class TextureSourceTests
 
     [Theory]
     [MemberData(nameof(SourceTypeNames))]
-    public void Type_OfATextureSource_IsAnITextureSource(string name) =>
+    public void Type_OfAClassOnASourceBase_IsAnITextureSource(string name) =>
         Assert.True(typeof(ITextureSource).IsAssignableFrom(SourceType(name)));
 
     private static TextureResolution TextureResolutionOf(ITextureSource source) =>

@@ -7,7 +7,7 @@ using CMiX.Foundation.Factories;
 
 namespace CMiX.Core.Texturing.Sources;
 
-public class TypeWriter : TextureSourceBase, ITextureSource
+public class TypeWriter : TextureSourceBase
 {
     public TypeWriter(PartFactory parts) : base(parts)
     {

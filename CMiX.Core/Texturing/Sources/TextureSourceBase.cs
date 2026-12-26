@@ -13,7 +13,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 namespace CMiX.Core.Texturing.Sources;
 
 [SourceCategory(SourceCategory.Media)]
-public abstract partial class TextureSourceBase : Item, IComposable, IModulatable, IDisposable
+public abstract partial class TextureSourceBase : Item, ITextureSource, IComposable, IModulatable, IDisposable
 {
     protected TextureSourceBase(PartFactory parts)
     {
