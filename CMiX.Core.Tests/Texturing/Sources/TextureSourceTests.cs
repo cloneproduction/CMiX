@@ -92,64 +92,39 @@ public class TextureSourceTests
     private static TextureResolution TextureResolutionOf(ITextureSource source) =>
         (TextureResolution)source.GetType().GetProperty(nameof(TouchBlob.TextureResolution))!.GetValue(source)!;
 
-    [Theory]
-    [InlineData(typeof(BubbleNoise), 1024, 1024)]
-    [InlineData(typeof(CheckerBoard), 1024, 1024)]
-    [InlineData(typeof(Gradient), 1024, 1024)]
-    [InlineData(typeof(GradientMesh), 1024, 1024)]
-    [InlineData(typeof(Liquish), 1024, 1024)]
-    [InlineData(typeof(Noise), 1024, 1024)]
-    [InlineData(typeof(Fbm), 1024, 1024)]
-    [InlineData(typeof(Lava), 1024, 1024)]
-    [InlineData(typeof(Voronoi), 1024, 1024)]
-    [InlineData(typeof(Voronoise), 1024, 1024)]
-    [InlineData(typeof(WhiteNoise), 1024, 1024)]
-    [InlineData(typeof(Plasma), 1024, 1024)]
-    [InlineData(typeof(QuasiCrystal), 1024, 1024)]
-    [InlineData(typeof(Electricity), 1024, 1024)]
-    [InlineData(typeof(Pillow), 1024, 1024)]
-    [InlineData(typeof(SolidColor), 1024, 1024)]
-    [InlineData(typeof(TexCoord), 1024, 1024)]
-    [InlineData(typeof(Rectangle), 1024, 1024)]
-    [InlineData(typeof(GridPattern), 1024, 1024)]
-    [InlineData(typeof(TouchBlob), 1024, 1024)]
-    [InlineData(typeof(TypeWriter), 1024, 1024)]
-    public void TextureResolution_OfASourceThatDraws_ResetsToTheDefaultOfItsModel(Type type, int x, int y)
+    // A source that draws has a texture resolution. A media source has none.
+    public static IEnumerable<object[]> SourceTypesThatDraw =>
+        TypesOnASourceBase
+            .Where(type => type.GetProperty(nameof(TouchBlob.TextureResolution)) is not null)
+            .Select(type => new object[] { type });
+
+    private static TextureResolutionModel DefaultTextureResolutionOf(ITextureSource source)
     {
-        var resolution = TextureResolutionOf(Create(type));
+        var modelType = source.ToModel().GetType();
+        var model = Activator.CreateInstance(modelType);
+        return (TextureResolutionModel)modelType.GetProperty(nameof(TouchBlobModel.TextureResolution))!.GetValue(model)!;
+    }
+
+    [Theory]
+    [MemberData(nameof(SourceTypesThatDraw))]
+    public void TextureResolution_OfASourceThatDraws_ResetsToTheDefaultOfItsModel(Type type)
+    {
+        var source = Create(type);
+        var expected = DefaultTextureResolutionOf(source).Resolution;
+        var resolution = TextureResolutionOf(source);
         resolution.Resolution.X.Value = 7;
         resolution.Resolution.Y.Value = 9;
 
         resolution.Resolution.X.Reset();
         resolution.Resolution.Y.Reset();
 
-        Assert.Equal(x, resolution.Resolution.X.Value);
-        Assert.Equal(y, resolution.Resolution.Y.Value);
+        Assert.Equal(expected.X.Value, resolution.Resolution.X.Value);
+        Assert.Equal(expected.Y.Value, resolution.Resolution.Y.Value);
         Assert.False(resolution.UseCompositionResolution.Value);
     }
 
     [Theory]
-    [InlineData(typeof(BubbleNoise))]
-    [InlineData(typeof(CheckerBoard))]
-    [InlineData(typeof(Gradient))]
-    [InlineData(typeof(GradientMesh))]
-    [InlineData(typeof(Liquish))]
-    [InlineData(typeof(Noise))]
-    [InlineData(typeof(Fbm))]
-    [InlineData(typeof(Lava))]
-    [InlineData(typeof(Voronoi))]
-    [InlineData(typeof(Voronoise))]
-    [InlineData(typeof(WhiteNoise))]
-    [InlineData(typeof(Plasma))]
-    [InlineData(typeof(QuasiCrystal))]
-    [InlineData(typeof(Electricity))]
-    [InlineData(typeof(Pillow))]
-    [InlineData(typeof(SolidColor))]
-    [InlineData(typeof(TexCoord))]
-    [InlineData(typeof(Rectangle))]
-    [InlineData(typeof(GridPattern))]
-    [InlineData(typeof(TouchBlob))]
-    [InlineData(typeof(TypeWriter))]
+    [MemberData(nameof(SourceTypesThatDraw))]
     public void FromModel_OfASourceWithCompositionResolution_KeepsIt(Type type)
     {
         var source = Create(type);
