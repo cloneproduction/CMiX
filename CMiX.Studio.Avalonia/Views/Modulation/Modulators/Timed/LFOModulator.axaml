@@ -60,8 +60,6 @@
         <ui:DragValue
             Caption="Phase"
             DataContext="{Binding Phase}"
-            Maximum="1"
-            Minimum="0"
             ResetCommand="{Binding ResetCommand}"
             Value="{Binding Value}" />
 

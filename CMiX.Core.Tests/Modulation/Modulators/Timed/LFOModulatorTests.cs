@@ -77,6 +77,17 @@ public class LFOModulatorTests
         Assert.Equal(0.75, modulator.PlayheadAt(3000), 6);
     }
 
+    [Theory]
+    [InlineData(1.25f)]
+    [InlineData(-0.75f)]
+    public void PlayheadAt_WithAPhaseOutsideZeroToOne_IsThePlayheadOfTheWrappedPhase(float phase)
+    {
+        var modulator = CreateOn(new FakeAnimatedDouble { Phase = 0.5 });
+        modulator.Phase.Value = phase;
+
+        Assert.Equal(0.75, modulator.PlayheadAt(1250), 6);
+    }
+
     [Fact]
     public void PlayheadAt_InBeatsWithNoClock_IsNaN()
     {
