@@ -21,9 +21,9 @@ public class StudioIconsTests
     }
 
     [AvaloniaFact]
-    public void Register_EveryValueOfText3DHorizontalAlignment_HasARegisteredIcon()
+    public void Register_EveryValueOfTextAlignment_HasARegisteredIcon()
     {
-        AssertEveryValueHasAnIcon<Text3DHorizontalAlignment>();
+        AssertEveryValueHasAnIcon<TextAlignment>();
     }
 
     [AvaloniaFact]

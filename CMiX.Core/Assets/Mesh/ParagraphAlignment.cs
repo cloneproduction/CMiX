@@ -5,8 +5,7 @@ namespace CMiX.Core.Assets.Mesh;
 
 public enum ParagraphAlignment
 {
-    Leading,
-    Trailing,
-    Center,
-    Justified
+    Near,
+    Far,
+    Center
 }

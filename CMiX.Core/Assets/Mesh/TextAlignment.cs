@@ -8,7 +8,7 @@ using System.Threading.Tasks;
 
 namespace CMiX.Core.Assets.Mesh;
 
-public enum Text3DHorizontalAlignment
+public enum TextAlignment
 {
     Leading,
     Trailing,

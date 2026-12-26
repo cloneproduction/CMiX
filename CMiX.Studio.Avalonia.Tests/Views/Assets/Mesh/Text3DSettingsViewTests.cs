@@ -36,18 +36,45 @@ public class Text3DSettingsViewTests : IDisposable
         return view;
     }
 
+    private static AppIcon[] IconsOfTheRow(Control view, string caption) =>
+        view.GetVisualDescendants().OfType<ListBoxCaptioned>().Single(c => c.Caption == caption)
+            .GetVisualDescendants().OfType<AppIcon>().ToArray();
+
     [AvaloniaTheory]
-    [InlineData("Text Alignment")]
-    [InlineData("Paragraph Alignment")]
-    public void Show_Alignments_AreRowsOfIconButtons(string caption)
+    [InlineData("Text Alignment", new[] { "AlignLeft", "AlignCenter", "AlignRight", "AlignJustify" }, new[] { "Leading", "Center", "Trailing", "Justified" })]
+    [InlineData("Paragraph Alignment", new[] { "AlignTop", "AlignMiddle", "AlignBottom" }, new[] { "Near", "Center", "Far" })]
+    public void Show_Alignments_AreRowsOfIconButtons(string caption, string[] keys, string[] tips)
+    {
+        var icons = IconsOfTheRow(Show(), caption);
+
+        Assert.Equal(keys, icons.Select(icon => icon.IconKey));
+        Assert.Equal(tips, icons.Select(ToolTip.GetTip));
+    }
+
+    [AvaloniaFact]
+    public void Click_TheFirstTextAlignment_WritesLeading()
     {
         var view = Show();
+        var settings = (Text3DSettings)view.DataContext!;
+        Assert.Equal(TextAlignment.Center, settings.TextAlignment.Value);
 
-        var row = view.GetVisualDescendants().OfType<ListBoxCaptioned>().Single(c => c.Caption == caption);
+        ((Window)TopLevel.GetTopLevel(view)!).Click(IconsOfTheRow(view, "Text Alignment")[0]);
+        Dispatcher.UIThread.RunJobs();
 
-        var icons = row.GetVisualDescendants().OfType<AppIcon>().ToArray();
-        Assert.Equal(["AlignLeft", "AlignCenter", "AlignRight", "AlignJustify"], icons.Select(icon => icon.IconKey));
-        Assert.Equal(["Leading", "Center", "Trailing", "Justified"], icons.Select(ToolTip.GetTip));
+        Assert.Equal(TextAlignment.Leading, settings.TextAlignment.Value);
+    }
+
+    [AvaloniaFact]
+    public void Click_TheFirstParagraphAlignment_WritesNear()
+    {
+        var view = Show();
+        var settings = (Text3DSettings)view.DataContext!;
+        Assert.Equal(ParagraphAlignment.Center, settings.ParagraphAlignment.Value);
+
+        ((Window)TopLevel.GetTopLevel(view)!).Click(IconsOfTheRow(view, "Paragraph Alignment")[0]);
+        Dispatcher.UIThread.RunJobs();
+
+        Assert.Equal(ParagraphAlignment.Near, settings.ParagraphAlignment.Value);
     }
 
     [AvaloniaFact]

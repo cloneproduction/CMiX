@@ -32,8 +32,8 @@
                 Caption="Text Alignment"
                 ItemTemplate="{StaticResource DataTemplateEnumIcon}"
                 ItemsSource="{x:Static ViewsAssetsMesh:Text3DAlignments.Horizontal}"
-                ResetCommand="{Binding HorizontalAlignment.ResetCommand}"
-                SelectedItem="{Binding HorizontalAlignment.Value}" />
+                ResetCommand="{Binding TextAlignment.ResetCommand}"
+                SelectedItem="{Binding TextAlignment.Value}" />
 
             <ui:ListBoxCaptioned
                 Caption="Paragraph Alignment"

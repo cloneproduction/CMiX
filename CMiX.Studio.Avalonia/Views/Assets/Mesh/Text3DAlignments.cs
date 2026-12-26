@@ -8,19 +8,18 @@ namespace CMiX.Studio.Avalonia.Views.Assets.Mesh;
 // The alignments of the Text3D view, in the order of their icons on screen.
 public static class Text3DAlignments
 {
-    public static Text3DHorizontalAlignment[] Horizontal { get; } =
+    public static TextAlignment[] Horizontal { get; } =
         [
-            Text3DHorizontalAlignment.Leading,
-            Text3DHorizontalAlignment.Center,
-            Text3DHorizontalAlignment.Trailing,
-            Text3DHorizontalAlignment.Justified,
+            TextAlignment.Leading,
+            TextAlignment.Center,
+            TextAlignment.Trailing,
+            TextAlignment.Justified,
         ];
 
     public static ParagraphAlignment[] Paragraph { get; } =
         [
-            ParagraphAlignment.Leading,
+            ParagraphAlignment.Near,
             ParagraphAlignment.Center,
-            ParagraphAlignment.Trailing,
-            ParagraphAlignment.Justified,
+            ParagraphAlignment.Far,
         ];
 }

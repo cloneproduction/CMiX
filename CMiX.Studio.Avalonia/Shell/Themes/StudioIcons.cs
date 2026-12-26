@@ -56,20 +56,22 @@ public static class StudioIcons
         Icons.Register("ClockLink", MaterialIconKind.LinkVariant);
         Icons.Register("ClockMidi", MaterialIconKind.Midi);
         Icons.Register("Bipolar", MaterialIconKind.PlusMinusVariant);
+        Icons.Register("AlignTop", MaterialIconKind.FormatVerticalAlignTop);
+        Icons.Register("AlignMiddle", MaterialIconKind.FormatVerticalAlignCenter);
+        Icons.Register("AlignBottom", MaterialIconKind.FormatVerticalAlignBottom);
 
         Icons.RegisterValue(TextHorizontalAlignment.Left, "AlignLeft");
         Icons.RegisterValue(TextHorizontalAlignment.Center, "AlignCenter");
         Icons.RegisterValue(TextHorizontalAlignment.Right, "AlignRight");
 
-        Icons.RegisterValue(Text3DHorizontalAlignment.Leading, "AlignLeft");
-        Icons.RegisterValue(Text3DHorizontalAlignment.Trailing, "AlignRight");
-        Icons.RegisterValue(Text3DHorizontalAlignment.Center, "AlignCenter");
-        Icons.RegisterValue(Text3DHorizontalAlignment.Justified, "AlignJustify");
+        Icons.RegisterValue(TextAlignment.Leading, "AlignLeft");
+        Icons.RegisterValue(TextAlignment.Trailing, "AlignRight");
+        Icons.RegisterValue(TextAlignment.Center, "AlignCenter");
+        Icons.RegisterValue(TextAlignment.Justified, "AlignJustify");
 
-        Icons.RegisterValue(ParagraphAlignment.Leading, "AlignLeft");
-        Icons.RegisterValue(ParagraphAlignment.Trailing, "AlignRight");
-        Icons.RegisterValue(ParagraphAlignment.Center, "AlignCenter");
-        Icons.RegisterValue(ParagraphAlignment.Justified, "AlignJustify");
+        Icons.RegisterValue(ParagraphAlignment.Near, "AlignTop");
+        Icons.RegisterValue(ParagraphAlignment.Center, "AlignMiddle");
+        Icons.RegisterValue(ParagraphAlignment.Far, "AlignBottom");
 
         Icons.RegisterValue(TextAnchor.TopLeft, "AnchorTopLeft");
         Icons.RegisterValue(TextAnchor.TopCenter, "AnchorTop");

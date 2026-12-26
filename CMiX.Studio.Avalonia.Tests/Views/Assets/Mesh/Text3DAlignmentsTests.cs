@@ -12,7 +12,7 @@ public class Text3DAlignmentsTests
     [Fact]
     public void Horizontal_Values_HoldEveryValueOnce()
     {
-        Assert.Equal(Enum.GetValues<Text3DHorizontalAlignment>().OrderBy(v => v), Text3DAlignments.Horizontal.OrderBy(v => v));
+        Assert.Equal(Enum.GetValues<TextAlignment>().OrderBy(v => v), Text3DAlignments.Horizontal.OrderBy(v => v));
     }
 
     [Fact]
@@ -26,10 +26,10 @@ public class Text3DAlignmentsTests
     {
         Assert.Equal(
             [
-                Text3DHorizontalAlignment.Leading,
-                Text3DHorizontalAlignment.Center,
-                Text3DHorizontalAlignment.Trailing,
-                Text3DHorizontalAlignment.Justified,
+                TextAlignment.Leading,
+                TextAlignment.Center,
+                TextAlignment.Trailing,
+                TextAlignment.Justified,
             ],
             Text3DAlignments.Horizontal);
     }
@@ -39,10 +39,9 @@ public class Text3DAlignmentsTests
     {
         Assert.Equal(
             [
-                ParagraphAlignment.Leading,
+                ParagraphAlignment.Near,
                 ParagraphAlignment.Center,
-                ParagraphAlignment.Trailing,
-                ParagraphAlignment.Justified,
+                ParagraphAlignment.Far,
             ],
             Text3DAlignments.Paragraph);
     }
