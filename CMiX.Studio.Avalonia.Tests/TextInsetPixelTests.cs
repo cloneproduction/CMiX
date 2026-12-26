@@ -13,6 +13,7 @@ using Avalonia.Threading;
 using Avalonia.VisualTree;
 using CMiX.Studio.Avalonia.Tests.Support;
 using CMiX.UI.Controls.Parts;
+using CMiX.UI.Controls.Texts;
 using CMiX.UI.Search;
 using Xunit;
 
@@ -135,11 +136,11 @@ public class TextInsetPixelTests
         Assert.True(Math.Abs(space.Left - TextEdge) <= 1 && space.Top == Expected && space.Bottom == Expected, $"Measured {space}.");
     }
 
-    // The text area of a typewriter starts its first glyph at the text edge within 1, and its first line PaddingTight below the top edge.
+    // A TextBoxResizable starts its first glyph at the text edge within 1, and its first line PaddingTight below the top edge.
     [AvaloniaFact]
-    public void Render_ATypeWriterTextArea_StartsTheCapitalsAtTheTextEdgeAndTheLineAtPaddingTight()
+    public void Render_ATextBoxResizable_StartsTheCapitalsAtTheTextEdgeAndTheLineAtPaddingTight()
     {
-        var area = new TextBox { Width = Wide, Theme = Theme("TextBoxTypeWriter") };
+        var area = new TextBoxResizable { Width = Wide };
 
         var space = Measure(area, area, () => area.Text = Capitals, () => area.Text = string.Empty);
         area.Text = Capitals;

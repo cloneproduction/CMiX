@@ -8,10 +8,7 @@
 
     <ui:StackPanelSections>
 
-        <TextBox
-            Height="{DynamicResource TextAreaHeight2}"
-            Text="{Binding Text.Value}"
-            Theme="{StaticResource TextBoxTypeWriter}" />
+        <ui:TextBoxResizable Text="{Binding Text.Value}" />
 
         <ViewsText:ComboBoxFontFamily Value="{Binding FontFamily}" />
 

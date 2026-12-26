@@ -14,6 +14,7 @@ using CMiX.Studio.Avalonia.Shell.Themes;
 using CMiX.UI.Controls.Choices;
 using CMiX.UI.Controls.ColorPicker;
 using CMiX.UI.Controls.Number;
+using CMiX.UI.Controls.Texts;
 using CMiX.UI.Controls.Toggles;
 using CMiX.UI.Controls.Vectors;
 using CMiX.UI.Positioning;
@@ -75,12 +76,12 @@ public class TypeWriterViewTests : IDisposable
         windows.Add(new Window { Content = view, Width = 500, Height = 900 }).Show();
         Dispatcher.UIThread.RunJobs();
 
-        var field = view.GetVisualDescendants().OfType<TextBox>().First();
+        var field = view.GetVisualDescendants().OfType<TextBoxResizable>().Single();
         var outline = (ISolidColorBrush)global::Avalonia.Application.Current!.FindResource("OutlineInputBrush")!;
         var line = field.GetVisualDescendants().OfType<BorderPositioned>().First();
         Assert.Equal(global::Avalonia.Application.Current!.FindResource("OutlineThickness"), line.BorderThickness);
         Assert.Equal(outline.Color, ((ISolidColorBrush)line.BorderBrush!).Color);
-        Assert.Equal((double)global::Avalonia.Application.Current!.FindResource("TextAreaHeight2")!, field.Height);
+        Assert.Equal((double)global::Avalonia.Application.Current!.FindResource("TextAreaHeight2")!, field.GetVisualDescendants().OfType<TextBox>().Single().Bounds.Height);
         Assert.IsNotType<Border>(field.GetVisualParent());
     }
 

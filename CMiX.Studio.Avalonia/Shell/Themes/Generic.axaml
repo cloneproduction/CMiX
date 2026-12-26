@@ -7,7 +7,6 @@
         <ResourceDictionary>
             <ResourceDictionary.MergedDictionaries>
                 <ResourceInclude Source="avares://CMiX.Studio.Avalonia/Shell/Themes/Styles/ListBoxComposable.axaml" />
-                <ResourceInclude Source="avares://CMiX.Studio.Avalonia/Shell/Themes/Styles/TextBoxTypeWriter.axaml" />
                 <ResourceInclude Source="avares://CMiX.Studio.Avalonia/Shell/Themes/Styles/EllipseSync.axaml" />
                 <ResourceInclude Source="avares://CMiX.Studio.Avalonia/Views/Modulation/SectionEntityModifiers.axaml" />
                 <ResourceInclude Source="avares://CMiX.Studio.Avalonia/Views/Modulation/DataTemplateCardModifier.axaml" />

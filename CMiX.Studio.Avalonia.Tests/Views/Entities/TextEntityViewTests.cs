@@ -13,7 +13,9 @@ using CMiX.Studio.Avalonia.Tests.Support;
 using CMiX.Studio.Avalonia.Shell.Themes;
 using CMiX.UI.Controls.Choices;
 using CMiX.UI.Controls.Parts;
+using CMiX.UI.Controls.Texts;
 using CMiX.UI.Controls.Toggles;
+using CMiX.UI.Positioning;
 using CMiX.UI.Search;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
@@ -89,15 +91,15 @@ public class TextEntityViewTests : IDisposable
         Assert.True(bold.IsChecked);
     }
 
-    private static (Color Fill, Color Outline) Look(TextBox textBox)
+    private static (Color Fill, Color Outline) Look(Control field)
     {
-        var border = textBox.GetVisualDescendants().OfType<Border>().First(b => b.Name == "border");
+        var border = field.GetVisualDescendants().OfType<BorderPositioned>().First();
         return (((ISolidColorBrush)border.Background!).Color, ((ISolidColorBrush)border.BorderBrush!).Color);
     }
 
-    private static void SetPointerOver(TextBox textBox, bool on)
+    private static void SetPointerOver(Control field, bool on)
     {
-        foreach (var part in textBox.GetSelfAndVisualDescendants().OfType<Control>())
+        foreach (var part in field.GetSelfAndVisualDescendants().OfType<Control>())
             ((IPseudoClasses)part.Classes).Set(":pointerover", on);
         Dispatcher.UIThread.RunJobs();
     }
@@ -120,7 +122,7 @@ public class TextEntityViewTests : IDisposable
         var search = new TextBoxSearch { Width = 160 };
         windows.Add(new Window { Content = search, Width = 300, Height = 100 }).Show();
         Dispatcher.UIThread.RunJobs();
-        var text = view.GetVisualDescendants().OfType<TextBox>().First(textBox => textBox.AcceptsReturn);
+        var text = view.GetVisualDescendants().OfType<TextBoxResizable>().Single();
         var field = search.GetVisualDescendants().OfType<TextBox>().First();
         Assert.Equal(Look(field), Look(text));
 
@@ -130,7 +132,7 @@ public class TextEntityViewTests : IDisposable
 
         SetPointerOver(text, false);
         SetPointerOver(field, false);
-        Focus(text);
+        Focus(text.GetVisualDescendants().OfType<TextBox>().Single());
         var focusedText = Look(text);
         Focus(field);
         Assert.Equal(Look(field), focusedText);

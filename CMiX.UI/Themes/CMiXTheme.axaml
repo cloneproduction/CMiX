@@ -48,8 +48,10 @@
                 <ResourceInclude Source="avares://CMiX.UI/Themes/ControlThemes/CheckMark.axaml" />
                 <ResourceInclude Source="avares://CMiX.UI/Themes/ControlThemes/RadioButton.axaml" />
                 <ResourceInclude Source="avares://CMiX.UI/Themes/ControlThemes/BorderInput.axaml" />
+                <ResourceInclude Source="avares://CMiX.UI/Themes/ControlThemes/BorderResizeGrip.axaml" />
                 <ResourceInclude Source="avares://CMiX.UI/Themes/ControlThemes/TextBox.axaml" />
                 <ResourceInclude Source="avares://CMiX.UI/Themes/ControlThemes/TextBoxEditable.axaml" />
+                <ResourceInclude Source="avares://CMiX.UI/Themes/ControlThemes/TextBoxResizable.axaml" />
                 <ResourceInclude Source="avares://CMiX.UI/Themes/ControlThemes/ListBox.axaml" />
                 <ResourceInclude Source="avares://CMiX.UI/Themes/ControlThemes/ComboBox.axaml" />
                 <ResourceInclude Source="avares://CMiX.UI/Themes/ControlThemes/Popups/PopupSurface.axaml" />

@@ -29,12 +29,11 @@ public class ScaleTokensTests
     }
 
     [AvaloniaFact]
-    public void TextAreas_EachToken_IsWholeLinesOfAnEntry()
+    public void TextArea_TheToken_IsTwoLinesOfAnEntry()
     {
         var line = Size("ControlHeightMD") - 4;
 
         Assert.Equal(2 * line, Size("TextAreaHeight2"));
-        Assert.Equal(4 * line, Size("TextAreaHeight4"));
     }
 
     [AvaloniaFact]

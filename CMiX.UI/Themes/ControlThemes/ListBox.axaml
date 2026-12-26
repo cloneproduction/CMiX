@@ -3,12 +3,6 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:ui="https://github.com/cloneproduction/CMiX.UI">
 
-    <ControlTheme x:Key="BorderListBoxResize" TargetType="Border">
-        <Style Selector="^:pointerover">
-            <Setter Property="Cursor" Value="SizeNorthSouth" />
-        </Style>
-    </ControlTheme>
-
     <ControlTheme x:Key="{x:Type ui:ListBoxCMiX}" TargetType="ui:ListBoxCMiX">
         <Setter Property="ItemsPanel" Value="{StaticResource ItemsPanelEntries}" />
         <!-- A pick in the list must not scroll the list, or the panels around it. -->
@@ -24,10 +18,8 @@
 
                         <Border
                             Name="resizeBorder"
-                            Background="Transparent"
                             DockPanel.Dock="Bottom"
-                            Height="{DynamicResource IconSize}"
-                            Theme="{StaticResource BorderListBoxResize}">
+                            Theme="{StaticResource BorderResizeGrip}">
                             <ui:AppIcon
                                 IsHitTestVisible="False"
                                 Opacity="{DynamicResource OpacityLow}"

@@ -1,0 +1,60 @@
+<ResourceDictionary
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:ui="https://github.com/cloneproduction/CMiX.UI">
+
+    <!-- The text of TextBoxResizable: a TextBoxInput of many lines with no frame. The frame of TextBoxResizable holds the text and the grip. -->
+    <ControlTheme x:Key="TextBoxResizableText" TargetType="TextBox" BasedOn="{StaticResource TextBoxInput}">
+        <Setter Property="AcceptsReturn" Value="True" />
+        <Setter Property="Height" Value="{DynamicResource TextAreaHeight2}" />
+        <Setter Property="MinHeight" Value="{DynamicResource TextAreaHeight2}" />
+        <Setter Property="TextWrapping" Value="Wrap" />
+        <Setter Property="VerticalContentAlignment" Value="Top" />
+
+        <Style Selector="^ /template/ ui|BorderPositioned#border">
+            <Setter Property="IsVisible" Value="False" />
+        </Style>
+        <!-- The first line starts PaddingTight from the top edge. The transparent fill takes a press beside the text. -->
+        <Style Selector="^ /template/ Border#content">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="Padding" Value="{DynamicResource PaddingTight}" />
+        </Style>
+    </ControlTheme>
+
+    <ControlTheme x:Key="{x:Type ui:TextBoxResizable}" TargetType="ui:TextBoxResizable">
+        <Setter Property="Template">
+            <ControlTemplate>
+                <!-- The text and the grip are beside the frame, not in it: the padding is from the outer edge and holds the outline. -->
+                <Panel>
+                    <ui:BorderPositioned
+                        Name="frame"
+                        Theme="{StaticResource BorderInput}"
+                        Classes.pressed="{TemplateBinding IsKeyboardFocusWithin}"
+                        Classes.pointerover="{TemplateBinding IsPointerOver}"
+                        ui:PositionedControl.Position="{TemplateBinding (ui:PositionedControl.Position)}" />
+                    <DockPanel>
+                        <Border
+                            Name="resizeBorder"
+                            DockPanel.Dock="Bottom"
+                            Theme="{StaticResource BorderResizeGrip}">
+                            <ui:AppIcon
+                                IsHitTestVisible="False"
+                                Opacity="{DynamicResource OpacityLow}"
+                                IconKey="DragHandle" />
+                        </Border>
+                        <TextBox
+                            Name="PART_TextBox"
+                            Text="{TemplateBinding Text, Mode=TwoWay}"
+                            Theme="{StaticResource TextBoxResizableText}" />
+                    </DockPanel>
+                </Panel>
+            </ControlTemplate>
+        </Setter>
+
+        <!-- The grip is beside the frame: both dim. -->
+        <Style Selector="^:disabled /template/ Border#resizeBorder">
+            <Setter Property="Opacity" Value="{DynamicResource OpacityDisabled}" />
+        </Style>
+    </ControlTheme>
+
+</ResourceDictionary>

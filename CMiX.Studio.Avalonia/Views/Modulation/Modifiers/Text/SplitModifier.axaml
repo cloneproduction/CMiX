@@ -14,11 +14,10 @@
             SelectedItem="{Binding Type.Value}" />
 
         <ui:ContentCaptioned
+            Height="NaN"
             Caption="Separator"
             IsEnabled="{Binding Type.Value, Converter={x:Static ui:EnumMatchConverter.Instance}, ConverterParameter={x:Static Modifiers:SplitType.Separator}}">
-            <TextBox
-                Theme="{StaticResource TextBoxTypeWriter}"
-                Text="{Binding Separator.Value}" />
+            <ui:TextBoxResizable Text="{Binding Separator.Value}" />
         </ui:ContentCaptioned>
 
     </ui:StackPanelSections>

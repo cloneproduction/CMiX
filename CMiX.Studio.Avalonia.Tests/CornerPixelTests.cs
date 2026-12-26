@@ -105,6 +105,7 @@ public class CornerPixelTests
         AtRest("RadioButton", () => new RadioButton { Width = Wide, Content = "A" }),
         AtRest("TextBox", () => new TextBox { Width = Wide }),
         AtRest("TextBoxKeyGesture", () => new TextBoxKeyGesture { Width = Wide, Gesture = new KeyGesture(Key.S, KeyModifiers.Control) }),
+        AtRest("TextBoxResizable", () => new TextBoxResizable { Width = Wide }),
         AtRest("TextBoxIP", () => new TextBoxIP { Width = Wide, Caption = string.Empty }),
         AtRest("DragValue", () => new DragValue { Width = Wide }),
         AtRest("DragValueInlineCaption", () => new DragValue { Width = Wide, Theme = Theme("DragValueInlineCaption") }),

@@ -9,10 +9,7 @@
     <ui:StackPanelSections>
 
         <!-- Avalonia updates the Text binding on every keystroke, so UpdateSourceTrigger is not needed. -->
-        <TextBox
-            Height="{DynamicResource TextAreaHeight2}"
-            Text="{Binding Text.Value}"
-            Theme="{StaticResource TextBoxTypeWriter}" />
+        <ui:TextBoxResizable Text="{Binding Text.Value}" />
 
         <ViewsText:ComboBoxFontFamily Value="{Binding FontFamily}" />
 

@@ -23,10 +23,7 @@
         <ui:ExpanderIndented Header="Settings" IsExpanded="{Binding SettingsIsExpanded}">
             <ui:StackPanelSections>
 
-                <TextBox
-                    Height="{DynamicResource TextAreaHeight4}"
-                    Text="{Binding Text.Value}"
-                    Theme="{StaticResource TextBoxTypeWriter}" />
+                <ui:TextBoxResizable Text="{Binding Text.Value}" />
 
                 <ui:SelectorColor
                     Caption="Color"

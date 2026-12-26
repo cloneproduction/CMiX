@@ -1,0 +1,14 @@
+<ResourceDictionary
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <!-- The grip at the lower edge of a list or a text area. -->
+    <ControlTheme x:Key="BorderResizeGrip" TargetType="Border">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="Height" Value="{DynamicResource IconSize}" />
+        <Style Selector="^:pointerover">
+            <Setter Property="Cursor" Value="SizeNorthSouth" />
+        </Style>
+    </ControlTheme>
+
+</ResourceDictionary>

@@ -39,7 +39,7 @@ come from the value editors of vvvv:
 | `Toggles` | on or off; `ToggleButtonPopup` is a `ToggleButton` that owns its dropdown | `ToggleButtonCaptioned`, `ToggleButtonCMiX`, `ToggleButtonPopup`, `CheckMark` |
 | `Buttons` | a press | `ButtonCaptioned`, `ButtonIcon`, `ButtonMomentary`, `ButtonSurface` |
 | `Choices` | one item of a fixed list | `ComboBoxCaptioned`, `ComboBoxCMiX`, `ComboBoxSearch`, `ListBoxCaptioned` |
-| `Texts` | text or an address | `TextBoxEditable`, `TextBoxIP`, `IpAddressOnly`, `SelectOnFocus`, `TextBlockTrimmed` |
+| `Texts` | text or an address | `TextBoxEditable`, `TextBoxIP`, `TextBoxResizable`, `IpAddressOnly`, `SelectOnFocus`, `TextBlockTrimmed` |
 | `Paths` | a file or a folder | `ComboBoxPath` |
 | `ColorPicker` | a color | `SelectorColor`, `ColorPickerFull`, `ColorPickerWheel`, `ColorPickerSliders` |
 | `ColorRamp` | the stops of a gradient | `EditorRamp`, `RampEdit`, `RampStop` |
@@ -104,7 +104,7 @@ them in step with it:
 | Token | Value |
 |---|---|
 | `IconSize` | `ControlHeightMD` minus 8. `ControlHeightXS` is an alias of it |
-| `TextAreaHeight2` and `TextAreaHeight4` | 2 and 4 times (`ControlHeightMD` minus 2) |
+| `TextAreaHeight2` | 2 times (`ControlHeightMD` minus 4) |
 | `FontSizeMD` | about half of `ControlHeightMD` |
 
 To make the UI bigger or smaller, change `ControlHeightMD` and move the other tokens of the table by the same

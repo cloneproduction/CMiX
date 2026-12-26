@@ -42,7 +42,6 @@ public class GeometryScaleTests
         ["MarginGapHalfOutTop"] = () => new Thickness(0, -Size("SpacingItem") / 2, 0, 0),
         ["BadgeCountOffset"] = () => new Thickness(0, 0, -Size("SpacingSM"), -Size("SpacingSM")),
         ["TextAreaHeight2"] = () => 2 * (Size("ControlHeightMD") - Size("SpacingSM")),
-        ["TextAreaHeight4"] = () => 4 * (Size("ControlHeightMD") - Size("SpacingSM")),
     };
 
     // The tokens off the scale that the plan of the scale does not name. Each one is a question for the owner.
