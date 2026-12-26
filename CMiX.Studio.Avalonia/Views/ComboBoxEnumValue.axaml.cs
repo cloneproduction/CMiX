@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 using System;
+using System.Collections;
 using Avalonia;
 using CMiX.Foundation;
 using CMiX.Foundation.BaseControls;
@@ -25,6 +26,15 @@ public partial class ComboBoxEnumValue : UserControlCaptioned
     {
         get => GetValue(ValueProperty);
         set => SetValue(ValueProperty, value);
+    }
+
+    // The enum values that the list shows greyed out. The user cannot pick them. Null greys out nothing.
+    public static readonly StyledProperty<IEnumerable?> DisabledItemsProperty =
+        AvaloniaProperty.Register<ComboBoxEnumValue, IEnumerable?>(nameof(DisabledItems));
+    public IEnumerable? DisabledItems
+    {
+        get => GetValue(DisabledItemsProperty);
+        set => SetValue(DisabledItemsProperty, value);
     }
 
     // True when the drop-down has a search field.

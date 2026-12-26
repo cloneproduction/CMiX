@@ -2,12 +2,15 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 using Avalonia.Controls;
+using Avalonia.Data;
 using Avalonia.Headless.XUnit;
+using Avalonia.Layout;
 using Avalonia.VisualTree;
 using CMiX.Core.Factories;
 using CMiX.Core.Texturing.Filters;
 using CMiX.Foundation;
 using CMiX.Foundation.BaseControls;
+using CMiX.Hap.Playback;
 using CMiX.Shaders;
 using CMiX.Studio.Avalonia.Tests.Support;
 using CMiX.Studio.Avalonia.Views;
@@ -15,9 +18,11 @@ using CMiX.UI.Controls.Choices;
 using CMiX.UI.Controls.Parts;
 using CMiX.UI.Positioning;
 using CMiX.UI.Search;
+using CMiX.UI.Tests.Support;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 using SetAlpha = CMiX.Core.Texturing.Filters.SetAlpha;
+using VideoPlayer = CMiX.Core.Texturing.Sources.VideoPlayer;
 
 namespace CMiX.Studio.Avalonia.Tests.Views;
 
@@ -167,6 +172,98 @@ public class ComboBoxEnumValueTests : IDisposable
         Show(editor);
 
         Assert.Equal(isSearchable, ComboBoxSearch.GetIsSearchable(BoxOf(editor)));
+    }
+
+    // The editor is at the top of the window, so the open list has room below it.
+    private ComboBoxEnumValue ShowOpenEditor(Read[] disabled)
+    {
+        var editor = new ComboBoxEnumValue { Value = filter.Read, DisabledItems = disabled, VerticalAlignment = VerticalAlignment.Top };
+        Show(editor);
+        Open(editor);
+        return editor;
+    }
+
+    private static void Open(ComboBoxEnumValue editor)
+    {
+        BoxOf(editor).IsDropDownOpen = true;
+        TestServiceProviderFactory.Pump();
+    }
+
+    private static Control EntryOf<T>(ComboBoxEnumValue editor, T value) where T : struct, Enum =>
+        BoxOf(editor).ContainerFromIndex(Array.IndexOf(Enum.GetValues<T>(), value))!;
+
+    // The headless mouse hit-tests the window, as a real click does, so it skips a disabled entry.
+    private static void ClickEntry(ComboBoxEnumValue editor, Read value)
+    {
+        var window = (Window)TopLevel.GetTopLevel(editor)!;
+        PointerInput.Click(window, window.CenterOf(EntryOf(editor, value)));
+        TestServiceProviderFactory.Pump();
+    }
+
+    [AvaloniaFact]
+    public void DisabledItems_TwoValues_GreysOutOnlyTheirEntries()
+    {
+        var editor = ShowOpenEditor([Read.Red, Read.Blue]);
+
+        Assert.True(EntryOf(editor, Read.Luma).IsEnabled);
+        Assert.False(EntryOf(editor, Read.Red).IsEnabled);
+        Assert.True(EntryOf(editor, Read.Green).IsEnabled);
+        Assert.False(EntryOf(editor, Read.Blue).IsEnabled);
+        Assert.Contains(":disabled", EntryOf(editor, Read.Red).Classes);
+    }
+
+    [AvaloniaFact]
+    public void Click_ADisabledEntry_KeepsTheValue()
+    {
+        filter.Read.Value = Read.Luma;
+        var editor = ShowOpenEditor([Read.Red]);
+
+        ClickEntry(editor, Read.Red);
+
+        Assert.Equal(Read.Luma, filter.Read.Value);
+    }
+
+    [AvaloniaFact]
+    public void Click_AnEnabledEntry_WritesTheValue()
+    {
+        filter.Read.Value = Read.Luma;
+        var editor = ShowOpenEditor([Read.Red]);
+
+        ClickEntry(editor, Read.Green);
+
+        Assert.Equal(Read.Green, filter.Read.Value);
+    }
+
+    [AvaloniaFact]
+    public void Pick_ADisabledValue_GoesBackToTheValue()
+    {
+        filter.Read.Value = Read.Luma;
+        var editor = new ComboBoxEnumValue { Value = filter.Read, DisabledItems = new[] { Read.Red } };
+        Show(editor);
+
+        BoxOf(editor).SelectedItem = Read.Red;
+        TestServiceProviderFactory.Pump();
+
+        Assert.Equal(Read.Luma, filter.Read.Value);
+        Assert.Equal(Read.Luma, BoxOf(editor).SelectedItem);
+    }
+
+    [AvaloniaFact]
+    public void DisabledItems_BoundToThePlayModesNotTaken_FollowsTheMediaWhileOpen()
+    {
+        var player = (VideoPlayer)TestServiceProviderFactory.Create().GetRequiredService<ControlFactory>().Create(typeof(VideoPlayer));
+        var editor = new ComboBoxEnumValue { Value = player.PlayMode };
+        editor.Bind(ComboBoxEnumValue.DisabledItemsProperty, new Binding(nameof(VideoPlayer.PlayModesNotTaken)) { Source = player });
+        Show(editor);
+        Open(editor);
+        Assert.True(EntryOf(editor, PlayMode.PingPong).IsEnabled);
+
+        player.AssetSelector.FilePath.Value = "clip.mp4";
+        TestServiceProviderFactory.Pump();
+
+        Assert.False(EntryOf(editor, PlayMode.PingPong).IsEnabled);
+        Assert.False(EntryOf(editor, PlayMode.PlayOnceAndEject).IsEnabled);
+        Assert.True(EntryOf(editor, PlayMode.Loop).IsEnabled);
     }
 
     [AvaloniaFact]
