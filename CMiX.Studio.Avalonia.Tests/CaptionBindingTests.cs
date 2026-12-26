@@ -12,7 +12,7 @@ namespace CMiX.Studio.Avalonia.Tests;
 
 // The caption of a control shows the label of its value. A written caption fails this test, unless the control
 // is a ContentCaptioned, the view is in Skipped, or the caption is in Allowed with its reason.
-// A Modulatable editor, a color selector or a ComboBoxEnumValue takes the label of its value by itself: its row writes a caption only for another text.
+// A Modulatable editor, a color selector, a ComboBoxEnumValue or a ComboBoxFontFamily takes the label of its value by itself: its row writes a caption only for another text.
 public class CaptionBindingTests
 {
     private const string ViewsFolder = "CMiX.Studio.Avalonia/Views";
@@ -26,6 +26,7 @@ public class CaptionBindingTests
 
     private const string ColorSelector = "SelectorColor";
     private const string EnumComboBox = "ComboBoxEnumValue";
+    private const string FontFamilyComboBox = "ComboBoxFontFamily";
 
     private static readonly string[] ModulatableEditors =
     [
@@ -113,7 +114,7 @@ public class CaptionBindingTests
     private static bool TakesTheLabelByItself(string element)
     {
         var name = element.Split(':')[^1];
-        return name is ColorSelector or EnumComboBox || ModulatableEditors.Contains(name);
+        return name is ColorSelector or EnumComboBox or FontFamilyComboBox || ModulatableEditors.Contains(name);
     }
 
     private static bool Covers((string Path, string? Caption, string Reason) skip, (string File, string Element, string Caption) written)

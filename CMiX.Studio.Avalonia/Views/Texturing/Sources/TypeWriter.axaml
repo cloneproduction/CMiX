@@ -14,11 +14,7 @@
             Text="{Binding Text.Value}"
             Theme="{StaticResource TextBoxTypeWriter}" />
 
-        <ui:ComboBoxCaptioned
-            Caption="{Binding FontFamily.Label}"
-            ItemsSource="{x:Static ViewsText:FontFamilies.SortedByName}"
-            ResetCommand="{Binding FontFamily.ResetCommand}"
-            SelectedItem="{Binding FontFamily.Value, Converter={StaticResource FontFamilyToString}}" />
+        <ViewsText:ComboBoxFontFamily Value="{Binding FontFamily}" />
 
         <ViewsText:TogglesTextStyle
             Caption="{Binding Style.Label}"

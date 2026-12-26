@@ -22,7 +22,7 @@ public partial class TextEntity : Item, IModelEntity, IModifiable, IDisposable
         Size = parts.Value<float>();
         Color = parts.Value<string>();
         Style = parts.Value<TextStyle>();
-        FontFamily = parts.Value<string>();
+        FontFamily = parts.Value<string>().Labeled(nameof(FontFamily));
         LineHeight = parts.Value<float>();
         Width = parts.Value<float>();
         HorizontalAlignment = parts.Value<TextHorizontalAlignment>();

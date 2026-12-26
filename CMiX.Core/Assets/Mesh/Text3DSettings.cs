@@ -13,7 +13,7 @@ public class Text3DSettings : ControlBase
         Text = parts.Value<string>();
         FontSize = parts.Value<int>();
         ExtrudeAmount = parts.Value<float>();
-        FontFamily = parts.Value<string>();
+        FontFamily = parts.Value<string>().Labeled(nameof(FontFamily));
         HorizontalAlignment = parts.Value<Text3DHorizontalAlignment>();
         ParagraphAlignment = parts.Value<ParagraphAlignment>();
     }

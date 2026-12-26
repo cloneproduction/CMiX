@@ -1,0 +1,17 @@
+<ui:UserControlCaptioned
+    x:Class="CMiX.Studio.Avalonia.Views.Text.ComboBoxFontFamily"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:ViewsText="clr-namespace:CMiX.Studio.Avalonia.Views.Text"
+    xmlns:ui="https://github.com/cloneproduction/CMiX.UI"
+    x:Name="comboBoxFontFamily">
+
+    <ui:ComboBoxCaptioned
+        x:Name="comboBox"
+        ui:PositionedControl.Position="{Binding (ui:PositionedControl.Position), ElementName=comboBoxFontFamily}"
+        Caption="{Binding Caption, ElementName=comboBoxFontFamily, Mode=OneWay}"
+        ItemsSource="{x:Static ViewsText:FontFamilies.SortedByName}"
+        ResetCommand="{Binding ResetCommand}"
+        SelectedItem="{Binding Value, Converter={StaticResource FontFamilyToString}}" />
+
+</ui:UserControlCaptioned>

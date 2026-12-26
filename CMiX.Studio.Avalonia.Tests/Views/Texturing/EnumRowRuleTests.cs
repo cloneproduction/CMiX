@@ -26,7 +26,6 @@ public class EnumRowRuleTests
     [
         ("Filters/Spreading.axaml", "TapBlend", HasGroups),
         ("PanelFilter.axaml", "Blend.BlendMode", HasGroups),
-        ("Sources/TypeWriter.axaml", "FontFamily", "The value is the name of a font, not an enum."),
     ];
 
     private static IEnumerable<(string File, string Value)> RowsByHand()
