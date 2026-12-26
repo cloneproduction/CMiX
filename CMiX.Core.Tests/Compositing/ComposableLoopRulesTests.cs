@@ -100,4 +100,28 @@ public class ComposableLoopRulesTests
 
         Assert.Same(beside, Assert.Single(WornBy(scene.Entity).ManagerData.Items));
     }
+
+    [Fact]
+    public void MoveItemToManager_AGroupIntoAGroupThatItHolds_IsRefused()
+    {
+        var scene = GroupWith(typeof(Entity));
+        var nested = (Composition)AddTo(scene.Group.LayerManager, typeof(Composition));
+
+        Assert.False(nested.LayerManager.MoveItemToManager(scene.Group, scene.Compositions, 0).Moved);
+        Assert.False(nested.LayerManager.MoveItemToManager(scene.Group, scene.Compositions, 0).Moved);
+
+        Assert.Contains(scene.Group, scene.Compositions.ManagerData.Items);
+        Assert.Empty(nested.LayerManager.ManagerData.Items);
+    }
+
+    [Fact]
+    public void MoveItemToManager_AGroupIntoAGroupBeside_Moves()
+    {
+        var scene = GroupWith(typeof(Entity));
+        var beside = (Composition)AddTo(scene.Compositions, typeof(Composition));
+
+        Assert.True(beside.LayerManager.MoveItemToManager(scene.Group, scene.Compositions, 0).Moved);
+
+        Assert.Same(scene.Group, Assert.Single(beside.LayerManager.ManagerData.Items));
+    }
 }

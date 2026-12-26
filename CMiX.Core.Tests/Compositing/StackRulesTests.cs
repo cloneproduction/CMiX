@@ -108,6 +108,88 @@ public class StackRulesTests
         Assert.Equal(0, undo.StepCount);
     }
 
+    private static Layer AddScene(PrefabManager stack)
+    {
+        stack.AddItem(typeof(Layer));
+        return (Layer)stack.ManagerData.Items[^1];
+    }
+
+    [Fact]
+    public void MoveItemInNewScene_AnEntity_MakesItsSceneAtTheIndexInOneUndoStep()
+    {
+        var group = AddGroup(Root, 1);
+        var other = AddGroup(Root, 2);
+        var from = AddScene(group.LayerManager);
+        AddScene(other.LayerManager);
+        from.ModelEntityManager.AddItem(typeof(Entity));
+        var entity = (Entity)from.ModelEntityManager.ManagerData.Items[0];
+        undo.Clear();
+
+        var made = rules.MoveItemInNewScene(entity, from.ModelEntityManager, other.LayerManager, 0);
+
+        var scene = Assert.IsType<Layer>(other.LayerManager.ManagerData.Items[0]);
+        Assert.Same(made, scene);
+        Assert.Equal(2, other.LayerManager.ManagerData.Items.Count);
+        Assert.Same(entity, Assert.Single(scene.ModelEntityManager.ManagerData.Items));
+        Assert.Empty(from.ModelEntityManager.ManagerData.Items);
+        Assert.Equal(entity.Name.Value, scene.Name.Value);
+        Assert.Equal(1, undo.StepCount);
+
+        undo.Undo();
+        Assert.Single(other.LayerManager.ManagerData.Items);
+        Assert.Same(entity, Assert.Single(from.ModelEntityManager.ManagerData.Items));
+
+        undo.Redo();
+        Assert.Equal(2, other.LayerManager.ManagerData.Items.Count);
+        Assert.Empty(from.ModelEntityManager.ManagerData.Items);
+    }
+
+    [Fact]
+    public void MoveItemInNewScene_ACamera_PutsItInTheCameras()
+    {
+        var group = AddGroup(Root, 1);
+        var from = AddScene(group.LayerManager);
+        from.CameraManager.AddItem(typeof(Camera));
+        var camera = from.CameraManager.ManagerData.Items[0];
+
+        var scene = (Layer)rules.MoveItemInNewScene(camera, from.CameraManager, group.LayerManager, 1);
+
+        Assert.Same(scene, group.LayerManager.ManagerData.Items[1]);
+        Assert.Same(camera, Assert.Single(scene.CameraManager.ManagerData.Items));
+        Assert.Empty(from.CameraManager.ManagerData.Items);
+    }
+
+    [Fact]
+    public void MoveItemInNewScene_ToTheRoot_KeepsTheShownOutput()
+    {
+        var group = AddGroup(Root, 3);
+        var from = AddScene(group.LayerManager);
+        from.ModelEntityManager.AddItem(typeof(Entity));
+        var entity = from.ModelEntityManager.ManagerData.Items[0];
+
+        var scene = (Layer)rules.MoveItemInNewScene(entity, from.ModelEntityManager, Root, 1);
+
+        Assert.Equal(new IControl[] { group, scene }, Root.ManagerData.Items);
+        Assert.Equal(3, scene.SelectedOutput.Value);
+    }
+
+    [Fact]
+    public void MoveItemInNewScene_AContentThatIsNotInTheSource_ChangesNothing()
+    {
+        var group = AddGroup(Root, 1);
+        var from = AddScene(group.LayerManager);
+        var other = AddScene(group.LayerManager);
+        from.ModelEntityManager.AddItem(typeof(Entity));
+        var entity = from.ModelEntityManager.ManagerData.Items[0];
+        undo.Clear();
+
+        Assert.Null(rules.MoveItemInNewScene(entity, other.ModelEntityManager, Root, 0));
+        Assert.Null(rules.MoveItemInNewScene(entity, other.ModelEntityManager, Root, 0));
+
+        Assert.Single(Root.ManagerData.Items);
+        Assert.Equal(0, undo.StepCount);
+    }
+
     [Fact]
     public void GroupItems_TwoItems_KeepsTheirOrder()
     {

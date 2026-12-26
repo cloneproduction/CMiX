@@ -16,6 +16,10 @@ public partial class Composition : ComposableBase, IStack
     public Composition(PartFactory parts, Project project) : base(parts)
     {
         LayerManager = parts.Make<PrefabManager>();
+
+        // A group or a scene that holds this group, at any depth, cannot go into its stack.
+        LayerManager.CanAddExistingItem =
+            control => control is not IComposable held || !ComposableLoopRules.WouldLoop(this, held);
         Project = project;
 
         SelectedOutput.PropertyChanged += (s, e) =>

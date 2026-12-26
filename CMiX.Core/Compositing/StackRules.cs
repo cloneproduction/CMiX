@@ -48,6 +48,38 @@ public class StackRules
         return content;
     }
 
+    // Adds a scene with the name of the content at the index of the stack, then moves the content into it. One undo step.
+    // At the root the scene gets the output that the content showed on.
+    // A content that is not in the source, or that no list of a scene holds, changes nothing and gives null.
+    public IControl MoveItemInNewScene(IControl content, PrefabManager source, PrefabManager stack, int index)
+    {
+        if (content is null || source is null || stack is null || ListOfContent(content.GetType()) is not { } listOf)
+            return null;
+
+        if (!source.ManagerData.Items.Contains(content))
+            return null;
+
+        var shownOutput = outputRules.OutputOf(source);
+
+        IControl newScene = null;
+        stack.AddItem(typeof(Layer), added =>
+        {
+            var scene = (Layer)added;
+            newScene = scene;
+            stack.MoveItemTo(scene, index);
+            listOf(scene).MoveItemToManager(content, source, 0);
+
+            if (content is IPrefab prefab)
+                scene.Name.Value = prefab.Name.Value;
+
+            // A root item on output 0 shows on no output.
+            if (IsRoot(stack))
+                scene.SelectedOutput.Value = shownOutput == 0 ? 1 : shownOutput;
+        });
+
+        return newScene;
+    }
+
     // Puts the items into a new group at the place of the first one. One undo step.
     // An item that is not in the stack, or an item that cannot leave the stack, changes nothing and gives null.
     public IControl GroupItems(PrefabManager stack, IReadOnlyList<IControl> items)
