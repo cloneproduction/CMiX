@@ -155,6 +155,7 @@ public class InspectorGroupHeaderTests : IDisposable
         "Transform",
         "Material",
         "Geometry",
+        "Transform Texture",
     ];
 
     [AvaloniaTheory]

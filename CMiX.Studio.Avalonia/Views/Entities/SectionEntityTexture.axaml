@@ -51,7 +51,7 @@
                     </ui:ExpanderIndented>
 
                     <ui:ExpanderIndented
-                      Header="Transform"
+                      Header="Transform Texture"
                       IsExpanded="{Binding Texture.TransformIsExpanded}">
 
                       <ui:StackPanelSections>

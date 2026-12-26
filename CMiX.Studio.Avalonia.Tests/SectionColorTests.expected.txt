@@ -224,6 +224,7 @@ Transform 2 = SurfaceCardBrush
 Transform 3 = SurfaceCardBrush
 Transform = SurfaceCardBrush
 Transform = SurfacePanelBrush
+Transform Texture = SurfacePanelBrush
 Tree = SurfaceCardBrush
 Videos = SurfacePanelBrush
 Vignette = SurfaceCardBrush

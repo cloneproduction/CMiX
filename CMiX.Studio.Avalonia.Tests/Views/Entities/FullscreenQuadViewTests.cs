@@ -12,7 +12,7 @@ using Xunit;
 
 namespace CMiX.Studio.Avalonia.Tests.Views.Entities;
 
-// The engine applies the transform of the diffuse texture, so the Transform section of its texture shows that one.
+// The engine applies the transform of the diffuse texture, so the Transform Texture panel of the quad shows that one.
 public class FullscreenQuadViewTests : IDisposable
 {
     private readonly TestWindows windows = new();
@@ -29,7 +29,7 @@ public class FullscreenQuadViewTests : IDisposable
 
         var section = view.GetVisualDescendants().OfType<SectionEntityTexture>().Single();
         var expander = section.GetVisualDescendants().OfType<ExpanderIndented>()
-            .Single(expander => Equals(expander.Header, "Transform") && !expander.GetVisualAncestors().OfType<ExpanderIndented>().Any());
+            .Single(expander => Equals(expander.Header, "Transform Texture"));
         expander.IsExpanded = true;
         Dispatcher.UIThread.RunJobs();
         return (quad, expander);

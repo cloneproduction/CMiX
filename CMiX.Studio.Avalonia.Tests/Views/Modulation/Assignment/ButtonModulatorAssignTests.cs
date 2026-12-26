@@ -384,7 +384,7 @@ public class ButtonModulatorAssignTests : IDisposable
         Dispatcher.UIThread.RunJobs();
         var section = view.GetVisualDescendants().OfType<CMiX.Studio.Avalonia.Views.Entities.SectionEntityTexture>().Single();
         var expander = section.GetVisualDescendants().OfType<ExpanderIndented>()
-            .Single(expander => Equals(expander.Header, "Transform") && !expander.GetVisualAncestors().OfType<ExpanderIndented>().Any());
+            .Single(expander => Equals(expander.Header, "Transform Texture"));
         expander.IsExpanded = true;
         Dispatcher.UIThread.RunJobs();
 
