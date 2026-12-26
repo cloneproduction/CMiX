@@ -69,7 +69,10 @@ public class RenderStepProcessor
     // The target of a worn composable in its own context, or -1 when no entity wears it.
     public int GetWornTarget(Guid itemId) => Current.WornTargetOf(itemId);
 
-    // The steps of one output, in render order. An output with no picture gives none.
+    // The group or the scene that a worn context renders, or null for an output and for a number that is no context.
+    public ComposableBase GetComposable(int output) => Current.ComposableOf(output);
+
+    // The steps of one context, in render order. A number that is no context gives none.
     public IReadOnlyList<RenderStep> GetSteps(int output) => Current.StepsOf(output);
 
     // The pictures on the venue mesh, back first.
@@ -364,7 +367,7 @@ public class RenderStepProcessor
 
         var context = list.NextWornContext();
         var target = AddStackItem(worn, context, list);
-        list.EndWorn(worn.ID, context, target);
+        list.EndWorn(worn, context, target);
     }
 
     // The visible items of a stack, from the bottom of the list to the top. The top of a stack is in front.
@@ -392,6 +395,7 @@ public class RenderStepProcessor
         private readonly HashSet<Guid> startedWorn = [];
         private readonly Dictionary<Guid, int> wornTargets = [];
         private readonly List<int> wornContexts = [];
+        private readonly Dictionary<int, ComposableBase> wornComposables = [];
         private int wornContextCount;
         private int[] outputs;
 
@@ -412,6 +416,8 @@ public class RenderStepProcessor
             return -1;
         }
 
+        public ComposableBase ComposableOf(int context) => wornComposables.GetValueOrDefault(context);
+
         // False when the composable is already worn in this list. This also stops a loop of a file that holds one.
         public bool StartWorn(Guid itemId) => startedWorn.Add(itemId);
 
@@ -422,7 +428,7 @@ public class RenderStepProcessor
         }
 
         // A context with no step starts no other context, so its number is the last one and goes back.
-        public void EndWorn(Guid itemId, int context, int target)
+        public void EndWorn(ComposableBase worn, int context, int target)
         {
             if (target < 0)
             {
@@ -433,7 +439,8 @@ public class RenderStepProcessor
 
             outputs = null;
             wornContexts.Add(context);
-            wornTargets.Add(itemId, target);
+            wornTargets.Add(worn.ID, target);
+            wornComposables.Add(context, worn);
         }
 
         // True when the two lists hold the same steps and the same pictures.

@@ -1048,6 +1048,50 @@ public class RenderStepProcessorTests
         Assert.Equal(worn.ID, processor.GetSteps(-1)[^1].ItemId);
     }
 
+    [Fact]
+    public void GetComposable_AWornGroup_GivesTheGroup()
+    {
+        var wall = AddComposition(1);
+        var worn = AddWornGroup();
+        Wear((Layer)Layers(wall)[0], worn);
+
+        Assert.Same(worn, processor.GetComposable(-1));
+        Assert.Same(worn, processor.GetComposable(-1));
+    }
+
+    [Fact]
+    public void GetComposable_AWallOutput_IsNull()
+    {
+        var wall = AddComposition(1);
+        Wear((Layer)Layers(wall)[0], AddWornGroup());
+
+        Assert.Null(processor.GetComposable(0));
+        Assert.Null(processor.GetComposable(1));
+        Assert.Null(processor.GetComposable(-2));
+    }
+
+    [Fact]
+    public void GetComposable_AGroupTakenOff_IsNull()
+    {
+        var wall = AddComposition(1);
+        var worn = AddWornGroup();
+        var entity = Wear((Layer)Layers(wall)[0], worn);
+        Assert.Same(worn, processor.GetComposable(-1));
+
+        entity.Texture.DiffuseTexture.TextureManager.RemoveItem(worn);
+
+        Assert.Null(processor.GetComposable(-1));
+    }
+
+    [Fact]
+    public void GetComposable_TheStackCases_GivesTheWornGroupOfEachContext()
+    {
+        StackCasesProject.FillStackCases(project);
+
+        Assert.Equal("C10 W", processor.GetComposable(-1).Name.Value);
+        Assert.Equal("C3 B", processor.GetComposable(-2).Name.Value);
+    }
+
     public static TheoryData<string> CaseFiles => new(StackCasesProject.Files.Keys);
 
     [Theory]
