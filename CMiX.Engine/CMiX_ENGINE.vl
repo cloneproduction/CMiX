@@ -332,6 +332,17 @@
                 <Pin Id="DEpBcy2gjMtOPeLXOj2DgG" Name="ViewModel" Kind="InputPin" />
                 <Pin Id="TL8HozHYiH2L46lmfPmHPh" Name="Output" Kind="StateOutputPin" />
               </Node>
+              <Node Bounds="391,1671,46,26" Id="BCG2ozvSBZ3M70nY18ZV7f">
+                <p:NodeReference LastCategoryFullName="CMiX.Engine.Texturing.Filters.Hatch" LastDependency="CMiX_ENGINE.Definitions.vl">
+                  <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
+                  <CategoryReference Kind="Category" Name="CMiX" />
+                  <CategoryReference Kind="ClassType" Name="Hatch" />
+                  <Choice Kind="OperationCallFlag" Name="Create" />
+                </p:NodeReference>
+                <Pin Id="IAviDxu3flTLx67UPt5G9K" Name="Node Context" Kind="InputPin" IsHidden="true" />
+                <Pin Id="BdAMnu9UqBrNWI7lmDA1MO" Name="ViewModel" Kind="InputPin" />
+                <Pin Id="CsekhLGRSiLNUaYReNk4Tf" Name="Output" Kind="StateOutputPin" />
+              </Node>
             </Patch>
           </Node>
           <Node Bounds="218,859,78,19" Id="ACfocfb2zWJL1z3vlegnzx">

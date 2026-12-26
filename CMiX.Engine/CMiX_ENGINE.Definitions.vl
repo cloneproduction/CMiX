@@ -12308,7 +12308,7 @@
                   <Pin Id="LC0IeZSgll3LNBGYhKPBy3" Name="Manager" Kind="InputPin" />
                   <Pin Id="HSvh7C7ebt5M1DoDKvsn6u" Name="State Output" Kind="StateOutputPin" />
                   <Pin Id="Q7qQAo9AeMRLembn7IkLt2" Name="Output" Kind="OutputPin" />
-                  <Pin Id="K7fFYNKz3e9PkKfxdSn6kR" Name="Texture Space" Kind="OutputPin" />
+                  <Pin Id="Qqj5FPUxEjeMkRyUUFSbeA" Name="Texture Space" Kind="OutputPin" />
                 </Node>
                 <ControlPoint Id="S4Ghuri2qOsMvJOSnP4msY" Bounds="153,300" />
                 <Node Bounds="191,370,65,19" Id="NC1KtiBX22DLrdrW4ziogd">
@@ -12599,7 +12599,7 @@
     ************************ ShiftRGB ************************
 
 -->
-          <Node Name="ShiftRGB" Bounds="97,2590" Id="VsazXkX3pI2NSMbR4lPQ6A">
+          <Node Name="ShiftRGB" Bounds="99,2709" Id="VsazXkX3pI2NSMbR4lPQ6A">
             <p:NodeReference LastCategoryFullName="Primitive" LastDependency="builtin">
               <Choice Kind="ClassDefinition" Name="Class" />
             </p:NodeReference>
@@ -13328,7 +13328,7 @@
     ************************ SetAlpha ************************
 
 -->
-          <Node Name="SetAlpha" Bounds="96,2470" Id="K5qCfMrlCzWM0hXp9DWx9Z">
+          <Node Name="SetAlpha" Bounds="98,2589" Id="K5qCfMrlCzWM0hXp9DWx9Z">
             <p:NodeReference>
               <Choice Kind="ClassDefinition" />
             </p:NodeReference>
@@ -13836,7 +13836,7 @@
     ************************ Kuwahara ************************
 
 -->
-          <Node Name="Kuwahara" Bounds="93,1776" Id="BK86zuvxIC9PYC6wucSklx">
+          <Node Name="Kuwahara" Bounds="93,1855" Id="BK86zuvxIC9PYC6wucSklx">
             <p:NodeReference LastCategoryFullName="Primitive" LastDependency="builtin">
               <Choice Kind="ClassDefinition" Name="Class" />
             </p:NodeReference>
@@ -14054,7 +14054,7 @@
     ************************ Threshold ************************
 
 -->
-          <Node Name="Threshold" Bounds="98,2710" Id="QkUHLiJkwAYPiagSFYIOE7">
+          <Node Name="Threshold" Bounds="100,2829" Id="QkUHLiJkwAYPiagSFYIOE7">
             <p:NodeReference LastCategoryFullName="Primitive" LastDependency="builtin">
               <Choice Kind="ClassDefinition" Name="Class" />
             </p:NodeReference>
@@ -14280,7 +14280,7 @@
     ************************ LEDPanel ************************
 
 -->
-          <Node Name="LEDPanel" Bounds="93,1909" Id="Mq8e6upM5SdQT8YgAiteTE">
+          <Node Name="LEDPanel" Bounds="93,1988" Id="Mq8e6upM5SdQT8YgAiteTE">
             <p:NodeReference LastCategoryFullName="Primitive" LastDependency="builtin">
               <Choice Kind="ClassDefinition" Name="Class" />
             </p:NodeReference>
@@ -14423,7 +14423,7 @@
     ************************ Mosaic ************************
 
 -->
-          <Node Name="Mosaic" Bounds="95,2151" Id="FrRUlLG1n14OxGbSGPWH6m">
+          <Node Name="Mosaic" Bounds="95,2230" Id="FrRUlLG1n14OxGbSGPWH6m">
             <p:NodeReference LastCategoryFullName="Primitive" LastDependency="builtin">
               <Choice Kind="ClassDefinition" Name="Class" />
             </p:NodeReference>
@@ -15023,7 +15023,7 @@
     ************************ Wave ************************
 
 -->
-          <Node Name="Wave" Bounds="98,3030" Id="JpenniprVC7P2ryhYXMpLH">
+          <Node Name="Wave" Bounds="100,3149" Id="JpenniprVC7P2ryhYXMpLH">
             <p:NodeReference LastCategoryFullName="Primitive" LastDependency="builtin">
               <Choice Kind="ClassDefinition" Name="Class" />
             </p:NodeReference>
@@ -15890,7 +15890,7 @@
                   <Pin Id="L45RdpodvNrL0MczlRvXsU" Name="Size" Kind="InputPin" />
                   <Pin Id="LcOJDQrK1wxPGIP3mlVCoM" Name="Time" Kind="InputPin" />
                   <Pin Id="BxXxSkSyUtBNACP8sN5ybG" Name="Seed" Kind="InputPin" />
-                  <Pin Id="G7HV1Sf2dAPN7wrq2qPgDp" Name="Grey Scale" Kind="InputPin" />
+                  <Pin Id="JJdQsOWFwZHOFeUPyhOWmF" Name="Grayscale" Kind="InputPin" />
                   <Pin Id="CbkS6L9PieGNDmVRS0fmxE" Name="Mix" Kind="InputPin" />
                   <Pin Id="IcIrrgrmdZGQMG1Pg6Mbzl" Name="Output Texture" Kind="InputPin" IsHidden="true" />
                   <Pin Id="EbhQxeWclTZLbqieycj88D" Name="Output Size" Kind="InputPin" IsHidden="true" />
@@ -15944,7 +15944,7 @@
                   <Pin Id="UqdwkF4UvJXLfpvaItTPX6" Name="Labels" Kind="OutputPin" />
                 </Node>
                 <ControlPoint Id="DQttE186T6aQMlAUktnji8" Bounds="270,170" />
-                <Pad Id="FNP4QYOqZeQN3wNMOgO0ak" Comment="Labels" Bounds="448,250,106,95" ShowValueBox="true" isIOBox="true" />
+                <Pad Id="FNP4QYOqZeQN3wNMOgO0ak" Comment="Labels" Bounds="497,250,106,95" ShowValueBox="true" isIOBox="true" />
               </Canvas>
               <ProcessDefinition Id="CKcQ5HWrYnOPUMJM3brgCV" IsHidden="true">
                 <Fragment Id="CgZ2POt6n0OMiUhOioAkI7" Patch="CSNzvOtyaM4OFj3CrVC0Iq" Enabled="true" />
@@ -15990,8 +15990,8 @@
               <Link Id="NoRwAKLl7EZOKNC88Q2WbD" Ids="KYy1TtKdApDNKzlUgO90mn,L45RdpodvNrL0MczlRvXsU" />
               <Link Id="MhxneuvH63SNSOZsAxI5qN" Ids="G3yVa4eM2tEPJIus0t6yQI,LcOJDQrK1wxPGIP3mlVCoM" />
               <Link Id="NOeeDhWPGsGN1A3chYrppF" Ids="KNI3SJJUN69PAoQfSsl9hO,BxXxSkSyUtBNACP8sN5ybG" />
-              <Link Id="HgDntra9i4SNH7G2rGHPkC" Ids="C3JAzt8QCL4LNVzo3dzzRV,G7HV1Sf2dAPN7wrq2qPgDp" />
               <Link Id="Ko5eVPG5VtSPI5tQgAVGtI" Ids="UqdwkF4UvJXLfpvaItTPX6,FNP4QYOqZeQN3wNMOgO0ak" />
+              <Link Id="Oai1qBR7M90L55UkXU1mbl" Ids="C3JAzt8QCL4LNVzo3dzzRV,JJdQsOWFwZHOFeUPyhOWmF" />
             </Patch>
           </Node>
           <!--
@@ -15999,7 +15999,7 @@
     ************************ Scanline ************************
 
 -->
-          <Node Name="Scanline" Bounds="96,2430" Id="P3awRhOv6HrOiNwYaf4p8Z">
+          <Node Name="Scanline" Bounds="96,2509" Id="P3awRhOv6HrOiNwYaf4p8Z">
             <p:NodeReference LastCategoryFullName="Primitive" LastDependency="builtin">
               <Choice Kind="ClassDefinition" Name="Class" />
             </p:NodeReference>
@@ -16379,7 +16379,7 @@
     ************************ Muffy ************************
 
 -->
-          <Node Name="Muffy" Bounds="95,2229" Id="VeHqY8ikWzPNjpIOZOs9Xc">
+          <Node Name="Muffy" Bounds="95,2308" Id="VeHqY8ikWzPNjpIOZOs9Xc">
             <p:NodeReference LastCategoryFullName="Primitive" LastDependency="builtin">
               <Choice Kind="ClassDefinition" Name="Class" />
             </p:NodeReference>
@@ -16544,7 +16544,7 @@
     ************************ Tunnels ************************
 
 -->
-          <Node Name="Tunnels" Bounds="98,2750" Id="UtZ7rCQmzfuP7lfi8ceOZM">
+          <Node Name="Tunnels" Bounds="100,2869" Id="UtZ7rCQmzfuP7lfi8ceOZM">
             <p:NodeReference LastCategoryFullName="Primitive" LastDependency="builtin">
               <Choice Kind="ClassDefinition" Name="Class" />
             </p:NodeReference>
@@ -16748,7 +16748,7 @@
     ************************ Mirror ************************
 
 -->
-          <Node Name="Mirror" Bounds="95,2110" Id="GEla4ygYggAPeQHUsunyuJ">
+          <Node Name="Mirror" Bounds="95,2189" Id="GEla4ygYggAPeQHUsunyuJ">
             <p:NodeReference LastCategoryFullName="Primitive" LastDependency="builtin">
               <Choice Kind="ClassDefinition" Name="Class" />
             </p:NodeReference>
@@ -16900,7 +16900,7 @@
     ************************ Lens ************************
 
 -->
-          <Node Name="Lens" Bounds="95,1990" Id="IiWbqcvSvnzQIqrt0rFAp7">
+          <Node Name="Lens" Bounds="95,2069" Id="IiWbqcvSvnzQIqrt0rFAp7">
             <p:NodeReference LastCategoryFullName="Primitive" LastDependency="builtin">
               <Choice Kind="ClassDefinition" Name="Class" />
             </p:NodeReference>
@@ -17426,7 +17426,7 @@
     ************************ UndistortOpenCV ************************
 
 -->
-          <Node Name="UndistortOpenCV" Bounds="98,2990" Id="KuoQhIxsC7DL5RXvVrZZnV">
+          <Node Name="UndistortOpenCV" Bounds="100,3109" Id="KuoQhIxsC7DL5RXvVrZZnV">
             <p:NodeReference LastCategoryFullName="Primitive" LastDependency="builtin">
               <Choice Kind="ClassDefinition" Name="Class" />
             </p:NodeReference>
@@ -18481,7 +18481,7 @@
     ************************ Keying ************************
 
 -->
-          <Node Name="Keying" Bounds="93,1867" Id="MZXoXMY3unaNIyZhJGxAW5">
+          <Node Name="Keying" Bounds="93,1946" Id="MZXoXMY3unaNIyZhJGxAW5">
             <p:NodeReference LastCategoryFullName="Primitive" LastDependency="builtin">
               <Choice Kind="ClassDefinition" Name="Class" />
             </p:NodeReference>
@@ -18655,7 +18655,7 @@
     ************************ Lomograph ************************
 
 -->
-          <Node Name="Lomograph" Bounds="95,2029" Id="Dcqy9MKWvkgQWpv3iLrD2k">
+          <Node Name="Lomograph" Bounds="95,2108" Id="Dcqy9MKWvkgQWpv3iLrD2k">
             <p:NodeReference LastCategoryFullName="Primitive" LastDependency="builtin">
               <Choice Kind="ClassDefinition" Name="Class" />
             </p:NodeReference>
@@ -18857,7 +18857,7 @@
     ************************ MapColor2D ************************
 
 -->
-          <Node Name="MapColor2D" Bounds="95,2070" Id="G84FASWBUFwMt6pF0Y4hPQ">
+          <Node Name="MapColor2D" Bounds="95,2149" Id="G84FASWBUFwMt6pF0Y4hPQ">
             <p:NodeReference LastCategoryFullName="Primitive" LastDependency="builtin">
               <Choice Kind="ClassDefinition" Name="Class" />
             </p:NodeReference>
@@ -18999,7 +18999,7 @@
                   <Pin Id="ByXt3VCPczxONZbEWLijTN" Name="Manager" Kind="InputPin" />
                   <Pin Id="OXbvbjlJGRjMpviipM4YLn" Name="State Output" Kind="StateOutputPin" />
                   <Pin Id="MT5fQegM1ZIPymNRvIqlX0" Name="Output" Kind="OutputPin" />
-                  <Pin Id="Bp6ZEJ0eflkPod5PWkM9qc" Name="Texture Space" Kind="OutputPin" />
+                  <Pin Id="R03Lrl2AAmSMkOXvfSK04r" Name="Texture Space" Kind="OutputPin" />
                 </Node>
                 <ControlPoint Id="GGdLfSvuX7fNKxJJSZooMI" Bounds="242,280" />
                 <Pad Id="Qd4oFA4JRzvMSXt69bKGkt" SlotId="UUoQ06BLxhTNEfANPsZ19j" Bounds="219,200" />
@@ -19077,7 +19077,7 @@
     ************************ PhotoFilm ************************
 
 -->
-          <Node Name="PhotoFilm" Bounds="96,2350" Id="IPDkMiec9fUNKD6iipQh3U">
+          <Node Name="PhotoFilm" Bounds="96,2429" Id="IPDkMiec9fUNKD6iipQh3U">
             <p:NodeReference LastCategoryFullName="Primitive" LastDependency="builtin">
               <Choice Kind="ClassDefinition" Name="Class" />
             </p:NodeReference>
@@ -19248,7 +19248,7 @@
     ************************ SiftHSV ************************
 
 -->
-          <Node Name="SiftHSV" Bounds="97,2630" Id="JnMO559rnMwLdpQbctuOSr">
+          <Node Name="SiftHSV" Bounds="99,2749" Id="JnMO559rnMwLdpQbctuOSr">
             <p:NodeReference>
               <Choice Kind="ClassDefinition" />
             </p:NodeReference>
@@ -19489,7 +19489,7 @@
     ************************ ToneMappingChannel ************************
 
 -->
-          <Node Name="ToneMappingChannel" Bounds="98,2830" Id="HgSv4uMh5kwMb62yZD8LWb">
+          <Node Name="ToneMappingChannel" Bounds="100,2949" Id="HgSv4uMh5kwMb62yZD8LWb">
             <p:NodeReference LastCategoryFullName="Primitive" LastDependency="builtin">
               <Choice Kind="ClassDefinition" Name="Class" />
             </p:NodeReference>
@@ -19659,7 +19659,7 @@
     ************************ ToneMapping ************************
 
 -->
-          <Node Name="ToneMapping" Bounds="98,2790" Id="EEoDtWW8MKvLPC7C3bzr0e">
+          <Node Name="ToneMapping" Bounds="100,2909" Id="EEoDtWW8MKvLPC7C3bzr0e">
             <p:NodeReference LastCategoryFullName="Primitive" LastDependency="builtin">
               <Choice Kind="ClassDefinition" Name="Class" />
             </p:NodeReference>
@@ -19839,7 +19839,7 @@
     ************************ ToneMappingDrago ************************
 
 -->
-          <Node Name="ToneMappingDrago" Bounds="98,2870" Id="VdM05t7i5RHMpidDWpyhmZ">
+          <Node Name="ToneMappingDrago" Bounds="100,2989" Id="VdM05t7i5RHMpidDWpyhmZ">
             <p:NodeReference LastCategoryFullName="Primitive" LastDependency="builtin">
               <Choice Kind="ClassDefinition" Name="Class" />
             </p:NodeReference>
@@ -19997,7 +19997,7 @@
     ************************ ToneMappingFilmicU2 ************************
 
 -->
-          <Node Name="ToneMappingFilmicU2" Bounds="98,2910" Id="IkTkW4SusmxMUM60w940AV">
+          <Node Name="ToneMappingFilmicU2" Bounds="100,3029" Id="IkTkW4SusmxMUM60w940AV">
             <p:NodeReference LastCategoryFullName="Primitive" LastDependency="builtin">
               <Choice Kind="ClassDefinition" Name="Class" />
             </p:NodeReference>
@@ -20145,7 +20145,7 @@
     ************************ TransformColorChannel ************************
 
 -->
-          <Node Name="TransformColorChannel" Bounds="98,2950" Id="A3gbDKcW6NkPn8KAOE6YRO">
+          <Node Name="TransformColorChannel" Bounds="100,3069" Id="A3gbDKcW6NkPn8KAOE6YRO">
             <p:NodeReference LastCategoryFullName="Primitive" LastDependency="builtin">
               <Choice Kind="ClassDefinition" Name="Class" />
             </p:NodeReference>
@@ -20373,7 +20373,7 @@
     ************************ Spreading ************************
 
 -->
-          <Node Name="Spreading" Bounds="97,2670" Id="KkbDStfvH3GLsM9i3zACB7">
+          <Node Name="Spreading" Bounds="99,2789" Id="KkbDStfvH3GLsM9i3zACB7">
             <p:NodeReference>
               <Choice Kind="ClassDefinition" />
             </p:NodeReference>
@@ -20602,7 +20602,7 @@
     ************************ RemoveGrain ************************
 
 -->
-          <Node Name="RemoveGrain" Bounds="96,2390" Id="Fsm9UUZkwQ3QHshkL2rckr">
+          <Node Name="RemoveGrain" Bounds="96,2469" Id="Fsm9UUZkwQ3QHshkL2rckr">
             <p:NodeReference LastCategoryFullName="Primitive" LastDependency="builtin">
               <Choice Kind="ClassDefinition" Name="Class" />
             </p:NodeReference>
@@ -20771,7 +20771,7 @@
     ************************ Motion ************************
 
 -->
-          <Node Name="Motion" Bounds="95,2190" Id="RQcKOCHwgGkN1hcgojnmem">
+          <Node Name="Motion" Bounds="95,2269" Id="RQcKOCHwgGkN1hcgojnmem">
             <p:NodeReference LastCategoryFullName="Primitive" LastDependency="builtin">
               <Choice Kind="ClassDefinition" Name="Class" />
             </p:NodeReference>
@@ -21026,7 +21026,7 @@
     ************************ KuwaharaSquare ************************
 
 -->
-          <Node Name="KuwaharaSquare" Bounds="93,1820" Id="TiVTsw6SLnSO5JwACHJs1W">
+          <Node Name="KuwaharaSquare" Bounds="93,1899" Id="TiVTsw6SLnSO5JwACHJs1W">
             <p:NodeReference LastCategoryFullName="Primitive" LastDependency="builtin">
               <Choice Kind="ClassDefinition" Name="Class" />
             </p:NodeReference>
@@ -21740,7 +21740,7 @@
     ************************ Lego ************************
 
 -->
-          <Node Name="Lego" Bounds="95,1950" Id="DD7HA00pBaBPQL1oQ4KH3d">
+          <Node Name="Lego" Bounds="95,2029" Id="DD7HA00pBaBPQL1oQ4KH3d">
             <p:NodeReference LastCategoryFullName="Primitive" LastDependency="builtin">
               <Choice Kind="ClassDefinition" Name="Class" />
             </p:NodeReference>
@@ -22174,15 +22174,6 @@
               <Link Id="RZuB2HGb9wLOiA3akDLcJG" Ids="Ma3LCf8wwVMOhe9NyeeJKU,G2dTRYOI1x6Mo6XKoZ5Jr6" />
             </Patch>
           </Node>
-          <Pad Id="L9ku9KUy1LWPfnZG4zsC75" Bounds="246,1264,372,19" ShowValueBox="true" isIOBox="true" Value="&lt;&lt;&lt; Problem need to check again, what kind of texture ????">
-            <p:TypeAnnotation>
-              <Choice Kind="TypeFlag" Name="String" />
-            </p:TypeAnnotation>
-            <p:ValueBoxSettings>
-              <p:fontsize p:Type="Int32">9</p:fontsize>
-              <p:stringtype p:Assembly="VL.Core" p:Type="VL.Core.StringType">Comment</p:stringtype>
-            </p:ValueBoxSettings>
-          </Pad>
           <!--
 
     ************************ Emboss ************************
@@ -22549,7 +22540,7 @@
                   <Pin Id="O4HDOJmoCJOM3Xo8u2946X" Name="Manager" Kind="InputPin" />
                   <Pin Id="SG8ZMJqTfvIPVmdRzm6OP1" Name="State Output" Kind="StateOutputPin" />
                   <Pin Id="E6WU9if78dzQCVcILNqe0Q" Name="Output" Kind="OutputPin" />
-                  <Pin Id="S8prnp6d8vXMie0I9tU18v" Name="Texture Space" Kind="OutputPin" />
+                  <Pin Id="Pva4JAOlDJdP2Q40BScFrN" Name="Texture Space" Kind="OutputPin" />
                 </Node>
                 <ControlPoint Id="ANB85BuT5cuLwl44vta47C" Bounds="186,300" />
                 <Pad Id="HxdiEZuuWTEL1j8MkIKXeL" SlotId="DJPAcHRT7f6OeYVJUVBt75" Bounds="173,219" />
@@ -22614,7 +22605,7 @@
     ************************ Metallica ************************
 
 -->
-          <Node Name="Metallica" Bounds="95,2269" Id="GelRnRsdXD3OhWRZoL7IGg">
+          <Node Name="Metallica" Bounds="95,2348" Id="GelRnRsdXD3OhWRZoL7IGg">
             <p:NodeReference LastCategoryFullName="Primitive" LastDependency="builtin">
               <Choice Kind="ClassDefinition" Name="Class" />
             </p:NodeReference>
@@ -22850,7 +22841,7 @@
     ************************ NormalMap ************************
 
 -->
-          <Node Name="NormalMap" Bounds="95,2309" Id="BdUu2hnCJenPyzAZomAiR6">
+          <Node Name="NormalMap" Bounds="95,2388" Id="BdUu2hnCJenPyzAZomAiR6">
             <p:NodeReference LastCategoryFullName="Primitive" LastDependency="builtin">
               <Choice Kind="ClassDefinition" Name="Class" />
             </p:NodeReference>
@@ -23048,7 +23039,7 @@
     ************************ Sharpen ************************
 
 -->
-          <Node Name="Sharpen" Bounds="96,2550" Id="U2KGavUICXJMf0Z1JLRd7z">
+          <Node Name="Sharpen" Bounds="98,2669" Id="U2KGavUICXJMf0Z1JLRd7z">
             <p:NodeReference>
               <Choice Kind="ClassDefinition" />
             </p:NodeReference>
@@ -23265,7 +23256,7 @@
     ************************ HeightShadows ************************
 
 -->
-          <Node Name="HeightShadows" Bounds="96,2510" Id="Pgi6Adl8Z6PMESB89KOPSx">
+          <Node Name="HeightShadows" Bounds="98,2629" Id="Pgi6Adl8Z6PMESB89KOPSx">
             <p:NodeReference>
               <Choice Kind="ClassDefinition" />
             </p:NodeReference>
@@ -24015,7 +24006,7 @@
     ************************ Shadow ************************
 
 -->
-          <Node Name="Shadow" Bounds="90,1570" Id="J06sblJLSnvMqSUeFX2jSr">
+          <Node Name="Shadow" Bounds="96,2549" Id="J06sblJLSnvMqSUeFX2jSr">
             <p:NodeReference LastCategoryFullName="Primitive" LastDependency="builtin">
               <Choice Kind="ClassDefinition" Name="Class" />
             </p:NodeReference>
@@ -24817,6 +24808,201 @@
               <Link Id="V0nEj7huP1zPElQrALrwOP" Ids="HpQAdGH16pjLLzkvPxvpVb,SN7whpskpo0Pi6a7Ezreud" />
               <Link Id="JVqZ1FsY4yrQF3vKF2V1Ga" Ids="AQLgc56oPsiPnPVYxkjnrH,FeUR5mXFyqQOUrB2lUqwQB" />
               <Link Id="JEM4g6pf3IkO4fY2xheia2" Ids="C34p4IS0PQoOQ0wXwbgBc6,Al1lOqbsENDPp5c54S4NYW" />
+            </Patch>
+          </Node>
+          <!--
+
+    ************************ Hatch ************************
+
+-->
+          <Node Name="Hatch" Bounds="93,1780" Id="QTS1wnpD17YLRNi4PxXKEp">
+            <p:NodeReference LastCategoryFullName="Primitive" LastDependency="builtin">
+              <Choice Kind="ClassDefinition" Name="Class" />
+            </p:NodeReference>
+            <p:Interfaces>
+              <TypeReference LastCategoryFullName="CMiX.Engine.Texturing" LastDependency="CMiX_ENGINE.vl">
+                <Choice Kind="InterfaceTypeFlag" Name="ITextureFilter" />
+              </TypeReference>
+            </p:Interfaces>
+            <Patch Id="LAxuhC7cDSMP57eFOgor37">
+              <Canvas Id="CnInP900CQaNRevASFkL3S" CanvasType="Group">
+                <ControlPoint Id="VMaG6gRtD6JPJD0iN85dsR" Bounds="57,310" />
+                <ControlPoint Id="PMB1dWDVNz4PTplxIXH8An" Bounds="258,442" />
+                <ControlPoint Id="A5fkH2M9x8jNdzPqU3oQEt" Bounds="159,31" />
+                <Pad Id="Tis5fFrWWBMLpKdPATmIS8" SlotId="TyUrmEEIDwYQJITf7VswzC" Bounds="159,71" />
+                <ControlPoint Id="Bf0iFmqBBhqNj7Ua8sOUFD" Bounds="159,110" />
+                <Node Bounds="256,381,305,19" Id="BqzQTvZIrzUO1fMdWggaVy">
+                  <p:NodeReference LastCategoryFullName="Stride.Textures.Filter.Stylize" LastDependency="VL.Stride.Rendering.EffectShaderNodes (D:\GitHub\CMiX_UI\CMiX.Engine)">
+                    <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
+                    <Choice Kind="ProcessNode" Name="CMiXHatchFromTexture" />
+                  </p:NodeReference>
+                  <Pin Id="Gg9p6RtcysEMjBS588IA4G" Name="Input" Kind="InputPin" />
+                  <Pin Id="Uhr5vNqdWXLNdn3mBMYCIb" Name="Sampler" Kind="InputPin" IsHidden="true" />
+                  <Pin Id="IUBAMEtHEhcOkkJ2Se8zET" Name="Input 2" Kind="InputPin" />
+                  <Pin Id="Ep86jmbmmApP86v9JsgTby" Name="Point Sampler" Kind="InputPin" IsHidden="true" />
+                  <Pin Id="VXWXsvyXOtjNqimNJ1PCHz" Name="Tile Sampler" Kind="InputPin" />
+                  <Pin Id="MUTe2jid8thLRxnz0VKIlB" Name="Tile Offset" Kind="InputPin" />
+                  <Pin Id="DhuxBgNkM0SQFC95YKQnUO" Name="Tile Size" Kind="InputPin" />
+                  <Pin Id="Tj9KXr0gyDhNLmzhsq3E4g" Name="Composition Resolution" Kind="InputPin" />
+                  <Pin Id="DKHcGepsQEYMx2TiNp3CtR" Name="Transform" Kind="InputPin" />
+                  <Pin Id="I91femhOFeNMGP507RiWYf" Name="Sample Mode" Kind="InputPin" />
+                  <Pin Id="GNNGUSJ9CLyOYH7vcjPiA1" Name="Blend Mode" Kind="InputPin" />
+                  <Pin Id="AHPZfdV2rigPgN3UMSER0k" Name="Compute Alpha" Kind="InputPin" />
+                  <Pin Id="R9G5prIj4nqPUDUJiNyiPr" Name="Brightness" Kind="InputPin" />
+                  <Pin Id="ONvsFlj2RgjN5MOF7WfkO3" Name="Size" Kind="InputPin" />
+                  <Pin Id="Tx32YQSbPDOLZwpTEdDQ5V" Name="Amount" Kind="InputPin" />
+                  <Pin Id="BrYX7iRf8qTLlHIfGVO2B6" Name="Color" Kind="InputPin" />
+                  <Pin Id="Azzs31gYG05N7EV2OpDdDV" Name="Mix" Kind="InputPin" />
+                  <Pin Id="MB3mOoauMKCNNjNQiYgUIA" Name="Output Texture" Kind="InputPin" IsHidden="true" />
+                  <Pin Id="N5WxQDdukRfMuEsuSXwCPA" Name="Output Size" Kind="InputPin" IsHidden="true" />
+                  <Pin Id="NDeQYUUOGs7MmlWKKnwy8m" Name="Output Format" Kind="InputPin" IsHidden="true" />
+                  <Pin Id="NvQ7rA1raO9PyUZYwQ7q34" Name="Render Format" Kind="InputPin" IsHidden="true" />
+                  <Pin Id="G55chReAaHtLGYRLGrsNnn" Name="Apply" Kind="InputPin" />
+                  <Pin Id="HbE8DNt71JwLei43BekaZb" Name="Output" Kind="OutputPin" />
+                </Node>
+                <Node Bounds="276,301,165,26" Id="H24p6sPBWSzPC9iksDSMoP">
+                  <p:NodeReference LastCategoryFullName="CMiX.Engine.Texturing.Filters.FilterCommon" LastDependency="CMiX_ENGINE.Definitions.vl">
+                    <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
+                    <CategoryReference Kind="ClassType" Name="TextureFilterInputs" />
+                    <Choice Kind="OperationCallFlag" Name="Common" />
+                  </p:NodeReference>
+                  <Pin Id="AoDbYQK81h1L7z9MiYlnsZ" Name="Input" Kind="StateInputPin" />
+                  <Pin Id="DYMdWkYaVTwMKVTs7sAQRi" Name="Output" Kind="StateOutputPin" />
+                  <Pin Id="H5eG5Jo1UEGMuivMlU5srk" Name="SamplerState" Kind="OutputPin" />
+                  <Pin Id="I8H84DsukTpN7bhABAAfT1" Name="UV Tile Offset" Kind="OutputPin" />
+                  <Pin Id="JvKYsHVLgsKO1GqqYvs9Az" Name="UV Tile Size" Kind="OutputPin" />
+                  <Pin Id="QsPt7fmvkrEO6Dk2rAMCQg" Name="Composition Resolution" Kind="OutputPin" />
+                  <Pin Id="OUb2LtWR8ioPhcjVdLPFtv" Name="Transform" Kind="OutputPin" />
+                  <Pin Id="A9nfmQBdOUWPMMM4Tu2nRW" Name="SamplerMode" Kind="OutputPin" />
+                  <Pin Id="Kz4EwIvK1T1NdtM1UW1ZlL" Name="BlendMode" Kind="OutputPin" />
+                  <Pin Id="BYNaiLuXUXcQG4lTqplRCu" Name="Mix" Kind="OutputPin" />
+                </Node>
+                <ControlPoint Id="M8fZ7TudE3OPIuP0nU0HfB" Bounds="278,230" />
+                <Node Bounds="456,301,50,19" Id="GDcwJw7K203MmLcT8EuG52">
+                  <p:NodeReference LastCategoryFullName="Collections.Spread" LastDependency="VL.CoreLib.vl">
+                    <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
+                    <CategoryReference Kind="RecordType" Name="Spread" NeedsToBeDirectParent="true">
+                      <p:OuterCategoryReference Kind="Category" Name="Collections" NeedsToBeDirectParent="true" />
+                    </CategoryReference>
+                    <Choice Kind="OperationCallFlag" Name="Decons" />
+                  </p:NodeReference>
+                  <Pin Id="CwsQbEpcYMSOWA2B1chVZB" Name="Input" Kind="StateInputPin" />
+                  <Pin Id="LUoPlXJ448zOm8zhT9SyLE" Name="Result" Kind="OutputPin" />
+                  <Pin Id="HMgTci3tnJuNoW3tlFMRaU" Name="Result 2" Kind="OutputPin" />
+                  <Pin Id="BY2xDZQprkHLtcbveGRQ8E" Name="Result 3" Kind="OutputPin" />
+                </Node>
+                <Node Bounds="409,261,99,26" Id="UFMU2u5btMzMDcDaztf6fW">
+                  <p:NodeReference LastCategoryFullName="CMiX.Engine.Texturing.Filters.FilterCommon" LastDependency="CMiX_ENGINE.Definitions.vl">
+                    <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
+                    <CategoryReference Kind="ClassType" Name="TextureFilterInputs" />
+                    <Choice Kind="OperationCallFlag" Name="ModulatableFloats" />
+                  </p:NodeReference>
+                  <Pin Id="SMFldxEAOAqOzsXXIkoips" Name="Input" Kind="StateInputPin" />
+                  <Pin Id="RMUiZkZXzDsMZfoxAc910o" Name="State Output" Kind="OutputPin" />
+                  <Pin Id="OeCpeFEUsfXQQwfKXMCERL" Name="Output" Kind="StateOutputPin" />
+                  <Pin Id="SJqE62T0GgjODoHkYWe3H4" Name="Labels" Kind="OutputPin" />
+                </Node>
+                <ControlPoint Id="JlvBVkdcBEVLvSGEPsNqNd" Bounds="411,230" />
+                <Node Bounds="543,261,84,26" Id="Mh6SXi1asCiOQstpEqncvn">
+                  <p:NodeReference LastCategoryFullName="CMiX.Engine.Texturing.Filters.TextureFilterInputs" LastDependency="CMiX_ENGINE.Definitions.vl">
+                    <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
+                    <CategoryReference Kind="ClassType" Name="TextureFilterInputs" />
+                    <Choice Kind="OperationCallFlag" Name="Colors" />
+                  </p:NodeReference>
+                  <Pin Id="JXDiD6qZ6tiMZp1HxrpG0e" Name="Input" Kind="StateInputPin" />
+                  <Pin Id="H16sPLMlU5zOSYm9jMvU2f" Name="State Output" Kind="StateOutputPin" />
+                  <Pin Id="JxpWPEOYWzvMU85Pi4Qiwc" Name="Output" Kind="OutputPin" />
+                  <Pin Id="A8J1NarQ5oFN12isf03AVY" Name="Label" Kind="OutputPin" />
+                </Node>
+                <ControlPoint Id="En2URJaT7AuMqiwLH6IOuR" Bounds="545,230" />
+                <Node Bounds="583,301,50,19" Id="BzRoPFUc4YdPP472tbbdCE">
+                  <p:NodeReference LastCategoryFullName="Collections.Spread" LastDependency="VL.CoreLib.vl">
+                    <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
+                    <CategoryReference Kind="RecordType" Name="Spread" NeedsToBeDirectParent="true">
+                      <p:OuterCategoryReference Kind="Category" Name="Collections" NeedsToBeDirectParent="true" />
+                    </CategoryReference>
+                    <Choice Kind="OperationCallFlag" Name="Decons" />
+                  </p:NodeReference>
+                  <Pin Id="UFfZgS6vOG4LuPRP1oub2X" Name="Input" Kind="StateInputPin" />
+                  <Pin Id="K4ZGqHRGaeaN0IDobN1HEy" Name="Result" Kind="OutputPin" />
+                </Node>
+                <Node Bounds="157,221,83,26" Id="UnjzkSj3p1OLZ9h4sTXSSX">
+                  <p:NodeReference LastCategoryFullName="CMiX.Core.Texturing.Filters.HatchFromTexture" LastDependency="CMiX.Core.csproj">
+                    <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
+                    <CategoryReference Kind="AssemblyCategory" Name="HatchFromTexture" />
+                    <Choice Kind="OperationCallFlag" Name="HatchSelector" />
+                  </p:NodeReference>
+                  <Pin Id="FgAlCV5X7NEPSZOrvDmVUZ" Name="Input" Kind="StateInputPin" />
+                  <Pin Id="VUj7Kh3jjOaPMpefZPGANf" Name="Output" Kind="StateOutputPin" />
+                  <Pin Id="IxAuCjGBy52Mb4xQGwwA7a" Name="Hatch Selector" Kind="OutputPin" />
+                </Node>
+                <Pad Id="HQuAoHIWFuaQRhsbdwDcZ7" SlotId="TyUrmEEIDwYQJITf7VswzC" Bounds="159,192" />
+                <Node Bounds="156,301,84,26" Id="EbXJu6U64l8MVABzT0vG2G">
+                  <p:NodeReference LastCategoryFullName="CMiX.Engine.Texturing.Filters.TextureFilterInputs" LastDependency="CMiX_ENGINE.Definitions.vl">
+                    <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
+                    <CategoryReference Kind="ClassType" Name="TextureFilterInputs" NeedsToBeDirectParent="true" />
+                    <Choice Kind="OperationCallFlag" Name="TextureSource" />
+                  </p:NodeReference>
+                  <Pin Id="OBOLBTInaVfMDh1sE0uohX" Name="Input" Kind="StateInputPin" />
+                  <Pin Id="B6zeMjipQCUNUR86wGy5UY" Name="Manager" Kind="InputPin" />
+                  <Pin Id="FrZqLm1nRxPOBE5ZzVBgxr" Name="State Output" Kind="StateOutputPin" />
+                  <Pin Id="Vh6EDv65SNiQGeXzwjSIgX" Name="Output" Kind="OutputPin" />
+                  <Pin Id="NSfB26AFFjlPwEMOlVEofG" Name="Texture Space" Kind="OutputPin" />
+                </Node>
+                <ControlPoint Id="Me1RGBDpJmvK9fxhkERXId" Bounds="158,270" />
+              </Canvas>
+              <ProcessDefinition Id="UrMiSHlxE5FOcRB1Su9efk" IsHidden="true">
+                <Fragment Id="B2cT3xh8tysN0jc2GdHJa6" Patch="QStX69SBPCYNEGnm9xZc9a" Enabled="true" />
+                <Fragment Id="HsPanqb8DQMNGzzgf4Nfmg" Patch="V6NdDxselkHOfUVibD89He" />
+                <Fragment Id="QnmEhrleQsaP2j6xnDu0yp" Patch="OjaizHtqObtNnqJt2pJgta" />
+              </ProcessDefinition>
+              <Link Id="TAhD59A4FLqPjiPI0NVgtM" Ids="RSMhR7bOaJTLPc0HWDZ4yz,VMaG6gRtD6JPJD0iN85dsR" IsHidden="true" />
+              <Link Id="UZ7ZUfMyQVbOBwYKRyBZCI" Ids="PMB1dWDVNz4PTplxIXH8An,EZW1ptc0MLoQLQstRgi3If" IsHidden="true" />
+              <Patch Id="QStX69SBPCYNEGnm9xZc9a" Name="Create">
+                <Pin Id="IlvbrWD1VUNP74PIJMbvGV" Name="ViewModel" Kind="InputPin" />
+              </Patch>
+              <Patch Id="V6NdDxselkHOfUVibD89He" Name="Filter">
+                <Pin Id="RSMhR7bOaJTLPc0HWDZ4yz" MergeId="408209" Name="Texture" Kind="InputPin" />
+                <Pin Id="EZW1ptc0MLoQLQstRgi3If" MergeId="408210" Name="Output" Kind="OutputPin" />
+                <Pin Id="PBFJjrlyHvsMr4FHiR9ETo" Name="RenderContext" Kind="InputPin" />
+                <Pin Id="CDch2tEoriGQIGljAbDMe5" Name="FilterInputs" Kind="InputPin" />
+              </Patch>
+              <Patch Id="Bz7TG48AR2oMtYStm8EuYX" Name="Dispose" />
+              <Patch Id="OjaizHtqObtNnqJt2pJgta" Name="ViewModel">
+                <Pin Id="PhZ8M7ArQHQNvrzwJjCLvG" MergeId="254359" Name="ViewModel" Kind="OutputPin" />
+              </Patch>
+              <Link Id="Pqz3YDlYReNPiboDbbkeGD" Ids="IlvbrWD1VUNP74PIJMbvGV,A5fkH2M9x8jNdzPqU3oQEt" IsHidden="true" />
+              <Link Id="FH1ndLrB9RvMy1VirzqSPe" Ids="A5fkH2M9x8jNdzPqU3oQEt,Tis5fFrWWBMLpKdPATmIS8" />
+              <Link Id="TLVd3BI55raNI9gkcHOVa2" Ids="Bf0iFmqBBhqNj7Ua8sOUFD,PhZ8M7ArQHQNvrzwJjCLvG" IsHidden="true" />
+              <Link Id="Uq0pWZze17MOTec7zvgrYJ" Ids="Tis5fFrWWBMLpKdPATmIS8,Bf0iFmqBBhqNj7Ua8sOUFD" />
+              <Slot Id="TyUrmEEIDwYQJITf7VswzC" Name="ViewModel" />
+              <Link Id="G6QqfdzLBJkOCdWFc3dpdL" Ids="VMaG6gRtD6JPJD0iN85dsR,Gg9p6RtcysEMjBS588IA4G" />
+              <Link Id="VPYbyV0PBlsLWrPXVvdFig" Ids="HbE8DNt71JwLei43BekaZb,PMB1dWDVNz4PTplxIXH8An" />
+              <Link Id="DdJAEKxXVUAO1SifMHORzK" Ids="M8fZ7TudE3OPIuP0nU0HfB,AoDbYQK81h1L7z9MiYlnsZ" />
+              <Link Id="VRx5ruWFGKJMy8e9jOVvv9" Ids="CDch2tEoriGQIGljAbDMe5,M8fZ7TudE3OPIuP0nU0HfB" IsHidden="true" />
+              <Link Id="VikwuHz6IuDQHgVJJJZuKb" Ids="H5eG5Jo1UEGMuivMlU5srk,VXWXsvyXOtjNqimNJ1PCHz" />
+              <Link Id="Ey8gkw2KTQMLx3tSNXLPJ9" Ids="I8H84DsukTpN7bhABAAfT1,MUTe2jid8thLRxnz0VKIlB" />
+              <Link Id="OJM2gzVwJHDMT3eWhhTS7d" Ids="JvKYsHVLgsKO1GqqYvs9Az,DhuxBgNkM0SQFC95YKQnUO" />
+              <Link Id="U2SRd6YJk1rPnJn3vqtuVo" Ids="QsPt7fmvkrEO6Dk2rAMCQg,Tj9KXr0gyDhNLmzhsq3E4g" />
+              <Link Id="I3Pq2HamJx0P0fXiwcf9z5" Ids="OUb2LtWR8ioPhcjVdLPFtv,DKHcGepsQEYMx2TiNp3CtR" />
+              <Link Id="AC44anq7vp0OnHjH1tLal2" Ids="A9nfmQBdOUWPMMM4Tu2nRW,I91femhOFeNMGP507RiWYf" />
+              <Link Id="QjDXULqSLURPuMo6r408Ov" Ids="Kz4EwIvK1T1NdtM1UW1ZlL,GNNGUSJ9CLyOYH7vcjPiA1" />
+              <Link Id="EXDNM10cxiBPPGm7EOweFA" Ids="BYNaiLuXUXcQG4lTqplRCu,Azzs31gYG05N7EV2OpDdDV" />
+              <Link Id="U6O3rux9pIPOgfgCeePe5l" Ids="JlvBVkdcBEVLvSGEPsNqNd,SMFldxEAOAqOzsXXIkoips" />
+              <Link Id="T8F7YJWjTy2LP39AB2DAWF" Ids="CDch2tEoriGQIGljAbDMe5,JlvBVkdcBEVLvSGEPsNqNd" IsHidden="true" />
+              <Link Id="N5oYl7A8UICPg6wehQFAGV" Ids="OeCpeFEUsfXQQwfKXMCERL,CwsQbEpcYMSOWA2B1chVZB" />
+              <Link Id="KxgZYpidHSxN5r25LYNHCj" Ids="HMgTci3tnJuNoW3tlFMRaU,ONvsFlj2RgjN5MOF7WfkO3" />
+              <Link Id="KRU3WoSbB1tPQRjawVXNRZ" Ids="LUoPlXJ448zOm8zhT9SyLE,R9G5prIj4nqPUDUJiNyiPr" />
+              <Link Id="VMVXyTSsJPmN3pLBQ4dXkO" Ids="BY2xDZQprkHLtcbveGRQ8E,Tx32YQSbPDOLZwpTEdDQ5V" />
+              <Link Id="S09zKHizfuDMi0frJLSKHJ" Ids="CDch2tEoriGQIGljAbDMe5,En2URJaT7AuMqiwLH6IOuR" IsHidden="true" />
+              <Link Id="NCd1u33gIS8LZ32qAMCx43" Ids="En2URJaT7AuMqiwLH6IOuR,JXDiD6qZ6tiMZp1HxrpG0e" />
+              <Link Id="BHlgcsJ6qN2LfB09wfhPNI" Ids="JxpWPEOYWzvMU85Pi4Qiwc,UFfZgS6vOG4LuPRP1oub2X" />
+              <Link Id="NmyxRfWcoZzLr8xrCVnUAz" Ids="K4ZGqHRGaeaN0IDobN1HEy,BrYX7iRf8qTLlHIfGVO2B6" />
+              <Link Id="ApR3SnfEnbyLuBnoNrbQfs" Ids="HQuAoHIWFuaQRhsbdwDcZ7,FgAlCV5X7NEPSZOrvDmVUZ" />
+              <Link Id="L9wLvp8rAb9P8Czg7tFwwU" Ids="CDch2tEoriGQIGljAbDMe5,Me1RGBDpJmvK9fxhkERXId" IsHidden="true" />
+              <Link Id="MyHcD0mvHtaNYG72UmbtnA" Ids="Me1RGBDpJmvK9fxhkERXId,OBOLBTInaVfMDh1sE0uohX" />
+              <Link Id="DLv1ciC008tLmx6IhjUzdB" Ids="IxAuCjGBy52Mb4xQGwwA7a,B6zeMjipQCUNUR86wGy5UY" />
+              <Link Id="CgXyToxyhzlPmyA5fGzpu2" Ids="Vh6EDv65SNiQGeXzwjSIgX,IUBAMEtHEhcOkkJ2Se8zET" />
             </Patch>
           </Node>
         </Canvas>
@@ -32874,7 +33060,7 @@
                   <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
                   <Choice Kind="ProcessAppFlag" Name="SceneWindow" />
                 </p:NodeReference>
-                <Pin Id="VdssZB8hNmIPMuXTUVrEHy" Name="Bounds" Kind="InputPin" DefaultValue="-2159.4285, 617.1429, 777.7143, 519.4286" />
+                <Pin Id="VdssZB8hNmIPMuXTUVrEHy" Name="Bounds" Kind="InputPin" DefaultValue="-2158.8572, 617.1429, 777.7143, 519.4286" />
                 <Pin Id="IGcGpovbvqBNOhfB7FdZHK" Name="Bound to Document" Kind="InputPin" />
                 <Pin Id="Ib4bVXz9lfJPo34i1DilME" Name="Dialog If Document Changed" Kind="InputPin" />
                 <Pin Id="UWqEukYrClgNej6cmehjN9" Name="Save Bounds" Kind="InputPin" />
