@@ -61,6 +61,56 @@ public class SectionEntityTextureTests : IDisposable
         });
     }
 
+    private static CMiX.Core.Entities.FullscreenQuad CreateQuad() =>
+        (CMiX.Core.Entities.FullscreenQuad)TestServiceProviderFactory.Create().GetRequiredService<ControlFactory>()
+            .Create(typeof(CMiX.Core.Entities.FullscreenQuad));
+
+    private List<ExpanderIndented> ShowExpandersOf(CMiX.Core.Entities.FullscreenQuad quad) =>
+        TopExpandersOf(SectionOf(new CMiX.Studio.Avalonia.Views.FullscreenQuad { DataContext = quad }));
+
+    [AvaloniaFact]
+    public void IsExpanded_CloseAndOpenTheTextureSection_WritesTheStateToTheTexture()
+    {
+        var quad = CreateQuad();
+        var section = ShowExpandersOf(quad)[0];
+
+        section.IsExpanded = false;
+        Assert.False(quad.Texture.IsExpanded);
+        Assert.True(quad.Texture.TransformIsExpanded);
+
+        section.IsExpanded = true;
+        Assert.True(quad.Texture.IsExpanded);
+    }
+
+    [AvaloniaFact]
+    public void IsExpanded_CloseAndOpenTheTransformSection_WritesTheStateToTheTexture()
+    {
+        var quad = CreateQuad();
+        var section = ShowExpandersOf(quad)[1];
+
+        section.IsExpanded = false;
+        Assert.False(quad.Texture.TransformIsExpanded);
+        Assert.True(quad.Texture.IsExpanded);
+
+        section.IsExpanded = true;
+        Assert.True(quad.Texture.TransformIsExpanded);
+    }
+
+    [AvaloniaFact]
+    public void Show_TheTextureHoldsClosedSections_ShowsBothClosedUntilTheTextureOpensThem()
+    {
+        var quad = CreateQuad();
+        quad.Texture.IsExpanded = false;
+        quad.Texture.TransformIsExpanded = false;
+
+        var sections = ShowExpandersOf(quad);
+        Assert.All(sections, section => Assert.False(section.IsExpanded));
+
+        quad.Texture.IsExpanded = true;
+        quad.Texture.TransformIsExpanded = true;
+        Assert.All(sections, section => Assert.True(section.IsExpanded));
+    }
+
     private (ExpanderIndented Texture, ExpanderIndented Mask) ShowTextureAndMask()
     {
         var factory = TestServiceProviderFactory.Create().GetRequiredService<ControlFactory>();

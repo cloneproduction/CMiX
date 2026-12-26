@@ -16,7 +16,7 @@
                         Header="Texture"
                         ViewsBadges:SectionBadges.Items="{Binding Texture.DiffuseTexture.TextureManager.ManagerData.Items}"
                         ViewsBadges:SectionBadges.Category="Texture"
-                        IsExpanded="{Binding TextureIsExpanded}">
+                        IsExpanded="{Binding Texture.IsExpanded}">
 
                       <ui:ExpanderIndented.Toggles>
                         <ViewsPrefabs:ToggleButtonListHide Manager="{Binding Texture.DiffuseTexture.TextureManager}" />
@@ -52,7 +52,7 @@
 
                     <ui:ExpanderIndented
                       Header="Transform Texture"
-                      IsExpanded="{Binding TransformTextureIsExpanded}">
+                      IsExpanded="{Binding Texture.TransformIsExpanded}">
 
                       <ui:StackPanelSections>
 
