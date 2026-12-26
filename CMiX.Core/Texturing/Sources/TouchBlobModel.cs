@@ -9,6 +9,6 @@ public record TouchBlobModel : TextureSourceModel
 {
     public TextureResolutionModel TextureResolution { get; set; } = new() { Resolution = new(1024, 1024) };
     public GenericValueModel<float> Size { get; set; } = new(0.2f);
-    public GenericValueModel<string> Color { get; set; } = new("#FFFFFF");
-    public GenericValueModel<string> Background { get; set; } = new("#000000");
+    public GenericValueModel<string> Color { get; set; } = new("#FFFFFFFF");
+    public GenericValueModel<string> Background { get; set; } = new("#FF000000");
 }

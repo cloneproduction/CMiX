@@ -11,9 +11,9 @@ public class TouchBlob : TextureSourceBase
     public TouchBlob(PartFactory parts) : base(parts)
     {
         TextureResolution = parts.Make<TextureResolution>();
-        Size = parts.Value<float>();
-        Color = parts.Value<string>();
-        Background = parts.Value<string>();
+        Size = parts.Value<float>().Labeled(nameof(Size));
+        Color = parts.Value<string>().Labeled(nameof(Color));
+        Background = parts.Value<string>().Labeled(nameof(Background));
     }
 
     public TextureResolution TextureResolution { get; }

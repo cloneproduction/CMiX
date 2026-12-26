@@ -11,12 +11,12 @@ public class TypeWriter : TextureSourceBase
 {
     public TypeWriter(PartFactory parts) : base(parts)
     {
-        StringControl = parts.Value<string>();
-        FontFamily = parts.Value<string>();
-        FontSize = parts.Value<float>();
-        Style = parts.Value<TextStyle>();
-        FontColor = parts.Value<string>();
-        BackgroundColor = parts.Value<string>();
+        StringControl = parts.Value<string>().Labeled(nameof(StringControl));
+        FontFamily = parts.Value<string>().Labeled(nameof(FontFamily));
+        FontSize = parts.Value<float>().Labeled(nameof(FontSize));
+        Style = parts.Value<TextStyle>().Labeled(nameof(Style));
+        FontColor = parts.Value<string>().Labeled(nameof(FontColor));
+        BackgroundColor = parts.Value<string>().Labeled(nameof(BackgroundColor));
         TextureResolution = parts.Make<TextureResolution>();
         Position = parts.Make<Vector2>();
     }

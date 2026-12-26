@@ -9,7 +9,7 @@ namespace CMiX.Core.Texturing.Sources;
 public record TypeWriterModel : TextureSourceModel
 {
     public GenericValueModel<string> StringControl { get; set; } = new("CMiX");
-    public GenericValueModel<string> FontColor { get; set; } = new("#ff000000");
+    public GenericValueModel<string> FontColor { get; set; } = new("#FF000000");
     public GenericValueModel<string> BackgroundColor { get; set; } = new("#00000000");
     public TextureResolutionModel TextureResolution { get; set; } = new() { Resolution = new(1024, 1024) };
     public Vector2Model Position { get; set; } = new();
