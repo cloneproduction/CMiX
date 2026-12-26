@@ -11,7 +11,7 @@
         <!-- Avalonia updates the Text binding on every keystroke, so UpdateSourceTrigger is not needed. -->
         <TextBox
             Height="{DynamicResource TextAreaHeight2}"
-            Text="{Binding StringControl.Value}"
+            Text="{Binding Text.Value}"
             Theme="{StaticResource TextBoxTypeWriter}" />
 
         <ui:ComboBoxCaptioned

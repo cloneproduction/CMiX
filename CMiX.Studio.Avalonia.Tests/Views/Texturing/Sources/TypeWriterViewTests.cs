@@ -45,6 +45,23 @@ public class TypeWriterViewTests : IDisposable
     }
 
     [AvaloniaFact]
+    public void Show_TheTextField_EditsTheText()
+    {
+        StudioIcons.Register();
+        var provider = TestServiceProviderFactory.Create();
+        var source = (TypeWriter)provider.GetRequiredService<ControlFactory>().Create(typeof(TypeWriter));
+        var view = new CMiX.Studio.Avalonia.Views.TypeWriter { DataContext = source };
+        windows.Add(new Window { Content = view, Width = 500, Height = 900 }).Show();
+        Dispatcher.UIThread.RunJobs();
+        var field = view.GetVisualDescendants().OfType<TextBox>().First();
+        Assert.Equal("CMiX", field.Text);
+
+        field.Text = "Hello";
+
+        Assert.Equal("Hello", source.Text.Value);
+    }
+
+    [AvaloniaFact]
     public void Show_TheTextField_HasTheInputOutline()
     {
         StudioIcons.Register();

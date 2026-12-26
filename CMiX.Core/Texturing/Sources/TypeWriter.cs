@@ -11,7 +11,7 @@ public class TypeWriter : TextureSourceBase
 {
     public TypeWriter(PartFactory parts) : base(parts)
     {
-        StringControl = parts.Value<string>().Labeled(nameof(StringControl));
+        Text = parts.Value<string>().Labeled(nameof(Text));
         FontFamily = parts.Value<string>().Labeled(nameof(FontFamily));
         FontSize = parts.Value<float>().Labeled(nameof(FontSize));
         Style = parts.Value<TextStyle>().Labeled(nameof(Style));
@@ -21,7 +21,7 @@ public class TypeWriter : TextureSourceBase
         Position = parts.Make<Vector2>();
     }
 
-    public GenericValue<string> StringControl { get; }
+    public GenericValue<string> Text { get; }
     public GenericValue<TextStyle> Style { get; }
     public GenericValue<string> FontFamily { get; }
     public GenericValue<float> FontSize { get; }
