@@ -29,6 +29,13 @@ public class PanelSourceTests : IDisposable
 
     public void Dispose() => windows.Dispose();
 
+    // Every concrete class on the shader base, so a new source cannot skip the tests.
+    // TexCoord is not here: it has no pin, and it has its own test.
+    public static IEnumerable<object[]> ShaderSourceTypes =>
+        typeof(TextureSourceShaderBase).Assembly.GetTypes()
+            .Where(type => !type.IsAbstract && type.IsSubclassOf(typeof(TextureSourceShaderBase)) && type != typeof(TexCoord))
+            .Select(type => new object[] { type });
+
     // The selected source of a diffuse texture, shown in a window with the context of the Studio.
     private PanelSource Show(Type sourceType)
     {
@@ -54,24 +61,7 @@ public class PanelSourceTests : IDisposable
         panel.GetVisualDescendants().OfType<ExpanderIndented>().Single(expander => Equals(expander.Header, "Resolution"));
 
     [AvaloniaTheory]
-    [InlineData(typeof(BubbleNoise))]
-    [InlineData(typeof(CheckerBoard))]
-    [InlineData(typeof(Gradient))]
-    [InlineData(typeof(GradientMesh))]
-    [InlineData(typeof(Liquish))]
-    [InlineData(typeof(Noise))]
-    [InlineData(typeof(Fbm))]
-    [InlineData(typeof(Lava))]
-    [InlineData(typeof(Voronoi))]
-    [InlineData(typeof(Voronoise))]
-    [InlineData(typeof(WhiteNoise))]
-    [InlineData(typeof(Plasma))]
-    [InlineData(typeof(QuasiCrystal))]
-    [InlineData(typeof(Electricity))]
-    [InlineData(typeof(Pillow))]
-    [InlineData(typeof(SolidColor))]
-    [InlineData(typeof(Rectangle))]
-    [InlineData(typeof(GridPattern))]
+    [MemberData(nameof(ShaderSourceTypes))]
     public void Show_AShaderSource_ShowsThePresetThePinsTheTransformTheResolutionAndTheModulatorsInThatOrder(Type sourceType)
     {
         var panel = Show(sourceType);
@@ -112,26 +102,9 @@ public class PanelSourceTests : IDisposable
         return definition == typeof(ModulatableValue<>) || definition == typeof(GenericValue<>);
     }
 
-    // The source types that are on their uber shader: they declare their pins in the order of the shader.
+    // A shader source declares its pins in the order of the shader.
     [AvaloniaTheory]
-    [InlineData(typeof(BubbleNoise))]
-    [InlineData(typeof(CheckerBoard))]
-    [InlineData(typeof(Gradient))]
-    [InlineData(typeof(GradientMesh))]
-    [InlineData(typeof(Liquish))]
-    [InlineData(typeof(Noise))]
-    [InlineData(typeof(Fbm))]
-    [InlineData(typeof(Lava))]
-    [InlineData(typeof(Voronoi))]
-    [InlineData(typeof(Voronoise))]
-    [InlineData(typeof(WhiteNoise))]
-    [InlineData(typeof(Plasma))]
-    [InlineData(typeof(QuasiCrystal))]
-    [InlineData(typeof(Electricity))]
-    [InlineData(typeof(Pillow))]
-    [InlineData(typeof(SolidColor))]
-    [InlineData(typeof(Rectangle))]
-    [InlineData(typeof(GridPattern))]
+    [MemberData(nameof(ShaderSourceTypes))]
     public void Show_AShaderSource_ShowsEveryPinInTheOrderOfTheShader(Type sourceType)
     {
         var panel = Show(sourceType);
