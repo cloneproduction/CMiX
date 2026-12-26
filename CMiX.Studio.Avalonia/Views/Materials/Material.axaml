@@ -40,17 +40,21 @@
         <ui:StackPanelPositioned
             IsVisible="{Binding Pipeline.Value, Converter={x:Static ui:EnumMatchConverter.Instance}, ConverterParameter={x:Static Materials:PipelineType.Metallic}}">
 
-                <ui:DragValue
-                    Caption="Metalness"
-                    DataContext="{Binding Metalness}"
-                    Value="{Binding Value}"
-                    ResetCommand="{Binding ResetCommand}" />
+            <ui:SliderCMiX
+                Caption="Metalness"
+                Maximum="1"
+                Minimum="0"
+                DataContext="{Binding Metalness}"
+                Value="{Binding Value}"
+                ResetCommand="{Binding ResetCommand}" />
 
-                <ui:DragValue
-                    Caption="Roughness"
-                    DataContext="{Binding Roughness}"
-                    Value="{Binding Value}"
-                    ResetCommand="{Binding ResetCommand}" />
+            <ui:SliderCMiX
+                Caption="Roughness"
+                Maximum="1"
+                Minimum="0"
+                DataContext="{Binding Roughness}"
+                Value="{Binding Value}"
+                ResetCommand="{Binding ResetCommand}" />
 
         </ui:StackPanelPositioned>
 

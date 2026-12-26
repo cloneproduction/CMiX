@@ -8,6 +8,7 @@ using Avalonia.VisualTree;
 using CMiX.Core.Factories;
 using CMiX.Core.Materials;
 using CMiX.Studio.Avalonia.Tests.Support;
+using CMiX.UI.Controls.Number;
 using CMiX.UI.Controls.Parts;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
@@ -40,5 +41,25 @@ public class MaterialViewTests : IDisposable
             .Select(control => control.Caption);
 
         Assert.Equal(["Cull Mode", "Transparency", "Is Shadow Caster", "Pipeline", first, second], captions);
+    }
+
+    [AvaloniaTheory]
+    [InlineData("Metalness")]
+    [InlineData("Roughness")]
+    [InlineData("Glossiness")]
+    [InlineData("Specularity")]
+    public void Show_AValueFromZeroToOne_ShowsASlider(string caption)
+    {
+        var material = (CMiX.Core.Materials.Material)TestServiceProviderFactory.Create()
+            .GetRequiredService<ControlFactory>().Create(typeof(CMiX.Core.Materials.Material));
+        var view = new CMiX.Studio.Avalonia.Views.Material { DataContext = material };
+        var window = windows.Add(new Window { Content = view, Width = 500, Height = 900 });
+        window.Show();
+        Dispatcher.UIThread.RunJobs();
+
+        var slider = Assert.Single(view.GetVisualDescendants().OfType<SliderCMiX>(), row => row.Caption == caption);
+
+        Assert.Equal(0, slider.Minimum);
+        Assert.Equal(1, slider.Maximum);
     }
 }
