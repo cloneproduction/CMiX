@@ -137,7 +137,7 @@ internal sealed class TreeEntryControls
         var shownTop = TreeEntrySlide.ShownTopOf(control);
         var moves = PanelTreeEntries.GetTop(control) != place.Y;
 
-        control.DataContext = entry.Node;
+        control.DataContext = (object?)entry.Node ?? dragLook?.NewSceneOf(entry.Key);
         control.IconKey = TreeEntryIcons.KeyOf(entry);
         control.ItemCount = entry.Node?.Children.Count ?? 0;
         control.Place = place;

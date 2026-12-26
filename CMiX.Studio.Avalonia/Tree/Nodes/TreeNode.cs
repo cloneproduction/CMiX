@@ -65,8 +65,8 @@ public sealed partial class TreeNode : ObservableObject, IDisposable
         hiddenSource = (item as IPrefab)?.Hidden ?? ListToHide?.Hidden;
         if (hiddenSource is not null)
             hiddenSource.PropertyChanged += OnHiddenChanged;
-        ComposableDepth = parent is null ? 0 : parent.ComposableDepth + (OpensComposableLevel(parent, sourceOf) ? 1 : 0);
-        KindDepth = parent is null ? 0 : parent.KindDepth + (parent.Category is not null && Category is not null && parent.Category != Category ? 1 : 0);
+        ComposableDepth = ComposableDepthUnder(parent, sourceOf);
+        KindDepth = KindDepthUnder(parent, Category);
 
         var groups = ShowsSourceRow(item) ? shownGroups.Where(group => !IsShownBySourceRow(group)).ToArray() : shownGroups;
         lists = groups.Select(shown => new TreeList(this, shown)).ToArray();
@@ -110,6 +110,13 @@ public sealed partial class TreeNode : ObservableObject, IDisposable
 
     // An entry is one step darker for each change of kind above it.
     public int KindDepth { get; }
+
+    // The depths of an item under the parent. The new scene of a drop uses them before its node exists.
+    public static int ComposableDepthUnder(TreeNode? parent, IControl? sourceOf) =>
+        parent is null ? 0 : parent.ComposableDepth + (OpensComposableLevel(parent, sourceOf) ? 1 : 0);
+
+    public static int KindDepthUnder(TreeNode? parent, TreeCategory? category) =>
+        parent is null ? 0 : parent.KindDepth + (parent.Category is not null && category is not null && parent.Category != category ? 1 : 0);
 
     public object? InspectorContent => Item ?? SourceOf;
     // The list that holds the item of the entry. Null for the root and for a source row.

@@ -10,12 +10,13 @@ using Avalonia.Media.Immutable;
 using CMiX.Foundation;
 using CMiX.Studio.Avalonia.Shell.Themes;
 using CMiX.Studio.Avalonia.Tree.Badges;
+using CMiX.Studio.Avalonia.Tree.Drag;
 using CMiX.Studio.Avalonia.Tree.Nodes;
 
 namespace CMiX.Studio.Avalonia.Tree.Kinds;
 
 // The brush of an entry of the tree for a role (a ToneRole name as the parameter): the fill behind an entry, or the color of a count
-// square, for the state of the entry. The value is a tree node, a count of a kind, an item of a list or a tree category. An entry of an unknown kind
+// square, for the state of the entry. The value is a tree node, the new scene of a drop, a count of a kind, an item of a list or a tree category. An entry of an unknown kind
 // gets a clear brush, so the entry still takes the pointer.
 public sealed class CategoryToneConverter : IValueConverter
 {
@@ -32,6 +33,7 @@ public sealed class CategoryToneConverter : IValueConverter
         var (category, composableDepth, kindDepth) = value switch
         {
             TreeNode node => (node.Category, node.ComposableDepth, node.KindDepth),
+            TreeNewScene scene => (TreeCategory.Composable, scene.ComposableDepth, scene.KindDepth),
             KindCount count => (count.Category, 0, 0),
             IControl item => (TreeCategories.Of(item), 0, 0),
             TreeCategory kind => (kind, 0, 0),

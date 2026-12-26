@@ -4,6 +4,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using CMiX.Core.Compositing;
 using CMiX.Core.Prefabs.Managers;
 using CMiX.Studio.Avalonia.Tree.Nodes;
 
@@ -21,6 +22,9 @@ public sealed record TreeEntry(TreeEntryKey Key, TreeNode? Node, int Depth, bool
     // The type of the item that the drop makes for this entry: a new scene or a copy. The entry is a marker, and its model is the dragged item.
     // Null for an entry of an item that exists.
     public Type? NewItemType { get; init; }
+
+    // The marker of the scene that a drop makes. Its model is the first member, so it is not a scene.
+    public bool IsNewScene => NewItemType == typeof(Layer) && Key.Model is not Layer;
 
     // The root entry of a snapshot: its children are the top entries, and their keys have no parent.
     public bool IsRoot => Depth < 0;
