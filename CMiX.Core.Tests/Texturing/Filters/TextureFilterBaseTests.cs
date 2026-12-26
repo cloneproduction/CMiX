@@ -74,6 +74,13 @@ public class TextureFilterBaseTests
     }
 
     [Theory]
+    [MemberData(nameof(FilterTypes))]
+    public void Create_EveryFilter_LabelsSampleMode(Type type)
+    {
+        Assert.Equal("Sample Mode", Create(type).SampleMode.Label);
+    }
+
+    [Theory]
     [MemberData(nameof(FilterTypesWithSelectors))]
     public void AddExistingItem_TheOwnTextureOfEveryFilterWithASelector_IsRefused(Type type)
     {

@@ -19,19 +19,13 @@ public class EnumRowRuleTests
     private static readonly Regex Row = new(@"<(?:[\w.]+:)?(?:ListBoxCaptioned|ComboBoxCaptioned)((?:\s+[\w:.]+\s*=\s*""[^""]*"")*)\s*/?>", RegexOptions.Compiled);
     private static readonly Regex Selection = new(@"\s(?:SelectedItem|SelectedValue)\s*=\s*""\{Binding\s+(?:Path=)?([\w.]+)\.Value\s*[,}]", RegexOptions.Compiled);
 
-    private const string NoLabelYet = "The value has no label yet: a ComboBoxEnumValue shows an empty caption.";
     private const string HasGroups = "The list shows the blend modes in groups. A ComboBoxEnumValue has no groups.";
 
     // A file under Views/Texturing, the value of the row, and why the row stays written by hand.
     private static readonly (string File, string Value, string Reason)[] Allowed =
     [
         ("Filters/Spreading.axaml", "TapBlend", HasGroups),
-        ("Filters/TransformTexture.axaml", "SampleMode", NoLabelYet),
-        ("MaskTexture.axaml", "MaskChannel", NoLabelYet),
         ("PanelFilter.axaml", "Blend.BlendMode", HasGroups),
-        ("PanelFilter.axaml", "SampleMode", NoLabelYet),
-        ("SamplerState.axaml", "AddressU", NoLabelYet),
-        ("SamplerState.axaml", "AddressV", NoLabelYet),
         ("Sources/TypeWriter.axaml", "FontFamily", "The value is the name of a font, not an enum."),
     ];
 

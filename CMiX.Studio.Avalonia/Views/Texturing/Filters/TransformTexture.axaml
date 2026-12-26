@@ -6,7 +6,6 @@
     xmlns:ui="https://github.com/cloneproduction/CMiX.UI"
     xmlns:ViewsTexturing="clr-namespace:CMiX.Studio.Avalonia.Views.Texturing"
     xmlns:Views="clr-namespace:CMiX.Studio.Avalonia.Views"
-    xmlns:Shaders="clr-namespace:CMiX.Shaders;assembly=CMiX.Core"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     d:DesignWidth="400">
 
@@ -14,11 +13,7 @@
 
         <ViewsTexturing:UVTransform />
 
-        <ui:ComboBoxCaptioned
-            Caption="Sample Mode"
-            ItemsSource="{Views:EnumValues {x:Type Shaders:SampleMode}}"
-            ResetCommand="{Binding SampleMode.ResetCommand}"
-            SelectedItem="{Binding SampleMode.Value}" />
+        <Views:ComboBoxEnumValue Value="{Binding SampleMode}" />
 
         <Views:SamplerState DataContext="{Binding SamplerState}" />
 

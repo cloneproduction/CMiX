@@ -40,11 +40,7 @@
 
         <ui:StackPanelSections>
 
-            <ui:ComboBoxCaptioned
-                Caption="Sample Mode"
-                ItemsSource="{Views:EnumValues {x:Type Shaders:SampleMode}}"
-                ResetCommand="{Binding SampleMode.ResetCommand}"
-                SelectedItem="{Binding SampleMode.Value}" />
+            <Views:ComboBoxEnumValue Value="{Binding SampleMode}" />
 
             <Views:SamplerState DataContext="{Binding SamplerState}" />
 

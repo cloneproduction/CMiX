@@ -11,8 +11,8 @@ public class SamplerState : ControlBase
     public SamplerState(PartFactory parts)
     {
         BorderColor = parts.Value<string>();
-        AddressU = parts.Value<TextureAddressMode>();
-        AddressV = parts.Value<TextureAddressMode>();
+        AddressU = parts.Value<TextureAddressMode>().Labeled(nameof(AddressU));
+        AddressV = parts.Value<TextureAddressMode>().Labeled(nameof(AddressV));
     }
 
     public GenericValue<string> BorderColor { get; set; }

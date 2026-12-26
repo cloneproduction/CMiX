@@ -20,7 +20,7 @@ public abstract partial class TextureFilterBase : TextureShaderBase, ITextureFil
     protected TextureFilterBase(PartFactory parts) : base(parts)
     {
         Blend = parts.Make<Blend>();
-        SampleMode = parts.Value<SampleMode>();
+        SampleMode = parts.Value<SampleMode>().Labeled(nameof(SampleMode));
         SamplerState = parts.Make<SamplerState>();
     }
 

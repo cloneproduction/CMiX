@@ -17,7 +17,7 @@ public partial class MaskTexture : ControlBase, ITexture
         Transform2D = parts.Make<Transform2D>();
         SamplerState = parts.Make<SamplerState>();
         Invert = parts.Value<bool>();
-        MaskChannel = parts.Value<MaskChannel>();
+        MaskChannel = parts.Value<MaskChannel>().Labeled(nameof(MaskChannel));
         IsEnabled = parts.Value<bool>();
     }
 
