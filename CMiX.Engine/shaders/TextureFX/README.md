@@ -949,7 +949,7 @@ Size is square. A row names only the pins that it sets. The other pins keep thei
 
 | Preset | Pins | What differs |
 |---|---|---|
-| Rectangle_Glow | Size (0.5, 0.5), a square of half the composition height. Roundness `2 * Round / min(Size.x, Size.y)`. Softness `EdgeWidth / 8`. Falloff `2 ^ Gamma`. ColorA BackgroundColor, ColorB RectangleColor | The shape and the glow are in composition heights in place of the UV of the texture, so the glow has the same width on every side on any composition. The coverage stays in 0 to 1: the old values outside it extrapolated the colors when ClipColor was off. No `fwidth`, so the tiles need no 2^L alignment. GradientType Spectral has no pin |
+| Rectangle | Size (0.5, 0.5), a square of half the composition height. Roundness `2 * Round / min(Size.x, Size.y)`. Softness `EdgeWidth / 8`. Falloff `2 ^ Gamma`. ColorA BackgroundColor, ColorB RectangleColor | The shape and the glow are in composition heights in place of the UV of the texture, so the glow has the same width on every side on any composition. The coverage stays in 0 to 1: the old values outside it extrapolated the colors when ClipColor was off. No `fwidth`, so the tiles need no 2^L alignment. GradientType Spectral has no pin |
 
 ### Blend
 
@@ -1055,7 +1055,7 @@ old node.
 
 | Preset | Pins | What differs |
 |---|---|---|
-| MyNoise | Time `Z * 2 ^ (5 * MB)` (32 Z at the old default). Contrast `2 ^ (3 * FB)` (1 at the old default). Seed: RandomSeed of the old node | The value goes from 0 to 1 between ColorA and ColorB: the old value went from -1 to 1 in every channel and in the alpha, so half the pixels were black and transparent. The integer hash of the composition texel replaces a sine hash of the position, so the grain is the same on every machine and on every tile. The contrast stays the same through the fade: the old lerp of two values lost contrast in the middle. The Amplitude pin of the old node did nothing and is gone |
+| WhiteNoise | Time `Z * 2 ^ (5 * MB)` (32 Z at the old default). Contrast `2 ^ (3 * FB)` (1 at the old default). Seed: RandomSeed of the old node | The value goes from 0 to 1 between ColorA and ColorB: the old value went from -1 to 1 in every channel and in the alpha, so half the pixels were black and transparent. The integer hash of the composition texel replaces a sine hash of the position, so the grain is the same on every machine and on every tile. The contrast stays the same through the fade: the old lerp of two values lost contrast in the middle. The Amplitude pin of the old node did nothing and is gone |
 
 ### PhotoFilm
 
@@ -1593,7 +1593,7 @@ only the pins that it sets. The other pins keep their defaults.
 
 | Preset | Pins | What the preset corrects |
 |---|---|---|
-| AddonElectricity | Scale 128, the size of the noise volume of the old wrapper. Time, Height, VertexNoise, GlowStrength, GlowFalloff (GlowFallOff), AmbientGlow and AmbientGlowHeightScale of the old node. ColorA BackgroundColor, ColorB ElectricityColor | The value noise of `CMiXNoiseHash` replaces the noise volume, so no texture is loaded and Seed gives another flash. The light above 1 adds ColorB to the full ColorB: the old lerp extrapolated, so a background that is not black went negative around the flash. The glow is clamped to 0 and above: far from the flash the old glow went below 0, and its square came back as a faint light |
+| Electricity | Scale 128, the size of the noise volume of the old wrapper. Time, Height, VertexNoise, GlowStrength, GlowFalloff (GlowFallOff), AmbientGlow and AmbientGlowHeightScale of the old node. ColorA BackgroundColor, ColorB ElectricityColor | The value noise of `CMiXNoiseHash` replaces the noise volume, so no texture is loaded and Seed gives another flash. The light above 1 adds ColorB to the full ColorB: the old lerp extrapolated, so a background that is not black went negative around the flash. The glow is clamped to 0 and above: far from the flash the old glow went below 0, and its square came back as a faint light |
 
 ### Grain
 
@@ -1614,7 +1614,7 @@ SolidColor gives every pixel of the composition the linear value of Color, its a
 
 | Preset | Pins | What the preset corrects |
 |---|---|---|
-| Addon | Color of the old node | Nothing: the old node was already correct. The file is on the base, so it renders any tile of the composition |
+| SolidColor | Color of the old node | Nothing: the old node was already correct. The file is on the base, so it renders any tile of the composition |
 
 ### TexCoord
 

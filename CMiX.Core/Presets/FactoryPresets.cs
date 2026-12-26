@@ -44,10 +44,6 @@ public class FactoryPresets
         [typeof(NoiseModel)] = NoisePresets.All,
         [typeof(FbmModel)] = FbmPresets.All,
         [typeof(VoronoiModel)] = VoronoiPresets.All,
-        [typeof(WhiteNoiseModel)] = WhiteNoisePresets.All,
-        [typeof(ElectricityModel)] = ElectricityPresets.All,
-        [typeof(SolidColorModel)] = SolidColorPresets.All,
-        [typeof(RectangleModel)] = RectanglePresets.All,
         [typeof(GradientModel)] = GradientPresets.All,
         [typeof(GridPatternModel)] = GridPatternPresets.All,
     };

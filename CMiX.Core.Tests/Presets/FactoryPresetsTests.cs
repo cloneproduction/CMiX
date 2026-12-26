@@ -142,10 +142,10 @@ public class FactoryPresetsTests
     [InlineData(typeof(NoiseModel), "Default")]
     [InlineData(typeof(FbmModel), "Default")]
     [InlineData(typeof(VoronoiModel), "Border")]
-    [InlineData(typeof(WhiteNoiseModel), "My Noise")]
-    [InlineData(typeof(ElectricityModel), "Addon")]
-    [InlineData(typeof(SolidColorModel), "Addon")]
-    [InlineData(typeof(RectangleModel), "Glow")]
+    [InlineData(typeof(WhiteNoiseModel), "Default")]
+    [InlineData(typeof(ElectricityModel), "Default")]
+    [InlineData(typeof(SolidColorModel), "Default")]
+    [InlineData(typeof(RectangleModel), "Default")]
     [InlineData(typeof(GradientModel), "Default")]
     [InlineData(typeof(GridPatternModel), "Square")]
     [InlineData(typeof(ColorCurvesModel), "Default")]
@@ -1386,12 +1386,12 @@ public class FactoryPresetsTests
     }
 
     [Fact]
-    public void For_WhiteNoiseModel_GivesOnePresetNamedMyNoise()
+    public void For_WhiteNoiseModel_GivesOnePresetNamedDefault()
     {
         var presets = TestServiceProviderFactory.Create().GetRequiredService<FactoryPresets>().For(typeof(WhiteNoiseModel));
 
         var preset = Assert.Single(presets);
-        Assert.Equal("My Noise", preset.Name);
+        Assert.Equal("Default", preset.Name);
         var model = Assert.IsType<WhiteNoiseModel>(preset.Model);
         Assert.Equal(1f, model.Size.Value.Value);
         Assert.Equal(1f, model.Morph.Value.Value);
@@ -1426,12 +1426,12 @@ public class FactoryPresetsTests
     }
 
     [Fact]
-    public void For_ElectricityModel_GivesOnePresetNamedAddon()
+    public void For_ElectricityModel_GivesOnePresetNamedDefault()
     {
         var presets = TestServiceProviderFactory.Create().GetRequiredService<FactoryPresets>().For(typeof(ElectricityModel));
 
         var preset = Assert.Single(presets);
-        Assert.Equal("Addon", preset.Name);
+        Assert.Equal("Default", preset.Name);
         var model = Assert.IsType<ElectricityModel>(preset.Model);
         Assert.Equal(128f, model.Scale.Value.Value);
         Assert.Equal(0.25f, model.Height.Value.Value);
@@ -1454,12 +1454,12 @@ public class FactoryPresetsTests
     }
 
     [Fact]
-    public void For_SolidColorModel_GivesOnePresetNamedAddon()
+    public void For_SolidColorModel_GivesOnePresetNamedDefault()
     {
         var presets = TestServiceProviderFactory.Create().GetRequiredService<FactoryPresets>().For(typeof(SolidColorModel));
 
         var preset = Assert.Single(presets);
-        Assert.Equal("Addon", preset.Name);
+        Assert.Equal("Default", preset.Name);
         var model = Assert.IsType<SolidColorModel>(preset.Model);
         Assert.Equal("#FFFFFFFF", model.Color.Value);
     }
@@ -1475,12 +1475,12 @@ public class FactoryPresetsTests
     }
 
     [Fact]
-    public void For_RectangleModel_GivesOnePresetWithTheValuesOfTheOldNodeAndASquareSize()
+    public void For_RectangleModel_GivesOneDefaultPresetWithTheValuesOfTheOldNodeAndASquareSize()
     {
         var presets = TestServiceProviderFactory.Create().GetRequiredService<FactoryPresets>().For(typeof(RectangleModel));
 
         var preset = Assert.Single(presets);
-        Assert.Equal("Glow", preset.Name);
+        Assert.Equal("Default", preset.Name);
         var model = Assert.IsType<RectangleModel>(preset.Model);
         Assert.Equal(0.5f, model.Size.X.Value.Value);
         Assert.Equal(0.5f, model.Size.Y.Value.Value);
