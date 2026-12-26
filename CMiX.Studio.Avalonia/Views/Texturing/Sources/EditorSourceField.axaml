@@ -3,16 +3,17 @@
     xmlns="https://github.com/avaloniaui"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:ui="https://github.com/cloneproduction/CMiX.UI"
-    xmlns:Modulation="clr-namespace:CMiX.Studio.Avalonia.Views.Modulation"
-    xmlns:ViewsTexturingSources="clr-namespace:CMiX.Studio.Avalonia.Views.Texturing.Sources">
+    xmlns:Modulation="clr-namespace:CMiX.Studio.Avalonia.Views.Modulation">
 
     <ui:StackPanelPositioned>
 
         <Modulation:DragValueModulatable
             DataContext="{Binding Time}" />
 
-        <ViewsTexturingSources:DragValueSeed
-            DataContext="{Binding Seed}" />
+        <Modulation:DragValueModulatable
+            DataContext="{Binding Seed}"
+            Maximum="65535"
+            Minimum="0" />
 
     </ui:StackPanelPositioned>
 

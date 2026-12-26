@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 using System.Reflection;
+using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Presenters;
 using Avalonia.Headless.XUnit;
@@ -16,7 +17,9 @@ using CMiX.Studio.Avalonia.Tests.Support;
 using CMiX.Studio.Avalonia.Views.Modulation;
 using CMiX.Studio.Avalonia.Views.Presets;
 using CMiX.Studio.Avalonia.Views.Texturing;
+using CMiX.UI.Controls.Number;
 using CMiX.UI.Panels;
+using CMiX.UI.Positioning;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 
@@ -146,6 +149,40 @@ public class PanelSourceTests : IDisposable
 
         Assert.Equal(Enum.GetValues<CMiX.Shaders.VoronoiMetric>(), metric.ItemsSource!.Cast<CMiX.Shaders.VoronoiMetric>());
         Assert.Equal(Enum.GetValues<CMiX.Shaders.VoronoiOutput>(), kind.ItemsSource!.Cast<CMiX.Shaders.VoronoiOutput>());
+    }
+
+    private static DragValueIntegerModulatable OctavesOf(PanelSource panel) =>
+        panel.GetVisualDescendants().OfType<DragValueIntegerModulatable>().Single(row => row.Caption == "Octaves");
+
+    private static DragValue Inner(Control editor) => editor.GetVisualDescendants().OfType<DragValue>().Single();
+
+    [AvaloniaTheory]
+    [InlineData(typeof(BubbleNoise))]
+    [InlineData(typeof(Fbm))]
+    [InlineData(typeof(Lava))]
+    public void Show_ASourceWithOctaves_LimitsTheOctavesFromOneToEight(Type sourceType)
+    {
+        var octaves = Inner(OctavesOf(Show(sourceType)));
+
+        Assert.Equal("Octaves", octaves.Caption);
+        Assert.Equal(1, octaves.Minimum);
+        Assert.Equal(8, octaves.Maximum);
+    }
+
+    [AvaloniaFact]
+    public void Show_TheOctavesOfALava_AreTheTopOfTheStitchedGroupWithPhi()
+    {
+        var octaves = OctavesOf(Show(typeof(Lava)));
+        var group = Assert.IsType<StackPanelPositioned>(octaves.GetVisualParent());
+        var phi = Assert.IsType<DragValueModulatable>(group.Children[1]);
+        var stitched = (double)Application.Current!.FindResource("SpacingStitched")!;
+
+        Assert.Equal(2, group.Children.Count);
+        Assert.Equal("Phi", phi.Caption);
+        Assert.Equal(ControlPosition.Top, PositionedControl.GetPosition(Inner(octaves)));
+        Assert.Equal(ControlPosition.Bottom, PositionedControl.GetPosition(Inner(phi)));
+        Assert.True(octaves.Bounds.Height > 0);
+        Assert.Equal(new Rect(0, octaves.Bounds.Bottom + stitched, octaves.Bounds.Width, octaves.Bounds.Height), phi.Bounds);
     }
 
     [AvaloniaFact]

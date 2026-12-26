@@ -358,8 +358,8 @@ Add the source by hand to these lists:
 The rules of the class and the view are the rules of a filter (see A new filter). A source adds these:
 
 - `Bindables`, `BindableIntegers` and `Colors` hold the parts in the order of the pins of the shader.
-- The rows Time and Seed are the part `EditorSourceField`. A Seed row alone is a `DragValueSeed`.
-- An Octaves row is a `DragValueOctaves`.
+- The rows Time and Seed are the part `EditorSourceField`.
+- A limit of a value is written on its row, for example `Maximum="8"` on an Octaves row. No control exists only to set limits.
 - A vector part has no label, so its row writes its caption. `CaptionBindingTests` holds each one as an exception.
 - A renamed property keeps its old JSON key with `[JsonPropertyName]`. `TypeWriterTests` shows the test.
 

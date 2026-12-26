@@ -48,8 +48,10 @@
                 DataContext="{Binding Dot}"
                 Minimum="0" />
 
-            <ViewsTexturingSources:DragValueSeed
-                DataContext="{Binding Seed}" />
+            <Modulation:DragValueModulatable
+                DataContext="{Binding Seed}"
+                Maximum="65535"
+                Minimum="0" />
 
         </ui:StackPanelPositioned>
 

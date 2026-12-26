@@ -16,8 +16,9 @@
 
         <ViewsTexturingSources:EditorSourceLevels />
 
-        <ViewsTexturingSources:DragValueOctaves
-            DataContext="{Binding Octaves}" />
+        <Modulation:DragValueIntegerModulatable
+            DataContext="{Binding Octaves}"
+            Maximum="8" />
 
         <ui:StackPanelPositioned>
 

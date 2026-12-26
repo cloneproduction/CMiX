@@ -28,8 +28,6 @@ public class CaptionBindingTests
         "SliderModulatable",
         "DragValueModulatable",
         "DragValueIntegerModulatable",
-        "DragValueSeed",
-        "DragValueOctaves",
         "ToggleButtonModulatable",
         "ButtonMomentaryModulatable",
         "VectorModulatable",

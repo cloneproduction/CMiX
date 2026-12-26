@@ -13,7 +13,9 @@ using CMiX.Foundation.Factories;
 using CMiX.Studio.Avalonia.Tests.Support;
 using CMiX.Studio.Avalonia.Views.Modulation;
 using CMiX.Studio.Avalonia.Views.Texturing.Sources;
+using CMiX.UI.Controls.Number;
 using CMiX.UI.Panels;
+using CMiX.UI.Positioning;
 using CommunityToolkit.Mvvm.ComponentModel;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
@@ -89,6 +91,31 @@ public class EditorSourceFieldTests : IDisposable
         window.Show();
         window.Settle();
         return view.GetVisualDescendants().OfType<EditorSourceField>().Single();
+    }
+
+    private static DragValue Inner(Control editor) => editor.GetVisualDescendants().OfType<DragValue>().Single();
+
+    [AvaloniaFact]
+    public void Show_TheSeedOfANoise_GivesTheDragValueItsLabelAndTheRangeOfTheHash()
+    {
+        var seed = Inner(ValuesOf(FieldOf<Noise>(new ViewNoise()))[1]);
+
+        Assert.Equal("Seed", seed.Caption);
+        Assert.Equal(0, seed.Minimum);
+        Assert.Equal(65535, seed.Maximum);
+    }
+
+    [AvaloniaFact]
+    public void Show_TheSeedUnderTheTime_IsTheBottomOfTheStitchedGroup()
+    {
+        var values = ValuesOf(FieldOf<Noise>(new ViewNoise()));
+        var (time, seed) = (values[0], values[1]);
+        var stitched = (double)Application.Current!.FindResource("SpacingStitched")!;
+
+        Assert.Equal(ControlPosition.Top, PositionedControl.GetPosition(Inner(time)));
+        Assert.Equal(ControlPosition.Bottom, PositionedControl.GetPosition(Inner(seed)));
+        Assert.True(time.Bounds.Height > 0);
+        Assert.Equal(new Rect(0, time.Bounds.Bottom + stitched, time.Bounds.Width, time.Bounds.Height), seed.Bounds);
     }
 
     // The box of each row, from the top left of the field.
