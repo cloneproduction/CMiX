@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2017-2026 CloneProduction Shanghai Company Limited and CMiX contributors
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
+using System.Diagnostics;
 using System.Runtime.CompilerServices;
 using Avalonia.Controls;
 using Avalonia.Headless.XUnit;
@@ -33,9 +34,39 @@ public class WindowLeakTests
         AssertCollected(window);
     }
 
+    // The full suite keeps the thread pool busy. The window must go when the pool is free again.
+    [AvaloniaFact]
+    public void Dispose_OfTheTestWindowsWhileTheThreadPoolIsBusy_LetsTheMainWindowGo()
+    {
+        var release = new ManualResetEventSlim();
+        ThreadPool.GetMinThreads(out var workers, out _);
+        for (var i = 0; i < workers * 2; i++)
+            ThreadPool.QueueUserWorkItem(_ => release.Wait());
+        var window = ShowAndClose(openMenu: false);
+        new Thread(() =>
+        {
+            Thread.Sleep(BusyTime);
+            release.Set();
+        }).Start();
+
+        AssertCollected(window);
+    }
+
+    private static readonly TimeSpan BusyTime = TimeSpan.FromMilliseconds(200);
+    private static readonly TimeSpan CollectTimeout = TimeSpan.FromSeconds(5);
+    private static readonly TimeSpan CollectPause = TimeSpan.FromMilliseconds(20);
+
+    // The service container compiles its services in jobs on the thread pool. A job that waits holds the container,
+    // and the container holds the main window. So the collector gets more tries, until the timeout.
     private static void AssertCollected(WeakReference window)
     {
+        var wait = Stopwatch.StartNew();
         GarbageCollection.Collect();
+        while (window.IsAlive && wait.Elapsed < CollectTimeout)
+        {
+            Thread.Sleep(CollectPause);
+            GarbageCollection.Collect();
+        }
 
         Assert.False(window.IsAlive, "The main window is still alive after its close.");
     }
