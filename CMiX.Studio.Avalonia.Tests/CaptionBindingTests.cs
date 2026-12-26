@@ -21,7 +21,11 @@ public class CaptionBindingTests
     private static readonly Regex Tag = new(@"<([\w:.]+)((?:\s+[\w:.]+\s*=\s*""[^""]*"")*)\s*/?>", RegexOptions.Compiled);
     private static readonly Regex Caption = new(@"(?<![\w:.])Caption\s*=\s*""([^""]*)""", RegexOptions.Compiled);
 
+    // The label of the data context, or the label of a value in it.
+    private static readonly Regex LabelBinding = new(@"^\{Binding ([\w.]+\.)?Label(, Mode=OneWay)?\}$", RegexOptions.Compiled);
+
     private const string ColorSelector = "SelectorColor";
+    private const string EnumComboBox = "ComboBoxEnumValue";
 
     private static readonly string[] ModulatableEditors =
     [
@@ -115,7 +119,7 @@ public class CaptionBindingTests
     private static bool TakesTheLabelByItself(string element)
     {
         var name = element.Split(':')[^1];
-        return name == ColorSelector || ModulatableEditors.Contains(name);
+        return name is ColorSelector or EnumComboBox || ModulatableEditors.Contains(name);
     }
 
     private static bool Covers((string Path, string? Caption, string Reason) skip, (string File, string Element, string Caption) written)
@@ -148,10 +152,10 @@ public class CaptionBindingTests
     }
 
     [Fact]
-    public void Scan_EveryModulatableEditorAndColorSelector_DoesNotWriteTheLabelOfItsValue()
+    public void Scan_EveryControlThatTakesTheLabelByItself_DoesNotWriteTheLabelOfItsValue()
     {
         var wrong = Captions()
-            .Where(c => TakesTheLabelByItself(c.Element) && c.Caption is ("{Binding Label}" or "{Binding Label, Mode=OneWay}"))
+            .Where(c => TakesTheLabelByItself(c.Element) && LabelBinding.IsMatch(c.Caption))
             .Select(c => $"{c.Element} in {c.File}")
             .ToList();
 
