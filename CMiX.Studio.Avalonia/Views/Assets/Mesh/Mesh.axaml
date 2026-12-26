@@ -95,7 +95,7 @@
                     Value="{Binding Value}"
                     ResetCommand="{Binding ResetCommand}" />
 
-                <ViewsTexturing:SelectorTexture Role="Explode" DataContext="{Binding ExplodeTriangleTextureManager}" />
+                <ViewsTexturing:SelectorTexture Role="Map" DataContext="{Binding ExplodeTriangleTextureManager}" />
 
                 <ViewsTexturing:SelectedTexture DataContext="{Binding ExplodeTriangleTextureManager}" />
             </StackPanel>
@@ -116,7 +116,7 @@
                   Value="{Binding Value}"
                   ResetCommand="{Binding ResetCommand}" />
 
-                <ViewsTexturing:SelectorTexture Role="Displacement" DataContext="{Binding DisplacementTextureManager}" />
+                <ViewsTexturing:SelectorTexture Role="Map" DataContext="{Binding DisplacementTextureManager}" />
 
                 <ViewsTexturing:SelectedTexture DataContext="{Binding DisplacementTextureManager}" />
             </StackPanel>

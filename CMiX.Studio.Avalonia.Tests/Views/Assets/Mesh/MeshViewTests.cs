@@ -12,8 +12,10 @@ using CMiX.Core.Texturing.Sources;
 using CMiX.Studio.Avalonia.Tests.Support;
 using CMiX.Studio.Avalonia.Shell.Themes;
 using CMiX.Studio.Avalonia.Views.Presets;
+using CMiX.Studio.Avalonia.Views.Texturing;
 using CMiX.UI.Controls.Choices;
 using CMiX.UI.Controls.Parts;
+using CMiX.UI.Controls.Toggles;
 using CMiX.UI.Panels;
 using CMiX.UI.Themes;
 using Microsoft.Extensions.DependencyInjection;
@@ -77,5 +79,25 @@ public class MeshViewTests : IDisposable
         Assert.Equal(2, selectors.Count);
         Assert.All(selectors, selector => Assert.True(selector.IsVisible));
         Assert.All(selectors, selector => Assert.NotNull(selector.ShaderPreset));
+    }
+
+    [AvaloniaFact]
+    public void Show_TheTwoTextureSelectors_TheirAddButtonsSayAddMap()
+    {
+        var provider = TestServiceProviderFactory.Create();
+        var source = (CMiX.Core.Mesh)provider.GetRequiredService<ControlFactory>().Create(typeof(CMiX.Core.Mesh));
+        var view = new CMiX.Studio.Avalonia.Views.Mesh { DataContext = source };
+        var window = windows.Add(new Window { Content = view, Width = 500, Height = 3000 });
+        window.Show();
+        Dispatcher.UIThread.RunJobs();
+        foreach (var expander in view.GetVisualDescendants().OfType<ExpanderIndented>().ToList())
+            expander.IsExpanded = true;
+        Dispatcher.UIThread.RunJobs();
+
+        var buttons = view.GetVisualDescendants().OfType<SelectorTexture>()
+            .Select(selector => selector.GetVisualDescendants().OfType<ToggleButtonPopup>().Single())
+            .ToList();
+
+        Assert.Equal(["Add Map", "Add Map"], buttons.Select(button => button.Content));
     }
 }
