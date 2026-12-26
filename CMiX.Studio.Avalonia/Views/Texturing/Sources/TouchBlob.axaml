@@ -8,20 +8,16 @@
     <ui:StackPanelSections>
 
         <ui:DragValue
-            Caption="Size"
+            Caption="{Binding Label}"
             DataContext="{Binding Size}"
             Value="{Binding Value}"
             ResetCommand="{Binding ResetCommand}" />
 
         <ui:StackPanelPositioned>
 
-            <ui:SelectorColor
-                Caption="Color"
-                DataContext="{Binding Color}" />
+            <ui:SelectorColor DataContext="{Binding Color}" />
 
-            <ui:SelectorColor
-                Caption="Background"
-                DataContext="{Binding Background}" />
+            <ui:SelectorColor DataContext="{Binding Background}" />
 
         </ui:StackPanelPositioned>
 

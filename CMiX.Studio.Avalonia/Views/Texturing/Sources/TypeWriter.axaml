@@ -15,31 +15,27 @@
             Theme="{StaticResource TextBoxTypeWriter}" />
 
         <ui:ComboBoxCaptioned
-            Caption="Font Family"
+            Caption="{Binding FontFamily.Label}"
             ItemsSource="{x:Static ViewsText:FontFamilies.SortedByName}"
             ResetCommand="{Binding FontFamily.ResetCommand}"
             SelectedItem="{Binding FontFamily.Value, Converter={StaticResource FontFamilyToString}}" />
 
         <ViewsText:TogglesTextStyle
-            Caption="Style"
+            Caption="{Binding Style.Label}"
             Value="{Binding Style.Value}"
             ResetCommand="{Binding Style.ResetCommand}" />
 
         <ui:DragValue
-            Caption="Size"
+            Caption="{Binding Label}"
             DataContext="{Binding FontSize}"
             Value="{Binding Value}"
             ResetCommand="{Binding ResetCommand}" />
 
         <ui:StackPanelPositioned>
 
-            <ui:SelectorColor
-                Caption="Font Color"
-                DataContext="{Binding FontColor}" />
+            <ui:SelectorColor DataContext="{Binding FontColor}" />
 
-            <ui:SelectorColor
-                Caption="Background Color"
-                DataContext="{Binding BackgroundColor}" />
+            <ui:SelectorColor DataContext="{Binding BackgroundColor}" />
 
         </ui:StackPanelPositioned>
 

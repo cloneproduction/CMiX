@@ -11,14 +11,18 @@ using CMiX.Core.Text;
 using CMiX.Core.Texturing.Sources;
 using CMiX.Studio.Avalonia.Tests.Support;
 using CMiX.Studio.Avalonia.Shell.Themes;
+using CMiX.UI.Controls.Choices;
+using CMiX.UI.Controls.ColorPicker;
+using CMiX.UI.Controls.Number;
 using CMiX.UI.Controls.Toggles;
+using CMiX.UI.Controls.Vectors;
 using CMiX.UI.Positioning;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 
 namespace CMiX.Studio.Avalonia.Tests.Views.Texturing.Sources;
 
-// TypeWriter view: the style is a pair of Bold and Italic toggles.
+// TypeWriter view: the text field, the Bold and Italic toggles and the captions.
 public class TypeWriterViewTests : IDisposable
 {
     private readonly TestWindows windows = new();
@@ -78,5 +82,23 @@ public class TypeWriterViewTests : IDisposable
         Assert.Equal(outline.Color, ((ISolidColorBrush)line.BorderBrush!).Color);
         Assert.Equal((double)global::Avalonia.Application.Current!.FindResource("TextAreaHeight2")!, field.Height);
         Assert.IsNotType<Border>(field.GetVisualParent());
+    }
+
+    [AvaloniaFact]
+    public void Show_TheValuesWithALabel_HaveTheCaptionsOfTheirLabels()
+    {
+        StudioIcons.Register();
+        var provider = TestServiceProviderFactory.Create();
+        var source = (TypeWriter)provider.GetRequiredService<ControlFactory>().Create(typeof(TypeWriter));
+        var view = new CMiX.Studio.Avalonia.Views.TypeWriter { DataContext = source };
+        windows.Add(new Window { Content = view, Width = 500, Height = 900 }).Show();
+        Dispatcher.UIThread.RunJobs();
+        var controls = view.GetVisualDescendants().ToList();
+
+        Assert.Equal("Font Family", controls.OfType<ComboBoxCaptioned>().Single().Caption);
+        Assert.Equal("Style", controls.OfType<CMiX.Studio.Avalonia.Views.Text.TogglesTextStyle>().Single().Caption);
+        Assert.Equal("Font Size", controls.OfType<DragValue>().Single(drag => drag.DataContext == source.FontSize).Caption);
+        Assert.Equal(["Font Color", "Background Color"], controls.OfType<SelectorColor>().Select(selector => selector.Caption));
+        Assert.Equal("Position", controls.OfType<EditorVector2>().Single().Caption);
     }
 }

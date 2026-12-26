@@ -8,7 +8,6 @@
     <ui:StackPanelSections>
 
         <ViewsAssets:ComboBoxAssetPath
-            VerticalAlignment="Top"
             DataContext="{Binding AssetSelector}"
             ItemsSource="{Binding AssetRepository.Images}"
             SelectedItem="{Binding Asset}" />

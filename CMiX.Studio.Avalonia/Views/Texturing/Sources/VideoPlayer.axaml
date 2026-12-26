@@ -19,9 +19,7 @@
             SelectedItem="{Binding Asset}"
             Accepts="FilesAndFolders" />
 
-        <Modulation:SliderModulatable
-            Caption="Seek Position"
-            DataContext="{Binding SeekTarget}" />
+        <Modulation:SliderModulatable DataContext="{Binding SeekTarget}" />
 
         <Views:ComboBoxEnumValue
             DisabledItems="{Binding PlayModesNotTaken}"

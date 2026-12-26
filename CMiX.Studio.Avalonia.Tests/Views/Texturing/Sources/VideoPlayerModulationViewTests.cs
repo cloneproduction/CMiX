@@ -118,11 +118,11 @@ public class VideoPlayerModulationViewTests : IDisposable
     }
 
     [AvaloniaFact]
-    public void Show_SeekPosition_IsAModulatableSliderFromZeroToOne()
+    public void Show_SeekTarget_IsAModulatableSliderFromZeroToOne()
     {
         var (player, view) = Show();
 
-        var seek = view.GetVisualDescendants().OfType<SliderCMiX>().Single(d => d.Caption == "Seek Position");
+        var seek = view.GetVisualDescendants().OfType<SliderCMiX>().Single(d => d.Caption == "Seek Target");
 
         Assert.Equal(0, seek.Minimum);
         Assert.Equal(1, seek.Maximum);
@@ -320,8 +320,8 @@ public class VideoPlayerModulationViewTests : IDisposable
         var path = view.GetVisualDescendants().OfType<CMiX.Studio.Avalonia.Views.Assets.ComboBoxAssetPath>().Single();
 
         Assert.True(DoSeekButton(view).TranslatePoint(new Point(0, 0), view)!.Value.Y < path.TranslatePoint(new Point(0, 0), view)!.Value.Y);
-        Assert.True(path.TranslatePoint(new Point(0, 0), view)!.Value.Y < Top("Seek Position"));
-        Assert.True(Top("Seek Position") < Top("Play Mode"));
+        Assert.True(path.TranslatePoint(new Point(0, 0), view)!.Value.Y < Top("Seek Target"));
+        Assert.True(Top("Seek Target") < Top("Play Mode"));
         Assert.True(Top("Play Mode") < Top("Speed"));
         Assert.True(Top("Speed") < Top("Volume"));
         Assert.True(Top("Volume") < Top("Direction"));

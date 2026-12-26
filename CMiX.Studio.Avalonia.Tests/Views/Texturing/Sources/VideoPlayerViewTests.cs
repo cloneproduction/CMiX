@@ -49,7 +49,7 @@ public class VideoPlayerViewTests : IDisposable
         windows.Add(new Window { Content = view, Width = 500, Height = 600 }).Show();
         Dispatcher.UIThread.RunJobs();
 
-        Assert.Equal(["Play", "Do Seek", "Seek Position", "Speed", "Volume"], ModulatableCaptions.Of(view));
+        Assert.Equal(["Play", "Do Seek", "Seek Target", "Speed", "Volume"], ModulatableCaptions.Of(view));
     }
 
     // The user picks a video in the file dialog. The video must appear in the list and be selected.

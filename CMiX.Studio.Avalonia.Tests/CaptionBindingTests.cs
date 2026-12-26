@@ -36,6 +36,7 @@ public class CaptionBindingTests
     ];
 
     private const string NoLabelYet = "The owner sets no label yet.";
+    private const string VectorPart = "A vector part has no label.";
     private const string NotACoreValue = "Not a Core value.";
     private const string TextDiffers = "The caption text differs from the label of the value.";
     private const string ShortCaption = "The card shows the short name under the full name, as Blender shows X, Y and Z under Location.";
@@ -53,11 +54,10 @@ public class CaptionBindingTests
         ("Rendering/", null, NoLabelYet),
         ("Texturing/MaskTexture.axaml", null, NoLabelYet),
         ("Texturing/SamplerState.axaml", null, NoLabelYet),
-        ("Texturing/Sources/TouchBlob.axaml", null, NoLabelYet),
-        ("Texturing/Sources/TypeWriter.axaml", null, NoLabelYet),
+        ("Texturing/Sources/TypeWriter.axaml", "Position", VectorPart),
         ("Texturing/Texture.axaml", null, NoLabelYet),
         ("Texturing/TextureResolution.axaml", null, NoLabelYet),
-        ("Texturing/Sources/VideoIn.axaml", null, NoLabelYet),
+        ("Texturing/Sources/VideoIn.axaml", "Resolution", VectorPart),
         ("Transformation/TransformSRT.axaml", null, NoLabelYet),
         ("Modulation/Modifiers/Color/ColorModifier.axaml", "Color Mode", NoLabelYet),
         ("Modulation/Modifiers/Layer/RenderRandomEntityModifier.axaml", "Entity Type", NoLabelYet),
@@ -86,7 +86,6 @@ public class CaptionBindingTests
         ("Texturing/Filters/Convolution.axaml", "Bottom", "The card names the place of the row Row2 in the kernel grid."),
         ("Texturing/PlayerTransport.axaml", "Play", TextDiffers),
         ("Modulation/Modifiers/Transform/TransformSRTModifier.axaml", "Uniform", ShortCaption),
-        ("Texturing/Sources/VideoPlayer.axaml", "Seek Position", TextDiffers),
         ("Curves/EditorCurveValue.axaml", "X", NotACoreValue),
         ("Curves/EditorCurveValue.axaml", "Y", NotACoreValue),
     ];
