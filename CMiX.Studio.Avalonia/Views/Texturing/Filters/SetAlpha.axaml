@@ -33,9 +33,7 @@
 
         <ui:StackPanelSections>
 
-          <ui:ContentCaptioned Caption="Texture">
-            <ViewsTexturing:SelectorTexture DataContext="{Binding AlphaSelector}" />
-          </ui:ContentCaptioned>
+          <ViewsTexturing:SelectorTexture Role="Alpha" DataContext="{Binding AlphaSelector}" />
 
         </ui:StackPanelSections>
 

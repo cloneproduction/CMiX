@@ -10,9 +10,7 @@
 
     <ui:StackPanelSections>
 
-        <ui:ContentCaptioned Caption="Background">
-            <ViewsTexturing:SelectorTexture DataContext="{Binding BackgroundSelector}" />
-        </ui:ContentCaptioned>
+        <ViewsTexturing:SelectorTexture Role="Background" DataContext="{Binding BackgroundSelector}" />
 
         <ui:StackPanelPositioned>
 

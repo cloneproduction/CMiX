@@ -32,9 +32,7 @@
 
             <ui:StackPanelSections>
 
-                <ui:ContentCaptioned Caption="Match Texture">
-                    <ViewsTexturing:SelectorTexture DataContext="{Binding MatchSelector}" />
-                </ui:ContentCaptioned>
+                <ViewsTexturing:SelectorTexture Role="Match" DataContext="{Binding MatchSelector}" />
 
                 <ui:SelectorColor
                     DataContext="{Binding MatchColor}" />
@@ -42,9 +40,7 @@
                 <Modulation:SliderModulatable
                     DataContext="{Binding MatchAmount}" />
 
-                <ui:ContentCaptioned Caption="Other Texture">
-                    <ViewsTexturing:SelectorTexture DataContext="{Binding OtherSelector}" />
-                </ui:ContentCaptioned>
+                <ViewsTexturing:SelectorTexture Role="Other" DataContext="{Binding OtherSelector}" />
 
                 <ui:SelectorColor
                     DataContext="{Binding OtherColor}" />

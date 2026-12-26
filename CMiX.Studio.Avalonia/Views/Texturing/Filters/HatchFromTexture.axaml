@@ -10,9 +10,7 @@
 
     <ui:StackPanelSections>
 
-        <ui:ContentCaptioned Caption="Hatch">
-            <ViewsTexturing:SelectorTexture DataContext="{Binding HatchSelector}" />
-        </ui:ContentCaptioned>
+        <ViewsTexturing:SelectorTexture Role="Hatch" DataContext="{Binding HatchSelector}" />
 
         <ui:SelectorColor
             DataContext="{Binding Color}" />

@@ -32,9 +32,7 @@
 
         <ui:StackPanelSections>
 
-          <ui:ContentCaptioned Caption="Texture">
-            <ViewsTexturing:SelectorTexture DataContext="{Binding MapSelector}" />
-          </ui:ContentCaptioned>
+          <ViewsTexturing:SelectorTexture Role="Map" DataContext="{Binding MapSelector}" />
 
           <Views:ComboBoxEnumValue IsSearchable="True" Value="{Binding MapRead}" />
 

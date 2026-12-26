@@ -36,9 +36,7 @@
 
         <ui:StackPanelSections>
 
-          <ui:ContentCaptioned Caption="Texture">
-            <ViewsTexturing:SelectorTexture DataContext="{Binding GlyphsSelector}" />
-          </ui:ContentCaptioned>
+          <ViewsTexturing:SelectorTexture Role="Glyphs" DataContext="{Binding GlyphsSelector}" />
 
           <Modulation:DragValueIntegerModulatable
             Maximum="256"

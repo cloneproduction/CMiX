@@ -46,9 +46,7 @@
 
             <ui:StackPanelSections>
 
-                <ui:ContentCaptioned Caption="Texture">
-                    <ViewsTexturing:SelectorTexture DataContext="{Binding FlowMapSelector}" />
-                </ui:ContentCaptioned>
+                <ViewsTexturing:SelectorTexture Role="Flow Map" DataContext="{Binding FlowMapSelector}" />
 
                 <Modulation:DragValueModulatable
                     DataContext="{Binding Flow}" />

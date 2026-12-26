@@ -325,7 +325,8 @@ The rules of the class and the view (see also Values, defaults and reset):
 
 - A part property is `{ get; }`. The constructor makes it with `parts...Labeled(nameof(X))`.
 - A texture selector has the name `<Role>Selector`, for example `MapSelector`. List it in `TextureSelectors`.
-  Put its row in a `ContentCaptioned` with a caption. Each selector refuses a texture loop.
+  Its row is a `SelectorTexture` with a `Role`, at full width, with no caption. The Add button shows the role, for example Add Map.
+  Each selector refuses a texture loop.
 - An enum value row is `<Views:ComboBoxEnumValue Value="{Binding X}" />`. The value gives the list, the caption and the reset.
 - A color row is a `ui:SelectorColor` with only a `DataContext`. The label gives the caption.
 - A float value from 0 to 1 is a `SliderModulatable` with no limits written. Another number is a drag value.

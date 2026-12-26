@@ -11,9 +11,7 @@
 
     <ui:StackPanelSections>
 
-        <ui:ContentCaptioned Caption="Height Map">
-            <ViewsTexturing:SelectorTexture DataContext="{Binding HeightMapSelector}" />
-        </ui:ContentCaptioned>
+        <ViewsTexturing:SelectorTexture Role="Height Map" DataContext="{Binding HeightMapSelector}" />
 
         <Modulation:DragValueModulatable
             DataContext="{Binding Amount}" />

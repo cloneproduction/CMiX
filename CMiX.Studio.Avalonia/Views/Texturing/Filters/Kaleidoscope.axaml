@@ -77,9 +77,7 @@
 
             <ui:StackPanelSections>
 
-                <ui:ContentCaptioned Caption="Texture">
-                    <ViewsTexturing:SelectorTexture DataContext="{Binding MapSelector}" />
-                </ui:ContentCaptioned>
+                <ViewsTexturing:SelectorTexture Role="Map" DataContext="{Binding MapSelector}" />
 
                 <Modulation:VectorModulatable
                     DataContext="{Binding MapFactors}" />

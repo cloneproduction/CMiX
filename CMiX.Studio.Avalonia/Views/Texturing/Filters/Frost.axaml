@@ -10,9 +10,7 @@
 
     <ui:StackPanelSections>
 
-        <ui:ContentCaptioned Caption="Noise Map">
-            <ViewsTexturing:SelectorTexture DataContext="{Binding NoiseMapSelector}" />
-        </ui:ContentCaptioned>
+        <ViewsTexturing:SelectorTexture Role="Noise Map" DataContext="{Binding NoiseMapSelector}" />
 
         <Modulation:VectorModulatable
             DataContext="{Binding Radius}" />
