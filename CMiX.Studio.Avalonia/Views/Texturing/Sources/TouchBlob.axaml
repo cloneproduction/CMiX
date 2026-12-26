@@ -10,6 +10,7 @@
         <ui:DragValue
             Caption="{Binding Label}"
             DataContext="{Binding Size}"
+            Minimum="0"
             Value="{Binding Value}"
             ResetCommand="{Binding ResetCommand}" />
 

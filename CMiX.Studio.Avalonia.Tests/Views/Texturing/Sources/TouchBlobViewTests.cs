@@ -34,4 +34,17 @@ public class TouchBlobViewTests : IDisposable
         Assert.Equal("Size", controls.OfType<DragValue>().Single(drag => drag.DataContext == source.Size).Caption);
         Assert.Equal(["Color", "Background"], controls.OfType<SelectorColor>().Select(selector => selector.Caption));
     }
+
+    [AvaloniaFact]
+    public void Show_TheSizeRow_HasTheMinimumZero()
+    {
+        var source = (TouchBlob)TestServiceProviderFactory.Create().GetRequiredService<ControlFactory>().Create(typeof(TouchBlob));
+        var view = new CMiX.Studio.Avalonia.Views.TouchBlob { DataContext = source };
+        windows.Add(new Window { Content = view, Width = 500, Height = 600 }).Show();
+        Dispatcher.UIThread.RunJobs();
+
+        var row = view.GetVisualDescendants().OfType<DragValue>().Single(drag => drag.DataContext == source.Size);
+
+        Assert.Equal(0, row.Minimum);
+    }
 }

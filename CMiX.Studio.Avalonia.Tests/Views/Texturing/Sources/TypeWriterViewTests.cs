@@ -101,4 +101,19 @@ public class TypeWriterViewTests : IDisposable
         Assert.Equal(["Font Color", "Background Color"], controls.OfType<SelectorColor>().Select(selector => selector.Caption));
         Assert.Equal("Position", controls.OfType<EditorVector2>().Single().Caption);
     }
+
+    [AvaloniaFact]
+    public void Show_TheFontSizeRow_HasTheMinimumZero()
+    {
+        StudioIcons.Register();
+        var provider = TestServiceProviderFactory.Create();
+        var source = (TypeWriter)provider.GetRequiredService<ControlFactory>().Create(typeof(TypeWriter));
+        var view = new CMiX.Studio.Avalonia.Views.TypeWriter { DataContext = source };
+        windows.Add(new Window { Content = view, Width = 500, Height = 900 }).Show();
+        Dispatcher.UIThread.RunJobs();
+
+        var row = view.GetVisualDescendants().OfType<DragValue>().Single(drag => drag.DataContext == source.FontSize);
+
+        Assert.Equal(0, row.Minimum);
+    }
 }
