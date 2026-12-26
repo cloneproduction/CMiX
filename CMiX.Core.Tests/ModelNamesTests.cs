@@ -14,7 +14,6 @@ public class ModelNamesTests
     private static readonly HashSet<string> SavedByTheirClass = new(StringComparer.Ordinal)
     {
         "AssetManagerModel.AssetPaths",
-        "DiffuseTextureModel.TextureFilterManager",
     };
 
     private static IEnumerable<(Type Control, Type Model)> Pairs() =>
