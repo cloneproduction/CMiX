@@ -224,7 +224,7 @@ if (kind != Kind)
   |---|---|---|---|---|
   | Transport (Play, Do Seek) | yes | yes | yes | 3 |
   | Path | yes | yes | yes | 3 |
-  | Seek Position | yes | yes | yes | 3 |
+  | Seek Target | yes | yes | yes | 3 |
   | Play Mode | all modes | some modes | some modes | 3 |
   | Speed | yes | yes | no | 2 |
   | Volume | yes | yes | no | 2 |
@@ -282,7 +282,7 @@ The engine `SequencePlayer` stays until step 4.3: until step 4.1, a dropped fold
 
 Checks in vvvv after phase 3 (owner):
 1. A folder of images plays, at the FPS of the Studio, with the Play toggle and Do Seek.
-2. Seek Position 0, 0.5 and 1 shows the first, the middle and the last image.
+2. Seek Target 0, 0.5 and 1 shows the first, the middle and the last image.
 3. Play Mode Loop loops; PlayOnceAndHold stops on the last image.
 4. Switch from a folder to an mp4 to a HAP clip and back: each plays, the mp4 sound stops at the switch.
 5. Two peers: the sequence stays in step, as before (the primary writes the Playhead).
