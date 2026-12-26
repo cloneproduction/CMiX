@@ -40,6 +40,8 @@ internal sealed class TreeEntryReveal : TreeBehavior
         if (entries.EntryOf(node) is not { } entry)
             return null;
 
+        // The entry takes its place after a change of the tree first, so the scroll goes to its new place.
+        entries.UpdateLayout();
         entry.BringIntoView();
         entries.UpdateLayout();
         return entry;
