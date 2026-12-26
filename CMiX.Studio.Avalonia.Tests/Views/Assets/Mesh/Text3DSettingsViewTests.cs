@@ -10,13 +10,14 @@ using CMiX.Core.Factories;
 using CMiX.Studio.Avalonia.Tests.Support;
 using CMiX.Studio.Avalonia.Shell.Themes;
 using CMiX.UI.Controls.Choices;
+using CMiX.UI.Controls.Number;
 using CMiX.UI.Controls.Parts;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 
 namespace CMiX.Studio.Avalonia.Tests.Views.Assets.Mesh;
 
-// Text3DSettings view: the text alignment and the paragraph alignment are rows of icon buttons.
+// Text3DSettings view: the text alignment and the paragraph alignment are rows of icon buttons. The size takes decimals.
 public class Text3DSettingsViewTests : IDisposable
 {
     private readonly TestWindows windows = new();
@@ -47,5 +48,20 @@ public class Text3DSettingsViewTests : IDisposable
         var icons = row.GetVisualDescendants().OfType<AppIcon>().ToArray();
         Assert.Equal(["AlignLeft", "AlignCenter", "AlignRight", "AlignJustify"], icons.Select(icon => icon.IconKey));
         Assert.Equal(["Leading", "Center", "Trailing", "Justified"], icons.Select(ToolTip.GetTip));
+    }
+
+    [AvaloniaFact]
+    public void Edit_TheSizeRow_TakesDecimals()
+    {
+        var view = Show();
+        var settings = (Text3DSettings)view.DataContext!;
+        var row = view.GetVisualDescendants().OfType<DragValue>().Single(drag => drag.Caption == "Size");
+        Assert.Same(NumberKind.Decimal, row.Kind);
+
+        row.Value = 12.5;
+        Dispatcher.UIThread.RunJobs();
+
+        Assert.Equal(12.5f, settings.FontSize.Value);
+        Assert.Equal(12.5, row.Value);
     }
 }

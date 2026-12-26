@@ -14,7 +14,7 @@ public record TextEntityModel : ItemModel
     public PrefabManagerModel ModifierManager { get; set; } = new();
     public TransformSRTModel TransformSRT { get; set; } = new();
     public GenericValueModel<string> Text { get; set; } = new("CMiX");
-    public GenericValueModel<float> Size { get; set; } = new(0.8f);
+    public GenericValueModel<float> FontSize { get; set; } = new(0.8f);
     public GenericValueModel<string> Color { get; set; } = new("#ffffffff");
     public GenericValueModel<TextStyle> Style { get; set; } = new(TextStyle.Normal);
     public GenericValueModel<string> FontFamily { get; set; } = new("Arial");

@@ -11,7 +11,7 @@ public class Text3DSettings : ControlBase
     public Text3DSettings(PartFactory parts)
     {
         Text = parts.Value<string>();
-        FontSize = parts.Value<int>();
+        FontSize = parts.Value<float>();
         ExtrudeAmount = parts.Value<float>();
         FontFamily = parts.Value<string>().Labeled(nameof(FontFamily));
         HorizontalAlignment = parts.Value<Text3DHorizontalAlignment>();
@@ -19,7 +19,7 @@ public class Text3DSettings : ControlBase
     }
 
     public GenericValue<string> Text { get; set; }
-    public GenericValue<int> FontSize { get; set; }
+    public GenericValue<float> FontSize { get; set; }
     public GenericValue<float> ExtrudeAmount { get; set; }
     public GenericValue<string> FontFamily { get; set; }
     public GenericValue<Text3DHorizontalAlignment> HorizontalAlignment { get; set; }

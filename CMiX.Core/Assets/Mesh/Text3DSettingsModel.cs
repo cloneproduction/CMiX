@@ -9,7 +9,7 @@ namespace CMiX.Core.Assets.Mesh;
 public record Text3DSettingsModel : IControlModel
 {
     public GenericValueModel<string> Text { get; set; } = new("CMiX");
-    public GenericValueModel<int> FontSize { get; set; } = new(10);
+    public GenericValueModel<float> FontSize { get; set; } = new(10.0f);
     public GenericValueModel<float> ExtrudeAmount { get; set; } = new(4.0f);
     public GenericValueModel<string> FontFamily { get; set; } = new("Arial");
     public GenericValueModel<Text3DHorizontalAlignment> HorizontalAlignment { get; set; } = new(Text3DHorizontalAlignment.Center);

@@ -19,7 +19,7 @@ public partial class TextEntity : Item, IModelEntity, IModifiable, IDisposable
         ModifierManager = parts.Make<PrefabManager>();
         TransformSRT = parts.Make<TransformSRT>();
         Text = parts.Value<string>();
-        Size = parts.Value<float>();
+        FontSize = parts.Value<float>();
         Color = parts.Value<string>();
         Style = parts.Value<TextStyle>();
         FontFamily = parts.Value<string>().Labeled(nameof(FontFamily));
@@ -32,7 +32,7 @@ public partial class TextEntity : Item, IModelEntity, IModifiable, IDisposable
     public PrefabManager ModifierManager { get; set; }
     public TransformSRT TransformSRT { get; set; }
     public GenericValue<string> Text { get; set; }
-    public GenericValue<float> Size { get; set; }
+    public GenericValue<float> FontSize { get; set; }
     public GenericValue<string> Color { get; set; }
     public GenericValue<TextStyle> Style { get; set; }
     public GenericValue<string> FontFamily { get; set; }

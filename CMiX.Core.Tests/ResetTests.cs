@@ -66,7 +66,7 @@ public class ResetTests
     {
         var text = (TextEntity)CreateFactory().Create(typeof(TextEntity));
 
-        AssertResetRestores(text.Size, 0.8f);
+        AssertResetRestores(text.FontSize, 0.8f);
         AssertResetRestores(text.LineHeight, 1.5f);
         AssertResetRestores(text.Width, 9.0f);
     }
@@ -76,13 +76,13 @@ public class ResetTests
     {
         var source = (TextEntity)CreateFactory().Create(typeof(TextEntity));
         var model = (TextEntityModel)source.ToModel();
-        model.Size = model.Size with { Value = 3f };
+        model.FontSize = model.FontSize with { Value = 3f };
 
         var loaded = (TextEntity)CreateFactory().Create(model);
 
-        Assert.Equal(3f, loaded.Size.Value);
-        loaded.Size.Reset();
-        Assert.Equal(0.8f, loaded.Size.Value);
+        Assert.Equal(3f, loaded.FontSize.Value);
+        loaded.FontSize.Reset();
+        Assert.Equal(0.8f, loaded.FontSize.Value);
     }
 
     [Fact]
