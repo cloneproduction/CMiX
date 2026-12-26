@@ -699,11 +699,11 @@ public class FactoryPresetsTests
         Assert.Equal(CMiX.Shaders.ColorSpace.RGB, model.Space.Value);
         foreach (var transform in new[] { model.Transform0, model.Transform1, model.Transform2, model.Transform3 })
         {
-            Assert.Equal(0f, transform.Translate.X.Value.Value);
-            Assert.Equal(0f, transform.Translate.Y.Value.Value);
+            Assert.Equal(0f, transform.Offset.X.Value.Value);
+            Assert.Equal(0f, transform.Offset.Y.Value.Value);
             Assert.Equal(1f, transform.Scale.X.Value.Value);
             Assert.Equal(1f, transform.Scale.Y.Value.Value);
-            Assert.Equal(0f, transform.Rotate.Value.Value);
+            Assert.Equal(0f, transform.Rotation.Value.Value);
             Assert.Equal(1f, transform.UniformScale.Value.Value);
         }
     }

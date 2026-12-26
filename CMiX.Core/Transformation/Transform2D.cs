@@ -12,17 +12,17 @@ public class Transform2D : ControlBase
     public Transform2D(PartFactory parts)
     {
         UniformScale = parts.Modulatable<float>().Labeled(nameof(UniformScale));
-        Translate = parts.Make<ModulatableVector2>().Labeled(nameof(Translate));
+        Offset = parts.Make<ModulatableVector2>().Labeled(nameof(Offset));
         Scale = parts.Make<ModulatableVector2>().Labeled(nameof(Scale));
-        Rotate = parts.Modulatable<float>().Labeled(nameof(Rotate));
+        Rotation = parts.Modulatable<float>().Labeled(nameof(Rotation));
     }
 
     public ModulatableValue<float> UniformScale { get; }
-    public ModulatableVector2 Translate { get; }
+    public ModulatableVector2 Offset { get; }
     public ModulatableVector2 Scale { get; }
-    public ModulatableValue<float> Rotate { get; }
+    public ModulatableValue<float> Rotation { get; }
 
     // The values that an owner with modulators adds to them.
     public IEnumerable<ModulatableValue<float>> Bindables =>
-        [.. Translate.Bindables, .. Scale.Bindables, Rotate, UniformScale];
+        [.. Offset.Bindables, .. Scale.Bindables, Rotation, UniformScale];
 }

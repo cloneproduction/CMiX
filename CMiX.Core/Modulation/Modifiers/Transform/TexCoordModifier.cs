@@ -16,8 +16,8 @@ public class TexCoordModifier : ModulatableModifier
     }
 
     public TexCoordTransform Transform { get; }
-    public ModulatableVector2 Translate => Transform.Translate;
+    public ModulatableVector2 Offset => Transform.Offset;
     public ModulatableVector2 Scale => Transform.Scale;
     public ModulatableValue<float> Rotation => Transform.Rotation;
-    public ModulatableValue<float> Uniform => Transform.Uniform;
+    public ModulatableValue<float> UniformScale => Transform.UniformScale;
 }

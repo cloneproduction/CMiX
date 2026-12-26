@@ -5,22 +5,22 @@ using CMiX.Foundation.Factories;
 
 namespace CMiX.Core.Modulation.Modifiers;
 
-// The Translate, Scale, Rotation and Uniform values of TexCoordModifier. The owner saves and loads them.
+// The Offset, Scale, Rotation and UniformScale values of TexCoordModifier. The owner saves and loads them.
 public class TexCoordTransform
 {
     public TexCoordTransform(PartFactory parts)
     {
-        Translate = parts.Make<ModulatableVector2>().Labeled(nameof(Translate));
+        Offset = parts.Make<ModulatableVector2>().Labeled(nameof(Offset));
         Scale = parts.Make<ModulatableVector2>().Labeled(nameof(Scale));
         Rotation = parts.Modulatable<float>().Labeled(nameof(Rotation));
-        Uniform = parts.Modulatable<float>().Labeled(nameof(Uniform));
+        UniformScale = parts.Modulatable<float>().Labeled(nameof(UniformScale));
     }
 
-    public ModulatableVector2 Translate { get; }
+    public ModulatableVector2 Offset { get; }
     public ModulatableVector2 Scale { get; }
     public ModulatableValue<float> Rotation { get; }
-    public ModulatableValue<float> Uniform { get; }
+    public ModulatableValue<float> UniformScale { get; }
 
     public List<ModulatableValue<float>> Bindables =>
-        [.. Translate.Bindables, .. Scale.Bindables, Rotation, Uniform];
+        [.. Offset.Bindables, .. Scale.Bindables, Rotation, UniformScale];
 }

@@ -11,22 +11,22 @@ public class TransformTexture : TextureFilterBase
 {
     public TransformTexture(PartFactory parts) : base(parts)
     {
-        Translate = parts.Make<ModulatableVector2>().Labeled(nameof(Translate));
+        Offset = parts.Make<ModulatableVector2>().Labeled(nameof(Offset));
         Scale = parts.Make<ModulatableVector2>().Labeled(nameof(Scale));
         Rotation = parts.Modulatable<float>().Labeled(nameof(Rotation));
-        Uniform = parts.Modulatable<float>().Labeled(nameof(Uniform));
+        UniformScale = parts.Modulatable<float>().Labeled(nameof(UniformScale));
 
         // The order of the shader pins.
         Bindables =
         [
-            Rotation, Uniform,
-            .. Translate.Bindables,
+            Rotation, UniformScale,
+            .. Offset.Bindables,
             .. Scale.Bindables
         ];
     }
 
-    public ModulatableVector2 Translate { get; }
+    public ModulatableVector2 Offset { get; }
     public ModulatableVector2 Scale { get; }
     public ModulatableValue<float> Rotation { get; }
-    public ModulatableValue<float> Uniform { get; }
+    public ModulatableValue<float> UniformScale { get; }
 }

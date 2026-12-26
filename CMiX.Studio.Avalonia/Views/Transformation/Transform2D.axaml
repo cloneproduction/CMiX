@@ -16,10 +16,10 @@
             DataContext="{Binding Scale}" />
 
         <Modulation:DragValueModulatable
-            DataContext="{Binding Rotate}" />
+            DataContext="{Binding Rotation}" />
 
         <Modulation:VectorModulatable
-            DataContext="{Binding Translate}" />
+            DataContext="{Binding Offset}" />
 
     </ui:StackPanelSections>
 

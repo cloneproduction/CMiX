@@ -5,8 +5,8 @@ namespace CMiX.Core.Modulation.Modifiers;
 
 public record TexCoordModifierModel : ModulatableModifierModel
 {
-    public ModulatableVector2Model Translate { get; set; } = ModulatableVector2Model.Of(0f, 0f);
+    public ModulatableVector2Model Offset { get; set; } = ModulatableVector2Model.Of(0f, 0f);
     public ModulatableVector2Model Scale { get; set; } = ModulatableVector2Model.Of(1.0f, 1.0f);
     public ModulatableValueModel<float> Rotation { get; set; } = ModulatableValueModel<float>.Of(0f);
-    public ModulatableValueModel<float> Uniform { get; set; } = ModulatableValueModel<float>.Of(1.0f);
+    public ModulatableValueModel<float> UniformScale { get; set; } = ModulatableValueModel<float>.Of(1.0f);
 }

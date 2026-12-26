@@ -94,7 +94,7 @@ public class ModifierTests
         { typeof(RotationModifier), new[] { "Rotation.X", "Rotation.Y", "Rotation.Z" } },
         { typeof(ScaleModifier), new[] { "Scale.X", "Scale.Y", "Scale.Z", "UniformScale" } },
         { typeof(TargetModifier), new[] { "Target.X", "Target.Y", "Target.Z" } },
-        { typeof(TexCoordModifier), new[] { "Translate.X", "Translate.Y", "Scale.X", "Scale.Y", "Rotation", "Uniform" } },
+        { typeof(TexCoordModifier), new[] { "Offset.X", "Offset.Y", "Scale.X", "Scale.Y", "Rotation", "UniformScale" } },
         { typeof(TransformSRTModifier), new[]
             {
                 "Position.X", "Position.Y", "Position.Z",
@@ -117,7 +117,7 @@ public class ModifierTests
         { typeof(RotationModifier), new[] { "Rotation X", "Rotation Y", "Rotation Z" } },
         { typeof(ScaleModifier), new[] { "Scale X", "Scale Y", "Scale Z", "Uniform Scale" } },
         { typeof(TargetModifier), new[] { "Target X", "Target Y", "Target Z" } },
-        { typeof(TexCoordModifier), new[] { "Translate X", "Translate Y", "Scale X", "Scale Y", "Rotation", "Uniform" } },
+        { typeof(TexCoordModifier), new[] { "Offset X", "Offset Y", "Scale X", "Scale Y", "Rotation", "Uniform Scale" } },
         { typeof(TransformSRTModifier), new[]
             {
                 "Position X", "Position Y", "Position Z",
@@ -223,8 +223,8 @@ public class ModifierTests
         { typeof(TargetModifier), new[] { "IsExpanded", "ModulatorManager", "Target.X", "Target.Y", "Target.Z" } },
         { typeof(TexCoordModifier), new[]
             {
-                "IsExpanded", "ModulatorManager", "Rotation",
-                "Scale.X", "Scale.Y", "Translate.X", "Translate.Y", "Uniform",
+                "IsExpanded", "ModulatorManager", "Offset.X", "Offset.Y", "Rotation",
+                "Scale.X", "Scale.Y", "UniformScale",
             }
         },
         { typeof(TransformSRTModifier), new[]

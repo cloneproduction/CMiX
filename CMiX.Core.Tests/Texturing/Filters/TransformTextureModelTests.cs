@@ -20,47 +20,66 @@ public class TransformTextureModelTests
         (TransformTexture)TestServiceProviderFactory.Create().GetRequiredService<ControlFactory>().Create(typeof(TransformTexture));
 
     [Fact]
-    public void Deserialize_TheKeyLocation_LoadsTranslate()
+    public void Deserialize_TheKeyLocation_LoadsOffset()
     {
         var model = JsonSerializer.Deserialize<TransformTextureModel>(SavedText, ProjectSerializer.Options)!;
 
-        Assert.Equal(0.3f, model.Translate.X.Value.Value);
-        Assert.Equal(0.4f, model.Translate.Y.Value.Value);
+        Assert.Equal(0.3f, model.Offset.X.Value.Value);
+        Assert.Equal(0.4f, model.Offset.Y.Value.Value);
     }
 
     [Fact]
     public void Serialize_AModel_WritesTheKeyLocation()
     {
-        var model = new TransformTextureModel { Translate = ModulatableVector2Model.Of(0.3f, 0.4f) };
+        var model = new TransformTextureModel { Offset = ModulatableVector2Model.Of(0.3f, 0.4f) };
 
         var json = JsonSerializer.SerializeToNode(model, ProjectSerializer.Options)!.AsObject();
 
         Assert.Equal(0.3f, (float)json["Location"]!["X"]!["Value"]!["Value"]!);
         Assert.Equal(0.4f, (float)json["Location"]!["Y"]!["Value"]!["Value"]!);
-        Assert.False(json.ContainsKey("Translate"));
+        Assert.False(json.ContainsKey("Offset"));
     }
 
     [Fact]
-    public void FromModel_OfASavedFilter_LoadsTranslate()
+    public void Deserialize_TheKeyUniform_LoadsUniformScale()
+    {
+        var model = JsonSerializer.Deserialize<TransformTextureModel>("""{ "Uniform": { "Value": { "Value": 2.5 } } }""", ProjectSerializer.Options)!;
+
+        Assert.Equal(2.5f, model.UniformScale.Value.Value);
+    }
+
+    [Fact]
+    public void Serialize_AModel_WritesTheKeyUniform()
+    {
+        var model = new TransformTextureModel { UniformScale = ModulatableValueModel<float>.Of(2.5f) };
+
+        var json = JsonSerializer.SerializeToNode(model, ProjectSerializer.Options)!.AsObject();
+
+        Assert.Equal(2.5f, (float)json["Uniform"]!["Value"]!["Value"]!);
+        Assert.False(json.ContainsKey("UniformScale"));
+    }
+
+    [Fact]
+    public void FromModel_OfASavedFilter_LoadsOffset()
     {
         var filter = Create();
-        filter.Translate.X.Value = 0.3f;
-        filter.Translate.Y.Value = 0.4f;
+        filter.Offset.X.Value = 0.3f;
+        filter.Offset.Y.Value = 0.4f;
 
         var loaded = Create();
         loaded.FromModel(filter.ToModel());
 
-        Assert.Equal(0.3f, loaded.Translate.X.Value);
-        Assert.Equal(0.4f, loaded.Translate.Y.Value);
+        Assert.Equal(0.3f, loaded.Offset.X.Value);
+        Assert.Equal(0.4f, loaded.Offset.Y.Value);
     }
 
     [Fact]
-    public void Label_OfTranslate_IsTranslate()
+    public void Label_OfOffset_IsOffset()
     {
         var filter = Create();
 
-        Assert.Equal("Translate", filter.Translate.Label);
-        Assert.Equal("Translate X", filter.Translate.X.ValueSource.Label);
-        Assert.Equal("Translate Y", filter.Translate.Y.ValueSource.Label);
+        Assert.Equal("Offset", filter.Offset.Label);
+        Assert.Equal("Offset X", filter.Offset.X.ValueSource.Label);
+        Assert.Equal("Offset Y", filter.Offset.Y.ValueSource.Label);
     }
 }

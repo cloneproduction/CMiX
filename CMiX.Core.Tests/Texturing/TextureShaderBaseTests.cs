@@ -248,16 +248,16 @@ public class TextureShaderBaseTests
     {
         var blur = (Blur)Create(typeof(Blur));
         var modulator = AddModulator<RandomModulator>(blur);
-        Bind(blur.Transform2D.Translate.X, modulator);
-        Bind(blur.Transform2D.Rotate, modulator);
+        Bind(blur.Transform2D.Offset.X, modulator);
+        Bind(blur.Transform2D.Rotation, modulator);
         Bind(blur.Blend.Opacity, modulator);
 
         var loaded = (Blur)Create(typeof(Blur));
         loaded.FromModel(blur.ToModel());
 
         var loadedModulator = Assert.Single(loaded.ModulatorManager.ManagerData.Items);
-        Assert.Same(loadedModulator, loaded.Transform2D.Translate.X.BoundModulator);
-        Assert.Same(loadedModulator, loaded.Transform2D.Rotate.BoundModulator);
+        Assert.Same(loadedModulator, loaded.Transform2D.Offset.X.BoundModulator);
+        Assert.Same(loadedModulator, loaded.Transform2D.Rotation.BoundModulator);
         Assert.Same(loadedModulator, loaded.Blend.Opacity.BoundModulator);
     }
 
