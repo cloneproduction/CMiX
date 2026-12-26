@@ -32,7 +32,7 @@ public static class TreeMove
     private static TreeEntry EntryOf(TreeEntry entry, TreeMovePlan plan, List<TreeEntryKey> holders)
     {
         var children = EntriesOf(ChildrenWithoutSource(entry, plan), plan, holders);
-        if (ReferenceEquals(entry.Key.Model, plan.To))
+        if (entry.Shows(plan.To))
             return entry with { Children = WithMovedEntry(entry, children, plan, holders) };
 
         if (HasHiddenList(entry, children, plan))
@@ -44,7 +44,8 @@ public static class TreeMove
     private static IReadOnlyList<TreeEntry> ChildrenWithoutSource(TreeEntry entry, TreeMovePlan plan) =>
         entry.Children.Any(child => IsSourceIn(entry, child, plan)) ? entry.Children.Where(child => !IsSourceIn(entry, child, plan)).ToArray() : entry.Children;
 
-    private static bool IsSourceIn(TreeEntry entry, TreeEntry child, TreeMovePlan plan) => plan.IsLeaving(entry.Key.Model, child.Key.Model);
+    private static bool IsSourceIn(TreeEntry entry, TreeEntry child, TreeMovePlan plan) =>
+        child.List is { } list && entry.Shows(list) && plan.IsLeaving(list, child.Key.Model);
 
     // The entries before the move when every entry is the same object.
     private static IReadOnlyList<TreeEntry> SameOr(IReadOnlyList<TreeEntry> before, IReadOnlyList<TreeEntry> after) =>
@@ -54,7 +55,8 @@ public static class TreeMove
     {
         holders.Add(holder.Key);
         var entries = children.ToList();
-        entries.InsertRange(Math.Clamp(plan.Index, 0, entries.Count), plan.Members.Select(member => MovedEntryIn(holder, member, plan)));
+        var index = holder.StartOf(plan.To, children) + Math.Clamp(plan.Index, 0, holder.CountOf(plan.To, children));
+        entries.InsertRange(index, plan.Members.Select(member => MovedEntryIn(holder, member, plan)));
         return entries;
     }
 
@@ -73,7 +75,10 @@ public static class TreeMove
         holders.Add(key);
         var group = plan.GroupNodeOf(parent);
         var groupEntry = new TreeEntry(key, group, parent.Depth + 1, IsCard: true, IsGroup: true, group?.IsExpanded ?? false,
-            plan.Members.Select(member => NewEntryUnder(key, parent.Depth + 2, member, plan)).ToArray());
+            plan.Members.Select(member => NewEntryUnder(key, parent.Depth + 2, member, plan)).ToArray())
+        {
+            Lists = [plan.To],
+        };
         var entries = children.ToList();
         entries.Insert(TreeEntryLists.GroupIndexIn(TreeEntryLists.Of(parent), plan.To, children.Select(child => child.Key.Model)), groupEntry);
         return entries;
@@ -85,8 +90,8 @@ public static class TreeMove
     // The entry in the holder of the slot keeps the source node. A second holder of the same list has no node.
     private static TreeEntry NewEntryUnder(TreeEntryKey parent, int depth, TreeMoveMember member, TreeMovePlan plan) =>
         parent.Equals(plan.Holder)
-            ? Closed(Moved(member.Entry, parent, depth))
-            : Closed(Mirrored(member.Entry, parent, depth));
+            ? Closed(Moved(member.Entry, parent, depth)) with { List = plan.To }
+            : Closed(Mirrored(member.Entry, parent, depth)) with { List = plan.To };
 
     private static TreeEntry Closed(TreeEntry entry) => entry with { IsExpanded = false };
 

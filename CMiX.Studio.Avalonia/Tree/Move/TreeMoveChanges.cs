@@ -47,7 +47,7 @@ internal sealed class TreeMoveChanges
 
     public static TreeMoveChanges Of(TreeCountedTree tree, TreeMovePlan plan)
     {
-        var holders = new HashSet<TreeCountedEntry>(tree.EntriesOf(plan.To));
+        var holders = new HashSet<TreeCountedEntry>(tree.HoldersOf(plan.To));
         var hiddenListOwners = new HashSet<TreeCountedEntry>(tree.OwnersOf(plan.To).Where(owner => IsHiddenListOwner(owner, plan, holders)));
         var openedEntries = new HashSet<TreeCountedEntry>();
         var openedKeys = new HashSet<TreeEntryKey>();

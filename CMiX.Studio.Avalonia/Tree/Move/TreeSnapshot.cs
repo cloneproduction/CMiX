@@ -64,7 +64,11 @@ public sealed class TreeSnapshot
         nodes.Where(filter.Shows).Select(node => EntryOf(node, depth, TreeEntryKey.Of(node, parent), filter)).Where(entry => entry.IsShown).ToArray();
 
     private static TreeEntry EntryOf(TreeNode node, int depth, TreeEntryKey key, TreeSearchFilter filter) =>
-        new(key, node, depth, IsCard(node), node.Group is not null, filter.ShowsOpen(node), EntriesOf(node.Children, depth + 1, key, filter));
+        new(key, node, depth, IsCard(node), node.Group is not null, filter.ShowsOpen(node), EntriesOf(node.Children, depth + 1, key, filter))
+        {
+            List = node.Owner,
+            Lists = node.Lists.Select(list => list.Manager).ToArray(),
+        };
 
     private static bool IsCard(TreeNode node) => node.Lists.Count > 0 || node.Children.Count > 0;
 }

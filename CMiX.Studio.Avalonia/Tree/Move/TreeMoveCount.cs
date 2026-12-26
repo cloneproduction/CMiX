@@ -17,6 +17,7 @@ internal sealed class TreeMoveCount
     private readonly TreeMoveChanges changes;
     private readonly Dictionary<TreeCountedEntry, int> counts = [];
     private readonly Dictionary<TreeCountedEntry, int> keptCounts = [];
+    private readonly Dictionary<TreeCountedEntry, int> slotIndexes = [];
 
     private TreeMoveCount(TreeCountedTree tree, TreeMovePlan plan, TreeMoveChanges changes)
     {
@@ -38,7 +39,7 @@ internal sealed class TreeMoveCount
 
     // Every entry that shows the list keeps its own entry. The entry of the pressed entry shows closed.
     private TreePlace? PlaceInItsOwnList(TreeCountedEntry list) =>
-        IndexAt(list, Math.Clamp(plan.Index, 0, KeptCountOf(list))) is { } index ? PlaceAt(Pressed.Key, index + CountBeforePressedIn(list), Pressed.Depth) : null;
+        IndexAt(list, SlotIndexIn(list)) is { } index ? PlaceAt(Pressed.Key, index + CountBeforePressedIn(list), Pressed.Depth) : null;
 
     // A list that already has the item gives the pressed entry no entry.
     private TreePlace? PlaceInHolder()
@@ -154,7 +155,32 @@ internal sealed class TreeMoveCount
         return !changes.IsChanged(child) || !child.Entry.IsGroup || KeptCountOf(child) + (InsertOf(child) is not null ? 1 : 0) > 0;
     }
 
-    private bool IsLeaving(TreeCountedEntry parent, TreeCountedEntry child) => plan.IsLeaving(parent.Model, child.Model);
+    private bool IsLeaving(TreeCountedEntry parent, TreeCountedEntry child) =>
+        child.Entry.List is { } list && parent.Entry.Shows(list) && plan.IsLeaving(list, child.Model);
+
+    // The kept index of the slot in a holder: the kept entries of the lists before the list of the slot, then the index in that list.
+    private int SlotIndexIn(TreeCountedEntry holder)
+    {
+        if (slotIndexes.TryGetValue(holder, out var slotIndex))
+            return slotIndex;
+
+        var order = holder.Entry.OrderOf(plan.To);
+        var start = 0;
+        var count = 0;
+        foreach (var child in holder.Children)
+        {
+            if (!IsKeptIn(holder, child) || holder.Entry.OrderOf(child.Entry.List) is not (>= 0 and var childOrder))
+                continue;
+
+            if (childOrder < order)
+                start++;
+            else if (childOrder == order)
+                count++;
+        }
+
+        slotIndexes.Add(holder, slotIndex = start + Math.Clamp(plan.Index, 0, count));
+        return slotIndex;
+    }
 
     private bool IsOpen(TreeCountedEntry entry) => entry.Entry.IsExpanded || changes.IsOpened(entry);
 
@@ -162,7 +188,7 @@ internal sealed class TreeMoveCount
     private Insert? InsertOf(TreeCountedEntry entry)
     {
         if (changes.Holders.Contains(entry))
-            return new Insert(Math.Clamp(plan.Index, 0, KeptCountOf(entry)), plan.Members.Sum(member => InsertCountOf(entry, member)));
+            return new Insert(SlotIndexIn(entry), plan.Members.Sum(member => InsertCountOf(entry, member)));
 
         return changes.HiddenListOwners.Contains(entry) ? new Insert(GroupIndexIn(entry), IsGroupOpen(entry) ? 1 + plan.Members.Count : 1) : null;
     }

@@ -328,4 +328,62 @@ public class TreeMoveTests
         Assert.Same(scene.LayerOfA(1).ModelEntityManager, entries[1].Key.Parent!.Parent!.Parent!.Model);
         Assert.True(EntryOf(moved, scene.LayerNodeOfA(1)).IsExpanded);
     }
+
+    // One open entry that shows the entities, then the cameras, of the first layer. The source is the first camera.
+    private sealed class TwoListCase : IDisposable
+    {
+        public TwoListCase()
+        {
+            var scene = TreeFixtures.CreateScene(fill: s => AddEntitiesAndCameras(s.Layer));
+            Entry = EntryOfEntitiesAndCameras(scene);
+            Entry.IsExpanded = true;
+        }
+
+        public TreeNode Entry { get; }
+
+        public TreeNode Source => Entry.Children[2];
+
+        public TreeSnapshot Snapshot() => TreeSnapshot.Of([Entry]);
+
+        public IReadOnlyList<TreeSlot> Slots() => new TreeSlots(new TreeDropRules()).Of(Snapshot(), Source);
+
+        public void Dispose() => Entry.Dispose();
+    }
+
+    [Fact]
+    public void Of_EverySlotOfARowInTheSecondListOfItsParent_GivesTheEntriesOfTheRealDrop()
+    {
+        int count;
+        using (var first = new TwoListCase())
+            count = first.Slots().Count;
+
+        for (var index = 0; index < count; index++)
+        {
+            using var move = new TwoListCase();
+            var slot = move.Slots()[index];
+            var snapshot = move.Snapshot();
+            var moved = move.Source.Item!;
+
+            var expected = ShownEntries(TreeMove.Of(snapshot, EntryOf(snapshot, move.Source), slot), moved);
+            new TreeDropRules().Drop(move.Source, slot.Target, slot.Position);
+
+            Assert.Equal(expected, ShownEntries(move.Snapshot(), moved));
+        }
+
+        Assert.True(count > 1);
+    }
+
+    [Fact]
+    public void PlaceOf_EverySlotOfARowInTheSecondListOfItsParent_EqualsThePlaceInTheLayoutOfTheMove()
+    {
+        using var move = new TwoListCase();
+        var snapshot = move.Snapshot();
+        var entry = EntryOf(snapshot, move.Source);
+        var slots = move.Slots();
+
+        var places = slots.Select(TreeCountedTree.Of(snapshot, entry, TreeSizes.Default).PlaceOf).ToArray();
+
+        Assert.True(slots.Count > 1);
+        Assert.Equal(slots.Select(slot => PlaceByMoveOf(snapshot, entry, slot)), places);
+    }
 }

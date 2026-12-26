@@ -41,8 +41,8 @@ public sealed class TreeCountedTree
 
     public TreeCountedEntry? EntryOf(TreeEntryKey? key) => key is not null ? built.EntriesByKey.GetValueOrDefault(key) : null;
 
-    // Only the entries that the move keeps: the entry of the source in the list that it leaves goes out, with its entries.
-    public IEnumerable<TreeCountedEntry> EntriesOf(object model) => built.EntriesByModel.GetValueOrDefault(model) ?? Enumerable.Empty<TreeCountedEntry>();
+    // The kept entries that show the list. The entry of the source in the list that it leaves goes out, with its entries.
+    public IEnumerable<TreeCountedEntry> HoldersOf(PrefabManager list) => built.HoldersByList.GetValueOrDefault(list) ?? Enumerable.Empty<TreeCountedEntry>();
 
     public IEnumerable<TreeCountedEntry> OwnersOf(PrefabManager list) => built.OwnersByList.GetValueOrDefault(list) ?? Enumerable.Empty<TreeCountedEntry>();
 
@@ -92,7 +92,7 @@ public sealed class TreeCountedTree
 
         public Dictionary<TreeEntryKey, TreeCountedEntry> EntriesByKey { get; } = [];
 
-        public Dictionary<object, List<TreeCountedEntry>> EntriesByModel { get; } = new(ReferenceEqualityComparer.Instance);
+        public Dictionary<object, List<TreeCountedEntry>> HoldersByList { get; } = new(ReferenceEqualityComparer.Instance);
 
         public Dictionary<object, List<TreeCountedEntry>> OwnersByList { get; } = new(ReferenceEqualityComparer.Instance);
 
@@ -138,7 +138,9 @@ public sealed class TreeCountedTree
 
         private void AddKept(TreeCountedEntry entry)
         {
-            AddTo(EntriesByModel, entry.Model, entry);
+            foreach (var shown in entry.Entry.Lists)
+                AddTo(HoldersByList, shown, entry);
+
             var lists = TreeEntryLists.Of(entry.Entry);
             if (lists.Count == 0)
                 return;
@@ -149,7 +151,7 @@ public sealed class TreeCountedTree
         }
 
         private bool IsSourceIn(TreeCountedEntry entry, TreeCountedEntry child) =>
-            listsByItem.TryGetValue(child.Model, out var list) && ReferenceEquals(entry.Model, list);
+            listsByItem.TryGetValue(child.Model, out var list) && ReferenceEquals(child.Entry.List, list) && entry.Entry.Shows(child.Entry.List!);
 
         private static void AddTo<TKey>(Dictionary<TKey, List<TreeCountedEntry>> entries, TKey key, TreeCountedEntry entry) where TKey : notnull
         {
