@@ -11,7 +11,7 @@
     <ui:StackPanelSections>
 
         <Modulation:DragValueModulatable
-            DataContext="{Binding Uniform}" />
+            DataContext="{Binding UniformScale}" />
 
         <Modulation:VectorModulatable
             DataContext="{Binding Scale}" />

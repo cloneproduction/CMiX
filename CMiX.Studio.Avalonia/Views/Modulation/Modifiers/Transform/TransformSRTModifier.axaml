@@ -12,13 +12,13 @@
 
         <Modulation:DragValueModulatable
             Caption="Uniform"
-            DataContext="{Binding ScaleUniform}" />
+            DataContext="{Binding UniformScale}" />
 
         <Modulation:VectorModulatable
             DataContext="{Binding Scale}" />
 
         <Modulation:VectorModulatable
-            DataContext="{Binding Translate}" />
+            DataContext="{Binding Position}" />
 
         <Modulation:VectorModulatable
             DataContext="{Binding Rotation}" />

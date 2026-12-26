@@ -92,13 +92,13 @@ public class ModifierTests
         { typeof(RenderRandomEntityModifier), new[] { "Control" } },
         { typeof(RenderSequenceEntityModifier), new[] { "Control" } },
         { typeof(RotationModifier), new[] { "Rotation.X", "Rotation.Y", "Rotation.Z" } },
-        { typeof(ScaleModifier), new[] { "Scale.X", "Scale.Y", "Scale.Z", "Uniform" } },
+        { typeof(ScaleModifier), new[] { "Scale.X", "Scale.Y", "Scale.Z", "UniformScale" } },
         { typeof(TargetModifier), new[] { "Target.X", "Target.Y", "Target.Z" } },
         { typeof(TexCoordModifier), new[] { "Translate.X", "Translate.Y", "Scale.X", "Scale.Y", "Rotation", "Uniform" } },
         { typeof(TransformSRTModifier), new[]
             {
-                "Translate.X", "Translate.Y", "Translate.Z",
-                "Scale.X", "Scale.Y", "Scale.Z", "ScaleUniform",
+                "Position.X", "Position.Y", "Position.Z",
+                "Scale.X", "Scale.Y", "Scale.Z", "UniformScale",
                 "Rotation.X", "Rotation.Y", "Rotation.Z",
             }
         },
@@ -115,13 +115,13 @@ public class ModifierTests
         { typeof(RenderRandomEntityModifier), new[] { "Control" } },
         { typeof(RenderSequenceEntityModifier), new[] { "Control" } },
         { typeof(RotationModifier), new[] { "Rotation X", "Rotation Y", "Rotation Z" } },
-        { typeof(ScaleModifier), new[] { "Scale X", "Scale Y", "Scale Z", "Uniform" } },
+        { typeof(ScaleModifier), new[] { "Scale X", "Scale Y", "Scale Z", "Uniform Scale" } },
         { typeof(TargetModifier), new[] { "Target X", "Target Y", "Target Z" } },
         { typeof(TexCoordModifier), new[] { "Translate X", "Translate Y", "Scale X", "Scale Y", "Rotation", "Uniform" } },
         { typeof(TransformSRTModifier), new[]
             {
-                "Translate X", "Translate Y", "Translate Z",
-                "Scale X", "Scale Y", "Scale Z", "Scale Uniform",
+                "Position X", "Position Y", "Position Z",
+                "Scale X", "Scale Y", "Scale Z", "Uniform Scale",
                 "Rotation X", "Rotation Y", "Rotation Z",
             }
         },
@@ -144,14 +144,14 @@ public class ModifierTests
         { typeof(ScaleModifier), "Scale.X", 1f },
         { typeof(ScaleModifier), "Scale.Y", 1f },
         { typeof(ScaleModifier), "Scale.Z", 1f },
-        { typeof(ScaleModifier), "Uniform", 1f },
-        { typeof(TransformSRTModifier), "Translate.X", 0f },
-        { typeof(TransformSRTModifier), "Translate.Y", 0f },
-        { typeof(TransformSRTModifier), "Translate.Z", 0f },
+        { typeof(ScaleModifier), "UniformScale", 1f },
+        { typeof(TransformSRTModifier), "Position.X", 0f },
+        { typeof(TransformSRTModifier), "Position.Y", 0f },
+        { typeof(TransformSRTModifier), "Position.Z", 0f },
         { typeof(TransformSRTModifier), "Scale.X", 1f },
         { typeof(TransformSRTModifier), "Scale.Y", 1f },
         { typeof(TransformSRTModifier), "Scale.Z", 1f },
-        { typeof(TransformSRTModifier), "ScaleUniform", 1f },
+        { typeof(TransformSRTModifier), "UniformScale", 1f },
         { typeof(TransformSRTModifier), "Rotation.X", 0f },
         { typeof(TransformSRTModifier), "Rotation.Y", 0f },
         { typeof(TransformSRTModifier), "Rotation.Z", 0f },
@@ -216,7 +216,7 @@ public class ModifierTests
         { typeof(ScaleModifier), new[]
             {
                 "IsExpanded", "ModulatorManager",
-                "Scale.X", "Scale.Y", "Scale.Z", "Uniform",
+                "Scale.X", "Scale.Y", "Scale.Z", "UniformScale",
             }
         },
         { typeof(SplitModifier), new[] { "IsExpanded", "Separator", "Type" } },
@@ -231,8 +231,8 @@ public class ModifierTests
             {
                 "DirectionXYZ.DirectionX", "DirectionXYZ.DirectionY", "DirectionXYZ.DirectionZ",
                 "IsExpanded", "ModulatorManager",
-                "Rotation.X", "Rotation.Y", "Rotation.Z", "Scale.X", "Scale.Y", "Scale.Z", "ScaleUniform",
-                "Translate.X", "Translate.Y", "Translate.Z",
+                "Position.X", "Position.Y", "Position.Z",
+                "Rotation.X", "Rotation.Y", "Rotation.Z", "Scale.X", "Scale.Y", "Scale.Z", "UniformScale",
             }
         },
         { typeof(TranslateModifier), new[]

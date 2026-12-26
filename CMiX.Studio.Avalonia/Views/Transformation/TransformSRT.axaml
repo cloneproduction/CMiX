@@ -10,8 +10,8 @@
     <ui:StackPanelSections>
 
         <ui:DragValue
-            Caption="Uniform"
-            DataContext="{Binding Uniform}"
+            Caption="Uniform Scale"
+            DataContext="{Binding UniformScale}"
             Value="{Binding Value}"
             ResetCommand="{Binding ResetCommand}" />
 
@@ -24,8 +24,8 @@
             DataContext="{Binding Rotation}" />
 
         <ui:EditorVector3
-            Caption="Translate"
-            DataContext="{Binding Translate}" />
+            Caption="Position"
+            DataContext="{Binding Position}" />
 
     </ui:StackPanelSections>
 </UserControl>

@@ -156,15 +156,15 @@ public class ProjectSyncTargetTests
 
         var sender = new RecordingMessageSender();
         studio.GetRequiredService<ControlMessenger>().Register(sender);
-        studioScale.Uniform.SetModulatorCommand.Execute(new ModulatorOutputSelection(modulator, modulator.Outputs[0]));
+        studioScale.UniformScale.SetModulatorCommand.Execute(new ModulatorOutputSelection(modulator, modulator.Outputs[0]));
         var envelope = MessageEnvelope.Of("studio", Assert.Single(sender.Outgoing));
         var read = MessagePackSerialization.Deserialize<MessageEnvelope>(
             new ReadOnlyMemory<byte>(MessagePackSerialization.Serialize(envelope)));
 
         target.Apply(read.Payload);
 
-        Assert.Equal(modulator.ID, engineScale.Uniform.ModulatorID);
-        Assert.Equal("Value", engineScale.Uniform.BoundOutputName);
+        Assert.Equal(modulator.ID, engineScale.UniformScale.ModulatorID);
+        Assert.Equal("Value", engineScale.UniformScale.BoundOutputName);
     }
 
     [Fact]

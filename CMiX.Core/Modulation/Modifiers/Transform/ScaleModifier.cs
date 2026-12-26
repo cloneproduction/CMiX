@@ -12,10 +12,10 @@ public class ScaleModifier : ModulatableModifier
     public ScaleModifier(PartFactory parts) : base(parts)
     {
         Scale = parts.Make<ModulatableVector3>().Labeled(nameof(Scale));
-        Uniform = parts.Modulatable<float>().Labeled(nameof(Uniform));
-        Bindables = [.. Scale.Bindables, Uniform];
+        UniformScale = parts.Modulatable<float>().Labeled(nameof(UniformScale));
+        Bindables = [.. Scale.Bindables, UniformScale];
     }
 
     public ModulatableVector3 Scale { get; }
-    public ModulatableValue<float> Uniform { get; }
+    public ModulatableValue<float> UniformScale { get; }
 }

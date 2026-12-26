@@ -250,7 +250,7 @@ internal static class StackCasesProject
         var cube = Add<Entity>(scene.ModelEntityManager);
         cube.Name.Value = name;
         cube.Mesh.MeshTypeSelector.Value = MeshType.Box;
-        cube.TransformSRT.Translate.X.Value = x;
+        cube.TransformSRT.Position.X.Value = x;
         return cube.Texture.DiffuseTexture.TextureManager;
     }
 

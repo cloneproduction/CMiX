@@ -39,19 +39,19 @@ public class TransformSRTModifierTests : IDisposable
             [
                 "Uniform",
                 "Scale X", "Scale Y", "Scale Z",
-                "Translate X", "Translate Y", "Translate Z",
+                "Position X", "Position Y", "Position Z",
                 "Rotation X", "Rotation Y", "Rotation Z",
             ],
             rows.Select(ControlTitle.Of));
         Assert.Equal(
-            ["Uniform", "Scale X", "Y", "Z", "Translate X", "Y", "Z", "Rotation X", "Y", "Z"],
+            ["Uniform", "Scale X", "Y", "Z", "Position X", "Y", "Z", "Rotation X", "Y", "Z"],
             rows.Select(row => row.Caption));
 
         object[] values =
         [
-            modifier.ScaleUniform,
+            modifier.UniformScale,
             modifier.Scale.X, modifier.Scale.Y, modifier.Scale.Z,
-            modifier.Translate.X, modifier.Translate.Y, modifier.Translate.Z,
+            modifier.Position.X, modifier.Position.Y, modifier.Position.Z,
             modifier.Rotation.X, modifier.Rotation.Y, modifier.Rotation.Z,
         ];
         Assert.All(values, (value, index) => Assert.Same(value, rows[index].DataContext));

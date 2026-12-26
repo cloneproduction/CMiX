@@ -15,22 +15,22 @@ public class TransformSRTModifier : ModulatableModifier
     {
         DirectionXYZ = parts.Make<DirectionXYZ>();
 
-        Translate = parts.Make<ModulatableVector3>().Labeled(nameof(Translate));
+        Position = parts.Make<ModulatableVector3>().Labeled(nameof(Position));
         Scale = parts.Make<ModulatableVector3>().Labeled(nameof(Scale));
-        ScaleUniform = parts.Modulatable<float>().Labeled(nameof(ScaleUniform));
+        UniformScale = parts.Modulatable<float>().Labeled(nameof(UniformScale));
         Rotation = parts.Make<ModulatableVector3>().Labeled(nameof(Rotation));
         Bindables =
         [
-            .. Translate.Bindables,
-            .. Scale.Bindables, ScaleUniform,
+            .. Position.Bindables,
+            .. Scale.Bindables, UniformScale,
             .. Rotation.Bindables
         ];
     }
 
     public DirectionXYZ DirectionXYZ { get; set; }
 
-    public ModulatableVector3 Translate { get; }
+    public ModulatableVector3 Position { get; }
     public ModulatableVector3 Scale { get; }
-    public ModulatableValue<float> ScaleUniform { get; }
+    public ModulatableValue<float> UniformScale { get; }
     public ModulatableVector3 Rotation { get; }
 }

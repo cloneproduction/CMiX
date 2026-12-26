@@ -10,14 +10,14 @@ public class TransformSRT : ControlBase
 {
     public TransformSRT(PartFactory parts)
     {
-        Uniform = parts.Value<float>();
+        UniformScale = parts.Value<float>();
         Scale = parts.Make<Vector3>();
-        Translate = parts.Make<Vector3>();
+        Position =parts.Make<Vector3>();
         Rotation = parts.Make<Vector3>();
     }
 
-    public GenericValue<float> Uniform { get; set; }
+    public GenericValue<float> UniformScale { get; set; }
     public Vector3 Scale { get; set; }
-    public Vector3 Translate { get; set; }
+    public Vector3 Position{ get; set; }
     public Vector3 Rotation { get; set; }
 }

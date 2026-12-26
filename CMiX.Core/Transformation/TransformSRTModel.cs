@@ -8,8 +8,8 @@ namespace CMiX.Core.Transformation;
 
 public record TransformSRTModel : IControlModel
 {
-    public GenericValueModel<float> Uniform { get; set; } = new(1.0f);
+    public GenericValueModel<float> UniformScale{ get; set; } = new(1.0f);
     public Vector3Model Scale { get; set; } = new(1.0f, 1.0f, 1.0f);
-    public Vector3Model Translate { get; set; } = new(0.0f, 0.0f, 0.0f);
+    public Vector3Model Position{ get; set; } = new(0.0f, 0.0f, 0.0f);
     public Vector3Model Rotation { get; set; } = new(0.0f, 0.0f, 0.0f);
 }

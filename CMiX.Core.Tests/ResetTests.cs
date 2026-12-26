@@ -114,14 +114,14 @@ public class ResetTests
     {
         var modifier = (TransformSRTModifier)CreateFactory().Create(typeof(TransformSRTModifier));
 
-        Assert.All([modifier.Scale.X, modifier.Scale.Y, modifier.Scale.Z, modifier.ScaleUniform],
+        Assert.All([modifier.Scale.X, modifier.Scale.Y, modifier.Scale.Z, modifier.UniformScale],
             scale => Assert.Equal(1f, scale.Value));
 
         modifier.Scale.X.Value = 3f;
         modifier.Scale.X.ResetCommand.Execute(null);
 
         Assert.Equal(1f, modifier.Scale.X.Value);
-        Assert.Equal(0f, modifier.Translate.X.Value);
+        Assert.Equal(0f, modifier.Position.X.Value);
         Assert.Equal(0f, modifier.Rotation.X.Value);
     }
 

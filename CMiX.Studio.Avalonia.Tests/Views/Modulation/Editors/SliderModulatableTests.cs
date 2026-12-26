@@ -28,7 +28,7 @@ public class SliderModulatableTests : IDisposable
     {
         var modifier = (TransformSRTModifier)TestServiceProviderFactory.Create()
             .GetRequiredService<ControlFactory>().Create(typeof(TransformSRTModifier));
-        var view = new SliderModulatable { Caption = "X", DataContext = modifier.Translate.X };
+        var view = new SliderModulatable { Caption = "X", DataContext = modifier.Position.X };
         ControlTitle.SetText(view, "Position X");
         windows.Add(new Window { Content = view, Width = 400, Height = 100 }).Show();
         Dispatcher.UIThread.RunJobs();

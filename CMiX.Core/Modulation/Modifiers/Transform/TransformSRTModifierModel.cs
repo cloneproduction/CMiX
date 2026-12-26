@@ -8,9 +8,9 @@ namespace CMiX.Core.Modulation.Modifiers;
 
 public record TransformSRTModifierModel : ModulatableModifierModel
 {
-    public ModulatableVector3Model Translate { get; set; } = ModulatableVector3Model.Of(0f, 0f, 0f);
+    public ModulatableVector3Model Position { get; set; } = ModulatableVector3Model.Of(0f, 0f, 0f);
     public ModulatableVector3Model Scale { get; set; } = ModulatableVector3Model.Of(1f, 1f, 1f);
-    public ModulatableValueModel<float> ScaleUniform { get; set; } = ModulatableValueModel<float>.Of(1f);
+    public ModulatableValueModel<float> UniformScale { get; set; } = ModulatableValueModel<float>.Of(1f);
     public ModulatableVector3Model Rotation { get; set; } = ModulatableVector3Model.Of(0f, 0f, 0f);
     public DirectionXYZModel DirectionXYZ { get; set; } = new(false, false, false);
 }

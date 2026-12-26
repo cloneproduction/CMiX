@@ -103,10 +103,10 @@ public class VectorModulatableTests : IDisposable
     [InlineData(null)]
     public void Show_AVector3_HasThreeJoinedRowsWithTheDefaultLimits(string? caption)
     {
-        var translate = Create<TransformSRTModifier>().Translate;
-        var view = Show(new VectorModulatable { Caption = caption!, DataContext = translate });
+        var position = Create<TransformSRTModifier>().Position;
+        var view = Show(new VectorModulatable { Caption = caption!, DataContext = position });
 
-        Assert.Equal([translate.X, translate.Y, translate.Z], Rows(view).Select(row => row.DataContext));
+        Assert.Equal([position.X, position.Y, position.Z], Rows(view).Select(row => row.DataContext));
         AssertCaptions(view, [$"{caption} X", "Y", "Z"], [null, $"{caption} Y", $"{caption} Z"]);
         AssertLimits(view, -10000, 10000);
         AssertPlaces(view, [ControlPosition.Top, ControlPosition.Middle, ControlPosition.Bottom]);
@@ -156,22 +156,22 @@ public class VectorModulatableTests : IDisposable
     [AvaloniaFact]
     public void Caption_NotSet_NamesEachRowWithTheLabelOfTheVector()
     {
-        var rows = Rows(Show(new VectorModulatable { DataContext = Create<TransformSRTModifier>().Translate }));
+        var rows = Rows(Show(new VectorModulatable { DataContext = Create<TransformSRTModifier>().Position }));
 
-        Assert.Equal(["Translate X", "Y", "Z"], rows.Select(row => row.Caption));
-        Assert.Equal([null, "Translate Y", "Translate Z"], rows.Select(ControlTitle.GetText));
+        Assert.Equal(["Position X", "Y", "Z"], rows.Select(row => row.Caption));
+        Assert.Equal([null, "Position Y", "Position Z"], rows.Select(ControlTitle.GetText));
     }
 
     [AvaloniaFact]
     public void Caption_Written_WinsAndKeepsTheLabelsOfTheVector()
     {
-        var translate = Create<TransformSRTModifier>().Translate;
-        var rows = Rows(Show(new VectorModulatable { Caption = "Position", DataContext = translate }));
+        var position = Create<TransformSRTModifier>().Position;
+        var rows = Rows(Show(new VectorModulatable { Caption = "Offset", DataContext = position }));
 
-        Assert.Equal(["Position X", "Y", "Z"], rows.Select(row => row.Caption));
-        Assert.Equal([null, "Position Y", "Position Z"], rows.Select(ControlTitle.GetText));
-        Assert.Equal("Translate", translate.Label);
-        Assert.Equal(["Translate X", "Translate Y", "Translate Z"], translate.Bindables.Select(part => part.Label));
+        Assert.Equal(["Offset X", "Y", "Z"], rows.Select(row => row.Caption));
+        Assert.Equal([null, "Offset Y", "Offset Z"], rows.Select(ControlTitle.GetText));
+        Assert.Equal("Position", position.Label);
+        Assert.Equal(["Position X", "Position Y", "Position Z"], position.Bindables.Select(part => part.Label));
     }
 
     [AvaloniaFact]
