@@ -10,7 +10,6 @@ using CMiX.Core.Factories;
 using CMiX.Core.Prefabs;
 using CMiX.Studio.Avalonia.Tests.Support;
 using CMiX.Studio.Avalonia.Views;
-using CMiX.Studio.Avalonia.Views.Compositing;
 using CMiX.Studio.Avalonia.Views.Prefabs;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
@@ -57,14 +56,19 @@ public class EditorPrefabSlotTests : IDisposable
     }
 
     [AvaloniaFact]
-    public void Layout_CameraTab_KeepsTheListMarginAndTheEditorPosition()
+    public void Layout_ACameraEditor_KeepsTheListMarginAndTheEditorPosition()
     {
         var layer = LayerWithACamera();
         layer.CameraManager.SelectedItem = layer.CameraManager.ManagerData.Items[0];
-        var tab = new TabLayerCamera { DataContext = layer };
+        var slot = new EditorPrefabSlot
+        {
+            DataContext = layer.CameraManager,
+            ItemsSource = layer.CameraManager.ControlRepository.Cameras,
+            EditingPanel = new CMiX.Studio.Avalonia.Views.Camera()
+        };
+        var tab = new Border { Child = slot };
         Show(tab);
 
-        var slot = tab.GetVisualDescendants().OfType<EditorPrefabSlot>().Single();
         var list = tab.GetVisualDescendants().OfType<ListPrefabSlot>().Single();
         var cameraEditor = tab.GetVisualDescendants().OfType<CMiX.Studio.Avalonia.Views.Camera>().Single();
         var margin = ((Border)list.GetVisualParent()!).Padding;

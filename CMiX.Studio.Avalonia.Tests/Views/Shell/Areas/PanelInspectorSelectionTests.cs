@@ -264,7 +264,7 @@ public class PanelInspectorSelectionTests : IDisposable
     }
 
     [AvaloniaFact]
-    public void Select_ALayer_ShowsItsSettingsAndEffectsButNotItsItemLists()
+    public void Select_ALayer_ShowsItsSettingsAndEffects()
     {
         var screen = PanelInspectorScreen.Show(windows);
 
@@ -273,9 +273,6 @@ public class PanelInspectorSelectionTests : IDisposable
         Assert.Same(screen.Layer, screen.Editor.Content);
         Assert.Same(screen.Layer, screen.Find<SettingsComposable>()!.DataContext);
         Assert.NotNull(screen.Find<TabLayerPostFX>());
-        Assert.Null(screen.Find<TabLayerEntity>());
-        Assert.Null(screen.Find<TabLayerCamera>());
-        Assert.Null(screen.Find<TabLayerLight>());
         Assert.Equal("LayerScene", screen.HeaderIcon.IconKey);
     }
 

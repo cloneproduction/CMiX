@@ -21,7 +21,7 @@ namespace CMiX.Studio.Avalonia.Tests;
 // Every scrolling panel but the inspector shows the overlay bar of the tree and the lists. The bar lies in the gutter on the right of the content.
 public class ScrollBarLookTests : IDisposable
 {
-    public static TheoryData<string> Panels => ["Settings", "Entities", "Composition", "LayerPostFX", "LayerLight"];
+    public static TheoryData<string> Panels => ["Settings", "Entities", "Composition"];
 
     private readonly TestWindows windows = new();
 
@@ -34,7 +34,6 @@ public class ScrollBarLookTests : IDisposable
         viewModel.Project.CompositionManager.AddItem(typeof(Composition));
         var composition = (Composition)viewModel.Project.CompositionManager.SelectedItem;
         composition.LayerManager.AddItem(typeof(Layer));
-        var layer = (Layer)composition.LayerManager.SelectedItem;
         TestServiceProviderFactory.ExpandAll(viewModel.ProjectTree);
         TestServiceProviderFactory.Pump();
         mainWindow.Close();
@@ -45,7 +44,6 @@ public class ScrollBarLookTests : IDisposable
             "Settings" => new TabSettings { DataContext = viewModel },
             "Entities" => new TabEntities { DataContext = viewModel },
             "Composition" => new TabComposition { DataContext = viewModel },
-            "LayerPostFX" or "LayerLight" => new CMiX.Studio.Avalonia.Views.Layer { DataContext = layer },
             _ => throw new ArgumentOutOfRangeException(nameof(name)),
         };
         if (panel is PanelInspector)
@@ -54,11 +52,6 @@ public class ScrollBarLookTests : IDisposable
         var window = new Window { Content = panel, Width = 300, Height = 60 };
         window.Show();
         TestServiceProviderFactory.Pump();
-        if (panel is CMiX.Studio.Avalonia.Views.Layer)
-        {
-            panel.GetVisualDescendants().OfType<TabControl>().First().SelectedIndex = name == "LayerPostFX" ? 3 : 2;
-            TestServiceProviderFactory.Pump();
-        }
         window.UpdateLayout();
 
         return (window, ViewerOf(panel));
@@ -70,20 +63,15 @@ public class ScrollBarLookTests : IDisposable
             return inspector.FindControl<ScrollViewer>("scroller")!;
         if (panel is TabComposition)
             return panel.GetVisualDescendants().OfType<CompositionView>().Single().FindAncestorOfType<ScrollViewer>()!;
-        if (panel is CMiX.Studio.Avalonia.Views.Layer)
-        {
-            var tabControl = panel.GetVisualDescendants().OfType<TabControl>().First();
-            return tabControl.GetVisualDescendants().OfType<ScrollViewer>().First(v => v.TemplatedParent == tabControl);
-        }
         return (ScrollViewer)panel.Content!;
     }
 
-    public static TheoryData<string> TabViews => ["Composition", "LayerEntity", "LayerCamera", "LayerLight", "LayerPostFX"];
+    public static TheoryData<string> TabViews => ["Composition", "LayerPostFX"];
 
     // A tab view does not scroll. The box that shows it scrolls. The scroll viewers of a template, as in a ListBox, do not count.
     [AvaloniaTheory]
     [MemberData(nameof(TabViews))]
-    public void Show_TheFiveTabViews_HaveNoScrollViewerOfTheirOwn(string name)
+    public void Show_TheTabViews_HaveNoScrollViewerOfTheirOwn(string name)
     {
         var provider = TestServiceProviderFactory.Create();
         var factory = provider.GetRequiredService<ControlFactory>();
@@ -91,9 +79,6 @@ public class ScrollBarLookTests : IDisposable
         UserControl view = name switch
         {
             "Composition" => new CompositionView { DataContext = factory.Create(typeof(Composition)) },
-            "LayerEntity" => new TabLayerEntity { DataContext = layer },
-            "LayerCamera" => new TabLayerCamera { DataContext = layer },
-            "LayerLight" => new TabLayerLight { DataContext = layer },
             "LayerPostFX" => new TabLayerPostFX { DataContext = layer },
             _ => throw new ArgumentOutOfRangeException(nameof(name)),
         };

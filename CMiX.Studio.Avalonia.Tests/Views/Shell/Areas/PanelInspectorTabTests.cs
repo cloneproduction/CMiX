@@ -47,7 +47,7 @@ public class PanelInspectorTabTests : IDisposable
     public void Dispose() => windows.Dispose();
 
     [AvaloniaFact]
-    public void Show_TheTabs_HaveNoInspectorAndNoSettingsAndKeepTheOtherTabs()
+    public void Show_TheTabs_HaveNoInspectorNoSettingsAndNoLayersAndKeepTheOtherTabs()
     {
         var (_, window, _) = windows.ShowMainWindow();
         var keys = TestServiceProviderFactory.MainTabControl(window).Items.OfType<TabItem>()
@@ -56,7 +56,7 @@ public class PanelInspectorTabTests : IDisposable
         Assert.DoesNotContain("Inspector", keys);
         Assert.DoesNotContain("Settings", keys);
         Assert.Equal("Composition", keys[0]);
-        Assert.Contains("LayerScene", keys);
+        Assert.DoesNotContain("LayerScene", keys);
         Assert.Contains("Geometry", keys);
     }
 

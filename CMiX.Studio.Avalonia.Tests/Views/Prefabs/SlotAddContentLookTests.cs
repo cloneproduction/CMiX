@@ -16,7 +16,6 @@ using CMiX.UI.Controls.Toggles;
 using CMiX.UI.Positioning;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
-using Layer = CMiX.Core.Compositing.Layer;
 
 namespace CMiX.Studio.Avalonia.Tests.Views.Prefabs;
 
@@ -103,15 +102,12 @@ public class SlotAddContentLookTests : IDisposable
         Assert.Equal(ControlPosition.Right, PositionOf("removeButton"));
     }
 
-    public enum RealSlot { Cameras, Lights, Entities, Colors, Textures }
+    public enum RealSlot { Colors, Textures }
 
-    public static TheoryData<RealSlot> RealSlots => [RealSlot.Cameras, RealSlot.Lights, RealSlot.Entities, RealSlot.Colors, RealSlot.Textures];
+    public static TheoryData<RealSlot> RealSlots => [RealSlot.Colors, RealSlot.Textures];
 
     private static Control RealView(RealSlot kind, ControlFactory factory) => kind switch
     {
-        RealSlot.Cameras => new CMiX.Studio.Avalonia.Views.Compositing.TabLayerCamera { DataContext = factory.Create(typeof(Layer)) },
-        RealSlot.Lights => new CMiX.Studio.Avalonia.Views.Compositing.TabLayerLight { DataContext = factory.Create(typeof(Layer)) },
-        RealSlot.Entities => new CMiX.Studio.Avalonia.Views.Compositing.TabLayerEntity { DataContext = factory.Create(typeof(Layer)) },
         RealSlot.Colors => new CMiX.Studio.Avalonia.Views.ColorPaletteModifier { DataContext = factory.Create(typeof(ColorPaletteModifier)) },
         _ => new CMiX.Studio.Avalonia.Views.Texturing.TextureSlot { DataContext = factory.Create(typeof(MaskTexture)) }
     };

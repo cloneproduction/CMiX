@@ -468,7 +468,7 @@ The folders of `Views` are:
   `Assignment` holds the button that assigns a modulator (`ButtonModulatorAssign`). The controls of `Editors`,
   `Assignment` and `Modulators` that are not views keep the one namespace `CMiX.Studio.Avalonia.Views.Modulation`.
 - `Views/Entities`: the views of a text and of a fullscreen quad, and the panel of an entity (`PanelEntity`).
-- `Views/Compositing`: the views of a composition and of a layer, with their list, cards, settings and tabs (`TabLayerCamera`).
+- `Views/Compositing`: the views of a composition and of a layer, with their list, cards, settings and the effects of a layer (`TabLayerPostFX`).
 - `Views/Rendering`: the views of the ambient occlusion and the local reflection, and the output mappings. `Cameras` and `Lights` hold the views of a camera and of a light.
 - `Views/Materials`: the views of a material. `Views/Transformation`: the views of a transform.
 - `Views/Texturing`: the texture views. The subfolders `Filters` and `Sources` hold the filter and the source views.

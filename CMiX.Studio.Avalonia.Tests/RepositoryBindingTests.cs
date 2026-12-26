@@ -30,7 +30,7 @@ public class RepositoryBindingTests
             }
         }
 
-        Assert.True(pathCount >= 9, $"The scan found only {pathCount} paths. The scan is broken.");
+        Assert.True(pathCount >= 6, $"The scan found only {pathCount} paths. The scan is broken.");
         Assert.True(violations.Count == 0, string.Join(Environment.NewLine, violations));
     }
 }

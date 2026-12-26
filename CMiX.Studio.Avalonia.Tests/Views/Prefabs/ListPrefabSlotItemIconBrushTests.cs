@@ -9,7 +9,6 @@ using Avalonia.Threading;
 using Avalonia.VisualTree;
 using CMiX.Studio.Avalonia.Tests.Support;
 using CMiX.Studio.Avalonia.Views;
-using CMiX.Studio.Avalonia.Views.Compositing;
 using CMiX.UI.Controls.Collection;
 using Xunit;
 
@@ -38,18 +37,6 @@ public class ListPrefabSlotItemIconBrushTests : IDisposable
     }
 
     private static Color ColorOf(IBrush? brush) => Assert.IsAssignableFrom<ISolidColorBrush>(brush).Color;
-
-    [AvaloniaFact]
-    public void Show_TheEntityList_HasTheEntityColour() =>
-        Assert.Equal(Token("CategoryEntityBrush"), ColorOf(ListOf(new TabLayerEntity()).ItemIconBrush));
-
-    [AvaloniaFact]
-    public void Show_TheCameraList_HasTheCameraColour() =>
-        Assert.Equal(Token("CategoryCameraBrush"), ColorOf(ListOf(new TabLayerCamera()).ItemIconBrush));
-
-    [AvaloniaFact]
-    public void Show_TheLightList_HasTheLightColour() =>
-        Assert.Equal(Token("CategoryLightBrush"), ColorOf(ListOf(new TabLayerLight()).ItemIconBrush));
 
     [AvaloniaFact]
     public void Show_TheTextureList_HasTheTextureColour() =>

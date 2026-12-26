@@ -9,7 +9,7 @@ using Xunit;
 
 namespace CMiX.Studio.Avalonia.Tests.Integration;
 
-// The repository tabs and the layer view bind to the manager of the repository, not to the DataContext of the window.
+// The repository tabs bind to the manager of the repository, not to the DataContext of the window.
 public class TabRepositoryTests : IDisposable
 {
     private readonly TestWindows windows = new();
@@ -85,27 +85,5 @@ public class TabRepositoryTests : IDisposable
 
         Assert.Same(viewModel.TextureManager.RemoveEverywhereCommand, delete.Command);
         Assert.Same(texture, delete.CommandParameter);
-    }
-
-    [AvaloniaFact]
-    public void Show_TheLayerView_BindsTheEntitySlotsToTheModelEntitiesOfTheRepository()
-    {
-        var (_, window, viewModel) = windows.ShowMainWindow();
-
-        viewModel.Project.CompositionManager.AddItem(typeof(CMiX.Core.Compositing.Composition));
-        var composition = (CMiX.Core.Compositing.Composition)viewModel.Project.CompositionManager.SelectedItem;
-        composition.LayerManager.AddItem(typeof(CMiX.Core.Compositing.Layer));
-
-        var tabControl = TestServiceProviderFactory.MainTabControl(window);
-        var layersTab = tabControl.Items.OfType<TabItem>()
-            .Single(tab => tab.Content is CMiX.Studio.Avalonia.Views.Shell.Areas.TabLayers);
-        tabControl.SelectedItem = layersTab;
-        TestServiceProviderFactory.Pump();
-
-        var layerView = Assert.Single(window.GetVisualDescendants().OfType<CMiX.Studio.Avalonia.Views.Layer>());
-        Assert.True(
-            layerView.GetVisualDescendants().OfType<ListPrefabSlot>()
-                .Any(slotManager => ReferenceEquals(slotManager.ItemsSource, viewModel.ControlRepository.ModelEntities)),
-            "The layer entity slots did not resolve the model entities of the repository.");
     }
 }

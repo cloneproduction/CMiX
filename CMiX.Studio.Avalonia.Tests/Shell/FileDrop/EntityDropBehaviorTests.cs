@@ -1,8 +1,4 @@
-using Avalonia.Controls;
 using Avalonia.Headless.XUnit;
-using Avalonia.Threading;
-using Avalonia.VisualTree;
-using Avalonia.Xaml.Interactivity;
 using CMiX.Core;
 using CMiX.Core.Assets;
 using CMiX.Core.Entities;
@@ -15,14 +11,10 @@ using CMiX.Foundation.Networking.Messages;
 using CMiX.Foundation.Undo;
 using CMiX.Studio.Avalonia.Shell.FileDrop;
 using CMiX.Studio.Avalonia.Tests.Support;
-using CMiX.Studio.Avalonia.Views;
-using CMiX.Studio.Avalonia.Views.Compositing;
-using CMiX.Studio.Avalonia.Views.Prefabs;
 using CMiX.UI.FileDrop;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 using Image = CMiX.Core.Texturing.Sources.Image;
-using Layer = CMiX.Core.Compositing.Layer;
 using TextEntity = CMiX.Core.Entities.TextEntity;
 using VideoPlayer = CMiX.Core.Texturing.Sources.VideoPlayer;
 
@@ -33,13 +25,7 @@ public class EntityDropBehaviorTests : IDisposable
 {
     private readonly TempFolder temp = TempFolder.Create("entity-drop");
 
-    private readonly TestWindows windows = new();
-
-    public void Dispose()
-    {
-        windows.Dispose();
-        temp.Dispose();
-    }
+    public void Dispose() => temp.Dispose();
 
     private sealed class Dropper : EntityDropBehavior
     {
@@ -63,22 +49,6 @@ public class EntityDropBehaviorTests : IDisposable
     public void Create_TheBehavior_AcceptsFilesAndFolders()
     {
         Assert.Equal(FileDropMode.FilesAndFolders, new EntityDropBehavior().Mode);
-    }
-
-    [AvaloniaFact]
-    public void Show_TheEntityListOfALayer_HasTheDropBehaviorOnItsManager()
-    {
-        var provider = TestServiceProviderFactory.Create();
-        var layer = (Layer)provider.GetRequiredService<ControlFactory>().Create(typeof(Layer));
-        var tab = new TabLayerEntity { DataContext = layer };
-        var window = windows.Add(new Window { Content = tab, Width = 500, Height = 900 });
-        window.Show();
-        Dispatcher.UIThread.RunJobs();
-
-        var slot = tab.GetVisualDescendants().OfType<ListPrefabSlot>().First();
-        var behavior = Assert.Single(Interaction.GetBehaviors(slot).OfType<EntityDropBehavior>());
-
-        Assert.Same(layer.ModelEntityManager, behavior.PrefabManager);
     }
 
     [AvaloniaFact]

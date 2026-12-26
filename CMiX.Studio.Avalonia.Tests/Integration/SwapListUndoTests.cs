@@ -5,8 +5,11 @@ using Avalonia.Headless.XUnit;
 using Avalonia.Input;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
-using CMiX.Core.Compositing;
 using CMiX.Core.Entities;
+using CMiX.Core.Prefabs;
+using CMiX.Core.Prefabs.Managers;
+using CMiX.Core.Texturing.Sources;
+using CMiX.Foundation;
 using CMiX.Foundation.Undo;
 using CMiX.Studio.Avalonia.Tests.Support;
 using CMiX.Studio.Avalonia.Views.Prefabs;
@@ -15,41 +18,35 @@ using Xunit;
 
 namespace CMiX.Studio.Avalonia.Tests.Integration;
 
-// The flow in the real window: pick an entity in the swap list with the keyboard, then undo and redo with the keys of the window.
+// The flow in the real window: pick a texture in the swap list with the keyboard, then undo and redo with the keys of the window.
 public class SwapListUndoTests : IDisposable
 {
-    private sealed record Scene(CMiX.Studio.Avalonia.Views.Shell.Windows.MainWindow Window, Layer Layer, Entity Entity, ListPrefabSlot Slot, UndoManager Undo);
+    private sealed record Scene(CMiX.Studio.Avalonia.Views.Shell.Windows.MainWindow Window, PrefabManager Manager, IControl Texture, ListPrefabSlot Slot, UndoManager Undo);
 
     private readonly TestWindows windows = new();
 
     public void Dispose() => windows.Dispose();
 
-    // The entity "Torus" is in a slot of the first layer. The window shows the entity slot of the second layer.
+    // The texture "Torus" is in the repository. The Entities tab shows the texture slot of the selected entity.
     private Scene Show()
     {
         var (provider, window, viewModel) = windows.ShowMainWindow();
 
-        viewModel.Project.CompositionManager.AddItem(typeof(Composition));
-        var composition = (Composition)viewModel.Project.CompositionManager.SelectedItem;
+        viewModel.TextureManager.AddItem(typeof(CheckerBoard));
+        var texture = viewModel.TextureManager.SelectedItem;
+        ((IPrefab)texture).Name.Value = "Torus";
 
-        composition.LayerManager.AddItem(typeof(Layer));
-        var first = (Layer)composition.LayerManager.SelectedItem;
-        first.ModelEntityManager.AddItem(typeof(Entity));
-        var entity = (Entity)first.ModelEntityManager.SelectedItem;
-        entity.Name.Value = "Torus";
+        viewModel.EntityManager.AddItem(typeof(Entity));
+        var entity = (Entity)viewModel.EntityManager.SelectedItem;
+        var manager = entity.Texture.DiffuseTexture.TextureManager;
 
-        composition.LayerManager.AddItem(typeof(Layer));
-        var second = (Layer)composition.LayerManager.SelectedItem;
-
-        var tabControl = TestServiceProviderFactory.MainTabControl(window);
-        tabControl.SelectedItem = tabControl.Items.OfType<TabItem>().Single(tab => tab.Content is CMiX.Studio.Avalonia.Views.Shell.Areas.TabLayers);
-        TestServiceProviderFactory.Pump();
+        TestServiceProviderFactory.SelectMainTab(window, "Geometry");
 
         var slot = window.GetVisualDescendants().OfType<ListPrefabSlot>()
-            .First(manager => ReferenceEquals(manager.ItemsSource, viewModel.ControlRepository.ModelEntities)
-                              && ReferenceEquals(manager.DataContext, second.ModelEntityManager));
+            .First(list => ReferenceEquals(list.ItemsSource, viewModel.ControlRepository.Textures)
+                           && ReferenceEquals(list.DataContext, manager));
 
-        return new Scene(window, second, entity, slot, provider.GetRequiredService<UndoManager>());
+        return new Scene(window, manager, texture, slot, provider.GetRequiredService<UndoManager>());
     }
 
     private static void PickWithSearch(Scene setup, string text)
@@ -70,34 +67,34 @@ public class SwapListUndoTests : IDisposable
     }
 
     [AvaloniaFact]
-    public void Undo_AfterSearchEnterAndRemove_BringsTheEntityBack()
+    public void Undo_AfterSearchEnterAndRemove_BringsTheTextureBack()
     {
         var setup = Show();
-        var manager = setup.Layer.ModelEntityManager;
+        var manager = setup.Manager;
         PickWithSearch(setup, "tor");
 
         manager.RemoveItemCommand.Execute(manager.SelectedItem);
         TestServiceProviderFactory.Pump();
-        Assert.DoesNotContain(setup.Entity, manager.ManagerData.Items);
+        Assert.DoesNotContain(setup.Texture, manager.ManagerData.Items);
 
         Press(setup, PhysicalKey.Z);
 
-        Assert.Contains(setup.Entity, manager.ManagerData.Items);
+        Assert.Contains(setup.Texture, manager.ManagerData.Items);
     }
 
     [AvaloniaFact]
-    public void Redo_AfterSearchEnterAndUndo_PutsTheEntityBack()
+    public void Redo_AfterSearchEnterAndUndo_PutsTheTextureBack()
     {
         var setup = Show();
-        var items = setup.Layer.ModelEntityManager.ManagerData.Items;
+        var items = setup.Manager.ManagerData.Items;
         PickWithSearch(setup, "tor");
-        Assert.Contains(setup.Entity, items);
+        Assert.Contains(setup.Texture, items);
 
         Press(setup, PhysicalKey.Z);
-        Assert.DoesNotContain(setup.Entity, items);
+        Assert.DoesNotContain(setup.Texture, items);
 
         Press(setup, PhysicalKey.Y);
 
-        Assert.Contains(setup.Entity, items);
+        Assert.Contains(setup.Texture, items);
     }
 }

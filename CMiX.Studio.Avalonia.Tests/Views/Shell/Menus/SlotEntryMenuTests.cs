@@ -14,7 +14,8 @@ using CMiX.Core.Rendering.Lights;
 using CMiX.Foundation.Undo;
 using CMiX.Studio.Avalonia.Tests.Support;
 using CMiX.Studio.Avalonia.Views;
-using CMiX.Studio.Avalonia.Views.Compositing;
+using CMiX.Studio.Avalonia.Views.Prefabs;
+using CMiX.Studio.Avalonia.Views.Shell.Menus;
 using CMiX.UI.Controls.Collection;
 using CMiX.UI.Controls.Texts;
 using CMiX.UI.Popups.Frames;
@@ -61,9 +62,7 @@ public class SlotEntryMenuTests : IDisposable
         for (var i = 0; i < count; i++)
             manager.AddItem(kind);
 
-        Control tab = kind == typeof(Camera) ? new TabLayerCamera { DataContext = layer }
-            : kind == typeof(LightEntity) ? new TabLayerLight { DataContext = layer }
-            : new TabLayerEntity { DataContext = layer };
+        var tab = new ListPrefabSlot { DataContext = manager, EntryMenu = EntryMenuKind.Slot, MinItemCount = 3 };
         var window = windows.Add(new Window { Content = tab, Width = 500, Height = 900 });
         window.Show();
         Dispatcher.UIThread.RunJobs();

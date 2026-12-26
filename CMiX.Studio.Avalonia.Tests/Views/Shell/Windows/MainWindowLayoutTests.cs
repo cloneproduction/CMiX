@@ -383,20 +383,14 @@ public class MainWindowLayoutTests : IDisposable
         Assert.True(Brightness(mainPanel.Background) < cards, "The main panel is not darker than the cards.");
     }
 
-    // Where the card of a PanelEntity is shown: the Entities tab, and the entity tab of a layer.
-    [AvaloniaTheory]
-    [InlineData("TabEntities")]
-    [InlineData("TabLayers")]
-    public void Show_NothingBehindTheCards_IsLighterThanTheSidePanel(string tabName)
+    // The card of a PanelEntity in the Entities tab.
+    [AvaloniaFact]
+    public void Show_NothingBehindTheCards_IsLighterThanTheSidePanel()
     {
         var (_, window, viewModel) = windows.ShowMainWindow();
         viewModel.EntityManager.AddItem(typeof(Entity));
-        viewModel.Project.CompositionManager.AddItem(typeof(Composition));
-        var composition = (Composition)viewModel.Project.CompositionManager.SelectedItem;
-        composition.LayerManager.AddItem(typeof(Layer));
-        ((Layer)composition.LayerManager.SelectedItem).ModelEntityManager.AddItem(typeof(Entity));
         var tabs = TestServiceProviderFactory.MainTabControl(window);
-        tabs.SelectedItem = tabs.Items.OfType<TabItem>().First(t => t.Content?.GetType().Name == tabName);
+        tabs.SelectedItem = tabs.Items.OfType<TabItem>().First(t => t.Content?.GetType().Name == "TabEntities");
         TestServiceProviderFactory.Pump();
 
         var card = window.GetVisualDescendants().OfType<ExpanderIndented>().First();
@@ -415,26 +409,6 @@ public class MainWindowLayoutTests : IDisposable
             if (brush is not null && brush.Color.A > 0)
                 Assert.True(Brightness(brush) <= sidePanel, $"{ancestor.GetType().Name} {(ancestor as Control)?.Name} paints a color lighter than the side panel behind the cards.");
         }
-    }
-
-    // The tabs of a layer (entity, camera, light, ...) sit on a strip lighter than the window.
-    // The strip runs down the whole height, also under the last tab.
-    [AvaloniaFact]
-    public void Show_TheTabStripOfALayer_IsLighterThanTheWindowAndFillsTheHeight()
-    {
-        var (_, window, viewModel) = windows.ShowMainWindow();
-        viewModel.Project.CompositionManager.AddItem(typeof(Composition));
-        var composition = (Composition)viewModel.Project.CompositionManager.SelectedItem;
-        composition.LayerManager.AddItem(typeof(Layer));
-        var mainTabs = TestServiceProviderFactory.MainTabControl(window);
-        mainTabs.SelectedItem = mainTabs.Items.OfType<TabItem>().First(t => t.Content?.GetType().Name == "TabLayers");
-        TestServiceProviderFactory.Pump();
-
-        var layerTabs = window.GetVisualDescendants().OfType<CMiX.Studio.Avalonia.Views.Layer>().First().GetVisualDescendants().OfType<TabControl>().First();
-        var strip = layerTabs.GetVisualDescendants().OfType<Border>().First(b => b.Child is ItemsPresenter);
-
-        Assert.True(Brightness(strip.Background) > Brightness(window.Background), "The tab strip is not lighter than the window.");
-        Assert.Equal(layerTabs.Bounds.Height, strip.Bounds.Height);
     }
 
     // The network panel sits on the surface of the main window. It had a lighter surface of its own.
