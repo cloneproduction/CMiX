@@ -1,0 +1,237 @@
+// SPDX-FileCopyrightText: 2017-2026 CloneProduction Shanghai Company Limited and CMiX contributors
+// SPDX-License-Identifier: LGPL-3.0-or-later
+
+using CMiX.Core.Compositing;
+using CMiX.Core.Entities;
+using CMiX.Core.Modulation.Modifiers;
+using CMiX.Core.Prefabs.Managers;
+using CMiX.Core.Rendering.Cameras;
+using CMiX.Core.Tests.Support;
+using CMiX.Foundation;
+using CMiX.Foundation.Undo;
+using Microsoft.Extensions.DependencyInjection;
+using Xunit;
+
+namespace CMiX.Core.Tests.Compositing;
+
+public class StackRulesTests
+{
+    private readonly StackRules rules;
+    private readonly Project project;
+    private readonly UndoManager undo;
+    private readonly TransactionManager transactions;
+
+    public StackRulesTests()
+    {
+        var provider = TestServiceProviderFactory.Create();
+        rules = provider.GetRequiredService<StackRules>();
+        project = provider.GetRequiredService<Project>();
+        undo = provider.GetRequiredService<UndoManager>();
+        transactions = provider.GetRequiredService<TransactionManager>();
+        provider.GetRequiredService<ControlRegistry>().ActivateAll();
+    }
+
+    private PrefabManager Root => project.CompositionManager;
+
+    private Composition AddGroup(PrefabManager stack, int output)
+    {
+        stack.AddItem(typeof(Composition));
+        var group = (Composition)stack.ManagerData.Items[^1];
+        group.SelectedOutput.Value = output;
+        return group;
+    }
+
+    [Fact]
+    public void Begin_AListCommandAndAValueChange_IsOneUndoStep()
+    {
+        var first = AddGroup(Root, 1);
+        var second = AddGroup(Root, 2);
+        undo.Clear();
+
+        using (transactions.Begin())
+        {
+            Root.MoveItemTo(second, 0);
+            first.SelectedOutput.Value = 4;
+        }
+
+        Assert.Equal(1, undo.StepCount);
+        undo.Undo();
+        Assert.Equal(new IControl[] { first, second }, Root.ManagerData.Items);
+        Assert.Equal(1, first.SelectedOutput.Value);
+    }
+
+    [Fact]
+    public void AddItemInNewScene_AnEntity_MakesItsSceneInOneUndoStep()
+    {
+        var group = AddGroup(Root, 1);
+        undo.Clear();
+
+        var content = rules.AddItemInNewScene(group.LayerManager, typeof(Entity));
+
+        var scene = Assert.IsType<Layer>(Assert.Single(group.LayerManager.ManagerData.Items));
+        Assert.Same(content, Assert.Single(scene.ModelEntityManager.ManagerData.Items));
+        Assert.Equal(((Entity)content).Name.Value, scene.Name.Value);
+        Assert.Equal(1, undo.StepCount);
+
+        undo.Undo();
+        Assert.Empty(group.LayerManager.ManagerData.Items);
+    }
+
+    [Fact]
+    public void AddItemInNewScene_ACamera_PutsItInTheCameras()
+    {
+        var content = rules.AddItemInNewScene(Root, typeof(Camera));
+
+        var scene = Assert.IsType<Layer>(Assert.Single(Root.ManagerData.Items));
+        Assert.Same(content, Assert.Single(scene.CameraManager.ManagerData.Items));
+        Assert.Empty(scene.ModelEntityManager.ManagerData.Items);
+    }
+
+    [Fact]
+    public void AddItemInNewScene_AtTheRoot_GivesOutputOne()
+    {
+        rules.AddItemInNewScene(Root, typeof(Entity));
+
+        var scene = Assert.IsType<Layer>(Assert.Single(Root.ManagerData.Items));
+        Assert.Equal(1, scene.SelectedOutput.Value);
+    }
+
+    [Fact]
+    public void AddItemInNewScene_ATypeThatNoSceneHolds_AddsNothing()
+    {
+        undo.Clear();
+
+        Assert.Null(rules.AddItemInNewScene(Root, typeof(TranslateModifier)));
+        Assert.Null(rules.AddItemInNewScene(Root, typeof(TranslateModifier)));
+
+        Assert.Empty(Root.ManagerData.Items);
+        Assert.Equal(0, undo.StepCount);
+    }
+
+    [Fact]
+    public void GroupItems_TwoItems_KeepsTheirOrder()
+    {
+        var a = AddGroup(Root, 1);
+        var b = AddGroup(Root, 2);
+        var c = AddGroup(Root, 3);
+
+        var group = Assert.IsType<Composition>(rules.GroupItems(Root, [c, b]));
+
+        Assert.Equal(new IControl[] { a, group }, Root.ManagerData.Items);
+        Assert.Equal(new IControl[] { b, c }, group.LayerManager.ManagerData.Items);
+    }
+
+    [Fact]
+    public void GroupItems_Undo_PutsTheItemsBack()
+    {
+        var a = AddGroup(Root, 1);
+        var b = AddGroup(Root, 2);
+        var c = AddGroup(Root, 3);
+        undo.Clear();
+
+        rules.GroupItems(Root, [b, c]);
+        Assert.Equal(1, undo.StepCount);
+        undo.Undo();
+
+        Assert.Equal(new IControl[] { a, b, c }, Root.ManagerData.Items);
+        Assert.Equal(2, b.SelectedOutput.Value);
+        Assert.Equal(3, c.SelectedOutput.Value);
+    }
+
+    [Fact]
+    public void GroupItems_AtTheRoot_GivesTheGroupTheOutputOfTheFrontItem()
+    {
+        var b = AddGroup(Root, 2);
+        var c = AddGroup(Root, 3);
+
+        var group = Assert.IsType<Composition>(rules.GroupItems(Root, [c, b]));
+
+        Assert.Equal(2, group.SelectedOutput.Value);
+        Assert.Equal(0, b.SelectedOutput.Value);
+        Assert.Equal(0, c.SelectedOutput.Value);
+    }
+
+    [Fact]
+    public void GroupItems_AnItemOfAnotherStack_ChangesNothing()
+    {
+        var a = AddGroup(Root, 1);
+        var b = AddGroup(Root, 2);
+        var nested = AddGroup(a.LayerManager, 0);
+        undo.Clear();
+
+        Assert.Null(rules.GroupItems(Root, [b, nested]));
+        Assert.Null(rules.GroupItems(Root, [b, nested]));
+
+        Assert.Equal(new IControl[] { a, b }, Root.ManagerData.Items);
+        Assert.Equal(new IControl[] { nested }, a.LayerManager.ManagerData.Items);
+        Assert.Equal(0, undo.StepCount);
+    }
+
+    [Fact]
+    public void MoveItem_ToTheRoot_KeepsTheShownOutput()
+    {
+        var root = AddGroup(Root, 3);
+        var nested = AddGroup(root.LayerManager, 0);
+
+        var result = rules.MoveItem(nested, root.LayerManager, Root, 1);
+
+        Assert.True(result.Moved);
+        Assert.Equal(new IControl[] { root, nested }, Root.ManagerData.Items);
+        Assert.Equal(3, nested.SelectedOutput.Value);
+    }
+
+    [Fact]
+    public void MoveItem_IntoAGroup_ClearsTheOutput()
+    {
+        var root = AddGroup(Root, 3);
+        var other = AddGroup(Root, 5);
+
+        rules.MoveItem(other, Root, root.LayerManager, 0);
+
+        Assert.Equal(new IControl[] { other }, root.LayerManager.ManagerData.Items);
+        Assert.Equal(0, other.SelectedOutput.Value);
+    }
+
+    [Fact]
+    public void MoveItem_IntoAGroupWithAnotherUseAtTheRoot_KeepsTheOutput()
+    {
+        var root = AddGroup(Root, 3);
+        var nested = AddGroup(root.LayerManager, 0);
+        var shared = AddGroup(Root, 5);
+        root.LayerManager.Collection.InsertItem(shared, 0);
+
+        rules.MoveItem(shared, root.LayerManager, nested.LayerManager, 0);
+
+        Assert.Equal(new IControl[] { shared }, nested.LayerManager.ManagerData.Items);
+        Assert.Equal(5, shared.SelectedOutput.Value);
+    }
+
+    [Fact]
+    public void MoveItem_Undo_GivesTheOldOutputBack()
+    {
+        var root = AddGroup(Root, 3);
+        var other = AddGroup(Root, 5);
+        undo.Clear();
+
+        rules.MoveItem(other, Root, root.LayerManager, 0);
+        Assert.Equal(1, undo.StepCount);
+        undo.Undo();
+
+        Assert.Equal(new IControl[] { root, other }, Root.ManagerData.Items);
+        Assert.Empty(root.LayerManager.ManagerData.Items);
+        Assert.Equal(5, other.SelectedOutput.Value);
+    }
+
+    [Fact]
+    public void MoveItem_ThatIsNotDone_WritesNoOutput()
+    {
+        var other = AddGroup(Root, 5);
+        undo.Clear();
+
+        Assert.False(rules.MoveItem(other, Root, Root, 0).Moved);
+        Assert.False(rules.MoveItem(other, Root, Root, 0).Moved);
+
+        Assert.Equal(5, other.SelectedOutput.Value);
+        Assert.Equal(0, undo.StepCount);
+    }
+}

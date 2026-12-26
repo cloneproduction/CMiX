@@ -1,0 +1,134 @@
+// SPDX-FileCopyrightText: 2017-2026 CloneProduction Shanghai Company Limited and CMiX contributors
+// SPDX-License-Identifier: LGPL-3.0-or-later
+
+using CMiX.Core.Entities;
+using CMiX.Core.Prefabs;
+using CMiX.Core.Prefabs.Managers;
+using CMiX.Core.Rendering;
+using CMiX.Core.Rendering.Cameras;
+using CMiX.Core.Rendering.Lights;
+using CMiX.Foundation;
+using CMiX.Foundation.Undo;
+
+namespace CMiX.Core.Compositing;
+
+// The rules of the stack actions: add content with its scene, group items, move an item with its output.
+public class StackRules
+{
+    private readonly OutputRules outputRules;
+    private readonly TransactionManager transactions;
+
+    public StackRules(OutputRules outputRules, TransactionManager transactions)
+    {
+        this.outputRules = outputRules;
+        this.transactions = transactions;
+    }
+
+    // Adds a scene with the name of the content, then the content into it. One undo step.
+    // A type that no list of a scene holds adds nothing and gives null.
+    public IControl AddItemInNewScene(PrefabManager stack, Type contentType)
+    {
+        if (stack is null || ListOfContent(contentType) is null)
+            return null;
+
+        IControl content = null;
+        stack.AddItem(typeof(Layer), added =>
+        {
+            var scene = (Layer)added;
+            ListOfContent(contentType)(scene).AddItem(contentType, item => content = item);
+
+            if (content is IPrefab prefab)
+                scene.Name.Value = prefab.Name.Value;
+
+            // A root item on output 0 shows on no output.
+            if (IsRoot(stack))
+                scene.SelectedOutput.Value = 1;
+        });
+
+        return content;
+    }
+
+    // Puts the items into a new group at the place of the first one. One undo step.
+    // An item that is not in the stack, or an item that cannot leave the stack, changes nothing and gives null.
+    public IControl GroupItems(PrefabManager stack, IReadOnlyList<IControl> items)
+    {
+        if (stack is null || items is null || items.Count == 0)
+            return null;
+
+        var stackItems = stack.ManagerData.Items;
+        if (items.Any(item => !stackItems.Contains(item)))
+            return null;
+
+        var ordered = items.Distinct().OrderBy(stackItems.IndexOf).ToList();
+        if (ordered.OfType<IMoveRestricted>().Any(item => item.GetItemsBlockingMove(stackItems).Count > 0))
+            return null;
+
+        var index = stackItems.IndexOf(ordered[0]);
+        var groupOutput = outputRules.OutputOf(ordered[0], stack);
+
+        IControl group = null;
+        stack.AddItem(typeof(Composition), added =>
+        {
+            group = added;
+            stack.MoveItemTo(group, index);
+
+            var groupStack = ((IStack)group).Stack;
+            var outputs = ordered.Select(item => outputRules.OutputAfterMove(item, stack, groupStack)).ToList();
+            for (var i = 0; i < ordered.Count; i++)
+            {
+                groupStack.MoveItemToManager(ordered[i], stack, i);
+                WriteOutput(ordered[i], outputs[i]);
+            }
+
+            if (IsRoot(stack))
+                WriteOutput(group, groupOutput);
+        });
+
+        return group;
+    }
+
+    // Moves an item to another stack and sets its output by OutputRules. One undo step.
+    // A move that is not done writes no output.
+    public MoveResult MoveItem(IControl item, PrefabManager source, PrefabManager target, int index)
+    {
+        if (item is null || source is null || target is null)
+            return MoveResult.None;
+
+        var output = outputRules.OutputAfterMove(item, source, target);
+        using (transactions.Begin())
+        {
+            var result = target.MoveItemToManager(item, source, index);
+            if (!result.Moved)
+                return result;
+
+            WriteOutput(item, output);
+            return result;
+        }
+    }
+
+    private bool IsRoot(PrefabManager stack) => !outputRules.FollowsItsGroup(stack);
+
+    private static void WriteOutput(IControl item, int output)
+    {
+        if (item is IComposable composable)
+            composable.SelectedOutput.Value = output;
+    }
+
+    // The list of a scene that holds the content type: entities, cameras or lights. Null for another type.
+    private static Func<Layer, PrefabManager> ListOfContent(Type contentType)
+    {
+        if (contentType is null)
+            return null;
+
+        if (typeof(IModelEntity).IsAssignableFrom(contentType))
+            return scene => scene.ModelEntityManager;
+
+        if (typeof(Camera).IsAssignableFrom(contentType))
+            return scene => scene.CameraManager;
+
+        if (typeof(LightEntity).IsAssignableFrom(contentType))
+            return scene => scene.LightManager;
+
+        return null;
+    }
+}

@@ -27,6 +27,7 @@ public class TwoPeerTests
             Messenger = provider.GetRequiredService<ControlMessenger>();
             Origins = provider.GetRequiredService<ChangeOrigins>();
             UndoManager = provider.GetRequiredService<UndoManager>();
+            StackRules = provider.GetRequiredService<StackRules>();
             provider.GetRequiredService<ControlRegistry>().ActivateAll();
         }
 
@@ -35,6 +36,7 @@ public class TwoPeerTests
         public ControlMessenger Messenger { get; }
         public ChangeOrigins Origins { get; }
         public UndoManager UndoManager { get; }
+        public StackRules StackRules { get; }
 
         public Layer Layer => (Layer)((Composition)Project.CompositionManager.ManagerData.Items[0]).LayerManager.ManagerData.Items[0];
     }
@@ -167,6 +169,23 @@ public class TwoPeerTests
         Assert.NotEqual(studio.Layer.ID, copy.ID);
         Assert.Equal(2, layers.ManagerData.Items.Count);
         AssertSameValues(studio, engine);
+    }
+
+    [Fact]
+    public void GroupItems_OfTwoItems_ReachesTheOtherPeer()
+    {
+        var (studio, engine) = NewPeers();
+        var root = studio.Project.CompositionManager;
+        root.AddItem(typeof(Composition));
+        root.AddItem(typeof(Composition));
+        var items = root.ManagerData.Items.ToList();
+
+        var group = (Composition)studio.StackRules.GroupItems(root, items);
+
+        var received = (Composition)Assert.Single(engine.Project.CompositionManager.ManagerData.Items);
+        Assert.Equal(group.ID, received.ID);
+        Assert.Equal(items.Select(item => item.ID), received.LayerManager.ManagerData.Items.Select(item => item.ID));
+        AssertSameItems(studio, engine);
     }
 
     [Fact]

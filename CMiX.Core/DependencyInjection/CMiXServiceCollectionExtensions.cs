@@ -55,6 +55,7 @@ public static class CMiXServiceCollectionExtensions
         services.AddSingleton<RenderListProcessor>();
         services.AddSingleton<RenderStepProcessor>();
         services.AddSingleton<OutputRules>();
+        services.AddSingleton<StackRules>();
         services.AddSingleton<AssetListProcessor>();
         services.AddSingleton<AssetRepository>();
         services.AddTransient<ManagerData>();
