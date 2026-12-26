@@ -155,38 +155,38 @@ public class TreeMoveBlockTests
     }
 
     // A light takes the translate modifier and refuses the scale modifier.
-    private static TreeNode ModifiersOfALightOfB(Scene scene)
+    private static TreeNode ALightOfB(Scene scene)
     {
         LayerOfB(scene, 1).LightManager.AddItem(typeof(LightEntity));
-        var light = Scene.Group<LightsGroup>(scene.LayerNodeOfB(1)).Children[0];
+        var light = Scene.Rows<LightsGroup>(scene.LayerNodeOfB(1))[0];
         light.IsExpanded = true;
-        return Scene.Group<ModifiersGroup>(light);
+        return light;
     }
 
     [Fact]
     public void DropBlock_ABlockWithAnEntryThatTheListRefuses_MovesNoEntry()
     {
         var scene = CreateScene();
-        var modifiers = ModifiersOfALightOfB(scene);
+        var light = ALightOfB(scene);
         var nodes = new[] { Modifier(scene, 0, 0), Modifier(scene, 0, 1) };
         var items = nodes.Select(node => node.Item!).ToArray();
         var entity = (Entity)EntitiesOf(scene.LayerOfA(0))[0];
 
-        scene.Tree.DropBlock(nodes, nodes[0], modifiers, DropPosition.Inside);
+        scene.Tree.DropBlock(nodes, nodes[0], light, DropPosition.Inside);
 
         Assert.Equal(items, entity.ModifierManager.ManagerData.Items);
-        Assert.Empty(modifiers.Lists[0].Manager.ManagerData.Items);
+        Assert.Empty(light.Lists[0].Manager.ManagerData.Items);
     }
 
     [Fact]
     public void DropBlock_ABlockWithAnEntryThatTheListRefuses_LeavesTheStackEmpty()
     {
         var scene = CreateScene();
-        var modifiers = ModifiersOfALightOfB(scene);
+        var light = ALightOfB(scene);
         var nodes = new[] { Modifier(scene, 0, 0), Modifier(scene, 0, 1) };
         scene.ClearUndo();
 
-        scene.Tree.DropBlock(nodes, nodes[0], modifiers, DropPosition.Inside);
+        scene.Tree.DropBlock(nodes, nodes[0], light, DropPosition.Inside);
 
         Assert.Equal(0, UndoCounts.StepsOf(scene.Undo));
         Assert.False(scene.Undo.CanRedo);
@@ -196,12 +196,12 @@ public class TreeMoveBlockTests
     public void DropBlock_ABlockWithAnEntryThatTheListRefuses_SendsNothing()
     {
         var scene = CreateScene();
-        var modifiers = ModifiersOfALightOfB(scene);
+        var light = ALightOfB(scene);
         var nodes = new[] { Modifier(scene, 0, 0), Modifier(scene, 0, 1) };
         var recorder = new RecordingMessageSender();
         scene.Provider.GetRequiredService<ControlMessenger>().Register(recorder);
 
-        scene.Tree.DropBlock(nodes, nodes[0], modifiers, DropPosition.Inside);
+        scene.Tree.DropBlock(nodes, nodes[0], light, DropPosition.Inside);
 
         Assert.Empty(recorder.Outgoing);
     }
@@ -224,13 +224,13 @@ public class TreeMoveBlockTests
     public void SlotsOf_ABlockWithAnEntryThatTheListRefuses_OffersNoSlotOnTheLight()
     {
         var scene = CreateScene();
-        var modifiers = ModifiersOfALightOfB(scene);
+        var light = ALightOfB(scene);
         var snapshot = TreeSnapshot.Of(scene.Tree.Roots);
 
         var slots = SlotsOf(snapshot, BlockOf(snapshot, new BlockNodes([Modifier(scene, 0, 0), Modifier(scene, 0, 1)], 0)));
 
         Assert.NotEmpty(slots);
-        Assert.DoesNotContain(slots, slot => ReferenceEquals(slot.ListPlace.List, modifiers.Lists[0].Manager));
+        Assert.DoesNotContain(slots, slot => ReferenceEquals(slot.ListPlace.List, light.Lists[0].Manager));
     }
 
     [Fact]
@@ -240,17 +240,16 @@ public class TreeMoveBlockTests
         foreach (var node in scene.All())
             node.IsExpanded = true;
         var snapshot = TreeSnapshot.Of(scene.Tree.Roots);
-        var entities = scene.Group<EntitiesGroup>(0).Children.ToArray();
-        var target = scene.Group<EntitiesGroup>(1).Children[0];
+        var entities = scene.Rows<EntitiesGroup>(0).ToArray();
+        var target = scene.Rows<EntitiesGroup>(1)[0];
         var block = BlockOf(snapshot, new BlockNodes(entities, 1));
         var slot = SlotsOf(snapshot, block).Single(slot => ReferenceEquals(slot.Target, target) && slot.Position == DropPosition.Before);
 
         var moved = TreeMove.Of(snapshot, block, slot);
 
-        var holder = TreeKeys.Of(scene.Group<EntitiesGroup>(1));
+        var holder = TreeKeys.Of(scene.LayerNodeOfA(1));
         var items = entities.Select(entity => (object)entity.Item!).Append(target.Item!);
         Assert.Equal(items, EntryOf(moved, holder).Children.Select(entry => entry.Key.Model));
-        Assert.DoesNotContain(EntryOf(moved, TreeKeys.Of(scene.LayerNodeOfA(0))).Children, entry => ReferenceEquals(entry.Key.Model, scene.Layer.ModelEntityManager));
     }
 
     private static void AddThreeEntitiesAndOne(Scene scene)

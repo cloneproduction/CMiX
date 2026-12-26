@@ -25,11 +25,11 @@ public class TreeScreenRequestsTests : IDisposable
     private readonly Window window;
     private readonly PanelProjectTree view;
 
-    // A with twelve layers. Each layer holds an Echo filter. Every card is open.
+    // A with 24 layers. Each layer holds an Echo filter. Every card is open.
     public TreeScreenRequestsTests()
     {
-        scene = CreateScene([12], s => s.Layer.TextureModifierManager.AddItem(typeof(Echo)));
-        for (var i = 1; i < 12; i++)
+        scene = CreateScene([24], s => s.Layer.TextureModifierManager.AddItem(typeof(Echo)));
+        for (var i = 1; i < 24; i++)
             scene.LayerOfA(i).TextureModifierManager.AddItem(typeof(Echo));
         foreach (var node in scene.All())
             node.IsExpanded = true;
@@ -67,7 +67,7 @@ public class TreeScreenRequestsTests : IDisposable
 
     private void CloseTheParentsUnderTheComposition(TreeNode node)
     {
-        for (var parent = node.Parent; parent is not null && parent.Parent?.Parent is not null; parent = parent.Parent)
+        for (var parent = node.Parent; parent is not null && parent.Parent is not null; parent = parent.Parent)
             parent.IsExpanded = false;
         Settle();
     }

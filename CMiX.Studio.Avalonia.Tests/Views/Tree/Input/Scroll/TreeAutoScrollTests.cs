@@ -34,7 +34,7 @@ public class TreeAutoScrollTests : IDisposable
     {
         scene = CreateScene([2, 1], s => AddKinds(s.Layer));
         TestServiceProviderFactory.ExpandAll(scene.Tree);
-        var screen = TreeTestScreen.Show(scene.Tree, 400, 300);
+        var screen = TreeTestScreen.Show(scene.Tree, 400, 200);
         view = screen.View;
         window = screen.Window;
     }
@@ -49,7 +49,7 @@ public class TreeAutoScrollTests : IDisposable
 
     private ScrollViewer Scroller => view.GetVisualDescendants().OfType<ScrollViewer>().First(scroller => scroller.Name == "scroller");
 
-    private TreeNode Entity(int index) => scene.Group<EntitiesGroup>(0).Children[index];
+    private TreeNode Entity(int index) => scene.Rows<EntitiesGroup>(0)[index];
 
     private Point InScroller(double y) => Scroller.TranslatePoint(new Point(PressX, y), window)!.Value;
 

@@ -30,7 +30,7 @@ public class PanelFocusCycleTests : IDisposable
     {
         public ProjectTree Tree => ViewModel.ProjectTree;
         public PanelProjectTree View => Left.GetVisualDescendants().OfType<PanelProjectTree>().Single();
-        public TreeNode LayerNode => Tree.CompositionNodes()[0].Children[0].Children[0];
+        public TreeNode LayerNode => Tree.CompositionNodes()[0].Children[0];
         public EntryTree LayerItem => View.Entries.EntryOf(LayerNode)!;
         public ComboBox RightPicker => Right.FindControl<ComboBox>("picker")!;
         public object? Focused => Window.FocusManager!.GetFocusedElement();

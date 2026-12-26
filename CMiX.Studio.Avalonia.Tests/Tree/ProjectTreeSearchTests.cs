@@ -68,35 +68,6 @@ public class ProjectTreeSearchTests
     }
 
     [Fact]
-    public void Search_AGroupNameWithNoMatchBelow_IsNotAMatch()
-    {
-        var scene = CreateScene([2]);
-        var group = Scene.LayersOf(scene.NodeA);
-
-        scene.Tree.SearchText = group.Header;
-
-        Assert.False(group.HasSearchMatchBelow);
-        Assert.False(group.IsSearchMatch);
-        Assert.Null(group.SearchHighlight);
-        Assert.DoesNotContain(group, scene.Tree.SearchMatches);
-    }
-
-    [Fact]
-    public void Search_AGroupNameWithAMatchBelow_IsAMatch()
-    {
-        var scene = CreateScene([2]);
-        var group = Scene.LayersOf(scene.NodeA);
-        Rename(scene.LayerOfA(1), group.Header + " Kick");
-
-        scene.Tree.SearchText = group.Header;
-
-        Assert.True(group.IsSearchMatch);
-        var matches = scene.Tree.SearchMatches.ToList();
-        Assert.Contains(group, matches);
-        Assert.True(matches.IndexOf(group) < matches.IndexOf(scene.LayerNodeOfA(1)));
-    }
-
-    [Fact]
     public void Search_AName_MatchesTheEntryWithThatName()
     {
         var scene = CreateScene([2]);
@@ -126,18 +97,6 @@ public class ProjectTreeSearchTests
         scene.Tree.SearchText = "  eCHo ";
 
         Assert.Equal([NodeOf(scene, echo)], scene.Tree.SearchMatches);
-    }
-
-    [Fact]
-    public void Search_AGroupEntry_MatchesOnItsHeaderOnly()
-    {
-        var scene = CreateScene([1], s => s.Layer.TextureModifierManager.AddItem(typeof(Echo)));
-        var filters = scene.Group<FiltersGroup>(0);
-        Rename(filters.Children[0].Item!, filters.Header);
-
-        scene.Tree.SearchText = filters.Header;
-
-        Assert.True(filters.IsSearchMatch);
     }
 
     [Fact]

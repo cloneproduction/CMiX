@@ -17,11 +17,11 @@ public class TreeLayoutTests
     // The nodes only give the identity of the entries. The tests build the entries by hand.
     private readonly TreeNode[] nodes = CreateScene([8]).All().ToArray();
 
-    private TreeEntry Item(int node, int depth) => new(KeyOf(node), nodes[node], depth, false, false, false, []);
+    private TreeEntry Item(int node, int depth) => new(KeyOf(node), nodes[node], depth, false, false, []);
 
-    private TreeEntry OpenCard(int node, int depth, params TreeEntry[] children) => new(KeyOf(node), nodes[node], depth, true, false, true, children);
+    private TreeEntry OpenCard(int node, int depth, params TreeEntry[] children) => new(KeyOf(node), nodes[node], depth, true, true, children);
 
-    private TreeEntry ClosedCard(int node, int depth, params TreeEntry[] children) => new(KeyOf(node), nodes[node], depth, true, false, false, children);
+    private TreeEntry ClosedCard(int node, int depth, params TreeEntry[] children) => new(KeyOf(node), nodes[node], depth, true, false, children);
 
     private static readonly double EntryHeight = TreeSizes.Default.EntryHeight;
 
@@ -133,8 +133,8 @@ public class TreeLayoutTests
 
         var layout = TreeLayout.Of(TreeSnapshot.Of(scene.Tree.Roots), TreeSizes.Default);
 
-        Assert.Equal(5, layout.Places.Count);
-        Assert.Equal(4 * Pitch, PlaceOf(layout, scene.LayerNodeOfA(1)).Y);
+        Assert.Equal(3, layout.Places.Count);
+        Assert.Equal(2 * Pitch, PlaceOf(layout, scene.LayerNodeOfA(1)).Y);
     }
 
     private static TreePlace PlaceOf(TreeLayout layout, TreeNode node) => Assert.IsType<TreePlace>(layout.PlaceOf(TreeKeys.Of(node)));

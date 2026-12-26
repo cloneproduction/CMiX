@@ -38,9 +38,9 @@ public class TreeHoverAndSelectionTests : IDisposable
 
     private TreeNode Layer => scene.LayerNodeOfA(0);
 
-    private TreeNode Entities => scene.Group<EntitiesGroup>(0);
+    private TreeNode Composition => scene.NodeA;
 
-    private TreeNode Entity => Entities.Children[0];
+    private TreeNode Entity => scene.Rows<EntitiesGroup>(0)[0];
 
     private EntryTree EntryOf(TreeNode node) => Assert.IsType<EntryTree>(view.Entries.EntryOf(TreeKeys.Of(node)));
 
@@ -145,7 +145,6 @@ public class TreeHoverAndSelectionTests : IDisposable
         Assert.Equal(Token("EntrySelectedBrush"), FillOf(entry.Background));
         Assert.Equal(global::Avalonia.Media.Colors.Transparent, FillOf(AreaOf(Layer).Surface.Background));
         Assert.Equal(Token("ActiveForegroundBrush"), TextOf(entry));
-        Assert.Equal(Token("TextQuietBrush"), TextOf(EntryOf(Entities)));
         Assert.Equal(Token("TextQuietBrush"), TextOf(EntryOf(Entity)));
         Assert.Equal(global::Avalonia.Media.Colors.Transparent, FillOf(EntryOf(Entity).Background));
     }
@@ -221,26 +220,26 @@ public class TreeHoverAndSelectionTests : IDisposable
     [AvaloniaFact]
     public void Hover_ACardInASelectedCard_LightsOnlyItsHeaderEntry()
     {
-        Select(Layer);
-        var entry = EntryOf(Entities);
+        Select(Composition);
+        var entry = EntryOf(Layer);
 
         window.Hover(BlankOf(entry));
 
-        Assert.Equal(Token("EntrySelectedBrush"), FillOf(EntryOf(Layer).Background));
+        Assert.Equal(Token("EntrySelectedBrush"), FillOf(EntryOf(Composition).Background));
         Assert.Equal(Token("EntryHoverBrush"), FillOf(entry.Background));
+        Assert.Equal(global::Avalonia.Media.Colors.Transparent, FillOf(AreaOf(Composition).Surface.Background));
         Assert.Equal(global::Avalonia.Media.Colors.Transparent, FillOf(AreaOf(Layer).Surface.Background));
-        Assert.Equal(global::Avalonia.Media.Colors.Transparent, FillOf(AreaOf(Entities).Surface.Background));
     }
 
     [AvaloniaFact]
     public void Show_NestedCards_PaintTheInnerCardAbove()
     {
-        Entities.IsExpanded = false;
+        Layer.IsExpanded = false;
         window.Settle();
-        Entities.IsExpanded = true;
+        Layer.IsExpanded = true;
         window.Settle();
 
-        Assert.True(AreaOf(Entities).ZIndex > AreaOf(Layer).ZIndex);
+        Assert.True(AreaOf(Layer).ZIndex > AreaOf(Composition).ZIndex);
         var highestArea = view.Entries.Surfaces.Areas.Max(area => area.ZIndex);
         Assert.All(view.Entries.RealizedEntries, entry => Assert.True(entry.ZIndex > highestArea));
     }

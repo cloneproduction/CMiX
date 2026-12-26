@@ -22,14 +22,12 @@ public sealed class TreeDrop
 
     public DropMove Move(TreeNode root, TreeNode source, TreeNode target, DropPosition position)
     {
-        var inside = TreeDropRules.InsideOf(source, target);
         var movedItem = source.Item;
         var outcome = dropRules.Drop(source, target, position);
         if (!outcome.Moved)
             return new DropMove(outcome, null);
 
-        // A layer entry passes the item to its group, so the group opens too.
-        var owner = position == DropPosition.Inside ? inside : target.Parent;
+        var owner = position == DropPosition.Inside ? target : target.Parent;
         OpenHolders(owner);
 
         // Search under the holder only. A shared item is also under other layers.

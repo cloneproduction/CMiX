@@ -298,20 +298,17 @@ public class SectionBadgesTests : IDisposable
     }
 
     [AvaloniaFact]
-    public void Style_CardsOfItemsWithNoModulatorList_ShowNoBadgeAndGiveNoBindingError()
+    public void Style_TheCardOfAModulatorWithNoModulatorList_ShowsNoBadgeAndGivesNoBindingError()
     {
-        var composition = (Composition)provider.GetRequiredService<ControlFactory>().Create(typeof(Composition));
-        composition.LayerManager.AddItem(typeof(Layer));
         var filter = NewKaleidoscope();
         filter.ModulatorManager.AddItem(typeof(RandomModulator));
-        var layers = new ListCardComposable { ItemType = typeof(Layer), DataContext = composition.LayerManager };
         var modulators = new ListModulators { DataContext = filter };
         var originalSink = Logger.Sink;
         var sink = new RecordingLogSink(originalSink);
         Logger.Sink = sink;
         try
         {
-            windows.Add(new Window { Content = new StackPanel { Children = { layers, modulators } }, Width = 400, Height = 1200 }).Show();
+            windows.Add(new Window { Content = new StackPanel { Children = { modulators } }, Width = 400, Height = 1200 }).Show();
             TestServiceProviderFactory.Pump();
         }
         finally
@@ -319,9 +316,8 @@ public class SectionBadgesTests : IDisposable
             Logger.Sink = originalSink;
         }
 
-        var cards = new Control[] { layers, modulators }.SelectMany(list => list.GetVisualDescendants().OfType<Card>()).ToList();
-        Assert.Equal(2, cards.Count);
-        Assert.All(cards, card => Assert.Empty(SectionBadges.GetState(card)!.KindCounts));
+        var card = Assert.Single(modulators.GetVisualDescendants().OfType<Card>());
+        Assert.Empty(SectionBadges.GetState(card)!.KindCounts);
         Assert.DoesNotContain(sink.Entries, entry => entry.Area == LogArea.Binding && entry.FlattenedText.Contains("ModulatorManager"));
     }
 

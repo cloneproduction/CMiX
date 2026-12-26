@@ -21,6 +21,7 @@ public sealed class TreeList : IDisposable
         this.entry = entry;
         Manager = group.Manager;
         OwnerItem = group.Owner;
+        Group = group;
         Kind = group.GetType();
         Category = group.Category;
 
@@ -31,6 +32,9 @@ public sealed class TreeList : IDisposable
     public PrefabManager Manager { get; }
 
     public IControl OwnerItem { get; }
+
+    // The kind of the list, for the Add menu.
+    public TreeGroup Group { get; }
 
     // Two lists of the same kind can trade their items.
     public Type Kind { get; }

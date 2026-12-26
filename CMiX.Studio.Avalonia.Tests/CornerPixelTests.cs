@@ -458,7 +458,7 @@ public class CornerPixelTests
         var tree = viewModel.ProjectTree;
         TestServiceProviderFactory.ExpandAll(tree);
         tree.Interface.ShowKeyHints = false;
-        var layerNode = tree.CompositionNodes()[0].Children[0].Children[0];
+        var layerNode = tree.CompositionNodes()[0].Children[0];
         tree.SelectedNode = layerNode;
         tree.Inspect(layerNode);
         if (choice == PanelChoice.Tree)

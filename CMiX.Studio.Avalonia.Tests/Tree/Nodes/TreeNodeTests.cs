@@ -31,15 +31,6 @@ public class TreeNodeTests
     }
 
     [Fact]
-    public void EntryIconKey_AGroupNode_IsTheFolder()
-    {
-        var group = Scene.LayersOf(CreateScene().NodeA);
-
-        Assert.NotEqual(TreeEntryIcons.GroupKey, group.IconKey);
-        Assert.Equal(TreeEntryIcons.GroupKey, group.EntryIconKey);
-    }
-
-    [Fact]
     public void Header_AnEmptyCommitOnANullName_KeepsTheNameAndMakesNoUndoStep()
     {
         var scene = CreateScene();
@@ -92,12 +83,12 @@ public class TreeNodeTests
     public void IsUnderHiddenParent_TheChildOfAMutedNode_IsTrue()
     {
         var scene = CreateScene(fill: s => AddKinds(s.LayerOfA(1)));
-        var entity = scene.Group<EntitiesGroup>(1).Children[0];
+        var entity = scene.Rows<EntitiesGroup>(1)[0];
 
         scene.LayerOfA(0).Solo.Value = true;
 
         Assert.True(entity.IsUnderHiddenParent);
-        Assert.False(scene.Group<EntitiesGroup>(0).IsUnderHiddenParent);
+        Assert.False(scene.LayerNodeOfA(0).IsUnderHiddenParent);
     }
 
     [Fact]
@@ -135,7 +126,7 @@ public class TreeNodeTests
     {
         var scene = CreateScene(fill: s => s.A.LayerManager.AddItem(typeof(Gradient)));
 
-        var node = Scene.LayersOf(scene.NodeA).Children.Single(child => child.Item is Gradient);
+        var node = Scene.LayersOf(scene.NodeA).Single(child => child.Item is Gradient);
 
         Assert.True(node.IsInStack);
     }
@@ -145,7 +136,7 @@ public class TreeNodeTests
     {
         var scene = CreateScene(fill: s => s.Project.CompositionManager.AddItem(typeof(Gradient)));
 
-        var node = scene.Tree.Roots.Single(root => root.Group is CompositionsGroup).Children.Single(child => child.Item is Gradient);
+        var node = scene.Tree.Roots.Single(child => child.Item is Gradient);
 
         Assert.True(node.IsInStack);
     }
@@ -158,20 +149,19 @@ public class TreeNodeTests
             AddKinds(s.LayerOfA(0));
             ((Entity)s.LayerOfA(0).ModelEntityManager.ManagerData.Items[0]).Texture.DiffuseTexture.TextureManager.AddItem(typeof(Gradient));
         });
-        var entity = scene.Group<EntitiesGroup>(0).Children[0];
+        var entity = scene.Rows<EntitiesGroup>(0)[0];
 
-        var node = entity.Children.Single(group => group.Group is TexturesGroup).Children.Single(child => child.Item is Gradient);
+        var node = entity.Rows<TexturesGroup>().Single(child => child.Item is Gradient);
 
         Assert.False(node.IsInStack);
     }
 
     [Fact]
-    public void IsInStack_ALayerAndAGroupEntry_IsTrueForTheLayerAndFalseForTheGroup()
+    public void IsInStack_ALayer_IsTrue()
     {
         var scene = CreateScene();
 
         Assert.True(scene.LayerNodeOfA(0).IsInStack);
-        Assert.False(Scene.LayersOf(scene.NodeA).IsInStack);
     }
 
     [Fact]
@@ -216,21 +206,13 @@ public class TreeNodeTests
     }
 
     [Fact]
-    public void IndexInOwner_AGroupEntry_GivesMinusOne()
-    {
-        var group = Scene.LayersOf(CreateScene().NodeA);
-
-        Assert.Equal(-1, group.IndexInOwner);
-    }
-
-    [Fact]
     public void BadgesIsOpen_AFilterAddedToALiveTree_IsFalseAndTheEntryStaysExpanded()
     {
         var scene = CreateScene();
 
         scene.Layer.TextureModifierManager.AddItem(typeof(Blur));
 
-        var blur = Assert.Single(scene.Group<FiltersGroup>(0).Children);
+        var blur = Assert.Single(scene.Rows<FiltersGroup>(0));
         Assert.Empty(blur.Children);
         Assert.True(blur.IsExpanded);
         Assert.False(blur.Badges.IsOpen);
@@ -240,16 +222,16 @@ public class TreeNodeTests
     public void BadgesIsOpen_TheFirstChildAddedAndTheLastRemoved_FollowsTheChildren()
     {
         var scene = CreateScene();
-        var filters = scene.Group<FiltersGroup>(0);
-        Assert.True(filters.IsExpanded);
-        Assert.False(filters.Badges.IsOpen);
+        var layer = scene.LayerNodeOfA(0);
+        Assert.True(layer.IsExpanded);
+        Assert.False(layer.Badges.IsOpen);
 
         scene.Layer.TextureModifierManager.AddItem(typeof(Blur));
-        Assert.True(filters.Badges.IsOpen);
+        Assert.True(layer.Badges.IsOpen);
 
         scene.Layer.TextureModifierManager.RemoveItem(scene.Layer.TextureModifierManager.ManagerData.Items[0]);
-        Assert.False(filters.Badges.IsOpen);
-        Assert.True(filters.IsExpanded);
+        Assert.False(layer.Badges.IsOpen);
+        Assert.True(layer.IsExpanded);
     }
 
     [Fact]
@@ -282,7 +264,8 @@ public class TreeNodeTests
     public void BadgesShowsMissingSign_AnImageWithNoFile_IsTrueWhenOpenAndWhenClosed()
     {
         var scene = CreateScene(fill: s => s.A.LayerManager.AddItem(typeof(Image)));
-        var node = Scene.LayersOf(scene.NodeA).Children.Single(child => child.Item is Image);
+        var node = Scene.LayersOf(scene.NodeA).Single(child => child.Item is Image);
+        ((Image)node.Item!).TextureModifierManager.AddItem(typeof(Blur));
 
         ((Image)node.Item!).AssetSelector.FilePath.Value = "missing.png";
         Assert.True(node.Badges.IsOpen);

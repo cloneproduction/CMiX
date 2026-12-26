@@ -10,16 +10,36 @@ namespace CMiX.Studio.Avalonia.Tree.Move;
 
 public sealed class TreeSnapshot
 {
+    // A snapshot with no root node: its root entry shows no list.
     public TreeSnapshot(IReadOnlyList<TreeEntry> roots)
     {
-        Roots = roots;
+        Root = new TreeEntry(new TreeEntryKey(this, null), null, -1, IsCard: false, IsExpanded: true, roots);
     }
 
-    public IReadOnlyList<TreeEntry> Roots { get; }
+    public TreeSnapshot(TreeEntry root)
+    {
+        Root = root;
+    }
+
+    // The entry of the root node: it shows the top list, so a drop at the top has a holder. The tree draws no row for it.
+    public TreeEntry Root { get; }
+
+    public IReadOnlyList<TreeEntry> Roots => Root.Children;
 
     public static TreeSnapshot Of(IEnumerable<TreeNode> roots) => Of(roots, TreeSearchFilter.None);
 
-    public static TreeSnapshot Of(IEnumerable<TreeNode> roots, TreeSearchFilter filter) => new(EntriesOf(roots, 0, null, filter));
+    public static TreeSnapshot Of(IEnumerable<TreeNode> roots, TreeSearchFilter filter)
+    {
+        var shown = roots.ToArray();
+        if (shown.FirstOrDefault()?.Parent is not { } rootNode)
+            return new TreeSnapshot(EntriesOf(shown, 0, null, filter));
+
+        // The top entries keep no parent key: the root entry is only the holder of a drop at the top.
+        return new TreeSnapshot(new TreeEntry(TreeEntryKey.Of(rootNode, null), rootNode, -1, IsCard: false, IsExpanded: true, EntriesOf(shown, 0, null, filter))
+        {
+            Lists = rootNode.Lists.Select(list => list.Manager).ToArray(),
+        });
+    }
 
     public IReadOnlyList<TreeEntry> VisibleEntries()
     {
@@ -61,10 +81,10 @@ public sealed class TreeSnapshot
     }
 
     private static IReadOnlyList<TreeEntry> EntriesOf(IEnumerable<TreeNode> nodes, int depth, TreeEntryKey? parent, TreeSearchFilter filter) =>
-        nodes.Where(filter.Shows).Select(node => EntryOf(node, depth, TreeEntryKey.Of(node, parent), filter)).Where(entry => entry.IsShown).ToArray();
+        nodes.Where(filter.Shows).Select(node => EntryOf(node, depth, TreeEntryKey.Of(node, parent), filter)).ToArray();
 
     private static TreeEntry EntryOf(TreeNode node, int depth, TreeEntryKey key, TreeSearchFilter filter) =>
-        new(key, node, depth, IsCard(node), node.Group is not null, filter.ShowsOpen(node), EntriesOf(node.Children, depth + 1, key, filter))
+        new(key, node, depth, IsCard(node), filter.ShowsOpen(node), EntriesOf(node.Children, depth + 1, key, filter))
         {
             List = node.Owner,
             Lists = node.Lists.Select(list => list.Manager).ToArray(),

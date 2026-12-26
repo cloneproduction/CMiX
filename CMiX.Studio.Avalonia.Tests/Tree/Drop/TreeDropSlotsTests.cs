@@ -46,9 +46,9 @@ public class TreeDropSlotsTests
         layer2.TextureModifierManager.AddItem(typeof(Blur));
     }
 
-    private static TreeNode Entity(Scene scene, int layer, int index) => scene.Group<EntitiesGroup>(layer).Children[index];
+    private static TreeNode Entity(Scene scene, int layer, int index) => scene.Rows<EntitiesGroup>(layer)[index];
 
-    private static TreeNode Modifier(Scene scene, int entity, int index) => Scene.Group<ModifiersGroup>(Entity(scene, 0, entity)).Children[index];
+    private static TreeNode Modifier(Scene scene, int entity, int index) => Scene.Rows<ModifiersGroup>(Entity(scene, 0, entity))[index];
 
     // The entries that show, from top to bottom.
     private static List<TreeNode> ShownEntries(IEnumerable<TreeNode> nodes) =>
@@ -130,9 +130,9 @@ public class TreeDropSlotsTests
     {
         var scene = CreateScene();
 
-        var slots = CheckSlots(scene, Scene.Group<FiltersGroup>(scene.LayerNodeOfA(0)).Children[0]);
+        var slots = CheckSlots(scene, Scene.Rows<FiltersGroup>(scene.LayerNodeOfA(0))[0]);
 
-        Assert.Contains(new DropSlot(Scene.Group<FiltersGroup>(scene.LayerNodeOfA(1)).Children[0], DropPosition.Before, IsStart: false), slots.Slots);
+        Assert.Contains(new DropSlot(Scene.Rows<FiltersGroup>(scene.LayerNodeOfA(1))[0], DropPosition.Before, IsStart: false), slots.Slots);
     }
 
     [Fact]
@@ -150,20 +150,7 @@ public class TreeDropSlotsTests
     {
         var scene = CreateScene();
 
-        CheckSlots(scene, Scene.Group<CamerasGroup>(scene.LayerNodeOfA(0)).Children[0]);
-    }
-
-    [Fact]
-    public void New_AGroup_ListsNoSlot()
-    {
-        var scene = CreateScene();
-
-        var slots = new TreeDropSlots(scene.Tree, scene.Group<EntitiesGroup>(0));
-
-        Assert.Empty(slots.Slots);
-        Assert.Equal(-1, slots.StartIndex);
-        Assert.Equal(-1, slots.Next(-1));
-        Assert.Equal(-1, slots.Previous(-1));
+        CheckSlots(scene, Scene.Rows<CamerasGroup>(scene.LayerNodeOfA(0))[0]);
     }
 
     // After an entry and Before the next entry are one place: the list keeps Before.
@@ -190,18 +177,15 @@ public class TreeDropSlotsTests
         var scene = CreateScene();
         var source = Entity(scene, 0, 0);
         var layer2 = scene.LayerNodeOfA(1);
-        var entities2 = scene.Group<EntitiesGroup>(1);
         var last = Entity(scene, 1, 0);
 
         var slots = CheckSlots(scene, source);
 
         Assert.True(scene.Tree.CanDrop(source, layer2, DropPosition.Inside));
-        Assert.True(scene.Tree.CanDrop(source, entities2, DropPosition.Inside));
-        Assert.DoesNotContain(slots.Slots, slot => slot.Position == DropPosition.Inside && (slot.Target == layer2 || slot.Target == entities2));
+        Assert.DoesNotContain(slots.Slots, slot => slot.Position == DropPosition.Inside && slot.Target == layer2);
         var after = slots.Slots.ToList().IndexOf(new DropSlot(last, DropPosition.After, IsStart: false));
         Assert.True(after >= 0);
         Assert.Equal(after, slots.IndexOf(layer2, DropPosition.Inside));
-        Assert.Equal(after, slots.IndexOf(entities2, DropPosition.Inside));
     }
 
     // A closed entry shows no entries under it, so Inside is its only place. The drop opens the entry.
@@ -241,7 +225,7 @@ public class TreeDropSlotsTests
 
         Assert.Equal(slots.StartIndex, slots.IndexOf(source, DropPosition.After));
         Assert.Equal(slots.StartIndex, slots.IndexOf(scene.LayerNodeOfA(1), DropPosition.Before));
-        Assert.Equal(-1, slots.IndexOf(scene.Group<EntitiesGroup>(0), DropPosition.Inside));
+        Assert.Equal(-1, slots.IndexOf(Entity(scene, 0, 0), DropPosition.Inside));
     }
 
     [Fact]

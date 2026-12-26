@@ -43,7 +43,7 @@ public class TogglesRowTests : IDisposable
 
     private TreeNode Layer => scene.LayerNodeOfA(0);
 
-    private TreeNode Entity => scene.Group<EntitiesGroup>(0).Children[0];
+    private TreeNode Entity => scene.Rows<EntitiesGroup>(0)[0];
 
     private EntryTree EntryOf(TreeNode node) => Assert.IsType<EntryTree>(view.Entries.EntryOf(TreeKeys.Of(node)));
 
@@ -93,17 +93,19 @@ public class TogglesRowTests : IDisposable
     }
 
     [AvaloniaFact]
-    public void Arrange_TheTogglesOfALayerAndOfAGroup_PutTheEyesInOneColumn()
+    public void Arrange_TheTogglesOfALayerAndOfAnEntity_PutTheEyesInOneColumn()
     {
+        Layer.IsExpanded = true;
+        window.Settle();
         var layerEye = ToggleNamed(EntryOf(Layer).Toggles, "visibilityToggle");
-        var groupEye = ToggleNamed(EntryOf(Scene.LayersOf(scene.NodeA)).Toggles, "groupHideToggle");
+        var entityEye = ToggleNamed(EntryOf(Entity).Toggles, "visibilityToggle");
         var toggles = EntryOf(Layer).Toggles;
         var mask = ToggleNamed(toggles, "maskToggle");
         var solo = ToggleNamed(toggles, "soloToggle");
         var size = (double)Application.Current!.FindResource("ControlHeightXS")!;
         var gap = (double)Application.Current!.FindResource("SpacingIcons")!;
 
-        Assert.Equal(layerEye.TranslatePoint(new Point(0, 0), window)!.Value.X, groupEye.TranslatePoint(new Point(0, 0), window)!.Value.X, 0.5);
+        Assert.Equal(layerEye.TranslatePoint(new Point(0, 0), window)!.Value.X, entityEye.TranslatePoint(new Point(0, 0), window)!.Value.X, 0.5);
         Assert.Equal((double)Application.Current!.FindResource("TreeToggleWidth")!, toggles.Bounds.Width, 0.5);
         Assert.Equal(gap, mask.TranslatePoint(new Point(0, 0), toggles)!.Value.X, 0.5);
         Assert.Equal(gap + 1 * (size + gap), solo.TranslatePoint(new Point(0, 0), toggles)!.Value.X, 0.5);
@@ -120,12 +122,6 @@ public class TogglesRowTests : IDisposable
         var fill = solo.GetVisualDescendants().OfType<Border>().Single(border => border.Name == "border");
         Assert.True(solo.IsChecked);
         Assert.Equal(Token("SoloOnBrush"), ColorOf(fill.Background));
-    }
-
-    [AvaloniaFact]
-    public void Toggles_OfAGroupEntry_AreTheHideButtonOnly()
-    {
-        Assert.Equal(new[] { "groupHideToggle" }, NamesOf(EntryOf(Scene.LayersOf(scene.NodeA)).Toggles));
     }
 
     [AvaloniaFact]
@@ -188,20 +184,6 @@ public class TogglesRowTests : IDisposable
 
         Assert.NotEqual(before, after);
         Assert.Equal(before, ValueOf(name));
-    }
-
-    [AvaloniaFact]
-    public void Click_TheHideButtonOfAGroup_SetsHiddenOnTheListAndBack()
-    {
-        var group = Scene.LayersOf(scene.NodeA);
-        var before = group.Group!.Manager.Hidden.Value;
-
-        window.Click(ToggleNamed(EntryOf(group).Toggles, "groupHideToggle"));
-        var after = group.Group.Manager.Hidden.Value;
-        window.Click(ToggleNamed(EntryOf(group).Toggles, "groupHideToggle"));
-
-        Assert.NotEqual(before, after);
-        Assert.Equal(before, group.Group.Manager.Hidden.Value);
     }
 
     private bool ValueOf(string name)

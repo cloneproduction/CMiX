@@ -70,7 +70,6 @@ public class CaptionBindingTests
         ("Modulation/Modulators/", null, NoLabelYet),
         ("Modulation/ListModulators.axaml", null, NotACoreValue),
         ("Modulation/SectionEntityModifiers.axaml", null, NotACoreValue),
-        ("Shell/Areas/PanelInspector.axaml", null, NotACoreValue),
         ("Shell/Dialogs/", null, NotACoreValue),
         ("Shell/Networking/", null, NotACoreValue),
         ("Shell/Settings/", null, NotACoreValue),

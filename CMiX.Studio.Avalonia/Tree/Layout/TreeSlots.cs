@@ -67,19 +67,7 @@ public sealed class TreeSlots
     {
         if (dropRules.PlaceOf(source, node, DropPosition.Inside) is { } listPlace)
             slots.Add(new SlotAtDepth(new TreeSlot(node, DropPosition.Inside, listPlace, entry.Key), entry.Depth));
-        else
-            AddInsideHiddenGroups(entry, node, source, slots);
     }
-
-    // A drop Inside the card lands in its empty list of the kind of the source.
-    private void AddInsideHiddenGroups(TreeEntry entry, TreeNode node, TreeNode source, List<SlotAtDepth> slots)
-    {
-        foreach (var group in node.Children.Where(IsHiddenGroup))
-            if (dropRules.PlaceOf(source, group, DropPosition.Inside) is { } listPlace)
-                slots.Add(new SlotAtDepth(new TreeSlot(group, DropPosition.Inside, listPlace, entry.Key), entry.Depth + 1));
-    }
-
-    private static bool IsHiddenGroup(TreeNode node) => node.Group is not null && node.Children.Count == 0;
 
     // The drag opens a closed card with entries first, then the slots are made again.
     private static bool OffersInside(TreeEntry entry) =>

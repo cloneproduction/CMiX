@@ -41,9 +41,9 @@ public class TreeFocusTests : IDisposable
 
     private TreeNode Layer => scene.LayerNodeOfA(0);
 
-    private TreeNode Entities => scene.Group<EntitiesGroup>(0);
+    private TreeNode[] Entities => scene.Rows<EntitiesGroup>(0);
 
-    private TreeNode Entity => Entities.Children[0];
+    private TreeNode Entity => Entities[0];
 
     private EntryTree EntryOf(TreeNode node) => Assert.IsType<EntryTree>(view.Entries.EntryOf(node));
 
@@ -85,7 +85,7 @@ public class TreeFocusTests : IDisposable
     public void Click_TheToggleOfAnotherEntry_GivesTheFocusBackToTheFocusedEntry()
     {
         FocusEntry(Entity);
-        var other = EntryOf(Entities.Children[1]);
+        var other = EntryOf(Entities[1]);
 
         window.Click(VisibilityToggleOf(other));
 
@@ -190,7 +190,7 @@ public class TreeFocusTests : IDisposable
         Tree.CursorNode = Entity;
         window.Settle();
 
-        Assert.False(Named(EntryOf(Entities.Children[1]), "cursorFrame").IsEffectivelyVisible);
+        Assert.False(Named(EntryOf(Entities[1]), "cursorFrame").IsEffectivelyVisible);
     }
 
     // The view leaves the window with the focus in an entry and comes back: the focus does not jump back into the entries.

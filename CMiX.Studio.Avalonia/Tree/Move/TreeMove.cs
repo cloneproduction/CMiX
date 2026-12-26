@@ -18,7 +18,7 @@ public static class TreeMove
     {
         var plan = TreeMovePlan.Of(block, slot);
         var holders = new List<TreeEntryKey>();
-        var moved = EntriesOf(snapshot.Roots, plan, holders);
+        var moved = EntryOf(snapshot.Root, plan, holders);
         return new TreeSnapshot(Opened(moved, OpenedBy(HoldersToOpen(plan, holders))));
     }
 
@@ -27,16 +27,13 @@ public static class TreeMove
         plan.IsInItsOwnList ? [plan.Holder] : holders;
 
     private static IReadOnlyList<TreeEntry> EntriesOf(IReadOnlyList<TreeEntry> entries, TreeMovePlan plan, List<TreeEntryKey> holders) =>
-        SameOr(entries, entries.Select(entry => EntryOf(entry, plan, holders)).Where(entry => entry.IsShown).ToArray());
+        SameOr(entries, entries.Select(entry => EntryOf(entry, plan, holders)).ToArray());
 
     private static TreeEntry EntryOf(TreeEntry entry, TreeMovePlan plan, List<TreeEntryKey> holders)
     {
         var children = EntriesOf(ChildrenWithoutSource(entry, plan), plan, holders);
         if (entry.Shows(plan.To))
             return entry with { Children = WithMovedEntry(entry, children, plan, holders) };
-
-        if (HasHiddenList(entry, children, plan))
-            return entry with { Children = WithGroupEntry(entry, children, plan, holders) };
 
         return ReferenceEquals(children, entry.Children) ? entry : entry with { Children = children };
     }
@@ -65,43 +62,24 @@ public static class TreeMove
         if (holder.Children.FirstOrDefault(child => ReferenceEquals(child.Key.Model, member.Item)) is { } own)
             return TreeMovePlan.KeepsItsOwnEntryOpen(member, own) ? own : Closed(own);
 
-        return NewEntryUnder(holder.Key, holder.Depth + 1, member, plan);
+        return NewEntryUnder(holder, member, plan);
     }
-
-    // The list has no entry yet because option E hides an empty list.
-    private static IReadOnlyList<TreeEntry> WithGroupEntry(TreeEntry parent, IReadOnlyList<TreeEntry> children, TreeMovePlan plan, List<TreeEntryKey> holders)
-    {
-        var key = new TreeEntryKey(plan.To, parent.Key);
-        holders.Add(key);
-        var group = plan.GroupNodeOf(parent);
-        var groupEntry = new TreeEntry(key, group, parent.Depth + 1, IsCard: true, IsGroup: true, group?.IsExpanded ?? false,
-            plan.Members.Select(member => NewEntryUnder(key, parent.Depth + 2, member, plan)).ToArray())
-        {
-            Lists = [plan.To],
-        };
-        var entries = children.ToList();
-        entries.Insert(TreeEntryLists.GroupIndexIn(TreeEntryLists.Of(parent), plan.To, children.Select(child => child.Key.Model)), groupEntry);
-        return entries;
-    }
-
-    private static bool HasHiddenList(TreeEntry entry, IReadOnlyList<TreeEntry> children, TreeMovePlan plan) =>
-        plan.HidesListIn(children.Select(child => child.Key.Model)) && TreeEntryLists.IndexOf(TreeEntryLists.Of(entry), plan.To) >= 0;
 
     // The entry in the holder of the slot keeps the source node. A second holder of the same list has no node.
-    private static TreeEntry NewEntryUnder(TreeEntryKey parent, int depth, TreeMoveMember member, TreeMovePlan plan) =>
-        parent.Equals(plan.Holder)
-            ? Closed(Moved(member.Entry, parent, depth)) with { List = plan.To }
-            : Closed(Mirrored(member.Entry, parent, depth)) with { List = plan.To };
+    private static TreeEntry NewEntryUnder(TreeEntry holder, TreeMoveMember member, TreeMovePlan plan) =>
+        holder.Key.Equals(plan.Holder)
+            ? Closed(Moved(member.Entry, holder.KeyOfChildren, holder.Depth + 1)) with { List = plan.To }
+            : Closed(Mirrored(member.Entry, holder.KeyOfChildren, holder.Depth + 1)) with { List = plan.To };
 
     private static TreeEntry Closed(TreeEntry entry) => entry with { IsExpanded = false };
 
-    private static TreeEntry Moved(TreeEntry entry, TreeEntryKey parent, int depth)
+    private static TreeEntry Moved(TreeEntry entry, TreeEntryKey? parent, int depth)
     {
         var key = new TreeEntryKey(entry.Key.Model, parent);
         return entry with { Key = key, Depth = depth, Children = entry.Children.Select(child => Moved(child, key, depth + 1)).ToArray() };
     }
 
-    private static TreeEntry Mirrored(TreeEntry entry, TreeEntryKey parent, int depth)
+    private static TreeEntry Mirrored(TreeEntry entry, TreeEntryKey? parent, int depth)
     {
         var key = new TreeEntryKey(entry.Key.Model, parent);
         return entry with { Key = key, Node = null, Depth = depth, Children = entry.Children.Select(child => Mirrored(child, key, depth + 1)).ToArray() };

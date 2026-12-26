@@ -22,7 +22,7 @@ internal record TreeMainScreen(IServiceProvider Provider, CMiX.Studio.Avalonia.V
     public PanelProjectTree View => Window.GetVisualDescendants().OfType<PanelProjectTree>().Single();
     public Composition Composition => (Composition)ViewModel.Project.CompositionManager.ManagerData.Items[0];
     public TreeNode CompositionNode => Tree.CompositionNodes()[0];
-    public TreeNode LayerNode(int index) => CompositionNode.Children[0].Children[index];
+    public TreeNode LayerNode(int index) => CompositionNode.Children[index];
     public Layer Layer(int index) => (Layer)Composition.LayerManager.ManagerData.Items[index];
     public UndoManager Undo => Provider.GetRequiredService<UndoManager>();
 

@@ -49,9 +49,9 @@ public class TreeEntryDragTests : IDisposable
 
     private TreeCandidate Picked => Drag.Look!.Candidate;
 
-    private TreeNode Entity(int index) => scene.Group<EntitiesGroup>(0).Children[index];
+    private TreeNode Entity(int index) => scene.Rows<EntitiesGroup>(0)[index];
 
-    private TreeNode Modifier(int index) => scene.Group<ModifiersGroup>(0).Children[index];
+    private TreeNode Modifier(int index) => scene.Rows<ModifiersGroup>(0)[index];
 
     private Point InWindow(double x, double y) => Panel.TranslatePoint(new Point(x, y), window)!.Value;
 
@@ -174,7 +174,7 @@ public class TreeEntryDragTests : IDisposable
     {
         Start(Entity(0));
 
-        MoveTo(PressX, Panel.Layout.PlaceOf(TreeKeys.Of(scene.Group<ModifiersGroup>(0)))!.Y + 16);
+        MoveTo(PressX, Panel.Layout.PlaceOf(TreeKeys.Of(scene.Rows<ModifiersGroup>(0)[0]))!.Y + 16);
 
         Assert.DoesNotContain(Panel.RealizedEntries, entry => entry.IsPointerOver);
         Assert.NotNull(scene.Tree.SelectedNode);

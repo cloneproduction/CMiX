@@ -76,94 +76,12 @@ public class PanelInspectorSelectionTests : IDisposable
     private static Entity EntityOf(PanelInspectorScreen screen) => (Entity)screen.Layer.ModelEntityManager.ManagerData.Items[0];
 
     [AvaloniaFact]
-    public void Select_TheModifiersGroupOfAnEntity_ShowsTheModifiersOfThatEntity()
-    {
-        var screen = PanelInspectorScreen.Show(windows);
-        var entityNode = screen.Group<EntitiesGroup>().Children[0];
-
-        screen.Select(entityNode.Children.Single(group => group.Group is ModifiersGroup));
-
-        var panel = Assert.IsType<ModifiersGroup>(screen.Editor.Content);
-        Assert.Same(EntityOf(screen), panel.Owner);
-        var manager = screen.Find<ListCardModifier>()!;
-        Assert.Same(EntityOf(screen).ModifierManager, manager.DataContext);
-        Assert.Equal("Add Modifier", manager.Caption);
-
-        // The panel that adds an item lists what can be added to an entity.
-        var selection = (PanelAddTypes)manager.AddContent!;
-        Assert.Equal(typeof(Entity), selection.PanelOwner);
-    }
-
-    [AvaloniaFact]
-    public void Select_TheModifiersGroupOfAnEntity_HoldsTheListInAPanelSectionBody()
-    {
-        var screen = PanelInspectorScreen.Show(windows);
-        var entityNode = screen.Group<EntitiesGroup>().Children[0];
-
-        screen.Select(entityNode.Children.Single(group => group.Group is ModifiersGroup));
-
-        var body = Assert.IsType<PanelSectionBody>(screen.Find<ListCardModifier>()!.GetVisualParent());
-        Assert.Equal("groupRoot", body.Name);
-    }
-
-    [AvaloniaFact]
-    public void Select_TheFiltersGroupOfALayer_ShowsTheListOfFilters()
-    {
-        var screen = PanelInspectorScreen.Show(windows);
-
-        screen.Select(screen.LayerNode.Children.Single(group => group.Group is FiltersGroup));
-        var layerPanel = screen.Find<ListCardModifier>()!;
-        Assert.Same(screen.Layer.TextureModifierManager, layerPanel.DataContext);
-        Assert.Equal("Add Filter", layerPanel.Caption);
-        Assert.Equal(typeof(CMiX.Core.Texturing.Filters.ITextureFilter), layerPanel.AddPanelInterface);
-        Assert.Null(layerPanel.AddContent);
-    }
-
-    [AvaloniaFact]
-    public void Select_TheModifiersGroupOfALayerOrAComposition_ListsWhatCanBeAdded()
-    {
-        var screen = PanelInspectorScreen.Show(windows);
-
-        screen.Select(screen.LayerNode.Children.Single(group => group.Group is ModifiersGroup));
-        Assert.Equal(typeof(Layer), ((PanelAddTypes)screen.Find<ListCardModifier>()!.AddContent!).PanelOwner);
-
-        screen.Select(screen.CompositionNode.Children.Single(group => group.Group is ModifiersGroup));
-        Assert.Equal(typeof(Composition), ((PanelAddTypes)screen.Find<ListCardModifier>()!.AddContent!).PanelOwner);
-    }
-
-    [AvaloniaFact]
-    public void Select_TheTexturesGroupOfAnEntity_ShowsItsDiffuseTexture()
-    {
-        var screen = PanelInspectorScreen.Show(windows);
-        var entityNode = screen.Group<EntitiesGroup>().Children[0];
-
-        screen.Select(entityNode.Children.Single(group => group.Group is TexturesGroup));
-
-        Assert.IsType<TexturesGroup>(screen.Editor.Content);
-        Assert.Same(EntityOf(screen).Texture.DiffuseTexture, screen.Find<DiffuseTexture>()!.DataContext);
-    }
-
-    [AvaloniaFact]
-    public void Select_TheTexturesGroupOfAnEntity_StartsTheTexturePaddingSectionInFromItsBody()
-    {
-        var screen = PanelInspectorScreen.Show(windows);
-        var entityNode = screen.Group<EntitiesGroup>().Children[0];
-
-        screen.Select(entityNode.Children.Single(group => group.Group is TexturesGroup));
-
-        var diffuse = screen.Find<DiffuseTexture>()!;
-        var body = diffuse.GetVisualAncestors().OfType<PanelSectionBody>().First();
-        var padding = (Thickness)Application.Current!.FindResource("PaddingSection")!;
-        Assert.Equal(new Point(padding.Left, padding.Top), diffuse.TranslatePoint(new Point(0, 0), body));
-    }
-
-    [AvaloniaFact]
     public void Select_AModifierEntry_ShowsTheEditorOfThatModifier()
     {
         var screen = PanelInspectorScreen.Show(windows);
         EntityOf(screen).ModifierManager.AddItem(typeof(CMiX.Core.Modulation.Modifiers.TranslateModifier));
         TestServiceProviderFactory.Pump();
-        var node = screen.Group<EntitiesGroup>().Children[0].Children.Single(group => group.Group is ModifiersGroup).Children[0];
+        var node = screen.Rows<EntitiesGroup>()[0].Rows<ModifiersGroup>()[0];
 
         screen.Select(node);
 
@@ -182,7 +100,7 @@ public class PanelInspectorSelectionTests : IDisposable
         var modifier = (CMiX.Core.Modulation.IModulatable)EntityOf(screen).ModifierManager.ManagerData.Items[0];
         modifier.ModulatorManager.AddItem(typeof(CMiX.Core.Modulation.Modulators.LFOModulator));
         TestServiceProviderFactory.Pump();
-        var node = screen.Group<EntitiesGroup>().Children[0].Children.Single(group => group.Group is ModifiersGroup).Children[0];
+        var node = screen.Rows<EntitiesGroup>()[0].Rows<ModifiersGroup>()[0];
 
         screen.Select(node);
 
@@ -198,7 +116,7 @@ public class PanelInspectorSelectionTests : IDisposable
         var screen = PanelInspectorScreen.Show(windows);
         screen.Layer.TextureModifierManager.AddItem(typeof(CMiX.Core.Texturing.Filters.Blur));
         TestServiceProviderFactory.Pump();
-        var node = screen.LayerNode.Children.Single(group => group.Group is FiltersGroup).Children[0];
+        var node = screen.LayerNode.Rows<FiltersGroup>()[0];
 
         screen.Select(node);
 
@@ -212,7 +130,7 @@ public class PanelInspectorSelectionTests : IDisposable
         var screen = PanelInspectorScreen.Show(windows);
         screen.Layer.TextureModifierManager.AddItem(typeof(CMiX.Core.Texturing.Filters.Kaleidoscope));
         TestServiceProviderFactory.Pump();
-        screen.Select(screen.LayerNode.Children.Single(group => group.Group is FiltersGroup).Children[0]);
+        screen.Select(screen.LayerNode.Rows<FiltersGroup>()[0]);
         return screen;
     }
 
@@ -249,7 +167,7 @@ public class PanelInspectorSelectionTests : IDisposable
         var screen = PanelInspectorScreen.Show(windows);
         EntityOf(screen).Texture.DiffuseTexture.TextureManager.AddItem(typeof(CMiX.Core.Texturing.Sources.Image));
         TestServiceProviderFactory.Pump();
-        var node = screen.Group<EntitiesGroup>().Children[0].Children.Single(group => group.Group is TexturesGroup).Children[0];
+        var node = screen.Rows<EntitiesGroup>()[0].Rows<TexturesGroup>()[0];
 
         screen.Select(node);
 
@@ -262,7 +180,7 @@ public class PanelInspectorSelectionTests : IDisposable
     {
         ((Composition)screen.CompositionNode.Item!).LayerManager.AddItem(typeof(Gradient));
         TestServiceProviderFactory.Pump();
-        var node = screen.CompositionNode.Children.Single(group => group.Group is LayersGroup).Children.Single(child => child.Item is Gradient);
+        var node = screen.CompositionNode.Rows<LayersGroup>().Single(child => child.Item is Gradient);
         screen.Select(node);
         return node;
     }
@@ -306,7 +224,7 @@ public class PanelInspectorSelectionTests : IDisposable
         var screen = PanelInspectorScreen.Show(windows);
         EntityOf(screen).Texture.DiffuseTexture.TextureManager.AddItem(typeof(Gradient));
         TestServiceProviderFactory.Pump();
-        var node = screen.Group<EntitiesGroup>().Children[0].Children.Single(group => group.Group is TexturesGroup).Children.Single(child => child.Item is Gradient);
+        var node = screen.Rows<EntitiesGroup>()[0].Rows<TexturesGroup>().Single(child => child.Item is Gradient);
 
         screen.Select(node);
 
@@ -322,7 +240,7 @@ public class PanelInspectorSelectionTests : IDisposable
         SelectAGradientInTheStack(screen);
         EntityOf(screen).Texture.DiffuseTexture.TextureManager.AddItem(typeof(Gradient));
         TestServiceProviderFactory.Pump();
-        var node = screen.Group<EntitiesGroup>().Children[0].Children.Single(group => group.Group is TexturesGroup).Children.Single(child => child.Item is Gradient);
+        var node = screen.Rows<EntitiesGroup>()[0].Rows<TexturesGroup>().Single(child => child.Item is Gradient);
 
         screen.Select(node);
 
@@ -337,12 +255,12 @@ public class PanelInspectorSelectionTests : IDisposable
         EntityOf(screen).ModifierManager.AddItem(typeof(CMiX.Core.Modulation.Modifiers.TranslateModifier));
         EntityOf(screen).ModifierManager.AddItem(typeof(CMiX.Core.Modulation.Modifiers.ScaleModifier));
         TestServiceProviderFactory.Pump();
-        var modifiers = screen.Group<EntitiesGroup>().Children[0].Children.Single(group => group.Group is ModifiersGroup);
+        var modifiers = screen.Rows<EntitiesGroup>()[0].Rows<ModifiersGroup>();
 
         EntityOf(screen).ModifierManager.SelectAt(0);
         TestServiceProviderFactory.Pump();
 
-        Assert.Same(modifiers.Children[0], screen.Tree.SelectedNode);
+        Assert.Same(modifiers[0], screen.Tree.SelectedNode);
     }
 
     [AvaloniaFact]
@@ -368,7 +286,7 @@ public class PanelInspectorSelectionTests : IDisposable
     public void Select_AnEntity_ShowsTheEditorOfItsKind(int index, Type editor)
     {
         var screen = PanelInspectorScreen.Show(windows);
-        var node = screen.Group<EntitiesGroup>().Children[index];
+        var node = screen.Rows<EntitiesGroup>()[index];
 
         screen.Select(node);
 
@@ -382,45 +300,20 @@ public class PanelInspectorSelectionTests : IDisposable
     {
         var screen = PanelInspectorScreen.Show(windows);
 
-        screen.Select(screen.Group<CamerasGroup>().Children[0]);
+        screen.Select(screen.Rows<CamerasGroup>()[0]);
         Assert.NotNull(screen.Find<CameraView>());
         Assert.Equal("Camera", screen.HeaderIcon.IconKey);
 
-        screen.Select(screen.Group<LightsGroup>().Children[0]);
+        screen.Select(screen.Rows<LightsGroup>()[0]);
         Assert.NotNull(screen.Find<LightView>());
         Assert.Null(screen.Find<CameraView>());
-    }
-
-    [AvaloniaFact]
-    public void Select_AGroup_ShowsItsNameAndTheListPanelOfItsKind()
-    {
-        var screen = PanelInspectorScreen.Show(windows);
-
-        screen.Select(screen.Group<CamerasGroup>());
-        Assert.True(screen.Header.IsVisible);
-        Assert.Equal("Cameras", screen.Title.Text);
-        Assert.False(screen.Placeholder.IsVisible);
-        Assert.True(screen.Scroller.IsVisible);
-        Assert.Same(screen.Layer, Assert.IsType<CamerasGroup>(screen.Editor.Content).Layer);
-        Assert.Same(screen.Layer, screen.Find<TabLayerCamera>()!.DataContext);
-        Assert.Null(screen.Find<TabLayerEntity>());
-
-        screen.Select(screen.Group<EntitiesGroup>());
-        Assert.Equal("Entities", screen.Title.Text);
-        Assert.Same(screen.Layer, screen.Find<TabLayerEntity>()!.DataContext);
-        Assert.Null(screen.Find<TabLayerCamera>());
-
-        screen.Select(screen.Group<LightsGroup>());
-        Assert.Equal("Lights", screen.Title.Text);
-        Assert.Same(screen.Layer, screen.Find<TabLayerLight>()!.DataContext);
-        Assert.Null(screen.Find<TabLayerEntity>());
     }
 
     [AvaloniaFact]
     public void Select_AnotherItemOrRename_UpdatesTheInspector()
     {
         var screen = PanelInspectorScreen.Show(windows);
-        var entity = screen.Group<EntitiesGroup>().Children[0];
+        var entity = screen.Rows<EntitiesGroup>()[0];
 
         screen.Select(screen.LayerNode);
         Assert.NotNull(screen.Find<TabLayerPostFX>());
@@ -438,18 +331,14 @@ public class PanelInspectorSelectionTests : IDisposable
     public void Remove_TheSelectedItem_ClosesTheEditor()
     {
         var screen = PanelInspectorScreen.Show(windows);
-        // The only camera: when it goes, the selection falls back to the group of cameras.
-        var camera = screen.Group<CamerasGroup>().Children[0];
+        var camera = screen.Rows<CamerasGroup>()[0];
         screen.Select(camera);
         Assert.NotNull(screen.Find<CameraView>());
 
         screen.Layer.CameraManager.RemoveItem((IControl)camera.Item!);
         TestServiceProviderFactory.Pump();
 
-        // The selection falls back to the group of cameras, which shows the panel of the list.
-        Assert.Equal("Cameras", screen.Title.Text);
-        Assert.IsType<CamerasGroup>(screen.Editor.Content);
-        Assert.NotNull(screen.Find<TabLayerCamera>());
+        Assert.Null(screen.Find<CameraView>());
     }
 
     [AvaloniaFact]
@@ -459,7 +348,7 @@ public class PanelInspectorSelectionTests : IDisposable
         // Selecting the first camera in its list moves the selection of the tree and not the inspector.
         screen.Layer.CameraManager.AddItem(typeof(CameraModel));
         TestServiceProviderFactory.Pump();
-        var camera = screen.Group<CamerasGroup>().Children[0];
+        var camera = screen.Rows<CamerasGroup>()[0];
 
         screen.Layer.CameraManager.SelectAt(0);
         TestServiceProviderFactory.Pump();
@@ -477,9 +366,6 @@ public class PanelInspectorSelectionTests : IDisposable
     [InlineData("text")]
     [InlineData("camera")]
     [InlineData("light")]
-    [InlineData("entities group")]
-    [InlineData("cameras group")]
-    [InlineData("lights group")]
     public void Show_AnEditor_OpensEveryPanel(string kind)
     {
         var screen = PanelInspectorScreen.Show(windows);
@@ -487,14 +373,11 @@ public class PanelInspectorSelectionTests : IDisposable
         {
             "composition" => screen.CompositionNode,
             "layer" => screen.LayerNode,
-            "entity" => screen.Group<EntitiesGroup>().Children[0],
-            "quad" => screen.Group<EntitiesGroup>().Children[1],
-            "text" => screen.Group<EntitiesGroup>().Children[2],
-            "camera" => screen.Group<CamerasGroup>().Children[0],
-            "entities group" => screen.Group<EntitiesGroup>(),
-            "cameras group" => screen.Group<CamerasGroup>(),
-            "lights group" => screen.Group<LightsGroup>(),
-            _ => screen.Group<LightsGroup>().Children[0]
+            "entity" => screen.Rows<EntitiesGroup>()[0],
+            "quad" => screen.Rows<EntitiesGroup>()[1],
+            "text" => screen.Rows<EntitiesGroup>()[2],
+            "camera" => screen.Rows<CamerasGroup>()[0],
+            _ => screen.Rows<LightsGroup>()[0]
         };
 
         screen.Select(node);
@@ -511,12 +394,12 @@ public class PanelInspectorSelectionTests : IDisposable
         var composition = (Composition)screen.CompositionNode.Item!;
         composition.LayerManager.AddItem(typeof(Layer));
         TestServiceProviderFactory.Pump();
-        var entity = screen.Group<EntitiesGroup>().Children[0];
+        var entity = screen.Rows<EntitiesGroup>()[0];
         var item = entity.Item;
         screen.Select(entity);
-        var otherEntities = screen.CompositionNode.Children[0].Children[1].Children.Single(group => group.Group is EntitiesGroup);
+        var otherLayer = screen.CompositionNode.Children[1];
 
-        screen.Tree.Drop(entity, otherEntities, DropPosition.Inside);
+        screen.Tree.Drop(entity, otherLayer, DropPosition.Inside);
         TestServiceProviderFactory.Pump();
 
         Assert.Same(item, screen.Editor.Content);
@@ -544,19 +427,19 @@ public class PanelInspectorSelectionTests : IDisposable
     public void UndoAndRedo_OfARemoval_KeepTheInspectorWorking()
     {
         var screen = PanelInspectorScreen.Show(windows);
-        var camera = screen.Group<CamerasGroup>().Children[0];
+        var camera = screen.Rows<CamerasGroup>()[0];
         screen.Select(camera);
 
         screen.Layer.CameraManager.RemoveItem((IControl)camera.Item!);
         TestServiceProviderFactory.Pump();
-        Assert.Equal("Cameras", screen.Title.Text);
+        Assert.Equal(screen.LayerNode.Header, screen.Title.Text);
 
         screen.UndoManager.Undo();
         TestServiceProviderFactory.Pump();
         screen.UndoManager.Redo();
         TestServiceProviderFactory.Pump();
 
-        Assert.Equal("Cameras", screen.Title.Text);
-        Assert.IsType<CamerasGroup>(screen.Editor.Content);
+        Assert.Equal(screen.LayerNode.Header, screen.Title.Text);
+        Assert.Same(screen.Layer, screen.Editor.Content);
     }
 }

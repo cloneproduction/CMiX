@@ -65,7 +65,7 @@ public class PanelInspectorHeaderTests : IDisposable
         var screen = PanelInspectorScreen.Show(windows);
         var palette = CMiX.Studio.Avalonia.Tree.Kinds.CategoryPalette.FromApplication();
         var tree = screen.Window.GetVisualDescendants().OfType<PanelProjectTree>().Single();
-        foreach (var node in new[] { screen.CompositionNode, screen.LayerNode, screen.Group<EntitiesGroup>(), screen.Group<LightsGroup>() })
+        foreach (var node in new[] { screen.CompositionNode, screen.LayerNode, screen.Rows<EntitiesGroup>()[0], screen.Rows<LightsGroup>()[0] })
         {
             screen.Select(node);
             var colors = palette.ForListTree(node.Category!.Value, node.ComposableDepth);
@@ -83,7 +83,7 @@ public class PanelInspectorHeaderTests : IDisposable
     {
         var screen = PanelInspectorScreen.Show(windows);
         var palette = CMiX.Studio.Avalonia.Tree.Kinds.CategoryPalette.FromApplication();
-        foreach (var node in new[] { screen.LayerNode, screen.Group<EntitiesGroup>() })
+        foreach (var node in new[] { screen.LayerNode, screen.Rows<EntitiesGroup>()[0] })
         {
             screen.Select(node);
             var icon = screen.HeaderIcon;
@@ -186,7 +186,7 @@ public class PanelInspectorHeaderTests : IDisposable
     public void Show_EachKindOfItem_GivesTheMaskToggleToACompositionAndALayerOnly()
     {
         var screen = PanelInspectorScreen.Show(windows);
-        var entity = screen.Group<EntitiesGroup>().Children[0];
+        var entity = screen.Rows<EntitiesGroup>()[0];
 
         screen.Select(screen.CompositionNode);
         Assert.True(screen.MaskToggle!.IsEffectivelyVisible);
@@ -194,10 +194,5 @@ public class PanelInspectorHeaderTests : IDisposable
         screen.Select(entity);
         Assert.True(screen.VisibilityToggle!.IsEffectivelyVisible);
         Assert.True(screen.MaskToggle is null || !screen.MaskToggle.IsEffectivelyVisible);
-
-        screen.Select(screen.Group<EntitiesGroup>());
-        Assert.False(screen.VisibilityToggle!.IsEffectivelyVisible);
-        Assert.True(screen.NameEditor.IsReadOnly);
-        Assert.Equal("Entities", screen.Title.Text);
     }
 }

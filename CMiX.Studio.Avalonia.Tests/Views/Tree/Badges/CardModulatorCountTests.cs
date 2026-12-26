@@ -43,8 +43,6 @@ public class CardModulatorCountTests : IDisposable
 
     private static IEnumerable<Type> ItemTypes() => CardItems.Types();
 
-    private static bool IsSource(Type type) => CardItems.IsSource(type);
-
     public static TheoryData<Type> Items() => new(ItemTypes());
 
     public static TheoryData<Type, int> ItemsAndCounts()
@@ -80,15 +78,12 @@ public class CardModulatorCountTests : IDisposable
         Close(item);
 
         Control view = new ListCardModifier { DataContext = list, Caption = "Add" };
-        if (IsSource(type))
-            view = new ListCardComposable { DataContext = list, ItemType = type };
 
         windows.Add(new Window { Content = new ScrollViewer { Content = view }, Width = 500, Height = 1000 }).Show();
         TestServiceProviderFactory.Pump();
 
         var card = view.GetVisualDescendants().OfType<Card>().Single(candidate => candidate.DataContext == item);
-        // The card of a composable is always open at the start.
-        Assert.Equal(IsSource(type), card.IsExpanded);
+        Assert.False(card.IsExpanded);
         return new Shown((IModulatable)item, scene.All().Single(entry => entry.Item == item), card);
     }
 

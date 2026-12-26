@@ -81,18 +81,6 @@ public class TreeSearchLookTests : IDisposable
     }
 
     [AvaloniaFact]
-    public void Entry_AGroupMatch_DrawsTheMatchedLettersInTheHighlight()
-    {
-        var group = Scene.LayersOf(scene.NodeA);
-        Search(group.Header.Substring(1, 3));
-        var name = ShownNameOf(EntryOf(group));
-
-        Assert.Equal("textDisplay", name.Name);
-        Assert.Equal(group.Header.Substring(1, 3), RunTextsOf(name)[1]);
-        Assert.Equal(Token("AccentHoverBrush"), ColorOf(HighlightOf(name).Foreground));
-    }
-
-    [AvaloniaFact]
     public void Entry_AMatchOnTheKindOnly_DrawsNoHighlight()
     {
         Search("Echo");

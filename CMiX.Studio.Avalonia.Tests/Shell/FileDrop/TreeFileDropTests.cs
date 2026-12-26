@@ -87,9 +87,9 @@ public class TreeFileDropTests : IDisposable
 
     private Point UnderTheEntries() => Entries.TranslatePoint(new Point(200, Entries.Layout.TotalHeight + 40), window!)!.Value;
 
-    private TreeNode Entities => Shown.Group<EntitiesGroup>(0);
+    private TreeNode[] Entities => Shown.Rows<EntitiesGroup>(0);
 
-    private TreeNode TextureModifiers => Shown.LayerNode.Children.First(child => child.Group is not null && child.Group is not EntitiesGroup);
+    private TreeNode Filter => Shown.Rows<FiltersGroup>(0)[0];
 
     private Composition CompositionAt(int index) => (Composition)Shown.Project.CompositionManager.ManagerData.Items[index];
 
@@ -115,12 +115,12 @@ public class TreeFileDropTests : IDisposable
     }
 
     [AvaloniaFact]
-    public void Drop_FilesOnAGroupThatPassesTheDrop_AddsTheEntityToTheLayer()
+    public void Drop_FilesOnAFilterOfALayer_AddsTheEntityToTheLayer()
     {
         Show([1]);
         var before = Shown.Layer.ModelEntityManager.ManagerData.Items.Count;
 
-        Drag(EntryPoint(TextureModifiers), FilesOf(temp.File("one.png")), RawDragEventType.Drop);
+        Drag(EntryPoint(Filter), FilesOf(temp.File("one.png")), RawDragEventType.Drop);
 
         Assert.Equal(before + 1, Shown.Layer.ModelEntityManager.ManagerData.Items.Count);
     }
@@ -132,8 +132,8 @@ public class TreeFileDropTests : IDisposable
         Shown.Layer.ModelEntityManager.AddItem(typeof(Entity));
         var entity = (Entity)Shown.Layer.ModelEntityManager.ManagerData.Items[^1];
         entity.Texture.DiffuseTexture.TextureManager.AddItem(typeof(CMiX.Core.Texturing.Sources.Image));
-        var entityNode = Entities.Children.Single(child => child.Item == entity);
-        var texture = Assert.Single(Scene.Group<TexturesGroup>(entityNode).Children);
+        var entityNode = Entities.Single(child => child.Item == entity);
+        var texture = Assert.Single(Scene.Rows<TexturesGroup>(entityNode));
         var before = Shown.Layer.ModelEntityManager.ManagerData.Items.Count;
 
         Shown.Tree.DropPaths(texture, [temp.File("one.png")]);
@@ -178,10 +178,10 @@ public class TreeFileDropTests : IDisposable
         Drag(EntryPoint(Shown.LayerNode), data, RawDragEventType.DragOver);
         Assert.Same(Shown.LayerNode, Entries.Surfaces.DropTarget);
 
-        Drag(EntryPoint(Entities), data, RawDragEventType.DragOver);
-        Assert.Same(Entities, Entries.Surfaces.DropTarget);
+        Drag(EntryPoint(Entities[0]), data, RawDragEventType.DragOver);
+        Assert.Null(Entries.Surfaces.DropTarget);
 
-        Drag(EntryPoint(TextureModifiers), data, RawDragEventType.DragOver);
+        Drag(EntryPoint(Filter), data, RawDragEventType.DragOver);
         Assert.Null(Entries.Surfaces.DropTarget);
 
         Drag(EntryPoint(Shown.CompositionNode), data, RawDragEventType.DragOver);

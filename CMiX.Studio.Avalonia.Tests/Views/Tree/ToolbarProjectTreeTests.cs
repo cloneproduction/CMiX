@@ -127,13 +127,13 @@ public class ToolbarProjectTreeTests : IDisposable
         entityParent.ModelEntityManager.AddItem(typeof(Entity));
         Dispatcher.UIThread.RunJobs();
 
-        screen.Scene.Tree.SelectedNode = screen.Scene.Group<EntitiesGroup>(0).Children[0];
+        screen.Scene.Tree.SelectedNode = screen.Scene.Rows<EntitiesGroup>(0)[0];
         // A composition can be added whatever is selected, so Add is never disabled.
         Assert.True(screen.ButtonOf("addButton").IsEffectivelyEnabled);
         Assert.True(screen.ButtonOf("duplicateButton").IsEffectivelyEnabled);
         Assert.False(screen.ButtonOf("moveUpButton").IsEffectivelyEnabled);
 
-        screen.Scene.Tree.SelectedNode = screen.Scene.Group<EntitiesGroup>(0);
+        screen.Scene.Tree.SelectedNode = null;
         Assert.True(screen.ButtonOf("addButton").IsEffectivelyEnabled);
         Assert.False(screen.ButtonOf("duplicateButton").IsEffectivelyEnabled);
         Assert.False(screen.ButtonOf("removeButton").IsEffectivelyEnabled);
@@ -178,25 +178,13 @@ public class ToolbarProjectTreeTests : IDisposable
         var screen = Show();
         screen.Scene.LayerOfA(0).ModelEntityManager.AddItem(typeof(Entity));
         Dispatcher.UIThread.RunJobs();
-        screen.Scene.Tree.SelectedNode = screen.Scene.Group<EntitiesGroup>(0).Children[0];
+        screen.Scene.Tree.SelectedNode = screen.Scene.Rows<EntitiesGroup>(0)[0];
 
         screen.Click(screen.ButtonOf("addButton"));
 
         Assert.True(screen.Panel.IsOpen);
         Assert.Equal(new[] { "Composable", "Texture", "Modifier" }, screen.GroupHeaders());
         Assert.Equal(2, screen.Scene.Project.CompositionManager.ManagerData.Items.Count);
-    }
-
-    [AvaloniaFact]
-    public void Click_AddWithACamerasGroupSelected_OpensAPanelThatAddsACamera()
-    {
-        var screen = Show();
-        screen.Scene.Tree.SelectedNode = screen.Scene.Group<CamerasGroup>(0);
-
-        screen.Click(screen.ButtonOf("addButton"));
-        screen.PickEntry("Camera");
-
-        Assert.IsType<Camera>(Assert.Single(screen.Scene.LayerOfA(0).CameraManager.ManagerData.Items));
     }
 
     [AvaloniaFact]
@@ -399,18 +387,6 @@ public class ToolbarProjectTreeTests : IDisposable
     }
 
     [AvaloniaFact]
-    public void Click_AddWithTheEntitiesGroupSelected_OpensAPanelOfThreeKinds()
-    {
-        var screen = Show();
-        screen.Scene.Tree.SelectedNode = screen.Scene.Group<EntitiesGroup>(0);
-
-        screen.Click(screen.ButtonOf("addButton"));
-
-        Assert.Equal(new[] { "Composable", "Content" }, screen.GroupHeaders());
-        Assert.Equal(["Entity", "Fullscreen Quad", "Text"], screen.Panel.List.Groups!.Single(group => group.Header == "Content").Items.Where(item => item.IsEnabled).Select(item => item.Text));
-    }
-
-    [AvaloniaFact]
     public void Click_TheOtherButtons_ActOnTheSelectedNode()
     {
         var screen = Show();
@@ -526,7 +502,7 @@ public class ToolbarProjectTreeTests : IDisposable
     public void Select_NothingToDuplicate_ShowsWhyInTheTipOfTheDisabledButton()
     {
         var screen = Show();
-        screen.Scene.Tree.SelectedNode = screen.Scene.Group<EntitiesGroup>(0);
+        screen.Scene.Tree.SelectedNode = null;
         Dispatcher.UIThread.RunJobs();
 
         var button = screen.ButtonOf("duplicateButton");
@@ -541,7 +517,7 @@ public class ToolbarProjectTreeTests : IDisposable
     public void Select_AnEntryToDuplicate_ClearsTheReasonFromTheTip()
     {
         var screen = Show();
-        screen.Scene.Tree.SelectedNode = screen.Scene.Group<EntitiesGroup>(0);
+        screen.Scene.Tree.SelectedNode = null;
         Dispatcher.UIThread.RunJobs();
 
         screen.Scene.Tree.SelectedNode = screen.Scene.LayerNodeOfA(0);

@@ -46,7 +46,7 @@ public class PanelTreeEntriesDragTests : IDisposable
 
     private PanelTreeEntries Panel => view.Entries;
 
-    private TreeNode Entity(int index) => scene.Group<EntitiesGroup>(0).Children[index];
+    private TreeNode Entity(int index) => scene.Rows<EntitiesGroup>(0)[index];
 
     private TreeDragLook LookOf(TreeNode source, Func<TreeCandidate, bool> pick)
     {
@@ -112,9 +112,9 @@ public class PanelTreeEntriesDragTests : IDisposable
     public void ShowDrag_AnEntryThatCanNotTakeTheDrop_IsAReadableGreyWithNoOpacity()
     {
         var look = Show(LookOf(Entity(0), candidate => IsInside(candidate, scene.LayerNodeOfA(1))));
-        var modifier = EntryOf(TreeKeys.Of(scene.Group<ModifiersGroup>(0).Children[0]));
+        var modifier = EntryOf(TreeKeys.Of(scene.Rows<ModifiersGroup>(0)[0]));
 
-        Assert.Equal(TreeEntryLight.Dimmed, look.LightOf(TreeKeys.Of(scene.Group<ModifiersGroup>(0).Children[0])));
+        Assert.Equal(TreeEntryLight.Dimmed, look.LightOf(TreeKeys.Of(scene.Rows<ModifiersGroup>(0)[0])));
         Assert.Equal(Token("TreeEntryDimmedBandBrush"), ColorOf(modifier.Band.Background));
         Assert.Equal(Token("TextMutedBrush"), TextOf(modifier));
         Assert.Equal(Token("IconMutedBrush"), IconOf(modifier));
@@ -146,7 +146,7 @@ public class PanelTreeEntriesDragTests : IDisposable
     public void ShowDrag_ADimmedEntryUnderThePointer_ShowsNoHover()
     {
         Show(LookOf(Entity(0), candidate => IsInside(candidate, scene.LayerNodeOfA(1))));
-        var modifier = EntryOf(TreeKeys.Of(scene.Group<ModifiersGroup>(0).Children[0]));
+        var modifier = EntryOf(TreeKeys.Of(scene.Rows<ModifiersGroup>(0)[0]));
 
         PointAt(modifier);
 

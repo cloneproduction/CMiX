@@ -36,7 +36,7 @@ public class MoveBlockedTests
         var (tree, log, a, _) = CreateScene();
         ShareAnEntity(a);
 
-        tree.Drop(tree.CompositionNodes()[0].Children[0].Children[0], tree.CompositionNodes()[1], DropPosition.Inside);
+        tree.Drop(tree.CompositionNodes()[0].Children[0], tree.CompositionNodes()[1], DropPosition.Inside);
 
         var entry = Assert.IsType<LogEntry>(log.Latest);
         Assert.Equal(LogLevel.Warning, entry.Level);
@@ -49,7 +49,7 @@ public class MoveBlockedTests
     {
         var (tree, log, a, b) = CreateScene();
 
-        tree.Drop(tree.CompositionNodes()[0].Children[0].Children[0], tree.CompositionNodes()[1], DropPosition.Inside);
+        tree.Drop(tree.CompositionNodes()[0].Children[0], tree.CompositionNodes()[1], DropPosition.Inside);
 
         Assert.Null(log.Latest);
         Assert.Single(a.LayerManager.ManagerData.Items);

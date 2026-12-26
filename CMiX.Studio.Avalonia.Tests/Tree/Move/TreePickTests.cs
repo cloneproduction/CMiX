@@ -23,7 +23,6 @@ public class TreePickTests
     private readonly TreePick pick = new(TreeDragNumbers.Default);
 
     // Layer 1 of A has two entities and a filter. Layer 2 of A has only a modifier, which composition A can also hold.
-    // Every empty list is closed.
     private static Scene CreateScene() => Opened(TreeFixtures.CreateScene([2], Fill));
 
     private static void Fill(Scene scene)
@@ -34,7 +33,7 @@ public class TreePickTests
         scene.LayerOfA(1).ModifierManager.AddItem(typeof(AlphaModifier));
     }
 
-    private static TreeNode ModifierOfTheSecondLayer(Scene scene) => scene.Group<ModifiersGroup>(1).Children[0];
+    private static TreeNode ModifierOfTheSecondLayer(Scene scene) => scene.Rows<ModifiersGroup>(1)[0];
 
     private static IReadOnlyList<TreeCandidate> CandidatesOf(Scene scene, TreeNode source)
     {
@@ -95,7 +94,7 @@ public class TreePickTests
     public void Nearest_ADraggedEntryNearAPlace_PicksThatCandidate()
     {
         var scene = CreateScene();
-        var candidates = CandidatesOf(scene, scene.Group<EntitiesGroup>(0).Children[1]);
+        var candidates = CandidatesOf(scene, scene.Rows<EntitiesGroup>(0)[1]);
         var first = candidates[0];
         var press = new TreePress(new TreePoint(100, 400), 10, first.Place.Depth);
 

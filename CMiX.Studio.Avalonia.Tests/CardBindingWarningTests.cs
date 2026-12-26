@@ -9,7 +9,6 @@ using CMiX.Core.Modulation;
 using CMiX.Core.Prefabs.Managers;
 using CMiX.Core.Texturing;
 using CMiX.Studio.Avalonia.Tests.Support;
-using CMiX.Studio.Avalonia.Views.Compositing;
 using CMiX.Studio.Avalonia.Views.Modulation;
 using CMiX.UI.Controls.Collection;
 using Xunit;
@@ -49,8 +48,6 @@ public class CardBindingWarningTests : IDisposable
         var item = list.ManagerData.Items[^1];
         Open(item);
         Control view = new ListCardModifier { DataContext = list, Caption = "Add" };
-        if (CardItems.IsSource(type))
-            view = new ListCardComposable { DataContext = list, ItemType = type };
 
         var originalSink = Logger.Sink;
         var sink = new RecordingLogSink(originalSink);

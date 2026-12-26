@@ -44,7 +44,7 @@ public class TreeTooltipsTests : IDisposable
 
     private TreeNode Composition => Tree.CompositionNodes()[0];
 
-    private TreeNode Layer => Composition.Children[0].Children[0];
+    private TreeNode Layer => Composition.Children[0];
 
     private EntryTree EntryOf(TreeNode node) => view.Entries.EntryOf(node)!;
 
@@ -273,7 +273,7 @@ public class TreeTooltipsTests : IDisposable
 
         var texts = KindBadgesOf(Layer).Select(badge => TextOfTooltip(badge).Single()).ToList();
 
-        Assert.Equal(new[] { "2 Entities", "1 Filter", "3 Modifiers" }, texts);
+        Assert.Equal(new[] { "1 Filter", "2 Entities", "3 Modifiers" }, texts);
     }
 
     // The style of the count of a hovered entry must not reach the text of its tooltip, on the dark card.
@@ -290,31 +290,19 @@ public class TreeTooltipsTests : IDisposable
         var source = global::Avalonia.Diagnostics.AvaloniaObjectExtensions.GetDiagnostic(text, TextBlock.ForegroundProperty).Priority;
         ToolTip.SetIsOpen(badge, false);
 
-        Assert.Equal("2 Entities", text.Text);
+        Assert.Equal("1 Filter", text.Text);
         // The color of the text comes from the template of the tooltip (ActiveForegroundBrush), not from a style of the badges.
         Assert.Equal(global::Avalonia.Data.BindingPriority.Template, source);
-    }
-
-    [AvaloniaFact]
-    public void Show_TheCountOfAGroup_NamesItsKindInItsTooltip()
-    {
-        var entities = Layer.Children.Single(child => child.Group is EntitiesGroup);
-        entities.IsExpanded = false;
-        window.Settle();
-
-        var badge = Assert.Single(KindBadgesOf(entities));
-
-        Assert.Equal("2 Entities", TextOfTooltip(badge).Single());
     }
 
     // A layer cannot hold a modifier of an entity: during its drag the layer entry gives the reason in its tooltip.
     [AvaloniaFact]
     public void BeginDrag_AnEntryThatBlocksTheDrop_ShowsTheReasonInItsTooltip()
     {
-        var entity = Layer.Children.Single(child => child.Group is EntitiesGroup).Children[0];
+        var entity = Layer.Rows<EntitiesGroup>()[0];
         ((Entity)entity.Item!).ModifierManager.AddItem(typeof(CMiX.Core.Modulation.Modifiers.TranslateModifier));
         window.Settle();
-        var modifier = entity.Children.Single(child => child.Group is ModifiersGroup).Children[0];
+        var modifier = entity.Rows<ModifiersGroup>()[0];
         var entry = EntryOf(Layer).Band;
         Assert.Null(ToolTip.GetTip(entry));
 

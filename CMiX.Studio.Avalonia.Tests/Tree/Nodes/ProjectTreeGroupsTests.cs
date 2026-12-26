@@ -22,46 +22,46 @@ using Project = CMiX.Core.Compositing.Project;
 
 namespace CMiX.Studio.Avalonia.Tests.Tree.Nodes;
 
-// The tree shows what an item holds: its textures, its filters and its modifiers, as groups under it.
+// The tree shows what an item holds: its textures, its filters and its modifiers, as rows under it.
 public class ProjectTreeGroupsTests
 {
     // A composition with two layers.
     private static Scene CreateScene() => TreeFixtures.CreateScene([2]);
 
     [Fact]
-    public void Build_ACompositionNode_HasTheLayersThenTheModifierGroups()
+    public void Build_ACompositionNode_ShowsItsLayersThenItsModifiers()
     {
         var scene = CreateScene();
 
-        Assert.Equal(new[] { "Layers", "Modifiers" }, Scene.Headers(scene.CompositionNode));
-        Assert.All(scene.CompositionNode.Children, child => Assert.Null(child.Item));
-        Assert.Same(scene.Composition.LayerManager, Scene.Group<LayersGroup>(scene.CompositionNode).Lists[0].Manager);
-        Assert.Equal([true, true], Scene.LayersOf(scene.CompositionNode).Children.Select(child => child.Item is not null));
-        Assert.Same(scene.Composition.ModifierManager, Scene.Group<ModifiersGroup>(scene.CompositionNode).Lists[0].Manager);
+        Assert.Equal(new[] { "Layers", "Modifiers" }, Scene.ListHeaders(scene.CompositionNode));
+        Assert.All(scene.CompositionNode.Children, child => Assert.NotNull(child.Item));
+        Assert.Same(scene.Composition.LayerManager, scene.CompositionNode.Lists[0].Manager);
+        Assert.Equal(scene.Composition.LayerManager.ManagerData.Items, Scene.LayersOf(scene.CompositionNode).Select(child => child.Item));
+        Assert.Same(scene.Composition.ModifierManager, scene.CompositionNode.Lists[1].Manager);
     }
 
     [Fact]
-    public void Build_ALayerNode_HasEntitiesFiltersModifiersThenCamerasAndLights()
+    public void Build_ALayerNode_ShowsFiltersEntitiesCamerasLightsThenModifiers()
     {
         var scene = CreateScene();
 
-        Assert.Equal(new[] { "Entities", "Filters", "Modifiers", "Cameras", "Lights" }, Scene.Headers(scene.LayerNode));
-        Assert.Same(scene.Layer.TextureModifierManager, Scene.Group<FiltersGroup>(scene.LayerNode).Lists[0].Manager);
-        Assert.Same(scene.Layer.ModifierManager, Scene.Group<ModifiersGroup>(scene.LayerNode).Lists[0].Manager);
+        Assert.Equal(new[] { "Filters", "Entities", "Cameras", "Lights", "Modifiers" }, Scene.ListHeaders(scene.LayerNode));
+        Assert.Same(scene.Layer.TextureModifierManager, scene.LayerNode.Lists[0].Manager);
+        Assert.Same(scene.Layer.ModifierManager, scene.LayerNode.Lists[4].Manager);
     }
 
     [Theory]
     [InlineData(typeof(Entity), new[] { "Textures", "Modifiers" })]
     [InlineData(typeof(FullscreenQuad), new[] { "Textures" })]
     [InlineData(typeof(TextEntity), new[] { "Modifiers" })]
-    public void Build_AnEntityNode_HasTheGroupsOfWhatItHolds(Type type, string[] expected)
+    public void Build_AnEntityNode_HasTheListsOfWhatItHolds(Type type, string[] expected)
     {
         var scene = CreateScene();
         scene.Layer.ModelEntityManager.AddItem(type);
 
-        var entity = Scene.Group<EntitiesGroup>(scene.LayerNode).Children[0];
+        var entity = Scene.Rows<EntitiesGroup>(scene.LayerNode)[0];
 
-        Assert.Equal(expected, Scene.Headers(entity));
+        Assert.Equal(expected, Scene.ListHeaders(entity));
     }
 
     [Fact]
@@ -71,12 +71,12 @@ public class ProjectTreeGroupsTests
         scene.Layer.CameraManager.AddItem(typeof(Camera));
         scene.Layer.LightManager.AddItem(typeof(LightEntity));
 
-        Assert.Equal(new[] { "Modifiers" }, Scene.Headers(Scene.Group<CamerasGroup>(scene.LayerNode).Children[0]));
-        Assert.Equal(new[] { "Modifiers" }, Scene.Headers(Scene.Group<LightsGroup>(scene.LayerNode).Children[0]));
+        Assert.Equal(new[] { "Modifiers" }, Scene.ListHeaders(Scene.Rows<CamerasGroup>(scene.LayerNode)[0]));
+        Assert.Equal(new[] { "Modifiers" }, Scene.ListHeaders(Scene.Rows<LightsGroup>(scene.LayerNode)[0]));
     }
 
     [Fact]
-    public void Add_AModifierToAnEntity_ShowsItInTheModifiersGroup()
+    public void Add_AModifierToAnEntity_ShowsItUnderTheEntity()
     {
         var scene = CreateScene();
         scene.Layer.ModelEntityManager.AddItem(typeof(Entity));
@@ -84,7 +84,7 @@ public class ProjectTreeGroupsTests
 
         entity.ModifierManager.AddItem(typeof(TranslateModifier));
 
-        var node = Assert.Single(Scene.Group<ModifiersGroup>(Scene.Group<EntitiesGroup>(scene.LayerNode).Children[0]).Children);
+        var node = Assert.Single(Scene.Rows<ModifiersGroup>(Scene.Rows<EntitiesGroup>(scene.LayerNode)[0]));
         Assert.Same(entity.ModifierManager.ManagerData.Items[0], node.Item);
         Assert.Same(entity.ModifierManager, node.Owner);
         Assert.Equal(((IPrefab)node.Item!).Name.Value, node.Header);
@@ -92,19 +92,19 @@ public class ProjectTreeGroupsTests
     }
 
     [Fact]
-    public void Add_AFilterToALayer_ShowsItInTheFiltersGroup()
+    public void Add_AFilterToALayer_ShowsItUnderTheLayer()
     {
         var scene = CreateScene();
 
         scene.Layer.TextureModifierManager.AddItem(typeof(CMiX.Core.Texturing.Filters.Blur));
 
-        var node = Assert.Single(Scene.Group<FiltersGroup>(scene.LayerNode).Children);
+        var node = Assert.Single(Scene.Rows<FiltersGroup>(scene.LayerNode));
         Assert.IsType<CMiX.Core.Texturing.Filters.Blur>(node.Item);
         Assert.Equal("Filter", node.IconKey);
     }
 
     [Fact]
-    public void Add_ATextureToAnEntity_ShowsItInTheTexturesGroupWithItsFilters()
+    public void Add_ATextureToAnEntity_ShowsItUnderTheEntityWithItsFilters()
     {
         var scene = CreateScene();
         scene.Layer.ModelEntityManager.AddItem(typeof(Entity));
@@ -112,63 +112,62 @@ public class ProjectTreeGroupsTests
 
         entity.Texture.DiffuseTexture.TextureManager.AddItem(typeof(CMiX.Core.Texturing.Sources.Image));
 
-        var entityNode = Scene.Group<EntitiesGroup>(scene.LayerNode).Children[0];
-        var texture = Assert.Single(Scene.Group<TexturesGroup>(entityNode).Children);
+        var entityNode = Scene.Rows<EntitiesGroup>(scene.LayerNode)[0];
+        var texture = Assert.Single(Scene.Rows<TexturesGroup>(entityNode));
         Assert.IsType<CMiX.Core.Texturing.Sources.Image>(texture.Item);
         Assert.Equal("Texture", texture.IconKey);
-        Assert.Equal(new[] { "Filters" }, Scene.Headers(texture));
+        Assert.Equal(new[] { "Filters" }, Scene.ListHeaders(texture));
     }
 
     [Fact]
-    public void Change_TheLayersOfAComposition_KeepsTheGroupsAfterTheLayers()
+    public void Change_TheLayersOfAComposition_KeepsTheModifiersAfterTheLayers()
     {
         var scene = CreateScene();
-
-        var layers = Scene.LayersOf(scene.CompositionNode);
+        scene.Composition.ModifierManager.AddItem(typeof(AlphaModifier));
+        var modifier = scene.Composition.ModifierManager.ManagerData.Items[0];
 
         scene.Composition.LayerManager.AddItem(typeof(Layer));
-        Assert.Equal(3, layers.Children.Count);
+        Assert.Equal(3, Scene.LayersOf(scene.CompositionNode).Length);
 
         scene.Composition.LayerManager.MoveItem(0, 2);
-        Assert.Equal(scene.Composition.LayerManager.ManagerData.Items, layers.Children.Select(child => child.Item));
+        Assert.Equal(scene.Composition.LayerManager.ManagerData.Items, Scene.LayersOf(scene.CompositionNode).Select(child => child.Item));
 
         scene.Composition.LayerManager.RemoveItem(scene.Composition.LayerManager.ManagerData.Items[0]);
-        Assert.Equal(2, layers.Children.Count);
+        Assert.Equal(2, Scene.LayersOf(scene.CompositionNode).Length);
 
-        // The groups of the composition stay after its Layers entry.
-        Assert.Equal(new[] { "Layers", "Modifiers" }, Scene.Headers(scene.CompositionNode));
+        Assert.Same(modifier, scene.CompositionNode.Children[^1].Item);
     }
 
     [Fact]
-    public void Reset_TheListOfAComposition_KeepsItsGroups()
+    public void Reset_TheLayersOfAComposition_KeepsItsLists()
     {
         var scene = CreateScene();
 
         scene.Composition.LayerManager.ClearItems();
 
-        Assert.Equal(new[] { "Layers", "Modifiers" }, Scene.Headers(scene.CompositionNode));
-        Assert.Empty(Scene.LayersOf(scene.CompositionNode).Children);
+        Assert.Equal(new[] { "Layers", "Modifiers" }, Scene.ListHeaders(scene.CompositionNode));
+        Assert.Empty(Scene.LayersOf(scene.CompositionNode));
     }
 
     [Fact]
-    public void Build_AGroupNode_KnowsItsOwnerAndItsList()
+    public void Build_AnItemNode_KnowsTheOwnerOfEachOfItsLists()
     {
         var scene = CreateScene();
         scene.Layer.ModelEntityManager.AddItem(typeof(Entity));
         var entity = (Entity)scene.Layer.ModelEntityManager.ManagerData.Items[0];
-        var entityNode = Scene.Group<EntitiesGroup>(scene.LayerNode).Children[0];
+        var entityNode = Scene.Rows<EntitiesGroup>(scene.LayerNode)[0];
 
-        var modifiers = Assert.IsType<ModifiersGroup>(Scene.Group<ModifiersGroup>(entityNode).Group);
+        var modifiers = Assert.Single(entityNode.Lists, list => list.Group is ModifiersGroup).Group;
         Assert.Same(entity, modifiers.Owner);
         Assert.Same(entity.ModifierManager, modifiers.Manager);
         Assert.Equal(typeof(Entity), modifiers.OwnerType);
 
-        var textures = Assert.IsType<TexturesGroup>(Scene.Group<TexturesGroup>(entityNode).Group);
+        var textures = Assert.Single(entityNode.Lists, list => list.Group is TexturesGroup).Group;
         Assert.Same(entity.Texture.DiffuseTexture.TextureManager, textures.Manager);
 
-        var filters = Assert.IsType<FiltersGroup>(Scene.Group<FiltersGroup>(scene.LayerNode).Group);
+        var filters = Assert.Single(scene.LayerNode.Lists, list => list.Group is FiltersGroup).Group;
         Assert.Equal(typeof(Layer), filters.OwnerType);
-        Assert.IsType<EntitiesGroup>(Scene.Group<EntitiesGroup>(scene.LayerNode).Group);
+        Assert.Single(scene.LayerNode.Lists, list => list.Group is EntitiesGroup);
     }
 
     [Fact]
@@ -179,7 +178,7 @@ public class ProjectTreeGroupsTests
         var entity = (Entity)scene.Layer.ModelEntityManager.ManagerData.Items[0];
         entity.ModifierManager.AddItem(typeof(TranslateModifier));
         entity.ModifierManager.AddItem(typeof(ScaleModifier));
-        var node = Scene.Group<ModifiersGroup>(Scene.Group<EntitiesGroup>(scene.LayerNode).Children[0]).Children[0];
+        var node = Scene.Rows<ModifiersGroup>(Scene.Rows<EntitiesGroup>(scene.LayerNode)[0])[0];
 
         scene.Tree.SelectedNode = node;
 
@@ -196,56 +195,13 @@ public class ProjectTreeGroupsTests
     private static IEnumerable<string> Sorted(IEnumerable<string> labels) => labels.OrderBy(label => label, StringComparer.Ordinal);
 
     [Fact]
-    public void GetAddGroups_TheGroupOfModifiers_OffersAndAddsTheModifiersOfItsOwner()
+    public void GetAddGroups_AnEntity_OffersAndAddsTheTextureSources()
     {
         var scene = CreateScene();
         scene.Layer.ModelEntityManager.AddItem(typeof(Entity));
         var entity = (Entity)scene.Layer.ModelEntityManager.ManagerData.Items[0];
-        var group = Scene.Group<ModifiersGroup>(Scene.Group<EntitiesGroup>(scene.LayerNode).Children[0]);
 
-        var adds = OwnAddsOf(scene.Tree, group);
-
-        Assert.Equal(Sorted(AddableTypes.ForOwner(typeof(Entity)).Select(AddableTypes.LabelOf)), Sorted(adds.Select(add => add.Header)));
-        Assert.Contains(adds, add => add.Header == AddableTypes.LabelOf(typeof(TranslateModifier)));
-        adds.Single(add => add.Header == AddableTypes.LabelOf(typeof(TranslateModifier))).Execute!();
-        Assert.IsType<TranslateModifier>(Assert.Single(entity.ModifierManager.ManagerData.Items));
-        Assert.Single(group.Children);
-    }
-
-    [Fact]
-    public void GetAddGroups_TheGroupOfModifiersOfALayer_EnablesTheModifiersOfALayer()
-    {
-        var scene = CreateScene();
-        var group = Scene.Group<ModifiersGroup>(scene.LayerNode);
-
-        var headers = OwnAddsOf(scene.Tree, group).Select(add => add.Header).ToList();
-
-        Assert.Equal(Sorted(AddableTypes.ForOwner(typeof(Layer)).Select(AddableTypes.LabelOf)), Sorted(headers));
-        Assert.Equal(["Alpha", "Visibility"], Sorted(headers));
-    }
-
-    [Fact]
-    public void GetAddGroups_TheGroupOfFilters_OffersAndAddsTheFilters()
-    {
-        var scene = CreateScene();
-        var group = Scene.Group<FiltersGroup>(scene.LayerNode);
-
-        var adds = OwnAddsOf(scene.Tree, group);
-
-        Assert.Equal(Sorted(AddableTypes.ForInterface(typeof(ITextureFilter)).Select(AddableTypes.LabelOf)), Sorted(adds.Select(add => add.Header)));
-        adds.Single(add => add.Header == AddableTypes.LabelOf(typeof(Blur))).Execute!();
-        Assert.IsType<Blur>(Assert.Single(scene.Layer.TextureModifierManager.ManagerData.Items));
-    }
-
-    [Fact]
-    public void GetAddGroups_TheGroupOfTextures_OffersAndAddsTheTextureSources()
-    {
-        var scene = CreateScene();
-        scene.Layer.ModelEntityManager.AddItem(typeof(Entity));
-        var entity = (Entity)scene.Layer.ModelEntityManager.ManagerData.Items[0];
-        var group = Scene.Group<TexturesGroup>(Scene.Group<EntitiesGroup>(scene.LayerNode).Children[0]);
-
-        var adds = OwnAddsOf(scene.Tree, group);
+        var adds = OwnAddsOf(scene.Tree, Scene.Rows<EntitiesGroup>(scene.LayerNode)[0]);
 
         Assert.Contains(adds, add => add.Header == AddableTypes.LabelOf(typeof(CMiX.Core.Texturing.Sources.Image)));
         adds.Single(add => add.Header == AddableTypes.LabelOf(typeof(CMiX.Core.Texturing.Sources.Image))).Execute!();
@@ -261,12 +217,12 @@ public class ProjectTreeGroupsTests
         var entity = (Entity)scene.Layer.ModelEntityManager.ManagerData.Items[0];
         entity.ModifierManager.AddItem(typeof(TranslateModifier));
         entity.Texture.DiffuseTexture.TextureManager.AddItem(typeof(CMiX.Core.Texturing.Sources.Image));
-        var entityNode = Scene.Group<EntitiesGroup>(scene.LayerNode).Children[0];
+        var entityNode = Scene.Rows<EntitiesGroup>(scene.LayerNode)[0];
         var nodes = new[]
         {
-            Scene.Group<FiltersGroup>(scene.LayerNode).Children[0],
-            Scene.Group<ModifiersGroup>(entityNode).Children[0],
-            Scene.Group<TexturesGroup>(entityNode).Children[0]
+            Scene.Rows<FiltersGroup>(scene.LayerNode)[0],
+            Scene.Rows<ModifiersGroup>(entityNode)[0],
+            Scene.Rows<TexturesGroup>(entityNode)[0]
         };
 
         foreach (var node in nodes)
@@ -283,7 +239,7 @@ public class ProjectTreeGroupsTests
     {
         var scene = CreateScene();
         scene.Layer.ModelEntityManager.AddItem(typeof(Entity));
-        var entityNode = Scene.Group<EntitiesGroup>(scene.LayerNode).Children[0];
+        var entityNode = Scene.Rows<EntitiesGroup>(scene.LayerNode)[0];
 
         var modifier = scene.Tree.GetAddGroups(entityNode).Single(group => group.Header == "Modifier").Items
             .Single(add => add.Enabled && add.Header == AddableTypes.LabelOf(typeof(ScaleModifier)));
@@ -301,20 +257,21 @@ public class ProjectTreeGroupsTests
         first.ModifierManager.AddItem(typeof(TranslateModifier));
         first.ModifierManager.AddItem(typeof(ScaleModifier));
         second.ModifierManager.AddItem(typeof(TranslateModifier));
-        var entities = Scene.Group<EntitiesGroup>(scene.LayerNode);
-        var modifiers = Scene.Group<ModifiersGroup>(entities.Children[0]);
-        var foreignGroup = Scene.Group<ModifiersGroup>(entities.Children[1]);
+        var entities = Scene.Rows<EntitiesGroup>(scene.LayerNode);
+        var modifiers = Scene.Rows<ModifiersGroup>(entities[0]);
+        var foreign = Scene.Rows<ModifiersGroup>(entities[1]);
         var service = new TreeDropRules();
 
-        Assert.True(service.CanDrop(modifiers.Children[1], modifiers.Children[0], DropPosition.Before));
-        var moved = modifiers.Children[1].Item;
-        service.Drop(modifiers.Children[1], modifiers.Children[0], DropPosition.Before);
+        Assert.True(service.CanDrop(modifiers[1], modifiers[0], DropPosition.Before));
+        var moved = modifiers[1].Item;
+        service.Drop(modifiers[1], modifiers[0], DropPosition.Before);
         Assert.Same(moved, first.ModifierManager.ManagerData.Items[0]);
 
-        // To an entry of the other entity, and inside its group.
-        Assert.True(service.CanDrop(modifiers.Children[0], foreignGroup.Children[0], DropPosition.After));
-        Assert.True(service.CanDrop(modifiers.Children[0], foreignGroup, DropPosition.Inside));
-        Assert.True(service.Drop(modifiers.Children[0], foreignGroup, DropPosition.Inside).Moved);
+        // To an entry of the other entity, and inside the other entity.
+        modifiers = Scene.Rows<ModifiersGroup>(entities[0]);
+        Assert.True(service.CanDrop(modifiers[0], foreign[0], DropPosition.After));
+        Assert.True(service.CanDrop(modifiers[0], entities[1], DropPosition.Inside));
+        Assert.True(service.Drop(modifiers[0], entities[1], DropPosition.Inside).Moved);
         Assert.Single(first.ModifierManager.ManagerData.Items);
         Assert.Same(moved, second.ModifierManager.ManagerData.Items[^1]);
     }
@@ -327,15 +284,15 @@ public class ProjectTreeGroupsTests
         scene.Layer.TextureModifierManager.AddItem(typeof(Blur));
         var entity = (Entity)scene.Layer.ModelEntityManager.ManagerData.Items[0];
         entity.ModifierManager.AddItem(typeof(TranslateModifier));
-        var entityNode = Scene.Group<EntitiesGroup>(scene.LayerNode).Children[0];
-        var modifier = Scene.Group<ModifiersGroup>(entityNode).Children[0];
-        var filter = Scene.Group<FiltersGroup>(scene.LayerNode).Children[0];
+        var entityNode = Scene.Rows<EntitiesGroup>(scene.LayerNode)[0];
+        var modifier = Scene.Rows<ModifiersGroup>(entityNode)[0];
+        var filter = Scene.Rows<FiltersGroup>(scene.LayerNode)[0];
         var service = new TreeDropRules();
 
         // A modifier does not go to filters, and a filter does not go to modifiers.
-        Assert.False(service.CanDrop(modifier, Scene.Group<FiltersGroup>(scene.LayerNode), DropPosition.Inside));
+        Assert.False(service.CanDrop(modifier, filter, DropPosition.Inside));
         Assert.False(service.CanDrop(modifier, filter, DropPosition.After));
-        Assert.False(service.CanDrop(filter, Scene.Group<ModifiersGroup>(entityNode), DropPosition.Inside));
+        Assert.False(service.CanDrop(filter, entityNode, DropPosition.Inside));
         Assert.False(service.CanDrop(filter, modifier, DropPosition.After));
     }
 
@@ -347,87 +304,32 @@ public class ProjectTreeGroupsTests
         scene.Layer.TextureModifierManager.AddItem(typeof(Blur));
         var filter = (Blur)scene.Layer.TextureModifierManager.ManagerData.Items[0];
         var service = new TreeDropRules();
-        var otherFilters = Scene.Group<FiltersGroup>(scene.CompositionNode.Children[0].Children[1]);
+        var otherFilters = scene.LayerNodeOfA(1);
 
-        Assert.True(service.CanDrop(Scene.Group<FiltersGroup>(scene.LayerNode).Children[0], otherFilters, DropPosition.Inside));
-        Assert.True(service.Drop(Scene.Group<FiltersGroup>(scene.LayerNode).Children[0], otherFilters, DropPosition.Inside).Moved);
+        Assert.True(service.CanDrop(Scene.Rows<FiltersGroup>(scene.LayerNode)[0], otherFilters, DropPosition.Inside));
+        Assert.True(service.Drop(Scene.Rows<FiltersGroup>(scene.LayerNode)[0], otherFilters, DropPosition.Inside).Moved);
         Assert.Empty(scene.Layer.TextureModifierManager.ManagerData.Items);
         Assert.Same(filter, Assert.Single(other.TextureModifierManager.ManagerData.Items));
     }
 
     [Fact]
-    public void CanDrag_AnEntryOrAGroup_IsTrueForTheEntryOnly()
+    public void CanDrag_AFilterEntry_IsTrue()
     {
         var scene = CreateScene();
         scene.Layer.TextureModifierManager.AddItem(typeof(Blur));
-        var filters = Scene.Group<FiltersGroup>(scene.LayerNode);
 
-        Assert.True(scene.Tree.CanDrag(filters.Children[0]));
-        Assert.False(scene.Tree.CanDrag(filters));
+        Assert.True(scene.Tree.CanDrag(Scene.Rows<FiltersGroup>(scene.LayerNode)[0]));
     }
 
-
     [Fact]
-    public void GetAddGroups_TheLayersEntry_OffersALayerAndAddsItToItsComposition()
+    public void GetAddGroups_ACompositionEntry_OffersALayerAndAddsItToTheComposition()
     {
         var scene = CreateScene();
-        var layers = Scene.LayersOf(scene.CompositionNode);
 
-        var add = Assert.Single(OwnAddsOf(scene.Tree, layers), add => add.Category == TreeCategory.Composable);
+        var add = Assert.Single(OwnAddsOf(scene.Tree, scene.CompositionNode), add => add.Category == TreeCategory.Composable);
         add.Execute!.Invoke();
 
         Assert.Equal("entry.add-layer", add.Id);
         Assert.Equal(3, scene.Composition.LayerManager.ManagerData.Items.Count);
-    }
-
-    [Fact]
-    public void GetAddGroups_TheCompositionsEntry_EnablesOnlyAComposition()
-    {
-        var scene = CreateScene();
-
-        var add = Assert.Single(scene.Tree.GetAddGroups(scene.Tree.CompositionsNode()).SelectMany(group => group.Items), item => item.Enabled);
-        add.Execute!.Invoke();
-
-        Assert.Equal("entry.add-composition", add.Id);
-        Assert.Equal(2, scene.Project.CompositionManager.ManagerData.Items.Count);
-    }
-
-    [Fact]
-    public void GetAddGroups_TheLayersEntry_EnablesTheCompositionTheLayerAndTheFilters()
-    {
-        var scene = CreateScene();
-
-        var enabled = scene.Tree.GetAddGroups(Scene.LayersOf(scene.CompositionNode))
-            .SelectMany(group => group.Items).Where(item => item.Enabled).Select(item => item.Id).ToList();
-
-        Assert.Equal(new[] { "entry.add-composition", "entry.add-layer" }, enabled.Take(2));
-        Assert.NotEmpty(enabled.Skip(2));
-        Assert.All(enabled.Skip(2), id => Assert.StartsWith("entry.add-filter-", id));
-    }
-
-    [Fact]
-    public void Hide_TheCompositionsEntry_GreysTheCompositionsAndTheirLayers()
-    {
-        var scene = CreateScene();
-        var layer = scene.LayerNode;
-
-        scene.Project.CompositionManager.Hidden.Value = true;
-
-        Assert.True(scene.Tree.CompositionsNode().IsHidden);
-        Assert.False(scene.Tree.CompositionsNode().IsUnderHiddenParent);
-        Assert.True(scene.CompositionNode.IsUnderHiddenParent);
-        Assert.True(layer.IsUnderHiddenParent);
-    }
-
-    [Fact]
-    public void Hide_TheLayersEntry_GreysTheLayersAndNotTheModifiersOfTheComposition()
-    {
-        var scene = CreateScene();
-
-        Scene.LayersOf(scene.CompositionNode).Group!.Manager.Hidden.Value = true;
-
-        Assert.True(scene.LayerNode.IsUnderHiddenParent);
-        Assert.False(Scene.Group<ModifiersGroup>(scene.CompositionNode).IsUnderHiddenParent);
-        Assert.False(scene.CompositionNode.IsUnderHiddenParent);
     }
 }

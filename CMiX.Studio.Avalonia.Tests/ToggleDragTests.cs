@@ -39,7 +39,7 @@ public class ToggleDragTests : IDisposable
         public PanelProjectTree View { get; init; } = null!;
         public List<Layer> Layers { get; } = [];
 
-        public TreeNode LayerNode(int index) => ViewModel.ProjectTree.CompositionNodes()[0].Children[0].Children[index];
+        public TreeNode LayerNode(int index) => ViewModel.ProjectTree.CompositionNodes()[0].Children[index];
 
         // The buttons in the toggle column of a node, not the buttons in the entries below it.
         public ToggleButton ButtonOf(TreeNode node, string group) =>

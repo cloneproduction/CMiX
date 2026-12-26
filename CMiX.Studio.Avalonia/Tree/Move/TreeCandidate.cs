@@ -33,7 +33,7 @@ public sealed record TreeCandidate
 
     public TreeLayout Layout => layout ??= TreeLayout.Of(Snapshot, sizes);
 
-    // The live entry that gets the dropped entry, null at the root. Option E hides an empty list, so its card is the holder that the live tree shows.
+    // The live entry that gets the dropped entry.
     public TreeEntryKey? LiveHolderIn(IReadOnlyDictionary<TreeEntryKey, TreeEntry> liveEntries)
     {
         var parent = Place.Key.Parent;

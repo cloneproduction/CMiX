@@ -50,8 +50,8 @@ internal sealed class PanelInspectorScreen
 
     public ProjectTree Tree => ViewModel.ProjectTree;
     public TreeNode CompositionNode => Tree.CompositionNodes()[0];
-    public TreeNode LayerNode => CompositionNode.Children[0].Children[0];
-    public TreeNode Group<T>() where T : TreeGroup => LayerNode.Children.Single(group => group.Group is T);
+    public TreeNode LayerNode => CompositionNode.Children[0];
+    public TreeNode[] Rows<T>() where T : TreeGroup => LayerNode.Rows<T>();
 
     // Found by its name: while no item is selected the scroll viewer is hidden and has no visual children yet.
     public ContentControl Editor => Inspector.FindControl<ContentControl>("editor")!;

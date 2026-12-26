@@ -58,9 +58,6 @@ public static class TreeDropText
         if (target.Item is Layer)
             return target.Header;
 
-        if (target.Item is null)
-            return target.Parent?.Header ?? string.Empty;
-
         return NameOf(target.List?.OwnerItem);
     }
 

@@ -28,10 +28,8 @@ public sealed class TreeFileDropRules
     public TreeNode? FindTarget(TreeNode? hovered) =>
         hovered is null ? null : TreeWalk.ParentsOf(hovered).Prepend(hovered).FirstOrDefault(entry => entry.Item is ComposableBase);
 
-    // The other nodes of a layer pass the drop to its entities but are not the target.
-    public bool IsTarget(TreeNode node) =>
-        node.Item is ComposableBase
-        || node.Group is EntitiesGroup;
+    // The other rows under a scene pass the drop to it but are not the target.
+    public bool IsTarget(TreeNode node) => node.Item is ComposableBase;
 
     public bool Accepts(string path) => pathDrop.AcceptsItem(path);
 

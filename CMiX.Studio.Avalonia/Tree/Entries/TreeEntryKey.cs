@@ -8,7 +8,7 @@ using CMiX.Studio.Avalonia.Tree.Nodes;
 
 namespace CMiX.Studio.Avalonia.Tree.Entries;
 
-// The model is the item of an item entry or the list of a group entry. A copy can later get a marker model.
+// The model is the item of the entry. A copy can later get a marker model.
 public sealed record TreeEntryKey(object Model, TreeEntryKey? Parent)
 {
     public static TreeEntryKey Of(TreeNode node, TreeEntryKey? parent) => new(ModelOf(node), parent);

@@ -49,7 +49,7 @@ public class BlendModeListTests : IDisposable
         var screen = PanelInspectorScreen.Show(windows);
         screen.Layer.TextureModifierManager.AddItem(typeof(SpreadingFilter));
         TestServiceProviderFactory.Pump();
-        var node = screen.Group<FiltersGroup>().Children.Single(child => child.Item is SpreadingFilter);
+        var node = screen.Rows<FiltersGroup>().Single(child => child.Item is SpreadingFilter);
         screen.Select(node);
         screen.Editor.GetVisualDescendants().OfType<ExpanderIndented>().Single(section => Equals(section.Header, "Blend")).IsExpanded = true;
         TestServiceProviderFactory.Pump();

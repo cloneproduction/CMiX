@@ -44,7 +44,7 @@ public class TreeCandidatesTests
     {
         var children = entry.Children.Select(child => WithACopyEntryIn(child, list)).ToList();
         if (entry.Key.Equals(list))
-            children.Add(new TreeEntry(new TreeEntryKey(new object(), entry.Key), null, entry.Depth + 1, false, false, false, []));
+            children.Add(new TreeEntry(new TreeEntryKey(new object(), entry.Key), null, entry.Depth + 1, false, false, []));
 
         return entry with { Children = children };
     }
@@ -97,8 +97,8 @@ public class TreeCandidatesTests
     {
         var scene = CreateScene();
         var end = new ListPlace(LayerOfB(scene, 1).ModelEntityManager, 1);
-        var entityOfB = Scene.Group<EntitiesGroup>(scene.LayerNodeOfB(1)).Children[0];
-        var entriesThatLeave = 4;
+        var entityOfB = Scene.Rows<EntitiesGroup>(scene.LayerNodeOfB(1))[0];
+        var entriesThatLeave = 3;
 
         var candidates = CandidatesOf(scene, Entity(scene, 0));
 
@@ -137,7 +137,7 @@ public class TreeCandidatesTests
     public void Of_ASnapshotWithAnEntryWithNoNode_SkipsThatEntry()
     {
         var scene = CreateScene();
-        var snapshot = WithACopyEntry(TreeSnapshot.Of(scene.Tree.Roots), TreeKeys.Of(scene.Group<EntitiesGroup>(0)));
+        var snapshot = WithACopyEntry(TreeSnapshot.Of(scene.Tree.Roots), TreeKeys.Of(scene.LayerNodeOfA(0)));
         var copy = CopyEntryOf(snapshot);
 
         var candidates = Candidates().Of(snapshot, snapshot.VisibleEntries().Single(entry => ReferenceEquals(entry.Node, Entity(scene, 0))));
@@ -150,7 +150,7 @@ public class TreeCandidatesTests
     public void Of_ASourceWithNoNode_GivesNoCandidate()
     {
         var scene = CreateScene();
-        var snapshot = WithACopyEntry(TreeSnapshot.Of(scene.Tree.Roots), TreeKeys.Of(scene.Group<EntitiesGroup>(0)));
+        var snapshot = WithACopyEntry(TreeSnapshot.Of(scene.Tree.Roots), TreeKeys.Of(scene.LayerNodeOfA(0)));
 
         var candidates = Candidates().Of(snapshot, CopyEntryOf(snapshot));
 
@@ -180,7 +180,7 @@ public class TreeCandidatesTests
         });
         TestServiceProviderFactory.ExpandAll(scene.Tree);
         scene.LayerNodeOfA(1).IsExpanded = false;
-        var entity = scene.Group<EntitiesGroup>(0).Children[1];
+        var entity = scene.Rows<EntitiesGroup>(0)[1];
         return TreeDrag.Start(scene.Tree, entity, press, new TreePick(TreeDragNumbers.Default), TreeSizes.Default);
     }
 

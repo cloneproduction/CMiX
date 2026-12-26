@@ -121,16 +121,16 @@ public class ProjectTreeLevelKeysTests
     // ---------------------------------------------------------------- Tree.OpenLevel
 
     [Fact]
-    public void OpenLevel_EveryEntryClosed_OpensTheTopEntryOnly()
+    public void OpenLevel_EveryEntryClosed_OpensTheTopEntriesOnly()
     {
         var scene = Nested();
         CloseAll(scene);
-        var top = scene.Tree.Roots[0];
+        var tops = scene.Tree.Roots;
 
         scene.Tree.OpenLevel();
 
-        Assert.True(top.IsExpanded);
-        Assert.All(WithChildren(scene.All()).Where(node => !ReferenceEquals(node, top)), node => Assert.False(node.IsExpanded));
+        Assert.All(tops, top => Assert.True(top.IsExpanded));
+        Assert.All(WithChildren(scene.All()).Where(node => !tops.Contains(node)), node => Assert.False(node.IsExpanded));
     }
 
     [Fact]

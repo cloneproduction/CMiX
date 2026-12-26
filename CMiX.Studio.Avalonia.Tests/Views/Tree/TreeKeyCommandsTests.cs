@@ -45,8 +45,7 @@ public class TreeKeyCommandsTests : IDisposable
     {
         public ProjectTree Tree => ViewModel.ProjectTree;
         public UndoManager Undo => Provider.GetRequiredService<UndoManager>();
-        public TreeNode LayersNode => Tree.CompositionNodes()[0].Children[0];
-        public TreeNode LayerNode(int index) => LayersNode.Children[index];
+        public TreeNode LayerNode(int index) => Tree.CompositionNodes()[0].Children[index];
 
         public int UndoSteps => UndoCounts.StepsOf(Undo);
     }
@@ -73,7 +72,7 @@ public class TreeKeyCommandsTests : IDisposable
 
     private static ToggleButton EyeOf(HideScreen screen, TreeNode node) =>
         screen.View.Entries.EntryOf(node)!.Toggles.GetVisualDescendants().OfType<ToggleButton>()
-            .First(button => button.Name is "visibilityToggle" or "groupHideToggle" && button.IsEffectivelyVisible);
+            .First(button => button.Name == "visibilityToggle" && button.IsEffectivelyVisible);
 
     [AvaloniaFact]
     public void Press_HAfterDown_HidesTheCursorEntryAndNotTheSelectedEntry()
@@ -94,24 +93,6 @@ public class TreeKeyCommandsTests : IDisposable
         screen.Undo.Undo();
 
         Assert.False(screen.LayerNode(1).IsHidden);
-    }
-
-    [AvaloniaFact]
-    public void Press_HOnAGroupEntry_TogglesTheHideOfTheList()
-    {
-        var screen = ShowHide();
-        var group = screen.LayersNode;
-        Focus(screen, group);
-
-        screen.Window.Press(PhysicalKey.H);
-
-        Assert.True(group.Group!.Manager.Hidden.Value);
-        Assert.All(group.Children, layer => Assert.False(layer.IsHidden));
-        Assert.Equal(1, screen.UndoSteps);
-
-        screen.Undo.Undo();
-
-        Assert.False(group.Group.Manager.Hidden.Value);
     }
 
     // The eye click and H write the same undo step and send the same wire message. The undo sends the reverse value.
@@ -174,8 +155,11 @@ public class TreeKeyCommandsTests : IDisposable
     public void Press_AltH_ShowsThreeHiddenEntriesInOneUndoStep()
     {
         var screen = ShowHide();
-        var group = screen.LayerNode(0).Children[0];
-        group.Group!.Manager.Hidden.Value = true;
+        ((Layer)screen.LayerNode(0).Item!).TextureModifierManager.AddItem(typeof(Echo));
+        Settle(screen.Window);
+        screen.Undo.Clear();
+        var filter = screen.LayerNode(0).Children[0];
+        filter.HiddenValue!.Value = true;
         screen.LayerNode(1).HiddenValue!.Value = true;
         screen.LayerNode(2).HiddenValue!.Value = true;
         // A hidden entry under a closed entry also shows again.
@@ -186,14 +170,14 @@ public class TreeKeyCommandsTests : IDisposable
 
         screen.Window.Press(PhysicalKey.H, RawInputModifiers.Alt);
 
-        Assert.False(group.IsHidden);
+        Assert.False(filter.IsHidden);
         Assert.False(screen.LayerNode(1).IsHidden);
         Assert.False(screen.LayerNode(2).IsHidden);
         Assert.Equal(before + 1, screen.UndoSteps);
 
         screen.Undo.Undo();
 
-        Assert.True(group.IsHidden);
+        Assert.True(filter.IsHidden);
         Assert.True(screen.LayerNode(1).IsHidden);
         Assert.True(screen.LayerNode(2).IsHidden);
     }
@@ -385,13 +369,14 @@ public class TreeKeyCommandsTests : IDisposable
         var (mainWindow, viewModel, view) = ShowLevels();
         var tree = viewModel.ProjectTree;
         var layers = Scene.LayersOf(tree.CompositionNodes()[0]);
-        layers.IsExpanded = false;
+        foreach (var layer in layers)
+            layer.IsExpanded = false;
         Settle(mainWindow);
         FocusTheCursorEntry(mainWindow, view, tree);
 
         mainWindow.Press(PhysicalKey.Q, RawInputModifiers.Shift);
 
-        Assert.True(layers.IsExpanded);
+        Assert.All(layers, layer => Assert.True(layer.IsExpanded));
     }
 
     [AvaloniaFact]
@@ -412,7 +397,8 @@ public class TreeKeyCommandsTests : IDisposable
     {
         var (mainWindow, viewModel, _) = ShowLevels();
         var tree = viewModel.ProjectTree;
-        Scene.LayersOf(tree.CompositionNodes()[0]).IsExpanded = false;
+        foreach (var layer in Scene.LayersOf(tree.CompositionNodes()[0]))
+            layer.IsExpanded = false;
         Settle(mainWindow);
         var box = mainWindow.GetVisualDescendants().OfType<TextBoxSearchTree>().First().GetVisualDescendants().OfType<TextBox>().First();
         box.Focus();
@@ -479,7 +465,7 @@ public class TreeKeyCommandsTests : IDisposable
         TestServiceProviderFactory.Pump();
         TestServiceProviderFactory.ExpandAll(viewModel.ProjectTree);
         TestServiceProviderFactory.Pump();
-        var layer = viewModel.ProjectTree.CompositionNodes()[0].Children[0].Children[0];
+        var layer = viewModel.ProjectTree.CompositionNodes()[0].Children[0];
         viewModel.ProjectTree.SelectedNode = layer;
         TestServiceProviderFactory.Pump();
         window.Focus();
@@ -576,7 +562,7 @@ public class TreeKeyCommandsTests : IDisposable
         TestServiceProviderFactory.Pump();
         TestServiceProviderFactory.ExpandAll(viewModel.ProjectTree);
         TestServiceProviderFactory.Pump();
-        var layer = viewModel.ProjectTree.CompositionNodes()[0].Children[0].Children[0];
+        var layer = viewModel.ProjectTree.CompositionNodes()[0].Children[0];
         viewModel.ProjectTree.SelectedNode = layer;
         TestServiceProviderFactory.Pump();
         window.Focus();
@@ -649,6 +635,7 @@ public class TreeKeyCommandsTests : IDisposable
     {
         var (_, window, viewModel) = windows.ShowMainWindow();
         viewModel.Project.CompositionManager.AddItem(typeof(Composition));
+        ((Composition)viewModel.Project.CompositionManager.ManagerData.Items[0]).LayerManager.AddItem(typeof(Layer));
         TestServiceProviderFactory.Pump();
         TestServiceProviderFactory.ExpandAll(viewModel.ProjectTree);
         var node = viewModel.ProjectTree.CompositionNodes()[0];

@@ -48,11 +48,7 @@ public sealed class TreeSearch
             var index = found.Count;
             node.HasSearchMatchBelow = ShowLooksOf(text, node.Children, found);
 
-            // A group entry with no match below does not show, so it is no match.
-            if (node.Group is not null && !node.HasSearchMatchBelow)
-                node.ClearSearchLook();
-            else
-                node.ShowSearchLook(text);
+            node.ShowSearchLook(text);
 
             if (node.IsSearchMatch)
                 found.Insert(index, node);

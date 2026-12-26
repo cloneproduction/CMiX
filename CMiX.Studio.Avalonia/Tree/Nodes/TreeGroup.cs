@@ -18,7 +18,7 @@ using CMiX.Studio.Avalonia.Tree.Kinds;
 
 namespace CMiX.Studio.Avalonia.Tree.Nodes;
 
-// What the inspector shows for a group entry. Each kind is its own type, so a data template picks its panel.
+// One kind of list of an owner: what it holds and what the Add menu adds to it.
 public abstract class TreeGroup
 {
     protected TreeGroup(IControl owner, PrefabManager manager)
@@ -53,25 +53,25 @@ public abstract class TreeGroup
         if (owner is Composition composition)
             groups.Add(new LayersGroup(composition, composition.LayerManager));
 
-        if (owner is Layer entityLayer)
-            groups.Add(new EntitiesGroup(entityLayer, entityLayer.ModelEntityManager));
-
-        if (owner is ITexturable textured && textured.Texture?.DiffuseTexture?.TextureManager is { } textures)
-            groups.Add(new TexturesGroup(owner, textures));
-
         // The filters of a composition are rows of its stack.
         if (owner is ITextureModifiable filtered && filtered.TextureModifierManager is { } filters && owner is not Composition)
             groups.Add(new FiltersGroup(owner, filters));
 
+        if (owner is Layer layer)
+            groups.Add(new EntitiesGroup(layer, layer.ModelEntityManager));
+
+        if (owner is ITexturable textured && textured.Texture?.DiffuseTexture?.TextureManager is { } textures)
+            groups.Add(new TexturesGroup(owner, textures));
+
+        if (owner is Layer scene)
+        {
+            groups.Add(new CamerasGroup(scene, scene.CameraManager));
+            groups.Add(new LightsGroup(scene, scene.LightManager));
+        }
+
         // A texture shows no modifiers yet: the engine does not apply them to a texture.
         if (owner is IModifiable modified && modified.ModifierManager is { } modifiers && owner is not ITextureSource)
             groups.Add(new ModifiersGroup(owner, modifiers));
-
-        if (owner is Layer layer)
-        {
-            groups.Add(new CamerasGroup(layer, layer.CameraManager));
-            groups.Add(new LightsGroup(layer, layer.LightManager));
-        }
 
         return groups;
     }

@@ -13,6 +13,6 @@ public enum EntryMenuKind
     Repository,
     // An entry of the layer list or the composition list: it moves and is deleted like a slot entry.
     Composable,
-    // A group entry of the project tree: it has no item, so its menu only adds items.
+    // The empty space of the project tree: it has no item, so its menu only adds items.
     Group
 }

@@ -104,7 +104,7 @@ public class TreeDropRulesTests
     }
 
     [Fact]
-    public void Drop_AnEntityBeforeAnotherEntity_ReordersTheGroup()
+    public void Drop_AnEntityBeforeAnotherEntity_ReordersTheList()
     {
         var scene = CreateScene();
         var layer = scene.LayerOfA(0);
@@ -112,9 +112,9 @@ public class TreeDropRulesTests
         layer.ModelEntityManager.AddItem(typeof(Entity));
         var first = layer.ModelEntityManager.ManagerData.Items[0];
         var second = layer.ModelEntityManager.ManagerData.Items[1];
-        var group = Scene.Group<EntitiesGroup>(scene.LayerNodeOfA(0));
+        var entities = Scene.Rows<EntitiesGroup>(scene.LayerNodeOfA(0));
 
-        service.Drop(group.Children[1], group.Children[0], DropPosition.Before);
+        service.Drop(entities[1], entities[0], DropPosition.Before);
 
         Assert.Equal(new IControl[] { second, first }, layer.ModelEntityManager.ManagerData.Items);
     }
@@ -212,12 +212,11 @@ public class TreeDropRulesTests
     }
 
     [Fact]
-    public void CanDrop_ALayerInsideALayerOrAGroup_IsFalse()
+    public void CanDrop_ALayerInsideALayer_IsFalse()
     {
         var scene = CreateScene();
 
         Assert.False(service.CanDrop(scene.LayerNodeOfA(0), scene.LayerNodeOfA(1), DropPosition.Inside));
-        Assert.False(service.CanDrop(scene.LayerNodeOfA(0), Scene.Group<EntitiesGroup>(scene.LayerNodeOfA(1)), DropPosition.Inside));
     }
 
     [Fact]
@@ -236,8 +235,8 @@ public class TreeDropRulesTests
         scene.LayerOfA(1).ModelEntityManager.AddItem(typeof(Entity));
         var moved = scene.LayerOfA(0).ModelEntityManager.ManagerData.Items[0];
         var staying = scene.LayerOfA(1).ModelEntityManager.ManagerData.Items[0];
-        var source = Scene.Group<EntitiesGroup>(scene.LayerNodeOfA(0)).Children[0];
-        var target = Scene.Group<EntitiesGroup>(scene.LayerNodeOfA(1)).Children[0];
+        var source = Scene.Rows<EntitiesGroup>(scene.LayerNodeOfA(0))[0];
+        var target = Scene.Rows<EntitiesGroup>(scene.LayerNodeOfA(1))[0];
 
         Assert.True(service.CanDrop(source, target, DropPosition.Before));
         var outcome = service.Drop(source, target, DropPosition.Before);
@@ -248,15 +247,15 @@ public class TreeDropRulesTests
     }
 
     [Fact]
-    public void Drop_AnEntityInsideTheEntitiesOfAnotherLayer_MovesItToTheEnd()
+    public void Drop_AnEntityInsideAnotherLayer_MovesItToTheEndOfItsEntities()
     {
         var scene = CreateScene();
         scene.LayerOfA(0).ModelEntityManager.AddItem(typeof(Entity));
         scene.LayerOfA(1).ModelEntityManager.AddItem(typeof(Entity));
         var moved = scene.LayerOfA(0).ModelEntityManager.ManagerData.Items[0];
         var staying = scene.LayerOfA(1).ModelEntityManager.ManagerData.Items[0];
-        var source = Scene.Group<EntitiesGroup>(scene.LayerNodeOfA(0)).Children[0];
-        var target = Scene.Group<EntitiesGroup>(scene.LayerNodeOfA(1));
+        var source = Scene.Rows<EntitiesGroup>(scene.LayerNodeOfA(0))[0];
+        var target = scene.LayerNodeOfA(1);
 
         Assert.True(service.CanDrop(source, target, DropPosition.Inside));
         service.Drop(source, target, DropPosition.Inside);
@@ -265,37 +264,37 @@ public class TreeDropRulesTests
     }
 
     [Fact]
-    public void Drop_AnEntityInsideAnEmptyEntitiesOfAnotherLayer_MovesIt()
+    public void Drop_AnEntityInsideALayerWithNoEntity_MovesIt()
     {
         var scene = CreateScene();
         scene.LayerOfA(0).ModelEntityManager.AddItem(typeof(Entity));
         var moved = scene.LayerOfA(0).ModelEntityManager.ManagerData.Items[0];
 
-        service.Drop(Scene.Group<EntitiesGroup>(scene.LayerNodeOfA(0)).Children[0], Scene.Group<EntitiesGroup>(scene.LayerNodeOfA(1)), DropPosition.Inside);
+        service.Drop(Scene.Rows<EntitiesGroup>(scene.LayerNodeOfA(0))[0], scene.LayerNodeOfA(1), DropPosition.Inside);
 
         Assert.Same(moved, Assert.Single(scene.LayerOfA(1).ModelEntityManager.ManagerData.Items));
     }
 
     [Fact]
-    public void CanDrop_AnEntityIntoACameraGroupOrItsOwnGroup_IsFalse()
+    public void CanDrop_AnEntityIntoACameraOrItsOwnLayer_IsFalse()
     {
         var scene = CreateScene();
         scene.LayerOfA(0).ModelEntityManager.AddItem(typeof(Entity));
-        var source = Scene.Group<EntitiesGroup>(scene.LayerNodeOfA(0)).Children[0];
+        scene.LayerOfA(1).CameraManager.AddItem(typeof(Camera));
+        var source = Scene.Rows<EntitiesGroup>(scene.LayerNodeOfA(0))[0];
 
-        Assert.False(service.CanDrop(source, Scene.Group<CamerasGroup>(scene.LayerNodeOfA(1)), DropPosition.Inside));
-        Assert.False(service.CanDrop(source, Scene.Group<EntitiesGroup>(scene.LayerNodeOfA(0)), DropPosition.Inside));
+        Assert.False(service.CanDrop(source, Scene.Rows<CamerasGroup>(scene.LayerNodeOfA(1))[0], DropPosition.Inside));
+        Assert.False(service.CanDrop(source, scene.LayerNodeOfA(0), DropPosition.Inside));
     }
 
     [Fact]
-    public void CanDrop_ACameraIntoTheCamerasOfAnotherLayer_IsTrue()
+    public void CanDrop_ACameraIntoAnotherLayer_IsTrue()
     {
         var scene = CreateScene();
         scene.LayerOfA(0).CameraManager.AddItem(typeof(Camera));
-        var source = Scene.Group<CamerasGroup>(scene.LayerNodeOfA(0)).Children[0];
+        var source = Scene.Rows<CamerasGroup>(scene.LayerNodeOfA(0))[0];
 
-        Assert.True(service.CanDrop(source, Scene.Group<CamerasGroup>(scene.LayerNodeOfA(1)), DropPosition.Inside));
-        Assert.False(service.CanDrop(source, Scene.Group<EntitiesGroup>(scene.LayerNodeOfA(1)), DropPosition.Inside));
+        Assert.True(service.CanDrop(source, scene.LayerNodeOfA(1), DropPosition.Inside));
     }
 
     [Fact]
@@ -305,9 +304,9 @@ public class TreeDropRulesTests
         scene.LayerOfA(0).ModelEntityManager.AddItem(typeof(Entity));
         var entity = (IPrefab)scene.LayerOfA(0).ModelEntityManager.ManagerData.Items[0];
         scene.LayerOfA(1).ModelEntityManager.AddExistingItem(entity);
-        var source = Scene.Group<EntitiesGroup>(scene.LayerNodeOfA(0)).Children[0];
+        var source = Scene.Rows<EntitiesGroup>(scene.LayerNodeOfA(0))[0];
 
-        Assert.False(service.CanDrop(source, Scene.Group<EntitiesGroup>(scene.LayerNodeOfA(1)), DropPosition.Inside));
+        Assert.False(service.CanDrop(source, scene.LayerNodeOfA(1), DropPosition.Inside));
     }
 
     [Fact]
@@ -316,9 +315,9 @@ public class TreeDropRulesTests
         var scene = CreateScene();
         scene.LayerOfA(0).ModelEntityManager.AddItem(typeof(Entity));
         var entity = scene.LayerOfA(0).ModelEntityManager.ManagerData.Items[0];
-        var source = Scene.Group<EntitiesGroup>(scene.LayerNodeOfA(0)).Children[0];
+        var source = Scene.Rows<EntitiesGroup>(scene.LayerNodeOfA(0))[0];
 
-        var outcome = service.Drop(source, Scene.Group<EntitiesGroup>(scene.LayerNodeOfB(0)), DropPosition.Inside);
+        var outcome = service.Drop(source, scene.LayerNodeOfB(0), DropPosition.Inside);
 
         Assert.True(outcome.Moved);
         Assert.Empty(scene.LayerOfA(0).ModelEntityManager.ManagerData.Items);
@@ -332,8 +331,8 @@ public class TreeDropRulesTests
         scene.LayerOfA(0).ModelEntityManager.AddItem(typeof(Entity));
         var entity = (IPrefab)scene.LayerOfA(0).ModelEntityManager.ManagerData.Items[0];
         scene.LayerOfA(1).ModelEntityManager.AddExistingItem(entity);
-        var source = Scene.Group<EntitiesGroup>(scene.LayerNodeOfA(0)).Children[0];
-        var target = Scene.Group<EntitiesGroup>(scene.LayerNodeOfB(0));
+        var source = Scene.Rows<EntitiesGroup>(scene.LayerNodeOfA(0))[0];
+        var target = scene.LayerNodeOfB(0);
 
         Assert.True(service.CanDrop(source, target, DropPosition.Inside));
         var outcome = service.Drop(source, target, DropPosition.Inside);
@@ -356,8 +355,8 @@ public class TreeDropRulesTests
         var entity = (IPrefab)scene.LayerOfA(0).ModelEntityManager.ManagerData.Items[0];
         scene.LayerOfA(1).ModelEntityManager.AddExistingItem(entity);
         scene.LayerOfA(2).ModelEntityManager.AddExistingItem(entity);
-        var source = Scene.Group<EntitiesGroup>(scene.LayerNodeOfA(0)).Children[0];
-        var target = Scene.Group<EntitiesGroup>(scene.LayerNodeOfB(0));
+        var source = Scene.Rows<EntitiesGroup>(scene.LayerNodeOfA(0))[0];
+        var target = scene.LayerNodeOfB(0);
 
         var outcome = service.Drop(source, target, DropPosition.Inside);
 
@@ -375,9 +374,9 @@ public class TreeDropRulesTests
         scene.LayerOfA(0).ModelEntityManager.AddItem(typeof(Entity));
         var entity = (IPrefab)scene.LayerOfA(0).ModelEntityManager.ManagerData.Items[0];
         scene.LayerOfA(1).ModelEntityManager.AddExistingItem(entity);
-        var source = Scene.Group<EntitiesGroup>(scene.LayerNodeOfA(0)).Children[0];
+        var source = Scene.Rows<EntitiesGroup>(scene.LayerNodeOfA(0))[0];
 
-        var outcome = service.Drop(source, Scene.Group<EntitiesGroup>(scene.LayerNodeOfA(2)), DropPosition.Inside);
+        var outcome = service.Drop(source, scene.LayerNodeOfA(2), DropPosition.Inside);
 
         Assert.True(outcome.Moved);
         Assert.Contains(entity, scene.LayerOfA(2).ModelEntityManager.ManagerData.Items);
@@ -392,19 +391,10 @@ public class TreeDropRulesTests
         var layer = scene.LayerOfA(0);
         layer.CameraManager.AddItem(typeof(Camera));
         layer.ModelEntityManager.AddItem(typeof(Entity));
-        var camera = Scene.Group<CamerasGroup>(scene.LayerNodeOfA(0)).Children[0];
-        var entity = Scene.Group<EntitiesGroup>(scene.LayerNodeOfA(0)).Children[0];
+        var camera = Scene.Rows<CamerasGroup>(scene.LayerNodeOfA(0))[0];
+        var entity = Scene.Rows<EntitiesGroup>(scene.LayerNodeOfA(0))[0];
 
         Assert.False(service.CanDrop(camera, entity, DropPosition.Before));
-    }
-
-    [Fact]
-    public void CanDrop_AGroup_CannotBeDragged()
-    {
-        var scene = CreateScene();
-        var group = Scene.Group<EntitiesGroup>(scene.LayerNodeOfA(0));
-
-        Assert.False(service.CanDrop(group, scene.LayerNodeOfA(1), DropPosition.Before));
     }
 
     [Fact]
@@ -444,13 +434,12 @@ public class TreeDropRulesTests
         scene.LayerOfA(1).ModelEntityManager.AddItem(typeof(Entity));
         var entity = (Entity)scene.LayerOfA(0).ModelEntityManager.ManagerData.Items[0];
         entity.ModifierManager.AddItem(typeof(TranslateModifier));
-        var modifier = Scene.Group<ModifiersGroup>(Scene.Group<EntitiesGroup>(scene.LayerNodeOfA(0)).Children[0]).Children[0];
-        var entityModifiers = Scene.Group<ModifiersGroup>(Scene.Group<EntitiesGroup>(scene.LayerNodeOfA(1)).Children[0]);
-        var layerModifiers = Scene.Group<ModifiersGroup>(scene.LayerNodeOfB(0));
+        var modifier = Scene.Rows<ModifiersGroup>(Scene.Rows<EntitiesGroup>(scene.LayerNodeOfA(0))[0])[0];
+        var otherEntity = Scene.Rows<EntitiesGroup>(scene.LayerNodeOfA(1))[0];
 
         Assert.False(ListRules.CanHold(typeof(Layer), typeof(TranslateModifier)));
-        Assert.False(service.CanDrop(modifier, layerModifiers, DropPosition.Inside));
-        Assert.True(service.CanDrop(modifier, entityModifiers, DropPosition.Inside));
+        Assert.False(service.CanDrop(modifier, scene.LayerNodeOfB(0), DropPosition.Inside));
+        Assert.True(service.CanDrop(modifier, otherEntity, DropPosition.Inside));
     }
 
     [Fact]
@@ -460,10 +449,9 @@ public class TreeDropRulesTests
         scene.LayerOfA(0).ModelEntityManager.AddItem(typeof(Entity));
         var entity = (IPrefab)scene.LayerOfA(0).ModelEntityManager.ManagerData.Items[0];
         scene.LayerOfA(1).ModelEntityManager.AddExistingItem(entity);
-        var source = Scene.Group<EntitiesGroup>(scene.LayerNodeOfA(0)).Children[0];
+        var source = Scene.Rows<EntitiesGroup>(scene.LayerNodeOfA(0))[0];
         var expected = $"Layer \"{scene.LayerOfA(1).Name.Value}\" also holds it";
 
-        Assert.Equal(expected, service.BlockReason(source, Scene.Group<EntitiesGroup>(scene.LayerNodeOfB(0))));
         Assert.Equal(expected, service.BlockReason(source, scene.LayerNodeOfB(0)));
     }
 
@@ -474,11 +462,11 @@ public class TreeDropRulesTests
         scene.LayerOfA(0).ModelEntityManager.AddItem(typeof(Entity));
         var entity = (Entity)scene.LayerOfA(0).ModelEntityManager.ManagerData.Items[0];
         entity.ModifierManager.AddItem(typeof(TranslateModifier));
-        var modifier = Scene.Group<ModifiersGroup>(Scene.Group<EntitiesGroup>(scene.LayerNodeOfA(0)).Children[0]).Children[0];
+        var modifier = Scene.Rows<ModifiersGroup>(Scene.Rows<EntitiesGroup>(scene.LayerNodeOfA(0))[0])[0];
 
-        Assert.Equal("A Translate cannot go to a layer", service.BlockReason(modifier, Scene.Group<ModifiersGroup>(scene.LayerNodeOfB(0))));
-        Assert.True(service.IsTargetByKind(modifier, Scene.Group<ModifiersGroup>(scene.LayerNodeOfB(0))));
-        Assert.False(service.IsInsideTarget(modifier, Scene.Group<ModifiersGroup>(scene.LayerNodeOfB(0))));
+        Assert.Equal("A Translate cannot go to a layer", service.BlockReason(modifier, scene.LayerNodeOfB(0)));
+        Assert.True(service.IsTargetByKind(modifier, scene.LayerNodeOfB(0)));
+        Assert.False(service.IsInsideTarget(modifier, scene.LayerNodeOfB(0)));
     }
 
     [Fact]
@@ -496,24 +484,23 @@ public class TreeDropRulesTests
         var scene = CreateScene();
         scene.LayerOfA(0).ModelEntityManager.AddItem(typeof(Entity));
         scene.LayerOfA(0).ModelEntityManager.AddItem(typeof(Entity));
-        var source = Scene.Group<EntitiesGroup>(scene.LayerNodeOfA(0)).Children[0];
+        var source = Scene.Rows<EntitiesGroup>(scene.LayerNodeOfA(0))[0];
 
-        Assert.Null(service.BlockReason(source, Scene.Group<EntitiesGroup>(scene.LayerNodeOfB(0))));
         Assert.Null(service.BlockReason(source, scene.LayerNodeOfB(0)));
-        Assert.Null(service.BlockReason(source, Scene.Group<EntitiesGroup>(scene.LayerNodeOfA(0))));
+        Assert.Null(service.BlockReason(source, scene.LayerNodeOfA(0)));
         Assert.Null(service.BlockReason(scene.LayerNodeOfA(0), scene.NodeB));
     }
 
     [Fact]
-    public void Drop_AnEntityOnALayerEntry_GoesToTheEntitiesGroup()
+    public void Drop_AnEntityOnALayerEntry_GoesToItsEntities()
     {
         var scene = CreateScene();
         scene.LayerOfA(0).ModelEntityManager.AddItem(typeof(Entity));
         var entity = scene.LayerOfA(0).ModelEntityManager.ManagerData.Items[0];
-        var source = Scene.Group<EntitiesGroup>(scene.LayerNodeOfA(0)).Children[0];
+        var source = Scene.Rows<EntitiesGroup>(scene.LayerNodeOfA(0))[0];
         var layerEntry = scene.LayerNodeOfB(0);
 
-        Assert.Same(Scene.Group<EntitiesGroup>(layerEntry), TreeDropRules.InsideOf(source, layerEntry));
+        Assert.Same(SceneOfB.LayerOfB(scene).ModelEntityManager, TreeDropRules.ListInside(source, layerEntry)!.Manager);
         Assert.True(service.IsInsideTarget(source, layerEntry));
 
         var outcome = service.Drop(source, layerEntry, DropPosition.Inside);
@@ -521,18 +508,6 @@ public class TreeDropRulesTests
         Assert.True(outcome.Moved);
         Assert.Same(entity, Assert.Single(SceneOfB.LayerOfB(scene).ModelEntityManager.ManagerData.Items));
         Assert.Empty(scene.LayerOfA(0).ModelEntityManager.ManagerData.Items);
-    }
-
-    [Fact]
-    public void CanDrop_BeforeOrAfterAGroup_IsFalse()
-    {
-        var scene = CreateScene();
-        scene.LayerOfA(0).ModelEntityManager.AddItem(typeof(Entity));
-        var entity = Scene.Group<EntitiesGroup>(scene.LayerNodeOfA(0)).Children[0];
-        var group = Scene.Group<CamerasGroup>(scene.LayerNodeOfA(0));
-
-        Assert.False(service.CanDrop(entity, group, DropPosition.Before));
-        Assert.False(service.CanDrop(entity, group, DropPosition.After));
     }
 
     [Fact]

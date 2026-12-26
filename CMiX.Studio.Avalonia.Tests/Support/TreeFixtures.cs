@@ -41,19 +41,19 @@ internal static class TreeFixtures
         public TreeNode NodeB => Tree.CompositionNodes()[1];
         public TreeNode CompositionNode => NodeA;
         public TreeNode LayerNode => LayerNodeOfA(0);
-        public TreeNode LayerNodeOfA(int index) => LayersOf(NodeA).Children[index];
-        public TreeNode LayerNodeOfB(int index) => LayersOf(NodeB).Children[index];
+        public TreeNode LayerNodeOfA(int index) => LayersOf(NodeA)[index];
+        public TreeNode LayerNodeOfB(int index) => LayersOf(NodeB)[index];
 
-        // The entry of the layers of a composition: the Layers group, the first entry under the composition.
-        public static TreeNode LayersOf(TreeNode composition) => Group<LayersGroup>(composition);
+        // The rows of the layers of a composition: the first rows under the composition.
+        public static TreeNode[] LayersOf(TreeNode composition) => Rows<LayersGroup>(composition);
 
-        // The group of this kind under a node.
-        public static TreeNode Group<T>(TreeNode node) where T : TreeGroup => node.Children.Single(child => child.Group is T);
-        public TreeNode Group<T>(int layerIndex) where T : TreeGroup => Group<T>(LayerNodeOfA(layerIndex));
-        public TreeNode Group(int layerIndex, Type kind) => LayerNodeOfA(layerIndex).Children.Single(group => kind.IsInstanceOfType(group.Group));
+        // The rows under a node of the list of this kind.
+        public static TreeNode[] Rows<T>(TreeNode node) where T : TreeGroup => node.Rows<T>();
+        public TreeNode[] Rows<T>(int layerIndex) where T : TreeGroup => Rows<T>(LayerNodeOfA(layerIndex));
+        public TreeNode[] Rows(int layerIndex, Type kind) => LayerNodeOfA(layerIndex).Children.Where(child => kind.IsInstanceOfType(child.List?.Group)).ToArray();
 
-        // The headers of the groups under a node.
-        public static string[] Headers(TreeNode node) => node.Children.Where(child => child.Item is null).Select(child => child.Header).ToArray();
+        // The headers of the lists that a node shows, in the order of its rows.
+        public static string[] ListHeaders(TreeNode node) => node.Lists.Select(list => list.Group.Header).ToArray();
 
         // Every node of the tree, in tree order.
         public IEnumerable<TreeNode> All() => TreeTestScreen.All(Tree.Roots);
@@ -102,8 +102,7 @@ internal static class TreeFixtures
     // One entry of the first layer that shows two lists: its entities, then its cameras.
     public static TreeNode EntryOfEntitiesAndCameras(Scene scene) =>
         new(scene.Tree, null, null, null, "Layer",
-            [new EntitiesGroup(scene.Layer, scene.Layer.ModelEntityManager), new CamerasGroup(scene.Layer, scene.Layer.CameraManager)],
-            group: null);
+            [new EntitiesGroup(scene.Layer, scene.Layer.ModelEntityManager), new CamerasGroup(scene.Layer, scene.Layer.CameraManager)]);
 
     // Adds two entities and two cameras to the layer.
     public static void AddEntitiesAndCameras(Layer layer)

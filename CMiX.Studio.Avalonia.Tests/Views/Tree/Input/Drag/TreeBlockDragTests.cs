@@ -62,9 +62,9 @@ public class TreeBlockDragTests : IDisposable
 
     private TreeDrag Drag => Assert.IsType<TreeDrag>(view.EntryDrag.Drag);
 
-    private TreeNode EntityAt(int index) => scene.Group<EntitiesGroup>(0).Children[index];
+    private TreeNode EntityAt(int index) => scene.Rows<EntitiesGroup>(0)[index];
 
-    private TreeNode EntityOfLayer2 => scene.Group<EntitiesGroup>(1).Children[0];
+    private TreeNode EntityOfLayer2 => scene.Rows<EntitiesGroup>(1)[0];
 
     private IReadOnlyList<IControl> ItemsOfLayer(int index) => scene.LayerOfA(index).ModelEntityManager.ManagerData.Items;
 

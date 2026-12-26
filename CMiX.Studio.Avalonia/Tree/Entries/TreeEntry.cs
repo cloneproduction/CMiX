@@ -9,16 +9,19 @@ using CMiX.Studio.Avalonia.Tree.Nodes;
 namespace CMiX.Studio.Avalonia.Tree.Entries;
 
 // The key is the identity. The node is null for an entry that the live tree does not have.
-public sealed record TreeEntry(TreeEntryKey Key, TreeNode? Node, int Depth, bool IsCard, bool IsGroup, bool IsExpanded, IReadOnlyList<TreeEntry> Children)
+public sealed record TreeEntry(TreeEntryKey Key, TreeNode? Node, int Depth, bool IsCard, bool IsExpanded, IReadOnlyList<TreeEntry> Children)
 {
-    // A group entry shows a list, and option E leaves out a list with no entry.
-    public bool IsShown => !IsGroup || Children.Count > 0;
-
     // The list that holds the item of the entry. Null for an entry with no item.
     public PrefabManager? List { get; init; }
 
     // The lists that the entry shows as its children, in their order.
     public IReadOnlyList<PrefabManager> Lists { get; init; } = [];
+
+    // The root entry of a snapshot: its children are the top entries, and their keys have no parent.
+    public bool IsRoot => Depth < 0;
+
+    // The parent key of the entries under this entry.
+    public TreeEntryKey? KeyOfChildren => IsRoot ? null : Key;
 
     public bool Shows(PrefabManager list) => Lists.Any(shown => ReferenceEquals(shown, list));
 

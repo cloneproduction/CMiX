@@ -24,13 +24,6 @@ public sealed record TreeMovePlan(IReadOnlyList<TreeMoveMember> Members, int Pre
     public bool IsLeaving(object list, object item) =>
         Members.Any(member => ReferenceEquals(member.Item, item) && ReferenceEquals(member.From, list));
 
-    // True when no child entry shows the list of the slot.
-    public bool HidesListIn(IEnumerable<object> childModels) => !childModels.Any(model => ReferenceEquals(model, To));
-
-    // A second entry of a shared card has no node, so its group entry has none.
-    public TreeNode? GroupNodeOf(TreeEntry owner) =>
-        owner.Node?.Children.FirstOrDefault(child => ReferenceEquals(child.Group?.Manager, To));
-
     // A holder that shows the list of the item already keeps the entry that it has. The entry of the member itself shows closed.
     public static bool KeepsItsOwnEntryOpen(TreeMoveMember member, TreeEntry own) => !own.Key.Equals(member.Entry.Key);
 
@@ -64,11 +57,13 @@ public sealed record TreeMovePlan(IReadOnlyList<TreeMoveMember> Members, int Pre
         return listPlace.Index - members.Count(member => ReferenceEquals(member.From, listPlace.List) && items.IndexOf(member.Item) < listPlace.Index);
     }
 
+    // A drop inside an entry goes into one of its own lists. A drop before or after an entry goes into the list of its parent.
     private static TreeEntryKey HolderOf(TreeSlot slot)
     {
+        // A top entry has no parent key: its holder is the root entry, whose model is the top list.
         if (slot.Position != DropPosition.Inside)
-            return slot.ShownTarget.Parent!;
+            return slot.ShownTarget.Parent ?? new TreeEntryKey(slot.ListPlace.List, null);
 
-        return ReferenceEquals(slot.ShownTarget.Model, slot.ListPlace.List) ? slot.ShownTarget : new TreeEntryKey(slot.ListPlace.List, slot.ShownTarget);
+        return slot.ShownTarget;
     }
 }

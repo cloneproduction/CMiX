@@ -49,7 +49,7 @@ public class ScrollBarLookTests : IDisposable
             _ => throw new ArgumentOutOfRangeException(nameof(name)),
         };
         if (panel is PanelInspector)
-            viewModel.ProjectTree.Inspect(viewModel.ProjectTree.CompositionNodes()[0].Children[0].Children[0]);
+            viewModel.ProjectTree.Inspect(viewModel.ProjectTree.CompositionNodes()[0].Children[0]);
 
         var window = new Window { Content = panel, Width = 300, Height = 60 };
         window.Show();

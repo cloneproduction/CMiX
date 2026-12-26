@@ -9,17 +9,11 @@ using CMiX.Foundation;
 
 namespace CMiX.Studio.Avalonia.Tree.Nodes;
 
-// The children of the entry follow the items of its lists, list after list. The groups come after the items.
+// The children of the entry follow the items of its lists, list after list.
 public sealed partial class TreeNode
 {
-    internal void AddGroups(IControl item)
-    {
-        foreach (var group in TreeGroup.GroupsOf(item))
-            Children.Add(new TreeNode(host, this, null, null, group.Header, [group], group));
-    }
-
     private TreeNode CreateItemNode(TreeList list, IControl item) =>
-        new(host, this, list, item, string.Empty, [], group: null);
+        new(host, this, list, item, string.Empty, TreeGroup.GroupsOf(item));
 
     internal void OnListItemsChanged(TreeList list, NotifyCollectionChangedEventArgs e)
     {
@@ -47,7 +41,7 @@ public sealed partial class TreeNode
                 InsertChildren(list, start + e.NewStartingIndex, e.NewItems!.Cast<IControl>());
                 break;
             default:
-                // The rows of the other lists and the groups after the items stay.
+                // The rows of the other lists stay.
                 RemoveChildren(start, Children.Count(child => ReferenceEquals(child.List, list)));
                 InsertChildren(list, start, list.Manager.ManagerData.Items);
                 break;

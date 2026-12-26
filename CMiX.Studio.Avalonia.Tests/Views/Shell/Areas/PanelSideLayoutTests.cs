@@ -303,7 +303,7 @@ public class PanelSideLayoutTests : IDisposable
         Assert.Empty(screen.Tabs);
         Assert.All(screen.Trees, tree => Assert.Same(screen.ViewModel.ProjectTree, tree.DataContext));
 
-        screen.ViewModel.ProjectTree.SelectedNode = screen.ViewModel.ProjectTree.CompositionNodes()[0].Children[0].Children[0];
+        screen.ViewModel.ProjectTree.SelectedNode = screen.ViewModel.ProjectTree.CompositionNodes()[0].Children[0];
         TestServiceProviderFactory.Pump();
 
         Assert.All(screen.Trees, tree =>
@@ -396,7 +396,7 @@ public class PanelSideLayoutTests : IDisposable
         TestServiceProviderFactory.ShowChoice(screen.Window, PanelChoice.Settings, PanelSidePosition.Left);
 
         var tree = Assert.Single(screen.Trees);
-        var layerNode = screen.ViewModel.ProjectTree.CompositionNodes()[0].Children[0].Children[0];
+        var layerNode = screen.ViewModel.ProjectTree.CompositionNodes()[0].Children[0];
         var entry = tree.Entries.EntryOf(layerNode)!;
         Support.TreeTestScreen.Settle(screen.Window);
         var point = entry.TranslatePoint(new Point(entry.Bounds.Width * 0.5, entry.Bounds.Height / 2), screen.Window)!.Value;
@@ -413,7 +413,7 @@ public class PanelSideLayoutTests : IDisposable
     {
         var screen = Show();
         Pick(screen, left: false, PanelChoice.Tree);
-        var layerNode = screen.ViewModel.ProjectTree.CompositionNodes()[0].Children[0].Children[0];
+        var layerNode = screen.ViewModel.ProjectTree.CompositionNodes()[0].Children[0];
         var tree = screen.Trees[1];
         var entry = tree.Entries.EntryOf(layerNode)!;
         Support.TreeTestScreen.Settle(screen.Window);

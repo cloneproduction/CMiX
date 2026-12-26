@@ -19,7 +19,9 @@ using CMiX.Studio.Avalonia.Views.Tree;
 using CMiX.UI.Themes;
 using Xunit;
 using static CMiX.Studio.Avalonia.Tests.Support.TreeFixtures;
+using Blur = CMiX.Core.Texturing.Filters.Blur;
 using Entity = CMiX.Core.Entities.Entity;
+using Image = CMiX.Core.Texturing.Sources.Image;
 using Layer = CMiX.Core.Compositing.Layer;
 using ScaleModifier = CMiX.Core.Modulation.Modifiers.ScaleModifier;
 using TranslateModifier = CMiX.Core.Modulation.Modifiers.TranslateModifier;
@@ -61,9 +63,9 @@ public class TreeEntryDragDropTests : IDisposable
 
     private ScrollViewer Scroller => view.GetVisualDescendants().OfType<ScrollViewer>().First(scroller => scroller.Name == "scroller");
 
-    private TreeNode Entity(int index) => scene.Group<EntitiesGroup>(0).Children[index];
+    private TreeNode Entity(int index) => scene.Rows<EntitiesGroup>(0)[index];
 
-    private static TreeNode ModifiersOf(TreeNode entity) => entity.Children.Single(child => child.Group is ModifiersGroup);
+    private static TreeNode TextureOf(TreeNode entity) => entity.Rows<TexturesGroup>()[0];
 
     private Layer LayerOfB => (Layer)scene.B.LayerManager.ManagerData.Items[0];
 
@@ -92,7 +94,9 @@ public class TreeEntryDragDropTests : IDisposable
     {
         Show(900);
         var entity = Entity(0).Item!;
-        ModifiersOf(Entity(0)).IsExpanded = false;
+        ((Entity)entity).Texture.DiffuseTexture.TextureManager.AddItem(typeof(Image));
+        ((Image)((Entity)entity).Texture.DiffuseTexture.TextureManager.ManagerData.Items[0]).TextureModifierManager.AddItem(typeof(Blur));
+        TextureOf(Entity(0)).IsExpanded = false;
         TreeTestScreen.Settle(window);
 
         DropInside(Entity(0), scene.LayerNodeOfA(1));
@@ -100,7 +104,7 @@ public class TreeEntryDragDropTests : IDisposable
         var dropped = scene.Tree.SelectedNode!;
         Assert.Same(entity, dropped.Item);
         Assert.True(dropped.IsExpanded);
-        Assert.False(ModifiersOf(dropped).IsExpanded);
+        Assert.False(TextureOf(dropped).IsExpanded);
         Assert.True(scene.LayerNodeOfA(1).IsExpanded);
     }
 
@@ -132,7 +136,7 @@ public class TreeEntryDragDropTests : IDisposable
     [AvaloniaFact]
     public void Release_OnAPlaceOutOfView_BringsTheDroppedEntryIntoView()
     {
-        Show(300);
+        Show(200);
 
         DropInside(Entity(0), scene.LayerNodeOfB(0));
 

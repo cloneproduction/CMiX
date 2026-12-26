@@ -89,9 +89,7 @@ internal sealed class EntryCounts
             if (child.Category is not { } category)
                 continue;
 
-            var number = child.Item is not null ? 1 : child.Children.Count;
-            if (number > 0)
-                counts[category] = counts.GetValueOrDefault(category) + number;
+            counts[category] = counts.GetValueOrDefault(category) + 1;
         }
 
         var kindCounts = counts.Select(count => new KindCount(count.Key, count.Value)).ToList();
@@ -109,13 +107,7 @@ internal sealed class EntryCounts
 
     private int ComputeHiddenCount() => entry.Children.Sum(child => (child.IsHidden ? 1 : 0) + child.HiddenCount);
 
-    // The entries under a group change what its parent holds.
-    private void RecountKinds()
-    {
-        entry.Badges.SetKindCounts(ComputeKindCounts());
-        if (entry.Item is null)
-            parentCounts?.RecountKinds();
-    }
+    private void RecountKinds() => entry.Badges.SetKindCounts(ComputeKindCounts());
 
     private void RecountMissing()
     {

@@ -24,7 +24,7 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Move;
 public class TreeMoveTests
 {
     // Layer 1 of A has two entities with modifiers, a camera and a filter. Layer 2 of A has only a filter.
-    // B has an empty layer that is closed and a layer with one entity. Every empty list is closed.
+    // B has an empty layer that is closed and a layer with one entity.
     internal static Scene CreateScene()
     {
         var scene = Opened(TreeFixtures.CreateScene([2, 2], Fill));
@@ -115,8 +115,8 @@ public class TreeMoveTests
         "entity" => Entity(scene, 0),
         "entity of B" => EntityOfB(scene),
         "modifier" => Modifier(scene, 1, 0),
-        "camera" => scene.Group<CamerasGroup>(0).Children[0],
-        _ => scene.Group<FiltersGroup>(1).Children[0]
+        "camera" => scene.Rows<CamerasGroup>(0)[0],
+        _ => scene.Rows<FiltersGroup>(1)[0]
     };
 
     [Theory]
@@ -230,30 +230,8 @@ public class TreeMoveTests
 
         var moved = MoveOf(scene, Entity(scene, 0), InsideSlot(Entity(scene, 0), card));
 
-        var entities = EntryOf(moved, new TreeEntryKey(LayerOfB(scene, 0).ModelEntityManager, TreeKeys.Of(card)));
-        Assert.True(entities.IsExpanded);
         Assert.True(EntryOf(moved, TreeKeys.Of(card)).IsExpanded);
-        Assert.Contains(moved.VisibleEntries(), entry => ReferenceEquals(entry.Node, Entity(scene, 0)));
-    }
-
-    [Fact]
-    public void Of_ADropIntoAHiddenList_MakesTheGroupEntryAppearWithTheSourceAsItsOnlyEntry()
-    {
-        var scene = CreateScene();
-        scene.LayerOfA(1).ModifierManager.AddItem(typeof(AlphaModifier));
-        var layerModifiers = Scene.Group<ModifiersGroup>(scene.LayerNodeOfA(1));
-        layerModifiers.IsExpanded = true;
-        var source = layerModifiers.Children[0];
-
-        var moved = MoveOf(scene, source, SlotAt(scene, source, new ListPlace(scene.A.ModifierManager, 0)));
-
-        var composition = EntryOf(moved, scene.NodeA);
-        Assert.Equal(["Layers", "Modifiers"], composition.Children.Select(entry => entry.Node!.Header));
-        var modifiers = composition.Children[1];
-        Assert.Same(Scene.Group<ModifiersGroup>(scene.NodeA), modifiers.Node);
-        Assert.Equal(2, modifiers.Depth);
-        Assert.Same(source, Assert.Single(modifiers.Children).Node);
-        Assert.Equal(3, modifiers.Children[0].Depth);
+        Assert.Contains(moved.VisibleEntries(), entry => ReferenceEquals(entry.Node, Entity(scene, 0)) && TreeKeys.Of(card).Equals(entry.Key.Parent));
     }
 
     [Fact]
@@ -264,13 +242,13 @@ public class TreeMoveTests
 
         var moved = MoveOf(scene, source, InsideSlot(source, scene.LayerNodeOfA(0)));
 
-        var entities = EntryOf(moved, scene.Group<EntitiesGroup>(0));
-        Assert.Equal(3, entities.Children.Count);
-        Assert.Same(source, entities.Children[^1].Node);
+        var entities = EntryOf(moved, scene.LayerNodeOfA(0)).Children.Where(entry => entry.Key.Model is Entity).ToArray();
+        Assert.Equal(3, entities.Length);
+        Assert.Same(source, entities[^1].Node);
     }
 
     [Fact]
-    public void Of_TheLastEntryOfAListMovesOut_LeavesTheListOut()
+    public void Of_TheLastEntryOfAListMovesOut_LeavesTheOwnerEmpty()
     {
         var scene = CreateScene();
         var source = EntityOfB(scene);
@@ -278,7 +256,6 @@ public class TreeMoveTests
         var moved = MoveOf(scene, source, InsideSlot(source, scene.LayerNodeOfA(0)));
 
         Assert.Empty(EntryOf(moved, scene.LayerNodeOfB(1)).Children);
-        Assert.DoesNotContain(AllEntries(moved.Roots), entry => ReferenceEquals(entry.Node, Scene.Group<EntitiesGroup>(scene.LayerNodeOfB(1))));
     }
 
     [Fact]
@@ -292,14 +269,14 @@ public class TreeMoveTests
         var moved = EntryOf(MoveOf(scene, source, slot), source);
 
         Assert.False(moved.IsExpanded);
-        Assert.Equal(new TreeEntryKey(source.Item!, TreeKeys.Of(Scene.LayersOf(scene.NodeB))), moved.Key);
+        Assert.Equal(new TreeEntryKey(source.Item!, TreeKeys.Of(scene.NodeB)), moved.Key);
         Assert.Equal(AllEntries(before.Children).Select(entry => entry.Node), AllEntries(moved.Children).Select(entry => entry.Node));
         Assert.Equal(AllEntries(before.Children).Select(entry => entry.IsExpanded), AllEntries(moved.Children).Select(entry => entry.IsExpanded));
-        Assert.All(moved.Children, entry => Assert.Equal(4, entry.Depth));
+        Assert.All(moved.Children, entry => Assert.Equal(2, entry.Depth));
     }
 
     [Fact]
-    public void Of_ADropIntoTheHiddenListOfASharedCard_ShowsTheListUnderBothCardsAsTheRealDrop()
+    public void Of_ADropIntoTheEmptyListOfASharedCard_ShowsTheEntryUnderBothCardsAsTheRealDrop()
     {
         var scene = CreateSharedCardScene();
         var source = Modifier(scene, 0, 0);
@@ -310,9 +287,8 @@ public class TreeMoveTests
         var moved = MoveOf(scene, source, slot);
         scene.Tree.Drop(source, slot.Target, slot.Position);
 
-        var lists = AllEntries(moved.Roots).Where(entry => ReferenceEquals(entry.Key.Model, modifiers)).ToArray();
-        Assert.Equal(2, lists.Length);
-        Assert.All(lists, list => Assert.Same(item, Assert.Single(list.Children).Key.Model));
+        var entries = AllEntries(moved.Roots).Where(entry => ReferenceEquals(entry.Key.Model, item)).ToArray();
+        Assert.Equal(2, entries.Length);
         Assert.Equal(ShownEntries(TreeSnapshot.Of(scene.Tree.Roots), item), ShownEntries(moved, item));
     }
 
@@ -329,7 +305,7 @@ public class TreeMoveTests
         Assert.Equal(2, entries.Length);
         Assert.Same(source, entries[0].Node);
         Assert.Null(entries[1].Node);
-        Assert.Same(scene.LayerOfA(1).ModelEntityManager, entries[1].Key.Parent!.Parent!.Parent!.Model);
+        Assert.Same(scene.LayerOfA(1), entries[1].Key.Parent!.Parent!.Model);
         Assert.True(EntryOf(moved, scene.LayerNodeOfA(1)).IsExpanded);
     }
 

@@ -432,7 +432,7 @@ public class TextBoxSearchTreeTests : IDisposable
     public void Escape_InTheFieldDuringAPointerDrag_EndsTheDragWithoutADrop()
     {
         var (screen, scene) = Show();
-        var entries = scene.Tree.CompositionNodes()[0].Children[0].Children;
+        var entries = scene.Tree.CompositionNodes()[0].Children;
         var before = entries.Select(node => node.Item).ToList();
         EntryTree EntryOf(TreeNode node) => screen.View.Entries.EntryOf(node)!;
 

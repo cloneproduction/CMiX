@@ -25,14 +25,14 @@ using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace CMiX.Studio.Avalonia.Tree.Nodes;
 
-// An entry of the project tree. Item is null for a group entry.
+// An entry of the project tree. Item is null only for the root.
 public sealed partial class TreeNode : ObservableObject, IDisposable
 {
     private readonly ITreeNodeOwner host;
     private readonly EntryCounts counts;
     private readonly TreeList[] lists;
 
-    internal TreeNode(ITreeNodeOwner host, TreeNode? parent, TreeList? list, IControl? item, string header, IReadOnlyList<TreeGroup> shownGroups, TreeGroup? group)
+    internal TreeNode(ITreeNodeOwner host, TreeNode? parent, TreeList? list, IControl? item, string header, IReadOnlyList<TreeGroup> shownGroups)
     {
         this.host = host;
         counts = new EntryCounts(this, parent?.counts);
@@ -42,9 +42,8 @@ public sealed partial class TreeNode : ObservableObject, IDisposable
         Parent = parent;
         List = list;
         Item = item;
-        Group = group;
-        this.header = group?.Header ?? header;
-        IconKey = group?.IconKey ?? TreeIcons.OfItem(item);
+        this.header = header;
+        IconKey = TreeIcons.OfItem(item);
 
         if (item is IPrefab prefab)
         {
@@ -54,13 +53,12 @@ public sealed partial class TreeNode : ObservableObject, IDisposable
             host.Visibility.Changed += OnVisibilityChanged;
         }
 
-        Category = item is not null ? TreeCategories.Of(item) : group?.Category;
+        Category = item is not null ? TreeCategories.Of(item) : null;
         kindLabel = item is not null ? AddableTypes.LabelOf(item.GetType()) : null;
 
-        hiddenSource = HiddenSourceOf(group, item);
+        hiddenSource = (item as IPrefab)?.Hidden;
         if (hiddenSource is not null)
             hiddenSource.PropertyChanged += OnHiddenChanged;
-        // A group of composables takes no level of its own, so the colors do not change.
         ComposableDepth = parent is null ? 0 : parent.ComposableDepth + (parent.Category == TreeCategory.Composable && parent.Item is not null ? 1 : 0);
         KindDepth = parent is null ? 0 : parent.KindDepth + (parent.Category is not null && Category is not null && parent.Category != Category ? 1 : 0);
 
@@ -68,10 +66,6 @@ public sealed partial class TreeNode : ObservableObject, IDisposable
         foreach (var shownList in lists)
             foreach (var child in shownList.Manager.ManagerData.Items)
                 Children.Add(CreateItemNode(shownList, child));
-
-        // The groups come after the items, so the index of an item in its list is its index in the children.
-        if (item is not null)
-            AddGroups(item);
 
         counts.Count();
         counts.WatchAsset();
@@ -84,32 +78,12 @@ public sealed partial class TreeNode : ObservableObject, IDisposable
     public TreeNode? Parent { get; }
     public string IconKey { get; }
 
-    // The icon of the entry of the node in the tree: a group shows the folder.
-    public string EntryIconKey
-    {
-        get
-        {
-            if (Group is not null)
-                return TreeEntryIcons.GroupKey;
-
-            return IconKey;
-        }
-    }
+    public string EntryIconKey => IconKey;
 
     public IControl? Item { get; }
-    public TreeGroup? Group { get; }
 
-    // The groups of the item for an item entry, the group itself for a group entry.
-    public IReadOnlyList<TreeGroup> GroupsToAddTo()
-    {
-        if (Item is not null)
-            return TreeGroup.GroupsOf(Item);
-
-        if (Group is not null)
-            return [Group];
-
-        return [];
-    }
+    // The lists of the entry that the Add menu adds to.
+    public IReadOnlyList<TreeGroup> GroupsToAddTo() => Lists.Select(shownList => shownList.Group).ToArray();
 
     public TreeCategory? Category { get; }
 
@@ -118,8 +92,8 @@ public sealed partial class TreeNode : ObservableObject, IDisposable
     // An entry is one step darker for each change of kind above it.
     public int KindDepth { get; }
 
-    public object? InspectorContent => (object?)Item ?? Group;
-    // The list that holds the item of the entry. Null for a group entry and the root.
+    public object? InspectorContent => Item;
+    // The list that holds the item of the entry. Null for the root.
     public TreeList? List { get; }
 
     public PrefabManager? Owner => List?.Manager;
@@ -159,7 +133,7 @@ public sealed partial class TreeNode : ObservableObject, IDisposable
     [ObservableProperty]
     private bool isExpanded = true;
 
-    // The name box of an entry writes Header. An item takes the new name, a group keeps its header.
+    // The name box of an entry writes Header. The item takes the new name.
     partial void OnHeaderChanged(string value)
     {
         if (Item is IPrefab prefab && !SameName(prefab.Name.Value, value))

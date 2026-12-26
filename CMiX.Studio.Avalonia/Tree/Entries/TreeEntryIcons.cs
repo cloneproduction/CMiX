@@ -7,5 +7,5 @@ public static class TreeEntryIcons
 {
     public const string GroupKey = "Folder";
 
-    public static string KeyOf(TreeEntry entry) => entry.IsGroup ? GroupKey : entry.Node?.EntryIconKey ?? GroupKey;
+    public static string KeyOf(TreeEntry entry) => entry.Node?.EntryIconKey ?? GroupKey;
 }

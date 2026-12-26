@@ -49,13 +49,13 @@ public class TreeSlotsTests
         return TreeMove.Of(live, live.VisibleEntries().Single(entry => ReferenceEquals(entry.Node, source)), slot);
     }
 
-    private static TreeNode Entity(Scene scene, int layer, int index) => scene.Group<EntitiesGroup>(layer).Children[index];
+    private static TreeNode Entity(Scene scene, int layer, int index) => scene.Rows<EntitiesGroup>(layer)[index];
 
     private IReadOnlyList<TreeSlot> SlotsOf(Scene scene, TreeNode source) =>
         new TreeSlots(service).Of(TreeSnapshot.Of(scene.Tree.Roots), source);
 
     [Fact]
-    public void Of_AnEntity_GivesASlotInEveryOpenLayerAndInAnEmptyEntitiesList()
+    public void Of_AnEntity_GivesASlotInEveryOpenLayerAndInALayerWithNoEntity()
     {
         var scene = CreateOpenScene();
 
@@ -67,33 +67,6 @@ public class TreeSlotsTests
         Assert.Contains(LayerOfB(scene, 0).ModelEntityManager, lists);
         Assert.Contains(LayerOfB(scene, 1).ModelEntityManager, lists);
         Assert.Contains(new TreeSlot(scene.LayerNodeOfA(1), DropPosition.Inside, new ListPlace(scene.LayerOfA(1).ModelEntityManager, 0), TreeKeys.Of(scene.LayerNodeOfA(1))), slots);
-    }
-
-    [Fact]
-    public void Of_AModifierOverAnEntityWithNoModifiers_GivesInsideItsHiddenModifiersList()
-    {
-        var scene = CreateOpenScene();
-        var entity = Scene.Group<EntitiesGroup>(scene.LayerNodeOfB(1)).Children[0];
-        var modifiers = Scene.Group<ModifiersGroup>(entity);
-        var place = new ListPlace(((Entity)entity.Item!).ModifierManager, 0);
-
-        var slots = SlotsOf(scene, Modifier(scene, 1, 0));
-
-        Assert.Null(service.PlaceOf(Modifier(scene, 1, 0), entity, DropPosition.Inside));
-        Assert.Contains(new TreeSlot(modifiers, DropPosition.Inside, place, TreeKeys.Of(entity)), slots);
-    }
-
-    [Fact]
-    public void Of_AModifierOverAnOpenComposition_GivesInsideItsHiddenModifiersList()
-    {
-        var scene = CreateOpenScene();
-        scene.LayerOfA(1).ModifierManager.AddItem(typeof(AlphaModifier));
-        var modifiers = Scene.Group<ModifiersGroup>(scene.NodeA);
-        var place = new ListPlace(scene.A.ModifierManager, 0);
-
-        var slots = SlotsOf(scene, Scene.Group<ModifiersGroup>(scene.LayerNodeOfA(1)).Children[0]);
-
-        Assert.Contains(new TreeSlot(modifiers, DropPosition.Inside, place, TreeKeys.Of(scene.NodeA)), slots);
     }
 
     [Fact]
@@ -157,7 +130,7 @@ public class TreeSlotsTests
 
         Assert.True(service.CanDrop(Entity(scene, 0, 0), layer, DropPosition.Inside));
         Assert.Equal(slots.Count, slots.Select(slot => slot.ListPlace).Distinct().Count());
-        var last = Scene.Group<EntitiesGroup>(layer).Children[0];
+        var last = Scene.Rows<EntitiesGroup>(layer)[0];
         Assert.Equal(new TreeSlot(last, DropPosition.After, end, TreeKeys.Of(last)), Assert.Single(slots, slot => slot.ListPlace == end));
     }
 
@@ -209,7 +182,7 @@ public class TreeSlotsTests
         var sources = new[]
         {
             scene.NodeA, scene.LayerNodeOfA(0), Entity(scene, 0, 0), Modifier(scene, 1, 0),
-            Scene.Group<CamerasGroup>(scene.LayerNodeOfA(0)).Children[0], Scene.Group<FiltersGroup>(scene.LayerNodeOfA(1)).Children[0]
+            Scene.Rows<CamerasGroup>(scene.LayerNodeOfA(0))[0], Scene.Rows<FiltersGroup>(scene.LayerNodeOfA(1))[0]
         };
 
         foreach (var source in sources)

@@ -40,22 +40,22 @@ internal static class TreeScenes
         scene.LayerOfA(1).ModelEntityManager.AddExistingItem((IPrefab)scene.LayerOfA(0).ModelEntityManager.ManagerData.Items[1]);
     }
 
-    // Opens every entry, and closes every empty list.
+    // Opens every entry.
     public static Scene Opened(Scene scene)
     {
         foreach (var node in scene.All())
-            node.IsExpanded = node.Group is null || node.Children.Count > 0;
+            node.IsExpanded = true;
 
         return scene;
     }
 
     public static Layer LayerOfB(Scene scene, int index) => (Layer)scene.B.LayerManager.ManagerData.Items[index];
 
-    public static TreeNode Entity(Scene scene, int index) => scene.Group<EntitiesGroup>(0).Children[index];
+    public static TreeNode Entity(Scene scene, int index) => scene.Rows<EntitiesGroup>(0)[index];
 
-    public static TreeNode Modifier(Scene scene, int entity, int index) => Scene.Group<ModifiersGroup>(Entity(scene, entity)).Children[index];
+    public static TreeNode Modifier(Scene scene, int entity, int index) => Scene.Rows<ModifiersGroup>(Entity(scene, entity))[index];
 
-    public static TreeNode EntityOfB(Scene scene) => Scene.Group<EntitiesGroup>(scene.LayerNodeOfB(1)).Children[0];
+    public static TreeNode EntityOfB(Scene scene) => Scene.Rows<EntitiesGroup>(scene.LayerNodeOfB(1))[0];
 
     // The entries and every entry under them, in tree order.
     public static IEnumerable<TreeEntry> AllEntries(IEnumerable<TreeEntry> entries) =>

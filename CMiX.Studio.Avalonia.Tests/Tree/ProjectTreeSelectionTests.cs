@@ -29,7 +29,7 @@ public class ProjectTreeSelectionTests
     public void Select_FromAPointer_SetsThePointerOrigin()
     {
         var tree = CreateTree();
-        var layer = tree.CompositionNodes()[0].Children[0].Children[1];
+        var layer = tree.CompositionNodes()[0].Children[1];
         tree.Select(tree.CompositionNodes()[0], SelectionOrigin.Program);
 
         tree.SelectedNode = layer;
@@ -42,7 +42,7 @@ public class ProjectTreeSelectionTests
     public void Select_FromAProgram_SetsTheProgramOrigin()
     {
         var tree = CreateTree();
-        var layer = tree.CompositionNodes()[0].Children[0].Children[1];
+        var layer = tree.CompositionNodes()[0].Children[1];
         tree.SelectedNode = tree.CompositionNodes()[0];
         SelectionOrigin? originAtTheChange = null;
         tree.PropertyChanged += (_, e) =>
@@ -62,7 +62,7 @@ public class ProjectTreeSelectionTests
     public void Drop_AfterAMove_SelectsWithTheProgramOrigin()
     {
         var tree = CreateTree();
-        var layer = tree.CompositionNodes()[0].Children[0].Children[0];
+        var layer = tree.CompositionNodes()[0].Children[0];
         tree.SelectedNode = layer;
         Assert.Equal(SelectionOrigin.Pointer, tree.Origin);
 
@@ -76,7 +76,7 @@ public class ProjectTreeSelectionTests
     public void RevealsSelection_AProgramSelection_IsTrue()
     {
         var tree = CreateTree();
-        var layer = tree.CompositionNodes()[0].Children[0].Children[1];
+        var layer = tree.CompositionNodes()[0].Children[1];
 
         tree.Select(layer, SelectionOrigin.Program);
 
@@ -87,7 +87,7 @@ public class ProjectTreeSelectionTests
     public void RevealsSelection_APointerSelection_IsFalse()
     {
         var tree = CreateTree();
-        var layer = tree.CompositionNodes()[0].Children[0].Children[1];
+        var layer = tree.CompositionNodes()[0].Children[1];
 
         tree.SelectedNode = layer;
 
@@ -98,7 +98,7 @@ public class ProjectTreeSelectionTests
     public void RevealsSelection_APeerSelection_IsTrue()
     {
         var tree = CreateTree();
-        var layer = tree.CompositionNodes()[0].Children[0].Children[1];
+        var layer = tree.CompositionNodes()[0].Children[1];
 
         tree.Select(layer, SelectionOrigin.Peer);
 

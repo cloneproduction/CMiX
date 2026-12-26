@@ -38,9 +38,7 @@ public class TreeHiddenLookTests : IDisposable
 
     private TreeNode Layer => scene.LayerNodeOfA(0);
 
-    private TreeNode Entities => scene.Group<EntitiesGroup>(0);
-
-    private TreeNode Entity => Entities.Children[0];
+    private TreeNode Entity => scene.Rows<EntitiesGroup>(0)[0];
 
     private void HideTheLayer()
     {
@@ -83,7 +81,6 @@ public class TreeHiddenLookTests : IDisposable
         HideTheLayer();
 
         Assert.True(Entity.IsUnderHiddenParent);
-        AssertHiddenLook(EntryOf(Entities));
         AssertHiddenLook(EntryOf(Entity));
     }
 

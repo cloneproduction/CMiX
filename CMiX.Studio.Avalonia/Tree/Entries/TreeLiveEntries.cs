@@ -13,9 +13,10 @@ public sealed class TreeLiveEntries
     private readonly IReadOnlyDictionary<object, TreeNode> nodesByModel;
     private readonly IReadOnlyDictionary<TreeNode, TreeEntry> entriesByNode;
 
-    private TreeLiveEntries(IReadOnlyDictionary<TreeEntryKey, TreeEntry> byKey,
+    private TreeLiveEntries(TreeEntryKey rootKey, IReadOnlyDictionary<TreeEntryKey, TreeEntry> byKey,
         IReadOnlyDictionary<object, TreeNode> nodesByModel, IReadOnlyDictionary<TreeNode, TreeEntry> entriesByNode)
     {
+        RootKey = rootKey;
         ByKey = byKey;
         this.nodesByModel = nodesByModel;
         this.entriesByNode = entriesByNode;
@@ -23,11 +24,17 @@ public sealed class TreeLiveEntries
 
     public IReadOnlyDictionary<TreeEntryKey, TreeEntry> ByKey { get; }
 
+    // The key of the root entry: the holder of the top entries.
+    public TreeEntryKey RootKey { get; }
+
     public static TreeLiveEntries Of(TreeSnapshot snapshot)
     {
         var byKey = new Dictionary<TreeEntryKey, TreeEntry>();
         var nodesByModel = new Dictionary<object, TreeNode>(ReferenceEqualityComparer.Instance);
         var entriesByNode = new Dictionary<TreeNode, TreeEntry>();
+
+        // The root entry is the holder of a drop at the top. It has no node of the tree view.
+        byKey.Add(snapshot.Root.Key, snapshot.Root);
         foreach (var entry in snapshot.AllEntries())
         {
             byKey.Add(entry.Key, entry);
@@ -38,7 +45,7 @@ public sealed class TreeLiveEntries
             }
         }
 
-        return new TreeLiveEntries(byKey, nodesByModel, entriesByNode);
+        return new TreeLiveEntries(snapshot.Root.Key, byKey, nodesByModel, entriesByNode);
     }
 
     public TreeNode? NodeOf(object model) => nodesByModel.GetValueOrDefault(model);

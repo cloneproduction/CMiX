@@ -81,12 +81,12 @@ public sealed class TreeDropSlots
             candidates.Add(new DropSlot(target, position, IsStart: false));
     }
 
-    // Before wins over After, a bar wins over Inside, and Inside the list entry wins over an entry that passes the item to it.
+    // Before wins over After, and a bar wins over Inside.
     private int Rank(DropSlot slot) => slot.Position switch
     {
         DropPosition.Before => 0,
         DropPosition.After => 1,
-        _ => ReferenceEquals(TreeDropRules.InsideOf(Source, slot.Target), slot.Target) ? 2 : 3
+        _ => 2
     };
 
     // The index is counted before the move.

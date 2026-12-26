@@ -31,7 +31,7 @@ public class ProjectTreeKindCountsTests
         var scene = CreateScene();
 
         Assert.Equal(
-            [new KindCount(TreeCategory.Entity, 2), new KindCount(TreeCategory.Filter, 1), new KindCount(TreeCategory.Modifier, 3)],
+            [new KindCount(TreeCategory.Filter, 1), new KindCount(TreeCategory.Entity, 2), new KindCount(TreeCategory.Modifier, 3)],
             scene.LayerNode.Badges.KindCounts);
         Assert.True(scene.LayerNode.Badges.HasKindCounts);
     }
@@ -45,20 +45,10 @@ public class ProjectTreeKindCountsTests
     }
 
     [Fact]
-    public void KindCounts_AGroup_CountsTheItemsOfItsKind()
-    {
-        var scene = CreateScene();
-
-        Assert.Equal([new KindCount(TreeCategory.Entity, 2)], Scene.Group<EntitiesGroup>(scene.LayerNode).Badges.KindCounts);
-        Assert.Empty(Scene.Group<CamerasGroup>(scene.LayerNode).Badges.KindCounts);
-        Assert.False(Scene.Group<CamerasGroup>(scene.LayerNode).Badges.HasKindCounts);
-    }
-
-    [Fact]
     public void KindCounts_AnEmptyEntry_IsEmpty()
     {
         var scene = CreateScene();
-        var secondLayer = scene.CompositionNode.Children[0].Children[1];
+        var secondLayer = scene.LayerNodeOfA(1);
 
         Assert.Empty(secondLayer.Badges.KindCounts);
         Assert.False(secondLayer.Badges.HasKindCounts);
@@ -96,7 +86,7 @@ public class ProjectTreeKindCountsTests
         Assert.True(scene.LayerNode.Badges.ShowsKindCounts);
         Assert.Contains(nameof(BadgesState.ShowsKindCounts), changes);
 
-        var empty = scene.CompositionNode.Children[0].Children[1];
+        var empty = scene.LayerNodeOfA(1);
         empty.IsExpanded = false;
         Assert.False(empty.Badges.ShowsKindCounts);
     }
@@ -130,7 +120,7 @@ public class ProjectTreeKindCountsTests
             ((IModulatable)item).ModulatorManager.AddItem(typeof(LFOModulator));
     }
 
-    private static TreeNode FilterNode(Scene scene) => Scene.Group<FiltersGroup>(scene.LayerNode).Children[0];
+    private static TreeNode FilterNode(Scene scene) => Scene.Rows<FiltersGroup>(scene.LayerNode)[0];
 
     [Fact]
     public void KindCounts_AFilterWithTwoModulators_FollowsTheListOfTheModulators()
@@ -157,7 +147,7 @@ public class ProjectTreeKindCountsTests
     public void KindCounts_AModifierWithAModulator_CountsIt()
     {
         var scene = CreateScene();
-        var node = Scene.Group<ModifiersGroup>(scene.LayerNode).Children[0];
+        var node = Scene.Rows<ModifiersGroup>(scene.LayerNode)[0];
 
         AddModulators(node.Item!, 1);
 
@@ -173,7 +163,6 @@ public class ProjectTreeKindCountsTests
 
         AddModulators(node.Item!, 2);
 
-        Assert.Equal([new KindCount(TreeCategory.Filter, 1)], node.Parent!.Badges.KindCounts);
         Assert.Equal(layerCounts, scene.LayerNode.Badges.KindCounts);
         Assert.All(
             scene.All().Where(entry => !ReferenceEquals(entry, node)),

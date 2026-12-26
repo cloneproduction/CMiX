@@ -31,29 +31,23 @@ public class ProjectTreeTests
     private static string NameOf(IControl item) => ((IPrefab)item).Name.Value;
 
     // The node of a layer of A.
-    private static TreeNode LayerNode(Scene scene, int index) => scene.Tree.CompositionNodes()[0].Children[0].Children[index];
+    private static TreeNode LayerNode(Scene scene, int index) => scene.Tree.CompositionNodes()[0].Children[index];
 
-    // The layers of a composition: the entries under its Layers group, which is the first entry under the composition.
-    private static IEnumerable<TreeNode> LayersOf(TreeNode composition) => composition.Children[0].Children.Where(child => child.Item is not null);
-
-    private static TreeNode GroupNode<T>(TreeNode layerNode) where T : TreeGroup =>
-        layerNode.Children.Single(group => group.Group is T);
+    // The layers of a composition: the first rows under the composition.
+    private static IEnumerable<TreeNode> LayersOf(TreeNode composition) => composition.Rows<LayersGroup>();
 
     [Fact]
     public void Add_AnItem_StartsExpandedAndOpensItsParent()
     {
         var scene = CreateScene();
         var composition = scene.Tree.CompositionNodes()[0];
-        var layers = composition.Children[0];
-        var before = layers.Children.Count;
+        var before = LayersOf(composition).Count();
         composition.IsExpanded = false;
-        layers.IsExpanded = false;
 
         scene.A.LayerManager.AddItem(typeof(Layer));
 
         Assert.True(composition.IsExpanded);
-        Assert.True(layers.IsExpanded);
-        var added = layers.Children[before];
+        var added = LayersOf(composition).ElementAt(before);
         Assert.NotNull(added.Item);
         Assert.True(added.IsExpanded);
         Assert.All(added.Children, group => Assert.True(group.IsExpanded));
@@ -86,45 +80,39 @@ public class ProjectTreeTests
 
         scene.Project.ApplySnapshot(model);
 
-        // Every entry of the loaded project is collapsed: the compositions, the Layers entries and the layers. The Compositions entry is the top of the
-        // tree and it stays open, so the compositions are in view.
+        // Every entry of the loaded project is collapsed: the compositions and the layers.
         Assert.NotEmpty(scene.Tree.CompositionNodes());
-        Assert.True(scene.Tree.CompositionsNode().IsExpanded);
         Assert.All(TreeTestScreen.All(scene.Tree.CompositionNodes()), node => Assert.False(node.IsExpanded, node.Header));
 
         // An item that the user adds after the load is expanded again, and so are the entries above it.
         var loaded = (Composition)scene.Project.CompositionManager.ManagerData.Items[0];
         loaded.LayerManager.AddItem(typeof(Layer));
         Assert.True(scene.Tree.CompositionNodes()[0].IsExpanded);
-        Assert.True(scene.Tree.CompositionNodes()[0].Children[0].IsExpanded);
+        Assert.True(scene.Tree.CompositionNodes()[0].Children[^1].IsExpanded);
     }
 
     [Fact]
-    public void Build_TheTree_PutsTheCompositionsUnderTheCompositionsEntryInListOrder()
+    public void Build_TheTree_PutsTheCompositionsAtTheTopInListOrder()
     {
         var scene = CreateScene();
 
-        var root = Assert.Single(scene.Tree.Roots);
-        Assert.IsType<CompositionsGroup>(root.Group);
-        Assert.Equal("Compositions", root.Header);
-        Assert.Same(scene.Project.CompositionManager, root.Lists[0].Manager);
+        Assert.All(scene.Tree.Roots, root => Assert.Same(scene.Project.CompositionManager, root.Owner));
         Assert.Equal([scene.A, scene.B], scene.Tree.CompositionNodes().Select(node => node.Item));
         Assert.Equal([NameOf(scene.A), NameOf(scene.B)], scene.Tree.CompositionNodes().Select(node => node.Header));
     }
 
     [Fact]
-    public void Build_ACompositionNode_HasItsLayersUnderTheLayersEntry()
+    public void Build_ACompositionNode_HasItsLayersUnderIt()
     {
         var scene = CreateScene();
 
         Assert.Equal(scene.A.LayerManager.ManagerData.Items, LayersOf(scene.Tree.CompositionNodes()[0]).Select(node => node.Item));
-        Assert.Empty(scene.Tree.CompositionNodes()[0].Lists);
-        Assert.Same(scene.A.LayerManager, scene.Tree.CompositionNodes()[0].Children[0].Lists[0].Manager);
+        Assert.Same(scene.A.LayerManager, scene.Tree.CompositionNodes()[0].Lists[0].Manager);
         Assert.Same(scene.A.LayerManager, LayerNode(scene, 0).Owner);
     }
 
     [Fact]
-    public void Build_AGroupNode_HasTheItemsOfItsListAsChildren()
+    public void Build_ALayerNode_HasTheItemsOfItsListsAsChildren()
     {
         var scene = CreateScene();
         var layer = scene.LayerOfA(0);
@@ -134,9 +122,9 @@ public class ProjectTreeTests
 
         var node = LayerNode(scene, 0);
 
-        Assert.Same(layer.ModelEntityManager.ManagerData.Items[0], Assert.Single(GroupNode<EntitiesGroup>(node).Children).Item);
-        Assert.Same(layer.CameraManager.ManagerData.Items[0], Assert.Single(GroupNode<CamerasGroup>(node).Children).Item);
-        Assert.Same(layer.LightManager.ManagerData.Items[0], Assert.Single(GroupNode<LightsGroup>(node).Children).Item);
+        Assert.Same(layer.ModelEntityManager.ManagerData.Items[0], Assert.Single(node.Rows<EntitiesGroup>()).Item);
+        Assert.Same(layer.CameraManager.ManagerData.Items[0], Assert.Single(node.Rows<CamerasGroup>()).Item);
+        Assert.Same(layer.LightManager.ManagerData.Items[0], Assert.Single(node.Rows<LightsGroup>()).Item);
     }
 
     [Fact]
@@ -148,7 +136,7 @@ public class ProjectTreeTests
         scene.LayerOfA(0).ModelEntityManager.AddItem(typeof(Entity));
 
         Assert.Equal(3, LayersOf(scene.Tree.CompositionNodes()[0]).Count());
-        Assert.Single(GroupNode<EntitiesGroup>(LayerNode(scene, 0)).Children);
+        Assert.Single(LayerNode(scene, 0).Rows<EntitiesGroup>());
     }
 
     [Fact]
@@ -169,7 +157,7 @@ public class ProjectTreeTests
 
         scene.A.LayerManager.MoveItem(0, 1);
 
-        Assert.Same(first, scene.Tree.CompositionNodes()[0].Children[0].Children[1].Item);
+        Assert.Same(first, scene.Tree.CompositionNodes()[0].Children[1].Item);
         Assert.Equal(scene.A.LayerManager.ManagerData.Items, LayersOf(scene.Tree.CompositionNodes()[0]).Select(node => node.Item));
     }
 
@@ -181,7 +169,7 @@ public class ProjectTreeTests
 
         scene.A.LayerManager.ManagerData.Move(0, 1);
 
-        Assert.Same(first, scene.Tree.CompositionNodes()[0].Children[0].Children[1].Item);
+        Assert.Same(first, scene.Tree.CompositionNodes()[0].Children[1].Item);
     }
 
     [Fact]
@@ -204,8 +192,8 @@ public class ProjectTreeTests
 
         Assert.Single(LayersOf(scene.Tree.CompositionNodes()[0]));
         Assert.Equal(2, LayersOf(scene.Tree.CompositionNodes()[1]).Count());
-        Assert.Same(moved, scene.Tree.CompositionNodes()[1].Children[0].Children[0].Item);
-        Assert.Same(scene.B.LayerManager, scene.Tree.CompositionNodes()[1].Children[0].Children[0].Owner);
+        Assert.Same(moved, scene.Tree.CompositionNodes()[1].Children[0].Item);
+        Assert.Same(scene.B.LayerManager, scene.Tree.CompositionNodes()[1].Children[0].Owner);
     }
 
     [Fact]
@@ -241,25 +229,11 @@ public class ProjectTreeTests
         layer.ModelEntityManager.AddItem(typeof(Entity));
         var first = layer.ModelEntityManager.ManagerData.Items[0];
 
-        scene.Tree.SelectedNode = GroupNode<EntitiesGroup>(LayerNode(scene, 0)).Children[0];
+        scene.Tree.SelectedNode = LayerNode(scene, 0).Rows<EntitiesGroup>()[0];
 
         Assert.Same(scene.A, scene.Project.CompositionManager.SelectedItem);
         Assert.Same(layer, scene.A.LayerManager.SelectedItem);
         Assert.Same(first, layer.ModelEntityManager.SelectedItem);
-    }
-
-    [Fact]
-    public void Select_AGroupNode_SelectsOnlyItsAncestors()
-    {
-        var scene = CreateScene();
-        var layer = scene.LayerOfA(0);
-        layer.ModelEntityManager.AddItem(typeof(Entity));
-        layer.ModelEntityManager.ClearSelection();
-
-        scene.Tree.SelectedNode = GroupNode<EntitiesGroup>(LayerNode(scene, 0));
-
-        Assert.Same(layer, scene.A.LayerManager.SelectedItem);
-        Assert.Null(layer.ModelEntityManager.SelectedItem);
     }
 
     [Fact]
@@ -308,11 +282,11 @@ public class ProjectTreeTests
         var layer = scene.LayerOfA(0);
         layer.ModelEntityManager.AddItem(typeof(Entity));
         var entity = layer.ModelEntityManager.ManagerData.Items[0];
-        scene.Tree.SelectedNode = GroupNode<EntitiesGroup>(LayerNode(scene, 0)).Children[0];
+        scene.Tree.SelectedNode = LayerNode(scene, 0).Rows<EntitiesGroup>()[0];
 
         layer.ModelEntityManager.RemoveItem(entity);
 
-        Assert.Equal("Entities", scene.Tree.SelectedNode!.Header);
+        Assert.Same(LayerNode(scene, 0), scene.Tree.SelectedNode);
     }
 
     [Fact]

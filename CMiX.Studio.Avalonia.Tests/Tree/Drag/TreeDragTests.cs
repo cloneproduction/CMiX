@@ -25,7 +25,7 @@ public class TreeDragTests
             scene.Layer.ModelEntityManager.AddItem(typeof(Entity));
     }
 
-    private TreeNode EntityAt(int index) => scene.Group<EntitiesGroup>(0).Children[index];
+    private TreeNode EntityAt(int index) => scene.Rows<EntitiesGroup>(0)[index];
 
     private static readonly TreePress Press = new(new TreePoint(120, 0), 16, 3);
 
@@ -70,9 +70,9 @@ public class TreeDragTests
         s.LayerOfA(1).ModelEntityManager.AddItem(typeof(Entity));
     });
 
-    private TreeNode NodeEntityAt(int index) => NodesScene.Group<EntitiesGroup>(0).Children[index];
+    private TreeNode NodeEntityAt(int index) => NodesScene.Rows<EntitiesGroup>(0)[index];
 
-    private TreeNode EntityOfLayer2 => NodesScene.Group<EntitiesGroup>(1).Children[0];
+    private TreeNode EntityOfLayer2 => NodesScene.Rows<EntitiesGroup>(1)[0];
 
     private TreeDragNodes NodesOf(TreeNode pressed, params TreeNode[] selected) =>
         TreeDragNodes.Of(TreeSnapshot.Of(NodesScene.Tree.Roots), pressed, selected);
@@ -114,7 +114,7 @@ public class TreeDragTests
     public void DragNodesOf_OneItemThatShowsTwice_TakesOnlyThePressedEntry()
     {
         NodesScene.LayerOfA(1).ModelEntityManager.AddExistingItem((IPrefab)NodeEntityAt(0).Item!);
-        var shared = NodesScene.Group<EntitiesGroup>(1).Children.Single(node => ReferenceEquals(node.Item, NodeEntityAt(0).Item));
+        var shared = NodesScene.Rows<EntitiesGroup>(1).Single(node => ReferenceEquals(node.Item, NodeEntityAt(0).Item));
 
         var nodes = NodesOf(NodeEntityAt(0), NodeEntityAt(0), shared);
 

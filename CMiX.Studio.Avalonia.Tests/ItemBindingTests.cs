@@ -104,24 +104,6 @@ public class ItemBindingTests : IDisposable
         AssertHiddenIsShown(layer, () => EntryState.GetIsHidden(entry));
     }
 
-    [AvaloniaFact]
-    public void Rename_InTheCardOfALayer_ChangesTheName()
-    {
-        var layers = ListWith(typeof(Layer));
-        var card = Part<Card>(Show(new ListCardComposable { ItemType = typeof(Layer), DataContext = layers }));
-
-        AssertNameIsBound(layers.SelectedItem, () => card.Title, name => card.SetCurrentValue(Card.TitleProperty, name));
-    }
-
-    [AvaloniaFact]
-    public void Hide_TheLayerOfACard_ChecksTheCard()
-    {
-        var layers = ListWith(typeof(Layer));
-        var card = Part<Card>(Show(new ListCardComposable { ItemType = typeof(Layer), DataContext = layers }));
-
-        AssertHiddenIsShown(layers.SelectedItem, () => card.IsChecked);
-    }
-
     // One type for each entry template of PrefabListItemTemplates that a list can show.
     public static TheoryData<Type> EntryTypes() =>
     [

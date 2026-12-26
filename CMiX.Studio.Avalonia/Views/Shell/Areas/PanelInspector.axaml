@@ -9,12 +9,9 @@
     xmlns:Lights="clr-namespace:CMiX.Core.Rendering.Lights;assembly=CMiX.Core"
     xmlns:Filters="clr-namespace:CMiX.Core.Texturing.Filters;assembly=CMiX.Core"
     xmlns:ViewsEntities="clr-namespace:CMiX.Studio.Avalonia.Views.Entities"
-    xmlns:Menus="clr-namespace:CMiX.Studio.Avalonia.Views.Shell.Menus"
     xmlns:Areas="clr-namespace:CMiX.Studio.Avalonia.Views.Shell.Areas"
-    xmlns:Modulation="clr-namespace:CMiX.Studio.Avalonia.Views.Modulation"
     xmlns:ViewsCompositing="clr-namespace:CMiX.Studio.Avalonia.Views.Compositing"
     xmlns:Views="clr-namespace:CMiX.Studio.Avalonia.Views"
-    xmlns:TreeNodes="clr-namespace:CMiX.Studio.Avalonia.Tree.Nodes"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     d:DesignWidth="400"
     d:DesignHeight="600">
@@ -32,11 +29,6 @@
         <Style Selector="ViewsCompositing|TogglesComposable#headerToggles ToggleButton">
             <Setter Property="Foreground" Value="{DynamicResource ActiveForegroundBrush}" />
         </Style>
-
-        <!-- The icon of a card of a structure group has the tone of the inspected entry. -->
-        <Style Selector="ViewsCompositing|ListCardComposable">
-            <Setter Property="IconBrush" Value="{Binding $parent[Areas:PanelInspector].DataContext.InspectedNode, Converter={StaticResource CategoryTone}, ConverterParameter=KindSelected}" />
-        </Style>
     </UserControl.Styles>
 
     <UserControl.Resources>
@@ -53,8 +45,7 @@
             Background="{Binding InspectedNode, Converter={StaticResource KindMark}, ConverterParameter=Inspected}"
             DockPanel.Dock="Top"
             IsVisible="{Binding InspectedNode, Converter={x:Static ObjectConverters.IsNotNull}, FallbackValue=False}">
-            <!-- The name of an item can be edited here, as in the tree. A group has a name that can not be changed, and no toggle.
-                 The toggles have the cells of the tree entry (ControlHeightXS). -->
+            <!-- The name of an item can be edited here, as in the tree. The toggles have the cells of the tree entry (ControlHeightXS). -->
             <ui:EntryContent
                 Name="headerContent"
                 IconKey="{Binding InspectedNode.EntryIconKey}"
@@ -109,72 +100,11 @@
                         </ViewsCompositing:PanelComposable>
                     </DataTemplate>
 
-                    <!-- A group entry of a layer shows the panel of the old tab for that kind: the list of the items and the editor of the
-                         one that is chosen in it. The panels take the layer as their DataContext. -->
-                    <DataTemplate DataType="{x:Type TreeNodes:EntitiesGroup}">
-                        <ViewsCompositing:TabLayerEntity DataContext="{Binding Layer}" />
-                    </DataTemplate>
-
-                    <DataTemplate DataType="{x:Type TreeNodes:CamerasGroup}">
-                        <ViewsCompositing:TabLayerCamera DataContext="{Binding Layer}" />
-                    </DataTemplate>
-
-                    <DataTemplate DataType="{x:Type TreeNodes:LightsGroup}">
-                        <ViewsCompositing:TabLayerLight DataContext="{Binding Layer}" />
-                    </DataTemplate>
-
-                    <!-- The groups of any item: the same panels as in the editors, for the list of the group. The panel that adds an item lists
-                         what can be added to the owner, so it takes the type of the owner from the group. -->
-                    <DataTemplate DataType="{x:Type TreeNodes:ModifiersGroup}">
-                        <ui:PanelSectionBody Name="groupRoot" Padding="{DynamicResource PaddingSection}">
-                            <ui:PanelSectionBody.Content>
-                                <Modulation:ListCardModifier Caption="Add Modifier" Category="Modifier" DataContext="{Binding Manager}">
-                                    <Modulation:ListCardModifier.AddContent>
-                                        <Menus:PanelAddTypes PanelOwner="{Binding DataContext.OwnerType, ElementName=groupRoot}" />
-                                    </Modulation:ListCardModifier.AddContent>
-                                </Modulation:ListCardModifier>
-                            </ui:PanelSectionBody.Content>
-                        </ui:PanelSectionBody>
-                    </DataTemplate>
-
-                    <DataTemplate DataType="{x:Type TreeNodes:FiltersGroup}">
-                        <ui:PanelSectionBody Padding="{DynamicResource PaddingSection}">
-                            <ui:PanelSectionBody.Content>
-                                <Modulation:ListCardModifier
-                                    Caption="Add Filter"
-                                    Category="Filter"
-                                    AddPanelInterface="{x:Type Filters:ITextureFilter}"
-                                    DataContext="{Binding Manager}" />
-                            </ui:PanelSectionBody.Content>
-                        </ui:PanelSectionBody>
-                    </DataTemplate>
-
                     <!-- A filter is a surface of its own, as a card: its sections have the color of the sections in a card. -->
                     <DataTemplate DataType="{x:Type Filters:ITextureFilter}">
                         <ui:PanelSectionBody StartsSurface="True">
                             <ui:PanelSectionBody.Content>
                                 <ContentControl Content="{Binding}" ContentTemplate="{StaticResource ViewLocator}" />
-                            </ui:PanelSectionBody.Content>
-                        </ui:PanelSectionBody>
-                    </DataTemplate>
-
-                    <DataTemplate DataType="{x:Type TreeNodes:TexturesGroup}">
-                        <ui:PanelSectionBody Padding="{DynamicResource PaddingSection}">
-                            <ui:PanelSectionBody.Content>
-                                <Views:DiffuseTexture DataContext="{Binding Owner.Texture.DiffuseTexture}" />
-                            </ui:PanelSectionBody.Content>
-                        </ui:PanelSectionBody>
-                    </DataTemplate>
-
-                    <!-- The structure groups show a card per item. -->
-                    <DataTemplate DataType="{x:Type TreeNodes:StructureGroup}">
-                        <ui:PanelSectionBody Padding="{DynamicResource PaddingSection}">
-                            <ui:PanelSectionBody.Content>
-                                <ViewsCompositing:ListCardComposable
-                                    AddCaption="{Binding $parent.DataContext.AddCaption}"
-                                    ItemType="{Binding $parent.DataContext.AddableTypes[0]}"
-                                    IconKey="{Binding $parent.DataContext.IconKey}"
-                                    DataContext="{Binding Manager}" />
                             </ui:PanelSectionBody.Content>
                         </ui:PanelSectionBody>
                     </DataTemplate>

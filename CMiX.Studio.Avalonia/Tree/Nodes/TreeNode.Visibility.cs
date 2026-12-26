@@ -15,9 +15,6 @@ public sealed partial class TreeNode
     // The engine draws nothing under a hidden entry, but the entries under it keep their own state.
     private readonly INotifyPropertyChanged? hiddenSource;
 
-    private static INotifyPropertyChanged? HiddenSourceOf(TreeGroup? group, IControl? item) =>
-        group is not null ? group.Manager.Hidden : (item as IPrefab)?.Hidden;
-
     public bool IsHidden => hiddenSource switch
     {
         GenericValue<bool> value => value.Value,

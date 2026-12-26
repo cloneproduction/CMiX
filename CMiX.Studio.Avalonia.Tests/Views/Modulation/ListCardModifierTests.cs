@@ -738,9 +738,10 @@ public class ListCardModifierTests : IDisposable
         screen.Layer.ModifierManager.AddItem(typeof(ScaleModifier));
         screen.Layer.ModifierManager.AddItem(typeof(ScaleModifier));
         TestServiceProviderFactory.Pump();
-        screen.Select(screen.Group<ModifiersGroup>());
+        screen.Select(screen.LayerNode);
         screen.Tree.CursorNode = screen.LayerNode;
-        var view = screen.Find<CMiX.Studio.Avalonia.Views.Modulation.ListCardModifier>()!;
+        var view = screen.Editor.GetVisualDescendants().OfType<CMiX.Studio.Avalonia.Views.Modulation.ListCardModifier>()
+            .Single(list => list.DataContext == screen.Layer.ModifierManager);
         var item = screen.Layer.ModifierManager.ManagerData.Items[0];
         var point = TitleOf(screen.Window, Items(view)[0]);
         screen.Window.MouseMove(point);

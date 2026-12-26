@@ -44,9 +44,9 @@ public class TreeSnapshotTests
 
         var entries = TreeSnapshot.Of(scene.Tree.Roots).VisibleEntries();
 
-        var expected = new[] { scene.Tree.Roots[0], scene.NodeA, Scene.LayersOf(scene.NodeA), scene.LayerNodeOfA(0), scene.LayerNodeOfA(1) };
+        var expected = new[] { scene.NodeA, scene.LayerNodeOfA(0), scene.LayerNodeOfA(1) };
         Assert.Equal(expected, entries.Select(entry => entry.Node));
-        Assert.Equal([0, 1, 2, 3, 3], entries.Select(entry => entry.Depth));
+        Assert.Equal([0, 1, 1], entries.Select(entry => entry.Depth));
         Assert.All(entries, entry => Assert.Equal(TreeWalk.DepthOf(entry.Node!), entry.Depth));
     }
 
@@ -61,9 +61,8 @@ public class TreeSnapshotTests
         var card = EntryOf(snapshot, scene.NodeA);
         Assert.True(card.IsCard);
         Assert.False(card.IsExpanded);
-        Assert.Same(Scene.LayersOf(scene.NodeA), Assert.Single(card.Children).Node);
-        Assert.Equal(2, card.Children[0].Children.Count);
-        Assert.Equal([scene.Tree.Roots[0], scene.NodeA], snapshot.VisibleEntries().Select(entry => entry.Node));
+        Assert.Equal(2, card.Children.Count);
+        Assert.Equal([scene.NodeA], snapshot.VisibleEntries().Select(entry => entry.Node));
     }
 
     [Fact]
@@ -74,7 +73,7 @@ public class TreeSnapshotTests
 
         var entries = TreeSnapshot.Of(scene.Tree.Roots).AllEntries();
 
-        var expected = new[] { scene.Tree.Roots[0], scene.NodeA, Scene.LayersOf(scene.NodeA), scene.LayerNodeOfA(0), scene.LayerNodeOfA(1) };
+        var expected = new[] { scene.NodeA, scene.LayerNodeOfA(0), scene.LayerNodeOfA(1) };
         Assert.Equal(expected, entries.Select(entry => entry.Node));
     }
 
@@ -91,55 +90,17 @@ public class TreeSnapshotTests
     }
 
     [Fact]
-    public void EntryOf_AGroupWithNoItem_GivesNull()
-    {
-        var scene = CreateOpenScene();
-
-        var entry = TreeSnapshot.Of(scene.Tree.Roots).EntryOf(scene.Group<EntitiesGroup>(0));
-
-        Assert.Null(entry);
-    }
-
-    [Fact]
-    public void Of_AGroupEntryWithNoItem_LeavesItOut()
-    {
-        var scene = CreateOpenScene();
-
-        var snapshot = TreeSnapshot.Of(scene.Tree.Roots);
-
-        Assert.Equal(["Layers"], EntryOf(snapshot, scene.NodeA).Children.Select(entry => entry.Node!.Header));
-        var layer = EntryOf(snapshot, scene.LayerNodeOfA(0));
-        Assert.Empty(layer.Children);
-        Assert.True(layer.IsCard);
-    }
-
-    [Fact]
-    public void Of_AGroupEntryWithItems_KeepsItAsTheParentOfItsItems()
+    public void Of_ACompositionWithAModifier_KeepsTheModifierAfterTheLayers()
     {
         var scene = CreateOpenScene();
         scene.Composition.ModifierManager.AddItem(typeof(AlphaModifier));
-        var modifiers = Scene.Group<ModifiersGroup>(scene.NodeA);
+        var modifier = Assert.Single(Scene.Rows<ModifiersGroup>(scene.NodeA));
 
         var snapshot = TreeSnapshot.Of(scene.Tree.Roots);
 
-        Assert.Equal(["Layers", "Modifiers"], EntryOf(snapshot, scene.NodeA).Children.Select(entry => entry.Node!.Header));
-        var group = EntryOf(snapshot, modifiers);
-        Assert.Equal(2, group.Depth);
-        var modifier = Assert.Single(group.Children);
-        Assert.Same(modifiers.Children[0], modifier.Node);
-        Assert.Equal(3, modifier.Depth);
-    }
-
-    [Fact]
-    public void Of_AGroupEntryAndAnItemEntry_MarksOnlyTheGroupEntryAsAGroup()
-    {
-        var scene = CreateOpenScene();
-
-        var snapshot = TreeSnapshot.Of(scene.Tree.Roots);
-
-        Assert.True(EntryOf(snapshot, Scene.LayersOf(scene.NodeA)).IsGroup);
-        Assert.False(EntryOf(snapshot, scene.NodeA).IsGroup);
-        Assert.False(EntryOf(snapshot, scene.LayerNodeOfA(0)).IsGroup);
+        var children = EntryOf(snapshot, scene.NodeA).Children;
+        Assert.Equal([scene.LayerNodeOfA(0), scene.LayerNodeOfA(1), modifier], children.Select(entry => entry.Node));
+        Assert.Equal(1, children[2].Depth);
     }
 
     [Fact]
@@ -154,8 +115,8 @@ public class TreeSnapshotTests
 
         Assert.Equal(2, entries.Length);
         Assert.NotSame(entries[0].Node, entries[1].Node);
-        Assert.Same(Scene.Group<EntitiesGroup>(scene.LayerNodeOfA(0)), entries[0].Node.Parent);
-        Assert.Same(Scene.Group<EntitiesGroup>(scene.LayerNodeOfA(1)), entries[1].Node!.Parent);
+        Assert.Same(scene.LayerNodeOfA(0), entries[0].Node.Parent);
+        Assert.Same(scene.LayerNodeOfA(1), entries[1].Node!.Parent);
     }
 
     [Fact]
@@ -171,7 +132,7 @@ public class TreeSnapshotTests
         Assert.Equal(2, entries.Length);
         Assert.NotEqual(entries[0].Key, entries[1].Key);
         Assert.Equal(TreeKeys.Of(entries[0].Node!), entries[0].Key);
-        Assert.Same(scene.LayerOfA(1).ModelEntityManager, entries[1].Key.Parent!.Model);
+        Assert.Same(scene.LayerOfA(1), entries[1].Key.Parent!.Model);
     }
 
     [Fact]
@@ -194,7 +155,7 @@ public class TreeSnapshotTests
         var marks = new TreeMarks(null, null);
 
         Assert.False(marks.IsHidden(scene.LayerNodeOfA(0)));
-        Assert.False(marks.IsHidden(scene.Group<EntitiesGroup>(0).Children[0]));
+        Assert.False(marks.IsHidden(scene.Rows<EntitiesGroup>(0)[0]));
         Assert.False(marks.IsHidden(null));
     }
 
@@ -207,7 +168,7 @@ public class TreeSnapshotTests
         scene.Layer.Hidden.Value = true;
 
         Assert.True(marks.IsHidden(scene.LayerNodeOfA(0)));
-        Assert.True(marks.IsHidden(scene.Group<EntitiesGroup>(0).Children[0]));
+        Assert.True(marks.IsHidden(scene.Rows<EntitiesGroup>(0)[0]));
         Assert.False(marks.IsHidden(scene.LayerNodeOfA(1)));
     }
 

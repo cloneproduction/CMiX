@@ -318,19 +318,6 @@ public class TreeMenusTests : IDisposable
     }
 
     [AvaloniaFact]
-    public void Open_TheMenuOfAGroup_GreysEveryEntry()
-    {
-        var screen = Show();
-        var group = screen.CompositionNode.Children[0];
-        Assert.Null(group.Item);
-
-        screen.Window.RightClick(screen.Window.CenterOf(screen.EntryOf(group)));
-
-        Assert.Equal(group.Header, MenuTitle(screen));
-        AssertGreysEveryEntry(screen);
-    }
-
-    [AvaloniaFact]
     public void Open_TheSpaceMenu_GreysEveryEntry()
     {
         var screen = Show();
@@ -433,14 +420,6 @@ public class TreeMenusTests : IDisposable
     }
 
     [Fact]
-    public void MenuKindOf_AGroupEntry_IsGroup()
-    {
-        var scene = CreateScene([2], s => AddKinds(s.Layer));
-
-        Assert.Equal(EntryMenuKind.Group, TreeMenuKind.Of(scene.Group<EntitiesGroup>(0)));
-    }
-
-    [Fact]
     public void MenuKindOf_ALayerAndAComposition_IsComposable()
     {
         var scene = CreateScene([2], s => AddKinds(s.Layer));
@@ -454,6 +433,6 @@ public class TreeMenusTests : IDisposable
     {
         var scene = CreateScene([2], s => AddKinds(s.Layer));
 
-        Assert.Equal(EntryMenuKind.Slot, TreeMenuKind.Of(scene.Group<EntitiesGroup>(0).Children[0]));
+        Assert.Equal(EntryMenuKind.Slot, TreeMenuKind.Of(scene.Rows<EntitiesGroup>(0)[0]));
     }
 }

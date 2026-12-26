@@ -31,27 +31,20 @@ public class ProjectTreeCategoryTests
         return TreeFixtures.CreateTree(provider);
     }
 
-    private static TreeNode Child<T>(TreeNode node) where T : TreeGroup => node.Children.Single(child => child.Group is T);
+    private static TreeNode Child<T>(TreeNode node) where T : TreeGroup => node.Rows<T>()[0];
 
     [Fact]
     public void Build_EveryEntry_HasTheKindOfItsItems()
     {
         var composition = CreateTree().CompositionNodes()[0];
-        var layer = composition.Children[0].Children[0];
-        var entities = Child<EntitiesGroup>(layer);
-        var entity = entities.Children[0];
-        var modifier = Child<ModifiersGroup>(entity).Children[0];
+        var layer = composition.Children[0];
+        var entity = Child<EntitiesGroup>(layer);
+        var modifier = Child<ModifiersGroup>(entity);
 
         Assert.Equal(TreeCategory.Composable, composition.Category);
         Assert.Equal(TreeCategory.Composable, layer.Category);
-        Assert.Equal(TreeCategory.Entity, entities.Category);
         Assert.Equal(TreeCategory.Entity, entity.Category);
-        Assert.Equal(TreeCategory.Camera, Child<CamerasGroup>(layer).Category);
-        Assert.Equal(TreeCategory.Light, Child<LightsGroup>(layer).Category);
         Assert.Equal(TreeCategory.Filter, Child<FiltersGroup>(layer).Category);
-        Assert.Equal(TreeCategory.Filter, Child<FiltersGroup>(layer).Children[0].Category);
-        Assert.Equal(TreeCategory.Texture, Child<TexturesGroup>(entity).Category);
-        Assert.Equal(TreeCategory.Modifier, Child<ModifiersGroup>(entity).Category);
         Assert.Equal(TreeCategory.Modifier, modifier.Category);
     }
 
@@ -59,12 +52,11 @@ public class ProjectTreeCategoryTests
     public void ComposableDepth_AnEntry_CountsTheComposablesAroundIt()
     {
         var composition = CreateTree().CompositionNodes()[0];
-        var layer = composition.Children[0].Children[0];
-        var entity = Child<EntitiesGroup>(layer).Children[0];
+        var layer = composition.Children[0];
+        var entity = Child<EntitiesGroup>(layer);
 
         Assert.Equal(0, composition.ComposableDepth);
         Assert.Equal(1, layer.ComposableDepth);
-        Assert.Equal(2, Child<EntitiesGroup>(layer).ComposableDepth);
         Assert.Equal(2, entity.ComposableDepth);
     }
 
@@ -72,20 +64,15 @@ public class ProjectTreeCategoryTests
     public void KindDepth_AnEntry_CountsTheChangesOfKindDownToIt()
     {
         var composition = CreateTree().CompositionNodes()[0];
-        var layer = composition.Children[0].Children[0];
-        var entities = Child<EntitiesGroup>(layer);
-        var entity = entities.Children[0];
-        var modifiers = Child<ModifiersGroup>(entity);
-        var modifier = modifiers.Children[0];
+        var layer = composition.Children[0];
+        var entity = Child<EntitiesGroup>(layer);
+        var modifier = Child<ModifiersGroup>(entity);
 
         Assert.Equal(0, composition.KindDepth);
         Assert.Equal(0, layer.KindDepth);
-        Assert.Equal(1, entities.KindDepth);
         Assert.Equal(1, entity.KindDepth);
-        Assert.Equal(2, modifiers.KindDepth);
         Assert.Equal(2, modifier.KindDepth);
         Assert.Equal(1, Child<FiltersGroup>(layer).KindDepth);
-        Assert.Equal(1, Child<FiltersGroup>(layer).Children[0].KindDepth);
     }
 
     [Fact]
@@ -97,7 +84,7 @@ public class ProjectTreeCategoryTests
 
         source.LayerManager.AddItem(typeof(Layer));
 
-        var added = composition.Children[0].Children.Last();
+        var added = composition.Rows<LayersGroup>().Last();
         Assert.Equal(TreeCategory.Composable, added.Category);
         Assert.Equal(1, added.ComposableDepth);
     }

@@ -25,15 +25,15 @@ public class ProjectTreeSelectionAfterDropTests
     {
         var scene = CreateScene();
         var entity = scene.LayerOfA(0).ModelEntityManager.ManagerData.Items[1];
-        var node = Scene.Group<EntitiesGroup>(scene.LayerNodeOfA(0)).Children[1];
+        var node = Scene.Rows<EntitiesGroup>(scene.LayerNodeOfA(0))[1];
         scene.Tree.SelectedNode = node;
 
-        scene.Tree.Drop(node, Scene.Group<EntitiesGroup>(scene.LayerNodeOfA(1)), DropPosition.Inside);
+        scene.Tree.Drop(node, scene.LayerNodeOfA(1), DropPosition.Inside);
 
         var selected = scene.Tree.SelectedNode;
         Assert.NotNull(selected);
         Assert.Same(entity, selected!.Item);
-        Assert.Same(Scene.Group<EntitiesGroup>(scene.LayerNodeOfA(1)).Children[0], selected);
+        Assert.Same(Scene.Rows<EntitiesGroup>(scene.LayerNodeOfA(1))[0], selected);
         Assert.Same(entity, scene.LayerOfA(1).ModelEntityManager.SelectedItem);
         Assert.Same(scene.LayerOfA(1), scene.A.LayerManager.SelectedItem);
     }
@@ -42,19 +42,17 @@ public class ProjectTreeSelectionAfterDropTests
     public void Drop_AnItem_OpensTheEntriesThatHoldIt()
     {
         var scene = CreateScene();
-        var node = Scene.Group<EntitiesGroup>(scene.LayerNodeOfA(0)).Children[0];
-        var target = Scene.Group<EntitiesGroup>(scene.LayerNodeOfA(1));
+        var node = Scene.Rows<EntitiesGroup>(scene.LayerNodeOfA(0))[0];
+        var target = scene.LayerNodeOfA(1);
         TestServiceProviderFactory.ExpandAll(scene.Tree);
         target.IsExpanded = false;
-        scene.LayerNodeOfA(1).IsExpanded = false;
         scene.Tree.CompositionNodes()[0].IsExpanded = false;
 
         scene.Tree.Drop(node, target, DropPosition.Inside);
 
         Assert.True(target.IsExpanded);
-        Assert.True(scene.LayerNodeOfA(1).IsExpanded);
         Assert.True(scene.Tree.CompositionNodes()[0].IsExpanded);
-        Assert.True(target.Children[0].IsExpanded);
+        Assert.True(Scene.Rows<EntitiesGroup>(target)[0].IsExpanded);
     }
 
     [Fact]
@@ -62,9 +60,9 @@ public class ProjectTreeSelectionAfterDropTests
     {
         var scene = CreateScene();
         var entity = scene.LayerOfA(0).ModelEntityManager.ManagerData.Items[0];
-        var node = Scene.Group<EntitiesGroup>(scene.LayerNodeOfA(0)).Children[0];
+        var node = Scene.Rows<EntitiesGroup>(scene.LayerNodeOfA(0))[0];
 
-        scene.Tree.Drop(node, Scene.Group<EntitiesGroup>(scene.LayerNodeOfA(1)), DropPosition.Inside);
+        scene.Tree.Drop(node, scene.LayerNodeOfA(1), DropPosition.Inside);
 
         Assert.Same(entity, scene.Tree.SelectedNode!.Item);
     }
@@ -80,7 +78,7 @@ public class ProjectTreeSelectionAfterDropTests
         scene.Tree.Drop(node, scene.Tree.CompositionNodes()[1], DropPosition.Inside);
 
         Assert.Same(layer, scene.Tree.SelectedNode!.Item);
-        Assert.Same(scene.Tree.CompositionNodes()[1].Children[0], scene.Tree.SelectedNode.Parent);
+        Assert.Same(scene.Tree.CompositionNodes()[1], scene.Tree.SelectedNode.Parent);
         Assert.Same(layer, scene.B.LayerManager.SelectedItem);
     }
 
@@ -89,10 +87,10 @@ public class ProjectTreeSelectionAfterDropTests
     {
         var scene = CreateScene();
         var entity = scene.LayerOfA(0).ModelEntityManager.ManagerData.Items[1];
-        var node = Scene.Group<EntitiesGroup>(scene.LayerNodeOfA(0)).Children[1];
+        var node = Scene.Rows<EntitiesGroup>(scene.LayerNodeOfA(0))[1];
         scene.Undo.Clear();
 
-        scene.Tree.Drop(node, Scene.Group<EntitiesGroup>(scene.LayerNodeOfA(1)), DropPosition.Inside);
+        scene.Tree.Drop(node, scene.LayerNodeOfA(1), DropPosition.Inside);
         scene.Undo.Undo();
 
         Assert.Contains(entity, scene.LayerOfA(0).ModelEntityManager.ManagerData.Items);
@@ -104,10 +102,10 @@ public class ProjectTreeSelectionAfterDropTests
     {
         var scene = CreateScene();
         var entity = scene.LayerOfA(0).ModelEntityManager.ManagerData.Items[0];
-        var group = Scene.Group<EntitiesGroup>(scene.LayerNodeOfA(0));
-        scene.Tree.SelectedNode = group.Children[0];
+        var entities = Scene.Rows<EntitiesGroup>(scene.LayerNodeOfA(0));
+        scene.Tree.SelectedNode = entities[0];
 
-        scene.Tree.Drop(group.Children[0], group.Children[1], DropPosition.After);
+        scene.Tree.Drop(entities[0], entities[1], DropPosition.After);
 
         Assert.Same(entity, scene.Tree.SelectedNode!.Item);
     }
@@ -119,13 +117,13 @@ public class ProjectTreeSelectionAfterDropTests
         scene.A.LayerManager.AddItem(typeof(Layer));
         var entity = (Core.Prefabs.IPrefab)scene.LayerOfA(0).ModelEntityManager.ManagerData.Items[0];
         scene.LayerOfA(2).ModelEntityManager.AddExistingItem(entity);
-        var node = Scene.Group<EntitiesGroup>(scene.LayerNodeOfA(2)).Children[0];
+        var node = Scene.Rows<EntitiesGroup>(scene.LayerNodeOfA(2))[0];
 
-        scene.Tree.Drop(node, Scene.Group<EntitiesGroup>(scene.LayerNodeOfA(1)), DropPosition.Inside);
+        scene.Tree.Drop(node, scene.LayerNodeOfA(1), DropPosition.Inside);
 
         var selected = scene.Tree.SelectedNode;
         Assert.Same(entity, selected!.Item);
-        Assert.Same(scene.LayerNodeOfA(1), selected.Parent!.Parent);
+        Assert.Same(scene.LayerNodeOfA(1), selected.Parent);
     }
 
     [Fact]

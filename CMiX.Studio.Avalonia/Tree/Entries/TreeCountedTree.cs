@@ -39,18 +39,25 @@ public sealed class TreeCountedTree
 
     public TreeCountedEntry? ParentOf(TreeCountedEntry entry) => built.Parents.GetValueOrDefault(entry);
 
-    public TreeCountedEntry? EntryOf(TreeEntryKey? key) => key is not null ? built.EntriesByKey.GetValueOrDefault(key) : null;
+    public TreeCountedEntry? EntryOf(TreeEntryKey? key)
+    {
+        if (key is null)
+            return null;
+
+        if (key.Equals(Root.Entry.Key))
+            return Root;
+
+        return built.EntriesByKey.GetValueOrDefault(key);
+    }
 
     // The kept entries that show the list. The entry of the source in the list that it leaves goes out, with its entries.
     public IEnumerable<TreeCountedEntry> HoldersOf(PrefabManager list) => built.HoldersByList.GetValueOrDefault(list) ?? Enumerable.Empty<TreeCountedEntry>();
 
-    public IEnumerable<TreeCountedEntry> OwnersOf(PrefabManager list) => built.OwnersByList.GetValueOrDefault(list) ?? Enumerable.Empty<TreeCountedEntry>();
 
     // The first entry of the item of an entry of the block in the entry, also when it leaves.
     public TreeCountedEntry? EntryOfItemIn(TreeCountedEntry entry, object item) =>
         built.EntriesOfItems.GetValueOrDefault(entry)?.FirstOrDefault(child => ReferenceEquals(child.Model, item));
 
-    public IReadOnlyList<PrefabManager> ListsOf(TreeCountedEntry owner) => built.ListsByOwner.GetValueOrDefault(owner) ?? [];
 
     // The entries of the block in the lists that they leave, one per entry that shows a list.
     public IReadOnlyList<TreeCountedEntry> LeavingEntries => built.LeavingEntries;
@@ -61,6 +68,7 @@ public sealed class TreeCountedTree
     {
         var root = TreeCountedEntry.Of(RootEntryOf(snapshot), 0);
         var built = new Builder(ListsByItemOf(block));
+        built.AddKept(root);
         built.AddKeptChildren(root);
         return new TreeCountedTree(root, block, built.EntriesByKey.GetValueOrDefault(block.Pressed.Key), sizes, built);
     }
@@ -76,8 +84,7 @@ public sealed class TreeCountedTree
         return lists;
     }
 
-    private static TreeEntry RootEntryOf(TreeSnapshot snapshot) =>
-        new(new TreeEntryKey(snapshot, null), null, -1, IsCard: false, IsGroup: false, IsExpanded: true, snapshot.Roots);
+    private static TreeEntry RootEntryOf(TreeSnapshot snapshot) => snapshot.Root;
 
     private sealed class Builder
     {
@@ -93,10 +100,6 @@ public sealed class TreeCountedTree
         public Dictionary<TreeEntryKey, TreeCountedEntry> EntriesByKey { get; } = [];
 
         public Dictionary<object, List<TreeCountedEntry>> HoldersByList { get; } = new(ReferenceEqualityComparer.Instance);
-
-        public Dictionary<object, List<TreeCountedEntry>> OwnersByList { get; } = new(ReferenceEqualityComparer.Instance);
-
-        public Dictionary<TreeCountedEntry, IReadOnlyList<PrefabManager>> ListsByOwner { get; } = [];
 
         public List<TreeCountedEntry> LeavingEntries { get; } = [];
 
@@ -136,18 +139,10 @@ public sealed class TreeCountedTree
                 AddTo(EntriesOfItems, entry, child);
         }
 
-        private void AddKept(TreeCountedEntry entry)
+        public void AddKept(TreeCountedEntry entry)
         {
             foreach (var shown in entry.Entry.Lists)
                 AddTo(HoldersByList, shown, entry);
-
-            var lists = TreeEntryLists.Of(entry.Entry);
-            if (lists.Count == 0)
-                return;
-
-            ListsByOwner.Add(entry, lists);
-            foreach (var list in lists)
-                AddTo(OwnersByList, list, entry);
         }
 
         private bool IsSourceIn(TreeCountedEntry entry, TreeCountedEntry child) =>

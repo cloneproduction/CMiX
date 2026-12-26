@@ -14,33 +14,34 @@ public static class TreeBrightEntries
     public static TreeLight Of(TreeLiveEntries live, TreeEntry source, IEnumerable<TreeCandidate> candidates)
     {
         var entries = live.ByKey;
-        var targets = PossibleTargetsOf(entries, source, candidates);
-        return new TreeLight(targets, BrightEntriesOf(entries, targets, source));
+        var shown = candidates.ToArray();
+        var targets = PossibleTargetsOf(entries, live.RootKey, source, shown);
+        var lists = shown.Select(candidate => (object)candidate.Slot.ListPlace.List).ToHashSet(ReferenceEqualityComparer.Instance);
+        if (source.List is { } own)
+            lists.Add(own);
+        return new TreeLight(targets, BrightEntriesOf(entries, targets, lists, source));
     }
 
     private static IReadOnlySet<TreeEntryKey> PossibleTargetsOf(
-        IReadOnlyDictionary<TreeEntryKey, TreeEntry> entries, TreeEntry source, IEnumerable<TreeCandidate> candidates)
+        IReadOnlyDictionary<TreeEntryKey, TreeEntry> entries, TreeEntryKey rootKey, TreeEntry source, IEnumerable<TreeCandidate> candidates)
     {
-        var targets = candidates.Select(candidate => candidate.LiveHolderIn(entries)).OfType<TreeEntryKey>().ToHashSet();
-        if (source.Key.Parent is { } parent)
-            targets.Add(parent);
+        // A top entry has no parent key: the root entry holds it.
+        var targets = candidates.Select(candidate => candidate.LiveHolderIn(entries) ?? rootKey).ToHashSet();
+        targets.Add(source.Key.Parent ?? rootKey);
 
         return targets;
     }
 
     private static IReadOnlySet<TreeEntryKey> BrightEntriesOf(
-        IReadOnlyDictionary<TreeEntryKey, TreeEntry> entries, IReadOnlySet<TreeEntryKey> targets, TreeEntry source)
+        IReadOnlyDictionary<TreeEntryKey, TreeEntry> entries, IReadOnlySet<TreeEntryKey> targets, IReadOnlySet<object> lists, TreeEntry source)
     {
         var bright = new HashSet<TreeEntryKey>(targets) { source.Key };
-        bright.UnionWith(CardsOfLists(entries, targets));
+
+        // The rows of a target list stay bright, but the rows of its other lists do not.
         foreach (var target in targets)
             if (entries.TryGetValue(target, out var entry))
-                bright.UnionWith(entry.Children.Where(child => !child.IsGroup).Select(child => child.Key));
+                bright.UnionWith(entry.Children.Where(child => child.List is { } list && lists.Contains(list)).Select(child => child.Key));
 
         return bright;
     }
-
-    // The card that owns a target list stays bright, but its other lists do not.
-    private static IEnumerable<TreeEntryKey> CardsOfLists(IReadOnlyDictionary<TreeEntryKey, TreeEntry> entries, IEnumerable<TreeEntryKey> targets) =>
-        targets.Where(target => entries.TryGetValue(target, out var entry) && entry.IsGroup).Select(target => target.Parent).OfType<TreeEntryKey>();
 }

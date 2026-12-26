@@ -24,7 +24,7 @@ public class TreeBrightEntriesTests
     private readonly TreeDropRules service = new();
 
     // Layer 1 of A has two entities with modifiers, a camera and a filter. Layer 2 of A has only a filter.
-    // B has an empty layer and a layer with one entity. Every empty list is closed.
+    // B has an empty layer and a layer with one entity.
     private static Scene CreateScene() => Opened(TreeFixtures.CreateScene([2, 2], Fill));
 
     private static void Fill(Scene scene)
@@ -52,20 +52,20 @@ public class TreeBrightEntriesTests
     }
 
     [Fact]
-    public void Of_AnEntity_KeepsEveryEntitiesListAndEveryEntityBright()
+    public void Of_AnEntity_KeepsEveryLayerWithEntitiesAndEveryEntityBright()
     {
         var scene = CreateScene();
 
         var light = LightOf(scene, Entity(scene, 0));
 
-        Assert.Contains(Key(scene.Group<EntitiesGroup>(0)), light.PossibleTargets);
-        Assert.Contains(Key(Scene.Group<EntitiesGroup>(scene.LayerNodeOfB(1))), light.PossibleTargets);
+        Assert.Contains(Key(scene.LayerNodeOfA(0)), light.PossibleTargets);
+        Assert.Contains(Key(scene.LayerNodeOfB(1)), light.PossibleTargets);
         Assert.True(light.IsBright(Key(Entity(scene, 1))));
         Assert.True(light.IsBright(Key(EntityOfB(scene))));
     }
 
     [Fact]
-    public void Of_AnEntity_KeepsEveryOpenLayerBrightAndDimsItsOtherLists()
+    public void Of_AnEntity_KeepsEveryOpenLayerBrightAndDimsTheRowsOfItsOtherLists()
     {
         var scene = CreateScene();
 
@@ -73,27 +73,26 @@ public class TreeBrightEntriesTests
 
         Assert.True(light.IsBright(Key(scene.LayerNodeOfA(0))));
         Assert.True(light.IsBright(Key(scene.LayerNodeOfB(1))));
-        Assert.DoesNotContain(Key(scene.LayerNodeOfA(0)), light.PossibleTargets);
-        Assert.False(light.IsBright(Key(scene.Group<CamerasGroup>(0))));
-        Assert.False(light.IsBright(Key(scene.Group<FiltersGroup>(0))));
+        Assert.False(light.IsBright(Key(scene.Rows<CamerasGroup>(0)[0])));
+        Assert.False(light.IsBright(Key(scene.Rows<FiltersGroup>(0)[0])));
     }
 
     [Fact]
     public void Of_AnEntity_DimsTheCompositionsAndTheModifiersOfAnEntity()
     {
         var scene = CreateScene();
-        var modifiers = Scene.Group<ModifiersGroup>(Entity(scene, 0));
+        var modifiers = Scene.Rows<ModifiersGroup>(Entity(scene, 0));
 
         var light = LightOf(scene, Entity(scene, 1));
 
         Assert.False(light.IsBright(Key(scene.NodeA)));
         Assert.False(light.IsBright(Key(scene.NodeB)));
-        Assert.False(light.IsBright(Key(modifiers)));
-        Assert.False(light.IsBright(Key(modifiers.Children[0])));
+        Assert.False(light.IsBright(Key(modifiers[0])));
+        Assert.False(light.IsBright(Key(modifiers[1])));
     }
 
     [Fact]
-    public void Of_ALayerWithAHiddenEntitiesList_TakesTheLayerAsAPossibleTarget()
+    public void Of_ALayerWithNoEntity_TakesTheLayerAsAPossibleTarget()
     {
         var scene = CreateScene();
         var layerWithAFilter = scene.LayerNodeOfA(1);
@@ -103,7 +102,7 @@ public class TreeBrightEntriesTests
         Assert.Contains(Key(scene.LayerNodeOfB(0)), light.PossibleTargets);
         Assert.Contains(Key(layerWithAFilter), light.PossibleTargets);
         Assert.True(light.IsBright(Key(layerWithAFilter)));
-        Assert.False(light.IsBright(Key(Scene.Group<FiltersGroup>(layerWithAFilter))));
+        Assert.False(light.IsBright(Key(Scene.Rows<FiltersGroup>(layerWithAFilter)[0])));
     }
 
     [Fact]
@@ -115,7 +114,7 @@ public class TreeBrightEntriesTests
 
         var light = TreeBrightEntries.Of(TreeLiveEntries.Of(snapshot), source, []);
 
-        Assert.Equal([Key(scene.Group<EntitiesGroup>(0))], light.PossibleTargets);
+        Assert.Equal([Key(scene.LayerNodeOfA(0))], light.PossibleTargets);
         Assert.True(light.IsBright(source.Key));
         Assert.True(light.IsBright(Key(Entity(scene, 0))));
     }

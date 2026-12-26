@@ -27,7 +27,8 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Tree;
 
 public class PanelTreeEntriesTests : IDisposable
 {
-    private readonly Scene scene = CreateScene();
+    // The first layer holds entities, a filter and modifiers, so entries show at the depth 2.
+    private readonly Scene scene = CreateScene(fill: s => AddKinds(s.Layer));
     private readonly Window window;
     private readonly PanelProjectTree view;
 
@@ -551,14 +552,6 @@ public class PanelTreeEntriesTests : IDisposable
         Assert.Equal(global::Avalonia.Media.Colors.Transparent, TreeLook.FillOf(Named<Border>(entry, "band").Background));
         Assert.Equal(0, entry.Bounds.X);
         Assert.Equal(Panel.Bounds.Width, entry.Bounds.Width);
-    }
-
-    [AvaloniaFact]
-    public void Show_AGroupEntry_HasTheFolderIcon()
-    {
-        var group = Scene.LayersOf(scene.NodeA);
-
-        Assert.Equal("Folder", EntryOf(group).IconKey);
     }
 
     [AvaloniaFact]

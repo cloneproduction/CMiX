@@ -16,7 +16,6 @@ internal sealed class TreeMoveCount
     private readonly TreeMovePlan plan;
     private readonly TreeMoveChanges changes;
     private readonly Dictionary<TreeCountedEntry, int> counts = [];
-    private readonly Dictionary<TreeCountedEntry, int> keptCounts = [];
     private readonly Dictionary<TreeCountedEntry, int> slotIndexes = [];
 
     private TreeMoveCount(TreeCountedTree tree, TreeMovePlan plan, TreeMoveChanges changes)
@@ -34,7 +33,7 @@ internal sealed class TreeMoveCount
         if (tree.CountedPressed is not { } pressed || tree.ParentOf(pressed) is not { } list || !IsLeaving(list, pressed))
             return null;
 
-        return plan.IsPressedInItsOwnList ? PlaceInItsOwnList(list) : PlaceInHolder() ?? PlaceInHiddenList();
+        return plan.IsPressedInItsOwnList ? PlaceInItsOwnList(list) : PlaceInHolder();
     }
 
     // Every entry that shows the list keeps its own entry. The entry of the pressed entry shows closed.
@@ -48,7 +47,7 @@ internal sealed class TreeMoveCount
             return null;
 
         return IndexAt(holder, InsertOf(holder)!.Index) is { } index
-            ? PlaceAt(new TreeEntryKey(Pressed.Key.Model, holder.Entry.Key), index + CountBeforePressedIn(holder), holder.Entry.Depth + 1)
+            ? PlaceAt(new TreeEntryKey(Pressed.Key.Model, holder.Entry.KeyOfChildren), index + CountBeforePressedIn(holder), holder.Entry.Depth + 1)
             : null;
     }
 
@@ -60,16 +59,6 @@ internal sealed class TreeMoveCount
     // Every other holder gets a closed entry.
     private int InsertCountOf(TreeCountedEntry holder, TreeMoveMember member) =>
         tree.EntryOfItemIn(holder, member.Item) is { } own && TreeMovePlan.KeepsItsOwnEntryOpen(member, own.Entry) ? own.Count : 1;
-
-    // Option E hides an empty list. The drop shows its group entry with the source as its only entry.
-    private TreePlace? PlaceInHiddenList()
-    {
-        var owner = changes.HiddenListOwners.FirstOrDefault(candidate => changes.GroupKeyOf(candidate).Equals(plan.Holder));
-        if (owner is null || !IsGroupOpen(owner) || IndexAt(owner, GroupIndexIn(owner)) is not { } groupIndex)
-            return null;
-
-        return PlaceAt(new TreeEntryKey(Pressed.Key.Model, changes.GroupKeyOf(owner)), groupIndex + 1 + plan.PressedIndex, owner.Entry.Depth + 2);
-    }
 
     private TreePlace PlaceAt(TreeEntryKey key, int index, int depth)
     {
@@ -138,22 +127,7 @@ internal sealed class TreeMoveCount
         return liveIndex;
     }
 
-    private int KeptCountOf(TreeCountedEntry entry)
-    {
-        if (!keptCounts.TryGetValue(entry, out var count))
-            keptCounts.Add(entry, count = KeptIndexOf(entry, entry.Children.Count));
-
-        return count;
-    }
-
-    // The rule of TreeEntry.IsShown, on the counts.
-    private bool IsKeptIn(TreeCountedEntry parent, TreeCountedEntry child)
-    {
-        if (IsLeaving(parent, child))
-            return false;
-
-        return !changes.IsChanged(child) || !child.Entry.IsGroup || KeptCountOf(child) + (InsertOf(child) is not null ? 1 : 0) > 0;
-    }
+    private bool IsKeptIn(TreeCountedEntry parent, TreeCountedEntry child) => !IsLeaving(parent, child);
 
     private bool IsLeaving(TreeCountedEntry parent, TreeCountedEntry child) =>
         child.Entry.List is { } list && parent.Entry.Shows(list) && plan.IsLeaving(list, child.Model);
@@ -184,20 +158,9 @@ internal sealed class TreeMoveCount
 
     private bool IsOpen(TreeCountedEntry entry) => entry.Entry.IsExpanded || changes.IsOpened(entry);
 
-    // The entries that the move inserts in an entry: the moved entries in an entry of the list, or the group entry of a hidden list.
-    private Insert? InsertOf(TreeCountedEntry entry)
-    {
-        if (changes.Holders.Contains(entry))
-            return new Insert(SlotIndexIn(entry), plan.Members.Sum(member => InsertCountOf(entry, member)));
-
-        return changes.HiddenListOwners.Contains(entry) ? new Insert(GroupIndexIn(entry), IsGroupOpen(entry) ? 1 + plan.Members.Count : 1) : null;
-    }
-
-    private int GroupIndexIn(TreeCountedEntry owner) =>
-        TreeEntryLists.GroupIndexIn(tree.ListsOf(owner), plan.To, owner.Children.Where(child => IsKeptIn(owner, child)).Select(child => child.Model));
-
-    private bool IsGroupOpen(TreeCountedEntry owner) =>
-        (plan.GroupNodeOf(owner.Entry)?.IsExpanded ?? false) || changes.IsOpened(changes.GroupKeyOf(owner));
+    // The entries that the move inserts in an entry of the list of the slot.
+    private Insert? InsertOf(TreeCountedEntry entry) =>
+        changes.Holders.Contains(entry) ? new Insert(SlotIndexIn(entry), plan.Members.Sum(member => InsertCountOf(entry, member))) : null;
 
     private sealed record Insert(int Index, int Count);
 }

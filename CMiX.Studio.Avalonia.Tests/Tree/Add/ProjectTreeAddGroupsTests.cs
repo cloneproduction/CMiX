@@ -166,7 +166,7 @@ public class ProjectTreeAddGroupsTests
     {
         var scene = CreateScene();
         scene.Layer.ModelEntityManager.AddItem(type);
-        var entity = Scene.Group<EntitiesGroup>(scene.LayerNode).Children[0];
+        var entity = Scene.Rows<EntitiesGroup>(scene.LayerNode)[0];
 
         var groups = scene.Tree.GetAddGroups(entity);
 
@@ -183,7 +183,7 @@ public class ProjectTreeAddGroupsTests
         scene.Layer.CameraManager.AddItem(typeof(Camera));
         scene.Layer.LightManager.AddItem(typeof(LightEntity));
 
-        foreach (var node in new[] { Scene.Group<CamerasGroup>(scene.LayerNode).Children[0], Scene.Group<LightsGroup>(scene.LayerNode).Children[0] })
+        foreach (var node in new[] { Scene.Rows<CamerasGroup>(scene.LayerNode)[0], Scene.Rows<LightsGroup>(scene.LayerNode)[0] })
         {
             var groups = scene.Tree.GetAddGroups(node);
 
@@ -198,38 +198,11 @@ public class ProjectTreeAddGroupsTests
     public void GetAddGroups_AFilterNode_HasNoModulatorGroup()
     {
         var scene = SceneWithContent();
-        var filter = Scene.Group<FiltersGroup>(scene.LayerNode).Children[0];
+        var filter = Scene.Rows<FiltersGroup>(scene.LayerNode)[0];
 
         var groups = scene.Tree.GetAddGroups(filter);
 
         Assert.DoesNotContain(groups, group => group.Category == TreeCategory.Modulator || group.Header == "Modulator");
-    }
-
-    [Fact]
-    public void GetAddGroups_AGroupEntry_EnablesOnlyTheKindOfItsOwnList()
-    {
-        var scene = CreateScene();
-
-        Assert.Equal(new[] { "Camera" }, Enabled(scene.Tree.GetAddGroups(Scene.Group<CamerasGroup>(scene.LayerNode)), "Content"));
-        Assert.Equal(new[] { "Light" }, Enabled(scene.Tree.GetAddGroups(Scene.Group<LightsGroup>(scene.LayerNode)), "Content"));
-        Assert.Equal(new[] { "Entity", "Fullscreen Quad", "Text" }, Enabled(scene.Tree.GetAddGroups(Scene.Group<EntitiesGroup>(scene.LayerNode)), "Content"));
-
-        var filters = scene.Tree.GetAddGroups(Scene.Group<FiltersGroup>(scene.LayerNode));
-        Assert.Equal(AddableTypes.ForInterface(typeof(ITextureFilter)).Count, EnabledCount(filters, "Filter"));
-        Assert.Empty(Enabled(filters, "Content"));
-    }
-
-    [Fact]
-    public void GetAddGroups_TheModifiersGroupOfAnEntity_EnablesTheModifiersOfThatEntity()
-    {
-        var scene = CreateScene();
-        scene.Layer.ModelEntityManager.AddItem(typeof(Entity));
-        var group = Scene.Group<ModifiersGroup>(Scene.Group<EntitiesGroup>(scene.LayerNode).Children[0]);
-
-        var groups = scene.Tree.GetAddGroups(group);
-
-        Assert.Equal(AddableTypes.ForOwner(typeof(Entity)).Count, EnabledCount(groups, "Modifier"));
-        Assert.Empty(Enabled(groups, "Texture"));
     }
 
     [Fact]
@@ -380,28 +353,16 @@ public class ProjectTreeAddGroupsTests
         tree.GetAddGroups(node).SelectMany(group => group.Leaves).Single(item => item.Id == id);
 
     [Fact]
-    public void Add_WithTheCamerasOrLightsGroupSelected_AddsACameraOrALight()
+    public void Add_WithALayerSelected_AddsACameraOrALight()
     {
         var scene = TreeFixtures.CreateScene();
         var layer = scene.LayerOfA(0);
 
-        EntryOf(scene.Tree, scene.Group<CamerasGroup>(0), AddableTypes.ContentEntryOf(typeof(Camera)).Id).Execute!.Invoke();
-        EntryOf(scene.Tree, scene.Group<LightsGroup>(0), AddableTypes.ContentEntryOf(typeof(LightEntity)).Id).Execute!.Invoke();
+        EntryOf(scene.Tree, scene.LayerNodeOfA(0), AddableTypes.ContentEntryOf(typeof(Camera)).Id).Execute!.Invoke();
+        EntryOf(scene.Tree, scene.LayerNodeOfA(0), AddableTypes.ContentEntryOf(typeof(LightEntity)).Id).Execute!.Invoke();
 
         Assert.IsType<Camera>(Assert.Single(layer.CameraManager.ManagerData.Items));
         Assert.IsType<LightEntity>(Assert.Single(layer.LightManager.ManagerData.Items));
-    }
-
-    [Theory]
-    [InlineData(typeof(EntitiesGroup))]
-    [InlineData(typeof(CamerasGroup))]
-    [InlineData(typeof(LightsGroup))]
-    public void CanExecute_AGroupSelected_EnablesOnlyAdd(System.Type group)
-    {
-        var scene = TreeFixtures.CreateScene();
-        scene.Tree.SelectedNode = scene.Group(0, group);
-
-        Assert.Equal([true, false, false, false, false], CommandsEnabled(scene.Tree));
     }
 
     [Fact]
@@ -410,13 +371,13 @@ public class ProjectTreeAddGroupsTests
         var scene = TreeFixtures.CreateScene();
         scene.LayerOfA(0).ModelEntityManager.AddItem(typeof(Entity));
         scene.LayerOfA(0).ModelEntityManager.AddItem(typeof(Entity));
-        var group = scene.Group<EntitiesGroup>(0);
+        var entities = scene.Rows<EntitiesGroup>(0);
 
         // Add is on: a composition can be added whatever is selected.
-        scene.Tree.SelectedNode = group.Children[0];
+        scene.Tree.SelectedNode = entities[0];
         Assert.Equal([true, true, false, true, true], CommandsEnabled(scene.Tree));
 
-        scene.Tree.SelectedNode = group.Children[1];
+        scene.Tree.SelectedNode = entities[1];
         Assert.Equal([true, true, true, false, true], CommandsEnabled(scene.Tree));
     }
 
@@ -501,18 +462,6 @@ public class ProjectTreeAddGroupsTests
         Assert.True(raised > 0);
         Assert.Same(scene.LayerNodeOfA(1), scene.Tree.TargetNode);
         Assert.Equal([true, true, true, false, true], CommandsEnabled(scene.Tree));
-    }
-
-    [Fact]
-    public void TargetNode_TheCursorOnAGroup_FollowsTheCursorEntry()
-    {
-        var scene = TreeFixtures.CreateScene();
-        scene.Tree.SelectedNode = scene.LayerNodeOfA(0);
-
-        scene.Tree.CursorNode = scene.Group<CamerasGroup>(0);
-
-        Assert.Same(scene.Group<CamerasGroup>(0), scene.Tree.TargetNode);
-        Assert.Equal([true, false, false, false, false], CommandsEnabled(scene.Tree));
     }
 
     [Fact]

@@ -30,7 +30,7 @@ public class ProjectTreeSelectionSetTests
 
     private ProjectTree Tree => scene.Tree;
 
-    private TreeNode EntityAt(int index) => scene.Group<EntitiesGroup>(0).Children[index];
+    private TreeNode EntityAt(int index) => scene.Rows<EntitiesGroup>(0)[index];
 
     private List<int> CountsOfSelectedNodes()
     {

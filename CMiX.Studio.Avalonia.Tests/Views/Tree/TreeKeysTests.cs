@@ -19,6 +19,8 @@ using CMiX.Studio.Avalonia.Views.Tree;
 using Xunit;
 using static CMiX.Studio.Avalonia.Tests.Support.TreeFixtures;
 using Composition = CMiX.Core.Compositing.Composition;
+using Echo = CMiX.Core.Texturing.Filters.Echo;
+using Layer = CMiX.Core.Compositing.Layer;
 
 namespace CMiX.Studio.Avalonia.Tests.Views.Tree;
 
@@ -28,9 +30,9 @@ public class TreeKeysTests : IDisposable
 {
     public enum Start
     {
-        OpenEntities,
-        ClosedEntities,
-        FirstEntity
+        OpenLayer,
+        ClosedLayer,
+        FirstChild
     }
 
     private readonly Scene scene = CreateScene([2], s => AddKinds(s.Layer));
@@ -48,67 +50,66 @@ public class TreeKeysTests : IDisposable
 
     private ProjectTree Tree => scene.Tree;
 
+    private TreeNode Composition => scene.NodeA;
+
     private TreeNode Layer => scene.LayerNodeOfA(0);
 
-    private TreeNode Entities => scene.Group<EntitiesGroup>(0);
-
-    private TreeNode Entity => Entities.Children[0];
+    // The filter of the first layer, its first row.
+    private TreeNode FirstChild => Layer.Children[0];
 
     private EntryTree EntryOf(TreeNode node) => Assert.IsType<EntryTree>(newView!.Entries.EntryOf(node));
 
     private IInputElement? Focused() => window!.FocusManager!.GetFocusedElement();
 
-    // Every card is closed but the path to the entities of the first layer. The first layer is selected, the cursor is on the start entry.
+    // Every card is closed but the path to the rows of the first layer. The composition is selected, the cursor is on the start entry.
     private void Begin(Start start)
     {
         (window, newView) = TreeTestScreen.Show(Tree, 900, 900);
         foreach (var node in TreeTestScreen.All(Tree.Roots))
             node.IsExpanded = false;
-        foreach (var parent in TreeWalk.ParentsOf(Entity))
+        foreach (var parent in TreeWalk.ParentsOf(FirstChild))
             parent.IsExpanded = true;
-        Entities.IsExpanded = start != Start.ClosedEntities;
-        Tree.SelectedNode = Layer;
+        Layer.IsExpanded = start != Start.ClosedLayer;
+        Tree.SelectedNode = Composition;
         Tree.Inspect(null);
-        Tree.CursorNode = start == Start.FirstEntity ? Entity : Entities;
+        Tree.CursorNode = start == Start.FirstChild ? FirstChild : Layer;
         window.Settle();
     }
 
     public enum Entry
     {
-        Compositions,
+        Composition,
         Layer,
-        Entities,
-        Entity,
-        SecondEntity,
+        FirstChild,
+        SecondChild,
         None
     }
 
     private TreeNode? NodeOf(Entry entry) => entry switch
     {
-        Entry.Compositions => Tree.Roots[0],
+        Entry.Composition => Composition,
         Entry.Layer => Layer,
-        Entry.Entities => Entities,
-        Entry.Entity => Entity,
-        Entry.SecondEntity => Entities.Children[1],
+        Entry.FirstChild => FirstChild,
+        Entry.SecondChild => Layer.Children[1],
         _ => null
     };
 
-    // The state after a key: the cursor, the selection, the inspected entry and whether the entities are open. The rest stays open.
+    // The state after a key: the cursor, the selection, the inspected entry and whether the layer is open. The rest stays open.
     [AvaloniaTheory]
-    [InlineData(Start.OpenEntities, PhysicalKey.ArrowUp, Entry.Layer, Entry.Layer, Entry.None, true)]
-    [InlineData(Start.OpenEntities, PhysicalKey.ArrowDown, Entry.Entity, Entry.Layer, Entry.None, true)]
-    [InlineData(Start.OpenEntities, PhysicalKey.ArrowLeft, Entry.Entities, Entry.Layer, Entry.None, false)]
-    [InlineData(Start.OpenEntities, PhysicalKey.ArrowRight, Entry.Entity, Entry.Layer, Entry.None, true)]
-    [InlineData(Start.OpenEntities, PhysicalKey.Home, Entry.Compositions, Entry.Layer, Entry.None, true)]
-    [InlineData(Start.OpenEntities, PhysicalKey.Enter, Entry.Entities, Entry.Entities, Entry.None, true)]
-    [InlineData(Start.OpenEntities, PhysicalKey.Space, Entry.Entities, Entry.Layer, Entry.Entities, true)]
-    [InlineData(Start.ClosedEntities, PhysicalKey.ArrowLeft, Entry.Layer, Entry.Layer, Entry.None, false)]
-    [InlineData(Start.ClosedEntities, PhysicalKey.ArrowRight, Entry.Entities, Entry.Layer, Entry.None, true)]
-    [InlineData(Start.FirstEntity, PhysicalKey.ArrowUp, Entry.Entities, Entry.Layer, Entry.None, true)]
-    [InlineData(Start.FirstEntity, PhysicalKey.ArrowDown, Entry.SecondEntity, Entry.Layer, Entry.None, true)]
-    [InlineData(Start.FirstEntity, PhysicalKey.ArrowLeft, Entry.Entities, Entry.Layer, Entry.None, true)]
-    [InlineData(Start.FirstEntity, PhysicalKey.Enter, Entry.Entity, Entry.Entity, Entry.None, true)]
-    public void Press_AKey_GivesTheCursorTheSelectionAndTheOpenEntries(Start start, PhysicalKey key, Entry cursor, Entry selected, Entry inspected, bool entitiesOpen)
+    [InlineData(Start.OpenLayer, PhysicalKey.ArrowUp, Entry.Composition, Entry.Composition, Entry.None, true)]
+    [InlineData(Start.OpenLayer, PhysicalKey.ArrowDown, Entry.FirstChild, Entry.Composition, Entry.None, true)]
+    [InlineData(Start.OpenLayer, PhysicalKey.ArrowLeft, Entry.Layer, Entry.Composition, Entry.None, false)]
+    [InlineData(Start.OpenLayer, PhysicalKey.ArrowRight, Entry.FirstChild, Entry.Composition, Entry.None, true)]
+    [InlineData(Start.OpenLayer, PhysicalKey.Home, Entry.Composition, Entry.Composition, Entry.None, true)]
+    [InlineData(Start.OpenLayer, PhysicalKey.Enter, Entry.Layer, Entry.Layer, Entry.None, true)]
+    [InlineData(Start.OpenLayer, PhysicalKey.Space, Entry.Layer, Entry.Composition, Entry.Layer, true)]
+    [InlineData(Start.ClosedLayer, PhysicalKey.ArrowLeft, Entry.Composition, Entry.Composition, Entry.None, false)]
+    [InlineData(Start.ClosedLayer, PhysicalKey.ArrowRight, Entry.Layer, Entry.Composition, Entry.None, true)]
+    [InlineData(Start.FirstChild, PhysicalKey.ArrowUp, Entry.Layer, Entry.Composition, Entry.None, true)]
+    [InlineData(Start.FirstChild, PhysicalKey.ArrowDown, Entry.SecondChild, Entry.Composition, Entry.None, true)]
+    [InlineData(Start.FirstChild, PhysicalKey.ArrowLeft, Entry.Layer, Entry.Composition, Entry.None, true)]
+    [InlineData(Start.FirstChild, PhysicalKey.Enter, Entry.FirstChild, Entry.FirstChild, Entry.None, true)]
+    public void Press_AKey_GivesTheCursorTheSelectionAndTheOpenEntries(Start start, PhysicalKey key, Entry cursor, Entry selected, Entry inspected, bool layerOpen)
     {
         Begin(start);
         EntryOf(Tree.CursorNode!).Focus();
@@ -119,28 +120,28 @@ public class TreeKeysTests : IDisposable
         Assert.Same(NodeOf(cursor), Tree.CursorNode);
         Assert.Same(NodeOf(selected), Tree.SelectedNode);
         Assert.Same(NodeOf(inspected), Tree.InspectedNode);
-        Assert.Equal(entitiesOpen, Entities.IsExpanded);
-        Assert.All(TreeWalk.ParentsOf(Entities), parent => Assert.True(parent.IsExpanded));
+        Assert.Equal(layerOpen, Layer.IsExpanded);
+        Assert.All(TreeWalk.ParentsOf(Layer), parent => Assert.True(parent.IsExpanded));
     }
 
     [AvaloniaFact]
     public void Press_AKey_LeavesTheFocusOnTheCursorEntry()
     {
-        Begin(Start.OpenEntities);
-        EntryOf(Entities).Focus();
+        Begin(Start.OpenLayer);
+        EntryOf(Layer).Focus();
         window!.Settle();
 
         window!.Press(PhysicalKey.ArrowDown);
 
-        Assert.Same(Entity, Tree.CursorNode);
-        Assert.Same(EntryOf(Entity), Focused());
+        Assert.Same(FirstChild, Tree.CursorNode);
+        Assert.Same(EntryOf(FirstChild), Focused());
     }
 
     [AvaloniaFact]
     public void Press_End_PutsTheCursorOnTheLastShownEntry()
     {
-        Begin(Start.OpenEntities);
-        EntryOf(Entities).Focus();
+        Begin(Start.OpenLayer);
+        EntryOf(Layer).Focus();
         window!.Settle();
 
         window!.Press(PhysicalKey.End);
@@ -150,13 +151,13 @@ public class TreeKeysTests : IDisposable
         Assert.NotNull(newView!.Entries.EntryOf(last!));
     }
 
-    // The tree does not show the empty lists of an entry. So the cursor never goes to an entry that the tree does not show.
+    // The cursor never goes to an entry that the tree does not show.
     [AvaloniaFact]
-    public void Press_Down_SkipsTheEmptyListsThatItDoesNotShow()
+    public void Press_Down_PutsTheCursorOnlyOnShownEntries()
     {
-        Begin(Start.OpenEntities);
+        Begin(Start.OpenLayer);
         var shown = TreeSnapshot.Of(Tree.Roots).VisibleEntries().Select(entry => entry.Node).ToArray();
-        EntryOf(Entities).Focus();
+        EntryOf(Layer).Focus();
         window!.Settle();
 
         for (var i = 0; i < shown.Length; i++)
@@ -169,22 +170,22 @@ public class TreeKeysTests : IDisposable
     [AvaloniaFact]
     public void Press_RightOnAnEntryWithNoShownEntry_OpensNothing()
     {
-        Begin(Start.FirstEntity);
-        EntryOf(Entity).Focus();
+        Begin(Start.FirstChild);
+        EntryOf(FirstChild).Focus();
         window!.Settle();
 
         window!.Press(PhysicalKey.ArrowRight);
 
         Assert.False(newView!.MenuAddPanel.IsOpen);
-        Assert.Same(Entity, Tree.CursorNode);
+        Assert.Same(FirstChild, Tree.CursorNode);
     }
 
     [AvaloniaFact]
     public void Press_EscapeDuringASearch_ClearsTheSearch()
     {
-        Begin(Start.OpenEntities);
+        Begin(Start.OpenLayer);
         Tree.SearchText = "Entity";
-        EntryOf(Entities).Focus();
+        EntryOf(Layer).Focus();
         window!.Settle();
         Assert.True(Tree.IsSearchActive);
 
@@ -202,14 +203,13 @@ public class TreeKeysTests : IDisposable
         var (tree, undo, composition) = (layers.Tree, layers.Undo, layers.A);
         (window, var view) = TreeTestScreen.Show(tree, 500, 700);
         tree.CompositionNodes()[0].IsExpanded = true;
-        tree.CompositionNodes()[0].Children[0].IsExpanded = true;
-        foreach (var layer in tree.CompositionNodes()[0].Children[0].Children)
+        foreach (var layer in tree.CompositionNodes()[0].Children)
             layer.IsExpanded = false;
         window.Settle();
 
-        tree.SelectedNode = tree.CompositionNodes()[0].Children[0].Children[0];
+        tree.SelectedNode = tree.CompositionNodes()[0].Children[0];
         window.Settle();
-        view.Entries.EntryOf(tree.CompositionNodes()[0].Children[0].Children[0])!.Focus();
+        view.Entries.EntryOf(tree.CompositionNodes()[0].Children[0])!.Focus();
         window.Settle();
         undo.Clear();
         return new LayersScreen(view, tree, undo, composition);
@@ -219,8 +219,8 @@ public class TreeKeysTests : IDisposable
     public void ArrowDown_MovesTheCursor_WithNoUndoStep()
     {
         var layers = ShowLayers();
-        var first = layers.Tree.CompositionNodes()[0].Children[0].Children[0];
-        var second = layers.Tree.CompositionNodes()[0].Children[0].Children[1];
+        var first = layers.Tree.CompositionNodes()[0].Children[0];
+        var second = layers.Tree.CompositionNodes()[0].Children[1];
         var selectedLayer = layers.Composition.LayerManager.SelectedItem;
 
         window!.Press(PhysicalKey.ArrowDown);
@@ -235,7 +235,7 @@ public class TreeKeysTests : IDisposable
     public void Press_Enter_SelectsTheChain()
     {
         var layers = ShowLayers();
-        var second = layers.Tree.CompositionNodes()[0].Children[0].Children[1];
+        var second = layers.Tree.CompositionNodes()[0].Children[1];
         window!.Press(PhysicalKey.ArrowDown);
 
         window!.Press(PhysicalKey.Enter);
@@ -256,7 +256,7 @@ public class TreeKeysTests : IDisposable
         Assert.Empty(layers.View.KeyBindings);
 
         window!.Press(PhysicalKey.Escape);
-        layers.View.Entries.EntryOf(layers.Tree.CompositionNodes()[0].Children[0].Children[0])!.Focus();
+        layers.View.Entries.EntryOf(layers.Tree.CompositionNodes()[0].Children[0])!.Focus();
         window!.Settle();
         Assert.Equal(2, layers.View.KeyBindings.Count);
     }
@@ -351,6 +351,11 @@ public class TreeKeysTests : IDisposable
         var screen = ShowMainWindow();
         var target = screen.LayerNode(0);
         var other = screen.LayerNode(1);
+        ((Layer)other.Item!).TextureModifierManager.AddItem(typeof(Echo));
+        screen.Tree.SelectedNode = target;
+        screen.Window.Settle();
+        screen.View.Entries.EntryOf(target)!.Focus();
+        screen.Window.Settle();
         Assert.True(other.IsExpanded);
 
         screen.Window.Press(PhysicalKey.E, RawInputModifiers.Alt);

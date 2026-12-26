@@ -14,7 +14,7 @@ using CMiX.Studio.Avalonia.Tree.Nodes;
 namespace CMiX.Studio.Avalonia.Tree.Kinds;
 
 // The brush of the icon of an entry, or of its name with the parameter Text. The values: the node, IsCursor, IsSelected and the item count.
-// A selected entry and the cursor entry are white. Another entry has the colour of its kind (TextQuiet for the name). An empty group is grey.
+// A selected entry and the cursor entry are white. Another entry has the colour of its kind (TextQuiet for the name).
 // The colour is a local value, because the style of the name (TextBoxEditable) wins over a style of the tree.
 public sealed class KindIconBrushConverter : IMultiValueConverter
 {
@@ -24,11 +24,8 @@ public sealed class KindIconBrushConverter : IMultiValueConverter
     {
         var isCursor = values.Count > 1 && values[1] is true;
         var isSelected = values.Count > 2 && values[2] is true;
-        var isEmptyGroup = values[0] is TreeNode { Item: null } && values.Count > 3 && values[3] is 0;
         if (isSelected || isCursor)
             return Resource("ActiveForegroundBrush");
-        if (isEmptyGroup)
-            return Resource("IconMutedBrush");
         if (parameter is "Text")
             return Resource("TextQuietBrush");
         return tone.Convert(values[0], targetType, nameof(ToneRole.KindSelected), culture);

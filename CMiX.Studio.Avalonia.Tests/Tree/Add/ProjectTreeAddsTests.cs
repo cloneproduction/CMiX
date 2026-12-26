@@ -50,7 +50,7 @@ public class ProjectTreeAddsTests : IDisposable
 
         public Button AddButton => View.GetVisualDescendants().OfType<Button>().First(button => button.Name == "addButton");
         public PanelAdd Panel => View.MenuAddPanel;
-        public TreeNode LayerNode => Tree.CompositionNodes()[0].Children[0].Children[0];
+        public TreeNode LayerNode => Tree.CompositionNodes()[0].Children[0];
 
         public EntryTree EntryOf(TreeNode node) => View.Entries.EntryOf(node)!;
 

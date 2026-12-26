@@ -101,10 +101,10 @@ public class BadgesKindCountTests : IDisposable
         var kinds = KindBadgesOf(badges);
 
         Assert.True(badges.IsEffectivelyVisible);
-        Assert.Equal(["2", "1", "3"], kinds.Select(TextIn));
-        Assert.Equal(["2 Entities", "1 Filter", "3 Modifiers"], kinds.Select(badge => (string)ToolTip.GetTip(badge)!));
+        Assert.Equal(["1", "2", "3"], kinds.Select(TextIn));
+        Assert.Equal(["1 Filter", "2 Entities", "3 Modifiers"], kinds.Select(badge => (string)ToolTip.GetTip(badge)!));
         Assert.Equal(
-            new[] { TreeCategory.Entity, TreeCategory.Filter, TreeCategory.Modifier }.Select(category => palette.For(category, 0, 0).KindSelected),
+            new[] { TreeCategory.Filter, TreeCategory.Entity, TreeCategory.Modifier }.Select(category => palette.For(category, 0, 0).KindSelected),
             kinds.Select(FillOf));
     }
 
@@ -154,13 +154,12 @@ public class BadgesKindCountTests : IDisposable
     }
 
     [AvaloniaFact]
-    public void Show_ACollapsedGroup_ShowsItsCountInTheColorOfItsKind()
+    public void Show_ACollapsedLayer_ShowsTheCountOfItsEntitiesInTheColorOfTheirKind()
     {
         Show();
-        var entities = Layer.Children.Single(child => child.Group is EntitiesGroup);
-        Close(entities);
+        Close(Layer);
 
-        var badge = Assert.Single(KindBadgesOf(BadgesOf(entities)));
+        var badge = Assert.Single(KindBadgesOf(BadgesOf(Layer)), candidate => Equals(ToolTip.GetTip(candidate), "2 Entities"));
 
         Assert.Equal("2", TextIn(badge));
         Assert.Equal("2 Entities", ToolTip.GetTip(badge));
@@ -185,7 +184,7 @@ public class BadgesKindCountTests : IDisposable
         Show();
         Close(Layer);
         var badges = BadgesOf(Layer);
-        var tone = palette.For(TreeCategory.Entity, 0, 0);
+        var tone = palette.For(TreeCategory.Filter, 0, 0);
 
         Assert.Equal(tone.KindSelected, FillOf(KindBadgesOf(badges).First()));
 
@@ -266,7 +265,7 @@ public class BadgesKindCountTests : IDisposable
         var iconCorner = icon.TranslatePoint(new Point(icon.Bounds.Width, icon.Bounds.Height), badge)!.Value;
         var countCorner = count.TranslatePoint(new Point(count.Bounds.Width, count.Bounds.Height), badge)!.Value;
 
-        Assert.Equal("Entity", icon.IconKey);
+        Assert.Equal("Filter", icon.IconKey);
         var square = (double)Application.Current!.FindResource("TreeKindSquareSize")!;
         Assert.Equal(new Point(square, square), iconCorner);
         Assert.Equal(square - offset.Right, countCorner.X, 1);
@@ -319,7 +318,7 @@ public class BadgesKindCountTests : IDisposable
     {
         Show();
         Close(Layer);
-        var count = KindBadgesOf(BadgesOf(Layer)).Select(CountOf).First(text => text.IsEffectivelyVisible);
+        var count = CountOf(KindBadgesOf(BadgesOf(Layer)).Single(badge => (string)ToolTip.GetTip(badge)! == "2 Entities"));
         var width = (int)Math.Ceiling(count.Bounds.Right);
         var height = (int)Math.Ceiling(count.Bounds.Bottom);
         var pixels = new byte[width * height * 4];
@@ -375,10 +374,10 @@ public class BadgesKindCountTests : IDisposable
         var badges = BadgesOf(Layer);
         var more = NamedIn(badges, "MoreKinds");
 
-        Assert.Equal(["2", "1", "3"], KindBadgesOf(badges).Select(TextIn));
+        Assert.Equal(["1", "2", "1"], KindBadgesOf(badges).Select(TextIn));
         Assert.True(more.IsEffectivelyVisible);
         Assert.Equal("+2", TextIn(more));
-        Assert.Equal("1 Camera" + Environment.NewLine + "1 Light", ToolTip.GetTip(more));
+        Assert.Equal("1 Light" + Environment.NewLine + "3 Modifiers", ToolTip.GetTip(more));
     }
 
     [AvaloniaFact]

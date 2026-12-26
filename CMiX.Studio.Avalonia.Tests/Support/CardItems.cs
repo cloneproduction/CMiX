@@ -17,11 +17,11 @@ namespace CMiX.Studio.Avalonia.Tests.Support;
 // Every item type that a card shows, and the list of a scene that holds it.
 internal static class CardItems
 {
-    // A type that no list of the project can hold fails in ListOf.
+    // A type that no list of the project can hold fails in ListOf. A texture source has no card: the inspector shows it alone.
     public static IEnumerable<Type> Types() =>
         typeof(IModulatable).Assembly.GetTypes()
-            .Where(type => type.IsClass && !type.IsAbstract)
-            .Where(type => IsFilter(type) || IsSource(type) || typeof(IModulatable).IsAssignableFrom(type))
+            .Where(type => type.IsClass && !type.IsAbstract && !IsSource(type))
+            .Where(type => IsFilter(type) || typeof(IModulatable).IsAssignableFrom(type))
             .OrderBy(type => type.FullName, StringComparer.Ordinal);
 
     public static bool IsFilter(Type type) => typeof(ITextureFilter).IsAssignableFrom(type);
@@ -31,9 +31,6 @@ internal static class CardItems
     // The list of the project that holds an item of this type.
     public static PrefabManager ListOf(TreeFixtures.Scene scene, Type type)
     {
-        if (IsSource(type))
-            return scene.Composition.LayerManager;
-
         if (IsFilter(type))
             return scene.Layer.TextureModifierManager;
 

@@ -43,7 +43,7 @@ public class TreeRenameTests : IDisposable
 
     private TreeNode Layer => scene.LayerNodeOfA(0);
 
-    private TreeNode Entity => scene.Group<EntitiesGroup>(0).Children[0];
+    private TreeNode Entity => scene.Rows<EntitiesGroup>(0)[0];
 
     private static string NameOf(TreeNode node) => ((IPrefab)node.Item!).Name.Value;
 

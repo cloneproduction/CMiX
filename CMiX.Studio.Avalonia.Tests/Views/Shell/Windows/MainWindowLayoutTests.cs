@@ -107,8 +107,8 @@ public class MainWindowLayoutTests : IDisposable
         TestServiceProviderFactory.Pump();
         Support.TreeTestScreen.Settle(window);
 
-        // The group Compositions, the composition, its group Layers and the layer. The tree does not show an empty group.
-        Assert.Equal(before + 4, tree.Entries.RealizedEntries.Count());
+        // The composition and the layer.
+        Assert.Equal(before + 2, tree.Entries.RealizedEntries.Count());
     }
 
     private (Window Window, GridSplitter Splitter, SidePanels Sides, PanelProjectTree Tree, TabControl Tabs) Show()
@@ -494,7 +494,7 @@ public class MainWindowLayoutTests : IDisposable
         TestServiceProviderFactory.Pump();
         TestServiceProviderFactory.ExpandAll(viewModel.ProjectTree);
         TestServiceProviderFactory.Pump();
-        var layerNode = viewModel.ProjectTree.CompositionNodes()[0].Children[0].Children[0];
+        var layerNode = viewModel.ProjectTree.CompositionNodes()[0].Children[0];
         viewModel.ProjectTree.SelectedNode = layerNode;
         Settle(window);
         var sides = TestServiceProviderFactory.SidePanelsFromLeftToRight(window);

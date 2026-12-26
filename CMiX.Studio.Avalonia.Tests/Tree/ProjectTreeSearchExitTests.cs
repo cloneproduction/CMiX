@@ -38,7 +38,7 @@ public class ProjectTreeSearchExitTests : IDisposable
     private sealed record Scene(MainWindow Window, Main ViewModel, PanelProjectTree View, TextBoxSearchTree Box)
     {
         public ProjectTree Tree => ViewModel.ProjectTree;
-        public TreeNode LayerNode(int index) => Tree.CompositionNodes()[0].Children[0].Children[index];
+        public TreeNode LayerNode(int index) => Tree.CompositionNodes()[0].Children[index];
         public TextBox Input => Box.Field.GetVisualDescendants().OfType<TextBox>().First();
         public IInputElement? Focused => Window.FocusManager!.GetFocusedElement();
     }

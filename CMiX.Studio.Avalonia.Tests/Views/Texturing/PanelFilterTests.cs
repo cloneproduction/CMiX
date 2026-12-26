@@ -32,14 +32,14 @@ public class PanelFilterTests : IDisposable
 
     public void Dispose() => windows.Dispose();
 
-    // The body of the Kaleidoscope card in the filters group of a layer, in the inspector.
+    // The body of the Kaleidoscope card in the filters section of a layer, in the inspector.
     private PanelSectionBody ShowFilterCardBody()
     {
         var screen = PanelInspectorScreen.Show(windows);
         screen.Layer.TextureModifierManager.AddItem(typeof(KaleidoscopeFilter));
         TestServiceProviderFactory.Pump();
-        screen.Select(screen.LayerNode.Children.Single(group => group.Group is FiltersGroup));
-        var card = screen.Editor.GetVisualDescendants().OfType<Card>().Single();
+        screen.Select(screen.LayerNode);
+        var card = screen.Editor.GetVisualDescendants().OfType<Card>().Single(candidate => candidate.DataContext is KaleidoscopeFilter);
         card.IsExpanded = true;
         TestServiceProviderFactory.Pump();
         return card.GetVisualDescendants().OfType<PanelSectionBody>().First(body => body.Name == "PART_ContentPresenter");
@@ -80,7 +80,7 @@ public class PanelFilterTests : IDisposable
         var screen = PanelInspectorScreen.Show(windows);
         screen.Layer.TextureModifierManager.AddItem(typeof(KaleidoscopeFilter));
         TestServiceProviderFactory.Pump();
-        screen.Select(screen.Group<FiltersGroup>().Children.Single(node => node.Item is KaleidoscopeFilter));
+        screen.Select(screen.Rows<FiltersGroup>().Single(node => node.Item is KaleidoscopeFilter));
 
         var section = SectionOf(screen.Editor, header);
 
@@ -99,7 +99,7 @@ public class PanelFilterTests : IDisposable
         var screen = PanelInspectorScreen.Show(windows);
         screen.Layer.TextureModifierManager.AddItem(typeof(SharpenFilter));
         TestServiceProviderFactory.Pump();
-        screen.Select(screen.Group<FiltersGroup>().Children.Single(node => node.Item is SharpenFilter));
+        screen.Select(screen.Rows<FiltersGroup>().Single(node => node.Item is SharpenFilter));
         SectionOf(screen.Editor, "Blend").IsExpanded = true;
         TestServiceProviderFactory.Pump();
         var comboBoxes = screen.Editor.GetVisualDescendants().OfType<ComboBoxCaptioned>().ToList();
@@ -117,7 +117,7 @@ public class PanelFilterTests : IDisposable
         var screen = PanelInspectorScreen.Show(windows);
         screen.Layer.TextureModifierManager.AddItem(typeof(SharpenFilter));
         TestServiceProviderFactory.Pump();
-        screen.Select(screen.Group<FiltersGroup>().Children.Single(node => node.Item is SharpenFilter));
+        screen.Select(screen.Rows<FiltersGroup>().Single(node => node.Item is SharpenFilter));
         var section = SectionOf(screen.Editor, header);
         section.IsExpanded = true;
         TestServiceProviderFactory.Pump();

@@ -72,8 +72,8 @@ public class ProjectTreeCursorCloseTests
     {
         var scene = Scene();
         var echo = EchoOf(scene, 1);
-        var inner = echo.Parent!;
-        var outer = scene.LayerNodeOfA(1);
+        var inner = scene.LayerNodeOfA(1);
+        var outer = scene.NodeA;
         Assert.NotSame(inner, outer);
         scene.Tree.CursorNode = echo;
 

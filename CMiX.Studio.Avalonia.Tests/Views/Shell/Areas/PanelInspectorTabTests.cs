@@ -82,7 +82,7 @@ public class PanelInspectorTabTests : IDisposable
         screen.Select(screen.LayerNode);
 
         TestServiceProviderFactory.ShowChoice(screen.Window, PanelChoice.Settings, PanelSidePosition.Right);
-        screen.Select(screen.Group<CamerasGroup>().Children[0]);
+        screen.Select(screen.Rows<CamerasGroup>()[0]);
         TestServiceProviderFactory.ShowChoice(screen.Window, PanelChoice.Inspector, PanelSidePosition.Right);
 
         var inspector = screen.Window.GetVisualDescendants().OfType<PanelInspector>().Single();
@@ -109,24 +109,11 @@ public class PanelInspectorTabTests : IDisposable
         var screen = PanelInspectorScreen.Show(windows);
         TestServiceProviderFactory.ShowChoice(screen.Window, PanelChoice.Settings, PanelSidePosition.Right);
 
-        screen.Window.Click(CenterOfEntry(screen, screen.Group<CamerasGroup>().Children[0]), MouseButton.Middle);
+        screen.Window.Click(CenterOfEntry(screen, screen.Rows<CamerasGroup>()[0]), MouseButton.Middle);
 
         Assert.Equal("Settings", RightChoice(screen));
         TestServiceProviderFactory.ShowChoice(screen.Window, PanelChoice.Inspector, PanelSidePosition.Right);
         Assert.NotNull(screen.Find<CameraView>());
-    }
-
-    [AvaloniaFact]
-    public void MiddleClick_AGroup_KeepsTheTabAndTheInspectorHoldsTheGroup()
-    {
-        var screen = PanelInspectorScreen.Show(windows);
-        TestServiceProviderFactory.ShowChoice(screen.Window, PanelChoice.Settings, PanelSidePosition.Right);
-
-        screen.Window.Click(CenterOfEntry(screen, screen.Group<LightsGroup>()), MouseButton.Middle);
-
-        Assert.Equal("Settings", RightChoice(screen));
-        TestServiceProviderFactory.ShowChoice(screen.Window, PanelChoice.Inspector, PanelSidePosition.Right);
-        Assert.Equal("Lights", screen.Title.Text);
     }
 
     [AvaloniaFact]
@@ -219,11 +206,11 @@ public class PanelInspectorTabTests : IDisposable
 
         var compositionNode = tree.CompositionNodes()[0];
         TreeNode EntityOf(int layer, int index) =>
-            compositionNode.Children[0].Children[layer].Children.Single(child => child.Group is EntitiesGroup).Children[index];
+            compositionNode.Children[layer].Rows<EntitiesGroup>()[index];
         var steps = new (string Name, TreeNode Node)[]
         {
             ("entity", EntityOf(0, 0)),
-            ("layer", compositionNode.Children[0].Children[layers / 2]),
+            ("layer", compositionNode.Children[layers / 2]),
             ("composition", compositionNode),
             ("entity again", EntityOf(layers - 1, entitiesPerLayer - 1)),
         };

@@ -4,10 +4,11 @@ using CMiX.Studio.Avalonia.Tree.Nodes;
 
 namespace CMiX.Studio.Avalonia.Tests.Support;
 
-// The tree has one entry under its root, the Compositions group. The tests ask for the entries of the compositions under it.
+// The rows under the root of the tree are the compositions.
 internal static class ProjectTreeTestExtensions
 {
-    public static TreeNode CompositionsNode(this ProjectTree tree) => tree.Roots[0];
+    public static ObservableCollection<TreeNode> CompositionNodes(this ProjectTree tree) => tree.Roots;
 
-    public static ObservableCollection<TreeNode> CompositionNodes(this ProjectTree tree) => tree.Roots[0].Children;
+    // The rows under a node of the list of this kind.
+    public static TreeNode[] Rows<T>(this TreeNode node) where T : TreeGroup => node.Children.Where(child => child.List?.Group is T).ToArray();
 }
