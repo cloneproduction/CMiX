@@ -23,11 +23,11 @@ public sealed class TreeDrop
     public DropMove Move(TreeNode root, TreeNode source, TreeNode target, DropPosition position)
     {
         var movedItem = source.Item;
+        var owner = position == DropPosition.Inside ? TreeDropRules.HolderInside(source, target) : target.Parent;
         var outcome = dropRules.Drop(source, target, position);
         if (!outcome.Moved)
             return new DropMove(outcome, null);
 
-        var owner = position == DropPosition.Inside ? target : target.Parent;
         OpenHolders(owner);
 
         // Search under the holder only. A shared item is also under other layers.

@@ -64,6 +64,10 @@ public sealed record TreeMovePlan(IReadOnlyList<TreeMoveMember> Members, int Pre
         if (slot.Position != DropPosition.Inside)
             return slot.ShownTarget.Parent ?? new TreeEntryKey(slot.ListPlace.List, null);
 
+        // A drop inside a scene with a Scene row goes into a list of that row, so the row is the holder, as in the real drop.
+        if (slot.Target.SourceRow is { } row && row.Lists.Any(list => ReferenceEquals(list.Manager, slot.ListPlace.List)))
+            return TreeEntryKey.Of(row, slot.ShownTarget);
+
         return slot.ShownTarget;
     }
 }

@@ -138,11 +138,14 @@ public class TreeEntryDragDropTests : IDisposable
     {
         Show(200);
 
-        DropInside(Entity(0), scene.LayerNodeOfB(0));
+        // A second filter keeps the Scene row of the layer. The first filter is in view at the start, and the entities are under the Scene row, out of view.
+        scene.Layer.TextureModifierManager.AddItem(typeof(Blur));
+        TreeTestScreen.Settle(window);
+        DropInside(scene.Rows<FiltersGroup>(0)[0], scene.LayerNodeOfB(0));
 
         var entry = Assert.IsType<EntryTree>(Panel.EntryOf(scene.Tree.SelectedNode!));
         var top = Panel.Bounds.Y + PanelTreeEntries.GetTop(entry) - Scroller.Offset.Y;
-        Assert.Contains(scene.Tree.SelectedNode!.Item!, LayerOfB.ModelEntityManager.ManagerData.Items);
+        Assert.Contains(scene.Tree.SelectedNode!.Item!, LayerOfB.TextureModifierManager.ManagerData.Items);
         Assert.True(Scroller.Offset.Y > 0);
         Assert.InRange(top, 0, Scroller.Viewport.Height - entry.Box.Bounds.Height);
     }

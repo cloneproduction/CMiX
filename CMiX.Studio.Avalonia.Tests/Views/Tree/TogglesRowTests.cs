@@ -186,6 +186,29 @@ public class TogglesRowTests : IDisposable
         Assert.Equal(before, ValueOf(name));
     }
 
+    [AvaloniaFact]
+    public void Click_TheEyeOfTheSceneRow_HidesTheEntitiesAndGreysTheEyeOfAnEntityAndBack()
+    {
+        Layer.IsExpanded = true;
+        window.Settle();
+        var row = Layer.SourceRow!;
+        var eye = ToggleNamed(EntryOf(row).Toggles, "groupHideToggle");
+
+        window.Click(eye);
+        window.Settle();
+        var hidden = scene.Layer.ModelEntityManager.Hidden.Value;
+        var greyed = LookOf(EntryOf(Entity).Toggles).Single(look => look.Name == "visibilityToggle").Opacity;
+        window.Click(eye);
+        window.Settle();
+
+        Assert.Equal(new[] { "groupHideToggle" }, NamesOf(EntryOf(row).Toggles));
+        Assert.True(hidden);
+        Assert.Equal((double)Application.Current!.FindResource("OpacityDisabled")!, greyed);
+        Assert.False(((CMiX.Core.Prefabs.IPrefab)Entity.Item!).Hidden.Value);
+        Assert.False(scene.Layer.ModelEntityManager.Hidden.Value);
+        Assert.False(Entity.IsUnderHiddenParent);
+    }
+
     private bool ValueOf(string name)
     {
         if (name == "maskToggle")

@@ -58,7 +58,7 @@ public static class TreeDropText
         if (target.Item is Layer)
             return target.Header;
 
-        return NameOf(target.List?.OwnerItem);
+        return NameOf(target.List?.OwnerItem ?? target.SourceOf);
     }
 
     private static string NameOf(IControl? owner) => (owner as IPrefab)?.Name.Value ?? string.Empty;

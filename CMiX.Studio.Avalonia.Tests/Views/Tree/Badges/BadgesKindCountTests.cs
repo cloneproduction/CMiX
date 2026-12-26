@@ -101,10 +101,10 @@ public class BadgesKindCountTests : IDisposable
         var kinds = KindBadgesOf(badges);
 
         Assert.True(badges.IsEffectivelyVisible);
-        Assert.Equal(["1", "2", "3"], kinds.Select(TextIn));
-        Assert.Equal(["1 Filter", "2 Entities", "3 Modifiers"], kinds.Select(badge => (string)ToolTip.GetTip(badge)!));
+        Assert.Equal(["1", "3", "2"], kinds.Select(TextIn));
+        Assert.Equal(["1 Filter", "3 Modifiers", "2 Entities"], kinds.Select(badge => (string)ToolTip.GetTip(badge)!));
         Assert.Equal(
-            new[] { TreeCategory.Filter, TreeCategory.Entity, TreeCategory.Modifier }.Select(category => palette.For(category, 0, 0).KindSelected),
+            new[] { TreeCategory.Filter, TreeCategory.Modifier, TreeCategory.Entity }.Select(category => palette.For(category, 0, 0).KindSelected),
             kinds.Select(FillOf));
     }
 
@@ -374,10 +374,10 @@ public class BadgesKindCountTests : IDisposable
         var badges = BadgesOf(Layer);
         var more = NamedIn(badges, "MoreKinds");
 
-        Assert.Equal(["1", "2", "1"], KindBadgesOf(badges).Select(TextIn));
+        Assert.Equal(["1", "3", "2"], KindBadgesOf(badges).Select(TextIn));
         Assert.True(more.IsEffectivelyVisible);
         Assert.Equal("+2", TextIn(more));
-        Assert.Equal("1 Light" + Environment.NewLine + "3 Modifiers", ToolTip.GetTip(more));
+        Assert.Equal("1 Camera" + Environment.NewLine + "1 Light", ToolTip.GetTip(more));
     }
 
     [AvaloniaFact]

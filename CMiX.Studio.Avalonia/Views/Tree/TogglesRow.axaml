@@ -3,6 +3,7 @@
     xmlns="https://github.com/avaloniaui"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:ui="https://github.com/cloneproduction/CMiX.UI"
+    xmlns:ViewsPrefabs="clr-namespace:CMiX.Studio.Avalonia.Views.Prefabs"
     xmlns:ViewsCompositing="clr-namespace:CMiX.Studio.Avalonia.Views.Compositing"
     xmlns:ViewsTree="clr-namespace:CMiX.Studio.Avalonia.Views.Tree">
 
@@ -32,6 +33,17 @@
         <Panel>
 
             <ViewsCompositing:TogglesComposable DataContext="{Binding Item}" />
+
+            <!-- The eye of a Scene row: it hides the entities of the scene, so the engine draws nothing of the scene picture. It is in the place
+                 of the visibility of an item. The items keep their own visibility, so showing the row again brings back what was shown. -->
+            <Border
+                Width="{DynamicResource ControlHeightXS}"
+                Height="{DynamicResource ControlHeightXS}"
+                HorizontalAlignment="Right"
+                Background="Transparent"
+                IsVisible="{Binding ListToHide, Converter={x:Static ObjectConverters.IsNotNull}}">
+                <ViewsPrefabs:ToggleButtonListHide Manager="{Binding ListToHide}" />
+            </Border>
 
         </Panel>
 

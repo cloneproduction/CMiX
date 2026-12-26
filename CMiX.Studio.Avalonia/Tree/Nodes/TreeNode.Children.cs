@@ -47,6 +47,7 @@ public sealed partial class TreeNode
                 break;
         }
 
+        UpdateSourceRow();
         host.ListChanged();
     }
 

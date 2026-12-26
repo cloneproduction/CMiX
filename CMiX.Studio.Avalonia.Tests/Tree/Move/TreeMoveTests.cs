@@ -105,7 +105,8 @@ public class TreeMoveTests
         return count;
     }
 
-    public static TheoryData<string> Sources => ["composition", "layer", "layer of B", "entity", "entity of B", "modifier", "camera", "filter"];
+    // No filter: the move of the last filter removes the Scene row, and 9.6 makes the preview add or remove the Scene row.
+    public static TheoryData<string> Sources => ["composition", "layer", "layer of B", "entity", "entity of B", "modifier", "camera"];
 
     private static TreeNode SourceOf(Scene scene, string name) => name switch
     {
@@ -242,9 +243,36 @@ public class TreeMoveTests
 
         var moved = MoveOf(scene, source, InsideSlot(source, scene.LayerNodeOfA(0)));
 
-        var entities = EntryOf(moved, scene.LayerNodeOfA(0)).Children.Where(entry => entry.Key.Model is Entity).ToArray();
+        var entities = EntryOf(moved, scene.LayerNodeOfA(0).SourceRow!).Children.Where(entry => entry.Key.Model is Entity).ToArray();
         Assert.Equal(3, entities.Length);
         Assert.Same(source, entities[^1].Node);
+    }
+
+    // Layer 1 of A has entities under its Scene row, and the row is closed. Layer 2 of A has an empty Scene row.
+    [Theory]
+    [InlineData(0)]
+    [InlineData(1)]
+    public void Of_AnEntityDroppedInsideALayerWithAFilter_GivesTheEntriesAndThePlaceOfTheRealDrop(int layerIndex)
+    {
+        var scene = CreateScene();
+        var card = scene.LayerNodeOfA(layerIndex);
+        card.SourceRow!.IsExpanded = false;
+        var source = EntityOfB(scene);
+        var item = source.Item!;
+        var slot = InsideSlot(source, card);
+        var snapshot = TreeSnapshot.Of(scene.Tree.Roots);
+        var entry = EntryOf(snapshot, source);
+
+        var place = TreeCountedTree.Of(snapshot, entry, TreeSizes.Default).PlaceOf(slot);
+        var expected = ShownEntries(MoveOf(scene, source, slot), item);
+        scene.Tree.Drop(source, slot.Target, slot.Position);
+
+        Assert.NotNull(place);
+        Assert.Equal(PlaceByMoveOf(snapshot, entry, slot), place);
+        Assert.Contains(item, scene.LayerOfA(layerIndex).ModelEntityManager.ManagerData.Items);
+        Assert.Contains(card.SourceRow!.Children, child => ReferenceEquals(child.Item, item));
+        Assert.True(card.SourceRow.IsExpanded);
+        Assert.Equal(expected, ShownEntries(TreeSnapshot.Of(scene.Tree.Roots), item));
     }
 
     [Fact]
@@ -305,7 +333,8 @@ public class TreeMoveTests
         Assert.Equal(2, entries.Length);
         Assert.Same(source, entries[0].Node);
         Assert.Null(entries[1].Node);
-        Assert.Same(scene.LayerOfA(1), entries[1].Key.Parent!.Parent!.Model);
+        // The modifier, the shared entity, the Scene row, then layer 2 of A.
+        Assert.Same(scene.LayerOfA(1), entries[1].Key.Parent!.Parent!.Parent!.Model);
         Assert.True(EntryOf(moved, scene.LayerNodeOfA(1)).IsExpanded);
     }
 

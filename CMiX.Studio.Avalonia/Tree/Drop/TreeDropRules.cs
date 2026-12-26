@@ -42,7 +42,11 @@ public sealed class TreeDropRules
 
     // The list of the target of the same kind as the list of the source. Null when the target has no such list.
     public static TreeList? ListInside(TreeNode source, TreeNode target) =>
-        KindOfItem(source) is { } kind ? target.Lists.FirstOrDefault(list => list.Kind == kind) : null;
+        KindOfItem(source) is { } kind ? HolderInside(source, target).Lists.FirstOrDefault(list => list.Kind == kind) : null;
+
+    // The entry that shows the list of a drop inside the target: the source row of the target when it shows that list, else the target.
+    public static TreeNode HolderInside(TreeNode source, TreeNode target) =>
+        target.SourceRow is { } row && KindOfItem(source) is { } kind && row.Lists.Any(list => list.Kind == kind) ? row : target;
 
     private static Type? KindOfItem(TreeNode item) => item.List?.Kind;
 
@@ -61,7 +65,7 @@ public sealed class TreeDropRules
 
     private static IReadOnlyList<Layer> LayersSharing(TreeNode source)
     {
-        if (TreeEntryOrder.CompositionOf(source) is not { Item: Composition composition } || source.Parent?.Item is not Layer ownLayer)
+        if (TreeEntryOrder.CompositionOf(source) is not { Item: Composition composition } || source.List?.OwnerItem is not Layer ownLayer)
             return [];
 
         if (source.Item is null || !typeof(LayerGroup).IsAssignableFrom(source.List?.Kind))

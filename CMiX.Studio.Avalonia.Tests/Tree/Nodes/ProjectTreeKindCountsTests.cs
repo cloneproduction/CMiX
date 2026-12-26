@@ -31,7 +31,7 @@ public class ProjectTreeKindCountsTests
         var scene = CreateScene();
 
         Assert.Equal(
-            [new KindCount(TreeCategory.Filter, 1), new KindCount(TreeCategory.Entity, 2), new KindCount(TreeCategory.Modifier, 3)],
+            [new KindCount(TreeCategory.Filter, 1), new KindCount(TreeCategory.Modifier, 3), new KindCount(TreeCategory.Entity, 2)],
             scene.LayerNode.Badges.KindCounts);
         Assert.True(scene.LayerNode.Badges.HasKindCounts);
     }

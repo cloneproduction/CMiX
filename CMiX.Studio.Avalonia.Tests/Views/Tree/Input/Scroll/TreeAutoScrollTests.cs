@@ -49,14 +49,15 @@ public class TreeAutoScrollTests : IDisposable
 
     private ScrollViewer Scroller => view.GetVisualDescendants().OfType<ScrollViewer>().First(scroller => scroller.Name == "scroller");
 
-    private TreeNode Entity(int index) => scene.Rows<EntitiesGroup>(0)[index];
+    // The first modifier of the layer is in view at the start. The entities are under the Scene row, out of view.
+    private TreeNode FirstModifier => scene.Rows<ModifiersGroup>(0)[0];
 
     private Point InScroller(double y) => Scroller.TranslatePoint(new Point(PressX, y), window)!.Value;
 
     private void StartDrag()
     {
         TreeDragMouse.Render(window);
-        var y = Panel.Layout.PlaceOf(TreeKeys.Of(Entity(0)))!.Y + 16;
+        var y = Panel.Layout.PlaceOf(TreeKeys.Of(FirstModifier))!.Y + 16;
         var point = Panel.TranslatePoint(new Point(PressX, y), window)!.Value;
         window.MouseDown(point, MouseButton.Left);
         TreeDragMouse.MoveTo(window, point + new Vector(0, 8));

@@ -6,8 +6,10 @@ using CMiX.Core.Entities;
 using CMiX.Core.Rendering.Cameras;
 using CMiX.Core.Texturing.Filters;
 using CMiX.Core.Texturing.Sources;
+using CMiX.Foundation;
 using CMiX.Studio.Avalonia.Tests.Support;
 using CMiX.Studio.Avalonia.Tree.Entries;
+using CMiX.Studio.Avalonia.Tree.Kinds;
 using CMiX.Studio.Avalonia.Tree.Nodes;
 using Xunit;
 using static CMiX.Studio.Avalonia.Tests.Support.TreeFixtures;
@@ -273,5 +275,134 @@ public class TreeNodeTests
 
         node.IsExpanded = false;
         Assert.True(node.Badges.ShowsMissingSign);
+    }
+
+    // A in a stack holds an image. The image has no filter yet.
+    private static (Scene Scene, TreeNode Image) WithAnImageInTheStack()
+    {
+        var scene = CreateScene(fill: s => s.A.LayerManager.AddItem(typeof(Image)));
+        return (scene, Scene.LayersOf(scene.NodeA).Single(child => child.Item is Image));
+    }
+
+    [Fact]
+    public void SourceRow_ATextureWithAFilter_IsTheLastRowAfterTheFilter()
+    {
+        var (_, image) = WithAnImageInTheStack();
+
+        ((Image)image.Item!).TextureModifierManager.AddItem(typeof(Blur));
+
+        var row = image.SourceRow!;
+        Assert.Equal(2, image.Children.Count);
+        Assert.IsType<Blur>(image.Children[0].Item);
+        Assert.Same(row, image.Children[^1]);
+        Assert.Equal(TreeNode.SourceRowHeader, row.Header);
+        Assert.Null(row.Item);
+        Assert.Same(image.Item, row.SourceOf);
+        Assert.Same(image.Item, row.InspectorContent);
+        Assert.Equal(image.Category, row.Category);
+        Assert.Equal(image.IconKey, row.IconKey);
+        Assert.Empty(row.Children);
+        Assert.Null(row.ListToHide);
+    }
+
+    [Fact]
+    public void SourceRow_TheLastFilterRemovedTwice_GoesAndComesBackWithTheFilter()
+    {
+        var (_, image) = WithAnImageInTheStack();
+        var filters = ((Image)image.Item!).TextureModifierManager;
+
+        for (var i = 0; i < 2; i++)
+        {
+            filters.AddItem(typeof(Blur));
+            Assert.NotNull(image.SourceRow);
+            filters.RemoveItem(filters.ManagerData.Items[0]);
+
+            Assert.Null(image.SourceRow);
+            Assert.Empty(image.Children);
+        }
+    }
+
+    // A layer with an entity, a camera, a light and a modifier. The layer has no filter yet.
+    private static Scene WithALayerOfEveryKind() => CreateScene(fill: s =>
+    {
+        s.Layer.ModelEntityManager.AddItem(typeof(Entity));
+        s.Layer.CameraManager.AddItem(typeof(Camera));
+        s.Layer.LightManager.AddItem(typeof(CMiX.Core.Rendering.Lights.LightEntity));
+        s.Layer.ModifierManager.AddItem(typeof(CMiX.Core.Modulation.Modifiers.TranslateModifier));
+    });
+
+    private static IControl[] ItemsOf(IEnumerable<TreeNode> rows) => rows.Select(row => row.Item!).ToArray();
+
+    [Fact]
+    public void SourceRow_ALayerWithAFilter_HoldsTheEntitiesTheCamerasAndTheLightsAfterTheModifiers()
+    {
+        var scene = WithALayerOfEveryKind();
+        var layer = scene.Layer;
+
+        layer.TextureModifierManager.AddItem(typeof(Blur));
+
+        var node = scene.LayerNode;
+        var row = node.SourceRow!;
+        Assert.Equal(TreeNode.SceneRowHeader, row.Header);
+        Assert.Equal(3, node.Children.Count);
+        Assert.IsType<Blur>(node.Children[0].Item);
+        Assert.Same(layer.ModifierManager.ManagerData.Items[0], node.Children[1].Item);
+        Assert.Same(row, node.Children[2]);
+        Assert.Equal(
+            [layer.ModelEntityManager.ManagerData.Items[0], layer.CameraManager.ManagerData.Items[0], layer.LightManager.ManagerData.Items[0]],
+            ItemsOf(row.Children));
+        Assert.All(row.Children, child => Assert.Same(row, child.Parent));
+        Assert.Same(layer.ModelEntityManager, row.ListToHide);
+        Assert.Same(layer, row.InspectorContent);
+    }
+
+    [Fact]
+    public void SourceRow_TheFilterOfALayerRemovedTwice_PutsTheRowsBackInTheOrderOfTheListsAndKeepsTheirOpenState()
+    {
+        var scene = WithALayerOfEveryKind();
+        var layer = scene.Layer;
+        var before = ItemsOf(scene.LayerNode.Children);
+
+        for (var i = 0; i < 2; i++)
+        {
+            layer.TextureModifierManager.AddItem(typeof(Blur));
+            scene.LayerNode.SourceRow!.Children[0].IsExpanded = false;
+            layer.TextureModifierManager.RemoveItem(layer.TextureModifierManager.ManagerData.Items[0]);
+
+            Assert.Null(scene.LayerNode.SourceRow);
+            Assert.Equal(before, ItemsOf(scene.LayerNode.Children));
+            Assert.False(scene.LayerNode.Children[0].IsExpanded);
+            scene.LayerNode.Children[0].IsExpanded = true;
+        }
+    }
+
+    [Fact]
+    public void IsHidden_TheEntitiesOfASceneRowHidden_IsTrueForTheRowAndGreysTheRowsUnderIt()
+    {
+        var scene = WithALayerOfEveryKind();
+        scene.Layer.TextureModifierManager.AddItem(typeof(Blur));
+        var row = scene.LayerNode.SourceRow!;
+
+        row.ListToHide!.Hidden.Value = true;
+
+        Assert.True(scene.Layer.ModelEntityManager.Hidden.Value);
+        Assert.True(row.IsHidden);
+        Assert.All(row.Children, child => Assert.True(child.IsUnderHiddenParent));
+        Assert.All(row.Children, child => Assert.False(child.IsHidden));
+        Assert.False(scene.LayerNode.Children[0].IsUnderHiddenParent);
+    }
+
+    [Fact]
+    public void KindCounts_AClosedLayerWithASceneRow_CountsTheRowsUnderTheRowAndNotTheRow()
+    {
+        var scene = WithALayerOfEveryKind();
+        scene.Layer.TextureModifierManager.AddItem(typeof(Blur));
+        scene.LayerNode.IsExpanded = false;
+
+        var kinds = scene.LayerNode.Badges.KindCounts.Select(count => (count.Category, count.Count)).ToArray();
+
+        Assert.Equal(
+            [(TreeCategory.Filter, 1), (TreeCategory.Modifier, 1), (TreeCategory.Entity, 1), (TreeCategory.Camera, 1), (TreeCategory.Light, 1)],
+            kinds);
     }
 }
