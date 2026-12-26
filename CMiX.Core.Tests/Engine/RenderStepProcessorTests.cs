@@ -918,6 +918,136 @@ public class RenderStepProcessorTests
         Assert.Equal(filterId.ToString("D") + step.Key, step.FilterKeyOf(filterId));
     }
 
+    // Adds a new entity to the scene that wears the composable, and gives the entity.
+    private static Entity Wear(Layer scene, ComposableBase worn)
+    {
+        scene.ModelEntityManager.AddItem(typeof(Entity));
+        var entity = (Entity)scene.ModelEntityManager.SelectedItem;
+        entity.Texture.DiffuseTexture.TextureManager.AddExistingItem(worn);
+        return entity;
+    }
+
+    // Adds a root group on no output that holds a CheckerBoard, so it shows only where an entity wears it.
+    private Composition AddWornGroup()
+    {
+        var group = (Composition)AddToRoot(typeof(Composition), 0);
+        AddToStack(group, typeof(CheckerBoard));
+        return group;
+    }
+
+    [Fact]
+    public void GetSteps_AWornGroup_RendersInItsOwnContextBeforeItsWearer()
+    {
+        var wall = AddComposition(1);
+        var worn = AddWornGroup();
+        var scene = (Layer)Layers(wall)[0];
+        Wear(scene, worn);
+
+        Assert.Equal([-1, 1], processor.Outputs);
+        var wornSteps = processor.GetSteps(-1);
+        Assert.Equal([RenderStepKind.Texture, RenderStepKind.Blend], wornSteps.Select(step => step.Kind));
+        AssertStep(wornSteps[1], RenderStepKind.Blend, worn.ID, processor.GetWornTarget(worn.ID), -1);
+        var sceneStep = Assert.Single(processor.GetSteps(1), step => step.ItemId == scene.ID);
+        Assert.True(processor.GetWornTarget(worn.ID) < sceneStep.Target);
+        Assert.DoesNotContain(processor.OutputPictures, picture => picture.ItemId == worn.ID);
+    }
+
+    [Fact]
+    public void GetWornTarget_AGroupThatNoEntityWears_IsMinusOne()
+    {
+        var wall = AddComposition(1);
+
+        Assert.Equal(-1, processor.GetWornTarget(wall.ID));
+        Assert.Equal(-1, processor.GetWornTarget(wall.ID));
+        Assert.Equal([1], processor.Outputs);
+    }
+
+    [Fact]
+    public void GetSteps_AWornGroupThatIsAlsoInAStack_RendersInBothContexts()
+    {
+        var worn = AddComposition(0);
+        AddToStack(worn, typeof(CheckerBoard));
+        worn.TextureModifierManager.AddItem(typeof(Blur));
+        var wearer = AddComposition(1);
+        Wear((Layer)Layers(wearer)[0], worn);
+
+        Assert.Equal([-1, 1], processor.Outputs);
+        var wornFilter = Assert.Single(processor.GetSteps(-1), step => step.Kind == RenderStepKind.Filter);
+        var wallFilter = Assert.Single(processor.GetSteps(1), step => step.Kind == RenderStepKind.Filter);
+        Assert.Equal(worn.ID, wornFilter.ItemId);
+        Assert.Equal(worn.ID, wallFilter.ItemId);
+        Assert.Equal(processor.GetWornTarget(worn.ID), wornFilter.Target);
+        Assert.NotEqual(wornFilter.Key, wallFilter.Key);
+        Assert.Contains(processor.OutputPictures, picture => picture.ItemId == worn.ID && picture.Target == wallFilter.Target);
+    }
+
+    [Fact]
+    public void GetSteps_TwoWornGroupsWithTwoResolutions_RenderInTwoContexts()
+    {
+        var wall = AddComposition(1);
+        var small = AddWornGroup();
+        small.TextureResolution.Resolution.X.Value = 256;
+        var large = AddWornGroup();
+        large.TextureResolution.Resolution.X.Value = 2048;
+        var scene = (Layer)Layers(wall)[0];
+        Wear(scene, small);
+        Wear(scene, large);
+
+        Assert.Equal([-1, -2, 1], processor.Outputs);
+        var smallStep = processor.GetSteps(-1)[^1];
+        var largeStep = processor.GetSteps(-2)[^1];
+        Assert.Equal(processor.GetWornTarget(small.ID), smallStep.Target);
+        Assert.Equal(processor.GetWornTarget(large.ID), largeStep.Target);
+        Assert.Equal(256, ((ComposableBase)repository.GetControl(smallStep.ItemId)).TextureResolution.Resolution.X.Value);
+        Assert.Equal(2048, ((ComposableBase)repository.GetControl(largeStep.ItemId)).TextureResolution.Resolution.X.Value);
+    }
+
+    [Fact]
+    public void Outputs_AWornGroupThatWearsAnother_ComesAfterIt()
+    {
+        var wall = AddComposition(1);
+        var inner = AddWornGroup();
+        var outer = (Composition)AddToRoot(typeof(Composition), 0);
+        var outerScene = (Layer)AddToStack(outer, typeof(Layer));
+        Wear(outerScene, inner);
+        Wear((Layer)Layers(wall)[0], outer);
+
+        Assert.Equal([-2, -1, 1], processor.Outputs);
+        Assert.Equal(inner.ID, processor.GetSteps(-2)[^1].ItemId);
+        Assert.Equal(outer.ID, processor.GetSteps(-1)[^1].ItemId);
+        Assert.True(processor.GetWornTarget(inner.ID) < processor.GetWornTarget(outer.ID));
+    }
+
+    [Fact]
+    public void Outputs_AWornGroupTakenOffAfterARead_DropsItsContext()
+    {
+        var wall = AddComposition(1);
+        var worn = AddWornGroup();
+        var entity = Wear((Layer)Layers(wall)[0], worn);
+        Assert.Equal([-1, 1], processor.Outputs);
+
+        entity.Texture.DiffuseTexture.TextureManager.RemoveItem(worn);
+
+        Assert.Equal([1], processor.Outputs);
+        Assert.Equal([1], processor.Outputs);
+        Assert.Equal(-1, processor.GetWornTarget(worn.ID));
+    }
+
+    [Fact]
+    public void Outputs_AWornGroupWithNoStep_GivesNoContextAndNoGapInTheNumbers()
+    {
+        var wall = AddComposition(1);
+        var empty = (Composition)AddToRoot(typeof(Composition), 0);
+        var worn = AddWornGroup();
+        var scene = (Layer)Layers(wall)[0];
+        Wear(scene, empty);
+        Wear(scene, worn);
+
+        Assert.Equal([-1, 1], processor.Outputs);
+        Assert.Equal(-1, processor.GetWornTarget(empty.ID));
+        Assert.Equal(worn.ID, processor.GetSteps(-1)[^1].ItemId);
+    }
+
     public static TheoryData<string> CaseFiles => new(StackCasesProject.Files.Keys);
 
     [Theory]

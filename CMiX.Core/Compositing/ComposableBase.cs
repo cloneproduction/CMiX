@@ -3,6 +3,7 @@
 
 using CMiX.Core.Prefabs;
 using CMiX.Core.Prefabs.Managers;
+using CMiX.Core.Texturing;
 using CMiX.Foundation.BaseControls;
 using CMiX.Foundation.Factories;
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -18,6 +19,7 @@ public abstract partial class ComposableBase : Item, IComposable, IDisposable
         TextureModifierManager = parts.Make<PrefabManager>();
         ModifierManager = parts.Make<PrefabManager>();
         SelectedOutput = parts.Value<int>();
+        TextureResolution = parts.Make<TextureResolution>();
     }
 
     public CompositingSettings Compositing { get; set; }
@@ -26,6 +28,8 @@ public abstract partial class ComposableBase : Item, IComposable, IDisposable
     public GenericValue<int> SelectedOutput { get; set; }
     public PrefabManager TextureModifierManager { get; set; }
     public PrefabManager ModifierManager { get; set; }
+    // The resolution of the picture that an entity wears. A worn composable renders whole, not tiled.
+    public TextureResolution TextureResolution { get; set; }
 
     [ObservableProperty]
     private bool textureModifierIsExpanded = true;

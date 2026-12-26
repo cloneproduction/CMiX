@@ -10,137 +10,158 @@ internal static class StackCasesSteps
     {
         [StackCasesProject.StackCasesFile] =
             """
+            Output -1
+            Texture Rectangle.019 -> 3
+            Blend   (run)         -> 4    Source -1, ItemIds [Rectangle.019], Targets [3]
+            Filter  [Echo]        -> 5    Source 4
+
+            Output -2
+            Texture Checker Board.009 -> 8
+            Blend   (run)             -> 9    Source -1, ItemIds [Checker Board.009], Targets [8]
+            Filter  [Blur.003]        -> 10    Source 9
+
             Output 1
-            Texture Gradient          -> 0
-            Blend   C9 B              -> 1    Source -1, ItemIds [Gradient], Targets [0]
-            Picture C9 B, target 1, output 1
+            Texture Rectangle.019     -> 0
+            Blend   (run)             -> 1    Source -1, ItemIds [Rectangle.019], Targets [0]
+            Filter  [Echo]            -> 2    Source 1
+            Scene   C10 S             -> 6
+            Blend   C10               -> 7    Source -1, ItemIds [C10 W, C10 S], Targets [2, 6]
+            Picture C10, target 7, output 1
 
-            Texture Gradient          -> 2
-            Blend   C9 A              -> 3    Source -1, ItemIds [Gradient], Targets [2]
-            Picture C9 A, target 3, output 1
+            Scene   C5 Scene          -> 11
+            Blend   C5                -> 12    Source -1, ItemIds [C5 Scene], Targets [11]
+            Picture C5, target 12, output 1
 
-            Scene   T9 Gradient       -> 4
-            Scene   T9 Add            -> 5
-            Blend   T9                -> 6    Source -1, ItemIds [T9 Gradient, T9 Add], Targets [4, 5]
-            Picture T9, target 6, output 1
+            Texture Gradient          -> 13
+            Blend   C9 B              -> 14    Source -1, ItemIds [Gradient], Targets [13]
+            Picture C9 B, target 14, output 1
 
-            Scene   C8 X              -> 7
-            Blend   C8 B              -> 8    Source -1, ItemIds [C8 X], Targets [7]
-            Blend   C8 A              -> 9    Source -1, ItemIds [C8 B], Targets [8]
-            Picture C8 A, target 9, output 1
+            Texture Gradient          -> 15
+            Blend   C9 A              -> 16    Source -1, ItemIds [Gradient], Targets [15]
+            Picture C9 A, target 16, output 1
 
-            Scene   T8 Rectangle      -> 10
-            Blend   T8                -> 11    Source -1, ItemIds [T8 Rectangle], Targets [10]
-            Picture T8, target 11, output 1
+            Scene   T9 Gradient       -> 17
+            Scene   T9 Add            -> 18
+            Blend   T9                -> 19    Source -1, ItemIds [T9 Gradient, T9 Add], Targets [17, 18]
+            Picture T9, target 19, output 1
 
-            Texture Checker Board.015 -> 12
-            Blend   (run)             -> 13    Source -1, ItemIds [Checker Board.015], Targets [12]
-            Filter  [Mosaic.010]      -> 14    Source 13
-            Texture Rectangle.016     -> 15
-            Blend   C7b               -> 16    Source 14, ItemIds [Rectangle.016], Targets [15]
-            Picture C7b, target 16, output 1
+            Scene   C8 X              -> 20
+            Blend   C8 B              -> 21    Source -1, ItemIds [C8 X], Targets [20]
+            Blend   C8 A              -> 22    Source -1, ItemIds [C8 B], Targets [21]
+            Picture C8 A, target 22, output 1
 
-            Scene   T7b CheckerBoard  -> 17
-            Scene   T7b Mask          -> 18
-            Blend   T7b               -> 19    Source -1, ItemIds [T7b CheckerBoard, T7b Mask], Targets [17, 18]
-            Picture T7b, target 19, output 1
+            Scene   T8 Rectangle      -> 23
+            Blend   T8                -> 24    Source -1, ItemIds [T8 Rectangle], Targets [23]
+            Picture T8, target 24, output 1
 
-            Texture Checker Board.013 -> 20
-            Blend   (run)             -> 21    Source -1, ItemIds [Checker Board.013], Targets [20]
-            Filter  [Mosaic.008]      -> 22    Source 21
-            Texture Rectangle.014     -> 23
-            Blend   C7                -> 24    Source 22, ItemIds [Rectangle.014], Targets [23]
-            Picture C7, target 24, output 1
+            Texture Checker Board.015 -> 25
+            Blend   (run)             -> 26    Source -1, ItemIds [Checker Board.015], Targets [25]
+            Filter  [Mosaic.010]      -> 27    Source 26
+            Texture Rectangle.016     -> 28
+            Blend   C7b               -> 29    Source 27, ItemIds [Rectangle.016], Targets [28]
+            Picture C7b, target 29, output 1
 
-            Scene   T7 CheckerBoard   -> 25
-            Scene   T7 Mask           -> 26
-            Blend   T7                -> 27    Source -1, ItemIds [T7 CheckerBoard, T7 Mask], Targets [25, 26]
-            Picture T7, target 27, output 1
+            Scene   T7b CheckerBoard  -> 30
+            Scene   T7b Mask          -> 31
+            Blend   T7b               -> 32    Source -1, ItemIds [T7b CheckerBoard, T7b Mask], Targets [30, 31]
+            Picture T7b, target 32, output 1
 
-            Scene   C6 Scene          -> 28
-            Texture Checker Board.011 -> 29
-            Blend   C6                -> 30    Source -1, ItemIds [C6 Scene, Checker Board.011], Targets [28, 29]
-            Picture C6, target 30, output 1
+            Texture Checker Board.013 -> 33
+            Blend   (run)             -> 34    Source -1, ItemIds [Checker Board.013], Targets [33]
+            Filter  [Mosaic.008]      -> 35    Source 34
+            Texture Rectangle.014     -> 36
+            Blend   C7                -> 37    Source 35, ItemIds [Rectangle.014], Targets [36]
+            Picture C7, target 37, output 1
 
-            Scene   T6 Rectangle      -> 31
-            Scene   T6 CheckerBoard   -> 32
-            Blend   T6                -> 33    Source -1, ItemIds [T6 Rectangle, T6 CheckerBoard], Targets [31, 32]
-            Picture T6, target 33, output 1
+            Scene   T7 CheckerBoard   -> 38
+            Scene   T7 Mask           -> 39
+            Blend   T7                -> 40    Source -1, ItemIds [T7 CheckerBoard, T7 Mask], Targets [38, 39]
+            Picture T7, target 40, output 1
 
-            Texture Checker Board.009 -> 34
-            Blend   (run)             -> 35    Source -1, ItemIds [Checker Board.009], Targets [34]
-            Filter  [Blur.003]        -> 36    Source 35
-            Texture Rectangle.010     -> 37
-            Blend   C3 A              -> 38    Source -1, ItemIds [C3 B, Rectangle.010], Targets [36, 37]
-            Picture C3 A, target 38, output 1
+            Scene   C6 Scene          -> 41
+            Texture Checker Board.011 -> 42
+            Blend   C6                -> 43    Source -1, ItemIds [C6 Scene, Checker Board.011], Targets [41, 42]
+            Picture C6, target 43, output 1
 
-            Scene   T3 CheckerBoard   -> 39
-            Scene   T3 Rectangle      -> 40
-            Blend   T3                -> 41    Source -1, ItemIds [T3 CheckerBoard, T3 Rectangle], Targets [39, 40]
-            Picture T3, target 41, output 1
+            Scene   T6 Rectangle      -> 44
+            Scene   T6 CheckerBoard   -> 45
+            Blend   T6                -> 46    Source -1, ItemIds [T6 Rectangle, T6 CheckerBoard], Targets [44, 45]
+            Picture T6, target 46, output 1
 
-            Texture Solid Color.003   -> 42
-            Texture Rectangle.008     -> 43
-            Blend   C2                -> 44    Source -1, ItemIds [Solid Color.003, Rectangle.008], Targets [42, 43]
-            Picture C2, target 44, output 1
+            Texture Checker Board.009 -> 47
+            Blend   (run)             -> 48    Source -1, ItemIds [Checker Board.009], Targets [47]
+            Filter  [Blur.003]        -> 49    Source 48
+            Texture Rectangle.010     -> 50
+            Blend   C3 A              -> 51    Source -1, ItemIds [C3 B, Rectangle.010], Targets [49, 50]
+            Picture C3 A, target 51, output 1
 
-            Scene   T2 SolidColor     -> 45
-            Scene   T2 Rectangle      -> 46
-            Blend   T2                -> 47    Source -1, ItemIds [T2 SolidColor, T2 Rectangle], Targets [45, 46]
-            Picture T2, target 47, output 1
+            Scene   T3 CheckerBoard   -> 52
+            Scene   T3 Rectangle      -> 53
+            Blend   T3                -> 54    Source -1, ItemIds [T3 CheckerBoard, T3 Rectangle], Targets [52, 53]
+            Picture T3, target 54, output 1
 
-            Texture Checker Board.007 -> 48
-            Texture Rectangle.006     -> 49
-            Blend   (run)             -> 50    Source -1, ItemIds [Checker Board.007, Rectangle.006], Targets [48, 49]
-            Filter  [Mosaic.004]      -> 51    Source 50
-            Picture C1b, target 51, output 1
+            Texture Solid Color.003   -> 55
+            Texture Rectangle.008     -> 56
+            Blend   C2                -> 57    Source -1, ItemIds [Solid Color.003, Rectangle.008], Targets [55, 56]
+            Picture C2, target 57, output 1
 
-            Scene   T1b CheckerBoard  -> 52
-            Scene   T1b Rectangle     -> 53
-            Blend   T1b               -> 54    Source -1, ItemIds [T1b CheckerBoard, T1b Rectangle], Targets [52, 53]
-            Filter  [Mosaic.003]      -> 55    Source 54
-            Picture T1b, target 55, output 1
+            Scene   T2 SolidColor     -> 58
+            Scene   T2 Rectangle      -> 59
+            Blend   T2                -> 60    Source -1, ItemIds [T2 SolidColor, T2 Rectangle], Targets [58, 59]
+            Picture T2, target 60, output 1
 
-            Texture Checker Board.005 -> 56
-            Blend   (run)             -> 57    Source -1, ItemIds [Checker Board.005], Targets [56]
-            Filter  [Mosaic.002]      -> 58    Source 57
-            Texture Rectangle.004     -> 59
-            Blend   C1                -> 60    Source 58, ItemIds [Rectangle.004], Targets [59]
-            Picture C1, target 60, output 1
+            Texture Checker Board.007 -> 61
+            Texture Rectangle.006     -> 62
+            Blend   (run)             -> 63    Source -1, ItemIds [Checker Board.007, Rectangle.006], Targets [61, 62]
+            Filter  [Mosaic.004]      -> 64    Source 63
+            Picture C1b, target 64, output 1
 
-            Scene   T1 CheckerBoard   -> 61
-            Scene   T1 Rectangle      -> 62
-            Blend   T1                -> 63    Source -1, ItemIds [T1 CheckerBoard, T1 Rectangle], Targets [61, 62]
-            Picture T1, target 63, output 1
+            Scene   T1b CheckerBoard  -> 65
+            Scene   T1b Rectangle     -> 66
+            Blend   T1b               -> 67    Source -1, ItemIds [T1b CheckerBoard, T1b Rectangle], Targets [65, 66]
+            Filter  [Mosaic.003]      -> 68    Source 67
+            Picture T1b, target 68, output 1
 
-            Scene   C0c Entity        -> 64
-            Scene   C0c Mosaic        -> 65
-            Scene   C0c Mask          -> 66
-            Blend   C0c               -> 67    Source -1, ItemIds [C0c Entity, C0c Mosaic, C0c Mask], Targets [64, 65, 66]
-            Picture C0c, target 67, output 1
+            Texture Checker Board.005 -> 69
+            Blend   (run)             -> 70    Source -1, ItemIds [Checker Board.005], Targets [69]
+            Filter  [Mosaic.002]      -> 71    Source 70
+            Texture Rectangle.004     -> 72
+            Blend   C1                -> 73    Source 71, ItemIds [Rectangle.004], Targets [72]
+            Picture C1, target 73, output 1
 
-            Scene   C0b S Scene       -> 68
-            Blend   C0b S             -> 69    Source -1, ItemIds [C0b S Scene], Targets [68]
-            Picture C0b S, target 69, output 1
+            Scene   T1 CheckerBoard   -> 74
+            Scene   T1 Rectangle      -> 75
+            Blend   T1                -> 76    Source -1, ItemIds [T1 CheckerBoard, T1 Rectangle], Targets [74, 75]
+            Picture T1, target 76, output 1
 
-            Scene   C0b R Scene       -> 70
-            Blend   C0b R             -> 71    Source -1, ItemIds [C0b R Scene], Targets [70]
-            Picture C0b R, target 71, output 1
+            Scene   C0c Entity        -> 77
+            Scene   C0c Mosaic        -> 78
+            Scene   C0c Mask          -> 79
+            Blend   C0c               -> 80    Source -1, ItemIds [C0c Entity, C0c Mosaic, C0c Mask], Targets [77, 78, 79]
+            Picture C0c, target 80, output 1
 
-            Scene   C0b P Scene       -> 74
-            Blend   C0b P             -> 75    Source -1, ItemIds [C0b P Scene], Targets [74]
-            Picture C0b P, target 75, output 1
+            Scene   C0b S Scene       -> 81
+            Blend   C0b S             -> 82    Source -1, ItemIds [C0b S Scene], Targets [81]
+            Picture C0b S, target 82, output 1
 
-            Scene   C0a Scene B       -> 76
-            Scene   C0a Scene A       -> 77
-            Blend   C0a               -> 78    Source -1, ItemIds [C0a Scene B, C0a Scene A], Targets [76, 77]
-            Filter  [Blur]            -> 79    Source 78
-            Picture C0a, target 79, output 1
+            Scene   C0b R Scene       -> 83
+            Blend   C0b R             -> 84    Source -1, ItemIds [C0b R Scene], Targets [83]
+            Picture C0b R, target 84, output 1
+
+            Scene   C0b P Scene       -> 87
+            Blend   C0b P             -> 88    Source -1, ItemIds [C0b P Scene], Targets [87]
+            Picture C0b P, target 88, output 1
+
+            Scene   C0a Scene B       -> 89
+            Scene   C0a Scene A       -> 90
+            Blend   C0a               -> 91    Source -1, ItemIds [C0a Scene B, C0a Scene A], Targets [89, 90]
+            Filter  [Blur]            -> 92    Source 91
+            Picture C0a, target 92, output 1
 
             Output 2
-            Scene   C0b Q Scene -> 72
-            Blend   C0b Q       -> 73    Source -1, ItemIds [C0b Q Scene], Targets [72]
-            Picture C0b Q, target 73, output 2
+            Scene   C0b Q Scene -> 85
+            Blend   C0b Q       -> 86    Source -1, ItemIds [C0b Q Scene], Targets [85]
+            Picture C0b Q, target 86, output 2
             """,
         [StackCasesProject.RootFilterFile] =
             """

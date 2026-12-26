@@ -77,7 +77,12 @@ internal static class StackCasesProject
 
     private static void AddEchoGroup(PrefabManager root, string name, int output, string color, float seconds)
     {
-        var group = AddRootGroup(root, name, output);
+        AddEchoOfAMovingRectangle(AddRootGroup(root, name, output), color, seconds);
+    }
+
+    // Adds an Echo and a Rectangle whose width an LFO moves, so the Echo leaves a trail.
+    private static void AddEchoOfAMovingRectangle(Composition group, string color, float seconds)
+    {
         Add<Echo>(group.LayerManager);
         var rectangle = AddRedRectangle(group.LayerManager);
         rectangle.ColorB.Value = color;
@@ -88,7 +93,7 @@ internal static class StackCasesProject
         rectangle.Size.X.SetModulatorCommand.Execute(new ModulatorOutputSelection(lfo, lfo.Outputs[0]));
     }
 
-    // The cases C0a to C9, without C4, C4b, C5 and C10.
+    // The cases C0a to C10, without C4 and C4b.
     public static void FillStackCases(Project project)
     {
         var root = project.CompositionManager;
@@ -98,12 +103,14 @@ internal static class StackCasesProject
         AddFilterBetweenTwoItems(root);
         AddFilterAtTheTop(root);
         AddTextureInAStack(root);
-        AddNestedGroup(root);
+        var nested = AddNestedGroup(root);
         AddOwnFilters(root);
         AddMask(root, "C7", "T7", MaskMode.AllBelow);
         AddMask(root, "C7b", "T7b", MaskMode.OneBelow);
         AddHideAndSoloInANestedGroup(root);
         AddTextureInTwoGroups(root);
+        AddEntityWearsAComposable(root, nested);
+        AddWornAndOnTheWall(root);
     }
 
     // C4: a root filter over two outputs.
@@ -202,7 +209,8 @@ internal static class StackCasesProject
         AddSolidColor(group.LayerManager, Blue);
     }
 
-    private static void AddNestedGroup(PrefabManager root)
+    // Gives Group B of C3.
+    private static Composition AddNestedGroup(PrefabManager root)
     {
         var twin = AddTwin(root, "T3");
         AddRedRectangle(AddQuadScene(twin, "T3 Rectangle"));
@@ -215,6 +223,35 @@ internal static class StackCasesProject
         var inner = AddGroup(outer.LayerManager, "C3 B");
         Add<Blur>(inner.LayerManager);
         Add<CheckerBoard>(inner.LayerManager);
+        return inner;
+    }
+
+    // C5: a cube wears Group B of C3. The cube beside it wears a CheckerBoard with Blur in its own filters, the compare.
+    private static void AddEntityWearsAComposable(PrefabManager root, Composition nested)
+    {
+        var scene = AddScene(AddRootGroup(root, "C5", 1).LayerManager, "C5 Scene");
+        AddCube(scene, "C5 Cube A", -1.0f).AddExistingItem(nested);
+        Add<Blur>(Add<CheckerBoard>(AddCube(scene, "C5 Cube B", 1.0f)).TextureModifierManager);
+    }
+
+    // C10: Scene S has a cube that wears Group W. Group W is on the wall too, with an Echo of a moving Rectangle.
+    private static void AddWornAndOnTheWall(PrefabManager root)
+    {
+        var group = AddRootGroup(root, "C10", 1);
+        var scene = AddScene(group.LayerManager, "C10 S");
+        var worn = AddGroup(group.LayerManager, "C10 W");
+        AddEchoOfAMovingRectangle(worn, Red, 1.0f);
+        AddCube(scene, "C10 Cube", 0.0f).AddExistingItem(worn);
+    }
+
+    // Adds a box entity to the scene, moved on X. Gives its texture list.
+    private static PrefabManager AddCube(Layer scene, string name, float x)
+    {
+        var cube = Add<Entity>(scene.ModelEntityManager);
+        cube.Name.Value = name;
+        cube.Mesh.MeshTypeSelector.Value = MeshType.Box;
+        cube.TransformSRT.Translate.X.Value = x;
+        return cube.Texture.DiffuseTexture.TextureManager;
     }
 
     private static void AddOwnFilters(PrefabManager root)

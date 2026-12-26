@@ -8,6 +8,7 @@ using CMiX.Core.Factories;
 using CMiX.Core.Prefabs;
 using CMiX.Core.Prefabs.Managers;
 using CMiX.Core.Rendering;
+using CMiX.Core.Texturing;
 using CMiX.Core.Texturing.Filters;
 using CMiX.Core.Texturing.Sources;
 using CMiX.Foundation;
@@ -18,7 +19,8 @@ namespace CMiX.Core.Engine;
 // Gives the render list: for each output, one flat list of steps in render order, and the pictures on the venue mesh.
 // A hidden item, an item muted by solo and a hidden list give no step. An empty group gives no step and no picture.
 // A root group, a root scene and a root texture give a picture. A root filter gives hidden groups.
-// The targets are numbered over all the outputs, so each step of the list writes its own target.
+// A composable that a visible entity of a scene wears renders one more time, in a context of its own, before the scene.
+// The targets are numbered over all the contexts, so each step of the list writes its own target.
 // It keeps the list and makes it again on the first read after a change. Call it on the thread that changes the controls.
 public class RenderStepProcessor
 {
@@ -60,8 +62,12 @@ public class RenderStepProcessor
     // Raised when a change makes the kept list out of date. A next change before a read raises nothing.
     public event Action Stale;
 
-    // The outputs that show a picture, from the lowest number.
+    // The render contexts: first the worn composables (-1, -2, ...), each after the composables that it wears, then the
+    // outputs that show a picture, from the lowest number.
     public IReadOnlyList<int> Outputs => Current.Outputs;
+
+    // The target of a worn composable in its own context, or -1 when no entity wears it.
+    public int GetWornTarget(Guid itemId) => Current.WornTargetOf(itemId);
 
     // The steps of one output, in render order. An output with no picture gives none.
     public IReadOnlyList<RenderStep> GetSteps(int output) => Current.StepsOf(output);
@@ -124,7 +130,7 @@ public class RenderStepProcessor
     }
 
     // Listens to what Build reads of a control: the stack and its Hidden, the filters of a group and their Hidden,
-    // and the output of a composable.
+    // the output of a composable, the entities of a scene, and the composables that an entity wears.
     private void Listen(IControl control)
     {
         if (control is IStack stack)
@@ -135,6 +141,12 @@ public class RenderStepProcessor
 
         if (control is IComposable composable)
             composable.SelectedOutput.PropertyChanged += OnValueChanged;
+
+        if (control is Layer scene)
+            ListenTo(scene.ModelEntityManager);
+
+        if (control is ITexturable texturable)
+            ListenTo(texturable.Texture.DiffuseTexture.TextureManager);
     }
 
     private void StopListening(IControl control)
@@ -147,6 +159,12 @@ public class RenderStepProcessor
 
         if (control is IComposable composable)
             composable.SelectedOutput.PropertyChanged -= OnValueChanged;
+
+        if (control is Layer scene)
+            StopListeningTo(scene.ModelEntityManager);
+
+        if (control is ITexturable texturable)
+            StopListeningTo(texturable.Texture.DiffuseTexture.TextureManager);
     }
 
     private void ListenTo(PrefabManager list)
@@ -315,12 +333,38 @@ public class RenderStepProcessor
             return AddGroup(group, output, list);
 
         if (item is Layer scene)
+        {
+            AddWornBy(scene, list);
             return list.Write(output, RenderStepKind.Scene, scene.ID, -1, [], [], string.Empty);
+        }
 
         if (item is ITextureSource)
             return list.Write(output, RenderStepKind.Texture, item.ID, -1, [], [], string.Empty);
 
         return -1;
+    }
+
+    // Renders each group and each scene that a visible entity of the scene wears, in a context of its own.
+    // A texture source that an entity wears renders as an entity texture, with no context.
+    private void AddWornBy(Layer scene, RenderList list)
+    {
+        foreach (var entity in items.GetVisibleIds(scene.ModelEntityManager).Select(repository.GetControl).OfType<ITexturable>())
+        {
+            var textures = entity.Texture.DiffuseTexture.TextureManager;
+            foreach (var worn in items.GetVisibleIds(textures).Select(repository.GetControl).OfType<ComposableBase>())
+                AddWorn(worn, list);
+        }
+    }
+
+    // A composable renders one time per list, however many entities wear it. A composable with no step gives no context.
+    private void AddWorn(ComposableBase worn, RenderList list)
+    {
+        if (!list.StartWorn(worn.ID))
+            return;
+
+        var context = list.NextWornContext();
+        var target = AddStackItem(worn, context, list);
+        list.EndWorn(worn.ID, context, target);
     }
 
     // The visible items of a stack, from the bottom of the list to the top. The top of a stack is in front.
@@ -345,6 +389,10 @@ public class RenderStepProcessor
         private readonly SortedDictionary<int, List<RenderStep>> steps = [];
         private readonly Dictionary<int, Guid> backItemIds = [];
         private readonly List<string> filterKeys = [];
+        private readonly HashSet<Guid> startedWorn = [];
+        private readonly Dictionary<Guid, int> wornTargets = [];
+        private readonly List<int> wornContexts = [];
+        private int wornContextCount;
         private int[] outputs;
 
         public List<RenderOutputPicture> Pictures { get; } = [];
@@ -353,7 +401,40 @@ public class RenderStepProcessor
 
         public IReadOnlyList<string> FilterKeys => filterKeys;
 
-        public IReadOnlyList<int> Outputs => outputs ??= steps.Keys.ToArray();
+        // The worn contexts in the order that they end, so a context comes after the contexts that it reads.
+        public IReadOnlyList<int> Outputs => outputs ??= wornContexts.Concat(steps.Keys.Where(output => output > 0)).ToArray();
+
+        public int WornTargetOf(Guid itemId)
+        {
+            if (wornTargets.TryGetValue(itemId, out var target))
+                return target;
+
+            return -1;
+        }
+
+        // False when the composable is already worn in this list. This also stops a loop of a file that holds one.
+        public bool StartWorn(Guid itemId) => startedWorn.Add(itemId);
+
+        public int NextWornContext()
+        {
+            wornContextCount++;
+            return -wornContextCount;
+        }
+
+        // A context with no step starts no other context, so its number is the last one and goes back.
+        public void EndWorn(Guid itemId, int context, int target)
+        {
+            if (target < 0)
+            {
+                if (context == -wornContextCount)
+                    wornContextCount--;
+                return;
+            }
+
+            outputs = null;
+            wornContexts.Add(context);
+            wornTargets.Add(itemId, target);
+        }
 
         // True when the two lists hold the same steps and the same pictures.
         public bool SameAs(RenderList other)
@@ -361,7 +442,10 @@ public class RenderStepProcessor
             if (TargetCount != other.TargetCount || !Pictures.SequenceEqual(other.Pictures))
                 return false;
 
-            if (!steps.Keys.SequenceEqual(other.steps.Keys))
+            if (!Outputs.SequenceEqual(other.Outputs) || !steps.Keys.SequenceEqual(other.steps.Keys))
+                return false;
+
+            if (wornTargets.Count != other.wornTargets.Count || wornTargets.Except(other.wornTargets).Any())
                 return false;
 
             foreach (var (output, outputSteps) in steps)

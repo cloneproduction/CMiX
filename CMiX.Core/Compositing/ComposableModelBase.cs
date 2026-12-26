@@ -3,6 +3,7 @@
 
 using CMiX.Core.Prefabs;
 using CMiX.Core.Prefabs.Managers;
+using CMiX.Core.Texturing;
 using CMiX.Foundation.BaseControls;
 
 namespace CMiX.Core.Compositing;
@@ -14,4 +15,5 @@ public abstract record ComposableModelBase : ItemModel
     public PrefabManagerModel TextureModifierManager { get; init; } = new();
     public PrefabManagerModel ModifierManager { get; init; } = new();
     public GenericValueModel<int> SelectedOutput { get; init; } = new(0);
+    public TextureResolutionModel TextureResolution { get; init; } = new();
 }
