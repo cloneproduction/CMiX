@@ -26,6 +26,6 @@ public class CheckerBoard : TextureSourceShaderBase
     public ModulatableValue<float> Size { get; }
     public ModulatableValue<float> RowHeight { get; }
     public ModulatableValue<float> Softness { get; }
-    public GenericValue<string> ColorA { get; set; }
-    public GenericValue<string> ColorB { get; set; }
+    public GenericValue<string> ColorA { get; }
+    public GenericValue<string> ColorB { get; }
 }

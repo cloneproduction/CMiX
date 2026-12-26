@@ -38,6 +38,6 @@ public class Electricity : TextureSourceShaderBase
     public ModulatableValue<float> GlowFalloff { get; }
     public ModulatableValue<float> AmbientGlow { get; }
     public ModulatableValue<float> AmbientGlowHeightScale { get; }
-    public GenericValue<string> ColorA { get; set; }
-    public GenericValue<string> ColorB { get; set; }
+    public GenericValue<string> ColorA { get; }
+    public GenericValue<string> ColorB { get; }
 }

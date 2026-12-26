@@ -24,6 +24,6 @@ public class Pillow : TextureSourceShaderBase
 
     public ModulatableVector2 Size { get; }
     public ModulatableVector2 Falloff { get; }
-    public GenericValue<string> ColorA { get; set; }
-    public GenericValue<string> ColorB { get; set; }
+    public GenericValue<string> ColorA { get; }
+    public GenericValue<string> ColorB { get; }
 }

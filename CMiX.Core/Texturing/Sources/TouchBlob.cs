@@ -16,8 +16,8 @@ public class TouchBlob : TextureSourceBase
         Background = parts.Value<string>();
     }
 
-    public TextureResolution TextureResolution { get; set; }
-    public GenericValue<float> Size { get; set; }
-    public GenericValue<string> Color { get; set; }
-    public GenericValue<string> Background { get; set; }
+    public TextureResolution TextureResolution { get; }
+    public GenericValue<float> Size { get; }
+    public GenericValue<string> Color { get; }
+    public GenericValue<string> Background { get; }
 }

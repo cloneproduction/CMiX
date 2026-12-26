@@ -21,12 +21,12 @@ public class TypeWriter : TextureSourceBase
         Position = parts.Make<Vector2>();
     }
 
-    public GenericValue<string> StringControl { get; set; }
-    public GenericValue<TextStyle> Style { get; set; }
-    public GenericValue<string> FontFamily { get; set; }
-    public GenericValue<float> FontSize { get; set; }
-    public GenericValue<string> FontColor { get; set; }
-    public GenericValue<string> BackgroundColor { get; set; }
-    public TextureResolution TextureResolution { get; set; }
-    public Vector2 Position { get; set; }
+    public GenericValue<string> StringControl { get; }
+    public GenericValue<TextStyle> Style { get; }
+    public GenericValue<string> FontFamily { get; }
+    public GenericValue<float> FontSize { get; }
+    public GenericValue<string> FontColor { get; }
+    public GenericValue<string> BackgroundColor { get; }
+    public TextureResolution TextureResolution { get; }
+    public Vector2 Position { get; }
 }

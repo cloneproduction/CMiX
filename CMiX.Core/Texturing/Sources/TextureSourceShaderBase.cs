@@ -30,13 +30,13 @@ public abstract partial class TextureSourceShaderBase : TextureShaderBase, IText
         ModifierManager.Dispose();
     }
 
-    public CompositingSettings Compositing { get; set; }
-    public MaskSettings Mask { get; set; }
+    public CompositingSettings Compositing { get; }
+    public MaskSettings Mask { get; }
     // The number of the output, from 1. 0 for an item that is not in the root stack.
-    public GenericValue<int> SelectedOutput { get; set; }
+    public GenericValue<int> SelectedOutput { get; }
     public PrefabManager TextureModifierManager { get; set; }
     public PrefabManager ModifierManager { get; set; }
-    public TextureResolution TextureResolution { get; set; }
+    public TextureResolution TextureResolution { get; }
 
     // A source at the composition resolution draws the tile of this peer.
     public TextureSpace TextureSpace

@@ -33,13 +33,13 @@ public class Fbm : TextureSourceShaderBase
 
     public ModulatableValue<float> Time { get; }
     public ModulatableValue<float> Seed { get; }
-    public GenericValue<NoiseKind> Kind { get; set; }
+    public GenericValue<NoiseKind> Kind { get; }
     public ModulatableValue<float> Contrast { get; }
     public ModulatableValue<float> Bias { get; }
     public ModulatableValue<int> Octaves { get; }
     public ModulatableValue<float> Lacunarity { get; }
     public ModulatableValue<float> Gain { get; }
     public ModulatableValue<float> Ridged { get; }
-    public GenericValue<string> ColorA { get; set; }
-    public GenericValue<string> ColorB { get; set; }
+    public GenericValue<string> ColorA { get; }
+    public GenericValue<string> ColorB { get; }
 }

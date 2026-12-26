@@ -27,7 +27,7 @@ public class Liquish : TextureSourceShaderBase
     public ModulatableValue<float> Time { get; }
     public ModulatableValue<float> Seed { get; }
     public ModulatableValue<float> Shade { get; }
-    public GenericValue<string> ColorA { get; set; }
-    public GenericValue<string> ColorB { get; set; }
-    public GenericValue<string> ColorC { get; set; }
+    public GenericValue<string> ColorA { get; }
+    public GenericValue<string> ColorB { get; }
+    public GenericValue<string> ColorC { get; }
 }

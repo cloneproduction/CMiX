@@ -34,9 +34,9 @@ public class GradientMesh : TextureSourceShaderBase
     public ModulatableValue<float> Twist { get; }
     public ModulatableValue<float> Wave { get; }
     public ModulatableValue<float> Seed { get; }
-    public GenericValue<GradientMeshInterpolation> Interpolation { get; set; }
-    public GenericValue<string> ColorA { get; set; }
-    public GenericValue<string> ColorB { get; set; }
-    public GenericValue<string> ColorC { get; set; }
-    public GenericValue<string> ColorD { get; set; }
+    public GenericValue<GradientMeshInterpolation> Interpolation { get; }
+    public GenericValue<string> ColorA { get; }
+    public GenericValue<string> ColorB { get; }
+    public GenericValue<string> ColorC { get; }
+    public GenericValue<string> ColorD { get; }
 }

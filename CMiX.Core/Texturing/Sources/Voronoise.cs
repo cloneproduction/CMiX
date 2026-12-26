@@ -32,6 +32,6 @@ public class Voronoise : TextureSourceShaderBase
     public ModulatableValue<float> Blur { get; }
     public ModulatableValue<float> Contrast { get; }
     public ModulatableValue<float> Bias { get; }
-    public GenericValue<string> ColorA { get; set; }
-    public GenericValue<string> ColorB { get; set; }
+    public GenericValue<string> ColorA { get; }
+    public GenericValue<string> ColorB { get; }
 }

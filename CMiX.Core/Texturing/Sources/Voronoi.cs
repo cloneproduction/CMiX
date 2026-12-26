@@ -33,12 +33,12 @@ public class Voronoi : TextureSourceShaderBase
     public ModulatableValue<float> Time { get; }
     public ModulatableValue<float> Seed { get; }
     public ModulatableValue<float> Jitter { get; }
-    public GenericValue<VoronoiMetric> Metric { get; set; }
-    public GenericValue<VoronoiOutput> Kind { get; set; }
+    public GenericValue<VoronoiMetric> Metric { get; }
+    public GenericValue<VoronoiOutput> Kind { get; }
     public ModulatableValue<float> Inside { get; }
     public ModulatableValue<float> InsideFade { get; }
     public ModulatableValue<float> Contrast { get; }
     public ModulatableValue<float> Bias { get; }
-    public GenericValue<string> ColorA { get; set; }
-    public GenericValue<string> ColorB { get; set; }
+    public GenericValue<string> ColorA { get; }
+    public GenericValue<string> ColorB { get; }
 }

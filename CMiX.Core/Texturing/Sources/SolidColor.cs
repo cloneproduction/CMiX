@@ -16,5 +16,5 @@ public class SolidColor : TextureSourceShaderBase
         Colors = [Color];
     }
 
-    public GenericValue<string> Color { get; set; }
+    public GenericValue<string> Color { get; }
 }

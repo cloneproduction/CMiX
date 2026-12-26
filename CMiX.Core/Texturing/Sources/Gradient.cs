@@ -29,8 +29,8 @@ public class Gradient : TextureSourceShaderBase
         Bindables = [Flip, .. Center.Bindables, Radius, Angle, Gamma, Cycles, Phase];
     }
 
-    public GenericValue<GradientKind> Kind { get; set; }
-    public GenericValue<Orientation> Orientation { get; set; }
+    public GenericValue<GradientKind> Kind { get; }
+    public GenericValue<Orientation> Orientation { get; }
     public ModulatableValue<float> Flip { get; }
     public ModulatableVector2 Center { get; }
     public ModulatableValue<float> Radius { get; }
@@ -38,5 +38,5 @@ public class Gradient : TextureSourceShaderBase
     public ModulatableValue<float> Gamma { get; }
     public ModulatableValue<float> Cycles { get; }
     public ModulatableValue<float> Phase { get; }
-    public GenericValue<Ramp> Ramp { get; set; }
+    public GenericValue<Ramp> Ramp { get; }
 }

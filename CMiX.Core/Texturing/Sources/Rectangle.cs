@@ -31,6 +31,6 @@ public class Rectangle : TextureSourceShaderBase
     public ModulatableValue<float> Roundness { get; }
     public ModulatableValue<float> Softness { get; }
     public ModulatableValue<float> Falloff { get; }
-    public GenericValue<string> ColorA { get; set; }
-    public GenericValue<string> ColorB { get; set; }
+    public GenericValue<string> ColorA { get; }
+    public GenericValue<string> ColorB { get; }
 }

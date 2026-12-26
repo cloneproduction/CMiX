@@ -7,5 +7,5 @@ namespace CMiX.Core.Texturing.Sources;
 
 public interface IAssetTextureSource : ITextureSource
 {
-    AssetSelector AssetSelector { get; set; }
+    AssetSelector AssetSelector { get; }
 }

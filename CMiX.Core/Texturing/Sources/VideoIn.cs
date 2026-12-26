@@ -16,8 +16,8 @@ public class VideoIn : TextureSourceBase
     }
 
     // The size that the engine asks the camera for.
-    public Integer2 Resolution { get; set; }
+    public Integer2 Resolution { get; }
 
-    public GenericValue<int> SizeX { get; set; }
-    public GenericValue<int> SizeY { get; set; }
+    public GenericValue<int> SizeX { get; }
+    public GenericValue<int> SizeY { get; }
 }

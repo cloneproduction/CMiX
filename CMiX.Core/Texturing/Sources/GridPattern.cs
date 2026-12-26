@@ -38,9 +38,9 @@ public class GridPattern : TextureSourceShaderBase
     public ModulatableValue<float> GridRotation { get; }
     public ModulatableValue<float> Line { get; }
     public ModulatableValue<float> Softness { get; }
-    public GenericValue<GridShape> Shape { get; set; }
+    public GenericValue<GridShape> Shape { get; }
     public ModulatableValue<float> Dot { get; }
     public ModulatableValue<float> Seed { get; }
-    public GenericValue<string> ColorA { get; set; }
-    public GenericValue<string> ColorB { get; set; }
+    public GenericValue<string> ColorA { get; }
+    public GenericValue<string> ColorB { get; }
 }

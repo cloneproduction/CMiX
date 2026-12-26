@@ -75,16 +75,16 @@ public class VideoPlayer : TextureSourceBase, IAssetTextureSource
         OnPropertyChanged(nameof(PlayModesNotTaken));
     }
 
-    public ModulatableValue<bool> DoSeek { get; set; }
+    public ModulatableValue<bool> DoSeek { get; }
     // The position in the clip, from 0 at the start to 1 at the end.
-    public ModulatableValue<float> SeekTarget { get; set; }
-    public ModulatableValue<bool> Playing { get; set; }
-    public ModulatableValue<float> Speed { get; set; }
-    public ModulatableValue<float> Volume { get; set; }
+    public ModulatableValue<float> SeekTarget { get; }
+    public ModulatableValue<bool> Playing { get; }
+    public ModulatableValue<float> Speed { get; }
+    public ModulatableValue<float> Volume { get; }
     // PingPong, PlayOnceAndEject and Direction work only on a HAP file.
-    public GenericValue<PlayMode> PlayMode { get; set; }
-    public GenericValue<PlayDirection> Direction { get; set; }
+    public GenericValue<PlayMode> PlayMode { get; }
+    public GenericValue<PlayDirection> Direction { get; }
     // The rate of an image sequence, in frames per second.
-    public GenericValue<float> FPS { get; set; }
-    public AssetSelector AssetSelector { get; set; }
+    public GenericValue<float> FPS { get; }
+    public AssetSelector AssetSelector { get; }
 }

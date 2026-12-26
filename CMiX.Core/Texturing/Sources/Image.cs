@@ -13,5 +13,5 @@ public class Image : TextureSourceBase, IAssetTextureSource
         AssetSelector = parts.Make<AssetSelector>().OfKind(AssetKind.Image);
     }
 
-    public AssetSelector AssetSelector { get; set; }
+    public AssetSelector AssetSelector { get; }
 }

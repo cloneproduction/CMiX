@@ -25,10 +25,10 @@ public abstract partial class TextureSourceBase : Item, ITextureSource, IComposa
         Modulators = parts.MakeModulators();
     }
 
-    public CompositingSettings Compositing { get; set; }
-    public MaskSettings Mask { get; set; }
+    public CompositingSettings Compositing { get; }
+    public MaskSettings Mask { get; }
     // The number of the output, from 1. 0 for an item that is not in the root stack.
-    public GenericValue<int> SelectedOutput { get; set; }
+    public GenericValue<int> SelectedOutput { get; }
     public PrefabManager TextureModifierManager { get; set; }
     public PrefabManager ModifierManager { get; set; }
     public ModulatorHost Modulators { get; }
