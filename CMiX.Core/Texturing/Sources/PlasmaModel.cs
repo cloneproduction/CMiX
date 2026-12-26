@@ -12,6 +12,6 @@ public record PlasmaModel : TextureSourceShaderModel
     public ModulatableVector2Model Frequency { get; set; } = ModulatableVector2Model.Of(1.0f, 1.0f);
     public ModulatableValueModel<float> Contrast { get; set; } = ModulatableValueModel<float>.Of(1.0f);
     public ModulatableValueModel<float> Bias { get; set; } = ModulatableValueModel<float>.Of(0.0f);
-    public GenericValueModel<string> ColorA { get; set; } = new("#00000000");
+    public GenericValueModel<string> ColorA { get; set; } = new("#FF000000");
     public GenericValueModel<string> ColorB { get; set; } = new("#FFFFFFFF");
 }

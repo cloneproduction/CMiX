@@ -14,6 +14,6 @@ public record NoiseModel : TextureSourceShaderModel
     public GenericValueModel<NoiseKind> Kind { get; set; } = new(NoiseKind.Gradient);
     public ModulatableValueModel<float> Contrast { get; set; } = ModulatableValueModel<float>.Of(1.0f);
     public ModulatableValueModel<float> Bias { get; set; } = ModulatableValueModel<float>.Of(0.0f);
-    public GenericValueModel<string> ColorA { get; set; } = new("#00000000");
+    public GenericValueModel<string> ColorA { get; set; } = new("#FF000000");
     public GenericValueModel<string> ColorB { get; set; } = new("#FFFFFFFF");
 }

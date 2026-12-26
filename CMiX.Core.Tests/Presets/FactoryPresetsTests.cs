@@ -1322,7 +1322,7 @@ public class FactoryPresetsTests
         NoiseModel Of(string name) => (NoiseModel)presets.Single(p => p.Name == name).Model;
 
         Assert.Equal(CMiX.Shaders.NoiseKind.Gradient, Of("Default").Kind.Value);
-        Assert.Equal("#00000000", Of("Default").ColorA.Value);
+        Assert.Equal("#FF000000", Of("Default").ColorA.Value);
         Assert.Equal(CMiX.Shaders.NoiseKind.White, Of("Grain").Kind.Value);
         Assert.Equal("#FF000000", Of("Grain").ColorA.Value);
         Assert.Equal("#FF00FF00", Of("Grain").ColorB.Value);
@@ -1361,7 +1361,7 @@ public class FactoryPresetsTests
         Assert.Equal(50f, Of("Border").Contrast.Value.Value);
         Assert.Equal(23f, Of("Border").Bias.Value.Value);
         Assert.Equal("#FFFFFFFF", Of("Border").ColorA.Value);
-        Assert.Equal("#00000000", Of("Border").ColorB.Value);
+        Assert.Equal("#FF000000", Of("Border").ColorB.Value);
         Assert.Equal(CMiX.Shaders.VoronoiMetric.Chebyshev, Of("Chebyshev").Metric.Value);
         Assert.Equal(CMiX.Shaders.VoronoiOutput.Distance, Of("Dots").Kind.Value);
         Assert.Equal(20f, Of("Dots").Contrast.Value.Value);
@@ -1382,7 +1382,7 @@ public class FactoryPresetsTests
         var model = Assert.IsType<VoronoiseModel>(preset.Model);
         Assert.Equal(1f, model.Jitter.Value.Value);
         Assert.Equal(0.5f, model.Blur.Value.Value);
-        Assert.Equal("#00000000", model.ColorA.Value);
+        Assert.Equal("#FF000000", model.ColorA.Value);
     }
 
     [Fact]
@@ -1409,7 +1409,7 @@ public class FactoryPresetsTests
         Assert.Equal(1f, model.Time.Value.Value);
         Assert.Equal(1f, model.Frequency.X.Value.Value);
         Assert.Equal(1f, model.Frequency.Y.Value.Value);
-        Assert.Equal("#00000000", model.ColorA.Value);
+        Assert.Equal("#FF000000", model.ColorA.Value);
     }
 
     [Fact]

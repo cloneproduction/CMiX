@@ -5,6 +5,7 @@ using System.Text.Json;
 using CMiX.Core.Persistence;
 using CMiX.Core.Texturing.Sources;
 using CMiX.Foundation;
+using CMiX.Foundation.BaseControls;
 using Xunit;
 
 namespace CMiX.Core.Tests.Texturing.Sources;
@@ -32,5 +33,19 @@ public class TextureSourceModelTests
         var keys = json.RootElement.EnumerateObject().Select(property => property.Name);
         Assert.Equal(SharedKeys.Concat(ownKeys).Order(), keys.Order());
         Assert.Equal(type.FullName, json.RootElement.GetProperty("$type").GetString());
+    }
+
+    [Theory]
+    [InlineData(typeof(NoiseModel), nameof(NoiseModel.ColorA))]
+    [InlineData(typeof(PlasmaModel), nameof(PlasmaModel.ColorA))]
+    [InlineData(typeof(VoronoiseModel), nameof(VoronoiseModel.ColorA))]
+    [InlineData(typeof(VoronoiModel), nameof(VoronoiModel.ColorB))]
+    public void New_OfASourceModel_StartsTheColorWithSolidBlack(Type type, string name)
+    {
+        var model = Activator.CreateInstance(type);
+
+        var color = (GenericValueModel<string>)type.GetProperty(name)!.GetValue(model)!;
+
+        Assert.Equal("#FF000000", color.Value);
     }
 }

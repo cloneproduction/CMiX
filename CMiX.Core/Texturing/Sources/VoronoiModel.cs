@@ -19,5 +19,5 @@ public record VoronoiModel : TextureSourceShaderModel
     public ModulatableValueModel<float> Contrast { get; set; } = ModulatableValueModel<float>.Of(50.0f);
     public ModulatableValueModel<float> Bias { get; set; } = ModulatableValueModel<float>.Of(23.0f);
     public GenericValueModel<string> ColorA { get; set; } = new("#FFFFFFFF");
-    public GenericValueModel<string> ColorB { get; set; } = new("#00000000");
+    public GenericValueModel<string> ColorB { get; set; } = new("#FF000000");
 }
