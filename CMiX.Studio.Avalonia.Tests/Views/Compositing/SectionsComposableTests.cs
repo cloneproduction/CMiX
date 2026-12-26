@@ -19,7 +19,7 @@ using Xunit;
 
 namespace CMiX.Studio.Avalonia.Tests.Views.Compositing;
 
-// The Filters and Modifiers sections of a layer and of a composition act the same.
+// The Modifiers section of a layer and of a composition act the same. Only a layer has a Filters section.
 public class SectionsComposableTests : IDisposable
 {
     private readonly TestWindows windows = new();
@@ -46,12 +46,10 @@ public class SectionsComposableTests : IDisposable
     private static ExpanderIndented ExpanderOf(SectionEntityModifiers section) =>
         section.GetVisualDescendants().OfType<ExpanderIndented>().First();
 
-    [AvaloniaTheory]
-    [InlineData(typeof(Layer))]
-    [InlineData(typeof(Composition))]
-    public void Close_TheFiltersSection_WritesItToTheOwner(Type ownerType)
+    [AvaloniaFact]
+    public void Close_TheFiltersSection_WritesItToTheOwner()
     {
-        var owner = Create(ownerType);
+        var owner = Create(typeof(Layer));
         var expander = ExpanderOf(Section(Show(owner), "Filters"));
         Assert.True(expander.IsExpanded);
 
@@ -104,13 +102,30 @@ public class SectionsComposableTests : IDisposable
         Assert.Equal(ownerType, addMenu.PanelOwner);
     }
 
-    [AvaloniaTheory]
-    [InlineData(typeof(Layer))]
-    [InlineData(typeof(Composition))]
-    public void Show_TheFiltersSection_HasTheCategoryFilter(Type ownerType)
+    [AvaloniaFact]
+    public void Show_TheFiltersSection_HasTheCategoryFilter()
     {
-        var section = Section(Show(Create(ownerType)), "Filters");
+        var section = Section(Show(Create(typeof(Layer))), "Filters");
 
         Assert.Equal(TreeCategory.Filter, section.GetVisualDescendants().OfType<ListCardModifier>().Single().Category);
     }
+
+    [AvaloniaFact]
+    public void Show_TheViewOfAComposition_HasTheModifiersSectionAndNoFiltersSection()
+    {
+        var headers = Headers(Show(Create(typeof(Composition))));
+
+        Assert.Equal(["Modifiers"], headers);
+    }
+
+    [AvaloniaFact]
+    public void Show_TheViewOfALayer_HasTheFiltersAndTheModifiersSections()
+    {
+        var headers = Headers(Show(Create(typeof(Layer))));
+
+        Assert.Equal(["Filters", "Modifiers"], headers);
+    }
+
+    private static List<string> Headers(Control view) =>
+        view.GetVisualDescendants().OfType<SectionEntityModifiers>().Select(section => section.Header).ToList();
 }

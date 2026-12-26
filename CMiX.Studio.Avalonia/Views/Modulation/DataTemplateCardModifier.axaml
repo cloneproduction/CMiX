@@ -1,0 +1,36 @@
+<ResourceDictionary
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:i="clr-namespace:Avalonia.Xaml.Interactivity;assembly=Avalonia.Xaml.Interactivity"
+    xmlns:ui="https://github.com/cloneproduction/CMiX.UI"
+    xmlns:Modulation="clr-namespace:CMiX.Studio.Avalonia.Views.Modulation">
+
+    <!-- The card of a modifier, a modulator or a filter in a ListCard: the icon of its kind and its own view as body. -->
+    <DataTemplate x:Key="DataTemplateCardModifier">
+
+        <ui:Card
+            Theme="{StaticResource CardModifier}"
+            Title="{Binding Name.Value}"
+            IconKey="{Binding Converter={StaticResource ItemIconKey}}"
+            IconBrush="{Binding Converter={StaticResource CategoryTone}, ConverterParameter=KindSelected}"
+            IsChecked="{Binding Hidden.Value, Mode=TwoWay}"
+            IsListHidden="{Binding $parent[ItemsControl].DataContext.Hidden.Value}"
+            IsExpanded="{Binding IsExpanded, Mode=TwoWay}"
+            DragHandleIsPressed="{Binding $parent[ItemsControl].(ui:ListBoxReorder.Target).DragHandleIsPressed}"
+            CloseCommand="{Binding $parent[ItemsControl].DataContext.RemoveItemCommand}"
+            CloseCommandParameter="{Binding}"
+            PanelBackground="{Binding $parent[Modulation:ListCardModifier].PanelBackground}">
+
+            <i:Interaction.Behaviors>
+                <Modulation:ModulatorHoverBehavior />
+            </i:Interaction.Behaviors>
+
+            <ui:Card.Content>
+                <ContentControl Content="{Binding}" />
+            </ui:Card.Content>
+
+        </ui:Card>
+
+    </DataTemplate>
+
+</ResourceDictionary>

@@ -93,18 +93,15 @@ public class InspectorGroupHeaderTests : IDisposable
     }
 
     [AvaloniaFact]
-    public void Show_TheListGroupsOfACompositionWithItems_HaveTheirKindIconColourAndCount()
+    public void Show_TheModifiersGroupOfACompositionWithItems_HasItsKindIconColourAndCount()
     {
         var composition = (CMiX.Core.Compositing.Composition)Factory().Create(typeof(CMiX.Core.Compositing.Composition));
-        composition.TextureModifierManager.AddItem(typeof(CMiX.Core.Texturing.Filters.Blur));
         composition.ModifierManager.AddItem(typeof(CMiX.Core.Modulation.Modifiers.AlphaModifier));
         composition.ModifierManager.AddItem(typeof(CMiX.Core.Modulation.Modifiers.AlphaModifier));
         var view = Show(new CMiX.Studio.Avalonia.Views.Composition { DataContext = composition });
 
-        var filters = Group(view, "Filters");
         var modifiers = Group(view, "Modifiers");
 
-        Assert.Equal([new KindCount(TreeCategory.Filter, 1)], KindCounts(filters));
         Assert.Equal([new KindCount(TreeCategory.Modifier, 2)], KindCounts(modifiers));
     }
 
