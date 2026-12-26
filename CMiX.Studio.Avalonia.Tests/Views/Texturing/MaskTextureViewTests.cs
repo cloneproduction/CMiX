@@ -56,7 +56,7 @@ public class MaskTextureViewTests : IDisposable
     private static double TopOf(Control control, Control view) => control.TranslatePoint(new Point(0, 0), view)!.Value.Y;
 
     private static (ComboBoxCaptioned MaskChannel, ToggleButtonCaptioned Invert, ListPrefabSlot Slot) SlotAndMaskControls(Control view) =>
-        (view.GetVisualDescendants().OfType<ComboBoxCaptioned>().Single(combo => combo.Caption == "MaskChannel"),
+        (view.GetVisualDescendants().OfType<ComboBoxCaptioned>().Single(combo => combo.Caption == "Mask Channel"),
          view.GetVisualDescendants().OfType<ToggleButtonCaptioned>().Single(toggle => toggle.Caption == "Invert"),
          view.GetVisualDescendants().OfType<ListPrefabSlot>().Single());
 

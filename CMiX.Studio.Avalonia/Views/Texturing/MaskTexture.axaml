@@ -15,9 +15,7 @@
 
         <ui:StackPanelSections>
 
-            <Views:ComboBoxEnumValue
-                Caption="MaskChannel"
-                Value="{Binding MaskChannel}" />
+            <Views:ComboBoxEnumValue Value="{Binding MaskChannel}" />
 
             <ui:ToggleButtonCaptioned
                 Caption="Invert"
