@@ -197,7 +197,7 @@ public class TreeMenusTests : IDisposable
         PointOnTree(screen);
         screen.Window.Press(PhysicalKey.A, RawInputModifiers.Shift);
         Settle(screen.Window);
-        screen.Window.Click(AddEntry(screen, "Composition"));
+        screen.Window.Click(AddEntry(screen, "Entity"));
         Settle(screen.Window);
         Assert.False(screen.View.MenuAddPanel.IsOpen);
         screen.Tree.SelectedNode = screen.LayerNode(0);

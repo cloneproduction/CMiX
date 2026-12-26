@@ -40,13 +40,17 @@ public sealed partial class ProjectTree : ObservableObject, IDisposable, ITreeNo
     private readonly TreeDrop drop;
     private readonly TreeSearch search;
     private readonly TreeOpenState openState;
+    private readonly Log log;
+    private readonly StackRules stackRules;
     private bool isAnySoloOn;
 
     public ProjectTree(Project project, TransactionManager transactions, Log log,
         ShortcutMap shortcuts, PathDropRules pathDrop, InterfaceState interfaceState, VisibilityProcessor visibility,
-        SoloRules soloRules, StackRules stackRules)
+        SoloRules soloRules, StackRules stackRules, ControlRepository repository)
     {
         this.transactions = transactions;
+        this.log = log;
+        this.stackRules = stackRules;
         this.visibility = visibility;
         this.soloRules = soloRules;
         Shortcuts = shortcuts;
@@ -54,7 +58,7 @@ public sealed partial class ProjectTree : ObservableObject, IDisposable, ITreeNo
         this.project = project;
         compositions = project.CompositionManager;
         Views = new TreeViewSet();
-        adds = new TreeAddCatalogue(compositions);
+        adds = new TreeAddCatalogue(repository, stackRules);
         fileDrop = new TreeFileDropRules(pathDrop, compositions, transactions);
         edit = new TreeEdit(transactions);
         dragState = new TreeDragState(dropRules);
@@ -100,7 +104,8 @@ public sealed partial class ProjectTree : ObservableObject, IDisposable, ITreeNo
 
     public ObservableCollection<TreeNode> Roots => root.Children;
 
-    public IReadOnlyList<TreeAddGroup> GetAddGroups(TreeNode? node) => adds.GroupsFor(node);
+    // No node gives the adds of the root stack.
+    public IReadOnlyList<TreeAddGroup> GetAddGroups(TreeNode? node) => adds.GroupsFor(node ?? root);
 
     private TargetPlace? PlaceOfTarget() => TargetPlace.Of(TargetNode?.Owner, TargetNode?.Item);
 

@@ -67,16 +67,4 @@ public class TreeGroupTests
         Assert.DoesNotContain(groups, group => group is FiltersGroup);
         Assert.Null(TreeGroup.For(composition, composition.TextureModifierManager));
     }
-
-    [Fact]
-    public void Adds_OfAFilterOnTheLayersGroup_AddTheFilterIntoTheStack()
-    {
-        var composition = (Composition)TestServiceProviderFactory.Create().GetRequiredService<ControlFactory>().Create(typeof(Composition));
-        var layers = Assert.IsType<LayersGroup>(Assert.Single(TreeGroup.GroupsOf(composition), group => group is LayersGroup));
-
-        layers.Adds().Single(add => add.Id == TreeAddIds.ForType(typeof(Blur))).Execute!();
-
-        Assert.IsType<Blur>(Assert.Single(composition.LayerManager.ManagerData.Items));
-        Assert.Empty(composition.TextureModifierManager.ManagerData.Items);
-    }
 }

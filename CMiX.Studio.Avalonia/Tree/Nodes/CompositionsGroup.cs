@@ -23,6 +23,4 @@ public sealed class CompositionsGroup : StructureGroup
     public override string AddCaption => "Add Composition";
     public override TreeCategory Category => TreeCategory.Composable;
     public override IReadOnlyList<Type> AddableTypes => addable;
-
-    public override IEnumerable<TreeAdd> Adds() => [];
 }

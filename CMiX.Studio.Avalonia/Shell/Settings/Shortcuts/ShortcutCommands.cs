@@ -34,6 +34,7 @@ public static class ShortcutCommands
     public const string TreeHide = "Tree.Hide";
     public const string TreeShowAll = "Tree.ShowAll";
     public const string TreeGrab = "Tree.Grab";
+    public const string TreeGroup = "Tree.Group";
     public const string ListAdd = "List.Add";
     public const string ListRename = "List.Rename";
     public const string ListRemove = "List.Remove";
@@ -73,6 +74,7 @@ public static class ShortcutCommands
         [TreeHide] = "Hide or Show",
         [TreeShowAll] = "Show All Entries",
         [TreeGrab] = "Grab the Entry",
+        [TreeGroup] = "Group",
         [ListAdd] = "Add",
         [ListRename] = "Rename",
         [ListRemove] = "Remove",

@@ -478,10 +478,10 @@ public class TreeKeyCommandsTests : IDisposable
         TestServiceProviderFactory.Pump();
         Assert.True(view.MenuAddPanel.IsOpen);
         var groups = view.MenuAddPanel.List.Groups!.ToList();
-        Assert.Equal(["Composition"], groups[0].Items.Select(item => item.Text));
 
-        // It is the panel of the selected entry (a layer takes content), not of the project, and it has the title Add.
-        Assert.Contains(groups, group => group.Header == "Content");
+        // It is the panel of the selected entry (a layer takes content, and no group), not of the project, and it has the title Add.
+        Assert.Equal("Content", groups[0].Header);
+        Assert.DoesNotContain(groups, group => group.Header == "Composable");
         Assert.Equal("Add", view.MenuAddPanel.ShownTitle);
         Assert.All(groups, group => Assert.True(view.MenuAddPanel.List.IsOpen(group)));
         view.MenuAddPanel.Close();
@@ -519,7 +519,7 @@ public class TreeKeyCommandsTests : IDisposable
         var view = window.GetVisualDescendants().OfType<PanelProjectTree>().Single();
         Assert.Equal(before, viewModel.Project.CompositionManager.ManagerData.Items.Count);
         Assert.True(view.MenuAddPanel.IsOpen);
-        Assert.Equal(["Composition"], view.MenuAddPanel.List.Groups!.SelectMany(group => group.Items).Where(item => item.IsEnabled).Select(item => item.Text));
+        Assert.Equal(["Group", "Scene"], view.MenuAddPanel.List.Groups!.Single(group => group.Header == "Composable").Items.Where(item => item.IsEnabled).Select(item => item.Text));
         view.MenuAddPanel.Close();
     }
 

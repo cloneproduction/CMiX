@@ -85,6 +85,16 @@ public class CommandBindingTests : IDisposable
     }
 
     [AvaloniaFact]
+    public void MainWindow_TheGroupKey_HoldsTheGroupItemsByKeyCommand()
+    {
+        var (_, window, viewModel) = windows.ShowMainWindow();
+
+        var binding = window.KeyBindings.Single(candidate => Equals(candidate.Gesture, viewModel.Shortcuts["Tree.Group"]));
+
+        Assert.Same(viewModel.ProjectTree.GroupItemsByKeyCommand, binding.Command);
+    }
+
+    [AvaloniaFact]
     public void MenuMain_RecoverEntries_HoldTheRecoverCommandsOfTheProjectFile()
     {
         var (_, window, viewModel) = windows.ShowMainWindow();

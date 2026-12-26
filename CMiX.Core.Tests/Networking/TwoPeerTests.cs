@@ -180,7 +180,7 @@ public class TwoPeerTests
         root.AddItem(typeof(Composition));
         var items = root.ManagerData.Items.ToList();
 
-        var group = (Composition)studio.StackRules.GroupItems(root, items);
+        var group = (Composition)studio.StackRules.GroupItems(root, items, items[0]);
 
         var received = (Composition)Assert.Single(engine.Project.CompositionManager.ManagerData.Items);
         Assert.Equal(group.ID, received.ID);

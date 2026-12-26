@@ -53,6 +53,7 @@ public sealed class ShortcutMap : ObservableObject
         (ShortcutCommands.TreeHide, "H"),
         (ShortcutCommands.TreeShowAll, "Alt+H"),
         (ShortcutCommands.TreeGrab, "G"),
+        (ShortcutCommands.TreeGroup, "Ctrl+G"),
         (ShortcutCommands.ListAdd, "Shift+A"),
         (ShortcutCommands.ListRename, "Ctrl+R"),
         (ShortcutCommands.ListRemove, "Delete"),

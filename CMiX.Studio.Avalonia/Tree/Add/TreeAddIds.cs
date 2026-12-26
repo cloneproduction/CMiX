@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 using System;
+using CMiX.Foundation;
 
 namespace CMiX.Studio.Avalonia.Tree.Add;
 
@@ -16,8 +17,14 @@ public static class TreeAddIds
     public const string TextEntity = "entry.add-text-entity";
     public const string Camera = "entry.add-camera";
     public const string Light = "entry.add-light";
+    public const string ExistingEntity = "entry.add-existing-entity";
+    public const string ExistingCamera = "entry.add-existing-camera";
+    public const string ExistingLight = "entry.add-existing-light";
 
     public static string ForType(Type type) => Prefix + type.Name;
+
+    // One item of the project that an Existing entry puts into a scene.
+    public static string ForExistingItem(IControl item) => Prefix + "existing-" + item.ID;
 
     public static string ForKindMenu(string kindName) => Prefix + kindName.ToLowerInvariant();
 }

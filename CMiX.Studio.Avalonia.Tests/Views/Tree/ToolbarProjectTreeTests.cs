@@ -140,7 +140,7 @@ public class ToolbarProjectTreeTests : IDisposable
     }
 
     [AvaloniaFact]
-    public void Click_AddWithACompositionSelected_OpensAPanelWithLayerAndTheProject()
+    public void Click_AddWithACompositionSelected_OpensAPanelThatAddsAGroupIntoItsStack()
     {
         var screen = Show();
         screen.Scene.Tree.SelectedNode = screen.Scene.Tree.CompositionNodes()[1];
@@ -148,32 +148,33 @@ public class ToolbarProjectTreeTests : IDisposable
         screen.Click(screen.ButtonOf("addButton"));
 
         Assert.True(screen.Panel.IsOpen);
-        Assert.Equal(new[] { "Composable", "Filter", "Modifier" }, screen.GroupHeaders());
+        Assert.Equal(new[] { "Composable", "Content", "Texture", "Filter", "Modifier" }, screen.GroupHeaders());
         Assert.Equal(PanelAdd.Title, screen.Panel.ShownTitle);
         Assert.Equal(1, screen.Scene.B.LayerManager.ManagerData.Items.Count);
         Assert.Equal(2, screen.Scene.Project.CompositionManager.ManagerData.Items.Count);
 
-        screen.PickEntry("Composition");
+        screen.PickEntry("Group");
 
-        Assert.Equal(3, screen.Scene.Project.CompositionManager.ManagerData.Items.Count);
-        Assert.Equal(1, screen.Scene.B.LayerManager.ManagerData.Items.Count);
+        Assert.Equal(2, screen.Scene.Project.CompositionManager.ManagerData.Items.Count);
+        Assert.Equal(2, screen.Scene.B.LayerManager.ManagerData.Items.Count);
+        Assert.IsType<Composition>(screen.Scene.B.LayerManager.ManagerData.Items[^1]);
     }
 
     [AvaloniaFact]
-    public void Click_TheLayerEntry_AddsALayerToTheSelectedComposition()
+    public void Click_TheSceneEntry_AddsASceneToTheSelectedComposition()
     {
         var screen = Show();
         screen.Scene.Tree.SelectedNode = screen.Scene.Tree.CompositionNodes()[1];
         screen.Click(screen.ButtonOf("addButton"));
 
-        screen.PickEntry("Layer");
+        screen.PickEntry("Scene");
 
         Assert.Equal(2, screen.Scene.B.LayerManager.ManagerData.Items.Count);
         Assert.Equal(2, screen.Scene.Project.CompositionManager.ManagerData.Items.Count);
     }
 
     [AvaloniaFact]
-    public void Click_AddWithAnEntitySelected_EnablesTheEntityGroupsAndTheProject()
+    public void Click_AddWithAnEntitySelected_EnablesTheEntityGroups()
     {
         var screen = Show();
         screen.Scene.LayerOfA(0).ModelEntityManager.AddItem(typeof(Entity));
@@ -183,12 +184,12 @@ public class ToolbarProjectTreeTests : IDisposable
         screen.Click(screen.ButtonOf("addButton"));
 
         Assert.True(screen.Panel.IsOpen);
-        Assert.Equal(new[] { "Composable", "Texture", "Modifier" }, screen.GroupHeaders());
+        Assert.Equal(new[] { "Texture", "Modifier" }, screen.GroupHeaders());
         Assert.Equal(2, screen.Scene.Project.CompositionManager.ManagerData.Items.Count);
     }
 
     [AvaloniaFact]
-    public void Click_AddWithALayerSelected_OpensAPanelOfContentFilterModifierAndTheProject()
+    public void Click_AddWithALayerSelected_OpensAPanelOfContentFilterAndModifier()
     {
         var screen = Show();
         var layer = screen.Scene.LayerNodeOfA(0);
@@ -197,7 +198,7 @@ public class ToolbarProjectTreeTests : IDisposable
         screen.Click(screen.ButtonOf("addButton"));
 
         Assert.True(screen.Panel.IsOpen);
-        Assert.Equal(new[] { "Composable", "Content", "Filter", "Modifier" }, screen.GroupHeaders());
+        Assert.Equal(new[] { "Content", "Filter", "Modifier" }, screen.GroupHeaders());
         Assert.Equal(PanelAdd.Title, screen.Panel.ShownTitle);
         Assert.Equal(["Entity", "Fullscreen Quad", "Text", "Camera", "Light"], screen.Panel.List.Groups!.Single(group => group.Header == "Content").Items.Where(item => item.IsEnabled).Select(item => item.Text));
         Assert.Empty(screen.Scene.LayerOfA(0).ModelEntityManager.ManagerData.Items);
@@ -296,8 +297,7 @@ public class ToolbarProjectTreeTests : IDisposable
         screen.Scene.Tree.SelectedNode = screen.Scene.LayerNodeOfA(0);
         ClickAdd(screen, fromTheKeyboard: false);
 
-        // Composition is highlighted first. The keys skip the headers, and Camera is the fourth entry of Content.
-        PressOnPanelFocus(screen.Panel, Key.Down);
+        // Entity is highlighted first. The keys skip the headers, and Camera is the fourth entry of Content.
         PressOnPanelFocus(screen.Panel, Key.Down);
         PressOnPanelFocus(screen.Panel, Key.Down);
         PressOnPanelFocus(screen.Panel, Key.Down);

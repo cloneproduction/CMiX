@@ -2,8 +2,10 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 using System;
+using System.Linq;
 using CMiX.Studio.Avalonia.Prefabs;
 using CMiX.Studio.Avalonia.Tree.Add;
+using CMiX.Studio.Avalonia.Tree.Nodes;
 using CommunityToolkit.Mvvm.Input;
 
 namespace CMiX.Studio.Avalonia.Tree;
@@ -49,6 +51,37 @@ public sealed partial class ProjectTree
     }
 
     private bool HasTargetPlace() => PlaceOfTarget() is not null;
+
+    // The selected rows go into a new group at the place of the active row (SelectedNode). The new group is selected.
+    [RelayCommand(CanExecute = nameof(CanGroupItems))]
+    private void GroupItems()
+    {
+        if (!CanGroupItems())
+            return;
+
+        var stack = selectedNode!.Owner!;
+        var items = selectedNodes.Select(node => node.Item!).ToList();
+        if (stackRules.GroupItems(stack, items, selectedNode.Item) is not { } group)
+            return;
+
+        if (TreeWalk.FindNode(Roots, node => ReferenceEquals(node.Item, group)) is { } groupNode)
+            Select(groupNode, SelectionOrigin.Program);
+    }
+
+    private bool CanGroupItems() => !IsDragging && GroupItemsRules.RefusalOf(selectedNodes, selectedNode) is null;
+
+    // The key writes to the Log why the rows cannot go into a group.
+    [RelayCommand(CanExecute = nameof(CanRunTreeKey))]
+    private void GroupItemsByKey()
+    {
+        if (GroupItemsRules.RefusalOf(selectedNodes, selectedNode) is { } refusal)
+        {
+            log.Warning(refusal);
+            return;
+        }
+
+        GroupItems();
+    }
 
     [RelayCommand]
     private void ClearSolo()

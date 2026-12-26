@@ -13,12 +13,11 @@ using CMiX.Core.Texturing;
 using CMiX.Core.Texturing.Filters;
 using CMiX.Core.Texturing.Sources;
 using CMiX.Foundation;
-using CMiX.Studio.Avalonia.Tree.Add;
 using CMiX.Studio.Avalonia.Tree.Kinds;
 
 namespace CMiX.Studio.Avalonia.Tree.Nodes;
 
-// One kind of list of an owner: what it holds and what the Add menu adds to it.
+// One kind of list of an owner: what it holds.
 public abstract class TreeGroup
 {
     protected TreeGroup(IControl owner, PrefabManager manager)
@@ -39,10 +38,6 @@ public abstract class TreeGroup
     public abstract TreeCategory Category { get; }
 
     public abstract IReadOnlyList<Type> AddableTypes { get; }
-
-    // The adds of the Add panel for this group.
-    public virtual IEnumerable<TreeAdd> Adds() =>
-        AddableTypes.Select(type => TreeAdd.Of(TreeAddIds.ForType(type), Add.AddableTypes.LabelOf(type), Manager, type));
 
     public static IReadOnlyList<TreeGroup> GroupsOf(IControl? owner)
     {

@@ -66,6 +66,7 @@
         <KeyBinding Command="{Binding ProjectTree.ToggleHideTargetCommand}" Gesture="{Binding Shortcuts[Tree.Hide]}" />
         <KeyBinding Command="{Binding ProjectTree.ShowAllCommand}" Gesture="{Binding Shortcuts[Tree.ShowAll]}" />
         <KeyBinding Command="{Binding ProjectTree.GrabTargetCommand}" Gesture="{Binding Shortcuts[Tree.Grab]}" />
+        <KeyBinding Command="{Binding ProjectTree.GroupItemsByKeyCommand}" Gesture="{Binding Shortcuts[Tree.Group]}" />
     </Window.KeyBindings>
 
     <DockPanel Background="{DynamicResource SurfaceWindowBrush}" LastChildFill="True">

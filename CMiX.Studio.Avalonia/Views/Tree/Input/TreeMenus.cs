@@ -136,7 +136,7 @@ internal sealed class TreeMenus : TreeBehavior
 
     private ContextMenu CreateSpaceMenu(ProjectTree project) =>
         ContextMenuPrefab.Create(Host, EntryMenuKind.Group, () => null, () => "Project",
-            gestureOf: command => project.Shortcuts[command]);
+            gestureOf: command => project.Shortcuts[command], groupItems: null);
 
     // A source row opens the menu of its owner.
     private ContextMenu CreateMenu(EntryTree entry, TreeNode node, ProjectTree project)
@@ -147,6 +147,7 @@ internal sealed class TreeMenus : TreeBehavior
             TreeMenuKind.Of(itemNode),
             () => TargetPlace.Reached(itemNode.Owner, itemNode.Item),
             () => itemNode.Header,
-            gestureOf: command => project.Shortcuts[command]);
+            gestureOf: command => project.Shortcuts[command],
+            groupItems: project.GroupItemsCommand);
     }
 }

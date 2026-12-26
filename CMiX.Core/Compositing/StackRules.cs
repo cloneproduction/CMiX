@@ -12,7 +12,7 @@ using CMiX.Foundation.Undo;
 
 namespace CMiX.Core.Compositing;
 
-// The rules of the stack actions: add content with its scene, group items, move an item with its output.
+// The rules of the stack actions: add an item with its output, add content with its scene, group items, move an item with its output.
 public class StackRules
 {
     private readonly OutputRules outputRules;
@@ -83,11 +83,28 @@ public class StackRules
         return newScene;
     }
 
-    // Puts the items into a new group at the place of the first one. One undo step.
-    // An item that is not in the stack, or an item that cannot leave the stack, changes nothing and gives null.
-    public IControl GroupItems(PrefabManager stack, IReadOnlyList<IControl> items)
+    // Adds an item to the stack. At the root it gets output 1, in a group output 0. One undo step.
+    public IControl AddItem(PrefabManager stack, Type type)
     {
-        if (stack is null || items is null || items.Count == 0)
+        if (stack is null || type is null)
+            return null;
+
+        IControl item = null;
+        stack.AddItem(type, added =>
+        {
+            item = added;
+            WriteOutput(added, IsRoot(stack) ? 1 : 0);
+        });
+
+        return item;
+    }
+
+    // Puts the items into a new group at the place of the active item. The items keep their order in the group. One undo step.
+    // An active item that is not one of the items, an item that is not in the stack, or an item that cannot leave the stack,
+    // changes nothing and gives null.
+    public IControl GroupItems(PrefabManager stack, IReadOnlyList<IControl> items, IControl activeItem)
+    {
+        if (stack is null || items is null || items.Count == 0 || !items.Contains(activeItem))
             return null;
 
         var stackItems = stack.ManagerData.Items;
@@ -98,7 +115,8 @@ public class StackRules
         if (ordered.OfType<IMoveRestricted>().Any(item => item.GetItemsBlockingMove(stackItems).Count > 0))
             return null;
 
-        var index = stackItems.IndexOf(ordered[0]);
+        // The items above the active item leave the stack, so the group ends at the place of the active item.
+        var index = stackItems.IndexOf(activeItem);
         var groupOutput = outputRules.OutputOf(ordered[0], stack);
 
         IControl group = null;

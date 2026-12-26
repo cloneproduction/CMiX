@@ -4,10 +4,12 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Windows.Input;
 using Avalonia.VisualTree;
 using CMiX.Core.Texturing;
 using CMiX.Studio.Avalonia.Prefabs;
 using CMiX.Studio.Avalonia.Shell.Settings.Shortcuts;
+using CMiX.Studio.Avalonia.Tree.Kinds;
 using CMiX.Studio.Avalonia.Views.Presets;
 using CMiX.UI.Menus;
 
@@ -27,6 +29,9 @@ public static class EntryMenuActions
             return [];
 
         var actions = new List<MenuAction?> { Duplicate(context) };
+        if (context.GroupItems is { } groupItems)
+            actions.Add(Group(groupItems));
+
         if (context.Card?.DataContext is TextureShaderBase)
             actions.Add(SavePreset(context));
 
@@ -41,6 +46,10 @@ public static class EntryMenuActions
 
     private static MenuAction Duplicate(EntryMenuContext context) =>
         Entry(ShortcutCommands.ListDuplicate, "Duplicate", () => ListEdit.DuplicateItem(context.Place!)) with { CanRun = context.Place is not null };
+
+    // The entry is greyed when the selected rows cannot go into a group.
+    private static MenuAction Group(ICommand groupItems) =>
+        Entry(ShortcutCommands.TreeGroup, TreeIcons.CompositionKey, () => groupItems.Execute(null)) with { CanRun = groupItems.CanExecute(null) };
 
     // The entry starts the save in the preset selector of the card.
     private static MenuAction SavePreset(EntryMenuContext context) =>

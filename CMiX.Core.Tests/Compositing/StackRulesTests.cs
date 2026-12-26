@@ -217,10 +217,72 @@ public class StackRulesTests
         var b = AddGroup(Root, 2);
         var c = AddGroup(Root, 3);
 
-        var group = Assert.IsType<Composition>(rules.GroupItems(Root, [c, b]));
+        var group = Assert.IsType<Composition>(rules.GroupItems(Root, [c, b], b));
 
         Assert.Equal(new IControl[] { a, group }, Root.ManagerData.Items);
         Assert.Equal(new IControl[] { b, c }, group.LayerManager.ManagerData.Items);
+    }
+
+    [Fact]
+    public void GroupItems_AtTheActiveItem_PutsTheGroupAtItsPlace()
+    {
+        var a = AddGroup(Root, 1);
+        var b = AddGroup(Root, 2);
+        var c = AddGroup(Root, 3);
+        var d = AddGroup(Root, 4);
+        undo.Clear();
+
+        for (var i = 0; i < 2; i++)
+        {
+            var group = Assert.IsType<Composition>(rules.GroupItems(Root, [c, a], c));
+
+            Assert.Equal(new IControl[] { b, group, d }, Root.ManagerData.Items);
+            Assert.Equal(new IControl[] { a, c }, group.LayerManager.ManagerData.Items);
+            Assert.Equal(1, undo.StepCount);
+
+            undo.Undo();
+            Assert.Equal(new IControl[] { a, b, c, d }, Root.ManagerData.Items);
+        }
+    }
+
+    [Fact]
+    public void GroupItems_AnActiveItemThatIsNotOneOfTheItems_ChangesNothing()
+    {
+        var a = AddGroup(Root, 1);
+        var b = AddGroup(Root, 2);
+        var c = AddGroup(Root, 3);
+        undo.Clear();
+
+        Assert.Null(rules.GroupItems(Root, [a, b], c));
+        Assert.Null(rules.GroupItems(Root, [a, b], c));
+
+        Assert.Equal(new IControl[] { a, b, c }, Root.ManagerData.Items);
+        Assert.Equal(0, undo.StepCount);
+    }
+
+    [Fact]
+    public void AddItem_AtTheRoot_GivesOutputOneInOneUndoStep()
+    {
+        undo.Clear();
+
+        var scene = Assert.IsType<Layer>(rules.AddItem(Root, typeof(Layer)));
+
+        Assert.Same(scene, Assert.Single(Root.ManagerData.Items));
+        Assert.Equal(1, scene.SelectedOutput.Value);
+        Assert.Equal(1, undo.StepCount);
+        undo.Undo();
+        Assert.Empty(Root.ManagerData.Items);
+    }
+
+    [Fact]
+    public void AddItem_InAGroup_GivesOutputZero()
+    {
+        var group = AddGroup(Root, 1);
+
+        var nested = Assert.IsType<Composition>(rules.AddItem(group.LayerManager, typeof(Composition)));
+
+        Assert.Same(nested, Assert.Single(group.LayerManager.ManagerData.Items));
+        Assert.Equal(0, nested.SelectedOutput.Value);
     }
 
     [Fact]
@@ -231,7 +293,7 @@ public class StackRulesTests
         var c = AddGroup(Root, 3);
         undo.Clear();
 
-        rules.GroupItems(Root, [b, c]);
+        rules.GroupItems(Root, [b, c], b);
         Assert.Equal(1, undo.StepCount);
         undo.Undo();
 
@@ -246,7 +308,7 @@ public class StackRulesTests
         var b = AddGroup(Root, 2);
         var c = AddGroup(Root, 3);
 
-        var group = Assert.IsType<Composition>(rules.GroupItems(Root, [c, b]));
+        var group = Assert.IsType<Composition>(rules.GroupItems(Root, [c, b], c));
 
         Assert.Equal(2, group.SelectedOutput.Value);
         Assert.Equal(0, b.SelectedOutput.Value);
@@ -261,8 +323,8 @@ public class StackRulesTests
         var nested = AddGroup(a.LayerManager, 0);
         undo.Clear();
 
-        Assert.Null(rules.GroupItems(Root, [b, nested]));
-        Assert.Null(rules.GroupItems(Root, [b, nested]));
+        Assert.Null(rules.GroupItems(Root, [b, nested], b));
+        Assert.Null(rules.GroupItems(Root, [b, nested], b));
 
         Assert.Equal(new IControl[] { a, b }, Root.ManagerData.Items);
         Assert.Equal(new IControl[] { nested }, a.LayerManager.ManagerData.Items);

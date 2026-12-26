@@ -27,11 +27,4 @@ public sealed class LayersGroup : StructureGroup
     public override string AddCaption => "Add Layer";
     public override TreeCategory Category => TreeCategory.Composable;
     public override IReadOnlyList<Type> AddableTypes => addable;
-
-    // The id of the Layer add is not the id of its type.
-    public override IEnumerable<TreeAdd> Adds() =>
-    [
-        TreeAdd.Of(TreeAddIds.Layer, "Layer", Manager, typeof(Layer)),
-        .. filters.Select(type => TreeAdd.Of(TreeAddIds.ForType(type), Tree.Add.AddableTypes.LabelOf(type), Manager, type)),
-    ];
 }

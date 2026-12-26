@@ -94,13 +94,13 @@ public class ProjectTreeAddsTests : IDisposable
         var groups = screen.Panel.List.Groups!.Where(group => !group.IsSub).ToList();
 
         Assert.NotEmpty(model);
-        Assert.Equal(new[] { "Composable", "Content", "Filter", "Modifier" }, entryGroups);
+        Assert.Equal(new[] { "Content", "Filter", "Modifier" }, entryGroups);
         Assert.Equal(entryGroups, groups.Select(group => group.Header));
         Assert.Equal(model, groups.Single(group => group.Header == "Content").Items.Where(item => item.IsEnabled).Select(item => item.Text));
     }
 
     [AvaloniaFact]
-    public void GetAddGroups_NoNode_EnablesOnlyTheComposition()
+    public void GetAddGroups_NoNode_EnablesTheGroupAndTheScene()
     {
         var screen = Show();
 
@@ -108,8 +108,8 @@ public class ProjectTreeAddsTests : IDisposable
         Dispatcher.UIThread.RunJobs();
 
         Assert.DoesNotContain(screen.View.Menu!.Items.OfType<MenuItem>(), item => Equals(item.Header, "Add"));
-        var entries = screen.Tree.GetAddGroups(null).SelectMany(group => group.Items).Where(item => item.Enabled).Select(item => item.Header);
-        Assert.Equal(["Composition"], entries);
+        var entries = screen.Tree.GetAddGroups(null).Single(group => group.Header == "Composable").Items.Where(item => item.Enabled).Select(item => item.Header);
+        Assert.Equal(["Group", "Scene"], entries);
     }
 
     [AvaloniaFact]

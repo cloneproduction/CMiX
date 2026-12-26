@@ -3,6 +3,7 @@
 
 using System;
 using System.Linq;
+using System.Windows.Input;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.VisualTree;
@@ -54,10 +55,10 @@ public static class ContextMenuPrefab
     }
 
     // Makes the menu of an entry that is not in a list box, such as an entry of the project tree. The target says which item
-    // the menu acts on, and in which list it is. The title is the first line of the menu.
+    // the menu acts on, and in which list it is. The title is the first line of the menu. A groupItems command adds the entry Group.
     public static ContextMenu Create(Control entry, EntryMenuKind kind, Func<TargetPlace?> target, Func<string> title,
-                                     Func<string, KeyGesture?>? gestureOf) =>
-        Build(entry, TreeMenuKey, kind, new EntryMenuContext(target(), FirstNameBox(entry), null), title, gestureOf);
+                                     Func<string, KeyGesture?>? gestureOf, ICommand? groupItems) =>
+        Build(entry, TreeMenuKey, kind, new EntryMenuContext(target(), FirstNameBox(entry), null) { GroupItems = groupItems }, title, gestureOf);
 
     // Only the menus of the tree and of the cards get the gestures.
     private static ContextMenu Build(Control entry, string menuKey, EntryMenuKind kind, EntryMenuContext context, Func<string> title,

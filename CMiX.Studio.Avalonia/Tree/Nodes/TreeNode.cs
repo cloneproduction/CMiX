@@ -95,15 +95,6 @@ public sealed partial class TreeNode : ObservableObject, IDisposable
 
     public IControl? Item { get; }
 
-    // The lists that the Add menu adds to: every list of the item, also the lists of its source row.
-    public IReadOnlyList<TreeGroup> GroupsToAddTo()
-    {
-        if ((Item ?? SourceOf) is { } item)
-            return TreeGroup.GroupsOf(item);
-
-        return Lists.Select(shownList => shownList.Group).ToArray();
-    }
-
     public TreeCategory? Category { get; }
 
     public int ComposableDepth { get; }

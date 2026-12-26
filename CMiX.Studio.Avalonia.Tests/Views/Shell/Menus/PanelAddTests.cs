@@ -233,7 +233,7 @@ public class PanelAddTests : IDisposable
 
         OpenUnderCursor(setup);
 
-        Assert.Equal(["Composable", "Content", "Filter", "Modifier"], TopHeadersOf(setup));
+        Assert.Equal(["Content", "Filter", "Modifier"], TopHeadersOf(setup));
     }
 
     [AvaloniaFact]
@@ -279,7 +279,7 @@ public class PanelAddTests : IDisposable
         OpenUnderCursor(setup);
         OpenUnderCursor(setup, node: setup.Scene.CompositionNode);
 
-        Assert.Contains(setup.Panel.List.Groups!.SelectMany(group => group.Items), item => item.Text == "Layer");
+        Assert.Contains(setup.Panel.List.Groups!.SelectMany(group => group.Items), item => item.Text == "Scene");
         Assert.True(setup.Panel.IsOpen);
     }
 
@@ -411,7 +411,7 @@ public class PanelAddTests : IDisposable
         Assert.Same(search, setup.Panel.AnchorEntry);
         Assert.True(MenuAnchor.GetIsAnchor(search));
 
-        setup.Window.Click(PanelAddEntries.Reveal(setup.Window, setup.Panel, "Composition"));
+        setup.Window.Click(PanelAddEntries.Reveal(setup.Window, setup.Panel, "Entity"));
         Dispatcher.UIThread.RunJobs();
         OpenUnderCursor(setup);
 
