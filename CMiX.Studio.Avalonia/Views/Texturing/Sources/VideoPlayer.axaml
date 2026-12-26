@@ -6,7 +6,6 @@
     xmlns:ViewsAssets="clr-namespace:CMiX.Studio.Avalonia.Views.Assets"
     xmlns:ViewsTexturing="clr-namespace:CMiX.Studio.Avalonia.Views.Texturing"
     xmlns:Modulation="clr-namespace:CMiX.Studio.Avalonia.Views.Modulation"
-    xmlns:Playback="clr-namespace:CMiX.Hap.Playback;assembly=CMiX.Hap"
     xmlns:Views="clr-namespace:CMiX.Studio.Avalonia.Views"
     Modulation:UserControlModulatable.ModulatorManager="{Binding ModulatorManager}">
 
@@ -24,12 +23,9 @@
             Caption="Seek Position"
             DataContext="{Binding SeekTarget}" />
 
-        <ui:ComboBoxCaptioned
-            Caption="{Binding PlayMode.Label}"
+        <Views:ComboBoxEnumValue
             DisabledItems="{Binding PlayModesNotTaken}"
-            ItemsSource="{Views:EnumValues {x:Type Playback:PlayMode}}"
-            ResetCommand="{Binding PlayMode.ResetCommand}"
-            SelectedItem="{Binding PlayMode.Value}" />
+            Value="{Binding PlayMode}" />
 
         <Modulation:DragValueModulatable
             DataContext="{Binding Speed}"
@@ -44,14 +40,11 @@
             ToolTip.ShowOnDisabled="True"
             ToolTip.Tip="Not for an image sequence" />
 
-        <ui:ComboBoxCaptioned
-            Caption="{Binding Direction.Label}"
+        <Views:ComboBoxEnumValue
             IsEnabled="{Binding TakesDirection}"
             ToolTip.ShowOnDisabled="True"
             ToolTip.Tip="HAP only"
-            ItemsSource="{Views:EnumValues {x:Type Playback:PlayDirection}}"
-            ResetCommand="{Binding Direction.ResetCommand}"
-            SelectedItem="{Binding Direction.Value}" />
+            Value="{Binding Direction}" />
 
         <ui:DragValue
             Caption="{Binding Label}"

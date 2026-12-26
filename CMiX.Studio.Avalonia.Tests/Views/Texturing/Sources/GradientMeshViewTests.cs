@@ -91,7 +91,7 @@ public class GradientMeshViewTests : IDisposable
     {
         var (_, view) = Show();
 
-        var list = view.GetVisualDescendants().OfType<ListBoxCaptioned>().Single(c => c.Caption == "Interpolation");
+        var list = view.GetVisualDescendants().OfType<ComboBoxCaptioned>().Single(c => c.Caption == "Interpolation");
 
         Assert.Equal([GradientMeshInterpolation.Perceptual, GradientMeshInterpolation.Spectral], list.ItemsSource!.Cast<object>());
         Assert.Equal(GradientMeshInterpolation.Perceptual, list.SelectedItem);

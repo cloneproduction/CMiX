@@ -4,7 +4,6 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:ui="https://github.com/cloneproduction/CMiX.UI"
     xmlns:Modulation="clr-namespace:CMiX.Studio.Avalonia.Views.Modulation"
-    xmlns:Shaders="clr-namespace:CMiX.Shaders;assembly=CMiX.Core"
     xmlns:Views="clr-namespace:CMiX.Studio.Avalonia.Views"
     xmlns:ViewsTexturing="clr-namespace:CMiX.Studio.Avalonia.Views.Texturing"
     xmlns:ViewsTexturingSources="clr-namespace:CMiX.Studio.Avalonia.Views.Texturing.Sources">
@@ -16,17 +15,9 @@
         <Modulation:SliderModulatable
             DataContext="{Binding Jitter}" />
 
-        <ui:ListBoxCaptioned
-            Caption="{Binding Metric.Label}"
-            ItemsSource="{Views:EnumValues {x:Type Shaders:VoronoiMetric}}"
-            ResetCommand="{Binding Metric.ResetCommand}"
-            SelectedItem="{Binding Metric.Value}" />
+        <Views:ComboBoxEnumValue Value="{Binding Metric}" />
 
-        <ui:ListBoxCaptioned
-            Caption="{Binding Kind.Label}"
-            ItemsSource="{Views:EnumValues {x:Type Shaders:VoronoiOutput}}"
-            ResetCommand="{Binding Kind.ResetCommand}"
-            SelectedItem="{Binding Kind.Value}" />
+        <Views:ComboBoxEnumValue Value="{Binding Kind}" />
 
         <Modulation:DragValueModulatable
             DataContext="{Binding Inside}"

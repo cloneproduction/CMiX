@@ -5,7 +5,6 @@
     xmlns:ui="https://github.com/cloneproduction/CMiX.UI"
     xmlns:Modulation="clr-namespace:CMiX.Studio.Avalonia.Views.Modulation"
     xmlns:Views="clr-namespace:CMiX.Studio.Avalonia.Views"
-    xmlns:Shaders="clr-namespace:CMiX.Shaders;assembly=CMiX.Core"
     xmlns:ViewsTexturing="clr-namespace:CMiX.Studio.Avalonia.Views.Texturing"
     xmlns:ViewsTexturingSources="clr-namespace:CMiX.Studio.Avalonia.Views.Texturing.Sources">
 
@@ -13,11 +12,7 @@
 
         <ViewsTexturingSources:EditorSourceField />
 
-        <ui:ListBoxCaptioned
-            Caption="{Binding Kind.Label}"
-            ItemsSource="{Views:EnumValues {x:Type Shaders:NoiseKind}}"
-            ResetCommand="{Binding Kind.ResetCommand}"
-            SelectedItem="{Binding Kind.Value}" />
+        <Views:ComboBoxEnumValue Value="{Binding Kind}" />
 
         <ViewsTexturingSources:EditorSourceLevels />
 

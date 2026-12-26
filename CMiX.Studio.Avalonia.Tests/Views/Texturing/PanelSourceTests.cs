@@ -166,7 +166,7 @@ public class PanelSourceTests : IDisposable
     {
         var panel = Show(typeof(Voronoi));
         var source = (Voronoi)panel.DataContext!;
-        var lists = panel.GetVisualDescendants().OfType<CMiX.UI.Controls.Choices.ListBoxCaptioned>().ToList();
+        var lists = panel.GetVisualDescendants().OfType<CMiX.UI.Controls.Choices.ComboBoxCaptioned>().ToList();
 
         var metric = lists.Single(list => ReferenceEquals(list.ResetCommand, source.Metric.ResetCommand));
         var kind = lists.Single(list => ReferenceEquals(list.ResetCommand, source.Kind.ResetCommand));

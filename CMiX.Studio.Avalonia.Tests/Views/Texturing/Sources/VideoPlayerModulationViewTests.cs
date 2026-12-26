@@ -211,7 +211,7 @@ public class VideoPlayerModulationViewTests : IDisposable
         var direction = combos.Single(c => c.Caption == "Direction");
         var playMode = combos.Single(c => c.Caption == "Play Mode");
         Assert.False(direction.IsEffectivelyEnabled);
-        Assert.Equal("HAP only", ToolTip.GetTip(direction));
+        Assert.Equal("HAP only", ToolTip.GetTip(Row(view, "Direction")));
         Assert.True(playMode.IsEffectivelyEnabled);
         Assert.Equal(new object[] { CMiX.Hap.Playback.PlayMode.PingPong, CMiX.Hap.Playback.PlayMode.PlayOnceAndEject }, playMode.DisabledItems!.Cast<object>());
     }
@@ -232,13 +232,17 @@ public class VideoPlayerModulationViewTests : IDisposable
         return view.GetVisualDescendants().OfType<DragValue>().Single(d => d.Caption == caption);
     }
 
-    // The control of the view that carries the caption: a Modulatable editor holds its DragValue or its SliderCMiX.
+    // The control of the view that carries the caption: a Modulatable editor holds its DragValue or its SliderCMiX, a ComboBoxEnumValue its ComboBoxCaptioned.
     private static Control Row(CMiX.Studio.Avalonia.Views.VideoPlayer view, string caption)
     {
         var captioned = Captioned(view, caption);
         var modulatable = captioned.FindAncestorOfType<UserControlLimitedModulatable>();
         if (modulatable is not null)
             return modulatable;
+
+        var enumValue = captioned.FindAncestorOfType<CMiX.Studio.Avalonia.Views.ComboBoxEnumValue>();
+        if (enumValue is not null)
+            return enumValue;
 
         return captioned;
     }
