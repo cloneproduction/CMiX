@@ -334,6 +334,35 @@ The rules of the class and the view (see also Values, defaults and reset):
 - A ToneMapping filter derives from `ToneMappingBase`, and its model from `ToneMappingBaseModel`.
 - A renamed property keeps its old JSON key with `[JsonPropertyName]`. `FilterLegacyKeyTests` shows the test.
 
+## A new source
+
+A source has these files. Reflection finds the source, its model and its view by name.
+
+- `CMiX.Core/Texturing/Sources`: the class and the model, and `XPresets` when the source has presets.
+  - A shader source: `X : TextureSourceShaderBase` with `[SourceCategory(...)]`, and `record XModel : TextureSourceShaderModel`.
+  - A media source: `X : TextureSourceBase`, and `record XModel : TextureSourceModel`. The base gives the category Media.
+- `CMiX.Studio.Avalonia/Views/Texturing/Sources`: the view `X.axaml`. The view of a shader source is a `PanelSource`.
+
+Both bases are an `ITextureSource`, so the class does not name it. `TextureSourceTests` and `PanelSourceTests` find
+every class on a base.
+
+Add the source by hand to these lists:
+
+- `FactoryPresets.Lists`, when it has presets. A source with no line shows one preset "Default", made from the defaults of its model.
+- `SourceCategoryAttributeTests`, with its category.
+- `TextureSourceTests`: the two lists of the sources that draw, and a test of the pin lists of a shader source.
+- `CMiX.Studio.Avalonia.Tests/SectionColorTests.expected.txt`, when its view has a section.
+- `CMiX.Engine/shaders/TextureFX/README.md`, a row for each preset of a shader source. `PresetCoverageTests` reads it.
+- `CMiX.Engine/CMiX_ENGINE.Definitions.vl`. The owner patches this file.
+
+The rules of the class and the view are the rules of a filter (see A new filter). A source adds these:
+
+- `Bindables`, `BindableIntegers` and `Colors` hold the parts in the order of the pins of the shader.
+- The rows Time and Seed are the part `EditorSourceField`. A Seed row alone is a `DragValueSeed`.
+- An Octaves row is a `DragValueOctaves`.
+- A vector part has no label, so its row writes its caption. `CaptionBindingTests` holds each one as an exception.
+- A renamed property keeps its old JSON key with `[JsonPropertyName]`. `TypeWriterTests` shows the test.
+
 ## Presets
 
 A preset is a set of settings of one filter. The user picks it in the preset list
