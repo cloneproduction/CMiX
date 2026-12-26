@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 using CMiX.Core.Colors;
+using CMiX.Core.Compositing;
 using CMiX.Core.Prefabs;
 using CMiX.Core.Texturing;
 using CMiX.Core.Transformation;
@@ -17,6 +18,9 @@ public class FullscreenQuad : Item, ITexturable, IModelEntity, IDisposable
         Color = parts.Make<Color>();
         Texture = parts.Make<Texture>();
         TransformTexture = parts.Make<Transform2D>();
+
+        Texture.DiffuseTexture.TextureManager.CanAddExistingItem =
+            control => control is not IComposable worn || !ComposableLoopRules.WouldLoop(this, worn);
     }
 
     public Color Color { get; set; }

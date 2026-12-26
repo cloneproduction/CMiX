@@ -54,6 +54,12 @@ public class ListRulesTests
     }
 
     [Fact]
+    public void CanHold_AGroupOnAnEntity_IsTrue()
+    {
+        Assert.True(ListRules.CanHold(typeof(Entity), typeof(Composition)));
+    }
+
+    [Fact]
     public void CanHold_ATextureInAGroup_IsTrue()
     {
         Assert.True(ListRules.CanHold(typeof(Composition), typeof(Image)));

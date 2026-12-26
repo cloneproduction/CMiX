@@ -150,13 +150,15 @@ public partial class PrefabManager : ReceivableControl, IControl, ILoadableList,
     }
 
     // A composition is a new scene, so it gets its own textures.
+    // Another copy shares the textures and the composables that the source wears.
     private IControlModel CopyOf(IControl source)
     {
         if (source is Composition)
             return ControlCloner.CloneWithNewGuids(source.ToModel());
 
         var textures = ControlRepository.Textures.Where(texture => texture != source).Select(texture => texture.ID);
-        return ControlCloner.CloneSharing(source.ToModel(), textures);
+        var composables = ControlRepository.Controls.Where(control => control is IComposable && control != source).Select(control => control.ID);
+        return ControlCloner.CloneSharing(source.ToModel(), textures.Concat(composables));
     }
 
     // The add and the action are one undo step.

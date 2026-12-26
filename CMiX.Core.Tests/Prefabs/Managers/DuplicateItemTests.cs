@@ -346,6 +346,21 @@ public class DuplicateItemTests
     }
 
     [Fact]
+    public void DuplicateItem_AnEntityThatWearsAGroup_SharesTheGroup()
+    {
+        var (provider, _, layers, compositions) = CompositionWithLayers(1);
+        var layer = layers[0];
+        var entity = (Entity)AddTo(layer.ModelEntityManager, typeof(Entity));
+        var group = (Composition)AddTo(compositions, typeof(Composition));
+        entity.Texture.DiffuseTexture.TextureManager.AddExistingItem(group);
+
+        var copy = (Entity)layer.ModelEntityManager.DuplicateItem(entity);
+
+        Assert.Same(group, TextureOf(copy));
+        Assert.Equal(2, provider.GetRequiredService<ControlRepository>().Compositions.Count());
+    }
+
+    [Fact]
     public void DuplicateItem_OfALayerWithATexturedEntity_SharesTheTexture()
     {
         var (provider, _, composition, layer, _, texture) = CompositionWithATexturedEntity();

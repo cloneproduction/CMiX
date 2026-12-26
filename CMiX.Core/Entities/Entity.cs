@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 using CMiX.Core.Colors;
+using CMiX.Core.Compositing;
 using CMiX.Core.Materials;
 using CMiX.Core.Modulation.Modifiers;
 using CMiX.Core.Prefabs;
@@ -25,6 +26,9 @@ public partial class Entity : Item, IModelEntity, ITexturable, IModifiable, IDis
         Color = parts.Make<Color>();
         Texture = parts.Make<Texture>();
         Material = parts.Make<Material>();
+
+        Texture.DiffuseTexture.TextureManager.CanAddExistingItem =
+            control => control is not IComposable worn || !ComposableLoopRules.WouldLoop(this, worn);
     }
 
     public PrefabManager ModifierManager { get; set; }
