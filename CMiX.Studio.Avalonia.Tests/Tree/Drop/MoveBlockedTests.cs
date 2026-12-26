@@ -62,6 +62,6 @@ public class MoveBlockedTests
         var (tree, _, _, _) = CreateScene();
 
         Assert.True(tree.CanDrop(tree.CompositionNodes()[0], tree.CompositionNodes()[1], DropPosition.After));
-        Assert.False(tree.CanDrop(tree.CompositionNodes()[0], tree.CompositionNodes()[1], DropPosition.Inside));
+        Assert.False(tree.CanDrop(tree.CompositionNodes()[0], tree.CompositionNodes()[1].Children[0], DropPosition.Inside));
     }
 }

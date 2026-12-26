@@ -24,7 +24,7 @@ public sealed class TreeFileDropRules
         this.transactions = transactions;
     }
 
-    // No node, or a node under no composition, gives null: the drop then makes a new composition.
+    // No node, or a node under no composition, gives null: the drop then goes to the root.
     public TreeNode? FindTarget(TreeNode? hovered) =>
         hovered is null ? null : TreeWalk.ParentsOf(hovered).Prepend(hovered).FirstOrDefault(entry => entry.Item is ComposableBase);
 
@@ -35,6 +35,8 @@ public sealed class TreeFileDropRules
 
     public bool CanDrop(IEnumerable<string> paths) => paths.Any(pathDrop.AcceptsItem);
 
+    // A scene takes each file as an entity. A stack (a composition or the root) takes the texture of a file.
+    // A file with no texture (a geometry, a text) goes as an entity into a new scene of the stack.
     public void Drop(TreeNode? hovered, IReadOnlyList<string> paths)
     {
         var accepted = paths.Where(pathDrop.AcceptsItem).ToList();
@@ -50,13 +52,42 @@ public sealed class TreeFileDropRules
                     AddPaths(layer, accepted);
                     break;
                 case Composition composition:
-                    AddLayerWithPaths(composition, accepted);
+                    AddToStack(composition, accepted);
                     break;
                 default:
-                    compositions.AddItem(typeof(Composition), item => AddLayerWithPaths((Composition)item, accepted));
+                    AddToRoot(accepted);
                     break;
             }
         }
+    }
+
+    private void AddToStack(Composition composition, IReadOnlyList<string> paths)
+    {
+        foreach (var path in paths.Where(pathDrop.AcceptsTexture))
+            pathDrop.AddTexture(composition.LayerManager, path);
+
+        var others = paths.Where(path => !pathDrop.AcceptsTexture(path)).ToList();
+        if (others.Count > 0)
+            AddLayerWithPaths(composition, others);
+    }
+
+    private void AddToRoot(IReadOnlyList<string> paths)
+    {
+        foreach (var path in paths.Where(pathDrop.AcceptsTexture))
+            AddTextureToRoot(path);
+
+        var others = paths.Where(path => !pathDrop.AcceptsTexture(path)).ToList();
+        if (others.Count > 0)
+            compositions.AddItem(typeof(Composition), item => AddLayerWithPaths((Composition)item, others));
+    }
+
+    // A root item on output 0 shows on no output.
+    private void AddTextureToRoot(string path)
+    {
+        var before = compositions.ManagerData.Items.ToList();
+        pathDrop.AddTexture(compositions, path);
+        foreach (var added in compositions.ManagerData.Items.Except(before).OfType<IComposable>())
+            added.SelectedOutput.Value = 1;
     }
 
     private void AddLayerWithPaths(Composition composition, IReadOnlyList<string> paths) =>

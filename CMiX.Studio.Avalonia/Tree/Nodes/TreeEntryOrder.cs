@@ -25,6 +25,7 @@ public static class TreeEntryOrder
         return node.Parent;
     }
 
-    public static TreeNode? CompositionOf(TreeNode node) =>
-        TreeWalk.ParentsOf(node).Prepend(node).FirstOrDefault(entry => entry.Item is Composition);
+    // The stack that holds the row, else the stack that holds the nearest row above it. Null for a row under no stack.
+    public static TreeList? StackAbove(TreeNode node) =>
+        TreeWalk.ParentsOf(node).Prepend(node).FirstOrDefault(entry => entry.Item is not null && entry.IsInStack)?.List;
 }

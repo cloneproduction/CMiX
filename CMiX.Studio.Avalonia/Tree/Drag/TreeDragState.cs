@@ -23,9 +23,9 @@ public sealed class TreeDragState
     // A group has a fixed place in its layer.
     public bool CanDrag(TreeNode node) => node.Item is not null && node.Owner is not null;
 
-    // The marker shows nothing over a blocked entry.
+    // The marker shows nothing at a place that the drop refuses.
     public bool CanDrop(TreeNode source, TreeNode target, DropPosition position) =>
-        !target.IsDropBlocked && dropRules.CanDrop(source, target, position);
+        dropRules.CanDrop(source, target, position) && dropRules.RefusalOf(source, target, position) is null;
 
     public void MarkEntries(TreeNode root, TreeNode source) => MarkEntries(root, [source]);
 
@@ -53,17 +53,17 @@ public sealed class TreeDragState
 
         var isTarget = node != root
             && (sources.All(source => dropRules.IsInsideTarget(source, node)) || sources.All(source => dropRules.IsNeighbor(source, node)));
-        var reason = node != root ? ReasonOf(node, sources, isTarget) : null;
+        var reason = node != root ? ReasonOf(node, sources) : null;
 
         node.ShowDragLook(new DragLook(below, reason));
         marked.Add(node);
         return below || (isTarget && reason is null);
     }
 
-    private string? ReasonOf(TreeNode node, IReadOnlyList<TreeNode> sources, bool isTarget)
+    private string? ReasonOf(TreeNode node, IReadOnlyList<TreeNode> sources)
     {
         foreach (var source in sources)
-            if ((isTarget || dropRules.IsTargetByKind(source, node)) && dropRules.BlockReason(source, node) is { } reason)
+            if (dropRules.BlockReason(source, node) is { } reason)
                 return reason;
         return null;
     }

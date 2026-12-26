@@ -5,6 +5,8 @@ using CMiX.Core.Entities;
 using CMiX.Core.Modulation.Modifiers;
 using CMiX.Core.Prefabs;
 using CMiX.Core.Rendering.Lights;
+using CMiX.Core.Texturing.Filters;
+using CMiX.Core.Texturing.Sources;
 using CMiX.Foundation;
 using CMiX.Studio.Avalonia.Tests.Support;
 using CMiX.Studio.Avalonia.Tree.Drop;
@@ -76,6 +78,40 @@ public class TreeMoveTests
     private static Shown[] ShownEntries(TreeSnapshot snapshot, IControl moved) =>
         snapshot.VisibleEntries().Where(entry => !IsUnder(entry.Key.Parent, moved)).Select(entry => new Shown(entry.Key, entry.Depth)).ToArray();
 
+    // The models of the entries of the tree, read before a drop.
+    internal static IReadOnlySet<object> ModelsOf(TreeSnapshot snapshot) =>
+        snapshot.AllEntries().Select(entry => entry.Key.Model).ToHashSet(ReferenceEqualityComparer.Instance);
+
+    // The entries that show outside the moved items. A row that the drop makes compares by its depth and its kind:
+    // the type of its item is the model of its key, because the move cannot know the item that the drop makes.
+    internal static Shown[] ShownEntries(TreeSnapshot snapshot, IReadOnlySet<object> known, IReadOnlyList<IControl> moved)
+    {
+        var shown = new List<Shown>();
+        CollectShown(snapshot.Roots, null, known, moved, shown);
+        return shown.ToArray();
+    }
+
+    private static void CollectShown(IEnumerable<TreeEntry> entries, TreeEntryKey? parent, IReadOnlySet<object> known, IReadOnlyList<IControl> moved, List<Shown> shown)
+    {
+        foreach (var entry in entries)
+        {
+            var key = new TreeEntryKey(ModelIn(entry, known), parent);
+            if (!moved.Any(item => IsUnder(parent, item)))
+                shown.Add(new Shown(key, entry.Depth));
+
+            if (entry.IsExpanded)
+                CollectShown(entry.Children, key, known, moved, shown);
+        }
+    }
+
+    private static object ModelIn(TreeEntry entry, IReadOnlySet<object> known)
+    {
+        if (entry.NewItemType is { } made)
+            return made;
+
+        return known.Contains(entry.Key.Model) ? entry.Key.Model : entry.Key.Model.GetType();
+    }
+
     internal static bool IsUnder(TreeEntryKey? key, IControl moved)
     {
         for (; key is not null; key = key.Parent)
@@ -96,17 +132,18 @@ public class TreeMoveTests
             var slot = SlotsOf(scene, source)[index];
             var moved = source.Item!;
 
-            var expected = ShownEntries(MoveOf(scene, source, slot), moved);
+            var known = ModelsOf(TreeSnapshot.Of(scene.Tree.Roots));
+
+            var expected = ShownEntries(MoveOf(scene, source, slot), known, [moved]);
             scene.Tree.Drop(source, slot.Target, slot.Position);
 
-            Assert.Equal(expected, ShownEntries(TreeSnapshot.Of(scene.Tree.Roots), moved));
+            Assert.Equal(expected, ShownEntries(TreeSnapshot.Of(scene.Tree.Roots), known, [moved]));
         }
 
         return count;
     }
 
-    // No filter: the move of the last filter removes the Scene row, and 9.6 makes the preview add or remove the Scene row.
-    public static TheoryData<string> Sources => ["composition", "layer", "layer of B", "entity", "entity of B", "modifier", "camera"];
+    public static TheoryData<string> Sources => ["composition", "layer", "layer of B", "entity", "entity of B", "modifier", "camera", "filter"];
 
     private static TreeNode SourceOf(Scene scene, string name) => name switch
     {
@@ -127,6 +164,53 @@ public class TreeMoveTests
         var count = await AssertEverySlotGivesTheEntriesOfTheRealDrop(CreateScene, scene => SourceOf(scene, name));
 
         Assert.True(count > 1, name);
+    }
+
+    // The scene of CreateScene, and the stack of A also holds a texture with one own filter and a texture with no filter.
+    private static Scene CreateTextureScene() => Opened(TreeFixtures.CreateScene([2, 2], FillWithTextures));
+
+    private static void FillWithTextures(Scene scene)
+    {
+        Fill(scene);
+        scene.A.LayerManager.AddItem(typeof(CheckerBoard));
+        ((CheckerBoard)scene.A.LayerManager.ManagerData.Items[^1]).TextureModifierManager.AddItem(typeof(Blur));
+        scene.A.LayerManager.AddItem(typeof(CheckerBoard));
+    }
+
+    private static TreeNode TextureSourceOf(Scene scene, string name) => name switch
+    {
+        "texture with a filter" => scene.NodeA.Children[2],
+        "texture with no filter" => scene.NodeA.Children[3],
+        "filter of the texture" => scene.NodeA.Children[2].Children[0],
+        _ => scene.Rows<FiltersGroup>(1)[0]
+    };
+
+    public static TheoryData<string> TextureSources => ["texture with a filter", "texture with no filter", "filter of the texture", "filter of a layer"];
+
+    // The last own filter that leaves a texture takes its Source row away, and the first one that comes makes the row.
+    [Theory]
+    [MemberData(nameof(TextureSources))]
+    public async Task Of_EverySlotOfATreeWithTextures_GivesTheEntriesOfTheRealDrop(string name)
+    {
+        var count = await AssertEverySlotGivesTheEntriesOfTheRealDrop(CreateTextureScene, scene => TextureSourceOf(scene, name));
+
+        Assert.True(count > 1, name);
+    }
+
+    [Theory]
+    [MemberData(nameof(TextureSources))]
+    public void PlaceOf_EverySlotOfATreeWithTextures_EqualsThePlaceInTheLayoutOfTheMove(string name)
+    {
+        var scene = CreateTextureScene();
+        var source = TextureSourceOf(scene, name);
+        var snapshot = TreeSnapshot.Of(scene.Tree.Roots);
+        var entry = EntryOf(snapshot, source);
+        var slots = SlotsOf(scene, source);
+
+        var places = slots.Select(TreeCountedTree.Of(snapshot, entry, TreeSizes.Default).PlaceOf).ToArray();
+
+        Assert.NotEmpty(slots);
+        Assert.Equal(slots.Select(slot => PlaceByMoveOf(snapshot, entry, slot)), places);
     }
 
     public static TheoryData<string> SharedSources => ["modifier of the shared entity", "modifier", "entity"];
@@ -191,7 +275,7 @@ public class TreeMoveTests
     private static TreePlace? PlaceByMoveOf(TreeSnapshot snapshot, TreeEntry source, TreeSlot slot)
     {
         var moved = TreeMove.Of(snapshot, source, slot);
-        return moved.EntryOf(source.Node!) is { } entry ? TreeLayout.Of(moved, TreeSizes.Default).PlaceOf(entry.Key) : null;
+        return TreeMove.PlaceEntryOf(moved, TreeMovePlan.Of(source, slot)) is { } entry ? TreeLayout.Of(moved, TreeSizes.Default).PlaceOf(entry.Key) : null;
     }
 
     [Theory]
@@ -309,15 +393,17 @@ public class TreeMoveTests
         var scene = CreateSharedCardScene();
         var source = Modifier(scene, 0, 0);
         var modifiers = ((Entity)LayerOfB(scene, 1).ModelEntityManager.ManagerData.Items[0]).ModifierManager;
-        var slot = SlotAt(scene, source, new ListPlace(modifiers, 0));
+        var slot = SlotAt(scene, source, new ListPlace(modifiers, 0) { Action = DropAction.Copy });
         var item = source.Item!;
+        var known = ModelsOf(TreeSnapshot.Of(scene.Tree.Roots));
 
         var moved = MoveOf(scene, source, slot);
         scene.Tree.Drop(source, slot.Target, slot.Position);
 
+        // The modifier stays, and each card of the shared entity shows a copy.
         var entries = AllEntries(moved.Roots).Where(entry => ReferenceEquals(entry.Key.Model, item)).ToArray();
-        Assert.Equal(2, entries.Length);
-        Assert.Equal(ShownEntries(TreeSnapshot.Of(scene.Tree.Roots), item), ShownEntries(moved, item));
+        Assert.Equal(3, entries.Length);
+        Assert.Equal(ShownEntries(TreeSnapshot.Of(scene.Tree.Roots), known, [item]), ShownEntries(moved, known, [item]));
     }
 
     [Fact]
@@ -327,14 +413,17 @@ public class TreeMoveTests
         var source = Modifier(scene, 0, 0);
         var shared = Entity(scene, 1);
 
-        var moved = MoveOf(scene, source, SlotAt(scene, source, new ListPlace(((Entity)shared.Item!).ModifierManager, 1)));
+        var moved = MoveOf(scene, source, SlotAt(scene, source, new ListPlace(((Entity)shared.Item!).ModifierManager, 1) { Action = DropAction.Copy }));
 
+        // The modifier stays, and each card of the shared entity shows the marker of a copy.
         var entries = AllEntries(moved.Roots).Where(entry => ReferenceEquals(entry.Key.Model, source.Item)).ToArray();
-        Assert.Equal(2, entries.Length);
+        Assert.Equal(3, entries.Length);
         Assert.Same(source, entries[0].Node);
         Assert.Null(entries[1].Node);
+        Assert.Null(entries[2].Node);
+        Assert.All(entries.Skip(1), entry => Assert.Equal(source.Item!.GetType(), entry.NewItemType));
         // The modifier, the shared entity, the Scene row, then layer 2 of A.
-        Assert.Same(scene.LayerOfA(1), entries[1].Key.Parent!.Parent!.Parent!.Model);
+        Assert.Same(scene.LayerOfA(1), entries[2].Key.Parent!.Parent!.Parent!.Model);
         Assert.True(EntryOf(moved, scene.LayerNodeOfA(1)).IsExpanded);
     }
 
@@ -343,10 +432,12 @@ public class TreeMoveTests
     {
         public TwoListCase()
         {
-            var scene = TreeFixtures.CreateScene(fill: s => AddEntitiesAndCameras(s.Layer));
-            Entry = EntryOfEntitiesAndCameras(scene);
+            Scene = TreeFixtures.CreateScene(fill: s => AddEntitiesAndCameras(s.Layer));
+            Entry = EntryOfEntitiesAndCameras(Scene);
             Entry.IsExpanded = true;
         }
+
+        public Scene Scene { get; }
 
         public TreeNode Entry { get; }
 
@@ -374,7 +465,7 @@ public class TreeMoveTests
             var moved = move.Source.Item!;
 
             var expected = ShownEntries(TreeMove.Of(snapshot, EntryOf(snapshot, move.Source), slot), moved);
-            new TreeDropRules().Drop(move.Source, slot.Target, slot.Position);
+            move.Scene.Drop(move.Source, slot.Target, slot.Position);
 
             Assert.Equal(expected, ShownEntries(move.Snapshot(), moved));
         }

@@ -78,15 +78,16 @@ public class TreeBrightEntriesTests
     }
 
     [Fact]
-    public void Of_AnEntity_DimsTheCompositionsAndTheModifiersOfAnEntity()
+    public void Of_AnEntity_KeepsTheCompositionsBrightAndDimsTheModifiersOfAnEntity()
     {
         var scene = CreateScene();
         var modifiers = Scene.Rows<ModifiersGroup>(Entity(scene, 0));
 
         var light = LightOf(scene, Entity(scene, 1));
 
-        Assert.False(light.IsBright(Key(scene.NodeA)));
-        Assert.False(light.IsBright(Key(scene.NodeB)));
+        // A composition takes the entity in a new scene.
+        Assert.True(light.IsBright(Key(scene.NodeA)));
+        Assert.True(light.IsBright(Key(scene.NodeB)));
         Assert.False(light.IsBright(Key(modifiers[0])));
         Assert.False(light.IsBright(Key(modifiers[1])));
     }
@@ -120,7 +121,7 @@ public class TreeBrightEntriesTests
     }
 
     [Fact]
-    public void Of_AComposition_KeepsTheCompositionsBrightAndDimsTheEntities()
+    public void Of_AComposition_KeepsTheCompositionsAndTheEntitiesThatCanWearItBright()
     {
         var scene = CreateScene();
 
@@ -128,6 +129,6 @@ public class TreeBrightEntriesTests
 
         Assert.True(light.IsBright(Key(scene.NodeB)));
         Assert.False(light.IsBright(Key(Entity(scene, 0))));
-        Assert.False(light.IsBright(Key(EntityOfB(scene))));
+        Assert.True(light.IsBright(Key(EntityOfB(scene))));
     }
 }

@@ -44,7 +44,7 @@ public class TreeSlotsTests
     private TreeSnapshot MovedIntoTheSharedEntity(Scene scene, TreeNode source)
     {
         var live = TreeSnapshot.Of(scene.Tree.Roots);
-        var place = new ListPlace(((Entity)Entity(scene, 0, 1).Item!).ModifierManager, 1);
+        var place = new ListPlace(((Entity)Entity(scene, 0, 1).Item!).ModifierManager, 1) { Action = DropAction.Copy };
         var slot = new TreeSlots(service).Of(live, source).Single(found => found.ListPlace == place);
         return TreeMove.Of(live, live.VisibleEntries().Single(entry => ReferenceEquals(entry.Node, source)), slot);
     }
@@ -80,7 +80,7 @@ public class TreeSlotsTests
         var slots = SlotsOf(scene, Entity(scene, 0, 0));
 
         Assert.DoesNotContain(slots, slot => ReferenceEquals(slot.ListPlace.List, scene.LayerOfA(1).ModelEntityManager));
-        Assert.DoesNotContain(slots, slot => slot.Target.IsOrIsUnder(scene.LayerNodeOfA(1)));
+        Assert.DoesNotContain(slots, slot => slot.Target.IsOrIsUnder(scene.LayerNodeOfA(1)) && !ReferenceEquals(slot.Target, scene.LayerNodeOfA(1)));
     }
 
     [Fact]
@@ -151,16 +151,18 @@ public class TreeSlotsTests
     }
 
     [Fact]
-    public void Of_AComposition_GivesNoSlotInsideAnEntity()
+    public void Of_AComposition_GivesASlotInsideAnEntityOfAnotherCompositionOnly()
     {
         var scene = CreateOpenScene();
         var entity = Entity(scene, 0, 0);
+        var entityOfB = EntityOfB(scene);
 
         var slots = SlotsOf(scene, scene.NodeA);
 
         Assert.False(service.CanDrop(scene.NodeA, entity, DropPosition.Inside));
         Assert.DoesNotContain(slots, slot => ReferenceEquals(slot.Target, entity));
-        Assert.All(slots, slot => Assert.Same(scene.Project.CompositionManager, slot.ListPlace.List));
+        var worn = Assert.Single(slots, slot => ReferenceEquals(slot.Target, entityOfB) && slot.Position == DropPosition.Inside);
+        Assert.Equal(DropAction.Wear, worn.ListPlace.Action);
     }
 
     [Fact]
@@ -169,12 +171,13 @@ public class TreeSlotsTests
         var scene = CreateOpenSharedScene();
         var source = Modifier(scene, 0, 0);
         var moved = MovedIntoTheSharedEntity(scene, source);
-        var noNode = AllEntries(moved.Roots).Single(entry => entry.Node is null);
+        var noNode = AllEntries(moved.Roots).Where(entry => entry.Node is null).ToArray();
 
         var slots = new TreeSlots(service).Of(moved, source);
 
+        Assert.NotEmpty(noNode);
         Assert.NotEmpty(slots);
-        Assert.DoesNotContain(slots, slot => slot.ShownTarget.Equals(noNode.Key));
+        Assert.DoesNotContain(slots, slot => noNode.Any(entry => slot.ShownTarget.Equals(entry.Key)));
     }
 
     [Fact]

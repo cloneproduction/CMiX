@@ -44,7 +44,7 @@ public sealed partial class ProjectTree : ObservableObject, IDisposable, ITreeNo
 
     public ProjectTree(Project project, TransactionManager transactions, Log log,
         ShortcutMap shortcuts, PathDropRules pathDrop, InterfaceState interfaceState, VisibilityProcessor visibility,
-        SoloRules soloRules)
+        SoloRules soloRules, StackRules stackRules)
     {
         this.transactions = transactions;
         this.visibility = visibility;
@@ -58,7 +58,7 @@ public sealed partial class ProjectTree : ObservableObject, IDisposable, ITreeNo
         fileDrop = new TreeFileDropRules(pathDrop, compositions, transactions);
         edit = new TreeEdit(transactions);
         dragState = new TreeDragState(dropRules);
-        drop = new TreeDrop(dropRules, log);
+        drop = new TreeDrop(dropRules, log, stackRules, transactions);
         search = new TreeSearch();
         openState = new TreeOpenState(Views);
         // The rows under the root are the items of the root stack: no Project row.

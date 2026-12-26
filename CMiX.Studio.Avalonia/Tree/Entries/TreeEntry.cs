@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2017-2026 CloneProduction Shanghai Company Limited and CMiX contributors
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using CMiX.Core.Prefabs.Managers;
@@ -16,6 +17,10 @@ public sealed record TreeEntry(TreeEntryKey Key, TreeNode? Node, int Depth, bool
 
     // The lists that the entry shows as its children, in their order.
     public IReadOnlyList<PrefabManager> Lists { get; init; } = [];
+
+    // The type of the item that the drop makes for this entry: a new scene or a copy. The entry is a marker, and its model is the dragged item.
+    // Null for an entry of an item that exists.
+    public Type? NewItemType { get; init; }
 
     // The root entry of a snapshot: its children are the top entries, and their keys have no parent.
     public bool IsRoot => Depth < 0;

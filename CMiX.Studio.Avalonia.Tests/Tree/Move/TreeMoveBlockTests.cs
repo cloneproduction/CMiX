@@ -71,7 +71,7 @@ public class TreeMoveBlockTests
     private static TreePlace? PlaceByMoveOf(TreeSnapshot snapshot, TreeBlock block, TreeSlot slot)
     {
         var moved = TreeMove.Of(snapshot, block, slot);
-        return moved.EntryOf(block.Pressed.Node!) is { } entry ? TreeLayout.Of(moved, TreeSizes.Default).PlaceOf(entry.Key) : null;
+        return TreeMove.PlaceEntryOf(moved, TreeMovePlan.Of(block, slot)) is { } entry ? TreeLayout.Of(moved, TreeSizes.Default).PlaceOf(entry.Key) : null;
     }
 
     [Theory]
@@ -91,9 +91,6 @@ public class TreeMoveBlockTests
 
     public static TheoryData<string> BlockNames => new(Blocks);
 
-    // The real tree opens the entries of a moved card. The view restores them after the drop.
-    private static Shown[] ShownEntriesOutsideTheBlock(TreeSnapshot snapshot, IReadOnlyList<IControl> block) =>
-        snapshot.VisibleEntries().Where(entry => !block.Any(item => IsUnder(entry.Key.Parent, item))).Select(entry => new Shown(entry.Key, entry.Depth)).ToArray();
 
     [Theory]
     [MemberData(nameof(BlockNames))]
@@ -111,10 +108,13 @@ public class TreeMoveBlockTests
             var slot = SlotsOf(snapshot, block)[index];
             var items = nodes.Nodes.Select(node => node.Item!).ToArray();
 
-            var expected = ShownEntriesOutsideTheBlock(TreeMove.Of(snapshot, block, slot), items);
+            var known = ModelsOf(snapshot);
+
+            // The real tree opens the entries of a moved card. The view restores them after the drop.
+            var expected = ShownEntries(TreeMove.Of(snapshot, block, slot), known, items);
             scene.Tree.DropBlock(nodes.Nodes, nodes.Nodes[nodes.PressedIndex], slot.Target, slot.Position);
 
-            Assert.Equal(expected, ShownEntriesOutsideTheBlock(TreeSnapshot.Of(scene.Tree.Roots), items));
+            Assert.Equal(expected, ShownEntries(TreeSnapshot.Of(scene.Tree.Roots), known, items));
         }
 
         Assert.True(count > 1, name);
@@ -151,7 +151,7 @@ public class TreeMoveBlockTests
         var slots = SlotsOf(snapshot, BlockOf(snapshot, new BlockNodes([Entity(scene, 0), Entity(scene, 1)], 0)));
 
         Assert.NotEmpty(slots);
-        Assert.DoesNotContain(slots, slot => ReferenceEquals(TreeEntryOrder.CompositionOf(slot.Target), scene.NodeB));
+        Assert.DoesNotContain(slots, slot => slot.Target.IsOrIsUnder(scene.NodeB));
     }
 
     // A light takes the translate modifier and refuses the scale modifier.

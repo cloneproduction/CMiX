@@ -28,37 +28,45 @@ public static class TreeDropText
     public static string SharesWithOtherLayers(IReadOnlyList<IPrefab> blocking) =>
         $"It shares {string.Join(", ", blocking.Select(item => $"\"{item.Name.Value}\""))} with other layers";
 
-    public static string DescribeBlock(TreeNode source, TreeNode target, IReadOnlyList<IPrefab> blocking)
+    public static string DescribeBlock(TreeNode source, TreeNode target, DropPosition position, IReadOnlyList<IPrefab> blocking)
     {
+        var to = Quoted(ReceiverOf(target, position));
         if (source.Item is not Layer)
         {
-            var toLayer = LayerNameOf(target);
-            var fromComposition = TreeEntryOrder.CompositionOf(source)?.Header ?? string.Empty;
+            var fromStack = Quoted(TreeEntryOrder.StackAbove(source)?.OwnerItem);
             var layers = string.Join(", ", blocking.Select(layer => $"\"{layer.Name.Value}\""));
 
-            return $"Cannot move \"{source.Header}\" to \"{toLayer}\".\n"
-                + $"This item is also used by other layers of \"{fromComposition}\": {layers}.\n"
+            return $"Cannot move \"{source.Header}\" to {to}.\n"
+                + $"This item is also used by other layers of {fromStack}: {layers}.\n"
                 + "An item can belong to one composition only. "
                 + "Remove the item from the other layers first, or duplicate it, then move it.";
         }
 
-        var layer = source.Header;
-        var from = TreeEntryOrder.CompositionOf(source)?.Header ?? string.Empty;
-        var to = TreeEntryOrder.CompositionOf(target)?.Header ?? string.Empty;
+        var from = Quoted(source.List?.OwnerItem);
         var names = string.Join(", ", blocking.Select(item => item.Name.Value));
 
-        return $"Cannot move \"{layer}\" to \"{to}\".\n"
-            + $"This layer shares items with other layers of \"{from}\": {names}.\n"
+        return $"Cannot move \"{source.Header}\" to {to}.\n"
+            + $"This layer shares items with other layers of {from}: {names}.\n"
             + "An item can belong to one composition only. "
             + "Remove the item from the other layers first, or duplicate it, then move the layer.";
     }
 
-    private static string LayerNameOf(TreeNode target)
+    // The item that gets the drop: the target for a drop inside, else the owner of the list of the target.
+    private static IControl? ReceiverOf(TreeNode target, DropPosition position)
     {
-        if (target.Item is Layer)
-            return target.Header;
+        if (position == DropPosition.Inside)
+            return target.Item ?? target.SourceOf;
 
-        return NameOf(target.List?.OwnerItem ?? target.SourceOf);
+        return target.List?.OwnerItem;
+    }
+
+    // The project has no name in the tree: its stack is the root.
+    private static string Quoted(IControl? owner)
+    {
+        if (owner is Project)
+            return "the root";
+
+        return $"\"{NameOf(owner)}\"";
     }
 
     private static string NameOf(IControl? owner) => (owner as IPrefab)?.Name.Value ?? string.Empty;

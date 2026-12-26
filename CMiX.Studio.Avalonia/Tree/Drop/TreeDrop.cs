@@ -4,6 +4,10 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using CMiX.Core.Compositing;
+using CMiX.Core.Prefabs.Managers;
+using CMiX.Foundation;
+using CMiX.Foundation.Undo;
 using CMiX.Studio.Avalonia.Shell.Logs;
 using CMiX.Studio.Avalonia.Tree.Nodes;
 
@@ -13,25 +17,95 @@ public sealed class TreeDrop
 {
     private readonly TreeDropRules dropRules;
     private readonly Log log;
+    private readonly StackRules stackRules;
+    private readonly TransactionManager transactions;
 
-    public TreeDrop(TreeDropRules dropRules, Log log)
+    public TreeDrop(TreeDropRules dropRules, Log log, StackRules stackRules, TransactionManager transactions)
     {
         this.dropRules = dropRules;
         this.log = log;
+        this.stackRules = stackRules;
+        this.transactions = transactions;
+    }
+
+    // The drop itself. Each drop is one undo step.
+    public DropOutcome Drop(TreeNode source, TreeNode target, DropPosition position)
+    {
+        if (dropRules.PlaceOf(source, target, position) is not { } place)
+            return DropOutcome.None;
+
+        var item = source.Item!;
+        var owner = source.Owner!;
+        if (ReferenceEquals(place.List, owner))
+        {
+            place.List.MoveItemTo(item, TreeDropRules.NewIndex(source, place.Index));
+            return new DropOutcome(true, []);
+        }
+
+        if (dropRules.RefusalOf(source, target, position) is { } refusal)
+            return refusal;
+
+        return place.Action switch
+        {
+            DropAction.MoveInNewScene => MoveInNewScene(item, owner, place),
+            DropAction.Wear => Wear(item, place),
+            DropAction.Copy => Copy(item, place),
+            _ => Move(item, owner, place, TreeDropRules.ListAt(source, target, position)!)
+        };
+    }
+
+    // A move into a stack also sets the output of the item.
+    private DropOutcome Move(IControl item, PrefabManager owner, ListPlace place, TreeList list)
+    {
+        if (TreeDropRules.IsStack(list))
+            return DropOutcome.From(stackRules.MoveItem(item, owner, place.List, place.Index));
+
+        return DropOutcome.From(place.List.MoveItemToManager(item, owner, place.Index));
+    }
+
+    private DropOutcome MoveInNewScene(IControl item, PrefabManager owner, ListPlace place)
+    {
+        if (stackRules.MoveItemInNewScene(item, owner, place.List, place.Index) is null)
+            return DropOutcome.None;
+
+        return new DropOutcome(true, []);
+    }
+
+    private static DropOutcome Wear(IControl item, ListPlace place)
+    {
+        place.List.AddExistingItem(item);
+        if (!place.List.ManagerData.Items.Contains(item))
+            return DropOutcome.None;
+
+        return new DropOutcome(true, []);
+    }
+
+    // The copy and its place are one undo step.
+    private DropOutcome Copy(IControl item, ListPlace place)
+    {
+        using (transactions.Begin())
+        {
+            if (place.List.DuplicateItem(item) is not { } copy)
+                return DropOutcome.None;
+
+            place.List.MoveItemTo(copy, place.Index);
+            return new DropOutcome(true, []) { Copy = copy };
+        }
     }
 
     public DropMove Move(TreeNode root, TreeNode source, TreeNode target, DropPosition position)
     {
-        var movedItem = source.Item;
         var owner = position == DropPosition.Inside ? TreeDropRules.HolderInside(source, target) : target.Parent;
-        var outcome = dropRules.Drop(source, target, position);
+        var movedItem = source.Item;
+        var outcome = Drop(source, target, position);
         if (!outcome.Moved)
             return new DropMove(outcome, null);
 
         OpenHolders(owner);
 
         // Search under the holder only. A shared item is also under other layers.
-        var moved = TreeWalk.FindNode((owner ?? root).Children, node => ReferenceEquals(node.Item, movedItem));
+        var landed = outcome.Copy ?? movedItem;
+        var moved = TreeWalk.FindNode((owner ?? root).Children, node => ReferenceEquals(node.Item, landed));
         return new DropMove(outcome, moved);
     }
 
@@ -48,7 +122,7 @@ public sealed class TreeDrop
         {
             var move = Move(root, source, anchor, at);
             if ((move.MovedNode ?? StayingNodeOf(source, anchor, at, move.Outcome)) is not { } landed)
-                return new DropBlockMove(moved, new DropRefusal(source, anchor, move.Outcome));
+                return new DropBlockMove(moved, new DropRefusal(source, anchor, at, move.Outcome));
 
             moved.Add(landed);
             anchor = landed;
@@ -61,7 +135,7 @@ public sealed class TreeDrop
     // Every entry of the block lands in the list of the target, so each entry is read against the target before any entry moves.
     private DropRefusal? RefusalOf(IReadOnlyList<TreeNode> nodes, TreeNode target, DropPosition position) =>
         nodes
-            .Select(source => dropRules.RefusalOf(source, target, position) is { } outcome ? new DropRefusal(source, target, outcome) : null)
+            .Select(source => dropRules.RefusalOf(source, target, position) is { } outcome ? new DropRefusal(source, target, position, outcome) : null)
             .FirstOrDefault(refusal => refusal is not null);
 
     // A drop in the list of the entry that moves nothing and has no reason leaves the entry in its place.
@@ -71,12 +145,12 @@ public sealed class TreeDrop
         return !outcome.Moved && outcome.Blocking.Count == 0 && ReferenceEquals(source.Owner, list) ? source : null;
     }
 
-    public void LogBlock(TreeNode source, TreeNode target, DropOutcome outcome)
+    public void LogBlock(TreeNode source, TreeNode target, DropPosition position, DropOutcome outcome)
     {
         if (outcome.Moved || outcome.Blocking.Count == 0)
             return;
 
-        log.Warning(dropRules.DescribeBlock(source, target, outcome.Blocking));
+        log.Warning(dropRules.DescribeBlock(source, target, position, outcome.Blocking));
     }
 
     private static void OpenHolders(TreeNode? owner)

@@ -29,10 +29,21 @@ public sealed partial class TreeNode
     // The list that the eye of a Scene row hides. The engine draws nothing of the scene when its entities are hidden.
     public PrefabManager? ListToHide => SourceOf is Layer scene ? scene.ModelEntityManager : null;
 
+    // The list of the own filters of a scene or a texture. Null for another item.
+    public static PrefabManager? OwnFiltersOf(object? item)
+    {
+        if (item is not (Layer or ITextureSource))
+            return null;
+
+        return (item as ITextureModifiable)?.TextureModifierManager;
+    }
+
+    // The lists that the source row of the item shows, in their order.
+    public static IReadOnlyList<PrefabManager> ListsOfSourceRow(IControl item) =>
+        TreeGroup.GroupsOf(item).Where(IsShownBySourceRow).Select(group => group.Manager).ToArray();
+
     private static bool ShowsSourceRow(IControl? item) =>
-        item is Layer or ITextureSource
-        && item is ITextureModifiable { TextureModifierManager: { } filters }
-        && filters.ManagerData.Items.Count > 0;
+        OwnFiltersOf(item) is { } filters && filters.ManagerData.Items.Count > 0;
 
     private static bool IsShownBySourceRow(TreeGroup group) => group is LayerGroup;
 

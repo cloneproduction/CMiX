@@ -41,8 +41,9 @@ public class TreeGrabTests : IDisposable
         public int UndoSteps => UndoCounts.StepsOf(Undo);
     }
 
-    // The order of the layers after the keys, as the original indices of the layers.
-    private sealed record Outcome(int[] Order, int UndoSteps);
+    // The order of the layers of the composition after the keys, as the original indices of the layers.
+    // RootIndex is the place of the first layer at the root, or -1 when it is in the composition.
+    private sealed record Outcome(int[] Order, int RootIndex, int UndoSteps);
 
     // One composition with three empty layers, in the tree of the left panel. The layer entries are closed. The composition is selected.
     private Scene Show()
@@ -98,29 +99,34 @@ public class TreeGrabTests : IDisposable
     {
         var screen = ShowNewTree();
         var before = screen.Layers;
+        var composition = screen.Composition;
         GrabFirstLayer(screen);
 
         Press(screen, keys);
 
-        return OutcomeOf(screen, before);
+        return OutcomeOf(screen, composition, before);
     }
 
-    private static Outcome OutcomeOf(Scene screen, Layer[] before) =>
-        new(screen.Layers.Select(layer => Array.IndexOf(before, layer)).ToArray(), screen.UndoSteps);
+    private static Outcome OutcomeOf(Scene screen, CMiX.Core.Compositing.Composition composition, Layer[] before) =>
+        new(composition.LayerManager.ManagerData.Items.Select(layer => Array.IndexOf(before, layer)).ToArray(),
+            screen.ViewModel.Project.CompositionManager.ManagerData.Items.IndexOf(before[0]),
+            screen.UndoSteps);
 
-    // The own place of the layer and the places that leave it where it is are no candidates. The candidates are the start, the place before the last layer and the end.
+    // The own place of the layer and the places that leave it where it is are no candidates. The candidates are, in tree order:
+    // the root before the composition, the start, the place before the last layer, the end, and the root after the composition.
     [AvaloniaTheory]
-    [InlineData("Down Enter", new[] { 1, 0, 2 }, 1)]
-    [InlineData("Down Down Enter", new[] { 1, 2, 0 }, 1)]
-    [InlineData("Down Down Down Enter", new[] { 1, 2, 0 }, 1)]
-    [InlineData("Down Down Down Up Enter", new[] { 1, 0, 2 }, 1)]
-    [InlineData("Down Down Down Down Down Enter", new[] { 1, 2, 0 }, 1)]
-    [InlineData("Up Enter", new[] { 0, 1, 2 }, 0)]
-    public void Enter_AfterTheKeys_GivesTheLayerOrderOfTheShownPlace(string keys, int[] order, int undoSteps)
+    [InlineData("Down Enter", new[] { 1, 0, 2 }, -1, 1)]
+    [InlineData("Down Down Enter", new[] { 1, 2, 0 }, -1, 1)]
+    [InlineData("Down Down Down Enter", new[] { 1, 2 }, 1, 1)]
+    [InlineData("Down Down Down Up Enter", new[] { 1, 2, 0 }, -1, 1)]
+    [InlineData("Down Down Down Down Down Enter", new[] { 1, 2 }, 1, 1)]
+    [InlineData("Up Enter", new[] { 1, 2 }, 0, 1)]
+    public void Enter_AfterTheKeys_GivesTheLayerOrderOfTheShownPlace(string keys, int[] order, int rootIndex, int undoSteps)
     {
         var outcome = NewGrab(keys);
 
         Assert.Equal(order, outcome.Order);
+        Assert.Equal(rootIndex, outcome.RootIndex);
         Assert.Equal(undoSteps, outcome.UndoSteps);
     }
 

@@ -30,7 +30,14 @@ internal sealed class TreeMoveCount
     // Null when the move gives the pressed entry no visible entry.
     public TreePlace? Place()
     {
-        if (tree.CountedPressed is not { } pressed || tree.ParentOf(pressed) is not { } list || !IsLeaving(list, pressed))
+        if (tree.CountedPressed is not { } pressed || tree.ParentOf(pressed) is not { } list)
+            return null;
+
+        // An item that stays gets a new entry in the holder.
+        if (plan.Pressed.Stays)
+            return PlaceInHolder();
+
+        if (!IsLeaving(list, pressed))
             return null;
 
         return plan.IsPressedInItsOwnList ? PlaceInItsOwnList(list) : PlaceInHolder();
@@ -46,10 +53,28 @@ internal sealed class TreeMoveCount
         if (tree.EntryOf(plan.Holder) is not { } holder || !changes.Holders.Contains(holder) || tree.EntryOfItemIn(holder, plan.Pressed.Item) is not null)
             return null;
 
-        return IndexAt(holder, InsertOf(holder)!.Index) is { } index
-            ? PlaceAt(new TreeEntryKey(Pressed.Key.Model, holder.Entry.KeyOfChildren), index + CountBeforePressedIn(holder), holder.Entry.Depth + 1)
-            : null;
+        if (IndexAt(holder, InsertOf(holder)!.Index) is not { } index)
+            return null;
+
+        if (plan.MakesAScene)
+            return PlaceOfNewScene(holder, index);
+
+        return PlaceAt(new TreeEntryKey(Pressed.Key.Model, holder.Entry.KeyOfChildren), index + CountBeforePressedIn(holder), holder.Entry.Depth + 1);
     }
+
+    // The marker of the new scene is the place of the drop: the members show under it, one level deeper.
+    // So the place is not the place of a drop into the scene below it.
+    private TreePlace PlaceOfNewScene(TreeCountedEntry holder, int index)
+    {
+        var sizes = tree.Sizes;
+        var depth = holder.Entry.Depth + 1;
+        var key = new TreeEntryKey(plan.Members[0].Item, holder.Entry.KeyOfChildren);
+        var areaHeight = (1 + plan.Members.Count) * sizes.Pitch - sizes.Gap;
+        return new TreePlace(key, index * sizes.Pitch, sizes.EntryHeight, areaHeight, depth, depth * sizes.Indent, true);
+    }
+
+    // The marker of a new scene is one entry above the members.
+    private int NewSceneCount => plan.MakesAScene ? 1 : 0;
 
     private TreeEntry Pressed => plan.Pressed.Entry;
 
@@ -160,7 +185,7 @@ internal sealed class TreeMoveCount
 
     // The entries that the move inserts in an entry of the list of the slot.
     private Insert? InsertOf(TreeCountedEntry entry) =>
-        changes.Holders.Contains(entry) ? new Insert(SlotIndexIn(entry), plan.Members.Sum(member => InsertCountOf(entry, member))) : null;
+        changes.Holders.Contains(entry) ? new Insert(SlotIndexIn(entry), NewSceneCount + plan.Members.Sum(member => InsertCountOf(entry, member))) : null;
 
     private sealed record Insert(int Index, int Count);
 }

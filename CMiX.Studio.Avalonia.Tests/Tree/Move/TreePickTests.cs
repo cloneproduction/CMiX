@@ -107,7 +107,8 @@ public class TreePickTests
     public void Nearest_TwoSlotsAtTheSameY_PicksTheSlotAtTheDepthOfThePointerX()
     {
         var scene = CreateScene();
-        var source = ModifierOfTheSecondLayer(scene);
+        // The last layer of A also goes after A, at the root: the same place on the screen, one level up.
+        var source = scene.LayerNodeOfA(1);
         var candidates = CandidatesOf(scene, source);
         var current = Assert.Single(candidates, candidate => ReferenceEquals(candidate.Slot.Target, source));
         var parentEnd = Assert.Single(candidates, candidate => candidate.Place.Y == current.Place.Y && candidate.Place.Depth < current.Place.Depth);

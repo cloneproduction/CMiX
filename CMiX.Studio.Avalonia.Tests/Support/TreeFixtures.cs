@@ -13,6 +13,7 @@ using CMiX.Studio.Avalonia.Shell.Logs;
 using CMiX.Studio.Avalonia.Shell.Settings;
 using CMiX.Studio.Avalonia.Shell.Settings.Shortcuts;
 using CMiX.Studio.Avalonia.Tree;
+using CMiX.Studio.Avalonia.Tree.Drop;
 using CMiX.Studio.Avalonia.Tree.Nodes;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -32,6 +33,13 @@ internal static class TreeFixtures
         public Composition B { get; init; } = null!;
 
         public void ClearUndo() => Undo.Clear();
+
+        public TreeDropRules DropRules => new();
+
+        // The drop itself, with the services of the project and no tree.
+        public DropOutcome Drop(TreeNode source, TreeNode target, DropPosition position) =>
+            new TreeDrop(DropRules, Provider.GetRequiredService<Log>(), Provider.GetRequiredService<StackRules>(), Provider.GetRequiredService<TransactionManager>())
+                .Drop(source, target, position);
 
         public Composition Composition => A;
         public Layer Layer => LayerOfA(0);
@@ -97,7 +105,8 @@ internal static class TreeFixtures
             provider.GetRequiredService<PathDropRules>(),
             provider.GetRequiredService<InterfaceState>(),
             provider.GetRequiredService<VisibilityProcessor>(),
-            provider.GetRequiredService<SoloRules>());
+            provider.GetRequiredService<SoloRules>(),
+            provider.GetRequiredService<StackRules>());
 
     // One entry of the first layer that shows two lists: its entities, then its cameras.
     public static TreeNode EntryOfEntitiesAndCameras(Scene scene) =>

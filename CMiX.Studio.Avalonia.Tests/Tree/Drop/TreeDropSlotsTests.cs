@@ -98,8 +98,11 @@ public class TreeDropSlotsTests
 
         var slots = CheckSlots(scene, scene.NodeA);
 
-        // After B is the only move: Before B is the place of A.
-        Assert.Equal([new DropSlot(scene.NodeA, DropPosition.Before, true), new DropSlot(scene.NodeB, DropPosition.After, IsStart: false)], slots.Slots);
+        // Before B is the place of A. A goes after B, and into the stack of B.
+        Assert.Equal(new DropSlot(scene.NodeA, DropPosition.Before, true), slots.Slots[0]);
+        Assert.Contains(new DropSlot(scene.NodeB, DropPosition.After, IsStart: false), slots.Slots);
+        Assert.True(slots.IndexOf(scene.NodeB, DropPosition.Inside) >= 0);
+        Assert.DoesNotContain(slots.Slots, slot => !slot.IsStart && slot.Target.IsOrIsUnder(scene.NodeA));
     }
 
     [Fact]

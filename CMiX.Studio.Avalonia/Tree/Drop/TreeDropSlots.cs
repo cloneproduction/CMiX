@@ -95,15 +95,14 @@ public sealed class TreeDropSlots
         if (slot.IsStart)
             return new SlotKey(slot, 0);
 
-        if (slot.Position == DropPosition.Inside)
-            return TreeDropRules.ListInside(Source, slot.Target) is { } inside
-                ? new SlotKey(inside.Manager, inside.Manager.ManagerData.Items.Count)
-                : null;
+        // The places before and after the source are places of its own list.
+        if (ReferenceEquals(slot.Target, Source) && slot.Position != DropPosition.Inside && Source.Owner is { } own)
+            return new SlotKey(own, TreeDropRules.DropIndexAt(Source, slot.Position));
 
-        if (slot.Target.Owner is not { } owner || slot.Target.Item is null)
+        if (TreeDropRules.PlaceAt(Source, slot.Target, slot.Position) is not { } place)
             return null;
 
-        return new SlotKey(owner, TreeDropRules.DropIndexAt(slot.Target, slot.Position));
+        return new SlotKey(place.List, place.Index);
     }
 
     private bool IsStartKey(SlotKey key)

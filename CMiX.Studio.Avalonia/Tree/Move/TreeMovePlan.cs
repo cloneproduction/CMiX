@@ -15,6 +15,12 @@ namespace CMiX.Studio.Avalonia.Tree.Move;
 // The move of a block to a slot. The holder is the entry that shows the list of the slot. The index is in the list after the block leaves it.
 public sealed record TreeMovePlan(IReadOnlyList<TreeMoveMember> Members, int PressedIndex, PrefabManager To, int Index, TreeEntryKey Holder)
 {
+    // True when the drop makes a new scene at the place, and the members go into it.
+    public bool MakesAScene { get; init; }
+
+    // True when the move takes the last own filter out of a scene or a texture, or brings the first one in.
+    public bool ChangesASourceRow { get; init; }
+
     public bool IsInItsOwnList => Members.All(member => ReferenceEquals(member.From, To));
 
     public TreeMoveMember Pressed => Members[PressedIndex];
@@ -22,7 +28,7 @@ public sealed record TreeMovePlan(IReadOnlyList<TreeMoveMember> Members, int Pre
     public bool IsPressedInItsOwnList => ReferenceEquals(Pressed.From, To);
 
     public bool IsLeaving(object list, object item) =>
-        Members.Any(member => ReferenceEquals(member.Item, item) && ReferenceEquals(member.From, list));
+        Members.Any(member => !member.Stays && ReferenceEquals(member.Item, item) && ReferenceEquals(member.From, list));
 
     // A holder that shows the list of the item already keeps the entry that it has. The entry of the member itself shows closed.
     public static bool KeepsItsOwnEntryOpen(TreeMoveMember member, TreeEntry own) => !own.Key.Equals(member.Entry.Key);
@@ -31,15 +37,43 @@ public sealed record TreeMovePlan(IReadOnlyList<TreeMoveMember> Members, int Pre
 
     public static TreeMovePlan Of(TreeBlock block, TreeSlot slot)
     {
-        var members = block.Entries.Select(MemberOf).ToArray();
-        return new TreeMovePlan(members, IndexOfPressed(block), slot.ListPlace.List, IndexOf(members, slot.ListPlace), HolderOf(slot));
+        var members = block.Entries.Select(entry => MemberOf(entry, slot)).ToArray();
+        return new TreeMovePlan(members, IndexOfPressed(block), slot.ListPlace.List, IndexOf(members, slot.ListPlace), HolderOf(slot))
+        {
+            MakesAScene = slot.ListPlace.Action == DropAction.MoveInNewScene,
+            ChangesASourceRow = TakesTheLastOwnFilter(members, slot) || BringsTheFirstOwnFilter(members, slot),
+        };
     }
 
-    private static TreeMoveMember MemberOf(TreeEntry entry)
+    // Each entry of the block has its own action: in a block of modifiers, one moves in its list and the other is copied into it.
+    private static TreeMoveMember MemberOf(TreeEntry entry, TreeSlot slot)
     {
         var node = entry.Node ?? throw new ArgumentException("An entry of the block is not an entry of the live tree.", nameof(entry));
-        return new TreeMoveMember(node.Item!, node.Owner!, entry);
+        return new TreeMoveMember(node.Item!, node.Owner!, entry) { Action = ActionOf(node, slot) };
     }
+
+    private static DropAction ActionOf(TreeNode node, TreeSlot slot)
+    {
+        // An item moves in its own list, also when the slot is next to its own row.
+        if (ReferenceEquals(node.Owner, slot.ListPlace.List))
+            return DropAction.Move;
+
+        return TreeDropRules.PlaceAt(node, slot.Target, slot.Position)?.Action ?? slot.ListPlace.Action;
+    }
+
+    private static bool IsOwnFilters(TreeList? list) =>
+        list is not null && ReferenceEquals(TreeNode.OwnFiltersOf(list.OwnerItem), list.Manager);
+
+    private static bool TakesTheLastOwnFilter(IReadOnlyList<TreeMoveMember> members, TreeSlot slot) =>
+        members
+            .Where(member => !member.Stays && !ReferenceEquals(member.From, slot.ListPlace.List) && IsOwnFilters(member.Entry.Node?.List))
+            .GroupBy(member => member.From, ReferenceEqualityComparer.Instance)
+            .Any(leaving => leaving.Count() == ((PrefabManager)leaving.Key!).ManagerData.Items.Count);
+
+    private static bool BringsTheFirstOwnFilter(IReadOnlyList<TreeMoveMember> members, TreeSlot slot) =>
+        slot.ListPlace.List.ManagerData.Items.Count == 0
+        && members.Count > 0
+        && IsOwnFilters(TreeDropRules.ListAt(members[0].Entry.Node!, slot.Target, slot.Position));
 
     private static int IndexOfPressed(TreeBlock block)
     {

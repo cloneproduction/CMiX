@@ -65,7 +65,7 @@ public sealed partial class ProjectTree
             }
         }
 
-        drop.LogBlock(source, target, move.Outcome);
+        drop.LogBlock(source, target, position, move.Outcome);
     }
 
     // The moves of the entries of a block and the selection of the moved entries are one undo step. The pressed entry stays the selected node.
@@ -92,7 +92,7 @@ public sealed partial class ProjectTree
         }
 
         if (move.Refusal is { } refusal)
-            drop.LogBlock(refusal.Source, refusal.Target, refusal.Outcome);
+            drop.LogBlock(refusal.Source, refusal.Target, refusal.Position, refusal.Outcome);
     }
 
     private static TreeNode? MovedNodeOf(DropBlockMove move, object? item) =>

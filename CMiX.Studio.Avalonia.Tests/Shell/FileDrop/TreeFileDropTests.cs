@@ -94,24 +94,54 @@ public class TreeFileDropTests : IDisposable
     private Composition CompositionAt(int index) => (Composition)Shown.Project.CompositionManager.ManagerData.Items[index];
 
     [AvaloniaFact]
-    public void Drop_FilesUnderTheEntriesOfAnEmptyTree_AddsACompositionALayerAndTheEntity()
+    public void Drop_AnImageUnderTheEntriesOfAnEmptyTree_AddsItsTextureToTheRootOnOutput1AsOneUndoStep()
+    {
+        Show([]);
+        var undo = Shown.Provider.GetRequiredService<CMiX.Foundation.Undo.UndoManager>();
+        undo.Clear();
+
+        Drag(UnderTheEntries(), FilesOf(temp.File("one.png")), RawDragEventType.Drop);
+
+        var image = Assert.IsType<CMiX.Core.Texturing.Sources.Image>(Assert.Single(Shown.Project.CompositionManager.ManagerData.Items));
+        Assert.Equal(1, image.SelectedOutput.Value);
+        Assert.Equal(1, undo.StepCount);
+
+        undo.Undo();
+
+        Assert.Empty(Shown.Project.CompositionManager.ManagerData.Items);
+    }
+
+    [AvaloniaFact]
+    public void Drop_ATextFileUnderTheEntriesOfAnEmptyTree_AddsACompositionALayerAndTheEntity()
     {
         Show([]);
 
-        Drag(UnderTheEntries(), FilesOf(temp.File("one.png")), RawDragEventType.Drop);
+        Drag(UnderTheEntries(), FilesOf(temp.File("notes.txt")), RawDragEventType.Drop);
 
         var layer = (CMiX.Core.Compositing.Layer)CompositionAt(0).LayerManager.ManagerData.Items[0];
         Assert.Single(layer.ModelEntityManager.ManagerData.Items);
     }
 
     [AvaloniaFact]
-    public void Drop_FilesOnACompositionEntry_AddsALayerUnderTheComposition()
+    public void Drop_AnImageOnACompositionEntry_AddsItsTextureToTheStackOfTheComposition()
     {
         Show([1]);
 
         Drag(EntryPoint(Shown.CompositionNode), FilesOf(temp.File("one.png")), RawDragEventType.Drop);
 
         Assert.Equal(2, CompositionAt(0).LayerManager.ManagerData.Items.Count);
+        Assert.Single(CompositionAt(0).LayerManager.ManagerData.Items.OfType<CMiX.Core.Texturing.Sources.Image>());
+        Assert.Single(Shown.Project.CompositionManager.ManagerData.Items);
+    }
+
+    [AvaloniaFact]
+    public void Drop_ATextFileOnACompositionEntry_AddsALayerUnderTheComposition()
+    {
+        Show([1]);
+
+        Drag(EntryPoint(Shown.CompositionNode), FilesOf(temp.File("notes.txt")), RawDragEventType.Drop);
+
+        Assert.Equal(2, CompositionAt(0).LayerManager.ManagerData.Items.OfType<CMiX.Core.Compositing.Layer>().Count());
     }
 
     [AvaloniaFact]

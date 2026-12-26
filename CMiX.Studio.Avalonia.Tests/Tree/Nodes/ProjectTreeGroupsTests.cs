@@ -247,7 +247,7 @@ public class ProjectTreeGroupsTests
         Assert.IsType<ScaleModifier>(Assert.Single(((Entity)entityNode.Item!).ModifierManager.ManagerData.Items));
     }
     [Fact]
-    public void Drop_AModifierOfAnEntity_ReordersOrMovesItToAnotherEntity()
+    public void Drop_AModifierOfAnEntity_ReordersOrCopiesItToAnotherEntity()
     {
         var scene = CreateScene();
         scene.Layer.ModelEntityManager.AddItem(typeof(Entity));
@@ -264,16 +264,17 @@ public class ProjectTreeGroupsTests
 
         Assert.True(service.CanDrop(modifiers[1], modifiers[0], DropPosition.Before));
         var moved = modifiers[1].Item;
-        service.Drop(modifiers[1], modifiers[0], DropPosition.Before);
+        scene.Drop(modifiers[1], modifiers[0], DropPosition.Before);
         Assert.Same(moved, first.ModifierManager.ManagerData.Items[0]);
 
         // To an entry of the other entity, and inside the other entity.
         modifiers = Scene.Rows<ModifiersGroup>(entities[0]);
         Assert.True(service.CanDrop(modifiers[0], foreign[0], DropPosition.After));
         Assert.True(service.CanDrop(modifiers[0], entities[1], DropPosition.Inside));
-        Assert.True(service.Drop(modifiers[0], entities[1], DropPosition.Inside).Moved);
-        Assert.Single(first.ModifierManager.ManagerData.Items);
-        Assert.Same(moved, second.ModifierManager.ManagerData.Items[^1]);
+        Assert.True(scene.Drop(modifiers[0], entities[1], DropPosition.Inside).Moved);
+        Assert.Equal(2, first.ModifierManager.ManagerData.Items.Count);
+        Assert.NotSame(moved, second.ModifierManager.ManagerData.Items[^1]);
+        Assert.IsType(moved!.GetType(), second.ModifierManager.ManagerData.Items[^1]);
     }
 
     [Fact]
@@ -307,7 +308,7 @@ public class ProjectTreeGroupsTests
         var otherFilters = scene.LayerNodeOfA(1);
 
         Assert.True(service.CanDrop(Scene.Rows<FiltersGroup>(scene.LayerNode)[0], otherFilters, DropPosition.Inside));
-        Assert.True(service.Drop(Scene.Rows<FiltersGroup>(scene.LayerNode)[0], otherFilters, DropPosition.Inside).Moved);
+        Assert.True(scene.Drop(Scene.Rows<FiltersGroup>(scene.LayerNode)[0], otherFilters, DropPosition.Inside).Moved);
         Assert.Empty(scene.Layer.TextureModifierManager.ManagerData.Items);
         Assert.Same(filter, Assert.Single(other.TextureModifierManager.ManagerData.Items));
     }

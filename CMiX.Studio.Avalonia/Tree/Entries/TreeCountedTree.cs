@@ -15,8 +15,11 @@ public sealed class TreeCountedTree
 {
     private readonly Builder built;
 
-    private TreeCountedTree(TreeCountedEntry root, TreeBlock block, TreeCountedEntry? countedPressed, TreeSizes sizes, Builder built)
+    private readonly TreeSnapshot snapshot;
+
+    private TreeCountedTree(TreeSnapshot snapshot, TreeCountedEntry root, TreeBlock block, TreeCountedEntry? countedPressed, TreeSizes sizes, Builder built)
     {
+        this.snapshot = snapshot;
         Root = root;
         Block = block;
         CountedPressed = countedPressed;
@@ -35,7 +38,22 @@ public sealed class TreeCountedTree
     public TreeSizes Sizes { get; }
 
     // Null when the move gives the source no visible entry, as TreeMove and TreeLayout.
-    public TreePlace? PlaceOf(TreeSlot slot) => TreeMoveCount.Of(this, TreeMovePlan.Of(Block, slot)).Place();
+    public TreePlace? PlaceOf(TreeSlot slot)
+    {
+        var plan = TreeMovePlan.Of(Block, slot);
+        if (plan.ChangesASourceRow)
+            return PlaceInTheMovedTree(slot, plan);
+
+        return TreeMoveCount.Of(this, plan).Place();
+    }
+
+    // A move that adds or removes a source row changes the keys under that row, so the place is read from the moved tree.
+    // Only a filter that is the last own filter of its owner, or the first one of its new owner, comes here.
+    private TreePlace? PlaceInTheMovedTree(TreeSlot slot, TreeMovePlan plan)
+    {
+        var moved = TreeMove.Of(snapshot, Block, slot);
+        return TreeMove.PlaceEntryOf(moved, plan) is { } entry ? TreeLayout.PlaceOf(moved, entry.Key, Sizes) : null;
+    }
 
     public TreeCountedEntry? ParentOf(TreeCountedEntry entry) => built.Parents.GetValueOrDefault(entry);
 
@@ -70,7 +88,7 @@ public sealed class TreeCountedTree
         var built = new Builder(ListsByItemOf(block));
         built.AddKept(root);
         built.AddKeptChildren(root);
-        return new TreeCountedTree(root, block, built.EntriesByKey.GetValueOrDefault(block.Pressed.Key), sizes, built);
+        return new TreeCountedTree(snapshot, root, block, built.EntriesByKey.GetValueOrDefault(block.Pressed.Key), sizes, built);
     }
 
     // An entry with no node leaves no list.
