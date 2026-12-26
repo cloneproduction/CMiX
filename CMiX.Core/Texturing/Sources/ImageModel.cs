@@ -2,20 +2,10 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 using CMiX.Core.Assets;
-using CMiX.Core.Compositing;
-using CMiX.Core.Prefabs;
-using CMiX.Core.Prefabs.Managers;
-using CMiX.Foundation.BaseControls;
 
 namespace CMiX.Core.Texturing.Sources;
 
-public record ImageModel : ItemModel
+public record ImageModel : TextureSourceModel
 {
-    public CompositingSettingsModel Compositing { get; set; } = new();
-    public MaskSettingsModel Mask { get; set; } = new();
-    public PrefabManagerModel TextureModifierManager { get; set; } = new();
-    public PrefabManagerModel ModifierManager { get; set; } = new();
-    public GenericValueModel<int> SelectedOutput { get; set; } = new(0);
-    public PrefabManagerModel ModulatorManager { get; set; } = new();
-    public AssetSelectorModel AssetSelector { get; init; } = new();
+    public AssetSelectorModel AssetSelector { get; set; } = new();
 }
