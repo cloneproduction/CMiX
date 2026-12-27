@@ -22,6 +22,8 @@ public class AnimatedDouble : IAnimatedDouble, INotifyPropertyChanged
 
     public double ResyncMilliseconds { get; set; }
 
+    public int Loops { get; private set; }
+
     private double _animationPosition;
     public double AnimationPosition
     {
@@ -65,13 +67,15 @@ public class AnimatedDouble : IAnimatedDouble, INotifyPropertyChanged
         }
     }
 
-    // Sets the phase, the pulse and the time from the time of the clock. The phase counts from the start of the storyboard.
-    // The time comes last, so a reader of the time reads the phase of the same tick. A period of zero or less sets only the time.
-    public void Tick(double clockMilliseconds, double storyBoardStartMilliseconds)
+    // Sets the whole loops, the phase, the pulse and the time. The loops come first and the time comes last,
+    // so a reader of the pulse or the time reads the loops and the phase of the same tick. A period of zero or less sets only the time.
+    public void Tick(double clockMilliseconds, double loops)
     {
         if (Period > 0)
         {
-            var frac = (clockMilliseconds - storyBoardStartMilliseconds) % Period / Period;
+            var wholeLoops = Math.Floor(loops);
+            var frac = loops - wholeLoops;
+            Loops = (int)wholeLoops;
             Phase = frac;
             AnimationPosition = (1 - frac) * (1 - frac);
         }

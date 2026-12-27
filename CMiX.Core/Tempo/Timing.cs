@@ -41,12 +41,14 @@ public class Timing : ControlBase
         return TimeSinceResync(beat, elapsedMilliseconds) % length / length;
     }
 
-    // The number of whole loops since the last Resync, from the clock of the Studio. 0 when the length is not known or not positive.
+    // The number of whole loops since the last Resync: the loops of the beat in Beats, from the clock of the Studio in Seconds. 0 when the length is not known or not positive.
     public int LoopsAt(IAnimatedDouble beat, double elapsedMilliseconds)
     {
         var length = LengthMilliseconds(beat);
         if (double.IsNaN(length) || length <= 0)
             return 0;
+        if (Timebase.Value == Tempo.Timebase.Beats)
+            return beat.Loops;
 
         return (int)Math.Floor(TimeSinceResync(beat, elapsedMilliseconds) / length);
     }

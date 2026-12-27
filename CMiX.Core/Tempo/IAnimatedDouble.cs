@@ -10,6 +10,9 @@ public interface IAnimatedDouble
     // The fraction of the period, from 0 to 1. It rises steadily through one period.
     double Phase { get; }
 
+    // The number of whole periods that the beat has played since the last Resync.
+    int Loops { get; }
+
     // The length of one period, in milliseconds.
     double Period { get; }
 

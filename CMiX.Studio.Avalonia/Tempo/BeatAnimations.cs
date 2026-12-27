@@ -4,7 +4,6 @@
 using System;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
-using System.Diagnostics;
 using Avalonia.Threading;
 using CMiX.Core.Tempo;
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -13,15 +12,26 @@ namespace CMiX.Studio.Avalonia.Tempo;
 
 public class BeatAnimations : ObservableObject
 {
-    private readonly Stopwatch _stopwatch = new();
-    private double _storyBoardStartMilliseconds;
-    private double _resyncMilliseconds;
     private readonly DispatcherTimer _timer;
     private readonly MasterBeat _masterBeat;
+    private readonly TimeProvider _time;
 
-    public BeatAnimations(MasterBeat masterBeat)
+    // The time that the clock ran before the last start, and the timestamp of that start. Null while the clock holds.
+    private double _heldMilliseconds;
+    private long? _startedAt;
+
+    // The beats that were played at a time of the clock, and the last good period of the master beat in milliseconds.
+    private double _beats;
+    private double _beatsAtMilliseconds;
+    private double _beatPeriod;
+    private bool _beatsRun;
+
+    private double _resyncMilliseconds;
+
+    public BeatAnimations(MasterBeat masterBeat, TimeProvider time)
     {
         _masterBeat = masterBeat;
+        _time = time;
         AnimatedDoubles = [];
         _timer = new DispatcherTimer(TimeSpan.FromMilliseconds(16), DispatcherPriority.Render, OnTick);
         _timer.Stop();
@@ -35,7 +45,9 @@ public class BeatAnimations : ObservableObject
         _masterBeat.PropertyChanged += OnMasterBeatChanged;
         _masterBeat.Resync.Click += OnResync;
         _masterBeat.Pause.PropertyChanged += OnPauseChanged;
+        _masterBeat.Period.PropertyChanged += OnPeriodChanged;
 
+        ApplyPeriod();
         ApplyPause();
         MakeStoryBoard(_masterBeat.Periods);
         _masterBeat.AnimatedDoubleProvider = AnimatedDoubleAt;
@@ -58,16 +70,44 @@ public class BeatAnimations : ObservableObject
             ApplyPause();
     }
 
+    private void OnPeriodChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName == nameof(MasterBeat.Period.Value))
+            ApplyPeriod();
+    }
+
+    // Moves the beats to this moment with the old period, so the place in the beat stays. A period that is not positive holds the beats.
+    private void ApplyPeriod()
+    {
+        var clockMilliseconds = ClockMilliseconds;
+        _beats = BeatsAt(clockMilliseconds);
+        _beatsAtMilliseconds = clockMilliseconds;
+
+        _beatsRun = IsLength(_masterBeat.Period.Value);
+        if (_beatsRun)
+            _beatPeriod = _masterBeat.Period.Value;
+    }
+
+    private static bool IsLength(float period) => float.IsFinite(period) && period > 0;
+
+    private double BeatsAt(double clockMilliseconds)
+    {
+        if (!_beatsRun)
+            return _beats;
+        return _beats + (clockMilliseconds - _beatsAtMilliseconds) / _beatPeriod;
+    }
+
     // Pause holds the clock. The pulse and every playhead hold with it.
     private void ApplyPause()
     {
         if (_masterBeat.Pause.Value)
         {
-            _stopwatch.Stop();
+            _heldMilliseconds = ClockMilliseconds;
+            _startedAt = null;
             return;
         }
 
-        _stopwatch.Start();
+        _startedAt ??= _time.GetTimestamp();
     }
 
     private IAnimatedDouble? AnimatedDoubleAt(int index)
@@ -80,14 +120,15 @@ public class BeatAnimations : ObservableObject
 
     private void UpdateAnimatedDouble()
     {
-        int midIndex = _masterBeat.Index.Value + (_masterBeat.Periods.Length - 1) / 2;
+        int midIndex = _masterBeat.Index.Value + MasterBeatModel.CenterIndex;
         if (AnimatedDoubles.Count > midIndex)
             _masterBeat.AnimatedDouble = AnimatedDoubles[midIndex];
     }
 
+    // A table with a period that is not positive keeps the storyboard on screen.
     public void MakeStoryBoard(float[] periods)
     {
-        if (MatchesCurrentStoryBoard(periods))
+        if (MatchesCurrentStoryBoard(periods) || !Array.TrueForAll(periods, IsLength))
             return;
 
         foreach (var animatedDouble in AnimatedDoubles)
@@ -95,18 +136,22 @@ public class BeatAnimations : ObservableObject
 
         AnimatedDoubles.Clear();
 
+        ApplyPause();
+        var clockMilliseconds = ClockMilliseconds;
+        var beats = BeatsAt(clockMilliseconds);
+
         for (var i = 0; i < periods.Length; i++)
         {
             var animatedDouble = new AnimatedDouble(periods[i]) { ResyncMilliseconds = _resyncMilliseconds };
+            animatedDouble.Tick(clockMilliseconds, LoopsOf(animatedDouble, beats));
             animatedDouble.ObservationStarted += OnObservationStarted;
             AnimatedDoubles.Add(animatedDouble);
         }
 
-        // The clock never goes back: a new storyboard only starts its phases again.
-        ApplyPause();
-        _storyBoardStartMilliseconds = ClockMilliseconds;
         StartIfObserved();
     }
+
+    private double LoopsOf(AnimatedDouble animatedDouble, double beats) => beats * (_beatPeriod / animatedDouble.Period);
 
     private bool MatchesCurrentStoryBoard(float[] periods)
     {
@@ -125,7 +170,15 @@ public class BeatAnimations : ObservableObject
     public bool IsRunning => _timer.IsEnabled;
 
     // The time that the clock ran, in milliseconds. It holds in Pause and never goes back.
-    public double ClockMilliseconds => _stopwatch.Elapsed.TotalMilliseconds;
+    public double ClockMilliseconds
+    {
+        get
+        {
+            if (_startedAt is not { } startedAt)
+                return _heldMilliseconds;
+            return _heldMilliseconds + _time.GetElapsedTime(startedAt).TotalMilliseconds;
+        }
+    }
 
     private void OnObservationStarted(object? sender, EventArgs e)
     {
@@ -145,21 +198,23 @@ public class BeatAnimations : ObservableObject
         }
     }
 
-    // A resync starts the phases of every beat and the loops in Seconds again from now, as the engine does.
+    // A resync starts the beats and the loops in Seconds again from now, as the engine does.
     private void OnResync(object source, EventArgs args)
     {
-        _storyBoardStartMilliseconds = ClockMilliseconds;
-        _resyncMilliseconds = _storyBoardStartMilliseconds;
+        _beats = 0;
+        _beatsAtMilliseconds = ClockMilliseconds;
+        _resyncMilliseconds = _beatsAtMilliseconds;
         foreach (var animatedDouble in AnimatedDoubles)
             animatedDouble.ResyncMilliseconds = _resyncMilliseconds;
     }
 
     private void OnTick(object? sender, EventArgs e) => Tick();
 
-    // Gives the time of the clock to every observed beat.
+    // Gives the time of the clock and the loops to every observed beat.
     public void Tick()
     {
         var clockMilliseconds = ClockMilliseconds;
+        var beats = BeatsAt(clockMilliseconds);
         var anyObserved = false;
 
         foreach (var animatedDouble in AnimatedDoubles)
@@ -168,7 +223,7 @@ public class BeatAnimations : ObservableObject
                 continue;
 
             anyObserved = true;
-            animatedDouble.Tick(clockMilliseconds, _storyBoardStartMilliseconds);
+            animatedDouble.Tick(clockMilliseconds, LoopsOf(animatedDouble, beats));
         }
 
         if (!anyObserved)

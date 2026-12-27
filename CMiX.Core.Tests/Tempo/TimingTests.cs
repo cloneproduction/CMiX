@@ -85,26 +85,23 @@ public class TimingTests
 
     [Theory]
     [InlineData(0, 0)]
-    [InlineData(499, 0)]
-    [InlineData(500, 1)]
-    [InlineData(1250, 2)]
-    public void LoopsAt_BeatsBeforeAResync_CountsThePeriodsFromZero(double elapsed, int loops)
+    [InlineData(1250, 7)]
+    public void LoopsAt_BeatsBeforeAResync_IsTheLoopsOfTheBeat(double elapsed, int loops)
     {
         var timing = Create();
 
-        Assert.Equal(loops, timing.LoopsAt(new FakeAnimatedDouble(), elapsed));
+        Assert.Equal(loops, timing.LoopsAt(new FakeAnimatedDouble { Loops = loops }, elapsed));
     }
 
     [Theory]
     [InlineData(2490, 0)]
-    [InlineData(2999, 0)]
-    [InlineData(3000, 1)]
-    [InlineData(4100, 3)]
-    public void LoopsAt_BeatsAfterAResync_CountsThePeriodsFromTheResync(double elapsed, int loops)
+    [InlineData(4100, 7)]
+    public void LoopsAt_BeatsAfterAResync_IsTheLoopsOfTheBeat(double elapsed, int loops)
     {
         var timing = Create();
+        var beat = new FakeAnimatedDouble { Loops = loops, ResyncMilliseconds = 2500 };
 
-        Assert.Equal(loops, timing.LoopsAt(new FakeAnimatedDouble { ResyncMilliseconds = 2500 }, elapsed));
+        Assert.Equal(loops, timing.LoopsAt(beat, elapsed));
     }
 
     [Theory]

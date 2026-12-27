@@ -41,7 +41,6 @@ public class StepModulatorTests
         AssertDefaults(Create());
     }
 
-    // The fake clock has a period of 500 ms. A time of 2750 ms is in the middle of the sixth loop: 5 whole loops.
     [Theory]
     [InlineData(StepDirection.Forward, 2)]
     [InlineData(StepDirection.Backward, 0)]
@@ -49,7 +48,7 @@ public class StepModulatorTests
     public void PlayheadAt_AfterFiveLoops_IsTheMiddleOfTheStepOfTheDirection(StepDirection direction, int index)
     {
         var modulator = Create();
-        modulator.AnimatedDouble = new FakeAnimatedDouble();
+        modulator.AnimatedDouble = new FakeAnimatedDouble { Loops = 5 };
         modulator.StepCount.Value = 3;
         modulator.Direction.Value = direction;
 
@@ -63,7 +62,7 @@ public class StepModulatorTests
     public void PlayheadAt_RandomAfterFiveLoops_IsTheMiddleOfTheStepOfStepPatternMath()
     {
         var modulator = Create();
-        modulator.AnimatedDouble = new FakeAnimatedDouble();
+        modulator.AnimatedDouble = new FakeAnimatedDouble { Loops = 5 };
         modulator.StepCount.Value = 3;
         modulator.Direction.Value = StepDirection.Random;
         var index = StepPatternMath.IndexAt(3, StepDirection.Random, 5);

@@ -102,7 +102,7 @@ public class StepModulatorViewTests : IDisposable
         var beat = (AnimatedDouble)modulator.AnimatedDouble;
         var length = modulator.Timing.LengthMilliseconds(beat);
 
-        beat.Tick(beat.ResyncMilliseconds + (loops + 0.5) * length, 0);
+        beat.Tick(beat.ResyncMilliseconds + (loops + 0.5) * length, loops + 0.5);
 
         Assert.Equal((litIndex + 0.5) / 4, editor.Playhead);
         Assert.Equal(litIndex, editor.Steps!.PlayheadIndexAt(editor.Playhead));
@@ -118,7 +118,7 @@ public class StepModulatorViewTests : IDisposable
         var editor = view.GetVisualDescendants().OfType<EditorSteps>().Single();
         var beat = (AnimatedDouble)modulator.AnimatedDouble;
 
-        beat.Tick(beat.ResyncMilliseconds + 5000, 0);
+        beat.Tick(beat.ResyncMilliseconds + 5000, 5);
 
         Assert.True(double.IsNaN(editor.Playhead));
         Assert.Equal(-1, editor.Steps!.PlayheadIndexAt(editor.Playhead));

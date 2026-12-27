@@ -62,7 +62,7 @@ public class CurveModulator : TimedModulatorBase
         return Math.Min(1, TimeSince(_playStartMilliseconds, elapsedMilliseconds) / length);
     }
 
-    // The clock of the Studio never goes back, but a new clock of a new tempo holds 0 until its first tick. A time before the start counts as the start.
+    // The clock of the Studio never goes back, but a beat that nothing observes keeps the time of its last tick. A time before the start counts as the start.
     private static double TimeSince(double startMilliseconds, double elapsedMilliseconds) =>
         Math.Max(0, elapsedMilliseconds - startMilliseconds);
 

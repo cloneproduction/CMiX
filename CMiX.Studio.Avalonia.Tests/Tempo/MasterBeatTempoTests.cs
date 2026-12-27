@@ -1,7 +1,9 @@
 // SPDX-FileCopyrightText: 2017-2026 CloneProduction Shanghai Company Limited and CMiX contributors
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
+using Avalonia.Headless.XUnit;
 using CMiX.Core.Tempo;
+using CMiX.Core.Tests.Support;
 using CMiX.Studio.Avalonia.Tempo;
 using CMiX.Studio.Avalonia.Tests.Support;
 using Microsoft.Extensions.DependencyInjection;
@@ -80,5 +82,37 @@ public class MasterBeatTempoTests
         Assert.True(tempo.BarFlash > 0.9);
         NextBeat();
         Assert.Equal(1, tempo.CurrentBeat);
+    }
+
+    // Each round changes the tempo in the middle of a beat, then goes to the next beat.
+    [AvaloniaFact]
+    public void Pulse_TheTempoChangesInABeat_CountsOnlyTheBeatsThatStart()
+    {
+        var time = new FakeTimeProvider();
+        var provider = TestServiceProviderFactory.Create(services => services.AddSingleton<TimeProvider>(time));
+        var masterBeat = provider.GetRequiredService<MasterBeat>();
+        var animations = provider.GetRequiredService<BeatAnimations>();
+        animations.Attach();
+        var strip = provider.GetRequiredService<MasterBeatTempo>();
+        strip.ResyncCommand.Execute(null);
+        var beats = 0;
+
+        void Play(double part)
+        {
+            time.Now += (long)(part * masterBeat.Period.Value * time.TimestampFrequency / 1000);
+            animations.Tick();
+        }
+
+        foreach (var change in new Action[] { () => masterBeat.BPM = 120, masterBeat.Multiply, masterBeat.Divide, () => masterBeat.BPM = 60 })
+        {
+            Play(0.5);
+            change();
+            Play(0.02);
+            Assert.Equal(beats, strip.CurrentBeat);
+
+            Play(0.5);
+            beats = (beats + 1) % 4;
+            Assert.Equal(beats, strip.CurrentBeat);
+        }
     }
 }
