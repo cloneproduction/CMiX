@@ -11,6 +11,7 @@
         <ui:DragValueInteger
             Caption="{Binding Caption, StringFormat='{}{0} X', ElementName=integer2Value, Mode=OneWay}"
             DataContext="{Binding X}"
+            Minimum="{Binding Minimum, ElementName=integer2Value, Mode=OneWay}"
             ResetAllCommand="{Binding DataContext.ResetAllCommand, ElementName=integer2Value}"
             ResetCommand="{Binding ResetCommand}"
             Value="{Binding Value}" />
@@ -19,6 +20,7 @@
             ui:ControlTitle.Text="{Binding Caption, StringFormat='{}{0} Y', ElementName=integer2Value, Mode=OneWay}"
             Caption="Y"
             DataContext="{Binding Y}"
+            Minimum="{Binding Minimum, ElementName=integer2Value, Mode=OneWay}"
             ResetAllCommand="{Binding DataContext.ResetAllCommand, ElementName=integer2Value}"
             ResetCommand="{Binding ResetCommand}"
             Value="{Binding Value}" />

@@ -12,7 +12,7 @@
             ResetCommand="{Binding UseCompositionResolution.ResetCommand}" />
 
         <Border IsEnabled="{Binding !UseCompositionResolution.Value}">
-            <ui:EditorInteger2 DataContext="{Binding Resolution}" />
+            <ui:EditorInteger2 DataContext="{Binding Resolution}" Minimum="1" />
         </Border>
 
     </ui:StackPanelSections>

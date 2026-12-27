@@ -19,7 +19,8 @@
 
         <ui:EditorInteger2
             Caption="Resolution"
-            DataContext="{Binding SelectedItem.Resolution}" />
+            DataContext="{Binding SelectedItem.Resolution}"
+            Minimum="1" />
 
     </ui:StackPanelSections>
 
