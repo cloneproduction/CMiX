@@ -16,7 +16,7 @@ using Xunit;
 using ColorModifier = CMiX.Core.Modulation.Modifiers.ColorModifier;
 using ViewColorModifier = CMiX.Studio.Avalonia.Views.ColorModifier;
 
-namespace CMiX.Studio.Avalonia.Tests.Views.Modulation.Modifiers;
+namespace CMiX.Studio.Avalonia.Tests.Views.Modulation.Modifiers.Color;
 
 // The rows of the Color card.
 public class ColorModifierTests : IDisposable

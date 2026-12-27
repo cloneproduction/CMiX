@@ -14,7 +14,7 @@ using Xunit;
 using TranslateModifier = CMiX.Core.Modulation.Modifiers.TranslateModifier;
 using ViewTranslateModifier = CMiX.Studio.Avalonia.Views.TranslateModifier;
 
-namespace CMiX.Studio.Avalonia.Tests.Views.Modulation.Modifiers;
+namespace CMiX.Studio.Avalonia.Tests.Views.Modulation.Modifiers.Transform;
 
 // The three rows of the vector on the Translate card.
 public class TranslateModifierTests : IDisposable

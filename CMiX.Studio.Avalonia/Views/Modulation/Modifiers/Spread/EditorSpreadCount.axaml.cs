@@ -3,7 +3,7 @@
 
 using Avalonia.Controls;
 
-namespace CMiX.Studio.Avalonia.Views.Modulation.Modifiers;
+namespace CMiX.Studio.Avalonia.Views.Modulation.Modifiers.Spread;
 
 public partial class EditorSpreadCount : UserControl
 {

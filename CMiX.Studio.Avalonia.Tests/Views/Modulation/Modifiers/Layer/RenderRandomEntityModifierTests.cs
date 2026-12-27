@@ -17,7 +17,7 @@ using RenderSequenceEntityModifier = CMiX.Core.Modulation.Modifiers.RenderSequen
 using ViewRenderRandomEntityModifier = CMiX.Studio.Avalonia.Views.RenderRandomEntityModifier;
 using ViewRenderSequenceEntityModifier = CMiX.Studio.Avalonia.Views.RenderSequenceEntityModifier;
 
-namespace CMiX.Studio.Avalonia.Tests.Views.Modulation.Modifiers;
+namespace CMiX.Studio.Avalonia.Tests.Views.Modulation.Modifiers.Layer;
 
 // The rows of the Render Random Entity card and of the Render Sequence Entity card, which has the same rows.
 public class RenderRandomEntityModifierTests : IDisposable

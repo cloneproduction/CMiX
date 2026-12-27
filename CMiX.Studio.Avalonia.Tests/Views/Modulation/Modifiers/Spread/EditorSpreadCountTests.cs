@@ -12,7 +12,7 @@ using CMiX.Core.Modulation;
 using CMiX.Core.Modulation.Modifiers;
 using CMiX.Studio.Avalonia.Tests.Support;
 using CMiX.Studio.Avalonia.Views.Modulation;
-using CMiX.Studio.Avalonia.Views.Modulation.Modifiers;
+using CMiX.Studio.Avalonia.Views.Modulation.Modifiers.Spread;
 using CMiX.UI.Controls.Choices;
 using CMiX.UI.Panels;
 using CMiX.UI.Positioning;
@@ -22,7 +22,7 @@ using ViewLinearModifier = CMiX.Studio.Avalonia.Views.LinearModifier;
 using ViewModifierModeSelector = CMiX.Studio.Avalonia.Views.ModifierModeSelector;
 using ViewTranslateModifier = CMiX.Studio.Avalonia.Views.TranslateModifier;
 
-namespace CMiX.Studio.Avalonia.Tests.Views.Modulation.Modifiers;
+namespace CMiX.Studio.Avalonia.Tests.Views.Modulation.Modifiers.Spread;
 
 // The Count row of a spread modifier, below the Type row of its card.
 public class EditorSpreadCountTests : IDisposable

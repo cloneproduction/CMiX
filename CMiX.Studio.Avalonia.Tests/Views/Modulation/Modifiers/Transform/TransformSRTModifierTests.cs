@@ -15,7 +15,7 @@ using Xunit;
 using TransformSRTModifier = CMiX.Core.Modulation.Modifiers.TransformSRTModifier;
 using ViewTransformSRTModifier = CMiX.Studio.Avalonia.Views.TransformSRTModifier;
 
-namespace CMiX.Studio.Avalonia.Tests.Views.Modulation.Modifiers;
+namespace CMiX.Studio.Avalonia.Tests.Views.Modulation.Modifiers.Transform;
 
 // The ten value rows on the Transform SRT card.
 public class TransformSRTModifierTests : IDisposable

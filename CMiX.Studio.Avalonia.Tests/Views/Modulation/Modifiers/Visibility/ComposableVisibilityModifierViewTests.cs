@@ -10,7 +10,7 @@ using CMiX.UI.Controls.Toggles;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 
-namespace CMiX.Studio.Avalonia.Tests.Views.Modulation.Modifiers.Compositing;
+namespace CMiX.Studio.Avalonia.Tests.Views.Modulation.Modifiers.Visibility;
 
 public class ComposableVisibilityModifierViewTests : IDisposable
 {

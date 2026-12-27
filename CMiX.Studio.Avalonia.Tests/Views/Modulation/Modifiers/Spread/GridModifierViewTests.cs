@@ -15,7 +15,7 @@ using Xunit;
 using GridModifier = CMiX.Core.Modulation.Modifiers.GridModifier;
 using ViewGridModifier = CMiX.Studio.Avalonia.Views.GridModifier;
 
-namespace CMiX.Studio.Avalonia.Tests.Views.Modulation.Modifiers;
+namespace CMiX.Studio.Avalonia.Tests.Views.Modulation.Modifiers.Spread;
 
 public class GridModifierViewTests : IDisposable
 {
