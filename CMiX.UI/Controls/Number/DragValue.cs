@@ -46,8 +46,10 @@ public class DragValue : TemplatedControl, IValueText, ICaptioned, IEditableValu
         base.OnPropertyChanged(change);
         if (change.Property == IsEditingProperty || change.Property == IsReadOnlyProperty)
             ShowKeyHints();
-        if (change.Property == ValueProperty)
+        if (change.Property == ValueProperty && ShownValue is null)
             RaisePropertyChanged(DisplayTextProperty, Kind.DisplayText(change.GetOldValue<double>()), DisplayText);
+        if (change.Property == ShownValueProperty)
+            RaisePropertyChanged(DisplayTextProperty, Kind.DisplayText(change.GetOldValue<double?>() ?? Value), DisplayText);
     }
 
     // The control is the one writer of its key hints.
@@ -221,6 +223,15 @@ public class DragValue : TemplatedControl, IValueText, ICaptioned, IEditableValu
         set => SetValue(ValueProperty, value);
     }
 
+    // The number that the text shows in place of Value. When it is null, the text shows Value.
+    public static readonly StyledProperty<double?> ShownValueProperty =
+        AvaloniaProperty.Register<DragValue, double?>(nameof(ShownValue), defaultBindingMode: BindingMode.OneWay);
+    public double? ShownValue
+    {
+        get => GetValue(ShownValueProperty);
+        set => SetValue(ShownValueProperty, value);
+    }
+
     // LargeChange is the value change per pixel of mouse move. SmallChange is the step of the + and - buttons.
     public const double DefaultLargeChange = 0.001;
     public const double DefaultSmallChange = 0.0001;
@@ -267,7 +278,7 @@ public class DragValue : TemplatedControl, IValueText, ICaptioned, IEditableValu
 
     public static readonly DirectProperty<DragValue, string> DisplayTextProperty =
         AvaloniaProperty.RegisterDirect<DragValue, string>(nameof(DisplayText), control => control.DisplayText);
-    public string DisplayText => Kind.DisplayText(Value);
+    public string DisplayText => Kind.DisplayText(ShownValue ?? Value);
 
     public static readonly StyledProperty<bool> IsReadOnlyProperty =
         AvaloniaProperty.Register<DragValue, bool>(nameof(IsReadOnly), false, defaultBindingMode: BindingMode.OneWay);

@@ -236,6 +236,81 @@ public class DragValueTests
     public void DisplayText_OfADragValueInteger_ShowsNoDecimalsAndFollowsTheValue() =>
         AssertShownTexts(new DragValueInteger(), "7", "8");
 
+    // ShownValue changes only the text. The value and its source stay.
+
+    private static void AssertShownText(DragValue drag, double expected)
+    {
+        Dispatcher.UIThread.RunJobs();
+        Assert.Equal(drag.Kind.DisplayText(expected), Parts.Find<TextBlock>(drag, "valueDisplay").Text);
+    }
+
+    private static void AssertShownValueKeepsTheSource(DragValue drag)
+    {
+        var model = new NumberValue(4);
+        drag.DataContext = model;
+        drag.Bind(DragValue.ValueProperty, new Binding("Value", BindingMode.TwoWay));
+        TestWindow.Show(drag, 300, 100);
+
+        drag.ShownValue = 7;
+
+        AssertShownText(drag, 7);
+        Assert.Equal(4, drag.Value);
+        Assert.Equal(4, model.Value);
+    }
+
+    [AvaloniaFact]
+    public void ShownValue_Set_ChangesTheTextAndNotTheValue() =>
+        AssertShownValueKeepsTheSource(new DragValue());
+
+    [AvaloniaFact]
+    public void ShownValue_SetOnADragValueInteger_ChangesTheTextAndNotTheValue() =>
+        AssertShownValueKeepsTheSource(new DragValueInteger());
+
+    [AvaloniaFact]
+    public void ShownValue_SetToNull_ShowsTheValueAgain()
+    {
+        var drag = new DragValue { Value = 4 };
+        TestWindow.Show(drag, 300, 100);
+
+        for (var round = 0; round < 2; round++)
+        {
+            drag.ShownValue = 7;
+            AssertShownText(drag, 7);
+
+            drag.ShownValue = null;
+            AssertShownText(drag, 4);
+        }
+    }
+
+    [AvaloniaFact]
+    public void CopyValueText_WithAShownValue_IsTheValue()
+    {
+        var drag = new DragValue { Value = 4, ShownValue = 7 };
+
+        Assert.Equal(ValueText.Format(4), ((IValueText)drag).CopyValueText());
+    }
+
+    [AvaloniaFact]
+    public void Value_ChangedWhileAShownValueIsSet_KeepsTheTextOfTheShownValue()
+    {
+        var drag = new DragValue { Value = 4, ShownValue = 7 };
+        TestWindow.Show(drag, 300, 100);
+        var raised = 0;
+        drag.PropertyChanged += (_, change) =>
+        {
+            if (change.Property == DragValue.DisplayTextProperty)
+                raised++;
+        };
+
+        drag.Value = 5;
+
+        AssertShownText(drag, 7);
+        Assert.Equal(0, raised);
+
+        drag.ShownValue = null;
+        AssertShownText(drag, 5);
+    }
+
     // The display text follows ValueText, as the slider does: no group separator.
     [AvaloniaFact]
     public void DisplayTemplate_ALargeValue_ShowsNoGroupSeparator()
