@@ -256,14 +256,7 @@ public class RenderStepProcessor
     private void AddFinalOutputs(PrefabManager stack, RenderList list)
     {
         var rootItems = BackFirst(stack).ToArray();
-        var usedOutputs = rootItems
-            .Where(item => item is not ITextureFilter)
-            .Select(item => outputRules.OutputOf(item, stack))
-            .Where(output => output != 0)
-            .Distinct()
-            .Order();
-
-        foreach (var output in usedOutputs)
+        foreach (var output in outputRules.UsedOutputs(stack))
         {
             var onOutput = rootItems.Where(item => item is ITextureFilter || outputRules.OutputOf(item, stack) == output);
             var context = list.NextWornContext();

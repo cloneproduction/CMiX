@@ -2,8 +2,10 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 using CMiX.Core.Compositing;
+using CMiX.Core.Engine;
 using CMiX.Core.Prefabs;
 using CMiX.Core.Prefabs.Managers;
+using CMiX.Core.Texturing.Filters;
 using CMiX.Foundation;
 
 namespace CMiX.Core.Rendering;
@@ -12,10 +14,12 @@ namespace CMiX.Core.Rendering;
 public class OutputRules
 {
     private readonly ControlRepository repository;
+    private readonly VisibleItemsProcessor visibleItems;
 
-    public OutputRules(ControlRepository repository)
+    public OutputRules(ControlRepository repository, VisibleItemsProcessor visibleItems)
     {
         this.repository = repository;
+        this.visibleItems = visibleItems;
     }
 
     // The output that the items of a stack show on: the output of the root item above the stack.
@@ -38,6 +42,17 @@ public class OutputRules
         AddRootItemsAbove(stack.Collection, items, []);
         return items;
     }
+
+    // The outputs that the visible items of the root stack use, from the lowest, each one time. A root filter and output 0 give none.
+    public IReadOnlyList<int> UsedOutputs(PrefabManager stack) =>
+        visibleItems.GetVisibleIds(stack)
+            .Select(repository.GetControl)
+            .Where(item => item is not ITextureFilter)
+            .Select(item => OutputOf(item, stack))
+            .Where(output => output != 0)
+            .Distinct()
+            .Order()
+            .ToArray();
 
     // True for a use in a group: the inspector shows Output greyed out, with the output of the group.
     public bool FollowsItsGroup(PrefabManager stack) => !IsRoot(stack.Collection);

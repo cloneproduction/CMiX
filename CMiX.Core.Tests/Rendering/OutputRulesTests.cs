@@ -75,6 +75,17 @@ public class OutputRulesTests
     }
 
     [Fact]
+    public void UsedOutputs_RootItemsOnTwoOneAndZero_GivesOneAndTwo()
+    {
+        root.SelectedOutput.Value = 2;
+        AddRootGroup(1);
+        AddRootGroup(0);
+        AddRootGroup(2);
+
+        Assert.Equal([1, 2], rules.UsedOutputs(project.CompositionManager));
+    }
+
+    [Fact]
     public void FollowsItsGroup_TheRootStack_IsFalse()
     {
         Assert.False(rules.FollowsItsGroup(project.CompositionManager));
@@ -121,6 +132,12 @@ public class OutputRulesTests
         MoveItem(shared, root.LayerManager, nested.LayerManager);
 
         Assert.Equal(5, rules.OutputAfterMove(shared, root.LayerManager, nested.LayerManager));
+    }
+
+    private void AddRootGroup(int output)
+    {
+        project.CompositionManager.AddItem(typeof(Composition));
+        ((Composition)project.CompositionManager.SelectedItem).SelectedOutput.Value = output;
     }
 
     // A second root group on output 5 that also has a use in the root group.
