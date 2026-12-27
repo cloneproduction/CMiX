@@ -12,7 +12,7 @@
 
         <Views:AmbientOcclusion DataContext="{Binding AmbientOcclusion}" />
 
-        <Views:LocalReflection DataContext="{Binding LocalReflection}" IsVisible="False" />
+        <Views:LocalReflection DataContext="{Binding LocalReflection}" />
 
     </StackPanel>
 

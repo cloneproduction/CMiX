@@ -21,6 +21,16 @@ public class LocalReflectionTests : IDisposable
     public void Dispose() => windows.Dispose();
 
     [AvaloniaFact]
+    public void IsEnabled_OfANewLayer_IsFalse()
+    {
+        var factory = TestServiceProviderFactory.Create().GetRequiredService<ControlFactory>();
+
+        var layer = (Layer)factory.Create(typeof(Layer));
+
+        Assert.False(layer.LocalReflection.IsEnabled.Value);
+    }
+
+    [AvaloniaFact]
     public void IsExpanded_CloseAndOpenTheSection_WritesTheStateToTheLocalReflection()
     {
         var factory = TestServiceProviderFactory.Create().GetRequiredService<ControlFactory>();

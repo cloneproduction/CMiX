@@ -14,9 +14,5 @@
                 Theme="{DynamicResource ToggleButtonVisibility}" />
         </ui:ExpanderIndented.Toggles>
 
-        <Border IsEnabled="{Binding IsEnabled.Value}">
-
-        </Border>
-
     </ui:ExpanderIndented>
 </UserControl>

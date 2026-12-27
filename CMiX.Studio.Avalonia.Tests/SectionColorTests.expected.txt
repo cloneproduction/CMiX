@@ -198,6 +198,7 @@ Images = SurfacePanelBrush
 LUTs = SurfacePanelBrush
 Levels = SurfaceCardBrush
 List = SurfaceCardBrush
+Local Reflection = SurfacePanelBrush
 Log = SurfaceCardBrush
 Luminance = SurfaceCardBrush
 Map = SurfaceCardBrush
