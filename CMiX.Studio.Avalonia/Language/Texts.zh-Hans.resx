@@ -61,6 +61,9 @@
   <data name="Address" xml:space="preserve">
     <value>地址</value>
   </data>
+  <data name="Amount" xml:space="preserve">
+    <value>数量</value>
+  </data>
   <data name="Anchor" xml:space="preserve">
     <value>锚点</value>
   </data>
@@ -102,6 +105,9 @@
   </data>
   <data name="Bottom" xml:space="preserve">
     <value>底部</value>
+  </data>
+  <data name="Camera" xml:space="preserve">
+    <value>摄像机</value>
   </data>
   <data name="Cameras" xml:space="preserve">
     <value>摄像机</value>
@@ -196,6 +202,9 @@
   <data name="Entities" xml:space="preserve">
     <value>实体</value>
   </data>
+  <data name="Entity" xml:space="preserve">
+    <value>实体</value>
+  </data>
   <data name="Entity Type" xml:space="preserve">
     <value>实体类型</value>
   </data>
@@ -211,6 +220,9 @@
   <data name="Factors" xml:space="preserve">
     <value>系数</value>
   </data>
+  <data name="Falloff" xml:space="preserve">
+    <value>衰减</value>
+  </data>
   <data name="Far" xml:space="preserve">
     <value>远裁剪</value>
   </data>
@@ -219,6 +231,9 @@
   </data>
   <data name="Filename" xml:space="preserve">
     <value>文件名</value>
+  </data>
+  <data name="Filter" xml:space="preserve">
+    <value>滤镜</value>
   </data>
   <data name="Filters" xml:space="preserve">
     <value>滤镜</value>
@@ -277,6 +292,9 @@
   <data name="Inspect" xml:space="preserve">
     <value>检查</value>
   </data>
+  <data name="Inspector" xml:space="preserve">
+    <value>检查器</value>
+  </data>
   <data name="Intensity" xml:space="preserve">
     <value>强度</value>
   </data>
@@ -307,6 +325,9 @@
   <data name="Last Applied Id" xml:space="preserve">
     <value>最后应用的 ID</value>
   </data>
+  <data name="Light" xml:space="preserve">
+    <value>灯光</value>
+  </data>
   <data name="Lights" xml:space="preserve">
     <value>灯光</value>
   </data>
@@ -321,6 +342,9 @@
   </data>
   <data name="Lower Mid" xml:space="preserve">
     <value>中低频</value>
+  </data>
+  <data name="Mask" xml:space="preserve">
+    <value>遮罩</value>
   </data>
   <data name="Mask Mode" xml:space="preserve">
     <value>遮罩模式</value>
@@ -343,8 +367,14 @@
   <data name="Mode" xml:space="preserve">
     <value>模式</value>
   </data>
+  <data name="Modifier" xml:space="preserve">
+    <value>修改器</value>
+  </data>
   <data name="Modifiers" xml:space="preserve">
     <value>修改器</value>
+  </data>
+  <data name="Modulator" xml:space="preserve">
+    <value>调制器</value>
   </data>
   <data name="Move Down" xml:space="preserve">
     <value>下移</value>
@@ -390,6 +420,9 @@
   </data>
   <data name="Older data in Redis" xml:space="preserve">
     <value>Redis 中的数据较旧</value>
+  </data>
+  <data name="Opacity" xml:space="preserve">
+    <value>不透明度</value>
   </data>
   <data name="Open" xml:space="preserve">
     <value>打开</value>
@@ -442,14 +475,23 @@
   <data name="Pos" xml:space="preserve">
     <value>位置</value>
   </data>
+  <data name="Position" xml:space="preserve">
+    <value>位置</value>
+  </data>
   <data name="Preferences" xml:space="preserve">
     <value>偏好设置</value>
   </data>
   <data name="Preset" xml:space="preserve">
     <value>预设</value>
   </data>
+  <data name="Preview" xml:space="preserve">
+    <value>预览</value>
+  </data>
   <data name="Previous Panel" xml:space="preserve">
     <value>上一个面板</value>
+  </data>
+  <data name="Project" xml:space="preserve">
+    <value>项目</value>
   </data>
   <data name="Projection Scale" xml:space="preserve">
     <value>投影缩放</value>
@@ -499,6 +541,9 @@
   <data name="Revert" xml:space="preserve">
     <value>还原</value>
   </data>
+  <data name="Rotation" xml:space="preserve">
+    <value>旋转</value>
+  </data>
   <data name="Roughness" xml:space="preserve">
     <value>粗糙度</value>
   </data>
@@ -522,6 +567,9 @@
   </data>
   <data name="Save Project As" xml:space="preserve">
     <value>项目另存为</value>
+  </data>
+  <data name="Scale" xml:space="preserve">
+    <value>缩放</value>
   </data>
   <data name="Search" xml:space="preserve">
     <value>搜索</value>
@@ -553,6 +601,9 @@
   <data name="Softness" xml:space="preserve">
     <value>柔和度</value>
   </data>
+  <data name="Solo" xml:space="preserve">
+    <value>独显</value>
+  </data>
   <data name="Specularity" xml:space="preserve">
     <value>高光度</value>
   </data>
@@ -583,6 +634,9 @@
   <data name="Temperature" xml:space="preserve">
     <value>温度</value>
   </data>
+  <data name="Tempo" xml:space="preserve">
+    <value>速度</value>
+  </data>
   <data name="Temporary Files" xml:space="preserve">
     <value>临时文件</value>
   </data>
@@ -592,8 +646,14 @@
   <data name="Text Alignment" xml:space="preserve">
     <value>文本对齐</value>
   </data>
+  <data name="Texture" xml:space="preserve">
+    <value>纹理</value>
+  </data>
   <data name="Thickness" xml:space="preserve">
     <value>厚度</value>
+  </data>
+  <data name="Threshold" xml:space="preserve">
+    <value>阈值</value>
   </data>
   <data name="Timebase" xml:space="preserve">
     <value>时基</value>

@@ -9,7 +9,8 @@ internal static class NamesInEnglish
     private static readonly (string Reason, string[] Names)[] NotTranslated =
     [
         ("the name of a product or of a format",
-            ["CMiX", "Redis", "Spout", "HAP", "BlueIOT", "LISA", "RGB", "HSV", "LUT", "FFT", "LFO", "BPM", "FPS", "FOV"]),
+            ["CMiX", "Redis", "Spout", "HAP", "BlueIOT", "LISA", "RGB", "HSV", "LUT", "FFT", "LFO", "BPM", "FPS", "FOV", "HSL", "CMYK", "CRT", "LED", "sRGB", "Oklab"]),
+        ("Chinese image software also writes it", ["Alpha"]),
         ("an axis letter", ["X", "Y", "Z", "W"]),
     ];
 
