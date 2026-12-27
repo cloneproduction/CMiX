@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 using CMiX.Core.Compositing;
+using CMiX.Core.Entities;
 using CMiX.Core.Tests.Support;
 using CMiX.Foundation;
 using CMiX.Foundation.Networking;
@@ -214,6 +215,56 @@ public class TwoPeerTests
         var received = (Composition)Assert.Single(engine.Project.CompositionManager.ManagerData.Items);
         Assert.Equal(group.ID, received.ID);
         Assert.Equal(items.Select(item => item.ID), received.LayerManager.ManagerData.Items.Select(item => item.ID));
+        AssertSameItems(studio, engine);
+    }
+
+    private static Composition RootGroupOf(Peer peer, int index) => (Composition)peer.Project.CompositionManager.ManagerData.Items[index];
+
+    [Fact]
+    public void MoveItem_OfARootItemIntoAGroup_ReachesTheOtherPeer()
+    {
+        var (studio, engine) = NewPeers();
+        var root = studio.Project.CompositionManager;
+        var group = (Composition)studio.StackRules.AddItem(root, typeof(Composition));
+        var moved = (Composition)studio.StackRules.AddItem(root, typeof(Composition));
+        moved.SelectedOutput.Value = 3;
+        Assert.Equal(3, RootGroupOf(engine, 1).SelectedOutput.Value);
+
+        var result = studio.StackRules.MoveItem(moved, root, group.LayerManager, 0);
+
+        Assert.True(result.Moved);
+        Assert.Equal(0, moved.SelectedOutput.Value);
+        var receivedGroup = (Composition)Assert.Single(engine.Project.CompositionManager.ManagerData.Items);
+        Assert.Equal(group.ID, receivedGroup.ID);
+        var received = (Composition)Assert.Single(receivedGroup.LayerManager.ManagerData.Items);
+        Assert.Equal(moved.ID, received.ID);
+        Assert.Equal(0, received.SelectedOutput.Value);
+        AssertSameItems(studio, engine);
+    }
+
+    [Fact]
+    public void MoveItemInNewScene_OfAnEntityToTheRoot_ReachesTheOtherPeer()
+    {
+        var (studio, engine) = NewPeers();
+        var root = studio.Project.CompositionManager;
+        var group = (Composition)studio.StackRules.AddItem(root, typeof(Composition));
+        group.SelectedOutput.Value = 3;
+        group.LayerManager.AddItem(typeof(Layer));
+        var from = (Layer)group.LayerManager.ManagerData.Items[0];
+        from.ModelEntityManager.AddItem(typeof(Entity));
+        var entity = from.ModelEntityManager.ManagerData.Items[0];
+
+        var scene = (Layer)studio.StackRules.MoveItemInNewScene(entity, from.ModelEntityManager, root, 0);
+
+        Assert.Equal(3, scene.SelectedOutput.Value);
+        var rootItems = engine.Project.CompositionManager.ManagerData.Items;
+        Assert.Equal(new[] { scene.ID, group.ID }, rootItems.Select(item => item.ID));
+        var received = (Layer)rootItems[0];
+        Assert.Equal(entity.ID, Assert.Single(received.ModelEntityManager.ManagerData.Items).ID);
+        Assert.Equal(scene.Name.Value, received.Name.Value);
+        Assert.Equal(3, received.SelectedOutput.Value);
+        var receivedFrom = (Layer)Assert.Single(((Composition)rootItems[1]).LayerManager.ManagerData.Items);
+        Assert.Empty(receivedFrom.ModelEntityManager.ManagerData.Items);
         AssertSameItems(studio, engine);
     }
 

@@ -357,6 +357,26 @@ public class ProjectTreeAddGroupsTests
     }
 
     [Fact]
+    public void Execute_ExistingCameraOnMoonWithASelectedCamera_PutsCameraAAfterItInOneUndoStep()
+    {
+        var (scene, _, moon, cameraA) = CameraOnPlanet();
+        moon.CameraManager.AddItem(typeof(Camera));
+        var cameraB = moon.CameraManager.ManagerData.Items[0];
+        moon.CameraManager.SelectAt(0);
+        scene.ClearUndo();
+
+        ExistingCameraEntry(scene.Tree, scene.LayerNodeOfA(1), cameraA).Execute!();
+
+        Assert.Equal(new[] { cameraB, cameraA }, moon.CameraManager.ManagerData.Items);
+        Assert.Same(cameraA, moon.CameraManager.ManagerData.SelectedItem);
+        Assert.Equal(1, scene.Undo.StepCount);
+
+        scene.Undo.Undo();
+        Assert.Same(cameraB, Assert.Single(moon.CameraManager.ManagerData.Items));
+        Assert.Same(cameraB, moon.CameraManager.ManagerData.SelectedItem);
+    }
+
+    [Fact]
     public void GetAddGroups_ExistingCameraOnMoonAfterThePick_NoLongerOffersCameraA()
     {
         var (scene, _, _, cameraA) = CameraOnPlanet();

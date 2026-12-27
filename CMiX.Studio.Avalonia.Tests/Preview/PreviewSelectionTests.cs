@@ -59,6 +59,14 @@ public class PreviewSelectionTests : IDisposable
         Assert.Equal(Guid.Empty, preview.Value);
         Assert.Null(selection.Item);
 
+        // The second call pins the next item, so the Preview shows an item again before the remove.
+        selection.IsPinned = false;
+        screen.Tree.SelectedNode = screen.LayerNode(0);
+        TestServiceProviderFactory.Pump();
+        selection.IsPinned = true;
+        Assert.Equal(screen.Layer(0).ID, preview.Value);
+        Assert.Same(screen.Layer(0), selection.Item);
+
         screen.Composition.LayerManager.RemoveItem(screen.Layer(0));
         TestServiceProviderFactory.Pump();
 

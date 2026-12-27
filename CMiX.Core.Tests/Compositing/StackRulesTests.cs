@@ -20,7 +20,6 @@ public class StackRulesTests
     private readonly StackRules rules;
     private readonly Project project;
     private readonly UndoManager undo;
-    private readonly TransactionManager transactions;
 
     public StackRulesTests()
     {
@@ -28,7 +27,6 @@ public class StackRulesTests
         rules = provider.GetRequiredService<StackRules>();
         project = provider.GetRequiredService<Project>();
         undo = provider.GetRequiredService<UndoManager>();
-        transactions = provider.GetRequiredService<TransactionManager>();
         provider.GetRequiredService<ControlRegistry>().ActivateAll();
     }
 
@@ -40,25 +38,6 @@ public class StackRulesTests
         var group = (Composition)stack.ManagerData.Items[^1];
         group.SelectedOutput.Value = output;
         return group;
-    }
-
-    [Fact]
-    public void Begin_AListCommandAndAValueChange_IsOneUndoStep()
-    {
-        var first = AddGroup(Root, 1);
-        var second = AddGroup(Root, 2);
-        undo.Clear();
-
-        using (transactions.Begin())
-        {
-            Root.MoveItemTo(second, 0);
-            first.SelectedOutput.Value = 4;
-        }
-
-        Assert.Equal(1, undo.StepCount);
-        undo.Undo();
-        Assert.Equal(new IControl[] { first, second }, Root.ManagerData.Items);
-        Assert.Equal(1, first.SelectedOutput.Value);
     }
 
     [Fact]

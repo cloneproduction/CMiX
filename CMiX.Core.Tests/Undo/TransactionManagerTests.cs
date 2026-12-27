@@ -109,6 +109,28 @@ public class TransactionManagerTests
     }
 
     [Fact]
+    public void Begin_WithAListCommandAndAValueChange_IsOneUndoStep()
+    {
+        var peer = new Peer();
+        var root = peer.Project.CompositionManager;
+        var first = AddComposition(peer);
+        var second = AddComposition(peer);
+        first.SelectedOutput.Value = 1;
+        peer.Undo.Clear();
+
+        using (peer.Transactions.Begin())
+        {
+            root.MoveItemTo(second, 0);
+            first.SelectedOutput.Value = 4;
+        }
+
+        Assert.Equal(1, peer.Undo.StepCount);
+        peer.Undo.Undo();
+        Assert.Equal(new IControl[] { first, second }, root.ManagerData.Items);
+        Assert.Equal(1, first.SelectedOutput.Value);
+    }
+
+    [Fact]
     public void Begin_WithTwoValueChanges_SendsTheMessagesInTheOrderOfTheChanges()
     {
         var peer = new Peer();
