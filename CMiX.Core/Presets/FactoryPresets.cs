@@ -19,8 +19,6 @@ public class FactoryPresets
         [typeof(LensModel)] = LensPresets.All,
         [typeof(GradientMapModel)] = GradientMapPresets.All,
         [typeof(ColorCurvesModel)] = ColorCurvesPresets.All,
-        [typeof(ColorGradingModel)] = ColorGradingPresets.All,
-        [typeof(TransformTextureModel)] = TransformTexturePresets.All,
         [typeof(DisplaceModel)] = DisplacePresets.All,
         [typeof(KaleidoscopeModel)] = KaleidoscopePresets.All,
         [typeof(EdgeModel)] = EdgePresets.All,
