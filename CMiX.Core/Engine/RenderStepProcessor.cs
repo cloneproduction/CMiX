@@ -21,6 +21,7 @@ namespace CMiX.Core.Engine;
 // A root group, a root scene and a root texture give a picture. A root filter gives hidden groups.
 // A composable that a visible entity of a scene wears renders one more time, in a context of its own, before the scene.
 // On an engine that draws the preview, the item that the Preview shows renders one more time too, in a context of its own.
+// On that engine, each output that a root item uses also renders whole, in a final context of its own.
 // The targets are numbered over all the contexts, so each step of the list writes its own target.
 // It keeps the list and makes it again on the first read after a change. Call it on the thread that changes the controls.
 public class RenderStepProcessor
@@ -66,7 +67,7 @@ public class RenderStepProcessor
     public event Action Stale;
 
     // The render contexts: first the worn composables (-1, -2, ...), each after the composables that it wears, then the
-    // preview context, then the outputs that show a picture, from the lowest number.
+    // preview context, then the final contexts from the lowest output, then the outputs that show a picture, from the lowest number.
     public IReadOnlyList<int> Outputs => Current.Outputs;
 
     // True when this engine draws the preview item. The engine patch sets it per machine. It is not synced and not saved.
@@ -87,7 +88,7 @@ public class RenderStepProcessor
     public int GetWornTarget(Guid itemId) => Current.WornTargetOf(itemId);
 
     // The group or the scene that a worn context or the preview context renders, or null for an output and for a number that is
-    // no context. A texture in the preview context gives the hidden group.
+    // no context. A texture in the preview context and a final context give the hidden group.
     public ComposableBase GetComposable(int output) => Current.ComposableOf(output);
 
     // The id of the item that the Preview shows, a synced value of the project.
@@ -99,6 +100,12 @@ public class RenderStepProcessor
 
     // The target of the last step of the preview context, or -1 when the preview context is 0.
     public int PreviewTarget => Current.PreviewTarget;
+
+    // The outputs that have a final context, from the lowest. Empty when this engine does not draw the preview.
+    public IReadOnlyList<int> FinalOutputs => Current.FinalOutputs;
+
+    // The target of the last step of the final context of the output, or -1 when the output has no final context.
+    public int GetFinalOutputTarget(int output) => Current.FinalTargetOf(output);
 
     // The steps of one context, in render order. A number that is no context gives none.
     public IReadOnlyList<RenderStep> GetSteps(int output) => Current.StepsOf(output);
@@ -236,9 +243,33 @@ public class RenderStepProcessor
             AddRootFilters(filterIds, list);
 
         if (DrawsPreview)
+        {
             AddPreview(list);
+            AddFinalOutputs(stack, list);
+        }
 
         return list;
+    }
+
+    // Renders each output that a root item uses whole, in a final context of its own, not tiled: the root items of that output
+    // and the root filters, from the back, as one stack of the hidden group. A root filter acts on what is below it on that output.
+    private void AddFinalOutputs(PrefabManager stack, RenderList list)
+    {
+        var rootItems = BackFirst(stack).ToArray();
+        var usedOutputs = rootItems
+            .Where(item => item is not ITextureFilter)
+            .Select(item => outputRules.OutputOf(item, stack))
+            .Where(output => output != 0)
+            .Distinct()
+            .Order();
+
+        foreach (var output in usedOutputs)
+        {
+            var onOutput = rootItems.Where(item => item is ITextureFilter || outputRules.OutputOf(item, stack) == output);
+            var context = list.NextWornContext();
+            var target = AddStack(HiddenGroup, onOutput, context, list);
+            list.EndFinalOutput(HiddenGroup, output, context, target);
+        }
     }
 
     // Renders the preview item whole, in a context of its own, as a worn composable. A filter of the stack of a group gives the
@@ -471,6 +502,9 @@ public class RenderStepProcessor
         private readonly Dictionary<Guid, int> wornTargets = [];
         private readonly List<int> wornContexts = [];
         private readonly Dictionary<int, ComposableBase> wornComposables = [];
+        private readonly List<int> finalOutputs = [];
+        private readonly List<int> finalContexts = [];
+        private readonly Dictionary<int, int> finalTargets = [];
         private int wornContextCount;
         private int[] outputs;
 
@@ -485,6 +519,16 @@ public class RenderStepProcessor
         public IReadOnlyList<string> FilterKeys => filterKeys;
 
         public IReadOnlyList<int> Outputs => outputs ??= MakeOutputs();
+
+        public IReadOnlyList<int> FinalOutputs => finalOutputs;
+
+        public int FinalTargetOf(int output)
+        {
+            if (finalTargets.TryGetValue(output, out var target))
+                return target;
+
+            return -1;
+        }
 
         public int WornTargetOf(Guid itemId)
         {
@@ -510,8 +554,7 @@ public class RenderStepProcessor
         {
             if (target < 0)
             {
-                if (context == -wornContextCount)
-                    wornContextCount--;
+                GiveBack(context);
                 return;
             }
 
@@ -526,8 +569,7 @@ public class RenderStepProcessor
         {
             if (target < 0)
             {
-                if (context == -wornContextCount)
-                    wornContextCount--;
+                GiveBack(context);
                 return;
             }
 
@@ -537,13 +579,38 @@ public class RenderStepProcessor
             wornComposables.Add(context, composable);
         }
 
+        // An output with no step gives no final context, and its number goes back.
+        public void EndFinalOutput(ComposableBase composable, int output, int context, int target)
+        {
+            if (target < 0)
+            {
+                GiveBack(context);
+                return;
+            }
+
+            outputs = null;
+            finalOutputs.Add(output);
+            finalContexts.Add(context);
+            finalTargets.Add(output, target);
+            wornComposables.Add(context, composable);
+        }
+
+        // A context with no step gives its number back when it is the last number.
+        private void GiveBack(int context)
+        {
+            if (context == -wornContextCount)
+                wornContextCount--;
+        }
+
         // The worn contexts in the order that they end, so a context comes after the contexts that it reads. Then the preview
-        // context, which reads the worn contexts. Then the outputs.
+        // context, which reads the worn contexts. Then the final contexts, which read the worn contexts. Then the outputs.
         private int[] MakeOutputs()
         {
             var contexts = new List<int>(wornContexts);
             if (PreviewContext < 0)
                 contexts.Add(PreviewContext);
+
+            contexts.AddRange(finalContexts);
 
             contexts.AddRange(steps.Keys.Where(output => output > 0));
             return contexts.ToArray();
@@ -562,6 +629,9 @@ public class RenderStepProcessor
                 return false;
 
             if (wornTargets.Count != other.wornTargets.Count || wornTargets.Except(other.wornTargets).Any())
+                return false;
+
+            if (!finalOutputs.SequenceEqual(other.finalOutputs) || finalTargets.Except(other.finalTargets).Any())
                 return false;
 
             foreach (var (output, outputSteps) in steps)

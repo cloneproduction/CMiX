@@ -1109,12 +1109,12 @@ public class RenderStepProcessorTests
         AddToStack(nested, typeof(CheckerBoard));
         var blur = AddToTop(nested, typeof(Blur));
         processor.DrawsPreview = true;
-        Assert.Equal([1], processor.Outputs);
+        Assert.Equal([-1, 1], processor.Outputs);
         Assert.Equal(0, processor.PreviewContext);
 
         project.PreviewItem.Value = nested.ID;
 
-        Assert.Equal([-1, 1], processor.Outputs);
+        Assert.Equal([-1, -2, 1], processor.Outputs);
         Assert.Equal(-1, processor.PreviewContext);
         var steps = processor.GetSteps(processor.PreviewContext);
         Assert.Equal([RenderStepKind.Texture, RenderStepKind.Blend, RenderStepKind.Filter], KindsOf(steps));
@@ -1172,7 +1172,7 @@ public class RenderStepProcessorTests
 
         Assert.Equal(0, processor.PreviewContext);
         Assert.Equal(-1, processor.PreviewTarget);
-        Assert.Equal([1], processor.Outputs);
+        Assert.Equal([-1, 1], processor.Outputs);
     }
 
     [Fact]
@@ -1186,7 +1186,7 @@ public class RenderStepProcessorTests
         processor.DrawsPreview = true;
 
         Assert.Equal(-2, processor.PreviewContext);
-        Assert.Equal([-1, -2, 1], processor.Outputs);
+        Assert.Equal([-1, -2, -3, 1], processor.Outputs);
     }
 
     [Fact]
@@ -1202,7 +1202,7 @@ public class RenderStepProcessorTests
         Assert.Equal(stepCount, processor.TargetCount);
 
         processor.DrawsPreview = true;
-        Assert.Equal([-1, 1], processor.Outputs);
+        Assert.Equal([-1, -2, 1], processor.Outputs);
         Assert.Equal(-1, processor.PreviewContext);
 
         processor.DrawsPreview = false;
@@ -1213,7 +1213,7 @@ public class RenderStepProcessorTests
         Assert.Equal(stepCount, processor.TargetCount);
 
         processor.DrawsPreview = true;
-        Assert.Equal([-1, 1], processor.Outputs);
+        Assert.Equal([-1, -2, 1], processor.Outputs);
         Assert.Equal(-1, processor.PreviewContext);
     }
 
@@ -1230,6 +1230,91 @@ public class RenderStepProcessorTests
         AssertStep(step, RenderStepKind.Texture, checker.ID, processor.PreviewTarget, -1);
         Assert.Same(processor.HiddenGroup, processor.GetComposable(processor.PreviewContext));
         Assert.Equal(-1, processor.GetWornTarget(processor.HiddenGroup.ID));
+    }
+
+    // The context of the final output: the one context in Outputs whose steps end in the target of that output.
+    private int FinalContextOf(int output) =>
+        Assert.Single(processor.Outputs, context =>
+            context < 0 && processor.GetSteps(context).Count > 0 && processor.GetSteps(context)[^1].Target == processor.GetFinalOutputTarget(output));
+
+    [Fact]
+    public void FinalOutputs_TwoRootItemsOnTwoOutputs_GiveTwoFinalContextsAfterThePreviewContext()
+    {
+        var first = AddToRoot(typeof(Layer), 1);
+        AddToRoot(typeof(Layer), 2);
+        project.PreviewItem.Value = first.ID;
+
+        processor.DrawsPreview = true;
+
+        Assert.Equal([1, 2], processor.FinalOutputs);
+        var firstContext = FinalContextOf(1);
+        var secondContext = FinalContextOf(2);
+        Assert.Equal([processor.PreviewContext, firstContext, secondContext, 1, 2], processor.Outputs);
+        foreach (var output in processor.FinalOutputs)
+        {
+            var context = FinalContextOf(output);
+            Assert.True(processor.GetFinalOutputTarget(output) >= 0);
+            Assert.Equal(processor.GetSteps(context)[^1].Target, processor.GetFinalOutputTarget(output));
+            Assert.Same(processor.HiddenGroup, processor.GetComposable(context));
+        }
+    }
+
+    [Fact]
+    public void FinalOutputs_DrawsPreviewOff_IsEmpty()
+    {
+        AddToRoot(typeof(Layer), 1);
+        AddToRoot(typeof(Layer), 2);
+
+        Assert.Empty(processor.FinalOutputs);
+        Assert.Equal(-1, processor.GetFinalOutputTarget(1));
+        Assert.Equal([1, 2], processor.Outputs);
+    }
+
+    [Fact]
+    public void FinalOutputs_ARootItemOnOutputZero_GivesNoFinalContext()
+    {
+        AddToRoot(typeof(Layer), 0);
+        AddToRoot(typeof(Layer), 1);
+
+        processor.DrawsPreview = true;
+
+        Assert.Equal([1], processor.FinalOutputs);
+        Assert.Equal(-1, processor.GetFinalOutputTarget(0));
+        Assert.Equal([-1, 1], processor.Outputs);
+    }
+
+    [Fact]
+    public void GetFinalOutputTarget_ARootFilterAboveTwoItems_EndsWithTheFilter()
+    {
+        var filter = AddToRoot(typeof(Blur));
+        var front = AddToRoot(typeof(Layer), 1);
+        var back = AddToRoot(typeof(Layer), 1);
+
+        processor.DrawsPreview = true;
+
+        var steps = processor.GetSteps(FinalContextOf(1));
+        Assert.Equal([RenderStepKind.Scene, RenderStepKind.Scene, RenderStepKind.Blend, RenderStepKind.Filter], KindsOf(steps));
+        Assert.Equal([back.ID, front.ID], steps[2].ItemIds);
+        Assert.Equal([filter.ID], steps[^1].ItemIds);
+        Assert.Equal(steps[^1].Target, processor.GetFinalOutputTarget(1));
+    }
+
+    [Fact]
+    public void FinalOutputs_AnOutputChange_RebuildsOnTheNextCall()
+    {
+        AddToRoot(typeof(Layer), 1);
+        var second = AddToRoot(typeof(Layer), 2);
+        processor.DrawsPreview = true;
+        Assert.Equal([1, 2], processor.FinalOutputs);
+
+        ((IComposable)second).SelectedOutput.Value = 1;
+
+        Assert.Equal([1], processor.FinalOutputs);
+        Assert.Equal(-1, processor.GetFinalOutputTarget(2));
+        var steps = processor.GetSteps(FinalContextOf(1));
+        Assert.Equal([RenderStepKind.Scene, RenderStepKind.Scene, RenderStepKind.Blend], KindsOf(steps));
+        Assert.Equal([1], processor.FinalOutputs);
+        Assert.Equal([-1, 1], processor.Outputs);
     }
 
     public static TheoryData<string> CaseFiles => new(StackCasesProject.Files.Keys);
