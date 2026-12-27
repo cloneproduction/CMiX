@@ -47,7 +47,8 @@ public class CurveModulator : TimedModulatorBase
 
     // The place of the playhead on the curve, from 0 to 1, at a time of the clock of the Studio.
     // Loop in Beats is the phase of the beat. Loop in Seconds wraps the time since the start on the length.
-    // Once runs from the last Play to the end and holds there; before the first Play it is at the end.
+    // Once runs from the place of the engine, else from the last start, to the end and holds there.
+    // Before the first Play and with no engine it is at the end. A Resync does not change it.
     public override double PlayheadAt(double elapsedMilliseconds)
     {
         if (Mode.Value == CurvePlayMode.Loop)
@@ -56,6 +57,9 @@ public class CurveModulator : TimedModulatorBase
         var length = Timing.LengthMilliseconds(AnimatedDouble);
         if (double.IsNaN(length) || length <= 0)
             return double.NaN;
+
+        if (EnginePlayhead() is { } playhead)
+            _playStartMilliseconds = elapsedMilliseconds - playhead.AgeMilliseconds - playhead.Phase * length;
 
         if (double.IsNaN(_playStartMilliseconds))
             return 1;

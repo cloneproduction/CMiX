@@ -120,6 +120,126 @@ public class CurveModulatorTests
         Assert.Equal(0.5, modulator.PlayheadAt(1250), 6);
     }
 
+    private static FakeEnginePlayheads CreateOnceWithTheEngine()
+    {
+        var engine = new FakeEnginePlayheads(typeof(CurveModulator));
+        ((CurveModulator)engine.Modulator).Mode.Value = CurvePlayMode.Once;
+        return engine;
+    }
+
+    [Fact]
+    public async Task PlayheadAt_OnceWithTheEngine_RunsFromThePlaceOfTheEngineToTheEnd()
+    {
+        await using var engine = CreateOnceWithTheEngine();
+        Assert.Equal(1, engine.Playhead);
+
+        foreach (var place in new[] { 0.2, 0.4 })
+        {
+            engine.Receive(place);
+            Assert.Equal(place, engine.Playhead, 6);
+
+            engine.Wait(50);
+            Assert.Equal(place + 0.1, engine.Playhead, 6);
+
+            engine.Wait(1000);
+            Assert.Equal(1, engine.Playhead);
+        }
+    }
+
+    [Fact]
+    public async Task PlayheadAt_OnceAfterTheEngineStopsInARun_GoesOnToTheEnd()
+    {
+        await using var engine = CreateOnceWithTheEngine();
+        engine.Modulator.Timing.Timebase.Value = Timebase.Seconds;
+        engine.Modulator.Timing.Seconds.Value = 2;
+
+        foreach (var place in new[] { 0.2, 0.4 })
+        {
+            engine.Receive(place);
+            Assert.Equal(place, engine.Playhead, 6);
+
+            engine.Wait(600);
+            Assert.Equal(place + 0.3, engine.Playhead, 6);
+
+            engine.Wait(2000);
+            Assert.Equal(1, engine.Playhead);
+        }
+    }
+
+    [Fact]
+    public async Task Play_WithTheEngine_EndsAtTheNewRun()
+    {
+        await using var engine = CreateOnceWithTheEngine();
+
+        for (var round = 1; round <= 2; round++)
+        {
+            engine.Wait(1000);
+            engine.Receive(0.9999);
+            Assert.InRange(engine.Playhead, 0.999, 1);
+
+            ((CurveModulator)engine.Modulator).Play.ClickCommand.Execute(null);
+            engine.Wait(16);
+            engine.Receive(0.9999);
+            Assert.InRange(engine.Playhead, 0.999, 1);
+
+            engine.Wait(16);
+            engine.Receive(0.02);
+            Assert.Equal(0.02, engine.Playhead, 6);
+
+            engine.Wait(100);
+            Assert.Equal(0.22, engine.Playhead, 6);
+        }
+    }
+
+    [Fact]
+    public async Task PlayheadAt_OnceThatTheEngineHoldsAtTheEnd_StaysAtTheEnd()
+    {
+        await using var engine = CreateOnceWithTheEngine();
+
+        for (var frame = 0; frame < 200; frame++)
+        {
+            engine.Receive(0.9999);
+            Assert.InRange(engine.Playhead, 0.999, 1);
+
+            engine.Wait(16);
+            Assert.InRange(engine.Playhead, 0.999, 1);
+        }
+    }
+
+    [Fact]
+    public async Task PlayheadAt_OnceInPause_AddsNoAge()
+    {
+        await using var engine = CreateOnceWithTheEngine();
+        engine.Modulator.MasterBeat.Pause.Value = true;
+
+        foreach (var place in new[] { 0.2, 0.4 })
+        {
+            engine.Receive(place);
+            Assert.Equal(place, engine.Playhead, 6);
+
+            engine.WaitInPause(100);
+            Assert.Equal(place, engine.Playhead, 6);
+        }
+
+        engine.Modulator.MasterBeat.Pause.Value = false;
+        Assert.Equal(0.6, engine.Playhead, 6);
+    }
+
+    [Fact]
+    public async Task PlayheadAt_OnceAfterAResync_GoesOn()
+    {
+        await using var engine = CreateOnceWithTheEngine();
+        engine.Wait(100);
+        engine.Receive(0.2);
+
+        for (var round = 1; round <= 2; round++)
+        {
+            engine.Wait(50);
+            engine.Resync();
+            Assert.Equal(0.2 + round * 0.1, engine.Playhead, 6);
+        }
+    }
+
     [Fact]
     public void Reset_OfAChangedCurve_GivesTheTrianglePresetBack()
     {
