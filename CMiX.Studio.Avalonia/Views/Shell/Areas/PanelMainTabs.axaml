@@ -8,7 +8,6 @@
     xmlns:Lights="clr-namespace:CMiX.Core.Rendering.Lights;assembly=CMiX.Core"
     xmlns:TextureSources="clr-namespace:CMiX.Core.Texturing.Sources;assembly=CMiX.Core"
     xmlns:ui="https://github.com/cloneproduction/CMiX.UI"
-    xmlns:Areas="clr-namespace:CMiX.Studio.Avalonia.Views.Shell.Areas"
     xmlns:Menus="clr-namespace:CMiX.Studio.Avalonia.Views.Shell.Menus"
     xmlns:Views="clr-namespace:CMiX.Studio.Avalonia.Views"
     xmlns:ViewsEntities="clr-namespace:CMiX.Studio.Avalonia.Views.Entities"
@@ -21,18 +20,6 @@
         <TabControl
             x:Name="mainTabs"
             Theme="{StaticResource TabControlMain}">
-
-            <TabItem Theme="{StaticResource TabItemHorizontal}">
-
-                <TabItem.Header>
-                    <ui:AppIcon
-                        IconKey="Composition"
-                        ToolTip.Tip="Composition" />
-                </TabItem.Header>
-
-                <Areas:TabComposition />
-
-            </TabItem>
 
             <ViewsPrefabs:TabRepository
                 DataContext="{Binding EntityManager}"

@@ -57,13 +57,6 @@ public class ToggleDragTests : IDisposable
         public void MoveTo(ToggleButton button) => Window.MouseMove(CenterOf(button), RawInputModifiers.LeftMouseButton);
 
         public void Up(ToggleButton button) => Window.MouseUp(CenterOf(button), MouseButton.Left);
-
-        // The visibility buttons that are not in the tree: the ones of the lists in the tabs.
-        public List<ToggleButton> ListButtons() =>
-            Window.GetVisualDescendants().OfType<ToggleButton>()
-                .Where(button => ToggleDrag.GetGroup(button) == "visibility" && button.IsEffectivelyVisible && button.Bounds.Width > 0
-                                 && !View.IsVisualAncestorOf(button))
-                .ToList();
     }
 
     // One composition with four layers.
@@ -218,27 +211,6 @@ public class ToggleDragTests : IDisposable
         screen.Undo.Undo();
 
         Assert.Equal(before, screen.Layers[1].Hidden.Value);
-    }
-
-    [AvaloniaFact]
-    public void Drag_FromTheTreeToAList_PaintsTheButtonsOfTheList()
-    {
-        var screen = Show();
-
-        // The Composition tab shows the list of the compositions. A second composition gives a second button in it.
-        screen.ViewModel.Project.CompositionManager.AddItem(typeof(Composition));
-        TestServiceProviderFactory.SelectMainTab(screen.Window, "Composition");
-        TestServiceProviderFactory.Pump();
-        var listButtons = screen.ListButtons();
-        Assert.True(listButtons.Count >= 2, "The test needs at least two visibility buttons in the lists.");
-        var start = screen.Layers[0].Hidden.Value;
-
-        screen.Down(screen.ButtonOf(screen.LayerNode(0), "visibility"));
-        foreach (var button in listButtons)
-            screen.MoveTo(button);
-        screen.Up(listButtons[^1]);
-
-        Assert.All(listButtons, button => Assert.Equal(!start, button.IsChecked));
     }
 
     [AvaloniaFact]

@@ -22,7 +22,7 @@ namespace CMiX.Studio.Avalonia.Tests;
 // Every scrolling panel but the inspector shows the overlay bar of the tree and the lists. The bar lies in the gutter on the right of the content.
 public class ScrollBarLookTests : IDisposable
 {
-    public static TheoryData<string> Panels => ["Settings", "Entities", "Composition"];
+    public static TheoryData<string> Panels => ["Settings", "Entities"];
 
     private readonly TestWindows windows = new();
 
@@ -44,7 +44,6 @@ public class ScrollBarLookTests : IDisposable
             "Inspector" => new PanelInspector { DataContext = viewModel.ProjectTree },
             "Settings" => new TabSettings { DataContext = viewModel },
             "Entities" => new PanelMainTabs { DataContext = viewModel },
-            "Composition" => new TabComposition { DataContext = viewModel },
             _ => throw new ArgumentOutOfRangeException(nameof(name)),
         };
         if (panel is PanelInspector)
@@ -75,8 +74,6 @@ public class ScrollBarLookTests : IDisposable
     {
         if (panel is PanelInspector inspector)
             return inspector.FindControl<ScrollViewer>("scroller")!;
-        if (panel is TabComposition)
-            return panel.GetVisualDescendants().OfType<CompositionView>().Single().FindAncestorOfType<ScrollViewer>()!;
         return (ScrollViewer)panel.Content!;
     }
 

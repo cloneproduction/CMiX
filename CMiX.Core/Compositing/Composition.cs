@@ -7,7 +7,6 @@ using CMiX.Core.Rendering;
 using CMiX.Foundation;
 using CMiX.Foundation.BaseControls;
 using CMiX.Foundation.Factories;
-using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace CMiX.Core.Compositing;
 
@@ -32,16 +31,11 @@ public partial class Composition : ComposableBase, IStack
     PrefabManager IStack.Stack => LayerManager;
     public Project Project { get; }
 
-    public IReadOnlyList<OutputMapping> Outputs => Project.OutputMappingManager.Items;
-
     public OutputMapping SelectedOutputMapping
     {
         get => Project.OutputMappingManager.Items.ElementAtOrDefault(SelectedOutput.Value - 1);
         set => SelectedOutput.Value = Project.OutputMappingManager.Items.ToList().IndexOf(value) + 1;
     }
-
-    [ObservableProperty]
-    private bool outputSettingsIsExpanded = true;
 
     public override void FromModel(IControlModel model)
     {

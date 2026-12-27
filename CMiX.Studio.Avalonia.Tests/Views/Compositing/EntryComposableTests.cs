@@ -100,16 +100,24 @@ public class EntryComposableTests : IDisposable
     private static Color DrawnTextOf(EntryComposable entry) =>
         ((ISolidColorBrush)entry.GetVisualDescendants().OfType<TextBlockHighlighted>().Single().Foreground!).Color;
 
-    // The name of a composition in the Composition tab has the text colors of an entry of the tree.
+    // A list of the compositions of the project, in its own window.
+    private ListComposable ShowCompositionList(PrefabManager compositions)
+    {
+        var list = new ListComposable { ItemType = typeof(Composition), DataContext = compositions };
+        windows.Add(new Window { Content = list, Width = 400, Height = 300 }).Show();
+        TestServiceProviderFactory.Pump();
+        return list;
+    }
+
+    // The name of a composition in a list has the text colors of an entry of the tree.
     [AvaloniaFact]
     public void Show_ANameInTheCompositionList_HasTheTextColorsOfTheTree()
     {
-        var (_, window, viewModel) = windows.ShowMainWindow();
+        var (_, _, viewModel) = windows.ShowMainWindow();
         var compositions = viewModel.Project.CompositionManager;
         compositions.AddItem(typeof(Composition));
         compositions.ClearSelection();
-        TestServiceProviderFactory.SelectMainTab(window, "Composition");
-        var entry = window.GetVisualDescendants().OfType<EntryComposable>().Single();
+        var entry = ShowCompositionList(compositions).GetVisualDescendants().OfType<EntryComposable>().Single();
         var item = entry.FindAncestorOfType<ListBoxItem>()!;
 
         var rest = DrawnTextOf(entry);
@@ -127,11 +135,10 @@ public class EntryComposableTests : IDisposable
     [AvaloniaFact]
     public void Show_AHiddenCompositionInTheCompositionList_MutesItsName()
     {
-        var (_, window, viewModel) = windows.ShowMainWindow();
+        var (_, _, viewModel) = windows.ShowMainWindow();
         var compositions = viewModel.Project.CompositionManager;
         compositions.AddItem(typeof(Composition));
-        TestServiceProviderFactory.SelectMainTab(window, "Composition");
-        var entry = window.GetVisualDescendants().OfType<EntryComposable>().Single();
+        var entry = ShowCompositionList(compositions).GetVisualDescendants().OfType<EntryComposable>().Single();
 
         ((Composition)compositions.ManagerData.Items[0]).Hidden.Value = true;
         TestServiceProviderFactory.Pump();

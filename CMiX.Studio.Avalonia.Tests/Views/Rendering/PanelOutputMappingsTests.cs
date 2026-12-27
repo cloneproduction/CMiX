@@ -11,6 +11,7 @@ using Avalonia.VisualTree;
 using CMiX.Core.Compositing;
 using CMiX.Core.Rendering;
 using CMiX.Studio.Avalonia.Tests.Support;
+using CMiX.Studio.Avalonia.Tree;
 using CMiX.Studio.Avalonia.Views.Rendering;
 using CMiX.UI.Controls.Choices;
 using CMiX.UI.Controls.Collection;
@@ -59,13 +60,21 @@ public class PanelOutputMappingsTests : IDisposable
         Assert.Empty(OutputList(panel).GetVisualDescendants().OfType<ToggleButton>());
     }
 
-    [AvaloniaFact]
-    public void Show_TheOutputMappingOfAComposition_OffersEveryOutput()
+    // The Output setting of a new root composition of the project.
+    private static (Project Project, Composition Composition, OutputState Output) RootOutput()
     {
         var provider = TestServiceProviderFactory.Create();
         var project = provider.GetRequiredService<Project>();
         project.CompositionManager.AddItem(typeof(Composition));
-        var view = new CMiX.Studio.Avalonia.Views.Compositing.SettingsOutput { DataContext = project.CompositionManager.SelectedItem };
+        var composition = (Composition)project.CompositionManager.SelectedItem;
+        var output = new OutputState(composition, project.CompositionManager, provider.GetRequiredService<OutputRules>(), project.OutputMappingManager);
+        return (project, composition, output);
+    }
+
+    [AvaloniaFact]
+    public void Show_TheOutputMappingOfAComposition_OffersEveryOutput()
+    {
+        var view = new CMiX.Studio.Avalonia.Views.Compositing.SettingsOutput { DataContext = RootOutput().Output };
         Show(view);
 
         var list = view.GetVisualDescendants().OfType<ListBox>().Single();
@@ -78,11 +87,9 @@ public class PanelOutputMappingsTests : IDisposable
     [AvaloniaFact]
     public void Show_TheOutputMappingOfAComposition_GivesEachNumberTheNameOfItsSlotAsTooltip()
     {
-        var provider = TestServiceProviderFactory.Create();
-        var project = provider.GetRequiredService<Project>();
-        project.CompositionManager.AddItem(typeof(Composition));
+        var (project, _, output) = RootOutput();
         project.OutputMappingManager.Items[1].Name.Value = "Dome";
-        var view = new CMiX.Studio.Avalonia.Views.Compositing.SettingsOutput { DataContext = project.CompositionManager.SelectedItem };
+        var view = new CMiX.Studio.Avalonia.Views.Compositing.SettingsOutput { DataContext = output };
         Show(view);
 
         var tips = view.GetVisualDescendants().OfType<ListBoxItem>().Select(ToolTip.GetTip).ToArray();
@@ -95,11 +102,8 @@ public class PanelOutputMappingsTests : IDisposable
     [AvaloniaFact]
     public void Click_TheSecondButtonOfTheOutputMapping_SelectsTheSecondOutputMapping()
     {
-        var provider = TestServiceProviderFactory.Create();
-        var project = provider.GetRequiredService<Project>();
-        project.CompositionManager.AddItem(typeof(Composition));
-        var composition = (Composition)project.CompositionManager.SelectedItem;
-        var view = new CMiX.Studio.Avalonia.Views.Compositing.SettingsOutput { DataContext = composition };
+        var (project, composition, output) = RootOutput();
+        var view = new CMiX.Studio.Avalonia.Views.Compositing.SettingsOutput { DataContext = output };
         Show(view);
 
         var items = view.GetVisualDescendants().OfType<ListBoxItem>().ToList();

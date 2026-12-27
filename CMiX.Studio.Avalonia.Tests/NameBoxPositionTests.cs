@@ -152,14 +152,14 @@ public class NameBoxPositionTests : IDisposable
     [AvaloniaFact]
     public void Show_ANameInTheList_PutsTheTextAtTheSamePlaceInBothModes()
     {
-        var (_, window, viewModel) = windows.ShowMainWindow();
+        var (_, _, viewModel) = windows.ShowMainWindow();
         viewModel.Project.CompositionManager.AddItem(typeof(Composition));
-        TestServiceProviderFactory.SelectMainTab(window, "Composition");
+        var list = new ListComposable { ItemType = typeof(Composition), DataContext = viewModel.Project.CompositionManager };
+        var window = windows.Add(new Window { Content = list, Width = 400, Height = 300 });
+        window.Show();
         TestServiceProviderFactory.Pump();
-        var tree = window.GetVisualDescendants().OfType<PanelProjectTree>().Single();
-        var box = window.GetVisualDescendants().OfType<EntryComposable>().First()
+        var box = list.GetVisualDescendants().OfType<EntryComposable>().First()
             .GetVisualDescendants().OfType<TextBoxEditable>().First();
-        Assert.False(tree.IsVisualAncestorOf(box));
 
         AssertSamePlace(Take(window, box));
     }

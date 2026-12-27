@@ -61,12 +61,13 @@ public class SettingsComposableTests : IDisposable
     [AvaloniaFact]
     public void Select_AnItemInTheLists_ShowsThisView()
     {
-        var (_, window, viewModel) = windows.ShowMainWindow();
+        var (_, _, viewModel) = windows.ShowMainWindow();
         viewModel.Project.CompositionManager.AddItem(typeof(Composition));
-        TestServiceProviderFactory.SelectMainTab(window, "Composition");
+        var list = new ListComposable { ItemType = typeof(Composition), DataContext = viewModel.Project.CompositionManager };
+        windows.Add(new Window { Content = list, Width = 400, Height = 600 }).Show();
         TestServiceProviderFactory.Pump();
 
-        var settings = window.GetVisualDescendants().OfType<SettingsComposable>().ToList();
+        var settings = list.GetVisualDescendants().OfType<SettingsComposable>().ToList();
 
         Assert.NotEmpty(settings);
         Assert.All(settings, view => Assert.Same(viewModel.Project.CompositionManager.SelectedItem, view.DataContext));
