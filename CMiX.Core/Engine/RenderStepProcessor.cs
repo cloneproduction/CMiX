@@ -20,6 +20,7 @@ namespace CMiX.Core.Engine;
 // A hidden item, an item muted by solo and a hidden list give no step. An empty group gives no step and no picture.
 // A root group, a root scene and a root texture give a picture. A root filter gives hidden groups.
 // A composable that a visible entity of a scene wears renders one more time, in a context of its own, before the scene.
+// The item that the Preview shows renders one more time too, in a context of its own, after every other context.
 // The targets are numbered over all the contexts, so each step of the list writes its own target.
 // It keeps the list and makes it again on the first read after a change. Call it on the thread that changes the controls.
 public class RenderStepProcessor
@@ -54,6 +55,7 @@ public class RenderStepProcessor
         tracker.Start();
         visibility.Changed += MarkStale;
         repository.ListsChanged += MarkStale;
+        project.PreviewItem.PropertyChanged += OnValueChanged;
     }
 
     // Raised after the list is made again and differs from the list before.
@@ -69,8 +71,18 @@ public class RenderStepProcessor
     // The target of a worn composable in its own context, or -1 when no entity wears it.
     public int GetWornTarget(Guid itemId) => Current.WornTargetOf(itemId);
 
-    // The group or the scene that a worn context renders, or null for an output and for a number that is no context.
+    // The group or the scene that a worn context or the preview context renders, or null for an output, for a texture and for a
+    // number that is no context.
     public ComposableBase GetComposable(int output) => Current.ComposableOf(output);
+
+    // The id of the item that the Preview shows, a synced value of the project.
+    public Guid PreviewItemId => project.PreviewItem.Value;
+
+    // The context of the preview item: not tiled, after every other context, and not in Outputs. 0 when the preview item gives no step.
+    public int PreviewContext => Current.PreviewContext;
+
+    // The target of the last step of the preview context, or -1 when the preview item gives no step.
+    public int PreviewTarget => Current.PreviewTarget;
 
     // The steps of one context, in render order. A number that is no context gives none.
     public IReadOnlyList<RenderStep> GetSteps(int output) => Current.StepsOf(output);
@@ -207,7 +219,69 @@ public class RenderStepProcessor
         if (filterIds.Count > 0)
             AddRootFilters(filterIds, list);
 
+        AddPreview(list);
         return list;
+    }
+
+    // Renders the preview item whole, in a context of its own, as a worn composable. A filter of the stack of a group gives the
+    // steps of that group up to the filter.
+    private void AddPreview(RenderList list)
+    {
+        var shown = ShownByPreview(repository.GetControl(project.PreviewItem.Value));
+        if (shown is null)
+            return;
+
+        var context = list.NextWornContext();
+        if (shown is ITextureFilter)
+        {
+            var group = GroupOf(shown);
+            var target = AddStack(group, UpTo(BackFirst(((IStack)group).Stack), shown.ID), context, list);
+            list.EndPreview(group, context, target);
+            return;
+        }
+
+        list.EndPreview(shown, context, AddStackItem(shown, context, list));
+    }
+
+    // The item that the Preview renders: a group, a scene, a texture, or a filter of the stack of a group. Any other item, as an
+    // entity or an own filter of a texture, gives its nearest owner that renders. A root filter and the project give none.
+    private IControl ShownByPreview(IControl item)
+    {
+        for (var current = item; current is not null and not Project; current = OwnerOf(current))
+        {
+            if (current is Composition or Layer or ITextureSource)
+                return current;
+
+            if (current is ITextureFilter && GroupOf(current) is not null)
+                return current;
+        }
+
+        return null;
+    }
+
+    private IControl OwnerOf(IControl control) => repository.ListsOf(control).FirstOrDefault()?.Owner;
+
+    // The group whose stack holds the filter, or null for an own filter and for a root filter.
+    private Composition GroupOf(IControl filter)
+    {
+        foreach (var list in repository.ListsOf(filter))
+        {
+            if (list.Owner is Composition group && ReferenceEquals(((IStack)group).Stack.Collection, list))
+                return group;
+        }
+
+        return null;
+    }
+
+    // The items from the back up to the item with the id, that item included.
+    private static IEnumerable<IControl> UpTo(IEnumerable<IControl> backFirst, Guid itemId)
+    {
+        foreach (var item in backFirst)
+        {
+            yield return item;
+            if (item.ID == itemId)
+                yield break;
+        }
     }
 
     // A root item on output 0 shows on no output: it gives no step and no picture.
@@ -261,10 +335,14 @@ public class RenderStepProcessor
     // the filters that touch run on that target as one step, and the result is the source of the blend above them.
     // In a stack the bottom filter runs first. The blend and the filter of a split have no item id.
     // Gives the target of the stack, or -1 when the stack gives no step.
-    private int AddStack(Composition group, int output, RenderList list)
+    private int AddStack(Composition group, int output, RenderList list) =>
+        AddStack(group, BackFirst(((IStack)group).Stack), output, list);
+
+    // The same for the items of the stack of the group, from the back.
+    private int AddStack(Composition group, IEnumerable<IControl> backFirst, int output, RenderList list)
     {
         var run = new StackRun();
-        foreach (var item in BackFirst(((IStack)group).Stack))
+        foreach (var item in backFirst)
         {
             if (item is ITextureFilter)
             {
@@ -380,6 +458,10 @@ public class RenderStepProcessor
 
         public List<RenderOutputPicture> Pictures { get; } = [];
 
+        public int PreviewContext { get; private set; }
+
+        public int PreviewTarget { get; private set; } = -1;
+
         public int TargetCount { get; private set; }
 
         public IReadOnlyList<string> FilterKeys => filterKeys;
@@ -422,10 +504,29 @@ public class RenderStepProcessor
             wornComposables.Add(context, worn);
         }
 
+        // The preview context is not in Outputs. A preview item with no step gives no context, and its number goes back.
+        public void EndPreview(IControl shown, int context, int target)
+        {
+            if (target < 0)
+            {
+                if (context == -wornContextCount)
+                    wornContextCount--;
+                return;
+            }
+
+            PreviewContext = context;
+            PreviewTarget = target;
+            if (shown is ComposableBase composable)
+                wornComposables.Add(context, composable);
+        }
+
         // True when the two lists hold the same steps and the same pictures.
         public bool SameAs(RenderList other)
         {
             if (TargetCount != other.TargetCount || !Pictures.SequenceEqual(other.Pictures))
+                return false;
+
+            if (PreviewContext != other.PreviewContext || PreviewTarget != other.PreviewTarget)
                 return false;
 
             if (!Outputs.SequenceEqual(other.Outputs) || !steps.Keys.SequenceEqual(other.steps.Keys))

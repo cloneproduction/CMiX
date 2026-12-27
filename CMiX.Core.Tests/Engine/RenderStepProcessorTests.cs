@@ -1099,6 +1099,78 @@ public class RenderStepProcessorTests
         Assert.Equal("C3 B", processor.GetComposable(-2).Name.Value);
     }
 
+    private static RenderStepKind[] KindsOf(IReadOnlyList<RenderStep> steps) => steps.Select(step => step.Kind).ToArray();
+
+    [Fact]
+    public void GetSteps_APreviewItem_RendersInItsOwnContext()
+    {
+        var wall = AddComposition(0);
+        var nested = (Composition)AddToStack(wall, typeof(Composition));
+        AddToStack(nested, typeof(CheckerBoard));
+        var blur = AddToTop(nested, typeof(Blur));
+        Assert.Equal([1], processor.Outputs);
+        Assert.Equal(0, processor.PreviewContext);
+
+        project.PreviewItem.Value = nested.ID;
+
+        Assert.Equal([1], processor.Outputs);
+        Assert.Equal(-1, processor.PreviewContext);
+        var steps = processor.GetSteps(processor.PreviewContext);
+        Assert.Equal([RenderStepKind.Texture, RenderStepKind.Blend, RenderStepKind.Filter], KindsOf(steps));
+        Assert.Equal([blur.ID], steps[^1].ItemIds);
+        Assert.Equal(steps[^1].Target, processor.PreviewTarget);
+        Assert.Equal(steps[^1].Target, processor.PreviewTarget);
+        Assert.Same(nested, processor.GetComposable(processor.PreviewContext));
+        var wallFilter = Assert.Single(processor.GetSteps(1), step => step.Kind == RenderStepKind.Filter);
+        Assert.NotEqual(wallFilter.Key, steps[^1].Key);
+    }
+
+    [Fact]
+    public void GetSteps_APreviewFilter_EndsAtThatFilter()
+    {
+        var group = AddComposition(0);
+        var checker = AddToStack(group, typeof(CheckerBoard));
+        var mosaic = AddToTop(group, typeof(Mosaic));
+        var blur = AddToTop(group, typeof(Blur));
+        var rectangle = AddToTop(group, typeof(Rectangle));
+
+        project.PreviewItem.Value = mosaic.ID;
+
+        var steps = processor.GetSteps(processor.PreviewContext);
+        Assert.Equal([RenderStepKind.Texture, RenderStepKind.Blend, RenderStepKind.Filter], KindsOf(steps));
+        Assert.Equal(checker.ID, steps[0].ItemId);
+        Assert.Equal([mosaic.ID], steps[^1].ItemIds);
+        Assert.DoesNotContain(steps, step => step.ItemId == rectangle.ID || step.ItemIds.Contains(blur.ID));
+        Assert.Equal(steps[^1].Target, processor.PreviewTarget);
+        Assert.Same(group, processor.GetComposable(processor.PreviewContext));
+    }
+
+    [Fact]
+    public void PreviewContext_AnEntity_RendersItsScene()
+    {
+        var wall = AddComposition(1);
+        var scene = (Layer)Layers(wall)[0];
+        scene.ModelEntityManager.AddItem(typeof(Entity));
+
+        project.PreviewItem.Value = scene.ModelEntityManager.SelectedItem.ID;
+
+        var step = Assert.Single(processor.GetSteps(processor.PreviewContext));
+        AssertStep(step, RenderStepKind.Scene, scene.ID, processor.PreviewTarget, -1);
+    }
+
+    [Fact]
+    public void PreviewContext_ARootFilter_IsZero()
+    {
+        AddComposition(1);
+        var filter = AddToRoot(typeof(Blur));
+
+        project.PreviewItem.Value = filter.ID;
+
+        Assert.Equal(0, processor.PreviewContext);
+        Assert.Equal(-1, processor.PreviewTarget);
+        Assert.Equal([1], processor.Outputs);
+    }
+
     public static TheoryData<string> CaseFiles => new(StackCasesProject.Files.Keys);
 
     // Opens the case as the owner does: the case is saved, then loaded, so the twins get the shapes of a loaded file.

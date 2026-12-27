@@ -6,6 +6,7 @@ using CMiX.Core.Prefabs.Managers;
 using CMiX.Core.Rendering;
 using CMiX.Core.Tempo;
 using CMiX.Foundation;
+using CMiX.Foundation.BaseControls;
 
 namespace CMiX.Core.Compositing;
 
@@ -17,4 +18,5 @@ public record ProjectModel : ItemModel
     public MasterBeatModel MasterBeat { get; set; } = new();
     public OutputMappingManagerModel OutputMappingManager { get; set; } = new();
     public PrefabManagerModel RedisAddressManager { get; set; } = new();
+    public GenericValueModel<Guid> PreviewItem { get; set; } = new();
 }

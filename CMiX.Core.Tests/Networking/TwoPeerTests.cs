@@ -125,6 +125,35 @@ public class TwoPeerTests
     }
 
     [Fact]
+    public void Change_OfThePreviewItem_ReachesTheOtherPeerWithNoUndoStep()
+    {
+        var (studio, engine) = PeersAfterASnapshot();
+        studio.UndoManager.Clear();
+
+        studio.Project.PreviewItem.Value = studio.Layer.ID;
+        Assert.Equal(studio.Layer.ID, engine.Project.PreviewItem.Value);
+
+        studio.Project.PreviewItem.Value = Guid.Empty;
+        Assert.Equal(Guid.Empty, engine.Project.PreviewItem.Value);
+        Assert.False(studio.UndoManager.CanUndo);
+    }
+
+    [Fact]
+    public void Snapshot_OfThePreviewItem_GivesTheOtherPeerTheSameItem()
+    {
+        var (studio, engine) = NewPeers();
+        using (studio.Origins.Enter(ChangeOrigin.Load))
+        {
+            ProjectWithEveryItem.Fill(studio.Project);
+            studio.Project.PreviewItem.Value = studio.Layer.ID;
+        }
+
+        engine.Target.ApplySnapshot(OverTheWire(studio.Target.Capture()));
+
+        Assert.Equal(studio.Layer.ID, engine.Project.PreviewItem.Value);
+    }
+
+    [Fact]
     public void UndoAndRedo_OfAValue_ReachTheOtherPeer()
     {
         var (studio, engine) = PeersAfterASnapshot();

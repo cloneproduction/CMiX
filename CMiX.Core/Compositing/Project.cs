@@ -23,9 +23,12 @@ public class Project : Item, IStack
                    ControlRepository controlRepository,
                    GenericValue<string> name,
                    GenericValue<bool> hidden,
-                   GenericValue<bool> solo)
+                   GenericValue<bool> solo,
+                   GenericValue<Guid> previewItem)
     {
         TakeValues(name, hidden, solo);
+        PreviewItem = previewItem;
+        PreviewItem.IsMomentary = true;
         CompositionManager = compositionManager;
         MasterBeat = masterBeat;
         OutputMappingManager = outputMappingManager;
@@ -47,6 +50,9 @@ public class Project : Item, IStack
     public RedisAddressRegistry RedisAddressRegistry { get; set; }
     public PrefabManager RedisAddressManager => RedisAddressRegistry.AddressManager;
 
+    // The id of the item that the Preview shows. A change goes to the other peers and makes no undo step.
+    public GenericValue<Guid> PreviewItem { get; }
+
     public override void FromModel(IControlModel model)
     {
         var m = (ProjectModel)model;
@@ -59,10 +65,13 @@ public class Project : Item, IStack
         // A Redis modulator selects an address, so the addresses come before the compositions.
         LoadAddresses(m.RedisAddressManager);
         CompositionManager.LoadFrom(m.CompositionManager);
+
+        // The preview item comes after the items, so it names an item that exists.
+        PreviewItem.FromModel(m.PreviewItem);
     }
 
-    // Gives the output mappings, the Redis addresses, the name, the hidden state and the solo the values of a new project. The master
-    // beat keeps its tempo.
+    // Gives the output mappings, the Redis addresses, the name, the hidden state, the solo and the preview item the values of a new
+    // project. The master beat keeps its tempo.
     public void Reset()
     {
         OutputMappingManager.Reset();
@@ -70,6 +79,7 @@ public class Project : Item, IStack
         Name.Value = null;
         Hidden.Value = false;
         Solo.Value = false;
+        PreviewItem.Value = Guid.Empty;
     }
 
     private void LoadAddresses(PrefabManagerModel model)
