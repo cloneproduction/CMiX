@@ -3,11 +3,10 @@
 
 using CMiX.Foundation.BaseControls;
 using CMiX.Foundation.Factories;
-using CommunityToolkit.Mvvm.ComponentModel;
 using VL.Lib.Mathematics;
 namespace CMiX.Core.Tempo;
 
-public partial class Easing : ControlBase
+public class Easing : ControlBase
 {
     public Easing(PartFactory parts)
     {
@@ -19,7 +18,4 @@ public partial class Easing : ControlBase
     public GenericValue<bool> IsEnabled { get; set; }
     public GenericValue<TweenerTransition> Transition { get; set; }
     public GenericValue<TweenerMode> Mode { get; set; }
-
-    [ObservableProperty]
-    private bool isExpanded = true;
 }
