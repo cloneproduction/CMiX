@@ -43,7 +43,7 @@ public class ResetMenuTests
     // Views that show a part of another control and are not named after a Core type.
     private static readonly Dictionary<string, string> PartViews = new()
     {
-        ["Controls.SettingsMeshSphere"] = "Mesh", ["Controls.SettingsMeshCone"] = "Mesh", ["Controls.SettingsMeshCylinder"] = "Mesh", ["Controls.SettingsMeshTorus"] = "Mesh", ["Controls.SettingsMeshPlane"] = "Mesh",
+        ["Assets.Mesh.SettingsMeshBox"] = "Mesh", ["Assets.Mesh.SettingsMeshSphere"] = "Mesh", ["Assets.Mesh.SettingsMeshCone"] = "Mesh", ["Assets.Mesh.SettingsMeshCylinder"] = "Mesh", ["Assets.Mesh.SettingsMeshTorus"] = "Mesh", ["Assets.Mesh.SettingsMeshPlane"] = "Mesh",
         ["Text3DSettings"] = "Text3DSettings",
     };
 
@@ -102,7 +102,10 @@ public class ResetMenuTests
             .Select(t => (View: t.Name, Type: t))
             .ToList();
         foreach (var (view, core) in PartViews)
+        {
+            Assert.True(viewsAssembly.GetType($"CMiX.Studio.Avalonia.Views.{view}") is not null, $"PartViews names '{view}', and no view has this name.");
             pairs.Add((view, coreAssembly.GetTypes().First(t => t.Name == core && t.IsClass)));
+        }
 
         var viewsChecked = 0;
 
