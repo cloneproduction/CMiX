@@ -25,12 +25,14 @@ server, so composing and rendering can run on separate machines.
     `Modulation/Modifiers` holds the modifiers and the labels of a modifier class (`ModifierPanelAttribute`).
   - In CMiX.Core, `Entities` holds the entities of a layer. `Compositing` holds the project, the compositions and
     the layers. `Tempo` holds the clock, the easing and the quantize. `Colors` holds the colors. `Text` holds the text style.
-  - The namespaces of CMiX.Core follow the folders. `FolderTests` keeps it so. Three places keep another namespace:
+  - The namespaces of CMiX.Core follow the folders. `FolderTests` keeps it so. Four places keep another namespace:
     - `CMiX.Core/Assets/Mesh`: `Mesh`, `MeshModel` and `MeshType` have the namespace `CMiX.Core`.
       The engine patch names `CMiX.Core.Mesh`, and a move makes 24 errors in it.
     - `CMiX.Core/Modulation/Modifiers/<Kind>` (Camera, Color, Compositing, Layer, Text, Transform)
       have the namespace `CMiX.Core.Modulation.Modifiers`. That namespace is the `$type` of every modifier
       in the saved projects.
+    - `CMiX.Core/Modulation/Modulators/<Kind>` (Timed, Signal, Redis, Tracking) have the namespace
+      `CMiX.Core.Modulation.Modulators`: one namespace holds all the modulators.
     - `CMiX.Core/Shaders`: see below.
   - When a Core type gets another namespace, vvvv finds the type again in most nodes. A slot whose type is pinned
     does not: choose its type again in the patch. Also raise `SyncProtocol.Version`. An old project can break for now (see Project files). A model that a preset holds still gets a line in `LegacyTypeNames`.
@@ -169,7 +171,7 @@ The file `version.txt` holds the version of the zip, the package and the executa
 
 The default of a value lives in its model, never in the control. A model holds
 each value as a named property with its default. For example, BlurModel has
-`Strength = ModulatableValueModel<float>.Of("Strength", 0.5f)`.
+`Amount = ModulatableValueModel<float>.Of(0.5f)`.
 
 `ControlFactory.Create` builds a new control, loads a default model into it, and
 calls `SetDefaults()` on every new value. This takes the loaded value as the
@@ -199,7 +201,7 @@ To add a value to a control:
 3. Add the row to the view. An editor shows the label of its value, so write no caption line:
    - A value: `<Modulation:DragValueModulatable DataContext="{Binding Amount}" />`.
    - A vector: `<Modulation:VectorModulatable DataContext="{Binding Scale}" />`. The owner adds its parts with
-     `Bindables = [.. Scale.Bindables, Uniform];`.
+     `Bindables = [.. Scale.Bindables, UniformScale];`.
 4. In a test, build the control with `ControlFactory.Create(typeof(X))`. Do not
    use `GetRequiredService<X>()`: a control that DI builds has no default.
 
@@ -210,8 +212,9 @@ A value editor shows a Reset menu only when it has a `ResetCommand`. The menu
 does not open in edit mode. It does not open for a right-click in a popup below
 the editor.
 
-The editors with a Reset menu are `SliderCMiX`, `DragValue`,
-`ToggleButtonCaptioned`, `ComboBoxCaptioned` and `ToggleButtonCMiX`. Use
+The editors with a Reset menu call `ValueMenu.Follow`, or their base class does: `SliderCMiX`, `DragValue`,
+`ToggleButtonCMiX`, `ToggleButtonCaptioned`, `ButtonMomentary`, `ComboBoxCaptioned` and `ListBoxCaptioned` (both on
+`SelectorCaptioned`), `SelectorColor`, `EditorRamp`, `EditorCurve`, `EditorSteps`, `ContentCaptioned` and `TextBoxKeyGesture`. Use
 `ToggleButtonCMiX`, not `ToggleButton`, for a toggle that edits a value of a Core class.
 Bind the `ResetCommand` of an editor to the `ResetCommand` of the value.
 `DragValueInteger` is a `DragValue` for whole numbers: its `Kind` is `NumberKind.Integer` and it
@@ -363,6 +366,35 @@ The rules of the class and the view are the rules of a filter (see A new filter)
 - A vector part has no label, so its row writes its caption. `CaptionBindingTests` holds each one as an exception.
 - A renamed property keeps its old JSON key with `[JsonPropertyName]`. `TypeWriterTests` shows the test.
 
+## A new entity
+
+An entity is an item in the Entities list of a scene, for example `Entity` (the mesh), `FullscreenQuad` or `TextEntity`.
+`TextEntity` is the smallest example with a transform and modifiers. An entity has these files:
+
+- `CMiX.Core/Entities`: the class `X : Item, IModelEntity, IDisposable` and the model `record XModel : ItemModel`.
+  - `IModelEntity` puts it in `ControlRepository.ModelEntities`, in the Existing Entity list and in the update order. The interface has no member of its own.
+  - `IModifiable` adds the modifiers (`ModifierManager`). `ITexturable` adds the textures. `Dispose` disposes each list.
+  - The constructor makes each part with `PartFactory`. The model has a property of the same name with the default (see Values, defaults and reset). `ModelNamesTests` keeps the names equal.
+- `CMiX.Studio.Avalonia/Views/Entities`: the view `X.axaml`, and its test `XViewTests` in the same folder of the tests.
+
+Add the entity by hand to these lists:
+
+- `Tree/Kinds/TreeKinds.cs`, with its icon key in `TreeIcons` and its add id in `TreeAddIds`. A type with no line looks like an `Entity`.
+- `Shell/Themes/StudioIcons.cs`, when the icon is new.
+- `Tree/Add/TreeAddCatalogue.cs`: `ContentTypes` and `EntityTypes`. `Tree/Nodes/EntitiesGroup.cs`: `addable`.
+- `Views/Shell/Areas/PanelInspector.axaml` and `Views/Prefabs/PrefabListItemTemplates.axaml`: a `DataTemplate` in each.
+- `ModifierPanel` on each modifier class that only this entity takes, as `SplitModifier`. The view names its modifiers with `PanelOwner` of `SectionEntityModifiers`.
+- The lists of the tests: `TreeKindTests`, `ItemBindingTests`, `ProjectStateHashTests`, `DuplicateItemTests`, and `SectionColorTests` with its expected file.
+- `CMiX.Engine/CMiX_ENGINE.Definitions.vl`. The engine has a class with the name of the entity in `CMiX.Engine.Entities`, and `RenderAllEntities` has a render node for each kind. The owner patches this file.
+
+The rules of the class and the view:
+
+- Every section binds its open state, as `SettingsIsExpanded`. `ExpanderStateTests` keeps it so. The open state is on the class and not on the model, so the project does not save it.
+- A value that goes to the engine has the name of Stride or of the pin of the node: `Position`, `Rotation`, `Scale`, `Offset`, `UniformScale`, `FontSize`, `TextAlignment`, `ParagraphAlignment`.
+- A plain vector is an `EditorVector3` with only a `DataContext`. Its label (`Labeled`) gives the caption. `VectorLabelTests` tests the label.
+- A float value from 0 to 1 is a slider.
+- The font row is `ComboBoxFontFamily` (`ComboBoxFontFamilyTests`). A text of several lines is a `TextBoxResizable` (`TextBoxResizableTests`).
+
 ## Presets
 
 A preset is a set of settings of one filter. The user picks it in the preset list
@@ -424,7 +456,7 @@ A copy in the autosave folder (an autosave copy, the copy of a crash, `quit.cmix
 
 The start check reports "Not in sync" when you open a project on a machine other than the one that pushed the Redis snapshot, because the absolute paths differ. Click Send to engine on that machine.
 
-For now, a project file of an older version can break. A change of a model, a JSON key or a fixed ID needs no upgrade code for a project file. Say in one line what breaks. The presets of the user keep working: a renamed model or property that a preset holds (a filter, a source, a value in it) keeps its old name, as `.claude/CLAUDE.md` says in "Names in a preset file". The upgrade code that exists stays. The owner says when this rule changes.
+For now, a project file of an older version can break. A change of a model, a JSON key or a fixed ID needs no upgrade code for a project file. Say in one line what breaks. The presets of the user keep working: see "Names in a preset file" in [.claude/CLAUDE.md](../.claude/CLAUDE.md). The upgrade code that exists stays. The owner says when this rule changes.
 
 A project file saved before version 1.0.0 stores the Gamma of a gradient, the Frequency and Contrast of a bubble noise and the Cell Count of a checker board as plain values. `ModulatableValueUpgradeJsonConverter` reads that shape into the modulatable shape when the file opens, and the next save writes the new shape. Remove the class, its line in `ProjectSerializer.Options`, its test class and this note when no project file from before that version needs to open.
 
@@ -434,7 +466,7 @@ The Studio keeps copies of the project, as Blender does. The screen uses the wor
 
 - `AutoSave` runs a timer. `StudioStartup.Start` attaches it, and the close of the main window detaches it. The period is `AutoSaveState.Minutes`: from 1 to 60, 2 by default.
 - One tick captures the project on the UI thread (`ProjectSession.CaptureProject`). The hash and the write run on a background task.
-- A tick writes when the project or the path of the copy changed since the last copy. It does nothing when Auto Save is off, or while the write of the tick before still runs.
+- A tick writes when the project has unsaved changes, and the project or the path of the copy changed since the last copy. It does nothing when Auto Save is off, or while the write of the tick before still runs.
 - A failed write adds one error to the Log with `Log.Error`, so no popup opens. The next tick tries again. A second failure in a row adds no entry.
 - The folder: `AutoSaveFolder.Resolve` gives the folder that the user chose in Preferences, when it exists. Else it gives the folder `CMiX` in the temp folder of Windows.
 - The names: the copy of `Show.cmix` is `Show_autosave.cmix`. The copy of a project that was never saved is `<process id>_autosave.cmix`. Two projects with the same file name share one copy.
@@ -443,12 +475,10 @@ The Studio keeps copies of the project, as Blender does. The screen uses the wor
 - File > Recover > Auto Save (`ProjectFile.RecoverAutoSaveCommand`) opens the file dialog on the folder. File > Recover > Last Session (`RecoverLastSessionCommand`) opens `quit.cmix`. Both ask about unsaved changes first.
 - A recovered project has no path and counts as unsaved (`ProjectFile.RecoverProjectFromPath`, `UnsavedChanges.MarkUnsaved`), so Save asks for a path. The sync does what it does after Open.
 - The Studio removes no copy.
-- One capture of a project of 320 entities held the UI thread for about 18 ms in a Release build, measured on 2026-12-24.
 
 ## Views and folders
 
-One subject has one word: CMiX.Core gives it, else CMiX.UI, else the Studio. The code of a subject is in `<Subject>`,
-its controls are in `Views/<Subject>`. `FolderWordsTests` keeps it so.
+The rules for a folder and its name are in [.claude/CLAUDE.md](../.claude/CLAUDE.md), section Folders and names of the Studio.
 
 `ViewModelToViewTemplate` finds the view of a Core class by name. The view has the type
 name of the class, for example `Blur` for the class `Blur`. It looks only at the
@@ -462,8 +492,8 @@ Every other type has the namespace of its folder, so the locator does not see it
 The folders of `Views` are:
 
 - `Views/Modulation`: the settings of an item with its modulators (`PanelModulatable`), the card of a modifier and the Redis addresses.
-  `Modulators` holds the modulator views (`LFOModulator`, ...) and four parts that only they use (`PanelBeat`,
-  `PanelTiming`, `EditorFloatRange`, `SelectorRedisAddress`). `Modifiers` holds the modifier views, in the subfolders `Camera`, `Color`,
+  `Modulators` holds the modulator views (`LFOModulator`, ...) and six parts that only they use (`PanelBeat`,
+  `PanelTiming`, `PanelCenterWidth`, `EditorStepsValue`, `EditorFloatRange`, `SelectorRedisAddress`). `Modifiers` holds the modifier views, in the subfolders `Camera`, `Color`,
   `Compositing`, `Layer`, `Text` and `Transform`. `Editors` holds the modulatable value editors (`DragValueModulatable`, ...).
   `Assignment` holds the button that assigns a modulator (`ButtonModulatorAssign`). The controls of `Editors`,
   `Assignment` and `Modulators` that are not views keep the one namespace `CMiX.Studio.Avalonia.Views.Modulation`.
@@ -473,7 +503,9 @@ The folders of `Views` are:
 - `Views/Materials`: the views of a material. `Views/Transformation`: the views of a transform.
 - `Views/Texturing`: the texture views. The subfolders `Filters` and `Sources` hold the filter and the source views.
 - `Views/Assets`: the view of the asset manager. `Mesh` holds the views of a mesh and of a 3D text (`SettingsMeshBox`).
-- `Views/Colors`: the ramp editor. `Views/Text`: the toggles of the text style. `Views/Presets`: the preset list.
+- `Views/Colors`: the ramp editor. `Views/Curves`: the curve editor of a value (`EditorCurveValue`).
+- `Views/Text`: the toggles of the text style and the font row (`ComboBoxFontFamily`). `Views/Presets`: the preset list.
+- `Views/Preview`: the panel of the engine preview (`PanelPreview`).
 - `Views/Tempo`: the tempo panel, the clock states, the easing and the quantize.
 - `Views/Prefabs`: the lists of prefabs and of the repository, for example `ListPrefabSlot` and `SelectorPrefab`.
 - `Views/Tree`: the view `PanelProjectTree` and its parts. See [tree.md](tree.md).
@@ -484,7 +516,7 @@ The folders of `Views` are:
   - `Views/Shell/Keyboard`: the keys and the focus between the panels.
   - `Views/Shell/Dialogs`: the dialog window, its owner and its view locator.
   - `Views/Shell/Windows`: the main window, the toolbar window and the window dock.
-  - `Views/Shell/Settings`: the settings of the shortcuts.
+  - `Views/Shell/Settings`: the settings of the shortcuts (`SettingsShortcut`) and of Auto Save (`SettingsAutoSave`).
   - `Views/Shell/Logs`: the log of the session.
 
 The generic controls are in CMiX.UI.
@@ -497,7 +529,7 @@ The test `EditorDataContextTests` pins this rule. The one exception is the `BPM`
 The other folders of CMiX.Studio.Avalonia are below. The rules for a new type
 are in `.claude/CLAUDE.md`, section Folders and names of the Studio.
 
-- `Shell`: the parts that run the application. A subject of a show is at the first level of the Studio. A part that runs the application is in `Shell`. `FolderWordsTests` pins the first level. `Shell` holds:
+- `Shell`: the parts that run the application. It holds:
   - `Shell/Logs`: what the Studio tells the user: `Log` keeps the latest entry for the footer and the log of the session (`All`, 100 entries), and it has `Info`, `Warning`, `Error` and `ErrorOfAction`.
   - `Shell/Prompts`: what the Studio asks the user: the save prompt `UnsavedChangesPrompt`.
   - `Shell/Settings`: the files of the user: `studio-settings.json` and, in `Shortcuts`, the shortcut file. `Theme` reads `theme.json`.
@@ -520,8 +552,9 @@ are in `.claude/CLAUDE.md`, section Folders and names of the Studio.
   `EnumValueStyles` (in `Shell/Themes/Styles`) sets it on every `ComboBoxCaptioned` and `ListBoxCaptioned`. A new list of enum values in one of them needs nothing.
   A value with a `[Description]` shows that text: `SRgb` is sRGB. The search of a list finds an entry by its code name and by the text that it shows.
   A behavior is next to the views it serves, for example `ModulatorHoverBehavior` in `Views/Modulation`.
+- `Preview`: the engine preview: the Spout sender, the copy of its texture and the image (see Engine preview).
 - `Tempo`: the master beat of the Studio: the clock sources, the tempo strip and the beat animation
-  (`BeatAnimations`, `AnimatedDouble` and the beat converter).
+  (`BeatAnimations`, `AnimatedDouble`). The beat converter `BeatToLitPadConverter` is in `Views/Tempo`.
 - `Tree`: the hub, the rules, the layout math and the drag snapshots of the project tree. `Tree/Badges` holds the badges of the entries.
 
 ## The UI library
@@ -667,7 +700,7 @@ The tests are in `CMiX.Studio.Avalonia.Tests/Preview`. The tests that need a GPU
 
 ### Redis addresses
 
-The Settings panel holds the list of Redis addresses of the project. Click an address to edit it. The buttons at the side add, remove and move addresses. The project file stores the list.
+The Project panel holds the list of Redis addresses of the project. Click an address to edit it. The buttons at the side add, remove and move addresses. The project file stores the list.
 
 The Redis Float modulator selects one address of the list in its combo box. It has one float output, `Value`. Assign a value to it in the same way as to any other modulator output. The entry of the assign menu shows the address text, or `Value` when the modulator selects nothing. A change of the selection keeps the assignments. The Reset menu of the combo box clears the selection. When you delete the selected address, the selection clears and the values bound to the modulator go back to normal in the same undo step.
 
@@ -767,7 +800,7 @@ The light bar is the step of `PlayheadAt`. It follows the clock of the Studio th
 
 [`Timing`](../CMiX.Core/Tempo/Timing.cs) is the part that holds the `Timebase` (Beats or Seconds) and the `Seconds` of a modulator. `LoopPhaseAt` gives the place in the loop: the phase of the beat in Beats, the clock wrapped on `Seconds` in Seconds. `LoopsAt` gives the number of whole loops since the last Resync, from the clock of the Studio. The Curve modulator, the Step modulator, the LFO and the Random have one. [`PanelTiming`](../CMiX.Studio.Avalonia/Views/Modulation/Modulators/Timed/PanelTiming.axaml) shows it: the Timebase list, then the beat panel or the Seconds field. Its DataContext is the modulator, because the beat panel binds to the modulator.
 
-[`LFOModulator`](../CMiX.Core/Modulation/Modulators/Timed/LFOModulator.cs) and [`RandomModulator`](../CMiX.Core/Modulation/Modulators/Timed/RandomModulator.cs) follow the beat or the seconds. They are in the `Timed` folder with the Curve and the Step, the modulators of `TimedModulatorBase`. `TimedModulatorBase` holds the beat, the Center, the Width and the `Timing` of the four. `EasedModulatorBase` adds the Easing for the LFO, the Random and the Step. The Curve modulator has no Easing: its curve is the shape. `Signal` holds the FFT and the Integrator. There is no Beat LFO and no Beat Random. `LegacyTypeNames` opens their old models as an LFO and a Random. The output of the LFO is `Value`, then `Cycles` and `Gate`. `Phase` moves the LFO along its wave, from 0 to 1.
+[`LFOModulator`](../CMiX.Core/Modulation/Modulators/Timed/LFOModulator.cs) and [`RandomModulator`](../CMiX.Core/Modulation/Modulators/Timed/RandomModulator.cs) follow the beat or the seconds. They are in the `Timed` folder with the Curve and the Step, the modulators of `TimedModulatorBase`. `TimedModulatorBase` holds the beat, the Center, the Width and the `Timing` of the four. `EasedModulatorBase` adds the Easing for the LFO, the Random and the Step. The Curve modulator has no Easing: its curve is the shape. `Signal` holds the FFT and the Integrator. `LegacyTypeNames` opens the old models Beat LFO and Beat Random as an LFO and a Random. The output of the LFO is `Value`, then `Cycles` and `Gate`. `Phase` moves the LFO along its wave, from 0 to 1.
 
 The LFO card shows the wave in a read-only `EditorCurve` (`IsReadOnly`): no press, no key, no menu, no focus and no point marks. [`WaveCurve`](../CMiX.Core/Modulation/Modulators/Timed/WaveCurve.cs) gives the curve of the `WaveType`, bent by the Easing through `TweenerFloat32` of VL.CoreLib, the easing that the engine uses. The graph clips Back and Elastic easings to its box. The output does not clip.
 
@@ -837,9 +870,11 @@ reads wrong. Example:
 The same file holds an `Interface` object (`InterfaceSettings`, read and written by `InterfaceState`):
 
 ```json
-{ "Interface": { "ShowKeyHints": true, "Areas": { "Choice": "Tree" } } }
+{ "Interface": { "ShowKeyHints": true, "LogRenderList": false, "Areas": { "Choice": "Tree" }, "RecentAdds": ["entry.add-text-entity"] } }
 ```
 
+`LogRenderList` writes the render list to the Log after each change. `RecentAdds` holds the ids of the last types that the
+user added, newest first, for the Recent group of the Add popups (`RecentAddsState`).
 `Areas` is the tree of the areas of the main window (see The areas). A save of one key keeps the other keys of the
 file, also the `Redis` object.
 
@@ -885,11 +920,9 @@ The main window shows a tree of areas, like Blender. The words:
 | Area menu | The Area entries in the context menu of an area. |
 | Maximize | The area under the pointer fills the window. |
 
-A workspace (a saved tree with a name) is not part of the code yet.
+At first the Tempo is at the top. Under it, the Tree is on the left and the Inspector is on the right. Right click an edge or an area to split, join, swap, close or maximize. Ctrl+Space maximizes the area under the pointer. Edit > Preferences opens the Preferences window (`Preferences.OpenCommand`). The shortcuts are on its Keymap page. The Connection button of the Sync settings opens it on the Sync page (`Preferences.OpenPageCommand`).
 
-At first the Tree is on the left and the Inspector is on the right. Right click an edge or an area to split, join, swap, close or maximize. Ctrl+Space maximizes the area under the pointer. Edit > Preferences opens the Preferences window (`Preferences.OpenCommand`). The shortcuts are on its Keymap page. The Connection button of the Sync settings opens it on the Sync page (`Preferences.OpenPageCommand`).
-
-Each area shows one `PanelChoice`: `Tree`, `Tabs`, `Assets`, `Inspector`, `Settings`, `Tempo` or `Network` (`PanelChoice.All`). Each
+Each area shows one `PanelChoice`: `Tree`, `Tabs`, `Assets`, `Inspector`, `Settings`, `Tempo`, `Network`, `Log` or `Preview` (`PanelChoice.All`). Each
 choice is its own type, and `PanelSide` picks the view with a data template. To add a choice, add a type, add it to
 `All` and add a data template. The choice Settings has the key `Settings` and the caption Project. It shows the data
 of the project: Output Mappings and Redis Addresses. No menu entry opens it: the user picks it in the area list. The choice Network shows the sync with the peers (`PanelSyncManagement`).
@@ -909,7 +942,7 @@ of the project: Output Mappings and Redis Addresses. No menu entry opens it: the
 
 ### The tree
 
-`AreaTree` has the `Root` and `Maximized`. A node is an `AreaLeaf` or an `AreaSplit`. A leaf holds only a `Key`, the `Name` of a choice.
+`AreaTree` has the `Root` and `Maximized`. A node is an `AreaLeaf` or an `AreaSplit`. A leaf holds only a `Key`, the `Key` of a choice.
 The tree never knows what an area shows. A split has a `SplitDirection`, a `Ratio` (the share of the first child) and two children.
 `SplitDirection.Horizontal` puts the children side by side. `SplitDirection.Vertical` puts one above the other. The menu words follow
 Blender: a Vertical Split makes a vertical edge, so it uses `SplitDirection.Horizontal`.
@@ -1024,7 +1057,7 @@ is not saved.
     "First": { "Choice": "Tree" }, "Second": { "Choice": "Inspector" } } } }
 ```
 
-A node that is not valid gives a leaf with the Tree. A name that no choice has gives the Tree.
+A node that is not valid gives a leaf with the Tree. A key that no choice has gives the Tree.
 
 A file with no `Areas` gives the default tree: the Tempo area above the Tree area and the Inspector area, side by side.
 
