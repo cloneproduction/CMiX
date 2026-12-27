@@ -49,6 +49,8 @@ come from the value editors of vvvv:
 
 `NumberKind` holds the rules that differ between a decimal number and a whole number: `NumberKind.Decimal` and
 `NumberKind.Integer`. The `Kind` of a `DragValue` is read only. A view that needs a whole number uses `ui:DragValueInteger`.
+The `ShownValue` of a `DragValue` is a number that the text shows in place of `Value`. It never changes `Value`. When it is null,
+the text shows `Value`.
 
 ## Attached properties and behaviors
 

@@ -26,6 +26,7 @@ show its own prefix if several shows share one server.
 | `{prefix}:tail` | string | the ID of the newest entry, written in one step with the entry |
 | `{prefix}:peers:{peerId}` | hash with a 6 s TTL | `name`, `role`, `host`, `lastAppliedId`, `protocol` |
 | `{prefix}:wake` | pub/sub channel | an empty message after each append, to wake the readers |
+| `{prefix}:modulators:ModulatorOutput:{modulatorId}:{output}` | pub/sub channel | the outputs of a modulator, sent by the primary engine once per frame. Not a part of the sync, see The outputs of the modulators |
 
 ## The rules
 
@@ -188,15 +189,24 @@ The Redis set needs a Redis or a Memurai on `127.0.0.1:6379`:
 
 The tests skip when no server answers.
 
-## How to get engine input back
+## The outputs of the modulators
 
-Today an engine does not write. To let an engine send values, do this:
+The Studio shows the number that the engine plays for a modulated number field. This path is not the sync: it changes no
+project data, and nothing is stored.
 
-1. Register the engine peer with the messenger again in
-   `SyncPeerStartup.StartAsEngineInline` and `StartAsEngineOnQueue`, and set `IsWriter`.
-2. Handle the own entries of the engine after a snapshot apply. Keep a set of
-   the message IDs that the engine sent since the last snapshot apply. An own
-   entry that the snapshot overwrote is applied again. An own entry that came
-   after the snapshot is skipped.
-3. Make `MessageMoveItem` safe to apply twice, or make the compactor wait for
-   the own entries on the engine too.
+1. The primary engine publishes each output of a `Bound` modulator on its own channel. The message is the MessagePack
+   bytes of the time of the engine and the list of numbers.
+2. `RedisLatestMessages` has its own connection to Redis. It subscribes to all these channels and keeps only the newest
+   message of each one. It starts again when the `Options` of the peer change, for example with Connect in Preferences.
+3. `ModulatorOutputReader` gives the first number of an output, or null when the newest message is older than 0.5 s.
+4. `DragValueModulatable` reads that number once per frame while it is in the window, and shows it. With no number it
+   shows the stored value.
+
+The Studio must use the server and the prefix of the engine. FFT, Tracking, VisitorData and the Redis modulators are not
+`Bound`, so the engine does not publish them. Two primary engines on one prefix make the number jump, because a message
+does not name its sender.
+
+## An engine does not write to the stream
+
+Do not make an engine a writer to get a value back. An engine with `IsWriter` on an empty store pushes its own empty
+project, and the Studio then starts as not in sync. Publish the value on a channel, as the outputs of the modulators.

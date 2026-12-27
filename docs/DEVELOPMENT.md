@@ -492,6 +492,7 @@ Every other type has the namespace of its folder, so the locator does not see it
 The folders of `Views` are:
 
 - `Views/Modulation`: the settings of an item with its modulators (`PanelModulatable`), the card of a modifier and the Redis addresses.
+  A modulated number field (`DragValueModulatable`) shows the number of the engine, see [sync.md](sync.md).
   `Modulators` holds the modulator views (`LFOModulator`, ...) and six parts that only they use (`PanelBeat`,
   `PanelTiming`, `PanelCenterWidth`, `EditorStepsValue`, `EditorFloatRange`, `SelectorRedisAddress`). `Modifiers` holds the modifier views, in the subfolders `Camera`, `Color`,
   `Compositing`, `Layer`, `Text` and `Transform`. `Editors` holds the modulatable value editors (`DragValueModulatable`, ...).
