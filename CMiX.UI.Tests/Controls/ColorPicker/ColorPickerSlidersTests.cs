@@ -1,4 +1,5 @@
-﻿using Avalonia.Controls;
+﻿using Avalonia;
+using Avalonia.Controls;
 using Avalonia.Headless.XUnit;
 using Avalonia.Input;
 using Avalonia.Layout;
@@ -6,6 +7,7 @@ using Avalonia.Media;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using CMiX.UI.Controls.ColorPicker;
+using CMiX.UI.Controls.Number;
 using CMiX.UI.Tests.Support;
 using Xunit;
 
@@ -113,5 +115,28 @@ public class ColorPickerSlidersTests
 
         Assert.Equal(before, picker.SelectedColor);
         Assert.Equal(shown, hexBox.Text);
+    }
+
+    [AvaloniaTheory]
+    [InlineData("rgbRadio", "R", -1, "#FF000000")]
+    [InlineData("rgbRadio", "G", 1, "#FFFFFF00")]
+    [InlineData("rgbRadio", "B", 1, "#FFFF00FF")]
+    [InlineData("hsvRadio", "S", -1, "#FFFFFFFF")]
+    [InlineData("hsvRadio", "V", -1, "#FF000000")]
+    [InlineData("hsvRadio", "Alpha", -1, "#00FF0000")]
+    public void Drag_ASliderOfRedToItsEnd_ChangesTheSelectedColor(string mode, string caption, int direction, string expected)
+    {
+        using var spy = new CursorSpy();
+        var picker = new ColorPickerSliders { SelectedColor = Colors.Red, Width = 200 };
+        var window = TestWindow.ShowWithoutClips(picker, 1000, 800);
+        picker.GetVisualDescendants().OfType<RadioButton>().Single(r => r.Name == mode).IsChecked = true;
+        Dispatcher.UIThread.RunJobs();
+        TestWindow.Render();
+        var slider = picker.GetVisualDescendants().OfType<SliderCMiX>().Single(s => s.Caption == caption);
+        var center = PointerInput.CenterOf(window, slider);
+
+        PointerInput.Drag(window, center, center + new Point(direction * 100, 0), center + new Point(direction * 250, 0));
+
+        Assert.Equal(Color.Parse(expected), picker.SelectedColor);
     }
 }

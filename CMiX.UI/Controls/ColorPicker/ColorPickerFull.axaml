@@ -3,7 +3,6 @@
     xmlns="https://github.com/avaloniaui"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:ui="https://github.com/cloneproduction/CMiX.UI"
-    xmlns:i="clr-namespace:Avalonia.Xaml.Interactivity;assembly=Avalonia.Xaml.Interactivity"
     x:Name="colorPickerFull">
 
     <StackPanel Spacing="{DynamicResource SpacingMD}">
@@ -20,11 +19,7 @@
                     Width="{DynamicResource ColorWheelSliderWidth}"
                     IsEditable="False"
                     Theme="{StaticResource SliderCMiXBrightness}"
-                    Value="{Binding Color.HsvValue, ElementName=colorPickerFull, Mode=TwoWay}">
-                                            <i:Interaction.Behaviors>
-                            <ui:ColorSliderBehavior ColorState="{Binding ColorState, ElementName=colorPickerFull}" />
-                        </i:Interaction.Behaviors>
-                </ui:SliderCMiX>
+                    Value="{Binding Color.HsvValue, ElementName=colorPickerFull, Mode=TwoWay}" />
 
             </StackPanel>
         </Border>

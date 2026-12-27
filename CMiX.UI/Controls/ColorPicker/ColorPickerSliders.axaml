@@ -3,7 +3,6 @@
     xmlns="https://github.com/avaloniaui"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:ui="https://github.com/cloneproduction/CMiX.UI"
-    xmlns:i="clr-namespace:Avalonia.Xaml.Interactivity;assembly=Avalonia.Xaml.Interactivity"
     x:Name="colorPickerSliders">
 
     <StackPanel Spacing="{DynamicResource SpacingMD}">
@@ -33,27 +32,15 @@
 
                     <ui:SliderCMiX
                         Caption="R"
-                        Value="{Binding Color.Red, ElementName=colorPickerSliders, Mode=TwoWay}">
-                                                    <i:Interaction.Behaviors>
-                                <ui:ColorSliderBehavior ColorState="{Binding ColorState, ElementName=colorPickerSliders}" />
-                            </i:Interaction.Behaviors>
-                    </ui:SliderCMiX>
+                        Value="{Binding Color.Red, ElementName=colorPickerSliders, Mode=TwoWay}" />
 
                     <ui:SliderCMiX
                         Caption="G"
-                        Value="{Binding Color.Green, ElementName=colorPickerSliders, Mode=TwoWay}">
-                                                    <i:Interaction.Behaviors>
-                                <ui:ColorSliderBehavior ColorState="{Binding ColorState, ElementName=colorPickerSliders}" />
-                            </i:Interaction.Behaviors>
-                    </ui:SliderCMiX>
+                        Value="{Binding Color.Green, ElementName=colorPickerSliders, Mode=TwoWay}" />
 
                     <ui:SliderCMiX
                         Caption="B"
-                        Value="{Binding Color.Blue, ElementName=colorPickerSliders, Mode=TwoWay}">
-                                                    <i:Interaction.Behaviors>
-                                <ui:ColorSliderBehavior ColorState="{Binding ColorState, ElementName=colorPickerSliders}" />
-                            </i:Interaction.Behaviors>
-                    </ui:SliderCMiX>
+                        Value="{Binding Color.Blue, ElementName=colorPickerSliders, Mode=TwoWay}" />
 
                 </ui:StackPanelPositioned>
             </Border>
@@ -62,27 +49,15 @@
                 <ui:StackPanelPositioned>
                     <ui:SliderCMiX
                         Caption="H"
-                        Value="{Binding Color.HsvHue, ElementName=colorPickerSliders, Mode=TwoWay, Converter={ui:DoubleRemapConverter FromMin=0, FromMax=360, ToMin=0, ToMax=1}}">
-                                                    <i:Interaction.Behaviors>
-                                <ui:ColorSliderBehavior ColorState="{Binding ColorState, ElementName=colorPickerSliders}" />
-                            </i:Interaction.Behaviors>
-                    </ui:SliderCMiX>
+                        Value="{Binding Color.HsvHue, ElementName=colorPickerSliders, Mode=TwoWay, Converter={ui:DoubleRemapConverter FromMin=0, FromMax=360, ToMin=0, ToMax=1}}" />
 
                     <ui:SliderCMiX
                         Caption="S"
-                        Value="{Binding Color.HsvSaturation, ElementName=colorPickerSliders, Mode=TwoWay}">
-                                                    <i:Interaction.Behaviors>
-                                <ui:ColorSliderBehavior ColorState="{Binding ColorState, ElementName=colorPickerSliders}" />
-                            </i:Interaction.Behaviors>
-                    </ui:SliderCMiX>
+                        Value="{Binding Color.HsvSaturation, ElementName=colorPickerSliders, Mode=TwoWay}" />
 
                     <ui:SliderCMiX
                         Caption="V"
-                        Value="{Binding Color.HsvValue, ElementName=colorPickerSliders, Mode=TwoWay}">
-                                                    <i:Interaction.Behaviors>
-                                <ui:ColorSliderBehavior ColorState="{Binding ColorState, ElementName=colorPickerSliders}" />
-                            </i:Interaction.Behaviors>
-                    </ui:SliderCMiX>
+                        Value="{Binding Color.HsvValue, ElementName=colorPickerSliders, Mode=TwoWay}" />
                 </ui:StackPanelPositioned>
 
             </Border>
@@ -90,11 +65,7 @@
 
         <ui:SliderCMiX
             Caption="Alpha"
-            Value="{Binding Color.Alpha, ElementName=colorPickerSliders, Mode=TwoWay}">
-                            <i:Interaction.Behaviors>
-                    <ui:ColorSliderBehavior ColorState="{Binding ColorState, ElementName=colorPickerSliders}" />
-                </i:Interaction.Behaviors>
-        </ui:SliderCMiX>
+            Value="{Binding Color.Alpha, ElementName=colorPickerSliders, Mode=TwoWay}" />
 
         <TextBox
             x:Name="hexBox"
