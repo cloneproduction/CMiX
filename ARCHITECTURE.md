@@ -130,11 +130,12 @@ The view calls a command of `PrefabManager`, for example `AddItemCommand`. `Pref
 
 ### The way back
 
-The engine does not write to the stream. Four things come back to the Studio:
+The engine does not write to the stream. Five things come back to the Studio:
 
 - **Peer list.** Each peer writes its peer key every 2 s. The Studio lists the peers and shows the lag of each.
 - **Start check, Push, Pull.** `SyncPeer.CheckStartAsync` compares the stored state with the loaded project. The menu Resolve Sync offers Send to engine (the push) and Load from engine (the pull).
 - **Outputs of the modulators.** The primary engine publishes them on Redis channels. `ModulatorOutputReader` gives the newest number, and a modulated number field shows it. It never changes the project. See `docs/sync.md`.
+- **Beats of the engine.** The primary engine publishes the beats that it has played on one Redis channel. `MasterBeatReader` reads them, and the beat clock of the Studio follows them. It never changes the project. See `docs/sync.md`.
 - **Engine values.** `DEVELOPMENT.md` says that the patch can write plain Redis keys. The Redis modulators and `RedisAddressRegistry` hold addresses for this. I did not find the place where the Studio reads such a key, and I am not sure there is one.
 
 ### Undo and redo

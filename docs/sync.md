@@ -27,6 +27,7 @@ show its own prefix if several shows share one server.
 | `{prefix}:peers:{peerId}` | hash with a 6 s TTL | `name`, `role`, `host`, `lastAppliedId`, `protocol` |
 | `{prefix}:wake` | pub/sub channel | an empty message after each append, to wake the readers |
 | `{prefix}:modulators:ModulatorOutput:{modulatorId}:{output}` | pub/sub channel | the outputs of a modulator, sent by the primary engine once per frame. Not a part of the sync, see The outputs of the modulators |
+| `{prefix}:beat` | pub/sub channel | the beats that the primary engine has played, sent once per frame. Not a part of the sync, see The beats of the engine |
 
 ## The rules
 
@@ -196,15 +197,39 @@ project data, and nothing is stored.
 
 1. The primary engine publishes each output of a `Bound` modulator on its own channel. The message is the MessagePack
    bytes of the time of the engine and the list of numbers.
-2. `RedisLatestMessages` has its own connection to Redis. It subscribes to all these channels and keeps only the newest
-   message of each one. It starts again when the `Options` of the peer change, for example with Connect in Preferences.
-3. `ModulatorOutputReader` gives the first number of an output, or null when the newest message is older than 0.5 s.
-4. `DragValueModulatable` reads that number once per frame while it is in the window, and shows it. With no number it
+2. `RedisLatestMessages` has its own connection to Redis, for the outputs and the beats. It subscribes to two narrow
+   prefixes, `{prefix}:modulators:ModulatorOutput:` and `{prefix}:beat`, and keeps only the newest message of each channel.
+3. `EngineMessages` is the shared reader. It starts the subscription again when the `Options` of the peer change, for
+   example with Connect in Preferences. `Fresh` gives the newest message of a name, or null when it is older than 0.5 s.
+4. `ModulatorOutputReader` gives the first number of an output, or null when there is no fresh message.
+5. `DragValueModulatable` reads that number once per frame while it is in the window, and shows it. With no number it
    shows the stored value.
 
 The Studio must use the server and the prefix of the engine. FFT, Tracking, VisitorData and the Redis modulators are not
 `Bound`, so the engine does not publish them. Two primary engines on one prefix make the number jump, because a message
 does not name its sender.
+
+## The beats of the engine
+
+The line of a modulator graph and the BPM pulse of the Studio follow the beat clock of the engine. As the outputs, this
+path is not the sync.
+
+1. The primary engine sends one number on `{prefix}:beat`, each frame: the beats that it has played, with the fraction,
+   as one MessagePack double. The node `MasterBeatPublisher` sends it.
+2. `MasterBeatReader` gets the message from `EngineMessages` and adds the age of the message in beats. In Pause it adds
+   no age.
+3. `BeatAnimations` takes this number at each tick. With no fresh message, the clock of the Studio goes on from its last
+   place.
+
+An engine without the node sends no beats, and the Studio runs on its own clock.
+
+To add a third value from the engine:
+
+1. The primary engine publishes it on `{prefix}:{name}`, each frame, because a message is old after 0.5 s.
+2. Add the prefix of the channel to the list in `EngineMessages.StartMessages`. Keep it narrow: do not subscribe to
+   `{prefix}:*`.
+3. Write a reader that calls `EngineMessages.Fresh`, as `MasterBeatReader`, and register it in `AddCMiXStudio`.
+4. Add the channel to the table of keys above.
 
 ## An engine does not write to the stream
 
