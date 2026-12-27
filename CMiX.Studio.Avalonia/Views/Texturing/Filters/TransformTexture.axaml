@@ -11,7 +11,7 @@
 
     <ui:StackPanelSections>
 
-        <ViewsTexturing:UVTransform />
+        <Views:Transform2D />
 
         <Views:ComboBoxEnumValue Value="{Binding SampleMode}" />
 

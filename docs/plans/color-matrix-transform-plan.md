@@ -40,7 +40,7 @@ space that Space selects. The shader gets one matrix pin in place of five vector
 | `Space`, `Clip` | Keep | No change |
 | `Row0`, `Row1`, `Row2`, `Row3`, `Offset` | Remove | The Transform replaces them |
 | `MatrixIsExpanded` | Remove | Translate, Rotation and Scale are on the card with no expander. The UV Transform of every filter stays |
-| `Translate` (`ModulatableVector4`) | Add | The word of `UVTransform` and `TexCoordModifier` on the card. W is the fourth component |
+| `Translate` (`ModulatableVector4`) | Add | The word of `Transform2D` and `TexCoordModifier` on the card. W is the fourth component |
 | `Rotation` (`ModulatableVector3`, in cycles) | Add | The word of `RotationModifier`. Cycles, as vvvv |
 | `Scale` (`ModulatableVector4`, default 1, 1, 1, 1) | Add | The word of `ScaleModifier`. W is the fourth component |
 | Shader pin `ColorTransform` (`float4x4`) | Add | The matrix of the three components. `Transform` is taken: `CMiXFilterBase.sdsl:8` holds the UV matrix of every filter |
