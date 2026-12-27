@@ -18,7 +18,7 @@ internal static class TreeMovePlaceEntry
         // The marker has no node. The item that stays keeps its node on its own entry, so the new entry has none.
         var model = plan.MakesAScene ? plan.Members[0].Item : plan.Pressed.Item;
         var parent = moved.Root.Key.Equals(plan.Holder) ? null : plan.Holder;
-        var key = new TreeEntryKey(model, parent);
+        var key = new TreeEntryKey(model, plan.To, parent);
         return moved.AllEntries().FirstOrDefault(entry => entry.Key.Equals(key));
     }
 }

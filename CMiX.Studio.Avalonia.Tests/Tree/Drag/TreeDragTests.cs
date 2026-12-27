@@ -3,6 +3,7 @@
 
 using CMiX.Core.Entities;
 using CMiX.Core.Prefabs;
+using CMiX.Core.Texturing.Sources;
 using CMiX.Studio.Avalonia.Tests.Support;
 using CMiX.Studio.Avalonia.Tree.Drag;
 using CMiX.Studio.Avalonia.Tree.Entries;
@@ -59,6 +60,33 @@ public class TreeDragTests
         var drag = DragOf(EntityAt(1));
 
         Assert.Equal([EntityAt(1)], drag.Nodes.Nodes);
+    }
+
+    // One entry of the first entity that shows two lists: its textures, then the textures of its mask. Both lists hold the same texture.
+    private TreeNode EntryOfOneTextureInTwoLists()
+    {
+        var entity = (Entity)EntityAt(0).Item!;
+        var textures = entity.Texture.DiffuseTexture.TextureManager;
+        var mask = entity.Texture.MaskTexture.TextureManager;
+        textures.AddItem(typeof(CheckerBoard));
+        mask.AddExistingItem(textures.ManagerData.Items[0]);
+        return new TreeNode(scene.Tree, null, null, entity, string.Empty, [new TexturesGroup(entity, textures), new TexturesGroup(entity, mask)]);
+    }
+
+    [Fact]
+    public void Start_OneTextureInTwoListsOfOneEntity_GivesTwoRowsAndMakesTheCandidates()
+    {
+        var entry = EntryOfOneTextureInTwoLists();
+        var snapshot = TreeSnapshot.Of([entry]);
+        var rows = snapshot.Roots[0].Children;
+
+        var drag = TreeDrag.Start(scene.Tree, snapshot, entry.Children[1], Press, new TreePick(TreeDragNumbers.Default), TreeSizes.Default);
+
+        Assert.Equal(2, rows.Count);
+        Assert.Same(rows[0].Key.Model, rows[1].Key.Model);
+        Assert.NotEqual(rows[0].Key, rows[1].Key);
+        Assert.Same(entry.Children[1], drag.Pressed);
+        Assert.NotEmpty(drag.Candidates);
     }
 
     // Layer 1 of A has three entities and layer 2 of A has one. The cards keep their open state.

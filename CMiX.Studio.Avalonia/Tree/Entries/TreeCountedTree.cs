@@ -54,9 +54,9 @@ public sealed class TreeCountedTree
     public IEnumerable<TreeCountedEntry> HoldersOf(PrefabManager list) => built.HoldersByList.GetValueOrDefault(list) ?? Enumerable.Empty<TreeCountedEntry>();
 
 
-    // The first entry of the item of an entry of the block in the entry, also when it leaves.
-    public TreeCountedEntry? EntryOfItemIn(TreeCountedEntry entry, object item) =>
-        built.EntriesOfItems.GetValueOrDefault(entry)?.FirstOrDefault(child => ReferenceEquals(child.Model, item));
+    // The entry of the item of an entry of the block in the list, under the entry, also when it leaves.
+    public TreeCountedEntry? EntryOfItemIn(TreeCountedEntry entry, object item, PrefabManager list) =>
+        built.EntriesOfItems.GetValueOrDefault(entry)?.FirstOrDefault(child => ReferenceEquals(child.Model, item) && ReferenceEquals(child.Entry.List, list));
 
 
     // The entries of the block in the lists that they leave, one per entry that shows a list.

@@ -95,7 +95,7 @@ public class TreeMoveTests
     {
         foreach (var entry in entries)
         {
-            var key = new TreeEntryKey(ModelIn(entry, known), parent);
+            var key = new TreeEntryKey(ModelIn(entry, known), null, parent);
             if (!moved.Any(item => IsUnder(parent, item)))
                 shown.Add(new Shown(key, entry.Depth));
 
@@ -381,7 +381,7 @@ public class TreeMoveTests
         var moved = EntryOf(MoveOf(scene, source, slot), source);
 
         Assert.False(moved.IsExpanded);
-        Assert.Equal(new TreeEntryKey(source.Item!, TreeKeys.Of(scene.NodeB)), moved.Key);
+        Assert.Equal(new TreeEntryKey(source.Item!, scene.B.LayerManager, TreeKeys.Of(scene.NodeB)), moved.Key);
         Assert.Equal(AllEntries(before.Children).Select(entry => entry.Node), AllEntries(moved.Children).Select(entry => entry.Node));
         Assert.Equal(AllEntries(before.Children).Select(entry => entry.IsExpanded), AllEntries(moved.Children).Select(entry => entry.IsExpanded));
         Assert.All(moved.Children, entry => Assert.Equal(2, entry.Depth));

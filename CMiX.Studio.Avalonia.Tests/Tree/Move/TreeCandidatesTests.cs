@@ -44,7 +44,7 @@ public class TreeCandidatesTests
     {
         var children = entry.Children.Select(child => WithACopyEntryIn(child, list)).ToList();
         if (entry.Key.Equals(list))
-            children.Add(new TreeEntry(new TreeEntryKey(new object(), entry.Key), null, entry.Depth + 1, false, false, []));
+            children.Add(new TreeEntry(new TreeEntryKey(new object(), null, entry.Key), null, entry.Depth + 1, false, false, []));
 
         return entry with { Children = children };
     }

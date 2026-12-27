@@ -13,7 +13,7 @@ public sealed class TreeSnapshot
     // A snapshot with no root node: its root entry shows no list.
     public TreeSnapshot(IReadOnlyList<TreeEntry> roots)
     {
-        Root = new TreeEntry(new TreeEntryKey(this, null), null, -1, IsCard: false, IsExpanded: true, roots);
+        Root = new TreeEntry(new TreeEntryKey(this, null, null), null, -1, IsCard: false, IsExpanded: true, roots);
     }
 
     public TreeSnapshot(TreeEntry root)

@@ -199,7 +199,7 @@ public class TreePickTests
         Assert.Same(kept, picked);
     }
 
-    private static readonly TreePlace EntryPlace = new(new TreeEntryKey(new object(), null), 70, 32, 32, 2, 32, false);
+    private static readonly TreePlace EntryPlace = new(new TreeEntryKey(new object(), null, null), 70, 32, 32, 2, 32, false);
 
     [Fact]
     public void At_APointerOnAnEntry_KeepsThePointerAndItsOffsetInTheEntry()

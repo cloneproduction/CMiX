@@ -85,7 +85,7 @@ public sealed record TreeMovePlan(IReadOnlyList<TreeMoveMember> Members, int Pre
     {
         // A top entry has no parent key: its holder is the root entry, whose model is the top list.
         if (slot.Position != DropPosition.Inside)
-            return slot.ShownTarget.Parent ?? new TreeEntryKey(slot.ListPlace.List, null);
+            return slot.ShownTarget.Parent ?? new TreeEntryKey(slot.ListPlace.List, null, null);
 
         return slot.ShownTarget;
     }

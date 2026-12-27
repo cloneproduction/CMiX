@@ -75,7 +75,7 @@ public class TreeEntryControlsDragTests : IDisposable
 
         Assert.Same(target, Drag.Look!.Candidate);
         var marker = Assert.IsType<EntryTree>(Panel.EntryOf(target.Place.Key));
-        var dragged = Assert.IsType<EntryTree>(Panel.EntryOf(new TreeEntryKey(entity.Item!, target.Place.Key)));
+        var dragged = Assert.IsType<EntryTree>(Panel.EntryOf(new TreeEntryKey(entity.Item!, null, target.Place.Key)));
         var realScene = Assert.IsType<EntryTree>(Panel.EntryOf(scene.LayerNodeOfA(0)));
         Assert.Equal(TreeIcons.OfType(typeof(Layer)), marker.IconKey);
         Assert.Equal(entity.Header, Assert.IsType<EntryContent>(marker.IndentedContent).Text);

@@ -50,7 +50,7 @@ internal sealed class TreeMoveCount
     // A list that already has the item gives the pressed entry no entry.
     private TreePlace? PlaceInHolder()
     {
-        if (tree.EntryOf(plan.Holder) is not { } holder || !changes.Holders.Contains(holder) || tree.EntryOfItemIn(holder, plan.Pressed.Item) is not null)
+        if (tree.EntryOf(plan.Holder) is not { } holder || !changes.Holders.Contains(holder) || tree.EntryOfItemIn(holder, plan.Pressed.Item, plan.To) is not null)
             return null;
 
         if (IndexAt(holder, InsertOf(holder)!.Index) is not { } index)
@@ -59,7 +59,7 @@ internal sealed class TreeMoveCount
         if (plan.MakesAScene)
             return PlaceOfNewScene(holder, index);
 
-        return PlaceAt(new TreeEntryKey(Pressed.Key.Model, holder.Entry.KeyOfChildren), index + CountBeforePressedIn(holder), holder.Entry.Depth + 1);
+        return PlaceAt(new TreeEntryKey(Pressed.Key.Model, plan.To, holder.Entry.KeyOfChildren), index + CountBeforePressedIn(holder), holder.Entry.Depth + 1);
     }
 
     // The marker of the new scene is the place of the drop: the members show under it, one level deeper.
@@ -68,7 +68,7 @@ internal sealed class TreeMoveCount
     {
         var sizes = tree.Sizes;
         var depth = holder.Entry.Depth + 1;
-        var key = new TreeEntryKey(plan.Members[0].Item, holder.Entry.KeyOfChildren);
+        var key = new TreeEntryKey(plan.Members[0].Item, plan.To, holder.Entry.KeyOfChildren);
         var areaHeight = (1 + plan.Members.Count) * sizes.Pitch - sizes.Gap;
         return new TreePlace(key, index * sizes.Pitch, sizes.EntryHeight, areaHeight, depth, depth * sizes.Indent, true);
     }
@@ -83,7 +83,7 @@ internal sealed class TreeMoveCount
 
     // Every other holder gets a closed entry.
     private int InsertCountOf(TreeCountedEntry holder, TreeMoveMember member) =>
-        tree.EntryOfItemIn(holder, member.Item) is { } own && TreeMovePlan.KeepsItsOwnEntryOpen(member, own.Entry) ? own.Count : 1;
+        tree.EntryOfItemIn(holder, member.Item, plan.To) is { } own && TreeMovePlan.KeepsItsOwnEntryOpen(member, own.Entry) ? own.Count : 1;
 
     private TreePlace PlaceAt(TreeEntryKey key, int index, int depth)
     {

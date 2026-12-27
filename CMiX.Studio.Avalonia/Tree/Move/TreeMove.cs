@@ -5,6 +5,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using CMiX.Core.Compositing;
+using CMiX.Core.Prefabs.Managers;
 using CMiX.Studio.Avalonia.Tree.Drop;
 using CMiX.Studio.Avalonia.Tree.Entries;
 using CMiX.Studio.Avalonia.Tree.Layout;
@@ -67,11 +68,11 @@ public static class TreeMove
     // The marker of the scene that the drop makes, open, with the members in it. The scene takes the name of the first member.
     private static TreeEntry NewSceneUnder(TreeEntry holder, TreeMovePlan plan)
     {
-        var key = new TreeEntryKey(plan.Members[0].Item, holder.KeyOfChildren);
+        var key = new TreeEntryKey(plan.Members[0].Item, plan.To, holder.KeyOfChildren);
         var depth = holder.Depth + 1;
         var keepsTheNodes = holder.Key.Equals(plan.Holder);
         var children = plan.Members
-            .Select(member => keepsTheNodes ? Moved(member.Entry, key, depth + 1) : Mirrored(member.Entry, key, depth + 1))
+            .Select(member => keepsTheNodes ? Moved(member.Entry, null, key, depth + 1) : Mirrored(member.Entry, null, key, depth + 1))
             .Select(entry => Closed(entry) with { List = null })
             .ToArray();
 
@@ -83,7 +84,7 @@ public static class TreeMove
         if (member.Stays)
             return StayingEntryUnder(holder, member, plan);
 
-        if (holder.Children.FirstOrDefault(child => ReferenceEquals(child.Key.Model, member.Item)) is { } own)
+        if (holder.Children.FirstOrDefault(child => ReferenceEquals(child.Key.Model, member.Item) && ReferenceEquals(child.List, plan.To)) is { } own)
             return TreeMovePlan.KeepsItsOwnEntryOpen(member, own) ? own : Closed(own);
 
         return NewEntryUnder(holder, member, plan);
@@ -92,13 +93,13 @@ public static class TreeMove
     // The entry in the holder of the slot keeps the source node. A second holder of the same list has no node.
     private static TreeEntry NewEntryUnder(TreeEntry holder, TreeMoveMember member, TreeMovePlan plan) =>
         holder.Key.Equals(plan.Holder)
-            ? Closed(Moved(member.Entry, holder.KeyOfChildren, holder.Depth + 1)) with { List = plan.To }
-            : Closed(Mirrored(member.Entry, holder.KeyOfChildren, holder.Depth + 1)) with { List = plan.To };
+            ? Closed(Moved(member.Entry, plan.To, holder.KeyOfChildren, holder.Depth + 1)) with { List = plan.To }
+            : Closed(Mirrored(member.Entry, plan.To, holder.KeyOfChildren, holder.Depth + 1)) with { List = plan.To };
 
     // The item stays where it is, so the new entry has no node. The entry of a copy is a marker.
     private static TreeEntry StayingEntryUnder(TreeEntry holder, TreeMoveMember member, TreeMovePlan plan)
     {
-        var entry = Closed(Mirrored(member.Entry, holder.KeyOfChildren, holder.Depth + 1)) with { List = plan.To };
+        var entry = Closed(Mirrored(member.Entry, plan.To, holder.KeyOfChildren, holder.Depth + 1)) with { List = plan.To };
         if (member.Action == DropAction.Copy)
             return entry with { NewItemType = member.Item.GetType() };
 
@@ -107,16 +108,17 @@ public static class TreeMove
 
     private static TreeEntry Closed(TreeEntry entry) => entry with { IsExpanded = false };
 
-    private static TreeEntry Moved(TreeEntry entry, TreeEntryKey? parent, int depth)
+    // The list is the new list of the entry. The entries under it keep their lists.
+    private static TreeEntry Moved(TreeEntry entry, PrefabManager? list, TreeEntryKey? parent, int depth)
     {
-        var key = new TreeEntryKey(entry.Key.Model, parent);
-        return entry with { Key = key, Depth = depth, Children = entry.Children.Select(child => Moved(child, key, depth + 1)).ToArray() };
+        var key = new TreeEntryKey(entry.Key.Model, list, parent);
+        return entry with { Key = key, Depth = depth, Children = entry.Children.Select(child => Moved(child, child.Key.List, key, depth + 1)).ToArray() };
     }
 
-    private static TreeEntry Mirrored(TreeEntry entry, TreeEntryKey? parent, int depth)
+    private static TreeEntry Mirrored(TreeEntry entry, PrefabManager? list, TreeEntryKey? parent, int depth)
     {
-        var key = new TreeEntryKey(entry.Key.Model, parent);
-        return entry with { Key = key, Node = null, Depth = depth, Children = entry.Children.Select(child => Mirrored(child, key, depth + 1)).ToArray() };
+        var key = new TreeEntryKey(entry.Key.Model, list, parent);
+        return entry with { Key = key, Node = null, Depth = depth, Children = entry.Children.Select(child => Mirrored(child, child.Key.List, key, depth + 1)).ToArray() };
     }
 
     // A drop opens every entry on the path to a list that gets the entry.
