@@ -9,7 +9,7 @@
 
     <ui:StackPanelSections>
 
-        <ui:SelectorColor Caption="Color" DataContext="{Binding LightColor}" />
+        <ui:SelectorColor Caption="Color" DataContext="{Binding Color}" />
 
         <ui:DragValue
             Caption="Intensity"

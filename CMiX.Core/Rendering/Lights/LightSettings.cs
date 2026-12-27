@@ -10,7 +10,7 @@ public class LightSettings : ControlBase
 {
     public LightSettings(PartFactory parts)
     {
-        LightColor = parts.Value<string>();
+        Color = parts.Value<string>();
         ShowHelper = parts.Value<bool>();
         Position = parts.Make<Vector3>();
         Target = parts.Make<Vector3>();
@@ -23,7 +23,7 @@ public class LightSettings : ControlBase
 
     public GenericValue<LightType> Type { get; set; }
     public GenericValue<bool> ShowHelper { get; set; }
-    public GenericValue<string> LightColor { get; set; }
+    public GenericValue<string> Color { get; set; }
     public Vector3 Position { get; set; }
     public Vector3 Target { get; set; }
     public GenericValue<float> Radius { get; set; }
