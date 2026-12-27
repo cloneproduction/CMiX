@@ -92,4 +92,15 @@ public class Text3DSettingsViewTests : IDisposable
         Assert.Equal(12.5f, settings.FontSize.Value);
         Assert.Equal(12.5, row.Value);
     }
+
+    [AvaloniaFact]
+    public void Show_FontSize_RowHasAMinimumOf0()
+    {
+        var view = Show();
+        var settings = (Text3DSettings)view.DataContext!;
+
+        var row = view.GetVisualDescendants().OfType<DragValue>().Single(drag => drag.DataContext == settings.FontSize);
+
+        Assert.Equal(0, row.Minimum);
+    }
 }

@@ -15,6 +15,7 @@
         <ui:DragValue
             Caption="{Binding Label}"
             DataContext="{Binding FontSize}"
+            Minimum="0"
             Value="{Binding Value}"
             ResetCommand="{Binding ResetCommand}" />
 

@@ -107,6 +107,21 @@ public class TextEntityViewTests : IDisposable
         Assert.Equal("Font Size", row.Caption);
     }
 
+    [AvaloniaFact]
+    public void Show_FontSize_RowHasAMinimumOf0()
+    {
+        StudioIcons.Register();
+        var provider = TestServiceProviderFactory.Create();
+        var source = (CMiX.Core.Entities.TextEntity)provider.GetRequiredService<ControlFactory>().Create(typeof(CMiX.Core.Entities.TextEntity));
+        var view = new CMiX.Studio.Avalonia.Views.TextEntity { DataContext = source };
+        windows.Add(new Window { Content = view, Width = 500, Height = 900 }).Show();
+        Dispatcher.UIThread.RunJobs();
+
+        var row = view.GetVisualDescendants().OfType<DragValue>().Single(drag => drag.DataContext == source.FontSize);
+
+        Assert.Equal(0, row.Minimum);
+    }
+
     private static (Color Fill, Color Outline) Look(Control field)
     {
         var border = field.GetVisualDescendants().OfType<BorderPositioned>().First();
