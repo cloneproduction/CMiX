@@ -74,6 +74,7 @@ public sealed partial class ProjectTree : ObservableObject, IDisposable, ITreeNo
         root = new TreeNode(this, null, null, null, "Project", TreeGroup.GroupsOf(project));
         isAnySoloOn = soloRules.IsAnyOn;
         visibility.Changed += OnVisibilityChanged;
+        repository.ListsChanged += OnListsChanged;
     }
 
     public bool IsAnySolo
@@ -137,6 +138,7 @@ public sealed partial class ProjectTree : ObservableObject, IDisposable, ITreeNo
     public void Dispose()
     {
         visibility.Changed -= OnVisibilityChanged;
+        repository.ListsChanged -= OnListsChanged;
         InspectedOutput?.Dispose();
         root.Dispose();
     }

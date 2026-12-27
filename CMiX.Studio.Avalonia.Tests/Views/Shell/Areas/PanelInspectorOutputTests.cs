@@ -123,6 +123,98 @@ public class PanelInspectorOutputTests : IDisposable
     }
 
     [AvaloniaFact]
+    public void SelectedOutput_OfTheGroupChangesTwiceThenUndoes_ShowsEachOutputOfTheGroup()
+    {
+        var screen = PanelInspectorScreen.Show(windows);
+        var outputs = screen.ViewModel.Project.OutputMappingManager.Items;
+        var group = GroupOf(screen);
+        group.LayerManager.AddItem(typeof(Gradient));
+        TestServiceProviderFactory.Pump();
+        var gradient = group.LayerManager.ManagerData.Items.OfType<Gradient>().Single();
+        screen.Select(GroupNodeOf(screen, gradient));
+
+        using (screen.UndoManager.Suspend())
+            group.SelectedOutput.Value = 2;
+        TestServiceProviderFactory.Pump();
+        Assert.Same(outputs[1], SelectedOutputOf(screen));
+
+        group.SelectedOutput.Value = 3;
+        TestServiceProviderFactory.Pump();
+        Assert.Same(outputs[2], SelectedOutputOf(screen));
+
+        screen.UndoManager.Undo();
+        TestServiceProviderFactory.Pump();
+        Assert.Same(outputs[1], SelectedOutputOf(screen));
+    }
+
+    [AvaloniaFact]
+    public void SelectedOutput_OfTheOldGroupAfterAnotherSelection_RefreshesNoOldOutput()
+    {
+        var screen = PanelInspectorScreen.Show(windows);
+        var group = GroupOf(screen);
+        group.LayerManager.AddItem(typeof(Gradient));
+        TestServiceProviderFactory.Pump();
+        var gradient = group.LayerManager.ManagerData.Items.OfType<Gradient>().Single();
+        screen.Select(GroupNodeOf(screen, gradient));
+        var old = screen.Tree.InspectedOutput!;
+        var refreshes = 0;
+        old.PropertyChanged += (_, _) => refreshes++;
+
+        screen.Select(screen.CompositionNode);
+        group.SelectedOutput.Value = 2;
+        TestServiceProviderFactory.Pump();
+
+        Assert.NotSame(old, screen.Tree.InspectedOutput);
+        Assert.Equal(0, refreshes);
+    }
+
+    [AvaloniaFact]
+    public void AddExistingItem_OfTheSelectedGroupThenRemoveItemThenAgain_ShowsWornByThenHidesItThenShowsIt()
+    {
+        var screen = PanelInspectorScreen.Show(windows);
+        screen.ViewModel.Project.CompositionManager.AddItem(typeof(Composition));
+        TestServiceProviderFactory.Pump();
+        var worn = screen.ViewModel.Project.CompositionManager.ManagerData.Items.OfType<Composition>().Last();
+        var textures = ((Entity)screen.Layer.ModelEntityManager.ManagerData.Items[0]).Texture.DiffuseTexture.TextureManager;
+        screen.Select(RootNodeOf(screen, worn));
+        Assert.False(screen.Tree.IsInspectedItemWorn);
+
+        textures.AddExistingItem(worn);
+        TestServiceProviderFactory.Pump();
+        Assert.True(screen.Tree.IsInspectedItemWorn);
+        Assert.True(WornByOf(screen)!.IsVisible);
+
+        textures.RemoveItem(worn);
+        TestServiceProviderFactory.Pump();
+        Assert.False(screen.Tree.IsInspectedItemWorn);
+        Assert.False(WornByOf(screen)?.IsVisible ?? false);
+
+        textures.AddExistingItem(worn);
+        TestServiceProviderFactory.Pump();
+        Assert.True(screen.Tree.IsInspectedItemWorn);
+        Assert.True(WornByOf(screen)!.IsVisible);
+    }
+
+    [AvaloniaFact]
+    public void IsExpanded_OfWornByClosedThenOpenedByTheTree_KeepsTheOpenStateOfTheTree()
+    {
+        var screen = PanelInspectorScreen.Show(windows);
+        screen.ViewModel.Project.CompositionManager.AddItem(typeof(Composition));
+        TestServiceProviderFactory.Pump();
+        var worn = screen.ViewModel.Project.CompositionManager.ManagerData.Items.OfType<Composition>().Last();
+        ((Entity)screen.Layer.ModelEntityManager.ManagerData.Items[0]).Texture.DiffuseTexture.TextureManager.AddExistingItem(worn);
+        screen.Select(RootNodeOf(screen, worn));
+        var wornBy = WornByOf(screen)!;
+
+        wornBy.IsExpanded = false;
+        Assert.False(screen.Tree.WornByIsExpanded);
+
+        screen.Tree.WornByIsExpanded = true;
+        TestServiceProviderFactory.Pump();
+        Assert.True(wornBy.IsExpanded);
+    }
+
+    [AvaloniaFact]
     public void Select_AGroupThatNoEntityWears_ShowsNoWornBy()
     {
         var screen = PanelInspectorScreen.Show(windows);

@@ -134,6 +134,29 @@ public class ControlRepositoryTests
     }
 
     [Fact]
+    public void RemoveControl_FromOneOfTwoLists_RaisesListsChanged()
+    {
+        var provider = TestServiceProviderFactory.Create();
+        var factory = provider.GetRequiredService<ControlFactory>();
+        var repository = provider.GetRequiredService<ControlRepository>();
+        var first = provider.GetRequiredService<CollectionManager>();
+        var second = provider.GetRequiredService<CollectionManager>();
+        var texture = factory.Create(typeof(CheckerBoard));
+        repository.AddControl(texture, first);
+        repository.AddControl(texture, second);
+        var raised = 0;
+        repository.ListsChanged += () =>
+        {
+            raised++;
+            Assert.Same(first, Assert.Single(repository.GetCollectionManagers(texture)));
+        };
+
+        repository.RemoveControl(texture, second);
+
+        Assert.Equal(1, raised);
+    }
+
+    [Fact]
     public void Dispose_OfACollectionManager_ReleasesEveryControlItHeld()
     {
         var provider = TestServiceProviderFactory.Create();

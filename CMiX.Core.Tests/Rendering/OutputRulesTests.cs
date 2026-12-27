@@ -62,6 +62,19 @@ public class OutputRulesTests
     }
 
     [Fact]
+    public void RootItemsAbove_ANestedStack_GivesTheRootGroupOnly()
+    {
+        Assert.Equal([root], rules.RootItemsAbove(nested.LayerManager));
+        Assert.Equal([root], rules.RootItemsAbove(root.LayerManager));
+    }
+
+    [Fact]
+    public void RootItemsAbove_TheRootStack_GivesNoItem()
+    {
+        Assert.Empty(rules.RootItemsAbove(project.CompositionManager));
+    }
+
+    [Fact]
     public void FollowsItsGroup_TheRootStack_IsFalse()
     {
         Assert.False(rules.FollowsItsGroup(project.CompositionManager));

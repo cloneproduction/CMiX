@@ -40,6 +40,16 @@ public partial class PanelComposable : ContentControl
         set => SetValue(IsWornProperty, value);
     }
 
+    // The open state of the "Worn by" section.
+    public static readonly StyledProperty<bool> WornByIsExpandedProperty =
+        AvaloniaProperty.Register<PanelComposable, bool>(nameof(WornByIsExpanded), true);
+
+    public bool WornByIsExpanded
+    {
+        get => GetValue(WornByIsExpandedProperty);
+        set => SetValue(WornByIsExpandedProperty, value);
+    }
+
     public PanelComposable()
     {
         InitializeComponent();

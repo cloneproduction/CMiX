@@ -18,6 +18,7 @@ public sealed class OutputState : ObservableObject, IDisposable
     private readonly IComposable item;
     private readonly PrefabManager stack;
     private readonly OutputRules rules;
+    private readonly IReadOnlyList<IComposable> rootItems;
 
     public OutputState(IComposable item, PrefabManager stack, OutputRules rules, OutputMappingManager outputs)
     {
@@ -26,7 +27,10 @@ public sealed class OutputState : ObservableObject, IDisposable
         this.rules = rules;
         Outputs = outputs.Items;
         FollowsItsGroup = rules.FollowsItsGroup(stack);
+        rootItems = rules.RootItemsAbove(stack);
         item.SelectedOutput.PropertyChanged += OnSelectedOutputChanged;
+        foreach (var rootItem in rootItems)
+            rootItem.SelectedOutput.PropertyChanged += OnSelectedOutputChanged;
     }
 
     public IReadOnlyList<OutputMapping> Outputs { get; }
@@ -49,5 +53,10 @@ public sealed class OutputState : ObservableObject, IDisposable
 
     private void OnSelectedOutputChanged(object? sender, PropertyChangedEventArgs e) => OnPropertyChanged(nameof(SelectedOutputMapping));
 
-    public void Dispose() => item.SelectedOutput.PropertyChanged -= OnSelectedOutputChanged;
+    public void Dispose()
+    {
+        item.SelectedOutput.PropertyChanged -= OnSelectedOutputChanged;
+        foreach (var rootItem in rootItems)
+            rootItem.SelectedOutput.PropertyChanged -= OnSelectedOutputChanged;
+    }
 }

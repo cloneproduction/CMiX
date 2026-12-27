@@ -47,7 +47,7 @@ public class ControlRepository
 
     public FilteredControls<IPrefab> ModelEntities { get; }
 
-    // Raised when a control that a list holds enters one more list.
+    // Raised when a control that a list holds enters one more list, or leaves one list and stays in another.
     public event Action ListsChanged;
 
     public void AddControl(IControl control, CollectionManager collectionManager)
@@ -87,7 +87,7 @@ public class ControlRepository
         if (control is null || !_collectionManagers.ContainsKey(control.ID))
             return;
 
-        _collectionManagers[control.ID].Remove(collectionManager);
+        var isRemoved = _collectionManagers[control.ID].Remove(collectionManager);
 
         if (_collectionManagers[control.ID].Count == 0)
         {
@@ -95,6 +95,10 @@ public class ControlRepository
             if (_controlsById.TryGetValue(control.ID, out var indexed) && ReferenceEquals(indexed, control))
                 _controlsById.Remove(control.ID);
             Controls.Remove(control);
+        }
+        else if (isRemoved)
+        {
+            ListsChanged?.Invoke();
         }
     }
 

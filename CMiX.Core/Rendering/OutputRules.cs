@@ -31,6 +31,14 @@ public class OutputRules
         return OutputOf(stack);
     }
 
+    // The root items above a stack: the output of the stack comes from one of them. The root stack gives no item.
+    public IReadOnlyList<IComposable> RootItemsAbove(PrefabManager stack)
+    {
+        var items = new List<IComposable>();
+        AddRootItemsAbove(stack.Collection, items, []);
+        return items;
+    }
+
     // True for a use in a group: the inspector shows Output greyed out, with the output of the group.
     public bool FollowsItsGroup(PrefabManager stack) => !IsRoot(stack.Collection);
 
@@ -81,6 +89,23 @@ public class OutputRules
         }
 
         return 0;
+    }
+
+    private void AddRootItemsAbove(CollectionManager list, List<IComposable> items, HashSet<CollectionManager> visited)
+    {
+        if (list.Owner is null or Project)
+            return;
+
+        if (!visited.Add(list))
+            return;
+
+        foreach (var parent in repository.ListsOf(list.Owner))
+        {
+            if (!IsRoot(parent))
+                AddRootItemsAbove(parent, items, visited);
+            else if (list.Owner is IComposable composable && !items.Contains(composable))
+                items.Add(composable);
+        }
     }
 
     private static int OutputOfRootItem(IControl item)

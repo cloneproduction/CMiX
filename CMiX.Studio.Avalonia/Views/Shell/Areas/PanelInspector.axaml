@@ -84,7 +84,8 @@
                     <DataTemplate DataType="{x:Type Compositing:Composition}">
                         <ViewsCompositing:PanelComposable
                             Output="{Binding $parent[Areas:PanelInspector].DataContext.InspectedOutput}"
-                            IsWorn="{Binding $parent[Areas:PanelInspector].DataContext.IsInspectedItemWorn, FallbackValue=False}">
+                            IsWorn="{Binding $parent[Areas:PanelInspector].DataContext.IsInspectedItemWorn, FallbackValue=False}"
+                            WornByIsExpanded="{Binding $parent[Areas:PanelInspector].DataContext.WornByIsExpanded, Mode=TwoWay}">
                             <Views:Composition />
                         </ViewsCompositing:PanelComposable>
                     </DataTemplate>
@@ -92,7 +93,8 @@
                     <DataTemplate DataType="{x:Type Compositing:Layer}">
                         <ViewsCompositing:PanelComposable
                             Output="{Binding $parent[Areas:PanelInspector].DataContext.InspectedOutput}"
-                            IsWorn="{Binding $parent[Areas:PanelInspector].DataContext.IsInspectedItemWorn, FallbackValue=False}">
+                            IsWorn="{Binding $parent[Areas:PanelInspector].DataContext.IsInspectedItemWorn, FallbackValue=False}"
+                            WornByIsExpanded="{Binding $parent[Areas:PanelInspector].DataContext.WornByIsExpanded, Mode=TwoWay}">
                             <ViewsCompositing:TabLayerPostFX />
                         </ViewsCompositing:PanelComposable>
                     </DataTemplate>

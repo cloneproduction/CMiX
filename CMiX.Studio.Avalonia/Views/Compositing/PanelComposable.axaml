@@ -27,7 +27,10 @@
                 </Border>
                 <StackPanel Spacing="{DynamicResource SpacingItem}">
                     <ContentPresenter Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}" />
-                    <ui:ExpanderIndented Header="Worn by" IsVisible="{TemplateBinding IsWorn}">
+                    <ui:ExpanderIndented
+                        Header="Worn by"
+                        IsVisible="{TemplateBinding IsWorn}"
+                        IsExpanded="{Binding WornByIsExpanded, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay}">
                         <ViewsTexturing:TextureResolution DataContext="{Binding TextureResolution}" />
                     </ui:ExpanderIndented>
                 </StackPanel>

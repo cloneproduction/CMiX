@@ -7,6 +7,7 @@ using CMiX.Core.Prefabs.Managers;
 using CMiX.Core.Texturing;
 using CMiX.Foundation;
 using CMiX.Studio.Avalonia.Tree.Nodes;
+using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace CMiX.Studio.Avalonia.Tree;
 
@@ -19,12 +20,27 @@ public sealed partial class ProjectTree
     // True when an entity wears the inspected group or scene: it renders whole, at its own resolution.
     public bool IsInspectedItemWorn { get; private set; }
 
+    // The open state of the "Worn by" section. It is not saved.
+    [ObservableProperty]
+    private bool wornByIsExpanded = true;
+
     private void UpdateInspectedUse(TreeNode? node)
     {
         InspectedOutput?.Dispose();
         InspectedOutput = OutputStateOf(node);
         IsInspectedItemWorn = node?.InspectorContent is ComposableBase composable && IsWorn(composable);
         OnPropertyChanged(nameof(InspectedOutput));
+        OnPropertyChanged(nameof(IsInspectedItemWorn));
+    }
+
+    // An entity starts or stops to wear the inspected group or scene.
+    private void OnListsChanged()
+    {
+        var isWorn = inspectedNode?.InspectorContent is ComposableBase composable && IsWorn(composable);
+        if (isWorn == IsInspectedItemWorn)
+            return;
+
+        IsInspectedItemWorn = isWorn;
         OnPropertyChanged(nameof(IsInspectedItemWorn));
     }
 
