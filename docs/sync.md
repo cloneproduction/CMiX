@@ -200,7 +200,8 @@ project data, and nothing is stored.
 2. `RedisLatestMessages` has its own connection to Redis, for the outputs and the beats. It subscribes to two narrow
    prefixes, `{prefix}:modulators:ModulatorOutput:` and `{prefix}:beat`, and keeps only the newest message of each channel.
 3. `EngineMessages` is the shared reader. It starts the subscription again when the `Options` of the peer change, for
-   example with Connect in Preferences. `Fresh` gives the newest message of a name, or null when it is older than 0.5 s.
+   example with Connect in Preferences. `Attach` takes the peer that it follows. Only the Studio calls `Attach`, so an
+   engine opens no connection for these messages. `Fresh` gives the newest message of a name, or null when it is older than 0.5 s.
 4. `ModulatorOutputReader` gives the first number of an output, or null when there is no fresh message.
 5. `DragValueModulatable` reads that number once per frame while it is in the window, and shows it. With no number it
    shows the stored value.
@@ -208,6 +209,30 @@ project data, and nothing is stored.
 The Studio must use the server and the prefix of the engine. FFT, Tracking, VisitorData and the Redis modulators are not
 `Bound`, so the engine does not publish them. Two primary engines on one prefix make the number jump, because a message
 does not name its sender.
+
+## The playheads of the engine
+
+The LFO, the Curve and the Step have one more output, `Playhead`. It uses the channel of the outputs. It is not in the list
+of outputs in the Studio. Its list holds two `Float64` numbers:
+
+1. The place in the loop, from 0 to 1, before the Phase knob. The Studio adds the Phase itself.
+2. The number of loops.
+
+`ModulatorOutputReader.PlayheadOf` gives both numbers and the age of the message, or null when there is no fresh message
+with two good numbers. A modulator calls it when the graph asks for the place of the line. In Pause the age does not count.
+
+| Modulator | What the Studio takes from the message |
+|---|---|
+| LFO, Curve in Loop and Step, in Seconds | The time that the first loop started, on the clock of the Studio. |
+| Step in Beats | The loops of the engine minus the loops of the beat, as a whole number. The light bar changes with the beat. |
+| Curve in Once | The time that the run started, on the clock of the Studio. |
+| LFO and Curve in Loop, in Beats | Nothing. They follow the beats of the engine. |
+
+When the messages stop, the last value stays. The line goes on from its place on the clock of the Studio, and a run in Once
+goes to the end and holds. The next message aligns it again. After a Resync with no message, the loops in Seconds and the
+step number start at 0. A Resync does not change a run in Once.
+
+An engine without this output sends no playhead, and the modulator runs on the clock of the Studio.
 
 ## The beats of the engine
 
@@ -228,7 +253,8 @@ To add a third value from the engine:
 1. The primary engine publishes it on `{prefix}:{name}`, each frame, because a message is old after 0.5 s.
 2. Add the prefix of the channel to the list in `EngineMessages.StartMessages`. Keep it narrow: do not subscribe to
    `{prefix}:*`.
-3. Write a reader that calls `EngineMessages.Fresh`, as `MasterBeatReader`, and register it in `AddCMiXStudio`.
+3. Write a reader that calls `EngineMessages.Fresh`, as `MasterBeatReader`. Register it in `AddCMiXStudio`, or in
+   `AddCMiXCore` when a type of CMiX.Core takes it in its constructor, as `ModulatorOutputReader`.
 4. Add the channel to the table of keys above.
 
 ## An engine does not write to the stream

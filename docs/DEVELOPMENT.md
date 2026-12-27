@@ -842,7 +842,7 @@ The shader [`CMiXColorCurves_TextureFX.sdsl`](../CMiX.Engine/shaders/TextureFX/F
 
 The length of the curve in beats comes from `BeatIndex`: 2 to the power of the index. In Seconds it is the `Seconds` value. [`CurveTimeGridConverter`](../CMiX.Studio.Avalonia/Views/Modulation/Modulators/Timed/CurveTimeGridConverter.cs) gives the editor a [`TimeGrid`](../CMiX.UI/Controls/Graphs/TimeGrid.cs): the length, the band steps, the most bands and the cells of a unit. The graph draws every other band darker, with the start of each band as a label. [`GraphBands`](../CMiX.UI/Controls/Graphs/GraphBands.cs) draws the bands, the cell lines and the labels. The step editor uses it too, with `TimeGrid.Steps(count)`: a band is 4 steps, and it has no labels. `Center` and `Width` scale the output.
 
-The playhead of the editor shows in both modes. In Loop it reads the steady `Phase` of `BeatAnimations` through the animated value of the beat of the modulator. In Once it runs from the last Trigger to the end of the curve and waits there. In Loop in Beats, the playhead follows the beats of the engine (see The beat clock of the Studio). In Once and in Seconds, it follows the clock of the Studio. Pause of the master beat holds the clock of the Studio, so the pulse of the beat and every playhead hold too.
+The playhead of the editor shows in both modes. In Loop it reads the steady `Phase` of `BeatAnimations` through the animated value of the beat of the modulator. In Once it runs from the last Trigger to the end of the curve and waits there. In Loop in Beats, the playhead follows the beats of the engine (see The beat clock of the Studio). In Seconds and in Once, it follows the output `Playhead` of the engine (see The playheads of the engine in `docs/sync.md`), else the clock of the Studio. Pause of the master beat holds the clock of the Studio, so the pulse of the beat and every playhead hold too.
 
 ### The Step modulator
 
@@ -866,17 +866,17 @@ The four directions are Forward, Backward, PingPong and Random. `StepPatternMath
 
 `Bipolar` changes the look only: the bars grow from the middle line. The stored value stays from 0 to 1. The output is `Center + (v - 0.5) * Width`, made in the engine.
 
-The light bar is the step of `PlayheadAt`, from `Timing.LoopsAt`. In Beats it changes at the moment that the engine changes its step. The step number can differ until a Resync, because the engine counts its steps from the moment the modulator was made or the last Resync. In Seconds the light bar follows the clock of the Studio.
+The light bar is the step of `PlayheadAt`, from `Timing.LoopsAt`. In Beats it changes with the beat, and `StepModulator` adds the difference between the loops of the engine and the loops of the beat, so the step number is the number of the engine. In Seconds the light bar follows the output `Playhead` of the engine. With no engine, the light bar goes on from its last step.
 
 ### The beat clock of the Studio
 
 [`BeatAnimations`](../CMiX.Studio.Avalonia/Tempo/BeatAnimations.cs) counts the beats that were played, with the fraction. At each tick it takes the beats of the engine from [`MasterBeatReader`](../CMiX.Core/Tempo/MasterBeatReader.cs) (see `docs/sync.md`). When the engine sends none, its own clock goes on from the last place. A BPM change keeps that place. A Resync starts at 0. Each animated value gets its loops and its phase from this one number. The pads and the flash of the tempo strip read the same loops, so they count the beats of the engine.
 
-These do not follow the engine: every modulator in Seconds, the step number of a Step modulator, and the Curve in Once.
+The modulators in Seconds, the step number of a Step modulator and the Curve in Once do not use these beats. They follow the output `Playhead` of the engine (see `docs/sync.md`).
 
 ### Timing, the LFO and the Random
 
-[`Timing`](../CMiX.Core/Tempo/Timing.cs) is the part that holds the `Timebase` (Beats or Seconds) and the `Seconds` of a modulator. `LoopPhaseAt` gives the place in the loop: the phase of the beat in Beats, the clock wrapped on `Seconds` in Seconds. `LoopsAt` gives the number of whole loops since the last Resync: the loops of the beat in Beats, from the clock of the Studio in Seconds. The Curve modulator, the Step modulator, the LFO and the Random have one. [`PanelTiming`](../CMiX.Studio.Avalonia/Views/Modulation/Modulators/Timed/PanelTiming.axaml) shows it: the Timebase list, then the beat panel or the Seconds field. Its DataContext is the modulator, because the beat panel binds to the modulator.
+[`Timing`](../CMiX.Core/Tempo/Timing.cs) is the part that holds the `Timebase` (Beats or Seconds) and the `Seconds` of a modulator. `LoopPhaseAt` gives the place in the loop: the phase of the beat in Beats, the time since the start wrapped on `Seconds` in Seconds. `LoopsAt` gives the number of whole loops: the loops of the beat in Beats, the loops since the start in Seconds. The modulator gives the time since the start, from `TimedModulatorBase.TimeSinceStart`: the start that the engine gave, else the last Resync. The Curve modulator, the Step modulator, the LFO and the Random have one. [`PanelTiming`](../CMiX.Studio.Avalonia/Views/Modulation/Modulators/Timed/PanelTiming.axaml) shows it: the Timebase list, then the beat panel or the Seconds field. Its DataContext is the modulator, because the beat panel binds to the modulator.
 
 [`LFOModulator`](../CMiX.Core/Modulation/Modulators/Timed/LFOModulator.cs) and [`RandomModulator`](../CMiX.Core/Modulation/Modulators/Timed/RandomModulator.cs) follow the beat or the seconds. They are in the `Timed` folder with the Curve and the Step, the modulators of `TimedModulatorBase`. `TimedModulatorBase` holds the beat, the Center, the Width and the `Timing` of the four. `EasedModulatorBase` adds the Easing for the LFO, the Random and the Step. The Curve modulator has no Easing: its curve is the shape. `Signal` holds the FFT and the Integrator. `LegacyTypeNames` opens the old models Beat LFO and Beat Random as an LFO and a Random. The output of the LFO is `Value`, then `Cycles` and `Gate`. `Phase` moves the LFO along its wave, from 0 to 1.
 
@@ -884,7 +884,7 @@ The LFO card shows the wave in a read-only `EditorCurve` (`IsReadOnly`): no pres
 
 A new timed modulator has three files, and no list to change:
 
-- The class, in `CMiX.Core/Modulation/Modulators/Timed`: it extends `EasedModulatorBase` when it has an Easing, else `TimedModulatorBase`. It writes `PlayheadAt`, its `Outputs` and its own values. `RandomModulator` is the shortest example. The Add menu finds it because it is an `IModulator`.
+- The class, in `CMiX.Core/Modulation/Modulators/Timed`: it extends `EasedModulatorBase` when it has an Easing, else `TimedModulatorBase`. It writes `PlayheadAt` with `TimeSinceStart`, its `Outputs` and its own values. `RandomModulator` is the shortest example. The Add menu finds it because it is an `IModulator`.
 - The model, next to the class: `<Class>Model`, a record of `EasedModulatorModelBase` or `TimedModulatorModelBase`, with one property for each own value, of the same name.
 - The view, in `Views/Modulation/Modulators/Timed`: it has the name of the class. It holds `PanelCenterWidth`, `PanelTiming`, its own fields and, with an Easing, the `Easing` view.
 
