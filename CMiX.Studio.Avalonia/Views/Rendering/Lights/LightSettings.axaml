@@ -4,7 +4,6 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:ui="https://github.com/cloneproduction/CMiX.UI"
     xmlns:Lights="clr-namespace:CMiX.Core.Rendering.Lights;assembly=CMiX.Core"
-    xmlns:ViewsRenderingLights="clr-namespace:CMiX.Studio.Avalonia.Views.Rendering.Lights"
     xmlns:Views="clr-namespace:CMiX.Studio.Avalonia.Views">
 
     <ui:StackPanelSections>
@@ -14,6 +13,7 @@
         <ui:DragValue
             Caption="Intensity"
             DataContext="{Binding Intensity}"
+            Minimum="0"
             Value="{Binding Value}"
             ResetCommand="{Binding ResetCommand}" />
 
@@ -23,25 +23,38 @@
             ResetCommand="{Binding Type.ResetCommand}"
             SelectedItem="{Binding Type.Value}" />
 
-        <Panel>
+        <ui:ToggleButtonCaptioned
+            Caption="Show Helper"
+            IsVisible="{Binding Type.Value, Converter={x:Static ui:EnumMatchConverter.Instance}, ConverterParameter={x:Static Lights:LightType.PointLight}}"
+            IsChecked="{Binding ShowHelper.Value}"
+            ResetCommand="{Binding ShowHelper.ResetCommand}" />
 
-            <Border IsVisible="{Binding Type.Value, Converter={x:Static ui:EnumMatchConverter.Instance}, ConverterParameter={x:Static Lights:LightType.PointLight}}">
-                <ViewsRenderingLights:SettingsLightPoint />
-            </Border>
+        <ui:DragValue
+            Caption="Radius"
+            DataContext="{Binding Radius}"
+            IsVisible="{Binding $parent[UserControl].DataContext.Type.Value, Converter={x:Static ui:EnumMatchConverter.Instance}, ConverterParameter={x:Static Lights:LightType.PointLight}}"
+            Minimum="0"
+            Value="{Binding Value}"
+            ResetCommand="{Binding ResetCommand}" />
 
-            <Border IsVisible="{Binding Type.Value, Converter={x:Static ui:EnumMatchConverter.Instance}, ConverterParameter={x:Static Lights:LightType.SpotLight}}">
-                <ViewsRenderingLights:SettingsLightSpot />
-            </Border>
+        <ui:StackPanelPositioned
+            IsVisible="{Binding Type.Value, Converter={x:Static ui:EnumMatchConverter.Instance}, ConverterParameter={x:Static Lights:LightType.SpotLight}}">
 
-            <Border IsVisible="{Binding Type.Value, Converter={x:Static ui:EnumMatchConverter.Instance}, ConverterParameter={x:Static Lights:LightType.AmbientLight}}">
-                <ViewsRenderingLights:SettingsLightAmbient />
-            </Border>
+            <ui:DragValue
+                Caption="Angle"
+                DataContext="{Binding Angle}"
+                Minimum="0"
+                Value="{Binding Value}"
+                ResetCommand="{Binding ResetCommand}" />
 
-            <Border IsVisible="{Binding Type.Value, Converter={x:Static ui:EnumMatchConverter.Instance}, ConverterParameter={x:Static Lights:LightType.DirectionalLight}}">
-                <ViewsRenderingLights:SettingsLightDirectional />
-            </Border>
+            <ui:DragValue
+                Caption="Softness"
+                DataContext="{Binding Softness}"
+                Minimum="0"
+                Value="{Binding Value}"
+                ResetCommand="{Binding ResetCommand}" />
 
-        </Panel>
+        </ui:StackPanelPositioned>
 
     </ui:StackPanelSections>
 </UserControl>

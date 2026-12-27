@@ -44,7 +44,6 @@ public class ResetMenuTests
     private static readonly Dictionary<string, string> PartViews = new()
     {
         ["Controls.SettingsMeshSphere"] = "Mesh", ["Controls.SettingsMeshCone"] = "Mesh", ["Controls.SettingsMeshCylinder"] = "Mesh", ["Controls.SettingsMeshTorus"] = "Mesh", ["Controls.SettingsMeshPlane"] = "Mesh",
-        ["Controls.SettingsLightPoint"] = "LightSettings", ["Controls.SettingsLightSpot"] = "LightSettings", ["Controls.SettingsLightDirectional"] = "LightSettings",
         ["Text3DSettings"] = "Text3DSettings",
     };
 
