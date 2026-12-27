@@ -8,7 +8,7 @@
 
     <Modulation:FrameModulatable>
         <ui:ButtonMomentary
-            Content="{Binding Caption, ElementName=buttonMomentaryModulatable, Mode=OneWay}"
+            Content="{ui:Text {Binding Caption, ElementName=buttonMomentaryModulatable}}"
             Value="{Binding Value, Mode=TwoWay}"
             IsHitTestVisible="{Binding !IsModulated}"
             ResetCommand="{Binding ResetCommand}"

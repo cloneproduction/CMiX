@@ -236,4 +236,23 @@ public class SelectorTextureTests : IDisposable
         Assert.True(content.Bounds.Width > 0);
         Assert.Equal(content.Bounds.Width, row.Bounds.Width, 0.5);
     }
+
+    [AvaloniaFact]
+    public void AddCaption_LanguageChangedTwoTimes_IsDrawnInTheLanguageAtOnce()
+    {
+        var selector = ShowEmbossSelector();
+        var button = AddButton(selector);
+
+        for (var i = 0; i < 2; i++)
+        {
+            LanguageScope.Run(new() { ["Add Height Map"] = "添加高度图" }, () =>
+            {
+                Assert.Equal("添加高度图", button.Content);
+                Assert.Equal("添加高度图", PopupTitle.GetText(button));
+                Assert.Equal("Add Height Map", selector.AddCaption);
+            });
+            Assert.Equal("Add Height Map", button.Content);
+            Assert.Equal("Add Height Map", PopupTitle.GetText(button));
+        }
+    }
 }

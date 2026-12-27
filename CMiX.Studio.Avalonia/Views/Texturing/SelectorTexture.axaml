@@ -14,9 +14,9 @@
 
             <ViewsPrefabs:SelectorPrefab.AddContent>
                 <ui:ToggleButtonPopup
-                    Content="{Binding AddCaption, ElementName=selectorTexture}"
+                    Content="{ui:Text {Binding AddCaption, ElementName=selectorTexture}}"
                     ui:PopupAnchoring.Place="UnderCursor"
-                    ui:PopupTitle.Text="{Binding AddCaption, ElementName=selectorTexture}">
+                    ui:PopupTitle.Text="{ui:Text {Binding AddCaption, ElementName=selectorTexture}}">
                     <ui:ToggleButtonPopup.PopupContent>
                         <Menus:PanelAddTypes Interface="{x:Type TextureSources:ITextureSource}" />
                     </ui:ToggleButtonPopup.PopupContent>

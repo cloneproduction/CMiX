@@ -136,4 +136,21 @@ public class ToggleButtonModulatableTests : IDisposable
         Assert.False(Assign.IsVisible);
         Assert.Equal(new Rect(160, 0, 240, 24), BoundsInEditor(Inner));
     }
+
+    [AvaloniaFact]
+    public void Caption_LanguageChangedTwoTimes_IsDrawnInTheLanguageAtOnce()
+    {
+        ContentIconLead.SetIconKey(editor, "Play");
+
+        for (var i = 0; i < 2; i++)
+        {
+            LanguageScope.Run(new() { ["Run"] = "运行" }, () =>
+            {
+                Assert.Equal("运行", Inner.Content);
+                Assert.Equal("Run", editor.Caption);
+                Assert.Equal("Play", ContentIconLead.GetIconKey(Inner));
+            });
+            Assert.Equal("Run", Inner.Content);
+        }
+    }
 }

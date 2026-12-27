@@ -13,14 +13,47 @@
   <resheader name="writer">
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms</value>
   </resheader>
+  <data name="Add Alpha" xml:space="preserve">
+    <value>添加 Alpha</value>
+  </data>
+  <data name="Add Background" xml:space="preserve">
+    <value>添加背景</value>
+  </data>
   <data name="Add Filter" xml:space="preserve">
     <value>添加滤镜</value>
+  </data>
+  <data name="Add Flow Map" xml:space="preserve">
+    <value>添加流向图</value>
+  </data>
+  <data name="Add Glyphs" xml:space="preserve">
+    <value>添加字形</value>
+  </data>
+  <data name="Add Hatch" xml:space="preserve">
+    <value>添加排线</value>
+  </data>
+  <data name="Add Height Map" xml:space="preserve">
+    <value>添加高度图</value>
+  </data>
+  <data name="Add Map" xml:space="preserve">
+    <value>添加贴图</value>
+  </data>
+  <data name="Add Match" xml:space="preserve">
+    <value>添加匹配</value>
   </data>
   <data name="Add Modifier" xml:space="preserve">
     <value>添加修改器</value>
   </data>
   <data name="Add Modulator" xml:space="preserve">
     <value>添加调制器</value>
+  </data>
+  <data name="Add Noise Map" xml:space="preserve">
+    <value>添加噪波图</value>
+  </data>
+  <data name="Add Other" xml:space="preserve">
+    <value>添加其他</value>
+  </data>
+  <data name="Add Texture" xml:space="preserve">
+    <value>添加纹理</value>
   </data>
   <data name="Address" xml:space="preserve">
     <value>地址</value>
