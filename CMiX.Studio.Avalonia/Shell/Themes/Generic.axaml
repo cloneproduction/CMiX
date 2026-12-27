@@ -9,7 +9,6 @@
                 <ResourceInclude Source="avares://CMiX.Studio.Avalonia/Shell/Themes/Styles/ListBoxComposable.axaml" />
                 <ResourceInclude Source="avares://CMiX.Studio.Avalonia/Shell/Themes/Styles/EllipseSync.axaml" />
                 <ResourceInclude Source="avares://CMiX.Studio.Avalonia/Views/Modulation/SectionEntityModifiers.axaml" />
-                <ResourceInclude Source="avares://CMiX.Studio.Avalonia/Views/Modulation/DataTemplateCardModifier.axaml" />
                 <ResourceInclude Source="avares://CMiX.Studio.Avalonia/Views/Modulation/Editors/FrameModulatable.axaml" />
                 <ResourceInclude Source="avares://CMiX.Studio.Avalonia/Views/Assets/Mesh/FrameMeshShape.axaml" />
                 <ResourceInclude Source="avares://CMiX.Studio.Avalonia/Views/Entities/SectionEntityTexture.axaml" />
