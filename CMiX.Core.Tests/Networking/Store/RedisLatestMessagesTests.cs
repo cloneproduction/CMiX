@@ -113,11 +113,11 @@ public sealed class RedisLatestMessagesTests : IClassFixture<RedisFixture>, IDis
     private async Task StartTwiceMoreAtAgeAsync(TimeSpan age)
     {
         using var messages = new RedisLatestMessages(TimeProvider.System);
-        messages.Start(PrivateOptions(), _prefix + ":");
+        messages.Start(PrivateOptions(), [_prefix + ":"]);
         await Task.Delay(age);
-        messages.Start(PrivateOptions(), _prefix + ":");
+        messages.Start(PrivateOptions(), [_prefix + ":"]);
         await Task.Delay(age);
-        messages.Start(PrivateOptions(), _prefix + ":");
+        messages.Start(PrivateOptions(), [_prefix + ":"]);
     }
 
     [SkippableFact]
@@ -126,7 +126,7 @@ public sealed class RedisLatestMessagesTests : IClassFixture<RedisFixture>, IDis
         Skip.IfNot(_fixture.Available, SkipReason);
         var channel = _prefix + ":a";
         var before = TimeProvider.System.GetTimestamp();
-        _messages.Start(Options(), _prefix + ":");
+        _messages.Start(Options(), [_prefix + ":"]);
         await PublishUntilReadAsync(_fixture.Multiplexer, channel, "first");
 
         // Many messages, so a queue with no order also fails.
@@ -146,7 +146,7 @@ public sealed class RedisLatestMessagesTests : IClassFixture<RedisFixture>, IDis
         Skip.IfNot(_fixture.Available, SkipReason);
         Assert.Null(_messages.Latest(_prefix + ":a"));
 
-        _messages.Start(Options(), _prefix + ":");
+        _messages.Start(Options(), [_prefix + ":"]);
         await PublishUntilReadAsync(_fixture.Multiplexer, _prefix + ":a", "a");
 
         Assert.Null(_messages.Latest(_prefix + ":b"));
@@ -156,7 +156,7 @@ public sealed class RedisLatestMessagesTests : IClassFixture<RedisFixture>, IDis
     public async Task Start_WithNoServer_SubscribesWhenTheServerStarts()
     {
         using var server = PrivateServer();
-        _messages.Start(PrivateOptions(), _prefix + ":");
+        _messages.Start(PrivateOptions(), [_prefix + ":"]);
         await Task.Delay(FirstFailure);
 
         server.Start();
@@ -169,7 +169,7 @@ public sealed class RedisLatestMessagesTests : IClassFixture<RedisFixture>, IDis
     {
         using var server = PrivateServer();
         server.Start();
-        _messages.Start(PrivateOptions(), _prefix + ":");
+        _messages.Start(PrivateOptions(), [_prefix + ":"]);
         await PublishOnPrivateServerUntilReadAsync(_prefix + ":a", "before");
 
         for (var round = 1; round <= 2; round++)
@@ -185,12 +185,12 @@ public sealed class RedisLatestMessagesTests : IClassFixture<RedisFixture>, IDis
     {
         Skip.IfNot(_fixture.Available, SkipReason);
         var channel = _prefix + ":a";
-        _messages.Start(Options(), _prefix + ":");
+        _messages.Start(Options(), [_prefix + ":"]);
         await PublishUntilReadAsync(_fixture.Multiplexer, channel, "start 0");
 
         for (var round = 1; round <= 2; round++)
         {
-            _messages.Start(Options(), _prefix + ":");
+            _messages.Start(Options(), [_prefix + ":"]);
             Assert.Null(_messages.Latest(channel));
             await PublishUntilReadAsync(_fixture.Multiplexer, channel, "start " + round);
         }
@@ -217,7 +217,7 @@ public sealed class RedisLatestMessagesTests : IClassFixture<RedisFixture>, IDis
             // The ages go from the start of the connect to after the first failure of the subscribe.
             var ages = Enumerable.Range(0, 16).Select(index => TimeSpan.FromMilliseconds(index * 500));
             await Task.WhenAll(ages.Select(StartTwiceMoreAtAgeAsync));
-            _messages.Start(PrivateOptions(), _prefix + ":");
+            _messages.Start(PrivateOptions(), [_prefix + ":"]);
             await Task.Delay(FirstFailure);
             GarbageCollection.Collect();
 
@@ -239,8 +239,8 @@ public sealed class RedisLatestMessagesTests : IClassFixture<RedisFixture>, IDis
     {
         var watch = Stopwatch.StartNew();
 
-        _messages.Start(PrivateOptions(), _prefix + ":");
-        _messages.Start(PrivateOptions(), _prefix + ":");
+        _messages.Start(PrivateOptions(), [_prefix + ":"]);
+        _messages.Start(PrivateOptions(), [_prefix + ":"]);
         _messages.Stop();
 
         // One connect with no server takes about 4 seconds.
@@ -255,7 +255,7 @@ public sealed class RedisLatestMessagesTests : IClassFixture<RedisFixture>, IDis
 
         for (var round = 1; round <= 2; round++)
         {
-            _messages.Start(Options(), _prefix + ":");
+            _messages.Start(Options(), [_prefix + ":"]);
             await PublishUntilReadAsync(_fixture.Multiplexer, channel, "round " + round);
             _messages.Stop();
             Assert.Null(_messages.Latest(channel));
@@ -270,13 +270,65 @@ public sealed class RedisLatestMessagesTests : IClassFixture<RedisFixture>, IDis
         Assert.Null(_messages.Latest(_prefix + ":a"));
     }
 
+    // The second prefix has no colon at its end, as the channel of the beat.
+    [SkippableFact]
+    public async Task Start_WithTwoPrefixes_ReadsBothOnOneConnection()
+    {
+        Skip.IfNot(_fixture.Available, SkipReason);
+        var outputs = _prefix + ":outputs:";
+        var beat = _prefix + ":beat";
+        var other = _prefix + ":wake";
+
+        for (var round = 1; round <= 2; round++)
+        {
+            _messages.Start(Options(), [outputs, beat]);
+            await PublishUntilReadAsync(_fixture.Multiplexer, beat, "beat " + round);
+            await PublishAsync(_fixture.Multiplexer, other, "other");
+            await PublishUntilReadAsync(_fixture.Multiplexer, beat + "s", "longer name");
+            await PublishUntilReadAsync(_fixture.Multiplexer, outputs + "a", "output " + round);
+
+            Assert.Equal("beat " + round, TextOf(beat));
+            Assert.Null(_messages.Latest(other));
+            await WaitForOneSessionAsync(_fixture.Multiplexer);
+        }
+    }
+
+    // The server refuses one prefix: the second one, then the first one.
+    [SkippableFact]
+    public async Task Start_WithOnePrefixRefused_ReadsTheOtherAndThenBoth()
+    {
+        using var server = PrivateServer();
+        server.Start();
+        var first = _prefix + ":first";
+        var second = _prefix + ":second";
+        await using var admin = await ConnectToPrivateServerAsync();
+
+        foreach (var (allowed, refused) in new[] { (first, second), (second, first) })
+        {
+            await SetChannelsAsync(admin, "resetchannels", $"&{allowed}*");
+            _messages.Start(PrivateOptions(), [first, second]);
+            await PublishUntilReadAsync(admin, allowed, "allowed");
+            // Longer than one retry.
+            await Task.Delay(TimeSpan.FromSeconds(2));
+            Assert.Equal(1, (int)await admin.GetDatabase().ExecuteAsync("PUBSUB", "NUMPAT"));
+
+            await SetChannelsAsync(admin, "allchannels");
+            await PublishUntilReadAsync(admin, refused, "no longer refused");
+            await PublishUntilReadAsync(admin, allowed, "still allowed");
+            Assert.Equal(2, (int)await admin.GetDatabase().ExecuteAsync("PUBSUB", "NUMPAT"));
+        }
+    }
+
+    private static Task SetChannelsAsync(ConnectionMultiplexer admin, params string[] rules) =>
+        admin.GetDatabase().ExecuteAsync("ACL", ["SETUSER", "default", .. rules]);
+
     [SkippableFact]
     public async Task Start_WithAPatternCharacterInThePrefix_ReadsOnlyThisPrefix()
     {
         Skip.IfNot(_fixture.Available, SkipReason);
         var channelPrefix = _prefix + @"[ab]*?\:";
         string[] others = [_prefix + @"a12\:x", _prefix + "a12:x", _prefix + @"[ab]12\:x"];
-        _messages.Start(Options(), channelPrefix);
+        _messages.Start(Options(), [channelPrefix]);
         await PublishUntilReadAsync(_fixture.Multiplexer, channelPrefix + "x", "first");
 
         foreach (var other in others)

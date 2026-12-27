@@ -6,7 +6,7 @@ using StackExchange.Redis;
 
 namespace CMiX.Foundation.Networking.Store;
 
-// Listens to the Redis channels of one prefix on a connection of its own.
+// Listens to the Redis channels of a list of prefixes on one connection of its own.
 public sealed class RedisLatestMessages : ILatestMessages
 {
     private static readonly TimeSpan RetryDelay = TimeSpan.FromSeconds(1);
@@ -20,9 +20,9 @@ public sealed class RedisLatestMessages : ILatestMessages
         _time = time;
     }
 
-    public void Start(SyncOptions options, string channelPrefix)
+    public void Start(SyncOptions options, IReadOnlyList<string> channelPrefixes)
     {
-        var session = new Session(options.WithFallbacks(), PatternOf(channelPrefix), _time);
+        var session = new Session(options.WithFallbacks(), channelPrefixes.Select(PatternOf).ToArray(), _time);
         Replace(session);
         session.Start();
     }
@@ -50,15 +50,15 @@ public sealed class RedisLatestMessages : ILatestMessages
     private sealed class Session
     {
         private readonly SyncOptions _options;
-        private readonly RedisChannel _pattern;
+        private readonly RedisChannel[] _patterns;
         private readonly TimeProvider _time;
         private readonly CancellationTokenSource _cts = new();
         private readonly ConcurrentDictionary<string, LatestMessage> _messages = new();
 
-        public Session(SyncOptions options, RedisChannel pattern, TimeProvider time)
+        public Session(SyncOptions options, RedisChannel[] patterns, TimeProvider time)
         {
             _options = options;
-            _pattern = pattern;
+            _patterns = patterns;
             _time = time;
         }
 
@@ -75,7 +75,7 @@ public sealed class RedisLatestMessages : ILatestMessages
             if (multiplexer is null)
                 return;
 
-            await SubscribeAsync(multiplexer).ConfigureAwait(false);
+            await Task.WhenAll(_patterns.Select(pattern => SubscribeAsync(multiplexer, pattern))).ConfigureAwait(false);
             await WaitAsync(Timeout.InfiniteTimeSpan).ConfigureAwait(false);
             await CloseAndDisposeAsync(multiplexer).ConfigureAwait(false);
         }
@@ -98,32 +98,33 @@ public sealed class RedisLatestMessages : ILatestMessages
             return null;
         }
 
+        // Each pattern tries on its own, so a pattern that the server refuses does not stop the others.
         // A subscribe fails while no server answers, and the Redis client does not try it again.
         // Every exception ends here: CrashSave makes a crash copy of the project for a task that fails alone.
-        private async Task SubscribeAsync(ConnectionMultiplexer multiplexer)
+        private async Task SubscribeAsync(ConnectionMultiplexer multiplexer, RedisChannel pattern)
         {
             while (!_cts.IsCancellationRequested)
             {
                 try
                 {
-                    var queue = await multiplexer.GetSubscriber().SubscribeAsync(_pattern).ConfigureAwait(false);
+                    var queue = await multiplexer.GetSubscriber().SubscribeAsync(pattern).ConfigureAwait(false);
                     queue.OnMessage(Keep);
                     return;
                 }
                 catch (Exception)
                 {
-                    await ForgetSubscribeAsync(multiplexer).ConfigureAwait(false);
+                    await ForgetSubscribeAsync(multiplexer, pattern).ConfigureAwait(false);
                     await WaitAsync(RetryDelay).ConfigureAwait(false);
                 }
             }
         }
 
         // The Redis client keeps the queue of a failed subscribe. Nobody reads that queue, so it would grow without end.
-        private async Task ForgetSubscribeAsync(ConnectionMultiplexer multiplexer)
+        private async Task ForgetSubscribeAsync(ConnectionMultiplexer multiplexer, RedisChannel pattern)
         {
             try
             {
-                await multiplexer.GetSubscriber().UnsubscribeAsync(_pattern, flags: CommandFlags.FireAndForget).ConfigureAwait(false);
+                await multiplexer.GetSubscriber().UnsubscribeAsync(pattern, flags: CommandFlags.FireAndForget).ConfigureAwait(false);
             }
             catch (Exception)
             {

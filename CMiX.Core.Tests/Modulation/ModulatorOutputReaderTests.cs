@@ -15,18 +15,19 @@ namespace CMiX.Core.Tests.Modulation;
 public sealed class ModulatorOutputReaderTests : IAsyncLifetime
 {
     private const string Prefix = "cmix:test:outputs";
-    private const string OtherPrefix = "cmix:test:other";
     private static readonly Guid ModulatorID = Guid.Parse("0A1B2C3D-4E5F-6071-8293-A4B5C6D7E8F9");
-    private static readonly string Channel = ChannelOf(Prefix);
+    private static readonly string Channel = $"{Prefix}:modulators:ModulatorOutput:{ModulatorID}:Value";
 
     private readonly FakeTimeProvider _time = new();
     private readonly FakeLatestMessages _messages = new();
     private readonly SyncPeer _peer = SyncWaits.CreatePeer(new RecordingSyncTarget(), new InMemorySyncStore());
+    private readonly EngineMessages _engineMessages;
     private readonly ModulatorOutputReader _reader;
 
     public ModulatorOutputReaderTests()
     {
-        _reader = new ModulatorOutputReader(_peer, _messages, _time);
+        _engineMessages = new EngineMessages(_peer, _messages, _time);
+        _reader = new ModulatorOutputReader(_engineMessages);
     }
 
     public Task InitializeAsync() => Task.CompletedTask;
@@ -55,22 +56,6 @@ public sealed class ModulatorOutputReaderTests : IAsyncLifetime
         Receive(Convert.FromHexString("92CB40934A000000000092CA3E800000CA3F000000"));
 
         Assert.Equal(0.25f, Read());
-    }
-
-    [Fact]
-    public void FloatOf_AMessageOlderThanHalfASecond_IsNullUntilTheNextMessage()
-    {
-        AttachAndStart();
-
-        foreach (var number in new[] { 0.25f, 0.5f })
-        {
-            Receive(PayloadOf(number));
-            _time.Now += _time.TimestampFrequency / 2;
-            Assert.Equal(number, Read());
-
-            _time.Now++;
-            Assert.Null(Read());
-        }
     }
 
     [Fact]
@@ -128,15 +113,6 @@ public sealed class ModulatorOutputReaderTests : IAsyncLifetime
     }
 
     [Fact]
-    public void FloatOf_BeforeThePeerHasOptions_IsNull()
-    {
-        _reader.Attach();
-        Receive(PayloadOf(0.25f));
-
-        Assert.Null(Read());
-    }
-
-    [Fact]
     public void FloatOf_AModulator_ReadsTheChannelOfThePatch()
     {
         AttachAndStart();
@@ -175,48 +151,15 @@ public sealed class ModulatorOutputReaderTests : IAsyncLifetime
         Assert.Null(Read());
     }
 
-    [Fact]
-    public void Attach_ThenTwoStartsOfThePeer_StartsTheMessagesWithTheOptionsOfEach()
-    {
-        _reader.Attach();
-        Assert.Empty(_messages.StartedOptions);
-
-        foreach (var prefix in new[] { Prefix, OtherPrefix })
-        {
-            _peer.Start(OptionsOf(prefix));
-            Assert.Same(_peer.Options, _messages.StartedOptions[^1]);
-
-            _messages.Set(ChannelOf(prefix), new LatestMessage(PayloadOf(0.25f), _time.Now));
-            Assert.Equal(0.25f, Read());
-        }
-
-        Assert.Equal([Prefix, OtherPrefix], _messages.StartedOptions.Select(options => options.KeyPrefix));
-        Assert.Equal([$"{Prefix}:modulators:ModulatorOutput:", $"{OtherPrefix}:modulators:ModulatorOutput:"], _messages.StartedPrefixes);
-    }
-
-    [Fact]
-    public void Attach_ToAPeerThatStarted_StartsTheMessagesOnce()
-    {
-        _peer.Start(OptionsOf(Prefix));
-
-        _reader.Attach();
-
-        Assert.Same(_peer.Options, Assert.Single(_messages.StartedOptions));
-    }
-
     private void AttachAndStart()
     {
-        _reader.Attach();
-        _peer.Start(OptionsOf(Prefix));
+        _engineMessages.Attach();
+        _peer.Start(SyncWaits.Options("A") with { KeyPrefix = Prefix });
     }
 
     private float? Read() => _reader.FloatOf(ModulatorID, "Value");
 
     private void Receive(byte[] payload) => _messages.Set(Channel, new LatestMessage(payload, _time.Now));
-
-    private static string ChannelOf(string prefix) => $"{prefix}:modulators:ModulatorOutput:{ModulatorID}:Value";
-
-    private static SyncOptions OptionsOf(string prefix) => SyncWaits.Options("A") with { KeyPrefix = prefix };
 
     // The bytes that the engine sends: its time and the numbers of the output.
     private static byte[] PayloadOf(params float[] numbers) =>

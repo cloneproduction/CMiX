@@ -55,7 +55,7 @@ public sealed class DragValueModulatableTests : IDisposable
         messages = provider.GetRequiredService<FakeLatestMessages>();
         peer = provider.GetRequiredService<SyncPeer>();
         peer.SetDispatcher(action => Dispatcher.UIThread.Post(action));
-        provider.GetRequiredService<ModulatorOutputReader>().Attach();
+        provider.GetRequiredService<EngineMessages>().Attach();
         peer.Start(SyncOptions.Defaults with { KeyPrefix = Prefix });
         noise = (BubbleNoise)provider.GetRequiredService<ControlFactory>().Create(typeof(BubbleNoise));
         noise.Time.Value = Stored;

@@ -5,6 +5,7 @@ using System;
 using System.IO;
 using CMiX.Core.Modulation;
 using CMiX.Core.Presets;
+using CMiX.Foundation.Networking;
 using CMiX.Foundation.Networking.Credentials;
 using CMiX.Foundation.Networking.Store;
 using CMiX.Foundation.Undo;
@@ -76,6 +77,7 @@ public static class StudioServiceCollectionExtensions
         services.AddSingleton<ExpressionErrorWatcher>();
         services.AddSingleton<RenderStepLog>();
         services.AddSingleton<ILatestMessages, RedisLatestMessages>();
+        services.AddSingleton<EngineMessages>();
         services.AddSingleton<ModulatorOutputReader>();
         services.AddSingleton<Views.Shell.Windows.WindowContext>();
         services.AddSingleton<ProjectTree>();

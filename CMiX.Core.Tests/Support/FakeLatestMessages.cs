@@ -13,17 +13,17 @@ public sealed class FakeLatestMessages : ILatestMessages
 
     public List<SyncOptions> StartedOptions { get; } = [];
 
-    public List<string> StartedPrefixes { get; } = [];
+    public List<IReadOnlyList<string>> StartedPrefixes { get; } = [];
 
     public int ReadCount { get; private set; }
 
     public void Set(string channel, LatestMessage message) => _messages[channel] = message;
 
-    public void Start(SyncOptions options, string channelPrefix)
+    public void Start(SyncOptions options, IReadOnlyList<string> channelPrefixes)
     {
         _messages.Clear();
         StartedOptions.Add(options);
-        StartedPrefixes.Add(channelPrefix);
+        StartedPrefixes.Add(channelPrefixes);
     }
 
     public void Stop() => _messages.Clear();
