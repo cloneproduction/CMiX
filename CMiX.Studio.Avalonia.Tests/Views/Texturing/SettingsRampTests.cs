@@ -21,8 +21,8 @@ using ViewThreshold = CMiX.Studio.Avalonia.Views.Threshold;
 
 namespace CMiX.Studio.Avalonia.Tests.Views.Texturing;
 
-// EditorShaderRamp: the Ramp, Cycles and Phase rows of Edge, GradientMap and Threshold.
-public class EditorShaderRampTests : IDisposable
+// SettingsRamp: the Ramp, Cycles and Phase rows of Edge, GradientMap and Threshold.
+public class SettingsRampTests : IDisposable
 {
     private readonly TestWindows windows = new();
 
@@ -31,15 +31,15 @@ public class EditorShaderRampTests : IDisposable
     private static T Create<T>() =>
         (T)(object)TestServiceProviderFactory.Create().GetRequiredService<ControlFactory>().Create(typeof(T));
 
-    private EditorShaderRamp Show(Control view)
+    private SettingsRamp Show(Control view)
     {
         var window = windows.Add(new Window { Content = view, Width = 500, Height = 900 });
         window.Show();
         window.Settle();
-        return view.GetVisualDescendants().OfType<EditorShaderRamp>().Single();
+        return view.GetVisualDescendants().OfType<SettingsRamp>().Single();
     }
 
-    private static void AssertRows(EditorShaderRamp part, object ramp, object cycles, object phase)
+    private static void AssertRows(SettingsRamp part, object ramp, object cycles, object phase)
     {
         var editor = part.GetVisualDescendants().OfType<EditorRampValue>().Single();
         var rows = part.GetVisualDescendants().OfType<DragValueModulatable>().ToList();

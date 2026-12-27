@@ -51,7 +51,7 @@
 
       <ui:StackPanelSections>
 
-        <ViewsTexturing:EditorShaderRamp />
+        <ViewsTexturing:SettingsRamp />
 
       </ui:StackPanelSections>
 

@@ -5,10 +5,10 @@ using Avalonia.Controls;
 
 namespace CMiX.Studio.Avalonia.Views.Texturing;
 
-// The ramp of a texture shader: Ramp, Cycles and Phase.
-public partial class EditorShaderRamp : UserControl
+// The rows of the ramp of a texture filter: Ramp, Cycles and Phase.
+public partial class SettingsRamp : UserControl
 {
-    public EditorShaderRamp()
+    public SettingsRamp()
     {
         InitializeComponent();
     }

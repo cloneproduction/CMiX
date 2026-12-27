@@ -33,7 +33,7 @@
 
       <ui:StackPanelSections>
 
-        <ViewsTexturing:EditorShaderRamp />
+        <ViewsTexturing:SettingsRamp />
 
         <Modulation:SliderModulatable
             DataContext="{Binding Soften}" />

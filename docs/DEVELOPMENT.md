@@ -334,7 +334,7 @@ The rules of the class and the view (see also Values, defaults and reset):
 - An enum value row is `<Views:ComboBoxEnumValue Value="{Binding X}" />`. The value gives the list, the caption and the reset.
 - A color row is a `ui:SelectorColor` with only a `DataContext`. The label gives the caption.
 - A float value from 0 to 1 is a `SliderModulatable` with no limits written. Another number is a drag value.
-- The rows Ramp, Cycles and Phase are the part `EditorShaderRamp`, in `Views/Texturing`. The Gradient source has its own rows: its ramp is the last row, in the order of its shader.
+- The rows Ramp, Cycles and Phase are the part `SettingsRamp`, in `Views/Texturing`. The Gradient source has its own rows: its ramp is the last row, in the order of its shader.
 - A ToneMapping filter derives from `ToneMappingBase`, and its model from `ToneMappingBaseModel`.
 - A renamed property keeps its old JSON key with `[JsonPropertyName]`. `FilterLegacyKeyTests` shows the test.
 
