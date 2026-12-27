@@ -73,7 +73,7 @@ internal sealed class TreeMenus : TreeBehavior
         return PointWithoutPointer(targetEntry);
     }
 
-    // A menu set during the event does not open on that event, so it opens here.
+    // A menu set during the event does not open on that event, so it opens here. The entries of the menu act on the selection, so a right click selects first.
     private void OnContextRequested(object? sender, ContextRequestedEventArgs e)
     {
         if (Part<TreeGrab>().IsGrabbing)
@@ -85,7 +85,7 @@ internal sealed class TreeMenus : TreeBehavior
         if (e.TryGetPosition(Host, out _))
         {
             if (EntryTree.Of(e.Source)?.DataContext is TreeNode node && tree is not null)
-                tree.CursorNode = node;
+                tree.SelectByRightClick(node);
 
             if (OpenMenu(EntryTree.Of(e.Source), CursorPoint.Of(e, Host, null)))
                 e.Handled = true;

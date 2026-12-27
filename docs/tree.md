@@ -189,6 +189,7 @@ The shared rule of an entry header is `EntryPressRules` in CMiX.UI. The keys of 
 - A click on the chevron of a card opens or closes the card. A double click on the icon of a card opens or closes it. Neither changes the selection. The icons of an item are a part of the empty area.
 - A double click on the name, or `List.Rename` (Ctrl+R), renames in place.
 - A middle click selects and inspects.
+- A right click on an entry outside the selection selects only that entry, then its menu opens (`ProjectTree.SelectByRightClick`). A right click on an entry of the selection keeps the selection and moves the cursor to the entry. So the entry Group of the menu always takes the clicked entry.
 
 ## Where to go
 

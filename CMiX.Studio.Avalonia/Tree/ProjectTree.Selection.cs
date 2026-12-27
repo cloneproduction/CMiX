@@ -41,6 +41,15 @@ public sealed partial class ProjectTree
         CursorNode = node;
     }
 
+    // A right click on an entry outside the selection selects only that entry. An entry of the selection keeps the selection and takes the cursor.
+    public void SelectByRightClick(TreeNode node)
+    {
+        if (selectedNodes.Contains(node))
+            CursorNode = node;
+        else
+            SelectByClick(node);
+    }
+
     private void SelectChain(TreeNode node)
     {
         var chain = new List<TreeNode>();

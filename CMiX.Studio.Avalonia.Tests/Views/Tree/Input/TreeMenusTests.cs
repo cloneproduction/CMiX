@@ -283,6 +283,55 @@ public class TreeMenusTests : IDisposable
     }
 
     [AvaloniaFact]
+    public void RightClick_AnEntryOutsideTheSelection_SelectsItAndGroupTakesOnlyThatEntry()
+    {
+        var screen = Show();
+        var stack = screen.Composition.LayerManager.ManagerData.Items;
+        var (first, second, third) = (stack[0], stack[1], stack[2]);
+
+        screen.Window.RightClick(screen.Window.CenterOf(screen.EntryOf(screen.LayerNode(2))));
+
+        Assert.Same(third, screen.Tree.SelectedNode!.Item);
+        Assert.Equal(new[] { screen.LayerNode(2) }, screen.Tree.SelectedNodes);
+        Assert.Equal(screen.LayerNode(2).Header, MenuTitle(screen));
+
+        PrefabEntries(screen).Single(item => Equals(item.Header, "Group")).RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));
+        Dispatcher.UIThread.RunJobs();
+        Settle(screen.Window);
+
+        Assert.Equal(3, stack.Count);
+        Assert.Same(first, stack[0]);
+        Assert.Same(second, stack[1]);
+        var group = screen.Tree.SelectedNode!;
+        Assert.Same(stack[2], group.Item);
+        Assert.NotSame(third, group.Item);
+        Assert.Contains(group.Children, row => ReferenceEquals(row.Item, third));
+        Assert.DoesNotContain(group.Children, row => ReferenceEquals(row.Item, first));
+    }
+
+    [AvaloniaFact]
+    public void RightClick_AnEntryOfTheSelection_KeepsTheSelectionAndMovesTheCursorThere()
+    {
+        var screen = Show();
+        var (first, third) = (screen.LayerNode(0), screen.LayerNode(2));
+        screen.Tree.AddToSelection(third);
+        Settle(screen.Window);
+
+        screen.Window.RightClick(screen.Window.CenterOf(screen.EntryOf(third)));
+
+        Assert.Equal(new[] { first, third }, screen.Tree.SelectedNodes);
+        Assert.Same(third, screen.Tree.SelectedNode);
+        screen.Menu!.Close();
+
+        screen.Window.RightClick(screen.Window.CenterOf(screen.EntryOf(first)));
+
+        Assert.Equal(new[] { first, third }, screen.Tree.SelectedNodes);
+        Assert.Same(third, screen.Tree.SelectedNode);
+        Assert.Same(first, screen.Tree.CursorNode);
+        Assert.Equal(first.Header, MenuTitle(screen));
+    }
+
+    [AvaloniaFact]
     public void RightClick_UnderTheEntries_OpensTheMenuOfTheProject()
     {
         var screen = Show();
