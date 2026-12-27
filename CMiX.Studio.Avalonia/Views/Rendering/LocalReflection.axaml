@@ -5,7 +5,7 @@
     xmlns:ui="https://github.com/cloneproduction/CMiX.UI"
     x:Name="localReflection">
 
-    <ui:ExpanderIndented Header="Local Reflection">
+    <ui:ExpanderIndented Header="Local Reflection" IsExpanded="{Binding IsExpanded}">
 
         <ui:ExpanderIndented.Toggles>
             <ui:ToggleButtonCMiX

@@ -36,8 +36,6 @@ public class ExpanderStateTests
         ("Assets/AssetManager.axaml", "Geometries", OtherArea),
         ("Assets/AssetManager.axaml", "Image Sequences", OtherArea),
         ("Assets/AssetManager.axaml", "LUTs", OtherArea),
-        ("Rendering/AmbientOcclusion.axaml", "Ambient Occlusion", OtherArea),
-        ("Rendering/LocalReflection.axaml", "Local Reflection", OtherArea),
         ("Shell/Areas/TabSettings.axaml", "Output Mappings", OtherArea),
         ("Shell/Areas/TabSettings.axaml", "Redis Addresses", OtherArea),
         ("Shell/Dialogs/DialogPreferences.axaml", "Footer", OtherArea),
