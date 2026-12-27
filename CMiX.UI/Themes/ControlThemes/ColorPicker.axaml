@@ -86,7 +86,6 @@
 
     <ControlTheme x:Key="SliderCMiXBrightness" TargetType="ui:SliderCMiX">
         <Setter Property="Focusable" Value="True" />
-        <Setter Property="Maximum" Value="100" />
         <Setter Property="Orientation" Value="Vertical" />
         <Setter Property="Template">
             <ControlTemplate>

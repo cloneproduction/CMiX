@@ -111,6 +111,12 @@ public class SliderCMiX : Slider, IValueText, ICaptioned, IEditableValue, IDragT
     private readonly ValuePress _press;
     private CornerSide fillCorners = CornerSide.Start;
 
+    static SliderCMiX()
+    {
+        MinimumProperty.OverrideDefaultValue<SliderCMiX>(0.0);
+        MaximumProperty.OverrideDefaultValue<SliderCMiX>(1.0);
+    }
+
     public SliderCMiX()
     {
         _edit = new ValueEdit(this, ValueProperty, IsEditingProperty);

@@ -42,16 +42,12 @@
 
             <ui:SliderCMiX
                 Caption="Metalness"
-                Maximum="1"
-                Minimum="0"
                 DataContext="{Binding Metalness}"
                 Value="{Binding Value}"
                 ResetCommand="{Binding ResetCommand}" />
 
             <ui:SliderCMiX
                 Caption="Roughness"
-                Maximum="1"
-                Minimum="0"
                 DataContext="{Binding Roughness}"
                 Value="{Binding Value}"
                 ResetCommand="{Binding ResetCommand}" />
@@ -63,16 +59,12 @@
 
             <ui:SliderCMiX
                 Caption="Glossiness"
-                Maximum="1"
-                Minimum="0"
                 DataContext="{Binding Glossiness}"
                 Value="{Binding Value}"
                 ResetCommand="{Binding ResetCommand}" />
 
             <ui:SliderCMiX
                 Caption="Specularity"
-                Maximum="1"
-                Minimum="0"
                 DataContext="{Binding Specularity}"
                 Value="{Binding Value}"
                 ResetCommand="{Binding ResetCommand}" />

@@ -19,8 +19,6 @@
                 <ui:SliderCMiX
                     Width="{DynamicResource ColorWheelSliderWidth}"
                     IsEditable="False"
-                    Maximum="1"
-                    Minimum="0"
                     Theme="{StaticResource SliderCMiXBrightness}"
                     Value="{Binding Color.HsvValue, ElementName=colorPickerFull, Mode=TwoWay}">
                                             <i:Interaction.Behaviors>
