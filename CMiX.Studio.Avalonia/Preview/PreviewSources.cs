@@ -1,7 +1,8 @@
 // SPDX-FileCopyrightText: 2017-2026 CloneProduction Shanghai Company Limited and CMiX contributors
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
-using System.Collections.ObjectModel;
+using System;
+using System.Collections.Generic;
 using System.Collections.Specialized;
 using System.ComponentModel;
 using System.Linq;
@@ -16,13 +17,13 @@ using CMiX.Foundation.BaseControls;
 
 namespace CMiX.Studio.Avalonia.Preview;
 
-// The source list of the preview panels: Preview, then one Output entry per output that a visible root item uses, from the lowest.
-// A change of the root stack, of its visibility or of an output updates the list on the next run of the UI thread.
+// The sources of the preview panels: Preview, and one Output source per slot of the output mapping. An output is used while a
+// visible root item uses it. A change of the root stack, of its visibility or of an output updates the used outputs on the next
+// run of the UI thread.
 public sealed class PreviewSources
 {
     private readonly OutputRules outputRules;
     private readonly PrefabManager stack;
-    private readonly ObservableCollection<PreviewSource> sources;
     private readonly CollectionTracker<IControl> tracker;
     private bool refreshPosted;
 
@@ -30,9 +31,8 @@ public sealed class PreviewSources
     {
         this.outputRules = outputRules;
         stack = ((IStack)project).Stack;
-        Preview = new PreviewSource(0);
-        sources = [Preview];
-        Sources = new ReadOnlyObservableCollection<PreviewSource>(sources);
+        Preview = new PreviewSource(0, null);
+        Outputs = project.OutputMappingManager.Items.Select((slot, index) => new PreviewSource(index + 1, slot)).ToArray();
         Refresh();
 
         tracker = new CollectionTracker<IControl>(repository.Controls, Listen, StopListening, PostRefresh);
@@ -43,31 +43,36 @@ public sealed class PreviewSources
         stack.Hidden.PropertyChanged += OnValueChanged;
     }
 
-    // The first entry. It is always in the list.
     public PreviewSource Preview { get; }
 
-    public ReadOnlyObservableCollection<PreviewSource> Sources { get; }
+    // One source per slot of the output mapping, from Output 1. The list never changes.
+    public IReadOnlyList<PreviewSource> Outputs { get; }
 
-    // The source with the text. Null and a text that is not in the list give Preview.
-    public PreviewSource SourceOf(string? text) => sources.FirstOrDefault(source => source.Text == text) ?? Preview;
+    // Raised after a refresh that changes the used outputs.
+    public event Action? Changed;
 
-    // Brings the list to the used outputs. A source that stays keeps its place and its instance.
+    // The used output with the text. Null, an unused output and an other text give Preview.
+    public PreviewSource SourceOf(string? text) => Outputs.FirstOrDefault(source => source.IsUsed && source.Text == text) ?? Preview;
+
+    // Sets IsUsed of each output from the used outputs.
     public void Refresh()
     {
         refreshPosted = false;
-        var outputs = outputRules.UsedOutputs(stack);
+        var used = outputRules.UsedOutputs(stack);
+        var changed = false;
 
-        for (var index = sources.Count - 1; index > 0; index--)
+        foreach (var source in Outputs)
         {
-            if (!outputs.Contains(sources[index].Output))
-                sources.RemoveAt(index);
+            var isUsed = used.Contains(source.Output);
+            if (source.IsUsed == isUsed)
+                continue;
+
+            source.IsUsed = isUsed;
+            changed = true;
         }
 
-        for (var index = 0; index < outputs.Count; index++)
-        {
-            if (sources.Count <= index + 1 || sources[index + 1].Output != outputs[index])
-                sources.Insert(index + 1, new PreviewSource(outputs[index]));
-        }
+        if (changed)
+            Changed?.Invoke();
     }
 
     private void Listen(IControl control)

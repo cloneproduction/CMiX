@@ -2,7 +2,6 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 using System.Collections;
-using System.Collections.Specialized;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Data;
@@ -54,25 +53,42 @@ public partial class PanelSide : UserControl
         set => SetValue(SourceProperty, value);
     }
 
-    public static readonly DirectProperty<PanelSide, PreviewSource?> ShownPreviewSourceProperty =
-        AvaloniaProperty.RegisterDirect<PanelSide, PreviewSource?>(nameof(ShownPreviewSource), panel => panel.ShownPreviewSource,
-                                                                   (panel, value) => panel.ShownPreviewSource = value,
-                                                                   defaultBindingMode: BindingMode.TwoWay);
+    public static readonly DirectProperty<PanelSide, bool> ShowsPreviewProperty =
+        AvaloniaProperty.RegisterDirect<PanelSide, bool>(nameof(ShowsPreview), panel => panel.ShowsPreview,
+                                                         (panel, value) => panel.ShowsPreview = value,
+                                                         defaultBindingMode: BindingMode.TwoWay);
 
-    // The preview source of the Source. A source that is not in the list gives Preview and keeps the Source, so it shows again
-    // when its output comes back. A pick writes the Source. A null from the list writes nothing: the list gives it when it loses
-    // the selected source.
-    public PreviewSource? ShownPreviewSource
+    // True while the panel shows the Preview source. An output of the Source that no visible root item uses gives Preview and keeps
+    // the Source, so the output shows again when it comes back. A click on the Preview toggle picks Preview.
+    public bool ShowsPreview
     {
-        get => shownPreviewSource;
+        get => shownPreviewSource?.IsPreview == true;
         set
         {
-            if (value is null)
-                return;
-
-            if (value.IsPreview)
+            if (value)
                 Source = null;
-            else
+        }
+    }
+
+    public static readonly DirectProperty<PanelSide, PreviewSource?> ShownOutputSourceProperty =
+        AvaloniaProperty.RegisterDirect<PanelSide, PreviewSource?>(nameof(ShownOutputSource), panel => panel.ShownOutputSource,
+                                                                   (panel, value) => panel.ShownOutputSource = value,
+                                                                   defaultBindingMode: BindingMode.TwoWay);
+
+    // The output that the panel shows, or null while it shows Preview. A pick of a used output writes the Source. A null from the
+    // list and an unused output write nothing: the list gives null when it loses the selected output.
+    public PreviewSource? ShownOutputSource
+    {
+        get
+        {
+            if (shownPreviewSource is null || shownPreviewSource.IsPreview)
+                return null;
+
+            return shownPreviewSource;
+        }
+        set
+        {
+            if (value is { IsUsed: true })
                 Source = value.Text;
         }
     }
@@ -80,7 +96,7 @@ public partial class PanelSide : UserControl
     public static readonly DirectProperty<PanelSide, PreviewReceiver?> ShownPreviewReceiverProperty =
         AvaloniaProperty.RegisterDirect<PanelSide, PreviewReceiver?>(nameof(ShownPreviewReceiver), panel => panel.ShownPreviewReceiver);
 
-    // The receiver of the ShownPreviewSource. The panels on one source share it.
+    // The receiver of the shown source. The panels on one source share it.
     public PreviewReceiver? ShownPreviewReceiver
     {
         get => shownPreviewReceiver;
@@ -124,27 +140,28 @@ public partial class PanelSide : UserControl
         StopListeningToSources();
         listenedSources = Context?.PreviewSources;
         if (listenedSources is not null)
-            ((INotifyCollectionChanged)listenedSources.Sources).CollectionChanged += OnSourcesChanged;
+            listenedSources.Changed += ShowSource;
     }
 
     private void StopListeningToSources()
     {
         if (listenedSources is not null)
-            ((INotifyCollectionChanged)listenedSources.Sources).CollectionChanged -= OnSourcesChanged;
+            listenedSources.Changed -= ShowSource;
 
         listenedSources = null;
     }
-
-    private void OnSourcesChanged(object? sender, NotifyCollectionChangedEventArgs e) => ShowSource();
 
     private void ShowSource()
     {
         if (Context is null)
             return;
 
-        var source = Context.PreviewSources.SourceOf(Source);
-        SetAndRaise(ShownPreviewSourceProperty, ref shownPreviewSource, source);
-        ShownPreviewReceiver = Context.PreviewReceivers.ReceiverOf(source.SenderName);
+        var showedPreview = ShowsPreview;
+        var shownOutput = ShownOutputSource;
+        shownPreviewSource = Context.PreviewSources.SourceOf(Source);
+        RaisePropertyChanged(ShowsPreviewProperty, showedPreview, ShowsPreview);
+        RaisePropertyChanged(ShownOutputSourceProperty, shownOutput, ShownOutputSource);
+        ShownPreviewReceiver = Context.PreviewReceivers.ReceiverOf(shownPreviewSource.SenderName);
     }
 
     // The area of the panel is never lower than the bar and the outline around it. The bar is measured with no

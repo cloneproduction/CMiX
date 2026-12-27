@@ -11,7 +11,6 @@
     xmlns:ViewsTempo="clr-namespace:CMiX.Studio.Avalonia.Views.Tempo"
     xmlns:Views="clr-namespace:CMiX.Studio.Avalonia.Views"
     xmlns:StudioAreas="clr-namespace:CMiX.Studio.Avalonia.Shell.Areas"
-    xmlns:preview="clr-namespace:CMiX.Studio.Avalonia.Preview"
     x:Name="panelSide"
     ui:PopupOwner.IsEnabled="True"
     Classes="focuspanel">
@@ -70,26 +69,43 @@
                             <DataTemplate DataType="{x:Type StudioAreas:TreePanelChoice}">
                                 <ViewsTree:TextBoxSearchTree DataContext="{Binding Context.ProjectTree, ElementName=panelSide}" />
                             </DataTemplate>
-                            <!-- The source of the preview, then the name of the item and the pin at the right end. The name and the pin show only
-                                 for the Preview source. -->
+                            <!-- The source of the preview: the Preview toggle, then the numbers of the outputs, as the Output setting of the
+                                 inspector. An output that no visible root item uses is greyed. Then the name of the item and the pin at the
+                                 right end. The name and the pin show only for the Preview source. -->
                             <DataTemplate DataType="{x:Type StudioAreas:PreviewPanelChoice}">
                                 <DockPanel HorizontalSpacing="{DynamicResource SpacingSM}">
-                                    <ui:ComboBoxCMiX
-                                        x:Name="sourcePicker"
+                                    <!-- A RadioButton: a click picks Preview and never turns it off. The wheel does not step it for the same reason. -->
+                                    <RadioButton
+                                        x:Name="previewToggle"
+                                        Width="{DynamicResource ControlHeightMD}"
+                                        ui:ToggleButtonWheel.IsSteppable="False"
                                         DockPanel.Dock="Left"
-                                        ItemsSource="{Binding Context.PreviewSources.Sources, ElementName=panelSide}"
-                                        SelectedItem="{Binding ShownPreviewSource, ElementName=panelSide, Mode=TwoWay}">
-                                        <ui:ComboBoxCMiX.ItemTemplate>
-                                            <DataTemplate DataType="preview:PreviewSource">
-                                                <ui:TextBlockTrimmed Text="{Binding Text}" />
-                                            </DataTemplate>
-                                        </ui:ComboBoxCMiX.ItemTemplate>
-                                    </ui:ComboBoxCMiX>
+                                        Focusable="False"
+                                        IsChecked="{Binding ShowsPreview, ElementName=panelSide, Mode=TwoWay}"
+                                        Theme="{DynamicResource ToggleButtonIconBoxed}"
+                                        ToolTip.Tip="Preview">
+                                        <ui:AppIcon IconKey="Preview" />
+                                    </RadioButton>
+                                    <ListBox
+                                        x:Name="outputNumbers"
+                                        Classes="outputs"
+                                        DockPanel.Dock="Left"
+                                        Theme="{StaticResource ListBoxInline}"
+                                        ItemsSource="{Binding Context.PreviewSources.Outputs, ElementName=panelSide}"
+                                        SelectedItem="{Binding ShownOutputSource, ElementName=panelSide, Mode=TwoWay}">
+                                        <ListBox.Styles>
+                                            <!-- Each number is a square, so the row keeps one width. -->
+                                            <Style Selector="ListBoxItem">
+                                                <Setter Property="Width" Value="{DynamicResource ControlHeightMD}" />
+                                                <Setter Property="IsEnabled" Value="{Binding IsUsed}" />
+                                            </Style>
+                                        </ListBox.Styles>
+                                    </ListBox>
                                     <ui:EntryContent
                                         x:Name="headerContent"
                                         DataContext="{Binding Context.PreviewSelection, ElementName=panelSide}"
                                         IsReadOnly="True"
-                                        IsVisible="{Binding ShownPreviewSource.IsPreview, ElementName=panelSide, FallbackValue=False}"
+                                        IsVisible="{Binding ShowsPreview, ElementName=panelSide}"
                                         Text="{Binding Item.Name.Value, Mode=OneWay, FallbackValue={x:Null}}">
                                         <ui:EntryContent.Toggles>
                                             <ui:StackPanelIcons>

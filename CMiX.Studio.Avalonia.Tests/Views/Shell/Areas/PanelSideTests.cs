@@ -9,6 +9,7 @@ using Avalonia.Headless.XUnit;
 using Avalonia.Input;
 using Avalonia.Input.Raw;
 using Avalonia.VisualTree;
+using CMiX.Core.Rendering;
 using CMiX.Studio.Avalonia.Preview;
 using CMiX.Studio.Avalonia.Shell.Areas;
 using CMiX.Studio.Avalonia.Shell.Windows;
@@ -201,8 +202,22 @@ public class PanelSideTests : IDisposable
 
     private static PanelPreview PreviewOf(PanelSide panel) => panel.GetVisualDescendants().OfType<PanelPreview>().Single();
 
-    private static ComboBox SourcePickerOf(PanelSide panel) =>
-        panel.GetVisualDescendants().OfType<ComboBox>().Single(box => box.Name == "sourcePicker");
+    private static ListBox NumbersOf(PanelSide panel) =>
+        panel.GetVisualDescendants().OfType<ListBox>().Single(list => list.Name == "outputNumbers");
+
+    private static ListBoxItem[] NumberItemsOf(PanelSide panel) => NumbersOf(panel).GetVisualDescendants().OfType<ListBoxItem>().ToArray();
+
+    private static RadioButton PreviewToggleOf(PanelSide panel) =>
+        panel.GetVisualDescendants().OfType<RadioButton>().Single(toggle => toggle.Name == "previewToggle");
+
+    private static void Click(Scene screen, Control control)
+    {
+        var point = control.TranslatePoint(new Point(control.Bounds.Width / 2, control.Bounds.Height / 2), screen.Window)!.Value;
+        screen.Window.MouseMove(point);
+        screen.Window.MouseDown(point, MouseButton.Left);
+        screen.Window.MouseUp(point, MouseButton.Left);
+        TestServiceProviderFactory.Pump();
+    }
 
     private static Composition AddRootGroup(Main viewModel, int output)
     {
@@ -213,21 +228,71 @@ public class PanelSideTests : IDisposable
         return group;
     }
 
+    [AvaloniaTheory]
+    [InlineData(0)]
+    [InlineData(2)]
+    public void Numbers_WhateverTheUsedOutputs_AreTheNineSlots(int output)
+    {
+        var screen = Show(PanelChoice.Preview);
+        AddRootGroup(screen.ViewModel, output);
+        var items = NumberItemsOf(screen.Left);
+
+        Assert.Equal(Enumerable.Range(1, OutputMappingManager.SlotCount).Select(n => n.ToString()),
+                     items.Select(item => item.GetVisualDescendants().OfType<TextBlock>().Single().Text));
+        Assert.Equal("Output 3", ToolTip.GetTip(items[2]));
+    }
+
     [AvaloniaFact]
-    public void Pick_OutputOne_SavesTheSourceAndShowsItsReceiverWithNoName()
+    public void Numbers_OneUsedOutput_EnablesOnlyItsNumber()
+    {
+        var screen = Show(PanelChoice.Preview);
+        AddRootGroup(screen.ViewModel, 2);
+
+        Assert.Equal([false, true, false], NumberItemsOf(screen.Left).Take(3).Select(item => item.IsEnabled));
+    }
+
+    [AvaloniaFact]
+    public void Click_AUsedNumber_SavesTheSourceAndShowsItsReceiverWithNoName()
     {
         var screen = Show(PanelChoice.Preview);
         AddRootGroup(screen.ViewModel, 1);
-        var picker = SourcePickerOf(screen.Left);
 
-        picker.SelectedItem = screen.ViewModel.PreviewSources.Sources[1];
-        TestServiceProviderFactory.Pump();
+        Click(screen, NumberItemsOf(screen.Left)[0]);
 
         Assert.Equal("Output 1", screen.ViewModel.Areas.Leaves()[(int)PanelSidePosition.Left].Source);
         Assert.Same(screen.ViewModel.PreviewReceivers.ReceiverOf("CMiX Output 1"), PreviewOf(screen.Left).DataContext);
         Assert.False(screen.Left.GetVisualDescendants().OfType<EntryContent>().Single(entry => entry.Name == "headerContent").IsVisible);
+        Assert.False(PreviewToggleOf(screen.Left).IsChecked);
 
-        picker.SelectedItem = screen.ViewModel.PreviewSources.Preview;
+        Click(screen, PreviewToggleOf(screen.Left));
+
+        Assert.Null(screen.ViewModel.Areas.Leaves()[(int)PanelSidePosition.Left].Source);
+        Assert.Same(screen.ViewModel.PreviewReceivers.ReceiverOf("CMiX Preview"), PreviewOf(screen.Left).DataContext);
+        Assert.Null(NumbersOf(screen.Left).SelectedItem);
+    }
+
+    [AvaloniaFact]
+    public void Click_ThePreviewToggleWhileOn_KeepsItOn()
+    {
+        var screen = Show(PanelChoice.Preview);
+        var toggle = PreviewToggleOf(screen.Left);
+        Assert.True(toggle.IsChecked);
+
+        Click(screen, toggle);
+        Assert.True(toggle.IsChecked);
+
+        Click(screen, toggle);
+        Assert.True(toggle.IsChecked);
+        Assert.Null(screen.ViewModel.Areas.Leaves()[(int)PanelSidePosition.Left].Source);
+    }
+
+    [AvaloniaFact]
+    public void Select_AnUnusedNumber_WritesNothing()
+    {
+        var screen = Show(PanelChoice.Preview);
+        AddRootGroup(screen.ViewModel, 1);
+
+        NumbersOf(screen.Left).SelectedItem = screen.ViewModel.PreviewSources.Outputs[2];
         TestServiceProviderFactory.Pump();
 
         Assert.Null(screen.ViewModel.Areas.Leaves()[(int)PanelSidePosition.Left].Source);
@@ -244,7 +309,8 @@ public class PanelSideTests : IDisposable
         TestServiceProviderFactory.Pump();
 
         Assert.Same(screen.ViewModel.PreviewReceivers.ReceiverOf("CMiX Preview"), PreviewOf(screen.Left).DataContext);
-        Assert.Same(screen.ViewModel.PreviewSources.Preview, SourcePickerOf(screen.Left).SelectedItem);
+        Assert.Null(NumbersOf(screen.Left).SelectedItem);
+        Assert.True(PreviewToggleOf(screen.Left).IsChecked);
         Assert.Equal("Output 2", leaf.Source);
     }
 
@@ -255,15 +321,18 @@ public class PanelSideTests : IDisposable
         var group = AddRootGroup(screen.ViewModel, 1);
         screen.ViewModel.Areas.Leaves()[(int)PanelSidePosition.Left].Source = "Output 1";
         TestServiceProviderFactory.Pump();
+        Assert.Same(screen.ViewModel.PreviewSources.Outputs[0], NumbersOf(screen.Left).SelectedItem);
 
         group.SelectedOutput.Value = 0;
         TestServiceProviderFactory.Pump();
         Assert.Same(screen.ViewModel.PreviewReceivers.ReceiverOf("CMiX Preview"), PreviewOf(screen.Left).DataContext);
-        Assert.Same(screen.ViewModel.PreviewSources.Preview, SourcePickerOf(screen.Left).SelectedItem);
+        Assert.Null(NumbersOf(screen.Left).SelectedItem);
+        Assert.True(PreviewToggleOf(screen.Left).IsChecked);
 
         group.SelectedOutput.Value = 1;
         TestServiceProviderFactory.Pump();
         Assert.Same(screen.ViewModel.PreviewReceivers.ReceiverOf("CMiX Output 1"), PreviewOf(screen.Left).DataContext);
+        Assert.Same(screen.ViewModel.PreviewSources.Outputs[0], NumbersOf(screen.Left).SelectedItem);
     }
 
     [AvaloniaFact]

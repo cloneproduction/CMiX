@@ -8,19 +8,9 @@
     <StackPanel>
         <ui:ListBoxCaptioned
             Caption="Output Mapping"
+            Classes="outputs"
             ItemsSource="{Binding Outputs}"
-            SelectedItem="{Binding SelectedOutputMapping}">
-            <ui:ListBoxCaptioned.Styles>
-                <Style Selector="ListBoxItem">
-                    <Setter Property="ToolTip.Tip" Value="{Binding Name.Value}" />
-                </Style>
-            </ui:ListBoxCaptioned.Styles>
-            <ui:ListBoxCaptioned.ItemTemplate>
-                <DataTemplate>
-                    <TextBlock Text="{Binding $parent[ListBoxItem].(ui:EntryNumber.Value)}" />
-                </DataTemplate>
-            </ui:ListBoxCaptioned.ItemTemplate>
-        </ui:ListBoxCaptioned>
+            SelectedItem="{Binding SelectedOutputMapping}" />
 
     </StackPanel>
 

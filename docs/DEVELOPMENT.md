@@ -658,9 +658,9 @@ The project tree is described in [tree.md](tree.md): what the user sees, the two
 
 The user picks Preview in the list of a side panel. The panel shows the image that the engine sends.
 
-The bar of the panel holds the source list: Preview, then Output 1, Output 2 and so on, one entry per output that a visible root item
-uses (`OutputRules.UsedOutputs`). Preview shows the item of the tree, with its name and the pin. An Output entry shows the whole
-picture of that output. The source is saved per area in studio-settings.json (`Source` of `AreaSettings`). A source whose output
+The bar of the panel holds the sources: the Preview toggle, then the numbers 1 to 9 of the output slots, as the Output setting of the
+inspector. A number whose output no visible root item uses (`OutputRules.UsedOutputs`) is greyed and cannot be clicked. Preview shows
+the item of the tree, with its name and the pin. An output shows the whole picture of that output. The source is saved per area in studio-settings.json (`Source` of `AreaSettings`). A source whose output
 is no longer used shows Preview, and comes back when its output comes back.
 
 ### The path

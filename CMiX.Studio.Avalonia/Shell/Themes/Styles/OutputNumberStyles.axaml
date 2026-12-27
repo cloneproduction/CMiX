@@ -1,0 +1,25 @@
+<Styles
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:ui="https://github.com/cloneproduction/CMiX.UI">
+
+    <!-- The row of the output slots, in the Output setting and in the bar of the Preview. A list with the class outputs shows the
+         number of each slot, with the name of the slot as its tooltip. An item gives the name as Name.Value. -->
+    <Styles.Resources>
+        <DataTemplate x:Key="DataTemplateOutputNumber">
+            <TextBlock Text="{Binding $parent[ListBoxItem].(ui:EntryNumber.Value)}" />
+        </DataTemplate>
+    </Styles.Resources>
+
+    <!-- These styles come after EnumValueStyles, so they win over its template of ListBoxCaptioned. -->
+    <Style Selector="ui|ListBoxCaptioned.outputs">
+        <Setter Property="ItemTemplate" Value="{StaticResource DataTemplateOutputNumber}" />
+    </Style>
+    <Style Selector="ListBox.outputs">
+        <Setter Property="ItemTemplate" Value="{StaticResource DataTemplateOutputNumber}" />
+    </Style>
+    <Style Selector=".outputs ListBoxItem">
+        <Setter Property="ToolTip.Tip" Value="{Binding Name.Value}" />
+    </Style>
+
+</Styles>

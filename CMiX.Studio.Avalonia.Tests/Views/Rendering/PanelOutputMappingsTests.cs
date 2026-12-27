@@ -76,6 +76,23 @@ public class PanelOutputMappingsTests : IDisposable
     }
 
     [AvaloniaFact]
+    public void Show_TheOutputMappingOfAComposition_GivesEachNumberTheNameOfItsSlotAsTooltip()
+    {
+        var provider = TestServiceProviderFactory.Create();
+        var project = provider.GetRequiredService<Project>();
+        project.CompositionManager.AddItem(typeof(Composition));
+        project.OutputMappingManager.Items[1].Name.Value = "Dome";
+        var view = new CMiX.Studio.Avalonia.Views.Compositing.SettingsOutput { DataContext = project.CompositionManager.SelectedItem };
+        Show(view);
+
+        var tips = view.GetVisualDescendants().OfType<ListBoxItem>().Select(ToolTip.GetTip).ToArray();
+
+        Assert.Equal(OutputMappingManager.SlotCount, tips.Length);
+        Assert.Equal("Output 1", tips[0]);
+        Assert.Equal("Dome", tips[1]);
+    }
+
+    [AvaloniaFact]
     public void Click_TheSecondButtonOfTheOutputMapping_SelectsTheSecondOutputMapping()
     {
         var provider = TestServiceProviderFactory.Create();

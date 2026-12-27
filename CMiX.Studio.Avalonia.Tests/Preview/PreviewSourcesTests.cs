@@ -4,6 +4,7 @@
 using System.Linq;
 using Avalonia.Headless.XUnit;
 using CMiX.Core.Compositing;
+using CMiX.Core.Rendering;
 using CMiX.Studio.Avalonia.Preview;
 using CMiX.Studio.Avalonia.Tests.Support;
 using Microsoft.Extensions.DependencyInjection;
@@ -32,33 +33,46 @@ public class PreviewSourcesTests
         return group;
     }
 
-    private string[] Texts() => sources.Sources.Select(source => source.Text).ToArray();
+    private int[] UsedOutputs() => sources.Outputs.Where(source => source.IsUsed).Select(source => source.Output).ToArray();
 
     [AvaloniaFact]
-    public void Sources_RootItemsOnTwoOneAndZero_GivesPreviewThenOutputOneAndTwo()
+    public void Outputs_NoRootItem_GivesNineUnusedOutputsWithTheNamesOfTheSlots()
+    {
+        Assert.Equal(Enumerable.Range(1, OutputMappingManager.SlotCount), sources.Outputs.Select(source => source.Output));
+        Assert.Empty(UsedOutputs());
+        Assert.Same(project.OutputMappingManager.Items[1].Name, sources.Outputs[1].Name);
+        Assert.Equal("CMiX Output 2", sources.Outputs[1].SenderName);
+        Assert.Null(sources.Preview.Name);
+    }
+
+    [AvaloniaFact]
+    public void Outputs_RootItemsOnTwoOneAndZero_UsesOutputOneAndTwo()
     {
         AddRootGroup(2);
         AddRootGroup(1);
         AddRootGroup(0);
 
-        Assert.Equal(["Preview", "Output 1", "Output 2"], Texts());
-        Assert.Equal("CMiX Output 2", sources.Sources[2].SenderName);
+        Assert.Equal([1, 2], UsedOutputs());
+        Assert.Equal(OutputMappingManager.SlotCount, sources.Outputs.Count);
     }
 
     [AvaloniaFact]
-    public void Sources_AnOutputChange_FollowsTheOutputs()
+    public void Outputs_AnOutputChange_FollowsTheOutputsAndKeepsTheInstances()
     {
         var group = AddRootGroup(2);
-        var kept = sources.Preview;
+        var kept = sources.Outputs.ToArray();
+        var changes = 0;
+        sources.Changed += () => changes++;
 
         group.SelectedOutput.Value = 1;
         TestServiceProviderFactory.Pump();
-        Assert.Equal(["Preview", "Output 1"], Texts());
+        Assert.Equal([1], UsedOutputs());
 
         group.SelectedOutput.Value = 0;
         TestServiceProviderFactory.Pump();
-        Assert.Equal(["Preview"], Texts());
-        Assert.Same(kept, sources.Sources[0]);
+        Assert.Empty(UsedOutputs());
+        Assert.Equal(kept, sources.Outputs);
+        Assert.Equal(2, changes);
     }
 
     [AvaloniaFact]
@@ -68,6 +82,6 @@ public class PreviewSourcesTests
 
         Assert.Same(sources.Preview, sources.SourceOf("Output 2"));
         Assert.Same(sources.Preview, sources.SourceOf(null));
-        Assert.Same(sources.Sources[1], sources.SourceOf("Output 1"));
+        Assert.Same(sources.Outputs[0], sources.SourceOf("Output 1"));
     }
 }
