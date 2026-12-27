@@ -120,7 +120,7 @@ A schema in the chat follows these rules:
 - The UI never waits for Redis. Every store call runs on a background task.
 - StackExchange.Redis stays on 2.8.31, the version the vvvv Redis package ships.
 - No boolean flag parameter: two named methods. No optional parameter that changes what a method does.
-  No tuple across a method boundary.
+  No tuple across a method boundary. A test helper may return a tuple.
 - A constructor assigns fields. It may subscribe to events of its parameters and register itself. It never
   starts a task or opens a connection.
 - A condition reads as plain text: an if block before a ternary, a switch expression or a one-liner.
