@@ -122,6 +122,32 @@ public class RampEditSyncTests
     }
 
     [AvaloniaFact]
+    public void Select_AfterTwoRampsMadeFromStopsOutOfOrder_WritesNothing()
+    {
+        var provider = TestServiceProviderFactory.Create();
+        var undoManager = provider.GetRequiredService<UndoManager>();
+        var value = CreateActiveRamp(provider);
+        var syncTarget = provider.GetRequiredService<ISyncTarget>();
+        using var ramp = new RampEditSync(value);
+
+        var first = new Ramp([new RampStop(1f, "#FFFFFFFF"), new RampStop(0.3f, "#FFFF0000"), new RampStop(0f, "#FF000000")]);
+        syncTarget.Apply(new MessageValueChanged(value.ID, new GenericValueModel<Ramp>(first)));
+        ramp.Editor.Select(0);
+
+        Assert.Same(first, value.Value);
+        Assert.False(undoManager.CanUndo);
+
+        var second = new Ramp([new RampStop(0.8f, "#FF0000FF"), new RampStop(0.2f, "#FF00FF00"), new RampStop(0f, "#FF000000")]);
+        syncTarget.Apply(new MessageValueChanged(value.ID, new GenericValueModel<Ramp>(second)));
+        ramp.Editor.Select(2);
+
+        Assert.Same(second, value.Value);
+        Assert.Equal(2, ramp.Editor.ActiveIndex);
+        Assert.Equal([0f, 0.2f, 0.8f], Positions(value.Value));
+        Assert.False(undoManager.CanUndo);
+    }
+
+    [AvaloniaFact]
     public void Undo_OfOneEdit_GivesTheOldRampBackInBoth()
     {
         var provider = TestServiceProviderFactory.Create();

@@ -29,6 +29,76 @@ public class RampJsonTests
         Assert.NotEqual(Ramp.Default(), ThreeStops());
     }
 
+    private static IReadOnlyList<RampStop> StopsOutOfOrder() =>
+    [
+        new RampStop(1f, "#FFFFFFFF"),
+        new RampStop(0.25f, "#80FF0000"),
+        new RampStop(0f, "#FF000000"),
+    ];
+
+    [Fact]
+    public void Stops_OfARampMadeFromStopsOutOfOrder_AreInTheOrderOfThePosition()
+    {
+        var ramp = new Ramp(StopsOutOfOrder());
+
+        Assert.Equal(ThreeStops().Stops, ramp.Stops);
+        Assert.Equal(ThreeStops(), ramp);
+        Assert.Equal(ThreeStops().GetHashCode(), ramp.GetHashCode());
+    }
+
+    [Fact]
+    public void Stops_OfARampWithTwoStopsAtOnePosition_KeepTheirOrder()
+    {
+        var ramp = new Ramp(
+        [
+            new RampStop(0.5f, "#FF0000FF"),
+            new RampStop(0f, "#FF000000"),
+            new RampStop(0.5f, "#FF00FF00"),
+            new RampStop(0.5f, "#FFFF0000"),
+        ]);
+
+        Assert.Equal(["#FF000000", "#FF0000FF", "#FF00FF00", "#FFFF0000"], ramp.Stops.Select(stop => stop.Color));
+    }
+
+    [Fact]
+    public void Stops_OfARampMadeFromAListThatChangesLater_StayTheSame()
+    {
+        var stops = StopsOutOfOrder().ToList();
+        var ramp = new Ramp(stops);
+
+        stops.Add(new RampStop(0.1f, "#FF00FF00"));
+
+        Assert.Equal(ThreeStops().Stops, ramp.Stops);
+    }
+
+    [Fact]
+    public void Deserialize_OfJsonWithStopsOutOfOrder_PutsTheStopsInOrder()
+    {
+        var json = """{"Stops":[{"Position":1,"Color":"#FFFFFFFF"},{"Position":0.25,"Color":"#80FF0000"},{"Position":0,"Color":"#FF000000"}]}""";
+
+        var loaded = JsonSerializer.Deserialize<Ramp>(json, ProjectSerializer.Options)!;
+
+        Assert.Equal(ThreeStops().Stops, loaded.Stops);
+    }
+
+    [Fact]
+    public void Deserialize_OfJsonWithNoStops_GivesARampWithNoStops()
+    {
+        var loaded = JsonSerializer.Deserialize<Ramp>("""{"Stops":null}""", ProjectSerializer.Options)!;
+
+        Assert.Null(loaded.Stops);
+    }
+
+    [Fact]
+    public void Deserialize_OfWireBytesWithStopsOutOfOrder_PutsTheStopsInOrder()
+    {
+        var bytes = MessagePackSerialization.Serialize(new Dictionary<string, IReadOnlyList<RampStop>> { ["Stops"] = StopsOutOfOrder() });
+
+        var loaded = MessagePackSerialization.Deserialize<Ramp>(new ReadOnlyMemory<byte>(bytes));
+
+        Assert.Equal(ThreeStops().Stops, loaded.Stops);
+    }
+
     private static Ramp ThroughJson(Ramp ramp)
     {
         var json = JsonSerializer.Serialize(new GenericValueModel<Ramp>(ramp), ProjectSerializer.Options);
