@@ -91,12 +91,9 @@ public class RenderStepProcessor
     // no context. A texture and a root filter in the preview context, and a final context, give the hidden group.
     public ComposableBase GetComposable(int output) => Current.ComposableOf(output);
 
-    // The id of the item that the Preview shows, a synced value of the project.
-    public Guid PreviewItemId => project.PreviewItem.Value;
-
     // The context of the preview item: not tiled, in Outputs after the worn contexts. 0 when this engine does not draw the
-    // preview, and when the preview item gives no step.
-    public int PreviewContext => Current.PreviewContext;
+    // preview, and when the preview item gives no step. Only the tests read it.
+    internal int PreviewContext => Current.PreviewContext;
 
     // The target of the last step of the preview context, or -1 when the preview context is 0.
     public int PreviewTarget => Current.PreviewTarget;
@@ -113,8 +110,8 @@ public class RenderStepProcessor
     // The pictures on the venue mesh, back first.
     public IReadOnlyList<RenderOutputPicture> OutputPictures => Current.Pictures;
 
-    // The count of the targets that the steps of all the outputs write.
-    public int TargetCount => Current.TargetCount;
+    // The count of the targets that the steps of all the outputs write. Only the tests read it.
+    internal int TargetCount => Current.TargetCount;
 
     // The keys of the engine filter objects that the render list needs, one per filter of each Filter step.
     public IReadOnlyList<string> FilterKeys => Current.FilterKeys;
