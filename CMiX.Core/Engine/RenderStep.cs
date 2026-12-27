@@ -9,6 +9,7 @@ namespace CMiX.Core.Engine;
 // ItemIds: for a blend, the items, back first. For a filter, the filters, the first to run first.
 // Targets: for a blend, the target of each item.
 // Key: for a filter, it stays the same while its filters run on the same picture. It keys the engine filter objects. Empty for the other kinds.
+// It starts with what the context renders: the number of a wall output, "worn/" and the id of the composable, "preview" or "final".
 // IsHiddenGroup: true for the Blend step and the Filter step of the hidden group of a root filter.
 public sealed record RenderStep(
     RenderStepKind Kind,

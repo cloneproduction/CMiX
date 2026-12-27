@@ -88,7 +88,7 @@ public class RenderStepProcessor
     public int GetWornTarget(Guid itemId) => Current.WornTargetOf(itemId);
 
     // The group or the scene that a worn context or the preview context renders, or null for an output and for a number that is
-    // no context. A texture in the preview context and a final context give the hidden group.
+    // no context. A texture and a root filter in the preview context, and a final context, give the hidden group.
     public ComposableBase GetComposable(int output) => Current.ComposableOf(output);
 
     // The id of the item that the Preview shows, a synced value of the project.
@@ -223,9 +223,23 @@ public class RenderStepProcessor
     {
         var list = new RenderList();
         var stack = ((IStack)project).Stack;
+        AddRootStack(BackFirst(stack), stack, list);
+
+        if (DrawsPreview)
+        {
+            AddPreview(list);
+            AddFinalOutputs(stack, list);
+        }
+
+        return list;
+    }
+
+    // Walks the items of the root stack from the back. Each item renders on its output and gives a picture.
+    private void AddRootStack(IEnumerable<IControl> backFirst, PrefabManager stack, RenderList list)
+    {
         var filterIds = new List<Guid>();
 
-        foreach (var item in BackFirst(stack))
+        foreach (var item in backFirst)
         {
             if (item is ITextureFilter)
             {
@@ -241,52 +255,77 @@ public class RenderStepProcessor
 
         if (filterIds.Count > 0)
             AddRootFilters(filterIds, list);
-
-        if (DrawsPreview)
-        {
-            AddPreview(list);
-            AddFinalOutputs(stack, list);
-        }
-
-        return list;
     }
 
-    // Renders each output that a root item uses whole, in a final context of its own, not tiled: the root items of that output
-    // and the root filters, from the back, as one stack of the hidden group. A root filter acts on what is below it on that output.
+    // Renders each output that a root item uses whole, in a final context of its own, not tiled: the steps of the wall of that
+    // output, then the blend of its pictures. So a root filter runs one time per run of items of the output, as on the wall.
     private void AddFinalOutputs(PrefabManager stack, RenderList list)
     {
-        var rootItems = BackFirst(stack).ToArray();
         foreach (var output in outputRules.UsedOutputs(stack))
         {
-            var onOutput = rootItems.Where(item => item is ITextureFilter || outputRules.OutputOf(item, stack) == output);
-            var context = list.NextWornContext();
-            var target = AddStack(HiddenGroup, onOutput, context, list);
+            var context = list.NextWornContext("final");
+            var target = list.WriteWholeOutput(list, output, context, HiddenGroup.ID);
             list.EndFinalOutput(HiddenGroup, output, context, target);
         }
     }
 
-    // Renders the preview item whole, in a context of its own, as a worn composable. A filter of the stack of a group gives the
-    // steps of that group up to the filter. A texture renders in the context of the hidden group.
+    // Renders the preview item whole, in a context of its own, as a worn composable. A texture renders in the context of the
+    // hidden group.
     private void AddPreview(RenderList list)
     {
         var shown = ShownByPreview(repository.GetControl(project.PreviewItem.Value));
         if (shown is null)
             return;
 
-        var context = list.NextWornContext();
         if (shown is ITextureFilter)
         {
-            var group = GroupOf(shown);
-            var target = AddStack(group, UpTo(BackFirst(((IStack)group).Stack), shown.ID), context, list);
-            list.EndPreview(group, context, target);
+            AddFilterPreview(shown, list);
             return;
         }
 
+        var context = list.NextWornContext("preview");
         list.EndPreview(shown as ComposableBase ?? HiddenGroup, context, AddStackItem(shown, context, list));
     }
 
-    // The item that the Preview renders: a group, a scene, a texture, or a filter of the stack of a group. Any other item, as an
-    // entity or an own filter of a texture, gives its nearest owner that renders. A root filter and the project give none.
+    // A filter of the stack of a group shows the steps of that group up to the place of the filter. A hidden filter gives no step,
+    // so it shows the items below its place.
+    private void AddFilterPreview(IControl filter, RenderList list)
+    {
+        var group = GroupOf(filter);
+        if (group is null)
+        {
+            AddRootFilterPreview(filter, list);
+            return;
+        }
+
+        var context = list.NextWornContext("preview");
+        var target = AddStack(group, BackFirstUpTo(((IStack)group).Stack, filter), context, list);
+        list.EndPreview(group, context, target);
+    }
+
+    // A root filter shows its result on the output of the nearest item below it: the wall of that output, made from the root
+    // items up to the filter only, whole, as a final context. With no item on an output below it, it gives no context.
+    private void AddRootFilterPreview(IControl filter, RenderList list)
+    {
+        var stack = ((IStack)project).Stack;
+        var below = BackFirstUpTo(stack, filter).ToArray();
+        var output = below
+            .Where(item => item is not ITextureFilter)
+            .Select(item => outputRules.OutputOf(item, stack))
+            .LastOrDefault(shownOutput => shownOutput != 0);
+        if (output == 0)
+            return;
+
+        // The worn contexts of these items are in the list already: the wall holds every item of the cut wall.
+        var cutWall = new RenderList();
+        AddRootStack(below, stack, cutWall);
+
+        var context = list.NextWornContext("preview");
+        list.EndPreview(HiddenGroup, context, list.WriteWholeOutput(cutWall, output, context, HiddenGroup.ID));
+    }
+
+    // The item that the Preview renders: a group, a scene, a texture, a filter of the stack of a group, or a root filter. Any
+    // other item, as an entity or an own filter of a texture, gives its nearest owner that renders. The project gives none.
     private IControl ShownByPreview(IControl item)
     {
         for (var current = item; current is not null and not Project; current = OwnerOf(current))
@@ -294,11 +333,23 @@ public class RenderStepProcessor
             if (current is Composition or Layer or ITextureSource)
                 return current;
 
-            if (current is ITextureFilter && GroupOf(current) is not null)
+            if (current is ITextureFilter && IsInAStack(current))
                 return current;
         }
 
         return null;
+    }
+
+    // True for a filter row of the stack of a group or of the root stack. False for an own filter.
+    private bool IsInAStack(IControl filter)
+    {
+        foreach (var list in repository.ListsOf(filter))
+        {
+            if (list.Owner is IStack owner && ReferenceEquals(owner.Stack.Collection, list))
+                return true;
+        }
+
+        return false;
     }
 
     private IControl OwnerOf(IControl control) => repository.ListsOf(control).FirstOrDefault()?.Owner;
@@ -315,15 +366,12 @@ public class RenderStepProcessor
         return null;
     }
 
-    // The items from the back up to the item with the id, that item included.
-    private static IEnumerable<IControl> UpTo(IEnumerable<IControl> backFirst, Guid itemId)
+    // The visible items of a stack from the back up to the place of the item. The item is one of them when it is visible.
+    private IEnumerable<IControl> BackFirstUpTo(PrefabManager stack, IControl item)
     {
-        foreach (var item in backFirst)
-        {
-            yield return item;
-            if (item.ID == itemId)
-                yield break;
-        }
+        var all = stack.ManagerData.Items;
+        var fromThePlace = all.Skip(all.IndexOf(item)).Select(below => below.ID).ToHashSet();
+        return BackFirst(stack).Where(visible => fromThePlace.Contains(visible.ID));
     }
 
     // A root item on output 0 shows on no output: it gives no step and no picture.
@@ -369,7 +417,7 @@ public class RenderStepProcessor
         var targets = run.Select(picture => picture.Target).ToArray();
 
         var blend = list.WriteHiddenGroup(output, RenderStepKind.Blend, -1, itemIds, targets, string.Empty);
-        var target = list.WriteHiddenGroup(output, RenderStepKind.Filter, blend, filterIds.ToArray(), [], $"{output}/root/{backItemId}");
+        var target = list.WriteHiddenGroup(output, RenderStepKind.Filter, blend, filterIds.ToArray(), [], $"{list.NameOf(output)}/root/{backItemId}");
         list.AddHiddenPicture(new RenderOutputPicture(Guid.Empty, target, output), backItemId);
     }
 
@@ -413,6 +461,7 @@ public class RenderStepProcessor
     }
 
     // Blends the items of the run to one target and runs the filters on it. With nothing below, the filters give no step.
+    // The key starts with the name of the context, so it stays when the number of the context changes.
     private static void AddFilters(StackRun run, int output, RenderList list)
     {
         var below = run.Source;
@@ -420,7 +469,7 @@ public class RenderStepProcessor
             below = list.Write(output, RenderStepKind.Blend, Guid.Empty, run.Source, run.ItemIds.ToArray(), run.Targets.ToArray(), string.Empty);
 
         if (below >= 0)
-            run.Source = list.Write(output, RenderStepKind.Filter, Guid.Empty, below, run.FilterIds.ToArray(), [], $"{output}/{run.FilterIds[0]}");
+            run.Source = list.Write(output, RenderStepKind.Filter, Guid.Empty, below, run.FilterIds.ToArray(), [], $"{list.NameOf(output)}/{run.FilterIds[0]}");
 
         run.ItemIds.Clear();
         run.Targets.Clear();
@@ -464,7 +513,7 @@ public class RenderStepProcessor
         if (!list.StartWorn(worn.ID))
             return;
 
-        var context = list.NextWornContext();
+        var context = list.NextWornContext($"worn/{worn.ID}");
         var target = AddStackItem(worn, context, list);
         list.EndWorn(worn, context, target);
     }
@@ -498,6 +547,7 @@ public class RenderStepProcessor
         private readonly List<int> finalOutputs = [];
         private readonly List<int> finalContexts = [];
         private readonly Dictionary<int, int> finalTargets = [];
+        private readonly Dictionary<int, string> contextNames = [];
         private int wornContextCount;
         private int[] outputs;
 
@@ -536,10 +586,55 @@ public class RenderStepProcessor
         // False when the composable is already worn in this list. This also stops a loop of a file that holds one.
         public bool StartWorn(Guid itemId) => startedWorn.Add(itemId);
 
-        public int NextWornContext()
+        // The name says what the context renders: "worn/" and the id of the composable, "preview" or "final".
+        public int NextWornContext(string name)
         {
             wornContextCount++;
+            contextNames[-wornContextCount] = name;
             return -wornContextCount;
+        }
+
+        // The first part of the filter keys of a context: its name, or the number of a wall output.
+        public string NameOf(int context)
+        {
+            if (contextNames.TryGetValue(context, out var name))
+                return name;
+
+            return context.ToString();
+        }
+
+        // Copies the steps of one output of the wall to the context, each with a new target, then blends the pictures of that
+        // output. One picture of a hidden group is the result with no blend. The key of a copy starts with the name of the context.
+        // Gives the target of the result, or -1 when the output has no picture.
+        public int WriteWholeOutput(RenderList wall, int output, int context, Guid groupId)
+        {
+            var copies = new Dictionary<int, int> { [-1] = -1 };
+            foreach (var step in wall.StepsOf(output).ToArray())
+            {
+                var key = step.Key;
+                if (key.Length > 0)
+                    key = $"{NameOf(context)}/{key}";
+
+                var copy = step with
+                {
+                    Target = TargetCount,
+                    Source = copies[step.Source],
+                    Targets = step.Targets.Select(target => copies[target]).ToArray(),
+                    Key = key,
+                };
+                copies.Add(step.Target, Add(context, copy));
+            }
+
+            var pictures = wall.Pictures.Where(picture => picture.Output == output).ToArray();
+            if (pictures.Length == 0)
+                return -1;
+
+            if (pictures.Length == 1 && pictures[0].ItemId == Guid.Empty)
+                return copies[pictures[0].Target];
+
+            var itemIds = pictures.Select(picture => picture.ItemId).ToArray();
+            var targets = pictures.Select(picture => copies[picture.Target]).ToArray();
+            return Write(context, RenderStepKind.Blend, groupId, -1, itemIds, targets, string.Empty);
         }
 
         // A context with no step starts no other context, so its number is the last one and goes back.

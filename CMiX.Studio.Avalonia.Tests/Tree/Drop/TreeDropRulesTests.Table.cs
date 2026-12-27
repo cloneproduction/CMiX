@@ -271,6 +271,31 @@ public partial class TreeDropRulesTests
         Assert.Equal(0, scene.Undo.StepCount);
     }
 
+    [Fact]
+    public void Drop_ARootTextureOntoAnEntity_ClearsItsOutputInOneUndoStep()
+    {
+        var scene = TreeScenes.Opened(CreateScene([2, 2], filled =>
+        {
+            FillTable(filled);
+            ((CheckerBoard)Name(Add(filled.Project.CompositionManager, typeof(CheckerBoard)), "TR")).SelectedOutput.Value = 4;
+        }));
+        var texture = (CheckerBoard)NodeOf(scene, "TR").Item!;
+        var entity = (Entity)NodeOf(scene, "EB").Item!;
+        scene.ClearUndo();
+
+        scene.Tree.Drop(NodeOf(scene, "TR"), NodeOf(scene, "EB"), DropPosition.Inside);
+
+        Assert.Contains(texture, entity.Texture.DiffuseTexture.TextureManager.ManagerData.Items);
+        Assert.DoesNotContain(texture, scene.Project.CompositionManager.ManagerData.Items);
+        Assert.Equal(0, texture.SelectedOutput.Value);
+        Assert.Equal(1, scene.Undo.StepCount);
+
+        scene.Undo.Undo();
+
+        Assert.Contains(texture, scene.Project.CompositionManager.ManagerData.Items);
+        Assert.Equal(4, texture.SelectedOutput.Value);
+    }
+
     // The entity of B wears N, so B would hold itself inside N.
     [Fact]
     public void Drop_AGroupIntoAGroupThatItsEntityWears_IsRefusedWithAText()

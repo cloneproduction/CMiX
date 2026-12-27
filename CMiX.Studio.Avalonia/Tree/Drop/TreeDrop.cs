@@ -50,14 +50,17 @@ public sealed class TreeDrop
             DropAction.MoveInNewScene => MoveInNewScene(item, owner, place),
             DropAction.Wear => Wear(item, place),
             DropAction.Copy => Copy(item, place),
-            _ => Move(item, owner, place, TreeDropRules.ListAt(source, target, position)!)
+            _ => Move(source, place, TreeDropRules.ListAt(source, target, position)!)
         };
     }
 
-    // A move into a stack also sets the output of the item.
-    private DropOutcome Move(IControl item, PrefabManager owner, ListPlace place, TreeList list)
+    // A move into a stack or out of a stack also sets the output of the item.
+    private DropOutcome Move(TreeNode source, ListPlace place, TreeList list)
     {
-        if (TreeDropRules.IsStack(list))
+        var item = source.Item!;
+        var owner = source.Owner!;
+        var leavesAStack = source.List is { } from && TreeDropRules.IsStack(from);
+        if (TreeDropRules.IsStack(list) || leavesAStack)
             return DropOutcome.From(stackRules.MoveItem(item, owner, place.List, place.Index));
 
         return DropOutcome.From(place.List.MoveItemToManager(item, owner, place.Index));

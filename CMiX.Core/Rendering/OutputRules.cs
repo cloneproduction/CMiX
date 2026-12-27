@@ -58,17 +58,33 @@ public class OutputRules
     public bool FollowsItsGroup(PrefabManager stack) => !IsRoot(stack.Collection);
 
     // The SelectedOutput of an item after a move from the source stack to the target stack.
-    // A move inside the root stack keeps it. A move into the root stack gives the output that the item showed on.
+    // A move inside the root stack keeps it. A move into the root stack gives OutputAfterMoveToTheRoot.
     // A move into a group gives 0 only when the item has no other use at the root.
     public int OutputAfterMove(IControl item, PrefabManager source, PrefabManager target)
     {
         if (IsRoot(target.Collection))
-            return OutputOf(item, source);
+        {
+            if (IsRoot(source.Collection))
+                return OutputOfRootItem(item);
+
+            return OutputAfterMoveToTheRoot(source);
+        }
 
         if (HasUseAtTheRootOutside(item, source.Collection))
             return OutputOfRootItem(item);
 
         return 0;
+    }
+
+    // The SelectedOutput of an item that comes to the root stack from a list under a root item: the output that the list showed on.
+    // A list that showed on no output gives 1: a root item on output 0 shows on no output.
+    public int OutputAfterMoveToTheRoot(PrefabManager source)
+    {
+        var shown = OutputOf(source);
+        if (shown == 0)
+            return 1;
+
+        return shown;
     }
 
     private bool HasUseAtTheRootOutside(IControl item, CollectionManager source)

@@ -7,6 +7,7 @@ using CMiX.Core.Modulation.Modifiers;
 using CMiX.Core.Prefabs.Managers;
 using CMiX.Core.Rendering.Cameras;
 using CMiX.Core.Tests.Support;
+using CMiX.Core.Texturing.Filters;
 using CMiX.Foundation;
 using CMiX.Foundation.Undo;
 using Microsoft.Extensions.DependencyInjection;
@@ -174,6 +175,19 @@ public class StackRulesTests
     }
 
     [Fact]
+    public void MoveItemInNewScene_ToTheRootFromOutputZero_GivesOutputOne()
+    {
+        var group = AddGroup(Root, 0);
+        var from = AddScene(group.LayerManager);
+        from.ModelEntityManager.AddItem(typeof(Entity));
+        var entity = from.ModelEntityManager.ManagerData.Items[0];
+
+        var scene = (Layer)rules.MoveItemInNewScene(entity, from.ModelEntityManager, Root, 1);
+
+        Assert.Equal(1, scene.SelectedOutput.Value);
+    }
+
+    [Fact]
     public void MoveItemInNewScene_AContentThatIsNotInTheSource_ChangesNothing()
     {
         var group = AddGroup(Root, 1);
@@ -316,6 +330,33 @@ public class StackRulesTests
     }
 
     [Fact]
+    public void GroupItems_AFilterInFront_GivesTheGroupTheOutputOfTheFirstComposable()
+    {
+        Root.AddItem(typeof(Blur));
+        var filter = Root.ManagerData.Items[^1];
+        var b = AddGroup(Root, 2);
+        var c = AddGroup(Root, 3);
+
+        var group = Assert.IsType<Composition>(rules.GroupItems(Root, [filter, b, c], b));
+
+        Assert.Equal(new IControl[] { filter, b, c }, group.LayerManager.ManagerData.Items);
+        Assert.Equal(2, group.SelectedOutput.Value);
+    }
+
+    [Fact]
+    public void GroupItems_InAGroup_GivesTheNewGroupOutputZero()
+    {
+        var root = AddGroup(Root, 3);
+        var x = AddGroup(root.LayerManager, 0);
+        var y = AddGroup(root.LayerManager, 0);
+
+        var group = Assert.IsType<Composition>(rules.GroupItems(root.LayerManager, [x, y], x));
+
+        Assert.Equal(new IControl[] { group }, root.LayerManager.ManagerData.Items);
+        Assert.Equal(0, group.SelectedOutput.Value);
+    }
+
+    [Fact]
     public void GroupItems_AnItemOfAnotherStack_ChangesNothing()
     {
         var a = AddGroup(Root, 1);
@@ -342,6 +383,19 @@ public class StackRulesTests
         Assert.True(result.Moved);
         Assert.Equal(new IControl[] { root, nested }, Root.ManagerData.Items);
         Assert.Equal(3, nested.SelectedOutput.Value);
+    }
+
+    [Fact]
+    public void MoveItem_ToTheRootFromOutputZero_GivesOutputOne()
+    {
+        var root = AddGroup(Root, 0);
+        var nested = AddGroup(root.LayerManager, 0);
+
+        rules.MoveItem(nested, root.LayerManager, Root, 1);
+
+        Assert.Equal(new IControl[] { root, nested }, Root.ManagerData.Items);
+        Assert.Equal(1, nested.SelectedOutput.Value);
+        Assert.Equal(0, root.SelectedOutput.Value);
     }
 
     [Fact]

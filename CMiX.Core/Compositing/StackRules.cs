@@ -62,7 +62,7 @@ public class StackRules
         if (stack.CanAddExistingItem?.Invoke(content) == false)
             return null;
 
-        var shownOutput = outputRules.OutputOf(source);
+        var output = outputRules.OutputAfterMoveToTheRoot(source);
 
         IControl newScene = null;
         stack.AddItem(typeof(Layer), added =>
@@ -75,9 +75,8 @@ public class StackRules
             if (content is IPrefab prefab)
                 scene.Name.Value = prefab.Name.Value;
 
-            // A root item on output 0 shows on no output.
             if (IsRoot(stack))
-                scene.SelectedOutput.Value = shownOutput == 0 ? 1 : shownOutput;
+                scene.SelectedOutput.Value = output;
         });
 
         return newScene;
@@ -100,6 +99,7 @@ public class StackRules
     }
 
     // Puts the items into a new group at the place of the active item. The items keep their order in the group. One undo step.
+    // At the root the group gets the output of its first item from the front that shows on an output. In a group it gets output 0.
     // An active item that is not one of the items, an item that is not in the stack, or an item that cannot leave the stack,
     // changes nothing and gives null.
     public IControl GroupItems(PrefabManager stack, IReadOnlyList<IControl> items, IControl activeItem)
@@ -117,7 +117,7 @@ public class StackRules
 
         // The items above the active item leave the stack, so the group ends at the place of the active item.
         var index = stackItems.IndexOf(activeItem);
-        var groupOutput = outputRules.OutputOf(ordered[0], stack);
+        var groupOutput = ordered.Select(item => outputRules.OutputOf(item, stack)).FirstOrDefault(output => output != 0);
 
         IControl group = null;
         stack.AddItem(typeof(Composition), added =>
@@ -133,8 +133,7 @@ public class StackRules
                 WriteOutput(ordered[i], outputs[i]);
             }
 
-            if (IsRoot(stack))
-                WriteOutput(group, groupOutput);
+            WriteOutput(group, IsRoot(stack) ? groupOutput : 0);
         });
 
         return group;

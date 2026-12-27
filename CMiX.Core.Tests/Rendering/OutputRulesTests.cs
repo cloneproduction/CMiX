@@ -108,6 +108,23 @@ public class OutputRulesTests
     }
 
     [Fact]
+    public void OutputAfterMove_ToTheRootFromOutputZero_GivesOne()
+    {
+        root.SelectedOutput.Value = 0;
+
+        Assert.Equal(1, rules.OutputAfterMove(nested, root.LayerManager, project.CompositionManager));
+        Assert.Equal(1, rules.OutputAfterMoveToTheRoot(root.LayerManager));
+    }
+
+    [Fact]
+    public void OutputAfterMove_InsideTheRootOnOutputZero_KeepsZero()
+    {
+        root.SelectedOutput.Value = 0;
+
+        Assert.Equal(0, rules.OutputAfterMove(root, project.CompositionManager, project.CompositionManager));
+    }
+
+    [Fact]
     public void OutputAfterMove_IntoAGroup_GivesZero()
     {
         project.CompositionManager.AddItem(typeof(Composition));

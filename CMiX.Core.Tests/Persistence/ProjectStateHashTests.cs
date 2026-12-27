@@ -28,6 +28,20 @@ public class ProjectStateHashTests
     }
 
     [Fact]
+    public void Compute_AfterAChangeOfThePreviewItem_GivesTheSameHash()
+    {
+        var project = NewProject();
+        project.CompositionManager.AddItem(typeof(Composition));
+        var before = ProjectStateHash.Compute(project);
+
+        project.PreviewItem.Value = project.CompositionManager.ManagerData.Items[0].ID;
+
+        Assert.Equal(before, ProjectStateHash.Compute(project));
+        Assert.Equal(before, ProjectStateHash.Compute((ProjectModel)project.ToModel()));
+        Assert.NotEqual(Guid.Empty, ((ProjectModel)project.ToModel()).PreviewItem.Value);
+    }
+
+    [Fact]
     public void Compute_AfterAnEdit_GivesAnotherHash()
     {
         var project = NewProject();

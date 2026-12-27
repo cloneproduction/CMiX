@@ -1162,7 +1162,7 @@ public class RenderStepProcessorTests
     }
 
     [Fact]
-    public void PreviewContext_ARootFilter_IsZero()
+    public void PreviewContext_ARootFilterWithNoItemBelow_IsZero()
     {
         AddComposition(1);
         var filter = AddToRoot(typeof(Blur));
@@ -1173,6 +1173,75 @@ public class RenderStepProcessorTests
         Assert.Equal(0, processor.PreviewContext);
         Assert.Equal(-1, processor.PreviewTarget);
         Assert.Equal([-1, 1], processor.Outputs);
+    }
+
+    [Fact]
+    public void PreviewContext_ARootFilter_ShowsTheOutputOfTheItemBelowItUpToThatFilter()
+    {
+        var above = AddToRoot(typeof(Layer), 1);
+        var displace = AddToRoot(typeof(Displace));
+        var scene = AddToRoot(typeof(Layer), 1);
+        processor.DrawsPreview = true;
+
+        project.PreviewItem.Value = displace.ID;
+
+        Assert.Equal(-1, processor.PreviewContext);
+        var steps = processor.GetSteps(processor.PreviewContext);
+        Assert.Equal([RenderStepKind.Scene, RenderStepKind.Blend, RenderStepKind.Filter], KindsOf(steps));
+        Assert.Equal(scene.ID, steps[0].ItemId);
+        Assert.Equal([scene.ID], steps[1].ItemIds);
+        Assert.Equal([displace.ID], steps[^1].ItemIds);
+        Assert.Equal(steps[1].Target, steps[^1].Source);
+        Assert.Equal(steps[^1].Target, processor.PreviewTarget);
+        Assert.DoesNotContain(steps, step => step.ItemId == above.ID);
+        Assert.Same(processor.HiddenGroup, processor.GetComposable(processor.PreviewContext));
+        Assert.Equal($"preview/1/root/{scene.ID}", steps[^1].Key);
+
+        project.PreviewItem.Value = above.ID;
+        project.PreviewItem.Value = displace.ID;
+
+        Assert.Equal([RenderStepKind.Scene, RenderStepKind.Blend, RenderStepKind.Filter], KindsOf(processor.GetSteps(processor.PreviewContext)));
+    }
+
+    [Fact]
+    public void PreviewContext_ARootFilterOverAnItemOfAnotherOutput_ShowsTheOutputOfTheNearestItem()
+    {
+        var blur = AddToRoot(typeof(Blur));
+        var near = AddToRoot(typeof(Layer), 2);
+        var far = AddToRoot(typeof(Layer), 1);
+        processor.DrawsPreview = true;
+
+        project.PreviewItem.Value = blur.ID;
+
+        var steps = processor.GetSteps(processor.PreviewContext);
+        Assert.Equal([RenderStepKind.Scene, RenderStepKind.Blend, RenderStepKind.Filter], KindsOf(steps));
+        Assert.Equal(near.ID, steps[0].ItemId);
+        Assert.DoesNotContain(steps, step => step.ItemId == far.ID);
+    }
+
+    [Fact]
+    public void GetSteps_AHiddenPreviewFilter_EndsAtThePlaceOfThatFilter()
+    {
+        var group = AddComposition(0);
+        var checker = AddToStack(group, typeof(CheckerBoard));
+        var mosaic = AddToTop(group, typeof(Mosaic));
+        var rectangle = AddToTop(group, typeof(Rectangle));
+        processor.DrawsPreview = true;
+        project.PreviewItem.Value = mosaic.ID;
+
+        mosaic.Hidden.Value = true;
+
+        var steps = processor.GetSteps(processor.PreviewContext);
+        Assert.Equal([RenderStepKind.Texture, RenderStepKind.Blend], KindsOf(steps));
+        Assert.Equal(checker.ID, steps[0].ItemId);
+        Assert.Equal([checker.ID], steps[1].ItemIds);
+        Assert.DoesNotContain(steps, step => step.ItemId == rectangle.ID);
+
+        mosaic.Hidden.Value = false;
+
+        steps = processor.GetSteps(processor.PreviewContext);
+        Assert.Equal([RenderStepKind.Texture, RenderStepKind.Blend, RenderStepKind.Filter], KindsOf(steps));
+        Assert.Equal([mosaic.ID], steps[^1].ItemIds);
     }
 
     [Fact]
@@ -1297,6 +1366,80 @@ public class RenderStepProcessorTests
         Assert.Equal([back.ID, front.ID], steps[2].ItemIds);
         Assert.Equal([filter.ID], steps[^1].ItemIds);
         Assert.Equal(steps[^1].Target, processor.GetFinalOutputTarget(1));
+    }
+
+    // The steps of a context with no target number: the kind, the item, the items and the place of each target that a step reads.
+    private string[] ShapeOf(int context)
+    {
+        var steps = processor.GetSteps(context);
+        var places = steps.Select((step, index) => (step.Target, index)).ToDictionary(pair => pair.Target, pair => pair.index);
+        places.Add(-1, -1);
+        return steps
+            .Select(step => $"{step.Kind} {step.ItemId} [{string.Join(",", step.ItemIds)}] {places[step.Source]} [{string.Join(",", step.Targets.Select(target => places[target]))}] {step.IsHiddenGroup}")
+            .ToArray();
+    }
+
+    [Fact]
+    public void GetSteps_AFinalOutputUnderARootFilterBetweenTwoOutputs_RunsTheFilterAsTheWall()
+    {
+        var blur = AddToRoot(typeof(Blur));
+        var a = AddToRoot(typeof(Layer), 1);
+        AddToRoot(typeof(Layer), 2);
+        var c = AddToRoot(typeof(Layer), 1);
+
+        processor.DrawsPreview = true;
+
+        var wall = ShapeOf(1);
+        var final = ShapeOf(FinalContextOf(1));
+        Assert.Equal(wall, final[..^1]);
+        var filters = processor.GetSteps(FinalContextOf(1)).Where(step => step.Kind == RenderStepKind.Filter).ToArray();
+        Assert.Equal(2, filters.Length);
+        Assert.All(filters, step => Assert.Equal([blur.ID], step.ItemIds));
+        Assert.Equal([$"final/1/root/{c.ID}", $"final/1/root/{a.ID}"], filters.Select(step => step.Key));
+        var last = processor.GetSteps(FinalContextOf(1))[^1];
+        AssertStep(last, RenderStepKind.Blend, processor.HiddenGroup.ID, processor.GetFinalOutputTarget(1), -1);
+        Assert.Equal([Guid.Empty, Guid.Empty], last.ItemIds);
+        Assert.Equal(filters.Select(step => step.Target), last.Targets);
+    }
+
+    [Fact]
+    public void Key_AFinalContext_IsTheSameWithAndWithoutAPreviewItem()
+    {
+        var group = AddComposition(1);
+        var blur = AddToTop(group, typeof(Blur));
+        processor.DrawsPreview = true;
+        var before = Assert.Single(processor.GetSteps(FinalContextOf(1)), step => step.Kind == RenderStepKind.Filter);
+
+        project.PreviewItem.Value = group.ID;
+        var after = Assert.Single(processor.GetSteps(FinalContextOf(1)), step => step.Kind == RenderStepKind.Filter);
+
+        Assert.Equal($"final/1/{blur.ID}", before.Key);
+        Assert.Equal(before.Key, after.Key);
+        Assert.NotEqual(before.Target, after.Target);
+        Assert.Equal($"preview/{blur.ID}", Assert.Single(processor.GetSteps(processor.PreviewContext), step => step.Kind == RenderStepKind.Filter).Key);
+
+        project.PreviewItem.Value = Guid.Empty;
+
+        Assert.Equal(before.Key, Assert.Single(processor.GetSteps(FinalContextOf(1)), step => step.Kind == RenderStepKind.Filter).Key);
+    }
+
+    [Fact]
+    public void Key_AWornGroup_StaysWhenASecondGroupGetsWorn()
+    {
+        var wall = AddComposition(2);
+        var worn = AddWornGroup();
+        var blur = AddToTop(worn, typeof(Blur));
+        Wear((Layer)Layers(wall)[0], worn);
+        var before = Assert.Single(processor.GetSteps(-1), step => step.Kind == RenderStepKind.Filter);
+
+        var second = AddWornGroup();
+        Wear((Layer)Layers(wall)[1], second);
+        var context = Assert.Single(processor.Outputs, output => ReferenceEquals(processor.GetComposable(output), worn));
+        var after = Assert.Single(processor.GetSteps(context), step => step.Kind == RenderStepKind.Filter);
+
+        Assert.Equal(-2, context);
+        Assert.Equal($"worn/{worn.ID}/{blur.ID}", before.Key);
+        Assert.Equal(before.Key, after.Key);
     }
 
     [Fact]

@@ -3,7 +3,9 @@
 
 using System;
 using Avalonia.Headless.XUnit;
+using CMiX.Studio.Avalonia.Shell.Persistence;
 using CMiX.Studio.Avalonia.Tests.Support;
+using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 
 namespace CMiX.Studio.Avalonia.Tests.Preview;
@@ -14,6 +16,31 @@ public class PreviewSelectionTests : IDisposable
     private readonly TestWindows windows = new();
 
     public void Dispose() => windows.Dispose();
+
+    // The selected item of each list is saved in the project, so the rows of this test are the selected items of their lists.
+    [AvaloniaFact]
+    public void SelectedNode_TheSelectedItemOfItsList_GivesNoUnsavedChanges()
+    {
+        var screen = TreeMainScreen.Show(windows, layers: 2);
+        var changes = screen.Provider.GetRequiredService<UnsavedChanges>();
+        var preview = screen.ViewModel.Project.PreviewItem;
+        var selectedLayer = screen.Composition.LayerManager.ManagerData.SelectedIndex;
+        screen.Tree.SelectedNode = screen.CompositionNode;
+        TestServiceProviderFactory.Pump();
+        changes.MarkSaved();
+
+        screen.Tree.SelectedNode = screen.LayerNode(selectedLayer);
+        TestServiceProviderFactory.Pump();
+
+        Assert.Equal(screen.Layer(selectedLayer).ID, preview.Value);
+        Assert.False(changes.HasChanges);
+
+        screen.Tree.SelectedNode = screen.CompositionNode;
+        TestServiceProviderFactory.Pump();
+
+        Assert.Equal(screen.Composition.ID, preview.Value);
+        Assert.False(changes.HasChanges);
+    }
 
     [AvaloniaFact]
     public void RemoveItem_ThePinnedPreviewItem_ClearsIt()
