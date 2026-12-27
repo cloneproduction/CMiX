@@ -32,7 +32,7 @@ internal sealed class RedisConnection : IAsyncDisposable
 
     public string LastError => _lastError;
 
-    private static ConfigurationOptions ConfigurationOf(SyncOptions options)
+    internal static ConfigurationOptions ConfigurationOf(SyncOptions options)
     {
         var configuration = new ConfigurationOptions
         {
