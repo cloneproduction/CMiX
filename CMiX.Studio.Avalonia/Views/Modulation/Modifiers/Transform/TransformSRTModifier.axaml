@@ -25,8 +25,11 @@
         <ui:SelectorAxis3
             Caption="Flip"
             XIsChecked="{Binding DirectionXYZ.DirectionX.Value}"
+            XResetCommand="{Binding DirectionXYZ.DirectionX.ResetCommand}"
             YIsChecked="{Binding DirectionXYZ.DirectionY.Value}"
-            ZIsChecked="{Binding DirectionXYZ.DirectionZ.Value}" />
+            YResetCommand="{Binding DirectionXYZ.DirectionY.ResetCommand}"
+            ZIsChecked="{Binding DirectionXYZ.DirectionZ.Value}"
+            ZResetCommand="{Binding DirectionXYZ.DirectionZ.ResetCommand}" />
 
     </ui:StackPanelSections>
 

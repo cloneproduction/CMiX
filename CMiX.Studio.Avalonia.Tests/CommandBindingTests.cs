@@ -8,11 +8,13 @@ using Avalonia.Threading;
 using Avalonia.VisualTree;
 using CMiX.Core.Compositing;
 using CMiX.Core.Factories;
+using CMiX.Core.Modulation.Modifiers;
 using CMiX.Core.Modulation.Modulators;
 using CMiX.Core.Prefabs.Managers;
 using CMiX.Core.Tempo;
 using CMiX.Core.Tests.Support;
 using CMiX.Core.Texturing.Filters;
+using CMiX.Foundation.BaseControls;
 using CMiX.Studio.Avalonia.Prefabs;
 using CMiX.Studio.Avalonia.Presets;
 using CMiX.Studio.Avalonia.Shell.Networking;
@@ -20,7 +22,9 @@ using CMiX.Studio.Avalonia.Shell.Settings;
 using CMiX.Studio.Avalonia.Shell.Windows;
 using CMiX.Studio.Avalonia.Tests.Support;
 using CMiX.UI.Controls.Collection;
+using CMiX.UI.Controls.Vectors;
 using CMiX.UI.Panels;
+using CMiX.UI.Tests.Support;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 
@@ -53,6 +57,43 @@ public class CommandBindingTests : IDisposable
 
     private static List<ICommand?> CommandsOf(Control view) =>
         view.GetVisualDescendants().OfType<ICommandSource>().Select(source => source.Command).ToList();
+
+    [AvaloniaFact]
+    public void FlipModifier_ResetOfAnAxis_RestoresOnlyThisAxis()
+    {
+        var modifier = (FlipModifier)TestServiceProviderFactory.Create().GetRequiredService<ControlFactory>().Create(typeof(FlipModifier));
+
+        AssertEachAxisResetsAlone(new CMiX.Studio.Avalonia.Views.FlipModifier { DataContext = modifier }, modifier.DirectionXYZ);
+    }
+
+    [AvaloniaFact]
+    public void TransformSRTModifier_ResetOfAnAxis_RestoresOnlyThisAxis()
+    {
+        var modifier = (TransformSRTModifier)TestServiceProviderFactory.Create().GetRequiredService<ControlFactory>().Create(typeof(TransformSRTModifier));
+
+        AssertEachAxisResetsAlone(new CMiX.Studio.Avalonia.Views.TransformSRTModifier { DataContext = modifier }, modifier.DirectionXYZ);
+    }
+
+    private void AssertEachAxisResetsAlone(Control view, DirectionXYZ direction)
+    {
+        Show(view);
+        var toggles = view.GetVisualDescendants().OfType<SelectorAxis3>().Single().GetVisualDescendants().OfType<ToggleButton>().ToList();
+        GenericValue<bool>[] axes = [direction.DirectionX, direction.DirectionY, direction.DirectionZ];
+        Assert.Equal(axes.Length, toggles.Count);
+
+        for (var axis = 0; axis < axes.Length; axis++)
+        {
+            for (var time = 0; time < 2; time++)
+            {
+                foreach (var value in axes)
+                    value.Value = !value.OriginalValue;
+
+                MenuEntries.Click(MenuEntries.ById(ContextMenuRequest.Open(toggles[axis])!.Items, "value.reset"));
+
+                Assert.All(axes, (value, index) => Assert.Equal(index == axis, value.Value == value.OriginalValue));
+            }
+        }
+    }
 
     [AvaloniaFact]
     public void MenuMain_AboutEntry_HoldsTheShowAboutCommand()
