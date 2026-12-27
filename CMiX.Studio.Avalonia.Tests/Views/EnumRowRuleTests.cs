@@ -8,45 +8,55 @@ using System.Text.RegularExpressions;
 using CMiX.Studio.Avalonia.Tests.Support;
 using Xunit;
 
-namespace CMiX.Studio.Avalonia.Tests.Views.Texturing;
+namespace CMiX.Studio.Avalonia.Tests.Views;
 
-// An enum value of a texture view is a ComboBoxEnumValue. A list or a combo box written by hand needs a line in Allowed.
+// A combo box of an enum value is a ComboBoxEnumValue. One written by hand needs a line in Allowed.
+// A texture view shows no row of buttons for an enum value, so there the rule also reads each ListBoxCaptioned.
 public class EnumRowRuleTests
 {
-    private const string TexturingFolder = "CMiX.Studio.Avalonia/Views/Texturing";
+    private const string ViewsFolder = "CMiX.Studio.Avalonia/Views";
+    private const string TexturingFolder = "Texturing/";
 
     private static readonly Regex Comment = new("<!--.*?-->", RegexOptions.Singleline | RegexOptions.Compiled);
-    private static readonly Regex Row = new(@"<(?:[\w.]+:)?(?:ListBoxCaptioned|ComboBoxCaptioned)((?:\s+[\w:.]+\s*=\s*""[^""]*"")*)\s*/?>", RegexOptions.Compiled);
+    private static readonly Regex Row = new(@"<(?:[\w.]+:)?(?<control>ListBoxCaptioned|ComboBoxCaptioned)(?<attributes>(?:\s+[\w:.]+\s*=\s*""[^""]*"")*)\s*/?>", RegexOptions.Compiled);
     private static readonly Regex Selection = new(@"\s(?:SelectedItem|SelectedValue)\s*=\s*""\{Binding\s+(?:Path=)?([\w.]+)\.Value\s*[,}]", RegexOptions.Compiled);
 
     private const string HasGroups = "The list shows the blend modes in groups. A ComboBoxEnumValue has no groups.";
+    private const string HasIcons = "The list shows icons.";
 
-    // A file under Views/Texturing, the value of the row, and why the row stays written by hand.
+    // A file under Views, the value of the row, and why the row stays written by hand.
     private static readonly (string File, string Value, string Reason)[] Allowed =
     [
-        ("Filters/Spreading.axaml", "TapBlend", HasGroups),
-        ("PanelFilter.axaml", "Blend.BlendMode", HasGroups),
+        ("Assets/Mesh/Mesh.axaml", "MeshTypeSelector", HasIcons),
+        ("Compositing/SettingsComposableCompositing.axaml", "Compositing.BlendMode", HasGroups),
+        ("Entities/TextEntity.axaml", "Anchor", HasIcons),
+        ("Texturing/Filters/Spreading.axaml", "TapBlend", HasGroups),
+        ("Texturing/PanelFilter.axaml", "Blend.BlendMode", HasGroups),
     ];
+
+    private static bool IsInTheRule(string file, string control) =>
+        control == "ComboBoxCaptioned" || file.StartsWith(TexturingFolder, StringComparison.Ordinal);
 
     private static IEnumerable<(string File, string Value)> RowsByHand()
     {
-        var folder = Path.Combine(SourceTree.Root(), TexturingFolder);
+        var folder = Path.Combine(SourceTree.Root(), ViewsFolder);
         foreach (var file in Directory.GetFiles(folder, "*.axaml", SearchOption.AllDirectories))
         {
+            var relative = Path.GetRelativePath(folder, file).Replace('\\', '/');
             var text = Comment.Replace(File.ReadAllText(file), "");
             foreach (Match row in Row.Matches(text))
             {
-                var selection = Selection.Match(row.Groups[1].Value);
-                if (!selection.Success)
+                var selection = Selection.Match(row.Groups["attributes"].Value);
+                if (!selection.Success || !IsInTheRule(relative, row.Groups["control"].Value))
                     continue;
 
-                yield return (Path.GetRelativePath(folder, file).Replace('\\', '/'), selection.Groups[1].Value);
+                yield return (relative, selection.Groups[1].Value);
             }
         }
     }
 
     [Fact]
-    public void Scan_EveryEnumRowOfATextureView_IsAComboBoxEnumValue()
+    public void Scan_EveryEnumRow_IsAComboBoxEnumValue()
     {
         var wrong = RowsByHand()
             .Where(row => !Allowed.Any(a => a.File == row.File && a.Value == row.Value))

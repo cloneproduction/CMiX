@@ -6,6 +6,7 @@ using Avalonia.Data;
 using Avalonia.Headless.XUnit;
 using Avalonia.Layout;
 using Avalonia.VisualTree;
+using CMiX.Core.Compositing;
 using CMiX.Core.Factories;
 using CMiX.Core.Texturing.Filters;
 using CMiX.Foundation;
@@ -14,6 +15,7 @@ using CMiX.Hap.Playback;
 using CMiX.Shaders;
 using CMiX.Studio.Avalonia.Tests.Support;
 using CMiX.Studio.Avalonia.Views;
+using CMiX.Studio.Avalonia.Views.Compositing;
 using CMiX.UI.Controls.Choices;
 using CMiX.UI.Controls.Parts;
 using CMiX.UI.Positioning;
@@ -21,6 +23,9 @@ using CMiX.UI.Search;
 using CMiX.UI.Tests.Support;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
+using Blur = CMiX.Core.Texturing.Filters.Blur;
+using LFOModulator = CMiX.Core.Modulation.Modulators.LFOModulator;
+using LightEntity = CMiX.Core.Rendering.Lights.LightEntity;
 using SetAlpha = CMiX.Core.Texturing.Filters.SetAlpha;
 using VideoPlayer = CMiX.Core.Texturing.Sources.VideoPlayer;
 
@@ -276,5 +281,102 @@ public class ComboBoxEnumValueTests : IDisposable
 
         Assert.Equal(ControlPosition.Top, PositionedControl.GetPosition(BoxOf(top)));
         Assert.Equal(ControlPosition.Bottom, PositionedControl.GetPosition(BoxOf(bottom)));
+    }
+
+    // A row of a view, and the value of the model that it edits.
+    private sealed record EnumRow(ComboBoxCaptioned Row, dynamic Value)
+    {
+        public ComboBox Box => Row.GetVisualDescendants().OfType<ComboBox>().Single();
+        public Enum[] Members => Enum.GetValues(((object)Value.Value).GetType()).Cast<Enum>().ToArray();
+        public Enum OtherMember => Members.Last(member => !member.Equals((object)Value.Value));
+        public string? ShownCaption => Row.GetVisualDescendants().OfType<ContentCaptioned>().Single()
+            .GetVisualDescendants().OfType<TextBlock>().First().Text;
+    }
+
+    private EnumRow ShowRow(string caption)
+    {
+        var factory = TestServiceProviderFactory.Create().GetRequiredService<ControlFactory>();
+        var layer = (Layer)factory.Create(typeof(Layer));
+        var light = ((LightEntity)factory.Create(typeof(LightEntity))).Settings;
+        var blur = (Blur)factory.Create(typeof(Blur));
+        blur.ModulatorManager.AddItem(typeof(LFOModulator));
+        var lfo = (LFOModulator)blur.ModulatorManager.SelectedItem;
+        lfo.Easing.IsEnabled.Value = true;
+
+        (Control View, IControl Value) shown = caption switch
+        {
+            "Channel" => (new SettingsComposableMask { DataContext = layer }, layer.Mask.MaskChannel),
+            "Wave Type" => (new CMiX.Studio.Avalonia.Views.LFOModulator { DataContext = lfo }, lfo.WaveType),
+            "Type" => (new CMiX.Studio.Avalonia.Views.LightSettings { DataContext = light }, light.Type),
+            "Function" => (new CMiX.Studio.Avalonia.Views.Easing { DataContext = lfo.Easing }, lfo.Easing.Transition),
+            "Mode" => (new CMiX.Studio.Avalonia.Views.Easing { DataContext = lfo.Easing }, lfo.Easing.Mode),
+            _ => throw new ArgumentOutOfRangeException(nameof(caption)),
+        };
+        windows.Add(new Window { Content = shown.View, Width = 400, Height = 900 }).Show();
+        TestServiceProviderFactory.Pump();
+        var row = shown.View.GetVisualDescendants().OfType<ComboBoxCaptioned>().Single(combo => combo.Caption == caption);
+        return new EnumRow(row, shown.Value);
+    }
+
+    [AvaloniaTheory]
+    [InlineData("Channel", "通道")]
+    [InlineData("Wave Type", "波形类型")]
+    [InlineData("Type", "类型")]
+    [InlineData("Function", "函数")]
+    [InlineData("Mode", "模式")]
+    public void Row_OfAView_ShowsItsCaptionInEachLanguage(string caption, string chinese)
+    {
+        var row = ShowRow(caption);
+
+        Assert.Equal(caption, row.ShownCaption);
+        LanguageScope.Run(new() { [caption] = chinese }, () => Assert.Equal(chinese, row.ShownCaption));
+    }
+
+    [AvaloniaTheory]
+    [InlineData("Channel")]
+    [InlineData("Wave Type")]
+    [InlineData("Type")]
+    [InlineData("Function")]
+    [InlineData("Mode")]
+    public void Row_OfAView_ShowsItsValueAndTheNameOfEveryMember(string caption)
+    {
+        var row = ShowRow(caption);
+        Assert.Equal((object)row.Value.Value, row.Box.SelectedItem);
+
+        row.Box.IsDropDownOpen = true;
+        TestServiceProviderFactory.Pump();
+
+        Assert.Equal(row.Members, row.Box.Items.Cast<Enum>());
+        Assert.Equal(row.Members.Select(TypeDisplayName.OfValue), row.Members.Select((_, index) => EntryTextOf(row.Box, index)));
+    }
+
+    // The list makes only the entries in view, so it scrolls to the entry first.
+    private static string? EntryTextOf(ComboBox box, int index)
+    {
+        box.ScrollIntoView(index);
+        TestServiceProviderFactory.Pump();
+        return box.ContainerFromIndex(index)!.GetVisualDescendants().OfType<TextBlock>().Single().Text;
+    }
+
+    [AvaloniaTheory]
+    [InlineData("Channel")]
+    [InlineData("Wave Type")]
+    [InlineData("Type")]
+    [InlineData("Function")]
+    [InlineData("Mode")]
+    public void Row_OfAView_WritesThePickAndResets(string caption)
+    {
+        var row = ShowRow(caption);
+        var original = (object)row.Value.Value;
+        var picked = row.OtherMember;
+
+        row.Box.SelectedItem = picked;
+        TestServiceProviderFactory.Pump();
+        Assert.Equal(picked, (object)row.Value.Value);
+
+        row.Row.ResetCommand!.Execute(null);
+        TestServiceProviderFactory.Pump();
+        Assert.Equal(original, (object)row.Value.Value);
+        Assert.Equal(original, row.Box.SelectedItem);
     }
 }

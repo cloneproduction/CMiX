@@ -17,11 +17,7 @@
             Value="{Binding Value}"
             ResetCommand="{Binding ResetCommand}" />
 
-        <ui:ComboBoxCaptioned
-            Caption="Type"
-            ItemsSource="{Views:EnumValues {x:Type Lights:LightType}}"
-            ResetCommand="{Binding Type.ResetCommand}"
-            SelectedItem="{Binding Type.Value}" />
+        <Views:ComboBoxEnumValue Caption="Type" Value="{Binding Type}" />
 
         <ui:ToggleButtonCaptioned
             Caption="Show Helper"

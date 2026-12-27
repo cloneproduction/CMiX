@@ -3,7 +3,6 @@
     xmlns="https://github.com/avaloniaui"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:ui="https://github.com/cloneproduction/CMiX.UI"
-    xmlns:Mathematics="clr-namespace:VL.Lib.Mathematics;assembly=VL.CoreLib"
     xmlns:Views="clr-namespace:CMiX.Studio.Avalonia.Views"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     d:DesignWidth="400">
@@ -18,17 +17,9 @@
         <ui:StackPanelPositioned
             IsEnabled="{Binding IsEnabled.Value}">
 
-            <ui:ComboBoxCaptioned
-                Caption="Function"
-                ItemsSource="{Views:EnumValues {x:Type Mathematics:TweenerTransition}}"
-                ResetCommand="{Binding Transition.ResetCommand}"
-                SelectedItem="{Binding Transition.Value}" />
+            <Views:ComboBoxEnumValue Caption="Function" Value="{Binding Transition}" />
 
-            <ui:ComboBoxCaptioned
-                Caption="Mode"
-                ItemsSource="{Views:EnumValues {x:Type Mathematics:TweenerMode}}"
-                ResetCommand="{Binding Mode.ResetCommand}"
-                SelectedItem="{Binding Mode.Value}" />
+            <Views:ComboBoxEnumValue Caption="Mode" Value="{Binding Mode}" />
 
         </ui:StackPanelPositioned>
 

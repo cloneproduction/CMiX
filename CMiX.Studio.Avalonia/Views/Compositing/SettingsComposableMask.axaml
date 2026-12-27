@@ -16,11 +16,7 @@
             ResetCommand="{Binding Mask.MaskMode.ResetCommand}"
             SelectedItem="{Binding Mask.MaskMode.Value}" />
 
-        <ui:ComboBoxCaptioned
-            Caption="Channel"
-            ItemsSource="{Views:EnumValues {x:Type Texturing:MaskChannel}}"
-            ResetCommand="{Binding Mask.MaskChannel.ResetCommand}"
-            SelectedItem="{Binding Mask.MaskChannel.Value}" />
+        <Views:ComboBoxEnumValue Caption="Channel" Value="{Binding Mask.MaskChannel}" />
 
         <ui:ToggleButtonCaptioned 
             Caption="Invert" 
