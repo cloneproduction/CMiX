@@ -6,7 +6,7 @@ using Xunit;
 
 namespace CMiX.Studio.Avalonia.Tests;
 
-// Every Popup in the AXAML is opened by a toggle button through TogglePopup.Toggle. A new popup must not wire itself by hand.
+// No view writes a Popup by hand: a toggle that opens a dropdown is a ToggleButtonPopup.
 // The popups in the Themes folder are parts of control templates, such as the drop-down of a ComboBox. The control opens them.
 // Every Popup, Flyout, MenuFlyout and ContextMenu opens at a place of PopupAnchoring. Only the shared parts make a popup in code.
 // Only CMiX.UI/Popups sets the placement and the offsets of a popup. Tooltips are not popups here.

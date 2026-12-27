@@ -148,7 +148,7 @@ public class CommandBindingTests : IDisposable
     }
 
     [AvaloniaFact]
-    public void TheSelectorPrefab_MinusButton_HoldsTheCommandThatClearsTheSelection()
+    public void SelectorPrefab_MinusButton_HoldsTheCommandThatClearsTheSelection()
     {
         var manager = LayerManagerWithItems(2);
         var view = new CMiX.Studio.Avalonia.Views.Prefabs.SelectorPrefab { DataContext = manager, ItemsSource = manager.ManagerData.Items };

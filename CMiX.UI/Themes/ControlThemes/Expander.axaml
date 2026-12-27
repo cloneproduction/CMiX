@@ -254,7 +254,6 @@
     <!-- Open by default, as Expander is. A section that starts closed sets IsExpanded to False itself. -->
     <Setter Property="IsExpanded" Value="True" />
     <Setter Property="Background" Value="{DynamicResource SurfacePanelBrush}" />
-    <!-- CHANGED: was Transparent -->
     <Setter Property="Foreground" Value="{DynamicResource ForegroundBrush}" />
     <Setter Property="HorizontalContentAlignment" Value="Stretch" />
     <Setter Property="VerticalContentAlignment" Value="Stretch" />

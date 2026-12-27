@@ -321,7 +321,7 @@ internal sealed class PopupSession : IDisposable
         child.RemoveHandler(InputElement.KeyDownEvent, OnUserInput);
     }
 
-    // The offset of the anchor entry is kept when the open is complete. Then a scroll, a filter or a collapsed group moves the entries
+    // The offset of the anchor entry is kept when the open is complete. Then a scroll or a filter moves the entries
     // and not the card. A changed offset places the popup once more. Until then the card follows the anchor entry.
     // A popup UnderCursor then keeps its position, so a card that gets shorter does not move to the pointer.
     private void SettleTheEntryOffset()

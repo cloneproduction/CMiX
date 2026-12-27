@@ -169,11 +169,7 @@ public class NumericInput : TemplatedControl, IModeTemporary
 
     private void EnterEditMode()
     {
-        // The theme keeps the control hidden through IsVisible until editing starts,
-        // and Avalonia never measures an invisible control, so the template is not
-        // applied yet on the first edit. Become visible first and force the template
-        // so PART_TextBox exists. The control overlaps the value display in the same
-        // grid cell, so toggling IsVisible causes no layout shift.
+        // A hidden control has no template yet: shows itself and applies the template, so PART_TextBox exists.
         IsVisible = true;
         ApplyTemplate();
         if (_textBox is null)

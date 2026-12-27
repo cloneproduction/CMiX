@@ -10,7 +10,7 @@ using Avalonia.VisualTree;
 namespace CMiX.UI.Menus;
 
 // Which entry of a menu opens under the pointer, as in Blender. The menu that opens at the pointer puts
-// the middle of the anchor entry on the pointer (see PopupFrame).
+// the middle of the anchor entry on the pointer (see UnderCursorStrategy).
 // The window remembers the entry that the user used last in each menu, so the next menu of the same key can open on the same entry.
 // An entry is known by its Id, never by its label. The label is for people and can change or be translated.
 // An Id has a prefix for its menu, such as "value.copy", so the ids of two menus never meet.

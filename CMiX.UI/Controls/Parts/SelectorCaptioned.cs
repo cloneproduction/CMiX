@@ -186,9 +186,7 @@ public abstract class SelectorCaptioned : UserControlCaptioned, IValueText
         set => SetValue(ResetCommandProperty, value);
     }
 
-    // Reserves space on the right for a control like ButtonModulatorAssign, so a ComboBox
-    // with a trailing button lines up with a plain one - see DragValue.TrailingContent for
-    // the same mechanism on the other value editors.
+    // Keeps room on the right for a control like ButtonModulatorAssign.
     public static readonly StyledProperty<object> TrailingContentProperty =
         AvaloniaProperty.Register<SelectorCaptioned, object>(nameof(TrailingContent));
     public object TrailingContent

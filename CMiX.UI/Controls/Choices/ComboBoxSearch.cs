@@ -16,8 +16,9 @@ using CMiX.UI.Search;
 namespace CMiX.UI.Controls.Choices;
 
 // Gives a ComboBox a search field at the top of its drop-down. The theme of the ComboBox holds the field (a TextBoxSearch named
-// PART_ComboSearch) and shows it when IsSearchable is true. The field finds the words
-// of the search in the text of the entries, in any order and in any case. Down and Up move a highlight over the entries that are left, and Enter picks the highlighted entry. The highlight starts on the selected entry, or on the first entry that is left.
+// PART_ComboSearch) and shows it when IsSearchable is true. The field finds the words of the search in the text of the
+// entries, in any order and in any case. Down and Up move a highlight over the entries that are left, and Enter picks the
+// highlighted entry. The highlight starts on the selected entry, or on the first entry that is left.
 // The field is empty each time the drop-down opens, and it has the focus.
 // The entries are not virtualized, so every entry exists and the filter reaches all of them. Use it for a list of some tens of entries.
 public static class ComboBoxSearch

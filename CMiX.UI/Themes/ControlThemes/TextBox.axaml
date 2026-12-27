@@ -3,8 +3,6 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:ui="https://github.com/cloneproduction/CMiX.UI">
 
-    <!-- Template structure follows the Avalonia Simple theme TextBox skeleton with CMiX visual properties applied -->
-
     <!-- The look of every text field: the frame BorderInput, with the darker fill while the field has the focus. -->
     <ControlTheme x:Key="TextBoxInput" TargetType="TextBox">
         <Setter Property="CaretBrush" Value="{DynamicResource ForegroundBrush}" />

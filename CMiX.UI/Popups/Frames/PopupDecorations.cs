@@ -14,7 +14,7 @@ namespace CMiX.UI.Popups.Frames;
 // Gives the child of a placed popup its width, its title and its tip. The options are the popup, the flyout or the context menu.
 internal static class PopupDecorations
 {
-    // The content of a flyout is a card inside the presenter of the flyout. It reads the side itself, as a PopupCard does.
+    // The content of a flyout is a card inside the presenter of the flyout. The session gives it the side too.
     internal static Control? CardOf(Control child) => (child as FlyoutPresenter)?.Content as Control;
 
     internal static bool ShowsTip(AvaloniaObject? options) => options is not null && PopupTip.GetShows(options);
@@ -41,7 +41,7 @@ internal static class PopupDecorations
             PopupTitle.SetText(child, title);
     }
 
-    // A flyout shows its tip on its PopupCard, a menu on its frame. An open without PopupTip.Shows hides the tip of the last open.
+    // A flyout shows its tip on its PopupCard, a menu and a dropdown on their frame. An open without PopupTip.Shows hides the tip of the last open.
     internal static void GiveTip(Control child, PlacementResult result, AvaloniaObject? options)
     {
         if (CardOf(child) is PopupCard card)

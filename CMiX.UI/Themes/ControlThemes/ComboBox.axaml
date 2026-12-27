@@ -79,7 +79,6 @@
         </Style>
     </ControlTheme>
 
-    <!-- Structural skeleton from Avalonia.Themes.Simple ComboBox, CMiX visuals applied -->
     <ControlTheme x:Key="{x:Type ComboBox}" TargetType="ComboBox">
         <Setter Property="ItemsPanel" Value="{StaticResource ItemsPanelEntries}" />
         <Setter Property="Background" Value="{DynamicResource SurfaceRaisedBrush}" />

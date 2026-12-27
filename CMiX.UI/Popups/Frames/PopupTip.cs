@@ -41,7 +41,7 @@ public class PopupTip : Control
     }
 
     // True: a popup at a place (see PopupAnchoring.Use) keeps the room of the tip between the card and its anchor.
-    // Set it on the popup, the flyout or the context menu. The use gives the result of the placement to its PopupCard.
+    // Set it on the popup, the flyout or the context menu. The use gives the result of the placement to its card or its frame.
     public static readonly AttachedProperty<bool> ShowsProperty =
         AvaloniaProperty.RegisterAttached<PopupTip, AvaloniaObject, bool>("Shows");
 
