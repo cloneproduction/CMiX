@@ -19,6 +19,9 @@ namespace CMiX.UI.Tests.Controls.ColorPicker;
 // Ctrl and the wheel over a SelectorColor step the HSV value of its color. Hue, saturation and alpha stay.
 public class SelectorColorWheelTests
 {
+    // The part of the HSV value that one step of the wheel adds or takes.
+    private const double ValueStep = 0.05;
+
     // One step of 8 bits, the rounding of the hex string.
     private const double ByteTolerance = 1.0 / 255;
 
@@ -56,7 +59,7 @@ public class SelectorColorWheelTests
         Wheel(shown.Swatch, KeyModifiers.Control, 1);
 
         var after = HsvOf(shown.Selector.SelectedColor);
-        Assert.Equal(before.V + SelectorColor.WheelValueStep, after.V, ByteTolerance);
+        Assert.Equal(before.V + ValueStep, after.V, ByteTolerance);
         Assert.Equal(before.H!.Value, after.H!.Value, HueTolerance);
         Assert.Equal(before.S!.Value, after.S!.Value, 0.01);
     }
@@ -69,7 +72,7 @@ public class SelectorColorWheelTests
 
         Wheel(shown.Swatch, KeyModifiers.Control, -1);
 
-        Assert.Equal(before.V - SelectorColor.WheelValueStep, HsvOf(shown.Selector.SelectedColor).V, ByteTolerance);
+        Assert.Equal(before.V - ValueStep, HsvOf(shown.Selector.SelectedColor).V, ByteTolerance);
     }
 
     [AvaloniaFact]
@@ -90,7 +93,7 @@ public class SelectorColorWheelTests
     {
         var shown = Show("#FF336699");
         var before = HsvOf(shown.Selector.SelectedColor);
-        var steps = (int)System.Math.Ceiling(before.V / SelectorColor.WheelValueStep);
+        var steps = (int)System.Math.Ceiling(before.V / ValueStep);
 
         for (var i = 0; i < steps; i++)
             Wheel(shown.Swatch, KeyModifiers.Control, -1);
@@ -116,7 +119,7 @@ public class SelectorColorWheelTests
 
         var after = HsvOf(shown.Selector.SelectedColor);
         Assert.Equal(before.H!.Value, after.H!.Value, HueTolerance);
-        Assert.Equal(before.V + SelectorColor.WheelValueStep, after.V, ByteTolerance);
+        Assert.Equal(before.V + ValueStep, after.V, ByteTolerance);
     }
 
     [AvaloniaFact]

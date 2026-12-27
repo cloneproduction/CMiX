@@ -52,7 +52,7 @@
                         <!-- RenderTransformOrigin is top left to match the WPF scaling behavior -->
                         <Ellipse
                             Name="PART_CursorEllipse"
-                            Fill="{Binding SelectedColor, RelativeSource={RelativeSource TemplatedParent}, Converter={StaticResource ColorToBrush}, ConverterParameter='all'}"
+                            Fill="{Binding SelectedColor, RelativeSource={RelativeSource TemplatedParent}, Converter={StaticResource ColorToBrush}}"
                             Height="12"
                             RenderTransformOrigin="0,0"
                             Stroke="Black"

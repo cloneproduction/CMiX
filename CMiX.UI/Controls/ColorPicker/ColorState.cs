@@ -16,10 +16,7 @@ public record struct ColorState
     double hsvSaturation;
     double hsvValue;
 
-    double hslSaturation;
-    double hslLightness;
-
-    public ColorState(double r, double g, double b, double a, double h, double hsvS, double v, double hslS, double l)
+    public ColorState(double r, double g, double b, double a, double h, double hsvS, double v)
     {
         red = r;
         green = g;
@@ -28,8 +25,6 @@ public record struct ColorState
         hue = h;
         hsvSaturation = hsvS;
         hsvValue = v;
-        hslSaturation = hslS;
-        hslLightness = l;
     }
 
     public double Alpha { get; set; }
@@ -93,35 +88,6 @@ public record struct ColorState
             FromHsv();
         }
     }
-    public double HslHue
-    {
-        get => hue;
-        set
-        {
-            hue = value;
-            FromHsl();
-        }
-    }
-
-    public double HslSaturation
-    {
-        get => hslSaturation;
-        set
-        {
-            hslSaturation = value;
-            FromHsl();
-        }
-    }
-
-    public double HslLightness
-    {
-        get => hslLightness;
-        set
-        {
-            hslLightness = value;
-            FromHsl();
-        }
-    }
 
     private void FromRgb()
     {
@@ -130,9 +96,6 @@ public record struct ColorState
         hue = hsv.H ?? hue;
         hsvSaturation = hsv.S ?? hsvSaturation;
         hsvValue = hsv.V;
-        var hsl = ColorSpace.RgbToHsl(rgb);
-        hslSaturation = hsl.S ?? hslSaturation;
-        hslLightness = hsl.L;
     }
 
     private void FromHsv()
@@ -142,20 +105,5 @@ public record struct ColorState
         red = rgb.R;
         green = rgb.G;
         blue = rgb.B;
-        var hsl = ColorSpace.HsvToHsl(hsv);
-        hslSaturation = hsl.S ?? hslSaturation;
-        hslLightness = hsl.L;
-    }
-
-    private void FromHsl()
-    {
-        var hsl = new Hsl(hue, hslSaturation, hslLightness);
-        var rgb = ColorSpace.HslToRgb(hsl);
-        red = rgb.R;
-        green = rgb.G;
-        blue = rgb.B;
-        var hsv = ColorSpace.HslToHsv(hsl);
-        hsvSaturation = hsv.S ?? hsvSaturation;
-        hsvValue = hsv.V;
     }
 }

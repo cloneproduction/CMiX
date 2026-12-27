@@ -13,7 +13,7 @@ public class ColorPickerBase : UserControl, IColorStateStorage
 {
     public static readonly StyledProperty<ColorState> ColorStateProperty =
         AvaloniaProperty.Register<ColorPickerBase, ColorState>(nameof(ColorState),
-            new ColorState(0, 0, 0, 1, 0, 0, 0, 0, 0));
+            new ColorState(0, 0, 0, 1, 0, 0, 0));
 
     public ColorState ColorState
     {

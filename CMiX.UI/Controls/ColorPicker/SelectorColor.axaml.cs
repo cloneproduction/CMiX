@@ -49,7 +49,7 @@ public partial class SelectorColor : UserControlCaptioned, IValueText
     }
 
     // Ctrl and the wheel step the HSV value by this part of the range.
-    public const double WheelValueStep = 0.05;
+    private const double WheelValueStep = 0.05;
 
     // The last HSV of a wheel step. It keeps the hue and the saturation when the value goes through black.
     private Hsv _wheelHsv;

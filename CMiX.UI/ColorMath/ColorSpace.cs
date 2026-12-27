@@ -5,7 +5,7 @@ using System;
 
 namespace CMiX.UI.ColorMath;
 
-// H is null when the colour has no hue. S is null for black, and HsvToHsl also gives a null S for white.
+// H is null when the colour has no hue. S is null for black.
 internal static class ColorSpace
 {
     public static Hsv RgbToHsv(Rgb rgb)
@@ -16,26 +16,6 @@ internal static class ColorSpace
 
         double delta = max - min;
         return new Hsv(Hue(rgb, max, delta), delta / max, max);
-    }
-
-    public static Hsl RgbToHsl(Rgb rgb)
-    {
-        double min = Math.Min(rgb.R, Math.Min(rgb.G, rgb.B)), max = Math.Max(rgb.R, Math.Max(rgb.G, rgb.B));
-        if (max == 0)
-            return new Hsl(null, null, 0);
-
-        double delta = max - min;
-        double l = (max + min) / 2;
-        if (delta == 0)
-            return new Hsl(null, 0, l);
-
-        double s;
-        if (l <= 0.5)
-            s = delta / (max + min);
-        else
-            s = delta / (2 - max - min);
-
-        return new Hsl(Hue(rgb, max, delta), s, l);
     }
 
     // A null H or S counts as 0.
@@ -61,28 +41,6 @@ internal static class ColorSpace
             case 4: return new Rgb(t, p, v);
             default: return new Rgb(v, p, q);
         }
-    }
-
-    public static Hsl HsvToHsl(Hsv hsv)
-    {
-        double s = hsv.S ?? 0, v = hsv.V;
-        double hsl_l = v * (1 - s / 2);
-        if (hsl_l == 0 || hsl_l == 1)
-            return new Hsl(hsv.H, null, hsl_l);
-        double hsl_s = (v - hsl_l) / Math.Min(hsl_l, 1 - hsl_l);
-        return new Hsl(hsv.H, hsl_s, hsl_l);
-    }
-
-    public static Rgb HslToRgb(Hsl hsl) => HsvToRgb(HslToHsv(hsl));
-
-    public static Hsv HslToHsv(Hsl hsl)
-    {
-        double s = hsl.S ?? 0, l = hsl.L;
-        double hsv_v = l + s * Math.Min(l, 1 - l);
-        if (hsv_v == 0)
-            return new Hsv(hsl.H, null, hsv_v);
-        double hsv_s = 2 * (1 - l / hsv_v);
-        return new Hsv(hsl.H, hsv_s, hsv_v);
     }
 
     // The hexcone hue in degrees 0 to 360.
