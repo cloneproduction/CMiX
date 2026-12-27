@@ -23,13 +23,13 @@ public class MasterBeatTempoTests
         tempo = new MasterBeatTempo(masterBeat);
     }
 
-    // Moves the pulse to a part of the beat, from 0 (the start) to 1.
-    private void MoveTo(double done) => pulse.AnimationPosition = (1 - done) * (1 - done);
+    // Moves the clock to a place in beats: 2.5 is the middle of the third beat.
+    private void MoveTo(double beats) => pulse.Tick(beats * pulse.Period, beats);
 
-    private void NextBeat()
+    private void MoveOverTheStartOf(int beat)
     {
-        MoveTo(0.9);
-        MoveTo(0);
+        MoveTo(beat - 0.1);
+        MoveTo(beat);
     }
 
     [Fact]
@@ -40,17 +40,46 @@ public class MasterBeatTempoTests
 
         foreach (var expected in new[] { 1, 2, 3 })
         {
-            NextBeat();
+            MoveOverTheStartOf(expected);
             Assert.Equal(expected, tempo.CurrentBeat);
             Assert.Equal(0, tempo.BarFlash);
         }
 
-        NextBeat();
+        MoveOverTheStartOf(4);
         Assert.Equal(0, tempo.CurrentBeat);
         Assert.Equal(1, tempo.BarFlash, 0.001);
 
-        MoveTo(0.5);
+        MoveTo(4.5);
         Assert.Equal(0, tempo.BarFlash, 0.001);
+    }
+
+    [Fact]
+    public void CurrentBeat_WhenThePlaceJumps_IsTheBeatOfThePlace()
+    {
+        MoveTo(0.2);
+
+        MoveTo(6.3);
+        Assert.Equal(2, tempo.CurrentBeat);
+
+        MoveTo(3.4);
+        Assert.Equal(3, tempo.CurrentBeat);
+    }
+
+    [Fact]
+    public void CurrentBeat_TicksInOneBeat_IsRaisedOnce()
+    {
+        var raised = 0;
+        tempo.PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName == nameof(MasterBeatTempo.CurrentBeat))
+                raised++;
+        };
+
+        MoveTo(1.1);
+        MoveTo(1.2);
+        MoveTo(1.3);
+
+        Assert.Equal(1, raised);
     }
 
     [Fact]
@@ -59,10 +88,32 @@ public class MasterBeatTempoTests
         tempo.ResyncCommand.Execute(null);
 
         tempo.Pause = true;
-        NextBeat();
+        MoveOverTheStartOf(1);
 
         Assert.Equal(0, tempo.CurrentBeat);
         Assert.Equal(0, tempo.BarFlash);
+    }
+
+    [Fact]
+    public void Resync_InPause_ShowsBeatOneAlsoAfterPlay()
+    {
+        for (var round = 0; round < 2; round++)
+        {
+            MoveTo(2.4);
+            Assert.Equal(2, tempo.CurrentBeat);
+
+            tempo.Pause = true;
+            tempo.ResyncCommand.Execute(null);
+            MoveTo(0);
+            Assert.Equal(0, tempo.CurrentBeat);
+            Assert.Equal(0, tempo.BarFlash);
+
+            tempo.Pause = false;
+            Assert.Equal(1, tempo.BarFlash);
+            MoveTo(0.1);
+            Assert.Equal(0, tempo.CurrentBeat);
+            Assert.Equal(0.8, tempo.BarFlash, 0.001);
+        }
     }
 
     // A Resync starts the beat clock again: the first tick after it is a little into beat 1.
@@ -72,15 +123,15 @@ public class MasterBeatTempoTests
     [InlineData(0.9)]
     public void Resync_AnywhereInABeat_StartsBeatOneNowAndBeatTwoAtTheNextPulse(double done)
     {
-        MoveTo(0);
-        MoveTo(done);
+        MoveTo(2);
+        MoveTo(2 + done);
 
         tempo.ResyncCommand.Execute(null);
         MoveTo(0.03);
 
         Assert.Equal(0, tempo.CurrentBeat);
         Assert.True(tempo.BarFlash > 0.9);
-        NextBeat();
+        MoveOverTheStartOf(1);
         Assert.Equal(1, tempo.CurrentBeat);
     }
 

@@ -19,7 +19,6 @@ public sealed class MasterBeatTempo : ObservableObject
 
     private readonly MasterBeat masterBeat;
     private IAnimatedDouble? pulse;
-    private double lastPulse;
     private int beat;
     private double barFlash;
 
@@ -111,12 +110,11 @@ public sealed class MasterBeatTempo : ObservableObject
     public IRelayCommand MultiplyCommand => masterBeat.MultiplyCommand;
     public IRelayCommand DivideCommand => masterBeat.DivideCommand;
 
-    // A Resync starts the beat clock again, so beat 1 starts now. The highest pulse makes the next tick no new beat.
+    // A Resync starts the beat clock again, so beat 1 shows now, before the next tick.
     private void Resync()
     {
         masterBeat.Resync.ClickCommand.Execute(null);
 
-        lastPulse = 1;
         ShowBeat(0);
         ShowFlash(1);
     }
@@ -151,41 +149,30 @@ public sealed class MasterBeatTempo : ObservableObject
             pulse.PositionChanged += OnPulse;
     }
 
-    // The pulse jumps up on each new beat. In Pause the pads and the flash stop.
+    // In Pause the pads and the flash stop.
     private void OnPulse(object? sender, EventArgs e)
     {
-        var position = pulse?.AnimationPosition ?? 0;
-        var isNewBeat = position > lastPulse;
-        lastPulse = position;
-
-        if (Pause)
+        if (pulse is null || Pause)
             return;
 
-        if (isNewBeat)
-            StartBeat();
-
-        ShowFlash(FlashNow());
+        ShowBeat(pulse.Loops % BarLength);
+        ShowFlash(FlashAt(pulse.Phase));
     }
 
-    private void StartBeat()
-    {
-        ShowBeat((beat + 1) % BarLength);
-    }
-
-    // The flash falls to 0 in half a beat.
-    private double FlashNow()
+    // The flash falls to 0 in the first half of beat 1. The other beats have no flash.
+    private double FlashAt(double beatDone)
     {
         if (beat != 0)
             return 0;
 
-        return Math.Clamp(1 - BeatDone() * 2, 0, 1);
+        return Math.Clamp(1 - beatDone * 2, 0, 1);
     }
-
-    // The part of the beat that is done, from 0 to 1.
-    private double BeatDone() => 1 - Math.Sqrt(pulse?.AnimationPosition ?? 1);
 
     private void ShowBeat(int value)
     {
+        if (beat == value)
+            return;
+
         beat = value;
         OnPropertyChanged(nameof(CurrentBeat));
     }
