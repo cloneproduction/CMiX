@@ -18,42 +18,61 @@
 
             <ui:StackPanelSections>
 
-                <ui:DragValueInteger Caption="Samples" DataContext="{Binding Samples}" Value="{Binding Value}" ResetCommand="{Binding ResetCommand}" />
-
                 <ui:DragValue
                     Caption="Intensity"
                     DataContext="{Binding Intensity}"
+                    Minimum="0"
+                    Value="{Binding Value}"
+                    ResetCommand="{Binding ResetCommand}" />
+
+                <ui:DragValue
+                    Caption="Projection Scale"
+                    DataContext="{Binding ProjectionScale}"
                     Value="{Binding Value}"
                     ResetCommand="{Binding ResetCommand}" />
 
                 <ui:StackPanelPositioned>
+                    <ui:DragValueInteger
+                        Caption="Sample Count"
+                        DataContext="{Binding Samples}"
+                        Minimum="0"
+                        Value="{Binding Value}"
+                        ResetCommand="{Binding ResetCommand}" />
                     <ui:DragValue
-                        Caption="SampleBias"
+                        ui:ControlTitle.Text="Sample Bias"
+                        Caption="Bias"
                         DataContext="{Binding SampleBias}"
                         Value="{Binding Value}"
                         ResetCommand="{Binding ResetCommand}" />
                     <ui:DragValue
-                        Caption="SampleRadius"
+                        ui:ControlTitle.Text="Sample Radius"
+                        Caption="Radius"
                         DataContext="{Binding SampleRadius}"
+                        Minimum="0"
                         Value="{Binding Value}"
                         ResetCommand="{Binding ResetCommand}" />
                 </ui:StackPanelPositioned>
 
-                <ui:DragValueInteger
-                    Caption="Blur Count"
-                    DataContext="{Binding BlurCount}"
-                    Value="{Binding Value}"
-                    ResetCommand="{Binding ResetCommand}" />
-
-                <ui:DragValue
-                    Caption="Blur Radius"
-                    DataContext="{Binding BlurRadius}"
-                    Value="{Binding Value}"
-                    ResetCommand="{Binding ResetCommand}" />
+                <ui:StackPanelPositioned>
+                    <ui:DragValueInteger
+                        Caption="Blur Count"
+                        DataContext="{Binding BlurCount}"
+                        Minimum="0"
+                        Value="{Binding Value}"
+                        ResetCommand="{Binding ResetCommand}" />
+                    <ui:DragValue
+                        ui:ControlTitle.Text="Blur Radius"
+                        Caption="Radius"
+                        DataContext="{Binding BlurRadius}"
+                        Minimum="0"
+                        Value="{Binding Value}"
+                        ResetCommand="{Binding ResetCommand}" />
+                </ui:StackPanelPositioned>
 
                 <ui:DragValue
                     Caption="Edge Sharpness"
                     DataContext="{Binding EdgeSharpness}"
+                    Minimum="0"
                     Value="{Binding Value}"
                     ResetCommand="{Binding ResetCommand}" />
 
