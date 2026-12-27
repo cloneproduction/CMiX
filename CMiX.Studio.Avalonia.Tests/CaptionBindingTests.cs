@@ -54,6 +54,7 @@ public class CaptionBindingTests
         ("Modulation/Modifiers/Text/SplitModifier.axaml", null, NoLabelYet),
         ("Modulation/Modifiers/Transform/FlipModifier.axaml", null, NoLabelYet),
         ("Rendering/", null, NoLabelYet),
+        ("Shell/Areas/PanelSide.axaml", null, NotACoreValue),
         ("Texturing/MaskTexture.axaml", "Invert", NoLabelYet),
         ("Texturing/SamplerState.axaml", "Border Color", NoLabelYet),
         ("Texturing/Texture.axaml", null, NoLabelYet),

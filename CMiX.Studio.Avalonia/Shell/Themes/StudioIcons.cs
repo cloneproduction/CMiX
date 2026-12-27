@@ -45,6 +45,7 @@ public static class StudioIcons
         Icons.Register("TextIcon", MaterialIconKind.FormatText);
         Icons.Register("Inspector", MaterialIconKind.TuneVariant);
         Icons.Register("Tree", MaterialIconKind.FileTree);
+        Icons.Register("TreeFilter", MaterialIconKind.FilterOutline);
         Icons.Register("Tabs", MaterialIconKind.TabUnselected);
         Icons.Register("Filter", MaterialIconKind.ImageFilterBlackWhite);
         Icons.Register("Modifier", MaterialIconKind.Wrench);

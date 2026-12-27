@@ -66,8 +66,36 @@
                         VerticalContentAlignment="Center"
                         Content="{Binding Choice, ElementName=panelSide}">
                         <ContentControl.DataTemplates>
+                            <!-- The search, then the popover of the toggles of the area at the right end: the kinds of rows that the tree shows. -->
                             <DataTemplate DataType="{x:Type StudioAreas:TreePanelChoice}">
-                                <ViewsTree:TextBoxSearchTree DataContext="{Binding Context.ProjectTree, ElementName=panelSide}" />
+                                <DockPanel HorizontalSpacing="{DynamicResource SpacingSM}">
+                                    <ui:ToggleButtonPopup
+                                        x:Name="treeFilterToggle"
+                                        Width="{DynamicResource ControlHeightMD}"
+                                        ui:PopupAnchoring.Alignment="End"
+                                        ui:PopupClose.ClosesOnClick="False"
+                                        ui:PopupTip.Shows="True"
+                                        ui:PopupTitle.Text="Shown Rows"
+                                        ui:PopupWidth.MatchesButton="False"
+                                        DataContext="{Binding TreeViewSettings, ElementName=panelSide}"
+                                        DockPanel.Dock="Right"
+                                        Focusable="False"
+                                        Theme="{DynamicResource ToggleButtonIconBoxed}"
+                                        ToolTip.Tip="Shown rows">
+                                        <ui:AppIcon IconKey="TreeFilter" />
+                                        <ui:ToggleButtonPopup.PopupContent>
+                                            <StackPanel Spacing="{DynamicResource SpacingItem}">
+                                                <ui:ToggleButtonCaptioned x:Name="showsFiltersToggle" Caption="Filters" IsChecked="{Binding ShowsFilters, Mode=TwoWay}" />
+                                                <ui:ToggleButtonCaptioned x:Name="showsEntitiesToggle" Caption="Entities" IsChecked="{Binding ShowsEntities, Mode=TwoWay}" />
+                                                <ui:ToggleButtonCaptioned x:Name="showsCamerasToggle" Caption="Cameras" IsChecked="{Binding ShowsCameras, Mode=TwoWay}" />
+                                                <ui:ToggleButtonCaptioned x:Name="showsLightsToggle" Caption="Lights" IsChecked="{Binding ShowsLights, Mode=TwoWay}" />
+                                                <ui:ToggleButtonCaptioned x:Name="showsModifiersToggle" Caption="Modifiers" IsChecked="{Binding ShowsModifiers, Mode=TwoWay}" />
+                                                <ui:ToggleButtonCaptioned x:Name="showsOnTheWallOnlyToggle" Caption="On the wall now" IsChecked="{Binding ShowsOnTheWallOnly, Mode=TwoWay}" />
+                                            </StackPanel>
+                                        </ui:ToggleButtonPopup.PopupContent>
+                                    </ui:ToggleButtonPopup>
+                                    <ViewsTree:TextBoxSearchTree DataContext="{Binding Context.ProjectTree, ElementName=panelSide}" />
+                                </DockPanel>
                             </DataTemplate>
                             <!-- The source of the preview: the Preview toggle, then the numbers of the outputs, as the Output setting of the
                                  inspector. An output that no visible root item uses is greyed. Then the name of the item and the pin at the

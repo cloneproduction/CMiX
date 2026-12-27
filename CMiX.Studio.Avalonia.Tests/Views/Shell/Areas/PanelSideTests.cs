@@ -8,6 +8,7 @@ using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
 using Avalonia.Input;
 using Avalonia.Input.Raw;
+using Avalonia.LogicalTree;
 using Avalonia.VisualTree;
 using CMiX.Core.Rendering;
 using CMiX.Studio.Avalonia.Preview;
@@ -21,9 +22,12 @@ using CMiX.Studio.Avalonia.Views.Tempo;
 using CMiX.Studio.Avalonia.Views.Tree;
 using CMiX.UI.Areas;
 using CMiX.UI.Areas.Menus;
+using CMiX.UI.Controls.Parts;
+using CMiX.UI.Controls.Toggles;
 using CMiX.UI.Entries;
 using CMiX.UI.Menus;
 using CMiX.UI.Popups.Frames;
+using CMiX.UI.Popups.Placement;
 using Xunit;
 using Composition = CMiX.Core.Compositing.Composition;
 
@@ -175,6 +179,53 @@ public class PanelSideTests : IDisposable
 
         Assert.False(screen.Left.TreeViewSettings.ShowsModifiers);
         Assert.Same(screen.Left.TreeViewSettings, screen.Left.GetVisualDescendants().OfType<PanelProjectTree>().Single().ViewSettings);
+    }
+
+    private static (ToggleButton Toggle, Popup Popup) OpenTreeFilter(Scene screen)
+    {
+        var toggle = screen.Left.GetVisualDescendants().OfType<ToggleButton>().Single(control => control.Name == "treeFilterToggle");
+        toggle.IsChecked = true;
+        TestServiceProviderFactory.Pump();
+        return (toggle, toggle.GetLogicalDescendants().OfType<Popup>().Single());
+    }
+
+    private static ToggleButtonCaptioned RowOf(Popup popup, string name) =>
+        popup.Child!.GetVisualDescendants().OfType<ToggleButtonCaptioned>().Single(row => row.Name == name);
+
+    [AvaloniaFact]
+    public void Open_TheTreeFilterPopover_IsAPopoverUnderItsButtonWithTheTogglesOfTheArea()
+    {
+        var screen = Show(PanelChoice.Tree);
+
+        var (toggle, popup) = OpenTreeFilter(screen);
+
+        Assert.True(popup.IsOpen);
+        Assert.Equal(PopupPlace.UnderButton, PopupAnchoring.GetPlace(popup));
+        Assert.True(PopupTip.GetShows(toggle));
+        Assert.Equal("Shown Rows", PopupTitle.GetText(toggle));
+        Assert.Contains(toggle.GetVisualDescendants().OfType<AppIcon>(), icon => icon.IconKey == "TreeFilter");
+        Assert.False(RowOf(popup, "showsModifiersToggle").IsChecked);
+        Assert.True(RowOf(popup, "showsFiltersToggle").IsChecked);
+        toggle.IsChecked = false;
+    }
+
+    [AvaloniaFact]
+    public void Check_TheFiltersRowOff_HidesTheFiltersOfTheTreeAndSavesTheArea()
+    {
+        var screen = Show(PanelChoice.Tree);
+        var composition = AddRootGroup(screen.ViewModel, 1);
+        composition.LayerManager.AddItem(typeof(CMiX.Core.Texturing.Filters.Blur));
+        TestServiceProviderFactory.Pump();
+        var (toggle, popup) = OpenTreeFilter(screen);
+        var tree = screen.Left.GetVisualDescendants().OfType<PanelProjectTree>().Single();
+        Assert.Contains(tree.Entries.ShownNodes(), node => node.Item is CMiX.Core.Texturing.Filters.ITextureFilter);
+
+        RowOf(popup, "showsFiltersToggle").IsChecked = false;
+        TestServiceProviderFactory.Pump();
+
+        Assert.DoesNotContain(tree.Entries.ShownNodes(), node => node.Item is CMiX.Core.Texturing.Filters.ITextureFilter);
+        Assert.False(CMiX.Studio.Avalonia.Tree.TreeViewSettings.Read(screen.ViewModel.Areas.Leaves()[(int)PanelSidePosition.Left].PanelSettings).ShowsFilters);
+        toggle.IsChecked = false;
     }
 
     [AvaloniaFact]

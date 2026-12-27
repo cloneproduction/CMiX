@@ -457,22 +457,28 @@ public class TextBoxSearchTreeTests : IDisposable
             .Select(host => (Host: host, Box: host.GetVisualDescendants().OfType<TextBoxSearchTree>().FirstOrDefault()))
             .First(pair => pair.Box is not null)!;
 
-    // The field is in the bar of the panel that shows the tree, at the right end, on the same line as the button of the panel choice.
+    // The field is in the bar of the panel that shows the tree, at the right, on the same line as the button of the panel choice.
+    // The funnel button of the toggles of the area is the last part of the bar, SpacingSM after the field.
     [AvaloniaFact]
-    public void Show_TheMainWindow_PutsTheFieldAtTheRightOfTheBarOfTheTreePanel()
+    public void Show_TheMainWindow_PutsTheFieldAtTheRightOfTheBarBeforeTheFunnelButton()
     {
         var (_, window, _) = windows.ShowMainWindow();
         TestServiceProviderFactory.Pump();
         var (host, box) = TreeHostOf(window);
         var bar = host.GetVisualDescendants().OfType<Border>().First(border => border.Name == "bar");
         var picker = host.GetVisualDescendants().OfType<Control>().First(control => control.Name == "picker");
+        var funnel = host.GetVisualDescendants().OfType<Control>().First(control => control.Name == "treeFilterToggle");
+        var gap = (double)Application.Current!.FindResource("SpacingSM")!;
 
         var barRight = bar.TranslatePoint(new Point(bar.Bounds.Width - bar.Padding.Right, 0), window)!.Value.X;
+        var funnelLeft = funnel.TranslatePoint(new Point(0, 0), window)!.Value.X;
+        var funnelRight = funnel.TranslatePoint(new Point(funnel.Bounds.Width, 0), window)!.Value.X;
         var boxRight = box.TranslatePoint(new Point(box.Bounds.Width, 0), window)!.Value.X;
         var boxMiddle = box.TranslatePoint(new Point(0, box.Bounds.Height / 2), window)!.Value.Y;
         var pickerMiddle = picker.TranslatePoint(new Point(0, picker.Bounds.Height / 2), window)!.Value.Y;
 
-        Assert.Equal(barRight, boxRight, 0.51);
+        Assert.Equal(barRight, funnelRight, 0.51);
+        Assert.Equal(funnelLeft - gap, boxRight, 0.51);
         Assert.Equal(pickerMiddle, boxMiddle, 0.51);
         Assert.True(box.Bounds.Width < bar.Bounds.Width / 2);
     }
