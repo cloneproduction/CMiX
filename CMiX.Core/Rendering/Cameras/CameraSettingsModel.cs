@@ -15,7 +15,6 @@ public record CameraSettingsModel : IControlModel
     public Vector3Model Target { get; set; } = new(0.0f, 0.0f, 0.0f);
     public GenericValueModel<float> NearClip { get; set; } = new(0.05f);
     public GenericValueModel<float> FarClip { get; set; } = new(100.0f);
-    public GenericValueModel<bool> Projection { get; set; } = new(false);
     public GenericValueModel<bool> IsOrthographic { get; set; } = new(false);
     public GenericValueModel<float> OrthographicSize { get; set; } = new(5.0f);
 }

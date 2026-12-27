@@ -17,7 +17,6 @@ public class CameraSettings : ControlBase
         Target = parts.Make<Vector3>();
         NearClip = parts.Value<float>();
         FarClip = parts.Value<float>();
-        Projection = parts.Value<bool>();
         IsOrthographic = parts.Value<bool>();
         OrthographicSize = parts.Value<float>();
     }
@@ -29,7 +28,6 @@ public class CameraSettings : ControlBase
     public Vector3 Target { get; set; }
     public GenericValue<float> NearClip { get; set; }
     public GenericValue<float> FarClip { get; set; }
-    public GenericValue<bool> Projection { get; set; }
     public GenericValue<bool> IsOrthographic { get; set; }
     public GenericValue<float> OrthographicSize { get; set; }
 }
