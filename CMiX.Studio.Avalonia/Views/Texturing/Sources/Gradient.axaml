@@ -3,7 +3,6 @@
     xmlns="https://github.com/avaloniaui"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:ui="https://github.com/cloneproduction/CMiX.UI"
-    xmlns:ViewsColors="clr-namespace:CMiX.Studio.Avalonia.Views.Colors"
     xmlns:ViewsTexturing="clr-namespace:CMiX.Studio.Avalonia.Views.Texturing"
     xmlns:Modulation="clr-namespace:CMiX.Studio.Avalonia.Views.Modulation"
     xmlns:Views="clr-namespace:CMiX.Studio.Avalonia.Views">
@@ -35,20 +34,7 @@
             DataContext="{Binding Gamma}"
             Minimum="0" />
 
-        <ui:StackPanelPositioned>
-
-            <Modulation:DragValueModulatable
-                DataContext="{Binding Cycles}"
-                Minimum="0" />
-
-            <Modulation:DragValueModulatable
-                DataContext="{Binding Phase}" />
-
-        </ui:StackPanelPositioned>
-
-        <ViewsColors:EditorRampValue
-            Caption="{Binding Ramp.Label}"
-            Value="{Binding Ramp}" />
+        <ViewsTexturing:EditorShaderRamp />
 
     </ui:StackPanelSections>
 

@@ -9,20 +9,22 @@ using CMiX.Core.Factories;
 using CMiX.Studio.Avalonia.Tests.Support;
 using CMiX.Studio.Avalonia.Views.Colors;
 using CMiX.Studio.Avalonia.Views.Modulation;
-using CMiX.Studio.Avalonia.Views.Texturing.Filters;
+using CMiX.Studio.Avalonia.Views.Texturing;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 using Edge = CMiX.Core.Texturing.Filters.Edge;
+using Gradient = CMiX.Core.Texturing.Sources.Gradient;
 using GradientMap = CMiX.Core.Texturing.Filters.GradientMap;
 using Threshold = CMiX.Core.Texturing.Filters.Threshold;
 using ViewEdge = CMiX.Studio.Avalonia.Views.Edge;
+using ViewGradient = CMiX.Studio.Avalonia.Views.Gradient;
 using ViewGradientMap = CMiX.Studio.Avalonia.Views.GradientMap;
 using ViewThreshold = CMiX.Studio.Avalonia.Views.Threshold;
 
-namespace CMiX.Studio.Avalonia.Tests.Views.Texturing.Filters;
+namespace CMiX.Studio.Avalonia.Tests.Views.Texturing;
 
-// EditorFilterRamp: the Ramp, Cycles and Phase rows of Edge, GradientMap and Threshold.
-public class EditorFilterRampTests : IDisposable
+// EditorShaderRamp: the Ramp, Cycles and Phase rows of Edge, GradientMap, Threshold and the Gradient source.
+public class EditorShaderRampTests : IDisposable
 {
     private readonly TestWindows windows = new();
 
@@ -31,15 +33,15 @@ public class EditorFilterRampTests : IDisposable
     private static T Create<T>() =>
         (T)(object)TestServiceProviderFactory.Create().GetRequiredService<ControlFactory>().Create(typeof(T));
 
-    private EditorFilterRamp Show(Control view)
+    private EditorShaderRamp Show(Control view)
     {
         var window = windows.Add(new Window { Content = view, Width = 500, Height = 900 });
         window.Show();
         window.Settle();
-        return view.GetVisualDescendants().OfType<EditorFilterRamp>().Single();
+        return view.GetVisualDescendants().OfType<EditorShaderRamp>().Single();
     }
 
-    private static void AssertRows(EditorFilterRamp part, object ramp, object cycles, object phase)
+    private static void AssertRows(EditorShaderRamp part, object ramp, object cycles, object phase)
     {
         var editor = part.GetVisualDescendants().OfType<EditorRampValue>().Single();
         var rows = part.GetVisualDescendants().OfType<DragValueModulatable>().ToList();
@@ -81,6 +83,52 @@ public class EditorFilterRampTests : IDisposable
         var part = Show(new ViewGradientMap { DataContext = gradientMap });
 
         AssertRows(part, gradientMap.Ramp, gradientMap.Cycles, gradientMap.Phase);
+    }
+
+    [AvaloniaFact]
+    public void Show_AGradientSource_BindsTheThreeRows()
+    {
+        var gradient = Create<Gradient>();
+
+        var part = Show(new ViewGradient { DataContext = gradient });
+
+        AssertRows(part, gradient.Ramp, gradient.Cycles, gradient.Phase);
+    }
+
+    [AvaloniaFact]
+    public void Show_EveryViewWithARamp_PutsTheRampAboveCyclesAndPhase()
+    {
+        var edge = Create<Edge>();
+        edge.RampIsExpanded = true;
+        var gradientMap = Create<GradientMap>();
+        gradientMap.RampIsExpanded = true;
+        var threshold = Create<Threshold>();
+        threshold.RampIsExpanded = true;
+        Control[] views =
+        [
+            new ViewEdge { DataContext = edge },
+            new ViewGradientMap { DataContext = gradientMap },
+            new ViewThreshold { DataContext = threshold },
+            new ViewGradient { DataContext = Create<Gradient>() },
+        ];
+
+        foreach (var view in views)
+        {
+            var part = Show(view);
+            var editor = part.GetVisualDescendants().OfType<EditorRampValue>().Single();
+            var rows = part.GetVisualDescendants().OfType<DragValueModulatable>().ToList();
+            var bottomOfRamp = editor.TranslatePoint(new Point(0, editor.Bounds.Height), part)!.Value.Y;
+            var topOfRamp = editor.TranslatePoint(new Point(), part)!.Value.Y;
+            var topOfCycles = rows[0].TranslatePoint(new Point(), part)!.Value.Y;
+            var topOfPhase = rows[1].TranslatePoint(new Point(), part)!.Value.Y;
+            var name = view.GetType().Name;
+
+            Assert.Equal(2, rows.Count);
+            Assert.True(editor.Bounds.Height > 0, $"{name}: the ramp has no height.");
+            Assert.True(topOfRamp < topOfCycles, $"{name}: the ramp starts at {topOfRamp}, Cycles at {topOfCycles}.");
+            Assert.True(topOfCycles >= bottomOfRamp, $"{name}: Cycles starts at {topOfCycles}, the ramp ends at {bottomOfRamp}.");
+            Assert.True(topOfPhase > topOfCycles, $"{name}: Phase starts at {topOfPhase}, Cycles at {topOfCycles}.");
+        }
     }
 
     [AvaloniaFact]
