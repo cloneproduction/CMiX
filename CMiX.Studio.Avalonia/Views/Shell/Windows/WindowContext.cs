@@ -4,6 +4,7 @@
 using Avalonia;
 using Avalonia.Controls;
 using CMiX.Core.Assets;
+using CMiX.Core.Modulation;
 using CMiX.Studio.Avalonia.Presets;
 using CMiX.Studio.Avalonia.Shell.Logs;
 using CMiX.Studio.Avalonia.Shell.Settings.Shortcuts;
@@ -22,12 +23,13 @@ public sealed class WindowContext
     public static void SetContext(TopLevel window, WindowContext? context) => window.SetValue(ContextProperty, context);
 
     public WindowContext(PathDropRules pathDropRules, Log log, ShortcutMap shortcuts,
-                         ShaderPresetFactory shaderPresets)
+                         ShaderPresetFactory shaderPresets, ModulatorOutputReader modulatorOutputs)
     {
         PathDropRules = pathDropRules;
         Log = log;
         Shortcuts = shortcuts;
         ShaderPresets = shaderPresets;
+        ModulatorOutputs = modulatorOutputs;
     }
 
     public PathDropRules PathDropRules { get; }
@@ -37,6 +39,8 @@ public sealed class WindowContext
     public ShortcutMap Shortcuts { get; }
 
     public ShaderPresetFactory ShaderPresets { get; }
+
+    public ModulatorOutputReader ModulatorOutputs { get; }
 
     // The context of the window of the control. Null when the control is not in a window with a context.
     public static WindowContext? Of(Control? control)

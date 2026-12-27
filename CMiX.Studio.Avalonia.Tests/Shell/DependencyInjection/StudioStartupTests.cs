@@ -61,6 +61,15 @@ public class StudioStartupTests : IDisposable
     }
 
     [AvaloniaFact]
+    public void Start_TheStudio_StartsTheMessagesWithTheOptionsOfThePeer()
+    {
+        Start();
+
+        var started = Assert.Single(provider.GetRequiredService<FakeLatestMessages>().StartedOptions);
+        Assert.Same(provider.GetRequiredService<SyncPeer>().Options, started);
+    }
+
+    [AvaloniaFact]
     public void Start_TheStudio_ActivatesTheProject()
     {
         Start();

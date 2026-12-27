@@ -4,6 +4,7 @@
 using System;
 using Avalonia.Controls;
 using Avalonia.Threading;
+using CMiX.Core.Modulation;
 using CMiX.Foundation;
 using CMiX.Foundation.Networking;
 using CMiX.Foundation.Networking.Credentials;
@@ -30,11 +31,12 @@ public sealed class StudioStartup
         _provider = provider;
     }
 
-    // Starts the sync, applies the theme roles to the resources, starts the beat animations and the autosave timer, and creates the main window.
+    // Starts the sync and the outputs of the modulators, applies the theme roles to the resources, starts the beat animations and the autosave timer, and creates the main window.
     public MainWindow Start(IResourceDictionary resources)
     {
         var settingsFile = Get<StudioSettingsFile>();
         var credentialStore = Get<ICredentialStore>();
+        Get<ModulatorOutputReader>().Attach();
         // Post, not Invoke, so the Redis reader thread never waits for the UI thread.
         Get<SyncPeer>().StartAsStudio(Get<ControlMessenger>(), a => Dispatcher.UIThread.Post(a), settingsFile.Current.Resolve(credentialStore).Options);
 

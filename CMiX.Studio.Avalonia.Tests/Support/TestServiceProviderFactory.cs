@@ -6,6 +6,7 @@ using CMiX.Core.DependencyInjection;
 using CMiX.Core.Tests;
 using CMiX.Core.Tests.Support;
 using CMiX.Foundation.Networking.Credentials;
+using CMiX.Foundation.Networking.Store;
 using CMiX.Studio.Avalonia.Shell.Areas;
 using CMiX.Studio.Avalonia.Shell.DependencyInjection;
 using CMiX.Studio.Avalonia.Shell.Prompts;
@@ -39,6 +40,9 @@ public static class TestServiceProviderFactory
         // The defaults, with no file. A test never reads or writes the settings file of the Studio.
         serviceCollection.AddSingleton(_ => new InterfaceState());
         serviceCollection.AddSingleton<ICredentialStore, FakeCredentialStore>();
+        // A test never listens on the Redis channels of the user.
+        serviceCollection.AddSingleton<FakeLatestMessages>();
+        serviceCollection.AddSingleton<ILatestMessages>(provider => provider.GetRequiredService<FakeLatestMessages>());
         // The shortcuts are not loaded, so no file is written.
         serviceCollection.AddSingleton(_ => new ShortcutMap(shortcutsPath));
         replace(serviceCollection);
