@@ -18,8 +18,8 @@
 
         <ui:ToggleButtonCaptioned
             Caption="Show Helper"
-            IsChecked="{Binding LightHelper.Value}"
-            ResetCommand="{Binding LightHelper.ResetCommand}" />
+            IsChecked="{Binding ShowHelper.Value}"
+            ResetCommand="{Binding ShowHelper.ResetCommand}" />
     </ui:StackPanelSections>
 
 </UserControl>
