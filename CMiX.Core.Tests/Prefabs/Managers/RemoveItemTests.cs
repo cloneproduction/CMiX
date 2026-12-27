@@ -294,4 +294,59 @@ public class RemoveItemTests
         Assert.Equal(new[] { items[0], added, items[1], items[2] }, layers.ManagerData.Items);
         Assert.Equal(1, layers.ManagerData.SelectedIndex);
     }
+
+    [Fact]
+    public void CanRemoveItem_AnItemOfTheList_IsTrue()
+    {
+        var scene = ThreeItemsWithTheSelectionOn(1);
+
+        Assert.All(scene.Items, item => Assert.True(scene.Manager.CanRemoveItem(item)));
+        Assert.All(scene.Items, item => Assert.True(scene.Manager.RemoveItemCommand.CanExecute(item)));
+    }
+
+    [Fact]
+    public void CanRemoveItem_AnItemOfAnotherList_IsFalse()
+    {
+        var scene = ThreeItemsWithTheSelectionOn(1);
+        var other = TestServiceProviderFactory.Create().GetRequiredService<PrefabManager>();
+        other.AddItem(typeof(CheckerBoard));
+
+        Assert.False(scene.Manager.CanRemoveItem(other.ManagerData.Items[0]));
+    }
+
+    [Fact]
+    public void CanRemoveItem_ARemovedItem_IsFalseAtEachCall()
+    {
+        var scene = ThreeItemsWithTheSelectionOn(1);
+
+        scene.Manager.RemoveItem(scene.Items[1]);
+
+        Assert.False(scene.Manager.CanRemoveItem(scene.Items[1]));
+        Assert.False(scene.Manager.CanRemoveItem(scene.Items[1]));
+        Assert.True(scene.Manager.CanRemoveItem(scene.Items[0]));
+    }
+
+    [Fact]
+    public void RemoveItemCommand_CanExecuteWithNoItem_IsFalse()
+    {
+        var scene = ThreeItemsWithTheSelectionOn(1);
+
+        Assert.False(scene.Manager.CanRemoveItem(null));
+        Assert.False(scene.Manager.RemoveItemCommand.CanExecute(null));
+    }
+
+    [Fact]
+    public void RemoveItemCommand_AfterEachRemove_RaisesCanExecuteChanged()
+    {
+        var scene = ThreeItemsWithTheSelectionOn(1);
+        var raised = 0;
+        scene.Manager.RemoveItemCommand.CanExecuteChanged += (_, _) => raised++;
+
+        scene.Manager.RemoveItem(scene.Items[0]);
+        var afterTheFirst = raised;
+        scene.Manager.RemoveItem(scene.Items[2]);
+
+        Assert.True(afterTheFirst > 0);
+        Assert.True(raised > afterTheFirst);
+    }
 }

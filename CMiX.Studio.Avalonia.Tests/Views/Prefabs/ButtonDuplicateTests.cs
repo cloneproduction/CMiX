@@ -91,12 +91,12 @@ public class ButtonDuplicateTests : IDisposable
         var button = ButtonIn(view, "duplicateButton");
 
         Assert.Equal("Duplicate", IconOf(button));
-        Assert.False(button.IsEnabled);
+        Assert.False(button.IsEffectivelyEnabled);
 
         manager.AddItem(typeof(Entity));
         Dispatcher.UIThread.RunJobs();
 
-        Assert.True(button.IsEnabled);
+        Assert.True(button.IsEffectivelyEnabled);
     }
 
     [AvaloniaFact]

@@ -425,4 +425,72 @@ public class MoveItemTests
 
         Assert.Empty(first.GetLayersHolding(entity, [first, second, third]));
     }
+
+    [Fact]
+    public void MoveItemUpCommand_CanExecute_IsFalseOnlyForTheFirstItem()
+    {
+        var (_, layers, items) = ThreeLayers();
+
+        Assert.Equal(new[] { false, true, true }, items.Select(item => layers.MoveItemUpCommand.CanExecute(item)));
+    }
+
+    [Fact]
+    public void MoveItemDownCommand_CanExecute_IsFalseOnlyForTheLastItem()
+    {
+        var (_, layers, items) = ThreeLayers();
+
+        Assert.Equal(new[] { true, true, false }, items.Select(item => layers.MoveItemDownCommand.CanExecute(item)));
+    }
+
+    [Fact]
+    public void MoveItemUpCommand_CanExecuteWithNoItem_IsFalse()
+    {
+        var (_, layers, _) = ThreeLayers();
+
+        Assert.False(layers.CanMoveItemUp(null));
+        Assert.False(layers.MoveItemUpCommand.CanExecute(null));
+    }
+
+    [Fact]
+    public void MoveItemDownCommand_CanExecuteWithNoItem_IsFalse()
+    {
+        var (_, layers, _) = ThreeLayers();
+
+        Assert.False(layers.CanMoveItemDown(null));
+        Assert.False(layers.MoveItemDownCommand.CanExecute(null));
+    }
+
+    [Fact]
+    public void MoveItemDownCommand_AfterEachMove_RaisesCanExecuteChangedAndFollowsTheItem()
+    {
+        var (_, layers, items) = ThreeLayers();
+        var raised = 0;
+        layers.MoveItemDownCommand.CanExecuteChanged += (_, _) => raised++;
+
+        layers.MoveItemDown(items[0]);
+        var afterTheFirst = raised;
+        var canMoveInTheMiddle = layers.MoveItemDownCommand.CanExecute(items[0]);
+        layers.MoveItemDown(items[0]);
+
+        Assert.True(afterTheFirst > 0);
+        Assert.True(raised > afterTheFirst);
+        Assert.True(canMoveInTheMiddle);
+        Assert.False(layers.MoveItemDownCommand.CanExecute(items[0]));
+        Assert.True(layers.MoveItemUpCommand.CanExecute(items[0]));
+    }
+
+    [Fact]
+    public void MoveItemUpCommand_AfterASelection_RaisesCanExecuteChanged()
+    {
+        var (_, layers, _) = ThreeLayers();
+        var raised = 0;
+        layers.MoveItemUpCommand.CanExecuteChanged += (_, _) => raised++;
+
+        layers.SelectAt(0);
+        var afterTheFirst = raised;
+        layers.SelectAt(1);
+
+        Assert.True(afterTheFirst > 0);
+        Assert.True(raised > afterTheFirst);
+    }
 }
