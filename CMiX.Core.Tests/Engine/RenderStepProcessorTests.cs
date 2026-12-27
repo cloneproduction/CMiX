@@ -1108,12 +1108,13 @@ public class RenderStepProcessorTests
         var nested = (Composition)AddToStack(wall, typeof(Composition));
         AddToStack(nested, typeof(CheckerBoard));
         var blur = AddToTop(nested, typeof(Blur));
+        processor.DrawsPreview = true;
         Assert.Equal([1], processor.Outputs);
         Assert.Equal(0, processor.PreviewContext);
 
         project.PreviewItem.Value = nested.ID;
 
-        Assert.Equal([1], processor.Outputs);
+        Assert.Equal([-1, 1], processor.Outputs);
         Assert.Equal(-1, processor.PreviewContext);
         var steps = processor.GetSteps(processor.PreviewContext);
         Assert.Equal([RenderStepKind.Texture, RenderStepKind.Blend, RenderStepKind.Filter], KindsOf(steps));
@@ -1133,6 +1134,7 @@ public class RenderStepProcessorTests
         var mosaic = AddToTop(group, typeof(Mosaic));
         var blur = AddToTop(group, typeof(Blur));
         var rectangle = AddToTop(group, typeof(Rectangle));
+        processor.DrawsPreview = true;
 
         project.PreviewItem.Value = mosaic.ID;
 
@@ -1151,6 +1153,7 @@ public class RenderStepProcessorTests
         var wall = AddComposition(1);
         var scene = (Layer)Layers(wall)[0];
         scene.ModelEntityManager.AddItem(typeof(Entity));
+        processor.DrawsPreview = true;
 
         project.PreviewItem.Value = scene.ModelEntityManager.SelectedItem.ID;
 
@@ -1163,12 +1166,70 @@ public class RenderStepProcessorTests
     {
         AddComposition(1);
         var filter = AddToRoot(typeof(Blur));
+        processor.DrawsPreview = true;
 
         project.PreviewItem.Value = filter.ID;
 
         Assert.Equal(0, processor.PreviewContext);
         Assert.Equal(-1, processor.PreviewTarget);
         Assert.Equal([1], processor.Outputs);
+    }
+
+    [Fact]
+    public void Outputs_DrawsPreview_PutsThePreviewContextAfterTheWornContexts()
+    {
+        var wall = AddComposition(1);
+        var worn = AddWornGroup();
+        Wear((Layer)Layers(wall)[0], worn);
+        project.PreviewItem.Value = wall.ID;
+
+        processor.DrawsPreview = true;
+
+        Assert.Equal(-2, processor.PreviewContext);
+        Assert.Equal([-1, -2, 1], processor.Outputs);
+    }
+
+    [Fact]
+    public void Outputs_DrawsPreviewOff_HasNoPreviewContext()
+    {
+        var wall = AddComposition(1);
+        project.PreviewItem.Value = wall.ID;
+        var stepCount = processor.GetSteps(1).Count;
+
+        Assert.Equal([1], processor.Outputs);
+        Assert.Equal(0, processor.PreviewContext);
+        Assert.Equal(-1, processor.PreviewTarget);
+        Assert.Equal(stepCount, processor.TargetCount);
+
+        processor.DrawsPreview = true;
+        Assert.Equal([-1, 1], processor.Outputs);
+        Assert.Equal(-1, processor.PreviewContext);
+
+        processor.DrawsPreview = false;
+        Assert.Equal([1], processor.Outputs);
+        Assert.Equal(0, processor.PreviewContext);
+        Assert.Equal(-1, processor.PreviewTarget);
+        Assert.Empty(processor.GetSteps(-1));
+        Assert.Equal(stepCount, processor.TargetCount);
+
+        processor.DrawsPreview = true;
+        Assert.Equal([-1, 1], processor.Outputs);
+        Assert.Equal(-1, processor.PreviewContext);
+    }
+
+    [Fact]
+    public void GetComposable_APreviewTexture_IsTheHiddenGroup()
+    {
+        var group = AddComposition(0);
+        var checker = AddToStack(group, typeof(CheckerBoard));
+        processor.DrawsPreview = true;
+
+        project.PreviewItem.Value = checker.ID;
+
+        var step = Assert.Single(processor.GetSteps(processor.PreviewContext));
+        AssertStep(step, RenderStepKind.Texture, checker.ID, processor.PreviewTarget, -1);
+        Assert.Same(processor.HiddenGroup, processor.GetComposable(processor.PreviewContext));
+        Assert.Equal(-1, processor.GetWornTarget(processor.HiddenGroup.ID));
     }
 
     public static TheoryData<string> CaseFiles => new(StackCasesProject.Files.Keys);
