@@ -395,6 +395,22 @@ The rules of the class and the view:
 - A float value from 0 to 1 is a slider.
 - The font row is `ComboBoxFontFamily` (`ComboBoxFontFamilyTests`). A text of several lines is a `TextBoxResizable` (`TextBoxResizableTests`).
 
+## A new light kind
+
+A light is a `LightEntity`. Its place and its aim come from its Transform section (`TransformSRT`). Its other values are in one class, `LightSettings`, for every kind. A light kind has no file of its own:
+
+- `CMiX.Core/Rendering/Lights/LightType.cs`: the new value.
+- `LightSettings` and `LightSettingsModel`: a value that only this kind uses, with its default in the model.
+- `LightSettings.CanShowHelper`: false for a kind with no place, as an Ambient light. The Show Helper toggle hides then.
+- `Views/Rendering/Lights/LightSettings.axaml`: the rows of the kind, visible for its `LightType` with `EnumMatchConverter`. A hidden row leaves no gap. `LightSettingsTests` tests the rows of each kind.
+- `CMiX.Engine/CMiX_ENGINE.Definitions.vl`: the light of the kind. The owner patches this file.
+
+The rules of the Camera, Light, Ambient Occlusion and Local Reflection cards:
+
+- A number that makes no sense below 0 has `Minimum="0"` on its row. No control exists only to set a limit.
+- The values of one group are in one `StackPanelPositioned`. The word of the group shows one time, on the first field: "Sample Count", "Bias", "Radius". `ui:ControlTitle.Text` keeps the full name of a short caption, as "Sample Bias".
+- A camera has no Transform section. It turns around its Target with Yaw, Pitch and Distance.
+
 ## Presets
 
 A preset is a set of settings of one filter. The user picks it in the preset list
@@ -500,7 +516,7 @@ The folders of `Views` are:
   `Assignment` and `Modulators` that are not views keep the one namespace `CMiX.Studio.Avalonia.Views.Modulation`.
 - `Views/Entities`: the views of a text and of a fullscreen quad, and the panel of an entity (`PanelEntity`).
 - `Views/Compositing`: the views of a composition and of a layer, with their list, cards, settings and the effects of a layer (`TabLayerPostFX`).
-- `Views/Rendering`: the views of the ambient occlusion and the local reflection, and the output mappings. `Cameras` and `Lights` hold the views of a camera and of a light.
+- `Views/Rendering`: the views of the ambient occlusion and the local reflection, and the output mappings. `Cameras` and `Lights` hold the views of a camera and of a light, each with the view of its settings.
 - `Views/Materials`: the views of a material. `Views/Transformation`: the views of a transform.
 - `Views/Texturing`: the texture views. The subfolders `Filters` and `Sources` hold the filter and the source views.
 - `Views/Assets`: the view of the asset manager. `Mesh` holds the views of a mesh and of a 3D text (`SettingsMeshBox`).
