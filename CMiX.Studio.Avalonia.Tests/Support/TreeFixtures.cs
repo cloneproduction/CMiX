@@ -4,6 +4,7 @@ using CMiX.Core.Engine;
 using CMiX.Core.Entities;
 using CMiX.Core.Modulation.Modifiers;
 using CMiX.Core.Prefabs;
+using CMiX.Core.Rendering;
 using CMiX.Core.Rendering.Cameras;
 using CMiX.Core.Texturing.Filters;
 using CMiX.Foundation;
@@ -107,7 +108,8 @@ internal static class TreeFixtures
             provider.GetRequiredService<VisibilityProcessor>(),
             provider.GetRequiredService<SoloRules>(),
             provider.GetRequiredService<StackRules>(),
-            provider.GetRequiredService<ControlRepository>());
+            provider.GetRequiredService<ControlRepository>(),
+            provider.GetRequiredService<OutputRules>());
 
     // One entry of the first layer that shows two lists: its entities, then its cameras.
     public static TreeNode EntryOfEntitiesAndCameras(Scene scene) =>

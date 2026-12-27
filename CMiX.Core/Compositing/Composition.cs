@@ -32,6 +32,8 @@ public partial class Composition : ComposableBase, IStack
     PrefabManager IStack.Stack => LayerManager;
     public Project Project { get; }
 
+    public IReadOnlyList<OutputMapping> Outputs => Project.OutputMappingManager.Items;
+
     public OutputMapping SelectedOutputMapping
     {
         get => Project.OutputMappingManager.Items.ElementAtOrDefault(SelectedOutput.Value - 1);

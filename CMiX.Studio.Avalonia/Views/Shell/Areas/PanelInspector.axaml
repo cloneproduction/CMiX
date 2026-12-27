@@ -82,20 +82,26 @@
                 <ContentControl.DataTemplates>
 
                     <DataTemplate DataType="{x:Type Compositing:Composition}">
-                        <ViewsCompositing:PanelComposable>
+                        <ViewsCompositing:PanelComposable
+                            Output="{Binding $parent[Areas:PanelInspector].DataContext.InspectedOutput}"
+                            IsWorn="{Binding $parent[Areas:PanelInspector].DataContext.IsInspectedItemWorn, FallbackValue=False}">
                             <Views:Composition />
                         </ViewsCompositing:PanelComposable>
                     </DataTemplate>
 
                     <DataTemplate DataType="{x:Type Compositing:Layer}">
-                        <ViewsCompositing:PanelComposable>
+                        <ViewsCompositing:PanelComposable
+                            Output="{Binding $parent[Areas:PanelInspector].DataContext.InspectedOutput}"
+                            IsWorn="{Binding $parent[Areas:PanelInspector].DataContext.IsInspectedItemWorn, FallbackValue=False}">
                             <ViewsCompositing:TabLayerPostFX />
                         </ViewsCompositing:PanelComposable>
                     </DataTemplate>
 
                     <!-- A texture shows the alpha and the blend only in a stack. Under an entity it shows only its own view. -->
                     <DataTemplate DataType="{x:Type Compositing:IComposable}">
-                        <ViewsCompositing:PanelComposable ShowsSettings="{Binding $parent[Areas:PanelInspector].DataContext.InspectedNode.IsInStack, FallbackValue=False}">
+                        <ViewsCompositing:PanelComposable
+                            ShowsSettings="{Binding $parent[Areas:PanelInspector].DataContext.InspectedNode.IsInStack, FallbackValue=False}"
+                            Output="{Binding $parent[Areas:PanelInspector].DataContext.InspectedOutput}">
                             <ContentControl Content="{Binding}" ContentTemplate="{StaticResource ViewLocator}" />
                         </ViewsCompositing:PanelComposable>
                     </DataTemplate>

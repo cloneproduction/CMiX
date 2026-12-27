@@ -65,7 +65,7 @@ public class PanelOutputMappingsTests : IDisposable
         var provider = TestServiceProviderFactory.Create();
         var project = provider.GetRequiredService<Project>();
         project.CompositionManager.AddItem(typeof(Composition));
-        var view = new CMiX.Studio.Avalonia.Views.Compositing.SettingsComposition { DataContext = project.CompositionManager.SelectedItem };
+        var view = new CMiX.Studio.Avalonia.Views.Compositing.SettingsOutput { DataContext = project.CompositionManager.SelectedItem };
         Show(view);
 
         var list = view.GetVisualDescendants().OfType<ListBox>().Single();
@@ -82,7 +82,7 @@ public class PanelOutputMappingsTests : IDisposable
         var project = provider.GetRequiredService<Project>();
         project.CompositionManager.AddItem(typeof(Composition));
         var composition = (Composition)project.CompositionManager.SelectedItem;
-        var view = new CMiX.Studio.Avalonia.Views.Compositing.SettingsComposition { DataContext = composition };
+        var view = new CMiX.Studio.Avalonia.Views.Compositing.SettingsOutput { DataContext = composition };
         Show(view);
 
         var items = view.GetVisualDescendants().OfType<ListBoxItem>().ToList();

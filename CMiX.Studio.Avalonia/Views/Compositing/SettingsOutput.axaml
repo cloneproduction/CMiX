@@ -1,13 +1,14 @@
 ﻿<UserControl
-    x:Class="CMiX.Studio.Avalonia.Views.Compositing.SettingsComposition"
+    x:Class="CMiX.Studio.Avalonia.Views.Compositing.SettingsOutput"
     xmlns="https://github.com/avaloniaui"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:ui="https://github.com/cloneproduction/CMiX.UI">
 
+    <!-- The Output setting. The DataContext gives Outputs and SelectedOutputMapping: a root composition or an OutputState. -->
     <StackPanel>
         <ui:ListBoxCaptioned
             Caption="Output Mapping"
-            ItemsSource="{Binding Project.OutputMappingManager.Items}"
+            ItemsSource="{Binding Outputs}"
             SelectedItem="{Binding SelectedOutputMapping}">
             <ui:ListBoxCaptioned.Styles>
                 <Style Selector="ListBoxItem">

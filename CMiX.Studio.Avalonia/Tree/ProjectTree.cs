@@ -10,6 +10,7 @@ using CMiX.Core.Compositing;
 using CMiX.Core.Engine;
 using CMiX.Core.Prefabs;
 using CMiX.Core.Prefabs.Managers;
+using CMiX.Core.Rendering;
 using CMiX.Foundation.Undo;
 using CMiX.Studio.Avalonia.Prefabs;
 using CMiX.Studio.Avalonia.Shell.FileDrop;
@@ -42,13 +43,17 @@ public sealed partial class ProjectTree : ObservableObject, IDisposable, ITreeNo
     private readonly TreeOpenState openState;
     private readonly Log log;
     private readonly StackRules stackRules;
+    private readonly ControlRepository repository;
+    private readonly OutputRules outputRules;
     private bool isAnySoloOn;
 
     public ProjectTree(Project project, TransactionManager transactions, Log log,
         ShortcutMap shortcuts, PathDropRules pathDrop, InterfaceState interfaceState, VisibilityProcessor visibility,
-        SoloRules soloRules, StackRules stackRules, ControlRepository repository)
+        SoloRules soloRules, StackRules stackRules, ControlRepository repository, OutputRules outputRules)
     {
         this.transactions = transactions;
+        this.repository = repository;
+        this.outputRules = outputRules;
         this.log = log;
         this.stackRules = stackRules;
         this.visibility = visibility;
@@ -132,6 +137,7 @@ public sealed partial class ProjectTree : ObservableObject, IDisposable, ITreeNo
     public void Dispose()
     {
         visibility.Changed -= OnVisibilityChanged;
+        InspectedOutput?.Dispose();
         root.Dispose();
     }
 }

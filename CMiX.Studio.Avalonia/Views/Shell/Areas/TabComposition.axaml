@@ -2,6 +2,7 @@
     x:Class="CMiX.Studio.Avalonia.Views.Shell.Areas.TabComposition"
     xmlns="https://github.com/avaloniaui"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:ui="https://github.com/cloneproduction/CMiX.UI"
     xmlns:Compositing="clr-namespace:CMiX.Core.Compositing;assembly=CMiX.Core"
     xmlns:ViewsCompositing="clr-namespace:CMiX.Studio.Avalonia.Views.Compositing"
     xmlns:Views="clr-namespace:CMiX.Studio.Avalonia.Views"
@@ -23,7 +24,14 @@
           BorderThickness="{DynamicResource TabGapThickness}"
           IsVisible="{Binding Project.CompositionManager.SelectedItem, Converter={StaticResource NullToBool}}">
         <ScrollViewer Theme="{StaticResource ScrollViewerOverlayKeepOffset}">
-          <Views:Composition DataContext="{Binding Project.CompositionManager.SelectedItem}" />
+          <StackPanel Spacing="{DynamicResource SpacingItem}" DataContext="{Binding Project.CompositionManager.SelectedItem}">
+            <Views:Composition />
+            <ui:ExpanderIndented
+                Header="Settings"
+                IsExpanded="{Binding OutputSettingsIsExpanded}">
+              <ViewsCompositing:SettingsOutput />
+            </ui:ExpanderIndented>
+          </StackPanel>
         </ScrollViewer>
       </Border>
 

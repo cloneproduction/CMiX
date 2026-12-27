@@ -118,6 +118,7 @@ public sealed partial class ProjectTree
                 old.IsInspected = false;
             if (value is not null)
                 value.IsInspected = true;
+            UpdateInspectedUse(value);
         }
     }
 

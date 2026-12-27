@@ -2,7 +2,9 @@
     x:Class="CMiX.Studio.Avalonia.Views.Compositing.PanelComposable"
     xmlns="https://github.com/avaloniaui"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:ui="https://github.com/cloneproduction/CMiX.UI"
     xmlns:ViewsCompositing="clr-namespace:CMiX.Studio.Avalonia.Views.Compositing"
+    xmlns:ViewsTexturing="clr-namespace:CMiX.Studio.Avalonia.Views.Texturing"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     d:DesignWidth="400">
 
@@ -14,9 +16,21 @@
                     Padding="{DynamicResource PaddingSection}"
                     Background="{DynamicResource SurfacePanelBrush}"
                     IsVisible="{TemplateBinding ShowsSettings}">
-                    <ViewsCompositing:SettingsComposable />
+                    <ui:StackPanelSections>
+                        <ViewsCompositing:SettingsComposable />
+                        <!-- A use in a group shows the output of the group, greyed out. -->
+                        <ViewsCompositing:SettingsOutput
+                            DataContext="{TemplateBinding Output}"
+                            IsEnabled="{Binding IsEditable, FallbackValue=False}"
+                            IsVisible="{Binding $self.DataContext, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                    </ui:StackPanelSections>
                 </Border>
-                <ContentPresenter Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}" />
+                <StackPanel Spacing="{DynamicResource SpacingItem}">
+                    <ContentPresenter Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}" />
+                    <ui:ExpanderIndented Header="Worn by" IsVisible="{TemplateBinding IsWorn}">
+                        <ViewsTexturing:TextureResolution DataContext="{Binding TextureResolution}" />
+                    </ui:ExpanderIndented>
+                </StackPanel>
             </StackPanel>
         </ControlTemplate>
     </ContentControl.Template>

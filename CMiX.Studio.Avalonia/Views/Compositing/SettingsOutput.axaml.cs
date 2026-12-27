@@ -5,9 +5,9 @@ using Avalonia.Controls;
 
 namespace CMiX.Studio.Avalonia.Views.Compositing;
 
-public partial class SettingsComposition : UserControl
+public partial class SettingsOutput : UserControl
 {
-    public SettingsComposition()
+    public SettingsOutput()
     {
         InitializeComponent();
     }

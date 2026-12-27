@@ -230,3 +230,4 @@ Videos = SurfacePanelBrush
 Vignette = SurfaceCardBrush
 Wheels = SurfaceCardBrush
 Window = SurfaceCardBrush
+Worn by = SurfacePanelBrush
