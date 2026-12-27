@@ -14,7 +14,7 @@ using CMiX.Foundation.Undo;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 
-namespace CMiX.Core.Tests.Modulation;
+namespace CMiX.Core.Tests.Modulation.Values;
 
 // A ModulatableValue of every value type binds to a modulator output, keeps the binding in its model and blocks Reset while bound.
 public class ModulatableValueTests

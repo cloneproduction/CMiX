@@ -6,7 +6,7 @@ using CMiX.Core.Tests.Support;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 
-namespace CMiX.Core.Tests.Modulation;
+namespace CMiX.Core.Tests.Modulation.Values;
 
 public class ModulatableVector4Tests
 {
