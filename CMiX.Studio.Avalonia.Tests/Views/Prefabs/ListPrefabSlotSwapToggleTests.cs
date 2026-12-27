@@ -290,4 +290,53 @@ public class ListPrefabSlotSwapToggleTests : IDisposable
 
         Assert.False(SwapToggle(view).IsEnabled);
     }
+
+    private ListPrefabSlot ShowRealSlot(Control view)
+    {
+        windows.Add(new Window { Content = view, Width = 600, Height = 800 }).Show();
+        Dispatcher.UIThread.RunJobs();
+        return view.GetVisualDescendants().OfType<ListPrefabSlot>().First();
+    }
+
+    private ListPrefabSlot ShowColorList()
+    {
+        var factory = TestServiceProviderFactory.Create().GetRequiredService<ControlFactory>();
+        return ShowRealSlot(new CMiX.Studio.Avalonia.Views.ColorPaletteModifier { DataContext = factory.Create(typeof(CMiX.Core.Modulation.Modifiers.ColorPaletteModifier)) });
+    }
+
+    [AvaloniaFact]
+    public void Show_TheColorListOfAColorPalette_HidesTheToggle()
+    {
+        var slot = ShowColorList();
+
+        Assert.Null(slot.ItemsSource);
+        Assert.False(SwapToggle(slot).IsVisible);
+    }
+
+    [AvaloniaFact]
+    public void Show_TheColorListOfAColorPalette_GivesTheWholeGroupToTheAddButton()
+    {
+        var slot = ShowColorList();
+        var group = SwapToggle(slot).FindAncestorOfType<DockPanelPositioned>()!;
+        var addBox = group.Children.Single(child => child.GetType() == typeof(ContentControl));
+        var border = slot.AddContent!.GetVisualDescendants().OfType<Border>().First();
+
+        Assert.Equal(ControlPosition.All, PositionedControl.GetPosition(addBox));
+        Assert.Equal(ControlPosition.All, PositionedControl.GetPosition(slot.AddContent!));
+        Assert.Equal((CornerRadius)Application.Current!.FindResource("CornerRadiusAll")!, border.CornerRadius);
+        Assert.Equal((Thickness)Application.Current.FindResource("OutlineThickness")!, border.BorderThickness);
+        Assert.Equal(0, addBox.Bounds.Left);
+        Assert.Equal(group.Bounds.Width, addBox.Bounds.Width);
+    }
+
+    [AvaloniaFact]
+    public void Show_TheTextureListOfATextureSlot_ShowsTheToggle()
+    {
+        var factory = TestServiceProviderFactory.Create().GetRequiredService<ControlFactory>();
+        var slot = ShowRealSlot(new CMiX.Studio.Avalonia.Views.Texturing.TextureSlot { DataContext = factory.Create(typeof(CMiX.Core.Texturing.MaskTexture)) });
+
+        Assert.NotNull(slot.ItemsSource);
+        Assert.True(SwapToggle(slot).IsVisible);
+        Assert.Equal(ControlPosition.Left, PositionedControl.GetPosition(SwapToggle(slot)));
+    }
 }

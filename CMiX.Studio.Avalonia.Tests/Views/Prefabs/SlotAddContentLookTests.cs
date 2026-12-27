@@ -7,7 +7,6 @@ using Avalonia.Threading;
 using Avalonia.VisualTree;
 using CMiX.Core.Compositing;
 using CMiX.Core.Factories;
-using CMiX.Core.Modulation.Modifiers;
 using CMiX.Core.Prefabs.Managers;
 using CMiX.Core.Texturing;
 using CMiX.Studio.Avalonia.Tests.Support;
@@ -19,8 +18,8 @@ using Xunit;
 
 namespace CMiX.Studio.Avalonia.Tests.Views.Prefabs;
 
-// The button that adds an item is the right end of a stitched pair: the swap toggle is on its left. So it has the right
-// corners and the full outline, whatever the kind of control that the caller gives to the slot.
+// In a slot with items to swap, the button that adds an item is the right end of a stitched pair: the swap toggle is on its
+// left. So it has the right corners and the full outline, whatever the kind of control that the caller gives to the slot.
 public class SlotAddContentLookTests : IDisposable
 {
     private readonly TestWindows windows = new();
@@ -49,7 +48,7 @@ public class SlotAddContentLookTests : IDisposable
     [AvaloniaFact]
     public void Show_APlainButtonAsTheAddContent_IsTheRightEnd()
     {
-        var slot = new ListPrefabSlot { DataContext = Manager(), AddContent = new Button { Content = "New Camera" } };
+        var slot = new ListPrefabSlot { DataContext = Manager(), ItemsSource = Array.Empty<object>(), AddContent = new Button { Content = "New Camera" } };
         Show(slot);
 
         AssertRightEnd(slot);
@@ -58,7 +57,7 @@ public class SlotAddContentLookTests : IDisposable
     [AvaloniaFact]
     public void Show_AToggleButtonPopupAsTheAddContent_IsTheRightEnd()
     {
-        var slot = new ListPrefabSlot { DataContext = Manager(), AddContent = new ToggleButtonPopup { Content = "Add Entity" } };
+        var slot = new ListPrefabSlot { DataContext = Manager(), ItemsSource = Array.Empty<object>(), AddContent = new ToggleButtonPopup { Content = "Add Entity" } };
         Show(slot);
 
         AssertRightEnd(slot);
@@ -68,7 +67,7 @@ public class SlotAddContentLookTests : IDisposable
     public void Show_AButtonWithItsOwnThemeAsTheAddContent_IsTheRightEnd()
     {
         var theme = (ControlTheme)Application.Current!.FindResource("ButtonRoundedRightNoHover")!;
-        var slot = new ListPrefabSlot { DataContext = Manager(), AddContent = new Button { Content = "New Color", Theme = theme } };
+        var slot = new ListPrefabSlot { DataContext = Manager(), ItemsSource = Array.Empty<object>(), AddContent = new Button { Content = "New Color", Theme = theme } };
         Show(slot);
 
         AssertRightEnd(slot);
@@ -77,7 +76,7 @@ public class SlotAddContentLookTests : IDisposable
     [AvaloniaFact]
     public void Show_AnAddContentThatIsReplaced_IsTheRightEnd()
     {
-        var slot = new ListPrefabSlot { DataContext = Manager(), AddContent = new Button { Content = "First" } };
+        var slot = new ListPrefabSlot { DataContext = Manager(), ItemsSource = Array.Empty<object>(), AddContent = new Button { Content = "First" } };
         Show(slot);
 
         slot.AddContent = new Button { Content = "Second" };
@@ -89,7 +88,7 @@ public class SlotAddContentLookTests : IDisposable
     [AvaloniaFact]
     public void Show_TheButtonsOfTheRow_TakeTheirCornersFromTheirPlace()
     {
-        var slot = new ListPrefabSlot { DataContext = Manager(), AddContent = new Button { Content = "New Camera" } };
+        var slot = new ListPrefabSlot { DataContext = Manager(), ItemsSource = Array.Empty<object>(), AddContent = new Button { Content = "New Camera" } };
         Show(slot);
 
         ControlPosition PositionOf(string name) =>
@@ -102,22 +101,11 @@ public class SlotAddContentLookTests : IDisposable
         Assert.Equal(ControlPosition.Right, PositionOf("removeButton"));
     }
 
-    public enum RealSlot { Colors, Textures }
-
-    public static TheoryData<RealSlot> RealSlots => [RealSlot.Colors, RealSlot.Textures];
-
-    private static Control RealView(RealSlot kind, ControlFactory factory) => kind switch
-    {
-        RealSlot.Colors => new CMiX.Studio.Avalonia.Views.ColorPaletteModifier { DataContext = factory.Create(typeof(ColorPaletteModifier)) },
-        _ => new CMiX.Studio.Avalonia.Views.Texturing.TextureSlot { DataContext = factory.Create(typeof(MaskTexture)) }
-    };
-
-    [AvaloniaTheory]
-    [MemberData(nameof(RealSlots))]
-    public void Show_TheAddButtonOfEveryRealSlot_IsTheRightEnd(RealSlot kind)
+    [AvaloniaFact]
+    public void Show_TheAddButtonOfATextureSlot_IsTheRightEnd()
     {
         var factory = TestServiceProviderFactory.Create().GetRequiredService<ControlFactory>();
-        var view = RealView(kind, factory);
+        var view = new CMiX.Studio.Avalonia.Views.Texturing.TextureSlot { DataContext = factory.Create(typeof(MaskTexture)) };
         Show(view);
 
         AssertRightEnd(view.GetVisualDescendants().OfType<ListPrefabSlot>().First());

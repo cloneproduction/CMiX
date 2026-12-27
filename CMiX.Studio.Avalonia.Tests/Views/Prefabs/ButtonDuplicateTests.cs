@@ -103,7 +103,7 @@ public class ButtonDuplicateTests : IDisposable
     public void Show_TheButtonsOfASlot_ReadSwapAddDuplicateMoveUpMoveDownRemove()
     {
         var add = new Button { Content = "Add" };
-        var view = new ListPrefabSlot { DataContext = CreateManager(), AddContent = add };
+        var view = new ListPrefabSlot { DataContext = CreateManager(), AddContent = add, ItemsSource = Array.Empty<object>() };
         Show(view);
 
         var row = new Control[] { ButtonIn(view, "swapToggle"), add }

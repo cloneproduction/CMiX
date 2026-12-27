@@ -61,6 +61,7 @@
                 ui:PopupWidth.MatchesButton="False"
                 DockPanel.Dock="Left"
                 Theme="{DynamicResource ToggleButtonIconBoxed}"
+                IsVisible="{Binding ItemsSource, ElementName=listPrefabSlot, Converter={x:Static ObjectConverters.IsNotNull}}"
                 IsEnabled="{Binding ItemsSource.Count, ElementName=listPrefabSlot, Converter={StaticResource CountToBool}, ConverterParameter=0}">
                 <ui:AppIcon IconKey="Swap" />
                 <ui:ToggleButtonPopup.PopupContent>
