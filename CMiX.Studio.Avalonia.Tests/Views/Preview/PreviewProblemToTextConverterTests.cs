@@ -11,7 +11,7 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Preview;
 public class PreviewProblemToTextConverterTests
 {
     private static object? Convert(object? problem) =>
-        new PreviewProblemToTextConverter().Convert(problem, typeof(string), null, CultureInfo.InvariantCulture);
+        new PreviewProblemToTextConverter().Convert([problem, "CMiX Preview"], typeof(string), null, CultureInfo.InvariantCulture);
 
     [Theory]
     [InlineData(PreviewProblem.NoSender, "No image from the engine (sender CMiX Preview)")]
@@ -25,6 +25,15 @@ public class PreviewProblemToTextConverterTests
         var text = Convert(problem);
 
         Assert.Equal(message, text);
+    }
+
+    [Fact]
+    public void Convert_NoSenderOfAnOutput_NamesThatSender()
+    {
+        var text = new PreviewProblemToTextConverter().Convert([PreviewProblem.NoSender, "CMiX Output 2"], typeof(string), null,
+                                                               CultureInfo.InvariantCulture);
+
+        Assert.Equal("No image from the engine (sender CMiX Output 2)", text);
     }
 
     [Theory]

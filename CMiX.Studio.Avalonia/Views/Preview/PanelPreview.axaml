@@ -2,51 +2,27 @@
     x:Class="CMiX.Studio.Avalonia.Views.Preview.PanelPreview"
     xmlns="https://github.com/avaloniaui"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-    xmlns:ui="https://github.com/cloneproduction/CMiX.UI"
     xmlns:preview="clr-namespace:CMiX.Studio.Avalonia.Preview"
-    xmlns:ViewsPreview="clr-namespace:CMiX.Studio.Avalonia.Views.Preview"
     x:DataType="preview:PreviewReceiver"
     x:CompileBindings="True">
 
-    <DockPanel>
-
-        <!-- The title bar: the name of the item that the Preview shows, and the pin at the right end. -->
-        <Border
-            Name="header"
-            Height="{DynamicResource ControlHeightMD}"
-            DockPanel.Dock="Top"
-            x:DataType="preview:PreviewSelection"
-            DataContext="{Binding $parent[ViewsPreview:PanelPreview].Selection}">
-            <ui:EntryContent
-                Name="headerContent"
-                IconKey="Preview"
-                IsReadOnly="True"
-                Text="{Binding Item.Name.Value, Mode=OneWay, FallbackValue={x:Null}}">
-                <ui:EntryContent.Toggles>
-                    <ui:StackPanelIcons>
-                        <ToggleButton
-                            x:Name="pinToggle"
-                            Focusable="False"
-                            IsChecked="{Binding IsPinned}"
-                            Theme="{DynamicResource ToggleButtonPin}" />
-                    </ui:StackPanelIcons>
-                </ui:EntryContent.Toggles>
-            </ui:EntryContent>
-        </Border>
-
-        <!-- The image that the engine sends. The message shows while the receiver has a problem. -->
-        <Panel>
-            <Panel x:Name="imageHost" />
-            <TextBlock
-                x:Name="message"
-                HorizontalAlignment="Center"
-                TextAlignment="Center"
-                TextWrapping="Wrap"
-                Foreground="{DynamicResource TextMutedBrush}"
-                Text="{Binding Problem, Converter={StaticResource PreviewProblemToText}}"
-                IsVisible="{Binding $self.Text, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
-        </Panel>
-
-    </DockPanel>
+    <!-- The image that the engine sends. The message shows while the receiver has a problem. -->
+    <Panel>
+        <Panel x:Name="imageHost" />
+        <TextBlock
+            x:Name="message"
+            HorizontalAlignment="Center"
+            TextAlignment="Center"
+            TextWrapping="Wrap"
+            Foreground="{DynamicResource TextMutedBrush}"
+            IsVisible="{Binding $self.Text, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+            <TextBlock.Text>
+                <MultiBinding Converter="{StaticResource PreviewProblemToText}">
+                    <Binding Path="Problem" />
+                    <Binding Path="SenderName" />
+                </MultiBinding>
+            </TextBlock.Text>
+        </TextBlock>
+    </Panel>
 
 </UserControl>

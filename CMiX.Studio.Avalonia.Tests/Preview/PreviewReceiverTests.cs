@@ -54,11 +54,11 @@ public class PreviewReceiverTests : IDisposable
     }
 
     [AvaloniaFact]
-    public void Services_Main_GivesTheSingletonReceiver()
+    public void Services_Main_GivesTheSingletonReceivers()
     {
         var provider = TestServiceProviderFactory.Create();
 
-        Assert.Same(provider.GetRequiredService<PreviewReceiver>(), provider.GetRequiredService<Main>().Preview);
+        Assert.Same(provider.GetRequiredService<PreviewReceivers>(), provider.GetRequiredService<Main>().PreviewReceivers);
     }
 
     [AvaloniaFact]

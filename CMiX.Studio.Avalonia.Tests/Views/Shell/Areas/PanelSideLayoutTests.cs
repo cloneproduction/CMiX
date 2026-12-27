@@ -223,14 +223,14 @@ public class PanelSideLayoutTests : IDisposable
     }
 
     [AvaloniaFact]
-    public void Choose_ThePreview_ShowsAPanelPreviewBoundToThePreviewOfTheContext()
+    public void Choose_ThePreview_ShowsAPanelPreviewBoundToThePreviewReceiverOfTheContext()
     {
         var screen = Show();
         TestServiceProviderFactory.ShowChoice(screen.ViewModel, PanelChoice.Preview, PanelSidePosition.Left);
 
         var panel = screen.Window.GetVisualDescendants().OfType<PanelPreview>().Single();
 
-        Assert.Same(screen.ViewModel.Preview, panel.DataContext);
+        Assert.Same(screen.ViewModel.PreviewReceivers.ReceiverOf("CMiX Preview"), panel.DataContext);
     }
 
     [AvaloniaFact]

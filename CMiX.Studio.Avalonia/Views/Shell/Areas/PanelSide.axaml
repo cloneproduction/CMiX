@@ -11,6 +11,7 @@
     xmlns:ViewsTempo="clr-namespace:CMiX.Studio.Avalonia.Views.Tempo"
     xmlns:Views="clr-namespace:CMiX.Studio.Avalonia.Views"
     xmlns:StudioAreas="clr-namespace:CMiX.Studio.Avalonia.Shell.Areas"
+    xmlns:preview="clr-namespace:CMiX.Studio.Avalonia.Preview"
     x:Name="panelSide"
     ui:PopupOwner.IsEnabled="True"
     Classes="focuspanel">
@@ -30,7 +31,7 @@
             <Border
                 Name="bar"
                 Padding="{DynamicResource PaddingTight}">
-                <DockPanel>
+                <DockPanel HorizontalSpacing="{DynamicResource SpacingSM}">
 
                     <ui:ComboBoxCMiX
                         Name="picker"
@@ -58,15 +59,49 @@
                         </ui:ComboBoxCMiX.ItemTemplate>
                     </ui:ComboBoxCMiX>
 
-                    <!-- The rest of the bar holds the tools of the choice, at the right: the search of the tree. The other choices have none. -->
+                    <!-- The rest of the bar holds the tools of the choice: the search of the tree at the right, the source list of the preview.
+                         The other choices have none. -->
                     <ContentControl
                         Name="barTools"
-                        HorizontalContentAlignment="Right"
+                        HorizontalContentAlignment="Stretch"
                         VerticalContentAlignment="Center"
                         Content="{Binding Choice, ElementName=panelSide}">
                         <ContentControl.DataTemplates>
                             <DataTemplate DataType="{x:Type StudioAreas:TreePanelChoice}">
                                 <ViewsTree:TextBoxSearchTree DataContext="{Binding Context.ProjectTree, ElementName=panelSide}" />
+                            </DataTemplate>
+                            <!-- The source of the preview, then the name of the item and the pin at the right end. The name and the pin show only
+                                 for the Preview source. -->
+                            <DataTemplate DataType="{x:Type StudioAreas:PreviewPanelChoice}">
+                                <DockPanel HorizontalSpacing="{DynamicResource SpacingSM}">
+                                    <ui:ComboBoxCMiX
+                                        x:Name="sourcePicker"
+                                        DockPanel.Dock="Left"
+                                        ItemsSource="{Binding Context.PreviewSources.Sources, ElementName=panelSide}"
+                                        SelectedItem="{Binding ShownPreviewSource, ElementName=panelSide, Mode=TwoWay}">
+                                        <ui:ComboBoxCMiX.ItemTemplate>
+                                            <DataTemplate DataType="preview:PreviewSource">
+                                                <ui:TextBlockTrimmed Text="{Binding Text}" />
+                                            </DataTemplate>
+                                        </ui:ComboBoxCMiX.ItemTemplate>
+                                    </ui:ComboBoxCMiX>
+                                    <ui:EntryContent
+                                        x:Name="headerContent"
+                                        DataContext="{Binding Context.PreviewSelection, ElementName=panelSide}"
+                                        IsReadOnly="True"
+                                        IsVisible="{Binding ShownPreviewSource.IsPreview, ElementName=panelSide, FallbackValue=False}"
+                                        Text="{Binding Item.Name.Value, Mode=OneWay, FallbackValue={x:Null}}">
+                                        <ui:EntryContent.Toggles>
+                                            <ui:StackPanelIcons>
+                                                <ToggleButton
+                                                    x:Name="pinToggle"
+                                                    Focusable="False"
+                                                    IsChecked="{Binding IsPinned}"
+                                                    Theme="{DynamicResource ToggleButtonPin}" />
+                                            </ui:StackPanelIcons>
+                                        </ui:EntryContent.Toggles>
+                                    </ui:EntryContent>
+                                </DockPanel>
                             </DataTemplate>
                             <DataTemplate DataType="{x:Type StudioAreas:PanelChoice}">
                                 <Panel />
@@ -130,9 +165,7 @@
                 </DataTemplate>
 
                 <DataTemplate DataType="{x:Type StudioAreas:PreviewPanelChoice}">
-                    <ViewsPreview:PanelPreview
-                        DataContext="{Binding Context.Preview, ElementName=panelSide}"
-                        Selection="{Binding Context.PreviewSelection, ElementName=panelSide}" />
+                    <ViewsPreview:PanelPreview DataContext="{Binding ShownPreviewReceiver, ElementName=panelSide}" />
                 </DataTemplate>
 
             </ContentControl.DataTemplates>

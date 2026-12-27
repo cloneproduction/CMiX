@@ -658,13 +658,18 @@ The project tree is described in [tree.md](tree.md): what the user sees, the two
 
 The user picks Preview in the list of a side panel. The panel shows the image that the engine sends.
 
+The bar of the panel holds the source list: Preview, then Output 1, Output 2 and so on, one entry per output that a visible root item
+uses (`OutputRules.UsedOutputs`). Preview shows the item of the tree, with its name and the pin. An Output entry shows the whole
+picture of that output. The source is saved per area in studio-settings.json (`Source` of `AreaSettings`). A source whose output
+is no longer used shows Preview, and comes back when its output comes back.
+
 ### The path
 
-1. The engine sends the final image with the vvvv `SpoutSender`. The name of the sender is `CMiX Preview`.
+1. The engine sends the final image with the vvvv `SpoutSender`. The name of the sender is `CMiX Preview`. Each used output has its own sender, `CMiX Output 1`, `CMiX Output 2`.
 2. `SpoutSenderInfo` reads the 280 bytes of the sender info from Spout shared memory: handle, width, height and format.
 3. `SpoutTextureCopy` opens the texture of the sender and copies it into its own texture with a keyed mutex. Avalonia refuses a texture with no keyed mutex.
-4. `PreviewReceiver` reads the sender at each tick and sets the problem. `PreviewImage` imports the copy into Avalonia and updates one surface. Both are singletons. The receiver is exposed as `Main.Preview`.
-5. Each `PanelPreview` shows the surface with its own visual. Two panels on Preview show the same image.
+4. `PreviewReceiver` reads one sender at each tick and sets the problem. Its `PreviewImage` imports the copy into Avalonia and updates one surface. `PreviewReceivers` gives one receiver per sender, made on the first ask. `PreviewSources` holds the source list. Both are singletons.
+5. Each `PanelPreview` shows the surface of the receiver of its source with its own visual. Two panels on one source share one receiver.
 
 The code is in `CMiX.Studio.Avalonia/Preview` and `CMiX.Studio.Avalonia/Views/Preview`.
 
@@ -686,7 +691,7 @@ In `CMiX_ENGINE.vl`, the final texture goes to `ChangeFormat` with `R8G8B8A8_UNo
 
 | Problem | Message | When |
 | --- | --- | --- |
-| `NoSender` | No image from the engine (sender CMiX Preview) | The engine does not run, or the patch has no `SpoutSender`. |
+| `NoSender` | No image from the engine (sender CMiX Preview), with the sender of the source | The engine does not run, or the patch has no `SpoutSender`. |
 | `WrongFormat` | The engine sends a format that the preview cannot show. Send R8G8B8A8. | The format of the sender is not 28 or 29. |
 | `OtherGpu` | Cannot open the engine image. Run the engine and the Studio on the same GPU. | The Studio cannot open the texture of the sender, or the sender is on another GPU. |
 | `NoGpuPreview` | No GPU preview in this rendering mode. | Avalonia has no GPU interop, or the Studio cannot make its D3D11 device. |

@@ -40,6 +40,9 @@ public sealed class PreviewReceiver : ObservableObject, IDisposable
         this.senderName = senderName;
     }
 
+    // The Spout sender that the receiver reads.
+    public string SenderName => senderName;
+
     public PreviewProblem Problem
     {
         get => problem;

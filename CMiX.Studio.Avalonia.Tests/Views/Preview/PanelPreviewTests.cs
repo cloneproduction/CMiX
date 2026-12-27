@@ -17,6 +17,7 @@ using CMiX.Studio.Avalonia.Shell.Logs;
 using CMiX.Studio.Avalonia.Tests.Support;
 using CMiX.Studio.Avalonia.Tree.Nodes;
 using CMiX.Studio.Avalonia.Views.Preview;
+using CMiX.Studio.Avalonia.Views.Shell.Areas;
 using CMiX.UI.Entries;
 using Xunit;
 
@@ -74,15 +75,15 @@ public class PanelPreviewTests : IDisposable
         Assert.Equal(0, receiver.AttachedCount);
     }
 
-    // Shows the preview on the right side of the main window, next to the tree.
-    private PanelPreview ShowPreview(TreeMainScreen screen)
+    // Shows the preview on the right side of the main window, next to the tree. Gives the area of the preview.
+    private PanelSide ShowPreview(TreeMainScreen screen)
     {
         TestServiceProviderFactory.ShowChoice(screen.Window, PanelChoice.Preview, PanelSidePosition.Right);
         TestServiceProviderFactory.Pump();
-        return screen.Window.GetVisualDescendants().OfType<PanelPreview>().Single();
+        return TestServiceProviderFactory.PanelSideAt(screen.Window, PanelSidePosition.Right);
     }
 
-    private static string? HeaderText(PanelPreview panel) =>
+    private static string? HeaderText(PanelSide panel) =>
         panel.GetVisualDescendants().OfType<EntryContent>().Single(entry => entry.Name == "headerContent").Text;
 
     private static void Select(TreeMainScreen screen, TreeNode node)
@@ -102,7 +103,6 @@ public class PanelPreviewTests : IDisposable
 
         Assert.Equal(screen.Layer(0).ID, screen.ViewModel.Project.PreviewItem.Value);
         Assert.Equal("Front", HeaderText(panel));
-        Assert.Same(screen.ViewModel.PreviewSelection, panel.Selection);
     }
 
     [AvaloniaFact]
@@ -133,7 +133,7 @@ public class PanelPreviewTests : IDisposable
     {
         var screen = TreeMainScreen.Show(windows, layers: 1);
         var panel = ShowPreview(screen);
-        var header = panel.GetVisualDescendants().OfType<Border>().Single(border => border.Name == "header");
+        var header = panel.GetVisualDescendants().OfType<Border>().Single(border => border.Name == "bar");
         var pin = panel.GetVisualDescendants().OfType<ToggleButton>().Single(toggle => toggle.Name == "pinToggle");
 
         var right = pin.TranslatePoint(new Point(pin.Bounds.Width, 0), header)!.Value.X;

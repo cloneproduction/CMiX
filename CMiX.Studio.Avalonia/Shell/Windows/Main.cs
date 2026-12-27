@@ -42,12 +42,14 @@ public class Main : ObservableObject
                          ProjectTree projectTree,
                          MasterBeatTempo tempo,
                          Log log,
-                         PreviewReceiver preview,
+                         PreviewReceivers previewReceivers,
+                         PreviewSources previewSources,
                          PreviewSelection previewSelection)
     {
         Tempo = tempo;
         Log = log;
-        Preview = preview;
+        PreviewReceivers = previewReceivers;
+        PreviewSources = previewSources;
         PreviewSelection = previewSelection;
         _session = session;
         _undoManager = undoManager;
@@ -85,8 +87,11 @@ public class Main : ObservableObject
     // The footer shows the latest entry of this log.
     public Log Log { get; }
 
-    // The preview panels show the image of the engine with this.
-    public PreviewReceiver Preview { get; }
+    // The preview panels show the images of the engine with these, one receiver per source.
+    public PreviewReceivers PreviewReceivers { get; }
+
+    // The sources that a preview panel can show.
+    public PreviewSources PreviewSources { get; }
 
     // The item that the preview panels show, and their pin.
     public PreviewSelection PreviewSelection { get; }

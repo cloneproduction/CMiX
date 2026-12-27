@@ -126,6 +126,7 @@
                     <DataTemplate DataType="ui:AreaLeaf">
                         <Areas:PanelSide
                             Choice="{Binding Key, Converter={StaticResource KeyToPanelChoice}, Mode=TwoWay}"
+                            Source="{Binding Source, Mode=TwoWay}"
                             Context="{Binding $parent[Window].DataContext}" />
                     </DataTemplate>
                 </ui:PanelAreas.LeafTemplate>
