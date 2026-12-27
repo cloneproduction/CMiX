@@ -325,9 +325,15 @@ No theme writes a grey for a state. To change a grey for the whole application, 
 
 | Kind | Controls | Idle | Under the pointer | Pressed | On |
 |---|---|---|---|---|---|
-| Surface | button, toggle, combo box, drag value, slider, scroll bar, radio button | `SurfaceRaisedBrush` | `SurfaceRaisedHoverBrush` | `SurfaceRaisedPressedBrush` | `AccentMutedBrush`, under the pointer too |
-| Entry | list item, combo item, menu item, composable item | transparent | `EntryHoverBrush` | none | selected: `AccentMutedBrush`, under the pointer too |
-| Icon only | eye, power, update, mask, tabs of icons | opacity 0.6 | opacity 1 | none | opacity 1 |
+| Surface | button, toggle, combo box, radio button | `SurfaceRaisedBrush` | `SurfaceRaisedHoverBrush` | `SurfaceRaisedPressedBrush`, none for a radio button | toggle, radio button: `SurfaceOnBrush`, under the pointer too |
+| Check box | the box of `CheckMark` | `SurfaceRaisedBrush` | `SurfaceRaisedHoverBrush` | none | `AccentMutedBrush` |
+| Value | drag value, slider, text field | `SurfaceInputBrush` | `SurfaceInputHoverBrush` | `SurfaceInputPressedBrush` | none |
+| Scroll bar | the thumb | `OutlineWidgetBrush` | `OutlineWidgetHoverBrush` | `OutlineWidgetHoverBrush` | none |
+| Entry | list item | `EntryRestBandBrush` | `EntryHoverBrush` | none | selected: `EntrySelectedBrush`, under the pointer `EntrySelectedHoverBrush` |
+| Entry | combo item | transparent | `EntryHoverBrush` | none | selected: `EntrySelectedBrush`, under the pointer `EntrySelectedHoverBrush` |
+| Entry | menu item | transparent | `EntryHoverBrush` | none | checked: `SurfaceSelectedBrush` |
+| Entry | entry of `ListBoxEditable`, composable item | transparent | `EntryHoverBrush` | none | selected: `SurfaceSelectedBrush` |
+| Icon only | eye, power, update, mask, tabs of icons | opacity 0.6 | opacity 1 | none | on or selected: opacity 0.9, under the pointer 1 |
 | Entry of the tree | entry of `PanelProjectTree` | `EntryRestBandBrush` | `EntryHoverBrush` | none | selected: `EntrySelectedBrush`. See [tree.md](tree.md), The entries |
 
 Every entry of CMiX shares one look, from the `Entry...` tokens: `EntryRestBand`, `EntryHover`, `EntrySelected` and `EntrySelectedHover` are white bands with alpha. `ControlHeightMD` is the one entry height and `IconSize` is the one icon size. The chevron, the icon and the name are parts of the content panel of the entry (`DockPanelContent`), `SpacingContent` apart. The icon buttons at the end of an entry are `SpacingIcons` apart (`StackPanelIcons`). The tree entries, the list entries (the theme of the type `ListBoxItem`, based on `Entry`), the menu entries, the headers of `ExpanderIndented` and the headers of `Card` use them.
