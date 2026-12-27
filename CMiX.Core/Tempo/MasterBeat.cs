@@ -1,7 +1,6 @@
 ﻿// SPDX-FileCopyrightText: 2017-2026 CloneProduction Shanghai Company Limited and CMiX contributors
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
-using System.Diagnostics;
 using CMiX.Foundation;
 using CMiX.Foundation.BaseControls;
 using CMiX.Foundation.Undo;
@@ -16,7 +15,8 @@ public partial class MasterBeat : ReceivableControl, IControl
                       GenericValue<int> beatIndex,
                       GenericValue<bool> pause,
                       CMiXButton resync,
-                      TransactionManager transactions)
+                      TransactionManager transactions,
+                      TimeProvider time)
     {
         Index = index;
         Period = period;
@@ -25,8 +25,7 @@ public partial class MasterBeat : ReceivableControl, IControl
         Resync = resync;
 
         Periods = new float[MasterBeatModel.PeriodCount];
-        tapPeriods = [];
-        tapTime = [];
+        tapTimes = [];
 
         // The default model gives the start values. The values are inactive until the end of the constructor.
         FromModel(new MasterBeatModel());
@@ -36,6 +35,7 @@ public partial class MasterBeat : ReceivableControl, IControl
         Pause.SetDefaults();
 
         _transactions = transactions;
+        _time = time;
 
         Period.PropertyChanged += (s, e) =>
         {
@@ -50,6 +50,7 @@ public partial class MasterBeat : ReceivableControl, IControl
     }
 
     private readonly TransactionManager _transactions;
+    private readonly TimeProvider _time;
 
     public Guid ID { get; set; } = Guid.NewGuid();
     public GenericValue<bool> Pause { get; set; }
@@ -85,8 +86,7 @@ public partial class MasterBeat : ReceivableControl, IControl
         OnPropertyChanged(AnimatedDoubleChangedArgs);
     }
 
-    private readonly List<float> tapPeriods;
-    private readonly List<float> tapTime;
+    private readonly List<long> tapTimes;
 
     private const int MaxIndex = 3;
     private const int MinIndex = -3;
@@ -100,12 +100,7 @@ public partial class MasterBeat : ReceivableControl, IControl
         {
             if (value <= 0)
                 return;
-            _transactions.RecordAsOneStep(this, () =>
-            {
-                Period.Value = PeriodOf(value);
-                Index.Value = 0;
-                ApplyPeriod(Period.Value);
-            });
+            _transactions.RecordAsOneStep(this, () => UpdatePeriods(PeriodOf(value)));
             OnPropertyChanged(nameof(BPM));
         }
     }
@@ -132,7 +127,7 @@ public partial class MasterBeat : ReceivableControl, IControl
     public void Multiply() => _transactions.RecordAsOneStep(this, () =>
     {
         Index.Value = Math.Clamp(Index.Value - 1, MinIndex, MaxIndex);
-        int midIndex = Index.Value + (Periods.Length - 1) / 2;
+        int midIndex = Index.Value + MasterBeatModel.CenterIndex;
         BeatIndex.Value = midIndex;
         Period.Value = Periods[midIndex];
         OnPropertyChanged(nameof(BPM));
@@ -143,7 +138,7 @@ public partial class MasterBeat : ReceivableControl, IControl
     public void Divide() => _transactions.RecordAsOneStep(this, () =>
     {
         Index.Value = Math.Clamp(Index.Value + 1, MinIndex, MaxIndex);
-        int midIndex = Index.Value + (Periods.Length - 1) / 2;
+        int midIndex = Index.Value + MasterBeatModel.CenterIndex;
         BeatIndex.Value = midIndex;
         Period.Value = Periods[midIndex];
         OnPropertyChanged(nameof(BPM));
@@ -152,38 +147,24 @@ public partial class MasterBeat : ReceivableControl, IControl
 
 
     [RelayCommand]
-    public void Tap() => _transactions.RecordAsOneStep(this, () =>
-    {
-        UpdatePeriods(GetMasterPeriod());
-        Index.Value = 0;
-    });
-
-    Stopwatch sw = new Stopwatch();
+    public void Tap() => _transactions.RecordAsOneStep(this, () => UpdatePeriods(GetMasterPeriod()));
 
     private float GetMasterPeriod()
     {
-        if (!sw.IsRunning)
-            sw.Start();
+        var now = _time.GetTimestamp();
 
-        float currentMs = sw.ElapsedMilliseconds;
-
-        if (tapTime.Count > 0 && currentMs - tapTime.Last() > 5000)
+        if (tapTimes.Count > 0 && _time.GetElapsedTime(tapTimes[^1], now).TotalMilliseconds > 5000)
         {
-            tapTime.Clear();
-            tapPeriods.Clear();
-            sw.Restart();
+            tapTimes.Clear();
             return 0f;
         }
 
-        tapTime.Add(currentMs);
+        tapTimes.Add(now);
 
-        if (tapTime.Count > 1)
-        {
-            tapPeriods.Clear();
-            tapPeriods.AddRange(tapTime.Zip(tapTime.Skip(1), (prev, next) => next - prev));
-        }
-
-        return tapPeriods.Count > 0 ? tapPeriods.Average() : 0f;
+        if (tapTimes.Count < 2)
+            return 0f;
+        // The average of the periods between the taps is the whole time divided by their count.
+        return (float)(_time.GetElapsedTime(tapTimes[0], now).TotalMilliseconds / (tapTimes.Count - 1));
     }
 
     private void UpdatePeriods(float basePeriod)
@@ -191,6 +172,8 @@ public partial class MasterBeat : ReceivableControl, IControl
         if (basePeriod <= 0)
             return;
         Period.Value = basePeriod;
+        Index.Value = 0;
+        BeatIndex.Value = MasterBeatModel.CenterIndex;
         ApplyPeriod(basePeriod);
     }
 

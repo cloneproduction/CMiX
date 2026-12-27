@@ -58,4 +58,99 @@ public class MasterBeatTests
 
         Assert.Equal(2, undoManager.StepCount);
     }
+
+    [Fact]
+    public void BPM_TypedAfterMultiply_GivesTheModulatorsTheTypedTempo()
+    {
+        foreach (var bpm in new[] { 120f, 90f })
+        {
+            masterBeat.Multiply();
+            sender.Outgoing.Clear();
+
+            masterBeat.BPM = bpm;
+
+            Assert.Equal(bpm, masterBeat.BPM);
+            Assert.Equal(bpm, ModulatorBpm());
+            Assert.Equal(0, masterBeat.Index.Value);
+            var transaction = Assert.IsType<MessageTransaction>(Assert.Single(sender.Outgoing));
+            Assert.Contains(transaction.Messages, message => message.ID == masterBeat.BeatIndex.ID);
+        }
+    }
+
+    [Fact]
+    public void Tap_AfterMultiply_GivesTheModulatorsTheTappedTempo()
+    {
+        foreach (var bpm in new[] { 120f, 150f })
+        {
+            masterBeat.Multiply();
+
+            TapTwice(bpm);
+
+            Assert.Equal(bpm, masterBeat.BPM);
+            Assert.Equal(bpm, ModulatorBpm());
+            Assert.Equal(0, masterBeat.Index.Value);
+            LetTheTapsEnd();
+        }
+    }
+
+    [Fact]
+    public void Tap_OnceAfterMultiply_KeepsTheTempoOfTheModulators()
+    {
+        masterBeat.BPM = 60f;
+        foreach (var bpm in new[] { 120f, 240f })
+        {
+            masterBeat.Multiply();
+            var index = masterBeat.Index.Value;
+            var beatIndex = masterBeat.BeatIndex.Value;
+
+            masterBeat.Tap();
+
+            Assert.Equal(index, masterBeat.Index.Value);
+            Assert.Equal(beatIndex, masterBeat.BeatIndex.Value);
+            Assert.Equal(bpm, masterBeat.BPM);
+            Assert.Equal(bpm, ModulatorBpm());
+            time.Now += 6 * time.TimestampFrequency;
+        }
+    }
+
+    [Fact]
+    public void Undo_OfABPMTypedAfterMultiply_GivesTheEarlierTempoBack()
+    {
+        foreach (var bpm in new[] { 100f, 90f })
+        {
+            masterBeat.Multiply();
+            var index = masterBeat.Index.Value;
+            var beatIndex = masterBeat.BeatIndex.Value;
+            var earlierBpm = masterBeat.BPM;
+            var steps = undoManager.StepCount;
+            time.Now += time.TimestampFrequency;
+
+            masterBeat.BPM = bpm;
+            Assert.Equal(steps + 1, undoManager.StepCount);
+            Assert.Equal(bpm, ModulatorBpm());
+            undoManager.Undo();
+
+            Assert.Equal(index, masterBeat.Index.Value);
+            Assert.Equal(beatIndex, masterBeat.BeatIndex.Value);
+            Assert.Equal(earlierBpm, masterBeat.BPM);
+            Assert.Equal(earlierBpm, ModulatorBpm());
+        }
+    }
+
+    // The tempo of a modulator in Beats at its own index 0.
+    private float ModulatorBpm() => MasterBeat.BpmOf(masterBeat.Periods[masterBeat.BeatIndex.Value]);
+
+    private void TapTwice(float bpm)
+    {
+        masterBeat.Tap();
+        time.Now += (long)(time.TimestampFrequency * 60 / bpm);
+        masterBeat.Tap();
+    }
+
+    // The first tap after the pause only clears the earlier taps.
+    private void LetTheTapsEnd()
+    {
+        time.Now += 6 * time.TimestampFrequency;
+        masterBeat.Tap();
+    }
 }
