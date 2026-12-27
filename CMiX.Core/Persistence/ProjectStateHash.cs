@@ -12,7 +12,6 @@ namespace CMiX.Core.Persistence;
 
 // Fingerprints a Project's current state so two processes can check they hold the same
 // project without transmitting the whole thing.
-// The preview item is not in the fingerprint: a selection in the tree does not change the project.
 public static class ProjectStateHash
 {
     public static string Compute(Project project)
@@ -22,12 +21,12 @@ public static class ProjectStateHash
 
     public static string Compute(ProjectModel model)
     {
-        var json = JsonSerializer.Serialize(model with { PreviewItem = new() }, ProjectSerializer.Options);
+        var json = JsonSerializer.Serialize(model, ProjectSerializer.Options);
         return HashOf(json);
     }
 
-    // The fingerprint of what the user saves. The selected item of each list is not in it: a click in the tree is no change to save.
-    // The sync keeps Compute: the selection of a list travels to the engine.
+    // The fingerprint of what the user saves. The preview item and the selected item of each list are not in it: a click in the tree is no change to save.
+    // The sync keeps Compute: the selection travels to the engine.
     public static string ComputeWithoutSelection(Project project)
     {
         return ComputeWithoutSelection((ProjectModel)project.ToModel());

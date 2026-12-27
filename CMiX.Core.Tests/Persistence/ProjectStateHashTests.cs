@@ -28,7 +28,22 @@ public class ProjectStateHashTests
     }
 
     [Fact]
-    public void Compute_AfterAChangeOfThePreviewItem_GivesTheSameHash()
+    public void ComputeWithoutSelection_AfterAChangeOfThePreviewItem_GivesTheSameHash()
+    {
+        var project = NewProject();
+        project.CompositionManager.AddItem(typeof(Composition));
+        var before = ProjectStateHash.ComputeWithoutSelection(project);
+
+        project.PreviewItem.Value = project.CompositionManager.ManagerData.Items[0].ID;
+
+        Assert.Equal(before, ProjectStateHash.ComputeWithoutSelection(project));
+        Assert.Equal(before, ProjectStateHash.ComputeWithoutSelection((ProjectModel)project.ToModel()));
+        Assert.NotEqual(Guid.Empty, ((ProjectModel)project.ToModel()).PreviewItem.Value);
+    }
+
+    // The sync compares with this hash, and the preview item travels to the engine.
+    [Fact]
+    public void Compute_AfterAChangeOfThePreviewItem_GivesAnotherHash()
     {
         var project = NewProject();
         project.CompositionManager.AddItem(typeof(Composition));
@@ -36,9 +51,7 @@ public class ProjectStateHashTests
 
         project.PreviewItem.Value = project.CompositionManager.ManagerData.Items[0].ID;
 
-        Assert.Equal(before, ProjectStateHash.Compute(project));
-        Assert.Equal(before, ProjectStateHash.Compute((ProjectModel)project.ToModel()));
-        Assert.NotEqual(Guid.Empty, ((ProjectModel)project.ToModel()).PreviewItem.Value);
+        Assert.NotEqual(before, ProjectStateHash.Compute(project));
     }
 
     // The sync compares with this hash, and the selection of a list travels to the engine.
