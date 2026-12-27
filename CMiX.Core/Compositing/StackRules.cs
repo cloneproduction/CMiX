@@ -112,7 +112,7 @@ public class StackRules
             return null;
 
         var ordered = items.Distinct().OrderBy(stackItems.IndexOf).ToList();
-        if (ordered.OfType<IMoveRestricted>().Any(item => item.GetItemsBlockingMove(stackItems).Count > 0))
+        if (ordered.Any(item => !CanLeaveStack(item, stackItems)))
             return null;
 
         // The items above the active item leave the stack, so the group ends at the place of the active item.
@@ -156,6 +156,15 @@ public class StackRules
             WriteOutput(item, output);
             return result;
         }
+    }
+
+    // False for an item that shares items with other items of its stack: it cannot leave the stack.
+    public static bool CanLeaveStack(IControl item, IEnumerable<IControl> stackItems)
+    {
+        if (item is not IMoveRestricted restricted)
+            return true;
+
+        return restricted.GetItemsBlockingMove(stackItems).Count == 0;
     }
 
     private bool IsRoot(PrefabManager stack) => !outputRules.FollowsItsGroup(stack);

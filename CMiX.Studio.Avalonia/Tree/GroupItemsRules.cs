@@ -3,8 +3,8 @@
 
 using System.Collections.Generic;
 using System.Linq;
+using CMiX.Core.Compositing;
 using CMiX.Core.Prefabs;
-using CMiX.Core.Prefabs.Managers;
 using CMiX.Studio.Avalonia.Tree.Drop;
 using CMiX.Studio.Avalonia.Tree.Nodes;
 
@@ -35,7 +35,7 @@ public static class GroupItemsRules
 
         var stackItems = active.Owner!.ManagerData.Items;
         foreach (var node in nodes)
-            if (node.Item is IMoveRestricted restricted && restricted.GetItemsBlockingMove(stackItems).Count > 0)
+            if (!StackRules.CanLeaveStack(node.Item!, stackItems))
                 return CannotLeaveText((node.Item as IPrefab)?.Name.Value ?? node.Header);
 
         return null;

@@ -216,21 +216,39 @@ public sealed class TreeDropRules
         if (!ListRules.CanHold(ownerType, item.GetType()))
             return TreeDropText.CannotHold(item, ownerType);
 
-        var action = ActionIn(source, list);
-        if (action is DropAction.Move or DropAction.Wear or DropAction.MoveInNewScene && list.Manager.CanAddExistingItem?.Invoke(item) == false)
+        if (ActionIn(source, list) is not { } action || RefusalIn(source, target, list, action) is not { } refusal)
+            return null;
+
+        if (refusal.Reason is { } reason)
+            return reason;
+
+        if (refusal.Blocking.Count == 0)
             return TreeDropText.CannotTake(list, source);
+
+        if (ScenesSharing(source, target, list) is { Count: > 0 } sharing)
+            return TreeDropText.AlsoHeldBy(sharing);
+
+        return TreeDropText.SharesWithOtherLayers(refusal.Blocking);
+    }
+
+    // The outcome of a drop into another list that the list or the items refuse, in the order of the rules. Null when the drop is free.
+    private static DropOutcome? RefusalIn(TreeNode source, TreeNode target, TreeList list, DropAction action)
+    {
+        var item = source.Item!;
+        if (action is DropAction.Move or DropAction.Wear or DropAction.MoveInNewScene && list.Manager.CanAddExistingItem?.Invoke(item) == false)
+            return DropOutcome.None;
 
         if (action is DropAction.Wear or DropAction.Copy)
             return null;
 
         if (OtherStackOf(source, list) is { } otherStack)
-            return TreeDropText.AlreadyIn(source, otherStack.OwnerItem);
+            return DropOutcome.None with { Reason = TreeDropText.AlreadyIn(source, otherStack.OwnerItem) };
 
         if (ScenesSharing(source, target, list) is { Count: > 0 } sharing)
-            return TreeDropText.AlsoHeldBy(sharing);
+            return new DropOutcome(false, sharing);
 
         if (item is IMoveRestricted restricted && restricted.GetItemsBlockingMove(source.Owner!.ManagerData.Items) is { Count: > 0 } blocking)
-            return TreeDropText.SharesWithOtherLayers(blocking);
+            return new DropOutcome(false, blocking);
 
         return null;
     }
@@ -248,21 +266,7 @@ public sealed class TreeDropRules
         if (ReferenceEquals(place.List, source.Owner) || place.Action == DropAction.Copy)
             return null;
 
-        if (place.Action is DropAction.Move or DropAction.Wear or DropAction.MoveInNewScene && place.List.CanAddExistingItem?.Invoke(source.Item!) == false)
-            return DropOutcome.None;
-
-        if (place.Action == DropAction.Wear)
-            return null;
-
-        if (OtherStackOf(source, list) is { } otherStack)
-            return DropOutcome.None with { Reason = TreeDropText.AlreadyIn(source, otherStack.OwnerItem) };
-
-        if (ScenesSharing(source, target, list) is { Count: > 0 } sharing)
-            return new DropOutcome(false, sharing);
-
-        return source.Item is IMoveRestricted restricted && restricted.GetItemsBlockingMove(source.Owner!.ManagerData.Items) is { Count: > 0 } blocking
-            ? new DropOutcome(false, blocking)
-            : null;
+        return RefusalIn(source, target, list, place.Action);
     }
 
     public string DescribeBlock(TreeNode source, TreeNode target, DropPosition position, IReadOnlyList<IPrefab> blocking) =>
