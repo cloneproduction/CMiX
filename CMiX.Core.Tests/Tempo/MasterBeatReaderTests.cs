@@ -26,8 +26,8 @@ public sealed class MasterBeatReaderTests : IAsyncLifetime
     public MasterBeatReaderTests()
     {
         _masterBeat.Period.Value = Period;
-        var engineMessages = new EngineMessages(_peer, _messages, _time);
-        engineMessages.Attach();
+        var engineMessages = new EngineMessages(_messages, _time);
+        engineMessages.Attach(_peer);
         _peer.Start(SyncWaits.Options("A") with { KeyPrefix = Prefix });
         _reader = new MasterBeatReader(engineMessages, _masterBeat, _time);
     }

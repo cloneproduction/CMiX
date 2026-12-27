@@ -22,7 +22,7 @@ public sealed class EngineMessagesTests : IAsyncLifetime
 
     public EngineMessagesTests()
     {
-        _engineMessages = new EngineMessages(_peer, _messages, _time);
+        _engineMessages = new EngineMessages(_messages, _time);
     }
 
     public Task InitializeAsync() => Task.CompletedTask;
@@ -36,7 +36,7 @@ public sealed class EngineMessagesTests : IAsyncLifetime
     [Fact]
     public void Attach_TwoChangesOfTheOptions_StartsTheMessagesTwice()
     {
-        _engineMessages.Attach();
+        _engineMessages.Attach(_peer);
         Assert.Empty(_messages.StartedOptions);
 
         foreach (var prefix in new[] { Prefix, OtherPrefix })
@@ -58,11 +58,33 @@ public sealed class EngineMessagesTests : IAsyncLifetime
     {
         _peer.Start(OptionsOf(Prefix));
 
-        _engineMessages.Attach();
+        _engineMessages.Attach(_peer);
 
         Assert.Same(_peer.Options, Assert.Single(_messages.StartedOptions));
         var message = Receive(Prefix);
         Assert.Same(message, _engineMessages.Fresh(Name));
+    }
+
+    [Fact]
+    public void Attach_Twice_StartsTheMessagesOnceForEachChange()
+    {
+        _engineMessages.Attach(_peer);
+        _engineMessages.Attach(_peer);
+
+        foreach (var prefix in new[] { Prefix, OtherPrefix })
+            _peer.Start(OptionsOf(prefix));
+
+        Assert.Equal([Prefix, OtherPrefix], _messages.StartedOptions.Select(options => options.KeyPrefix));
+    }
+
+    [Fact]
+    public void Fresh_BeforeAttach_IsNull()
+    {
+        _peer.Start(OptionsOf(Prefix));
+        Receive(Prefix);
+
+        Assert.Null(_engineMessages.Fresh(Name));
+        Assert.Equal(0, _messages.ReadCount);
     }
 
     [Fact]
@@ -84,7 +106,7 @@ public sealed class EngineMessagesTests : IAsyncLifetime
     [Fact]
     public void Fresh_BeforeTheOptions_IsNull()
     {
-        _engineMessages.Attach();
+        _engineMessages.Attach(_peer);
         Receive(Prefix);
 
         Assert.Null(_engineMessages.Fresh(Name));
@@ -103,7 +125,7 @@ public sealed class EngineMessagesTests : IAsyncLifetime
 
     private void AttachAndStart()
     {
-        _engineMessages.Attach();
+        _engineMessages.Attach(_peer);
         _peer.Start(OptionsOf(Prefix));
     }
 

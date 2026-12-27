@@ -27,7 +27,7 @@ public sealed class ModulatorOutputReaderTests : IAsyncLifetime
 
     public ModulatorOutputReaderTests()
     {
-        _engineMessages = new EngineMessages(_peer, _messages, _time);
+        _engineMessages = new EngineMessages(_messages, _time);
         _reader = new ModulatorOutputReader(_engineMessages, _time);
     }
 
@@ -216,7 +216,7 @@ public sealed class ModulatorOutputReaderTests : IAsyncLifetime
 
     private void AttachAndStart()
     {
-        _engineMessages.Attach();
+        _engineMessages.Attach(_peer);
         _peer.Start(SyncWaits.Options("A") with { KeyPrefix = Prefix });
     }
 

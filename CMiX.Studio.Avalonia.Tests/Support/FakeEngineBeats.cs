@@ -30,7 +30,7 @@ internal sealed class FakeEngineBeats : IDisposable
         MasterBeat = Provider.GetRequiredService<MasterBeat>();
         Animations = Provider.GetRequiredService<BeatAnimations>();
 
-        Provider.GetRequiredService<EngineMessages>().Attach();
+        Provider.GetRequiredService<EngineMessages>().Attach(Peer);
         Animations.Attach();
         Peer.Start(SyncOptions.Defaults with { KeyPrefix = Prefix });
     }

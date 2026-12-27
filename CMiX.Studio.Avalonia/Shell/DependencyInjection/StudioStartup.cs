@@ -35,7 +35,7 @@ public sealed class StudioStartup
     {
         var settingsFile = Get<StudioSettingsFile>();
         var credentialStore = Get<ICredentialStore>();
-        Get<EngineMessages>().Attach();
+        Get<EngineMessages>().Attach(Get<SyncPeer>());
         // Post, not Invoke, so the Redis reader thread never waits for the UI thread.
         Get<SyncPeer>().StartAsStudio(Get<ControlMessenger>(), a => Dispatcher.UIThread.Post(a), settingsFile.Current.Resolve(credentialStore).Options);
 

@@ -11,21 +11,24 @@ public sealed class EngineMessages
 {
     private static readonly TimeSpan MaximumAge = TimeSpan.FromSeconds(0.5);
 
-    private readonly SyncPeer _peer;
     private readonly ILatestMessages _messages;
     private readonly TimeProvider _time;
+    private SyncPeer _peer;
     private volatile string _keyPrefix;
 
-    public EngineMessages(SyncPeer peer, ILatestMessages messages, TimeProvider time)
+    public EngineMessages(ILatestMessages messages, TimeProvider time)
     {
-        _peer = peer;
         _messages = messages;
         _time = time;
     }
 
-    // The host calls it once, before the peer starts.
-    public void Attach()
+    // The host calls it before the peer starts. A second call follows the new peer and leaves the old one.
+    public void Attach(SyncPeer peer)
     {
+        if (_peer is not null)
+            _peer.PropertyChanged -= OnPeerPropertyChanged;
+
+        _peer = peer;
         _peer.PropertyChanged += OnPeerPropertyChanged;
         if (_peer.Options is not null)
             StartMessages();
