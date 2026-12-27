@@ -84,6 +84,44 @@ public class FactoryPresetsTests
         Assert.Equal(presets.Count, presets.Select(p => p.Name).Distinct().Count());
     }
 
+    [Fact]
+    public void For_EveryPresetClass_GivesThePresetsOfTheClass()
+    {
+        var presets = TestServiceProviderFactory.Create().GetRequiredService<FactoryPresets>();
+        var presetClasses = ShaderPresetClasses().ToList();
+        var failures = new List<string>();
+
+        foreach (var presetClass in presetClasses)
+        {
+            var modelType = ShaderModelOf(presetClass);
+            if (modelType == null)
+            {
+                failures.Add($"{presetClass.Name} has no shader model.");
+                continue;
+            }
+
+            var all = (IReadOnlyList<Preset>)presetClass.GetMethod("All", Type.EmptyTypes).Invoke(null, null);
+            if (!all.Select(p => p.Name).SequenceEqual(presets.For(modelType).Select(p => p.Name)))
+                failures.Add($"{presetClass.Name} has no line in the list of FactoryPresets.");
+        }
+
+        Assert.True(presetClasses.Count >= 30, $"The search found only {presetClasses.Count} preset classes.");
+        Assert.True(failures.Count == 0, string.Join(Environment.NewLine, failures));
+    }
+
+    // CurvePresets and StepPatternPresets hold value presets: they have no method All that gives a list of Preset.
+    private static IEnumerable<Type> ShaderPresetClasses() =>
+        typeof(TextureShaderModel).Assembly.GetTypes()
+            .Where(type => type.IsAbstract && type.IsSealed && type.Name.EndsWith("Presets"))
+            .Where(type => type.GetMethod("All", Type.EmptyTypes)?.ReturnType == typeof(IReadOnlyList<Preset>));
+
+    // The model has the name of the preset class, with Model in the place of Presets.
+    private static Type ShaderModelOf(Type presetClass)
+    {
+        var modelName = presetClass.Name[..^"Presets".Length] + "Model";
+        return ShaderModelTypes().SingleOrDefault(type => type.Name == modelName);
+    }
+
     [Theory]
     [InlineData(typeof(MosaicModel), 17)]
     [InlineData(typeof(WaveModel), 6)]
