@@ -47,7 +47,7 @@ public static class ValueKeyHints
     private static readonly IReadOnlyList<KeyHint> Editing =
     [
         new KeyHint(Enter, "confirm"),
-        new KeyHint(Escape, "cancel"),
+        Cancel,
         new KeyHint(Tab, "next"),
     ];
 

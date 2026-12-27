@@ -103,7 +103,7 @@ public class ValueKeyHintsTests
     [Fact]
     public void For_EditingAndReadOnly_GiveTheSameListForEveryKind()
     {
-        Assert.Equal(new[] { ValueKeyHints.Enter, ValueKeyHints.Escape, ValueKeyHints.Tab },
+        Assert.Equal(new[] { ValueKeyHints.Enter, ValueKeyHints.RightClick, ValueKeyHints.Escape, ValueKeyHints.Tab },
             KeysOf(ValueKeyHints.For(ValueKeyHintKind.Integer, ValueKeyHintState.Editing)));
         Assert.Equal(new[] { ValueKeyHints.RightClick }, KeysOf(ValueKeyHints.For(ValueKeyHintKind.Integer, ValueKeyHintState.ReadOnly)));
         Assert.Same(ValueKeyHints.For(ValueKeyHintKind.Decimal, ValueKeyHintState.Editing), ValueKeyHints.For(ValueKeyHintKind.Integer, ValueKeyHintState.Editing));
