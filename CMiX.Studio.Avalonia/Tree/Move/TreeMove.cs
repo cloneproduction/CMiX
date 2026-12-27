@@ -24,20 +24,6 @@ public static class TreeMove
         return new TreeSnapshot(moved);
     }
 
-    // The entry that shows the place of the drop in the moved snapshot: the pressed entry of the block, or the marker of the new scene.
-    // Null when the move gives it no entry.
-    public static TreeEntry? PlaceEntryOf(TreeSnapshot moved, TreeMovePlan plan)
-    {
-        if (!plan.MakesAScene && !plan.Pressed.Stays)
-            return plan.Pressed.Entry.Node is { } node ? moved.EntryOf(node) : null;
-
-        // The marker has no node. The item that stays keeps its node on its own entry, so the new entry has none.
-        var model = plan.MakesAScene ? plan.Members[0].Item : plan.Pressed.Item;
-        var parent = moved.Root.Key.Equals(plan.Holder) ? null : plan.Holder;
-        var key = new TreeEntryKey(model, parent);
-        return moved.AllEntries().FirstOrDefault(entry => entry.Key.Equals(key));
-    }
-
     // A move in its own list opens only the holder of the slot. A move to another list opens every holder of that list.
     private static IReadOnlyList<TreeEntryKey> HoldersToOpen(TreeMovePlan plan, IReadOnlyList<TreeEntryKey> holders) =>
         plan.IsInItsOwnList ? [plan.Holder] : holders;

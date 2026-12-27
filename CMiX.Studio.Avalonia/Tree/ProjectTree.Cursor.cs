@@ -1,7 +1,6 @@
 // SPDX-FileCopyrightText: 2017-2026 CloneProduction Shanghai Company Limited and CMiX contributors
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
-using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Linq;
@@ -37,55 +36,8 @@ public sealed partial class ProjectTree
     // The entries that the active view shows. With no view, every entry under an open entry.
     public IReadOnlyList<TreeEntry> ShownEntries() => Views.ShownEntriesOfActiveView() ?? TreeSnapshot.Of(Roots).VisibleEntries();
 
-    public void MoveCursor(int entries)
-    {
-        var nodes = VisibleNodes();
-        if (nodes.Count == 0)
-            return;
-
-        var index = CursorNode is null ? -1 : TreeWalk.IndexOf(nodes, CursorNode);
-        var next = index < 0 ? (entries >= 0 ? 0 : nodes.Count - 1) : Math.Clamp(index + entries, 0, nodes.Count - 1);
-        CursorNode = nodes[next];
-    }
-
     // With no cursor, the cursor goes to the selected node, else to the first root.
     public void EnsureCursor() => CursorNode ??= SelectedNode ?? Roots.FirstOrDefault();
-
-    public void MoveCursorToFirst()
-    {
-        var nodes = VisibleNodes();
-        if (nodes.Count > 0)
-            CursorNode = nodes[0];
-    }
-
-    public void MoveCursorToLast()
-    {
-        var nodes = VisibleNodes();
-        if (nodes.Count > 0)
-            CursorNode = nodes[^1];
-    }
-
-    public void MoveCursorOut()
-    {
-        if (CursorNode is not { } node)
-            return;
-
-        if (node.IsExpanded && node.Children.Count > 0)
-            node.IsExpanded = false;
-        else if (node.Parent is { } parent && !ReferenceEquals(parent, root))
-            CursorNode = parent;
-    }
-
-    public void MoveCursorIn()
-    {
-        if (CursorNode is not { Children.Count: > 0 } node)
-            return;
-
-        if (!node.IsExpanded)
-            node.IsExpanded = true;
-        else
-            CursorNode = node.Children[0];
-    }
 
     protected override void OnPropertyChanged(PropertyChangedEventArgs e)
     {

@@ -50,7 +50,4 @@ public sealed record TreeEntry(TreeEntryKey Key, TreeNode? Node, int Depth, bool
         var order = OrderOf(list);
         return children.Count(child => OrderOf(child.List) is >= 0 and var childOrder && childOrder < order);
     }
-
-    public int CountOf(PrefabManager list, IEnumerable<TreeEntry> children) =>
-        children.Count(child => ReferenceEquals(child.List, list));
 }

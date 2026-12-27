@@ -71,7 +71,7 @@ public class TreeMoveBlockTests
     private static TreePlace? PlaceByMoveOf(TreeSnapshot snapshot, TreeBlock block, TreeSlot slot)
     {
         var moved = TreeMove.Of(snapshot, block, slot);
-        return TreeMove.PlaceEntryOf(moved, TreeMovePlan.Of(block, slot)) is { } entry ? TreeLayout.Of(moved, TreeSizes.Default).PlaceOf(entry.Key) : null;
+        return TreeMovePlaceEntry.Of(moved, TreeMovePlan.Of(block, slot)) is { } entry ? TreeLayout.Of(moved, TreeSizes.Default).PlaceOf(entry.Key) : null;
     }
 
     [Theory]

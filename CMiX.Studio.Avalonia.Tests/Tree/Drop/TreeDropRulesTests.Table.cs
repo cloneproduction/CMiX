@@ -118,7 +118,7 @@ public partial class TreeDropRulesTests
         var owner = ((IPrefab)list.OwnerItem).Name.Value;
         return list.OwnerItem is IStack stack && ReferenceEquals(stack.Stack, list.Manager)
             ? $"the stack of {owner}"
-            : $"the {list.Group.Header.ToLowerInvariant()} of {owner}";
+            : $"the {Scene.KindNameOf(list).ToLowerInvariant()} of {owner}";
     }
 
     // What the drop did to the model, in words.

@@ -120,8 +120,7 @@ The parts of the hub, by what the user does:
 | Drag | `TreeDropRules` | The rules: where an entry can drop, what the drop does there (`DropAction`), and the text of a refusal. |
 | Drag | `TreeDropText` | The words of a blocked move. |
 | Drag | `TreeDrop` | The drop itself (move, new scene, wear, copy) as one undo step, the holders opened, the log entry on a block. |
-| Drag | `TreeDropSlots` | The places that a grab steps through with the keys. |
-| Drag | `TreeEntryOrder` | The last visible entry, the entry above, the stack above an entry. |
+| Drag | `TreeEntryOrder` | The last visible entry, the stack above an entry. |
 | Drag | `TreeFileDropRules` | Files from disk: which entry takes them and what they add. |
 
 ## The pure core, folders `Tree/Layout`, `Tree/Move` and `Tree/Entries`

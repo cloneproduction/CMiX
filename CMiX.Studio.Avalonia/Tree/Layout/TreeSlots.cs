@@ -86,7 +86,7 @@ public sealed class TreeSlots
         return slots.Where(kept.Contains).Select(atDepth => atDepth.Slot).ToArray();
     }
 
-    // At one depth, Before wins over After and After wins over Inside, as in TreeDropSlots.
+    // At one depth, Before wins over After and After wins over Inside.
     private static SlotAtDepth Deepest(IEnumerable<SlotAtDepth> sameListPlace) =>
         sameListPlace.OrderByDescending(atDepth => atDepth.Depth).ThenBy(atDepth => atDepth.Slot.Position).First();
 

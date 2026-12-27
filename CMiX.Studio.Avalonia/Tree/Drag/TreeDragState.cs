@@ -20,14 +20,12 @@ public sealed class TreeDragState
         this.dropRules = dropRules;
     }
 
-    // A group has a fixed place in its layer.
+    // Only the row of an item in a list moves.
     public bool CanDrag(TreeNode node) => node.Item is not null && node.Owner is not null;
 
     // The marker shows nothing at a place that the drop refuses.
     public bool CanDrop(TreeNode source, TreeNode target, DropPosition position) =>
         dropRules.CanDrop(source, target, position) && dropRules.RefusalOf(source, target, position) is null;
-
-    public void MarkEntries(TreeNode root, TreeNode source) => MarkEntries(root, [source]);
 
     // A block is lit where every one of its nodes can go. The first blocked node gives the reason of an entry.
     public void MarkEntries(TreeNode root, IReadOnlyList<TreeNode> sources)

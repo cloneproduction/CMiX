@@ -61,8 +61,11 @@ internal static class TreeFixtures
         public TreeNode[] Rows<T>(int layerIndex) where T : TreeGroup => Rows<T>(LayerNodeOfA(layerIndex));
         public TreeNode[] Rows(int layerIndex, Type kind) => LayerNodeOfA(layerIndex).Children.Where(child => kind.IsInstanceOfType(child.List?.Group)).ToArray();
 
-        // The headers of the lists that a node shows, in the order of its rows.
-        public static string[] ListHeaders(TreeNode node) => node.Lists.Select(list => list.Group.Header).ToArray();
+        // The kinds of the lists that a node shows, in the order of its rows.
+        public static string[] ListKinds(TreeNode node) => node.Lists.Select(KindNameOf).ToArray();
+
+        // The name of the kind of a list: Entities for an EntitiesGroup.
+        public static string KindNameOf(TreeList list) => list.Group.GetType().Name.Replace("Group", string.Empty);
 
         // Every node of the tree, in tree order.
         public IEnumerable<TreeNode> All() => TreeTestScreen.All(Tree.Roots);

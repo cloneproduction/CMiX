@@ -181,7 +181,7 @@ public class TreeSlotsTests
     }
 
     [Fact]
-    public void Of_AnOpenTree_GivesEverySlotOfTreeDropSlots()
+    public void Of_AnOpenTree_GivesEveryPlaceThatTheTreeAccepts()
     {
         var scene = CreateOpenScene();
         var sources = new[]
@@ -194,11 +194,18 @@ public class TreeSlotsTests
         {
             var mine = SlotsOf(scene, source).Select(slot => slot.ListPlace).ToHashSet();
             var current = new ListPlace(source.Owner!, source.Owner!.ManagerData.Items.IndexOf(source.Item!));
-            var theirs = new TreeDropSlots(scene.Tree, source).Slots
-                .Select(slot => slot.IsStart ? current : service.PlaceOf(source, slot.Target, slot.Position)!.Value)
-                .ToHashSet();
+            var theirs = AcceptedPlacesOf(scene, source).Append(current).ToHashSet();
 
             Assert.True(theirs.SetEquals(mine), source.Header);
         }
+    }
+
+    // The place of every drop before, inside and after a shown entry that the tree accepts.
+    private IEnumerable<ListPlace> AcceptedPlacesOf(Scene scene, TreeNode source)
+    {
+        foreach (var target in scene.Tree.VisibleNodes())
+            foreach (var position in new[] { DropPosition.Before, DropPosition.Inside, DropPosition.After })
+                if (scene.Tree.CanDrop(source, target, position))
+                    yield return service.PlaceOf(source, target, position)!.Value;
     }
 }

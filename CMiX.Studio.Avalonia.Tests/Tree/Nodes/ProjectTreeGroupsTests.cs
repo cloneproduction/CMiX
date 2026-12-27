@@ -33,7 +33,7 @@ public class ProjectTreeGroupsTests
     {
         var scene = CreateScene();
 
-        Assert.Equal(new[] { "Layers", "Modifiers" }, Scene.ListHeaders(scene.CompositionNode));
+        Assert.Equal(new[] { "Layers", "Modifiers" }, Scene.ListKinds(scene.CompositionNode));
         Assert.All(scene.CompositionNode.Children, child => Assert.NotNull(child.Item));
         Assert.Same(scene.Composition.LayerManager, scene.CompositionNode.Lists[0].Manager);
         Assert.Equal(scene.Composition.LayerManager.ManagerData.Items, Scene.LayersOf(scene.CompositionNode).Select(child => child.Item));
@@ -45,7 +45,7 @@ public class ProjectTreeGroupsTests
     {
         var scene = CreateScene();
 
-        Assert.Equal(new[] { "Filters", "Entities", "Cameras", "Lights", "Modifiers" }, Scene.ListHeaders(scene.LayerNode));
+        Assert.Equal(new[] { "Filters", "Entities", "Cameras", "Lights", "Modifiers" }, Scene.ListKinds(scene.LayerNode));
         Assert.Same(scene.Layer.TextureModifierManager, scene.LayerNode.Lists[0].Manager);
         Assert.Same(scene.Layer.ModifierManager, scene.LayerNode.Lists[4].Manager);
     }
@@ -61,7 +61,7 @@ public class ProjectTreeGroupsTests
 
         var entity = Scene.Rows<EntitiesGroup>(scene.LayerNode)[0];
 
-        Assert.Equal(expected, Scene.ListHeaders(entity));
+        Assert.Equal(expected, Scene.ListKinds(entity));
     }
 
     [Fact]
@@ -71,8 +71,8 @@ public class ProjectTreeGroupsTests
         scene.Layer.CameraManager.AddItem(typeof(Camera));
         scene.Layer.LightManager.AddItem(typeof(LightEntity));
 
-        Assert.Equal(new[] { "Modifiers" }, Scene.ListHeaders(Scene.Rows<CamerasGroup>(scene.LayerNode)[0]));
-        Assert.Equal(new[] { "Modifiers" }, Scene.ListHeaders(Scene.Rows<LightsGroup>(scene.LayerNode)[0]));
+        Assert.Equal(new[] { "Modifiers" }, Scene.ListKinds(Scene.Rows<CamerasGroup>(scene.LayerNode)[0]));
+        Assert.Equal(new[] { "Modifiers" }, Scene.ListKinds(Scene.Rows<LightsGroup>(scene.LayerNode)[0]));
     }
 
     [Fact]
@@ -116,7 +116,7 @@ public class ProjectTreeGroupsTests
         var texture = Assert.Single(Scene.Rows<TexturesGroup>(entityNode));
         Assert.IsType<CMiX.Core.Texturing.Sources.Image>(texture.Item);
         Assert.Equal("Texture", texture.IconKey);
-        Assert.Equal(new[] { "Filters" }, Scene.ListHeaders(texture));
+        Assert.Equal(new[] { "Filters" }, Scene.ListKinds(texture));
     }
 
     [Fact]
@@ -145,7 +145,7 @@ public class ProjectTreeGroupsTests
 
         scene.Composition.LayerManager.ClearItems();
 
-        Assert.Equal(new[] { "Layers", "Modifiers" }, Scene.ListHeaders(scene.CompositionNode));
+        Assert.Equal(new[] { "Layers", "Modifiers" }, Scene.ListKinds(scene.CompositionNode));
         Assert.Empty(Scene.LayersOf(scene.CompositionNode));
     }
 
@@ -160,13 +160,12 @@ public class ProjectTreeGroupsTests
         var modifiers = Assert.Single(entityNode.Lists, list => list.Group is ModifiersGroup).Group;
         Assert.Same(entity, modifiers.Owner);
         Assert.Same(entity.ModifierManager, modifiers.Manager);
-        Assert.Equal(typeof(Entity), modifiers.OwnerType);
 
         var textures = Assert.Single(entityNode.Lists, list => list.Group is TexturesGroup).Group;
         Assert.Same(entity.Texture.DiffuseTexture.TextureManager, textures.Manager);
 
         var filters = Assert.Single(scene.LayerNode.Lists, list => list.Group is FiltersGroup).Group;
-        Assert.Equal(typeof(Layer), filters.OwnerType);
+        Assert.Same(scene.Layer, filters.Owner);
         Assert.Single(scene.LayerNode.Lists, list => list.Group is EntitiesGroup);
     }
 

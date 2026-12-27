@@ -1,16 +1,11 @@
 // SPDX-FileCopyrightText: 2017-2026 CloneProduction Shanghai Company Limited and CMiX contributors
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
-using System;
 using System.Collections.Generic;
-using System.Linq;
 using CMiX.Core.Compositing;
 using CMiX.Core.Modulation.Modifiers;
 using CMiX.Core.Prefabs.Managers;
-using CMiX.Core.Rendering.Cameras;
-using CMiX.Core.Rendering.Lights;
 using CMiX.Core.Texturing;
-using CMiX.Core.Texturing.Filters;
 using CMiX.Core.Texturing.Sources;
 using CMiX.Foundation;
 using CMiX.Studio.Avalonia.Tree.Kinds;
@@ -29,15 +24,7 @@ public abstract class TreeGroup
     public IControl Owner { get; }
     public PrefabManager Manager { get; }
 
-    public Type OwnerType => Owner.GetType();
-
-    public abstract string Header { get; }
-
-    public abstract string IconKey { get; }
-
     public abstract TreeCategory Category { get; }
-
-    public abstract IReadOnlyList<Type> AddableTypes { get; }
 
     public static IReadOnlyList<TreeGroup> GroupsOf(IControl? owner)
     {
@@ -70,7 +57,4 @@ public abstract class TreeGroup
 
         return groups;
     }
-
-    public static TreeGroup? For(IControl? owner, PrefabManager? list) =>
-        list is null ? null : GroupsOf(owner).FirstOrDefault(group => ReferenceEquals(group.Manager, list));
 }
