@@ -1,0 +1,224 @@
+// SPDX-FileCopyrightText: 2017-2026 CloneProduction Shanghai Company Limited and CMiX contributors
+// SPDX-License-Identifier: LGPL-3.0-or-later
+
+using CMiX.Core.Modulation;
+using CMiX.Core.Tests.Support;
+using CMiX.Foundation.Networking;
+using CMiX.Foundation.Networking.Store;
+using VL.Lib.Collections;
+using VL.Serialization.MessagePack;
+using Xunit;
+
+namespace CMiX.Core.Tests.Modulation;
+
+// The peer runs on a store in memory, and the messages are a fake. No Redis is used.
+public sealed class ModulatorOutputReaderTests : IAsyncLifetime
+{
+    private const string Prefix = "cmix:test:outputs";
+    private const string OtherPrefix = "cmix:test:other";
+    private static readonly Guid ModulatorID = Guid.Parse("0A1B2C3D-4E5F-6071-8293-A4B5C6D7E8F9");
+    private static readonly string Channel = ChannelOf(Prefix);
+
+    private readonly FakeTimeProvider _time = new();
+    private readonly FakeLatestMessages _messages = new();
+    private readonly SyncPeer _peer = SyncWaits.CreatePeer(new RecordingSyncTarget(), new InMemorySyncStore());
+    private readonly ModulatorOutputReader _reader;
+
+    public ModulatorOutputReaderTests()
+    {
+        _reader = new ModulatorOutputReader(_peer, _messages, _time);
+    }
+
+    public Task InitializeAsync() => Task.CompletedTask;
+
+    public async Task DisposeAsync()
+    {
+        _peer.Stop();
+        await _peer.Stopped;
+    }
+
+    [Fact]
+    public void FloatOf_AFreshMessage_IsItsFirstNumber()
+    {
+        AttachAndStart();
+
+        Receive(PayloadOf(0.25f, 0.5f));
+
+        Assert.Equal(0.25f, Read());
+    }
+
+    [Fact]
+    public void FloatOf_TheBytesOfTheEngine_IsTheirFirstNumber()
+    {
+        AttachAndStart();
+
+        Receive(Convert.FromHexString("92CB40934A000000000092CA3E800000CA3F000000"));
+
+        Assert.Equal(0.25f, Read());
+    }
+
+    [Fact]
+    public void FloatOf_AMessageOlderThanHalfASecond_IsNullUntilTheNextMessage()
+    {
+        AttachAndStart();
+
+        foreach (var number in new[] { 0.25f, 0.5f })
+        {
+            Receive(PayloadOf(number));
+            _time.Now += _time.TimestampFrequency / 2;
+            Assert.Equal(number, Read());
+
+            _time.Now++;
+            Assert.Null(Read());
+        }
+    }
+
+    [Fact]
+    public void FloatOf_AMessageOfAnotherFormat_IsNullUntilTheNextMessage()
+    {
+        AttachAndStart();
+
+        foreach (var number in new[] { 0.25f, 0.5f })
+        {
+            Receive(MessagePackSerialization.Serialize("text"));
+            Assert.Null(Read());
+
+            Receive(PayloadOf(number));
+            Assert.Equal(number, Read());
+        }
+    }
+
+    [Fact]
+    public void FloatOf_AnEmptyList_IsNull()
+    {
+        AttachAndStart();
+
+        Receive(PayloadOf());
+
+        Assert.Null(Read());
+    }
+
+    [Fact]
+    public void FloatOf_NoList_IsNull()
+    {
+        AttachAndStart();
+
+        Receive(MessagePackSerialization.Serialize<(double, float[])>((1234.5, null)));
+
+        Assert.Null(Read());
+    }
+
+    [Fact]
+    public void FloatOf_AChannelWithNoMessage_IsNull()
+    {
+        AttachAndStart();
+
+        Assert.Null(Read());
+    }
+
+    [Theory]
+    [InlineData(null)]
+    [InlineData("")]
+    public void FloatOf_NoOutputName_IsNullAndReadsNothing(string outputName)
+    {
+        AttachAndStart();
+
+        Assert.Null(_reader.FloatOf(ModulatorID, outputName));
+        Assert.Equal(0, _messages.ReadCount);
+    }
+
+    [Fact]
+    public void FloatOf_BeforeThePeerHasOptions_IsNull()
+    {
+        _reader.Attach();
+        Receive(PayloadOf(0.25f));
+
+        Assert.Null(Read());
+    }
+
+    [Fact]
+    public void FloatOf_AModulator_ReadsTheChannelOfThePatch()
+    {
+        AttachAndStart();
+
+        _messages.Set("cmix:test:outputs:modulators:ModulatorOutput:0a1b2c3d-4e5f-6071-8293-a4b5c6d7e8f9:Value",
+            new LatestMessage(PayloadOf(0.25f), _time.Now));
+
+        Assert.Equal(0.25f, Read());
+    }
+
+    // The bytes change after the first read. A second decode would give another result.
+    [Fact]
+    public void FloatOf_TheSameMessageTwice_DecodesItOnce()
+    {
+        AttachAndStart();
+        var payload = PayloadOf(0.25f);
+        Receive(payload);
+        Assert.Equal(0.25f, Read());
+
+        PayloadOf(0.5f).CopyTo(payload, 0);
+
+        Assert.Equal(0.25f, Read());
+    }
+
+    [Fact]
+    public void FloatOf_TheSameBadMessageTwice_DecodesItOnce()
+    {
+        AttachAndStart();
+        var good = PayloadOf(0.25f);
+        var payload = new byte[good.Length];
+        Receive(payload);
+        Assert.Null(Read());
+
+        good.CopyTo(payload, 0);
+
+        Assert.Null(Read());
+    }
+
+    [Fact]
+    public void Attach_ThenTwoStartsOfThePeer_StartsTheMessagesWithTheOptionsOfEach()
+    {
+        _reader.Attach();
+        Assert.Empty(_messages.StartedOptions);
+
+        foreach (var prefix in new[] { Prefix, OtherPrefix })
+        {
+            _peer.Start(OptionsOf(prefix));
+            Assert.Same(_peer.Options, _messages.StartedOptions[^1]);
+
+            _messages.Set(ChannelOf(prefix), new LatestMessage(PayloadOf(0.25f), _time.Now));
+            Assert.Equal(0.25f, Read());
+        }
+
+        Assert.Equal([Prefix, OtherPrefix], _messages.StartedOptions.Select(options => options.KeyPrefix));
+        Assert.Equal([$"{Prefix}:modulators:ModulatorOutput:", $"{OtherPrefix}:modulators:ModulatorOutput:"], _messages.StartedPrefixes);
+    }
+
+    [Fact]
+    public void Attach_ToAPeerThatStarted_StartsTheMessagesOnce()
+    {
+        _peer.Start(OptionsOf(Prefix));
+
+        _reader.Attach();
+
+        Assert.Same(_peer.Options, Assert.Single(_messages.StartedOptions));
+    }
+
+    private void AttachAndStart()
+    {
+        _reader.Attach();
+        _peer.Start(OptionsOf(Prefix));
+    }
+
+    private float? Read() => _reader.FloatOf(ModulatorID, "Value");
+
+    private void Receive(byte[] payload) => _messages.Set(Channel, new LatestMessage(payload, _time.Now));
+
+    private static string ChannelOf(string prefix) => $"{prefix}:modulators:ModulatorOutput:{ModulatorID}:Value";
+
+    private static SyncOptions OptionsOf(string prefix) => SyncWaits.Options("A") with { KeyPrefix = prefix };
+
+    // The bytes that the engine sends: its time and the numbers of the output.
+    private static byte[] PayloadOf(params float[] numbers) =>
+        MessagePackSerialization.Serialize((1234.5, Spread.Create(numbers))).ToArray();
+}
