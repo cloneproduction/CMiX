@@ -41,16 +41,13 @@ public class EditorRamp : TemplatedControl, IValueText, ICaptioned, IDragTarget
     private readonly EditorDataWatcher _watcher;
     private DragGesture? _gesture;
 
-    // The point that moves the active stop during a drag, in the units of the handles. It stays on the track.
-    private Point _point;
-
-    // The position of the active stop before the press, for a cancel.
-    private float _pressPosition;
+    // The position of the active stop during a drag.
+    private readonly DragRun _run = new();
     private bool _refreshing;
     private string? _shownColor;
 
     // A click on a handle selects its stop, a drag of a handle moves it, and Delete removes the active stop.
-    public static readonly IReadOnlyList<KeyHint> Hints =
+    private static readonly IReadOnlyList<KeyHint> IdleHints =
     [
         new KeyHint(ValueKeyHints.Click, "select"),
         ValueKeyHints.Move,
@@ -65,7 +62,18 @@ public class EditorRamp : TemplatedControl, IValueText, ICaptioned, IDragTarget
         SetCurrentValue(RampProperty, RampEdit.Default());
         ContextMenuGuard.Install(this);
         ValueMenu.Follow(this, ResetCommandProperty);
-        KeyHintSource.SetHints(this, Hints);
+        ShowKeyHints();
+    }
+
+    private void ShowKeyHints()
+    {
+        if (_gesture is not null)
+        {
+            KeyHintSource.SetHints(this, ValueKeyHints.Dragging);
+            return;
+        }
+
+        KeyHintSource.SetHints(this, IdleHints);
     }
 
     public static readonly StyledProperty<RampEdit?> RampProperty =
@@ -328,41 +336,37 @@ public class EditorRamp : TemplatedControl, IValueText, ICaptioned, IDragTarget
         Ramp.Select(index);
         Focus();
         _gesture?.CommitMode();
-        _pressPosition = Ramp.Active.Position;
-        _point = e.GetPosition(_handles);
+        _run.Begin(Ramp.Active.Position);
         _gesture = DragGesture.Start(this, _handles, this, e);
+        ShowKeyHints();
         e.Handled = true;
     }
 
     // The handles get the pointer, because they are made again on each change. A stop at 0 has its handle at the left edge, at 1 at the right edge.
+    // The track is the full range. The position stays on the track, so a drag back from far outside moves the stop at once.
     void IDragTarget.DragBy(global::Avalonia.Vector delta, KeyModifiers modifiers)
     {
         if (Ramp is null || _handles is null)
             return;
 
-        var size = HandleSize();
-        var width = _handles.Bounds.Width - size;
+        var width = _handles.Bounds.Width - HandleSize();
         if (width <= 0)
             return;
 
-        // The point stays on the track, so a drag back from far outside moves the stop at once.
-        var moved = _point + delta;
-        _point = new Point(Math.Clamp(moved.X, size / 2, size / 2 + width), moved.Y);
-        var position = Math.Clamp((_point.X - size / 2) / width, 0, 1);
-        Ramp.Move(Ramp.ActiveIndex, (float)position);
+        Ramp.Move(Ramp.ActiveIndex, (float)_run.MoveAlong(delta.X, width, 0, 1, modifiers));
     }
 
     void IDragTarget.Click()
     {
     }
 
-    void IDragTarget.Restore() => Ramp?.Move(Ramp.ActiveIndex, _pressPosition);
+    void IDragTarget.Restore() => Ramp?.Move(Ramp.ActiveIndex, (float)_run.Restore());
 
     // The cursor goes back on the center of the handle of the active stop.
     Point IDragTarget.CursorHome()
     {
         if (Ramp is null || _handles is null || Ramp.ActiveIndex >= _handles.Children.Count)
-            return _point;
+            return default;
 
         var size = HandleSize();
         var handle = _handles.Children[Ramp.ActiveIndex];
@@ -370,7 +374,11 @@ public class EditorRamp : TemplatedControl, IValueText, ICaptioned, IDragTarget
         return new Point(left + size / 2, Canvas.GetTop(handle) + handle.Bounds.Height / 2);
     }
 
-    void IDragTarget.DragEnded() => _gesture = null;
+    void IDragTarget.DragEnded()
+    {
+        _gesture = null;
+        ShowKeyHints();
+    }
 
     // A Delete key in a field of the editor is for the field.
     protected override void OnKeyDown(KeyEventArgs e)

@@ -82,11 +82,28 @@ public class EditorRampTests
         Dispatcher.UIThread.RunJobs();
     }
 
+    private static void MoveTo(Shown shown, Point to, RawInputModifiers modifiers)
+    {
+        shown.Window.MouseMove(to, RawInputModifiers.LeftMouseButton | modifiers);
+        Dispatcher.UIThread.RunJobs();
+    }
+
     private static void MoveTo(Shown shown, Point to)
     {
         shown.Window.MouseMove(to);
         Dispatcher.UIThread.RunJobs();
     }
+
+    private static void RightClick(Shown shown, Point at)
+    {
+        shown.Window.MouseDown(at, MouseButton.Right);
+        shown.Window.MouseUp(at, MouseButton.Right);
+        Dispatcher.UIThread.RunJobs();
+    }
+
+    private static string[] WordsOf(EditorRamp editor) => KeyHintSource.GetHints(editor)!.Select(hint => hint.Words).ToArray();
+
+    private static readonly string[] IdleWords = ["select", "move", "remove", "menu"];
 
     private static void Release(Shown shown, Point at)
     {
@@ -117,9 +134,111 @@ public class EditorRampTests
         var first = new EditorRamp();
         var second = new EditorRamp();
 
-        Assert.Same(EditorRamp.Hints, KeyHintSource.GetHints(first));
-        Assert.Same(EditorRamp.Hints, KeyHintSource.GetHints(second));
-        Assert.Equal(["Delete"], EditorRamp.Hints.Single(hint => hint.Words == "remove").Keys);
+        var hints = KeyHintSource.GetHints(first)!;
+        Assert.Same(hints, KeyHintSource.GetHints(second));
+        Assert.Equal(IdleWords, WordsOf(first));
+        Assert.Equal(["Delete"], hints.Single(hint => hint.Words == "remove").Keys);
+    }
+
+    [AvaloniaFact]
+    public void Hints_DuringADragAndAfterTheRelease_AreTheDraggingHintsThenTheIdleHints()
+    {
+        var shown = Show(RampEdit.Default());
+
+        Hold(shown, OnHandle(shown, 0));
+        Assert.Same(ValueKeyHints.Dragging, KeyHintSource.GetHints(shown.Editor));
+        MoveTo(shown, OnHandles(shown, 0.5));
+        Assert.Same(ValueKeyHints.Dragging, KeyHintSource.GetHints(shown.Editor));
+        Release(shown, OnHandles(shown, 0.5));
+
+        Assert.Equal(IdleWords, WordsOf(shown.Editor));
+    }
+
+    [AvaloniaFact]
+    public void Hints_AfterASecondDragThatARightClickCancels_AreTheIdleHintsAndTheStopIsBack()
+    {
+        var shown = Show(RampEdit.Default());
+        Hold(shown, OnHandle(shown, 0));
+        MoveTo(shown, OnHandles(shown, 0.5));
+        Release(shown, OnHandles(shown, 0.5));
+
+        Hold(shown, OnHandle(shown, 0));
+        MoveTo(shown, OnHandles(shown, 0.75));
+        Assert.Equal(0.75f, shown.Editor.Ramp!.Active.Position, 2);
+        Assert.Same(ValueKeyHints.Dragging, KeyHintSource.GetHints(shown.Editor));
+        RightClick(shown, OnHandles(shown, 0.75));
+
+        Assert.Equal(0.5f, shown.Editor.Ramp!.Active.Position, 2);
+        Assert.Equal(IdleWords, WordsOf(shown.Editor));
+    }
+
+    [AvaloniaFact]
+    public void Drag_WithShift_MovesTheStopByATenthOfTheMove()
+    {
+        var shown = Show(RampEdit.Default());
+
+        Hold(shown, OnHandle(shown, 0));
+        MoveTo(shown, OnHandles(shown, 0.5), RawInputModifiers.Shift);
+        Release(shown, OnHandles(shown, 0.5));
+
+        Assert.Equal(0.05f, shown.Editor.Ramp!.Stops[0].Position, 2);
+    }
+
+    [AvaloniaFact]
+    public void Drag_WithCtrl_SnapsTheStopToATenthOfTheRamp()
+    {
+        var shown = Show(RampEdit.Default());
+
+        Hold(shown, OnHandle(shown, 0));
+        MoveTo(shown, OnHandles(shown, 0.33), RawInputModifiers.Control);
+        Release(shown, OnHandles(shown, 0.33));
+
+        Assert.Equal(0.3f, shown.Editor.Ramp!.Stops[0].Position, 4);
+    }
+
+    [AvaloniaFact]
+    public void Drag_ShiftPressedInTheMiddle_MovesOnFromThePlaceOfTheStop()
+    {
+        var shown = Show(RampEdit.Default());
+
+        Hold(shown, OnHandle(shown, 0));
+        MoveTo(shown, OnHandles(shown, 0.4));
+        Assert.Equal(0.4f, shown.Editor.Ramp!.Stops[0].Position, 2);
+        MoveTo(shown, OnHandles(shown, 0.6), RawInputModifiers.Shift);
+        Release(shown, OnHandles(shown, 0.6));
+
+        Assert.Equal(0.42f, shown.Editor.Ramp!.Stops[0].Position, 2);
+    }
+
+    [AvaloniaFact]
+    public void Drag_CtrlReleasedInTheMiddle_MovesOnFromThePlaceOfThePointer()
+    {
+        var shown = Show(RampEdit.Default());
+
+        Hold(shown, OnHandle(shown, 0));
+        MoveTo(shown, OnHandles(shown, 0.33), RawInputModifiers.Control);
+        Assert.Equal(0.3f, shown.Editor.Ramp!.Stops[0].Position, 4);
+        MoveTo(shown, OnHandles(shown, 0.36));
+        Release(shown, OnHandles(shown, 0.36));
+
+        Assert.Equal(0.36f, shown.Editor.Ramp!.Stops[0].Position, 2);
+    }
+
+    [AvaloniaFact]
+    public void Drag_FarOutsideTheTrackAndBack_MovesTheStopAtOnce()
+    {
+        var shown = Show(RampEdit.Default());
+        var end = OnHandles(shown, 1);
+        var quarter = end.X - OnHandles(shown, 0.75).X;
+
+        Hold(shown, OnHandle(shown, 0));
+        MoveTo(shown, OnHandles(shown, 0.5));
+        MoveTo(shown, end + new Vector(400, 0));
+        Assert.Equal(1f, shown.Editor.Ramp!.Active.Position, 2);
+        MoveTo(shown, end + new Vector(400 - quarter, 0));
+        Release(shown, end + new Vector(400 - quarter, 0));
+
+        Assert.Equal(0.75f, shown.Editor.Ramp!.Active.Position, 2);
     }
 
     [AvaloniaFact]
