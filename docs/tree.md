@@ -214,7 +214,7 @@ One view shows the `ProjectTree`: `PanelProjectTree`, a flat list of entries wit
 
 ## The toggles of an area
 
-The funnel button at the right end of the bar of a tree area opens the popover Shown Rows, as the filter popover of the Outliner of Blender. Its rows: Filters, Entities, Cameras, Lights, Modifiers and On the wall now. Groups, scenes and textures always show. Modifiers is off in a new area. The others are on. On the wall now hides a hidden row, and a row that a solo mutes. A row that a toggle hides takes the rows under it with it.
+The funnel button at the right end of the bar of a tree area opens the popover Shown Rows, as the filter popover of the Outliner of Blender. Its rows: Filters, Entities, Cameras, Lights, Modifiers and Visible Only. Groups, scenes and textures always show. Modifiers is off in a new area. The others are on. Visible Only hides a hidden row, and a row that a solo mutes. A row that a toggle hides takes the rows under it with it.
 
 - Each area keeps its own toggles. Two tree areas can show other rows of the one `ProjectTree`. The selection and the open state stay shared.
 - `TreeViewSettings` holds the toggles. `PanelSide` reads it from the `PanelSettings` text of its `AreaLeaf`, and a change of a toggle writes the text. `AreaSettings` saves it in the layout. A split copies it. No text, or a text that does not parse, gives the defaults.

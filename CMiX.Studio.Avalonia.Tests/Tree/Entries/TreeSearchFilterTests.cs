@@ -184,14 +184,14 @@ public class TreeSearchFilterTests
     }
 
     [Fact]
-    public void Of_OnTheWallNow_HidesAHiddenSceneAndAHiddenFilter()
+    public void Of_VisibleOnly_HidesAHiddenSceneAndAHiddenFilter()
     {
         var scene = WithEveryKind();
         var blur = (IPrefab)scene.A.LayerManager.ManagerData.Items.Single(item => item is ITextureFilter);
         scene.LayerOfA(1).Hidden.Value = true;
         blur.Hidden.Value = true;
 
-        var shown = ModelsShownBy(scene, TreeSearchFilter.Of(new TreeViewSettings { ShowsOnTheWallOnly = true }));
+        var shown = ModelsShownBy(scene, TreeSearchFilter.Of(new TreeViewSettings { ShowsVisibleOnly = true }));
 
         Assert.DoesNotContain(scene.LayerOfA(1), shown);
         Assert.DoesNotContain(blur, shown);
@@ -200,12 +200,12 @@ public class TreeSearchFilterTests
     }
 
     [Fact]
-    public void Of_OnTheWallNow_HidesTheRowsThatASoloMutesAndKeepsTheSoloedRow()
+    public void Of_VisibleOnly_HidesTheRowsThatASoloMutesAndKeepsTheSoloedRow()
     {
         var scene = WithEveryKind();
         scene.LayerOfA(0).Solo.Value = true;
 
-        var shown = ModelsShownBy(scene, TreeSearchFilter.Of(new TreeViewSettings { ShowsOnTheWallOnly = true }));
+        var shown = ModelsShownBy(scene, TreeSearchFilter.Of(new TreeViewSettings { ShowsVisibleOnly = true }));
 
         Assert.Contains(scene.LayerOfA(0), shown);
         Assert.DoesNotContain(scene.LayerOfA(1), shown);

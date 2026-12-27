@@ -135,11 +135,11 @@ public sealed partial class PanelTreeEntries : Panel
 
     private void OnTreeChanged(object? sender, EventArgs e) => rebuildQueue.Post();
 
-    // With "On the wall now", a row that hides or shows leaves or joins the shown rows.
+    // With "Visible Only", a row that hides or shows leaves or joins the shown rows.
     private void OnHiddenChanged(object? sender, EventArgs e)
     {
         surfaces.ShowMarks();
-        if (ViewSettings is { ShowsOnTheWallOnly: true })
+        if (ViewSettings is { ShowsVisibleOnly: true })
             rebuildQueue.Post();
     }
 

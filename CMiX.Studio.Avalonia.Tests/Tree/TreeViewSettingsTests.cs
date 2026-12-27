@@ -18,13 +18,13 @@ public class TreeViewSettingsTests
         Assert.True(settings.ShowsCameras);
         Assert.True(settings.ShowsLights);
         Assert.False(settings.ShowsModifiers);
-        Assert.False(settings.ShowsOnTheWallOnly);
+        Assert.False(settings.ShowsVisibleOnly);
     }
 
     [Fact]
     public void Read_TheTextOfWrite_GivesTheSameToggles()
     {
-        var written = new TreeViewSettings { ShowsFilters = false, ShowsLights = false, ShowsModifiers = true, ShowsOnTheWallOnly = true };
+        var written = new TreeViewSettings { ShowsFilters = false, ShowsLights = false, ShowsModifiers = true, ShowsVisibleOnly = true };
 
         var read = TreeViewSettings.Read(written.Write());
 
@@ -33,7 +33,7 @@ public class TreeViewSettingsTests
         Assert.True(read.ShowsCameras);
         Assert.False(read.ShowsLights);
         Assert.True(read.ShowsModifiers);
-        Assert.True(read.ShowsOnTheWallOnly);
+        Assert.True(read.ShowsVisibleOnly);
         Assert.Equal(written.Write(), read.Write());
     }
 

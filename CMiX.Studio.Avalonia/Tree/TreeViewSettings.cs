@@ -27,7 +27,7 @@ public sealed partial class TreeViewSettings : ObservableObject
 
     // Only the rows that the engine draws: no hidden row and no row that a solo mutes.
     [ObservableProperty]
-    private bool showsOnTheWallOnly;
+    private bool showsVisibleOnly;
 
     // No text, or a text that does not parse, gives the defaults.
     public static TreeViewSettings Read(string? text)

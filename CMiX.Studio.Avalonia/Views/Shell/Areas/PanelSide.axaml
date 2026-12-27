@@ -90,7 +90,7 @@
                                                 <ui:ToggleButtonCaptioned x:Name="showsCamerasToggle" Theme="{StaticResource ToggleButtonCaptionedPopup}" Caption="Cameras" IsChecked="{Binding ShowsCameras, Mode=TwoWay}" />
                                                 <ui:ToggleButtonCaptioned x:Name="showsLightsToggle" Theme="{StaticResource ToggleButtonCaptionedPopup}" Caption="Lights" IsChecked="{Binding ShowsLights, Mode=TwoWay}" />
                                                 <ui:ToggleButtonCaptioned x:Name="showsModifiersToggle" Theme="{StaticResource ToggleButtonCaptionedPopup}" Caption="Modifiers" IsChecked="{Binding ShowsModifiers, Mode=TwoWay}" />
-                                                <ui:ToggleButtonCaptioned x:Name="showsOnTheWallOnlyToggle" Theme="{StaticResource ToggleButtonCaptionedPopup}" Caption="On the wall now" IsChecked="{Binding ShowsOnTheWallOnly, Mode=TwoWay}" />
+                                                <ui:ToggleButtonCaptioned x:Name="showsVisibleOnlyToggle" Theme="{StaticResource ToggleButtonCaptionedPopup}" Caption="Visible Only" IsChecked="{Binding ShowsVisibleOnly, Mode=TwoWay}" />
                                             </StackPanel>
                                         </ui:ToggleButtonPopup.PopupContent>
                                     </ui:ToggleButtonPopup>

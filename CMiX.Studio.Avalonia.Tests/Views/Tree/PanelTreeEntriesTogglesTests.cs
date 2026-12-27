@@ -66,11 +66,11 @@ public class PanelTreeEntriesTogglesTests
     }
 
     [AvaloniaFact]
-    public void ViewSettings_OnTheWallNowAndALayerHides_TakesTheLayerOut()
+    public void ViewSettings_VisibleOnlyAndALayerHides_TakesTheLayerOut()
     {
         var scene = WithKinds();
         var screen = TreeTestScreen.Show(scene.Tree, 400, 900);
-        screen.View.ViewSettings = new TreeViewSettings { ShowsOnTheWallOnly = true };
+        screen.View.ViewSettings = new TreeViewSettings { ShowsVisibleOnly = true };
         screen.Settle();
         Assert.Contains(scene.LayerNodeOfA(1), Shown(screen.View));
 

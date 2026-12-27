@@ -45,7 +45,7 @@ public sealed class TreeSearchFilter
 
     private static bool IsShownBy(TreeViewSettings toggles, TreeNode node)
     {
-        if (toggles.ShowsOnTheWallOnly && (node.IsHidden || node.IsMutedBySolo))
+        if (toggles.ShowsVisibleOnly && (node.IsHidden || node.IsMutedBySolo))
             return false;
 
         return node.Category switch
