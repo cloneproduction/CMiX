@@ -129,6 +129,22 @@ public class ProjectSyncTargetTests
         Assert.Equal(5f, third.Value);
     }
 
+    // The engine reads the selected item of a list, so a peer with another selection is not in sync.
+    [Fact]
+    public void AreSame_OfTwoModelsThatDifferOnlyInASelection_IsFalse()
+    {
+        var (provider, target) = NewGraph();
+        var project = provider.GetRequiredService<Project>();
+        project.CompositionManager.AddItem(typeof(Composition));
+        project.CompositionManager.AddItem(typeof(Composition));
+        var stored = target.Capture();
+        Assert.True(target.AreSame(target.Capture(), stored));
+
+        project.CompositionManager.SelectAt(0);
+
+        Assert.False(target.AreSame(target.Capture(), stored));
+    }
+
     [Fact]
     public void Apply_OfAMessageForAnUnknownId_DoesNothing()
     {

@@ -94,7 +94,7 @@ public sealed class AutoSave
 
     private async Task WriteWhenChangedAsync(ProjectModel model, string? projectPath, string chosenFolder, string? savedHash)
     {
-        var hash = ProjectStateHash.Compute(model);
+        var hash = ProjectStateHash.ComputeWithoutSelection(model);
         // A project with no unsaved change gets no copy, so the copy of a crash stays after Open.
         if (hash == savedHash)
             return;

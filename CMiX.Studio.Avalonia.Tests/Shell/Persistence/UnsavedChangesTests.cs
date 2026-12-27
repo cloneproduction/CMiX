@@ -112,6 +112,44 @@ public class UnsavedChangesTests : IDisposable
         Assert.False(unsaved.HasChanges);
     }
 
+    // The last layer is the selected item of its list, so each click here changes the selected item of the list.
+    [AvaloniaFact]
+    public void HasChanges_AClickOnARowThatIsNotTheSelectedItemOfItsList_IsFalse()
+    {
+        var screen = TreeMainScreen.Show(windows, layers: 3);
+        var unsaved = screen.Provider.GetRequiredService<UnsavedChanges>();
+        var layers = screen.Composition.LayerManager.ManagerData;
+        unsaved.MarkSaved();
+        Assert.Equal(2, layers.SelectedIndex);
+
+        screen.Tree.SelectByClick(screen.LayerNode(0));
+        TestServiceProviderFactory.Pump();
+
+        Assert.Equal(0, layers.SelectedIndex);
+        Assert.False(unsaved.HasChanges);
+
+        screen.Tree.SelectByClick(screen.LayerNode(1));
+        TestServiceProviderFactory.Pump();
+
+        Assert.Equal(1, layers.SelectedIndex);
+        Assert.False(unsaved.HasChanges);
+    }
+
+    [AvaloniaFact]
+    public void HasChanges_AnEditAfterAClickOnARow_IsTrue()
+    {
+        var screen = TreeMainScreen.Show(windows, layers: 3);
+        var unsaved = screen.Provider.GetRequiredService<UnsavedChanges>();
+        unsaved.MarkSaved();
+        screen.Tree.SelectByClick(screen.LayerNode(0));
+        TestServiceProviderFactory.Pump();
+        Assert.False(unsaved.HasChanges);
+
+        screen.ViewModel.Project.OutputMappingManager.Items[0].Name.Value = "Changed";
+
+        Assert.True(unsaved.HasChanges);
+    }
+
     [AvaloniaFact]
     public void NewProject_WithChanges_IsTheSavedState()
     {

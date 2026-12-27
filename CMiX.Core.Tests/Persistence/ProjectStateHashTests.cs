@@ -41,6 +41,51 @@ public class ProjectStateHashTests
         Assert.NotEqual(Guid.Empty, ((ProjectModel)project.ToModel()).PreviewItem.Value);
     }
 
+    // The sync compares with this hash, and the selection of a list travels to the engine.
+    [Fact]
+    public void Compute_AfterASelectionInAList_GivesAnotherHash()
+    {
+        var project = ProjectWithTwoCompositions();
+        var before = ProjectStateHash.Compute(project);
+
+        project.CompositionManager.SelectAt(0);
+
+        Assert.NotEqual(before, ProjectStateHash.Compute(project));
+    }
+
+    [Fact]
+    public void ComputeWithoutSelection_AfterASelectionInAList_GivesTheSameHash()
+    {
+        var project = ProjectWithTwoCompositions();
+        var before = ProjectStateHash.ComputeWithoutSelection(project);
+
+        project.CompositionManager.SelectAt(0);
+
+        Assert.Equal(before, ProjectStateHash.ComputeWithoutSelection(project));
+        Assert.Equal(before, ProjectStateHash.ComputeWithoutSelection((ProjectModel)project.ToModel()));
+        Assert.Equal(0, ((ProjectModel)project.ToModel()).CompositionManager.ManagerData.SelectedIndex);
+    }
+
+    [Fact]
+    public void ComputeWithoutSelection_AfterAnEdit_GivesAnotherHash()
+    {
+        var project = ProjectWithTwoCompositions();
+        var before = ProjectStateHash.ComputeWithoutSelection(project);
+
+        project.OutputMappingManager.Items[0].Resolution.X.Value = 640;
+
+        Assert.NotEqual(before, ProjectStateHash.ComputeWithoutSelection(project));
+    }
+
+    // The second composition is the selected one.
+    private static Project ProjectWithTwoCompositions()
+    {
+        var project = NewProject();
+        project.CompositionManager.AddItem(typeof(Composition));
+        project.CompositionManager.AddItem(typeof(Composition));
+        return project;
+    }
+
     [Fact]
     public void Compute_AfterAnEdit_GivesAnotherHash()
     {
