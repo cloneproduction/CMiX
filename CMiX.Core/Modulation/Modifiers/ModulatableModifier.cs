@@ -5,7 +5,7 @@ using CMiX.Core.Prefabs.Managers;
 using CMiX.Foundation;
 using CMiX.Foundation.Factories;
 
-namespace CMiX.Core.Modulation;
+namespace CMiX.Core.Modulation.Modifiers;
 
 public abstract class ModulatableModifier : Modifier, IModulatable, IDisposable
 {

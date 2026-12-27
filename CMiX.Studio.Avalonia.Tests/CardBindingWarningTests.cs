@@ -5,7 +5,7 @@ using Avalonia.Controls;
 using Avalonia.Headless.XUnit;
 using Avalonia.Logging;
 using Avalonia.VisualTree;
-using CMiX.Core.Modulation;
+using CMiX.Core.Modulation.Modifiers;
 using CMiX.Core.Prefabs.Managers;
 using CMiX.Core.Texturing;
 using CMiX.Studio.Avalonia.Tests.Support;

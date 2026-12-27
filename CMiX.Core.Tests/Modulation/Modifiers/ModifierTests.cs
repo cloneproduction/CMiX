@@ -21,7 +21,7 @@ using Microsoft.Extensions.DependencyInjection;
 using VL.Serialization.MessagePack;
 using Xunit;
 
-namespace CMiX.Core.Tests.Modulation;
+namespace CMiX.Core.Tests.Modulation.Modifiers;
 
 // Every modifier that a panel offers. A new modifier is found by reflection and needs a row in the owner table.
 public class ModifierTests

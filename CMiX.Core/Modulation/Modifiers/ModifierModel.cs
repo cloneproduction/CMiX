@@ -3,7 +3,7 @@
 
 using CMiX.Core.Prefabs;
 
-namespace CMiX.Core.Modulation;
+namespace CMiX.Core.Modulation.Modifiers;
 
 // The model part that the subclasses of Modifier share. The JSON keys are fixed.
 public abstract record ModifierModel : ItemModel
