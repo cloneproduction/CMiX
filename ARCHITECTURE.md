@@ -259,7 +259,7 @@ Core has no Avalonia reference.
 
 ### Other findings
 
-- Three places in Core keep a namespace that differs from their folder: `Assets/Mesh`, `Modulation/Modifiers/<Kind>` and `Shaders`. `FolderTests` holds the list.
+- Five places in Core keep a namespace that differs from their folder: `Assets/Mesh`, `Modulation/Modifiers/<Kind>`, `Modulation/Modulators/<Kind>`, `Modulation/Values` and `Shaders`. `FolderTests` holds the list.
 - `CMiX_ENGINE.vl` holds the name `CMiX.Core.Presentation.ViewModels.Beat.MasterBeat` 8 times. No such namespace exists in Core now. vvvv finds the type by its short name, so the nodes are not red.
 - The six lists of `ProjectSession` (textures, entities, cameras, lights, beats, color palettes) are not part of `ProjectModel`. A snapshot apply empties them.
 

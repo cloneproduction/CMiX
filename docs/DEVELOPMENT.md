@@ -22,17 +22,23 @@ server, so composing and rendering can run on separate machines.
   - `CMiX.Core/Prefabs` holds the items of the lists and the index of all items (`ControlRepository`). `Prefabs/Managers`
     holds the lists. `Factories` makes, copies and names an item. `Persistence` saves and loads it (`ProjectSerializer`;
     `ModelMapper` is in `CMiX.Foundation/Persistence`).
-    `Modulation/Modifiers` holds the modifiers and the labels of a modifier class (`ModifierPanelAttribute`).
+    `Modulation/Modifiers` holds the modifiers, their bases (`Modifier`, `ModulatableModifier`, `SpreadModifier`)
+    and the labels of a modifier class (`ModifierPanelAttribute`).
+    `Modulation/Values` holds the values that a modulator can move (`ModulatableValue` and its vectors).
+    `Modulation/Modulators` holds the modulators, their outputs and `ModulatorOutputReader`.
+    The root of `Modulation` holds what joins them: `ModulatorHost`, `IModulatable` and the Redis addresses.
   - In CMiX.Core, `Entities` holds the entities of a layer. `Compositing` holds the project, the compositions and
     the layers. `Tempo` holds the clock, the easing and the quantize. `Colors` holds the colors. `Text` holds the text style.
-  - The namespaces of CMiX.Core follow the folders. `FolderTests` keeps it so. Four places keep another namespace:
+  - The namespaces of CMiX.Core follow the folders. `FolderTests` keeps it so. Five places keep another namespace:
     - `CMiX.Core/Assets/Mesh`: `Mesh`, `MeshModel` and `MeshType` have the namespace `CMiX.Core`.
       The engine patch names `CMiX.Core.Mesh`, and a move makes 24 errors in it.
-    - `CMiX.Core/Modulation/Modifiers/<Kind>` (Camera, Color, Compositing, Layer, Text, Transform)
+    - `CMiX.Core/Modulation/Modifiers/<Kind>` (Camera, Color, Compositing, Layer, Spread, Text, Transform, Visibility)
       have the namespace `CMiX.Core.Modulation.Modifiers`. That namespace is the `$type` of every modifier
       in the saved projects.
     - `CMiX.Core/Modulation/Modulators/<Kind>` (Timed, Signal, Redis, Tracking) have the namespace
       `CMiX.Core.Modulation.Modulators`: one namespace holds all the modulators.
+    - `CMiX.Core/Modulation/Values` has the namespace `CMiX.Core.Modulation`: the engine patch and the saved files
+      name these values.
     - `CMiX.Core/Shaders`: see below.
   - When a Core type gets another namespace, vvvv finds the type again in most nodes. A slot whose type is pinned
     does not: choose its type again in the patch. Also raise `SyncProtocol.Version`. An old project can break for now (see Project files). A model that a preset holds still gets a line in `LegacyTypeNames`.
@@ -187,6 +193,8 @@ To add a value to a control:
    - A filter adds the value to the list of its type, in the order of the shader pins: `Bindables` (float),
      `BindableIntegers` (integer), `Colors` or `Switches`. An enum is in no list.
    - A modifier adds a float to `Bindables`. It adds an integer or a boolean with `Modulators.Add`.
+   - The class of a new modifier goes in the folder of its kind in `CMiX.Core/Modulation/Modifiers`, and its view
+     in the same folder of `Views/Modulation/Modifiers`. A modifier that makes copies goes in `Spread`.
    - A new modifier takes one of these bases. Its model takes the base with the same name plus `Model`.
      - No value that a modulator can change: `Modifier`. With such a value: `ModulatableModifier`.
      - With the Type list and a Count (it makes instances): `SpreadModifier`.
@@ -515,7 +523,7 @@ The folders of `Views` are:
   A modulated number field (`DragValueModulatable`) shows the number of the engine, see [sync.md](sync.md).
   `Modulators` holds the modulator views (`LFOModulator`, ...) and six parts that only they use (`PanelBeat`,
   `PanelTiming`, `PanelCenterWidth`, `EditorStepsValue`, `EditorFloatRange`, `SelectorRedisAddress`). `Modifiers` holds the modifier views, in the subfolders `Camera`, `Color`,
-  `Compositing`, `Layer`, `Text` and `Transform`. `Editors` holds the modulatable value editors (`DragValueModulatable`, ...).
+  `Compositing`, `Layer`, `Spread`, `Text`, `Transform` and `Visibility`. `Spread` also holds the Count field that only its views use (`EditorSpreadCount`). `Editors` holds the modulatable value editors (`DragValueModulatable`, ...).
   `Assignment` holds the button that assigns a modulator (`ButtonModulatorAssign`). The controls of `Editors`,
   `Assignment` and `Modulators` that are not views keep the one namespace `CMiX.Studio.Avalonia.Views.Modulation`.
 - `Views/Entities`: the views of a text and of a fullscreen quad, and the panel of an entity (`PanelEntity`).
