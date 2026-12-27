@@ -178,7 +178,7 @@ public class PanelSideLayoutTests : IDisposable
 
         Assert.Equal("Tree", ToolTip.GetTip(picker));
         Assert.Equal(PlacementMode.Custom, ToolTip.GetPlacement(picker));
-        Assert.Equal(CMiX.UI.Popups.Placement.PopupSide.Bottom, CMiX.UI.Popups.Placement.ToolTipDefaults.GetSide(picker));
+        Assert.Equal(CMiX.UI.Popups.Placement.PopupSide.Bottom, CMiX.UI.Popups.Placement.ToolTipDefaults.AnchoringOf(picker)!.Side);
 
         TestServiceProviderFactory.ShowChoice(screen.ViewModel, PanelChoice.Assets, PanelSidePosition.Left);
         Assert.Equal("Assets", ToolTip.GetTip(picker));

@@ -22,7 +22,6 @@ using CMiX.UI.Entries;
 using CMiX.UI.KeyHints;
 using CMiX.UI.Panels;
 using CMiX.UI.Popups.Frames;
-using CMiX.UI.Popups.Input;
 using CMiX.UI.Positioning;
 
 namespace CMiX.UI.Gallery;
@@ -491,7 +490,6 @@ public partial class MainWindow : Window
             content.Children.Add(new TextBox { Text = "Click to focus", Margin = new Thickness(8) });
 
             var panel = new Panel { Width = 220, Classes = { "focuspanel" } };
-            PopupOwner.SetIsEnabled(panel, true);
             panel.Children.Add(new BorderPositioned { Name = "surface", Child = content });
 
             if (isActive)

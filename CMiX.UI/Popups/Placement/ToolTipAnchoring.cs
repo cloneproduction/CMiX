@@ -42,11 +42,9 @@ public sealed class ToolTipAnchoring
     public event Action<PlacementResult>? Placed;
 
     // Makes a tooltip of a control use a new rule.
-    public static ToolTipAnchoring Use(Control control) => UseWith(control, new ToolTipAnchoring());
-
-    // Makes a tooltip of a control use this rule.
-    public static ToolTipAnchoring UseWith(Control control, ToolTipAnchoring anchoring)
+    public static ToolTipAnchoring Use(Control control)
     {
+        var anchoring = new ToolTipAnchoring();
         ToolTip.SetPlacement(control, PlacementMode.Custom);
         ToolTip.SetCustomPopupPlacementCallback(control, anchoring.Place);
         return anchoring;

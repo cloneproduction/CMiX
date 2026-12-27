@@ -13,7 +13,6 @@ using Avalonia.Interactivity;
 using Avalonia.Media;
 using Avalonia.VisualTree;
 using CMiX.UI.Drag;
-using CMiX.UI.Popups.Input;
 using CMiX.UI.VisualTree;
 
 namespace CMiX.UI.Controls.Collection;
@@ -141,16 +140,6 @@ public partial class ListCard : UserControl
     {
         get => GetValue(AddClosesOnPointerAwayProperty);
         set => SetValue(AddClosesOnPointerAwayProperty, value);
-    }
-
-    // The distance of the pointer from the popup and the toggle, in pixels, that closes the add popup.
-    public static readonly StyledProperty<double> AddPointerAwayDistanceProperty =
-        AvaloniaProperty.Register<ListCard, double>(nameof(AddPointerAwayDistance), PointerAwayCloser.DefaultDistance);
-
-    public double AddPointerAwayDistance
-    {
-        get => GetValue(AddPointerAwayDistanceProperty);
-        set => SetValue(AddPointerAwayDistanceProperty, value);
     }
 
     // Tells the application that the card of an item is made, so that it can attach a menu to it.

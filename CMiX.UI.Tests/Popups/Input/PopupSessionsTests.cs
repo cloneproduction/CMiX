@@ -18,11 +18,11 @@ public class PopupSessionsTests
 {
     // A popup with no target and no content is not in the tree of a window. Avalonia opens it at its logical parent.
     [AvaloniaFact]
-    public void Open_APopupWithOnlyALogicalParent_ListsItAndMarksItsOwner()
+    public void Open_APopupWithOnlyALogicalParent_ListsIt()
     {
         var owner = new Border { Width = 100, Height = 100 };
-        PopupOwner.SetIsEnabled(owner, true);
         var window = TestWindow.Show(new StackPanel { Children = { owner } });
+        PopupSessions.Start();
         var popup = new Popup();
         ((ISetLogicalParent)popup).SetParent(owner);
 
@@ -30,12 +30,11 @@ public class PopupSessionsTests
         Dispatcher.UIThread.RunJobs();
 
         Assert.Contains(popup, PopupSessions.In(window)!.Open);
-        Assert.True(owner.Classes.Contains(PopupOwner.PopupOpenPseudoClass));
 
         popup.IsOpen = false;
     }
 
-    // PopupAnchoring starts PopupSessions, so the first placed popup is listed without OutsideClick or PopupOwner.
+    // PopupAnchoring starts PopupSessions, so the first placed popup is listed without OutsideClick.
     [AvaloniaFact]
     public void Open_APopupUnderCursor_ListsIt()
     {

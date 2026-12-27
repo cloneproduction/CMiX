@@ -28,12 +28,6 @@ internal sealed class PointerAwayCloser
     private Control? watchedContent;
     private bool keyPressed;
 
-    public PointerAwayCloser(Func<double> distance, Func<bool> isEnabled, Func<Control?> content, Func<Control?> target, Action close,
-                             Func<Control?>? companion = null)
-        : this(distance, isEnabled, content, target, close, () => [companion?.Invoke()])
-    {
-    }
-
     // The companions are the controls that count as a part of the content, such as the open child popups of a popup.
     public PointerAwayCloser(Func<double> distance, Func<bool> isEnabled, Func<Control?> content, Func<Control?> target, Action close,
                              Func<IEnumerable<Control?>> companions)

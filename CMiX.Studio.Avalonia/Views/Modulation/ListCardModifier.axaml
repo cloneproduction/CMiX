@@ -17,7 +17,6 @@
         AddIconKey="{Binding Category, ElementName=modifierManager, Converter={StaticResource ItemIconKey}, TargetNullValue={x:Null}}"
         AddIconBrush="{Binding Category, ElementName=modifierManager, Converter={StaticResource CategoryTone}, ConverterParameter=KindSelected}"
         AddClosesOnPointerAway="{Binding AddClosesOnPointerAway, ElementName=modifierManager}"
-        AddPointerAwayDistance="{Binding AddPointerAwayDistance, ElementName=modifierManager}"
         ItemsSource="{Binding ManagerData.Items}"
         SelectedItem="{Binding SelectedItem, Mode=TwoWay}">
 

@@ -184,7 +184,7 @@ public class ButtonModulatorAssignTests : IDisposable
         var (_, _, inner) = ShowForTooltip();
 
         Assert.Equal(PlacementMode.Custom, ToolTip.GetPlacement(inner));
-        Assert.Equal(CMiX.UI.Popups.Placement.PopupSide.Bottom, CMiX.UI.Popups.Placement.ToolTipDefaults.GetSide(inner));
+        Assert.Equal(CMiX.UI.Popups.Placement.PopupSide.Bottom, CMiX.UI.Popups.Placement.ToolTipDefaults.AnchoringOf(inner)!.Side);
     }
 
     [Fact]

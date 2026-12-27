@@ -13,7 +13,6 @@ using CMiX.UI.Controls.Buttons;
 using CMiX.UI.Controls.Collection;
 using CMiX.UI.Controls.Number;
 using CMiX.UI.Controls.Texts;
-using CMiX.UI.Popups.Frames;
 using CMiX.UI.Positioning;
 using CMiX.UI.Tests.Support;
 using Xunit;
@@ -354,10 +353,5 @@ public class OutlineLookTests
         TestWindow.Show(tabs, 300, 100);
         var strip = (Border)Parts.Find<ItemsPresenter>(tabs, "PART_ItemsPresenter").GetVisualParent()!;
         Assert.Equal(separator, BorderColor(strip));
-
-        var tip = new ToolTip { Content = new TipContent("Add", Footer: "List.Add") };
-        TestWindow.Show(tip, 300, 200);
-        var footer = tip.GetVisualDescendants().OfType<TextBlock>().Single(text => text.Text == "List.Add");
-        Assert.Equal(separator, BorderColor((Border)footer.GetVisualParent()!));
     }
 }

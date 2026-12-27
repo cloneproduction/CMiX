@@ -23,13 +23,6 @@ public static class ToolTipDefaults
     private static readonly AttachedProperty<Follower?> FollowerProperty =
         AvaloniaProperty.RegisterAttached<Control, Follower?>("Follower", typeof(ToolTipDefaults));
 
-    // The side of the control where its tooltip opens. Top and bottom tooltips follow the pointer in x. Left and right tooltips follow it in y.
-    public static readonly AttachedProperty<PopupSide> SideProperty =
-        AvaloniaProperty.RegisterAttached<Control, PopupSide>("Side", typeof(ToolTipDefaults), PopupSide.Bottom);
-
-    public static void SetSide(Control control, PopupSide value) => control.SetValue(SideProperty, value);
-    public static PopupSide GetSide(Control control) => control.GetValue(SideProperty);
-
     // The theme calls this when it is made. A second call does nothing.
     public static void Apply()
     {
@@ -41,10 +34,6 @@ public static class ToolTipDefaults
         {
             if (e.NewValue is not null)
                 Place(control);
-        });
-        SideProperty.Changed.AddClassHandler<Control>((control, _) =>
-        {
-            control.GetValue(FollowerProperty)?.Refresh();
         });
         InputElement.PointerEnteredEvent.AddClassHandler<ToolTip>((toolTip, _) => Close(toolTip));
         InputElement.PointerPressedEvent.AddClassHandler<ToolTip>((toolTip, _) => Close(toolTip), handledEventsToo: true);
@@ -89,15 +78,10 @@ public static class ToolTipDefaults
             anchoring.Gap = Gap;
             anchoring.AlignOffset = PointerAlign;
             anchoring.Placed += result => ToolTipCard.SetResult(control, result);
-            Refresh();
 
             control.PointerEntered += OnPointer;
             control.AddHandler(InputElement.PointerMovedEvent, OnPointer, Avalonia.Interactivity.RoutingStrategies.Bubble, handledEventsToo: true);
         }
-
-        public void Refresh() => anchoring.Side = GetSide(control);
-
-        private bool Vertical => anchoring.Side.IsVertical();
 
         // The point that the tooltip follows is the pointer as the tooltip opens. It follows the pointer until it opens, then it stays
         // where it opened, so it never moves under the pointer while the user reads it.
@@ -106,8 +90,7 @@ public static class ToolTipDefaults
             if (ToolTip.GetIsOpen(control) || TopLevel.GetTopLevel(control) is not { } top)
                 return;
 
-            var point = e.GetPosition(top);
-            anchoring.Along = Vertical ? point.X : point.Y;
+            anchoring.Along = e.GetPosition(top).X;
         }
     }
 }

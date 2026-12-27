@@ -90,16 +90,6 @@ public partial class ListCardModifier : UserControl
         set => SetValue(AddClosesOnPointerAwayProperty, value);
     }
 
-    // The distance of the pointer from the popup and the toggle, in pixels, that closes the add popup. The default is the one of ListCard.
-    public static readonly StyledProperty<double> AddPointerAwayDistanceProperty =
-        ListCard.AddPointerAwayDistanceProperty.AddOwner<ListCardModifier>();
-
-    public double AddPointerAwayDistance
-    {
-        get => GetValue(AddPointerAwayDistanceProperty);
-        set => SetValue(AddPointerAwayDistanceProperty, value);
-    }
-
     private void UpdateAddContent()
     {
         if (AddPanelInterface is not null)

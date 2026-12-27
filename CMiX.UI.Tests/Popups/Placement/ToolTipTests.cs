@@ -15,7 +15,7 @@ using Xunit;
 
 namespace CMiX.UI.Tests.Popups.Placement;
 
-// The tooltip: the placement (custom by default, kept when set, follows the pointer, flips, the side),
+// The tooltip: the placement (custom by default, kept when set, follows the pointer, flips),
 // the look of the card, the lines of a TipContent and the record itself.
 public class ToolTipTests
 {
@@ -177,26 +177,6 @@ public class ToolTipTests
         Assert.Equal(PopupSide.Bottom, card.TipEdge);
     }
 
-    [AvaloniaTheory]
-    [InlineData(PopupSide.Right)]
-    [InlineData(PopupSide.Left)]
-    public void Open_ASideTooltip_OpensBesideTheControlAndFollowsThePointerInY(PopupSide side)
-    {
-        var (window, button) = Show(left: 150, top: 100, width: 80);
-        ToolTipDefaults.SetSide(button, side);
-        PointerInput.Move(window, new Point(190, 110));
-
-        var (card, box) = Open(window, button);
-
-        if (side == PopupSide.Right)
-            Assert.Equal(150 + 80 + ToolTipDefaults.Gap, box.X, 0.51);
-        else
-            Assert.Equal(150 - ToolTipDefaults.Gap, box.Right, 0.51);
-
-        Assert.Equal(110 - ToolTipDefaults.PointerAlign, box.Y, 0.51);
-        Assert.Equal(side == PopupSide.Right ? PopupSide.Left : PopupSide.Right, card.TipEdge);
-    }
-
     // A tooltip never blocks: the pointer on a tooltip has left its control, so the tooltip closes, and the control under it gets the click.
 
     private sealed class Over
@@ -340,9 +320,9 @@ public class ToolTipTests
     [AvaloniaFact]
     public void Show_ATipContentWithAllTheLines_ShowsThemInOrder()
     {
-        var tip = ShowTip(new TipContent("Remove", "Del", "Takes the entry out.", "Select an entry first.", "List.Remove"));
+        var tip = ShowTip(new TipContent("Remove", "Del", "Takes the entry out.", "Select an entry first."));
 
-        Assert.Equal(new[] { "Remove", "Del", "Takes the entry out.", "Select an entry first.", "List.Remove" }, Texts(tip));
+        Assert.Equal(new[] { "Remove", "Del", "Takes the entry out.", "Select an entry first." }, Texts(tip));
     }
 
     [AvaloniaFact]
@@ -355,19 +335,6 @@ public class ToolTipTests
         Assert.Equal(warning, ((ISolidColorBrush)reason.Foreground!).Color);
     }
 
-    [AvaloniaFact]
-    public void Show_TheShortcutAndTheFooter_UseTheMonoFont()
-    {
-        var tip = ShowTip(new TipContent("Add", "Shift+A", Footer: "List.Add"));
-
-        var mono = Tokens.Get<FontFamily>("FontFamilyMono");
-        var shortcut = tip.GetVisualDescendants().OfType<TextBlock>().Single(block => TextRuns.TextOf(block) == "Shift+A");
-        var footer = tip.GetVisualDescendants().OfType<TextBlock>().Single(block => block.Text == "List.Add");
-        Assert.Equal(mono, TextRuns.Single(shortcut).FontFamily);
-        Assert.Equal(mono, footer.FontFamily);
-    }
-
-    // The last line of a tooltip is quiet, and it can still be read: TextMutedBrush has a contrast of 4.5:1 or more on the card.
     [AvaloniaFact]
     public void Show_TheShortcutOfATooltip_HasTheShortcutLook()
     {
@@ -405,19 +372,6 @@ public class ToolTipTests
         Assert.Equal(title.DesiredSize.Width, line.DesiredSize.Width);
     }
 
-    [AvaloniaFact]
-    public void Show_TheFooter_HasTheMutedTextColorThatCanBeRead()
-    {
-        var tip = ShowTip(new TipContent("Add", "Shift+A", Footer: "List.Add"));
-
-        var footer = tip.GetVisualDescendants().OfType<TextBlock>().Single(block => block.Text == "List.Add");
-        var muted = Tokens.Color("TextMutedBrush");
-        var card = Tokens.Color("SurfacePopupBrush");
-
-        Assert.Equal(muted, ((ISolidColorBrush)footer.Foreground!).Color);
-        Assert.True(CMiX.UI.ColorMath.ColorMix.Contrast(muted, card) >= 4.5);
-    }
-
     // The lines of a tooltip. Only the title is needed.
 
     [Fact]
@@ -429,7 +383,6 @@ public class ToolTipTests
         Assert.Null(tip.Shortcut);
         Assert.Null(tip.Description);
         Assert.Null(tip.Reason);
-        Assert.Null(tip.Footer);
     }
 
     [Fact]
