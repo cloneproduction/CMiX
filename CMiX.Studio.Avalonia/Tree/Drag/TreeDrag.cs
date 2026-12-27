@@ -30,11 +30,10 @@ public sealed class TreeDrag
         Press = press;
     }
 
-    // The pressed entry and the selected entries that go with it, with the candidates of the live tree.
-    public static TreeDrag Start(ProjectTree tree, TreeNode pressed, TreePress press, TreePick pick, TreeSizes sizes)
+    // The pressed entry and the selected entries that go with it, with the candidates of the shown entries of the live tree.
+    public static TreeDrag Start(ProjectTree tree, TreeSnapshot snapshot, TreeNode pressed, TreePress press, TreePick pick, TreeSizes sizes)
     {
         var service = tree.DropRules;
-        var snapshot = TreeSnapshot.Of(tree.Roots);
         var nodes = TreeDragNodes.Of(snapshot, pressed, tree.SelectedNodes);
         var drag = new TreeDrag(new TreeCandidates(new TreeSlots(service), service, sizes), pick, nodes, press);
         drag.MakeCandidates(snapshot);

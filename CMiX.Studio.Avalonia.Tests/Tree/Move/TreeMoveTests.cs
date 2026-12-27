@@ -486,4 +486,39 @@ public class TreeMoveTests
         Assert.True(slots.Count > 1);
         Assert.Equal(slots.Select(slot => PlaceByMoveOf(snapshot, entry, slot)), places);
     }
+
+    // The stack of A holds a filter, then two layers. The view hides the filter. The second layer moves before the first one.
+    [Fact]
+    public void Of_AStackWithAHiddenFilterAbove_PutsTheLayerAtThePlaceOfTheFirstLayer()
+    {
+        var scene = Opened(TreeFixtures.CreateScene([2, 1], AddAFilterOnTopOfA));
+        var layers = Scene.LayersOf(scene.NodeA).Where(node => node.Item is Layer).ToArray();
+        var source = layers[1];
+        var target = layers[0];
+        var shown = WithoutFilterEntries(TreeSnapshot.Of(scene.Tree.Roots));
+        var entry = EntryOf(shown, source);
+        var slot = new TreeSlot(target, DropPosition.Before, new TreeDropRules().PlaceOf(source, target, DropPosition.Before)!.Value, TreeKeys.Of(target));
+
+        var moved = TreeMove.Of(shown, entry, slot);
+        var place = TreeCountedTree.Of(shown, entry, TreeSizes.Default).PlaceOf(slot);
+
+        Assert.Same(source, EntryOf(moved, TreeKeys.Of(scene.NodeA)).Children[0].Node);
+        Assert.NotNull(place);
+        Assert.Equal(PlaceByMoveOf(shown, entry, slot), place);
+        Assert.Equal(TreeLayout.Of(shown, TreeSizes.Default).PlaceOf(EntryOf(shown, target).Key)!.Y, place.Y);
+    }
+
+    private static void AddAFilterOnTopOfA(Scene scene)
+    {
+        scene.A.LayerManager.AddItem(typeof(Blur));
+        scene.A.LayerManager.MoveItemTo(scene.A.LayerManager.ManagerData.Items[^1], 0);
+    }
+
+    private static TreeSnapshot WithoutFilterEntries(TreeSnapshot snapshot) =>
+        new(snapshot.Root with { Children = WithoutFilterEntries(snapshot.Root.Children) });
+
+    private static IReadOnlyList<TreeEntry> WithoutFilterEntries(IReadOnlyList<TreeEntry> entries) =>
+        entries.Where(entry => entry.Key.Model is not ITextureFilter)
+            .Select(entry => entry with { Children = WithoutFilterEntries(entry.Children) })
+            .ToArray();
 }

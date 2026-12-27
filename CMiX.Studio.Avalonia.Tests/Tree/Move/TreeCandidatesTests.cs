@@ -181,7 +181,7 @@ public class TreeCandidatesTests
         TestServiceProviderFactory.ExpandAll(scene.Tree);
         scene.LayerNodeOfA(1).IsExpanded = false;
         var entity = scene.Rows<EntitiesGroup>(0)[1];
-        return TreeDrag.Start(scene.Tree, entity, press, new TreePick(TreeDragNumbers.Default), TreeSizes.Default);
+        return TreeDrag.Start(scene.Tree, TreeSnapshot.Of(scene.Tree.Roots), entity, press, new TreePick(TreeDragNumbers.Default), TreeSizes.Default);
     }
 
     [Fact]

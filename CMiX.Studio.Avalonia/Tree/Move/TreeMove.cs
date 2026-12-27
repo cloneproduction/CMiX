@@ -70,7 +70,8 @@ public static class TreeMove
     {
         holders.Add(holder.Key);
         var entries = children.ToList();
-        var index = holder.StartOf(plan.To, children) + Math.Clamp(plan.Index, 0, holder.CountOf(plan.To, children));
+        var shownItems = children.Where(child => ReferenceEquals(child.List, plan.To)).Select(child => child.Key.Model);
+        var index = holder.StartOf(plan.To, children) + plan.ShownIndexAmong(shownItems);
         if (plan.MakesAScene)
             entries.Insert(index, NewSceneUnder(holder, plan));
         else

@@ -30,7 +30,7 @@ public class TreeDragTests
     private static readonly TreePress Press = new(new TreePoint(120, 0), 16, 3);
 
     private TreeDrag DragOf(TreeNode node) =>
-        TreeDrag.Start(scene.Tree, node, Press, new TreePick(TreeDragNumbers.Default), TreeSizes.Default);
+        TreeDrag.Start(scene.Tree, TreeSnapshot.Of(scene.Tree.Roots), node, Press, new TreePick(TreeDragNumbers.Default), TreeSizes.Default);
 
     // Layer 1 of A has three entities. Every card is open.
     public TreeDragTests() => TestServiceProviderFactory.ExpandAll(scene.Tree);
@@ -152,7 +152,7 @@ public class TreeDragTests
 
     // A drag with the press at the left top of the entry, as the keyboard grab starts it.
     private TreeDrag GrabOf(TreeNode node) =>
-        TreeDrag.Start(scene.Tree, node, new TreePress(new TreePoint(0, 0), 16, 0), new TreePick(TreeDragNumbers.Default), TreeSizes.Default);
+        TreeDrag.Start(scene.Tree, TreeSnapshot.Of(scene.Tree.Roots), node, new TreePress(new TreePoint(0, 0), 16, 0), new TreePick(TreeDragNumbers.Default), TreeSizes.Default);
 
     [Fact]
     public void StartIndexOf_ADragWithNoPick_IsTheCandidateOfTheGrabbedEntry()

@@ -67,7 +67,7 @@ internal sealed class TreeDragSession : TreeBehavior
         if (drag is not null || tree is not { } dragged)
             return;
 
-        drag = TreeDrag.Start(dragged, node, press, pick, Entries.Sizes);
+        drag = TreeDrag.Start(dragged, Entries.ShownSnapshot(), node, press, pick, Entries.Sizes);
         openBefore = drag.Nodes.Nodes.Select(TreeCardOpenState.Of).ToArray();
         dragged.BeginDrag(drag.Nodes.Nodes);
         Screen.ShowMoveCursor();
@@ -169,12 +169,12 @@ internal sealed class TreeDragSession : TreeBehavior
 
     private void SetOpen(TreeNode card, bool isOpen)
     {
-        if (drag is not { } running || tree is not { } opened)
+        if (drag is not { } running || tree is null)
             return;
 
         card.IsExpanded = isOpen;
         Entries.ApplyTreeChanges();
-        running.MakeCandidates(TreeSnapshot.Of(opened.Roots));
+        running.MakeCandidates(Entries.ShownSnapshot());
         ShowAgain(running);
     }
 

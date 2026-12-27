@@ -148,6 +148,9 @@ public sealed partial class PanelTreeEntries : Panel
 
     public IReadOnlyList<TreeNode> ShownNodes() => ShownEntries().Select(entry => entry.Node).OfType<TreeNode>().ToArray();
 
+    // A new snapshot of the entries that the view shows. A drag builds its places on it.
+    public TreeSnapshot ShownSnapshot() => TreeSnapshot.Of(Roots ?? [], SearchFilter);
+
     private void RebuildWhenAttached()
     {
         if (isAttached)

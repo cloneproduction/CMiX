@@ -30,6 +30,13 @@ public sealed record TreeMovePlan(IReadOnlyList<TreeMoveMember> Members, int Pre
     public bool IsLeaving(object list, object item) =>
         Members.Any(member => !member.Stays && ReferenceEquals(member.Item, item) && ReferenceEquals(member.From, list));
 
+    // The place of the drop among the shown items of the list To, after the block leaves it. An item that the view hides takes no place.
+    public int ShownIndexAmong(IEnumerable<object> shownItems)
+    {
+        var kept = To.ManagerData.Items.Where(item => !IsLeaving(To, item)).ToList();
+        return shownItems.Count(item => kept.FindIndex(keptItem => ReferenceEquals(keptItem, item)) is >= 0 and var index && index < Index);
+    }
+
     // A holder that shows the list of the item already keeps the entry that it has. The entry of the member itself shows closed.
     public static bool KeepsItsOwnEntryOpen(TreeMoveMember member, TreeEntry own) => !own.Key.Equals(member.Entry.Key);
 

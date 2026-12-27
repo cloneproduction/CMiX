@@ -165,7 +165,7 @@ internal sealed class TreeMoveCount
 
         var order = holder.Entry.OrderOf(plan.To);
         var start = 0;
-        var count = 0;
+        var shownItems = new List<object>();
         foreach (var child in holder.Children)
         {
             if (!IsKeptIn(holder, child) || holder.Entry.OrderOf(child.Entry.List) is not (>= 0 and var childOrder))
@@ -174,10 +174,10 @@ internal sealed class TreeMoveCount
             if (childOrder < order)
                 start++;
             else if (childOrder == order)
-                count++;
+                shownItems.Add(child.Model);
         }
 
-        slotIndexes.Add(holder, slotIndex = start + Math.Clamp(plan.Index, 0, count));
+        slotIndexes.Add(holder, slotIndex = start + plan.ShownIndexAmong(shownItems));
         return slotIndex;
     }
 
