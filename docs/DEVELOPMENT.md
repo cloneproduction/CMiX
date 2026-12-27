@@ -52,7 +52,8 @@ server, so composing and rendering can run on separate machines.
 - CMiX.Studio.Avalonia: the Studio UI, built on Avalonia. It holds the views of
   the Core classes and uses CMiX.UI for the generic controls. This is where active UI
   work happens.
-- CMiX.UI.Gallery: a window that shows every control of CMiX.UI in every state.
+- CMiX.UI.Gallery: a window that shows a part of the controls of CMiX.UI in their states.
+  [ui-library.md](ui-library.md), section The colors of the states, lists them.
 - CMiX.Hap: the HAP player of the engine, with its vvvv node and its tests. See [CMiX.Hap/README.md](../CMiX.Hap/README.md).
   A part with its own vvvv node keeps its own shaders folder next to the node, as `CMiX.Hap.Nodes/shaders`.
 - CMiX.Engine: the vvvv gamma patch that renders the composition output. The
