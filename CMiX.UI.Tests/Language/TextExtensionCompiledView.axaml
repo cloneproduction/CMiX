@@ -1,0 +1,21 @@
+<UserControl
+    x:Class="CMiX.UI.Tests.Language.TextExtensionCompiledView"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:tests="using:CMiX.UI.Tests.Language"
+    xmlns:ui="https://github.com/cloneproduction/CMiX.UI"
+    x:CompileBindings="True"
+    x:DataType="tests:TextExtensionModel">
+    <StackPanel>
+        <TextBlock x:Name="bound" Text="{ui:Text {Binding Name}}" />
+        <TextBlock x:Name="sentence" Text="{ui:Text 'Clock source: {0}', Value={Binding Peer}}" />
+        <TextBox x:Name="box" Text="{ui:Text {Binding Name}}" />
+        <ItemsControl x:Name="items">
+            <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="tests:TextExtensionModel">
+                    <TextBlock Name="inTemplate" Text="{ui:Text {Binding Name}}" />
+                </DataTemplate>
+            </ItemsControl.ItemTemplate>
+        </ItemsControl>
+    </StackPanel>
+</UserControl>

@@ -1,0 +1,28 @@
+<UserControl
+    x:Class="CMiX.UI.Tests.Language.TextExtensionView"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:ui="https://github.com/cloneproduction/CMiX.UI">
+    <UserControl.Resources>
+        <ControlTheme x:Key="captionedTheme" TargetType="ui:ContentCaptioned">
+            <Setter Property="ToolTip.Tip" Value="{ui:Text Pin}" />
+            <Setter Property="Template">
+                <ControlTemplate>
+                    <TextBlock Name="captionText" Text="{ui:Text {Binding Caption, RelativeSource={RelativeSource TemplatedParent}}}" />
+                </ControlTemplate>
+            </Setter>
+        </ControlTheme>
+    </UserControl.Resources>
+    <UserControl.Styles>
+        <Style Selector="TextBlock.empty">
+            <Setter Property="Text" Value="{ui:Text 'No match'}" />
+        </Style>
+    </UserControl.Styles>
+    <StackPanel>
+        <TextBlock x:Name="written" Text="{ui:Text 'Select a point that is not an end.'}" />
+        <TextBlock x:Name="missing" Text="{ui:Text Nowhere}" />
+        <TextBlock x:Name="styled" Classes="empty" />
+        <Expander x:Name="expander" Header="{ui:Text Play}" />
+        <ui:ContentCaptioned x:Name="captioned" Caption="Blur Radius" Theme="{StaticResource captionedTheme}" />
+    </StackPanel>
+</UserControl>

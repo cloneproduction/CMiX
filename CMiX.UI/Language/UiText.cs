@@ -3,6 +3,7 @@
 
 using System.Globalization;
 using Avalonia;
+using Avalonia.Data;
 
 namespace CMiX.UI.Language;
 
@@ -20,6 +21,21 @@ public static class UiText
 
     public static string Format(string english, params object?[] values) =>
         string.Format(CultureInfo.CurrentCulture, Of(english), values);
+
+    // The same binding as {ui:Text ...}, for a control that C# makes. The text follows the language.
+    public static Binding Binding(string english)
+    {
+        var binding = TableBinding();
+        binding.Converter = TextTableToTextConverter.Instance;
+        binding.ConverterParameter = english;
+        return binding;
+    }
+
+    internal static Binding TableBinding() => new("(ui:UiText.Table)", BindingMode.OneWay)
+    {
+        Source = Application.Current,
+        TypeResolver = (_, _) => typeof(UiText)
+    };
 
     // Only the thread of the application can read its table. Another thread gets English.
     private static TextTable CurrentTable()
