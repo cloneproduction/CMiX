@@ -3,7 +3,6 @@
 
 using System;
 using System.Collections.Generic;
-using System.Windows.Input;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
@@ -13,6 +12,7 @@ using Avalonia.Interactivity;
 using Avalonia.Media;
 using Avalonia.Styling;
 using CMiX.UI.Controls.ColorPicker;
+using CMiX.UI.Controls.Graphs;
 using CMiX.UI.Controls.Number;
 using CMiX.UI.Controls.Parts;
 using CMiX.UI.Converters;
@@ -25,7 +25,7 @@ namespace CMiX.UI.Controls.ColorRamp;
 
 // Edits the color stops of a gradient: a bar with one handle per stop, the add and remove buttons,
 // the index and the position of the active stop, and its color.
-public class EditorRamp : TemplatedControl, IValueText, ICaptioned, IDragTarget
+public class EditorRamp : EditorGraphBase, IValueText, ICaptioned, IDragTarget
 {
     private const string HandleThemeKey = "ToggleButtonRampStop";
     private const string HandleSizeKey = "ControlHeightXS";
@@ -38,7 +38,6 @@ public class EditorRamp : TemplatedControl, IValueText, ICaptioned, IDragTarget
     private DragValue? _index;
     private ToggleButton? _color;
     private ColorPickerBase? _picker;
-    private readonly EditorDataWatcher _watcher;
     private DragGesture? _gesture;
 
     // The position of the active stop during a drag.
@@ -58,10 +57,8 @@ public class EditorRamp : TemplatedControl, IValueText, ICaptioned, IDragTarget
     // The default stops are made per control, so two editors never share one.
     public EditorRamp()
     {
-        _watcher = new EditorDataWatcher(Stops_Changed);
         SetCurrentValue(RampProperty, RampEdit.Default());
         ContextMenuGuard.Install(this);
-        ValueMenu.Follow(this, ResetCommandProperty);
         ShowKeyHints();
     }
 
@@ -110,14 +107,6 @@ public class EditorRamp : TemplatedControl, IValueText, ICaptioned, IDragTarget
         set => SetValue(CaptionProperty, value);
     }
 
-    public static readonly StyledProperty<ICommand?> ResetCommandProperty =
-        AvaloniaProperty.Register<EditorRamp, ICommand?>(nameof(ResetCommand));
-    public ICommand? ResetCommand
-    {
-        get => GetValue(ResetCommandProperty);
-        set => SetValue(ResetCommandProperty, value);
-    }
-
     bool IValueText.CanCopyValueText() => Ramp is not null;
 
     string IValueText.CopyValueText() => Ramp is null ? string.Empty : RampText.Format(Ramp);
@@ -154,18 +143,7 @@ public class EditorRamp : TemplatedControl, IValueText, ICaptioned, IDragTarget
         Refresh();
     }
 
-    protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
-    {
-        base.OnAttachedToVisualTree(e);
-        _watcher.Watch(Ramp);
-        Refresh();
-    }
-
-    protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
-    {
-        base.OnDetachedFromVisualTree(e);
-        _watcher.Watch(null);
-    }
+    protected override IEditorData? Data => Ramp;
 
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
@@ -185,8 +163,7 @@ public class EditorRamp : TemplatedControl, IValueText, ICaptioned, IDragTarget
         if (change.Property != RampProperty)
             return;
 
-        if (VisualRoot is not null)
-            _watcher.Watch(Ramp);
+        WatchData();
         Refresh();
     }
 
@@ -206,7 +183,7 @@ public class EditorRamp : TemplatedControl, IValueText, ICaptioned, IDragTarget
         Ramp.Move(Ramp.ActiveIndex, (float)ActivePosition);
     }
 
-    private void Stops_Changed(object? sender, EventArgs e) => Refresh();
+    protected override void OnDataChanged() => Refresh();
 
     private void AttachParts()
     {

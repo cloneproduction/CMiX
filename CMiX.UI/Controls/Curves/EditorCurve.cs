@@ -4,7 +4,6 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Windows.Input;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
@@ -25,7 +24,7 @@ namespace CMiX.UI.Controls.Curves;
 // Edits the points of a curve in a graph. A press on empty space adds a point, a press on a point selects it,
 // and a drag moves the selection. The control draws the graph, the curve and the points in Render, with Y up.
 // In the Time axis an Alt press on a segment that starts at a Corner point bends it.
-public class EditorCurve : TemplatedControl, IValueText, IValuePresets, ICaptioned, IDragTarget
+public class EditorCurve : EditorGraphBase, IValueText, IValuePresets, ICaptioned, IDragTarget
 {
     private const float SmallStep = 0.01f;
     private const float BigStep = 0.05f;
@@ -44,7 +43,6 @@ public class EditorCurve : TemplatedControl, IValueText, IValuePresets, ICaption
     private const string PlayheadBrushKey = "OutlineActiveBrush";
     private const string PlayheadDotBrushKey = "ActiveForegroundBrush";
 
-    private readonly EditorDataWatcher _watcher;
     private StreamGeometry? _curveGeometry;
     private Size _curveGeometrySize;
     private DragGesture? _gesture;
@@ -74,10 +72,8 @@ public class EditorCurve : TemplatedControl, IValueText, IValuePresets, ICaption
     // The default curve is made per control, so two editors never share one.
     public EditorCurve()
     {
-        _watcher = new EditorDataWatcher(Curve_Changed);
         SetCurrentValue(CurveProperty, CurveEdit.Identity());
         ContextMenuGuard.InstallWithEditMode(this, () => IsReadOnly);
-        ValueMenu.Follow(this, ResetCommandProperty);
         ShowKeyHints();
     }
 
@@ -199,14 +195,6 @@ public class EditorCurve : TemplatedControl, IValueText, IValuePresets, ICaption
     {
         get => GetValue(CaptionProperty);
         set => SetValue(CaptionProperty, value);
-    }
-
-    public static readonly StyledProperty<ICommand?> ResetCommandProperty =
-        AvaloniaProperty.Register<EditorCurve, ICommand?>(nameof(ResetCommand));
-    public ICommand? ResetCommand
-    {
-        get => GetValue(ResetCommandProperty);
-        set => SetValue(ResetCommandProperty, value);
     }
 
     // The preset curves of the menu, after Reset, Copy and Paste.
@@ -334,19 +322,7 @@ public class EditorCurve : TemplatedControl, IValueText, IValuePresets, ICaption
         Curve.Load(points);
     }
 
-    protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
-    {
-        base.OnAttachedToVisualTree(e);
-        _watcher.Watch(Curve);
-        _curveGeometry = null;
-        InvalidateVisual();
-    }
-
-    protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
-    {
-        base.OnDetachedFromVisualTree(e);
-        _watcher.Watch(null);
-    }
+    protected override IEditorData? Data => Curve;
 
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
@@ -366,8 +342,7 @@ public class EditorCurve : TemplatedControl, IValueText, IValuePresets, ICaption
         if (change.Property != CurveProperty)
             return;
 
-        if (VisualRoot is not null)
-            _watcher.Watch(Curve);
+        WatchData();
         ApplyGrid();
         InvalidateVisual();
     }
@@ -381,7 +356,7 @@ public class EditorCurve : TemplatedControl, IValueText, IValuePresets, ICaption
         CurveAxisStrategy.Of(Axis).ApplyGrid(this, curve);
     }
 
-    private void Curve_Changed(object? sender, EventArgs e)
+    protected override void OnDataChanged()
     {
         _curveGeometry = null;
         InvalidateVisual();

@@ -4,7 +4,6 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Windows.Input;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
@@ -23,7 +22,7 @@ namespace CMiX.UI.Controls.Steps;
 
 // Shows the values of the steps as bars in a graph, with the look of a slider for each bar.
 // The control draws the bands and the bars in Render, with Y up. The template draws the outline over them.
-public class EditorSteps : TemplatedControl, IValueText, IValuePresets, IDragPositionTarget
+public class EditorSteps : EditorGraphBase, IValueText, IValuePresets, IDragPositionTarget
 {
     private const double Minimum = 0;
     private const double Maximum = 1;
@@ -50,7 +49,6 @@ public class EditorSteps : TemplatedControl, IValueText, IValuePresets, IDragPos
     private const string MiddleLineBrushKey = "OutlineInputBrush";
     private const string ActiveOutlineBrushKey = "OutlineActiveBrush";
 
-    private readonly EditorDataWatcher _watcher;
     private int _hoveredIndex = -1;
     private int _pressedIndex = -1;
     private readonly DragRun _run = new();
@@ -70,10 +68,8 @@ public class EditorSteps : TemplatedControl, IValueText, IValuePresets, IDragPos
     // The default steps are made per control, so two editors never share them.
     public EditorSteps()
     {
-        _watcher = new EditorDataWatcher(Steps_Changed);
         SetCurrentValue(StepsProperty, new StepsEdit());
         ContextMenuGuard.Install(this);
-        ValueMenu.Follow(this, ResetCommandProperty);
         ShowKeyHints();
     }
 
@@ -101,14 +97,6 @@ public class EditorSteps : TemplatedControl, IValueText, IValuePresets, IDragPos
     {
         get => GetValue(IsBipolarProperty);
         set => SetValue(IsBipolarProperty, value);
-    }
-
-    public static readonly StyledProperty<ICommand?> ResetCommandProperty =
-        AvaloniaProperty.Register<EditorSteps, ICommand?>(nameof(ResetCommand));
-    public ICommand? ResetCommand
-    {
-        get => GetValue(ResetCommandProperty);
-        set => SetValue(ResetCommandProperty, value);
     }
 
     // The preset patterns of the menu, after Reset, Copy and Paste.
@@ -190,27 +178,16 @@ public class EditorSteps : TemplatedControl, IValueText, IValuePresets, IDragPos
         }
     }
 
-    protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
-    {
-        base.OnAttachedToVisualTree(e);
-        _watcher.Watch(Steps);
-        InvalidateVisual();
-    }
-
-    protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
-    {
-        base.OnDetachedFromVisualTree(e);
-        _watcher.Watch(null);
-    }
+    protected override IEditorData? Data => Steps;
 
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
         base.OnPropertyChanged(change);
-        if (change.Property == StepsProperty && VisualRoot is not null)
-            _watcher.Watch(Steps);
+        if (change.Property == StepsProperty)
+            WatchData();
     }
 
-    private void Steps_Changed(object? sender, EventArgs e) => InvalidateVisual();
+    protected override void OnDataChanged() => InvalidateVisual();
 
     protected override void OnPointerMoved(PointerEventArgs e)
     {
