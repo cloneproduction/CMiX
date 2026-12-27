@@ -114,8 +114,8 @@ A schema in the chat follows these rules:
   data stays in the project.
 - Wire data uses MessagePack through VL.Serialization.MessagePack. Project files and hashes use
   System.Text.Json with `ProjectSerializer.Options`.
-- A namespace follows its folder (`FolderTests`, `ViewFolderTests`). Two exceptions: the views of the Studio
-  are all in `CMiX.Studio.Avalonia.Views`, and the enums in `CMiX.Core/Shaders` are in `CMiX.Shaders`.
+- A namespace follows its folder (`FolderTests`, `ViewFolderTests`). The exceptions are in the lists
+  of `FolderTests`, with a reason for each.
 - CMiX.Core has nullable disabled. The Avalonia projects have it enabled.
 - The UI never waits for Redis. Every store call runs on a background task.
 - StackExchange.Redis stays on 2.8.31, the version the vvvv Redis package ships.
