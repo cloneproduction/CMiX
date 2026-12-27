@@ -50,6 +50,24 @@ public class AreaSettingsTests
     }
 
     [Fact]
+    public void ToNode_ALeafWithASource_KeepsTheSource()
+    {
+        var leaf = new AreaLeaf("Preview") { Source = "Output 1" };
+
+        var node = AreaSettings.From(leaf).ToNode(Fallback);
+
+        Assert.Equal("Output 1", Assert.IsType<AreaLeaf>(node).Source);
+    }
+
+    [Fact]
+    public void From_ALeafWithNoSource_WritesNoSource()
+    {
+        var json = JsonSerializer.Serialize(AreaSettings.From(new AreaLeaf("Preview")));
+
+        Assert.DoesNotContain("Source", json);
+    }
+
+    [Fact]
     public void ToNode_ALeafWithAnUnknownChoice_KeepsTheChoice()
     {
         AssertLeaf("Future", new AreaSettings { Choice = "Future" }.ToNode(Fallback));

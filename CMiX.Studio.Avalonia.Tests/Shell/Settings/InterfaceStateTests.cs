@@ -254,6 +254,18 @@ public class InterfaceStateTests : IDisposable
     }
 
     [Fact]
+    public void Source_Changed_WritesTheTree()
+    {
+        var file = new StudioSettingsFile(temp.PathOf(StudioSettings.FileName));
+        var state = new InterfaceState(file);
+        state.Load();
+
+        ((AreaLeaf)SidePanelsOf(state).First).Source = "Output 1";
+
+        Assert.Equal("Output 1", file.Current.Interface.Areas!.Second!.First!.Source);
+    }
+
+    [Fact]
     public void Ratio_Changed_WritesTheTree()
     {
         var file = new StudioSettingsFile(temp.PathOf(StudioSettings.FileName));

@@ -29,6 +29,17 @@ public class AreaTreeTests
     }
 
     [Fact]
+    public void SplitArea_ALeafWithASource_GivesTheNewLeafTheSameSource()
+    {
+        var leaf = new AreaLeaf("Preview") { Source = "Output 1" };
+        var tree = new AreaTree(leaf);
+
+        var split = tree.SplitArea(leaf, SplitDirection.Horizontal);
+
+        Assert.Equal("Output 1", Assert.IsType<AreaLeaf>(split.Second).Source);
+    }
+
+    [Fact]
     public void SplitArea_NestedLeaf_KeepsTheRestOfTheTree()
     {
         var left = new AreaLeaf("Project");

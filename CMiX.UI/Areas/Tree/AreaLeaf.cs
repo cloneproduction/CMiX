@@ -11,6 +11,10 @@ public partial class AreaLeaf : AreaNode
     [ObservableProperty]
     private string key;
 
+    // The source that the panel of the area shows, as the Output of a Preview panel. Null gives the first source of the panel.
+    [ObservableProperty]
+    private string? source;
+
     public AreaLeaf(string key)
     {
         this.key = key;

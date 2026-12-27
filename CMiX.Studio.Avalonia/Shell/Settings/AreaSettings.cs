@@ -15,6 +15,10 @@ public class AreaSettings
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public string? Choice { get; set; }
 
+    // The Source of a leaf, only when it is set.
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? Source { get; set; }
+
     // "Horizontal" or "Vertical", the names of SplitDirection.
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public string? Direction { get; set; }
@@ -47,7 +51,7 @@ public class AreaSettings
 
     private static AreaSettings FromLeaf(AreaLeaf leaf)
     {
-        return new AreaSettings { Choice = leaf.Key };
+        return new AreaSettings { Choice = leaf.Key, Source = leaf.Source };
     }
 
     // A node that is not valid gives a leaf with the fallback choice.
@@ -64,7 +68,7 @@ public class AreaSettings
         if (string.IsNullOrEmpty(Choice))
             return new AreaLeaf(fallbackChoice);
 
-        return new AreaLeaf(Choice);
+        return new AreaLeaf(Choice) { Source = Source };
     }
 
     private AreaNode ToSplit(string fallbackChoice)
