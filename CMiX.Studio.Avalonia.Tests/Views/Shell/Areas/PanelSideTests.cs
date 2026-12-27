@@ -18,6 +18,7 @@ using CMiX.Studio.Avalonia.Views;
 using CMiX.Studio.Avalonia.Views.Preview;
 using CMiX.Studio.Avalonia.Views.Shell.Areas;
 using CMiX.Studio.Avalonia.Views.Tempo;
+using CMiX.Studio.Avalonia.Views.Tree;
 using CMiX.UI.Areas;
 using CMiX.UI.Areas.Menus;
 using CMiX.UI.Entries;
@@ -139,6 +140,41 @@ public class PanelSideTests : IDisposable
         Assert.Equal(5, items[^1].ItemsSource!.OfType<MenuItem>().Count());
         Assert.Null(AreaMenuOf(screen));
         menu.Close();
+    }
+
+    [AvaloniaFact]
+    public void TreeViewSettings_AToggleChanges_WritesThePanelSettingsOfTheArea()
+    {
+        var screen = Show(PanelChoice.Tree);
+        var leaf = screen.ViewModel.Areas.Leaves()[(int)PanelSidePosition.Left];
+        Assert.Null(leaf.PanelSettings);
+
+        screen.Left.TreeViewSettings.ShowsFilters = false;
+
+        Assert.False(CMiX.Studio.Avalonia.Tree.TreeViewSettings.Read(leaf.PanelSettings).ShowsFilters);
+        Assert.Same(screen.Left.TreeViewSettings, screen.Left.GetVisualDescendants().OfType<PanelProjectTree>().Single().ViewSettings);
+    }
+
+    [AvaloniaFact]
+    public void PanelSettings_OfTheArea_GivesTheTogglesOfTheTree()
+    {
+        var screen = Show(PanelChoice.Tree);
+        var leaf = screen.ViewModel.Areas.Leaves()[(int)PanelSidePosition.Left];
+
+        leaf.PanelSettings = new CMiX.Studio.Avalonia.Tree.TreeViewSettings { ShowsModifiers = true }.Write();
+        TestServiceProviderFactory.Pump();
+
+        Assert.True(screen.Left.TreeViewSettings.ShowsModifiers);
+        Assert.Same(screen.Left.TreeViewSettings, screen.Left.GetVisualDescendants().OfType<PanelProjectTree>().Single().ViewSettings);
+    }
+
+    [AvaloniaFact]
+    public void Choice_Tree_ShowsNoModifierRowInANewArea()
+    {
+        var screen = Show(PanelChoice.Tree);
+
+        Assert.False(screen.Left.TreeViewSettings.ShowsModifiers);
+        Assert.Same(screen.Left.TreeViewSettings, screen.Left.GetVisualDescendants().OfType<PanelProjectTree>().Single().ViewSettings);
     }
 
     [AvaloniaFact]

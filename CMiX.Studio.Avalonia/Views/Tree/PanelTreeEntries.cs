@@ -3,10 +3,12 @@
 
 using System;
 using System.Collections.Generic;
+using System.ComponentModel;
 using System.Linq;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.VisualTree;
+using CMiX.Studio.Avalonia.Tree;
 using CMiX.Studio.Avalonia.Tree.Drag;
 using CMiX.Studio.Avalonia.Tree.Entries;
 using CMiX.Studio.Avalonia.Tree.Layout;
@@ -96,6 +98,7 @@ public sealed partial class PanelTreeEntries : Panel
             scroller.ScrollChanged += OnScrollChanged;
         watch.Changed += OnTreeChanged;
         watch.HiddenChanged += OnHiddenChanged;
+        WatchViewSettings(ViewSettings);
         Rebuild();
     }
 
@@ -107,6 +110,7 @@ public sealed partial class PanelTreeEntries : Panel
         scroller = null;
         watch.Changed -= OnTreeChanged;
         watch.HiddenChanged -= OnHiddenChanged;
+        UnwatchViewSettings(ViewSettings);
         watch.Unwatch();
         base.OnDetachedFromVisualTree(e);
     }
@@ -118,6 +122,8 @@ public sealed partial class PanelTreeEntries : Panel
 
         if (change.Property == IsSearchActiveProperty)
             rebuildQueue.Post();
+        else if (change.Property == ViewSettingsProperty)
+            OnViewSettingsChanged(change.GetOldValue<TreeViewSettings?>(), change.GetNewValue<TreeViewSettings?>());
         else if (isAttached && (change.Property == RootsProperty || change.Property == EntryHeightProperty
             || change.Property == EntryGapProperty || change.Property == IndentProperty))
             Rebuild();
@@ -129,7 +135,37 @@ public sealed partial class PanelTreeEntries : Panel
 
     private void OnTreeChanged(object? sender, EventArgs e) => rebuildQueue.Post();
 
-    private void OnHiddenChanged(object? sender, EventArgs e) => surfaces.ShowMarks();
+    // With "On the wall now", a row that hides or shows leaves or joins the shown rows.
+    private void OnHiddenChanged(object? sender, EventArgs e)
+    {
+        surfaces.ShowMarks();
+        if (ViewSettings is { ShowsOnTheWallOnly: true })
+            rebuildQueue.Post();
+    }
+
+    private void OnViewSettingsChanged(TreeViewSettings? before, TreeViewSettings? after)
+    {
+        if (!isAttached)
+            return;
+
+        UnwatchViewSettings(before);
+        WatchViewSettings(after);
+        rebuildQueue.Post();
+    }
+
+    private void WatchViewSettings(TreeViewSettings? settings)
+    {
+        if (settings is not null)
+            settings.PropertyChanged += OnViewSettingChanged;
+    }
+
+    private void UnwatchViewSettings(TreeViewSettings? settings)
+    {
+        if (settings is not null)
+            settings.PropertyChanged -= OnViewSettingChanged;
+    }
+
+    private void OnViewSettingChanged(object? sender, PropertyChangedEventArgs e) => rebuildQueue.Post();
 
     private void OnScrollChanged(object? sender, ScrollChangedEventArgs e)
     {
@@ -149,7 +185,7 @@ public sealed partial class PanelTreeEntries : Panel
     public IReadOnlyList<TreeNode> ShownNodes() => ShownEntries().Select(entry => entry.Node).OfType<TreeNode>().ToArray();
 
     // A new snapshot of the entries that the view shows. A drag builds its places on it.
-    public TreeSnapshot ShownSnapshot() => TreeSnapshot.Of(Roots ?? [], SearchFilter);
+    public TreeSnapshot ShownSnapshot() => TreeSnapshot.Of(Roots ?? [], ShownFilter);
 
     private void RebuildWhenAttached()
     {
@@ -161,19 +197,30 @@ public sealed partial class PanelTreeEntries : Panel
     {
         var roots = Roots ?? [];
         watch.Watch(roots);
-        shown.Arrange(roots, Sizes, SearchFilter);
+        shown.Arrange(roots, Sizes, ShownFilter);
         InvalidateMeasure();
     }
 
-    private TreeSearchFilter SearchFilter
+    private TreeSearchFilter ShownFilter
     {
         get
         {
+            if (ViewSettings is { } settings)
+                return ShownFilterOf(settings);
+
             if (IsSearchActive)
                 return TreeSearchFilter.Matches;
 
             return TreeSearchFilter.None;
         }
+    }
+
+    private TreeSearchFilter ShownFilterOf(TreeViewSettings settings)
+    {
+        if (IsSearchActive)
+            return TreeSearchFilter.MatchesOf(settings);
+
+        return TreeSearchFilter.Of(settings);
     }
 
     private void ShowArrangement()

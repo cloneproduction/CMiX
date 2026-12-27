@@ -3,6 +3,7 @@
 
 using System;
 using System.Collections.Generic;
+using CMiX.Studio.Avalonia.Tree.Entries;
 using CMiX.Studio.Avalonia.Tree.Nodes;
 
 namespace CMiX.Studio.Avalonia.Tree;
@@ -39,4 +40,7 @@ public sealed class TreeViewHooks
     public Action<TreeNode> StartGrab { get; init; } = _ => { };
 
     public Action<TreeNode> StartRename { get; init; } = _ => { };
+
+    // The entries that the view shows, after its toggles and the search. Null when the view gives none.
+    public Func<IReadOnlyList<TreeEntry>>? ShownEntries { get; init; }
 }

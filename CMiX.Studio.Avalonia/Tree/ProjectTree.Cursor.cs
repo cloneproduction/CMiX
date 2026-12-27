@@ -5,6 +5,8 @@ using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Linq;
+using CMiX.Studio.Avalonia.Tree.Entries;
+using CMiX.Studio.Avalonia.Tree.Move;
 using CMiX.Studio.Avalonia.Tree.Nodes;
 using CommunityToolkit.Mvvm.ComponentModel;
 
@@ -31,6 +33,9 @@ public sealed partial class ProjectTree
     }
 
     public IReadOnlyList<TreeNode> VisibleNodes() => TreeWalk.VisibleEntries(Roots);
+
+    // The entries that the active view shows. With no view, every entry under an open entry.
+    public IReadOnlyList<TreeEntry> ShownEntries() => Views.ShownEntriesOfActiveView() ?? TreeSnapshot.Of(Roots).VisibleEntries();
 
     public void MoveCursor(int entries)
     {

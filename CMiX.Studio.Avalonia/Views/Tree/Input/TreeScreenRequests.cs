@@ -57,7 +57,7 @@ internal sealed class TreeScreenRequests : TreeBehavior
         if (tree is not { } active)
             return;
 
-        var node = active.TargetNode ?? active.VisibleNodes().FirstOrDefault();
+        var node = active.TargetNode ?? Entries.ShownNodes().FirstOrDefault();
         if (node is not null && Entries.EntryOf(node) is { } entry && entry.Focus(NavigationMethod.Tab))
             return;
 

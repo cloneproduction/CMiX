@@ -3,6 +3,7 @@
 
 using System.Collections.Generic;
 using System.Linq;
+using CMiX.Studio.Avalonia.Tree.Entries;
 using CMiX.Studio.Avalonia.Tree.Nodes;
 
 namespace CMiX.Studio.Avalonia.Tree;
@@ -22,9 +23,10 @@ public sealed class TreeOpenState
             node.IsExpanded = true;
     }
 
-    public void CloseLevel(IEnumerable<TreeNode> roots, TreeNode? target)
+    // Only the shown entries: an entry with no shown entry under it does not count as open.
+    public void CloseLevel(IReadOnlyList<TreeEntry> shown, TreeNode? target)
     {
-        var open = TreeWalk.VisibleEntries(roots).Where(node => node.IsExpanded && node.Children.Count > 0).ToList();
+        var open = shown.Where(entry => entry.Node is { IsExpanded: true } && entry.Children.Count > 0).Select(entry => entry.Node!).ToList();
         if (open.Count == 0)
             return;
 
@@ -32,9 +34,9 @@ public sealed class TreeOpenState
         CloseEntries(open.Where(node => TreeWalk.DepthOf(node) == depth).ToList(), target);
     }
 
-    public void OpenLevel(IEnumerable<TreeNode> roots)
+    public void OpenLevel(IReadOnlyList<TreeEntry> shown)
     {
-        var closed = TreeWalk.VisibleEntries(roots).Where(node => !node.IsExpanded && node.Children.Count > 0).ToList();
+        var closed = shown.Where(entry => entry.Node is { IsExpanded: false } && entry.Children.Count > 0).Select(entry => entry.Node!).ToList();
         if (closed.Count == 0)
             return;
 

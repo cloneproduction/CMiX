@@ -5,6 +5,7 @@ using System;
 using System.Collections.Generic;
 using Avalonia;
 using Avalonia.Controls;
+using CMiX.Studio.Avalonia.Tree;
 using CMiX.Studio.Avalonia.Tree.Layout;
 using CMiX.Studio.Avalonia.Tree.Nodes;
 using CMiX.UI.Themes;
@@ -75,6 +76,16 @@ public sealed partial class PanelTreeEntries
     {
         get => GetValue(IsSearchActiveProperty);
         set => SetValue(IsSearchActiveProperty, value);
+    }
+
+    // The toggles of the area: the kinds of rows that the entries show. Null shows every kind.
+    public static readonly StyledProperty<TreeViewSettings?> ViewSettingsProperty =
+        AvaloniaProperty.Register<PanelTreeEntries, TreeViewSettings?>(nameof(ViewSettings));
+
+    public TreeViewSettings? ViewSettings
+    {
+        get => GetValue(ViewSettingsProperty);
+        set => SetValue(ViewSettingsProperty, value);
     }
 
     // The time of an entry move. A test sets zero, so the entries are at their place at once.

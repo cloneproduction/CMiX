@@ -215,7 +215,7 @@ public sealed partial class ProjectTree
         if (IsDragging)
             return;
 
-        openState.CloseLevel(Roots, TargetNode);
+        openState.CloseLevel(ShownEntries(), TargetNode);
     }
 
     [RelayCommand(CanExecute = nameof(CanRunTreeKey))]
@@ -224,7 +224,7 @@ public sealed partial class ProjectTree
         if (IsDragging)
             return;
 
-        openState.OpenLevel(Roots);
+        openState.OpenLevel(ShownEntries());
     }
 
     [RelayCommand(CanExecute = nameof(CanRunTreeKey))]

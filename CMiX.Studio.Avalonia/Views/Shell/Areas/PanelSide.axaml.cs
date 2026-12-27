@@ -2,12 +2,14 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 using System.Collections;
+using System.ComponentModel;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Data;
 using CMiX.Studio.Avalonia.Preview;
 using CMiX.Studio.Avalonia.Shell.Areas;
 using CMiX.Studio.Avalonia.Shell.Windows;
+using CMiX.Studio.Avalonia.Tree;
 using CMiX.UI.Areas;
 
 namespace CMiX.Studio.Avalonia.Views.Shell.Areas;
@@ -51,6 +53,26 @@ public partial class PanelSide : UserControl
     {
         get => GetValue(SourceProperty);
         set => SetValue(SourceProperty, value);
+    }
+
+    public static readonly StyledProperty<string?> PanelSettingsProperty =
+        AvaloniaProperty.Register<PanelSide, string?>(nameof(PanelSettings), defaultBindingMode: BindingMode.TwoWay);
+
+    // The view state of the panel, as the PanelSettings of the area. Null gives the defaults.
+    public string? PanelSettings
+    {
+        get => GetValue(PanelSettingsProperty);
+        set => SetValue(PanelSettingsProperty, value);
+    }
+
+    public static readonly DirectProperty<PanelSide, TreeViewSettings> TreeViewSettingsProperty =
+        AvaloniaProperty.RegisterDirect<PanelSide, TreeViewSettings>(nameof(TreeViewSettings), panel => panel.TreeViewSettings);
+
+    // The toggles of the filter popover of the tree, read from PanelSettings. A change of a toggle writes PanelSettings.
+    public TreeViewSettings TreeViewSettings
+    {
+        get => treeViewSettings;
+        private set => SetAndRaise(TreeViewSettingsProperty, ref treeViewSettings, value);
     }
 
     public static readonly DirectProperty<PanelSide, bool> ShowsPreviewProperty =
@@ -106,9 +128,11 @@ public partial class PanelSide : UserControl
     private PreviewSource? shownPreviewSource;
     private PreviewReceiver? shownPreviewReceiver;
     private PreviewSources? listenedSources;
+    private TreeViewSettings treeViewSettings = new();
 
     public PanelSide()
     {
+        treeViewSettings.PropertyChanged += OnTreeViewSettingChanged;
         InitializeComponent();
     }
 
@@ -120,7 +144,23 @@ public partial class PanelSide : UserControl
 
         if (change.Property == SourceProperty || change.Property == ContextProperty)
             ShowSource();
+
+        if (change.Property == PanelSettingsProperty)
+            ReadTreeViewSettings();
     }
+
+    // The text that a toggle wrote gives the same settings, so the toggles stay the same object.
+    private void ReadTreeViewSettings()
+    {
+        if (PanelSettings == treeViewSettings.Write())
+            return;
+
+        treeViewSettings.PropertyChanged -= OnTreeViewSettingChanged;
+        TreeViewSettings = TreeViewSettings.Read(PanelSettings);
+        treeViewSettings.PropertyChanged += OnTreeViewSettingChanged;
+    }
+
+    private void OnTreeViewSettingChanged(object? sender, PropertyChangedEventArgs e) => PanelSettings = treeViewSettings.Write();
 
     protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
     {

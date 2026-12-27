@@ -3,6 +3,7 @@
 
 using System;
 using System.Collections.Generic;
+using CMiX.Studio.Avalonia.Tree.Entries;
 using CMiX.Studio.Avalonia.Tree.Nodes;
 
 namespace CMiX.Studio.Avalonia.Tree;
@@ -25,6 +26,9 @@ public sealed class TreeViewSet : IEntryCloser
         ?? views.Find(view => view.IsPointerOverTree()) ?? (views.Count > 0 ? views[0] : null);
 
     public bool IsActiveView(TreeViewHooks view) => ReferenceEquals(ActiveView(), view);
+
+    // Null when no view is attached, or when the active view gives no shown entries.
+    public IReadOnlyList<TreeEntry>? ShownEntriesOfActiveView() => ActiveView()?.ShownEntries?.Invoke();
 
     public bool IsPointerOverTree() => views.Exists(view => view.IsPointerOverTree());
 

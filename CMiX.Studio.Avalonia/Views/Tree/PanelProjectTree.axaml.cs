@@ -22,6 +22,16 @@ public partial class PanelProjectTree : UserControl
     // While an entry drag or a grab runs, the view has this class.
     public const string DraggingClass = "dragging";
 
+    public static readonly StyledProperty<TreeViewSettings?> ViewSettingsProperty =
+        AvaloniaProperty.Register<PanelProjectTree, TreeViewSettings?>(nameof(ViewSettings));
+
+    // The toggles of the area that shows the view. Each view keeps its own. Null shows every kind of row.
+    public TreeViewSettings? ViewSettings
+    {
+        get => GetValue(ViewSettingsProperty);
+        set => SetValue(ViewSettingsProperty, value);
+    }
+
     private readonly TreeViewHooks hooks;
 
     private ProjectTree? watched;
@@ -52,7 +62,8 @@ public partial class PanelProjectTree : UserControl
             FocusTree = () => Requests.FocusTree(),
             RevealEntry = node => Requests.RevealEntry(node),
             StartGrab = node => Requests.StartGrab(node),
-            StartRename = node => Requests.StartRename(node)
+            StartRename = node => Requests.StartRename(node),
+            ShownEntries = () => Context.Entries.ShownEntries()
         };
 
     private TreeScreenRequests Requests => Context.Part<TreeScreenRequests>();
@@ -93,6 +104,14 @@ public partial class PanelProjectTree : UserControl
     internal TreeAutoScroll AutoScroll => Context.Part<TreeAutoScroll>();
 
     internal TreeHintMode HintMode => Context.Part<TreeHints>().Mode;
+
+    protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
+    {
+        base.OnPropertyChanged(change);
+
+        if (change.Property == ViewSettingsProperty)
+            entries.ViewSettings = ViewSettings;
+    }
 
     protected override void OnDataContextChanged(EventArgs e)
     {
