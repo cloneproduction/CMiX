@@ -13,17 +13,15 @@ using CMiX.Studio.Avalonia.Views.Texturing;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 using Edge = CMiX.Core.Texturing.Filters.Edge;
-using Gradient = CMiX.Core.Texturing.Sources.Gradient;
 using GradientMap = CMiX.Core.Texturing.Filters.GradientMap;
 using Threshold = CMiX.Core.Texturing.Filters.Threshold;
 using ViewEdge = CMiX.Studio.Avalonia.Views.Edge;
-using ViewGradient = CMiX.Studio.Avalonia.Views.Gradient;
 using ViewGradientMap = CMiX.Studio.Avalonia.Views.GradientMap;
 using ViewThreshold = CMiX.Studio.Avalonia.Views.Threshold;
 
 namespace CMiX.Studio.Avalonia.Tests.Views.Texturing;
 
-// EditorShaderRamp: the Ramp, Cycles and Phase rows of Edge, GradientMap, Threshold and the Gradient source.
+// EditorShaderRamp: the Ramp, Cycles and Phase rows of Edge, GradientMap and Threshold.
 public class EditorShaderRampTests : IDisposable
 {
     private readonly TestWindows windows = new();
@@ -86,17 +84,7 @@ public class EditorShaderRampTests : IDisposable
     }
 
     [AvaloniaFact]
-    public void Show_AGradientSource_BindsTheThreeRows()
-    {
-        var gradient = Create<Gradient>();
-
-        var part = Show(new ViewGradient { DataContext = gradient });
-
-        AssertRows(part, gradient.Ramp, gradient.Cycles, gradient.Phase);
-    }
-
-    [AvaloniaFact]
-    public void Show_EveryViewWithARamp_PutsTheRampAboveCyclesAndPhase()
+    public void Show_EveryFilterWithARamp_PutsTheRampAboveCyclesAndPhase()
     {
         var edge = Create<Edge>();
         edge.RampIsExpanded = true;
@@ -109,7 +97,6 @@ public class EditorShaderRampTests : IDisposable
             new ViewEdge { DataContext = edge },
             new ViewGradientMap { DataContext = gradientMap },
             new ViewThreshold { DataContext = threshold },
-            new ViewGradient { DataContext = Create<Gradient>() },
         ];
 
         foreach (var view in views)
