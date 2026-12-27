@@ -41,14 +41,14 @@ public sealed class TreeCountedTree
     public TreePlace? PlaceOf(TreeSlot slot)
     {
         var plan = TreeMovePlan.Of(Block, slot);
-        if (plan.ChangesASourceRow)
+        if (plan.ChangesASceneRow)
             return PlaceInTheMovedTree(slot, plan);
 
         return TreeMoveCount.Of(this, plan).Place();
     }
 
-    // A move that adds or removes a source row changes the keys under that row, so the place is read from the moved tree.
-    // Only a filter that is the last own filter of its owner, or the first one of its new owner, comes here.
+    // A move that adds or removes a Scene row changes the keys under that row, so the place is read from the moved tree.
+    // Only a filter that is the last own filter of its scene, or the first one of its new scene, comes here.
     private TreePlace? PlaceInTheMovedTree(TreeSlot slot, TreeMovePlan plan)
     {
         var moved = TreeMove.Of(snapshot, Block, slot);

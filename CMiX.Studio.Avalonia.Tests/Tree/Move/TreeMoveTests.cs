@@ -187,7 +187,7 @@ public class TreeMoveTests
 
     public static TheoryData<string> TextureSources => ["texture with a filter", "texture with no filter", "filter of the texture", "filter of a layer"];
 
-    // The last own filter that leaves a texture takes its Source row away, and the first one that comes makes the row.
+    // A filter that leaves a texture or comes into it changes no other row of the texture.
     [Theory]
     [MemberData(nameof(TextureSources))]
     public async Task Of_EverySlotOfATreeWithTextures_GivesTheEntriesOfTheRealDrop(string name)
@@ -327,7 +327,7 @@ public class TreeMoveTests
 
         var moved = MoveOf(scene, source, InsideSlot(source, scene.LayerNodeOfA(0)));
 
-        var entities = EntryOf(moved, scene.LayerNodeOfA(0).SourceRow!).Children.Where(entry => entry.Key.Model is Entity).ToArray();
+        var entities = EntryOf(moved, scene.LayerNodeOfA(0).SceneRow!).Children.Where(entry => entry.Key.Model is Entity).ToArray();
         Assert.Equal(3, entities.Length);
         Assert.Same(source, entities[^1].Node);
     }
@@ -340,7 +340,7 @@ public class TreeMoveTests
     {
         var scene = CreateScene();
         var card = scene.LayerNodeOfA(layerIndex);
-        card.SourceRow!.IsExpanded = false;
+        card.SceneRow!.IsExpanded = false;
         var source = EntityOfB(scene);
         var item = source.Item!;
         var slot = InsideSlot(source, card);
@@ -354,8 +354,8 @@ public class TreeMoveTests
         Assert.NotNull(place);
         Assert.Equal(PlaceByMoveOf(snapshot, entry, slot), place);
         Assert.Contains(item, scene.LayerOfA(layerIndex).ModelEntityManager.ManagerData.Items);
-        Assert.Contains(card.SourceRow!.Children, child => ReferenceEquals(child.Item, item));
-        Assert.True(card.SourceRow.IsExpanded);
+        Assert.Contains(card.SceneRow!.Children, child => ReferenceEquals(child.Item, item));
+        Assert.True(card.SceneRow.IsExpanded);
         Assert.Equal(expected, ShownEntries(TreeSnapshot.Of(scene.Tree.Roots), item));
     }
 

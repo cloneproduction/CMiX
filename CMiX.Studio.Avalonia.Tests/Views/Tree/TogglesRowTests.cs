@@ -191,7 +191,7 @@ public class TogglesRowTests : IDisposable
     {
         Layer.IsExpanded = true;
         window.Settle();
-        var row = Layer.SourceRow!;
+        var row = Layer.SceneRow!;
         var eye = ToggleNamed(EntryOf(row).Toggles, "groupHideToggle");
 
         window.Click(eye);

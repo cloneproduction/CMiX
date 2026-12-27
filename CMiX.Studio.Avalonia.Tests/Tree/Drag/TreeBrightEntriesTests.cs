@@ -58,7 +58,7 @@ public class TreeBrightEntriesTests
 
         var light = LightOf(scene, Entity(scene, 0));
 
-        Assert.Contains(Key(scene.LayerNodeOfA(0).SourceRow!), light.PossibleTargets);
+        Assert.Contains(Key(scene.LayerNodeOfA(0).SceneRow!), light.PossibleTargets);
         Assert.Contains(Key(scene.LayerNodeOfB(1)), light.PossibleTargets);
         Assert.True(light.IsBright(Key(Entity(scene, 1))));
         Assert.True(light.IsBright(Key(EntityOfB(scene))));
@@ -101,7 +101,7 @@ public class TreeBrightEntriesTests
         var light = LightOf(scene, Entity(scene, 0));
 
         Assert.Contains(Key(scene.LayerNodeOfB(0)), light.PossibleTargets);
-        Assert.Contains(Key(layerWithAFilter.SourceRow!), light.PossibleTargets);
+        Assert.Contains(Key(layerWithAFilter.SceneRow!), light.PossibleTargets);
         Assert.True(light.IsBright(Key(layerWithAFilter)));
         Assert.False(light.IsBright(Key(Scene.Rows<FiltersGroup>(layerWithAFilter)[0])));
     }
@@ -115,7 +115,7 @@ public class TreeBrightEntriesTests
 
         var light = TreeBrightEntries.Of(TreeLiveEntries.Of(snapshot), source, []);
 
-        Assert.Equal([Key(scene.LayerNodeOfA(0).SourceRow!)], light.PossibleTargets);
+        Assert.Equal([Key(scene.LayerNodeOfA(0).SceneRow!)], light.PossibleTargets);
         Assert.True(light.IsBright(source.Key));
         Assert.True(light.IsBright(Key(Entity(scene, 0))));
     }

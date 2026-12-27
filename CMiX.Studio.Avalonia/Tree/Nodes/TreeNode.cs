@@ -25,7 +25,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace CMiX.Studio.Avalonia.Tree.Nodes;
 
-// An entry of the project tree. Item is null for the root and for a source row.
+// An entry of the project tree. Item is null for the root and for a Scene row.
 public sealed partial class TreeNode : ObservableObject, IDisposable
 {
     private readonly ITreeNodeOwner host;
@@ -33,11 +33,11 @@ public sealed partial class TreeNode : ObservableObject, IDisposable
     private TreeList[] lists;
 
     internal TreeNode(ITreeNodeOwner host, TreeNode? parent, TreeList? list, IControl? item, string header, IReadOnlyList<TreeGroup> shownGroups)
-        : this(host, parent, list, item, header, shownGroups, sourceOf: null)
+        : this(host, parent, list, item, header, shownGroups, sceneOf: null)
     {
     }
 
-    private TreeNode(ITreeNodeOwner host, TreeNode? parent, TreeList? list, IControl? item, string header, IReadOnlyList<TreeGroup> shownGroups, IControl? sourceOf)
+    private TreeNode(ITreeNodeOwner host, TreeNode? parent, TreeList? list, IControl? item, string header, IReadOnlyList<TreeGroup> shownGroups, Layer? sceneOf)
     {
         this.host = host;
         counts = new EntryCounts(this, parent?.counts);
@@ -47,9 +47,9 @@ public sealed partial class TreeNode : ObservableObject, IDisposable
         Parent = parent;
         List = list;
         Item = item;
-        SourceOf = sourceOf;
+        SceneOf = sceneOf;
         this.header = header;
-        IconKey = TreeIcons.OfItem(item ?? sourceOf);
+        IconKey = TreeIcons.OfItem(item ?? sceneOf);
 
         if (item is IPrefab prefab)
         {
@@ -59,25 +59,25 @@ public sealed partial class TreeNode : ObservableObject, IDisposable
             host.Visibility.Changed += OnVisibilityChanged;
         }
 
-        Category = item is not null ? TreeCategories.Of(item) : sourceOf is not null ? TreeCategories.Of(sourceOf) : null;
+        Category = item is not null ? TreeCategories.Of(item) : sceneOf is not null ? TreeCategories.Of(sceneOf) : null;
         kindLabel = item is not null ? AddableTypes.LabelOf(item.GetType()) : null;
 
         hiddenSource = (item as IPrefab)?.Hidden ?? ListToHide?.Hidden;
         if (hiddenSource is not null)
             hiddenSource.PropertyChanged += OnHiddenChanged;
-        ComposableDepth = ComposableDepthUnder(parent, sourceOf);
+        ComposableDepth = ComposableDepthUnder(parent, sceneOf);
         KindDepth = KindDepthUnder(parent, Category);
 
-        var groups = ShowsSourceRow(item) ? shownGroups.Where(group => !IsShownBySourceRow(group)).ToArray() : shownGroups;
+        var groups = ShowsSceneRow(item) ? shownGroups.Where(group => !IsShownBySceneRow(group)).ToArray() : shownGroups;
         lists = groups.Select(shown => new TreeList(this, shown)).ToArray();
         foreach (var shownList in lists)
             foreach (var child in shownList.Manager.ManagerData.Items)
                 Children.Add(CreateItemNode(shownList, child));
 
-        if (ShowsSourceRow(item))
+        if (ShowsSceneRow(item))
         {
-            sourceRow = CreateSourceRow(shownGroups.Where(IsShownBySourceRow).ToArray());
-            Children.Add(sourceRow);
+            sceneRow = CreateSceneRow(shownGroups.Where(IsShownBySceneRow).ToArray());
+            Children.Add(sceneRow);
         }
 
         counts.Count();
@@ -103,14 +103,14 @@ public sealed partial class TreeNode : ObservableObject, IDisposable
     public int KindDepth { get; }
 
     // The depths of an item under the parent. The new scene of a drop uses them before its node exists.
-    public static int ComposableDepthUnder(TreeNode? parent, IControl? sourceOf) =>
-        parent is null ? 0 : parent.ComposableDepth + (OpensComposableLevel(parent, sourceOf) ? 1 : 0);
+    public static int ComposableDepthUnder(TreeNode? parent, Layer? sceneOf) =>
+        parent is null ? 0 : parent.ComposableDepth + (OpensComposableLevel(parent, sceneOf) ? 1 : 0);
 
     public static int KindDepthUnder(TreeNode? parent, TreeCategory? category) =>
         parent is null ? 0 : parent.KindDepth + (parent.Category is not null && category is not null && parent.Category != category ? 1 : 0);
 
-    public object? InspectorContent => Item ?? SourceOf;
-    // The list that holds the item of the entry. Null for the root and for a source row.
+    public object? InspectorContent => Item ?? SceneOf;
+    // The list that holds the item of the entry. Null for the root and for a Scene row.
     public TreeList? List { get; }
 
     public PrefabManager? Owner => List?.Manager;
@@ -120,7 +120,7 @@ public sealed partial class TreeNode : ObservableObject, IDisposable
     {
         get
         {
-            if (SourceOf is not null)
+            if (SceneOf is not null)
                 return Parent!.IsInStack;
 
             if (List?.OwnerItem is not IStack stack)

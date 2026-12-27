@@ -283,7 +283,7 @@ public class PanelInspectorSelectionTests : IDisposable
         screen.Layer.TextureModifierManager.AddItem(typeof(CMiX.Core.Texturing.Filters.Blur));
         TestServiceProviderFactory.Pump();
 
-        screen.Select(screen.LayerNode.SourceRow!);
+        screen.Select(screen.LayerNode.SceneRow!);
 
         Assert.Same(screen.Layer, screen.Editor.Content);
         Assert.Same(screen.Layer, screen.Find<SettingsComposable>()!.DataContext);

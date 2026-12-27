@@ -13,7 +13,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 namespace CMiX.Studio.Avalonia.Preview;
 
 // Writes the selected item of the tree to Project.PreviewItem. While the pin is on, a selection writes nothing.
-// A row with no item, as a source row, keeps the preview item.
+// A row with no item, as a Scene row, keeps the preview item.
 public sealed partial class PreviewSelection : ObservableObject
 {
     private readonly Project project;

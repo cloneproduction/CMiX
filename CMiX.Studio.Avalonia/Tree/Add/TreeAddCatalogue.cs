@@ -107,11 +107,11 @@ public sealed class TreeAddCatalogue
             .ToList();
     }
 
-    // The lists of the item of the entry, also the lists of its source row. A source row gives the lists of its owner.
+    // The lists of the item of the entry, also the lists of its Scene row. A Scene row gives the lists of its scene.
     private static IReadOnlyList<TreeList> ListsOf(TreeNode target)
     {
-        var holder = target.SourceOf is not null ? target.Parent! : target;
-        if (holder.SourceRow is { } row)
+        var holder = target.SceneOf is not null ? target.Parent! : target;
+        if (holder.SceneRow is { } row)
             return holder.Lists.Concat(row.Lists).ToList();
 
         return holder.Lists;

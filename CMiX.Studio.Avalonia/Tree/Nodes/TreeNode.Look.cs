@@ -89,10 +89,10 @@ public sealed partial class TreeNode
 
     public string? SearchHighlight { get => searchHighlight; private set => SetProperty(ref searchHighlight, value); }
 
-    // A source row is never a match. It shows when a row under it matches.
+    // A Scene row is never a match. It shows when a row under it matches.
     internal void ShowSearchLook(string text)
     {
-        IsSearchMatch = SourceOf is null && (SearchRules.MatchIn(text, Header).IsFound || SearchRules.Matches(text, kindLabel));
+        IsSearchMatch = SceneOf is null && (SearchRules.MatchIn(text, Header).IsFound || SearchRules.Matches(text, kindLabel));
         if (IsSearchMatch)
             SearchHighlight = text;
         else

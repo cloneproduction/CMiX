@@ -35,7 +35,7 @@ public class ProjectTreeSearchTests
         scene.Layer.ModelEntityManager.AddItem(typeof(CMiX.Core.Entities.Entity));
         var entity = scene.Layer.ModelEntityManager.ManagerData.Items[0];
         Rename(entity, "Ghost");
-        var row = scene.LayerNode.SourceRow!;
+        var row = scene.LayerNode.SceneRow!;
 
         scene.Tree.SearchText = "Ghost";
         var found = scene.Tree.SearchMatches.ToArray();

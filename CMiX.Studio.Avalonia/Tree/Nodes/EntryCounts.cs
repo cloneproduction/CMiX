@@ -84,8 +84,8 @@ internal sealed class EntryCounts
     private List<KindCount> ComputeKindCounts()
     {
         var counts = new Dictionary<TreeCategory, int>();
-        // A source row is no kind of its own: the rows under it count for the entry.
-        foreach (var child in entry.Children.SelectMany(row => row.SourceOf is not null ? row.Children.ToArray() : [row]))
+        // A Scene row is no kind of its own: the rows under it count for the entry.
+        foreach (var child in entry.Children.SelectMany(row => row.SceneOf is not null ? row.Children.ToArray() : [row]))
         {
             if (child.Category is not { } category)
                 continue;
@@ -108,11 +108,11 @@ internal sealed class EntryCounts
 
     private int ComputeHiddenCount() => entry.Children.Sum(child => (child.IsHidden ? 1 : 0) + child.HiddenCount);
 
-    // The rows under a source row change what its owner holds.
+    // The rows under a Scene row change what its scene holds.
     private void RecountKinds()
     {
         entry.Badges.SetKindCounts(ComputeKindCounts());
-        if (entry.SourceOf is not null)
+        if (entry.SceneOf is not null)
             parentCounts?.RecountKinds();
     }
 

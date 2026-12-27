@@ -285,28 +285,21 @@ public class TreeNodeTests
     }
 
     [Fact]
-    public void SourceRow_ATextureWithAFilter_IsTheLastRowAfterTheFilter()
+    public void SceneRow_ATextureWithTwoFilters_ShowsTheFilterRowsAndNoOtherRow()
     {
         var (_, image) = WithAnImageInTheStack();
+        var filters = ((Image)image.Item!).TextureModifierManager;
 
-        ((Image)image.Item!).TextureModifierManager.AddItem(typeof(Blur));
+        filters.AddItem(typeof(Blur));
+        filters.AddItem(typeof(Blur));
 
-        var row = image.SourceRow!;
-        Assert.Equal(2, image.Children.Count);
-        Assert.IsType<Blur>(image.Children[0].Item);
-        Assert.Same(row, image.Children[^1]);
-        Assert.Equal(TreeNode.SourceRowHeader, row.Header);
-        Assert.Null(row.Item);
-        Assert.Same(image.Item, row.SourceOf);
-        Assert.Same(image.Item, row.InspectorContent);
-        Assert.Equal(image.Category, row.Category);
-        Assert.Equal(image.IconKey, row.IconKey);
-        Assert.Empty(row.Children);
-        Assert.Null(row.ListToHide);
+        Assert.Null(image.SceneRow);
+        Assert.Equal(filters.ManagerData.Items.ToArray(), ItemsOf(image.Children));
+        Assert.All(image.Children, child => Assert.Same(filters, child.Owner));
     }
 
     [Fact]
-    public void SourceRow_TheLastFilterRemovedTwice_GoesAndComesBackWithTheFilter()
+    public void SceneRow_TheLastFilterOfATextureRemovedTwice_LeavesOnlyTheFilterRowEachTime()
     {
         var (_, image) = WithAnImageInTheStack();
         var filters = ((Image)image.Item!).TextureModifierManager;
@@ -314,10 +307,11 @@ public class TreeNodeTests
         for (var i = 0; i < 2; i++)
         {
             filters.AddItem(typeof(Blur));
-            Assert.NotNull(image.SourceRow);
+            Assert.Null(image.SceneRow);
+            Assert.Equal(filters.ManagerData.Items.ToArray(), ItemsOf(image.Children));
             filters.RemoveItem(filters.ManagerData.Items[0]);
 
-            Assert.Null(image.SourceRow);
+            Assert.Null(image.SceneRow);
             Assert.Empty(image.Children);
         }
     }
@@ -334,7 +328,7 @@ public class TreeNodeTests
     private static IControl[] ItemsOf(IEnumerable<TreeNode> rows) => rows.Select(row => row.Item!).ToArray();
 
     [Fact]
-    public void SourceRow_ALayerWithAFilter_HoldsTheEntitiesTheCamerasAndTheLightsAfterTheModifiers()
+    public void SceneRow_ALayerWithAFilter_HoldsTheEntitiesTheCamerasAndTheLightsAfterTheModifiers()
     {
         var scene = WithALayerOfEveryKind();
         var layer = scene.Layer;
@@ -342,7 +336,7 @@ public class TreeNodeTests
         layer.TextureModifierManager.AddItem(typeof(Blur));
 
         var node = scene.LayerNode;
-        var row = node.SourceRow!;
+        var row = node.SceneRow!;
         Assert.Equal(TreeNode.SceneRowHeader, row.Header);
         Assert.Equal(3, node.Children.Count);
         Assert.IsType<Blur>(node.Children[0].Item);
@@ -357,7 +351,7 @@ public class TreeNodeTests
     }
 
     [Fact]
-    public void SourceRow_TheFilterOfALayerRemovedTwice_PutsTheRowsBackInTheOrderOfTheListsAndKeepsTheirOpenState()
+    public void SceneRow_TheFilterOfALayerRemovedTwice_PutsTheRowsBackInTheOrderOfTheListsAndKeepsTheirOpenState()
     {
         var scene = WithALayerOfEveryKind();
         var layer = scene.Layer;
@@ -366,10 +360,10 @@ public class TreeNodeTests
         for (var i = 0; i < 2; i++)
         {
             layer.TextureModifierManager.AddItem(typeof(Blur));
-            scene.LayerNode.SourceRow!.Children[0].IsExpanded = false;
+            scene.LayerNode.SceneRow!.Children[0].IsExpanded = false;
             layer.TextureModifierManager.RemoveItem(layer.TextureModifierManager.ManagerData.Items[0]);
 
-            Assert.Null(scene.LayerNode.SourceRow);
+            Assert.Null(scene.LayerNode.SceneRow);
             Assert.Equal(before, ItemsOf(scene.LayerNode.Children));
             Assert.False(scene.LayerNode.Children[0].IsExpanded);
             scene.LayerNode.Children[0].IsExpanded = true;
@@ -381,7 +375,7 @@ public class TreeNodeTests
     {
         var scene = WithALayerOfEveryKind();
         scene.Layer.TextureModifierManager.AddItem(typeof(Blur));
-        var row = scene.LayerNode.SourceRow!;
+        var row = scene.LayerNode.SceneRow!;
 
         row.ListToHide!.Hidden.Value = true;
 

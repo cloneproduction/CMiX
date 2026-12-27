@@ -42,9 +42,9 @@ public static class TreeBrightEntries
             if (entries.TryGetValue(target, out var entry))
                 bright.UnionWith(entry.Children.Where(child => child.List is { } list && lists.Contains(list)).Select(child => child.Key));
 
-        // The owner of a target source row stays bright, but its other rows do not.
+        // The scene of a target Scene row stays bright, but its other rows do not.
         foreach (var target in targets)
-            if (entries.TryGetValue(target, out var entry) && entry.Node?.SourceOf is not null && target.Parent is { } owner)
+            if (entries.TryGetValue(target, out var entry) && entry.Node?.SceneOf is not null && target.Parent is { } owner)
                 bright.Add(owner);
 
         return bright;

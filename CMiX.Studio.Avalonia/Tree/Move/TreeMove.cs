@@ -6,7 +6,6 @@ using System.Collections.Generic;
 using System.Linq;
 using CMiX.Core.Compositing;
 using CMiX.Core.Prefabs.Managers;
-using CMiX.Foundation;
 using CMiX.Studio.Avalonia.Tree.Drop;
 using CMiX.Studio.Avalonia.Tree.Entries;
 using CMiX.Studio.Avalonia.Tree.Layout;
@@ -24,7 +23,7 @@ public static class TreeMove
         var plan = TreeMovePlan.Of(block, slot);
         var holders = new List<TreeEntryKey>();
         var moved = Opened(EntryOf(snapshot.Root, plan, holders), OpenedBy(HoldersToOpen(plan, holders)));
-        return new TreeSnapshot(plan.ChangesASourceRow ? WithSourceRows(moved) : moved);
+        return new TreeSnapshot(plan.ChangesASceneRow ? WithSceneRows(moved) : moved);
     }
 
     // The entry that shows the place of the drop in the moved snapshot: the pressed entry of the block, or the marker of the new scene.
@@ -156,30 +155,30 @@ public static class TreeMove
         return isExpanded == entry.IsExpanded && ReferenceEquals(children, entry.Children) ? entry : entry with { IsExpanded = isExpanded, Children = children };
     }
 
-    // A scene or a texture shows its source row only while it has own filters. The rows of the entities, the cameras and the lights
+    // A scene shows its Scene row only while it has own filters. The rows of the entities, the cameras and the lights
     // go under the Scene row, or back under the scene. They keep their open state.
-    private static TreeEntry WithSourceRows(TreeEntry entry)
+    private static TreeEntry WithSceneRows(TreeEntry entry)
     {
-        var children = SameOr(entry.Children, entry.Children.Select(WithSourceRows).ToArray());
+        var children = SameOr(entry.Children, entry.Children.Select(WithSceneRows).ToArray());
         var kept = ReferenceEquals(children, entry.Children) ? entry : entry with { Children = children };
-        if (kept.Key.Model is not IControl item || TreeNode.OwnFiltersOf(item) is not { } filters || !kept.Shows(filters))
+        if (kept.Key.Model is not Layer scene || TreeNode.SceneFiltersOf(scene) is not { } filters || !kept.Shows(filters))
             return kept;
 
         var row = children.FirstOrDefault(child => child.List is null);
         var hasFilters = children.Any(child => ReferenceEquals(child.List, filters));
         if (hasFilters && row is null)
-            return WithSourceRow(kept, item);
+            return WithSceneRow(kept, scene);
 
         if (!hasFilters && row is not null)
-            return WithoutSourceRow(kept, row, filters);
+            return WithoutSceneRow(kept, row, filters);
 
         return kept;
     }
 
-    private static TreeEntry WithSourceRow(TreeEntry entry, IControl item)
+    private static TreeEntry WithSceneRow(TreeEntry entry, Layer scene)
     {
-        var lists = TreeNode.ListsOfSourceRow(item).Where(entry.Shows).ToArray();
-        var key = new TreeEntryKey(TreeEntryKey.ModelOfSourceRow(item)!, entry.Key);
+        var lists = TreeNode.ListsOfSceneRow(scene).Where(entry.Shows).ToArray();
+        var key = new TreeEntryKey(TreeEntryKey.ModelOfSceneRow(scene), entry.Key);
         var under = entry.Children.Where(child => lists.Contains(child.List)).Select(child => Moved(child, key, entry.Depth + 2)).ToArray();
         var row = new TreeEntry(key, null, entry.Depth + 1, IsCard: lists.Length > 0, IsExpanded: true, under) { Lists = lists };
 
@@ -190,8 +189,8 @@ public static class TreeMove
         };
     }
 
-    // The lists of the row go back after the list of the filters, as in the item with no filter.
-    private static TreeEntry WithoutSourceRow(TreeEntry entry, TreeEntry row, PrefabManager filters)
+    // The lists of the row go back after the list of the filters, as in the scene with no filter.
+    private static TreeEntry WithoutSceneRow(TreeEntry entry, TreeEntry row, PrefabManager filters)
     {
         var lists = entry.Lists.ToList();
         lists.InsertRange(entry.OrderOf(filters) + 1, row.Lists);
