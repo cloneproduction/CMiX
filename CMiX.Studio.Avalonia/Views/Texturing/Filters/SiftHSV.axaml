@@ -3,6 +3,7 @@
     xmlns="https://github.com/avaloniaui"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:ViewsTexturing="clr-namespace:CMiX.Studio.Avalonia.Views.Texturing"
+    xmlns:Nodes="clr-namespace:CMiX.Studio.Avalonia.Tree.Nodes"
     xmlns:Modulation="clr-namespace:CMiX.Studio.Avalonia.Views.Modulation"
     xmlns:ui="https://github.com/cloneproduction/CMiX.UI"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
@@ -32,7 +33,7 @@
 
             <ui:StackPanelSections>
 
-                <ViewsTexturing:SelectorTexture Role="Match" DataContext="{Binding MatchSelector}" />
+                <ViewsTexturing:SelectorTexture Role="{x:Static Nodes:TextureRoles.Match}" DataContext="{Binding MatchSelector}" />
 
                 <ui:SelectorColor
                     DataContext="{Binding MatchColor}" />
@@ -40,7 +41,7 @@
                 <Modulation:SliderModulatable
                     DataContext="{Binding MatchAmount}" />
 
-                <ViewsTexturing:SelectorTexture Role="Other" DataContext="{Binding OtherSelector}" />
+                <ViewsTexturing:SelectorTexture Role="{x:Static Nodes:TextureRoles.Other}" DataContext="{Binding OtherSelector}" />
 
                 <ui:SelectorColor
                     DataContext="{Binding OtherColor}" />

@@ -177,7 +177,7 @@
             x:Name="band"
             CornerRadius="{Binding CornerRadius, RelativeSource={RelativeSource AncestorType=ViewsTree:EntryTree}}"
             Padding="{Binding IndentPadding, RelativeSource={RelativeSource AncestorType=ViewsTree:EntryTree}}"
-            ToolTip.Tip="{Binding DropBlockReason}">
+            ToolTip.Tip="{Binding Tooltip}">
             <ui:EntryContent
                 x:Name="content"
                 IconKey="{Binding IconKey, RelativeSource={RelativeSource AncestorType=ViewsTree:EntryTree}}"

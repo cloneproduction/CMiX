@@ -125,6 +125,23 @@ public class PanelInspectorSelectionTests : IDisposable
         Assert.NotNull(screen.Editor.GetVisualDescendants().OfType<Control>().FirstOrDefault(control => control.GetType().Name == "Blur"));
     }
 
+    [AvaloniaFact]
+    public void Select_TheMapRowOfADisplace_ShowsTheEditorOfThatTexture()
+    {
+        var screen = PanelInspectorScreen.Show(windows);
+        screen.Layer.TextureModifierManager.AddItem(typeof(CMiX.Core.Texturing.Filters.Displace));
+        var displace = (CMiX.Core.Texturing.Filters.Displace)screen.Layer.TextureModifierManager.ManagerData.Items[0];
+        displace.MapSelector.AddItem(typeof(CMiX.Core.Texturing.Sources.CheckerBoard));
+        TestServiceProviderFactory.Pump();
+        var node = Assert.Single(screen.LayerNode.Rows<FiltersGroup>()[0].Rows<TextureInputsGroup>());
+
+        screen.Select(node);
+
+        Assert.Same(displace.MapSelector.ManagerData.Items[0], screen.Editor.Content);
+        Assert.Equal("Texture", screen.HeaderIcon.IconKey);
+        Assert.NotNull(screen.Editor.GetVisualDescendants().OfType<Control>().FirstOrDefault(control => control.GetType().Name == "CheckerBoard"));
+    }
+
     private static PanelInspectorScreen ShowAKaleidoscope(TestWindows windows)
     {
         var screen = PanelInspectorScreen.Show(windows);

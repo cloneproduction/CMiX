@@ -130,6 +130,10 @@ public sealed class TreeAddCatalogue
                 .. ContentTypes.Select(type => Add(AddableTypes.ContentEntryOf(type).Id, () => stackRules.AddItemInNewScene(manager, type))),
             ];
 
+        // The inspector adds the texture of an input.
+        if (list.Group is TextureInputsGroup)
+            return [];
+
         Func<Type, Action> addTo = type => () => manager.AddItem(type);
         return list.Category switch
         {

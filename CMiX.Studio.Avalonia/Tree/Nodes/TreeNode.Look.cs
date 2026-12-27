@@ -41,8 +41,23 @@ public sealed partial class TreeNode
 
     public bool HasDropTargetBelow { get => hasDropTargetBelow; private set => SetProperty(ref hasDropTargetBelow, value); }
 
-    public string? DropBlockReason { get => dropBlockReason; private set => SetProperty(ref dropBlockReason, value); }
+    public string? DropBlockReason
+    {
+        get => dropBlockReason;
+        private set
+        {
+            if (SetProperty(ref dropBlockReason, value))
+                OnPropertyChanged(nameof(Tooltip));
+        }
+    }
+
     public bool IsDropBlocked => DropBlockReason is not null;
+
+    // What the texture of the entry is for in its owner, for example "Map". Null for an entry of another kind of list.
+    public string? Role => (List?.Group as TextureInputsGroup)?.Role;
+
+    // The reason of a refused drop during a drag, else the role of the entry.
+    public string? Tooltip => DropBlockReason ?? Role;
 
     internal void ShowDragLook(DragLook look)
     {

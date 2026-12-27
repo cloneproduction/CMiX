@@ -51,8 +51,8 @@ public class ProjectTreeGroupsTests
     }
 
     [Theory]
-    [InlineData(typeof(Entity), new[] { "Textures", "Modifiers" })]
-    [InlineData(typeof(FullscreenQuad), new[] { "Textures" })]
+    [InlineData(typeof(Entity), new[] { "Textures", "TextureInputs", "TextureInputs", "TextureInputs", "Modifiers" })]
+    [InlineData(typeof(FullscreenQuad), new[] { "Textures", "TextureInputs" })]
     [InlineData(typeof(TextEntity), new[] { "Modifiers" })]
     public void Build_AnEntityNode_HasTheListsOfWhatItHolds(Type type, string[] expected)
     {

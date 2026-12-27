@@ -59,6 +59,7 @@ public sealed class TreeDropRules
             CamerasGroup => item is Camera ? DropAction.Move : null,
             LightsGroup => item is LightEntity ? DropAction.Move : null,
             TexturesGroup => ActionInTextures(item),
+            TextureInputsGroup => item is ITextureSource ? DropAction.Move : null,
             _ => null
         };
     }

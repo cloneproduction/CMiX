@@ -3,6 +3,7 @@
     xmlns="https://github.com/avaloniaui"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:ViewsTexturing="clr-namespace:CMiX.Studio.Avalonia.Views.Texturing"
+    xmlns:Nodes="clr-namespace:CMiX.Studio.Avalonia.Tree.Nodes"
     xmlns:Modulation="clr-namespace:CMiX.Studio.Avalonia.Views.Modulation"
     xmlns:ui="https://github.com/cloneproduction/CMiX.UI"
     xmlns:Views="clr-namespace:CMiX.Studio.Avalonia.Views"
@@ -32,7 +33,7 @@
 
         <ui:StackPanelSections>
 
-          <ViewsTexturing:SelectorTexture Role="Map" DataContext="{Binding MapSelector}" />
+          <ViewsTexturing:SelectorTexture Role="{x:Static Nodes:TextureRoles.Map}" DataContext="{Binding MapSelector}" />
 
           <Views:ComboBoxEnumValue IsSearchable="True" Value="{Binding MapRead}" />
 

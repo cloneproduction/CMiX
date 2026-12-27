@@ -3,9 +3,11 @@
 
 using System.Collections.Generic;
 using CMiX.Core.Compositing;
+using CMiX.Core.Entities;
 using CMiX.Core.Modulation.Modifiers;
 using CMiX.Core.Prefabs.Managers;
 using CMiX.Core.Texturing;
+using CMiX.Core.Texturing.Filters;
 using CMiX.Core.Texturing.Sources;
 using CMiX.Foundation;
 using CMiX.Studio.Avalonia.Tree.Kinds;
@@ -44,6 +46,20 @@ public abstract class TreeGroup
 
         if (owner is ITexturable textured && textured.Texture?.DiffuseTexture?.TextureManager is { } textures)
             groups.Add(new TexturesGroup(owner, textures));
+
+        if (owner is ITexturable masked && masked.Texture?.MaskTexture?.TextureManager is { } mask)
+            groups.Add(new TextureInputsGroup(owner, mask, TextureRoles.Mask));
+
+        // The maps of the mesh, in the order of the inspector.
+        if (owner is Entity { Mesh: { } mesh })
+        {
+            groups.Add(new TextureInputsGroup(owner, mesh.ExplodeTriangleTextureManager, TextureRoles.ExplodeMap));
+            groups.Add(new TextureInputsGroup(owner, mesh.DisplacementTextureManager, TextureRoles.DisplacementMap));
+        }
+
+        if (owner is TextureFilterBase filter)
+            foreach (var selector in filter.TextureSelectors)
+                groups.Add(new TextureInputsGroup(owner, selector, TextureRoles.OfSelector(filter, selector)));
 
         if (owner is Layer scene)
         {

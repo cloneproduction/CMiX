@@ -3,6 +3,7 @@
     xmlns="https://github.com/avaloniaui"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:ViewsTexturing="clr-namespace:CMiX.Studio.Avalonia.Views.Texturing"
+    xmlns:Nodes="clr-namespace:CMiX.Studio.Avalonia.Tree.Nodes"
     xmlns:Modulation="clr-namespace:CMiX.Studio.Avalonia.Views.Modulation"
     xmlns:ui="https://github.com/cloneproduction/CMiX.UI"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
@@ -10,7 +11,7 @@
 
     <ui:StackPanelSections>
 
-        <ViewsTexturing:SelectorTexture Role="Hatch" DataContext="{Binding HatchSelector}" />
+        <ViewsTexturing:SelectorTexture Role="{x:Static Nodes:TextureRoles.Hatch}" DataContext="{Binding HatchSelector}" />
 
         <ui:SelectorColor
             DataContext="{Binding Color}" />

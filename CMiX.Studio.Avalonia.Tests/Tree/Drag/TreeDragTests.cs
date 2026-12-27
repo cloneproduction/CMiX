@@ -62,30 +62,28 @@ public class TreeDragTests
         Assert.Equal([EntityAt(1)], drag.Nodes.Nodes);
     }
 
-    // One entry of the first entity that shows two lists: its textures, then the textures of its mask. Both lists hold the same texture.
-    private TreeNode EntryOfOneTextureInTwoLists()
+    // The textures and the mask of the first entity hold the same texture.
+    private void AddOneTextureToTwoLists()
     {
         var entity = (Entity)EntityAt(0).Item!;
         var textures = entity.Texture.DiffuseTexture.TextureManager;
-        var mask = entity.Texture.MaskTexture.TextureManager;
         textures.AddItem(typeof(CheckerBoard));
-        mask.AddExistingItem(textures.ManagerData.Items[0]);
-        return new TreeNode(scene.Tree, null, null, entity, string.Empty, [new TexturesGroup(entity, textures), new TexturesGroup(entity, mask)]);
+        entity.Texture.MaskTexture.TextureManager.AddExistingItem(textures.ManagerData.Items[0]);
     }
 
     [Fact]
     public void Start_OneTextureInTwoListsOfOneEntity_GivesTwoRowsAndMakesTheCandidates()
     {
-        var entry = EntryOfOneTextureInTwoLists();
-        var snapshot = TreeSnapshot.Of([entry]);
-        var rows = snapshot.Roots[0].Children;
+        AddOneTextureToTwoLists();
+        var texture = Assert.Single(EntityAt(0).Rows<TexturesGroup>());
+        var mask = Assert.Single(EntityAt(0).Rows<TextureInputsGroup>());
+        var snapshot = TreeSnapshot.Of(scene.Tree.Roots);
 
-        var drag = TreeDrag.Start(scene.Tree, snapshot, entry.Children[1], Press, new TreePick(TreeDragNumbers.Default), TreeSizes.Default);
+        var drag = TreeDrag.Start(scene.Tree, snapshot, mask, Press, new TreePick(TreeDragNumbers.Default), TreeSizes.Default);
 
-        Assert.Equal(2, rows.Count);
-        Assert.Same(rows[0].Key.Model, rows[1].Key.Model);
-        Assert.NotEqual(rows[0].Key, rows[1].Key);
-        Assert.Same(entry.Children[1], drag.Pressed);
+        Assert.Same(texture.Item, mask.Item);
+        Assert.NotEqual(snapshot.EntryOf(texture)!.Key, snapshot.EntryOf(mask)!.Key);
+        Assert.Same(mask, drag.Pressed);
         Assert.NotEmpty(drag.Candidates);
     }
 

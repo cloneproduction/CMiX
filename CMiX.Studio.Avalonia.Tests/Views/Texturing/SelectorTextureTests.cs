@@ -9,9 +9,11 @@ using Avalonia.Threading;
 using Avalonia.VisualTree;
 using CMiX.Core.Factories;
 using CMiX.Core.Prefabs;
+using CMiX.Core.Prefabs.Managers;
 using CMiX.Core.Texturing.Filters;
 using CMiX.Core.Texturing.Sources;
 using CMiX.Studio.Avalonia.Tests.Support;
+using CMiX.Studio.Avalonia.Tree.Nodes;
 using CMiX.Studio.Avalonia.Views.Prefabs;
 using CMiX.Studio.Avalonia.Views.Texturing;
 using CMiX.UI.Controls.Parts;
@@ -68,6 +70,31 @@ public class SelectorTextureTests : IDisposable
             Assert.All(selectors, selector => Assert.Contains(selector, shown));
             Assert.All(view.GetVisualDescendants().OfType<SelectorPrefab>(),
                 prefab => Assert.True(prefab.FindAncestorOfType<SelectorTexture>() is not null, $"{type.Name} holds a SelectorPrefab outside a SelectorTexture."));
+            scanned++;
+        }
+
+        Assert.Equal(11, scanned);
+    }
+
+    [AvaloniaFact]
+    public void Scan_EveryFilterViewWithASelector_ShowsTheRoleOfTheRowOfTheTree()
+    {
+        var factory = TestServiceProviderFactory.Create().GetRequiredService<ControlFactory>();
+        var scanned = 0;
+
+        foreach (var type in FilterTypes())
+        {
+            var filter = (TextureFilterBase)factory.Create(type);
+            if (!filter.TextureSelectors.Any())
+                continue;
+
+            foreach (var shown in ShowFilterView(filter).GetVisualDescendants().OfType<SelectorTexture>())
+            {
+                var role = TextureRoles.OfSelector(filter, (PrefabManager)shown.DataContext!);
+                Assert.True(role == shown.Role, $"{type.Name} shows the role {shown.Role}. The tree shows {role}.");
+                Assert.True(role != TextureRoles.Texture, $"{type.Name} has no role in TextureRoles.");
+            }
+
             scanned++;
         }
 
