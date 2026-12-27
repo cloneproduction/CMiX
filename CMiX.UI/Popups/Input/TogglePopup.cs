@@ -27,7 +27,7 @@ public static class TogglePopup
     public static ToggleButton? GetToggle(Popup popup) => popup.GetValue(ToggleProperty);
 
     // Builds the dropdown of a toggle: a DropdownFrame that shows the PopupContent of the toggle, at the place of the toggle.
-    // The popup takes the options that the toggle sets: the width, the alignment, the close rule and the title.
+    // The popup takes the options that the toggle sets: the width, the alignment, the tip, the close rule and the title.
     // The toggle adds the popup to its logical and visual children: only the toggle can do it.
     public static Popup DropdownOf(ToggleButton toggle)
     {
@@ -41,6 +41,7 @@ public static class TogglePopup
             Child = frame,
             [!PopupWidth.MatchesButtonProperty] = toggle[!PopupWidth.MatchesButtonProperty],
             [!PopupAnchoring.AlignmentProperty] = toggle[!PopupAnchoring.AlignmentProperty],
+            [!PopupTip.ShowsProperty] = toggle[!PopupTip.ShowsProperty],
             [!PopupClose.ClosesOnPointerAwayProperty] = toggle[!PopupClose.ClosesOnPointerAwayProperty],
             [!PopupClose.PointerAwayDistanceProperty] = toggle[!PopupClose.PointerAwayDistanceProperty],
             [!PopupClose.ClosesOnClickProperty] = toggle[!PopupClose.ClosesOnClickProperty]
@@ -109,13 +110,13 @@ public static class TogglePopup
                 popup.PlacementTarget = null;
         }
 
-        // The toggle sets the place of its popup, UnderButton when it sets none. Only UnderButton joins the toggle and the frame:
-        // at another place the frame floats, so the toggle and the frame keep all their corners.
+        // The toggle sets the place of its popup, UnderButton when it sets none. A frame that does not join the toggle floats,
+        // so the toggle and the frame keep all their corners.
         private void UsePlaceOfToggle()
         {
             var place = PopupAnchoring.GetPlace(toggle) ?? PopupPlace.UnderButton;
             PopupAnchoring.SetPlace(popup, place);
-            if (PopupPlaceStrategy.Of(place).JoinsItsButton)
+            if (JoinsTheToggle(place))
             {
                 toggle.Classes.Add(DropdownClass);
                 if (popup.Child is DropdownFrame joined)
@@ -129,9 +130,13 @@ public static class TogglePopup
             }
         }
 
+        // Only UnderButton joins the toggle and the frame. The tip needs a gap, so a popup with a tip does not join.
+        private bool JoinsTheToggle(PopupPlace place) =>
+            PopupPlaceStrategy.Of(place).JoinsItsButton && !PopupTip.GetShows(toggle);
+
         private void OnTogglePropertyChanged(object? sender, AvaloniaPropertyChangedEventArgs e)
         {
-            if (e.Property == PopupAnchoring.PlaceProperty)
+            if (e.Property == PopupAnchoring.PlaceProperty || e.Property == PopupTip.ShowsProperty)
                 UsePlaceOfToggle();
         }
 

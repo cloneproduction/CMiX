@@ -17,6 +17,7 @@ using CMiX.UI.Modes;
 using CMiX.UI.Popups.Frames;
 using CMiX.UI.Popups.Input;
 using CMiX.UI.Popups.Placement;
+using CMiX.UI.Positioning;
 using CMiX.UI.Tests.Support;
 using Xunit;
 
@@ -440,6 +441,90 @@ public class TogglePopupTests
         Assert.Equal(PopupSide.Top, PopupAnchoring.GetJoinedSide(popup.Child!));
         Assert.Contains(TogglePopup.DropdownClass, toggle.Classes);
         Assert.Contains(TogglePopup.DropdownUpClass, toggle.Classes);
+    }
+
+    // The tip: a toggle with PopupTip.Shows does not join its popup. The card floats under the toggle and the tip points at it.
+
+    private static Popup PopupOf(ToggleButtonPopup toggle) => toggle.GetLogicalDescendants().OfType<Popup>().Single();
+
+    private static PopupTip TipOf(Popup popup) => popup.Child!.GetVisualDescendants().OfType<PopupTip>().Single();
+
+    private static ToggleButtonPopup ToggleWithShortContent() =>
+        new() { Content = "Open", PopupContent = new TextBlock { Text = "Content" }, HorizontalAlignment = HorizontalAlignment.Left };
+
+    // The space between the bottom of the toggle and the top of the card.
+    private static double GapUnder(ToggleButton toggle, Popup popup) =>
+        Parts.Find<Border>(popup.Child!, "PART_Surface").PointToScreen(default).Y - toggle.PointToScreen(new Point(0, toggle.Bounds.Height)).Y;
+
+    private static void AssertFloatsWithATip(ToggleButtonPopup toggle)
+    {
+        var popup = PopupOf(toggle);
+        Assert.True(popup.IsOpen);
+        Assert.True(TipOf(popup).IsVisible);
+        Assert.Equal(PopupSide.Top, TipOf(popup).Edge);
+        Assert.Equal(PopupTip.Depth, GapUnder(toggle, popup), 0.51);
+        Assert.Equal(ControlPosition.All, PositionedControl.GetPosition(popup.Child!));
+        Assert.Null(PopupAnchoring.GetJoinedSide(popup.Child!));
+        Assert.DoesNotContain(TogglePopup.DropdownClass, toggle.Classes);
+    }
+
+    private static void AssertJoinedWithNoTip(ToggleButtonPopup toggle)
+    {
+        var popup = PopupOf(toggle);
+        Assert.True(popup.IsOpen);
+        Assert.False(TipOf(popup).IsVisible);
+        Assert.Equal(Tokens.Get<double>("SpacingStitched"), GapUnder(toggle, popup), 0.51);
+        Assert.Equal(ControlPosition.Bottom, PositionedControl.GetPosition(popup.Child!));
+        Assert.Equal(PopupSide.Bottom, PopupAnchoring.GetJoinedSide(popup.Child!));
+        Assert.Contains(TogglePopup.DropdownClass, toggle.Classes);
+    }
+
+    private static void CloseAndOpen(ToggleButtonPopup toggle)
+    {
+        toggle.IsChecked = false;
+        Dispatcher.UIThread.RunJobs();
+        toggle.Open();
+        Dispatcher.UIThread.RunJobs();
+    }
+
+    [AvaloniaFact]
+    public void Open_AToggleWithATip_FloatsTheCardWithItsTipOnEachOpen()
+    {
+        var toggle = ToggleWithShortContent();
+        PopupTip.SetShows(toggle, true);
+
+        ShowOpenToggle(toggle);
+        AssertFloatsWithATip(toggle);
+
+        CloseAndOpen(toggle);
+        AssertFloatsWithATip(toggle);
+    }
+
+    [AvaloniaFact]
+    public void Open_AToggleWithNoTip_JoinsTheCardAndHidesTheTipOnEachOpen()
+    {
+        var toggle = ToggleWithShortContent();
+
+        ShowOpenToggle(toggle);
+        AssertJoinedWithNoTip(toggle);
+
+        CloseAndOpen(toggle);
+        AssertJoinedWithNoTip(toggle);
+    }
+
+    [AvaloniaFact]
+    public void SetShows_AfterTheBuild_ChangesTheNextOpen()
+    {
+        var toggle = ToggleWithShortContent();
+        ShowOpenToggle(toggle);
+
+        PopupTip.SetShows(toggle, true);
+        CloseAndOpen(toggle);
+        AssertFloatsWithATip(toggle);
+
+        PopupTip.SetShows(toggle, false);
+        CloseAndOpen(toggle);
+        AssertJoinedWithNoTip(toggle);
     }
 
     [AvaloniaFact]

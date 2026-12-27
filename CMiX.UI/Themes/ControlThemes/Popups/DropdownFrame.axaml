@@ -18,6 +18,14 @@
                         Name="PART_ContentPresenter"
                         Content="{TemplateBinding Content}"
                         ContentTemplate="{TemplateBinding ContentTemplate}" />
+                    <!-- The tip shows when the toggle has PopupTip.Shows. See PopupFrame.Place. -->
+                    <ui:PopupSurface.Overlay>
+                        <ui:PopupTip
+                            Name="PART_Tip"
+                            Fill="{DynamicResource SurfacePopupBrush}"
+                            Stroke="{DynamicResource OutlinePopupBrush}"
+                            IsVisible="False" />
+                    </ui:PopupSurface.Overlay>
                 </ui:PopupSurface>
             </ControlTemplate>
         </Setter>

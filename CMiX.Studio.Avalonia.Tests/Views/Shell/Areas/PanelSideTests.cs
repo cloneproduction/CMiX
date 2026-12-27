@@ -206,8 +206,21 @@ public class PanelSideTests : IDisposable
         Assert.Contains(toggle.GetVisualDescendants().OfType<AppIcon>(), icon => icon.IconKey == "TreeFilter");
         Assert.False(RowOf(popup, "showsModifiersToggle").IsChecked);
         Assert.True(RowOf(popup, "showsFiltersToggle").IsChecked);
+        AssertTheTipPointsAtTheMiddleOf(toggle, popup);
         toggle.IsChecked = false;
     }
+
+    private static void AssertTheTipPointsAtTheMiddleOf(ToggleButton toggle, Popup popup)
+    {
+        var tip = popup.Child!.GetVisualDescendants().OfType<PopupTip>().Single();
+        var card = PopupSurface.CardOf(popup.Child!)!;
+        Assert.True(tip.IsVisible);
+        Assert.Equal(PopupSide.Top, tip.Edge);
+        Assert.Equal(PopupTip.Depth, card.PointToScreen(default).Y - toggle.PointToScreen(new Point(0, toggle.Bounds.Height)).Y, 0.51);
+        Assert.Equal(MiddleXOnScreen(toggle), MiddleXOnScreen(tip), 1.0);
+    }
+
+    private static double MiddleXOnScreen(Visual visual) => visual.PointToScreen(new Point(visual.Bounds.Width / 2, 0)).X;
 
     [AvaloniaFact]
     public void Check_TheFiltersRowOff_HidesTheFiltersOfTheTreeAndSavesTheArea()
