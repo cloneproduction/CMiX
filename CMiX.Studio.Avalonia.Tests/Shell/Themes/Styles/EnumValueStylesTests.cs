@@ -4,12 +4,16 @@
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
+using Avalonia.Controls.Templates;
 using Avalonia.Headless.XUnit;
+using Avalonia.Input;
 using Avalonia.VisualTree;
 using CMiX.Core.Materials;
+using CMiX.Core.Text;
 using CMiX.Shaders;
 using CMiX.Studio.Avalonia.Tests.Support;
 using CMiX.UI.Controls.Choices;
+using CMiX.UI.Controls.Parts;
 using CMiX.UI.Search;
 using Xunit;
 
@@ -141,5 +145,115 @@ public class EnumValueStylesTests : IDisposable
 
         var shown = values.Cast<Enum>().Where(item => box.ContainerFromItem(item)!.IsVisible);
         Assert.Equal([value], shown);
+    }
+
+    private static readonly Dictionary<string, string> Words = new()
+    {
+        ["Color Burn"] = "颜色加深",
+        ["BlendMode|Screen"] = "滤色",
+        ["Screen"] = "屏幕",
+        ["Blend"] = "混合",
+        ["Center"] = "居中",
+        ["TextAnchor|Center"] = "中心",
+    };
+
+    // The text changes at once, and English comes back.
+    private static void AssertInTwoLanguages(string english, string chinese, Func<string?> shown)
+    {
+        Assert.Equal(english, shown());
+        LanguageScope.Run(Words, () =>
+        {
+            TestServiceProviderFactory.Pump();
+            Assert.Equal(chinese, shown());
+        });
+        TestServiceProviderFactory.Pump();
+        Assert.Equal(english, shown());
+    }
+
+    private static ItemsControl ListOf(Control control) => control.GetVisualDescendants().OfType<ListBox>().Single();
+
+    [AvaloniaTheory]
+    [InlineData(BlendMode.ColorBurn, "Color Burn", "颜色加深")]
+    [InlineData(BlendMode.Screen, "Screen", "滤色")]
+    [InlineData(AlphaBlend.Screen, "Screen", "屏幕")]
+    [InlineData(BlendMode.PNormA, "P-Norm A", "P-Norm A")]
+    public void Name_OfAComboBox_FollowsTheLanguageInTheBoxAndInTheList(Enum value, string english, string chinese)
+    {
+        var box = ShowComboBox(new ComboBoxCaptioned { ItemsSource = Enum.GetValues(value.GetType()), SelectedItem = value });
+        AssertInTwoLanguages(english, chinese, () => ClosedText(box).Text);
+
+        Open(box);
+        box.ScrollIntoView(value);
+        TestServiceProviderFactory.Pump();
+        AssertInTwoLanguages(english, chinese, () => EntryText(box, value).Text);
+    }
+
+    [AvaloniaTheory]
+    [InlineData(TransparencyType.Blend, "Blend", "混合")]
+    [InlineData(TransparencyType.CutOff, "Cut Off", "Cut Off")]
+    public void Name_OfAListBox_FollowsTheLanguage(TransparencyType value, string english, string chinese)
+    {
+        var list = new ListBoxCaptioned { ItemsSource = Enum.GetValues<TransparencyType>() };
+        Show(list);
+
+        AssertInTwoLanguages(english, chinese, () => TextOf(ListOf(list).ContainerFromItem(value)!).Text);
+    }
+
+    [AvaloniaFact]
+    public void Tooltip_OfAnIcon_FollowsTheLanguage()
+    {
+        var list = new ListBoxCaptioned { ItemsSource = Enum.GetValues<TextHorizontalAlignment>() };
+        list.ItemTemplate = (IDataTemplate)Application.Current!.FindResource("DataTemplateEnumIcon")!;
+        Show(list);
+
+        string? TipOf(TextHorizontalAlignment value) =>
+            ToolTip.GetTip(ListOf(list).ContainerFromItem(value)!.GetVisualDescendants().OfType<AppIcon>().Single()) as string;
+
+        AssertInTwoLanguages("Center", "居中", () => TipOf(TextHorizontalAlignment.Center));
+        AssertInTwoLanguages("Left", "Left", () => TipOf(TextHorizontalAlignment.Left));
+    }
+
+    [AvaloniaFact]
+    public void Name_WithAnIcon_FollowsTheLanguageInTheBoxAndInTheList()
+    {
+        var comboBox = new ComboBoxCaptioned { ItemsSource = Enum.GetValues<TextAnchor>(), SelectedItem = TextAnchor.Center };
+        comboBox.ItemTemplate = (IDataTemplate)Application.Current!.FindResource("DataTemplateEnumIconName")!;
+        var box = ShowComboBox(comboBox);
+        AssertInTwoLanguages("Center", "中心", () => ClosedText(box).Text);
+
+        Open(box);
+        AssertInTwoLanguages("Center", "中心", () => EntryText(box, TextAnchor.Center).Text);
+    }
+
+    private void SearchAndPickColorBurn(string text)
+    {
+        var box = ShowComboBox(new ComboBoxCaptioned { ItemsSource = BlendModeOrder.All, SelectedItem = BlendMode.Normal, IsSearchable = true });
+        Open(box);
+        var search = PopupOf(box).GetVisualDescendants().OfType<TextBoxSearch>().Single();
+
+        search.Text = text;
+        TestServiceProviderFactory.Pump();
+        Assert.True(box.ContainerFromItem(BlendMode.ColorBurn)!.IsVisible);
+        Assert.False(box.ContainerFromItem(BlendMode.Screen)!.IsVisible);
+
+        search.RaiseEvent(new KeyEventArgs { RoutedEvent = InputElement.KeyDownEvent, Key = Key.Enter });
+        TestServiceProviderFactory.Pump();
+        Assert.Equal(BlendMode.ColorBurn, box.SelectedItem);
+        Assert.False(box.IsDropDownOpen);
+    }
+
+    // Color Burn is the first of the Burn modes in the list.
+    [AvaloniaTheory]
+    [InlineData("burn")]
+    [InlineData("颜色加深")]
+    public void Search_InChinese_FindsBothLanguagesAndEnterPicks(string text)
+    {
+        LanguageScope.Run(Words, () => SearchAndPickColorBurn(text));
+    }
+
+    [AvaloniaFact]
+    public void Search_InEnglish_EnterPicksTheFirstBurnMode()
+    {
+        SearchAndPickColorBurn("burn");
     }
 }

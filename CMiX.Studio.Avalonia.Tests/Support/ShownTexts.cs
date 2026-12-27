@@ -29,6 +29,7 @@ using CMiX.Studio.Avalonia.Views.Tree;
 using CMiX.UI.Entries;
 using CMiX.UI.Values;
 using Microsoft.Extensions.DependencyInjection;
+using EnumToDisplayNameConverter = CMiX.Studio.Avalonia.Views.EnumToDisplayNameConverter;
 
 namespace CMiX.Studio.Avalonia.Tests.Support;
 
@@ -65,7 +66,7 @@ internal static class ShownTexts
             .Concat(OfTheColorChannels((ColorModifier)factory.Create(typeof(ColorModifier))))
             .Concat(OfThePresets())
             .Concat(OfTheTables(provider.GetRequiredService<ShortcutTable>()))
-            .Where(text => text.English.Any(char.IsLetter))
+            .Where(text => text.OnScreen.Any(char.IsLetter))
             .Distinct()
             .ToList();
     }
@@ -184,15 +185,22 @@ internal static class ShownTexts
             if (property.Name == "Label" && read is string label)
                 texts.Add(new ShownText(label, "label of the Core", owner));
 
-            if (read is Enum && IsOfCMiX(read.GetType()) && enums.Add(read.GetType()))
+            if (read is Enum && (IsOfCMiX(read.GetType()) || IsGenericValue(value.GetType())) && enums.Add(read.GetType()))
             {
                 foreach (Enum choice in Enum.GetValues(read.GetType()))
-                    texts.Add(new ShownText(TypeDisplayName.OfValue(choice), "enum value of the Core", read.GetType().Name));
+                    texts.Add(new ShownText(TextOf(choice), "enum value of the Core", read.GetType().Name));
             }
 
             Collect(read, owner, depth + 1);
         }
     }
+
+    // The lists of the Studio get the text of an enum value from this converter.
+    private static string TextOf(Enum value) =>
+        (string)new EnumToDisplayNameConverter().Convert(value, typeof(string), null, CultureInfo.InvariantCulture)!;
+
+    // The user can pick any enum that a value holds, also one of another library, as the function of an easing.
+    private static bool IsGenericValue(Type type) => type.IsGenericType && type.GetGenericTypeDefinition() == typeof(GenericValue<>);
 
     private static bool IsOfCMiX(Type type) => type.Namespace?.StartsWith("CMiX", StringComparison.Ordinal) == true;
 

@@ -107,6 +107,15 @@ public class EditorCurveValueTests : IDisposable
     }
 
     [AvaloniaFact]
+    public void ItemOfAShape_InChinese_HasAChineseTooltip()
+    {
+        var shown = Show(CreateActiveCurve(TestServiceProviderFactory.Create(), CoreCurve.Identity()));
+        var icon = ItemOf(shown, CurvePointShape.Hold).GetVisualDescendants().OfType<AppIcon>().Single();
+
+        LanguageScope.Run(new() { ["CurvePointShape|Hold"] = "保持" }, () => Assert.Equal("保持", ToolTip.GetTip(icon)));
+    }
+
+    [AvaloniaFact]
     public void Show_AValue_GivesTheEditorASyncOfThatValue()
     {
         var value = CreateActiveCurve(TestServiceProviderFactory.Create(), WithMiddlePoint());

@@ -54,6 +54,7 @@
                 x:Name="listBoxShape"
                 DockPanel.Dock="Left"
                 Theme="{StaticResource ListBoxInlineIcons}"
+                ItemTemplate="{StaticResource DataTemplateEnumIcon}"
                 ItemsSource="{Binding PointShapes, ElementName=editorCurveValue}"
                 SelectionChanged="ListBoxShape_SelectionChanged" />
 

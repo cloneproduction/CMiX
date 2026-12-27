@@ -58,6 +58,9 @@
   <data name="Add Texture" xml:space="preserve">
     <value>添加纹理</value>
   </data>
+  <data name="Additive Subtractive" xml:space="preserve">
+    <value>减去平方根</value>
+  </data>
   <data name="Address" xml:space="preserve">
     <value>地址</value>
   </data>
@@ -76,6 +79,9 @@
   <data name="Auto Save" xml:space="preserve">
     <value>自动保存</value>
   </data>
+  <data name="Average" xml:space="preserve">
+    <value>平均</value>
+  </data>
   <data name="Background" xml:space="preserve">
     <value>背景</value>
   </data>
@@ -88,8 +94,38 @@
   <data name="Bias" xml:space="preserve">
     <value>偏差</value>
   </data>
+  <data name="Black" xml:space="preserve">
+    <value>黑色</value>
+  </data>
   <data name="Blend Mode" xml:space="preserve">
     <value>混合模式</value>
+  </data>
+  <data name="BlendMode|Add" xml:space="preserve">
+    <value>线性减淡</value>
+  </data>
+  <data name="BlendMode|Divide" xml:space="preserve">
+    <value>划分</value>
+  </data>
+  <data name="BlendMode|Glow" xml:space="preserve">
+    <value>发光</value>
+  </data>
+  <data name="BlendMode|Multiply" xml:space="preserve">
+    <value>正片叠底</value>
+  </data>
+  <data name="BlendMode|Normal" xml:space="preserve">
+    <value>正常</value>
+  </data>
+  <data name="BlendMode|Reflect" xml:space="preserve">
+    <value>反射</value>
+  </data>
+  <data name="BlendMode|Screen" xml:space="preserve">
+    <value>滤色</value>
+  </data>
+  <data name="BlendMode|Value" xml:space="preserve">
+    <value>亮度</value>
+  </data>
+  <data name="Blue" xml:space="preserve">
+    <value>蓝色</value>
   </data>
   <data name="BlueIOT Pos" xml:space="preserve">
     <value>BlueIOT 位置</value>
@@ -139,6 +175,12 @@
   <data name="Color" xml:space="preserve">
     <value>颜色</value>
   </data>
+  <data name="Color Burn" xml:space="preserve">
+    <value>颜色加深</value>
+  </data>
+  <data name="Color Dodge" xml:space="preserve">
+    <value>颜色减淡</value>
+  </data>
   <data name="Color Mode" xml:space="preserve">
     <value>颜色模式</value>
   </data>
@@ -178,11 +220,23 @@
   <data name="Curve" xml:space="preserve">
     <value>曲线</value>
   </data>
+  <data name="Cyan" xml:space="preserve">
+    <value>青色</value>
+  </data>
+  <data name="Darken" xml:space="preserve">
+    <value>变暗</value>
+  </data>
+  <data name="Darker Color" xml:space="preserve">
+    <value>深色</value>
+  </data>
   <data name="Database" xml:space="preserve">
     <value>数据库</value>
   </data>
   <data name="Delete Everywhere" xml:space="preserve">
     <value>从所有位置删除</value>
+  </data>
+  <data name="Difference" xml:space="preserve">
+    <value>差值</value>
   </data>
   <data name="Distance" xml:space="preserve">
     <value>距离</value>
@@ -192,6 +246,12 @@
   </data>
   <data name="Easing" xml:space="preserve">
     <value>缓动</value>
+  </data>
+  <data name="Easy Burn" xml:space="preserve">
+    <value>平缓加深</value>
+  </data>
+  <data name="Easy Dodge" xml:space="preserve">
+    <value>平缓减淡</value>
   </data>
   <data name="Edge Sharpness" xml:space="preserve">
     <value>边缘锐度</value>
@@ -207,6 +267,9 @@
   </data>
   <data name="Entity Type" xml:space="preserve">
     <value>实体类型</value>
+  </data>
+  <data name="Exclusion" xml:space="preserve">
+    <value>排除</value>
   </data>
   <data name="Expand or Collapse" xml:space="preserve">
     <value>展开或折叠</value>
@@ -253,11 +316,17 @@
   <data name="Footer" xml:space="preserve">
     <value>页脚</value>
   </data>
+  <data name="Freeze" xml:space="preserve">
+    <value>冷却</value>
+  </data>
   <data name="Function" xml:space="preserve">
     <value>函数</value>
   </data>
   <data name="Generate Backface" xml:space="preserve">
     <value>生成背面</value>
+  </data>
+  <data name="Geometric Mean" xml:space="preserve">
+    <value>几何平均</value>
   </data>
   <data name="Glossiness" xml:space="preserve">
     <value>光泽度</value>
@@ -265,11 +334,29 @@
   <data name="Grab the Entry" xml:space="preserve">
     <value>抓取条目</value>
   </data>
+  <data name="Grain Extract" xml:space="preserve">
+    <value>颗粒抽取</value>
+  </data>
+  <data name="Grain Merge" xml:space="preserve">
+    <value>颗粒合并</value>
+  </data>
+  <data name="Green" xml:space="preserve">
+    <value>绿色</value>
+  </data>
   <data name="Group" xml:space="preserve">
     <value>编组</value>
   </data>
+  <data name="Hard Light" xml:space="preserve">
+    <value>强光</value>
+  </data>
+  <data name="Hard Mix" xml:space="preserve">
+    <value>实色混合</value>
+  </data>
   <data name="Heart Rate" xml:space="preserve">
     <value>心率</value>
+  </data>
+  <data name="Heat" xml:space="preserve">
+    <value>加热</value>
   </data>
   <data name="Height" xml:space="preserve">
     <value>高度</value>
@@ -286,6 +373,9 @@
   <data name="Horizontal Alignment" xml:space="preserve">
     <value>水平对齐</value>
   </data>
+  <data name="Hue" xml:space="preserve">
+    <value>色相</value>
+  </data>
   <data name="Input port" xml:space="preserve">
     <value>输入端口</value>
   </data>
@@ -300,6 +390,9 @@
   </data>
   <data name="Interface" xml:space="preserve">
     <value>界面</value>
+  </data>
+  <data name="Interpolation" xml:space="preserve">
+    <value>插值</value>
   </data>
   <data name="Invert" xml:space="preserve">
     <value>反转</value>
@@ -328,11 +421,26 @@
   <data name="Light" xml:space="preserve">
     <value>灯光</value>
   </data>
+  <data name="Lighten" xml:space="preserve">
+    <value>变亮</value>
+  </data>
+  <data name="Lighter Color" xml:space="preserve">
+    <value>浅色</value>
+  </data>
+  <data name="Lightness" xml:space="preserve">
+    <value>明度</value>
+  </data>
   <data name="Lights" xml:space="preserve">
     <value>灯光</value>
   </data>
   <data name="Line Height" xml:space="preserve">
     <value>行高</value>
+  </data>
+  <data name="Linear Burn" xml:space="preserve">
+    <value>线性加深</value>
+  </data>
+  <data name="Linear Light" xml:space="preserve">
+    <value>线性光</value>
   </data>
   <data name="List" xml:space="preserve">
     <value>列表</value>
@@ -342,6 +450,9 @@
   </data>
   <data name="Lower Mid" xml:space="preserve">
     <value>中低频</value>
+  </data>
+  <data name="Magenta" xml:space="preserve">
+    <value>洋红</value>
   </data>
   <data name="Mask" xml:space="preserve">
     <value>遮罩</value>
@@ -376,6 +487,9 @@
   <data name="Modulator" xml:space="preserve">
     <value>调制器</value>
   </data>
+  <data name="Modulo Shift" xml:space="preserve">
+    <value>取模运算偏移</value>
+  </data>
   <data name="Move Down" xml:space="preserve">
     <value>下移</value>
   </data>
@@ -390,6 +504,9 @@
   </data>
   <data name="Near" xml:space="preserve">
     <value>近裁剪</value>
+  </data>
+  <data name="Negation" xml:space="preserve">
+    <value>取反</value>
   </data>
   <data name="New Project" xml:space="preserve">
     <value>新建项目</value>
@@ -442,6 +559,12 @@
   <data name="Output Mapping" xml:space="preserve">
     <value>输出映射</value>
   </data>
+  <data name="Overlay" xml:space="preserve">
+    <value>叠加</value>
+  </data>
+  <data name="P-Norm A" xml:space="preserve">
+    <value>P-范数 A</value>
+  </data>
   <data name="Paragraph Alignment" xml:space="preserve">
     <value>段落对齐</value>
   </data>
@@ -459,6 +582,12 @@
   </data>
   <data name="Phase" xml:space="preserve">
     <value>相位</value>
+  </data>
+  <data name="Phoenix" xml:space="preserve">
+    <value>凤凰</value>
+  </data>
+  <data name="Pin Light" xml:space="preserve">
+    <value>点光</value>
   </data>
   <data name="Pipeline" xml:space="preserve">
     <value>管线</value>
@@ -504,6 +633,9 @@
   </data>
   <data name="Reconnecting" xml:space="preserve">
     <value>正在重新连接</value>
+  </data>
+  <data name="Red" xml:space="preserve">
+    <value>红色</value>
   </data>
   <data name="Redo" xml:space="preserve">
     <value>重做</value>
@@ -556,6 +688,9 @@
   <data name="Sample Radius" xml:space="preserve">
     <value>采样半径</value>
   </data>
+  <data name="Saturation" xml:space="preserve">
+    <value>饱和度</value>
+  </data>
   <data name="Save &amp; Load" xml:space="preserve">
     <value>保存与加载</value>
   </data>
@@ -598,6 +733,9 @@
   <data name="Show key hints" xml:space="preserve">
     <value>显示按键提示</value>
   </data>
+  <data name="Soft Light" xml:space="preserve">
+    <value>柔光</value>
+  </data>
   <data name="Softness" xml:space="preserve">
     <value>柔和度</value>
   </data>
@@ -621,6 +759,12 @@
   </data>
   <data name="Style" xml:space="preserve">
     <value>样式</value>
+  </data>
+  <data name="Subtract" xml:space="preserve">
+    <value>减去</value>
+  </data>
+  <data name="Super Light" xml:space="preserve">
+    <value>超强光</value>
   </data>
   <data name="Sync" xml:space="preserve">
     <value>同步</value>
@@ -697,6 +841,9 @@
   <data name="Visible Only" xml:space="preserve">
     <value>仅可见</value>
   </data>
+  <data name="Vivid Light" xml:space="preserve">
+    <value>亮光</value>
+  </data>
   <data name="Wave Type" xml:space="preserve">
     <value>波形类型</value>
   </data>
@@ -711,5 +858,8 @@
   </data>
   <data name="Yaw" xml:space="preserve">
     <value>偏航</value>
+  </data>
+  <data name="Yellow" xml:space="preserve">
+    <value>黄色</value>
   </data>
 </root>

@@ -8,12 +8,20 @@ using Xunit;
 namespace CMiX.Studio.Avalonia.Tests;
 
 // A {TemplateBinding} inside {ui:Text ...} gives an empty text, with no error.
+// EnumToDisplayName outside {ui:Text ...} shows the context of the text: BlendMode|Color Burn.
 public class TextExtensionRuleTests
 {
     private const string RightForm = "{Binding Caption, RelativeSource={RelativeSource TemplatedParent}}";
 
     private static readonly Regex Comment = new("<!--.*?-->", RegexOptions.Singleline | RegexOptions.Compiled);
     private static readonly Regex TemplateBindingInText = new(@"\{ui:Text\s[^""]*\{\s*TemplateBinding\b[^""]*", RegexOptions.Compiled);
+
+    private static readonly Regex EnumNameValue = new(@"""[^""]*\{\s*(?:Static|Dynamic)Resource\s+EnumToDisplayName\s*\}[^""]*""", RegexOptions.Compiled);
+
+    private static List<string> EnumNames(string axaml) =>
+        EnumNameValue.Matches(Comment.Replace(axaml, "")).Select(match => match.Value).ToList();
+
+    private static bool IsInText(string attribute) => attribute.StartsWith("\"{ui:Text ", StringComparison.Ordinal);
 
     private static IEnumerable<string> WrongForms(string axaml) =>
         TemplateBindingInText.Matches(Comment.Replace(axaml, "")).Select(match => match.Value);
@@ -49,5 +57,28 @@ public class TextExtensionRuleTests
     public void WrongForms_OtherForm_IsNotFound(string axaml)
     {
         Assert.Empty(WrongForms(axaml));
+    }
+
+    [Fact]
+    public void Scan_EnumToDisplayNameOutsideText_IsNotFound()
+    {
+        var uses = SourceTree.AxamlFiles()
+            .SelectMany(file => EnumNames(File.ReadAllText(file)).Select(use => (File: SourceTree.Relative(file), Value: use)))
+            .ToList();
+        var wrong = uses.Where(use => !IsInText(use.Value)).Select(use => $"{use.File}: {use.Value}").ToList();
+
+        Assert.True(uses.Count >= 4, $"Only {uses.Count} uses were found. The scan is broken.");
+        Assert.True(wrong.Count == 0, "Write {ui:Text {Binding Converter={StaticResource EnumToDisplayName}}}:"
+            + Environment.NewLine + string.Join(Environment.NewLine, wrong));
+    }
+
+    [Theory]
+    [InlineData("""<TextBlock Text="{ui:Text {Binding Converter={StaticResource EnumToDisplayName}}}" />""", true)]
+    [InlineData("""<TextBlock Text="{Binding Converter={StaticResource EnumToDisplayName}}" />""", false)]
+    [InlineData("""<TextBlock Tag="{ui:Text Play}" Text="{Binding Mode, Converter={StaticResource EnumToDisplayName}}" />""", false)]
+    [InlineData("""<Binding Path="Mode" Converter="{StaticResource EnumToDisplayName}" />""", false)]
+    public void EnumNames_AUse_IsRightOnlyInsideText(string axaml, bool isRight)
+    {
+        Assert.Equal(isRight, IsInText(Assert.Single(EnumNames(axaml))));
     }
 }

@@ -50,13 +50,11 @@ public class PseudoLanguageTests : IDisposable
     // The views below Views that still show an English text, and the steps of the plan that translate them.
     private static readonly (string Place, string Steps)[] NotYet =
     [
-        ("Assets/", "2.2, 2.6"),
-        ("ComboBoxEnumValue", "2.2"),
-        ("Compositing/", "2.2, 2.6, 4.4"),
+        ("Assets/", "2.6"),
+        ("Compositing/", "2.6, 4.4"),
         ("Curves/", "2.6"),
-        ("Entities/", "2.2, 2.6"),
-        ("Materials/", "2.2"),
-        ("Modulation/", "2.2, 2.6, 4.4"),
+        ("Entities/", "2.6"),
+        ("Modulation/", "2.6, 4.4"),
         ("Prefabs/", "2.6, 4.4"),
         ("Presets/", "3.6"),
         ("Preview/", "3.5"),
@@ -70,15 +68,17 @@ public class PseudoLanguageTests : IDisposable
         ("Shell/Networking/SettingsSync", "2.5"),
         ("Shell/Windows/MainWindow", "3.5"),
         ("Shell/Windows/WindowLog", "2.5"),
-        ("Tempo/", "2.2, 2.5, 3.5"),
+        ("Tempo/", "2.5, 3.5"),
         ("Text/", "2.6"),
-        ("Texturing/", "2.2, 2.4"),
+        ("Texturing/", "2.4"),
         ("Tree/", "2.6, 4.4"),
     ];
 
     // The texts of the finished views that stay in English until a later step.
-    private static readonly (string View, string Text, string Step)[] NotYetInPreferences =
+    private static readonly (string View, string Text, string Step)[] NotYetInFinishedViews =
     [
+        // A tooltip that VideoPlayer.axaml gives to its Direction.
+        ("ComboBoxEnumValue", "HAP only", "2.4"),
         ("Shell/Settings/SettingsAutoSave", "Windows Temp", "3.5"),
         ("Shell/Settings/SettingsShortcut", "None", "3.6"),
     ];
@@ -110,7 +110,7 @@ public class PseudoLanguageTests : IDisposable
         UiText.SetTable(Application.Current!, new TextTable(ShownTexts.All()
             .Select(text => text.English)
             .Distinct(StringComparer.OrdinalIgnoreCase)
-            .Select(text => KeyValuePair.Create(text, $"⟦{text}⟧"))));
+            .Select(text => KeyValuePair.Create(text, $"⟦{TextTable.English.Of(text)}⟧"))));
 
     // The path of each view below Views, by the name of its class.
     private static readonly Lazy<Dictionary<string, string>> ViewPaths = new(() =>
@@ -341,8 +341,8 @@ public class PseudoLanguageTests : IDisposable
             "Write these texts with {ui:Text ...} or UiText.Of, or add their source to ShownTexts:");
         AssertEmpty(NotYet.Where(entry => !found.Any(shown => Covers(entry.Place, shown.View))).Select(entry => entry.Place),
             "Remove these lines from NotYet, their views are done:");
-        AssertEmpty(NotYetInPreferences.Where(entry => !found.Contains((entry.View, entry.Text))).Select(entry => $"{entry.Text} in {entry.View}"),
-            "Remove these lines from NotYetInPreferences, their texts are done:");
+        AssertEmpty(NotYetInFinishedViews.Where(entry => !found.Contains((entry.View, entry.Text))).Select(entry => $"{entry.Text} in {entry.View}"),
+            "Remove these lines from NotYetInFinishedViews, their texts are done:");
         AssertEmpty(ViewsWithXaml().Except(opened).Except(NotOpened.Select(entry => entry.View)),
             "Open these views in this test, or add them to NotOpened with the reason:");
         AssertEmpty(NotOpened.Select(entry => entry.View).Where(opened.Contains),
@@ -351,7 +351,7 @@ public class PseudoLanguageTests : IDisposable
 
     private static bool IsNotYet((string View, string Text) shown) =>
         NotYet.Any(entry => Covers(entry.Place, shown.View))
-        || NotYetInPreferences.Any(entry => entry.View == shown.View && entry.Text == shown.Text);
+        || NotYetInFinishedViews.Any(entry => entry.View == shown.View && entry.Text == shown.Text);
 
     private static IEnumerable<string> ViewsWithXaml() =>
         typeof(ViewsAssemblyMarker).Assembly.GetTypes()

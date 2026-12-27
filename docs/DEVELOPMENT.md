@@ -577,7 +577,8 @@ are in `.claude/CLAUDE.md`, section Folders and names of the Studio.
   `EnumValuesExtension` lists the values of an enum for a list (`{Views:EnumValues {x:Type P:T}}`).
   A list with its own order is a static class next to its view, as `Text3DAlignments`.
   One exception: `BlendModeOrder` is next to its enum in `CMiX.Core/Shaders`, because several views use it.
-  The Studio shows an enum value with spaces: `ColorBurn` is Color Burn. `EnumToDisplayNameConverter` gives the text, and the style
+  The Studio shows an enum value with spaces: `ColorBurn` is Color Burn. `EnumToDisplayNameConverter` gives the text with its context (`BlendMode|Color Burn`),
+  so use it only inside `{ui:Text ...}`. The style
   `EnumValueStyles` (in `Shell/Themes/Styles`) sets it on every `ComboBoxCaptioned` and `ListBoxCaptioned`. A new list of enum values in one of them needs nothing.
   A value with a `[Description]` shows that text: `SRgb` is sRGB. The search of a list finds an entry by its code name and by the text that it shows.
   A behavior is next to the views it serves, for example `ModulatorHoverBehavior` in `Views/Modulation`.

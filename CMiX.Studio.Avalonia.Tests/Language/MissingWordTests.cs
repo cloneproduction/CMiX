@@ -26,16 +26,16 @@ public class MissingWordTests
 
     // The table gives a text with no word back in English, with no context.
     private static bool IsMissing(ShownText text, TextTable table) =>
-        !StaysInEnglish(text) && table.Of(text.English) == TextTable.English.Of(text.English);
+        !StaysInEnglish(text) && table.Of(text.English) == text.OnScreen;
 
     // Shift is the name of a key in a key hint, and a word of CMiX everywhere else.
     private static bool StaysInEnglish(ShownText text) =>
-        NamesInEnglish.Contains(text.English) || (text.Source == ShownTexts.KeyHint && NamesInEnglish.IsGesture(text.English));
+        NamesInEnglish.Contains(text.OnScreen) || (text.Source == ShownTexts.KeyHint && NamesInEnglish.IsGesture(text.OnScreen));
 
-    // Upper and lower case are the same word.
+    // Upper and lower case are the same word. A line has no context: BlendMode|Screen is Screen.
     private static List<IGrouping<string, ShownText>> Missing(IEnumerable<ShownText> texts, TextTable table) =>
         texts.Where(text => IsMissing(text, table))
-            .GroupBy(text => LineOf(text.English), StringComparer.OrdinalIgnoreCase)
+            .GroupBy(text => LineOf(text.OnScreen), StringComparer.OrdinalIgnoreCase)
             .ToList();
 
     private static string Lines(IEnumerable<string> lines) => Environment.NewLine + string.Join(Environment.NewLine, lines.Order(StringComparer.OrdinalIgnoreCase));
@@ -87,6 +87,7 @@ public class MissingWordTests
     [InlineData("Offset X", "Offset X")]
     [InlineData("Scale Mode", "Scale Mode")]
     [InlineData("First\nSecond", "First\\nSecond")]
+    [InlineData("BlendMode|Screen", "Screen")]
     public void Missing_ATextWithNoWord_IsFound(string english, string line)
     {
         Assert.Equal([line], MissingIn(english, "label"));
@@ -97,6 +98,7 @@ public class MissingWordTests
     {
         Assert.Empty(MissingIn("LISA", "label"));
         Assert.Empty(MissingIn("X", "label"));
+        Assert.Empty(MissingIn("FilterFormat|Lut", "label"));
         Assert.Empty(MissingIn("Shift", ShownTexts.KeyHint));
         Assert.Equal(["Shift"], MissingIn("Shift", "label"));
         Assert.Equal(["Alt+Drag"], MissingIn("Alt+Drag", ShownTexts.KeyHint));

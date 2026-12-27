@@ -14,15 +14,15 @@ public class EnumToDisplayNameConverterTests
         new EnumToDisplayNameConverter().Convert(value, typeof(string), null, CultureInfo.InvariantCulture);
 
     [Fact]
-    public void Convert_AnEnumValue_GivesItsNameWithSpaces()
+    public void Convert_AnEnumValue_GivesTheEnumAndItsNameWithSpaces()
     {
-        Assert.Equal("Color Burn", TextOf(BlendMode.ColorBurn));
+        Assert.Equal("BlendMode|Color Burn", TextOf(BlendMode.ColorBurn));
     }
 
     [Fact]
-    public void Convert_AnEnumValueWithADescription_GivesTheDescription()
+    public void Convert_AnEnumValueWithADescription_GivesTheEnumAndTheDescription()
     {
-        Assert.Equal("P-Norm A", TextOf(BlendMode.PNormA));
+        Assert.Equal("BlendMode|P-Norm A", TextOf(BlendMode.PNormA));
     }
 
     [Theory]

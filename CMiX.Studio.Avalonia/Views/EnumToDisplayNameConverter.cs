@@ -8,13 +8,14 @@ using CMiX.Core.Factories;
 
 namespace CMiX.Studio.Avalonia.Views;
 
-// The text of an enum value: its Description, else its name with spaces. Any other value keeps its ToString.
+// The text of an enum value for the table of words: BlendMode|Color Burn. The part before the line is the context, the name of the enum.
+// Use it only inside {ui:Text ...}, which does not show the context. Any other value keeps its ToString.
 public class EnumToDisplayNameConverter : IValueConverter
 {
     public object? Convert(object? value, Type targetType, object? parameter, CultureInfo culture)
     {
         if (value is Enum enumValue)
-            return TypeDisplayName.OfValue(enumValue);
+            return $"{enumValue.GetType().Name}|{TypeDisplayName.OfValue(enumValue)}";
 
         return value?.ToString();
     }
