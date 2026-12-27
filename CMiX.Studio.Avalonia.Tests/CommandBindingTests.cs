@@ -373,7 +373,7 @@ public class CommandBindingTests : IDisposable
     }
 
     [AvaloniaFact]
-    public void SelectorPreset_MinusOfAUserEntry_RunsTheRemovePresetCommand()
+    public void SelectorPreset_BinOfAUserEntry_RunsTheRemovePresetCommand()
     {
         using var presetsRoot = TempFolder.Create("presets");
         var provider = TestServiceProviderFactory.Create(services =>
@@ -395,10 +395,10 @@ public class CommandBindingTests : IDisposable
         Dispatcher.UIThread.RunJobs();
         var mine = selector.ShaderPreset.CurrentPreset!;
 
-        var minus = selector.List.EntryOf(selector.List.Groups!.Single().Items.Single(item => item.Text == "Mine"))!
+        var bin = selector.List.EntryOf(selector.List.Groups!.Single().Items.Single(item => item.Text == "Mine"))!
             .GetVisualDescendants().OfType<CMiX.UI.Controls.Buttons.ButtonIcon>().Single();
 
-        Assert.Same(selector.ShaderPreset.RemovePresetCommand, minus.Command);
-        Assert.Same(mine, minus.CommandParameter);
+        Assert.Same(selector.ShaderPreset.RemovePresetCommand, bin.Command);
+        Assert.Same(mine, bin.CommandParameter);
     }
 }

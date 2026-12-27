@@ -151,19 +151,19 @@ public class SelectorPresetTests : IDisposable
         return (ContentControl)selector.List.EntryOf(item)!;
     }
 
-    private static ButtonIcon? MinusOf(Control entry) => entry.GetVisualDescendants().OfType<ButtonIcon>().SingleOrDefault();
+    private static ButtonIcon? BinOf(Control entry) => entry.GetVisualDescendants().OfType<ButtonIcon>().SingleOrDefault();
 
-    // Moves the pointer over the entry, so its minus shows, and clicks the minus. The mouse is the one of the top level of the popup.
-    private static void ClickMinus(Screen screen, string name)
+    // Moves the pointer over the entry, so its bin shows, and clicks the bin. The mouse is the one of the top level of the popup.
+    private static void ClickBin(Screen screen, string name)
     {
         var entry = OpenEntryOf(screen, name);
         var host = TopLevel.GetTopLevel(entry)!;
         host.MouseMove(entry.TranslatePoint(new Point(entry.Bounds.Width / 2, entry.Bounds.Height / 2), host)!.Value);
         screen.Window.Settle();
-        var minus = MinusOf(entry)!;
-        Assert.True(minus.IsEffectivelyVisible);
+        var bin = BinOf(entry)!;
+        Assert.True(bin.IsEffectivelyVisible);
 
-        PopupMouse.ClickEntry(minus);
+        PopupMouse.ClickEntry(bin);
         screen.Window.Settle();
     }
 
@@ -603,22 +603,22 @@ public class SelectorPresetTests : IDisposable
         screen.Selector.ShaderPreset!.TrySavePreset("Mine");
         Dispatcher.UIThread.RunJobs();
 
-        var minus = MinusOf(OpenEntryOf(screen, "Mine"));
+        var bin = BinOf(OpenEntryOf(screen, "Mine"));
 
-        Assert.NotNull(minus);
-        Assert.Equal("Remove", minus!.IconKey);
-        Assert.Null(MinusOf(OpenEntryOf(screen, "Dots")));
+        Assert.NotNull(bin);
+        Assert.Equal("Remove", bin!.IconKey);
+        Assert.Null(BinOf(OpenEntryOf(screen, "Dots")));
     }
 
     [AvaloniaFact]
-    public void ClickMinus_OfAUserPresetThatIsNotCurrent_RemovesTheFileAndTheEntryAndKeepsTheListOpen()
+    public void ClickBin_OfAUserPresetThatIsNotCurrent_RemovesTheFileAndTheEntryAndKeepsTheListOpen()
     {
         var screen = Show(typeof(Mosaic));
         screen.Selector.ShaderPreset!.TrySavePreset("Mine");
         Pick(screen, "Dots");
         Assert.True(File.Exists(FileOf("Mine")));
 
-        ClickMinus(screen, "Mine");
+        ClickBin(screen, "Mine");
 
         Assert.False(File.Exists(FileOf("Mine")));
         Assert.Empty(screen.Files.Read(typeof(MosaicModel)));
@@ -628,13 +628,13 @@ public class SelectorPresetTests : IDisposable
     }
 
     [AvaloniaFact]
-    public void ClickMinus_OfTheCurrentUserPreset_RemovesTheFileAndShowsNoPreset()
+    public void ClickBin_OfTheCurrentUserPreset_RemovesTheFileAndShowsNoPreset()
     {
         var screen = Show(typeof(Mosaic));
         screen.Selector.ShaderPreset!.TrySavePreset("Mine");
         Dispatcher.UIThread.RunJobs();
 
-        ClickMinus(screen, "Mine");
+        ClickBin(screen, "Mine");
 
         Assert.Empty(screen.Files.Read(typeof(MosaicModel)));
         Assert.False(File.Exists(FileOf("Mine")));
@@ -758,7 +758,7 @@ public class SelectorPresetTests : IDisposable
     }
 
     [AvaloniaFact]
-    public void Groups_WithAUserFileOfAFactoryName_HoldTheFactoryPresetOnlyAndItHasNoMinus()
+    public void Groups_WithAUserFileOfAFactoryName_HoldTheFactoryPresetOnlyAndItHasNoBin()
     {
         var mosaic = TestServiceProviderFactory.Create().GetRequiredService<ControlFactory>().Create(typeof(Mosaic));
         new PresetFiles(presetsRoot.Path).Write(mosaic.ToModel(), "Dots");
@@ -767,7 +767,7 @@ public class SelectorPresetTests : IDisposable
         var item = Assert.Single(Assert.Single(screen.Selector.ShaderPreset!.Groups).Items, item => item.Text == "Dots");
 
         Assert.False(screen.Selector.ShaderPreset.CanRemove((Preset)item.Value!));
-        Assert.Null(MinusOf(OpenEntryOf(screen, "Dots")));
+        Assert.Null(BinOf(OpenEntryOf(screen, "Dots")));
         Assert.True(File.Exists(FileOf("Dots")));
     }
 
@@ -938,7 +938,7 @@ public class SelectorPresetTests : IDisposable
         var screen = Show(typeof(Mosaic));
         TypeNewName(screen, "Mine");
         ClickAdd(screen);
-        ClickMinus(screen, "Mine");
+        ClickBin(screen, "Mine");
         screen.Selector.Toggle.IsChecked = false;
 
         WheelOverBox(screen, -1, RawInputModifiers.Control);
