@@ -9,9 +9,8 @@
 
     <ui:StackPanelPositioned>
 
-        <!-- Mode OneWay stops the TwoWay default from writing the formatted string back. -->
         <ui:DragValue
-            Caption="{Binding Caption, StringFormat='{}{0} X', ElementName=vectorXYZ, Mode=OneWay}"
+            Caption="{Binding Caption, StringFormat='{}{0} X', ElementName=vectorXYZ}"
             DataContext="{Binding X}"
             ResetAllCommand="{Binding DataContext.ResetAllCommand, ElementName=vectorXYZ}"
             ResetCommand="{Binding ResetCommand}"

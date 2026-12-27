@@ -3,7 +3,6 @@
 
 using System;
 using Avalonia;
-using Avalonia.Data;
 using CMiX.UI.Controls.Parts;
 
 namespace CMiX.UI.Controls.Toggles;
@@ -13,7 +12,7 @@ namespace CMiX.UI.Controls.Toggles;
 public class ToggleButtonCaptioned : ToggleButtonCMiX, ICaptioned
 {
     public static readonly StyledProperty<string> CaptionProperty =
-        AvaloniaProperty.Register<ToggleButtonCaptioned, string>(nameof(Caption), string.Empty, defaultBindingMode: BindingMode.TwoWay);
+        AvaloniaProperty.Register<ToggleButtonCaptioned, string>(nameof(Caption), string.Empty);
 
     public string Caption
     {

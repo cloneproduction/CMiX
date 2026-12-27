@@ -9,7 +9,7 @@
     <ui:ComboBoxCaptioned
         x:Name="comboBox"
         ui:PositionedControl.Position="{Binding (ui:PositionedControl.Position), ElementName=comboBoxFontFamily}"
-        Caption="{Binding Caption, ElementName=comboBoxFontFamily, Mode=OneWay}"
+        Caption="{Binding Caption, ElementName=comboBoxFontFamily}"
         IsSearchable="True"
         ItemsSource="{x:Static ViewsText:FontFamilies.SortedByName}"
         ResetCommand="{Binding ResetCommand}"

@@ -9,7 +9,7 @@
     <ui:StackPanelPositioned>
 
         <ui:DragValueInteger
-            Caption="{Binding Caption, StringFormat='{}{0} X', ElementName=integer2Value, Mode=OneWay}"
+            Caption="{Binding Caption, StringFormat='{}{0} X', ElementName=integer2Value}"
             DataContext="{Binding X}"
             Minimum="{Binding Minimum, ElementName=integer2Value, Mode=OneWay}"
             ResetAllCommand="{Binding DataContext.ResetAllCommand, ElementName=integer2Value}"

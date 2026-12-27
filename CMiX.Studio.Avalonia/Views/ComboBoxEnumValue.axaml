@@ -8,7 +8,7 @@
     <ui:ComboBoxCaptioned
         x:Name="comboBox"
         ui:PositionedControl.Position="{Binding (ui:PositionedControl.Position), ElementName=comboBoxEnumValue}"
-        Caption="{Binding Caption, ElementName=comboBoxEnumValue, Mode=OneWay}"
+        Caption="{Binding Caption, ElementName=comboBoxEnumValue}"
         DisabledItems="{Binding DisabledItems, ElementName=comboBoxEnumValue}"
         IsSearchable="{Binding IsSearchable, ElementName=comboBoxEnumValue}"
         ResetCommand="{Binding ResetCommand}"

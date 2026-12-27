@@ -21,7 +21,7 @@ public class ButtonCaptioned : Button, ICaptioned
     }
 
     public static readonly StyledProperty<string> CaptionProperty =
-        AvaloniaProperty.Register<ButtonCaptioned, string>(nameof(Caption), string.Empty, defaultBindingMode: BindingMode.TwoWay);
+        AvaloniaProperty.Register<ButtonCaptioned, string>(nameof(Caption), string.Empty);
 
     public string Caption
     {

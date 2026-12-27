@@ -32,7 +32,7 @@
                 <Setter Property="Minimum" Value="{Binding Minimum, ElementName=vectorModulatable}" />
             </Style>
             <Style Selector="ContentPresenter:nth-child(1) > :is(Modulation|UserControlLimitedModulatable)">
-                <Setter Property="Caption" Value="{Binding Caption, ElementName=vectorModulatable, StringFormat='{}{0} X', Mode=OneWay}" />
+                <Setter Property="Caption" Value="{Binding Caption, ElementName=vectorModulatable, StringFormat='{}{0} X'}" />
             </Style>
             <Style Selector="ContentPresenter:nth-child(2) > :is(Modulation|UserControlLimitedModulatable)">
                 <Setter Property="Caption" Value="Y" />

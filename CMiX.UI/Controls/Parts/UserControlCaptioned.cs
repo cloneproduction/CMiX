@@ -3,7 +3,6 @@
 
 using Avalonia;
 using Avalonia.Controls;
-using Avalonia.Data;
 
 namespace CMiX.UI.Controls.Parts;
 
@@ -11,7 +10,7 @@ namespace CMiX.UI.Controls.Parts;
 public class UserControlCaptioned : UserControl, ICaptioned
 {
     public static readonly StyledProperty<string> CaptionProperty =
-        AvaloniaProperty.Register<UserControlCaptioned, string>(nameof(Caption), string.Empty, defaultBindingMode: BindingMode.TwoWay);
+        AvaloniaProperty.Register<UserControlCaptioned, string>(nameof(Caption), string.Empty);
 
     public string Caption
     {

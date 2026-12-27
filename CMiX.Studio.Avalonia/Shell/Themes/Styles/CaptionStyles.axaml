@@ -6,24 +6,24 @@
     xmlns:ViewsText="clr-namespace:CMiX.Studio.Avalonia.Views.Text"
     xmlns:ui="https://github.com/cloneproduction/CMiX.UI">
 
-    <!-- An editor shows the label of its value. A caption written on the row wins. OneWay: a written caption never changes the label. -->
+    <!-- An editor shows the label of its value. A caption written on the row wins. -->
     <Style Selector=":is(Modulation|UserControlModulatable):not(Modulation|ButtonModulatorAssign)">
-        <Setter Property="Caption" Value="{Binding Label, Mode=OneWay}" />
+        <Setter Property="Caption" Value="{Binding Label}" />
     </Style>
 
     <!-- A color selector shows the label of its color, with the same rules. -->
     <Style Selector="ui|SelectorColor">
-        <Setter Property="Caption" Value="{Binding Label, Mode=OneWay}" />
+        <Setter Property="Caption" Value="{Binding Label}" />
     </Style>
 
     <!-- A vector editor shows the label of its vector, with the same rules. -->
     <Style Selector="ui|EditorVector2, ui|EditorVector3, ui|EditorInteger2">
-        <Setter Property="Caption" Value="{Binding Label, Mode=OneWay}" />
+        <Setter Property="Caption" Value="{Binding Label}" />
     </Style>
 
     <!-- The combo box of an enum value or of a font family shows the label of its Value, with the same rules. -->
     <Style Selector="Views|ComboBoxEnumValue, ViewsText|ComboBoxFontFamily">
-        <Setter Property="Caption" Value="{Binding Value.Label, RelativeSource={RelativeSource Self}, Mode=OneWay}" />
+        <Setter Property="Caption" Value="{Binding Value.Label, RelativeSource={RelativeSource Self}}" />
     </Style>
 
 </Styles>

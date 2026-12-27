@@ -10,7 +10,7 @@
 
     <ui:DragValueInteger
         ui:PositionedControl.Position="{Binding (ui:PositionedControl.Position), ElementName=dragValueIntegerModulatable}"
-        Caption="{Binding Caption, ElementName=dragValueIntegerModulatable, Mode=OneWay}"
+        Caption="{Binding Caption, ElementName=dragValueIntegerModulatable}"
         ui:ControlTitle.Text="{Binding (ui:ControlTitle.Text), ElementName=dragValueIntegerModulatable}"
         IsReadOnly="{Binding IsModulated}"
         Maximum="{Binding Maximum, ElementName=dragValueIntegerModulatable}"

@@ -192,7 +192,7 @@ public class DragValue : TemplatedControl, IValueText, ICaptioned, IEditableValu
     }
 
     public static readonly StyledProperty<string> CaptionProperty =
-        AvaloniaProperty.Register<DragValue, string>(nameof(Caption), string.Empty, defaultBindingMode: BindingMode.TwoWay);
+        AvaloniaProperty.Register<DragValue, string>(nameof(Caption), string.Empty);
     public string Caption
     {
         get => GetValue(CaptionProperty);
