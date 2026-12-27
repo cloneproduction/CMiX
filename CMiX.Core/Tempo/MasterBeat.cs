@@ -124,20 +124,14 @@ public partial class MasterBeat : ReceivableControl, IControl
     }
 
     [RelayCommand]
-    public void Multiply() => _transactions.RecordAsOneStep(this, () =>
-    {
-        Index.Value = Math.Clamp(Index.Value - 1, MinIndex, MaxIndex);
-        int midIndex = Index.Value + MasterBeatModel.CenterIndex;
-        BeatIndex.Value = midIndex;
-        Period.Value = Periods[midIndex];
-        OnPropertyChanged(nameof(BPM));
-        OnPropertyChanged(nameof(Periods));
-    });
+    public void Multiply() => StepRate(-1);
 
     [RelayCommand]
-    public void Divide() => _transactions.RecordAsOneStep(this, () =>
+    public void Divide() => StepRate(1);
+
+    private void StepRate(int indexChange) => _transactions.RecordAsOneStep(this, () =>
     {
-        Index.Value = Math.Clamp(Index.Value + 1, MinIndex, MaxIndex);
+        Index.Value = Math.Clamp(Index.Value + indexChange, MinIndex, MaxIndex);
         int midIndex = Index.Value + MasterBeatModel.CenterIndex;
         BeatIndex.Value = midIndex;
         Period.Value = Periods[midIndex];

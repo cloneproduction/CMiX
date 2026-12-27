@@ -60,6 +60,33 @@ public class MasterBeatTests
     }
 
     [Fact]
+    public void Divide_OfTheMasterBeat_IsOneStep()
+    {
+        masterBeat.Divide();
+
+        Assert.Equal(1, masterBeat.Index.Value);
+        Assert.Equal(1, undoManager.StepCount);
+    }
+
+    [Fact]
+    public void Multiply_PastTheLowestIndex_StaysAtTheLimit()
+    {
+        for (var i = 0; i < 4; i++)
+            masterBeat.Multiply();
+
+        Assert.Equal(-3, masterBeat.Index.Value);
+    }
+
+    [Fact]
+    public void Divide_PastTheHighestIndex_StaysAtTheLimit()
+    {
+        for (var i = 0; i < 4; i++)
+            masterBeat.Divide();
+
+        Assert.Equal(3, masterBeat.Index.Value);
+    }
+
+    [Fact]
     public void BPM_TypedAfterMultiply_GivesTheModulatorsTheTypedTempo()
     {
         foreach (var bpm in new[] { 120f, 90f })
