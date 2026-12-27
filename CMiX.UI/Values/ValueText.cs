@@ -33,4 +33,13 @@ internal static class ValueText
                 || double.TryParse(text, style, CultureInfo.CurrentCulture, out value))
                && double.IsFinite(value);
     }
+
+    // A number of a pasted text, in the invariant format. NaN and a value outside the limits give false.
+    public static bool TryParseNumber(string text, float minimum, float maximum, out float value)
+    {
+        if (!float.TryParse(text.Trim(), NumberStyles.Float, CultureInfo.InvariantCulture, out value))
+            return false;
+
+        return value >= minimum && value <= maximum;
+    }
 }

@@ -51,10 +51,7 @@ internal static class RampText
         if (!Color.TryParse(pieces[0].Trim(), out var color))
             return false;
 
-        if (!float.TryParse(pieces[1].Trim(), NumberStyles.Float, CultureInfo.InvariantCulture, out var position))
-            return false;
-
-        if (position < 0f || position > 1f)
+        if (!ValueText.TryParseNumber(pieces[1], 0f, 1f, out var position))
             return false;
 
         stop = new RampStop(position, ValueText.Format(color));

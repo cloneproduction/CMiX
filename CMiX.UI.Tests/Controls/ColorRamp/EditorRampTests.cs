@@ -716,4 +716,21 @@ public class EditorRampTests
         Assert.False(valueText.CanPasteValueText("red"));
         Assert.False(valueText.CanPasteValueText("#FF000000@0,#FFFFFFFF@2"));
     }
+
+    [AvaloniaTheory]
+    [InlineData("#FF000000@NaN,#FFFFFFFF@1")]
+    [InlineData("#FF000000@0,#FF808080@NaN,#FFFFFFFF@1")]
+    [InlineData("#FF000000@0,#FFFFFFFF@Infinity")]
+    [InlineData("#FF000000@0,#FFFFFFFF@")]
+    public void ValueText_APositionThatIsNotANumberFromZeroToOne_KeepsTheStops(string text)
+    {
+        var shown = Show();
+        var before = RampText.Format(shown.Editor.Ramp!);
+        IValueText valueText = shown.Editor;
+
+        Assert.False(valueText.CanPasteValueText(text));
+        valueText.PasteValueText(text);
+
+        Assert.Equal(before, RampText.Format(shown.Editor.Ramp!));
+    }
 }

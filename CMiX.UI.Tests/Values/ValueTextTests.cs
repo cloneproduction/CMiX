@@ -53,6 +53,54 @@ public class ValueTextTests
         Assert.False(ValueText.TryParse(text, out _));
     }
 
+    [Theory]
+    [InlineData("0.5", 0.5f)]
+    [InlineData("0", 0f)]
+    [InlineData("1", 1f)]
+    [InlineData("  0.25  ", 0.25f)]
+    [InlineData("\t0.25\n", 0.25f)]
+    [InlineData("5E-1", 0.5f)]
+    public void TryParseNumber_AValueInsideTheLimits_GivesTheValue(string text, float expected)
+    {
+        Assert.True(ValueText.TryParseNumber(text, 0f, 1f, out var value));
+        Assert.Equal(expected, value);
+    }
+
+    [Theory]
+    [InlineData("-1", -1f)]
+    [InlineData("1", 1f)]
+    public void TryParseNumber_AValueAtALimitBelowZero_GivesTheValue(string text, float expected)
+    {
+        Assert.True(ValueText.TryParseNumber(text, -1f, 1f, out var value));
+        Assert.Equal(expected, value);
+    }
+
+    [Theory]
+    [InlineData("-0.001")]
+    [InlineData("1.001")]
+    [InlineData("NaN")]
+    [InlineData("Infinity")]
+    [InlineData("-Infinity")]
+    [InlineData("")]
+    [InlineData("   ")]
+    [InlineData("abc")]
+    [InlineData("0.5f")]
+    public void TryParseNumber_NotANumberInsideTheLimits_ReturnsFalse(string text)
+    {
+        Assert.False(ValueText.TryParseNumber(text, 0f, 1f, out _));
+    }
+
+    [Fact]
+    public void TryParseNumber_ACommaDecimalInACommaCulture_ReturnsFalse()
+    {
+        WithCulture(CommaCulture(), () =>
+        {
+            Assert.False(ValueText.TryParseNumber("0,5", 0f, 1f, out _));
+            Assert.True(ValueText.TryParseNumber("0.5", 0f, 1f, out var value));
+            Assert.Equal(0.5f, value);
+        });
+    }
+
     [Fact]
     public void FormatDisplay_Double_GivesThreeDecimals()
     {

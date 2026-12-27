@@ -4,6 +4,7 @@
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
+using CMiX.UI.Values;
 
 namespace CMiX.UI.Controls.Curves;
 
@@ -83,22 +84,14 @@ internal static class CurveText
         if (fields.Length != 4)
             return false;
 
-        if (!TryParseNumber(fields[0], 0f, 1f, out var x))
+        if (!ValueText.TryParseNumber(fields[0], 0f, 1f, out var x))
             return false;
-        if (!TryParseNumber(fields[1], 0f, 1f, out var y))
+        if (!ValueText.TryParseNumber(fields[1], 0f, 1f, out var y))
             return false;
-        if (!TryParseNumber(fields[3], -1f, 1f, out var bend))
+        if (!ValueText.TryParseNumber(fields[3], -1f, 1f, out var bend))
             return false;
 
         point = new CurvePoint(x, y, ShapeOf(fields[2].Trim().ToUpperInvariant()), bend);
         return true;
-    }
-
-    private static bool TryParseNumber(string field, float minimum, float maximum, out float value)
-    {
-        if (!float.TryParse(field.Trim(), NumberStyles.Float, CultureInfo.InvariantCulture, out value))
-            return false;
-
-        return value >= minimum && value <= maximum;
     }
 }

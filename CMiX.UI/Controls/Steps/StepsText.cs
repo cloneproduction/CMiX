@@ -4,6 +4,7 @@
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
+using CMiX.UI.Values;
 
 namespace CMiX.UI.Controls.Steps;
 
@@ -29,9 +30,7 @@ internal static class StepsText
 
         foreach (var part in parts)
         {
-            if (!float.TryParse(part.Trim(), NumberStyles.Float, CultureInfo.InvariantCulture, out var value))
-                return false;
-            if (float.IsNaN(value) || value < 0f || value > 1f)
+            if (!ValueText.TryParseNumber(part, 0f, 1f, out var value))
                 return false;
             parsed.Add(value);
         }
