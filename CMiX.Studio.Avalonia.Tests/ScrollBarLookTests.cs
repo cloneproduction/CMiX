@@ -10,6 +10,7 @@ using CMiX.Studio.Avalonia.Tests.Support;
 using CMiX.Studio.Avalonia.Views;
 using CMiX.Studio.Avalonia.Views.Compositing;
 using CMiX.Studio.Avalonia.Views.Shell.Areas;
+using CMiX.UI.Controls.Parts;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 using Composition = CMiX.Core.Compositing.Composition;
@@ -42,7 +43,7 @@ public class ScrollBarLookTests : IDisposable
         {
             "Inspector" => new PanelInspector { DataContext = viewModel.ProjectTree },
             "Settings" => new TabSettings { DataContext = viewModel },
-            "Entities" => new TabEntities { DataContext = viewModel },
+            "Entities" => new PanelMainTabs { DataContext = viewModel },
             "Composition" => new TabComposition { DataContext = viewModel },
             _ => throw new ArgumentOutOfRangeException(nameof(name)),
         };
@@ -54,7 +55,20 @@ public class ScrollBarLookTests : IDisposable
         TestServiceProviderFactory.Pump();
         window.UpdateLayout();
 
+        if (panel is PanelMainTabs)
+            return (window, ViewerOfTheEntitiesTab(panel, window));
         return (window, ViewerOf(panel));
+    }
+
+    // The Entities tab of the main tabs is a TabRepository. Its content is its scroll viewer.
+    private static ScrollViewer ViewerOfTheEntitiesTab(UserControl mainTabs, Window window)
+    {
+        var tabs = mainTabs.GetVisualDescendants().OfType<TabControl>().First();
+        var tab = tabs.Items.OfType<TabItem>().Single(item => item.Header is AppIcon icon && icon.IconKey == "Geometry");
+        tabs.SelectedItem = tab;
+        TestServiceProviderFactory.Pump();
+        window.UpdateLayout();
+        return (ScrollViewer)tab.Content!;
     }
 
     private static ScrollViewer ViewerOf(UserControl panel)

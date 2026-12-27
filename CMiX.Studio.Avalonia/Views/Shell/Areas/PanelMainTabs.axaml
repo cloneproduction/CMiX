@@ -3,6 +3,7 @@
     xmlns="https://github.com/avaloniaui"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:Modulators="clr-namespace:CMiX.Core.Modulation.Modulators;assembly=CMiX.Core"
+    xmlns:Entities="clr-namespace:CMiX.Core.Entities;assembly=CMiX.Core"
     xmlns:Cameras="clr-namespace:CMiX.Core.Rendering.Cameras;assembly=CMiX.Core"
     xmlns:Lights="clr-namespace:CMiX.Core.Rendering.Lights;assembly=CMiX.Core"
     xmlns:TextureSources="clr-namespace:CMiX.Core.Texturing.Sources;assembly=CMiX.Core"
@@ -10,6 +11,7 @@
     xmlns:Areas="clr-namespace:CMiX.Studio.Avalonia.Views.Shell.Areas"
     xmlns:Menus="clr-namespace:CMiX.Studio.Avalonia.Views.Shell.Menus"
     xmlns:Views="clr-namespace:CMiX.Studio.Avalonia.Views"
+    xmlns:ViewsEntities="clr-namespace:CMiX.Studio.Avalonia.Views.Entities"
     xmlns:ViewsPrefabs="clr-namespace:CMiX.Studio.Avalonia.Views.Prefabs">
 
     <!-- The tabs of the app. The DataContext is the Main.
@@ -32,16 +34,22 @@
 
             </TabItem>
 
-            <TabItem Theme="{StaticResource TabItemHorizontal}">
-                <TabItem.Header>
-                    <ui:AppIcon
-                        IconKey="Geometry"
-                        ToolTip.Tip="Entities" />
-                </TabItem.Header>
-
-                <Areas:TabEntities />
-
-            </TabItem>
+            <ViewsPrefabs:TabRepository
+                DataContext="{Binding EntityManager}"
+                Icon="Geometry"
+                ItemsSource="{Binding ControlRepository.Entities}"
+                EntryMenu="Repository"
+                ToolTipText="Entities">
+                <ViewsPrefabs:TabRepository.AddContent>
+                    <Button
+                        Command="{Binding AddItemCommand}"
+                        CommandParameter="{x:Type Entities:Entity}"
+                        Content="New Entity" />
+                </ViewsPrefabs:TabRepository.AddContent>
+                <ViewsPrefabs:TabRepository.EditingPanel>
+                    <ViewsEntities:PanelEntity />
+                </ViewsPrefabs:TabRepository.EditingPanel>
+            </ViewsPrefabs:TabRepository>
 
             <ViewsPrefabs:TabRepository
                 DataContext="{Binding TextureManager}"

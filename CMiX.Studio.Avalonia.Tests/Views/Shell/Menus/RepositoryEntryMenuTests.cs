@@ -74,9 +74,7 @@ public class RepositoryEntryMenuTests : IDisposable
             : kind == typeof(LightEntity) ? viewModel.LightManager
             : viewModel.EntityManager;
         var tabs = TestServiceProviderFactory.MainTabControl(window);
-        tabs.SelectedItem = kind == typeof(Entity)
-            ? tabs.Items.OfType<TabItem>().Single(tab => tab.Content is CMiX.Studio.Avalonia.Views.Shell.Areas.TabEntities)
-            : tabs.Items.OfType<TabRepository>().Single(tab => ReferenceEquals(tab.DataContext, manager));
+        tabs.SelectedItem = tabs.Items.OfType<TabRepository>().Single(tab => ReferenceEquals(tab.DataContext, manager));
         Dispatcher.UIThread.RunJobs();
         for (var i = 0; i < count; i++)
             manager.AddItem(kind);

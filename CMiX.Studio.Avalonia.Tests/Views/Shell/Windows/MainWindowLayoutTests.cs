@@ -389,9 +389,7 @@ public class MainWindowLayoutTests : IDisposable
     {
         var (_, window, viewModel) = windows.ShowMainWindow();
         viewModel.EntityManager.AddItem(typeof(Entity));
-        var tabs = TestServiceProviderFactory.MainTabControl(window);
-        tabs.SelectedItem = tabs.Items.OfType<TabItem>().First(t => t.Content?.GetType().Name == "TabEntities");
-        TestServiceProviderFactory.Pump();
+        TestServiceProviderFactory.SelectMainTab(window, "Geometry");
 
         var card = window.GetVisualDescendants().OfType<ExpanderIndented>().First();
         var sidePanel = Brightness((IBrush)Application.Current!.FindResource("SurfaceSideBrush")!);
