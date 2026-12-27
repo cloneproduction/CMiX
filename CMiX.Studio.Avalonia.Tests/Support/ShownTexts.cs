@@ -1,0 +1,284 @@
+// SPDX-FileCopyrightText: 2017-2026 CloneProduction Shanghai Company Limited and CMiX contributors
+// SPDX-License-Identifier: LGPL-3.0-or-later
+
+using System.Collections;
+using System.Globalization;
+using System.Reflection;
+using System.Text.RegularExpressions;
+using System.Xml.Linq;
+using CMiX.Core.Colors;
+using CMiX.Core.Curves;
+using CMiX.Core.Factories;
+using CMiX.Core.Modulation.Modifiers;
+using CMiX.Core.Modulation.Modulators;
+using CMiX.Core.Presets;
+using CMiX.Core.Texturing;
+using CMiX.Core.Texturing.Filters;
+using CMiX.Core.Texturing.Sources;
+using CMiX.Foundation;
+using CMiX.Foundation.BaseControls;
+using CMiX.Foundation.Networking.Status;
+using CMiX.Studio.Avalonia.Shell.Areas;
+using CMiX.Studio.Avalonia.Shell.Settings.Shortcuts;
+using CMiX.Studio.Avalonia.Tree.Add;
+using CMiX.Studio.Avalonia.Tree.Kinds;
+using CMiX.Studio.Avalonia.Tree.Nodes;
+using CMiX.Studio.Avalonia.Views.Shell.Networking;
+using CMiX.Studio.Avalonia.Views.Texturing;
+using CMiX.Studio.Avalonia.Views.Tree;
+using CMiX.UI.Entries;
+using CMiX.UI.Values;
+using Microsoft.Extensions.DependencyInjection;
+
+namespace CMiX.Studio.Avalonia.Tests.Support;
+
+// The English texts that CMiX shows through the table of words: the keys of a file of words.
+// They come from the source files, from the types and the real objects of the Core, and from the tables of the Studio.
+internal static class ShownTexts
+{
+    // The Source of the keys and the words of the key hints.
+    public const string KeyHint = "key hint";
+
+    private const int DeepestValue = 9;
+    private const string Quoted = @"""((?:[^""\\\r\n]|\\.)*)""";
+
+    private static readonly string[] CaptionNames = ["Caption", "AddCaption", "LeftCaption", "RightCaption"];
+
+    private static readonly Regex TextInAxaml = new(@"\{ui:Text\s+(?:'([^']*)'|([^{'\s][^,}]*))", RegexOptions.Compiled);
+    private static readonly Regex TextInCSharp = new(@"\bUiText\.(?:Of|Format|Binding)\(\s*" + Quoted, RegexOptions.Compiled);
+    private static readonly Regex CaptionInCSharp =
+        new(@"(?:nameof\(\w*Caption\),|\bCaptionProperty\.OverrideDefaultValue<\w+>\(|\bCaption\s*=)\s*" + Quoted, RegexOptions.Compiled);
+    private static readonly Regex KeyHintLine =
+        new(@"^(?!\s*//).*(?:\bnew KeyHint\(|\bKeyHint\.Of\(|\bKeyHint \w+ = new\().*$", RegexOptions.Compiled | RegexOptions.Multiline);
+    private static readonly Regex QuotedText = new(Quoted, RegexOptions.Compiled);
+
+    // Call it in an AvaloniaFact: some of the texts come from real controls.
+    public static List<ShownText> All()
+    {
+        var provider = TestServiceProviderFactory.Create();
+        var factory = provider.GetRequiredService<ControlFactory>();
+        return SourceTree.AxamlFiles().SelectMany(file => InAxaml(File.ReadAllText(file), PlaceOf(file)))
+            .Concat(SourceTree.CSharpFiles().SelectMany(file => InCSharp(File.ReadAllText(file), PlaceOf(file))))
+            .Concat(OfTextureInputs())
+            .Concat(OfTheMouse())
+            .Concat(OfTheCore(factory))
+            .Concat(OfTheColorChannels((ColorModifier)factory.Create(typeof(ColorModifier))))
+            .Concat(OfThePresets())
+            .Concat(OfTheTables(provider.GetRequiredService<ShortcutTable>()))
+            .Where(text => text.English.Any(char.IsLetter))
+            .Distinct()
+            .ToList();
+    }
+
+    private static string PlaceOf(string file) => SourceTree.Relative(file).Replace('\\', '/');
+
+    internal static IEnumerable<ShownText> InAxaml(string axaml, string place)
+    {
+        foreach (var element in XDocument.Parse(axaml).Descendants())
+        {
+            foreach (var attribute in element.Attributes())
+            {
+                foreach (Match match in TextInAxaml.Matches(attribute.Value))
+                    yield return new ShownText((match.Groups[1].Value + match.Groups[2].Value).Trim(), "text in XAML", place);
+
+                if (IsCaption(element, attribute) && !attribute.Value.StartsWith('{'))
+                    yield return new ShownText(attribute.Value, "caption in XAML", place);
+            }
+        }
+    }
+
+    // A caption of an element, or the value of a setter of a caption.
+    private static bool IsCaption(XElement element, XAttribute attribute)
+    {
+        if (element.Name.LocalName == "Setter")
+            return attribute.Name.LocalName == "Value" && CaptionNames.Contains(element.Attribute("Property")?.Value);
+
+        return CaptionNames.Contains(attribute.Name.LocalName);
+    }
+
+    internal static IEnumerable<ShownText> InCSharp(string code, string place)
+    {
+        foreach (Match match in TextInCSharp.Matches(code))
+            yield return new ShownText(Regex.Unescape(match.Groups[1].Value), "text in C#", place);
+
+        foreach (Match match in CaptionInCSharp.Matches(code))
+            yield return new ShownText(Regex.Unescape(match.Groups[1].Value), "caption in C#", place);
+
+        foreach (Match line in KeyHintLine.Matches(code))
+        {
+            foreach (Match match in QuotedText.Matches(line.Value))
+                yield return new ShownText(Regex.Unescape(match.Groups[1].Value), KeyHint, place);
+        }
+    }
+
+    // The caption of the Add button of a texture input, for each role and for no role.
+    private static IEnumerable<ShownText> OfTextureInputs()
+    {
+        var roles = ConstantsOf(typeof(TextureRoles));
+        foreach (var role in roles.Append(null))
+            yield return new ShownText(new SelectorTexture { Role = role }.AddCaption, "caption in C#", nameof(SelectorTexture));
+
+        foreach (var role in roles)
+            yield return new ShownText(role!, "table of the Studio", nameof(TextureRoles));
+    }
+
+    private static List<string?> ConstantsOf(Type type) =>
+        type.GetFields(BindingFlags.Public | BindingFlags.Static)
+            .Where(field => field.IsLiteral && field.FieldType == typeof(string))
+            .Select(field => (string?)field.GetRawConstantValue())
+            .ToList();
+
+    // The mouse has words in a key hint: Click, Drag, Arrows.
+    private static IEnumerable<ShownText> OfTheMouse() =>
+        new[] { typeof(ValueKeyHints), typeof(TreeKeyHints), typeof(EntryKeyHints) }
+            .SelectMany(type => ConstantsOf(type).Select(text => new ShownText(text!, KeyHint, type.Name)));
+
+    private static IEnumerable<ShownText> OfTheCore(ControlFactory factory)
+    {
+        var texts = new List<ShownText>();
+        var seen = new HashSet<object>(ReferenceEqualityComparer.Instance);
+        var enums = new HashSet<Type>();
+        var controls = typeof(ControlFactory).Assembly.GetTypes()
+            .Where(type => type is { IsAbstract: false, IsInterface: false, ContainsGenericParameters: false } && typeof(IControl).IsAssignableFrom(type));
+        foreach (var type in controls)
+            Collect(factory.Create(type), type.Name, 0);
+
+        var addable = new[] { typeof(IModulator), typeof(ITextureFilter), typeof(ITextureSource) }.SelectMany(AddableTypes.ForInterface);
+        foreach (var type in AddableTypes.AllModifiers().Concat(addable))
+            texts.Add(new ShownText(AddableTypes.LabelOf(type), "type of the Core", type.Name));
+
+        return texts;
+
+        void Collect(object? value, string owner, int depth)
+        {
+            if (value is null or string || depth > DeepestValue || value.GetType().IsPrimitive || !seen.Add(value))
+                return;
+
+            if (value is IEnumerable items)
+            {
+                foreach (var item in items)
+                    Collect(item, owner, depth + 1);
+            }
+
+            if (!IsOfCMiX(value.GetType()))
+                return;
+
+            if (value is IModulator modulator)
+                texts.AddRange(modulator.Outputs.Select(output => new ShownText(output.Name, "output of a modulator", owner)));
+
+            foreach (var property in value.GetType().GetProperties(BindingFlags.Public | BindingFlags.Instance))
+            {
+                if (property.GetIndexParameters().Length == 0)
+                    CollectProperty(value, property, owner, depth);
+            }
+        }
+
+        void CollectProperty(object value, PropertyInfo property, string owner, int depth)
+        {
+            if (!TryRead(value, property, out var read))
+                return;
+
+            if (property.Name == "Name" && read is GenericValue<string> { Value: { } name })
+                texts.Add(new ShownText(name, "default name of the Core", owner));
+
+            if (property.Name == "Label" && read is string label)
+                texts.Add(new ShownText(label, "label of the Core", owner));
+
+            if (read is Enum && IsOfCMiX(read.GetType()) && enums.Add(read.GetType()))
+            {
+                foreach (Enum choice in Enum.GetValues(read.GetType()))
+                    texts.Add(new ShownText(TypeDisplayName.OfValue(choice), "enum value of the Core", read.GetType().Name));
+            }
+
+            Collect(read, owner, depth + 1);
+        }
+    }
+
+    private static bool IsOfCMiX(Type type) => type.Namespace?.StartsWith("CMiX", StringComparison.Ordinal) == true;
+
+    // A value that is not ready gives an exception. It has no text yet.
+    private static bool TryRead(object owner, PropertyInfo property, out object? value)
+    {
+        value = null;
+        if (!property.CanRead)
+            return false;
+
+        try
+        {
+            value = property.GetValue(owner);
+            return true;
+        }
+        catch (TargetInvocationException)
+        {
+            return false;
+        }
+    }
+
+    private static IEnumerable<ShownText> OfThePresets()
+    {
+        var presets = new FactoryPresets();
+        var shaders = typeof(TextureShaderModel).Assembly.GetTypes()
+            .Where(type => !type.IsAbstract && typeof(TextureShaderModel).IsAssignableFrom(type));
+        foreach (var shader in shaders)
+        {
+            foreach (var preset in presets.For(shader))
+                yield return new ShownText(preset.Name, "factory preset", shader.Name);
+        }
+
+        foreach (var preset in CurvePresets.Tone.Concat(CurvePresets.Time))
+            yield return new ShownText(preset.Name, "value preset", nameof(CurvePresets));
+
+        foreach (var preset in StepPatternPresets.All)
+            yield return new ShownText(preset.Name, "value preset", nameof(StepPatternPresets));
+    }
+
+    // The captions of the three channels follow the mode.
+    private static IEnumerable<ShownText> OfTheColorChannels(ColorModifier color)
+    {
+        foreach (var mode in Enum.GetValues<ColorMode>())
+        {
+            color.ColorMode.Value = mode;
+            yield return new ShownText(color.FirstCaption, "label of the Core", nameof(ColorModifier));
+            yield return new ShownText(color.SecondCaption, "label of the Core", nameof(ColorModifier));
+            yield return new ShownText(color.ThirdCaption, "label of the Core", nameof(ColorModifier));
+        }
+    }
+
+    private static IEnumerable<ShownText> OfTheTables(ShortcutTable shortcuts)
+    {
+        const string Table = "table of the Studio";
+
+        foreach (var scope in shortcuts.Scopes)
+        {
+            yield return new ShownText(scope.Name, Table, nameof(ShortcutTable));
+            foreach (var entry in scope.Entries)
+                yield return new ShownText(entry.Label, Table, nameof(ShortcutCommands));
+        }
+
+        foreach (var category in Enum.GetValues<TreeCategory>())
+        {
+            yield return new ShownText(TreeCategories.Label(category, 1), Table, nameof(TreeCategories));
+            yield return new ShownText(TreeCategories.Label(category, 2), Table, nameof(TreeCategories));
+        }
+
+        foreach (var kind in TreeKinds.All)
+            yield return new ShownText(kind.Label, Table, nameof(TreeKinds));
+
+        foreach (var choice in PanelChoice.All)
+            yield return new ShownText(choice.Name, Table, nameof(PanelChoice));
+
+        foreach (var category in new[] { typeof(FilterCategory), typeof(SourceCategory), typeof(ModulatorCategory) })
+        {
+            foreach (var name in Enum.GetNames(category))
+                yield return new ShownText(name, Table, category.Name);
+        }
+
+        var connect = new SyncPhaseToConnectTextConverter();
+        foreach (var phase in Enum.GetValues<SyncPhase>())
+        {
+            yield return new ShownText(SyncPhaseText.Of(phase), Table, nameof(SyncPhaseText));
+            yield return new ShownText((string)connect.Convert(phase, typeof(string), null, CultureInfo.InvariantCulture), Table,
+                nameof(SyncPhaseToConnectTextConverter));
+        }
+    }
+}

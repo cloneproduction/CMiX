@@ -1,0 +1,29 @@
+// SPDX-FileCopyrightText: 2017-2026 CloneProduction Shanghai Company Limited and CMiX contributors
+// SPDX-License-Identifier: LGPL-3.0-or-later
+
+namespace CMiX.Studio.Avalonia.Tests.Support;
+
+// The names that stay in English on a Chinese screen.
+internal static class NamesInEnglish
+{
+    private static readonly (string Reason, string[] Names)[] NotTranslated =
+    [
+        ("the name of a product or of a format",
+            ["CMiX", "Redis", "Spout", "HAP", "BlueIOT", "LISA", "RGB", "HSV", "LUT", "FFT", "LFO", "BPM", "FPS", "FOV"]),
+        ("an axis letter", ["X", "Y", "Z", "W"]),
+    ];
+
+    // A Chinese keyboard has the same words.
+    private static readonly string[] Keys = ["Ctrl", "Shift", "Alt", "Escape", "Enter", "Return", "Tab", "Delete", "Space", "Up", "Down", "Left", "Right"];
+
+    // An enum value writes a format as Hap and Lut.
+    public static bool Contains(string text) =>
+        NotTranslated.Any(group => group.Names.Contains(text, StringComparer.OrdinalIgnoreCase));
+
+    // Call it only for a key hint or a key box: Shift and Delete are also words of CMiX. "Ctrl+A" is a gesture, "Ctrl+Wheel" is not.
+    public static bool IsGesture(string text) => text.Split('+').All(IsKey);
+
+    private static bool IsKey(string part) => Keys.Contains(part) || part.Length == 1 || IsFunctionKey(part) || part.StartsWith("Oem", StringComparison.Ordinal);
+
+    private static bool IsFunctionKey(string part) => part.StartsWith('F') && int.TryParse(part[1..], out _);
+}
