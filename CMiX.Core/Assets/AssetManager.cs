@@ -2,10 +2,11 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 using CMiX.Foundation.BaseControls;
+using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace CMiX.Core.Assets;
 
-public class AssetManager : ControlBase
+public partial class AssetManager : ControlBase
 {
     public AssetManager(AssetRepository assetRepository)
     {
@@ -13,6 +14,21 @@ public class AssetManager : ControlBase
     }
 
     public AssetRepository AssetRepository { get; set; }
+
+    [ObservableProperty]
+    private bool imagesIsExpanded = true;
+
+    [ObservableProperty]
+    private bool videosIsExpanded = true;
+
+    [ObservableProperty]
+    private bool geometriesIsExpanded = true;
+
+    [ObservableProperty]
+    private bool imageSequencesIsExpanded = true;
+
+    [ObservableProperty]
+    private bool lutsIsExpanded = true;
 
     public List<string> CollectAssetFilePaths(IEnumerable<string> paths)
     {

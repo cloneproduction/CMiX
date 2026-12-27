@@ -31,11 +31,6 @@ public class ExpanderStateTests
     // A file under Views, the header of the section, and why it keeps no open state.
     private static readonly (string File, string Header, string Reason)[] Allowed =
     [
-        ("Assets/AssetManager.axaml", "Images", OtherArea),
-        ("Assets/AssetManager.axaml", "Videos", OtherArea),
-        ("Assets/AssetManager.axaml", "Geometries", OtherArea),
-        ("Assets/AssetManager.axaml", "Image Sequences", OtherArea),
-        ("Assets/AssetManager.axaml", "LUTs", OtherArea),
         ("Shell/Areas/TabSettings.axaml", "Output Mappings", OtherArea),
         ("Shell/Areas/TabSettings.axaml", "Redis Addresses", OtherArea),
         ("Shell/Dialogs/DialogPreferences.axaml", "Footer", OtherArea),
