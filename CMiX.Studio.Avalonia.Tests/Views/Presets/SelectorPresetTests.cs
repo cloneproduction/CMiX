@@ -597,7 +597,7 @@ public class SelectorPresetTests : IDisposable
     }
 
     [AvaloniaFact]
-    public void Entries_OfAUserAndAFactoryPreset_OnlyTheUserEntryHoldsTheMinus()
+    public void Entries_OfAUserAndAFactoryPreset_OnlyTheUserEntryHoldsTheBin()
     {
         var screen = Show(typeof(Mosaic));
         screen.Selector.ShaderPreset!.TrySavePreset("Mine");
@@ -606,7 +606,7 @@ public class SelectorPresetTests : IDisposable
         var minus = MinusOf(OpenEntryOf(screen, "Mine"));
 
         Assert.NotNull(minus);
-        Assert.Equal("Sub", minus!.IconKey);
+        Assert.Equal("Remove", minus!.IconKey);
         Assert.Null(MinusOf(OpenEntryOf(screen, "Dots")));
     }
 

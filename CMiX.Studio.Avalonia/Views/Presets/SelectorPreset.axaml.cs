@@ -116,7 +116,7 @@ public partial class SelectorPreset : UserControl
         if (shaderPreset is null || item.Value is not Preset preset || !shaderPreset.CanRemove(preset))
             return null;
 
-        return new ButtonIcon { IconKey = "Sub", Command = shaderPreset.RemovePresetCommand, CommandParameter = preset };
+        return new ButtonIcon { IconKey = "Remove",Command = shaderPreset.RemovePresetCommand, CommandParameter = preset };
     }
 
     private void OnPicked(object? sender, PickerPickedEventArgs e)
