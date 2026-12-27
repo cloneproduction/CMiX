@@ -1,9 +1,7 @@
 ﻿// SPDX-FileCopyrightText: 2017-2026 CloneProduction Shanghai Company Limited and CMiX contributors
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
-using CMiX.Core.Modulation.Modifiers;
 using CMiX.Core.Prefabs;
-using CMiX.Core.Prefabs.Managers;
 using CMiX.Core.Text;
 using CMiX.Core.Transformation;
 using CMiX.Foundation.BaseControls;
@@ -12,11 +10,10 @@ using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace CMiX.Core.Entities;
 
-public partial class TextEntity : Item, IModelEntity, IModifiable, IDisposable
+public partial class TextEntity : ItemModifiable, IModelEntity
 {
-    public TextEntity(PartFactory parts)
+    public TextEntity(PartFactory parts) : base(parts)
     {
-        ModifierManager = parts.Make<PrefabManager>();
         TransformSRT = parts.Make<TransformSRT>();
         Text = parts.Value<string>();
         FontSize = parts.Value<float>().Labeled(nameof(FontSize));
@@ -29,7 +26,6 @@ public partial class TextEntity : Item, IModelEntity, IModifiable, IDisposable
         Anchor = parts.Value<TextAnchor>();
     }
 
-    public PrefabManager ModifierManager { get; set; }
     public TransformSRT TransformSRT { get; set; }
     public GenericValue<string> Text { get; set; }
     public GenericValue<float> FontSize { get; set; }
@@ -45,13 +41,5 @@ public partial class TextEntity : Item, IModelEntity, IModifiable, IDisposable
     private bool transformSRTIsExpanded = true;
 
     [ObservableProperty]
-    private bool modifierManagerIsExpanded = true;
-
-    [ObservableProperty]
     private bool settingsIsExpanded = true;
-
-    public void Dispose()
-    {
-        ModifierManager.Dispose();
-    }
 }

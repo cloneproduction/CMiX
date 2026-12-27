@@ -4,9 +4,7 @@
 using CMiX.Core.Colors;
 using CMiX.Core.Compositing;
 using CMiX.Core.Materials;
-using CMiX.Core.Modulation.Modifiers;
 using CMiX.Core.Prefabs;
-using CMiX.Core.Prefabs.Managers;
 using CMiX.Core.Texturing;
 using CMiX.Core.Transformation;
 using CMiX.Foundation.BaseControls;
@@ -15,14 +13,12 @@ using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace CMiX.Core.Entities;
 
-public partial class Entity : Item, IModelEntity, ITexturable, IModifiable, IDisposable
+public partial class Entity : ItemModifiable, IModelEntity, ITexturable
 {
-    public Entity(PartFactory parts)
+    public Entity(PartFactory parts) : base(parts)
     {
         Mesh = parts.Make<Mesh>();
         TransformSRT = parts.Make<TransformSRT>();
-        
-        ModifierManager = parts.Make<PrefabManager>();
         Color = parts.Make<Color>();
         Texture = parts.Make<Texture>();
         Material = parts.Make<Material>();
@@ -31,7 +27,6 @@ public partial class Entity : Item, IModelEntity, ITexturable, IModifiable, IDis
             control => control is not IComposable worn || !ComposableLoopRules.WouldLoop(this, worn);
     }
 
-    public PrefabManager ModifierManager { get; set; }
     public TransformSRT TransformSRT { get; set; }
     public Mesh Mesh { get; set; }
     public Color Color { get; set; }
@@ -42,17 +37,14 @@ public partial class Entity : Item, IModelEntity, ITexturable, IModifiable, IDis
     private bool transformSRTIsExpanded = true;
 
     [ObservableProperty]
-    private bool modifierManagerIsExpanded = true;
-
-    [ObservableProperty]
     private bool materialIsExpanded = true;
 
     [ObservableProperty]
     private bool meshIsExpanded = true;
 
-    public void Dispose()
+    public override void Dispose()
     {
-        ModifierManager.Dispose();
+        base.Dispose();
         Mesh.Dispose();
         Texture.DiffuseTexture.TextureManager.Dispose();
         Texture.MaskTexture.TextureManager.Dispose();

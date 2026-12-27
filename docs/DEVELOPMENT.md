@@ -371,9 +371,9 @@ The rules of the class and the view are the rules of a filter (see A new filter)
 An entity is an item in the Entities list of a scene, for example `Entity` (the mesh), `FullscreenQuad` or `TextEntity`.
 `TextEntity` is the smallest example with a transform and modifiers. An entity has these files:
 
-- `CMiX.Core/Entities`: the class `X : Item, IModelEntity, IDisposable` and the model `record XModel : ItemModel`.
+- `CMiX.Core/Entities`: the class `X : ItemModifiable, IModelEntity` for an entity with modifiers, and the model `record XModel : ItemModel`. An entity with no modifiers derives from `Item`.
   - `IModelEntity` puts it in `ControlRepository.ModelEntities`, in the Existing Entity list and in the update order. The interface has no member of its own.
-  - `IModifiable` adds the modifiers (`ModifierManager`). `ITexturable` adds the textures. `Dispose` disposes each list.
+  - `IModifiable` adds the modifiers (`ModifierManager`). `ItemModifiable` holds the modifier list, its open state and its `Dispose`. `ITexturable` adds the textures. An entity with more lists overrides `Dispose`: it calls the base first, then it disposes each list.
   - The constructor makes each part with `PartFactory`. The model has a property of the same name with the default (see Values, defaults and reset). `ModelNamesTests` keeps the names equal.
 - `CMiX.Studio.Avalonia/Views/Entities`: the view `X.axaml`, and its test `XViewTests` in the same folder of the tests.
 
