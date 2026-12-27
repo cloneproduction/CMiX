@@ -20,24 +20,24 @@
         <ui:ComboBoxCaptioned
             Caption="Type"
             ItemsSource="{Views:EnumValues {x:Type Lights:LightType}}"
-            ResetCommand="{Binding LightTypeSelector.ResetCommand}"
-            SelectedItem="{Binding LightTypeSelector.Value}" />
+            ResetCommand="{Binding Type.ResetCommand}"
+            SelectedItem="{Binding Type.Value}" />
 
         <Panel>
 
-            <Border IsVisible="{Binding LightTypeSelector.Value, Converter={x:Static ui:EnumMatchConverter.Instance}, ConverterParameter={x:Static Lights:LightType.PointLight}}">
+            <Border IsVisible="{Binding Type.Value, Converter={x:Static ui:EnumMatchConverter.Instance}, ConverterParameter={x:Static Lights:LightType.PointLight}}">
                 <ViewsRenderingLights:SettingsLightPoint />
             </Border>
 
-            <Border IsVisible="{Binding LightTypeSelector.Value, Converter={x:Static ui:EnumMatchConverter.Instance}, ConverterParameter={x:Static Lights:LightType.SpotLight}}">
+            <Border IsVisible="{Binding Type.Value, Converter={x:Static ui:EnumMatchConverter.Instance}, ConverterParameter={x:Static Lights:LightType.SpotLight}}">
                 <ViewsRenderingLights:SettingsLightSpot />
             </Border>
 
-            <Border IsVisible="{Binding LightTypeSelector.Value, Converter={x:Static ui:EnumMatchConverter.Instance}, ConverterParameter={x:Static Lights:LightType.AmbientLight}}">
+            <Border IsVisible="{Binding Type.Value, Converter={x:Static ui:EnumMatchConverter.Instance}, ConverterParameter={x:Static Lights:LightType.AmbientLight}}">
                 <ViewsRenderingLights:SettingsLightAmbient />
             </Border>
 
-            <Border IsVisible="{Binding LightTypeSelector.Value, Converter={x:Static ui:EnumMatchConverter.Instance}, ConverterParameter={x:Static Lights:LightType.DirectionalLight}}">
+            <Border IsVisible="{Binding Type.Value, Converter={x:Static ui:EnumMatchConverter.Instance}, ConverterParameter={x:Static Lights:LightType.DirectionalLight}}">
                 <ViewsRenderingLights:SettingsLightDirectional />
             </Border>
 

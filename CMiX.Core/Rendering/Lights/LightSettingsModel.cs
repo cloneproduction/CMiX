@@ -8,7 +8,7 @@ namespace CMiX.Core.Rendering.Lights;
 
 public record LightSettingsModel : IControlModel
 {
-    public GenericValueModel<LightType> LightTypeSelector { get; set; } = new(LightType.AmbientLight);
+    public GenericValueModel<LightType> Type { get; set; } = new(LightType.AmbientLight);
     public GenericValueModel<string> LightColor { get; set; } = new("#FFFFFFFF");
     public Vector3Model Position { get; set; } = new(0.0f, 2.0f, 0.0f);
     public Vector3Model Target { get; set; } = new(0.001f, 0.0f, 0.0f);

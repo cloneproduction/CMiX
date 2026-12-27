@@ -18,10 +18,10 @@ public class LightSettings : ControlBase
         Angle = parts.Value<float>();
         Softness = parts.Value<float>();
         Intensity = parts.Value<float>();
-        LightTypeSelector = parts.Value<LightType>();
+        Type = parts.Value<LightType>();
     }
 
-    public GenericValue<LightType> LightTypeSelector { get; set; }
+    public GenericValue<LightType> Type { get; set; }
     public GenericValue<bool> LightHelper { get; set; }
     public GenericValue<string> LightColor { get; set; }
     public Vector3 Position { get; set; }
