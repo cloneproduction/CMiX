@@ -124,12 +124,32 @@ public class LightSettingsTests : IDisposable
         Assert.True(settings.ShowHelper.Value);
     }
 
+    [AvaloniaFact]
+    public void ShowHelper_OfAnAmbientLight_IsHidden() =>
+        Assert.False(Only<ToggleButtonCaptioned>(ViewOf(LightType.AmbientLight)).IsEffectivelyVisible);
+
+    [AvaloniaFact]
+    public void ShowHelper_OfADirectionalLight_IsVisible() =>
+        Assert.True(Only<ToggleButtonCaptioned>(ViewOf(LightType.DirectionalLight)).IsEffectivelyVisible);
+
+    [AvaloniaFact]
+    public void ShowHelper_AfterTheTypeChangesToAmbient_Hides()
+    {
+        var toggle = Only<ToggleButtonCaptioned>(ViewOf(LightType.SpotLight));
+        Assert.True(toggle.IsEffectivelyVisible);
+
+        settings.Type.Value = LightType.AmbientLight;
+        Dispatcher.UIThread.RunJobs();
+
+        Assert.False(toggle.IsEffectivelyVisible);
+    }
+
     // The rows that show are one gap apart, and the panel ends at its last row.
     [AvaloniaTheory]
     [InlineData(LightType.PointLight, 5)]
-    [InlineData(LightType.SpotLight, 4)]
+    [InlineData(LightType.SpotLight, 5)]
     [InlineData(LightType.AmbientLight, 3)]
-    [InlineData(LightType.DirectionalLight, 3)]
+    [InlineData(LightType.DirectionalLight, 4)]
     public void Show_ALightWithHiddenRows_LeavesNoGap(LightType type, int count)
     {
         var panel = Only<StackPanelSections>(ViewOf(type));

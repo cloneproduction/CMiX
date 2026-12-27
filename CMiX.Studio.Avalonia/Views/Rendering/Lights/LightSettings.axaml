@@ -25,7 +25,7 @@
 
         <ui:ToggleButtonCaptioned
             Caption="Show Helper"
-            IsVisible="{Binding Type.Value, Converter={x:Static ui:EnumMatchConverter.Instance}, ConverterParameter={x:Static Lights:LightType.PointLight}}"
+            IsVisible="{Binding CanShowHelper}"
             IsChecked="{Binding ShowHelper.Value}"
             ResetCommand="{Binding ShowHelper.ResetCommand}" />
 

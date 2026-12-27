@@ -17,6 +17,12 @@ public class LightSettings : ControlBase
         Softness = parts.Value<float>();
         Intensity = parts.Value<float>();
         Type = parts.Value<LightType>();
+
+        Type.PropertyChanged += (s, e) =>
+        {
+            if (e.PropertyName == nameof(GenericValue<LightType>.Value))
+                OnPropertyChanged(nameof(CanShowHelper));
+        };
     }
 
     public GenericValue<LightType> Type { get; set; }
@@ -26,4 +32,7 @@ public class LightSettings : ControlBase
     public GenericValue<float> Angle { get; set; }
     public GenericValue<float> Softness { get; set; }
     public GenericValue<float> Intensity { get; set; }
+
+    // False for a light with no place.
+    public bool CanShowHelper => Type.Value != LightType.AmbientLight;
 }
