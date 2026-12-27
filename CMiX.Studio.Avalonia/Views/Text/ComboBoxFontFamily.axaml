@@ -10,6 +10,7 @@
         x:Name="comboBox"
         ui:PositionedControl.Position="{Binding (ui:PositionedControl.Position), ElementName=comboBoxFontFamily}"
         Caption="{Binding Caption, ElementName=comboBoxFontFamily, Mode=OneWay}"
+        IsSearchable="True"
         ItemsSource="{x:Static ViewsText:FontFamilies.SortedByName}"
         ResetCommand="{Binding ResetCommand}"
         SelectedItem="{Binding Value, Converter={StaticResource FontFamilyToString}}" />

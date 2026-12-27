@@ -2,7 +2,9 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 using Avalonia.Controls;
+using Avalonia.Controls.Primitives;
 using Avalonia.Headless.XUnit;
+using Avalonia.Input;
 using Avalonia.Media;
 using Avalonia.VisualTree;
 using CMiX.Core.Assets.Mesh;
@@ -14,6 +16,7 @@ using CMiX.Studio.Avalonia.Tests.Support;
 using CMiX.Studio.Avalonia.Views.Text;
 using CMiX.UI.Controls.Choices;
 using CMiX.UI.Controls.Parts;
+using CMiX.UI.Search;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 
@@ -85,6 +88,89 @@ public class ComboBoxFontFamilyTests : IDisposable
         box.SelectedItem = picked;
 
         Assert.Equal(picked.Name, fontFamily.Value);
+    }
+
+    private ComboBox OpenList()
+    {
+        var box = BoxOf(ShowEditor(fontFamily));
+        box.IsDropDownOpen = true;
+        TestServiceProviderFactory.Pump();
+        return box;
+    }
+
+    private static TextBoxSearch SearchFieldOf(ComboBox box) =>
+        box.GetVisualDescendants().OfType<Popup>().Single().Child!.GetVisualDescendants().OfType<TextBoxSearch>().Single();
+
+    private static void Search(ComboBox box, string text)
+    {
+        SearchFieldOf(box).Text = text;
+        TestServiceProviderFactory.Pump();
+    }
+
+    private static List<string> ShownFonts(ComboBox box) =>
+        Enumerable.Range(0, box.ItemCount)
+            .Where(index => box.ContainerFromIndex(index)!.IsVisible)
+            .Select(index => FontFamilies.SortedByName[index].Name)
+            .ToList();
+
+    private static List<string> FontsThatHold(string text) =>
+        FontFamilies.SortedByName.Select(font => font.Name)
+            .Where(name => name.Contains(text, StringComparison.OrdinalIgnoreCase))
+            .ToList();
+
+    [AvaloniaFact]
+    public void Open_TheList_ShowsTheSearchFieldAndEveryFont()
+    {
+        var box = OpenList();
+
+        Assert.True(SearchFieldOf(box).IsVisible);
+        Assert.Equal(FontFamilies.SortedByName.Select(font => font.Name), ShownFonts(box));
+    }
+
+    [AvaloniaTheory]
+    [InlineData("hel")]
+    [InlineData("AR")]
+    public void Search_AText_LeavesOnlyTheFontsThatHoldItInTheirName(string text)
+    {
+        var box = OpenList();
+
+        Search(box, text);
+
+        Assert.Equal(FontsThatHold(text), ShownFonts(box));
+    }
+
+    [AvaloniaFact]
+    public void Search_TwoTextsThenNone_ShowsTheFontsOfEachText()
+    {
+        var box = OpenList();
+        var first = FontFamilies.SortedByName[0].Name.ToUpperInvariant();
+        var last = FontFamilies.SortedByName[^1].Name.ToLowerInvariant();
+
+        Search(box, first);
+        Assert.Equal(FontsThatHold(first), ShownFonts(box));
+
+        Search(box, last);
+        Assert.Equal(FontsThatHold(last), ShownFonts(box));
+
+        Search(box, "");
+        Assert.Equal(FontFamilies.SortedByName.Select(font => font.Name), ShownFonts(box));
+    }
+
+    [AvaloniaFact]
+    public void Search_ThenEnter_WritesTheFontTwice()
+    {
+        var box = OpenList();
+        foreach (var font in new[] { FontFamilies.SortedByName[^1], FontFamilies.SortedByName[0] })
+        {
+            box.IsDropDownOpen = true;
+            Search(box, font.Name);
+            var picked = ShownFonts(box)[0];
+
+            SearchFieldOf(box).RaiseEvent(new KeyEventArgs { RoutedEvent = InputElement.KeyDownEvent, Key = Key.Enter });
+
+            Assert.Equal(picked, fontFamily.Value);
+            Assert.False(box.IsDropDownOpen);
+        }
     }
 
     [AvaloniaFact]
