@@ -23,7 +23,7 @@ public sealed partial class TreeNode
     // The last child of a scene with own filters. Null when the item is not a scene or has no own filter.
     public TreeNode? SceneRow => sceneRow;
 
-    // The list that the eye of a Scene row hides. The engine draws nothing of the scene when its entities are hidden.
+    // The list whose Hidden is the eye of a Scene row. The render then hides the entities, the cameras and the lights of the scene.
     public PrefabManager? ListToHide => SceneOf?.ModelEntityManager;
 
     // The list of the own filters of a scene. Null for another item.

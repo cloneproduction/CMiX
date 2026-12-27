@@ -41,14 +41,25 @@ public class RenderListProcessor
     public Guid SelectedCompositionId => project.CompositionManager.SelectedItem?.ID ?? Guid.Empty;
 
     // What one layer draws: its visible entities, then its lights.
-    public IReadOnlyList<Guid> GetItemIds(Layer layer) =>
-        layer is null
-            ? []
-            : items.GetVisibleIds(layer.ModelEntityManager).Concat(items.GetVisibleIds(layer.LightManager)).ToArray();
+    public IReadOnlyList<Guid> GetItemIds(Layer layer)
+    {
+        if (layer is null || IsContentHidden(layer))
+            return [];
+
+        return items.GetVisibleIds(layer.ModelEntityManager).Concat(items.GetVisibleIds(layer.LightManager)).ToArray();
+    }
 
     // The visible cameras of one layer. A camera is rendered apart from the items.
-    public IReadOnlyList<Guid> GetCameraIds(Layer layer) =>
-        layer is null ? [] : items.GetVisibleIds(layer.CameraManager);
+    public IReadOnlyList<Guid> GetCameraIds(Layer layer)
+    {
+        if (layer is null || IsContentHidden(layer))
+            return [];
+
+        return items.GetVisibleIds(layer.CameraManager);
+    }
+
+    // The Hidden of the entity list hides the whole content of the layer: the entities, the cameras and the lights.
+    private static bool IsContentHidden(Layer layer) => layer.ModelEntityManager.Hidden.Value;
 
     public IReadOnlyList<Guid> GetVisibleIds(PrefabManager manager) => items.GetVisibleIds(manager);
 

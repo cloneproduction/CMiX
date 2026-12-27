@@ -387,6 +387,24 @@ public class TreeNodeTests
     }
 
     [Fact]
+    public void IsUnderHiddenParent_TheSceneRowHiddenTwice_GreysTheEntityTheCameraAndTheLightEachTime()
+    {
+        var scene = WithALayerOfEveryKind();
+        scene.Layer.TextureModifierManager.AddItem(typeof(Blur));
+        var row = scene.LayerNode.SceneRow!;
+
+        for (var i = 0; i < 2; i++)
+        {
+            row.ListToHide!.Hidden.Value = true;
+            Assert.Equal(3, row.Children.Count);
+            Assert.All(row.Children, child => Assert.True(child.IsUnderHiddenParent));
+
+            row.ListToHide!.Hidden.Value = false;
+            Assert.All(row.Children, child => Assert.False(child.IsUnderHiddenParent));
+        }
+    }
+
+    [Fact]
     public void KindCounts_AClosedLayerWithASceneRow_CountsTheRowsUnderTheRowAndNotTheRow()
     {
         var scene = WithALayerOfEveryKind();
