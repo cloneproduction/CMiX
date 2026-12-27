@@ -9,20 +9,20 @@
 
     <ui:StackPanelSections>
 
-        <ui:EditorVector3 
-            Caption="Target" 
-            DataContext="{Binding Target}" />
+        <ui:EditorVector3 DataContext="{Binding Target}" />
 
         <ui:StackPanelPositioned>
 
             <ui:DragValue
                 Caption="Near"
+                Minimum="0"
                 DataContext="{Binding NearClip}"
                 Value="{Binding Value}"
                 ResetCommand="{Binding ResetCommand}" />
 
             <ui:DragValue
                 Caption="Far"
+                Minimum="0"
                 DataContext="{Binding FarClip}"
                 Value="{Binding Value}"
                 ResetCommand="{Binding ResetCommand}" />
@@ -53,6 +53,7 @@
         <Border IsVisible="{Binding IsOrthographic.Value}">
             <ui:DragValue
                 Caption="Orthographic Size"
+                Minimum="0"
                 DataContext="{Binding OrthographicSize}"
                 Value="{Binding Value}"
                 ResetCommand="{Binding ResetCommand}" />
@@ -64,12 +65,14 @@
 
                 <ui:DragValue
                     Caption="Distance"
+                    Minimum="0"
                     DataContext="{Binding Distance}"
                     Value="{Binding Value}"
                     ResetCommand="{Binding ResetCommand}" />
 
                 <ui:DragValue
                     Caption="FOV"
+                    Minimum="0"
                     DataContext="{Binding FOV}"
                     Value="{Binding Value}"
                     ResetCommand="{Binding ResetCommand}" />

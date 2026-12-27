@@ -14,7 +14,7 @@ public class CameraSettings : ControlBase
         FOV = parts.Value<float>();
         Yaw = parts.Value<float>();
         Pitch = parts.Value<float>();
-        Target = parts.Make<Vector3>();
+        Target = parts.Make<Vector3>().Labeled(nameof(Target));
         NearClip = parts.Value<float>();
         FarClip = parts.Value<float>();
         IsOrthographic = parts.Value<bool>();

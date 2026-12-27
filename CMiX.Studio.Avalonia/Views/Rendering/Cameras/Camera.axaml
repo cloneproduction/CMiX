@@ -5,8 +5,7 @@
     xmlns:Cameras="clr-namespace:CMiX.Core.Rendering.Cameras;assembly=CMiX.Core"
     xmlns:Modulation="clr-namespace:CMiX.Studio.Avalonia.Views.Modulation"
     xmlns:Views="clr-namespace:CMiX.Studio.Avalonia.Views"
-    xmlns:ui="https://github.com/cloneproduction/CMiX.UI"
-    x:Name="cameraControl">
+    xmlns:ui="https://github.com/cloneproduction/CMiX.UI">
 
     <StackPanel Spacing="{DynamicResource SpacingItem}">
 
@@ -14,7 +13,6 @@
 
         <ui:ExpanderIndented
             Header="Settings"
-            Indentation="0"
             IsExpanded="{Binding SettingsIsExpanded}">
             <Views:CameraSettings DataContext="{Binding Settings}" />
         </ui:ExpanderIndented>
