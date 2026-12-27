@@ -28,6 +28,7 @@ public static class Icons
         { "Sub", MaterialIconKind.Minus },
         { "Swap", MaterialIconKind.SwapHorizontal },
         { "Pause", MaterialIconKind.Pause },
+        { "Pin", MaterialIconKind.Pin },
         { "Remove", MaterialIconKind.Delete },
         { "Duplicate", MaterialIconKind.ContentDuplicate },
         { "Rename", MaterialIconKind.RenameBox },

@@ -42,11 +42,13 @@ public class Main : ObservableObject
                          ProjectTree projectTree,
                          MasterBeatTempo tempo,
                          Log log,
-                         PreviewReceiver preview)
+                         PreviewReceiver preview,
+                         PreviewSelection previewSelection)
     {
         Tempo = tempo;
         Log = log;
         Preview = preview;
+        PreviewSelection = previewSelection;
         _session = session;
         _undoManager = undoManager;
         Project = project;
@@ -85,6 +87,9 @@ public class Main : ObservableObject
 
     // The preview panels show the image of the engine with this.
     public PreviewReceiver Preview { get; }
+
+    // The item that the preview panels show, and their pin.
+    public PreviewSelection PreviewSelection { get; }
     public PrefabManager ColorPaletteManager => _session.ColorPalettes;
     public PrefabManager BeatManager => _session.Beats;
     public PrefabManager LightManager => _session.Lights;

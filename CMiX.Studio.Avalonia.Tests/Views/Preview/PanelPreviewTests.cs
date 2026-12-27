@@ -2,15 +2,22 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 using System;
+using System.Linq;
+using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Controls.Primitives;
 using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
 using Avalonia.Threading;
+using Avalonia.VisualTree;
 using CMiX.Core.Tests.Support;
 using CMiX.Studio.Avalonia.Preview;
+using CMiX.Studio.Avalonia.Shell.Areas;
 using CMiX.Studio.Avalonia.Shell.Logs;
 using CMiX.Studio.Avalonia.Tests.Support;
+using CMiX.Studio.Avalonia.Tree.Nodes;
 using CMiX.Studio.Avalonia.Views.Preview;
+using CMiX.UI.Entries;
 using Xunit;
 
 namespace CMiX.Studio.Avalonia.Tests.Views.Preview;
@@ -65,6 +72,73 @@ public class PanelPreviewTests : IDisposable
         RunFrames();
 
         Assert.Equal(0, receiver.AttachedCount);
+    }
+
+    // Shows the preview on the right side of the main window, next to the tree.
+    private PanelPreview ShowPreview(TreeMainScreen screen)
+    {
+        TestServiceProviderFactory.ShowChoice(screen.Window, PanelChoice.Preview, PanelSidePosition.Right);
+        TestServiceProviderFactory.Pump();
+        return screen.Window.GetVisualDescendants().OfType<PanelPreview>().Single();
+    }
+
+    private static string? HeaderText(PanelPreview panel) =>
+        panel.GetVisualDescendants().OfType<EntryContent>().Single(entry => entry.Name == "headerContent").Text;
+
+    private static void Select(TreeMainScreen screen, TreeNode node)
+    {
+        screen.Tree.SelectedNode = node;
+        TestServiceProviderFactory.Pump();
+    }
+
+    [AvaloniaFact]
+    public void Select_ALayer_NamesItInTheHeader()
+    {
+        var screen = TreeMainScreen.Show(windows, layers: 2);
+        var panel = ShowPreview(screen);
+        screen.Layer(0).Name.Value = "Front";
+
+        Select(screen, screen.LayerNode(0));
+
+        Assert.Equal(screen.Layer(0).ID, screen.ViewModel.Project.PreviewItem.Value);
+        Assert.Equal("Front", HeaderText(panel));
+        Assert.Same(screen.ViewModel.PreviewSelection, panel.Selection);
+    }
+
+    [AvaloniaFact]
+    public void Pin_On_KeepsThePreviewItem()
+    {
+        var screen = TreeMainScreen.Show(windows, layers: 2);
+        var panel = ShowPreview(screen);
+        var pin = panel.GetVisualDescendants().OfType<ToggleButton>().Single(toggle => toggle.Name == "pinToggle");
+        var preview = screen.ViewModel.Project.PreviewItem;
+        Select(screen, screen.LayerNode(0));
+
+        pin.IsChecked = true;
+        Select(screen, screen.LayerNode(1));
+        Assert.Equal(screen.Layer(0).ID, preview.Value);
+        Assert.True(screen.ViewModel.PreviewSelection.IsPinned);
+
+        pin.IsChecked = false;
+        Assert.Equal(screen.Layer(1).ID, preview.Value);
+
+        pin.IsChecked = true;
+        Select(screen, screen.LayerNode(0));
+        Assert.Equal(screen.Layer(1).ID, preview.Value);
+        Assert.Equal(screen.Layer(1).Name.Value, HeaderText(panel));
+    }
+
+    [AvaloniaFact]
+    public void Pin_InTheHeader_IsAtTheRightEnd()
+    {
+        var screen = TreeMainScreen.Show(windows, layers: 1);
+        var panel = ShowPreview(screen);
+        var header = panel.GetVisualDescendants().OfType<Border>().Single(border => border.Name == "header");
+        var pin = panel.GetVisualDescendants().OfType<ToggleButton>().Single(toggle => toggle.Name == "pinToggle");
+
+        var right = pin.TranslatePoint(new Point(pin.Bounds.Width, 0), header)!.Value.X;
+
+        Assert.True(header.Bounds.Width - right < pin.Bounds.Width, $"The pin ends at {right} in a header of {header.Bounds.Width}.");
     }
 
     [AvaloniaFact]

@@ -71,6 +71,7 @@ public static class StudioServiceCollectionExtensions
                                                               provider.GetRequiredService<TimeProvider>(),
                                                               provider.GetRequiredService<IPreviewImage>(),
                                                               PreviewReceiver.DefaultSenderName));
+        services.AddSingleton<PreviewSelection>();
         services.AddSingleton<LutErrorWatcher>();
         services.AddSingleton<OtherStudioWatcher>();
         services.AddSingleton<ExpressionErrorWatcher>();

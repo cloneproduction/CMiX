@@ -11,8 +11,18 @@ namespace CMiX.Studio.Avalonia.Views.Preview;
 
 // The panel that shows the image that the engine sends. Its DataContext is the PreviewReceiver.
 // While the panel is in the visual tree, it ticks the receiver on each animation frame.
+// The title bar shows the item of the Selection and its pin.
 public partial class PanelPreview : UserControl
 {
+    public static readonly StyledProperty<PreviewSelection?> SelectionProperty =
+        AvaloniaProperty.Register<PanelPreview, PreviewSelection?>(nameof(Selection));
+
+    public PreviewSelection? Selection
+    {
+        get => GetValue(SelectionProperty);
+        set => SetValue(SelectionProperty, value);
+    }
+
     private PreviewReceiver? receiver;
     private TopLevel? top;
     private CompositionSurfaceVisual? visual;
