@@ -12,11 +12,13 @@ namespace CMiX.Studio.Avalonia.Shell.Editing;
 
 // Keeps the data of an editor and a Core value the same, in both directions.
 // An edit writes only a value that differs from the Core value, so a change of the selection writes nothing.
+// A load only shows the value.
 public abstract class EditSync<TValue, TEdit> : ObservableObject, IDraggable, IDisposable
     where TValue : class
     where TEdit : IEditorData
 {
     private readonly GenericValue<TValue> value;
+    private bool loading;
 
     protected EditSync(GenericValue<TValue> value, TEdit editor)
     {
@@ -48,12 +50,10 @@ public abstract class EditSync<TValue, TEdit> : ObservableObject, IDraggable, ID
     {
     }
 
-    protected virtual bool CanWrite() => true;
-
     private void OnEditorChanged(object? sender, EventArgs e)
     {
         ShowActive();
-        if (CanWrite())
+        if (!loading)
             WriteValue();
     }
 
@@ -73,6 +73,7 @@ public abstract class EditSync<TValue, TEdit> : ObservableObject, IDraggable, ID
     }
 
     // A value that the editor already shows is not loaded again, so the selection stays.
+    // The editor can correct the value that it loads. A load writes nothing back.
     private void LoadEditor()
     {
         if (value.Value is null)
@@ -80,7 +81,15 @@ public abstract class EditSync<TValue, TEdit> : ObservableObject, IDraggable, ID
         if (value.Value.Equals(ValueOf(Editor)))
             return;
 
-        Load(Editor, value.Value);
+        loading = true;
+        try
+        {
+            Load(Editor, value.Value);
+        }
+        finally
+        {
+            loading = false;
+        }
     }
 
     public void Dispose()

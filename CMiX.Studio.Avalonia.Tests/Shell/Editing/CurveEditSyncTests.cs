@@ -6,6 +6,8 @@ using System.Linq;
 using Avalonia.Headless.XUnit;
 using CMiX.Foundation;
 using CMiX.Foundation.BaseControls;
+using CMiX.Foundation.Networking;
+using CMiX.Foundation.Networking.Messages;
 using CMiX.Foundation.Undo;
 using CMiX.Studio.Avalonia.Shell.Editing;
 using CMiX.Studio.Avalonia.Tests.Support;
@@ -77,6 +79,50 @@ public class CurveEditSyncTests
 
         Assert.Same(before, value.Value);
         Assert.False(provider.GetRequiredService<UndoManager>().CanUndo);
+    }
+
+    [AvaloniaFact]
+    public void Load_OfTwoCurvesWithAShapeNotOffered_WritesNothingBackAndAnAddWritesOnce()
+    {
+        var provider = TestServiceProviderFactory.Create();
+        var undoManager = provider.GetRequiredService<UndoManager>();
+        var syncTarget = provider.GetRequiredService<ISyncTarget>();
+        var value = CreateActiveCurve(provider);
+        using var sync = new CurveEditSync(value);
+        sync.Editor.PointShapes = [EditCurvePointShape.Smooth];
+        var changes = 0;
+        value.PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName == nameof(GenericValue<CoreCurve>.Value))
+                changes++;
+        };
+
+        var first = WithMiddlePoint();
+        syncTarget.Apply(new MessageValueChanged(value.ID, new GenericValueModel<CoreCurve>(first)));
+
+        Assert.Same(first, value.Value);
+        Assert.Equal(EditCurvePointShape.Smooth, sync.Editor.Points[1].Shape);
+        Assert.Equal(1, changes);
+
+        var second = new CoreCurve(
+        [
+            new CoreCurvePoint(0f, 0f, CoreCurvePointShape.Smooth, 0f),
+            new CoreCurvePoint(0.25f, 0.75f, CoreCurvePointShape.Hold, 0f),
+            new CoreCurvePoint(1f, 1f, CoreCurvePointShape.Smooth, 0f),
+        ]);
+        syncTarget.Apply(new MessageValueChanged(value.ID, new GenericValueModel<CoreCurve>(second)));
+
+        Assert.Same(second, value.Value);
+        Assert.Equal([0f, 0.25f, 1f], EditorXs(sync));
+        Assert.Equal(2, changes);
+        Assert.False(undoManager.CanUndo);
+
+        sync.Editor.Add(0.75f, 0.5f);
+
+        Assert.Equal([0f, 0.25f, 0.75f, 1f], Xs(value.Value));
+        Assert.Equal(CoreCurvePointShape.Smooth, value.Value.Points[1].Shape);
+        Assert.Equal(3, changes);
+        Assert.Equal(1, undoManager.StepCount);
     }
 
     [AvaloniaFact]

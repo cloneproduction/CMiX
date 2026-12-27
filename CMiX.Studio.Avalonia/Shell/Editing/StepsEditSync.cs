@@ -13,11 +13,8 @@ using StepPatternPreset = CMiX.UI.Controls.Steps.StepPatternPreset;
 namespace CMiX.Studio.Avalonia.Shell.Editing;
 
 // Keeps the values of the step editor and the Core pattern value the same, in both directions.
-// A load writes nothing back.
 public sealed class StepsEditSync : EditSync<StepPattern, StepsEdit>
 {
-    private bool loading;
-
     public StepsEditSync(GenericValue<StepPattern> value)
         : base(value, new StepsEdit())
     {
@@ -41,21 +38,7 @@ public sealed class StepsEditSync : EditSync<StepPattern, StepsEdit>
 
     protected override StepPattern ValueOf(StepsEdit editor) => PatternOf(editor.Values);
 
-    // The edit clamps and pads the values, so a load must not write its own result back as a new value.
-    protected override void Load(StepsEdit editor, StepPattern value)
-    {
-        loading = true;
-        try
-        {
-            editor.Load(value.Values);
-        }
-        finally
-        {
-            loading = false;
-        }
-    }
-
-    protected override bool CanWrite() => !loading;
+    protected override void Load(StepsEdit editor, StepPattern value) => editor.Load(value.Values);
 
     protected override void ShowActive()
     {

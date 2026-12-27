@@ -7,6 +7,8 @@ using Avalonia.Headless.XUnit;
 using CMiX.Core.Colors;
 using CMiX.Foundation;
 using CMiX.Foundation.BaseControls;
+using CMiX.Foundation.Networking;
+using CMiX.Foundation.Networking.Messages;
 using CMiX.Foundation.Undo;
 using CMiX.Studio.Avalonia.Shell.Editing;
 using CMiX.Studio.Avalonia.Tests.Support;
@@ -80,6 +82,43 @@ public class RampEditSyncTests
         Assert.Equal([0f, 0.75f, 1f], EditorPositions(ramp));
         Assert.Equal("#FF00FF00", ramp.Editor.Stops[1].Color);
         Assert.Same(written, value.Value);
+    }
+
+    [AvaloniaFact]
+    public void Load_OfTwoRampsWithStopsOutOfOrder_WritesNothingBackAndAMoveWritesOnce()
+    {
+        var provider = TestServiceProviderFactory.Create();
+        var undoManager = provider.GetRequiredService<UndoManager>();
+        var value = CreateActiveRamp(provider);
+        var first = new Ramp([new RampStop(1f, "#FFFFFFFF"), new RampStop(0.3f, "#FFFF0000"), new RampStop(0f, "#FF000000")]);
+        var syncTarget = provider.GetRequiredService<ISyncTarget>();
+        syncTarget.Apply(new MessageValueChanged(value.ID, new GenericValueModel<Ramp>(first)));
+        var changes = 0;
+        value.PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName == nameof(GenericValue<Ramp>.Value))
+                changes++;
+        };
+
+        using var ramp = new RampEditSync(value);
+
+        Assert.Same(first, value.Value);
+        Assert.Equal([0f, 0.3f, 1f], EditorPositions(ramp));
+        Assert.Equal(0, changes);
+
+        var second = new Ramp([new RampStop(0.8f, "#FF0000FF"), new RampStop(0.2f, "#FF00FF00"), new RampStop(0f, "#FF000000")]);
+        syncTarget.Apply(new MessageValueChanged(value.ID, new GenericValueModel<Ramp>(second)));
+
+        Assert.Same(second, value.Value);
+        Assert.Equal([0f, 0.2f, 0.8f], EditorPositions(ramp));
+        Assert.Equal(1, changes);
+        Assert.False(undoManager.CanUndo);
+
+        ramp.Editor.Move(1, 0.5f);
+
+        Assert.Equal([0f, 0.5f, 0.8f], Positions(value.Value));
+        Assert.Equal(2, changes);
+        Assert.Equal(1, undoManager.StepCount);
     }
 
     [AvaloniaFact]
