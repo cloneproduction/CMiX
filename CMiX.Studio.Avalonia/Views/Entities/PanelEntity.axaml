@@ -36,9 +36,7 @@
         Header="Material"
         IsExpanded="{Binding MaterialIsExpanded}">
 
-        <Border>
-          <Views:Material DataContext="{Binding Material}" />
-        </Border>
+        <Views:Material DataContext="{Binding Material}" />
 
       </ui:ExpanderIndented>
 

@@ -12,6 +12,7 @@ using CMiX.Core.Text;
 using CMiX.Studio.Avalonia.Tests.Support;
 using CMiX.Studio.Avalonia.Shell.Themes;
 using CMiX.UI.Controls.Choices;
+using CMiX.UI.Controls.Number;
 using CMiX.UI.Controls.Parts;
 using CMiX.UI.Controls.Texts;
 using CMiX.UI.Controls.Toggles;
@@ -89,6 +90,21 @@ public class TextEntityViewTests : IDisposable
         var control = view.GetVisualDescendants().OfType<CMiX.Studio.Avalonia.Views.Text.TogglesTextStyle>().Single();
         var bold = control.GetVisualDescendants().OfType<ToggleButtonCMiX>().Single(t => Equals(ToolTip.GetTip(t), "Bold"));
         Assert.True(bold.IsChecked);
+    }
+
+    [AvaloniaFact]
+    public void Show_FontSize_RowSaysFontSize()
+    {
+        StudioIcons.Register();
+        var provider = TestServiceProviderFactory.Create();
+        var source = (CMiX.Core.Entities.TextEntity)provider.GetRequiredService<ControlFactory>().Create(typeof(CMiX.Core.Entities.TextEntity));
+        var view = new CMiX.Studio.Avalonia.Views.TextEntity { DataContext = source };
+        windows.Add(new Window { Content = view, Width = 500, Height = 900 }).Show();
+        Dispatcher.UIThread.RunJobs();
+
+        var row = view.GetVisualDescendants().OfType<DragValue>().Single(drag => drag.DataContext == source.FontSize);
+
+        Assert.Equal("Font Size", row.Caption);
     }
 
     private static (Color Fill, Color Outline) Look(Control field)

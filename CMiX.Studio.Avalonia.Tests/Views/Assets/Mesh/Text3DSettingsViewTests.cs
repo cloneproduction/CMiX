@@ -82,7 +82,8 @@ public class Text3DSettingsViewTests : IDisposable
     {
         var view = Show();
         var settings = (Text3DSettings)view.DataContext!;
-        var row = view.GetVisualDescendants().OfType<DragValue>().Single(drag => drag.Caption == "Size");
+        var row = view.GetVisualDescendants().OfType<DragValue>().Single(drag => drag.DataContext == settings.FontSize);
+        Assert.Equal("Font Size", row.Caption);
         Assert.Same(NumberKind.Decimal, row.Kind);
 
         row.Value = 12.5;

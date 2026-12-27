@@ -13,7 +13,7 @@
         <ViewsText:ComboBoxFontFamily Value="{Binding FontFamily}" />
 
         <ui:DragValue
-            Caption="Size"
+            Caption="{Binding Label}"
             DataContext="{Binding FontSize}"
             Value="{Binding Value}"
             ResetCommand="{Binding ResetCommand}" />

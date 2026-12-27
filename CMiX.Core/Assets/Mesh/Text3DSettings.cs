@@ -11,7 +11,7 @@ public class Text3DSettings : ControlBase
     public Text3DSettings(PartFactory parts)
     {
         Text = parts.Value<string>();
-        FontSize = parts.Value<float>();
+        FontSize = parts.Value<float>().Labeled(nameof(FontSize));
         ExtrudeAmount = parts.Value<float>();
         FontFamily = parts.Value<string>().Labeled(nameof(FontFamily));
         TextAlignment = parts.Value<TextAlignment>();

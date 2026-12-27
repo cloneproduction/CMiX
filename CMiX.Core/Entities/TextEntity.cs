@@ -19,7 +19,7 @@ public partial class TextEntity : Item, IModelEntity, IModifiable, IDisposable
         ModifierManager = parts.Make<PrefabManager>();
         TransformSRT = parts.Make<TransformSRT>();
         Text = parts.Value<string>();
-        FontSize = parts.Value<float>();
+        FontSize = parts.Value<float>().Labeled(nameof(FontSize));
         Color = parts.Value<string>();
         Style = parts.Value<TextStyle>();
         FontFamily = parts.Value<string>().Labeled(nameof(FontFamily));
