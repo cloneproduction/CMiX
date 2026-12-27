@@ -83,10 +83,10 @@ A list or a drop down is as high as a whole number of entries, and the wheel sto
 cut at the bottom when the entries have the same height. In a list with groups, the bottom entry can be cut. The height of an entry is the token `ControlHeightMD`. No file holds a height as a number. The
 sizes come from the tokens in `Themes/Tokens/Geometry.axaml`:
 
-- `ListBoxCMiX`: `MinItemCount` entries (the token `ListVisibleItems`), the spaces of `ListSpacing` between them, plus the top and the bottom of
+- `ListBoxCMiX`: `MinItemCount` entries (the token `ListVisibleItems`), the spaces of `SpacingItem` between them, plus the top and the bottom of
   `ListScrollMargin`. The user can drag the strip under the list to make it taller. The height then goes by
   whole entries, and it never goes below `MinItemCount` entries. There is no largest height.
-- `ListBoxEditable`: `ListEditableVisibleItems` entries, the spaces of `ListSpacing` between them, and
+- `ListBoxEditable`: `ListEditableVisibleItems` entries, the spaces of `SpacingItem` between them, and
   `ListEditablePadding` around them. The list has no scroll viewer, so it grows with its items.
 - `ComboBox`: `ComboBoxVisibleItems` entries.
 
@@ -305,7 +305,7 @@ Studio is built on it.
 ## Names of the styles
 
 A style (a `ControlTheme` with an `x:Key`) is named like a control: the control it
-styles first, then what makes it different. `ButtonRounded`, `ToggleButtonInlineLeft`,
+styles first, then what makes it different. `ButtonFlat`, `ToggleButtonIconBoxed`,
 `ToggleButtonExpanderIndented`.
 
 - No `Style` ending. The key is already a style.
@@ -334,8 +334,10 @@ Every entry of CMiX shares one look, from the `Entry...` tokens: `EntryRestBand`
 
 The entry of the tree has more states: cursor, inspected, search parent and drag. [tree.md](tree.md), section The entries, holds the one description of its look.
 
-A new control takes its colors from these tokens, in the same three steps. The project `CMiX.UI.Gallery` shows every
-control in every state, and its four lists of greys change the tokens while it runs.
+A new control takes its colors from these tokens, in the same three steps. The project `CMiX.UI.Gallery` shows a
+part of the controls in their states: the buttons, the pickers, the entries, the text fields, the expanders, the tabs, the ramp
+and the curve. It does not show a `Card`, a list of cards, a vector editor or a step editor. Its four lists of greys change the
+tokens while it runs.
 
 ## The theme file
 
@@ -453,11 +455,12 @@ the rows of a list get their joined corners. The list sets `ui:PositionedControl
 
 ## Toggle buttons
 
-A toggle shows that it is on in the way that fits its look. There are two families.
+A toggle shows that it is on in the way that fits its look. There are three families.
 
-- A toggle with a surface (a box or a pill) turns its background to the accent color when it is on.
-  These are `ToggleButtonRounded`, `ToggleButtonInlineLeft`, `ToggleButtonBox`, `ToggleButtonPopupSurface` and
-  the others. They build on the base `ToggleButton` theme.
+- A toggle with a surface has the fill `SurfaceOnBrush` when it is on, as the theme of the type `ToggleButton`,
+  `ToggleButtonIconBoxed` and `ToggleButtonPopupSurface`.
+- A toggle that is a check box shows a `CheckMark`. These are `ToggleButtonBox` and the theme of the type
+  `ToggleButtonCaptioned`.
 - A toggle that is only an icon has no surface. `ToggleButtonIcon` is the base of this family: the icon is dim
   while off (`OpacityIconIdle`), rests at `OpacityIconAction` while on and is lit under the pointer (1.0).
   `ToggleButtonVisibility` turns it around: checked is hidden, so checked is dim.

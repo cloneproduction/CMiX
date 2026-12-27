@@ -38,7 +38,8 @@ A control never sets the space around itself. Its parent sets it.
   The add button above a list of cards is one more item. Each card takes `PaddingCardGapHalf` above and below: the cards are `SpacingMD` apart.
 - The icon buttons at the end of an entry are a `StackPanelIcons`, `SpacingIcons` apart (boxes of `ControlHeightXS`).
   The entry ends `SpacingIcons` after the last button. The triangle and the kind icon are parts of the content panel.
-  Every popup has the inset `PaddingPopup`. The content of a popup sets no padding of its own.
+  A popup of entries has the inset `PaddingPopup`. A `PopupCard` of text has `PaddingSection`, and its class `entries`
+  gives it `PaddingPopup`. The content of a popup sets no padding of its own.
 - The text is `SpacingContent` after an icon, as every part.
 - A part that hides takes its gap with it: a margin on that part, from `GapStartSM`, `GapStartMD`, `GapEndSM` or `GapEndMD`.
 - An exception is a line in `Allowed` of `SizeLiteralTests`, with its reason. There is no other way to keep a number.
@@ -73,20 +74,20 @@ A control never sets the space around itself. Its parent sets it.
     `PanelAddTypes`) always opens on its first item, the search field. An entry that replaces data
     (`MenuAnchor.ReplacesData`) is never under the pointer.
   - `BesideEntry`: beside the entry that opens it, as a submenu.
-  - `CenterOfWindow`: a popup in the middle of the window, as the About screen. A press outside closes it and does nothing else.
+  - `CenterOfWindow`: a popup in the middle of the window, as the About screen or the error dialog of the Log. A press outside closes it and does nothing else.
 - A new place is a question for the owner. The question also says where the popup opens again after a move.
 - The options are set per use: the title (`PopupTitle.Text`), the width (`PopupWidth`), the tip (`PopupTip.Shows`)
   and the close rule (`PopupClose`). Never a `Placement` or an offset on a popup.
 - A control that opens a popup on a press declares it with `PopupPressDrag.Opens`. A press opens, a release after a move
-  picks, a click keeps the popup open. An entry of a popup uses `Entry` (it sets `PopupPressDrag.IsEntry`). A tooltip closes
+  picks, a click keeps the popup open. An entry of a popup has a theme based on `Entry` that sets `PopupPressDrag.IsEntry`, as `EntryWithContent` does. A tooltip closes
   when the pointer enters it. `PressReleaseTests` keeps it so.
 - A toggle that opens a dropdown is a `ToggleButtonPopup`. Its content is `PopupContent`; the width (`PopupWidth.MatchesButton`),
-  the alignment (`PopupAnchoring.Alignment`), the place (`PopupAnchoring.Place`, `UnderButton` by default), the title
+  the alignment (`PopupAnchoring.Alignment`), the place (`PopupAnchoring.Place`, `UnderButton` by default), the tip (`PopupTip.Shows`), the title
   (`PopupTitle.Text`) and the close rule (`PopupClose`) are set on the toggle. No view writes a `Popup` by hand:
   `PopupWiringGuardTests` keeps it so. An add menu opens `UnderCursor`, with the caption as its title. `Scan_EveryToggleOfAnAddMenu_OpensUnderCursor` keeps it so.
 - A popup UnderCursor or CenterOfWindow with a title moves by a drag of its title, as a window does (`PopupMove`). A click on the title does nothing, and an open submenu closes. A move is not kept: the next open is at the place
   of its `PopupPlace` again. `PopupMoveTests` keeps it so.
-- A popup does not move when its content changes. `PopupSession` owns one open popup, and `PopupSessions` keeps the open popups of a window.
+- A scroll or a filter of the content does not move a popup. A popup `CenterOfWindow` stays in the middle when its size changes. `PopupSession` owns one open popup, and `PopupSessions` keeps the open popups of a window.
 - The rules and the design are in docs/popups.md.
 
 ## Input
