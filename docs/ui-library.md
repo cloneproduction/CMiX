@@ -43,6 +43,9 @@ come from the value editors of vvvv:
 | `Paths` | a file or a folder | `ComboBoxPath` |
 | `ColorPicker` | a color | `SelectorColor`, `ColorPickerFull`, `ColorPickerWheel`, `ColorPickerSliders` |
 | `ColorRamp` | the stops of a gradient | `EditorRamp`, `RampEdit`, `RampStop` |
+| `Curves` | the points of a curve | `EditorCurve`, `CurveEdit`, `CurvePoint`, `CurveText` |
+| `Steps` | the bars of a step pattern | `EditorSteps`, `StepsEdit`, `StepsText` |
+| `Graphs` | nothing: what the three graph editors share. `EditorGraphBase` watches the data of the editor and holds its `ResetCommand` | `EditorGraphBase`, `GraphFrame`, `GraphBands`, `TimeGrid` |
 | `Collection` | a list of items | `Card`, `ListCard`, `EntryIcon`, `ListBoxCMiX`, `ListBoxRepository`, `ListBoxEditable` |
 | `Pickers` | one item of a long list, with a search | `ListPicker`, `ListPickerSearch`, `ListGroupedSearch` |
 | `Parts` | nothing: what every editor is made of | `AppIcon`, `Chevron`, `ContentCaptioned`, `ContentControlSlots`, `ContentIconName`, `ICaptioned`, `SelectorCaptioned`, `UserControlCaptioned` |
