@@ -1,6 +1,7 @@
 ﻿// SPDX-FileCopyrightText: 2017-2026 CloneProduction Shanghai Company Limited and CMiX contributors
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
+using System.ComponentModel;
 using CMiX.Foundation;
 using CMiX.Foundation.BaseControls;
 using CMiX.Foundation.Undo;
@@ -42,6 +43,8 @@ public partial class MasterBeat : ReceivableControl, IControl
             if (e.PropertyName == nameof(GenericValue<float>.Value))
                 OnPropertyChanged(nameof(BPM));
         };
+
+        Index.PropertyChanged += OnIndexChanged;
 
         Index.Activate();
         Period.Activate();
@@ -123,21 +126,41 @@ public partial class MasterBeat : ReceivableControl, IControl
         OnPropertyChanged(nameof(Periods));
     }
 
-    [RelayCommand]
+    [RelayCommand(CanExecute = nameof(CanMultiply))]
     public void Multiply() => StepRate(-1);
 
-    [RelayCommand]
+    public bool CanMultiply() => Index.Value > MinIndex;
+
+    [RelayCommand(CanExecute = nameof(CanDivide))]
     public void Divide() => StepRate(1);
 
-    private void StepRate(int indexChange) => _transactions.RecordAsOneStep(this, () =>
+    public bool CanDivide() => Index.Value < MaxIndex;
+
+    // The commands ask again if they can act on the index.
+    private void OnIndexChanged(object sender, PropertyChangedEventArgs e)
     {
-        Index.Value = Math.Clamp(Index.Value + indexChange, MinIndex, MaxIndex);
-        int midIndex = Index.Value + MasterBeatModel.CenterIndex;
-        BeatIndex.Value = midIndex;
-        Period.Value = Periods[midIndex];
-        OnPropertyChanged(nameof(BPM));
-        OnPropertyChanged(nameof(Periods));
-    });
+        if (e.PropertyName != nameof(GenericValue<int>.Value))
+            return;
+        MultiplyCommand.NotifyCanExecuteChanged();
+        DivideCommand.NotifyCanExecuteChanged();
+    }
+
+    private void StepRate(int indexChange)
+    {
+        int index = Math.Clamp(Index.Value + indexChange, MinIndex, MaxIndex);
+        if (index == Index.Value)
+            return;
+
+        _transactions.RecordAsOneStep(this, () =>
+        {
+            Index.Value = index;
+            int midIndex = index + MasterBeatModel.CenterIndex;
+            BeatIndex.Value = midIndex;
+            Period.Value = Periods[midIndex];
+            OnPropertyChanged(nameof(BPM));
+            OnPropertyChanged(nameof(Periods));
+        });
+    }
 
 
     [RelayCommand]

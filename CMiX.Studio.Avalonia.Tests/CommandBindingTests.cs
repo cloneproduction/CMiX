@@ -255,6 +255,19 @@ public class CommandBindingTests : IDisposable
     }
 
     [AvaloniaFact]
+    public void PanelTempo_RateButtons_HoldTheMultiplyAndDivideCommandsOfTheMasterBeat()
+    {
+        var masterBeat = TestServiceProviderFactory.Create().GetRequiredService<MasterBeat>();
+        var view = new CMiX.Studio.Avalonia.Views.Tempo.PanelTempo { DataContext = new CMiX.Studio.Avalonia.Tempo.MasterBeatTempo(masterBeat) };
+        Show(view);
+
+        var commands = CommandsOf(view);
+
+        Assert.Contains(masterBeat.MultiplyCommand, commands);
+        Assert.Contains(masterBeat.DivideCommand, commands);
+    }
+
+    [AvaloniaFact]
     public void CurveModulator_TriggerButton_HoldsTheClickCommandOfPlay()
     {
         var blur = (Blur)TestServiceProviderFactory.Create().GetRequiredService<ControlFactory>().Create(typeof(Blur));

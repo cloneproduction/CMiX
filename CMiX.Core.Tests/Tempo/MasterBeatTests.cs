@@ -87,6 +87,112 @@ public class MasterBeatTests
     }
 
     [Fact]
+    public void Multiply_AtTheLowestIndex_AddsNoUndoStep()
+    {
+        MoveToTheLowestIndex();
+        var steps = undoManager.StepCount;
+
+        masterBeat.Multiply();
+        LeaveTheMergeWindow();
+        masterBeat.Multiply();
+
+        Assert.Equal(steps, undoManager.StepCount);
+        Assert.Empty(sender.Outgoing);
+    }
+
+    [Fact]
+    public void Divide_AtTheHighestIndex_AddsNoUndoStep()
+    {
+        MoveToTheHighestIndex();
+        var steps = undoManager.StepCount;
+
+        masterBeat.Divide();
+        LeaveTheMergeWindow();
+        masterBeat.Divide();
+
+        Assert.Equal(steps, undoManager.StepCount);
+        Assert.Empty(sender.Outgoing);
+    }
+
+    [Fact]
+    public void MultiplyCommand_AtTheLowestIndex_CanNotExecuteUntilADivide()
+    {
+        Assert.True(masterBeat.MultiplyCommand.CanExecute(null));
+
+        MoveToTheLowestIndex();
+        Assert.False(masterBeat.MultiplyCommand.CanExecute(null));
+        Assert.True(masterBeat.DivideCommand.CanExecute(null));
+
+        masterBeat.Divide();
+        Assert.True(masterBeat.MultiplyCommand.CanExecute(null));
+    }
+
+    [Fact]
+    public void DivideCommand_AtTheHighestIndex_CanNotExecuteUntilAMultiply()
+    {
+        Assert.True(masterBeat.DivideCommand.CanExecute(null));
+
+        MoveToTheHighestIndex();
+        Assert.False(masterBeat.DivideCommand.CanExecute(null));
+        Assert.True(masterBeat.MultiplyCommand.CanExecute(null));
+
+        masterBeat.Multiply();
+        Assert.True(masterBeat.DivideCommand.CanExecute(null));
+    }
+
+    [Fact]
+    public void MultiplyCommand_WhenTheIndexReachesAndLeavesTheLimit_RaisesCanExecuteChanged()
+    {
+        masterBeat.Multiply();
+        masterBeat.Multiply();
+        var raised = 0;
+        masterBeat.MultiplyCommand.CanExecuteChanged += (_, _) => raised++;
+
+        masterBeat.Multiply();
+        Assert.Equal(1, raised);
+
+        masterBeat.Divide();
+        Assert.Equal(2, raised);
+    }
+
+    [Fact]
+    public void DivideCommand_WhenTheIndexReachesAndLeavesTheLimit_RaisesCanExecuteChanged()
+    {
+        masterBeat.Divide();
+        masterBeat.Divide();
+        var raised = 0;
+        masterBeat.DivideCommand.CanExecuteChanged += (_, _) => raised++;
+
+        masterBeat.Divide();
+        Assert.Equal(1, raised);
+
+        masterBeat.Multiply();
+        Assert.Equal(2, raised);
+    }
+
+    [Fact]
+    public void Undo_OfTheStepToTheLimit_RaisesCanExecuteChangedAndTheCommandsCanExecute()
+    {
+        MoveToTheLowestIndex();
+        var multiplyRaised = 0;
+        var divideRaised = 0;
+        masterBeat.MultiplyCommand.CanExecuteChanged += (_, _) => multiplyRaised++;
+        masterBeat.DivideCommand.CanExecuteChanged += (_, _) => divideRaised++;
+
+        undoManager.Undo();
+
+        Assert.Equal(0, masterBeat.Index.Value);
+        Assert.Equal(1, multiplyRaised);
+        Assert.Equal(1, divideRaised);
+        Assert.True(masterBeat.MultiplyCommand.CanExecute(null));
+
+        undoManager.Redo();
+
+        Assert.Equal(2, multiplyRaised);
+        Assert.False(masterBeat.MultiplyCommand.CanExecute(null));
+    }
+
+    [Fact]
     public void BPM_TypedAfterMultiply_GivesTheModulatorsTheTypedTempo()
     {
         foreach (var bpm in new[] { 120f, 90f })
@@ -163,6 +269,25 @@ public class MasterBeatTests
             Assert.Equal(earlierBpm, ModulatorBpm());
         }
     }
+
+    // The moves are inside the merge window: they are one undo step.
+    private void MoveToTheLowestIndex()
+    {
+        for (var i = 0; i < 3; i++)
+            masterBeat.Multiply();
+        LeaveTheMergeWindow();
+        sender.Outgoing.Clear();
+    }
+
+    private void MoveToTheHighestIndex()
+    {
+        for (var i = 0; i < 3; i++)
+            masterBeat.Divide();
+        LeaveTheMergeWindow();
+        sender.Outgoing.Clear();
+    }
+
+    private void LeaveTheMergeWindow() => time.Now += time.TimestampFrequency;
 
     // The tempo of a modulator in Beats at its own index 0.
     private float ModulatorBpm() => MasterBeat.BpmOf(masterBeat.Periods[masterBeat.BeatIndex.Value]);
