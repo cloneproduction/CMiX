@@ -160,19 +160,19 @@ public partial class TreeDropRulesTests
         { "group", "between rows of a group", "moved to the stack of B at 1" },
         { "group", "between rows of the root", "moved in its list to 1" },
         { "group", "onto a group", "moved to the stack of B at 2" },
-        { "group", "onto a scene", "refused: A Composition cannot go to a layer" },
+        { "group", "onto a scene", "refused: A group cannot go to a scene" },
         { "group", "onto an entity", "also in the textures of EB at 1" },
 
         { "scene", "between rows of a group", "moved to the stack of B at 1" },
         { "scene", "between rows of the root", "moved to the root at 2" },
         { "scene", "onto a group", "moved to the stack of B at 2" },
-        { "scene", "onto a scene", "refused: A Layer cannot go to a layer" },
+        { "scene", "onto a scene", "refused: A scene cannot go to a scene" },
         { "scene", "onto an entity", "also in the textures of EB at 1" },
 
         { "texture", "between rows of a group", "moved to the stack of B at 1" },
         { "texture", "between rows of the root", "moved to the root at 2" },
         { "texture", "onto a group", "moved to the stack of B at 2" },
-        { "texture", "onto a scene", "refused: A CheckerBoard cannot go to a layer" },
+        { "texture", "onto a scene", "refused: A texture cannot go to a scene" },
         { "texture", "onto an entity", "moved to the textures of EB at 1" },
         { "texture", "between rows of its own kind", "moved to the textures of EB at 0" },
 
@@ -180,7 +180,7 @@ public partial class TreeDropRulesTests
         { "filter", "between rows of the root", "moved to the root at 2" },
         { "filter", "onto a group", "moved to the stack of B at 0" },
         { "filter", "onto a scene", "moved to the filters of B1 at 1" },
-        { "filter", "onto an entity", "refused: A Blur cannot go to an entity" },
+        { "filter", "onto an entity", "refused: A filter cannot go to an entity" },
         { "filter", "between rows of its own kind", "moved to the filters of B1 at 0" },
         { "own filter", "between rows of a group", "moved to the stack of B at 1" },
         { "own filter", "onto a scene", "moved to the filters of B1 at 1" },
@@ -189,33 +189,33 @@ public partial class TreeDropRulesTests
         { "entity", "between rows of the root", "new scene in the root at 2" },
         { "entity", "onto a group", "new scene in the stack of B at 2" },
         { "entity", "onto a scene", "moved to the entities of B1 at 1" },
-        { "entity", "onto an entity", "refused: An Entity cannot go to an entity" },
+        { "entity", "onto an entity", "refused: An entity cannot go to an entity" },
         { "entity", "between rows of its own kind", "moved to the entities of B1 at 0" },
 
         { "camera", "between rows of a group", "new scene in the stack of B at 1" },
         { "camera", "between rows of the root", "new scene in the root at 2" },
         { "camera", "onto a group", "new scene in the stack of B at 2" },
         { "camera", "onto a scene", "moved to the cameras of B1 at 1" },
-        { "camera", "onto an entity", "refused: A Camera cannot go to an entity" },
+        { "camera", "onto an entity", "refused: A camera cannot go to an entity" },
         { "camera", "between rows of its own kind", "moved to the cameras of B1 at 0" },
 
         { "light", "between rows of a group", "new scene in the stack of B at 1" },
         { "light", "between rows of the root", "new scene in the root at 2" },
         { "light", "onto a group", "new scene in the stack of B at 2" },
         { "light", "onto a scene", "moved to the lights of B1 at 1" },
-        { "light", "onto an entity", "refused: A LightEntity cannot go to an entity" },
+        { "light", "onto an entity", "refused: A light cannot go to an entity" },
         { "light", "between rows of its own kind", "moved to the lights of B1 at 0" },
 
         { "modifier", "between rows of a group", "refused" },
         { "modifier", "between rows of the root", "refused" },
-        { "modifier", "onto a group", "refused: A Translate cannot go to a composition" },
-        { "modifier", "onto a scene", "refused: A Translate cannot go to a layer" },
+        { "modifier", "onto a group", "refused: A Translate modifier cannot go to a group" },
+        { "modifier", "onto a scene", "refused: A Translate modifier cannot go to a scene" },
         { "modifier", "onto an entity", "copied to the modifiers of EB at 2" },
         { "modifier", "between rows of its own kind", "copied to the modifiers of EB at 0" },
         { "modifier", "after the next row of its list", "moved in its list to 1" },
         { "modifier of a scene", "onto a group", "copied to the modifiers of B at 0" },
         { "modifier of a scene", "onto a scene", "copied to the modifiers of B1 at 1" },
-        { "modifier of a scene", "onto an entity", "refused: An Alpha cannot go to an entity" },
+        { "modifier of a scene", "onto an entity", "refused: An Alpha modifier cannot go to an entity" },
 
         // The places that the table does not have: as before the table.
         { "filter", "onto a texture", "moved to the filters of TEB at 0" },
@@ -351,6 +351,121 @@ public partial class TreeDropRulesTests
         Assert.Same(entity, Assert.Single(made.ModelEntityManager.ManagerData.Items));
         Assert.DoesNotContain(entity, scene.LayerOfA(0).ModelEntityManager.ManagerData.Items);
         Assert.Contains(entity, scene.LayerOfA(1).ModelEntityManager.ManagerData.Items);
+        Assert.Same(entity, scene.Tree.SelectedNode!.Item);
+        Assert.Same(made, scene.Tree.SelectedNode.Parent!.Item);
+    }
+
+    // A2 also holds EA, and its row of EA comes first in the tree. The next entity of the block lands after the row of the new scene.
+    [Fact]
+    public void DropBlock_ASharedEntityAndAnotherBetweenRowsOfTheirStack_PutsBothIntoTheNewScene()
+    {
+        var scene = TreeScenes.Opened(CreateScene([2, 2], filled =>
+        {
+            FillTable(filled);
+            Name(Add(filled.LayerOfA(0).ModelEntityManager, typeof(Entity)), "EX");
+        }));
+        var entity = NodeOf(scene, "EA").Item!;
+        var other = NodeOf(scene, "EX").Item!;
+        scene.LayerOfA(1).ModelEntityManager.AddExistingItem((IPrefab)entity);
+        var block = new[] { NodeOf(scene, "EA"), NodeOf(scene, "EX") };
+
+        scene.Tree.DropBlock(block, block[0], NodeOf(scene, "N"), DropPosition.Before);
+
+        var made = Assert.IsType<Layer>(scene.A.LayerManager.ManagerData.Items[2]);
+        Assert.Equal(new[] { entity, other }, made.ModelEntityManager.ManagerData.Items);
+        Assert.Same(entity, Assert.Single(scene.LayerOfA(1).ModelEntityManager.ManagerData.Items));
+        Assert.Empty(scene.LayerOfA(0).ModelEntityManager.ManagerData.Items);
+        Assert.Same(made, scene.Tree.SelectedNode!.Parent!.Item);
+    }
+
+    // EB wears TEB, then T2. The place of the drop is the place of the worn row.
+    [Theory]
+    [InlineData("group", DropPosition.Before, 0)]
+    [InlineData("group", DropPosition.After, 1)]
+    [InlineData("scene", DropPosition.Before, 0)]
+    public void Drop_AGroupOrASceneNextToATextureRowOfAnEntity_IsWornAtThatPlaceInOneUndoStep(string dragged, DropPosition position, int index)
+    {
+        var scene = TreeScenes.Opened(CreateScene([2, 2], filled =>
+        {
+            FillTable(filled);
+            var entity = (Entity)TreeScenes.LayerOfB(filled, 0).ModelEntityManager.ManagerData.Items[0];
+            Name(Add(entity.Texture.DiffuseTexture.TextureManager, typeof(CheckerBoard)), "T2");
+        }));
+        var source = DraggedOf(scene, dragged);
+        var item = source.Item!;
+        var stack = source.Owner!;
+        var textures = NodeOf(scene, "TEB").Owner!;
+        var before = textures.ManagerData.Items.ToArray();
+        scene.ClearUndo();
+
+        scene.Tree.Drop(source, NodeOf(scene, "TEB"), position);
+
+        Assert.Equal(index, textures.ManagerData.Items.IndexOf(item));
+        Assert.Equal(3, textures.ManagerData.Items.Count);
+        Assert.Contains(item, stack.ManagerData.Items);
+        Assert.Equal(1, scene.Undo.StepCount);
+
+        scene.Undo.Undo();
+
+        Assert.Equal(before, textures.ManagerData.Items);
+    }
+
+    // The worn row of N under EB.
+    private static TreeNode WornRowOf(Scene scene, string name) =>
+        scene.All().First(node => node.Item is not null && node.Header == name && !node.IsInStack);
+
+    // N is in the stack of A, and EB wears it. Its worn row would put it into a second stack.
+    [Theory]
+    [InlineData("onto a group")]
+    [InlineData("between rows of a group")]
+    [InlineData("between rows of the root")]
+    public void Drop_AWornGroupRowIntoASecondStack_IsRefused(string place)
+    {
+        var scene = CreateTableScene();
+        var group = NodeOf(scene, "N").Item!;
+        var textures = NodeOf(scene, "TEB").Owner!;
+        textures.AddExistingItem(group);
+        var worn = WornRowOf(scene, "N");
+        var at = PlaceOf(scene, "group", place);
+        var before = StateOf(scene);
+        scene.ClearUndo();
+
+        Assert.False(scene.Tree.CanDrop(worn, at.Target, at.Position));
+        scene.Tree.Drop(worn, at.Target, at.Position);
+        scene.Tree.Drop(worn, at.Target, at.Position);
+
+        Assert.Equal(before, StateOf(scene));
+        Assert.Contains(group, textures.ManagerData.Items);
+        Assert.Contains(group, scene.A.LayerManager.ManagerData.Items);
+        Assert.Equal(0, scene.Undo.StepCount);
+    }
+
+    [Fact]
+    public void BlockReason_AWornGroupRowOntoAGroupOfAnotherStack_NamesTheStackThatHoldsIt()
+    {
+        var scene = CreateTableScene();
+        NodeOf(scene, "TEB").Owner!.AddExistingItem(NodeOf(scene, "N").Item!);
+        var worn = WornRowOf(scene, "N");
+
+        Assert.Equal("\"N\" is already in \"A\"", scene.DropRules.BlockReason(worn, NodeOf(scene, "B")));
+        Assert.Null(scene.DropRules.BlockReason(NodeOf(scene, "N"), NodeOf(scene, "B")));
+    }
+
+    // A group that only an entity wears is in no stack, so a stack can take it.
+    [Fact]
+    public void Drop_AWornGroupRowThatNoStackHolds_MovesIntoTheStack()
+    {
+        var scene = CreateTableScene();
+        var group = NodeOf(scene, "N").Item!;
+        var textures = NodeOf(scene, "TEB").Owner!;
+        textures.AddExistingItem(group);
+        scene.A.LayerManager.RemoveItem(group);
+        var worn = WornRowOf(scene, "N");
+
+        scene.Tree.Drop(worn, NodeOf(scene, "B"), DropPosition.Inside);
+
+        Assert.Contains(group, scene.B.LayerManager.ManagerData.Items);
+        Assert.DoesNotContain(group, textures.ManagerData.Items);
     }
 
     // The rows of the tree with the output of each composable, in tree order.

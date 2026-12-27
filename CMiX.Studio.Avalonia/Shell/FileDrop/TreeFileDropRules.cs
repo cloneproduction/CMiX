@@ -35,7 +35,7 @@ public sealed class TreeFileDropRules
 
     public bool CanDrop(IEnumerable<string> paths) => paths.Any(pathDrop.AcceptsItem);
 
-    // A scene takes each file as an entity. A stack (a composition or the root) takes the texture of a file.
+    // A scene takes each file as an entity. A stack (a group or the root) takes the texture of a file.
     // A file with no texture (a geometry, a text) goes as an entity into a new scene of the stack.
     public void Drop(TreeNode? hovered, IReadOnlyList<string> paths)
     {
@@ -78,7 +78,14 @@ public sealed class TreeFileDropRules
 
         var others = paths.Where(path => !pathDrop.AcceptsTexture(path)).ToList();
         if (others.Count > 0)
-            compositions.AddItem(typeof(Composition), item => AddLayerWithPaths((Composition)item, others));
+            compositions.AddItem(typeof(Layer), item => AddPathsOnOutput1((Layer)item, others));
+    }
+
+    // A root item on output 0 shows on no output.
+    private void AddPathsOnOutput1(Layer layer, IReadOnlyList<string> paths)
+    {
+        layer.SelectedOutput.Value = 1;
+        AddPaths(layer, paths);
     }
 
     // A root item on output 0 shows on no output.

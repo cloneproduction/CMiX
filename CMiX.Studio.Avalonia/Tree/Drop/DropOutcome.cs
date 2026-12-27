@@ -16,6 +16,12 @@ public sealed record DropOutcome(bool Moved, IReadOnlyList<IPrefab> Blocking)
     // The copy that the drop made. Null for a drop that makes no copy.
     public IControl? Copy { get; init; }
 
+    // The scene that the drop made around the item. Null for a drop that makes no scene.
+    public IControl? NewScene { get; init; }
+
+    // The text of a refusal that names no blocking item. Null for every other outcome.
+    public string? Reason { get; init; }
+
     public static DropOutcome From(MoveResult result) =>
         new(result.Moved, result.Blocking);
 }

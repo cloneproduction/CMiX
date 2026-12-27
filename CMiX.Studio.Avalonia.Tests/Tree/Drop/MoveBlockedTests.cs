@@ -56,6 +56,29 @@ public class MoveBlockedTests
         Assert.Equal(2, b.LayerManager.ManagerData.Items.Count);
     }
 
+    // The entity of B wears the second scene of A. Its worn row would put the scene into the stack of B too.
+    [AvaloniaFact]
+    public void Drop_AWornSceneRowIntoASecondStack_AddsAWarningThatNamesTheStackThatHoldsIt()
+    {
+        var (tree, log, a, b) = CreateScene();
+        var worn = (Layer)a.LayerManager.ManagerData.Items[1];
+        var holder = (Layer)b.LayerManager.ManagerData.Items[0];
+        holder.ModelEntityManager.AddItem(typeof(Entity));
+        var textures = ((Entity)holder.ModelEntityManager.ManagerData.Items[0]).Texture.DiffuseTexture.TextureManager;
+        textures.AddExistingItem(worn);
+        var row = TreeTestScreen.All(tree.Roots).First(node => ReferenceEquals(node.Item, worn) && !node.IsInStack);
+
+        tree.Drop(row, tree.CompositionNodes()[1], DropPosition.Inside);
+        tree.Drop(row, tree.CompositionNodes()[1], DropPosition.Inside);
+
+        var entry = Assert.IsType<LogEntry>(log.Latest);
+        Assert.Equal(LogLevel.Warning, entry.Level);
+        Assert.Equal($"Cannot move \"{worn.Name.Value}\" to \"{b.Name.Value}\".\n\"{worn.Name.Value}\" is already in \"{a.Name.Value}\".", entry.Text);
+        Assert.Equal(2, entry.Count);
+        Assert.Contains(worn, textures.ManagerData.Items);
+        Assert.DoesNotContain(worn, b.LayerManager.ManagerData.Items);
+    }
+
     [Fact]
     public void CanDrop_AnyMove_AsksTheRules()
     {

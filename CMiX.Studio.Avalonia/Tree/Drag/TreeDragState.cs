@@ -57,8 +57,15 @@ public sealed class TreeDragState
 
         node.ShowDragLook(new DragLook(below, reason));
         marked.Add(node);
-        return below || (isTarget && reason is null);
+        if (below || (isTarget && reason is null))
+            return true;
+
+        // The reason is the reason of a drop onto the entry. A place before or after it can still take the drop.
+        return node != root && sources.All(source => IsLegalNeighbor(source, node));
     }
+
+    private bool IsLegalNeighbor(TreeNode source, TreeNode node) =>
+        CanDrop(source, node, DropPosition.Before) || CanDrop(source, node, DropPosition.After);
 
     private string? ReasonOf(TreeNode node, IReadOnlyList<TreeNode> sources)
     {

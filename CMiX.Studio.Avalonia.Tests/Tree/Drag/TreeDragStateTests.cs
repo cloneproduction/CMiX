@@ -1,0 +1,63 @@
+// SPDX-FileCopyrightText: 2017-2026 CloneProduction Shanghai Company Limited and CMiX contributors
+// SPDX-License-Identifier: LGPL-3.0-or-later
+
+using CMiX.Core.Entities;
+using CMiX.Core.Prefabs;
+using CMiX.Studio.Avalonia.Tests.Support;
+using CMiX.Studio.Avalonia.Tree.Nodes;
+using Xunit;
+using static CMiX.Studio.Avalonia.Tests.Support.TreeFixtures;
+
+namespace CMiX.Studio.Avalonia.Tests.Tree.Drag;
+
+// The marks of the entries during a drag: the reason of a refused drop, and the closed cards that lead to a place.
+public class TreeDragStateTests
+{
+    // Group A holds scene S1. Group B holds scenes T1 and T2.
+    private static Scene CreateScene() => TreeFixtures.CreateScene([1, 2]);
+
+    // A scene cannot go onto T1 or T2, but it can go before or after them, so the closed group B leads to a place.
+    [Fact]
+    public void BeginDrag_AClosedGroupWhoseRowsAreOnlyNeighbors_HasADropTargetBelow()
+    {
+        var scene = CreateScene();
+        scene.NodeB.IsExpanded = false;
+
+        scene.Tree.BeginDrag(scene.LayerNodeOfA(0));
+
+        Assert.True(scene.NodeB.HasDropTargetBelow);
+        Assert.False(scene.LayerNodeOfB(0).HasDropTargetBelow);
+
+        scene.Tree.EndDrag();
+
+        Assert.False(scene.NodeB.HasDropTargetBelow);
+    }
+
+    [Fact]
+    public void BeginDrag_ARowThatIsOnlyANeighbor_KeepsTheReasonOfADropOntoIt()
+    {
+        var scene = CreateScene();
+
+        scene.Tree.BeginDrag(scene.LayerNodeOfA(0));
+
+        Assert.Equal("A scene cannot go to a scene", scene.LayerNodeOfB(0).DropBlockReason);
+        Assert.Null(scene.NodeB.DropBlockReason);
+    }
+
+    // The scenes of B are no place for an entity that S2 of A also holds: the drop before or after them is refused.
+    [Fact]
+    public void BeginDrag_AClosedGroupWhoseRowsRefuseTheNeighborDrop_HasNoDropTargetBelow()
+    {
+        var scene = TreeFixtures.CreateScene([2, 0], filled =>
+        {
+            filled.B.LayerManager.AddItem(typeof(CMiX.Core.Texturing.Sources.CheckerBoard));
+            filled.LayerOfA(0).ModelEntityManager.AddItem(typeof(Entity));
+            filled.LayerOfA(1).ModelEntityManager.AddExistingItem((IPrefab)filled.LayerOfA(0).ModelEntityManager.ManagerData.Items[0]);
+        });
+        var entity = Scene.Rows<EntitiesGroup>(scene.LayerNodeOfA(0))[0];
+
+        scene.Tree.BeginDrag(entity);
+
+        Assert.False(scene.NodeB.HasDropTargetBelow);
+    }
+}

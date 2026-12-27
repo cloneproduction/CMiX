@@ -152,6 +152,29 @@ public sealed class TreeDropRules
         return ownScene.GetLayersHolding(item, stack.ManagerData.Items.OfType<Layer>());
     }
 
+    // A group or a scene is in one stack only. The stack that holds the item of a worn row, when the drop puts the item into a second stack.
+    // Null for every other drop.
+    private static TreeList? OtherStackOf(TreeNode source, TreeList list)
+    {
+        if (source.Item is not (Composition or Layer) || source.IsInStack || !IsStack(list))
+            return null;
+
+        var held = TreeWalk.FindNode(RootOf(source).Children, row => IsInAnotherStack(row, source, list));
+        return held?.List;
+    }
+
+    private static bool IsInAnotherStack(TreeNode row, TreeNode source, TreeList list) =>
+        ReferenceEquals(row.Item, source.Item) && row.IsInStack && !ReferenceEquals(row.Owner, list.Manager);
+
+    private static TreeNode RootOf(TreeNode node)
+    {
+        var root = node;
+        while (root.Parent is { } parent)
+            root = parent;
+
+        return root;
+    }
+
     // A drop that shared items block is still possible, so the user can read the reason.
     public bool CanDrop(TreeNode source, TreeNode target, DropPosition position) =>
         Resolve(source, target, position) is not null;
@@ -200,6 +223,9 @@ public sealed class TreeDropRules
         if (action is DropAction.Wear or DropAction.Copy)
             return null;
 
+        if (OtherStackOf(source, list) is { } otherStack)
+            return TreeDropText.AlreadyIn(source, otherStack.OwnerItem);
+
         if (ScenesSharing(source, target, list) is { Count: > 0 } sharing)
             return TreeDropText.AlsoHeldBy(sharing);
 
@@ -227,6 +253,9 @@ public sealed class TreeDropRules
 
         if (place.Action == DropAction.Wear)
             return null;
+
+        if (OtherStackOf(source, list) is { } otherStack)
+            return DropOutcome.None with { Reason = TreeDropText.AlreadyIn(source, otherStack.OwnerItem) };
 
         if (ScenesSharing(source, target, list) is { Count: > 0 } sharing)
             return new DropOutcome(false, sharing);

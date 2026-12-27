@@ -68,19 +68,24 @@ public sealed class TreeDrop
 
     private DropOutcome MoveInNewScene(IControl item, PrefabManager owner, ListPlace place)
     {
-        if (stackRules.MoveItemInNewScene(item, owner, place.List, place.Index) is null)
+        if (stackRules.MoveItemInNewScene(item, owner, place.List, place.Index) is not { } newScene)
             return DropOutcome.None;
 
-        return new DropOutcome(true, []);
+        return new DropOutcome(true, []) { NewScene = newScene };
     }
 
-    private static DropOutcome Wear(IControl item, ListPlace place)
+    // The worn item and its place are one undo step.
+    private DropOutcome Wear(IControl item, ListPlace place)
     {
-        place.List.AddExistingItem(item);
-        if (!place.List.ManagerData.Items.Contains(item))
-            return DropOutcome.None;
+        using (transactions.Begin())
+        {
+            place.List.AddExistingItem(item);
+            if (!place.List.ManagerData.Items.Contains(item))
+                return DropOutcome.None;
 
-        return new DropOutcome(true, []);
+            place.List.MoveItemTo(item, place.Index);
+            return new DropOutcome(true, []);
+        }
     }
 
     // The copy and its place are one undo step.
@@ -106,10 +111,20 @@ public sealed class TreeDrop
 
         OpenHolders(owner);
 
-        // Search under the holder only. A shared item is also under other layers.
+        // Search under the holder only. A shared item is also under other scenes.
+        var holder = HolderOf(owner ?? root, outcome);
         var landed = outcome.Copy ?? movedItem;
-        var moved = TreeWalk.FindNode((owner ?? root).Children, node => ReferenceEquals(node.Item, landed));
+        var moved = TreeWalk.FindNode(holder.Children, node => ReferenceEquals(node.Item, landed));
         return new DropMove(outcome, moved);
+    }
+
+    // The row of the new scene, when the drop made one: another scene of the stack can hold the item too.
+    private static TreeNode HolderOf(TreeNode owner, DropOutcome outcome)
+    {
+        if (outcome.NewScene is not { } newScene)
+            return owner;
+
+        return owner.Children.FirstOrDefault(node => ReferenceEquals(node.Item, newScene)) ?? owner;
     }
 
     // Each entry lands after the entry before it, so the entries keep their tree order. An entry that is in its place already does not move.
@@ -150,7 +165,16 @@ public sealed class TreeDrop
 
     public void LogBlock(TreeNode source, TreeNode target, DropPosition position, DropOutcome outcome)
     {
-        if (outcome.Moved || outcome.Blocking.Count == 0)
+        if (outcome.Moved)
+            return;
+
+        if (outcome.Reason is { } reason)
+        {
+            log.Warning(TreeDropText.DescribeRefusal(source, target, position, reason));
+            return;
+        }
+
+        if (outcome.Blocking.Count == 0)
             return;
 
         log.Warning(dropRules.DescribeBlock(source, target, position, outcome.Blocking));

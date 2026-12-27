@@ -340,7 +340,7 @@ public partial class TreeDropRulesTests
         Assert.Contains(entity, scene.LayerOfA(0).ModelEntityManager.ManagerData.Items);
         Assert.Empty(SceneOfB.LayerOfB(scene).ModelEntityManager.ManagerData.Items);
         var text = scene.DropRules.DescribeBlock(source, target, DropPosition.Inside, outcome.Blocking);
-        Assert.Contains("also used by other layers", text);
+        Assert.Contains("also used by other scenes", text);
         Assert.Contains($"\"{scene.LayerOfA(1).Name.Value}\"", text);
     }
 
@@ -505,7 +505,7 @@ public partial class TreeDropRulesTests
         var entity = (IPrefab)scene.LayerOfA(0).ModelEntityManager.ManagerData.Items[0];
         scene.LayerOfA(1).ModelEntityManager.AddExistingItem(entity);
         var source = Scene.Rows<EntitiesGroup>(scene.LayerNodeOfA(0))[0];
-        var expected = $"Layer \"{scene.LayerOfA(1).Name.Value}\" also holds it";
+        var expected = $"Scene \"{scene.LayerOfA(1).Name.Value}\" also holds it";
 
         Assert.Equal(expected, scene.DropRules.BlockReason(source, scene.LayerNodeOfB(0)));
     }
@@ -519,7 +519,7 @@ public partial class TreeDropRulesTests
         entity.ModifierManager.AddItem(typeof(TranslateModifier));
         var modifier = Scene.Rows<ModifiersGroup>(Scene.Rows<EntitiesGroup>(scene.LayerNodeOfA(0))[0])[0];
 
-        Assert.Equal("A Translate cannot go to a layer", scene.DropRules.BlockReason(modifier, scene.LayerNodeOfB(0)));
+        Assert.Equal("A Translate modifier cannot go to a scene", scene.DropRules.BlockReason(modifier, scene.LayerNodeOfB(0)));
         Assert.False(scene.DropRules.IsInsideTarget(modifier, scene.LayerNodeOfB(0)));
     }
 

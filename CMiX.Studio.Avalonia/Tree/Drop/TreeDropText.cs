@@ -5,8 +5,14 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using CMiX.Core.Compositing;
+using CMiX.Core.Entities;
+using CMiX.Core.Modulation.Modifiers;
 using CMiX.Core.Prefabs;
+using CMiX.Core.Texturing.Filters;
+using CMiX.Core.Texturing.Sources;
 using CMiX.Foundation;
+using CMiX.Studio.Avalonia.Tree.Add;
+using CMiX.Studio.Avalonia.Tree.Kinds;
 using CMiX.Studio.Avalonia.Tree.Nodes;
 
 namespace CMiX.Studio.Avalonia.Tree.Drop;
@@ -14,7 +20,7 @@ namespace CMiX.Studio.Avalonia.Tree.Drop;
 public static class TreeDropText
 {
     public static string CannotHold(IControl item, Type ownerType) =>
-        $"{Capitalized(WithArticle(ItemName(item)))} cannot go to {WithArticle(OwnerName(ownerType))}";
+        $"{Capitalized(WithArticle(KindOfItem(item)))} cannot go to {WithArticle(KindOf(ownerType))}";
 
     public static string CannotTake(TreeList list, TreeNode source) =>
         $"\"{NameOf(list.OwnerItem)}\" cannot take \"{source.Header}\"";
@@ -22,11 +28,18 @@ public static class TreeDropText
     public static string AlsoHeldBy(IReadOnlyList<Layer> sharing)
     {
         var names = string.Join(" and ", sharing.Select(layer => $"\"{layer.Name.Value}\""));
-        return sharing.Count == 1 ? $"Layer {names} also holds it" : $"Layers {names} also hold it";
+        if (sharing.Count == 1)
+            return $"Scene {names} also holds it";
+
+        return $"Scenes {names} also hold it";
     }
 
     public static string SharesWithOtherLayers(IReadOnlyList<IPrefab> blocking) =>
-        $"It shares {string.Join(", ", blocking.Select(item => $"\"{item.Name.Value}\""))} with other layers";
+        $"It shares {string.Join(", ", blocking.Select(item => $"\"{item.Name.Value}\""))} with other scenes";
+
+    // The stack is the one that holds the item already.
+    public static string AlreadyIn(TreeNode source, IControl stackOwner) =>
+        $"\"{source.Header}\" is already in {Quoted(stackOwner)}";
 
     public static string DescribeBlock(TreeNode source, TreeNode target, DropPosition position, IReadOnlyList<IPrefab> blocking)
     {
@@ -37,19 +50,22 @@ public static class TreeDropText
             var layers = string.Join(", ", blocking.Select(layer => $"\"{layer.Name.Value}\""));
 
             return $"Cannot move \"{source.Header}\" to {to}.\n"
-                + $"This item is also used by other layers of {fromStack}: {layers}.\n"
-                + "An item can belong to one composition only. "
-                + "Remove the item from the other layers first, or duplicate it, then move it.";
+                + $"This item is also used by other scenes of {fromStack}: {layers}.\n"
+                + "An item can belong to one group only. "
+                + "Remove the item from the other scenes first, or duplicate it, then move it.";
         }
 
         var from = Quoted(source.List?.OwnerItem);
         var names = string.Join(", ", blocking.Select(item => item.Name.Value));
 
         return $"Cannot move \"{source.Header}\" to {to}.\n"
-            + $"This layer shares items with other layers of {from}: {names}.\n"
-            + "An item can belong to one composition only. "
-            + "Remove the item from the other layers first, or duplicate it, then move the layer.";
+            + $"This scene shares items with other scenes of {from}: {names}.\n"
+            + "An item can belong to one group only. "
+            + "Remove the item from the other scenes first, or duplicate it, then move the scene.";
     }
+
+    public static string DescribeRefusal(TreeNode source, TreeNode target, DropPosition position, string reason) =>
+        $"Cannot move \"{source.Header}\" to {Quoted(ReceiverOf(target, position))}.\n{reason}.";
 
     // The item that gets the drop: the target for a drop inside, else the owner of the list of the target.
     private static IControl? ReceiverOf(TreeNode target, DropPosition position)
@@ -71,20 +87,49 @@ public static class TreeDropText
 
     private static string NameOf(IControl? owner) => (owner as IPrefab)?.Name.Value ?? string.Empty;
 
-    // TranslateModifier is Translate.
-    private static string ItemName(IControl item)
+    // A modifier keeps its name, because an owner holds only some of the modifiers: TranslateModifier is Translate modifier.
+    private static string KindOfItem(IControl item)
     {
-        var name = item.GetType().Name;
-        foreach (var suffix in new[] { "Modifier", "Filter" })
-            if (name.Length > suffix.Length && name.EndsWith(suffix, StringComparison.Ordinal))
-                return name[..^suffix.Length];
+        if (item is IModifier)
+            return $"{AddableTypes.LabelOf(item.GetType())} {KindOf(item.GetType())}";
 
-        return name;
+        return KindOf(item.GetType());
     }
 
-    // LightEntity is light entity.
-    private static string OwnerName(Type type) =>
-        string.Concat(type.Name.Select((letter, index) => index > 0 && char.IsUpper(letter) ? " " + char.ToLowerInvariant(letter) : char.ToLowerInvariant(letter).ToString()));
+    // The word of the UI for the kind of the type: group, scene, entity, camera, light, texture, filter or modifier.
+    private static string KindOf(Type type)
+    {
+        if (type == typeof(Composition))
+            return "group";
+
+        if (type == typeof(Layer))
+            return "scene";
+
+        if (CategoryOf(type) is { } category)
+            return TreeCategories.Label(category, 1).ToLowerInvariant();
+
+        return AddableTypes.LabelOf(type);
+    }
+
+    private static TreeCategory? CategoryOf(Type type)
+    {
+        if (TreeKinds.Of(type) is { } kind)
+            return kind.Category;
+
+        if (typeof(IModelEntity).IsAssignableFrom(type))
+            return TreeCategory.Entity;
+
+        if (typeof(IModifier).IsAssignableFrom(type))
+            return TreeCategory.Modifier;
+
+        if (typeof(ITextureFilter).IsAssignableFrom(type))
+            return TreeCategory.Filter;
+
+        if (typeof(ITextureSource).IsAssignableFrom(type))
+            return TreeCategory.Texture;
+
+        return null;
+    }
 
     private static string WithArticle(string name) =>
         (name.Length > 0 && "aeiouAEIOU".Contains(name[0]) ? "an " : "a ") + name;

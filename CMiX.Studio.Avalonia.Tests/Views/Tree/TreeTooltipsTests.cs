@@ -309,7 +309,7 @@ public class TreeTooltipsTests : IDisposable
         Tree.BeginDrag(modifier);
         window.Settle();
 
-        Assert.Equal(new[] { "A Translate cannot go to a layer" }, TextOfTooltip(entry));
+        Assert.Equal(new[] { "A Translate modifier cannot go to a scene" }, TextOfTooltip(entry));
 
         Tree.EndDrag();
         window.Settle();

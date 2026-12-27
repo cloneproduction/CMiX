@@ -112,14 +112,22 @@ public class TreeFileDropTests : IDisposable
     }
 
     [AvaloniaFact]
-    public void Drop_ATextFileUnderTheEntriesOfAnEmptyTree_AddsACompositionALayerAndTheEntity()
+    public void Drop_ATextFileUnderTheEntriesOfAnEmptyTree_AddsOnlyASceneWithTheEntityOnOutput1AsOneUndoStep()
     {
         Show([]);
+        var undo = Shown.Provider.GetRequiredService<CMiX.Foundation.Undo.UndoManager>();
+        undo.Clear();
 
         Drag(UnderTheEntries(), FilesOf(temp.File("notes.txt")), RawDragEventType.Drop);
 
-        var layer = (CMiX.Core.Compositing.Layer)CompositionAt(0).LayerManager.ManagerData.Items[0];
+        var layer = Assert.IsType<CMiX.Core.Compositing.Layer>(Assert.Single(Shown.Project.CompositionManager.ManagerData.Items));
         Assert.Single(layer.ModelEntityManager.ManagerData.Items);
+        Assert.Equal(1, layer.SelectedOutput.Value);
+        Assert.Equal(1, undo.StepCount);
+
+        undo.Undo();
+
+        Assert.Empty(Shown.Project.CompositionManager.ManagerData.Items);
     }
 
     [AvaloniaFact]
