@@ -364,9 +364,17 @@ public class EditorCurve : EditorGraphBase, IValueText, IValuePresets, ICaptione
 
     protected override Size MeasureOverride(Size availableSize)
     {
-        var size = GraphFrame.SizeOf(availableSize, CurveAxisStrategy.Of(Axis).Aspect(IsReadOnly));
+        var size = GraphFrame.SizeOf(availableSize, AspectOfAxis());
         base.MeasureOverride(size);
         return size;
+    }
+
+    private double AspectOfAxis()
+    {
+        var strategy = CurveAxisStrategy.Of(Axis);
+        if (IsReadOnly)
+            return strategy.AspectReadOnly;
+        return strategy.Aspect;
     }
 
     private Rect GraphBox() => GraphFrame.BoxOf(this);

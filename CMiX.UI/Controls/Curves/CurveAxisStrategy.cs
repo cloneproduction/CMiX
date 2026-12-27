@@ -26,7 +26,10 @@ internal abstract class CurveAxisStrategy
     public abstract void ApplyGrid(EditorCurve editor, CurveEdit curve);
 
     // The height of the graph for each unit of its width.
-    public abstract double Aspect(bool isReadOnly);
+    public abstract double Aspect { get; }
+
+    // The same for a read only graph.
+    public abstract double AspectReadOnly { get; }
 
     public abstract void DrawGrid(EditorCurve editor, DrawingContext context, CurveEdit curve, Rect box, double thickness);
 
@@ -58,12 +61,9 @@ internal abstract class CurveAxisStrategy
             curve.GridRows = GraphBands.Rows;
         }
 
-        public override double Aspect(bool isReadOnly)
-        {
-            if (isReadOnly)
-                return GraphFrame.AspectTimeReadOnly;
-            return GraphFrame.AspectTime;
-        }
+        public override double Aspect => GraphFrame.AspectTime;
+
+        public override double AspectReadOnly => GraphFrame.AspectTimeReadOnly;
 
         public override void DrawGrid(EditorCurve editor, DrawingContext context, CurveEdit curve, Rect box, double thickness) =>
             editor.DrawBandGrid(context, curve, box, thickness);
@@ -107,7 +107,9 @@ internal abstract class CurveAxisStrategy
         {
         }
 
-        public override double Aspect(bool isReadOnly) => AspectSquare;
+        public override double Aspect => AspectSquare;
+
+        public override double AspectReadOnly => AspectSquare;
 
         public override void DrawGrid(EditorCurve editor, DrawingContext context, CurveEdit curve, Rect box, double thickness)
         {

@@ -20,8 +20,8 @@ public class CurveAxisStrategyTests
     {
         var time = CurveAxisStrategy.Of(CurveAxis.Time);
 
-        Assert.Equal(0.5, time.Aspect(false));
-        Assert.Equal(0.25, time.Aspect(true));
+        Assert.Equal(0.5, time.Aspect);
+        Assert.Equal(0.25, time.AspectReadOnly);
     }
 
     [Fact]
@@ -29,8 +29,8 @@ public class CurveAxisStrategyTests
     {
         var value = CurveAxisStrategy.Of(CurveAxis.Value);
 
-        Assert.Equal(1, value.Aspect(false));
-        Assert.Equal(1, value.Aspect(true));
+        Assert.Equal(1, value.Aspect);
+        Assert.Equal(1, value.AspectReadOnly);
     }
 
     [Fact]
