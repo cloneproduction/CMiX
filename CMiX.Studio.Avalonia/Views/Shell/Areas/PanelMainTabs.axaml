@@ -47,6 +47,7 @@
                 DataContext="{Binding TextureManager}"
                 Icon="Texture"
                 ItemsSource="{Binding ControlRepository.Textures}"
+                EntryMenu="Repository"
                 ToolTipText="Textures">
                 <ViewsPrefabs:TabRepository.AddContent>
                     <ui:ToggleButtonPopup Content="New Texture" ui:PopupAnchoring.Place="UnderCursor" ui:PopupTitle.Text="New Texture">

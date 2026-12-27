@@ -10,6 +10,7 @@ using CMiX.Core.Entities;
 using CMiX.Core.Factories;
 using CMiX.Core.Prefabs;
 using CMiX.Core.Prefabs.Managers;
+using CMiX.Core.Texturing.Sources;
 using CMiX.Foundation;
 using CMiX.Foundation.Undo;
 using CMiX.Studio.Avalonia.Shell.Windows;
@@ -26,7 +27,7 @@ using LightEntity = CMiX.Core.Rendering.Lights.LightEntity;
 
 namespace CMiX.Studio.Avalonia.Tests.Views.Shell.Menus;
 
-// The context menu of an entry in the lists of the project: its entities, its cameras and its lights.
+// The context menu of an entry in the lists of the project: its entities, its textures, its cameras and its lights.
 // An item of these lists can be in a layer and not in the list of the manager of the tab.
 public class RepositoryEntryMenuTests : IDisposable
 {
@@ -52,10 +53,13 @@ public class RepositoryEntryMenuTests : IDisposable
         public EntryIcon EntryOf(IControl item) => Entries.Single(entry => ReferenceEquals(entry.DataContext, item));
 
         // Every item of the kind in the project, in a layer or in the list of the tab.
-        public IEnumerable<IControl> ItemsOfTheProject => Kind == typeof(Camera) ? ViewModel.ControlRepository.Cameras
+        public IEnumerable<IControl> ItemsOfTheProject => IsTexture(Kind) ? ViewModel.ControlRepository.Textures
+            : Kind == typeof(Camera) ? ViewModel.ControlRepository.Cameras
             : Kind == typeof(LightEntity) ? ViewModel.ControlRepository.Lights
             : ViewModel.ControlRepository.Entities;
     }
+
+    private static bool IsTexture(Type kind) => typeof(ITextureSource).IsAssignableFrom(kind);
 
     private static PrefabManager LayerListOf(Layer layer, Type kind) =>
         kind == typeof(Camera) ? layer.CameraManager
@@ -65,7 +69,8 @@ public class RepositoryEntryMenuTests : IDisposable
     private Scene Show(Type kind, int count = 3)
     {
         var (provider, window, viewModel) = windows.ShowMainWindow();
-        var manager = kind == typeof(Camera) ? viewModel.CameraManager
+        var manager = IsTexture(kind) ? viewModel.TextureManager
+            : kind == typeof(Camera) ? viewModel.CameraManager
             : kind == typeof(LightEntity) ? viewModel.LightManager
             : viewModel.EntityManager;
         var tabs = TestServiceProviderFactory.MainTabControl(window);
@@ -137,6 +142,70 @@ public class RepositoryEntryMenuTests : IDisposable
         Assert.Equal(
             new object[] { "Duplicate", "Rename", "-", "Delete Everywhere", "-", "Area" },
             headers);
+    }
+
+    [AvaloniaFact]
+    public void Menu_OfATextureOfTheTexturesTab_HasItsNameAsTitleAndListsTheRepositoryEntries()
+    {
+        var screen = Show(typeof(Gradient), 1);
+        var item = screen.Manager.ManagerData.Items.Single();
+        var entry = screen.EntryOf(item);
+
+        OpenMenu(entry);
+        var headers = MenuOf(entry)!.Items.OfType<MenuItem>().Select(menuItem => menuItem.Header).ToList();
+
+        Assert.Equal(((IPrefab)item).Name.Value, PopupTitle.GetText(MenuOf(entry)!));
+        Assert.Equal(
+            new object[] { "Duplicate", "Rename", "-", "Delete Everywhere", "-", "Area" },
+            headers);
+    }
+
+    [AvaloniaFact]
+    public void Duplicate_OnATextureOfTheTexturesTab_PutsTheCopyRightAfterItAsOneUndoStep()
+    {
+        var screen = Show(typeof(Gradient));
+        var items = screen.Manager.ManagerData.Items.ToList();
+
+        Click(screen.EntryOf(items[0]), "Duplicate");
+
+        Assert.Equal(4, screen.Manager.ManagerData.Items.Count);
+        Assert.Same(items[0], screen.Manager.ManagerData.Items[0]);
+        Assert.IsType<Gradient>(screen.Manager.ManagerData.Items[1]);
+        Assert.NotEqual(items[0].ID, screen.Manager.ManagerData.Items[1].ID);
+        Assert.Equal(4, screen.ItemsOfTheProject.Count());
+
+        screen.Undo.Undo();
+
+        Assert.Equal(items, screen.Manager.ManagerData.Items);
+    }
+
+    [AvaloniaFact]
+    public void Rename_OnATextureOfTheTexturesTab_StartsTheEditModeOfTheNameBox()
+    {
+        var screen = Show(typeof(Gradient), 1);
+        var entry = screen.Entries.Single();
+
+        OpenMenu(entry);
+        Assert.True(Entry(entry, "Rename").IsEffectivelyEnabled);
+        Click(entry, "Rename");
+
+        Assert.True(entry.GetVisualDescendants().OfType<TextBoxEditable>().Single().IsEditing);
+    }
+
+    [AvaloniaFact]
+    public void RemoveEverywhere_OnATextureOfTheTexturesTab_TakesItOutOfTheProjectAsOneUndoStep()
+    {
+        var screen = Show(typeof(Gradient));
+        var items = screen.Manager.ManagerData.Items.ToList();
+
+        Click(screen.EntryOf(items[1]), "Delete Everywhere");
+
+        Assert.Equal(new[] { items[0], items[2] }, screen.Manager.ManagerData.Items);
+        Assert.DoesNotContain(items[1], screen.ItemsOfTheProject);
+
+        screen.Undo.Undo();
+
+        Assert.Equal(items, screen.Manager.ManagerData.Items);
     }
 
     [AvaloniaFact]
