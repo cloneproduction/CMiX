@@ -285,7 +285,7 @@ public class TreeNodeTests
     }
 
     [Fact]
-    public void SceneRow_ATextureWithTwoFilters_ShowsTheFilterRowsAndNoOtherRow()
+    public void Children_ATextureWithTwoFilters_AreTheFilterRowsAndNoOtherRow()
     {
         var (_, image) = WithAnImageInTheStack();
         var filters = ((Image)image.Item!).TextureModifierManager;
@@ -293,13 +293,12 @@ public class TreeNodeTests
         filters.AddItem(typeof(Blur));
         filters.AddItem(typeof(Blur));
 
-        Assert.Null(image.SceneRow);
         Assert.Equal(filters.ManagerData.Items.ToArray(), ItemsOf(image.Children));
         Assert.All(image.Children, child => Assert.Same(filters, child.Owner));
     }
 
     [Fact]
-    public void SceneRow_TheLastFilterOfATextureRemovedTwice_LeavesOnlyTheFilterRowEachTime()
+    public void Children_TheLastFilterOfATextureRemovedTwice_AreOnlyTheFilterRowEachTime()
     {
         var (_, image) = WithAnImageInTheStack();
         var filters = ((Image)image.Item!).TextureModifierManager;
@@ -307,11 +306,9 @@ public class TreeNodeTests
         for (var i = 0; i < 2; i++)
         {
             filters.AddItem(typeof(Blur));
-            Assert.Null(image.SceneRow);
             Assert.Equal(filters.ManagerData.Items.ToArray(), ItemsOf(image.Children));
             filters.RemoveItem(filters.ManagerData.Items[0]);
 
-            Assert.Null(image.SceneRow);
             Assert.Empty(image.Children);
         }
     }
@@ -328,7 +325,7 @@ public class TreeNodeTests
     private static IControl[] ItemsOf(IEnumerable<TreeNode> rows) => rows.Select(row => row.Item!).ToArray();
 
     [Fact]
-    public void SceneRow_ALayerWithAFilter_HoldsTheEntitiesTheCamerasAndTheLightsAfterTheModifiers()
+    public void Children_ASceneWithAFilter_AreTheFilterThenTheEntityThenTheCameraThenTheLightThenTheModifier()
     {
         var scene = WithALayerOfEveryKind();
         var layer = scene.Layer;
@@ -336,76 +333,65 @@ public class TreeNodeTests
         layer.TextureModifierManager.AddItem(typeof(Blur));
 
         var node = scene.LayerNode;
-        var row = node.SceneRow!;
-        Assert.Equal(TreeNode.SceneRowHeader, row.Header);
-        Assert.Equal(3, node.Children.Count);
-        Assert.IsType<Blur>(node.Children[0].Item);
-        Assert.Same(layer.ModifierManager.ManagerData.Items[0], node.Children[1].Item);
-        Assert.Same(row, node.Children[2]);
         Assert.Equal(
-            [layer.ModelEntityManager.ManagerData.Items[0], layer.CameraManager.ManagerData.Items[0], layer.LightManager.ManagerData.Items[0]],
-            ItemsOf(row.Children));
-        Assert.All(row.Children, child => Assert.Same(row, child.Parent));
-        Assert.Same(layer.ModelEntityManager, row.ListToHide);
-        Assert.Same(layer, row.InspectorContent);
+            [
+                layer.TextureModifierManager.ManagerData.Items[0],
+                layer.ModelEntityManager.ManagerData.Items[0],
+                layer.CameraManager.ManagerData.Items[0],
+                layer.LightManager.ManagerData.Items[0],
+                layer.ModifierManager.ManagerData.Items[0],
+            ],
+            ItemsOf(node.Children));
+        Assert.All(node.Children, child => Assert.Same(node, child.Parent));
+        Assert.Same(layer, node.InspectorContent);
     }
 
     [Fact]
-    public void SceneRow_TheFilterOfALayerRemovedTwice_PutsTheRowsBackInTheOrderOfTheListsAndKeepsTheirOpenState()
+    public void Children_AFilterOfASceneAddedAndRemovedTwice_KeepTheRowsOfTheContentAndTheirOpenState()
     {
         var scene = WithALayerOfEveryKind();
         var layer = scene.Layer;
-        var before = ItemsOf(scene.LayerNode.Children);
+        var node = scene.LayerNode;
+        var content = node.Children.ToArray();
+        content[0].IsExpanded = false;
 
         for (var i = 0; i < 2; i++)
         {
             layer.TextureModifierManager.AddItem(typeof(Blur));
-            scene.LayerNode.SceneRow!.Children[0].IsExpanded = false;
-            layer.TextureModifierManager.RemoveItem(layer.TextureModifierManager.ManagerData.Items[0]);
+            Assert.IsType<Blur>(node.Children[0].Item);
+            Assert.Equal(content, node.Children.Skip(1));
+            Assert.False(content[0].IsExpanded);
+            Assert.True(content[1].IsExpanded);
 
-            Assert.Null(scene.LayerNode.SceneRow);
-            Assert.Equal(before, ItemsOf(scene.LayerNode.Children));
-            Assert.False(scene.LayerNode.Children[0].IsExpanded);
-            scene.LayerNode.Children[0].IsExpanded = true;
+            layer.TextureModifierManager.RemoveItem(layer.TextureModifierManager.ManagerData.Items[0]);
+            Assert.Equal(content, node.Children);
+            Assert.False(content[0].IsExpanded);
+            Assert.True(content[1].IsExpanded);
         }
     }
 
     [Fact]
-    public void IsHidden_TheEntitiesOfASceneRowHidden_IsTrueForTheRowAndGreysTheRowsUnderIt()
+    public void IsUnderHiddenParent_ASceneWithAFilterHiddenTwice_GreysEveryRowUnderItEachTime()
     {
         var scene = WithALayerOfEveryKind();
         scene.Layer.TextureModifierManager.AddItem(typeof(Blur));
-        var row = scene.LayerNode.SceneRow!;
-
-        row.ListToHide!.Hidden.Value = true;
-
-        Assert.True(scene.Layer.ModelEntityManager.Hidden.Value);
-        Assert.True(row.IsHidden);
-        Assert.All(row.Children, child => Assert.True(child.IsUnderHiddenParent));
-        Assert.All(row.Children, child => Assert.False(child.IsHidden));
-        Assert.False(scene.LayerNode.Children[0].IsUnderHiddenParent);
-    }
-
-    [Fact]
-    public void IsUnderHiddenParent_TheSceneRowHiddenTwice_GreysTheEntityTheCameraAndTheLightEachTime()
-    {
-        var scene = WithALayerOfEveryKind();
-        scene.Layer.TextureModifierManager.AddItem(typeof(Blur));
-        var row = scene.LayerNode.SceneRow!;
+        var node = scene.LayerNode;
 
         for (var i = 0; i < 2; i++)
         {
-            row.ListToHide!.Hidden.Value = true;
-            Assert.Equal(3, row.Children.Count);
-            Assert.All(row.Children, child => Assert.True(child.IsUnderHiddenParent));
+            scene.Layer.Hidden.Value = true;
+            Assert.True(node.IsHidden);
+            Assert.Equal(5, node.Children.Count);
+            Assert.All(node.Children, child => Assert.True(child.IsUnderHiddenParent));
+            Assert.All(node.Children, child => Assert.False(child.IsHidden));
 
-            row.ListToHide!.Hidden.Value = false;
-            Assert.All(row.Children, child => Assert.False(child.IsUnderHiddenParent));
+            scene.Layer.Hidden.Value = false;
+            Assert.All(node.Children, child => Assert.False(child.IsUnderHiddenParent));
         }
     }
 
     [Fact]
-    public void KindCounts_AClosedLayerWithASceneRow_CountsTheRowsUnderTheRowAndNotTheRow()
+    public void KindCounts_AClosedSceneWithAFilter_CountsEveryRowUnderIt()
     {
         var scene = WithALayerOfEveryKind();
         scene.Layer.TextureModifierManager.AddItem(typeof(Blur));
@@ -414,7 +400,7 @@ public class TreeNodeTests
         var kinds = scene.LayerNode.Badges.KindCounts.Select(count => (count.Category, count.Count)).ToArray();
 
         Assert.Equal(
-            [(TreeCategory.Filter, 1), (TreeCategory.Modifier, 1), (TreeCategory.Entity, 1), (TreeCategory.Camera, 1), (TreeCategory.Light, 1)],
+            [(TreeCategory.Filter, 1), (TreeCategory.Entity, 1), (TreeCategory.Camera, 1), (TreeCategory.Light, 1), (TreeCategory.Modifier, 1)],
             kinds);
     }
 }

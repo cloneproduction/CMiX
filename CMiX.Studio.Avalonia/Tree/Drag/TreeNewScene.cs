@@ -12,5 +12,5 @@ public sealed record TreeNewScene(string Header, int ComposableDepth, int KindDe
     public bool IsExpanded => true;
 
     public static TreeNewScene Under(TreeNode? holder, string header) =>
-        new(header, TreeNode.ComposableDepthUnder(holder, null), TreeNode.KindDepthUnder(holder, TreeCategory.Composable));
+        new(header, TreeNode.ComposableDepthUnder(holder), TreeNode.KindDepthUnder(holder, TreeCategory.Composable));
 }

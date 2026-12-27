@@ -49,7 +49,6 @@ public class TreeAutoScrollTests : IDisposable
 
     private ScrollViewer Scroller => view.GetVisualDescendants().OfType<ScrollViewer>().First(scroller => scroller.Name == "scroller");
 
-    // The first modifier of the layer is in view at the start. The entities are under the Scene row, out of view.
     private TreeNode FirstModifier => scene.Rows<ModifiersGroup>(0)[0];
 
     private Point InScroller(double y) => Scroller.TranslatePoint(new Point(PressX, y), window)!.Value;

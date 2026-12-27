@@ -273,7 +273,7 @@ public class TreeTooltipsTests : IDisposable
 
         var texts = KindBadgesOf(Layer).Select(badge => TextOfTooltip(badge).Single()).ToList();
 
-        Assert.Equal(new[] { "1 Filter", "3 Modifiers", "2 Entities" }, texts);
+        Assert.Equal(new[] { "1 Filter", "2 Entities", "3 Modifiers" }, texts);
     }
 
     // The style of the count of a hovered entry must not reach the text of its tooltip, on the dark card.

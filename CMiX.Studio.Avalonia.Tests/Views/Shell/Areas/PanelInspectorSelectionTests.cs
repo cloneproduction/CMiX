@@ -276,21 +276,6 @@ public class PanelInspectorSelectionTests : IDisposable
         Assert.Equal("LayerScene", screen.HeaderIcon.IconKey);
     }
 
-    [AvaloniaFact]
-    public void Select_TheSceneRowOfALayerWithAFilter_ShowsTheEditorOfTheLayer()
-    {
-        var screen = PanelInspectorScreen.Show(windows);
-        screen.Layer.TextureModifierManager.AddItem(typeof(CMiX.Core.Texturing.Filters.Blur));
-        TestServiceProviderFactory.Pump();
-
-        screen.Select(screen.LayerNode.SceneRow!);
-
-        Assert.Same(screen.Layer, screen.Editor.Content);
-        Assert.Same(screen.Layer, screen.Find<SettingsComposable>()!.DataContext);
-        Assert.NotNull(screen.Find<TabLayerPostFX>());
-        Assert.Equal("LayerScene", screen.HeaderIcon.IconKey);
-    }
-
     [AvaloniaTheory]
     [InlineData(0, typeof(PanelEntity))]
     [InlineData(1, typeof(FullscreenQuadView))]

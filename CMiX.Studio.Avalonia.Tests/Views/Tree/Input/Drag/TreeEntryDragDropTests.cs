@@ -138,7 +138,7 @@ public class TreeEntryDragDropTests : IDisposable
     {
         Show(200);
 
-        // A second filter keeps the Scene row of the layer. The first filter is in view at the start, and the entities are under the Scene row, out of view.
+        // The layer has two filters. The first filter is in view at the start, and the place of the drop is out of view.
         scene.Layer.TextureModifierManager.AddItem(typeof(Blur));
         TreeTestScreen.Settle(window);
         DropInside(scene.Rows<FiltersGroup>(0)[0], scene.LayerNodeOfB(0));

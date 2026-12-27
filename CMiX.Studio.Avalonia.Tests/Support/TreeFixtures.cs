@@ -59,7 +59,7 @@ internal static class TreeFixtures
         // The rows under a node of the list of this kind.
         public static TreeNode[] Rows<T>(TreeNode node) where T : TreeGroup => node.Rows<T>();
         public TreeNode[] Rows<T>(int layerIndex) where T : TreeGroup => Rows<T>(LayerNodeOfA(layerIndex));
-        public TreeNode[] Rows(int layerIndex, Type kind) => LayerNodeOfA(layerIndex).ShownRows().Where(child => kind.IsInstanceOfType(child.List?.Group)).ToArray();
+        public TreeNode[] Rows(int layerIndex, Type kind) => LayerNodeOfA(layerIndex).Children.Where(child => kind.IsInstanceOfType(child.List?.Group)).ToArray();
 
         // The headers of the lists that a node shows, in the order of its rows.
         public static string[] ListHeaders(TreeNode node) => node.Lists.Select(list => list.Group.Header).ToArray();

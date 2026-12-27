@@ -44,11 +44,9 @@ public sealed partial class ProjectTree
         OnPropertyChanged(nameof(IsInspectedItemWorn));
     }
 
-    // A Scene row is a use of its scene, so the use is the entry above it.
     private OutputState? OutputStateOf(TreeNode? node)
     {
-        var use = node?.SceneOf is not null ? node.Parent : node;
-        if (use?.Item is not IComposable composable || use.Owner is not { } stack || !use.IsInStack)
+        if (node?.Item is not IComposable composable || node.Owner is not { } stack || !node.IsInStack)
             return null;
 
         return new OutputState(composable, stack, outputRules, project.OutputMappingManager);

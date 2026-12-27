@@ -65,7 +65,7 @@ public class TreeEntryControlsDragTests : IDisposable
     private static Color IconColorOf(EntryTree entry) => Assert.IsAssignableFrom<ISolidColorBrush>(entry.IconForeground).Color;
 
     [AvaloniaFact]
-    public void ShowDrag_AnEntityOntoAGroupWithNoScene_ShowsTheNewSceneAsASceneRowAndTheEntityAsDragged()
+    public void ShowDrag_AnEntityOntoAGroupWithNoScene_ShowsTheMarkerOfTheNewSceneAndTheEntityAsDragged()
     {
         var entity = scene.Rows<EntitiesGroup>(0)[0];
         Start(entity);

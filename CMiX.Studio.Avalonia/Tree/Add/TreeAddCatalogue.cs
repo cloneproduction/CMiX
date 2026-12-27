@@ -37,7 +37,7 @@ public sealed class TreeAddCatalogue
     // The target is an entry of the tree, or the root entry for the root stack.
     public IReadOnlyList<TreeAddGroup> GroupsFor(TreeNode target)
     {
-        var lists = ListsOf(target);
+        var lists = target.Lists;
         var available = AvailableFor(lists);
 
         TreeAdd Entry(string id, string header, TreeCategory category) =>
@@ -105,16 +105,6 @@ public sealed class TreeAddCatalogue
             .OrderBy(category => category.Key)
             .Select(CategoryEntry)
             .ToList();
-    }
-
-    // The lists of the item of the entry, also the lists of its Scene row. A Scene row gives the lists of its scene.
-    private static IReadOnlyList<TreeList> ListsOf(TreeNode target)
-    {
-        var holder = target.SceneOf is not null ? target.Parent! : target;
-        if (holder.SceneRow is { } row)
-            return holder.Lists.Concat(row.Lists).ToList();
-
-        return holder.Lists;
     }
 
     private Dictionary<string, TreeAdd> AvailableFor(IReadOnlyList<TreeList> lists)

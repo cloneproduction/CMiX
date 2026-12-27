@@ -327,12 +327,12 @@ public class TreeMoveTests
 
         var moved = MoveOf(scene, source, InsideSlot(source, scene.LayerNodeOfA(0)));
 
-        var entities = EntryOf(moved, scene.LayerNodeOfA(0).SceneRow!).Children.Where(entry => entry.Key.Model is Entity).ToArray();
+        var entities = EntryOf(moved, scene.LayerNodeOfA(0)).Children.Where(entry => entry.Key.Model is Entity).ToArray();
         Assert.Equal(3, entities.Length);
         Assert.Same(source, entities[^1].Node);
     }
 
-    // Layer 1 of A has entities under its Scene row, and the row is closed. Layer 2 of A has an empty Scene row.
+    // Layer 1 of A has a filter and entities, and the layer is closed. Layer 2 of A has only a filter.
     [Theory]
     [InlineData(0)]
     [InlineData(1)]
@@ -340,7 +340,7 @@ public class TreeMoveTests
     {
         var scene = CreateScene();
         var card = scene.LayerNodeOfA(layerIndex);
-        card.SceneRow!.IsExpanded = false;
+        card.IsExpanded = false;
         var source = EntityOfB(scene);
         var item = source.Item!;
         var slot = InsideSlot(source, card);
@@ -354,8 +354,8 @@ public class TreeMoveTests
         Assert.NotNull(place);
         Assert.Equal(PlaceByMoveOf(snapshot, entry, slot), place);
         Assert.Contains(item, scene.LayerOfA(layerIndex).ModelEntityManager.ManagerData.Items);
-        Assert.Contains(card.SceneRow!.Children, child => ReferenceEquals(child.Item, item));
-        Assert.True(card.SceneRow.IsExpanded);
+        Assert.Contains(card.Children, child => ReferenceEquals(child.Item, item));
+        Assert.True(card.IsExpanded);
         Assert.Equal(expected, ShownEntries(TreeSnapshot.Of(scene.Tree.Roots), item));
     }
 
@@ -422,8 +422,8 @@ public class TreeMoveTests
         Assert.Null(entries[1].Node);
         Assert.Null(entries[2].Node);
         Assert.All(entries.Skip(1), entry => Assert.Equal(source.Item!.GetType(), entry.NewItemType));
-        // The modifier, the shared entity, the Scene row, then layer 2 of A.
-        Assert.Same(scene.LayerOfA(1), entries[2].Key.Parent!.Parent!.Parent!.Model);
+        // The modifier, the shared entity, then layer 2 of A.
+        Assert.Same(scene.LayerOfA(1), entries[2].Key.Parent!.Parent!.Model);
         Assert.True(EntryOf(moved, scene.LayerNodeOfA(1)).IsExpanded);
     }
 

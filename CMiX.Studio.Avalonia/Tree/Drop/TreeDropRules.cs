@@ -24,14 +24,7 @@ public sealed class TreeDropRules
 {
     // The list of the target that takes the item of the source for a drop inside. Only the kinds count here. Null when the target has no such list.
     public static TreeList? ListInside(TreeNode source, TreeNode target) =>
-        ListsInside(target).FirstOrDefault(list => ActionIn(source, list) is not null);
-
-    // The entry that shows the list of a drop inside the target: the Scene row of the target when it shows that list, else the target.
-    public static TreeNode HolderInside(TreeNode source, TreeNode target) =>
-        target.SceneRow is { } row && ListInside(source, target) is { } list && row.Lists.Contains(list) ? row : target;
-
-    private static IEnumerable<TreeList> ListsInside(TreeNode target) =>
-        target.SceneRow is { } row ? target.Lists.Concat(row.Lists) : target.Lists;
+        target.Lists.FirstOrDefault(list => ActionIn(source, list) is not null);
 
     public static bool IsStack(TreeList list) =>
         list.OwnerItem is IStack stack && ReferenceEquals(stack.Stack, list.Manager);

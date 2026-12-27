@@ -26,21 +26,6 @@ public sealed class TreeLayout
     // Null when the entry is under a closed card or not in the snapshot.
     public TreePlace? PlaceOf(TreeEntryKey key) => placeByKey.GetValueOrDefault(key);
 
-    // The place of one entry, with no layout of the other entries. Null when the entry does not show.
-    public static TreePlace? PlaceOf(TreeSnapshot snapshot, TreeEntryKey key, TreeSizes sizes)
-    {
-        var index = 0;
-        foreach (var entry in snapshot.VisibleEntries())
-        {
-            if (entry.Key.Equals(key))
-                return PlaceOf(entry, index * sizes.Pitch, sizes);
-
-            index++;
-        }
-
-        return null;
-    }
-
     public static TreeLayout Of(TreeSnapshot snapshot, TreeSizes sizes)
     {
         var places = new List<TreePlace>();

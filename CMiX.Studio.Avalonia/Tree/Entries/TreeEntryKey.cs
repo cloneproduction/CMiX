@@ -4,7 +4,6 @@
 using System;
 using System.Linq;
 using System.Runtime.CompilerServices;
-using CMiX.Core.Compositing;
 using CMiX.Studio.Avalonia.Tree.Nodes;
 
 namespace CMiX.Studio.Avalonia.Tree.Entries;
@@ -19,15 +18,8 @@ public sealed record TreeEntryKey(object Model, TreeEntryKey? Parent)
         if (node.Item is { } item)
             return item;
 
-        if (node.SceneOf is { } scene)
-            return ModelOfSceneRow(scene);
-
         return (object?)node.Lists.FirstOrDefault()?.Manager ?? node;
     }
-
-    // The model of the Scene row of a scene is its first list.
-    // The model is the same object before and after the row is made, so a move can show the row that the drop makes.
-    public static object ModelOfSceneRow(Layer scene) => TreeNode.ListsOfSceneRow(scene)[0];
 
     public bool Equals(TreeEntryKey? other) =>
         other is not null && ReferenceEquals(Model, other.Model) && Equals(Parent, other.Parent);

@@ -55,7 +55,7 @@ public static class TreeDropText
     private static IControl? ReceiverOf(TreeNode target, DropPosition position)
     {
         if (position == DropPosition.Inside)
-            return target.Item ?? target.SceneOf;
+            return target.Item;
 
         return target.List?.OwnerItem;
     }

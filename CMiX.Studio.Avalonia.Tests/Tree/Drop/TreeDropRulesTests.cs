@@ -395,6 +395,63 @@ public partial class TreeDropRulesTests
         Assert.False(scene.DropRules.CanDrop(camera, entity, DropPosition.Before));
     }
 
+    // The first layer of A has two filters and two entities.
+    private static Scene WithFiltersAndEntities() => CreateScene(fill: s =>
+    {
+        s.Layer.TextureModifierManager.AddItem(typeof(CMiX.Core.Texturing.Filters.Blur));
+        s.Layer.TextureModifierManager.AddItem(typeof(CMiX.Core.Texturing.Filters.Blur));
+        s.Layer.ModelEntityManager.AddItem(typeof(Entity));
+        s.Layer.ModelEntityManager.AddItem(typeof(Entity));
+    });
+
+    [Theory]
+    [InlineData(0, DropPosition.Before)]
+    [InlineData(0, DropPosition.After)]
+    [InlineData(1, DropPosition.Before)]
+    [InlineData(1, DropPosition.After)]
+    public void CanDrop_AnEntityNextToAFilterOfItsScene_IsFalse(int filterIndex, DropPosition position)
+    {
+        var scene = WithFiltersAndEntities();
+        var entity = scene.Rows<EntitiesGroup>(0)[1];
+        var filter = scene.Rows<FiltersGroup>(0)[filterIndex];
+
+        Assert.False(scene.DropRules.CanDrop(entity, filter, position));
+        Assert.Null(TreeDropRules.PlaceAt(entity, filter, position));
+    }
+
+    [Theory]
+    [InlineData(DropPosition.Before)]
+    [InlineData(DropPosition.After)]
+    public void CanDrop_AFilterNextToAnEntityOfItsScene_IsFalse(DropPosition position)
+    {
+        var scene = WithFiltersAndEntities();
+        var filter = scene.Rows<FiltersGroup>(0)[0];
+        var entity = scene.Rows<EntitiesGroup>(0)[0];
+
+        Assert.False(scene.DropRules.CanDrop(filter, entity, position));
+        Assert.Null(TreeDropRules.PlaceAt(filter, entity, position));
+    }
+
+    [Fact]
+    public void Drop_AnEntityBeforeTheFirstEntityOfItsSceneTwice_KeepsTheEntitiesBelowTheFilters()
+    {
+        var scene = WithFiltersAndEntities();
+        var layer = scene.Layer;
+        var filters = layer.TextureModifierManager.ManagerData.Items.ToArray();
+
+        for (var i = 0; i < 2; i++)
+        {
+            var rows = scene.Rows<EntitiesGroup>(0);
+            var moved = rows[1].Item!;
+            var stays = rows[0].Item!;
+
+            var outcome = scene.Drop(rows[1], rows[0], DropPosition.Before);
+
+            Assert.True(outcome.Moved);
+            Assert.Equal([filters[0], filters[1], moved, stays], scene.LayerNode.Children.Select(child => child.Item!));
+        }
+    }
+
     [Fact]
     public void Drop_ALayerThatTheTargetRefuses_ReportsNothingHappened()
     {

@@ -29,22 +29,19 @@ public class ProjectTreeSearchTests
     }
 
     [Fact]
-    public void Search_TheNameOfAnEntityUnderASceneRow_FindsTheEntityAndNotTheRow()
+    public void Search_TheNameOfAnEntityOfASceneWithAFilter_FindsTheEntityDirectlyUnderTheScene()
     {
         var (scene, _) = WithARenamedEcho();
         scene.Layer.ModelEntityManager.AddItem(typeof(CMiX.Core.Entities.Entity));
         var entity = scene.Layer.ModelEntityManager.ManagerData.Items[0];
         Rename(entity, "Ghost");
-        var row = scene.LayerNode.SceneRow!;
 
         scene.Tree.SearchText = "Ghost";
         var found = scene.Tree.SearchMatches.ToArray();
-        scene.Tree.SearchText = TreeNode.SceneRowHeader;
 
         Assert.Equal([NodeOf(scene, entity)], found);
-        Assert.Same(row, found[0].Parent);
-        Assert.False(row.IsSearchMatch);
-        Assert.DoesNotContain(row, scene.Tree.SearchMatches);
+        Assert.Same(scene.LayerNode, found[0].Parent);
+        Assert.True(scene.LayerNode.HasSearchMatchBelow);
     }
 
     [Fact]

@@ -66,9 +66,9 @@ public class TreeSlotsTests
         Assert.Contains(scene.LayerOfA(1).ModelEntityManager, lists);
         Assert.Contains(LayerOfB(scene, 0).ModelEntityManager, lists);
         Assert.Contains(LayerOfB(scene, 1).ModelEntityManager, lists);
-        // Layer 2 of A has a filter: the slot is inside its Scene row.
-        var sceneRow = scene.LayerNodeOfA(1).SceneRow!;
-        Assert.Contains(new TreeSlot(sceneRow, DropPosition.Inside, new ListPlace(scene.LayerOfA(1).ModelEntityManager, 0), TreeKeys.Of(sceneRow)), slots);
+        // Layer 2 of A has a filter and no entity: the slot is inside the layer.
+        var layer = scene.LayerNodeOfA(1);
+        Assert.Contains(new TreeSlot(layer, DropPosition.Inside, new ListPlace(scene.LayerOfA(1).ModelEntityManager, 0), TreeKeys.Of(layer)), slots);
     }
 
     [Fact]

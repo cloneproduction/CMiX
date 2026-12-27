@@ -124,10 +124,12 @@ public class RenderListProcessorTests
     }
 
     [Fact]
-    public void GetItemIds_TheEntityListHiddenTwice_HidesTheEntitiesTheLightsAndTheCamerasAndBringsBackOnlyWhatWasShown()
+    public void GetVisibleIds_ASceneHiddenTwice_LeavesItsStackAndComesBackWithOnlyWhatWasShown()
     {
         var (processor, project) = Create();
-        var layer = FirstLayer(AddComposition(project, 1));
+        var composition = AddComposition(project, 2);
+        var layer = FirstLayer(composition);
+        var other = Layers(composition)[1];
         layer.ModelEntityManager.AddItem(typeof(Entity));
         layer.LightManager.AddItem(typeof(LightEntity));
         layer.CameraManager.AddItem(typeof(Camera));
@@ -141,11 +143,11 @@ public class RenderListProcessorTests
 
         for (var i = 0; i < 2; i++)
         {
-            layer.ModelEntityManager.Hidden.Value = true;
-            Assert.Empty(processor.GetItemIds(layer));
-            Assert.Empty(processor.GetCameraIds(layer));
+            layer.Hidden.Value = true;
+            Assert.Equal([other.ID], processor.GetVisibleIds(composition.LayerManager));
 
-            layer.ModelEntityManager.Hidden.Value = false;
+            layer.Hidden.Value = false;
+            Assert.Equal([layer.ID, other.ID], processor.GetVisibleIds(composition.LayerManager));
             Assert.Equal(shownItems, processor.GetItemIds(layer));
             Assert.Equal([cameras[1].ID], processor.GetCameraIds(layer));
         }

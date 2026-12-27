@@ -43,7 +43,7 @@ public class RenderListProcessor
     // What one layer draws: its visible entities, then its lights.
     public IReadOnlyList<Guid> GetItemIds(Layer layer)
     {
-        if (layer is null || IsContentHidden(layer))
+        if (layer is null)
             return [];
 
         return items.GetVisibleIds(layer.ModelEntityManager).Concat(items.GetVisibleIds(layer.LightManager)).ToArray();
@@ -52,14 +52,11 @@ public class RenderListProcessor
     // The visible cameras of one layer. A camera is rendered apart from the items.
     public IReadOnlyList<Guid> GetCameraIds(Layer layer)
     {
-        if (layer is null || IsContentHidden(layer))
+        if (layer is null)
             return [];
 
         return items.GetVisibleIds(layer.CameraManager);
     }
-
-    // The Hidden of the entity list hides the whole content of the layer: the entities, the cameras and the lights.
-    private static bool IsContentHidden(Layer layer) => layer.ModelEntityManager.Hidden.Value;
 
     public IReadOnlyList<Guid> GetVisibleIds(PrefabManager manager) => items.GetVisibleIds(manager);
 

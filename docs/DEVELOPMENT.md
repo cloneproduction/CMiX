@@ -635,7 +635,7 @@ The file maps a command name to a gesture:
 | `List.SavePreset` | none | Save the preset of the target item |
 | `Tree.Open` | Enter | Select the entry that has the keyboard focus |
 | `Tree.Reveal` | F | Reveal the selected entry: open its parents, put the cursor on it and scroll it to the middle of the tree |
-| `Tree.Hide` | H | Hide or show the target entry, as a click on its eye. On a Scene row, hide or show the entities of the scene. A notification shows "Hidden:" or "Shown:" and the name, with the `Edit.Undo` key |
+| `Tree.Hide` | H | Hide or show the target entry, as a click on its eye. A notification shows "Hidden:" or "Shown:" and the name, with the `Edit.Undo` key |
 | `Tree.ShowAll` | Alt+H | Show every hidden entry of the tree as one undo step. A notification shows "All entries shown" with the `Edit.Undo` key. With no hidden entry, nothing changes |
 | `Tree.Grab` | G | Grab the target entry, as G in Blender: the entry follows the pointer at once, with no pressed button. The arrow keys move the mark to the next valid place; after a key, the pointer takes the mark back when it moves more than 14 px. A left click or Enter puts the entry down, one undo step. A click where the entry cannot go does nothing. A right click, Escape, a focus in another panel or another window ends the grab with no move |
 | `Tree.Group` | Ctrl+G | Put the selected rows into a new group, as one undo step. The group takes the place of the active row (the selected row that the inspector shows), and the rows keep their order in it. Rows of two stacks, an entity, a camera, a light or a modifier, and a scene that shares items with the scenes of its stack do not go into a group: the key writes the reason to the Log, and the entry Group of the menu of a row is greyed |

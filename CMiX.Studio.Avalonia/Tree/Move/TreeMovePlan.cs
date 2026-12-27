@@ -18,9 +18,6 @@ public sealed record TreeMovePlan(IReadOnlyList<TreeMoveMember> Members, int Pre
     // True when the drop makes a new scene at the place, and the members go into it.
     public bool MakesAScene { get; init; }
 
-    // True when the move takes the last own filter out of a scene, or brings the first one in.
-    public bool ChangesASceneRow { get; init; }
-
     public bool IsInItsOwnList => Members.All(member => ReferenceEquals(member.From, To));
 
     public TreeMoveMember Pressed => Members[PressedIndex];
@@ -48,7 +45,6 @@ public sealed record TreeMovePlan(IReadOnlyList<TreeMoveMember> Members, int Pre
         return new TreeMovePlan(members, IndexOfPressed(block), slot.ListPlace.List, IndexOf(members, slot.ListPlace), HolderOf(slot))
         {
             MakesAScene = slot.ListPlace.Action == DropAction.MoveInNewScene,
-            ChangesASceneRow = TakesTheLastSceneFilter(members, slot) || BringsTheFirstSceneFilter(members, slot),
         };
     }
 
@@ -67,20 +63,6 @@ public sealed record TreeMovePlan(IReadOnlyList<TreeMoveMember> Members, int Pre
 
         return TreeDropRules.PlaceAt(node, slot.Target, slot.Position)?.Action ?? slot.ListPlace.Action;
     }
-
-    private static bool IsSceneFilters(TreeList? list) =>
-        list is not null && ReferenceEquals(TreeNode.SceneFiltersOf(list.OwnerItem), list.Manager);
-
-    private static bool TakesTheLastSceneFilter(IReadOnlyList<TreeMoveMember> members, TreeSlot slot) =>
-        members
-            .Where(member => !member.Stays && !ReferenceEquals(member.From, slot.ListPlace.List) && IsSceneFilters(member.Entry.Node?.List))
-            .GroupBy(member => member.From, ReferenceEqualityComparer.Instance)
-            .Any(leaving => leaving.Count() == ((PrefabManager)leaving.Key!).ManagerData.Items.Count);
-
-    private static bool BringsTheFirstSceneFilter(IReadOnlyList<TreeMoveMember> members, TreeSlot slot) =>
-        slot.ListPlace.List.ManagerData.Items.Count == 0
-        && members.Count > 0
-        && IsSceneFilters(TreeDropRules.ListAt(members[0].Entry.Node!, slot.Target, slot.Position));
 
     private static int IndexOfPressed(TreeBlock block)
     {
@@ -104,10 +86,6 @@ public sealed record TreeMovePlan(IReadOnlyList<TreeMoveMember> Members, int Pre
         // A top entry has no parent key: its holder is the root entry, whose model is the top list.
         if (slot.Position != DropPosition.Inside)
             return slot.ShownTarget.Parent ?? new TreeEntryKey(slot.ListPlace.List, null);
-
-        // A drop inside a scene with a Scene row goes into a list of that row, so the row is the holder, as in the real drop.
-        if (slot.Target.SceneRow is { } row && row.Lists.Any(list => ReferenceEquals(list.Manager, slot.ListPlace.List)))
-            return TreeEntryKey.Of(row, slot.ShownTarget);
 
         return slot.ShownTarget;
     }

@@ -98,7 +98,7 @@ public sealed class TreeDrop
 
     public DropMove Move(TreeNode root, TreeNode source, TreeNode target, DropPosition position)
     {
-        var owner = position == DropPosition.Inside ? TreeDropRules.HolderInside(source, target) : target.Parent;
+        var owner = position == DropPosition.Inside ? target : target.Parent;
         var movedItem = source.Item;
         var outcome = Drop(source, target, position);
         if (!outcome.Moved)

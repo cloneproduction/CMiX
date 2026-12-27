@@ -19,7 +19,7 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Tree;
 // The toggles of an area (ViewSettings) hide kinds of rows. The cursor, the Shift range and the levels move over the shown rows only.
 public class PanelTreeEntriesTogglesTests
 {
-    // The first layer of A holds two entities, a Blur and three modifiers: its rows are the Blur, the modifiers, then the Scene row.
+    // The first layer of A holds two entities, a Blur and three modifiers: its rows are the Blur, the entities, then the modifiers.
     private static Scene WithKinds() => CreateScene([2, 1], s => AddKinds(s.Layer));
 
     private static TreeNode Blur(Scene scene) => scene.LayerNodeOfA(0).Children.Single(node => node.Item is ITextureFilter);
@@ -95,7 +95,7 @@ public class PanelTreeEntriesTogglesTests
 
         screen.Window.Press(PhysicalKey.ArrowDown);
 
-        Assert.Same(layer.SceneRow, scene.Tree.CursorNode);
+        Assert.Same(scene.Rows<EntitiesGroup>(0)[0], scene.Tree.CursorNode);
         screen.Window.Close();
     }
 
@@ -111,14 +111,14 @@ public class PanelTreeEntriesTogglesTests
         screen.Window.Click(BlankOf(screen, scene.LayerNodeOfA(1)), modifiers: RawInputModifiers.Shift);
 
         Assert.Contains(scene.LayerNodeOfA(1), scene.Tree.SelectedNodes);
-        Assert.Contains(scene.LayerNodeOfA(0).SceneRow!, scene.Tree.SelectedNodes);
+        Assert.Contains(scene.Rows<EntitiesGroup>(0)[0], scene.Tree.SelectedNodes);
         Assert.DoesNotContain(Blur(scene), scene.Tree.SelectedNodes);
         Assert.DoesNotContain(scene.Tree.SelectedNodes, node => node.Item is IModifier);
         screen.Window.Close();
     }
 
-    // With no filter, no modifier and no entity shown, the Scene row of the first layer shows nothing under it.
-    // So the deepest open level of the shown rows is the first layer, and the Scene row keeps its open state.
+    // With no filter, no modifier and no entity shown, the first layer shows nothing under it.
+    // So the deepest open level of the shown rows is the group, and the first layer keeps its open state.
     [AvaloniaFact]
     public void CloseLevel_WithHiddenRows_ClosesTheDeepestShownLevel()
     {
@@ -127,14 +127,13 @@ public class PanelTreeEntriesTogglesTests
         screen.View.ViewSettings = new TreeViewSettings { ShowsFilters = false, ShowsEntities = false };
         screen.Settle();
         var layer = scene.LayerNodeOfA(0);
-        Assert.True(layer.SceneRow!.IsExpanded);
+        Assert.True(layer.IsExpanded);
 
         scene.Tree.CloseLevel();
         screen.Settle();
 
-        Assert.False(layer.IsExpanded);
-        Assert.True(layer.SceneRow.IsExpanded);
-        Assert.True(scene.NodeA.IsExpanded);
+        Assert.False(scene.NodeA.IsExpanded);
+        Assert.True(layer.IsExpanded);
         screen.Window.Close();
     }
 
@@ -144,7 +143,7 @@ public class PanelTreeEntriesTogglesTests
         var scene = WithKinds();
         var screen = TreeTestScreen.Show(scene.Tree, 400, 900);
         screen.View.ViewSettings = new TreeViewSettings { ShowsFilters = false, ShowsEntities = false };
-        var row = scene.LayerNodeOfA(0).SceneRow!;
+        var row = scene.LayerNodeOfA(0);
         row.IsExpanded = false;
         screen.Settle();
 
