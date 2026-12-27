@@ -168,7 +168,7 @@ public partial class PrefabManager : ReceivableControl, IControl, ILoadableList,
         return copy;
     }
 
-    // A composition is a new scene, so it gets its own textures.
+    // The copy of a group shares nothing: each item in it is new.
     // Another copy shares the textures and the composables that the source wears.
     private IControlModel CopyOf(IControl source)
     {

@@ -7,12 +7,12 @@ namespace CMiX.Studio.Avalonia.Views.Shell.Menus;
 public enum EntryMenuKind
 {
     None,
-    // The list of a layer: the items are in this list only by reference, so an entry can be moved and removed from it.
+    // A list of an owner: an entry can be moved in it and removed from it.
     Slot,
-    // The list of all the items of the project: an entry has no place to move to, and it is deleted from every list.
+    // The list of all the items of the project: an entry has no place to move to, and it is removed from every list.
     Repository,
-    // An entry of the layer list or the composition list: it moves and is deleted like a slot entry.
+    // A group or a scene: it moves and is removed like a slot entry, and its menu says Delete.
     Composable,
-    // The empty space of the project tree: it has no item, so its menu only adds items.
+    // The empty space of the project tree: it has no item, so every entry of its menu is greyed.
     Group
 }

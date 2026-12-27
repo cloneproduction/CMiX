@@ -33,7 +33,7 @@ public sealed class TreeList : IDisposable
 
     public IControl OwnerItem { get; }
 
-    // The kind of the list, for the Add menu.
+    // The kind of the list, for the rules of a drop.
     public TreeGroup Group { get; }
 
     // Two lists of the same kind can trade their items.

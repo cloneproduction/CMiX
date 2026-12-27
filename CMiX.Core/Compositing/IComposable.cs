@@ -7,7 +7,7 @@ using CMiX.Foundation.BaseControls;
 
 namespace CMiX.Core.Compositing;
 
-// An item that is blended, masked and modified in a stack: a Layer or a Composition.
+// An item that is blended, masked and modified in a stack: a group (Composition), a scene (Layer) or a texture.
 public interface IComposable : IModifiable, ITextureModifiable
 {
     CompositingSettings Compositing { get; }

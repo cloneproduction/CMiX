@@ -5,7 +5,7 @@ using CMiX.Core.Prefabs;
 
 namespace CMiX.Core.Engine;
 
-// Writes the render list as text, in the form of docs/plans/composable-tree-plan.md, with the names of the items.
+// Writes the render list as text, with the names of the items (docs/DEVELOPMENT.md, The render list as text).
 // One block per output. Each picture line follows the step that writes its target, then an empty line.
 // The blend of a split is "(run)". The blend and the picture of a hidden group are "(hidden)".
 public static class RenderStepText

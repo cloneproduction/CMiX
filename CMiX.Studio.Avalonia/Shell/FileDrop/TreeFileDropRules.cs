@@ -24,7 +24,7 @@ public sealed class TreeFileDropRules
         this.transactions = transactions;
     }
 
-    // No node, or a node under no composition, gives null: the drop then goes to the root.
+    // No node, or a node under no group and no scene, gives null: the drop then goes to the root.
     public TreeNode? FindTarget(TreeNode? hovered) =>
         hovered is null ? null : TreeWalk.ParentsOf(hovered).Prepend(hovered).FirstOrDefault(entry => entry.Item is ComposableBase);
 

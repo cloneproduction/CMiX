@@ -16,7 +16,7 @@ using CMiX.Shaders;
 
 namespace CMiX.Core.Tests.Support;
 
-// Fills a new project with the cases of the engine patch and their twins (docs/plans/composable-tree-plan.md).
+// Fills a new project with the cases of the engine patch and their twins (docs/DEVELOPMENT.md, The render list as text).
 // Each case is a root group. Its twin Tn is a root group above it, in today's shapes, with the blend Difference.
 internal static class StackCasesProject
 {
