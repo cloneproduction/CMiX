@@ -373,6 +373,35 @@ public class PanelSideTests : IDisposable
         Assert.Null(screen.ViewModel.Areas.Leaves()[(int)PanelSidePosition.Left].Source);
     }
 
+    // An unused output shows Preview and keeps the Source. The toggle is already on, and the click still removes the kept output.
+    [AvaloniaFact]
+    public void Click_ThePreviewToggleOverAKeptOutput_ClearsTheSourceAndStaysOnPreviewWhenTheOutputComesBack()
+    {
+        var screen = Show(PanelChoice.Preview);
+        var leaf = screen.ViewModel.Areas.Leaves()[(int)PanelSidePosition.Left];
+        leaf.Source = "Output 2";
+        TestServiceProviderFactory.Pump();
+        var toggle = PreviewToggleOf(screen.Left);
+        Assert.True(toggle.IsChecked);
+
+        Click(screen, toggle);
+
+        Assert.Null(leaf.Source);
+        Assert.True(toggle.IsChecked);
+
+        AddRootGroup(screen.ViewModel, 2);
+
+        Assert.Same(screen.ViewModel.PreviewReceivers.ReceiverOf("CMiX Preview"), PreviewOf(screen.Left).DataContext);
+        Assert.Null(NumbersOf(screen.Left).SelectedItem);
+        Assert.True(toggle.IsChecked);
+
+        Click(screen, toggle);
+
+        Assert.Null(leaf.Source);
+        Assert.True(toggle.IsChecked);
+        Assert.Same(screen.ViewModel.PreviewReceivers.ReceiverOf("CMiX Preview"), PreviewOf(screen.Left).DataContext);
+    }
+
     [AvaloniaFact]
     public void Select_AnUnusedNumber_WritesNothing()
     {

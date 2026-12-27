@@ -6,6 +6,7 @@ using System.ComponentModel;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Data;
+using Avalonia.Interactivity;
 using CMiX.Studio.Avalonia.Preview;
 using CMiX.Studio.Avalonia.Shell.Areas;
 using CMiX.Studio.Avalonia.Shell.Windows;
@@ -91,6 +92,9 @@ public partial class PanelSide : UserControl
                 Source = null;
         }
     }
+
+    // The toggle is already on while an unused output shows Preview, so its binding writes nothing. The click removes the kept output.
+    private void OnPreviewToggleClick(object? sender, RoutedEventArgs e) => Source = null;
 
     public static readonly DirectProperty<PanelSide, PreviewSource?> ShownOutputSourceProperty =
         AvaloniaProperty.RegisterDirect<PanelSide, PreviewSource?>(nameof(ShownOutputSource), panel => panel.ShownOutputSource,

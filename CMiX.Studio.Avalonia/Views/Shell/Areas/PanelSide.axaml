@@ -107,6 +107,7 @@
                                         x:Name="previewToggle"
                                         Width="{DynamicResource ControlHeightMD}"
                                         ui:ToggleButtonWheel.IsSteppable="False"
+                                        Click="OnPreviewToggleClick"
                                         DockPanel.Dock="Left"
                                         Focusable="False"
                                         IsChecked="{Binding ShowsPreview, ElementName=panelSide, Mode=TwoWay}"
