@@ -43,9 +43,11 @@ public class LFOModulatorViewTests : IDisposable
     }
 
     // With no beat clock, the graph shows no playhead.
-    private LFOModulator NewModulatorWithNoClock()
+    private LFOModulator NewModulatorWithNoClock() => NewModulatorOf(_provider);
+
+    private static LFOModulator NewModulatorOf(IServiceProvider provider)
     {
-        var blur = (Blur)_provider.GetRequiredService<ControlFactory>().Create(typeof(Blur));
+        var blur = (Blur)provider.GetRequiredService<ControlFactory>().Create(typeof(Blur));
         blur.ModulatorManager.AddItem(typeof(LFOModulator));
         return (LFOModulator)blur.ModulatorManager.SelectedItem;
     }
@@ -147,6 +149,25 @@ public class LFOModulatorViewTests : IDisposable
         Dispatcher.UIThread.RunJobs();
 
         Assert.Equal(modulator.PlayheadAt(modulator.AnimatedDouble.ElapsedMilliseconds), shown.Graph.Playhead);
+    }
+
+    [AvaloniaFact]
+    public void LFO_WithTheBeatsOfTheEngine_HasThePlayheadOfTheEngine()
+    {
+        using var engine = new FakeEngineBeats();
+        var modulator = NewModulatorOf(engine.Provider);
+        modulator.Phase.Value = 0.5f;
+        var shown = Show(modulator);
+
+        foreach (var beats in new[] { 1260.3, 7.85 })
+        {
+            engine.Advance(16);
+            engine.Receive(beats);
+            engine.Animations.Tick();
+            Dispatcher.UIThread.RunJobs();
+
+            Assert.Equal((beats + 0.5) % 1, shown.Graph.Playhead, 9);
+        }
     }
 
     [AvaloniaFact]

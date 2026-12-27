@@ -15,6 +15,7 @@ public class BeatAnimations : ObservableObject
     private readonly DispatcherTimer _timer;
     private readonly MasterBeat _masterBeat;
     private readonly TimeProvider _time;
+    private readonly MasterBeatReader _engineBeat;
 
     // The time that the clock ran before the last start, and the timestamp of that start. Null while the clock holds.
     private double _heldMilliseconds;
@@ -28,10 +29,11 @@ public class BeatAnimations : ObservableObject
 
     private double _resyncMilliseconds;
 
-    public BeatAnimations(MasterBeat masterBeat, TimeProvider time)
+    public BeatAnimations(MasterBeat masterBeat, TimeProvider time, MasterBeatReader engineBeat)
     {
         _masterBeat = masterBeat;
         _time = time;
+        _engineBeat = engineBeat;
         AnimatedDoubles = [];
         _timer = new DispatcherTimer(TimeSpan.FromMilliseconds(16), DispatcherPriority.Render, OnTick);
         _timer.Stop();
@@ -210,11 +212,12 @@ public class BeatAnimations : ObservableObject
 
     private void OnTick(object? sender, EventArgs e) => Tick();
 
-    // Gives the time of the clock and the loops to every observed beat.
+    // Takes the beats of the engine, else the clock of the Studio goes on. Gives the time and the loops to every observed beat.
     public void Tick()
     {
         var clockMilliseconds = ClockMilliseconds;
-        var beats = BeatsAt(clockMilliseconds);
+        _beats = _engineBeat.Beats() ?? BeatsAt(clockMilliseconds);
+        _beatsAtMilliseconds = clockMilliseconds;
         var anyObserved = false;
 
         foreach (var animatedDouble in AnimatedDoubles)
@@ -223,7 +226,7 @@ public class BeatAnimations : ObservableObject
                 continue;
 
             anyObserved = true;
-            animatedDouble.Tick(clockMilliseconds, LoopsOf(animatedDouble, beats));
+            animatedDouble.Tick(clockMilliseconds, LoopsOf(animatedDouble, _beats));
         }
 
         if (!anyObserved)
