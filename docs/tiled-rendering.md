@@ -59,6 +59,16 @@ File names follow one convention. Tile aware shaders in the CMiX repository carr
 
 **The unit square separates walls from floor.** Wall UVs are inside the unit square. Floor UVs are outside it. The test "is the UV inside the unit square" is the test "is this a wall". Section 2.1 uses it to exclude the floor from the tile computation. Section 4.1 uses it to give the floor a border colour.
 
+### 1.5 Pictures that are not tiled
+
+Each output of the venue is a render context of the render list (`RenderStepProcessor.Outputs`), with the number of the output. A context of a venue output is tiled. Three kinds of context render a whole picture, not tiled, with a negative number:
+
+* **A worn composable.** An entity that wears a group or a scene needs the whole picture on its faces. The worn composable renders one more time, in a context of its own, at its own resolution (`TextureResolution` of the composable). Every peer renders it whole. A group that is on the wall and worn at the same time renders in both contexts. `Outputs` lists the worn contexts first, each after the composables that it wears. `GetWornTarget` gives the target of a worn composable. A texture source that an entity wears renders as an entity texture, with no context of its own.
+* **The preview context.** It renders the item that the Preview panel shows (`PreviewTarget`).
+* **The final context of an output.** It renders all the root items of that output and the root filters as one stack, so the Studio can show the whole picture of the output (`FinalOutputs`, `GetFinalOutputTarget`).
+
+Only the engine that draws the preview (`RenderStepProcessor.DrawsPreview`, set per machine in the patch) renders the preview context and the final contexts. The other peers render only their tiles and the worn composables.
+
 ## 2 Tile computation
 
 The tile is the bounding box of every wall point that the projector illuminates, in composition UV, plus padding. Compute it once at setup. Compute it again when a projector moves, and when the effect chain needs more padding.

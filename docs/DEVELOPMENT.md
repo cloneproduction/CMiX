@@ -279,7 +279,7 @@ A knob that moves all the time uses the drag of the value (`IDraggable.BeginDrag
 
 A control is an item or a part.
 
-- An item sits in a list and derives from `Item`: a layer, an entity, a filter, a modulator. Its ID is in the
+- An item sits in a list and derives from `Item`: a scene, an entity, a filter, a modulator. Its ID is in the
   project file.
 - A part is a property of another control and derives from `ControlBase`: a transform, a value, a list. Its ID is
   not in the file. It comes from the ID of the owner and the name of the property:
@@ -293,8 +293,9 @@ Layer 8f3c...                                saved
 `ItemIds` computes the IDs with `DerivedId.Of`, so the Studio and the engine have the same ones. The name is the name
 of the C# property, not the name that the user types. The project has the one fixed ID, `ManagerIDs.Project`.
 `ItemIds` also gives each list its owner, `CollectionManager.Owner`: the item that the list is a part of.
-`TextureListProcessor` goes up from a texture, from list to owner, to find the compositions that show it. No item stores its
-composition, so an item can be in several compositions.
+`OutputRules` goes up from a stack, from list to owner, to find the root item above it and its output. The old engine
+path still uses `TextureListProcessor`, which goes up from a texture to find the groups that show it. No item stores
+its group, so an item can be in several groups.
 
 `ModelMapper` saves and loads a control. It copies each property that the control and its model share by name. To add
 a value, add one property to the control and one to the model:
@@ -443,15 +444,17 @@ The rules of an apply:
 
 ## Duplicates and shared textures
 
-A texture can be in many lists: each list shows the same texture. The composition
-renders a texture when one of its visible lists holds it (`TextureListProcessor`).
+A texture can be in many lists: each list shows the same texture. The render list reads a texture once for each
+context whose steps use it (`RenderStepProcessor.GetTextureSourceIds`). The old engine path renders a texture when a
+visible list of the group holds it (`TextureListProcessor`).
 
 `PrefabManager.DuplicateItem` copies an item:
 
-- A copy of a filter, an entity or a layer shares its textures with the original.
+- A copy of a filter, an entity or a scene shares its textures with the original. A copy of an entity also
+  shares the groups and the scenes that it wears.
   `ControlCloner.CloneSharing` keeps the IDs of the textures, so
   `CollectionManager.CreateOrReuse` finds them again.
-- A copy of a composition gets its own textures.
+- A copy of a group gets its own textures.
 - A copy of a texture is a new texture. It shares the textures that its filters read.
 - Everything else in the copy is new: the modulators, the modifiers and the filters.
 
@@ -632,7 +635,7 @@ The file maps a command name to a gesture:
 | `List.SavePreset` | none | Save the preset of the target item |
 | `Tree.Open` | Enter | Select the entry that has the keyboard focus |
 | `Tree.Reveal` | F | Reveal the selected entry: open its parents, put the cursor on it and scroll it to the middle of the tree |
-| `Tree.Hide` | H | Hide or show the target entry, as a click on its eye. On a group entry, hide or show the whole list. A notification shows "Hidden:" or "Shown:" and the name, with the `Edit.Undo` key |
+| `Tree.Hide` | H | Hide or show the target entry, as a click on its eye. On a Scene row, hide or show the entities of the scene. A notification shows "Hidden:" or "Shown:" and the name, with the `Edit.Undo` key |
 | `Tree.ShowAll` | Alt+H | Show every hidden entry of the tree as one undo step. A notification shows "All entries shown" with the `Edit.Undo` key. With no hidden entry, nothing changes |
 | `Tree.Grab` | G | Grab the target entry, as G in Blender: the entry follows the pointer at once, with no pressed button. The arrow keys move the mark to the next valid place; after a key, the pointer takes the mark back when it moves more than 14 px. A left click or Enter puts the entry down, one undo step. A click where the entry cannot go does nothing. A right click, Escape, a focus in another panel or another window ends the grab with no move |
 | `Tree.Group` | Ctrl+G | Put the selected rows into a new group, as one undo step. The group takes the place of the active row (the selected row that the inspector shows), and the rows keep their order in it. Rows of two stacks, an entity, a camera, a light or a modifier, and a scene that shares items with the scenes of its stack do not go into a group: the key writes the reason to the Log, and the entry Group of the menu of a row is greyed |
@@ -699,7 +702,12 @@ The code is in `CMiX.Studio.Avalonia/Preview` and `CMiX.Studio.Avalonia/Views/Pr
 
 ### The engine side
 
-In `CMiX_ENGINE.vl`, the final texture goes to `ChangeFormat` with `R8G8B8A8_UNorm_SRgb`, scaled down to the preview size. Then it goes to `SpoutSender` with the name `CMiX Preview`.
+Only the engine on the Studio PC draws the preview. The patch sets `RenderStepProcessor.DrawsPreview` on that machine. It is not synced and not saved. With `DrawsPreview` on, the render list holds two more kinds of context, both whole and not tiled:
+
+- The preview context renders the item that the Preview shows (`Project.PreviewItem`). `PreviewTarget` is the target of its last step.
+- The final context of an output renders all the root items of that output and the root filters, as one stack. `FinalOutputs` lists the outputs that have one, from the lowest. `GetFinalOutputTarget(output)` gives the target of its last step.
+
+In `CMiX_ENGINE.Definitions.vl`, `StackProcessor` gives the texture of `PreviewTarget` to `CMiXCompositionOutput`. There it goes to `ChangeFormat` with `R8G8B8A8_UNorm_SRgb`, scaled down to the preview size, then to `SpoutSender` with the name `CMiX Preview`. In `StackProcessor`, a ForEach over `FinalOutputs` sends the texture of `GetFinalOutputTarget` through `ChangeFormat` to a `SpoutSender` with the name `CMiX Output` and the number of the output.
 
 ### The messages
 
@@ -717,6 +725,40 @@ In `CMiX_ENGINE.vl`, the final texture goes to `ChangeFormat` with `R8G8B8A8_UNo
 ### The tests
 
 The tests are in `CMiX.Studio.Avalonia.Tests/Preview`. The tests that need a GPU use `[GpuFact]`. They skip when no hardware D3D11 device exists.
+
+## How to test the engine patch
+
+The engine has two paths. The old path is `ComposableProcessor`. The new path is `StackProcessor`: it runs the render list of `RenderStepProcessor`, one flat list of steps for each render context.
+
+### The switch
+
+- `ComposableSwitch` in `CMiX_ENGINE.Definitions.vl` holds the Boolean `New Path`. Off: `ComposableProcessor` runs. On: `StackProcessor` runs. The two never run at the same time.
+- `CMiX_ENGINE.vl` calls `ComposableSwitch`. `dl_pm.vl` of the parent repository still calls `ComposableProcessor`, so it runs the old path.
+- The owner sets the switch by hand on each machine. The Studio does not show the switch and does not sync it. The saved patch has `New Path` on.
+
+### The render list as text
+
+- `RenderStepText` writes the steps of each context as lines, with the names of the items.
+- The engine shows the same text: `RenderStepProcessor.StepsText`, read by the operation `StepsText` of the patch.
+- The Studio writes the same text to the Log after each change, when the Preferences toggle "Write the render list to the Log" is on (`InterfaceState.LogRenderList`, `RenderStepLog`). It is off by default.
+- `StackCasesFileTests.Write_TheCases_SavesTheProjectFiles` saves the cases of `StackCasesProject` as `.cmix` files, and a `.steps.txt` file next to each. Set `CMIX_STACK_CASES` to the folder of the files, and `CMIX_STACK_BASE` to a `.cmix` file that gives the output mappings of the venue. The test skips when a variable is not set.
+
+| What you see | Which part is wrong |
+| --- | --- |
+| The text of the engine equals the `.steps.txt` file, and the wall is wrong. | The patch. |
+| The text of the engine differs from the text in the Log of the Studio. | The sync. |
+| The text in the Log differs from the `.steps.txt` file of a case that did not change. | Core (`RenderStepProcessor`). |
+
+### The target viewer
+
+- `StackProcessor` has two Integer pins, `Debug Target` and `Debug Target 2`. At -1 a pin does nothing. At n it shows the texture of target n.
+- Step from target 0 up and compare each target with the line of the step that writes it. The first wrong target names the wrong step.
+
+### The cases and their twins
+
+- `StackCasesProject` (`CMiX.Core.Tests/Support`) builds the cases in Core code, so the unit tests and the wall use the same data. No user file is in the repository.
+- Each case has a twin in the shapes of the old path, with the same picture and the blend mode `Difference`. Solo the case and its twin together: the wall must be black. A shape that shows is the fault. Remove the Solo of the twin to see the picture of the case.
+- After each change of the patch, Solo each case with its twin. Each wall must be black.
 
 ## Modulators
 

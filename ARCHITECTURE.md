@@ -169,10 +169,12 @@ The tree also has a **cursor entry** for the keyboard (`TargetNode`). It is not 
 |---|---|
 | Peer | One running process in the sync: the Studio, a vvvv engine or a Console. |
 | Studio, engine | The one writer with the UI. A reader that renders. |
-| Project | The root. It holds the compositions, the master beat, the output mappings and the Redis addresses. |
-| Composition | One output picture. It holds layers, filters and modifiers. |
-| Layer | One 3D scene inside a composition. It holds entities, cameras, lights, filters and modifiers. |
-| Composable | A composition or a layer: something with compositing settings, mask settings, filters and modifiers (`IComposable`, base class `ComposableBase`). |
+| Project | The root. It holds the root stack, the master beat, the output mappings and the Redis addresses. |
+| Stack | The list of composables and filters of the project or of a group (`IStack.Stack`). The top of a stack is in front. A filter acts on everything below it, and the bottom filter runs first. |
+| Group | A composable that holds a stack: groups, scenes, textures and filters. A group nests at any depth. At the root it shows on one output. Group is the word of the UI: the type is still `Composition`. |
+| Scene | A composable that renders one 3D scene. It holds entities, cameras, lights, own filters and modifiers. Scene is the word of the UI: the type is still `Layer`. |
+| Composition, Layer | The types of a group and of a scene. The rename to the words of the UI comes later (step 10.2 of the composable tree plan). |
+| Composable | An item of a stack that has compositing settings, mask settings and an output: a group, a scene or a texture source (`IComposable`). A group and a scene also have filters and modifiers (base class `ComposableBase`). An entity can wear a group or a scene as its texture. |
 | Entity | A mesh with a transform, a material, a texture and a color. |
 | Control | Any live domain object with an id and a model (`IControl`). |
 | Model | The data record of a control (`...Model`). |
@@ -187,15 +189,15 @@ The tree also has a **cursor entry** for the keyboard (`TargetNode`). It is not 
 | Texture source | Something that makes a picture: an image, a video, a noise (`ITextureSource`). |
 | Filter | An effect on a picture: blur, edge, kaleidoscope (`ITextureFilter`). |
 | Asset | A file or a folder on disk that a control points to. |
-| Output mapping | Where a composition goes on the outputs. I did not read it in detail. |
+| Output mapping | Where a root item goes on the outputs. I did not read it in detail. |
 | Master beat | The clock of the show. |
 | Processor | A service that gives the engine a ready list of ids (visible items, update order, assets). |
 | Transaction | One action of the user: one undo step and one message (`Transaction`, `TransactionManager`). |
 | Origin | Who makes a change: `User`, `History`, `Peer` or `Load` (`ChangeOrigin`). |
 | Snapshot, stream, tail | The full project in Redis. The log of messages. The id of the newest entry. |
 | Panel | An area of the window or a part of a view that holds other controls (`PanelInspector`, `PanelSide`). |
-| Card | One item of a list, on its own surface: a layer, a composition, a modulator, a filter (`Card`). |
-| Entry | One horizontal line of the UI: a layer in the project tree, a composition in a list, a line of a menu (`EntryTree`, the theme `Entry`). An entry shows an item. Item stays the word of the thing in a list. |
+| Card | One item of a list, on its own surface: a scene, a group, a modulator, a filter (`Card`). |
+| Entry | One horizontal line of the UI: a scene in the project tree, a group in a list, a line of a menu (`EntryTree`, the theme `Entry`). An entry shows an item. Item stays the word of the thing in a list. |
 | Recent | The group of the last adds at the top of an Add popup (`RecentAddsState`, `PanelAdd.RecentHeader`). |
 
 Names that collide:
@@ -252,7 +254,7 @@ Core has no Avalonia reference.
 
 - `IsExpanded` of the 23 modifier models: the open state of a panel is in the project file and on the wire.
 - `ManagerDataModel.SelectedIndex`: selection is in the file, on the wire and in undo. The engine reads it, so this can be intended. See the open questions.
-- 26 Core controls hold view state: `IsExpanded`, `Layer.SelectedTabItemIndex`, `IModulator.IsHovered`, five `...IsExpanded` flags on `Entity`. The engine loads all of it.
+- Core controls hold view state: `IsExpanded`, `IModulator.IsHovered`, five `...IsExpanded` flags on `Entity`. The engine loads all of it.
 - Core controls expose `ICommand` for XAML.
 
 ### Other findings
@@ -380,7 +382,7 @@ The owner parked this on 2026-11-13. It is too large to do now. It is not reject
 Only the owner can decide these. Question 1 is parked: see section 5.
 
 1. **One class or two for a domain object?** Today `Blur` is the domain state and the ViewModel, and the engine loads both. Split it (state in Core, ViewModel in the Studio), or keep it as the one shape "control" and only take the view state out?
-2. **Is view state part of the show?** `IsExpanded` of a modifier is saved and sent. The tab of a layer is not. Which view state belongs in the file, and does any of it belong on the wire?
+2. **Is view state part of the show?** `IsExpanded` of a modifier is saved and sent. Which view state belongs in the file, and does any of it belong on the wire?
 3. **Is the selection of a list show state or editor state?** It is in the file, on the wire and in undo, and the patches read it. Does the engine need it, and must a selection be an undo step?
 4. **Can pinned names change?** `PrefabManager`, `ManagerData` and `TextureModifierManager` are misleading, and the patches, the saved files and the wire use them. Is a rename worth a change of the patches and an entry in `LegacyTypeNames`?
 5. **The six lists of `ProjectSession`.** They are not in `ProjectModel`, and a snapshot empties them. Is that intended?
