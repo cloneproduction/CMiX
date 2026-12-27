@@ -173,7 +173,7 @@ The tree also has a **cursor entry** for the keyboard (`TargetNode`). It is not 
 | Stack | The list of composables and filters of the project or of a group (`IStack.Stack`). The top of a stack is in front. A filter acts on everything below it, and the bottom filter runs first. |
 | Group | A composable that holds a stack: groups, scenes, textures and filters. A group nests at any depth. At the root it shows on one output. Group is the word of the UI: the type is still `Composition`. |
 | Scene | A composable that renders one 3D scene. It holds entities, cameras, lights, own filters and modifiers. Scene is the word of the UI: the type is still `Layer`. |
-| Composition, Layer | The types of a group and of a scene. The rename to the words of the UI comes later (step 10.2 of the composable tree plan). |
+| Composition, Layer | The types of a group and of a scene. A later rename gives them the words of the UI. |
 | Composable | An item of a stack that has compositing settings, mask settings and an output: a group, a scene or a texture source (`IComposable`). A group and a scene also have filters and modifiers (base class `ComposableBase`). An entity can wear a group or a scene as its texture. |
 | Entity | A mesh with a transform, a material, a texture and a color. |
 | Control | Any live domain object with an id and a model (`IControl`). |
