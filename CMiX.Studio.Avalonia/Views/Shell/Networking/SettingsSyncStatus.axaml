@@ -22,7 +22,7 @@
                         Classes.connecting="{Binding Peer.Phase, Converter={StaticResource SyncPhaseToIsConnecting}}"
                         Theme="{StaticResource EllipseSyncConnection}" />
                     <TextBlock
-                        Text="{Binding Peer.Status}" />
+                        Text="{ui:Text {Binding Peer.Status}}" />
                 </StackPanel>
             </Border>
         </ui:ContentCaptioned>

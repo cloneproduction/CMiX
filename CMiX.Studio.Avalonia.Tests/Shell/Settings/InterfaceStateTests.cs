@@ -3,6 +3,7 @@
 
 using System.IO;
 using CMiX.Core.Tests.Support;
+using CMiX.Studio.Avalonia.Language;
 using CMiX.Studio.Avalonia.Shell.Areas;
 using CMiX.Studio.Avalonia.Shell.Settings;
 using CMiX.Studio.Avalonia.Tests.Support;
@@ -331,5 +332,80 @@ public class InterfaceStateTests : IDisposable
         right.Key = "Assets";
 
         Assert.Null(file.Current.Interface.Areas);
+    }
+
+    private (InterfaceState State, StudioSettingsFile File) LoadLanguage(string interfaceJson)
+    {
+        var file = new StudioSettingsFile(temp.File(StudioSettings.FileName, $"{{ \"Interface\": {interfaceJson} }}"));
+        var state = new InterfaceState(file);
+        state.Load();
+        return (state, file);
+    }
+
+    [Fact]
+    public void Load_ChineseCode_GivesChinese()
+    {
+        var (state, _) = LoadLanguage("{ \"Language\": \"zh-Hans\" }");
+
+        Assert.Same(LanguageChoice.Chinese, state.Language);
+        Assert.Same(LanguageChoice.All, state.Languages);
+    }
+
+    [Fact]
+    public void Load_NoLanguageKey_GivesEnglishAndWritesNoKey()
+    {
+        var (state, file) = LoadLanguage("{ }");
+
+        Assert.Same(LanguageChoice.English, state.Language);
+        Assert.Null(file.Current.Interface.Language);
+
+        state.ShowKeyHints = !state.ShowKeyHints;
+        file.SaveCurrent();
+
+        Assert.DoesNotContain("Language", File.ReadAllText(file.FilePath));
+    }
+
+    [Fact]
+    public void Language_Changed_WritesTheCode()
+    {
+        var (state, file) = LoadLanguage("{ }");
+
+        state.Language = LanguageChoice.Chinese;
+        file.SaveCurrent();
+        Assert.Equal("zh-Hans", new StudioSettingsFile(file.FilePath).Load().Interface.Language);
+
+        state.Language = LanguageChoice.English;
+        file.SaveCurrent();
+        Assert.Equal("en", new StudioSettingsFile(file.FilePath).Load().Interface.Language);
+    }
+
+    [Fact]
+    public void Load_UnknownCode_GivesEnglishAndKeepsTheCodeUntilAPick()
+    {
+        var (state, file) = LoadLanguage("{ \"Language\": \"xx\" }");
+
+        Assert.Same(LanguageChoice.English, state.Language);
+        Assert.Equal("xx", file.Current.Interface.Language);
+
+        state.Language = LanguageChoice.Chinese;
+        Assert.Equal("zh-Hans", file.Current.Interface.Language);
+
+        state.Language = LanguageChoice.English;
+        Assert.Equal("en", file.Current.Interface.Language);
+    }
+
+    [Fact]
+    public void Load_UnknownCodeAfterChinese_GivesEnglishAndKeepsTheCode()
+    {
+        var (state, file) = LoadLanguage("{ \"Language\": \"zh-Hans\" }");
+        File.WriteAllText(file.FilePath, "{ \"Interface\": { \"Language\": \"xx\" } }");
+        var changes = new List<string?>();
+        state.PropertyChanged += (_, e) => changes.Add(e.PropertyName);
+
+        state.Load();
+
+        Assert.Same(LanguageChoice.English, state.Language);
+        Assert.Contains(nameof(InterfaceState.Language), changes);
+        Assert.Equal("xx", file.Current.Interface.Language);
     }
 }

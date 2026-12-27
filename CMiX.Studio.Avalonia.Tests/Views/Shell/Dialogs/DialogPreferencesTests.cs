@@ -11,6 +11,8 @@ using Avalonia.Styling;
 using Avalonia.VisualTree;
 using CMiX.Core.Tests.Support;
 using CMiX.Foundation.Networking;
+using CMiX.Foundation.Networking.Status;
+using CMiX.Studio.Avalonia.Language;
 using CMiX.Studio.Avalonia.Shell.Settings;
 using CMiX.Studio.Avalonia.Shell.Settings.Shortcuts;
 using CMiX.Studio.Avalonia.Tests.Support;
@@ -18,10 +20,12 @@ using CMiX.Studio.Avalonia.Views.Shell.Dialogs;
 using CMiX.Studio.Avalonia.Views.Shell.Networking;
 using CMiX.Studio.Avalonia.Views.Shell.Settings;
 using CMiX.Studio.Avalonia.Views.Shell.Windows;
+using CMiX.UI.Controls.Choices;
 using CMiX.UI.Controls.Number;
 using CMiX.UI.Controls.Paths;
 using CMiX.UI.Controls.Texts;
 using CMiX.UI.Controls.Toggles;
+using CMiX.UI.Language;
 using CMiX.UI.Panels;
 using CMiX.UI.Tests.Support;
 using Microsoft.Extensions.DependencyInjection;
@@ -642,5 +646,84 @@ public class DialogPreferencesTests : IDisposable
             peer.Dispose();
             TestServiceProviderFactory.RemoveSettingsFolderOf(file);
         }
+    }
+
+    // Opens the list of the languages and clicks the entry, as the user does.
+    private static void PickLanguage(DialogPreferences dialog, string name)
+    {
+        var box = Named<ComboBoxCaptioned>(dialog, "languageComboBox").GetVisualDescendants().OfType<ComboBox>().Single();
+        box.IsDropDownOpen = true;
+        TestServiceProviderFactory.Pump();
+        var entry = box.GetRealizedContainers().OfType<ComboBoxItem>().Single(item => VisibleTexts.Of(item).Contains(name));
+        PopupMouse.ClickEntry(entry);
+        TestServiceProviderFactory.Pump();
+    }
+
+    // The texts of the window on each page. The keys in a key box are not words.
+    private static Dictionary<PreferencesPage, List<string>> TextsOfThePages(WindowPreferences window, Preferences preferences)
+    {
+        var texts = new Dictionary<PreferencesPage, List<string>>();
+        foreach (var page in Enum.GetValues<PreferencesPage>())
+        {
+            preferences.Page = page;
+            window.Settle();
+            var keys = window.GetVisualDescendants().OfType<TextBoxKeyGesture>().SelectMany(VisibleTexts.Of).ToHashSet();
+            texts[page] = VisibleTexts.Of(window).Where(text => !keys.Contains(text)).ToList();
+        }
+
+        preferences.Page = PreferencesPage.Interface;
+        window.Settle();
+        return texts;
+    }
+
+    // A Chinese text can hold an English word, as IP.
+    private static bool IsEnglish(string text) =>
+        text.Any(char.IsAsciiLetter) && !text.Any(letter => char.GetUnicodeCategory(letter) == System.Globalization.UnicodeCategory.OtherLetter);
+
+    [AvaloniaFact]
+    public void Pick_ChineseThenEnglish_TranslatesTheFourPagesAtOnce()
+    {
+        var provider = TestServiceProviderFactory.Create();
+        provider.GetRequiredService<LanguageWatcher>().Attach();
+        var preferences = provider.GetRequiredService<Preferences>();
+        var (window, dialog) = ShowInWindow(provider);
+        var english = TextsOfThePages(window, preferences);
+
+        try
+        {
+            PickLanguage(dialog, "简体中文");
+            Assert.Same(LanguageChoice.Chinese, preferences.Interface.Language);
+            Assert.Equal("偏好设置", window.Title);
+            Assert.Equal(["界面", "保存与加载", "键位映射", "同步"], Tabs(dialog).Select(tab => tab.Header as string));
+            var chinese = TextsOfThePages(window, preferences);
+
+            Assert.Superset(new HashSet<string> { "语言", "简体中文", "页脚", "日志" }, chinese[PreferencesPage.Interface].ToHashSet());
+            Assert.Superset(new HashSet<string> { "全部重置", "编辑", "树", "撤销", "检查" }, chinese[PreferencesPage.Keymap].ToHashSet());
+            Assert.Superset(new HashSet<string> { "状态", "未启动", "连接", "还原" }, chinese[PreferencesPage.Sync].ToHashSet());
+            // The entry of the temp folder is the one text that is still English.
+            Assert.Equal(["Windows Temp"], chinese.Values.SelectMany(texts => texts).Where(IsEnglish).Distinct());
+
+            PickLanguage(dialog, "English");
+            Assert.Equal(english, TextsOfThePages(window, preferences));
+            Assert.Equal("Preferences", window.Title);
+        }
+        finally
+        {
+            UiText.SetTable(Application.Current!, TextTable.English);
+        }
+    }
+
+    [AvaloniaFact]
+    public void Words_OfTheStatusTheScopesAndTheCommands_AreInTheChineseFile()
+    {
+        var table = LanguageChoice.Chinese.Table();
+        var shortcuts = TestServiceProviderFactory.Create().GetRequiredService<ShortcutTable>();
+        var texts = Enum.GetValues<SyncPhase>().Select(SyncPhaseText.Of)
+            .Concat(shortcuts.Scopes.Select(scope => scope.Name))
+            .Concat(shortcuts.Scopes.SelectMany(scope => scope.Entries).Select(entry => entry.Label))
+            .Concat(["Connect", "Connecting..."])
+            .ToList();
+
+        Assert.Empty(texts.Where(text => table.Of(text) == text));
     }
 }

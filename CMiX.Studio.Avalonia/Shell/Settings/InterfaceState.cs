@@ -2,6 +2,9 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 using System;
+using System.Collections.Generic;
+using System.Linq;
+using CMiX.Studio.Avalonia.Language;
 using CMiX.Studio.Avalonia.Shell.Areas;
 using CMiX.UI.Areas.Tree;
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -38,6 +41,21 @@ public sealed partial class InterfaceState : ObservableObject
     [ObservableProperty]
     private bool logRenderList = Defaults.LogRenderList;
 
+    private LanguageChoice language = LanguageChoice.English;
+
+    // The language of the Studio. A pick writes its code. Load sets the field, so it writes nothing.
+    public LanguageChoice Language
+    {
+        get => language;
+        set
+        {
+            if (SetProperty(ref language, value))
+                Change(settings => settings.Language = value.Code);
+        }
+    }
+
+    public IReadOnlyList<LanguageChoice> Languages => LanguageChoice.All;
+
     // The tree of areas of the window. The Changed event of the tree writes the tree into the settings. Maximized is not saved.
     // The default tree has no handler. Only a tree from Load writes into the settings.
     [ObservableProperty]
@@ -52,11 +70,16 @@ public sealed partial class InterfaceState : ObservableObject
         var settings = file.Load().Interface ?? new InterfaceSettings();
         ShowKeyHints = settings.ShowKeyHints;
         LogRenderList = settings.LogRenderList;
+        SetProperty(ref language, LanguageOf(settings.Language), nameof(Language));
         if (settings.Areas is not null)
             Areas = new AreaTree(settings.Areas.ToNode(PanelChoice.Tree.Key));
         else
             Areas = DefaultTree();
     }
+
+    // No code and an unknown code give English.
+    private static LanguageChoice LanguageOf(string? code) =>
+        LanguageChoice.All.FirstOrDefault(choice => choice.Code == code) ?? LanguageChoice.English;
 
     // The Tempo area above the Tree area side by side with the Inspector area.
     private static AreaTree DefaultTree()

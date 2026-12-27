@@ -13,6 +13,9 @@
   <resheader name="writer">
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms</value>
   </resheader>
+  <data name="Add" xml:space="preserve">
+    <value>添加</value>
+  </data>
   <data name="Add Alpha" xml:space="preserve">
     <value>添加 Alpha</value>
   </data>
@@ -109,6 +112,24 @@
   <data name="Channel" xml:space="preserve">
     <value>通道</value>
   </data>
+  <data name="Checking" xml:space="preserve">
+    <value>正在检查</value>
+  </data>
+  <data name="Clear the Search" xml:space="preserve">
+    <value>清除搜索</value>
+  </data>
+  <data name="Close One Level" xml:space="preserve">
+    <value>收起一级</value>
+  </data>
+  <data name="Coarser Grid" xml:space="preserve">
+    <value>更粗的网格</value>
+  </data>
+  <data name="Collapse All" xml:space="preserve">
+    <value>全部折叠</value>
+  </data>
+  <data name="Collapse Others" xml:space="preserve">
+    <value>折叠其他</value>
+  </data>
   <data name="Color" xml:space="preserve">
     <value>颜色</value>
   </data>
@@ -117,6 +138,27 @@
   </data>
   <data name="Conductivity" xml:space="preserve">
     <value>电导率</value>
+  </data>
+  <data name="Connect" xml:space="preserve">
+    <value>连接</value>
+  </data>
+  <data name="Connected" xml:space="preserve">
+    <value>已连接</value>
+  </data>
+  <data name="Connecting" xml:space="preserve">
+    <value>正在连接</value>
+  </data>
+  <data name="Connecting..." xml:space="preserve">
+    <value>正在连接...</value>
+  </data>
+  <data name="Connection" xml:space="preserve">
+    <value>连接</value>
+  </data>
+  <data name="Context Menu" xml:space="preserve">
+    <value>上下文菜单</value>
+  </data>
+  <data name="Copy Curve" xml:space="preserve">
+    <value>复制曲线</value>
   </data>
   <data name="Count" xml:space="preserve">
     <value>数量</value>
@@ -127,11 +169,20 @@
   <data name="Cull Mode" xml:space="preserve">
     <value>剔除模式</value>
   </data>
+  <data name="Curve" xml:space="preserve">
+    <value>曲线</value>
+  </data>
   <data name="Database" xml:space="preserve">
     <value>数据库</value>
   </data>
+  <data name="Delete Everywhere" xml:space="preserve">
+    <value>从所有位置删除</value>
+  </data>
   <data name="Distance" xml:space="preserve">
     <value>距离</value>
+  </data>
+  <data name="Duplicate" xml:space="preserve">
+    <value>复制副本</value>
   </data>
   <data name="Easing" xml:space="preserve">
     <value>缓动</value>
@@ -139,11 +190,20 @@
   <data name="Edge Sharpness" xml:space="preserve">
     <value>边缘锐度</value>
   </data>
+  <data name="Edit" xml:space="preserve">
+    <value>编辑</value>
+  </data>
   <data name="Entities" xml:space="preserve">
     <value>实体</value>
   </data>
   <data name="Entity Type" xml:space="preserve">
     <value>实体类型</value>
+  </data>
+  <data name="Expand or Collapse" xml:space="preserve">
+    <value>展开或折叠</value>
+  </data>
+  <data name="Expand the Branch" xml:space="preserve">
+    <value>展开分支</value>
   </data>
   <data name="Extrude Amount" xml:space="preserve">
     <value>挤出量</value>
@@ -154,17 +214,29 @@
   <data name="Far" xml:space="preserve">
     <value>远裁剪</value>
   </data>
+  <data name="File" xml:space="preserve">
+    <value>文件</value>
+  </data>
   <data name="Filename" xml:space="preserve">
     <value>文件名</value>
   </data>
   <data name="Filters" xml:space="preserve">
     <value>滤镜</value>
   </data>
+  <data name="Finer Grid" xml:space="preserve">
+    <value>更细的网格</value>
+  </data>
   <data name="Flat Normals" xml:space="preserve">
     <value>平面法线</value>
   </data>
   <data name="Flip" xml:space="preserve">
     <value>翻转</value>
+  </data>
+  <data name="Focus the Tree" xml:space="preserve">
+    <value>聚焦到树</value>
+  </data>
+  <data name="Footer" xml:space="preserve">
+    <value>页脚</value>
   </data>
   <data name="Function" xml:space="preserve">
     <value>函数</value>
@@ -175,11 +247,20 @@
   <data name="Glossiness" xml:space="preserve">
     <value>光泽度</value>
   </data>
+  <data name="Grab the Entry" xml:space="preserve">
+    <value>抓取条目</value>
+  </data>
+  <data name="Group" xml:space="preserve">
+    <value>编组</value>
+  </data>
   <data name="Heart Rate" xml:space="preserve">
     <value>心率</value>
   </data>
   <data name="Height" xml:space="preserve">
     <value>高度</value>
+  </data>
+  <data name="Hide or Show" xml:space="preserve">
+    <value>隐藏或显示</value>
   </data>
   <data name="High" xml:space="preserve">
     <value>高频</value>
@@ -192,6 +273,9 @@
   </data>
   <data name="Input port" xml:space="preserve">
     <value>输入端口</value>
+  </data>
+  <data name="Inspect" xml:space="preserve">
+    <value>检查</value>
   </data>
   <data name="Intensity" xml:space="preserve">
     <value>强度</value>
@@ -207,6 +291,9 @@
   </data>
   <data name="Is Shadow Caster" xml:space="preserve">
     <value>投射阴影</value>
+  </data>
+  <data name="Joining" xml:space="preserve">
+    <value>正在加入</value>
   </data>
   <data name="Key Prefix" xml:space="preserve">
     <value>键前缀</value>
@@ -226,6 +313,12 @@
   <data name="Line Height" xml:space="preserve">
     <value>行高</value>
   </data>
+  <data name="List" xml:space="preserve">
+    <value>列表</value>
+  </data>
+  <data name="Log" xml:space="preserve">
+    <value>日志</value>
+  </data>
   <data name="Lower Mid" xml:space="preserve">
     <value>中低频</value>
   </data>
@@ -234,6 +327,9 @@
   </data>
   <data name="Max" xml:space="preserve">
     <value>最大</value>
+  </data>
+  <data name="Maximize the Area" xml:space="preserve">
+    <value>最大化区域</value>
   </data>
   <data name="Metalness" xml:space="preserve">
     <value>金属度</value>
@@ -250,11 +346,59 @@
   <data name="Modifiers" xml:space="preserve">
     <value>修改器</value>
   </data>
+  <data name="Move Down" xml:space="preserve">
+    <value>下移</value>
+  </data>
+  <data name="Move to Bottom" xml:space="preserve">
+    <value>移到底部</value>
+  </data>
+  <data name="Move to Top" xml:space="preserve">
+    <value>移到顶部</value>
+  </data>
+  <data name="Move Up" xml:space="preserve">
+    <value>上移</value>
+  </data>
   <data name="Near" xml:space="preserve">
     <value>近裁剪</value>
   </data>
+  <data name="New Project" xml:space="preserve">
+    <value>新建项目</value>
+  </data>
+  <data name="Next Panel" xml:space="preserve">
+    <value>下一个面板</value>
+  </data>
+  <data name="Not in sync" xml:space="preserve">
+    <value>未同步</value>
+  </data>
+  <data name="Not started" xml:space="preserve">
+    <value>未启动</value>
+  </data>
+  <data name="Nudge Down" xml:space="preserve">
+    <value>向下微移</value>
+  </data>
+  <data name="Nudge Left" xml:space="preserve">
+    <value>向左微移</value>
+  </data>
+  <data name="Nudge Right" xml:space="preserve">
+    <value>向右微移</value>
+  </data>
+  <data name="Nudge Up" xml:space="preserve">
+    <value>向上微移</value>
+  </data>
   <data name="Offset" xml:space="preserve">
     <value>偏移</value>
+  </data>
+  <data name="Older data in Redis" xml:space="preserve">
+    <value>Redis 中的数据较旧</value>
+  </data>
+  <data name="Open" xml:space="preserve">
+    <value>打开</value>
+  </data>
+  <data name="Open One Level" xml:space="preserve">
+    <value>展开一级</value>
+  </data>
+  <data name="Open Project" xml:space="preserve">
+    <value>打开项目</value>
   </data>
   <data name="Orthographic" xml:space="preserve">
     <value>正交</value>
@@ -270,6 +414,9 @@
   </data>
   <data name="Password" xml:space="preserve">
     <value>密码</value>
+  </data>
+  <data name="Paste Curve" xml:space="preserve">
+    <value>粘贴曲线</value>
   </data>
   <data name="Peer Name" xml:space="preserve">
     <value>同步端名称</value>
@@ -301,6 +448,9 @@
   <data name="Preset" xml:space="preserve">
     <value>预设</value>
   </data>
+  <data name="Previous Panel" xml:space="preserve">
+    <value>上一个面板</value>
+  </data>
   <data name="Projection Scale" xml:space="preserve">
     <value>投影缩放</value>
   </data>
@@ -310,17 +460,44 @@
   <data name="Radius" xml:space="preserve">
     <value>半径</value>
   </data>
+  <data name="Reconnecting" xml:space="preserve">
+    <value>正在重新连接</value>
+  </data>
+  <data name="Redo" xml:space="preserve">
+    <value>重做</value>
+  </data>
+  <data name="Redo (Alternative)" xml:space="preserve">
+    <value>重做（备用）</value>
+  </data>
+  <data name="Remove" xml:space="preserve">
+    <value>移除</value>
+  </data>
+  <data name="Remove Point" xml:space="preserve">
+    <value>移除点</value>
+  </data>
+  <data name="Rename" xml:space="preserve">
+    <value>重命名</value>
+  </data>
   <data name="Resample" xml:space="preserve">
     <value>重采样</value>
   </data>
   <data name="Reset" xml:space="preserve">
     <value>重置</value>
   </data>
+  <data name="Reset All" xml:space="preserve">
+    <value>全部重置</value>
+  </data>
   <data name="Reset Value" xml:space="preserve">
     <value>重置值</value>
   </data>
   <data name="Resolution" xml:space="preserve">
     <value>分辨率</value>
+  </data>
+  <data name="Reveal the Selected Entry" xml:space="preserve">
+    <value>定位所选条目</value>
+  </data>
+  <data name="Revert" xml:space="preserve">
+    <value>还原</value>
   </data>
   <data name="Roughness" xml:space="preserve">
     <value>粗糙度</value>
@@ -337,17 +514,35 @@
   <data name="Save &amp; Load" xml:space="preserve">
     <value>保存与加载</value>
   </data>
+  <data name="Save Preset" xml:space="preserve">
+    <value>保存预设</value>
+  </data>
+  <data name="Save Project" xml:space="preserve">
+    <value>保存项目</value>
+  </data>
+  <data name="Save Project As" xml:space="preserve">
+    <value>项目另存为</value>
+  </data>
+  <data name="Search" xml:space="preserve">
+    <value>搜索</value>
+  </data>
   <data name="Seconds" xml:space="preserve">
     <value>秒</value>
   </data>
   <data name="Seed" xml:space="preserve">
     <value>随机种子</value>
   </data>
+  <data name="Sending" xml:space="preserve">
+    <value>正在发送</value>
+  </data>
   <data name="Sent Messages" xml:space="preserve">
     <value>已发送消息</value>
   </data>
   <data name="Separator" xml:space="preserve">
     <value>分隔符</value>
+  </data>
+  <data name="Show All Entries" xml:space="preserve">
+    <value>显示所有条目</value>
   </data>
   <data name="Show Helper" xml:space="preserve">
     <value>显示辅助对象</value>
@@ -415,11 +610,20 @@
   <data name="Transparency" xml:space="preserve">
     <value>透明度</value>
   </data>
+  <data name="Tree" xml:space="preserve">
+    <value>树</value>
+  </data>
   <data name="Type" xml:space="preserve">
     <value>类型</value>
   </data>
+  <data name="Undo" xml:space="preserve">
+    <value>撤销</value>
+  </data>
   <data name="Uniform Scale" xml:space="preserve">
     <value>统一缩放</value>
+  </data>
+  <data name="Update needed" xml:space="preserve">
+    <value>需要更新</value>
   </data>
   <data name="Use Composition Resolution" xml:space="preserve">
     <value>使用合成分辨率</value>
@@ -438,6 +642,9 @@
   </data>
   <data name="Width" xml:space="preserve">
     <value>宽度</value>
+  </data>
+  <data name="Window" xml:space="preserve">
+    <value>窗口</value>
   </data>
   <data name="Write the render list to the Log" xml:space="preserve">
     <value>将渲染列表写入日志</value>

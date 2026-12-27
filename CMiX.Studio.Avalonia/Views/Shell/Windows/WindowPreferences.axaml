@@ -2,10 +2,11 @@
     x:Class="CMiX.Studio.Avalonia.Views.Shell.Windows.WindowPreferences"
     xmlns="https://github.com/avaloniaui"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:ui="https://github.com/cloneproduction/CMiX.UI"
     xmlns:Windows="clr-namespace:CMiX.Studio.Avalonia.Views.Shell.Windows"
     xmlns:Dialogs="clr-namespace:CMiX.Studio.Avalonia.Views.Shell.Dialogs"
     IconKey="Settings"
-    Title="Preferences">
+    Title="{ui:Text Preferences}">
 
     <Dialogs:DialogPreferences x:Name="dialog" />
 

@@ -33,14 +33,15 @@ public class ExpanderStateTests
     [
         ("Shell/Areas/TabSettings.axaml", "Output Mappings", OtherArea),
         ("Shell/Areas/TabSettings.axaml", "Redis Addresses", OtherArea),
-        ("Shell/Dialogs/DialogPreferences.axaml", "Footer", OtherArea),
-        ("Shell/Dialogs/DialogPreferences.axaml", "Log", OtherArea),
-        ("Shell/Dialogs/DialogPreferences.axaml", "Auto Save", OtherArea),
-        ("Shell/Dialogs/DialogPreferences.axaml", "Status", OtherArea),
-        ("Shell/Dialogs/DialogPreferences.axaml", "Connection", OtherArea),
+        ("Shell/Dialogs/DialogPreferences.axaml", "{ui:Text Language}", OtherArea),
+        ("Shell/Dialogs/DialogPreferences.axaml", "{ui:Text Footer}", OtherArea),
+        ("Shell/Dialogs/DialogPreferences.axaml", "{ui:Text Log}", OtherArea),
+        ("Shell/Dialogs/DialogPreferences.axaml", "{ui:Text 'Auto Save'}", OtherArea),
+        ("Shell/Dialogs/DialogPreferences.axaml", "{ui:Text Status}", OtherArea),
+        ("Shell/Dialogs/DialogPreferences.axaml", "{ui:Text Connection}", OtherArea),
         ("Shell/Networking/PanelSync.axaml", "Peers", OtherArea),
         ("Shell/Networking/PanelSync.axaml", "Statistics", OtherArea),
-        ("Shell/Settings/SettingsShortcut.axaml", "{Binding Name}", OtherArea),
+        ("Shell/Settings/SettingsShortcut.axaml", "{ui:Text {Binding Name}}", OtherArea),
     ];
 
     private static IEnumerable<(string File, int Line, string Header, bool IsBound)> Expanders()

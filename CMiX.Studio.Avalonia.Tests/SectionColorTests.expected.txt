@@ -196,6 +196,7 @@ Height = SurfaceCardBrush
 Image Sequences = SurfacePanelBrush
 Images = SurfacePanelBrush
 LUTs = SurfacePanelBrush
+Language = SurfaceCardBrush
 Levels = SurfaceCardBrush
 List = SurfaceCardBrush
 Local Reflection = SurfacePanelBrush

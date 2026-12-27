@@ -15,15 +15,22 @@
         Classes="text"
         SelectedIndex="{Binding Page}"
         Theme="{StaticResource TabControlVertical}">
-        <TabItem Header="Interface">
+        <TabItem Header="{ui:Text Interface}">
             <StackPanel Spacing="{DynamicResource SpacingItem}">
-                <ui:ExpanderIndented x:Name="footerCard" Header="Footer" Background="{DynamicResource SurfaceCardBrush}">
+                <ui:ExpanderIndented x:Name="languageCard" Header="{ui:Text Language}" Background="{DynamicResource SurfaceCardBrush}">
+                    <ui:ComboBoxCaptioned
+                        x:Name="languageComboBox"
+                        Caption="Language"
+                        ItemsSource="{Binding Interface.Languages}"
+                        SelectedItem="{Binding Interface.Language, Mode=TwoWay}" />
+                </ui:ExpanderIndented>
+                <ui:ExpanderIndented x:Name="footerCard" Header="{ui:Text Footer}" Background="{DynamicResource SurfaceCardBrush}">
                     <ui:ToggleButtonCaptioned
                         x:Name="showKeyHintsToggle"
                         Caption="Show key hints"
                         IsChecked="{Binding Interface.ShowKeyHints, Mode=TwoWay}" />
                 </ui:ExpanderIndented>
-                <ui:ExpanderIndented x:Name="logCard" Header="Log" Background="{DynamicResource SurfaceCardBrush}">
+                <ui:ExpanderIndented x:Name="logCard" Header="{ui:Text Log}" Background="{DynamicResource SurfaceCardBrush}">
                     <ui:ToggleButtonCaptioned
                         x:Name="logRenderListToggle"
                         Caption="Write the render list to the Log"
@@ -31,22 +38,22 @@
                 </ui:ExpanderIndented>
             </StackPanel>
         </TabItem>
-        <TabItem Header="Save &amp; Load">
+        <TabItem Header="{ui:Text 'Save &amp; Load'}">
             <StackPanel Spacing="{DynamicResource SpacingItem}">
-                <ui:ExpanderIndented x:Name="autoSaveCard" Header="Auto Save" Background="{DynamicResource SurfaceCardBrush}">
+                <ui:ExpanderIndented x:Name="autoSaveCard" Header="{ui:Text 'Auto Save'}" Background="{DynamicResource SurfaceCardBrush}">
                     <Settings:SettingsAutoSave DataContext="{Binding AutoSave}" />
                 </ui:ExpanderIndented>
             </StackPanel>
         </TabItem>
-        <TabItem Header="Keymap">
+        <TabItem Header="{ui:Text Keymap}">
             <Settings:SettingsShortcut DataContext="{Binding Shortcuts}" />
         </TabItem>
-        <TabItem Header="Sync">
+        <TabItem Header="{ui:Text Sync}">
             <StackPanel Spacing="{DynamicResource SpacingItem}" DataContext="{Binding Sync}">
-                <ui:ExpanderIndented x:Name="statusCard" Header="Status" Background="{DynamicResource SurfaceCardBrush}">
+                <ui:ExpanderIndented x:Name="statusCard" Header="{ui:Text Status}" Background="{DynamicResource SurfaceCardBrush}">
                     <ViewsNetworking:SettingsSyncStatus />
                 </ui:ExpanderIndented>
-                <ui:ExpanderIndented x:Name="connectionCard" Header="Connection" Background="{DynamicResource SurfaceCardBrush}">
+                <ui:ExpanderIndented x:Name="connectionCard" Header="{ui:Text Connection}" Background="{DynamicResource SurfaceCardBrush}">
                     <ViewsNetworking:SettingsSyncConnection />
                 </ui:ExpanderIndented>
             </StackPanel>

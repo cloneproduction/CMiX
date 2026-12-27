@@ -7,6 +7,7 @@ using CMiX.Core.Presets;
 using CMiX.Core.Tempo;
 using CMiX.Foundation.Networking.Credentials;
 using CMiX.Foundation.Undo;
+using CMiX.Studio.Avalonia.Language;
 using CMiX.Studio.Avalonia.Presets;
 using CMiX.Studio.Avalonia.Preview;
 using CMiX.Studio.Avalonia.Shell.FileDrop;
@@ -70,6 +71,7 @@ public static class StudioServiceCollectionExtensions
         services.AddSingleton<PreviewReceivers>();
         services.AddSingleton<PreviewSources>();
         services.AddSingleton<PreviewSelection>();
+        services.AddSingleton<LanguageWatcher>();
         services.AddSingleton<LutErrorWatcher>();
         services.AddSingleton<OtherStudioWatcher>();
         services.AddSingleton<ExpressionErrorWatcher>();

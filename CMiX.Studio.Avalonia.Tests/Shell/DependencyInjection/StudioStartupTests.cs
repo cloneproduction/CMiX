@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2017-2026 CloneProduction Shanghai Company Limited and CMiX contributors
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
+using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Headless.XUnit;
 using CMiX.Core.Compositing;
@@ -13,6 +14,7 @@ using CMiX.Studio.Avalonia.Shell.Settings;
 using CMiX.Studio.Avalonia.Shell.Windows;
 using CMiX.Studio.Avalonia.Tests.Support;
 using CMiX.Studio.Avalonia.Views.Shell.Windows;
+using CMiX.UI.Language;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 
@@ -99,5 +101,39 @@ public class StudioStartupTests : IDisposable
         Start();
 
         Assert.False(provider.GetRequiredService<UnsavedChanges>().HasChanges);
+    }
+
+    [AvaloniaFact]
+    public void CreateMainWindow_ChineseInTheSettingsFile_HasTheChineseWordsBeforeTheWindowExists()
+    {
+        var file = provider.GetRequiredService<StudioSettingsFile>();
+        file.Save(new StudioSettings { Interface = new InterfaceSettings { Language = "zh-Hans" } });
+        var wordAtTheWindow = "";
+        var chinese = TestServiceProviderFactory.Create(services =>
+        {
+            services.AddSingleton(_ =>
+            {
+                var state = new InterfaceState(file);
+                state.Load();
+                return state;
+            });
+            services.AddSingleton(services =>
+            {
+                wordAtTheWindow = UiText.Of("Language");
+                return ActivatorUtilities.CreateInstance<MainWindow>(services);
+            });
+        });
+
+        try
+        {
+            chinese.GetRequiredService<StudioStartup>().CreateMainWindow();
+
+            Assert.Equal("语言", wordAtTheWindow);
+        }
+        finally
+        {
+            UiText.SetTable(Application.Current!, TextTable.English);
+            chinese.GetRequiredService<TempFolder>().Dispose();
+        }
     }
 }

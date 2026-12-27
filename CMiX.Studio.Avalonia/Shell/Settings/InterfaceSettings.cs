@@ -8,7 +8,7 @@ using System.Text.Json.Serialization;
 namespace CMiX.Studio.Avalonia.Shell.Settings;
 
 // The look of the Studio, in the same file. InterfaceState reads and writes it. Example:
-// { "Interface": { "ShowKeyHints": true, "Areas": { ... } } }
+// { "Interface": { "ShowKeyHints": true, "Language": "zh-Hans", "Areas": { ... } } }
 public class InterfaceSettings
 {
     // The key hints in the footer of the main window (KeyHintStrip).
@@ -16,6 +16,10 @@ public class InterfaceSettings
 
     // The render list in the Log after each change (RenderStepLog).
     public bool LogRenderList { get; set; }
+
+    // The code of a LanguageChoice. No key gives English.
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? Language { get; set; }
 
     // The tree of areas of the window. With no tree, InterfaceState makes the default tree.
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]

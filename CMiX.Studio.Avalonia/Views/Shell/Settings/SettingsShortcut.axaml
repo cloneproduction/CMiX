@@ -14,7 +14,7 @@
             Padding="{DynamicResource PaddingControl}"
             HorizontalAlignment="Right"
             Command="{Binding ResetAllCommand}"
-            Content="Reset All" />
+            Content="{ui:Text 'Reset All'}" />
 
         <ItemsControl x:Name="scopeList" ItemsSource="{Binding Scopes}">
             <ItemsControl.ItemsPanel>
@@ -25,7 +25,7 @@
             <ItemsControl.ItemTemplate>
                 <DataTemplate>
                     <!-- One card per scope. The page of Preferences is SurfacePanel, so the card is SurfaceCard. -->
-                    <ui:ExpanderIndented Background="{DynamicResource SurfaceCardBrush}" Header="{Binding Name}">
+                    <ui:ExpanderIndented Background="{DynamicResource SurfaceCardBrush}" Header="{ui:Text {Binding Name}}">
 
                         <ItemsControl ItemsSource="{Binding Entries}">
                             <ItemsControl.ItemsPanel>

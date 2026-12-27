@@ -54,11 +54,11 @@
             <Button
                 x:Name="connectButton"
                 Command="{Binding ConnectCommand}"
-                Content="{Binding Peer.Phase, Converter={StaticResource SyncPhaseToConnectText}}" />
+                Content="{ui:Text {Binding Peer.Phase, Converter={StaticResource SyncPhaseToConnectText}}}" />
             <Button
                 x:Name="revertButton"
                 Command="{Binding LoadConnectionCommand}"
-                Content="Revert" />
+                Content="{ui:Text Revert}" />
         </UniformGrid>
 
     </ui:StackPanelSections>

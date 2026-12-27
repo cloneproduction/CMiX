@@ -8,6 +8,7 @@ using CMiX.Foundation;
 using CMiX.Foundation.Networking;
 using CMiX.Foundation.Networking.Credentials;
 using CMiX.Foundation.Networking.Messages;
+using CMiX.Studio.Avalonia.Language;
 using CMiX.Studio.Avalonia.Shell.Logs;
 using CMiX.Studio.Avalonia.Shell.Persistence;
 using CMiX.Studio.Avalonia.Shell.Settings;
@@ -48,10 +49,11 @@ public sealed class StudioStartup
         return CreateMainWindow();
     }
 
-    // Gives the main window its view model, watches the LUT and expression errors, the other Studios and the render list, and activates every control.
+    // Sets the language, gives the main window its view model, watches the LUT and expression errors, the other Studios and the render list, and activates every control.
     // The tests start here, with no sync.
     internal MainWindow CreateMainWindow()
     {
+        Get<LanguageWatcher>().Attach();
         Get<LutErrorWatcher>().Attach();
         Get<OtherStudioWatcher>().Attach();
         Get<RenderStepLog>().Attach();
