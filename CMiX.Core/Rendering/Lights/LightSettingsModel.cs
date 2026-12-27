@@ -10,8 +10,6 @@ public record LightSettingsModel : IControlModel
 {
     public GenericValueModel<LightType> Type { get; set; } = new(LightType.AmbientLight);
     public GenericValueModel<string> Color { get; set; } = new("#FFFFFFFF");
-    public Vector3Model Position { get; set; } = new(0.0f, 2.0f, 0.0f);
-    public Vector3Model Target { get; set; } = new(0.001f, 0.0f, 0.0f);
     public GenericValueModel<float> Radius { get; set; } = new(5.0f);
     public GenericValueModel<bool> ShowHelper { get; set; } = new(false);
     public GenericValueModel<float> Angle { get; set; } = new(0.25f);

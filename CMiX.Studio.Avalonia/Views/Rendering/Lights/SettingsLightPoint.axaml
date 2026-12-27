@@ -6,10 +6,6 @@
 
     <ui:StackPanelSections>
 
-        <ui:EditorVector3
-            Caption="Position"
-            DataContext="{Binding Position}" />
-
         <ui:DragValue
             Caption="Radius"
             DataContext="{Binding Radius}"

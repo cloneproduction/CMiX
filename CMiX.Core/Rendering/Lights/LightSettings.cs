@@ -12,8 +12,6 @@ public class LightSettings : ControlBase
     {
         Color = parts.Value<string>();
         ShowHelper = parts.Value<bool>();
-        Position = parts.Make<Vector3>();
-        Target = parts.Make<Vector3>();
         Radius = parts.Value<float>();
         Angle = parts.Value<float>();
         Softness = parts.Value<float>();
@@ -24,8 +22,6 @@ public class LightSettings : ControlBase
     public GenericValue<LightType> Type { get; set; }
     public GenericValue<bool> ShowHelper { get; set; }
     public GenericValue<string> Color { get; set; }
-    public Vector3 Position { get; set; }
-    public Vector3 Target { get; set; }
     public GenericValue<float> Radius { get; set; }
     public GenericValue<float> Angle { get; set; }
     public GenericValue<float> Softness { get; set; }

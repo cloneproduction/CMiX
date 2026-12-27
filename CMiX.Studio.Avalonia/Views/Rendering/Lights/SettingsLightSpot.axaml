@@ -6,12 +6,6 @@
 
     <ui:StackPanelSections>
 
-        <ui:EditorVector3 Caption="Position" DataContext="{Binding Position}" />
-
-        <ui:EditorVector3
-            Caption="Target"
-            DataContext="{Binding Target}" />
-
         <ui:StackPanelPositioned>
 
             <ui:DragValue
