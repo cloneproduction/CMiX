@@ -43,7 +43,7 @@ public class EnumFileValuesTests
         { typeof(CurvePlayMode), ["Loop", "Once"] },
         { typeof(Timebase), ["Beats", "Seconds"] },
         { typeof(LightType), ["SpotLight", "PointLight", "AmbientLight", "DirectionalLight"] },
-        { typeof(TexcoordSemantic), ["Texcoord0", "Texcoord1", "Texcoord2", "Texcoord3", "Texcoord4", "Texcoord5", "Texcoord6", "Texcoord7", "Texcoord8", "Texcoord9"] },
+        { typeof(TexcoordSemantic), ["Texcoord0", "Texcoord1", "Texcoord2", "Texcoord3", "Texcoord4", "Texcoord5", "Texcoord6", "Texcoord7", "Texcoord8"] },
         { typeof(SplitType), ["Character", "Words", "Separator"] },
         { typeof(InvertChannel), ["RGB", "LinearRGB", "Red", "Green", "Blue", "Value", "Luma", "Hue"] },
         { typeof(PulseChannel), ["Red", "Green", "Blue", "Hue", "Saturation", "Value", "Lightness", "Alpha"] },

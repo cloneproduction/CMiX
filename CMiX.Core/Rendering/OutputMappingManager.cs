@@ -9,7 +9,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace CMiX.Core.Rendering;
 
-// Nine fixed output mappings, one per channel Texcoord0 to Texcoord8. Texcoord9 gives a SharpDX exception.
+// Nine fixed output mappings, one per channel Texcoord0 to Texcoord8. A tenth channel gives a SharpDX exception.
 public partial class OutputMappingManager : ObservableObject, IControl, IHasParts
 {
     public const int SlotCount = 9; 
