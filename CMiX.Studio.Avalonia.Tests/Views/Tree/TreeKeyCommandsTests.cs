@@ -483,7 +483,7 @@ public class TreeKeyCommandsTests : IDisposable
         Assert.Equal("Content", groups[0].Header);
         Assert.DoesNotContain(groups, group => group.Header == "Composable");
         Assert.Equal("Add", view.MenuAddPanel.ShownTitle);
-        Assert.All(groups, group => Assert.True(view.MenuAddPanel.List.IsOpen(group)));
+        Assert.All(groups.SelectMany(group => group.Items), item => Assert.True(view.MenuAddPanel.List.EntryOf(item)!.IsVisible));
         view.MenuAddPanel.Close();
     }
 

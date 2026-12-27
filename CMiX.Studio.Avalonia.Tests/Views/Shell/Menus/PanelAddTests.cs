@@ -148,7 +148,6 @@ public class PanelAddTests : IDisposable
 
         var groups = setup.Panel.List.Groups!.ToList();
         Assert.Contains(groups, group => group.Items.Count > 8);
-        Assert.All(groups, group => Assert.True(setup.Panel.List.IsOpen(group)));
         Assert.All(groups.SelectMany(group => group.Items), item => Assert.True(setup.Panel.List.EntryOf(item)!.IsVisible));
     }
 

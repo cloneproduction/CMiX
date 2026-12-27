@@ -144,7 +144,6 @@ public class PanelSideLayoutTests : IDisposable
             var chevron = Assert.Single(picker.GetVisualDescendants().OfType<Chevron>());
             Assert.True(chevron.TranslatePoint(new Point(0, 0), screen.Window)!.Value.X >= icon.TranslatePoint(new Point(icon.Bounds.Width, 0), screen.Window)!.Value.X);
             Assert.Equal(90, chevron.ClosedAngle);
-            Assert.Equal(0, chevron.OpenAngle);
             Assert.False(chevron.IsOpen);
             Assert.Empty(picker.GetVisualDescendants().OfType<TextBlock>().Where(text => !string.IsNullOrEmpty(text.Text)));
         }

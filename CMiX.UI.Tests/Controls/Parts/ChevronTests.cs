@@ -39,15 +39,15 @@ public class ChevronTests
     }
 
     [AvaloniaFact]
-    public void OpenAngle_OtherAngles_AreUsed()
+    public void ClosedAngle_AnotherAngle_IsUsedWhenClosedOnly()
     {
-        var chevron = Show(new Chevron { ClosedAngle = 0, OpenAngle = 180, Duration = TimeSpan.Zero });
-        Assert.Equal(0, chevron.Angle);
+        var chevron = Show(new Chevron { ClosedAngle = 90, Duration = TimeSpan.Zero });
+        Assert.Equal(90, chevron.Angle);
 
         chevron.IsOpen = true;
         Dispatcher.UIThread.RunJobs();
 
-        Assert.Equal(180, chevron.Angle);
+        Assert.Equal(0, chevron.Angle);
     }
 
     [AvaloniaFact]
@@ -144,7 +144,6 @@ public class ChevronTests
 
         var chevron = Assert.Single(view.GetVisualDescendants().OfType<Chevron>());
         Assert.Equal(-90, chevron.ClosedAngle);
-        Assert.Equal(0, chevron.OpenAngle);
         Assert.DoesNotContain(view.GetVisualDescendants().OfType<Avalonia.Controls.Shapes.Path>(), path => path.Name == "arrow");
         Assert.All(
             view.GetVisualDescendants().OfType<AppIcon>().Where(icon => icon.GetVisualAncestors().OfType<Chevron>().Any() == false),
@@ -177,7 +176,6 @@ public class ChevronTests
 
         var chevron = Assert.Single(combo.GetVisualDescendants().OfType<Chevron>());
         Assert.Equal(90, chevron.ClosedAngle);
-        Assert.Equal(0, chevron.OpenAngle);
         Assert.False(chevron.IsOpen);
 
         combo.IsDropDownOpen = true;

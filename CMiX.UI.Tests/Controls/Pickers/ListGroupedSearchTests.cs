@@ -22,7 +22,7 @@ namespace CMiX.UI.Tests.Controls.Pickers;
 
 using Parts = CMiX.UI.Tests.Support.Parts;
 
-// The list of groups with a search field: the state of the groups, the search, the keys and the clicks.
+// The list of groups with a search field: the headers, the search, the keys and the clicks.
 public class ListGroupedSearchTests
 {
     private static readonly string[] Content = ["Entity", "Fullscreen quad", "Text", "Camera", "Light"];
@@ -87,10 +87,10 @@ public class ListGroupedSearchTests
         Dispatcher.UIThread.RunJobs();
     }
 
-    private static string[] Opening { get; } = ["Content", "Entity", "Fullscreen quad", "Text", "Camera", "Light", "Filter", "Modifier"];
+    private static string[] Opening { get; } = ["Content", .. Content, "Filter", .. Filters, "Modifier", .. Modifiers];
 
     [AvaloniaFact]
-    public void Show_TheGroups_OpensTheSmallGroupAndClosesTheLargeOnes()
+    public void Show_TheGroups_ShowsEveryHeaderAndEveryEntry()
     {
         var (_, list, _) = Show();
 
@@ -111,20 +111,24 @@ public class ListGroupedSearchTests
     }
 
     [AvaloniaFact]
-    public void Show_NotCollapsible_OpensEveryGroupAndTheHeadersAreOnlyNames()
+    public void Show_TheHeaders_HaveNoChevron()
+    {
+        var (_, list, _) = Show();
+
+        Assert.Empty(list.GetVisualDescendants().OfType<Chevron>());
+    }
+
+    [AvaloniaFact]
+    public void Click_AHeader_PicksNothingAndMovesNoHighlight()
     {
         var (window, list, picks) = Show();
-        list.Collapsible = false;
-        Dispatcher.UIThread.RunJobs();
 
-        Assert.All(list.Groups!, group => Assert.True(list.IsOpen(group)));
-        Assert.Empty(list.GetVisualDescendants().OfType<Chevron>());
+        Click(window, list.EntryVisuals[6]);
+        Click(window, list.EntryVisuals[0]);
 
-        // A click on a header changes nothing and picks nothing, and the highlight skips the headers.
-        Click(window, list.EntryVisuals.First(entry => entry.Classes.Contains("header")));
         Assert.Empty(picks);
-        Assert.All(list.Groups!, group => Assert.True(list.IsOpen(group)));
-        Assert.DoesNotContain("header", list.EntryVisuals[list.HighlightedIndex].Classes);
+        Assert.Equal(Opening, list.VisibleTexts);
+        Assert.Equal(1, list.HighlightedIndex);
     }
 
     [AvaloniaFact]
@@ -140,19 +144,6 @@ public class ListGroupedSearchTests
 
         Click(window, list.EntryVisuals[1]);
         Assert.Equal("Ascii", Assert.Single(picks).Item.Text);
-    }
-
-    [AvaloniaFact]
-    public void Show_TheGroups_MarksEachHeaderWithAChevronThatShowsItsState()
-    {
-        var (_, list, _) = Show();
-
-        var headers = list.EntryVisuals.Where(entry => entry.Classes.Contains("header")).ToList();
-        var chevrons = headers.Select(header => ((Panel)header.Content!).Children.OfType<Chevron>().Single()).ToList();
-
-        Assert.Equal(list.Groups!.Select(list.IsOpen), chevrons.Select(chevron => chevron.IsOpen));
-        Assert.Contains(chevrons, chevron => chevron.IsOpen);
-        Assert.Contains(chevrons, chevron => !chevron.IsOpen);
     }
 
     [AvaloniaFact]
@@ -210,7 +201,7 @@ public class ListGroupedSearchTests
 
     private static ListGroupedSearch ShowFlat(params PickerGroup[] groups)
     {
-        var list = new ListGroupedSearch { Groups = groups, Collapsible = false, KindIconKey = _ => "Add", Width = 240 };
+        var list = new ListGroupedSearch { Groups = groups, KindIconKey = _ => "Add", Width = 240 };
         TestWindow.Show(list, 400, 600);
         list.UpdateLayout();
         return list;
@@ -260,7 +251,7 @@ public class ListGroupedSearchTests
     public void Show_KindIconBrush_ColorsTheIconOfEachEntry()
     {
         var brush = new SolidColorBrush(Tokens.Color("AccentBrush"));
-        var list = new ListGroupedSearch { Groups = [Group("Content", ["Entity", "Camera"], "content")], Collapsible = false, KindIconKey = _ => "Add", KindIconBrush = _ => brush, Width = 240 };
+        var list = new ListGroupedSearch { Groups = [Group("Content", ["Entity", "Camera"], "content")], KindIconKey = _ => "Add", KindIconBrush = _ => brush, Width = 240 };
         TestWindow.Show(list, 400, 600);
         list.UpdateLayout();
 
@@ -272,6 +263,15 @@ public class ListGroupedSearchTests
         Assert.All(icons, icon => Assert.Same(brush, icon.Foreground));
         Assert.Contains("highlighted", EntryWithText(list, "Entity").Classes);
         Assert.Same(brush, icons[0].Foreground);
+    }
+
+    [AvaloniaFact]
+    public void Show_NoKindIcons_StartsTheTextOfAnEntrySpacingSMIn()
+    {
+        var list = ShowOneItem(new PickerItem("Blur", "Blur"));
+
+        Assert.Equal(0, TextStartOf(list, "Group"), 0.01);
+        Assert.Equal(Tokens.Get<double>("SpacingSM"), TextStartOf(list, "Blur"), 0.01);
     }
 
     [AvaloniaFact]
@@ -424,11 +424,11 @@ public class ListGroupedSearchTests
     }
 
     [AvaloniaFact]
-    public void Show_AGroupWithNoEnabledEntry_StartsClosedWithAGreyedHeader()
+    public void Show_AGroupWithNoEnabledEntry_ShowsItsEntryUnderAGreyedHeader()
     {
         var list = ShowWithDisabledEntries(out _);
 
-        Assert.Equal(["Open", "First", "Off", "Last", "Nothing"], list.VisibleTexts);
+        Assert.Equal(["Open", "First", "Off", "Last", "Nothing", "Never"], list.VisibleTexts);
         Assert.Contains("dimmed", list.EntryVisuals[4].Classes);
         Assert.Equal(0.5, list.EntryVisuals[4].Opacity);
     }
@@ -485,26 +485,6 @@ public class ListGroupedSearchTests
     }
 
     [AvaloniaFact]
-    public void Click_AClosedHeader_OpensItsGroup()
-    {
-        var (window, list, _) = Show();
-
-        Click(window, list.EntryVisuals[6]);
-
-        Assert.Equal(Opening.Take(7).Concat(Filters).Append("Modifier"), list.VisibleTexts);
-    }
-
-    [AvaloniaFact]
-    public void Click_AnOpenHeader_ClosesItsGroup()
-    {
-        var (window, list, _) = Show();
-
-        Click(window, list.EntryVisuals[0]);
-
-        Assert.Equal(["Content", "Filter", "Modifier"], list.VisibleTexts);
-    }
-
-    [AvaloniaFact]
     public void Click_AnEntry_RaisesPickedWithTheEntryAndItsGroup()
     {
         var (window, list, picks) = Show();
@@ -517,7 +497,7 @@ public class ListGroupedSearchTests
     }
 
     [AvaloniaFact]
-    public void Type_Text_ShowsTheMatchingEntriesOfEveryGroupAndOpensThem()
+    public void Type_Text_ShowsTheMatchingEntries()
     {
         var (_, list, _) = Show();
 
@@ -694,7 +674,7 @@ public class ListGroupedSearchTests
     }
 
     [AvaloniaFact]
-    public void Press_DownAndUp_MoveTheHighlightOverHeadersAndEntries()
+    public void Press_DownAndUp_MoveTheHighlightOverTheEntriesAndSkipTheHeaders()
     {
         var (_, list, _) = Show();
 
@@ -702,10 +682,13 @@ public class ListGroupedSearchTests
         Assert.Equal(2, list.HighlightedIndex);
 
         Press(list, Key.Up, 2);
-        Assert.Equal(0, list.HighlightedIndex);
+        Assert.Equal(1, list.HighlightedIndex);
+
+        Press(list, Key.Down, 5);
+        Assert.Equal("Alpha", list.VisibleTexts[list.HighlightedIndex]);
 
         Press(list, Key.Up);
-        Assert.Equal(0, list.HighlightedIndex);
+        Assert.Equal("Light", list.VisibleTexts[list.HighlightedIndex]);
 
         Press(list, Key.Down, 50);
         Assert.Equal(list.VisibleTexts.Count - 1, list.HighlightedIndex);
@@ -740,33 +723,6 @@ public class ListGroupedSearchTests
     }
 
     [AvaloniaFact]
-    public void Press_EnterOnAHeader_OpensTheGroupAndKeepsTheHighlightOnIt()
-    {
-        var (_, list, picks) = Show();
-
-        Press(list, Key.Down, 5);
-        Assert.Equal("Filter", list.VisibleTexts[list.HighlightedIndex]);
-        Press(list, Key.Enter);
-
-        Assert.Empty(picks);
-        Assert.Contains("Alpha", list.VisibleTexts);
-        Assert.Equal("Filter", list.VisibleTexts[list.HighlightedIndex]);
-    }
-
-    [AvaloniaFact]
-    public void Press_RightAndLeftOnAHeader_OpenAndCloseTheGroup()
-    {
-        var (_, list, _) = Show();
-
-        Press(list, Key.Down, 5);
-        Press(list, Key.Right);
-        Assert.Contains("Alpha", list.VisibleTexts);
-
-        Press(list, Key.Left);
-        Assert.DoesNotContain("Alpha", list.VisibleTexts);
-    }
-
-    [AvaloniaFact]
     public void Press_EnterWhileSearching_PicksTheFirstMatch()
     {
         var (_, list, picks) = Show();
@@ -791,6 +747,23 @@ public class ListGroupedSearchTests
 
         Press(list, Key.Escape);
         Assert.Equal(1, cancelled);
+    }
+
+    [AvaloniaFact]
+    public void Press_LeftWithNoText_RaisesCancelled()
+    {
+        var (_, list, _) = Show();
+        var cancelled = 0;
+        list.Cancelled += (_, _) => cancelled++;
+
+        Type(list, "bl");
+        Press(list, Key.Left);
+        Assert.Equal(0, cancelled);
+
+        Type(list, string.Empty);
+        Press(list, Key.Left);
+        Assert.Equal(1, cancelled);
+        Assert.Equal(Opening, list.VisibleTexts);
     }
 
     [AvaloniaFact]
@@ -823,17 +796,6 @@ public class ListGroupedSearchTests
 
         Assert.True(search.IsKeyboardFocusWithin);
         Assert.Equal("bl", search.Text);
-    }
-
-    [AvaloniaFact]
-    public void CollapseFrom_Changed_ChangesWhichGroupsStartClosed()
-    {
-        var (_, list, _) = Show();
-
-        list.CollapseFrom = 4;
-        Dispatcher.UIThread.RunJobs();
-
-        Assert.Equal(["Content", "Filter", "Modifier"], list.VisibleTexts);
     }
 
     // Each entry but Light gets a button at its end. A click on the button adds the text of its entry to runs.

@@ -35,15 +35,6 @@ public class Chevron : TemplatedControl
         set => SetValue(ClosedAngleProperty, value);
     }
 
-    public static readonly StyledProperty<double> OpenAngleProperty =
-        AvaloniaProperty.Register<Chevron, double>(nameof(OpenAngle), 0);
-
-    public double OpenAngle
-    {
-        get => GetValue(OpenAngleProperty);
-        set => SetValue(OpenAngleProperty, value);
-    }
-
     // The angle that is shown. The theme reads it, and the turn is a transition of this property.
     public static readonly StyledProperty<double> AngleProperty =
         AvaloniaProperty.Register<Chevron, double>(nameof(Angle), -90);
@@ -67,7 +58,6 @@ public class Chevron : TemplatedControl
     {
         IsOpenProperty.Changed.AddClassHandler<Chevron>((chevron, _) => chevron.UpdateAngle());
         ClosedAngleProperty.Changed.AddClassHandler<Chevron>((chevron, _) => chevron.UpdateAngle());
-        OpenAngleProperty.Changed.AddClassHandler<Chevron>((chevron, _) => chevron.UpdateAngle());
         DurationProperty.Changed.AddClassHandler<Chevron>((chevron, _) => chevron.UpdateTransition());
         AngleProperty.Changed.AddClassHandler<Chevron>((chevron, _) => chevron.rotation.Angle = chevron.Angle);
     }
@@ -89,7 +79,7 @@ public class Chevron : TemplatedControl
             icon.RenderTransform = rotation;
     }
 
-    private void UpdateAngle() => Angle = IsOpen ? OpenAngle : ClosedAngle;
+    private void UpdateAngle() => Angle = IsOpen ? 0 : ClosedAngle;
 
     private void UpdateTransition()
     {

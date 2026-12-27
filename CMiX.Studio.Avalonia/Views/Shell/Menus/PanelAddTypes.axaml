@@ -7,7 +7,6 @@
     <!-- The code behind fills the groups from PanelOwner or Interface. -->
     <ui:ListGroupedSearch
         x:Name="list"
-        Collapsible="False"
         VisibleEntries="16"
         Width="{DynamicResource AddPanelWidth}" />
 

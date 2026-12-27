@@ -368,11 +368,11 @@ public class CardTests
         var sources = new List<object?>();
         foreach (var item in items)
         {
-            item.HeaderClicked += (_, e) =>
+            item.AddHandler(Card.HeaderClickedEvent, (_, e) =>
             {
                 if (ReferenceEquals(e.Source, item))
                     sources.Add(item.Title);
-            };
+            });
         }
         return sources;
     }

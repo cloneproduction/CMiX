@@ -16,7 +16,6 @@ using CMiX.UI.Controls.Toggles;
 using CMiX.UI.Drag;
 using CMiX.UI.Tests.Support;
 using CommunityToolkit.Mvvm.ComponentModel;
-using CommunityToolkit.Mvvm.Input;
 using CMiX.UI.Popups.Frames;
 using Xunit;
 
@@ -177,26 +176,7 @@ public class ListCardTests
     }
 
     [AvaloniaFact]
-    public void AddCommand_Set_ShowsAButtonThatRunsItAndHidesTheToggle()
-    {
-        object? received = null;
-        var list = NewList();
-        list.AddCommand = new RelayCommand<object?>(parameter => received = parameter);
-        list.AddCommandParameter = "the kind";
-        var (window, _) = Show(list);
-        var button = list.GetVisualDescendants().OfType<Button>().Single(b => b.Name == "addButton");
-        Assert.True(button.IsVisible);
-        Assert.Equal("Add", ToolTip.GetTip(button));
-        Assert.IsType<AppIcon>(button.Content);
-        Assert.False(AddToggleOf(list).IsVisible);
-
-        PointerInput.Click(window, button.TranslatePoint(new Point(button.Bounds.Width / 2, button.Bounds.Height / 2), window)!.Value);
-
-        Assert.Equal("the kind", received);
-    }
-
-    [AvaloniaFact]
-    public void PressAddButton_WithoutAddCommand_OpensThePopup()
+    public void PressAddButton_WithAddContent_OpensThePopup()
     {
         var list = NewList();
         list.AddContent = new Button { Content = "the panel" };
@@ -210,25 +190,11 @@ public class ListCardTests
     }
 
     [AvaloniaFact]
-    public void PressAddButton_WithAddCommand_RunsItWithItsParameter()
-    {
-        object? received = null;
-        var list = NewList();
-        list.AddCommand = new RelayCommand<object?>(parameter => received = parameter);
-        list.AddCommandParameter = "the kind";
-        Show(list);
-
-        list.PressAddButton();
-
-        Assert.Equal("the kind", received);
-    }
-
-    [AvaloniaFact]
-    public void AddCommand_NotSet_ShowsTheToggleAndNoButton()
+    public void AddContent_Set_ShowsTheToggleAndNoButton()
     {
         var (_, list) = Show(NewList());
 
-        var button = list.GetVisualDescendants().OfType<Button>().Single(b => b.Name == "addButton");
+        var button = list.FindControl<Button>("addRequestButton")!;
 
         Assert.True(AddToggleOf(list).IsVisible);
         Assert.False(button.IsVisible);
@@ -471,7 +437,6 @@ public class ListCardTests
         list.AddCaption = "Add Filter";
         var toggle = AddToggleOf(list);
         var request = list.FindControl<Button>("addRequestButton")!;
-        var add = list.FindControl<Button>("addButton")!;
         string?[] Shown() =>
         [
             PopupTitle.GetText(toggle),
@@ -479,15 +444,14 @@ public class ListCardTests
             ((ContentIconName)toggle.Content!).Text,
             (string?)ToolTip.GetTip(request),
             ((ContentIconName)request.Content!).Text,
-            (string?)ToolTip.GetTip(add),
         ];
 
-        Assert.Equal(Enumerable.Repeat("Add Filter", 6), Shown());
+        Assert.Equal(Enumerable.Repeat("Add Filter", 5), Shown());
         LanguageScope.Run(new() { ["Add Filter"] = "添加滤镜" }, () =>
         {
-            Assert.Equal(Enumerable.Repeat("添加滤镜", 6), Shown());
+            Assert.Equal(Enumerable.Repeat("添加滤镜", 5), Shown());
             Assert.Equal("Add Filter", list.AddCaption);
         });
-        Assert.Equal(Enumerable.Repeat("Add Filter", 6), Shown());
+        Assert.Equal(Enumerable.Repeat("Add Filter", 5), Shown());
     }
 }

@@ -146,17 +146,14 @@ public class ListBoxEditableTests
     }
 
     [AvaloniaFact]
-    public void AddButton_ACommand_GetsItsCommandAndItsParameter()
+    public void AddButton_ACommand_GetsItsCommand()
     {
         var list = NewList("one");
         var add = new RecordingCommand();
         list.AddCommand = add;
-        list.AddCommandParameter = typeof(string);
         Show(list);
 
-        var button = ButtonWith(list, "+");
-        Assert.Same(add, button.Command);
-        Assert.Equal(typeof(string), button.CommandParameter);
+        Assert.Same(add, ButtonWith(list, "+").Command);
     }
 
     [AvaloniaFact]
@@ -382,22 +379,11 @@ public class ListBoxEditableTests
     }
 
     [AvaloniaFact]
-    public void MinItemCount_SetsTheLeastNumberOfEntries_AndZeroTakesTheToken()
+    public void Show_AShortList_HasRoomForTheEntriesOfTheToken()
     {
         var list = NewList("one");
         Show(list);
         var box = list.GetVisualDescendants().OfType<ListBox>().Single();
-
-        Assert.Equal(0, list.MinItemCount);
-        Assert.Equal(RoomForEntries(Tokens.Get<int>("ListEditableVisibleItems")), box.MinHeight, 0.5);
-
-        list.MinItemCount = 7;
-        Dispatcher.UIThread.RunJobs();
-
-        Assert.Equal(RoomForEntries(7), box.MinHeight, 0.5);
-
-        list.MinItemCount = 0;
-        Dispatcher.UIThread.RunJobs();
 
         Assert.Equal(RoomForEntries(Tokens.Get<int>("ListEditableVisibleItems")), box.MinHeight, 0.5);
     }

@@ -41,16 +41,6 @@ public class ListPickerBase : UserControl
         set => SetValue(TextPathProperty, value);
     }
 
-    // The path of the icon key of an item. Empty, the default, gives entries with the text only.
-    public static readonly StyledProperty<string> IconPathProperty =
-        AvaloniaProperty.Register<ListPickerBase, string>(nameof(IconPath), string.Empty);
-
-    public string IconPath
-    {
-        get => GetValue(IconPathProperty);
-        set => SetValue(IconPathProperty, value);
-    }
-
     // Raised after ItemCommand ran for an item, by a click or by Enter. The host can close its popup then.
     // The routed event PopupClose.Picked follows, so a popup at a place closes.
     public event EventHandler? Picked;

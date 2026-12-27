@@ -11,7 +11,6 @@ using Avalonia.Interactivity;
 using Avalonia.Media;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
-using CMiX.UI.Controls.Parts;
 using CMiX.UI.Popups.Input;
 using CMiX.UI.Scroll;
 using CMiX.UI.Search;
@@ -19,19 +18,18 @@ using CMiX.UI.Themes;
 
 namespace CMiX.UI.Controls.Pickers;
 
-// A list of groups, with a search field above it when ShowsSearch is true. A group over CollapseFrom entries starts closed.
+// A list of groups, with a search field above it when ShowsSearch is true. A header only names its group.
 // ListGroupedSearchKeys holds the keys and ListGroupedSearchEntries builds the entries.
 public partial class ListGroupedSearch : UserControl, IPickerEntries
 {
-    // Group is the group of the list that holds the entry. A header entry has the Chevron of its group, when the list is collapsible.
-    private sealed record EntryRef(PickerGroup Group, PickerItem? Item, ContentControl Visual, Chevron? Chevron);
+    // Group is the group of the list that holds the entry. A header entry has no Item.
+    private sealed record EntryRef(PickerGroup Group, PickerItem? Item, ContentControl Visual);
 
-    // Every entry of the groups, built once per Groups or Collapsible. A search or a toggle only shows or hides them.
+    // Every entry of the groups, built once per Groups. A search only shows or hides them.
     private readonly List<EntryRef> allEntries = [];
 
     // The visible entries, in order. The keys and the highlight use their index.
     private readonly List<EntryRef> entries = [];
-    private readonly HashSet<PickerGroup> flipped = new(ReferenceEqualityComparer.Instance);
     private readonly PickerKeys keys;
     private readonly ListGroupedSearchKeys groupKeys;
     private int highlighted = -1;
@@ -43,8 +41,6 @@ public partial class ListGroupedSearch : UserControl, IPickerEntries
     {
         GroupsProperty.Changed.AddClassHandler<ListGroupedSearch>((list, _) => list.RebuildIfAttached());
         SearchTextProperty.Changed.AddClassHandler<ListGroupedSearch>((list, _) => list.RefilterIfAttached());
-        CollapseFromProperty.Changed.AddClassHandler<ListGroupedSearch>((list, _) => list.RefilterIfAttached());
-        CollapsibleProperty.Changed.AddClassHandler<ListGroupedSearch>((list, _) => list.RebuildIfAttached());
         ShowsSearchProperty.Changed.AddClassHandler<ListGroupedSearch>((list, _) => list.Focusable = !list.ShowsSearch);
         SelectedValueProperty.Changed.AddClassHandler<ListGroupedSearch>((list, _) => list.MarkSelected());
     }
@@ -75,26 +71,6 @@ public partial class ListGroupedSearch : UserControl, IPickerEntries
     {
         get => GetValue(SearchTextProperty);
         set => SetValue(SearchTextProperty, value);
-    }
-
-    // A group with more entries than this starts closed.
-    public static readonly StyledProperty<int> CollapseFromProperty =
-        AvaloniaProperty.Register<ListGroupedSearch, int>(nameof(CollapseFrom), 8);
-
-    public int CollapseFrom
-    {
-        get => GetValue(CollapseFromProperty);
-        set => SetValue(CollapseFromProperty, value);
-    }
-
-    // True when a click on a header opens and closes its group. Otherwise a header only names its category.
-    public static readonly StyledProperty<bool> CollapsibleProperty =
-        AvaloniaProperty.Register<ListGroupedSearch, bool>(nameof(Collapsible), true);
-
-    public bool Collapsible
-    {
-        get => GetValue(CollapsibleProperty);
-        set => SetValue(CollapsibleProperty, value);
     }
 
     // False hides the search field. Then the list takes the focus and the keys of the entries, and a typed letter does nothing.
@@ -168,25 +144,7 @@ public partial class ListGroupedSearch : UserControl, IPickerEntries
     // The header of a group, or null when the group has no header.
     public Control? EntryOf(PickerGroup group) => allEntries.FirstOrDefault(entry => entry.Item is null && ReferenceEquals(entry.Group, group))?.Visual;
 
-    // The state of a group: open or closed, as the user sees it.
-    public bool IsOpen(PickerGroup group) => !Collapsible || !group.HasHeader || Searching || StartsOpen(group) != flipped.Contains(group);
-
-    // A group starts open when it is small and has an entry that can be picked.
-    private bool StartsOpen(PickerGroup group) => group.Items.Count <= CollapseFrom && group.HasEnabledItems;
-
     internal bool Searching => !string.IsNullOrEmpty(SearchText);
-
-    // The group of the highlighted entry when it is a header, else null.
-    internal PickerGroup? HighlightedHeader
-    {
-        get
-        {
-            if (highlighted >= 0 && highlighted < entries.Count && entries[highlighted].Item is null)
-                return entries[highlighted].Group;
-
-            return null;
-        }
-    }
 
     internal void RaiseCancelled() => Cancelled?.Invoke(this, EventArgs.Empty);
 
@@ -194,9 +152,8 @@ public partial class ListGroupedSearch : UserControl, IPickerEntries
     {
         base.OnAttachedToVisualTree(e);
 
-        // Each time the list appears it starts without a filter and with the first state of its groups.
+        // Each time the list appears it starts without a filter.
         SearchText = string.Empty;
-        flipped.Clear();
         Rebuild();
         if (ShowsSearch)
             PART_Search.FocusWhenShown();
@@ -228,13 +185,6 @@ public partial class ListGroupedSearch : UserControl, IPickerEntries
         keys.Reset(FirstStart());
     }
 
-    private void RefilterKeepingHeader(PickerGroup group)
-    {
-        ShowEntries();
-        var start = entries.FindIndex(entry => entry.Item is null && ReferenceEquals(entry.Group, group));
-        keys.Reset(start < 0 ? FirstStart() : start);
-    }
-
     private void BuildEntries()
     {
         PART_Entries.Children.Clear();
@@ -244,13 +194,10 @@ public partial class ListGroupedSearch : UserControl, IPickerEntries
         foreach (var group in Groups ?? [])
         {
             if (group.HasHeader)
-            {
-                var chevron = build.ChevronOf(group);
-                Add(new EntryRef(group, null, build.HeaderEntry(group, chevron), chevron));
-            }
+                Add(new EntryRef(group, null, build.HeaderEntry(group)));
 
             foreach (var item in group.Items)
-                Add(new EntryRef(group, item, build.EntryOfItem(group, item), null));
+                Add(new EntryRef(group, item, build.EntryOfItem(group, item)));
         }
 
         MarkSelected();
@@ -264,7 +211,7 @@ public partial class ListGroupedSearch : UserControl, IPickerEntries
             entry.Visual.Classes.Set("selected", IsSelected(entry));
     }
 
-    // A header always shows. An item shows when its group is open.
+    // With no search every entry shows. A search shows its matches only.
     private void ShowEntries()
     {
         ClearHighlight();
@@ -279,18 +226,8 @@ public partial class ListGroupedSearch : UserControl, IPickerEntries
         OrderVisuals([]);
         foreach (var entry in allEntries)
         {
-            var isOpen = IsOpen(entry.Group);
-            bool isVisible;
-            if (entry.Item is null)
-                isVisible = true;
-            else
-                isVisible = isOpen;
-
-            entry.Visual.IsVisible = isVisible;
-            if (entry.Chevron is not null)
-                entry.Chevron.IsOpen = isOpen;
-            if (isVisible)
-                entries.Add(entry);
+            entry.Visual.IsVisible = true;
+            entries.Add(entry);
         }
 
         PART_NoMatch.IsVisible = false;
@@ -421,17 +358,13 @@ public partial class ListGroupedSearch : UserControl, IPickerEntries
         Picked?.Invoke(this, new PickerPickedEventArgs(group, item));
     }
 
-    // A header and an entry that is enabled can be highlighted, clicked and picked. An entry that is not enabled cannot.
+    // An item that is enabled can be highlighted, clicked and picked. A header and an item that is not enabled cannot.
     private bool IsUsable(int index)
     {
         if (index < 0 || index >= entries.Count)
             return false;
 
-        var entry = entries[index];
-        if (entry.Item is not null)
-            return entry.Item.IsEnabled;
-
-        return Collapsible;
+        return CanStart(entries[index]);
     }
 
     private void ScrollToHighlight()
@@ -452,23 +385,15 @@ public partial class ListGroupedSearch : UserControl, IPickerEntries
         entries[highlighted].Visual.Classes.Set("highlighted", true);
     }
 
-    // A header opens or closes its group. An entry is picked.
+    // Picks the item of an entry. A header and an item that is not enabled do nothing.
     private void Activate(int index)
     {
         if (index < 0 || index >= entries.Count)
             return;
 
         var entry = entries[index];
-        if (entry.Item is { IsEnabled: false })
-            return;
-
-        if (entry.Item is null)
-        {
-            Toggle(entry.Group);
-            return;
-        }
-
-        Pick(entry.Group, entry.Item);
+        if (entry.Item is { IsEnabled: true } item)
+            Pick(entry.Group, item);
     }
 
     int IPickerEntries.Count => entries.Count;
@@ -492,29 +417,5 @@ public partial class ListGroupedSearch : UserControl, IPickerEntries
     {
         Activate(index);
         return true;
-    }
-
-    private void Toggle(PickerGroup group)
-    {
-        // While the list searches, every group is open and a click changes nothing.
-        if (Searching)
-            return;
-
-        if (!flipped.Remove(group))
-            flipped.Add(group);
-
-        RefilterKeepingHeader(group);
-    }
-
-    internal void Open(PickerGroup group)
-    {
-        if (!Searching && !IsOpen(group))
-            Toggle(group);
-    }
-
-    internal void Close(PickerGroup group)
-    {
-        if (!Searching && IsOpen(group))
-            Toggle(group);
     }
 }

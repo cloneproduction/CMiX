@@ -22,7 +22,6 @@
                 <ui:ButtonIcon
                     x:Name="addButton"
                     Command="{Binding AddCommand, ElementName=listBoxEditable}"
-                    CommandParameter="{Binding AddCommandParameter, ElementName=listBoxEditable}"
                     IconKey="Add" />
 
                 <ui:ButtonIcon

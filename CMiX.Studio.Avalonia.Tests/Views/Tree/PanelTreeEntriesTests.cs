@@ -408,7 +408,6 @@ public class PanelTreeEntriesTests : IDisposable
     {
         var chevron = ChevronOf(EntryOf(scene.NodeA));
         Assert.Equal(-90, chevron.ClosedAngle);
-        Assert.Equal(0, chevron.OpenAngle);
         Assert.True(chevron.IsOpen);
         Assert.Equal(0, chevron.Angle);
 

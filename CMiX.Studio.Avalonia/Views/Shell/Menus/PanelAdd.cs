@@ -44,7 +44,7 @@ public sealed class PanelAdd
     private readonly Flyout flyout = new() { ShowMode = FlyoutShowMode.Standard };
     private PopupAnchoring? anchoring;
     private readonly PopupCard card = new() { Classes = { "entries" } };
-    private readonly ListGroupedSearch list = new() { Collapsible = false, VisibleEntries = 16 };
+    private readonly ListGroupedSearch list = new() { VisibleEntries = 16 };
     private readonly CategoryToneConverter tone = new();
     private RecentAddsState? recentAdds;
 

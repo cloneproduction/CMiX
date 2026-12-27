@@ -9,7 +9,6 @@ using Avalonia.Data;
 using Avalonia.Styling;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
-using CMiX.UI.Controls.Parts;
 using CMiX.UI.Themes;
 
 namespace CMiX.UI.Controls.Pickers;
@@ -53,25 +52,11 @@ public partial class ListPicker : ListPickerBase
         // Only a real move of the mouse counts. An entry that scrolls under a still pointer does not take the highlight.
         entry.PointerMoved += (_, _) => HighlightedItem = item;
 
-        if (string.IsNullOrEmpty(IconPath))
-        {
-            if (string.IsNullOrEmpty(TextPath))
-                entry.Content = item.ToString();
-            else
-                entry.Bind(ContentControl.ContentProperty, new Binding(TextPath) { Source = item });
-
-            return entry;
-        }
-
-        // The icon, then the text: the parts of the content panel of the entry.
-        var content = new ContentIconName();
-        content.Bind(ContentIconName.IconKeyProperty, new Binding(IconPath) { Source = item });
         if (string.IsNullOrEmpty(TextPath))
-            content.Text = item.ToString();
+            entry.Content = item.ToString();
         else
-            content.Bind(ContentIconName.TextProperty, new Binding(TextPath) { Source = item });
+            entry.Bind(ContentControl.ContentProperty, new Binding(TextPath) { Source = item });
 
-        entry.Content = content;
         return entry;
     }
 

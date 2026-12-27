@@ -24,7 +24,6 @@
                     <StackPanel Spacing="{DynamicResource SpacingItem}">
                         <ui:ListGroupedSearch
                             x:Name="list"
-                            Collapsible="False"
                             Groups="{Binding Groups}"
                             SelectedValue="{Binding CurrentPreset}"
                             ShowsSearch="False"

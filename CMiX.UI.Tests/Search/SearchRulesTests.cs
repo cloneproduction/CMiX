@@ -39,13 +39,6 @@ public class SearchRulesTests
     }
 
     [Fact]
-    public void MatchesAny_TheSecondText_Matches()
-    {
-        Assert.True(SearchRules.MatchesAny("effect", "Blur", "Effect"));
-        Assert.True(SearchRules.MatchesAny("effect", null, "Effect"));
-    }
-
-    [Fact]
     public void Matches_SpacesInTheQueryOrTheText_Matches()
     {
         Assert.True(SearchRules.Matches("ColorGrading", "Color Grading"));
@@ -126,12 +119,5 @@ public class SearchRulesTests
         Assert.True(SearchRules.MatchesEveryWord("", "Blur"));
         Assert.True(SearchRules.MatchesEveryWord("  ", null));
         Assert.True(SearchRules.MatchesEveryWord(null));
-    }
-
-    [Fact]
-    public void MatchesAny_NeitherText_DoesNotMatch()
-    {
-        Assert.False(SearchRules.MatchesAny("glow", "Blur", "Effect"));
-        Assert.False(SearchRules.MatchesAny("glow", null, null));
     }
 }

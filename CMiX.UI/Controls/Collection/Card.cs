@@ -48,13 +48,7 @@ public class Card : ContentControl
 
     // A click on the title or on the empty area of the header raises it. A list selects the item on it.
     public static readonly RoutedEvent<RoutedEventArgs> HeaderClickedEvent =
-        RoutedEvent.Register<Card, RoutedEventArgs>(nameof(HeaderClicked), RoutingStrategies.Bubble);
-
-    public event EventHandler<RoutedEventArgs>? HeaderClicked
-    {
-        add => AddHandler(HeaderClickedEvent, value);
-        remove => RemoveHandler(HeaderClickedEvent, value);
-    }
+        RoutedEvent.Register<Card, RoutedEventArgs>("HeaderClicked", RoutingStrategies.Bubble);
 
     public static readonly StyledProperty<string> TitleProperty =
         AvaloniaProperty.Register<Card, string>(nameof(Title), string.Empty, defaultBindingMode: BindingMode.TwoWay);
@@ -215,7 +209,7 @@ public class Card : ContentControl
         UpdatePanelBackground();
     }
 
-    // Only the header toggle of this item raises HeaderClicked. The buttons of the header and the items of the body do not.
+    // Only the header toggle of this item raises HeaderClickedEvent. The buttons of the header and the items of the body do not.
     // A click on the triangle only opens and closes. A key on the header has no press, so it selects.
     private void OnClick(RoutedEventArgs e)
     {

@@ -149,7 +149,6 @@ public class PanelAddTypesTests : IDisposable
         var panel = ShowInWindow(typeof(IThreeAddables));
 
         Assert.True(panel.List.ShowsSearch);
-        Assert.False(panel.List.Collapsible);
         Assert.Equal(["Three Addable A", "Three Addable B", "Three Addable C"], panel.List.VisibleTexts);
         Assert.DoesNotContain(panel.List.EntryVisuals, entry => entry.Classes.Contains("header"));
     }

@@ -21,8 +21,6 @@ public partial class ListBoxEditable : UserControl
 {
     static ListBoxEditable()
     {
-        MinItemCountProperty.Changed.AddClassHandler<ListBoxEditable>((list, _) => list.UpdateMinHeight());
-
         // A button shows only when its command is set, and the corners depend on which buttons show.
         foreach (var property in new[] { AddCommandProperty, RemoveCommandProperty, MoveUpCommandProperty, MoveDownCommandProperty })
             property.Changed.AddClassHandler<ListBoxEditable>((list, e) => list.UpdateButtons());
@@ -40,18 +38,17 @@ public partial class ListBoxEditable : UserControl
         UpdateMinHeight();
     }
 
-    // Room for MinItemCount entries (or the token ListEditableVisibleItems) of ControlHeightMD, the spaces
+    // Room for ListEditableVisibleItems entries of ControlHeightMD, the spaces
     // between them and the padding of the list. The numbers are tokens in Geometry.axaml. Before the list
     // is in a window they are not found, and the list calls this again when it is attached.
     private void UpdateMinHeight()
     {
         if (!ThemeResource.TryGet<double>(this, "ControlHeightMD", out var entryHeight)
-            || !ThemeResource.TryGet<int>(this, "ListEditableVisibleItems", out var tokenEntries)
+            || !ThemeResource.TryGet<int>(this, "ListEditableVisibleItems", out var entries)
             || !ThemeResource.TryGet<double>(this, "SpacingItem", out var space)
             || !ThemeResource.TryGet<Thickness>(this, "ListEditablePadding", out var margin))
             return;
 
-        var entries = MinItemCount > 0 ? MinItemCount : tokenEntries;
         itemsList.MinHeight = ListBoxCMiX.HeightOfEntries(entries, entryHeight, space, margin.Top + margin.Bottom);
     }
 
@@ -72,17 +69,6 @@ public partial class ListBoxEditable : UserControl
         var both = firstShown && secondShown;
         PositionedControl.SetPosition(first, both ? ControlPosition.Top : ControlPosition.All);
         PositionedControl.SetPosition(second, both ? ControlPosition.Bottom : ControlPosition.All);
-    }
-
-    // The least number of entries of the list, for example 6. Zero, the default, takes the token
-    // ListEditableVisibleItems. The list is as high as its items when it has more entries.
-    public static readonly StyledProperty<int> MinItemCountProperty =
-        AvaloniaProperty.Register<ListBoxEditable, int>(nameof(MinItemCount));
-
-    public int MinItemCount
-    {
-        get => GetValue(MinItemCountProperty);
-        set => SetValue(MinItemCountProperty, value);
     }
 
     public static readonly StyledProperty<IEnumerable?> ItemsSourceProperty =
@@ -150,7 +136,6 @@ public partial class ListBoxEditable : UserControl
         set => SetValue(MoveDownCommandProperty, value);
     }
 
-    // The add command gets AddCommandParameter, for example the type of the item to add.
     public static readonly StyledProperty<ICommand?> AddCommandProperty =
         AvaloniaProperty.Register<ListBoxEditable, ICommand?>(nameof(AddCommand));
 
@@ -158,14 +143,5 @@ public partial class ListBoxEditable : UserControl
     {
         get => GetValue(AddCommandProperty);
         set => SetValue(AddCommandProperty, value);
-    }
-
-    public static readonly StyledProperty<object?> AddCommandParameterProperty =
-        AvaloniaProperty.Register<ListBoxEditable, object?>(nameof(AddCommandParameter));
-
-    public object? AddCommandParameter
-    {
-        get => GetValue(AddCommandParameterProperty);
-        set => SetValue(AddCommandParameterProperty, value);
     }
 }

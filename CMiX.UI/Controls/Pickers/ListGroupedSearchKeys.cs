@@ -5,7 +5,7 @@ using Avalonia.Input;
 
 namespace CMiX.UI.Controls.Pickers;
 
-// The keys of a ListGroupedSearch. Right and Left open and close a header, Left with no text and Escape leave the list.
+// The keys of a ListGroupedSearch. Left and Escape with no text leave the list.
 // PickerKeys holds Down, Up, Home, End, Enter and Escape in a search.
 internal sealed class ListGroupedSearchKeys
 {
@@ -27,28 +27,14 @@ internal sealed class ListGroupedSearchKeys
 
     internal void OnEntryKeyDown(object? sender, KeyEventArgs e)
     {
-        var header = list.HighlightedHeader;
-        switch (e.Key)
+        // Left with no text leaves the list as Escape does: the panel is a leaf of a tree, and Left goes back to the entry.
+        if (e.Key is Key.Left or Key.Escape && !list.Searching)
         {
-            case Key.Right when header is not null && !list.Searching:
-                list.Open(header);
-                e.Handled = true;
-                break;
-
-            case Key.Left when header is not null && !list.Searching:
-                list.Close(header);
-                e.Handled = true;
-                break;
-
-            // Left with no text leaves the list as Escape does: the panel is a leaf of a tree, and Left goes back to the entry.
-            case Key.Left or Key.Escape when !list.Searching:
-                list.RaiseCancelled();
-                e.Handled = true;
-                break;
-
-            default:
-                keys.OnKeyDown(sender, e);
-                break;
+            list.RaiseCancelled();
+            e.Handled = true;
+            return;
         }
+
+        keys.OnKeyDown(sender, e);
     }
 }

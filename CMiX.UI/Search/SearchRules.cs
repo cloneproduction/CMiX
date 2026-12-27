@@ -18,9 +18,6 @@ public static class SearchRules
         return MatchIn(query, text).IsFound;
     }
 
-    public static bool MatchesAny(string? query, string? first, string? second) =>
-        Matches(query, first) || Matches(query, second);
-
     // Each word of the query matches at least one of the texts. A null text is skipped.
     public static bool MatchesEveryWord(string? query, params string?[] texts)
     {

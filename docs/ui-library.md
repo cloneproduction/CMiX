@@ -86,7 +86,7 @@ sizes come from the tokens in `Themes/Tokens/Geometry.axaml`:
 - `ListBoxCMiX`: `MinItemCount` entries (the token `ListVisibleItems`), the spaces of `ListSpacing` between them, plus the top and the bottom of
   `ListScrollMargin`. The user can drag the strip under the list to make it taller. The height then goes by
   whole entries, and it never goes below `MinItemCount` entries. There is no largest height.
-- `ListBoxEditable`: `MinItemCount` entries, or `ListEditableVisibleItems` entries when it is 0, the spaces of `ListSpacing` between them, and
+- `ListBoxEditable`: `ListEditableVisibleItems` entries, the spaces of `ListSpacing` between them, and
   `ListEditablePadding` around them. The list has no scroll viewer, so it grows with its items.
 - `ComboBox`: `ComboBoxVisibleItems` entries.
 
@@ -169,7 +169,7 @@ own XAML, for example `Title="{Binding Name.Value}"`. The test
 
   `ListCard` is a list of them with an add button. It has a `SelectedItem`, as a `ListBox`.
   The application binds it to the manager (`SelectedItem="{Binding SelectedItem, Mode=TwoWay}"`).
-  A click on a header raises `Card.HeaderClicked`, the list sets `SelectedItem`, and the
+  A click on a header raises `Card.HeaderClickedEvent`, the list sets `SelectedItem`, and the
   list sets `Card.IsSelected` of each card (the pseudo class `:selected`). This works when the
   `Card` is the root of the `ItemTemplate`.
 - `ExpanderIndented` is a group with a header. The header is an entry of `ControlHeightMD` that draws
@@ -217,7 +217,7 @@ own XAML, for example `Title="{Binding Name.Value}"`. The test
   remove, then move up and move down. The application sets the
   `ItemTemplate`, so an item can be a `DragValue`, a `SelectorColor` or any other editor. A button
   shows only when its command (`AddCommand`, `RemoveCommand`, `MoveUpCommand`, `MoveDownCommand`)
-  is set. `AddCommandParameter` is the parameter of the add command, and the other commands get the
+  is set. The remove and move commands get the
   selected item. When `ReorderTarget` is set, each entry has a drag handle. The `PanelRedisAddresses`
   view uses it for its list of addresses.
 - A control that shows content of the application, such as `AddContent`, is a composed

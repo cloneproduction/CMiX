@@ -22,23 +22,18 @@ internal sealed class ListGroupedSearchEntries
     // An entry keeps PaddingControl: its parts are not parts of a content panel. An entry with a trailing control ends SpacingIcons after it.
     private sealed record EntryLook(ControlTheme? Theme, double IconSpacing, double IconSize, double ItemIndent, double SubHeaderIndent, Thickness Padding, Thickness TrailingPadding)
     {
-        // With no kind icons, the text of an item starts under the text of its header: after the chevron and its gap, or a step in when there is no chevron.
+        // With no kind icons, the text of an item starts one step in from the text of its header.
         public static EntryLook Read(ListGroupedSearch list)
         {
             var iconSpacing = ThemeResource.Get(list, "SpacingIcon", 8.0);
-            var iconSize = ThemeResource.Get(list, "IconSize", 16.0);
-            var itemIndent = ThemeResource.Get(list, "SpacingSM", 4.0);
-            if (list.Collapsible)
-                itemIndent = iconSize + iconSpacing;
-
             var padding = ThemeResource.Get(list, "PaddingControl", new Thickness(7, 0, 7, 2));
             var iconsSpacing = ThemeResource.Get(list, "SpacingIcons", 4.0);
 
             return new EntryLook(
                 ThemeResource.Find<ControlTheme>(list, "ContentControlEntry"),
                 iconSpacing,
-                iconSize,
-                itemIndent,
+                ThemeResource.Get(list, "IconSize", 16.0),
+                ThemeResource.Get(list, "SpacingSM", 4.0),
                 ThemeResource.Get(list, "SpacingMD", 8.0),
                 padding,
                 new Thickness(padding.Left, padding.Top, iconsSpacing, padding.Bottom));
@@ -64,23 +59,12 @@ internal sealed class ListGroupedSearchEntries
         return new(list, EntryLook.Read(list), groups.Any(group => HasKindIcon(list, group)));
     }
 
-    // The chevron of a header. A list that is not collapsible shows the name of the category only, with no chevron.
-    internal Chevron? ChevronOf(PickerGroup group)
-    {
-        if (!list.Collapsible)
-            return null;
-
-        return new Chevron { IsOpen = list.IsOpen(group), VerticalAlignment = VerticalAlignment.Center };
-    }
-
     // A header is text only. A sub header is one step in.
-    internal ContentControl HeaderEntry(PickerGroup group, Chevron? chevron)
+    internal ContentControl HeaderEntry(PickerGroup group)
     {
         var panel = new DockPanel { HorizontalSpacing = look.IconSpacing };
         if (group.IsSub)
             panel.Margin = new Thickness(look.SubHeaderIndent, 0, 0, 0);
-        if (chevron is not null)
-            panel.Children.Add(chevron);
 
         panel.Children.Add(TextOf(group.Header));
 
