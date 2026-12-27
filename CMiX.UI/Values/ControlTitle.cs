@@ -4,6 +4,7 @@
 using Avalonia;
 using Avalonia.Controls;
 using CMiX.UI.Controls.Parts;
+using CMiX.UI.Language;
 
 namespace CMiX.UI.Values;
 
@@ -17,13 +18,14 @@ public static class ControlTitle
     public static void SetText(Control element, string? value) => element.SetValue(TextProperty, value);
     public static string? GetText(Control element) => element.GetValue(TextProperty);
 
-    // The Text of the control. Without a Text, its Caption. The spaces at the ends are removed.
+    // The Text of the control. Without a Text, its Caption in the language of the user. The spaces at the ends are removed.
+    // The Text is never translated here: it can be the name of an item.
     public static string Of(Control control)
     {
         var text = GetText(control);
         if (string.IsNullOrWhiteSpace(text))
-            text = (control as ICaptioned)?.Caption;
+            text = UiText.Of((control as ICaptioned)?.Caption);
 
-        return text?.Trim() ?? string.Empty;
+        return text.Trim();
     }
 }

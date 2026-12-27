@@ -14,7 +14,7 @@
                         Grid.Column="0"
                         Margin="{DynamicResource GapEndMD}"
                         HorizontalAlignment="Right"
-                        Text="{TemplateBinding Caption}" />
+                        Text="{ui:Text {Binding Caption, RelativeSource={RelativeSource TemplatedParent}}}" />
                     <ContentPresenter
                         Grid.Column="1"
                         Content="{TemplateBinding Content}"

@@ -7,6 +7,7 @@ using CMiX.UI.Controls.Parts;
 using CMiX.UI.Menus;
 using CMiX.UI.Tests.Support;
 using CommunityToolkit.Mvvm.Input;
+using Avalonia.VisualTree;
 using Xunit;
 
 namespace CMiX.UI.Tests.Controls.Parts;
@@ -47,5 +48,20 @@ public class ContentCaptionedTests
         row.ResetCommand = null;
 
         Assert.False(ContextMenuOpener.HasMenu(row));
+    }
+
+    [AvaloniaFact]
+    public void Caption_InChinese_IsDrawnInChineseAndStaysEnglish()
+    {
+        var row = new ContentCaptioned { Caption = "Opacity" };
+        TestWindow.Show(row, 300, 60);
+        var text = row.GetVisualDescendants().OfType<TextBlock>().Single();
+
+        LanguageScope.Run(new() { ["Opacity"] = "不透明度" }, () =>
+        {
+            Assert.Equal("不透明度", text.Text);
+            Assert.Equal("Opacity", row.Caption);
+        });
+        Assert.Equal("Opacity", text.Text);
     }
 }

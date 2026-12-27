@@ -36,15 +36,15 @@
             </Style>
             <Style Selector="ContentPresenter:nth-child(2) > :is(Modulation|UserControlLimitedModulatable)">
                 <Setter Property="Caption" Value="Y" />
-                <Setter Property="ui:ControlTitle.Text" Value="{Binding Caption, ElementName=vectorModulatable, StringFormat='{}{0} Y', Mode=OneWay}" />
+                <Setter Property="ui:ControlTitle.Text" Value="{ui:Text {Binding Caption, ElementName=vectorModulatable, StringFormat='{}{0} Y'}}" />
             </Style>
             <Style Selector="ContentPresenter:nth-child(3) > :is(Modulation|UserControlLimitedModulatable)">
                 <Setter Property="Caption" Value="Z" />
-                <Setter Property="ui:ControlTitle.Text" Value="{Binding Caption, ElementName=vectorModulatable, StringFormat='{}{0} Z', Mode=OneWay}" />
+                <Setter Property="ui:ControlTitle.Text" Value="{ui:Text {Binding Caption, ElementName=vectorModulatable, StringFormat='{}{0} Z'}}" />
             </Style>
             <Style Selector="ContentPresenter:nth-child(4) > :is(Modulation|UserControlLimitedModulatable)">
                 <Setter Property="Caption" Value="W" />
-                <Setter Property="ui:ControlTitle.Text" Value="{Binding Caption, ElementName=vectorModulatable, StringFormat='{}{0} W', Mode=OneWay}" />
+                <Setter Property="ui:ControlTitle.Text" Value="{ui:Text {Binding Caption, ElementName=vectorModulatable, StringFormat='{}{0} W'}}" />
             </Style>
         </ItemsControl.Styles>
 

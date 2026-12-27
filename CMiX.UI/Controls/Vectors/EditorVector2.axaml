@@ -15,7 +15,7 @@
             Value="{Binding Value}" />
 
         <ui:DragValue
-            ui:ControlTitle.Text="{Binding Caption, StringFormat='{}{0} Y', ElementName=vector2, Mode=OneWay}"
+            ui:ControlTitle.Text="{ui:Text {Binding Caption, StringFormat='{}{0} Y', ElementName=vector2}}"
             Caption="Y"
             DataContext="{Binding Y}"
             ResetAllCommand="{Binding DataContext.ResetAllCommand, ElementName=vector2}"

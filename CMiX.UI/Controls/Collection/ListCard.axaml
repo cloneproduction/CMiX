@@ -20,17 +20,17 @@
                 <ui:ToggleButtonPopup
                     x:Name="addToggle"
                     ui:PopupAnchoring.Place="UnderCursor"
-                    ui:PopupTitle.Text="{Binding AddCaption, ElementName=listCard}"
+                    ui:PopupTitle.Text="{ui:Text {Binding AddCaption, ElementName=listCard}}"
                     ui:PopupClose.ClosesOnPointerAway="{Binding AddClosesOnPointerAway, ElementName=listCard}"
                     ui:PopupClose.PointerAwayDistance="{Binding AddPointerAwayDistance, ElementName=listCard}"
                     ui:ContentIconLead.IconKey="Add"
                     PopupContent="{Binding AddContent, ElementName=listCard}"
                     Theme="{StaticResource ToggleButtonPopupSurface}"
-                    ToolTip.Tip="{Binding AddCaption, ElementName=listCard}">
+                    ToolTip.Tip="{ui:Text {Binding AddCaption, ElementName=listCard}}">
                     <ui:ContentIconName
                         IconKey="{Binding AddIconKey, ElementName=listCard}"
                         IconBrush="{Binding AddIconBrush, ElementName=listCard}"
-                        Text="{Binding AddCaption, ElementName=listCard}" />
+                        Text="{ui:Text {Binding AddCaption, ElementName=listCard}}" />
                 </ui:ToggleButtonPopup>
 
                 <Button
@@ -39,11 +39,11 @@
                     ui:PopupPressDrag.Opens="True"
                     ui:ContentIconLead.IconKey="Add"
                     Theme="{StaticResource ButtonPopupSurface}"
-                    ToolTip.Tip="{Binding AddCaption, ElementName=listCard}">
+                    ToolTip.Tip="{ui:Text {Binding AddCaption, ElementName=listCard}}">
                     <ui:ContentIconName
                         IconKey="{Binding AddIconKey, ElementName=listCard}"
                         IconBrush="{Binding AddIconBrush, ElementName=listCard}"
-                        Text="{Binding AddCaption, ElementName=listCard}" />
+                        Text="{ui:Text {Binding AddCaption, ElementName=listCard}}" />
                 </Button>
 
                 <Button
@@ -51,7 +51,7 @@
                     Background="{DynamicResource SurfaceRaisedBrush}"
                     Command="{Binding AddCommand, ElementName=listCard}"
                     CommandParameter="{Binding AddCommandParameter, ElementName=listCard}"
-                    ToolTip.Tip="{Binding AddCaption, ElementName=listCard}">
+                    ToolTip.Tip="{ui:Text {Binding AddCaption, ElementName=listCard}}">
                     <ui:AppIcon IconKey="Add" />
                 </Button>
 

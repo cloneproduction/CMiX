@@ -9,6 +9,7 @@ using CMiX.UI.Controls.Number;
 using CMiX.UI.Controls.Vectors;
 using CMiX.UI.Tests.Support;
 using CMiX.UI.Values;
+using CMiX.UI.Controls.Parts;
 using Xunit;
 
 namespace CMiX.UI.Tests.Controls.Vectors;
@@ -69,5 +70,23 @@ public class EditorVectorTests
         Assert.Equal(2, drags.Count);
         Assert.Same(vector.X, drags[0].DataContext);
         Assert.Same(vector.Y, drags[1].DataContext);
+    }
+
+    [AvaloniaFact]
+    public void Title_InChinese_IsTheTranslatedNameOfEachRow()
+    {
+        foreach (var editor in new UserControlCaptioned[] { new EditorVector3(), new EditorVector2(), new EditorInteger2() })
+        {
+            editor.Caption = "Position";
+            editor.DataContext = new Vector();
+            TestWindow.Show(editor, 300, 100);
+            var drags = editor.GetVisualDescendants().OfType<DragValue>().ToList();
+            var english = new[] { "Position X", "Position Y", "Position Z" }.Take(drags.Count).ToList();
+            var chinese = new[] { "位置 X", "位置 Y", "位置 Z" }.Take(drags.Count).ToList();
+
+            Assert.Equal(english, drags.Select(ControlTitle.Of));
+            LanguageScope.Run(new() { ["Position"] = "位置" }, () => Assert.Equal(chinese, drags.Select(ControlTitle.Of)));
+            Assert.Equal(english, drags.Select(ControlTitle.Of));
+        }
     }
 }

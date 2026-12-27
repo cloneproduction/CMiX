@@ -202,7 +202,7 @@
                             Padding="{DynamicResource PaddingControlTight}"
                             HorizontalAlignment="Left"
                             Foreground="{TemplateBinding Foreground}"
-                            Text="{TemplateBinding Caption}" />
+                            Text="{ui:Text {Binding Caption, RelativeSource={RelativeSource TemplatedParent}}}" />
                     </DockPanel>
                 </ui:ContentCaptioned>
             </ControlTemplate>
@@ -222,7 +222,7 @@
                         Padding="{DynamicResource PaddingControlTight}"
                         HorizontalAlignment="Left"
                         Foreground="{TemplateBinding Foreground}"
-                        Text="{TemplateBinding Caption}" />
+                        Text="{ui:Text {Binding Caption, RelativeSource={RelativeSource TemplatedParent}}}" />
                 </DockPanel>
             </ControlTemplate>
         </Setter>

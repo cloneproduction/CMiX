@@ -11,7 +11,7 @@
 
         <ui:EditorSteps
             x:Name="editor"
-            ui:ControlTitle.Text="Steps"
+            ui:ControlTitle.Text="{ui:Text Steps}"
             IsBipolar="{Binding Bipolar.Value, ElementName=editorStepsValue}"
             Playhead="{Binding Playhead, ElementName=editorStepsValue}"
             ResetCommand="{Binding ResetCommand}"

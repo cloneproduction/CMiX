@@ -551,4 +551,23 @@ public class DragValueTests
 
         Assert.Equal(3, drag.Value);
     }
+
+    [AvaloniaTheory]
+    [InlineData(null)]
+    [InlineData("DragValueInlineCaption")]
+    public void Caption_InChinese_IsDrawnInChineseAndStaysEnglish(string? theme)
+    {
+        var drag = new DragValue { Caption = "Position X" };
+        if (theme is not null)
+            drag.Theme = Tokens.Theme(theme);
+        TestWindow.Show(drag, 300, 60);
+        var text = drag.GetVisualDescendants().OfType<TextBlock>().Single(block => block.Name == "captionDisplay");
+
+        LanguageScope.Run(new() { ["Position"] = "位置" }, () =>
+        {
+            Assert.Equal("位置 X", text.Text);
+            Assert.Equal("Position X", drag.Caption);
+        });
+        Assert.Equal("Position X", text.Text);
+    }
 }

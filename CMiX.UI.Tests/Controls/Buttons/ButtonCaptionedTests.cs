@@ -69,4 +69,55 @@ public class ButtonCaptionedTests
 
         Assert.Equal("Apply", text.Text);
     }
+
+    private static readonly Dictionary<string, string> Chinese = new() { ["Apply"] = "应用", ["Reset"] = "重置" };
+
+    [AvaloniaFact]
+    public void Caption_LanguageChangedTwoTimes_FollowsTheLanguage()
+    {
+        var button = new ButtonCaptioned { Caption = "Apply" };
+
+        for (var i = 0; i < 2; i++)
+        {
+            LanguageScope.Run(Chinese, () =>
+            {
+                Assert.Equal("应用", button.Content);
+                Assert.Equal("Apply", button.Caption);
+            });
+            Assert.Equal("Apply", button.Content);
+        }
+    }
+
+    [AvaloniaFact]
+    public void Caption_ChangedInChinese_ShowsOnlyTheNewCaption()
+    {
+        var button = new ButtonCaptioned { Caption = "Apply" };
+
+        LanguageScope.Run(Chinese, () =>
+        {
+            button.Caption = "Reset";
+            Assert.Equal("重置", button.Content);
+        });
+
+        Assert.Equal("Reset", button.Content);
+    }
+
+    [AvaloniaFact]
+    public void Content_SetBeforeOrAfterTheCaption_StaysInEachLanguage()
+    {
+        var before = new ButtonCaptioned { Content = "Own label", Caption = "Apply" };
+        var after = new ButtonCaptioned { Caption = "Apply", Content = "Own label" };
+
+        LanguageScope.Run(Chinese, () =>
+        {
+            Assert.Equal("Own label", before.Content);
+            Assert.Equal("Own label", after.Content);
+
+            after.Caption = "Reset";
+            Assert.Equal("Own label", after.Content);
+        });
+
+        Assert.Equal("Own label", before.Content);
+        Assert.Equal("Own label", after.Content);
+    }
 }

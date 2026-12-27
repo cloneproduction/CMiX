@@ -17,6 +17,7 @@ using CMiX.UI.Drag;
 using CMiX.UI.Tests.Support;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using CMiX.UI.Popups.Frames;
 using Xunit;
 
 namespace CMiX.UI.Tests.Controls.Collection;
@@ -461,5 +462,32 @@ public class ListCardTests
             get => selected;
             set => SetProperty(ref selected, value);
         }
+    }
+
+    [AvaloniaFact]
+    public void AddCaption_InChinese_IsDrawnInChineseAndStaysEnglish()
+    {
+        var (_, list) = Show(NewList());
+        list.AddCaption = "Add Filter";
+        var toggle = AddToggleOf(list);
+        var request = list.FindControl<Button>("addRequestButton")!;
+        var add = list.FindControl<Button>("addButton")!;
+        string?[] Shown() =>
+        [
+            PopupTitle.GetText(toggle),
+            (string?)ToolTip.GetTip(toggle),
+            ((ContentIconName)toggle.Content!).Text,
+            (string?)ToolTip.GetTip(request),
+            ((ContentIconName)request.Content!).Text,
+            (string?)ToolTip.GetTip(add),
+        ];
+
+        Assert.Equal(Enumerable.Repeat("Add Filter", 6), Shown());
+        LanguageScope.Run(new() { ["Add Filter"] = "添加滤镜" }, () =>
+        {
+            Assert.Equal(Enumerable.Repeat("添加滤镜", 6), Shown());
+            Assert.Equal("Add Filter", list.AddCaption);
+        });
+        Assert.Equal(Enumerable.Repeat("Add Filter", 6), Shown());
     }
 }

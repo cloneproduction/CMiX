@@ -225,4 +225,18 @@ public class VectorModulatableTests : IDisposable
             [ControlPosition.Top, ControlPosition.Middle, ControlPosition.Bottom],
             Rows(view).Select(row => PositionedControl.GetPosition(Inner<DragValueInteger>(row))));
     }
+
+    [AvaloniaFact]
+    public void Title_InChinese_IsTheTranslatedNameOfEachRow()
+    {
+        var scale = Create<ColorMatrix>().Scale;
+        var drags = Rows(Show(new VectorModulatable { DataContext = scale })).Select(Inner<DragValue>).ToList();
+
+        Assert.Equal(["Scale X", "Scale Y", "Scale Z", "Scale W"], drags.Select(ControlTitle.Of));
+        LanguageScope.Run(new() { ["Scale"] = "缩放" }, () =>
+        {
+            Assert.Equal(["缩放 X", "缩放 Y", "缩放 Z", "缩放 W"], drags.Select(ControlTitle.Of));
+            Assert.Equal(["Scale X", "Y", "Z", "W"], drags.Select(drag => drag.Caption));
+        });
+    }
 }

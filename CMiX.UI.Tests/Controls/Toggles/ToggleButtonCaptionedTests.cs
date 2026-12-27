@@ -143,4 +143,23 @@ public class ToggleButtonCaptionedTests
 
         Assert.Equal(1, checkedRaised);
     }
+
+    [AvaloniaTheory]
+    [InlineData(null)]
+    [InlineData("ToggleButtonCaptionedPopup")]
+    public void Caption_InChinese_IsDrawnInChineseAndStaysEnglish(string? theme)
+    {
+        var toggle = new ToggleButtonCaptioned { Caption = "Filters" };
+        if (theme is not null)
+            toggle.Theme = Tokens.Theme(theme);
+        TestWindow.Show(toggle, 400, 100);
+        var text = toggle.GetVisualDescendants().OfType<TextBlock>().Single(block => block.Text == "Filters");
+
+        LanguageScope.Run(new() { ["Filters"] = "滤镜" }, () =>
+        {
+            Assert.Equal("滤镜", text.Text);
+            Assert.Equal("Filters", toggle.Caption);
+        });
+        Assert.Equal("Filters", text.Text);
+    }
 }

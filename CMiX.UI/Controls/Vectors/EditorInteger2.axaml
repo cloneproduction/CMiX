@@ -17,7 +17,7 @@
             Value="{Binding Value}" />
 
         <ui:DragValueInteger
-            ui:ControlTitle.Text="{Binding Caption, StringFormat='{}{0} Y', ElementName=integer2Value, Mode=OneWay}"
+            ui:ControlTitle.Text="{ui:Text {Binding Caption, StringFormat='{}{0} Y', ElementName=integer2Value}}"
             Caption="Y"
             DataContext="{Binding Y}"
             Minimum="{Binding Minimum, ElementName=integer2Value, Mode=OneWay}"

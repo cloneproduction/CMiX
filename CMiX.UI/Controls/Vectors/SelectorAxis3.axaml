@@ -15,19 +15,19 @@
                 ui:PositionedControl.Position="{Binding (ui:PositionedControl.Position), ElementName=axisSelector3D}">
 
                 <ui:ToggleButtonCMiX
-                    ui:ControlTitle.Text="{Binding Caption, StringFormat='{}{0} X', ElementName=axisSelector3D}"
+                    ui:ControlTitle.Text="{ui:Text {Binding Caption, StringFormat='{}{0} X', ElementName=axisSelector3D}}"
                     Content="X"
                     IsChecked="{Binding XIsChecked, ElementName=axisSelector3D, Mode=TwoWay}"
                     ResetCommand="{Binding XResetCommand, ElementName=axisSelector3D}" />
 
                 <ui:ToggleButtonCMiX
-                    ui:ControlTitle.Text="{Binding Caption, StringFormat='{}{0} Y', ElementName=axisSelector3D}"
+                    ui:ControlTitle.Text="{ui:Text {Binding Caption, StringFormat='{}{0} Y', ElementName=axisSelector3D}}"
                     Content="Y"
                     IsChecked="{Binding YIsChecked, ElementName=axisSelector3D, Mode=TwoWay}"
                     ResetCommand="{Binding YResetCommand, ElementName=axisSelector3D}" />
 
                 <ui:ToggleButtonCMiX
-                    ui:ControlTitle.Text="{Binding Caption, StringFormat='{}{0} Z', ElementName=axisSelector3D}"
+                    ui:ControlTitle.Text="{ui:Text {Binding Caption, StringFormat='{}{0} Z', ElementName=axisSelector3D}}"
                     Content="Z"
                     IsChecked="{Binding ZIsChecked, ElementName=axisSelector3D, Mode=TwoWay}"
                     ResetCommand="{Binding ZResetCommand, ElementName=axisSelector3D}" />

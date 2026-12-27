@@ -39,13 +39,13 @@
                         Value="{Binding Value}"
                         ResetCommand="{Binding ResetCommand}" />
                     <ui:DragValue
-                        ui:ControlTitle.Text="Sample Bias"
+                        ui:ControlTitle.Text="{ui:Text 'Sample Bias'}"
                         Caption="Bias"
                         DataContext="{Binding SampleBias}"
                         Value="{Binding Value}"
                         ResetCommand="{Binding ResetCommand}" />
                     <ui:DragValue
-                        ui:ControlTitle.Text="Sample Radius"
+                        ui:ControlTitle.Text="{ui:Text 'Sample Radius'}"
                         Caption="Radius"
                         DataContext="{Binding SampleRadius}"
                         Minimum="0"
@@ -61,7 +61,7 @@
                         Value="{Binding Value}"
                         ResetCommand="{Binding ResetCommand}" />
                     <ui:DragValue
-                        ui:ControlTitle.Text="Blur Radius"
+                        ui:ControlTitle.Text="{ui:Text 'Blur Radius'}"
                         Caption="Radius"
                         DataContext="{Binding BlurRadius}"
                         Minimum="0"

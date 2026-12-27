@@ -12,6 +12,7 @@ using CMiX.UI.Popups.Frames;
 using CMiX.UI.Positioning;
 using CMiX.UI.Tests.Support;
 using CommunityToolkit.Mvvm.Input;
+using CMiX.UI.Values;
 using Xunit;
 
 namespace CMiX.UI.Tests.Controls.Vectors;
@@ -93,4 +94,16 @@ public class SelectorAxis3Tests
             var border = part as Border;
             return $"{part.GetType().Name} {place} {part.Bounds.Size} {border?.CornerRadius} {border?.Background}";
         }).ToArray();
+
+    [AvaloniaFact]
+    public void Title_InChinese_IsTheTranslatedNameOfEachToggle()
+    {
+        var selector = new SelectorAxis3 { Caption = "Flip" };
+        TestWindow.Show(selector, 300, 100);
+        var toggles = TogglesOf(selector);
+
+        Assert.Equal(["Flip X", "Flip Y", "Flip Z"], toggles.Select(ControlTitle.Of));
+        LanguageScope.Run(new() { ["Flip"] = "翻转" },
+            () => Assert.Equal(["翻转 X", "翻转 Y", "翻转 Z"], toggles.Select(ControlTitle.Of)));
+    }
 }
