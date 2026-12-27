@@ -62,12 +62,17 @@ public abstract class TimedModulatorBase : ModulatorBase, IDisposable, IBeatModu
     protected double TimeSinceStart(double elapsedMilliseconds)
     {
         TakeStart(elapsedMilliseconds);
-        var start = AnimatedDouble?.ResyncMilliseconds ?? 0;
-        if (_startTakenAt > start)
+        var start = ResyncMilliseconds;
+        if (IsAfterResync(_startTakenAt))
             start = _startMilliseconds;
 
         return Math.Max(0, elapsedMilliseconds - start);
     }
+
+    // A place that the engine gave before the last Resync does not count.
+    protected bool IsAfterResync(double takenAtMilliseconds) => takenAtMilliseconds > ResyncMilliseconds;
+
+    private double ResyncMilliseconds => AnimatedDouble?.ResyncMilliseconds ?? 0;
 
     private void TakeStart(double elapsedMilliseconds)
     {
@@ -83,7 +88,7 @@ public abstract class TimedModulatorBase : ModulatorBase, IDisposable, IBeatModu
     }
 
     // The playhead of the engine, or null. In Pause the engine holds, so the age does not count.
-    private ModulatorPlayhead EnginePlayhead()
+    protected ModulatorPlayhead EnginePlayhead()
     {
         var playhead = _outputs.PlayheadOf(ID);
         if (playhead is null || _masterBeat is not { Pause.Value: true })

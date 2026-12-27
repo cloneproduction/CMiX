@@ -105,6 +105,20 @@ public class StepPatternMathTests
         Assert.InRange(StepPatternMath.IndexAt(4, StepDirection.Random, -1), 0, 3);
     }
 
+    [Theory]
+    [InlineData(StepDirection.Forward)]
+    [InlineData(StepDirection.Backward)]
+    [InlineData(StepDirection.PingPong)]
+    [InlineData(StepDirection.Random)]
+    public void IndexAt_AVeryLargeOrNegativeCycle_StaysInTheCount(StepDirection direction)
+    {
+        foreach (var cycle in new[] { int.MinValue, -2_000_000_001, -5, 2_000_000_001, int.MaxValue })
+        {
+            foreach (var count in new[] { 1, 2, 3, 16, 64 })
+                Assert.InRange(StepPatternMath.IndexAt(count, direction, cycle), 0, count - 1);
+        }
+    }
+
     [Fact]
     public void ValueAt_FullPattern_GivesTheValueOfTheStep()
     {

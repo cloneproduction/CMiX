@@ -80,6 +80,129 @@ public class StepModulatorTests
     }
 
     [Fact]
+    public async Task PlayheadAt_BeatsWithTheEngine_IsTheStepOfTheEngine()
+    {
+        await using var engine = new FakeEnginePlayheads(typeof(StepModulator));
+
+        foreach (var (beats, loops) in new[] { (3.25, 40.25), (100.5, 5.5) })
+        {
+            engine.Wait(100);
+            PlayBeats(engine, beats);
+            engine.Receive(loops);
+            AssertStepOfCycle(engine, (int)loops);
+
+            engine.Wait(1000);
+            PlayBeats(engine, beats + 2);
+            AssertStepOfCycle(engine, (int)loops + 2);
+        }
+    }
+
+    // The message is 0 to 16 ms old, and the beat of the Studio is up to 16 ms before or after the engine.
+    [Theory]
+    [InlineData(37)]
+    [InlineData(-13)]
+    public async Task PlayheadAt_BeatsAtTheEdgeOfAStep_ChangesWithTheBeat(int offset)
+    {
+        await using var engine = new FakeEnginePlayheads(typeof(StepModulator));
+        engine.Wait(100);
+
+        foreach (var error in new[] { -16, 0, 16 })
+        {
+            for (var place = -20; place <= 20; place++)
+            {
+                for (var age = 0; age <= 16; age++)
+                {
+                    engine.Receive(20 + offset + (place - age) / 500.0);
+                    engine.Wait(age);
+                    PlayBeats(engine, 20 + (place + error) / 500.0);
+
+                    AssertStepOfCycle(engine, engine.Beat.Loops + offset);
+                }
+            }
+        }
+    }
+
+    [Fact]
+    public async Task PlayheadAt_BeatsAfterAResyncWithNoEngine_IsTheFirstStep()
+    {
+        await using var engine = new FakeEnginePlayheads(typeof(StepModulator));
+
+        for (var round = 1; round <= 2; round++)
+        {
+            engine.Wait(100);
+            PlayBeats(engine, 3.25);
+            engine.Receive(40.25);
+            AssertStepOfCycle(engine, 40);
+            engine.Wait(1000);
+
+            engine.Resync();
+            PlayBeats(engine, 0);
+            AssertStepOfCycle(engine, 0);
+
+            engine.Wait(1000);
+            PlayBeats(engine, 2);
+            AssertStepOfCycle(engine, 2);
+        }
+    }
+
+    // The beat starts again at 0 with no Resync, so the last offset gives a cycle below 0.
+    [Theory]
+    [InlineData(StepDirection.Forward)]
+    [InlineData(StepDirection.Backward)]
+    [InlineData(StepDirection.PingPong)]
+    [InlineData(StepDirection.Random)]
+    public async Task PlayheadAt_BeatsWithACycleBelowZero_WrapsThenAligns(StepDirection direction)
+    {
+        await using var engine = new FakeEnginePlayheads(typeof(StepModulator));
+        ((StepModulator)engine.Modulator).Direction.Value = direction;
+
+        for (var round = 1; round <= 2; round++)
+        {
+            engine.Wait(100);
+            PlayBeats(engine, 100.5);
+            engine.Receive(3.5);
+            AssertStepOfCycle(engine, 3);
+
+            engine.Wait(1000);
+            PlayBeats(engine, 5.5);
+            AssertStepOfCycle(engine, -92);
+        }
+    }
+
+    [Theory]
+    [InlineData(2_000_000_001)]
+    [InlineData(int.MaxValue - 1)]
+    public async Task PlayheadAt_BeatsWithManyLoops_IsTheStepOfTheEngine(int cycle)
+    {
+        await using var engine = new FakeEnginePlayheads(typeof(StepModulator));
+
+        for (var round = 1; round <= 2; round++)
+        {
+            engine.Wait(100);
+            PlayBeats(engine, 3.5);
+            engine.Receive(cycle + 0.5);
+            AssertStepOfCycle(engine, cycle);
+
+            engine.Wait(1000);
+            PlayBeats(engine, 13.5);
+            AssertStepOfCycle(engine, unchecked(cycle + 10));
+        }
+    }
+
+    private static void PlayBeats(FakeEnginePlayheads engine, double beats)
+    {
+        engine.Beat.Loops = (int)Math.Floor(beats);
+        engine.Beat.Phase = beats - engine.Beat.Loops;
+    }
+
+    private static void AssertStepOfCycle(FakeEnginePlayheads engine, int cycle)
+    {
+        var step = (StepModulator)engine.Modulator;
+        var index = StepPatternMath.IndexAt(step.StepCount.Value, step.Direction.Value, cycle);
+        Assert.Equal((index + 0.5) / step.StepCount.Value, engine.Playhead, 9);
+    }
+
+    [Fact]
     public void Deserialize_OfASerializedModulator_KeepsTheStepsAndTheirSettings()
     {
         var modulator = Create();

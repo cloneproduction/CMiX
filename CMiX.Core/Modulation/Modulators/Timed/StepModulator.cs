@@ -34,9 +34,38 @@ public class StepModulator : EasedModulatorBase
             return double.NaN;
 
         var count = Math.Clamp(StepCount.Value, 1, StepPattern.ValueCount);
-        var cycle = Timing.LoopsAt(AnimatedDouble, TimeSinceStart(elapsedMilliseconds));
+        var cycle = CycleAt(elapsedMilliseconds, length);
         var index = StepPatternMath.IndexAt(count, Direction.Value, cycle);
         return (index + 0.5) / count;
+    }
+
+    // The loops of the engine minus the loops of the beat, and the time of the clock of the Studio that it was taken.
+    private int _cycleOffset;
+    private double _offsetTakenAt = double.NegativeInfinity;
+
+    // In Beats the step changes with the beat, and the engine gives only its number.
+    private int CycleAt(double elapsedMilliseconds, double length)
+    {
+        var loops = Timing.LoopsAt(AnimatedDouble, TimeSinceStart(elapsedMilliseconds));
+        if (Timing.Timebase.Value == Timebase.Seconds)
+            return loops;
+
+        TakeCycleOffset(elapsedMilliseconds, length);
+        if (!IsAfterResync(_offsetTakenAt))
+            return loops;
+
+        return loops + _cycleOffset;
+    }
+
+    // The two places are a few milliseconds apart, so the difference is a whole number after the round.
+    private void TakeCycleOffset(double elapsedMilliseconds, double length)
+    {
+        if (EnginePlayhead() is not { } playhead)
+            return;
+
+        var engineLoops = playhead.Cycle + playhead.Phase + playhead.AgeMilliseconds / length;
+        _cycleOffset = (int)Math.Round(engineLoops - (AnimatedDouble.Loops + AnimatedDouble.Phase));
+        _offsetTakenAt = elapsedMilliseconds;
     }
 
     public override IReadOnlyList<IModulatorOutput> Outputs { get; } = [new ModulatorOutput<float>("Value")];
