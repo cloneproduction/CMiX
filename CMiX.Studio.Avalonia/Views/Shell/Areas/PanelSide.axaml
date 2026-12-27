@@ -85,12 +85,12 @@
                                         <ui:AppIcon IconKey="TreeFilter" />
                                         <ui:ToggleButtonPopup.PopupContent>
                                             <StackPanel Spacing="{DynamicResource SpacingItem}">
-                                                <ui:ToggleButtonCaptioned x:Name="showsFiltersToggle" Caption="Filters" IsChecked="{Binding ShowsFilters, Mode=TwoWay}" />
-                                                <ui:ToggleButtonCaptioned x:Name="showsEntitiesToggle" Caption="Entities" IsChecked="{Binding ShowsEntities, Mode=TwoWay}" />
-                                                <ui:ToggleButtonCaptioned x:Name="showsCamerasToggle" Caption="Cameras" IsChecked="{Binding ShowsCameras, Mode=TwoWay}" />
-                                                <ui:ToggleButtonCaptioned x:Name="showsLightsToggle" Caption="Lights" IsChecked="{Binding ShowsLights, Mode=TwoWay}" />
-                                                <ui:ToggleButtonCaptioned x:Name="showsModifiersToggle" Caption="Modifiers" IsChecked="{Binding ShowsModifiers, Mode=TwoWay}" />
-                                                <ui:ToggleButtonCaptioned x:Name="showsOnTheWallOnlyToggle" Caption="On the wall now" IsChecked="{Binding ShowsOnTheWallOnly, Mode=TwoWay}" />
+                                                <ui:ToggleButtonCaptioned x:Name="showsFiltersToggle" Theme="{StaticResource ToggleButtonCaptionedPopup}" Caption="Filters" IsChecked="{Binding ShowsFilters, Mode=TwoWay}" />
+                                                <ui:ToggleButtonCaptioned x:Name="showsEntitiesToggle" Theme="{StaticResource ToggleButtonCaptionedPopup}" Caption="Entities" IsChecked="{Binding ShowsEntities, Mode=TwoWay}" />
+                                                <ui:ToggleButtonCaptioned x:Name="showsCamerasToggle" Theme="{StaticResource ToggleButtonCaptionedPopup}" Caption="Cameras" IsChecked="{Binding ShowsCameras, Mode=TwoWay}" />
+                                                <ui:ToggleButtonCaptioned x:Name="showsLightsToggle" Theme="{StaticResource ToggleButtonCaptionedPopup}" Caption="Lights" IsChecked="{Binding ShowsLights, Mode=TwoWay}" />
+                                                <ui:ToggleButtonCaptioned x:Name="showsModifiersToggle" Theme="{StaticResource ToggleButtonCaptionedPopup}" Caption="Modifiers" IsChecked="{Binding ShowsModifiers, Mode=TwoWay}" />
+                                                <ui:ToggleButtonCaptioned x:Name="showsOnTheWallOnlyToggle" Theme="{StaticResource ToggleButtonCaptionedPopup}" Caption="On the wall now" IsChecked="{Binding ShowsOnTheWallOnly, Mode=TwoWay}" />
                                             </StackPanel>
                                         </ui:ToggleButtonPopup.PopupContent>
                                     </ui:ToggleButtonPopup>

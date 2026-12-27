@@ -209,4 +209,23 @@
         </Setter>
     </ControlTheme>
 
+    <!-- The same check box with no caption column: the box at the left edge, for a row of a popup. -->
+    <ControlTheme x:Key="ToggleButtonCaptionedPopup" TargetType="ui:ToggleButtonCaptioned" BasedOn="{StaticResource {x:Type ui:ToggleButtonCaptioned}}">
+        <Setter Property="Template">
+            <ControlTemplate>
+                <DockPanel Background="Transparent">
+                    <ui:CheckMark
+                        HorizontalAlignment="Left"
+                        VerticalAlignment="Center"
+                        IsChecked="{TemplateBinding IsChecked}" />
+                    <TextBlock
+                        Padding="{DynamicResource PaddingControlTight}"
+                        HorizontalAlignment="Left"
+                        Foreground="{TemplateBinding Foreground}"
+                        Text="{TemplateBinding Caption}" />
+                </DockPanel>
+            </ControlTemplate>
+        </Setter>
+    </ControlTheme>
+
 </ResourceDictionary>

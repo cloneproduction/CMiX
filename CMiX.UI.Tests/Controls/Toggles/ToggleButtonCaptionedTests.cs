@@ -53,6 +53,15 @@ public class ToggleButtonCaptionedTests
     }
 
     [AvaloniaFact]
+    public void Show_ThePopupTheme_PutsTheBoxAtTheLeftEdge()
+    {
+        var toggle = new ToggleButtonCaptioned { Caption = "Filters", Theme = Tokens.Theme("ToggleButtonCaptionedPopup") };
+        TestWindow.Show(toggle, 400, 100);
+
+        Assert.Equal(0, Box(toggle).TranslatePoint(new Point(0, 0), toggle)!.Value.X);
+    }
+
+    [AvaloniaFact]
     public void Click_OnTheBox_TogglesIt()
     {
         var (window, toggle) = Show();
