@@ -5,7 +5,7 @@ using CMiX.Foundation.Networking;
 using CMiX.Foundation.Networking.Store;
 using VL.Serialization.MessagePack;
 
-namespace CMiX.Core.Modulation;
+namespace CMiX.Core.Modulation.Modulators;
 
 // Reads the numbers that the engine plays now for the outputs of a modulator. Only the UI thread calls it.
 public sealed class ModulatorOutputReader

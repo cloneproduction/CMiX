@@ -6,6 +6,7 @@ using System.ComponentModel;
 using Avalonia;
 using Avalonia.Controls;
 using CMiX.Core.Modulation;
+using CMiX.Core.Modulation.Modulators;
 using CMiX.Studio.Avalonia.Views.Shell.Windows;
 
 namespace CMiX.Studio.Avalonia.Views.Modulation;

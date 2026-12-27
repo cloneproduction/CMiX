@@ -6,6 +6,7 @@ using CMiX.Core.Compositing;
 using CMiX.Core.Engine;
 using CMiX.Core.Factories;
 using CMiX.Core.Modulation;
+using CMiX.Core.Modulation.Modulators;
 using CMiX.Core.Networking;
 using CMiX.Core.Prefabs;
 using CMiX.Core.Prefabs.Managers;

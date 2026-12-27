@@ -4,7 +4,7 @@
 using Avalonia;
 using Avalonia.Controls;
 using CMiX.Core.Assets;
-using CMiX.Core.Modulation;
+using CMiX.Core.Modulation.Modulators;
 using CMiX.Studio.Avalonia.Presets;
 using CMiX.Studio.Avalonia.Shell.Logs;
 using CMiX.Studio.Avalonia.Shell.Settings.Shortcuts;
