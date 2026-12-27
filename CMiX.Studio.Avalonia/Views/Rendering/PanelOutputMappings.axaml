@@ -17,12 +17,9 @@
             </ListBox.ItemTemplate>
         </ListBox>
 
-        <StackPanel
-            DataContext="{Binding SelectedItem}">
-            <ui:EditorInteger2 
-                Caption="Resolution" 
-                DataContext="{Binding Resolution}" />
-        </StackPanel>
+        <ui:EditorInteger2
+            Caption="Resolution"
+            DataContext="{Binding SelectedItem.Resolution}" />
 
     </ui:StackPanelSections>
 
