@@ -68,6 +68,24 @@ public class AreaSettingsTests
     }
 
     [Fact]
+    public void ToNode_ALeafWithPanelSettings_KeepsThePanelSettings()
+    {
+        var leaf = new AreaLeaf("Tree") { PanelSettings = "{\"ShowsFilters\":false}" };
+
+        var node = AreaSettings.From(leaf).ToNode(Fallback);
+
+        Assert.Equal("{\"ShowsFilters\":false}", Assert.IsType<AreaLeaf>(node).PanelSettings);
+    }
+
+    [Fact]
+    public void From_ALeafWithNoPanelSettings_WritesNoPanelSettings()
+    {
+        var json = JsonSerializer.Serialize(AreaSettings.From(new AreaLeaf("Tree")));
+
+        Assert.DoesNotContain("PanelSettings", json);
+    }
+
+    [Fact]
     public void ToNode_ALeafWithAnUnknownChoice_KeepsTheChoice()
     {
         AssertLeaf("Future", new AreaSettings { Choice = "Future" }.ToNode(Fallback));

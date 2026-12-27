@@ -41,7 +41,7 @@ public sealed class AreaTree : ObservableObject
 
     public AreaSplit SplitArea(AreaLeaf area, SplitDirection direction) => SplitAreaAt(area, direction, HalfRatio);
 
-    // Puts a new area with the same key and the same source after the area. The ratio is the share of the old area.
+    // Puts a new area with the same key, source and panel settings after the area. The ratio is the share of the old area.
     public AreaSplit SplitAreaAt(AreaLeaf area, SplitDirection direction, double ratio)
     {
         if (!AreaSplit.IsShare(ratio))
@@ -49,7 +49,7 @@ public sealed class AreaTree : ObservableObject
 
         EnsureInTree(area);
         var parent = area.Parent;
-        var split = new AreaSplit(direction, ratio, area, new AreaLeaf(area.Key) { Source = area.Source });
+        var split = new AreaSplit(direction, ratio, area, new AreaLeaf(area.Key) { Source = area.Source, PanelSettings = area.PanelSettings });
         Replace(parent, area, split);
         return split;
     }

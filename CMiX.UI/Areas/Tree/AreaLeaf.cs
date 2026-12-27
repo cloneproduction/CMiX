@@ -15,6 +15,10 @@ public partial class AreaLeaf : AreaNode
     [ObservableProperty]
     private string? source;
 
+    // The view state of the panel of the area, as the toggles of a tree. The panel reads and writes it. Null gives the defaults.
+    [ObservableProperty]
+    private string? panelSettings;
+
     public AreaLeaf(string key)
     {
         this.key = key;

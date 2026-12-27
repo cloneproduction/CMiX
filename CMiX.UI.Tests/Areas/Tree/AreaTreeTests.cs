@@ -40,6 +40,17 @@ public class AreaTreeTests
     }
 
     [Fact]
+    public void SplitArea_ALeafWithPanelSettings_GivesTheNewLeafTheSamePanelSettings()
+    {
+        var leaf = new AreaLeaf("Tree") { PanelSettings = "{}" };
+        var tree = new AreaTree(leaf);
+
+        var split = tree.SplitArea(leaf, SplitDirection.Horizontal);
+
+        Assert.Equal("{}", Assert.IsType<AreaLeaf>(split.Second).PanelSettings);
+    }
+
+    [Fact]
     public void SplitArea_NestedLeaf_KeepsTheRestOfTheTree()
     {
         var left = new AreaLeaf("Project");
