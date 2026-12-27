@@ -47,6 +47,25 @@ public class BeatAnimationsTests
     }
 
     [AvaloniaFact]
+    public void Tick_AfterTheLastObserverLeft_StopsTheClock()
+    {
+        var animations = NewBeatAnimations();
+        animations.MakeStoryBoard([500f, 1000f, 2000f]);
+        PropertyChangedEventHandler handler = (_, _) => { };
+
+        for (var i = 0; i < 2; i++)
+        {
+            animations.AnimatedDoubles[1].PropertyChanged += handler;
+            Assert.True(animations.IsRunning);
+
+            animations.AnimatedDoubles[1].PropertyChanged -= handler;
+            animations.Tick();
+
+            Assert.False(animations.IsRunning);
+        }
+    }
+
+    [AvaloniaFact]
     public void Clock_Starts_WhenARandomModulatorListensForPulses()
     {
         var animations = NewBeatAnimations();
