@@ -14,6 +14,7 @@ using CMiX.Studio.Avalonia.Shell.Editing;
 using CMiX.Studio.Avalonia.Tests.Support;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
+using StepsEdit = CMiX.UI.Controls.Steps.StepsEdit;
 
 namespace CMiX.Studio.Avalonia.Tests.Shell.Editing;
 
@@ -149,6 +150,26 @@ public class StepsEditSyncTests
         sync.Editor.SetValue(0, 0.9f);
 
         Assert.Same(before, value.Value);
+    }
+
+    [Fact]
+    public void ValueCount_OfTheEditorAndOfTheCorePattern_AreEqual()
+    {
+        Assert.True(StepsEdit.ValueCount == StepPattern.ValueCount,
+            $"{nameof(StepsEdit)}.ValueCount is {StepsEdit.ValueCount}, {nameof(StepPattern)}.ValueCount is {StepPattern.ValueCount}.");
+    }
+
+    [AvaloniaFact]
+    public void SetValue_OnAPatternOfDifferentValues_KeepsEveryOtherValue()
+    {
+        var value = CreateActivePattern(TestServiceProviderFactory.Create());
+        using var sync = new StepsEditSync(value);
+        var rising = Enumerable.Range(0, StepPattern.ValueCount).Select(index => (float)index / StepPattern.ValueCount).ToArray();
+        value.Value = new StepPattern(rising);
+
+        sync.Editor.SetValue(0, 1f);
+
+        Assert.Equal(rising.Skip(1).Prepend(1f), value.Value.Values);
     }
 
     [Fact]
