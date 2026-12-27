@@ -16,7 +16,7 @@ using Xunit;
 
 namespace CMiX.UI.Tests.Controls.Pickers;
 
-// The list with a search field. The entries are the items whose text holds the text of the field.
+// The list with a search field. The entries are the items whose text holds every word of the field, in any order.
 public class ListPickerSearchTests
 {
     private sealed record Item(string Name);
@@ -85,6 +85,27 @@ public class ListPickerSearchTests
         Type(list, "CAM");
 
         Assert.Equal(new[] { "Camera Rig" }, Entries(list));
+    }
+
+    [AvaloniaFact]
+    public void Type_TheWordsInAnotherOrder_FindsTheItem()
+    {
+        var (_, list, _) = Show();
+
+        Type(list, "rig camera");
+
+        Assert.Equal(new[] { "Camera Rig" }, Entries(list));
+    }
+
+    [AvaloniaFact]
+    public void Type_AWordThatIsInNoText_FindsNothing()
+    {
+        var (_, list, _) = Show();
+
+        Type(list, "rig cube");
+
+        Assert.Empty(Entries(list));
+        Assert.True(NoMatch(list).IsVisible);
     }
 
     [AvaloniaFact]

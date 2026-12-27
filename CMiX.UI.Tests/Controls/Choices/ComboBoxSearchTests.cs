@@ -17,7 +17,7 @@ using Xunit;
 
 namespace CMiX.UI.Tests.Controls.Choices;
 
-// A ComboBox with a search field filters its entries by their text, in any case, and Enter picks the first entry that is left.
+// A ComboBox with a search field finds the words of the search in its entries, in any order and in any case, and Enter picks the first entry that is left.
 public class ComboBoxSearchTests
 {
     private static readonly string[] Modes = ["Add", "Multiply", "Screen", "Overlay", "Soft Light"];
@@ -68,6 +68,40 @@ public class ComboBoxSearchTests
         Dispatcher.UIThread.RunJobs();
 
         Assert.Equal(new[] { "Multiply", "Soft Light" }, VisibleEntries(combo));
+    }
+
+    [AvaloniaFact]
+    public void Type_TheWordsInAnotherOrder_FindsTheEntry()
+    {
+        var (_, combo) = Show(searchable: true);
+
+        BoxOf(combo).Text = "light soft";
+        Dispatcher.UIThread.RunJobs();
+
+        Assert.Equal(new[] { "Soft Light" }, VisibleEntries(combo));
+    }
+
+    [AvaloniaFact]
+    public void Type_AWordThatIsInNoText_FindsNothing()
+    {
+        var (_, combo) = Show(searchable: true);
+
+        BoxOf(combo).Text = "light hard";
+        Dispatcher.UIThread.RunJobs();
+
+        Assert.Empty(VisibleEntries(combo));
+    }
+
+    // The shown text of PNormA is "P-Norm A".
+    [AvaloniaFact]
+    public void Type_TheWordsOfTheShownTextInAnotherOrder_FindsTheEntry()
+    {
+        var combo = ShowClosed(item => new TextBlock { Text = ShownText(item) });
+        combo.IsDropDownOpen = true;
+
+        BoxOf(combo).Text = "a p-norm";
+
+        Assert.Equal(new[] { "PNormA" }, VisibleEntries(combo));
     }
 
     private static ComboBox ShowClosed(Func<string, Control> entryOf)

@@ -10,7 +10,7 @@ using CMiX.UI.Search;
 
 namespace CMiX.UI.Controls.Pickers;
 
-// An ListPicker under a search field. The entries are the items whose text holds the search text, in any case.
+// An ListPicker under a search field. The entries are the items whose text holds every word of the search text, in any order and in any case.
 // The filter reads item names when the text changes. PickerKeys holds Down, Up, Home, End, Enter and Escape.
 public partial class ListPickerSearch : ListPickerBase, IPickerEntries
 {
@@ -108,7 +108,7 @@ public partial class ListPickerSearch : ListPickerBase, IPickerEntries
     }
 
     private bool IsMatch(object item) =>
-        SearchRules.Matches(SearchText, TextOf(item));
+        SearchRules.MatchesEveryWord(SearchText, TextOf(item));
 
     // The text at the path of the item, such as Name.Value.
     private string TextOf(object item)

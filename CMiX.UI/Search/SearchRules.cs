@@ -6,7 +6,8 @@ using System.Text;
 
 namespace CMiX.UI.Search;
 
-// The rule of every search field: the text contains the query, with no regard to case and to white space.
+// The rules of the search fields. The project tree looks for the whole query in a text (Matches).
+// The lists and the drop-downs look for each word of the query, in any order (MatchesEveryWord). Case and white space in a text do not count.
 public static class SearchRules
 {
     public static bool Matches(string? query, string? text)

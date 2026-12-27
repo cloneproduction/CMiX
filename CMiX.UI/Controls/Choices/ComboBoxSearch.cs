@@ -16,8 +16,8 @@ using CMiX.UI.Search;
 namespace CMiX.UI.Controls.Choices;
 
 // Gives a ComboBox a search field at the top of its drop-down. The theme of the ComboBox holds the field (a TextBoxSearch named
-// PART_ComboSearch) and shows it when IsSearchable is true. The field filters the entries by their text, in any case. Down and Up move a highlight
-// over the entries that are left, and Enter picks the highlighted entry. The highlight starts on the selected entry, or on the first entry that is left.
+// PART_ComboSearch) and shows it when IsSearchable is true. The field finds the words
+// of the search in the text of the entries, in any order and in any case. Down and Up move a highlight over the entries that are left, and Enter picks the highlighted entry. The highlight starts on the selected entry, or on the first entry that is left.
 // The field is empty each time the drop-down opens, and it has the focus.
 // The entries are not virtualized, so every entry exists and the filter reaches all of them. Use it for a list of some tens of entries.
 public static class ComboBoxSearch
@@ -49,17 +49,18 @@ public static class ComboBoxSearch
         });
     }
 
-    // True when the ToString of the item holds the text.
+    // True when the ToString of the item holds every word of the text, in any order.
     public static bool Matches(object? item, string? text) =>
-        SearchRules.Matches(text, item?.ToString());
+        SearchRules.MatchesEveryWord(text, item?.ToString());
 
-    // True when the ToString of the item or the text that its entry shows holds the text.
+    // True when the ToString of the item or the text that its entry shows holds every word of the text.
+    // The shown text is read only when the ToString does not match, because the read applies the template of the entry.
     private static bool EntryMatches(Control entry, object? item, string? text)
     {
         if (Matches(item, text))
             return true;
 
-        return SearchRules.Matches(text, ShownTextOf(entry));
+        return SearchRules.MatchesEveryWord(text, ShownTextOf(entry));
     }
 
     // The first text in the entry. An entry that was never measured gets its style and its content here.
