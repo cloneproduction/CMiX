@@ -3,6 +3,7 @@
 
 using System;
 using Avalonia;
+using CMiX.Studio.Avalonia.Shell.Themes;
 
 namespace CMiX.Studio.Avalonia;
 
@@ -19,6 +20,7 @@ public static class Program
     {
         return AppBuilder.Configure<App>()
             .UsePlatformDetect()
+            .With(StudioFonts.Options())
             .LogToTrace();
     }
 }

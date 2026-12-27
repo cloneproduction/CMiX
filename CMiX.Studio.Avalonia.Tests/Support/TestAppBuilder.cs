@@ -1,6 +1,7 @@
 ﻿using Avalonia;
 using Avalonia.Headless;
 using CMiX.Studio.Avalonia;
+using CMiX.Studio.Avalonia.Shell.Themes;
 
 [assembly: AvaloniaTestApplication(typeof(CMiX.Studio.Avalonia.Tests.Support.TestAppBuilder))]
 
@@ -13,6 +14,7 @@ public static class TestAppBuilder
     public static AppBuilder BuildAvaloniaApp()
     {
         return AppBuilder.Configure<App>()
+            .With(StudioFonts.Options())
             .UseSkia().UseHeadless(new AvaloniaHeadlessPlatformOptions { UseHeadlessDrawing = false });
     }
 }
