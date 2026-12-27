@@ -1,9 +1,13 @@
 // SPDX-FileCopyrightText: 2017-2026 CloneProduction Shanghai Company Limited and CMiX contributors
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
+using CMiX.Core.Factories;
 using CMiX.Core.Modulation.Modulators;
 using CMiX.Core.Tempo;
 using CMiX.Core.Tests.Support;
+using CMiX.Foundation.BaseControls;
+using CMiX.Foundation.Undo;
+using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 
 namespace CMiX.Core.Tests.Modulation.Modulators.Timed;
@@ -12,6 +16,19 @@ namespace CMiX.Core.Tests.Modulation.Modulators.Timed;
 public class TimedModulatorBaseTests
 {
     private const int LoopMilliseconds = 2000;
+    private const int LowestIndex = -4;
+    private const int HighestIndex = 4;
+
+    private readonly FakeTimeProvider time = new();
+    private readonly LFOModulator modulator;
+    private readonly UndoManager undoManager;
+
+    public TimedModulatorBaseTests()
+    {
+        var provider = TestServiceProviderFactory.Create(services => services.AddSingleton<TimeProvider>(time));
+        modulator = (LFOModulator)provider.GetRequiredService<ControlFactory>().Create(typeof(LFOModulator));
+        undoManager = provider.GetRequiredService<UndoManager>();
+    }
 
     [Theory]
     [InlineData(typeof(LFOModulator))]
@@ -168,6 +185,136 @@ public class TimedModulatorBaseTests
         engine.Modulator.MasterBeat.Pause.Value = false;
         AssertPlayed(engine, 10.03);
     }
+
+    [Fact]
+    public void MultiplyCommand_AtTheLowestIndex_CanNotExecuteUntilADivide()
+    {
+        Assert.True(modulator.MultiplyCommand.CanExecute(null));
+
+        MoveToTheLowestIndex();
+        Assert.Equal(LowestIndex, modulator.BeatIndex.Value);
+        Assert.False(modulator.MultiplyCommand.CanExecute(null));
+        Assert.True(modulator.DivideCommand.CanExecute(null));
+
+        modulator.Divide();
+        Assert.True(modulator.MultiplyCommand.CanExecute(null));
+    }
+
+    [Fact]
+    public void DivideCommand_AtTheHighestIndex_CanNotExecuteUntilAMultiply()
+    {
+        Assert.True(modulator.DivideCommand.CanExecute(null));
+
+        MoveToTheHighestIndex();
+        Assert.Equal(HighestIndex, modulator.BeatIndex.Value);
+        Assert.False(modulator.DivideCommand.CanExecute(null));
+        Assert.True(modulator.MultiplyCommand.CanExecute(null));
+
+        modulator.Multiply();
+        Assert.True(modulator.DivideCommand.CanExecute(null));
+    }
+
+    [Fact]
+    public void Multiply_AtTheLowestIndex_AddsNoUndoStep()
+    {
+        MoveToTheLowestIndex();
+        var steps = undoManager.StepCount;
+
+        modulator.Multiply();
+        LeaveTheMergeWindow();
+        modulator.Multiply();
+
+        Assert.Equal(LowestIndex, modulator.BeatIndex.Value);
+        Assert.Equal(steps, undoManager.StepCount);
+    }
+
+    [Fact]
+    public void Divide_AtTheHighestIndex_AddsNoUndoStep()
+    {
+        MoveToTheHighestIndex();
+        var steps = undoManager.StepCount;
+
+        modulator.Divide();
+        LeaveTheMergeWindow();
+        modulator.Divide();
+
+        Assert.Equal(HighestIndex, modulator.BeatIndex.Value);
+        Assert.Equal(steps, undoManager.StepCount);
+    }
+
+    [Fact]
+    public void MultiplyCommand_WhenTheIndexReachesAndLeavesTheLimit_RaisesCanExecuteChanged()
+    {
+        modulator.BeatIndex.Value = LowestIndex + 1;
+        var raised = 0;
+        modulator.MultiplyCommand.CanExecuteChanged += (_, _) => raised++;
+
+        modulator.Multiply();
+        Assert.Equal(1, raised);
+
+        modulator.Divide();
+        Assert.Equal(2, raised);
+    }
+
+    [Fact]
+    public void DivideCommand_WhenTheIndexReachesAndLeavesTheLimit_RaisesCanExecuteChanged()
+    {
+        modulator.BeatIndex.Value = HighestIndex - 1;
+        var raised = 0;
+        modulator.DivideCommand.CanExecuteChanged += (_, _) => raised++;
+
+        modulator.Divide();
+        Assert.Equal(1, raised);
+
+        modulator.Multiply();
+        Assert.Equal(2, raised);
+    }
+
+    [Theory]
+    [InlineData(LowestIndex, false, true)]
+    [InlineData(HighestIndex, true, false)]
+    public void FromModel_WithTheIndexAtALimit_OnlyTheOtherCommandCanExecute(int index, bool canMultiply, bool canDivide)
+    {
+        var raised = 0;
+        modulator.MultiplyCommand.CanExecuteChanged += (_, _) => raised++;
+        modulator.DivideCommand.CanExecuteChanged += (_, _) => raised++;
+
+        modulator.FromModel(new LFOModulatorModel { BeatIndex = new GenericValueModel<int>(index) });
+
+        Assert.Equal(2, raised);
+        Assert.Equal(canMultiply, modulator.MultiplyCommand.CanExecute(null));
+        Assert.Equal(canDivide, modulator.DivideCommand.CanExecute(null));
+    }
+
+    [Fact]
+    public void Dispose_ThenAChangeOfTheIndex_RaisesNoCanExecuteChanged()
+    {
+        var raised = 0;
+        modulator.MultiplyCommand.CanExecuteChanged += (_, _) => raised++;
+        modulator.DivideCommand.CanExecuteChanged += (_, _) => raised++;
+
+        modulator.Dispose();
+        modulator.BeatIndex.Value = LowestIndex;
+
+        Assert.Equal(0, raised);
+    }
+
+    // The moves are inside the merge window: they are one undo step.
+    private void MoveToTheLowestIndex()
+    {
+        for (var i = 0; i < 4; i++)
+            modulator.Multiply();
+        LeaveTheMergeWindow();
+    }
+
+    private void MoveToTheHighestIndex()
+    {
+        for (var i = 0; i < 4; i++)
+            modulator.Divide();
+        LeaveTheMergeWindow();
+    }
+
+    private void LeaveTheMergeWindow() => time.Now += time.TimestampFrequency;
 
     private static FakeEnginePlayheads CreateInSeconds(Type type)
     {

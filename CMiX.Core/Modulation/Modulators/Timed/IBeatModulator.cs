@@ -1,9 +1,9 @@
 // SPDX-FileCopyrightText: 2017-2026 CloneProduction Shanghai Company Limited and CMiX contributors
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
-using System.Windows.Input;
 using CMiX.Core.Tempo;
 using CMiX.Foundation.BaseControls;
+using CommunityToolkit.Mvvm.Input;
 
 namespace CMiX.Core.Modulation.Modulators;
 
@@ -16,7 +16,7 @@ public interface IBeatModulator
 
     float BPM { get; }
 
-    ICommand MultiplyCommand { get; }
+    IRelayCommand MultiplyCommand { get; }
 
-    ICommand DivideCommand { get; }
+    IRelayCommand DivideCommand { get; }
 }

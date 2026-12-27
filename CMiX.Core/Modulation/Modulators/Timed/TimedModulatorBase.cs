@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2017-2026 CloneProduction Shanghai Company Limited and CMiX contributors
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
-using System.Windows.Input;
+using System.ComponentModel;
 using CMiX.Core.Tempo;
 using CMiX.Foundation.BaseControls;
 using CMiX.Foundation.Factories;
@@ -11,7 +11,7 @@ using CommunityToolkit.Mvvm.Input;
 namespace CMiX.Core.Modulation.Modulators;
 
 // A modulator that plays over a Timing, with a beat index, a center and a width.
-public abstract class TimedModulatorBase : ModulatorBase, IDisposable, IBeatModulator, ITimedModulator
+public abstract partial class TimedModulatorBase : ModulatorBase, IDisposable, IBeatModulator, ITimedModulator
 {
     protected TimedModulatorBase(PartFactory parts, MasterBeat masterBeat, TransactionManager transactions, ModulatorOutputReader outputs)
     {
@@ -19,9 +19,6 @@ public abstract class TimedModulatorBase : ModulatorBase, IDisposable, IBeatModu
         BeatIndex = parts.Value<int>();
         Center = parts.Value<float>();
         Width = parts.Value<float>();
-
-        MultiplyCommand = new RelayCommand(Multiply);
-        DivideCommand = new RelayCommand(Divide);
 
         _transactions = transactions;
         _outputs = outputs;
@@ -35,16 +32,15 @@ public abstract class TimedModulatorBase : ModulatorBase, IDisposable, IBeatModu
             UpdateAnimatedDouble();
         };
         BeatIndex.PropertyChanged += _onBPMChanged;
+        BeatIndex.PropertyChanged += OnBeatIndexChanged;
 
         MasterBeat = masterBeat;
     }
 
-    private readonly System.ComponentModel.PropertyChangedEventHandler _onBPMChanged;
+    private readonly PropertyChangedEventHandler _onBPMChanged;
     private readonly TransactionManager _transactions;
     private readonly ModulatorOutputReader _outputs;
 
-    public ICommand MultiplyCommand { get; set; }
-    public ICommand DivideCommand { get; set; }
     public Timing Timing { get; set; }
     public GenericValue<int> BeatIndex { get; set; }
 
@@ -155,21 +151,38 @@ public abstract class TimedModulatorBase : ModulatorBase, IDisposable, IBeatModu
     private const int MaxIndex = 4;
     private const int MinIndex = -4;
 
-    public void Multiply() => _transactions.RecordAsOneStep(this, () =>
-    {
-        if (BeatIndex.Value > MinIndex)
-            BeatIndex.Value--;
-    });
+    [RelayCommand(CanExecute = nameof(CanMultiply))]
+    public void Multiply() => StepRate(-1);
 
-    public void Divide() => _transactions.RecordAsOneStep(this, () =>
+    public bool CanMultiply() => BeatIndex.Value > MinIndex;
+
+    [RelayCommand(CanExecute = nameof(CanDivide))]
+    public void Divide() => StepRate(1);
+
+    public bool CanDivide() => BeatIndex.Value < MaxIndex;
+
+    // The commands ask again if they can act on the index.
+    private void OnBeatIndexChanged(object sender, PropertyChangedEventArgs e)
     {
-        if (BeatIndex.Value < MaxIndex)
-            BeatIndex.Value++;
-    });
+        if (e.PropertyName != nameof(GenericValue<int>.Value))
+            return;
+        MultiplyCommand.NotifyCanExecuteChanged();
+        DivideCommand.NotifyCanExecuteChanged();
+    }
+
+    private void StepRate(int indexChange)
+    {
+        int index = Math.Clamp(BeatIndex.Value + indexChange, MinIndex, MaxIndex);
+        if (index == BeatIndex.Value)
+            return;
+
+        _transactions.RecordAsOneStep(this, () => BeatIndex.Value = index);
+    }
 
     public virtual void Dispose()
     {
         BeatIndex.PropertyChanged -= _onBPMChanged;
+        BeatIndex.PropertyChanged -= OnBeatIndexChanged;
         if (_masterBeat is not null)
         {
             _masterBeat.BeatIndex.PropertyChanged -= _onBPMChanged;
