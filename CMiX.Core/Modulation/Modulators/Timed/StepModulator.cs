@@ -11,8 +11,8 @@ namespace CMiX.Core.Modulation.Modulators;
 // Plays a pattern of steps, one step for each loop of the Timing, in the order of the Direction.
 public class StepModulator : EasedModulatorBase
 {
-    public StepModulator(PartFactory parts, MasterBeat masterBeat, TransactionManager transactions)
-        : base(parts, masterBeat, transactions)
+    public StepModulator(PartFactory parts, MasterBeat masterBeat, TransactionManager transactions, ModulatorOutputReader outputs)
+        : base(parts, masterBeat, transactions, outputs)
     {
         Steps = parts.Value<StepPattern>().Labeled(nameof(Steps));
         StepCount = parts.Value<int>().Labeled(nameof(StepCount));
@@ -34,7 +34,7 @@ public class StepModulator : EasedModulatorBase
             return double.NaN;
 
         var count = Math.Clamp(StepCount.Value, 1, StepPattern.ValueCount);
-        var cycle = Timing.LoopsAt(AnimatedDouble, elapsedMilliseconds);
+        var cycle = Timing.LoopsAt(AnimatedDouble, TimeSinceStart(elapsedMilliseconds));
         var index = StepPatternMath.IndexAt(count, Direction.Value, cycle);
         return (index + 0.5) / count;
     }

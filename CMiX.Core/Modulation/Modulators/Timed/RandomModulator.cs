@@ -11,13 +11,13 @@ namespace CMiX.Core.Modulation.Modulators;
 // Picks a new random value of a Seed on each loop, over a length in beats of the master beat or in seconds, bent by the Easing.
 public class RandomModulator : EasedModulatorBase
 {
-    public RandomModulator(PartFactory parts, MasterBeat masterBeat, TransactionManager transactions)
-        : base(parts, masterBeat, transactions)
+    public RandomModulator(PartFactory parts, MasterBeat masterBeat, TransactionManager transactions, ModulatorOutputReader outputs)
+        : base(parts, masterBeat, transactions, outputs)
     {
         Seed = parts.Value<int>().Labeled(nameof(Seed));
     }
 
-    public override double PlayheadAt(double elapsedMilliseconds) => Timing.LoopPhaseAt(AnimatedDouble, elapsedMilliseconds);
+    public override double PlayheadAt(double elapsedMilliseconds) => Timing.LoopPhaseAt(AnimatedDouble, TimeSinceStart(elapsedMilliseconds));
 
     public GenericValue<int> Seed { get; set; }
 

@@ -13,7 +13,7 @@ namespace CMiX.Core.Modulation.Modulators;
 // A modulator that plays over a Timing, with a beat index, a center and a width.
 public abstract class TimedModulatorBase : ModulatorBase, IDisposable, IBeatModulator, ITimedModulator
 {
-    protected TimedModulatorBase(PartFactory parts, MasterBeat masterBeat, TransactionManager transactions)
+    protected TimedModulatorBase(PartFactory parts, MasterBeat masterBeat, TransactionManager transactions, ModulatorOutputReader outputs)
     {
         Timing = parts.Make<Timing>();
         BeatIndex = parts.Value<int>();
@@ -24,6 +24,7 @@ public abstract class TimedModulatorBase : ModulatorBase, IDisposable, IBeatModu
         DivideCommand = new RelayCommand(Divide);
 
         _transactions = transactions;
+        _outputs = outputs;
 
         _onBPMChanged = (s, e) =>
         {
@@ -40,6 +41,7 @@ public abstract class TimedModulatorBase : ModulatorBase, IDisposable, IBeatModu
 
     private readonly System.ComponentModel.PropertyChangedEventHandler _onBPMChanged;
     private readonly TransactionManager _transactions;
+    private readonly ModulatorOutputReader _outputs;
 
     public ICommand MultiplyCommand { get; set; }
     public ICommand DivideCommand { get; set; }
@@ -50,6 +52,45 @@ public abstract class TimedModulatorBase : ModulatorBase, IDisposable, IBeatModu
     public GenericValue<float> Width { get; set; }
 
     public abstract double PlayheadAt(double elapsedMilliseconds);
+
+    // The start of the first loop that the engine gave, and the time that it was taken. Both are times of the clock of the Studio.
+    private double _startMilliseconds;
+    private double _startTakenAt = double.NegativeInfinity;
+
+    // The time since the first loop started: from the engine, else from its last place, else since the last Resync.
+    // The last tick can come just before the Resync. That time counts as the Resync.
+    protected double TimeSinceStart(double elapsedMilliseconds)
+    {
+        TakeStart(elapsedMilliseconds);
+        var start = AnimatedDouble?.ResyncMilliseconds ?? 0;
+        if (_startTakenAt > start)
+            start = _startMilliseconds;
+
+        return Math.Max(0, elapsedMilliseconds - start);
+    }
+
+    private void TakeStart(double elapsedMilliseconds)
+    {
+        if (Timing.Timebase.Value != Timebase.Seconds)
+            return;
+
+        var length = Timing.LengthMilliseconds(AnimatedDouble);
+        if (!(length > 0) || EnginePlayhead() is not { } playhead)
+            return;
+
+        _startMilliseconds = elapsedMilliseconds - playhead.AgeMilliseconds - (playhead.Cycle + playhead.Phase) * length;
+        _startTakenAt = elapsedMilliseconds;
+    }
+
+    // The playhead of the engine, or null. In Pause the engine holds, so the age does not count.
+    private ModulatorPlayhead EnginePlayhead()
+    {
+        var playhead = _outputs.PlayheadOf(ID);
+        if (playhead is null || _masterBeat is not { Pause.Value: true })
+            return playhead;
+
+        return playhead with { AgeMilliseconds = 0 };
+    }
 
     private IAnimatedDouble _animatedDouble;
     public IAnimatedDouble AnimatedDouble

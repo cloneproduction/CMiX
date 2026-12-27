@@ -70,6 +70,9 @@ public static class CMiXServiceCollectionExtensions
         services.AddSingleton<ISyncTarget, ProjectSyncTarget>();
         services.AddSingleton<Func<SyncOptions, ISyncStore>>(_ => options => new RedisSyncStore(options));
         services.AddSingleton<SyncPeer>();
+        services.AddSingleton<ILatestMessages, RedisLatestMessages>();
+        services.AddSingleton<EngineMessages>();
+        services.AddSingleton<ModulatorOutputReader>();
 
         // The scan is last, so it skips each type that has a registration above.
         services.Scan(selector => selector

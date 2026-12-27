@@ -15,28 +15,6 @@ public class TimingTests
         (Timing)TestServiceProviderFactory.Create().GetRequiredService<ControlFactory>().Create(typeof(Timing));
 
     [Fact]
-    public void LoopPhaseAt_SecondsAfterAResync_CountsFromTheResync()
-    {
-        var timing = Create();
-        timing.Timebase.Value = Timebase.Seconds;
-        timing.Seconds.Value = 2;
-        var beat = new FakeAnimatedDouble { ResyncMilliseconds = 2500 };
-
-        Assert.Equal(0, timing.LoopPhaseAt(beat, 2500), 6);
-        Assert.Equal(0.25, timing.LoopPhaseAt(beat, 3000), 6);
-    }
-
-    [Fact]
-    public void LoopPhaseAt_SecondsAtATickJustBeforeTheResync_IsZero()
-    {
-        var timing = Create();
-        timing.Timebase.Value = Timebase.Seconds;
-        timing.Seconds.Value = 2;
-
-        Assert.Equal(0, timing.LoopPhaseAt(new FakeAnimatedDouble { ResyncMilliseconds = 2500 }, 2490), 6);
-    }
-
-    [Fact]
     public void Create_ANewTiming_IsOneBeatOrOneSecond()
     {
         var timing = Create();
@@ -54,7 +32,7 @@ public class TimingTests
     }
 
     [Fact]
-    public void LoopPhaseAt_Seconds_WrapsTheClockOnTheSeconds()
+    public void LoopPhaseAt_Seconds_WrapsTheTimeSinceTheStartOnTheSeconds()
     {
         var timing = Create();
         timing.Timebase.Value = Timebase.Seconds;
@@ -86,49 +64,24 @@ public class TimingTests
     [Theory]
     [InlineData(0, 0)]
     [InlineData(1250, 7)]
-    public void LoopsAt_BeatsBeforeAResync_IsTheLoopsOfTheBeat(double elapsed, int loops)
+    public void LoopsAt_Beats_IsTheLoopsOfTheBeat(double sinceStart, int loops)
     {
         var timing = Create();
 
-        Assert.Equal(loops, timing.LoopsAt(new FakeAnimatedDouble { Loops = loops }, elapsed));
-    }
-
-    [Theory]
-    [InlineData(2490, 0)]
-    [InlineData(4100, 7)]
-    public void LoopsAt_BeatsAfterAResync_IsTheLoopsOfTheBeat(double elapsed, int loops)
-    {
-        var timing = Create();
-        var beat = new FakeAnimatedDouble { Loops = loops, ResyncMilliseconds = 2500 };
-
-        Assert.Equal(loops, timing.LoopsAt(beat, elapsed));
+        Assert.Equal(loops, timing.LoopsAt(new FakeAnimatedDouble { Loops = loops }, sinceStart));
     }
 
     [Theory]
     [InlineData(1999, 0)]
     [InlineData(2000, 1)]
     [InlineData(5000, 2)]
-    public void LoopsAt_SecondsBeforeAResync_CountsTheSecondsFromZero(double elapsed, int loops)
+    public void LoopsAt_Seconds_CountsTheSecondsSinceTheStart(double sinceStart, int loops)
     {
         var timing = Create();
         timing.Timebase.Value = Timebase.Seconds;
         timing.Seconds.Value = 2;
 
-        Assert.Equal(loops, timing.LoopsAt(null, elapsed));
-    }
-
-    [Theory]
-    [InlineData(2490, 0)]
-    [InlineData(4499, 0)]
-    [InlineData(4500, 1)]
-    [InlineData(7000, 2)]
-    public void LoopsAt_SecondsAfterAResync_CountsTheSecondsFromTheResync(double elapsed, int loops)
-    {
-        var timing = Create();
-        timing.Timebase.Value = Timebase.Seconds;
-        timing.Seconds.Value = 2;
-
-        Assert.Equal(loops, timing.LoopsAt(new FakeAnimatedDouble { ResyncMilliseconds = 2500 }, elapsed));
+        Assert.Equal(loops, timing.LoopsAt(null, sinceStart));
     }
 
     [Fact]
@@ -137,10 +90,9 @@ public class TimingTests
         var timing = Create();
         timing.Timebase.Value = Timebase.Seconds;
         timing.Seconds.Value = 2;
-        var beat = new FakeAnimatedDouble { ResyncMilliseconds = 2500 };
 
-        Assert.Equal(1, timing.LoopsAt(beat, 4500));
-        Assert.Equal(0, timing.LoopPhaseAt(beat, 4500), 6);
+        Assert.Equal(1, timing.LoopsAt(null, 2000));
+        Assert.Equal(0, timing.LoopPhaseAt(null, 2000), 6);
     }
 
     [Theory]

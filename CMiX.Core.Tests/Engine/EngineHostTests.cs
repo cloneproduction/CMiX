@@ -1,6 +1,9 @@
 using CMiX.Core.Compositing;
 using CMiX.Core.DependencyInjection;
 using CMiX.Core.Engine;
+using CMiX.Core.Factories;
+using CMiX.Core.Modulation.Modulators;
+using CMiX.Core.Tempo;
 using CMiX.Core.Tests.Support;
 using CMiX.Foundation.Networking;
 using CMiX.Foundation.Networking.Messages;
@@ -17,8 +20,11 @@ public class EngineHostTests
     private static SyncOptions EngineOptions => SyncOptions.Defaults with { PeerName = "Engine" };
 
     // A host with the real graph and an in-memory store, so no test connects to Redis.
-    private static EngineHost CreateHost(InMemorySyncStore store) => new(services =>
+    private static EngineHost CreateHost(InMemorySyncStore store) => CreateHost(store, new FakeLatestMessages());
+
+    private static EngineHost CreateHost(InMemorySyncStore store, FakeLatestMessages messages) => new(services =>
     {
+        services.AddSingleton<ILatestMessages>(messages);
         services.AddSingleton<Func<SyncOptions, ISyncStore>>(_ => _ => store);
         services.AddSingleton(provider =>
         {
@@ -99,6 +105,25 @@ public class EngineHostTests
 
         Assert.Equal(64, custom.ServiceProvider.GetRequiredService<SyncPeer>().ReadBatch);
         Assert.Equal(256, standard.ServiceProvider.GetRequiredService<SyncPeer>().ReadBatch);
+    }
+
+    [Theory]
+    [InlineData(typeof(LFOModulator))]
+    [InlineData(typeof(CurveModulator))]
+    [InlineData(typeof(StepModulator))]
+    [InlineData(typeof(RandomModulator))]
+    public void Create_AModulatorInTheEngine_StartsNoMessages(Type type)
+    {
+        var messages = new FakeLatestMessages();
+        using var host = CreateHost(new InMemorySyncStore(), messages);
+        host.Start(EngineOptions);
+
+        var modulator = (TimedModulatorBase)host.ServiceProvider.GetRequiredService<ControlFactory>().Create(type);
+        modulator.Timing.Timebase.Value = Timebase.Seconds;
+        modulator.PlayheadAt(1000);
+
+        Assert.Empty(messages.StartedOptions);
+        Assert.Equal(0, messages.ReadCount);
     }
 
     [Fact]

@@ -13,8 +13,8 @@ namespace CMiX.Core.Modulation.Modulators;
 // Plays a curve over a length in beats of the master beat or in seconds. Loop plays it again and again. Once plays it one time after Play.
 public class CurveModulator : TimedModulatorBase
 {
-    public CurveModulator(PartFactory parts, MasterBeat masterBeat, TransactionManager transactions)
-        : base(parts, masterBeat, transactions)
+    public CurveModulator(PartFactory parts, MasterBeat masterBeat, TransactionManager transactions, ModulatorOutputReader outputs)
+        : base(parts, masterBeat, transactions, outputs)
     {
         Curve = parts.Value<Curve>().Labeled(nameof(Curve));
         Mode = parts.Value<CurvePlayMode>().Labeled(nameof(Mode));
@@ -46,12 +46,12 @@ public class CurveModulator : TimedModulatorBase
     }
 
     // The place of the playhead on the curve, from 0 to 1, at a time of the clock of the Studio.
-    // Loop in Beats is the phase of the beat. Loop in Seconds wraps the clock on the length.
+    // Loop in Beats is the phase of the beat. Loop in Seconds wraps the time since the start on the length.
     // Once runs from the last Play to the end and holds there; before the first Play it is at the end.
     public override double PlayheadAt(double elapsedMilliseconds)
     {
         if (Mode.Value == CurvePlayMode.Loop)
-            return Timing.LoopPhaseAt(AnimatedDouble, elapsedMilliseconds);
+            return Timing.LoopPhaseAt(AnimatedDouble, TimeSinceStart(elapsedMilliseconds));
 
         var length = Timing.LengthMilliseconds(AnimatedDouble);
         if (double.IsNaN(length) || length <= 0)
