@@ -103,13 +103,7 @@ public class NumericInput : TemplatedControl, IModeTemporary
 
     // A commit of a text that is not a number and not an expression raises it. The value does not change.
     public static readonly RoutedEvent<EvaluationFailedEventArgs> EvaluationFailedEvent =
-        RoutedEvent.Register<NumericInput, EvaluationFailedEventArgs>(nameof(EvaluationFailed), RoutingStrategies.Bubble);
-
-    public event EventHandler<EvaluationFailedEventArgs>? EvaluationFailed
-    {
-        add => AddHandler(EvaluationFailedEvent, value);
-        remove => RemoveHandler(EvaluationFailedEvent, value);
-    }
+        RoutedEvent.Register<NumericInput, EvaluationFailedEventArgs>("EvaluationFailed", RoutingStrategies.Bubble);
 
     static NumericInput()
     {
@@ -201,7 +195,7 @@ public class NumericInput : TemplatedControl, IModeTemporary
     }
 
     // Only a commit of the edit changes Value. An empty text keeps the value.
-    // A text that is not a number or an expression keeps the value and raises EvaluationFailed.
+    // A text that is not a number or an expression keeps the value and raises EvaluationFailedEvent.
     private void OnTextChanged()
     {
         if (_edit is not { IsInMode: true })

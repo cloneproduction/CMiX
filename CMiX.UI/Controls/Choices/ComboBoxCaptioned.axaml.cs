@@ -6,7 +6,6 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
-using Avalonia.Styling;
 using CMiX.UI.Controls.Parts;
 
 namespace CMiX.UI.Controls.Choices;
@@ -56,15 +55,6 @@ public partial class ComboBoxCaptioned : SelectorCaptioned
     {
         get => GetValue(IsSearchableProperty);
         set => SetValue(IsSearchableProperty, value);
-    }
-
-    // The theme of the inner box. Null keeps the theme of a ComboBox. ComboBoxIconName shows the icon of each value before its name.
-    public static readonly StyledProperty<ControlTheme?> ComboBoxThemeProperty =
-        AvaloniaProperty.Register<ComboBoxCaptioned, ControlTheme?>(nameof(ComboBoxTheme));
-    public ControlTheme? ComboBoxTheme
-    {
-        get => GetValue(ComboBoxThemeProperty);
-        set => SetValue(ComboBoxThemeProperty, value);
     }
 
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)

@@ -27,14 +27,6 @@ public partial class TextBoxEditable : UserControl, IModeTemporary
         set => SetValue(IsEditingProperty, value);
     }
 
-    public static readonly StyledProperty<bool> IsSelectedProperty =
-        AvaloniaProperty.Register<TextBoxEditable, bool>(nameof(IsSelected));
-    public bool IsSelected
-    {
-        get => GetValue(IsSelectedProperty);
-        set => SetValue(IsSelectedProperty, value);
-    }
-
     public static readonly StyledProperty<string> TextProperty =
         AvaloniaProperty.Register<TextBoxEditable, string>(nameof(Text), defaultBindingMode: BindingMode.TwoWay);
     public string Text

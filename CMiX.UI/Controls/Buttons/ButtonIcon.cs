@@ -8,7 +8,7 @@ using CMiX.UI.Popups.Frames;
 namespace CMiX.UI.Controls.Buttons;
 
 // A Button that shows one icon. IconKey names the icon. Tip is the tooltip. An empty Tip gives no tooltip.
-// TipShortcut and TipDescription add lines to the tooltip (see TipContent). DisabledReason is the line that explains why the button does
+// TipShortcut adds the shortcut to the tooltip (see TipContent). DisabledReason is the line that explains why the button does
 // nothing: it shows in the tooltip while the button is disabled, and the tooltip shows on a disabled button then.
 public class ButtonIcon : Button
 {
@@ -40,15 +40,6 @@ public class ButtonIcon : Button
         set => SetValue(TipShortcutProperty, value);
     }
 
-    public static readonly StyledProperty<string?> TipDescriptionProperty =
-        AvaloniaProperty.Register<ButtonIcon, string?>(nameof(TipDescription));
-
-    public string? TipDescription
-    {
-        get => GetValue(TipDescriptionProperty);
-        set => SetValue(TipDescriptionProperty, value);
-    }
-
     public static readonly StyledProperty<string?> DisabledReasonProperty =
         AvaloniaProperty.Register<ButtonIcon, string?>(nameof(DisabledReason));
 
@@ -62,12 +53,12 @@ public class ButtonIcon : Button
     {
         base.OnPropertyChanged(change);
 
-        if (change.Property == TipProperty || change.Property == TipShortcutProperty || change.Property == TipDescriptionProperty
+        if (change.Property == TipProperty || change.Property == TipShortcutProperty
             || change.Property == DisabledReasonProperty || change.Property == IsEffectivelyEnabledProperty)
             UpdateTip();
     }
 
-    // A plain Tip is a string. With a shortcut, a description or a reason, the tip is a TipContent.
+    // A plain Tip is a string. With a shortcut or a reason, the tip is a TipContent.
     private void UpdateTip()
     {
         if (string.IsNullOrEmpty(Tip))
@@ -77,7 +68,7 @@ public class ButtonIcon : Button
         }
 
         var reason = IsEffectivelyEnabled || string.IsNullOrEmpty(DisabledReason) ? null : DisabledReason;
-        ToolTip.SetTip(this, TipShortcut is null && TipDescription is null && reason is null ? Tip : new TipContent(Tip, TipShortcut, TipDescription, reason));
+        ToolTip.SetTip(this, TipShortcut is null && reason is null ? Tip : new TipContent(Tip, TipShortcut, Reason: reason));
         ToolTip.SetShowOnDisabled(this, !string.IsNullOrEmpty(DisabledReason));
     }
 }

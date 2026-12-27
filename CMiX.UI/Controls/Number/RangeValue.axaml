@@ -15,20 +15,12 @@
 
         <ui:DragValue
             Caption="{Binding LeftCaption, ElementName=rangeValue}"
-            LargeChange="{Binding LargeChange, ElementName=rangeValue}"
-            Maximum="{Binding Maximum, ElementName=rangeValue}"
-            Minimum="{Binding Minimum, ElementName=rangeValue}"
-            SmallChange="{Binding SmallChange, ElementName=rangeValue}"
             Theme="{StaticResource DragValueInlineCaption}"
             ResetCommand="{Binding LeftResetCommand, ElementName=rangeValue}"
             Value="{Binding LeftValue, ElementName=rangeValue, Mode=TwoWay}" />
 
         <ui:DragValue
             Caption="{Binding RightCaption, ElementName=rangeValue}"
-            LargeChange="{Binding LargeChange, ElementName=rangeValue}"
-            Maximum="{Binding Maximum, ElementName=rangeValue}"
-            Minimum="{Binding Minimum, ElementName=rangeValue}"
-            SmallChange="{Binding SmallChange, ElementName=rangeValue}"
             Theme="{StaticResource DragValueInlineCaption}"
             ResetCommand="{Binding RightResetCommand, ElementName=rangeValue}"
             Value="{Binding RightValue, ElementName=rangeValue, Mode=TwoWay}" />

@@ -62,36 +62,4 @@ public partial class RangeValue : UserControl
         get => GetValue(RightResetCommandProperty);
         set => SetValue(RightResetCommandProperty, value);
     }
-
-    public static readonly StyledProperty<double> MaximumProperty =
-        AvaloniaProperty.Register<RangeValue, double>(nameof(Maximum), 10000.0);
-    public double Maximum
-    {
-        get => GetValue(MaximumProperty);
-        set => SetValue(MaximumProperty, value);
-    }
-
-    public static readonly StyledProperty<double> MinimumProperty =
-        AvaloniaProperty.Register<RangeValue, double>(nameof(Minimum), -10000.0);
-    public double Minimum
-    {
-        get => GetValue(MinimumProperty);
-        set => SetValue(MinimumProperty, value);
-    }
-
-    public static readonly StyledProperty<double> SmallChangeProperty =
-        AvaloniaProperty.Register<RangeValue, double>(nameof(SmallChange), DragValue.DefaultSmallChange);
-    public double SmallChange
-    {
-        get => GetValue(SmallChangeProperty);
-        set => SetValue(SmallChangeProperty, value);
-    }
-
-    public static readonly StyledProperty<double> LargeChangeProperty =
-        AvaloniaProperty.Register<RangeValue, double>(nameof(LargeChange), DragValue.DefaultLargeChange);
-    public double LargeChange
-    {
-        get => GetValue(LargeChangeProperty);
-        set => SetValue(LargeChangeProperty, value);
-    }
 }

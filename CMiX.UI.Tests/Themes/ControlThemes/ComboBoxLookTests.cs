@@ -85,6 +85,19 @@ public class ComboBoxLookTests
     }
 
     [AvaloniaFact]
+    public void Show_AComboBoxCaptioned_HasTheTemplateOfAComboBoxCMiX()
+    {
+        var plain = new ComboBoxCMiX { ItemsSource = Items, SelectedItem = "A", Width = 200 };
+        var captioned = new ComboBoxCaptioned { Caption = "Mode", ItemsSource = Items, SelectedItem = "A", Width = 200 };
+        TestWindow.Show(plain, 300, 100);
+        TestWindow.Show(captioned, 300, 100);
+
+        Assert.NotNull(plain.Template);
+        Assert.Null(Inner(captioned).Theme);
+        Assert.Same(plain.Template, Inner(captioned).Template);
+    }
+
+    [AvaloniaFact]
     public void Show_AComboBoxCaptioned_PaintsNoFillAroundItsCombo()
     {
         var captioned = new ComboBoxCaptioned { Caption = "Mode", ItemsSource = Items, SelectedItem = "A", Width = 200 };

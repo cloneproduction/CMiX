@@ -37,13 +37,7 @@ public class DragValueWheelTests
     }
 
     [AvaloniaFact]
-    public void WheelChange_Default_IsAHundredth()
-    {
-        Assert.Equal(0.01, new DragValue().WheelChange);
-    }
-
-    [AvaloniaFact]
-    public void Wheel_CtrlUpAndDown_StepsByWheelChange()
+    public void Wheel_CtrlUpAndDown_StepsByAHundredth()
     {
         var drag = Show(new DragValue { Value = 0.5 });
 
@@ -66,7 +60,7 @@ public class DragValueWheelTests
     }
 
     [AvaloniaFact]
-    public void Wheel_CtrlShift_StepsATenthOfWheelChange()
+    public void Wheel_CtrlShift_StepsByAThousandth()
     {
         var drag = Show(new DragValue { Value = 0.5 });
 

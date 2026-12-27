@@ -116,7 +116,7 @@ public class NumericInputTests
     {
         var input = StartEdit(4, NumberKind.Decimal);
         var errors = new List<string>();
-        input.EvaluationFailed += (_, e) => errors.Add(e.Error);
+        input.AddHandler(NumericInput.EvaluationFailedEvent, (_, e) => errors.Add(e.Error));
 
         EditBox(input).Text = "2*";
         input.Commit();
@@ -132,7 +132,7 @@ public class NumericInputTests
     {
         var input = StartEdit(1, NumberKind.Decimal);
         var count = 0;
-        input.EvaluationFailed += (_, _) => count++;
+        input.AddHandler(NumericInput.EvaluationFailedEvent, (_, _) => count++);
 
         EditBox(input).Text = "2*3";
         input.Commit();
@@ -148,7 +148,7 @@ public class NumericInputTests
     {
         var input = StartEdit(4, NumberKind.Decimal);
         var count = 0;
-        input.EvaluationFailed += (_, _) => count++;
+        input.AddHandler(NumericInput.EvaluationFailedEvent, (_, _) => count++);
 
         EditBox(input).Text = text;
         input.Commit();

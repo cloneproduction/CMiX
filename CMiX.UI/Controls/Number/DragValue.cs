@@ -6,7 +6,6 @@ using System.Windows.Input;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
-using Avalonia.Controls.Templates;
 using Avalonia.Data;
 using Avalonia.Input;
 using Avalonia.Interactivity;
@@ -169,7 +168,7 @@ public class DragValue : TemplatedControl, IValueText, ICaptioned, IEditableValu
         if (!WheelStepRules.IsStepFor(this, e) || IsEditing || IsReadOnly)
             return;
 
-        AdjustValue(Kind.WheelStepOf(e, WheelChange));
+        AdjustValue(Kind.WheelStepOf(e, WheelStep));
         e.Handled = true;
     }
 
@@ -253,15 +252,7 @@ public class DragValue : TemplatedControl, IValueText, ICaptioned, IEditableValu
     }
 
     // The value change per wheel event with Ctrl. Ctrl and Shift give a tenth of it.
-    public const double DefaultWheelChange = 0.01;
-
-    public static readonly StyledProperty<double> WheelChangeProperty =
-        AvaloniaProperty.Register<DragValue, double>(nameof(WheelChange), DefaultWheelChange, defaultBindingMode: BindingMode.TwoWay);
-    public double WheelChange
-    {
-        get => GetValue(WheelChangeProperty);
-        set => SetValue(WheelChangeProperty, value);
-    }
+    private const double WheelStep = 0.01;
 
     public static readonly StyledProperty<bool> IsEditingProperty =
         AvaloniaProperty.Register<DragValue, bool>(nameof(IsEditing), false, defaultBindingMode: BindingMode.TwoWay);
@@ -302,15 +293,6 @@ public class DragValue : TemplatedControl, IValueText, ICaptioned, IEditableValu
     {
         get => GetValue(TrailingContentProperty);
         set => SetValue(TrailingContentProperty, value);
-    }
-
-    // Draws the value inside the value area. The data of the template is the value as text.
-    public static readonly StyledProperty<IDataTemplate?> DisplayTemplateProperty =
-        AvaloniaProperty.Register<DragValue, IDataTemplate?>(nameof(DisplayTemplate));
-    public IDataTemplate? DisplayTemplate
-    {
-        get => GetValue(DisplayTemplateProperty);
-        set => SetValue(DisplayTemplateProperty, value);
     }
 
     public static readonly StyledProperty<ICommand> ResetCommandProperty =

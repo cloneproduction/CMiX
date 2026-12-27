@@ -5,12 +5,11 @@ using System;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Documents;
-using Avalonia.Media;
 using CMiX.UI.Search;
 
 namespace CMiX.UI.Controls.Texts;
 
-// A TextBlock that draws the letters of HighlightText in its text in HighlightForeground, AccentHoverBrush by default.
+// A TextBlock that draws the letters of HighlightText in its text in AccentHoverBrush.
 public class TextBlockHighlighted : TextBlock
 {
     private const string HighlightBrushKey = "AccentHoverBrush";
@@ -24,15 +23,6 @@ public class TextBlockHighlighted : TextBlock
         set => SetValue(HighlightTextProperty, value);
     }
 
-    public static readonly StyledProperty<IBrush?> HighlightForegroundProperty =
-        AvaloniaProperty.Register<TextBlockHighlighted, IBrush?>(nameof(HighlightForeground));
-
-    public IBrush? HighlightForeground
-    {
-        get => GetValue(HighlightForegroundProperty);
-        set => SetValue(HighlightForegroundProperty, value);
-    }
-
     // The styles of the TextBlock apply to this control as well.
     protected override Type StyleKeyOverride => typeof(TextBlock);
 
@@ -43,7 +33,7 @@ public class TextBlockHighlighted : TextBlock
     {
         base.OnPropertyChanged(change);
 
-        if (change.Property == TextProperty || change.Property == HighlightTextProperty || change.Property == HighlightForegroundProperty)
+        if (change.Property == TextProperty || change.Property == HighlightTextProperty)
             ShowHighlight();
     }
 
@@ -79,11 +69,7 @@ public class TextBlockHighlighted : TextBlock
     private Run CreateHighlightRun(string letters)
     {
         var run = new Run(letters);
-        if (HighlightForeground is not null)
-            run.Foreground = HighlightForeground;
-        else
-            run.Bind(TextElement.ForegroundProperty, run.GetResourceObservable(HighlightBrushKey));
-
+        run.Bind(TextElement.ForegroundProperty, run.GetResourceObservable(HighlightBrushKey));
         return run;
     }
 }

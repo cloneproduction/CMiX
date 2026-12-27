@@ -186,18 +186,28 @@ public class DragValueTests
     }
 
     [AvaloniaFact]
-    public void RangeValue_Steps_AreTheDragValueSteps()
+    public void RangeValue_BothSides_HaveTheLimitsAndTheStepsOfADragValue()
     {
+        var plain = new DragValue();
         var range = new RangeValue();
+        TestWindow.Show(range, 400, 100);
 
-        Assert.Equal(DragValue.DefaultLargeChange, range.LargeChange);
-        Assert.Equal(DragValue.DefaultSmallChange, range.SmallChange);
+        var sides = range.GetVisualDescendants().OfType<DragValue>().ToList();
+
+        Assert.Equal(2, sides.Count);
+        Assert.All(sides, side =>
+        {
+            Assert.Equal(plain.Minimum, side.Minimum);
+            Assert.Equal(plain.Maximum, side.Maximum);
+            Assert.Equal(plain.SmallChange, side.SmallChange);
+            Assert.Equal(plain.LargeChange, side.LargeChange);
+        });
     }
 
-    // The themes share one template and draw the value with DisplayTemplate. DragValueInlineCaption shows the caption part.
+    // The themes share one template and draw the value as DisplayText. DragValueInlineCaption shows the caption part.
 
     [AvaloniaFact]
-    public void DisplayTemplate_Default_ShowsTheValueWithThreeDecimals()
+    public void DisplayText_Default_ShowsTheValueWithThreeDecimals()
     {
         var drag = new DragValue { Value = 1.5 };
         TestWindow.Show(drag, 300, 100);
@@ -206,7 +216,7 @@ public class DragValueTests
     }
 
     [AvaloniaFact]
-    public void DisplayTemplate_Integer_ShowsAWholeNumber()
+    public void DisplayText_Integer_ShowsAWholeNumber()
     {
         var drag = new DragValueInteger { Value = 7 };
         TestWindow.Show(drag, 300, 100);

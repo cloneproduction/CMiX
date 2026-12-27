@@ -10,12 +10,4 @@
             ToolTip.Tip="{Binding}" />
     </DataTemplate>
 
-    <!-- The icon of a value, then the name of the value. -->
-    <DataTemplate x:Key="DataTemplateValueIconName">
-        <ui:ContentIconName
-            HorizontalAlignment="Center"
-            IconKey="{Binding Converter={StaticResource ValueToIconKey}}"
-            Text="{Binding}" />
-    </DataTemplate>
-
 </ResourceDictionary>

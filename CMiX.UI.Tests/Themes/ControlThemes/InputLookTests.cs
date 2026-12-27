@@ -205,7 +205,7 @@ public class InputLookTests
 
         var template = Tokens.Get<object>("DataTemplateValueText");
         Assert.Same(template, Parts.Find<ContentPresenter>(slider, "textDisplay").ContentTemplate);
-        Assert.Same(template, drag.DisplayTemplate);
+        Assert.Same(template, Parts.Find<ContentPresenter>(drag, "PART_Display").ContentTemplate);
     }
 
     // A text at the edge of a box starts PaddingContent and SpacingContent from the outer edge.

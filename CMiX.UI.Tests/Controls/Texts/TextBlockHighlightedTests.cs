@@ -5,7 +5,6 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Documents;
 using Avalonia.Headless.XUnit;
-using Avalonia.Media;
 using CMiX.UI.Controls.Texts;
 using CMiX.UI.Tests.Support;
 using Xunit;
@@ -19,14 +18,14 @@ public class TextBlockHighlightedTests
         block.Inlines?.OfType<Run>().Select(run => run.Text ?? "").ToArray() ?? [];
 
     [AvaloniaFact]
-    public void HighlightText_APartOfTheText_DrawsThoseLettersInTheHighlightForeground()
+    public void HighlightText_APartOfTheText_DrawsThoseLettersInTheirOwnRun()
     {
-        var block = new TextBlockHighlighted { Text = "Blur", HighlightForeground = Brushes.Gold };
+        var block = new TextBlockHighlighted { Text = "Blur" };
 
         block.HighlightText = "lu";
 
         Assert.Equal(new[] { "B", "lu", "r" }, RunTextsOf(block));
-        Assert.Same(Brushes.Gold, block.HighlightRun!.Foreground);
+        Assert.Equal("lu", block.HighlightRun!.Text);
         Assert.Equal("Blur", block.Text);
     }
 
@@ -47,7 +46,7 @@ public class TextBlockHighlightedTests
     }
 
     [AvaloniaFact]
-    public void HighlightForeground_NotSet_IsTheAccentHoverBrush()
+    public void HighlightText_InAShownText_DrawsTheLettersInTheAccentHoverBrush()
     {
         var block = new TextBlockHighlighted { Text = "Blur", HighlightText = "lu" };
         var window = TestWindow.Show(block, 200, 100);

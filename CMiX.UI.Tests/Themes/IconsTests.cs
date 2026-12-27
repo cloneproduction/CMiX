@@ -125,35 +125,7 @@ public class IconsTests
     }
 
     [AvaloniaFact]
-    public void DataTemplateValueIconName_InAListBoxCaptioned_ShowsTheIconAndTheNameOfEachItem()
-    {
-        var keys = new Dictionary<Align, string>
-        {
-            { Align.Left, "AlignLeft" },
-            { Align.Center, "AlignCenter" },
-            { Align.Right, "AlignRight" },
-        };
-        foreach (var pair in keys)
-            Icons.RegisterValue(pair.Key, pair.Value);
-
-        var editor = new ListBoxCaptioned
-        {
-            Caption = "Align",
-            ItemsSource = keys.Keys.ToArray(),
-            ItemTemplate = Tokens.Get<IDataTemplate>("DataTemplateValueIconName"),
-            Width = 300,
-        };
-        TestWindow.Show(editor, 400, 100);
-
-        var items = editor.GetVisualDescendants().OfType<ListBoxItem>().ToList();
-
-        Assert.Equal(keys.Count, items.Count);
-        Assert.Equal(keys.Values, items.Select(item => item.GetVisualDescendants().OfType<AppIcon>().Single().IconKey));
-        Assert.Equal(keys.Keys.Select(value => value.ToString()), items.Select(item => item.GetVisualDescendants().OfType<TextBlock>().Single().Text));
-    }
-
-    [AvaloniaFact]
-    public void DataTemplateValueIconName_InAComboBoxCaptioned_ShowsTheIconAndTheNameInTheBoxAndInTheDropDown()
+    public void DataTemplateValueIcon_InAComboBoxCaptioned_ShowsTheIconInTheBoxAndInTheDropDown()
     {
         var keys = new Dictionary<Corner, string>
         {
@@ -168,7 +140,7 @@ public class IconsTests
         {
             Caption = "Anchor",
             ItemsSource = keys.Keys.ToArray(),
-            ItemTemplate = Tokens.Get<IDataTemplate>("DataTemplateValueIconName"),
+            ItemTemplate = Tokens.Get<IDataTemplate>("DataTemplateValueIcon"),
             SelectedItem = Corner.Second,
             Width = 300,
         };
@@ -177,7 +149,6 @@ public class IconsTests
         var combo = editor.GetVisualDescendants().OfType<ComboBox>().Single();
         var box = Parts.Find<ToggleButton>(combo, "toggle").Presenter!;
         Assert.Equal("AnchorCenter", box.GetVisualDescendants().OfType<AppIcon>().Single().IconKey);
-        Assert.Equal("Second", box.GetVisualDescendants().OfType<TextBlock>().Single().Text);
 
         combo.IsDropDownOpen = true;
         Dispatcher.UIThread.RunJobs();
@@ -185,44 +156,6 @@ public class IconsTests
         var popup = combo.GetVisualDescendants().OfType<Popup>().Single();
         var items = popup.Child!.GetVisualDescendants().OfType<ComboBoxItem>().ToList();
         Assert.Equal(keys.Values, items.Select(item => item.GetVisualDescendants().OfType<AppIcon>().Single().IconKey));
-        Assert.Equal(keys.Keys.Select(value => value.ToString()), items.Select(item => item.GetVisualDescendants().OfType<TextBlock>().Single().Text));
-        combo.IsDropDownOpen = false;
-    }
-
-    [AvaloniaFact]
-    public void ComboBoxIconName_AsTheThemeOfAComboBoxCaptioned_ShowsTheIconAndTheNameInTheBoxAndInTheDropDown()
-    {
-        var keys = new Dictionary<Corner, string>
-        {
-            { Corner.First, "AnchorTopLeft" },
-            { Corner.Second, "AnchorCenter" },
-            { Corner.Third, "AnchorBottomRight" },
-        };
-        foreach (var pair in keys)
-            Icons.RegisterValue(pair.Key, pair.Value);
-
-        var editor = new ComboBoxCaptioned
-        {
-            Caption = "Anchor",
-            ItemsSource = keys.Keys.ToArray(),
-            ComboBoxTheme = Tokens.Theme("ComboBoxIconName"),
-            SelectedItem = Corner.Second,
-            Width = 300,
-        };
-        TestWindow.Show(editor, 400, 100);
-
-        var combo = editor.GetVisualDescendants().OfType<ComboBox>().Single();
-        var box = Parts.Find<ToggleButton>(combo, "toggle").Presenter!;
-        Assert.Equal("AnchorCenter", box.GetVisualDescendants().OfType<AppIcon>().Single().IconKey);
-        Assert.Equal("Second", box.GetVisualDescendants().OfType<TextBlock>().Single().Text);
-
-        combo.IsDropDownOpen = true;
-        Dispatcher.UIThread.RunJobs();
-
-        var popup = combo.GetVisualDescendants().OfType<Popup>().Single();
-        var items = popup.Child!.GetVisualDescendants().OfType<ComboBoxItem>().ToList();
-        Assert.Equal(keys.Values, items.Select(item => item.GetVisualDescendants().OfType<AppIcon>().Single().IconKey));
-        Assert.Equal(keys.Keys.Select(value => value.ToString()), items.Select(item => item.GetVisualDescendants().OfType<TextBlock>().Single().Text));
         combo.IsDropDownOpen = false;
     }
 }
