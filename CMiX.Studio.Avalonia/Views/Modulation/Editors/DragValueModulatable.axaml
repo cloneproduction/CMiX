@@ -9,6 +9,7 @@
     d:DesignWidth="400">
 
     <ui:DragValue
+        x:Name="dragValue"
         ui:PositionedControl.Position="{Binding (ui:PositionedControl.Position), ElementName=dragValueModulatable}"
         Caption="{Binding Caption, ElementName=dragValueModulatable, Mode=OneWay}"
         ui:ControlTitle.Text="{Binding (ui:ControlTitle.Text), ElementName=dragValueModulatable}"
