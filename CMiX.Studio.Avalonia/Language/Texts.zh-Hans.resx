@@ -302,7 +302,7 @@
     <value>键位映射</value>
   </data>
   <data name="Language" xml:space="preserve">
-    <value>语言</value>
+    <value>语言 (Language)</value>
   </data>
   <data name="Last Applied Id" xml:space="preserve">
     <value>最后应用的 ID</value>

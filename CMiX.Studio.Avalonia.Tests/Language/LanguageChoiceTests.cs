@@ -22,7 +22,7 @@ public class LanguageChoiceTests
     {
         var table = LanguageChoice.Chinese.Table();
 
-        Assert.Equal("语言", table.Of("Language"));
+        Assert.Equal("语言 (Language)", table.Of("Language"));
         Assert.Equal("保存与加载", table.Of("Save & Load"));
     }
 

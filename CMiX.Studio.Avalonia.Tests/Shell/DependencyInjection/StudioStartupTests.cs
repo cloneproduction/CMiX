@@ -128,7 +128,7 @@ public class StudioStartupTests : IDisposable
         {
             chinese.GetRequiredService<StudioStartup>().CreateMainWindow();
 
-            Assert.Equal("语言", wordAtTheWindow);
+            Assert.Equal("语言 (Language)", wordAtTheWindow);
         }
         finally
         {

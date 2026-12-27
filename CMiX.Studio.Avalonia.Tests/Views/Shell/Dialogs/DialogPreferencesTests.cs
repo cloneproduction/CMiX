@@ -697,7 +697,7 @@ public class DialogPreferencesTests : IDisposable
             Assert.Equal(["界面", "保存与加载", "键位映射", "同步"], Tabs(dialog).Select(tab => tab.Header as string));
             var chinese = TextsOfThePages(window, preferences);
 
-            Assert.Superset(new HashSet<string> { "语言", "简体中文", "页脚", "日志" }, chinese[PreferencesPage.Interface].ToHashSet());
+            Assert.Superset(new HashSet<string> { "语言 (Language)", "简体中文", "页脚", "日志" }, chinese[PreferencesPage.Interface].ToHashSet());
             Assert.Superset(new HashSet<string> { "全部重置", "编辑", "树", "撤销", "检查" }, chinese[PreferencesPage.Keymap].ToHashSet());
             Assert.Superset(new HashSet<string> { "状态", "未启动", "连接", "还原" }, chinese[PreferencesPage.Sync].ToHashSet());
             // The entry of the temp folder is the one text that is still English.

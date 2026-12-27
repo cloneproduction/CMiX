@@ -40,7 +40,7 @@ public class LanguageWatcherTests : IDisposable
 
         watcher.Attach();
 
-        Assert.Equal("语言", UiText.Of("Language"));
+        Assert.Equal("语言 (Language)", UiText.Of("Language"));
         Assert.Empty(log.All);
     }
 
@@ -54,7 +54,7 @@ public class LanguageWatcherTests : IDisposable
         state.Language = LanguageChoice.Chinese;
         state.Language = LanguageChoice.English;
 
-        Assert.Equal(["语言", "Language"], words);
+        Assert.Equal(["语言 (Language)", "Language"], words);
         Assert.Empty(log.All);
     }
 
@@ -74,7 +74,7 @@ public class LanguageWatcherTests : IDisposable
         Assert.Equal(1, warning.Count);
 
         state.Language = LanguageChoice.Chinese;
-        Assert.Equal("语言", UiText.Of("Language"));
+        Assert.Equal("语言 (Language)", UiText.Of("Language"));
         state.Language = french;
 
         // The Log counts a text that comes again.
