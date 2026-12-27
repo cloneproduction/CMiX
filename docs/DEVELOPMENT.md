@@ -293,8 +293,8 @@ Layer 8f3c...                                saved
 `ItemIds` computes the IDs with `DerivedId.Of`, so the Studio and the engine have the same ones. The name is the name
 of the C# property, not the name that the user types. The project has the one fixed ID, `ManagerIDs.Project`.
 `ItemIds` also gives each list its owner, `CollectionManager.Owner`: the item that the list is a part of.
-`OutputRules` goes up from a stack, from list to owner, to find the root item above it and its output. The old engine
-path still uses `TextureListProcessor`, which goes up from a texture to find the groups that show it. No item stores
+`OutputRules` goes up from a stack, from list to owner, to find the root item above it and its output. `TextureListProcessor`
+goes up from a texture, from list to owner, to find the items that show it. The two engine paths use it. No item stores
 its group, so an item can be in several groups.
 
 `ModelMapper` saves and loads a control. It copies each property that the control and its model share by name. To add
@@ -446,7 +446,8 @@ The rules of an apply:
 
 A texture can be in many lists: each list shows the same texture. The render list reads a texture once for each
 context whose steps use it (`RenderStepProcessor.GetTextureSourceIds`). The old engine path renders a texture when a
-visible list of the group holds it (`TextureListProcessor`).
+visible list of the group holds it (`RenderListProcessor.GetTextureSourceIds`). The two paths find the textures with
+`TextureListProcessor`. Step 10.1 of the composable tree plan removes the old path: it must keep `TextureListProcessor`.
 
 `PrefabManager.DuplicateItem` copies an item:
 
@@ -518,7 +519,7 @@ The folders of `Views` are:
   `Assignment` holds the button that assigns a modulator (`ButtonModulatorAssign`). The controls of `Editors`,
   `Assignment` and `Modulators` that are not views keep the one namespace `CMiX.Studio.Avalonia.Views.Modulation`.
 - `Views/Entities`: the views of a text and of a fullscreen quad, and the panel of an entity (`PanelEntity`).
-- `Views/Compositing`: the views of a composition and of a layer, with their list, cards, settings and the effects of a layer (`TabLayerPostFX`).
+- `Views/Compositing`: the view of a group (`Composition`), the view of a scene (`TabLayerPostFX`), and the parts of a composable: its panel (`PanelComposable`), its list, its entry, its toggles, its settings and the Output setting (`SettingsOutput`).
 - `Views/Rendering`: the views of the ambient occlusion and the local reflection, and the output mappings. `Cameras` and `Lights` hold the views of a camera and of a light, each with the view of its settings.
 - `Views/Materials`: the views of a material. `Views/Transformation`: the views of a transform.
 - `Views/Texturing`: the texture views. The subfolders `Filters` and `Sources` hold the filter and the source views.
@@ -531,7 +532,7 @@ The folders of `Views` are:
 - `Views/Tree`: the view `PanelProjectTree` and its parts. See [tree.md](tree.md).
 - `Views/Shell`: the views of the parts that run the application:
   - `Views/Shell/Networking`: the panels, the settings and the converters of the sync.
-  - `Views/Shell/Areas`: the side panel `PanelSide`, the inspector `PanelInspector`, the main tabs `PanelMainTabs` and their tabs.
+  - `Views/Shell/Areas`: the side panel `PanelSide`, the inspector `PanelInspector`, the main tabs `PanelMainTabs` (Entities, Textures, Cameras and Lights) and the Project panel `TabSettings`.
   - `Views/Shell/Menus`: the main menu, the Add panels, the entry menu `ContextMenuPrefab` and its table of entries `EntryMenuActions`.
   - `Views/Shell/Keyboard`: the keys and the focus between the panels.
   - `Views/Shell/Dialogs`: the dialog window, its owner and its view locator.
@@ -680,7 +681,7 @@ The user picks Preview in the list of a side panel. The panel shows the image th
 The bar of the panel holds the sources: the Preview toggle, then the numbers 1 to 9 of the output slots, as the Output setting of the
 inspector. A number whose output no visible root item uses (`OutputRules.UsedOutputs`) is greyed and cannot be clicked. Preview shows
 the item of the tree, with its name and the pin. An output shows the whole picture of that output. The source is saved per area in studio-settings.json (`Source` of `AreaSettings`). A source whose output
-is no longer used shows Preview, and comes back when its output comes back.
+is no longer used shows Preview, and comes back when its output comes back. A click on the Preview toggle removes that kept output, so the panel stays on Preview.
 
 ### The path
 
@@ -705,7 +706,14 @@ The code is in `CMiX.Studio.Avalonia/Preview` and `CMiX.Studio.Avalonia/Views/Pr
 Only the engine on the Studio PC draws the preview. The patch sets `RenderStepProcessor.DrawsPreview` on that machine. It is not synced and not saved. With `DrawsPreview` on, the render list holds two more kinds of context, both whole and not tiled:
 
 - The preview context renders the item that the Preview shows (`Project.PreviewItem`). `PreviewTarget` is the target of its last step.
-- The final context of an output renders all the root items of that output and the root filters, as one stack. `FinalOutputs` lists the outputs that have one, from the lowest. `GetFinalOutputTarget(output)` gives the target of its last step.
+  - A group, a scene or a texture renders whole. Another item, as an entity or an own filter, gives its nearest owner that renders.
+  - A filter of the stack of a group shows that group up to the place of the filter. A hidden filter shows the items below its place.
+  - A root filter shows its result on the output of the nearest item below it: the wall of that output, made from the root items up to the filter. With no item on an output below it, the Preview is empty.
+- The final context of an output renders the steps of the wall of that output, then the blend of its pictures. So a root filter runs one time for each run of items of the output, and the final image is the picture of the wall. `FinalOutputs` lists the outputs that have one, from the lowest. `GetFinalOutputTarget(output)` gives the target of its last step.
+
+The engine keeps one filter object for each key of `FilterKeys`. A key holds the id of the filter and the key of its step (`RenderStep.FilterKeyOf`). The key of a step starts with what its context renders: the number of an output of the wall, `worn/` and the id of the worn composable, `preview/` or `final/`. So a key stays the same when the number of a context changes, and a filter with a memory, as Echo, keeps its pictures.
+
+`Project.PreviewItem` is in the project file and on the wire. `ProjectStateHash` leaves it out, so a selection in the tree does not mark the project as changed.
 
 In `CMiX_ENGINE.Definitions.vl`, `StackProcessor` gives the texture of `PreviewTarget` to `CMiXCompositionOutput`. There it goes to `ChangeFormat` with `R8G8B8A8_UNorm_SRgb`, scaled down to the preview size, then to `SpoutSender` with the name `CMiX Preview`. In `StackProcessor`, a ForEach over `FinalOutputs` sends the texture of `GetFinalOutputTarget` through `ChangeFormat` to a `SpoutSender` with the name `CMiX Output` and the number of the output.
 
@@ -1012,7 +1020,8 @@ of the project: Output Mappings and Redis Addresses. No menu entry opens it: the
 
 ### The tree
 
-`AreaTree` has the `Root` and `Maximized`. A node is an `AreaLeaf` or an `AreaSplit`. A leaf holds only a `Key`, the `Key` of a choice.
+`AreaTree` has the `Root` and `Maximized`. A node is an `AreaLeaf` or an `AreaSplit`. A leaf holds a `Key`, the `Key` of a choice, and two texts
+that the panel of the area reads and writes: `Source` (the output of a Preview panel) and `PanelSettings` (the toggles of a tree).
 The tree never knows what an area shows. A split has a `SplitDirection`, a `Ratio` (the share of the first child) and two children.
 `SplitDirection.Horizontal` puts the children side by side. `SplitDirection.Vertical` puts one above the other. The menu words follow
 Blender: a Vertical Split makes a vertical edge, so it uses `SplitDirection.Horizontal`.
