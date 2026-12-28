@@ -13,11 +13,11 @@ public static class TreeDragNote
 
     // The key is the gesture that opens the card at once.
     public static string OfNearCard(TreeDragLook look, TreeNode card, string key) =>
-        UiText.Format("Move into {0}. Grey entries can not take it. {1} opens {2} now.", NameOf(look), key, card.Header);
+        UiText.Format("Move into {0}. Grey entries can not take it. {1} opens {2} now.", NameOf(look), key, card.ShownName);
 
     // With no near card or no key, the note is the plain note.
     public static string WithNearCard(TreeDragLook look, TreeNode? card, string? key) =>
         card is not null && key is not null ? OfNearCard(look, card, key) : Of(look);
 
-    private static string NameOf(TreeDragLook look) => look.HolderNode?.Header ?? UiText.Of("the project");
+    private static string NameOf(TreeDragLook look) => look.HolderNode?.ShownName ?? UiText.Of("the project");
 }

@@ -95,6 +95,23 @@ public class ContextMenuPrefabTests : IDisposable
     }
 
     [AvaloniaFact]
+    public void Open_TheSlotMenuInChinese_HasTheShownNameAsTitle()
+    {
+        var (manager, list) = ShowSlotList(EntryMenuKind.Slot, 2);
+        ((IPrefab)manager.ManagerData.Items[0]).Name.Value = "Entity.001";
+        ((IPrefab)manager.ManagerData.Items[1]).Name.Value = "Light";
+
+        LanguageScope.RunInChinese(() =>
+        {
+            OpenMenu(EntryAt(list, 0));
+            Assert.Equal("实体.001", PopupTitle.GetText(EntryAt(list, 0).ContextMenu!));
+
+            OpenMenu(EntryAt(list, 1));
+            Assert.Equal("Light", PopupTitle.GetText(EntryAt(list, 1).ContextMenu!));
+        });
+    }
+
+    [AvaloniaFact]
     public void Open_TheSlotMenu_DisablesTheMovesThatCannotMoveTheItem()
     {
         var (_, list) = ShowSlotList(EntryMenuKind.Slot, 3);

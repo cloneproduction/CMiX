@@ -1,5 +1,2 @@
-Gate
 H
-HigherMid
-LowerMid
 V

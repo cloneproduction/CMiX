@@ -5,9 +5,12 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Windows.Input;
+using CMiX.Core.Factories;
 using CMiX.Core.Modulation;
 using CMiX.Core.Modulation.Modulators;
 using CMiX.Foundation;
+using CMiX.Studio.Avalonia.Prefabs;
+using CMiX.Studio.Avalonia.Tree.Add;
 using CMiX.UI.Language;
 using CommunityToolkit.Mvvm.Input;
 
@@ -16,6 +19,9 @@ namespace CMiX.Studio.Avalonia.Views.Modulation;
 // One entry of the modulator assign menu.
 public sealed class ModulatorOutputChoice
 {
+    // The context of the name of an output in the table of the texts.
+    public const string OutputContext = "ModulatorOutput|";
+
     private const string ModulatorSuffix = " Modulator";
 
     private ModulatorOutputChoice(string label, bool isAssigned, ICommand? command, ModulatorOutputSelection? selection)
@@ -65,13 +71,32 @@ public sealed class ModulatorOutputChoice
     private static string LabelOf(ModulatorOutputSelection selection) => LabelOf(selection.Modulator, selection.Output);
 
     // "Random Modulator" with the output "Value" gives "Random Value". The tooltip of the assign button uses it too.
-    public static string LabelOf(IModulator? modulator, IModulatorOutput? output)
-    {
-        var modulatorName = modulator?.Name?.Value;
-        if (modulatorName is not null && modulatorName.EndsWith(ModulatorSuffix, StringComparison.Ordinal))
-            modulatorName = modulatorName[..^ModulatorSuffix.Length];
+    public static string LabelOf(IModulator? modulator, IModulatorOutput? output) => $"{NameOf(modulator)} {NameOf(output)}";
 
-        var outputName = output is IAddressedOutput addressed ? addressed.Address : output?.Name;
-        return $"{modulatorName} {outputName}";
+    private static string? NameOf(IModulator? modulator)
+    {
+        var name = modulator?.Name?.Value;
+        if (modulator is null || name is null)
+            return null;
+
+        if (name == TypeDisplayName.DefaultNameOf(modulator.GetType()))
+            return AddableTypes.ShownLabelOf(modulator.GetType());
+
+        if (name.EndsWith(ModulatorSuffix, StringComparison.Ordinal))
+            return name[..^ModulatorSuffix.Length];
+
+        return ItemNames.Of(name, modulator);
+    }
+
+    // The project saves the name of the output, so only the label is translated. The user types the address of a Redis output.
+    private static string? NameOf(IModulatorOutput? output)
+    {
+        if (output is null)
+            return null;
+
+        if (output is IAddressedOutput addressed && addressed.Address != output.Name)
+            return addressed.Address;
+
+        return UiText.Of(OutputContext + output.Name);
     }
 }

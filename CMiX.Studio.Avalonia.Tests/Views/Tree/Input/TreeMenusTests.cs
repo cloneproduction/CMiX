@@ -9,6 +9,7 @@ using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
+using CMiX.Core.Prefabs;
 using CMiX.Studio.Avalonia.Shell.Areas;
 using CMiX.Studio.Avalonia.Shell.Settings.Shortcuts;
 using CMiX.Studio.Avalonia.Tests.Support;
@@ -282,6 +283,21 @@ public class TreeMenusTests : IDisposable
         Assert.True(screen.Menu?.IsOpen);
         Assert.Equal(selected.Header, MenuTitle(screen));
         Assert.True(MenuBox(screen).Contains(point));
+    }
+
+    [AvaloniaFact]
+    public void RightClick_AnEntryInChinese_HasTheShownNameAsTitle()
+    {
+        var screen = Show();
+        var node = screen.LayerNode(2);
+        ((IPrefab)node.Item!).Name.Value = "Layer.002";
+        Settle(screen.Window);
+
+        LanguageScope.RunInChinese(() =>
+        {
+            screen.Window.RightClick(screen.Window.CenterOf(screen.EntryOf(node)));
+            Assert.Equal("图层.002", MenuTitle(screen));
+        });
     }
 
     [AvaloniaFact]

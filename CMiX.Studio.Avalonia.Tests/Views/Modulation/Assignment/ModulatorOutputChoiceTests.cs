@@ -160,6 +160,93 @@ public class ModulatorOutputChoiceTests : IDisposable
         Assert.EndsWith(" Value", entries[0].Label);
     }
 
+    private static string[] LabelsOf(IModulator modulator) =>
+        modulator.Outputs.Select(output => ModulatorOutputChoice.LabelOf(modulator, output)).ToArray();
+
+    [AvaloniaFact]
+    public void LabelOf_DefaultNamesInChineseThenInEnglish_HasTheWordsOfTheLanguage()
+    {
+        var (_, random, fft) = CreateBlurWithModulators();
+
+        LanguageScope.ChangeTwoTimes(
+            () =>
+            {
+                Assert.Equal(["随机 数值"], LabelsOf(random));
+                Assert.Equal(["FFT 低频", "FFT 中低频", "FFT 中高频", "FFT 高频"], LabelsOf(fft));
+            },
+            () =>
+            {
+                Assert.Equal(["Random Value"], LabelsOf(random));
+                Assert.Equal(["FFT Bass", "FFT LowerMid", "FFT HigherMid", "FFT High"], LabelsOf(fft));
+            });
+    }
+
+    [AvaloniaTheory]
+    [InlineData("Random Modulator.001", "Random Modulator.001 Value", "随机调制器.001 数值")]
+    [InlineData("Blur", "Blur Value", "Blur 数值")]
+    [InlineData("Random", "Random Value", "Random 数值")]
+    [InlineData("Wind Modulator", "Wind Value", "Wind 数值")]
+    public void LabelOf_ACopyOrATypedName_TranslatesOnlyTheDefaultName(string name, string english, string chinese)
+    {
+        var (_, random, _) = CreateBlurWithModulators();
+        random.Name.Value = name;
+
+        Assert.Equal([english], LabelsOf(random));
+        LanguageScope.RunInChinese(() => Assert.Equal([chinese], LabelsOf(random)));
+    }
+
+    // The label of a type in English is its default name with no word Modulator.
+    [AvaloniaFact]
+    public void LabelOf_EveryTypeInEnglish_IsTheNameOfTheProjectAndTheSavedNameOfTheOutput()
+    {
+        var factory = TestServiceProviderFactory.Create().GetRequiredService<ControlFactory>();
+        var modulators = typeof(IModulator).Assembly.GetTypes()
+            .Where(type => type is { IsAbstract: false, IsInterface: false } && typeof(IModulator).IsAssignableFrom(type))
+            .Select(type => (IModulator)factory.Create(type))
+            .ToList();
+        Assert.True(modulators.Count > 5, $"Only {modulators.Count} types were found. The search is broken.");
+
+        Assert.All(modulators, modulator =>
+        {
+            var defaultName = TypeDisplayName.DefaultNameOf(modulator.GetType());
+            var name = defaultName.Replace(" Modulator", string.Empty);
+            modulator.Name.Value = defaultName;
+            Assert.Equal(modulator.Outputs.Select(output => $"{name} {output.Name}"), LabelsOf(modulator));
+        });
+    }
+
+    [AvaloniaFact]
+    public void LabelOf_ARedisModulatorInChinese_KeepsTheAddress()
+    {
+        var (blur, _, _) = CreateBlurWithModulators();
+        blur.ModulatorManager.AddItem(typeof(RedisFloatModulator));
+        var modulator = blur.ModulatorManager.ManagerData.Items.OfType<RedisFloatModulator>().Single();
+
+        LanguageScope.RunInChinese(() => Assert.Equal(["Redis 浮点 数值"], LabelsOf(modulator)));
+
+        modulator.Registry.AddressManager.AddItem(typeof(RedisAddress));
+        var address = (RedisAddress)modulator.Registry.AddressManager.SelectedItem;
+        address.Value = "Bass";
+        modulator.SelectedAddress = address;
+
+        LanguageScope.RunInChinese(() => Assert.Equal(["Redis 浮点 Bass"], LabelsOf(modulator)));
+    }
+
+    [AvaloniaFact]
+    public void Command_OfAnOutputEntryInChinese_BindsTheSavedNameOfTheOutput()
+    {
+        var (blur, random, fft) = CreateBlurWithModulators();
+
+        LanguageScope.RunInChinese(() =>
+        {
+            var entries = ModulatorOutputChoice.Build(Selections(random, fft), blur.Radius);
+            entries.Single(entry => entry.Label == "FFT 低频").Command!.Execute(null);
+        });
+
+        Assert.Same(fft, blur.Radius.BoundModulator);
+        Assert.Equal("Bass", blur.Radius.BoundOutputName);
+    }
+
     [AvaloniaFact]
     public void IsAssigned_ABoundOutput_IsTrueOnlyForThatOutput()
     {

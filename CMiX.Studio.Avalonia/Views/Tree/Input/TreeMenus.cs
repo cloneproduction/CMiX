@@ -144,7 +144,7 @@ internal sealed class TreeMenus : TreeBehavior
             entry,
             TreeMenuKind.Of(node),
             () => TargetPlace.Reached(node.Owner, node.Item),
-            () => node.Header,
+            () => node.ShownName,
             gestureOf: command => project.Shortcuts[command],
             groupItems: project.GroupItemsCommand);
 }

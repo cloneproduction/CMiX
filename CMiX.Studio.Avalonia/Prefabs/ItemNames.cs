@@ -6,6 +6,7 @@ using System.Text.RegularExpressions;
 using CMiX.Core.Factories;
 using CMiX.Core.Prefabs;
 using CMiX.Core.Rendering;
+using CMiX.Foundation;
 using CMiX.UI.Language;
 
 namespace CMiX.Studio.Avalonia.Prefabs;
@@ -16,6 +17,9 @@ public static class ItemNames
 {
     // The numbers of the copies: ".001", ".1" and ".001.001". A name with no number passes too.
     private static readonly Regex CopyNumbers = new(@"^(\.[0-9]+)*\z", RegexOptions.Compiled);
+
+    // For a message. Empty when the item has no name.
+    public static string Of(IControl? item) => Of((item as IPrefab)?.Name.Value, item) ?? string.Empty;
 
     public static string? Of(string? name, object? item)
     {

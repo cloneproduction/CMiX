@@ -14,6 +14,7 @@ using CMiX.Core.Rendering.Cameras;
 using CMiX.Core.Rendering.Lights;
 using CMiX.Foundation;
 using CMiX.Foundation.BaseControls;
+using CMiX.Studio.Avalonia.Prefabs;
 using CMiX.Studio.Avalonia.Tree.Add;
 using CMiX.Studio.Avalonia.Tree.Badges;
 using CMiX.Studio.Avalonia.Tree.Drag;
@@ -99,6 +100,9 @@ public sealed partial class TreeNode : ObservableObject, IDisposable
 
     public static int KindDepthUnder(TreeNode? parent, TreeCategory? category) =>
         parent is null ? 0 : parent.KindDepth + (parent.Category is not null && category is not null && parent.Category != category ? 1 : 0);
+
+    // Header in the language of the application, for a message.
+    public string ShownName => ItemNames.Of(Header, Item) ?? string.Empty;
 
     public object? InspectorContent => Item;
 

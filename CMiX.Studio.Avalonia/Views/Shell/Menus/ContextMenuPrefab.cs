@@ -7,7 +7,6 @@ using System.Windows.Input;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.VisualTree;
-using CMiX.Core.Prefabs;
 using CMiX.Core.Prefabs.Managers;
 using CMiX.Foundation;
 using CMiX.Studio.Avalonia.Prefabs;
@@ -77,7 +76,7 @@ public static class ContextMenuPrefab
         return builder.Build();
     }
 
-    private static Func<string> NameOf(Control entry) => () => (entry.DataContext as IPrefab)?.Name.Value?.Trim() ?? string.Empty;
+    private static Func<string> NameOf(Control entry) => () => ItemNames.Of(entry.DataContext as IControl).Trim();
 
     private static TextBoxEditable? FirstNameBox(Control entry) => entry.GetVisualDescendants().OfType<TextBoxEditable>().FirstOrDefault();
 

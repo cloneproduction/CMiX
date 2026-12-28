@@ -390,6 +390,21 @@ public class ProjectTreeAddGroupsTests
         GroupOf(tree.GetAddGroups(node), "Content").Items.Single(item => item.Id == TreeAddIds.ExistingCamera)
             .Group!.Items.Single(item => item.Id == TreeAddIds.ForExistingItem(camera));
 
+    [AvaloniaFact]
+    public void GetAddGroups_ExistingCameraInChinese_TranslatesOnlyItsDefaultName()
+    {
+        var (scene, _, _, camera) = CameraOnPlanet();
+        string HeaderOfCamera() => scene.Tree.GetAddGroups(scene.LayerNodeOfA(1))
+            .SelectMany(group => group.Items).Single(item => item.Id == TreeAddIds.ExistingCamera)
+            .Group!.Items.Single(item => item.Id == TreeAddIds.ForExistingItem(camera)).Header;
+
+        LanguageScope.RunInChinese(() => Assert.Equal("Camera A", HeaderOfCamera()));
+
+        camera.Name.Value = "Camera.001";
+        LanguageScope.RunInChinese(() => Assert.Equal("摄像机.001", HeaderOfCamera()));
+        Assert.Equal("Camera.001", HeaderOfCamera());
+    }
+
     [Fact]
     public void Execute_ExistingCameraOnMoon_PutsCameraAIntoMoonInOneUndoStep()
     {

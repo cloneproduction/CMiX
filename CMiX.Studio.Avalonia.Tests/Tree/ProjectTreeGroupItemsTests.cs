@@ -107,6 +107,20 @@ public class ProjectTreeGroupItemsTests
         AssertRefused(scene, GroupItemsRules.CannotLeaveText(scene.LayerOfA(0).Name.Value));
     }
 
+    [AvaloniaFact]
+    public void RefusalOf_ASceneWithItsDefaultNameInChinese_NamesTheSceneInChinese()
+    {
+        var scene = TreeFixtures.CreateScene([2]);
+        scene.LayerOfA(0).Name.Value = "Layer.001";
+        scene.LayerOfA(0).ModelEntityManager.AddItem(typeof(Entity));
+        scene.LayerOfA(1).ModelEntityManager.AddExistingItem((IPrefab)scene.LayerOfA(0).ModelEntityManager.ManagerData.Items[0]);
+        var row = scene.LayerNodeOfA(0);
+
+        LanguageScope.RunInChinese(() =>
+            Assert.Equal(GroupItemsRules.CannotLeaveText("图层.001"), GroupItemsRules.RefusalOf([row], row)));
+        Assert.Equal(GroupItemsRules.CannotLeaveText("Layer.001"), GroupItemsRules.RefusalOf([row], row));
+    }
+
     // Each press of the key leaves the tree as it was and writes the same line, so the Log counts it.
     private static void AssertRefused(TreeFixtures.Scene scene, string text)
     {

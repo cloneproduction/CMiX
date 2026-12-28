@@ -21,17 +21,6 @@ namespace CMiX.Studio.Avalonia.Tests.Prefabs;
 
 public class ItemNamesTests
 {
-    private const string HiddenInMenu = "no menu offers the type, so its short name has no word";
-
-    // The types whose shown default name does not start with the shown short name, and why.
-    private static readonly (Type Type, string Reason)[] OtherWords =
-    [
-        (typeof(BillboardModifier), HiddenInMenu),
-        (typeof(CharWriterModifier), HiddenInMenu),
-        (typeof(RenderRandomEntityModifier), HiddenInMenu),
-        (typeof(RenderSequenceEntityModifier), HiddenInMenu),
-    ];
-
     private static IControl Create(Type type) =>
         TestServiceProviderFactory.Create().GetRequiredService<ControlFactory>().Create(type);
 
@@ -140,13 +129,10 @@ public class ItemNamesTests
             var wrong = items
                 .Select(item => (Type: item.GetType(), Name: ItemNames.Of(TypeDisplayName.DefaultNameOf(item.GetType()), item)!))
                 .Where(shown => !shown.Name.StartsWith(AddableTypes.ShownLabelOf(shown.Type), StringComparison.Ordinal))
+                .Select(shown => $"{shown.Type.Name}: {AddableTypes.ShownLabelOf(shown.Type)} and {shown.Name}")
                 .ToList();
 
-            var unknown = wrong.Where(shown => OtherWords.All(other => other.Type != shown.Type))
-                .Select(shown => $"{shown.Type.Name}: {AddableTypes.ShownLabelOf(shown.Type)} and {shown.Name}");
-            Assert.True(!unknown.Any(), string.Join(Environment.NewLine, unknown));
-            Assert.All(OtherWords, other => Assert.Contains(wrong, shown => shown.Type == other.Type));
-            Assert.All(OtherWords, other => Assert.DoesNotContain(other.Type, AddableTypes.AllModifiers()));
+            Assert.True(wrong.Count == 0, string.Join(Environment.NewLine, wrong));
         });
     }
 }

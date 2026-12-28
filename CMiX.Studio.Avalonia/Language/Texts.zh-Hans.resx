@@ -238,6 +238,9 @@
   <data name="Bias" xml:space="preserve">
     <value>偏差</value>
   </data>
+  <data name="Billboard" xml:space="preserve">
+    <value>公告板</value>
+  </data>
   <data name="Billboard Modifier" xml:space="preserve">
     <value>公告板修改器</value>
   </data>
@@ -452,6 +455,9 @@
   </data>
   <data name="Channels" xml:space="preserve">
     <value>通道</value>
+  </data>
+  <data name="Char Writer" xml:space="preserve">
+    <value>逐字显示</value>
   </data>
   <data name="Char Writer Modifier" xml:space="preserve">
     <value>逐字显示修改器</value>
@@ -1092,6 +1098,9 @@
   <data name="Gamma Value" xml:space="preserve">
     <value>伽马值</value>
   </data>
+  <data name="Gate" xml:space="preserve">
+    <value>门控</value>
+  </data>
   <data name="Gaussian" xml:space="preserve">
     <value>高斯</value>
   </data>
@@ -1246,6 +1255,9 @@
     <value>高反差保留</value>
   </data>
   <data name="Higher Mid" xml:space="preserve">
+    <value>中高频</value>
+  </data>
+  <data name="HigherMid" xml:space="preserve">
     <value>中高频</value>
   </data>
   <data name="Highlights" xml:space="preserve">
@@ -1632,6 +1644,9 @@
   <data name="Lower Mid" xml:space="preserve">
     <value>中低频</value>
   </data>
+  <data name="LowerMid" xml:space="preserve">
+    <value>中低频</value>
+  </data>
   <data name="Luma" xml:space="preserve">
     <value>灰度</value>
   </data>
@@ -1820,6 +1835,12 @@
   </data>
   <data name="Modulator" xml:space="preserve">
     <value>调制器</value>
+  </data>
+  <data name="ModulatorOutput|High" xml:space="preserve">
+    <value>高频</value>
+  </data>
+  <data name="ModulatorOutput|Value" xml:space="preserve">
+    <value>数值</value>
   </data>
   <data name="Modulators" xml:space="preserve">
     <value>调制器</value>
@@ -2433,8 +2454,14 @@
   <data name="Rename" xml:space="preserve">
     <value>重命名</value>
   </data>
+  <data name="Render Random Entity" xml:space="preserve">
+    <value>随机渲染实体</value>
+  </data>
   <data name="Render Random Entity Modifier" xml:space="preserve">
     <value>随机渲染实体修改器</value>
+  </data>
+  <data name="Render Sequence Entity" xml:space="preserve">
+    <value>顺序渲染实体</value>
   </data>
   <data name="Render Sequence Entity Modifier" xml:space="preserve">
     <value>顺序渲染实体修改器</value>

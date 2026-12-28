@@ -30,6 +30,7 @@ using CMiX.Studio.Avalonia.Tree.Add;
 using CMiX.Studio.Avalonia.Tree.Kinds;
 using CMiX.Studio.Avalonia.Tree.Nodes;
 using CMiX.Studio.Avalonia.Views.Assets;
+using CMiX.Studio.Avalonia.Views.Modulation;
 using CMiX.Studio.Avalonia.Views.Shell.Networking;
 using CMiX.Studio.Avalonia.Views.Texturing;
 using CMiX.Studio.Avalonia.Views.Tree;
@@ -163,7 +164,9 @@ internal static class ShownTexts
             Collect(factory.Create(type), type.Name, 0);
 
         var addable = new[] { typeof(IModulator), typeof(ITextureFilter), typeof(ITextureSource) }.SelectMany(AddableTypes.ForInterface);
-        foreach (var type in AddableTypes.AllModifiers().Concat(addable))
+        // No menu offers a hidden modifier, but the text of a refused drop names it.
+        var hidden = typeof(HiddenInMenuAttribute).Assembly.GetTypes().Where(type => type.IsDefined(typeof(HiddenInMenuAttribute), false));
+        foreach (var type in AddableTypes.AllModifiers().Concat(addable).Concat(hidden))
             texts.Add(new ShownText(AddableTypes.TextKeyOf(type), "type of the Core", type.Name));
 
         return texts;
@@ -183,7 +186,7 @@ internal static class ShownTexts
                 return;
 
             if (value is IModulator modulator)
-                texts.AddRange(modulator.Outputs.Select(output => new ShownText(output.Name, "output of a modulator", owner)));
+                texts.AddRange(modulator.Outputs.Select(output => new ShownText(ModulatorOutputChoice.OutputContext + output.Name, "output of a modulator", owner)));
 
             foreach (var property in value.GetType().GetProperties(BindingFlags.Public | BindingFlags.Instance))
             {

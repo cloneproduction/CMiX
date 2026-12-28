@@ -19,7 +19,7 @@ using Layer = CMiX.Core.Compositing.Layer;
 
 namespace CMiX.Studio.Avalonia.Tests.Tree.Drop;
 
-// The reasons of a refused drop in the two languages. The names of the items stay as the project has them.
+// The reasons of a refused drop in the two languages. A default name is translated, a name that a user typed stays.
 public class TreeDropTextTests
 {
     // The scenes S1 and S2 of the group A share the entity E. The group B has one scene.
@@ -43,6 +43,10 @@ public class TreeDropTextTests
     [InlineData(typeof(Blur), typeof(Entity), "Cannot put Filter in Entity", "无法将滤镜放入实体")]
     [InlineData(typeof(Layer), typeof(Composition), "Cannot put Scene in Group", "无法将场景放入组")]
     [InlineData(typeof(ZoomModifier), typeof(Layer), "Cannot put Zoom modifier in Scene", "无法将变焦修改器放入场景")]
+    [InlineData(typeof(BillboardModifier), typeof(Layer), "Cannot put Billboard modifier in Scene", "无法将公告板修改器放入场景")]
+    [InlineData(typeof(CharWriterModifier), typeof(Layer), "Cannot put Char Writer modifier in Scene", "无法将逐字显示修改器放入场景")]
+    [InlineData(typeof(RenderRandomEntityModifier), typeof(Layer), "Cannot put Render Random Entity modifier in Scene", "无法将随机渲染实体修改器放入场景")]
+    [InlineData(typeof(RenderSequenceEntityModifier), typeof(Layer), "Cannot put Render Sequence Entity modifier in Scene", "无法将顺序渲染实体修改器放入场景")]
     public void CannotHold_AnItemAndAnOwner_NamesTheirKinds(Type itemType, Type ownerType, string english, string chinese)
     {
         var item = Created(itemType);
@@ -58,6 +62,42 @@ public class TreeDropTextTests
 
         LanguageScope.RunInChinese(() =>
             Assert.Equal("\"A\"不能接收\"B\"", TreeDropText.CannotTake(scene.LayerNodeOfA(0).List!, scene.NodeB)));
+    }
+
+    // The same scene with the default names.
+    private static Scene CreateSceneWithDefaultNames()
+    {
+        var scene = CreateNamedScene();
+        ((IPrefab)scene.LayerOfA(0).ModelEntityManager.ManagerData.Items[0]).Name.Value = "Entity";
+        scene.A.Name.Value = "Composition";
+        scene.B.Name.Value = "Composition.001";
+        scene.LayerOfA(0).Name.Value = "Layer";
+        scene.LayerOfA(1).Name.Value = "Layer.001";
+        return scene;
+    }
+
+    [AvaloniaFact]
+    public void EveryText_DefaultNamesInChinese_TranslatesEachName()
+    {
+        var scene = CreateSceneWithDefaultNames();
+        var source = scene.LayerNodeOfA(0);
+        var entity = source.Rows<EntitiesGroup>()[0];
+
+        LanguageScope.RunInChinese(() =>
+        {
+            var ofScene = TreeDropText.DescribeBlock(source, scene.NodeB, DropPosition.Inside, [(IPrefab)entity.Item!]);
+            var ofEntity = TreeDropText.DescribeBlock(entity, scene.NodeB, DropPosition.Inside, [scene.LayerOfA(1)]);
+            var refusal = TreeDropText.DescribeRefusal(source, scene.NodeB, DropPosition.Inside, "X");
+
+            Assert.Equal("\"合成\"不能接收\"合成.001\"", TreeDropText.CannotTake(source.List!, scene.NodeB));
+            Assert.Equal("场景\"图层\"和\"图层.001\"也包含它", TreeDropText.AlsoHeldBy([scene.LayerOfA(0), scene.LayerOfA(1)]));
+            Assert.Contains("\"实体\"", TreeDropText.SharesWithOtherLayers([(IPrefab)entity.Item!]));
+            Assert.Equal("\"图层\"已在\"合成\"中", TreeDropText.AlreadyIn(source, scene.A));
+            Assert.StartsWith("无法将\"图层\"移到\"合成.001\"。\n此场景与\"合成\"的其他场景共用条目：实体。\n", ofScene.ReplaceLineEndings("\n"));
+            Assert.StartsWith("无法将\"实体\"移到\"合成.001\"。\n\"合成\"的其他场景也使用此条目：\"图层.001\"。\n", ofEntity.ReplaceLineEndings("\n"));
+            Assert.StartsWith("无法将\"图层\"移到\"合成.001\"。\n", refusal.ReplaceLineEndings("\n"));
+        });
+        Assert.Equal("\"Layer\" is already in \"Composition\"", TreeDropText.AlreadyIn(source, scene.A));
     }
 
     [AvaloniaFact]

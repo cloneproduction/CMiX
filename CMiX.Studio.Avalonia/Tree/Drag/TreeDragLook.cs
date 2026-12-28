@@ -79,7 +79,7 @@ public sealed class TreeDragLook
         foreach (var entry in entries.Where(entry => entry.IsNewScene))
         {
             var holder = entries.FirstOrDefault(shown => shown.Key.Equals(entry.Key.Parent))?.Node;
-            scenes[entry.Key] = TreeNewScene.Under(holder, live.NodeOf(entry.Key.Model)?.Header ?? string.Empty);
+            scenes[entry.Key] = TreeNewScene.Under(holder, live.NodeOf(entry.Key.Model)?.ShownName ?? string.Empty);
         }
 
         return scenes;

@@ -1,7 +1,9 @@
 // SPDX-FileCopyrightText: 2017-2026 CloneProduction Shanghai Company Limited and CMiX contributors
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
+using Avalonia.Headless.XUnit;
 using CMiX.Core.Entities;
+using CMiX.Core.Factories;
 using CMiX.Core.Prefabs;
 using CMiX.Core.Texturing.Sources;
 using CMiX.Studio.Avalonia.Tests.Support;
@@ -10,6 +12,7 @@ using CMiX.Studio.Avalonia.Tree.Entries;
 using CMiX.Studio.Avalonia.Tree.Layout;
 using CMiX.Studio.Avalonia.Tree.Move;
 using CMiX.Studio.Avalonia.Tree.Nodes;
+using CMiX.UI.Language;
 using Xunit;
 using static CMiX.Studio.Avalonia.Tests.Support.TreeFixtures;
 
@@ -174,6 +177,24 @@ public class TreeDragTests
 
         Assert.Equal(TreeDragNote.Of(look), noCard);
         Assert.Equal(TreeDragNote.Of(look), noKey);
+    }
+
+    [AvaloniaFact]
+    public void OfNearCard_DefaultNamesInChinese_TranslatesTheTwoNames()
+    {
+        var drag = DragOf(EntityAt(1));
+        var look = drag.Candidates.Select(drag.PickCandidate).First(picked => picked?.HolderNode?.Item is IPrefab)!;
+        var card = scene.LayerNodeOfA(1);
+        var holder = (IPrefab)look.HolderNode!.Item!;
+        holder.Name.Value = TypeDisplayName.DefaultNameOf(holder.GetType());
+        ((IPrefab)card.Item!).Name.Value = "Layer.001";
+
+        LanguageScope.RunInChinese(() =>
+        {
+            var word = UiText.Of(holder.Name.Value);
+            Assert.NotEqual(holder.Name.Value, word);
+            Assert.Equal($"移入 {word}。灰色条目不能接收它。按 E 立即展开 图层.001。", TreeDragNote.OfNearCard(look, card, "E"));
+        });
     }
 
     // A drag with the press at the left top of the entry, as the keyboard grab starts it.

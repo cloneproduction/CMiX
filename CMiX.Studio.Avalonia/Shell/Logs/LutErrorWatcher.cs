@@ -88,6 +88,6 @@ public sealed class LutErrorWatcher
         if (string.IsNullOrEmpty(error))
             return;
 
-        log.Error(UiText.Format("The LUT file {0} cannot be used: {1}",Path.GetFileName(filter.LutFile.FilePath.Value), error));
+        log.Error(UiText.Format("The LUT file {0} cannot be used: {1}", Path.GetFileName(filter.LutFile.FilePath.Value), error));
     }
 }

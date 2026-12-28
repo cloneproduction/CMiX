@@ -13,6 +13,7 @@ using CMiX.Core.Rendering.Lights;
 using CMiX.Core.Texturing.Filters;
 using CMiX.Core.Texturing.Sources;
 using CMiX.Foundation;
+using CMiX.Studio.Avalonia.Prefabs;
 using CMiX.Studio.Avalonia.Tree.Drop;
 using CMiX.Studio.Avalonia.Tree.Kinds;
 using CMiX.Studio.Avalonia.Tree.Nodes;
@@ -177,7 +178,7 @@ public sealed class TreeAddCatalogue
 
     private static TreeAdd ExistingItem(IControl item, TreeCategory category, PrefabManager? sceneList)
     {
-        var header = (item as IPrefab)?.Name.Value ?? string.Empty;
+        var header = ItemNames.Of(item);
         if (sceneList is null || !CanTake(sceneList, item))
             return new TreeAdd(TreeAddIds.ForExistingItem(item), header, Execute: null, category, Enabled: false);
 

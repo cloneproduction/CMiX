@@ -8,6 +8,7 @@ using CMiX.Core.Compositing;
 using CMiX.Core.Modulation.Modifiers;
 using CMiX.Core.Prefabs;
 using CMiX.Foundation;
+using CMiX.Studio.Avalonia.Prefabs;
 using CMiX.Studio.Avalonia.Tree.Add;
 using CMiX.Studio.Avalonia.Tree.Kinds;
 using CMiX.Studio.Avalonia.Tree.Nodes;
@@ -21,11 +22,11 @@ public static class TreeDropText
         UiText.Format("Cannot put {0} in {1}", KindOfItem(item), KindOf(ownerType));
 
     public static string CannotTake(TreeList list, TreeNode source) =>
-        UiText.Format("\"{0}\" cannot take \"{1}\"", NameOf(list.OwnerItem), source.Header);
+        UiText.Format("\"{0}\" cannot take \"{1}\"", ItemNames.Of(list.OwnerItem), source.ShownName);
 
     public static string AlsoHeldBy(IReadOnlyList<Layer> sharing)
     {
-        var names = sharing.Select(layer => $"\"{layer.Name.Value}\"").Aggregate((first, second) => UiText.Format("{0} and {1}", first, second));
+        var names = sharing.Select(layer => $"\"{ItemNames.Of(layer)}\"").Aggregate((first, second) => UiText.Format("{0} and {1}", first, second));
         if (sharing.Count == 1)
             return UiText.Format("Scene {0} also holds it", names);
 
@@ -33,11 +34,11 @@ public static class TreeDropText
     }
 
     public static string SharesWithOtherLayers(IReadOnlyList<IPrefab> blocking) =>
-        UiText.Format("It shares {0} with other scenes", string.Join(", ", blocking.Select(item => $"\"{item.Name.Value}\"")));
+        UiText.Format("It shares {0} with other scenes", string.Join(", ", blocking.Select(item => $"\"{ItemNames.Of(item)}\"")));
 
     // The stack is the one that holds the item already.
     public static string AlreadyIn(TreeNode source, IControl stackOwner) =>
-        UiText.Format("\"{0}\" is already in {1}", source.Header, Quoted(stackOwner));
+        UiText.Format("\"{0}\" is already in {1}", source.ShownName, Quoted(stackOwner));
 
     public static string DescribeBlock(TreeNode source, TreeNode target, DropPosition position, IReadOnlyList<IPrefab> blocking)
     {
@@ -45,23 +46,23 @@ public static class TreeDropText
         if (source.Item is not Layer)
         {
             var fromStack = Quoted(TreeEntryOrder.StackAbove(source)?.OwnerItem);
-            var layers = string.Join(", ", blocking.Select(layer => $"\"{layer.Name.Value}\""));
+            var layers = string.Join(", ", blocking.Select(layer => $"\"{ItemNames.Of(layer)}\""));
 
             return UiText.Format(
                 "Cannot move \"{0}\" to {1}.\nThis item is also used by other scenes of {2}: {3}.\nAn item can belong to one group only. Remove the item from the other scenes first, or duplicate it, then move it.",
-                source.Header, to, fromStack, layers);
+                source.ShownName, to, fromStack, layers);
         }
 
         var from = Quoted(source.List?.OwnerItem);
-        var names = string.Join(", ", blocking.Select(item => item.Name.Value));
+        var names = string.Join(", ", blocking.Select(ItemNames.Of));
 
         return UiText.Format(
             "Cannot move \"{0}\" to {1}.\nThis scene shares items with other scenes of {2}: {3}.\nAn item can belong to one group only. Remove the item from the other scenes first, or duplicate it, then move the scene.",
-            source.Header, to, from, names);
+            source.ShownName, to, from, names);
     }
 
     public static string DescribeRefusal(TreeNode source, TreeNode target, DropPosition position, string reason) =>
-        UiText.Format("Cannot move \"{0}\" to {1}.\n{2}.", source.Header, Quoted(ReceiverOf(target, position)), reason);
+        UiText.Format("Cannot move \"{0}\" to {1}.\n{2}.", source.ShownName, Quoted(ReceiverOf(target, position)), reason);
 
     // The item that gets the drop: the target for a drop inside, else the owner of the list of the target.
     private static IControl? ReceiverOf(TreeNode target, DropPosition position)
@@ -78,10 +79,8 @@ public static class TreeDropText
         if (owner is Project)
             return UiText.Of("the root");
 
-        return $"\"{NameOf(owner)}\"";
+        return $"\"{ItemNames.Of(owner)}\"";
     }
-
-    private static string NameOf(IControl? owner) => (owner as IPrefab)?.Name.Value ?? string.Empty;
 
     // A modifier keeps its name, because an owner holds only some of the modifiers: TranslateModifier is Translate modifier.
     private static string KindOfItem(IControl item)
