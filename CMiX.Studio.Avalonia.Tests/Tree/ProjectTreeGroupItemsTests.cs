@@ -89,6 +89,13 @@ public class ProjectTreeGroupItemsTests
     }
 
     [AvaloniaFact]
+    public void CannotLeaveText_InChinese_KeepsTheNameOfTheItem()
+    {
+        LanguageScope.RunInChinese(() =>
+            Assert.Equal("无法编组：\"Light\"与其堆栈中的其他场景共用条目，因此不能离开该堆栈。", GroupItemsRules.CannotLeaveText("Light")));
+    }
+
+    [AvaloniaFact]
     public void GroupItemsByKey_ASceneThatSharesAnEntity_GreysTheEntryAndWritesOneLine()
     {
         var scene = TreeFixtures.CreateScene([2]);

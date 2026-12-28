@@ -1,10 +1,6 @@
-Add Displacement Map
-Add Explode Map
-Add Mask
 Addon
 Addon Halo
 Addon Halo White
-Assets
 Blur Directional
 Blur Radial 3D
 Blur Radial Pass
@@ -12,20 +8,13 @@ Border
 Chroma Blue
 Circle
 Colorama
-Composable
-Composables
 Crochet
 Cross Stitch
 Default
 Dilate
-Displacement Map
 Distort Flow
 Distort Sin
-Distortion
 Erode
-Explode Map
-External
-Flow Map
 Gate
 Gray
 H
@@ -35,19 +24,16 @@ Halftone 2
 Halftone 3
 Halftone 4
 Halftone Textured
-Hatch
 Hatch Cross
 Hatch Dot
 Hatch Line
 Hatch Square
-Height Map
 Hex
 Hexagonize
 HigherMid
 Highlights
 HSL to RGB
 HSV to RGB
-Internal
 Invert Black
 Invert Blue
 Invert Cyan
@@ -78,32 +64,22 @@ Map Luma
 Map Red
 Map Saturation
 Map Value
-Match
-Media
 Midtones
 Mips
-Modulators
-Network
 No Mips
 Noise Dithering
-Noise Map
 Normal
 Normal Glow
 Old Glass
-Other
 Papari
-Pattern
 Polynomial Weighting
 PS1
 Pulse Amber
-Rendering
 RGB to HSL
 RGB to HSV
 Saw
 Shadows
 Sharpen 3x3
-Stylize
-Tabs
 Thermal Printer
 Tiles
 Transform Color

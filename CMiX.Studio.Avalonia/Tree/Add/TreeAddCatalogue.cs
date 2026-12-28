@@ -16,10 +16,12 @@ using CMiX.Foundation;
 using CMiX.Studio.Avalonia.Tree.Drop;
 using CMiX.Studio.Avalonia.Tree.Kinds;
 using CMiX.Studio.Avalonia.Tree.Nodes;
+using CMiX.UI.Language;
 
 namespace CMiX.Studio.Avalonia.Tree.Add;
 
 // What the Add panel of an entry shows. The adds come from the lists of the entry (TreeList).
+// The headers are in the language of the application. The ids come from the English names.
 public sealed class TreeAddCatalogue
 {
     private static readonly Type[] ContentTypes = [typeof(Entity), typeof(FullscreenQuad), typeof(TextEntity), typeof(Camera), typeof(LightEntity)];
@@ -40,46 +42,49 @@ public sealed class TreeAddCatalogue
         var lists = target.Lists;
         var available = AvailableFor(lists);
 
-        TreeAdd Entry(string id, string header, TreeCategory category) =>
+        TreeAdd Entry(string id, string name, string header, TreeCategory category) =>
             available.TryGetValue(id, out var add)
-                ? add with { Header = header, Category = category }
-                : new TreeAdd(id, header, Execute: null, Category: category, Enabled: false);
+                ? add with { Header = header, EnglishHeader = name, Category = category }
+                : new TreeAdd(id, header, Execute: null, Category: category, Enabled: false) { EnglishHeader = name };
 
-        TreeAddGroup GroupOf(string id, string header, TreeCategory category, IEnumerable<Type> types) =>
-            new(id, header, category, types.Select(type => Entry(TreeAddIds.ForType(type), AddableTypes.LabelOf(type), category)).ToList());
+        TreeAdd EntryOfType(Type type, TreeCategory category) =>
+            Entry(TreeAddIds.ForType(type), AddableTypes.LabelOf(type), AddableTypes.ShownLabelOf(type), category);
 
         TreeAddGroup Held(TreeCategory category, IReadOnlyList<Type> types)
         {
             var name = TreeCategories.Label(category, 1);
-            return GroupOf("group.add-" + name.ToLowerInvariant(), name, category, types);
+            return new TreeAddGroup("group.add-" + name.ToLowerInvariant(), UiText.Of(name), category, types.Select(type => EntryOfType(type, category)).ToList())
+            {
+                EnglishHeader = name
+            };
         }
 
         TreeAddGroup ByCategory<TCategory>(TreeCategory kind, Type interfaceType, Func<Type, TCategory> categoryOf)
             where TCategory : struct, Enum
         {
             var name = TreeCategories.Label(kind, 1);
-            var categories = CategoryEntries(AddableTypes.ForInterface(interfaceType), categoryOf, kind,
-                type => Entry(TreeAddIds.ForType(type), AddableTypes.LabelOf(type), kind));
-            return new TreeAddGroup("group.add-" + name.ToLowerInvariant(), name, kind, categories);
+            var categories = CategoryEntries(AddableTypes.ForInterface(interfaceType), categoryOf, kind, type => EntryOfType(type, kind));
+            return new TreeAddGroup("group.add-" + name.ToLowerInvariant(), UiText.Of(name), kind, categories) { EnglishHeader = name };
         }
 
         var content = ContentTypes.Select(type =>
         {
             var entry = AddableTypes.ContentEntryOf(type);
-            return Entry(entry.Id, entry.Label, ContentCategoryOf(type));
+            return Entry(entry.Id, entry.Label, UiText.Of(entry.Label), ContentCategoryOf(type));
         }).ToList();
-        content.Add(Existing(TreeAddIds.ExistingEntity, "Existing Entity", TreeCategory.Entity, SceneListOf(lists, TreeCategory.Entity), repository.ModelEntities));
-        content.Add(Existing(TreeAddIds.ExistingCamera, "Existing Camera", TreeCategory.Camera, SceneListOf(lists, TreeCategory.Camera), repository.Cameras));
-        content.Add(Existing(TreeAddIds.ExistingLight, "Existing Light", TreeCategory.Light, SceneListOf(lists, TreeCategory.Light), repository.Lights));
+        content.Add(Existing(TreeAddIds.ExistingEntity, "Existing Entity", UiText.Of("Existing Entity"), TreeCategory.Entity, SceneListOf(lists, TreeCategory.Entity), repository.ModelEntities));
+        content.Add(Existing(TreeAddIds.ExistingCamera, "Existing Camera", UiText.Of("Existing Camera"), TreeCategory.Camera, SceneListOf(lists, TreeCategory.Camera), repository.Cameras));
+        content.Add(Existing(TreeAddIds.ExistingLight, "Existing Light", UiText.Of("Existing Light"), TreeCategory.Light, SceneListOf(lists, TreeCategory.Light), repository.Lights));
 
+        var composable = TreeCategories.Label(TreeCategory.Composable, 1);
         return
         [
-            new TreeAddGroup("group.add-composable", TreeCategories.Label(TreeCategory.Composable, 1), TreeCategory.Composable,
+            new TreeAddGroup("group.add-composable", UiText.Of(composable), TreeCategory.Composable,
             [
-                Entry(TreeAddIds.Composition, "Group", TreeCategory.Composable),
-                Entry(TreeAddIds.Layer, "Scene", TreeCategory.Composable),
-            ]),
-            new TreeAddGroup("group.content", "Content", TreeCategory.Entity, content),
+                Entry(TreeAddIds.Composition, "Group", UiText.Of("Group"), TreeCategory.Composable),
+                Entry(TreeAddIds.Layer, "Scene", UiText.Of("Scene"), TreeCategory.Composable),
+            ]) { EnglishHeader = composable },
+            new TreeAddGroup("group.content", UiText.Of("Content"), TreeCategory.Entity, content) { EnglishHeader = "Content" },
             ByCategory(TreeCategory.Texture, typeof(ITextureSource), SourceCategoryAttribute.Of),
             ByCategory(TreeCategory.Filter, typeof(ITextureFilter), FilterCategoryAttribute.Of),
             Held(TreeCategory.Modifier, AddableTypes.AllModifiers()),
@@ -95,9 +100,13 @@ public sealed class TreeAddCatalogue
 
         TreeAdd CategoryEntry(IGrouping<TCategory, Type> category)
         {
-            var name = prefix + category.Key.ToString().ToLowerInvariant();
-            var group = new TreeAddGroup("group.add-" + name, category.Key.ToString(), kind, category.Select(entryOf).ToList());
-            return new TreeAdd(TreeAddIds.ForKindMenu(name), group.Header, Execute: null, kind, group.Items.Any(item => item.Enabled), group);
+            var name = category.Key.ToString();
+            var idName = prefix + name.ToLowerInvariant();
+            var group = new TreeAddGroup("group.add-" + idName, UiText.Of(name), kind, category.Select(entryOf).ToList()) { EnglishHeader = name };
+            return new TreeAdd(TreeAddIds.ForKindMenu(idName), group.Header, Execute: null, kind, group.Items.Any(item => item.Enabled), group)
+            {
+                EnglishHeader = name
+            };
         }
 
         return types
@@ -159,11 +168,11 @@ public sealed class TreeAddCatalogue
 
     // The items of the project that the scene can take, under one sub header. Every item of the project is an entry, so every
     // target has the same entries. An item that the scene already holds, or refuses, is greyed. Without a scene every entry is greyed.
-    private static TreeAdd Existing(string id, string header, TreeCategory category, PrefabManager? sceneList, IEnumerable<IControl> items)
+    private static TreeAdd Existing(string id, string name, string header, TreeCategory category, PrefabManager? sceneList, IEnumerable<IControl> items)
     {
         var entries = items.Select(item => ExistingItem(item, category, sceneList)).ToList();
-        var group = new TreeAddGroup("group.add-" + header.ToLowerInvariant().Replace(' ', '-'), header, category, entries);
-        return new TreeAdd(id, header, Execute: null, category, entries.Any(entry => entry.Enabled), group);
+        var group = new TreeAddGroup("group.add-" + name.ToLowerInvariant().Replace(' ', '-'), header, category, entries) { EnglishHeader = name };
+        return new TreeAdd(id, header, Execute: null, category, entries.Any(entry => entry.Enabled), group) { EnglishHeader = name };
     }
 
     private static TreeAdd ExistingItem(IControl item, TreeCategory category, PrefabManager? sceneList)

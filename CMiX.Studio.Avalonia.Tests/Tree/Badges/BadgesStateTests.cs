@@ -25,7 +25,7 @@ public class BadgesStateTests
         Assert.Equal([TreeCategory.Entity, TreeCategory.Filter, TreeCategory.Modifier], badges.ShownKindCounts.Select(count => count.Category));
         Assert.True(badges.HasMoreKinds);
         Assert.Equal(1, badges.MoreKindsCount);
-        Assert.Equal("1 Camera", badges.MoreKindsDescription);
+        Assert.Equal([new KindCount(TreeCategory.Camera, 1)], badges.MoreKindCounts);
         Assert.True(badges.ShowsBadges);
     }
 

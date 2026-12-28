@@ -38,7 +38,7 @@
                         DockPanel.Dock="Left"
                         ItemsSource="{Binding Choices, ElementName=panelSide}"
                         SelectedItem="{Binding Choice, ElementName=panelSide, Mode=TwoWay}"
-                        ToolTip.Tip="{Binding Choice.Name, ElementName=panelSide}">
+                        ToolTip.Tip="{ui:Text {Binding Choice.Name, ElementName=panelSide}}">
                         <ui:ComboBoxCMiX.Styles>
                             <!-- The list shows every choice, with no scroll. -->
                             <Style Selector="ComboBox /template/ ScrollViewer#DropDownScrollViewer">
@@ -52,7 +52,7 @@
                         </ui:ComboBoxCMiX.SelectionBoxItemTemplate>
                         <ui:ComboBoxCMiX.ItemTemplate>
                             <DataTemplate DataType="StudioAreas:PanelChoice">
-                                <ui:ContentIconName IconKey="{Binding IconKey}" Text="{Binding Name}" />
+                                <ui:ContentIconName IconKey="{Binding IconKey}" Text="{ui:Text {Binding Name}}" />
                             </DataTemplate>
                         </ui:ComboBoxCMiX.ItemTemplate>
                     </ui:ComboBoxCMiX>

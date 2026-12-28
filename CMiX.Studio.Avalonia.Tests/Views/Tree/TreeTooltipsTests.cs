@@ -276,6 +276,32 @@ public class TreeTooltipsTests : IDisposable
         Assert.Equal(new[] { "1 Filter", "2 Entities", "3 Modifiers" }, texts);
     }
 
+    [AvaloniaFact]
+    public void Show_AChangeOfLanguage_ChangesTheTooltipOfAKindBadge()
+    {
+        Layer.IsExpanded = false;
+        window.Settle();
+        var badge = KindBadgesOf(Layer)[1];
+        Assert.Equal("2 Entities", ToolTip.GetTip(badge));
+
+        LanguageScope.RunInChinese(() => Assert.Equal("2 个实体", ToolTip.GetTip(badge)));
+
+        Assert.Equal("2 Entities", ToolTip.GetTip(badge));
+    }
+
+    [AvaloniaFact]
+    public void Show_AChangeOfLanguage_ChangesTheRoleOfATexture()
+    {
+        var mesh = ((Entity)Layer.Rows<EntitiesGroup>()[0].Item!).Mesh;
+        mesh.DisplacementTextureManager.AddItem(typeof(CMiX.Core.Texturing.Sources.CheckerBoard));
+        window.Settle();
+        var texture = Layer.Rows<EntitiesGroup>()[0].Rows<TextureInputsGroup>()[0];
+        var entry = EntryOf(texture).Band;
+        Assert.Equal("Displacement Map", ToolTip.GetTip(entry));
+
+        LanguageScope.RunInChinese(() => Assert.Equal("置换贴图", ToolTip.GetTip(entry)));
+    }
+
     // The style of the count of a hovered entry must not reach the text of its tooltip, on the dark card.
     [AvaloniaFact]
     public void Show_AKindBadgeOfAHoveredEntry_KeepsTheTextOfItsTooltipBright()
@@ -309,7 +335,7 @@ public class TreeTooltipsTests : IDisposable
         Tree.BeginDrag(modifier);
         window.Settle();
 
-        Assert.Equal(new[] { "A Translate modifier cannot go to a scene" }, TextOfTooltip(entry));
+        Assert.Equal(new[] { "Cannot put Translate modifier in Scene" }, TextOfTooltip(entry));
 
         Tree.EndDrag();
         window.Settle();

@@ -207,7 +207,7 @@ public class TextureInputsGroupTests
 
         Assert.False(scene.DropRules.CanDrop(texture, row, position));
         Assert.False(scene.DropRules.CanDrop(texture, FilterNode(scene), DropPosition.Inside));
-        Assert.Equal("A texture cannot go to a filter", scene.DropRules.BlockReason(texture, FilterNode(scene)));
+        Assert.Equal("Cannot put Texture in Filter", scene.DropRules.BlockReason(texture, FilterNode(scene)));
     }
 
     [Fact]

@@ -88,6 +88,20 @@ public class PanelSideTests : IDisposable
         Assert.Equal("Project", ToolTip.GetTip(picker));
     }
 
+    // The main window sets the words of its own language, so the change comes after it is there.
+    [AvaloniaFact]
+    public void Show_AChangeOfLanguage_ChangesTheNameOfTheChoiceAndKeepsItsKey()
+    {
+        var screen = Show(PanelChoice.Tabs);
+        var picker = screen.Left.FindControl<ComboBox>("picker")!;
+
+        LanguageScope.RunInChinese(() =>
+        {
+            Assert.Equal("标签页", ToolTip.GetTip(picker));
+            Assert.Equal(PanelChoice.Tabs.Key, screen.ViewModel.Areas.Leaves()[(int)PanelSidePosition.Left].Key);
+        });
+    }
+
     [AvaloniaFact]
     public void Wheel_CtrlUpOverThePicker_ShowsTheChoiceBefore()
     {

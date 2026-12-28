@@ -13,6 +13,7 @@ using CMiX.Studio.Avalonia.Tree.Kinds;
 using CMiX.Studio.Avalonia.Tree.Nodes;
 using CMiX.Studio.Avalonia.Views.Shell.Menus;
 using CMiX.UI.Controls.Collection;
+using CMiX.UI.Language;
 using CMiX.UI.Popups.Input;
 using CMiX.UI.Popups.Placement;
 using CMiX.UI.VisualTree;
@@ -113,9 +114,12 @@ public partial class ListCardModifier : UserControl
 
         var categories = TreeAddCatalogue.CategoryEntries(AddableTypes.ForInterface(interfaceType), FilterCategoryAttribute.Of, TreeCategory.Filter, type => AddOf(manager, type));
         var group = new TreeAddGroup("group.add-" + TreeCategories.Label(TreeCategory.Filter, 1).ToLowerInvariant(), string.Empty, TreeCategory.Filter, categories);
-        panel.Open(PopupPlace.UnderCursor, PopupAnchor.Button(button), [group], new PanelAddOptions(Caption));
+        panel.Open(PopupPlace.UnderCursor, PopupAnchor.Button(button), [group], new PanelAddOptions(UiText.Of(Caption)));
     }
 
     private static TreeAdd AddOf(PrefabManager manager, Type type) =>
-        new(TreeAddIds.ForType(type), AddableTypes.LabelOf(type), () => manager.AddItemCommand.Execute(type), TreeCategory.Filter, Enabled: true);
+        new(TreeAddIds.ForType(type), AddableTypes.ShownLabelOf(type), () => manager.AddItemCommand.Execute(type), TreeCategory.Filter, Enabled: true)
+        {
+            EnglishHeader = AddableTypes.LabelOf(type)
+        };
 }

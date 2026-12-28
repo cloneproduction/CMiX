@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 using Avalonia;
+using CMiX.Studio.Avalonia.Language;
 using CMiX.UI.Language;
 
 namespace CMiX.Studio.Avalonia.Tests.Support;
@@ -9,9 +10,14 @@ namespace CMiX.Studio.Avalonia.Tests.Support;
 // Runs an action with the words of a language, then puts English back.
 internal static class LanguageScope
 {
-    public static void Run(Dictionary<string, string> words, Action action)
+    public static void Run(Dictionary<string, string> words, Action action) => RunWith(new TextTable(words), action);
+
+    // With the words of the file of the Studio.
+    public static void RunInChinese(Action action) => RunWith(LanguageChoice.Chinese.Table(), action);
+
+    private static void RunWith(TextTable table, Action action)
     {
-        UiText.SetTable(Application.Current!, new TextTable(words));
+        UiText.SetTable(Application.Current!, table);
         try
         {
             action();

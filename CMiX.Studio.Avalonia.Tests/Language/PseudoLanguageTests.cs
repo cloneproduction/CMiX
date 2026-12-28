@@ -53,17 +53,15 @@ public class PseudoLanguageTests : IDisposable
         ("Compositing/SettingsOutput", "4.4"),
         ("Modulation/Assignment/ButtonModulatorAssign", "3.5"),
         ("Modulation/ListCardModifier", "4.4"),
-        ("Modulation/SectionEntityModifiers", "3.3"),
         ("Prefabs/ListRepository", "4.4"),
         ("Presets/", "3.6"),
         ("Preview/", "3.5"),
         ("Rendering/PanelOutputMappings", "4.4"),
         ("Shell/Areas/PanelInspector", "2.5, 4.4"),
-        ("Shell/Areas/PanelSide", "3.3, 3.6, 4.4"),
+        ("Shell/Areas/PanelSide", "3.6, 4.4"),
         ("Shell/Logs/", "3.4"),
         ("Shell/Windows/MainWindow", "3.5"),
         ("Tempo/PanelClockSourceSettings", "3.5"),
-        ("Tree/Badges/BadgesKindCount", "3.3"),
         ("Tree/EntryTree", "4.4"),
     ];
 

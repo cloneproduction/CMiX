@@ -14,6 +14,7 @@ using CMiX.Core.Texturing.Sources;
 using CMiX.Studio.Avalonia.Tree.Kinds;
 using CMiX.Studio.Avalonia.Tree.Nodes;
 using CMiX.UI.Controls.Pickers;
+using CMiX.UI.Language;
 
 namespace CMiX.Studio.Avalonia.Tree.Add;
 
@@ -43,7 +44,7 @@ public static class AddableTypes
 
     // The modulators, the texture filters and the texture sources give one group for each category, in the order of their
     // category enum. Other types give one group with no header.
-    // The value of an entry is its type, and its path is the header of its group. The entries keep the order of the types.
+    // The value of an entry is its type. The entries keep the order of the types, which is the order of the English names.
     public static IReadOnlyList<PickerGroup> GroupsOf(IReadOnlyList<Type> types)
     {
         if (types.Count == 0)
@@ -71,11 +72,15 @@ public static class AddableTypes
 
     private static PickerGroup GroupOf(string header, IEnumerable<Type> types, TreeCategory? kind)
     {
-        string? path = null;
-        if (header.Length > 0)
-            path = header;
+        var shownHeader = UiText.Of(header);
 
-        return new(header, types.Select(type => new PickerItem(LabelOf(type), type) { Path = path }).ToList(), kind);
+        PickerItem ItemOf(Type type)
+        {
+            var label = ShownLabelOf(type);
+            return new PickerItem(label, type) { Path = AddSearchPath.Of(label, LabelOf(type), shownHeader, header) };
+        }
+
+        return new(shownHeader, types.Select(ItemOf).ToList(), kind);
     }
 
     private static readonly string[] Suffixes = ["Modifier", "Modulator"];
@@ -101,6 +106,18 @@ public static class AddableTypes
 
         return TypeDisplayName.PascalCaseToDisplay(name);
     }
+
+    // The key of the shown label. The kind of the type is the context: Modulator|Step is not Step, the size of a step.
+    public static string TextKeyOf(Type type)
+    {
+        if (TreeCategories.OfType(type) is { } category)
+            return TreeCategories.Label(category, 1) + "|" + LabelOf(type);
+
+        return LabelOf(type);
+    }
+
+    // LabelOf in the language of the application.
+    public static string ShownLabelOf(Type type) => UiText.Of(TextKeyOf(type));
 
     public static AddEntry ContentEntryOf(Type type)
     {

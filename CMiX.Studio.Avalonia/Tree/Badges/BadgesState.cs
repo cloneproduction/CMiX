@@ -46,8 +46,7 @@ public sealed partial class BadgesState : ObservableObject
 
     public bool HasMoreKinds => MoreKindsCount > 0;
 
-    public string MoreKindsDescription =>
-        string.Join(Environment.NewLine, kindCounts.Skip(MaxShownKindCounts).Select(count => count.Description));
+    public IReadOnlyList<KindCount> MoreKindCounts => kindCounts.Skip(MaxShownKindCounts).ToList();
 
     public int MissingCount => missingCount;
 
@@ -67,7 +66,7 @@ public sealed partial class BadgesState : ObservableObject
         OnPropertyChanged(nameof(ShownKindCounts));
         OnPropertyChanged(nameof(MoreKindsCount));
         OnPropertyChanged(nameof(HasMoreKinds));
-        OnPropertyChanged(nameof(MoreKindsDescription));
+        OnPropertyChanged(nameof(MoreKindCounts));
         OnPropertyChanged(nameof(ShowsKindCounts));
         OnPropertyChanged(nameof(ShowsBadges));
     }

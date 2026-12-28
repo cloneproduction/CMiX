@@ -4,12 +4,14 @@
 using System.Collections;
 using System.Linq;
 using CMiX.Studio.Avalonia.Tree.Kinds;
+using CMiX.UI.Language;
 
 namespace CMiX.Studio.Avalonia.Tree.Badges;
 
 public sealed record KindCount(TreeCategory Category, int Count)
 {
-    public string Description => Count + " " + TreeCategories.Label(Category, Count);
+    // In the language of the application, for example "2 Filters". KindCountsToTextConverter reads it again after a change of language.
+    public string Description => UiText.Format("{0} {1}", Count, UiText.Of(TreeCategories.Label(Category, Count)));
 
     public string IconKey => TreeIcons.OfCategory(Category);
 

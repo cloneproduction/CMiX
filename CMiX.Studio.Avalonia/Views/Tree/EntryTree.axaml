@@ -173,11 +173,12 @@
             IsHitTestVisible="False"
             Opacity="0" />
 
+        <!-- The tooltip is the role of a texture, in English, or the reason of a refused drop, which is translated already and stays as it is. -->
         <Border
             x:Name="band"
             CornerRadius="{Binding CornerRadius, RelativeSource={RelativeSource AncestorType=ViewsTree:EntryTree}}"
             Padding="{Binding IndentPadding, RelativeSource={RelativeSource AncestorType=ViewsTree:EntryTree}}"
-            ToolTip.Tip="{Binding Tooltip}">
+            ToolTip.Tip="{ui:Text {Binding Tooltip}}">
             <ui:EntryContent
                 x:Name="content"
                 IconKey="{Binding IconKey, RelativeSource={RelativeSource AncestorType=ViewsTree:EntryTree}}"

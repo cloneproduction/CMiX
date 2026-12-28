@@ -16,8 +16,9 @@ namespace CMiX.Studio.Avalonia.Views.Modulation;
 // Content shows an extra PanelAddTypes below the first, for example the generic Entity modifiers of TextEntity.
 public class SectionEntityModifiers : ContentControl
 {
+    // The theme gives Modifiers when the view sets no header.
     public static readonly StyledProperty<string> HeaderProperty =
-        AvaloniaProperty.Register<SectionEntityModifiers, string>(nameof(Header), "Modifiers");
+        AvaloniaProperty.Register<SectionEntityModifiers, string>(nameof(Header), "");
 
     public string Header
     {

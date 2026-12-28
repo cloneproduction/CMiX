@@ -1,3 +1,4 @@
+using Avalonia.Headless.XUnit;
 using CMiX.Core.Entities;
 using CMiX.Core.Prefabs;
 using CMiX.Core.Rendering.Cameras;
@@ -72,6 +73,53 @@ public class ProjectTreeAddGroupsTests
 
         foreach (var node in scene.All())
             Assert.Equal(expected, scene.Tree.GetAddGroups(node).SelectMany(group => group.Leaves).Select(item => item.Id));
+    }
+
+    // The ids are in the settings of the user (the recent adds), so a change of language keeps them.
+    [AvaloniaFact]
+    public void GetAddGroups_InChinese_HasTheSameIdsInTheSameOrder()
+    {
+        var scene = SceneWithContent();
+        var english = scene.Tree.GetAddGroups(scene.LayerNode);
+
+        LanguageScope.RunInChinese(() =>
+        {
+            var chinese = scene.Tree.GetAddGroups(scene.LayerNode);
+
+            Assert.Equal(["可合成项", "内容", "纹理", "滤镜", "修改器"], Headers(chinese));
+            Assert.Equal(IdsOf(english), IdsOf(chinese));
+        });
+    }
+
+    [AvaloniaFact]
+    public void GetAddGroups_AnItemWithTheNameLight_KeepsTheNameInChinese()
+    {
+        var scene = SceneWithContent();
+        ((IPrefab)scene.Layer.ModelEntityManager.ManagerData.Items[0]).Name.Value = "Light";
+
+        LanguageScope.RunInChinese(() =>
+        {
+            var leaves = scene.Tree.GetAddGroups(scene.LayerNode).SelectMany(group => group.Leaves).ToList();
+
+            Assert.Single(leaves, item => item.Header == "Light");
+            Assert.Single(leaves, item => item.Header == "灯光");
+        });
+    }
+
+    private static List<string> IdsOf(IEnumerable<TreeAddGroup> groups) => groups.SelectMany(IdsOf).ToList();
+
+    private static IEnumerable<string> IdsOf(TreeAddGroup group)
+    {
+        yield return group.Id;
+        foreach (var item in group.Items)
+        {
+            yield return item.Id;
+            if (item.Group is null)
+                continue;
+
+            foreach (var id in IdsOf(item.Group))
+                yield return id;
+        }
     }
 
     [Fact]

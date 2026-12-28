@@ -17,6 +17,7 @@ using CMiX.Studio.Avalonia.Tree.Add;
 using CMiX.Studio.Avalonia.Tree.Kinds;
 using CMiX.Studio.Avalonia.Views.Tree;
 using CMiX.UI.Controls.Pickers;
+using CMiX.UI.Language;
 using CMiX.UI.Menus;
 using CMiX.UI.Popups.Frames;
 using CMiX.UI.Popups.Input;
@@ -28,10 +29,10 @@ namespace CMiX.Studio.Avalonia.Views.Shell.Menus;
 public sealed class PanelAdd
 {
     // The title of the panel in the tree.
-    public const string Title = "Add";
+    public static string Title => UiText.Of("Add");
 
     // The header of the group of the last adds, at the top of an Add popup.
-    public const string RecentHeader = "Recent";
+    public static string RecentHeader => UiText.Of("Recent");
 
     // The one panel of a window, on the window.
     private static readonly AttachedProperty<PanelAdd?> PanelProperty =
@@ -220,12 +221,12 @@ public sealed class PanelAdd
         var subs = new List<PickerGroup>();
         foreach (var holder in group.Items.Where(item => item.Group is not null))
         {
-            var adds = AddsOf(holder.Group!.Leaves, group.Header + " " + holder.Group.Header, typeLabel);
+            var adds = AddsOf(holder.Group!.Leaves, [group.Header, holder.Group.Header, group.EnglishHeader, holder.Group.EnglishHeader], typeLabel);
             if (adds.Count > 0)
                 subs.Add(new PickerGroup(holder.Group.Header, adds, group.Category) { IsSub = true });
         }
 
-        var topAdds = AddsOf(group.Items, group.Header, typeLabel);
+        var topAdds = AddsOf(group.Items, [group.Header, group.EnglishHeader], typeLabel);
         if (topAdds.Count == 0 && subs.Count == 0)
             return [];
 
@@ -236,14 +237,14 @@ public sealed class PanelAdd
     private static List<PickerGroup> CategoriesOf(TreeAddGroup group, bool showsType)
     {
         var pickers = new List<PickerGroup>();
-        var adds = AddsOf(group.Items, path: null, typeLabel: null);
+        var adds = AddsOf(group.Items, headers: [], typeLabel: null);
         if (adds.Count > 0)
             pickers.Add(new PickerGroup(string.Empty, adds, group.Category));
 
         foreach (var holder in group.Items.Where(item => item.Group is not null))
         {
             var header = holder.Group!.Header;
-            var categoryAdds = AddsOf(holder.Group.Leaves, header, showsType ? header : null);
+            var categoryAdds = AddsOf(holder.Group.Leaves, [header, holder.Group.EnglishHeader], showsType ? header : null);
             if (categoryAdds.Count > 0)
                 pickers.Add(new PickerGroup(header, categoryAdds, group.Category));
         }
@@ -259,11 +260,11 @@ public sealed class PanelAdd
         return null;
     }
 
-    // The items that add something and that the target can take.
-    private static List<PickerItem> AddsOf(IEnumerable<TreeAdd> items, string? path, string? typeLabel) =>
+    // The items that add something and that the target can take. The headers are the names above them, in the two languages.
+    private static List<PickerItem> AddsOf(IEnumerable<TreeAdd> items, IReadOnlyList<string> headers, string? typeLabel) =>
         items
             .Where(item => item.Group is null && item.Enabled)
-            .Select(item => new PickerItem(item.Header, item) { Path = path, TypeLabel = typeLabel })
+            .Select(item => new PickerItem(item.Header, item) { Path = AddSearchPath.Of(item.Header, item.EnglishHeader, headers), TypeLabel = typeLabel })
             .ToList();
 
     // The same icons as the kind squares of a collapsed entry, so the two never drift apart.

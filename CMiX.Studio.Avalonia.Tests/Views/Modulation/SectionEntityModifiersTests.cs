@@ -93,6 +93,16 @@ public class SectionEntityModifiersTests : IDisposable
     }
 
     [AvaloniaFact]
+    public void Show_AChangeOfLanguage_ChangesTheHeader()
+    {
+        var (_, section, _, _) = Show();
+        var expander = section.GetVisualDescendants().OfType<ExpanderIndented>().First();
+        Assert.Equal("Modifiers", expander.Header);
+
+        LanguageScope.RunInChinese(() => Assert.Equal("修改器", expander.Header));
+    }
+
+    [AvaloniaFact]
     public void Press_TheAddToggle_PutsTheSearchFieldUnderThePress()
     {
         var (_, section, add, popup) = Show();

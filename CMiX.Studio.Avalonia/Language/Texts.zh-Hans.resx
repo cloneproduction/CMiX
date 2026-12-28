@@ -13,6 +13,12 @@
   <resheader name="writer">
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms</value>
   </resheader>
+  <data name="&quot;{0}&quot; cannot take &quot;{1}&quot;" xml:space="preserve">
+    <value>"{0}"不能接收"{1}"</value>
+  </data>
+  <data name="&quot;{0}&quot; is already in {1}" xml:space="preserve">
+    <value>"{0}"已在{1}中</value>
+  </data>
   <data name="About CMiX" xml:space="preserve">
     <value>关于 CMiX</value>
   </data>
@@ -24,6 +30,12 @@
   </data>
   <data name="Add Background" xml:space="preserve">
     <value>添加背景</value>
+  </data>
+  <data name="Add Displacement Map" xml:space="preserve">
+    <value>添加置换贴图</value>
+  </data>
+  <data name="Add Explode Map" xml:space="preserve">
+    <value>添加爆炸贴图</value>
   </data>
   <data name="Add Filter" xml:space="preserve">
     <value>添加滤镜</value>
@@ -42,6 +54,9 @@
   </data>
   <data name="Add Map" xml:space="preserve">
     <value>添加贴图</value>
+  </data>
+  <data name="Add Mask" xml:space="preserve">
+    <value>添加遮罩</value>
   </data>
   <data name="Add Match" xml:space="preserve">
     <value>添加匹配</value>
@@ -147,6 +162,9 @@
   </data>
   <data name="Ascii" xml:space="preserve">
     <value>ASCII 字符</value>
+  </data>
+  <data name="Assets" xml:space="preserve">
+    <value>资源</value>
   </data>
   <data name="Assign" xml:space="preserve">
     <value>指定</value>
@@ -318,6 +336,35 @@
   </data>
   <data name="Cancel" xml:space="preserve">
     <value>取消</value>
+  </data>
+  <data name="Cannot group: &quot;{0}&quot; shares items with other scenes of its stack, so it cannot leave the stack." xml:space="preserve">
+    <value>无法编组："{0}"与其堆栈中的其他场景共用条目，因此不能离开该堆栈。</value>
+  </data>
+  <data name="Cannot group: an entity, a camera, a light or a modifier does not go into a group." xml:space="preserve">
+    <value>无法编组：实体、摄像机、灯光和修改器不能放入编组。</value>
+  </data>
+  <data name="Cannot group: no row is selected." xml:space="preserve">
+    <value>无法编组：未选择任何行。</value>
+  </data>
+  <data name="Cannot group: the rows are in two stacks." xml:space="preserve">
+    <value>无法编组：所选行位于两个堆栈中。</value>
+  </data>
+  <data name="Cannot move &quot;{0}&quot; to {1}.&#xA;This item is also used by other scenes of {2}: {3}.&#xA;An item can belong to one group only. Remove the item from the other scenes first, or duplicate it, then move it." xml:space="preserve">
+    <value>无法将"{0}"移到{1}。
+{2}的其他场景也使用此条目：{3}。
+一个条目只能属于一个编组。请先从其他场景中移除该条目，或复制副本，然后再移动。</value>
+  </data>
+  <data name="Cannot move &quot;{0}&quot; to {1}.&#xA;This scene shares items with other scenes of {2}: {3}.&#xA;An item can belong to one group only. Remove the item from the other scenes first, or duplicate it, then move the scene." xml:space="preserve">
+    <value>无法将"{0}"移到{1}。
+此场景与{2}的其他场景共用条目：{3}。
+一个条目只能属于一个编组。请先从其他场景中移除该条目，或复制副本，然后再移动该场景。</value>
+  </data>
+  <data name="Cannot move &quot;{0}&quot; to {1}.&#xA;{2}." xml:space="preserve">
+    <value>无法将"{0}"移到{1}。
+{2}。</value>
+  </data>
+  <data name="Cannot put {0} in {1}" xml:space="preserve">
+    <value>无法将{0}放入{1}</value>
   </data>
   <data name="Cartesian To Polar" xml:space="preserve">
     <value>平面转极坐标</value>
@@ -508,6 +555,12 @@
   <data name="Combine" xml:space="preserve">
     <value>组合方式</value>
   </data>
+  <data name="Composable" xml:space="preserve">
+    <value>可合成项</value>
+  </data>
+  <data name="Composables" xml:space="preserve">
+    <value>可合成项</value>
+  </data>
   <data name="Composition" xml:space="preserve">
     <value>合成</value>
   </data>
@@ -534,6 +587,9 @@
   </data>
   <data name="Connection..." xml:space="preserve">
     <value>连接...</value>
+  </data>
+  <data name="Content" xml:space="preserve">
+    <value>内容</value>
   </data>
   <data name="Context Menu" xml:space="preserve">
     <value>上下文菜单</value>
@@ -664,6 +720,9 @@
   <data name="Displacement" xml:space="preserve">
     <value>置换</value>
   </data>
+  <data name="Displacement Map" xml:space="preserve">
+    <value>置换贴图</value>
+  </data>
   <data name="DisplaceMode|Normal" xml:space="preserve">
     <value>法线</value>
   </data>
@@ -671,6 +730,9 @@
     <value>距离</value>
   </data>
   <data name="Distort" xml:space="preserve">
+    <value>扭曲</value>
+  </data>
+  <data name="Distortion" xml:space="preserve">
     <value>扭曲</value>
   </data>
   <data name="Dither" xml:space="preserve">
@@ -772,11 +834,23 @@
   <data name="Exclusion" xml:space="preserve">
     <value>排除</value>
   </data>
+  <data name="Existing Camera" xml:space="preserve">
+    <value>已有摄像机</value>
+  </data>
+  <data name="Existing Entity" xml:space="preserve">
+    <value>已有实体</value>
+  </data>
+  <data name="Existing Light" xml:space="preserve">
+    <value>已有灯光</value>
+  </data>
   <data name="Expand or Collapse" xml:space="preserve">
     <value>展开或折叠</value>
   </data>
   <data name="Expand the Branch" xml:space="preserve">
     <value>展开分支</value>
+  </data>
+  <data name="Explode Map" xml:space="preserve">
+    <value>爆炸贴图</value>
   </data>
   <data name="Expo" xml:space="preserve">
     <value>指数</value>
@@ -789,6 +863,9 @@
   </data>
   <data name="Extension" xml:space="preserve">
     <value>扩展</value>
+  </data>
+  <data name="External" xml:space="preserve">
+    <value>外部</value>
   </data>
   <data name="Extrude Amount" xml:space="preserve">
     <value>挤出量</value>
@@ -852,6 +929,9 @@
   </data>
   <data name="Flow" xml:space="preserve">
     <value>流动</value>
+  </data>
+  <data name="Flow Map" xml:space="preserve">
+    <value>流向图</value>
   </data>
   <data name="Flow Neutral" xml:space="preserve">
     <value>流动中性值</value>
@@ -1021,11 +1101,17 @@
   <data name="Hard Mix" xml:space="preserve">
     <value>实色混合</value>
   </data>
+  <data name="Hatch" xml:space="preserve">
+    <value>排线</value>
+  </data>
   <data name="Hatch From Texture" xml:space="preserve">
     <value>纹理排线</value>
   </data>
   <data name="Height" xml:space="preserve">
     <value>高度</value>
+  </data>
+  <data name="Height Map" xml:space="preserve">
+    <value>高度图</value>
   </data>
   <data name="Height Read" xml:space="preserve">
     <value>高度通道</value>
@@ -1129,6 +1215,9 @@
   <data name="Interface" xml:space="preserve">
     <value>界面</value>
   </data>
+  <data name="Internal" xml:space="preserve">
+    <value>内部</value>
+  </data>
   <data name="Interpolation" xml:space="preserve">
     <value>插值</value>
   </data>
@@ -1149,6 +1238,9 @@
   </data>
   <data name="Is Shadow Caster" xml:space="preserve">
     <value>投射阴影</value>
+  </data>
+  <data name="It shares {0} with other scenes" xml:space="preserve">
+    <value>它与其他场景共用{0}</value>
   </data>
   <data name="Italic" xml:space="preserve">
     <value>斜体</value>
@@ -1423,6 +1515,9 @@
   <data name="Master" xml:space="preserve">
     <value>主通道</value>
   </data>
+  <data name="Match" xml:space="preserve">
+    <value>匹配</value>
+  </data>
   <data name="Match Amount" xml:space="preserve">
     <value>匹配量</value>
   </data>
@@ -1446,6 +1541,9 @@
   </data>
   <data name="Maximize the Area" xml:space="preserve">
     <value>最大化区域</value>
+  </data>
+  <data name="Media" xml:space="preserve">
+    <value>媒体</value>
   </data>
   <data name="Menu" xml:space="preserve">
     <value>菜单</value>
@@ -1495,8 +1593,17 @@
   <data name="Modifiers" xml:space="preserve">
     <value>修改器</value>
   </data>
+  <data name="Modifier|Zoom" xml:space="preserve">
+    <value>变焦</value>
+  </data>
   <data name="Modulator" xml:space="preserve">
     <value>调制器</value>
+  </data>
+  <data name="Modulators" xml:space="preserve">
+    <value>调制器</value>
+  </data>
+  <data name="Modulator|Step" xml:space="preserve">
+    <value>步进</value>
   </data>
   <data name="Modulo Shift" xml:space="preserve">
     <value>取模运算偏移</value>
@@ -1518,6 +1625,12 @@
   </data>
   <data name="Move Down" xml:space="preserve">
     <value>下移</value>
+  </data>
+  <data name="Move into {0}. Grey entries can not take it." xml:space="preserve">
+    <value>移入 {0}。灰色条目不能接收它。</value>
+  </data>
+  <data name="Move into {0}. Grey entries can not take it. {1} opens {2} now." xml:space="preserve">
+    <value>移入 {0}。灰色条目不能接收它。按 {1} 立即展开 {2}。</value>
   </data>
   <data name="Move point" xml:space="preserve">
     <value>移动点</value>
@@ -1545,6 +1658,9 @@
   </data>
   <data name="Negation" xml:space="preserve">
     <value>取反</value>
+  </data>
+  <data name="Network" xml:space="preserve">
+    <value>网络</value>
   </data>
   <data name="Neutral" xml:space="preserve">
     <value>中性值</value>
@@ -1581,6 +1697,9 @@
   </data>
   <data name="Noise" xml:space="preserve">
     <value>噪波</value>
+  </data>
+  <data name="Noise Map" xml:space="preserve">
+    <value>噪波图</value>
   </data>
   <data name="Noise Scale" xml:space="preserve">
     <value>噪波缩放</value>
@@ -1687,6 +1806,9 @@
   <data name="Orthographic Size" xml:space="preserve">
     <value>正交尺寸</value>
   </data>
+  <data name="Other" xml:space="preserve">
+    <value>其他</value>
+  </data>
   <data name="Other Amount" xml:space="preserve">
     <value>其他量</value>
   </data>
@@ -1743,6 +1865,9 @@
   </data>
   <data name="Paste Curve" xml:space="preserve">
     <value>粘贴曲线</value>
+  </data>
+  <data name="Pattern" xml:space="preserve">
+    <value>图案</value>
   </data>
   <data name="Pause the beat" xml:space="preserve">
     <value>暂停节拍</value>
@@ -1933,6 +2058,9 @@
   <data name="Read|Value" xml:space="preserve">
     <value>亮度</value>
   </data>
+  <data name="Recent" xml:space="preserve">
+    <value>最近</value>
+  </data>
   <data name="Reconnecting" xml:space="preserve">
     <value>正在重新连接</value>
   </data>
@@ -2004,6 +2132,9 @@
   </data>
   <data name="Render Sequence Entity Modifier" xml:space="preserve">
     <value>顺序渲染实体修改器</value>
+  </data>
+  <data name="Rendering" xml:space="preserve">
+    <value>渲染</value>
   </data>
   <data name="Repeat" xml:space="preserve">
     <value>重复</value>
@@ -2145,6 +2276,15 @@
   </data>
   <data name="Scanline" xml:space="preserve">
     <value>扫描线</value>
+  </data>
+  <data name="Scene" xml:space="preserve">
+    <value>场景</value>
+  </data>
+  <data name="Scene {0} also holds it" xml:space="preserve">
+    <value>场景{0}也包含它</value>
+  </data>
+  <data name="Scenes {0} also hold it" xml:space="preserve">
+    <value>场景{0}也包含它</value>
   </data>
   <data name="Search" xml:space="preserve">
     <value>搜索</value>
@@ -2398,6 +2538,9 @@
   <data name="Style" xml:space="preserve">
     <value>样式</value>
   </data>
+  <data name="Stylize" xml:space="preserve">
+    <value>风格化</value>
+  </data>
   <data name="Subtract" xml:space="preserve">
     <value>减去</value>
   </data>
@@ -2412,6 +2555,9 @@
   </data>
   <data name="Sync start and stop" xml:space="preserve">
     <value>同步开始和停止</value>
+  </data>
+  <data name="Tabs" xml:space="preserve">
+    <value>标签页</value>
   </data>
   <data name="Tail Id" xml:space="preserve">
     <value>末尾 ID</value>
@@ -2485,8 +2631,14 @@
   <data name="Textures" xml:space="preserve">
     <value>纹理</value>
   </data>
+  <data name="the project" xml:space="preserve">
+    <value>项目</value>
+  </data>
   <data name="The rate of CMiX against the tempo" xml:space="preserve">
     <value>CMiX 相对于速度的倍率</value>
+  </data>
+  <data name="the root" xml:space="preserve">
+    <value>根级</value>
   </data>
   <data name="The tempo comes from the external clock" xml:space="preserve">
     <value>速度来自外部时钟</value>
@@ -2813,9 +2965,18 @@
     <value>缩放</value>
   </data>
   <data name="Zoom Modifier" xml:space="preserve">
-    <value>缩放修改器</value>
+    <value>变焦修改器</value>
+  </data>
+  <data name="{0} and {1}" xml:space="preserve">
+    <value>{0}和{1}</value>
   </data>
   <data name="{0} missing asset(s)" xml:space="preserve">
     <value>缺失 {0} 个资源</value>
+  </data>
+  <data name="{0} modifier" xml:space="preserve">
+    <value>{0}修改器</value>
+  </data>
+  <data name="{0} {1}" xml:space="preserve">
+    <value>{0} 个{1}</value>
   </data>
 </root>

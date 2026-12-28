@@ -33,8 +33,13 @@
                         Width="{DynamicResource TreeKindSquareSize}"
                         Height="{DynamicResource TreeKindSquareSize}"
                         VerticalAlignment="Center"
-                        Background="Transparent"
-                        ToolTip.Tip="{Binding Description}">
+                        Background="Transparent">
+                        <ToolTip.Tip>
+                            <MultiBinding Converter="{StaticResource KindCountsToText}">
+                                <Binding />
+                                <Binding Path="(ui:UiText.Table)" Source="{x:Static Application.Current}" />
+                            </MultiBinding>
+                        </ToolTip.Tip>
                         <ui:AppIcon
                             IconKey="{Binding IconKey}"
                             CategoryBrush="{Binding Converter={StaticResource CategoryTone}, ConverterParameter=KindSelected}" />
@@ -52,8 +57,13 @@
             Background="{DynamicResource SurfaceRaisedBrush}"
             CornerRadius="{DynamicResource CornerRadiusAll}"
             Padding="{DynamicResource PaddingControlTight}"
-            IsVisible="{Binding HasMoreKinds}"
-            ToolTip.Tip="{Binding MoreKindsDescription}">
+            IsVisible="{Binding HasMoreKinds}">
+            <ToolTip.Tip>
+                <MultiBinding Converter="{StaticResource KindCountsToText}">
+                    <Binding Path="MoreKindCounts" />
+                    <Binding Path="(ui:UiText.Table)" Source="{x:Static Application.Current}" />
+                </MultiBinding>
+            </ToolTip.Tip>
             <TextBlock
                 HorizontalAlignment="Center"
                 Foreground="{DynamicResource ActiveForegroundBrush}"

@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2017-2026 CloneProduction Shanghai Company Limited and CMiX contributors
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
+using System;
 using CMiX.Core.Modulation.Modifiers;
 using CMiX.Core.Modulation.Modulators;
 using CMiX.Core.Texturing.Filters;
@@ -14,17 +15,30 @@ public static class TreeCategories
 {
     public static TreeCategory? Of(IControl item)
     {
-        if (item is not null && TreeKinds.Of(item.GetType()) is { } kind)
+        if (item is null)
+            return null;
+
+        return OfType(item.GetType());
+    }
+
+    public static TreeCategory? OfType(Type type)
+    {
+        if (TreeKinds.Of(type) is { } kind)
             return kind.Category;
 
-        return item switch
-        {
-            IModifier => TreeCategory.Modifier,
-            IModulator => TreeCategory.Modulator,
-            ITextureFilter => TreeCategory.Filter,
-            ITextureSource => TreeCategory.Texture,
-            _ => null
-        };
+        if (typeof(IModifier).IsAssignableFrom(type))
+            return TreeCategory.Modifier;
+
+        if (typeof(IModulator).IsAssignableFrom(type))
+            return TreeCategory.Modulator;
+
+        if (typeof(ITextureFilter).IsAssignableFrom(type))
+            return TreeCategory.Filter;
+
+        if (typeof(ITextureSource).IsAssignableFrom(type))
+            return TreeCategory.Texture;
+
+        return null;
     }
 
     public static string Label(TreeCategory category, int count) => (category, count == 1) switch

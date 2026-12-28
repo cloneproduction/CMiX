@@ -40,7 +40,7 @@ public class TreeDragStateTests
 
         scene.Tree.BeginDrag(scene.LayerNodeOfA(0));
 
-        Assert.Equal("A scene cannot go to a scene", scene.LayerNodeOfB(0).DropBlockReason);
+        Assert.Equal("Cannot put Scene in Scene", scene.LayerNodeOfB(0).DropBlockReason);
         Assert.Null(scene.NodeB.DropBlockReason);
     }
 

@@ -8,4 +8,9 @@ namespace CMiX.Studio.Avalonia.Tree.Add;
 
 // Enabled is false for an entry that the node cannot take: it has no action and the Add panel shows it greyed.
 // An entry with a Group opens its group beside it. It has no Execute, and it is Enabled when one of its leaves is.
-public sealed record TreeAdd(string Id, string Header, Action? Execute, TreeCategory? Category, bool Enabled, TreeAddGroup? Group = null);
+// The Header is in the language of the application.
+public sealed record TreeAdd(string Id, string Header, Action? Execute, TreeCategory? Category, bool Enabled, TreeAddGroup? Group = null)
+{
+    // The search finds this name in every language. The name of an item is the same as its Header.
+    public string EnglishHeader { get; init; } = Header;
+}

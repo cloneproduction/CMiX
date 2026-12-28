@@ -67,10 +67,13 @@ internal static class ShownTexts
             .Concat(OfTheColorChannels((ColorModifier)factory.Create(typeof(ColorModifier))))
             .Concat(OfThePresets())
             .Concat(OfTheTables(provider.GetRequiredService<ShortcutTable>()))
-            .Where(text => text.OnScreen.Any(char.IsLetter))
+            .Where(text => text.OnScreen.Any(char.IsLetter) || HoldsTwoValues(text.OnScreen))
             .Distinct()
             .ToList();
     }
+
+    // A language can put its own word between two values: "{0} {1}" is {0} 个{1} in Chinese.
+    private static bool HoldsTwoValues(string text) => text.Contains("{1}");
 
     private static string PlaceOf(string file) => SourceTree.Relative(file).Replace('\\', '/');
 
@@ -150,7 +153,7 @@ internal static class ShownTexts
 
         var addable = new[] { typeof(IModulator), typeof(ITextureFilter), typeof(ITextureSource) }.SelectMany(AddableTypes.ForInterface);
         foreach (var type in AddableTypes.AllModifiers().Concat(addable))
-            texts.Add(new ShownText(AddableTypes.LabelOf(type), "type of the Core", type.Name));
+            texts.Add(new ShownText(AddableTypes.TextKeyOf(type), "type of the Core", type.Name));
 
         return texts;
 

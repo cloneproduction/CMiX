@@ -571,6 +571,46 @@ public class PanelAddTests : IDisposable
         Assert.Single(texts, text => text == blur);
     }
 
+    // An open panel keeps its words. The next opening has the words of the new language.
+    [AvaloniaFact]
+    public void Open_AfterAChangeOfLanguage_HasTheNewWords()
+    {
+        var setup = Show();
+        HistoryOn(setup).Remember(TreeAddIds.ForType(typeof(Blur)));
+        OpenUnderCursor(setup);
+
+        LanguageScope.RunInChinese(() =>
+        {
+            Assert.Equal(["Recent", "Blur"], setup.Panel.List.VisibleTexts.Take(2));
+
+            OpenUnderCursor(setup);
+
+            Assert.Equal(["最近", "模糊"], setup.Panel.List.VisibleTexts.Take(2));
+            Assert.Equal(["最近", "内容", "滤镜", "修改器"], TopHeadersOf(setup));
+        });
+    }
+
+    // The search in the two languages has its own step. The English names work now.
+    [AvaloniaTheory]
+    [InlineData("blur")]
+    [InlineData("filter blur")]
+    [InlineData("滤镜 模糊")]
+    public void Type_AnEnglishOrAChineseNameInChinese_FindsTheFilter(string text)
+    {
+        var setup = Show();
+
+        LanguageScope.RunInChinese(() =>
+        {
+            OpenUnderCursor(setup);
+
+            SearchBoxOf(setup).Text = text;
+            Dispatcher.UIThread.RunJobs();
+
+            Assert.Contains("模糊", setup.Panel.List.VisibleTexts);
+            Assert.DoesNotContain("灯光", setup.Panel.List.VisibleTexts);
+        });
+    }
+
     [AvaloniaFact]
     public void Pick_TheSecondEntryOfARecentAdd_AddsIt()
     {

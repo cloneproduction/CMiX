@@ -393,6 +393,29 @@ public class PanelAddTypesTests : IDisposable
         Assert.Equal(TreeAddIds.ForType(typeof(LFOModulator)), ids[0]);
     }
 
+    // The popup builds its entries again at each opening.
+    [AvaloniaFact]
+    public void Open_AfterAChangeOfLanguage_HasTheNewWordsAndFindsTheEnglishName()
+    {
+        var panel = new PanelAddTypes { Interface = typeof(IModulator) };
+        var toggle = OpenModulatorsInPopup(panel, NewHistory());
+        Assert.Contains("Step", panel.List.VisibleTexts);
+
+        LanguageScope.RunInChinese(() =>
+        {
+            toggle.IsChecked = false;
+            Dispatcher.UIThread.RunJobs();
+            toggle.IsChecked = true;
+            Dispatcher.UIThread.RunJobs();
+            Assert.Equal("内部", panel.List.VisibleTexts[0]);
+
+            panel.List.SearchText = "step";
+            Dispatcher.UIThread.RunJobs();
+
+            Assert.Equal(["步进"], panel.List.VisibleTexts);
+        });
+    }
+
     [AvaloniaFact]
     public void Open_InAWindowWithNoHistory_ShowsNoRecentGroup()
     {

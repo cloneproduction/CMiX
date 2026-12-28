@@ -519,7 +519,7 @@ public partial class TreeDropRulesTests
         entity.ModifierManager.AddItem(typeof(TranslateModifier));
         var modifier = Scene.Rows<ModifiersGroup>(Scene.Rows<EntitiesGroup>(scene.LayerNodeOfA(0))[0])[0];
 
-        Assert.Equal("A Translate modifier cannot go to a scene", scene.DropRules.BlockReason(modifier, scene.LayerNodeOfB(0)));
+        Assert.Equal("Cannot put Translate modifier in Scene", scene.DropRules.BlockReason(modifier, scene.LayerNodeOfB(0)));
         Assert.False(scene.DropRules.IsInsideTarget(modifier, scene.LayerNodeOfB(0)));
     }
 

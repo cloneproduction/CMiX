@@ -9,8 +9,12 @@ using CMiX.Studio.Avalonia.Tree.Nodes;
 namespace CMiX.Studio.Avalonia.Tree.Add;
 
 // The id has the prefix group. Category is null when the items have different kinds. An item can hold a Group of its own.
+// The Header is in the language of the application.
 public sealed record TreeAddGroup(string Id, string Header, TreeCategory? Category, IReadOnlyList<TreeAdd> Items)
 {
+    // The search finds this name in every language.
+    public string EnglishHeader { get; init; } = Header;
+
     // The entries that add something, at every depth: the items without a Group, in order.
     public IEnumerable<TreeAdd> Leaves => Items.SelectMany(item => item.Group?.Leaves ?? [item]);
 }

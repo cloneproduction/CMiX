@@ -7,6 +7,7 @@ using CMiX.Core.Compositing;
 using CMiX.Core.Prefabs;
 using CMiX.Studio.Avalonia.Tree.Drop;
 using CMiX.Studio.Avalonia.Tree.Nodes;
+using CMiX.UI.Language;
 
 namespace CMiX.Studio.Avalonia.Tree;
 
@@ -14,12 +15,12 @@ namespace CMiX.Studio.Avalonia.Tree;
 // The rows must be items of one stack, and each item must be able to leave the stack.
 public static class GroupItemsRules
 {
-    public const string NothingSelectedText = "Cannot group: no row is selected.";
-    public const string NotInAStackText = "Cannot group: an entity, a camera, a light or a modifier does not go into a group.";
-    public const string TwoStacksText = "Cannot group: the rows are in two stacks.";
+    public static string NothingSelectedText => UiText.Of("Cannot group: no row is selected.");
+    public static string NotInAStackText => UiText.Of("Cannot group: an entity, a camera, a light or a modifier does not go into a group.");
+    public static string TwoStacksText => UiText.Of("Cannot group: the rows are in two stacks.");
 
     public static string CannotLeaveText(string name) =>
-        $"Cannot group: \"{name}\" shares items with other scenes of its stack, so it cannot leave the stack.";
+        UiText.Format("Cannot group: \"{0}\" shares items with other scenes of its stack, so it cannot leave the stack.", name);
 
     // The text for the Log that says why the rows cannot go into a group. Null when they can.
     public static string? RefusalOf(IReadOnlyList<TreeNode> nodes, TreeNode? active)
