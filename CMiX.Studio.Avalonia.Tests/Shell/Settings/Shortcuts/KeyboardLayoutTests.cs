@@ -4,6 +4,7 @@
 using Avalonia.Input;
 using CMiX.Core.Tests.Support;
 using CMiX.Studio.Avalonia.Shell.Settings.Shortcuts;
+using CMiX.Studio.Avalonia.Tests.Support;
 using Xunit;
 
 namespace CMiX.Studio.Avalonia.Tests.Shell.Settings.Shortcuts;
@@ -17,12 +18,26 @@ public class KeyboardLayoutTests : IDisposable
 
     public void Dispose() => temp.Dispose();
 
-    private static KeyboardKey KeyOf(Key key) => KeyboardLayout.Keys.Single(candidate => candidate.Key == key);
+    private readonly FakeKeyboardLanguage language = new();
+
+    private IReadOnlyList<KeyboardKey> Keys => KeyboardLayout.Of(language);
+
+    private KeyboardKey KeyOf(Key key) => Keys.Single(candidate => candidate.Key == key);
+
+    // The keys of each language.
+    private IEnumerable<IReadOnlyList<KeyboardKey>> KeysOfEachLanguage()
+    {
+        yield return Keys;
+        language.PickGerman();
+        yield return Keys;
+        language.PickFrench();
+        yield return Keys;
+    }
 
     [Fact]
     public void Keys_OfOneRow_DoNotOverlap()
     {
-        foreach (var row in KeyboardLayout.Keys.GroupBy(key => key.Row))
+        foreach (var row in KeysOfEachLanguage().SelectMany(layout => layout.GroupBy(key => key.Row)))
         {
             var keys = row.OrderBy(key => key.X).ToList();
             foreach (var (left, right) in keys.Zip(keys.Skip(1)))
@@ -33,7 +48,7 @@ public class KeyboardLayoutTests : IDisposable
     [Fact]
     public void Keys_OfEachRowOfTheMainBlock_StartAtZeroAndEndAtFifteen()
     {
-        var rows = KeyboardLayout.Keys.Where(key => key.X < MainBlockEnd).GroupBy(key => key.Row).ToList();
+        var rows = Keys.Where(key => key.X < MainBlockEnd).GroupBy(key => key.Row).ToList();
 
         Assert.Equal([0, 1, 2, 3, 4, 5], rows.Select(row => row.Key).Order());
         Assert.All(rows, row => Assert.Equal(0, row.Min(key => key.X)));
@@ -43,8 +58,8 @@ public class KeyboardLayoutTests : IDisposable
     [Fact]
     public void Keys_OfTheTable_AreThereOnce()
     {
-        Assert.Equal(84, KeyboardLayout.Keys.Count);
-        Assert.Equal(KeyboardLayout.Keys.Count, KeyboardLayout.Keys.Select(key => key.Key).Distinct().Count());
+        Assert.Equal([84, 85, 85], KeysOfEachLanguage().Select(layout => layout.Count));
+        Assert.All(KeysOfEachLanguage(), layout => Assert.Equal(layout.Count, layout.Select(key => key.Key).Distinct().Count()));
     }
 
     [Theory]
@@ -65,10 +80,49 @@ public class KeyboardLayoutTests : IDisposable
         Assert.Equal(row, drawn.Row);
     }
 
+    // The Enter key covers the end of row 3.
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void Keys_OfAEuropeanKeyboard_FillTheMainBlock(bool isFrench)
+    {
+        if (isFrench)
+            language.PickFrench();
+        else
+            language.PickGerman();
+
+        var ends = Keys.Where(key => key.X < MainBlockEnd).GroupBy(key => key.Row).ToDictionary(row => row.Key, row => row.Max(key => key.X + key.Units));
+
+        Assert.Equal(2, KeyOf(Key.Enter).Rows);
+        Assert.Equal(KeyOf(Key.Enter).X, ends[3]);
+        Assert.All([1, 2, 4, 5], row => Assert.Equal(MainBlockEnd, ends[row]));
+        Assert.Equal("Alt Gr", KeyOf(Key.RightAlt).Text);
+        Assert.Equal(KeyModifiers.None, KeyOf(Key.RightAlt).Modifier);
+    }
+
+    [Fact]
+    public void Keys_OfEachLanguage_HaveTheirLettersAndSigns()
+    {
+        Assert.Equal((1.5, 2), PlaceOf(Key.Q));
+        Assert.Equal((6.5, 2), PlaceOf(Key.Y));
+
+        language.PickGerman();
+        Assert.Equal((6.5, 2), PlaceOf(Key.Z));
+        Assert.Equal((2.25, 4), PlaceOf(Key.Y));
+        Assert.Equal("ü", KeyOf(Key.Oem1).Text);
+
+        language.PickFrench();
+        Assert.Equal((1.5, 2), PlaceOf(Key.A));
+        Assert.Equal((10.75, 3), PlaceOf(Key.M));
+        Assert.Equal(";", KeyOf(Key.OemPeriod).Text);
+
+        (double, int) PlaceOf(Key key) => (KeyOf(key).X, KeyOf(key).Row);
+    }
+
     [Fact]
     public void Modifier_OfEachKey_IsSetOnTheKeysOfShiftControlAndAlt()
     {
-        var modifiers = KeyboardLayout.Keys.Where(key => key.Modifier != KeyModifiers.None).ToDictionary(key => key.Key, key => key.Modifier);
+        var modifiers = Keys.Where(key => key.Modifier != KeyModifiers.None).ToDictionary(key => key.Key, key => key.Modifier);
 
         Assert.Equal(6, modifiers.Count);
         Assert.All([Key.LeftShift, Key.RightShift], key => Assert.Equal(KeyModifiers.Shift, modifiers[key]));
@@ -80,7 +134,7 @@ public class KeyboardLayoutTests : IDisposable
     public void Keys_OfEveryDefaultGesture_AreOnTheDrawing()
     {
         var map = new ShortcutMap(temp.PathOf(ShortcutMap.FileName));
-        var drawn = KeyboardLayout.Keys.Select(key => key.Key).ToHashSet();
+        var drawn = Keys.Select(key => key.Key).ToHashSet();
 
         var missing = map.Gestures.Where(entry => entry.Value is { } gesture && !drawn.Contains(gesture.Key))
             .Select(entry => $"{entry.Key}: {entry.Value}")

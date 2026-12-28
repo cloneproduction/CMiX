@@ -78,6 +78,7 @@ public static class StudioServiceCollectionExtensions
         services.AddSingleton<LutErrorWatcher>();
         services.AddSingleton<OtherStudioWatcher>();
         services.AddSingleton<ExpressionErrorWatcher>();
+        services.AddSingleton<ClipboardErrorWatcher>();
         services.AddSingleton<RenderStepLog>();
         services.AddSingleton<MasterBeatReader>();
         services.AddSingleton<Views.Shell.Windows.WindowContext>();
@@ -107,6 +108,7 @@ public static class StudioServiceCollectionExtensions
             shortcuts.Load();
             return shortcuts;
         });
+        services.AddSingleton<IKeyboardLanguage, KeyboardLanguageWin32>();
         services.AddSingleton<ShortcutTable>();
         // The presets folder is in the folder of the shortcut file.
         var presetsPath = Path.Combine(Path.GetDirectoryName(shortcutsPath) ?? string.Empty, "Presets");

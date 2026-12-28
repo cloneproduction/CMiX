@@ -17,14 +17,18 @@ public sealed class ShortcutKeyboard : ObservableObject
     private const KeyModifiers DrawnModifiers = KeyModifiers.Control | KeyModifiers.Shift | KeyModifiers.Alt;
 
     private readonly IReadOnlyList<ShortcutEntry> entries;
+    private readonly IKeyboardLanguage language;
+    private nint drawnLanguage;
+    private IReadOnlyList<ShortcutKey> keys = [];
     private ShortcutPlace place;
     private KeyModifiers heldModifiers;
     private KeyModifiers lockedModifiers;
     private ShortcutEntry? pointedEntry;
     private Key? pickedKey;
 
-    internal ShortcutKeyboard(IReadOnlyList<ShortcutScope> scopes)
+    internal ShortcutKeyboard(IReadOnlyList<ShortcutScope> scopes, IKeyboardLanguage language)
     {
+        this.language = language;
         entries = scopes.SelectMany(scope => scope.Entries).ToList();
         // The List keys also work in the tree.
         Places =
@@ -34,14 +38,18 @@ public sealed class ShortcutKeyboard : ObservableObject
             PlaceOf(scopes, ShortcutMap.CurveScope),
         ];
         place = Places[0];
-        Keys = KeyboardLayout.Keys.Select(key => new ShortcutKey(key)).ToList();
         TogglePickCommand = new RelayCommand<ShortcutKey>(TogglePickOf);
-        Refresh();
+        DrawKeys();
     }
 
     public IReadOnlyList<ShortcutPlace> Places { get; }
 
-    public IReadOnlyList<ShortcutKey> Keys { get; }
+    // Another list after the user picked another keyboard language in Windows.
+    public IReadOnlyList<ShortcutKey> Keys
+    {
+        get => keys;
+        private set => SetProperty(ref keys, value);
+    }
 
     public IRelayCommand<ShortcutKey> TogglePickCommand { get; }
 
@@ -128,6 +136,20 @@ public sealed class ShortcutKeyboard : ObservableObject
         Refresh();
     }
 
+    // The view calls it when the user can have picked another keyboard language in Windows.
+    public void FollowLanguage()
+    {
+        if (language.Id != drawnLanguage)
+            DrawKeys();
+    }
+
+    private void DrawKeys()
+    {
+        drawnLanguage = language.Id;
+        Keys = KeyboardLayout.Of(language).Select(key => new ShortcutKey(key)).ToList();
+        Refresh();
+    }
+
     // Writes each key and each entry again. Only a value that changed raises its change.
     internal void Refresh()
     {
@@ -193,8 +215,7 @@ public sealed class ShortcutKeyboard : ObservableObject
     // The drawing does not show a gesture with the Windows key.
     private static bool IsDrawn(ShortcutEntry entry) => entry.Gesture is { } gesture && !gesture.KeyModifiers.HasFlag(KeyModifiers.Meta);
 
-    private static KeyModifiers ModifierOf(Key key) =>
-        KeyboardLayout.Keys.FirstOrDefault(candidate => candidate.Key == key)?.Modifier ?? KeyModifiers.None;
+    private KeyModifiers ModifierOf(Key key) => Keys.FirstOrDefault(candidate => candidate.Key.Key == key)?.Key.Modifier ?? KeyModifiers.None;
 
     private void TogglePickOf(ShortcutKey? key)
     {

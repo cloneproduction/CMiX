@@ -20,7 +20,7 @@ public class ShortcutTableTests : IDisposable
     private (ShortcutMap Map, ShortcutTable Settings) Create()
     {
         var map = new ShortcutMap(FilePath);
-        return (map, new ShortcutTable(map, LanguageScope.WatcherOf(new InterfaceState())));
+        return (map, new ShortcutTable(map, LanguageScope.WatcherOf(new InterfaceState()), new FakeKeyboardLanguage()));
     }
 
     private static CMiX.Studio.Avalonia.Shell.Settings.Shortcuts.ShortcutEntry Entry(ShortcutTable settings, string name) =>
@@ -179,7 +179,7 @@ public class ShortcutTableTests : IDisposable
         var path = temp.PathOf("bad\0name.json");
         Assert.Throws<ArgumentException>(() => File.WriteAllText(path, string.Empty));
         var map = new ShortcutMap(path);
-        var settings = new ShortcutTable(map, LanguageScope.WatcherOf(new InterfaceState()));
+        var settings = new ShortcutTable(map, LanguageScope.WatcherOf(new InterfaceState()), new FakeKeyboardLanguage());
         var gesture = new KeyGesture(Key.R, KeyModifiers.Control | KeyModifiers.Alt);
 
         Entry(settings, "List.Rename").Gesture = gesture;

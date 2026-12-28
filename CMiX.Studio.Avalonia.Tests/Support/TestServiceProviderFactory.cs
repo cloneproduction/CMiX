@@ -45,6 +45,8 @@ public static class TestServiceProviderFactory
         serviceCollection.AddSingleton<ILatestMessages>(provider => provider.GetRequiredService<FakeLatestMessages>());
         // The shortcuts are not loaded, so no file is written.
         serviceCollection.AddSingleton(_ => new ShortcutMap(shortcutsPath));
+        // A test does not depend on the keyboard of the computer.
+        serviceCollection.AddSingleton<IKeyboardLanguage, FakeKeyboardLanguage>();
         replace(serviceCollection);
 
         return serviceCollection.BuildServiceProvider();

@@ -57,10 +57,17 @@ public class PanelKeyboardKeys : Panel
     public static double GetUnits(Control key) => key.GetValue(UnitsProperty);
     public static void SetUnits(Control key, double value) => key.SetValue(UnitsProperty, value);
 
+    // The height of a key in rows.
+    public static readonly AttachedProperty<int> RowsProperty =
+        AvaloniaProperty.RegisterAttached<PanelKeyboardKeys, Control, int>("Rows", 1);
+
+    public static int GetRows(Control key) => key.GetValue(RowsProperty);
+    public static void SetRows(Control key, int value) => key.SetValue(RowsProperty, value);
+
     static PanelKeyboardKeys()
     {
         AffectsMeasure<PanelKeyboardKeys>(KeySizeProperty, FirstRowHeightProperty, SpacingProperty);
-        AffectsParentMeasure<PanelKeyboardKeys>(XProperty, RowProperty, UnitsProperty);
+        AffectsParentMeasure<PanelKeyboardKeys>(XProperty, RowProperty, UnitsProperty, RowsProperty);
     }
 
     protected override Size MeasureOverride(Size availableSize)
@@ -95,6 +102,6 @@ public class PanelKeyboardKeys : Panel
         if (row == 0)
             return new Rect(left, 0, width, FirstRowHeight);
 
-        return new Rect(left, FirstRowHeight + Spacing + (row - 1) * unit, width, KeySize);
+        return new Rect(left, FirstRowHeight + Spacing + (row - 1) * unit, width, GetRows(key) * unit - Spacing);
     }
 }

@@ -43,7 +43,7 @@ public class SettingsShortcutTests : IDisposable
         var map = new ShortcutMap(temp.PathOf(fileName));
         var watcher = LanguageScope.WatcherOf(state);
         watcher.Attach();
-        var settings = new ShortcutTable(map, watcher);
+        var settings = new ShortcutTable(map, watcher, new FakeKeyboardLanguage());
         var view = new SettingsShortcut { DataContext = settings };
         windows.Add(new Window { Content = view, Width = 400, Height = 600 }).Show();
         Dispatcher.UIThread.RunJobs();

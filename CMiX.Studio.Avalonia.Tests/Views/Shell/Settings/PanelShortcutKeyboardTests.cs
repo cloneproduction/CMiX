@@ -28,13 +28,14 @@ public class PanelShortcutKeyboardTests : IDisposable
 
     private readonly TempFolder temp = TempFolder.PathOnly("shortcuts");
     private readonly TestWindows windows = new();
+    private readonly FakeKeyboardLanguage language = new();
     private readonly ShortcutMap map;
     private readonly ShortcutKeyboard keyboard;
 
     public PanelShortcutKeyboardTests()
     {
         map = new ShortcutMap(temp.PathOf(ShortcutMap.FileName));
-        keyboard = new ShortcutTable(map, LanguageScope.WatcherOf(new InterfaceState())).Keyboard;
+        keyboard = new ShortcutTable(map, LanguageScope.WatcherOf(new InterfaceState()), language).Keyboard;
     }
 
     public void Dispose()
@@ -100,6 +101,18 @@ public class PanelShortcutKeyboardTests : IDisposable
         Assert.Equal(new Rect(78, 80, 48, 48), PlaceOf(view, ButtonOf(view, Key.Q)));
         Assert.Equal(new Rect(208, 236, 321, 48), PlaceOf(view, ButtonOf(view, Key.Space)));
         Assert.Equal(new Rect(845, 184, 48, 48), PlaceOf(view, ButtonOf(view, Key.Up)));
+    }
+
+    [AvaloniaFact]
+    public void Show_AGermanKeyboard_HasAnEnterOfTwoRows()
+    {
+        language.PickGerman();
+        keyboard.FollowLanguage();
+
+        var view = ShowWide();
+
+        Assert.Equal(new Rect(715, 80, 61, 100), PlaceOf(view, ButtonOf(view, Key.Enter)));
+        Assert.Equal(new Rect(338, 80, 48, 48), PlaceOf(view, ButtonOf(view, Key.Z)));
     }
 
     [AvaloniaFact]

@@ -25,6 +25,7 @@ public class ShortcutKeyboardTests : IDisposable
 
     private readonly TempFolder temp = TempFolder.PathOnly("shortcuts");
     private readonly InterfaceState interfaceState = new();
+    private readonly FakeKeyboardLanguage language = new();
     private readonly LanguageWatcher watcher;
     private readonly ShortcutMap map;
     private readonly ShortcutTable table;
@@ -34,7 +35,7 @@ public class ShortcutKeyboardTests : IDisposable
     {
         map = new ShortcutMap(temp.PathOf(ShortcutMap.FileName));
         watcher = LanguageScope.WatcherOf(interfaceState);
-        table = new ShortcutTable(map, watcher);
+        table = new ShortcutTable(map, watcher, language);
         keyboard = table.Keyboard;
     }
 
@@ -345,7 +346,7 @@ public class ShortcutKeyboardTests : IDisposable
     [Fact]
     public void Set_AGestureWhenTheFileCannotBeSaved_StillChangesTheKey()
     {
-        var failing = new ShortcutTable(new ShortcutMap(temp.PathOf("bad\0name.json")), LanguageScope.WatcherOf(new InterfaceState()));
+        var failing = new ShortcutTable(new ShortcutMap(temp.PathOf("bad\0name.json")), LanguageScope.WatcherOf(new InterfaceState()), language);
         var hide = failing.Scopes.SelectMany(scope => scope.Entries).Single(entry => entry.Name == "Tree.Hide");
         var keys = failing.Keyboard.Keys.ToDictionary(key => key.Key.Key);
 
@@ -429,6 +430,39 @@ public class ShortcutKeyboardTests : IDisposable
             Assert.Empty(PickedEntries());
             Assert.Equal("Remove", KeyOf(Key.Delete).Label);
         }
+    }
+
+    [Fact]
+    public void FollowLanguage_AnotherLanguageTwoTimes_MovesTheShortcutsWithTheirLetters()
+    {
+        keyboard.HeldModifiers = KeyModifiers.Control;
+        var american = keyboard.Keys;
+        var place = KeyOf(Key.Z).Key;
+
+        for (var time = 0; time < 2; time++)
+        {
+            language.PickGerman();
+            keyboard.FollowLanguage();
+            Assert.Equal("Undo", KeyOf(Key.Z).Label);
+            Assert.NotEqual(place, KeyOf(Key.Z).Key);
+
+            language.PickAmerican();
+            keyboard.FollowLanguage();
+            Assert.Equal("Undo", KeyOf(Key.Z).Label);
+            Assert.Equal(place, KeyOf(Key.Z).Key);
+        }
+
+        Assert.NotSame(american, keyboard.Keys);
+    }
+
+    [Fact]
+    public void FollowLanguage_TheSameLanguage_KeepsTheKeys()
+    {
+        var before = keyboard.Keys;
+
+        keyboard.FollowLanguage();
+
+        Assert.Same(before, keyboard.Keys);
     }
 
     [Fact]

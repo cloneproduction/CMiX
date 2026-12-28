@@ -19,7 +19,7 @@ public sealed class ShortcutTable : ObservableObject
     private readonly ShortcutMap map;
     private readonly List<ShortcutEntry> entries = [];
 
-    public ShortcutTable(ShortcutMap map, LanguageWatcher languageWatcher)
+    public ShortcutTable(ShortcutMap map, LanguageWatcher languageWatcher, IKeyboardLanguage keyboardLanguage)
     {
         this.map = map;
 
@@ -29,7 +29,7 @@ public sealed class ShortcutTable : ObservableObject
             .ToList();
         entries.AddRange(Scopes.SelectMany(scope => scope.Entries));
 
-        Keyboard = new ShortcutKeyboard(Scopes);
+        Keyboard = new ShortcutKeyboard(Scopes, keyboardLanguage);
 
         ResetAllCommand = new RelayCommand(ResetAll);
         map.PropertyChanged += OnMapChanged;

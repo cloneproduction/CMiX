@@ -10,4 +10,7 @@ public sealed record KeyboardKey(Key Key, string Text, double X, int Row, double
 {
     // Shift, Control or Alt for a modifier key, else None.
     public KeyModifiers Modifier { get; init; }
+
+    // The height of the key in rows. The Enter key of a European keyboard has two.
+    public int Rows { get; init; } = 1;
 }

@@ -136,6 +136,7 @@
                     <Setter Property="(Settings:PanelKeyboardKeys.X)" Value="{Binding Key.X}" />
                     <Setter Property="(Settings:PanelKeyboardKeys.Row)" Value="{Binding Key.Row}" />
                     <Setter Property="(Settings:PanelKeyboardKeys.Units)" Value="{Binding Key.Units}" />
+                    <Setter Property="(Settings:PanelKeyboardKeys.Rows)" Value="{Binding Key.Rows}" />
                 </ControlTheme>
             </ItemsControl.ItemContainerTheme>
             <ItemsControl.ItemTemplate>
