@@ -23,7 +23,7 @@
     <StackPanel Spacing="{DynamicResource SpacingItem}">
       
       <ui:ExpanderIndented
-          Header="Transform" IsExpanded="{Binding TransformSRTIsExpanded}">
+          Header="{ui:Text Transform}" IsExpanded="{Binding TransformSRTIsExpanded}">
         <Views:TransformSRT DataContext="{Binding TransformSRT}" />
       </ui:ExpanderIndented>
 
@@ -33,14 +33,14 @@
       <ViewsEntities:SectionEntityTexture />
 
       <ui:ExpanderIndented
-        Header="Material"
+        Header="{ui:Text Material}"
         IsExpanded="{Binding MaterialIsExpanded}">
 
         <Views:Material DataContext="{Binding Material}" />
 
       </ui:ExpanderIndented>
 
-      <ui:ExpanderIndented Header="Geometry" IsExpanded="{Binding MeshIsExpanded}">
+      <ui:ExpanderIndented Header="{ui:Text Geometry}" IsExpanded="{Binding MeshIsExpanded}">
         <Views:Mesh DataContext="{Binding Mesh}" />
       </ui:ExpanderIndented>
 

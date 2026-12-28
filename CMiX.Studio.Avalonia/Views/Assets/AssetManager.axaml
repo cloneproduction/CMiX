@@ -14,7 +14,7 @@
         </i:Interaction.Behaviors>
         <StackPanel Spacing="{DynamicResource SpacingItem}">
             <ui:ExpanderIndented
-                Header="Images"
+                Header="{ui:Text Images}"
                 IsExpanded="{Binding ImagesIsExpanded}">
                 <ListBox
                     x:Name="imagesListBox"
@@ -45,7 +45,7 @@
                 </ListBox>
             </ui:ExpanderIndented>
             <ui:ExpanderIndented
-                Header="Videos"
+                Header="{ui:Text Videos}"
                 IsExpanded="{Binding VideosIsExpanded}">
                 <ListBox
                     x:Name="videosListBox"
@@ -76,7 +76,7 @@
                 </ListBox>
             </ui:ExpanderIndented>
             <ui:ExpanderIndented
-                Header="Geometries"
+                Header="{ui:Text Geometries}"
                 IsExpanded="{Binding GeometriesIsExpanded}">
                 <ListBox
                     x:Name="geometriesListBox"
@@ -107,7 +107,7 @@
                 </ListBox>
             </ui:ExpanderIndented>
             <ui:ExpanderIndented
-                Header="Image Sequences"
+                Header="{ui:Text 'Image Sequences'}"
                 IsExpanded="{Binding ImageSequencesIsExpanded}">
                 <ListBox
                     x:Name="imageSequencesListBox"
@@ -138,7 +138,7 @@
                 </ListBox>
             </ui:ExpanderIndented>
             <ui:ExpanderIndented
-                Header="LUTs"
+                Header="{ui:Text LUTs}"
                 IsExpanded="{Binding LutsIsExpanded}">
                 <ListBox
                     x:Name="lutsListBox"

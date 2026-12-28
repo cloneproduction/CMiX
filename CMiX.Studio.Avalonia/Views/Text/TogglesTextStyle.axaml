@@ -21,7 +21,7 @@
                 x:Name="toggleBold"
                 IsChecked="{Binding IsBold, ElementName=togglesTextStyle, Mode=TwoWay}"
                 ResetCommand="{Binding ResetCommand, ElementName=togglesTextStyle}"
-                ToolTip.Tip="Bold">
+                ToolTip.Tip="{ui:Text Bold}">
                 <ui:AppIcon IconKey="Bold" />
             </ui:ToggleButtonCMiX>
 
@@ -29,7 +29,7 @@
                 x:Name="toggleItalic"
                 IsChecked="{Binding IsItalic, ElementName=togglesTextStyle, Mode=TwoWay}"
                 ResetCommand="{Binding ResetCommand, ElementName=togglesTextStyle}"
-                ToolTip.Tip="Italic">
+                ToolTip.Tip="{ui:Text Italic}">
                 <ui:AppIcon IconKey="Italic" />
             </ui:ToggleButtonCMiX>
 

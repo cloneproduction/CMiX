@@ -40,22 +40,13 @@ public class TextLiteralTests
         ("CMiX.UI/Controls/Vectors/SelectorAxis3.axaml", "X", "an axis letter"),
         ("CMiX.UI/Controls/Vectors/SelectorAxis3.axaml", "Y", "an axis letter"),
         ("CMiX.UI/Controls/Vectors/SelectorAxis3.axaml", "Z", "an axis letter"),
+        ("CMiX.UI/Themes/ControlThemes/ToggleButton.axaml", "S", "the letter of the solo button, as on a mixer"),
     ];
 
     // A file, or a folder that ends with a slash, and the step of docs/plans/chinese-ui-plan.md that translates it.
     private static readonly (string Place, string Step)[] NotYet =
     [
         ("CMiX.Studio.Avalonia/Views/Shell/Areas/PanelInspector.axaml", "2.5"),
-        ("CMiX.Studio.Avalonia/Views/Assets/", "2.6"),
-        ("CMiX.Studio.Avalonia/Views/Compositing/", "2.6"),
-        ("CMiX.Studio.Avalonia/Views/Curves/", "2.6"),
-        ("CMiX.Studio.Avalonia/Views/Entities/", "2.6"),
-        ("CMiX.Studio.Avalonia/Views/Modulation/", "2.6"),
-        ("CMiX.Studio.Avalonia/Views/Rendering/", "2.6"),
-        ("CMiX.Studio.Avalonia/Views/Text/", "2.6"),
-        ("CMiX.Studio.Avalonia/Views/Tree/", "2.6"),
-        ("CMiX.UI/Controls/Collection/", "2.6"),
-        ("CMiX.UI/Themes/", "2.6"),
     ];
 
     private static IEnumerable<(string File, int Line, string Attribute, string Text)> Literals() =>
@@ -66,7 +57,7 @@ public class TextLiteralTests
     {
         foreach (var element in XDocument.Parse(axaml, LoadOptions.SetLineInfo).Descendants())
         {
-            foreach (var attribute in element.Attributes())
+            foreach (var attribute in element.Attributes().Where(attribute => !attribute.IsNamespaceDeclaration))
             {
                 var name = NameOf(element, attribute);
                 if (TextAttributes.Contains(name) && WrittenTextOf(attribute.Value) is { } text && text.Any(char.IsLetter))

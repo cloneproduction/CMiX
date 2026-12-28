@@ -16,6 +16,6 @@
         IsReadOnly="{Binding IsDragging}"
         ShowsClear="True"
         Text="{Binding SearchText, Mode=TwoWay}"
-        PlaceholderText="Search" />
+        PlaceholderText="{ui:Text Search}" />
 
 </UserControl>

@@ -66,7 +66,7 @@
     <ControlTheme x:Key="ToggleButtonVisibility" BasedOn="{StaticResource ToggleButtonIcon}" TargetType="ToggleButton">
         <!-- A drag over these buttons sets them all to one state (see ToggleDragBehavior). -->
         <Setter Property="ui:ToggleDrag.Group" Value="visibility" />
-        <Setter Property="ToolTip.Tip" Value="Visible" />
+        <Setter Property="ToolTip.Tip" Value="{ui:Text Visible}" />
         <!-- Checked means hidden: the hint says what a click does. -->
         <Setter Property="ui:KeyHintSource.Hints" Value="{x:Static ui:EntryKeyHints.Hide}" />
 
@@ -138,7 +138,7 @@
 
     <!-- The pin of a panel header: while on, the panel keeps what it shows. It looks like the eye: dim while off, lit while on. -->
     <ControlTheme x:Key="ToggleButtonPin" BasedOn="{StaticResource ToggleButtonIcon}" TargetType="ToggleButton">
-        <Setter Property="ToolTip.Tip" Value="Pin" />
+        <Setter Property="ToolTip.Tip" Value="{ui:Text Pin}" />
 
         <Style Selector="^ /template/ ui|AppIcon#icon">
             <Setter Property="IconKey" Value="Pin" />

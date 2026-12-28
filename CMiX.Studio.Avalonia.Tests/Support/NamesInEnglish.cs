@@ -17,6 +17,8 @@ internal static class NamesInEnglish
         ("a value of the watch of a visitor",
             ["Heart Rate", "HeartRate", "Temperature", "Conductivity", "ETemp", "BlueIOT Pos X", "BlueIOT Pos Y", "BlueIOTPosX", "BlueIOTPosY"]),
         ("an axis letter", ["X", "Y", "Z", "W"]),
+        ("the letter of the solo button, as on a mixer", ["S"]),
+        ("the name of a font", ["Arial"]),
         ("the letter of a color channel", ["M", "R", "G", "B", "A"]),
     ];
 

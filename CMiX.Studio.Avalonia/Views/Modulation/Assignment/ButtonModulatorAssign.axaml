@@ -53,7 +53,7 @@
                 ItemsSource="{Binding #buttonModulatorAssign.Menu.Items}"
                 ui:PopupAnchoring.Place="UnderButton"
                 ui:PopupTip.Shows="True"
-                ui:PopupTitle.Text="Assign Modulator" />
+                ui:PopupTitle.Text="{ui:Text 'Assign Modulator'}" />
         </Button.Flyout>
     </Button>
 

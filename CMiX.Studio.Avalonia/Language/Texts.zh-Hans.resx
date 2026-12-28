@@ -109,6 +109,9 @@
   <data name="Ambient Light" xml:space="preserve">
     <value>环境光</value>
   </data>
+  <data name="Ambient Occlusion" xml:space="preserve">
+    <value>环境光遮蔽</value>
+  </data>
   <data name="Amount" xml:space="preserve">
     <value>数量</value>
   </data>
@@ -132,6 +135,9 @@
   </data>
   <data name="Ascii" xml:space="preserve">
     <value>ASCII 字符</value>
+  </data>
+  <data name="Assign Modulator" xml:space="preserve">
+    <value>指定调制器</value>
   </data>
   <data name="Auto Save" xml:space="preserve">
     <value>自动保存</value>
@@ -379,6 +385,9 @@
   <data name="Clamp" xml:space="preserve">
     <value>钳制</value>
   </data>
+  <data name="Clear solo" xml:space="preserve">
+    <value>取消独显</value>
+  </data>
   <data name="Clear the Search" xml:space="preserve">
     <value>清除搜索</value>
   </data>
@@ -602,6 +611,9 @@
     <value>平行光</value>
   </data>
   <data name="Displace" xml:space="preserve">
+    <value>置换</value>
+  </data>
+  <data name="Displacement" xml:space="preserve">
     <value>置换</value>
   </data>
   <data name="DisplaceMode|Normal" xml:space="preserve">
@@ -865,8 +877,14 @@
   <data name="Geometric Mean" xml:space="preserve">
     <value>几何平均</value>
   </data>
+  <data name="Geometries" xml:space="preserve">
+    <value>几何体</value>
+  </data>
   <data name="Geometry" xml:space="preserve">
     <value>几何体</value>
+  </data>
+  <data name="Geometry FX" xml:space="preserve">
+    <value>几何特效</value>
   </data>
   <data name="Glossiness" xml:space="preserve">
     <value>光泽度</value>
@@ -997,8 +1015,14 @@
   <data name="Image Sequence" xml:space="preserve">
     <value>图像序列</value>
   </data>
+  <data name="Image Sequences" xml:space="preserve">
+    <value>图像序列</value>
+  </data>
   <data name="Image sequences only" xml:space="preserve">
     <value>仅限图像序列</value>
+  </data>
+  <data name="Images" xml:space="preserve">
+    <value>图像</value>
   </data>
   <data name="In High" xml:space="preserve">
     <value>输入白场</value>
@@ -1222,6 +1246,9 @@
   <data name="Load from engine" xml:space="preserve">
     <value>从渲染引擎加载</value>
   </data>
+  <data name="Local Reflection" xml:space="preserve">
+    <value>局部反射</value>
+  </data>
   <data name="Log" xml:space="preserve">
     <value>日志</value>
   </data>
@@ -1249,6 +1276,9 @@
   <data name="Luminance" xml:space="preserve">
     <value>亮度</value>
   </data>
+  <data name="LUTs" xml:space="preserve">
+    <value>LUT</value>
+  </data>
   <data name="Magenta" xml:space="preserve">
     <value>洋红</value>
   </data>
@@ -1257,6 +1287,9 @@
   </data>
   <data name="Manhattan" xml:space="preserve">
     <value>曼哈顿</value>
+  </data>
+  <data name="Manual trigger" xml:space="preserve">
+    <value>手动触发</value>
   </data>
   <data name="Map" xml:space="preserve">
     <value>贴图</value>
@@ -1305,6 +1338,9 @@
   </data>
   <data name="Match Color" xml:space="preserve">
     <value>匹配颜色</value>
+  </data>
+  <data name="Material" xml:space="preserve">
+    <value>材质</value>
   </data>
   <data name="Matte" xml:space="preserve">
     <value>蒙版</value>
@@ -1417,6 +1453,9 @@
   <data name="New Camera" xml:space="preserve">
     <value>新建摄像机</value>
   </data>
+  <data name="New Color" xml:space="preserve">
+    <value>新建颜色</value>
+  </data>
   <data name="New Entity" xml:space="preserve">
     <value>新建实体</value>
   </data>
@@ -1431,6 +1470,9 @@
   </data>
   <data name="Next Panel" xml:space="preserve">
     <value>下一个面板</value>
+  </data>
+  <data name="No match" xml:space="preserve">
+    <value>无匹配</value>
   </data>
   <data name="Noise" xml:space="preserve">
     <value>噪波</value>
@@ -1620,6 +1662,9 @@
   </data>
   <data name="Pillow" xml:space="preserve">
     <value>枕形</value>
+  </data>
+  <data name="Pin" xml:space="preserve">
+    <value>固定</value>
   </data>
   <data name="Pin Light" xml:space="preserve">
     <value>点光</value>
@@ -1981,6 +2026,21 @@
   <data name="Seek Target" xml:space="preserve">
     <value>跳转目标</value>
   </data>
+  <data name="Select a point that is not an end." xml:space="preserve">
+    <value>请选择非端点的点</value>
+  </data>
+  <data name="Select an entry that can move down." xml:space="preserve">
+    <value>请选择可以下移的条目</value>
+  </data>
+  <data name="Select an entry that can move up." xml:space="preserve">
+    <value>请选择可以上移的条目</value>
+  </data>
+  <data name="Select an entry to duplicate." xml:space="preserve">
+    <value>请选择要复制副本的条目</value>
+  </data>
+  <data name="Select an entry to remove." xml:space="preserve">
+    <value>请选择要移除的条目</value>
+  </data>
   <data name="Send to engine" xml:space="preserve">
     <value>发送到渲染引擎</value>
   </data>
@@ -1998,6 +2058,9 @@
   </data>
   <data name="Set Alpha" xml:space="preserve">
     <value>设置 Alpha</value>
+  </data>
+  <data name="Settings" xml:space="preserve">
+    <value>设置</value>
   </data>
   <data name="Settings of the clock source" xml:space="preserve">
     <value>时钟源设置</value>
@@ -2386,6 +2449,9 @@
   <data name="Triangle" xml:space="preserve">
     <value>三角形</value>
   </data>
+  <data name="Trigger" xml:space="preserve">
+    <value>触发</value>
+  </data>
   <data name="Tunnels" xml:space="preserve">
     <value>隧道</value>
   </data>
@@ -2473,6 +2539,9 @@
   <data name="Video Player" xml:space="preserve">
     <value>视频播放器</value>
   </data>
+  <data name="Videos" xml:space="preserve">
+    <value>视频</value>
+  </data>
   <data name="Vignette" xml:space="preserve">
     <value>晕影</value>
   </data>
@@ -2551,6 +2620,9 @@
   <data name="Words" xml:space="preserve">
     <value>单词</value>
   </data>
+  <data name="Worn by" xml:space="preserve">
+    <value>使用位置</value>
+  </data>
   <data name="Wrap" xml:space="preserve">
     <value>环绕</value>
   </data>
@@ -2568,5 +2640,8 @@
   </data>
   <data name="Zoom Modifier" xml:space="preserve">
     <value>缩放修改器</value>
+  </data>
+  <data name="{0} missing asset(s)" xml:space="preserve">
+    <value>缺失 {0} 个资源</value>
   </data>
 </root>

@@ -4,12 +4,13 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:Filters="clr-namespace:CMiX.Core.Texturing.Filters;assembly=CMiX.Core"
     xmlns:Modulation="clr-namespace:CMiX.Studio.Avalonia.Views.Modulation"
-    xmlns:ViewsCompositing="clr-namespace:CMiX.Studio.Avalonia.Views.Compositing">
+    xmlns:ViewsCompositing="clr-namespace:CMiX.Studio.Avalonia.Views.Compositing"
+    xmlns:ui="https://github.com/cloneproduction/CMiX.UI">
 
     <StackPanel Spacing="{DynamicResource SpacingItem}">
 
         <Modulation:SectionEntityModifiers
-            Header="Filters"
+            Header="{ui:Text Filters}"
             Caption="Add Filter"
             Category="Filter"
             Manager="{Binding TextureModifierManager}"

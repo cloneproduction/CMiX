@@ -48,14 +48,14 @@
                     x:Name="onceToggle"
                     IsChecked="{Binding Mode.Value, Converter={StaticResource CurvePlayModeToBool}}"
                     Theme="{StaticResource ToggleButtonBox}"
-                    ToolTip.Tip="Manual trigger" />
+                    ToolTip.Tip="{ui:Text 'Manual trigger'}" />
             </ui:ContentControlSlots.LeadingContent>
             <!-- A full width button, as Add Modifier: the icon is beside the caption. -->
             <Button
                 x:Name="triggerButton"
                 Command="{Binding Play.ClickCommand}"
                 IsEnabled="{Binding IsChecked, ElementName=onceToggle}">
-                <ui:ContentIconName IconKey="Trigger" Text="Trigger" />
+                <ui:ContentIconName IconKey="Trigger" Text="{ui:Text Trigger}" />
             </Button>
         </ui:ContentControlSlots>
 

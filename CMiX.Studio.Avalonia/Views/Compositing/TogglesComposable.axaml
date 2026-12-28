@@ -33,7 +33,7 @@
                             Focusable="False"
                             IsChecked="{Binding Mask.IsMask.Value}"
                             Theme="{DynamicResource ToggleButtonMask}"
-                            ToolTip.Tip="Mask"
+                            ToolTip.Tip="{ui:Text Mask}"
                             ui:KeyHintSource.Hints="{x:Static ViewsCompositing:TogglesComposable.MaskHints}" />
                     </DataTemplate>
                 </ContentControl.DataTemplates>
@@ -47,7 +47,7 @@
                 IsChecked="{Binding Solo.Value}"
                 IsVisible="{Binding $parent[ViewsCompositing:TogglesComposable].DataContext, Converter={x:Static ObjectConverters.IsNotNull}}"
                 Theme="{DynamicResource ToggleButtonSolo}"
-                ToolTip.Tip="Solo"
+                ToolTip.Tip="{ui:Text Solo}"
                 ui:KeyHintSource.Hints="{x:Static ViewsCompositing:TogglesComposable.SoloHints}" />
         </Border>
 

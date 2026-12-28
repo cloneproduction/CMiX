@@ -80,13 +80,16 @@ internal static class ShownTexts
             foreach (var attribute in element.Attributes())
             {
                 foreach (Match match in TextInAxaml.Matches(attribute.Value))
-                    yield return new ShownText((match.Groups[1].Value + match.Groups[2].Value).Trim(), "text in XAML", place);
+                    yield return new ShownText(WithoutEscape((match.Groups[1].Value + match.Groups[2].Value).Trim()), "text in XAML", place);
 
                 if (IsCaption(element, attribute) && !attribute.Value.StartsWith('{'))
                     yield return new ShownText(attribute.Value, "caption in XAML", place);
             }
         }
     }
+
+    // XAML writes {} before a text that starts with a brace.
+    private static string WithoutEscape(string text) => text.StartsWith("{}", StringComparison.Ordinal) ? text[2..] : text;
 
     // A caption of an element, or the value of a setter of a caption.
     private static bool IsCaption(XElement element, XAttribute attribute)

@@ -72,7 +72,7 @@
             VerticalAlignment="Center"
             Background="Transparent"
             IsVisible="{Binding ShowsMissingSign}"
-            ToolTip.Tip="{Binding MissingCount, StringFormat='{}{0} missing asset(s)'}">
+            ToolTip.Tip="{ui:Text '{}{0} missing asset(s)', Value={Binding MissingCount}}">
             <ui:AppIcon
                 HorizontalAlignment="Center"
                 VerticalAlignment="Center"

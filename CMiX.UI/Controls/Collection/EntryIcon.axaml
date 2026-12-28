@@ -25,7 +25,7 @@
                     x:Name="soloToggle"
                     IsChecked="{Binding IsSolo, ElementName=entryIcon, Mode=TwoWay}"
                     Theme="{DynamicResource ToggleButtonSolo}"
-                    ToolTip.Tip="Solo" />
+                    ToolTip.Tip="{ui:Text Solo}" />
 
                 <ToggleButton
                     x:Name="visibilityToggle"

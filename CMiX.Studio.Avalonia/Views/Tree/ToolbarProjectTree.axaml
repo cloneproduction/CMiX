@@ -12,7 +12,7 @@
             x:Name="addButton"
             Click="OnAddClick"
             IconKey="Add"
-            Tip="Add"
+            Tip="{ui:Text Add}"
             TipShortcut="{Binding Shortcuts[List.Add], Converter={StaticResource KeyGestureToText}}"
             ui:PopupPressDrag.Opens="True" />
 
@@ -20,24 +20,24 @@
             x:Name="duplicateButton"
 Command="{Binding DuplicateItemCommand}"
             IconKey="Duplicate"
-            DisabledReason="Select an entry to duplicate."
-            Tip="Duplicate"
+            DisabledReason="{ui:Text 'Select an entry to duplicate.'}"
+            Tip="{ui:Text Duplicate}"
             TipShortcut="{Binding Shortcuts[List.Duplicate], Converter={StaticResource KeyGestureToText}}" />
 
         <ui:ButtonIcon
             x:Name="moveUpButton"
 Command="{Binding MoveItemUpCommand}"
             IconKey="ArrowUp"
-            DisabledReason="Select an entry that can move up."
-            Tip="Move up"
+            DisabledReason="{ui:Text 'Select an entry that can move up.'}"
+            Tip="{ui:Text 'Move up'}"
             TipShortcut="{Binding Shortcuts[List.MoveUp], Converter={StaticResource KeyGestureToText}}" />
 
         <ui:ButtonIcon
             x:Name="moveDownButton"
 Command="{Binding MoveItemDownCommand}"
             IconKey="ArrowDown"
-            DisabledReason="Select an entry that can move down."
-            Tip="Move down"
+            DisabledReason="{ui:Text 'Select an entry that can move down.'}"
+            Tip="{ui:Text 'Move down'}"
             TipShortcut="{Binding Shortcuts[List.MoveDown], Converter={StaticResource KeyGestureToText}}" />
 
         <ui:ButtonIcon
@@ -45,8 +45,8 @@ Command="{Binding MoveItemDownCommand}"
 Command="{Binding RemoveItemCommand}"
             DockPanel.Dock="Right"
             IconKey="Remove"
-            DisabledReason="Select an entry to remove."
-            Tip="Remove"
+            DisabledReason="{ui:Text 'Select an entry to remove.'}"
+            Tip="{ui:Text Remove}"
             TipShortcut="{Binding Shortcuts[List.Remove], Converter={StaticResource KeyGestureToText}}" />
 
         <!-- The lit S shows while a solo is on anywhere in the project. A click clears every solo. -->
@@ -57,7 +57,7 @@ Command="{Binding RemoveItemCommand}"
             IsChecked="{Binding IsAnySolo, Mode=OneWay}"
             IsVisible="{Binding IsAnySolo}"
             Theme="{DynamicResource ToggleButtonSolo}"
-            ToolTip.Tip="Clear solo"
+            ToolTip.Tip="{ui:Text 'Clear solo'}"
             ui:ToggleButtonWheel.IsSteppable="False" />
 
     </DockPanel>

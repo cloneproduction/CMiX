@@ -50,22 +50,21 @@ public class PseudoLanguageTests : IDisposable
     // The views below Views that still show an English text, and the steps of the plan that translate them.
     private static readonly (string Place, string Steps)[] NotYet =
     [
-        ("Assets/", "2.6"),
-        ("Compositing/", "2.6, 4.4"),
-        ("Curves/", "2.6"),
-        ("Entities/", "2.6"),
-        ("Modulation/", "2.6, 4.4"),
-        ("Prefabs/", "2.6, 4.4"),
+        ("Compositing/SettingsOutput", "4.4"),
+        ("Modulation/Assignment/ButtonModulatorAssign", "3.5"),
+        ("Modulation/ListCardModifier", "4.4"),
+        ("Modulation/SectionEntityModifiers", "3.3"),
+        ("Prefabs/ListRepository", "4.4"),
         ("Presets/", "3.6"),
         ("Preview/", "3.5"),
-        ("Rendering/", "2.6, 4.4"),
+        ("Rendering/PanelOutputMappings", "4.4"),
         ("Shell/Areas/PanelInspector", "2.5, 4.4"),
-        ("Shell/Areas/PanelSide", "2.6, 3.3, 3.6, 4.4"),
+        ("Shell/Areas/PanelSide", "3.3, 3.6, 4.4"),
         ("Shell/Logs/", "3.4"),
         ("Shell/Windows/MainWindow", "3.5"),
         ("Tempo/PanelClockSourceSettings", "3.5"),
-        ("Text/", "2.6"),
-        ("Tree/", "2.6, 4.4"),
+        ("Tree/Badges/BadgesKindCount", "3.3"),
+        ("Tree/EntryTree", "4.4"),
     ];
 
     // The texts of the finished views that stay in English until a later step.

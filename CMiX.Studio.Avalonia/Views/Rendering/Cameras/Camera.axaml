@@ -12,7 +12,7 @@
         <Modulation:SectionEntityModifiers PanelOwner="{x:Type Cameras:Camera}" />
 
         <ui:ExpanderIndented
-            Header="Settings"
+            Header="{ui:Text Settings}"
             IsExpanded="{Binding SettingsIsExpanded}">
             <Views:CameraSettings DataContext="{Binding Settings}" />
         </ui:ExpanderIndented>

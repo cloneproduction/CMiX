@@ -13,7 +13,7 @@
                 <StackPanel Spacing="{DynamicResource SpacingItem}">
 
                     <ui:ExpanderIndented
-                        Header="Texture"
+                        Header="{ui:Text Texture}"
                         ViewsBadges:SectionBadges.Items="{Binding Texture.DiffuseTexture.TextureManager.ManagerData.Items}"
                         ViewsBadges:SectionBadges.Category="Texture"
                         IsExpanded="{Binding Texture.IsExpanded}">
@@ -29,7 +29,7 @@
                         <!-- The mask is at the depth of the texture panel around it, so it has the same color. -->
                         <ui:ExpanderIndented
                             ui:PanelSectionBody.Depth="0"
-                            Header="Mask"
+                            Header="{ui:Text Mask}"
                             Indentation="{DynamicResource ExpanderIndent}"
                             IsExpanded="{Binding Texture.MaskTexture.IsExpanded}">
 
@@ -51,7 +51,7 @@
                     </ui:ExpanderIndented>
 
                     <ui:ExpanderIndented
-                      Header="Transform Texture"
+                      Header="{ui:Text 'Transform Texture'}"
                       IsExpanded="{Binding Texture.TransformIsExpanded}">
 
                       <ui:StackPanelSections>

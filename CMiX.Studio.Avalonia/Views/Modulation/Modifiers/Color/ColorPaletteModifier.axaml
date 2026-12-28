@@ -15,7 +15,7 @@
                 <Button
                     Command="{Binding AddItemCommand}"
                     CommandParameter="{x:Type Colors:Color}"
-                    Content="New Color" />
+                    Content="{ui:Text 'New Color'}" />
             </ViewsPrefabs:ListPrefabSlot.AddContent>
         </ViewsPrefabs:ListPrefabSlot>
 

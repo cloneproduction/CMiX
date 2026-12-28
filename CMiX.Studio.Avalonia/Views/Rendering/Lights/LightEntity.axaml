@@ -13,7 +13,7 @@
     <StackPanel Spacing="{DynamicResource SpacingItem}">
       
         <ui:ExpanderIndented 
-          Header="Transform" 
+          Header="{ui:Text Transform}" 
           IsExpanded="{Binding TransformSRTIsExpanded}">
           
             <Views:TransformSRT DataContext="{Binding TransformSRT}" />
@@ -23,7 +23,7 @@
         <Modulation:SectionEntityModifiers PanelOwner="{x:Type Lights:LightEntity}" />
 
         <ui:ExpanderIndented
-          Header="Settings"
+          Header="{ui:Text Settings}"
           IsExpanded="{Binding SettingsIsExpanded}">
           
           <Views:LightSettings DataContext="{Binding Settings}" />

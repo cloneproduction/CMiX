@@ -402,6 +402,18 @@ public class BadgesKindCountTests : IDisposable
     }
 
     [AvaloniaFact]
+    public void Show_TheMissingSign_SaysTheCountInItsTooltip()
+    {
+        Show();
+        Close(Layer);
+
+        Layer.Badges.SetMissingCount(2);
+        window!.Settle();
+
+        Assert.Equal("2 missing asset(s)", ToolTip.GetTip(NamedIn(BadgesOf(Layer), "MissingSign")));
+    }
+
+    [AvaloniaFact]
     public void Show_TheMissingSign_IsSpacingMDAfterTheKinds()
     {
         Show();

@@ -38,7 +38,7 @@
     <Style Selector="TextBlock.noMatch">
         <Setter Property="Padding" Value="{DynamicResource PaddingControl}" />
         <Setter Property="Opacity" Value="{DynamicResource OpacityDisabled}" />
-        <Setter Property="Text" Value="No match" />
+        <Setter Property="Text" Value="{ui:Text 'No match'}" />
     </Style>
 
     <!-- The header cell of a table column is centered in its column. -->

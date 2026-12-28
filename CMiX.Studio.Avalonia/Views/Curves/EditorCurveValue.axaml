@@ -61,10 +61,10 @@
             <ui:ButtonIcon
                 x:Name="removeButton"
                 Command="{Binding RemoveSelectionCommand}"
-                DisabledReason="Select a point that is not an end."
+                DisabledReason="{ui:Text 'Select a point that is not an end.'}"
                 DockPanel.Dock="Right"
                 IconKey="Remove"
-                Tip="Remove point"
+                Tip="{ui:Text 'Remove point'}"
                 TipShortcut="{Binding RemoveGesture, ElementName=editor, Converter={StaticResource KeyGestureToText}}" />
 
             <ui:UniformGridPositioned

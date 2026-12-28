@@ -76,7 +76,7 @@
 
         <ui:ExpanderIndented
             Background="Transparent"
-            Header="Geometry FX"
+            Header="{ui:Text 'Geometry FX'}"
             Indentation="{DynamicResource ExpanderIndent}"
             IsExpanded="{Binding GeometryFXIsExpanded}">
 
@@ -104,7 +104,7 @@
 
         <ui:ExpanderIndented
             Background="Transparent"
-            Header="Displacement"
+            Header="{ui:Text Displacement}"
             Indentation="{DynamicResource ExpanderIndent}"
             IsExpanded="{Binding DisplacementIsExpanded}">
 

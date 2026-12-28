@@ -10,6 +10,7 @@ using Avalonia.Styling;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using CMiX.UI.Controls.Parts;
+using CMiX.UI.Language;
 using CMiX.UI.Tests.Support;
 using Xunit;
 
@@ -27,6 +28,25 @@ public class ToggleButtonIconTests
     private static Border Box(Control toggle) => toggle.GetVisualDescendants().OfType<Border>().Single(b => b.Name == "border");
 
     private static AppIcon Icon(Control toggle) => toggle.GetVisualDescendants().OfType<AppIcon>().Single(icon => icon.IsVisible);
+
+    [AvaloniaTheory]
+    [InlineData("ToggleButtonVisibility", "Visible")]
+    [InlineData("ToggleButtonPin", "Pin")]
+    public void ToolTip_ChangeOfLanguage_FollowsAtOnce(string theme, string english)
+    {
+        var (_, toggle) = Show(theme);
+        Assert.Equal(english, ToolTip.GetTip(toggle));
+
+        UiText.SetTable(Application.Current!, new TextTable([KeyValuePair.Create(english, "translated")]));
+        try
+        {
+            Assert.Equal("translated", ToolTip.GetTip(toggle));
+        }
+        finally
+        {
+            UiText.SetTable(Application.Current!, TextTable.English);
+        }
+    }
 
     [AvaloniaFact]
     public void TheEye_ShowsTheOpenEyeWhileOff_AndTheClosedEyeWhileOn()

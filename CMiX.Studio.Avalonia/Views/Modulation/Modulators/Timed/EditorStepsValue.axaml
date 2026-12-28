@@ -39,7 +39,7 @@
                 IsChecked="{Binding Value}"
                 ResetCommand="{Binding ResetCommand}"
                 Theme="{DynamicResource ToggleButtonIconBoxed}"
-                ToolTip.Tip="Bipolar">
+                ToolTip.Tip="{ui:Text Bipolar}">
                 <ui:AppIcon IconKey="Bipolar" />
             </ui:ToggleButtonCMiX>
 
