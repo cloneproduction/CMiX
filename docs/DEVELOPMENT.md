@@ -721,10 +721,10 @@ The Keymap page of Preferences edits the shortcuts and saves each change to the 
 
 The page draws a keyboard above the lists (`PanelShortcutKeyboard`, with its state in `ShortcutKeyboard`):
 
-- The box "Show shortcuts for" picks the Project Tree or the Curve Editor. The left list has the shortcuts of that place, and the right list has those that work everywhere. The List keys also work in the tree.
+- The box "Area" picks the Project Tree or the Curve Editor. The left card has the shortcuts of that area, and the card Global has those that work everywhere. The List keys also work in the tree, in the card Entries.
 - A key has the looks of a control: brighter (`SurfaceOn`) with a name when it does something with the shown modifiers, and faded (`OpacityDisabled`) when it has no shortcut. A dot marks a key that has more shortcuts with other modifiers. A red "!" marks a conflict.
 - A key that the user holds, a modifier that is on and the key of the line under the pointer have the white outline (`OutlineActive`). A click on Ctrl, Shift or Alt locks the modifier.
-- A key that the user holds or points at lights its lines in the lists. A press or a click scrolls the lists to the first line. Escape closes the window.
+- A key that the user holds or points at lights its lines in the lists. A press or a click opens the card of the first line and scrolls to it. A card stays open or closed until the Studio ends. Escape closes the window.
 - `KeyboardLayout` draws the keyboard of the language that Windows has now (`IKeyboardLanguage`). The American keyboard has a sign key beside Enter that gives `\`. Each other keyboard gets the European shape, with an Enter of two rows. A gesture with no key on that keyboard shows in the lists only.
 - A new command needs a short name in `ShortcutCommands.KeyLabelOf` when its label has no room on a key. `PanelShortcutKeyboardTests` fails on a cut name.
 
