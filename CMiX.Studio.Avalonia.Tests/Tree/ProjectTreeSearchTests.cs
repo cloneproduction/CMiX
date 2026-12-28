@@ -1,8 +1,12 @@
+using Avalonia.Headless.XUnit;
 using CMiX.Core.Prefabs;
 using CMiX.Core.Texturing.Filters;
+using CMiX.Studio.Avalonia.Language;
+using CMiX.Studio.Avalonia.Shell.Settings;
 using CMiX.Studio.Avalonia.Tests.Support;
 using CMiX.Studio.Avalonia.Tree;
 using CMiX.Studio.Avalonia.Tree.Nodes;
+using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 using static CMiX.Studio.Avalonia.Tests.Support.TreeFixtures;
 
@@ -26,6 +30,124 @@ public class ProjectTreeSearchTests
             Rename(echo, "Trail");
         });
         return (scene, echo!);
+    }
+
+    // The first scene holds an Echo filter with its default name, Echo.001, then a Blur filter named Trail.
+    private static (Scene Scene, TreeNode Echo, TreeNode Trail) WithTwoFilters()
+    {
+        var scene = CreateScene([2], s =>
+        {
+            s.Layer.TextureModifierManager.AddItem(typeof(Echo));
+            s.Layer.TextureModifierManager.AddItem(typeof(Blur));
+            Rename(s.Layer.TextureModifierManager.ManagerData.Items[0], "Echo.001");
+            Rename(s.Layer.TextureModifierManager.ManagerData.Items[1], "Trail");
+        });
+        var items = scene.Layer.TextureModifierManager.ManagerData.Items;
+        return (scene, NodeOf(scene, items[0]), NodeOf(scene, items[1]));
+    }
+
+    private static TreeNode[] MatchesOf(Scene scene, string text)
+    {
+        scene.Tree.SearchText = text;
+        return scene.Tree.SearchMatches.ToArray();
+    }
+
+    // Runs the checks with the words of the language that the watcher of the Studio gives.
+    private static void ChangeTwoTimes(Scene scene, Action inChinese, Action inEnglish)
+    {
+        scene.Provider.GetRequiredService<LanguageWatcher>().Attach();
+        LanguageScope.ChangeTwoTimes(scene.Provider.GetRequiredService<InterfaceState>(), inChinese, inEnglish);
+    }
+
+    [AvaloniaFact]
+    public void Search_InChineseThenInEnglish_FindsTheNamesOfTheLanguage()
+    {
+        var (scene, echo, trail) = WithTwoFilters();
+        Assert.Equal([echo], MatchesOf(scene, "echo"));
+
+        ChangeTwoTimes(scene,
+            () =>
+            {
+                Assert.Equal([echo], MatchesOf(scene, "echo.001"));
+                Assert.Equal([echo], MatchesOf(scene, "残影"));
+                Assert.Equal([echo], MatchesOf(scene, "残影.001"));
+                Assert.Equal([trail], MatchesOf(scene, "blur"));
+                Assert.Equal([trail], MatchesOf(scene, "模糊"));
+                Assert.Equal([trail], MatchesOf(scene, "trail"));
+            },
+            () =>
+            {
+                Assert.Equal([echo], MatchesOf(scene, "echo.001"));
+                Assert.Empty(MatchesOf(scene, "残影"));
+                Assert.Equal([trail], MatchesOf(scene, "blur"));
+                Assert.Empty(MatchesOf(scene, "模糊"));
+                Assert.Equal([trail], MatchesOf(scene, "trail"));
+            });
+    }
+
+    [AvaloniaFact]
+    public void Search_AChineseNameThatAUserTyped_IsFoundInTheTwoLanguages()
+    {
+        var (scene, _, trail) = WithTwoFilters();
+        Rename(trail.Item!, "天空");
+
+        ChangeTwoTimes(scene,
+            () => Assert.Equal([trail], MatchesOf(scene, "天空")),
+            () => Assert.Equal([trail], MatchesOf(scene, "天空")));
+    }
+
+    [AvaloniaFact]
+    public void Rename_DuringASearchInChinese_ReadsTheNewShownName()
+    {
+        var (scene, echo, _) = WithTwoFilters();
+
+        ChangeTwoTimes(scene,
+            () =>
+            {
+                Assert.Equal([echo], MatchesOf(scene, "残影.001"));
+                Rename(echo.Item!, "Echo.002");
+                Assert.Empty(scene.Tree.SearchMatches);
+                Rename(echo.Item!, "Echo.001");
+                Assert.Equal([echo], scene.Tree.SearchMatches);
+            },
+            () => Assert.Empty(scene.Tree.SearchMatches));
+    }
+
+    [AvaloniaFact]
+    public void Search_OpenDuringAChangeOfLanguage_FindsAgainAndKeepsTheCursorAndTheSelection()
+    {
+        var (scene, echo, trail) = WithTwoFilters();
+        Rename(trail.Item!, "残影 2");
+        scene.Tree.SelectedNode = trail;
+        var countChanges = 0;
+        scene.Tree.PropertyChanged += (_, e) => countChanges += e.PropertyName == nameof(ProjectTree.SearchMatchCount) ? 1 : 0;
+        Assert.Equal([trail], MatchesOf(scene, "残影"));
+
+        ChangeTwoTimes(scene,
+            () =>
+            {
+                Assert.Equal([echo, trail], scene.Tree.SearchMatches);
+                Assert.Same(trail, scene.Tree.CursorNode);
+                scene.Tree.CursorNode = echo;
+            },
+            () =>
+            {
+                Assert.Equal([trail], scene.Tree.SearchMatches);
+                Assert.Same(trail, scene.Tree.CursorNode);
+            });
+
+        Assert.Same(trail, scene.Tree.SelectedNode);
+        Assert.Equal(3, countChanges);
+    }
+
+    [AvaloniaFact]
+    public void Dispose_ThenAChangeOfLanguage_LeavesTheSearchAsItWas()
+    {
+        var (scene, _, _) = WithTwoFilters();
+        Assert.Empty(MatchesOf(scene, "残影"));
+        scene.Tree.Dispose();
+
+        ChangeTwoTimes(scene, () => Assert.Empty(scene.Tree.SearchMatches), () => Assert.Empty(scene.Tree.SearchMatches));
     }
 
     [Fact]

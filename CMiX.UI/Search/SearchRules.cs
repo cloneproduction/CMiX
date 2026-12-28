@@ -71,7 +71,8 @@ public static class SearchRules
         return new SearchMatch(first, last - first + 1);
     }
 
-    private static string RemoveWhiteSpace(string? value)
+    // A list that searches the same texts again and again can keep them with no white space, and then only compare.
+    public static string RemoveWhiteSpace(string? value)
     {
         if (string.IsNullOrEmpty(value))
             return "";

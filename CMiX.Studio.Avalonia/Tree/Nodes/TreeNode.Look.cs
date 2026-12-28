@@ -1,6 +1,10 @@
 // SPDX-FileCopyrightText: 2017-2026 CloneProduction Shanghai Company Limited and CMiX contributors
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using CMiX.Studio.Avalonia.Tree.Add;
 using CMiX.Studio.Avalonia.Tree.Drag;
 using CMiX.Studio.Avalonia.Tree.Drop;
 using CMiX.UI.Search;
@@ -70,8 +74,8 @@ public sealed partial class TreeNode
 
     internal void ClearDragLook() => ShowDragLook(DragLook.None);
 
-    // The type name as the Add panel shows it, so a renamed item is found by its type.
-    private readonly string? kindLabel;
+    // What the search reads, with no white space. The first search after a change of the name or of the language reads the names again.
+    private string[]? searchNames;
 
     private bool isSearchMatch;
     private bool hasSearchMatchBelow;
@@ -106,11 +110,40 @@ public sealed partial class TreeNode
 
     internal void ShowSearchLook(string text)
     {
-        IsSearchMatch = SearchRules.MatchIn(text, Header).IsFound || SearchRules.Matches(text, kindLabel);
+        searchNames ??= ReadSearchNames();
+        IsSearchMatch = HoldsText(searchNames, text);
         if (IsSearchMatch)
             SearchHighlight = text;
         else
             SearchHighlight = null;
+    }
+
+    internal void ForgetSearchNames() => searchNames = null;
+
+    // The name in the project and the shown name, then the two names of the type as the Add panel shows them, so a renamed
+    // item is found by its type. In English they are one or two names.
+    private string[] ReadSearchNames()
+    {
+        var names = new List<string?> { Header, ShownName };
+        if (Item is not null)
+        {
+            names.Add(AddableTypes.LabelOf(Item.GetType()));
+            names.Add(AddableTypes.ShownLabelOf(Item.GetType()));
+        }
+
+        return names.Select(SearchRules.RemoveWhiteSpace).Distinct().ToArray();
+    }
+
+    private static bool HoldsText(string[] names, string text)
+    {
+        var letters = SearchRules.RemoveWhiteSpace(text);
+        foreach (var name in names)
+        {
+            if (name.Contains(letters, StringComparison.OrdinalIgnoreCase))
+                return true;
+        }
+
+        return false;
     }
 
     internal void ClearSearchLook()

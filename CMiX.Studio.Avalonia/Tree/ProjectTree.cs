@@ -12,6 +12,7 @@ using CMiX.Core.Prefabs;
 using CMiX.Core.Prefabs.Managers;
 using CMiX.Core.Rendering;
 using CMiX.Foundation.Undo;
+using CMiX.Studio.Avalonia.Language;
 using CMiX.Studio.Avalonia.Prefabs;
 using CMiX.Studio.Avalonia.Shell.FileDrop;
 using CMiX.Studio.Avalonia.Shell.Logs;
@@ -45,15 +46,18 @@ public sealed partial class ProjectTree : ObservableObject, IDisposable, ITreeNo
     private readonly StackRules stackRules;
     private readonly ControlRepository repository;
     private readonly OutputRules outputRules;
+    private readonly LanguageWatcher languageWatcher;
     private bool isAnySoloOn;
 
     public ProjectTree(Project project, TransactionManager transactions, Log log,
         ShortcutMap shortcuts, PathDropRules pathDrop, InterfaceState interfaceState, VisibilityProcessor visibility,
-        SoloRules soloRules, StackRules stackRules, ControlRepository repository, OutputRules outputRules)
+        SoloRules soloRules, StackRules stackRules, ControlRepository repository, OutputRules outputRules,
+        LanguageWatcher languageWatcher)
     {
         this.transactions = transactions;
         this.repository = repository;
         this.outputRules = outputRules;
+        this.languageWatcher = languageWatcher;
         this.log = log;
         this.stackRules = stackRules;
         this.visibility = visibility;
@@ -75,6 +79,7 @@ public sealed partial class ProjectTree : ObservableObject, IDisposable, ITreeNo
         isAnySoloOn = soloRules.IsAnyOn;
         visibility.Changed += OnVisibilityChanged;
         repository.ListsChanged += OnListsChanged;
+        languageWatcher.Changed += OnLanguageChanged;
     }
 
     public bool IsAnySolo
@@ -139,6 +144,7 @@ public sealed partial class ProjectTree : ObservableObject, IDisposable, ITreeNo
     {
         visibility.Changed -= OnVisibilityChanged;
         repository.ListsChanged -= OnListsChanged;
+        languageWatcher.Changed -= OnLanguageChanged;
         InspectedOutput?.Dispose();
         root.Dispose();
     }

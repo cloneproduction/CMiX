@@ -9,6 +9,7 @@ using CMiX.Core.Rendering.Cameras;
 using CMiX.Core.Texturing.Filters;
 using CMiX.Foundation;
 using CMiX.Foundation.Undo;
+using CMiX.Studio.Avalonia.Language;
 using CMiX.Studio.Avalonia.Shell.FileDrop;
 using CMiX.Studio.Avalonia.Shell.Logs;
 using CMiX.Studio.Avalonia.Shell.Settings;
@@ -112,7 +113,8 @@ internal static class TreeFixtures
             provider.GetRequiredService<SoloRules>(),
             provider.GetRequiredService<StackRules>(),
             provider.GetRequiredService<ControlRepository>(),
-            provider.GetRequiredService<OutputRules>());
+            provider.GetRequiredService<OutputRules>(),
+            provider.GetRequiredService<LanguageWatcher>());
 
     // One entry of the first layer that shows two lists: its entities, then its cameras.
     public static TreeNode EntryOfEntitiesAndCameras(Scene scene) =>

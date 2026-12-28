@@ -15,7 +15,6 @@ using CMiX.Core.Rendering.Lights;
 using CMiX.Foundation;
 using CMiX.Foundation.BaseControls;
 using CMiX.Studio.Avalonia.Prefabs;
-using CMiX.Studio.Avalonia.Tree.Add;
 using CMiX.Studio.Avalonia.Tree.Badges;
 using CMiX.Studio.Avalonia.Tree.Drag;
 using CMiX.Studio.Avalonia.Tree.Drop;
@@ -55,7 +54,6 @@ public sealed partial class TreeNode : ObservableObject, IDisposable
         }
 
         Category = item is not null ? TreeCategories.Of(item) : null;
-        kindLabel = item is not null ? AddableTypes.LabelOf(item.GetType()) : null;
 
         hiddenSource = (item as IPrefab)?.Hidden;
         if (hiddenSource is not null)
@@ -152,6 +150,7 @@ public sealed partial class TreeNode : ObservableObject, IDisposable
         if (Item is IPrefab prefab && !SameName(prefab.Name.Value, value))
             prefab.Name.Value = value;
 
+        ForgetSearchNames();
         host.RefreshSearch();
     }
 

@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2017-2026 CloneProduction Shanghai Company Limited and CMiX contributors
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using CMiX.Studio.Avalonia.Tree.Nodes;
@@ -92,22 +93,43 @@ public sealed partial class ProjectTree
         if (!searchActive && !wasActive)
             return;
 
-        var countBefore = search.Matches.Count;
-        var matchesChanged = search.Refresh(text, Roots);
-        if (matchesChanged)
-        {
-            OnPropertyChanged(nameof(SearchMatches));
-            if (search.Matches.Count != countBefore)
-            {
-                OnPropertyChanged(nameof(SearchMatchCount));
-                OnPropertyChanged(nameof(HasNoSearchMatch));
-            }
-        }
-
+        var matchesChanged = RefreshMatches(text);
         if (matchesChanged && searchActive)
             MoveCursorTo(search.Matches.FirstOrDefault());
         if (wasActive && !searchActive)
             KeepTargetsInView();
+    }
+
+    // Returns true when the matches changed.
+    private bool RefreshMatches(string text)
+    {
+        var countBefore = search.Matches.Count;
+        if (!search.Refresh(text, Roots))
+            return false;
+
+        OnPropertyChanged(nameof(SearchMatches));
+        if (search.Matches.Count != countBefore)
+        {
+            OnPropertyChanged(nameof(SearchMatchCount));
+            OnPropertyChanged(nameof(HasNoSearchMatch));
+        }
+
+        return true;
+    }
+
+    // The cursor stays on its entry when the entry still matches.
+    private void OnLanguageChanged(object? sender, EventArgs e)
+    {
+        foreach (var node in TreeWalk.AllEntries(Roots))
+            node.ForgetSearchNames();
+
+        if (!searchActive || !RefreshMatches(searchText.Trim()))
+            return;
+
+        if (CursorNode is { IsSearchMatch: true } cursor)
+            MoveCursorTo(cursor);
+        else
+            MoveCursorTo(search.Matches.FirstOrDefault());
     }
 
     // The own open state shows again: the parents of the selected entry and of the cursor entry open, and the view shows the cursor entry.

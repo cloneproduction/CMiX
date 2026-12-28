@@ -89,6 +89,24 @@ public class TreeSearchLookTests : IDisposable
         Assert.Empty(RunTextsOf(ShownNameOf(EntryOf(Match))));
     }
 
+    [AvaloniaTheory]
+    [InlineData("echo", new string[0])]
+    [InlineData("残", new[] { "", "残", "影" })]
+    public void Entry_AMatchInChinese_LightsOnlyTheShownLetters(string text, string[] runs)
+    {
+        ((IPrefab)Match.Item!).Name.Value = "Echo";
+
+        LanguageScope.RunInChinese(() =>
+        {
+            Search(text);
+            var name = ShownNameOf(EntryOf(Match));
+
+            Assert.True(Match.IsSearchMatch);
+            Assert.Equal("残影", name.Text);
+            Assert.Equal(runs, RunTextsOf(name));
+        });
+    }
+
     [AvaloniaFact]
     public void Entry_TheEndOfTheSearch_RemovesTheHighlight()
     {
