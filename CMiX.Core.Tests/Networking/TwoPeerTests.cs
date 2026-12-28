@@ -178,6 +178,22 @@ public class TwoPeerTests
     }
 
     [Fact]
+    public void AddItemAt_Peer_GetsTheSameIndex()
+    {
+        var (studio, engine) = NewPeers();
+        var root = studio.Project.CompositionManager;
+        root.AddItem(typeof(Composition));
+        root.AddItem(typeof(Composition));
+
+        root.AddItemAt(typeof(Composition), 1, _ => { });
+
+        var received = engine.Project.CompositionManager.ManagerData.Items;
+        Assert.Equal(root.SelectedItem.ID, received[1].ID);
+        Assert.Equal(root.ManagerData.Items.Select(item => item.ID), received.Select(item => item.ID));
+        AssertSameItems(studio, engine);
+    }
+
+    [Fact]
     public void Change_OfEveryValueOfAnAddedItem_ReachesTheOtherPeer()
     {
         var (studio, engine) = PeersAfterTheMessages();

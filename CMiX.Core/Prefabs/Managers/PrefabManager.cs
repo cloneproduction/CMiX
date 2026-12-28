@@ -180,15 +180,17 @@ public partial class PrefabManager : ReceivableControl, IControl, ILoadableList,
         return ControlCloner.CloneSharing(source.ToModel(), textures.Concat(composables));
     }
 
+    public void AddItem(Type type, Action<IControl> afterAdd) => AddItemAt(type, ManagerData.Items.Count, afterAdd);
+
     // The add and the action are one undo step.
-    public void AddItem(Type type, Action<IControl> afterAdd)
+    public void AddItemAt(Type type, int index, Action<IControl> afterAdd)
     {
         using (Transactions.Begin())
         {
             var item = _controlFactory.Create(type);
             if (item is null)
                 return;
-            Transactions.Run(new AddItemUndoCommand(_list, item, ManagerData.Items.Count));
+            Transactions.Run(new AddItemUndoCommand(_list, item, index));
             afterAdd(item);
         }
     }
