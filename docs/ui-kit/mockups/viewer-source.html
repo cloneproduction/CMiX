@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Viewer source</title>
+<!-- Mockup: one picture panel with a source list in its header, in one area and in an area split in two. -->
+<link rel="stylesheet" href="../tokens.css">
+<link rel="stylesheet" href="../cmix.css">
+<script src="../icons.js"></script>
+<script src="../cmix.js"></script>
+<style>
+    body { margin: 0; background: var(--SurfaceWindowBrush); color: var(--TextBrush); font: 400 13px/20px "Segoe UI", system-ui, sans-serif; }
+    main { max-width: 900px; margin: 0 auto; padding: 24px 16px 48px; }
+    .seg { display: inline-flex; border-radius: 3px; overflow: hidden; background: var(--SurfaceInputBrush); margin-bottom: 8px; }
+    .seg button { border: 0; background: transparent; color: var(--TextMutedBrush); font: inherit; font-size: 12px; padding: 2px 10px; cursor: pointer; }
+    .seg button.on { background: var(--SurfaceSelectedBrush); color: var(--TextBrush); }
+    .areas { display: flex; gap: var(--SpacingItem); height: 340px; }
+    .areas > .PanelSide { flex: 1; min-width: 0; }
+    .areas.one > .PanelSide + .PanelSide { display: none; }
+    .bar { gap: var(--SpacingSM); justify-content: flex-start !important; }
+    .bar > .ComboBox:not(.ComboBoxIcon) { width: 110px; height: var(--ControlHeightMD); }
+    .bar > .name { color: var(--TextMutedBrush); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+    .bar > .pin { margin-left: auto; }
+    .bar svg { width: 16px; height: 16px; fill: currentColor; display: block; }
+    .PanelSide:not([data-source="preview"]) .name, .PanelSide:not([data-source="preview"]) .pin { visibility: hidden; }
+    .pin { border: 0; background: transparent; color: var(--TextMutedBrush); width: var(--ControlHeightMD); height: var(--ControlHeightMD); border-radius: var(--CornerRadiusAll); display: grid; place-items: center; cursor: pointer; }
+    .pin:hover { background: var(--StateHoverBrush); }
+    .pin.checked { background: var(--AccentBrush); color: var(--ActiveForegroundBrush); }
+    .content { display: grid; place-items: center; padding: var(--PaddingTight); }
+    .picture { width: 100%; max-height: 100%; aspect-ratio: 16 / 9; position: relative; overflow: hidden; background: #000; }
+    .picture > i { position: absolute; inset: 0; }
+    .checker { background: repeating-conic-gradient(#fff 0 25%, #000 0 50%) 0 0 / 12.5% 22.2%; filter: blur(3px); inset: -6px !important; }
+    .rect { background: #e02020; inset: 30% 35% !important; }
+    .ramp { background: linear-gradient(90deg, #000, #f00 50%, #fff); }
+    .preview > .rect, .preview > .ramp, .out1 > .ramp, .out2 > .checker, .out2 > .rect { display: none; }
+</style>
+</head>
+<body>
+<main class="cmix">
+    <div class="areas one" id="areas"></div>
+</main>
+<template id="panel">
+    <div class="PanelSide" data-source="preview">
+        <div class="bar">
+            <div class="ComboBox ComboBoxIcon"><div class="ComboBoxItem"><svg viewBox="0 0 24 24"><path d="M21,16H3V4H21M21,2H3C1.89,2 1,2.89 1,4V16A2,2 0 0,0 3,18H10V20H8V22H16V20H14V18H21A2,2 0 0,0 23,16V4C23,2.89 22.1,2 21,2Z"/></svg></div></div>
+            <div class="ComboBox source"><div class="ComboBoxItem" data-source="preview">Preview</div><div class="ComboBoxItem" data-source="out1">Output 1</div><div class="ComboBoxItem" data-source="out2">Output 2</div></div>
+            <span class="name">Group B</span>
+            <button class="pin"><svg viewBox="0 0 24 24"><path d="M16,12V4H17V2H7V4H8V12L6,14V16H11.2V22H12.8V16H18V14L16,12Z"/></svg></button>
+        </div>
+        <div class="content"><div class="picture preview"><i class="checker"></i><i class="rect"></i><i class="ramp"></i></div></div>
+    </div>
+</template>
+<script>
+const areas = document.getElementById("areas");
+const tpl = document.getElementById("panel").innerHTML;
+areas.innerHTML = tpl + tpl;
+const second = areas.children[1];
+second.dataset.source = "out1";
+second.querySelector(".source").setAttribute("data-selected-index", "1");
+second.querySelector(".picture").className = "picture out1";
+
+areas.addEventListener("click", e => {
+    const pin = e.target.closest(".pin");
+    if (pin) { pin.classList.toggle("checked"); return; }
+    const item = e.target.closest(".source .Popup .ComboBoxItem");
+    if (!item) return;
+    const panel = item.closest(".PanelSide");
+    panel.dataset.source = item.dataset.source;
+    panel.querySelector(".picture").className = "picture " + item.dataset.source;
+});
+</script>
+</body>
+</html>

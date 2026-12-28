@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Modulator routing</title>
+<!-- Mockup: the user assigns a modulator from the modulator, as in Bitwig. A click on an output of the LFO starts the routing
+     mode: the output flashes, the values that it can drive are shaded, the values that it drives are bright. A click on a
+     value assigns it, a second click removes it. A click on the output again, or Escape, ends the mode. The switch shows the
+     row with the dot as a state light, or with no dot and a line under the value. It links the kit and copies nothing. -->
+<link rel="stylesheet" href="../tokens.css">
+<link rel="stylesheet" href="../cmix.css">
+<script src="../tokens.js"></script>
+<script src="../icons.js"></script>
+<script src="../cmix.js"></script>
+<style>
+    body { margin: 0; padding: 24px; background: var(--Grey100Brush); font-size: 12px; }
+    .switches { display: flex; gap: 16px; color: var(--Text); margin-bottom: 16px; }
+    .switches label { display: flex; gap: 4px; align-items: center; }
+    .frame { width: 320px; background: var(--Grey100); border: 1px solid var(--Grey200); padding: 8px; display: flex; flex-direction: column; gap: var(--SpacingMD); }
+    .rows { display: flex; flex-direction: column; gap: 1px; }
+    .outputs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px; }
+
+    /* The surface of a value: the slider, or the box of a number. */
+    [data-row] { --Shade: transparent; }
+    [data-row] .SliderCMiX, [data-row] .mainBorder { box-shadow: inset 0 0 0 999px var(--Shade); }
+
+    /* The routing mode. */
+    .routing [data-row] { pointer-events: none; }
+    .routing [data-row].target { pointer-events: auto; cursor: pointer; --Shade: rgb(from var(--Modulator) r g b / 0.22); }
+    .routing [data-row].target * { pointer-events: none; }
+    .routing [data-row].target:hover { --Shade: rgb(from var(--Modulator) r g b / 0.38); }
+    .routing [data-row].target.driven { --Shade: rgb(from var(--Modulator) r g b / 0.62); }
+    .outputs .ToggleButton.armed { animation: flash 0.7s steps(2, jump-none) infinite; }
+    @keyframes flash { from { background: var(--Modulator); } to { background: var(--ModulatorHighlight); } }
+
+    /* The dot is a state light only. */
+    .ButtonModulatorAssign { pointer-events: none; }
+
+    /* No dot: a line under the value shows that a modulator drives it. */
+    .nodot .ButtonModulatorAssign { display: none; }
+    .nodot [data-row].assigned .SliderCMiX, .nodot [data-row].assigned .mainBorder { box-shadow: inset 0 0 0 999px var(--Shade), inset 0 -2px var(--Modulator); }
+    .nodot [data-row].assigned.lit .SliderCMiX, .nodot [data-row].assigned.lit .mainBorder { box-shadow: inset 0 0 0 999px var(--Shade), inset 0 -2px var(--ModulatorHighlight); }
+</style>
+</head>
+<body class="cmix">
+<div class="switches">
+  <label><input type="radio" name="dot" value="dot" checked> Dot</label>
+  <label><input type="radio" name="dot" value="nodot"> No dot</label>
+</div>
+<main id="main">
+  <div class="frame">
+    <div class="PanelItem" data-title="Blur" data-icon-key="Filter">
+      <div class="rows">
+        <div class="SliderModulatable" data-row="Amount" data-type="float" data-caption="Amount" data-value="0.5"></div>
+        <div class="DragValueModulatable" data-row="Radius" data-type="float" data-caption="Radius" data-value="4"></div>
+        <div class="DragValueIntegerModulatable" data-row="Samples" data-type="int" data-caption="Samples" data-value="8"></div>
+        <div class="DragValueModulatable" data-row="Softness" data-type="float" data-caption="Softness" data-value="0.2"></div>
+      </div>
+    </div>
+    <div class="PanelItem" id="lfo" data-title="LFO" data-icon-key="Modulator">
+      <div class="rows">
+        <div class="DragValue" data-caption="Phase" data-value="0"></div>
+        <div class="outputs">
+          <button class="ToggleButton" data-position="Left" data-output="Value" data-type="float">Value</button>
+          <button class="ToggleButton" data-position="None" data-output="Cycles" data-type="int">Cycles</button>
+          <button class="ToggleButton" data-position="Right" data-output="Gate" data-type="bool">Gate</button>
+        </div>
+      </div>
+    </div>
+    <button class="ToggleButtonPopup">Add Modulator</button>
+  </div>
+</main>
+<script>
+    var main = document.getElementById('main');
+    var armed = null;
+    var assigned = { Amount: 'Value' };
+
+    CMiX.apply(main);
+
+    function typeOf(output) { return main.querySelector('[data-output="' + output + '"]').getAttribute('data-type'); }
+
+    function show() {
+        main.classList.toggle('routing', armed !== null);
+        main.querySelectorAll('[data-output]').forEach(function (button) {
+            var on = button.getAttribute('data-output') === armed;
+            button.classList.toggle('checked', on);
+            button.classList.toggle('armed', on);
+        });
+        main.querySelectorAll('[data-row]').forEach(function (row) {
+            var name = row.getAttribute('data-row');
+            var dot = row.querySelector('.ButtonModulatorAssign');
+            row.classList.toggle('assigned', name in assigned);
+            row.classList.toggle('target', armed !== null && row.getAttribute('data-type') === typeOf(armed));
+            row.classList.toggle('driven', armed !== null && assigned[name] === armed);
+            if (name in assigned) dot.setAttribute('data-modulator', 'Internal'); else dot.removeAttribute('data-modulator');
+        });
+    }
+
+    function light(on) {
+        main.querySelectorAll('[data-row].assigned').forEach(function (row) {
+            row.classList.toggle('lit', on);
+            row.querySelector('.ButtonModulatorAssign').classList.toggle('highlight', on);
+        });
+    }
+
+    main.querySelectorAll('[data-output]').forEach(function (button) {
+        button.addEventListener('click', function () {
+            var output = button.getAttribute('data-output');
+            armed = armed === output ? null : output;
+            setTimeout(show, 0);
+        });
+    });
+    main.querySelectorAll('[data-row]').forEach(function (row) {
+        row.addEventListener('click', function () {
+            if (armed === null || !row.classList.contains('target')) return;
+            var name = row.getAttribute('data-row');
+            if (assigned[name] === armed) delete assigned[name]; else assigned[name] = armed;
+            show();
+        });
+    });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { armed = null; show(); } });
+    document.getElementById('lfo').addEventListener('mouseenter', function () { light(true); });
+    document.getElementById('lfo').addEventListener('mouseleave', function () { light(false); });
+    document.querySelectorAll('[name="dot"]').forEach(function (radio) {
+        radio.addEventListener('change', function () { main.classList.toggle('nodot', radio.value === 'nodot' && radio.checked); });
+    });
+    show();
+</script>
+</body>
+</html>

@@ -1,0 +1,498 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Add to the tree</title>
+<!-- Mockup: the Add menu as one search over everything, the add rule (inside the selected row, else next to it), the sub list of the existing items, and an add while the tree is searched. -->
+<link rel="stylesheet" href="../tokens.css">
+<link rel="stylesheet" href="../cmix.css">
+<script src="../icons.js"></script>
+<style>
+    html, body { height: 100%; }
+    body { margin: 0; background: var(--SurfaceWindowBrush); color: var(--TextBrush); font: 400 12px/20px "Segoe UI", system-ui, sans-serif; overflow: hidden; user-select: none; }
+    main { max-width: 420px; height: 100%; box-sizing: border-box; padding: 16px; display: flex; flex-direction: column; gap: 8px; }
+    .bar { display: flex; gap: 8px; }
+    .bar button { border: 0; border-radius: 3px; background: var(--SurfaceInputBrush); color: var(--TextMutedBrush); font: inherit; height: 24px; padding: 0 10px; cursor: pointer; }
+    .bar button.on { background: var(--SurfaceSelectedBrush); color: var(--TextBrush); }
+    #tree { flex: 1; overflow: auto; background: var(--ListTreeBackgroundBrush); border-radius: 3px; padding: 4px; outline: 0; }
+    .row, .entry { display: flex; align-items: center; gap: 6px; height: 24px; padding: 0 8px; border-radius: 3px; white-space: nowrap; box-sizing: border-box; }
+    .row { margin-bottom: 2px; background: color-mix(in srgb, var(--k) 14%, transparent); }
+    .row:hover { background: color-mix(in srgb, var(--k) 22%, transparent); }
+    .row.sel { background: color-mix(in srgb, var(--k) 45%, transparent); }
+    .row.fresh { animation: fresh .5s; }
+    @keyframes fresh { from { background: var(--k); } }
+    .ghost span { position: absolute; right: 8px; top: -9px; padding: 0 6px; border-radius: 3px; background: var(--k); color: #111; font-size: 11px; line-height: 18px; }
+    .ghost { position: relative; height: 2px; margin-bottom: 2px; border-radius: 1px; background: var(--k); }
+    svg { width: 16px; height: 16px; flex: none; fill: var(--k); }
+    .hint, .muted { color: var(--TextMutedBrush); }
+    #find { height: 24px; border: 1px solid transparent; border-radius: 3px; outline: 0; padding: 0 8px; box-sizing: border-box; background: var(--SurfaceInputBrush); color: var(--TextBrush); font: inherit; }
+    #find.on:not(:focus) { border-color: var(--AccentHoverBrush); }
+    .row.dim { opacity: .5; }
+    .row .end { margin-left: auto; color: var(--TextMutedBrush); }
+    #note { min-height: 20px; color: var(--CategoryLightBrush); }
+    .popup { position: fixed; width: 240px; box-sizing: border-box; background: var(--SurfacePopupBrush); border: 1px solid var(--OutlinePopupBrush); border-radius: 4px; padding: 4px; box-shadow: 0 4px 16px #000a; }
+    #menu[hidden] { display: none; }
+    .side { width: 200px; max-height: calc(100vh - 8px); overflow: auto; }
+    #menu input { width: 100%; height: 24px; box-sizing: border-box; border: 0; outline: 0; border-radius: 3px; padding: 0 8px; background: var(--SurfaceInputBrush); color: var(--TextBrush); font: inherit; }
+    #list { max-height: 384px; overflow: auto; margin-top: 4px; }
+    .entry { cursor: pointer; }
+    .entry.head { color: var(--TextMutedBrush); cursor: default; }
+    .line { height: 1px; margin: 4px 0; background: var(--OutlinePopupBrush); }
+    .entry.sub { padding-left: 20px; }
+    .entry.at { background: var(--SurfaceSelectedBrush); }
+    .entry .end { margin-left: auto; color: var(--TextMutedBrush); }
+</style>
+</head>
+<body>
+<main>
+    <div class="bar"><button data-v="search" class="on">New</button><button data-v="today">Today</button><button id="after">Hidden add: clears the search</button><button id="reset">Reset</button></div>
+    <div class="hint">Shift+A: add. Up, Down, Enter: pick. Hold Shift: the other place. Ctrl+Enter: pick and keep the menu open.<br>Delete: remove the row. Ctrl+Z: undo.</div>
+    <input id="find" placeholder="Search the tree" spellcheck="false" autocomplete="off">
+    <div id="tree" tabindex="0"></div>
+    <div id="note"></div>
+</main>
+<div id="menu" class="popup" hidden><input id="q" placeholder="Type to search" spellcheck="false" autocomplete="off"><div id="list"></div></div>
+<div id="subs"></div>
+<script>
+const icons = Object.fromEntries(window.CMIX_ICONS.icons.map(i => [i.key, i.path]));
+const kinds = {
+    group: ["Composition", "--CategoryComposable0"], scene: ["LayerScene", "--CategoryComposable1"],
+    entity: ["Geometry", "--CategoryEntity"], quad: ["FullscreenQuad", "--CategoryEntity"], text: ["TextIcon", "--CategoryEntity"],
+    camera: ["Camera", "--CategoryCamera"], light: ["MeshLight", "--CategoryLight"], texture: ["Texture", "--CategoryTexture"],
+    filter: ["Filter", "--CategoryFilter"], modifier: ["Modifier", "--CategoryModifier"],
+};
+const svg = k => `<svg viewBox="0 0 24 24"><path d="${icons[kinds[k][0]]}"/></svg>`;
+const color = k => `--k:var(${kinds[k][1]})`;
+
+// The names of the Studio, by top group and category.
+const spaced = s => s.replace(/([a-z])([A-Z])/g, "$1 $2").replace(/([A-Z])([A-Z][a-z])/g, "$1 $2");
+const entries = [];
+const define = (top, cat, kind, names, on) => names.split(" ").forEach(n => entries.push({ top, cat, kind, name: spaced(n), on, id: kind + n }));
+define("Composable", "", "group", "Group"); define("Composable", "", "scene", "Scene");
+define("Content", "", "entity", "Entity"); define("Content", "", "quad", "FullscreenQuad"); define("Content", "", "text", "Text");
+define("Content", "", "camera", "Camera"); define("Content", "", "light", "Light");
+// An existing item goes into a scene that is there, so it needs a scene above the selected row.
+for (const [kind, name] of [["entity", "Existing Entity"], ["camera", "Existing Camera"], ["light", "Existing Light"]])
+    entries.push({ top: "Content", cat: "", kind, name, on: ["scene"], id: "existing-" + kind, opens: kind });
+define("Texture", "Media", "texture", "Image TouchBlob TypeWriter VideoIn VideoPlayer");
+define("Texture", "Noise", "texture", "BubbleNoise Fbm Lava Liquish Noise Voronoi Voronoise WhiteNoise");
+define("Texture", "Pattern", "texture", "CheckerBoard Electricity Grid Plasma QuasiCrystal");
+define("Texture", "Shape", "texture", "Gradient GradientMesh Pillow Rectangle SolidColor TexCoord");
+define("Filter", "Color", "filter", "Anaglyph BackgroundSubtraction ColorCurves ColorEncoderLUTZ ColorGrading ColorMatrix ColorWaveShaper ConvertColor ConvertColorSpace Dither GradientMap Invert Keying Lomograph MapColor2D PhotoFilm Pulse SetAlpha SiftHSV Threshold ToneMapping ToneMappingChannel ToneMappingDrago ToneMappingFilmicU2 TransformColorChannel");
+define("Filter", "Blur", "filter", "BarrelBlurChroma Blur BlurGlow BlurNoise Kuwahara KuwaharaSquare Motion RemoveGrain Spreading");
+define("Filter", "Distortion", "filter", "CartesianToPolar Displace Lens Mirror Muffy PolarToCartesian TransformTexture Tunnels UndistortOpenCV Wave");
+define("Filter", "Stylize", "filter", "Ascii CRT Cartoon Droste Edge Grain HatchFromTexture Kaleidoscope LEDPanel Lego Mosaic Scanline ShiftRGB");
+define("Filter", "Rendering", "filter", "Convolution Emboss Frost HeightShadows Metallica NormalMap Shadow Sharpen");
+define("Filter", "Blend", "filter", "Echo Feedback");
+define("Modifier", "", "modifier", "Alpha ComposableVisibility", ["group", "scene"]);
+define("Modifier", "", "modifier", "Color ColorPalette CircularSpread Grid Rotation Translate Visibility", ["entity", "light"]);
+define("Modifier", "", "modifier", "Flip Linear Random Scale TexCoord TransformSRT", ["entity"]);
+define("Modifier", "", "modifier", "Orbit Target Zoom", ["camera"]);
+
+const contents = ["entity", "quad", "text", "camera", "light"];
+const isStack = k => k === "root" || k === "group";
+const lists = {
+    root: [["group", "scene", "texture", "filter"]], group: [["group", "scene", "texture", "filter"], ["modifier"]],
+    scene: [["filter"], ["entity", "quad", "text"], ["camera"], ["light"], ["modifier"]],
+    entity: [["texture"], ["modifier"]], quad: [["texture"]], text: [["texture"]], texture: [["filter"]],
+    camera: [["modifier"]], light: [["modifier"]], filter: [], modifier: [],
+};
+
+let next, root, sel, past, mode = "search", recent = [], showsRecent = false, fresh = null, isOther = false, isShiftReady = false, filterAbove = true;
+const node = (kind, name, kids = []) => ({ id: next++, kind, name, kids });
+function reset() {
+    next = 1; past = []; recent = ["filterMosaic", "filterBlur", "textureCheckerBoard"];
+    const blur = node("filter", "Blur");
+    root = node("root", "the project", [
+        node("texture", "Image"),
+        node("group", "Group 1", [blur, node("texture", "Checker Board")]),
+        node("scene", "Moon", [node("filter", "Blur"), node("entity", "Cube"), node("entity", "Ring"), node("camera", "Top Camera"), node("light", "Red Light")]),
+        node("scene", "Planet", [node("entity", "Sphere", [node("texture", "Lava")]), node("camera", "Camera"), node("light", "Light")]),
+    ]);
+    sel = blur.id;
+}
+function find(id, at = root, parent = null) {
+    if (at.id === id) return { at, parent };
+    for (const kid of at.kids) { const hit = find(id, kid, at); if (hit) return hit; }
+    return null;
+}
+const listOf = (owner, kind) => (lists[owner] || []).findIndex(l => l.includes(kind));
+
+// The place of an entry in one owner. A content in a stack comes in a new scene.
+function placeIn(owner, e, above) {
+    const wraps = isStack(owner.kind) && contents.includes(e.kind);
+    const kind = wraps ? "scene" : e.kind;
+    const list = listOf(owner.kind, kind);
+    if (list < 0 || (e.on && !e.on.includes(owner.kind))) return null;
+    const inList = owner.kids.map((kid, i) => [listOf(owner.kind, kid.kind), i]);
+    if (mode === "today") {
+        const last = inList.filter(([l]) => l <= list).at(-1);
+        return { owner, wraps, index: last ? last[1] + 1 : 0 };
+    }
+    const isBeside = above && listOf(owner.kind, above.kind) === list;
+    // The own filters of a scene or a texture run from top to bottom, so the new one goes below. In a stack it goes above.
+    if (!(isStack(owner.kind) && list === 0)) {
+        const last = inList.filter(([l]) => l <= list).at(-1);
+        return { owner, wraps, index: isBeside ? owner.kids.indexOf(above) + 1 : last ? last[1] + 1 : 0 };
+    }
+    if (isBeside) return { owner, wraps, above, index: owner.kids.indexOf(above) };
+    const first = inList.find(([l]) => l >= list);
+    return { owner, wraps, index: first ? first[1] : owner.kids.length };
+}
+// The texture inputs of a filter, with the words of the Studio.
+const inputs = {
+    "Ascii": ["Glyphs"], "Background Subtraction": ["Background"], "Displace": ["Map"], "Emboss": ["Height Map"], "Frost": ["Noise Map"],
+    "Hatch From Texture": ["Hatch"], "Kaleidoscope": ["Map"], "Map Color2D": ["Map"], "Motion": ["Flow Map"], "Set Alpha": ["Alpha"], "Sift HSV": ["Match", "Other"],
+};
+function inputPlacesOf(owner, e) {
+    if (owner.kind !== "filter" || e.kind !== "texture" || !isNew()) return [];
+    const roles = inputs[owner.name] || [];
+    return roles.map((role, i) => {
+        const at = owner.kids.findIndex(kid => roles.indexOf(kid.role) >= i);
+        return { owner, role, isFull: owner.kids.some(kid => kid.role === role), index: at < 0 ? owner.kids.length : at };
+    });
+}
+// The rows that can take an entry, from the selected row outwards: inside it, above it, above its parent, and so on.
+function placesOf(e) {
+    const steps = [];
+    for (let hit = sel ? find(sel) : { at: root }, above = null; hit; above = hit.at, hit = hit.parent && find(hit.parent.id)) steps.push([hit.at, above]);
+    // A filter for a selected texture goes above it first, when the parent takes a filter there. Inside is the next place.
+    const [inside, beside] = steps;
+    if (filterAbove && e.kind === "filter" && inside[0].kind === "texture" && placeIn(beside[0], e, beside[1])) steps.splice(0, 2, beside, inside);
+    // A modifier goes inside the selected row, or next to a selected modifier. It never goes to a parent.
+    if (isNew() && e.kind === "modifier") steps.length = inside[0].kind === "modifier" ? 2 : 1;
+    // An empty input of a filter is a normal place. A full input comes last, so only Shift reaches it.
+    const places = steps.slice(0, isNew() ? undefined : 1).flatMap(([owner, above]) => [placeIn(owner, e, above), ...inputPlacesOf(owner, e)]).filter(Boolean);
+    return [...places.filter(p => !p.isFull), ...places.filter(p => p.isFull)];
+}
+// The usual place is the first one. Shift gives the other one: above for a child, child for above, else the next place further out.
+function placeOf(e) {
+    const places = placesOf(e), isChild = p => p.owner.id === sel;
+    if (!isOther || !places.length) return places[0];
+    if (isChild(places[0])) return places.find(p => !isChild(p)) || places[0];
+    return places.find(isChild) || places[1] || places[0];
+}
+const save = () => past.push(JSON.stringify({ root, sel, next }));
+function undo() {
+    if (!past.length) return;
+    ({ root, sel, next } = JSON.parse(past.pop()));
+    drawTree();
+}
+function add(e) {
+    const p = placeOf(e);
+    save();
+    const item = e.item ? { ...copyOf(e.item), isShared: true } : node(e.kind, e.name);
+    if (p.role) item.role = p.role;
+    p.owner.kids.splice(p.index, 0, p.wraps ? node("scene", e.name, [item]) : item);
+    sel = fresh = item.id;
+    recent = [e.id, ...recent.filter(id => id !== e.id)].slice(0, 20);
+    if (isNew() && clearsHidden && findText() && !matches(item)) setFind("");
+}
+const copyOf = x => ({ ...x, id: next++, kids: x.kids.map(copyOf) });
+// The entities, the cameras or the lights of the project that the scene does not hold yet.
+function existingOf(entry) {
+    const scene = placeOf(entry)?.owner, found = new Map();
+    (function walk(owner) {
+        for (const x of owner.kids) {
+            if (listOf("scene", x.kind) === listOf("scene", entry.opens) && owner.kind === "scene" && !found.has(x.name)) found.set(x.name, { x, owner });
+            walk(x);
+        }
+    })(root);
+    return [...found.values()].filter(({ x }) => scene && !scene.kids.some(kid => kid.name === x.name && kid.kind === x.kind))
+        .map(({ x, owner }) => ({ top: owner.name, cat: "", kind: x.kind, name: x.name, on: ["scene"], id: "item-" + x.id, item: x }));
+}
+// The search of the tree: the matches and their parents show.
+let clearsHidden = true;
+const findText = () => $("find").value.trim().toLowerCase().replace(/ /g, "");
+const matches = x => !findText() || squash(x.name).includes(findText()) || x.kind.includes(findText());
+const isShown = x => matches(x) || x.kids.some(isShown);
+function setFind(text) { $("find").value = text; $("find").classList.toggle("on", !!text); }
+
+const $ = id => document.getElementById(id);
+const tree = $("tree"), menu = $("menu"), q = $("q"), list = $("list");
+const subs = $("subs");
+let order = [], pointer = null;
+function drawTree() {
+    order = [];
+    const picked = !menu.hidden && isNew() && cursor()?.e;
+    const ghost = picked ? { ...placeOf(picked), e: picked } : null;
+    const out = [];
+    const line = depth => out.push(`<div class="ghost" style="margin-left:${depth * 20}px;${color(ghost.wraps ? "scene" : ghost.e.kind)}">${ghost.role ? `<span>${ghost.role}</span>` : ""}</div>`);
+    (function rows(owner, depth) {
+        owner.kids.forEach((x, i) => {
+            if (ghost?.owner === owner && ghost.index === i) line(depth);
+            if (!isShown(x)) return;
+            order.push(x.id);
+            out.push(`<div class="row ${x.id === sel ? "sel" : ""} ${x.id === fresh ? "fresh" : ""} ${matches(x) || x.id === sel ? "" : "dim"}" data-id="${x.id}" title="${x.role || ""}" style="margin-left:${depth * 20}px;${color(x.kind)}">${svg(x.kind)}${x.name}${x.isShared ? `<span class="end">shared</span>` : ""}</div>`);
+            rows(x, depth + 1);
+        });
+        if (ghost?.owner === owner && ghost.index === owner.kids.length) line(depth);
+    })(root, 0);
+    tree.innerHTML = out.join("");
+    (tree.querySelector(".ghost") || tree.querySelector(".sel"))?.scrollIntoView({ block: "nearest" });
+    fresh = null;
+}
+
+const squash = s => s.toLowerCase().replace(/ /g, "");
+const isNew = () => mode !== "today";
+const direct = ["Composable", "Content"];
+
+// The rows of one level: the empty path is the first level, then the top group, then its category.
+function levelOf(can, path) {
+    const [top, cat] = path;
+    const row = e => ({ e });
+    const open = (name, key, of) => ({ open: key, name, label: of.length });
+    if (!top) {
+        const rest = [...new Set(can.map(e => e.top))].filter(t => !direct.includes(t));
+        return [...can.filter(e => direct.includes(e.top)).map(row), ...rest.map(t => open(t, t, can.filter(e => e.top === t)))];
+    }
+    const of = can.filter(e => e.top === top && (!cat || e.cat === cat));
+    if (cat || !of[0]?.cat) return of.map(row);
+    return [...new Set(of.map(e => e.cat))].map(c => open(c, c, of.filter(e => e.cat === c)));
+}
+// The best match first: the full name, the start of the name, the start of its words, its initials ("bg" is Blur Glow), a part of the name, then the type.
+function rankOf(e, text, words) {
+    const name = e.name.toLowerCase(), parts = name.split(" ");
+    const inName = words.every(w => squash(name).includes(w));
+    if (!isNew()) return recent.includes(e.id) && inName ? 0 : inName ? 1 : 2;
+    if (name === text) return 0;
+    if (name.startsWith(text) || squash(name).startsWith(squash(text))) return 1;
+    if (words.every(w => parts.some(part => part.startsWith(w)))) return 2;
+    if (text.length > 1 && parts.map(part => part[0]).join("").startsWith(text)) return 3;
+    return inName ? 4 : 5;
+}
+function searchOf(can) {
+    const text = q.value.trim().toLowerCase(), words = text.split(" ").filter(Boolean);
+    const found = e => words.every(w => squash(e.name + e.top + e.cat).includes(w));
+    return can.map(e => ({ e, label: e.cat || e.top, rank: rankOf(e, text, words) }))
+        .filter(s => found(s.e) || s.rank < 5)
+        .sort((a, b) => a.rank - b.rank);
+}
+// Every entry in one list: the last five adds and a line, the basic items, then the others from A to Z. The list under the line never changes its order.
+function everyEntryOf(can) {
+    const others = can.filter(e => !direct.includes(e.top)).sort((a, b) => a.name.localeCompare(b.name));
+    const row = e => ({ e, label: e.cat || e.top });
+    const last = showsRecent ? recent.map(id => can.find(e => e.id === id)).filter(Boolean).slice(0, 5) : [];
+    const top = last.length ? [...last.map(row), { head: true, line: true }] : [];
+    return [...top, ...can.filter(e => direct.includes(e.top)).map(row), ...others.map(row)];
+}
+// The long list of the Studio now.
+function todayOf(can) {
+    const out = [];
+    const last = recent.map(id => can.find(e => e.id === id)).filter(Boolean).slice(0, 5);
+    if (last.length) out.push({ head: "Recent" }, ...last.map(e => ({ e, sub: true })));
+    for (const top of new Set(can.map(e => e.top))) {
+        out.push({ head: top });
+        const of = can.filter(e => e.top === top);
+        for (const cat of new Set(of.map(e => e.cat))) {
+            if (cat) out.push({ head: cat, sub: true });
+            out.push(...of.filter(e => e.cat === cat).map(e => ({ e, sub: true })));
+        }
+    }
+    return out;
+}
+
+// One column per open level. The keys act on the column with the focus. In place shows only the last column.
+let cols = [], focus = 0, timer = 0;
+const cursor = () => cols[focus]?.items[cols[focus].at];
+const path = () => cols.slice(1).map(c => c.key);
+const firstOf = items => items.findIndex(s => !s.head);
+const available = () => entries.filter(e => (!e.opens || mode === "search") && placeOf(e));
+let opened = null; // The Existing entry whose sub list shows, or null.
+function openExisting(entry) { opened = entry; q.value = ""; q.placeholder = entry.name; refresh(); }
+function leaveExisting() {
+    const id = opened.id;
+    opened = null; q.value = ""; q.placeholder = "Type to search";
+    refresh();
+    cols[0].at = Math.max(0, cols[0].items.findIndex(s => s.e?.id === id));
+    drawMenu(true);
+}
+function refresh(keepPath = []) {
+    clearTimeout(timer);
+    const can = opened ? existingOf(opened) : available();
+    const items = opened && !q.value.trim() ? can.map(e => ({ e, label: e.top })) : q.value.trim() ? searchOf(can) : mode === "search" ? everyEntryOf(can) : isNew() ? levelOf(can, []) : todayOf(can);
+    cols = [{ items, at: firstOf(items) }];
+    focus = 0;
+    for (const { key, at } of keepPath) {
+        const i = cols[focus].items.findIndex(s => s.open === key);
+        if (i < 0) break;
+        cols[focus].at = i;
+        openLevel(focus);
+        focus++;
+        cols[focus].at = Math.min(at, cols[focus].items.length - 1);
+    }
+    drawMenu(true);
+}
+// Opens the level of the cursor of a column, beside it.
+function openLevel(c) {
+    const key = cols[c].items[cols[c].at].open;
+    cols.length = c + 1;
+    cols.push({ key, items: levelOf(available(), [...path(), key]), at: -1 });
+}
+function enter(c) {
+    openLevel(c);
+    focus = c + 1;
+    cols[focus].at = 0;
+    drawMenu(true);
+}
+function back() {
+    cols.length = focus;
+    focus--;
+    drawMenu(true);
+}
+
+const rowsHtml = (col, c, withBack) => (withBack ? `<div class="entry" data-c="${c}" data-back="1">\u2039 ${path().join(" \u203a ")}</div>` : "") + col.items.map((s, i) => {
+    const cls = `entry ${s.sub ? "sub" : ""} ${i === col.at ? "at" : ""}`;
+    if (s.line) return `<div class="line"></div>`;
+    if (s.head) return `<div class="${cls} head">${s.head}</div>`;
+    if (s.open) return `<div class="${cls}" data-c="${c}" data-i="${i}">${s.name}<span class="end">${s.label} \u203a</span></div>`;
+    return `<div class="${cls}" data-c="${c}" data-i="${i}" style="${color(s.e.kind)}">${svg(s.e.kind)}${s.e.name}<span class="end">${s.e.opens ? "\u203a" : s.label || ""}</span></div>`;
+}).join("");
+// A match that no row above the selected row takes says which row takes it.
+function reasonText() {
+    if (opened) return q.value ? "No match" : "The scene already holds all of them";
+    const hit = searchOf(entries)[0]?.e;
+    return hit?.on ? `${hit.name}: select a ${hit.on.join(" or a ")} first` : "No match";
+}
+function drawMenu(byKey) {
+    const inPlace = mode === "place";
+    const c = inPlace ? cols.length - 1 : 0;
+    list.innerHTML = rowsHtml(cols[c], c, inPlace && c > 0) || `<div class="entry head">${reasonText()}</div>`;
+    const beside = inPlace ? [] : cols.slice(1);
+    while (subs.children.length > beside.length) subs.lastChild.remove();
+    beside.forEach((col, n) => {
+        const box = subs.children[n] || subs.appendChild(Object.assign(document.createElement("div"), { className: "popup side" }));
+        box.innerHTML = rowsHtml(col, n + 1);
+        const edgeOf = n ? subs.children[n - 1] : menu;
+        const row = edgeOf.querySelector(".at").getBoundingClientRect(), edge = edgeOf.getBoundingClientRect();
+        const left = edge.right + box.offsetWidth > innerWidth ? edge.left - box.offsetWidth + 2 : edge.right - 2;
+        box.style.left = Math.max(4, left) + "px";
+        box.style.top = Math.max(4, Math.min(row.top - 5, innerHeight - box.offsetHeight - 4)) + "px";
+    });
+    if (byKey) (inPlace || !focus ? list : subs.children[focus - 1])?.querySelector(".at")?.scrollIntoView({ block: "nearest" });
+    drawTree();
+}
+function step(by) {
+    const col = cols[focus];
+    for (let i = col.at + by; i >= 0 && i < col.items.length; i += by)
+        if (!col.items[i].head) { col.at = i; cols.length = focus + 1; return drawMenu(true); }
+}
+// The Shift of Shift+A does not count: Shift works after its first release.
+function holdShift(isDown) {
+    if (!isDown) isShiftReady = true;
+    const other = isDown && isShiftReady && isNew();
+    if (other === isOther) return;
+    isOther = other;
+    if (!menu.hidden) drawMenu();
+}
+addEventListener("keydown", ev => { if (ev.key === "Shift") holdShift(true); }, true);
+addEventListener("keyup", ev => { if (ev.key === "Shift") holdShift(false); }, true);
+addEventListener("blur", () => holdShift(false));
+function openMenu() {
+    isOther = isShiftReady = false;
+    opened = null; q.placeholder = "Type to search";
+    $("note").textContent = "";
+    q.value = "";
+    if (!available().length) { $("note").textContent = "Today: no menu opens. This row takes nothing."; return; }
+    menu.hidden = false;
+    refresh();
+    const row = tree.querySelector(".sel")?.getBoundingClientRect();
+    const p = pointer || (row ? { x: row.left + 120, y: row.top + 12 } : { x: 140, y: 160 });
+    menu.style.left = Math.max(4, Math.min(p.x - 60, innerWidth - 244)) + "px";
+    menu.style.top = Math.max(4, Math.min(p.y - 16, innerHeight - menu.offsetHeight - 4)) + "px";
+    q.focus();
+}
+function closeMenu() { clearTimeout(timer); menu.hidden = true; subs.innerHTML = ""; drawTree(); tree.focus(); }
+function pick(keep) {
+    const s = cursor();
+    if (!s) return;
+    if (s.open) return enter(focus);
+    if (s.e.opens) return openExisting(s.e);
+    add(s.e);
+    if (!keep) return closeMenu();
+    q.value = "";
+    refresh(cols.slice(1).map(c => ({ key: c.key, at: c.at })));
+}
+
+q.oninput = () => refresh();
+q.onkeydown = ev => {
+    const empty = !q.value;
+    if (ev.key === "ArrowDown") step(1);
+    else if (ev.key === "ArrowUp") step(-1);
+    else if (ev.key === "Enter") pick(ev.ctrlKey && isNew());
+    else if (ev.key === "Tab") ;
+    else if (ev.ctrlKey && ev.key.toLowerCase() === "z" && empty) { undo(); refresh(); }
+    else if (opened && empty && ["Escape", "ArrowLeft", "Backspace"].includes(ev.key)) leaveExisting();
+    else if (ev.key === "ArrowRight" && empty && cursor()?.e?.opens) openExisting(cursor().e);
+    else if (ev.key === "ArrowRight" && empty && cursor()?.open) enter(focus);
+    else if ((ev.key === "ArrowLeft" || ev.key === "Backspace") && empty && focus) back();
+    else if (ev.key === "ArrowLeft" && empty) closeMenu();
+    else if (ev.key === "Escape") { if (!empty) { q.value = ""; refresh(); } else if (focus) back(); else closeMenu(); }
+    else return;
+    ev.preventDefault(); ev.stopPropagation();
+};
+// A row under the pointer opens its level beside it. When a level is open, the change waits, so the pointer can cross other rows to reach it.
+function hover(ev) {
+    const row = ev.target.closest("[data-i]");
+    if (!row) return;
+    const c = +row.dataset.c, i = +row.dataset.i;
+    if (cols[c]?.at === i && focus === c) return clearTimeout(timer);
+    const go = () => {
+        if (menu.hidden || !cols[c]?.items[i]) return;
+        const same = cols[c].at === i;
+        cols[c].at = i; focus = c;
+        if (!same) cols.length = c + 1;
+        if (mode === "side" && !same && cols[c].items[i].open) openLevel(c);
+        drawMenu();
+    };
+    clearTimeout(timer);
+    if (cols.length > c + 1 && cols[c].at !== i) timer = setTimeout(go, 200); else go();
+}
+function press(ev) {
+    ev.preventDefault();
+    const row = ev.target.closest("[data-c]");
+    if (!row) return;
+    if (row.dataset.back) return back();
+    clearTimeout(timer);
+    focus = +row.dataset.c;
+    cols[focus].at = +row.dataset.i;
+    pick(ev.ctrlKey && isNew());
+}
+for (const part of [list, subs]) { part.onmousemove = hover; part.onmousedown = press; }
+tree.onmousedown = ev => { sel = +ev.target.closest("[data-id]")?.dataset.id || null; $("note").textContent = ""; drawTree(); ev.preventDefault(); tree.focus(); };
+tree.onmousemove = ev => pointer = { x: ev.clientX, y: ev.clientY };
+tree.onmouseleave = () => pointer = null;
+document.addEventListener("mousedown", ev => { if (!menu.hidden && !menu.contains(ev.target) && !subs.contains(ev.target)) closeMenu(); }, true);
+document.addEventListener("keydown", ev => {
+    if (!menu.hidden || ev.target === $("find")) return;
+    if (ev.key === "Escape" && findText()) { setFind(""); drawTree(); }
+    else if (ev.shiftKey && ev.code === "KeyA" || ev.shiftKey && ev.key.toLowerCase() === "a") openMenu();
+    else if (ev.ctrlKey && ev.key.toLowerCase() === "z") undo();
+    else if (ev.key === "Delete" && sel) { save(); const { at: x, parent } = find(sel); const i = parent.kids.indexOf(x); parent.kids.splice(i, 1); sel = (parent.kids[i] || parent.kids[i - 1] || parent).id; if (sel === root.id) sel = null; drawTree(); }
+    else if (ev.key === "ArrowDown" || ev.key === "ArrowUp") { const i = order.indexOf(sel) + (ev.key === "ArrowDown" ? 1 : -1); sel = order[Math.max(0, Math.min(i, order.length - 1))] ?? null; drawTree(); }
+    else return;
+    ev.preventDefault();
+});
+document.querySelectorAll(".bar [data-v]").forEach(b => b.onclick = () => {
+    mode = b.dataset.v;
+    document.querySelectorAll(".bar [data-v]").forEach(o => o.classList.toggle("on", o === b));
+    $("note").textContent = ""; b.blur(); drawTree();
+});
+$("find").oninput = () => { setFind($("find").value); drawTree(); };
+// Down and Enter go to the first match in the tree. Shift+A writes an A here.
+$("find").onkeydown = ev => {
+    if (ev.key === "Escape") { if (findText()) setFind(""); else tree.focus(); drawTree(); }
+    else if (ev.key === "ArrowDown" || ev.key === "Enter") {
+        sel = order.find(id => matches(find(id).at)) ?? sel;
+        drawTree(); tree.focus();
+    }
+    else return;
+    ev.preventDefault(); ev.stopPropagation();
+};
+$("after").onclick = () => { clearsHidden = !clearsHidden; $("after").textContent = clearsHidden ? "Hidden add: clears the search" : "Hidden add: stays hidden"; $("after").blur(); };
+$("reset").onclick = () => { reset(); setFind(""); $("note").textContent = ""; $("reset").blur(); drawTree(); };
+reset(); drawTree(); tree.focus();
+</script>
+</body>
+</html>

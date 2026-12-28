@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Which panel gets the keys</title>
+<!-- Mockup: four rules for the panel that gets a key, on the same small window. -->
+<link rel="stylesheet" href="../tokens.css">
+<link rel="stylesheet" href="../cmix.css">
+<script src="../icons.js"></script>
+<style>
+    html, body { height: 100%; }
+    body { margin: 0; background: var(--SurfaceWindowBrush); color: var(--TextBrush); font: 400 12px/20px "Segoe UI", system-ui, sans-serif; user-select: none; }
+    main { max-width: 720px; padding: 16px; display: flex; flex-direction: column; gap: 8px; }
+    .bar { display: flex; gap: 8px; flex-wrap: wrap; }
+    .bar button { border: 0; border-radius: 3px; background: var(--SurfaceInputBrush); color: var(--TextMutedBrush); font: inherit; height: 24px; padding: 0 10px; cursor: pointer; }
+    .bar button.on { background: var(--SurfaceSelectedBrush); color: var(--TextBrush); }
+    .muted { color: var(--TextMutedBrush); }
+    #rule { min-height: 40px; }
+    #window { display: grid; grid-template: 260px 112px / 1fr 1fr; gap: 6px; }
+    .area { background: var(--SurfaceSideBrush); border: 1px solid transparent; border-radius: 4px; padding: 6px; overflow: auto; }
+    .area.active { border-color: #fff; }
+    .area[data-p="log"] { grid-column: 1 / 3; }
+    .title { color: var(--TextMutedBrush); padding: 0 2px 4px; }
+    .line { display: flex; align-items: center; gap: 6px; height: 24px; box-sizing: border-box; padding: 0 8px; margin-bottom: 2px; border-radius: 3px; border: 1px solid transparent; background: #ffffff08; position: relative; overflow: hidden; }
+    .line.at { background: var(--EntrySelectedBrush); }
+    .line.keys { border-color: var(--OutlineActiveBrush); }
+    .line.off { opacity: .4; }
+    .line .end { margin-left: auto; }
+    .fill { position: absolute; inset: 0 auto 0 0; background: #ffffff22; pointer-events: none; }
+    svg { width: 16px; height: 16px; flex: none; fill: var(--k); }
+    input { width: 100%; height: 24px; box-sizing: border-box; margin-bottom: 2px; border: 1px solid transparent; border-radius: 3px; outline: 0; padding: 0 8px; background: var(--SurfaceInputBrush); color: var(--TextBrush); font: inherit; }
+    input:focus { border-color: var(--AccentHoverBrush); }
+    #menu { position: fixed; width: 180px; padding: 4px; background: var(--SurfacePopupBrush); border: 1px solid var(--OutlinePopupBrush); border-radius: 4px; box-shadow: 0 4px 16px #000a; }
+    #menu[hidden] { display: none; }
+</style>
+</head>
+<body>
+<main>
+    <div class="bar" id="modes"></div>
+    <div id="rule"></div>
+    <div id="window">
+        <div class="area" data-p="tree"></div>
+        <div class="area" data-p="insp"></div>
+        <div class="area" data-p="log"></div>
+    </div>
+    <div class="muted">
+        Up, Down: move. Left, Right: change a slider. Shift+D: duplicate. Delete: remove. H: hide. Shift+A: add. Ctrl+Z: undo.<br>
+        Tab: the next panel (Ctrl+Tab in the Studio, but the browser takes that key here).
+    </div>
+    <div><b>Try the same three things in each behavior</b><br>
+        1. Drag a slider. Move the pointer over the tree. Press Shift+D, then Delete.<br>
+        2. With the pointer over the tree, press Shift+A, pick with Enter, then press Down.<br>
+        3. Click in the name field and type. Move the pointer over the tree and type more.
+    </div>
+</main>
+<div id="menu" hidden></div>
+<script>
+const icons = Object.fromEntries(window.CMIX_ICONS.icons.map(i => [i.key, i.path]));
+const kinds = { group: ["Composition", "Composable0"], scene: ["LayerScene", "Composable5"], filter: ["Filter", "Filter"], texture: ["Texture", "Texture"], modifier: ["Modifier", "Modifier"] };
+const svg = kind => `<svg viewBox="0 0 24 24" style="--k:var(--Category${kinds[kind][1]})"><path d="${icons[kinds[kind][0]]}"/></svg>`;
+const modes = {
+    today: ["1 Today", "You click a panel to give it the keys. When a menu closes, the arrow keys go nowhere. The pointer helps only when no panel has the keys."],
+    click: ["2 Click first", "You click a panel to give it the keys. They stay there, also when a menu closes. The pointer does nothing."],
+    blender: ["3 Blender", "The panel under the pointer gets the keys, always. Outside the panels, a key does nothing. Tab does nothing."],
+    mix: ["4 Proposal", "The panel that you point at gets the keys, and keeps them when the pointer goes out. Tab changes the panel too: the last one wins. The Log takes nothing."],
+};
+const $ = s => document.querySelector(s), area = p => $(`[data-p="${p}"]`);
+let mode = "mix", s, past, log, active, focus, hover, spot, moved, menu, drag;
+
+function reset() {
+    s = {
+        at: { tree: 2, insp: 0 },
+        tree: [["group", "Show", 0], ["scene", "Intro", 1], ["filter", "Blur", 2], ["scene", "Planet", 1], ["texture", "Image", 0]].map(([kind, name, level]) => ({ kind, name, level })),
+        insp: [{ name: "Radius", value: 40 }, { name: "Strength", value: 70 }, { kind: "modifier", name: "Rotation" }, { kind: "modifier", name: "Scale" }],
+    };
+    past = []; log = []; active = focus = "tree"; hover = null; moved = 0; menu = null; drag = null;
+    draw();
+}
+// The panel that gets a key now. Null: no panel.
+function target(isArrow) {
+    if (mode === "blender") return hover === "log" ? null : hover;
+    if (mode !== "today") return active;
+    return focus || (!isArrow && hover === "tree" ? "tree" : null);
+}
+function activate(p) { if (p && p !== "log") active = focus = p; }
+function line(p, x, i) {
+    const at = i === s.at[p], keys = at && target(true) === p && !menu && document.activeElement.id !== "name";
+    const fill = x.value === undefined ? "" : `<div class="fill" style="width:${x.value}%"></div>`;
+    const end = x.value === undefined ? "" : `<span class="end">${x.value}</span>`;
+    return `<div class="line ${at ? "at" : ""} ${keys ? "keys" : ""} ${x.off ? "off" : ""}" data-i="${i}" style="margin-left:${(x.level || 0) * 16}px">${fill}${x.kind ? svg(x.kind) : ""}<span>${x.name}</span>${end}</div>`;
+}
+function draw() {
+    $("#modes").innerHTML = Object.entries(modes).map(([key, [name]]) => `<button data-m="${key}" class="${key === mode ? "on" : ""}">${name}</button>`).join("") + `<button data-m="">Reset</button>`;
+    $("#rule").textContent = modes[mode][1];
+    area("tree").innerHTML = `<div class="title">Tree</div>` + s.tree.map((x, i) => line("tree", x, i)).join("");
+    if (!$("#name")) area("insp").innerHTML = `<div class="title">Inspector</div><input id="name" value="Blur" spellcheck="false" autocomplete="off"><div id="lines"></div>`;
+    $("#lines").innerHTML = s.insp.map((x, i) => line("insp", x, i)).join("");
+    area("log").innerHTML = `<div class="title">Log</div>` + log.slice(-4).map(t => `<div>${t}</div>`).join("");
+    const shown = mode === "blender" ? target() : active;
+    for (const p of ["tree", "insp"]) area(p).classList.toggle("active", p === shown);
+    $("#menu").hidden = !menu;
+    if (menu) $("#menu").innerHTML = adds.map(([kind, name], i) => `<div class="line ${i === menu.at ? "at" : ""}" data-a="${i}">${svg(kind)}${name}</div>`).join("");
+}
+const say = text => log.push(text);
+const save = () => past.push(JSON.stringify(s));
+const adds = [["filter", "Mosaic"], ["filter", "Displace"], ["texture", "Noise"], ["scene", "Scene"]];
+
+function pick(i) {
+    const [kind, name] = adds[i], list = s.tree, at = s.at.tree;
+    save();
+    list.splice(at + 1, 0, { kind, name, level: list[at]?.level || 0 });
+    s.at.tree = at + 1;
+    say(`<b>Tree</b>: added ${name}`);
+    closeMenu();
+}
+function closeMenu() {
+    menu = null;
+    if (mode === "today") focus = null;
+}
+function run(e) {
+    const isArrow = e.key.startsWith("Arrow"), key = e.key.length === 1 ? e.key.toLowerCase() : e.key;
+    const words = (e.shiftKey ? "Shift+" : "") + (e.key.length === 1 ? e.key.toUpperCase() : e.key.replace("Arrow", ""));
+    if (e.ctrlKey && key === "z") { if (past.length) { s = JSON.parse(past.pop()); say("Undo"); } return true; }
+    if (key === "Tab") { if (mode !== "blender") { activate((focus || active) === "tree" ? "insp" : "tree"); moved = 0; } return true; }
+    const isAdd = e.shiftKey && key === "a", isDuplicate = e.shiftKey && key === "d";
+    if (!isArrow && !isAdd && !isDuplicate && !["Delete", "h"].includes(key)) return false;
+    let p = target(isArrow);
+    if (isAdd && mode === "today" && hover === "tree") p = "tree";
+    if (!p) { say(`${words}: no panel took the key`); return true; }
+    const name = p === "tree" ? "Tree" : "Inspector", list = s[p], x = list[s.at[p]];
+    if (isAdd) {
+        if (p !== "tree") say(`${words}: the ${name} has nothing to add here`);
+        else { const box = area("tree").getBoundingClientRect(); menu = { at: 0, x: hover === "tree" ? spot.x : box.left + 60, y: hover === "tree" ? spot.y : box.top + 60 }; $("#menu").style.cssText = `left:${menu.x}px;top:${menu.y}px`; }
+        return true;
+    }
+    if (!x) return true;
+    if (key === "ArrowUp" || key === "ArrowDown") s.at[p] = Math.max(0, Math.min(list.length - 1, s.at[p] + (key === "ArrowUp" ? -1 : 1)));
+    else if (isArrow) { if (x.value !== undefined) x.value = Math.max(0, Math.min(100, x.value + (key === "ArrowLeft" ? -5 : 5))); }
+    else if (x.value !== undefined) say(`${words}: a slider in the Inspector has the keys, nothing changes`);
+    else {
+        save();
+        if (isDuplicate) { list.splice(++s.at[p], 0, { ...x, name: x.name + " copy" }); say(`<b>${name}</b>: duplicated ${x.name}`); }
+        else if (key === "Delete") { list.splice(s.at[p], 1); s.at[p] = Math.max(0, s.at[p] - 1); say(`<b>${name}</b>: removed ${x.name}`); }
+        else { x.off = !x.off; say(`<b>${name}</b>: ${x.off ? "hid" : "showed"} ${x.name}`); }
+    }
+    return true;
+}
+addEventListener("keydown", e => {
+    if (e.key === "Shift" || e.key === "Control") return;
+    if (menu) {
+        if (e.key === "Escape") closeMenu();
+        else if (e.key === "Enter") pick(menu.at);
+        else if (e.key === "ArrowDown") menu.at = (menu.at + 1) % adds.length;
+        else if (e.key === "ArrowUp") menu.at = (menu.at + adds.length - 1) % adds.length;
+        e.preventDefault(); return draw();
+    }
+    // A name in edit keeps every key. Enter and Escape end the edit.
+    if (document.activeElement.id === "name") {
+        if (e.key !== "Enter" && e.key !== "Escape") return;
+        document.activeElement.blur();
+        if (mode === "today") focus = null;
+        e.preventDefault(); return draw();
+    }
+    if (run(e)) { e.preventDefault(); draw(); }
+});
+const slide = e => { const box = drag.el().getBoundingClientRect(); drag.x.value = Math.round(Math.max(0, Math.min(1, (e.clientX - box.left) / box.width)) * 100); };
+addEventListener("pointermove", e => {
+    const p = e.target.closest?.("[data-p]")?.dataset.p || null, before = hover;
+    moved += spot ? Math.abs(e.clientX - spot.x) + Math.abs(e.clientY - spot.y) : 99;
+    spot = { x: e.clientX, y: e.clientY };
+    if (drag) { slide(e); return draw(); }
+    if (menu) return;
+    hover = p;
+    const was = active;
+    // A few pixels are a shake of the hand, not a move to the panel.
+    if (mode === "mix" && (p !== before || moved > 12) && document.activeElement.id !== "name") activate(p);
+    if (p !== before || was !== active) draw();
+});
+addEventListener("pointerdown", e => {
+    const add = e.target.closest("[data-a]"), button = e.target.closest("[data-m]");
+    if (button) { mode = button.dataset.m || mode; $("#name")?.blur(); return reset(); }
+    if (add) { pick(+add.dataset.a); e.preventDefault(); return draw(); }
+    if (menu) closeMenu();
+    const p = e.target.closest("[data-p]")?.dataset.p, row = e.target.closest("[data-i]");
+    activate(p);
+    if (e.target.id === "name") return setTimeout(draw);
+    $("#name").blur();
+    if (row) {
+        const i = s.at[p] = +row.dataset.i, x = s[p][i];
+        if (x.value !== undefined) { drag = { x, el: () => $(`#lines [data-i="${i}"]`) }; slide(e); }
+    }
+    e.preventDefault();
+    draw();
+});
+addEventListener("pointerup", () => { drag = null; });
+reset();
+</script>
+</body>
+</html>

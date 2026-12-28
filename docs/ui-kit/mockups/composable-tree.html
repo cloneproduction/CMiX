@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Composable tree</title>
+<!-- Mockup: the project tree of version 6. Every item of a stack is a composable (group, scene, texture). A filter is a row and acts on everything below it in its parent. The front is at the top. It links the kit and copies nothing. -->
+<link rel="stylesheet" href="../tokens.css">
+<link rel="stylesheet" href="../cmix.css">
+<script src="../icons.js"></script>
+<style>
+    body { margin: 0; background: var(--SurfaceWindowBrush); color: var(--TextBrush); font: 400 13px/20px "Segoe UI", system-ui, sans-serif; }
+    main { max-width: 640px; margin: 0 auto; padding: 24px 16px 48px; }
+    .bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 8px; }
+    .seg { display: inline-flex; border-radius: 3px; overflow: hidden; background: var(--SurfaceInputBrush); }
+    .seg button { border: 0; background: transparent; color: var(--TextMutedBrush); font: inherit; font-size: 12px; padding: 2px 10px; cursor: pointer; }
+    .seg button.on { background: var(--SurfaceSelectedBrush); color: var(--TextBrush); }
+    .tree { background: var(--ListTreeBackgroundBrush); border-radius: 3px; padding: 4px 0; }
+    .row { display: flex; align-items: center; gap: 6px; height: 22px; padding-right: 8px; cursor: pointer; white-space: nowrap; }
+    .row:hover { background: var(--RowHoverBrush); }
+    .row.selected { background: var(--SurfaceSelectedBrush); }
+    .row.marked { box-shadow: inset 2px 0 0 var(--AccentBrush); }
+    .row.dim .name, .row.dim svg { opacity: .4; }
+    .row svg { width: 14px; height: 14px; flex: none; fill: var(--k); }
+    .chev { width: 10px; flex: none; color: var(--TextMutedBrush); font-size: 10px; text-align: center; }
+    .chev.closed { transform: rotate(-90deg); }
+    .badge { font-size: 11px; line-height: 16px; padding: 0 5px; border-radius: 3px; color: var(--TextMutedBrush); background: var(--SurfaceInputBrush); }
+    .badge.out { color: var(--TextBrush); background: var(--AccentMutedBrush); }
+    .end { margin-left: auto; display: flex; gap: 6px; align-items: center; }
+    .end svg { fill: var(--TextMutedBrush); }
+</style>
+</head>
+<body>
+<main>
+    <div class="bar">
+        <span class="seg" id="mode"><button data-v="comp" class="on">Composition</button><button data-v="scene">Scene</button><button data-v="all">All</button><button data-v="sources">Sources</button></span>
+        <span class="seg" id="live"><button data-v="off" class="on">Everything</button><button data-v="on">On the wall now</button></span>
+        <span class="seg" id="src"><button data-v="off">No source rows</button><button data-v="on" class="on">Source rows</button></span>
+        <span class="seg" id="mark"><button data-v="" class="on">No mark</button><button data-v="1">Output 1</button><button data-v="4">Output 4</button></span>
+    </div>
+    <div class="tree" id="tree"></div>
+</main>
+<script>
+// Kinds: icon key and colour token.
+const kinds = {
+    group:   ["Composition", "--CategoryComposable"],
+    scene:   ["LayerScene", "--CategoryComposable1"],
+    texture: ["Texture", "--CategoryTexture"],
+    filter:  ["Filter", "--CategoryFilter"],
+    entity:  ["Entity", "--CategoryEntity"],
+    box:     ["MeshBox", "--CategoryEntity"],
+    plane:   ["MeshPlane", "--CategoryEntity"],
+    sphere:  ["MeshSphere", "--CategoryEntity"],
+    text:    ["MeshText", "--CategoryEntity"],
+    camera:  ["Camera", "--CategoryCamera"],
+    light:   ["MeshLight", "--CategoryLight"],
+    mask:    ["Mask", "--CategoryTexture"],
+};
+
+// A node: { k, n, kids, out, bl, off, hidden, uses, scene }. scene marks the items that show only in the Scene and All modes.
+const n = (k, name, o = {}, kids = []) => ({ k, n: name, kids, ...o });
+
+const cubeItems = [
+    n("box", "Cube", { scene: 1 }, [
+        n("texture", "Voronoi", {}, [
+            n("filter", "Displace", {}, [n("texture", "Noise")]),
+            n("filter", "Blur"),
+        ]),
+    ]),
+    n("plane", "Floor plane", { scene: 1 }, [
+        n("texture", "floor.mov", {}, [n("filter", "Keying")]),
+    ]),
+    n("camera", "Camera A", { scene: 1, uses: 2 }),
+    n("light", "Point light", { scene: 1 }),
+];
+
+const root = [
+    n("filter", "ColorGrading"),
+    n("scene", "Logo", { out: 1 }, [n("text", "DATALAND", { scene: 1 })]),
+    n("filter", "Blur"),
+    n("scene", "Rain", { out: 1, hidden: 1 }, [n("plane", "Drops", { scene: 1 })]),
+    n("scene", "Planet", { out: 1 }, [
+        n("sphere", "Sphere", { scene: 1 }, [n("texture", "earth.png")]),
+        n("camera", "Camera A", { scene: 1, uses: 2 }),
+        n("light", "Sun light", { scene: 1 }),
+    ]),
+    n("group", "Background", { out: 1 }, [
+        n("scene", "Cube", {}, [
+            n("filter", "CRT", { off: 1 }),
+            n("filter", "Lens"),
+            ...cubeItems,
+        ]),
+        n("mask", "vignette.png", { bl: "Mask: all below" }),
+        n("texture", "BubbleNoise", { bl: "Screen 60%" }, [
+            n("filter", "BlurGlow"),
+            n("filter", "Blur", {}, [n("texture", "Gradient", { bl: "Mask: red" })]),
+            n("filter", "Invert"),
+        ]),
+        n("filter", "Kuwahara"),
+        n("group", "Clouds", {}, [
+            n("texture", "clouds.mov", { bl: "Add 80%", uses: 2 }, [n("filter", "Keying")]),
+            n("filter", "ColorMatrix"),
+            n("texture", "sky.mov", { bl: "Normal" }),
+        ]),
+    ]),
+    n("texture", "Floor", { out: 4, bl: "Normal", uses: 2 }),
+];
+
+const sources = [
+    n("texture", "clouds.mov", {}, [n("group", "Background › Clouds"), n("texture", "Floor")]),
+    n("texture", "sky.mov", {}, [n("group", "Background › Clouds")]),
+    n("texture", "floor.mov", {}, [n("plane", "Background › Cube › Floor plane")]),
+    n("texture", "earth.png", {}, [n("sphere", "Planet › Sphere")]),
+    n("mask", "vignette.png", {}, [n("group", "Background")]),
+    n("texture", "BubbleNoise", {}, [n("group", "Background")]),
+    n("texture", "Voronoi", {}, [n("box", "Background › Cube › Cube")]),
+    n("texture", "Noise", {}, [n("filter", "Displace")]),
+    n("texture", "Gradient", {}, [n("filter", "Blur")]),
+];
+
+const state = { mode: "comp", live: "off", mark: "", src: "on" };
+
+// A texture or a scene with filters gets its source as the last row of its own pile. A scene moves its scene items into it.
+function withSources(nodes) {
+    return nodes.map(x => {
+        const kids = withSources(x.kids);
+        const hasFilters = kids.some(c => c.k === "filter");
+        if (!hasFilters || x.k === "group" || x.k === "filter" || x.scene) return { ...x, kids };
+        if (x.k === "scene")
+            return { ...x, kids: [...kids.filter(c => !c.scene), n("scene", "Scene", { src: 1 }, kids.filter(c => c.scene))] };
+        return { ...x, kids: [...kids, n(x.k, "Source", { src: 1 })] };
+    });
+}
+const closed = new Set();
+let selected = null;
+
+// The rows of a mode. Composition hides the scene items, Scene keeps only groups, scenes and scene items.
+function filterTree(nodes, mode, live) {
+    const out = [];
+    for (const x of nodes) {
+        if (live === "on" && (x.off || x.hidden)) continue;
+        if (mode === "comp" && x.scene) continue;
+        out.push({ ...x, kids: filterTree(x.kids, mode, live) });
+    }
+    return out;
+}
+
+// In the Scene mode the textures and filters under an entity stay, the rest of the composition goes.
+function sceneTree(nodes, live) {
+    const out = [];
+    for (const x of nodes) {
+        if (live === "on" && (x.off || x.hidden)) continue;
+        if (x.scene) { out.push({ ...x, kids: allKids(x.kids, live) }); continue; }
+        if (x.src) { out.push(...sceneTree(x.kids, live)); continue; }
+        if (x.k === "group" || x.k === "scene") out.push({ ...x, kids: sceneTree(x.kids, live) });
+    }
+    return out;
+}
+function allKids(nodes, live) {
+    return nodes.filter(x => !(live === "on" && (x.off || x.hidden))).map(x => ({ ...x, kids: allKids(x.kids, live) }));
+}
+
+const paths = Object.fromEntries((window.CMIX_ICONS?.icons || []).map(i => [i.key, i.path]));
+const svg = key => `<svg viewBox="0 0 24 24"><path d="${paths[key] || ""}"/></svg>`;
+
+function rowsOf(nodes, depth, out, mark, path) {
+    nodes.forEach((x, i) => {
+        const id = path + "/" + i + x.n;
+        const has = x.kids.length > 0;
+        const isMarked = mark && depth === 0 && String(x.out) === mark;
+        const cls = ["row", selected === id ? "selected" : "", isMarked ? "marked" : "", x.off || x.hidden ? "dim" : ""].join(" ");
+        const badges = [
+            x.out ? `<span class="badge out">Output ${x.out}</span>` : "",
+            x.bl ? `<span class="badge">${x.bl}</span>` : "",
+            x.off ? `<span class="badge">Off</span>` : "",
+            x.uses ? `<span class="badge">${x.uses} uses</span>` : "",
+        ].join("");
+        const eye = svg(x.hidden ? "NotVisible" : "Visible");
+        out.push(`<div class="${cls}" data-id="${id}" style="padding-left:${6 + depth * 16}px;--k:var(${kinds[x.k][1]})">
+            <span class="chev ${closed.has(id) ? "closed" : ""}" data-toggle="${has ? id : ""}">${has ? "&#9662;" : ""}</span>
+            ${svg(kinds[x.k][0])}<span class="name">${x.n}</span><span class="end">${badges}${eye}</span></div>`);
+        if (has && !closed.has(id)) rowsOf(x.kids, depth + 1, out, mark, id);
+    });
+    return out;
+}
+
+function render() {
+    let nodes;
+    const tree = state.src === "on" ? withSources(root) : root;
+    if (state.mode === "sources") nodes = sources;
+    else if (state.mode === "scene") nodes = sceneTree(tree, state.live);
+    else nodes = filterTree(tree, state.mode, state.live);
+    document.getElementById("tree").innerHTML = rowsOf(nodes, 0, [], state.mark, state.mode).join("");
+}
+
+for (const [group, key] of [["mode", "mode"], ["live", "live"], ["mark", "mark"], ["src", "src"]]) {
+    document.getElementById(group).addEventListener("click", e => {
+        const b = e.target.closest("button");
+        if (!b) return;
+        state[key] = b.dataset.v;
+        document.querySelectorAll(`#${group} button`).forEach(x => x.classList.toggle("on", x === b));
+        render();
+    });
+}
+
+document.getElementById("tree").addEventListener("click", e => {
+    const t = e.target.closest("[data-toggle]");
+    if (t && t.dataset.toggle) {
+        const id = t.dataset.toggle;
+        if (closed.has(id)) closed.delete(id); else closed.add(id);
+    } else {
+        const r = e.target.closest(".row");
+        if (r) selected = r.dataset.id;
+    }
+    render();
+});
+
+render();
+</script>
+</body>
+</html>

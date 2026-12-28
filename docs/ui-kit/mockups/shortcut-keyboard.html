@@ -1,0 +1,355 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shortcut keyboard</title>
+<!-- Mockup: the Keymap page of Preferences with a drawn keyboard above the list of shortcuts.
+     It links the kit and copies nothing. The shortcuts are the defaults of the Studio. -->
+<link rel="stylesheet" href="../tokens.css">
+<link rel="stylesheet" href="../cmix.css">
+<script src="../tokens.js"></script>
+<script src="../icons.js"></script>
+<script src="../cmix.js"></script>
+<style>
+    :root { --u: 54px; }
+    body { margin: 0; background: var(--SurfaceWindow); }
+    main.cmix { height: 100vh; display: flex; padding: 8px; box-sizing: border-box; background: var(--SurfaceWindow); user-select: none; }
+    .cmix .prefs { flex: 1; min-width: 0; max-width: none; display: flex; flex-direction: column; gap: var(--SpacingSM); }
+    .try { margin-left: auto; display: flex; align-items: center; gap: 8px; }
+    .try select { height: 24px; border: 0; border-radius: 3px; background: var(--SurfaceRaised); color: var(--Text); font: inherit; }
+    .prefs > .title { height: 24px; display: flex; align-items: center; padding: 0 4px; color: var(--TextMuted); }
+    .prefs > .body { flex: 1; min-height: 0; display: flex; gap: var(--SpacingMD); }
+    .sections { width: 140px; flex: none; }
+    .sections div { height: 24px; display: flex; align-items: center; padding-left: 8px; border-radius: 3px; color: var(--TextQuiet); }
+    .sections .selected { background: var(--EntrySelected); color: var(--ActiveText); }
+    .page { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: var(--SpacingMD); padding: 8px; background: var(--SurfacePanel); border-radius: 3px; }
+
+    .bar { display: flex; align-items: center; gap: var(--SpacingMD); height: 24px; }
+    .bar select { width: 160px; height: 24px; padding: 0 4px; border: 0; border-radius: 3px; background: var(--SurfaceRaised); color: var(--Text); font: inherit; }
+    .bar b { font-weight: 500; }
+    .bar > * { white-space: nowrap; }
+    .bar .reset { width: auto; flex: none; height: 24px; padding: 0 8px; border: 0; border-radius: 3px; background: var(--SurfaceRaised); color: var(--Text); font: inherit; }
+    .bar .state { flex: 1; color: var(--TextMuted); }
+    .bar .state b { font-weight: 500; }
+
+    .board { display: flex; gap: 12px; align-self: center; }
+    .block { display: flex; flex-direction: column; gap: 4px; }
+    .line { display: flex; gap: 4px; height: 46px; }
+    .line.low { height: 24px; }
+    .key { position: relative; flex: none; width: calc(var(--w, 1) * var(--u) - 4px); padding: 3px 4px; border-radius: 3px; background: var(--SurfaceRaised); color: var(--TextMuted); overflow: hidden; }
+    .key.none { visibility: hidden; }
+    /* The Enter key of a German or French keyboard has the height of two rows. */
+    .key.tall { height: 96px; box-sizing: border-box; z-index: 1; }
+    .key .cap { font-size: 9px; line-height: 12px; }
+    .key .what { font-size: 9px; line-height: 12px; color: var(--ActiveText); }
+    .key.here { background: var(--SurfaceOn); }
+    .key.here .cap, .key.on .cap { color: var(--ActiveText); }
+    .key.free { opacity: var(--OpacityDisabled); }
+    /* The keys that the user presses, or must press for the line under the pointer. */
+    .key.on { box-shadow: inset 0 0 0 1.5px var(--OutlineActive); }
+    .more { width: 5px; height: 5px; flex: none; border-radius: 50%; background: var(--TextMuted); }
+    .key .more { position: absolute; right: 5px; top: 6px; }
+    .key.here .more { background: var(--ActiveText); }
+    .bar .explain { display: flex; align-items: center; gap: 6px; color: var(--TextMuted); }
+    .conflict { font-style: normal; font-weight: 700; color: var(--StatusDanger); }
+    .key .conflict { position: absolute; right: 5px; bottom: 2px; font-size: 11px; }
+    .key.mod { display: flex; align-items: center; justify-content: center; }
+    .key.mod .cap { font-size: 12px; }
+
+    /* The cards and the rows of the other pages of Preferences: a card for the place, a card in it for each group. */
+    .lists { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: var(--SpacingMD); flex: 1 1 0; min-height: 96px; overflow: auto; scrollbar-width: thin; scrollbar-color: var(--SurfaceOn) transparent; }
+    .lists .ExpanderIndented { --Level: var(--SurfaceCard); }
+    .lists .ExpanderIndented .ExpanderIndented { --Level: var(--SurfaceRaised); }
+    .lists .groups { display: flex; flex-direction: column; gap: var(--SpacingItem); }
+    .lists .rows { display: flex; flex-direction: column; gap: var(--SpacingSM); }
+    .item { border-radius: 3px; }
+    .item.picked { background: var(--EntrySelected); color: var(--ActiveText); }
+    .item .value { display: flex; align-items: center; gap: 4px; min-width: 0; }
+    .item .TextBoxKeyGesture { flex: 1; min-width: 0; box-sizing: border-box; background: var(--SurfaceInput); cursor: text; }
+    .item .TextBoxKeyGesture.recording { border-color: var(--Accent); }
+</style>
+</head>
+<body>
+<main class="cmix">
+    <div class="PopupFrame prefs">
+        <div class="title">Preferences
+            <!-- Not a part of the design: the Studio follows the keyboard language of Windows. -->
+            <label class="try">Mockup only, keyboard of the user: <select id="keyboard"></select></label></div>
+        <div class="body">
+            <div class="sections"><div>Interface</div><div class="selected">Keymap</div><div>Sync</div></div>
+            <div class="page">
+                <div class="bar">
+                    <span>Area</span>
+                    <select id="place"></select>
+                    <span class="state"></span>
+                    <span class="explain"><i class="more"></i>More with modifiers</span>
+                    <button class="Button reset">Reset All</button>
+                </div>
+                <div class="board"></div>
+                <div class="lists"></div>
+            </div>
+        </div>
+    </div>
+</main>
+<script>
+    // scope, name, short name on the key, modifiers (C, S, A in this order), key. An empty key has no gesture.
+    var shortcuts = [
+        ['Tree', 'Focus the Tree', 'Focus', '', ''],
+        ['Tree', 'Inspect', 'Inspect', '', 'Space'],
+        ['Tree', 'Context Menu', 'Menu', '', 'KeyW'],
+        ['Tree', 'Expand or Collapse', 'Expand', '', 'KeyE'],
+        ['Tree', 'Collapse Others', 'Collapse others', 'A', 'KeyE'],
+        ['Tree', 'Expand the Branch', 'Expand branch', 'S', 'KeyE'],
+        ['Tree', 'Collapse All', 'Collapse all', 'SA', 'KeyE'],
+        ['Tree', 'Close One Level', 'Close level', '', 'KeyQ'],
+        ['Tree', 'Open One Level', 'Open level', 'S', 'KeyQ'],
+        ['Tree', 'Search', 'Search', 'C', 'KeyF'],
+        ['Tree', 'Clear the Search', 'Clear search', 'A', 'KeyF'],
+        ['Tree', 'Reveal the Selected Entry', 'Reveal', '', 'KeyF'],
+        ['Tree', 'Open', 'Open', '', 'Enter'],
+        ['Tree', 'Hide or Show', 'Hide', '', 'KeyH'],
+        ['Tree', 'Show All Entries', 'Show all', 'A', 'KeyH'],
+        ['Tree', 'Grab the Entry', 'Grab', '', 'KeyG'],
+        ['Tree', 'Group', 'Group', 'C', 'KeyG'],
+        ['List', 'Add', 'Add', 'S', 'KeyA'],
+        ['List', 'Rename', 'Rename', 'C', 'KeyR'],
+        ['List', 'Remove', 'Remove', '', 'Delete'],
+        ['List', 'Duplicate', 'Duplicate', 'S', 'KeyD'],
+        ['List', 'Move Up', 'Move up', 'A', 'ArrowUp'],
+        ['List', 'Move Down', 'Move down', 'A', 'ArrowDown'],
+        ['List', 'Move to Top', 'To top', 'CA', 'ArrowUp'],
+        ['List', 'Move to Bottom', 'To bottom', 'CA', 'ArrowDown'],
+        ['List', 'Delete Everywhere', 'Delete all', '', ''],
+        ['List', 'Save Preset', 'Save preset', '', ''],
+        ['Curve', 'Remove Point', 'Remove', '', 'Delete'],
+        ['Curve', 'Nudge Left', 'Nudge', '', 'ArrowLeft'],
+        ['Curve', 'Nudge Right', 'Nudge', '', 'ArrowRight'],
+        ['Curve', 'Nudge Up', 'Nudge', '', 'ArrowUp'],
+        ['Curve', 'Nudge Down', 'Nudge', '', 'ArrowDown'],
+        ['Curve', 'Copy Curve', 'Copy', 'C', 'KeyC'],
+        ['Curve', 'Paste Curve', 'Paste', 'C', 'KeyV'],
+        ['Curve', 'Finer Grid', 'Finer grid', '', 'Period'],
+        ['Curve', 'Coarser Grid', 'Coarser grid', '', 'Comma'],
+        ['Edit', 'Undo', 'Undo', 'C', 'KeyZ'],
+        ['Edit', 'Redo', 'Redo', 'CS', 'KeyZ'],
+        ['Edit', 'Redo (Alternative)', 'Redo', 'C', 'KeyY'],
+        ['File', 'New Project', 'New', 'C', 'KeyN'],
+        ['File', 'Open Project', 'Open project', 'C', 'KeyO'],
+        ['File', 'Save Project', 'Save', 'C', 'KeyS'],
+        ['File', 'Save Project As', 'Save as', 'CS', 'KeyS'],
+        ['Window', 'Next Panel', 'Next panel', 'C', 'Tab'],
+        ['Window', 'Previous Panel', 'Previous panel', 'CS', 'Tab'],
+        ['Window', 'Maximize the Area', 'Maximize', 'C', 'Space']
+    ].map(function (s) { return { scope: s[0], name: s[1], short: s[2], mods: s[3], code: s[4] }; });
+
+    // The List keys also work in the tree.
+    var places = { 'Project Tree': ['Tree', 'List'], 'Curve Editor': ['Curve'] };
+    var groupName = { Tree: 'Tree', List: 'Entries', Curve: 'Curve' };
+    var modName = { C: 'Ctrl', S: 'Shift', A: 'Alt' };
+    var modCode = { ControlLeft: 'C', ControlRight: 'C', ShiftLeft: 'S', ShiftRight: 'S', AltLeft: 'A', AltRight: 'A' };
+
+    // One key: code, text, width in units. An empty code is a gap.
+    function letters(text) { return text.split('').map(function (c) { return ['Key' + c, c]; }); }
+    function digits() { return '1234567890'.split('').map(function (c) { return ['Digit' + c, c]; }); }
+    function functions(from) { return [0, 1, 2, 3].map(function (i) { return ['F' + (from + i), 'F' + (from + i)]; }); }
+    var mainUs = [
+        [['Escape', 'Esc'], ['', '', 1]].concat(functions(1), [['', '', .5]], functions(5), [['', '', .5]], functions(9)),
+        [['Backquote', '`']].concat(digits(), [['Minus', '-'], ['Equal', '='], ['Backspace', 'Backspace', 2]]),
+        [['Tab', 'Tab', 1.5]].concat(letters('QWERTYUIOP'), [['BracketLeft', '['], ['BracketRight', ']'], ['Backslash', '\\', 1.5]]),
+        [['CapsLock', 'Caps', 1.75]].concat(letters('ASDFGHJKL'), [['Semicolon', ';'], ['Quote', "'"], ['Enter', 'Enter', 2.25]]),
+        [['ShiftLeft', 'Shift', 2.25]].concat(letters('ZXCVBNM'), [['Comma', ','], ['Period', '.'], ['Slash', '/'], ['ShiftRight', 'Shift', 2.75]]),
+        [['ControlLeft', 'Ctrl', 1.5], ['MetaLeft', 'Win', 1.25], ['AltLeft', 'Alt', 1.25], ['Space', 'Space', 6.25], ['AltRight', 'Alt', 1.25], ['MetaRight', 'Win', 1.25], ['ContextMenu', 'Menu', .75], ['ControlRight', 'Ctrl', 1.5]]
+    ];
+
+    // A German or French keyboard: a tall Enter, a short left Shift with one more key, and Alt Gr.
+    // A code names the key as Windows does, thus the Z of a German keyboard is KeyZ.
+    function european(top, first, second, third) {
+        return [
+            mainUs[0],
+            top.concat([['Backspace', 'Backspace', 2]]),
+            [['Tab', 'Tab', 1.5]].concat(first, [['', '', .25], ['Enter', 'Enter', 1.25, 'tall']]),
+            [['CapsLock', 'Caps', 1.75]].concat(second, [['', '', 1.25]]),
+            [['ShiftLeft', 'Shift', 1.25], ['IntlBackslash', '<']].concat(third, [['ShiftRight', 'Shift', 2.75]]),
+            mainUs[5].map(function (k) { return k[0] === 'AltRight' ? ['AltGraph', 'Alt Gr', 1.25] : k; })
+        ];
+    }
+    var keyboards = {
+        'English (US)': mainUs,
+        'German': european(
+            [['Oem5', '^']].concat(digits(), [['Oem4', '\u00df'], ['Oem6', '\u00b4']]),
+            letters('QWERTZUIOP').concat([['Oem1', '\u00fc'], ['Equal', '+']]),
+            letters('ASDFGHJKL').concat([['Oem3', '\u00f6'], ['Oem7', '\u00e4'], ['Oem2', '#']]),
+            letters('YXCVBNM').concat([['Comma', ','], ['Period', '.'], ['Minus', '-']])),
+        'French': european(
+            [['Oem7', '\u00b2']].concat(digits(), [['Oem4', ')'], ['Equal', '=']]),
+            letters('AZERTYUIOP').concat([['Oem6', '^'], ['Oem1', '$']]),
+            letters('QSDFGHJKLM').concat([['Oem3', '\u00f9'], ['Oem5', '*']]),
+            letters('WXCVBN').concat([['Comma', ','], ['Period', ';'], ['Oem2', ':'], ['Oem8', '!']]))
+    };
+    var main = mainUs;
+    var side = [
+        [['', '', 3]],
+        [['Insert', 'Insert'], ['Home', 'Home'], ['PageUp', 'Pg Up']],
+        [['Delete', 'Delete'], ['End', 'End'], ['PageDown', 'Pg Dn']],
+        [['', '', 3]],
+        [['', ''], ['ArrowUp', '\u2191'], ['', '']],
+        [['ArrowLeft', '\u2190'], ['ArrowDown', '\u2193'], ['ArrowRight', '\u2192']]
+    ];
+    var keyText = {};
+    function useKeyboard(name) {
+        main = keyboards[name];
+        keyText = {};
+        main.concat(side).forEach(function (line) { line.forEach(function (k) { keyText[k[0]] = k[1]; }); });
+    }
+    useKeyboard('English (US)');
+
+    // The key that the user pressed, by its letter or sign and not by its place.
+    function codeOf(e) {
+        if (/^[a-z]$/i.test(e.key)) return 'Key' + e.key.toUpperCase();
+        if (/^Digit/.test(e.code)) return e.code;
+        var sign = e.key.length === 1 && Object.keys(keyText).filter(function (c) { return c && keyText[c] === e.key; })[0];
+        return sign || e.code;
+    }
+
+    var defaults = shortcuts.map(function (s) { return [s.mods, s.code]; });
+    var place = 'Project Tree', pressed = {}, locked = {}, picked = null, down = null, hovered = null, recording = null;
+
+    function $(selector) { return document.querySelector(selector); }
+    function escapeHtml(text) { return text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;'); }
+    function isEverywhere(s) { return ['Edit', 'File', 'Window'].indexOf(s.scope) >= 0; }
+    function shown() { return shortcuts.filter(function (s) { return isEverywhere(s) || places[place].indexOf(s.scope) >= 0; }); }
+    function held() { return ['C', 'S', 'A'].filter(function (m) { return pressed[m] || locked[m]; }).join(''); }
+    function textOf(s) { return s.code ? s.mods.split('').filter(Boolean).map(function (m) { return modName[m]; }).concat(keyText[s.code] || s.code).join('+') : ''; }
+    function conflicts(s) { return s.code ? shown().filter(function (o) { return o !== s && o.code === s.code && o.mods === s.mods; }) : []; }
+
+    function drawKey(k) {
+        var code = k[0], width = 'style="--w:' + (k[2] || 1);
+        if (!code) return '<div class="key none" ' + width + '"></div>';
+        var mods = held(), mod = modCode[code];
+        if (mod) {
+            var state = (hovered ? hovered.mods : mods).indexOf(mod) >= 0 ? ' on' : '';
+            return '<div class="key mod' + state + '" data-mod="' + mod + '" ' + width + '"><span class="cap">' + k[1] + '</span></div>';
+        }
+        var all = shown().filter(function (s) { return s.code === code; });
+        // The row under the pointer shows its own shortcut on the key.
+        var now = hovered && hovered.code === code ? [hovered] : all.filter(function (s) { return s.mods === mods; });
+        var more = all.some(function (s) { return now.indexOf(s) < 0; });
+        var classes = 'key' + (k[3] ? ' ' + k[3] : '') + (all.length ? '' : ' free') + (now.length ? ' here' : '') + (down === code || hovered && hovered.code === code ? ' on' : '');
+        var tip = all.map(function (s) { return textOf(s) + ': ' + s.name; }).join('\n') || 'Free';
+        return '<div class="' + classes + '" data-code="' + code + '" title="' + escapeHtml(tip) + '" ' + width + '">'
+            + '<div class="cap">' + escapeHtml(k[1]) + '</div>'
+            + (now.length ? '<div class="what">' + escapeHtml(now[0].short) + '</div>' : '')
+            + (more ? '<i class="more"></i>' : '')
+            + (all.some(function (s) { return conflicts(s).length; }) ? '<i class="conflict">!</i>' : '') + '</div>';
+    }
+
+    function drawBoard() {
+        $('.board').innerHTML = [main, side].map(function (block) {
+            return '<div class="block">' + block.map(function (line, i) {
+                return '<div class="line' + (i === 0 ? ' low' : '') + '">' + line.map(drawKey).join('') + '</div>';
+            }).join('') + '</div>';
+        }).join('');
+    }
+
+    var folded = {};
+
+    function drawLists() {
+        $('#place').innerHTML = Object.keys(places).map(function (p) { return '<option' + (p === place ? ' selected' : '') + '>' + p + '</option>'; }).join('');
+        var columns = [[place, places[place]], ['Global', ['Edit', 'File', 'Window']]];
+        $('.lists').innerHTML = columns.map(function (column) {
+            return card(column[0], '<div class="groups">' + column[1].map(function (scope) {
+                var rows = shortcuts.filter(function (s) { return s.scope === scope; }).map(drawRow).join('');
+                return card(groupName[scope] || scope, '<div class="rows">' + rows + '</div>');
+            }).join('') + '</div>');
+        }).join('');
+        CMiX.apply($('.lists'));
+    }
+
+    function card(title, content) {
+        return '<div class="ExpanderIndented' + (folded[title] ? ' collapsed' : '') + '" data-title="' + title + '" data-header="' + title + '">' + content + '</div>';
+    }
+
+    function drawRow(s) {
+        var others = conflicts(s);
+        return '<div class="ContentCaptioned item' + (picked && s.code === picked ? ' picked' : '') + '" data-caption="' + escapeHtml(s.name) + '" data-index="' + shortcuts.indexOf(s) + '"><span class="value">'
+            + (others.length ? '<i class="conflict" title="Also the gesture of ' + escapeHtml(others.map(function (o) { return o.name; }).join(', ')) + '">!</i>' : '')
+            + '<span class="TextBoxKeyGesture' + (recording === s ? ' recording' : '') + '">' + (recording === s ? 'Press the keys' : escapeHtml(textOf(s))) + '</span></span></div>';
+    }
+
+    function draw() {
+        var top = $('.lists').scrollTop;
+        drawBoard();
+        drawLists();
+        $('.lists').scrollTop = top;
+    }
+
+    document.addEventListener('click', function (e) {
+        if (e.target.closest('select, label')) return;
+        var toggle = e.target.closest('.PART_toggle');
+        if (toggle) { var title = toggle.parentElement.dataset.title; folded[title] = !folded[title]; return; }
+        var key = e.target.closest('.key'), item = e.target.closest('.item');
+        recording = null;
+        if (e.target.closest('.reset')) shortcuts.forEach(function (s, i) { s.mods = defaults[i][0]; s.code = defaults[i][1]; });
+        if (key && key.dataset.mod) locked[key.dataset.mod] = !locked[key.dataset.mod];
+        else if (item && e.target.closest('.TextBoxKeyGesture')) recording = shortcuts[item.dataset.index];
+        draw();
+        if (key && key.dataset.code) { light(key.dataset.code); showLine(); }
+    });
+
+    // A key that the user points at or holds lights its lines in the lists.
+    function light(code) {
+        picked = code;
+        document.querySelectorAll('.item').forEach(function (i) { i.classList.toggle('picked', !!code && shortcuts[i.dataset.index].code === code); });
+    }
+    function showLine() { var row = $('.item.picked'); if (row) row.scrollIntoView({ block: 'nearest' }); }
+    $('.board').addEventListener('mouseover', function (e) { var key = e.target.closest('.key'); light(key && key.dataset.code || null); });
+    $('.board').addEventListener('mouseleave', function () { light(null); });
+
+    $('#place').addEventListener('change', function (e) { place = e.target.value; picked = hovered = null; e.target.blur(); draw(); });
+
+    $('#keyboard').innerHTML = Object.keys(keyboards).map(function (k) { return '<option>' + k + '</option>'; }).join('');
+    $('#keyboard').addEventListener('change', function (e) { useKeyboard(e.target.value); picked = hovered = null; e.target.blur(); draw(); });
+
+    $('.lists').addEventListener('mouseover', function (e) {
+        var item = e.target.closest('.item'), next = item ? shortcuts[item.dataset.index] : null;
+        if (next === hovered) return;
+        hovered = next;
+        drawBoard();
+    });
+    $('.lists').addEventListener('mouseleave', function () { hovered = null; drawBoard(); });
+
+    document.addEventListener('keydown', function (e) {
+        if (!recording && (e.code === 'F5' || e.code === 'F12')) return;
+        e.preventDefault();
+        if (e.repeat) return;
+        var mod = modCode[e.code];
+        if (mod) { pressed[mod] = true; hovered = null; drawBoard(); return; }
+        if (recording) {
+            if (e.code !== 'Escape') {
+                recording.mods = (e.ctrlKey ? 'C' : '') + (e.shiftKey ? 'S' : '') + (e.altKey ? 'A' : '');
+                recording.code = codeOf(e);
+            }
+            recording = null;
+        } else picked = down = codeOf(e);
+        draw();
+        showLine();
+    });
+    document.addEventListener('keyup', function (e) {
+        var mod = modCode[e.code];
+        if (mod) { e.preventDefault(); pressed[mod] = false; } else { down = null; light(null); }
+        drawBoard();
+    });
+    window.addEventListener('blur', function () { pressed = {}; down = null; light(null); drawBoard(); });
+
+    // The keyboard follows the width of the page, and it leaves room for the lists.
+    function fit() {
+        var page = $('.page');
+        $('.board').style.zoom = Math.min((page.clientWidth - 16) / 1000, (window.innerHeight - 210) / 300, 2);
+    }
+    window.addEventListener('resize', fit);
+    fit();
+    draw();
+</script>
+</body>
+</html>
