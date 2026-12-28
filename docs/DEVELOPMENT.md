@@ -391,7 +391,7 @@ Add the entity by hand to these lists:
 
 - `Tree/Kinds/TreeKinds.cs`, with its icon key in `TreeIcons` and its add id in `TreeAddIds`. A type with no line looks like an `Entity`.
 - `Shell/Themes/StudioIcons.cs`, when the icon is new.
-- `Tree/Add/TreeAddCatalogue.cs`: `ContentTypes` and `EntityTypes`. `Tree/Nodes/EntitiesGroup.cs`: `addable`.
+- `Tree/Add/AddableTypes.cs`: `EntityTypes`.
 - `Views/Shell/Areas/PanelInspector.axaml` and `Views/Prefabs/PrefabListItemTemplates.axaml`: a `DataTemplate` in each.
 - `ModifierPanel` on each modifier class that only this entity takes, as `SplitModifier`. The view names its modifiers with `PanelOwner` of `SectionEntityModifiers`.
 - The lists of the tests: `TreeKindTests`, `ItemBindingTests`, `ProjectStateHashTests`, `DuplicateItemTests`, and `SectionColorTests` with its expected file.
@@ -675,7 +675,7 @@ The file maps a command name to a gesture:
 | `Window.MaximizeArea` | Ctrl+Space | Maximize the area under the pointer, or show every area again |
 | `Tree.Focus` | none | Put the focus on the cursor entry of the tree |
 | `Tree.Inspect` | Space | Show an entry in the inspector, as a middle click on it. A selection never moves the inspector |
-| `List.Add` | Shift+A | Open the Add panel on the target entry |
+| `List.Add` | Shift+A | Open the Add panel of the tree on the target entry. On the header of a card, press the add button of its list |
 | `Tree.Menu` | W | Open the menu of the target entry under the entry |
 | `Tree.Expand` | E | Expand or collapse the target entry |
 | `Tree.CollapseOthers` | Alt+E | Collapse others: open the parents of the target entry and close every other entry |
@@ -714,7 +714,7 @@ The part of a name before the dot is its scope. Two names of one scope must not 
 
 The panels are the side panels of the window, in the reading order of the area tree. The active area works as in Cubase: it is a state that `PanelFocusCycle` holds, and it does not follow the keyboard focus. A press in an area, Ctrl+Tab, Ctrl+Shift+Tab and the focus of a control in an area make that area active. The active area stays when the focus goes to a popup or to the window, for example after the add of a tree item. At the start the first area is active. When the active area closes, the first area becomes active. `PanelFocusCycle` marks the active `PanelSide` with the class `active`, and `PanelFocus.axaml` gives it a white frame all around (`OutlineActiveBrush`). The area under the pointer shows a subtle frame (`OutlineHoverBrush`). The pointer alone does not change the active area. Ctrl+Tab and Ctrl+Shift+Tab move the focus to the panel after and before the active panel. A click in a panel gives it the focus, also on a part that takes no focus. Each panel keeps the control that had the focus last, and the focus goes back to that control. When no control of the panel had the focus, the focus goes to the cursor entry of the tree, or to the first control of the panel. The panel keys also work while a text box has the focus. `Tree.Focus` has no default gesture. Set one on the Keymap page of Preferences.
 
-Every tree shortcut but `Tree.Open` and `Tree.ClearSearch` has one condition. The keyboard focus comes first: the shortcut works while the tree has the focus, with the pointer anywhere. It also works while the pointer is over the tree and no other panel has the focus, for example after a click on an empty part of the window. While a control of another panel has the focus, the pointer over the tree is not enough: click the tree first. No tree shortcut works while a text box has the focus. No tree shortcut works while an entry is dragged, but `Tree.Expand`, which then opens or closes the entry under the pointer. `Tree.Open`, Enter and the arrow keys need the focus in the tree. The file holds every default since its first save, so a default of an earlier version that is still in the file gives the default of now: a `List.Duplicate` of Ctrl+D becomes Shift+D, and a `List.Rename` of F2 becomes Ctrl+R. The six `List` names had the scope `Tree` in earlier versions. A file with an old name gives its gesture to the `List` name, and the next save writes the `List` name. When the file has both names, the `List` name wins.
+Every tree shortcut but `Tree.Open`, `Tree.ClearSearch` and `List.Add` has one condition. The keyboard focus comes first: the shortcut works while the tree has the focus, with the pointer anywhere. It also works while the pointer is over the tree and no other panel has the focus, for example after a click on an empty part of the window. While a control of another panel has the focus, the pointer over the tree is not enough: click the tree first. `List.Add` works in that case too: the Add panel opens in the tree under the pointer, but not while a popup is open. No tree shortcut works while a text box has the focus. No tree shortcut works while an entry is dragged, but `Tree.Expand`, which then opens or closes the entry under the pointer. `Tree.Open`, Enter and the arrow keys need the focus in the tree. The file holds every default since its first save, so a default of an earlier version that is still in the file gives the default of now: a `List.Duplicate` of Ctrl+D becomes Shift+D, and a `List.Rename` of F2 becomes Ctrl+R. The six `List` names had the scope `Tree` in earlier versions. A file with an old name gives its gesture to the `List` name, and the next save writes the `List` name. When the file has both names, the `List` name wins.
 
 The Keymap page of Preferences edits the shortcuts and saves each change to the file at once, and a missing file is created on save. A red dot marks a gesture that two commands of one scope have, and its tooltip names the other command.
 
@@ -1022,7 +1022,7 @@ The same file holds an `Interface` object (`InterfaceSettings`, read and written
 ```
 
 `LogRenderList` writes the render list to the Log after each change. `RecentAdds` holds the ids of the last types that the
-user added, newest first, for the Recent group of the Add popups (`RecentAddsState`).
+user added, newest first (`RecentAddsState`, see The Add panel in [popups.md](popups.md)).
 `Areas` is the tree of the areas of the main window (see The areas). A save of one key keeps the other keys of the
 file, also the `Redis` object.
 
