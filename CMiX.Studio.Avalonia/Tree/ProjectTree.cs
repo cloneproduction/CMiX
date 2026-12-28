@@ -124,6 +124,7 @@ public sealed partial class ProjectTree : ObservableObject, IDisposable, ITreeNo
 
     // Runs the add at one of its places, as one undo step, and selects the new row under the owner row that the add used. A group can have two rows.
     // Gives the new row. When it is hidden, the selection and the cursor stay and the result is null.
+    // A search that does not show the new row ends.
     public TreeNode? AddItemAndSelect(TreeAdd add, TreeAddPlace place, Func<TreeNode, bool> isHidden)
     {
         if (ActionAt(add, place) is not { } execute)
@@ -141,11 +142,15 @@ public sealed partial class ProjectTree : ObservableObject, IDisposable, ITreeNo
             if (!isHidden(row))
             {
                 Select(row, SelectionOrigin.Program);
+                // The search can move the cursor to its first match during the add.
+                CursorNode = row;
+                ClearSearchThatHides(row);
                 return row;
             }
 
             Select(selected, SelectionOrigin.Program);
             CursorNode = cursor;
+            ClearSearchThatHides(row);
             return null;
         }
     }

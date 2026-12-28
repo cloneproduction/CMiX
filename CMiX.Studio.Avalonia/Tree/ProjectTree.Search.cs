@@ -4,6 +4,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using CMiX.Studio.Avalonia.Tree.Entries;
 using CMiX.Studio.Avalonia.Tree.Nodes;
 using CommunityToolkit.Mvvm.Input;
 
@@ -39,6 +40,12 @@ public sealed partial class ProjectTree
             return;
 
         SearchText = string.Empty;
+    }
+
+    private void ClearSearchThatHides(TreeNode row)
+    {
+        if (!TreeSearchFilter.Matches.Shows(row))
+            ClearSearchText();
     }
 
     [RelayCommand]

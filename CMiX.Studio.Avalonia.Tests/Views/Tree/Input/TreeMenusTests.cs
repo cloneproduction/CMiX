@@ -12,6 +12,7 @@ using Avalonia.Threading;
 using Avalonia.VisualTree;
 using CMiX.Core.Compositing;
 using CMiX.Core.Prefabs;
+using CMiX.Core.Rendering.Cameras;
 using CMiX.Core.Texturing.Filters;
 using CMiX.Foundation.Undo;
 using CMiX.Studio.Avalonia.Shell.Areas;
@@ -1592,5 +1593,146 @@ public class TreeMenusTests : IDisposable
         Dispatcher.UIThread.RunJobs();
 
         Assert.Equal((undo, redo), (screen.Undo.StepCount, screen.Undo.RedoStepCount));
+    }
+
+    private static void SearchTree(Scene screen, string text)
+    {
+        screen.Tree.SearchText = text;
+        Settle(screen.Window);
+    }
+
+    private static void AssertRowInView(Scene screen, TreeNode row)
+    {
+        var entry = screen.View.Entries.EntryOf(row);
+        Assert.NotNull(entry);
+        var top = entry.TranslatePoint(default, screen.View.Scroller)!.Value.Y;
+        Assert.InRange(top, -0.01, screen.View.Scroller.Viewport.Height - entry.Bounds.Height + 0.01);
+    }
+
+    // The tree is long, so the new row needs a scroll after the search ends.
+    [AvaloniaTheory]
+    [InlineData(RawInputModifiers.None)]
+    [InlineData(RawInputModifiers.Control)]
+    public void Add_AnItemThatTheSearchHides_ClearsTheSearch(RawInputModifiers modifiers)
+    {
+        var screen = Show();
+        for (var i = 0; i < 40; i++)
+            screen.Composition.LayerManager.AddItem(typeof(Layer));
+        var scene = (Layer)screen.Composition.LayerManager.ManagerData.Items[^1];
+        scene.TextureModifierManager.AddItem(typeof(Blur));
+        Settle(screen.Window);
+        SearchTree(screen, "blur");
+        OpenAddAt(screen, RowOf(screen, scene.TextureModifierManager.ManagerData.Items[0]));
+
+        TypeAndEnter(screen, "mosaic", modifiers);
+
+        Assert.Equal("", screen.Tree.SearchText);
+        Assert.False(screen.Tree.IsSearchActive);
+        var row = screen.Tree.SelectedNode!;
+        Assert.IsType<Mosaic>(row.Item);
+        Assert.Same(row, screen.Tree.CursorNode);
+        AssertRowInView(screen, row);
+        if (modifiers == RawInputModifiers.Control)
+            AssertOpenWithAnEmptyField(screen);
+    }
+
+    // The first match is above the new row. The cursor goes to the new row.
+    [AvaloniaTheory]
+    [InlineData(RawInputModifiers.None)]
+    [InlineData(RawInputModifiers.Control)]
+    public void Add_AnItemThatMatchesTheSearch_KeepsTheSearch(RawInputModifiers modifiers)
+    {
+        var screen = Show();
+        screen.Layer(0).TextureModifierManager.AddItem(typeof(Blur));
+        screen.Layer(1).TextureModifierManager.AddItem(typeof(Blur));
+        Settle(screen.Window);
+        SearchTree(screen, "blur");
+        OpenAddAt(screen, RowOf(screen, screen.Layer(1).TextureModifierManager.ManagerData.Items[0]));
+
+        TypeAndEnter(screen, "blur glow", modifiers);
+
+        Assert.Equal("blur", screen.Tree.SearchText);
+        var row = screen.Tree.SelectedNode!;
+        Assert.IsType<BlurGlow>(row.Item);
+        Assert.Same(row, screen.Tree.CursorNode);
+        AssertRowInView(screen, row);
+        if (modifiers == RawInputModifiers.Control)
+            AssertOpenWithAnEmptyField(screen);
+    }
+
+    // The new scene does not match, but the content in it does, so the tree shows both.
+    [AvaloniaTheory]
+    [InlineData("camera", "camera")]
+    [InlineData("blur", "")]
+    public void Add_ACameraInANewScene_FollowsTheMatchOfTheCamera(string search, string expected)
+    {
+        var screen = Show();
+        screen.Layer(0).CameraManager.AddItem(typeof(Camera));
+        Settle(screen.Window);
+        SearchTree(screen, search);
+        OpenAddAt(screen, screen.CompositionNode);
+
+        TypeAndEnter(screen, "camera", RawInputModifiers.Control);
+
+        var row = screen.Tree.SelectedNode!;
+        Assert.IsType<Camera>(row.Item);
+        Assert.IsType<Layer>(row.Parent!.Item);
+        Assert.Same(row, screen.Tree.CursorNode);
+        Assert.Equal(expected, screen.Tree.SearchText);
+        AssertRowInView(screen, row);
+    }
+
+    [AvaloniaFact]
+    public void Add_AnItemThatAToggleHides_KeepsTheToggleAndClearsTheSearch()
+    {
+        var screen = Show();
+        var entity = AddEntityTo(screen.Layer(0), "Sphere");
+        Settle(screen.Window);
+        SearchTree(screen, "sphere");
+        OpenAddAt(screen, RowOf(screen, entity));
+        var settings = screen.View.Entries.ViewSettings!;
+        Assert.False(settings.ShowsModifiers);
+
+        TypeAndEnter(screen, "grid modifier", RawInputModifiers.Control);
+
+        Assert.Single(entity.ModifierManager.ManagerData.Items);
+        Assert.False(settings.ShowsModifiers);
+        Assert.Equal("", screen.Tree.SearchText);
+        Assert.Same(entity, screen.Tree.CursorNode!.Item);
+        AssertOpenWithAnEmptyField(screen);
+    }
+
+    [AvaloniaFact]
+    public void ControlZ_AfterAnAddThatClearedTheSearch_KeepsTheSearchEmpty()
+    {
+        var screen = Show();
+        screen.Layer(0).TextureModifierManager.AddItem(typeof(Blur));
+        Settle(screen.Window);
+        SearchTree(screen, "blur");
+        var blur = RowOf(screen, screen.Layer(0).TextureModifierManager.ManagerData.Items[0]);
+        OpenAddAt(screen, blur);
+        TypeAndEnter(screen, "mosaic", RawInputModifiers.Control);
+
+        ControlZ(screen);
+
+        Assert.Equal([typeof(Blur)], FiltersOf(screen.Layer(0)));
+        Assert.Equal("", screen.Tree.SearchText);
+        Assert.Same(blur, screen.Tree.SelectedNode);
+        AssertOpenWithAnEmptyField(screen);
+    }
+
+    // An add of another part of the application keeps the search.
+    [AvaloniaFact]
+    public void AddItem_OutsideTheMenu_KeepsTheSearch()
+    {
+        var screen = Show();
+        screen.Layer(0).TextureModifierManager.AddItem(typeof(Blur));
+        Settle(screen.Window);
+        SearchTree(screen, "blur");
+
+        screen.Layer(0).TextureModifierManager.AddItem(typeof(Mosaic));
+        Settle(screen.Window);
+
+        Assert.Equal("blur", screen.Tree.SearchText);
     }
 }
