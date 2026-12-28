@@ -172,7 +172,10 @@ public sealed class PanelFocusCycle
         var panel = e.Source is Visual source ? PanelOf(source) : null;
         var isEntered = !ReferenceEquals(panel, pointed);
         pointed = panel;
-        if (panel is null || ReferenceEquals(panel, active) || panel.Choice?.TakesKeysFromPointer != true)
+        if (panel is null || panel.Choice?.TakesKeysFromPointer != true)
+            return;
+
+        if (ReferenceEquals(panel, active) && !IsOverTreeWithNoFocus(e.Source as Visual))
             return;
 
         if (!isEntered && placeAtKeyChange is not null)
@@ -185,6 +188,10 @@ public sealed class PanelFocusCycle
         foundNoTarget = true;
         window?.FocusManager?.ClearFocus();
     }
+
+    // A tree can come back into the active panel after the focus found no target there.
+    private bool IsOverTreeWithNoFocus(Visual? source) =>
+        !HasFocusedControl() && source?.FindAncestorOfType<PanelProjectTree>(includeSelf: true) is not null;
 
     private bool IsTextBoxFocused() => window?.FocusManager?.GetFocusedElement() is Visual focused && IsInTextBox(focused);
 

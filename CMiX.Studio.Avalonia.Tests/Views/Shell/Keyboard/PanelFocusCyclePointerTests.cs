@@ -3,6 +3,7 @@
 
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Controls.Presenters;
 using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
 using Avalonia.Input;
@@ -269,6 +270,29 @@ public class PanelFocusCyclePointerTests : IDisposable
 
         AssertKeysIn(left);
         Assert.Equal(600, screen.View.Scroller.Offset.Y);
+    }
+
+    // The view of the tree goes away while the tree has the keys, and comes back.
+    [AvaloniaFact]
+    public void PointerMove_OverATreeThatCameBack_GivesItTheKeysEachTime()
+    {
+        ShowWithTheKeysOnTheRight(PanelChoice.Inspector);
+        var view = screen.View;
+        var holder = (ContentPresenter)view.GetVisualParent()!;
+
+        for (var i = 1; i <= 2; i++)
+        {
+            screen.Window.Hover(PlaceIn(left));
+            AssertKeysIn(left);
+            holder.Content = null;
+            screen.Window.Settle();
+            holder.Content = view;
+            screen.Window.Settle();
+
+            screen.Window.Hover(PlaceIn(left) + new Vector(i, 0));
+
+            Assert.IsType<EntryTree>(Focused);
+        }
     }
 
     // The search field had the last focus of the tree panel. The pointer never picks a text box, Ctrl+Tab does.
