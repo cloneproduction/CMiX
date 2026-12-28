@@ -118,10 +118,19 @@ public class PanelSectionBodyTests
     }
 
     [AvaloniaFact]
+    public void Show_ABodyThatSetsNoPadding_HasPaddingSection()
+    {
+        var body = new PanelSectionBody { Content = new Border { Height = 20 } };
+        TestWindow.Show(body, 200, 100);
+
+        Assert.Equal(Tokens.Get<Thickness>("PaddingSection"), body.Padding);
+    }
+
+    [AvaloniaFact]
     public void Bleed_SectionInABodyWithNoPaddingInACard_TouchesTheEdgesOfTheCardBody()
     {
         var section = Section(new Border { Height = 20 });
-        var inner = new PanelSectionBody { Content = new StackPanel { Children = { section } } };
+        var inner = new PanelSectionBody { Padding = default, Content = new StackPanel { Children = { section } } };
         var card = new Card { Title = "Card", IsExpanded = true, Content = inner };
         TestWindow.Show(new StackPanel { Children = { card } }, 300, 400);
 

@@ -3,8 +3,7 @@
     xmlns="https://github.com/avaloniaui"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:ui="https://github.com/cloneproduction/CMiX.UI"
-    x:Name="listBoxRepository"
-    Padding="{DynamicResource PaddingPanel}">
+    x:Name="listBoxRepository">
 
     <ui:StackPanelSections>
 
@@ -32,7 +31,6 @@
             DataContext="{Binding SelectedItem, ElementName=listBoxRepository}"
             IsVisible="{Binding SelectedItem, ElementName=listBoxRepository, Converter={StaticResource NullToBool}}">
             <ui:PanelSectionBody
-                Padding="{DynamicResource PaddingSection}"
                 Content="{Binding DetailContent, ElementName=listBoxRepository}" />
         </Border>
 

@@ -1,0 +1,11 @@
+<Styles
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:ui="https://github.com/cloneproduction/CMiX.UI">
+
+    <!-- A body has the space of a card around its content. A theme that binds Padding keeps its own value. -->
+    <Style Selector="ui|PanelSectionBody">
+        <Setter Property="Padding" Value="{DynamicResource PaddingSection}" />
+    </Style>
+
+</Styles>

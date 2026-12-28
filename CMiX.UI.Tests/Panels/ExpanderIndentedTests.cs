@@ -129,7 +129,7 @@ public class ExpanderIndentedTests
     public void Show_ASectionInABodyWithNoPadding_HasSquareCorners(bool open)
     {
         var section = new ExpanderIndented { Header = "Folds", IsExpanded = open, Content = new Border { Height = 40 } };
-        var body = new PanelSectionBody { StartsSurface = true, Content = new StackPanel { Children = { section } } };
+        var body = new PanelSectionBody { StartsSurface = true, Padding = default, Content = new StackPanel { Children = { section } } };
         TestWindow.Show(new StackPanel { Children = { body } }, 400, 400);
 
         Assert.Equal(new Thickness(0), PanelSectionBody.GetInset(section));

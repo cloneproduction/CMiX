@@ -20,9 +20,6 @@
          The editors are the views of the other tabs, so an item looks the same here and there. -->
 
     <UserControl.Styles>
-        <Style Selector="ui|PanelSectionBody.item">
-            <Setter Property="Padding" Value="{DynamicResource PaddingSection}" />
-        </Style>
         <!-- The settings of a texture in a stack are above it. They have no edge between them, so only the settings give the space. -->
         <Style Selector="ViewsCompositing|PanelComposable[ShowsSettings=True] ui|PanelSectionBody.item">
             <Setter Property="Padding" Value="{DynamicResource PaddingSectionBelow}" />
@@ -121,7 +118,7 @@
 
                     <!-- A filter is a surface of its own, as a card: its sections have the color of the sections in a card. -->
                     <DataTemplate DataType="{x:Type Filters:ITextureFilter}">
-                        <ui:PanelSectionBody StartsSurface="True" Padding="{DynamicResource PaddingSection}">
+                        <ui:PanelSectionBody StartsSurface="True">
                             <ui:PanelSectionBody.Content>
                                 <ContentControl Content="{Binding}" ContentTemplate="{StaticResource ViewLocator}" />
                             </ui:PanelSectionBody.Content>

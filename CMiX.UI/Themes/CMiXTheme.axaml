@@ -15,6 +15,7 @@
     <StyleInclude Source="avares://CMiX.UI/Themes/Styles/StackPanelIcons.axaml" />
     <StyleInclude Source="avares://CMiX.UI/Themes/Styles/DockPanelContent.axaml" />
     <StyleInclude Source="avares://CMiX.UI/Themes/Styles/StackPanelSections.axaml" />
+    <StyleInclude Source="avares://CMiX.UI/Themes/Styles/PanelSectionBody.axaml" />
     <StyleInclude Source="avares://CMiX.UI/Themes/Styles/AppIcon.axaml" />
     <StyleInclude Source="avares://CMiX.UI/Themes/Styles/ToggleButton.Dropdown.axaml" />
     <StyleInclude Source="avares://CMiX.UI/Themes/Styles/Areas.axaml" />
