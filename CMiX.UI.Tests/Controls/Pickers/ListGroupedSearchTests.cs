@@ -732,6 +732,20 @@ public class ListGroupedSearchTests
     }
 
     [AvaloniaFact]
+    public void HighlightChanged_AKeyAndASearch_RaiseIt()
+    {
+        var (_, list, _) = Show();
+        var highlights = new List<int>();
+        list.HighlightChanged += (_, _) => highlights.Add(list.HighlightedIndex);
+
+        Press(list, Key.Down);
+        Assert.Equal(2, Assert.Single(highlights));
+
+        Type(list, "zzz");
+        Assert.Equal(-1, highlights[^1]);
+    }
+
+    [AvaloniaFact]
     public void Press_DownAndUp_MoveTheHighlightOverTheEntriesAndSkipTheHeaders()
     {
         var (_, list, _) = Show();

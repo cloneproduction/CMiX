@@ -128,6 +128,12 @@ public sealed class PanelAdd
         remove => flyout.Closed -= value;
     }
 
+    public event EventHandler? HighlightChanged
+    {
+        add => list.HighlightChanged += value;
+        remove => list.HighlightChanged -= value;
+    }
+
     // For the tests.
     internal PopupAnchoring? Anchoring => anchoring;
     internal Control? Target => flyout.Target;

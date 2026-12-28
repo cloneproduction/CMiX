@@ -617,6 +617,24 @@ public class ListCardModifierTests : IDisposable
         Assert.Single(manager.ManagerData.Items);
     }
 
+    [AvaloniaFact]
+    public void Pick_WithShiftInTheAddPanel_AddsAtTheEndAsWithNoShift()
+    {
+        var (manager, window, addFilter) = ShowAddFilter();
+        manager.AddItem(typeof(Mosaic));
+        window.Click(addFilter);
+        Dispatcher.UIThread.RunJobs();
+        var panel = PanelAdd.Of(addFilter)!;
+
+        window.KeyPressQwerty(PhysicalKey.ShiftLeft, RawInputModifiers.Shift);
+        window.Press(PhysicalKey.Enter, RawInputModifiers.Shift);
+        Dispatcher.UIThread.RunJobs();
+
+        Assert.False(panel.IsOpen);
+        Assert.Equal(2, manager.ManagerData.Items.Count);
+        Assert.IsType<Mosaic>(manager.ManagerData.Items[0]);
+    }
+
     public static TheoryData<string> Kinds => ["modifier", "modulator", "filter"];
 
     // Two items of the kind in a shown list, and the undo cleared.

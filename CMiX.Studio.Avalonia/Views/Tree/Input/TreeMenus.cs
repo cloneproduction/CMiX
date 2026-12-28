@@ -5,6 +5,7 @@ using System;
 using System.Linq;
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Input;
 using Avalonia.Interactivity;
 using CMiX.Studio.Avalonia.Prefabs;
 using CMiX.Studio.Avalonia.Tree;
@@ -13,6 +14,7 @@ using CMiX.Studio.Avalonia.Tree.Nodes;
 using CMiX.Studio.Avalonia.Views.Shell.Menus;
 using CMiX.Studio.Avalonia.Views.Tree.Input.Drag;
 using CMiX.Studio.Avalonia.Views.Tree.Input.Scroll;
+using CMiX.UI.KeyHints;
 using CMiX.UI.Language;
 using CMiX.UI.Menus;
 using CMiX.UI.Popups.Placement;
@@ -27,6 +29,18 @@ internal sealed class TreeMenus : TreeBehavior
     // The open Add menu: its tree, and the row that its places come from. No row is the root stack.
     private ProjectTree? addTree;
     private TreeNode? addTarget;
+
+    // The window of the open Add menu. Its held modifiers give Shift.
+    private TopLevel? addWindow;
+
+    // The Shift that opens the menu does not count. Shift counts after it is up once.
+    private bool isShiftReady;
+
+    // True while the Add menu adds at the other place. A pick that closes the menu adds later, so the value stays after the close.
+    internal bool ShowsOtherPlace { get; private set; }
+
+    // Shift, the highlight or the open state of the Add menu changed.
+    internal event EventHandler? ShownPlaceChanged;
 
     private Control Host => Context.Scroller;
 
@@ -69,6 +83,54 @@ internal sealed class TreeMenus : TreeBehavior
         addTree = target;
         addTarget = target.TargetNode;
         PanelAdd.Open(place, anchor, target.GetAddGroups(addTarget), options with { StaysOpenWithControl = true, Add = AddItem });
+        StopFollowingAdd();
+        if (PanelAdd.IsOpen)
+            FollowAdd();
+    }
+
+    private void FollowAdd()
+    {
+        isShiftReady = false;
+        addWindow = TopLevel.GetTopLevel(Host);
+        addWindow!.PropertyChanged += OnAddWindowChanged;
+        PanelAdd.HighlightChanged += OnAddHighlightChanged;
+        PanelAdd.Closed += OnAddClosed;
+        ReadShift();
+    }
+
+    private void StopFollowingAdd()
+    {
+        if (addWindow is null)
+            return;
+
+        addWindow.PropertyChanged -= OnAddWindowChanged;
+        PanelAdd.HighlightChanged -= OnAddHighlightChanged;
+        PanelAdd.Closed -= OnAddClosed;
+        addWindow = null;
+    }
+
+    private void OnAddWindowChanged(object? sender, AvaloniaPropertyChangedEventArgs e)
+    {
+        if (e.Property == KeyHintPointer.HeldModifiersProperty)
+            ReadShift();
+    }
+
+    private void OnAddHighlightChanged(object? sender, EventArgs e) => ShownPlaceChanged?.Invoke(this, EventArgs.Empty);
+
+    private void OnAddClosed(object? sender, EventArgs e)
+    {
+        StopFollowingAdd();
+        ShownPlaceChanged?.Invoke(this, EventArgs.Empty);
+    }
+
+    private void ReadShift()
+    {
+        var isDown = KeyHintPointer.GetHeldModifiers(addWindow!).HasFlag(KeyModifiers.Shift);
+        if (!isDown)
+            isShiftReady = true;
+
+        ShowsOtherPlace = isDown && isShiftReady;
+        ShownPlaceChanged?.Invoke(this, EventArgs.Empty);
     }
 
     // Every add of the Add menu. The places are read again here, because a peer can remove the target while the menu is open:
@@ -82,7 +144,8 @@ internal sealed class TreeMenus : TreeBehavior
             addTarget = TreeWalk.NearestInTree(addTarget);
 
         var add = active.GetAddGroups(addTarget).SelectMany(group => group.Leaves).FirstOrDefault(add => add.Id == picked.Id);
-        if (add is not null && active.AddItemAndSelect(add, Context.Entries.IsHiddenByToggle) is { } row)
+        var place = ShowsOtherPlace ? add?.Places.Other : add?.Places.Default;
+        if (add is not null && place is not null && active.AddItemAndSelect(add, place, Context.Entries.IsHiddenByToggle) is { } row)
             addTarget = row;
 
         if (PanelAdd.IsOpen)

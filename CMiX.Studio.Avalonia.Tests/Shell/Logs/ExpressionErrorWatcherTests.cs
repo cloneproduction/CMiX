@@ -1,12 +1,10 @@
 // SPDX-FileCopyrightText: 2017-2026 CloneProduction Shanghai Company Limited and CMiX contributors
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
-using System.Reflection;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 using Avalonia.Headless.XUnit;
 using Avalonia.LogicalTree;
-using Avalonia.Platform;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using CMiX.Studio.Avalonia.Shell.Logs;
@@ -69,7 +67,7 @@ public class ExpressionErrorWatcherTests : IDisposable
         var log = provider.GetRequiredService<Log>();
         var popup = new Popup();
         AddOnTop(window, popup);
-        using var root = PopupRootOf(window);
+        using var root = TestPopupRoot.Of(window);
         ((ISetLogicalParent)root).SetParent(popup);
         var input = new NumericInput { Value = 4, Minimum = 0, Maximum = 10 };
         root.Content = input;
@@ -81,14 +79,6 @@ public class ExpressionErrorWatcherTests : IDisposable
 
         var entry = Assert.Single(log.All, e => e.Level == LogLevel.Error);
         Assert.StartsWith("Error evaluating the value: ", entry.Text);
-    }
-
-    // The window implementation of the headless platform is also its popup implementation.
-    private static PopupRoot PopupRootOf(Window window)
-    {
-        var flags = BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance;
-        var impl = Activator.CreateInstance(window.PlatformImpl!.GetType(), flags, null, [true, PixelFormat.Rgba8888], null)!;
-        return (PopupRoot)Activator.CreateInstance(typeof(PopupRoot), window, impl)!;
     }
 
     private static void AddOnTop(Window window, Control control)

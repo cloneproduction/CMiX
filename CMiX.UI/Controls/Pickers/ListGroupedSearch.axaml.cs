@@ -139,6 +139,9 @@ public partial class ListGroupedSearch : UserControl, IPickerEntries
     // The user asked to leave the list: Escape or Left with an empty field.
     public event EventHandler? Cancelled;
 
+    // The highlight moved, or the list has other entries.
+    public event EventHandler? HighlightChanged;
+
     // The text of the visible entries, in order: a header gives its text, and an entry gives its text. A test reads them.
     public IReadOnlyList<string> VisibleTexts => entries.Select(entry => entry.Item?.Text ?? entry.Group.Header).ToList();
 
@@ -499,10 +502,10 @@ public partial class ListGroupedSearch : UserControl, IPickerEntries
             entries[highlighted].Visual.Classes.Set("highlighted", false);
 
         highlighted = index;
-        if (highlighted < 0)
-            return;
+        if (highlighted >= 0)
+            entries[highlighted].Visual.Classes.Set("highlighted", true);
 
-        entries[highlighted].Visual.Classes.Set("highlighted", true);
+        HighlightChanged?.Invoke(this, EventArgs.Empty);
     }
 
     // Picks the item of an entry, or opens its group. A header and an item that is not enabled do nothing.

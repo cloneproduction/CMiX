@@ -119,11 +119,11 @@ public sealed partial class ProjectTree : ObservableObject, IDisposable, ITreeNo
     // No node gives the adds of the root stack.
     public IReadOnlyList<TreeAddGroup> GetAddGroups(TreeNode? node) => adds.GroupsFor(node ?? root);
 
-    // Runs the add as one undo step and selects the new row under the owner row that the add used. A group can have two rows.
+    // Runs the add at one of its places, as one undo step, and selects the new row under the owner row that the add used. A group can have two rows.
     // Gives the new row. When it is hidden, the selection and the cursor stay and the result is null.
-    public TreeNode? AddItemAndSelect(TreeAdd add, Func<TreeNode, bool> isHidden)
+    public TreeNode? AddItemAndSelect(TreeAdd add, TreeAddPlace place, Func<TreeNode, bool> isHidden)
     {
-        if (add.Execute is not { } execute || add.Places.Default is not { } place)
+        if (ActionAt(add, place) is not { } execute)
             return null;
 
         var selected = SelectedNode;
@@ -145,6 +145,14 @@ public sealed partial class ProjectTree : ObservableObject, IDisposable, ITreeNo
             CursorNode = cursor;
             return null;
         }
+    }
+
+    private Action? ActionAt(TreeAdd add, TreeAddPlace place)
+    {
+        if (place == add.Places.Default)
+            return add.Execute;
+
+        return add.Type is { } type ? () => adds.AddAt(place, type) : null;
     }
 
     // A content that came in a new scene is the row inside the new row.

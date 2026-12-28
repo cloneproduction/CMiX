@@ -7,6 +7,7 @@ using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
 using Avalonia.Input;
 using Avalonia.Interactivity;
+using Avalonia.Platform;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using CMiX.Core.Compositing;
@@ -64,12 +65,20 @@ public class TreeMenusTests : IDisposable
     // One composition with three layers. The first layer is selected. The focus is on its entry.
     private Scene Show()
     {
+        KeyHintPointer.Start();
         screen = new Scene(TreeMainScreen.Show(windows, panel: PanelChoice.Tree));
         screen.Tree.SelectedNode = screen.LayerNode(0);
         Settle(screen.Window);
         screen.EntryOf(screen.LayerNode(0)).Focus();
         Settle(screen.Window);
         return screen;
+    }
+
+    // The user holds Shift before A, and Shift stays down.
+    private static void PressShiftA(Scene screen)
+    {
+        screen.Window.KeyPressQwerty(PhysicalKey.ShiftLeft, RawInputModifiers.Shift);
+        screen.Window.Press(PhysicalKey.A, RawInputModifiers.Shift);
     }
 
     // Down moves the cursor away from the selected entry. The pointer rests on the last layer, away from the cursor entry.
@@ -152,7 +161,7 @@ public class TreeMenusTests : IDisposable
         var screen = Show();
         var pointer = PointOnTree(screen);
 
-        screen.Window.Press(PhysicalKey.A, RawInputModifiers.Shift);
+        PressShiftA(screen);
         Settle(screen.Window);
 
         Assert.True(screen.View.MenuAddPanel.IsOpen);
@@ -194,7 +203,7 @@ public class TreeMenusTests : IDisposable
         OpenAndCloseThePanelOfThePlus(screen);
         PointOnTree(screen);
 
-        screen.Window.Press(PhysicalKey.A, RawInputModifiers.Shift);
+        PressShiftA(screen);
         Settle(screen.Window);
 
         AssertSearchFieldAtTheTop(screen);
@@ -205,7 +214,7 @@ public class TreeMenusTests : IDisposable
     {
         var screen = Show();
         PointOnTree(screen);
-        screen.Window.Press(PhysicalKey.A, RawInputModifiers.Shift);
+        PressShiftA(screen);
         Settle(screen.Window);
         screen.Window.Click(AddEntry(screen, "Entity"));
         Settle(screen.Window);
@@ -214,7 +223,7 @@ public class TreeMenusTests : IDisposable
         Settle(screen.Window);
         var pointer = PointOnTree(screen);
 
-        screen.Window.Press(PhysicalKey.A, RawInputModifiers.Shift);
+        PressShiftA(screen);
         Settle(screen.Window);
 
         Assert.True(screen.View.MenuAddPanel.IsOpen);
@@ -230,7 +239,7 @@ public class TreeMenusTests : IDisposable
         MoveCursorDown(screen);
         PointBesideTree(screen);
 
-        screen.Window.Press(PhysicalKey.A, RawInputModifiers.Shift);
+        PressShiftA(screen);
         Settle(screen.Window);
 
         Assert.True(screen.View.MenuAddPanel.IsOpen);
@@ -586,7 +595,7 @@ public class TreeMenusTests : IDisposable
         screen.Tree.SelectedNode = row;
         Settle(screen.Window);
         PointOnTree(screen);
-        screen.Window.Press(PhysicalKey.A, RawInputModifiers.Shift);
+        PressShiftA(screen);
         Settle(screen.Window);
         Assert.True(screen.View.MenuAddPanel.IsOpen);
     }
@@ -806,7 +815,7 @@ public class TreeMenusTests : IDisposable
         Assert.False(screen.View.MenuAddPanel.IsOpen);
         Assert.IsType<Blur>(screen.Tree.SelectedNode!.Item);
 
-        screen.Window.Press(PhysicalKey.A, RawInputModifiers.Shift);
+        PressShiftA(screen);
         Settle(screen.Window);
 
         AssertOpenWithAnEmptyField(screen);
@@ -976,5 +985,270 @@ public class TreeMenusTests : IDisposable
         Assert.Empty(entity.ModifierManager.ManagerData.Items);
         Assert.Equal(0, screen.Undo.StepCount);
         Assert.True(screen.View.MenuAddPanel.IsOpen);
+    }
+
+    private static TreeMenus MenusOf(Scene screen) => screen.View.Context.Part<TreeMenus>();
+
+    // On Windows, a key in the open menu goes through its PopupRoot, a top level. The headless platform has none, so the window gets the key.
+    private static void PressShift(Scene screen) => RaiseShift(screen.Window, InputElement.KeyDownEvent);
+
+    private static void ReleaseShift(Scene screen) => RaiseShift(screen.Window, InputElement.KeyUpEvent);
+
+    private static void RaiseShift(TopLevel topLevel, RoutedEvent key)
+    {
+        topLevel.RaiseEvent(new KeyEventArgs { RoutedEvent = key, Key = Key.LeftShift, Source = topLevel });
+        Dispatcher.UIThread.RunJobs();
+    }
+
+    private static Type[] RowsOf(Scene screen) => screen.Composition.LayerManager.ManagerData.Items.Select(item => item.GetType()).ToArray();
+
+    private static void OpenAddFromThePlus(Scene screen, TreeNode row)
+    {
+        screen.View.GetVisualDescendants().OfType<ToolbarProjectTree>().Single().IsVisible = true;
+        screen.Tree.SelectedNode = row;
+        Settle(screen.Window);
+        screen.Window.Click(screen.View.GetVisualDescendants().OfType<Button>().First(button => button.Name == "addButton"));
+        Settle(screen.Window);
+        Assert.True(screen.View.MenuAddPanel.IsOpen);
+    }
+
+    // The Shift of Shift+A is still down at the pick. A filter goes into the scene, and with Shift above it.
+    [AvaloniaTheory]
+    [InlineData(RawInputModifiers.Shift)]
+    [InlineData(RawInputModifiers.Shift | RawInputModifiers.Control)]
+    public void Shift_HeldSinceTheOpen_KeepsTheDefaultPlace(RawInputModifiers modifiers)
+    {
+        var screen = Show();
+        OpenAddAt(screen, screen.LayerNode(0));
+
+        TypeAndEnter(screen, "blur", modifiers);
+
+        Assert.Equal([typeof(Blur)], FiltersOf(screen.Layer(0)));
+        Assert.Equal([typeof(Layer), typeof(Layer), typeof(Layer)], RowsOf(screen));
+    }
+
+    [AvaloniaFact]
+    public void Shift_PressedAgain_GivesTheOtherPlaceThenTheDefault()
+    {
+        var screen = Show();
+        OpenAddAt(screen, screen.LayerNode(0));
+        var menus = MenusOf(screen);
+        Assert.False(menus.ShowsOtherPlace);
+
+        for (var time = 0; time < 2; time++)
+        {
+            ReleaseShift(screen);
+            Assert.False(menus.ShowsOtherPlace);
+            PressShift(screen);
+            Assert.True(menus.ShowsOtherPlace);
+        }
+
+        ReleaseShift(screen);
+        TypeAndEnter(screen, "blur", RawInputModifiers.None);
+
+        Assert.Equal([typeof(Blur)], FiltersOf(screen.Layer(0)));
+        Assert.Equal([typeof(Layer), typeof(Layer), typeof(Layer)], RowsOf(screen));
+    }
+
+    // The pick closes the menu before the add, and the add still goes to the other place. It is one undo step.
+    [AvaloniaFact]
+    public void Shift_AtAnEnter_AddsAtTheOtherPlaceAsOneUndoStep()
+    {
+        var screen = Show();
+        OpenAddAt(screen, screen.LayerNode(0));
+        ReleaseShift(screen);
+        PressShift(screen);
+        screen.Undo.Clear();
+
+        TypeAndEnter(screen, "blur", RawInputModifiers.Shift);
+
+        Assert.False(screen.View.MenuAddPanel.IsOpen);
+        Assert.Empty(FiltersOf(screen.Layer(1)));
+        Assert.Equal([typeof(Blur), typeof(Layer), typeof(Layer), typeof(Layer)], RowsOf(screen));
+        Assert.IsType<Blur>(screen.Tree.SelectedNode!.Item);
+        Assert.Equal(1, screen.Undo.StepCount);
+
+        screen.Undo.Undo();
+        Assert.Equal([typeof(Layer), typeof(Layer), typeof(Layer)], RowsOf(screen));
+    }
+
+    // Mosaic: the target is the new Blur in the group, so its other place is above the group.
+    [AvaloniaFact]
+    public void Shift_WithControlEnterTwice_AddsBothAtTheOtherPlace()
+    {
+        var screen = Show();
+        OpenAddAt(screen, screen.LayerNode(0));
+        ReleaseShift(screen);
+        PressShift(screen);
+        screen.Undo.Clear();
+
+        TypeAndEnter(screen, "blur", RawInputModifiers.Shift | RawInputModifiers.Control);
+        AssertOpenWithAnEmptyField(screen);
+        Assert.True(MenusOf(screen).ShowsOtherPlace);
+        Assert.Equal([typeof(Blur), typeof(Layer), typeof(Layer), typeof(Layer)], RowsOf(screen));
+
+        TypeAndEnter(screen, "mosaic", RawInputModifiers.Shift | RawInputModifiers.Control);
+        AssertOpenWithAnEmptyField(screen);
+        Assert.Equal([typeof(Mosaic), typeof(Composition)], screen.ViewModel.Project.CompositionManager.ManagerData.Items.Select(item => item.GetType()));
+        Assert.Equal(2, screen.Undo.StepCount);
+    }
+
+    [AvaloniaTheory]
+    [InlineData(RawInputModifiers.Shift, false)]
+    [InlineData(RawInputModifiers.Shift | RawInputModifiers.Control, true)]
+    public void Shift_AtAClick_AddsAtTheOtherPlace(RawInputModifiers modifiers, bool isOpenAfter)
+    {
+        var screen = Show();
+        OpenAddAt(screen, screen.LayerNode(0));
+        ReleaseShift(screen);
+        PressShift(screen);
+        SearchBoxOf(screen).Text = "blur";
+        Settle(screen.Window);
+        var at = screen.Window.CenterOf(screen.View.MenuAddPanel.List.EntryVisuals[0]);
+
+        screen.Window.MouseMove(at, modifiers);
+        screen.Window.MouseDown(at, MouseButton.Left, modifiers);
+        screen.Window.MouseUp(at, MouseButton.Left, modifiers);
+        Settle(screen.Window);
+
+        Assert.Equal(isOpenAfter, screen.View.MenuAddPanel.IsOpen);
+        Assert.Equal([typeof(Blur), typeof(Layer), typeof(Layer), typeof(Layer)], RowsOf(screen));
+    }
+
+    // A modifier has only the place in the selected row.
+    [AvaloniaFact]
+    public void Shift_AnEntryWithOnePlace_KeepsThatPlace()
+    {
+        var screen = Show();
+        var entity = AddEntityTo(screen.Layer(0), "Sphere");
+        Settle(screen.Window);
+        OpenAddAt(screen, screen.LayerNode(0).Children.Single(row => ReferenceEquals(row.Item, entity)));
+        ReleaseShift(screen);
+        PressShift(screen);
+
+        TypeAndEnter(screen, "grid modifier", RawInputModifiers.Shift);
+
+        Assert.Single(entity.ModifierManager.ManagerData.Items);
+    }
+
+    [AvaloniaFact]
+    public void Shift_AnExistingItem_GoesToTheNearestScene()
+    {
+        var screen = Show();
+        var rock = AddEntityTo(screen.Layer(1), "Rock");
+        Settle(screen.Window);
+        OpenAddAt(screen, screen.LayerNode(0));
+        ReleaseShift(screen);
+        TypeAndEnter(screen, "existing entity", RawInputModifiers.None);
+        PressShift(screen);
+
+        TypeAndEnter(screen, "rock", RawInputModifiers.Shift);
+
+        Assert.Same(rock, Assert.Single(screen.Layer(0).ModelEntityManager.ManagerData.Items));
+    }
+
+    [AvaloniaFact]
+    public void Shift_AfterTheOpenFromThePlus_CountsAtOnce()
+    {
+        var screen = Show();
+        OpenAddFromThePlus(screen, screen.LayerNode(0));
+        Assert.False(MenusOf(screen).ShowsOtherPlace);
+
+        PressShift(screen);
+
+        Assert.True(MenusOf(screen).ShowsOtherPlace);
+    }
+
+    [AvaloniaFact]
+    public void Shift_InThePopupRootOfTheMenu_GivesTheOtherPlaceThenTheDefault()
+    {
+        var screen = Show();
+        OpenAddFromThePlus(screen, screen.LayerNode(0));
+        using var root = TestPopupRoot.Of(screen.Window);
+
+        RaiseShift(root, InputElement.KeyDownEvent);
+        Assert.True(MenusOf(screen).ShowsOtherPlace);
+
+        RaiseShift(root, InputElement.KeyUpEvent);
+        Assert.False(MenusOf(screen).ShowsOtherPlace);
+    }
+
+    // The window gets no key up of a Shift that goes up in another window.
+    [AvaloniaFact]
+    public void Shift_ReleasedInAnotherWindow_GivesTheDefaultPlaceAtTheNextOpen()
+    {
+        var screen = Show();
+        CallPlatform(screen.Window, "Activated");
+
+        for (var time = 1; time <= 2; time++)
+        {
+            OpenAddFromThePlus(screen, screen.LayerNode(0));
+            PressShift(screen);
+            Assert.True(MenusOf(screen).ShowsOtherPlace);
+
+            CallPlatform(screen.Window, "Deactivated");
+            Settle(screen.Window);
+            Assert.False(screen.View.MenuAddPanel.IsOpen);
+
+            CallPlatform(screen.Window, "Activated");
+            OpenAddAt(screen, screen.LayerNode(0));
+            TypeAndEnter(screen, "blur", RawInputModifiers.None);
+
+            Assert.False(MenusOf(screen).ShowsOtherPlace);
+            Assert.Equal(time, FiltersOf(screen.Layer(0)).Length);
+        }
+
+        Assert.Equal([typeof(Layer), typeof(Layer), typeof(Layer)], RowsOf(screen));
+    }
+
+    // Calls what Windows calls when a window gets or loses the focus. The callbacks are internal to Avalonia.
+    private static void CallPlatform(Window window, string callback)
+    {
+        ((Action)typeof(IWindowBaseImpl).GetProperty(callback)!.GetValue(window.PlatformImpl)!)();
+        Dispatcher.UIThread.RunJobs();
+    }
+
+    [AvaloniaFact]
+    public void Shift_WithALetter_TypesTheCapitalLetter()
+    {
+        var screen = Show();
+        OpenAddAt(screen, screen.LayerNode(0));
+        ReleaseShift(screen);
+        PressShift(screen);
+
+        screen.Window.KeyPressQwerty(PhysicalKey.B, RawInputModifiers.Shift);
+        screen.Window.KeyTextInput("B");
+        screen.Window.KeyReleaseQwerty(PhysicalKey.B, RawInputModifiers.Shift);
+        Assert.Equal("B", SearchBoxOf(screen).Text);
+        Assert.True(MenusOf(screen).ShowsOtherPlace);
+
+        ReleaseShift(screen);
+        Assert.False(MenusOf(screen).ShowsOtherPlace);
+    }
+
+    [AvaloniaFact]
+    public void ShownPlaceChanged_ShiftTheHighlightAndTheClose_RaiseIt()
+    {
+        var screen = Show();
+        OpenAddAt(screen, screen.LayerNode(0));
+        ReleaseShift(screen);
+        var changes = 0;
+        MenusOf(screen).ShownPlaceChanged += (_, _) => changes++;
+
+        PressShift(screen);
+        Assert.Equal(1, changes);
+
+        ReleaseShift(screen);
+        Assert.Equal(2, changes);
+
+        screen.Window.Press(PhysicalKey.ArrowDown);
+        Assert.Equal(3, changes);
+
+        screen.View.MenuAddPanel.Close();
+        Settle(screen.Window);
+        Assert.Equal(4, changes);
+
+        PressShift(screen);
+        Assert.Equal(4, changes);
     }
 }
