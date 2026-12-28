@@ -24,7 +24,7 @@ namespace CMiX.Studio.Avalonia.Views.Shell.Keyboard;
 // Moves the keyboard focus between the panels of the main window (Window.NextPanel, Window.PreviousPanel) and to the tree
 // (Tree.Focus). The panels are the visible side panels (PanelSide), in the reading order of the area tree. A press in a panel
 // gives it the focus. Each panel has a current item (IFocusTarget): the cursor entry of the tree. A panel with no such part has its
-// last focused control, else its first control that can take the focus.
+// last focused control. With no current item, a click and a key pick its first control, and the pointer picks nothing.
 // One panel is the active area, as in Cubase: it has the class active. The pointer that goes into a panel, a press in it, Ctrl+Tab,
 // Ctrl+Shift+Tab and the focus of a control in a panel make that panel active. The active area stays when the focus goes to a popup.
 // When the active panel leaves the window, the first panel becomes active.
@@ -52,7 +52,7 @@ public sealed class PanelFocusCycle
 
     private bool checkIsPosted;
 
-    // The active panel had nothing to focus. The next control with the focus clears it.
+    // The active panel has no current item, so no control has the focus. The next control with the focus clears it.
     private bool foundNoTarget;
 
     public PanelFocusCycle(ProjectTree tree)
@@ -110,8 +110,7 @@ public sealed class PanelFocusCycle
         if (HasFocusedControl() || AreKeysHeld() || !IsInFront() || active?.GetVisualRoot() is null)
             return;
 
-        foundNoTarget = true;
-        FocusCurrentItem(active);
+        foundNoTarget = !TryFocusCurrentItem(active);
     }
 
     private bool HasFocusedControl() =>
@@ -180,7 +179,11 @@ public sealed class PanelFocusCycle
             return;
 
         Activate(panel);
-        FocusCurrentItem(panel);
+        if (TryFocusCurrentItem(panel))
+            return;
+
+        foundNoTarget = true;
+        window?.FocusManager?.ClearFocus();
     }
 
     private bool IsTextBoxFocused() => window?.FocusManager?.GetFocusedElement() is Visual focused && IsInTextBox(focused);
@@ -317,22 +320,26 @@ public sealed class PanelFocusCycle
         if (LastFocusedOf(panel) is { } last && IsInTextBox(last) && last.Focus(NavigationMethod.Tab))
             return;
 
-        FocusCurrentItem(panel);
+        if (!TryFocusCurrentItem(panel))
+            FocusFirst(panel);
     }
 
     // A text box is never the current item: the next key would type into it.
-    private void FocusCurrentItem(PanelSide panel)
+    private bool TryFocusCurrentItem(PanelSide panel)
     {
         var last = LastFocusedOf(panel);
         if (last is not null && IsInTextBox(last))
             last = null;
 
         if (TargetOf(panel)?.FocusTarget(last) is { } target && target.Focus(NavigationMethod.Tab))
-            return;
+            return true;
 
-        if (last is not null && last.Focus(NavigationMethod.Tab))
-            return;
+        return last is not null && last.Focus(NavigationMethod.Tab);
+    }
 
+    // Only a key or a click picks a control that the user did not use: with the pointer, Space would press it by accident.
+    private void FocusFirst(PanelSide panel)
+    {
         Visual content = panel.FindControl<ContentControl>("content") is { } found ? found : panel;
         var first = FirstFocusable(content) ?? FirstFocusable(panel);
         first?.Focus(NavigationMethod.Tab);

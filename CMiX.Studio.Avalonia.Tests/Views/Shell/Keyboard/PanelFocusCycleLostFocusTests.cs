@@ -378,7 +378,7 @@ public class PanelFocusCycleLostFocusTests : IDisposable
         screen.Window.Settle();
 
         Assert.IsNotType<TextBox>(Focused);
-        Assert.True(SideOf(PanelChoice.Inspector).IsKeyboardFocusWithin);
+        Assert.Contains("active", SideOf(PanelChoice.Inspector).Classes);
     }
 
     // The filter takes away the focused row, so the focus goes to the cursor row, the first match.

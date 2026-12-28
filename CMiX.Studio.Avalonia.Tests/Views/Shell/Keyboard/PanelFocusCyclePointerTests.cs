@@ -43,6 +43,15 @@ public class PanelFocusCyclePointerTests : IDisposable
     // The pointer is over the right panel, and that panel has the keys.
     private void ShowWithTheKeysOnTheRight(PanelChoice choice, int layers = 3)
     {
+        Show(choice, layers);
+        screen.Window.Hover(PlaceIn(right));
+        screen.Window.PanelFocus!.FocusPanel(right);
+        screen.Window.Settle();
+        AssertKeysIn(right);
+    }
+
+    private void Show(PanelChoice choice, int layers)
+    {
         screen = TreeMainScreen.Show(windows, layers, panel: PanelChoice.Tree);
         TestServiceProviderFactory.ShowChoice(screen.Window, choice, PanelSidePosition.Right);
         screen.Tree.SelectedNode = screen.LayerNode(1);
@@ -50,10 +59,6 @@ public class PanelFocusCyclePointerTests : IDisposable
         screen.Window.Settle();
         var sides = TestServiceProviderFactory.SidePanelsFromLeftToRight(screen.Window);
         (left, right) = (sides[0], sides[1]);
-        screen.Window.Hover(PlaceIn(right));
-        screen.Window.PanelFocus!.FocusPanel(right);
-        screen.Window.Settle();
-        AssertKeysIn(right);
     }
 
     private PanelProjectTree[] Trees() => screen.Window.GetVisualDescendants().OfType<PanelProjectTree>().ToArray();
@@ -80,6 +85,28 @@ public class PanelFocusCyclePointerTests : IDisposable
         Assert.Same(screen.View.Entries.EntryOf(screen.LayerNode(1)), Focused);
         screen.Window.Press(PhysicalKey.ArrowDown);
         Assert.Same(screen.LayerNode(2), screen.Tree.CursorNode);
+    }
+
+    // The first control of the inspector is a button of the title bar. Space must not press it: the item could go dark in a show.
+    [AvaloniaFact]
+    public void PointerMove_IntoAPanelNeverUsed_PicksNoControl()
+    {
+        Show(PanelChoice.Inspector, layers: 3);
+        screen.Window.PanelFocus!.FocusPanel(left);
+        screen.Window.Settle();
+
+        for (var i = 0; i < 2; i++)
+        {
+            screen.Window.Hover(PlaceIn(right));
+            Assert.Contains("active", right.Classes);
+            Assert.Null(Focused);
+
+            screen.Window.Press(PhysicalKey.Space);
+            Assert.False(screen.LayerNode(1).IsHidden);
+
+            screen.Window.Hover(PlaceIn(left));
+            AssertKeysIn(left);
+        }
     }
 
     [AvaloniaTheory]
@@ -160,7 +187,7 @@ public class PanelFocusCyclePointerTests : IDisposable
         AssertKeysIn(right);
 
         screen.Window.Press(PhysicalKey.Enter);
-        AssertKeysIn(right);
+        Assert.Contains("active", right.Classes);
 
         screen.Window.Hover(PlaceIn(left) + new Vector(3, 0));
         AssertKeysIn(left);
