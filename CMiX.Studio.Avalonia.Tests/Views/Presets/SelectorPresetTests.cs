@@ -786,6 +786,25 @@ public class SelectorPresetTests : IDisposable
         Assert.True(File.Exists(FileOf(name)));
     }
 
+    // 圆点 is the shown name of the factory preset Dots of the Mosaic.
+    [AvaloniaFact]
+    public void TrySavePreset_WithTheChineseNameOfAFactoryPreset_IsRefusedOnlyInChinese()
+    {
+        var screen = Show(typeof(Mosaic));
+        var preset = screen.Selector.ShaderPreset!;
+
+        LanguageScope.RunInChinese(() =>
+        {
+            Assert.False(preset.TrySavePreset("圆点"));
+            Assert.False(preset.TrySavePreset(" 圆点 "));
+            Assert.Equal("预设\"圆点\"已存在。", preset.NameWarning);
+            Assert.True(preset.TrySavePreset("我的圆点"));
+        });
+
+        Assert.False(File.Exists(FileOf("圆点")));
+        Assert.True(preset.TrySavePreset("圆点"));
+    }
+
     // The filter keeps the English name: the project file and the peers read it.
     [AvaloniaFact]
     public void FactoryPreset_LanguageChangedTwoTimes_ShowsItsNameInTheLanguageAndKeepsTheSavedName()

@@ -188,11 +188,15 @@ public sealed partial class ShaderPreset : ObservableObject, IDisposable
         if (WindowsNames.IsMatch(name))
             return UiText.Format("Windows does not allow the name \"{0}\".", name);
 
-        if (presets.IsTaken(modelType, name))
+        if (presets.IsTaken(modelType, name) || IsShownInTheList(name))
             return UiText.Format("The preset \"{0}\" exists.", name);
 
         return null;
     }
+
+    // Two entries of the list never have the same text: 圆点 is the shown name of Dots.
+    private bool IsShownInTheList(string name) =>
+        presets.For(modelType).Any(preset => string.Equals(ShownNameOf(preset, preset.Name), name, StringComparison.OrdinalIgnoreCase));
 
     private IReadOnlyList<PickerGroup> ReadGroups()
     {
