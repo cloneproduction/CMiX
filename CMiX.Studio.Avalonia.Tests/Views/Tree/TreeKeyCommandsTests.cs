@@ -479,9 +479,8 @@ public class TreeKeyCommandsTests : IDisposable
         Assert.True(view.MenuAddPanel.IsOpen);
         var groups = view.MenuAddPanel.List.Groups!.ToList();
 
-        // It is the panel of the selected entry (a layer takes content, and no group), not of the project, and it has the title Add.
-        Assert.Equal("Content", groups[0].Header);
-        Assert.DoesNotContain(groups, group => group.Header == "Composable");
+        // It is the panel of the selected entry (a layer takes modifiers), not of the project, and it has the title Add.
+        Assert.Contains(groups, group => group.Header == "Modifier");
         Assert.Equal("Add", view.MenuAddPanel.ShownTitle);
         Assert.All(groups.SelectMany(group => group.Items), item => Assert.True(view.MenuAddPanel.List.EntryOf(item)!.IsVisible));
         view.MenuAddPanel.Close();

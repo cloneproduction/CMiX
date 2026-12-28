@@ -10,6 +10,7 @@ using CMiX.Foundation.Undo;
 using CMiX.Studio.Avalonia.Tests.Support;
 using CMiX.Studio.Avalonia.Tree;
 using CMiX.Studio.Avalonia.Tree.Add;
+using CMiX.Studio.Avalonia.Tree.Drop;
 using CMiX.Studio.Avalonia.Tree.Kinds;
 using CMiX.Studio.Avalonia.Tree.Nodes;
 using Microsoft.Extensions.DependencyInjection;
@@ -25,7 +26,7 @@ using Project = CMiX.Core.Compositing.Project;
 namespace CMiX.Studio.Avalonia.Tests.Tree.Add;
 
 // ProjectTree.GetAddGroups gives the Add panel what it shows. Every node gets the same groups in the same order. An entry that the node
-// cannot take is there, not enabled. What a node can take comes from the interfaces of the node.
+// no row from the node up to the root takes is there, not enabled.
 public class ProjectTreeAddGroupsTests
 {
     private static readonly string[] AllGroups = ["Composable", "Content", "Texture", "Filter", "Modifier"];
@@ -159,15 +160,15 @@ public class ProjectTreeAddGroupsTests
     }
 
     [Fact]
-    public void GetAddGroups_ANodeThatTakesNoFilter_DisablesEveryCategoryEntry()
+    public void GetAddGroups_ANodeThatTakesNoFilter_OffersTheFiltersToItsScene()
     {
         var scene = CreateScene();
         scene.Layer.CameraManager.AddItem(typeof(Camera));
 
         var filter = GroupOf(scene.Tree.GetAddGroups(Scene.Rows<CamerasGroup>(scene.LayerNode)[0]), "Filter");
 
-        Assert.All(filter.Items, item => Assert.False(item.Enabled));
-        Assert.All(filter.Leaves, item => Assert.False(item.Enabled));
+        Assert.All(filter.Items, item => Assert.True(item.Enabled));
+        Assert.All(filter.Leaves, item => Assert.Same(scene.Layer.TextureModifierManager, item.Places.Default!.Place.List));
     }
 
     private static readonly string[] AllContent = ["Entity", "Fullscreen Quad", "Text", "Camera", "Light"];
@@ -201,15 +202,15 @@ public class ProjectTreeAddGroupsTests
     }
 
     [Fact]
-    public void GetAddGroups_ALayerNode_EnablesTheContentTheFiltersAndTheModifiersOfItsType()
+    public void GetAddGroups_ALayerNode_EnablesWhatItAndItsStackTakeAndTheModifiersOfItsType()
     {
         var scene = CreateScene();
 
         var groups = scene.Tree.GetAddGroups(scene.LayerNode);
 
-        Assert.Empty(Enabled(groups, "Composable"));
+        Assert.Equal(new[] { "Group", "Scene" }, Enabled(groups, "Composable"));
         Assert.Equal(AllContent, Enabled(groups, "Content"));
-        Assert.Empty(Enabled(groups, "Texture"));
+        Assert.Equal(AddableTypes.ForInterface(typeof(ITextureSource)).Count, EnabledCount(groups, "Texture"));
         Assert.Equal(AddableTypes.ForInterface(typeof(ITextureFilter)).Count, EnabledCount(groups, "Filter"));
         Assert.Equal(AddableTypes.ForOwner(typeof(Layer)).Count, EnabledCount(groups, "Modifier"));
     }
@@ -218,7 +219,7 @@ public class ProjectTreeAddGroupsTests
     [InlineData(typeof(Entity), true, true)]
     [InlineData(typeof(FullscreenQuad), true, false)]
     [InlineData(typeof(TextEntity), false, true)]
-    public void GetAddGroups_AnEntityNode_EnablesWhatTheEntityHolds(Type type, bool textures, bool modifiers)
+    public void GetAddGroups_AnEntityNode_EnablesWhatTheEntityOrAParentTakes(Type type, bool textures, bool modifiers)
     {
         var scene = CreateScene();
         scene.Layer.ModelEntityManager.AddItem(type);
@@ -226,14 +227,14 @@ public class ProjectTreeAddGroupsTests
 
         var groups = scene.Tree.GetAddGroups(entity);
 
-        Assert.Equal(textures, EnabledCount(groups, "Texture") > 0);
+        Assert.All(GroupOf(groups, "Texture").Leaves, item => Assert.Same(textures ? entity : scene.CompositionNode, item.Places.Default!.Owner));
         Assert.Equal(modifiers, EnabledCount(groups, "Modifier") > 0);
-        Assert.Empty(Enabled(groups, "Content"));
-        Assert.Empty(Enabled(groups, "Filter"));
+        Assert.Equal(AllContent, Enabled(groups, "Content"));
+        Assert.Equal(AddableTypes.ForInterface(typeof(ITextureFilter)).Count, EnabledCount(groups, "Filter"));
     }
 
     [Fact]
-    public void GetAddGroups_ACameraOrALightNode_EnablesOnlyModifiers()
+    public void GetAddGroups_ACameraOrALightNode_EnablesItsModifiersAndWhatAParentTakes()
     {
         var scene = CreateScene();
         scene.Layer.CameraManager.AddItem(typeof(Camera));
@@ -244,9 +245,9 @@ public class ProjectTreeAddGroupsTests
             var groups = scene.Tree.GetAddGroups(node);
 
             Assert.True(EnabledCount(groups, "Modifier") > 0);
-            Assert.Empty(Enabled(groups, "Texture"));
-            Assert.Empty(Enabled(groups, "Filter"));
-            Assert.Empty(Enabled(groups, "Content"));
+            Assert.Equal(AddableTypes.ForInterface(typeof(ITextureSource)).Count, EnabledCount(groups, "Texture"));
+            Assert.Equal(AddableTypes.ForInterface(typeof(ITextureFilter)).Count, EnabledCount(groups, "Filter"));
+            Assert.Equal(AllContent, Enabled(groups, "Content"));
         }
     }
 
@@ -272,14 +273,15 @@ public class ProjectTreeAddGroupsTests
     }
 
     [Fact]
-    public void GetAddGroups_AnEntityOrAFilterNode_OffersNoGroup()
+    public void GetAddGroups_AnEntityOrAFilterNode_OffersAGroupAndASceneAboveItsScene()
     {
         var scene = SceneWithContent();
         var entity = Scene.Rows<EntitiesGroup>(scene.LayerNode)[0];
         var filter = Scene.Rows<FiltersGroup>(scene.LayerNode)[0];
 
-        Assert.Empty(Enabled(scene.Tree.GetAddGroups(entity), "Composable"));
-        Assert.Empty(Enabled(scene.Tree.GetAddGroups(filter), "Composable"));
+        foreach (var node in new[] { entity, filter })
+            Assert.All(GroupOf(scene.Tree.GetAddGroups(node), "Composable").Items,
+                item => Assert.Equal(new ListPlace(scene.A.LayerManager, 0), item.Places.Default!.Place));
     }
 
     [Fact]
@@ -327,19 +329,19 @@ public class ProjectTreeAddGroupsTests
 
         var items = scene.A.LayerManager.ManagerData.Items;
         Assert.Equal(layers + 2, items.Count);
-        Assert.Equal(0, Assert.IsType<Composition>(items[^2]).SelectedOutput.Value);
-        Assert.IsType<Layer>(items[^1]);
+        Assert.IsType<Layer>(items[0]);
+        Assert.Equal(0, Assert.IsType<Composition>(items[1]).SelectedOutput.Value);
         Assert.Equal(compositions, scene.Project.CompositionManager.ManagerData.Items.Count);
     }
 
     [Fact]
-    public void Execute_AFilterOnAGroup_AddsTheFilterIntoTheStack()
+    public void Execute_AFilterOnAGroup_AddsTheFilterAtTheTopOfTheStack()
     {
         var scene = CreateScene();
 
         EntryOf(scene.Tree, scene.CompositionNode, TreeAddIds.ForType(typeof(Blur))).Execute!();
 
-        Assert.IsType<Blur>(scene.A.LayerManager.ManagerData.Items[^1]);
+        Assert.IsType<Blur>(scene.A.LayerManager.ManagerData.Items[0]);
         Assert.Empty(scene.A.TextureModifierManager.ManagerData.Items);
     }
 
@@ -350,7 +352,7 @@ public class ProjectTreeAddGroupsTests
 
         EntryOf(scene.Tree, null, TreeAddIds.ForType(typeof(Image))).Execute!();
 
-        var texture = Assert.IsType<Image>(scene.Project.CompositionManager.ManagerData.Items[^1]);
+        var texture = Assert.IsType<Image>(scene.Project.CompositionManager.ManagerData.Items[0]);
         Assert.Equal(1, texture.SelectedOutput.Value);
     }
 
@@ -363,7 +365,7 @@ public class ProjectTreeAddGroupsTests
 
         EntryOf(scene.Tree, scene.CompositionNode, TreeAddIds.Entity).Execute!();
 
-        var added = Assert.IsType<Layer>(scene.A.LayerManager.ManagerData.Items[^1]);
+        var added = Assert.IsType<Layer>(scene.A.LayerManager.ManagerData.Items[0]);
         Assert.IsType<Entity>(Assert.Single(added.ModelEntityManager.ManagerData.Items));
         Assert.Equal(layers + 1, scene.A.LayerManager.ManagerData.Items.Count);
         Assert.Equal(1, scene.Undo.StepCount);
@@ -453,12 +455,23 @@ public class ProjectTreeAddGroupsTests
     }
 
     [Fact]
-    public void GetAddGroups_ExistingCameraOnANodeThatIsNotAScene_IsGreyed()
+    public void GetAddGroups_ExistingCameraOnANodeWithNoSceneAbove_IsGreyed()
     {
         var (scene, _, _, cameraA) = CameraOnPlanet();
 
         Assert.False(ExistingCameraEntry(scene.Tree, scene.CompositionNode, cameraA).Enabled);
         Assert.False(GroupOf(scene.Tree.GetAddGroups(null), "Content").Items.Single(item => item.Id == TreeAddIds.ExistingCamera).Enabled);
+    }
+
+    [Fact]
+    public void Execute_ExistingCameraOnAFilterOfMoon_PutsCameraAIntoMoon()
+    {
+        var (scene, _, moon, cameraA) = CameraOnPlanet();
+        moon.TextureModifierManager.AddItem(typeof(Blur));
+
+        ExistingCameraEntry(scene.Tree, scene.Rows<FiltersGroup>(1)[0], cameraA).Execute!();
+
+        Assert.Same(cameraA, Assert.Single(moon.CameraManager.ManagerData.Items));
     }
 
     // The state of the five commands: add, duplicate, move up, move down, remove.
@@ -481,8 +494,9 @@ public class ProjectTreeAddGroupsTests
 
         scene.Tree.AddItemCommand.Execute(EntryOf(scene.Tree, null, TreeAddIds.Composition));
 
-        Assert.Equal(3, scene.Project.CompositionManager.ManagerData.Items.Count);
-        Assert.IsType<Composition>(scene.Project.CompositionManager.ManagerData.Items[2]);
+        var items = scene.Project.CompositionManager.ManagerData.Items;
+        Assert.IsType<Composition>(items[0]);
+        Assert.Equal(new IControl[] { scene.A, scene.B }, items.Skip(1));
     }
 
     [Fact]

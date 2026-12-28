@@ -9,6 +9,7 @@ using CMiX.Core.Texturing.Sources;
 using CMiX.Foundation;
 using CMiX.Studio.Avalonia.Tests.Support;
 using CMiX.Studio.Avalonia.Tree;
+using CMiX.Studio.Avalonia.Tree.Add;
 using CMiX.Studio.Avalonia.Tree.Badges;
 using CMiX.Studio.Avalonia.Tree.Drop;
 using CMiX.Studio.Avalonia.Tree.Entries;
@@ -40,6 +41,9 @@ public class TextureInputsGroupTests
     }
 
     private static TreeNode FilterNode(Scene scene) => scene.Rows<FiltersGroup>(0)[0];
+
+    private static TreeAdd TextureEntry(Scene scene) =>
+        scene.Tree.GetAddGroups(FilterNode(scene)).SelectMany(group => group.Leaves).Single(item => item.Id == TreeAddIds.ForType(typeof(CheckerBoard)));
 
     private static TreeNode[] InputRows(TreeNode node) => node.Rows<TextureInputsGroup>();
 
@@ -170,14 +174,29 @@ public class TextureInputsGroupTests
     }
 
     [Fact]
-    public void GetAddGroups_AFilterWithAnInput_OffersNoTexture()
+    public void GetAddGroups_AFilterWithAnEmptyInput_AddsTheTextureToTheInput()
     {
         var scene = CreateScene();
-        Added(AddFilter<Displace>(scene).MapSelector, typeof(CheckerBoard));
+        var displace = AddFilter<Displace>(scene);
 
-        var textures = scene.Tree.GetAddGroups(FilterNode(scene)).Single(group => group.Header == "Texture");
+        TextureEntry(scene).Execute!();
 
-        Assert.DoesNotContain(textures.Leaves, item => item.Enabled);
+        Assert.IsType<CheckerBoard>(Assert.Single(displace.MapSelector.ManagerData.Items));
+    }
+
+    [Fact]
+    public void GetAddGroups_AFilterWithAFullInput_AddsTheTextureAboveTheScene()
+    {
+        var scene = CreateScene();
+        var displace = AddFilter<Displace>(scene);
+        Added(displace.MapSelector, typeof(BubbleNoise));
+
+        var entry = TextureEntry(scene);
+        entry.Execute!();
+
+        Assert.IsType<CheckerBoard>(scene.A.LayerManager.ManagerData.Items[0]);
+        Assert.Single(displace.MapSelector.ManagerData.Items);
+        Assert.Equal(new ListPlace(displace.MapSelector, 1), entry.Places.Other!.Place);
     }
 
     [Theory]

@@ -13,4 +13,7 @@ public sealed record TreeAdd(string Id, string Header, Action? Execute, TreeCate
 {
     // The search finds this name in every language. For an existing item it is the name in the project.
     public string EnglishHeader { get; init; } = Header;
+
+    // Execute adds at the default place. An entry that adds to the list of a button has no place in the tree.
+    public TreeAddPlaces Places { get; init; } = TreeAddPlaces.None;
 }

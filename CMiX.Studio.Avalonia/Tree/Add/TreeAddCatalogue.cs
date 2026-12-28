@@ -18,7 +18,7 @@ using CMiX.UI.Language;
 
 namespace CMiX.Studio.Avalonia.Tree.Add;
 
-// What the Add panel of an entry shows. The adds come from the lists of the entry (TreeList).
+// What the Add panel of an entry shows. The places of the adds come from TreeAddPlaces.
 // The headers are in the language of the application. The ids come from the English names.
 public sealed class TreeAddCatalogue
 {
@@ -34,16 +34,15 @@ public sealed class TreeAddCatalogue
     // The target is an entry of the tree, or the root entry for the root stack.
     public IReadOnlyList<TreeAddGroup> GroupsFor(TreeNode target)
     {
-        var lists = target.Lists;
-        var available = AvailableFor(lists);
-
-        TreeAdd Entry(string id, string name, string header, TreeCategory category) =>
-            available.TryGetValue(id, out var add)
-                ? add with { Header = header, EnglishHeader = name, Category = category }
-                : new TreeAdd(id, header, Execute: null, Category: category, Enabled: false) { EnglishHeader = name };
+        TreeAdd Entry(Type type, string id, string name, string header, TreeCategory category)
+        {
+            var places = TreeAddPlaces.For(target, type);
+            Action? execute = places.Default is { } place ? () => AddAt(place, type) : null;
+            return new TreeAdd(id, header, execute, category, Enabled: execute is not null) { EnglishHeader = name, Places = places };
+        }
 
         TreeAdd EntryOfType(Type type, TreeCategory category) =>
-            Entry(TreeAddIds.ForType(type), AddableTypes.LabelOf(type), AddableTypes.ShownLabelOf(type), category);
+            Entry(type, TreeAddIds.ForType(type), AddableTypes.LabelOf(type), AddableTypes.ShownLabelOf(type), category);
 
         TreeAddGroup Held(TreeCategory category, IReadOnlyList<Type> types)
         {
@@ -65,19 +64,19 @@ public sealed class TreeAddCatalogue
         var content = AddableTypes.ContentTypes.Select(type =>
         {
             var entry = AddableTypes.ContentEntryOf(type);
-            return Entry(entry.Id, entry.Label, UiText.Of(entry.Label), ContentCategoryOf(type));
+            return Entry(type, entry.Id, entry.Label, UiText.Of(entry.Label), ContentCategoryOf(type));
         }).ToList();
-        content.Add(Existing(TreeAddIds.ExistingEntity, "Existing Entity", UiText.Of("Existing Entity"), TreeCategory.Entity, SceneListOf(lists, TreeCategory.Entity), repository.ModelEntities));
-        content.Add(Existing(TreeAddIds.ExistingCamera, "Existing Camera", UiText.Of("Existing Camera"), TreeCategory.Camera, SceneListOf(lists, TreeCategory.Camera), repository.Cameras));
-        content.Add(Existing(TreeAddIds.ExistingLight, "Existing Light", UiText.Of("Existing Light"), TreeCategory.Light, SceneListOf(lists, TreeCategory.Light), repository.Lights));
+        content.Add(Existing(target, TreeAddIds.ExistingEntity, "Existing Entity", TreeCategory.Entity, repository.ModelEntities));
+        content.Add(Existing(target, TreeAddIds.ExistingCamera, "Existing Camera", TreeCategory.Camera, repository.Cameras));
+        content.Add(Existing(target, TreeAddIds.ExistingLight, "Existing Light", TreeCategory.Light, repository.Lights));
 
         var composable = TreeCategories.Label(TreeCategory.Composable, 1);
         return
         [
             new TreeAddGroup("group.add-composable", UiText.Of(composable), TreeCategory.Composable,
             [
-                Entry(TreeAddIds.Composition, "Group", UiText.Of("Composable|Group"), TreeCategory.Composable),
-                Entry(TreeAddIds.Layer, "Scene", UiText.Of("Scene"), TreeCategory.Composable),
+                Entry(typeof(Composition), TreeAddIds.Composition, "Group", UiText.Of("Composable|Group"), TreeCategory.Composable),
+                Entry(typeof(Layer), TreeAddIds.Layer, "Scene", UiText.Of("Scene"), TreeCategory.Composable),
             ]) { EnglishHeader = composable },
             new TreeAddGroup("group.content", UiText.Of("Content"), TreeCategory.Entity, content) { EnglishHeader = "Content" },
             ByCategory(TreeCategory.Texture, typeof(ITextureSource), SourceCategoryAttribute.Of),
@@ -111,60 +110,44 @@ public sealed class TreeAddCatalogue
             .ToList();
     }
 
-    private Dictionary<string, TreeAdd> AvailableFor(IReadOnlyList<TreeList> lists)
+    // Adds a new item of the type at the place. One undo step.
+    public void AddAt(TreeAddPlace place, Type type)
     {
-        var available = new Dictionary<string, TreeAdd>();
-        foreach (var add in lists.SelectMany(AddsOf))
-            available.TryAdd(add.Id, add);
-
-        return available;
-    }
-
-    // GroupsFor gives the header and the kind.
-    private IEnumerable<TreeAdd> AddsOf(TreeList list)
-    {
-        // The inspector adds the texture of an input.
-        if (list.Group is TextureInputsGroup)
-            return [];
-
-        return TreeAddPlaces.TypesOf(list)
-            .Select(type => new TreeAdd(IdOf(type), string.Empty, () => AddAtEnd(list, type), Category: null, Enabled: true));
-    }
-
-    private static string IdOf(Type type) => TreeKinds.Of(type)?.AddId ?? TreeAddIds.ForType(type);
-
-    private void AddAtEnd(TreeList list, Type type)
-    {
-        var manager = list.Manager;
-        if (!TreeDropRules.IsStack(list))
-            manager.AddItem(type);
-        else if (AddableTypes.ContentTypes.Contains(type))
-            stackRules.AddItemInNewScene(manager, type, manager.ManagerData.Items.Count);
+        var (list, index) = (place.Place.List, place.Place.Index);
+        if (place.IsInNewScene)
+            stackRules.AddItemInNewScene(list, type, index);
+        else if (IsInStack(place))
+            stackRules.AddItem(list, type, index);
         else
-            stackRules.AddItem(manager, type, manager.ManagerData.Items.Count);
+            list.AddItemAt(type, index, _ => { });
     }
 
-    // The entities, the cameras or the lights of a scene. Null when the target is not a scene.
-    private static PrefabManager? SceneListOf(IReadOnlyList<TreeList> lists, TreeCategory category) =>
-        lists.FirstOrDefault(list => list.OwnerItem is Layer && list.Category == category)?.Manager;
+    private static bool IsInStack(TreeAddPlace place) =>
+        place.Owner.Lists.Any(list => ReferenceEquals(list.Manager, place.Place.List) && TreeDropRules.IsStack(list));
 
-    // The items of the project that the scene can take, under one sub header. Every item of the project is an entry, so every
+    // The items of the project that the nearest scene can take, under one sub header. Every item of the project is an entry, so every
     // target has the same entries. An item that the scene already holds, or refuses, is greyed. Without a scene every entry is greyed.
-    private static TreeAdd Existing(string id, string name, string header, TreeCategory category, PrefabManager? sceneList, IEnumerable<IControl> items)
+    private static TreeAdd Existing(TreeNode target, string id, string name, TreeCategory category, IEnumerable<IControl> items)
     {
-        var entries = items.Select(item => ExistingItem(item, category, sceneList)).ToList();
+        var header = UiText.Of(name);
+        var place = TreeAddPlaces.InNearestScene(target, category);
+        var entries = items.Select(item => ExistingItem(item, category, place)).ToList();
         var group = new TreeAddGroup("group.add-" + name.ToLowerInvariant().Replace(' ', '-'), header, category, entries) { EnglishHeader = name };
         return new TreeAdd(id, header, Execute: null, category, entries.Any(entry => entry.Enabled), group) { EnglishHeader = name };
     }
 
-    private static TreeAdd ExistingItem(IControl item, TreeCategory category, PrefabManager? sceneList)
+    private static TreeAdd ExistingItem(IControl item, TreeCategory category, TreeAddPlace? place)
     {
         var header = ItemNames.Of(item);
         var name = (item as IPrefab)?.Name.Value ?? string.Empty;
-        if (sceneList is null || !CanTake(sceneList, item))
+        if (place is null || !CanTake(place.Place.List, item))
             return new TreeAdd(TreeAddIds.ForExistingItem(item), header, Execute: null, category, Enabled: false) { EnglishHeader = name };
 
-        return new TreeAdd(TreeAddIds.ForExistingItem(item), header, () => sceneList.AddExistingItem(item), category, Enabled: true) { EnglishHeader = name };
+        return new TreeAdd(TreeAddIds.ForExistingItem(item), header, () => place.Place.List.AddExistingItem(item), category, Enabled: true)
+        {
+            EnglishHeader = name,
+            Places = new TreeAddPlaces(place, place)
+        };
     }
 
     private static bool CanTake(PrefabManager sceneList, IControl item)

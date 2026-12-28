@@ -7,6 +7,7 @@ using Avalonia.Layout;
 using Avalonia.Media;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
+using CMiX.Core.Compositing;
 using CMiX.Core.Rendering.Cameras;
 using CMiX.Core.Tests.Support;
 using CMiX.Core.Texturing.Filters;
@@ -75,6 +76,10 @@ public class PanelAddTests : IDisposable
         setup.Window.SetValue(PanelAdd.RecentAddsProperty, recentAdds);
         return recentAdds;
     }
+
+    // A modifier never goes to a parent, so the panel of a scene leaves it out.
+    private static Type AModifierThatASceneCannotTake =>
+        AddableTypes.AllModifiers().Except(AddableTypes.ForOwner(typeof(Layer))).First();
 
     private static PickerGroup? RecentOf(Shown setup) =>
         setup.Panel.List.Groups!.SingleOrDefault(group => group.Header == PanelAdd.RecentHeader);
@@ -226,13 +231,13 @@ public class PanelAddTests : IDisposable
     }
 
     [AvaloniaFact]
-    public void Open_AtALayer_ShowsOnlyTheGroupsItCanTake()
+    public void Open_AtTheRoot_ShowsOnlyTheGroupsItCanTake()
     {
         var setup = Show();
 
-        OpenUnderCursor(setup);
+        OpenUnderCursor(setup, node: setup.Scene.NodeA.Parent);
 
-        Assert.Equal(["Content", "Filter", "Modifier"], TopHeadersOf(setup));
+        Assert.Equal(["Composable", "Content", "Texture", "Filter"], TopHeadersOf(setup));
     }
 
     [AvaloniaFact]
@@ -534,7 +539,7 @@ public class PanelAddTests : IDisposable
         var setup = Show();
         var recentAdds = HistoryOn(setup);
         recentAdds.Remember(TreeAddIds.ForType(typeof(Blur)));
-        recentAdds.Remember(TreeAddIds.Layer);
+        recentAdds.Remember(TreeAddIds.ForType(AModifierThatASceneCannotTake));
 
         OpenUnderCursor(setup);
 
@@ -546,7 +551,7 @@ public class PanelAddTests : IDisposable
     {
         var setup = Show();
         var recentAdds = HistoryOn(setup);
-        recentAdds.Remember(TreeAddIds.Layer);
+        recentAdds.Remember(TreeAddIds.ForType(AModifierThatASceneCannotTake));
 
         OpenUnderCursor(setup);
 
@@ -586,7 +591,7 @@ public class PanelAddTests : IDisposable
             OpenUnderCursor(setup);
 
             Assert.Equal(["最近", "模糊"], setup.Panel.List.VisibleTexts.Take(2));
-            Assert.Equal(["最近", "内容", "滤镜", "修改器"], TopHeadersOf(setup));
+            Assert.Equal(["最近", "可合成项", "内容", "纹理", "滤镜", "修改器"], TopHeadersOf(setup));
         });
     }
 

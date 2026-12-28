@@ -17,6 +17,8 @@ namespace CMiX.Studio.Avalonia.Tree.Add;
 // Both are null when no row from the target up to the root takes the type.
 public sealed record TreeAddPlaces(TreeAddPlace? Default, TreeAddPlace? Other)
 {
+    public static readonly TreeAddPlaces None = new(null, null);
+
     // The target is a row of the tree, or the root row when nothing is selected.
     public static TreeAddPlaces For(TreeNode target, Type type)
     {

@@ -94,7 +94,7 @@ public class ProjectTreeAddsTests : IDisposable
         var groups = screen.Panel.List.Groups!.Where(group => !group.IsSub).ToList();
 
         Assert.NotEmpty(model);
-        Assert.Equal(new[] { "Content", "Filter", "Modifier" }, entryGroups);
+        Assert.Equal(new[] { "Composable", "Content", "Texture", "Filter", "Modifier" }, entryGroups);
         Assert.Equal(entryGroups, groups.Select(group => group.Header));
         Assert.Equal(model, groups.Single(group => group.Header == "Content").Items.Where(item => item.IsEnabled).Select(item => item.Text));
     }
