@@ -32,4 +32,34 @@ public class ShortcutCommandsTests : IDisposable
         foreach (var constant in constants)
             Assert.Contains(constant, names);
     }
+
+    [Fact]
+    public void KeyLabelOf_EveryName_IsNotLongerThanItsLabel()
+    {
+        var map = new ShortcutMap(temp.PathOf(ShortcutMap.FileName));
+
+        Assert.All(map.Names, name => Assert.True(
+            ShortcutCommands.KeyLabelOf(name).Length <= ShortcutCommands.LabelOf(name).Length, $"{name}: {ShortcutCommands.KeyLabelOf(name)}"));
+    }
+
+    [Theory]
+    [InlineData(ShortcutCommands.TreeExpandBranch, "Expand Branch")]
+    [InlineData(ShortcutCommands.FileOpen, "Open File")]
+    [InlineData("Curve.Remove", "Remove")]
+    [InlineData("Curve.Copy", "Copy")]
+    [InlineData("Curve.Paste", "Paste")]
+    public void KeyLabelOf_ANameWithALongLabel_GivesTheShortLabel(string name, string label)
+    {
+        Assert.Equal(label, ShortcutCommands.KeyLabelOf(name));
+    }
+
+    [Theory]
+    [InlineData(ShortcutCommands.TreeCollapseOthers)]
+    [InlineData(ShortcutCommands.WindowNextPanel)]
+    [InlineData(ShortcutCommands.TreeInspect)]
+    [InlineData("Curve.GridFiner")]
+    public void KeyLabelOf_ANameWithNoShortLabel_GivesItsLabel(string name)
+    {
+        Assert.Equal(ShortcutCommands.LabelOf(name), ShortcutCommands.KeyLabelOf(name));
+    }
 }

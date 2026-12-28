@@ -96,6 +96,32 @@ public static class ShortcutCommands
         ["Curve.GridCoarser"] = "Coarser Grid",
     };
 
+    // The labels that are too long for a drawn key. A name that is not here shows its label.
+    private static readonly IReadOnlyDictionary<string, string> KeyLabels = new Dictionary<string, string>
+    {
+        [EditRedoAlt] = "Redo",
+        [FileNew] = "New",
+        [FileOpen] = "Open File",
+        [FileSave] = "Save",
+        [FileSaveAs] = "Save As",
+        [WindowMaximizeArea] = "Maximize",
+        [TreeFocus] = "Focus",
+        [TreeMenu] = "Menu",
+        [TreeExpand] = "Expand",
+        [TreeExpandBranch] = "Expand Branch",
+        [TreeCloseLevel] = "Close Level",
+        [TreeOpenLevel] = "Open Level",
+        [TreeClearSearch] = "Clear Search",
+        [TreeReveal] = "Reveal",
+        [TreeHide] = "Hide",
+        [TreeShowAll] = "Show All",
+        [TreeGrab] = "Grab",
+        [ListRemoveEverywhere] = "Delete All",
+        ["Curve.Remove"] = "Remove",
+        ["Curve.Copy"] = "Copy",
+        ["Curve.Paste"] = "Paste",
+    };
+
     public static string LabelOf(string name)
     {
         if (Labels.TryGetValue(name, out var label))
@@ -104,4 +130,7 @@ public static class ShortcutCommands
         var dot = name.IndexOf('.');
         return dot < 0 ? name : name[(dot + 1)..];
     }
+
+    // The short label for a key of the drawn keyboard.
+    public static string KeyLabelOf(string name) => KeyLabels.TryGetValue(name, out var label) ? label : LabelOf(name);
 }

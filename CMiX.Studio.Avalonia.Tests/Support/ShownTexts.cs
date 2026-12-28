@@ -313,7 +313,10 @@ internal static class ShownTexts
         {
             yield return new ShownText(scope.Name, Table, nameof(ShortcutTable));
             foreach (var entry in scope.Entries)
+            {
                 yield return new ShownText(entry.Label, Table, nameof(ShortcutCommands));
+                yield return new ShownText(ShortcutCommands.KeyLabelOf(entry.Name), Table, nameof(ShortcutCommands));
+            }
         }
 
         foreach (var category in Enum.GetValues<TreeCategory>())

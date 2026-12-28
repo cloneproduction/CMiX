@@ -555,6 +555,9 @@
   <data name="Close Area" xml:space="preserve">
     <value>关闭区域</value>
   </data>
+  <data name="Close Level" xml:space="preserve">
+    <value>收起一级</value>
+  </data>
   <data name="Close One Level" xml:space="preserve">
     <value>收起一级</value>
   </data>
@@ -783,6 +786,9 @@
   <data name="Delete" xml:space="preserve">
     <value>删除</value>
   </data>
+  <data name="Delete All" xml:space="preserve">
+    <value>全部删除</value>
+  </data>
   <data name="Delete Everywhere" xml:space="preserve">
     <value>从所有位置删除</value>
   </data>
@@ -954,6 +960,12 @@
   <data name="Existing Light" xml:space="preserve">
     <value>已有灯光</value>
   </data>
+  <data name="Expand" xml:space="preserve">
+    <value>展开</value>
+  </data>
+  <data name="Expand Branch" xml:space="preserve">
+    <value>展开分支</value>
+  </data>
   <data name="Expand or Collapse" xml:space="preserve">
     <value>展开或折叠</value>
   </data>
@@ -1055,6 +1067,9 @@
   </data>
   <data name="Focal Length" xml:space="preserve">
     <value>焦距</value>
+  </data>
+  <data name="Focus" xml:space="preserve">
+    <value>聚焦</value>
   </data>
   <data name="Focus the Tree" xml:space="preserve">
     <value>聚焦到树</value>
@@ -1166,6 +1181,9 @@
   </data>
   <data name="GPU device reset. The preview restarts automatically." xml:space="preserve">
     <value>GPU 设备已重置。预览将自动重新启动。</value>
+  </data>
+  <data name="Grab" xml:space="preserve">
+    <value>抓取</value>
   </data>
   <data name="Grab the Entry" xml:space="preserve">
     <value>抓取条目</value>
@@ -2085,6 +2103,12 @@
   <data name="Open entry" xml:space="preserve">
     <value>展开条目</value>
   </data>
+  <data name="Open File" xml:space="preserve">
+    <value>打开文件</value>
+  </data>
+  <data name="Open Level" xml:space="preserve">
+    <value>展开一级</value>
+  </data>
   <data name="Open One Level" xml:space="preserve">
     <value>展开一级</value>
   </data>
@@ -2544,6 +2568,9 @@
   <data name="Resync: start the bar now" xml:space="preserve">
     <value>重新对齐：现在起小节</value>
   </data>
+  <data name="Reveal" xml:space="preserve">
+    <value>定位</value>
+  </data>
   <data name="Reveal the Selected Entry" xml:space="preserve">
     <value>定位所选条目</value>
   </data>
@@ -2792,6 +2819,9 @@
   </data>
   <data name="Show" xml:space="preserve">
     <value>显示</value>
+  </data>
+  <data name="Show All" xml:space="preserve">
+    <value>显示所有</value>
   </data>
   <data name="Show All Entries" xml:space="preserve">
     <value>显示所有条目</value>
