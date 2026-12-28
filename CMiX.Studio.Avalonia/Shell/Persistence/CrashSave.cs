@@ -4,45 +4,96 @@
 using System;
 using System.IO;
 using System.Threading.Tasks;
+using Avalonia.Threading;
 using CMiX.Core.Compositing;
 using CMiX.Core.Persistence;
+using CMiX.Studio.Avalonia.Shell.Logs;
 using CMiX.Studio.Avalonia.Shell.Settings;
+using CMiX.UI.Language;
 
 namespace CMiX.Studio.Avalonia.Shell.Persistence;
 
-// Keeps what it can when an exception ends the process: a line in the crash log, the project and the settings.
-// The log and the project go into the autosave folder, also when Auto Save is off. Nothing here throws.
-public sealed class CrashSave
+// Keeps what it can when no code catches an exception: a line in the crash log, the project and the settings.
+// The crash log and the project go into the autosave folder, also when Auto Save is off. Nothing here throws.
+// An exception on the UI thread also goes to the Log, and the Studio stays open.
+public sealed class CrashSave : IDisposable
 {
     public const string LogFileName = "cmix-crash.txt";
+    public static readonly TimeSpan UiThreadInterval = TimeSpan.FromSeconds(10);
 
     private readonly Project _project;
     private readonly StudioSettingsFile _settingsFile;
     private readonly ProjectFile _projectFile;
     private readonly AutoSaveState _autoSaveState;
+    private readonly Log _log;
+    private readonly TimeProvider _time;
     private readonly string _tempFolder;
     private readonly int _processId;
+    private long? _lastUiThreadSave;
 
     public CrashSave(Project project, StudioSettingsFile settingsFile, ProjectFile projectFile, AutoSaveState autoSaveState,
-                     string tempFolder, int processId)
+                     Log log, TimeProvider time, string tempFolder, int processId)
     {
         _project = project;
         _settingsFile = settingsFile;
         _projectFile = projectFile;
         _autoSaveState = autoSaveState;
+        _log = log;
+        _time = time;
         _tempFolder = tempFolder;
         _processId = processId;
     }
 
-    // Sends every exception that no code catches, on any thread or in any task, to Handle. The app calls this once.
+    // Listens to every exception that no code catches, on any thread or in any task. The app calls this once.
     public void Install()
     {
-        AppDomain.CurrentDomain.UnhandledException += (_, e) => Handle(e.ExceptionObject);
-        TaskScheduler.UnobservedTaskException += (_, e) =>
+        AppDomain.CurrentDomain.UnhandledException += OnDomainException;
+        TaskScheduler.UnobservedTaskException += OnTaskException;
+        Dispatcher.UIThread.UnhandledException += OnUiThreadException;
+    }
+
+    public void Dispose()
+    {
+        AppDomain.CurrentDomain.UnhandledException -= OnDomainException;
+        TaskScheduler.UnobservedTaskException -= OnTaskException;
+        Dispatcher.UIThread.UnhandledException -= OnUiThreadException;
+    }
+
+    private void OnDomainException(object sender, UnhandledExceptionEventArgs e) => Handle(e.ExceptionObject);
+
+    private void OnTaskException(object? sender, UnobservedTaskExceptionEventArgs e)
+    {
+        Handle(e.Exception);
+        e.SetObserved();
+    }
+
+    private void OnUiThreadException(object sender, DispatcherUnhandledExceptionEventArgs e)
+    {
+        e.Handled = true;
+        AddToLog(e.Exception);
+        HandleOncePerInterval(e.Exception);
+    }
+
+    private void AddToLog(Exception exception)
+    {
+        try
         {
-            Handle(e.Exception);
-            e.SetObserved();
-        };
+            _log.Error(UiText.Format("Unexpected error: {0}", exception.Message));
+        }
+        catch
+        {
+            // An error of the Log must not close the Studio.
+        }
+    }
+
+    // An error that repeats, as in a timer, must not write the project each time.
+    private void HandleOncePerInterval(Exception exception)
+    {
+        if (_lastUiThreadSave is { } last && _time.GetElapsedTime(last) < UiThreadInterval)
+            return;
+
+        Handle(exception);
+        _lastUiThreadSave = _time.GetTimestamp();
     }
 
     public void Handle(object exception)

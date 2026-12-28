@@ -1,32 +1,48 @@
 // SPDX-FileCopyrightText: 2017-2026 CloneProduction Shanghai Company Limited and CMiX contributors
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
+using System.ComponentModel;
 using Avalonia.Headless.XUnit;
+using Avalonia.Threading;
 using CMiX.Core.Compositing;
 using CMiX.Core.Persistence;
 using CMiX.Core.Tests.Support;
+using CMiX.Studio.Avalonia.Shell.Logs;
 using CMiX.Studio.Avalonia.Shell.Persistence;
 using CMiX.Studio.Avalonia.Shell.Settings;
 using CMiX.Studio.Avalonia.Tests.Support;
+using CMiX.Studio.Avalonia.Views.Shell.Dialogs;
+using HanumanInstitute.MvvmDialogs;
+using HanumanInstitute.MvvmDialogs.Avalonia;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 
 namespace CMiX.Studio.Avalonia.Tests.Shell.Persistence;
 
-// An exception that ends the process leaves a line in the crash log and a copy of the project.
+// An exception that no code catches leaves a line in the crash log and a copy of the project.
+// On the UI thread it also goes to the Log, and the dispatcher continues.
 public class CrashSaveTests : IDisposable
 {
     private const int ProcessId = 4321;
 
     private readonly TempFolder temp = TempFolder.Create("crash-save");
     private readonly AutoSaveState state = new();
+    private readonly FakeTimeProvider time = new();
+    private readonly Log log;
+    private readonly UnsavedChanges unsavedChanges;
     private readonly Project project;
     private readonly ProjectFile projectFile;
     private readonly StudioSettingsFile settingsFile;
 
     public CrashSaveTests()
     {
-        var provider = TestServiceProviderFactory.Create();
+        var provider = TestServiceProviderFactory.Create(services =>
+        {
+            services.AddSingleton<TimeProvider>(time);
+            services.AddSingleton<IDialogService>(_ => new DialogService(new ThrowingDialogManager()));
+        });
+        log = provider.GetRequiredService<Log>();
+        unsavedChanges = provider.GetRequiredService<UnsavedChanges>();
         project = provider.GetRequiredService<Project>();
         projectFile = provider.GetRequiredService<ProjectFile>();
         settingsFile = provider.GetRequiredService<StudioSettingsFile>();
@@ -44,7 +60,52 @@ public class CrashSaveTests : IDisposable
 
     private CrashSave Create() => Create(temp.Path);
 
-    private CrashSave Create(string tempFolder) => new(project, settingsFile, projectFile, state, tempFolder, ProcessId);
+    private CrashSave Create(string tempFolder) => new(project, settingsFile, projectFile, state, log, time, tempFolder, ProcessId);
+
+    private CrashSave Install() => Install(temp.Path);
+
+    // The caller disposes it, so no handler stays for the next test.
+    private CrashSave Install(string tempFolder)
+    {
+        var crashSave = Create(tempFolder);
+        crashSave.Install();
+        return crashSave;
+    }
+
+    // The error leaves a job of the dispatcher, as in the Studio.
+    private static void Throw(string message) => Run(() => throw new InvalidOperationException(message));
+
+    private static void Run(Action action)
+    {
+        Dispatcher.UIThread.Post(action);
+        Dispatcher.UIThread.RunJobs();
+    }
+
+    private void MoveTime(TimeSpan duration) => time.Now += (long)(duration.TotalSeconds * time.TimestampFrequency);
+
+    private int CrashLines(string message) =>
+        File.ReadLines(Path.Combine(DefaultFolder, CrashSave.LogFileName)).Count(line => line.Contains(message));
+
+    private int CompositionsOfTheCopy() => ProjectSerializer.Load(ProcessCopy).CompositionManager.ManagerData.Items.Count;
+
+    private static void AssertTheDispatcherRuns()
+    {
+        var hasRun = false;
+        Run(() => hasRun = true);
+        Assert.True(hasRun);
+    }
+
+    // A file dialog that the platform cannot open.
+    private sealed class ThrowingDialogManager : MainWindowDialogManager
+    {
+        public ThrowingDialogManager()
+            : base(new EmptyViewLocator(), new DialogFactory())
+        {
+        }
+
+        public override Task<object?> ShowFrameworkDialogAsync<TSettings>(INotifyPropertyChanged? ownerViewModel, TSettings settings, Func<object, string>? resultToString = null) =>
+            Task.FromException<object?>(new InvalidOperationException("no dialog"));
+    }
 
     [AvaloniaFact]
     public void Handle_AnException_WritesTheExceptionToTheLogNextToTheCopy()
@@ -131,6 +192,84 @@ public class CrashSaveTests : IDisposable
         state.Folder = temp.Folder("Good");
         crashSave.Handle(new InvalidOperationException());
         Assert.True(File.Exists(AutoSaveFolder.CrashCopyOf(state.Folder, null, ProcessId)));
+    }
+
+    [AvaloniaFact]
+    public void Install_TwoErrorsWithinTheInterval_GiveOneCopyAndOneEntryWithTheCountTwo()
+    {
+        using var crashSave = Install();
+        Throw("the error of a timer");
+        project.CompositionManager.AddItem(typeof(Composition));
+        MoveTime(CrashSave.UiThreadInterval - TimeSpan.FromSeconds(1));
+
+        Throw("the error of a timer");
+
+        var entry = Assert.Single(log.All);
+        Assert.Equal(LogLevel.Error, entry.Level);
+        Assert.Equal("Unexpected error: the error of a timer", entry.Text);
+        Assert.Equal(2, entry.Count);
+        Assert.Equal(1, CrashLines("the error of a timer"));
+        Assert.Equal(0, CompositionsOfTheCopy());
+    }
+
+    [AvaloniaFact]
+    public void Install_AnErrorAfterTheInterval_WritesANewCopy()
+    {
+        using var crashSave = Install();
+        Throw("the first error");
+        project.CompositionManager.AddItem(typeof(Composition));
+        MoveTime(CrashSave.UiThreadInterval);
+
+        Throw("the second error");
+
+        Assert.Equal(1, CrashLines("the first error"));
+        Assert.Equal(1, CrashLines("the second error"));
+        Assert.Equal(1, CompositionsOfTheCopy());
+    }
+
+    [AvaloniaFact]
+    public void Install_ADialogThatThrowsInOpenProjectTwice_LogsTheErrorAndLeavesTheCommandOn()
+    {
+        using var crashSave = Install();
+        unsavedChanges.MarkSaved();
+        var command = projectFile.OpenProjectCommand;
+
+        for (var call = 1; call <= 2; call++)
+        {
+            Run(() => command.Execute(null));
+
+            var entry = Assert.Single(log.All);
+            Assert.Equal("Unexpected error: no dialog", entry.Text);
+            Assert.Equal(call, entry.Count);
+            Assert.True(command.CanExecute(null));
+            AssertTheDispatcherRuns();
+        }
+    }
+
+    [AvaloniaFact]
+    public void Install_ALogAndAFolderThatFail_KeepTheDispatcherRunning()
+    {
+        // A file is in the place of the temp folder, so the folder of the copies cannot be made.
+        using var crashSave = Install(temp.File("blocked"));
+        log.PropertyChanged += (_, _) => throw new InvalidOperationException("the footer");
+
+        for (var call = 1; call <= 2; call++)
+        {
+            Throw($"error {call}");
+            MoveTime(CrashSave.UiThreadInterval);
+            AssertTheDispatcherRuns();
+        }
+    }
+
+    [AvaloniaFact]
+    public void Dispose_AfterInstall_LeavesTheErrorToTheDispatcher()
+    {
+        Install().Dispose();
+
+        Assert.Throws<InvalidOperationException>(() => Throw("the error after the end"));
+
+        Assert.Empty(log.All);
+        Assert.False(Directory.Exists(DefaultFolder));
     }
 
     [AvaloniaFact]

@@ -59,6 +59,8 @@ public static class StudioServiceCollectionExtensions
                                                         provider.GetRequiredService<StudioSettingsFile>(),
                                                         provider.GetRequiredService<ProjectFile>(),
                                                         provider.GetRequiredService<AutoSaveState>(),
+                                                        provider.GetRequiredService<Log>(),
+                                                        provider.GetRequiredService<TimeProvider>(),
                                                         tempFolder, Environment.ProcessId));
         services.AddSingleton(provider => new AutoSave(provider.GetRequiredService<ProjectSession>(),
                                                        provider.GetRequiredService<ProjectFile>(),

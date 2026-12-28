@@ -3318,6 +3318,9 @@
   <data name="Undo" xml:space="preserve">
     <value>撤销</value>
   </data>
+  <data name="Unexpected error: {0}" xml:space="preserve">
+    <value>意外错误：{0}</value>
+  </data>
   <data name="Uniform Scale" xml:space="preserve">
     <value>统一缩放</value>
   </data>
