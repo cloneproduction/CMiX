@@ -26,6 +26,7 @@ using CMiX.Studio.Avalonia.Shell.Networking;
 using CMiX.Studio.Avalonia.Shell.Settings;
 using CMiX.Studio.Avalonia.Shell.Settings.Shortcuts;
 using CMiX.Studio.Avalonia.Tempo;
+using CMiX.Studio.Avalonia.Tree;
 using CMiX.Studio.Avalonia.Tree.Add;
 using CMiX.Studio.Avalonia.Tree.Kinds;
 using CMiX.Studio.Avalonia.Tree.Nodes;
@@ -79,10 +80,16 @@ internal static class ShownTexts
             .Concat(OfTheTables(provider.GetRequiredService<ShortcutTable>()))
             .Concat(OfTheViewModels(provider.GetRequiredService<MasterBeatTempo>()))
             .Concat(OfTheControls())
+            .Concat(provider.GetRequiredService<ProjectTree>().GetAddGroups(null).SelectMany(OfAnAddGroup))
             .Where(text => text.OnScreen.Any(char.IsLetter) || HoldsTwoValues(text.OnScreen))
             .Distinct()
             .ToList();
     }
+
+    // The group of the Add panel and the groups inside it. The names of the types come from the Core.
+    private static IEnumerable<ShownText> OfAnAddGroup(TreeAddGroup group) =>
+        group.Items.Select(item => item.Group).OfType<TreeAddGroup>().SelectMany(OfAnAddGroup)
+            .Prepend(new ShownText(group.EnglishHeader, "table of the Studio", nameof(TreeAddCatalogue)));
 
     // A language can put its own word between two values: "{0} {1}" is {0} 个{1} in Chinese.
     private static bool HoldsTwoValues(string text) => text.Contains("{1}");
