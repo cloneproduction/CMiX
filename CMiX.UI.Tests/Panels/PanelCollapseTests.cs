@@ -153,6 +153,36 @@ public class PanelCollapseTests
         Assert.False(panel.ClipToBounds);
     }
 
+    // A control in a content that opens has no right place yet, so it scrolls into view at the end.
+    [AvaloniaFact]
+    public void BringIntoView_InAContentThatOpensTwoTimes_ScrollsAtTheEnd()
+    {
+        var last = new Border { Height = 20 };
+        var content = new StackPanel { Children = { new Border { Height = 300 }, last } };
+        var panel = new PanelCollapse { IsExpanded = true, Child = content, Duration = TimeSpan.Zero };
+        var scroller = new ScrollViewer { Content = panel };
+        TestWindow.Show(scroller, 300, 100);
+
+        for (var turn = 0; turn < 2; turn++)
+        {
+            panel.Progress = 0.1;
+            Dispatcher.UIThread.RunJobs();
+            last.BringIntoView();
+            Dispatcher.UIThread.RunJobs();
+
+            panel.Progress = 1;
+            Dispatcher.UIThread.RunJobs();
+            Assert.Equal(220, scroller.Offset.Y);
+
+            // The next opening scrolls only when a control asks again.
+            scroller.Offset = default;
+            panel.Progress = 0.5;
+            panel.Progress = 1;
+            Dispatcher.UIThread.RunJobs();
+            Assert.Equal(0, scroller.Offset.Y);
+        }
+    }
+
     // Every expander moves the same way: the panel and the chevron take their time from ThemeMotion.
 
     [AvaloniaFact]

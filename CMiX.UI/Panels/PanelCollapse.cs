@@ -5,6 +5,7 @@ using System;
 using Avalonia;
 using Avalonia.Animation;
 using Avalonia.Controls;
+using Avalonia.Threading;
 using CMiX.UI.Themes;
 
 namespace CMiX.UI.Panels;
@@ -50,13 +51,31 @@ public class PanelCollapse : Decorator
         DurationProperty.Changed.AddClassHandler<PanelCollapse>((panel, _) => panel.UpdateTransition());
     }
 
+    // The control that asked to scroll into view while the content opens. Its place is right only when the content is open.
+    private Control? _sought;
+
     public PanelCollapse()
     {
+        AddHandler(RequestBringIntoViewEvent, OnRequestBringIntoView);
         Loaded += (_, _) => UpdateTransition();
+    }
+
+    private void OnRequestBringIntoView(object? sender, RequestBringIntoViewEventArgs e)
+    {
+        if (IsExpanded && Progress < 1)
+            _sought = e.TargetObject as Control;
+    }
+
+    private void ShowSought()
+    {
+        _sought?.BringIntoView();
+        _sought = null;
     }
 
     private void OnIsExpandedChanged()
     {
+        if (!IsExpanded)
+            _sought = null;
         UpdateChildVisibility();
         Progress = IsExpanded ? 1 : 0;
     }
@@ -66,6 +85,9 @@ public class PanelCollapse : Decorator
     {
         ClipToBounds = Progress < 1;
         UpdateChildVisibility();
+        // After the layout of the open content.
+        if (Progress == 1 && _sought is not null)
+            Dispatcher.UIThread.Post(ShowSought, DispatcherPriority.Background);
     }
 
     // A closed content takes no focus and no pointer. It shows before an opening, because a hidden control has no size.
