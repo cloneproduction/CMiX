@@ -27,10 +27,9 @@
     WindowStartupLocation="Manual">
 
     <!-- The gestures come from the shortcut map (see ShortcutMap). A change of the map changes the binding. The keys of the tree are here,
-         not in the tree, so they also run with the focus on the window. Every key of the tree has one condition: the tree has the focus,
-         or the pointer is over the tree and no other panel has the focus. List.Add also runs with the focus in another panel, when the
-         pointer is over the tree (see TreeViewSet.AllowsAddKey). No key runs while a text box has the focus. No key runs during
-         a drag of an entry, but Tree.Expand, which then acts on the entry under the pointer (see ProjectTree.CanRunTreeKey). -->
+         not in the tree, so they also run with the focus on the window. Every key of the tree has one condition: the panel of a tree
+         has the focus (see TreeViewSet.AllowsTreeKey). The pointer gives it the focus (see PanelFocusCycle). No key runs while a text box
+         or a popup has the focus. No key runs during a drag of an entry, but Tree.Expand, which then acts on the entry under the pointer (see ProjectTree.CanRunTreeKey). -->
     <Window.KeyBindings>
         <KeyBinding Command="{Binding UndoCommand}" Gesture="{Binding Shortcuts[Edit.Undo]}" />
         <KeyBinding Command="{Binding RedoCommand}" Gesture="{Binding Shortcuts[Edit.Redo]}" />

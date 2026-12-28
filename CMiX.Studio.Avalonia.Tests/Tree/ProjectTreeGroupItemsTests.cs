@@ -33,7 +33,7 @@ public class ProjectTreeGroupItemsTests
     private static TreeFixtures.Scene ThreeGroups()
     {
         var scene = TreeFixtures.CreateScene([1, 1, 1]);
-        scene.Tree.AttachView(new TreeViewHooks { IsPointerOverTree = () => true });
+        scene.Tree.AttachView(new TreeViewHooks { IsPanelFocused = () => true });
         return scene;
     }
 
@@ -99,7 +99,7 @@ public class ProjectTreeGroupItemsTests
     public void GroupItemsByKey_ASceneThatSharesAnEntity_GreysTheEntryAndWritesOneLine()
     {
         var scene = TreeFixtures.CreateScene([2]);
-        scene.Tree.AttachView(new TreeViewHooks { IsPointerOverTree = () => true });
+        scene.Tree.AttachView(new TreeViewHooks { IsPanelFocused = () => true });
         scene.LayerOfA(0).ModelEntityManager.AddItem(typeof(Entity));
         scene.LayerOfA(1).ModelEntityManager.AddExistingItem((IPrefab)scene.LayerOfA(0).ModelEntityManager.ManagerData.Items[0]);
         SelectRows(scene.Tree, scene.LayerNodeOfA(0));

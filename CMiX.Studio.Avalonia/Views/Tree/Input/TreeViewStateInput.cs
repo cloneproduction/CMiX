@@ -52,7 +52,6 @@ internal sealed class TreeViewStateInput : TreeBehavior
         state.IsPointerOverTree = owner.IsPointerOver;
         state.IsTreeFocused = owner.IsKeyboardFocusWithin;
         state.IsTextBoxFocused = focus.IsTextBoxFocused();
-        state.IsFocusInOtherPanel = focus.IsFocusInOtherPanel();
         state.IsPanelFocused = focus.IsPanelFocused();
     }
 }

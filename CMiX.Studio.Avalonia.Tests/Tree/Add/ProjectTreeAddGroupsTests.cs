@@ -524,11 +524,11 @@ public class ProjectTreeAddGroupsTests
     }
 
     [Fact]
-    public void AddAtTargetCommand_PointerOverTheTree_AsksTheViewForTheMenu()
+    public void AddAtTargetCommand_FocusInTheTreePanel_AsksTheViewForTheMenu()
     {
         var scene = TreeFixtures.CreateScene();
         var asked = 0;
-        scene.Tree.AttachView(new TreeViewHooks { IsPointerOverTree = () => true, AddAtTarget = () => asked++ });
+        scene.Tree.AttachView(new TreeViewHooks { IsPanelFocused = () => true, AddAtTarget = () => asked++ });
 
         Assert.True(scene.Tree.AddAtTargetCommand.CanExecute(null));
         scene.Tree.AddAtTargetCommand.Execute(null);
@@ -542,7 +542,7 @@ public class ProjectTreeAddGroupsTests
     {
         var scene = TreeFixtures.CreateScene();
         scene.Tree.SelectedNode = null;
-        scene.Tree.AttachView(new TreeViewHooks { IsPointerOverTree = () => true });
+        scene.Tree.AttachView(new TreeViewHooks { IsPanelFocused = () => true });
 
         scene.Tree.AddAtTargetCommand.Execute(null);
 
@@ -550,9 +550,10 @@ public class ProjectTreeAddGroupsTests
     }
 
     [Fact]
-    public void AddAtTargetCommand_PointerAwayFromTheTree_CannotRun()
+    public void AddAtTargetCommand_FocusOutsideTheTreePanel_CannotRun()
     {
         var scene = TreeFixtures.CreateScene();
+        scene.Tree.AttachView(new TreeViewHooks { IsPointerOverTree = () => true });
 
         Assert.False(scene.Tree.AddAtTargetCommand.CanExecute(null));
     }

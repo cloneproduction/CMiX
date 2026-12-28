@@ -51,7 +51,6 @@ public class TreeViewStateInputTests : IDisposable
 
         Assert.True(over);
         Assert.False(State.IsPointerOverTree);
-        Assert.False(scene.Tree.Views.IsPointerOverTree());
     }
 
     [AvaloniaFact]
@@ -61,13 +60,12 @@ public class TreeViewStateInputTests : IDisposable
 
         Assert.True(State.IsTreeFocused);
         Assert.True(State.IsPanelFocused);
-        Assert.False(State.IsFocusInOtherPanel);
         Assert.False(State.IsTextBoxFocused);
-        Assert.True(scene.Tree.Views.IsTreeFocused());
+        Assert.True(scene.Tree.Views.IsPanelFocused());
     }
 
     [AvaloniaFact]
-    public void Focus_AButtonOutside_SetsFocusInOtherPanelAndClearsTreeFocused()
+    public void Focus_AButtonOutside_ClearsTreeFocusedAndPanelFocused()
     {
         Focus(view.Entries.EntryOf(Layer)!);
 
@@ -75,8 +73,18 @@ public class TreeViewStateInputTests : IDisposable
 
         Assert.False(State.IsTreeFocused);
         Assert.False(State.IsPanelFocused);
-        Assert.True(State.IsFocusInOtherPanel);
-        Assert.True(scene.Tree.Views.IsFocusInOtherPanel());
+        Assert.False(scene.Tree.Views.IsPanelFocused());
+    }
+
+    [AvaloniaFact]
+    public void ClearFocus_FromAnEntry_ClearsPanelFocused()
+    {
+        Focus(view.Entries.EntryOf(Layer)!);
+
+        window.FocusManager!.ClearFocus();
+        window.Settle();
+
+        Assert.False(State.IsPanelFocused);
     }
 
     [AvaloniaFact]

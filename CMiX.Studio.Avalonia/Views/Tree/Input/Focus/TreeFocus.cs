@@ -24,9 +24,7 @@ internal sealed class TreeFocus
 
     public bool IsTextBoxFocused() => IsInTextBox(TopLevel.GetTopLevel(owner)?.FocusManager?.GetFocusedElement());
 
-    // The focus on the window itself, or on no control, is in no panel.
-    public bool IsFocusInOtherPanel() => FocusedControl() is { } focused && !IsInPanel(focused);
-
+    // The focus on the window itself, on no control or in a popup is in no panel.
     public bool IsPanelFocused() => FocusedControl() is { } focused && IsInPanel(focused);
 
     public IInputElement? FocusedControl() =>

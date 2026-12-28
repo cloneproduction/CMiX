@@ -10,8 +10,7 @@ using CommunityToolkit.Mvvm.Input;
 
 namespace CMiX.Studio.Avalonia.Tree;
 
-// The commands of the tree. The keys of the main window have the condition of every tree key (CanRunTreeKey), but the add key
-// (CanAddAtTarget); the toolbar does not.
+// The commands of the tree. The keys of the main window have the condition of every tree key (CanRunTreeKey); the toolbar does not.
 public sealed partial class ProjectTree
 {
     [RelayCommand(CanExecute = nameof(CanAddItem))]
@@ -150,10 +149,8 @@ public sealed partial class ProjectTree
 
     private bool CanMoveItemToBottomByKey() => CanRunTreeKey() && CanMoveItemDown();
 
-    [RelayCommand(CanExecute = nameof(CanAddAtTarget))]
-    private void AddAtTarget() => Views.AddAtTarget();
-
-    private bool CanAddAtTarget() => !IsDragging && Views.AllowsAddKey();
+    [RelayCommand(CanExecute = nameof(CanRunTreeKey))]
+    private void AddAtTarget() => Views.ActiveView()?.AddAtTarget();
 
     [RelayCommand(CanExecute = nameof(CanRunTreeKey))]
     private void OpenMenuAtTarget() => Views.ActiveView()?.OpenMenuAtTarget();

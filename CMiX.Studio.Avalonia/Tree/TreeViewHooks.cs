@@ -17,12 +17,8 @@ public sealed class TreeViewHooks
 
     public Func<bool> IsTextBoxFocused { get; init; } = () => false;
 
-    public Func<bool> IsFocusInOtherPanel { get; init; } = () => false;
-
+    // True for the entries, and for each other control of the side panel of the view. False in a popup and with no focused control.
     public Func<bool> IsPanelFocused { get; init; } = () => false;
-
-    // True while a temporary mode or a popup is open in the window of the view.
-    public Func<bool> IsInModeOrPopup { get; init; } = () => false;
 
     public Action ToggleDragEntry { get; init; } = () => { };
 

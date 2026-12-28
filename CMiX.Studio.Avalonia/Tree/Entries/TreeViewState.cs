@@ -18,8 +18,5 @@ public sealed partial class TreeViewState : ObservableObject
     private bool isTextBoxFocused;
 
     [ObservableProperty]
-    private bool isFocusInOtherPanel;
-
-    [ObservableProperty]
     private bool isPanelFocused;
 }

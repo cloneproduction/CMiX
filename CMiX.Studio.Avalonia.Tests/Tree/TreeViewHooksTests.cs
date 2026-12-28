@@ -57,8 +57,7 @@ public class TreeViewHooksTests
         var cancelled = 0;
         var first = new TreeViewHooks
         {
-            IsPointerOverTree = () => true,
-            IsTreeFocused = () => true,
+            IsPanelFocused = () => true,
             IsTextBoxFocused = () => true,
             ToggleDragEntry = () => toggled++,
             CancelDrag = () => cancelled++
@@ -69,8 +68,8 @@ public class TreeViewHooksTests
 
         tree.DetachView(second);
 
-        Assert.True(tree.Views.IsPointerOverTree());
-        Assert.True(tree.Views.IsTreeFocused());
+        Assert.True(tree.IsActiveView(first));
+        Assert.True(tree.Views.IsPanelFocused());
         Assert.True(tree.Views.IsTextBoxFocused());
         tree.Views.ToggleDragEntry();
         tree.Views.CancelDrag();
@@ -82,40 +81,24 @@ public class TreeViewHooksTests
     public void AttachView_SecondView_DoesNotHideTheFirstView()
     {
         var tree = CreateScene().Tree;
-        tree.AttachView(new TreeViewHooks { IsPointerOverTree = () => true });
+        tree.AttachView(new TreeViewHooks { IsPanelFocused = () => true });
 
         tree.AttachView(new TreeViewHooks());
 
-        Assert.True(tree.Views.IsPointerOverTree());
-    }
-
-    // The focus in the panel of one view is not in another panel, so every view must say that the focus is elsewhere.
-    [Fact]
-    public void IsFocusInOtherPanel_TwoViews_IsTrueOnlyWhenEveryViewSaysSo()
-    {
-        var tree = CreateScene().Tree;
-        var focusInSecond = true;
-        Assert.False(tree.Views.IsFocusInOtherPanel());
-        tree.AttachView(new TreeViewHooks { IsFocusInOtherPanel = () => true });
-        tree.AttachView(new TreeViewHooks { IsFocusInOtherPanel = () => !focusInSecond });
-
-        Assert.False(tree.Views.IsFocusInOtherPanel());
-
-        focusInSecond = false;
-        Assert.True(tree.Views.IsFocusInOtherPanel());
+        Assert.True(tree.Views.IsPanelFocused());
     }
 
     [Fact]
     public void DetachView_LastView_TheHooksAnswerNo()
     {
         var tree = CreateScene().Tree;
-        var view = new TreeViewHooks { IsPointerOverTree = () => true, IsTreeFocused = () => true };
+        var view = new TreeViewHooks { IsPanelFocused = () => true, IsTextBoxFocused = () => true };
         tree.AttachView(view);
 
         tree.DetachView(view);
 
-        Assert.False(tree.Views.IsPointerOverTree());
-        Assert.False(tree.Views.IsTreeFocused());
+        Assert.False(tree.Views.IsPanelFocused());
+        Assert.False(tree.Views.IsTextBoxFocused());
     }
 
     [Fact]
@@ -133,41 +116,40 @@ public class TreeViewHooksTests
         Assert.Equal(1, closes);
     }
 
-    // The first view has the focus. The pointer is over the second view.
+    // The pointer rests over the first view.
     [Fact]
-    public void AddAtTarget_TwoViews_GoesToTheViewUnderThePointer()
+    public void AddAtTarget_TwoViews_GoesToTheViewWithTheFocus()
     {
         var tree = CreateScene().Tree;
         var asked = new List<string>();
-        var isOverSecond = true;
-        tree.AttachView(new TreeViewHooks { IsTreeFocused = () => true, AddAtTarget = () => asked.Add("first") });
-        tree.AttachView(new TreeViewHooks { IsPointerOverTree = () => isOverSecond, AddAtTarget = () => asked.Add("second") });
+        var isInSecond = true;
+        tree.AttachView(new TreeViewHooks { IsPointerOverTree = () => true, IsPanelFocused = () => !isInSecond, AddAtTarget = () => asked.Add("first") });
+        tree.AttachView(new TreeViewHooks { IsPanelFocused = () => isInSecond, AddAtTarget = () => asked.Add("second") });
 
         tree.AddAtTargetCommand.Execute(null);
-        isOverSecond = false;
+        isInSecond = false;
         tree.AddAtTargetCommand.Execute(null);
 
         Assert.Equal(["second", "first"], asked);
     }
 
     [Theory]
-    [InlineData(false, false, true)]
-    [InlineData(true, false, false)]
-    [InlineData(false, true, false)]
-    public void AllowsAddKey_PointerOverTheTreeAndFocusInAnotherPanel_NeedsNoTextBoxAndNoPopup(bool isInTextBox, bool isInPopup, bool expected)
+    [InlineData(true, false, true)]
+    [InlineData(true, true, false)]
+    [InlineData(false, false, false)]
+    public void AllowsTreeKey_PointerOverTheTree_NeedsTheFocusInThePanelAndNoTextBox(bool isInPanel, bool isInTextBox, bool expected)
     {
         var tree = CreateScene().Tree;
         tree.AttachView(new TreeViewHooks
         {
             IsPointerOverTree = () => true,
-            IsFocusInOtherPanel = () => true,
-            IsTextBoxFocused = () => isInTextBox,
-            IsInModeOrPopup = () => isInPopup
+            IsPanelFocused = () => isInPanel,
+            IsTextBoxFocused = () => isInTextBox
         });
 
-        Assert.Equal(expected, tree.Views.AllowsAddKey());
+        Assert.Equal(expected, tree.Views.AllowsTreeKey());
         Assert.Equal(expected, tree.AddAtTargetCommand.CanExecute(null));
-        Assert.False(tree.Views.AllowsTreeKey());
+        Assert.Equal(expected, tree.OpenMenuAtTargetCommand.CanExecute(null));
     }
 
     [Fact]
@@ -175,7 +157,7 @@ public class TreeViewHooksTests
     {
         var scene = CreateScene();
         var tree = scene.Tree;
-        tree.AttachView(new TreeViewHooks { IsPointerOverTree = () => true, IsFocusInOtherPanel = () => true });
+        tree.AttachView(new TreeViewHooks { IsPanelFocused = () => true });
         Assert.True(tree.AddAtTargetCommand.CanExecute(null));
 
         tree.BeginDrag(scene.LayerNodeOfA(0));

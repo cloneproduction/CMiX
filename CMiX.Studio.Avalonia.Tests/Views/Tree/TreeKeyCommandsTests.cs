@@ -13,11 +13,13 @@ using Avalonia.VisualTree;
 using CMiX.Core.Tests.Support;
 using CMiX.Foundation.Networking.Messages;
 using CMiX.Foundation.Undo;
+using CMiX.Studio.Avalonia.Shell.Areas;
 using CMiX.Studio.Avalonia.Shell.Windows;
 using CMiX.Studio.Avalonia.Tests.Support;
 using CMiX.Studio.Avalonia.Tree;
 using CMiX.Studio.Avalonia.Tree.Nodes;
 using CMiX.Studio.Avalonia.Views;
+using CMiX.Studio.Avalonia.Views.Shell.Areas;
 using CMiX.Studio.Avalonia.Views.Shell.Windows;
 using CMiX.Studio.Avalonia.Views.Tree;
 using Microsoft.Extensions.DependencyInjection;
@@ -38,7 +40,7 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Tree;
 // undo step.
 // Tree.ExpandBranch (Shift+E), Tree.CloseLevel (Q), Tree.OpenLevel (Shift+Q) and Tree.CollapseAll (Shift+Alt+E) change the open
 // state of the entries only.
-// List.Add (Shift+A), Tree.Menu (W) and Tree.Expand (E) act on the target entry when the pointer or the focus is in the tree.
+// List.Add (Shift+A), Tree.Menu (W) and Tree.Expand (E) act on the target entry when the focus is in the panel of the tree.
 public class TreeKeyCommandsTests : IDisposable
 {
     private readonly TestWindows windows = new();
@@ -656,7 +658,7 @@ public class TreeKeyCommandsTests : IDisposable
     }
 
     [AvaloniaFact]
-    public void Press_EBesideTheTree_ChangesNothing()
+    public void Press_EWithTheFocusInAnotherPanel_ChangesNothing()
     {
         var (_, window, viewModel) = windows.ShowMainWindow();
         viewModel.Project.CompositionManager.AddItem(typeof(Composition));
@@ -665,7 +667,7 @@ public class TreeKeyCommandsTests : IDisposable
         var node = viewModel.ProjectTree.CompositionNodes()[0];
         viewModel.ProjectTree.SelectedNode = node;
         TestServiceProviderFactory.Pump();
-        window.Focus();
+        window.PanelFocus!.NextPanelCommand.Execute(null);
         PointBesideTree(window);
 
         window.Press(PhysicalKey.E, RawInputModifiers.None);
@@ -719,12 +721,13 @@ public class TreeKeyCommandsTests : IDisposable
         view.MenuAddPanel.Close();
     }
 
-    // The focus is on a slider in a panel beside the tree. The first layer is selected.
+    // The focus is on a slider in the inspector. The pointer is over the slider. The first layer is selected.
     private HideScreen ShowWithTheFocusOnASlider(out Slider slider)
     {
         var screen = ShowHide();
         slider = new Slider { Focusable = true };
-        AddBesideTheTree(screen, slider);
+        AddToTheInspector(screen, slider);
+        screen.Window.Hover(slider);
         slider.Focus();
         Settle(screen.Window);
         Assert.True(slider.IsKeyboardFocusWithin);
@@ -732,12 +735,16 @@ public class TreeKeyCommandsTests : IDisposable
         return screen;
     }
 
-    private static void AddBesideTheTree(HideScreen screen, Control control)
+    // The inspector is the right panel.
+    private static void AddToTheInspector(HideScreen screen, Control control)
     {
+        TestServiceProviderFactory.ShowChoice(screen.Window, PanelChoice.Inspector, PanelSidePosition.Right);
+        Settle(screen.Window);
         control.Width = 80;
         control.HorizontalAlignment = HorizontalAlignment.Right;
         control.VerticalAlignment = VerticalAlignment.Bottom;
-        screen.Window.GetVisualDescendants().OfType<Panel>().First(panel => panel.IsVisualAncestorOf(screen.View)).Children.Add(control);
+        var inspector = screen.Window.GetVisualDescendants().OfType<PanelSide>().First(side => side.Choice == PanelChoice.Inspector);
+        inspector.GetVisualDescendants().OfType<Panel>().First(panel => panel.IsEffectivelyVisible).Children.Add(control);
         Settle(screen.Window);
     }
 
@@ -767,11 +774,24 @@ public class TreeKeyCommandsTests : IDisposable
     }
 
     [AvaloniaFact]
-    public void Press_TheOtherTreeKeysWithTheFocusInTheInspector_ChangeNoEntry()
+    public void Press_DeleteOverTheTreeAfterASlider_RemovesTheCurrentRow()
     {
         var screen = ShowWithTheFocusOnASlider(out _);
         var layers = screen.Tree.CompositionNodes()[0].Children.ToArray();
         PointOnTree(screen.Window);
+
+        screen.Window.Press(PhysicalKey.Delete);
+        Settle(screen.Window);
+
+        Assert.Equal(layers.Skip(1), screen.Tree.CompositionNodes()[0].Children);
+        Assert.Equal(1, screen.UndoSteps);
+    }
+
+    [AvaloniaFact]
+    public void Press_TheTreeKeysWithTheFocusAndThePointerInTheInspector_ChangeNoEntry()
+    {
+        var screen = ShowWithTheFocusOnASlider(out _);
+        var layers = screen.Tree.CompositionNodes()[0].Children.ToArray();
 
         screen.Window.Press(PhysicalKey.Delete);
         screen.Window.Press(PhysicalKey.D, RawInputModifiers.Shift);
@@ -789,7 +809,7 @@ public class TreeKeyCommandsTests : IDisposable
     {
         var screen = ShowHide();
         var box = new TextBox();
-        AddBesideTheTree(screen, box);
+        AddToTheInspector(screen, box);
         if (isTheSearchField)
             box = screen.Window.GetVisualDescendants().OfType<TextBoxSearchTree>().First().GetVisualDescendants().OfType<TextBox>().First();
         box.Focus();
@@ -801,6 +821,48 @@ public class TreeKeyCommandsTests : IDisposable
 
         Assert.False(screen.View.MenuAddPanel.IsOpen);
         Assert.Equal("A", box.Text);
+    }
+
+    // The menu of the tree has the focus. The pointer stays over the tree.
+    [AvaloniaFact]
+    public void Press_TheTreeKeysWithTheMenuOfTheTreeOpen_ChangeNoEntry()
+    {
+        var screen = ShowHide();
+        var layers = screen.Tree.CompositionNodes()[0].Children.ToArray();
+        Focus(screen, layers[0]);
+        PointOnTree(screen.Window);
+        screen.Window.Press(PhysicalKey.W);
+        Assert.True(screen.View.Menu?.IsOpen);
+
+        screen.Window.Press(PhysicalKey.Delete);
+        screen.Window.Press(PhysicalKey.D, RawInputModifiers.Shift);
+        screen.Window.Press(PhysicalKey.H);
+        screen.Window.Press(PhysicalKey.A, RawInputModifiers.Shift);
+
+        Assert.False(screen.View.MenuAddPanel.IsOpen);
+        Assert.Equal(layers, screen.Tree.CompositionNodes()[0].Children);
+        Assert.Equal(0, screen.UndoSteps);
+        screen.View.Menu?.Close();
+    }
+
+    // Ctrl+Tab gives the keys to the right tree. The pointer rests over the left tree.
+    [AvaloniaFact]
+    public void Press_WWithTwoTrees_OpensTheMenuOfTheTreeWithTheFocus()
+    {
+        var screen = ShowHide();
+        var left = screen.View;
+        TestServiceProviderFactory.ShowChoice(screen.Window, PanelChoice.Tree, PanelSidePosition.Right);
+        Settle(screen.Window);
+        var right = screen.Window.GetVisualDescendants().OfType<PanelProjectTree>().Single(view => !ReferenceEquals(view, left));
+        screen.Window.Hover(left.Entries.EntryOf(screen.LayerNode(0))!);
+        screen.Window.Press(PhysicalKey.Tab, RawInputModifiers.Control);
+        Assert.True(right.IsKeyboardFocusWithin);
+
+        screen.Window.Press(PhysicalKey.W);
+
+        Assert.True(right.Menu?.IsOpen);
+        Assert.NotEqual(true, left.Menu?.IsOpen);
+        right.Menu!.Close();
     }
 
     // The popup leaves the focus on the slider.
@@ -820,8 +882,10 @@ public class TreeKeyCommandsTests : IDisposable
         screen.Window.Press(PhysicalKey.A, RawInputModifiers.Shift);
         Assert.False(screen.View.MenuAddPanel.IsOpen);
 
+        // The first move after the close gives the keys to the tree.
         flyout.Hide();
         Settle(screen.Window);
+        PointOnTree(screen.Window);
         screen.Window.Press(PhysicalKey.A, RawInputModifiers.Shift);
         Settle(screen.Window);
         Assert.True(screen.View.MenuAddPanel.IsOpen);

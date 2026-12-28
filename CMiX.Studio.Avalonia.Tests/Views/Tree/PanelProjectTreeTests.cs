@@ -314,11 +314,11 @@ public class PanelProjectTreeTests : IDisposable
         var panel = (Panel)second.Parent!;
         Assert.True(first.Entries.EntryOf(scene.Tree.Roots[0])!.Focus(NavigationMethod.Tab));
         Dispatcher.UIThread.RunJobs();
-        Assert.True(scene.Tree.Views.IsTreeFocused());
+        Assert.True(scene.Tree.Views.IsPanelFocused());
 
         panel.Children.Remove(second);
         Dispatcher.UIThread.RunJobs();
 
-        Assert.True(scene.Tree.Views.IsTreeFocused());
+        Assert.True(scene.Tree.Views.IsPanelFocused());
     }
 }
