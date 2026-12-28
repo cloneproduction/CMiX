@@ -205,6 +205,7 @@ public class PanelTreeEntriesDragTests : IDisposable
         Assert.Equal(place.Y + place.AreaHeight, outline.Bounds.Bottom);
         Assert.Equal(outline.BorderThickness.Left, outline.BorderThickness.Top);
         Assert.True(outline.ZIndex > TreeLayers.CursorEntry);
+        Assert.True(outline.ZIndex > TreeLayers.DraggedEntry);
     }
 
     [AvaloniaFact]

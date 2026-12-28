@@ -11,6 +11,7 @@ public static class TreeLayers
     public const int Entry = 1000;
     // The cursor entry draws over the entry above it, so its frame covers the shared line.
     public const int CursorEntry = 1001;
-    public const int DropOutline = 1003;
-    public const int DraggedEntry = 1004;
+    public const int DraggedEntry = 1003;
+    // The dragged entry sits inside its drop target, so the outline of the target draws over it.
+    public const int DropOutline = 1004;
 }
