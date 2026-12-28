@@ -7,6 +7,8 @@
     xmlns:ViewsTexturing="clr-namespace:CMiX.Studio.Avalonia.Views.Texturing"
     xmlns:Views="clr-namespace:CMiX.Studio.Avalonia.Views"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:Filters="clr-namespace:CMiX.Core.Texturing.Filters;assembly=CMiX.Core"
+    x:DataType="Filters:Sharpen"
     d:DesignWidth="400">
 
     <ui:StackPanelSections>

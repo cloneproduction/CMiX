@@ -8,6 +8,7 @@
     xmlns:ViewsCurves="clr-namespace:CMiX.Studio.Avalonia.Views.Curves"
     xmlns:ViewsTexturing="clr-namespace:CMiX.Studio.Avalonia.Views.Texturing"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    x:DataType="Filters:ColorCurves"
     d:DesignWidth="400">
 
   <ui:StackPanelSections>
