@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Top bar</title>
+<!-- Mockup: the title bar and the menu bar in one line of 32. Double click the empty part of the bar, or change the width. -->
+<link rel="stylesheet" href="../tokens.css">
+<style>
+    * { box-sizing: border-box; }
+    body { margin: 0; background: #0b0b0b; color: var(--TextBrush); font: 400 13px/20px "Segoe UI", system-ui, sans-serif; }
+    .tools { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; padding: 16px; color: var(--TextMutedBrush); }
+    .seg { display: inline-flex; border-radius: 3px; overflow: hidden; background: var(--SurfaceInputBrush); }
+    .seg button { border: 0; background: transparent; color: var(--TextMutedBrush); font: inherit; padding: 2px 10px; cursor: pointer; }
+    .seg button.on { background: var(--SurfaceOnBrush); color: var(--TextOnBrush); }
+    .tools label { display: flex; align-items: center; gap: 8px; }
+
+    .stage { height: 420px; padding: 0 16px; }
+    .window { height: 100%; max-width: 100%; margin: 0 auto; display: flex; flex-direction: column; background: var(--SurfaceWindowBrush); outline: 1px solid var(--OutlinePanelBrush); container-type: inline-size; user-select: none; }
+    .stage.maximized { position: fixed; inset: 0; height: auto; padding: 0; z-index: 1; }
+    .stage.maximized .window { width: 100% !important; outline: 0; }
+    .areas { flex: 1; min-height: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 8px; }
+    .areas div { background: var(--SurfacePanelBrush); border-radius: 3px; outline: 1px solid var(--OutlinePanelBrush); }
+
+    button { font: inherit; color: inherit; }
+    svg { width: 16px; height: 16px; fill: none; stroke: currentColor; display: block; }
+    .flat { border: 0; background: transparent; padding: 0 8px; height: 100%; }
+    .flat:hover { background: var(--SurfaceRaisedBrush); }
+    .flat:active { background: var(--SurfaceOnBrush); }
+    .name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .sync { display: flex; align-items: center; gap: 4px; padding: 0 8px; white-space: nowrap; }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--StatusSuccessBrush); }
+    .caption { display: flex; height: 100%; }
+    .caption button { display: grid; place-items: center; }
+
+    /* The bar of today: two rows of 24, buttons of 24. */
+    .old .row { display: flex; align-items: center; height: 24px; }
+    .old .row.menu { height: 30px; padding: 2px 2px 4px; }
+    .old .name { flex: 1; padding: 0 5px; }
+    .old .space { flex: 1; }
+    .old .flat { padding: 0 5px; }
+    .old .caption button { width: 24px; padding: 0; }
+
+    /* The new bar: the name is in the middle of the window while there is room for it. */
+    .bar { flex: none; height: 32px; display: grid; grid-template-columns: minmax(max-content, 1fr) minmax(0, auto) minmax(max-content, 1fr); align-items: center; }
+    .bar .side { display: flex; align-items: center; height: 100%; }
+    .bar .side.end { justify-content: flex-end; }
+    .bar .name { padding: 0 16px; color: var(--TextQuietBrush); }
+    .bar .caption button { width: 46px; padding: 0; }
+    .bar .caption .close:hover { background: var(--StatusDangerBrush); color: #161616; }
+
+    .tempo { display: flex; align-items: center; gap: 4px; padding-left: 8px; }
+    .tempo .box { height: 24px; border: 1px solid var(--OutlineWidgetBrush); border-radius: 3px; background: var(--SurfaceRaisedBrush); padding: 0 8px; display: flex; align-items: center; gap: 8px; }
+    .tempo .box.value { background: var(--SurfaceInputBrush); }
+    .tempo .box.value span { color: var(--TextMutedBrush); }
+    .tempo i { width: 6px; height: 12px; background: var(--SurfaceOnBrush); }
+    .tempo .beats { gap: 2px; }
+    .tempo i.on { background: var(--TextBrush); }
+
+    /* Narrow: the sync keeps its dot, then the tempo goes away. The menus and the three buttons always stay. */
+    @container (max-width: 640px) { .bar .sync span:last-child { display: none; } }
+    @container (max-width: 520px) { .bar .tempo { display: none; } }
+</style>
+</head>
+<body>
+<div class="tools">
+    <span class="seg" id="version"><button data-v="now">Now</button><button data-v="line" class="on">One line</button><button data-v="tempo">One line + tempo</button></span>
+    <label>Width <input id="width" type="range" min="360" max="1600" value="908"><span id="widthText">908</span></label>
+</div>
+<div class="stage" id="stage">
+    <div class="window" id="window">
+        <div id="top"></div>
+        <div class="areas"><div></div><div></div></div>
+    </div>
+</div>
+<script>
+const byId = id => document.getElementById(id);
+const icon = d => `<svg viewBox="0 0 16 16"><path d="${d}"/></svg>`;
+const shapes = {
+    minimize: "M3 8.5H13",
+    maximize: "M3.5 3.5H12.5V12.5H3.5Z",
+    restore: "M3.5 5.5H10.5V12.5H3.5ZM5.5 5.5V3.5H12.5V10.5H10.5",
+    close: "M3.5 3.5L12.5 12.5M12.5 3.5L3.5 12.5",
+};
+
+let version = "line";
+let maximized = false;
+
+const menus = `<button class="flat">File</button><button class="flat">Edit</button>`;
+const sync = `<div class="sync" title="Connected"><span class="dot"></span><span>Connected</span></div>`;
+const tempo = `<div class="tempo"><button class="box">Tap</button><div class="box value"><span>BPM</span>124.000</div><div class="box beats"><i class="on"></i><i></i><i></i><i></i></div></div>`;
+const caption = () => `<div class="caption">
+    <button class="flat" title="Minimize">${icon(shapes.minimize)}</button>
+    <button class="flat" title="${maximized ? "Restore" : "Maximize"}" data-maximize>${icon(maximized ? shapes.restore : shapes.maximize)}</button>
+    <button class="flat close" title="Close">${icon(shapes.close)}</button></div>`;
+
+function render() {
+    byId("stage").classList.toggle("maximized", maximized);
+    byId("window").style.width = byId("width").value + "px";
+    byId("widthText").textContent = byId("width").value;
+    byId("top").innerHTML = version === "now"
+        ? `<div class="old"><div class="row"><div class="name">CMiX - Dataland_Main.cmix</div>${caption()}</div>
+           <div class="row menu">${menus}<div class="space"></div>${sync}</div></div>`
+        : `<div class="bar"><div class="side">${menus}${version === "tempo" ? tempo : ""}</div>
+           <div class="name" title="D:/Shows/Dataland_Main.cmix">Dataland_Main.cmix</div>
+           <div class="side end">${sync}${caption()}</div></div>`;
+}
+
+function toggleMaximize() {
+    maximized = !maximized;
+    render();
+}
+
+byId("version").addEventListener("click", e => {
+    const button = e.target.closest("button");
+    if (!button) return;
+    version = button.dataset.v;
+    document.querySelectorAll("#version button").forEach(x => x.classList.toggle("on", x === button));
+    render();
+});
+byId("width").addEventListener("input", render);
+byId("top").addEventListener("click", e => { if (e.target.closest("[data-maximize]")) toggleMaximize(); });
+byId("top").addEventListener("dblclick", e => {
+    if (version !== "now" && !e.target.closest("button, .box")) toggleMaximize();
+});
+document.addEventListener("keydown", e => { if (e.key === "Escape" && maximized) toggleMaximize(); });
+
+render();
+</script>
+</body>
+</html>

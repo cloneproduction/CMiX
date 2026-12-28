@@ -152,12 +152,12 @@ public class MenuLookTests
     }
 
     [AvaloniaFact]
-    public void MenuItemTop_Measured_HasControlHeightMD()
+    public void MenuItemTop_Measured_HasTitleBarHeight()
     {
         var file = OpenTop("File", new MenuItem { Header = "Open" });
         var root = Parts.Find<Border>(file, "root");
 
-        Assert.Equal(Tokens.Get<double>("ControlHeightMD"), file.Bounds.Height);
+        Assert.Equal(Tokens.Get<double>("TitleBarHeight"), file.Bounds.Height);
         Assert.Equal(file.Bounds.Height, root.Bounds.Height);
     }
 

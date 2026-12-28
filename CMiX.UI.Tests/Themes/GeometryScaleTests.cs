@@ -21,7 +21,10 @@ public class GeometryScaleTests
     private static readonly double[] Steps = [0, 1, 2, 4, 8, 16, 24];
 
     // A big control can take 32. Each key needs a reason.
-    private static readonly Dictionary<string, string> Big = [];
+    private static readonly Dictionary<string, string> Big = new()
+    {
+        ["TitleBarHeight"] = "the height of a title bar of Windows",
+    };
 
     private static readonly HashSet<string> Lines =
     [
@@ -53,6 +56,7 @@ public class GeometryScaleTests
         ["ColorWheelSize"] = "owner question: 200, the size of the color wheel",
         ["ComboBoxDropDownWidth"] = "owner question: 266, a width of a list",
         ["PaddingControl"] = "owner question: 7, the last users are not boxes of the content panel",
+        ["TitleBarButtonWidth"] = "owner decision: 46, near the window buttons of Windows",
         ["TipMaxWidth"] = "owner question: 260, a width of a tooltip",
         ["DialogTextMaxWidth"] = "owner question: 420, a width of a dialog text",
         ["LogEntryMaxWidth"] = "owner decision D3: 800, the banner width of Blender",

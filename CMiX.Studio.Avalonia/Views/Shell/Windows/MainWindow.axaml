@@ -69,39 +69,46 @@
         <KeyBinding Command="{Binding ProjectTree.GroupItemsByKeyCommand}" Gesture="{Binding Shortcuts[Tree.Group]}" />
     </Window.KeyBindings>
 
+    <Window.Styles>
+        <!-- Narrow: the sync status keeps its dot only. -->
+        <ContainerQuery Name="titleBar" Query="max-width:640">
+            <Style Selector="ViewsNetworking|BadgeSyncStatus TextBlock#connectionText">
+                <Setter Property="IsVisible" Value="False" />
+            </Style>
+        </ContainerQuery>
+    </Window.Styles>
+
     <DockPanel Background="{DynamicResource SurfaceWindowBrush}" LastChildFill="True">
 
+        <!-- The title bar: the main menu, the name of the project, then the sync status and the window buttons. -->
         <Border
             x:Name="titleBar"
             Background="{DynamicResource SurfaceWindowBrush}"
+            Container.Name="titleBar"
+            Container.Sizing="Width"
             DockPanel.Dock="Top"
             PointerPressed="TitleBar_PointerPressed">
 
-            <DockPanel LastChildFill="True">
+            <ui:PanelTitleBar Spacing="{DynamicResource SpacingLG}">
 
-                <Windows:ToolbarWindow DataContext="{Binding WindowCommands}" DockPanel.Dock="Right" />
+                <Menus:MenuMain DataContext="{Binding MainMenu}" />
 
-                <Border Padding="{DynamicResource PaddingContent}">
-                    <ui:DockPanelContent>
-                        <ui:TextBlockTrimmed
-                            HorizontalAlignment="Left"
-                            VerticalAlignment="Center"
-                            DataContext="{Binding ProjectFile}"
-                            Text="{Binding TitleBarText}"
-                            ToolTipText="{Binding ProjectPath}" />
-                    </ui:DockPanelContent>
-                </Border>
+                <ui:TextBlockTrimmed
+                    x:Name="projectName"
+                    VerticalAlignment="Center"
+                    DataContext="{Binding ProjectFile}"
+                    Text="{Binding TitleBarText}"
+                    ToolTipText="{Binding ProjectPath}" />
 
-            </DockPanel>
+                <StackPanel Orientation="Horizontal" Spacing="{DynamicResource SpacingSM}">
+                    <Border Padding="{DynamicResource PaddingContent}">
+                        <ViewsNetworking:BadgeSyncStatus DataContext="{Binding Sync}" />
+                    </Border>
+                    <Windows:ToolbarWindow DataContext="{Binding WindowCommands}" />
+                </StackPanel>
+
+            </ui:PanelTitleBar>
         </Border>
-
-        <!-- The menu row. The sync status is at its right end. -->
-        <DockPanel DockPanel.Dock="Top">
-            <Border Padding="{DynamicResource PaddingContent}" DockPanel.Dock="Right">
-                <ViewsNetworking:BadgeSyncStatus DataContext="{Binding Sync}" />
-            </Border>
-            <Menus:MenuMain DataContext="{Binding MainMenu}" />
-        </DockPanel>
 
         <!-- The footer: the key hints of the control under the pointer (KeyHintPointer), then the latest entry, centered in the rest. -->
         <Border Padding="{DynamicResource PaddingContent}" DockPanel.Dock="Bottom">

@@ -33,6 +33,7 @@
                                 <DockPanel>
                                     <ui:ButtonIcon
                                         Name="closeWindowButton"
+                                        Classes="close"
                                         Theme="{StaticResource ButtonWindow}"
                                         DockPanel.Dock="Right"
                                         IconKey="Close" />

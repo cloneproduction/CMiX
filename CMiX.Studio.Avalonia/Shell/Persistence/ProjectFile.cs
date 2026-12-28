@@ -70,7 +70,7 @@ public sealed partial class ProjectFile : ObservableObject
     private string? projectPath;
 
     public string TitleBarText =>
-        $"CMiX - {(string.IsNullOrWhiteSpace(ProjectPath) ? "(Unsaved)" : Path.GetFileName(ProjectPath))}";
+        string.IsNullOrWhiteSpace(ProjectPath) ? "(Unsaved)" : Path.GetFileName(ProjectPath);
 
     [RelayCommand]
     private async Task NewProject()

@@ -162,13 +162,23 @@ public partial class MainWindow : Window
         return new WindowLog { DataContext = _log };
     }
 
+    // A press moves the window. A double click maximizes it, or restores it.
     private void TitleBar_PointerPressed(object? sender, PointerPressedEventArgs e)
     {
-        if (e.Source is ILogical source &&
-            source.FindLogicalAncestorOfType<Windows.ToolbarWindow>(true) is not null)
+        if (e.Source is not ILogical source || IsInMenuOrButtons(source))
+            return;
+        if (!e.GetCurrentPoint(this).Properties.IsLeftButtonPressed)
             return;
 
-        if (e.GetCurrentPoint(this).Properties.IsLeftButtonPressed)
+        // Quick clicks keep counting: the clicks 3 and 4 are a second double click.
+        if (e.ClickCount % 2 == 0)
+            (DataContext as Main)?.WindowCommands.MaximizeWindow(this);
+        else
             BeginMoveDrag(e);
     }
+
+    // A press in an open menu comes here too: the popup is a logical child of the menu.
+    private static bool IsInMenuOrButtons(ILogical source) =>
+        source.FindLogicalAncestorOfType<MenuMain>(true) is not null
+        || source.FindLogicalAncestorOfType<ToolbarWindow>(true) is not null;
 }

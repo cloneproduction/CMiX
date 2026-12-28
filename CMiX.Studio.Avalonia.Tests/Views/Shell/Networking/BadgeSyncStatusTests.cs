@@ -15,6 +15,7 @@ using CMiX.Studio.Avalonia.Tests.Support;
 using CMiX.Studio.Avalonia.Views;
 using CMiX.Studio.Avalonia.Views.Shell.Menus;
 using CMiX.Studio.Avalonia.Views.Shell.Networking;
+using CMiX.Studio.Avalonia.Views.Shell.Windows;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 
@@ -51,7 +52,7 @@ public class BadgeSyncStatusTests : IDisposable
     }
 
     [AvaloniaFact]
-    public void Show_TheMainWindow_PutsTheBadgeAtTheRightOfTheMenuRow()
+    public void Show_TheMainWindow_PutsTheBadgeLeftOfTheWindowButtons()
     {
         var (_, window, _) = windows.ShowMainWindow();
         var badge = BoundsIn(window, window.GetVisualDescendants().OfType<BadgeSyncStatus>().Single());
@@ -59,8 +60,10 @@ public class BadgeSyncStatusTests : IDisposable
         var item = BoundsIn(window, window.GetVisualDescendants().OfType<MenuItem>().First());
 
         Assert.InRange(badge.Center.Y - item.Center.Y, -1, 1);
+        var buttons = BoundsIn(window, window.GetVisualDescendants().OfType<ToolbarWindow>().Single());
+
         Assert.True(badge.Left >= menu.Right);
-        Assert.Equal(window.ClientSize.Width - Token<Thickness>("PaddingContent").Right, badge.Right, 3);
+        Assert.Equal(buttons.Left - Token<double>("SpacingSM") - Token<Thickness>("PaddingContent").Right, badge.Right, 3);
     }
 
     private static Rect BoundsIn(Window window, Control control) =>
@@ -68,9 +71,9 @@ public class BadgeSyncStatusTests : IDisposable
 
     private static T Token<T>(string key) => (T)Application.Current!.FindResource(key)!;
 
-    // The status says "Not in sync" when the peer is connected and has not joined. The row must not say it twice.
+    // The status says "Not in sync" when the peer is connected and has not joined. The bar must not say it twice.
     [AvaloniaFact]
-    public void Show_TheMenuRow_HasOneStatusText()
+    public void Show_TheTitleBar_HasOneStatusText()
     {
         var (_, window, viewModel) = windows.ShowMainWindow();
         var bar = window.GetVisualDescendants().OfType<BadgeSyncStatus>().Single();

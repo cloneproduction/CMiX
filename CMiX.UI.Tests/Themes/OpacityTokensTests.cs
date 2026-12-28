@@ -51,13 +51,13 @@ public class OpacityTokensTests
     }
 
     [AvaloniaFact]
-    public void Show_AWindowButtonIcon_HasTheIdleOpacityAndTheSizeOfABox()
+    public void Show_AWindowButtonIcon_HasTheIdleOpacityAndTheHeightOfTheTitleBar()
     {
         var button = ShowAtTheLeft(new ButtonIcon { IconKey = "Close", Theme = Tokens.Theme("ButtonWindow") });
 
         Assert.Equal(Tokens.Get<double>("OpacityIconIdle"), IconOf(button).Opacity);
-        Assert.Equal(Tokens.Get<double>("ControlHeightMD"), button.Bounds.Width);
-        Assert.Equal(Tokens.Get<double>("ControlHeightMD"), button.Bounds.Height);
+        Assert.Equal(Tokens.Get<double>("TitleBarButtonWidth"), button.Bounds.Width);
+        Assert.Equal(Tokens.Get<double>("TitleBarHeight"), button.Bounds.Height);
     }
 
     [AvaloniaFact]

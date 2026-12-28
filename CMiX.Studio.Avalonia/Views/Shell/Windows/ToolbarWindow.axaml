@@ -4,9 +4,19 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:ui="https://github.com/cloneproduction/CMiX.UI">
 
+    <UserControl.Styles>
+        <Style Selector="ui|ButtonIcon#maximizeButton">
+            <Setter Property="IconKey" Value="Maximize" />
+        </Style>
+        <Style Selector="Window[WindowState=Maximized] ui|ButtonIcon#maximizeButton">
+            <Setter Property="IconKey" Value="Restore" />
+        </Style>
+    </UserControl.Styles>
+
     <DockPanel>
 
         <ui:ButtonIcon
+            Classes="close"
             Theme="{StaticResource ButtonWindow}"
             Command="{Binding CloseWindowCommand}"
             CommandParameter="{Binding $parent[Window]}"
@@ -14,11 +24,11 @@
             IconKey="Close" />
 
         <ui:ButtonIcon
+            x:Name="maximizeButton"
             Theme="{StaticResource ButtonWindow}"
             Command="{Binding MaximizeWindowCommand}"
             CommandParameter="{Binding $parent[Window]}"
-            DockPanel.Dock="Right"
-            IconKey="Maximize" />
+            DockPanel.Dock="Right" />
 
         <ui:ButtonIcon
             Theme="{StaticResource ButtonWindow}"

@@ -254,6 +254,19 @@ public class OutlineLookTests
         Assert.Equal(Tokens.Color("SurfaceRaisedPressedBrush"), Fill(border));
     }
 
+    [AvaloniaFact]
+    public void Show_ACloseButtonOfAWindow_HasTheDangerColorUnderThePointer()
+    {
+        var button = new ButtonIcon { IconKey = "Close", Theme = Tokens.Theme("ButtonWindow"), Classes = { "close" } };
+        var border = Show(button, "border");
+        Assert.Equal(Colors.Transparent, Fill(border));
+
+        PseudoClassInput.Force(button, ":pointerover");
+
+        Assert.Equal(Tokens.Color("StatusDangerBrush"), Fill(border));
+        Assert.Equal(Tokens.Color("SurfaceWindowBrush"), ((ISolidColorBrush)button.Foreground!).Color);
+    }
+
     private static void AssertFlat(ButtonIcon button)
     {
         var border = Parts.Find<Border>(button, "border");

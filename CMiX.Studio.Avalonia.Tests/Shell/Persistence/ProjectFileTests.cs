@@ -141,7 +141,7 @@ public class ProjectFileTests : IDisposable
 
         Assert.Equal(1, CompositionsOf(viewModel.Project));
         Assert.Null(viewModel.ProjectFile.ProjectPath);
-        Assert.Equal("CMiX - (Unsaved)", viewModel.ProjectFile.TitleBarText);
+        Assert.Equal("(Unsaved)", viewModel.ProjectFile.TitleBarText);
         Assert.True(viewModel.ProjectFile.HasUnsavedChanges);
         Assert.Equal("Recovered project.cmix", provider.GetRequiredService<Log>().Latest?.Text);
     }
@@ -455,6 +455,6 @@ public class ProjectFileTests : IDisposable
 
         Assert.Null(projectFile.ProjectPath);
         Assert.True(projectFile.HasUnsavedChanges);
-        Assert.Equal("CMiX - (Unsaved)", projectFile.TitleBarText);
+        Assert.Equal("(Unsaved)", projectFile.TitleBarText);
     }
 }

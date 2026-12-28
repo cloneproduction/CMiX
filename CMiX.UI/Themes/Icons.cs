@@ -35,6 +35,7 @@ public static class Icons
         { "Close", MaterialIconKind.Close },
         { "IsChecked", MaterialIconKind.Check },
         { "Maximize", MaterialIconKind.WindowMaximize },
+        { "Restore", MaterialIconKind.WindowRestore },
         { "SplitVertical", MaterialIconKind.ViewSplitVertical },
         { "SplitHorizontal", MaterialIconKind.ViewSplitHorizontal },
         { "JoinLeft", MaterialIconKind.ArrowCollapseLeft },

@@ -44,7 +44,7 @@ public class MenuMainBindingTests : IDisposable
     };
 
     private static TextBlockTrimmed TitleBarText(Window window) =>
-        window.FindControl<Border>("titleBar")!.GetVisualDescendants().OfType<TextBlockTrimmed>().Single();
+        window.FindControl<TextBlockTrimmed>("projectName")!;
 
     [AvaloniaTheory]
     [InlineData("File", "New")]
@@ -170,12 +170,12 @@ public class MenuMainBindingTests : IDisposable
         var path = temp.PathOf("project.cmix");
         ProjectFixtures.WriteProjectWithTextures(path);
         var (_, window, viewModel) = windows.ShowMainWindow();
-        Assert.Equal("CMiX - (Unsaved)", TitleBarText(window).Text);
+        Assert.Equal("(Unsaved)", TitleBarText(window).Text);
 
         await viewModel.ProjectFile.OpenProjectFromPath(path);
         TestServiceProviderFactory.Pump();
 
-        Assert.Equal($"CMiX - {Path.GetFileName(path)}", TitleBarText(window).Text);
+        Assert.Equal(Path.GetFileName(path), TitleBarText(window).Text);
         Assert.Equal(path, TitleBarText(window).ToolTipText);
     }
 
@@ -195,7 +195,7 @@ public class MenuMainBindingTests : IDisposable
         TestServiceProviderFactory.Pump();
 
         Assert.True(File.Exists(newPath));
-        Assert.Equal($"CMiX - {Path.GetFileName(newPath)}", TitleBarText(window).Text);
+        Assert.Equal(Path.GetFileName(newPath), TitleBarText(window).Text);
         Assert.Equal(newPath, TitleBarText(window).ToolTipText);
     }
 
@@ -218,7 +218,7 @@ public class MenuMainBindingTests : IDisposable
         Assert.Equal(LogLevel.Error, entry.Level);
         Assert.StartsWith("Save Project: ", entry.Text);
         Assert.Equal(path, viewModel.ProjectFile.ProjectPath);
-        Assert.Equal($"CMiX - {Path.GetFileName(path)}", TitleBarText(window).Text);
+        Assert.Equal(Path.GetFileName(path), TitleBarText(window).Text);
     }
 
     [AvaloniaFact]

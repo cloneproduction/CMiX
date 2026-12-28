@@ -95,14 +95,14 @@ public class TextInsetPixelTests
 
     // A top entry of the menu is a box with a content panel: its text is at the edge of the box.
     [AvaloniaFact]
-    public void Render_AMenuEntry_StartsTheCapitalsAtTheTextEdgeAndLeaves7AboveAndBelow()
+    public void Render_AMenuEntry_StartsTheCapitalsAtTheTextEdgeAndCentersThemInTheTitleBar()
     {
         var entry = new MenuItem();
         var menu = new Menu { Items = { entry } };
 
         var space = Measure(menu, entry, () => entry.Header = Capitals, () => entry.Header = string.Empty);
 
-        Assert.True(space.Left == TextEdge && space.Top == Expected && space.Bottom == Expected, $"Measured {space}.");
+        Assert.True(space.Left == TextEdge && space.Top == space.Bottom, $"Measured {space}.");
     }
 
     [AvaloniaFact]
