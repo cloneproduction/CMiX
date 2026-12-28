@@ -3,7 +3,7 @@
   <PropertyGroup>
     <VLAssetBehavior>RelativeToOutput</VLAssetBehavior>
     <VLCleanBuildDirectory>True</VLCleanBuildDirectory>
-    <VLExportPath>C:\Users\CloneProduction\Desktop\EXPORTTEST</VLExportPath>
+    <VLExportPath>$(MsBuildThisFileDirectory)..\..\..\scratch\CMiX\ExportTest01</VLExportPath>
     <VLTargetOS>Windows</VLTargetOS>
     <OutputType>WinExe</OutputType>
     <PlatformTarget>AnyCPU</PlatformTarget>
@@ -11,5 +11,6 @@
     <VLIgnoreCompileErrors>False</VLIgnoreCompileErrors>
     <VLIgnoreUnhandledExceptions>False</VLIgnoreUnhandledExceptions>
     <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <SelfContained>True</SelfContained>
   </PropertyGroup>
 </Project>
