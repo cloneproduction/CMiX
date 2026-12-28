@@ -85,4 +85,39 @@ public partial class SelectorColor : UserControlCaptioned, IValueText
         get => GetValue(SelectedColorProperty);
         set => SetValue(SelectedColorProperty, value);
     }
+
+    // The color as the text of the value.
+    public static readonly StyledProperty<string?> HexProperty =
+        AvaloniaProperty.Register<SelectorColor, string?>(nameof(Hex), defaultBindingMode: BindingMode.TwoWay);
+    public string? Hex
+    {
+        get => GetValue(HexProperty);
+        set => SetValue(HexProperty, value);
+    }
+
+    protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
+    {
+        base.OnPropertyChanged(change);
+
+        if (change.Property == HexProperty)
+            ShowHex();
+        else if (change.Property == SelectedColorProperty)
+            WriteHex();
+    }
+
+    // A text that is no color keeps the last color.
+    private void ShowHex()
+    {
+        if (Color.TryParse(Hex, out var color))
+            SetCurrentValue(SelectedColorProperty, color);
+    }
+
+    // A text of the same color stays as it is, such as White for #FFFFFFFF.
+    private void WriteHex()
+    {
+        if (Color.TryParse(Hex, out var color) && color == SelectedColor)
+            return;
+
+        SetCurrentValue(HexProperty, ValueText.Format(SelectedColor));
+    }
 }
