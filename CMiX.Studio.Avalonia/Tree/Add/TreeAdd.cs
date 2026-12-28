@@ -8,7 +8,7 @@ using CMiX.Studio.Avalonia.Tree.Kinds;
 
 namespace CMiX.Studio.Avalonia.Tree.Add;
 
-// Enabled is false for an entry that the node cannot take: it has no action and the Add panel shows it greyed.
+// Enabled is false for an entry that the node cannot take: it has no action and the Add panel hides it.
 // An entry with a Group has no Execute. A category is Enabled when one of its leaves is.
 // The Header is in the language of the application.
 public sealed record TreeAdd(string Id, string Header, Action? Execute, TreeCategory? Category, bool Enabled, TreeAddGroup? Group = null)
