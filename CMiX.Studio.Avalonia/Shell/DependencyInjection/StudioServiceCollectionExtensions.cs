@@ -108,6 +108,7 @@ public static class StudioServiceCollectionExtensions
             shortcuts.Load();
             return shortcuts;
         });
+        services.AddSingleton<IKeyboardLanguage, KeyboardLanguageWin32>();
         services.AddSingleton<ShortcutTable>();
         // The presets folder is in the folder of the shortcut file.
         var presetsPath = Path.Combine(Path.GetDirectoryName(shortcutsPath) ?? string.Empty, "Presets");
