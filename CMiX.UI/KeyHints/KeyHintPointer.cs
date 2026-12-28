@@ -72,6 +72,9 @@ public sealed class KeyHintPointer
         return pointer;
     }
 
+    // True while a temporary mode runs or a popup is open. A tooltip does not count.
+    public bool IsHeld => held.Count > 0;
+
     // The owner of a running temporary mode or the content of an open popup. The last hold wins over a pointer outside its owner.
     public HintHold Hold(Control owner, HoldKind kind)
     {

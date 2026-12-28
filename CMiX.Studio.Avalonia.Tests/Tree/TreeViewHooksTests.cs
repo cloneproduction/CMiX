@@ -132,4 +132,54 @@ public class TreeViewHooksTests
         Assert.Equal(new[] { "second" }, asked);
         Assert.Equal(1, closes);
     }
+
+    // The first view has the focus. The pointer is over the second view.
+    [Fact]
+    public void AddAtTarget_TwoViews_GoesToTheViewUnderThePointer()
+    {
+        var tree = CreateScene().Tree;
+        var asked = new List<string>();
+        var isOverSecond = true;
+        tree.AttachView(new TreeViewHooks { IsTreeFocused = () => true, AddAtTarget = () => asked.Add("first") });
+        tree.AttachView(new TreeViewHooks { IsPointerOverTree = () => isOverSecond, AddAtTarget = () => asked.Add("second") });
+
+        tree.AddAtTargetCommand.Execute(null);
+        isOverSecond = false;
+        tree.AddAtTargetCommand.Execute(null);
+
+        Assert.Equal(["second", "first"], asked);
+    }
+
+    [Theory]
+    [InlineData(false, false, true)]
+    [InlineData(true, false, false)]
+    [InlineData(false, true, false)]
+    public void AllowsAddKey_PointerOverTheTreeAndFocusInAnotherPanel_NeedsNoTextBoxAndNoPopup(bool isInTextBox, bool isInPopup, bool expected)
+    {
+        var tree = CreateScene().Tree;
+        tree.AttachView(new TreeViewHooks
+        {
+            IsPointerOverTree = () => true,
+            IsFocusInOtherPanel = () => true,
+            IsTextBoxFocused = () => isInTextBox,
+            IsInModeOrPopup = () => isInPopup
+        });
+
+        Assert.Equal(expected, tree.Views.AllowsAddKey());
+        Assert.Equal(expected, tree.AddAtTargetCommand.CanExecute(null));
+        Assert.False(tree.Views.AllowsTreeKey());
+    }
+
+    [Fact]
+    public void AddAtTargetCommand_DuringADrag_CannotRun()
+    {
+        var scene = CreateScene();
+        var tree = scene.Tree;
+        tree.AttachView(new TreeViewHooks { IsPointerOverTree = () => true, IsFocusInOtherPanel = () => true });
+        Assert.True(tree.AddAtTargetCommand.CanExecute(null));
+
+        tree.BeginDrag(scene.LayerNodeOfA(0));
+
+        Assert.False(tree.AddAtTargetCommand.CanExecute(null));
+    }
 }

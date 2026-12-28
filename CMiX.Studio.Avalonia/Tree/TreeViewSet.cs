@@ -23,7 +23,9 @@ public sealed class TreeViewSet : IEntryCloser
     // Focus in the entries, else focus in the side panel, else the pointer, else the first view.
     public TreeViewHooks? ActiveView() =>
         views.Find(view => view.IsTreeFocused()) ?? views.Find(view => view.IsPanelFocused())
-        ?? views.Find(view => view.IsPointerOverTree()) ?? (views.Count > 0 ? views[0] : null);
+        ?? PointedView() ?? (views.Count > 0 ? views[0] : null);
+
+    private TreeViewHooks? PointedView() => views.Find(view => view.IsPointerOverTree());
 
     public bool IsActiveView(TreeViewHooks view) => ReferenceEquals(ActiveView(), view);
 
@@ -40,6 +42,13 @@ public sealed class TreeViewSet : IEntryCloser
 
     public bool AllowsTreeKey() =>
         !IsTextBoxFocused() && (IsTreeFocused() || IsPointerOverTree() && !IsFocusInOtherPanel());
+
+    // The add key has one case more: the pointer is over the tree and another panel has the focus. No mode and no popup runs then.
+    public bool AllowsAddKey() =>
+        AllowsTreeKey() || !IsTextBoxFocused() && PointedView() is { } pointed && !pointed.IsInModeOrPopup();
+
+    // The Add menu opens in the view under the pointer, else in the active view.
+    public void AddAtTarget() => (PointedView() ?? ActiveView())?.AddAtTarget();
 
     public void ToggleDragEntry()
     {

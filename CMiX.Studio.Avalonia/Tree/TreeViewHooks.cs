@@ -21,6 +21,9 @@ public sealed class TreeViewHooks
 
     public Func<bool> IsPanelFocused { get; init; } = () => false;
 
+    // True while a temporary mode or a popup is open in the window of the view.
+    public Func<bool> IsInModeOrPopup { get; init; } = () => false;
+
     public Action ToggleDragEntry { get; init; } = () => { };
 
     public Action CancelDrag { get; init; } = () => { };

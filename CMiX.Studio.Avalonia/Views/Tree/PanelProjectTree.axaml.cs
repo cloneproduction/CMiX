@@ -13,6 +13,7 @@ using CMiX.Studio.Avalonia.Views.Shell.Menus;
 using CMiX.Studio.Avalonia.Views.Tree.Input;
 using CMiX.Studio.Avalonia.Views.Tree.Input.Drag;
 using CMiX.Studio.Avalonia.Views.Tree.Input.Scroll;
+using CMiX.UI.KeyHints;
 
 namespace CMiX.Studio.Avalonia.Views.Tree;
 
@@ -53,6 +54,7 @@ public partial class PanelProjectTree : UserControl
             IsTextBoxFocused = () => Context.State.IsTextBoxFocused,
             IsFocusInOtherPanel = () => Context.State.IsFocusInOtherPanel,
             IsPanelFocused = () => Context.State.IsPanelFocused,
+            IsInModeOrPopup = () => KeyHintPointer.Of(TopLevel.GetTopLevel(this))?.IsHeld == true,
             ToggleDragEntry = () => Context.Part<TreeDragSession>().ToggleNearCard(),
             CancelDrag = CancelDrag,
             CloseEntriesInView = CloseEntriesInView,

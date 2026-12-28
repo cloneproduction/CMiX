@@ -7,6 +7,7 @@ using Avalonia.Controls.Primitives;
 using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
 using Avalonia.Input;
+using Avalonia.Layout;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using CMiX.Core.Tests.Support;
@@ -21,6 +22,9 @@ using CMiX.Studio.Avalonia.Views.Shell.Windows;
 using CMiX.Studio.Avalonia.Views.Tree;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
+using CMiX.UI.KeyHints;
+using CMiX.UI.Popups.Input;
+using CMiX.UI.Popups.Placement;
 using static CMiX.Studio.Avalonia.Tests.Support.TreeFixtures;
 using static CMiX.Studio.Avalonia.Tests.Support.TreeTestScreen;
 using Composition = CMiX.Core.Compositing.Composition;
@@ -713,5 +717,114 @@ public class TreeKeyCommandsTests : IDisposable
         TestServiceProviderFactory.Pump();
         Assert.True(view.MenuAddPanel.IsOpen);
         view.MenuAddPanel.Close();
+    }
+
+    // The focus is on a slider in a panel beside the tree. The first layer is selected.
+    private HideScreen ShowWithTheFocusOnASlider(out Slider slider)
+    {
+        var screen = ShowHide();
+        slider = new Slider { Focusable = true };
+        AddBesideTheTree(screen, slider);
+        slider.Focus();
+        Settle(screen.Window);
+        Assert.True(slider.IsKeyboardFocusWithin);
+        Assert.False(screen.View.IsKeyboardFocusWithin);
+        return screen;
+    }
+
+    private static void AddBesideTheTree(HideScreen screen, Control control)
+    {
+        control.Width = 80;
+        control.HorizontalAlignment = HorizontalAlignment.Right;
+        control.VerticalAlignment = VerticalAlignment.Bottom;
+        screen.Window.GetVisualDescendants().OfType<Panel>().First(panel => panel.IsVisualAncestorOf(screen.View)).Children.Add(control);
+        Settle(screen.Window);
+    }
+
+    [AvaloniaFact]
+    public void ShiftA_FocusInTheInspectorPointerOverTheTree_OpensTheMenu()
+    {
+        var screen = ShowWithTheFocusOnASlider(out _);
+        PointOnTree(screen.Window);
+        Assert.Contains(KeyHintPointer.GetContent(screen.Window)!.Hints, hint => hint.Words == "add");
+
+        screen.Window.Press(PhysicalKey.A, RawInputModifiers.Shift);
+        Settle(screen.Window);
+
+        Assert.True(screen.View.MenuAddPanel.IsOpen);
+        screen.View.MenuAddPanel.Close();
+    }
+
+    [AvaloniaFact]
+    public void ShiftA_FocusInTheInspectorPointerBesideTheTree_OpensNoMenu()
+    {
+        var screen = ShowWithTheFocusOnASlider(out _);
+        PointBesideTree(screen.Window);
+
+        screen.Window.Press(PhysicalKey.A, RawInputModifiers.Shift);
+
+        Assert.False(screen.View.MenuAddPanel.IsOpen);
+    }
+
+    [AvaloniaFact]
+    public void Press_TheOtherTreeKeysWithTheFocusInTheInspector_ChangeNoEntry()
+    {
+        var screen = ShowWithTheFocusOnASlider(out _);
+        var layers = screen.Tree.CompositionNodes()[0].Children.ToArray();
+        PointOnTree(screen.Window);
+
+        screen.Window.Press(PhysicalKey.Delete);
+        screen.Window.Press(PhysicalKey.D, RawInputModifiers.Shift);
+        screen.Window.Press(PhysicalKey.H);
+        Settle(screen.Window);
+
+        Assert.Equal(layers, screen.Tree.CompositionNodes()[0].Children);
+        Assert.Equal(0, screen.UndoSteps);
+    }
+
+    [AvaloniaTheory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void ShiftA_FocusInATextBox_OpensNoMenu(bool isTheSearchField)
+    {
+        var screen = ShowHide();
+        var box = new TextBox();
+        AddBesideTheTree(screen, box);
+        if (isTheSearchField)
+            box = screen.Window.GetVisualDescendants().OfType<TextBoxSearchTree>().First().GetVisualDescendants().OfType<TextBox>().First();
+        box.Focus();
+        PointOnTree(screen.Window);
+
+        screen.Window.Press(PhysicalKey.A, RawInputModifiers.Shift);
+        screen.Window.KeyTextInput("A");
+        Settle(screen.Window);
+
+        Assert.False(screen.View.MenuAddPanel.IsOpen);
+        Assert.Equal("A", box.Text);
+    }
+
+    // The popup leaves the focus on the slider.
+    [AvaloniaFact]
+    public void ShiftA_APopupIsOpenAndTheFocusIsInTheInspector_OpensNoMenu()
+    {
+        var screen = ShowWithTheFocusOnASlider(out var slider);
+        var flyout = new Flyout { Content = new TextBlock { Text = "Card" }, ShowMode = FlyoutShowMode.Transient };
+        PopupClose.SetClosesOnPointerAway(flyout, false);
+        PopupAnchoring.Use(flyout, PopupPlace.UnderButton, PopupAnchor.Button(slider));
+        flyout.ShowAt(slider);
+        Settle(screen.Window);
+        slider.Focus();
+        PointOnTree(screen.Window);
+        Assert.True(flyout.IsOpen);
+
+        screen.Window.Press(PhysicalKey.A, RawInputModifiers.Shift);
+        Assert.False(screen.View.MenuAddPanel.IsOpen);
+
+        flyout.Hide();
+        Settle(screen.Window);
+        screen.Window.Press(PhysicalKey.A, RawInputModifiers.Shift);
+        Settle(screen.Window);
+        Assert.True(screen.View.MenuAddPanel.IsOpen);
+        screen.View.MenuAddPanel.Close();
     }
 }
