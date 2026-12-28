@@ -199,7 +199,7 @@ public class DragValue : TemplatedControl, IValueText, ICaptioned, IEditableValu
     }
 
     public static readonly StyledProperty<double> MaximumProperty =
-        AvaloniaProperty.Register<DragValue, double>(nameof(Maximum), 10000.0, defaultBindingMode: BindingMode.TwoWay);
+        AvaloniaProperty.Register<DragValue, double>(nameof(Maximum), 10000.0);
     public double Maximum
     {
         get => GetValue(MaximumProperty);
@@ -207,7 +207,7 @@ public class DragValue : TemplatedControl, IValueText, ICaptioned, IEditableValu
     }
 
     public static readonly StyledProperty<double> MinimumProperty =
-        AvaloniaProperty.Register<DragValue, double>(nameof(Minimum), -10000.0, defaultBindingMode: BindingMode.TwoWay);
+        AvaloniaProperty.Register<DragValue, double>(nameof(Minimum), -10000.0);
     public double Minimum
     {
         get => GetValue(MinimumProperty);
@@ -236,7 +236,7 @@ public class DragValue : TemplatedControl, IValueText, ICaptioned, IEditableValu
     public const double DefaultSmallChange = 0.0001;
 
     public static readonly StyledProperty<double> SmallChangeProperty =
-        AvaloniaProperty.Register<DragValue, double>(nameof(SmallChange), DefaultSmallChange, defaultBindingMode: BindingMode.TwoWay);
+        AvaloniaProperty.Register<DragValue, double>(nameof(SmallChange), DefaultSmallChange);
     public double SmallChange
     {
         get => GetValue(SmallChangeProperty);
@@ -244,7 +244,7 @@ public class DragValue : TemplatedControl, IValueText, ICaptioned, IEditableValu
     }
 
     public static readonly StyledProperty<double> LargeChangeProperty =
-        AvaloniaProperty.Register<DragValue, double>(nameof(LargeChange), DefaultLargeChange, defaultBindingMode: BindingMode.TwoWay);
+        AvaloniaProperty.Register<DragValue, double>(nameof(LargeChange), DefaultLargeChange);
     public double LargeChange
     {
         get => GetValue(LargeChangeProperty);

@@ -17,8 +17,8 @@
         <ui:DragValueInteger
             x:Name="minutesValue"
             Caption="Timer (Minutes)"
-            Maximum="{Binding Source={x:Static StudioSettings:AutoSaveState.MaxMinutes}, Mode=OneWay}"
-            Minimum="{Binding Source={x:Static StudioSettings:AutoSaveState.MinMinutes}, Mode=OneWay}"
+            Maximum="{Binding Source={x:Static StudioSettings:AutoSaveState.MaxMinutes}}"
+            Minimum="{Binding Source={x:Static StudioSettings:AutoSaveState.MinMinutes}}"
             Value="{Binding Minutes, Mode=TwoWay}" />
 
         <ui:ComboBoxPath

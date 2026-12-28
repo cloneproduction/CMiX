@@ -80,6 +80,28 @@ public class DragValueTests
         Assert.Equal(box.Value, model.Value);
     }
 
+    [AvaloniaTheory]
+    [InlineData(nameof(DragValue.Maximum))]
+    [InlineData(nameof(DragValue.Minimum))]
+    [InlineData(nameof(DragValue.SmallChange))]
+    [InlineData(nameof(DragValue.LargeChange))]
+    public void Limit_BoundWithTheDefaultMode_ReadsTheSourceAndDoesNotWriteIt(string name)
+    {
+        var model = new NumberValue(4);
+        var box = new DragValue { DataContext = model };
+        var limit = (StyledProperty<double>)AvaloniaPropertyRegistry.Instance.FindRegistered(box, name)!;
+        box.Bind(limit, new Binding("Value"));
+        TestWindow.Show(box, 300, 100);
+
+        model.Value = 5;
+        Dispatcher.UIThread.RunJobs();
+        Assert.Equal(5, box.GetValue(limit));
+
+        box.SetCurrentValue(limit, 7);
+        Dispatcher.UIThread.RunJobs();
+        Assert.Equal(5, model.Value);
+    }
+
     [AvaloniaFact]
     public void TheMenu_HasResetAll_OnlyWhileTheCommandIsSet()
     {
