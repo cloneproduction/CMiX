@@ -54,7 +54,7 @@ internal sealed class ListGroupedSearchEntries
 
     internal static ListGroupedSearchEntries For(ListGroupedSearch list)
     {
-        return new(list, EntryLook.Read(list), list.ShownGroups.Any(group => group.Items.Any(item => HasKindIcon(list, KindOf(group, item)))));
+        return new(list, EntryLook.Read(list), list.ShownGroups.Any(group => group.Items.Any(item => HasKindIcon(list, item.Kind))));
     }
 
     // A header is text only.
@@ -70,15 +70,13 @@ internal sealed class ListGroupedSearchEntries
     }
 
     // With kind icons, an entry starts with its kind icon, so its text starts where the text of every other entry starts.
-    internal ContentControl EntryOfItem(PickerGroup group, PickerItem item)
+    internal ContentControl EntryOfItem(PickerItem item)
     {
         if (!hasKindIcons)
             return EntryOfItemIndented(item, look.ItemIndent, null);
 
-        return EntryOfItemIndented(item, 0, KindCellOf(KindOf(group, item)));
+        return EntryOfItemIndented(item, 0, KindCellOf(item.Kind));
     }
-
-    private static object? KindOf(PickerGroup group, PickerItem item) => item.Kind ?? group.Kind;
 
     // The icon of the kind, or an empty cell of the same width when the kind has no icon.
     private Control KindCellOf(object? kind)

@@ -9,6 +9,7 @@ using Avalonia.Input;
 using Avalonia.Layout;
 using Avalonia.LogicalTree;
 using Avalonia.Threading;
+using Avalonia.VisualTree;
 using CMiX.Core.Compositing;
 using CMiX.Core.Entities;
 using CMiX.Core.Factories;
@@ -17,10 +18,13 @@ using CMiX.Core.Modulation.Modulators;
 using CMiX.Core.Prefabs.Managers;
 using CMiX.Core.Tests.Support;
 using CMiX.Core.Texturing.Filters;
+using CMiX.Core.Texturing.Sources;
 using CMiX.Studio.Avalonia.Shell.Settings;
 using CMiX.Studio.Avalonia.Tests.Support;
 using CMiX.Studio.Avalonia.Tree.Add;
+using CMiX.Studio.Avalonia.Tree.Kinds;
 using CMiX.Studio.Avalonia.Views.Shell.Menus;
+using CMiX.UI.Controls.Parts;
 using CMiX.UI.Controls.Pickers;
 using CMiX.UI.Controls.Toggles;
 using CMiX.UI.Tests.Support;
@@ -171,26 +175,57 @@ public class PanelAddTypesTests : IDisposable
         Assert.Equal((double)Application.Current!.FindResource("AddPanelWidth")!, panel.List.Bounds.Width);
     }
 
-    [AvaloniaFact]
-    public void Show_TheModulators_ShowsTheInternalThenTheExternalHeader()
-    {
-        var panel = ShowInWindow(typeof(IModulator));
+    private static IReadOnlyList<PickerItem> ItemsOf(PanelAddTypes panel) => Assert.Single(panel.List.Groups!).Items;
 
-        var headers = panel.List.EntryVisuals
-            .Zip(panel.List.VisibleTexts)
-            .Where(pair => pair.First.Classes.Contains("header"))
-            .Select(pair => pair.Second);
-        Assert.Equal(["Internal", "External"], headers);
+    private static bool HasIcon(Control entry) => entry.GetVisualDescendants().OfType<AppIcon>().Any();
+
+    [AvaloniaTheory]
+    [InlineData(typeof(IModulator), typeof(ModulatorCategory))]
+    [InlineData(typeof(ITextureSource), typeof(SourceCategory))]
+    public void Show_TheTypesWithCategories_ShowsOneFlatListWithTheCategoryAsTheLabel(Type interfaceType, Type categories)
+    {
+        var panel = ShowInWindow(interfaceType);
+
+        var items = ItemsOf(panel);
+        Assert.DoesNotContain(panel.List.EntryVisuals, entry => entry.Classes.Contains("header"));
+        Assert.Equal(AddableTypes.ForInterface(interfaceType).Count, items.Count);
+        Assert.Equal(items.Select(item => item.Text).Order(StringComparer.InvariantCultureIgnoreCase), items.Select(item => item.Text));
+        Assert.Equal(Enum.GetNames(categories).Order(), items.Select(item => item.TypeLabel).Distinct().Order());
+        Assert.All(panel.List.EntryVisuals, entry => Assert.True(HasIcon(entry)));
     }
 
     [AvaloniaFact]
-    public void Show_TheModulators_ShowsTheRedisModulatorsUnderExternal()
+    public void Show_TheModifiers_ShowsOneFlatListWithTheLabelModifierAndNoIcon()
     {
-        var panel = ShowInWindow(typeof(IModulator));
+        var panel = new PanelAddTypes { PanelOwner = typeof(Entity) };
+        windows.Add(new Window { Content = panel, Width = 400, Height = 400 }).Show();
+        Dispatcher.UIThread.RunJobs();
 
-        var external = panel.List.Groups!.Single(group => group.Header == "External");
-        Assert.Contains(external.Items, item => item.Text == "Redis Float");
-        Assert.All(external.Items, item => Assert.Equal("External", item.Path));
+        var items = ItemsOf(panel);
+        Assert.Equal(items.Select(item => item.Text).Order(StringComparer.InvariantCultureIgnoreCase), items.Select(item => item.Text));
+        Assert.All(items, item => Assert.Equal("Modifier", item.TypeLabel));
+        Assert.DoesNotContain(panel.List.EntryVisuals, HasIcon);
+    }
+
+    // One search gives the same order in the Add menu of the tree and in this list.
+    [AvaloniaTheory]
+    [InlineData("noise")]
+    [InlineData("tex")]
+    [InlineData("no pat")]
+    public void Type_ASearch_GivesTheOrderOfTheAddMenuOfTheTree(string search)
+    {
+        var tree = TreeFixtures.CreateScene().Tree;
+        var ofTheTree = PanelAdd.ItemsOf(tree.GetAddGroups(tree.TargetNode)).Where(item => ((TreeAdd)item.Value!).Category == TreeCategory.Texture).ToList();
+        var other = windows.Add(new Window { Content = new ListGroupedSearch { Groups = [new PickerGroup(string.Empty, ofTheTree)] }, Width = 400, Height = 400 });
+        other.Show();
+        var panel = ShowInWindow(typeof(ITextureSource));
+        var expected = (ListGroupedSearch)other.Content!;
+
+        expected.SearchText = search;
+        panel.List.SearchText = search;
+        Dispatcher.UIThread.RunJobs();
+
+        Assert.Equal(expected.VisibleTexts, panel.List.VisibleTexts);
     }
 
     [AvaloniaFact]
@@ -232,8 +267,26 @@ public class PanelAddTypesTests : IDisposable
         Assert.False(popup.IsOpen);
     }
 
+    // Ctrl does nothing special in this list.
+    [AvaloniaFact]
+    public void Enter_WithControl_AddsAtTheEndAndClosesTheDropdown()
+    {
+        var panel = new PanelAddTypes { Interface = typeof(IModulator) };
+        var toggle = OpenModulatorsInPopup(panel, NewHistory());
+        var manager = (PrefabManager)toggle.DataContext!;
+        manager.AddItem(typeof(RandomModulator));
+        panel.List.SearchText = "lfo";
+        Dispatcher.UIThread.RunJobs();
+
+        ((Window)TopLevel.GetTopLevel(toggle)!).Press(PhysicalKey.Enter, RawInputModifiers.Control);
+        TestServiceProviderFactory.Pump();
+
+        Assert.Equal([typeof(RandomModulator), typeof(LFOModulator)], manager.ManagerData.Items.Select(item => item.GetType()));
+        Assert.False(toggle.IsChecked);
+    }
+
     private static List<object?> Offered(PanelAddTypes panel) =>
-        panel.List.Groups!.SelectMany(group => group.Items).Select(item => item.Value).ToList();
+        panel.List.Groups!.SelectMany(group => group.Items).Select(item => (object?)((TreeAdd)item.Value!).Type).ToList();
 
     [AvaloniaFact]
     public void Offer_ATypeOfThePanelOwner_OffersIt()
@@ -351,7 +404,7 @@ public class PanelAddTypesTests : IDisposable
             Dispatcher.UIThread.RunJobs();
             toggle.IsChecked = true;
             Dispatcher.UIThread.RunJobs();
-            Assert.Equal("内部", panel.List.VisibleTexts[0]);
+            Assert.Contains(ItemsOf(panel), item => item.TypeLabel == "内部");
 
             foreach (var text in new[] { "step", "步进", "internal step", "内部 步进" })
             {

@@ -13,6 +13,7 @@ using CMiX.Core.Texturing.Sources;
 using CMiX.Studio.Avalonia.Shell.Logs;
 using CMiX.Studio.Avalonia.Shell.Prompts;
 using CMiX.Studio.Avalonia.Tests.Support;
+using CMiX.Studio.Avalonia.Tree.Add;
 using CMiX.Studio.Avalonia.Views.Prefabs;
 using CMiX.Studio.Avalonia.Views.Shell.Menus;
 using CMiX.UI.Tests.Support;
@@ -55,7 +56,7 @@ public class NewProjectTests : IDisposable
 
         var panel = window.GetVisualDescendants().OfType<PanelAddTypes>()
             .Single(p => ReferenceEquals(p.DataContext, manager));
-        var item = panel.List.Groups!.SelectMany(group => group.Items).Single(i => (i.Value as Type) == prefabType);
+        var item = panel.List.Groups!.SelectMany(group => group.Items).Single(i => ((TreeAdd)i.Value!).Type == prefabType);
 
         // A search shows the item in one level, also when its group opens beside its entry.
         panel.List.SearchText = item.Text;

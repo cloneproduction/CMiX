@@ -6,6 +6,7 @@ using System.Collections.Generic;
 using System.Linq;
 using CMiX.Core.Compositing;
 using CMiX.Core.Entities;
+using CMiX.Core.Modulation.Modulators;
 using CMiX.Core.Prefabs;
 using CMiX.Core.Prefabs.Managers;
 using CMiX.Core.Rendering.Cameras;
@@ -53,22 +54,8 @@ public sealed class TreeAddCatalogue
         TreeAdd EntryOfType(Type type, TreeCategory category) =>
             Entry(type, TreeAddIds.ForType(type), AddableTypes.LabelOf(type), AddableTypes.ShownLabelOf(type), category);
 
-        TreeAddGroup Held(TreeCategory category, IReadOnlyList<Type> types)
-        {
-            var name = TreeCategories.Label(category, 1);
-            return new TreeAddGroup("group.add-" + name.ToLowerInvariant(), UiText.Of(name), category, types.Select(type => EntryOfType(type, category)).ToList())
-            {
-                EnglishHeader = name
-            };
-        }
-
-        TreeAddGroup ByCategory<TCategory>(TreeCategory kind, Type interfaceType, Func<Type, TCategory> categoryOf)
-            where TCategory : struct, Enum
-        {
-            var name = TreeCategories.Label(kind, 1);
-            var categories = CategoryEntries(AddableTypes.ForInterface(interfaceType), categoryOf, kind, type => EntryOfType(type, kind));
-            return new TreeAddGroup("group.add-" + name.ToLowerInvariant(), UiText.Of(name), kind, categories) { EnglishHeader = name };
-        }
+        TreeAddGroup Held(TreeCategory kind, IReadOnlyList<Type> types) =>
+            GroupOfKind(kind, EntriesOf(kind, types, type => EntryOfType(type, kind)));
 
         var content = AddableTypes.ContentTypes.Select(type =>
         {
@@ -89,15 +76,48 @@ public sealed class TreeAddCatalogue
                 Entry(typeof(Layer), TreeAddIds.Layer, "Scene", UiText.Of("Scene"), TreeCategory.Composable),
             ]) { EnglishHeader = composable, IsBasic = true },
             new TreeAddGroup("group.content", UiText.Of("Content"), TreeCategory.Entity, content) { EnglishHeader = "Content", IsBasic = true },
-            ByCategory(TreeCategory.Texture, typeof(ITextureSource), SourceCategoryAttribute.Of),
-            ByCategory(TreeCategory.Filter, typeof(ITextureFilter), FilterCategoryAttribute.Of),
+            Held(TreeCategory.Texture, AddableTypes.ForInterface(typeof(ITextureSource))),
+            Held(TreeCategory.Filter, AddableTypes.ForInterface(typeof(ITextureFilter))),
             Held(TreeCategory.Modifier, AddableTypes.AllModifiers()),
         ];
     }
 
-    // One entry per category that has a type, in the order of the enum. An entry holds the types of its
-    // category. EntryOf gives the entry of one type. The Add panel of the tree and the Add Filter button of a card share it.
-    public static IReadOnlyList<TreeAdd> CategoryEntries<TCategory>(IReadOnlyList<Type> types, Func<Type, TCategory> categoryOf, TreeCategory kind, Func<Type, TreeAdd> entryOf)
+    // The types that an Add button of a list offers. A pick runs the add with the type. Types of no kind have no header.
+    public static TreeAddGroup GroupOf(IReadOnlyList<Type> types, Action<Type> add)
+    {
+        var kinds = types.Select(TreeCategories.OfType).Distinct().ToList();
+        var kind = kinds.Count == 1 ? kinds[0] : null;
+
+        TreeAdd EntryOf(Type type) =>
+            new(TreeAddIds.ForType(type), AddableTypes.ShownLabelOf(type), () => add(type), kind, Enabled: true)
+            {
+                EnglishHeader = AddableTypes.LabelOf(type),
+                Type = type
+            };
+
+        if (kind is { } known)
+            return GroupOfKind(known, EntriesOf(known, types, EntryOf));
+
+        return new TreeAddGroup("group.add", string.Empty, null, types.Select(EntryOf).ToList());
+    }
+
+    private static TreeAddGroup GroupOfKind(TreeCategory kind, IReadOnlyList<TreeAdd> entries)
+    {
+        var name = TreeCategories.Label(kind, 1);
+        return new TreeAddGroup("group.add-" + name.ToLowerInvariant(), UiText.Of(name), kind, entries) { EnglishHeader = name };
+    }
+
+    // The textures, the filters and the modulators have categories. The other kinds have one entry per type.
+    private static IReadOnlyList<TreeAdd> EntriesOf(TreeCategory kind, IReadOnlyList<Type> types, Func<Type, TreeAdd> entryOf) => kind switch
+    {
+        TreeCategory.Texture => CategoryEntries(types, SourceCategoryAttribute.Of, kind, entryOf),
+        TreeCategory.Filter => CategoryEntries(types, FilterCategoryAttribute.Of, kind, entryOf),
+        TreeCategory.Modulator => CategoryEntries(types, ModulatorCategoryAttribute.Of, kind, entryOf),
+        _ => types.Select(entryOf).ToList()
+    };
+
+    // One entry per category that has a type, in the order of the enum. An entry holds the types of its category.
+    private static IReadOnlyList<TreeAdd> CategoryEntries<TCategory>(IReadOnlyList<Type> types, Func<Type, TCategory> categoryOf, TreeCategory kind, Func<Type, TreeAdd> entryOf)
         where TCategory : struct, Enum
     {
         var prefix = TreeCategories.Label(kind, 1).ToLowerInvariant() + "-";

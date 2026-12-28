@@ -34,7 +34,7 @@ public class ListGroupedSearchTests
         ["Orbit", "Target", "Zoom", "Alpha", "Color", "Visibility", "Flip", "Grid", "Rotation", "Scale"];
 
     private static PickerGroup Group(string header, string[] names, string kind) =>
-        new(header, names.Select(name => new PickerItem(name, name)).ToList(), kind);
+        new(header, names.Select(name => new PickerItem(name, name) { Kind = kind }).ToList());
 
     private static (Window Window, ListGroupedSearch List, List<PickerPickedEventArgs> Picks) Show() => Show(NewList());
 
@@ -275,10 +275,10 @@ public class ListGroupedSearchTests
     }
 
     [AvaloniaFact]
-    public void Show_AnItemWithItsOwnKind_ShowsTheIconOfTheItemElseTheIconOfTheGroup()
+    public void Show_AnItemWithItsOwnKind_ShowsItsIconAndTheOtherItemKeepsAnEmptyCell()
     {
         var list = NewList();
-        list.Groups = [new PickerGroup(string.Empty, [new PickerItem("Blur", "Blur") { Kind = "filter" }, new PickerItem("Orbit", "Orbit")], "modifier")];
+        list.Groups = [new PickerGroup(string.Empty, [new PickerItem("Blur", "Blur") { Kind = "filter" }, new PickerItem("Orbit", "Orbit")])];
         Show(list);
         list.UpdateLayout();
 
@@ -291,7 +291,7 @@ public class ListGroupedSearchTests
     [AvaloniaFact]
     public void Show_AGroupWithOnlyDisabledItems_IsDimmed()
     {
-        var list = ShowFlat(new PickerGroup("Nothing", [new PickerItem("Never", IsEnabled: false)], "content"));
+        var list = ShowFlat(new PickerGroup("Nothing", [new PickerItem("Never", IsEnabled: false)]));
 
         var header = EntryWithText(list, "Nothing");
 

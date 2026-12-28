@@ -7,8 +7,8 @@ using System.Linq;
 
 namespace CMiX.UI.Controls.Pickers;
 
-// A group of entries under one header. The list gives Kind to KindIconKey for the kind icon of each entry with no Kind of its own.
-public sealed record PickerGroup(string Header, IReadOnlyList<PickerItem> Items, object? Kind = null)
+// A group of entries under one header.
+public sealed record PickerGroup(string Header, IReadOnlyList<PickerItem> Items)
 {
     // The line that the list shows when it opened the group and the group has no item.
     public string? EmptyText { get; init; }

@@ -12,11 +12,8 @@ using CMiX.Core.Modulation.Modulators;
 using CMiX.Core.Prefabs.Managers;
 using CMiX.Core.Rendering.Cameras;
 using CMiX.Core.Rendering.Lights;
-using CMiX.Core.Texturing.Filters;
-using CMiX.Core.Texturing.Sources;
 using CMiX.Studio.Avalonia.Tree.Kinds;
 using CMiX.Studio.Avalonia.Tree.Nodes;
-using CMiX.UI.Controls.Pickers;
 using CMiX.UI.Language;
 
 namespace CMiX.Studio.Avalonia.Tree.Add;
@@ -51,44 +48,6 @@ public static class AddableTypes
             .GetTypes()
             .Where(IsAddable)
             .Where(interfaceType.IsAssignableFrom));
-
-    // The modulators, the texture filters and the texture sources give one group for each category, in the order of their
-    // category enum. Other types give one group with no header.
-    // The value of an entry is its type. The entries keep the order of the types, which is the order of the English names.
-    public static IReadOnlyList<PickerGroup> GroupsOf(IReadOnlyList<Type> types)
-    {
-        if (types.Count == 0)
-            return [GroupOf(string.Empty, types, null)];
-
-        if (types.All(typeof(IModulator).IsAssignableFrom))
-            return GroupsByCategory(types, ModulatorCategoryAttribute.Of, TreeCategory.Modulator);
-
-        if (types.All(typeof(ITextureFilter).IsAssignableFrom))
-            return GroupsByCategory(types, FilterCategoryAttribute.Of, TreeCategory.Filter);
-
-        if (types.All(typeof(ITextureSource).IsAssignableFrom))
-            return GroupsByCategory(types, SourceCategoryAttribute.Of, TreeCategory.Texture);
-
-        return [GroupOf(string.Empty, types, null)];
-    }
-
-    private static IReadOnlyList<PickerGroup> GroupsByCategory<TCategory>(IEnumerable<Type> types, Func<Type, TCategory> categoryOf, TreeCategory kind)
-        where TCategory : struct, Enum =>
-        types
-            .GroupBy(categoryOf)
-            .OrderBy(group => group.Key)
-            .Select(group => GroupOf(group.Key.ToString(), group, kind))
-            .ToList();
-
-    private static PickerGroup GroupOf(string header, IEnumerable<Type> types, TreeCategory? kind)
-    {
-        var shownHeader = UiText.Of(header);
-
-        PickerItem ItemOf(Type type) =>
-            new(ShownLabelOf(type), type) { EnglishText = LabelOf(type), Path = AddSearchPath.Of(shownHeader, header) };
-
-        return new(shownHeader, types.Select(ItemOf).ToList(), kind);
-    }
 
     private static readonly string[] Suffixes = ["Modifier", "Modulator"];
 

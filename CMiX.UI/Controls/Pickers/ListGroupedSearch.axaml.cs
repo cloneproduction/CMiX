@@ -109,10 +109,10 @@ public partial class ListGroupedSearch : UserControl, IPickerEntries
         set => SetValue(SelectedValueProperty, value);
     }
 
-    // The key of the category icon of a header, from the Kind of the group. A header shows no icon when it gives null.
+    // The key of the kind icon of an entry, from the Kind of its item. The entry shows no icon when it gives null.
     public Func<object?, string?>? KindIconKey { get; set; }
 
-    // The color of the kind icon of an entry, from the Kind of the group. The icon has the color of its text when it gives null.
+    // The color of the kind icon of an entry, from the Kind of its item. The icon has the color of its text when it gives null.
     public Func<object?, IBrush?>? KindIconBrush { get; set; }
 
     // True: a pick with Ctrl raises Picked and leaves the popup open. False (the default): every pick closes the popup.
@@ -282,7 +282,7 @@ public partial class ListGroupedSearch : UserControl, IPickerEntries
                 Add(new EntryRef(group, null, build.HeaderEntry(group)));
 
             foreach (var item in group.Items)
-                Add(new EntryRef(group, item, build.EntryOfItem(group, item)));
+                Add(new EntryRef(group, item, build.EntryOfItem(item)));
         }
 
         MarkSelected();

@@ -3,6 +3,8 @@
 
 using CMiX.Core.Compositing;
 using CMiX.Core.Entities;
+using CMiX.Core.Modulation.Modifiers;
+using CMiX.Core.Modulation.Modulators;
 using CMiX.Core.Prefabs;
 using CMiX.Core.Prefabs.Managers;
 using CMiX.Core.Texturing.Filters;
@@ -147,5 +149,43 @@ public class TreeAddCatalogueTests
         Select(scene.A);
         catalogue.AddAt(EntryOf(typeof(Image)).Places.Other!, typeof(Image));
         Assert.Equal(1, Assert.IsType<Image>(ItemsOf(scene.Project.CompositionManager)[0]).SelectedOutput.Value);
+    }
+
+    // The headers of the categories of the group, or its own header when it has no category.
+    private static string[] HeadersOf(TreeAddGroup group) =>
+        group.Items.Select(item => item.Group?.EnglishHeader ?? group.EnglishHeader).Distinct().ToArray();
+
+    [Fact]
+    public void GroupOf_TheKindsWithCategories_HoldsTheTypesInTheirCategories()
+    {
+        var modulators = TreeAddCatalogue.GroupOf([typeof(LFOModulator), typeof(RedisFloatModulator), typeof(RandomModulator)], _ => { });
+        var textures = TreeAddCatalogue.GroupOf(AddableTypes.ForInterface(typeof(ITextureSource)), _ => { });
+        var filters = TreeAddCatalogue.GroupOf(AddableTypes.ForInterface(typeof(ITextureFilter)), _ => { });
+
+        Assert.Equal(["Internal", "External"], HeadersOf(modulators));
+        Assert.Equal(["LFO", "Random", "Redis Float"], modulators.Leaves.Select(leaf => leaf.Header));
+        Assert.Equal(Enum.GetNames<SourceCategory>(), HeadersOf(textures));
+        Assert.Equal(Enum.GetNames<FilterCategory>(), HeadersOf(filters));
+        Assert.All(filters.Items, item => Assert.All(item.Group!.Items, leaf => Assert.Equal(item.EnglishHeader, FilterCategoryAttribute.Of(leaf.Type!).ToString())));
+    }
+
+    [Fact]
+    public void GroupOf_TheModifiers_HoldsTheTypesWithNoCategory()
+    {
+        var group = TreeAddCatalogue.GroupOf([typeof(TranslateModifier), typeof(AlphaModifier)], _ => { });
+
+        Assert.Equal(["Modifier"], HeadersOf(group));
+        Assert.Equal([typeof(TranslateModifier), typeof(AlphaModifier)], group.Items.Select(item => item.Type));
+    }
+
+    [Fact]
+    public void GroupOf_AType_RunsTheAddWithTheType()
+    {
+        var added = new List<Type>();
+        var group = TreeAddCatalogue.GroupOf([typeof(TranslateModifier), typeof(AlphaModifier)], added.Add);
+
+        group.Items[1].Execute!();
+
+        Assert.Equal([typeof(AlphaModifier)], added);
     }
 }

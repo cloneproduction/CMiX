@@ -3,6 +3,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using Avalonia;
 using Avalonia.Controls;
 using CMiX.Core.Prefabs.Managers;
@@ -13,7 +14,7 @@ using CMiX.UI.Menus;
 
 namespace CMiX.Studio.Avalonia.Views.Shell.Menus;
 
-// The types that the user can add, in a grouped search list. A pick adds the type to the PrefabManager of the DataContext.
+// The types that the user can add, in the flat list of the Add panel. A pick adds the type to the PrefabManager of the DataContext.
 public partial class PanelAddTypes : UserControl
 {
     public static readonly StyledProperty<Type> PanelOwnerProperty =
@@ -45,7 +46,7 @@ public partial class PanelAddTypes : UserControl
     public PanelAddTypes()
     {
         InitializeComponent();
-        list.KindIconKey = PanelAdd.IconKeyOf;
+        list.KindIconKey = IconKeyOf;
         list.KindIconBrush = kind => PanelAdd.IconBrushOf(tone, kind);
         list.Picked += OnPicked;
         MenuAnchor.SetIsAnchor(list.SearchField, true);
@@ -54,7 +55,10 @@ public partial class PanelAddTypes : UserControl
     // For the tests.
     internal ListGroupedSearch List => list;
 
-    // The groups are built again each time the popup shows, so the Recent group holds the last adds.
+    // A list of modifiers has no kind icons.
+    private static string? IconKeyOf(object? kind) => kind is TreeCategory.Modifier ? null : PanelAdd.IconKeyOf(kind);
+
+    // The list is built again each time the popup shows, so the Recent group holds the last adds.
     protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
     {
         base.OnAttachedToVisualTree(e);
@@ -71,23 +75,18 @@ public partial class PanelAddTypes : UserControl
         else
             return;
 
-        list.Groups = PanelAdd.WithRecentFirst(AddableTypes.GroupsOf(types), PanelAdd.RecentAddsOf(this), IdOf);
-    }
-
-    private static string? IdOf(PickerItem item)
-    {
-        if (item.Value is Type type)
-            return TreeAddIds.ForType(type);
-
-        return null;
+        var items = PanelAdd.ItemsOf([TreeAddCatalogue.GroupOf(types, AddItem)]).ToList();
+        list.Groups = PanelAdd.WithRecentFirst(items, PanelAdd.RecentAddsOf(this));
     }
 
     private void OnPicked(object? sender, PickerPickedEventArgs e)
     {
-        if (DataContext is PrefabManager manager && e.Item.Value is Type type)
-        {
-            PanelAdd.RecentAddsOf(this)?.Remember(TreeAddIds.ForType(type));
-            manager.AddItemCommand.Execute(type);
-        }
+        if (DataContext is not PrefabManager || e.Item.Value is not TreeAdd { Execute: { } execute } add)
+            return;
+
+        PanelAdd.RecentAddsOf(this)?.Remember(add.Id);
+        execute();
     }
+
+    private void AddItem(Type type) => ((PrefabManager)DataContext!).AddItemCommand.Execute(type);
 }

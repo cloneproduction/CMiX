@@ -92,26 +92,27 @@ public sealed class PanelAdd
         return topLevel;
     }
 
-    // The groups with the Recent group first: the items of the last adds that the groups hold, newest first.
-    // Its items are the items of their own groups, so a search shows each one once. No Recent group when no item fits.
-    internal static IReadOnlyList<PickerGroup> WithRecentFirst(IReadOnlyList<PickerGroup> groups, RecentAddsState? recentAdds, Func<PickerItem, string?> idOf)
+    // One group with no header, with the Recent group first: the items of the last adds, newest first.
+    // Its items are the items of the group, so a search shows each one once. No Recent group when no item fits.
+    internal static IReadOnlyList<PickerGroup> WithRecentFirst(IReadOnlyList<PickerItem> items, RecentAddsState? recentAdds)
     {
+        var group = new PickerGroup(string.Empty, items);
         if (recentAdds is null)
-            return groups;
+            return [group];
 
         var itemsById = new Dictionary<string, PickerItem>();
-        foreach (var item in groups.SelectMany(group => group.Items))
+        foreach (var item in items)
         {
-            if (idOf(item) is { } id)
+            if (IdOf(item) is { } id)
                 itemsById.TryAdd(id, item);
         }
 
         var ids = recentAdds.IdsAmong(itemsById.Keys.ToHashSet());
         if (ids.Count == 0)
-            return groups;
+            return [group];
 
         var recent = new PickerGroup(RecentHeader, ids.Select(id => itemsById[id]).ToList());
-        return [recent, .. groups];
+        return [recent, group];
     }
 
     public bool IsOpen => flyout.IsOpen;
@@ -201,7 +202,7 @@ public sealed class PanelAdd
     private void ShowItems(IReadOnlyList<PickerItem> everyAdd)
     {
         list.NoMatchText = text => ReasonOf(text, everyAdd);
-        list.Groups = WithRecentFirst([new PickerGroup(string.Empty, everyAdd.Where(HasPlace).ToList())], recentAdds, IdOf);
+        list.Groups = WithRecentFirst(everyAdd.Where(HasPlace).ToList(), recentAdds);
     }
 
     // Shows other groups in the open panel, with an empty search field. The list of the existing items stays when it is open.
@@ -261,7 +262,7 @@ public sealed class PanelAdd
     }
 
     // The basic adds in their order, then every other add from A to Z by its shown name.
-    private static IEnumerable<PickerItem> ItemsOf(IReadOnlyList<TreeAddGroup> groups)
+    internal static IEnumerable<PickerItem> ItemsOf(IReadOnlyList<TreeAddGroup> groups)
     {
         var basics = groups.Where(group => group.IsBasic).SelectMany(group => DirectAddsOf(group).Concat(OpenersOf(group)));
         var others = groups.Where(group => !group.IsBasic).SelectMany(group => DirectAddsOf(group).Concat(HeldAddsOf(group)))
@@ -317,7 +318,7 @@ public sealed class PanelAdd
         {
             EnglishText = add.EnglishHeader,
             Path = AddSearchPath.Of(top.Header, nearest.Header, top.EnglishHeader, nearest.EnglishHeader),
-            TypeLabel = nearest.Header,
+            TypeLabel = nearest.Header.Length > 0 ? nearest.Header : null,
             Kind = KindOf(add)
         };
 
