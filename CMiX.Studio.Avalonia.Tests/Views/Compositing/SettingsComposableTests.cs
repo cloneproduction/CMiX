@@ -22,7 +22,7 @@ using Layer = CMiX.Core.Compositing.Layer;
 
 namespace CMiX.Studio.Avalonia.Tests.Views.Compositing;
 
-// The settings of a composition or of a layer are one view. The lists and the inspector show it.
+// The settings of a composition or of a layer are one view. The inspector shows it.
 // The settings panels bind a Layer and a Composition by the same property names. A wrong name fails only at run time.
 public class SettingsComposableTests : IDisposable
 {
@@ -56,21 +56,6 @@ public class SettingsComposableTests : IDisposable
         Dispatcher.UIThread.RunJobs();
 
         Assert.True(mask.IsVisible);
-    }
-
-    [AvaloniaFact]
-    public void Select_AnItemInTheLists_ShowsThisView()
-    {
-        var (_, _, viewModel) = windows.ShowMainWindow();
-        viewModel.Project.CompositionManager.AddItem(typeof(Composition));
-        var list = new ListComposable { ItemType = typeof(Composition), DataContext = viewModel.Project.CompositionManager };
-        windows.Add(new Window { Content = list, Width = 400, Height = 600 }).Show();
-        TestServiceProviderFactory.Pump();
-
-        var settings = list.GetVisualDescendants().OfType<SettingsComposable>().ToList();
-
-        Assert.NotEmpty(settings);
-        Assert.All(settings, view => Assert.Same(viewModel.Project.CompositionManager.SelectedItem, view.DataContext));
     }
 
     [AvaloniaTheory]

@@ -62,9 +62,6 @@ public class PseudoLanguageTests : IDisposable
     // The views that the test does not open, and the reason.
     private static readonly (string View, string Reason)[] NotOpened =
     [
-        ("Compositing/EntryComposable", "in the toolbar of the tree, which is always hidden"),
-        ("Compositing/ListComposable", "in the toolbar of the tree, which is always hidden"),
-        ("Compositing/ToolbarComposable", "in the toolbar of the tree, which is always hidden"),
         ("Tree/ToolbarProjectTree", "always hidden"),
         ("Shell/Dialogs/DialogMessage", "opens on a question to the user"),
         ("Texturing/Texture", "it only picks the view of a texture source, and the test opens each of them"),

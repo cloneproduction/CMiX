@@ -12,7 +12,7 @@ using CMiX.UI.Values;
 
 namespace CMiX.UI.Entries;
 
-// The key hints of the parts of a card header and of an entry, and of the buttons of a header. They say what a press does today.
+// The key hints of the parts of a card header and of its buttons. They say what a press does today.
 public static class EntryKeyHints
 {
     public const string DoubleClick = "Double click";
@@ -39,19 +39,6 @@ public static class EntryKeyHints
 
         var icon = HintsOf(Open, null, null, menu);
         return new EntryPartHints(icon, icon, HintsOf(Select, move, rename, menu), HintsOf(SelectAndOpen, move, null, menu));
-    }
-
-    // An entry has nothing to open: a click on its icons or its empty area selects it.
-    public static EntryPartHints OfEntry(Control entry, EntryContent content)
-    {
-        var move = MoveOf(entry);
-        var menu = MenuOf(entry);
-        KeyHint? rename = null;
-        if (!content.IsReadOnly)
-            rename = Rename;
-
-        var empty = HintsOf(Select, move, null, menu);
-        return new EntryPartHints(empty, empty, HintsOf(Select, move, rename, menu), empty);
     }
 
     // The item moves only in a list that can move its items.

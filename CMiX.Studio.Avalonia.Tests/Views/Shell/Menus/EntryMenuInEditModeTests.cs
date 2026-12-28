@@ -7,24 +7,20 @@ using Avalonia.VisualTree;
 using CMiX.Core.Entities;
 using CMiX.Core.Prefabs.Managers;
 using CMiX.Studio.Avalonia.Tests.Support;
-using CMiX.Studio.Avalonia.Views;
-using CMiX.Studio.Avalonia.Views.Compositing;
 using CMiX.Studio.Avalonia.Views.Prefabs;
 using CMiX.Studio.Avalonia.Views.Shell.Menus;
 using CMiX.UI.Controls.Texts;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
-using Composition = CMiX.Core.Compositing.Composition;
-using Layer = CMiX.Core.Compositing.Layer;
 
 namespace CMiX.Studio.Avalonia.Tests.Views.Shell.Menus;
 
 // The menu of an entry never opens while the name of the entry is in the edit mode. This holds for every kind of list.
 public class EntryMenuInEditModeTests : IDisposable
 {
-    public enum EntryKind { LayerList, SlotList, RepositoryList }
+    public enum EntryKind { SlotList, RepositoryList }
 
-    public static TheoryData<EntryKind> Kinds => [EntryKind.LayerList, EntryKind.SlotList, EntryKind.RepositoryList];
+    public static TheoryData<EntryKind> Kinds => [EntryKind.SlotList, EntryKind.RepositoryList];
 
     private readonly TestWindows windows = new();
 
@@ -32,39 +28,15 @@ public class EntryMenuInEditModeTests : IDisposable
 
     private Control FirstEntry(EntryKind kind)
     {
-        var provider = TestServiceProviderFactory.Create();
-        Control view;
-        Func<Control> entry;
-
-        if (kind == EntryKind.LayerList)
-        {
-            var compositions = provider.GetRequiredService<PrefabManager>();
-            compositions.AddItem(typeof(Composition));
-            var layers = ((Composition)compositions.SelectedItem).LayerManager;
-            layers.AddItem(typeof(Layer));
-            view = new ListComposable { ItemType = typeof(Layer), DataContext = layers };
-            entry = () => view.GetVisualDescendants().OfType<EntryComposable>().First();
-        }
-        else
-        {
-            var manager = provider.GetRequiredService<PrefabManager>();
-            view = kind == EntryKind.SlotList
-                ? new ListPrefabSlot { DataContext = manager, EntryMenu = EntryMenuKind.Slot }
-                : new ListRepository { DataContext = manager, ItemsSource = manager.ManagerData.Items, EntryMenu = EntryMenuKind.Repository };
-            windows.Add(new Window { Content = view, Width = 500, Height = 600 }).Show();
-            Dispatcher.UIThread.RunJobs();
-            manager.AddItem(typeof(Entity));
-            Dispatcher.UIThread.RunJobs();
-            entry = () => view.GetVisualDescendants().OfType<ListBoxItem>().First();
-        }
-
-        if (kind == EntryKind.LayerList)
-        {
-            windows.Add(new Window { Content = view, Width = 500, Height = 600 }).Show();
-            Dispatcher.UIThread.RunJobs();
-        }
-
-        return entry();
+        var manager = TestServiceProviderFactory.Create().GetRequiredService<PrefabManager>();
+        Control view = kind == EntryKind.SlotList
+            ? new ListPrefabSlot { DataContext = manager, EntryMenu = EntryMenuKind.Slot }
+            : new ListRepository { DataContext = manager, ItemsSource = manager.ManagerData.Items, EntryMenu = EntryMenuKind.Repository };
+        windows.Add(new Window { Content = view, Width = 500, Height = 600 }).Show();
+        Dispatcher.UIThread.RunJobs();
+        manager.AddItem(typeof(Entity));
+        Dispatcher.UIThread.RunJobs();
+        return view.GetVisualDescendants().OfType<ListBoxItem>().First();
     }
 
     private static void RequestMenuFrom(Control entry)

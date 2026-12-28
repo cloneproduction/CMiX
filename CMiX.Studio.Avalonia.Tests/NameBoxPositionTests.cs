@@ -5,14 +5,16 @@ using Avalonia.Controls.Primitives;
 using Avalonia.Headless.XUnit;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
+using CMiX.Core.Prefabs.Managers;
 using CMiX.Studio.Avalonia.Tests.Support;
-using CMiX.Studio.Avalonia.Views;
-using CMiX.Studio.Avalonia.Views.Compositing;
+using CMiX.Studio.Avalonia.Views.Prefabs;
 using CMiX.Studio.Avalonia.Views.Tree;
 using CMiX.UI.Controls.Collection;
 using CMiX.UI.Controls.Texts;
+using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 using Composition = CMiX.Core.Compositing.Composition;
+using Entity = CMiX.Core.Entities.Entity;
 
 namespace CMiX.Studio.Avalonia.Tests;
 
@@ -152,14 +154,14 @@ public class NameBoxPositionTests : IDisposable
     [AvaloniaFact]
     public void Show_ANameInTheList_PutsTheTextAtTheSamePlaceInBothModes()
     {
-        var (_, _, viewModel) = windows.ShowMainWindow();
-        viewModel.Project.CompositionManager.AddItem(typeof(Composition));
-        var list = new ListComposable { ItemType = typeof(Composition), DataContext = viewModel.Project.CompositionManager };
+        var manager = TestServiceProviderFactory.Create().GetRequiredService<PrefabManager>();
+        manager.AddItem(typeof(Entity));
+        var list = new ListPrefabSlot { DataContext = manager };
         var window = windows.Add(new Window { Content = list, Width = 400, Height = 300 });
         window.Show();
         TestServiceProviderFactory.Pump();
-        var box = list.GetVisualDescendants().OfType<EntryComposable>().First()
-            .GetVisualDescendants().OfType<TextBoxEditable>().First();
+        var box = list.GetVisualDescendants().OfType<EntryIcon>().Single()
+            .GetVisualDescendants().OfType<TextBoxEditable>().Single();
 
         AssertSamePlace(Take(window, box));
     }
