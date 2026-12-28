@@ -11,10 +11,10 @@ never behaviour. The owner must be able to read the result without help.
 ## Before anything
 - Work in the CMiX repository. Its solution is `CMiX.sln`.
 - Read `ARCHITECTURE.md`. Part 1 is the map:
-  the projects, the shapes of the classes today, the flows (edit, sync,
-  undo, selection), the CMiX vocabulary with the names that collide, the
-  known rule violations and the worst classes. Its vocabulary and its
-  facts win over this file where they differ. Check a fact against the
+  the projects, where to find each shape in the code, the flows (edit,
+  sync, undo, selection) and the CMiX vocabulary with the names that
+  collide. Its vocabulary and its facts win over this file where they
+  differ. Check a fact against the
   code before you build on it.
 - Part 2 of that document is a proposal that the owner has not approved.
   Use it for the Place step as a suggestion. Never treat one of its open
@@ -42,23 +42,25 @@ Guardrails:
 - If you do not understand why code exists, ask. Do not delete it on a guess.
 
 ## Shapes
-Every class is exactly one of these. A class that is two at once, or cannot
-say which it is, is the problem to fix.
+A new class is one of these. A class that exists and is two at once is a
+problem only when it does two jobs. By design, these are not one shape:
+- A control of Core (`IControl`): see the parked split in ARCHITECTURE.md.
+- An undo step, a base class and a static class of pure functions: none.
 
 - Model: domain data that owns its children. Knows nothing about UI, undo
   or messaging.
 - ViewModel: state and commands for one piece of UI. Never references a
-  view, never does I/O, no Avalonia types.
+  view, never does I/O, no Avalonia types except the dispatcher, to post to
+  the UI thread.
 - View: XAML plus view-only behaviour (focus, pointer, drag). Holds no
   logic and no data.
 - Service: one capability, a concrete class (notices, dialogs, sync).
-  Holds no UI state. An interface only by the rule of CLAUDE.md: a test
-  replaces it, or it hides Avalonia or the platform.
+  Holds no UI state. An interface only by the rule of CLAUDE.md.
 - Message: a plain record sent between parts or to the engine. No behaviour.
 
 ## Classes
 - One job per class.
-- Constructors only assign fields. No lambdas, no logic.
+- Constructors: the rule of CLAUDE.md.
 - Dependencies are required and injected. No optional parameters, no
   `?? new X()`, no statics.
 - No positional nulls: use a named factory or a smaller constructor.
@@ -84,7 +86,6 @@ say which it is, is the problem to fix.
 ## Patterns
 - Use a pattern only when it removes duplication or deletes more code than
   it adds. Name the pattern when you use one.
-- No interface with a single implementation unless it is a test seam.
 
 ## Tripwires
 These are not targets. Crossing one means stop and ask whether the class or

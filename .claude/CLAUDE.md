@@ -71,6 +71,8 @@ A schema in the chat follows these rules:
   (the shader library), `CMiX.Core/Shaders/README.md` (the enums of the shader pins), `docs/tiled-rendering.md`
   (tiled rendering), and in `CMiX.Hap`: `README.md` (the HAP player), `CMiX.Hap.Nodes/README.md` (its vvvv nodes),
   `CLAUDE.md` (its rules) and `THIRD-PARTY-NOTICES.md` (the notices of its borrowed code).
+- `ARCHITECTURE.md` holds no list of classes and no count of code. It says how to recognize a thing and where the code
+  holds it. The exceptions to a rule are only in the test of that rule.
 
 ## Plans and execution
 
@@ -118,6 +120,12 @@ A schema in the chat follows these rules:
   of `FolderTests`, with a reason for each.
 - CMiX.Core has nullable disabled. The Avalonia projects have it enabled.
 - The UI never waits for Redis. Every store call runs on a background task.
+- Bound data changes only on the UI thread. A call from another thread (Redis, a timer, a file watcher) posts the
+  change and never waits: with `Dispatcher.UIThread.Post` in the Studio, with the action that the host gives in
+  CMiX.Core and CMiX.Foundation.
+- A class ends each subscription to an object that lives longer than itself: in `Dispose`, or when the view leaves
+  the visual tree. The handler is a named method, not a lambda.
+- An async command and an `async void` method catch their errors and write them to the `Log`.
 - StackExchange.Redis stays on 2.8.31, the version the vvvv Redis package ships.
 - No boolean flag parameter: two named methods. No optional parameter that changes what a method does.
   No tuple across a method boundary. A test helper may return a tuple.
