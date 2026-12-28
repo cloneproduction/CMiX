@@ -15,12 +15,12 @@ The users did not understand the first design. This section wins over the rest o
 
 | Part | First design | Now |
 |---|---|---|
-| Place | A row with Tree, List, Curve | The box "Show shortcuts for": Project Tree, Curve Editor |
+| Place | A row with Tree, List, Curve | The box "Area": Project Tree, Curve Editor |
 | Key that does something | A hue for each modifier | Brighter, as a control that is on |
 | Key that the user holds, modifier that is on | Filled with its hue | The white outline |
 | More shortcuts with other modifiers | The letters C, S and A | One dot |
 | Conflict | A muted red dot | A red "!" |
-| Lists | Three columns of cards | Two lists: in the place, everywhere in CMiX |
+| Lists | Three columns of cards | Two cards, the area and Global, with a card for each group |
 | Keyboard | American only | The keyboard language of Windows: American, German, French and others |
 | Low window | The page scrolls | The keyboard becomes smaller, only the lists scroll |
 
