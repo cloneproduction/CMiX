@@ -27,18 +27,17 @@ public sealed class ShortcutKeyboard : ObservableObject
     private Key? pointedKey;
     private Key? pressedKey;
     private Key? clickedKey;
-    private string shownText = string.Empty;
 
     internal ShortcutKeyboard(IReadOnlyList<ShortcutScope> scopes, IKeyboardLanguage language)
     {
         this.language = language;
         entries = scopes.SelectMany(scope => scope.Entries).ToList();
-        var everywhere = new ShortcutColumn("Everywhere in CMiX", scopes.Where(scope => ShortcutMap.IsGlobalScope(scope.Name)).ToList());
+        var everywhere = new ShortcutColumn("Global", scopes.Where(scope => ShortcutMap.IsGlobalScope(scope.Name)).ToList());
         // The List keys also work in the tree.
         Places =
         [
-            new ShortcutPlace("Project Tree", [ColumnOf(scopes, "In the Project Tree", ShortcutMap.TreeScope, ShortcutMap.ListScope), everywhere]),
-            new ShortcutPlace("Curve Editor", [ColumnOf(scopes, "In the Curve Editor", ShortcutMap.CurveScope), everywhere]),
+            new ShortcutPlace("Project Tree", [ColumnOf(scopes, "Project Tree", ShortcutMap.TreeScope, ShortcutMap.ListScope), everywhere]),
+            new ShortcutPlace("Curve Editor", [ColumnOf(scopes, "Curve Editor", ShortcutMap.CurveScope), everywhere]),
         ];
         place = Places[0];
         ClickCommand = new RelayCommand<ShortcutKey>(Click);
@@ -120,13 +119,6 @@ public sealed class ShortcutKeyboard : ObservableObject
         private set => SetProperty(ref pressedKey, value);
     }
 
-    // Says which shortcuts the keys show, in the language of the application.
-    public string ShownText
-    {
-        get => shownText;
-        private set => SetProperty(ref shownText, value);
-    }
-
     public void Press(Key key)
     {
         if (ModifierOf(key) != KeyModifiers.None)
@@ -189,10 +181,23 @@ public sealed class ShortcutKeyboard : ObservableObject
         foreach (var entry in entries)
         {
             entry.IsPicked = IsDrawn(entry) && entry.Gesture!.Key == lit;
+            if (entry == sought && !entry.IsSought)
+                OpenCardsOf(entry);
             entry.IsSought = entry == sought;
         }
+    }
 
-        ShownText = TextOf(shown);
+    // The lists scroll to the line of the entry, so the cards that hold it open.
+    private void OpenCardsOf(ShortcutEntry entry)
+    {
+        foreach (var column in Place.Columns)
+        {
+            foreach (var scope in column.Scopes.Where(scope => scope.Entries.Contains(entry)))
+            {
+                column.IsExpanded = true;
+                scope.IsExpanded = true;
+            }
+        }
     }
 
     // The entries have the order of the columns, so an entry of the place comes before an entry of a global scope.
@@ -224,17 +229,6 @@ public sealed class ShortcutKeyboard : ObservableObject
             return null;
 
         return string.Join('\n', entriesOfKey.Select(entry => $"{KeyGestureToTextConverter.TextOf(entry.Gesture!)}: {UiText.Of(entry.Label)}"));
-    }
-
-    private static string TextOf(KeyModifiers shown)
-    {
-        if (shown == KeyModifiers.None)
-            return UiText.Of("Shortcuts with no modifier");
-
-        var names = new[] { (KeyModifiers.Control, "Ctrl"), (KeyModifiers.Shift, "Shift"), (KeyModifiers.Alt, "Alt") }
-            .Where(modifier => shown.HasFlag(modifier.Item1))
-            .Select(modifier => modifier.Item2);
-        return UiText.Format("Shortcuts with {0}", string.Join('+', names));
     }
 
     // The modifiers of the pointed entry, else the held and the locked ones.

@@ -16,6 +16,7 @@ using CMiX.Studio.Avalonia.Views;
 using CMiX.Studio.Avalonia.Views.Shell.Settings;
 using CMiX.Studio.Avalonia.Views.Shell.Windows;
 using CMiX.UI.Controls.Texts;
+using CMiX.UI.Panels;
 using CMiX.UI.Tests.Support;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
@@ -69,9 +70,9 @@ public class SettingsShortcutTests : IDisposable
     }
 
     [AvaloniaTheory]
-    [InlineData("Project Tree", new[] { "Find and open", "Change entries", "Edit", "File", "Window" })]
-    [InlineData("Curve Editor", new[] { "Points and grid", "Edit", "File", "Window" })]
-    public void Pick_APlace_ShowsItsScopesAndTheGlobalScopes(string name, string[] headings)
+    [InlineData("Project Tree", new[] { "Project Tree", "Tree", "Entries", "Global", "Edit", "File", "Window" })]
+    [InlineData("Curve Editor", new[] { "Curve Editor", "Curve", "Global", "Edit", "File", "Window" })]
+    public void Pick_APlace_ShowsItsScopesAndTheGlobalScopes(string name, string[] cards)
     {
         var (map, settings, view) = Show();
         var places = view.FindControl<ComboBox>("placeComboBox")!;
@@ -80,8 +81,7 @@ public class SettingsShortcutTests : IDisposable
         Dispatcher.UIThread.RunJobs();
 
         Assert.Equal(name, settings.Keyboard.Place.Name);
-        Assert.Equal(headings, view.GetVisualDescendants().OfType<TextBlock>().Where(text => text.Classes.Contains("heading")).Select(text => text.Text));
-        Assert.Equal([$"In the {name}", "Everywhere in CMiX"], VisibleTexts.Of(view.FindControl<ItemsControl>("titleList")!));
+        Assert.Equal(cards, view.GetVisualDescendants().OfType<ExpanderIndented>().Select(card => card.Header as string));
         Assert.Contains(name, VisibleTexts.Of(places));
         Assert.Equal(map["Edit.Undo"], Box(view, "Edit.Undo").Gesture);
     }
@@ -397,12 +397,60 @@ public class SettingsShortcutTests : IDisposable
         var drawing = view.GetVisualDescendants().OfType<PanelKeyboardKeys>().Single();
         var width = new Rect(drawing.Bounds.Size).TransformToAABB(drawing.TransformToVisual(view)!.Value).Width;
         Assert.True(width >= drawing.Bounds.Width, $"The keyboard has {width} and it wants {drawing.Bounds.Width}.");
-        Assert.All(["shownText", "moreText"], name =>
+        var text = view.FindControl<TextBlock>("moreText")!;
+        Assert.True(text.Bounds.Width >= text.TextLayout.WidthIncludingTrailingWhitespace - 0.5, "The text of the bar is cut.");
+    }
+
+    [AvaloniaFact]
+    public void Show_TheLists_AreCardsOverTheFullWidth()
+    {
+        var (_, _, view, _) = ShowInPreferences();
+        var scroller = ListsOf(view);
+        var cards = view.GetVisualDescendants().OfType<ExpanderIndented>().Where(card => card.DataContext is ShortcutColumn).ToList();
+        double LeftOf(Control control) => control.TranslatePoint(new Point(0, 0), scroller)!.Value.X;
+        Color ColorOf(ExpanderIndented card) => ((ISolidColorBrush)card.Background!).Color;
+        Color Token(string key) => ((ISolidColorBrush)Application.Current!.FindResource(key)!).Color;
+
+        Assert.Equal(2, cards.Count);
+        Assert.Equal(0, LeftOf(cards[0]), 0.5);
+        Assert.Equal(cards[0].Bounds.Width, cards[1].Bounds.Width, 0.5);
+        Assert.Equal(scroller.Viewport.Width, LeftOf(cards[1]) + cards[1].Bounds.Width, 0.5);
+        Assert.All(cards, card => Assert.Equal(Token("SurfaceCardBrush"), ColorOf(card)));
+        var groups = view.GetVisualDescendants().OfType<ExpanderIndented>().Where(card => card.DataContext is ShortcutScope).ToList();
+        Assert.All(groups, group => Assert.Equal(Token("SurfaceRaisedBrush"), ColorOf(group)));
+    }
+
+    [AvaloniaFact]
+    public void KeyDown_AKeyInAClosedCardTwoTimes_OpensItAndScrollsToTheLine()
+    {
+        var (_, window, view, keyboard) = ShowInPreferences();
+        var scroller = ListsOf(view);
+        var line = Box(view, "List.Remove");
+        var column = keyboard.Place.Columns[0];
+
+        for (var turn = 0; turn < 2; turn++)
         {
-            var text = view.FindControl<TextBlock>(name)!;
-            Assert.DoesNotContain(text.TextLayout.TextLines, line => line.HasCollapsed);
-            Assert.True(text.Bounds.Width >= text.TextLayout.WidthIncludingTrailingWhitespace - 0.5, $"{name} is cut.");
-        });
+            column.IsExpanded = false;
+            Settle();
+            scroller.Offset = default;
+
+            Press(window, Key.Delete, RawInputModifiers.None);
+            Release(window, Key.Delete);
+            Settle();
+
+            Assert.True(line.IsEffectivelyVisible);
+            var top = line.TranslatePoint(new Point(0, 0), scroller)!.Value.Y;
+            Assert.InRange(top, 0, scroller.Bounds.Height - line.Bounds.Height + 0.5);
+        }
+
+        void Settle()
+        {
+            for (var frame = 0; frame < 30; frame++)
+            {
+                AvaloniaHeadlessPlatform.ForceRenderTimerTick();
+                TestServiceProviderFactory.Pump();
+            }
+        }
     }
 
     [AvaloniaFact]

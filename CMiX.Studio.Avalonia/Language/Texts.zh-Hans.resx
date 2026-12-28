@@ -471,9 +471,6 @@
   <data name="Change" xml:space="preserve">
     <value>更改</value>
   </data>
-  <data name="Change entries" xml:space="preserve">
-    <value>更改条目</value>
-  </data>
   <data name="Channel" xml:space="preserve">
     <value>通道</value>
   </data>
@@ -939,6 +936,9 @@
   <data name="Entity Type" xml:space="preserve">
     <value>实体类型</value>
   </data>
+  <data name="Entries" xml:space="preserve">
+    <value>条目</value>
+  </data>
   <data name="Erode" xml:space="preserve">
     <value>腐蚀</value>
   </data>
@@ -950,9 +950,6 @@
   </data>
   <data name="Euclid" xml:space="preserve">
     <value>欧几里得</value>
-  </data>
-  <data name="Everywhere in CMiX" xml:space="preserve">
-    <value>在 CMiX 的任何位置</value>
   </data>
   <data name="Exclusion" xml:space="preserve">
     <value>排除</value>
@@ -1040,9 +1037,6 @@
   </data>
   <data name="Filters" xml:space="preserve">
     <value>滤镜</value>
-  </data>
-  <data name="Find and open" xml:space="preserve">
-    <value>查找和打开</value>
   </data>
   <data name="Finer Grid" xml:space="preserve">
     <value>更细的网格</value>
@@ -1172,6 +1166,9 @@
   </data>
   <data name="Geometry FX" xml:space="preserve">
     <value>几何特效</value>
+  </data>
+  <data name="Global" xml:space="preserve">
+    <value>全局</value>
   </data>
   <data name="Glossiness" xml:space="preserve">
     <value>光泽度</value>
@@ -1376,12 +1373,6 @@
   </data>
   <data name="In sync" xml:space="preserve">
     <value>已同步</value>
-  </data>
-  <data name="In the Curve Editor" xml:space="preserve">
-    <value>在曲线编辑器中</value>
-  </data>
-  <data name="In the Project Tree" xml:space="preserve">
-    <value>在项目树中</value>
   </data>
   <data name="Input port" xml:space="preserve">
     <value>输入端口</value>
@@ -1908,8 +1899,8 @@
   <data name="Modulo Shift" xml:space="preserve">
     <value>取模运算偏移</value>
   </data>
-  <data name="More shortcuts with other modifiers" xml:space="preserve">
-    <value>使用其他修饰键时有更多快捷键</value>
+  <data name="More with modifiers" xml:space="preserve">
+    <value>配合修饰键有更多</value>
   </data>
   <data name="Morph" xml:space="preserve">
     <value>过渡</value>
@@ -2309,9 +2300,6 @@
   </data>
   <data name="Point Light" xml:space="preserve">
     <value>点光源</value>
-  </data>
-  <data name="Points and grid" xml:space="preserve">
-    <value>点和网格</value>
   </data>
   <data name="Polar To Cartesian" xml:space="preserve">
     <value>极坐标转平面</value>
@@ -2838,12 +2826,6 @@
   <data name="Shift RGB" xml:space="preserve">
     <value>RGB 位移</value>
   </data>
-  <data name="Shortcuts with no modifier" xml:space="preserve">
-    <value>不带修饰键的快捷键</value>
-  </data>
-  <data name="Shortcuts with {0}" xml:space="preserve">
-    <value>带 {0} 的快捷键</value>
-  </data>
   <data name="Shoulder Strength" xml:space="preserve">
     <value>肩部强度</value>
   </data>
@@ -2861,9 +2843,6 @@
   </data>
   <data name="Show key hints" xml:space="preserve">
     <value>显示按键提示</value>
-  </data>
-  <data name="Show shortcuts for" xml:space="preserve">
-    <value>显示快捷键</value>
   </data>
   <data name="Show the log" xml:space="preserve">
     <value>显示日志</value>

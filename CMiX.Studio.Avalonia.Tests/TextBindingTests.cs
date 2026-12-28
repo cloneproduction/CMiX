@@ -90,7 +90,6 @@ public class TextBindingTests
             (Views + "Shell/Networking/SettingsSyncStatus.axaml", "MultiBinding {StaticResource PeerErrorToText}"),
             (Views + "Shell/Settings/PanelShortcutKeyboard.axaml", "{Binding Tip}"),
             (Views + "Shell/Settings/SettingsShortcut.axaml", "{Binding ConflictText}"),
-            (Views + "Shell/Settings/SettingsShortcut.axaml", "{Binding Keyboard.ShownText}"),
             (Views + "Shell/Settings/SettingsShortcut.axaml", "{Binding SaveError}"),
             (Views + "Shell/Windows/MainWindow.axaml", "{Binding TitleBarText}"),
             (Views + "Tempo/PanelTempo.axaml", "{Binding StatusText}"),

@@ -541,19 +541,19 @@ public class DialogPreferencesTests : IDisposable
     }
 
     [AvaloniaFact]
-    public void Show_TheKeymapPage_ShowsOneHeadingPerScopeOfThePlaceUnderResetAll()
+    public void Show_TheKeymapPage_ShowsOneCardPerScopeOfThePlaceUnderResetAll()
     {
         var (preferences, dialog) = Show();
         preferences.Page = PreferencesPage.Keymap;
         TestServiceProviderFactory.Pump();
 
         var view = dialog.GetVisualDescendants().OfType<SettingsShortcut>().Single();
-        var headings = view.GetVisualDescendants().OfType<TextBlock>().Where(text => text.Classes.Contains("heading")).ToList();
+        var cards = view.GetVisualDescendants().OfType<ExpanderIndented>().Where(card => card.DataContext is ShortcutScope).ToList();
         var resetAll = Named<Button>(dialog, "resetAllButton");
 
-        Assert.Equal(preferences.Shortcuts.Keyboard.Place.Columns.Sum(column => column.Scopes.Count), headings.Count);
+        Assert.Equal(preferences.Shortcuts.Keyboard.Place.Columns.Sum(column => column.Scopes.Count), cards.Count);
         var resetBottom = resetAll.TranslatePoint(new Point(0, resetAll.Bounds.Height), view)!.Value.Y;
-        Assert.True(headings[0].TranslatePoint(new Point(0, 0), view)!.Value.Y > resetBottom);
+        Assert.True(cards[0].TranslatePoint(new Point(0, 0), view)!.Value.Y > resetBottom);
     }
 
     [AvaloniaFact]
@@ -707,7 +707,7 @@ public class DialogPreferencesTests : IDisposable
             var chinese = TextsOfThePages(window, preferences);
 
             Assert.Superset(new HashSet<string> { "语言 (Language)", "简体中文", "页脚", "日志" }, chinese[PreferencesPage.Interface].ToHashSet());
-            Assert.Superset(new HashSet<string> { "全部重置", "编辑", "在项目树中", "撤销", "检查" }, chinese[PreferencesPage.Keymap].ToHashSet());
+            Assert.Superset(new HashSet<string> { "全部重置", "编辑", "项目树", "撤销", "检查" }, chinese[PreferencesPage.Keymap].ToHashSet());
             Assert.Superset(new HashSet<string> { "状态", "未启动", "连接", "还原" }, chinese[PreferencesPage.Sync].ToHashSet());
             Assert.Contains("Windows 临时文件夹", chinese[PreferencesPage.SaveLoad]);
             Assert.Empty(chinese.Values.SelectMany(texts => texts).Where(IsEnglish));

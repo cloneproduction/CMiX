@@ -130,14 +130,14 @@ public static class ShortcutCommands
         return dot < 0 ? name : name[(dot + 1)..];
     }
 
-    // What the shortcuts of a scope do. A scope with a clear name keeps it.
-    public static string HeadingOf(string scope) => scope switch
+    // The List keys act on the entries of the tree, so their card says so. Each other scope keeps its name.
+    public static string HeadingOf(string scope)
     {
-        ShortcutMap.TreeScope => "Find and open",
-        ShortcutMap.ListScope => "Change entries",
-        ShortcutMap.CurveScope => "Points and grid",
-        _ => scope,
-    };
+        if (scope == ShortcutMap.ListScope)
+            return "Entries";
+
+        return scope;
+    }
 
     // The short label for a key of the drawn keyboard.
     public static string KeyLabelOf(string name) => KeyLabels.TryGetValue(name, out var label) ? label : LabelOf(name);

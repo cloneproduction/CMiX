@@ -26,8 +26,8 @@
         Height="{Binding Viewport.Height, RelativeSource={RelativeSource FindAncestor, AncestorType=ScrollViewer, Tree=Visual}}"
         VerticalSpacing="{DynamicResource SpacingMD}">
 
-        <DockPanel DockPanel.Dock="Top" HorizontalSpacing="{DynamicResource SpacingMD}">
-            <TextBlock DockPanel.Dock="Left" Text="{ui:Text 'Show shortcuts for'}" />
+        <DockPanel DockPanel.Dock="Top" HorizontalSpacing="{DynamicResource SpacingMD}" LastChildFill="False">
+            <TextBlock DockPanel.Dock="Left" Text="{ui:Text Area}" />
             <ui:ComboBoxCMiX
                 x:Name="placeComboBox"
                 DockPanel.Dock="Left"
@@ -48,13 +48,8 @@
             <!-- The mark is the one on the keys. -->
             <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="{DynamicResource SpacingSM}">
                 <TextBlock Classes="quiet" Text="•" />
-                <TextBlock x:Name="moreText" Classes="quiet" Text="{ui:Text 'More shortcuts with other modifiers'}" />
+                <TextBlock x:Name="moreText" Classes="quiet" Text="{ui:Text 'More with modifiers'}" />
             </StackPanel>
-            <TextBlock
-                x:Name="shownText"
-                Classes="quiet"
-                Text="{Binding Keyboard.ShownText}"
-                TextTrimming="CharacterEllipsis" />
         </DockPanel>
 
         <TextBlock
@@ -69,9 +64,14 @@
 
             <Settings:PanelShortcutKeyboard x:Name="keyboard" DataContext="{Binding Keyboard}" />
 
-            <DockPanel VerticalSpacing="{DynamicResource SpacingMD}">
-                <!-- The titles stay while the lists scroll. -->
-                <ItemsControl x:Name="titleList" DockPanel.Dock="Top" ItemsSource="{Binding Keyboard.Place.Columns}">
+            <!-- A transparent background catches the wheel over the gaps of the lists.
+                 The page counts as one body, so the depth gives SurfaceCard to a card and SurfaceRaised to a card in it. -->
+            <ScrollViewer
+                x:Name="listScroller"
+                ui:PanelSectionBody.Depth="1"
+                Background="Transparent"
+                Theme="{StaticResource ScrollViewerOverlayVertical}">
+                <ItemsControl x:Name="columnList" ItemsSource="{Binding Keyboard.Place.Columns}">
                     <ItemsControl.ItemsPanel>
                         <ItemsPanelTemplate>
                             <UniformGrid Columns="2" ColumnSpacing="{DynamicResource SpacingMD}" />
@@ -79,38 +79,25 @@
                     </ItemsControl.ItemsPanel>
                     <ItemsControl.ItemTemplate>
                         <DataTemplate>
-                            <TextBlock FontWeight="Medium" Text="{ui:Text {Binding Title}}" />
-                        </DataTemplate>
-                    </ItemsControl.ItemTemplate>
-                </ItemsControl>
-
-                <!-- A transparent background catches the wheel over the gaps of the lists. -->
-                <ScrollViewer x:Name="listScroller" Background="Transparent" Theme="{StaticResource ScrollViewerOverlayVertical}">
-                    <ItemsControl x:Name="columnList" ItemsSource="{Binding Keyboard.Place.Columns}">
-                        <ItemsControl.ItemsPanel>
-                            <ItemsPanelTemplate>
-                                <UniformGrid Columns="2" ColumnSpacing="{DynamicResource SpacingMD}" />
-                            </ItemsPanelTemplate>
-                        </ItemsControl.ItemsPanel>
-                        <ItemsControl.ItemTemplate>
-                            <DataTemplate>
+                            <ui:ExpanderIndented
+                                VerticalAlignment="Top"
+                                Header="{ui:Text {Binding Title}}"
+                                IsExpanded="{Binding IsExpanded, Mode=TwoWay}">
                                 <ItemsControl ItemsSource="{Binding Scopes}">
                                     <ItemsControl.ItemsPanel>
                                         <ItemsPanelTemplate>
-                                            <StackPanel Spacing="{DynamicResource SpacingMD}" />
+                                            <ui:StackPanelSections />
                                         </ItemsPanelTemplate>
                                     </ItemsControl.ItemsPanel>
                                     <ItemsControl.ItemTemplate>
                                         <DataTemplate>
-                                            <DockPanel VerticalSpacing="{DynamicResource SpacingSM}">
-                                                <TextBlock
-                                                    Classes="quiet heading"
-                                                    DockPanel.Dock="Top"
-                                                    Text="{ui:Text {Binding Heading}}" />
+                                            <ui:ExpanderIndented
+                                                Header="{ui:Text {Binding Heading}}"
+                                                IsExpanded="{Binding IsExpanded, Mode=TwoWay}">
                                                 <ItemsControl ItemsSource="{Binding Entries}">
                                                     <ItemsControl.ItemsPanel>
                                                         <ItemsPanelTemplate>
-                                                            <StackPanel Spacing="{DynamicResource SpacingItem}" />
+                                                            <ui:StackPanelSections />
                                                         </ItemsPanelTemplate>
                                                     </ItemsControl.ItemsPanel>
                                                     <ItemsControl.ItemTemplate>
@@ -119,7 +106,6 @@
                                                             <Border
                                                                 Classes="entry"
                                                                 Classes.picked="{Binding IsPicked}"
-                                                                Padding="{DynamicResource PaddingContent}"
                                                                 ui:BringIntoView.When="{Binding IsSought}"
                                                                 PointerEntered="OnEntryPointerEntered"
                                                                 PointerExited="OnEntryPointerExited">
@@ -145,15 +131,15 @@
                                                         </DataTemplate>
                                                     </ItemsControl.ItemTemplate>
                                                 </ItemsControl>
-                                            </DockPanel>
+                                            </ui:ExpanderIndented>
                                         </DataTemplate>
                                     </ItemsControl.ItemTemplate>
                                 </ItemsControl>
-                            </DataTemplate>
-                        </ItemsControl.ItemTemplate>
-                    </ItemsControl>
-                </ScrollViewer>
-            </DockPanel>
+                            </ui:ExpanderIndented>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </ScrollViewer>
         </Settings:PanelKeyboardLists>
 
     </DockPanel>

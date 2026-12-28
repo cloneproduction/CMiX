@@ -324,8 +324,8 @@ public class ShortcutKeyboardTests : IDisposable
     {
         Assert.Equal(["Project Tree", "Curve Editor"], keyboard.Places.Select(place => place.Name));
         Assert.Same(keyboard.Places[0], keyboard.Place);
-        Assert.Equal(["In the Project Tree: Tree+List", "Everywhere in CMiX: Edit+File+Window"], ColumnsOf("Project Tree"));
-        Assert.Equal(["In the Curve Editor: Curve", "Everywhere in CMiX: Edit+File+Window"], ColumnsOf("Curve Editor"));
+        Assert.Equal(["Project Tree: Tree+List", "Global: Edit+File+Window"], ColumnsOf("Project Tree"));
+        Assert.Equal(["Curve Editor: Curve", "Global: Edit+File+Window"], ColumnsOf("Curve Editor"));
 
         IEnumerable<string> ColumnsOf(string name) =>
             PlaceOf(name).Columns.Select(column => $"{column.Title}: {string.Join('+', column.Scopes.Select(scope => scope.Name))}");
@@ -347,15 +347,37 @@ public class ShortcutKeyboardTests : IDisposable
     }
 
     [Fact]
-    public void ShownText_ForTheModifiers_NamesThem()
+    public void Press_AKeyInAClosedCardTwoTimes_OpensItsCardsEachTime()
     {
-        Assert.Equal("Shortcuts with no modifier", keyboard.ShownText);
+        var column = keyboard.Place.Columns[0];
+        var list = column.Scopes.Single(scope => scope.Name == ShortcutMap.ListScope);
+        var tree = column.Scopes.Single(scope => scope.Name == ShortcutMap.TreeScope);
+        tree.IsExpanded = false;
 
-        keyboard.HeldModifiers = KeyModifiers.Shift | KeyModifiers.Control;
-        Assert.Equal("Shortcuts with Ctrl+Shift", keyboard.ShownText);
+        for (var turn = 0; turn < 2; turn++)
+        {
+            column.IsExpanded = false;
+            list.IsExpanded = false;
 
-        keyboard.PointedEntry = Entry("Tree.ShowAll");
-        Assert.Equal("Shortcuts with Alt", keyboard.ShownText);
+            keyboard.Press(Key.Delete);
+
+            Assert.True(column.IsExpanded);
+            Assert.True(list.IsExpanded);
+            Assert.False(tree.IsExpanded);
+            keyboard.Release(Key.Delete);
+        }
+    }
+
+    [Fact]
+    public void HeldModifiers_ChangedWhileAKeyIsHeld_KeepsTheCardThatTheUserClosed()
+    {
+        var column = keyboard.Place.Columns[0];
+        keyboard.Press(Key.Delete);
+        column.IsExpanded = false;
+
+        keyboard.HeldModifiers = KeyModifiers.Shift;
+
+        Assert.False(column.IsExpanded);
     }
 
     [Fact]
