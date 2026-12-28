@@ -8,7 +8,7 @@
     <!-- The colors of the kinds of entry in the project tree, one for each TreeCategory, the same at every depth.
          The tree reads them by the name Category + kind, and shows them as tones over the panel background. -->
     <Color x:Key="CategoryComposition">#FFDC89D5</Color>
-    <Color x:Key="CategoryLayer">#FF8AA6FE</Color>
+    <Color x:Key="CategoryLayer">#FFF68675</Color>
     <Color x:Key="CategoryEntity">#FFF275A0</Color>
     <Color x:Key="CategoryCamera">#FFF87B5C</Color>
     <Color x:Key="CategoryLight">#FFE3CC36</Color>
