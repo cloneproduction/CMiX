@@ -56,7 +56,7 @@ A control never sets the space around itself. Its parent sets it.
   `StitchedSettingsTests` fails on two settings that share a line. `StackGapTests` fails on a plain vertical
   `StackPanel` in a view. Correct the panel that is wrong, not the list `Allowed`: a new entry there is a question for the owner.
   `SizeLiteralTests` fails on a number in a `Margin`, a `Padding`, a `Spacing`, a size (`Width`, `Height`, `Min...`,
-  `Max...`), an `Indentation`, an `Opacity` or a `StrokeThickness` in every `.axaml` file.
+  `Max...`), an `Opacity` or a `StrokeThickness` in every `.axaml` file.
   A UI task is done only when these tests pass:
   `dotnet test CMiX.Studio.Avalonia.Tests --filter "FullyQualifiedName~SizeLiteralTests|FullyQualifiedName~GapRuleTests|FullyQualifiedName~StackGapTests|FullyQualifiedName~StitchedSettingsTests"`.
 

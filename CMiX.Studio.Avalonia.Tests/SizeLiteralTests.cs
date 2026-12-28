@@ -9,7 +9,7 @@ using Xunit;
 namespace CMiX.Studio.Avalonia.Tests;
 
 // Sizes come from the tokens of Geometry.axaml, so one change of the scale changes the whole UI.
-// A number written as a Height, a MinHeight, a MaxHeight, a Width, a MinWidth, a MaxWidth, a PanelMinWidth, an Indentation,
+// A number written as a Height, a MinHeight, a MaxHeight, a Width, a MinWidth, a MaxWidth, a PanelMinWidth,
 // an Opacity or a StrokeThickness in the AXAML fails this test, unless it is in the list below with its reason. A 0 and a 1 pass.
 // A number written as a Margin, a Padding, a Spacing or a BorderThickness fails too. A zero is not checked.
 // Not checked: a ColumnDefinition, a RowDefinition, a design time attribute (d:) and the token files.
@@ -17,7 +17,7 @@ public class SizeLiteralTests
 {
     private const string Number = @"-?\d+(?:\.\d+)?";
     private const string Numbers = Number + @"(?:\s*,\s*" + Number + ")*";
-    private const string SizeNames = "Height|MinHeight|MaxHeight|Width|MinWidth|MaxWidth|PanelMinWidth|Indentation|Opacity|StrokeThickness";
+    private const string SizeNames = "Height|MinHeight|MaxHeight|Width|MinWidth|MaxWidth|PanelMinWidth|Opacity|StrokeThickness";
     private const string TokenFolder = "CMiX.UI/Themes/Tokens/";
 
     private static readonly string[] TagsNotChecked = ["ColumnDefinition", "RowDefinition"];

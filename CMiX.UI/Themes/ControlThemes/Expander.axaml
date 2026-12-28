@@ -269,7 +269,6 @@
             <DockPanel>
               <ToggleButton
                   Name="PART_toggle"
-                  Margin="{TemplateBinding IndentationMargin}"
                   Background="{TemplateBinding Background}"                       
                   Content="{TemplateBinding Header}"
                   DockPanel.Dock="Top"

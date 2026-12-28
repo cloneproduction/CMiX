@@ -30,7 +30,6 @@
                         <ui:ExpanderIndented
                             ui:PanelSectionBody.Depth="0"
                             Header="{ui:Text Mask}"
-                            Indentation="{DynamicResource ExpanderIndent}"
                             IsExpanded="{Binding Texture.MaskTexture.IsExpanded}">
 
                           <ui:ExpanderIndented.Toggles>

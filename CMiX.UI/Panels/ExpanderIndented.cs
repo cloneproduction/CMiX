@@ -4,7 +4,6 @@
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
-using Avalonia.Data;
 using Avalonia.LogicalTree;
 using Avalonia.VisualTree;
 
@@ -47,32 +46,8 @@ public class ExpanderIndented : Expander
             LogicalChildren.Add(child);
     }
 
-    public static readonly StyledProperty<int> IndentationProperty =
-        AvaloniaProperty.Register<ExpanderIndented, int>(nameof(Indentation), 0, defaultBindingMode: BindingMode.TwoWay);
-    public int Indentation
-    {
-        get => GetValue(IndentationProperty);
-        set => SetValue(IndentationProperty, value);
-    }
-
-    public static readonly DirectProperty<ExpanderIndented, Thickness> IndentationMarginProperty =
-        AvaloniaProperty.RegisterDirect<ExpanderIndented, Thickness>(nameof(IndentationMargin), o => o.IndentationMargin);
-    public Thickness IndentationMargin
-    {
-        get => _indentationMargin;
-        private set => SetAndRaise(IndentationMarginProperty, ref _indentationMargin, value);
-    }
-
-    protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
-    {
-        base.OnPropertyChanged(change);
-        if (change.Property == IndentationProperty)
-            IndentationMargin = new Thickness(Indentation, 0, 0, 0);
-    }
-
     private ToggleButton? _toggle;
     private PanelSectionBody? _body;
-    private Thickness _indentationMargin;
 
     protected override void OnApplyTemplate(TemplateAppliedEventArgs e)
     {

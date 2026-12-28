@@ -99,7 +99,7 @@ the tokens too.
 
 All the sizes of the UI come from one scale in `Themes/Tokens/Geometry.axaml`. No AXAML file holds a size as
 a number: the test `SizeLiteralTests` fails for a new `Height`, `MinHeight`, `MaxHeight`, `Width`, `MinWidth`, `MaxWidth`,
-`Indentation`, `Opacity` or `StrokeThickness` that is a number. In every AXAML file, it also fails for a `Margin`, a `Padding`,
+`Opacity` or `StrokeThickness` that is a number. In every AXAML file, it also fails for a `Margin`, a `Padding`,
 a `Spacing` or a `BorderThickness` that is a number.
 It has a list of exceptions (`Allowed`), each with its reason, and the size of a `Window` is not checked.
 

@@ -1,5 +1,6 @@
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Controls.Primitives;
 using Avalonia.Headless.XUnit;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
@@ -55,6 +56,12 @@ public class MaskTextureViewTests : IDisposable
 
     private static double TopOf(Control control, Control view) => control.TranslatePoint(new Point(0, 0), view)!.Value.Y;
 
+    private static double LeftOfHeader(string header, Control view)
+    {
+        var toggle = ExpanderWithHeader(view, header).GetVisualDescendants().OfType<ToggleButton>().First(part => part.Name == "PART_toggle");
+        return toggle.TranslatePoint(new Point(0, 0), view)!.Value.X;
+    }
+
     private static (ComboBoxCaptioned MaskChannel, ToggleButtonCaptioned Invert, ListPrefabSlot Slot) SlotAndMaskControls(Control view) =>
         (view.GetVisualDescendants().OfType<ComboBoxCaptioned>().Single(combo => combo.Caption == "Mask Channel"),
          view.GetVisualDescendants().OfType<ToggleButtonCaptioned>().Single(toggle => toggle.Caption == "Invert"),
@@ -95,16 +102,11 @@ public class MaskTextureViewTests : IDisposable
     }
 
     [AvaloniaFact]
-    public void Show_FilterAndTransform_HaveTheSameIndentation()
+    public void Show_FilterAndTransform_StartAtTheSameLeft()
     {
         var (_, view) = ShowWithATexture();
 
-        var indentations = new[] { "Filter", "Transform" }
-            .Select(header => ExpanderWithHeader(view, header).Indentation)
-            .Distinct()
-            .ToList();
-
-        Assert.Equal(new[] { 4 }, indentations);
+        Assert.Equal(LeftOfHeader("Filter", view), LeftOfHeader("Transform", view));
     }
 
     [AvaloniaFact]

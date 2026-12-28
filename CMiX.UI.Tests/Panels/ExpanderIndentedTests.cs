@@ -181,17 +181,6 @@ public class ExpanderIndentedTests
         Assert.Equal(Tokens.Color("SurfacePanelBrush"), Content(first));
     }
 
-    [AvaloniaFact]
-    public void Indentation_SetToFour_GivesTheToggleAMarginOfFour()
-    {
-        var expander = new ExpanderIndented { Header = "x", Indentation = 4 };
-        TestWindow.Show(expander, 300, 200);
-
-        var toggle = expander.GetVisualDescendants().OfType<ToggleButton>().First(t => t.Name == "PART_toggle");
-
-        Assert.Equal(new Thickness(4, 0, 0, 0), toggle.Margin);
-    }
-
     // The header is an entry of the tree: the chevron in the icon cell, the name in SemiBold, the rest band when closed.
 
     private static Border HeaderBorder(ExpanderIndented expander) =>

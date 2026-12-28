@@ -25,7 +25,6 @@
             ViewsBadges:SectionBadges.Items="{Binding TextureModifierManager.ManagerData.Items, FallbackValue={x:Null}}"
             ViewsBadges:SectionBadges.Category="Filter"
             Background="Transparent"
-            Indentation="{DynamicResource ExpanderIndent}"
             IsExpanded="{Binding TextureModifierManager.IsExpanded, FallbackValue=False}">
 
             <ui:ExpanderIndented.Toggles>

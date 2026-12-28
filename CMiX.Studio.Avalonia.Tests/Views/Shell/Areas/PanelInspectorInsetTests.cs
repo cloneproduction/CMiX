@@ -43,14 +43,6 @@ public class PanelInspectorInsetTests : IDisposable
     {
         ["Modifier, BillboardModifier: draws nothing"] = "The view is empty: the modifier has no setting.",
         ["Modifier, CharWriterModifier: draws nothing"] = "The view is empty: the modifier has no setting.",
-        ["Other, Entity: header \"Mask\" left 4"] = "Step 6.3 corrects it.",
-        ["Other, Entity: header \"Filter\" left 4"] = "Step 6.3 corrects it.",
-        ["Other, Entity: header \"Transform\" left 4"] = "Step 6.3 corrects it.",
-        ["Other, Entity: header \"Geometry FX\" left 4"] = "Step 6.3 corrects it.",
-        ["Other, Entity: header \"Displacement\" left 4"] = "Step 6.3 corrects it.",
-        ["Other, FullscreenQuad: header \"Mask\" left 4"] = "Step 6.3 corrects it.",
-        ["Other, FullscreenQuad: header \"Filter\" left 4"] = "Step 6.3 corrects it.",
-        ["Other, FullscreenQuad: header \"Transform\" left 4"] = "Step 6.3 corrects it.",
     };
 
     private static List<Type> KindsOf<T>() => typeof(T).Assembly.GetTypes()
@@ -270,20 +262,7 @@ public class PanelInspectorInsetTests : IDisposable
         var nodes = NodesOf<IModifier>(screen);
 
         AssertEveryKindIsMeasured(kinds, nodes);
-        AssertOnlyKnown("Modifier", WithOneLineForAll(nodes, WrongItems(screen, nodes)));
-    }
-
-    // A mistake that every modifier with a part to measure has is one line.
-    private static List<string> WithOneLineForAll(List<TreeNode> nodes, List<string> wrong)
-    {
-        var drawn = nodes.Select(node => node.Item!.GetType().Name).Where(name => !wrong.Contains($"{name}: draws nothing")).ToList();
-        var shared = wrong.Select(line => line[(line.IndexOf(": ", StringComparison.Ordinal) + 2)..]).Distinct()
-            .Where(mistake => drawn.Count > 0 && wrong.Count(line => line.EndsWith($": {mistake}", StringComparison.Ordinal)) == drawn.Count)
-            .ToList();
-
-        return wrong.Where(line => !shared.Any(mistake => line.EndsWith($": {mistake}", StringComparison.Ordinal)))
-            .Concat(shared.Select(mistake => $"every one that draws: {mistake}"))
-            .ToList();
+        AssertOnlyKnown("Modifier", WrongItems(screen, nodes));
     }
 
     // The groups, the scenes and what a scene holds. A mask has a texture, so its Transform shows.
