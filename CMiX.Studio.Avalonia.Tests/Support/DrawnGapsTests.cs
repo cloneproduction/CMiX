@@ -1,0 +1,88 @@
+// SPDX-FileCopyrightText: 2017-2026 CloneProduction Shanghai Company Limited and CMiX contributors
+// SPDX-License-Identifier: LGPL-3.0-or-later
+
+using Avalonia;
+using Avalonia.Controls;
+using Avalonia.Headless.XUnit;
+using Avalonia.Media;
+using CMiX.UI.Panels;
+using CMiX.UI.Positioning;
+using Xunit;
+
+namespace CMiX.Studio.Avalonia.Tests.Support;
+
+// Each planted mistake gives one message. The right view gives none.
+public class DrawnGapsTests : IDisposable
+{
+    private readonly TestWindows windows = new();
+
+    public void Dispose() => windows.Dispose();
+
+    private static BorderPositioned Row() => new() { Height = 24, BorderBrush = Brushes.Gray, BorderThickness = new Thickness(1) };
+
+    private static ExpanderIndented Section(bool isOpen) => new() { Header = "Transform", Content = Row(), IsExpanded = isOpen };
+
+    private List<string> MistakesIn(Control content)
+    {
+        var body = new PanelSectionBody { StartsSurface = true, Padding = new Thickness(8), Content = content };
+        var window = windows.Add(new Window { Content = new Border { Background = Brushes.Black, Child = body }, Width = 400, Height = 600 });
+        window.Show();
+        TestServiceProviderFactory.Pump();
+        return DrawnGaps.MistakesIn(window);
+    }
+
+    [AvaloniaTheory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void MistakesIn_RowsAndSectionsInAStackPanelSections_FindsNone(bool isOpen)
+    {
+        Assert.Empty(MistakesIn(new StackPanelSections { Children = { Row(), Row(), Section(isOpen), Section(isOpen), Row() } }));
+    }
+
+    [AvaloniaTheory]
+    [InlineData(0)]
+    [InlineData(6)]
+    [InlineData(16)]
+    public void MistakesIn_TwoRowsWithAWrongGap_FindsIt(double gap)
+    {
+        Assert.Single(MistakesIn(new StackPanel { Spacing = gap, Children = { Row(), Row() } }));
+    }
+
+    [AvaloniaFact]
+    public void MistakesIn_TwoBodiesThatEachGiveEight_FindsTheSixteen()
+    {
+        static Border Box() => new() { Padding = new Thickness(8), Child = Row() };
+
+        Assert.Single(MistakesIn(new StackPanel { Children = { Box(), Box() } }));
+    }
+
+    [AvaloniaFact]
+    public void MistakesIn_ARowThatTouchesTheSurfaceOfAnOpenSection_FindsIt()
+    {
+        Assert.Single(MistakesIn(new StackPanel { Children = { Section(true), Row() } }));
+    }
+
+    [AvaloniaFact]
+    public void MistakesIn_FourBetweenARowAndASection_FindsIt()
+    {
+        Assert.Single(MistakesIn(new StackPanel { Spacing = 4, Children = { Row(), Section(false) } }));
+    }
+
+    [AvaloniaFact]
+    public void MistakesIn_TwoOpenSectionsThatEndTogetherWithNoEdge_FindsIt()
+    {
+        var inner = Section(true);
+        inner.Background = Brushes.Transparent;
+        var outer = new ExpanderIndented { Header = "Geometry FX", Background = Brushes.Transparent, Content = new StackPanelSections { Children = { Row(), inner } } };
+
+        Assert.Single(MistakesIn(new StackPanelSections { Children = { outer, Section(false) } }));
+    }
+
+    [AvaloniaFact]
+    public void MistakesIn_AnOpenSectionWithAnEmptyList_FindsNone()
+    {
+        var empty = new ExpanderIndented { Header = "Images", Content = new ListBox() };
+
+        Assert.Empty(MistakesIn(new StackPanelSections { Children = { empty, Section(false) } }));
+    }
+}
