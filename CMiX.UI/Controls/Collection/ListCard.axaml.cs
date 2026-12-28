@@ -3,14 +3,19 @@
 
 using System;
 using System.Collections;
+using System.Collections.Generic;
+using System.Linq;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Presenters;
 using Avalonia.Controls.Templates;
 using Avalonia.Data;
+using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Media;
+using Avalonia.Threading;
 using Avalonia.VisualTree;
+using CMiX.UI.Areas;
 using CMiX.UI.Drag;
 using CMiX.UI.VisualTree;
 
@@ -20,12 +25,12 @@ namespace CMiX.UI.Controls.Collection;
 // a Card. The add button opens a popup that shows AddContent, else raises
 // AddRequested so that the owner opens what it adds. The list is reordered by the user
 // only when ReorderTarget is set. A click on the header of a card selects its item, and the card of
-// SelectedItem is selected. This works only when the Card is the root of the ItemTemplate.
-public partial class ListCard : UserControl
+// SelectedItem is selected. The focus follows it while it is on the header of a card. This works only when the Card is the root of the ItemTemplate.
+public partial class ListCard : UserControl, IFocusTarget
 {
     static ListCard()
     {
-        SelectedItemProperty.Changed.AddClassHandler<ListCard>((list, e) => list.UpdateSelectedCards());
+        SelectedItemProperty.Changed.AddClassHandler<ListCard>((list, e) => list.OnSelectedItemChanged());
         Card.HeaderClickedEvent.AddClassHandler<ListCard>((list, e) => list.OnHeaderClicked(e));
         AddContentProperty.Changed.AddClassHandler<ListCard>((list, e) => list.UpdateAddControls());
         AddCaptionProperty.Changed.AddClassHandler<ListCard>((list, e) => list.UpdateAddControls());
@@ -182,6 +187,42 @@ public partial class ListCard : UserControl
         UpdateSelectedCard(e.Container);
         if (e.Container is ContentPresenter { Child: Card card })
             CardPrepared?.Invoke(this, card);
+    }
+
+    // With no selected card, the first card gets the keys. With no card, the add control gets them.
+    public Control? FocusTarget(Control? last)
+    {
+        if (last is not null)
+            return last;
+
+        var current = Cards().FirstOrDefault(card => card.IsSelected) ?? Cards().FirstOrDefault();
+        if (current is not null)
+            return current.HeaderToggle;
+
+        if (addToggle.IsVisible)
+            return addToggle;
+
+        return addRequestButton;
+    }
+
+    private IEnumerable<Card> Cards() =>
+        items.GetRealizedContainers().OfType<ContentPresenter>().Select(container => container.Child).OfType<Card>();
+
+    // The card of a new item is made after the change, so the focus moves later.
+    private void OnSelectedItemChanged()
+    {
+        UpdateSelectedCards();
+        Dispatcher.UIThread.Post(FocusSelectedCard, DispatcherPriority.Input);
+    }
+
+    private void FocusSelectedCard()
+    {
+        var focused = TopLevel.GetTopLevel(this)?.FocusManager?.GetFocusedElement();
+        if (focused is null || !Cards().Any(card => ReferenceEquals(card.HeaderToggle, focused)))
+            return;
+
+        if (Cards().FirstOrDefault(card => card.IsSelected)?.HeaderToggle is { IsFocused: false } header)
+            header.Focus(NavigationMethod.Tab);
     }
 
     private void UpdateSelectedCards()

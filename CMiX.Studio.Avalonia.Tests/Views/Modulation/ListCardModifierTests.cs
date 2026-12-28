@@ -809,6 +809,117 @@ public class ListCardModifierTests : IDisposable
         Assert.Same(screen.LayerNode, screen.Tree.InspectedNode);
     }
 
+    // The modifiers of the layer in the inspector of the main window. The title of the card at the index has a click.
+    private sealed record InspectorCards(PanelInspectorScreen Screen, CMiX.Studio.Avalonia.Views.Modulation.ListCardModifier View, PrefabManager Manager)
+    {
+        public IInputElement? Focused => Screen.Window.FocusManager!.GetFocusedElement();
+
+        public void Press(PhysicalKey key, RawInputModifiers modifiers = RawInputModifiers.None)
+        {
+            Screen.Window.Press(key, modifiers);
+            Screen.Window.Settle();
+        }
+
+        public void AssertFocusOnTheSelectedCard()
+        {
+            var card = Assert.Single(Items(View), card => card.IsSelected);
+            Assert.Same(Manager.SelectedItem, card.DataContext);
+            Assert.Same(HeaderOf(card), Focused);
+        }
+    }
+
+    private InspectorCards ShowInspectorCards(int count, int clicked)
+    {
+        var screen = PanelInspectorScreen.Show(windows);
+        var manager = screen.Layer.ModifierManager;
+        for (var i = 0; i < count; i++)
+            manager.AddItem(typeof(ScaleModifier));
+        TestServiceProviderFactory.Pump();
+        screen.Select(screen.LayerNode);
+        var view = screen.Editor.GetVisualDescendants().OfType<CMiX.Studio.Avalonia.Views.Modulation.ListCardModifier>()
+            .Single(list => list.DataContext == manager);
+        screen.Window.Click(TitleOf(screen.Window, Items(view)[clicked]));
+        screen.Window.Settle();
+        return new InspectorCards(screen, view, manager);
+    }
+
+    [AvaloniaFact]
+    public void Delete_ACardTwoTimes_RemovesTwoCards()
+    {
+        var cards = ShowInspectorCards(3, clicked: 1);
+        var last = cards.Manager.ManagerData.Items[2];
+
+        cards.Press(PhysicalKey.Delete);
+        cards.AssertFocusOnTheSelectedCard();
+        cards.Press(PhysicalKey.Delete);
+
+        Assert.Same(last, Assert.Single(cards.Manager.ManagerData.Items));
+        cards.AssertFocusOnTheSelectedCard();
+    }
+
+    [AvaloniaFact]
+    public void Undo_AfterDeleteOfACard_Works()
+    {
+        var cards = ShowInspectorCards(2, clicked: 1);
+        var item = cards.Manager.ManagerData.Items[1];
+        cards.Press(PhysicalKey.Delete);
+        Assert.DoesNotContain(item, cards.Manager.ManagerData.Items);
+
+        cards.Press(PhysicalKey.Z, RawInputModifiers.Control);
+        Assert.Same(item, cards.Manager.ManagerData.Items[1]);
+        cards.AssertFocusOnTheSelectedCard();
+
+        cards.Press(PhysicalKey.D, RawInputModifiers.Shift);
+        Assert.Equal(3, cards.Manager.ManagerData.Items.Count);
+    }
+
+    [AvaloniaFact]
+    public void Duplicate_ACard_FocusesTheCopy()
+    {
+        var cards = ShowInspectorCards(2, clicked: 0);
+
+        for (var i = 1; i <= 2; i++)
+        {
+            cards.Press(PhysicalKey.D, RawInputModifiers.Shift);
+
+            Assert.Same(cards.Manager.ManagerData.Items[i], cards.Manager.SelectedItem);
+            cards.AssertFocusOnTheSelectedCard();
+        }
+    }
+
+    [AvaloniaFact]
+    public void Duplicate_FromTheMenuOfACard_FocusesTheCopy()
+    {
+        var cards = ShowInspectorCards(2, clicked: 0);
+        var window = cards.Screen.Window;
+        window.RightClick(TitleOf(window, Items(cards.View)[1]));
+        window.Settle();
+
+        Items(cards.View)[1].ContextMenu!.Items.OfType<MenuItem>().Single(entry => Equals(entry.Header, "Duplicate"))
+            .RaiseEvent(new global::Avalonia.Interactivity.RoutedEventArgs(MenuItem.ClickEvent));
+        Items(cards.View)[1].ContextMenu!.Close();
+        window.Settle();
+
+        Assert.Same(cards.Manager.ManagerData.Items[2], cards.Manager.SelectedItem);
+        cards.AssertFocusOnTheSelectedCard();
+    }
+
+    [AvaloniaFact]
+    public void Delete_TheLastCard_FocusesTheAddButton()
+    {
+        var cards = ShowInspectorCards(1, clicked: 0);
+
+        cards.Press(PhysicalKey.Delete);
+
+        Assert.Empty(cards.Manager.ManagerData.Items);
+        var list = cards.View.FindControl<ListCard>("cards")!;
+        Control[] addControls = [list.FindControl<ToggleButtonPopup>("addToggle")!, list.FindControl<Button>("addRequestButton")!];
+        Assert.Same(addControls.Single(control => control.IsVisible), cards.Focused);
+
+        cards.Press(PhysicalKey.Z, RawInputModifiers.Control);
+        Assert.Single(cards.Manager.ManagerData.Items);
+    }
+
     [AvaloniaFact]
     public void ShiftD_OnAFocusedModifierCard_DuplicatesItAfterItself()
     {

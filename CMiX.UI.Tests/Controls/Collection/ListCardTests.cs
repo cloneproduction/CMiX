@@ -289,6 +289,40 @@ public class ListCardTests
     }
 
     [AvaloniaFact]
+    public void FocusTarget_EachCase_GivesTheControlThatGetsTheKeys()
+    {
+        var source = new ObservableCollection<string> { "one", "two" };
+        var (_, list) = Show(NewList(source));
+        var last = new Button();
+
+        Assert.Same(last, list.FocusTarget(last));
+        Assert.Same(CardOf(list, "one").HeaderToggle, list.FocusTarget(null));
+
+        list.SelectedItem = "two";
+        Assert.NotNull(CardOf(list, "two").HeaderToggle);
+        Assert.Same(CardOf(list, "two").HeaderToggle, list.FocusTarget(null));
+
+        source.Clear();
+        Dispatcher.UIThread.RunJobs();
+        Assert.Same(AddToggleOf(list), list.FocusTarget(null));
+
+        list.AddContent = null;
+        Assert.Same(list.FindControl<Button>("addRequestButton"), list.FocusTarget(null));
+    }
+
+    [AvaloniaFact]
+    public void SelectedItem_SetWithTheFocusOutsideTheHeaders_KeepsTheFocus()
+    {
+        var (_, list) = Show(NewList());
+        AddToggleOf(list).Focus();
+
+        list.SelectedItem = "two";
+        Dispatcher.UIThread.RunJobs();
+
+        Assert.True(AddToggleOf(list).IsFocused);
+    }
+
+    [AvaloniaFact]
     public void ItemsSource_ANewItemThatIsSelected_GetsASelectedCard()
     {
         var source = new ObservableCollection<string> { "one" };

@@ -282,10 +282,13 @@ public sealed class PanelFocusCycle
     private void FocusCurrentItem(PanelSide panel)
     {
         var last = LastFocusedOf(panel);
+        if (last is not null && IsInTextBox(last))
+            last = null;
+
         if (TargetOf(panel)?.FocusTarget(last) is { } target && target.Focus(NavigationMethod.Tab))
             return;
 
-        if (last is not null && !IsInTextBox(last) && last.Focus(NavigationMethod.Tab))
+        if (last is not null && last.Focus(NavigationMethod.Tab))
             return;
 
         Visual content = panel.FindControl<ContentControl>("content") is { } found ? found : panel;

@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 using System;
+using System.Linq;
 using System.Windows.Input;
 using Avalonia;
 using Avalonia.Controls;
@@ -274,6 +275,9 @@ public class Card : ContentControl
 
         return _header.PartOf(source);
     }
+
+    // The control of the header that takes the focus. Null before the first layout.
+    public Control? HeaderToggle => _expander?.GetVisualDescendants().OfType<ToggleButton>().FirstOrDefault(IsHeaderToggle);
 
     // True when the source is in the header of this item, and not in its body or in an item of its body.
     public bool IsInHeader(object? source) => HeaderToggleOf(source) is not null;
