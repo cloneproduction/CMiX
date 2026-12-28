@@ -4,44 +4,27 @@ Add Mask
 Addon
 Addon Halo
 Addon Halo White
-Alt+Drag
-area menu
-Arrows
 Assets
-assign
-bend
 Blur Directional
 Blur Radial 3D
 Blur Radial Pass
 Border
-cancel
-change
 Chroma Blue
 Circle
-clear
-clear search
-Click
 Colorama
 Composable
 Composables
-confirm
-copy / paste
 Crochet
 Cross Stitch
-Ctrl+Wheel
 Default
 Dilate
 Displacement Map
 Distort Flow
 Distort Sin
 Distortion
-Double click
-Drag
-edit search
 Erode
 Explode Map
 External
-fine
 Flow Map
 Gate
 Gray
@@ -60,7 +43,6 @@ Hatch Square
 Height Map
 Hex
 Hexagonize
-hide
 HigherMid
 Highlights
 HSL to RGB
@@ -97,53 +79,36 @@ Map Red
 Map Saturation
 Map Value
 Match
-maximize
 Media
-menu
 Midtones
 Mips
 Modulators
-move
-move point
 Network
-next
 No Mips
 Noise Dithering
 Noise Map
 Normal
 Normal Glow
 Old Glass
-open entry
 Other
-paint
 Papari
 Pattern
-place
 Polynomial Weighting
-previous
 PS1
 Pulse Amber
 Rendering
-resize
 RGB to HSL
 RGB to HSV
-Right click
 Saw
-select
-select and open
 Shadows
 Sharpen 3x3
-show
-snap
 Stylize
 Tabs
 Thermal Printer
 Tiles
-to tree
 Transform Color
 Tri Color
 Unpremultiply
 Unsharp Mask
 V
-valid places
 Wave Display

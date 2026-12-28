@@ -59,7 +59,7 @@ internal static class ValueMenu
         for (var i = 0; i < names.Count; i++)
         {
             var index = i;
-            builder.Add(new MenuAction(PresetId + index, UiText.Of(PresetContext + names[i]), null,() => presets.LoadPreset(index)) { ReplacesData = true });
+            builder.Add(new MenuAction(PresetId + index, UiText.Of(PresetContext + names[i]), null, () => presets.LoadPreset(index)) { ReplacesData = true });
         }
     }
 

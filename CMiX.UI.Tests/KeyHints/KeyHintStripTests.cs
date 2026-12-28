@@ -75,6 +75,59 @@ public class KeyHintStripTests
         Assert.Same(strip.Line.Children[0], TextOf(strip, "POSITION Y"));
     }
 
+    private static readonly Dictionary<string, string> Chinese = new()
+    {
+        ["Shift"] = "位移",
+        ["Space"] = "颜色空间",
+        ["Wheel"] = "滚轮",
+        ["Click"] = "单击",
+        ["Step"] = "步长",
+        ["KeyHint|step"] = "步进",
+        ["Select"] = "选择",
+        ["Light"] = "灯光",
+    };
+
+    [AvaloniaFact]
+    public void Show_InChinese_TranslatesTheMouseWordsAndKeepsTheNamesOfTheKeys()
+    {
+        LanguageScope.Run(Chinese, () =>
+        {
+            var (strip, _, _) = Show(new KeyHint("Shift", "select"), new KeyHint(["Click", "Space"], "select"), new KeyHint("Ctrl+Wheel", "step"));
+
+            Assert.Equal(new[] { "SHIFT", "选择", "单击", KeyHintStrip.KeySeparator, "SPACE", "选择", "CTRL+滚轮", "步进" }, Texts(strip));
+        });
+    }
+
+    [AvaloniaFact]
+    public void Show_WhileTheLanguageChanges_ChangesTheTextsAtOnce()
+    {
+        var (strip, _, _) = Show("Light", new KeyHint("Ctrl+Wheel", "step"));
+        string[] english = ["LIGHT", "CTRL+WHEEL", "step"];
+        string[] chinese = ["LIGHT", "CTRL+滚轮", "步进"];
+
+        for (var change = 0; change < 2; change++)
+        {
+            Assert.Equal(english, Texts(strip));
+            LanguageScope.Run(Chinese, () => Assert.Equal(chinese, Texts(strip)));
+        }
+
+        Assert.Equal(english, Texts(strip));
+    }
+
+    [AvaloniaFact]
+    public void HeldModifiers_InChinese_KeepsTheChineseWords()
+    {
+        var (strip, _, _) = Show(new KeyHint("Shift", "select") { Modifiers = KeyModifiers.Shift });
+
+        LanguageScope.Run(Chinese, () =>
+        {
+            strip.HeldModifiers = KeyModifiers.Shift;
+
+            Assert.Equal(new[] { "SHIFT", "选择" }, Texts(strip));
+            Assert.Equal(Tokens.Color("ActiveForegroundBrush"), ((ISolidColorBrush)TextOf(strip, "选择").Foreground!).Color);
+        });
+    }
+
     [AvaloniaFact]
     public void Of_GesturesWithANull_GivesTheTextOfTheOtherGestures()
     {

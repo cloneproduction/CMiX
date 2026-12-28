@@ -27,6 +27,7 @@ using CMiX.Studio.Avalonia.Views.Shell.Networking;
 using CMiX.Studio.Avalonia.Views.Texturing;
 using CMiX.Studio.Avalonia.Views.Tree;
 using CMiX.UI.Entries;
+using CMiX.UI.KeyHints;
 using CMiX.UI.Values;
 using Microsoft.Extensions.DependencyInjection;
 using EnumToDisplayNameConverter = CMiX.Studio.Avalonia.Views.EnumToDisplayNameConverter;
@@ -111,7 +112,7 @@ internal static class ShownTexts
         foreach (Match line in KeyHintLine.Matches(code))
         {
             foreach (Match match in QuotedText.Matches(line.Value))
-                yield return new ShownText(Regex.Unescape(match.Groups[1].Value), KeyHint, place);
+                yield return new ShownText(KeyHintStrip.WordsContext + Regex.Unescape(match.Groups[1].Value), KeyHint, place);
         }
     }
 
@@ -132,10 +133,10 @@ internal static class ShownTexts
             .Select(field => (string?)field.GetRawConstantValue())
             .ToList();
 
-    // The mouse has words in a key hint: Click, Drag, Arrows.
+    // The mouse has words in a key hint: Click, Drag, Arrows. Ctrl+Wheel has two parts, as in KeyText.
     private static IEnumerable<ShownText> OfTheMouse() =>
         new[] { typeof(ValueKeyHints), typeof(TreeKeyHints), typeof(EntryKeyHints) }
-            .SelectMany(type => ConstantsOf(type).Select(text => new ShownText(text!, KeyHint, type.Name)));
+            .SelectMany(type => ConstantsOf(type).SelectMany(text => text!.Split('+')).Select(part => new ShownText(part, KeyHint, type.Name)));
 
     private static IEnumerable<ShownText> OfTheCore(ControlFactory factory)
     {

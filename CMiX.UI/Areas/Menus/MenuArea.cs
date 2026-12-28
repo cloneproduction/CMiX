@@ -35,7 +35,7 @@ internal static class MenuArea
             HorizontalSplitEntry(panel, area),
             null,
             new MenuAction(MaximizeId, UiText.Of("Toggle Maximize Area"), "Maximize", () => tree.ToggleMaximizeArea(area)) { Gesture = panel.MaximizeGesture },
-            new MenuAction(CloseId, UiText.Of("Close Area"), "Close",() => tree.CloseArea(area)) { CanRun = tree.CanClose(area), ReplacesData = true },
+            new MenuAction(CloseId, UiText.Of("Close Area"), "Close", () => tree.CloseArea(area)) { CanRun = tree.CanClose(area), ReplacesData = true },
         ];
     }
 

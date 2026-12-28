@@ -139,8 +139,17 @@
   <data name="Area" xml:space="preserve">
     <value>区域</value>
   </data>
+  <data name="Area menu" xml:space="preserve">
+    <value>区域菜单</value>
+  </data>
+  <data name="Arrows" xml:space="preserve">
+    <value>方向键</value>
+  </data>
   <data name="Ascii" xml:space="preserve">
     <value>ASCII 字符</value>
+  </data>
+  <data name="Assign" xml:space="preserve">
+    <value>指定</value>
   </data>
   <data name="Assign Modulator" xml:space="preserve">
     <value>指定调制器</value>
@@ -180,6 +189,9 @@
   </data>
   <data name="Beats per bar" xml:space="preserve">
     <value>每小节拍数</value>
+  </data>
+  <data name="Bend" xml:space="preserve">
+    <value>弯曲</value>
   </data>
   <data name="Bias" xml:space="preserve">
     <value>偏差</value>
@@ -304,6 +316,9 @@
   <data name="Cameras" xml:space="preserve">
     <value>摄像机</value>
   </data>
+  <data name="Cancel" xml:space="preserve">
+    <value>取消</value>
+  </data>
   <data name="Cartesian To Polar" xml:space="preserve">
     <value>平面转极坐标</value>
   </data>
@@ -339,6 +354,9 @@
   </data>
   <data name="Center Width" xml:space="preserve">
     <value>中心宽度</value>
+  </data>
+  <data name="Change" xml:space="preserve">
+    <value>更改</value>
   </data>
   <data name="Channel" xml:space="preserve">
     <value>通道</value>
@@ -391,11 +409,20 @@
   <data name="Clamp" xml:space="preserve">
     <value>钳制</value>
   </data>
+  <data name="Clear" xml:space="preserve">
+    <value>清除</value>
+  </data>
+  <data name="Clear search" xml:space="preserve">
+    <value>清除搜索</value>
+  </data>
   <data name="Clear solo" xml:space="preserve">
     <value>取消独显</value>
   </data>
   <data name="Clear the Search" xml:space="preserve">
     <value>清除搜索</value>
+  </data>
+  <data name="Click" xml:space="preserve">
+    <value>单击</value>
   </data>
   <data name="Clock source: {0}" xml:space="preserve">
     <value>时钟源：{0}</value>
@@ -487,6 +514,9 @@
   <data name="Cone" xml:space="preserve">
     <value>圆锥体</value>
   </data>
+  <data name="Confirm" xml:space="preserve">
+    <value>确认</value>
+  </data>
   <data name="Connect" xml:space="preserve">
     <value>连接</value>
   </data>
@@ -525,6 +555,9 @@
   </data>
   <data name="Copy" xml:space="preserve">
     <value>复制</value>
+  </data>
+  <data name="Copy / paste" xml:space="preserve">
+    <value>复制 / 粘贴</value>
   </data>
   <data name="Copy Curve" xml:space="preserve">
     <value>复制曲线</value>
@@ -655,6 +688,12 @@
   <data name="Dots" xml:space="preserve">
     <value>圆点</value>
   </data>
+  <data name="Double click" xml:space="preserve">
+    <value>双击</value>
+  </data>
+  <data name="Drag" xml:space="preserve">
+    <value>拖动</value>
+  </data>
   <data name="Droste" xml:space="preserve">
     <value>德罗斯特</value>
   </data>
@@ -693,6 +732,9 @@
   </data>
   <data name="Edit" xml:space="preserve">
     <value>编辑</value>
+  </data>
+  <data name="Edit search" xml:space="preserve">
+    <value>编辑搜索</value>
   </data>
   <data name="Effect" xml:space="preserve">
     <value>效果</value>
@@ -991,6 +1033,9 @@
   <data name="Height Shadows" xml:space="preserve">
     <value>高度阴影</value>
   </data>
+  <data name="Hide" xml:space="preserve">
+    <value>隐藏</value>
+  </data>
   <data name="Hide or Show" xml:space="preserve">
     <value>隐藏或显示</value>
   </data>
@@ -1149,6 +1194,18 @@
   </data>
   <data name="Key Value" xml:space="preserve">
     <value>主调值</value>
+  </data>
+  <data name="KeyHint|fine" xml:space="preserve">
+    <value>微调</value>
+  </data>
+  <data name="KeyHint|open" xml:space="preserve">
+    <value>展开</value>
+  </data>
+  <data name="KeyHint|step" xml:space="preserve">
+    <value>步进</value>
+  </data>
+  <data name="KeyHint|type" xml:space="preserve">
+    <value>输入</value>
   </data>
   <data name="Keying" xml:space="preserve">
     <value>抠像</value>
@@ -1384,8 +1441,14 @@
   <data name="Max Value" xml:space="preserve">
     <value>最大值</value>
   </data>
+  <data name="Maximize" xml:space="preserve">
+    <value>最大化</value>
+  </data>
   <data name="Maximize the Area" xml:space="preserve">
     <value>最大化区域</value>
+  </data>
+  <data name="Menu" xml:space="preserve">
+    <value>菜单</value>
   </data>
   <data name="Metallic" xml:space="preserve">
     <value>金属</value>
@@ -1450,8 +1513,14 @@
   <data name="Motor Saw" xml:space="preserve">
     <value>电锯</value>
   </data>
+  <data name="Move" xml:space="preserve">
+    <value>移动</value>
+  </data>
   <data name="Move Down" xml:space="preserve">
     <value>下移</value>
+  </data>
+  <data name="Move point" xml:space="preserve">
+    <value>移动点</value>
   </data>
   <data name="Move to Bottom" xml:space="preserve">
     <value>移到底部</value>
@@ -1500,6 +1569,9 @@
   </data>
   <data name="New Texture" xml:space="preserve">
     <value>新建纹理</value>
+  </data>
+  <data name="Next" xml:space="preserve">
+    <value>下一个</value>
   </data>
   <data name="Next Panel" xml:space="preserve">
     <value>下一个面板</value>
@@ -1588,6 +1660,9 @@
   <data name="Open" xml:space="preserve">
     <value>打开</value>
   </data>
+  <data name="Open entry" xml:space="preserve">
+    <value>展开条目</value>
+  </data>
   <data name="Open One Level" xml:space="preserve">
     <value>展开一级</value>
   </data>
@@ -1641,6 +1716,9 @@
   </data>
   <data name="P-Norm A" xml:space="preserve">
     <value>P-范数 A</value>
+  </data>
+  <data name="Paint" xml:space="preserve">
+    <value>绘制</value>
   </data>
   <data name="Panel" xml:space="preserve">
     <value>面板</value>
@@ -1732,6 +1810,9 @@
   <data name="PixelCenter|Half" xml:space="preserve">
     <value>半整数</value>
   </data>
+  <data name="Place" xml:space="preserve">
+    <value>放置</value>
+  </data>
   <data name="Plane" xml:space="preserve">
     <value>平面</value>
   </data>
@@ -1779,6 +1860,9 @@
   </data>
   <data name="Preview" xml:space="preserve">
     <value>预览</value>
+  </data>
+  <data name="Previous" xml:space="preserve">
+    <value>上一个</value>
   </data>
   <data name="Previous Panel" xml:space="preserve">
     <value>上一个面板</value>
@@ -1948,6 +2032,9 @@
   <data name="Reset Value" xml:space="preserve">
     <value>重置值</value>
   </data>
+  <data name="Resize" xml:space="preserve">
+    <value>调整大小</value>
+  </data>
   <data name="Resolution" xml:space="preserve">
     <value>分辨率</value>
   </data>
@@ -1971,6 +2058,9 @@
   </data>
   <data name="Right" xml:space="preserve">
     <value>右</value>
+  </data>
+  <data name="Right click" xml:space="preserve">
+    <value>右键</value>
   </data>
   <data name="Ring Count" xml:space="preserve">
     <value>环纹数量</value>
@@ -2071,6 +2161,9 @@
   <data name="Seek Target" xml:space="preserve">
     <value>跳转目标</value>
   </data>
+  <data name="Select" xml:space="preserve">
+    <value>选择</value>
+  </data>
   <data name="Select a point that is not an end." xml:space="preserve">
     <value>请选择非端点的点</value>
   </data>
@@ -2085,6 +2178,9 @@
   </data>
   <data name="Select an entry to remove." xml:space="preserve">
     <value>请选择要移除的条目</value>
+  </data>
+  <data name="Select and open" xml:space="preserve">
+    <value>选择并展开</value>
   </data>
   <data name="Send to engine" xml:space="preserve">
     <value>发送到渲染引擎</value>
@@ -2158,6 +2254,9 @@
   <data name="Shoulder Strength" xml:space="preserve">
     <value>肩部强度</value>
   </data>
+  <data name="Show" xml:space="preserve">
+    <value>显示</value>
+  </data>
   <data name="Show All Entries" xml:space="preserve">
     <value>显示所有条目</value>
   </data>
@@ -2199,6 +2298,9 @@
   </data>
   <data name="Smooth" xml:space="preserve">
     <value>平滑</value>
+  </data>
+  <data name="Snap" xml:space="preserve">
+    <value>吸附</value>
   </data>
   <data name="Soft contrast" xml:space="preserve">
     <value>柔和对比度</value>
@@ -2422,6 +2524,9 @@
   <data name="To Spread" xml:space="preserve">
     <value>生成阵列</value>
   </data>
+  <data name="To tree" xml:space="preserve">
+    <value>转到树</value>
+  </data>
   <data name="Toe Denominator" xml:space="preserve">
     <value>趾部分母</value>
   </data>
@@ -2566,6 +2671,9 @@
   <data name="User" xml:space="preserve">
     <value>用户</value>
   </data>
+  <data name="Valid places" xml:space="preserve">
+    <value>有效位置</value>
+  </data>
   <data name="Value" xml:space="preserve">
     <value>值</value>
   </data>
@@ -2664,6 +2772,9 @@
   </data>
   <data name="Weight" xml:space="preserve">
     <value>权重</value>
+  </data>
+  <data name="Wheel" xml:space="preserve">
+    <value>滚轮</value>
   </data>
   <data name="Wheels" xml:space="preserve">
     <value>色轮</value>

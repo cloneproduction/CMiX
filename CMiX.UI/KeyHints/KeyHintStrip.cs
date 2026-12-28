@@ -5,19 +5,26 @@ using System;
 using System.Collections.Generic;
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Data;
+using Avalonia.Data.Converters;
 using Avalonia.Input;
 using Avalonia.Layout;
+using CMiX.UI.Language;
 
 namespace CMiX.UI.KeyHints;
 
 // One quiet line: the title in capitals, then a short list of keys and what they do. Each key is in capitals, followed by its words
-// in the muted brush. The keys of one hint are apart by a slash. The text is static: the owner sets new content when its mode changes.
+// in the muted brush. The keys of one hint are apart by a slash. The owner sets new content when its mode changes.
+// The keys and the words follow the language. The title does not: it can be the name of an item.
 // The parent sets the height, the padding and the background of the strip.
 // The strip has no hit test and takes no focus, so a click goes through it. A hint that does not fit at the right is cut.
 public class KeyHintStrip : Border
 {
     // The slash between two keys of one hint.
     public const string KeySeparator = "/";
+
+    // The context of the words of a hint in the table of words.
+    public const string WordsContext = "KeyHint|";
 
     public static readonly StyledProperty<KeyHintContent?> ContentProperty =
         AvaloniaProperty.Register<KeyHintStrip, KeyHintContent?>(nameof(Content));
@@ -85,19 +92,26 @@ public class KeyHintStrip : Border
             for (var i = 0; i < hint.Keys.Count; i++)
             {
                 if (i > 0)
-                    item.Children.Add(Text(KeySeparator, wordsBrush));
+                    item.Children.Add(Block(new TextBlock { Text = KeySeparator }, wordsBrush));
 
-                item.Children.Add(Text(hint.Keys[i].ToUpperInvariant(), keyBrush));
+                item.Children.Add(Block(new TextBlock { [!TextBlock.TextProperty] = KeyBinding(hint.Keys[i]) }, keyBrush));
             }
 
-            item.Children.Add(Text(hint.Words, wordsBrush));
+            item.Children.Add(Block(new TextBlock { [!TextBlock.TextProperty] = UiText.Binding(WordsContext + hint.Words) }, wordsBrush));
             line.Children.Add(item);
         }
     }
 
-    private static TextBlock Text(string text, string? brush)
+    // The binding runs again when the language changes.
+    private static Binding KeyBinding(string key)
     {
-        var block = new TextBlock { Text = text };
+        var binding = UiText.TableBinding();
+        binding.Converter = new FuncValueConverter<TextTable?, string>(_ => KeyText.Of(key).ToUpperInvariant());
+        return binding;
+    }
+
+    private static TextBlock Block(TextBlock block, string? brush)
+    {
         if (brush is not null)
             block.Bind(TextBlock.ForegroundProperty, block.GetResourceObservable(brush));
         return block;
