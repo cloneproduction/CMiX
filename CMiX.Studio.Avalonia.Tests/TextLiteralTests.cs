@@ -43,11 +43,6 @@ public class TextLiteralTests
         ("CMiX.UI/Themes/ControlThemes/ToggleButton.axaml", "S", "the letter of the solo button, as on a mixer"),
     ];
 
-    // A file, or a folder that ends with a slash, and the step of docs/plans/chinese-ui-plan.md that translates it.
-    private static readonly (string Place, string Step)[] NotYet =
-    [
-    ];
-
     private static IEnumerable<(string File, int Line, string Attribute, string Text)> Literals() =>
         SourceTree.AxamlFiles().SelectMany(path => LiteralsIn(File.ReadAllText(path))
             .Select(literal => (SourceTree.Relative(path).Replace('\\', '/'), literal.Line, literal.Attribute, literal.Text)));
@@ -94,21 +89,11 @@ public class TextLiteralTests
         return Place.Replace(sentence.Groups[1].Value + sentence.Groups[2].Value, "");
     }
 
-    private static bool Covers(string place, string file)
-    {
-        if (place.EndsWith('/'))
-            return file.StartsWith(place, StringComparison.Ordinal);
-
-        return file == place;
-    }
-
     [Fact]
-    public void Scan_AWrittenTextOutsideTheLists_IsNotFound()
+    public void Scan_AWrittenTextOutsideAllowed_IsNotFound()
     {
-        var all = Literals().ToList();
-        var wrong = all
+        var wrong = Literals()
             .Where(literal => !Allowed.Any(entry => entry.File == literal.File && entry.Text == literal.Text))
-            .Where(literal => !NotYet.Any(entry => Covers(entry.Place, literal.File)))
             .Select(literal => $"{literal.File}:{literal.Line} {literal.Attribute}=\"{literal.Text}\"")
             .ToList();
 
@@ -117,18 +102,15 @@ public class TextLiteralTests
     }
 
     [Fact]
-    public void Lists_EveryEntry_StillFindsAText()
+    public void Allowed_EveryEntry_StillFindsAText()
     {
         var all = Literals().ToList();
         var stale = Allowed
             .Where(entry => !all.Any(literal => literal.File == entry.File && literal.Text == entry.Text))
-            .Select(entry => $"Allowed: {entry.Text} in {entry.File}")
-            .Concat(NotYet
-                .Where(entry => !all.Any(literal => Covers(entry.Place, literal.File)))
-                .Select(entry => $"NotYet: {entry.Place}"))
+            .Select(entry => $"{entry.Text} in {entry.File}")
             .ToList();
 
-        Assert.True(stale.Count == 0, "Take these lines out of the lists, they find no text:" + Environment.NewLine + string.Join(Environment.NewLine, stale));
+        Assert.True(stale.Count == 0, "Take these lines out of Allowed, they find no text:" + Environment.NewLine + string.Join(Environment.NewLine, stale));
     }
 
     private static List<string> TextsIn(string element) =>

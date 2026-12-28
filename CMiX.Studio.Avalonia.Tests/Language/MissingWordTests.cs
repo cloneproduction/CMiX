@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2017-2026 CloneProduction Shanghai Company Limited and CMiX contributors
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
+using System.Security;
 using Avalonia.Headless.XUnit;
 using CMiX.Studio.Avalonia.Language;
 using CMiX.Studio.Avalonia.Tests.Support;
@@ -9,20 +10,14 @@ using Xunit;
 
 namespace CMiX.Studio.Avalonia.Tests.Language;
 
-// Each English text of CMiX has a Chinese word, or it is a name that stays in English, or it is in MissingWordTests.expected.txt.
-// That file is next to this one. It gets shorter with each step of docs/plans/chinese-ui-plan.md.
+// Each English text of CMiX has a Chinese word, or it is a name that stays in English.
 public class MissingWordTests
 {
     private const string WordsFile = "CMiX.Studio.Avalonia/Language/Texts.zh-Hans.resx";
-    private const string ExpectedFile = "MissingWordTests.expected.txt";
 
-    // A line break of a text is written as \n, so each text is one line.
-    private static HashSet<string> Expected() =>
-        File.ReadAllLines(Path.Combine(SourceTree.Root(), "CMiX.Studio.Avalonia.Tests", "Language", ExpectedFile))
-            .Where(line => line.Length > 0)
-            .ToHashSet(StringComparer.OrdinalIgnoreCase);
-
-    private static string LineOf(string text) => text.ReplaceLineEndings("\\n");
+    // The line of the file of words, with an empty place for the word.
+    private static string LineToAdd(string text) =>
+        $"""<data name="{SecurityElement.Escape(text).ReplaceLineEndings("&#xA;")}" xml:space="preserve"><value></value></data>""";
 
     // The table gives a text with no word back in English, with no context.
     private static bool IsMissing(ShownText text, TextTable table) =>
@@ -32,37 +27,35 @@ public class MissingWordTests
     private static bool StaysInEnglish(ShownText text) =>
         NamesInEnglish.Contains(text.OnScreen) || (text.Source == ShownTexts.KeyHint && NamesInEnglish.IsGesture(text.OnScreen));
 
-    // Upper and lower case are the same word. A line has no context: BlendMode|Screen is Screen.
+    // Upper and lower case are the same word. A text has no context here: BlendMode|Screen is Screen.
     private static List<IGrouping<string, ShownText>> Missing(IEnumerable<ShownText> texts, TextTable table) =>
         texts.Where(text => IsMissing(text, table))
-            .GroupBy(text => LineOf(text.OnScreen), StringComparer.OrdinalIgnoreCase)
+            .GroupBy(text => text.OnScreen, StringComparer.OrdinalIgnoreCase)
+            .OrderBy(group => group.Key, StringComparer.OrdinalIgnoreCase)
             .ToList();
 
-    private static string Lines(IEnumerable<string> lines) => Environment.NewLine + string.Join(Environment.NewLine, lines.Order(StringComparer.OrdinalIgnoreCase));
-
     [AvaloniaFact]
-    public void Words_EveryTextWithNoWord_IsInTheExpectedFile()
+    public void Words_EveryTextOfCMiX_HasAWord()
     {
-        var expected = Expected();
         var texts = ShownTexts.All();
 
-        var added = Missing(texts, LanguageChoice.Chinese.Table())
-            .Where(text => !expected.Contains(text.Key))
-            .Select(text => $"{text.Key}    ({text.First()})")
+        var missing = Missing(texts, LanguageChoice.Chinese.Table())
+            .Select(text => $"{LineToAdd(text.Key)}    ({text.First()})")
             .ToList();
 
         Assert.True(texts.Count > 1000, $"Only {texts.Count} texts were found. The search is broken.");
-        Assert.True(added.Count == 0, $"Add the Chinese word of these texts to {WordsFile}:" + Lines(added));
+        Assert.True(missing.Count == 0, $"Add these lines to {WordsFile} in the order of the names, with the Chinese word in <value>. "
+            + "A name that stays in English goes to NamesInEnglish, with its reason:"
+            + Environment.NewLine + string.Join(Environment.NewLine, missing));
     }
 
-    [AvaloniaFact]
-    public void ExpectedFile_EveryLine_IsStillMissing()
+    [Theory]
+    [InlineData("Offset", "Offset")]
+    [InlineData("Save & \"Load\"", "Save &amp; &quot;Load&quot;")]
+    [InlineData("First\nSecond", "First&#xA;Second")]
+    public void LineToAdd_AText_IsALineOfTheFileOfWords(string english, string name)
     {
-        var missing = Missing(ShownTexts.All(), LanguageChoice.Chinese.Table()).Select(text => text.Key).ToHashSet(StringComparer.OrdinalIgnoreCase);
-
-        var stale = Expected().Where(line => !missing.Contains(line)).ToList();
-
-        Assert.True(stale.Count == 0, $"Remove these lines from {ExpectedFile}, they have a word now or CMiX does not show them:" + Lines(stale));
+        Assert.Equal($"<data name=\"{name}\" xml:space=\"preserve\"><value></value></data>", LineToAdd(english));
     }
 
     private static List<string> MissingIn(string english, string source)
@@ -86,11 +79,11 @@ public class MissingWordTests
     [InlineData("Offset", "Offset")]
     [InlineData("Offset X", "Offset X")]
     [InlineData("Scale Mode", "Scale Mode")]
-    [InlineData("First\nSecond", "First\\nSecond")]
+    [InlineData("First\nSecond", "First\nSecond")]
     [InlineData("BlendMode|Screen", "Screen")]
-    public void Missing_ATextWithNoWord_IsFound(string english, string line)
+    public void Missing_ATextWithNoWord_IsFound(string english, string text)
     {
-        Assert.Equal([line], MissingIn(english, "label"));
+        Assert.Equal([text], MissingIn(english, "label"));
     }
 
     [Fact]

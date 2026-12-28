@@ -47,11 +47,6 @@ public class PseudoLanguageTests : IDisposable
     private const string ViewsFolder = "CMiX.Studio.Avalonia/Views/";
     private const string NoView = "no view";
 
-    // The views below Views that still show an English text, and the steps of the plan that translate them.
-    private static readonly (string Place, string Steps)[] NotYet =
-    [
-    ];
-
     // The views that the test does not open, and the reason.
     private static readonly (string View, string Reason)[] NotOpened =
     [
@@ -291,14 +286,6 @@ public class PseudoLanguageTests : IDisposable
         Show(new DialogError(), null);
     }
 
-    private static bool Covers(string place, string view)
-    {
-        if (place.EndsWith('/'))
-            return view.StartsWith(place, StringComparison.Ordinal);
-
-        return view == place;
-    }
-
     [AvaloniaFact]
     public void Show_EveryView_HasNoTextThatNobodyTranslates()
     {
@@ -313,18 +300,13 @@ public class PseudoLanguageTests : IDisposable
         ShowTheMainWindow(window, viewModel);
         ShowTheOwnedWindows(window, provider);
 
-        AssertEmpty(found.Where(shown => !IsNotYet(shown)).Select(shown => $"{shown.Text}    ({shown.View})"),
+        AssertEmpty(found.Select(shown => $"{shown.Text}    ({shown.View})"),
             "Write these texts with {ui:Text ...} or UiText.Of, or add their source to ShownTexts:");
-        AssertEmpty(NotYet.Where(entry => !found.Any(shown => Covers(entry.Place, shown.View))).Select(entry => entry.Place),
-            "Remove these lines from NotYet, their views are done:");
         AssertEmpty(ViewsWithXaml().Except(opened).Except(NotOpened.Select(entry => entry.View)),
             "Open these views in this test, or add them to NotOpened with the reason:");
         AssertEmpty(NotOpened.Select(entry => entry.View).Where(opened.Contains),
             "Remove these lines from NotOpened, the test opens their views:");
     }
-
-    private static bool IsNotYet((string View, string Text) shown) =>
-        NotYet.Any(entry => Covers(entry.Place, shown.View));
 
     private static IEnumerable<string> ViewsWithXaml() =>
         typeof(ViewsAssemblyMarker).Assembly.GetTypes()
