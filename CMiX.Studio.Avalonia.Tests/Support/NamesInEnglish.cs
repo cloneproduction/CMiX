@@ -16,6 +16,7 @@ internal static class NamesInEnglish
         ("a value of the watch of a visitor",
             ["Heart Rate", "HeartRate", "Temperature", "Conductivity", "ETemp", "BlueIOT Pos X", "BlueIOT Pos Y", "BlueIOTPosX", "BlueIOTPosY"]),
         ("an axis letter", ["X", "Y", "Z", "W"]),
+        ("the letter of a color channel", ["M", "R", "G", "B", "A"]),
     ];
 
     // A Chinese keyboard has the same words.

@@ -35,7 +35,7 @@
               Command="{Binding ResetAllCommand}"
               DockPanel.Dock="Right"
               IconKey="Reset"
-              Tip="Reset all channels" />
+              Tip="{ui:Text 'Reset all channels'}" />
 
           <StackPanel
               x:Name="channels"
@@ -50,7 +50,7 @@
             <RadioButton
                 Content="M"
                 IsChecked="{Binding Channel, Converter={x:Static ui:EnumMatchConverter.Instance}, ConverterParameter={x:Static Filters:ColorCurvesChannel.Master}}"
-                ToolTip.Tip="Master" />
+                ToolTip.Tip="{ui:Text Master}" />
 
             <ui:UniformGridPositioned
                 Rows="1"
@@ -59,19 +59,19 @@
               <RadioButton
                   Content="R"
                   IsChecked="{Binding Channel, Converter={x:Static ui:EnumMatchConverter.Instance}, ConverterParameter={x:Static Filters:ColorCurvesChannel.Red}}"
-                  ToolTip.Tip="Red" />
+                  ToolTip.Tip="{ui:Text Red}" />
               <RadioButton
                   Content="G"
                   IsChecked="{Binding Channel, Converter={x:Static ui:EnumMatchConverter.Instance}, ConverterParameter={x:Static Filters:ColorCurvesChannel.Green}}"
-                  ToolTip.Tip="Green" />
+                  ToolTip.Tip="{ui:Text Green}" />
               <RadioButton
                   Content="B"
                   IsChecked="{Binding Channel, Converter={x:Static ui:EnumMatchConverter.Instance}, ConverterParameter={x:Static Filters:ColorCurvesChannel.Blue}}"
-                  ToolTip.Tip="Blue" />
+                  ToolTip.Tip="{ui:Text Blue}" />
               <RadioButton
                   Content="A"
                   IsChecked="{Binding Channel, Converter={x:Static ui:EnumMatchConverter.Instance}, ConverterParameter={x:Static Filters:ColorCurvesChannel.Alpha}}"
-                  ToolTip.Tip="Alpha" />
+                  ToolTip.Tip="{ui:Text Alpha}" />
             </ui:UniformGridPositioned>
 
           </StackPanel>

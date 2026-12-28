@@ -32,7 +32,7 @@
             DataContext="{Binding Center}" />
 
         <ui:ExpanderIndented
-            Header="Folds"
+            Header="{ui:Text Folds}"
             IsExpanded="{Binding FoldsIsExpanded}">
 
             <ui:StackPanelPositioned>
@@ -54,7 +54,7 @@
         </ui:ExpanderIndented>
 
         <ui:ExpanderIndented
-            Header="Cell"
+            Header="{ui:Text Cell}"
             IsExpanded="{Binding CellIsExpanded}">
 
             <ui:StackPanelSections>
@@ -73,7 +73,7 @@
         </ui:ExpanderIndented>
 
         <ui:ExpanderIndented
-            Header="Map"
+            Header="{ui:Text Map}"
             IsExpanded="{Binding MapIsExpanded}">
 
             <ui:StackPanelSections>

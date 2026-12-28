@@ -32,7 +32,7 @@
           DataContext="{Binding Invert}" />
 
       <ui:ExpanderIndented
-          Header="Glyphs"
+          Header="{ui:Text Glyphs}"
           IsExpanded="{Binding GlyphsIsExpanded}">
 
         <ui:StackPanelSections>

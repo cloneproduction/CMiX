@@ -28,7 +28,7 @@
 
       <ui:ExpanderIndented 
         Indentation="{DynamicResource ExpanderIndent}"
-        Header="Transform"
+        Header="{ui:Text Transform}"
         IsExpanded="{Binding TransformIsExpanded}"
         IsVisible="{Binding TextureManager.SelectedItem, Converter={StaticResource NullToBool}}">
         

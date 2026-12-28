@@ -14,7 +14,7 @@
     <ViewsTexturing:PanelShader.SectionsBeforeTransform>
 
         <ui:ExpanderIndented
-            Header="Blend"
+            Header="{ui:Text Blend}"
             IsExpanded="{Binding BlendIsExpanded}">
 
             <ui:StackPanelSections>

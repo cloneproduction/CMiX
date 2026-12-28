@@ -21,7 +21,7 @@
             DataContext="{Binding Frequency}" />
 
         <ui:ExpanderIndented
-            Header="Shift"
+            Header="{ui:Text Shift}"
             IsExpanded="{Binding ShiftIsExpanded}">
 
             <ui:StackPanelSections>

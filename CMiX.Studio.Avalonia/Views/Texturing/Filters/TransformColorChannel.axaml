@@ -13,7 +13,7 @@
         <Views:ComboBoxEnumValue Value="{Binding Space}" />
 
         <ui:ExpanderIndented
-            Header="Transform 0"
+            Header="{ui:Text 'Transform 0'}"
             IsExpanded="{Binding Transform0IsExpanded}">
 
             <Views:Transform2D DataContext="{Binding Transform0}" />
@@ -21,7 +21,7 @@
         </ui:ExpanderIndented>
 
         <ui:ExpanderIndented
-            Header="Transform 1"
+            Header="{ui:Text 'Transform 1'}"
             IsExpanded="{Binding Transform1IsExpanded}">
 
             <Views:Transform2D DataContext="{Binding Transform1}" />
@@ -29,7 +29,7 @@
         </ui:ExpanderIndented>
 
         <ui:ExpanderIndented
-            Header="Transform 2"
+            Header="{ui:Text 'Transform 2'}"
             IsExpanded="{Binding Transform2IsExpanded}">
 
             <Views:Transform2D DataContext="{Binding Transform2}" />
@@ -37,7 +37,7 @@
         </ui:ExpanderIndented>
 
         <ui:ExpanderIndented
-            Header="Transform 3"
+            Header="{ui:Text 'Transform 3'}"
             IsExpanded="{Binding Transform3IsExpanded}">
 
             <Views:Transform2D DataContext="{Binding Transform3}" />

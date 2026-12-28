@@ -32,7 +32,7 @@
         DataContext="{Binding Hue}" />
 
     <ui:ExpanderIndented
-        Header="Wheels"
+        Header="{ui:Text Wheels}"
         IsExpanded="{Binding WheelsIsExpanded}">
 
       <ui:StackPanelSections>
@@ -74,7 +74,7 @@
     </ui:ExpanderIndented>
 
     <ui:ExpanderIndented
-        Header="Levels"
+        Header="{ui:Text 'ColorGrading|Levels'}"
         IsExpanded="{Binding LevelsIsExpanded}">
 
       <ui:StackPanelSections>

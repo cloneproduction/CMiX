@@ -25,7 +25,7 @@
             DataContext="{Binding Amount}" />
 
         <ui:ExpanderIndented
-            Header="Curve"
+            Header="{ui:Text Curve}"
             IsExpanded="{Binding CurveIsExpanded}">
 
             <ui:StackPanelPositioned>

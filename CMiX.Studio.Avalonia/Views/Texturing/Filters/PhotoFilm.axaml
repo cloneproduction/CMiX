@@ -31,7 +31,7 @@
         </ui:StackPanelPositioned>
 
         <ui:ExpanderIndented
-            Header="Chroma"
+            Header="{ui:Text Chroma}"
             IsExpanded="{Binding ChromaIsExpanded}">
 
             <ui:StackPanelPositioned>

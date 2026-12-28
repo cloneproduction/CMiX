@@ -21,7 +21,7 @@
         </ContentControl>
 
         <ui:ExpanderIndented
-            Header="Filter"
+            Header="{ui:Text Filter}"
             ViewsBadges:SectionBadges.Items="{Binding TextureModifierManager.ManagerData.Items, FallbackValue={x:Null}}"
             ViewsBadges:SectionBadges.Category="Filter"
             Background="Transparent"

@@ -29,7 +29,7 @@
         DataContext="{Binding Samples}" />
 
     <ui:ExpanderIndented
-        Header="Reduce"
+        Header="{ui:Text Reduce}"
         IsExpanded="{Binding ReduceIsExpanded}">
 
       <ui:StackPanelSections>

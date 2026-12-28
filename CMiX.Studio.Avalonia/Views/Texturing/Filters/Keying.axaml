@@ -30,7 +30,7 @@
         </ui:StackPanelPositioned>
 
         <ui:ExpanderIndented
-            Header="Matte"
+            Header="{ui:Text Matte}"
             IsExpanded="{Binding MatteIsExpanded}">
 
             <ui:StackPanelPositioned>

@@ -43,7 +43,7 @@
                     IsVisible="{TemplateBinding SectionsBeforeTransform, Converter={x:Static ObjectConverters.IsNotNull}}" />
 
                 <ui:ExpanderIndented
-                    Header="Transform"
+                    Header="{ui:Text Transform}"
                     IsExpanded="{Binding TransformIsExpanded}"
                     IsVisible="{TemplateBinding ShowsTransform}">
 

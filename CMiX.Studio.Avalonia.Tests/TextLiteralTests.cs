@@ -27,6 +27,11 @@ public class TextLiteralTests
     private static readonly (string File, string Text, string Reason)[] Allowed =
     [
         ("CMiX.Studio.Avalonia/Views/Shell/Windows/MainWindow.axaml", "CMiX", "the name of the product"),
+        ("CMiX.Studio.Avalonia/Views/Texturing/Filters/ColorCurves.axaml", "M", "the letter of a color channel"),
+        ("CMiX.Studio.Avalonia/Views/Texturing/Filters/ColorCurves.axaml", "R", "the letter of a color channel"),
+        ("CMiX.Studio.Avalonia/Views/Texturing/Filters/ColorCurves.axaml", "G", "the letter of a color channel"),
+        ("CMiX.Studio.Avalonia/Views/Texturing/Filters/ColorCurves.axaml", "B", "the letter of a color channel"),
+        ("CMiX.Studio.Avalonia/Views/Texturing/Filters/ColorCurves.axaml", "A", "the letter of a color channel"),
         ("CMiX.UI/Controls/ColorPicker/ColorPickerSliders.axaml", "HSV", "the name of a format"),
         ("CMiX.UI/Controls/ColorPicker/ColorPickerSliders.axaml", "RGB", "the name of a format"),
         ("CMiX.UI/Controls/Vectors/SelectorAxis3.axaml", "X", "an axis letter"),
@@ -37,7 +42,6 @@ public class TextLiteralTests
     // A file, or a folder that ends with a slash, and the step of docs/plans/chinese-ui-plan.md that translates it.
     private static readonly (string Place, string Step)[] NotYet =
     [
-        ("CMiX.Studio.Avalonia/Views/Texturing/", "2.4"),
         ("CMiX.Studio.Avalonia/Views/Shell/Areas/", "2.5"),
         ("CMiX.Studio.Avalonia/Views/Shell/Dialogs/DialogAbout.axaml", "2.5"),
         ("CMiX.Studio.Avalonia/Views/Shell/Dialogs/DialogError.axaml", "2.5"),

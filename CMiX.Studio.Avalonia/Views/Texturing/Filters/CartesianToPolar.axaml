@@ -29,7 +29,7 @@
     </ui:StackPanelPositioned>
 
     <ui:ExpanderIndented
-        Header="Distance"
+        Header="{ui:Text Distance}"
         IsExpanded="{Binding DistanceIsExpanded}">
 
       <ui:StackPanelSections>
@@ -54,7 +54,7 @@
     </ui:ExpanderIndented>
 
     <ui:ExpanderIndented
-        Header="Motion"
+        Header="{ui:Text 'CartesianToPolar|Motion'}"
         IsExpanded="{Binding MotionIsExpanded}">
 
       <ui:StackPanelSections>

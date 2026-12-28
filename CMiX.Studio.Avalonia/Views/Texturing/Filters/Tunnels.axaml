@@ -31,7 +31,7 @@
         </ui:StackPanelPositioned>
 
         <ui:ExpanderIndented
-            Header="Fog"
+            Header="{ui:Text Fog}"
             IsExpanded="{Binding FogIsExpanded}">
 
             <ui:StackPanelSections>

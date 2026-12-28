@@ -28,7 +28,7 @@
             DataContext="{Binding Amount}" />
 
         <ui:ExpanderIndented
-            Header="Luminance"
+            Header="{ui:Text Luminance}"
             IsExpanded="{Binding LuminanceIsExpanded}">
 
             <ui:StackPanelPositioned>

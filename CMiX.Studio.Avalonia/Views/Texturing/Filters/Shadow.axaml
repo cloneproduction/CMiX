@@ -27,7 +27,7 @@
         </ui:StackPanelPositioned>
 
         <ui:ExpanderIndented
-            Header="Blur"
+            Header="{ui:Text Blur}"
             IsExpanded="{Binding BlurIsExpanded}">
 
             <ui:StackPanelSections>

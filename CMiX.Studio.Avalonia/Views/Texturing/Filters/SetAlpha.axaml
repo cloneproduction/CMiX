@@ -29,7 +29,7 @@
           Minimum="-1" />
 
       <ui:ExpanderIndented
-          Header="Alpha From"
+          Header="{ui:Text 'Alpha From'}"
           IsExpanded="{Binding AlphaFromIsExpanded}">
 
         <ui:StackPanelSections>

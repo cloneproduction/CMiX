@@ -24,7 +24,7 @@
       </ui:StackPanelPositioned>
 
       <ui:ExpanderIndented
-          Header="Channels"
+          Header="{ui:Text Channels}"
           IsExpanded="{Binding ChannelsIsExpanded}">
 
         <ui:StackPanelSections>

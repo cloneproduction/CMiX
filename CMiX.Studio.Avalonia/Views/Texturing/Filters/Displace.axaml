@@ -28,7 +28,7 @@
           DataContext="{Binding Chromatic}" />
 
       <ui:ExpanderIndented
-          Header="Map"
+          Header="{ui:Text Map}"
           IsExpanded="{Binding MapIsExpanded}">
 
         <ui:StackPanelSections>

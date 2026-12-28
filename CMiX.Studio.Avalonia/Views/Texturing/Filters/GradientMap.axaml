@@ -28,7 +28,7 @@
     </ui:StackPanelPositioned>
 
     <ui:ExpanderIndented
-        Header="Ramp"
+        Header="{ui:Text Ramp}"
         IsExpanded="{Binding RampIsExpanded}">
 
       <ui:StackPanelSections>

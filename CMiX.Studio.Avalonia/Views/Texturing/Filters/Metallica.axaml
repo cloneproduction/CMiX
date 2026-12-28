@@ -36,7 +36,7 @@
         </ui:StackPanelPositioned>
 
         <ui:ExpanderIndented
-            Header="Bump"
+            Header="{ui:Text Bump}"
             IsExpanded="{Binding BumpIsExpanded}">
 
             <ui:StackPanelSections>

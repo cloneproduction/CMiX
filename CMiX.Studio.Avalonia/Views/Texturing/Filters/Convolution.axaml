@@ -40,7 +40,7 @@
         </ui:StackPanelPositioned>
 
         <ui:ExpanderIndented
-            Header="Custom"
+            Header="{ui:Text Custom}"
             IsExpanded="{Binding CustomIsExpanded}"
             IsVisible="{Binding Kernel.Value, Converter={x:Static ui:EnumMatchConverter.Instance}, ConverterParameter={x:Static Shaders:ConvolutionKernel.Custom}}">
 

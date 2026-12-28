@@ -28,7 +28,7 @@
         </ui:StackPanelPositioned>
 
         <ui:ExpanderIndented
-            Header="Replace"
+            Header="{ui:Text Replace}"
             IsExpanded="{Binding ReplaceIsExpanded}">
 
             <ui:StackPanelSections>

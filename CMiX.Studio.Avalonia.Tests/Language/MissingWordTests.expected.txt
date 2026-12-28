@@ -10,7 +10,6 @@ area menu
 Arrows
 Assets
 assign
-B
 bend
 Blur Directional
 Blur Radial 3D
@@ -46,10 +45,7 @@ External
 fine
 Flat
 Flow Map
-Folds
-G
 Gate
-Glyphs
 Gray
 H
 Halftone 0
@@ -94,7 +90,6 @@ Keying Luma
 LowerMid
 Luma Dots
 Mandala
-Map
 Map Alpha
 Map Blue
 Map Green
@@ -132,7 +127,6 @@ Posterize 4
 previous
 PS1
 Pulse Amber
-R
 Ramp down
 Ramp up
 Rendering

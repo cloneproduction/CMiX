@@ -30,7 +30,7 @@
         </ui:StackPanelPositioned>
 
         <ui:ExpanderIndented
-            Header="Vignette"
+            Header="{ui:Text Vignette}"
             IsExpanded="{Binding VignetteIsExpanded}">
 
             <ui:StackPanelSections>

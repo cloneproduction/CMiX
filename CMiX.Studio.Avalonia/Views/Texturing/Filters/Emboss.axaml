@@ -27,7 +27,7 @@
             DataContext="{Binding Sharpness}" />
 
         <ui:ExpanderIndented
-            Header="Height"
+            Header="{ui:Text Height}"
             IsExpanded="{Binding HeightIsExpanded}">
 
             <ui:StackPanelSections>

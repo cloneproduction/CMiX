@@ -70,15 +70,12 @@ public class PseudoLanguageTests : IDisposable
         ("Shell/Windows/WindowLog", "2.5"),
         ("Tempo/", "2.5, 3.5"),
         ("Text/", "2.6"),
-        ("Texturing/", "2.4"),
         ("Tree/", "2.6, 4.4"),
     ];
 
     // The texts of the finished views that stay in English until a later step.
     private static readonly (string View, string Text, string Step)[] NotYetInFinishedViews =
     [
-        // A tooltip that VideoPlayer.axaml gives to its Direction.
-        ("ComboBoxEnumValue", "HAP only", "2.4"),
         ("Shell/Settings/SettingsAutoSave", "Windows Temp", "3.5"),
         ("Shell/Settings/SettingsShortcut", "None", "3.6"),
     ];

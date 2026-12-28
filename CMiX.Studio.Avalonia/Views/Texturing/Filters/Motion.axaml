@@ -42,7 +42,7 @@
             DataContext="{Binding Softness}" />
 
         <ui:ExpanderIndented
-            Header="Flow"
+            Header="{ui:Text Flow}"
             IsExpanded="{Binding FlowIsExpanded}">
 
             <ui:StackPanelSections>
