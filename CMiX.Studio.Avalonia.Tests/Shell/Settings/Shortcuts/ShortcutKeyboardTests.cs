@@ -15,14 +15,6 @@ namespace CMiX.Studio.Avalonia.Tests.Shell.Settings.Shortcuts;
 // The state of the drawn keyboard, on the real shortcut map and table.
 public class ShortcutKeyboardTests : IDisposable
 {
-    private static readonly ShortcutMark Control = new(true, false, false);
-    private static readonly ShortcutMark Shift = new(false, true, false);
-    private static readonly ShortcutMark Alt = new(false, false, true);
-    private static readonly ShortcutMark ControlShift = new(true, true, false);
-    private static readonly ShortcutMark ControlAlt = new(true, false, true);
-    private static readonly ShortcutMark ShiftAlt = new(false, true, true);
-    private static readonly ShortcutMark ControlShiftAlt = new(true, true, true);
-
     private readonly TempFolder temp = TempFolder.PathOnly("shortcuts");
     private readonly InterfaceState interfaceState = new();
     private readonly FakeKeyboardLanguage language = new();
@@ -45,6 +37,10 @@ public class ShortcutKeyboardTests : IDisposable
 
     private ShortcutEntry Entry(string name) => table.Scopes.SelectMany(scope => scope.Entries).Single(entry => entry.Name == name);
 
+    private void Click(Key key) => keyboard.ClickCommand.Execute(KeyOf(key));
+
+    private string? SoughtEntry() => table.Scopes.SelectMany(scope => scope.Entries).SingleOrDefault(entry => entry.IsSought)?.Name;
+
     private ShortcutPlace PlaceOf(string name) => keyboard.Places.Single(place => place.Name == name);
 
     private List<string> PickedEntries() =>
@@ -58,33 +54,21 @@ public class ShortcutKeyboardTests : IDisposable
     }
 
     [Fact]
-    public void Places_OfTheKeyboard_HaveTheirScopesAndTheGlobalScopes()
-    {
-        Assert.Equal(["Tree", "List", "Curve"], keyboard.Places.Select(place => place.Name));
-        Assert.Same(keyboard.Places[0], keyboard.Place);
-        Assert.Equal(["Tree", "List", "Edit+File+Window"], ColumnsOf("Tree"));
-        Assert.Equal(["List", "Edit+File+Window"], ColumnsOf("List"));
-        Assert.Equal(["Curve", "Edit+File+Window"], ColumnsOf("Curve"));
-        Assert.Equal(84, keyboard.Keys.Count);
-
-        IEnumerable<string> ColumnsOf(string name) => PlaceOf(name).Columns.Select(column => string.Join('+', column.Select(scope => scope.Name)));
-    }
-
-    [Fact]
     public void Label_WithNoModifier_IsTheShortNameOfTheShortcut()
     {
         var expand = KeyOf(Key.E);
 
         Assert.Equal("Expand", expand.Label);
         Assert.True(expand.IsHere);
-        Assert.False(expand.IsEverywhere);
+        Assert.False(expand.IsFree);
         Assert.Equal("Remove", KeyOf(Key.Delete).Label);
 
         var free = KeyOf(Key.J);
         Assert.Null(free.Label);
         Assert.False(free.IsHere);
-        Assert.False(free.IsEverywhere);
-        Assert.Empty(free.Marks);
+        Assert.True(free.IsFree);
+        Assert.False(free.HasMore);
+        Assert.False(KeyOf(Key.LeftShift).IsFree);
     }
 
     [Fact]
@@ -106,12 +90,11 @@ public class ShortcutKeyboardTests : IDisposable
     [Fact]
     public void HeldModifiers_WithALockedModifier_CountTogether()
     {
-        keyboard.TogglePick(Key.LeftShift);
+        Click(Key.LeftShift);
         keyboard.HeldModifiers = KeyModifiers.Control;
 
         Assert.Equal("Redo", KeyOf(Key.Z).Label);
-        Assert.True(KeyOf(Key.Z).IsEverywhere);
-        Assert.False(KeyOf(Key.Z).IsHere);
+        Assert.True(KeyOf(Key.Z).IsHere);
     }
 
     [Fact]
@@ -120,29 +103,29 @@ public class ShortcutKeyboardTests : IDisposable
         keyboard.HeldModifiers = KeyModifiers.Meta;
 
         Assert.Equal("Expand", KeyOf(Key.E).Label);
-        Assert.All(keyboard.Keys, key => Assert.False(key.IsHeld));
+        Assert.All(keyboard.Keys, key => Assert.False(key.IsPressed));
     }
 
     [Fact]
     public void PointedEntry_WithAGesture_ShowsItsModifiersAndItsKey()
     {
-        keyboard.TogglePick(Key.LeftAlt);
+        Click(Key.LeftAlt);
 
         keyboard.PointedEntry = Entry("Edit.Redo");
 
         Assert.Equal("Redo", KeyOf(Key.Z).Label);
-        Assert.True(KeyOf(Key.Z).IsPicked);
-        Assert.Null(keyboard.PickedKey);
+        Assert.True(KeyOf(Key.Z).IsPressed);
+        Assert.Null(keyboard.PressedKey);
         Assert.Empty(PickedEntries());
-        Assert.True(KeyOf(Key.LeftCtrl).IsHeld);
-        Assert.True(KeyOf(Key.RightShift).IsHeld);
-        Assert.False(KeyOf(Key.LeftAlt).IsHeld);
+        Assert.True(KeyOf(Key.LeftCtrl).IsPressed);
+        Assert.True(KeyOf(Key.RightShift).IsPressed);
+        Assert.False(KeyOf(Key.LeftAlt).IsPressed);
 
         keyboard.PointedEntry = null;
 
-        Assert.True(KeyOf(Key.LeftAlt).IsHeld);
-        Assert.False(KeyOf(Key.Z).IsPicked);
-        Assert.False(KeyOf(Key.LeftCtrl).IsHeld);
+        Assert.True(KeyOf(Key.LeftAlt).IsPressed);
+        Assert.False(KeyOf(Key.Z).IsPressed);
+        Assert.False(KeyOf(Key.LeftCtrl).IsPressed);
         Assert.Equal("Collapse Others", KeyOf(Key.E).Label);
     }
 
@@ -157,7 +140,7 @@ public class ShortcutKeyboardTests : IDisposable
         keyboard.PointedEntry = Entry("Tree.Focus");
 
         Assert.Equal("Expand Branch", KeyOf(Key.E).Label);
-        Assert.All(keyboard.Keys, key => Assert.False(key.IsPicked));
+        Assert.All(keyboard.Keys.Where(key => key.IsPressed), key => Assert.Equal(KeyModifiers.Shift, key.Key.Modifier));
     }
 
     [Fact]
@@ -170,7 +153,6 @@ public class ShortcutKeyboardTests : IDisposable
 
         Assert.Equal("Rename", key.Label);
         Assert.True(key.IsHere);
-        Assert.False(key.IsEverywhere);
         Assert.True(key.IsConflict);
 
         map.Reset("List.Rename");
@@ -189,42 +171,6 @@ public class ShortcutKeyboardTests : IDisposable
 
         Assert.True(KeyOf(Key.E).IsConflict);
         Assert.False(KeyOf(Key.H).IsConflict);
-    }
-
-    [Fact]
-    public void Marks_OfAKey_AreTheOtherSetsThatHoldTheShownModifiers()
-    {
-        Assert.Equal([Shift, Alt, ShiftAlt], KeyOf(Key.E).Marks);
-
-        keyboard.HeldModifiers = KeyModifiers.Shift;
-        Assert.Equal([ShiftAlt], KeyOf(Key.E).Marks);
-
-        keyboard.HeldModifiers = KeyModifiers.Control;
-        Assert.Empty(KeyOf(Key.E).Marks);
-        Assert.Equal([ControlShift], KeyOf(Key.Z).Marks);
-    }
-
-    [Fact]
-    public void Marks_OfEverySet_AreInTheOrderOfTheCountThenControlShiftAlt()
-    {
-        map.Set("Tree.Hide", new KeyGesture(Key.J, KeyModifiers.Control | KeyModifiers.Shift | KeyModifiers.Alt));
-        map.Set("Tree.Grab", new KeyGesture(Key.J, KeyModifiers.Shift | KeyModifiers.Alt));
-        map.Set("Tree.Group", new KeyGesture(Key.J, KeyModifiers.Control | KeyModifiers.Alt));
-        map.Set("Tree.Open", new KeyGesture(Key.J, KeyModifiers.Control | KeyModifiers.Shift));
-        map.Set("Tree.Menu", new KeyGesture(Key.J, KeyModifiers.Alt));
-        map.Set("Tree.Search", new KeyGesture(Key.J, KeyModifiers.Shift));
-        map.Set("Tree.Reveal", new KeyGesture(Key.J, KeyModifiers.Control));
-
-        Assert.Equal([Control, Shift, Alt, ControlShift, ControlAlt, ShiftAlt, ControlShiftAlt], KeyOf(Key.J).Marks);
-    }
-
-    [Fact]
-    public void Marks_OfTwoEntriesWithOneSet_AreOneMark()
-    {
-        map.Set("Tree.Hide", new KeyGesture(Key.J, KeyModifiers.Shift));
-        map.Set("Edit.Undo", new KeyGesture(Key.J, KeyModifiers.Shift));
-
-        Assert.Equal([Shift], KeyOf(Key.J).Marks);
     }
 
     [Fact]
@@ -250,74 +196,6 @@ public class ShortcutKeyboardTests : IDisposable
     }
 
     [Fact]
-    public void Pick_AKeyTwoTimes_KeepsThePick()
-    {
-        keyboard.Pick(Key.E);
-        keyboard.Pick(Key.E);
-
-        Assert.Equal(Key.E, keyboard.PickedKey);
-        Assert.True(KeyOf(Key.E).IsPicked);
-        Assert.Equal(["Tree.Expand", "Tree.CollapseOthers", "Tree.ExpandBranch", "Tree.CollapseAll"], PickedEntries());
-
-        keyboard.Pick(Key.H);
-
-        Assert.False(KeyOf(Key.E).IsPicked);
-        Assert.Equal(["Tree.Hide", "Tree.ShowAll"], PickedEntries());
-    }
-
-    [Fact]
-    public void Pick_AModifierKey_DoesNothing()
-    {
-        keyboard.Pick(Key.E);
-
-        keyboard.Pick(Key.LeftShift);
-
-        Assert.Equal(Key.E, keyboard.PickedKey);
-        Assert.Equal(KeyModifiers.None, keyboard.LockedModifiers);
-    }
-
-    [Fact]
-    public void TogglePick_AKeyTwoTimes_ClearsThePick()
-    {
-        keyboard.TogglePick(Key.E);
-        Assert.Equal(Key.E, keyboard.PickedKey);
-
-        keyboard.TogglePick(Key.E);
-
-        Assert.Null(keyboard.PickedKey);
-        Assert.False(KeyOf(Key.E).IsPicked);
-        Assert.Empty(PickedEntries());
-    }
-
-    [Fact]
-    public void TogglePick_AModifierKeyTwoTimes_LocksAndUnlocks()
-    {
-        keyboard.TogglePick(Key.LeftShift);
-
-        Assert.Equal(KeyModifiers.Shift, keyboard.LockedModifiers);
-        Assert.Null(keyboard.PickedKey);
-        Assert.Equal("Expand Branch", KeyOf(Key.E).Label);
-        Assert.True(KeyOf(Key.LeftShift).IsHeld);
-        Assert.True(KeyOf(Key.RightShift).IsHeld);
-        Assert.False(KeyOf(Key.LeftCtrl).IsHeld);
-
-        keyboard.TogglePick(Key.RightShift);
-
-        Assert.Equal(KeyModifiers.None, keyboard.LockedModifiers);
-        Assert.False(KeyOf(Key.LeftShift).IsHeld);
-        Assert.Equal("Expand", KeyOf(Key.E).Label);
-    }
-
-    [Fact]
-    public void TogglePickCommand_WithAKeyAndWithNone_PicksOnlyTheKey()
-    {
-        keyboard.TogglePickCommand.Execute(KeyOf(Key.E));
-        keyboard.TogglePickCommand.Execute(null);
-
-        Assert.Equal(Key.E, keyboard.PickedKey);
-    }
-
-    [Fact]
     public void IsModifier_OfTheKeys_IsTrueForSixKeys()
     {
         Assert.Equal(6, keyboard.Keys.Count(key => key.IsModifier));
@@ -328,7 +206,7 @@ public class ShortcutKeyboardTests : IDisposable
     public void Set_AGestureInTheMap_ChangesTheSameKeys()
     {
         var keys = keyboard.Keys.ToList();
-        keyboard.Pick(Key.J);
+        keyboard.Press(Key.J);
 
         map.Set("Tree.Hide", new KeyGesture(Key.J));
         Assert.Equal("Hide", KeyOf(Key.J).Label);
@@ -368,24 +246,24 @@ public class ShortcutKeyboardTests : IDisposable
     {
         map.Set("Tree.Hide", new KeyGesture(key, modifiers));
 
-        keyboard.Pick(Key.J);
+        keyboard.Press(Key.J);
 
         Assert.DoesNotContain(keyboard.Keys, candidate => candidate.Label == "Hide");
         Assert.Null(KeyOf(Key.J).Tip);
-        Assert.Empty(KeyOf(Key.J).Marks);
+        Assert.True(KeyOf(Key.J).IsFree);
         Assert.Empty(PickedEntries());
     }
 
     [Fact]
     public void Place_AnotherPlace_ShowsItsShortcutsAndClearsThePointedEntry()
     {
-        keyboard.Pick(Key.Delete);
+        keyboard.Press(Key.Delete);
         keyboard.PointedEntry = Entry("Tree.ExpandBranch");
 
-        keyboard.Place = PlaceOf("Curve");
+        keyboard.Place = PlaceOf("Curve Editor");
 
         Assert.Null(keyboard.PointedEntry);
-        Assert.Equal(Key.Delete, keyboard.PickedKey);
+        Assert.Equal(Key.Delete, keyboard.PressedKey);
         Assert.Null(KeyOf(Key.E).Label);
         Assert.Equal("Nudge Up", KeyOf(Key.Up).Label);
         Assert.Equal("Remove", KeyOf(Key.Delete).Label);
@@ -394,42 +272,18 @@ public class ShortcutKeyboardTests : IDisposable
         Assert.Equal("Copy", KeyOf(Key.C).Label);
         Assert.Equal("Undo", KeyOf(Key.Z).Label);
 
-        keyboard.Place = PlaceOf("Tree");
+        keyboard.Place = PlaceOf("Project Tree");
         Assert.Null(KeyOf(Key.C).Label);
     }
 
     [Fact]
     public void Place_Null_KeepsThePlace()
     {
-        keyboard.Place = PlaceOf("List");
+        keyboard.Place = PlaceOf("Curve Editor");
 
         keyboard.Place = null!;
 
-        Assert.Same(PlaceOf("List"), keyboard.Place);
-    }
-
-    [Fact]
-    public void Clear_TwoTimes_ClearsAllButThePlace()
-    {
-        keyboard.Place = PlaceOf("List");
-        for (var time = 0; time < 2; time++)
-        {
-            keyboard.HeldModifiers = KeyModifiers.Control;
-            keyboard.TogglePick(Key.LeftShift);
-            keyboard.Pick(Key.Delete);
-            keyboard.PointedEntry = Entry("List.Add");
-
-            keyboard.Clear();
-
-            Assert.Equal(KeyModifiers.None, keyboard.HeldModifiers);
-            Assert.Equal(KeyModifiers.None, keyboard.LockedModifiers);
-            Assert.Null(keyboard.PickedKey);
-            Assert.Null(keyboard.PointedEntry);
-            Assert.Same(PlaceOf("List"), keyboard.Place);
-            Assert.All(keyboard.Keys, key => Assert.False(key.IsHeld || key.IsPicked));
-            Assert.Empty(PickedEntries());
-            Assert.Equal("Remove", KeyOf(Key.Delete).Label);
-        }
+        Assert.Same(PlaceOf("Curve Editor"), keyboard.Place);
     }
 
     [Fact]
@@ -466,11 +320,177 @@ public class ShortcutKeyboardTests : IDisposable
     }
 
     [Fact]
+    public void Places_OfTheKeyboard_HaveTheirScopesAndTheGlobalScopes()
+    {
+        Assert.Equal(["Project Tree", "Curve Editor"], keyboard.Places.Select(place => place.Name));
+        Assert.Same(keyboard.Places[0], keyboard.Place);
+        Assert.Equal(["In the Project Tree: Tree+List", "Everywhere in CMiX: Edit+File+Window"], ColumnsOf("Project Tree"));
+        Assert.Equal(["In the Curve Editor: Curve", "Everywhere in CMiX: Edit+File+Window"], ColumnsOf("Curve Editor"));
+
+        IEnumerable<string> ColumnsOf(string name) =>
+            PlaceOf(name).Columns.Select(column => $"{column.Title}: {string.Join('+', column.Scopes.Select(scope => scope.Name))}");
+    }
+
+    [Fact]
+    public void HasMore_OfAKey_IsTrueWhenOtherModifiersHaveAShortcut()
+    {
+        Assert.True(KeyOf(Key.E).HasMore);
+        Assert.False(KeyOf(Key.W).HasMore);
+        Assert.True(KeyOf(Key.A).HasMore);
+
+        keyboard.HeldModifiers = KeyModifiers.Shift;
+
+        Assert.True(KeyOf(Key.E).HasMore);
+        Assert.True(KeyOf(Key.W).HasMore);
+        Assert.False(KeyOf(Key.A).HasMore);
+        Assert.False(KeyOf(Key.W).IsFree);
+    }
+
+    [Fact]
+    public void ShownText_ForTheModifiers_NamesThem()
+    {
+        Assert.Equal("Shortcuts with no modifier", keyboard.ShownText);
+
+        keyboard.HeldModifiers = KeyModifiers.Shift | KeyModifiers.Control;
+        Assert.Equal("Shortcuts with Ctrl+Shift", keyboard.ShownText);
+
+        keyboard.PointedEntry = Entry("Tree.ShowAll");
+        Assert.Equal("Shortcuts with Alt", keyboard.ShownText);
+    }
+
+    [Fact]
+    public void PointedEntry_InAConflict_ShowsItsOwnNameOnTheKey()
+    {
+        map.Set("List.Rename", new KeyGesture(Key.Delete));
+
+        keyboard.PointedEntry = Entry("List.Remove");
+        Assert.Equal("Remove", KeyOf(Key.Delete).Label);
+
+        keyboard.PointedEntry = Entry("List.Rename");
+        Assert.Equal("Rename", KeyOf(Key.Delete).Label);
+    }
+
+    [Fact]
+    public void Press_AKeyThenItsReleaseTwoTimes_LightsItsLinesOnlyWhileItIsHeld()
+    {
+        for (var time = 0; time < 2; time++)
+        {
+            keyboard.Press(Key.E);
+            keyboard.Press(Key.E);
+
+            Assert.True(KeyOf(Key.E).IsPressed);
+            Assert.Equal(["Tree.Expand", "Tree.CollapseOthers", "Tree.ExpandBranch", "Tree.CollapseAll"], PickedEntries());
+            Assert.Equal("Tree.Expand", SoughtEntry());
+
+            keyboard.Release(Key.H);
+            Assert.True(KeyOf(Key.E).IsPressed);
+
+            keyboard.Release(Key.E);
+            Assert.False(KeyOf(Key.E).IsPressed);
+            Assert.Empty(PickedEntries());
+            Assert.Null(SoughtEntry());
+        }
+    }
+
+    [Fact]
+    public void Press_AModifierKey_DoesNothing()
+    {
+        keyboard.Press(Key.LeftShift);
+
+        Assert.Null(keyboard.PressedKey);
+        Assert.Equal(KeyModifiers.None, keyboard.LockedModifiers);
+    }
+
+    [Fact]
+    public void PointedKey_AKey_LightsItsLinesAndSeeksNone()
+    {
+        keyboard.PointedKey = Key.H;
+
+        Assert.Equal(["Tree.Hide", "Tree.ShowAll"], PickedEntries());
+        Assert.False(KeyOf(Key.H).IsPressed);
+        Assert.Null(SoughtEntry());
+
+        keyboard.PointedKey = null;
+
+        Assert.Empty(PickedEntries());
+    }
+
+    [Fact]
+    public void ClickCommand_AKeyTwoTimes_SeeksItsFirstLineEachTime()
+    {
+        var changes = ChangesOf(Entry("Tree.Expand"));
+        keyboard.PointedKey = Key.E;
+
+        Click(Key.E);
+        Click(Key.E);
+
+        Assert.Equal("Tree.Expand", SoughtEntry());
+        Assert.Equal(3, changes.Count(change => change == nameof(ShortcutEntry.IsSought)));
+
+        keyboard.PointedKey = null;
+
+        Assert.Null(SoughtEntry());
+        Assert.Empty(PickedEntries());
+    }
+
+    [Fact]
+    public void ClickCommand_AModifierKeyTwoTimes_LocksAndUnlocks()
+    {
+        Click(Key.LeftShift);
+
+        Assert.Equal(KeyModifiers.Shift, keyboard.LockedModifiers);
+        Assert.Equal("Expand Branch", KeyOf(Key.E).Label);
+        Assert.True(KeyOf(Key.LeftShift).IsPressed);
+        Assert.True(KeyOf(Key.RightShift).IsPressed);
+        Assert.False(KeyOf(Key.LeftCtrl).IsPressed);
+
+        Click(Key.RightShift);
+
+        Assert.Equal(KeyModifiers.None, keyboard.LockedModifiers);
+        Assert.False(KeyOf(Key.LeftShift).IsPressed);
+        Assert.Equal("Expand", KeyOf(Key.E).Label);
+    }
+
+    [Fact]
+    public void ClickCommand_WithNoKey_DoesNothing()
+    {
+        keyboard.ClickCommand.Execute(null);
+
+        Assert.Null(SoughtEntry());
+    }
+
+    [Fact]
+    public void Clear_TwoTimes_ClearsAllButThePlace()
+    {
+        keyboard.Place = PlaceOf("Curve Editor");
+        for (var time = 0; time < 2; time++)
+        {
+            keyboard.HeldModifiers = KeyModifiers.Control;
+            Click(Key.LeftShift);
+            keyboard.PointedKey = Key.Delete;
+            Click(Key.Delete);
+            keyboard.Press(Key.Delete);
+            keyboard.PointedEntry = Entry("Curve.Copy");
+
+            keyboard.Clear();
+
+            Assert.Equal(KeyModifiers.None, keyboard.HeldModifiers);
+            Assert.Equal(KeyModifiers.None, keyboard.LockedModifiers);
+            Assert.Null(keyboard.PressedKey);
+            Assert.Null(keyboard.PointedKey);
+            Assert.Null(keyboard.PointedEntry);
+            Assert.Null(SoughtEntry());
+            Assert.Same(PlaceOf("Curve Editor"), keyboard.Place);
+            Assert.All(keyboard.Keys, key => Assert.False(key.IsPressed));
+            Assert.Empty(PickedEntries());
+        }
+    }
+
+    [Fact]
     public void PropertyChanged_OfAKey_IsRaisedOnlyForAValueThatChanged()
     {
         var expand = ChangesOf(KeyOf(Key.E));
         var hide = ChangesOf(KeyOf(Key.H));
-        var entry = ChangesOf(Entry("Tree.Expand"));
         var state = ChangesOf(keyboard);
 
         keyboard.Refresh();
@@ -479,12 +499,11 @@ public class ShortcutKeyboardTests : IDisposable
         Assert.Empty(expand);
         Assert.Empty(state);
 
-        keyboard.Pick(Key.E);
-        keyboard.Pick(Key.E);
+        keyboard.Press(Key.E);
+        keyboard.Press(Key.E);
 
-        Assert.Equal([nameof(ShortcutKey.IsPicked)], expand);
-        Assert.Equal([nameof(ShortcutEntry.IsPicked)], entry);
-        Assert.Equal([nameof(ShortcutKeyboard.PickedKey)], state);
+        Assert.Equal([nameof(ShortcutKey.IsPressed)], expand);
+        Assert.Equal([nameof(ShortcutKeyboard.PressedKey)], state);
         Assert.Empty(hide);
     }
 }

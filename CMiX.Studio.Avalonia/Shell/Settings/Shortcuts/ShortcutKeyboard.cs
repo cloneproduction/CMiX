@@ -24,21 +24,24 @@ public sealed class ShortcutKeyboard : ObservableObject
     private KeyModifiers heldModifiers;
     private KeyModifiers lockedModifiers;
     private ShortcutEntry? pointedEntry;
-    private Key? pickedKey;
+    private Key? pointedKey;
+    private Key? pressedKey;
+    private Key? clickedKey;
+    private string shownText = string.Empty;
 
     internal ShortcutKeyboard(IReadOnlyList<ShortcutScope> scopes, IKeyboardLanguage language)
     {
         this.language = language;
         entries = scopes.SelectMany(scope => scope.Entries).ToList();
+        var everywhere = new ShortcutColumn("Everywhere in CMiX", scopes.Where(scope => ShortcutMap.IsGlobalScope(scope.Name)).ToList());
         // The List keys also work in the tree.
         Places =
         [
-            PlaceOf(scopes, ShortcutMap.TreeScope, ShortcutMap.ListScope),
-            PlaceOf(scopes, ShortcutMap.ListScope),
-            PlaceOf(scopes, ShortcutMap.CurveScope),
+            new ShortcutPlace("Project Tree", [ColumnOf(scopes, "In the Project Tree", ShortcutMap.TreeScope, ShortcutMap.ListScope), everywhere]),
+            new ShortcutPlace("Curve Editor", [ColumnOf(scopes, "In the Curve Editor", ShortcutMap.CurveScope), everywhere]),
         ];
         place = Places[0];
-        TogglePickCommand = new RelayCommand<ShortcutKey>(TogglePickOf);
+        ClickCommand = new RelayCommand<ShortcutKey>(Click);
         DrawKeys();
     }
 
@@ -51,9 +54,9 @@ public sealed class ShortcutKeyboard : ObservableObject
         private set => SetProperty(ref keys, value);
     }
 
-    public IRelayCommand<ShortcutKey> TogglePickCommand { get; }
+    public IRelayCommand<ShortcutKey> ClickCommand { get; }
 
-    // A list that loses its selection writes null. The place then stays.
+    // A combo box that loses its selection writes null. The place then stays.
     public ShortcutPlace Place
     {
         get => place;
@@ -96,33 +99,53 @@ public sealed class ShortcutKeyboard : ObservableObject
         }
     }
 
-    public Key? PickedKey
+    // The drawn key under the pointer. The lists light its lines.
+    public Key? PointedKey
     {
-        get => pickedKey;
-        private set => SetProperty(ref pickedKey, value);
+        get => pointedKey;
+        set
+        {
+            if (!SetProperty(ref pointedKey, value))
+                return;
+
+            clickedKey = null;
+            Refresh();
+        }
     }
 
-    // A press of a key. A held key repeats, so a second press keeps the pick. A modifier key picks nothing.
-    public void Pick(Key key)
+    // The key that the user holds. A modifier key is not here, but in HeldModifiers.
+    public Key? PressedKey
+    {
+        get => pressedKey;
+        private set => SetProperty(ref pressedKey, value);
+    }
+
+    // Says which shortcuts the keys show, in the language of the application.
+    public string ShownText
+    {
+        get => shownText;
+        private set => SetProperty(ref shownText, value);
+    }
+
+    public void Press(Key key)
     {
         if (ModifierOf(key) != KeyModifiers.None)
             return;
 
-        PickedKey = key;
+        PressedKey = key;
         Refresh();
     }
 
-    // A click on a key. A second click takes the pick or the lock away.
-    public void TogglePick(Key key)
+    public void Release(Key key)
     {
-        var modifier = ModifierOf(key);
-        if (modifier != KeyModifiers.None)
-            LockedModifiers ^= modifier;
-        else if (PickedKey == key)
-            PickedKey = null;
-        else
-            PickedKey = key;
+        if (PressedKey == key)
+            ReleaseAll();
+    }
 
+    // The window does not get the release of a key after it lost the focus.
+    public void ReleaseAll()
+    {
+        PressedKey = null;
         Refresh();
     }
 
@@ -131,8 +154,10 @@ public sealed class ShortcutKeyboard : ObservableObject
     {
         SetProperty(ref heldModifiers, KeyModifiers.None, nameof(HeldModifiers));
         SetProperty(ref pointedEntry, null, nameof(PointedEntry));
+        SetProperty(ref pointedKey, null, nameof(PointedKey));
         LockedModifiers = KeyModifiers.None;
-        PickedKey = null;
+        PressedKey = null;
+        clickedKey = null;
         Refresh();
     }
 
@@ -154,44 +179,44 @@ public sealed class ShortcutKeyboard : ObservableObject
     internal void Refresh()
     {
         var shown = ShownModifiers();
-        var entriesOfKeys = Place.Columns.SelectMany(column => column).SelectMany(scope => scope.Entries)
-            .Where(IsDrawn)
-            .ToLookup(entry => entry.Gesture!.Key);
+        var drawn = Place.Columns.SelectMany(column => column.Scopes).SelectMany(scope => scope.Entries).Where(IsDrawn).ToList();
+        var entriesOfKeys = drawn.ToLookup(entry => entry.Gesture!.Key);
         foreach (var key in Keys)
             Show(key, entriesOfKeys[key.Key.Key].ToList(), shown);
 
+        var lit = PressedKey ?? PointedKey;
+        var sought = entriesOfKeys[PressedKey ?? clickedKey ?? Key.None].FirstOrDefault();
         foreach (var entry in entries)
-            entry.IsPicked = IsDrawn(entry) && entry.Gesture!.Key == PickedKey;
+        {
+            entry.IsPicked = IsDrawn(entry) && entry.Gesture!.Key == lit;
+            entry.IsSought = entry == sought;
+        }
+
+        ShownText = TextOf(shown);
     }
 
     // The entries have the order of the columns, so an entry of the place comes before an entry of a global scope.
     private void Show(ShortcutKey key, IReadOnlyList<ShortcutEntry> entriesOfKey, KeyModifiers shown)
     {
-        var entry = entriesOfKey.FirstOrDefault(candidate => candidate.Gesture!.KeyModifiers == shown);
-        var isGlobal = entry is not null && ShortcutMap.IsGlobalScope(ShortcutMap.ScopeOf(entry.Name));
+        var entry = entriesOfKey.FirstOrDefault(candidate => candidate == PointedEntry)
+            ?? entriesOfKey.FirstOrDefault(candidate => candidate.Gesture!.KeyModifiers == shown);
 
         key.Label = entry is null ? null : ShortcutCommands.KeyLabelOf(entry.Name);
-        key.IsHere = entry is not null && !isGlobal;
-        key.IsEverywhere = isGlobal;
-        key.Marks = MarksOf(entriesOfKey, shown);
+        key.IsHere = entry is not null;
+        key.IsFree = !key.IsModifier && entriesOfKey.Count == 0;
+        key.HasMore = entriesOfKey.Any(candidate => candidate.Gesture!.KeyModifiers != shown);
         key.IsConflict = entriesOfKey.Any(candidate => candidate.IsConflict);
-        key.IsPicked = key.Key.Key == PickedKey || key.Key.Key == DrawnGestureOfPointedEntry()?.Key;
-        key.IsHeld = key.IsModifier && shown.HasFlag(key.Key.Modifier);
+        key.IsPressed = IsPressed(key, shown);
         key.Tip = TipOf(entriesOfKey);
     }
 
-    // The sets of modifiers that hold all the shown ones and more: the smallest first, then Ctrl, Shift, Alt.
-    private static List<ShortcutMark> MarksOf(IEnumerable<ShortcutEntry> entriesOfKey, KeyModifiers shown) =>
-        entriesOfKey.Select(entry => entry.Gesture!.KeyModifiers)
-            .Where(modifiers => modifiers != shown && modifiers.HasFlag(shown))
-            .Select(ShortcutMark.Of)
-            .Distinct()
-            .OrderBy(CountOf)
-            .ThenByDescending(mark => mark.HasControl)
-            .ThenByDescending(mark => mark.HasShift)
-            .ToList();
+    private bool IsPressed(ShortcutKey key, KeyModifiers shown)
+    {
+        if (key.IsModifier)
+            return shown.HasFlag(key.Key.Modifier);
 
-    private static int CountOf(ShortcutMark mark) => new[] { mark.HasControl, mark.HasShift, mark.HasAlt }.Count(has => has);
+        return key.Key.Key == PressedKey || key.Key.Key == DrawnGestureOfPointedEntry()?.Key;
+    }
 
     private static string? TipOf(IReadOnlyList<ShortcutEntry> entriesOfKey)
     {
@@ -199,6 +224,17 @@ public sealed class ShortcutKeyboard : ObservableObject
             return null;
 
         return string.Join('\n', entriesOfKey.Select(entry => $"{KeyGestureToTextConverter.TextOf(entry.Gesture!)}: {UiText.Of(entry.Label)}"));
+    }
+
+    private static string TextOf(KeyModifiers shown)
+    {
+        if (shown == KeyModifiers.None)
+            return UiText.Of("Shortcuts with no modifier");
+
+        var names = new[] { (KeyModifiers.Control, "Ctrl"), (KeyModifiers.Shift, "Shift"), (KeyModifiers.Alt, "Alt") }
+            .Where(modifier => shown.HasFlag(modifier.Item1))
+            .Select(modifier => modifier.Item2);
+        return UiText.Format("Shortcuts with {0}", string.Join('+', names));
     }
 
     // The modifiers of the pointed entry, else the held and the locked ones.
@@ -217,18 +253,26 @@ public sealed class ShortcutKeyboard : ObservableObject
 
     private KeyModifiers ModifierOf(Key key) => Keys.FirstOrDefault(candidate => candidate.Key.Key == key)?.Key.Modifier ?? KeyModifiers.None;
 
-    private void TogglePickOf(ShortcutKey? key)
+    // A click on a modifier key locks it, and a second click unlocks it. A click on another key scrolls the lists to its first line.
+    private void Click(ShortcutKey? key)
     {
-        if (key is not null)
-            TogglePick(key.Key.Key);
+        if (key is null)
+            return;
+
+        if (key.IsModifier)
+        {
+            LockedModifiers ^= key.Key.Modifier;
+            Refresh();
+            return;
+        }
+
+        // A second click scrolls again, so the sought line goes off first.
+        clickedKey = null;
+        Refresh();
+        clickedKey = key.Key.Key;
+        Refresh();
     }
 
-    // A column for each scope of the place, then one column with the global scopes.
-    private static ShortcutPlace PlaceOf(IReadOnlyList<ShortcutScope> scopes, params string[] names)
-    {
-        var columns = names.Select(name => (IReadOnlyList<ShortcutScope>)[scopes.Single(scope => scope.Name == name)])
-            .Append(scopes.Where(scope => ShortcutMap.IsGlobalScope(scope.Name)).ToList())
-            .ToList();
-        return new ShortcutPlace(names[0], columns);
-    }
+    private static ShortcutColumn ColumnOf(IReadOnlyList<ShortcutScope> scopes, string title, params string[] names) =>
+        new(title, names.Select(name => scopes.Single(scope => scope.Name == name)).ToList());
 }

@@ -151,14 +151,6 @@
     <!-- The first size of the content of the Preferences window. -->
     <x:Double x:Key="WindowPreferencesWidth">1160</x:Double>
     <x:Double x:Key="WindowPreferencesHeight">640</x:Double>
-    <!-- A letter key of the drawn keyboard: two times ControlHeightMD. -->
-    <x:Double x:Key="KeyboardKeySize">48</x:Double>
-    <!-- The least height of the lists under the drawn keyboard: four times ControlHeightMD. -->
-    <x:Double x:Key="KeyboardListsMinHeight">96</x:Double>
-    <!-- The space around the content of a drawn key. A low key of ControlHeightMD holds two lines of LineHeightXS. -->
-    <Thickness x:Key="PaddingKeyboardKey">4,2</Thickness>
-    <!-- The space around the letter of a mark on a key of the drawn keyboard. -->
-    <Thickness x:Key="PaddingKeyboardMark">1,0</Thickness>
     <!-- The width of the strip of text tabs of a TabControlVertical with the class text. -->
     <x:Double x:Key="TabStripWidth">140</x:Double>
 

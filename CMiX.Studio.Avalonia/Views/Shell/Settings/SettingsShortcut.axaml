@@ -14,66 +14,48 @@
         <Style Selector="Border.entry.picked">
             <Setter Property="Background" Value="{DynamicResource EntrySelectedBrush}" />
         </Style>
-        <Style Selector="StackPanel.legend">
-            <Setter Property="Spacing" Value="{DynamicResource SpacingSM}" />
-        </Style>
-        <Style Selector="StackPanel.legend > Ellipse">
-            <Setter Property="Height" Value="{DynamicResource IndicatorSize}" />
-            <Setter Property="VerticalAlignment" Value="Center" />
-            <Setter Property="Width" Value="{DynamicResource IndicatorSize}" />
-        </Style>
-        <Style Selector="StackPanel.legend > TextBlock">
+        <Style Selector="TextBlock.quiet">
             <Setter Property="Foreground" Value="{DynamicResource TextMutedBrush}" />
         </Style>
     </UserControl.Styles>
 
     <!-- The DataContext is a ShortcutTable. The page is as high as the view of its tab, so only the lists scroll.
-         In a low window the lists keep their least height, and the page scrolls. -->
+         The tab holds its ScrollViewer in its template, so only the visual tree has it. -->
     <DockPanel
         x:Name="page"
-        MinHeight="{Binding $parent[ScrollViewer].Viewport.Height}"
+        Height="{Binding Viewport.Height, RelativeSource={RelativeSource FindAncestor, AncestorType=ScrollViewer, Tree=Visual}}"
         VerticalSpacing="{DynamicResource SpacingMD}">
 
         <DockPanel DockPanel.Dock="Top" HorizontalSpacing="{DynamicResource SpacingMD}">
-            <ListBox
-                x:Name="placeList"
+            <TextBlock DockPanel.Dock="Left" Text="{ui:Text 'Show shortcuts for'}" />
+            <ui:ComboBoxCMiX
+                x:Name="placeComboBox"
                 DockPanel.Dock="Left"
                 ItemsSource="{Binding Keyboard.Places}"
-                SelectedItem="{Binding Keyboard.Place, Mode=TwoWay}"
-                Theme="{StaticResource ListBoxInline}">
-                <ListBox.ItemTemplate>
+                SelectedItem="{Binding Keyboard.Place, Mode=TwoWay}">
+                <ui:ComboBoxCMiX.ItemTemplate>
                     <DataTemplate>
                         <TextBlock Text="{ui:Text {Binding Name}}" />
                     </DataTemplate>
-                </ListBox.ItemTemplate>
-            </ListBox>
+                </ui:ComboBoxCMiX.ItemTemplate>
+            </ui:ComboBoxCMiX>
             <Button
                 x:Name="resetAllButton"
                 Height="{DynamicResource ControlHeightMD}"
-                Padding="{DynamicResource PaddingControl}"
                 Command="{Binding ResetAllCommand}"
                 Content="{ui:Text 'Reset All'}"
                 DockPanel.Dock="Right" />
-            <StackPanel Classes="legend" DockPanel.Dock="Right" Orientation="Horizontal">
-                <Ellipse Fill="{DynamicResource WarningMutedBrush}" />
-                <TextBlock Text="{ui:Text Conflict}" />
-            </StackPanel>
-            <StackPanel Classes="legend" DockPanel.Dock="Right" Orientation="Horizontal">
-                <Ellipse Fill="{DynamicResource SurfaceOnBrush}" />
-                <TextBlock Text="{ui:Text Everywhere}" />
-            </StackPanel>
-            <StackPanel Classes="legend" DockPanel.Dock="Right" Orientation="Horizontal">
-                <Ellipse Fill="{DynamicResource AccentMutedBrush}" />
-                <TextBlock x:Name="placeLegend" Text="{ui:Text {Binding Keyboard.Place.Name}}" />
+            <!-- The mark is the one on the keys. -->
+            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="{DynamicResource SpacingSM}">
+                <TextBlock Classes="quiet" Text="•" />
+                <TextBlock x:Name="moreText" Classes="quiet" Text="{ui:Text 'More shortcuts with other modifiers'}" />
             </StackPanel>
             <TextBlock
-                x:Name="modifierHint"
-                Foreground="{DynamicResource TextMutedBrush}"
-                Text="{ui:Text 'Hold or click Ctrl, Shift or Alt'}"
+                x:Name="shownText"
+                Classes="quiet"
+                Text="{Binding Keyboard.ShownText}"
                 TextTrimming="CharacterEllipsis" />
         </DockPanel>
-
-        <Settings:PanelShortcutKeyboard x:Name="keyboard" DataContext="{Binding Keyboard}" DockPanel.Dock="Top" />
 
         <TextBlock
             x:Name="saveErrorText"
@@ -83,78 +65,96 @@
             Text="{Binding SaveError}"
             IsVisible="{Binding SaveError, Converter={x:Static conv:StringConverters.IsNotNullOrEmpty}}" />
 
-        <Settings:PanelRoomLeft MinHeight="{DynamicResource KeyboardListsMinHeight}">
-            <!-- A transparent background catches the wheel over the gaps of the lists. -->
-            <ScrollViewer x:Name="listScroller" Background="Transparent" Theme="{StaticResource ScrollViewerOverlayVertical}">
-                <ItemsControl x:Name="columnList" ItemsSource="{Binding Keyboard.Place.Columns}">
+        <Settings:PanelKeyboardLists Spacing="{DynamicResource SpacingMD}">
+
+            <Settings:PanelShortcutKeyboard x:Name="keyboard" DataContext="{Binding Keyboard}" />
+
+            <DockPanel VerticalSpacing="{DynamicResource SpacingMD}">
+                <!-- The titles stay while the lists scroll. -->
+                <ItemsControl x:Name="titleList" DockPanel.Dock="Top" ItemsSource="{Binding Keyboard.Place.Columns}">
                     <ItemsControl.ItemsPanel>
                         <ItemsPanelTemplate>
-                            <!-- Three columns in every place, so a column keeps its width. -->
-                            <UniformGrid Columns="3" ColumnSpacing="{DynamicResource SpacingMD}" />
+                            <UniformGrid Columns="2" ColumnSpacing="{DynamicResource SpacingMD}" />
                         </ItemsPanelTemplate>
                     </ItemsControl.ItemsPanel>
                     <ItemsControl.ItemTemplate>
                         <DataTemplate>
-                            <ItemsControl ItemsSource="{Binding}">
-                                <ItemsControl.ItemsPanel>
-                                    <ItemsPanelTemplate>
-                                        <StackPanel Spacing="{DynamicResource SpacingItem}" />
-                                    </ItemsPanelTemplate>
-                                </ItemsControl.ItemsPanel>
-                                <ItemsControl.ItemTemplate>
-                                    <DataTemplate>
-                                        <!-- One card per scope. The page of Preferences is SurfacePanel, so the card is SurfaceCard. -->
-                                        <ui:ExpanderIndented Background="{DynamicResource SurfaceCardBrush}" Header="{ui:Text {Binding Name}}">
-
-                                            <ItemsControl ItemsSource="{Binding Entries}">
-                                                <ItemsControl.ItemsPanel>
-                                                    <ItemsPanelTemplate>
-                                                        <StackPanel Spacing="{DynamicResource SpacingSM}" />
-                                                    </ItemsPanelTemplate>
-                                                </ItemsControl.ItemsPanel>
-                                                <ItemsControl.ItemTemplate>
-                                                    <DataTemplate>
-                                                        <!-- The transparent background gives the pointer also between the caption and the box. -->
-                                                        <Border
-                                                            Classes="entry"
-                                                            Classes.picked="{Binding IsPicked}"
-                                                            ui:BringIntoView.When="{Binding IsPicked}"
-                                                            PointerEntered="OnEntryPointerEntered"
-                                                            PointerExited="OnEntryPointerExited">
-                                                            <ui:ContentCaptioned
-                                                                Caption="{Binding Label}"
-                                                                ToolTip.Tip="{Binding ConflictText}">
-                                                                <Grid ColumnDefinitions="*,Auto">
-                                                                    <ui:TextBoxKeyGesture
-                                                                        Grid.Column="0"
-                                                                        Gesture="{Binding Gesture, Mode=TwoWay}"
-                                                                        ResetCommand="{Binding ResetCommand}" />
-                                                                    <!-- Marks a gesture that another command of the scope also has. -->
-                                                                    <Ellipse
-                                                                        x:Name="conflictMark"
-                                                                        Grid.Column="1"
-                                                                        Width="{DynamicResource IndicatorSize}"
-                                                                        Height="{DynamicResource IndicatorSize}"
-                                                                        Margin="{DynamicResource GapStartSM}"
-                                                                        VerticalAlignment="Center"
-                                                                        Fill="{DynamicResource WarningMutedBrush}"
-                                                                        IsVisible="{Binding IsConflict}" />
-                                                                </Grid>
-                                                            </ui:ContentCaptioned>
-                                                        </Border>
-                                                    </DataTemplate>
-                                                </ItemsControl.ItemTemplate>
-                                            </ItemsControl>
-
-                                        </ui:ExpanderIndented>
-                                    </DataTemplate>
-                                </ItemsControl.ItemTemplate>
-                            </ItemsControl>
+                            <TextBlock FontWeight="Medium" Text="{ui:Text {Binding Title}}" />
                         </DataTemplate>
                     </ItemsControl.ItemTemplate>
                 </ItemsControl>
-            </ScrollViewer>
-        </Settings:PanelRoomLeft>
+
+                <!-- A transparent background catches the wheel over the gaps of the lists. -->
+                <ScrollViewer x:Name="listScroller" Background="Transparent" Theme="{StaticResource ScrollViewerOverlayVertical}">
+                    <ItemsControl x:Name="columnList" ItemsSource="{Binding Keyboard.Place.Columns}">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <UniformGrid Columns="2" ColumnSpacing="{DynamicResource SpacingMD}" />
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <ItemsControl ItemsSource="{Binding Scopes}">
+                                    <ItemsControl.ItemsPanel>
+                                        <ItemsPanelTemplate>
+                                            <StackPanel Spacing="{DynamicResource SpacingMD}" />
+                                        </ItemsPanelTemplate>
+                                    </ItemsControl.ItemsPanel>
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <DockPanel VerticalSpacing="{DynamicResource SpacingSM}">
+                                                <TextBlock
+                                                    Classes="quiet heading"
+                                                    DockPanel.Dock="Top"
+                                                    Text="{ui:Text {Binding Heading}}" />
+                                                <ItemsControl ItemsSource="{Binding Entries}">
+                                                    <ItemsControl.ItemsPanel>
+                                                        <ItemsPanelTemplate>
+                                                            <StackPanel Spacing="{DynamicResource SpacingItem}" />
+                                                        </ItemsPanelTemplate>
+                                                    </ItemsControl.ItemsPanel>
+                                                    <ItemsControl.ItemTemplate>
+                                                        <DataTemplate>
+                                                            <!-- The transparent background gives the pointer also between the caption and the box. -->
+                                                            <Border
+                                                                Classes="entry"
+                                                                Classes.picked="{Binding IsPicked}"
+                                                                Padding="{DynamicResource PaddingContent}"
+                                                                ui:BringIntoView.When="{Binding IsSought}"
+                                                                PointerEntered="OnEntryPointerEntered"
+                                                                PointerExited="OnEntryPointerExited">
+                                                                <ui:ContentCaptioned
+                                                                    Caption="{Binding Label}"
+                                                                    ToolTip.Tip="{Binding ConflictText}">
+                                                                    <Grid ColumnDefinitions="Auto,*">
+                                                                        <!-- Marks a gesture that another command also has. -->
+                                                                        <TextBlock
+                                                                            x:Name="conflictMark"
+                                                                            Margin="{DynamicResource GapEndSM}"
+                                                                            FontWeight="Bold"
+                                                                            Foreground="{DynamicResource StatusDangerBrush}"
+                                                                            IsVisible="{Binding IsConflict}"
+                                                                            Text="!" />
+                                                                        <ui:TextBoxKeyGesture
+                                                                            Grid.Column="1"
+                                                                            Gesture="{Binding Gesture, Mode=TwoWay}"
+                                                                            ResetCommand="{Binding ResetCommand}" />
+                                                                    </Grid>
+                                                                </ui:ContentCaptioned>
+                                                            </Border>
+                                                        </DataTemplate>
+                                                    </ItemsControl.ItemTemplate>
+                                                </ItemsControl>
+                                            </DockPanel>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </ScrollViewer>
+            </DockPanel>
+        </Settings:PanelKeyboardLists>
 
     </DockPanel>
 </UserControl>

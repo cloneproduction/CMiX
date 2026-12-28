@@ -5,17 +5,6 @@ using System.Collections.Generic;
 
 namespace CMiX.Studio.Avalonia.Shell.Settings.Shortcuts;
 
-// A part of the Studio where the user presses a key, for example the tree.
-public sealed class ShortcutPlace
-{
-    internal ShortcutPlace(string name, IReadOnlyList<IReadOnlyList<ShortcutScope>> columns)
-    {
-        Name = name;
-        Columns = columns;
-    }
-
-    public string Name { get; }
-
-    // The scopes that work in this place, in the columns of the lists. The global scopes are the last column.
-    public IReadOnlyList<IReadOnlyList<ShortcutScope>> Columns { get; }
-}
+// A part of the Studio where the user presses a key, for example the project tree. The name is in English.
+// The columns hold the scopes that work in this place. The global scopes are the last column.
+public sealed record ShortcutPlace(string Name, IReadOnlyList<ShortcutColumn> Columns);

@@ -13,10 +13,8 @@ using CMiX.Studio.Avalonia.Shell.Settings;
 using CMiX.Studio.Avalonia.Shell.Settings.Shortcuts;
 using CMiX.Studio.Avalonia.Tests.Support;
 using CMiX.Studio.Avalonia.Views.Shell.Settings;
-using CMiX.UI.ColorMath;
 using CMiX.UI.Positioning;
 using Xunit;
-using Ellipse = Avalonia.Controls.Shapes.Ellipse;
 
 namespace CMiX.Studio.Avalonia.Tests.Views.Shell.Settings;
 
@@ -44,15 +42,16 @@ public class PanelShortcutKeyboardTests : IDisposable
         temp.Dispose();
     }
 
-    private PanelShortcutKeyboard Show(double width)
+    private PanelShortcutKeyboard Show(double width, double height)
     {
         var view = new PanelShortcutKeyboard { DataContext = keyboard };
-        windows.Add(new Window { Content = view, Width = width, Height = 600 }).Show();
+        windows.Add(new Window { Content = view, Width = width, Height = height }).Show();
         TestServiceProviderFactory.Pump();
         return view;
     }
 
-    private PanelShortcutKeyboard ShowWide() => Show(1100);
+    // The size where the drawing is not scaled.
+    private PanelShortcutKeyboard ShowUnscaled() => Show(945, 284);
 
     private static List<Button> ButtonsOf(Control view) => view.GetVisualDescendants().OfType<Button>().ToList();
 
@@ -75,12 +74,6 @@ public class PanelShortcutKeyboardTests : IDisposable
     private static TextBlock TextOf(Button button, string text) =>
         button.GetVisualDescendants().OfType<TextBlock>().Single(block => block.IsEffectivelyVisible && block.Text == text);
 
-    private static List<string> MarksOf(Button button) =>
-        button.GetVisualDescendants().OfType<StackPanel>()
-            .Where(mark => mark.DataContext is ShortcutMark)
-            .Select(mark => string.Concat(VisibleTexts.Of(mark)))
-            .ToList();
-
     private static void Click(Button button)
     {
         var window = TopLevel.GetTopLevel(button)!;
@@ -94,7 +87,7 @@ public class PanelShortcutKeyboardTests : IDisposable
     [AvaloniaFact]
     public void Show_TheKeyboard_PutsEachKeyAtItsPlace()
     {
-        var view = ShowWide();
+        var view = ShowUnscaled();
 
         // A letter key is 48, a function key is 24 high, and the gap is 4.
         Assert.Equal(new Rect(0, 0, 48, 24), PlaceOf(view, ButtonOf(view, Key.Escape)));
@@ -109,7 +102,7 @@ public class PanelShortcutKeyboardTests : IDisposable
         language.PickGerman();
         keyboard.FollowLanguage();
 
-        var view = ShowWide();
+        var view = ShowUnscaled();
 
         Assert.Equal(new Rect(715, 80, 61, 100), PlaceOf(view, ButtonOf(view, Key.Enter)));
         Assert.Equal(new Rect(338, 80, 48, 48), PlaceOf(view, ButtonOf(view, Key.Z)));
@@ -118,7 +111,7 @@ public class PanelShortcutKeyboardTests : IDisposable
     [AvaloniaFact]
     public void Show_InANarrowWindow_ShowsAllOfTheKeyboard()
     {
-        var view = Show(500);
+        var view = Show(500, 600);
 
         Assert.All(ButtonsOf(view), button => Assert.True(PlaceOf(view, button).Right <= 500.5, $"{button.DataContext} ends at {PlaceOf(view, button).Right}."));
         Assert.True(PlaceOf(view, ButtonOf(view, Key.Right)).Right > 450);
@@ -132,7 +125,7 @@ public class PanelShortcutKeyboardTests : IDisposable
 
     private void AssertNoTextIsCut()
     {
-        var view = ShowWide();
+        var view = ShowUnscaled();
         var cut = new List<string>();
         var names = 0;
         foreach (var place in keyboard.Places)
@@ -158,117 +151,142 @@ public class PanelShortcutKeyboardTests : IDisposable
         Assert.True(cut.Count == 0, string.Join(Environment.NewLine, cut));
     }
 
-    [AvaloniaFact]
-    public void Show_EachState_HasItsSurface()
-    {
-        var view = ShowWide();
-        keyboard.HeldModifiers = KeyModifiers.Control;
-        TestServiceProviderFactory.Pump();
-
-        Assert.Equal(Brush("AccentMuted"), SurfaceOf(ButtonOf(view, Key.F)));
-        Assert.Equal(Brush("SurfaceOn"), SurfaceOf(ButtonOf(view, Key.Z)));
-        Assert.Equal(Brush("SurfaceCard"), SurfaceOf(ButtonOf(view, Key.P)));
-        Assert.Equal(Brush("KeyCtrl"), SurfaceOf(ButtonOf(view, Key.LeftCtrl)));
-        Assert.Equal(Brush("SurfaceCard"), SurfaceOf(ButtonOf(view, Key.LeftShift)));
-    }
-
-    [AvaloniaTheory]
-    [InlineData(Key.LeftCtrl, "Ctrl", "KeyCtrl")]
-    [InlineData(Key.RightShift, "Shift", "KeyShift")]
-    [InlineData(Key.LeftAlt, "Alt", "KeyAlt")]
-    public void Click_AModifierKeyTwoTimes_FillsItAndTakesTheFillAway(Key key, string text, string role)
-    {
-        var view = ShowWide();
-        var button = ButtonOf(view, key);
-        var color = Brush(role);
-        Assert.Equal(color, ColorOf(TextOf(button, text)));
-
-        Click(button);
-
-        Assert.Equal(color, SurfaceOf(button));
-        Assert.Equal(Brush("TextKey"), ColorOf(TextOf(button, text)));
-
-        Click(button);
-
-        Assert.Equal(Brush("SurfaceCard"), SurfaceOf(button));
-        Assert.Equal(color, ColorOf(TextOf(button, text)));
-    }
-
-    [AvaloniaFact]
-    public void Click_AKeyTwoTimes_GivesItTheFrameAndTakesItAway()
-    {
-        var view = ShowWide();
-        var button = ButtonOf(view, Key.E);
-
-        Click(button);
-
-        Assert.Equal(Key.E, keyboard.PickedKey);
-        Assert.Equal(Brush("ActiveForeground"), OutlineOf(button));
-        Assert.False(button.IsFocused);
-
-        Click(button);
-
-        Assert.Null(keyboard.PickedKey);
-    }
-
-    [AvaloniaTheory]
-    [InlineData("KeyCtrl")]
-    [InlineData("KeyShift")]
-    [InlineData("KeyAlt")]
-    public void Contrast_OfTheLetterOnAModifierColor_IsEnough(string role)
-    {
-        Assert.True(ColorMix.Contrast(Brush("TextKey"), Brush(role)) >= 4.5);
-    }
-
-    [AvaloniaFact]
-    public void Show_AKeyWithMoreShortcuts_HasAMarkForEachSetOfModifiers()
-    {
-        var view = ShowWide();
-
-        Assert.Equal(["S", "A", "SA"], MarksOf(ButtonOf(view, Key.E)));
-        Assert.Empty(MarksOf(ButtonOf(view, Key.P)));
-    }
-
-    // A low key has two lines, so the marks are beside the name of the key.
-    [AvaloniaFact]
-    public void Show_AFunctionKeyWithTwoShortcuts_HasRoomForTheNameAndTheMark()
-    {
-        map.Set("List.Rename", new KeyGesture(Key.F2));
-        map.Set("List.Remove", new KeyGesture(Key.F2, KeyModifiers.Shift));
-
-        var view = ShowWide();
-
-        var button = ButtonOf(view, Key.F2);
-        var name = PlaceOf(button, TextOf(button, "Rename"));
-        var mark = PlaceOf(button, TextOf(button, "S"));
-        Assert.True(name.Height >= 10 && name.Bottom <= 24, $"The name is at {name}.");
-        Assert.True(mark.Bottom <= name.Top, $"The mark is at {mark} and the name is at {name}.");
-    }
-
-    [AvaloniaFact]
-    public void Show_AConflict_ShowsTheDotOnTheKey()
-    {
-        var view = ShowWide();
-        List<Key> Dots() => view.GetVisualDescendants().OfType<Ellipse>().Where(dot => dot.IsEffectivelyVisible)
-            .Select(dot => ((ShortcutKey)dot.DataContext!).Key.Key).ToList();
-        Assert.Empty(Dots());
-
-        map.Set("List.Rename", new KeyGesture(Key.Delete));
-        TestServiceProviderFactory.Pump();
-
-        Assert.Equal([Key.Delete], Dots());
-    }
-
     // The view makes the keys one time. A new hold changes only their values.
     [AvaloniaFact]
     public void HeldModifiers_Changed_KeepsTheSameButtons()
     {
-        var view = ShowWide();
+        var view = ShowUnscaled();
         var before = ButtonsOf(view);
 
         keyboard.HeldModifiers = KeyModifiers.Shift;
         TestServiceProviderFactory.Pump();
 
         Assert.Equal(before, ButtonsOf(view));
+    }
+
+    [AvaloniaTheory]
+    [InlineData(1600, 300)]
+    [InlineData(1600, 900)]
+    public void Show_InAWideWindow_IsInTheMiddle(double width, double height)
+    {
+        var view = Show(width, height);
+
+        var left = PlaceOf(view, ButtonOf(view, Key.LeftCtrl)).Left;
+        var right = PlaceOf(view, ButtonOf(view, Key.Right)).Right;
+
+        Assert.Equal(left, width - right, 1.0);
+        Assert.Equal(Math.Min(width / 945, height / 284), PlaceOf(view, ButtonOf(view, Key.Q)).Height / 48, 0.01);
+    }
+
+    [AvaloniaFact]
+    public void Show_EachState_HasTheLookOfAControl()
+    {
+        var view = ShowUnscaled();
+        keyboard.HeldModifiers = KeyModifiers.Control;
+        keyboard.Press(Key.S);
+        TestServiceProviderFactory.Pump();
+
+        // Search does something now, Expand needs other modifiers, P has no shortcut.
+        Assert.Equal(Brush("SurfaceOn"), SurfaceOf(ButtonOf(view, Key.F)));
+        Assert.Equal(Brush("SurfaceRaised"), SurfaceOf(ButtonOf(view, Key.E)));
+        Assert.Equal(1, ButtonOf(view, Key.E).Opacity);
+        Assert.Equal((double)Application.Current!.FindResource("OpacityDisabled")!, ButtonOf(view, Key.P).Opacity);
+        Assert.Equal(1, ButtonOf(view, Key.LeftShift).Opacity);
+
+        Assert.Equal(new[] { Key.LeftCtrl, Key.RightCtrl, Key.S }.Order(),
+            ButtonsOf(view).Where(button => OutlineOf(button) == Brush("OutlineActive")).Select(button => ((ShortcutKey)button.DataContext!).Key.Key).Order());
+    }
+
+    [AvaloniaFact]
+    public void Click_AModifierKeyTwoTimes_GivesItTheOutlineAndTakesItAway()
+    {
+        var view = ShowUnscaled();
+        var button = ButtonOf(view, Key.LeftCtrl);
+
+        Click(button);
+        Assert.Equal(Brush("OutlineActive"), OutlineOf(button));
+        Assert.Equal(Brush("ActiveForeground"), ColorOf(TextOf(button, "Ctrl")));
+        Assert.False(button.IsFocused);
+
+        Click(button);
+        Assert.Equal(global::Avalonia.Media.Colors.Transparent, OutlineOf(button));
+        Assert.Equal(Brush("TextMuted"), ColorOf(TextOf(button, "Ctrl")));
+    }
+
+    [AvaloniaFact]
+    public void Point_AKeyThenAnotherPlace_LightsItsLinesAndPutsThemOut()
+    {
+        var view = ShowUnscaled();
+        var window = TopLevel.GetTopLevel(view)!;
+
+        window.MouseMove(PlaceOf(view, ButtonOf(view, Key.E)).Center);
+        Assert.Equal(Key.E, keyboard.PointedKey);
+
+        window.MouseMove(PlaceOf(view, ButtonOf(view, Key.H)).Center);
+        Assert.Equal(Key.H, keyboard.PointedKey);
+
+        window.MouseMove(new Point(2, 40));
+        window.MouseMove(new Point(60, 10));
+        Assert.Null(keyboard.PointedKey);
+    }
+
+    [AvaloniaFact]
+    public void Show_AKeyWithMoreShortcuts_HasTheDot()
+    {
+        var view = ShowUnscaled();
+
+        Assert.NotNull(TextOf(ButtonOf(view, Key.E), "•"));
+        Assert.DoesNotContain("•", VisibleTexts.Of(ButtonOf(view, Key.W)));
+        Assert.DoesNotContain("•", VisibleTexts.Of(ButtonOf(view, Key.P)));
+    }
+
+    // A function key has half the height, and it still has two lines.
+    [AvaloniaFact]
+    public void Show_AFunctionKeyWithTwoShortcuts_HasRoomForTheNameAndTheDot()
+    {
+        map.Set("List.Rename", new KeyGesture(Key.F2));
+        map.Set("List.Remove", new KeyGesture(Key.F2, KeyModifiers.Shift));
+
+        var view = ShowUnscaled();
+
+        var button = ButtonOf(view, Key.F2);
+        var name = TextOf(button, "Rename");
+        Assert.True(PlaceOf(button, name).Bottom <= 24.5, $"The name is at {PlaceOf(button, name)}.");
+        Assert.True(name.TextLayout.Height <= name.Bounds.Height + 0.5);
+        Assert.True(PlaceOf(button, TextOf(button, "•")).Bottom <= PlaceOf(button, name).Top + 0.5);
+    }
+
+    [AvaloniaFact]
+    public void Show_AConflict_ShowsTheMarkOnTheKey()
+    {
+        var view = ShowUnscaled();
+        List<Key> Marked() => ButtonsOf(view).Where(button => VisibleTexts.Of(button).Contains("!")).Select(button => ((ShortcutKey)button.DataContext!).Key.Key).ToList();
+        Assert.Empty(Marked());
+
+        map.Set("List.Rename", new KeyGesture(Key.Delete));
+        TestServiceProviderFactory.Pump();
+
+        Assert.Equal([Key.Delete], Marked());
+        Assert.Equal(Brush("StatusDanger"), ColorOf(TextOf(ButtonOf(view, Key.Delete), "!")));
+    }
+
+    // The tooltip has the size and the line height of every tooltip, so its lines do not cover each other.
+    [AvaloniaFact]
+    public void Open_TheTooltipOfAKey_HasTheTextOfATooltip()
+    {
+        var view = ShowUnscaled();
+        var button = ButtonOf(view, Key.E);
+
+        ToolTip.SetIsOpen(button, true);
+        TestServiceProviderFactory.Pump();
+
+        // The tooltip control is an internal value of the control, so the test reads it by its property.
+        var property = (AvaloniaProperty)typeof(ToolTip).GetField("ToolTipProperty",
+            System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Static)!.GetValue(null)!;
+        var tip = (ToolTip)button.GetValue(property)!;
+        var text = tip.GetVisualDescendants().OfType<TextBlock>().First(block => block.Text?.Contains("Expand") == true);
+        Assert.Equal((double)Application.Current!.FindResource("FontSizeMD")!, text.FontSize);
+        Assert.True(double.IsNaN(text.LineHeight), $"The line height is {text.LineHeight}.");
+        ToolTip.SetIsOpen(button, false);
     }
 }

@@ -38,11 +38,20 @@ public sealed class ShortcutEntry : ObservableObject
 
     private bool isPicked;
 
-    // True when the gesture has the picked key of the drawn keyboard.
+    // True when the gesture has the key that the user holds or points at on the drawn keyboard.
     public bool IsPicked
     {
         get => isPicked;
         internal set => SetProperty(ref isPicked, value);
+    }
+
+    private bool isSought;
+
+    // True for the first entry of the key that the user pressed or clicked. The list scrolls to it.
+    public bool IsSought
+    {
+        get => isSought;
+        internal set => SetProperty(ref isSought, value);
     }
 
     internal void Refresh()

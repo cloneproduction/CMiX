@@ -5,6 +5,7 @@ using System;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
+using Avalonia.Interactivity;
 using Avalonia.Threading;
 using CMiX.Studio.Avalonia.Shell.Settings.Shortcuts;
 using CMiX.UI.KeyHints;
@@ -35,6 +36,15 @@ public partial class SettingsShortcut : UserControl
         base.OnAttachedToVisualTree(e);
         window = TopLevel.GetTopLevel(this)!;
         window.KeyDown += OnWindowKeyDown;
+        // A button handles the release of Space, and the drawn key must still go off.
+        window.AddHandler(KeyUpEvent, OnWindowKeyUp, RoutingStrategies.Bubble, handledEventsToo: true);
+        if (window is WindowBase windowBase)
+        {
+            windowBase.Activated += OnWindowActivated;
+            windowBase.Deactivated += OnWindowDeactivated;
+        }
+
+        keyboardState?.FollowLanguage();
         heldModifiers = window.GetPropertyChangedObservable(KeyHintPointer.HeldModifiersProperty).Subscribe(OnHeldModifiersChanged);
     }
 
@@ -42,8 +52,15 @@ public partial class SettingsShortcut : UserControl
     {
         base.OnDetachedFromVisualTree(e);
         window!.KeyDown -= OnWindowKeyDown;
+        window.RemoveHandler(KeyUpEvent, OnWindowKeyUp);
+        if (window is WindowBase windowBase)
+        {
+            windowBase.Activated -= OnWindowActivated;
+            windowBase.Deactivated -= OnWindowDeactivated;
+        }
+
         heldModifiers!.Dispose();
-        // The keys are still a part of the window here. A change of their marks now breaks them, so the clear comes after.
+        // The keys are still a part of the window here. A change of their looks now breaks them, so the clear comes after.
         if (keyboardState is not null)
             Dispatcher.UIThread.Post(keyboardState.Clear);
     }
@@ -57,9 +74,16 @@ public partial class SettingsShortcut : UserControl
     // A key that no control used, as a box that records. Escape closes the window.
     private void OnWindowKeyDown(object? sender, KeyEventArgs e)
     {
+        keyboardState?.FollowLanguage();
         if (e.Key != Key.Escape)
-            keyboardState?.Pick(e.Key);
+            keyboardState?.Press(e.Key);
     }
+
+    private void OnWindowKeyUp(object? sender, KeyEventArgs e) => keyboardState?.Release(e.Key);
+
+    private void OnWindowActivated(object? sender, EventArgs e) => keyboardState?.FollowLanguage();
+
+    private void OnWindowDeactivated(object? sender, EventArgs e) => keyboardState?.ReleaseAll();
 
     private void OnEntryPointerEntered(object? sender, PointerEventArgs e)
     {

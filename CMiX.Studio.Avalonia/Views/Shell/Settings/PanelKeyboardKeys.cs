@@ -7,18 +7,9 @@ using Avalonia.Controls;
 
 namespace CMiX.Studio.Avalonia.Views.Shell.Settings;
 
-// Puts each key of a keyboard at its place. X and Units are in units of one letter key with its gap. The first row is low.
+// Puts each key of a keyboard at its place. X and Units are in units of one letter key with its gap. The first row has half the height.
 public class PanelKeyboardKeys : Panel
 {
-    public static readonly StyledProperty<double> KeySizeProperty =
-        AvaloniaProperty.Register<PanelKeyboardKeys, double>(nameof(KeySize));
-
-    public double KeySize
-    {
-        get => GetValue(KeySizeProperty);
-        set => SetValue(KeySizeProperty, value);
-    }
-
     // The height of the function keys, which are the first row.
     public static readonly StyledProperty<double> FirstRowHeightProperty =
         AvaloniaProperty.Register<PanelKeyboardKeys, double>(nameof(FirstRowHeight));
@@ -66,7 +57,7 @@ public class PanelKeyboardKeys : Panel
 
     static PanelKeyboardKeys()
     {
-        AffectsMeasure<PanelKeyboardKeys>(KeySizeProperty, FirstRowHeightProperty, SpacingProperty);
+        AffectsMeasure<PanelKeyboardKeys>(FirstRowHeightProperty, SpacingProperty);
         AffectsParentMeasure<PanelKeyboardKeys>(XProperty, RowProperty, UnitsProperty, RowsProperty);
     }
 
@@ -95,7 +86,7 @@ public class PanelKeyboardKeys : Panel
 
     private Rect PlaceOf(Control key)
     {
-        var unit = KeySize + Spacing;
+        var unit = 2 * FirstRowHeight + Spacing;
         var left = GetX(key) * unit;
         var width = GetUnits(key) * unit - Spacing;
         var row = GetRow(key);

@@ -1,8 +1,6 @@
 // SPDX-FileCopyrightText: 2017-2026 CloneProduction Shanghai Company Limited and CMiX contributors
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
-using System.Collections.Generic;
-using System.Linq;
 using Avalonia.Input;
 using CommunityToolkit.Mvvm.ComponentModel;
 
@@ -12,12 +10,11 @@ namespace CMiX.Studio.Avalonia.Shell.Settings.Shortcuts;
 public sealed class ShortcutKey : ObservableObject
 {
     private string? label;
-    private IReadOnlyList<ShortcutMark> marks = [];
     private bool isHere;
-    private bool isEverywhere;
-    private bool isPicked;
+    private bool isFree;
+    private bool hasMore;
+    private bool isPressed;
     private bool isConflict;
-    private bool isHeld;
     private string? tip;
 
     internal ShortcutKey(KeyboardKey key)
@@ -36,48 +33,38 @@ public sealed class ShortcutKey : ObservableObject
         internal set => SetProperty(ref label, value);
     }
 
-    // The shortcuts that need more modifiers than the shown ones.
-    public IReadOnlyList<ShortcutMark> Marks
-    {
-        get => marks;
-        internal set
-        {
-            if (!marks.SequenceEqual(value))
-                SetProperty(ref marks, value);
-        }
-    }
-
-    // True when the shown shortcut is one of the place.
+    // True when the key does something with the shown modifiers.
     public bool IsHere
     {
         get => isHere;
         internal set => SetProperty(ref isHere, value);
     }
 
-    // True when the shown shortcut is one of a global scope.
-    public bool IsEverywhere
+    // True when the key has no shortcut with any modifier.
+    public bool IsFree
     {
-        get => isEverywhere;
-        internal set => SetProperty(ref isEverywhere, value);
+        get => isFree;
+        internal set => SetProperty(ref isFree, value);
     }
 
-    public bool IsPicked
+    // True when the key has a shortcut with other modifiers than the shown ones.
+    public bool HasMore
     {
-        get => isPicked;
-        internal set => SetProperty(ref isPicked, value);
+        get => hasMore;
+        internal set => SetProperty(ref hasMore, value);
+    }
+
+    // True for a key that the user holds, a modifier that is on, and the keys of the line under the pointer.
+    public bool IsPressed
+    {
+        get => isPressed;
+        internal set => SetProperty(ref isPressed, value);
     }
 
     public bool IsConflict
     {
         get => isConflict;
         internal set => SetProperty(ref isConflict, value);
-    }
-
-    // True for a modifier key of the shown modifiers.
-    public bool IsHeld
-    {
-        get => isHeld;
-        internal set => SetProperty(ref isHeld, value);
     }
 
     // One line for each shortcut of the key, in the language of the application. Null for a free key.

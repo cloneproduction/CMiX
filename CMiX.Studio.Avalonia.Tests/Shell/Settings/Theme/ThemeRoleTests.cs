@@ -23,7 +23,6 @@ public class ThemeRoleTests
         "Accent", "AccentMuted",
         "StatusDanger", "StatusWarning", "StatusSuccess",
         "SoloOn",
-        "KeyCtrl", "KeyShift", "KeyAlt", "TextKey",
         "SliderFill"
     ];
 

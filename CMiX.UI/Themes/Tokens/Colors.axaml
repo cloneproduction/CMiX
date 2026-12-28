@@ -27,10 +27,6 @@
     <!-- The dot of a bound modulator. ThemeBrushes derives ModulatorHighlight from it. -->
     <StaticResource x:Key="Modulator" ResourceKey="CategoryModulator" />
 
-    <!-- A muted warning tone, not a full red: the frame of a target that refuses a drop, the mark of a conflict.
-         It is not StatusWarning, the line of a tooltip. -->
-    <Color x:Key="WarningMuted">#FFB4685C</Color>
-
     <Color x:Key="Text">#FFE6E6E6</Color>
     <Color x:Key="ActiveText">#FFFFFFFF</Color>
 
@@ -95,7 +91,7 @@
     <Color x:Key="Accent">#FF5680C2</Color>
     <!-- The fill of a checked check box. A control that is on reads SurfaceOn, a selected entry SurfaceSelected. -->
     <Color x:Key="AccentMuted">#FF4d6490</Color>
-    <!-- The text of an entry of a menu that takes something away, such as Delete. -->
+    <!-- A bad status: an error, the mark of a shortcut conflict, and an entry of a menu that takes something away, such as Delete. -->
     <Color x:Key="StatusDanger">#FFE97871</Color>
     <!-- The line of a tooltip that says why a control is disabled. -->
     <Color x:Key="StatusWarning">#FFE2A355</Color>
@@ -104,11 +100,6 @@
     <Color x:Key="StatusSuccess">#FF6FC082</Color>
     <!-- The fill of a solo toggle that is on: a solo is a state that needs attention, so it has the warning color. -->
     <StaticResource x:Key="SoloOn" ResourceKey="StatusWarning" />
-    <!-- The modifier keys of the drawn keyboard and their marks on the other keys. TextKey is the letter on these colors. -->
-    <StaticResource x:Key="KeyCtrl" ResourceKey="StatusWarning" />
-    <StaticResource x:Key="KeyShift" ResourceKey="Blue" />
-    <StaticResource x:Key="KeyAlt" ResourceKey="Green" />
-    <StaticResource x:Key="TextKey" ResourceKey="SurfaceWindow" />
     <Color x:Key="SliderFill">#FF555555</Color>
 
     <!-- The two squares of the checkerboard behind a transparent image. -->

@@ -309,9 +309,16 @@ internal static class ShownTexts
     {
         const string Table = "table of the Studio";
 
+        foreach (var place in shortcuts.Keyboard.Places)
+        {
+            yield return new ShownText(place.Name, Table, nameof(ShortcutKeyboard));
+            foreach (var column in place.Columns)
+                yield return new ShownText(column.Title, Table, nameof(ShortcutKeyboard));
+        }
+
         foreach (var scope in shortcuts.Scopes)
         {
-            yield return new ShownText(scope.Name, Table, nameof(ShortcutTable));
+            yield return new ShownText(scope.Heading, Table, nameof(ShortcutCommands));
             foreach (var entry in scope.Entries)
             {
                 yield return new ShownText(entry.Label, Table, nameof(ShortcutCommands));

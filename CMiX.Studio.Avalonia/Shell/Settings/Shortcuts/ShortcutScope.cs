@@ -16,5 +16,8 @@ public sealed class ShortcutScope
 
     public string Name { get; }
 
+    // The title of the scope in the lists, in English.
+    public string Heading => ShortcutCommands.HeadingOf(Name);
+
     public IReadOnlyList<ShortcutEntry> Entries { get; }
 }

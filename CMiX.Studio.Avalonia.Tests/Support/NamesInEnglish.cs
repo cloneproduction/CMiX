@@ -28,7 +28,7 @@ internal static class NamesInEnglish
     private static readonly string[] Keys =
     [
         "Ctrl", "Shift", "Alt", "Escape", "Enter", "Return", "Tab", "Delete", "Space", "Up", "Down", "Left", "Right",
-        "Esc", "Backspace", "Caps", "Win", "Menu", "Insert", "Home", "End", "PgUp", "PgDn",
+        "Esc", "Backspace", "Alt Gr", "Caps", "Win", "Menu", "Insert", "Home", "End", "PgUp", "PgDn",
     ];
 
     // An enum value writes a format as Hap and Lut.

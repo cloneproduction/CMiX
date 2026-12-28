@@ -2,6 +2,8 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 using Avalonia.Controls;
+using Avalonia.Input;
+using CMiX.Studio.Avalonia.Shell.Settings.Shortcuts;
 
 namespace CMiX.Studio.Avalonia.Views.Shell.Settings;
 
@@ -12,4 +14,19 @@ public partial class PanelShortcutKeyboard : UserControl
     {
         InitializeComponent();
     }
+
+    private void OnKeyPointerEntered(object? sender, PointerEventArgs e)
+    {
+        if (DataContext is ShortcutKeyboard keyboard)
+            keyboard.PointedKey = KeyOf(sender);
+    }
+
+    // The pointer can enter the next key before it leaves this one.
+    private void OnKeyPointerExited(object? sender, PointerEventArgs e)
+    {
+        if (DataContext is ShortcutKeyboard keyboard && keyboard.PointedKey == KeyOf(sender))
+            keyboard.PointedKey = null;
+    }
+
+    private static Key? KeyOf(object? button) => ((button as Control)?.DataContext as ShortcutKey)?.Key.Key;
 }

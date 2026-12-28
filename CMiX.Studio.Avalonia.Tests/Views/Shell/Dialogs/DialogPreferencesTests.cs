@@ -541,20 +541,19 @@ public class DialogPreferencesTests : IDisposable
     }
 
     [AvaloniaFact]
-    public void Show_TheKeymapPage_ShowsOneOpenCardPerScopeOfThePlaceUnderResetAll()
+    public void Show_TheKeymapPage_ShowsOneHeadingPerScopeOfThePlaceUnderResetAll()
     {
         var (preferences, dialog) = Show();
         preferences.Page = PreferencesPage.Keymap;
         TestServiceProviderFactory.Pump();
 
         var view = dialog.GetVisualDescendants().OfType<SettingsShortcut>().Single();
-        var cards = view.GetVisualDescendants().OfType<ExpanderIndented>().ToList();
+        var headings = view.GetVisualDescendants().OfType<TextBlock>().Where(text => text.Classes.Contains("heading")).ToList();
         var resetAll = Named<Button>(dialog, "resetAllButton");
 
-        Assert.Equal(preferences.Shortcuts.Keyboard.Place.Columns.Sum(column => column.Count), cards.Count);
-        Assert.All(cards, card => Assert.True(card.IsExpanded));
+        Assert.Equal(preferences.Shortcuts.Keyboard.Place.Columns.Sum(column => column.Scopes.Count), headings.Count);
         var resetBottom = resetAll.TranslatePoint(new Point(0, resetAll.Bounds.Height), view)!.Value.Y;
-        Assert.True(cards[0].TranslatePoint(new Point(0, 0), view)!.Value.Y > resetBottom);
+        Assert.True(headings[0].TranslatePoint(new Point(0, 0), view)!.Value.Y > resetBottom);
     }
 
     [AvaloniaFact]
@@ -659,7 +658,7 @@ public class DialogPreferencesTests : IDisposable
         TestServiceProviderFactory.Pump();
     }
 
-    // The keys in a key box, and the names of the drawn keys with the letters of their marks.
+    // The keys in a key box, and the names of the drawn keys with their marks.
     private static HashSet<string> KeysOn(Window window)
     {
         var drawn = window.GetVisualDescendants().OfType<PanelShortcutKeyboard>()
@@ -708,7 +707,7 @@ public class DialogPreferencesTests : IDisposable
             var chinese = TextsOfThePages(window, preferences);
 
             Assert.Superset(new HashSet<string> { "语言 (Language)", "简体中文", "页脚", "日志" }, chinese[PreferencesPage.Interface].ToHashSet());
-            Assert.Superset(new HashSet<string> { "全部重置", "编辑", "树", "撤销", "检查" }, chinese[PreferencesPage.Keymap].ToHashSet());
+            Assert.Superset(new HashSet<string> { "全部重置", "编辑", "在项目树中", "撤销", "检查" }, chinese[PreferencesPage.Keymap].ToHashSet());
             Assert.Superset(new HashSet<string> { "状态", "未启动", "连接", "还原" }, chinese[PreferencesPage.Sync].ToHashSet());
             Assert.Contains("Windows 临时文件夹", chinese[PreferencesPage.SaveLoad]);
             Assert.Empty(chinese.Values.SelectMany(texts => texts).Where(IsEnglish));
@@ -729,7 +728,7 @@ public class DialogPreferencesTests : IDisposable
         var table = LanguageChoice.Chinese.Table();
         var shortcuts = TestServiceProviderFactory.Create().GetRequiredService<ShortcutTable>();
         var texts = Enum.GetValues<SyncPhase>().Select(SyncPhaseText.Of)
-            .Concat(shortcuts.Scopes.Select(scope => scope.Name))
+            .Concat(shortcuts.Scopes.Select(scope => scope.Heading))
             .Concat(shortcuts.Scopes.SelectMany(scope => scope.Entries).Select(entry => entry.Label))
             .Concat(["Connect", "Connecting..."])
             .ToList();
