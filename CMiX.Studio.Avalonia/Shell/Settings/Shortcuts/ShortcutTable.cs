@@ -29,12 +29,16 @@ public sealed class ShortcutTable : ObservableObject
             .ToList();
         entries.AddRange(Scopes.SelectMany(scope => scope.Entries));
 
+        Keyboard = new ShortcutKeyboard(Scopes);
+
         ResetAllCommand = new RelayCommand(ResetAll);
         map.PropertyChanged += OnMapChanged;
         languageWatcher.Changed += (_, _) => RefreshEntries();
     }
 
     public IReadOnlyList<ShortcutScope> Scopes { get; }
+
+    public ShortcutKeyboard Keyboard { get; }
 
     public IRelayCommand ResetAllCommand { get; }
 
@@ -107,5 +111,7 @@ public sealed class ShortcutTable : ObservableObject
     {
         foreach (var entry in entries)
             entry.Refresh();
+
+        Keyboard.Refresh();
     }
 }

@@ -36,6 +36,15 @@ public sealed class ShortcutEntry : ObservableObject
 
     public IRelayCommand ResetCommand { get; }
 
+    private bool isPicked;
+
+    // True when the gesture has the picked key of the drawn keyboard.
+    public bool IsPicked
+    {
+        get => isPicked;
+        internal set => SetProperty(ref isPicked, value);
+    }
+
     internal void Refresh()
     {
         OnPropertyChanged(nameof(Gesture));

@@ -114,9 +114,9 @@ public sealed class ShortcutMap : ObservableObject
     // The keys of these scopes work in every scope.
     private static readonly string[] globalScopes = ["Edit", "File", "Window"];
 
-    private const string TreeScope = "Tree";
-    private const string ListScope = "List";
-    private const string CurveScope = "Curve";
+    internal const string TreeScope = "Tree";
+    internal const string ListScope = "List";
+    internal const string CurveScope = "Curve";
 
     // The names whose gesture another name also has, in the same scope or in a global scope.
     public IReadOnlyCollection<string> Conflicts => ConflictsOf(gestures);
