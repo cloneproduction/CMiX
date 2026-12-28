@@ -74,6 +74,7 @@ public static class CMiXServiceCollectionExtensions
         services.AddSingleton<ILatestMessages, RedisLatestMessages>();
         services.AddSingleton<EngineMessages>();
         services.AddSingleton<EngineMessageReader>();
+        services.AddSingleton<ModulatorPlayheadReader>();
         services.AddSingleton<ModulatorOutputReader>();
 
         // The scan is last, so it skips each type that has a registration above.

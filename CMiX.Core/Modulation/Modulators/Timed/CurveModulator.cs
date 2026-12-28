@@ -13,8 +13,8 @@ namespace CMiX.Core.Modulation.Modulators;
 // Plays a curve over a length in beats of the master beat or in seconds. Loop plays it again and again. Once plays it one time after Play.
 public class CurveModulator : TimedModulatorBase
 {
-    public CurveModulator(PartFactory parts, MasterBeat masterBeat, TransactionManager transactions, ModulatorOutputReader outputs)
-        : base(parts, masterBeat, transactions, outputs)
+    public CurveModulator(PartFactory parts, MasterBeat masterBeat, TransactionManager transactions, ModulatorPlayheadReader playheads)
+        : base(parts, masterBeat, transactions, playheads)
     {
         Curve = parts.Value<Curve>().Labeled(nameof(Curve));
         Mode = parts.Value<CurvePlayMode>().Labeled(nameof(Mode));

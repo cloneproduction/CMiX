@@ -10,8 +10,8 @@ namespace CMiX.Core.Modulation.Modulators;
 // A timed modulator with an Easing that bends its output.
 public abstract class EasedModulatorBase : TimedModulatorBase
 {
-    protected EasedModulatorBase(PartFactory parts, MasterBeat masterBeat, TransactionManager transactions, ModulatorOutputReader outputs)
-        : base(parts, masterBeat, transactions, outputs)
+    protected EasedModulatorBase(PartFactory parts, MasterBeat masterBeat, TransactionManager transactions, ModulatorPlayheadReader playheads)
+        : base(parts, masterBeat, transactions, playheads)
     {
         Easing = parts.Make<Easing>();
     }

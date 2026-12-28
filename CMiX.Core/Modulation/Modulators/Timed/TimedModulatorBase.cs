@@ -13,7 +13,7 @@ namespace CMiX.Core.Modulation.Modulators;
 // A modulator that plays over a Timing, with a beat index, a center and a width.
 public abstract partial class TimedModulatorBase : ModulatorBase, IDisposable, IBeatModulator, ITimedModulator
 {
-    protected TimedModulatorBase(PartFactory parts, MasterBeat masterBeat, TransactionManager transactions, ModulatorOutputReader outputs)
+    protected TimedModulatorBase(PartFactory parts, MasterBeat masterBeat, TransactionManager transactions, ModulatorPlayheadReader playheads)
     {
         Timing = parts.Make<Timing>();
         BeatIndex = parts.Value<int>();
@@ -21,7 +21,7 @@ public abstract partial class TimedModulatorBase : ModulatorBase, IDisposable, I
         Width = parts.Value<float>();
 
         _transactions = transactions;
-        _outputs = outputs;
+        _playheads = playheads;
 
         _onBPMChanged = (s, e) =>
         {
@@ -39,7 +39,7 @@ public abstract partial class TimedModulatorBase : ModulatorBase, IDisposable, I
 
     private readonly PropertyChangedEventHandler _onBPMChanged;
     private readonly TransactionManager _transactions;
-    private readonly ModulatorOutputReader _outputs;
+    private readonly ModulatorPlayheadReader _playheads;
 
     public Timing Timing { get; set; }
     public GenericValue<int> BeatIndex { get; set; }
@@ -86,7 +86,7 @@ public abstract partial class TimedModulatorBase : ModulatorBase, IDisposable, I
     // The playhead of the engine, or null. In Pause the engine holds, so the age does not count.
     protected ModulatorPlayhead EnginePlayhead()
     {
-        var playhead = _outputs.PlayheadOf(ID);
+        var playhead = _playheads.PlayheadOf(ID);
         if (playhead is null || _masterBeat is not { Pause.Value: true })
             return playhead;
 

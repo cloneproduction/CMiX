@@ -47,8 +47,8 @@ internal sealed class FakeEnginePlayheads : IAsyncDisposable
     public void Receive(double loops)
     {
         var cycle = Math.Floor(loops);
-        var payload = MessagePackSerialization.Serialize((1234.5, Spread.Create(loops - cycle, cycle))).ToArray();
-        Messages.Set($"{Prefix}:modulators:ModulatorOutput:{Modulator.ID}:Playhead", new LatestMessage(payload, _time.Now));
+        var payload = MessagePackSerialization.Serialize(Spread.Create(loops - cycle, cycle)).ToArray();
+        Messages.Set($"{Prefix}:engine:playhead:{Modulator.ID}",new LatestMessage(payload, _time.Now));
     }
 
     public void Wait(int milliseconds)

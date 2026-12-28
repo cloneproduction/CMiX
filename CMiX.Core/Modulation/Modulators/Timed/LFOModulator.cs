@@ -11,8 +11,8 @@ namespace CMiX.Core.Modulation.Modulators;
 // Plays a wave of a Wave Type over a length in beats of the master beat or in seconds, bent by the Easing and shifted by the Phase.
 public class LFOModulator : EasedModulatorBase
 {
-    public LFOModulator(PartFactory parts, MasterBeat masterBeat, TransactionManager transactions, ModulatorOutputReader outputs)
-        : base(parts, masterBeat, transactions, outputs)
+    public LFOModulator(PartFactory parts, MasterBeat masterBeat, TransactionManager transactions, ModulatorPlayheadReader playheads)
+        : base(parts, masterBeat, transactions, playheads)
     {
         WaveType = parts.Value<WaveType>().Labeled(nameof(WaveType));
         Phase = parts.Value<float>().Labeled(nameof(Phase));
