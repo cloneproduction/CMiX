@@ -13,7 +13,7 @@
     mc:Ignorable="d" 
     d:DesignWidth="400">
 
-    <!-- The fields, then the cards. The stack of the cards sets the gap between two cards. -->
+    <!-- The fields, then the cards. -->
     <ui:StackPanelSections>
 
       <ui:StackPanelSections>
@@ -72,7 +72,7 @@
 
       </ui:StackPanelSections>
 
-      <StackPanel Spacing="{DynamicResource SpacingItem}">
+      <ui:StackPanelSections>
 
         <ui:ExpanderIndented
             Background="Transparent"
@@ -80,8 +80,7 @@
             Indentation="{DynamicResource ExpanderIndent}"
             IsExpanded="{Binding GeometryFXIsExpanded}">
 
-            <StackPanel 
-              Spacing="{DynamicResource SpacingMD}">
+            <ui:StackPanelSections>
 
                 <ui:DragValue
                     Caption="Strength"
@@ -98,7 +97,7 @@
                 <ViewsTexturing:SelectorTexture Role="{x:Static Nodes:TextureRoles.Map}" DataContext="{Binding ExplodeTriangleTextureManager}" />
 
                 <ViewsTexturing:SelectedTexture DataContext="{Binding ExplodeTriangleTextureManager}" />
-            </StackPanel>
+            </ui:StackPanelSections>
 
         </ui:ExpanderIndented>
 
@@ -108,8 +107,7 @@
             Indentation="{DynamicResource ExpanderIndent}"
             IsExpanded="{Binding DisplacementIsExpanded}">
 
-            <StackPanel 
-              Spacing="{DynamicResource SpacingMD}">
+            <ui:StackPanelSections>
 
                 <ui:DragValue
                   Caption="Strength"
@@ -120,11 +118,11 @@
                 <ViewsTexturing:SelectorTexture Role="{x:Static Nodes:TextureRoles.Map}" DataContext="{Binding DisplacementTextureManager}" />
 
                 <ViewsTexturing:SelectedTexture DataContext="{Binding DisplacementTextureManager}" />
-            </StackPanel>
+            </ui:StackPanelSections>
 
         </ui:ExpanderIndented>
 
-      </StackPanel>
+      </ui:StackPanelSections>
 
     </ui:StackPanelSections>
 

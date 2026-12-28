@@ -6,14 +6,18 @@ using System.Linq;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Presenters;
+using Avalonia.Controls.Primitives;
 using Avalonia.Layout;
+using Avalonia.VisualTree;
+using CMiX.UI.Controls.Collection;
 
 namespace CMiX.UI.Panels;
 
 // The root of the content of a view. Its style sets the gap between the sections.
-// Two sections next to each other are SectionSpacing apart, as two entries of the tree. A section and a row are RowSectionSpacing
-// apart. A hidden child takes no gap.
-// A presenter or a stack of sections that shows a section at its edge counts as that section.
+// Two sections next to each other are SectionSpacing apart, as two entries of the tree. A section or a list of
+// cards is a group: a group and the part next to it are RowSectionSpacing apart. A section
+// has the same gap below it open and closed. A hidden child and an empty view take no gap.
+// A view or a stack of sections counts as the part that it shows at its edge.
 public class StackPanelSections : StackPanel
 {
     // The gap between two sections next to each other. The gap between other children is Spacing.
@@ -26,7 +30,7 @@ public class StackPanelSections : StackPanel
         set => SetValue(SectionSpacingProperty, value);
     }
 
-    // The gap between a section and a child that is not a section.
+    // The gap between a group and the child next to it, when the two are not sections.
     public static readonly StyledProperty<double> RowSectionSpacingProperty =
         AvaloniaProperty.Register<StackPanelSections, double>(nameof(RowSectionSpacing));
 
@@ -53,7 +57,7 @@ public class StackPanelSections : StackPanel
         foreach (var child in Children)
         {
             child.Measure(slot);
-            if (!child.IsVisible)
+            if (!TakesPlace(child))
                 continue;
 
             if (previous is not null)
@@ -74,8 +78,11 @@ public class StackPanelSections : StackPanel
         Control? previous = null;
         foreach (var child in Children)
         {
-            if (!child.IsVisible)
+            if (!TakesPlace(child))
+            {
+                child.Arrange(new Rect(0, y, finalSize.Width, 0));
                 continue;
+            }
 
             if (previous is not null)
                 y += GapBetween(previous, child);
@@ -87,50 +94,55 @@ public class StackPanelSections : StackPanel
         return finalSize;
     }
 
+    // A hidden child and an empty view take no place and no gap.
+    private static bool TakesPlace(Control child) => child.IsVisible && child.DesiredSize.Height > 0;
+
     private double GapBetween(Control above, Control below)
     {
-        var sectionAbove = EndsWithSection(above);
-        var sectionBelow = StartsWithSection(below);
-        if (sectionAbove && sectionBelow)
+        var last = EdgeOf(above, sections => sections.Children.LastOrDefault(TakesPlace));
+        var first = EdgeOf(below, sections => sections.Children.FirstOrDefault(TakesPlace));
+        if (last is ExpanderIndented && first is ExpanderIndented)
             return SectionSpacing;
-        if (sectionAbove || sectionBelow)
+        if (IsGroup(last) || IsGroup(first))
             return RowSectionSpacing;
         return Spacing;
     }
 
-    // A section, or a presenter or a stack of sections that shows a section first.
-    private static bool StartsWithSection(Control control)
+    private static bool IsGroup(Control control) => control is ExpanderIndented or ListCard;
+
+    // The part that a control shows at one edge: a section, a list of cards or a row. The edge gives the first or the last child of a stack.
+    private static Control EdgeOf(Control control, Func<StackPanelSections, Control?> edge)
     {
-        if (control is ExpanderIndented)
-            return true;
+        if (IsGroup(control))
+            return control;
 
-        if (control is ContentPresenter { Child: { } child })
-            return StartsWithSection(child);
+        if (control is StackPanelSections { Orientation: Orientation.Vertical } sections && edge(sections) is { } child)
+            return EdgeOf(child, edge);
 
-        if (control is StackPanelSections { Orientation: Orientation.Vertical } sections)
-        {
-            var first = sections.Children.FirstOrDefault(candidate => candidate.IsVisible);
-            return first is not null && StartsWithSection(first);
-        }
+        if (ViewIn(control) is { } view)
+            return EdgeOf(view, edge);
 
-        return false;
+        return control;
     }
 
-    // A section, or a presenter or a stack of sections that shows a section last.
-    private static bool EndsWithSection(Control control)
+    // The one part that a control shows. A control with a padding holds its own space, so the panel does not look inside.
+    private static Control? ViewIn(Control control)
     {
-        if (control is ExpanderIndented)
-            return true;
+        if (control is Panel || PaddingOf(control) != default)
+            return null;
 
-        if (control is ContentPresenter { Child: { } child })
-            return EndsWithSection(child);
+        var children = control.GetVisualChildren().ToList();
+        if (children.Count == 1 && children[0] is Control { IsVisible: true } child)
+            return child;
 
-        if (control is StackPanelSections { Orientation: Orientation.Vertical } sections)
-        {
-            var last = sections.Children.LastOrDefault(candidate => candidate.IsVisible);
-            return last is not null && EndsWithSection(last);
-        }
-
-        return false;
+        return null;
     }
+
+    private static Thickness PaddingOf(Control control) => control switch
+    {
+        Decorator decorator => decorator.Padding,
+        ContentPresenter presenter => presenter.Padding,
+        TemplatedControl templated => templated.Padding,
+        _ => default
+    };
 }

@@ -13,6 +13,7 @@ using CMiX.Studio.Avalonia.Views.Entities;
 using CMiX.Studio.Avalonia.Views.Texturing;
 using CMiX.UI.Controls.Toggles;
 using CMiX.UI.Panels;
+using CMiX.UI.Positioning;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 
@@ -146,6 +147,19 @@ public class SectionEntityTextureTests : IDisposable
     private static Point OffsetIn(Control control, Control body) => control.TranslatePoint(new Point(0, 0), body)!.Value;
 
     private static Thickness PaddingSection => (Thickness)Application.Current!.FindResource("PaddingSection")!;
+
+    [AvaloniaFact]
+    public void Show_TheMaskSectionOfAnEntityWithNoTexture_IsSpacingMDBelowTheTextureList()
+    {
+        var (texture, mask) = ShowTextureAndMask();
+        var body = BodyOf(texture);
+        var maskTop = OffsetIn(mask, body).Y;
+        var bottom = body.GetVisualDescendants().OfType<BorderPositioned>()
+            .Where(row => row.IsEffectivelyVisible && row.Bounds.Height > 0 && row.BorderThickness.Top > 0 && !mask.IsVisualAncestorOf(row))
+            .Max(row => OffsetIn(row, body).Y + row.Bounds.Height);
+
+        Assert.Equal((double)Application.Current!.FindResource("SpacingMD")!, maskTop - bottom, 1);
+    }
 
     [AvaloniaFact]
     public void Show_TheMaskSection_ReachesTheEdgesOfTheTextureBody()

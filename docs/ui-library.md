@@ -194,8 +194,10 @@ own XAML, for example `Title="{Binding Name.Value}"`. The test
   A view never pads its own root: the body around it gives the inset. The detail of `ListBoxRepository` and
   each group of `PanelInspector` is a `PanelSectionBody`.
 - `StackPanelSections` sets the gap between its children: two sections next to each other are `SpacingItem` apart,
-  as two entries of the tree. A row and a section are `SpacingMD` apart. A hidden child takes no gap.
-  A presenter or a nested `StackPanelSections` that shows a section at its edge counts as that section: the last section
+  as two entries of the tree. A section or a `ListCard` is a group: a group and the part next to it are `SpacingMD` apart.
+  The gap starts at the lower edge of the section, open or closed: the body of an open section is a surface of its own.
+  A hidden child and an empty view take no gap.
+  A view or a nested `StackPanelSections` that shows a section at its edge counts as that section: the last section
   of a filter and the Blend of `PanelFilter` are `SpacingItem` apart.
   A stack that holds sections and rows is a `StackPanelSections`.
 - The background of a section comes from `PanelSectionBody.Depth`, the number of bodies above it

@@ -5,6 +5,8 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Presenters;
 using Avalonia.Headless.XUnit;
+using Avalonia.VisualTree;
+using CMiX.UI.Controls.Collection;
 using CMiX.UI.Panels;
 using CMiX.UI.Tests.Support;
 using Xunit;
@@ -80,6 +82,71 @@ public class StackPanelSectionsTests
         TestWindow.Show(panel, 200, 100);
 
         Assert.Equal(Tokens.Get<double>("SpacingSM"), second.Bounds.Y - first.Bounds.Bottom);
+    }
+
+    // The body of an open section is a surface, so the row below it never touches it.
+    [AvaloniaTheory]
+    [InlineData(1)]
+    [InlineData(0.5)]
+    [InlineData(0)]
+    public void Show_ARowAfterASectionThatCloses_IsSpacingMDUnderTheSectionAtEachStep(double progress)
+    {
+        var section = Section("Resolution");
+        var after = new Border { Height = 20 };
+        var window = TestWindow.Show(new StackPanelSections { Children = { section, after } }, 200, 300);
+        var body = section.GetVisualDescendants().OfType<PanelCollapse>().Single();
+        body.Transitions = null;
+        body.Progress = progress;
+        window.UpdateLayout();
+
+        Assert.Equal(Tokens.Get<double>("SpacingMD"), GapBetween(section, after), 3);
+    }
+
+    [AvaloniaFact]
+    public void Show_AListOfCardsNextToARow_IsSpacingMDFromItsAddButton()
+    {
+        var above = new Border { Height = 20 };
+        var list = new ListCard { AddCaption = "Add Modulator" };
+        var below = new Border { Height = 20 };
+        TestWindow.Show(new StackPanelSections { Children = { above, new UserControl { Content = list }, below } }, 200, 300);
+        var button = list.GetVisualDescendants().OfType<Button>().First(part => part.IsEffectivelyVisible);
+        var root = (Visual)above.Parent!;
+        var top = button.TranslatePoint(new Point(), root)!.Value.Y;
+
+        Assert.Equal(Tokens.Get<double>("SpacingMD"), top - above.Bounds.Bottom, 3);
+        Assert.Equal(Tokens.Get<double>("SpacingMD"), below.Bounds.Y - top - button.Bounds.Height, 3);
+    }
+
+    [AvaloniaFact]
+    public void Show_TwoSectionsInViews_AreSpacingItemApart()
+    {
+        var first = new UserControl { Content = Section("First") };
+        var second = new Border { Child = Section("Second") };
+        TestWindow.Show(new StackPanelSections { Children = { first, second } }, 200, 300);
+
+        Assert.Equal(Tokens.Get<double>("SpacingItem"), GapBetween(first, second));
+    }
+
+    [AvaloniaFact]
+    public void Show_AnEmptyViewThatGetsContentTwoTimes_TakesAGapOnlyWithContent()
+    {
+        var first = new Border { Height = 20 };
+        var empty = new UserControl();
+        var last = new Border { Height = 20 };
+        var window = TestWindow.Show(new StackPanelSections { Children = { first, empty, last } }, 200, 300);
+        var gap = Tokens.Get<double>("SpacingSM");
+
+        for (var time = 0; time < 2; time++)
+        {
+            Assert.Equal(gap, GapBetween(first, last));
+
+            empty.Content = new Border { Height = 10 };
+            window.UpdateLayout();
+            Assert.Equal(gap + 10 + gap, GapBetween(first, last));
+
+            empty.Content = null;
+            window.UpdateLayout();
+        }
     }
 
     // The rows of a filter end in a presenter, and the Blend section starts the next presenter.

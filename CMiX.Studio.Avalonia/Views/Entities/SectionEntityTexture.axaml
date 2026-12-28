@@ -22,7 +22,7 @@
                         <ViewsPrefabs:ToggleButtonListHide Manager="{Binding Texture.DiffuseTexture.TextureManager}" />
                       </ui:ExpanderIndented.Toggles>
 
-                      <StackPanel>
+                      <ui:StackPanelSections>
 
                         <Views:DiffuseTexture DataContext="{Binding Texture.DiffuseTexture}" />
 
@@ -46,7 +46,7 @@
 
                         </ui:ExpanderIndented>
 
-                      </StackPanel>
+                      </ui:StackPanelSections>
 
                     </ui:ExpanderIndented>
 

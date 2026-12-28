@@ -10,7 +10,8 @@
          This control is not a templated control on purpose: a control that shows foreign content
          in its template takes over the template parent of that content, and the bindings of the
          application to its own template would break. -->
-    <StackPanel>
+    <!-- The half gaps at the two ends go out into the gap that the panel around the list sets. -->
+    <StackPanel Margin="{Binding Source={StaticResource PaddingCardGapHalf}, Converter={x:Static ui:ThicknessConverters.Outward}}">
 
         <!-- The add button is one more item: it takes half of the card gap above and below it. -->
         <Border Padding="{DynamicResource PaddingCardGapHalf}">

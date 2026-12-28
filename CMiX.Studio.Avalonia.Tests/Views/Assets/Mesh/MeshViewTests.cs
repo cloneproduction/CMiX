@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2017-2026 CloneProduction Shanghai Company Limited and CMiX contributors
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
+using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 using Avalonia.Headless.XUnit;
@@ -62,6 +63,37 @@ public class MeshViewTests : IDisposable
 
         Assert.Contains("Strength", captions);
         Assert.DoesNotContain("Explode Strength", captions);
+    }
+
+    private (ExpanderIndented GeometryFx, ExpanderIndented Displacement) ShowSections(bool geometryFxIsOpen)
+    {
+        var mesh = CreateMesh();
+        mesh.GeometryFXIsExpanded = geometryFxIsOpen;
+        var view = new CMiX.Studio.Avalonia.Views.Mesh { DataContext = mesh };
+        windows.Add(new Window { Content = view, Width = 500, Height = 1200 }).Show();
+        Dispatcher.UIThread.RunJobs();
+        var sections = view.GetVisualDescendants().OfType<ExpanderIndented>().ToList();
+        return (sections.Single(section => section.Header is "Geometry FX"), sections.Single(section => section.Header is "Displacement"));
+    }
+
+    [AvaloniaTheory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void Show_TheDisplacementUnderTheGeometryFx_IsSpacingItemBelowIt(bool geometryFxIsOpen)
+    {
+        var (geometryFx, displacement) = ShowSections(geometryFxIsOpen);
+
+        Assert.Equal((double)geometryFx.FindResource("SpacingItem")!, displacement.Bounds.Top - geometryFx.Bounds.Bottom, 1);
+    }
+
+    [AvaloniaFact]
+    public void Show_TheGeometryFxWithNoTexture_HasOnlyItsPaddingBelowTheLastRow()
+    {
+        var (geometryFx, _) = ShowSections(true);
+        var lastRow = ((StackPanelSections)geometryFx.Content!).Children.Last(row => row.IsVisible && row.Bounds.Height > 0);
+        var bottom = lastRow.TranslatePoint(new Point(0, lastRow.Bounds.Height), geometryFx)!.Value.Y;
+
+        Assert.Equal(geometryFx.Padding.Bottom, geometryFx.Bounds.Height - bottom, 1);
     }
 
     [AvaloniaFact]
