@@ -14,9 +14,9 @@ using CMiX.UI.Controls.Collection;
 namespace CMiX.UI.Panels;
 
 // The root of the content of a view. Its style sets the gap between the sections.
-// Two sections next to each other are SectionSpacing apart, as two entries of the tree. A section or a list of
-// cards is a group: a group and the part next to it are RowSectionSpacing apart. A section
-// has the same gap below it open and closed. A hidden child and an empty view take no gap.
+// Two sections next to each other are SectionSpacing apart, as two entries of the tree. A section, a list of
+// cards or a control marked with IsGroup is a group: a group and the part next to it are RowSectionSpacing apart.
+// A section has the same gap below it open and closed. A hidden child and an empty view take no gap.
 // A view or a stack of sections counts as the part that it shows at its edge.
 public class StackPanelSections : StackPanel
 {
@@ -40,9 +40,17 @@ public class StackPanelSections : StackPanel
         set => SetValue(RowSectionSpacingProperty, value);
     }
 
+    // Marks a control as one group, for example a list slot or a stack of rows.
+    public static readonly AttachedProperty<bool> IsGroupProperty =
+        AvaloniaProperty.RegisterAttached<StackPanelSections, Control, bool>("IsGroup");
+
+    public static bool GetIsGroup(Control control) => control.GetValue(IsGroupProperty);
+    public static void SetIsGroup(Control control, bool value) => control.SetValue(IsGroupProperty, value);
+
     static StackPanelSections()
     {
         AffectsMeasure<StackPanelSections>(SectionSpacingProperty, RowSectionSpacingProperty);
+        AffectsParentMeasure<StackPanelSections>(IsGroupProperty);
     }
 
     protected override Size MeasureOverride(Size availableSize)
@@ -103,20 +111,20 @@ public class StackPanelSections : StackPanel
         var first = EdgeOf(below, sections => sections.Children.FirstOrDefault(TakesPlace));
         if (last is ExpanderIndented && first is ExpanderIndented)
             return SectionSpacing;
-        if (IsGroup(last) || IsGroup(first))
+        if (CountsAsGroup(last) || CountsAsGroup(first))
             return RowSectionSpacing;
         return Spacing;
     }
 
-    // The part at the bottom of a control: a section, a list of cards or a row.
+    // The part at the bottom of a control: a group or a row.
     internal static Control LastPartOf(Control control) => EdgeOf(control, sections => sections.Children.LastOrDefault(TakesPlace));
 
-    private static bool IsGroup(Control control) => control is ExpanderIndented or ListCard;
+    private static bool CountsAsGroup(Control control) => control is ExpanderIndented or ListCard || GetIsGroup(control);
 
-    // The part that a control shows at one edge: a section, a list of cards or a row. The edge gives the first or the last child of a stack.
+    // The part that a control shows at one edge: a group or a row. The edge gives the first or the last child of a stack.
     private static Control EdgeOf(Control control, Func<StackPanelSections, Control?> edge)
     {
-        if (IsGroup(control))
+        if (CountsAsGroup(control))
             return control;
 
         if (control is StackPanelSections { Orientation: Orientation.Vertical } sections && edge(sections) is { } child)

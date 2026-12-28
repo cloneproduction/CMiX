@@ -84,6 +84,52 @@ public class StackPanelSectionsTests
         Assert.Equal(Tokens.Get<double>("SpacingSM"), second.Bounds.Y - first.Bounds.Bottom);
     }
 
+    [AvaloniaTheory]
+    [InlineData(true, "SpacingMD")]
+    [InlineData(false, "SpacingSM")]
+    public void Show_ARowBetweenTwoRows_HasTheGapOfAGroupOnlyWithTheMark(bool isGroup, string gap)
+    {
+        var above = new Border { Height = 20 };
+        var row = new Border { Height = 20 };
+        var below = new Border { Height = 20 };
+        StackPanelSections.SetIsGroup(row, isGroup);
+        TestWindow.Show(new StackPanelSections { Children = { above, row, below } }, 200, 300);
+
+        Assert.Equal(Tokens.Get<double>(gap), GapBetween(above, row));
+        Assert.Equal(Tokens.Get<double>(gap), GapBetween(row, below));
+    }
+
+    [AvaloniaFact]
+    public void SetIsGroup_OnARowThatIsShown_MovesTheRowsToSpacingMD()
+    {
+        var above = new Border { Height = 20 };
+        var row = new Border { Height = 20 };
+        var below = new Border { Height = 20 };
+        var window = TestWindow.Show(new StackPanelSections { Children = { above, row, below } }, 200, 300);
+
+        StackPanelSections.SetIsGroup(row, true);
+        window.UpdateLayout();
+
+        Assert.Equal(Tokens.Get<double>("SpacingMD"), GapBetween(above, row));
+        Assert.Equal(Tokens.Get<double>("SpacingMD"), GapBetween(row, below));
+    }
+
+    [AvaloniaFact]
+    public void Show_AMarkedStackOfTwoRows_IsSpacingSMInsideAndSpacingMDOutside()
+    {
+        var above = new Border { Height = 20 };
+        var first = new Border { Height = 20 };
+        var second = new Border { Height = 20 };
+        var below = new Border { Height = 20 };
+        var stack = new StackPanelSections { Children = { first, second } };
+        StackPanelSections.SetIsGroup(stack, true);
+        TestWindow.Show(new StackPanelSections { Children = { above, stack, below } }, 200, 300);
+
+        Assert.Equal(Tokens.Get<double>("SpacingSM"), GapBetween(first, second));
+        Assert.Equal(Tokens.Get<double>("SpacingMD"), GapBetween(above, stack));
+        Assert.Equal(Tokens.Get<double>("SpacingMD"), GapBetween(stack, below));
+    }
+
     // The body of an open section is a surface, so the row below it never touches it.
     [AvaloniaTheory]
     [InlineData(1)]

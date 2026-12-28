@@ -94,7 +94,7 @@
                     Value="{Binding Value}"
                     ResetCommand="{Binding ResetCommand}" />
 
-                <ViewsTexturing:SelectorTexture Role="{x:Static Nodes:TextureRoles.Map}" DataContext="{Binding ExplodeTriangleTextureManager}" />
+                <ViewsTexturing:SelectorTexture ui:StackPanelSections.IsGroup="True" Role="{x:Static Nodes:TextureRoles.Map}" DataContext="{Binding ExplodeTriangleTextureManager}" />
 
                 <ViewsTexturing:SelectedTexture DataContext="{Binding ExplodeTriangleTextureManager}" />
             </ui:StackPanelSections>
@@ -115,7 +115,7 @@
                   Value="{Binding Value}"
                   ResetCommand="{Binding ResetCommand}" />
 
-                <ViewsTexturing:SelectorTexture Role="{x:Static Nodes:TextureRoles.Map}" DataContext="{Binding DisplacementTextureManager}" />
+                <ViewsTexturing:SelectorTexture ui:StackPanelSections.IsGroup="True" Role="{x:Static Nodes:TextureRoles.Map}" DataContext="{Binding DisplacementTextureManager}" />
 
                 <ViewsTexturing:SelectedTexture DataContext="{Binding DisplacementTextureManager}" />
             </ui:StackPanelSections>

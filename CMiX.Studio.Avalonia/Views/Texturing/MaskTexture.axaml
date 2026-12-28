@@ -11,9 +11,9 @@
 
     <ui:StackPanelSections IsEnabled="{Binding Path=IsEnabled.Value, Mode=OneWay}">
 
-        <ViewsTexturing:TextureSlot />
+        <ViewsTexturing:TextureSlot ui:StackPanelSections.IsGroup="True" />
 
-        <ui:StackPanelSections>
+        <ui:StackPanelSections ui:StackPanelSections.IsGroup="True">
 
             <Views:ComboBoxEnumValue Value="{Binding MaskChannel}" />
 

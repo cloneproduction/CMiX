@@ -10,7 +10,7 @@
 
     <ui:StackPanelSections>
 
-        <ViewsPrefabs:ListPrefabSlot DataContext="{Binding ColorManager}">
+        <ViewsPrefabs:ListPrefabSlot ui:StackPanelSections.IsGroup="True" DataContext="{Binding ColorManager}">
             <ViewsPrefabs:ListPrefabSlot.AddContent>
                 <Button
                     Command="{Binding AddItemCommand}"

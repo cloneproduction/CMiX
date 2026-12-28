@@ -6,7 +6,7 @@
     xmlns:ViewsTexturing="clr-namespace:CMiX.Studio.Avalonia.Views.Texturing">
 
     <ui:StackPanelSections>
-        <ViewsTexturing:TextureSlot />
+        <ViewsTexturing:TextureSlot ui:StackPanelSections.IsGroup="True" />
         <ViewsTexturing:SelectedTexture DataContext="{Binding TextureManager}" />
     </ui:StackPanelSections>
 

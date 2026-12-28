@@ -6,6 +6,7 @@ using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 using Avalonia.Media;
 using Avalonia.VisualTree;
+using CMiX.Studio.Avalonia.Views.Prefabs;
 using CMiX.UI.Controls.Collection;
 using CMiX.UI.Controls.Parts;
 using CMiX.UI.Panels;
@@ -94,6 +95,8 @@ public static class DrawnGaps
 
     private static bool IsInListOfCards(DrawnPart part) => part.Visual.FindAncestorOfType<ListCard>() is not null;
 
+    private static ListPrefabSlot? SlotOf(DrawnPart part) => part.Visual.FindAncestorOfType<ListPrefabSlot>();
+
     // The open sections that end between the two parts. The header of a section with an empty body is a part of it too.
     private static int SectionsEndingBetween(DrawnPart above, DrawnPart below) =>
         above.Visual.GetVisualAncestors().OfType<ExpanderIndented>()
@@ -134,7 +137,8 @@ public static class DrawnGaps
         if (IsHeader(above) && gaps[0] == 4)
             return "4 next to a group";
 
-        var startsOrEndsAGroup = ending > 0 || IsHeader(below) || IsInListOfCards(above) != IsInListOfCards(below);
+        var startsOrEndsAGroup = ending > 0 || IsHeader(below) || IsInListOfCards(above) != IsInListOfCards(below)
+            || SlotOf(above) != SlotOf(below);
         if (startsOrEndsAGroup && gaps[^1] == 4)
             return "4 next to a group";
 
