@@ -303,6 +303,10 @@
     <Style Selector="^:bleeds /template/ ui|BorderPositioned#contentBackground">
       <Setter Property="(ui:PositionedControl.Position)" Value="None" />
     </Style>
+    <!-- A section at the bottom of a body with round corners has the same corners. -->
+    <Style Selector="^:ends-round /template/ ui|BorderPositioned#contentBackground">
+      <Setter Property="(ui:PositionedControl.Position)" Value="Bottom" />
+    </Style>
   </ControlTheme>
 
 </ResourceDictionary>

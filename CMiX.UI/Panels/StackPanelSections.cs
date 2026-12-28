@@ -99,7 +99,7 @@ public class StackPanelSections : StackPanel
 
     private double GapBetween(Control above, Control below)
     {
-        var last = EdgeOf(above, sections => sections.Children.LastOrDefault(TakesPlace));
+        var last = LastPartOf(above);
         var first = EdgeOf(below, sections => sections.Children.FirstOrDefault(TakesPlace));
         if (last is ExpanderIndented && first is ExpanderIndented)
             return SectionSpacing;
@@ -107,6 +107,9 @@ public class StackPanelSections : StackPanel
             return RowSectionSpacing;
         return Spacing;
     }
+
+    // The part at the bottom of a control: a section, a list of cards or a row.
+    internal static Control LastPartOf(Control control) => EdgeOf(control, sections => sections.Children.LastOrDefault(TakesPlace));
 
     private static bool IsGroup(Control control) => control is ExpanderIndented or ListCard;
 

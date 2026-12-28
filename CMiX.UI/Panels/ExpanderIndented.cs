@@ -71,12 +71,14 @@ public class ExpanderIndented : Expander
     }
 
     private ToggleButton? _toggle;
+    private PanelSectionBody? _body;
     private Thickness _indentationMargin;
 
     protected override void OnApplyTemplate(TemplateAppliedEventArgs e)
     {
         base.OnApplyTemplate(e);
         _toggle = e.NameScope.Find<ToggleButton>("PART_toggle");
+        _body = e.NameScope.Find<PanelSectionBody>("PART_ContentPresenter");
         UpdateBleeds();
     }
 
@@ -93,5 +95,27 @@ public class ExpanderIndented : Expander
         var bleeds = this.FindAncestorOfType<PanelSectionBody>() is not null;
         PseudoClasses.Set(":bleeds", bleeds);
         _toggle?.Classes.Set("bleeds", bleeds);
+        _body?.UpdateLastSectionCorners();
+    }
+
+    // The space that the open body gives below its last part. It grows while the section opens.
+    internal double SpaceBelow
+    {
+        get
+        {
+            if (_body?.GetVisualParent() is PanelCollapse collapse)
+                return _body.Padding.Bottom * collapse.Progress;
+
+            return 0;
+        }
+    }
+
+    internal bool HasRoundBottom => !PseudoClasses.Contains(":bleeds") || PseudoClasses.Contains(":ends-round");
+
+    // The section is at the bottom of a body with round corners, so its content takes the same corners.
+    internal void SetEndsRound(bool endsRound)
+    {
+        PseudoClasses.Set(":ends-round", endsRound);
+        _body?.UpdateLastSectionCorners();
     }
 }

@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2017-2026 CloneProduction Shanghai Company Limited and CMiX contributors
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
+using System;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Presenters;
@@ -13,6 +14,7 @@ namespace CMiX.UI.Panels;
 // The body of a card and of a section: it holds the content with its padding.
 // Tab and Shift+Tab in an edit box go from value to value inside the body. The parts inside the body do not clip.
 // The body gives its side inset to the sections inside it, so a section can reach the edges of the body.
+// An open section at the bottom reaches the bottom of the body: the section gives the space below the last part, and the body gives none.
 public class PanelSectionBody : ContentPresenter
 {
     static PanelSectionBody()
@@ -42,6 +44,54 @@ public class PanelSectionBody : ContentPresenter
     {
         get => GetValue(StartsSurfaceProperty);
         set => SetValue(StartsSurfaceProperty, value);
+    }
+
+    private ExpanderIndented? _lastSection;
+    private double _spaceOfLastSection;
+
+    protected override Size MeasureOverride(Size availableSize)
+    {
+        var size = base.MeasureOverride(availableSize);
+        UpdateLastSection();
+        return size.WithHeight(size.Height - _spaceOfLastSection);
+    }
+
+    // The content keeps its height: only the padding below it gets smaller.
+    protected override Size ArrangeOverride(Size finalSize)
+    {
+        base.ArrangeOverride(finalSize.WithHeight(finalSize.Height + _spaceOfLastSection));
+        return finalSize;
+    }
+
+    private void UpdateLastSection()
+    {
+        ExpanderIndented? last = null;
+        if (Child is not null)
+            last = StackPanelSections.LastPartOf(Child) as ExpanderIndented;
+
+        if (last != _lastSection)
+        {
+            _lastSection?.SetEndsRound(false);
+            _lastSection = last;
+            UpdateLastSectionCorners();
+        }
+
+        _spaceOfLastSection = 0;
+        if (last is not null)
+            _spaceOfLastSection = Math.Min(Padding.Bottom, last.SpaceBelow);
+    }
+
+    internal void UpdateLastSectionCorners() => _lastSection?.SetEndsRound(HasRoundBottom);
+
+    private bool HasRoundBottom
+    {
+        get
+        {
+            if (TemplatedParent is ExpanderIndented section)
+                return section.HasRoundBottom;
+
+            return TemplatedParent is Expander && Padding.Bottom > 0;
+        }
     }
 
     private Visual? _parent;

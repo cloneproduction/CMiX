@@ -6,9 +6,11 @@ using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 using Avalonia.Headless.XUnit;
 using Avalonia.Input;
+using Avalonia.Threading;
 using Avalonia.VisualTree;
 using CMiX.UI.Controls.Collection;
 using CMiX.UI.Panels;
+using CMiX.UI.Positioning;
 using CMiX.UI.Tests.Support;
 using CMiX.UI.Values;
 using Xunit;
@@ -157,6 +159,104 @@ public class PanelSectionBodyTests
         Assert.Equal(TopLeftIn(first, window).X, TopLeftIn(third, window).X, 3);
         Assert.Equal(first.Bounds.Width, second.Bounds.Width, 3);
         Assert.Equal(first.Bounds.Width, third.Bounds.Width, 3);
+    }
+
+    // The space below the last part of a body. The sections at the bottom end together, and only the innermost open one gives the space.
+
+    private static ExpanderIndented SectionWith(params Control[] parts)
+    {
+        var stack = new StackPanelSections();
+        stack.Children.AddRange(parts);
+        return new ExpanderIndented { Header = "Section", Content = stack };
+    }
+
+    private static double BottomOf(Visual visual, Window window) =>
+        visual.TranslatePoint(new Point(0, visual.Bounds.Height), window)!.Value.Y;
+
+    private static void Open(ExpanderIndented section, bool isOpen)
+    {
+        foreach (var collapse in section.GetVisualDescendants().OfType<PanelCollapse>())
+            collapse.Transitions = null;
+        section.IsExpanded = isOpen;
+        Dispatcher.UIThread.RunJobs();
+    }
+
+    [AvaloniaTheory]
+    [InlineData(1)]
+    [InlineData(2)]
+    [InlineData(3)]
+    public void SpaceBelow_SectionsThatEndTogether_IsOnePadding(int count)
+    {
+        var row = new Border { Height = 20 };
+        var outer = SectionWith(row);
+        for (var i = 1; i < count; i++)
+            outer = SectionWith(new Border { Height = 20 }, outer);
+        var window = TestWindow.Show(new StackPanel { Children = { outer } }, 300, 600);
+
+        Assert.Equal(20, row.Bounds.Height);
+        Assert.Equal(Tokens.Get<double>("SpacingMD"), BottomOf(outer, window) - BottomOf(row, window), 3);
+    }
+
+    [AvaloniaFact]
+    public void SpaceBelow_TheLastSectionClosesAndOpensTwoTimes_IsOnePadding()
+    {
+        var row = new Border { Height = 20 };
+        var inner = SectionWith(row);
+        var outer = SectionWith(new Border { Height = 20 }, new UserControl { Content = inner });
+        var window = TestWindow.Show(new StackPanel { Children = { outer } }, 300, 600);
+        var space = Tokens.Get<double>("SpacingMD");
+
+        for (var time = 0; time < 2; time++)
+        {
+            Open(inner, false);
+            Assert.Equal(space, BottomOf(outer, window) - BottomOf(HeaderOf(inner), window), 3);
+            Open(inner, true);
+            Assert.Equal(space, BottomOf(outer, window) - BottomOf(row, window), 3);
+        }
+    }
+
+    [AvaloniaFact]
+    public void SpaceBelow_ARowAppearsAfterTheLastSection_StaysBelowTheRow()
+    {
+        var inner = SectionWith(new Border { Height = 20 });
+        var row = new Border { Height = 20, IsVisible = false };
+        var outer = SectionWith(inner, row);
+        var window = TestWindow.Show(new StackPanel { Children = { outer } }, 300, 600);
+
+        row.IsVisible = true;
+        Dispatcher.UIThread.RunJobs();
+
+        Assert.Equal(Tokens.Get<double>("SpacingMD"), BottomOf(outer, window) - BottomOf(row, window), 3);
+        Assert.Equal(default, ContentOf(inner).CornerRadius);
+    }
+
+    private static BorderPositioned ContentOf(ExpanderIndented section) =>
+        section.GetVisualDescendants().OfType<BorderPositioned>().First(border => border.Name == "contentBackground");
+
+    [AvaloniaFact]
+    public void Corners_SectionsThatEndTogether_AreTheBottomCornersOfTheOuterOne()
+    {
+        var inner = SectionWith(new Border { Height = 20 });
+        var middle = SectionWith(new Border { Height = 20 }, inner);
+        var outer = SectionWith(middle);
+        TestWindow.Show(new StackPanel { Children = { outer } }, 300, 600);
+
+        Assert.NotEqual(default, ContentOf(outer).CornerRadius);
+        Assert.Equal(ContentOf(outer).CornerRadius, ContentOf(middle).CornerRadius);
+        Assert.Equal(ContentOf(outer).CornerRadius, ContentOf(inner).CornerRadius);
+    }
+
+    [AvaloniaFact]
+    public void Corners_ASectionAtTheBottomOfACard_AreTheBottomCornersOfTheCard()
+    {
+        var first = SectionWith(new Border { Height = 20 });
+        var last = SectionWith(new Border { Height = 20 });
+        var card = new Card { Title = "Card", IsExpanded = true, Content = new StackPanelSections { Children = { first, last } } };
+        TestWindow.Show(new StackPanel { Children = { card } }, 300, 600);
+        var radius = Tokens.Get<CornerRadius>("CornerRadiusAll").TopLeft;
+
+        Assert.Equal(default, ContentOf(first).CornerRadius);
+        Assert.Equal(new CornerRadius(0, 0, radius, radius), ContentOf(last).CornerRadius);
     }
 
     private static ToggleButton? HeaderAt(Window window, Point point) =>
