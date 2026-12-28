@@ -46,7 +46,16 @@ public static class EntryMenuActions
     }
 
     private static MenuAction Duplicate(EntryMenuContext context) =>
-        Entry(ShortcutCommands.ListDuplicate, "Duplicate", () => ListEdit.DuplicateItem(context.Place!)) with { CanRun = context.Place is not null };
+        Entry(ShortcutCommands.ListDuplicate, "Duplicate", DuplicateOf(context)) with { CanRun = context.Place is not null };
+
+    // The menu of the tree runs the command of the tree, which also shows the copy in the inspector.
+    private static Action DuplicateOf(EntryMenuContext context)
+    {
+        if (context.DuplicateItem is { } duplicateItem)
+            return () => duplicateItem.Execute(null);
+
+        return () => ListEdit.DuplicateItem(context.Place!);
+    }
 
     // The entry is greyed when the selected rows cannot go into a group.
     private static MenuAction Group(ICommand groupItems) =>

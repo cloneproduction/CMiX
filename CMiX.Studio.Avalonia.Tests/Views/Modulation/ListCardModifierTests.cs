@@ -791,6 +791,25 @@ public class ListCardModifierTests : IDisposable
     }
 
     [AvaloniaFact]
+    public void Duplicate_ACardOfTheInspector_KeepsTheInspector()
+    {
+        var screen = PanelInspectorScreen.Show(windows);
+        var modifiers = screen.Layer.ModifierManager;
+        modifiers.AddItem(typeof(ScaleModifier));
+        TestServiceProviderFactory.Pump();
+        screen.Select(screen.LayerNode);
+        var view = screen.Editor.GetVisualDescendants().OfType<CMiX.Studio.Avalonia.Views.Modulation.ListCardModifier>()
+            .Single(list => list.DataContext == modifiers);
+
+        OpenEntryMenu(Items(view)[0]).Single(entry => Equals(entry.Header, "Duplicate"))
+            .RaiseEvent(new global::Avalonia.Interactivity.RoutedEventArgs(MenuItem.ClickEvent));
+        Dispatcher.UIThread.RunJobs();
+
+        Assert.Equal(2, modifiers.ManagerData.Items.Count);
+        Assert.Same(screen.LayerNode, screen.Tree.InspectedNode);
+    }
+
+    [AvaloniaFact]
     public void ShiftD_OnAFocusedModifierCard_DuplicatesItAfterItself()
     {
         var screen = ShowModifiersWithKeys(2);

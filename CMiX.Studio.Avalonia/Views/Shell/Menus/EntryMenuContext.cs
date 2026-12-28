@@ -13,4 +13,7 @@ public sealed record EntryMenuContext(TargetPlace? Place, TextBoxEditable? NameB
 {
     // The command of the entry Group. Only the menu of the tree has it.
     public ICommand? GroupItems { get; init; }
+
+    // The command of the entry Duplicate in the menu of the tree. Null in every other menu: the entry then copies the item of Place.
+    public ICommand? DuplicateItem { get; init; }
 }

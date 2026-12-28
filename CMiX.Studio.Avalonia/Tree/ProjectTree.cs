@@ -122,8 +122,8 @@ public sealed partial class ProjectTree : ObservableObject, IDisposable, ITreeNo
     // No node gives the places from the root stack.
     public TreeAddPlaces PlacesOf(TreeAdd add, TreeNode? node) => TreeAddCatalogue.PlacesOf(add, node ?? root);
 
-    // Runs the add at one of its places, as one undo step, and selects the new row under the owner row that the add used. A group can have two rows.
-    // Gives the new row. When it is hidden, the selection and the cursor stay and the result is null.
+    // Runs the add at one of its places, as one undo step. Selects and inspects the new row under the owner row that the add used. A group can have two rows.
+    // Gives the new row. When it is hidden, the selection, the cursor and the inspector stay and the result is null.
     // A search that does not show the new row ends.
     public TreeNode? AddItemAndSelect(TreeAdd add, TreeAddPlace place, Func<TreeNode, bool> isHidden)
     {
@@ -144,6 +144,7 @@ public sealed partial class ProjectTree : ObservableObject, IDisposable, ITreeNo
                 Select(row, SelectionOrigin.Program);
                 // The search can move the cursor to its first match during the add.
                 CursorNode = row;
+                Inspect(row);
                 ClearSearchThatHides(row);
                 return row;
             }

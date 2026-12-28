@@ -61,7 +61,7 @@ public sealed partial class ProjectTree
         RefreshCommands();
     }
 
-    // Only Tree.Inspect and a middle click set it: a selection never moves the inspector.
+    // Tree.Inspect, a middle click and a new item of the tree set it. A selection never moves the inspector.
     public TreeNode? InspectedNode
     {
         get => inspectedNode;

@@ -345,6 +345,27 @@ public class TreeMenusTests : IDisposable
     }
 
     [AvaloniaFact]
+    public void DuplicateItem_FromTheKeyAndTheRowMenu_ShowsTheCopy()
+    {
+        var screen = Show();
+        var stack = screen.Composition.LayerManager.ManagerData.Items;
+        screen.Tree.Inspect(screen.LayerNode(0));
+
+        screen.Window.Press(PhysicalKey.D, RawInputModifiers.Shift);
+        Settle(screen.Window);
+        Assert.Equal(4, stack.Count);
+        Assert.Same(stack[1], screen.Tree.InspectedNode!.Item);
+
+        screen.Window.RightClick(screen.Window.CenterOf(screen.EntryOf(screen.LayerNode(3))));
+        PrefabEntries(screen).Single(item => Equals(item.Header, "Duplicate")).RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));
+        Dispatcher.UIThread.RunJobs();
+        Settle(screen.Window);
+        Assert.Equal(5, stack.Count);
+        Assert.Same(stack[4], screen.Tree.InspectedNode!.Item);
+        Assert.Same(stack[4], screen.Tree.SelectedNode!.Item);
+    }
+
+    [AvaloniaFact]
     public void RightClick_AnEntryOfTheSelection_KeepsTheSelectionAndMovesTheCursorThere()
     {
         var screen = Show();
@@ -856,10 +877,13 @@ public class TreeMenusTests : IDisposable
         var screen = Show();
         Assert.False(screen.View.ViewSettings!.ShowsModifiers);
         var row = screen.LayerNode(0);
+        var shown = screen.LayerNode(1);
+        screen.Tree.Inspect(shown);
         OpenAddAt(screen, row);
         screen.Undo.Clear();
 
         TypeAndEnter(screen, "alpha modifier", modifiers);
+        Assert.Same(shown, screen.Tree.InspectedNode);
 
         Assert.Single(screen.Layer(0).ModifierManager.ManagerData.Items);
         Assert.Same(row, screen.Tree.SelectedNode);

@@ -19,11 +19,15 @@ public sealed partial class ProjectTree
 
     private bool CanAddItem(TreeAdd? add) => add is null || add.Execute is not null;
 
+    // The copy is selected.
     [RelayCommand(CanExecute = nameof(HasTargetPlace))]
     private void DuplicateItem()
     {
-        if (PlaceOfTarget() is { } place)
-            ListEdit.DuplicateItem(place);
+        if (PlaceOfTarget() is not { } place)
+            return;
+
+        ListEdit.DuplicateItem(place);
+        Inspect(selectedNode);
     }
 
     [RelayCommand(CanExecute = nameof(CanMoveItemUp))]
@@ -53,7 +57,7 @@ public sealed partial class ProjectTree
 
     private bool HasTargetPlace() => PlaceOfTarget() is not null;
 
-    // The selected rows go into a new group at the place of the active row (SelectedNode). The new group is selected.
+    // The selected rows go into a new group at the place of the active row (SelectedNode). The new group is selected and inspected.
     [RelayCommand(CanExecute = nameof(CanGroupItems))]
     private void GroupItems()
     {
@@ -65,8 +69,11 @@ public sealed partial class ProjectTree
         if (stackRules.GroupItems(stack, items, selectedNode.Item) is not { } group)
             return;
 
-        if (TreeWalk.FindNode(Roots, node => ReferenceEquals(node.Item, group)) is { } groupNode)
-            Select(groupNode, SelectionOrigin.Program);
+        if (TreeWalk.FindNode(Roots, node => ReferenceEquals(node.Item, group)) is not { } groupNode)
+            return;
+
+        Select(groupNode, SelectionOrigin.Program);
+        Inspect(groupNode);
     }
 
     private bool CanGroupItems() => !IsDragging && GroupItemsRules.RefusalOf(selectedNodes, selectedNode) is null;

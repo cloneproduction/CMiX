@@ -288,7 +288,7 @@ internal sealed class TreeMenus : TreeBehavior
 
     private ContextMenu CreateSpaceMenu(ProjectTree project) =>
         ContextMenuPrefab.Create(Host, EntryMenuKind.Group, () => null, () => UiText.Of("Project"),
-            gestureOf: command => project.Shortcuts[command], groupItems: null);
+            gestureOf: command => project.Shortcuts[command], groupItems: null, duplicateItem: null);
 
     private ContextMenu CreateMenu(EntryTree entry, TreeNode node, ProjectTree project) =>
         ContextMenuPrefab.Create(
@@ -297,5 +297,6 @@ internal sealed class TreeMenus : TreeBehavior
             () => TargetPlace.Reached(node.Owner, node.Item),
             () => node.ShownName,
             gestureOf: command => project.Shortcuts[command],
-            groupItems: project.GroupItemsCommand);
+            groupItems: project.GroupItemsCommand,
+            duplicateItem: project.DuplicateItemCommand);
 }
