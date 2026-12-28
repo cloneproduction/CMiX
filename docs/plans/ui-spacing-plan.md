@@ -140,6 +140,7 @@ The numbers of the steps stay the same.
 | 4. The rule for the agents | 2.2, 3.2, 3.3 | Done. 2.3 is not needed: `GapRuleTests` finds a space that is added two times, above and below. The sides are checked only in the inspector (`PanelInspectorInsetTests`) |
 | 5. The proof with a new agent | 4.1, 4.2 | Done. The first run of the checks was green and the agent corrected nothing in its view. A separate measure of each gap, closed and open, found only 2, 4 and 8, and 8 at the two sides. It is one run on a filter, not on a new panel |
 | 6. The problems that the check did not see | 5.1 to 5.6 | Done. The corrections were committed before their checks, so no mistake of today went into the lists of the tests. Each check found its mistakes before the correction |
+| 7. One margin for the inspector | 6.1 to 6.4 | Waits for the go of the owner |
 
 ## Phase 1: fix CMiX now
 
@@ -304,6 +305,79 @@ Before and after:
 
 Still not measured after this phase: the dialogs with data, the popups in the test (they were opened only in the search), and
 two parts side by side.
+
+## Phase 6: the inspector has one margin
+
+Written 2026-12-28. The owner agreed with the idea. No step starts before the owner says go.
+
+### Purpose
+
+The operator selects one item after the other in the tree during a show. Each item must start at the same place, so the eye does
+not search. The owner also wants a design and no fix for each view: a new item gets its margin with no work.
+
+### What is wrong, and why
+
+The inspector has no margin of its own. Each kind of item brings one, and nothing warns when it brings none.
+
+| Item | Now | Cause |
+|---|---|---|
+| All 46 modifiers | 0 on the left, the right and below the title bar | No template in `PanelInspector`, so the view stands there with no body |
+| Text, Camera, Light | 0 below the title bar | The same |
+| The headers Mask, Filter, Geometry FX, Displacement and the Transform of the mask | 4 to the right | `Indentation`, written on each of the five |
+| Entity, Fullscreen Quad | 8, by hand | A `Border` with a padding around the Color row |
+| Alpha and Blend of an item | 8, by hand | A box with its own padding, and a style in the inspector that removes the second 8 below it |
+
+`PanelInspectorInsetTests` did not find the modifiers: it measured every filter and every texture, and no modifier.
+
+### The design
+
+One `PanelSectionBody` in `PanelInspector` is around the item, of any kind. A view sets no outer margin. An expander reaches the
+sides by itself, as today. The name of the pattern is the layout container: the parent owns the space, as in Blender, where the
+panel gives the margin and each tool gives only its rows.
+
+```xml
+<!-- before -->
+<ContentControl Name="editor" Content="{Binding InspectedNode.InspectorContent}">
+<!-- after -->
+<ui:PanelSectionBody>
+    <ContentControl Name="editor" ui:PanelSectionBody.Depth="0" Content="{Binding InspectedNode.InspectorContent}">
+```
+
+`Depth` keeps the colors of today: 0 for an entity, a layer and a composition, 1 for a filter and a texture. The first trial gave all of them
+0. Then an open expander of a filter had no edge, and `GapRuleTests` found 16 in place of 8. So the template of a filter and of a texture keeps
+one line for its color. It has no margin.
+
+### What was tested
+
+In the scratch copy `D:\scratch\CMiX\2af8ba-repo`, with every modifier, filter and texture in the inspector.
+
+| Claim | Proof |
+|---|---|
+| Every item with rows has 8 on the left, on the right and below the title bar | Measured on 168 items, before and after. Bool and text modifiers show no box that the probe knows (4 items): step 6.1 measures their text |
+| Every header of an expander reaches both sides, with no indent | The same measure |
+| The gaps and the colors do not change | `GapRuleTests` and `SectionColorTests` pass |
+| No other view breaks | 2956 of 2958 tests of the views and the rules passed. Two failed, as they must: one expects the indent of 4, one lists three plain stacks that are gone |
+
+### Names
+
+| Name | Change | Reason |
+|---|---|---|
+| `ExpanderIndented.Indentation`, `IndentationMargin`, the token `ExpanderIndent` | Removed | With them an agent can move a header again |
+| The token `PaddingSectionBelow` | Removed | Its only use was the special rule of the inspector |
+| `ExpanderIndented` | Kept | The name is no longer exact. A rename touches about 50 files: a separate question |
+
+### The steps
+
+One commit per step.
+
+| Step | What | Complexity | Proof | The owner looks at |
+|---|---|---|---|---|
+| 6.1 | `PanelInspectorInsetTests` takes every kind of item that the tree can show from the code, and measures left, right and top. The items that are wrong today go into a list with the reason "Step 6.2 corrects it" | 3 | It names the 46 modifiers, Text, Camera and Light | Nothing |
+| 6.2 | One body in `PanelInspector`. Out go the bodies of a filter and a texture, the special style, the token `PaddingSectionBelow`, and the padding by hand in `PanelEntity`, `FullscreenQuad` and `PanelComposable` | 4 | 6.1 with an empty list, `GapRuleTests`, `SectionColorTests` | Alpha Modifier, Camera, Entity, Blur, a texture in a stack |
+| 6.3 | The indent goes: the property, the token and the five uses. `Show_FilterAndTransform_HaveTheSameIndentation` measures the place of the two headers in its place | 2 | 6.1 also measures that each header starts at 0 | Entity: Texture with Mask. Geometry with Geometry FX |
+| 6.4 | A test fails when a view outside `Views/Shell` uses `PaddingSection` or `PaddingPanel`. Its message says: the inspector gives the margin. `ui.md` and `ui-library.md` say the same | 2 | The test finds the old Color row of Entity when it is put back | The changed lines of the rule |
+
+What the owner sees change beside the margins: the expanders of Entity, Text, Camera and Light get square corners, as those of a filter.
 
 ## End of the plan
 
