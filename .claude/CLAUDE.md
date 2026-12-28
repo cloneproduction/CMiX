@@ -178,7 +178,8 @@ A text of the UI is `{ui:Text ...}` or `UiText.Of`, with its Chinese word in the
 - Before a new name, search the project for its family, its base class and its base shader. Propose two or
   three candidates. A word that CMiX does not use yet is a question for the owner.
   The vocabulary of ARCHITECTURE.md (Part 1, section 4) wins.
-- A new space token is a question for the owner.
+- A new token (color, space, size) is a question for the owner. First search for a token with the same use.
+  When its value fits but its name does not, propose to rename it. No token or alias for one view only.
 - A test is `Method_Scenario_Result` in a class that ends with `Tests` (`TestNameTests`). A renamed member
   renames its tests.
 
