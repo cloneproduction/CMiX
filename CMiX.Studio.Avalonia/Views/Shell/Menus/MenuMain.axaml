@@ -23,13 +23,13 @@
         <Menu HorizontalAlignment="Left">
 
             <MenuItem
-                Header="File"
+                Header="{ui:Text File}"
                 Theme="{DynamicResource MenuItemTop}">
 
                 <!-- The gestures come from the shortcut map of the window, as the key bindings of the window. -->
                 <MenuItem
                     Command="{Binding $parent[Window].DataContext.ProjectFile.NewProjectCommand}"
-                    Header="New"
+                    Header="{ui:Text New}"
                     InputGesture="{Binding $parent[Window].DataContext.Shortcuts[File.New]}">
                     <MenuItem.Icon>
                         <ui:AppIcon IconKey="New" />
@@ -38,7 +38,7 @@
 
                 <MenuItem
                     Command="{Binding $parent[Window].DataContext.ProjectFile.OpenProjectCommand}"
-                    Header="Open"
+                    Header="{ui:Text Open}"
                     InputGesture="{Binding $parent[Window].DataContext.Shortcuts[File.Open]}">
                     <MenuItem.Icon>
                         <ui:AppIcon IconKey="Folder_Opened" />
@@ -49,7 +49,7 @@
 
                 <MenuItem
                     Command="{Binding $parent[Window].DataContext.ProjectFile.SaveProjectCommand}"
-                    Header="Save"
+                    Header="{ui:Text Save}"
                     InputGesture="{Binding $parent[Window].DataContext.Shortcuts[File.Save]}">
                     <MenuItem.Icon>
                         <ui:AppIcon IconKey="Save" />
@@ -58,27 +58,27 @@
 
                 <MenuItem
                     Command="{Binding $parent[Window].DataContext.ProjectFile.SaveAsProjectCommand}"
-                    Header="Save As"
+                    Header="{ui:Text 'Save As'}"
                     InputGesture="{Binding $parent[Window].DataContext.Shortcuts[File.SaveAs]}">
                     <MenuItem.Icon>
                         <ui:AppIcon IconKey="SaveAs" />
                     </MenuItem.Icon>
                 </MenuItem>
 
-                <MenuItem Header="Recover">
+                <MenuItem Header="{ui:Text Recover}">
                     <MenuItem
                         Command="{Binding $parent[Window].DataContext.ProjectFile.RecoverLastSessionCommand}"
-                        Header="Last Session" />
+                        Header="{ui:Text 'Last Session'}" />
                     <MenuItem
                         Command="{Binding $parent[Window].DataContext.ProjectFile.RecoverAutoSaveCommand}"
-                        Header="Auto Save" />
+                        Header="{ui:Text 'Auto Save'}" />
                 </MenuItem>
 
                 <MenuItem Header="-" />
 
                 <MenuItem
                     Command="{Binding QuitCommand}"
-                    Header="Quit">
+                    Header="{ui:Text Quit}">
                     <MenuItem.Icon>
                         <ui:AppIcon IconKey="Power" />
                     </MenuItem.Icon>
@@ -87,13 +87,13 @@
             </MenuItem>
 
             <MenuItem
-                Header="Edit"
+                Header="{ui:Text Edit}"
                 Theme="{DynamicResource MenuItemTop}">
 
                 <!-- The gestures come from the shortcut map of the window (Edit.Undo, Edit.Redo), as the key bindings of the window. -->
                 <MenuItem
                     Command="{Binding $parent[Window].DataContext.UndoCommand}"
-                    Header="Undo"
+                    Header="{ui:Text Undo}"
                     InputGesture="{Binding $parent[Window].DataContext.Shortcuts[Edit.Undo]}">
                     <MenuItem.Icon>
                         <ui:AppIcon IconKey="Undo" />
@@ -102,7 +102,7 @@
 
                 <MenuItem
                     Command="{Binding $parent[Window].DataContext.RedoCommand}"
-                    Header="Redo"
+                    Header="{ui:Text Redo}"
                     InputGesture="{Binding $parent[Window].DataContext.Shortcuts[Edit.Redo]}">
                     <MenuItem.Icon>
                         <ui:AppIcon IconKey="Redo" />
@@ -113,7 +113,7 @@
 
                 <MenuItem
                     Command="{Binding Preferences.OpenCommand}"
-                    Header="Preferences">
+                    Header="{ui:Text Preferences}">
                     <MenuItem.Icon>
                         <ui:AppIcon IconKey="Settings" />
                     </MenuItem.Icon>
@@ -123,7 +123,7 @@
 
                 <MenuItem
                     Command="{Binding ShowAboutCommand}"
-                    Header="About CMiX">
+                    Header="{ui:Text 'About CMiX'}">
                     <MenuItem.Icon>
                         <ui:AppIcon IconKey="Info" />
                     </MenuItem.Icon>

@@ -10,11 +10,11 @@
 
         <StackPanel Spacing="{DynamicResource SpacingItem}">
 
-            <ui:ExpanderIndented Header="Output Mappings">
+            <ui:ExpanderIndented Header="{ui:Text 'Output Mappings'}">
                 <ViewsRendering:PanelOutputMappings DataContext="{Binding Project.OutputMappingManager}" />
             </ui:ExpanderIndented>
 
-            <ui:ExpanderIndented Header="Redis Addresses">
+            <ui:ExpanderIndented Header="{ui:Text 'Redis Addresses'}">
                 <Modulation:PanelRedisAddresses DataContext="{Binding Project.RedisAddressRegistry}" />
             </ui:ExpanderIndented>
 

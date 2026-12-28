@@ -33,7 +33,7 @@
 
                     <ui:ComboBoxCMiX
                         Name="picker"
-                        ui:PopupTitle.Text="Panel"
+                        ui:PopupTitle.Text="{ui:Text Panel}"
                         Theme="{StaticResource ComboBoxIcon}"
                         DockPanel.Dock="Left"
                         ItemsSource="{Binding Choices, ElementName=panelSide}"
@@ -74,13 +74,13 @@
                                         ui:PopupAnchoring.Alignment="End"
                                         ui:PopupClose.ClosesOnClick="False"
                                         ui:PopupTip.Shows="True"
-                                        ui:PopupTitle.Text="Shown Rows"
+                                        ui:PopupTitle.Text="{ui:Text 'Shown Rows'}"
                                         ui:PopupWidth.MatchesButton="False"
                                         DataContext="{Binding TreeViewSettings, ElementName=panelSide}"
                                         DockPanel.Dock="Right"
                                         Focusable="False"
                                         Theme="{DynamicResource ToggleButtonIconBoxed}"
-                                        ToolTip.Tip="Shown rows">
+                                        ToolTip.Tip="{ui:Text 'Shown rows'}">
                                         <ui:AppIcon IconKey="TreeFilter" />
                                         <ui:ToggleButtonPopup.PopupContent>
                                             <StackPanel Spacing="{DynamicResource SpacingItem}">
@@ -111,7 +111,7 @@
                                         Focusable="False"
                                         IsChecked="{Binding ShowsPreview, ElementName=panelSide, Mode=TwoWay}"
                                         Theme="{DynamicResource ToggleButtonIconBoxed}"
-                                        ToolTip.Tip="Preview">
+                                        ToolTip.Tip="{ui:Text Preview}">
                                         <ui:AppIcon IconKey="Preview" />
                                     </RadioButton>
                                     <ListBox

@@ -30,7 +30,7 @@
             Classes.level-error="{Binding Latest.Level, Converter={x:Static ObjectConverters.Equal}, ConverterParameter={x:Static logs:LogLevel.Error}, FallbackValue=False}"
             Classes.level-warning="{Binding Latest.Level, Converter={x:Static ObjectConverters.Equal}, ConverterParameter={x:Static logs:LogLevel.Warning}, FallbackValue=False}"
             IsVisible="{Binding Latest, Converter={x:Static ObjectConverters.IsNotNull}}"
-            ToolTip.Tip="Show the log">
+            ToolTip.Tip="{ui:Text 'Show the log'}">
             <DockPanel>
                 <ui:BorderPositioned x:Name="levelBox" Classes="level" Corners="Start" Width="{DynamicResource ControlHeightMD}">
                     <ui:AppIcon x:Name="levelIcon" Classes="level" HorizontalAlignment="Center" IconKey="{Binding Latest.Level, FallbackValue=Info, TargetNullValue=Info}" />

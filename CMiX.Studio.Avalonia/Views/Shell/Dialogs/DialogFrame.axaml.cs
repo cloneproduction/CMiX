@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 using Avalonia.Controls;
+using Avalonia.Data;
 using Avalonia.Layout;
 using CMiX.UI.Popups.Frames;
 
@@ -27,6 +28,9 @@ public partial class DialogFrame : UserControl
         get => PopupTitle.GetText(popupFrame);
         set => PopupTitle.SetText(popupFrame, value);
     }
+
+    // A title that follows the language.
+    public void BindTitle(IBinding title) => popupFrame.Bind(PopupTitle.TextProperty, title);
 
     // The classes of the row of the icon and the lines. A class of a log level colors the icon.
     public Classes MessageRowClasses => messageRow.Classes;

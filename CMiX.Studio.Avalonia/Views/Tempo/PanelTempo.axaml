@@ -68,7 +68,7 @@
                     DockPanel.Dock="Right"
                     IsVisible="{Binding SelectedSource.State, Converter={x:Static conv:ObjectConverters.IsNotNull}}"
                     Theme="{DynamicResource ToggleButtonIconBoxed}"
-                    ToolTip.Tip="Settings of the clock source">
+                    ToolTip.Tip="{ui:Text 'Settings of the clock source'}">
                     <ui:AppIcon IconKey="Settings" />
                     <ui:ToggleButtonPopup.PopupContent>
                         <ViewsTempo:PanelClockSourceSettings ui:EditCycle.IsLoop="True" />
@@ -79,7 +79,7 @@
                     ItemsSource="{Binding Sources}"
                     SelectedItem="{Binding SelectedSource, Mode=TwoWay}"
                     Theme="{StaticResource ComboBoxIcon}"
-                    ToolTip.Tip="{Binding SelectedSource.Name, StringFormat='Clock source: {0}'}">
+                    ToolTip.Tip="{ui:Text 'Clock source: {0}', Value={Binding SelectedSource.Name}}">
                     <ui:ComboBoxCMiX.Styles>
                         <Style x:DataType="tempo:ClockSource" Selector="ComboBoxItem">
                             <Setter Property="IsEnabled" Value="{Binding IsAvailable}" />
@@ -111,7 +111,7 @@
                         x:Name="resyncButton"
                         Width="{DynamicResource ControlHeightMD}"
                         Command="{Binding ResyncCommand}"
-                        ToolTip.Tip="Resync: start the bar now">
+                        ToolTip.Tip="{ui:Text 'Resync: start the bar now'}">
                         <ViewsTempo:PanelBeatPhase />
                     </Button>
                     <!-- The flash of a new bar: it lights the outline of the button. -->
@@ -131,19 +131,19 @@
                         DockPanel.Dock="Left"
                         IsChecked="{Binding Pause, Mode=TwoWay}"
                         Theme="{DynamicResource ToggleButtonPause}"
-                        ToolTip.Tip="Pause the beat" />
+                        ToolTip.Tip="{ui:Text 'Pause the beat'}" />
 
                     <ui:ButtonIcon
                         Command="{Binding MultiplyCommand}"
                         DockPanel.Dock="Right"
                         IconKey="Add"
-                        Tip="Twice as fast" />
+                        Tip="{ui:Text 'Twice as fast'}" />
 
                     <ui:ButtonIcon
                         Command="{Binding DivideCommand}"
                         DockPanel.Dock="Right"
                         IconKey="Sub"
-                        Tip="Half as fast" />
+                        Tip="{ui:Text 'Half as fast'}" />
 
                     <Panel MinWidth="{DynamicResource TempoTapMinWidth}">
                         <Button
@@ -151,10 +151,10 @@
                             ui:PositionedControl.Position="None"
                             ClickMode="Press"
                             Command="{Binding TapCommand}"
-                            Content="Tap"
+                            Content="{ui:Text Tap}"
                             HorizontalContentAlignment="Center"
                             IsVisible="{Binding ShowsTap}"
-                            ToolTip.Tip="Tap the beat to set the tempo" />
+                            ToolTip.Tip="{ui:Text 'Tap the beat to set the tempo'}" />
                         <ui:UniformGridPositioned
                             ui:PositionedControl.Position="None"
                             ColumnSpacing="{DynamicResource SpacingStitched}"
@@ -163,14 +163,14 @@
                             <Button
                                 Command="{Binding NudgeEarlierCommand}"
                                 HorizontalContentAlignment="Center"
-                                ToolTip.Tip="Nudge the beat earlier">
+                                ToolTip.Tip="{ui:Text 'Nudge the beat earlier'}">
                                 <ui:AppIcon IconKey="ArrowLeft" />
                             </Button>
                             <Button
                                 x:Name="nudgeLaterButton"
                                 Command="{Binding NudgeLaterCommand}"
                                 HorizontalContentAlignment="Center"
-                                ToolTip.Tip="Nudge the beat later">
+                                ToolTip.Tip="{ui:Text 'Nudge the beat later'}">
                                 <ui:AppIcon IconKey="ArrowRight" />
                             </Button>
                         </ui:UniformGridPositioned>
@@ -186,19 +186,19 @@
                     DockPanel.Dock="Right"
                     IsVisible="{Binding RateText, Converter={x:Static conv:StringConverters.IsNotNullOrEmpty}}"
                     Text="{Binding RateText}"
-                    ToolTip.Tip="The rate of CMiX against the tempo" />
+                    ToolTip.Tip="{ui:Text 'The rate of CMiX against the tempo'}" />
 
                 <ui:AppIcon
                     DockPanel.Dock="Left"
                     IconKey="Network"
                     IsVisible="{Binding IsBpmShared}"
-                    ToolTip.Tip="The tempo is shared with the other devices" />
+                    ToolTip.Tip="{ui:Text 'The tempo is shared with the other devices'}" />
 
                 <ui:AppIcon
                     DockPanel.Dock="Left"
                     IconKey="Lock"
                     IsVisible="{Binding !IsBpmEditable}"
-                    ToolTip.Tip="The tempo comes from the external clock" />
+                    ToolTip.Tip="{ui:Text 'The tempo comes from the external clock'}" />
 
                 <Panel>
                     <ui:DragValue

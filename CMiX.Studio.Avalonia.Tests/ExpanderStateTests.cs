@@ -31,16 +31,16 @@ public class ExpanderStateTests
     // A file under Views, the header of the section, and why it keeps no open state.
     private static readonly (string File, string Header, string Reason)[] Allowed =
     [
-        ("Shell/Areas/TabSettings.axaml", "Output Mappings", OtherArea),
-        ("Shell/Areas/TabSettings.axaml", "Redis Addresses", OtherArea),
+        ("Shell/Areas/TabSettings.axaml", "{ui:Text 'Output Mappings'}", OtherArea),
+        ("Shell/Areas/TabSettings.axaml", "{ui:Text 'Redis Addresses'}", OtherArea),
         ("Shell/Dialogs/DialogPreferences.axaml", "{ui:Text Language}", OtherArea),
         ("Shell/Dialogs/DialogPreferences.axaml", "{ui:Text Footer}", OtherArea),
         ("Shell/Dialogs/DialogPreferences.axaml", "{ui:Text Log}", OtherArea),
         ("Shell/Dialogs/DialogPreferences.axaml", "{ui:Text 'Auto Save'}", OtherArea),
         ("Shell/Dialogs/DialogPreferences.axaml", "{ui:Text Status}", OtherArea),
         ("Shell/Dialogs/DialogPreferences.axaml", "{ui:Text Connection}", OtherArea),
-        ("Shell/Networking/PanelSync.axaml", "Peers", OtherArea),
-        ("Shell/Networking/PanelSync.axaml", "Statistics", OtherArea),
+        ("Shell/Networking/PanelSync.axaml", "{ui:Text Peers}", OtherArea),
+        ("Shell/Networking/PanelSync.axaml", "{ui:Text Statistics}", OtherArea),
         ("Shell/Settings/SettingsShortcut.axaml", "{ui:Text {Binding Name}}", OtherArea),
     ];
 

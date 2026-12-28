@@ -12,7 +12,7 @@
 
         <ViewsNetworking:SettingsSync />
 
-        <ui:ExpanderIndented Header="Peers" DataContext="{Binding Peer}">
+        <ui:ExpanderIndented Header="{ui:Text Peers}" DataContext="{Binding Peer}">
             <StackPanel Spacing="{DynamicResource SpacingMD}">
                 <Grid ColumnSpacing="{DynamicResource SpacingXS}">
                     <Grid.ColumnDefinitions>
@@ -24,19 +24,19 @@
                     <TextBlock
                         Grid.Column="0"
                         Classes="columnHeader"
-                        Text="Name" />
+                        Text="{ui:Text Name}" />
                     <TextBlock
                         Grid.Column="1"
                         Classes="columnHeader"
-                        Text="Role" />
+                        Text="{ui:Text Role}" />
                     <TextBlock
                         Grid.Column="2"
                         Classes="columnHeader"
-                        Text="Host" />
+                        Text="{ui:Text Host}" />
                     <TextBlock
                         Grid.Column="3"
                         Classes="columnHeader"
-                        Text="Lag" />
+                        Text="{ui:Text Lag}" />
                 </Grid>
                 <ItemsControl
                     MinHeight="{DynamicResource PanelSyncPeersMinHeight}"
@@ -79,7 +79,7 @@
             </StackPanel>
         </ui:ExpanderIndented>
 
-        <ui:ExpanderIndented Header="Statistics" DataContext="{Binding Peer}">
+        <ui:ExpanderIndented Header="{ui:Text Statistics}" DataContext="{Binding Peer}">
             <StackPanel Spacing="{DynamicResource SpacingXS}">
                 <ui:ContentCaptioned Height="{DynamicResource ControlHeightMD}" Caption="Sent Messages">
                     <TextBlock

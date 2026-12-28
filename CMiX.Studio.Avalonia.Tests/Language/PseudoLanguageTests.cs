@@ -59,16 +59,11 @@ public class PseudoLanguageTests : IDisposable
         ("Presets/", "3.6"),
         ("Preview/", "3.5"),
         ("Rendering/", "2.6, 4.4"),
-        ("Shell/Areas/", "2.5, 3.3, 3.6, 4.4"),
-        ("Shell/Dialogs/DialogFrame", "2.5"),
-        ("Shell/Logs/", "2.5, 3.4"),
-        ("Shell/Menus/", "2.5"),
-        ("Shell/Networking/BadgeSyncStatus", "2.5"),
-        ("Shell/Networking/PanelSync", "2.5"),
-        ("Shell/Networking/SettingsSync", "2.5"),
+        ("Shell/Areas/PanelInspector", "2.5, 4.4"),
+        ("Shell/Areas/PanelSide", "2.6, 3.3, 3.6, 4.4"),
+        ("Shell/Logs/", "3.4"),
         ("Shell/Windows/MainWindow", "3.5"),
-        ("Shell/Windows/WindowLog", "2.5"),
-        ("Tempo/", "2.5, 3.5"),
+        ("Tempo/PanelClockSourceSettings", "3.5"),
         ("Text/", "2.6"),
         ("Tree/", "2.6, 4.4"),
     ];
@@ -186,6 +181,10 @@ public class PseudoLanguageTests : IDisposable
     private static bool StaysInEnglish(Control control, string text)
     {
         if (NamesInEnglish.Contains(text) || LanguageChoice.All.Any(choice => choice.Name == text))
+            return true;
+
+        // The title of the About screen: the name of the product and its version.
+        if (control.Name == "titleText" && text.StartsWith("CMiX", StringComparison.Ordinal))
             return true;
 
         var showsKeys = control.FindAncestorOfType<TextBoxKeyGesture>() is not null || control.FindAncestorOfType<KeyHintStrip>() is not null;

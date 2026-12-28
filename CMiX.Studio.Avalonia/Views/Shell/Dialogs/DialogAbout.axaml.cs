@@ -5,6 +5,7 @@ using System.Reflection;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Threading;
+using CMiX.UI.Language;
 
 namespace CMiX.Studio.Avalonia.Views.Shell.Dialogs;
 
@@ -19,6 +20,7 @@ public partial class DialogAbout : UserControl
         InitializeComponent();
         versionRun.Text = VersionOf(typeof(DialogAbout).Assembly);
         closeButton = frame.AddButton("CloseButton", "Close");
+        closeButton.Bind(ContentControl.ContentProperty, UiText.Binding("Close"));
     }
 
     // The version without the build metadata, for example v1.0.0.

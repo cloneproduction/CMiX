@@ -11,6 +11,7 @@ internal static class NamesInEnglish
         ("the name of a product or of a format",
             ["CMiX", "Redis", "Spout", "HAP", "BlueIOT", "LISA", "RGB", "HSV", "LUT", "FFT", "LFO", "BPM", "FPS", "FOV", "HSL", "CMYK", "CRT", "LED", "sRGB", "Oklab"]),
         ("Chinese image software also writes it", ["Alpha"]),
+        ("the name of the company, in the line of the copyright", ["© 2026 CloneProduction Shanghai Company Limited"]),
         ("the name of a person or of an algorithm", ["Sobel", "Aie Kick", "Reinhard", "Kuwahara"]),
         ("the name of a Greek letter", ["Phi"]),
         ("a value of the watch of a visitor",

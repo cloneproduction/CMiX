@@ -20,7 +20,7 @@
             Theme="{StaticResource EllipseSyncConnection}" />
         <TextBlock
             Name="connectionText"
-            Text="{Binding Status}" />
+            Text="{ui:Text {Binding Status}}" />
     </ui:DockPanelContent>
 
 </UserControl>

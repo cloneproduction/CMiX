@@ -32,6 +32,9 @@ public class TextLiteralTests
         ("CMiX.Studio.Avalonia/Views/Texturing/Filters/ColorCurves.axaml", "G", "the letter of a color channel"),
         ("CMiX.Studio.Avalonia/Views/Texturing/Filters/ColorCurves.axaml", "B", "the letter of a color channel"),
         ("CMiX.Studio.Avalonia/Views/Texturing/Filters/ColorCurves.axaml", "A", "the letter of a color channel"),
+        ("CMiX.Studio.Avalonia/Views/Shell/Dialogs/DialogAbout.axaml", "CMiX", "the name of the product"),
+        ("CMiX.Studio.Avalonia/Views/Shell/Dialogs/DialogAbout.axaml", "© 2026 CloneProduction Shanghai Company Limited", "the name of the company"),
+        ("CMiX.Studio.Avalonia/Views/Tempo/PanelTempo.axaml", "BPM", "the name of a unit"),
         ("CMiX.UI/Controls/ColorPicker/ColorPickerSliders.axaml", "HSV", "the name of a format"),
         ("CMiX.UI/Controls/ColorPicker/ColorPickerSliders.axaml", "RGB", "the name of a format"),
         ("CMiX.UI/Controls/Vectors/SelectorAxis3.axaml", "X", "an axis letter"),
@@ -42,15 +45,7 @@ public class TextLiteralTests
     // A file, or a folder that ends with a slash, and the step of docs/plans/chinese-ui-plan.md that translates it.
     private static readonly (string Place, string Step)[] NotYet =
     [
-        ("CMiX.Studio.Avalonia/Views/Shell/Areas/", "2.5"),
-        ("CMiX.Studio.Avalonia/Views/Shell/Dialogs/DialogAbout.axaml", "2.5"),
-        ("CMiX.Studio.Avalonia/Views/Shell/Dialogs/DialogError.axaml", "2.5"),
-        ("CMiX.Studio.Avalonia/Views/Shell/Logs/", "2.5"),
-        ("CMiX.Studio.Avalonia/Views/Shell/Menus/", "2.5"),
-        ("CMiX.Studio.Avalonia/Views/Shell/Networking/PanelSync.axaml", "2.5"),
-        ("CMiX.Studio.Avalonia/Views/Shell/Networking/SettingsSync.axaml", "2.5"),
-        ("CMiX.Studio.Avalonia/Views/Shell/Windows/WindowLog.axaml", "2.5"),
-        ("CMiX.Studio.Avalonia/Views/Tempo/", "2.5"),
+        ("CMiX.Studio.Avalonia/Views/Shell/Areas/PanelInspector.axaml", "2.5"),
         ("CMiX.Studio.Avalonia/Views/Assets/", "2.6"),
         ("CMiX.Studio.Avalonia/Views/Compositing/", "2.6"),
         ("CMiX.Studio.Avalonia/Views/Curves/", "2.6"),

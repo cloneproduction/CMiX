@@ -28,10 +28,10 @@
                         Theme="{StaticResource EllipseSyncState}" />
                     <TextBlock
                         IsVisible="{Binding Peer.IsInSync}"
-                        Text="In sync" />
+                        Text="{ui:Text 'In sync'}" />
                     <TextBlock
                         IsVisible="{Binding !Peer.IsInSync}"
-                        Text="Not in sync" />
+                        Text="{ui:Text 'Not in sync'}" />
                 </StackPanel>
 
                 <!-- Push is the entry under the pointer. Pull replaces the loaded project, so a release on the spot never runs it. -->
@@ -39,15 +39,15 @@
                     <MenuFlyout
                         ItemContainerTheme="{StaticResource MenuItemContext}"
                         ui:PopupAnchoring.Place="UnderCursor"
-                        ui:PopupTitle.Text="Resolve Sync">
+                        ui:PopupTitle.Text="{ui:Text 'Resolve Sync'}">
                         <MenuItem
                             Command="{Binding Peer.PushCommand}"
-                            Header="Send to engine"
+                            Header="{ui:Text 'Send to engine'}"
                             IsEnabled="{Binding Peer.IsConnected}"
                             ui:MenuAnchor.IsAnchor="True" />
                         <MenuItem
                             Command="{Binding PullCommand}"
-                            Header="Load from engine"
+                            Header="{ui:Text 'Load from engine'}"
                             IsEnabled="{Binding Peer.CanPull}"
                             ui:MenuAnchor.ReplacesData="True" />
                     </MenuFlyout>
@@ -67,7 +67,7 @@
             x:Name="connectionButton"
             Command="{Binding $parent[Window].DataContext.Preferences.OpenPageCommand}"
             CommandParameter="{x:Static StudioSettings:PreferencesPage.Sync}"
-            Content="Connection..." />
+            Content="{ui:Text 'Connection...'}" />
 
     </ui:StackPanelSections>
 </UserControl>

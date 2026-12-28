@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 using Avalonia.Controls;
+using CMiX.UI.Language;
 
 namespace CMiX.Studio.Avalonia.Views.Shell.Dialogs;
 
@@ -11,6 +12,7 @@ public partial class DialogError : UserControl
     public DialogError()
     {
         InitializeComponent();
+        frame.BindTitle(UiText.Binding("Error"));
         frame.MessageRowClasses.Add("level-error");
     }
 

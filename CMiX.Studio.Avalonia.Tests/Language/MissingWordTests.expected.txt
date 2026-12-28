@@ -145,7 +145,6 @@ snap
 Soft contrast
 Stylize
 Tabs
-Textures
 Thermal Printer
 Tiles
 to tree

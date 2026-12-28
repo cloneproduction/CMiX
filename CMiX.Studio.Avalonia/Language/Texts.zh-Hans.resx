@@ -13,6 +13,9 @@
   <resheader name="writer">
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms</value>
   </resheader>
+  <data name="About CMiX" xml:space="preserve">
+    <value>关于 CMiX</value>
+  </data>
   <data name="Add" xml:space="preserve">
     <value>添加</value>
   </data>
@@ -57,6 +60,9 @@
   </data>
   <data name="Add Texture" xml:space="preserve">
     <value>添加纹理</value>
+  </data>
+  <data name="Additional development: bjorn" xml:space="preserve">
+    <value>附加开发：bjorn</value>
   </data>
   <data name="Additive Subtractive" xml:space="preserve">
     <value>减去平方根</value>
@@ -376,6 +382,12 @@
   <data name="Clear the Search" xml:space="preserve">
     <value>清除搜索</value>
   </data>
+  <data name="Clock source: {0}" xml:space="preserve">
+    <value>时钟源：{0}</value>
+  </data>
+  <data name="Close" xml:space="preserve">
+    <value>关闭</value>
+  </data>
   <data name="Close One Level" xml:space="preserve">
     <value>收起一级</value>
   </data>
@@ -472,6 +484,9 @@
   <data name="Connection" xml:space="preserve">
     <value>连接</value>
   </data>
+  <data name="Connection..." xml:space="preserve">
+    <value>连接...</value>
+  </data>
   <data name="Context Menu" xml:space="preserve">
     <value>上下文菜单</value>
   </data>
@@ -501,6 +516,9 @@
   </data>
   <data name="Count" xml:space="preserve">
     <value>数量</value>
+  </data>
+  <data name="Created by CloneProduction" xml:space="preserve">
+    <value>CloneProduction 制作</value>
   </data>
   <data name="Credential Name" xml:space="preserve">
     <value>凭据名称</value>
@@ -675,6 +693,9 @@
   </data>
   <data name="Entity Type" xml:space="preserve">
     <value>实体类型</value>
+  </data>
+  <data name="Error" xml:space="preserve">
+    <value>错误</value>
   </data>
   <data name="Euclid" xml:space="preserve">
     <value>欧几里得</value>
@@ -910,6 +931,9 @@
   <data name="Group" xml:space="preserve">
     <value>编组</value>
   </data>
+  <data name="Half as fast" xml:space="preserve">
+    <value>半速</value>
+  </data>
   <data name="HAP only" xml:space="preserve">
     <value>仅限 HAP</value>
   </data>
@@ -949,6 +973,9 @@
   <data name="Horizontal Alignment" xml:space="preserve">
     <value>水平对齐</value>
   </data>
+  <data name="Host" xml:space="preserve">
+    <value>主机</value>
+  </data>
   <data name="Hue" xml:space="preserve">
     <value>色相</value>
   </data>
@@ -978,6 +1005,9 @@
   </data>
   <data name="In Low" xml:space="preserve">
     <value>输入黑场</value>
+  </data>
+  <data name="In sync" xml:space="preserve">
+    <value>已同步</value>
   </data>
   <data name="Input port" xml:space="preserve">
     <value>输入端口</value>
@@ -1078,11 +1108,17 @@
   <data name="Lacunarity" xml:space="preserve">
     <value>间隙度</value>
   </data>
+  <data name="Lag" xml:space="preserve">
+    <value>延迟</value>
+  </data>
   <data name="Language" xml:space="preserve">
     <value>语言 (Language)</value>
   </data>
   <data name="Last Applied Id" xml:space="preserve">
     <value>最后应用的 ID</value>
+  </data>
+  <data name="Last Session" xml:space="preserve">
+    <value>上次会话</value>
   </data>
   <data name="Lava" xml:space="preserve">
     <value>熔岩</value>
@@ -1182,6 +1218,9 @@
   </data>
   <data name="List" xml:space="preserve">
     <value>列表</value>
+  </data>
+  <data name="Load from engine" xml:space="preserve">
+    <value>从渲染引擎加载</value>
   </data>
   <data name="Log" xml:space="preserve">
     <value>日志</value>
@@ -1357,6 +1396,9 @@
   <data name="Muffy" xml:space="preserve">
     <value>波纹</value>
   </data>
+  <data name="Name" xml:space="preserve">
+    <value>名称</value>
+  </data>
   <data name="Near" xml:space="preserve">
     <value>近裁剪</value>
   </data>
@@ -1369,8 +1411,23 @@
   <data name="Neutral" xml:space="preserve">
     <value>中性值</value>
   </data>
+  <data name="New" xml:space="preserve">
+    <value>新建</value>
+  </data>
+  <data name="New Camera" xml:space="preserve">
+    <value>新建摄像机</value>
+  </data>
+  <data name="New Entity" xml:space="preserve">
+    <value>新建实体</value>
+  </data>
+  <data name="New Light" xml:space="preserve">
+    <value>新建灯光</value>
+  </data>
   <data name="New Project" xml:space="preserve">
     <value>新建项目</value>
+  </data>
+  <data name="New Texture" xml:space="preserve">
+    <value>新建纹理</value>
   </data>
   <data name="Next Panel" xml:space="preserve">
     <value>下一个面板</value>
@@ -1413,6 +1470,12 @@
   </data>
   <data name="Nudge Right" xml:space="preserve">
     <value>向右微移</value>
+  </data>
+  <data name="Nudge the beat earlier" xml:space="preserve">
+    <value>节拍提前一点</value>
+  </data>
+  <data name="Nudge the beat later" xml:space="preserve">
+    <value>节拍延后一点</value>
   </data>
   <data name="Nudge Up" xml:space="preserve">
     <value>向上微移</value>
@@ -1492,6 +1555,9 @@
   <data name="Output Mapping" xml:space="preserve">
     <value>输出映射</value>
   </data>
+  <data name="Output Mappings" xml:space="preserve">
+    <value>输出映射</value>
+  </data>
   <data name="Outside" xml:space="preserve">
     <value>外部</value>
   </data>
@@ -1500,6 +1566,9 @@
   </data>
   <data name="P-Norm A" xml:space="preserve">
     <value>P-范数 A</value>
+  </data>
+  <data name="Panel" xml:space="preserve">
+    <value>面板</value>
   </data>
   <data name="Paragraph Alignment" xml:space="preserve">
     <value>段落对齐</value>
@@ -1519,8 +1588,14 @@
   <data name="Paste Curve" xml:space="preserve">
     <value>粘贴曲线</value>
   </data>
+  <data name="Pause the beat" xml:space="preserve">
+    <value>暂停节拍</value>
+  </data>
   <data name="Peer Name" xml:space="preserve">
     <value>同步端名称</value>
+  </data>
+  <data name="Peers" xml:space="preserve">
+    <value>同步端</value>
   </data>
   <data name="Pending Messages" xml:space="preserve">
     <value>待处理消息</value>
@@ -1648,6 +1723,9 @@
   <data name="Quint" xml:space="preserve">
     <value>五次</value>
   </data>
+  <data name="Quit" xml:space="preserve">
+    <value>退出</value>
+  </data>
   <data name="Radial" xml:space="preserve">
     <value>径向</value>
   </data>
@@ -1684,6 +1762,9 @@
   <data name="Reconnecting" xml:space="preserve">
     <value>正在重新连接</value>
   </data>
+  <data name="Recover" xml:space="preserve">
+    <value>恢复</value>
+  </data>
   <data name="Rectangle" xml:space="preserve">
     <value>矩形</value>
   </data>
@@ -1695,6 +1776,9 @@
   </data>
   <data name="Red Shift" xml:space="preserve">
     <value>红色位移</value>
+  </data>
+  <data name="Redis Addresses" xml:space="preserve">
+    <value>Redis 地址</value>
   </data>
   <data name="Redis Bool" xml:space="preserve">
     <value>Redis 布尔</value>
@@ -1777,8 +1861,14 @@
   <data name="Resolution" xml:space="preserve">
     <value>分辨率</value>
   </data>
+  <data name="Resolve Sync" xml:space="preserve">
+    <value>解决同步</value>
+  </data>
   <data name="Response" xml:space="preserve">
     <value>响应</value>
+  </data>
+  <data name="Resync: start the bar now" xml:space="preserve">
+    <value>重新对齐：现在起小节</value>
   </data>
   <data name="Reveal the Selected Entry" xml:space="preserve">
     <value>定位所选条目</value>
@@ -1800,6 +1890,9 @@
   </data>
   <data name="Rings" xml:space="preserve">
     <value>环纹</value>
+  </data>
+  <data name="Role" xml:space="preserve">
+    <value>角色</value>
   </data>
   <data name="Rotation" xml:space="preserve">
     <value>旋转</value>
@@ -1843,8 +1936,14 @@
   <data name="Saturation Value" xml:space="preserve">
     <value>饱和度/亮度</value>
   </data>
+  <data name="Save" xml:space="preserve">
+    <value>保存</value>
+  </data>
   <data name="Save &amp; Load" xml:space="preserve">
     <value>保存与加载</value>
+  </data>
+  <data name="Save As" xml:space="preserve">
+    <value>另存为</value>
   </data>
   <data name="Save Preset" xml:space="preserve">
     <value>保存预设</value>
@@ -1882,6 +1981,9 @@
   <data name="Seek Target" xml:space="preserve">
     <value>跳转目标</value>
   </data>
+  <data name="Send to engine" xml:space="preserve">
+    <value>发送到渲染引擎</value>
+  </data>
   <data name="Sending" xml:space="preserve">
     <value>正在发送</value>
   </data>
@@ -1896,6 +1998,9 @@
   </data>
   <data name="Set Alpha" xml:space="preserve">
     <value>设置 Alpha</value>
+  </data>
+  <data name="Settings of the clock source" xml:space="preserve">
+    <value>时钟源设置</value>
   </data>
   <data name="Shade" xml:space="preserve">
     <value>明暗</value>
@@ -1953,6 +2058,12 @@
   </data>
   <data name="Show key hints" xml:space="preserve">
     <value>显示按键提示</value>
+  </data>
+  <data name="Show the log" xml:space="preserve">
+    <value>显示日志</value>
+  </data>
+  <data name="Shown Rows" xml:space="preserve">
+    <value>显示的行</value>
   </data>
   <data name="Sides" xml:space="preserve">
     <value>边数</value>
@@ -2023,6 +2134,9 @@
   <data name="Split Modifier" xml:space="preserve">
     <value>拆分修改器</value>
   </data>
+  <data name="Sponsored by Refik Anadol Studio" xml:space="preserve">
+    <value>Refik Anadol Studio 赞助</value>
+  </data>
   <data name="Spot Light" xml:space="preserve">
     <value>聚光灯</value>
   </data>
@@ -2043,6 +2157,9 @@
   </data>
   <data name="Start" xml:space="preserve">
     <value>起点</value>
+  </data>
+  <data name="Statistics" xml:space="preserve">
+    <value>统计</value>
   </data>
   <data name="Status" xml:space="preserve">
     <value>状态</value>
@@ -2086,8 +2203,14 @@
   <data name="Tangential Coefficients" xml:space="preserve">
     <value>切向系数</value>
   </data>
+  <data name="Tap" xml:space="preserve">
+    <value>敲拍</value>
+  </data>
   <data name="Tap Blend" xml:space="preserve">
     <value>副本混合</value>
+  </data>
+  <data name="Tap the beat to set the tempo" xml:space="preserve">
+    <value>跟着节拍敲击以设定速度</value>
   </data>
   <data name="Target" xml:space="preserve">
     <value>目标</value>
@@ -2142,6 +2265,18 @@
   </data>
   <data name="TextureAddressMode|Border" xml:space="preserve">
     <value>边框</value>
+  </data>
+  <data name="Textures" xml:space="preserve">
+    <value>纹理</value>
+  </data>
+  <data name="The rate of CMiX against the tempo" xml:space="preserve">
+    <value>CMiX 相对于速度的倍率</value>
+  </data>
+  <data name="The tempo comes from the external clock" xml:space="preserve">
+    <value>速度来自外部时钟</value>
+  </data>
+  <data name="The tempo is shared with the other devices" xml:space="preserve">
+    <value>速度与其他设备共享</value>
   </data>
   <data name="Thickness" xml:space="preserve">
     <value>厚度</value>
@@ -2271,6 +2406,9 @@
   </data>
   <data name="TweenerTransition|Quad" xml:space="preserve">
     <value>二次</value>
+  </data>
+  <data name="Twice as fast" xml:space="preserve">
+    <value>两倍速</value>
   </data>
   <data name="Twirl" xml:space="preserve">
     <value>旋转扭曲</value>

@@ -4,8 +4,9 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:Windows="clr-namespace:CMiX.Studio.Avalonia.Views.Shell.Windows"
     xmlns:ViewsLogs="clr-namespace:CMiX.Studio.Avalonia.Views.Shell.Logs"
+    xmlns:ui="https://github.com/cloneproduction/CMiX.UI"
     IconKey="Info"
-    Title="Log">
+    Title="{ui:Text Log}">
 
     <ViewsLogs:ListLog />
 
