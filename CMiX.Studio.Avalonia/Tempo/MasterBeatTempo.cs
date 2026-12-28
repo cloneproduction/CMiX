@@ -6,6 +6,7 @@ using System.Collections.Generic;
 using System.ComponentModel;
 using CMiX.Core.Tempo;
 using CMiX.Foundation.BaseControls;
+using CMiX.Studio.Avalonia.Language;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 
@@ -22,7 +23,7 @@ public sealed class MasterBeatTempo : ObservableObject
     private int beat;
     private double barFlash;
 
-    public MasterBeatTempo(MasterBeat masterBeat)
+    public MasterBeatTempo(MasterBeat masterBeat, LanguageWatcher languageWatcher)
     {
         this.masterBeat = masterBeat;
         Sources =
@@ -38,6 +39,7 @@ public sealed class MasterBeatTempo : ObservableObject
         masterBeat.PropertyChanged += OnMasterBeatChanged;
         masterBeat.Index.PropertyChanged += (_, _) => OnPropertyChanged(nameof(RateText));
         masterBeat.Pause.PropertyChanged += (_, _) => OnPauseChanged();
+        languageWatcher.Changed += (_, _) => OnPropertyChanged(nameof(StatusText));
         FollowPulse();
     }
 

@@ -40,8 +40,14 @@
                 Focusable="False"
                 IsVisible="{Binding SelectedItem, Converter={StaticResource NullToBool}}"
                 Text="{Binding SelectedItem.Name.Value, Mode=TwoWay}"
-                Theme="{StaticResource TextBoxEditableOutlined}"
-                ToolTip.Tip="{Binding SelectedItem.Name.Value, Converter={StaticResource NameToTipContent}}" />
+                Theme="{StaticResource TextBoxEditableOutlined}">
+                <ToolTip.Tip>
+                    <MultiBinding Converter="{StaticResource NameToTipContent}">
+                        <Binding Path="SelectedItem.Name.Value" />
+                        <Binding Path="(ui:UiText.Table)" Source="{x:Static Application.Current}" />
+                    </MultiBinding>
+                </ToolTip.Tip>
+            </ui:TextBoxEditable>
 
         </Panel>
 

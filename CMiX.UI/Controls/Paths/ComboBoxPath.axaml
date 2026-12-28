@@ -6,6 +6,11 @@
     x:Name="comboBoxPath"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     d:DesignWidth="400">
+    <ui:UserControlCaptioned.Resources>
+        <DataTemplate x:Key="PathName">
+            <ui:TextBlockTrimmed Text="{Binding Name}" ToolTipText="{Binding FilePath}" />
+        </DataTemplate>
+    </ui:UserControlCaptioned.Resources>
     <ui:ContentCaptioned Caption="{Binding Caption, ElementName=comboBoxPath}">
         <ui:ContentControlSlots ui:PositionedControl.Position="{Binding (ui:PositionedControl.Position), ElementName=comboBoxPath}">
             <ui:DockPanelPositioned ui:PositionedControl.Position="{Binding (ui:PositionedControl.Position), ElementName=comboBoxPath}">
@@ -18,14 +23,9 @@
                 <ui:ComboBoxCMiX
                     x:Name="pathComboBox"
                     ItemsPanel="{StaticResource ItemsPanelEntries}"
+                    ItemTemplate="{Binding ItemTemplate, ElementName=comboBoxPath, TargetNullValue={StaticResource PathName}}"
                     ItemsSource="{Binding ItemsSource, ElementName=comboBoxPath}"
-                    SelectedItem="{Binding SelectedItem, ElementName=comboBoxPath}">
-                    <ui:ComboBoxCMiX.ItemTemplate>
-                        <DataTemplate>
-                            <ui:TextBlockTrimmed Text="{Binding Name}" ToolTipText="{Binding FilePath}" />
-                        </DataTemplate>
-                    </ui:ComboBoxCMiX.ItemTemplate>
-                </ui:ComboBoxCMiX>
+                    SelectedItem="{Binding SelectedItem, ElementName=comboBoxPath}" />
             </ui:DockPanelPositioned>
         </ui:ContentControlSlots>
     </ui:ContentCaptioned>

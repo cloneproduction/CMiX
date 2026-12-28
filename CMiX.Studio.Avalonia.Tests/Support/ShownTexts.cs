@@ -17,9 +17,14 @@ using CMiX.Core.Texturing.Filters;
 using CMiX.Core.Texturing.Sources;
 using CMiX.Foundation;
 using CMiX.Foundation.BaseControls;
+using CMiX.Foundation.Networking;
 using CMiX.Foundation.Networking.Status;
+using CMiX.Foundation.Networking.Store;
 using CMiX.Studio.Avalonia.Shell.Areas;
+using CMiX.Studio.Avalonia.Shell.Networking;
+using CMiX.Studio.Avalonia.Shell.Settings;
 using CMiX.Studio.Avalonia.Shell.Settings.Shortcuts;
+using CMiX.Studio.Avalonia.Tempo;
 using CMiX.Studio.Avalonia.Tree.Add;
 using CMiX.Studio.Avalonia.Tree.Kinds;
 using CMiX.Studio.Avalonia.Tree.Nodes;
@@ -67,6 +72,7 @@ internal static class ShownTexts
             .Concat(OfTheColorChannels((ColorModifier)factory.Create(typeof(ColorModifier))))
             .Concat(OfThePresets())
             .Concat(OfTheTables(provider.GetRequiredService<ShortcutTable>()))
+            .Concat(OfTheViewModels(provider.GetRequiredService<MasterBeatTempo>()))
             .Where(text => text.OnScreen.Any(char.IsLetter) || HoldsTwoValues(text.OnScreen))
             .Distinct()
             .ToList();
@@ -258,6 +264,27 @@ internal static class ShownTexts
             yield return new ShownText(color.ThirdCaption, "label of the Core", nameof(ColorModifier));
         }
     }
+
+    // The English texts that a view model keeps and its view translates.
+    private static IEnumerable<ShownText> OfTheViewModels(MasterBeatTempo tempo)
+    {
+        const string ViewModel = "text of a view model";
+
+        foreach (var source in tempo.Sources)
+            yield return new ShownText(source.Name, ViewModel, nameof(MasterBeatTempo));
+
+        yield return new ShownText(new AutoSaveState().FolderChoices[0].Name, ViewModel, nameof(AutoSaveState));
+        yield return new ShownText(SyncSetup.PortErrorText, ViewModel, nameof(SyncSetup));
+        yield return new ShownText(SyncSetup.DatabaseErrorText, ViewModel, nameof(SyncSetup));
+        yield return new ShownText(OlderStoreText(), ViewModel, nameof(SyncPeer));
+        yield return new ShownText(new StoreBehindException().Message, ViewModel, nameof(SyncPeer));
+    }
+
+    // The Studio is a writer. The text of a reader shows in the engine only.
+    private static string OlderStoreText() =>
+        (string)typeof(SyncPeer).Assembly.GetType("CMiX.Foundation.Networking.Status.SyncState", true)!
+            .GetField("OlderStoreTextOfWriter", BindingFlags.NonPublic | BindingFlags.Static)!
+            .GetRawConstantValue()!;
 
     private static IEnumerable<ShownText> OfTheTables(ShortcutTable shortcuts)
     {

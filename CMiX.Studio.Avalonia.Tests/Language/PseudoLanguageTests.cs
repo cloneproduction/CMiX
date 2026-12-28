@@ -51,23 +51,18 @@ public class PseudoLanguageTests : IDisposable
     private static readonly (string Place, string Steps)[] NotYet =
     [
         ("Compositing/SettingsOutput", "4.4"),
-        ("Modulation/Assignment/ButtonModulatorAssign", "3.5"),
         ("Modulation/ListCardModifier", "4.4"),
         ("Prefabs/ListRepository", "4.4"),
         ("Presets/", "3.6"),
-        ("Preview/", "3.5"),
         ("Rendering/PanelOutputMappings", "4.4"),
         ("Shell/Areas/PanelInspector", "2.5, 4.4"),
         ("Shell/Areas/PanelSide", "3.6, 4.4"),
-        ("Shell/Windows/MainWindow", "3.5"),
-        ("Tempo/PanelClockSourceSettings", "3.5"),
         ("Tree/EntryTree", "4.4"),
     ];
 
     // The texts of the finished views that stay in English until a later step.
     private static readonly (string View, string Text, string Step)[] NotYetInFinishedViews =
     [
-        ("Shell/Settings/SettingsAutoSave", "Windows Temp", "3.5"),
         ("Shell/Settings/SettingsShortcut", "None", "3.6"),
     ];
 
@@ -323,6 +318,9 @@ public class PseudoLanguageTests : IDisposable
     {
         var (provider, window, viewModel) = windows.ShowMainWindow();
         SpeakPseudo();
+        // The title changes with the language of Preferences, and SpeakPseudo does not change that. A new path makes the title again.
+        viewModel.ProjectFile.ProjectPath = "Show.cmix";
+        viewModel.ProjectFile.ProjectPath = null;
 
         ShowTheViewsOfTheCore(provider);
         ShowTheViewsOfAPart(provider);

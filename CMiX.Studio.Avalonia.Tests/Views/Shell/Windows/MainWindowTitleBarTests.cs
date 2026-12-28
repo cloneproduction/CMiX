@@ -7,12 +7,14 @@ using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
 using Avalonia.Input;
 using Avalonia.VisualTree;
+using CMiX.Studio.Avalonia.Shell.Settings;
 using CMiX.Studio.Avalonia.Tests.Support;
 using CMiX.Studio.Avalonia.Views.Shell.Menus;
 using CMiX.Studio.Avalonia.Views.Shell.Networking;
 using CMiX.Studio.Avalonia.Views.Shell.Windows;
 using CMiX.UI.Controls.Buttons;
 using CMiX.UI.Controls.Texts;
+using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 
 namespace CMiX.Studio.Avalonia.Tests.Views.Shell.Windows;
@@ -110,6 +112,30 @@ public class MainWindowTitleBarTests : IDisposable
         DoubleClick(window, BoundsIn(window, MenuMainEntries.TopItem(window, "File")).Center);
 
         Assert.Equal(WindowState.Normal, window.WindowState);
+    }
+
+    [AvaloniaFact]
+    public void Language_ChangedTwoTimes_TranslatesTheTitleAndTheSyncStatus()
+    {
+        var (provider, window, viewModel) = windows.ShowMainWindow();
+        var name = window.FindControl<TextBlockTrimmed>("projectName")!;
+        var status = Part<BadgeSyncStatus>(window).GetVisualDescendants().OfType<TextBlock>().Single(part => part.Name == "connectionText");
+
+        LanguageScope.ChangeTwoTimes(provider.GetRequiredService<InterfaceState>(),
+            () =>
+            {
+                Assert.Equal("（未保存）", name.Text);
+                Assert.Equal("未启动", status.Text);
+            },
+            () =>
+            {
+                Assert.Equal("(Unsaved)", name.Text);
+                Assert.Equal("Not started", status.Text);
+            });
+
+        viewModel.ProjectFile.ProjectPath = "D:/Shows/Remove.cmix";
+        LanguageScope.ChangeTwoTimes(provider.GetRequiredService<InterfaceState>(),
+            () => Assert.Equal("Remove.cmix", name.Text), () => Assert.Equal("Remove.cmix", name.Text));
     }
 
     [AvaloniaTheory]

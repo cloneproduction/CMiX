@@ -195,6 +195,19 @@ public class SelectorPrefabLookTests : IDisposable
         Assert.Equal(new TipContent("Name", Description: name), TipOfTheName(outliner));
     }
 
+    // The name of the user is also a word of CMiX.
+    [AvaloniaFact]
+    public void Language_ChangedTwoTimes_TranslatesTheTitleOfTheTooltipAndKeepsTheName()
+    {
+        var compositions = CompositionsWithOne();
+        var outliner = ShowSelector(compositions, new Button());
+        ((Composition)compositions.SelectedItem!).Name.Value = "Light";
+
+        LanguageScope.ChangeTwoTimes(
+            () => Assert.Equal(new TipContent("名称", Description: "Light"), TipOfTheName(outliner)),
+            () => Assert.Equal(new TipContent("Name", Description: "Light"), TipOfTheName(outliner)));
+    }
+
     [AvaloniaFact]
     public void ClearSelection_AfterASelection_TakesTheTooltipAway()
     {

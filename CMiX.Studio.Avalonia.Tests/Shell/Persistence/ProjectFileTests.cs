@@ -387,7 +387,7 @@ public class ProjectFileTests : IDisposable
     private static ProjectFile ProjectFileWithTempFolder(IServiceProvider provider, string tempFolder) =>
         new(provider.GetRequiredService<ProjectSession>(), provider.GetRequiredService<UnsavedChanges>(),
             provider.GetRequiredService<IDialogService>(), provider.GetRequiredService<IUnsavedChangesPrompt>(),
-            provider.GetRequiredService<Log>(), new AutoSaveState(), tempFolder);
+            provider.GetRequiredService<Log>(), new AutoSaveState(), LanguageScope.WatcherOf(new InterfaceState()), tempFolder);
 
     private static string WriteProject(TempFolder temp)
     {

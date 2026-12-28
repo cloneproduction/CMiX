@@ -79,7 +79,7 @@
                     ItemsSource="{Binding Sources}"
                     SelectedItem="{Binding SelectedSource, Mode=TwoWay}"
                     Theme="{StaticResource ComboBoxIcon}"
-                    ToolTip.Tip="{ui:Text 'Clock source: {0}', Value={Binding SelectedSource.Name}}">
+                    ToolTip.Tip="{ui:Text 'Clock source: {0}', Value={ui:Text {Binding SelectedSource.Name}}}">
                     <ui:ComboBoxCMiX.Styles>
                         <Style x:DataType="tempo:ClockSource" Selector="ComboBoxItem">
                             <Setter Property="IsEnabled" Value="{Binding IsAvailable}" />
@@ -92,7 +92,7 @@
                     </ui:ComboBoxCMiX.SelectionBoxItemTemplate>
                     <ui:ComboBoxCMiX.ItemTemplate>
                         <DataTemplate x:DataType="tempo:ClockSource">
-                            <ui:ContentIconName IconKey="{Binding IconKey}" Text="{Binding Name}" />
+                            <ui:ContentIconName IconKey="{Binding IconKey}" Text="{ui:Text {Binding Name}}" />
                         </DataTemplate>
                     </ui:ComboBoxCMiX.ItemTemplate>
                 </ui:ComboBoxCMiX>

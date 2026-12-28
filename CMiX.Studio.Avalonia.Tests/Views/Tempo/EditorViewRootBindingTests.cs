@@ -32,7 +32,7 @@ public class EditorViewRootBindingTests : IDisposable
     {
         var provider = TestServiceProviderFactory.Create();
         var masterBeat = provider.GetRequiredService<MasterBeat>();
-        var view = new PanelTempo { DataContext = new CMiX.Studio.Avalonia.Tempo.MasterBeatTempo(masterBeat) };
+        var view = new PanelTempo { DataContext = provider.GetRequiredService<CMiX.Studio.Avalonia.Tempo.MasterBeatTempo>() };
         Show(view);
         var editor = view.GetVisualDescendants().OfType<DragValue>().Single(d => d.Caption == "BPM");
 

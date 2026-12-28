@@ -6,10 +6,12 @@ using System.Collections.Generic;
 using System.Globalization;
 using Avalonia.Data.Converters;
 using CMiX.Studio.Avalonia.Preview;
+using CMiX.UI.Language;
 
 namespace CMiX.Studio.Avalonia.Views.Preview;
 
 // The message of the preview panel from PreviewReceiver.Problem and PreviewReceiver.SenderName, in this order. None gives no text.
+// The table of words, the last value, refreshes the message on a change of the language.
 public sealed class PreviewProblemToTextConverter : IMultiValueConverter
 {
     public object? Convert(IList<object?> values, Type targetType, object? parameter, CultureInfo culture)
@@ -17,17 +19,17 @@ public sealed class PreviewProblemToTextConverter : IMultiValueConverter
         switch (values[0])
         {
             case PreviewProblem.NoSender:
-                return $"No image from the engine (sender {values[1]})";
+                return UiText.Format("No image from the engine (sender {0})", values[1]);
             case PreviewProblem.WrongFormat:
-                return "The engine sends a format that the preview cannot show. Send R8G8B8A8.";
+                return UiText.Of("The engine sends a format that the preview cannot show. Send R8G8B8A8.");
             case PreviewProblem.OtherGpu:
-                return "Cannot open the engine image. Run the engine and the Studio on the same GPU.";
+                return UiText.Of("Cannot open the engine image. Run the engine and the Studio on the same GPU.");
             case PreviewProblem.NoGpuPreview:
-                return "No GPU preview in this rendering mode.";
+                return UiText.Of("No GPU preview in this rendering mode.");
             case PreviewProblem.Failed:
-                return "The preview stopped on an error. See the Log.";
+                return UiText.Of("The preview stopped on an error. See the Log.");
             case PreviewProblem.DeviceLost:
-                return "GPU device reset. The preview restarts automatically.";
+                return UiText.Of("GPU device reset. The preview restarts automatically.");
             default:
                 return null;
         }

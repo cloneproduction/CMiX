@@ -28,7 +28,13 @@
             ItemsSource="{Binding FolderChoices}"
             PathChosen="FolderPath_PathChosen"
             PathsDropped="FolderPath_PathsDropped"
-            SelectedItem="{Binding SelectedFolderChoice, Mode=TwoWay}" />
+            SelectedItem="{Binding SelectedFolderChoice, Mode=TwoWay}">
+            <ui:ComboBoxPath.ItemTemplate>
+                <DataTemplate x:DataType="StudioSettings:AutoSaveFolderChoice">
+                    <ui:TextBlockTrimmed Text="{ui:Text {Binding Name}}" />
+                </DataTemplate>
+            </ui:ComboBoxPath.ItemTemplate>
+        </ui:ComboBoxPath>
 
     </ui:StackPanelSections>
 </UserControl>

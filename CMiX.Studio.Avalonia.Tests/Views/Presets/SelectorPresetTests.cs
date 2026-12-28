@@ -430,6 +430,38 @@ public class SelectorPresetTests : IDisposable
         AssertRefusedAndSelected(screen, "a/b");
     }
 
+    // The warning keeps its language until the next save.
+    [AvaloniaTheory]
+    [InlineData("a/b", "预设名称不能包含\"/\"。", "A preset name can not hold \"/\".")]
+    [InlineData("con", "Windows 不允许使用名称\"con\"。", "Windows does not allow the name \"con\".")]
+    [InlineData("Dots", "预设\"Dots\"已存在。", "The preset \"Dots\" exists.")]
+    public void NameWarning_LanguageChangedTwoTimes_HasTheLanguageOfItsSave(string name, string chinese, string english)
+    {
+        var screen = Show(typeof(Mosaic));
+        screen.Selector.Toggle.Open();
+        screen.Window.Settle();
+        var warning = screen.Selector.NameWarningLine;
+
+        void Save()
+        {
+            Assert.False(screen.Selector.ShaderPreset!.TrySavePreset(name));
+            TestServiceProviderFactory.Pump();
+        }
+
+        LanguageScope.ChangeTwoTimes(
+            () =>
+            {
+                Save();
+                Assert.Equal(chinese, warning.Text);
+            },
+            () =>
+            {
+                Assert.Equal(chinese, warning.Text);
+                Save();
+                Assert.Equal(english, warning.Text);
+            });
+    }
+
     [AvaloniaFact]
     public void ClickAdd_WithANameTooLongForAFile_ShowsTheWarningAndKeepsTheListOpen()
     {

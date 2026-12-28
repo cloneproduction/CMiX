@@ -54,6 +54,28 @@ public class SettingsSyncTests
         window.Close();
     }
 
+    // The detail of an error of Redis is technical and stays as it is.
+    [AvaloniaTheory]
+    [InlineData("The data in Redis comes from an older CMiX. Send to engine replaces it with the open project.",
+                "Redis 中的数据来自旧版 CMiX。\"发送到渲染引擎\"会用当前打开的项目替换它。")]
+    [InlineData("Redis holds older data.", "Redis 中的数据较旧。")]
+    [InlineData("It was not possible to connect to 10.0.0.1:6379", "It was not possible to connect to 10.0.0.1:6379")]
+    public void PeerError_LanguageChangedTwoTimes_FollowsTheLanguage(string english, string chinese)
+    {
+        var provider = TestServiceProviderFactory.Create();
+        using var peer = provider.GetRequiredService<SyncPeer>();
+        var view = new SettingsSync { DataContext = provider.GetRequiredService<SyncSetup>() };
+        var window = new Window { Content = view, Width = 400, Height = 600 };
+        window.Show();
+        peer.ErrorMessage = english;
+        TestServiceProviderFactory.Pump();
+        var error = view.GetVisualDescendants().OfType<TextBlock>().Single(text => text.Name == "peerErrorText");
+
+        LanguageScope.ChangeTwoTimes(() => Assert.Equal(chinese, error.Text), () => Assert.Equal(english, error.Text));
+
+        window.Close();
+    }
+
     [AvaloniaFact]
     public void Press_EscapeInResolveSync_ClosesTheMenu()
     {

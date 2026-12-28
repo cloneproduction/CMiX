@@ -7,6 +7,7 @@ using System.IO;
 using System.Threading.Tasks;
 using CMiX.Core.Compositing;
 using CMiX.Core.Persistence;
+using CMiX.Studio.Avalonia.Language;
 using CMiX.Studio.Avalonia.Shell.Logs;
 using CMiX.Studio.Avalonia.Shell.Prompts;
 using CMiX.Studio.Avalonia.Shell.Settings;
@@ -24,7 +25,7 @@ public sealed partial class ProjectFile : ObservableObject
 {
     public ProjectFile(ProjectSession session, UnsavedChanges unsavedChanges, IDialogService dialogService,
                                 IUnsavedChangesPrompt unsavedChangesPrompt, Log log, AutoSaveState autoSaveState,
-                                string tempFolder)
+                                LanguageWatcher languageWatcher, string tempFolder)
     {
         _session = session;
         _unsavedChanges = unsavedChanges;
@@ -33,6 +34,8 @@ public sealed partial class ProjectFile : ObservableObject
         _log = log;
         _autoSaveState = autoSaveState;
         _tempFolder = tempFolder;
+
+        languageWatcher.Changed += (_, _) => OnPropertyChanged(nameof(TitleBarText));
     }
 
     private readonly ProjectSession _session;
@@ -75,7 +78,7 @@ public sealed partial class ProjectFile : ObservableObject
     private string? projectPath;
 
     public string TitleBarText =>
-        string.IsNullOrWhiteSpace(ProjectPath) ? "(Unsaved)" : Path.GetFileName(ProjectPath);
+        string.IsNullOrWhiteSpace(ProjectPath) ? UiText.Of("(Unsaved)") : Path.GetFileName(ProjectPath);
 
     [RelayCommand]
     private async Task NewProject()

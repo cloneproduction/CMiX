@@ -49,6 +49,7 @@ public static class StudioServiceCollectionExtensions
                                                           provider.GetRequiredService<IUnsavedChangesPrompt>(),
                                                           provider.GetRequiredService<Log>(),
                                                           provider.GetRequiredService<AutoSaveState>(),
+                                                          provider.GetRequiredService<LanguageWatcher>(),
                                                           tempFolder));
         services.AddSingleton<SyncSetup>();
         services.AddSingleton<Preferences>();

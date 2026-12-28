@@ -2,7 +2,9 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 using System.Globalization;
+using Avalonia.Headless.XUnit;
 using CMiX.Studio.Avalonia.Preview;
+using CMiX.Studio.Avalonia.Tests.Support;
 using CMiX.Studio.Avalonia.Views.Preview;
 using Xunit;
 
@@ -25,6 +27,12 @@ public class PreviewProblemToTextConverterTests
         var text = Convert(problem);
 
         Assert.Equal(message, text);
+    }
+
+    [AvaloniaFact]
+    public void Convert_NoSenderInChinese_KeepsTheNameOfTheSender()
+    {
+        LanguageScope.RunInChinese(() => Assert.Equal("没有来自渲染引擎的图像（发送端 CMiX Preview）", Convert(PreviewProblem.NoSender)));
     }
 
     [Fact]

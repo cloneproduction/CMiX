@@ -3,6 +3,8 @@
 
 using Avalonia;
 using CMiX.Studio.Avalonia.Language;
+using CMiX.Studio.Avalonia.Shell.Logs;
+using CMiX.Studio.Avalonia.Shell.Settings;
 using CMiX.UI.Language;
 
 namespace CMiX.Studio.Avalonia.Tests.Support;
@@ -21,6 +23,35 @@ internal static class LanguageScope
         try
         {
             await action();
+        }
+        finally
+        {
+            UiText.SetTable(Application.Current!, TextTable.English);
+        }
+    }
+
+    public static LanguageWatcher WatcherOf(InterfaceState state) => new(state, new Log(TimeProvider.System));
+
+    // Changes the language to Chinese and back to English, with a check after each change. For a view that needs only the words.
+    public static void ChangeTwoTimes(Action inChinese, Action inEnglish)
+    {
+        var state = new InterfaceState();
+        WatcherOf(state).Attach();
+        ChangeTwoTimes(state, inChinese, inEnglish);
+    }
+
+    // The same with the state that the attached watcher of the test listens to.
+    public static void ChangeTwoTimes(InterfaceState state, Action inChinese, Action inEnglish)
+    {
+        try
+        {
+            state.Language = LanguageChoice.Chinese;
+            TestServiceProviderFactory.Pump();
+            inChinese();
+
+            state.Language = LanguageChoice.English;
+            TestServiceProviderFactory.Pump();
+            inEnglish();
         }
         finally
         {

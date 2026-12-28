@@ -80,6 +80,28 @@ public class SettingsSyncConnectionTests
         window.Close();
     }
 
+    [AvaloniaTheory]
+    [InlineData("abc", "0", "端口必须是大于零的整数。", SyncSetup.PortErrorText)]
+    [InlineData("6379", "abc", "数据库编号必须是零或更大的整数。", SyncSetup.DatabaseErrorText)]
+    public void ErrorText_LanguageChangedTwoTimes_FollowsTheLanguage(string port, string database, string chinese, string english)
+    {
+        var provider = TestServiceProviderFactory.Create();
+        using var peer = provider.GetRequiredService<SyncPeer>();
+        var viewModel = provider.GetRequiredService<SyncSetup>();
+        var view = new SettingsSyncConnection { DataContext = viewModel };
+        var window = new Window { Content = view, Width = 400, Height = 600 };
+        window.Show();
+        var errorText = view.FindControl<TextBlock>("errorText")!;
+
+        viewModel.Port = port;
+        viewModel.Database = database;
+        viewModel.ConnectCommand.Execute(null);
+
+        LanguageScope.ChangeTwoTimes(() => Assert.Equal(chinese, errorText.Text), () => Assert.Equal(english, errorText.Text));
+
+        window.Close();
+    }
+
     [AvaloniaFact]
     public void LoadConnection_AfterAnError_ClearsTheErrorText()
     {

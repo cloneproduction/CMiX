@@ -2,6 +2,7 @@
     x:Class="CMiX.Studio.Avalonia.Views.Preview.PanelPreview"
     xmlns="https://github.com/avaloniaui"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:ui="https://github.com/cloneproduction/CMiX.UI"
     xmlns:preview="clr-namespace:CMiX.Studio.Avalonia.Preview"
     x:DataType="preview:PreviewReceiver"
     x:CompileBindings="True">
@@ -20,6 +21,7 @@
                 <MultiBinding Converter="{StaticResource PreviewProblemToText}">
                     <Binding Path="Problem" />
                     <Binding Path="SenderName" />
+                    <Binding Path="(ui:UiText.Table)" Source="{x:Static Application.Current}" />
                 </MultiBinding>
             </TextBlock.Text>
         </TextBlock>

@@ -18,6 +18,10 @@ namespace CMiX.Studio.Avalonia.Shell.Networking;
 // It also holds the pull that asks about unsaved changes first.
 public sealed partial class SyncSetup : ObservableObject
 {
+    // The view translates these texts.
+    public const string PortErrorText = "The port must be a whole number above zero.";
+    public const string DatabaseErrorText = "The database must be a whole number of zero or more.";
+
     public SyncSetup(SyncPeer peer, ICredentialStore store, StudioSettingsFile file, ProjectFile projectFile)
     {
         Peer = peer;
@@ -131,13 +135,13 @@ public sealed partial class SyncSetup : ObservableObject
     {
         if (!TryReadInt(Port, 1, out var portNumber))
         {
-            ErrorText = "The port must be a whole number above zero.";
+            ErrorText = PortErrorText;
             return;
         }
 
         if (!TryReadInt(Database, 0, out var databaseNumber))
         {
-            ErrorText = "The database must be a whole number of zero or more.";
+            ErrorText = DatabaseErrorText;
             return;
         }
 

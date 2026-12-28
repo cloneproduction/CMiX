@@ -9,7 +9,7 @@
 
     <!-- The settings of the selected source. The view locator finds the view of its state. -->
     <ui:StackPanelSections>
-        <TextBlock Foreground="{DynamicResource TextMutedBrush}" Text="{Binding SelectedSource.Name}" />
+        <TextBlock Foreground="{DynamicResource TextMutedBrush}" Text="{ui:Text {Binding SelectedSource.Name}}" />
         <ContentControl Content="{Binding SelectedSource.State}" />
     </ui:StackPanelSections>
 </UserControl>

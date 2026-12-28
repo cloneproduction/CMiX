@@ -6,6 +6,8 @@ using System.Collections.Generic;
 using System.ComponentModel;
 using System.Linq;
 using Avalonia.Input;
+using CMiX.Studio.Avalonia.Language;
+using CMiX.UI.Language;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 
@@ -17,7 +19,7 @@ public sealed class ShortcutTable : ObservableObject
     private readonly ShortcutMap map;
     private readonly List<ShortcutEntry> entries = [];
 
-    public ShortcutTable(ShortcutMap map)
+    public ShortcutTable(ShortcutMap map, LanguageWatcher languageWatcher)
     {
         this.map = map;
 
@@ -29,6 +31,7 @@ public sealed class ShortcutTable : ObservableObject
 
         ResetAllCommand = new RelayCommand(ResetAll);
         map.PropertyChanged += OnMapChanged;
+        languageWatcher.Changed += (_, _) => RefreshEntries();
     }
 
     public IReadOnlyList<ShortcutScope> Scopes { get; }
@@ -55,7 +58,8 @@ public sealed class ShortcutTable : ObservableObject
         if (others.Count == 0)
             return null;
 
-        return $"{map[name]} is also the gesture of {string.Join(", ", others.Select(ShortcutCommands.LabelOf))}.";
+        var labels = others.Select(other => UiText.Of(ShortcutCommands.LabelOf(other)));
+        return UiText.Format("{0} is also the gesture of {1}.", map[name], string.Join(", ", labels));
     }
 
     internal void SetGesture(string name, KeyGesture? gesture)
@@ -89,15 +93,18 @@ public sealed class ShortcutTable : ObservableObject
         }
         catch (Exception ex) when (JsonSettingsFile.IsFileError(ex))
         {
-            SaveError = $"The shortcuts are not saved: {ex.Message}";
+            SaveError = UiText.Format("The shortcuts are not saved: {0}", ex.Message);
         }
     }
 
     private void OnMapChanged(object? sender, PropertyChangedEventArgs e)
     {
-        if (e.PropertyName != "Item[]")
-            return;
+        if (e.PropertyName == "Item[]")
+            RefreshEntries();
+    }
 
+    private void RefreshEntries()
+    {
         foreach (var entry in entries)
             entry.Refresh();
     }

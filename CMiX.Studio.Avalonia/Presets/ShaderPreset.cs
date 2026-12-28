@@ -13,6 +13,7 @@ using CMiX.Core.Texturing;
 using CMiX.Foundation.BaseControls;
 using CMiX.Foundation.Undo;
 using CMiX.UI.Controls.Pickers;
+using CMiX.UI.Language;
 using CMiX.UI.Wheel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -123,7 +124,7 @@ public sealed partial class ShaderPreset : ObservableObject, IDisposable
 
         if (!presets.TrySave(item.ToModel(), trimmed))
         {
-            NameWarning = "The preset can not be saved.";
+            NameWarning = UiText.Of("The preset can not be saved.");
             return false;
         }
 
@@ -141,7 +142,7 @@ public sealed partial class ShaderPreset : ObservableObject, IDisposable
         var isCurrent = preset == CurrentPreset;
         if (!presets.TryRemove(preset))
         {
-            NameWarning = "The preset can not be removed.";
+            NameWarning = UiText.Of("The preset can not be removed.");
             return;
         }
 
@@ -173,13 +174,13 @@ public sealed partial class ShaderPreset : ObservableObject, IDisposable
     {
         var invalid = name.IndexOfAny(Path.GetInvalidFileNameChars());
         if (invalid >= 0)
-            return $"A preset name can not hold \"{name[invalid]}\".";
+            return UiText.Format("A preset name can not hold \"{0}\".", name[invalid]);
 
         if (WindowsNames.IsMatch(name))
-            return $"Windows does not allow the name \"{name}\".";
+            return UiText.Format("Windows does not allow the name \"{0}\".", name);
 
         if (presets.IsTaken(modelType, name))
-            return $"The preset \"{name}\" exists.";
+            return UiText.Format("The preset \"{0}\" exists.", name);
 
         return null;
     }

@@ -31,6 +31,7 @@
                 <Binding Path="BoundModulator" />
                 <Binding Path="BoundOutputName" />
                 <Binding Path="BoundModulator.Name.Value" />
+                <Binding Path="(ui:UiText.Table)" Source="{x:Static Application.Current}" />
             </MultiBinding>
         </ToolTip.Tip>
 

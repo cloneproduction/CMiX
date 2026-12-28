@@ -18,9 +18,9 @@ public sealed class TextExtension : MarkupExtension
         this.text = text;
     }
 
-    // The binding of the value that goes into the place {0} of the text.
+    // The binding of the value that goes into the place {0} of the text. A value that needs a translation is a {ui:Text} too.
     [AssignBinding]
-    public BindingBase? Value { get; set; }
+    public IBinding? Value { get; set; }
 
     public override object ProvideValue(IServiceProvider serviceProvider)
     {
@@ -33,7 +33,7 @@ public sealed class TextExtension : MarkupExtension
         return UiText.Binding((string)text);
     }
 
-    private static MultiBinding WithTable(BindingBase value, string? sentence) => new()
+    private static MultiBinding WithTable(IBinding value, string? sentence) => new()
     {
         Mode = BindingMode.OneWay,
         Converter = ValueAndTextTableToTextConverter.Instance,

@@ -298,8 +298,9 @@ public class CommandBindingTests : IDisposable
     [AvaloniaFact]
     public void PanelTempo_RateButtons_HoldTheMultiplyAndDivideCommandsOfTheMasterBeat()
     {
-        var masterBeat = TestServiceProviderFactory.Create().GetRequiredService<MasterBeat>();
-        var view = new CMiX.Studio.Avalonia.Views.Tempo.PanelTempo { DataContext = new CMiX.Studio.Avalonia.Tempo.MasterBeatTempo(masterBeat) };
+        var provider = TestServiceProviderFactory.Create();
+        var masterBeat = provider.GetRequiredService<MasterBeat>();
+        var view = new CMiX.Studio.Avalonia.Views.Tempo.PanelTempo { DataContext = provider.GetRequiredService<CMiX.Studio.Avalonia.Tempo.MasterBeatTempo>() };
         Show(view);
 
         var commands = CommandsOf(view);

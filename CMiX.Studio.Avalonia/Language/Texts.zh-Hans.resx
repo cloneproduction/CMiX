@@ -19,6 +19,15 @@
   <data name="&quot;{0}&quot; is already in {1}" xml:space="preserve">
     <value>"{0}"已在{1}中</value>
   </data>
+  <data name="(Unsaved)" xml:space="preserve">
+    <value>（未保存）</value>
+  </data>
+  <data name="1 device linked" xml:space="preserve">
+    <value>已连接 1 台设备</value>
+  </data>
+  <data name="A preset name can not hold &quot;{0}&quot;." xml:space="preserve">
+    <value>预设名称不能包含"{0}"。</value>
+  </data>
   <data name="About CMiX" xml:space="preserve">
     <value>关于 CMiX</value>
   </data>
@@ -371,6 +380,9 @@
   <data name="Cannot move &quot;{0}&quot; to {1}.&#xA;{2}." xml:space="preserve">
     <value>无法将"{0}"移到{1}。
 {2}。</value>
+  </data>
+  <data name="Cannot open the engine image. Run the engine and the Studio on the same GPU." xml:space="preserve">
+    <value>无法打开渲染引擎的图像。请在同一个 GPU 上运行渲染引擎和 Studio。</value>
   </data>
   <data name="Cannot put {0} in {1}" xml:space="preserve">
     <value>无法将{0}放入{1}</value>
@@ -975,6 +987,9 @@
   <data name="Folds" xml:space="preserve">
     <value>折叠</value>
   </data>
+  <data name="Following the external clock" xml:space="preserve">
+    <value>正在跟随外部时钟</value>
+  </data>
   <data name="Font Color" xml:space="preserve">
     <value>字体颜色</value>
   </data>
@@ -1058,6 +1073,9 @@
   </data>
   <data name="Glyphs" xml:space="preserve">
     <value>字形</value>
+  </data>
+  <data name="GPU device reset. The preview restarts automatically." xml:space="preserve">
+    <value>GPU 设备已重置。预览将自动重新启动。</value>
   </data>
   <data name="Grab the Entry" xml:space="preserve">
     <value>抓取条目</value>
@@ -1431,6 +1449,9 @@
   <data name="Lines" xml:space="preserve">
     <value>线条</value>
   </data>
+  <data name="Link (not available yet)" xml:space="preserve">
+    <value>Link（尚不可用）</value>
+  </data>
   <data name="Liquish" xml:space="preserve">
     <value>液态</value>
   </data>
@@ -1590,6 +1611,9 @@
   <data name="Middle Right" xml:space="preserve">
     <value>右中</value>
   </data>
+  <data name="MIDI (not available yet)" xml:space="preserve">
+    <value>MIDI（尚不可用）</value>
+  </data>
   <data name="Min" xml:space="preserve">
     <value>最小</value>
   </data>
@@ -1710,11 +1734,20 @@
   <data name="Next Panel" xml:space="preserve">
     <value>下一个面板</value>
   </data>
+  <data name="No GPU preview in this rendering mode." xml:space="preserve">
+    <value>此渲染模式不支持 GPU 预览。</value>
+  </data>
+  <data name="No image from the engine (sender {0})" xml:space="preserve">
+    <value>没有来自渲染引擎的图像（发送端 {0}）</value>
+  </data>
   <data name="No last session to recover" xml:space="preserve">
     <value>没有可恢复的上次会话</value>
   </data>
   <data name="No match" xml:space="preserve">
     <value>无匹配</value>
+  </data>
+  <data name="No other device" xml:space="preserve">
+    <value>没有其他设备</value>
   </data>
   <data name="Noise" xml:space="preserve">
     <value>噪波</value>
@@ -2148,6 +2181,9 @@
   <data name="Redis Float Modulator" xml:space="preserve">
     <value>Redis 浮点调制器</value>
   </data>
+  <data name="Redis holds older data." xml:space="preserve">
+    <value>Redis 中的数据较旧。</value>
+  </data>
   <data name="Redis Int" xml:space="preserve">
     <value>Redis 整数</value>
   </data>
@@ -2475,6 +2511,9 @@
   <data name="Sift HSV" xml:space="preserve">
     <value>HSV 筛选</value>
   </data>
+  <data name="Signal lost, last tempo kept" xml:space="preserve">
+    <value>信号丢失，保持上一个速度</value>
+  </data>
   <data name="Sine" xml:space="preserve">
     <value>正弦</value>
   </data>
@@ -2688,6 +2727,30 @@
   <data name="Textures" xml:space="preserve">
     <value>纹理</value>
   </data>
+  <data name="The data in Redis comes from an older CMiX. Send to engine replaces it with the open project." xml:space="preserve">
+    <value>Redis 中的数据来自旧版 CMiX。"发送到渲染引擎"会用当前打开的项目替换它。</value>
+  </data>
+  <data name="The database must be a whole number of zero or more." xml:space="preserve">
+    <value>数据库编号必须是零或更大的整数。</value>
+  </data>
+  <data name="The engine sends a format that the preview cannot show. Send R8G8B8A8." xml:space="preserve">
+    <value>渲染引擎发送的格式无法在预览中显示。请发送 R8G8B8A8。</value>
+  </data>
+  <data name="The port must be a whole number above zero." xml:space="preserve">
+    <value>端口必须是大于零的整数。</value>
+  </data>
+  <data name="The preset &quot;{0}&quot; exists." xml:space="preserve">
+    <value>预设"{0}"已存在。</value>
+  </data>
+  <data name="The preset can not be removed." xml:space="preserve">
+    <value>无法移除预设。</value>
+  </data>
+  <data name="The preset can not be saved." xml:space="preserve">
+    <value>无法保存预设。</value>
+  </data>
+  <data name="The preview stopped on an error. See the Log." xml:space="preserve">
+    <value>预览因错误停止。请查看日志。</value>
+  </data>
   <data name="the project" xml:space="preserve">
     <value>项目</value>
   </data>
@@ -2699,6 +2762,9 @@
   </data>
   <data name="the root" xml:space="preserve">
     <value>顶层</value>
+  </data>
+  <data name="The shortcuts are not saved: {0}" xml:space="preserve">
+    <value>快捷键未保存：{0}</value>
   </data>
   <data name="The tempo comes from the external clock" xml:space="preserve">
     <value>速度来自外部时钟</value>
@@ -3003,6 +3069,12 @@
   <data name="Window" xml:space="preserve">
     <value>窗口</value>
   </data>
+  <data name="Windows does not allow the name &quot;{0}&quot;." xml:space="preserve">
+    <value>Windows 不允许使用名称"{0}"。</value>
+  </data>
+  <data name="Windows Temp" xml:space="preserve">
+    <value>Windows 临时文件夹</value>
+  </data>
   <data name="Words" xml:space="preserve">
     <value>单词</value>
   </data>
@@ -3029,6 +3101,12 @@
   </data>
   <data name="{0} and {1}" xml:space="preserve">
     <value>{0}和{1}</value>
+  </data>
+  <data name="{0} devices linked" xml:space="preserve">
+    <value>已连接 {0} 台设备</value>
+  </data>
+  <data name="{0} is also the gesture of {1}." xml:space="preserve">
+    <value>{0} 也是 {1} 的快捷键。</value>
   </data>
   <data name="{0} missing asset(s)" xml:space="preserve">
     <value>缺失 {0} 个资源</value>

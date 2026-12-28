@@ -33,10 +33,14 @@ public class SettingsShortcutTests : IDisposable
         temp.Dispose();
     }
 
-    private (ShortcutMap Map, ShortcutTable Settings, SettingsShortcut View) Show()
+    private (ShortcutMap Map, ShortcutTable Settings, SettingsShortcut View) Show() => ShowFile(ShortcutMap.FileName, new InterfaceState());
+
+    private (ShortcutMap Map, ShortcutTable Settings, SettingsShortcut View) ShowFile(string fileName, InterfaceState state)
     {
-        var map = new ShortcutMap(temp.PathOf(ShortcutMap.FileName));
-        var settings = new ShortcutTable(map);
+        var map = new ShortcutMap(temp.PathOf(fileName));
+        var watcher = LanguageScope.WatcherOf(state);
+        watcher.Attach();
+        var settings = new ShortcutTable(map, watcher);
         var view = new SettingsShortcut { DataContext = settings };
         windows.Add(new Window { Content = view, Width = 400, Height = 600 }).Show();
         Dispatcher.UIThread.RunJobs();
@@ -103,6 +107,47 @@ public class SettingsShortcutTests : IDisposable
         var expected = ((ISolidColorBrush)Application.Current!.FindResource("WarningMutedBrush")!).Color;
         Assert.All(marks, mark => Assert.Equal(expected, ((ISolidColorBrush)mark.Fill!).Color));
         Assert.Contains("Remove", ToolTip.GetTip(Box(view, "List.Rename").GetVisualAncestors().OfType<CMiX.UI.Controls.Parts.ContentCaptioned>().First()) as string);
+    }
+
+    [AvaloniaFact]
+    public void Language_ChangedTwoTimes_TranslatesTheTooltipOfAConflict()
+    {
+        var state = new InterfaceState();
+        var (map, _, view) = ShowFile(ShortcutMap.FileName, state);
+        map.Set("List.Rename", new KeyGesture(Key.Delete));
+        var row = Box(view, "List.Rename").GetVisualAncestors().OfType<CMiX.UI.Controls.Parts.ContentCaptioned>().First();
+
+        LanguageScope.ChangeTwoTimes(state,
+            () => Assert.Equal("Delete 也是 移除 的快捷键。", ToolTip.GetTip(row)),
+            () => Assert.Equal("Delete is also the gesture of Remove.", ToolTip.GetTip(row)));
+    }
+
+    // The message keeps its language until the next save.
+    [AvaloniaFact]
+    public void SaveError_LanguageChangedTwoTimes_HasTheLanguageOfItsSave()
+    {
+        var state = new InterfaceState();
+        var (_, settings, view) = ShowFile("bad\0name.json", state);
+        var error = view.FindControl<TextBlock>("saveErrorText")!;
+
+        void Save()
+        {
+            settings.ResetAllCommand.Execute(null);
+            Dispatcher.UIThread.RunJobs();
+        }
+
+        LanguageScope.ChangeTwoTimes(state,
+            () =>
+            {
+                Save();
+                Assert.StartsWith("快捷键未保存：", error.Text);
+            },
+            () =>
+            {
+                Assert.StartsWith("快捷键未保存：", error.Text);
+                Save();
+                Assert.StartsWith("The shortcuts are not saved: ", error.Text);
+            });
     }
 
     [AvaloniaFact]

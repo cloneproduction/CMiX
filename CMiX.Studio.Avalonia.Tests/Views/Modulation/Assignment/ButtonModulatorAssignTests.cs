@@ -150,6 +150,16 @@ public class ButtonModulatorAssignTests : IDisposable
     }
 
     [AvaloniaFact]
+    public void Tooltip_LanguageChangedTwoTimes_FollowsTheLanguage()
+    {
+        var (_, _, inner) = ShowForTooltip();
+
+        LanguageScope.ChangeTwoTimes(
+            () => Assert.Equal("指定调制器", ToolTip.GetTip(inner)),
+            () => Assert.Equal("Assign Modulator", ToolTip.GetTip(inner)));
+    }
+
+    [AvaloniaFact]
     public void Tooltip_WithAnAssignedOutput_NamesTheModulatorAndTheOutput()
     {
         var (blur, _, inner) = ShowForTooltip();

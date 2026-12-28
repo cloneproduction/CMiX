@@ -45,7 +45,7 @@
         <TextBlock
             x:Name="errorText"
             MinHeight="{DynamicResource SettingsSyncErrorMinHeight}"
-            Text="{Binding ErrorText}"
+            Text="{ui:Text {Binding ErrorText}}"
             Foreground="{DynamicResource StatusDangerBrush}"
             TextWrapping="Wrap" />
 

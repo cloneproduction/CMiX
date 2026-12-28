@@ -32,7 +32,7 @@
             x:Name="peerErrorText"
             Foreground="{DynamicResource StatusDangerBrush}"
             TextWrapping="Wrap"
-            Text="{Binding Peer.ErrorMessage}"
+            Text="{ui:Text {Binding Peer.ErrorMessage}}"
             IsVisible="{Binding Peer.ErrorMessage, Converter={x:Static conv:StringConverters.IsNotNullOrEmpty}}" />
 
     </ui:StackPanelSections>

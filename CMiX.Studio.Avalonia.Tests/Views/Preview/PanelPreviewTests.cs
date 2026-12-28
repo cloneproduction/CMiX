@@ -60,6 +60,21 @@ public class PanelPreviewTests : IDisposable
     }
 
     [AvaloniaFact]
+    public void Language_ChangedTwoTimes_TranslatesTheMessage()
+    {
+        using var receiver = new PreviewReceiver(new Log(time), time, new PreviewImage(), senderName);
+        using var map = SpoutTestMap.Create(senderName, FormatUnorm);
+        var panel = new PanelPreview { DataContext = receiver };
+        windows.Add(new Window { Content = panel, Width = 400, Height = 300 }).Show();
+        RunFrames();
+        var message = panel.FindControl<TextBlock>("message")!;
+
+        LanguageScope.ChangeTwoTimes(
+            () => Assert.Equal("此渲染模式不支持 GPU 预览。", message.Text),
+            () => Assert.Equal("No GPU preview in this rendering mode.", message.Text));
+    }
+
+    [AvaloniaFact]
     public void Remove_APanelInAWindow_DetachesItFromTheReceiver()
     {
         using var receiver = new PreviewReceiver(new Log(time), time, new PreviewImage(), senderName);

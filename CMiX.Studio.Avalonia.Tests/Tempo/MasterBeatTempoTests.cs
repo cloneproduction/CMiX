@@ -4,6 +4,8 @@
 using Avalonia.Headless.XUnit;
 using CMiX.Core.Tempo;
 using CMiX.Core.Tests.Support;
+using CMiX.Studio.Avalonia.Language;
+using CMiX.Studio.Avalonia.Shell.Settings;
 using CMiX.Studio.Avalonia.Tempo;
 using CMiX.Studio.Avalonia.Tests.Support;
 using Microsoft.Extensions.DependencyInjection;
@@ -14,13 +16,31 @@ namespace CMiX.Studio.Avalonia.Tests.Tempo;
 public class MasterBeatTempoTests
 {
     private readonly AnimatedDouble pulse = new(500);
+    private readonly InterfaceState state = new();
+    private readonly LanguageWatcher watcher;
     private readonly MasterBeatTempo tempo;
 
     public MasterBeatTempoTests()
     {
         var masterBeat = TestServiceProviderFactory.Create().GetRequiredService<MasterBeat>();
         masterBeat.AnimatedDouble = pulse;
-        tempo = new MasterBeatTempo(masterBeat);
+        watcher = LanguageScope.WatcherOf(state);
+        tempo = new MasterBeatTempo(masterBeat, watcher);
+    }
+
+    // The status of the master beat is empty. TempoRoleRulesTests has the texts of the other roles.
+    [AvaloniaFact]
+    public void Language_ChangedTwoTimes_RaisesTheStatusTextEachTime()
+    {
+        watcher.Attach();
+        var raised = 0;
+        tempo.PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName == nameof(tempo.StatusText))
+                raised++;
+        };
+
+        LanguageScope.ChangeTwoTimes(state, () => Assert.Equal(1, raised), () => Assert.Equal(2, raised));
     }
 
     // Moves the clock to a place in beats: 2.5 is the middle of the third beat.

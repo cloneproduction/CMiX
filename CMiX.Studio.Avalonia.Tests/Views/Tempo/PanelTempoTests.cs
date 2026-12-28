@@ -6,10 +6,12 @@ using Avalonia.Headless.XUnit;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using CMiX.Core.Tempo;
+using CMiX.Studio.Avalonia.Shell.Settings;
 using CMiX.Studio.Avalonia.Tempo;
 using CMiX.Studio.Avalonia.Tests.Support;
 using CMiX.Studio.Avalonia.Views.Tempo;
 using CMiX.UI.Controls.Buttons;
+using CMiX.UI.Controls.Parts;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 
@@ -24,10 +26,35 @@ public class PanelTempoTests : IDisposable
 
     private PanelTempo ShowPanel()
     {
-        var view = new PanelTempo { DataContext = new MasterBeatTempo(masterBeat) };
+        var view = new PanelTempo { DataContext = new MasterBeatTempo(masterBeat, LanguageScope.WatcherOf(new InterfaceState())) };
         windows.Add(new Window { Content = view, Width = 400, Height = 200 }).Show();
         Dispatcher.UIThread.RunJobs();
         return view;
+    }
+
+    [AvaloniaFact]
+    public void Language_ChangedTwoTimes_TranslatesTheClockSources()
+    {
+        var view = ShowPanel();
+        var sources = view.GetVisualDescendants().OfType<ComboBox>().Single(box => box.ItemsSource is IReadOnlyList<ClockSource>);
+        sources.IsDropDownOpen = true;
+        TestServiceProviderFactory.Pump();
+
+        string?[] Names() => Enumerable.Range(0, sources.ItemCount)
+            .Select(index => sources.ContainerFromIndex(index)!.GetVisualDescendants().OfType<ContentIconName>().Single().Text)
+            .ToArray();
+
+        LanguageScope.ChangeTwoTimes(
+            () =>
+            {
+                Assert.Equal(["内部", "Link（尚不可用）", "MIDI（尚不可用）"], Names());
+                Assert.Equal("时钟源：内部", ToolTip.GetTip(sources));
+            },
+            () =>
+            {
+                Assert.Equal(["Internal", "Link (not available yet)", "MIDI (not available yet)"], Names());
+                Assert.Equal("Clock source: Internal", ToolTip.GetTip(sources));
+            });
     }
 
     // The step buttons of a DragValue have a name. The Multiply button and the Divide button have none.
