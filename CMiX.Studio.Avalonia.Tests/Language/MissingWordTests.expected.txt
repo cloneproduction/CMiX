@@ -12,8 +12,6 @@ Assets
 assign
 B
 bend
-BlueIOTPosX
-BlueIOTPosY
 Blur Directional
 Blur Radial 3D
 Blur Radial Pass
@@ -43,7 +41,6 @@ Double click
 Drag
 edit search
 Erode
-ETemp
 Explode Map
 External
 fine
@@ -66,7 +63,6 @@ Hatch Cross
 Hatch Dot
 Hatch Line
 Hatch Square
-HeartRate
 Height Map
 Hex
 Hexagonize

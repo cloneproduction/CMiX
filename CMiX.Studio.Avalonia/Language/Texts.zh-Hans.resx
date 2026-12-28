@@ -217,9 +217,6 @@
   <data name="Blue Shift" xml:space="preserve">
     <value>蓝色位移</value>
   </data>
-  <data name="BlueIOT Pos" xml:space="preserve">
-    <value>BlueIOT 位置</value>
-  </data>
   <data name="Blur" xml:space="preserve">
     <value>模糊</value>
   </data>
@@ -438,9 +435,6 @@
   </data>
   <data name="Composition" xml:space="preserve">
     <value>合成</value>
-  </data>
-  <data name="Conductivity" xml:space="preserve">
-    <value>电导率</value>
   </data>
   <data name="Cone" xml:space="preserve">
     <value>圆锥体</value>
@@ -897,9 +891,6 @@
   </data>
   <data name="Hatch From Texture" xml:space="preserve">
     <value>纹理排线</value>
-  </data>
-  <data name="Heart Rate" xml:space="preserve">
-    <value>心率</value>
   </data>
   <data name="Height" xml:space="preserve">
     <value>高度</value>
@@ -2052,9 +2043,6 @@
   </data>
   <data name="Target Modifier" xml:space="preserve">
     <value>目标修改器</value>
-  </data>
-  <data name="Temperature" xml:space="preserve">
-    <value>温度</value>
   </data>
   <data name="Tempo" xml:space="preserve">
     <value>速度</value>

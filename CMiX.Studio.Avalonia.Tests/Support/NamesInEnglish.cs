@@ -13,6 +13,8 @@ internal static class NamesInEnglish
         ("Chinese image software also writes it", ["Alpha"]),
         ("the name of a person or of an algorithm", ["Sobel", "Aie Kick", "Reinhard", "Kuwahara"]),
         ("the name of a Greek letter", ["Phi"]),
+        ("a value of the watch of a visitor",
+            ["Heart Rate", "HeartRate", "Temperature", "Conductivity", "ETemp", "BlueIOT Pos X", "BlueIOT Pos Y", "BlueIOTPosX", "BlueIOTPosY"]),
         ("an axis letter", ["X", "Y", "Z", "W"]),
     ];
 
