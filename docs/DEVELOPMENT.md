@@ -588,6 +588,56 @@ are in `.claude/CLAUDE.md`, section Folders and names of the Studio.
   (`BeatAnimations`, `AnimatedDouble`, see The beat clock of the Studio). The beat converter `BeatToLitPadConverter` is in `Views/Tempo`.
 - `Tree`: the hub, the rules, the layout math and the drag snapshots of the project tree. `Tree/Badges` holds the badges of the entries.
 
+## Language
+
+The Studio shows English or 简体中文. The user picks the language on the Interface page of Preferences, and the screen changes at once. The key of a word is the English text. `studio-settings.json` keeps the code of the language (`Interface.Language`).
+
+### How to write a text
+
+| Where | Write |
+|---|---|
+| A fixed text in XAML | `{ui:Text Play}`, `{ui:Text 'Add a channel'}` |
+| A bound English text | `{ui:Text {Binding Name}}` |
+| A sentence with a value | `{ui:Text 'Clock source: {0}', Value={Binding Name}}`. A text that starts with `{0}` needs `{}` first: `'{}{0} missing asset(s)'` |
+| A `Caption` | `Caption="Language"`, plain English. The control translates it where it draws it |
+| A text in C# | `UiText.Of("Scene")`, `UiText.Format("Cannot put {0} in {1}", item, owner)` |
+| A control that C# makes | `UiText.Binding("Close")` |
+
+`UiText.Of` and `UiText.Format` read the language one time. A text that stays on the screen needs a binding, or its owner makes it again on `LanguageWatcher.Changed`. A line of the Log keeps the language that it had when it was written. A thread other than the UI thread gets English. Never give these functions a text of the user.
+
+### How a word is found
+
+`TextTable` ignores upper and lower case. A key can have a context before a `|`: `BlendMode|Screen`. The table looks for `BlendMode|Screen`, then for `Screen`. Add a context only when one English word needs two Chinese words. With no word, the screen shows the English text without the context. An axis letter or a number at the end stays: `Scale X` uses the word of `Scale`.
+
+### How to add or correct a word
+
+The words are in `CMiX.Studio.Avalonia/Language/Texts.zh-Hans.resx`. To correct a word, change its `<value>`. To add a word, run `MissingWordTests`: it gives the line to add, with an empty `<value>`. Put the line in the order of the names, with no case, and write the word.
+
+| Test | What it keeps |
+|---|---|
+| `MissingWordTests` | Each text of CMiX has a word, or it stays in English |
+| `StaleWordTests` | Each key of the file is a text that CMiX shows |
+| `TextsFileTests` | The order, no double key, no empty word, the same `{0}` places and line breaks, no new space at an end |
+| `TextLiteralTests` | No view writes a text with no `{ui:Text}` |
+| `PseudoLanguageTests` | No view shows a text that did not go through the table. A new view must open in this test |
+| `PresetWordTests` | The factory presets of one shader have different Chinese names (context `Preset\|`) |
+
+### The name of an item
+
+The project keeps the English name. The screen shows the default name of a type in the language of the Studio: in XAML `{StudioPrefabs:ItemName}`, in C# `ItemNames.Of(item)`. The copy numbers stay: `Blur.001`. A name that the user typed is never translated. One limit: a user who types `Blur` on a Blur sees 模糊. A rename box gets `ShownText`, so a rename with no change writes nothing. A search finds an entry by its English name and by the shown name.
+
+### What stays in English
+
+The names of products and formats, the names of persons and algorithms, the letters of an axis or a channel, and the names of the keys in a key hint. The list is in `NamesInEnglish` (`CMiX.Studio.Avalonia.Tests/Support`), with a reason for each group.
+
+### How to add a language
+
+Add the file `Texts.<code>.resx` next to the Chinese one. In `LanguageChoice`, add the choice and add it to `All`. The application needs no other change. Also:
+
+- `LanguageChoiceTests` lists the choices, so add the new one there.
+- The tests of the words read the Chinese file only. Extend them, else nothing checks the new file.
+- `StudioFonts` gives the Chinese letters a Chinese font. A language with such letters, for example Japanese, needs a look there.
+
 ## The UI library
 
 The library `CMiX.UI` is described in [ui-library.md](ui-library.md): the folders, the sizes, the panels of a list, the names of the controls and the styles, the colors, the theme file, the roles, the corners and the scrolling.
@@ -960,7 +1010,7 @@ reads wrong. Example:
 The same file holds an `Interface` object (`InterfaceSettings`, read and written by `InterfaceState`):
 
 ```json
-{ "Interface": { "ShowKeyHints": true, "LogRenderList": false, "Areas": { "Choice": "Tree" }, "RecentAdds": ["entry.add-text-entity"] } }
+{ "Interface": { "ShowKeyHints": true, "Language": "en", "LogRenderList": false, "Areas": { "Choice": "Tree" }, "RecentAdds": ["entry.add-text-entity"] } }
 ```
 
 `LogRenderList` writes the render list to the Log after each change. `RecentAdds` holds the ids of the last types that the
