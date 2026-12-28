@@ -132,6 +132,8 @@ A schema in the chat follows these rules:
 The rules for layout, spacing, corners and popups are in `.claude/rules/ui.md`. Read that file before a plan, a proposal or
 an answer about the UI. It loads by itself only when you open a UI file.
 
+A text of the UI is `{ui:Text ...}` or `UiText.Of`, with its Chinese word in the same commit.
+
 ## Folders and names of the Studio
 
 - A folder name tells a new developer what is inside: the CMiX word first (`Modulation`), else the common
