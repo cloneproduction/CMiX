@@ -190,11 +190,11 @@ own XAML, for example `Title="{Binding Name.Value}"`. The test
   Its rows are inset once, by its own body. A card of a list in a body stays inset as a row.
   A section in a body has square corners at every depth, open or closed: `ExpanderIndented` gets the pseudo class
   `:bleeds` when a `PanelSectionBody` is above it, with or without padding, and its header and its content take
-  `ControlPosition.None`. A section at the bottom of a body with round corners has the same round corners (`:ends-round`). The filter alone in `PanelInspector` is square too.
+  `ControlPosition.None`. A section at the bottom of a body with round corners has the same round corners (`:ends-round`). The sections in `PanelInspector` are square too.
   A section with no body above (the root of a panel, Preferences, the Gallery) keeps `CornerRadiusAll`.
   A body with no side padding gives no inset: the sections inside it take the inset of the body above.
-  A view never pads its own root: the body around it gives the inset. The detail of `ListBoxRepository` and
-  each group of `PanelInspector` is a `PanelSectionBody`.
+  A view never pads its own root: the body around it gives the inset. The detail of `ListBoxRepository` is a
+  `PanelSectionBody`, and `PanelInspector` has one around every item.
 - `StackPanelSections` sets the gap between its children: two sections next to each other are `SpacingItem` apart,
   as two entries of the tree. A section, a `ListCard` or a control with `StackPanelSections.IsGroup` is a group: a group and the part next to it are `SpacingMD` apart.
   The gap starts at the lower edge of the section, open or closed: the body of an open section is a surface of its own.
@@ -206,8 +206,8 @@ own XAML, for example `Title="{Binding Name.Value}"`. The test
   down to the border of a section (`DrawnGaps`). `StitchedSettingsTests` keeps two settings out of one `StackPanelPositioned`.
 - The background of a section comes from `PanelSectionBody.Depth`, the number of bodies above it
   (`ExpanderIndentedDepth.axaml`). Depth 0 is `SurfacePanelBrush`, depth 1 is `SurfaceCardBrush`, depth 2 and more is
-  `SurfaceRaisedBrush`. A body with `StartsSurface` starts the depth again at 1: the body of a `Card` and the body around
-  a filter in `PanelInspector`. A view sets a `Background` on a section only when the section has another color on purpose.
+  `SurfaceRaisedBrush`. A body with `StartsSurface` starts the depth again at 1: the body of a `Card`. The body of
+  `PanelInspector` does not count: `PanelInspector` sets the depth 0 for an item, and 1 for a filter and a texture. A view sets a `Background` on a section only when the section has another color on purpose.
 - `Chevron` is the disclosure triangle of a card, a group or a menu. It draws the icon `Disclosure`, a path
   icon of `Icons.Geometries`, with `AppIcon` at `IconSize`, and it turns when `IsOpen` changes. It is a part of the
   content panel of its box, as every icon.

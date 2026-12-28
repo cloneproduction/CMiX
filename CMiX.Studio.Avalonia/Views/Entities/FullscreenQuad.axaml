@@ -9,15 +9,13 @@
     d:DesignWidth="400"
     d:DesignHeight="600">
 
-    <StackPanel>
+    <ui:StackPanelSections>
 
-      <Border Padding="{DynamicResource PaddingSection}">
-          <ui:SelectorColor
-              Caption="Color"
-              DataContext="{Binding Color}" />
-      </Border>
-      
+      <ui:SelectorColor
+          Caption="Color"
+          DataContext="{Binding Color}" />
+
       <ViewsEntities:SectionEntityTexture />
-    </StackPanel>
+    </ui:StackPanelSections>
 
 </UserControl>

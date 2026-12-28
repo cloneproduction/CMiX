@@ -12,16 +12,12 @@
     d:DesignWidth="400"
     d:DesignHeight="600">
 
-  <StackPanel>
-
-        <Border Padding="{DynamicResource PaddingSection}">
-            <ui:SelectorColor
-                Caption="Color"
-                DataContext="{Binding Color}" />
-        </Border>
-
     <ui:StackPanelSections>
-      
+
+      <ui:SelectorColor
+          Caption="Color"
+          DataContext="{Binding Color}" />
+
       <ui:ExpanderIndented
           Header="{ui:Text Transform}" IsExpanded="{Binding TransformSRTIsExpanded}">
         <Views:TransformSRT DataContext="{Binding TransformSRT}" />
@@ -45,7 +41,5 @@
       </ui:ExpanderIndented>
 
     </ui:StackPanelSections>
-
-    </StackPanel>
 
 </UserControl>

@@ -41,14 +41,8 @@ public class PanelInspectorInsetTests : IDisposable
     // What is wrong today, by group and item, each with its reason.
     private static readonly Dictionary<string, string> Known = new()
     {
-        ["Modifier, every one that draws: top 0"] = "Step 6.2 corrects it.",
-        ["Modifier, every one that draws: left 0"] = "Step 6.2 corrects it.",
-        ["Modifier, every one that draws: right 0"] = "Step 6.2 corrects it.",
         ["Modifier, BillboardModifier: draws nothing"] = "The view is empty: the modifier has no setting.",
         ["Modifier, CharWriterModifier: draws nothing"] = "The view is empty: the modifier has no setting.",
-        ["Other, TextEntity: top 0"] = "Step 6.2 corrects it.",
-        ["Other, Camera: top 0"] = "Step 6.2 corrects it.",
-        ["Other, LightEntity: top 0"] = "Step 6.2 corrects it.",
         ["Other, Entity: header \"Mask\" left 4"] = "Step 6.3 corrects it.",
         ["Other, Entity: header \"Filter\" left 4"] = "Step 6.3 corrects it.",
         ["Other, Entity: header \"Transform\" left 4"] = "Step 6.3 corrects it.",

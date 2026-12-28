@@ -96,8 +96,6 @@
     <Thickness x:Key="PaddingPanel">8</Thickness>
     <!-- The content of a card: a section card, such as the body of an ExpanderIndented, and a popup card of text, such as a tooltip. -->
     <Thickness x:Key="PaddingSection">8</Thickness>
-    <!-- The content of a body under a box with PaddingSection and the same color: the box gives the space above it. -->
-    <Thickness x:Key="PaddingSectionBelow">8,0,8,8</Thickness>
     <!-- The text inside a control of height 24: a header, a menu item, a combo box item. The bottom 2 moves the text 1 up. -->
     <Thickness x:Key="PaddingControl">7,0,7,2</Thickness>
     <!-- The text inside a small control: a key cap, a badge, a name field. -->

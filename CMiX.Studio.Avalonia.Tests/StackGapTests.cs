@@ -14,9 +14,6 @@ public class StackGapTests
     // The end of the path of a file, and why its plain stacks stay.
     private static readonly Dictionary<string, string> Allowed = new()
     {
-        ["Compositing/PanelComposable.axaml"] = "The settings box has a padding of its own, so it gives the gap below it.",
-        ["Entities/FullscreenQuad.axaml"] = "The color row has a padding of its own, so it gives the gap below it.",
-        ["Entities/PanelEntity.axaml"] = "The color row has a padding of its own, so it gives the gap below it.",
         ["Networking/PanelSync.axaml"] = "The settings have a padding of their own, so they give the gap below them.",
         ["Modulation/SectionEntityModifiers.axaml"] = "The content of an add popup. It shows one of its two parts.",
         ["Presets/SelectorPreset.axaml"] = "The entries of a popup are SpacingItem apart.",

@@ -21,10 +21,6 @@
          The editors are the views of the other tabs, so an item looks the same here and there. -->
 
     <UserControl.Styles>
-        <!-- The settings of a texture in a stack are above it. They have no edge between them, so only the settings give the space. -->
-        <Style Selector="ViewsCompositing|PanelComposable[ShowsSettings=True] ui|PanelSectionBody.item">
-            <Setter Property="Padding" Value="{DynamicResource PaddingSectionBelow}" />
-        </Style>
         <!-- The name of the title bar is the name of a selected card of the tree. -->
         <Style Selector="ui|EntryContent#headerContent">
             <Setter Property="FontSize" Value="{DynamicResource FontSizeMD}" />
@@ -84,71 +80,78 @@
             VerticalScrollBarVisibility="Hidden"
             IsVisible="{Binding InspectedNode.InspectorContent, Converter={x:Static ObjectConverters.IsNotNull}, FallbackValue=False}">
 
-            <ContentControl Name="editor" Content="{Binding InspectedNode.InspectorContent}">
-                <ContentControl.DataTemplates>
+            <!-- The one margin of every item. A view sets no outer margin. -->
+            <ui:PanelSectionBody>
+                <ui:PanelSectionBody.Content>
+                    <!-- The depth gives the color of the sections: 0 for an item, 1 for a filter and a texture. -->
+                    <ContentControl
+                        Name="editor"
+                        ui:PanelSectionBody.Depth="0"
+                        Content="{Binding InspectedNode.InspectorContent}">
+                        <ContentControl.DataTemplates>
 
-                    <DataTemplate DataType="{x:Type Compositing:Composition}">
-                        <ViewsCompositing:PanelComposable
-                            Output="{Binding $parent[Areas:PanelInspector].DataContext.InspectedOutput}"
-                            IsWorn="{Binding $parent[Areas:PanelInspector].DataContext.IsInspectedItemWorn, FallbackValue=False}"
-                            WornByIsExpanded="{Binding $parent[Areas:PanelInspector].DataContext.WornByIsExpanded, Mode=TwoWay}">
-                            <Views:Composition />
-                        </ViewsCompositing:PanelComposable>
-                    </DataTemplate>
+                            <DataTemplate DataType="{x:Type Compositing:Composition}">
+                                <ViewsCompositing:PanelComposable
+                                    Output="{Binding $parent[Areas:PanelInspector].DataContext.InspectedOutput}"
+                                    IsWorn="{Binding $parent[Areas:PanelInspector].DataContext.IsInspectedItemWorn, FallbackValue=False}"
+                                    WornByIsExpanded="{Binding $parent[Areas:PanelInspector].DataContext.WornByIsExpanded, Mode=TwoWay}">
+                                    <Views:Composition />
+                                </ViewsCompositing:PanelComposable>
+                            </DataTemplate>
 
-                    <DataTemplate DataType="{x:Type Compositing:Layer}">
-                        <ViewsCompositing:PanelComposable
-                            Output="{Binding $parent[Areas:PanelInspector].DataContext.InspectedOutput}"
-                            IsWorn="{Binding $parent[Areas:PanelInspector].DataContext.IsInspectedItemWorn, FallbackValue=False}"
-                            WornByIsExpanded="{Binding $parent[Areas:PanelInspector].DataContext.WornByIsExpanded, Mode=TwoWay}">
-                            <ViewsCompositing:TabLayerPostFX />
-                        </ViewsCompositing:PanelComposable>
-                    </DataTemplate>
+                            <DataTemplate DataType="{x:Type Compositing:Layer}">
+                                <ViewsCompositing:PanelComposable
+                                    Output="{Binding $parent[Areas:PanelInspector].DataContext.InspectedOutput}"
+                                    IsWorn="{Binding $parent[Areas:PanelInspector].DataContext.IsInspectedItemWorn, FallbackValue=False}"
+                                    WornByIsExpanded="{Binding $parent[Areas:PanelInspector].DataContext.WornByIsExpanded, Mode=TwoWay}">
+                                    <ViewsCompositing:TabLayerPostFX />
+                                </ViewsCompositing:PanelComposable>
+                            </DataTemplate>
 
-                    <!-- A texture shows the alpha and the blend only in a stack. Under an entity it shows only its own view. -->
-                    <DataTemplate DataType="{x:Type Compositing:IComposable}">
-                        <ViewsCompositing:PanelComposable
-                            ShowsSettings="{Binding $parent[Areas:PanelInspector].DataContext.InspectedNode.IsInStack, FallbackValue=False}"
-                            Output="{Binding $parent[Areas:PanelInspector].DataContext.InspectedOutput}">
-                            <ui:PanelSectionBody Classes="item">
-                                <ui:PanelSectionBody.Content>
-                                    <ContentControl Content="{Binding}" ContentTemplate="{StaticResource ViewLocator}" />
-                                </ui:PanelSectionBody.Content>
-                            </ui:PanelSectionBody>
-                        </ViewsCompositing:PanelComposable>
-                    </DataTemplate>
+                            <!-- A texture shows the alpha and the blend only in a stack. Under an entity it shows only its own view. -->
+                            <DataTemplate DataType="{x:Type Compositing:IComposable}">
+                                <ViewsCompositing:PanelComposable
+                                    ShowsSettings="{Binding $parent[Areas:PanelInspector].DataContext.InspectedNode.IsInStack, FallbackValue=False}"
+                                    Output="{Binding $parent[Areas:PanelInspector].DataContext.InspectedOutput}">
+                                    <ContentControl
+                                        ui:PanelSectionBody.Depth="1"
+                                        Content="{Binding}"
+                                        ContentTemplate="{StaticResource ViewLocator}" />
+                                </ViewsCompositing:PanelComposable>
+                            </DataTemplate>
 
-                    <!-- A filter is a surface of its own, as a card: its sections have the color of the sections in a card. -->
-                    <DataTemplate DataType="{x:Type Filters:ITextureFilter}">
-                        <ui:PanelSectionBody StartsSurface="True">
-                            <ui:PanelSectionBody.Content>
-                                <ContentControl Content="{Binding}" ContentTemplate="{StaticResource ViewLocator}" />
-                            </ui:PanelSectionBody.Content>
-                        </ui:PanelSectionBody>
-                    </DataTemplate>
+                            <!-- A filter is a surface of its own, as a card: its sections have the color of the sections in a card. -->
+                            <DataTemplate DataType="{x:Type Filters:ITextureFilter}">
+                                <ContentControl
+                                    ui:PanelSectionBody.Depth="1"
+                                    Content="{Binding}"
+                                    ContentTemplate="{StaticResource ViewLocator}" />
+                            </DataTemplate>
 
-                    <DataTemplate DataType="{x:Type Entities:Entity}">
-                        <ViewsEntities:PanelEntity />
-                    </DataTemplate>
+                            <DataTemplate DataType="{x:Type Entities:Entity}">
+                                <ViewsEntities:PanelEntity />
+                            </DataTemplate>
 
-                    <DataTemplate DataType="{x:Type Entities:FullscreenQuad}">
-                        <Views:FullscreenQuad />
-                    </DataTemplate>
+                            <DataTemplate DataType="{x:Type Entities:FullscreenQuad}">
+                                <Views:FullscreenQuad />
+                            </DataTemplate>
 
-                    <DataTemplate DataType="{x:Type Entities:TextEntity}">
-                        <Views:TextEntity />
-                    </DataTemplate>
+                            <DataTemplate DataType="{x:Type Entities:TextEntity}">
+                                <Views:TextEntity />
+                            </DataTemplate>
 
-                    <DataTemplate DataType="{x:Type Cameras:Camera}">
-                        <Views:Camera />
-                    </DataTemplate>
+                            <DataTemplate DataType="{x:Type Cameras:Camera}">
+                                <Views:Camera />
+                            </DataTemplate>
 
-                    <DataTemplate DataType="{x:Type Lights:LightEntity}">
-                        <Views:LightEntity />
-                    </DataTemplate>
+                            <DataTemplate DataType="{x:Type Lights:LightEntity}">
+                                <Views:LightEntity />
+                            </DataTemplate>
 
-                </ContentControl.DataTemplates>
-            </ContentControl>
+                        </ContentControl.DataTemplates>
+                    </ContentControl>
+                </ui:PanelSectionBody.Content>
+            </ui:PanelSectionBody>
         </ScrollViewer>
 
     </DockPanel>

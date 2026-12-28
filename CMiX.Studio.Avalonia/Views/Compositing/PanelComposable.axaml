@@ -10,11 +10,10 @@
 
     <ContentControl.Template>
         <ControlTemplate TargetType="ViewsCompositing:PanelComposable">
-            <StackPanel>
+            <ui:StackPanelSections>
                 <Border
                     Name="settingsBox"
-                    Padding="{DynamicResource PaddingSection}"
-                    Background="{DynamicResource SurfacePanelBrush}"
+                    ui:StackPanelSections.IsGroup="True"
                     IsVisible="{TemplateBinding ShowsSettings}">
                     <ui:StackPanelSections>
                         <ViewsCompositing:SettingsComposable />
@@ -25,16 +24,14 @@
                             IsVisible="{Binding $self.DataContext, Converter={x:Static ObjectConverters.IsNotNull}}" />
                     </ui:StackPanelSections>
                 </Border>
-                <ui:StackPanelSections>
-                    <ContentPresenter Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}" />
-                    <ui:ExpanderIndented
-                        Header="{ui:Text 'Worn by'}"
-                        IsVisible="{TemplateBinding IsWorn}"
-                        IsExpanded="{Binding WornByIsExpanded, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay}">
-                        <ViewsTexturing:TextureResolution DataContext="{Binding TextureResolution}" />
-                    </ui:ExpanderIndented>
-                </ui:StackPanelSections>
-            </StackPanel>
+                <ContentPresenter Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}" />
+                <ui:ExpanderIndented
+                    Header="{ui:Text 'Worn by'}"
+                    IsVisible="{TemplateBinding IsWorn}"
+                    IsExpanded="{Binding WornByIsExpanded, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay}">
+                    <ViewsTexturing:TextureResolution DataContext="{Binding TextureResolution}" />
+                </ui:ExpanderIndented>
+            </ui:StackPanelSections>
         </ControlTemplate>
     </ContentControl.Template>
 
