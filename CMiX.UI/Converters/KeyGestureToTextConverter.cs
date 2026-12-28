@@ -5,6 +5,7 @@ using System;
 using System.Globalization;
 using Avalonia.Data.Converters;
 using Avalonia.Input;
+using CMiX.UI.KeyHints;
 
 namespace CMiX.UI.Converters;
 
@@ -17,17 +18,20 @@ public sealed class KeyGestureToTextConverter : IValueConverter
     public object? ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture) =>
         throw new NotSupportedException();
 
-    // The text that the user sees. A number key shows as its digit: Ctrl+D1 shows as "Ctrl+1".
+    // The text that the user sees, with the words and the signs on the keyboard: "Ctrl+1", "Enter", ".".
     public static string TextOf(KeyGesture gesture)
     {
         var text = gesture.ToString();
-        if (gesture.Key is < Key.D0 or > Key.D9)
-            return text;
-
-        var digit = (char)('0' + (gesture.Key - Key.D0));
-        var name = "D" + digit;
-        return text.EndsWith(name, StringComparison.Ordinal) ? text[..^name.Length] + digit : text;
+        var name = gesture.Key.ToString();
+        return text.EndsWith(name, StringComparison.Ordinal) ? text[..^name.Length] + TextOf(gesture.Key) : text;
     }
+
+    public static string TextOf(Key key) => key switch
+    {
+        >= Key.D0 and <= Key.D9 => ((char)('0' + (key - Key.D0))).ToString(),
+        Key.Enter => "Enter",
+        _ => KeyboardWin32.SignOf(key) ?? key.ToString(),
+    };
 
     // Reads a gesture text. A single digit key reads as the number key: "Ctrl+1" gives Ctrl+D1.
     // KeyGesture.Parse alone reads "1" as the key value 1. All other text goes to KeyGesture.Parse unchanged.

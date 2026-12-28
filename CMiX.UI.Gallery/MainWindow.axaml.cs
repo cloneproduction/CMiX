@@ -540,12 +540,12 @@ public partial class MainWindow : Window
         }
 
         var column = new StackPanel { Spacing = 12, Margin = new Thickness(8) };
-        column.Children.Add(Strip("Idle", new KeyHint("Arrows", "move"), new KeyHint("Return", "select"), new KeyHint("E", "open"),
+        column.Children.Add(Strip("Idle", new KeyHint("Arrows", "move"), new KeyHint("Enter", "select"), new KeyHint("E", "open"),
             new KeyHint("W", "menu"), new KeyHint("Shift+A", "add"), new KeyHint("Ctrl+Z", "undo")));
-        column.Children.Add(Strip("Search", new KeyHint("Return", "next"), new KeyHint("Shift+Return", "previous"),
+        column.Children.Add(Strip("Search", new KeyHint("Enter", "next"), new KeyHint("Shift+Enter", "previous"),
             new KeyHint("Down", "to tree"), new KeyHint("Escape", "clear")));
         column.Children.Add(Strip("Menu open", new KeyHint("Escape", "close")));
-        column.Children.Add(Strip("Grab", new KeyHint(["Click", "Return"], "place"), new KeyHint(["Right click", "Escape"], "cancel"),
+        column.Children.Add(Strip("Grab", new KeyHint(["Click", "Enter"], "place"), new KeyHint(["Right click", "Escape"], "cancel"),
             new KeyHint("Arrows", "valid places"), new KeyHint("E", "open entry")));
         return Frame("Key hint strip", "hintstrip", column);
     }

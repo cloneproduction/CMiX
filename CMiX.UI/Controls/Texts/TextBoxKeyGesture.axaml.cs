@@ -154,7 +154,8 @@ public partial class TextBoxKeyGesture : UserControl, IValueText, IModeTemporary
 
     bool IValueText.CanCopyValueText() => Gesture is not null;
 
-    string IValueText.CopyValueText() => Gesture is { } gesture ? KeyGestureToTextConverter.TextOf(gesture) : string.Empty;
+    // A sign depends on the keyboard, and the name of a key does not: the copy has OemPeriod.
+    string IValueText.CopyValueText() => Gesture?.ToString() ?? string.Empty;
 
     bool IValueText.CanPasteValueText(string? text) => TryParse(text, out _);
 

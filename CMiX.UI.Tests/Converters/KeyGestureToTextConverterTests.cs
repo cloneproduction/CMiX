@@ -45,6 +45,24 @@ public class KeyGestureToTextConverterTests
         Assert.Equal("Ctrl+Shift+Z", KeyGestureToTextConverter.TextOf(new KeyGesture(Key.Z, KeyModifiers.Control | KeyModifiers.Shift)));
     }
 
+    [Theory]
+    [InlineData("Ctrl+Enter", Key.Enter, KeyModifiers.Control)]
+    [InlineData("Shift+Space", Key.Space, KeyModifiers.Shift)]
+    [InlineData("Up", Key.Up, KeyModifiers.None)]
+    public void TextOf_AKeyWithAName_HasTheWordOnTheKey(string text, Key key, KeyModifiers modifiers)
+    {
+        Assert.Equal(text, KeyGestureToTextConverter.TextOf(new KeyGesture(key, modifiers)));
+    }
+
+    // The sign depends on the keyboard of Windows: OemPeriod is ";" on a French one.
+    [Theory]
+    [InlineData(Key.OemPeriod)]
+    [InlineData(Key.OemComma)]
+    public void TextOf_AKeyWithASign_IsOneSign(Key key)
+    {
+        Assert.Equal("Ctrl+".Length + 1, KeyGestureToTextConverter.TextOf(new KeyGesture(key, KeyModifiers.Control)).Length);
+    }
+
     [Fact]
     public void TextOf_ThenParse_GivesTheSameGesture()
     {
