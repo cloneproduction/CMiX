@@ -135,10 +135,10 @@ The numbers of the steps stay the same.
 | Order | Steps | State |
 |---|---|---|
 | 1. The fixes of the trials | 1.1, 1.2, 1.3, 1.6, 1.7, and 1.4 without `FrameMeshShape` | Done, two commits |
-| 2. The check for all the views | 3.1a, 3.1b. What is wrong today is in a list of the test, so the test passes and the list gets shorter with each fix | Next |
-| 3. The fixes of everything that the check lists | 1.4 (`FrameMeshShape`), 1.5, 2.1, then the list of the check until it is empty. The owner looks once, at the end | |
-| 4. The rule for the agents | 2.2, 2.3, 3.2, 3.3 | |
-| 5. The proof with a new agent | 4.1, 4.2 | |
+| 2. The check for all the views | 3.1a, 3.1b. What is wrong today is in a list of the test, so the test passes and the list gets shorter with each fix | Done: `GapRuleTests` and `DrawnGaps`, 19 seconds |
+| 3. The fixes of everything that the check lists | 1.4 (`FrameMeshShape`), 1.5, 2.1, then the list of the check until it is empty. The owner looks once, at the end | Done. Four entries stay in `Allowed`, each with a reason |
+| 4. The rule for the agents | 2.2, 3.2, 3.3 | Done. 2.3 is not needed: `GapRuleTests` finds a space that is added two times, above and below. The sides are checked only in the inspector (`PanelInspectorInsetTests`) |
+| 5. The proof with a new agent | 4.1, 4.2 | Next |
 
 ## Phase 1: fix CMiX now
 

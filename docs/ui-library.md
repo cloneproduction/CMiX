@@ -184,7 +184,7 @@ own XAML, for example `Title="{Binding Name.Value}"`. The test
   (`ModulatableToModulatorsConverter`). The row of the item in the tree shows the same number: both count with
   `KindCount.OfItems`. A section inside a card shows no Modulator badge. A host with no item shows no badge, and its
   name and its toggles stay in place.
-- The body of a card or a section is a `PanelSectionBody`. A section in a body reaches the edges of the body.
+- The body of a card or a section is a `PanelSectionBody`. Its padding is `PaddingSection` when nobody sets it (`Styles/PanelSectionBody.axaml`). A section in a body reaches the edges of the body.
   Its rows are inset once, by its own body. A card of a list in a body stays inset as a row.
   A section in a body has square corners at every depth, open or closed: `ExpanderIndented` gets the pseudo class
   `:bleeds` when a `PanelSectionBody` is above it, with or without padding, and its header and its content take
@@ -199,7 +199,8 @@ own XAML, for example `Title="{Binding Name.Value}"`. The test
   A hidden child and an empty view take no gap.
   A view or a nested `StackPanelSections` that shows a section at its edge counts as that section: the last section
   of a filter and the Blend of `PanelFilter` are `SpacingItem` apart.
-  A stack that holds sections and rows is a `StackPanelSections`.
+  A stack that holds sections and rows is a `StackPanelSections`: `StackGapTests` keeps it so.
+  `GapRuleTests` opens every view and measures the gaps that the eye sees, over all the panels (`DrawnGaps`).
 - The background of a section comes from `PanelSectionBody.Depth`, the number of bodies above it
   (`ExpanderIndentedDepth.axaml`). Depth 0 is `SurfacePanelBrush`, depth 1 is `SurfaceCardBrush`, depth 2 and more is
   `SurfaceRaisedBrush`. A body with `StartsSurface` starts the depth again at 1: the body of a `Card` and the body around
