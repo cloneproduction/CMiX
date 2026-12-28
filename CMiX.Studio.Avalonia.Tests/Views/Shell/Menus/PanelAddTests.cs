@@ -526,7 +526,6 @@ public class PanelAddTests : IDisposable
 
         var recent = setup.Panel.List.Groups!.First();
         Assert.Equal(PanelAdd.RecentHeader, recent.Header);
-        Assert.True(recent.RanksFirst);
         Assert.Equal([blur], recent.Items.Select(item => item.Text));
         Assert.Equal([PanelAdd.RecentHeader, blur], setup.Panel.List.VisibleTexts.Take(2));
         var starts = TextStartsOf(setup);
@@ -621,14 +620,14 @@ public class PanelAddTests : IDisposable
     }
 
     [AvaloniaTheory]
-    [InlineData("blur")]
-    [InlineData("模糊")]
-    [InlineData("filter blur")]
-    [InlineData("滤镜 模糊")]
-    public void Type_TheNameOfBlurInChinese_HasTheFirstMatchOfTheEnglishSearch(string text)
+    [InlineData("blur", "blur")]
+    [InlineData("模糊", "blur")]
+    [InlineData("filter blur", "filter blur")]
+    [InlineData("滤镜 模糊", "filter blur")]
+    public void Type_TheNameOfBlurInChinese_HasTheFirstMatchOfTheEnglishSearch(string text, string english)
     {
         var setup = Show();
-        var first = FoundIds(setup, "blur")[0];
+        var first = FoundIds(setup, english)[0];
 
         LanguageScope.RunInChinese(() =>
         {

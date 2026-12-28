@@ -13,9 +13,6 @@ public sealed record PickerGroup(string Header, IReadOnlyList<PickerItem> Items,
     // True when the header is a sub header: its text is one step in.
     public bool IsSub { get; init; }
 
-    // True when the matches of the group come first in a search.
-    public bool RanksFirst { get; init; }
-
     // True when at least one entry of the group can be picked. The header of a group with none is greyed when it has items.
     public bool HasEnabledItems => Items.Any(item => item.IsEnabled);
 

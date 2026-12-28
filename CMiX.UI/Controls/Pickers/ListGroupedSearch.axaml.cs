@@ -233,14 +233,19 @@ public partial class ListGroupedSearch : UserControl, IPickerEntries
         PART_NoMatch.IsVisible = false;
     }
 
-    // The matches in one level, with no header: the items of a group that ranks first, then the items whose names hold
-    // every word, then the other matches. The order of the groups holds inside one rank. An item shows once, the first wins.
+    // The matches in one level, with no header, the best rank first. The order of the list holds inside one rank.
+    // An item of two groups shows once, at its place in the last one. So the Recent group does not change the order.
     private void ShowRankedMatches()
     {
         var shownItems = new HashSet<PickerItem>(ReferenceEqualityComparer.Instance);
+        var places = PlacesOfItems();
         var ranked = allEntries
-            .Where(entry => entry.Item is { } item && Matches(item))
-            .OrderBy(RankOf)
+            .Where(entry => entry.Item is not null)
+            .Select(entry => (Entry: entry, Rank: RankOf(entry.Item!)))
+            .Where(match => match.Rank != SearchRank.None)
+            .OrderBy(match => match.Rank)
+            .ThenBy(match => places[match.Entry.Item!])
+            .Select(match => match.Entry)
             .Where(entry => shownItems.Add(entry.Item!))
             .ToList();
 
@@ -255,16 +260,19 @@ public partial class ListGroupedSearch : UserControl, IPickerEntries
         PART_NoMatch.IsVisible = ranked.Count == 0;
     }
 
-    private int RankOf(EntryRef entry)
+    private Dictionary<PickerItem, int> PlacesOfItems()
     {
-        if (entry.Group.RanksFirst)
-            return 0;
+        var places = new Dictionary<PickerItem, int>(ReferenceEqualityComparer.Instance);
+        for (var i = 0; i < allEntries.Count; i++)
+        {
+            if (allEntries[i].Item is { } item)
+                places[item] = i;
+        }
 
-        if (SearchRules.MatchesEveryWord(SearchText, entry.Item!.Text, entry.Item.EnglishText))
-            return 1;
-
-        return 2;
+        return places;
     }
+
+    private SearchRank RankOf(PickerItem item) => SearchRules.RankOf(SearchText, item.Text, item.EnglishText, item.Path);
 
     // Puts the visuals of these entries first in PART_Entries, then the other visuals in the order of allEntries.
     // A move keeps the handlers and the classes of a visual. It drops the pointer over state.
@@ -285,8 +293,6 @@ public partial class ListGroupedSearch : UserControl, IPickerEntries
             index++;
         }
     }
-
-    private bool Matches(PickerItem item) => !Searching || SearchRules.MatchesEveryWord(SearchText, item.Text, item.EnglishText, item.Path);
 
     private void ClearHighlight()
     {

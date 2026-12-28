@@ -513,7 +513,7 @@ public class ListGroupedSearchTests
 
         Type(list, "AL");
 
-        Assert.Equal(["Alpha", "Halftone", "Kaleidoscope", "Alpha", "Scale"], list.VisibleTexts);
+        Assert.Equal(["Alpha", "Alpha", "Halftone", "Kaleidoscope", "Scale"], list.VisibleTexts);
     }
 
     [AvaloniaFact]
@@ -551,7 +551,7 @@ public class ListGroupedSearchTests
     }
 
     [AvaloniaFact]
-    public void Type_Text_ShowsTheRankedFirstMatchThenTheNameThenThePath()
+    public void Type_Text_ShowsTheWholeNameThenAWordOfTheNameThenThePath()
     {
         var spreading = new PickerItem("Spreading", "Spreading") { Path = "Filter Blur" };
         var blur = new PickerItem("Blur", "Blur") { Path = "Filter Blur" };
@@ -560,8 +560,8 @@ public class ListGroupedSearchTests
         {
             Groups =
             [
-                new PickerGroup("Filter", [spreading, blur, motion]),
-                new PickerGroup("Recent", [motion]) { RanksFirst = true },
+                new PickerGroup("Recent", [motion]),
+                new PickerGroup("Filter", [spreading, motion, blur]),
             ],
             Width = 240,
         };
@@ -569,9 +569,39 @@ public class ListGroupedSearchTests
 
         Type(list, "blur");
 
-        Assert.Equal(["Motion Blur", "Blur", "Spreading"], list.VisibleTexts);
+        Assert.Equal(["Blur", "Motion Blur", "Spreading"], list.VisibleTexts);
         Assert.Equal(list.EntryVisuals, VisibleChildren(list));
         Assert.Equal(0, list.HighlightedIndex);
+    }
+
+    [AvaloniaTheory]
+    [InlineData("bl")]
+    [InlineData("b")]
+    public void Type_WithARecentGroup_GivesTheSameOrderAsWithout(string text)
+    {
+        var items = new[] { "Blend", "Blur", "Blur Glow", "Bubble Noise" }.Select(name => new PickerItem(name, name)).ToList();
+        string[] TextsAfter(params PickerGroup[] groups)
+        {
+            var list = new ListGroupedSearch { Groups = groups, Width = 240 };
+            Show(list);
+            Type(list, text);
+            return list.VisibleTexts.ToArray();
+        }
+
+        var all = new PickerGroup("Filter", items);
+
+        Assert.Equal(TextsAfter(all), TextsAfter(new PickerGroup("Recent", [items[2], items[1]]), all));
+    }
+
+    [AvaloniaFact]
+    public void Type_TheInitialsOfAName_ShowsTheEntry()
+    {
+        var list = new ListGroupedSearch { Groups = [Group("Filter", ["Blur", "Blur Glow", "Subground"], "filter")], Width = 240 };
+        Show(list);
+
+        Type(list, "bg");
+
+        Assert.Equal(["Blur Glow", "Subground"], list.VisibleTexts);
     }
 
     [AvaloniaFact]

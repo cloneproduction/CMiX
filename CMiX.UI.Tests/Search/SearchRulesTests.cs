@@ -120,4 +120,51 @@ public class SearchRulesTests
         Assert.True(SearchRules.MatchesEveryWord("  ", null));
         Assert.True(SearchRules.MatchesEveryWord(null));
     }
+
+    [Theory]
+    [InlineData("blur glow", "Blur Glow", SearchRank.WholeName)]
+    [InlineData("BLURGLOW", "Blur Glow", SearchRank.WholeName)]
+    [InlineData("blur gl", "Blur Glow", SearchRank.StartOfName)]
+    [InlineData("blurgl", "Blur Glow", SearchRank.StartOfName)]
+    [InlineData("b", "Blur Glow", SearchRank.StartOfName)]
+    [InlineData("glow", "Blur Glow", SearchRank.StartOfWord)]
+    [InlineData("glow bl", "Blur Glow", SearchRank.StartOfWord)]
+    [InlineData("blur gl", "Motion Blur Glow", SearchRank.StartOfWord)]
+    [InlineData("blurgl", "Motion Blur Glow", SearchRank.StartOfWord)]
+    [InlineData("bg", "Blur Glow", SearchRank.Initials)]
+    [InlineData("mb", "Motion Blur Glow", SearchRank.Initials)]
+    [InlineData("lp", "LED Panel", SearchRank.Initials)]
+    [InlineData("lur", "Blur Glow", SearchRank.PartOfName)]
+    [InlineData("rgl", "Blur Glow", SearchRank.PartOfName)]
+    [InlineData("low lur", "Blur Glow", SearchRank.PartOfName)]
+    [InlineData("noise", "Fbm", SearchRank.Path)]
+    [InlineData("texture fb", "Fbm", SearchRank.Path)]
+    [InlineData("bgx", "Blur Glow", SearchRank.None)]
+    [InlineData("gb", "Blur Glow", SearchRank.None)]
+    [InlineData("blur", null, SearchRank.None)]
+    public void RankOf_AQuery_GivesTheFirstRankThatFits(string query, string? name, SearchRank expected)
+    {
+        Assert.Equal(expected, SearchRules.RankOf(query, name, englishName: null, path: "Texture Noise"));
+    }
+
+    [Theory]
+    [InlineData("模糊发光", SearchRank.WholeName)]
+    [InlineData("模糊", SearchRank.StartOfName)]
+    [InlineData("发光", SearchRank.PartOfName)]
+    [InlineData("blur glow", SearchRank.WholeName)]
+    [InlineData("glow", SearchRank.StartOfWord)]
+    [InlineData("bg", SearchRank.Initials)]
+    [InlineData("发光 blur", SearchRank.PartOfName)]
+    [InlineData("滤镜 blur", SearchRank.Path)]
+    public void RankOf_ANameInTwoLanguages_TakesTheBestRank(string query, SearchRank expected)
+    {
+        Assert.Equal(expected, SearchRules.RankOf(query, "模糊发光", "Blur Glow", "滤镜 Filter"));
+    }
+
+    [Fact]
+    public void RankOf_AnEmptyOrWhiteQuery_GivesEveryNameOneRank()
+    {
+        foreach (var query in new[] { null, "", "  " })
+            Assert.Single(new[] { "Blur", "Blur Glow", "LED Panel" }.Select(name => SearchRules.RankOf(query, name, null, null)).Distinct());
+    }
 }

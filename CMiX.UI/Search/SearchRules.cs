@@ -2,12 +2,14 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 using System;
+using System.Linq;
 using System.Text;
 
 namespace CMiX.UI.Search;
 
 // The rules of the search fields. The project tree looks for the whole query in a text (Matches).
-// The lists and the drop-downs look for each word of the query, in any order (MatchesEveryWord). Case and white space in a text do not count.
+// The lists and the drop-downs look for each word of the query, in any order (MatchesEveryWord). A list with groups also
+// ranks its entries (RankOf). Case and white space in a text do not count.
 public static class SearchRules
 {
     public static bool Matches(string? query, string? text)
@@ -24,8 +26,7 @@ public static class SearchRules
         if (string.IsNullOrWhiteSpace(query))
             return true;
 
-        var words = query.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries);
-        foreach (var word in words)
+        foreach (var word in WordsOf(query))
         {
             var found = false;
             foreach (var text in texts)
@@ -43,6 +44,65 @@ public static class SearchRules
 
         return true;
     }
+
+    // The rank of an entry of a list. The English name is a name in every language. The path holds the headers above the entry.
+    public static SearchRank RankOf(string? query, string? name, string? englishName, string? path)
+    {
+        var rank = RankOfName(query, name);
+        var englishRank = RankOfName(query, englishName);
+        if (englishRank < rank)
+            rank = englishRank;
+
+        if (rank != SearchRank.None)
+            return rank;
+
+        // One word can be in the name and the other in the English name.
+        if (MatchesEveryWord(query, name, englishName))
+            return SearchRank.PartOfName;
+
+        return MatchesEveryWord(query, name, englishName, path) ? SearchRank.Path : SearchRank.None;
+    }
+
+    private static SearchRank RankOfName(string? query, string? name)
+    {
+        if (string.IsNullOrWhiteSpace(name))
+            return SearchRank.None;
+
+        var letters = RemoveWhiteSpace(query);
+        var nameWords = WordsOf(name);
+        var nameLetters = string.Concat(nameWords);
+        if (nameLetters.Equals(letters, StringComparison.OrdinalIgnoreCase))
+            return SearchRank.WholeName;
+
+        if (StartsWith(nameLetters, letters))
+            return SearchRank.StartOfName;
+
+        if (StartsAtAWord(nameWords, letters) || WordsOf(query).All(word => StartsAtAWord(nameWords, word)))
+            return SearchRank.StartOfWord;
+
+        if (letters.Length > 1 && StartsWith(InitialsOf(nameWords), letters))
+            return SearchRank.Initials;
+
+        return MatchesEveryWord(query, name) ? SearchRank.PartOfName : SearchRank.None;
+    }
+
+    // The letters can go on into the next words: "blurgl" starts at a word of Motion Blur Glow.
+    private static bool StartsAtAWord(string[] words, string letters)
+    {
+        for (var i = 0; i < words.Length; i++)
+        {
+            if (StartsWith(string.Concat(words[i..]), letters))
+                return true;
+        }
+
+        return false;
+    }
+
+    private static string InitialsOf(string[] words) => string.Concat(words.Select(word => word[0]));
+
+    private static bool StartsWith(string text, string start) => text.StartsWith(start, StringComparison.OrdinalIgnoreCase);
+
+    private static string[] WordsOf(string? text) => (text ?? "").Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries);
 
     // The letters of the text that the query matches, white space inside them included. An empty query marks no letter.
     public static SearchMatch MatchIn(string? query, string? text)

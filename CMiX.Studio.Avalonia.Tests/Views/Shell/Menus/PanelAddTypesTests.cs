@@ -324,7 +324,6 @@ public class PanelAddTypesTests : IDisposable
 
         var recent = panel.List.Groups!.First();
         Assert.Equal(PanelAdd.RecentHeader, recent.Header);
-        Assert.True(recent.RanksFirst);
         Assert.Equal(["LFO"], recent.Items.Select(item => item.Text));
         Assert.Equal([PanelAdd.RecentHeader, "LFO"], panel.List.VisibleTexts.Take(2));
         var starts = panel.List.EntryVisuals

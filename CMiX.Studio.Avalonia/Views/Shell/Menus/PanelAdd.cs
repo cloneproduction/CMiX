@@ -106,7 +106,7 @@ public sealed class PanelAdd
         if (ids.Count == 0)
             return groups;
 
-        var recent = new PickerGroup(RecentHeader, ids.Select(id => itemsById[id]).ToList()) { RanksFirst = true };
+        var recent = new PickerGroup(RecentHeader, ids.Select(id => itemsById[id]).ToList());
         return [recent, .. groups];
     }
 
