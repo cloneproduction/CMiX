@@ -19,8 +19,8 @@ public static class TreeKinds
 
     public static readonly IReadOnlyList<TreeKind> All =
     [
-        new TreeKind(typeof(Composition), TreeCategory.Composable, TreeIcons.CompositionKey, TreeAddIds.Composition, "Composition") { LabelInText = "a group" },
-        new TreeKind(typeof(Layer), TreeCategory.Composable, TreeIcons.LayerKey, TreeAddIds.Layer, "Layer") { LabelInText = "a scene" },
+        new TreeKind(typeof(Composition), TreeCategory.Composition, TreeIcons.CompositionKey, TreeAddIds.Composition, "Composition") { LabelInText = "a group" },
+        new TreeKind(typeof(Layer), TreeCategory.Layer, TreeIcons.LayerKey, TreeAddIds.Layer, "Layer") { LabelInText = "a scene" },
         entity,
         new TreeKind(typeof(FullscreenQuad), TreeCategory.Entity, TreeIcons.FullscreenQuadKey, TreeAddIds.FullscreenQuad, "Fullscreen Quad") { LabelInText = "a fullscreen quad" },
         new TreeKind(typeof(TextEntity), TreeCategory.Entity, TreeIcons.TextEntityKey, TreeAddIds.TextEntity, "Text") { LabelInText = "a text" },

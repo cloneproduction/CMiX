@@ -406,7 +406,7 @@ Icon     Category Muted  the icon of a category in a muted entry
 | `Status` | The color of a status: good, needs attention, bad. |
 | `Category` | The hue of a kind of item of the project, one for each `TreeCategory`. |
 
-`Category` is a palette, not a role with places: `CategoryTexture`, `CategoryFilter`, `CategoryComposable0` to `5`.
+`Category` is a palette, not a role with places: `CategoryTexture`, `CategoryFilter`, `CategoryLayer`.
 
 | Place | What it is |
 |---|---|

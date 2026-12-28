@@ -11,5 +11,5 @@ public sealed class CompositionsGroup : TreeGroup
 {
     public CompositionsGroup(Project project, PrefabManager manager) : base(project, manager) { }
 
-    public override TreeCategory Category => TreeCategory.Composable;
+    public override TreeCategory Category => TreeCategory.Composition;
 }

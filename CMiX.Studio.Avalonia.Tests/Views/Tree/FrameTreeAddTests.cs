@@ -168,7 +168,7 @@ public class FrameTreeAddTests : IDisposable
         Type("group");
 
         AssertLine(TopOf("Image"), 1);
-        AssertColor("CategoryComposable1");
+        AssertColor("CategoryComposition");
     }
 
     [AvaloniaFact]
@@ -182,7 +182,7 @@ public class FrameTreeAddTests : IDisposable
 
         RaiseShift(InputElement.KeyDownEvent);
         AssertLine(TopOf("Planet"), 1);
-        AssertColor("CategoryComposable1");
+        AssertColor("CategoryLayer");
 
         RaiseShift(InputElement.KeyUpEvent);
         AssertLine(BottomOf("Last entity") + 2, 2);
@@ -265,7 +265,7 @@ public class FrameTreeAddTests : IDisposable
         var palette = CategoryPalette.FromApplication();
 
         foreach (var category in Enum.GetValues<TreeCategory>())
-            Assert.True(ColorMix.Contrast(text, palette.For(category, 0, 0).FillHover) >= 4.5, category.ToString());
+            Assert.True(ColorMix.Contrast(text, palette.For(category, 0).FillHover) >= 4.5, category.ToString());
     }
 
     [AvaloniaFact]

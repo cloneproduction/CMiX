@@ -78,7 +78,7 @@ The lead mockup is `modulation-chain-depth.html`.
 
 ### 4.3 Colour
 
-- Colour follows depth, as the composables of the tree: the wheel `CategoryComposable0` to `5`, in the same order.
+- Colour follows depth, on a wheel of six hues.
 - The chain inputs are stage 0. A node is one stage after the deepest node that feeds it. Two connected stages never share a hue.
 - A cable has the colour of the stage it leaves. A pin has the exact colour of its cable at the same strength.
 - At rest a node has no colour: one grey surface and a grey icon. The header has no tint.

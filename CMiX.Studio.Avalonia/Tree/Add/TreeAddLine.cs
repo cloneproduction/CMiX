@@ -16,7 +16,7 @@ namespace CMiX.Studio.Avalonia.Tree.Add;
 public sealed record TreeAddLine(TreeAddPlace Place, TreeCategory Category)
 {
     public static TreeAddLine Of(TreeAddPlace place, TreeCategory category) =>
-        new(place, place.IsInNewScene ? TreeCategory.Composable : category);
+        new(place, place.IsInNewScene ? TreeCategory.Layer : category);
 
     // The entries are the shown rows in tree order. A row that is not shown gives the line to its nearest shown parent.
     public TreeLinePlace PlaceIn(IReadOnlyList<TreeEntry> entries, TreeLayout layout, TreeSizes sizes, TreeSearchFilter filter)

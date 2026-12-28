@@ -44,7 +44,7 @@ public static class TreeIcons
 
     public static string OfCategory(TreeCategory category) => category switch
     {
-        TreeCategory.Composable => CompositionKey,
+        TreeCategory.Layer => LayerKey,
         TreeCategory.Light => LightKey,
         _ => category.ToString()
     };

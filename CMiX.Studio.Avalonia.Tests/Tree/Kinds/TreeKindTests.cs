@@ -20,8 +20,8 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Kinds;
 public class TreeKindTests
 {
     [Theory]
-    [InlineData(typeof(Composition), TreeCategory.Composable, TreeIcons.CompositionKey, "entry.add-composition", "Composition", "a group")]
-    [InlineData(typeof(Layer), TreeCategory.Composable, TreeIcons.LayerKey, "entry.add-layer", "Layer", "a scene")]
+    [InlineData(typeof(Composition), TreeCategory.Composition, TreeIcons.CompositionKey, "entry.add-composition", "Composition", "a group")]
+    [InlineData(typeof(Layer), TreeCategory.Layer, TreeIcons.LayerKey, "entry.add-layer", "Layer", "a scene")]
     [InlineData(typeof(Entity), TreeCategory.Entity, TreeIcons.EntityKey, "entry.add-entity", "Entity", "an entity")]
     [InlineData(typeof(FullscreenQuad), TreeCategory.Entity, TreeIcons.FullscreenQuadKey, "entry.add-fullscreen-quad", "Fullscreen Quad", "a fullscreen quad")]
     [InlineData(typeof(TextEntity), TreeCategory.Entity, TreeIcons.TextEntityKey, "entry.add-text-entity", "Text", "a text")]

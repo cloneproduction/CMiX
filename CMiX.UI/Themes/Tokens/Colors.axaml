@@ -5,18 +5,10 @@
     <!-- The black of a shadow and of a shade that darkens the surface under it. -->
     <Color x:Key="Shade">#FF000000</Color>
 
-    <!-- The colors of the kinds of entry in the project tree, one for each TreeCategory.
-         A composable takes a hue by its depth of nesting from a wheel of six (CategoryComposable0 to 5, 60 degrees apart), so a container
-         and the containers in it never share a hue. The other kinds keep their own colour inside any container.
-         CategoryComposable is the first hue of the wheel, for the places that ask for the kind by name.
+    <!-- The colors of the kinds of entry in the project tree, one for each TreeCategory, the same at every depth.
          The tree reads them by the name Category + kind, and shows them as tones over the panel background. -->
-    <Color x:Key="CategoryComposable">#FFDC89D5</Color>
-    <Color x:Key="CategoryComposable0">#FFDC89D5</Color>
-    <Color x:Key="CategoryComposable1">#FFF68675</Color>
-    <Color x:Key="CategoryComposable2">#FFCDA629</Color>
-    <Color x:Key="CategoryComposable3">#FF62C37A</Color>
-    <Color x:Key="CategoryComposable4">#FF00C0D7</Color>
-    <Color x:Key="CategoryComposable5">#FF8AA6FE</Color>
+    <Color x:Key="CategoryComposition">#FFDC89D5</Color>
+    <Color x:Key="CategoryLayer">#FF8AA6FE</Color>
     <Color x:Key="CategoryEntity">#FFF275A0</Color>
     <Color x:Key="CategoryCamera">#FFF87B5C</Color>
     <Color x:Key="CategoryLight">#FFE3CC36</Color>

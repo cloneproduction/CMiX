@@ -58,18 +58,12 @@ public sealed class CategoryPalette
         return new CategoryPalette(Find, Find("SurfaceSide"));
     }
 
-    // A composable takes its hue from a wheel of this many, by its depth of nesting: a container and the containers in it never share one.
-    public const int WheelSize = 6;
+    public static string ColorKey(TreeCategory category) => "Category" + category;
 
-    public static string ColorKey(TreeCategory category, int depth) =>
-        category == TreeCategory.Composable ? "CategoryComposable" + depth % WheelSize : "Category" + category;
-
-
-    // The tone of an entry. The composable depth is the number of composables around it (the hue of a composable). The kind depth is the
-    // number of changes of kind above it (the brightness): a group and its items have the same kind depth.
-    public CategoryTone For(TreeCategory category, int composableDepth, int kindDepth)
+    // The tone of an entry. The kind depth is the number of changes of kind above it (the brightness of its fill).
+    public CategoryTone For(TreeCategory category, int kindDepth)
     {
-        var color = colorOf(ColorKey(category, composableDepth));
+        var color = colorOf(ColorKey(category));
         var level = Math.Pow(LevelFactor, Math.Max(0, kindDepth));
         Color Fill(double strength, double floor) => ColorMix.Over(color, background, Math.Max(floor, strength * level));
 
@@ -82,10 +76,10 @@ public sealed class CategoryPalette
             ColorMix.Over(color, background, KindSelectedStrength));
     }
 
-    // The kind colours of an entry of the tree. The composable depth gives the hue of a composable.
-    public TreeKindColors ForListTree(TreeCategory category, int composableDepth)
+    // The kind colours of an entry of the tree.
+    public TreeKindColors ForListTree(TreeCategory category)
     {
-        var color = colorOf(ColorKey(category, composableDepth));
+        var color = colorOf(ColorKey(category));
 
         return new TreeKindColors(
             WithAlpha(color, ListTreeDropOutlineStrength),

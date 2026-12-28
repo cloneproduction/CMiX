@@ -243,7 +243,7 @@ public class TreeFileDropTests : IDisposable
         Assert.True(outline.IsVisible);
         Assert.Equal(new Rect(0, place.Y, Entries.Bounds.Width, place.AreaHeight), outline.Bounds);
         Assert.Equal(new Thickness(1.5), outline.BorderThickness);
-        var expected = CategoryPalette.FromApplication().ForListTree(layer.Category!.Value, layer.ComposableDepth).DropOutline;
+        var expected = CategoryPalette.FromApplication().ForListTree(layer.Category!.Value).DropOutline;
         Assert.Equal(expected, ((ISolidColorBrush)outline.BorderBrush!).Color);
         Assert.Contains(FrameTreeCard.DropTargetClass, Entries.Surfaces.CardAreaOf(TreeKeys.Of(layer))!.Classes);
     }

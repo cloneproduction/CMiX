@@ -68,7 +68,7 @@ public class PanelInspectorHeaderTests : IDisposable
         foreach (var node in new[] { screen.CompositionNode, screen.LayerNode, screen.Rows<EntitiesGroup>()[0], screen.Rows<LightsGroup>()[0] })
         {
             screen.Select(node);
-            var colors = palette.ForListTree(node.Category!.Value, node.ComposableDepth);
+            var colors = palette.ForListTree(node.Category!.Value);
 
             Assert.Equal(colors.Inspected, ((global::Avalonia.Media.ISolidColorBrush)screen.Header.Background!).Color);
             Assert.Equal(node.EntryIconKey, screen.HeaderIcon.IconKey);
@@ -91,7 +91,7 @@ public class PanelInspectorHeaderTests : IDisposable
             Assert.Equal(((Thickness)Application.Current!.FindResource("PaddingContent")!).Left, icon.TranslatePoint(new Point(0, 0), screen.Header)!.Value.X, 1);
             Assert.Equal(Convert.ToDouble(Application.Current!.FindResource("IconSize")), icon.Bounds.Width);
 
-            var kind = palette.For(node.Category!.Value, node.ComposableDepth, node.KindDepth).Of(CMiX.Studio.Avalonia.Tree.Kinds.ToneRole.KindSelected);
+            var kind = palette.For(node.Category!.Value, node.KindDepth).Of(CMiX.Studio.Avalonia.Tree.Kinds.ToneRole.KindSelected);
             Assert.Equal(kind, ((global::Avalonia.Media.ISolidColorBrush)icon.Foreground!).Color);
 
             var white = ((global::Avalonia.Media.ISolidColorBrush)Application.Current!.FindResource("ActiveForegroundBrush")!).Color;

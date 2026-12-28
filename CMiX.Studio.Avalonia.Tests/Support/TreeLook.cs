@@ -39,7 +39,7 @@ internal static class TreeLook
 
     public static Color TextOf(EntryTree entry) => ColorOf(entry.NameText.Foreground);
 
-    public static TreeKindColors KindOf(TreeNode node) => CategoryPalette.FromApplication().ForListTree(node.Category!.Value, node.ComposableDepth);
+    public static TreeKindColors KindOf(TreeNode node) => CategoryPalette.FromApplication().ForListTree(node.Category!.Value);
 
     // The clear button is in the field only while it shows.
     public static Button ClearButtonOf(TextBoxSearchTree box) => box.Field.ClearButton!;

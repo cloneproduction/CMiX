@@ -3,10 +3,11 @@
 
 namespace CMiX.Studio.Avalonia.Tree.Kinds;
 
-// An item and its group have the same kind. A composition and a layer are both composable.
+// The kind of an item. Each kind has one color, at every depth.
 public enum TreeCategory
 {
-    Composable,
+    Composition,
+    Layer,
     Entity,
     Camera,
     Light,

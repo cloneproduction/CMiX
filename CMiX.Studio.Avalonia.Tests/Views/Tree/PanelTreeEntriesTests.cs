@@ -311,7 +311,7 @@ public class PanelTreeEntriesTests : IDisposable
     {
         var node = scene.NodeA;
         var icon = Named<AppIcon>(EntryOf(node), "PART_KindIcon");
-        var expected = CategoryPalette.FromApplication().For(node.Category!.Value, node.ComposableDepth, node.KindDepth).Of(ToneRole.KindSelected);
+        var expected = CategoryPalette.FromApplication().For(node.Category!.Value, node.KindDepth).Of(ToneRole.KindSelected);
 
         Assert.Equal(expected, ColorOf(icon.Foreground));
         Assert.Equal((double)icon.FindResource("IconSize")!, icon.Size);

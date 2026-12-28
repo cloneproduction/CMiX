@@ -9,7 +9,6 @@ using Avalonia.Media;
 using CMiX.Studio.Avalonia.Tree.Add;
 using CMiX.Studio.Avalonia.Tree.Kinds;
 using CMiX.Studio.Avalonia.Tree.Layout;
-using CMiX.Studio.Avalonia.Tree.Nodes;
 using CMiX.UI.Language;
 
 namespace CMiX.Studio.Avalonia.Views.Tree;
@@ -64,7 +63,7 @@ public sealed class FrameTreeAdd : Panel
 
     private void ShowLook(TreeAddLine shown)
     {
-        Background = kindBrush.DropOutlineOf(shown.Category, TreeNode.ComposableDepthUnder(shown.Place.Owner));
+        Background = kindBrush.DropOutlineOf(shown.Category);
         label.IsVisible = shown.Place.Role is not null;
         if (shown.Place.Role is not { } text)
             return;

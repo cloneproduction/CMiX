@@ -37,11 +37,11 @@ public class ProjectTreeKindCountsTests
     }
 
     [Fact]
-    public void KindCounts_AComposition_CountsItsLayersAsComposables()
+    public void KindCounts_AComposition_CountsItsLayers()
     {
         var scene = CreateScene();
 
-        Assert.Equal([new KindCount(TreeCategory.Composable, 2)], scene.CompositionNode.Badges.KindCounts);
+        Assert.Equal([new KindCount(TreeCategory.Layer, 2)], scene.CompositionNode.Badges.KindCounts);
     }
 
     [Fact]
@@ -101,7 +101,7 @@ public class ProjectTreeKindCountsTests
         scene.Composition.LayerManager.AddItem(typeof(Layer));
 
         Assert.Contains(nameof(BadgesState.HasKindCounts), changes);
-        Assert.Equal(new KindCount(TreeCategory.Composable, 3), scene.CompositionNode.Badges.KindCounts.Single());
+        Assert.Equal(new KindCount(TreeCategory.Layer, 3), scene.CompositionNode.Badges.KindCounts.Single());
     }
 
     [Fact]
@@ -238,8 +238,10 @@ public class ProjectTreeKindCountsTests
     }
 
     [Theory]
-    [InlineData(TreeCategory.Composable, 1, "1 Composable")]
-    [InlineData(TreeCategory.Composable, 4, "4 Composables")]
+    [InlineData(TreeCategory.Composition, 1, "1 Group")]
+    [InlineData(TreeCategory.Composition, 4, "4 Groups")]
+    [InlineData(TreeCategory.Layer, 1, "1 Scene")]
+    [InlineData(TreeCategory.Layer, 4, "4 Scenes")]
     [InlineData(TreeCategory.Entity, 1, "1 Entity")]
     [InlineData(TreeCategory.Entity, 2, "2 Entities")]
     [InlineData(TreeCategory.Camera, 1, "1 Camera")]

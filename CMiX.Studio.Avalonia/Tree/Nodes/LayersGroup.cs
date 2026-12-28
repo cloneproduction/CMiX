@@ -12,5 +12,5 @@ public sealed class LayersGroup : TreeGroup
 {
     public LayersGroup(Composition composition, PrefabManager manager) : base(composition, manager) { }
 
-    public override TreeCategory Category => TreeCategory.Composable;
+    public override TreeCategory Category => TreeCategory.Layer;
 }

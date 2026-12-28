@@ -22,33 +22,33 @@ public sealed class CategoryToneConverter : IValueConverter
 {
     private CategoryPalette? palette;
 
-    // One brush for each kind, depth and role. The palette of an instance does not change, so the brushes stay valid.
-    private readonly Dictionary<(TreeCategory Category, int ComposableDepth, int KindDepth, ToneRole Role), IBrush> brushes = [];
+    // One brush for each kind, kind depth and role. The palette of an instance does not change, so the brushes stay valid.
+    private readonly Dictionary<(TreeCategory Category, int KindDepth, ToneRole Role), IBrush> brushes = [];
 
     // The number of brushes made. A test reads it.
     internal int BrushesMade => brushes.Count;
 
     public object? Convert(object? value, Type targetType, object? parameter, CultureInfo culture)
     {
-        var (category, composableDepth, kindDepth) = value switch
+        var (category, kindDepth) = value switch
         {
-            TreeNode node => (node.Category, node.ComposableDepth, node.KindDepth),
-            TreeNewScene scene => (TreeCategory.Composable, scene.ComposableDepth, scene.KindDepth),
-            KindCount count => (count.Category, 0, 0),
-            IControl item => (TreeCategories.Of(item), 0, 0),
-            TreeCategory kind => (kind, 0, 0),
-            _ => ((TreeCategory?)null, 0, 0)
+            TreeNode node => (node.Category, node.KindDepth),
+            TreeNewScene scene => (TreeCategory.Layer, scene.KindDepth),
+            KindCount count => (count.Category, 0),
+            IControl item => (TreeCategories.Of(item), 0),
+            TreeCategory kind => (kind, 0),
+            _ => ((TreeCategory?)null, 0)
         };
 
         if (category is null || parameter is not string name || !Enum.TryParse<ToneRole>(name, out var role))
             return Brushes.Transparent;
 
-        var key = (category.Value, composableDepth, kindDepth, role);
+        var key = (category.Value, kindDepth, role);
         if (brushes.TryGetValue(key, out var brush))
             return brush;
 
         palette ??= CategoryPalette.FromApplication();
-        brush = new ImmutableSolidColorBrush(palette.For(category.Value, composableDepth, kindDepth).Of(role));
+        brush = new ImmutableSolidColorBrush(palette.For(category.Value, kindDepth).Of(role));
         brushes[key] = brush;
         return brush;
     }

@@ -240,7 +240,7 @@ public class TreeTooltipsTests : IDisposable
         var palette = CategoryPalette.FromApplication();
         foreach (var node in masked)
         {
-            var expected = palette.For(node.Category!.Value, node.ComposableDepth, node.KindDepth).Of(ToneRole.FillHover);
+            var expected = palette.For(node.Category!.Value, node.KindDepth).Of(ToneRole.FillHover);
 
             var fill = ToolTipCard.GetFill(MaskOf(node));
 

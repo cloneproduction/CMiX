@@ -25,8 +25,8 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Kinds;
 public class TreeCategoryTests
 {
     [Theory]
-    [InlineData(typeof(Composition), TreeCategory.Composable)]
-    [InlineData(typeof(Layer), TreeCategory.Composable)]
+    [InlineData(typeof(Composition), TreeCategory.Composition)]
+    [InlineData(typeof(Layer), TreeCategory.Layer)]
     [InlineData(typeof(Entity), TreeCategory.Entity)]
     [InlineData(typeof(FullscreenQuad), TreeCategory.Entity)]
     [InlineData(typeof(TextEntity), TreeCategory.Entity)]
@@ -59,12 +59,9 @@ public class TreeCategoryTests
     }
 
     [AvaloniaFact]
-    public void ColorKey_EveryKindAndLevel_GivesAColorPerLevelForAComposable()
+    public void ColorKey_EveryKind_IsAColorOfTheTheme()
     {
         foreach (var category in System.Enum.GetValues<TreeCategory>())
-            Assert.IsType<AvaloniaColor>(Application.Current!.FindResource("Category" + category));
-
-        for (var level = 0; level < 6; level++)
-            Assert.IsType<AvaloniaColor>(Application.Current!.FindResource("CategoryComposable" + level));
+            Assert.IsType<AvaloniaColor>(Application.Current!.FindResource(CategoryPalette.ColorKey(category)));
     }
 }

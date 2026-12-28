@@ -642,9 +642,6 @@
   <data name="Composable" xml:space="preserve">
     <value>可合成项</value>
   </data>
-  <data name="Composables" xml:space="preserve">
-    <value>可合成项</value>
-  </data>
   <data name="Composable|Group" xml:space="preserve">
     <value>组</value>
   </data>
@@ -1241,6 +1238,9 @@
   </data>
   <data name="Group" xml:space="preserve">
     <value>编组</value>
+  </data>
+  <data name="Groups" xml:space="preserve">
+    <value>组</value>
   </data>
   <data name="Half as fast" xml:space="preserve">
     <value>半速</value>
@@ -2702,6 +2702,9 @@
   </data>
   <data name="Scene {0} also holds it" xml:space="preserve">
     <value>场景{0}也包含它</value>
+  </data>
+  <data name="Scenes" xml:space="preserve">
+    <value>场景</value>
   </data>
   <data name="Scenes {0} also hold it" xml:space="preserve">
     <value>场景{0}也包含它</value>

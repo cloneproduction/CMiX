@@ -326,7 +326,7 @@ public class ProjectTreeGroupsTests
     {
         var scene = CreateScene();
 
-        var add = Assert.Single(OwnAddsOf(scene.Tree, scene.CompositionNode), add => add.Category == TreeCategory.Composable);
+        var add = Assert.Single(OwnAddsOf(scene.Tree, scene.CompositionNode), add => add.Category == TreeCategory.Layer);
         add.Execute!.Invoke();
 
         Assert.Equal("entry.add-layer", add.Id);

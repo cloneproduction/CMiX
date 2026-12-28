@@ -77,7 +77,7 @@ public static class AddableTypes
     public static string TextKeyOf(Type type)
     {
         if (TreeCategories.OfType(type) is { } category)
-            return TreeCategories.Label(category, 1) + "|" + LabelOf(type);
+            return category + "|" + LabelOf(type);
 
         return LabelOf(type);
     }

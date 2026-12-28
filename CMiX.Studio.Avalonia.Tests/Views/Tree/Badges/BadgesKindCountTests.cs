@@ -85,7 +85,8 @@ public class BadgesKindCountTests : IDisposable
     [AvaloniaFact]
     public void KindCount_ACategory_GivesItsIcon()
     {
-        Assert.Equal(TreeIcons.CompositionKey, new KindCount(TreeCategory.Composable, 1).IconKey);
+        Assert.Equal(TreeIcons.CompositionKey, new KindCount(TreeCategory.Composition, 1).IconKey);
+        Assert.Equal(TreeIcons.LayerKey, new KindCount(TreeCategory.Layer, 1).IconKey);
         Assert.Equal(TreeIcons.LightKey, new KindCount(TreeCategory.Light, 1).IconKey);
         Assert.Equal("Entity", new KindCount(TreeCategory.Entity, 2).IconKey);
         Assert.Equal("Filter", new KindCount(TreeCategory.Filter, 1).IconKey);
@@ -104,7 +105,7 @@ public class BadgesKindCountTests : IDisposable
         Assert.Equal(["1", "2", "3"], kinds.Select(TextIn));
         Assert.Equal(["1 Filter", "2 Entities", "3 Modifiers"], kinds.Select(badge => (string)ToolTip.GetTip(badge)!));
         Assert.Equal(
-            new[] { TreeCategory.Filter, TreeCategory.Entity, TreeCategory.Modifier }.Select(category => palette.For(category, 0, 0).KindSelected),
+            new[] { TreeCategory.Filter, TreeCategory.Entity, TreeCategory.Modifier }.Select(category => palette.For(category, 0).KindSelected),
             kinds.Select(FillOf));
     }
 
@@ -163,7 +164,7 @@ public class BadgesKindCountTests : IDisposable
 
         Assert.Equal("2", TextIn(badge));
         Assert.Equal("2 Entities", ToolTip.GetTip(badge));
-        Assert.Equal(palette.For(TreeCategory.Entity, 0, 0).KindSelected, FillOf(badge));
+        Assert.Equal(palette.For(TreeCategory.Entity, 0).KindSelected, FillOf(badge));
     }
 
     [AvaloniaFact]
@@ -184,7 +185,7 @@ public class BadgesKindCountTests : IDisposable
         Show();
         Close(Layer);
         var badges = BadgesOf(Layer);
-        var tone = palette.For(TreeCategory.Filter, 0, 0);
+        var tone = palette.For(TreeCategory.Filter, 0);
 
         Assert.Equal(tone.KindSelected, FillOf(KindBadgesOf(badges).First()));
 

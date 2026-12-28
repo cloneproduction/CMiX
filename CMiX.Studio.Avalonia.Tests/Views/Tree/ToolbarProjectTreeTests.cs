@@ -98,7 +98,7 @@ public class ToolbarProjectTreeTests : IDisposable
     }
 
     private static readonly TreeCategory[] EveryKind =
-        new[] { TreeCategory.Composable, TreeCategory.Entity, TreeCategory.Camera, TreeCategory.Light, TreeCategory.Texture, TreeCategory.Filter, TreeCategory.Modifier }.Order().ToArray();
+        new[] { TreeCategory.Composition, TreeCategory.Layer, TreeCategory.Entity, TreeCategory.Camera, TreeCategory.Light, TreeCategory.Texture, TreeCategory.Filter, TreeCategory.Modifier }.Order().ToArray();
 
     private Shown Show(double leftRoom = 0, double topRoom = 0, double height = 900)
     {

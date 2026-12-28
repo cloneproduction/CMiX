@@ -41,23 +41,11 @@ public class ProjectTreeCategoryTests
         var entity = Child<EntitiesGroup>(layer);
         var modifier = Child<ModifiersGroup>(entity);
 
-        Assert.Equal(TreeCategory.Composable, composition.Category);
-        Assert.Equal(TreeCategory.Composable, layer.Category);
+        Assert.Equal(TreeCategory.Composition, composition.Category);
+        Assert.Equal(TreeCategory.Layer, layer.Category);
         Assert.Equal(TreeCategory.Entity, entity.Category);
         Assert.Equal(TreeCategory.Filter, Child<FiltersGroup>(layer).Category);
         Assert.Equal(TreeCategory.Modifier, modifier.Category);
-    }
-
-    [Fact]
-    public void ComposableDepth_AnEntry_CountsTheComposablesAroundIt()
-    {
-        var composition = CreateTree().CompositionNodes()[0];
-        var layer = composition.Children[0];
-        var entity = Child<EntitiesGroup>(layer);
-
-        Assert.Equal(0, composition.ComposableDepth);
-        Assert.Equal(1, layer.ComposableDepth);
-        Assert.Equal(2, entity.ComposableDepth);
     }
 
     [Fact]
@@ -69,10 +57,10 @@ public class ProjectTreeCategoryTests
         var modifier = Child<ModifiersGroup>(entity);
 
         Assert.Equal(0, composition.KindDepth);
-        Assert.Equal(0, layer.KindDepth);
-        Assert.Equal(1, entity.KindDepth);
-        Assert.Equal(2, modifier.KindDepth);
-        Assert.Equal(1, Child<FiltersGroup>(layer).KindDepth);
+        Assert.Equal(1, layer.KindDepth);
+        Assert.Equal(2, entity.KindDepth);
+        Assert.Equal(3, modifier.KindDepth);
+        Assert.Equal(2, Child<FiltersGroup>(layer).KindDepth);
     }
 
     [Fact]
@@ -85,7 +73,7 @@ public class ProjectTreeCategoryTests
         source.LayerManager.AddItem(typeof(Layer));
 
         var added = composition.Rows<LayersGroup>().Last();
-        Assert.Equal(TreeCategory.Composable, added.Category);
-        Assert.Equal(1, added.ComposableDepth);
+        Assert.Equal(TreeCategory.Layer, added.Category);
+        Assert.Equal(1, added.KindDepth);
     }
 }

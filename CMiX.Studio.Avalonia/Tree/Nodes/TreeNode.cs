@@ -58,7 +58,6 @@ public sealed partial class TreeNode : ObservableObject, IDisposable
         hiddenSource = (item as IPrefab)?.Hidden;
         if (hiddenSource is not null)
             hiddenSource.PropertyChanged += OnHiddenChanged;
-        ComposableDepth = ComposableDepthUnder(parent);
         KindDepth = KindDepthUnder(parent, Category);
 
         lists = shownGroups.Select(shown => new TreeList(this, shown)).ToArray();
@@ -83,19 +82,10 @@ public sealed partial class TreeNode : ObservableObject, IDisposable
 
     public TreeCategory? Category { get; }
 
-    public int ComposableDepth { get; }
-
     // An entry is one step darker for each change of kind above it.
     public int KindDepth { get; }
 
-    // The depths of an item under the parent. The new scene of a drop uses them before its node exists.
-    public static int ComposableDepthUnder(TreeNode? parent) =>
-        parent is null ? 0 : parent.ComposableDepth + (OpensComposableLevel(parent) ? 1 : 0);
-
-    // The rows under a group or a scene take the next colour of the wheel.
-    private static bool OpensComposableLevel(TreeNode parent) =>
-        parent.Category == TreeCategory.Composable && parent.Item is not null;
-
+    // The depth of an item under the parent. The new scene of a drop uses it before its node exists.
     public static int KindDepthUnder(TreeNode? parent, TreeCategory? category) =>
         parent is null ? 0 : parent.KindDepth + (parent.Category is not null && category is not null && parent.Category != category ? 1 : 0);
 
