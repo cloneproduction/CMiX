@@ -6,6 +6,7 @@ using System.Windows.Input;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input.Platform;
+using CMiX.UI.Language;
 using CMiX.UI.Menus;
 
 namespace CMiX.UI.Values;
@@ -21,14 +22,17 @@ internal static class ValueMenu
     private const string PresetId = "value.preset.";
     private const string MenuKey = "value";
 
+    // The context of the name of a preset in the table of words.
+    public const string PresetContext = "ValuePreset|";
+
     // Copy is the entry under the pointer on the first open, so a quick click resets nothing.
     private static ContextMenu Build(Control owner, ICommand resetCommand, ICommand? resetAllCommand)
     {
         var builder = new ContextMenuTitled(owner, MenuKey, () => ControlTitle.Of(owner), CopyId);
-        builder.Add(new MenuAction(ResetId, "Reset", "Reset", () => resetCommand.Execute(null)) { CanRun = resetCommand.CanExecute(null) });
+        builder.Add(new MenuAction(ResetId, UiText.Of("Reset"), "Reset", () => resetCommand.Execute(null)) { CanRun = resetCommand.CanExecute(null) });
         if (resetAllCommand is not null)
         {
-            builder.Add(new MenuAction(ResetAllId, "Reset All", null, () => resetAllCommand.Execute(null))
+            builder.Add(new MenuAction(ResetAllId, UiText.Of("Reset All"), null, () => resetAllCommand.Execute(null))
             {
                 CanRun = resetAllCommand.CanExecute(null),
                 ReplacesData = true,
@@ -41,7 +45,7 @@ internal static class ValueMenu
         return builder.Build();
     }
 
-    // A line and one entry for each preset of an IValuePresets. A preset replaces the value.
+    // A line and one entry for each preset of an IValuePresets. A preset replaces the value. All the presets come with CMiX, so their names are translated.
     private static void AddPresets(Control owner, ContextMenuTitled builder)
     {
         if (owner is not IValuePresets presets)
@@ -55,7 +59,7 @@ internal static class ValueMenu
         for (var i = 0; i < names.Count; i++)
         {
             var index = i;
-            builder.Add(new MenuAction(PresetId + index, names[i], null, () => presets.LoadPreset(index)) { ReplacesData = true });
+            builder.Add(new MenuAction(PresetId + index, UiText.Of(PresetContext + names[i]), null,() => presets.LoadPreset(index)) { ReplacesData = true });
         }
     }
 
@@ -66,8 +70,8 @@ internal static class ValueMenu
             return;
 
         builder.Line();
-        builder.Add(new MenuAction(CopyId, "Copy", "Copy", async () => await CopyAsync(owner, valueText)) { CanRun = valueText.CanCopyValueText() });
-        var pasteItem = builder.Add(new MenuAction(PasteId, "Paste", "Paste", async () => await PasteAsync(owner, valueText)));
+        builder.Add(new MenuAction(CopyId, UiText.Of("Copy"), "Copy", async () => await CopyAsync(owner, valueText)) { CanRun = valueText.CanCopyValueText() });
+        var pasteItem = builder.Add(new MenuAction(PasteId, UiText.Of("Paste"), "Paste", async () => await PasteAsync(owner, valueText)));
         pasteItem.IsEnabled = false;
         _ = EnablePasteAsync(owner, valueText, pasteItem);
     }

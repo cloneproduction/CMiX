@@ -6,9 +6,11 @@ using CMiX.Core.Compositing;
 using CMiX.Core.Entities;
 using CMiX.Core.Prefabs;
 using CMiX.Core.Prefabs.Managers;
+using CMiX.Studio.Avalonia.Shell.Settings.Shortcuts;
 using CMiX.Studio.Avalonia.Tests.Support;
 using CMiX.Studio.Avalonia.Views.Prefabs;
 using CMiX.Studio.Avalonia.Views.Shell.Menus;
+using CMiX.UI.Menus;
 using CMiX.UI.Popups.Frames;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
@@ -160,6 +162,73 @@ public class ContextMenuPrefabTests : IDisposable
         Assert.Equal(
             ["Duplicate", "Rename", "-", "Delete Everywhere"],
             HeadersOf(entries));
+    }
+
+    private static readonly Dictionary<string, string> Chinese = new()
+    {
+        ["Duplicate"] = "复制副本",
+        ["Rename"] = "重命名",
+        ["Move Up"] = "上移",
+        ["Move Down"] = "下移",
+        ["Move to Top"] = "移到顶部",
+        ["Move to Bottom"] = "移到底部",
+        ["Remove"] = "移除",
+        ["Delete"] = "删除",
+        ["Delete Everywhere"] = "从所有位置删除",
+        ["Light"] = "灯光",
+    };
+
+    [AvaloniaTheory]
+    [InlineData(EntryMenuKind.Slot, "移除")]
+    [InlineData(EntryMenuKind.Composable, "删除")]
+    public void Open_InChinese_ShowsTheChineseWords(EntryMenuKind kind, string remove)
+    {
+        var (_, list) = ShowSlotList(kind, 2);
+
+        LanguageScope.Run(Chinese, () => Assert.Equal(
+            ["复制副本", "重命名", "-", "上移", "下移", "移到顶部", "移到底部", "-", remove],
+            HeadersOf(OpenMenu(EntryAt(list, 0)))));
+    }
+
+    [AvaloniaFact]
+    public void Open_TheRepositoryMenuInChinese_ShowsTheChineseWords()
+    {
+        var (_, list) = ShowRepositoryList(EntryMenuKind.Repository, 2);
+
+        LanguageScope.Run(Chinese, () => Assert.Equal(
+            ["复制副本", "重命名", "-", "从所有位置删除"],
+            HeadersOf(OpenMenu(EntryAt(list, 0)))));
+    }
+
+    [AvaloniaFact]
+    public void Open_InChinese_KeepsTheIdsAndTheIconKeys()
+    {
+        var (_, list) = ShowSlotList(EntryMenuKind.Composable, 2);
+
+        LanguageScope.Run(Chinese, () =>
+        {
+            var entries = OpenMenu(EntryAt(list, 0)).Where(entry => MenuAnchor.GetId(entry) is not null).ToList();
+            Assert.Equal(
+                [ShortcutCommands.ListDuplicate, ShortcutCommands.ListRename, ShortcutCommands.ListMoveUp, ShortcutCommands.ListMoveDown,
+                    ShortcutCommands.ListMoveToTop, ShortcutCommands.ListMoveToBottom, ShortcutCommands.ListRemove],
+                entries.Select(entry => MenuAnchor.GetId(entry)!));
+            Assert.Equal(
+                ["Duplicate", "Rename", "ArrowUp", "ArrowDown", "MoveToTop", "MoveToBottom", "Remove"],
+                entries.Select(entry => ((CMiX.UI.Controls.Parts.AppIcon)entry.Icon!).IconKey!));
+        });
+    }
+
+    [AvaloniaFact]
+    public void Open_InChineseOnAnItemWithANameOfTheUser_KeepsTheName()
+    {
+        var (manager, list) = ShowSlotList(EntryMenuKind.Slot, 1);
+        ((IPrefab)manager.ManagerData.Items[0]).Name.Value = "Light";
+
+        LanguageScope.Run(Chinese, () =>
+        {
+            OpenMenu(EntryAt(list, 0));
+            Assert.Equal("Light", PopupTitle.GetText(EntryAt(list, 0).ContextMenu!));
+        });
     }
 
     [AvaloniaFact]

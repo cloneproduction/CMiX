@@ -237,10 +237,10 @@ internal static class ShownTexts
         }
 
         foreach (var preset in CurvePresets.Tone.Concat(CurvePresets.Time))
-            yield return new ShownText(preset.Name, "value preset", nameof(CurvePresets));
+            yield return new ShownText(ValueMenu.PresetContext + preset.Name, "value preset", nameof(CurvePresets));
 
         foreach (var preset in StepPatternPresets.All)
-            yield return new ShownText(preset.Name, "value preset", nameof(StepPatternPresets));
+            yield return new ShownText(ValueMenu.PresetContext + preset.Name, "value preset", nameof(StepPatternPresets));
     }
 
     // The captions of the three channels follow the mode.

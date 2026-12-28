@@ -100,6 +100,9 @@
   <data name="AlphaBlend|Screen" xml:space="preserve">
     <value>滤色</value>
   </data>
+  <data name="Alternate" xml:space="preserve">
+    <value>交替</value>
+  </data>
   <data name="Ambient Glow" xml:space="preserve">
     <value>环境发光</value>
   </data>
@@ -132,6 +135,9 @@
   </data>
   <data name="Applied Messages" xml:space="preserve">
     <value>已应用消息</value>
+  </data>
+  <data name="Area" xml:space="preserve">
+    <value>区域</value>
   </data>
   <data name="Ascii" xml:space="preserve">
     <value>ASCII 字符</value>
@@ -397,6 +403,9 @@
   <data name="Close" xml:space="preserve">
     <value>关闭</value>
   </data>
+  <data name="Close Area" xml:space="preserve">
+    <value>关闭区域</value>
+  </data>
   <data name="Close One Level" xml:space="preserve">
     <value>收起一级</value>
   </data>
@@ -514,6 +523,9 @@
   <data name="Convolution" xml:space="preserve">
     <value>卷积</value>
   </data>
+  <data name="Copy" xml:space="preserve">
+    <value>复制</value>
+  </data>
   <data name="Copy Curve" xml:space="preserve">
     <value>复制曲线</value>
   </data>
@@ -585,6 +597,9 @@
   </data>
   <data name="Decode" xml:space="preserve">
     <value>解码</value>
+  </data>
+  <data name="Delete" xml:space="preserve">
+    <value>删除</value>
   </data>
   <data name="Delete Everywhere" xml:space="preserve">
     <value>从所有位置删除</value>
@@ -777,6 +792,9 @@
   </data>
   <data name="Finer Grid" xml:space="preserve">
     <value>更细的网格</value>
+  </data>
+  <data name="Flat" xml:space="preserve">
+    <value>平直</value>
   </data>
   <data name="Flat Normals" xml:space="preserve">
     <value>平面法线</value>
@@ -991,6 +1009,9 @@
   <data name="Horizontal Alignment" xml:space="preserve">
     <value>水平对齐</value>
   </data>
+  <data name="Horizontal Split" xml:space="preserve">
+    <value>水平拆分</value>
+  </data>
   <data name="Host" xml:space="preserve">
     <value>主机</value>
   </data>
@@ -1095,6 +1116,18 @@
   </data>
   <data name="Jitter" xml:space="preserve">
     <value>抖动</value>
+  </data>
+  <data name="Join Down" xml:space="preserve">
+    <value>向下合并</value>
+  </data>
+  <data name="Join Left" xml:space="preserve">
+    <value>向左合并</value>
+  </data>
+  <data name="Join Right" xml:space="preserve">
+    <value>向右合并</value>
+  </data>
+  <data name="Join Up" xml:space="preserve">
+    <value>向上合并</value>
   </data>
   <data name="Joining" xml:space="preserve">
     <value>正在加入</value>
@@ -1627,6 +1660,9 @@
   <data name="Password" xml:space="preserve">
     <value>密码</value>
   </data>
+  <data name="Paste" xml:space="preserve">
+    <value>粘贴</value>
+  </data>
   <data name="Paste Curve" xml:space="preserve">
     <value>粘贴曲线</value>
   </data>
@@ -1729,6 +1765,9 @@
   <data name="Position" xml:space="preserve">
     <value>位置</value>
   </data>
+  <data name="Posterize" xml:space="preserve">
+    <value>色调分离</value>
+  </data>
   <data name="Preferences" xml:space="preserve">
     <value>偏好设置</value>
   </data>
@@ -1782,6 +1821,12 @@
   </data>
   <data name="Ramp" xml:space="preserve">
     <value>渐变</value>
+  </data>
+  <data name="Ramp down" xml:space="preserve">
+    <value>斜坡下降</value>
+  </data>
+  <data name="Ramp up" xml:space="preserve">
+    <value>斜坡上升</value>
   </data>
   <data name="Random" xml:space="preserve">
     <value>随机</value>
@@ -2155,6 +2200,9 @@
   <data name="Smooth" xml:space="preserve">
     <value>平滑</value>
   </data>
+  <data name="Soft contrast" xml:space="preserve">
+    <value>柔和对比度</value>
+  </data>
   <data name="Soft Light" xml:space="preserve">
     <value>柔光</value>
   </data>
@@ -2253,6 +2301,9 @@
   </data>
   <data name="Super Light" xml:space="preserve">
     <value>超强光</value>
+  </data>
+  <data name="Swap Areas" xml:space="preserve">
+    <value>交换区域</value>
   </data>
   <data name="Sync" xml:space="preserve">
     <value>同步</value>
@@ -2379,6 +2430,9 @@
   </data>
   <data name="Toe Strength" xml:space="preserve">
     <value>趾部强度</value>
+  </data>
+  <data name="Toggle Maximize Area" xml:space="preserve">
+    <value>切换最大化区域</value>
   </data>
   <data name="Tone Mapping" xml:space="preserve">
     <value>色调映射</value>
@@ -2518,6 +2572,12 @@
   <data name="Value Range" xml:space="preserve">
     <value>亮度范围</value>
   </data>
+  <data name="ValuePreset|Fade" xml:space="preserve">
+    <value>褪色</value>
+  </data>
+  <data name="ValuePreset|Steps" xml:space="preserve">
+    <value>阶梯</value>
+  </data>
   <data name="Vector" xml:space="preserve">
     <value>矢量</value>
   </data>
@@ -2526,6 +2586,9 @@
   </data>
   <data name="Vertical" xml:space="preserve">
     <value>垂直</value>
+  </data>
+  <data name="Vertical Split" xml:space="preserve">
+    <value>垂直拆分</value>
   </data>
   <data name="Vibrance" xml:space="preserve">
     <value>自然饱和度</value>

@@ -447,6 +447,87 @@ public class MenuAreaTests
         Assert.Same(leaf, split.First);
     }
 
+    private static readonly Dictionary<string, string> Chinese = new()
+    {
+        ["Area"] = "区域",
+        ["Vertical Split"] = "垂直拆分",
+        ["Horizontal Split"] = "水平拆分",
+        ["Join Right"] = "向右合并",
+        ["Join Left"] = "向左合并",
+        ["Join Down"] = "向下合并",
+        ["Join Up"] = "向上合并",
+        ["Swap Areas"] = "交换区域",
+        ["Toggle Maximize Area"] = "切换最大化区域",
+        ["Close Area"] = "关闭区域",
+        ["Light"] = "灯光",
+    };
+
+    private static object?[] HeadersOf(ContextMenu menu) => menu.ItemsSource!.OfType<MenuItem>().Select(entry => entry.Header).ToArray();
+
+    [AvaloniaFact]
+    public void Open_InChinese_ShowsTheChineseWords()
+    {
+        using var areas = Show();
+
+        LanguageScope.Run(Chinese, () =>
+        {
+            var root = Open(areas, areas.Root);
+            Assert.Equal("区域", PopupTitle.GetText(root));
+            Assert.Equal(["垂直拆分", "水平拆分", "-", "向右合并", "向左合并", "交换区域"], HeadersOf(root));
+            Assert.Equal(["垂直拆分", "水平拆分", "-", "向下合并", "向上合并", "交换区域"], HeadersOf(Open(areas, areas.Inner)));
+            Assert.Equal(["垂直拆分", "水平拆分", "-", "切换最大化区域", "关闭区域"], HeadersOf(OpenArea(areas, areas.Inspector)));
+        });
+    }
+
+    [AvaloniaFact]
+    public void Open_InChinese_KeepsTheIdsAndTheIconKeys()
+    {
+        using var areas = Show();
+
+        LanguageScope.Run(Chinese, () =>
+        {
+            var root = Open(areas, areas.Root).ItemsSource!;
+            Assert.Equal(["area.split-vertical", "area.split-horizontal", "area.join-first", "area.join-second", "area.swap"],
+                root.OfType<MenuItem>().Select(MenuAnchor.GetId).OfType<string>());
+            Assert.Equal(new string?[] { "SplitVertical", "SplitHorizontal", "JoinRight", "JoinLeft", "Swap" }, IconKeysOf(root));
+            Assert.Equal(new string?[] { "SplitVertical", "SplitHorizontal", "JoinDown", "JoinUp", "Swap" }, IconKeysOf(Open(areas, areas.Inner).ItemsSource!));
+            Assert.Equal(new string?[] { "SplitVertical", "SplitHorizontal", "Maximize", "Close" }, IconKeysOf(OpenArea(areas, areas.Inspector).ItemsSource!));
+        });
+    }
+
+    // The menu of a content in an area. Its title and its entry are names of the user.
+    private static Border ContentWithNamesOfTheUser()
+    {
+        var content = new Border { Background = Brushes.Transparent };
+        ContextMenuOpener.Attach(content, () =>
+        {
+            var builder = new ContextMenuTitled(content, "content", () => "Light");
+            builder.Action("content.light", "Light", () => { });
+            return builder.Build();
+        });
+        return content;
+    }
+
+    [AvaloniaFact]
+    public void Open_InChineseOnAContentWithNamesOfTheUser_KeepsTheNamesAndTranslatesTheAreaEntry()
+    {
+        using var areas = new AreaScreen(TreeRatio);
+        areas.Panel.LeafTemplate = new FuncDataTemplate<AreaLeaf>((_, _) => ContentWithNamesOfTheUser());
+        areas.Show(WindowWidth, WindowHeight);
+        var content = Assert.IsType<Border>(areas.HostOf(areas.Inspector).Child);
+
+        LanguageScope.Run(Chinese, () =>
+        {
+            areas.RightClick(content);
+
+            var menu = Assert.IsType<ContextMenu>(content.ContextMenu);
+            Assert.Equal("Light", PopupTitle.GetText(menu));
+            Assert.Equal(["Light", "-", "区域"], HeadersOf(menu));
+            Assert.Equal(MenuArea.EntryId, MenuAnchor.GetId(menu.ItemsSource!.OfType<MenuItem>().Last()));
+            menu.Close();
+        });
+    }
+
     private static void Click(MenuItem entry)
     {
         entry.RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));

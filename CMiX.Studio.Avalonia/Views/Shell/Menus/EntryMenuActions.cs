@@ -11,6 +11,7 @@ using CMiX.Studio.Avalonia.Prefabs;
 using CMiX.Studio.Avalonia.Shell.Settings.Shortcuts;
 using CMiX.Studio.Avalonia.Tree.Kinds;
 using CMiX.Studio.Avalonia.Views.Presets;
+using CMiX.UI.Language;
 using CMiX.UI.Menus;
 
 namespace CMiX.Studio.Avalonia.Views.Shell.Menus;
@@ -37,7 +38,7 @@ public static class EntryMenuActions
 
         actions.AddRange([Rename(context), null, MoveUp(context), MoveDown(context), MoveToTop(context), MoveToBottom(context), null]);
         if (kind == EntryMenuKind.Composable)
-            actions.Add(Remove(context) with { Label = "Delete" });
+            actions.Add(Remove(context) with { Label = UiText.Of("Delete") });
         else
             actions.Add(Remove(context));
 
@@ -89,5 +90,5 @@ public static class EntryMenuActions
             with { CanRun = context.Place is not null, ReplacesData = true };
 
     // The label is the label of the command in Preferences.
-    private static MenuAction Entry(string command, string icon, Action run) => new(command, ShortcutCommands.LabelOf(command), icon, run);
+    private static MenuAction Entry(string command, string icon, Action run) => new(command, UiText.Of(ShortcutCommands.LabelOf(command)), icon, run);
 }

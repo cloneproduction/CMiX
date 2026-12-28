@@ -10,12 +10,14 @@ using Avalonia.Interactivity;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using CMiX.Studio.Avalonia.Shell.Areas;
+using CMiX.Studio.Avalonia.Shell.Settings.Shortcuts;
 using CMiX.Studio.Avalonia.Tests.Support;
 using CMiX.Studio.Avalonia.Tree.Nodes;
 using CMiX.Studio.Avalonia.Views.Shell.Menus;
 using CMiX.Studio.Avalonia.Views.Tree;
 using CMiX.Studio.Avalonia.Views.Tree.Input;
 using CMiX.UI.Areas.Menus;
+using CMiX.UI.Controls.Parts;
 using CMiX.UI.KeyHints;
 using CMiX.UI.Menus;
 using CMiX.UI.Popups.Frames;
@@ -377,6 +379,76 @@ public class TreeMenusTests : IDisposable
 
         Assert.Equal("Project", MenuTitle(screen));
         AssertGreysEveryEntry(screen);
+    }
+
+    private static readonly Dictionary<string, string> Chinese = new()
+    {
+        ["Project"] = "项目",
+        ["Group"] = "编组",
+        ["Delete"] = "删除",
+        ["Area"] = "区域",
+        ["Light"] = "灯光",
+    };
+
+    private static void RightClickUnderTheEntries(Scene screen)
+    {
+        var last = screen.EntryOf(screen.LayerNode(2));
+        screen.Window.RightClick(last.TranslatePoint(new Point(last.Bounds.Width / 2, last.Bounds.Height * 3), screen.Window)!.Value);
+    }
+
+    [AvaloniaFact]
+    public void Open_InChinese_ShowsTheChineseWords()
+    {
+        var screen = Show();
+
+        LanguageScope.Run(Chinese, () =>
+        {
+            RightClickUnderTheEntries(screen);
+            Assert.Equal("项目", MenuTitle(screen));
+            Assert.Contains(screen.Menu!.Items.OfType<MenuItem>(), item => Equals(item.Header, "区域"));
+            screen.Menu.Close();
+            Settle(screen.Window);
+
+            screen.Window.RightClick(screen.Window.CenterOf(screen.EntryOf(screen.LayerNode(0))));
+            var headers = PrefabEntries(screen).Select(item => item.Header).ToList();
+            Assert.Contains("编组", headers);
+            Assert.Contains("删除", headers);
+        });
+    }
+
+    private static List<(string? Id, string? Icon)> IdsAndIconKeys(Scene screen) =>
+        screen.Menu!.Items.OfType<MenuItem>().Select(item => (MenuAnchor.GetId(item), (item.Icon as AppIcon)?.IconKey)).ToList();
+
+    [AvaloniaFact]
+    public void Open_InChinese_KeepsTheIdsAndTheIconKeys()
+    {
+        var screen = Show();
+        var layer = screen.Window.CenterOf(screen.EntryOf(screen.LayerNode(0)));
+        screen.Window.RightClick(layer);
+        var english = IdsAndIconKeys(screen);
+        screen.Menu!.Close();
+        Settle(screen.Window);
+
+        LanguageScope.Run(Chinese, () =>
+        {
+            screen.Window.RightClick(layer);
+            Assert.Equal(english, IdsAndIconKeys(screen));
+        });
+        Assert.Contains(english, entry => entry.Id == ShortcutCommands.TreeGroup);
+    }
+
+    [AvaloniaFact]
+    public void Open_InChineseOnAnItemWithANameOfTheUser_KeepsTheName()
+    {
+        var screen = Show();
+        screen.Layer(0).Name.Value = "Light";
+        Settle(screen.Window);
+
+        LanguageScope.Run(Chinese, () =>
+        {
+            screen.Window.RightClick(screen.Window.CenterOf(screen.EntryOf(screen.LayerNode(0))));
+            Assert.Equal("Light", MenuTitle(screen));
+        });
     }
 
     [AvaloniaFact]

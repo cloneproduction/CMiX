@@ -5,7 +5,6 @@ Addon
 Addon Halo
 Addon Halo White
 Alt+Drag
-Alternate
 area menu
 Arrows
 Assets
@@ -43,7 +42,6 @@ Erode
 Explode Map
 External
 fine
-Flat
 Flow Map
 Gate
 Gray
@@ -122,13 +120,9 @@ Papari
 Pattern
 place
 Polynomial Weighting
-Posterize
-Posterize 4
 previous
 PS1
 Pulse Amber
-Ramp down
-Ramp up
 Rendering
 resize
 RGB to HSL
@@ -141,7 +135,6 @@ Shadows
 Sharpen 3x3
 show
 snap
-Soft contrast
 Stylize
 Tabs
 Thermal Printer

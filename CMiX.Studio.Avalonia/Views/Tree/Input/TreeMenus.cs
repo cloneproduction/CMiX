@@ -11,6 +11,7 @@ using CMiX.Studio.Avalonia.Tree.Nodes;
 using CMiX.Studio.Avalonia.Views.Shell.Menus;
 using CMiX.Studio.Avalonia.Views.Tree.Input.Drag;
 using CMiX.Studio.Avalonia.Views.Tree.Input.Scroll;
+using CMiX.UI.Language;
 using CMiX.UI.Menus;
 using CMiX.UI.Popups.Placement;
 
@@ -135,7 +136,7 @@ internal sealed class TreeMenus : TreeBehavior
     private void OnMenuOpenedOrClosed(object? sender, RoutedEventArgs e) => Part<TreeHints>().Update();
 
     private ContextMenu CreateSpaceMenu(ProjectTree project) =>
-        ContextMenuPrefab.Create(Host, EntryMenuKind.Group, () => null, () => "Project",
+        ContextMenuPrefab.Create(Host, EntryMenuKind.Group, () => null, () => UiText.Of("Project"),
             gestureOf: command => project.Shortcuts[command], groupItems: null);
 
     private ContextMenu CreateMenu(EntryTree entry, TreeNode node, ProjectTree project) =>
