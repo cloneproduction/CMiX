@@ -45,6 +45,7 @@ public class FolderWordsTests
     [
         ("Support", "it holds what the tests share"),
         ("Integration", "its tests use the whole Studio"),
+        ("Performance", "it measures the speed of the whole Studio"),
     ];
 
     // A folder counts when it holds a source file, so an empty folder or a build folder does not.

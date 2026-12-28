@@ -3,10 +3,8 @@
 
 using System;
 using System.Linq;
-using System.Threading;
 using System.Threading.Tasks;
 using Avalonia.Controls;
-using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
 using Avalonia.Rendering.Composition;
 using CMiX.Core.Tests.Support;
@@ -40,17 +38,6 @@ public class PreviewReceiverTests : IDisposable
     {
         using var copy = SpoutTextureCopy.Create()!;
         return copy.AdapterLuid;
-    }
-
-    // Runs a test on the UI thread of the Avalonia session, as an AvaloniaFact does. The Log adds its lines on that thread.
-    private static Task OnUiThread(Func<Task> test)
-    {
-        var session = HeadlessUnitTestSession.GetOrStartForAssembly(typeof(PreviewReceiverTests).Assembly);
-        return session.Dispatch(async () =>
-        {
-            await test();
-            return true;
-        }, CancellationToken.None);
     }
 
     [AvaloniaFact]
@@ -116,7 +103,7 @@ public class PreviewReceiverTests : IDisposable
     }
 
     [GpuFact]
-    public Task Tick_ARedSender_ImportsAndUpdatesTheImage() => OnUiThread(async () =>
+    public Task Tick_ARedSender_ImportsAndUpdatesTheImage() => UiThread.Run(async () =>
     {
         using var sender = SpoutTestSender.Create(64, 64, Unorm, Red)!;
         using var map = SpoutTestMap.Create(senderName, (uint)sender.Handle, 64, 64, Unorm);
@@ -148,7 +135,7 @@ public class PreviewReceiverTests : IDisposable
     }
 
     [GpuFact]
-    public Task Tick_AnotherAdapter_GivesOtherGpu() => OnUiThread(async () =>
+    public Task Tick_AnotherAdapter_GivesOtherGpu() => UiThread.Run(async () =>
     {
         var luid = DefaultAdapterLuid();
         luid[0] ^= 0xFF;
@@ -163,7 +150,7 @@ public class PreviewReceiverTests : IDisposable
     });
 
     [GpuFact]
-    public Task Tick_ABadHandle_GivesOtherGpu() => OnUiThread(async () =>
+    public Task Tick_ABadHandle_GivesOtherGpu() => UiThread.Run(async () =>
     {
         using var map = SpoutTestMap.Create(senderName, 0x1234, 64, 64, Unorm);
         var image = new FakePreviewImage { DeviceLuid = DefaultAdapterLuid() };
@@ -176,7 +163,7 @@ public class PreviewReceiverTests : IDisposable
     });
 
     [GpuFact]
-    public Task Tick_TheImportFailsTwice_GivesFailedAndOneLogLine() => OnUiThread(async () =>
+    public Task Tick_TheImportFailsTwice_GivesFailedAndOneLogLine() => UiThread.Run(async () =>
     {
         using var sender = SpoutTestSender.Create(64, 64, Unorm, Red)!;
         using var map = SpoutTestMap.Create(senderName, (uint)sender.Handle, 64, 64, Unorm);
@@ -196,7 +183,7 @@ public class PreviewReceiverTests : IDisposable
     });
 
     [GpuFact]
-    public Task Tick_TheImageIsLost_GivesDeviceLostAndOneLogLine() => OnUiThread(async () =>
+    public Task Tick_TheImageIsLost_GivesDeviceLostAndOneLogLine() => UiThread.Run(async () =>
     {
         using var sender = SpoutTestSender.Create(64, 64, Unorm, Red)!;
         using var map = SpoutTestMap.Create(senderName, (uint)sender.Handle, 64, 64, Unorm);
@@ -215,7 +202,7 @@ public class PreviewReceiverTests : IDisposable
     });
 
     [GpuFact]
-    public Task Tick_TheHolderAbandonsThePreview_GivesFailedThenTheImageAgain() => OnUiThread(async () =>
+    public Task Tick_TheHolderAbandonsThePreview_GivesFailedThenTheImageAgain() => UiThread.Run(async () =>
     {
         using var sender = SpoutTestSender.Create(64, 64, Unorm, Red)!;
         using var map = SpoutTestMap.Create(senderName, (uint)sender.Handle, 64, 64, Unorm);
@@ -241,7 +228,7 @@ public class PreviewReceiverTests : IDisposable
     });
 
     [GpuFact]
-    public Task Tick_TheCopyFailsInChinese_WritesTheWidthThenTheHeight() => OnUiThread(() => LanguageScope.RunInChineseAsync(async () =>
+    public Task Tick_TheCopyFailsInChinese_WritesTheWidthThenTheHeight() => UiThread.Run(() => LanguageScope.RunInChineseAsync(async () =>
     {
         using var sender = SpoutTestSender.Create(64, 32, Unorm, Red)!;
         using var map = SpoutTestMap.Create(senderName, (uint)sender.Handle, 64, 32, Unorm);
@@ -258,7 +245,7 @@ public class PreviewReceiverTests : IDisposable
     }));
 
     [GpuFact]
-    public Task Tick_ASecondTickWhileOneRuns_ReturnsAtOnce() => OnUiThread(async () =>
+    public Task Tick_ASecondTickWhileOneRuns_ReturnsAtOnce() => UiThread.Run(async () =>
     {
         using var sender = SpoutTestSender.Create(64, 64, Unorm, Red)!;
         using var map = SpoutTestMap.Create(senderName, (uint)sender.Handle, 64, 64, Unorm);
@@ -323,7 +310,7 @@ public class PreviewReceiverTests : IDisposable
     }
 
     [GpuFact]
-    public Task Tick_FailsAfterTheLastDetach_WritesNoLogLine() => OnUiThread(async () =>
+    public Task Tick_FailsAfterTheLastDetach_WritesNoLogLine() => UiThread.Run(async () =>
     {
         using var sender = SpoutTestSender.Create(64, 64, Unorm, Red)!;
         using var map = SpoutTestMap.Create(senderName, (uint)sender.Handle, 64, 64, Unorm);
