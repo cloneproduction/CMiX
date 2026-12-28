@@ -62,10 +62,17 @@ public sealed class ModulatorPlayheadReaderTests : IAsyncLifetime
         Assert.Equal(cycle, _reader.PlayheadOf(ModulatorID).Cycle);
     }
 
+    [Fact]
+    public void PlayheadOf_AListWithAThirdNumber_IsThePlayhead()
+    {
+        Receive(PayloadOf(0.25, 3, 1));
+
+        Assert.Equal(new ModulatorPlayhead(0.25, 3, 0), _reader.PlayheadOf(ModulatorID));
+    }
+
     [Theory]
     [InlineData(new double[0])]
     [InlineData(new[] { 0.25 })]
-    [InlineData(new[] { 0.25, 3, 1 })]
     [InlineData(new[] { -0.01, 3 })]
     [InlineData(new[] { 1.01, 3 })]
     [InlineData(new[] { double.NaN, 3 })]

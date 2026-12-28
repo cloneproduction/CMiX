@@ -18,7 +18,7 @@ public sealed class ModulatorPlayheadReader
     // Null when no fresh message holds a good phase and a good cycle.
     public ModulatorPlayhead PlayheadOf(Guid modulatorID)
     {
-        if (_messages.Read($"playhead:{modulatorID}") is not { Values: [>= 0 and <= 1, >= 0 and < int.MaxValue] numbers } message)
+        if (_messages.Read($"playhead:{modulatorID}") is not { Values: [>= 0 and <= 1, >= 0 and < int.MaxValue, ..] numbers } message)
             return null;
 
         return new ModulatorPlayhead(numbers[0], (int)numbers[1], message.AgeMilliseconds);
