@@ -7,11 +7,10 @@ using VL.Model;
 
 namespace CMiX.Engine.Networking;
 
-// Sends a list of numbers to the Studio under a name, once per frame. EngineMessageConnection says where. Only the primary engine sends.
+// Sends a list of numbers to the Studio under a name, once per call. Sync calls it once per frame. Only the primary engine sends.
 [ProcessNode]
 public sealed class EngineMessagePublisher : IDisposable
 {
-    private readonly EngineMessageTarget _target;
     private readonly Publish<Spread<double>> _publish;
     private readonly Subject<Spread<double>> _messages = new();
 
@@ -21,7 +20,6 @@ public sealed class EngineMessagePublisher : IDisposable
 
     public EngineMessagePublisher([Pin(Visibility = PinVisibility.Hidden)] NodeContext nodeContext)
     {
-        _target = EngineMessageTarget.Of(nodeContext);
         _publish = new Publish<Spread<double>>(nodeContext);
     }
 
@@ -31,28 +29,36 @@ public sealed class EngineMessagePublisher : IDisposable
         _messages.Dispose();
     }
 
-    /// <param name="name">Name of the message, the last part of the Redis pub/sub channel. Only the first message of a name goes out in a frame. Not set or empty: sends nothing</param>
+    /// <param name="client">Redis client</param>
+    /// <param name="activationSpace">Prefix of the Redis pub/sub channel. Not set or empty: sends nothing</param>
+    /// <param name="isPrimary">True on the primary engine, false on the other engines</param>
+    /// <param name="name">Name of the message, the last part of the Redis pub/sub channel. Not set or empty: sends nothing</param>
     /// <param name="values">The numbers to send. Not set or empty: sends nothing</param>
-    public void Update(string? name, Spread<double>? values)
+    public void Update(
+        RedisClient? client,
+        string? activationSpace,
+        bool isPrimary,
+        string? name,
+        Spread<double>? values)
     {
-        NameChannel(name);
-        _publish.Update(_target.Client, _redisChannel, _messages, new Optional<SerializationFormat>(SerializationFormat.MessagePack));
+        NameChannel(activationSpace, name);
+        _publish.Update(isPrimary ? client : null, _redisChannel, _messages, new Optional<SerializationFormat>(SerializationFormat.MessagePack));
 
-        if (string.IsNullOrEmpty(name) || values is null || values.Count == 0 || !_target.TakeName(name))
+        if (values is null || values.Count == 0)
             return;
 
         _messages.OnNext(values);
     }
 
-    private void NameChannel(string? name)
+    private void NameChannel(string? activationSpace, string? name)
     {
-        if (name == _name && _target.ActivationSpace == _activationSpace)
+        if (activationSpace == _activationSpace && name == _name)
             return;
 
+        _activationSpace = activationSpace;
         _name = name;
-        _activationSpace = _target.ActivationSpace;
         _redisChannel = null;
-        if (!string.IsNullOrEmpty(name) && !string.IsNullOrEmpty(_activationSpace))
-            _redisChannel = $"{_activationSpace}:engine:{name}";
+        if (!string.IsNullOrEmpty(activationSpace) && !string.IsNullOrEmpty(name))
+            _redisChannel = $"{activationSpace}:engine:{name}";
     }
 }

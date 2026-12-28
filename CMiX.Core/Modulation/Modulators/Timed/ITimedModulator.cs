@@ -2,12 +2,11 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 using CMiX.Core.Tempo;
-using CMiX.Foundation;
 
 namespace CMiX.Core.Modulation.Modulators;
 
 // A modulator that plays over a Timing. The engine playhead reads the Timing, the graph of the Studio reads PlayheadAt.
-public interface ITimedModulator : IControl
+public interface ITimedModulator
 {
     Timing Timing { get; }
 
