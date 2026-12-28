@@ -55,6 +55,26 @@ public class ValueMenuCopyPasteTests
         Assert.Equal(2.5, target.Value);
     }
 
+    [AvaloniaFact]
+    public void CopyThenPaste_OnTheValuesOfAPopup_MovesTheValueAndKeepsThePopupOpen()
+    {
+        var source = new DragValue { Value = 2.5, Minimum = 0, Maximum = 10, ResetCommand = new RelayCommand(() => { }) };
+        var target = new DragValue { Value = 9, Minimum = 0, Maximum = 10, ResetCommand = new RelayCommand(() => { }) };
+        var toggle = Show(new ToggleButtonPopup { Content = "Open", PopupContent = new StackPanel { Children = { source, target } } });
+        var clipboard = new FakeClipboard();
+        ClipboardText.SetClipboard(TopLevel.GetTopLevel(toggle)!, clipboard);
+        toggle.Open();
+        Dispatcher.UIThread.RunJobs();
+
+        Click(Entry(source, "Copy"));
+        Assert.Equal("2.5", clipboard.Text);
+        Assert.True(toggle.IsChecked);
+
+        Click(Entry(target, "Paste"));
+        Assert.Equal(2.5, target.Value);
+        Assert.True(toggle.IsChecked);
+    }
+
     // An error of an async void reaches the dispatcher only when a job of the dispatcher starts it.
     private static void ClickInAJob(MenuItem entry)
     {

@@ -587,11 +587,16 @@ internal sealed class PopupSession : IDisposable
         }
 
         // A click closes the chain up to the first popup that keeps open on a click (PopupClose.ClosesOnClick false).
+        // A context menu is the last popup that closes: its entry acts on a control of the popup under it.
         private void PostCloseOnClick()
         {
             CloseRules? last = null;
             for (var rules = this; rules is not null && PopupClose.GetClosesOnClick(rules.host); rules = rules.parent)
+            {
                 last = rules;
+                if (rules.host is ContextMenu)
+                    break;
+            }
 
             if (last is not null)
                 Dispatcher.UIThread.Post(last.Close);

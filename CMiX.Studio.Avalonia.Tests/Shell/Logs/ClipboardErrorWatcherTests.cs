@@ -18,7 +18,6 @@ using CMiX.UI.Controls.Buttons;
 using CMiX.UI.Controls.Number;
 using CMiX.UI.Controls.Texts;
 using CMiX.UI.Controls.Toggles;
-using CMiX.UI.Popups.Input;
 using CMiX.UI.Tests.Support;
 using CMiX.UI.Values;
 using CommunityToolkit.Mvvm.Input;
@@ -57,7 +56,6 @@ public class ClipboardErrorWatcherTests : IDisposable
         var (log, window, _) = Show();
         var value = Value();
         var toggle = new ToggleButtonPopup { Content = "Open", PopupContent = value };
-        PopupClose.SetClosesOnClick(toggle, false);
         AddOnTop(window, toggle);
         toggle.Open();
         Dispatcher.UIThread.RunJobs();

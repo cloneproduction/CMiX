@@ -19,7 +19,7 @@ using Xunit;
 namespace CMiX.UI.Tests.Popups.Input;
 
 // The submenu of a context menu opens BesideEntry: beside the card of the menu, with its first entry at the height of its entry.
-// A pick in the submenu closes the whole chain. A move into the submenu keeps the menu open.
+// A click in the submenu closes the submenu and the menu, not the popup that holds the owner of the menu. A move into the submenu keeps the menu open.
 public class ContextMenuSubmenuTests
 {
     // The headless screen is 1920 wide. The owner fills a window of that width.
@@ -114,7 +114,7 @@ public class ContextMenuSubmenuTests
     }
 
     [AvaloniaFact]
-    public void Click_OnAnEntryOfASubmenuOfAMenuInAPopup_ClosesTheSubmenuTheMenuAndThePopup()
+    public void Click_OnAnEntryOfASubmenuOfAMenuInAPopup_ClosesTheSubmenuAndTheMenuAndKeepsThePopupOpen()
     {
         var (more, inner) = NewEntries();
         var menu = NewMenu(more);
@@ -140,7 +140,7 @@ public class ContextMenuSubmenuTests
 
         Assert.False(more.IsSubMenuOpen);
         Assert.False(menu.IsOpen);
-        Assert.False(panel.IsOpen);
+        Assert.True(panel.IsOpen);
     }
 
     // A move over the submenu itself does not reach the window, so the point is on the window just under the submenu card.
