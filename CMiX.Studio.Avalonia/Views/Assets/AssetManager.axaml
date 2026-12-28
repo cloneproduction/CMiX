@@ -12,7 +12,7 @@
         <i:Interaction.Behaviors>
             <FileDrop:AssetDropBehavior />
         </i:Interaction.Behaviors>
-        <StackPanel Spacing="{DynamicResource SpacingItem}">
+        <ui:StackPanelSections>
             <ui:ExpanderIndented
                 Header="{ui:Text Images}"
                 IsExpanded="{Binding ImagesIsExpanded}">
@@ -168,6 +168,6 @@
 
                 </ListBox>
             </ui:ExpanderIndented>
-        </StackPanel>
+        </ui:StackPanelSections>
     </Border>
 </UserControl>

@@ -8,7 +8,7 @@
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     d:DesignWidth="400">
 
-    <StackPanel Spacing="{DynamicResource SpacingSM}">
+    <ui:StackPanelSections>
 
         <ui:ListBoxCMiX
             x:Name="prefabListBox"
@@ -82,6 +82,6 @@
 
         </ui:DockPanelPositioned>
 
-    </StackPanel>
+    </ui:StackPanelSections>
 
 </UserControl>

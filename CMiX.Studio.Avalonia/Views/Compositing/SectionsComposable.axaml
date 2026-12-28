@@ -7,7 +7,7 @@
     xmlns:ViewsCompositing="clr-namespace:CMiX.Studio.Avalonia.Views.Compositing"
     xmlns:ui="https://github.com/cloneproduction/CMiX.UI">
 
-    <StackPanel Spacing="{DynamicResource SpacingItem}">
+    <ui:StackPanelSections>
 
         <Modulation:SectionEntityModifiers
             Header="{ui:Text Filters}"
@@ -21,6 +21,6 @@
             IsExpanded="{Binding ModifierIsExpanded}"
             PanelOwner="{Binding PanelOwner, RelativeSource={RelativeSource AncestorType=ViewsCompositing:SectionsComposable}}" />
 
-    </StackPanel>
+    </ui:StackPanelSections>
 
 </UserControl>

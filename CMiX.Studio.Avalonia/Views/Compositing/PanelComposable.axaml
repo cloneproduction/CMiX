@@ -25,7 +25,7 @@
                             IsVisible="{Binding $self.DataContext, Converter={x:Static ObjectConverters.IsNotNull}}" />
                     </ui:StackPanelSections>
                 </Border>
-                <StackPanel Spacing="{DynamicResource SpacingItem}">
+                <ui:StackPanelSections>
                     <ContentPresenter Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}" />
                     <ui:ExpanderIndented
                         Header="{ui:Text 'Worn by'}"
@@ -33,7 +33,7 @@
                         IsExpanded="{Binding WornByIsExpanded, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay}">
                         <ViewsTexturing:TextureResolution DataContext="{Binding TextureResolution}" />
                     </ui:ExpanderIndented>
-                </StackPanel>
+                </ui:StackPanelSections>
             </StackPanel>
         </ControlTemplate>
     </ContentControl.Template>

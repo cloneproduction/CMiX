@@ -16,7 +16,7 @@
         SelectedIndex="{Binding Page}"
         Theme="{StaticResource TabControlVertical}">
         <TabItem Header="{ui:Text Interface}">
-            <StackPanel Spacing="{DynamicResource SpacingItem}">
+            <ui:StackPanelSections>
                 <ui:ExpanderIndented x:Name="languageCard" Header="{ui:Text Language}" Background="{DynamicResource SurfaceCardBrush}">
                     <ui:ComboBoxCaptioned
                         x:Name="languageComboBox"
@@ -36,27 +36,27 @@
                         Caption="Write the render list to the Log"
                         IsChecked="{Binding Interface.LogRenderList, Mode=TwoWay}" />
                 </ui:ExpanderIndented>
-            </StackPanel>
+            </ui:StackPanelSections>
         </TabItem>
         <TabItem Header="{ui:Text 'Save &amp; Load'}">
-            <StackPanel Spacing="{DynamicResource SpacingItem}">
+            <ui:StackPanelSections>
                 <ui:ExpanderIndented x:Name="autoSaveCard" Header="{ui:Text 'Auto Save'}" Background="{DynamicResource SurfaceCardBrush}">
                     <Settings:SettingsAutoSave DataContext="{Binding AutoSave}" />
                 </ui:ExpanderIndented>
-            </StackPanel>
+            </ui:StackPanelSections>
         </TabItem>
         <TabItem Header="{ui:Text Keymap}">
             <Settings:SettingsShortcut DataContext="{Binding Shortcuts}" />
         </TabItem>
         <TabItem Header="{ui:Text Sync}">
-            <StackPanel Spacing="{DynamicResource SpacingItem}" DataContext="{Binding Sync}">
+            <ui:StackPanelSections DataContext="{Binding Sync}">
                 <ui:ExpanderIndented x:Name="statusCard" Header="{ui:Text Status}" Background="{DynamicResource SurfaceCardBrush}">
                     <ViewsNetworking:SettingsSyncStatus />
                 </ui:ExpanderIndented>
                 <ui:ExpanderIndented x:Name="connectionCard" Header="{ui:Text Connection}" Background="{DynamicResource SurfaceCardBrush}">
                     <ViewsNetworking:SettingsSyncConnection />
                 </ui:ExpanderIndented>
-            </StackPanel>
+            </ui:StackPanelSections>
         </TabItem>
     </TabControl>
 

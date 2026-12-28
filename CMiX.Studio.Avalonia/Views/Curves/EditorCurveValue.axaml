@@ -13,7 +13,7 @@
         </Style>
     </UserControl.Styles>
 
-    <StackPanel Spacing="{DynamicResource SpacingSM}">
+    <ui:StackPanelSections>
 
         <!-- The Lead content above the graph. With no Lead, the line hides with its gap. -->
         <ContentPresenter
@@ -94,6 +94,6 @@
 
         </DockPanel>
 
-    </StackPanel>
+    </ui:StackPanelSections>
 
 </UserControl>

@@ -10,7 +10,7 @@
     <ControlTheme x:Key="{x:Type ViewsEntities:SectionEntityTexture}" TargetType="ViewsEntities:SectionEntityTexture">
         <Setter Property="Template">
             <ControlTemplate>
-                <StackPanel Spacing="{DynamicResource SpacingItem}">
+                <ui:StackPanelSections>
 
                     <ui:ExpanderIndented
                         Header="{ui:Text Texture}"
@@ -66,7 +66,7 @@
 
                     </ui:ExpanderIndented>
 
-                </StackPanel>
+                </ui:StackPanelSections>
             </ControlTemplate>
         </Setter>
     </ControlTheme>

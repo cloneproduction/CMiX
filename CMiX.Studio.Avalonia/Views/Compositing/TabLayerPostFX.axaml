@@ -7,13 +7,13 @@
     xmlns:Views="clr-namespace:CMiX.Studio.Avalonia.Views"
     xmlns:ViewsCompositing="clr-namespace:CMiX.Studio.Avalonia.Views.Compositing">
 
-    <StackPanel Spacing="{DynamicResource SpacingItem}">
+    <ui:StackPanelSections>
         <ViewsCompositing:SectionsComposable PanelOwner="{x:Type Compositing:Layer}" />
 
         <Views:AmbientOcclusion DataContext="{Binding AmbientOcclusion}" />
 
         <Views:LocalReflection DataContext="{Binding LocalReflection}" />
 
-    </StackPanel>
+    </ui:StackPanelSections>
 
 </UserControl>

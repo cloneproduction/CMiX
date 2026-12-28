@@ -7,7 +7,7 @@
     xmlns:Views="clr-namespace:CMiX.Studio.Avalonia.Views"
     x:Name="editorStepsValue">
 
-    <StackPanel Spacing="{DynamicResource SpacingSM}">
+    <ui:StackPanelSections>
 
         <ui:EditorSteps
             x:Name="editor"
@@ -68,6 +68,6 @@
 
         </DockPanel>
 
-    </StackPanel>
+    </ui:StackPanelSections>
 
 </UserControl>

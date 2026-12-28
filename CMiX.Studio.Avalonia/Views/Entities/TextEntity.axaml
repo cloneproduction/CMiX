@@ -12,7 +12,7 @@
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     d:DesignWidth="400">
 
-    <StackPanel Spacing="{DynamicResource SpacingItem}">
+    <ui:StackPanelSections>
         <ui:ExpanderIndented Header="{ui:Text Transform}" IsExpanded="{Binding TransformSRTIsExpanded}">
             <Views:TransformSRT DataContext="{Binding TransformSRT}" />
         </ui:ExpanderIndented>
@@ -73,6 +73,6 @@
             </ui:StackPanelSections>
         </ui:ExpanderIndented>
 
-    </StackPanel>
+    </ui:StackPanelSections>
 
 </UserControl>

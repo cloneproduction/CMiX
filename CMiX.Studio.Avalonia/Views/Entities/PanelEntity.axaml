@@ -20,7 +20,7 @@
                 DataContext="{Binding Color}" />
         </Border>
 
-    <StackPanel Spacing="{DynamicResource SpacingItem}">
+    <ui:StackPanelSections>
       
       <ui:ExpanderIndented
           Header="{ui:Text Transform}" IsExpanded="{Binding TransformSRTIsExpanded}">
@@ -44,7 +44,7 @@
         <Views:Mesh DataContext="{Binding Mesh}" />
       </ui:ExpanderIndented>
 
-    </StackPanel>
+    </ui:StackPanelSections>
 
     </StackPanel>
 

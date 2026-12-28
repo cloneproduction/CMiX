@@ -8,12 +8,15 @@
     d:DesignWidth="400"
     d:DesignHeight="600">
 
-    <StackPanel Spacing="{DynamicResource SpacingItem}">
+    <!-- The settings have a padding of their own, so they give the gap above the first section. -->
+    <StackPanel>
 
         <ViewsNetworking:SettingsSync />
 
+        <ui:StackPanelSections>
+
         <ui:ExpanderIndented Header="{ui:Text Peers}" DataContext="{Binding Peer}">
-            <StackPanel Spacing="{DynamicResource SpacingMD}">
+            <ui:StackPanelSections>
                 <Grid ColumnSpacing="{DynamicResource SpacingXS}">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition />
@@ -76,11 +79,11 @@
                         </DataTemplate>
                     </ItemsControl.ItemTemplate>
                 </ItemsControl>
-            </StackPanel>
+            </ui:StackPanelSections>
         </ui:ExpanderIndented>
 
         <ui:ExpanderIndented Header="{ui:Text Statistics}" DataContext="{Binding Peer}">
-            <StackPanel Spacing="{DynamicResource SpacingXS}">
+            <ui:StackPanelSections>
                 <ui:ContentCaptioned Height="{DynamicResource ControlHeightMD}" Caption="Sent Messages">
                     <TextBlock
                         Padding="{DynamicResource PaddingControlTight}"
@@ -111,9 +114,11 @@
                         HorizontalAlignment="Right"
                         Text="{Binding TailId}" />
                 </ui:ContentCaptioned>
-            </StackPanel>
+            </ui:StackPanelSections>
 
         </ui:ExpanderIndented>
+
+        </ui:StackPanelSections>
 
     </StackPanel>
 
