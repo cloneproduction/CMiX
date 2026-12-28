@@ -59,4 +59,22 @@ public class ColorModifierTests : IDisposable
 
         Assert.Equal([first, second, third, "Alpha"], ModulatableCaptions.Of(view));
     }
+
+    // The V of HSV is a brightness, and not a number.
+    [AvaloniaFact]
+    public void ColorMode_HsvInChinese_NamesTheThirdRowBrightness()
+    {
+        var modifier = (ColorModifier)TestServiceProviderFactory.Create().GetRequiredService<ControlFactory>().Create(typeof(ColorModifier));
+        modifier.ColorMode.Value = ColorMode.HSV;
+
+        LanguageScope.RunInChinese(() =>
+        {
+            var view = new ViewColorModifier { DataContext = modifier };
+            windows.Add(new Window { Content = view, Width = 400, Height = 400 }).Show();
+            Dispatcher.UIThread.RunJobs();
+
+            Assert.Contains("亮度", VisibleTexts.Of(view));
+            Assert.DoesNotContain("值", VisibleTexts.Of(view));
+        });
+    }
 }

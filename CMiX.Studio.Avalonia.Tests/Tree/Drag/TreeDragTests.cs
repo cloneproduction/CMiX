@@ -193,7 +193,7 @@ public class TreeDragTests
         {
             var word = UiText.Of(holder.Name.Value);
             Assert.NotEqual(holder.Name.Value, word);
-            Assert.Equal($"移入 {word}。灰色条目不能接收它。按 E 立即展开 图层.001。", TreeDragNote.OfNearCard(look, card, "E"));
+            Assert.Equal($"移入{word}。灰色条目不能接收它。按 E 立即展开图层.001。", TreeDragNote.OfNearCard(look, card, "E"));
         });
     }
 

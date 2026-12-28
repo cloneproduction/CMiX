@@ -84,4 +84,17 @@ public class EditorFloatRangeTests : IDisposable
         var left = Range(editor).TranslatePoint(new Point(0, 0), editor)!.Value.X;
         Assert.Equal(0.0, left);
     }
+
+    [AvaloniaFact]
+    public void Caption_OfTheBandsOfTheFft_NamesTheFrequenciesInTheTwoLanguages()
+    {
+        var modulator = _provider.GetRequiredService<ControlFactory>().Create(typeof(FFTModulator));
+        var view = new CMiX.Studio.Avalonia.Views.FFTModulator { DataContext = modulator };
+        windows.Add(new Window { Content = view, Width = 400, Height = 400 }).Show();
+        string[] TitlesOf() => view.GetVisualDescendants().OfType<EditorFloatRange>().Select(editor => VisibleTexts.Of(editor).First()).ToArray();
+
+        LanguageScope.ChangeTwoTimes(
+            () => Assert.Equal(["低频", "中低频", "中高频", "高频"], TitlesOf()),
+            () => Assert.Equal(["Bass", "Lower Mid", "Higher Mid", "High"], TitlesOf()));
+    }
 }

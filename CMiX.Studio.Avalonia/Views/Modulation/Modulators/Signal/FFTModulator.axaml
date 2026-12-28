@@ -20,7 +20,7 @@
             <Modulation:EditorFloatRange Caption="Bass" DataContext="{Binding BassRange}" />
             <Modulation:EditorFloatRange Caption="Lower Mid" DataContext="{Binding LowerMidRange}" />
             <Modulation:EditorFloatRange Caption="Higher Mid" DataContext="{Binding HigherMidRange}" />
-            <Modulation:EditorFloatRange Caption="High" DataContext="{Binding HighRange}" />
+            <Modulation:EditorFloatRange Caption="ModulatorOutput|High" DataContext="{Binding HighRange}" />
         </ui:StackPanelPositioned>
 
     </ui:StackPanelSections>

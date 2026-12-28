@@ -118,7 +118,7 @@ public class SettingsShortcutTests : IDisposable
         var row = Box(view, "List.Rename").GetVisualAncestors().OfType<CMiX.UI.Controls.Parts.ContentCaptioned>().First();
 
         LanguageScope.ChangeTwoTimes(state,
-            () => Assert.Equal("Delete 也是 移除 的快捷键。", ToolTip.GetTip(row)),
+            () => Assert.Equal("Delete 也是\"移除\"的快捷键。", ToolTip.GetTip(row)),
             () => Assert.Equal("Delete is also the gesture of Remove.", ToolTip.GetTip(row)));
     }
 

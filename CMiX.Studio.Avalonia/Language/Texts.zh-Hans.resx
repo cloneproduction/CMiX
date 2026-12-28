@@ -149,7 +149,7 @@
     <value>环境光遮蔽</value>
   </data>
   <data name="Amount" xml:space="preserve">
-    <value>数量</value>
+    <value>程度</value>
   </data>
   <data name="Amplitude" xml:space="preserve">
     <value>振幅</value>
@@ -1429,7 +1429,7 @@
     <value>斜体</value>
   </data>
   <data name="Iteration Zoom" xml:space="preserve">
-    <value>迭代缩放</value>
+    <value>迭代变焦</value>
   </data>
   <data name="Iterations" xml:space="preserve">
     <value>迭代次数</value>
@@ -1654,7 +1654,7 @@
     <value>灰度圆点</value>
   </data>
   <data name="Luma Weight" xml:space="preserve">
-    <value>亮度权重</value>
+    <value>灰度权重</value>
   </data>
   <data name="Luminance" xml:space="preserve">
     <value>亮度</value>
@@ -1830,9 +1830,6 @@
   <data name="Modifiers" xml:space="preserve">
     <value>修改器</value>
   </data>
-  <data name="Modifier|Zoom" xml:space="preserve">
-    <value>变焦</value>
-  </data>
   <data name="Modulator" xml:space="preserve">
     <value>调制器</value>
   </data>
@@ -1870,10 +1867,10 @@
     <value>下移</value>
   </data>
   <data name="Move into {0}. Grey entries can not take it." xml:space="preserve">
-    <value>移入 {0}。灰色条目不能接收它。</value>
+    <value>移入{0}。灰色条目不能接收它。</value>
   </data>
   <data name="Move into {0}. Grey entries can not take it. {1} opens {2} now." xml:space="preserve">
-    <value>移入 {0}。灰色条目不能接收它。按 {1} 立即展开 {2}。</value>
+    <value>移入{0}。灰色条目不能接收它。按 {1} 立即展开{2}。</value>
   </data>
   <data name="Move point" xml:space="preserve">
     <value>移动点</value>
@@ -1973,6 +1970,9 @@
   </data>
   <data name="NoiseKind|Gradient" xml:space="preserve">
     <value>梯度</value>
+  </data>
+  <data name="NoiseKind|Value" xml:space="preserve">
+    <value>值</value>
   </data>
   <data name="NoiseKind|White" xml:space="preserve">
     <value>白噪波</value>
@@ -2659,19 +2659,19 @@
     <value>选择文件夹</value>
   </data>
   <data name="Select a point that is not an end." xml:space="preserve">
-    <value>请选择非端点的点</value>
+    <value>请选择非端点的点。</value>
   </data>
   <data name="Select an entry that can move down." xml:space="preserve">
-    <value>请选择可以下移的条目</value>
+    <value>请选择可以下移的条目。</value>
   </data>
   <data name="Select an entry that can move up." xml:space="preserve">
-    <value>请选择可以上移的条目</value>
+    <value>请选择可以上移的条目。</value>
   </data>
   <data name="Select an entry to duplicate." xml:space="preserve">
-    <value>请选择要复制副本的条目</value>
+    <value>请选择要复制副本的条目。</value>
   </data>
   <data name="Select an entry to remove." xml:space="preserve">
-    <value>请选择要移除的条目</value>
+    <value>请选择要移除的条目。</value>
   </data>
   <data name="Select an item in the tree" xml:space="preserve">
     <value>请在树中选择一个条目</value>
@@ -3268,7 +3268,7 @@
     <value>有效位置</value>
   </data>
   <data name="Value" xml:space="preserve">
-    <value>值</value>
+    <value>亮度</value>
   </data>
   <data name="Value Range" xml:space="preserve">
     <value>亮度范围</value>
@@ -3412,7 +3412,7 @@
     <value>黄色</value>
   </data>
   <data name="Zoom" xml:space="preserve">
-    <value>缩放</value>
+    <value>变焦</value>
   </data>
   <data name="Zoom Modifier" xml:space="preserve">
     <value>变焦修改器</value>
@@ -3430,7 +3430,7 @@
     <value>已连接 {0} 台设备</value>
   </data>
   <data name="{0} is also the gesture of {1}." xml:space="preserve">
-    <value>{0} 也是 {1} 的快捷键。</value>
+    <value>{0} 也是"{1}"的快捷键。</value>
   </data>
   <data name="{0} missing asset(s)" xml:space="preserve">
     <value>缺失 {0} 个资源</value>
