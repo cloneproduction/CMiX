@@ -323,7 +323,10 @@ internal static class ShownTexts
         }
 
         foreach (var kind in TreeKinds.All)
+        {
             yield return new ShownText(kind.Label, Table, nameof(TreeKinds));
+            yield return new ShownText(kind.LabelInText, Table, nameof(TreeKinds));
+        }
 
         foreach (var choice in PanelChoice.All)
             yield return new ShownText(choice.Name, Table, nameof(PanelChoice));

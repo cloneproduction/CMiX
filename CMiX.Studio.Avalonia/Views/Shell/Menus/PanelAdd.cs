@@ -22,6 +22,7 @@ using CMiX.UI.Menus;
 using CMiX.UI.Popups.Frames;
 using CMiX.UI.Popups.Input;
 using CMiX.UI.Popups.Placement;
+using CMiX.UI.Search;
 
 namespace CMiX.Studio.Avalonia.Views.Shell.Menus;
 
@@ -163,8 +164,9 @@ public sealed class PanelAdd
 
     private bool Prepare(Control scope, IReadOnlyList<TreeAddGroup> groups, string? header)
     {
-        var adds = FlatGroupOf(groups);
-        if (adds.Items.Count == 0)
+        var everyAdd = ItemsOf(groups).ToList();
+        var adds = everyAdd.Where(HasPlace).ToList();
+        if (adds.Count == 0)
             return false;
 
         Close();
@@ -174,7 +176,8 @@ public sealed class PanelAdd
         list.KindIconKey = IconKeyOf;
         list.KindIconBrush = kind => IconBrushOf(tone, kind);
         recentAdds = RecentAddsOf(scope);
-        list.Groups = WithRecentFirst([adds], recentAdds, IdOf);
+        list.NoMatchText = text => ReasonOf(text, everyAdd);
+        list.Groups = WithRecentFirst([new PickerGroup(string.Empty, adds)], recentAdds, IdOf);
         return true;
     }
 
@@ -209,26 +212,37 @@ public sealed class PanelAdd
         Dispatcher.UIThread.Post(() => add?.Execute?.Invoke());
     }
 
-    // One group with no header: the basic adds in their order, then every other add from A to Z by its shown name.
-    // An add that the target cannot take is left out.
-    private static PickerGroup FlatGroupOf(IReadOnlyList<TreeAddGroup> groups)
+    // The basic adds in their order, then every other add from A to Z by its shown name.
+    private static IEnumerable<PickerItem> ItemsOf(IReadOnlyList<TreeAddGroup> groups)
     {
         var basics = groups.Where(group => group.IsBasic).SelectMany(DirectAddsOf);
         var others = groups.Where(group => !group.IsBasic).SelectMany(DirectAddsOf)
             .Concat(groups.SelectMany(HeldAddsOf))
             .OrderBy(item => item.Text, UiText.Order());
 
-        return new PickerGroup(string.Empty, [.. basics, .. others]);
+        return basics.Concat(others);
     }
+
+    private static bool HasPlace(PickerItem item) => item.Value is TreeAdd { Enabled: true };
+
+    // What to select for the best match that has no place at the target. Null when there is none.
+    private static string? ReasonOf(string search, IEnumerable<PickerItem> items) =>
+        items
+            .Where(item => !HasPlace(item))
+            .Select(item => (Add: (TreeAdd)item.Value!, Rank: SearchRules.RankOf(search, item.Text, item.EnglishText, item.Path)))
+            .Where(match => match.Rank != SearchRank.None)
+            .OrderBy(match => match.Rank)
+            .Select(match => TreeAddText.SelectFirst(match.Add))
+            .FirstOrDefault(reason => reason is not null);
 
     // The adds that the group holds itself. Their label is the header of the group.
     private static IEnumerable<PickerItem> DirectAddsOf(TreeAddGroup group) =>
-        group.Items.Where(item => item.Group is null && item.Enabled).Select(item => ItemOf(item, group, group));
+        group.Items.Where(item => item.Group is null).Select(item => ItemOf(item, group, group));
 
     // The adds in the groups inside the group, for example its categories. Their label is the header of that inner group.
     private static IEnumerable<PickerItem> HeldAddsOf(TreeAddGroup group) =>
         group.Items.Select(item => item.Group).OfType<TreeAddGroup>()
-            .SelectMany(inner => inner.Leaves.Where(item => item.Enabled).Select(item => ItemOf(item, group, inner)));
+            .SelectMany(inner => inner.Leaves.Select(item => ItemOf(item, group, inner)));
 
     private static PickerItem ItemOf(TreeAdd add, TreeAddGroup top, TreeAddGroup nearest) =>
         new(add.Header, add)

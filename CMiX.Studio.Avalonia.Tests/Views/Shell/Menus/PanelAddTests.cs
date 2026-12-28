@@ -269,14 +269,77 @@ public class PanelAddTests : IDisposable
         Assert.NotEmpty(TextsWithLabel(setup, "Noise"));
     }
 
-    // Orbit goes only on a camera.
-    [AvaloniaFact]
-    public void Type_ATypeThatTheTargetCannotTake_FindsNothing()
+    private static TextBlock NoMatchLineOf(Shown setup) =>
+        setup.Panel.List.GetVisualDescendants().OfType<TextBlock>().Single(part => part.Name == "PART_NoMatch");
+
+    private static TreeNode AnImageOf(Shown setup)
+    {
+        setup.Scene.Project.CompositionManager.AddItem(typeof(CMiX.Core.Texturing.Sources.Image));
+        return setup.Scene.All().Single(node => node.Item is CMiX.Core.Texturing.Sources.Image);
+    }
+
+    [AvaloniaTheory]
+    [InlineData("orbit", "Orbit: select a camera first")]
+    [InlineData("alpha mod", "Alpha: select a group or a scene first")]
+    [InlineData("grid mod", "Grid: select an entity or a light first")]
+    [InlineData("zzz", "No match")]
+    public void Search_ATypeWithNoPlaceOnAnImage_SaysWhatToSelect(string text, string line)
     {
         var setup = Show();
 
-        Assert.Empty(FoundIds(setup, "orbit"));
-        Assert.True(setup.Panel.List.GetVisualDescendants().OfType<Control>().Single(part => part.Name == "PART_NoMatch").IsVisible);
+        Assert.Empty(FoundIds(setup, text, AnImageOf(setup)));
+
+        Assert.True(NoMatchLineOf(setup).IsVisible);
+        Assert.Equal(line, NoMatchLineOf(setup).Text);
+    }
+
+    [AvaloniaFact]
+    public void Search_OrbitOnAnImage_SaysToSelectACamera()
+    {
+        var setup = Show();
+        var image = AnImageOf(setup);
+        Assert.Empty(FoundIds(setup, "orbit", image));
+        Assert.Equal("Orbit: select a camera first", NoMatchLineOf(setup).Text);
+
+        // The line is no entry: the keys do nothing on it.
+        foreach (var key in new[] { Key.Down, Key.Up, Key.Enter })
+            SearchBoxOf(setup).RaiseEvent(new KeyEventArgs { RoutedEvent = InputElement.KeyDownEvent, Key = key });
+        Dispatcher.UIThread.RunJobs();
+
+        Assert.True(setup.Panel.IsOpen);
+        Assert.Equal(-1, setup.Panel.List.HighlightedIndex);
+        Assert.Empty(setup.Panel.List.EntryVisuals);
+
+        LanguageScope.RunInChinese(() =>
+        {
+            Assert.Empty(FoundIds(setup, "环绕", image));
+            Assert.Equal("环绕：请先选择一个摄像机", NoMatchLineOf(setup).Text);
+        });
+    }
+
+    // Grid is a texture that an image takes beside it, and a modifier that it does not take.
+    [AvaloniaFact]
+    public void Search_AMatchBesideATypeWithNoPlace_ShowsNoReason()
+    {
+        var setup = Show();
+
+        Assert.NotEmpty(FoundIds(setup, "grid", AnImageOf(setup)));
+
+        Assert.False(NoMatchLineOf(setup).IsVisible);
+    }
+
+    [AvaloniaFact]
+    public void Search_ALongReason_ShowsItWhole()
+    {
+        var setup = Show();
+        FoundIds(setup, "circular spread");
+        setup.Window.UpdateLayout();
+
+        var line = NoMatchLineOf(setup);
+        Assert.Equal("Circular Spread: select an entity or a light first", line.Text);
+        Assert.True(line.Bounds.Width <= setup.Panel.List.Bounds.Width);
+        Assert.All(line.TextLayout.TextLines, part => Assert.True(part.Width <= line.Bounds.Width - line.Padding.Left - line.Padding.Right + 0.5));
+        Assert.True(line.Bounds.Height >= line.TextLayout.Height);
     }
 
     [AvaloniaTheory]
@@ -646,9 +709,9 @@ public class PanelAddTests : IDisposable
     }
 
     // The ids of the entries that a search shows, in order.
-    private static string[] FoundIds(Shown setup, string text)
+    private static string[] FoundIds(Shown setup, string text, TreeNode? node = null)
     {
-        OpenUnderCursor(setup);
+        OpenUnderCursor(setup, node: node);
         SearchBoxOf(setup).Text = text;
         Dispatcher.UIThread.RunJobs();
 

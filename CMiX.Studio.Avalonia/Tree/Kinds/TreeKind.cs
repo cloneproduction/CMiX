@@ -5,4 +5,8 @@ using System;
 
 namespace CMiX.Studio.Avalonia.Tree.Kinds;
 
-public sealed record TreeKind(Type Type, TreeCategory Category, string IconKey, string AddId, string Label);
+public sealed record TreeKind(Type Type, TreeCategory Category, string IconKey, string AddId, string Label)
+{
+    // One row of the kind inside a sentence: "a camera".
+    public required string LabelInText { get; init; }
+}

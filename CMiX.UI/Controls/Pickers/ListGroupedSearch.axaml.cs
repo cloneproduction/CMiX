@@ -109,6 +109,9 @@ public partial class ListGroupedSearch : UserControl, IPickerEntries
     // The color of the kind icon of an entry, from the Kind of the group. The icon has the color of its text when it gives null.
     public Func<object?, IBrush?>? KindIconBrush { get; set; }
 
+    // Gives the line that shows when a search finds no entry, from the search text. The line is No match when it gives null.
+    public Func<string, string?>? NoMatchText { get; set; }
+
     private Func<PickerItem, Control?>? trailingContent;
 
     // Gives the control at the end of each entry, one per item, or null for no control. It shows while the pointer is over the entry.
@@ -258,6 +261,17 @@ public partial class ListGroupedSearch : UserControl, IPickerEntries
         entries.AddRange(ranked);
         OrderVisuals(ranked);
         PART_NoMatch.IsVisible = ranked.Count == 0;
+        if (ranked.Count == 0)
+            ShowNoMatchText();
+    }
+
+    // The style of the line gives No match.
+    private void ShowNoMatchText()
+    {
+        if (NoMatchText?.Invoke(SearchText) is { } text)
+            PART_NoMatch.Text = text;
+        else
+            PART_NoMatch.ClearValue(TextBlock.TextProperty);
     }
 
     private Dictionary<PickerItem, int> PlacesOfItems()

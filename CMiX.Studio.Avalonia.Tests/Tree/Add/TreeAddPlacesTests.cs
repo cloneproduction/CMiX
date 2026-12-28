@@ -260,4 +260,12 @@ public class TreeAddPlacesTests
         if (place is not null)
             Assert.Equal(category, place.Owner.Lists.Single(list => ReferenceEquals(list.Manager, place.Place.List)).Category);
     }
+
+    // Every modifier has an owner, so the Add panel can always say what to select.
+    [Fact]
+    public void OwnersOf_EveryModifier_GivesOneOrTwoKinds()
+    {
+        Assert.All(AddableTypes.AllModifiers(), type => Assert.InRange(TreeAddPlaces.OwnersOf(type).Count, 1, 2));
+        Assert.Empty(TreeAddPlaces.OwnersOf(typeof(CMiX.Core.Texturing.Filters.Blur)));
+    }
 }

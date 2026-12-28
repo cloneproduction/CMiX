@@ -20,16 +20,16 @@ namespace CMiX.Studio.Avalonia.Tests.Tree.Kinds;
 public class TreeKindTests
 {
     [Theory]
-    [InlineData(typeof(Composition), TreeCategory.Composable, TreeIcons.CompositionKey, "entry.add-composition", "Composition")]
-    [InlineData(typeof(Layer), TreeCategory.Composable, TreeIcons.LayerKey, "entry.add-layer", "Layer")]
-    [InlineData(typeof(Entity), TreeCategory.Entity, TreeIcons.EntityKey, "entry.add-entity", "Entity")]
-    [InlineData(typeof(FullscreenQuad), TreeCategory.Entity, TreeIcons.FullscreenQuadKey, "entry.add-fullscreen-quad", "Fullscreen Quad")]
-    [InlineData(typeof(TextEntity), TreeCategory.Entity, TreeIcons.TextEntityKey, "entry.add-text-entity", "Text")]
-    [InlineData(typeof(Camera), TreeCategory.Camera, TreeIcons.CameraKey, "entry.add-camera", "Camera")]
-    [InlineData(typeof(LightEntity), TreeCategory.Light, TreeIcons.LightKey, "entry.add-light", "Light")]
-    public void Of_AClosedContentType_GivesItsLine(Type type, TreeCategory category, string iconKey, string addId, string label)
+    [InlineData(typeof(Composition), TreeCategory.Composable, TreeIcons.CompositionKey, "entry.add-composition", "Composition", "a group")]
+    [InlineData(typeof(Layer), TreeCategory.Composable, TreeIcons.LayerKey, "entry.add-layer", "Layer", "a scene")]
+    [InlineData(typeof(Entity), TreeCategory.Entity, TreeIcons.EntityKey, "entry.add-entity", "Entity", "an entity")]
+    [InlineData(typeof(FullscreenQuad), TreeCategory.Entity, TreeIcons.FullscreenQuadKey, "entry.add-fullscreen-quad", "Fullscreen Quad", "a fullscreen quad")]
+    [InlineData(typeof(TextEntity), TreeCategory.Entity, TreeIcons.TextEntityKey, "entry.add-text-entity", "Text", "a text")]
+    [InlineData(typeof(Camera), TreeCategory.Camera, TreeIcons.CameraKey, "entry.add-camera", "Camera", "a camera")]
+    [InlineData(typeof(LightEntity), TreeCategory.Light, TreeIcons.LightKey, "entry.add-light", "Light", "a light")]
+    public void Of_AClosedContentType_GivesItsLine(Type type, TreeCategory category, string iconKey, string addId, string label, string labelInText)
     {
-        Assert.Equal(new TreeKind(type, category, iconKey, addId, label), TreeKinds.Of(type));
+        Assert.Equal(new TreeKind(type, category, iconKey, addId, label) { LabelInText = labelInText }, TreeKinds.Of(type));
     }
 
     [Fact]

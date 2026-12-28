@@ -718,6 +718,20 @@ public class ListGroupedSearchTests
     }
 
     [AvaloniaFact]
+    public void Type_TextWithNoMatch_ShowsTheNoMatchTextOfTheOwnerElseNoMatch()
+    {
+        var (_, list, _) = Show();
+        list.NoMatchText = text => text == "orbiter" ? "Select a camera first" : null;
+        var line = list.GetVisualDescendants().OfType<TextBlock>().Single(text => text.Name == "PART_NoMatch");
+
+        Type(list, "orbiter");
+        Assert.Equal("Select a camera first", line.Text);
+
+        Type(list, "zzz");
+        Assert.Equal("No match", line.Text);
+    }
+
+    [AvaloniaFact]
     public void Press_DownAndUp_MoveTheHighlightOverTheEntriesAndSkipTheHeaders()
     {
         var (_, list, _) = Show();

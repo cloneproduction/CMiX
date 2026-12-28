@@ -15,17 +15,17 @@ namespace CMiX.Studio.Avalonia.Tree.Kinds;
 // The closed content types of the tree. A modifier, a modulator, a filter and a texture are open sets: they have no line here.
 public static class TreeKinds
 {
-    private static readonly TreeKind entity = new(typeof(Entity), TreeCategory.Entity, TreeIcons.EntityKey, TreeAddIds.Entity, "Entity");
+    private static readonly TreeKind entity = new(typeof(Entity), TreeCategory.Entity, TreeIcons.EntityKey, TreeAddIds.Entity, "Entity") { LabelInText = "an entity" };
 
     public static readonly IReadOnlyList<TreeKind> All =
     [
-        new TreeKind(typeof(Composition), TreeCategory.Composable, TreeIcons.CompositionKey, TreeAddIds.Composition, "Composition"),
-        new TreeKind(typeof(Layer), TreeCategory.Composable, TreeIcons.LayerKey, TreeAddIds.Layer, "Layer"),
+        new TreeKind(typeof(Composition), TreeCategory.Composable, TreeIcons.CompositionKey, TreeAddIds.Composition, "Composition") { LabelInText = "a group" },
+        new TreeKind(typeof(Layer), TreeCategory.Composable, TreeIcons.LayerKey, TreeAddIds.Layer, "Layer") { LabelInText = "a scene" },
         entity,
-        new TreeKind(typeof(FullscreenQuad), TreeCategory.Entity, TreeIcons.FullscreenQuadKey, TreeAddIds.FullscreenQuad, "Fullscreen Quad"),
-        new TreeKind(typeof(TextEntity), TreeCategory.Entity, TreeIcons.TextEntityKey, TreeAddIds.TextEntity, "Text"),
-        new TreeKind(typeof(Camera), TreeCategory.Camera, TreeIcons.CameraKey, TreeAddIds.Camera, "Camera"),
-        new TreeKind(typeof(LightEntity), TreeCategory.Light, TreeIcons.LightKey, TreeAddIds.Light, "Light"),
+        new TreeKind(typeof(FullscreenQuad), TreeCategory.Entity, TreeIcons.FullscreenQuadKey, TreeAddIds.FullscreenQuad, "Fullscreen Quad") { LabelInText = "a fullscreen quad" },
+        new TreeKind(typeof(TextEntity), TreeCategory.Entity, TreeIcons.TextEntityKey, TreeAddIds.TextEntity, "Text") { LabelInText = "a text" },
+        new TreeKind(typeof(Camera), TreeCategory.Camera, TreeIcons.CameraKey, TreeAddIds.Camera, "Camera") { LabelInText = "a camera" },
+        new TreeKind(typeof(LightEntity), TreeCategory.Light, TreeIcons.LightKey, TreeAddIds.Light, "Light") { LabelInText = "a light" },
     ];
 
     private static readonly IReadOnlyDictionary<Type, TreeKind> byType = All.ToDictionary(kind => kind.Type);

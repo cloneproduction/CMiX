@@ -36,6 +36,10 @@ public sealed record TreeAddPlaces(TreeAddPlace? Default, TreeAddPlace? Other)
         return new TreeAddPlace(new ListPlace(list.Manager, CountOf(list)), scene, Role: null, IsInNewScene: false);
     }
 
+    // The kinds of rows that take a modifier. A modifier never goes to a parent. Every other type goes to a parent, so it gives none.
+    public static IReadOnlyList<TreeKind> OwnersOf(Type type) =>
+        TreeKinds.All.Where(kind => AddableTypes.ForOwner(kind.Type).Contains(type)).ToList();
+
     // The types that a list of the tree takes from an add. A stack takes a content in a new scene.
     // The inspector adds the mask and the maps of an entity.
     public static IEnumerable<Type> TypesOf(TreeList list)
