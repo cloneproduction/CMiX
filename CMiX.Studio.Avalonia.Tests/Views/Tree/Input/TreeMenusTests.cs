@@ -128,13 +128,12 @@ public class TreeMenusTests : IDisposable
         return point;
     }
 
-    private static void PointBesideTree(Scene screen)
+    // The tree keeps the keys while the pointer is outside the window.
+    private static void PointOutsideTheWindow(Scene screen)
     {
-        var view = screen.View;
-        var right = view.TranslatePoint(new Point(view.Bounds.Width, 0), screen.Window)!.Value.X;
-        screen.Window.MouseMove(new Point(right + 10, 10));
+        screen.Window.MouseMove(new Point(-50, -50));
         Settle(screen.Window);
-        Assert.False(view.IsPointerOver);
+        Assert.False(screen.View.IsPointerOver);
     }
 
     private static Control AddEntry(Scene screen, string text) => PanelAddEntries.Reveal(screen.Window, screen.View.MenuAddPanel, text);
@@ -234,11 +233,11 @@ public class TreeMenusTests : IDisposable
     }
 
     [AvaloniaFact]
-    public void ShiftA_PointerOutsideTheTree_PutsTheSearchFieldOnTheMiddleOfTheTargetEntry()
+    public void ShiftA_PointerOutsideTheWindow_PutsTheSearchFieldOnTheMiddleOfTheTargetEntry()
     {
         var screen = Show();
         MoveCursorDown(screen);
-        PointBesideTree(screen);
+        PointOutsideTheWindow(screen);
 
         PressShiftA(screen);
         Settle(screen.Window);
@@ -262,11 +261,11 @@ public class TreeMenusTests : IDisposable
     }
 
     [AvaloniaFact]
-    public void W_PointerOutsideTheTree_OpensTheMenuOnTheTargetEntry()
+    public void W_PointerOutsideTheWindow_OpensTheMenuOnTheTargetEntry()
     {
         var screen = Show();
         MoveCursorDown(screen);
-        PointBesideTree(screen);
+        PointOutsideTheWindow(screen);
 
         screen.Window.Press(PhysicalKey.W);
 
