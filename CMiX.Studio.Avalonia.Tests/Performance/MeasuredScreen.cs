@@ -1,0 +1,138 @@
+// SPDX-FileCopyrightText: 2017-2026 CloneProduction Shanghai Company Limited and CMiX contributors
+// SPDX-License-Identifier: LGPL-3.0-or-later
+
+using Avalonia.Headless;
+using Avalonia.Threading;
+using Avalonia.VisualTree;
+using CMiX.Core.Compositing;
+using CMiX.Core.Persistence;
+using CMiX.Core.Tests.Support;
+using CMiX.Foundation;
+using CMiX.Foundation.Undo;
+using CMiX.Studio.Avalonia.Shell.Persistence;
+using CMiX.Studio.Avalonia.Shell.Windows;
+using CMiX.Studio.Avalonia.Tests.Support;
+using CMiX.Studio.Avalonia.Tree;
+using CMiX.Studio.Avalonia.Tree.Nodes;
+using CMiX.Studio.Avalonia.Views.Shell.Windows;
+using CMiX.Studio.Avalonia.Views.Tree;
+using CMiX.UI.Themes;
+using Microsoft.Extensions.DependencyInjection;
+using Xunit;
+
+namespace CMiX.Studio.Avalonia.Tests.Performance;
+
+// The main window with an opened fake project: the tree on the left, the inspector on the right. Every entry is closed at the start.
+internal sealed class MeasuredScreen : IDisposable
+{
+    private readonly TestWindows windows;
+
+    private MeasuredScreen(TestWindows windows, MeasuredProject project, IServiceProvider provider, MainWindow window, Main viewModel)
+    {
+        this.windows = windows;
+        Project = project;
+        Provider = provider;
+        Window = window;
+        ViewModel = viewModel;
+        Input = new MeasuredInput(window);
+        View = window.GetVisualDescendants().OfType<PanelProjectTree>().Single();
+    }
+
+    public MeasuredProject Project { get; }
+    public IServiceProvider Provider { get; }
+    public MainWindow Window { get; }
+    public Main ViewModel { get; }
+    public MeasuredInput Input { get; }
+    public PanelProjectTree View { get; }
+    public ProjectTree Tree => ViewModel.ProjectTree;
+    public UndoManager UndoManager => Provider.GetRequiredService<UndoManager>();
+    public IReadOnlyList<Composition> Compositions => ViewModel.Project.CompositionManager.ManagerData.Items.Cast<Composition>().ToList();
+
+    // The project comes from a file, as the operator opens it.
+    public static MeasuredScreen Show(MeasuredProject project)
+    {
+        using var folder = TempFolder.Create("measuredscreen");
+        var path = project.Save(folder.Path);
+
+        var windows = new TestWindows();
+        var (provider, window, viewModel) = windows.ShowMainWindow();
+        provider.GetRequiredService<ProjectSession>().LoadProject(ProjectSerializer.Load(path));
+        TestServiceProviderFactory.Pump();
+        return new MeasuredScreen(windows, project, provider, window, viewModel);
+    }
+
+    public void Dispose()
+    {
+        windows.Dispose();
+        Dispatcher.UIThread.RunJobs();
+    }
+
+    public static IReadOnlyList<Layer> LayersOf(Composition composition) => composition.LayerManager.ManagerData.Items.Cast<Layer>().ToList();
+
+    public TreeNode NodeOf(IControl item) => TreeWalk.FindNode(Tree.Roots, node => ReferenceEquals(node.Item, item))!;
+
+    public void OpenEveryEntry() => TestServiceProviderFactory.ExpandAll(Tree);
+
+    // The compositions stay open, so the layers show.
+    public void CloseEveryLayer()
+    {
+        foreach (var node in TreeWalk.AllEntries(Tree.Roots))
+            node.IsExpanded = node.Item is Composition;
+    }
+
+    // The window at rest with a fresh frame: each entry is at its place. The entries slide again after it.
+    public void Settle()
+    {
+        View.Entries.MoveDuration = TimeSpan.Zero;
+        View.Entries.ApplyTreeChanges();
+        foreach (var entry in View.Entries.RealizedEntries)
+            TreeEntrySlide.Snap(entry);
+        // The first frame takes the drawing of the work before. The second one takes the drawing of now, so nothing waits.
+        TreeDragMouse.Render(Window);
+        AvaloniaHeadlessPlatform.ForceRenderTimerTick();
+        View.Entries.MoveDuration = ThemeMotion.Duration;
+    }
+
+    // The entry goes near the top of the view, under the zone of the automatic scroll.
+    public void ScrollToTop(TreeNode node)
+    {
+        View.Entries.ApplyTreeChanges();
+        Window.UpdateLayout();
+        View.Context.ScrollTo(View.Entries.Bounds.Y + View.Entries.Layout.PlaceOf(TreeKeys.Of(node))!.Y - 2 * View.Entries.Sizes.Pitch);
+        Window.UpdateLayout();
+    }
+
+    // The command of Ctrl+Z, and the layout that it causes.
+    public void Undo()
+    {
+        Assert.True(ViewModel.UndoCommand.CanExecute(null));
+        ViewModel.UndoCommand.Execute(null);
+        TestServiceProviderFactory.Pump();
+    }
+
+    public void Redo()
+    {
+        Assert.True(ViewModel.RedoCommand.CanExecute(null));
+        ViewModel.RedoCommand.Execute(null);
+        TestServiceProviderFactory.Pump();
+    }
+
+    public void UndoEverything()
+    {
+        while (UndoManager.CanUndo)
+            Undo();
+    }
+
+    // The tree shows each entry of the project at its place, and no removed entry.
+    public void AssertShowsTheProject()
+    {
+        var entries = View.Entries;
+        Assert.Equal(TreeWalk.VisibleEntries(Tree.Roots), entries.ShownNodes());
+        foreach (var control in entries.RealizedEntries)
+        {
+            var node = Assert.IsType<TreeNode>(control.DataContext);
+            Assert.Same(node, TreeWalk.NearestInTree(node));
+            Assert.Equal(entries.Layout.PlaceOf(TreeKeys.Of(node))!.Y, PanelTreeEntries.GetTop(control));
+        }
+    }
+}

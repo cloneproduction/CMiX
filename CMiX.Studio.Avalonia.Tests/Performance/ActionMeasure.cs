@@ -38,19 +38,31 @@ internal sealed class ActionMeasure
         }
     }
 
-    public MeasureResult Run()
+    public MeasureResult Run() => RunInTurn([this])[0];
+
+    // For actions that follow each other, as a drop, its undo and its redo. One turn calls each action once.
+    // The slowest action gives the number of turns.
+    public static IReadOnlyList<MeasureResult> RunInTurn(IReadOnlyList<ActionMeasure> actions)
     {
-        var file = ResultFile;
-        var warmUp = Enumerable.Range(0, WarmUpCalls).Select(MeasureCall).ToList();
+        var files = actions.Select(action => action.ResultFile).ToList();
+        var warmUp = MeasureTurns(actions, 0, WarmUpCalls);
 
         // The garbage of the warm up and of the action before is not part of the measure.
         GC.Collect();
-        var calls = Enumerable.Range(WarmUpCalls, CallsFor(warmUp.Min(call => call.Time))).Select(MeasureCall).ToList();
+        var slowest = actions.Select((_, i) => warmUp.Min(turn => turn[i].Time)).Max();
+        var turns = MeasureTurns(actions, WarmUpCalls, CallsFor(slowest));
 
-        var result = ResultOf(calls);
-        Write(result, file);
-        return result;
+        var results = actions.Select((_, i) => ResultOf(turns.Select(turn => turn[i]).ToList())).ToList();
+        for (var i = 0; i < actions.Count; i++)
+            actions[i].Write(results[i], files[i]);
+        return results;
     }
+
+    // Calls the actions with no result, so their code is fast in the measures after it. A small project is enough.
+    public static void WarmUp(IReadOnlyList<ActionMeasure> actions, int turns) => MeasureTurns(actions, 0, turns);
+
+    private static List<Call[]> MeasureTurns(IReadOnlyList<ActionMeasure> actions, int first, int count) =>
+        Enumerable.Range(first, count).Select(number => actions.Select(action => action.MeasureCall(number)).ToArray()).ToList();
 
     private static int CallsFor(TimeSpan time)
     {

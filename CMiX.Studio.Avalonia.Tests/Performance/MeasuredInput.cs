@@ -1,0 +1,53 @@
+// SPDX-FileCopyrightText: 2017-2026 CloneProduction Shanghai Company Limited and CMiX contributors
+// SPDX-License-Identifier: LGPL-3.0-or-later
+
+using Avalonia;
+using Avalonia.Controls;
+using Avalonia.Input;
+
+namespace CMiX.Studio.Avalonia.Tests.Performance;
+
+// The mouse and the keys of a headless window for a measure. The extensions of Avalonia.Headless draw a frame before and after
+// each input. This class draws none. Render the window before the input, because the hit test reads the last frame.
+internal sealed class MeasuredInput
+{
+    private readonly Action<Point, RawInputModifiers> move;
+    private readonly Action<Point, MouseButton, RawInputModifiers> press;
+    private readonly Action<Point, MouseButton, RawInputModifiers> release;
+    private readonly Action<Key, RawInputModifiers, PhysicalKey, string?> pressKey;
+    private readonly Action<Key, RawInputModifiers, PhysicalKey, string?> releaseKey;
+
+    public MeasuredInput(Window window)
+    {
+        var platform = window.PlatformImpl!;
+        move = ActionOf<Action<Point, RawInputModifiers>>(platform, "MouseMove");
+        press = ActionOf<Action<Point, MouseButton, RawInputModifiers>>(platform, "MouseDown");
+        release = ActionOf<Action<Point, MouseButton, RawInputModifiers>>(platform, "MouseUp");
+        pressKey = ActionOf<Action<Key, RawInputModifiers, PhysicalKey, string?>>(platform, "KeyPress");
+        releaseKey = ActionOf<Action<Key, RawInputModifiers, PhysicalKey, string?>>(platform, "KeyRelease");
+    }
+
+    public void Move(Point point) => move(point, RawInputModifiers.None);
+
+    public void Drag(Point point) => move(point, RawInputModifiers.LeftMouseButton);
+
+    public void Press(Point point) => press(point, MouseButton.Left, RawInputModifiers.None);
+
+    public void Release(Point point) => release(point, MouseButton.Left, RawInputModifiers.None);
+
+    public void Click(Point point)
+    {
+        Press(point);
+        Release(point);
+    }
+
+    public void PressKey(Key key, PhysicalKey physicalKey)
+    {
+        pressKey(key, RawInputModifiers.None, physicalKey, null);
+        releaseKey(key, RawInputModifiers.None, physicalKey, null);
+    }
+
+    // The interface of the headless window is internal to Avalonia.
+    private static T ActionOf<T>(object platform, string name) where T : Delegate =>
+        platform.GetType().GetInterface("Avalonia.Headless.IHeadlessWindow")!.GetMethod(name)!.CreateDelegate<T>(platform);
+}

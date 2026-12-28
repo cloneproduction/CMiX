@@ -145,6 +145,37 @@ public class ActionMeasureTests : IDisposable
     }
 
     [AvaloniaFact]
+    public void RunInTurn_TwoActions_CallsThemOneAfterTheOther()
+    {
+        var steps = new List<string>();
+
+        ActionMeasure.RunInTurn([Measure(number => steps.Add($"first {number}")), Measure(number => steps.Add($"second {number}"))]);
+
+        Assert.Equal(["first 0", "second 0", "first 1", "second 1"], steps.Take(4));
+    }
+
+    [AvaloniaFact]
+    public void RunInTurn_AFastAndASlowAction_RepeatsBothAsTheSlowOneAndMeasuresEach()
+    {
+        var results = ActionMeasure.RunInTurn([Measure(_ => Wait(2)), Measure(_ => Wait(50))]);
+
+        Assert.Equal([30, 30], results.Select(result => result.Calls));
+        Assert.Equal([2.0, 50.0], results.Select(result => result.Median.TotalMilliseconds));
+    }
+
+    [AvaloniaFact]
+    public void WarmUp_TwoActions_CallsThemInTurnAndWritesNoFile()
+    {
+        var steps = new List<string>();
+        var first = Measure(number => steps.Add($"first {number}"));
+
+        ActionMeasure.WarmUp([first, Measure(number => steps.Add($"second {number}"))], 2);
+
+        Assert.Equal(["first 0", "second 0", "first 1", "second 1"], steps);
+        Assert.False(File.Exists(first.ResultFile));
+    }
+
+    [AvaloniaFact]
     public void Run_WithNoFolder_FailsBeforeTheAction()
     {
         var acts = 0;
