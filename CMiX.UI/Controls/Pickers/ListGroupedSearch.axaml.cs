@@ -34,12 +34,16 @@ public partial class ListGroupedSearch : UserControl, IPickerEntries
     private readonly ListGroupedSearchKeys groupKeys;
     private int highlighted = -1;
 
+    // The entry whose group shows in place of Groups, or null. The search text of Groups comes back when the group closes.
+    private PickerItem? openedItem;
+    private string searchTextOfGroups = string.Empty;
+
     // The place of the pointer at its last move over the list, or null.
     private Point? pointerAt;
 
     static ListGroupedSearch()
     {
-        GroupsProperty.Changed.AddClassHandler<ListGroupedSearch>((list, _) => list.RebuildIfAttached());
+        GroupsProperty.Changed.AddClassHandler<ListGroupedSearch>((list, _) => list.OnGroupsChanged());
         SearchTextProperty.Changed.AddClassHandler<ListGroupedSearch>((list, _) => list.RefilterIfAttached());
         ShowsSearchProperty.Changed.AddClassHandler<ListGroupedSearch>((list, _) => list.Focusable = !list.ShowsSearch);
         SelectedValueProperty.Changed.AddClassHandler<ListGroupedSearch>((list, _) => list.MarkSelected());
@@ -52,6 +56,7 @@ public partial class ListGroupedSearch : UserControl, IPickerEntries
         InitializeComponent();
         PART_Search.KeyDown += groupKeys.OnEntryKeyDown;
         KeyDown += groupKeys.OnListKeyDown;
+        AddHandler(KeyDownEvent, groupKeys.OnPreviewKeyDown, RoutingStrategies.Tunnel);
         AddHandler(PointerMovedEvent, (_, e) => pointerAt = e.GetPosition(this), RoutingStrategies.Tunnel, handledEventsToo: true);
     }
 
@@ -109,7 +114,7 @@ public partial class ListGroupedSearch : UserControl, IPickerEntries
     // The color of the kind icon of an entry, from the Kind of the group. The icon has the color of its text when it gives null.
     public Func<object?, IBrush?>? KindIconBrush { get; set; }
 
-    // Gives the line that shows when a search finds no entry, from the search text. The line is No match when it gives null.
+    // Gives the line that shows when a search of Groups finds no entry, from the search text. The line is No match when it gives null.
     public Func<string, string?>? NoMatchText { get; set; }
 
     private Func<PickerItem, Control?>? trailingContent;
@@ -133,6 +138,20 @@ public partial class ListGroupedSearch : UserControl, IPickerEntries
     // The text of the visible entries, in order: a header gives its text, and an entry gives its text. A test reads them.
     public IReadOnlyList<string> VisibleTexts => entries.Select(entry => entry.Item?.Text ?? entry.Group.Header).ToList();
 
+    // The entry whose group the list shows now, or null.
+    public PickerItem? OpenedItem => openedItem;
+
+    internal IEnumerable<PickerGroup> ShownGroups
+    {
+        get
+        {
+            if (openedItem?.Group is { } group)
+                return [group];
+
+            return Groups ?? [];
+        }
+    }
+
     // The index of the highlighted entry in the visible entries, or -1.
     public int HighlightedIndex => highlighted;
 
@@ -155,13 +174,64 @@ public partial class ListGroupedSearch : UserControl, IPickerEntries
     {
         base.OnAttachedToVisualTree(e);
 
-        // Each time the list appears it starts without a filter.
+        // Each time the list appears it starts with Groups and without a filter.
+        ForgetOpenedItem();
         SearchText = string.Empty;
         Rebuild();
         if (ShowsSearch)
             PART_Search.FocusWhenShown();
         else
             Dispatcher.UIThread.Post(() => Focus(), DispatcherPriority.Input);
+    }
+
+    private void OnGroupsChanged()
+    {
+        ForgetOpenedItem();
+        RebuildIfAttached();
+    }
+
+    private void ForgetOpenedItem()
+    {
+        openedItem = null;
+        PART_Search?.ClearValue(TextBoxSearch.PlaceholderTextProperty);
+    }
+
+    // Opens the group of the highlighted entry. False when the entry has no group.
+    internal bool TryOpenGroup()
+    {
+        if (highlighted < 0 || entries[highlighted].Item is not { IsEnabled: true, Group: not null } item)
+            return false;
+
+        OpenGroup(item);
+        return true;
+    }
+
+    // The empty search field shows the name of the entry.
+    private void OpenGroup(PickerItem item)
+    {
+        searchTextOfGroups = SearchText;
+        openedItem = item;
+        PART_Search.PlaceholderText = item.EnglishText ?? item.Text;
+        SearchText = string.Empty;
+        PART_Scroll.Offset = default;
+        Rebuild();
+    }
+
+    // Shows Groups again, with their search text and the highlight on the entry. False when no group is open.
+    internal bool TryCloseGroup()
+    {
+        if (openedItem is not { } item)
+            return false;
+
+        ForgetOpenedItem();
+        SearchText = searchTextOfGroups;
+        PART_Search.MoveCaretToEnd();
+        Rebuild();
+
+        // The new entries need a place before the list can scroll to one of them.
+        UpdateLayout();
+        keys.Reset(entries.FindIndex(entry => ReferenceEquals(entry.Item, item)));
+        return true;
     }
 
     private void RebuildIfAttached()
@@ -194,7 +264,7 @@ public partial class ListGroupedSearch : UserControl, IPickerEntries
         allEntries.Clear();
 
         var build = ListGroupedSearchEntries.For(this);
-        foreach (var group in Groups ?? [])
+        foreach (var group in ShownGroups)
         {
             if (group.HasHeader)
                 Add(new EntryRef(group, null, build.HeaderEntry(group)));
@@ -233,7 +303,17 @@ public partial class ListGroupedSearch : UserControl, IPickerEntries
             entries.Add(entry);
         }
 
+        ShowEmptyText();
+    }
+
+    private void ShowEmptyText()
+    {
         PART_NoMatch.IsVisible = false;
+        if (entries.Count > 0 || openedItem?.Group?.EmptyText is not { } text)
+            return;
+
+        PART_NoMatch.Text = text;
+        PART_NoMatch.IsVisible = true;
     }
 
     // The matches in one level, with no header, the best rank first. The order of the list holds inside one rank.
@@ -268,7 +348,7 @@ public partial class ListGroupedSearch : UserControl, IPickerEntries
     // The style of the line gives No match.
     private void ShowNoMatchText()
     {
-        if (NoMatchText?.Invoke(SearchText) is { } text)
+        if (openedItem is null && NoMatchText?.Invoke(SearchText) is { } text)
             PART_NoMatch.Text = text;
         else
             PART_NoMatch.ClearValue(TextBlock.TextProperty);
@@ -405,15 +485,20 @@ public partial class ListGroupedSearch : UserControl, IPickerEntries
         entries[highlighted].Visual.Classes.Set("highlighted", true);
     }
 
-    // Picks the item of an entry. A header and an item that is not enabled do nothing.
+    // Picks the item of an entry, or opens its group. A header and an item that is not enabled do nothing.
     private void Activate(int index)
     {
         if (index < 0 || index >= entries.Count)
             return;
 
         var entry = entries[index];
-        if (entry.Item is { IsEnabled: true } item)
+        if (entry.Item is not { IsEnabled: true } item)
+            return;
+
+        if (item.Group is null)
             Pick(entry.Group, item);
+        else
+            OpenGroup(item);
     }
 
     int IPickerEntries.Count => entries.Count;

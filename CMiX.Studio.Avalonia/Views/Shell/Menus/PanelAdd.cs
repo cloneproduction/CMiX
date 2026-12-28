@@ -11,6 +11,7 @@ using Avalonia.Controls.Primitives;
 using Avalonia.Media;
 using Avalonia.Styling;
 using Avalonia.Threading;
+using CMiX.Studio.Avalonia.Prefabs;
 using CMiX.Studio.Avalonia.Shell.Settings;
 using CMiX.Studio.Avalonia.Shell.Themes;
 using CMiX.Studio.Avalonia.Tree.Add;
@@ -203,8 +204,10 @@ public sealed class PanelAdd
     private void OnPicked(object? sender, PickerPickedEventArgs e)
     {
         var add = e.Item.Value as TreeAdd;
-        if (add is not null)
-            recentAdds?.Remember(add.Id);
+
+        // An existing item is remembered as the entry that opened its list: Existing Camera, not Camera.001.
+        if (IdOf(list.OpenedItem ?? e.Item) is { } id)
+            recentAdds?.Remember(id);
 
         Close();
 
@@ -215,9 +218,8 @@ public sealed class PanelAdd
     // The basic adds in their order, then every other add from A to Z by its shown name.
     private static IEnumerable<PickerItem> ItemsOf(IReadOnlyList<TreeAddGroup> groups)
     {
-        var basics = groups.Where(group => group.IsBasic).SelectMany(DirectAddsOf);
-        var others = groups.Where(group => !group.IsBasic).SelectMany(DirectAddsOf)
-            .Concat(groups.SelectMany(HeldAddsOf))
+        var basics = groups.Where(group => group.IsBasic).SelectMany(group => DirectAddsOf(group).Concat(OpenersOf(group)));
+        var others = groups.Where(group => !group.IsBasic).SelectMany(group => DirectAddsOf(group).Concat(HeldAddsOf(group)))
             .OrderBy(item => item.Text, UiText.Order());
 
         return basics.Concat(others);
@@ -243,6 +245,27 @@ public sealed class PanelAdd
     private static IEnumerable<PickerItem> HeldAddsOf(TreeAddGroup group) =>
         group.Items.Select(item => item.Group).OfType<TreeAddGroup>()
             .SelectMany(inner => inner.Leaves.Select(item => ItemOf(item, group, inner)));
+
+    // The entries that open the group that they hold: Existing Entity, Existing Camera and Existing Light.
+    private static IEnumerable<PickerItem> OpenersOf(TreeAddGroup group) =>
+        group.Items.Where(item => item.Group is not null)
+            .Select(item => ItemOf(item, group, group) with { TypeLabel = null, Group = ExistingItemsOf(item.Group!) });
+
+    // The existing items from A to Z. The label of an item is the name of a scene that holds it.
+    private static PickerGroup ExistingItemsOf(TreeAddGroup group)
+    {
+        var items = group.Items.Select(ExistingItemOf).OrderBy(item => item.Text, UiText.Order()).ThenBy(item => item.TypeLabel, UiText.Order());
+        return new PickerGroup(string.Empty, items.ToList()) { EmptyText = group.EmptyText };
+    }
+
+    private static PickerItem ExistingItemOf(TreeAdd add) =>
+        new(add.Header, add)
+        {
+            EnglishText = add.EnglishHeader,
+            Path = AddSearchPath.Of(ItemNames.Of(add.Scene), add.Scene?.Name.Value ?? string.Empty),
+            TypeLabel = ItemNames.Of(add.Scene),
+            Kind = KindOf(add)
+        };
 
     private static PickerItem ItemOf(TreeAdd add, TreeAddGroup top, TreeAddGroup nearest) =>
         new(add.Header, add)

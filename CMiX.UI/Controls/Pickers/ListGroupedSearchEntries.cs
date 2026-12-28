@@ -54,8 +54,7 @@ internal sealed class ListGroupedSearchEntries
 
     internal static ListGroupedSearchEntries For(ListGroupedSearch list)
     {
-        var groups = list.Groups ?? [];
-        return new(list, EntryLook.Read(list), groups.Any(group => group.Items.Any(item => HasKindIcon(list, KindOf(group, item)))));
+        return new(list, EntryLook.Read(list), list.ShownGroups.Any(group => group.Items.Any(item => HasKindIcon(list, KindOf(group, item)))));
     }
 
     // A header is text only.
@@ -132,6 +131,9 @@ internal sealed class ListGroupedSearchEntries
         if (item.TypeLabel is not null)
             panel.Children.Add(TypeLabelOf(item.TypeLabel));
 
+        if (item.Group is not null)
+            panel.Children.Add(OpensMark());
+
         if (kindCell is not null)
             panel.Children.Add(kindCell);
 
@@ -144,6 +146,14 @@ internal sealed class ListGroupedSearchEntries
             entry.Classes.Add("disabled");
 
         return entry;
+    }
+
+    // The chevron at the right end of an entry with a group.
+    private static Chevron OpensMark()
+    {
+        var chevron = new Chevron { VerticalAlignment = VerticalAlignment.Center };
+        DockPanel.SetDock(chevron, Dock.Right);
+        return chevron;
     }
 
     private static TextBlock TypeLabelOf(string text)

@@ -70,11 +70,18 @@ public class ProjectTreeAddGroupsTests
     public void GetAddGroups_AnyNode_ListsTheSameEntries()
     {
         var scene = SceneWithContent();
-        var expected = scene.Tree.GetAddGroups(null).SelectMany(group => group.Leaves).Select(item => item.Id).ToList();
+        var expected = AddIdsAt(scene, null);
 
         foreach (var node in scene.All())
-            Assert.Equal(expected, scene.Tree.GetAddGroups(node).SelectMany(group => group.Leaves).Select(item => item.Id));
+            Assert.Equal(expected, AddIdsAt(scene, node));
     }
+
+    // The items inside an existing entry are not the same at every node, so the entry stands for them.
+    private static List<string> AddIdsAt(Scene scene, TreeNode? node) =>
+        scene.Tree.GetAddGroups(node)
+            .SelectMany(group => group.Header == "Content" ? group.Items : group.Leaves)
+            .Select(item => item.Id)
+            .ToList();
 
     // The ids are in the settings of the user (the recent adds), so a change of language keeps them.
     [AvaloniaFact]
@@ -101,7 +108,7 @@ public class ProjectTreeAddGroupsTests
 
         LanguageScope.RunInChinese(() =>
         {
-            var leaves = scene.Tree.GetAddGroups(scene.LayerNode).SelectMany(group => group.Leaves).ToList();
+            var leaves = scene.Tree.GetAddGroups(scene.LayerNodeOfA(1)).SelectMany(group => group.Leaves).ToList();
 
             Assert.Single(leaves, item => item.Header == "Light");
             Assert.Single(leaves, item => item.Header == "灯光");
@@ -388,9 +395,11 @@ public class ProjectTreeAddGroupsTests
         return (scene, scene.LayerOfA(0), scene.LayerOfA(1), (Camera)scene.LayerOfA(0).CameraManager.ManagerData.Items[0]);
     }
 
+    private static TreeAdd ExistingEntry(ProjectTree tree, TreeNode? node, string id) =>
+        GroupOf(tree.GetAddGroups(node), "Content").Items.Single(item => item.Id == id);
+
     private static TreeAdd ExistingCameraEntry(ProjectTree tree, TreeNode node, Camera camera) =>
-        GroupOf(tree.GetAddGroups(node), "Content").Items.Single(item => item.Id == TreeAddIds.ExistingCamera)
-            .Group!.Items.Single(item => item.Id == TreeAddIds.ForExistingItem(camera));
+        ExistingEntry(tree, node, TreeAddIds.ExistingCamera).Group!.Items.Single(item => item.Id == TreeAddIds.ForExistingItem(camera));
 
     [AvaloniaFact]
     public void GetAddGroups_ExistingCameraInChinese_TranslatesOnlyItsDefaultName()
@@ -446,21 +455,36 @@ public class ProjectTreeAddGroupsTests
     public void GetAddGroups_ExistingCameraOnMoonAfterThePick_NoLongerOffersCameraA()
     {
         var (scene, _, _, cameraA) = CameraOnPlanet();
-        Assert.True(ExistingCameraEntry(scene.Tree, scene.LayerNodeOfA(1), cameraA).Enabled);
 
         ExistingCameraEntry(scene.Tree, scene.LayerNodeOfA(1), cameraA).Execute!();
 
-        Assert.False(ExistingCameraEntry(scene.Tree, scene.LayerNodeOfA(1), cameraA).Enabled);
-        Assert.False(ExistingCameraEntry(scene.Tree, scene.LayerNodeOfA(0), cameraA).Enabled);
+        foreach (var node in new[] { scene.LayerNodeOfA(0), scene.LayerNodeOfA(1) })
+        {
+            var entry = ExistingEntry(scene.Tree, node, TreeAddIds.ExistingCamera);
+            Assert.True(entry.Enabled);
+            Assert.Empty(entry.Group!.Items);
+        }
     }
 
     [Fact]
     public void GetAddGroups_ExistingCameraOnANodeWithNoSceneAbove_IsGreyed()
     {
-        var (scene, _, _, cameraA) = CameraOnPlanet();
+        var (scene, _, _, _) = CameraOnPlanet();
 
-        Assert.False(ExistingCameraEntry(scene.Tree, scene.CompositionNode, cameraA).Enabled);
-        Assert.False(GroupOf(scene.Tree.GetAddGroups(null), "Content").Items.Single(item => item.Id == TreeAddIds.ExistingCamera).Enabled);
+        foreach (var node in new[] { scene.CompositionNode, null })
+        {
+            var entry = ExistingEntry(scene.Tree, node, TreeAddIds.ExistingCamera);
+            Assert.False(entry.Enabled);
+            Assert.Empty(entry.Group!.Items);
+        }
+    }
+
+    [Fact]
+    public void GetAddGroups_ExistingLightInAProjectWithNoLight_IsGreyed()
+    {
+        var (scene, _, _, _) = CameraOnPlanet();
+
+        Assert.False(ExistingEntry(scene.Tree, scene.LayerNodeOfA(1), TreeAddIds.ExistingLight).Enabled);
     }
 
     [Fact]

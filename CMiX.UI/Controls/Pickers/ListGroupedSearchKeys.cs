@@ -6,6 +6,7 @@ using Avalonia.Input;
 namespace CMiX.UI.Controls.Pickers;
 
 // The keys of a ListGroupedSearch. Left and Escape with no text leave the list.
+// With no text, Right opens the group of the highlighted entry. Left, Escape and Backspace close the open group.
 // PickerKeys holds Down, Up, Home, End, Enter and Escape in a search.
 internal sealed class ListGroupedSearchKeys
 {
@@ -23,6 +24,18 @@ internal sealed class ListGroupedSearchKeys
     {
         if (!list.ShowsSearch)
             OnEntryKeyDown(sender, e);
+    }
+
+    // Before the text box of the search, which takes Left, Right and Backspace.
+    internal void OnPreviewKeyDown(object? sender, KeyEventArgs e)
+    {
+        if (list.Searching)
+            return;
+
+        if (e.Key is Key.Left or Key.Escape or Key.Back)
+            e.Handled = list.TryCloseGroup();
+        else if (e.Key == Key.Right)
+            e.Handled = list.TryOpenGroup();
     }
 
     internal void OnEntryKeyDown(object? sender, KeyEventArgs e)

@@ -3087,6 +3087,9 @@
   <data name="the root" xml:space="preserve">
     <value>顶层</value>
   </data>
+  <data name="The scene already holds all of them" xml:space="preserve">
+    <value>场景已包含所有这些项</value>
+  </data>
   <data name="The shortcuts are not saved: {0}" xml:space="preserve">
     <value>快捷键未保存：{0}</value>
   </data>

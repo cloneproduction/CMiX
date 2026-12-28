@@ -86,7 +86,7 @@ public class ProjectTreeAddsTests : IDisposable
     {
         var screen = Show();
         var node = screen.LayerNode;
-        var model = screen.Tree.GetAddGroups(node).SelectMany(group => group.Leaves).Where(add => add.Enabled).Select(add => add.Id).ToHashSet();
+        var model = screen.Tree.GetAddGroups(node).SelectMany(group => group.Header == "Content" ? group.Items : group.Leaves).Where(add => add.Enabled).Select(add => add.Id).ToHashSet();
 
         screen.Tree.SelectedNode = node;
         screen.Click(screen.AddButton);

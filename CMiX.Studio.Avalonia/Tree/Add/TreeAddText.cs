@@ -10,13 +10,10 @@ public static class TreeAddText
 {
     private const int MostOwners = 2;
 
-    // "Orbit: select a camera first". Null when no kind of row takes the type of the add.
+    // "Orbit: select a camera first". Null when the add names no kind of row.
     public static string? SelectFirst(TreeAdd add)
     {
-        if (add.Type is not { } type)
-            return null;
-
-        var owners = TreeAddPlaces.OwnersOf(type).Take(MostOwners).Select(kind => UiText.Of(kind.LabelInText)).ToList();
+        var owners = add.Owners.Take(MostOwners).Select(kind => UiText.Of(kind.LabelInText)).ToList();
         if (owners.Count == 0)
             return null;
 

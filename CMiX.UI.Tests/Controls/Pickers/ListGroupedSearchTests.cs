@@ -824,6 +824,85 @@ public class ListGroupedSearchTests
         Assert.Equal(Opening, list.VisibleTexts);
     }
 
+    // An entry with no group, then an entry that holds two items.
+    private static ListGroupedSearch NewListWithAGroupInside() =>
+        new()
+        {
+            Groups =
+            [
+                new PickerGroup(string.Empty,
+                [
+                    new PickerItem("Camera", "Camera"),
+                    new PickerItem("Existing", "Existing") { Group = new PickerGroup(string.Empty, [new PickerItem("Rock", "Rock"), new PickerItem("Tree", "Tree")]) }
+                ])
+            ],
+            Width = 240,
+        };
+
+    [AvaloniaFact]
+    public void Show_AnEntryWithAGroup_HasTheOnlyChevron()
+    {
+        var (_, list, _) = Show(NewListWithAGroupInside());
+
+        var chevron = Assert.Single(list.GetVisualDescendants().OfType<Chevron>());
+        Assert.Contains(list.EntryVisuals[1], chevron.GetVisualAncestors());
+    }
+
+    [AvaloniaFact]
+    public void Click_AnEntryWithAGroup_ShowsItsItemsAndPicksOnlyAnItem()
+    {
+        var (window, list, picks) = Show(NewListWithAGroupInside());
+
+        Click(window, list.EntryVisuals[1]);
+        Assert.Empty(picks);
+        Assert.Equal(["Rock", "Tree"], list.VisibleTexts);
+        Assert.Equal("Existing", list.OpenedItem!.Text);
+
+        Click(window, list.EntryVisuals[1]);
+        Assert.Equal("Tree", Assert.Single(picks).Item.Text);
+    }
+
+    [AvaloniaFact]
+    public void Press_RightOnAnEntryWithNoGroup_OpensNothing()
+    {
+        var (_, list, _) = Show(NewListWithAGroupInside());
+
+        Press(list, Key.Right);
+
+        Assert.Null(list.OpenedItem);
+        Assert.Equal(["Camera", "Existing"], list.VisibleTexts);
+    }
+
+    [AvaloniaFact]
+    public void Press_LeftInAnOpenGroup_ClosesTheGroupAndCancelsNothing()
+    {
+        var (_, list, _) = Show(NewListWithAGroupInside());
+        var cancelled = 0;
+        list.Cancelled += (_, _) => cancelled++;
+        Press(list, Key.Down);
+        Press(list, Key.Right);
+        Assert.Equal(["Rock", "Tree"], list.VisibleTexts);
+
+        Press(list, Key.Left);
+
+        Assert.Equal(["Camera", "Existing"], list.VisibleTexts);
+        Assert.Equal(1, list.HighlightedIndex);
+        Assert.Equal(0, cancelled);
+    }
+
+    [AvaloniaFact]
+    public void Groups_ChangedWhileAGroupIsOpen_ShowsTheNewGroups()
+    {
+        var (window, list, _) = Show(NewListWithAGroupInside());
+        Click(window, list.EntryVisuals[1]);
+
+        list.Groups = [Group("Content", Content, "content")];
+        Dispatcher.UIThread.RunJobs();
+
+        Assert.Null(list.OpenedItem);
+        Assert.Equal(["Content", .. Content], list.VisibleTexts);
+    }
+
     [AvaloniaFact]
     public void Move_ThePointerOverAnEntry_MovesTheHighlightToIt()
     {

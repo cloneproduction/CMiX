@@ -21,6 +21,7 @@ using CMiX.Studio.Avalonia.Views.Shell.Menus;
 using CMiX.UI.Controls.Pickers;
 using CMiX.UI.Menus;
 using CMiX.UI.Popups.Frames;
+using CMiX.UI.Popups.Input;
 using CMiX.UI.Popups.Placement;
 using Xunit;
 using static CMiX.Studio.Avalonia.Tests.Support.TreeFixtures;
@@ -357,21 +358,281 @@ public class PanelAddTests : IDisposable
         LanguageScope.RunInChinese(() => Assert.Subset(FoundIds(setup, text).ToHashSet(), ids.ToHashSet()));
     }
 
-    [AvaloniaFact]
-    public void Pick_AnExistingCamera_AddsTheSameCameraToTheScene()
+    private static CMiX.Core.Entities.Entity AddEntityTo(Layer scene, string name)
+    {
+        scene.ModelEntityManager.AddItem(typeof(CMiX.Core.Entities.Entity));
+        var entity = (CMiX.Core.Entities.Entity)scene.ModelEntityManager.ManagerData.SelectedItem!;
+        entity.Name.Value = name;
+        return entity;
+    }
+
+    private static Camera AddCameraTo(Layer scene, string name)
+    {
+        scene.CameraManager.AddItem(typeof(Camera));
+        var camera = (Camera)scene.CameraManager.ManagerData.SelectedItem!;
+        camera.Name.Value = name;
+        return camera;
+    }
+
+    // The scene Moon holds Rock and Tree. The scene Planet, which gets the add, holds no entity.
+    private Shown ShowWithEntitiesOnMoon()
     {
         var setup = Show();
-        var other = setup.Scene.LayerOfA(1).CameraManager;
-        other.AddItem(typeof(Camera));
-        var camera = (Camera)other.ManagerData.Items[0];
-        camera.Name.Value = "Sky";
-        OpenUnderCursor(setup);
-        Assert.Equal(["Sky"], TextsWithLabel(setup, "Existing Camera"));
+        setup.Scene.LayerOfA(0).Name.Value = "Planet";
+        setup.Scene.LayerOfA(1).Name.Value = "Moon";
+        AddEntityTo(setup.Scene.LayerOfA(1), "Tree");
+        AddEntityTo(setup.Scene.LayerOfA(1), "Rock");
+        Dispatcher.UIThread.RunJobs();
+        return setup;
+    }
 
-        setup.Window.Click(PanelAddEntries.Reveal(setup.Window, setup.Panel, "Sky"));
+    private static void Click(Shown setup, string text)
+    {
+        var list = setup.Panel.List;
+        var entry = list.EntryVisuals[list.VisibleTexts.ToList().IndexOf(text)];
+        entry.BringIntoView();
+        Dispatcher.UIThread.RunJobs();
+        setup.Window.UpdateLayout();
+        setup.Window.Click(entry);
+        Dispatcher.UIThread.RunJobs();
+    }
+
+    // Types the text, then Enter picks its best match.
+    private static void TypeAndEnter(Shown setup, string text)
+    {
+        SearchBoxOf(setup).Text = text;
+        Dispatcher.UIThread.RunJobs();
+        setup.Window.Press(PhysicalKey.Enter);
+    }
+
+    private static string HighlightedTextOf(Shown setup) => setup.Panel.List.VisibleTexts[setup.Panel.List.HighlightedIndex];
+
+    private static string[] LabelsOfTheOpenGroup(Shown setup) =>
+        setup.Panel.List.OpenedItem!.Group!.Items.Select(item => $"{item.Text}: {item.TypeLabel}").ToArray();
+
+    [AvaloniaFact]
+    public void Open_AScene_ShowsOneEntryForTheExistingItemsOfAKind()
+    {
+        var setup = ShowWithEntitiesOnMoon();
+        AddCameraTo(setup.Scene.LayerOfA(1), "Sky");
+
+        OpenUnderCursor(setup);
+
+        var texts = setup.Panel.List.VisibleTexts;
+        Assert.Equal(["Existing Entity", "Existing Camera"], texts.Skip(BasicItems).Take(2));
+        Assert.DoesNotContain("Existing Light", texts);
+        Assert.DoesNotContain("Rock", texts);
+        Assert.DoesNotContain("Sky", texts);
+        Assert.Empty(FoundIds(setup, "rock"));
+        Assert.Equal([TreeAddIds.ExistingEntity], FoundIds(setup, "existing entity"));
+    }
+
+    // The click, Enter and Right open the group. The popup of the menu stays open.
+    [AvaloniaTheory]
+    [InlineData(null)]
+    [InlineData(PhysicalKey.Enter)]
+    [InlineData(PhysicalKey.ArrowRight)]
+    public void Pick_ExistingEntity_ShowsTheEntitiesInTheSameMenu(PhysicalKey? key)
+    {
+        var setup = ShowWithEntitiesOnMoon();
+        var picks = 0;
+        setup.Panel.List.AddHandler(PopupClose.PickedEvent, (_, _) => picks++);
+        OpenUnderCursor(setup);
+
+        if (key is { } pressed)
+        {
+            for (var i = 0; i < BasicItems; i++)
+                setup.Window.Press(PhysicalKey.ArrowDown);
+
+            Assert.Equal("Existing Entity", HighlightedTextOf(setup));
+            setup.Window.Press(pressed);
+        }
+        else
+        {
+            Click(setup, "Existing Entity");
+        }
+
+        Assert.True(setup.Panel.IsOpen);
+        Assert.Equal(0, picks);
+        Assert.Equal(["Rock", "Tree"], setup.Panel.List.VisibleTexts);
+        Assert.Equal(["Rock: Moon", "Tree: Moon"], LabelsOfTheOpenGroup(setup));
+        Assert.Equal(string.Empty, SearchBoxOf(setup).Text ?? string.Empty);
+        Assert.Equal("Existing Entity", SearchBoxOf(setup).Watermark);
+        Assert.True(SearchBoxOf(setup).IsFocused);
+        if (key is not null)
+            Assert.Equal("Rock", HighlightedTextOf(setup));
+    }
+
+    [AvaloniaTheory]
+    [InlineData(PhysicalKey.Escape)]
+    [InlineData(PhysicalKey.ArrowLeft)]
+    [InlineData(PhysicalKey.Backspace)]
+    public void Press_AKeyThatGoesBackInTheSubList_ShowsTheFlatListWithItsSearch(PhysicalKey key)
+    {
+        var setup = ShowWithEntitiesOnMoon();
+        OpenUnderCursor(setup);
+        TypeAndEnter(setup, "existing");
+        Assert.Equal(["Rock", "Tree"], setup.Panel.List.VisibleTexts);
+
+        setup.Window.Press(key);
+
+        Assert.True(setup.Panel.IsOpen);
+        Assert.Null(setup.Panel.List.OpenedItem);
+        Assert.Equal("existing", SearchBoxOf(setup).Text);
+        Assert.Equal("existing".Length, SearchBoxOf(setup).CaretIndex);
+        Assert.Equal("Search", SearchBoxOf(setup).Watermark);
+        Assert.Equal("Existing Entity", HighlightedTextOf(setup));
+    }
+
+    [AvaloniaFact]
+    public void Escape_InTheSubList_GoesBackToTheEntry()
+    {
+        var setup = ShowWithEntitiesOnMoon();
+        OpenUnderCursor(setup);
+        Click(setup, "Existing Entity");
+        SearchBoxOf(setup).Text = "ro";
+        Dispatcher.UIThread.RunJobs();
+        Assert.Equal(["Rock"], setup.Panel.List.VisibleTexts);
+
+        setup.Window.Press(PhysicalKey.Escape);
+        Assert.Equal(["Rock", "Tree"], setup.Panel.List.VisibleTexts);
+
+        setup.Window.Press(PhysicalKey.Escape);
+        Assert.True(setup.Panel.IsOpen);
+        Assert.Equal("Existing Entity", HighlightedTextOf(setup));
+        Assert.True(setup.Panel.List.VisibleTexts.Count > BasicItems);
+
+        setup.Window.Press(PhysicalKey.Escape);
+        Assert.False(setup.Panel.IsOpen);
+    }
+
+    [AvaloniaFact]
+    public void Press_BackspaceAndLeftWithATextInTheSubList_EditTheText()
+    {
+        var setup = ShowWithEntitiesOnMoon();
+        OpenUnderCursor(setup);
+        TypeAndEnter(setup, "existing");
+        SearchBoxOf(setup).Text = "ro";
+        SearchBoxOf(setup).CaretIndex = 2;
+
+        setup.Window.Press(PhysicalKey.ArrowLeft);
+        Assert.Equal(1, SearchBoxOf(setup).CaretIndex);
+
+        setup.Window.Press(PhysicalKey.Backspace);
+        Assert.Equal("o", SearchBoxOf(setup).Text);
+        Assert.NotNull(setup.Panel.List.OpenedItem);
+    }
+
+    [AvaloniaFact]
+    public void Pick_AnItemOfTheSubList_AddsTheSameItemToTheNearestScene()
+    {
+        var setup = ShowWithEntitiesOnMoon();
+        var planet = setup.Scene.LayerOfA(0).ModelEntityManager.ManagerData.Items;
+        var rock = setup.Scene.LayerOfA(1).ModelEntityManager.ManagerData.Items.Single(item => ((CMiX.Core.Entities.Entity)item).Name.Value == "Rock");
+        setup.Scene.ClearUndo();
+        OpenUnderCursor(setup, node: setup.Scene.LayerNodeOfA(0));
+        Click(setup, "Existing Entity");
+
+        Click(setup, "Rock");
+
+        Assert.False(setup.Panel.IsOpen);
+        Assert.Same(rock, Assert.Single(planet));
+        Assert.Contains(rock, setup.Scene.LayerOfA(1).ModelEntityManager.ManagerData.Items);
+        Assert.Equal(1, setup.Scene.Undo.StepCount);
+
+        setup.Scene.Undo.Undo();
+        Assert.Empty(planet);
+        Assert.Contains(rock, setup.Scene.LayerOfA(1).ModelEntityManager.ManagerData.Items);
+    }
+
+    [AvaloniaFact]
+    public void SubList_AnItemOfTheScene_IsNotInTheList()
+    {
+        var setup = ShowWithEntitiesOnMoon();
+        AddEntityTo(setup.Scene.LayerOfA(0), "Cloud");
+
+        OpenUnderCursor(setup, node: setup.Scene.LayerNodeOfA(0));
+        TypeAndEnter(setup, "existing");
+
+        Assert.Equal(["Rock", "Tree"], setup.Panel.List.VisibleTexts);
+    }
+
+    [AvaloniaFact]
+    public void SubList_NothingToAdd_SaysThatTheSceneHoldsThemAll()
+    {
+        var setup = ShowWithEntitiesOnMoon();
+        OpenUnderCursor(setup, node: setup.Scene.LayerNodeOfA(1));
+        TypeAndEnter(setup, "existing");
+
+        Assert.Empty(setup.Panel.List.VisibleTexts);
+        Assert.True(NoMatchLineOf(setup).IsVisible);
+        Assert.Equal("The scene already holds all of them", NoMatchLineOf(setup).Text);
+
+        SearchBoxOf(setup).Text = "zzz";
+        Dispatcher.UIThread.RunJobs();
+        Assert.Equal("No match", NoMatchLineOf(setup).Text);
+
+        setup.Window.Press(PhysicalKey.Escape);
+        Assert.Equal("The scene already holds all of them", NoMatchLineOf(setup).Text);
+
+        setup.Window.Press(PhysicalKey.Escape);
+        Assert.False(NoMatchLineOf(setup).IsVisible);
+
+        LanguageScope.RunInChinese(() =>
+        {
+            OpenUnderCursor(setup, node: setup.Scene.LayerNodeOfA(1));
+            TypeAndEnter(setup, "existing");
+            Assert.Equal("场景已包含所有这些项", NoMatchLineOf(setup).Text);
+        });
+    }
+
+    [AvaloniaFact]
+    public void SubList_TwoItemsWithTheSameNameInTwoScenes_HaveDifferentLabels()
+    {
+        var setup = ShowWithEntitiesOnMoon();
+        setup.Scene.A.LayerManager.AddItem(typeof(Layer));
+        var third = setup.Scene.A.LayerManager.ManagerData.Items.OfType<Layer>().Single(layer => layer.Name.Value is not ("Moon" or "Planet"));
+        third.Name.Value = "Comet";
+        AddEntityTo(third, "Rock");
+        Dispatcher.UIThread.RunJobs();
+        var planet = setup.Scene.All().Single(node => node.Item is Layer { Name.Value: "Planet" });
+
+        OpenUnderCursor(setup, node: planet);
+        TypeAndEnter(setup, "existing");
+        Assert.Equal(["Rock: Comet", "Rock: Moon", "Tree: Moon"], LabelsOfTheOpenGroup(setup));
+
+        SearchBoxOf(setup).Text = "moon";
+        Dispatcher.UIThread.RunJobs();
+        Assert.Equal(["Rock", "Tree"], setup.Panel.List.VisibleTexts);
+    }
+
+    [AvaloniaFact]
+    public void Search_ExistingCameraWithNoSceneNear_SaysToSelectAScene()
+    {
+        var setup = Show();
+        Assert.Empty(FoundIds(setup, "existing camera", setup.Scene.CompositionNode));
+        Assert.Equal("No match", NoMatchLineOf(setup).Text);
+
+        AddCameraTo(setup.Scene.LayerOfA(1), "Sky");
+
+        Assert.Empty(FoundIds(setup, "existing camera", setup.Scene.CompositionNode));
+        Assert.Equal("Existing Camera: select a scene first", NoMatchLineOf(setup).Text);
+    }
+
+    [AvaloniaFact]
+    public void Open_AgainAfterASubList_StartsWithTheFlatList()
+    {
+        var setup = ShowWithEntitiesOnMoon();
+        OpenUnderCursor(setup);
+        TypeAndEnter(setup, "existing");
+        setup.Panel.Close();
         Dispatcher.UIThread.RunJobs();
 
-        Assert.Same(camera, Assert.Single(setup.Scene.Layer.CameraManager.ManagerData.Items));
+        OpenUnderCursor(setup);
+
+        Assert.Null(setup.Panel.List.OpenedItem);
+        Assert.Equal("Group", setup.Panel.List.VisibleTexts[0]);
+        Assert.Equal("Search", SearchBoxOf(setup).Watermark);
     }
 
     [AvaloniaFact]
@@ -463,8 +724,11 @@ public class PanelAddTests : IDisposable
 
         var icons = ItemsOf(setup).ToDictionary(item => item, item => ((Panel)((ContentControl)setup.Panel.List.EntryOf(item)!).Content!).Children.OfType<CMiX.UI.Controls.Parts.AppIcon>().Single());
         Assert.Equal(["Composition", "LayerScene", "Geometry", "FullscreenQuad", "TextIcon", "Camera", "MeshLight"], ItemsOf(setup).Take(BasicItems).Select(item => icons[item].IconKey));
-        Assert.Equal("TextIcon", icons[ItemsOf(setup).Single(item => item.TypeLabel == "Existing Entity")].IconKey);
+        Assert.Equal("Geometry", icons[ItemsOf(setup).Single(item => item.Text == "Existing Entity")].IconKey);
         Assert.All(ItemsOf(setup), item => Assert.Equal(KindSelectedColorOf(((TreeAdd)item.Value!).Category!.Value), ((ISolidColorBrush)icons[item].Foreground!).Color));
+
+        TypeAndEnter(setup, "existing");
+        Assert.Equal("TextIcon", setup.Panel.List.EntryVisuals.Single().GetVisualDescendants().OfType<CMiX.UI.Controls.Parts.AppIcon>().Single().IconKey);
     }
 
     private static Color KindSelectedColorOf(TreeCategory category) =>
@@ -686,6 +950,20 @@ public class PanelAddTests : IDisposable
         Assert.Equal([TreeAddIds.ForType(typeof(Blur))], file.Current.Interface!.RecentAdds);
     }
 
+    [AvaloniaFact]
+    public void Pick_AnExistingItem_RemembersTheEntryThatOpenedItsList()
+    {
+        var setup = ShowWithEntitiesOnMoon();
+        var file = new StudioSettingsFile(temp.File(StudioSettings.FileName, "{}"));
+        setup.Window.SetValue(PanelAdd.RecentAddsProperty, new RecentAddsState(file));
+        OpenUnderCursor(setup);
+        Click(setup, "Existing Entity");
+
+        Click(setup, "Rock");
+
+        Assert.Equal([TreeAddIds.ExistingEntity], file.Current.Interface!.RecentAdds);
+    }
+
     // An open panel keeps its words. The next opening has the words of the new language.
     [AvaloniaFact]
     public void Open_AfterAChangeOfLanguage_HasTheNewWords()
@@ -761,7 +1039,10 @@ public class PanelAddTests : IDisposable
 
         LanguageScope.RunInChinese(() =>
         {
-            FoundIds(setup, text);
+            OpenUnderCursor(setup);
+            TypeAndEnter(setup, "existing camera");
+            SearchBoxOf(setup).Text = text;
+            Dispatcher.UIThread.RunJobs();
             Assert.Equal(found, setup.Panel.List.VisibleTexts[0]);
         });
     }

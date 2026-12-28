@@ -5,8 +5,11 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using CMiX.Core.Compositing;
+using CMiX.Core.Entities;
 using CMiX.Core.Prefabs;
 using CMiX.Core.Prefabs.Managers;
+using CMiX.Core.Rendering.Cameras;
+using CMiX.Core.Rendering.Lights;
 using CMiX.Core.Texturing.Filters;
 using CMiX.Core.Texturing.Sources;
 using CMiX.Foundation;
@@ -38,7 +41,13 @@ public sealed class TreeAddCatalogue
         {
             var places = TreeAddPlaces.For(target, type);
             Action? execute = places.Default is { } place ? () => AddAt(place, type) : null;
-            return new TreeAdd(id, header, execute, category, Enabled: execute is not null) { EnglishHeader = name, Type = type, Places = places };
+            return new TreeAdd(id, header, execute, category, Enabled: execute is not null)
+            {
+                EnglishHeader = name,
+                Type = type,
+                Places = places,
+                Owners = TreeAddPlaces.OwnersOf(type)
+            };
         }
 
         TreeAdd EntryOfType(Type type, TreeCategory category) =>
@@ -66,9 +75,10 @@ public sealed class TreeAddCatalogue
             var entry = AddableTypes.ContentEntryOf(type);
             return Entry(type, entry.Id, entry.Label, UiText.Of(entry.Label), ContentCategoryOf(type));
         }).ToList();
-        content.Add(Existing(target, TreeAddIds.ExistingEntity, "Existing Entity", TreeCategory.Entity, repository.ModelEntities));
-        content.Add(Existing(target, TreeAddIds.ExistingCamera, "Existing Camera", TreeCategory.Camera, repository.Cameras));
-        content.Add(Existing(target, TreeAddIds.ExistingLight, "Existing Light", TreeCategory.Light, repository.Lights));
+        var scenes = ScenesOfItems();
+        content.Add(Existing(target, TreeAddIds.ExistingEntity, "Existing Entity", typeof(Entity), repository.ModelEntities, scenes));
+        content.Add(Existing(target, TreeAddIds.ExistingCamera, "Existing Camera", typeof(Camera), repository.Cameras, scenes));
+        content.Add(Existing(target, TreeAddIds.ExistingLight, "Existing Light", typeof(LightEntity), repository.Lights, scenes));
 
         var composable = TreeCategories.Label(TreeCategory.Composable, 1);
         return
@@ -125,30 +135,71 @@ public sealed class TreeAddCatalogue
     private static bool IsInStack(TreeAddPlace place) =>
         place.Owner.Lists.Any(list => ReferenceEquals(list.Manager, place.Place.List) && TreeDropRules.IsStack(list));
 
-    // The items of the project that the nearest scene can take, in one group. Every item of the project is an entry, so every
-    // target has the same entries. An item that the scene already holds, or refuses, is greyed. Without a scene every entry is greyed.
-    private static TreeAdd Existing(TreeNode target, string id, string name, TreeCategory category, IEnumerable<IControl> items)
+    // One entry that holds the items of the project that the nearest scene can take. An item that the scene holds or refuses is not in it.
+    // The entry has a place when a scene is near and the project has an item of the kind.
+    private static TreeAdd Existing(TreeNode target, string id, string name, Type type, IEnumerable<IControl> items, IReadOnlyDictionary<IControl, Layer> scenes)
     {
         var header = UiText.Of(name);
+        var category = ContentCategoryOf(type);
         var place = TreeAddPlaces.InNearestScene(target, category);
-        var entries = items.Select(item => ExistingItem(item, category, place)).ToList();
-        var group = new TreeAddGroup("group.add-" + name.ToLowerInvariant().Replace(' ', '-'), header, category, entries) { EnglishHeader = name };
-        return new TreeAdd(id, header, Execute: null, category, entries.Any(entry => entry.Enabled), group) { EnglishHeader = name };
-    }
-
-    private static TreeAdd ExistingItem(IControl item, TreeCategory category, TreeAddPlace? place)
-    {
-        var header = ItemNames.Of(item);
-        var name = (item as IPrefab)?.Name.Value ?? string.Empty;
-        if (place is null || !CanTake(place.Place.List, item))
-            return new TreeAdd(TreeAddIds.ForExistingItem(item), header, Execute: null, category, Enabled: false) { EnglishHeader = name, Type = item.GetType() };
-
-        return new TreeAdd(TreeAddIds.ForExistingItem(item), header, () => place.Place.List.AddExistingItem(item), category, Enabled: true)
+        var existing = items.ToList();
+        var group = new TreeAddGroup("group.add-" + name.ToLowerInvariant().Replace(' ', '-'), header, category, ExistingItems(existing, category, place, scenes))
         {
             EnglishHeader = name,
+            EmptyText = UiText.Of("The scene already holds all of them")
+        };
+
+        return new TreeAdd(id, header, Execute: null, category, Enabled: place is not null && existing.Count > 0, group)
+        {
+            EnglishHeader = name,
+            Type = type,
+            Owners = OwnersOfExisting(existing)
+        };
+    }
+
+    // With no item in the project, a scene does not help.
+    private static IReadOnlyList<TreeKind> OwnersOfExisting(IReadOnlyList<IControl> items)
+    {
+        if (items.Count == 0)
+            return [];
+
+        return TreeKinds.All.Where(kind => kind.Type == typeof(Layer)).ToList();
+    }
+
+    private static IReadOnlyList<TreeAdd> ExistingItems(IReadOnlyList<IControl> items, TreeCategory category, TreeAddPlace? place, IReadOnlyDictionary<IControl, Layer> scenes)
+    {
+        if (place is null)
+            return [];
+
+        return items
+            .Where(item => CanTake(place.Place.List, item))
+            .Select(item => ExistingItem(item, category, place, scenes.GetValueOrDefault(item)))
+            .ToList();
+    }
+
+    private static TreeAdd ExistingItem(IControl item, TreeCategory category, TreeAddPlace place, Layer? scene) =>
+        new(TreeAddIds.ForExistingItem(item), ItemNames.Of(item), () => place.Place.List.AddExistingItem(item), category, Enabled: true)
+        {
+            EnglishHeader = (item as IPrefab)?.Name.Value ?? string.Empty,
             Type = item.GetType(),
+            Scene = scene,
             Places = new TreeAddPlaces(place, place)
         };
+
+    // The first scene of the project that holds each entity, camera and light.
+    private Dictionary<IControl, Layer> ScenesOfItems()
+    {
+        var scenes = new Dictionary<IControl, Layer>();
+        foreach (var scene in repository.Layers)
+        {
+            foreach (var list in new[] { scene.ModelEntityManager, scene.CameraManager, scene.LightManager })
+            {
+                foreach (var item in list.ManagerData.Items)
+                    scenes.TryAdd(item, scene);
+            }
+        }
+
+        return scenes;
     }
 
     private static bool CanTake(PrefabManager sceneList, IControl item)

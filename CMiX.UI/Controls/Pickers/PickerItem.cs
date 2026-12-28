@@ -18,4 +18,7 @@ public sealed record PickerItem(string Text, object? Value = null, bool IsEnable
 
     // The list gives it to KindIconKey for the kind icon of the entry. Null takes the Kind of the group.
     public object? Kind { get; init; }
+
+    // A pick of an entry with a group shows the items of the group in the same list. It does not raise Picked.
+    public PickerGroup? Group { get; init; }
 }

@@ -128,6 +128,9 @@ public partial class TextBoxSearch : UserControl
 
     public void FocusWhenShown() => Dispatcher.UIThread.Post(FocusInput, DispatcherPriority.Input);
 
+    // The next typing goes after the text.
+    public void MoveCaretToEnd() => PART_Search.CaretIndex = Text.Length;
+
     // Selects the whole text of the field, so the next typing replaces it.
     public void SelectAll() => PART_Search.SelectAll();
 }

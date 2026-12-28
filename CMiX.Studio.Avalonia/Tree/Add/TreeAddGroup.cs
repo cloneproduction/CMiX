@@ -15,8 +15,12 @@ public sealed record TreeAddGroup(string Id, string Header, TreeCategory? Catego
     // The search finds this name in every language.
     public string EnglishHeader { get; init; } = Header;
 
-    // The items of a basic group that add something come first in the Add panel, in their order.
+    // The items of a basic group come first in the Add panel, in their order. An item that holds a group opens it.
+    // The groups inside another group are its categories: their items show in the list of the panel.
     public bool IsBasic { get; init; }
+
+    // What the Add panel says when it opened the group and the group has no item.
+    public string? EmptyText { get; init; }
 
     // The entries that add something, at every depth: the items without a Group, in order.
     public IEnumerable<TreeAdd> Leaves => Items.SelectMany(item => item.Group?.Leaves ?? [item]);
