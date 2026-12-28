@@ -22,7 +22,7 @@ using Xunit;
 
 namespace CMiX.Studio.Avalonia.Tests;
 
-// Every row of a resolution stops at 1. The Tessellation row has no limit of its own.
+// Every row of a resolution stops at 1, and so does the Tessellation row of a plane.
 public class ResolutionRowTests : IDisposable
 {
     private readonly TestWindows windows = new();
@@ -72,6 +72,7 @@ public class ResolutionRowTests : IDisposable
     [InlineData("Video In")]
     [InlineData("Texture")]
     [InlineData("Output")]
+    [InlineData("Tessellation")]
     public void Drag_AResolutionBelowOne_StopsAtOne(string name)
     {
         var (view, value) = RowOf(name);
@@ -92,6 +93,7 @@ public class ResolutionRowTests : IDisposable
     [InlineData("Video In")]
     [InlineData("Texture")]
     [InlineData("Output")]
+    [InlineData("Tessellation")]
     public void Show_AResolutionOfZero_KeepsItUntilAnEdit(string name)
     {
         var (view, value) = RowOf(name);
@@ -104,18 +106,5 @@ public class ResolutionRowTests : IDisposable
         foreach (var field in fields)
             ((IValueText)field).PasteValueText("0");
         Assert.Equal((1, 1), (value.X.Value, value.Y.Value));
-    }
-
-    [AvaloniaFact]
-    public void Paste_ATessellationBelowTheLowestValue_StopsAtTheDefaultOfDragValue()
-    {
-        var lowest = (int)new DragValue().Minimum;
-        var (view, value) = RowOf("Tessellation");
-        var (_, fields) = Show(view);
-
-        foreach (var field in fields)
-            ((IValueText)field).PasteValueText((lowest - 1).ToString());
-
-        Assert.Equal((lowest, lowest), (value.X.Value, value.Y.Value));
     }
 }
