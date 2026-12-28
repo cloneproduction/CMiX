@@ -6,6 +6,12 @@
 
     <!-- The buttons of the toolbar of the lists of compositions and layers (ToolbarComposable), for the selected node
          of the tree. A button is disabled when the selected node has nothing to do for it. -->
+    <UserControl.Styles>
+        <Style Selector="ui|ButtonIcon">
+            <Setter Property="Focusable" Value="False" />
+        </Style>
+    </UserControl.Styles>
+
     <DockPanel Height="{DynamicResource ControlHeightMD}" LastChildFill="False">
 
         <ui:ButtonIcon

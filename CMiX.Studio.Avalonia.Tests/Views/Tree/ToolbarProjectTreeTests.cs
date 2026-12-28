@@ -337,28 +337,19 @@ public class ToolbarProjectTreeTests : IDisposable
         Assert.True(screen.Panel.IsOpen);
     }
 
-    // Space on the focused + opens the panel under the button.
     [AvaloniaFact]
-    public void Space_OnTheFocusedAdd_OpensThePanelUnderTheButton()
+    public void Click_AToolbarButton_KeepsTheFocusOnTheRow()
     {
-        const PhysicalKey key = PhysicalKey.Space;
-        var screen = Show(leftRoom: 150);
+        var screen = Show();
         screen.Scene.Tree.SelectedNode = screen.Scene.LayerNodeOfA(0);
-        var button = screen.ButtonOf("addButton");
         screen.Window.UpdateLayout();
-        button.Focus();
+        var row = screen.View.Entries.EntryOf(screen.Scene.LayerNodeOfA(0))!;
+        row.Focus();
 
-        screen.Window.KeyPressQwerty(key, RawInputModifiers.None);
-        screen.Window.KeyReleaseQwerty(key, RawInputModifiers.None);
-        AvaloniaHeadlessPlatform.ForceRenderTimerTick();
-        Dispatcher.UIThread.RunJobs();
+        screen.Click(screen.ButtonOf("duplicateButton"));
 
-        var origin = button.TranslatePoint(new Point(0, 0), screen.Window)!.Value;
-        var box = screen.CardBox();
-        Assert.True(screen.Panel.IsOpen);
-        Assert.Equal(origin.X, box.X, 0.51);
-        Assert.Equal(origin.Y + button.Bounds.Height + Stitched, box.Y, 0.51);
-        Assert.Equal(PopupSide.Bottom, PopupAnchoring.GetJoinedSide(screen.Panel.Card));
+        Assert.Equal(3, screen.Scene.A.LayerManager.ManagerData.Items.Count);
+        Assert.True(screen.View.Entries.IsKeyboardFocusWithin);
     }
 
     [AvaloniaFact]

@@ -197,11 +197,11 @@ public class TreeKeysTests : IDisposable
     private sealed record LayersScreen(PanelProjectTree View, ProjectTree Tree, UndoManager Undo, Composition Composition);
 
     // One composition with three closed layers. The first layer is selected and its entry has the focus, the undo history is empty.
-    private LayersScreen ShowLayers()
+    private LayersScreen ShowLayers(params Control[] below)
     {
         var layers = CreateScene([3]);
         var (tree, undo, composition) = (layers.Tree, layers.Undo, layers.A);
-        (window, var view) = TreeTestScreen.Show(tree, 500, 700);
+        (window, var view) = TreeTestScreen.Show(tree, 500, 700, below);
         tree.CompositionNodes()[0].IsExpanded = true;
         foreach (var layer in tree.CompositionNodes()[0].Children)
             layer.IsExpanded = false;
@@ -266,9 +266,8 @@ public class TreeKeysTests : IDisposable
     [AvaloniaFact]
     public void ShiftTab_FromOutsideTheTree_ComesBackToTheTreeInOneStep()
     {
-        var layers = ShowLayers();
-        layers.View.GetVisualDescendants().OfType<ToolbarProjectTree>().Single().IsVisible = true;
-        window!.Settle();
+        var outside = new Button { Content = "Outside" };
+        var layers = ShowLayers(outside);
         window!.Press(PhysicalKey.Tab);
         Assert.False(InTree(window!.FocusManager!.GetFocusedElement(), layers.View));
 
