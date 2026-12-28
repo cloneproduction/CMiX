@@ -4,7 +4,9 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:ui="https://github.com/cloneproduction/CMiX.UI"
     xmlns:ViewsAssetsMesh="clr-namespace:CMiX.Studio.Avalonia.Views.Assets.Mesh"
-    xmlns:ViewsText="clr-namespace:CMiX.Studio.Avalonia.Views.Text">
+    xmlns:ViewsText="clr-namespace:CMiX.Studio.Avalonia.Views.Text"
+    xmlns:CoreMesh="clr-namespace:CMiX.Core.Assets.Mesh;assembly=CMiX.Core"
+    x:DataType="CoreMesh:Text3DSettings">
 
     <ui:StackPanelSections>
 

@@ -10,6 +10,7 @@
     xmlns:Entities="clr-namespace:CMiX.Core.Entities;assembly=CMiX.Core"
     xmlns:Text="clr-namespace:CMiX.Core.Text;assembly=CMiX.Core"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    x:DataType="Entities:TextEntity"
     d:DesignWidth="400">
 
     <ui:StackPanelSections>

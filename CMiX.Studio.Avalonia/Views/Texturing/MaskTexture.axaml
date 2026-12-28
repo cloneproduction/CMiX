@@ -6,6 +6,8 @@
     xmlns:ViewsTexturing="clr-namespace:CMiX.Studio.Avalonia.Views.Texturing"
     xmlns:Views="clr-namespace:CMiX.Studio.Avalonia.Views"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:Texturing="clr-namespace:CMiX.Core.Texturing;assembly=CMiX.Core"
+    x:DataType="Texturing:MaskTexture"
     d:DesignWidth="400"
     d:DesignHeight="600">
 

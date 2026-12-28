@@ -5,6 +5,7 @@
     xmlns:Compositing="clr-namespace:CMiX.Core.Compositing;assembly=CMiX.Core"
     xmlns:Modulation="clr-namespace:CMiX.Studio.Avalonia.Views.Modulation"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    x:DataType="Compositing:Composition"
     d:DesignWidth="400">
 
     <!-- A group has no Filters section: its filters are items of its stack. The Output is in the inspector box. -->

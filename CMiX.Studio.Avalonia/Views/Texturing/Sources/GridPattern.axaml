@@ -6,7 +6,9 @@
     xmlns:Modulation="clr-namespace:CMiX.Studio.Avalonia.Views.Modulation"
     xmlns:Views="clr-namespace:CMiX.Studio.Avalonia.Views"
     xmlns:ViewsTexturing="clr-namespace:CMiX.Studio.Avalonia.Views.Texturing"
-    xmlns:ViewsTexturingSources="clr-namespace:CMiX.Studio.Avalonia.Views.Texturing.Sources">
+    xmlns:ViewsTexturingSources="clr-namespace:CMiX.Studio.Avalonia.Views.Texturing.Sources"
+    xmlns:TextureSources="clr-namespace:CMiX.Core.Texturing.Sources;assembly=CMiX.Core"
+    x:DataType="TextureSources:GridPattern">
 
     <ui:StackPanelSections>
 

@@ -5,6 +5,8 @@
     xmlns:ui="https://github.com/cloneproduction/CMiX.UI"
     xmlns:Views="clr-namespace:CMiX.Studio.Avalonia.Views"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:Tempo="clr-namespace:CMiX.Core.Tempo;assembly=CMiX.Core"
+    x:DataType="Tempo:Easing"
     d:DesignWidth="400">
 
     <ui:StackPanelSections>

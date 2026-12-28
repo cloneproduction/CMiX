@@ -6,7 +6,8 @@
     xmlns:Colors="clr-namespace:CMiX.Core.Colors;assembly=CMiX.Core"
     xmlns:Modifiers="clr-namespace:CMiX.Core.Modulation.Modifiers;assembly=CMiX.Core"
     xmlns:Views="clr-namespace:CMiX.Studio.Avalonia.Views"
-    xmlns:ViewsPrefabs="clr-namespace:CMiX.Studio.Avalonia.Views.Prefabs">
+    xmlns:ViewsPrefabs="clr-namespace:CMiX.Studio.Avalonia.Views.Prefabs"
+    x:DataType="Modifiers:ColorPaletteModifier">
 
     <ui:StackPanelSections>
 

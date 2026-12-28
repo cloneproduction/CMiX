@@ -4,6 +4,8 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:ui="https://github.com/cloneproduction/CMiX.UI"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:Tempo="clr-namespace:CMiX.Core.Tempo;assembly=CMiX.Core"
+    x:DataType="Tempo:Quantize"
     d:DesignWidth="400">
 
     <ui:DragValueInteger
