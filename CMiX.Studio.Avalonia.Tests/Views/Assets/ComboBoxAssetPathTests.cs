@@ -145,6 +145,38 @@ public class ComboBoxAssetPathTests : IDisposable
     }
 
     [AvaloniaFact]
+    public void Drop_AKnownVideoOnTheBoxOfAnImage_KeepsItsPath()
+    {
+        var image = NewImage();
+        var still = temp.File("still.png");
+        var video = temp.File("clip.mp4");
+        image.AssetSelector.AssetRepository.Add(new FileAsset(video, AssetKind.Video));
+        image.AssetSelector.SetAssetFromPath(still);
+        var selector = new Dropper { DataContext = image.AssetSelector };
+
+        selector.Drop([video]);
+        selector.Drop([video]);
+
+        Assert.Equal(still, image.AssetSelector.FilePath.Value);
+        Assert.Equal(still, image.AssetSelector.Asset.FilePath);
+    }
+
+    [AvaloniaFact]
+    public void Drop_AKnownVideoAndAnImageOnTheBoxOfAnImage_SelectsTheImage()
+    {
+        var image = NewImage();
+        var still = temp.File("still.png");
+        var video = temp.File("clip.mp4");
+        image.AssetSelector.AssetRepository.Add(new FileAsset(video, AssetKind.Video));
+        var selector = new Dropper { DataContext = image.AssetSelector };
+
+        selector.Drop([video, still]);
+
+        Assert.Equal(still, image.AssetSelector.FilePath.Value);
+        Assert.Equal(still, image.AssetSelector.Asset.FilePath);
+    }
+
+    [AvaloniaFact]
     public void Choose_APath_SelectsItsAsset()
     {
         var image = NewImage();

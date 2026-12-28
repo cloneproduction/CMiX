@@ -51,6 +51,5 @@ public class ComboBoxAssetPath : ComboBoxPath
             return;
 
         assetSelector.Asset = first;
-        assetSelector.FilePath.Value = first.FilePath;
     }
 }

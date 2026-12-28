@@ -67,7 +67,7 @@ public class AssetSelector : ControlBase
         path = TakenPath(path);
         var existing = AssetRepository.FindByPath(path);
         if (existing is not null)
-            return existing;
+            return Takes(existing) ? existing : null;
 
         var asset = CreateAssetFromPath(path);
         if (asset is null)

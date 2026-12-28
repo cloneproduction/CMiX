@@ -281,6 +281,18 @@ public class AssetTests : IDisposable
     }
 
     [Fact]
+    public void FindOrAddAsset_AKnownAssetOfAnotherKind_GivesNull()
+    {
+        var selector = CreateSelector().OfKind(AssetKind.Image);
+        var video = WriteFile(Path.Combine(Folder, "clip.mp4"));
+        selector.AssetRepository.Add(new FileAsset(video, AssetKind.Video));
+
+        Assert.Null(selector.FindOrAddAsset(video));
+        Assert.Null(selector.FindOrAddAsset(video));
+        Assert.Single(selector.AssetRepository.Videos);
+    }
+
+    [Fact]
     public void SetAssetFromPath_AVideoInAVideoSelector_SelectsTheVideo()
     {
         var selector = CreateSelector().OfKind(AssetKind.Video);
