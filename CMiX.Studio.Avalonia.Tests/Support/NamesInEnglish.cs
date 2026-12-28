@@ -25,13 +25,17 @@ internal static class NamesInEnglish
     ];
 
     // A Chinese keyboard has the same words.
-    private static readonly string[] Keys = ["Ctrl", "Shift", "Alt", "Escape", "Enter", "Return", "Tab", "Delete", "Space", "Up", "Down", "Left", "Right"];
+    private static readonly string[] Keys =
+    [
+        "Ctrl", "Shift", "Alt", "Escape", "Enter", "Return", "Tab", "Delete", "Space", "Up", "Down", "Left", "Right",
+        "Esc", "Backspace", "Caps", "Win", "Menu", "Insert", "Home", "End", "PgUp", "PgDn",
+    ];
 
     // An enum value writes a format as Hap and Lut.
     public static bool Contains(string text) =>
         NotTranslated.Any(group => group.Names.Contains(text, StringComparer.OrdinalIgnoreCase));
 
-    // Call it only for a key hint or a key box: Shift and Delete are also words of CMiX. "Ctrl+A" is a gesture, "Ctrl+Wheel" is not.
+    // Call it only for a key hint, a key box or a drawn key: Shift and Delete are also words of CMiX. "Ctrl+A" is a gesture, "Ctrl+Wheel" is not.
     public static bool IsGesture(string text) => text.Split('+').All(IsKey);
 
     private static bool IsKey(string part) => Keys.Contains(part) || part.Length == 1 || IsFunctionKey(part) || part.StartsWith("Oem", StringComparison.Ordinal);

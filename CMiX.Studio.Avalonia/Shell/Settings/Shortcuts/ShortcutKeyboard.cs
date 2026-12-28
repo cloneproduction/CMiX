@@ -154,7 +154,7 @@ public sealed class ShortcutKeyboard : ObservableObject
         key.Marks = MarksOf(entriesOfKey, shown);
         key.IsConflict = entriesOfKey.Any(candidate => candidate.IsConflict);
         key.IsPicked = key.Key.Key == PickedKey || key.Key.Key == DrawnGestureOfPointedEntry()?.Key;
-        key.IsHeld = key.IsModifier && (HeldModifiers | LockedModifiers | shown).HasFlag(key.Key.Modifier);
+        key.IsHeld = key.IsModifier && shown.HasFlag(key.Key.Modifier);
         key.Tip = TipOf(entriesOfKey);
     }
 

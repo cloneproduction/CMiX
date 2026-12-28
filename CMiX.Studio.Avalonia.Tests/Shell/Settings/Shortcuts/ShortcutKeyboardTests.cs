@@ -135,9 +135,11 @@ public class ShortcutKeyboardTests : IDisposable
         Assert.Empty(PickedEntries());
         Assert.True(KeyOf(Key.LeftCtrl).IsHeld);
         Assert.True(KeyOf(Key.RightShift).IsHeld);
+        Assert.False(KeyOf(Key.LeftAlt).IsHeld);
 
         keyboard.PointedEntry = null;
 
+        Assert.True(KeyOf(Key.LeftAlt).IsHeld);
         Assert.False(KeyOf(Key.Z).IsPicked);
         Assert.False(KeyOf(Key.LeftCtrl).IsHeld);
         Assert.Equal("Collapse Others", KeyOf(Key.E).Label);

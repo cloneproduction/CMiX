@@ -112,6 +112,11 @@
     <SolidColorBrush x:Key="StatusWarningBrush" Color="{DynamicResource StatusWarning}" />
     <SolidColorBrush x:Key="StatusSuccessBrush" Color="{DynamicResource StatusSuccess}" />
     <SolidColorBrush x:Key="SoloOnBrush" Color="{DynamicResource SoloOn}" />
+    <!-- The modifier keys of the drawn keyboard, and the letter on their colors. -->
+    <SolidColorBrush x:Key="KeyCtrlBrush" Color="{DynamicResource KeyCtrl}" />
+    <SolidColorBrush x:Key="KeyShiftBrush" Color="{DynamicResource KeyShift}" />
+    <SolidColorBrush x:Key="KeyAltBrush" Color="{DynamicResource KeyAlt}" />
+    <SolidColorBrush x:Key="TextKeyBrush" Color="{DynamicResource TextKey}" />
     <SolidColorBrush x:Key="SliderFillBrush" Color="{DynamicResource SliderFill}" />
 
 </ResourceDictionary>

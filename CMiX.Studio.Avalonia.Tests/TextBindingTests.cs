@@ -88,6 +88,7 @@ public class TextBindingTests
             (Views + "Shell/Networking/PanelSync.axaml", "MultiBinding {StaticResource PeerRoleToText}"),
             (Views + "Shell/Networking/SettingsSync.axaml", "{Binding EndpointText}"),
             (Views + "Shell/Networking/SettingsSyncStatus.axaml", "MultiBinding {StaticResource PeerErrorToText}"),
+            (Views + "Shell/Settings/PanelShortcutKeyboard.axaml", "{Binding Tip}"),
             (Views + "Shell/Settings/SettingsShortcut.axaml", "{Binding ConflictText}"),
             (Views + "Shell/Settings/SettingsShortcut.axaml", "{Binding SaveError}"),
             (Views + "Shell/Windows/MainWindow.axaml", "{Binding TitleBarText}"),
@@ -97,6 +98,7 @@ public class TextBindingTests
         ("the keys of a gesture, and a Chinese keyboard has the same words",
         [
             (Templates + "ControlThemes/Menu/ContextMenu.axaml", "{TemplateBinding InputGesture, Converter={StaticResource KeyGestureToText}}"),
+            (Views + "Shell/Settings/PanelShortcutKeyboard.axaml", "{Binding Key.Text}"),
         ]),
         ("a line of the Log: the caller of the Log translates it",
         [

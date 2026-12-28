@@ -8,7 +8,9 @@
     <!-- The size of the text: about half an entry of ControlHeightMD, rounded. -->
     <x:Double x:Key="FontSizeMD">12</x:Double>
 
-    <!-- The size of the count on the icon of a badge or a group. -->
+    <!-- The size of the count on the icon of a badge or a group, and of the text on a key of the drawn keyboard. -->
     <x:Double x:Key="FontSizeXS">9</x:Double>
+    <!-- The height of one line of a text of FontSizeXS that has more lines. A key of the drawn keyboard holds four. -->
+    <x:Double x:Key="LineHeightXS">10</x:Double>
 
 </ResourceDictionary>

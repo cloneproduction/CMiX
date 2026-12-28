@@ -17,6 +17,7 @@ using CMiX.Studio.Avalonia.Shell.Areas;
 using CMiX.Studio.Avalonia.Shell.Logs;
 using CMiX.Studio.Avalonia.Shell.Networking;
 using CMiX.Studio.Avalonia.Shell.Settings;
+using CMiX.Studio.Avalonia.Shell.Settings.Shortcuts;
 using CMiX.Studio.Avalonia.Shell.Windows;
 using CMiX.Studio.Avalonia.Tests.Support;
 using CMiX.Studio.Avalonia.Tempo;
@@ -29,6 +30,7 @@ using CMiX.Studio.Avalonia.Views.Presets;
 using CMiX.Studio.Avalonia.Views.Preview;
 using CMiX.Studio.Avalonia.Views.Shell.Dialogs;
 using CMiX.Studio.Avalonia.Views.Shell.Networking;
+using CMiX.Studio.Avalonia.Views.Shell.Settings;
 using CMiX.Studio.Avalonia.Views.Shell.Windows;
 using CMiX.Studio.Avalonia.Views.Tempo;
 using CMiX.Studio.Avalonia.Views.Texturing;
@@ -176,7 +178,9 @@ public class PseudoLanguageTests : IDisposable
         if (control.Name == "titleText" && text.StartsWith("CMiX", StringComparison.Ordinal))
             return true;
 
-        var showsKeys = control.FindAncestorOfType<TextBoxKeyGesture>() is not null || control.FindAncestorOfType<KeyHintStrip>() is not null;
+        var showsKeys = control.FindAncestorOfType<TextBoxKeyGesture>() is not null
+            || control.FindAncestorOfType<KeyHintStrip>() is not null
+            || control.FindAncestorOfType<PanelShortcutKeyboard>() is not null;
         return showsKeys && NamesInEnglish.IsGesture(text);
     }
 
@@ -222,6 +226,7 @@ public class PseudoLanguageTests : IDisposable
 
         Show(new PanelClockSourceSettings(), provider.GetRequiredService<MasterBeatTempo>());
         Show(new BadgesKindCount(), FourKindsAndAMissingFile());
+        Show(new PanelShortcutKeyboard(), provider.GetRequiredService<ShortcutTable>().Keyboard);
         Show(new LinkClockState(), null);
         Show(new MidiClockState(), null);
         // A sender with this name is never there, also when an engine runs on this computer.
@@ -383,6 +388,8 @@ public class PseudoLanguageTests : IDisposable
         // The title changes with the language of Preferences, and SpeakPseudo does not change that. A new path makes the title again.
         viewModel.ProjectFile.ProjectPath = "Show.cmix";
         viewModel.ProjectFile.ProjectPath = null;
+        // The same for the tooltips of the drawn keys.
+        provider.GetRequiredService<ShortcutTable>().Keyboard.Refresh();
 
         ShowTheViewsOfTheCore(provider);
         ShowTheViewsOfAPart(provider);

@@ -104,6 +104,11 @@
     <Color x:Key="StatusSuccess">#FF6FC082</Color>
     <!-- The fill of a solo toggle that is on: a solo is a state that needs attention, so it has the warning color. -->
     <StaticResource x:Key="SoloOn" ResourceKey="StatusWarning" />
+    <!-- The modifier keys of the drawn keyboard and their marks on the other keys. TextKey is the letter on these colors. -->
+    <StaticResource x:Key="KeyCtrl" ResourceKey="StatusWarning" />
+    <StaticResource x:Key="KeyShift" ResourceKey="Blue" />
+    <StaticResource x:Key="KeyAlt" ResourceKey="Green" />
+    <StaticResource x:Key="TextKey" ResourceKey="SurfaceWindow" />
     <Color x:Key="SliderFill">#FF555555</Color>
 
     <!-- The two squares of the checkerboard behind a transparent image. -->

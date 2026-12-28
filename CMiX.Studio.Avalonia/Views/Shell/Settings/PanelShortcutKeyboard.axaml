@@ -1,0 +1,201 @@
+<UserControl
+    x:Class="CMiX.Studio.Avalonia.Views.Shell.Settings.PanelShortcutKeyboard"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:ui="https://github.com/cloneproduction/CMiX.UI"
+    xmlns:Settings="clr-namespace:CMiX.Studio.Avalonia.Views.Shell.Settings"
+    xmlns:Shortcuts="clr-namespace:CMiX.Studio.Avalonia.Shell.Settings.Shortcuts"
+    x:Name="panelShortcutKeyboard"
+    x:DataType="Shortcuts:ShortcutKeyboard"
+    x:CompileBindings="True">
+
+    <UserControl.Resources>
+        <!-- A drawn key: a surface with its content on it. The styles below give the surface of each state. -->
+        <ControlTheme x:Key="ButtonKeyboard" TargetType="Button">
+            <Setter Property="Background" Value="{DynamicResource SurfaceCardBrush}" />
+            <Setter Property="BorderBrush" Value="Transparent" />
+            <Setter Property="Focusable" Value="False" />
+            <Setter Property="(ui:PositionedControl.Position)" Value="All" />
+            <Setter Property="Template">
+                <ControlTemplate>
+                    <Panel>
+                        <ui:BorderPositioned
+                            Name="border"
+                            ui:PositionedControl.Position="{TemplateBinding (ui:PositionedControl.Position)}"
+                            Background="{TemplateBinding Background}"
+                            BorderBrush="{TemplateBinding BorderBrush}" />
+                        <Border Padding="{DynamicResource PaddingKeyboardKey}">
+                            <ContentPresenter
+                                Name="PART_ContentPresenter"
+                                Content="{TemplateBinding Content}"
+                                ContentTemplate="{TemplateBinding ContentTemplate}" />
+                        </Border>
+                    </Panel>
+                </ControlTemplate>
+            </Setter>
+            <Style Selector="^:pointerover">
+                <Setter Property="BorderBrush" Value="{DynamicResource OutlineHoverBrush}" />
+            </Style>
+        </ControlTheme>
+    </UserControl.Resources>
+
+    <UserControl.Styles>
+        <Style Selector="TextBlock">
+            <Setter Property="FontSize" Value="{DynamicResource FontSizeXS}" />
+            <Setter Property="LineHeight" Value="{DynamicResource LineHeightXS}" />
+        </Style>
+        <Style Selector="TextBlock.cap">
+            <Setter Property="Foreground" Value="{DynamicResource TextMutedBrush}" />
+        </Style>
+        <Style Selector="TextBlock.name">
+            <Setter Property="Foreground" Value="{DynamicResource ActiveForegroundBrush}" />
+            <Setter Property="MaxLines" Value="2" />
+            <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+            <Setter Property="TextWrapping" Value="Wrap" />
+            <Setter Property="VerticalAlignment" Value="Top" />
+        </Style>
+        <Style Selector="Border.mark">
+            <Setter Property="CornerRadius" Value="{DynamicResource CornerRadiusAll}" />
+            <Setter Property="Padding" Value="{DynamicResource PaddingKeyboardMark}" />
+        </Style>
+        <Style Selector="Border.mark > TextBlock">
+            <Setter Property="Foreground" Value="{DynamicResource TextKeyBrush}" />
+        </Style>
+
+        <Style Selector="ItemsControl.marks">
+            <Setter Property="Grid.Row" Value="2" />
+            <Setter Property="Grid.ColumnSpan" Value="3" />
+            <Setter Property="HorizontalAlignment" Value="Right" />
+        </Style>
+        <!-- A low key has no room for a third line, so its marks are beside its name. -->
+        <Style Selector="Button.low ItemsControl.marks">
+            <Setter Property="Grid.Row" Value="0" />
+            <Setter Property="Grid.Column" Value="1" />
+            <Setter Property="Grid.ColumnSpan" Value="1" />
+        </Style>
+
+        <Style Selector="Button.here">
+            <Setter Property="Background" Value="{DynamicResource AccentMutedBrush}" />
+        </Style>
+        <Style Selector="Button.everywhere">
+            <Setter Property="Background" Value="{DynamicResource SurfaceOnBrush}" />
+        </Style>
+        <Style Selector="Button.here TextBlock.cap, Button.everywhere TextBlock.cap">
+            <Setter Property="Foreground" Value="{DynamicResource ActiveForegroundBrush}" />
+        </Style>
+        <Style Selector="Button.picked">
+            <Setter Property="BorderBrush" Value="{DynamicResource ActiveForegroundBrush}" />
+        </Style>
+
+        <!-- A modifier key has its color in its name, and it is filled while it is held. -->
+        <Style Selector="Button.modifier TextBlock.cap">
+            <Setter Property="FontSize" Value="{DynamicResource FontSizeMD}" />
+            <Setter Property="HorizontalAlignment" Value="Center" />
+            <Setter Property="LineHeight" Value="{DynamicResource IconSize}" />
+        </Style>
+        <Style Selector="Button.control TextBlock.cap">
+            <Setter Property="Foreground" Value="{DynamicResource KeyCtrlBrush}" />
+        </Style>
+        <Style Selector="Button.shift TextBlock.cap">
+            <Setter Property="Foreground" Value="{DynamicResource KeyShiftBrush}" />
+        </Style>
+        <Style Selector="Button.alt TextBlock.cap">
+            <Setter Property="Foreground" Value="{DynamicResource KeyAltBrush}" />
+        </Style>
+        <Style Selector="Button.control.held">
+            <Setter Property="Background" Value="{DynamicResource KeyCtrlBrush}" />
+        </Style>
+        <Style Selector="Button.shift.held">
+            <Setter Property="Background" Value="{DynamicResource KeyShiftBrush}" />
+        </Style>
+        <Style Selector="Button.alt.held">
+            <Setter Property="Background" Value="{DynamicResource KeyAltBrush}" />
+        </Style>
+        <Style Selector="Button.held TextBlock.cap">
+            <Setter Property="Foreground" Value="{DynamicResource TextKeyBrush}" />
+        </Style>
+    </UserControl.Styles>
+
+    <!-- In a narrow window the keyboard becomes smaller, so no key is cut. -->
+    <Viewbox
+        HorizontalAlignment="Left"
+        VerticalAlignment="Top"
+        Stretch="Uniform"
+        StretchDirection="DownOnly">
+        <ItemsControl x:Name="keyList" ItemsSource="{Binding Keys}">
+            <ItemsControl.ItemsPanel>
+                <ItemsPanelTemplate>
+                    <Settings:PanelKeyboardKeys
+                        FirstRowHeight="{DynamicResource ControlHeightMD}"
+                        KeySize="{DynamicResource KeyboardKeySize}"
+                        Spacing="{DynamicResource SpacingSM}" />
+                </ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+            <ItemsControl.ItemContainerTheme>
+                <ControlTheme x:DataType="Shortcuts:ShortcutKey" TargetType="ContentPresenter">
+                    <Setter Property="(Settings:PanelKeyboardKeys.X)" Value="{Binding Key.X}" />
+                    <Setter Property="(Settings:PanelKeyboardKeys.Row)" Value="{Binding Key.Row}" />
+                    <Setter Property="(Settings:PanelKeyboardKeys.Units)" Value="{Binding Key.Units}" />
+                </ControlTheme>
+            </ItemsControl.ItemContainerTheme>
+            <ItemsControl.ItemTemplate>
+                <DataTemplate DataType="Shortcuts:ShortcutKey">
+                    <Button
+                        Classes.low="{Binding !Key.Row}"
+                        Classes.here="{Binding IsHere}"
+                        Classes.everywhere="{Binding IsEverywhere}"
+                        Classes.picked="{Binding IsPicked}"
+                        Classes.modifier="{Binding IsModifier}"
+                        Classes.held="{Binding IsHeld}"
+                        Classes.control="{Binding Key.Modifier, Converter={x:Static ObjectConverters.Equal}, ConverterParameter={x:Static KeyModifiers.Control}}"
+                        Classes.shift="{Binding Key.Modifier, Converter={x:Static ObjectConverters.Equal}, ConverterParameter={x:Static KeyModifiers.Shift}}"
+                        Classes.alt="{Binding Key.Modifier, Converter={x:Static ObjectConverters.Equal}, ConverterParameter={x:Static KeyModifiers.Alt}}"
+                        Command="{Binding #panelShortcutKeyboard.((Shortcuts:ShortcutKeyboard)DataContext).TogglePickCommand}"
+                        CommandParameter="{Binding}"
+                        Theme="{StaticResource ButtonKeyboard}"
+                        ToolTip.Tip="{Binding Tip}">
+                        <Panel>
+                            <TextBlock Classes="cap" IsVisible="{Binding IsModifier}" Text="{Binding Key.Text}" />
+                            <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="{DynamicResource SpacingXS}" IsVisible="{Binding !IsModifier}" RowDefinitions="Auto,*,Auto">
+                                <TextBlock Classes="cap" Text="{Binding Key.Text}" />
+                                <!-- Marks a key with a gesture that two commands have. -->
+                                <Ellipse
+                                    x:Name="conflictMark"
+                                    Grid.Column="2"
+                                    Width="{DynamicResource IndicatorSize}"
+                                    Height="{DynamicResource IndicatorSize}"
+                                    Fill="{DynamicResource WarningMutedBrush}"
+                                    IsVisible="{Binding IsConflict}" />
+                                <TextBlock Grid.Row="1" Grid.ColumnSpan="3" Classes="name" Text="{ui:Text {Binding Label}}" />
+                                <!-- The shortcuts of the key that need more modifiers: one box for each, with a letter for each modifier. -->
+                                <ItemsControl Classes="marks" ItemsSource="{Binding Marks}">
+                                    <ItemsControl.ItemsPanel>
+                                        <ItemsPanelTemplate>
+                                            <StackPanel Orientation="Horizontal" Spacing="{DynamicResource SpacingXS}" />
+                                        </ItemsPanelTemplate>
+                                    </ItemsControl.ItemsPanel>
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate DataType="Shortcuts:ShortcutMark">
+                                            <StackPanel Orientation="Horizontal">
+                                                <Border Classes="mark" Background="{DynamicResource KeyCtrlBrush}" IsVisible="{Binding HasControl}">
+                                                    <TextBlock Text="C" />
+                                                </Border>
+                                                <Border Classes="mark" Background="{DynamicResource KeyShiftBrush}" IsVisible="{Binding HasShift}">
+                                                    <TextBlock Text="S" />
+                                                </Border>
+                                                <Border Classes="mark" Background="{DynamicResource KeyAltBrush}" IsVisible="{Binding HasAlt}">
+                                                    <TextBlock Text="A" />
+                                                </Border>
+                                            </StackPanel>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </Grid>
+                        </Panel>
+                    </Button>
+                </DataTemplate>
+            </ItemsControl.ItemTemplate>
+        </ItemsControl>
+    </Viewbox>
+
+</UserControl>

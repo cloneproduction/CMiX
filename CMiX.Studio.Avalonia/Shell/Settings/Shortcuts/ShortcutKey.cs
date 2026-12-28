@@ -73,7 +73,7 @@ public sealed class ShortcutKey : ObservableObject
         internal set => SetProperty(ref isConflict, value);
     }
 
-    // True for a modifier key that is held, locked or a part of the pointed shortcut.
+    // True for a modifier key of the shown modifiers.
     public bool IsHeld
     {
         get => isHeld;
