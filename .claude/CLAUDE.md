@@ -214,9 +214,9 @@ The compiler does not check these names. Ask the owner before you change one.
 - Names on the wire: the type name of a message travels. An older build ignores a message
   that it does not know, without an error. Studio and engine must update together.
   A change of the data on the wire raises `SyncProtocol.Version`.
-- Names in XAML: a binding to a wrong name gives no error. The tests
-  `CommandBindingTests` and `RepositoryBindingTests` catch some of them. Add a test
-  for each new binding to a command.
+- Names in XAML: a view names its type with `x:DataType`, and a binding to a wrong name stops the build. A view with
+  `x:CompileBindings="False"`, and CMiX.UI, give no error: add a test for each new binding to a command there.
+  Do not add the mark to a new view.
 
 ### How to rename
 
