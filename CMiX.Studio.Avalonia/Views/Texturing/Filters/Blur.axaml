@@ -39,13 +39,9 @@
             Maximum="1"
             Minimum="-1" />
 
-        <ui:StackPanelPositioned>
+        <Views:ComboBoxEnumValue Value="{Binding ReduceBy}" />
 
-          <Views:ComboBoxEnumValue Value="{Binding ReduceBy}" />
-
-          <Views:ComboBoxEnumValue IsSearchable="True" Value="{Binding Read}" />
-
-        </ui:StackPanelPositioned>
+        <Views:ComboBoxEnumValue IsSearchable="True" Value="{Binding Read}" />
 
         <Modulation:SliderModulatable
             DataContext="{Binding Softness}" />

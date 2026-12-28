@@ -11,13 +11,9 @@
 
     <ui:StackPanelSections>
 
-        <ui:StackPanelPositioned>
+        <Views:ComboBoxEnumValue Value="{Binding Mode}" />
 
-            <Views:ComboBoxEnumValue Value="{Binding Mode}" />
-
-            <Views:ComboBoxEnumValue Value="{Binding Curve}" />
-
-        </ui:StackPanelPositioned>
+        <Views:ComboBoxEnumValue Value="{Binding Curve}" />
 
         <Modulation:DragValueModulatable
             DataContext="{Binding Gamma}"

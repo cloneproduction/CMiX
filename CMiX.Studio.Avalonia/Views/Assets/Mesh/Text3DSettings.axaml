@@ -25,21 +25,19 @@
             Value="{Binding Value}"
             ResetCommand="{Binding ResetCommand}" />
 
-        <ui:StackPanelPositioned>
-            <ui:ListBoxCaptioned
-                Caption="Text Alignment"
-                ItemTemplate="{StaticResource DataTemplateEnumIcon}"
-                ItemsSource="{x:Static ViewsAssetsMesh:Text3DAlignments.Horizontal}"
-                ResetCommand="{Binding TextAlignment.ResetCommand}"
-                SelectedItem="{Binding TextAlignment.Value}" />
+        <ui:ListBoxCaptioned
+            Caption="Text Alignment"
+            ItemTemplate="{StaticResource DataTemplateEnumIcon}"
+            ItemsSource="{x:Static ViewsAssetsMesh:Text3DAlignments.Horizontal}"
+            ResetCommand="{Binding TextAlignment.ResetCommand}"
+            SelectedItem="{Binding TextAlignment.Value}" />
 
-            <ui:ListBoxCaptioned
-                Caption="Paragraph Alignment"
-                ItemTemplate="{StaticResource DataTemplateEnumIcon}"
-                ItemsSource="{x:Static ViewsAssetsMesh:Text3DAlignments.Paragraph}"
-                ResetCommand="{Binding ParagraphAlignment.ResetCommand}"
-                SelectedItem="{Binding ParagraphAlignment.Value}" />
-        </ui:StackPanelPositioned>
+        <ui:ListBoxCaptioned
+            Caption="Paragraph Alignment"
+            ItemTemplate="{StaticResource DataTemplateEnumIcon}"
+            ItemsSource="{x:Static ViewsAssetsMesh:Text3DAlignments.Paragraph}"
+            ResetCommand="{Binding ParagraphAlignment.ResetCommand}"
+            SelectedItem="{Binding ParagraphAlignment.Value}" />
 
     </ui:StackPanelSections>
 
