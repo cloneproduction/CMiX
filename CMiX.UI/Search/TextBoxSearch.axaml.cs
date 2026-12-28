@@ -7,6 +7,7 @@ using Avalonia.Data;
 using Avalonia.Interactivity;
 using Avalonia.Threading;
 using CMiX.UI.Controls.Buttons;
+using CMiX.UI.Language;
 
 namespace CMiX.UI.Search;
 
@@ -78,7 +79,7 @@ public partial class TextBoxSearch : UserControl
             Focusable = false,
         };
         button.Bind(ThemeProperty, button.GetResourceObservable("ButtonIconInField"));
-        ToolTip.SetTip(button, "Clear");
+        button.Bind(ToolTip.TipProperty, UiText.Binding("Clear"));
         button.Click += OnClearClick;
         return button;
     }
@@ -105,6 +106,7 @@ public partial class TextBoxSearch : UserControl
     public static readonly StyledProperty<string> PlaceholderTextProperty =
         AvaloniaProperty.Register<TextBoxSearch, string>(nameof(PlaceholderText), "Search");
 
+    // An English text. The field shows it in the language of the application.
     public string PlaceholderText
     {
         get => GetValue(PlaceholderTextProperty);

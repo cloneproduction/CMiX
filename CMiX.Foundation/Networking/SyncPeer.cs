@@ -17,6 +17,9 @@ namespace CMiX.Foundation.Networking;
 // A process in the sync. It sends its own edits, applies the edits of the others, and joins from the snapshot.
 public class SyncPeer : ObservableObject, IMessageSender, IDisposable
 {
+    // The ErrorMessage of a writer while the store holds an older protocol.
+    public const string OlderStoreText = SyncState.OlderStoreTextOfWriter;
+
     private readonly ISyncTarget _target;
     private readonly Func<SyncOptions, ISyncStore> _storeFactory;
     private readonly OutgoingQueue _outgoing = new();

@@ -53,6 +53,21 @@ public class UnsavedChangesPromptTests : IDisposable
     }
 
     [AvaloniaFact]
+    public void Options_InChineseThenInEnglish_HaveTheTextsOfTheLanguage()
+    {
+        string[] chinese = ["关闭前是否保存更改？", "保存", "不保存", "取消"];
+        string[] english = ["Save change before closing ?", "Save", "Don't Save", "Cancel"];
+
+        LanguageScope.ChangeTwoTimes(() => Assert.Equal(chinese, Texts()), () => Assert.Equal(english, Texts()));
+
+        static string[] Texts()
+        {
+            var options = UnsavedChangesPrompt.Options;
+            return [options.Text, .. options.Buttons.Select(button => button.Caption)];
+        }
+    }
+
+    [AvaloniaFact]
     public void Show_TheDialog_UsesTheFrameOfTheMenusAndFlyouts()
     {
         var dialog = Dialog();

@@ -32,8 +32,14 @@
             x:Name="peerErrorText"
             Foreground="{DynamicResource StatusDangerBrush}"
             TextWrapping="Wrap"
-            Text="{ui:Text {Binding Peer.ErrorMessage}}"
-            IsVisible="{Binding Peer.ErrorMessage, Converter={x:Static conv:StringConverters.IsNotNullOrEmpty}}" />
+            IsVisible="{Binding Peer.ErrorMessage, Converter={x:Static conv:StringConverters.IsNotNullOrEmpty}}">
+            <TextBlock.Text>
+                <MultiBinding Converter="{StaticResource PeerErrorToText}">
+                    <Binding Path="Peer.ErrorMessage" />
+                    <Binding Path="(ui:UiText.Table)" Source="{x:Static Application.Current}" />
+                </MultiBinding>
+            </TextBlock.Text>
+        </TextBlock>
 
     </ui:StackPanelSections>
 </UserControl>

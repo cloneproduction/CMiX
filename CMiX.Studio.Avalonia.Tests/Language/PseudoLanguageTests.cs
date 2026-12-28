@@ -56,14 +56,8 @@ public class PseudoLanguageTests : IDisposable
         ("Presets/", "3.6"),
         ("Rendering/PanelOutputMappings", "4.4"),
         ("Shell/Areas/PanelInspector", "2.5, 4.4"),
-        ("Shell/Areas/PanelSide", "3.6, 4.4"),
+        ("Shell/Areas/PanelSide", "4.4"),
         ("Tree/EntryTree", "4.4"),
-    ];
-
-    // The texts of the finished views that stay in English until a later step.
-    private static readonly (string View, string Text, string Step)[] NotYetInFinishedViews =
-    [
-        ("Shell/Settings/SettingsShortcut", "None", "3.6"),
     ];
 
     // The views that the test does not open, and the reason.
@@ -331,8 +325,6 @@ public class PseudoLanguageTests : IDisposable
             "Write these texts with {ui:Text ...} or UiText.Of, or add their source to ShownTexts:");
         AssertEmpty(NotYet.Where(entry => !found.Any(shown => Covers(entry.Place, shown.View))).Select(entry => entry.Place),
             "Remove these lines from NotYet, their views are done:");
-        AssertEmpty(NotYetInFinishedViews.Where(entry => !found.Contains((entry.View, entry.Text))).Select(entry => $"{entry.Text} in {entry.View}"),
-            "Remove these lines from NotYetInFinishedViews, their texts are done:");
         AssertEmpty(ViewsWithXaml().Except(opened).Except(NotOpened.Select(entry => entry.View)),
             "Open these views in this test, or add them to NotOpened with the reason:");
         AssertEmpty(NotOpened.Select(entry => entry.View).Where(opened.Contains),
@@ -340,8 +332,7 @@ public class PseudoLanguageTests : IDisposable
     }
 
     private static bool IsNotYet((string View, string Text) shown) =>
-        NotYet.Any(entry => Covers(entry.Place, shown.View))
-        || NotYetInFinishedViews.Any(entry => entry.View == shown.View && entry.Text == shown.Text);
+        NotYet.Any(entry => Covers(entry.Place, shown.View));
 
     private static IEnumerable<string> ViewsWithXaml() =>
         typeof(ViewsAssemblyMarker).Assembly.GetTypes()

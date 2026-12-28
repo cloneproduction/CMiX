@@ -46,7 +46,7 @@ public class LutErrorWatcherTests : IDisposable
 
         var entry = Assert.IsType<LogEntry>(log.Latest);
         Assert.Equal(LogLevel.Error, entry.Level);
-        Assert.StartsWith("LUT: missing.cube: ", entry.Text);
+        Assert.StartsWith("The LUT file missing.cube cannot be used: ", entry.Text);
         Assert.Equal(1, entry.Count);
     }
 
@@ -67,7 +67,7 @@ public class LutErrorWatcherTests : IDisposable
             await WaitUntil(() => log.Latest is not null);
         });
 
-        Assert.Equal($"LUT：missing.cube：{filter.LutError}", log.Latest?.Text);
+        Assert.Equal($"LUT 文件 missing.cube 无法使用：{filter.LutError}", log.Latest?.Text);
     }
 
     [AvaloniaFact]

@@ -765,6 +765,9 @@
   <data name="Do Seek" xml:space="preserve">
     <value>执行跳转</value>
   </data>
+  <data name="Don't Save" xml:space="preserve">
+    <value>不保存</value>
+  </data>
   <data name="Dot" xml:space="preserve">
     <value>圆点</value>
   </data>
@@ -926,6 +929,9 @@
   </data>
   <data name="Filename" xml:space="preserve">
     <value>文件名</value>
+  </data>
+  <data name="Files" xml:space="preserve">
+    <value>文件</value>
   </data>
   <data name="Filmic ALU" xml:space="preserve">
     <value>胶片 ALU</value>
@@ -1494,9 +1500,6 @@
   <data name="Luminance" xml:space="preserve">
     <value>亮度</value>
   </data>
-  <data name="LUT: {0}: {1}" xml:space="preserve">
-    <value>LUT：{0}：{1}</value>
-  </data>
   <data name="LUTs" xml:space="preserve">
     <value>LUT</value>
   </data>
@@ -1827,6 +1830,9 @@
   <data name="One Below" xml:space="preserve">
     <value>下方一层</value>
   </data>
+  <data name="Only numbers, operators and math functions are allowed." xml:space="preserve">
+    <value>只能使用数字、运算符和数学函数。</value>
+  </data>
   <data name="Opacity" xml:space="preserve">
     <value>不透明度</value>
   </data>
@@ -2039,6 +2045,9 @@
   </data>
   <data name="Preset" xml:space="preserve">
     <value>预设</value>
+  </data>
+  <data name="Press keys" xml:space="preserve">
+    <value>请按快捷键</value>
   </data>
   <data name="Preview" xml:space="preserve">
     <value>预览</value>
@@ -2346,6 +2355,9 @@
   <data name="Save As" xml:space="preserve">
     <value>另存为</value>
   </data>
+  <data name="Save change before closing ?" xml:space="preserve">
+    <value>关闭前是否保存更改？</value>
+  </data>
   <data name="Save Preset" xml:space="preserve">
     <value>保存预设</value>
   </data>
@@ -2396,6 +2408,12 @@
   </data>
   <data name="Select" xml:space="preserve">
     <value>选择</value>
+  </data>
+  <data name="Select a file" xml:space="preserve">
+    <value>选择文件</value>
+  </data>
+  <data name="Select a folder" xml:space="preserve">
+    <value>选择文件夹</value>
   </data>
   <data name="Select a point that is not an end." xml:space="preserve">
     <value>请选择非端点的点</value>
@@ -2649,6 +2667,9 @@
   <data name="Sync" xml:space="preserve">
     <value>同步</value>
   </data>
+  <data name="Sync error: {0}" xml:space="preserve">
+    <value>同步出错：{0}</value>
+  </data>
   <data name="Sync start and stop" xml:space="preserve">
     <value>同步开始和停止</value>
   </data>
@@ -2736,6 +2757,15 @@
   <data name="The engine sends a format that the preview cannot show. Send R8G8B8A8." xml:space="preserve">
     <value>渲染引擎发送的格式无法在预览中显示。请发送 R8G8B8A8。</value>
   </data>
+  <data name="The expression is empty." xml:space="preserve">
+    <value>表达式为空。</value>
+  </data>
+  <data name="The expression is not valid." xml:space="preserve">
+    <value>表达式无效。</value>
+  </data>
+  <data name="The LUT file {0} cannot be used: {1}" xml:space="preserve">
+    <value>LUT 文件 {0} 无法使用：{1}</value>
+  </data>
   <data name="The port must be a whole number above zero." xml:space="preserve">
     <value>端口必须是大于零的整数。</value>
   </data>
@@ -2760,11 +2790,23 @@
   <data name="The render list is empty." xml:space="preserve">
     <value>渲染列表为空。</value>
   </data>
+  <data name="The result is not a finite number." xml:space="preserve">
+    <value>结果不是有限的数字。</value>
+  </data>
+  <data name="The result is not a number." xml:space="preserve">
+    <value>结果不是数字。</value>
+  </data>
+  <data name="The result is too large." xml:space="preserve">
+    <value>结果过大。</value>
+  </data>
   <data name="the root" xml:space="preserve">
     <value>顶层</value>
   </data>
   <data name="The shortcuts are not saved: {0}" xml:space="preserve">
     <value>快捷键未保存：{0}</value>
+  </data>
+  <data name="The sync settings are not saved: {0}" xml:space="preserve">
+    <value>同步设置未保存：{0}</value>
   </data>
   <data name="The tempo comes from the external clock" xml:space="preserve">
     <value>速度来自外部时钟</value>
@@ -2927,6 +2969,9 @@
   </data>
   <data name="Type Writer" xml:space="preserve">
     <value>打字机</value>
+  </data>
+  <data name="Unassign" xml:space="preserve">
+    <value>取消指定</value>
   </data>
   <data name="Undistort Open CV" xml:space="preserve">
     <value>OpenCV 去畸变</value>
@@ -3098,6 +3143,12 @@
   </data>
   <data name="Zoom Modifier" xml:space="preserve">
     <value>变焦修改器</value>
+  </data>
+  <data name="^ needs whole numbers that are not negative." xml:space="preserve">
+    <value>^ 需要非负整数。</value>
+  </data>
+  <data name="^ needs whole numbers." xml:space="preserve">
+    <value>^ 需要整数。</value>
   </data>
   <data name="{0} and {1}" xml:space="preserve">
     <value>{0}和{1}</value>

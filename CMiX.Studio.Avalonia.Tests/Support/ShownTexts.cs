@@ -28,11 +28,14 @@ using CMiX.Studio.Avalonia.Tempo;
 using CMiX.Studio.Avalonia.Tree.Add;
 using CMiX.Studio.Avalonia.Tree.Kinds;
 using CMiX.Studio.Avalonia.Tree.Nodes;
+using CMiX.Studio.Avalonia.Views.Assets;
 using CMiX.Studio.Avalonia.Views.Shell.Networking;
 using CMiX.Studio.Avalonia.Views.Texturing;
 using CMiX.Studio.Avalonia.Views.Tree;
+using CMiX.UI.Controls.Paths;
 using CMiX.UI.Entries;
 using CMiX.UI.KeyHints;
+using CMiX.UI.Search;
 using CMiX.UI.Values;
 using Microsoft.Extensions.DependencyInjection;
 using EnumToDisplayNameConverter = CMiX.Studio.Avalonia.Views.EnumToDisplayNameConverter;
@@ -73,6 +76,7 @@ internal static class ShownTexts
             .Concat(OfThePresets())
             .Concat(OfTheTables(provider.GetRequiredService<ShortcutTable>()))
             .Concat(OfTheViewModels(provider.GetRequiredService<MasterBeatTempo>()))
+            .Concat(OfTheControls())
             .Where(text => text.OnScreen.Any(char.IsLetter) || HoldsTwoValues(text.OnScreen))
             .Distinct()
             .ToList();
@@ -276,15 +280,19 @@ internal static class ShownTexts
         yield return new ShownText(new AutoSaveState().FolderChoices[0].Name, ViewModel, nameof(AutoSaveState));
         yield return new ShownText(SyncSetup.PortErrorText, ViewModel, nameof(SyncSetup));
         yield return new ShownText(SyncSetup.DatabaseErrorText, ViewModel, nameof(SyncSetup));
-        yield return new ShownText(OlderStoreText(), ViewModel, nameof(SyncPeer));
-        yield return new ShownText(new StoreBehindException().Message, ViewModel, nameof(SyncPeer));
+        yield return new ShownText(SyncPeer.OlderStoreText, ViewModel, nameof(SyncPeer));
+        yield return new ShownText(StoreBehindException.Text, ViewModel, nameof(SyncPeer));
     }
 
-    // The Studio is a writer. The text of a reader shows in the engine only.
-    private static string OlderStoreText() =>
-        (string)typeof(SyncPeer).Assembly.GetType("CMiX.Foundation.Networking.Status.SyncState", true)!
-            .GetField("OlderStoreTextOfWriter", BindingFlags.NonPublic | BindingFlags.Static)!
-            .GetRawConstantValue()!;
+    // The English texts that a property of a control has at the start, and that the control translates.
+    private static IEnumerable<ShownText> OfTheControls()
+    {
+        const string Control = "start text of a control";
+
+        yield return new ShownText(new ComboBoxPath().FileTypeName, Control, nameof(ComboBoxPath));
+        yield return new ShownText(new ComboBoxAssetPath().FileTypeName, Control, nameof(ComboBoxAssetPath));
+        yield return new ShownText(new TextBoxSearch().PlaceholderText, Control, nameof(TextBoxSearch));
+    }
 
     private static IEnumerable<ShownText> OfTheTables(ShortcutTable shortcuts)
     {

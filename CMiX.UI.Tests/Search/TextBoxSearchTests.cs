@@ -45,6 +45,21 @@ public class TextBoxSearchTests
     }
 
     [AvaloniaFact]
+    public void Show_AChangeOfTheLanguage_TranslatesThePlaceholderAndTheTooltipOfClear()
+    {
+        var (_, box) = Show(true);
+
+        LanguageScope.Run(new() { ["Search"] = "搜索", ["Clear"] = "清除" }, () =>
+        {
+            Assert.Equal("搜索", PlaceholderOf(box).Text);
+            Assert.Equal("清除", ToolTip.GetTip(box.ClearButton!));
+        });
+
+        Assert.Equal("Search", PlaceholderOf(box).Text);
+        Assert.Equal("Clear", ToolTip.GetTip(box.ClearButton!));
+    }
+
+    [AvaloniaFact]
     public void Focus_TheField_HidesThePlaceholderAndLeavingShowsItAgain()
     {
         var box = new TextBoxSearch { Width = 200, PlaceholderText = "Search" };

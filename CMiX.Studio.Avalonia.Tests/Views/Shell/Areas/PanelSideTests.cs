@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2017-2026 CloneProduction Shanghai Company Limited and CMiX contributors
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
+using System.Text.Json;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
@@ -13,6 +14,7 @@ using Avalonia.VisualTree;
 using CMiX.Core.Rendering;
 using CMiX.Studio.Avalonia.Preview;
 using CMiX.Studio.Avalonia.Shell.Areas;
+using CMiX.Studio.Avalonia.Shell.Settings;
 using CMiX.Studio.Avalonia.Shell.Windows;
 using CMiX.Studio.Avalonia.Tests.Support;
 using CMiX.Studio.Avalonia.Views;
@@ -455,6 +457,45 @@ public class PanelSideTests : IDisposable
         Assert.Null(NumbersOf(screen.Left).SelectedItem);
         Assert.True(PreviewToggleOf(screen.Left).IsChecked);
         Assert.Equal("Output 2", leaf.Source);
+    }
+
+    // The file keeps the English name of the output in each language.
+    [AvaloniaFact]
+    public void Source_SavedInOneLanguageAndLoadedInTheOther_ShowsTheSameOutput()
+    {
+        var screen = Show(PanelChoice.Preview);
+        AddRootGroup(screen.ViewModel, 3);
+        var leaf = screen.ViewModel.Areas.Leaves()[(int)PanelSidePosition.Left];
+
+        var fromChinese = "";
+        LanguageScope.RunInChinese(() => fromChinese = PickAndSave());
+        LoadAndCheck(fromChinese);
+
+        var fromEnglish = PickAndSave();
+        LanguageScope.RunInChinese(() => LoadAndCheck(fromEnglish));
+
+        string PickAndSave()
+        {
+            leaf.Source = null;
+            TestServiceProviderFactory.Pump();
+            Click(screen, NumberItemsOf(screen.Left)[2]);
+            var json = JsonSerializer.Serialize(AreaSettings.From(leaf));
+            Assert.Contains("\"Source\":\"Output 3\"", json);
+            return json;
+        }
+
+        void LoadAndCheck(string json)
+        {
+            leaf.Source = null;
+            TestServiceProviderFactory.Pump();
+            Assert.Null(NumbersOf(screen.Left).SelectedItem);
+
+            leaf.Source = JsonSerializer.Deserialize<AreaSettings>(json)!.Source;
+            TestServiceProviderFactory.Pump();
+
+            Assert.Same(screen.ViewModel.PreviewSources.Outputs[2], NumbersOf(screen.Left).SelectedItem);
+            Assert.Same(screen.ViewModel.PreviewReceivers.ReceiverOf("CMiX Output 3"), PreviewOf(screen.Left).DataContext);
+        }
     }
 
     [AvaloniaFact]

@@ -8,6 +8,7 @@ using System.Windows.Input;
 using CMiX.Core.Modulation;
 using CMiX.Core.Modulation.Modulators;
 using CMiX.Foundation;
+using CMiX.UI.Language;
 using CommunityToolkit.Mvvm.Input;
 
 namespace CMiX.Studio.Avalonia.Views.Modulation;
@@ -40,7 +41,7 @@ public sealed class ModulatorOutputChoice
     }
 
     public static ModulatorOutputChoice Unassign(IModulatorBindable? bindable) =>
-        new("Unassign", false,
+        new(UiText.Of("Unassign"), false,
             new RelayCommand(() => bindable?.SetModulatorCommand.Execute(null), () => bindable?.BoundModulator is not null),
             null);
 

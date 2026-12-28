@@ -15,6 +15,7 @@ using Avalonia.Interactivity;
 using Avalonia.Platform.Storage;
 using CMiX.UI.Controls.Parts;
 using CMiX.UI.FileDrop;
+using CMiX.UI.Language;
 
 namespace CMiX.UI.Controls.Paths;
 
@@ -74,7 +75,7 @@ public partial class ComboBoxPath : UserControlCaptioned
         if (storage is null)
             return null;
 
-        var folders = await storage.OpenFolderPickerAsync(new FolderPickerOpenOptions { AllowMultiple = false, Title = "Select a folder" });
+        var folders = await storage.OpenFolderPickerAsync(new FolderPickerOpenOptions { AllowMultiple = false, Title = UiText.Of("Select a folder") });
         return folders.FirstOrDefault()?.TryGetLocalPath();
     }
 
@@ -85,10 +86,10 @@ public partial class ComboBoxPath : UserControlCaptioned
         if (storage is null)
             return null;
 
-        var options = new FilePickerOpenOptions { AllowMultiple = false, Title = "Select a file" };
+        var options = new FilePickerOpenOptions { AllowMultiple = false, Title = UiText.Of("Select a file") };
         var patterns = Extensions?.Select(extension => "*." + extension.TrimStart('.')).ToList();
         if (patterns is { Count: > 0 })
-            options.FileTypeFilter = [new FilePickerFileType(FileTypeName) { Patterns = patterns }];
+            options.FileTypeFilter = [new FilePickerFileType(UiText.Of(FileTypeName)) { Patterns = patterns }];
 
         var files = await storage.OpenFilePickerAsync(options);
         return files.FirstOrDefault()?.TryGetLocalPath();
@@ -158,7 +159,7 @@ public partial class ComboBoxPath : UserControlCaptioned
     public static readonly StyledProperty<string> FileTypeNameProperty =
         AvaloniaProperty.Register<ComboBoxPath, string>(nameof(FileTypeName), "Files");
 
-    // The name of the file type filter in the Browse dialog.
+    // The name of the file type filter, in English. The Browse dialog shows it in the language of the application.
     public string FileTypeName
     {
         get => GetValue(FileTypeNameProperty);

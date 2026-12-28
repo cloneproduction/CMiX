@@ -5,6 +5,7 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
+using CMiX.UI.Language;
 using NCalc;
 using NCalc.Exceptions;
 using NCalc.Handlers;
@@ -14,15 +15,6 @@ namespace CMiX.UI.Values;
 // The value of a typed expression, such as 1920/3 or 0.25*pi, in any case. False and an error when the text is not a valid expression.
 internal static class ValueExpression
 {
-    private const string EmptyError = "The expression is empty.";
-    private const string NotValidError = "The expression is not valid.";
-    private const string NotANumberError = "The result is not a number.";
-    private const string NotFiniteError = "The result is not a finite number.";
-    private const string TooLargeError = "The result is too large.";
-    private const string XorOfNotWholeNumberError = "^ needs whole numbers.";
-    private const string XorOfNegativeNumberError = "^ needs whole numbers that are not negative.";
-    private const string NotMathError = "Only numbers, operators and math functions are allowed.";
-
     private static readonly HashSet<string> LogicFunctions = new(StringComparer.OrdinalIgnoreCase) { "if", "ifs", "in" };
 
     public static bool TryEvaluate(string? text, out double value, out string error)
@@ -31,7 +23,7 @@ internal static class ValueExpression
         error = "";
         if (string.IsNullOrWhiteSpace(text))
         {
-            error = EmptyError;
+            error = UiText.Of("The expression is empty.");
             return false;
         }
 
@@ -52,13 +44,13 @@ internal static class ValueExpression
             var expression = new Expression(text, configuration, context, CultureInfo.InvariantCulture);
             if (expression.HasErrors())
             {
-                error = expression.Error?.Message ?? NotValidError;
+                error = expression.Error?.Message ?? UiText.Of("The expression is not valid.");
                 return false;
             }
 
             if (HasLogicOrText(expression.LogicalExpression))
             {
-                error = NotMathError;
+                error = UiText.Of("Only numbers, operators and math functions are allowed.");
                 return false;
             }
 
@@ -67,7 +59,7 @@ internal static class ValueExpression
         }
         catch (OverflowException)
         {
-            error = TooLargeError;
+            error = UiText.Of("The result is too large.");
             return false;
         }
         // The text is typed by the user, and NCalc throws many exception types: every failure gives an error and never stops the Studio.
@@ -79,14 +71,14 @@ internal static class ValueExpression
 
         if (!TryToDouble(result, out value))
         {
-            error = NotANumberError;
+            error = UiText.Of("The result is not a number.");
             return false;
         }
 
         if (!double.IsFinite(value))
         {
             value = 0;
-            error = NotFiniteError;
+            error = UiText.Of("The result is not a finite number.");
             return false;
         }
 
@@ -126,10 +118,10 @@ internal static class ValueExpression
         var left = args.LeftValue();
         var right = args.RightValue();
         if (!IsWholeNumber(left) || !IsWholeNumber(right))
-            throw new NCalcEvaluationException(XorOfNotWholeNumberError);
+            throw new NCalcEvaluationException(UiText.Of("^ needs whole numbers."));
 
         if (IsNegative(left) || IsNegative(right))
-            throw new NCalcEvaluationException(XorOfNegativeNumberError);
+            throw new NCalcEvaluationException(UiText.Of("^ needs whole numbers that are not negative."));
     }
 
     private static bool IsWholeNumber(object? operand) => operand is int or long or ulong;

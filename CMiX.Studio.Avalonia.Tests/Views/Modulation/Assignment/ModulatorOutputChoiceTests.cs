@@ -187,6 +187,14 @@ public class ModulatorOutputChoiceTests : IDisposable
     }
 
     [AvaloniaFact]
+    public void Unassign_InChineseThenInEnglish_HasTheLabelOfTheLanguage()
+    {
+        LanguageScope.ChangeTwoTimes(
+            () => Assert.Equal("取消指定", ModulatorOutputChoice.Unassign(null).Label),
+            () => Assert.Equal("Unassign", ModulatorOutputChoice.Unassign(null).Label));
+    }
+
+    [AvaloniaFact]
     public void Unassign_CannotExecuteWhenNothingIsBound_AndClearsTheBinding()
     {
         var (blur, random, fft) = CreateBlurWithModulators();

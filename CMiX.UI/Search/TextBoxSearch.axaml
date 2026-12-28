@@ -20,7 +20,7 @@
         Theme="{StaticResource TextBoxInput}"
         IsReadOnly="{Binding IsReadOnly, ElementName=textBoxSearch}"
         Text="{Binding Text, ElementName=textBoxSearch, Mode=TwoWay}"
-        Watermark="{Binding PlaceholderText, ElementName=textBoxSearch}">
+        Watermark="{ui:Text {Binding PlaceholderText, ElementName=textBoxSearch}}">
         <TextBox.InnerLeftContent>
             <ui:AppIcon
                 x:Name="PART_SearchIcon"

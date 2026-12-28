@@ -75,7 +75,7 @@ public class SyncSetupTests
 
         viewModel.ConnectCommand.Execute(null);
 
-        Assert.NotEqual(string.Empty, viewModel.ErrorText);
+        Assert.StartsWith("The sync settings are not saved: ", viewModel.ErrorText);
         Assert.False(applied);
     }
 

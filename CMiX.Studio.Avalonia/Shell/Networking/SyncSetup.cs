@@ -9,6 +9,7 @@ using CMiX.Foundation.Networking;
 using CMiX.Foundation.Networking.Credentials;
 using CMiX.Studio.Avalonia.Shell.Persistence;
 using CMiX.Studio.Avalonia.Shell.Settings;
+using CMiX.UI.Language;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 
@@ -153,7 +154,7 @@ public sealed partial class SyncSetup : ObservableObject
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
-            ErrorText = ex.Message;
+            ErrorText = UiText.Format("The sync settings are not saved: {0}", ex.Message);
             return;
         }
 

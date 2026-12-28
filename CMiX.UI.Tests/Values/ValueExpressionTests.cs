@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2017-2026 CloneProduction Shanghai Company Limited and CMiX contributors
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
+using Avalonia.Headless.XUnit;
 using CMiX.UI.Tests.Support;
 using CMiX.UI.Values;
 using Xunit;
@@ -86,6 +87,22 @@ public class ValueExpressionTests
     {
         Assert.False(ValueExpression.TryEvaluate(text, out _, out string error));
         Assert.Equal(expected, error);
+    }
+
+    [AvaloniaTheory]
+    [InlineData("1/0", "The result is too large.")]
+    [InlineData("2.5^1", "^ needs whole numbers.")]
+    [InlineData("'a'", "Only numbers, operators and math functions are allowed.")]
+    public void TryEvaluate_InAnotherLanguage_GivesTheErrorInTheLanguage(string text, string english)
+    {
+        LanguageScope.Run(new() { [english] = "错误" }, () =>
+        {
+            Assert.False(ValueExpression.TryEvaluate(text, out _, out string translated));
+            Assert.Equal("错误", translated);
+        });
+
+        Assert.False(ValueExpression.TryEvaluate(text, out _, out string error));
+        Assert.Equal(english, error);
     }
 
     [Theory]

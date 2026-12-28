@@ -9,6 +9,7 @@ using Avalonia.Data;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using CMiX.UI.Converters;
+using CMiX.UI.Language;
 using CMiX.UI.Menus;
 using CMiX.UI.Modes;
 using CMiX.UI.Values;
@@ -34,14 +35,10 @@ public partial class TextBoxKeyGesture : UserControl, IValueText, IModeTemporary
         set => SetValue(ResetCommandProperty, value);
     }
 
-    // The text that shows while the box records.
-    internal const string RecordingText = "Press keys";
-
-    // The text that shows when there is no gesture.
-    internal const string NoneText = "None";
-
     private PressEndsMode? _modePress;
     private KeyGesture? _gestureAtStart;
+    // The binding of a text that follows the language. Null while the box shows a gesture.
+    private IDisposable? _wordBinding;
 
     public TextBoxKeyGesture()
     {
@@ -142,9 +139,17 @@ public partial class TextBoxKeyGesture : UserControl, IValueText, IModeTemporary
         TopLevel.GetTopLevel(this)?.FocusManager?.ClearFocus();
     }
 
+    // The two texts follow the language. The keys of a gesture are the same in each language.
     private void UpdateText()
     {
-        gestureText.Text = IsFocused ? RecordingText : Gesture is { } gesture ? KeyGestureToTextConverter.TextOf(gesture) : NoneText;
+        _wordBinding?.Dispose();
+        _wordBinding = null;
+        if (IsFocused)
+            _wordBinding = gestureText.Bind(TextBlock.TextProperty, UiText.Binding("Press keys"));
+        else if (Gesture is { } gesture)
+            gestureText.Text = KeyGestureToTextConverter.TextOf(gesture);
+        else
+            _wordBinding = gestureText.Bind(TextBlock.TextProperty, UiText.Binding("None"));
     }
 
     bool IValueText.CanCopyValueText() => Gesture is not null;

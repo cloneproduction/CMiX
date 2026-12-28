@@ -3,21 +3,21 @@
 
 using System.Threading.Tasks;
 using CMiX.Studio.Avalonia.Views.Shell.Dialogs;
+using CMiX.UI.Language;
 
 namespace CMiX.Studio.Avalonia.Shell.Prompts;
 
 // Shows the question in a dialog over the main window. Enter is Save. Escape is Cancel.
 public sealed class UnsavedChangesPrompt : IUnsavedChangesPrompt
 {
-    public const string Question = "Save change before closing ?";
-
-    public static DialogMessageOptions Options { get; } = new(
-        Question,
+    // Each read gives the texts in the language of now.
+    public static DialogMessageOptions Options => new(
+        UiText.Of("Save change before closing ?"),
         "Warning",
         [
-            new DialogMessageButton("Save", DialogMessageResult.Save, IsDefault: true),
-            new DialogMessageButton("Don't Save", DialogMessageResult.DontSave),
-            new DialogMessageButton("Cancel", DialogMessageResult.Cancel, IsCancel: true)
+            new DialogMessageButton(UiText.Of("Save"), DialogMessageResult.Save, IsDefault: true),
+            new DialogMessageButton(UiText.Of("Don't Save"), DialogMessageResult.DontSave),
+            new DialogMessageButton(UiText.Of("Cancel"), DialogMessageResult.Cancel, IsCancel: true)
         ]);
 
     public async Task<UnsavedChangesChoice> AskAsync()

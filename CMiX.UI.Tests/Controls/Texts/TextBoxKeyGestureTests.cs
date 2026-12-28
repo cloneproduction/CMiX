@@ -89,6 +89,24 @@ public class TextBoxKeyGestureTests
         Assert.Equal("None", box.ShownText);
     }
 
+    // A gesture after None keeps its text on a change of the language.
+    [AvaloniaFact]
+    public void Show_AChangeOfTheLanguage_TranslatesTheTwoTextsAndNotTheGesture()
+    {
+        var words = new Dictionary<string, string> { ["None"] = "无", ["Press keys"] = "请按快捷键" };
+        var (window, box) = ShowFocused(null);
+        LanguageScope.Run(words, () => Assert.Equal("请按快捷键", box.ShownText));
+        Assert.Equal("Press keys", box.ShownText);
+
+        Press(window, Key.Escape);
+        LanguageScope.Run(words, () => Assert.Equal("无", box.ShownText));
+        Assert.Equal("None", box.ShownText);
+
+        box.Gesture = new KeyGesture(Key.S, KeyModifiers.Control);
+        LanguageScope.Run(words, () => Assert.Equal("Ctrl+S", box.ShownText));
+        Assert.Equal("Ctrl+S", box.ShownText);
+    }
+
     [AvaloniaFact]
     public void KeyDown_WhileFocused_RecordsTheChord()
     {
