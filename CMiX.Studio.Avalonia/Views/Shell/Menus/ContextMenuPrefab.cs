@@ -27,17 +27,13 @@ public static class ContextMenuPrefab
     private const string CardMenuKey = "card";
 
     // Gives an entry of a list the menu of the kind of the list. Rename edits the first name box of the entry.
-    public static void AttachTo(Control entry, EntryMenuKind kind) =>
-        AttachTo(entry, kind, () => FirstNameBox(entry));
-
-    // Gives an entry of a list the menu of the kind of the list. The name box is the box that Rename edits.
-    public static void AttachTo(Control entry, EntryMenuKind kind, Func<TextBoxEditable?> nameBox)
+    public static void AttachTo(Control entry, EntryMenuKind kind)
     {
         if (kind == EntryMenuKind.None || ContextMenuOpener.HasMenu(entry))
             return;
 
         ContextMenuOpener.Attach(entry, () => Build(entry, kind.ToString().ToLowerInvariant(), kind,
-            new EntryMenuContext(ListTarget(entry), nameBox(), null), NameOf(entry), null));
+            new EntryMenuContext(ListTarget(entry), FirstNameBox(entry), null), NameOf(entry), null));
     }
 
     // Gives a card of a ListCard the menu of the kind of the list, with the shortcuts of the window.

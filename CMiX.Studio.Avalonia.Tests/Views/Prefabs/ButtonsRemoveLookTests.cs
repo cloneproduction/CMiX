@@ -3,7 +3,6 @@ using Avalonia.Controls.Primitives;
 using Avalonia.Headless.XUnit;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
-using CMiX.Core.Compositing;
 using CMiX.Core.Prefabs.Managers;
 using CMiX.Studio.Avalonia.Tests.Support;
 using CMiX.Studio.Avalonia.Views.Prefabs;
@@ -73,31 +72,6 @@ public class ButtonsRemoveLookTests : IDisposable
         Show(view);
 
         Assert.Equal(ButtonSurface.Flat, ButtonLook.GetSurface(RemoveButtonIn(view)));
-    }
-
-    [AvaloniaFact]
-    public void Show_TheRemoveButtonOfTheToolbar_HasTheTrashCan()
-    {
-        var view = new CMiX.Studio.Avalonia.Views.Compositing.ToolbarComposable { DataContext = CreateManager() };
-        Show(view);
-
-        Assert.Equal(TrashCan, IconOf(RemoveButtonIn(view)));
-    }
-
-    [AvaloniaFact]
-    public void ToolbarRemoveButton_IsDisabledWithoutItems_AndEnabledWithOne()
-    {
-        var manager = CreateManager();
-        var view = new CMiX.Studio.Avalonia.Views.Compositing.ToolbarComposable { DataContext = manager };
-        Show(view);
-        var button = RemoveButtonIn(view);
-
-        Assert.False(button.IsEnabled);
-
-        manager.AddItem(typeof(Layer));
-        Dispatcher.UIThread.RunJobs();
-
-        Assert.True(button.IsEnabled);
     }
 
     [AvaloniaFact]

@@ -5,8 +5,7 @@
     xmlns:ui="https://github.com/cloneproduction/CMiX.UI"
     x:CompileBindings="False">
 
-    <!-- The buttons of the toolbar of the lists of compositions and layers (ToolbarComposable), for the selected node
-         of the tree. A button is disabled when the selected node has nothing to do for it. -->
+    <!-- The buttons that add, duplicate, move and remove the selected node of the tree. A button is disabled when the selected node has nothing to do for it. -->
     <UserControl.Styles>
         <Style Selector="ui|ButtonIcon">
             <Setter Property="Focusable" Value="False" />

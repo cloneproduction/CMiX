@@ -6,7 +6,6 @@ using Avalonia.Controls.Primitives;
 using Avalonia.Headless.XUnit;
 using Avalonia.LogicalTree;
 using Avalonia.VisualTree;
-using CMiX.Core.Compositing;
 using CMiX.Core.Entities;
 using CMiX.Core.Factories;
 using CMiX.Core.Modulation.Modifiers;
@@ -19,12 +18,10 @@ using CMiX.Core.Texturing.Sources;
 using CMiX.Foundation;
 using CMiX.Foundation.BaseControls;
 using CMiX.Studio.Avalonia.Tests.Support;
-using CMiX.Studio.Avalonia.Views.Compositing;
 using CMiX.Studio.Avalonia.Views.Prefabs;
 using CMiX.UI.Controls.Collection;
 using CMiX.UI.Controls.Pickers;
 using CMiX.UI.Controls.Texts;
-using CMiX.UI.Entries;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 
@@ -85,24 +82,6 @@ public class ItemBindingTests : IDisposable
         TestServiceProviderFactory.Pump();
 
         Assert.True(shown());
-    }
-
-    [AvaloniaFact]
-    public void Rename_InTheEntryOfAComposable_ChangesTheName()
-    {
-        var layer = Create(typeof(Layer));
-        var entry = Part<EntryContent>(Show(new EntryComposable { DataContext = layer }));
-
-        AssertNameIsBound(layer, () => entry.Text, name => entry.SetCurrentValue(EntryContent.TextProperty, name));
-    }
-
-    [AvaloniaFact]
-    public void Hide_TheItemOfTheEntryOfAComposable_HidesTheEntry()
-    {
-        var layer = Create(typeof(Layer));
-        var entry = Part<EntryContent>(Show(new EntryComposable { DataContext = layer }));
-
-        AssertHiddenIsShown(layer, () => EntryState.GetIsHidden(entry));
     }
 
     // One type for each entry template of PrefabListItemTemplates that a list can show.

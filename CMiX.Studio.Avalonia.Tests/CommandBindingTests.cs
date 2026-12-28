@@ -160,21 +160,6 @@ public class CommandBindingTests : IDisposable
     }
 
     [AvaloniaFact]
-    public void Scan_TheComposableToolbar_HoldsTheAddMoveAndRemoveCommands()
-    {
-        var manager = LayerManagerWithItems(2);
-        var view = new CMiX.Studio.Avalonia.Views.Compositing.ToolbarComposable { DataContext = manager };
-        Show(view);
-
-        var commands = CommandsOf(view);
-
-        Assert.Contains(manager.AddItemCommand, commands);
-        Assert.Contains(manager.MoveItemUpCommand, commands);
-        Assert.Contains(manager.MoveItemDownCommand, commands);
-        Assert.Contains(manager.RemoveItemCommand, commands);
-    }
-
-    [AvaloniaFact]
     public void ToolbarProjectTree_ClearSoloButton_HoldsTheClearSoloCommand()
     {
         var tree = TreeFixtures.CreateScene().Tree;

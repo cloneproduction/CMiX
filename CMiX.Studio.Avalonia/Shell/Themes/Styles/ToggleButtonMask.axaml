@@ -1,0 +1,22 @@
+﻿<ResourceDictionary
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:ui="https://github.com/cloneproduction/CMiX.UI">
+
+    <!-- The switch that makes a layer a mask. The icon keys Mask and MaskOff are registered in StudioIcons.cs. -->
+    <ControlTheme x:Key="ToggleButtonMask"
+                  BasedOn="{StaticResource ToggleButtonIcon}"
+                  TargetType="ToggleButton">
+        <!-- A drag over these buttons sets them all to one state (see ToggleDragBehavior). -->
+        <Setter Property="ui:ToggleDrag.Group" Value="mask" />
+
+        <Style Selector="^ /template/ ui|AppIcon#icon">
+            <Setter Property="IconKey" Value="MaskOff" />
+        </Style>
+
+        <Style Selector="^:checked /template/ ui|AppIcon#icon">
+            <Setter Property="IconKey" Value="Mask" />
+        </Style>
+    </ControlTheme>
+
+</ResourceDictionary>

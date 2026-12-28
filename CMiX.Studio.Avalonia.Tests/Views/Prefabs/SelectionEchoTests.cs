@@ -3,6 +3,7 @@
 
 using Avalonia.Controls;
 using Avalonia.Headless.XUnit;
+using Avalonia.Input;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using CMiX.Core.Prefabs.Managers;
@@ -13,9 +14,7 @@ using CMiX.Studio.Avalonia.Tests.Support;
 using CMiX.Studio.Avalonia.Views.Prefabs;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
-using Composition = CMiX.Core.Compositing.Composition;
 using Entity = CMiX.Core.Entities.Entity;
-using Layer = CMiX.Core.Compositing.Layer;
 
 namespace CMiX.Studio.Avalonia.Tests.Views.Prefabs;
 
@@ -23,9 +22,9 @@ namespace CMiX.Studio.Avalonia.Tests.Views.Prefabs;
 // and undo, redo and the messages of a peer bring the same selection back.
 public class SelectionEchoTests : IDisposable
 {
-    public enum ListKind { Composable, PrefabSlot, Repository }
+    public enum ListKind { PrefabSlot, Repository }
 
-    public static TheoryData<ListKind> Kinds => [ListKind.Composable, ListKind.PrefabSlot, ListKind.Repository];
+    public static TheoryData<ListKind> Kinds => [ListKind.PrefabSlot, ListKind.Repository];
 
     private readonly List<Window> windows = [];
 
@@ -41,10 +40,8 @@ public class SelectionEchoTests : IDisposable
 
         public Window Window { get; private init; } = null!;
         public UndoManager Undo { get; private init; } = null!;
-        public PrefabManager Compositions { get; private init; } = null!;
         public PrefabManager Manager { get; private init; } = null!;
         public ListBox List { get; private init; } = null!;
-        public Type ItemType { get; private init; } = null!;
         public RecordingMessageSender Recorder { get; } = new();
 
         public int UndoSteps => UndoCounts.StepsOf(Undo);
@@ -52,32 +49,18 @@ public class SelectionEchoTests : IDisposable
         public int Selected => Manager.ManagerData.SelectedIndex;
         public IReadOnlyList<Guid> Ids => Manager.ManagerData.Items.Select(item => item.ID).ToList();
 
-        // The list of the layers of a composition. A peer receives the composition of the sender.
-        public static Harness Create(ListKind kind, int itemCount = 0, Harness? sender = null)
+        public static Harness Create(ListKind kind, int itemCount = 0)
         {
             var provider = TestServiceProviderFactory.Create();
-            var compositions = provider.GetRequiredService<PrefabManager>();
-            PrefabManager manager;
+            var manager = provider.GetRequiredService<PrefabManager>();
             Control view;
-            var itemType = typeof(Entity);
 
             switch (kind)
             {
-                case ListKind.Composable:
-                    if (sender is null)
-                        compositions.AddItem(typeof(Composition));
-                    else
-                        compositions.Receive(new MessageAddItem(compositions.ManagerData.ID, sender.Compositions.SelectedItem.ToModel(), 0));
-                    manager = ((Composition)compositions.ManagerData.Items.Single()).LayerManager;
-                    view = new CMiX.Studio.Avalonia.Views.Compositing.ListComposable { ItemType = typeof(Layer), DataContext = manager };
-                    itemType = typeof(Layer);
-                    break;
                 case ListKind.PrefabSlot:
-                    manager = compositions;
                     view = new ListPrefabSlot { DataContext = manager };
                     break;
                 case ListKind.Repository:
-                    manager = compositions;
                     view = new ListRepository { DataContext = manager, ItemsSource = manager.ManagerData.Items };
                     break;
                 default:
@@ -92,13 +75,11 @@ public class SelectionEchoTests : IDisposable
             {
                 Window = window,
                 Undo = provider.GetRequiredService<UndoManager>(),
-                Compositions = compositions,
                 Manager = manager,
-                List = view.GetVisualDescendants().OfType<ListBox>().First(),
-                ItemType = itemType
+                List = view.GetVisualDescendants().OfType<ListBox>().First()
             };
             for (var i = 0; i < itemCount; i++)
-                manager.AddItem(itemType);
+                manager.AddItem(typeof(Entity));
             Dispatcher.UIThread.RunJobs();
 
             harness.Undo.Clear();
@@ -118,9 +99,9 @@ public class SelectionEchoTests : IDisposable
         public IReadOnlyList<T> Sent<T>() => Recorder.Sent.OfType<T>().ToList();
     }
 
-    private Harness Create(ListKind kind, int itemCount = 0, Harness? sender = null)
+    private Harness Create(ListKind kind, int itemCount = 0)
     {
-        var harness = Harness.Create(kind, itemCount, sender);
+        var harness = Harness.Create(kind, itemCount);
         windows.Add(harness.Window);
         return harness;
     }
@@ -133,7 +114,7 @@ public class SelectionEchoTests : IDisposable
 
         for (var i = 0; i < 3; i++)
         {
-            harness.Do(() => harness.Manager.AddItem(harness.ItemType));
+            harness.Do(() => harness.Manager.AddItem(typeof(Entity)));
 
             Assert.Equal(i + 1, harness.UndoSteps);
             Assert.Equal(i, harness.Selected);
@@ -200,7 +181,7 @@ public class SelectionEchoTests : IDisposable
     public void UndoAndRedo_AnAdd_BringBackThePreviousSelection(ListKind kind)
     {
         var harness = Create(kind, 2);
-        harness.Do(() => harness.Manager.AddItem(harness.ItemType));
+        harness.Do(() => harness.Manager.AddItem(typeof(Entity)));
         var ids = harness.Ids;
 
         harness.Do(harness.Undo.Undo);
@@ -237,9 +218,9 @@ public class SelectionEchoTests : IDisposable
     }
 
     [AvaloniaFact]
-    public void DuplicateItem_ALayer_IsOneUndoStepAndUndoBringsBackTheSelection()
+    public void DuplicateItem_AnEntity_IsOneUndoStepAndUndoBringsBackTheSelection()
     {
-        var harness = Create(ListKind.Composable, 3);
+        var harness = Create(ListKind.PrefabSlot, 3);
         var ids = harness.Ids;
 
         harness.Do(() => harness.Manager.DuplicateItem(harness.Manager.ManagerData.Items[0]));
@@ -258,9 +239,9 @@ public class SelectionEchoTests : IDisposable
     }
 
     [AvaloniaFact]
-    public void MoveItemTo_ALayer_IsOneUndoStepAndUndoPutsItBack()
+    public void MoveItemTo_AnEntity_IsOneUndoStepAndUndoPutsItBack()
     {
-        var harness = Create(ListKind.Composable, 3);
+        var harness = Create(ListKind.PrefabSlot, 3);
         var ids = harness.Ids;
 
         harness.Do(() => harness.Manager.MoveItemTo(harness.Manager.ManagerData.Items[0], 2));
@@ -275,18 +256,76 @@ public class SelectionEchoTests : IDisposable
         Assert.Equal((0, 1), (harness.UndoSteps, harness.RedoSteps));
     }
 
-    // Three layers come and the first is selected. The peer receives every message of the sender.
+    private static void AssertSelected(Harness harness, Guid id, int index)
+    {
+        Assert.Equal(id, harness.Manager.SelectedItem.ID);
+        Assert.Equal(index, harness.Selected);
+        Assert.Same(harness.Manager.SelectedItem, harness.List.SelectedItem);
+        Assert.Equal(index, harness.List.SelectedIndex);
+    }
+
+    // The list box of Avalonia can lose its selection when the selected item moves (Avalonia issue 16279).
+    [AvaloniaTheory]
+    [MemberData(nameof(Kinds))]
+    public void MoveItemTo_TheSelectedItem_KeepsItSelectedInTheModelAndInTheList(ListKind kind)
+    {
+        var harness = Create(kind, 3);
+        var selected = harness.Ids[2];
+
+        harness.Do(() => harness.Manager.MoveItemTo(harness.Manager.ManagerData.Items[2], 0));
+
+        AssertSelected(harness, selected, 0);
+    }
+
+    [AvaloniaTheory]
+    [MemberData(nameof(Kinds))]
+    public void MoveItemTo_AnotherItem_KeepsTheSelectionOnTheSameItem(ListKind kind)
+    {
+        var harness = Create(kind, 3);
+        var selected = harness.Ids[2];
+
+        harness.Do(() => harness.Manager.MoveItemTo(harness.Manager.ManagerData.Items[0], 2));
+
+        AssertSelected(harness, selected, 1);
+    }
+
+    [AvaloniaTheory]
+    [MemberData(nameof(Kinds))]
+    public void Receive_AMoveFromAPeer_KeepsTheSelectedItemSelectedInTheModelAndInTheList(ListKind kind)
+    {
+        var harness = Create(kind, 3);
+        var selected = harness.Ids[2];
+
+        harness.Do(() => harness.Manager.Receive(new MessageMoveItem(harness.Manager.ID, 2, 0)));
+
+        AssertSelected(harness, selected, 0);
+    }
+
+    // A list box of Avalonia clears its selection on a click with the Ctrl key.
+    [AvaloniaTheory]
+    [MemberData(nameof(Kinds))]
+    public void CtrlClick_TheSelectedEntry_LeavesTheListAndTheModelInAgreement(ListKind kind)
+    {
+        var harness = Create(kind, 3);
+        var entry = harness.List.ContainerFromIndex(2)!;
+
+        harness.Do(() => harness.Window.Click(harness.Window.CenterOf(entry), modifiers: RawInputModifiers.Control));
+
+        Assert.Equal(harness.Selected, harness.List.SelectedIndex);
+    }
+
+    // Three entities come and the first is selected. The peer has the same list and receives every message of the sender.
     private (Harness Sender, Harness Peer) ReplayOnAPeer()
     {
-        var sender = Create(ListKind.Composable);
-        var peer = Create(ListKind.Composable, sender: sender);
-        Assert.Equal(sender.Manager.ManagerData.ID, peer.Manager.ManagerData.ID);
+        var sender = Create(ListKind.PrefabSlot);
+        var peer = Create(ListKind.PrefabSlot);
+        peer.Manager.ID = sender.Manager.ID;
 
         sender.Do(() =>
         {
-            sender.Manager.AddItem(typeof(Layer));
-            sender.Manager.AddItem(typeof(Layer));
-            sender.Manager.AddItem(typeof(Layer));
+            sender.Manager.AddItem(typeof(Entity));
+            sender.Manager.AddItem(typeof(Entity));
+            sender.Manager.AddItem(typeof(Entity));
             sender.List.SelectedIndex = 0;
         });
 

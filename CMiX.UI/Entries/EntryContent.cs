@@ -15,7 +15,7 @@ using CMiX.UI.VisualTree;
 namespace CMiX.UI.Entries;
 
 // The content of a one line item: the chevron cell, the kind icon, the name with its suffix and the toggles at the right end.
-// An entry of the tree, the title of the inspector, a composable entry and the header of a card draw it. The host draws the surface around it.
+// An entry of the tree, the title of the inspector and the header of a card draw it. The host draws the surface around it.
 public class EntryContent : TemplatedControl
 {
     private Control? _disclosure;
