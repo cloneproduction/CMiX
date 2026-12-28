@@ -594,11 +594,25 @@ public class TreeMenusTests : IDisposable
     private static TextBox SearchBoxOf(Scene screen) =>
         screen.View.MenuAddPanel.List.GetVisualDescendants().OfType<TextBox>().Single(box => box.Name == "PART_Search");
 
-    // Types the text and presses the keys, with no wait between them.
+    // Types the text, presses the keys and lets them go, with no wait between them.
     private static void TypeAndEnterAtOnce(Scene screen, string text, RawInputModifiers modifiers)
     {
         SearchBoxOf(screen).Text = text;
         screen.Window.KeyPressQwerty(PhysicalKey.Enter, modifiers);
+        screen.Window.KeyReleaseQwerty(PhysicalKey.Enter, modifiers);
+    }
+
+    // A held Enter: the system sends the key down again and again, then one key up.
+    private static void HoldEnter(Scene screen, RawInputModifiers modifiers)
+    {
+        for (var i = 0; i < 4; i++)
+        {
+            screen.Window.KeyPressQwerty(PhysicalKey.Enter, modifiers);
+            Settle(screen.Window);
+        }
+
+        screen.Window.KeyReleaseQwerty(PhysicalKey.Enter, modifiers);
+        Settle(screen.Window);
     }
 
     private static void TypeAndEnter(Scene screen, string text, RawInputModifiers modifiers)
@@ -647,6 +661,72 @@ public class TreeMenusTests : IDisposable
         Assert.Equal(place, PanelPlace(screen));
 
         Assert.Equal([typeof(Blur), typeof(Mosaic)], FiltersOf(screen.Layer(0)));
+    }
+
+    [AvaloniaFact]
+    public void Hold_ControlEnter_AddsOneItemUntilEnterGoesUp()
+    {
+        var screen = Show();
+        OpenAddAt(screen, screen.LayerNode(0));
+        screen.Undo.Clear();
+        SearchBoxOf(screen).Text = "blur";
+
+        HoldEnter(screen, RawInputModifiers.Control);
+        AssertOpenWithAnEmptyField(screen);
+        Assert.Equal([typeof(Blur)], FiltersOf(screen.Layer(0)));
+        Assert.Equal(1, screen.Undo.StepCount);
+
+        TypeAndEnter(screen, "mosaic", RawInputModifiers.Control);
+        Assert.Equal([typeof(Blur), typeof(Mosaic)], FiltersOf(screen.Layer(0)));
+    }
+
+    [AvaloniaFact]
+    public void Hold_EnterOnAnExistingEntry_OpensItsListAndAddsNothing()
+    {
+        var screen = Show();
+        AddEntityTo(screen.Layer(1), "Rock");
+        Settle(screen.Window);
+        OpenAddAt(screen, screen.LayerNode(0));
+        SearchBoxOf(screen).Text = "existing";
+
+        HoldEnter(screen, RawInputModifiers.None);
+
+        Assert.Equal(["Rock"], screen.View.MenuAddPanel.List.VisibleTexts);
+        Assert.Empty(screen.Layer(0).ModelEntityManager.ManagerData.Items);
+    }
+
+    // The repeats of the key go to the tree behind the closed menu.
+    [AvaloniaFact]
+    public void Hold_Enter_AddsOneItemAndChangesNothingInTheTree()
+    {
+        var screen = Show();
+        OpenAddAt(screen, screen.LayerNode(0));
+        screen.Undo.Clear();
+        SearchBoxOf(screen).Text = "blur";
+
+        HoldEnter(screen, RawInputModifiers.None);
+
+        Assert.False(screen.View.MenuAddPanel.IsOpen);
+        Assert.Equal([typeof(Blur)], FiltersOf(screen.Layer(0)));
+        Assert.Same(screen.Layer(0).TextureModifierManager.ManagerData.Items[0], screen.Tree.SelectedNode!.Item);
+        Assert.Equal(1, screen.Undo.StepCount);
+    }
+
+    // The + has the focus again when the menu closes.
+    [AvaloniaFact]
+    public void Hold_EnterInTheMenuOfThePlus_AddsOneItem()
+    {
+        var screen = Show();
+        screen.View.GetVisualDescendants().OfType<ToolbarProjectTree>().Single().IsVisible = true;
+        Settle(screen.Window);
+        screen.Window.Click(screen.View.GetVisualDescendants().OfType<Button>().First(button => button.Name == "addButton"));
+        Settle(screen.Window);
+        screen.Undo.Clear();
+
+        HoldEnter(screen, RawInputModifiers.None);
+
+        Assert.Equal(1, screen.Undo.StepCount);
+        Assert.False(screen.View.MenuAddPanel.IsOpen);
     }
 
     // The second add goes next to the first new row, not to the end of the list.
