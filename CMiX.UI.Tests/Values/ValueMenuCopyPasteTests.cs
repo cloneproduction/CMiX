@@ -20,20 +20,6 @@ public class ValueMenuCopyPasteTests
 {
     private enum Mode { Add, Multiply }
 
-    // A clipboard in memory, so a test does not touch the clipboard of the system and does not wait for it.
-    private sealed class MemoryClipboard : IValueClipboard
-    {
-        private string? text;
-
-        public Task<string?> GetTextAsync() => Task.FromResult(text);
-
-        public Task SetTextAsync(string value)
-        {
-            text = value;
-            return Task.CompletedTask;
-        }
-    }
-
     private static T Show<T>(T editor) where T : Control
     {
         TestWindow.Show(editor, 300, 100);
@@ -57,16 +43,91 @@ public class ValueMenuCopyPasteTests
     [AvaloniaFact]
     public void Copy_OnOneValueThenPasteOnAnother_MovesTheValue()
     {
-        var clipboard = new MemoryClipboard();
+        var clipboard = new FakeClipboard();
         var source = Drag(2.5);
         var target = Drag(9);
-        ValueMenu.SetClipboard(TopLevel.GetTopLevel(source)!, clipboard);
-        ValueMenu.SetClipboard(TopLevel.GetTopLevel(target)!, clipboard);
+        ClipboardText.SetClipboard(TopLevel.GetTopLevel(source)!, clipboard);
+        ClipboardText.SetClipboard(TopLevel.GetTopLevel(target)!, clipboard);
 
         Click(Entry(source, "Copy"));
         Click(Entry(target, "Paste"));
 
         Assert.Equal(2.5, target.Value);
+    }
+
+    // An error of an async void reaches the dispatcher only when a job of the dispatcher starts it.
+    private static void ClickInAJob(MenuItem entry)
+    {
+        Dispatcher.UIThread.Post(() => entry.RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent)));
+        Dispatcher.UIThread.RunJobs();
+    }
+
+    private static List<string> ErrorsOf(Control editor)
+    {
+        var errors = new List<string>();
+        editor.AddHandler(ClipboardText.FailedEvent, (_, e) => errors.Add(e.Error));
+        return errors;
+    }
+
+    [AvaloniaFact]
+    public void Copy_AClipboardThatFailsTwice_RaisesTwoEventsAndTheNextCopyWorks()
+    {
+        var clipboard = new FakeClipboard { Error = new TimeoutException("busy") };
+        var box = Drag(2.5);
+        ClipboardText.SetClipboard(TopLevel.GetTopLevel(box)!, clipboard);
+        var errors = ErrorsOf(box);
+
+        ClickInAJob(Entry(box, "Copy"));
+        ClickInAJob(Entry(box, "Copy"));
+        Assert.Equal(["busy", "busy"], errors);
+        Assert.Equal(2.5, box.Value);
+
+        clipboard.Error = null;
+        ClickInAJob(Entry(box, "Copy"));
+
+        Assert.Equal("2.5", clipboard.Text);
+        Assert.Equal(2, errors.Count);
+    }
+
+    // The clipboard fails after the menu opened, so Paste is on.
+    [AvaloniaFact]
+    public void Paste_AClipboardThatFailsTwice_KeepsTheValueAndTheNextPasteWorks()
+    {
+        var clipboard = new FakeClipboard { Text = "7" };
+        var box = Drag(2.5);
+        ClipboardText.SetClipboard(TopLevel.GetTopLevel(box)!, clipboard);
+        var errors = ErrorsOf(box);
+
+        for (var call = 1; call <= 2; call++)
+        {
+            clipboard.Error = null;
+            var paste = Entry(box, "Paste");
+            Assert.True(paste.IsEnabled);
+            clipboard.Error = new TimeoutException("busy");
+            ClickInAJob(paste);
+            Assert.Equal(call, errors.Count);
+            Assert.Equal(2.5, box.Value);
+        }
+
+        clipboard.Error = null;
+        ClickInAJob(Entry(box, "Paste"));
+
+        Assert.Equal(7, box.Value);
+        Assert.Equal(2, errors.Count);
+    }
+
+    [AvaloniaFact]
+    public void Open_AClipboardThatCannotBeRead_GreysPasteAndRaisesNoEvent()
+    {
+        var clipboard = new FakeClipboard { Text = "7", Error = new TimeoutException("busy") };
+        var box = Drag(2.5);
+        ClipboardText.SetClipboard(TopLevel.GetTopLevel(box)!, clipboard);
+        var errors = ErrorsOf(box);
+
+        Assert.False(Entry(box, "Paste").IsEnabled);
+        Assert.False(Entry(box, "Paste").IsEnabled);
+
+        Assert.Empty(errors);
     }
 
     [AvaloniaFact]

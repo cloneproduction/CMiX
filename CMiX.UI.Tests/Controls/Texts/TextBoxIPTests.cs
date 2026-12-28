@@ -11,6 +11,7 @@ using Avalonia.VisualTree;
 using CMiX.UI.Controls.Parts;
 using CMiX.UI.Controls.Texts;
 using CMiX.UI.Tests.Support;
+using CMiX.UI.Values;
 using Xunit;
 
 namespace CMiX.UI.Tests.Controls.Texts;
@@ -110,6 +111,36 @@ public class TextBoxIPTests
         Type(shown.Window, ".300");
         Dispatcher.UIThread.RunJobs();
         Assert.Equal("192.168.30", shown.Address.Text);
+    }
+
+    // An error of an async void reaches the dispatcher only when a job of the dispatcher starts it.
+    private static void Paste(TextBox address)
+    {
+        Dispatcher.UIThread.Post(address.Paste);
+        Dispatcher.UIThread.RunJobs();
+    }
+
+    [AvaloniaFact]
+    public void Paste_AClipboardThatFailsTwice_KeepsTheAddressAndTheNextPasteWorks()
+    {
+        var shown = Show();
+        var clipboard = new FakeClipboard { Text = "10.0.0.2", Error = new TimeoutException("busy") };
+        ClipboardText.SetClipboard(shown.Window, clipboard);
+        var errors = new List<string>();
+        shown.Window.AddHandler(ClipboardText.FailedEvent, (_, e) => errors.Add(e.Error));
+        Focus(shown.Address);
+        shown.Address.SelectAll();
+
+        Paste(shown.Address);
+        Paste(shown.Address);
+        Assert.Equal(["busy", "busy"], errors);
+        Assert.Equal("127.0.0.1", shown.Address.Text);
+
+        clipboard.Error = null;
+        Paste(shown.Address);
+
+        Assert.Equal("10.0.0.2", shown.Address.Text);
+        Assert.Equal(2, errors.Count);
     }
 
     [AvaloniaFact]

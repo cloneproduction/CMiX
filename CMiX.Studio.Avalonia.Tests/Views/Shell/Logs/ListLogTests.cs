@@ -6,7 +6,9 @@ using Avalonia.Controls;
 using Avalonia.Controls.Presenters;
 using Avalonia.Headless.XUnit;
 using Avalonia.Input;
+using Avalonia.Interactivity;
 using Avalonia.Media;
+using Avalonia.Threading;
 using Avalonia.VisualTree;
 using CMiX.Core.Tests.Support;
 using CMiX.Studio.Avalonia.Shell.Logs;
@@ -15,6 +17,8 @@ using CMiX.Studio.Avalonia.Views.Shell.Logs;
 using CMiX.UI.Controls.Buttons;
 using CMiX.UI.Controls.Parts;
 using CMiX.UI.Positioning;
+using CMiX.UI.Tests.Support;
+using CMiX.UI.Values;
 using Xunit;
 
 namespace CMiX.Studio.Avalonia.Tests.Views.Shell.Logs;
@@ -92,6 +96,35 @@ public class ListLogTests : IDisposable
         PopupMouse.Click(window, copy, MouseButton.Left);
 
         Assert.Equal(LongText, await window.Clipboard!.GetTextAsync());
+    }
+
+    [AvaloniaFact]
+    public void Click_CopyWithAClipboardThatFailsTwice_RaisesTwoEventsAndTheNextCopyWorks()
+    {
+        log.Error(LongText);
+        var window = Show(400, 300);
+        var clipboard = new FakeClipboard { Error = new TimeoutException("busy") };
+        ClipboardText.SetClipboard(window, clipboard);
+        var errors = new List<string>();
+        window.AddHandler(ClipboardText.FailedEvent, (_, e) => errors.Add(e.Error));
+        var copy = window.GetVisualDescendants().OfType<ButtonIcon>().Single(button => button.DataContext is LogEntry);
+
+        ClickInAJob(copy);
+        ClickInAJob(copy);
+        Assert.Equal(["busy", "busy"], errors);
+
+        clipboard.Error = null;
+        ClickInAJob(copy);
+
+        Assert.Equal(LongText, clipboard.Text);
+        Assert.Equal(2, errors.Count);
+    }
+
+    // An error of an async void reaches the dispatcher only when a job of the dispatcher starts it.
+    private static void ClickInAJob(Button button)
+    {
+        Dispatcher.UIThread.Post(() => button.RaiseEvent(new RoutedEventArgs(Button.ClickEvent)));
+        Dispatcher.UIThread.RunJobs();
     }
 
     [AvaloniaFact]

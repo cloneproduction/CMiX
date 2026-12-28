@@ -8,6 +8,7 @@ using Avalonia.Controls;
 using Avalonia.Interactivity;
 using Avalonia.Threading;
 using CMiX.Studio.Avalonia.Shell.Logs;
+using CMiX.UI.Values;
 
 namespace CMiX.Studio.Avalonia.Views.Shell.Logs;
 
@@ -72,10 +73,7 @@ public partial class ListLog : UserControl
 
     private async void OnCopyClick(object? sender, RoutedEventArgs e)
     {
-        if (sender is not Control { DataContext: LogEntry entry })
-            return;
-
-        if (TopLevel.GetTopLevel(this)?.Clipboard is { } clipboard)
-            await clipboard.SetTextAsync(entry.Text);
+        if (sender is Control { DataContext: LogEntry entry })
+            await ClipboardText.WriteAsync(this, entry.Text);
     }
 }

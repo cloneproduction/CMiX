@@ -5,7 +5,6 @@ using System.Threading.Tasks;
 using System.Windows.Input;
 using Avalonia;
 using Avalonia.Controls;
-using Avalonia.Input.Platform;
 using CMiX.UI.Language;
 using CMiX.UI.Menus;
 
@@ -78,48 +77,17 @@ internal static class ValueMenu
 
     private static async Task EnablePasteAsync(Control owner, IValueText valueText, MenuItem pasteItem)
     {
-        pasteItem.IsEnabled = valueText.CanPasteValueText(await ReadClipboardAsync(owner));
+        pasteItem.IsEnabled = valueText.CanPasteValueText(await ClipboardText.ReadSilentlyAsync(owner));
     }
 
-    // A clipboard set on a top level takes the place of the clipboard of the system for the menus in it.
-    public static readonly AttachedProperty<IValueClipboard?> ClipboardProperty =
-        AvaloniaProperty.RegisterAttached<TopLevel, IValueClipboard?>("Clipboard", typeof(ValueMenu));
-
-    public static void SetClipboard(TopLevel topLevel, IValueClipboard? clipboard) => topLevel.SetValue(ClipboardProperty, clipboard);
-
-    private static IValueClipboard? ClipboardOf(Control owner)
-    {
-        var topLevel = TopLevel.GetTopLevel(owner);
-        if (topLevel?.GetValue(ClipboardProperty) is { } clipboard)
-            return clipboard;
-        return topLevel?.Clipboard is { } system ? new SystemClipboard(system) : null;
-    }
-
-    private sealed class SystemClipboard(IClipboard clipboard) : IValueClipboard
-    {
-        public Task<string?> GetTextAsync() => clipboard.GetTextAsync();
-
-        public Task SetTextAsync(string text) => clipboard.SetTextAsync(text);
-    }
-
-    public static async Task CopyAsync(Control owner, IValueText valueText)
-    {
-        var clipboard = ClipboardOf(owner);
-        if (clipboard is not null)
-            await clipboard.SetTextAsync(valueText.CopyValueText());
-    }
+    public static Task CopyAsync(Control owner, IValueText valueText) =>
+        ClipboardText.WriteAsync(owner, valueText.CopyValueText());
 
     public static async Task PasteAsync(Control owner, IValueText valueText)
     {
-        var text = await ReadClipboardAsync(owner);
+        var text = await ClipboardText.ReadAsync(owner);
         if (valueText.CanPasteValueText(text))
             valueText.PasteValueText(text);
-    }
-
-    private static async Task<string?> ReadClipboardAsync(Control owner)
-    {
-        var clipboard = ClipboardOf(owner);
-        return clipboard is null ? null : await clipboard.GetTextAsync();
     }
 
     // The owner has the menu while it has a reset command, once the owner is in the visual tree.

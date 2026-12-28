@@ -44,11 +44,14 @@ public partial class MainWindow : Window
 
     private readonly WindowCloseRules? closeRules;
 
+    private readonly ClipboardErrorWatcher? clipboardErrors;
+
     public MainWindow(PanelFocusCycle panelFocus, StudioSettingsFile settingsFile, WindowContext context, WindowCloseRules closeRules,
-                      ProjectFile projectFile, AutoSave autoSave)
+                      ProjectFile projectFile, AutoSave autoSave, ClipboardErrorWatcher clipboardErrors)
     {
         PanelFocus = panelFocus;
         this.closeRules = closeRules;
+        this.clipboardErrors = clipboardErrors;
         textGuard = Build();
         WindowContext.SetContext(this, context);
         Closed += (_, _) =>
@@ -149,7 +152,7 @@ public partial class MainWindow : Window
         if (_preferences is null)
             return null;
 
-        return new WindowPreferences { DataContext = _preferences };
+        return WithClipboardErrors(new WindowPreferences { DataContext = _preferences });
     }
 
     private void OnShowLogRequested(object? sender, EventArgs e) => logWindow.Open(this, CreateLog);
@@ -159,7 +162,14 @@ public partial class MainWindow : Window
         if (_log is null)
             return null;
 
-        return new WindowLog { DataContext = _log };
+        return WithClipboardErrors(new WindowLog { DataContext = _log });
+    }
+
+    // An event of an owned window does not bubble to this window.
+    private WindowOwned WithClipboardErrors(WindowOwned window)
+    {
+        clipboardErrors?.Attach(window);
+        return window;
     }
 
     // A press moves the window. A double click maximizes it, or restores it.

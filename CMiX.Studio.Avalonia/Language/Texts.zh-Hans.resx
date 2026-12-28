@@ -3072,6 +3072,9 @@
   <data name="Textures" xml:space="preserve">
     <value>纹理</value>
   </data>
+  <data name="The clipboard is busy: {0}" xml:space="preserve">
+    <value>剪贴板正忙：{0}</value>
+  </data>
   <data name="The data in Redis comes from an older CMiX. Send to engine replaces it with the open project." xml:space="preserve">
     <value>Redis 中的数据来自旧版 CMiX。"发送到渲染引擎"会用当前打开的项目替换它。</value>
   </data>

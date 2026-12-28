@@ -49,7 +49,7 @@ public sealed class StudioStartup
         return CreateMainWindow();
     }
 
-    // Sets the language, gives the main window its view model, watches the LUT and expression errors, the other Studios and the render list, and activates every control.
+    // Sets the language, gives the main window its view model, watches the LUT, expression and clipboard errors, the other Studios and the render list, and activates every control.
     // The tests start here, with no sync.
     internal MainWindow CreateMainWindow()
     {
@@ -59,6 +59,7 @@ public sealed class StudioStartup
         Get<RenderStepLog>().Attach();
         var mainWindow = Get<MainWindow>();
         Get<ExpressionErrorWatcher>().Attach(mainWindow);
+        Get<ClipboardErrorWatcher>().Attach(mainWindow);
         mainWindow.DataContext = Get<Main>();
         Get<ControlRegistry>().ActivateAll();
         // The window asks about unsaved changes against this state.

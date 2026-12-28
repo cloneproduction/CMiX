@@ -5,6 +5,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
+using CMiX.UI.Values;
 
 namespace CMiX.UI.Controls.Texts;
 
@@ -53,11 +54,7 @@ public static class IpAddressOnly
     {
         var textBox = (TextBox)sender!;
         e.Handled = true;
-        var clipboard = TopLevel.GetTopLevel(textBox)?.Clipboard;
-        if (clipboard is null)
-            return;
-
-        var input = (await clipboard.GetTextAsync())?.Trim();
+        var input = (await ClipboardText.ReadAsync(textBox))?.Trim();
         if (string.IsNullOrEmpty(input))
             return;
 

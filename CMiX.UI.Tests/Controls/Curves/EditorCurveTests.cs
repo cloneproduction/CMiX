@@ -248,20 +248,6 @@ public class EditorCurveTests
         return selection.OrderBy(i => i).ToArray();
     }
 
-    // A clipboard in memory, so a test does not touch the clipboard of the system.
-    private sealed class MemoryClipboard : IValueClipboard
-    {
-        private string? text;
-
-        public Task<string?> GetTextAsync() => Task.FromResult(text);
-
-        public Task SetTextAsync(string value)
-        {
-            text = value;
-            return Task.CompletedTask;
-        }
-    }
-
     private static KeyEventArgs Press(EditorCurve editor, Key key, KeyModifiers modifiers)
     {
         var args = new KeyEventArgs { RoutedEvent = InputElement.KeyDownEvent, Key = key, KeyModifiers = modifiers };
@@ -356,14 +342,39 @@ public class EditorCurveTests
         var target = CurveEdit.Identity();
         var from = Show(source);
         var to = Show(target);
-        var clipboard = new MemoryClipboard();
-        ValueMenu.SetClipboard(TopLevel.GetTopLevel(from.Editor)!, clipboard);
-        ValueMenu.SetClipboard(TopLevel.GetTopLevel(to.Editor)!, clipboard);
+        var clipboard = new FakeClipboard();
+        ClipboardText.SetClipboard(TopLevel.GetTopLevel(from.Editor)!, clipboard);
+        ClipboardText.SetClipboard(TopLevel.GetTopLevel(to.Editor)!, clipboard);
 
         Press(from.Editor, Key.C, KeyModifiers.Control);
         Press(to.Editor, Key.V, KeyModifiers.Control);
 
         Assert.Equal(source.Points, target.Points);
+    }
+
+    [AvaloniaTheory]
+    [InlineData(Key.C)]
+    [InlineData(Key.V)]
+    public void Key_CopyOrPasteWithAClipboardThatFailsTwice_KeepsTheCurveAndTheNextCopyWorks(Key key)
+    {
+        var curve = WithMiddlePoint();
+        var points = curve.Points.ToArray();
+        var shown = Show(curve);
+        var clipboard = new FakeClipboard { Error = new TimeoutException("busy") };
+        ClipboardText.SetClipboard(shown.Window, clipboard);
+        var errors = new List<string>();
+        shown.Window.AddHandler(ClipboardText.FailedEvent, (_, e) => errors.Add(e.Error));
+
+        Press(shown.Editor, key, KeyModifiers.Control);
+        Press(shown.Editor, key, KeyModifiers.Control);
+        Assert.Equal(["busy", "busy"], errors);
+        Assert.Equal(points, curve.Points);
+
+        clipboard.Error = null;
+        Press(shown.Editor, Key.C, KeyModifiers.Control);
+
+        Assert.Equal(((IValueText)shown.Editor).CopyValueText(), clipboard.Text);
+        Assert.Equal(2, errors.Count);
     }
 
     [AvaloniaFact]
