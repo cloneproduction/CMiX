@@ -100,7 +100,7 @@ The rules that the shared parts keep:
    pointer is over the control), `OfFocus` (a key with no pointer).
 5. A popup opened from a popup is its child: the pointer on the child is near the parent, and a pick closes the chain.
 6. A close gives the focus back to the control that opened the popup. When that control cannot take it, `PanelFocusCycle` gives it to the current item of the active panel.
-7. A pick closes the popup (`PopupClose.RaisePicked`).
+7. A pick closes the popup (`PopupClose.RaisePicked`). After a pick with Enter, no control gets Enter until the key goes up (`PopupHeldEnter`), so a held Enter picks once. Avalonia runs a `KeyBinding` before the key event, so a `KeyBinding` on Enter still runs.
 8. The close rules are set per use (`PopupClose.ClosesOnPointerAway`, `PointerAwayDistance`, `ClosesOnClick`).
    With `ClosesOnClick` false, a click on a button in the popup does not close it, as the preset list of `SelectorPreset`. A click in a child closes only the child. A pick still closes it.
    A click on an entry of a context menu closes the menu and its submenus, never the popup that holds the owner of the menu, so Copy and Paste reach a value in a popup.

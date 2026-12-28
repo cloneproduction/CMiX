@@ -602,7 +602,13 @@ internal sealed class PopupSession : IDisposable
                 Dispatcher.UIThread.Post(last.Close);
         }
 
-        private void OnPicked(object? sender, RoutedEventArgs e) => PostCloseChain();
+        private void OnPicked(object? sender, RoutedEventArgs e)
+        {
+            if (watchedContent is not null)
+                PopupHeldEnter.OnPicked(watchedContent);
+
+            PostCloseChain();
+        }
 
         private void OnKeyDown(object? sender, KeyEventArgs e)
         {

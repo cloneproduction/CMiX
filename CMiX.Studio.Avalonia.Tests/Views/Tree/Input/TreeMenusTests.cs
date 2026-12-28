@@ -766,6 +766,30 @@ public class TreeMenusTests : IDisposable
         Assert.Equal(1, screen.Undo.StepCount);
     }
 
+    // The toggle hides the new filter, so the cursor stays on another row than the selection. The next Enter opens the cursor row.
+    [AvaloniaFact]
+    public void Hold_EnterWithTheNewItemHiddenByAToggle_KeepsTheSelectionUntilEnterGoesUp()
+    {
+        var screen = Show();
+        screen.View.ViewSettings!.ShowsFilters = false;
+        Settle(screen.Window);
+        var cursor = MoveCursorDown(screen);
+        var selected = screen.Tree.SelectedNode;
+        PressShiftA(screen);
+        Settle(screen.Window);
+        SearchBoxOf(screen).Text = "blur";
+        screen.Undo.Clear();
+
+        HoldEnter(screen, RawInputModifiers.None);
+
+        Assert.Equal(1, screen.Undo.StepCount);
+        Assert.Same(cursor, screen.Tree.CursorNode);
+        Assert.Same(selected, screen.Tree.SelectedNode);
+
+        screen.Window.Press(PhysicalKey.Enter);
+        Assert.Same(cursor, screen.Tree.SelectedNode);
+    }
+
     // The + has the focus again when the menu closes.
     [AvaloniaFact]
     public void Hold_EnterInTheMenuOfThePlus_AddsOneItem()

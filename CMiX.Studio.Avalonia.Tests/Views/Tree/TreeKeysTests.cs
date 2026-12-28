@@ -258,7 +258,7 @@ public class TreeKeysTests : IDisposable
         window!.Press(PhysicalKey.Escape);
         layers.View.Entries.EntryOf(layers.Tree.CompositionNodes()[0].Children[0])!.Focus();
         window!.Settle();
-        Assert.Equal(2, layers.View.KeyBindings.Count);
+        Assert.Single(layers.View.KeyBindings);
     }
 
     private static bool InTree(IInputElement? element, PanelProjectTree view) => element is Visual visual && view.Entries.GetVisualDescendants().Contains(visual);

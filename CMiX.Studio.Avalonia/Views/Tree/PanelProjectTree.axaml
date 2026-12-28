@@ -47,10 +47,9 @@
         </Style>
     </UserControl.Styles>
 
-    <!-- Tree.Open. The keys of the selected entry are in the main window.
+    <!-- The keys of the selected entry are in the main window. Tree.Open is in TreeKeyInput.
          F2 is a fixed key: it renames in place in the tree only. List.Rename keeps its own gesture in the main window. -->
     <UserControl.KeyBindings>
-        <KeyBinding Command="{Binding OpenSelectedCommand}" Gesture="{Binding Shortcuts[Tree.Open]}" />
         <KeyBinding Command="{Binding RenameSelectedByKeyCommand}" Gesture="F2" />
     </UserControl.KeyBindings>
 

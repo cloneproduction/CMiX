@@ -601,6 +601,36 @@ public class ListCardModifierTests : IDisposable
         Assert.IsType<Blur>(Assert.Single(manager.ManagerData.Items));
     }
 
+    // The button has the focus again when the panel closes, so the repeats of the held key go to it.
+    [AvaloniaFact]
+    public void Hold_EnterInTheAddPanel_AddsOneFilterUntilEnterGoesUp()
+    {
+        var (manager, window, addFilter) = ShowAddFilter();
+        window.Click(addFilter);
+        Dispatcher.UIThread.RunJobs();
+        var panel = PanelAdd.Of(addFilter)!;
+
+        for (var hold = 1; hold <= 2; hold++)
+        {
+            for (var i = 0; i < 5; i++)
+            {
+                window.KeyPressQwerty(PhysicalKey.Enter, RawInputModifiers.None);
+                Dispatcher.UIThread.RunJobs();
+            }
+
+            Assert.False(panel.IsOpen);
+            Assert.Equal(hold, manager.ManagerData.Items.Count);
+
+            window.KeyReleaseQwerty(PhysicalKey.Enter, RawInputModifiers.None);
+            Assert.True(addFilter.IsFocused);
+            window.Press(PhysicalKey.Enter);
+            Dispatcher.UIThread.RunJobs();
+            Assert.True(panel.IsOpen);
+        }
+
+        panel.Close();
+    }
+
     [AvaloniaFact]
     public void Pick_WithControlInTheAddPanel_ClosesIt()
     {

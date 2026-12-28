@@ -13,7 +13,8 @@ using CMiX.Studio.Avalonia.Tree.Move;
 
 namespace CMiX.Studio.Avalonia.Views.Tree.Input.Focus;
 
-// The keys of the tree that need the focus in its entries. They move the cursor and select nothing.
+// The keys of the tree that need the focus in its entries. The arrow keys move the cursor and select nothing.
+// Tree.Open is not a KeyBinding: a KeyBinding also gets the held Enter that picked in a popup (see PopupHeldEnter).
 internal sealed class TreeKeyInput : TreeBehavior
 {
     private ProjectTree? tree;
@@ -49,6 +50,13 @@ internal sealed class TreeKeyInput : TreeBehavior
         {
             if (tree.InspectCursorCommand.CanExecute(null))
                 tree.InspectCursorCommand.Execute(null);
+            e.Handled = true;
+            return;
+        }
+
+        if (tree.Shortcuts[ShortcutCommands.TreeOpen] is { } openGesture && openGesture.Matches(e) && tree.OpenSelectedCommand.CanExecute(null))
+        {
+            tree.OpenSelectedCommand.Execute(null);
             e.Handled = true;
             return;
         }

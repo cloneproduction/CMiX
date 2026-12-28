@@ -118,6 +118,7 @@ public sealed class PopupAnchoring
     static PopupAnchoring()
     {
         PopupSessions.Start();
+        PopupHeldEnter.Start();
         PlaceProperty.Changed.AddClassHandler<Popup>((popup, _) => FollowPlace(popup));
         PlaceProperty.Changed.AddClassHandler<PopupFlyoutBase>((flyout, _) => FollowPlace(flyout));
         Popup.PlacementTargetProperty.Changed.AddClassHandler<Popup>((popup, _) => FollowPlacementTarget(popup));
