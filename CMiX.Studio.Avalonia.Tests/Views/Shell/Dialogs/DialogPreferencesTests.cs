@@ -450,11 +450,11 @@ public class DialogPreferencesTests : IDisposable
     }
 
     [AvaloniaFact]
-    public void Wheel_OverTheGapBetweenTwoKeyBoxes_ScrollsThePage()
+    public void Wheel_OverTheGapBetweenTwoKeyBoxes_ScrollsTheLists()
     {
         var (window, dialog) = ShowKeymapInWindow();
         var boxes = dialog.GetVisualDescendants().OfType<TextBoxKeyGesture>().Take(2).ToList();
-        var scroller = Pages(dialog).GetVisualDescendants().OfType<ScrollViewer>().First();
+        var scroller = Named<ScrollViewer>(dialog, "listScroller");
         var bottom = boxes[0].TranslatePoint(new Point(boxes[0].Bounds.Width / 2, boxes[0].Bounds.Height), window)!.Value;
         var top = boxes[1].TranslatePoint(new Point(boxes[1].Bounds.Width / 2, 0), window)!.Value;
         var gap = new Point(bottom.X, (bottom.Y + top.Y) / 2);
@@ -541,7 +541,7 @@ public class DialogPreferencesTests : IDisposable
     }
 
     [AvaloniaFact]
-    public void Show_TheKeymapPage_ShowsOneOpenCardPerScopeUnderResetAll()
+    public void Show_TheKeymapPage_ShowsOneOpenCardPerScopeOfThePlaceUnderResetAll()
     {
         var (preferences, dialog) = Show();
         preferences.Page = PreferencesPage.Keymap;
@@ -551,7 +551,7 @@ public class DialogPreferencesTests : IDisposable
         var cards = view.GetVisualDescendants().OfType<ExpanderIndented>().ToList();
         var resetAll = Named<Button>(dialog, "resetAllButton");
 
-        Assert.Equal(preferences.Shortcuts.Scopes.Count, cards.Count);
+        Assert.Equal(preferences.Shortcuts.Keyboard.Place.Columns.Sum(column => column.Count), cards.Count);
         Assert.All(cards, card => Assert.True(card.IsExpanded));
         var resetBottom = resetAll.TranslatePoint(new Point(0, resetAll.Bounds.Height), view)!.Value.Y;
         Assert.True(cards[0].TranslatePoint(new Point(0, 0), view)!.Value.Y > resetBottom);
@@ -659,7 +659,17 @@ public class DialogPreferencesTests : IDisposable
         TestServiceProviderFactory.Pump();
     }
 
-    // The texts of the window on each page. The keys in a key box are not words.
+    // The keys in a key box, and the names of the drawn keys with the letters of their marks.
+    private static HashSet<string> KeysOn(Window window)
+    {
+        var drawn = window.GetVisualDescendants().OfType<PanelShortcutKeyboard>()
+            .SelectMany(keyboard => keyboard.GetVisualDescendants().OfType<TextBlock>())
+            .Where(text => !text.Classes.Contains("name"))
+            .Select(text => text.Text!);
+        return window.GetVisualDescendants().OfType<TextBoxKeyGesture>().SelectMany(VisibleTexts.Of).Concat(drawn).ToHashSet();
+    }
+
+    // The texts of the window on each page. A key is not a word.
     private static Dictionary<PreferencesPage, List<string>> TextsOfThePages(WindowPreferences window, Preferences preferences)
     {
         var texts = new Dictionary<PreferencesPage, List<string>>();
@@ -667,7 +677,7 @@ public class DialogPreferencesTests : IDisposable
         {
             preferences.Page = page;
             window.Settle();
-            var keys = window.GetVisualDescendants().OfType<TextBoxKeyGesture>().SelectMany(VisibleTexts.Of).ToHashSet();
+            var keys = KeysOn(window);
             texts[page] = VisibleTexts.Of(window).Where(text => !keys.Contains(text)).ToList();
         }
 

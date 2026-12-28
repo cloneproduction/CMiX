@@ -657,6 +657,9 @@
   <data name="Confirm" xml:space="preserve">
     <value>确认</value>
   </data>
+  <data name="Conflict" xml:space="preserve">
+    <value>冲突</value>
+  </data>
   <data name="Connect" xml:space="preserve">
     <value>连接</value>
   </data>
@@ -944,6 +947,9 @@
   </data>
   <data name="Euclid" xml:space="preserve">
     <value>欧几里得</value>
+  </data>
+  <data name="Everywhere" xml:space="preserve">
+    <value>全局</value>
   </data>
   <data name="Exclusion" xml:space="preserve">
     <value>排除</value>
@@ -1304,6 +1310,9 @@
   </data>
   <data name="Highlights" xml:space="preserve">
     <value>高光</value>
+  </data>
+  <data name="Hold or click Ctrl, Shift or Alt" xml:space="preserve">
+    <value>按住或点击 Ctrl、Shift 或 Alt</value>
   </data>
   <data name="Horizontal" xml:space="preserve">
     <value>水平</value>

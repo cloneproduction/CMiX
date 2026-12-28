@@ -45,6 +45,7 @@ public class GeometryScaleTests
         ["MarginGapHalfOutTop"] = () => new Thickness(0, -Size("SpacingItem") / 2, 0, 0),
         ["BadgeCountOffset"] = () => new Thickness(0, 0, -Size("SpacingSM"), -Size("SpacingSM")),
         ["KeyboardKeySize"] = () => 2 * Size("ControlHeightMD"),
+        ["KeyboardListsMinHeight"] = () => 4 * Size("ControlHeightMD"),
         ["TextAreaHeight2"] = () => 2 * (Size("ControlHeightMD") - Size("SpacingSM")),
     };
 

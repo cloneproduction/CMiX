@@ -155,6 +155,8 @@
     <x:Double x:Key="WindowPreferencesHeight">640</x:Double>
     <!-- A letter key of the drawn keyboard: two times ControlHeightMD. -->
     <x:Double x:Key="KeyboardKeySize">48</x:Double>
+    <!-- The least height of the lists under the drawn keyboard: four times ControlHeightMD. -->
+    <x:Double x:Key="KeyboardListsMinHeight">96</x:Double>
     <!-- The space around the content of a drawn key. A low key of ControlHeightMD holds two lines of LineHeightXS. -->
     <Thickness x:Key="PaddingKeyboardKey">4,2</Thickness>
     <!-- The space around the letter of a mark on a key of the drawn keyboard. -->

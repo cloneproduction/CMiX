@@ -226,7 +226,6 @@ public class PseudoLanguageTests : IDisposable
 
         Show(new PanelClockSourceSettings(), provider.GetRequiredService<MasterBeatTempo>());
         Show(new BadgesKindCount(), FourKindsAndAMissingFile());
-        Show(new PanelShortcutKeyboard(), provider.GetRequiredService<ShortcutTable>().Keyboard);
         Show(new LinkClockState(), null);
         Show(new MidiClockState(), null);
         // A sender with this name is never there, also when an engine runs on this computer.

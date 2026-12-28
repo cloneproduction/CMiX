@@ -4,14 +4,17 @@ using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
 using Avalonia.Input;
 using Avalonia.Media;
+using Avalonia.Platform;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using CMiX.Core.Tests.Support;
 using CMiX.Studio.Avalonia.Shell.Settings;
 using CMiX.Studio.Avalonia.Shell.Settings.Shortcuts;
+using CMiX.Studio.Avalonia.Shell.Windows;
 using CMiX.Studio.Avalonia.Tests.Support;
 using CMiX.Studio.Avalonia.Views;
 using CMiX.Studio.Avalonia.Views.Shell.Settings;
+using CMiX.Studio.Avalonia.Views.Shell.Windows;
 using CMiX.UI.Controls.Texts;
 using CMiX.UI.Panels;
 using CMiX.UI.Tests.Support;
@@ -51,24 +54,37 @@ public class SettingsShortcutTests : IDisposable
         view.GetVisualDescendants().OfType<TextBoxKeyGesture>().Single(box => box.DataContext is ShortcutEntry entry && entry.Name == name);
 
     [AvaloniaFact]
-    public void Show_TheView_ShowsOneTextBoxKeyGesturePerEntry()
+    public void Show_AllPlacesTogether_ShowEachEntry()
     {
-        var (map, _, view) = Show();
+        var (map, settings, view) = Show();
+        var names = new HashSet<string>();
 
-        var boxes = view.GetVisualDescendants().OfType<TextBoxKeyGesture>().ToList();
+        foreach (var place in settings.Keyboard.Places)
+        {
+            settings.Keyboard.Place = place;
+            Dispatcher.UIThread.RunJobs();
+            names.UnionWith(view.GetVisualDescendants().OfType<TextBoxKeyGesture>().Select(box => ((ShortcutEntry)box.DataContext!).Name));
+        }
 
-        Assert.Equal(map.Names, boxes.Select(box => ((ShortcutEntry)box.DataContext!).Name));
-        Assert.Equal(map["List.Rename"], Box(view, "List.Rename").Gesture);
+        Assert.Equal(map.Names.Order(), names.Order());
     }
 
-    [AvaloniaFact]
-    public void Show_TheView_ShowsTheListGroupAfterTheTreeGroup()
+    [AvaloniaTheory]
+    [InlineData("Tree", new[] { "Tree", "List", "Edit", "File", "Window" })]
+    [InlineData("List", new[] { "List", "Edit", "File", "Window" })]
+    [InlineData("Curve", new[] { "Curve", "Edit", "File", "Window" })]
+    public void Pick_APlace_ShowsItsScopesAndTheGlobalScopes(string name, string[] scopes)
     {
-        var (_, _, view) = Show();
+        var (map, settings, view) = Show();
+        var places = view.FindControl<ListBox>("placeList")!;
 
-        var headers = view.GetVisualDescendants().OfType<ExpanderIndented>().Select(scope => scope.Header as string);
+        places.SelectedItem = settings.Keyboard.Places.Single(place => place.Name == name);
+        Dispatcher.UIThread.RunJobs();
 
-        Assert.Equal(["Edit", "File", "Window", "Tree", "List", "Curve"], headers);
+        Assert.Equal(name, settings.Keyboard.Place.Name);
+        Assert.Equal(scopes, view.GetVisualDescendants().OfType<ExpanderIndented>().Select(scope => scope.Header as string));
+        Assert.Equal(name, view.FindControl<TextBlock>("placeLegend")!.Text);
+        Assert.Equal(map["Edit.Undo"], Box(view, "Edit.Undo").Gesture);
     }
 
     [AvaloniaFact]
@@ -101,7 +117,7 @@ public class SettingsShortcutTests : IDisposable
         map.Set("List.Rename", new KeyGesture(Key.Delete));
         Dispatcher.UIThread.RunJobs();
 
-        var marks = view.GetVisualDescendants().OfType<Ellipse>().Where(e => e.Name == "conflictMark" && e.IsVisible).ToList();
+        var marks = view.GetVisualDescendants().OfType<Ellipse>().Where(e => e.DataContext is ShortcutEntry && e.IsVisible).ToList();
 
         Assert.Equal(["List.Rename", "List.Remove"], marks.Select(mark => ((ShortcutEntry)mark.DataContext!).Name));
         var expected = ((ISolidColorBrush)Application.Current!.FindResource("WarningMutedBrush")!).Color;
@@ -189,5 +205,196 @@ public class SettingsShortcutTests : IDisposable
         Assert.True(text.IsVisible);
         Assert.Equal(settings.SaveError, text.Text);
         Assert.Equal(((ISolidColorBrush)Application.Current!.FindResource("StatusDangerBrush")!).Color, ((ISolidColorBrush)text.Foreground!).Color);
+    }
+
+    // The Keymap page in the Preferences window, with the main window that owns it.
+    private (Main Main, WindowPreferences Window, SettingsShortcut View, ShortcutKeyboard Keyboard) ShowInPreferences()
+    {
+        var (_, window, viewModel) = windows.ShowMainWindow();
+        viewModel.MainMenu.Preferences.OpenPageCommand.Execute(PreferencesPage.Keymap);
+        TestServiceProviderFactory.Pump();
+        LoseFocus(window);
+        var preferences = TestWindows.PreferencesOf(window)!;
+        var view = preferences.GetVisualDescendants().OfType<SettingsShortcut>().Single();
+        return (viewModel, preferences, view, viewModel.MainMenu.Preferences.Shortcuts.Keyboard);
+    }
+
+    // Windows takes the focus from a window when another one opens. The headless platform does not.
+    private static void LoseFocus(Window window)
+    {
+        ((Action)typeof(ITopLevelImpl).GetProperty("LostFocus")!.GetValue(window.PlatformImpl)!)();
+        TestServiceProviderFactory.Pump();
+    }
+
+    private static void Press(Window window, Key key, RawInputModifiers modifiers)
+    {
+        window.KeyPress(key, modifiers, PhysicalKey.None, null);
+        TestServiceProviderFactory.Pump();
+    }
+
+    private static void Release(Window window, Key key)
+    {
+        window.KeyRelease(key, RawInputModifiers.None, PhysicalKey.None, null);
+        TestServiceProviderFactory.Pump();
+    }
+
+    private static string? LabelOf(ShortcutKeyboard keyboard, Key key) => keyboard.Keys.Single(candidate => candidate.Key.Key == key).Label;
+
+    private static ScrollViewer ListsOf(SettingsShortcut view) => view.FindControl<ScrollViewer>("listScroller")!;
+
+    private static ScrollViewer PageOf(SettingsShortcut view) => view.GetVisualAncestors().OfType<ScrollViewer>().First();
+
+    private static bool Scrolls(ScrollViewer scroller) => scroller.Extent.Height > scroller.Viewport.Height + 0.5;
+
+    // The keyboard stays in view while the lists scroll. Only a low window scrolls the page.
+    [AvaloniaFact]
+    public void Resize_LowerAndHigherTwoTimes_GivesTheRestOfTheHeightToTheLists()
+    {
+        var (_, window, view, _) = ShowInPreferences();
+        var least = (double)Application.Current!.FindResource("KeyboardListsMinHeight")!;
+
+        for (var turn = 0; turn < 2; turn++)
+        {
+            window.Height = 640;
+            TestServiceProviderFactory.Pump();
+            Assert.False(Scrolls(PageOf(view)));
+            Assert.True(Scrolls(ListsOf(view)));
+            Assert.True(ListsOf(view).Bounds.Height > least);
+            Assert.Equal(PageOf(view).Viewport.Height, view.Bounds.Height, 0.5);
+
+            window.Height = 300;
+            TestServiceProviderFactory.Pump();
+            Assert.True(Scrolls(PageOf(view)));
+            Assert.Equal(least, ListsOf(view).Bounds.Height, 0.5);
+
+            window.Height = 900;
+            TestServiceProviderFactory.Pump();
+            Assert.False(Scrolls(PageOf(view)));
+            Assert.Equal(PageOf(view).Viewport.Height, view.Bounds.Height, 0.5);
+        }
+    }
+
+    [AvaloniaFact]
+    public void Show_ThePageAtItsFirstSize_CutsNoTextOfTheBarAndNoKey()
+    {
+        var (_, _, view, _) = ShowInPreferences();
+
+        var keyboard = view.GetVisualDescendants().OfType<PanelShortcutKeyboard>().Single();
+        Assert.True(keyboard.GetVisualDescendants().OfType<Viewbox>().Single().Bounds.Width > 940, "The keyboard is smaller than its first size.");
+        Assert.DoesNotContain(view.FindControl<TextBlock>("modifierHint")!.TextLayout.TextLines, line => line.HasCollapsed);
+    }
+
+    [AvaloniaFact]
+    public void KeyDown_Shift_ShowsTheShiftShortcutsWhileItIsHeld()
+    {
+        var (_, window, _, keyboard) = ShowInPreferences();
+        Assert.Equal("Expand", LabelOf(keyboard, Key.E));
+
+        Press(window, Key.LeftShift, RawInputModifiers.Shift);
+        Assert.Equal("Expand Branch", LabelOf(keyboard, Key.E));
+
+        Release(window, Key.LeftShift);
+        Assert.Equal("Expand", LabelOf(keyboard, Key.E));
+    }
+
+    [AvaloniaFact]
+    public void KeyDown_E_LightsItsLines()
+    {
+        var (_, window, view, _) = ShowInPreferences();
+
+        Press(window, Key.E, RawInputModifiers.None);
+
+        var lit = view.GetVisualDescendants().OfType<Border>().Where(line => line.Classes.Contains("entry") && line.Classes.Contains("picked")).ToList();
+        Assert.Equal(["Tree.Expand", "Tree.CollapseOthers", "Tree.ExpandBranch", "Tree.CollapseAll"], lit.Select(line => ((ShortcutEntry)line.DataContext!).Name));
+        var expected = ((ISolidColorBrush)Application.Current!.FindResource("EntrySelectedBrush")!).Color;
+        Assert.All(lit, line => Assert.Equal(expected, ((ISolidColorBrush)line.Background!).Color));
+    }
+
+    [AvaloniaFact]
+    public void KeyDown_AKeyBelowTheView_ScrollsItsLineIntoView()
+    {
+        var (_, window, view, _) = ShowInPreferences();
+        window.Height = 480;
+        TestServiceProviderFactory.Pump();
+        var line = Box(view, "Tree.Group");
+        var scroller = ListsOf(view);
+        bool IsInView() => line.TranslatePoint(new Point(0, line.Bounds.Height), scroller)!.Value.Y <= scroller.Bounds.Height + 0.5;
+        Assert.False(IsInView());
+
+        Press(window, Key.G, RawInputModifiers.None);
+
+        Assert.True(IsInView());
+    }
+
+    [AvaloniaFact]
+    public void Point_ALine_LightsItsKeyAndItsModifiers()
+    {
+        var (_, window, view, keyboard) = ShowInPreferences();
+        var line = Box(view, "Tree.ExpandBranch");
+
+        window.MouseMove(line.TranslatePoint(new Point(5, 5), window)!.Value);
+        TestServiceProviderFactory.Pump();
+
+        Assert.Equal("Tree.ExpandBranch", keyboard.PointedEntry?.Name);
+        Assert.Equal("Expand Branch", LabelOf(keyboard, Key.E));
+        Assert.True(keyboard.Keys.Single(key => key.Key.Key == Key.LeftShift).IsHeld);
+
+        window.MouseMove(new Point(5, 5));
+        TestServiceProviderFactory.Pump();
+
+        Assert.Null(keyboard.PointedEntry);
+        Assert.Equal("Expand", LabelOf(keyboard, Key.E));
+    }
+
+    [AvaloniaFact]
+    public void Record_AShortcut_ChangesItsKeyAndPicksNone()
+    {
+        var (_, window, view, keyboard) = ShowInPreferences();
+        Box(view, "List.Rename").Focus();
+        TestServiceProviderFactory.Pump();
+
+        Press(window, Key.J, RawInputModifiers.None);
+
+        Assert.Null(keyboard.PickedKey);
+        Assert.Equal("Rename", LabelOf(keyboard, Key.J));
+    }
+
+    [AvaloniaFact]
+    public void KeyDown_UndoInPreferences_PicksTheKeyAndUndoesNothing()
+    {
+        var (main, window, _, keyboard) = ShowInPreferences();
+        main.Project.CompositionManager.AddItem(typeof(CMiX.Core.Compositing.Composition));
+        var items = main.Project.CompositionManager.ManagerData.Items.Count;
+
+        Press(window, Key.Z, RawInputModifiers.Control);
+
+        Assert.Equal(items, main.Project.CompositionManager.ManagerData.Items.Count);
+        Assert.Equal(Key.Z, keyboard.PickedKey);
+    }
+
+    [AvaloniaFact]
+    public void Close_ThePageTwoTimes_ClearsTheStateAndStopsTheKeys()
+    {
+        var (main, window, _, keyboard) = ShowInPreferences();
+
+        for (var turn = 0; turn < 2; turn++)
+        {
+            main.MainMenu.Preferences.Page = PreferencesPage.Keymap;
+            TestServiceProviderFactory.Pump();
+            keyboard.TogglePick(Key.LeftShift);
+            Press(window, Key.E, RawInputModifiers.None);
+            Assert.Equal(Key.E, keyboard.PickedKey);
+
+            main.MainMenu.Preferences.Page = PreferencesPage.Interface;
+            TestServiceProviderFactory.Pump();
+            Assert.Equal(KeyModifiers.None, keyboard.LockedModifiers);
+            Assert.Null(keyboard.PickedKey);
+
+            Press(window, Key.LeftShift, RawInputModifiers.Shift);
+            Press(window, Key.E, RawInputModifiers.Shift);
+            Assert.Null(keyboard.PickedKey);
+            Assert.Equal(KeyModifiers.None, keyboard.HeldModifiers);
+            Release(window, Key.LeftShift);
+        }
     }
 }
