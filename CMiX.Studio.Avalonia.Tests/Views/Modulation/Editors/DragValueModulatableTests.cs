@@ -54,7 +54,9 @@ public sealed class DragValueModulatableTests : IDisposable
         });
         messages = provider.GetRequiredService<FakeLatestMessages>();
         peer = provider.GetRequiredService<SyncPeer>();
-        peer.SetDispatcher(action => Dispatcher.UIThread.Post(action));
+        // The peer can post after its test ends. Dispatcher.UIThread is then the dispatcher of the next test.
+        var dispatcher = Dispatcher.UIThread;
+        peer.SetDispatcher(action => dispatcher.Post(action));
         provider.GetRequiredService<EngineMessages>().Attach(peer);
         peer.Start(SyncOptions.Defaults with { KeyPrefix = Prefix });
         noise = (BubbleNoise)provider.GetRequiredService<ControlFactory>().Create(typeof(BubbleNoise));
