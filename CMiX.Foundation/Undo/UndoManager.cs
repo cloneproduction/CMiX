@@ -25,6 +25,9 @@ public class UndoManager
     public int StepCount => _undoStack.Count;
     public int RedoStepCount => _redoStack.Count;
 
+    // The step that Undo takes back next, or null. The count of steps can be the same after other work, the step is not.
+    public IUndoCommand LastStep => _undoStack.Last?.Value;
+
     public UndoManager(TimeProvider time, ChangeOrigins origins)
     {
         _time = time;

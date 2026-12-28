@@ -3,6 +3,7 @@
 
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Controls.Presenters;
 using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
 using Avalonia.Input;
@@ -533,5 +534,29 @@ public class FrameTreeAddTests : IDisposable
 
         Assert.Same(layout, Entries.Layout);
         Assert.True(Line.IsVisible);
+    }
+
+    // The view goes out of the window while a scroll to the line waits.
+    [AvaloniaFact]
+    public void Highlight_AfterTheViewWasDetachedAndAttached_ScrollsToTheLine()
+    {
+        Show();
+        AddManyScenes();
+        OpenAt("Scene 59");
+        Menu.List.SearchText = "camera";
+        var view = screen.View;
+        var parent = (ContentPresenter)view.GetVisualParent()!;
+        parent.Content = null;
+        Settle(screen.Window);
+        parent.Content = view;
+        Settle(screen.Window);
+        Menu.Close();
+        Settle(screen.Window);
+
+        OpenAt("Scene 59");
+        Type("group");
+        RaiseShift(InputElement.KeyDownEvent);
+
+        AssertLineInView();
     }
 }

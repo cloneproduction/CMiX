@@ -1251,4 +1251,346 @@ public class TreeMenusTests : IDisposable
         PressShift(screen);
         Assert.Equal(4, changes);
     }
+
+    private static void ControlZ(Scene screen)
+    {
+        screen.Window.Press(PhysicalKey.Z, RawInputModifiers.Control);
+        Settle(screen.Window);
+    }
+
+    private static TreeNode RowOf(Scene screen, object item) =>
+        TreeWalk.FindNode(screen.Tree.Roots, row => ReferenceEquals(row.Item, item))!;
+
+    [AvaloniaFact]
+    public void ControlZ_AfterTwoAdds_TakesThemBackOneByOne()
+    {
+        var screen = Show();
+        OpenAddAt(screen, screen.LayerNode(0));
+        TypeAndEnter(screen, "blur", RawInputModifiers.Control);
+        TypeAndEnter(screen, "mosaic", RawInputModifiers.Control);
+        var blur = screen.Layer(0).TextureModifierManager.ManagerData.Items[0];
+
+        ControlZ(screen);
+        Assert.Equal([typeof(Blur)], FiltersOf(screen.Layer(0)));
+        Assert.Same(blur, screen.Tree.SelectedNode!.Item);
+        AssertOpenWithAnEmptyField(screen);
+
+        ControlZ(screen);
+        Assert.Empty(FiltersOf(screen.Layer(0)));
+        Assert.Same(screen.LayerNode(0), screen.Tree.SelectedNode);
+        Assert.Same(screen.LayerNode(0), screen.Tree.CursorNode);
+        AssertOpenWithAnEmptyField(screen);
+        Assert.True(screen.View.Entries.Surfaces.AddLine.IsVisible);
+
+        TypeAndEnter(screen, "ascii", RawInputModifiers.Control);
+        Assert.Equal([typeof(Ascii)], FiltersOf(screen.Layer(0)));
+    }
+
+    [AvaloniaFact]
+    public void ControlZ_AThirdTime_ChangesNothing()
+    {
+        var screen = Show();
+        screen.Layer(0).TextureModifierManager.AddItem(typeof(Ascii));
+        Settle(screen.Window);
+        OpenAddAt(screen, screen.LayerNode(0));
+        var steps = screen.Undo.StepCount;
+        TypeAndEnter(screen, "blur", RawInputModifiers.Control);
+        TypeAndEnter(screen, "mosaic", RawInputModifiers.Control);
+
+        for (var i = 0; i < 4; i++)
+            ControlZ(screen);
+
+        Assert.Equal([typeof(Ascii)], FiltersOf(screen.Layer(0)));
+        Assert.Equal(steps, screen.Undo.StepCount);
+        AssertOpenWithAnEmptyField(screen);
+    }
+
+    [AvaloniaTheory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void ControlZ_AfterAnAddInAGroup_SelectsTheGroupAgain(bool isFull)
+    {
+        var screen = Show();
+        if (!isFull)
+            screen.Composition.LayerManager.ClearItems();
+        Settle(screen.Window);
+        var rows = RowsOf(screen);
+        OpenAddAt(screen, screen.CompositionNode);
+
+        for (var time = 0; time < 2; time++)
+        {
+            TypeAndEnter(screen, "mosaic", RawInputModifiers.Control);
+            Assert.Equal(rows.Length + 1, RowsOf(screen).Length);
+
+            ControlZ(screen);
+            Assert.Equal(rows, RowsOf(screen));
+            Assert.Same(screen.CompositionNode, screen.Tree.SelectedNode);
+        }
+    }
+
+    [AvaloniaFact]
+    public void ControlZ_AfterAnAddAtTheRoot_SelectsNoRow()
+    {
+        var screen = Show();
+        OpenAddAt(screen, null);
+        Assert.Null(screen.Tree.TargetNode);
+        TypeAndEnter(screen, "mosaic", RawInputModifiers.Control);
+        Assert.NotNull(screen.Tree.SelectedNode);
+
+        ControlZ(screen);
+
+        Assert.IsType<Composition>(Assert.Single(screen.ViewModel.Project.CompositionManager.ManagerData.Items));
+        Assert.Null(screen.Tree.SelectedNode);
+        Assert.Null(screen.Tree.TargetNode);
+        AssertOpenWithAnEmptyField(screen);
+    }
+
+    // The cursor row is the target, and its list has another selected item. Its selection after the undo is no undo step.
+    [AvaloniaFact]
+    public void ControlZ_WithATargetThatWasNotSelected_AddsNoUndoStep()
+    {
+        var screen = Show();
+        var filters = screen.Layer(0).TextureModifierManager;
+        filters.AddItem(typeof(Ascii));
+        filters.AddItem(typeof(Blur));
+        Settle(screen.Window);
+        screen.Tree.SelectedNode = RowOf(screen, filters.ManagerData.Items[0]);
+        var target = RowOf(screen, filters.ManagerData.Items[1]);
+        screen.Tree.CursorNode = target;
+        PointOnTree(screen);
+        PressShiftA(screen);
+        Settle(screen.Window);
+        var steps = screen.Undo.StepCount;
+        for (var time = 0; time < 2; time++)
+        {
+            TypeAndEnter(screen, "mosaic", RawInputModifiers.Control);
+            Assert.Contains(typeof(Mosaic), FiltersOf(screen.Layer(0)));
+
+            ControlZ(screen);
+            Assert.DoesNotContain(typeof(Mosaic), FiltersOf(screen.Layer(0)));
+            Assert.Same(target, screen.Tree.SelectedNode);
+            Assert.Same(target, screen.Tree.CursorNode);
+            Assert.Equal(steps, screen.Undo.StepCount);
+            Assert.Equal(1, screen.Undo.RedoStepCount);
+        }
+    }
+
+    [AvaloniaFact]
+    public void ControlZ_AfterATypedAndClearedText_TakesBackTheAdd()
+    {
+        var screen = Show();
+        OpenAddAt(screen, screen.LayerNode(0));
+        TypeAndEnter(screen, "blur", RawInputModifiers.Control);
+        screen.Window.KeyTextInput("m");
+        screen.Window.Press(PhysicalKey.Backspace);
+        Settle(screen.Window);
+
+        ControlZ(screen);
+
+        Assert.Empty(FiltersOf(screen.Layer(0)));
+        AssertOpenWithAnEmptyField(screen);
+    }
+
+    [AvaloniaFact]
+    public void ControlZ_WithText_KeepsTheProject()
+    {
+        var screen = Show();
+        OpenAddAt(screen, screen.LayerNode(0));
+        TypeAndEnter(screen, "blur", RawInputModifiers.Control);
+        var steps = screen.Undo.StepCount;
+        screen.Window.KeyTextInput("mos");
+        Settle(screen.Window);
+
+        ControlZ(screen);
+
+        Assert.Equal([typeof(Blur)], FiltersOf(screen.Layer(0)));
+        Assert.Equal(steps, screen.Undo.StepCount);
+        Assert.NotEqual("mos", SearchBoxOf(screen).Text);
+    }
+
+    // Other work after the add keeps the count the same at the limit of the history, and after an undo.
+    [AvaloniaTheory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void ControlZ_AfterAnotherUndoStep_ChangesNothing(bool isAtTheLimit)
+    {
+        var screen = Show();
+        if (isAtTheLimit)
+        {
+            for (var i = 0; i < UndoManager.MaxSteps; i++)
+                screen.Layer(1).TextureModifierManager.AddItem(typeof(Ascii));
+            Settle(screen.Window);
+        }
+
+        OpenAddAt(screen, screen.LayerNode(0));
+        TypeAndEnter(screen, "blur", RawInputModifiers.Control);
+        var steps = screen.Undo.StepCount;
+        if (!isAtTheLimit)
+            screen.Undo.Undo();
+        screen.Layer(2).TextureModifierManager.AddItem(typeof(Ascii));
+        Settle(screen.Window);
+        Assert.Equal(steps, screen.Undo.StepCount);
+
+        ControlZ(screen);
+        ControlZ(screen);
+
+        Assert.Equal([typeof(Ascii)], FiltersOf(screen.Layer(2)));
+        Assert.Equal(isAtTheLimit ? [typeof(Blur)] : [], FiltersOf(screen.Layer(0)));
+        Assert.Equal(steps, screen.Undo.StepCount);
+    }
+
+    [AvaloniaFact]
+    public void ControlZ_AfterAnAddThatAToggleHides_TakesItBack()
+    {
+        var screen = Show();
+        var entity = AddEntityTo(screen.Layer(0), "Sphere");
+        Settle(screen.Window);
+        OpenAddAt(screen, RowOf(screen, entity));
+        TypeAndEnter(screen, "grid modifier", RawInputModifiers.Control);
+        Assert.Single(entity.ModifierManager.ManagerData.Items);
+
+        ControlZ(screen);
+
+        Assert.Empty(entity.ModifierManager.ManagerData.Items);
+        Assert.Same(entity, screen.Tree.SelectedNode!.Item);
+        AssertOpenWithAnEmptyField(screen);
+    }
+
+    [AvaloniaFact]
+    public void ControlZ_InTheSubList_BringsTheItemBackIntoTheSubList()
+    {
+        var screen = Show();
+        AddEntityTo(screen.Layer(1), "Rock");
+        AddEntityTo(screen.Layer(1), "Tree");
+        Settle(screen.Window);
+        OpenAddAt(screen, screen.LayerNode(0));
+        TypeAndEnter(screen, "existing entity", RawInputModifiers.None);
+        TypeAndEnter(screen, "rock", RawInputModifiers.Control);
+        var list = screen.View.MenuAddPanel.List;
+        Assert.Equal(["Tree"], list.VisibleTexts);
+
+        ControlZ(screen);
+
+        Assert.Equal("Existing Entity", list.OpenedItem!.Text);
+        Assert.Equal(["Rock", "Tree"], list.VisibleTexts);
+        Assert.Empty(screen.Layer(0).ModelEntityManager.ManagerData.Items);
+        Assert.Same(screen.LayerNode(0), screen.Tree.SelectedNode);
+        AssertOpenWithAnEmptyField(screen);
+    }
+
+    // The peer removes the scene that was the target. The add is above it, so its step can still go back.
+    [AvaloniaFact]
+    public void ControlZ_AfterAPeerRemovedTheTarget_SelectsTheParent()
+    {
+        var screen = Show();
+        var removed = screen.Layer(0);
+        OpenAddAt(screen, screen.LayerNode(0));
+        TypeAndEnter(screen, "group", RawInputModifiers.Control);
+        Assert.IsType<Composition>(screen.Composition.LayerManager.ManagerData.Items[0]);
+        using (screen.Provider.GetRequiredService<ChangeOrigins>().Enter(ChangeOrigin.Peer))
+            screen.Composition.LayerManager.RemoveItem(removed);
+        Settle(screen.Window);
+
+        ControlZ(screen);
+
+        Assert.Equal([typeof(Layer), typeof(Layer)], RowsOf(screen));
+        Assert.Same(screen.CompositionNode, screen.Tree.SelectedNode);
+    }
+
+    [AvaloniaFact]
+    public void ControlZ_InTheNextMenu_KeepsTheAddsOfTheMenuBefore()
+    {
+        var screen = Show();
+        OpenAddAt(screen, screen.LayerNode(0));
+        TypeAndEnter(screen, "blur", RawInputModifiers.Control);
+        screen.View.MenuAddPanel.Close();
+        Settle(screen.Window);
+        OpenAddAt(screen, screen.LayerNode(0));
+
+        ControlZ(screen);
+
+        Assert.Equal([typeof(Blur)], FiltersOf(screen.Layer(0)));
+        AssertOpenWithAnEmptyField(screen);
+    }
+
+    [AvaloniaFact]
+    public void ControlZ_WithAnotherShortcutOfUndo_ChangesNothingAndTheShortcutTakesBack()
+    {
+        var screen = Show();
+        screen.Tree.Shortcuts.Set(ShortcutCommands.EditUndo, new KeyGesture(Key.U, KeyModifiers.Control));
+        OpenAddAt(screen, screen.LayerNode(0));
+        TypeAndEnter(screen, "blur", RawInputModifiers.Control);
+
+        ControlZ(screen);
+        Assert.Equal([typeof(Blur)], FiltersOf(screen.Layer(0)));
+
+        SearchBoxOf(screen).Text = "";
+        Settle(screen.Window);
+        screen.Window.Press(PhysicalKey.U, RawInputModifiers.Control);
+        Settle(screen.Window);
+        Assert.Empty(FiltersOf(screen.Layer(0)));
+    }
+
+    // The menu of the + has no search field.
+    [AvaloniaFact]
+    public void ControlZ_InTheMenuOfThePlus_TakesBackOnlyItsAdds()
+    {
+        var screen = Show();
+        screen.Layer(0).TextureModifierManager.AddItem(typeof(Ascii));
+        Settle(screen.Window);
+        OpenAddFromThePlus(screen, screen.LayerNode(0));
+        var rows = RowsOf(screen).Length;
+        screen.Window.Press(PhysicalKey.Enter, RawInputModifiers.Control);
+        Settle(screen.Window);
+        Assert.Equal(rows + 1, RowsOf(screen).Length);
+
+        ControlZ(screen);
+        ControlZ(screen);
+
+        Assert.Equal(rows, RowsOf(screen).Length);
+        Assert.Equal([typeof(Ascii)], FiltersOf(screen.Layer(0)));
+        Assert.True(screen.View.MenuAddPanel.IsOpen);
+    }
+
+    [AvaloniaFact]
+    public void Redo_InTheOpenMenu_KeepsTheProject()
+    {
+        var screen = Show();
+        OpenAddAt(screen, screen.LayerNode(0));
+        TypeAndEnter(screen, "blur", RawInputModifiers.Control);
+        ControlZ(screen);
+        Assert.Equal(1, screen.Undo.RedoStepCount);
+
+        screen.Window.Press(PhysicalKey.Y, RawInputModifiers.Control);
+        screen.Window.Press(PhysicalKey.Z, RawInputModifiers.Control | RawInputModifiers.Shift);
+        Settle(screen.Window);
+
+        Assert.Equal(1, screen.Undo.RedoStepCount);
+        Assert.Empty(FiltersOf(screen.Layer(0)));
+    }
+
+    // On Windows the menu is in a PopupRoot. The keys of the window do not run from it.
+    [AvaloniaFact]
+    public void KeyInAPopupRoot_OfUndoAndRedo_DoesNotReachTheKeysOfTheWindow()
+    {
+        var screen = Show();
+        screen.Layer(0).TextureModifierManager.AddItem(typeof(Ascii));
+        screen.Layer(0).TextureModifierManager.AddItem(typeof(Blur));
+        screen.Undo.Undo();
+        Settle(screen.Window);
+        var (undo, redo) = (screen.Undo.StepCount, screen.Undo.RedoStepCount);
+        using var root = TestPopupRoot.Of(screen.Window);
+        var button = new Button { Content = "Focus" };
+        root.Content = button;
+        root.Show();
+        Dispatcher.UIThread.RunJobs();
+        button.Focus();
+        Assert.True(button.IsFocused);
+
+        root.KeyPressQwerty(PhysicalKey.Z, RawInputModifiers.Control);
+        root.KeyPressQwerty(PhysicalKey.Y, RawInputModifiers.Control);
+        Dispatcher.UIThread.RunJobs();
+
+        Assert.Equal((undo, redo), (screen.Undo.StepCount, screen.Undo.RedoStepCount));
+    }
 }

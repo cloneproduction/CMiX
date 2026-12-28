@@ -31,6 +31,8 @@ internal sealed class TreeAddScreen : TreeBehavior
         menus = null;
         tree = null;
         wasOpen = false;
+        // A detached view drops its posts.
+        isRevealPosted = false;
         Context.Entries.AddLineSource = null;
         Context.Entries.ShowAddLine();
     }

@@ -150,6 +150,27 @@ public sealed partial class ProjectTree : ObservableObject, IDisposable, ITreeNo
         }
     }
 
+    // The step that an undo takes back next.
+    public IUndoCommand? LastStep => transactions.LastStep;
+
+    // Undoes the add when it is the last step, and selects its target again, or the nearest parent that is still in the tree. Else false.
+    public bool TakeBackAdd(TreeAddStep add)
+    {
+        if (!ReferenceEquals(LastStep, add.Step))
+            return false;
+
+        transactions.Undo();
+        var target = add.Target is null ? null : TreeWalk.NearestInTree(add.Target);
+        if (ReferenceEquals(target, root))
+            target = null;
+
+        // A selection can be an undo step. This one is a part of the undo.
+        using (transactions.Suspend())
+            Select(target, SelectionOrigin.Program);
+        CursorNode = target;
+        return true;
+    }
+
     private Action? ActionAt(TreeAdd add, TreeAddPlace place)
     {
         if (place == add.Places.Default)

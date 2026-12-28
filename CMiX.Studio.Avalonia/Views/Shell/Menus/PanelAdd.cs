@@ -116,6 +116,11 @@ public sealed class PanelAdd
 
     public bool IsOpen => flyout.IsOpen;
 
+    public bool HasSearchText => list.SearchText.Length > 0;
+
+    // They run before the search field gets the key.
+    public IList<KeyBinding> KeyBindings => list.KeyBindings;
+
     // The add of the highlighted entry. Null when no entry is highlighted.
     public TreeAdd? HighlightedAdd => list.HighlightedItem?.Value as TreeAdd;
 

@@ -2,12 +2,14 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using CMiX.Studio.Avalonia.Prefabs;
+using CMiX.Studio.Avalonia.Shell.Settings.Shortcuts;
 using CMiX.Studio.Avalonia.Tree;
 using CMiX.Studio.Avalonia.Tree.Add;
 using CMiX.Studio.Avalonia.Tree.Nodes;
@@ -18,6 +20,7 @@ using CMiX.UI.KeyHints;
 using CMiX.UI.Language;
 using CMiX.UI.Menus;
 using CMiX.UI.Popups.Placement;
+using CommunityToolkit.Mvvm.Input;
 
 namespace CMiX.Studio.Avalonia.Views.Tree.Input;
 
@@ -29,6 +32,17 @@ internal sealed class TreeMenus : TreeBehavior
     // The open Add menu: its tree, and the row that its places come from. No row is the root stack.
     private ProjectTree? addTree;
     private TreeNode? addTarget;
+
+    // The adds of the open Add menu, the last one on top.
+    private readonly Stack<TreeAddStep> addSteps = [];
+
+    // The undo key of the open Add menu. With a text in the search field, the key is the undo of the text.
+    private readonly KeyBinding takeBackKey;
+
+    public TreeMenus()
+    {
+        takeBackKey = new KeyBinding { Command = new RelayCommand(TakeBackAdd, () => !PanelAdd.HasSearchText) };
+    }
 
     // The window of the open Add menu. Its held modifiers give Shift.
     private TopLevel? addWindow;
@@ -63,6 +77,8 @@ internal sealed class TreeMenus : TreeBehavior
         host.RemoveHandler(Control.ContextRequestedEvent, OnContextRequested);
         host.ContextMenu?.Close();
         host.ContextMenu = null;
+        StopFollowingAdd();
+        addSteps.Clear();
         tree = null;
     }
 
@@ -93,6 +109,13 @@ internal sealed class TreeMenus : TreeBehavior
     private void FollowAdd()
     {
         isShiftReady = false;
+        addSteps.Clear();
+        if (addTree!.Shortcuts[ShortcutCommands.EditUndo] is { } undo)
+        {
+            takeBackKey.Gesture = undo;
+            PanelAdd.KeyBindings.Add(takeBackKey);
+        }
+
         addWindow = TopLevel.GetTopLevel(Host);
         addWindow!.PropertyChanged += OnAddWindowChanged;
         PanelAdd.HighlightChanged += OnAddHighlightChanged;
@@ -108,6 +131,7 @@ internal sealed class TreeMenus : TreeBehavior
         addWindow.PropertyChanged -= OnAddWindowChanged;
         PanelAdd.HighlightChanged -= OnAddHighlightChanged;
         PanelAdd.Closed -= OnAddClosed;
+        PanelAdd.KeyBindings.Remove(takeBackKey);
         addWindow = null;
     }
 
@@ -159,11 +183,27 @@ internal sealed class TreeMenus : TreeBehavior
             addTarget = TreeWalk.NearestInTree(addTarget);
 
         var add = active.GetAddGroups(addTarget).SelectMany(group => group.Leaves).FirstOrDefault(add => add.Id == picked.Id);
+        var target = addTarget;
+        var stepBefore = active.LastStep;
         if (add is not null && PlaceOf(add.Places) is { } place && active.AddItemAndSelect(add, place, Context.Entries.IsHiddenByToggle) is { } row)
             addTarget = row;
 
+        if (active.LastStep is { } step && !ReferenceEquals(step, stepBefore))
+            addSteps.Push(new TreeAddStep(step, target));
+
         if (PanelAdd.IsOpen)
             PanelAdd.ShowGroups(active.GetAddGroups(addTarget));
+    }
+
+    // Takes back only the adds of the open menu, and only while the last one is the last undo step. It never undoes other work.
+    private void TakeBackAdd()
+    {
+        if (tree is not { } active || !ReferenceEquals(active, addTree) || !addSteps.TryPeek(out var last) || !active.TakeBackAdd(last))
+            return;
+
+        addSteps.Pop();
+        addTarget = active.TargetNode;
+        PanelAdd.ShowGroups(active.GetAddGroups(addTarget));
     }
 
     // A target entry that is not shown opens no menu.

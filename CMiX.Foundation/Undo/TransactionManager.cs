@@ -17,6 +17,11 @@ public sealed class TransactionManager
         _messenger = messenger;
     }
 
+    public IUndoCommand LastStep => _undoManager.LastStep;
+
+    // The changes in the scope are no undo step.
+    public DepthScope Suspend() => _undoManager.Suspend();
+
     // A transaction in a transaction joins the outer one.
     public Transaction Begin()
     {

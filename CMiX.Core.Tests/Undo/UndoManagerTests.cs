@@ -180,6 +180,24 @@ public class UndoManagerTests
     }
 
     [Fact]
+    public void LastStep_AtTheLimitAndAfterAnUndo_IsTheStepThatUndoTakesBack()
+    {
+        var undoManager = TestServiceProviderFactory.Create().GetRequiredService<UndoManager>();
+        Assert.Null(undoManager.LastStep);
+        for (int i = 0; i < UndoManager.MaxSteps; i++)
+            undoManager.Push(new RecordingUndoCommand(i, []));
+        var before = undoManager.LastStep;
+        var added = new RecordingUndoCommand(UndoManager.MaxSteps, []);
+
+        undoManager.Push(added);
+
+        Assert.Equal(UndoManager.MaxSteps, undoManager.StepCount);
+        Assert.Same(added, undoManager.LastStep);
+        undoManager.Undo();
+        Assert.Same(before, undoManager.LastStep);
+    }
+
+    [Fact]
     public void Undo_ThrowingCommand_LeavesIsApplyingFalseAndKeepsRecording()
     {
         var provider = TestServiceProviderFactory.Create();
