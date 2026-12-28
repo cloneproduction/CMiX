@@ -139,7 +139,7 @@ The numbers of the steps stay the same.
 | 3. The fixes of everything that the check lists | 1.4 (`FrameMeshShape`), 1.5, 2.1, then the list of the check until it is empty. The owner looks once, at the end | Done. Four entries stay in `Allowed`, each with a reason |
 | 4. The rule for the agents | 2.2, 3.2, 3.3 | Done. 2.3 is not needed: `GapRuleTests` finds a space that is added two times, above and below. The sides are checked only in the inspector (`PanelInspectorInsetTests`) |
 | 5. The proof with a new agent | 4.1, 4.2 | Done. The first run of the checks was green and the agent corrected nothing in its view. A separate measure of each gap, closed and open, found only 2, 4 and 8, and 8 at the two sides. It is one run on a filter, not on a new panel |
-| 6. The problems that the check did not see | 5.1 to 5.6 | 5.3 and 5.1 are done, in this order, so no mistake of today went into the lists of the test. The check found A and B before the correction. 5.4, 5.2, 5.5 and 5.6 are next |
+| 6. The problems that the check did not see | 5.1 to 5.6 | Done. The corrections were committed before their checks, so no mistake of today went into the lists of the tests. Each check found its mistakes before the correction |
 
 ## Phase 1: fix CMiX now
 

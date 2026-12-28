@@ -185,22 +185,25 @@ own XAML, for example `Title="{Binding Name.Value}"`. The test
   `KindCount.OfItems`. A section inside a card shows no Modulator badge. A host with no item shows no badge, and its
   name and its toggles stay in place.
 - The body of a card or a section is a `PanelSectionBody`. Its padding is `PaddingSection` when nobody sets it (`Styles/PanelSectionBody.axaml`). A section in a body reaches the edges of the body.
+  An open section at the bottom of a body gives the space below its last part, and the body gives none: there is one `PaddingSection`
+  down to the border, also when three sections end together. A closed section gives none, so there the body gives it.
   Its rows are inset once, by its own body. A card of a list in a body stays inset as a row.
   A section in a body has square corners at every depth, open or closed: `ExpanderIndented` gets the pseudo class
   `:bleeds` when a `PanelSectionBody` is above it, with or without padding, and its header and its content take
-  `ControlPosition.None`. The filter alone in `PanelInspector` and the Mask of `SectionEntityTexture` are square too.
+  `ControlPosition.None`. A section at the bottom of a body with round corners has the same round corners (`:ends-round`). The filter alone in `PanelInspector` is square too.
   A section with no body above (the root of a panel, Preferences, the Gallery) keeps `CornerRadiusAll`.
   A body with no side padding gives no inset: the sections inside it take the inset of the body above.
   A view never pads its own root: the body around it gives the inset. The detail of `ListBoxRepository` and
   each group of `PanelInspector` is a `PanelSectionBody`.
 - `StackPanelSections` sets the gap between its children: two sections next to each other are `SpacingItem` apart,
-  as two entries of the tree. A section or a `ListCard` is a group: a group and the part next to it are `SpacingMD` apart.
+  as two entries of the tree. A section, a `ListCard` or a control with `StackPanelSections.IsGroup` is a group: a group and the part next to it are `SpacingMD` apart.
   The gap starts at the lower edge of the section, open or closed: the body of an open section is a surface of its own.
   A hidden child and an empty view take no gap.
   A view or a nested `StackPanelSections` that shows a section at its edge counts as that section: the last section
   of a filter and the Blend of `PanelFilter` are `SpacingItem` apart.
   A stack that holds sections and rows is a `StackPanelSections`: `StackGapTests` keeps it so.
-  `GapRuleTests` opens every view and measures the gaps that the eye sees, over all the panels (`DrawnGaps`).
+  `GapRuleTests` opens every view, and every item in the real inspector. It measures the gaps that the eye sees, over all the panels and
+  down to the border of a section (`DrawnGaps`). `StitchedSettingsTests` keeps two settings out of one `StackPanelPositioned`.
 - The background of a section comes from `PanelSectionBody.Depth`, the number of bodies above it
   (`ExpanderIndentedDepth.axaml`). Depth 0 is `SurfacePanelBrush`, depth 1 is `SurfaceCardBrush`, depth 2 and more is
   `SurfaceRaisedBrush`. A body with `StartsSurface` starts the depth again at 1: the body of a `Card` and the body around

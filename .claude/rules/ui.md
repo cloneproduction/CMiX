@@ -29,8 +29,9 @@ A control never sets the space around itself. Its parent sets it.
   | I add | I use | The space |
   |---|---|---|
   | Rows, sections and lists of cards | `StackPanelSections`, with no `Spacing` | Two rows 4, a group and the part next to it 8, two sections 2. A section and a list of cards are groups |
-  | Fields that are one value or one group | `StackPanelPositioned`, `DockPanelPositioned` or `UniformGridPositioned`, with no `Spacing` | They share one line |
-  | A place that shows the view of an item | `PanelSectionBody`, with no `Padding` | 8 on every side. A section reaches the sides, with square corners |
+  | A slot, or rows that belong together | `ui:StackPanelSections.IsGroup="True"` on it | 8 to the part next to it |
+  | Fields that are one value, as X, Y and Z. Two settings, as Cull Mode and Transparency, are rows | `StackPanelPositioned`, `DockPanelPositioned` or `UniformGridPositioned`, with no `Spacing` | They share one line |
+  | A place that shows the view of an item | `PanelSectionBody`, with no `Padding` | 8 on every side, and only one 8 below sections that end together. A section reaches the sides, with square corners |
   | A list of cards | `ListCard` | 8 between two cards, and 8 above and below the list |
   | A view | No padding and no margin on its root | The body around it gives the space |
 
@@ -51,12 +52,13 @@ A control never sets the space around itself. Its parent sets it.
   The test checks numbers only. A margin from a token passes it, and it is still a finding on any other part.
 - A view never repeats a value that a style or the default of Avalonia already gives: the `Foreground` and the
   `VerticalAlignment` of a `TextBlock`, `Stretch`, a root `StackPanel` with `SpacingMD`. `StyleCopyTests` fails on a copy.
-- Check: `GapRuleTests` opens every view and measures the gaps that the eye sees. `StackGapTests` fails on a plain vertical
+- Check: `GapRuleTests` opens every view and every item in the inspector, and measures the gaps that the eye sees, also down to the border.
+  `StitchedSettingsTests` fails on two settings that share a line. `StackGapTests` fails on a plain vertical
   `StackPanel` in a view. Correct the panel that is wrong, not the list `Allowed`: a new entry there is a question for the owner.
   `SizeLiteralTests` fails on a number in a `Margin`, a `Padding`, a `Spacing`, a size (`Width`, `Height`, `Min...`,
   `Max...`), an `Indentation`, an `Opacity` or a `StrokeThickness` in every `.axaml` file.
   A UI task is done only when these tests pass:
-  `dotnet test CMiX.Studio.Avalonia.Tests --filter "FullyQualifiedName~SizeLiteralTests|FullyQualifiedName~GapRuleTests|FullyQualifiedName~StackGapTests"`.
+  `dotnet test CMiX.Studio.Avalonia.Tests --filter "FullyQualifiedName~SizeLiteralTests|FullyQualifiedName~GapRuleTests|FullyQualifiedName~StackGapTests|FullyQualifiedName~StitchedSettingsTests"`.
 
 ## Corners
 
