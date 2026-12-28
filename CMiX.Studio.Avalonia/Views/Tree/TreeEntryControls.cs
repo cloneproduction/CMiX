@@ -159,9 +159,10 @@ internal sealed class TreeEntryControls
         return control;
     }
 
+    // The data starts at null, so a new row does not read the data of the panel before it gets its own.
     private EntryTree NewControl()
     {
-        var control = new EntryTree();
+        var control = new EntryTree { DataContext = null };
         panel.Children.Add(control);
         return control;
     }

@@ -17,31 +17,47 @@ public class BindingIntegrityTests : IDisposable
     [AvaloniaFact]
     public void MainWindow_Construction_GivesNoAccessorError()
     {
+        var accessorErrors = AccessorErrorsOf(() =>
+        {
+            var provider = TestServiceProviderFactory.Create();
+            windows.Add(TestServiceProviderFactory.CreateMainWindow(provider)).Show();
+        });
+
+        Assert.Empty(accessorErrors);
+    }
+
+    [AvaloniaFact]
+    public void MainWindow_WithAFilledProject_GivesNoAccessorError()
+    {
+        var accessorErrors = AccessorErrorsOf(() => PanelInspectorScreen.Show(windows));
+
+        Assert.Empty(accessorErrors);
+    }
+
+    // The different accessor errors that the bindings log while the window shows.
+    private static List<string> AccessorErrorsOf(Action show)
+    {
         var originalSink = Logger.Sink;
         var sink = new RecordingLogSink(originalSink);
         Logger.Sink = sink;
 
         try
         {
-            var provider = TestServiceProviderFactory.Create();
-            var window = windows.Add(TestServiceProviderFactory.CreateMainWindow(provider));
-            window.Show();
+            show();
 
             // Several passes let deferred bindings finish settling before the count is read.
             for (int i = 0; i < 5; i++)
                 Dispatcher.UIThread.RunJobs();
-
-            var accessorErrors = sink.Entries
-                .Where(e => e.Area == LogArea.Binding && e.FlattenedText.Contains(AccessorErrorFragment))
-                .Select(e => e.FlattenedText)
-                .Distinct()
-                .ToList();
-
-            Assert.Empty(accessorErrors);
         }
         finally
         {
             Logger.Sink = originalSink;
         }
+
+        return sink.Entries
+            .Where(e => e.Area == LogArea.Binding && e.FlattenedText.Contains(AccessorErrorFragment))
+            .Select(e => e.FlattenedText)
+            .Distinct()
+            .ToList();
     }
 }
