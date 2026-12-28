@@ -20,6 +20,7 @@ using CMiX.Foundation.BaseControls;
 using CMiX.Foundation.Networking;
 using CMiX.Foundation.Networking.Status;
 using CMiX.Foundation.Networking.Store;
+using CMiX.Studio.Avalonia.Presets;
 using CMiX.Studio.Avalonia.Shell.Areas;
 using CMiX.Studio.Avalonia.Shell.Networking;
 using CMiX.Studio.Avalonia.Shell.Settings;
@@ -247,7 +248,7 @@ internal static class ShownTexts
         foreach (var shader in shaders)
         {
             foreach (var preset in presets.For(shader))
-                yield return new ShownText(preset.Name, "factory preset", shader.Name);
+                yield return new ShownText(ShaderPreset.FactoryContext + preset.Name, "factory preset", shader.Name);
         }
 
         foreach (var preset in CurvePresets.Tone.Concat(CurvePresets.Time))

@@ -23,7 +23,8 @@ namespace CMiX.Studio.Avalonia.Presets;
 // The preset of one shader: the current preset, the modified state, the apply, the save and the remove.
 public sealed partial class ShaderPreset : ObservableObject, IDisposable
 {
-    private const string NewPresetDefaultName = "New Preset";
+    // The context of the name of a factory preset in the table of words.
+    public const string FactoryContext = "Preset|";
 
     // Windows keeps these names for its devices, with or without an extension.
     private static readonly Regex WindowsNames = new(@"^(con|prn|aux|nul|com\d|lpt\d) *(\.|$)", RegexOptions.IgnoreCase);
@@ -38,10 +39,10 @@ public sealed partial class ShaderPreset : ObservableObject, IDisposable
     [ObservableProperty]
     private IReadOnlyList<PickerGroup> groups;
 
-    // The text of the name field at the end of the list.
+    // The text of the name field at the end of the list. It starts in the language of the screen, then it is a text of the user.
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(CanSave))]
-    private string newPresetName = NewPresetDefaultName;
+    private string newPresetName = UiText.Of("New Preset");
 
     // The line under the name field that says why a save or a remove failed. Null when there is no warning.
     [ObservableProperty]
@@ -55,7 +56,7 @@ public sealed partial class ShaderPreset : ObservableObject, IDisposable
         this.presets = presets;
         modelType = item.ToModel().GetType();
         groups = ReadGroups();
-        presets.Changed += OnPresetsChanged;
+        presets.Changed += RefreshNames;
         undoManager.Changed += Refresh;
         item.PresetName.PropertyChanged += OnPresetNameChanged;
     }
@@ -84,12 +85,13 @@ public sealed partial class ShaderPreset : ObservableObject, IDisposable
         get
         {
             if (string.IsNullOrEmpty(PresetName))
-                return "No preset";
+                return UiText.Of("No preset");
 
+            var name = ShownNameOf(CurrentPreset, PresetName);
             if (IsModified)
-                return PresetName + "*";
+                return name + "*";
 
-            return PresetName;
+            return name;
         }
     }
 
@@ -106,10 +108,17 @@ public sealed partial class ShaderPreset : ObservableObject, IDisposable
         OnPropertyChanged(nameof(DisplayName));
     }
 
+    // Makes the list and the shown name again, after a change of the presets or of the language.
+    public void RefreshNames()
+    {
+        Groups = ReadGroups();
+        Refresh();
+    }
+
     // Puts the default name back into the name field and removes the warning.
     public void ResetNewPresetName()
     {
-        NewPresetName = NewPresetDefaultName;
+        NewPresetName = UiText.Of("New Preset");
         NameWarning = null;
     }
 
@@ -162,7 +171,7 @@ public sealed partial class ShaderPreset : ObservableObject, IDisposable
 
     public void Dispose()
     {
-        presets.Changed -= OnPresetsChanged;
+        presets.Changed -= RefreshNames;
         undoManager.Changed -= Refresh;
         item.PresetName.PropertyChanged -= OnPresetNameChanged;
     }
@@ -187,14 +196,17 @@ public sealed partial class ShaderPreset : ObservableObject, IDisposable
 
     private IReadOnlyList<PickerGroup> ReadGroups()
     {
-        var items = presets.For(modelType).Select(preset => new PickerItem(preset.Name, preset)).ToList();
+        var items = presets.For(modelType).Select(preset => new PickerItem(ShownNameOf(preset, preset.Name), preset)).ToList();
         return [new PickerGroup(string.Empty, items)];
     }
 
-    private void OnPresetsChanged()
+    // The name of a factory preset in the language of the screen. A name of the user stays as it is.
+    private string ShownNameOf(Preset? preset, string name)
     {
-        Groups = ReadGroups();
-        Refresh();
+        if (preset is null || !presets.IsFactory(preset))
+            return name;
+
+        return UiText.Of(FactoryContext + name);
     }
 
     private void OnPresetNameChanged(object? sender, PropertyChangedEventArgs e)

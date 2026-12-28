@@ -53,7 +53,6 @@ public class PseudoLanguageTests : IDisposable
         ("Compositing/SettingsOutput", "4.4"),
         ("Modulation/ListCardModifier", "4.4"),
         ("Prefabs/ListRepository", "4.4"),
-        ("Presets/", "3.6"),
         ("Rendering/PanelOutputMappings", "4.4"),
         ("Shell/Areas/PanelInspector", "2.5, 4.4"),
         ("Shell/Areas/PanelSide", "4.4"),

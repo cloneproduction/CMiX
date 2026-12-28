@@ -14,6 +14,7 @@ using CMiX.Studio.Avalonia.Views.Shell.Windows;
 using CMiX.UI.Controls.Buttons;
 using CMiX.UI.Controls.Pickers;
 using CMiX.UI.Controls.Toggles;
+using CMiX.UI.Language;
 using CMiX.UI.Wheel;
 
 namespace CMiX.Studio.Avalonia.Views.Presets;
@@ -22,11 +23,16 @@ namespace CMiX.Studio.Avalonia.Views.Presets;
 // The shader preset lives while the control is in the visual tree. The control is hidden until it has a shader preset.
 public partial class SelectorPreset : UserControl
 {
+    // The table of words of the application. A change of the language makes the names of the presets again.
+    private static readonly StyledProperty<TextTable?> WordsProperty =
+        AvaloniaProperty.Register<SelectorPreset, TextTable?>("Words");
+
     private ShaderPreset? shaderPreset;
 
     public SelectorPreset()
     {
         InitializeComponent();
+        Bind(WordsProperty, UiText.TableBinding());
         list.TrailingContent = RemoveButtonOf;
         list.Picked += OnPicked;
         addPreset.Click += OnAddPresetClick;
@@ -47,6 +53,13 @@ public partial class SelectorPreset : UserControl
     internal ButtonIcon AddPreset => addPreset;
 
     internal TextBlock NameWarningLine => nameWarningLine;
+
+    protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
+    {
+        base.OnPropertyChanged(change);
+        if (change.Property == WordsProperty)
+            shaderPreset?.RefreshNames();
+    }
 
     protected override void OnDataContextChanged(EventArgs e)
     {

@@ -31,7 +31,8 @@ public static class UiText
         return binding;
     }
 
-    internal static Binding TableBinding() => new("(ui:UiText.Table)", BindingMode.OneWay)
+    // For a control that makes its texts again on a change of the language. The binding is weak: it does not keep the control.
+    public static Binding TableBinding() => new("(ui:UiText.Table)", BindingMode.OneWay)
     {
         Source = Application.Current,
         TypeResolver = (_, _) => typeof(UiText)

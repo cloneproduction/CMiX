@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2017-2026 CloneProduction Shanghai Company Limited and CMiX contributors
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
+using System.Runtime.CompilerServices;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Headless;
@@ -770,6 +771,121 @@ public class SelectorPresetTests : IDisposable
 
         Assert.True(screen.Selector.ShaderPreset!.TrySavePreset(name));
         Assert.True(File.Exists(FileOf(name)));
+    }
+
+    // The filter keeps the English name: the project file and the peers read it.
+    [AvaloniaFact]
+    public void FactoryPreset_LanguageChangedTwoTimes_ShowsItsNameInTheLanguageAndKeepsTheSavedName()
+    {
+        var screen = Show(typeof(Mosaic));
+        Pick(screen, "Dots");
+        screen.Mosaic.Roundness.Value = 0.37f;
+        TestServiceProviderFactory.Pump();
+        screen.Selector.ShaderPreset!.Refresh();
+        TestServiceProviderFactory.Pump();
+        var presets = PresetsInTheList();
+
+        LanguageScope.ChangeTwoTimes(() => AssertShows("圆点", "半调 2"), () => AssertShows("Dots", "Halftone 2"));
+
+        void AssertShows(string current, string other)
+        {
+            Assert.Equal(current + "*", screen.ShownName);
+            Assert.Contains(other, NamesOf(screen));
+            Assert.Equal("Dots", screen.Mosaic.PresetName.Value);
+            Assert.Equal("Dots", ((MosaicModel)screen.Mosaic.ToModel()).PresetName.Value);
+            Assert.Equal(presets, PresetsInTheList());
+        }
+
+        List<object?> PresetsInTheList() => screen.Selector.List.Groups!.SelectMany(group => group.Items).Select(entry => entry.Value).ToList();
+    }
+
+    // Mosaic has a factory preset Dots, and Blur has none.
+    [AvaloniaFact]
+    public void UserPreset_WithAFactoryNameOfAnotherFilter_KeepsItsNameInChinese()
+    {
+        var screen = Show(typeof(Blur));
+        Assert.True(screen.Selector.ShaderPreset!.TrySavePreset("Dots"));
+        TestServiceProviderFactory.Pump();
+
+        LanguageScope.ChangeTwoTimes(() => AssertShows("默认"), () => AssertShows("Default"));
+
+        void AssertShows(string factory)
+        {
+            Assert.Equal("Dots", screen.ShownName);
+            Assert.Contains("Dots", NamesOf(screen));
+            Assert.Contains(factory, NamesOf(screen));
+        }
+    }
+
+    [AvaloniaFact]
+    public void NoPreset_LanguageChangedTwoTimes_FollowsTheLanguage()
+    {
+        var screen = Show(typeof(Mosaic));
+        screen.Mosaic.PresetName.Value = null;
+        TestServiceProviderFactory.Pump();
+
+        LanguageScope.ChangeTwoTimes(() => Assert.Equal("无预设", screen.ShownName), () => Assert.Equal("No preset", screen.ShownName));
+    }
+
+    // The name in the field is a text of the user after the list opens, so a change of the language keeps it.
+    [AvaloniaFact]
+    public void NewName_LanguageChangedTwoTimes_HasTheLanguageOfItsOpen()
+    {
+        var screen = Show(typeof(Mosaic));
+
+        LanguageScope.ChangeTwoTimes(
+            () =>
+            {
+                OpenAgain();
+                Assert.Equal("新预设", screen.Selector.NewName.Text);
+            },
+            () =>
+            {
+                Assert.Equal("新预设", screen.Selector.NewName.Text);
+                OpenAgain();
+                Assert.Equal("New Preset", screen.Selector.NewName.Text);
+            });
+
+        void OpenAgain()
+        {
+            screen.Selector.Toggle.IsChecked = false;
+            Dispatcher.UIThread.RunJobs();
+            screen.Selector.Toggle.Open();
+            screen.Window.Settle();
+        }
+    }
+
+    // The window stays open, as the main window does when the user removes a filter.
+    [AvaloniaFact]
+    public void Remove_TheSelectorAfterAChangeOfTheLanguage_LetsItGo()
+    {
+        var provider = CreateProvider();
+        var window = ShowInWindow(new Border(), provider);
+        var selector = ShowAndRemove(window, provider);
+
+        for (var i = 0; i < 5 && selector.IsAlive; i++)
+        {
+            window.Settle();
+            GarbageCollection.Collect();
+        }
+
+        Assert.False(selector.IsAlive, "The table of the application still holds the selector.");
+        LanguageScope.RunInChinese(TestServiceProviderFactory.Pump);
+    }
+
+    // The selector lives only in this frame, so nothing on the stack of the test keeps it.
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    private static WeakReference ShowAndRemove(Window window, IServiceProvider provider)
+    {
+        var selector = new SelectorPreset { DataContext = provider.GetRequiredService<ControlFactory>().Create(typeof(Mosaic)) };
+        ((Border)window.Content!).Child = selector;
+        window.Settle();
+        LanguageScope.ChangeTwoTimes(
+            () => Assert.Equal("瓷砖", selector.ShaderPreset!.DisplayName),
+            () => Assert.Equal("Tiles", selector.ShaderPreset!.DisplayName));
+        ((Border)window.Content!).Child = null;
+        window.Settle();
+        return new WeakReference(selector);
     }
 
     [AvaloniaFact]
