@@ -7,7 +7,7 @@
     <ControlTheme x:Key="{x:Type ViewsAssetsMesh:FrameMeshShape}" TargetType="ViewsAssetsMesh:FrameMeshShape">
         <Setter Property="Template">
             <ControlTemplate>
-                <StackPanel Spacing="{DynamicResource SpacingMD}">
+                <ui:StackPanelSections>
 
                     <ViewsAssetsMesh:ScaleOffset />
 
@@ -20,7 +20,7 @@
                         Value="{Binding Value}"
                         ResetCommand="{Binding ResetCommand}" />
 
-                </StackPanel>
+                </ui:StackPanelSections>
             </ControlTemplate>
         </Setter>
     </ControlTheme>

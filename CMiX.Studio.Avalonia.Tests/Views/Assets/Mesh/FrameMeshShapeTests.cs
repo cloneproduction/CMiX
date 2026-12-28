@@ -44,7 +44,7 @@ public class FrameMeshShapeTests : IDisposable
             Assert.IsType<ScaleOffset>(frame.Children.First());
             var tessellation = Assert.IsType<DragValueInteger>(frame.Children.Last());
             Assert.Equal("Tessellation", tessellation.Caption);
-            Assert.Equal((double)frame.FindResource("SpacingMD")!, frame.Spacing);
+            Assert.Equal((double)frame.FindResource("SpacingSM")!, frame.Spacing);
         });
     }
 }
