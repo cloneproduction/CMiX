@@ -3,6 +3,8 @@
 
 using System;
 using System.IO;
+using System.Linq;
+using System.Runtime.CompilerServices;
 using System.Threading.Tasks;
 using Avalonia.Threading;
 using CMiX.Core.Compositing;
@@ -29,6 +31,8 @@ public sealed class CrashSave : IDisposable
     private readonly TimeProvider _time;
     private readonly string _tempFolder;
     private readonly int _processId;
+    // Does not keep an exception in memory. The finalizer thread reads it.
+    private readonly ConditionalWeakTable<Exception, object> _uiThreadExceptions = new();
     private long? _lastUiThreadSave;
 
     public CrashSave(Project project, StudioSettingsFile settingsFile, ProjectFile projectFile, AutoSaveState autoSaveState,
@@ -63,13 +67,20 @@ public sealed class CrashSave : IDisposable
 
     private void OnTaskException(object? sender, UnobservedTaskExceptionEventArgs e)
     {
-        Handle(e.Exception);
+        if (!IsFromUiThread(e.Exception))
+            Handle(e.Exception);
+
         e.SetObserved();
     }
+
+    // The dispatcher keeps an error of the UI thread in a task, so .NET reports it again when it cleans the memory.
+    private bool IsFromUiThread(AggregateException taskException) =>
+        taskException.InnerExceptions.All(exception => _uiThreadExceptions.TryGetValue(exception, out _));
 
     private void OnUiThreadException(object sender, DispatcherUnhandledExceptionEventArgs e)
     {
         e.Handled = true;
+        _uiThreadExceptions.AddOrUpdate(e.Exception, new object());
         AddToLog(e.Exception);
         HandleOncePerInterval(e.Exception);
     }

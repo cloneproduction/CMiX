@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 using System.ComponentModel;
+using System.Runtime.CompilerServices;
 using Avalonia.Headless.XUnit;
 using Avalonia.Threading;
 using CMiX.Core.Compositing;
@@ -65,8 +66,10 @@ public class CrashSaveTests : IDisposable
     private CrashSave Install() => Install(temp.Path);
 
     // The caller disposes it, so no handler stays for the next test.
+    // The cleanup removes the errors of the tests before.
     private CrashSave Install(string tempFolder)
     {
+        CleanMemory();
         var crashSave = Create(tempFolder);
         crashSave.Install();
         return crashSave;
@@ -74,6 +77,19 @@ public class CrashSaveTests : IDisposable
 
     // The error leaves a job of the dispatcher, as in the Studio.
     private static void Throw(string message) => Run(() => throw new InvalidOperationException(message));
+
+    // In its own method, so nothing holds the task when the memory is cleaned.
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    private static void FailInATask(string message) =>
+        new Task(() => throw new InvalidOperationException(message)).RunSynchronously(TaskScheduler.Default);
+
+    // .NET reports the error of a task that nobody awaits when it cleans the memory.
+    private static void CleanMemory()
+    {
+        GC.Collect();
+        GC.WaitForPendingFinalizers();
+        GC.Collect();
+    }
 
     private static void Run(Action action)
     {
@@ -225,6 +241,49 @@ public class CrashSaveTests : IDisposable
         Assert.Equal(1, CrashLines("the first error"));
         Assert.Equal(1, CrashLines("the second error"));
         Assert.Equal(1, CompositionsOfTheCopy());
+    }
+
+    [AvaloniaFact]
+    public void Install_TwoErrorsAndAMemoryCleanupAfterEach_WriteOneLineAndOneCopy()
+    {
+        using var crashSave = Install();
+        Throw("the first error");
+        project.CompositionManager.AddItem(typeof(Composition));
+        CleanMemory();
+        Assert.Equal(1, CrashLines("the first error"));
+
+        Throw("the second error");
+        CleanMemory();
+
+        Assert.Equal(1, CrashLines("the first error"));
+        Assert.Equal(0, CrashLines("the second error"));
+        Assert.Equal(0, CompositionsOfTheCopy());
+    }
+
+    [AvaloniaFact]
+    public void Install_AnErrorThatHoldsAnotherErrorAndAMemoryCleanup_WritesNoNewCopy()
+    {
+        using var crashSave = Install();
+        Run(() => throw new AggregateException(new InvalidOperationException("the error of a wait")));
+        project.CompositionManager.AddItem(typeof(Composition));
+
+        CleanMemory();
+
+        Assert.Equal(0, CompositionsOfTheCopy());
+    }
+
+    [AvaloniaFact]
+    public void Install_TwoTasksThatFailAndThatNobodyAwaits_AreInTheCrashLog()
+    {
+        using var crashSave = Install();
+
+        for (var call = 1; call <= 2; call++)
+        {
+            FailInATask($"the error of task {call}");
+            CleanMemory();
+
+            Assert.NotEqual(0, CrashLines($"the error of task {call}"));
+        }
     }
 
     [AvaloniaFact]
