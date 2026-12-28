@@ -42,6 +42,9 @@ public partial class MainWindow : Window
     // The panel keys of the window (Window.*, Tree.Focus) run its commands. The key bindings read it when the XAML loads.
     public PanelFocusCycle? PanelFocus { get; }
 
+    // The buttons and the double click of the title bar run these commands.
+    public WindowCommands WindowCommands { get; } = new();
+
     private readonly WindowCloseRules? closeRules;
 
     private readonly ClipboardErrorWatcher? clipboardErrors;
@@ -182,7 +185,7 @@ public partial class MainWindow : Window
 
         // Quick clicks keep counting: the clicks 3 and 4 are a second double click.
         if (e.ClickCount % 2 == 0)
-            (DataContext as Main)?.WindowCommands.MaximizeWindow(this);
+            WindowCommands.MaximizeWindow(this);
         else
             BeginMoveDrag(e);
     }

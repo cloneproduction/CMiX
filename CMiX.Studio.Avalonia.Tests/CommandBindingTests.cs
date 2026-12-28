@@ -368,9 +368,9 @@ public class CommandBindingTests : IDisposable
     [AvaloniaFact]
     public void Show_TheWindowButtons_HoldTheWindowCommands()
     {
-        var (_, window, viewModel) = windows.ShowMainWindow();
+        var (_, window, _) = windows.ShowMainWindow();
         var buttons = window.GetVisualDescendants().OfType<CMiX.Studio.Avalonia.Views.Shell.Windows.ToolbarWindow>().Single();
-        var commands = viewModel.WindowCommands;
+        var commands = window.WindowCommands;
 
         Assert.Equal(
             new ICommand?[] { commands.CloseWindowCommand, commands.MaximizeWindowCommand, commands.MinimizeWindowCommand },

@@ -105,7 +105,7 @@
                     <Border Padding="{DynamicResource PaddingContent}">
                         <ViewsNetworking:BadgeSyncStatus DataContext="{Binding Sync}" />
                     </Border>
-                    <Windows:ToolbarWindow DataContext="{Binding WindowCommands}" />
+                    <Windows:ToolbarWindow DataContext="{Binding #mainWindow.WindowCommands}" />
                 </StackPanel>
 
             </ui:PanelTitleBar>

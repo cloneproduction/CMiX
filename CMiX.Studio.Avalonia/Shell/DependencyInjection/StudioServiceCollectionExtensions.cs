@@ -40,7 +40,6 @@ public static class StudioServiceCollectionExtensions
         services.AddSingleton<Main>();
         services.AddSingleton<MasterBeatTempo>();
         services.AddSingleton<BeatAnimations>();
-        services.AddSingleton<Views.Shell.Windows.WindowCommands>();
         services.AddSingleton<Views.Shell.Windows.WindowCloseRules>();
         services.AddSingleton<MainMenu>();
         services.AddSingleton(provider => new ProjectFile(provider.GetRequiredService<ProjectSession>(),

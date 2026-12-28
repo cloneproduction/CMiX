@@ -29,7 +29,6 @@ public class Main : ObservableObject
                          SyncPeer sync,
                          ControlRepository controlRepository,
                          AssetManager assetManager,
-                         Views.Shell.Windows.WindowCommands windowCommands,
                          MainMenu mainMenu,
                          ProjectFile projectFile,
                          SyncSetup settingsSync,
@@ -67,7 +66,6 @@ public class Main : ObservableObject
         };
         ProjectTree = projectTree;
         Sync = sync;
-        WindowCommands = windowCommands;
         AssetManager = assetManager;
         MainMenu = mainMenu;
         ProjectFile = projectFile;
@@ -138,5 +136,4 @@ public class Main : ObservableObject
 
     // The sync panel opens the Sync page of Preferences with this.
     public Preferences Preferences { get; }
-    public Views.Shell.Windows.WindowCommands WindowCommands { get; }
 }
