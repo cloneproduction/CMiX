@@ -48,17 +48,19 @@ public sealed partial class ProjectTree : ObservableObject, IDisposable, ITreeNo
     private readonly ControlRepository repository;
     private readonly OutputRules outputRules;
     private readonly LanguageWatcher languageWatcher;
+    private readonly UndoManager undo;
     private bool isAnySoloOn;
 
     public ProjectTree(Project project, TransactionManager transactions, Log log,
         ShortcutMap shortcuts, PathDropRules pathDrop, InterfaceState interfaceState, VisibilityProcessor visibility,
         SoloRules soloRules, StackRules stackRules, ControlRepository repository, OutputRules outputRules,
-        LanguageWatcher languageWatcher)
+        LanguageWatcher languageWatcher, UndoManager undo)
     {
         this.transactions = transactions;
         this.repository = repository;
         this.outputRules = outputRules;
         this.languageWatcher = languageWatcher;
+        this.undo = undo;
         this.log = log;
         this.stackRules = stackRules;
         this.visibility = visibility;
@@ -81,6 +83,7 @@ public sealed partial class ProjectTree : ObservableObject, IDisposable, ITreeNo
         visibility.Changed += OnVisibilityChanged;
         repository.ListsChanged += OnListsChanged;
         languageWatcher.Changed += OnLanguageChanged;
+        undo.Changed += OnUndoChanged;
     }
 
     public bool IsAnySolo
@@ -160,11 +163,13 @@ public sealed partial class ProjectTree : ObservableObject, IDisposable, ITreeNo
     public IUndoCommand? LastStep => transactions.LastStep;
 
     // Undoes the add when it is the last step, and selects its target again, or the nearest parent that is still in the tree. Else false.
+    // The inspector shows that row when the undo removes the shown row.
     public bool TakeBackAdd(TreeAddStep add)
     {
         if (!ReferenceEquals(LastStep, add.Step))
             return false;
 
+        var shown = inspectedNode;
         transactions.Undo();
         var target = add.Target is null ? null : TreeWalk.NearestInTree(add.Target);
         if (ReferenceEquals(target, root))
@@ -174,6 +179,8 @@ public sealed partial class ProjectTree : ObservableObject, IDisposable, ITreeNo
         using (transactions.Suspend())
             Select(target, SelectionOrigin.Program);
         CursorNode = target;
+        if (!ReferenceEquals(shown, inspectedNode))
+            Inspect(target);
         return true;
     }
 
@@ -222,6 +229,7 @@ public sealed partial class ProjectTree : ObservableObject, IDisposable, ITreeNo
         visibility.Changed -= OnVisibilityChanged;
         repository.ListsChanged -= OnListsChanged;
         languageWatcher.Changed -= OnLanguageChanged;
+        undo.Changed -= OnUndoChanged;
         InspectedOutput?.Dispose();
         root.Dispose();
     }

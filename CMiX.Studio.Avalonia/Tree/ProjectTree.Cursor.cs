@@ -61,7 +61,8 @@ public sealed partial class ProjectTree
         RefreshCommands();
     }
 
-    // Tree.Inspect, a middle click and a new item of the tree set it. A selection never moves the inspector.
+    // Tree.Inspect, a middle click and a new item of the tree set it. When the shown row goes away, the selected row takes its place.
+    // A selection never moves the inspector.
     public TreeNode? InspectedNode
     {
         get => inspectedNode;
@@ -83,20 +84,50 @@ public sealed partial class ProjectTree
 
     public void Inspect(TreeNode? node) => InspectedNode = node;
 
+    // True when an undo or a redo removed the shown row. The selection comes back after the remove.
+    private bool showsSelectedAfterUndo;
+
+    private void OnUndoChanged() => ShowSelectedAfterUndo();
+
+    private void ShowSelectedAfterUndo()
+    {
+        if (!showsSelectedAfterUndo)
+            return;
+
+        showsSelectedAfterUndo = false;
+        Inspect(selectedNode);
+    }
+
+    // The selected row, or null when it goes away with the removed row.
+    private TreeNode? SelectedRowBeside(TreeNode removed)
+    {
+        if (selectedNode is null || selectedNode.IsOrIsUnder(removed))
+            return null;
+
+        return selectedNode;
+    }
+
+    private TreeNode? ParentRowOf(TreeNode node) => IsTop(node.Parent) ? null : node.Parent;
+
     private bool IsTop(TreeNode? node) => node is null || ReferenceEquals(node, root) || ReferenceEquals(node.Parent, root);
 
     void ITreeNodeOwner.NodeRemoved(TreeNode node)
     {
         ForgetSelectedUnder(node);
         if (inspectedNode is not null && inspectedNode.IsOrIsUnder(node))
-            Inspect(IsTop(node.Parent) ? null : node.Parent);
+        {
+            if (undo.IsApplying)
+                showsSelectedAfterUndo = true;
+            Inspect(SelectedRowBeside(node) ?? ParentRowOf(node));
+        }
+
         if (CursorNode is not null && CursorNode.IsOrIsUnder(node))
-            CursorNode = selectedNode is not null && !selectedNode.IsOrIsUnder(node) ? selectedNode : null;
+            CursorNode = SelectedRowBeside(node);
 
         if (selectedNode is null || !selectedNode.IsOrIsUnder(node))
             return;
 
         Origin = SelectionOrigin.Program;
-        SetProperty(ref selectedNode, IsTop(node.Parent) ? null : node.Parent, nameof(SelectedNode));
+        SetProperty(ref selectedNode, ParentRowOf(node), nameof(SelectedNode));
     }
 }

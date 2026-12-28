@@ -1312,6 +1312,37 @@ public class TreeMenusTests : IDisposable
     }
 
     [AvaloniaFact]
+    public void TakeBackAdd_TwoAdds_ShowsTheTarget()
+    {
+        var screen = Show();
+        OpenAddAt(screen, screen.LayerNode(0));
+        TypeAndEnter(screen, "blur", RawInputModifiers.Control);
+        TypeAndEnter(screen, "mosaic", RawInputModifiers.Control);
+        var blur = RowOf(screen, screen.Layer(0).TextureModifierManager.ManagerData.Items[0]);
+
+        ControlZ(screen);
+        Assert.Same(blur, screen.Tree.InspectedNode);
+
+        ControlZ(screen);
+        Assert.Same(screen.LayerNode(0), screen.Tree.InspectedNode);
+    }
+
+    [AvaloniaFact]
+    public void TakeBackAdd_AnAddOfAHiddenRow_KeepsTheInspector()
+    {
+        var screen = Show();
+        var shown = screen.LayerNode(1);
+        screen.Tree.Inspect(shown);
+        OpenAddAt(screen, screen.LayerNode(0));
+        TypeAndEnter(screen, "alpha modifier", RawInputModifiers.Control);
+
+        ControlZ(screen);
+
+        Assert.Empty(screen.Layer(0).ModifierManager.ManagerData.Items);
+        Assert.Same(shown, screen.Tree.InspectedNode);
+    }
+
+    [AvaloniaFact]
     public void ControlZ_AThirdTime_ChangesNothing()
     {
         var screen = Show();

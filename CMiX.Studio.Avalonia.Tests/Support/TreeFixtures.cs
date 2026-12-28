@@ -114,7 +114,8 @@ internal static class TreeFixtures
             provider.GetRequiredService<StackRules>(),
             provider.GetRequiredService<ControlRepository>(),
             provider.GetRequiredService<OutputRules>(),
-            provider.GetRequiredService<LanguageWatcher>());
+            provider.GetRequiredService<LanguageWatcher>(),
+            provider.GetRequiredService<UndoManager>());
 
     // One entry of the first layer that shows two lists: its entities, then its cameras.
     public static TreeNode EntryOfEntitiesAndCameras(Scene scene) =>

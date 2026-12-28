@@ -54,7 +54,7 @@ public sealed partial class ProjectTree
         DropMove move;
         using (transactions.Begin())
         {
-            // Read before the drop: the drop removes the source node, and NodeRemoved passes the inspector up.
+            // Read before the drop: the drop removes the source node, and NodeRemoved moves the inspector.
             var inspected = ReferenceEquals(inspectedNode, source);
             move = drop.Move(root, source, target, position);
             if (move.MovedNode is { } moved)
@@ -75,13 +75,14 @@ public sealed partial class ProjectTree
         var pressedItem = pressed.Item;
         using (var transaction = transactions.Begin())
         {
-            // Read before the drop: the drop removes the source nodes, and NodeRemoved passes the inspector up.
+            // Read before the drop: the drop removes the source nodes, and NodeRemoved moves the inspector.
             var inspected = nodes.FirstOrDefault(source => ReferenceEquals(inspectedNode, source))?.Item;
             move = drop.MoveBlock(root, nodes, target, position);
             if (move.Refusal is not null && move.MovedNodes.Count > 0)
             {
                 // A block moves whole or not at all: the entries that moved before the refusal go back.
                 transaction.Revert();
+                ShowSelectedAfterUndo();
             }
             else if (move.MovedNodes.Count > 0)
             {
