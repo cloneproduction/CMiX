@@ -73,6 +73,49 @@ public class TreeRenameTests : IDisposable
         return Assert.IsType<TextBox>(InputOf(EntryOf(node)));
     }
 
+    private string? ShownNameOf(TreeNode node) =>
+        NameBoxOf(EntryOf(node)).GetVisualDescendants().OfType<TextBlock>().First(text => text.Name == "textDisplay").Text;
+
+    [AvaloniaFact]
+    public void F2ThenEnter_OnBlurInChinese_KeepsBlurAndAddsNoUndoStep()
+    {
+        var blur = scene.Rows<FiltersGroup>(0)[0];
+        var steps = scene.Undo.StepCount;
+        Tree.SelectedNode = blur;
+
+        LanguageScope.RunInChinese(() =>
+        {
+            window.Settle();
+            Assert.Equal("模糊", StartRenameByF2(blur).Text);
+            window.Press(PhysicalKey.Enter);
+            Assert.False(IsRenaming(EntryOf(blur)));
+            Assert.Equal("模糊", ShownNameOf(blur));
+        });
+        window.Settle();
+
+        Assert.Equal("Blur", ShownNameOf(blur));
+        Assert.Equal("Blur", NameOf(blur));
+        Assert.Equal(steps, scene.Undo.StepCount);
+    }
+
+    [AvaloniaFact]
+    public void F2AndANewName_InChinese_KeepsTheNewNameInEnglish()
+    {
+        var blur = scene.Rows<FiltersGroup>(0)[0];
+        Tree.SelectedNode = blur;
+
+        LanguageScope.RunInChinese(() =>
+        {
+            window.Settle();
+            StartRenameByF2(blur).Text = "背景";
+            window.Press(PhysicalKey.Enter);
+        });
+        window.Settle();
+
+        Assert.Equal("背景", ShownNameOf(blur));
+        Assert.Equal("背景", NameOf(blur));
+    }
+
     [AvaloniaFact]
     public void DoubleClick_OnTheNameOfACard_RenamesInPlaceAndKeepsTheCardAsItIs()
     {

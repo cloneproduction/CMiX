@@ -2,7 +2,8 @@
     x:Class="CMiX.Studio.Avalonia.Views.Rendering.PanelOutputMappings"
     xmlns="https://github.com/avaloniaui"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-    xmlns:ui="https://github.com/cloneproduction/CMiX.UI">
+    xmlns:ui="https://github.com/cloneproduction/CMiX.UI"
+    xmlns:StudioPrefabs="clr-namespace:CMiX.Studio.Avalonia.Prefabs">
 
     <ui:StackPanelSections>
 
@@ -12,7 +13,7 @@
 
             <ListBox.ItemTemplate>
                 <DataTemplate>
-                    <ui:TextBoxEditable Text="{Binding Name.Value}" />
+                    <ui:TextBoxEditable ShownText="{StudioPrefabs:ItemName}" Text="{Binding Name.Value}" />
                 </DataTemplate>
             </ListBox.ItemTemplate>
         </ListBox>

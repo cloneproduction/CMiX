@@ -6,6 +6,7 @@ using System.Collections;
 using System.Windows.Input;
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Controls.Templates;
 using CMiX.UI.Popups.Input;
 
 namespace CMiX.UI.Controls.Pickers;
@@ -39,6 +40,16 @@ public class ListPickerBase : UserControl
     {
         get => GetValue(TextPathProperty);
         set => SetValue(TextPathProperty, value);
+    }
+
+    public static readonly StyledProperty<IDataTemplate?> ItemTemplateProperty =
+        AvaloniaProperty.Register<ListPickerBase, IDataTemplate?>(nameof(ItemTemplate));
+
+    // What an entry shows when it is not the text at TextPath, as a translated name. The search reads TextPath.
+    public IDataTemplate? ItemTemplate
+    {
+        get => GetValue(ItemTemplateProperty);
+        set => SetValue(ItemTemplateProperty, value);
     }
 
     // Raised after ItemCommand ran for an item, by a click or by Enter. The host can close its popup then.

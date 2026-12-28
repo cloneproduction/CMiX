@@ -2,7 +2,6 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 using CMiX.Core.Rendering;
-using CMiX.Foundation.BaseControls;
 using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace CMiX.Studio.Avalonia.Preview;
@@ -10,12 +9,10 @@ namespace CMiX.Studio.Avalonia.Preview;
 // One source of a preview panel. Output 0 is the Preview of the item. An other output is the whole picture of that output.
 public sealed partial class PreviewSource : ObservableObject
 {
-    private readonly OutputMapping? slot;
-
     public PreviewSource(int output, OutputMapping? slot)
     {
         Output = output;
-        this.slot = slot;
+        Slot = slot;
     }
 
     public int Output { get; }
@@ -23,8 +20,8 @@ public sealed partial class PreviewSource : ObservableObject
     // True for the Preview of the item: the panel shows the name of the item and the pin.
     public bool IsPreview => Output == 0;
 
-    // The name of the slot of the output in the output mapping. The Preview has none.
-    public GenericValue<string>? Name => slot?.Name;
+    // The slot of the output in the output mapping. The Preview has none.
+    public OutputMapping? Slot { get; }
 
     // True while a visible root item uses the output. The Preview is never used.
     [ObservableProperty]

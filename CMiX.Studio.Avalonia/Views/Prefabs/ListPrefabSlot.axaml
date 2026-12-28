@@ -3,6 +3,7 @@
     xmlns="https://github.com/avaloniaui"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:ui="https://github.com/cloneproduction/CMiX.UI"
+    xmlns:StudioPrefabs="clr-namespace:CMiX.Studio.Avalonia.Prefabs"
     xmlns:ViewsPrefabs="clr-namespace:CMiX.Studio.Avalonia.Views.Prefabs"
     x:Name="listPrefabSlot"    
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
@@ -68,7 +69,14 @@
                     <ui:ListPickerSearch
                         ItemCommand="{Binding DataContext.AddExistingItemCommand, ElementName=listPrefabSlot}"
                         ItemsSource="{Binding ItemsSource, ElementName=listPrefabSlot}"
-                        TextPath="Name.Value" />
+                        TextPath="Name.Value">
+                        <!-- The same text part as the entry of a list with no template. -->
+                        <ui:ListPickerSearch.ItemTemplate>
+                            <DataTemplate>
+                                <TextBlock Padding="{DynamicResource PaddingText}" Text="{StudioPrefabs:ItemName}" />
+                            </DataTemplate>
+                        </ui:ListPickerSearch.ItemTemplate>
+                    </ui:ListPickerSearch>
                 </ui:ToggleButtonPopup.PopupContent>
             </ui:ToggleButtonPopup>
 

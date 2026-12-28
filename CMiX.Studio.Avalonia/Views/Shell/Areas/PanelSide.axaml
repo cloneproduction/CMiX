@@ -11,6 +11,7 @@
     xmlns:ViewsTempo="clr-namespace:CMiX.Studio.Avalonia.Views.Tempo"
     xmlns:Views="clr-namespace:CMiX.Studio.Avalonia.Views"
     xmlns:StudioAreas="clr-namespace:CMiX.Studio.Avalonia.Shell.Areas"
+    xmlns:StudioPrefabs="clr-namespace:CMiX.Studio.Avalonia.Prefabs"
     x:Name="panelSide"
     Classes="focuspanel">
 
@@ -134,6 +135,7 @@
                                         DataContext="{Binding Context.PreviewSelection, ElementName=panelSide}"
                                         IsReadOnly="True"
                                         IsVisible="{Binding ShowsPreview, ElementName=panelSide}"
+                                        ShownText="{StudioPrefabs:ItemName Name=Item.Name.Value, Item=Item}"
                                         Text="{Binding Item.Name.Value, Mode=OneWay, FallbackValue={x:Null}}">
                                         <ui:EntryContent.Toggles>
                                             <ui:StackPanelIcons>

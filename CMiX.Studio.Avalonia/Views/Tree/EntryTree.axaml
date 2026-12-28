@@ -6,13 +6,14 @@
     xmlns:ViewsTree="clr-namespace:CMiX.Studio.Avalonia.Views.Tree"
     xmlns:ViewsBadges="clr-namespace:CMiX.Studio.Avalonia.Views.Tree.Badges"
     xmlns:Kinds="clr-namespace:CMiX.Studio.Avalonia.Tree.Kinds"
+    xmlns:StudioPrefabs="clr-namespace:CMiX.Studio.Avalonia.Prefabs"
     ClipToBounds="False"
     Classes.cursor="{Binding IsCursor}"
     Classes.inspected="{Binding IsInspected}"
     Classes.searchparent="{Binding IsSearchParent}"
     CornerRadius="{DynamicResource CornerRadiusAll}"
     Focusable="True"
-    ui:ControlTitle.Text="{Binding Header}">
+    ui:ControlTitle.Text="{StudioPrefabs:ItemName Name=Header, Item=Item}">
 
     <!-- The name of the entry is the title of the key hints of the tree in the footer. -->
     <!-- One entry of the tree, on the tree node. The band spans the full width, its content starts at the indent, the toggles stay at the right edge.
@@ -188,6 +189,7 @@
                 IsOpen="{Binding IsExpanded}"
                 IsReadOnly="{Binding Item, Converter={x:Static ObjectConverters.IsNull}}"
                 HighlightText="{Binding SearchHighlight}"
+                ShownText="{StudioPrefabs:ItemName Name=Header, Item=Item}"
                 Text="{Binding Header, Mode=TwoWay}">
                 <!-- The badges of a closed card follow the name. During a search, the matched letters of the name have the highlight colour. -->
                 <ui:EntryContent.Suffix>

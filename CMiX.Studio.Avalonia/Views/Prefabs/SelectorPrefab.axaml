@@ -3,6 +3,7 @@
     xmlns="https://github.com/avaloniaui"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:ui="https://github.com/cloneproduction/CMiX.UI"
+    xmlns:StudioPrefabs="clr-namespace:CMiX.Studio.Avalonia.Prefabs"
     x:Name="selectorPrefab">
 
     <ui:DockPanelPositioned Height="{DynamicResource ControlHeightMD}" ui:ButtonLook.Surface="Raised">
@@ -16,7 +17,7 @@
             Theme="{StaticResource ComboBoxWithButton}">
             <ui:ComboBoxCMiX.ItemTemplate>
                 <DataTemplate>
-                    <ui:TextBlockTrimmed Text="{Binding Name.Value}" />
+                    <ui:TextBlockTrimmed Text="{StudioPrefabs:ItemName}" />
                 </DataTemplate>
             </ui:ComboBoxCMiX.ItemTemplate>
         </ui:ComboBoxCMiX>
@@ -39,11 +40,13 @@
                 x:Name="nameBox"
                 Focusable="False"
                 IsVisible="{Binding SelectedItem, Converter={StaticResource NullToBool}}"
+                ShownText="{StudioPrefabs:ItemName Name=SelectedItem.Name.Value, Item=SelectedItem}"
                 Text="{Binding SelectedItem.Name.Value, Mode=TwoWay}"
                 Theme="{StaticResource TextBoxEditableOutlined}">
                 <ToolTip.Tip>
                     <MultiBinding Converter="{StaticResource NameToTipContent}">
                         <Binding Path="SelectedItem.Name.Value" />
+                        <Binding Path="SelectedItem" />
                         <Binding Path="(ui:UiText.Table)" Source="{x:Static Application.Current}" />
                     </MultiBinding>
                 </ToolTip.Tip>

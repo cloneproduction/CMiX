@@ -2,6 +2,7 @@ using System.Collections.ObjectModel;
 using System.Windows.Input;
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Controls.Templates;
 using Avalonia.Headless.XUnit;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
@@ -65,6 +66,27 @@ public class ListPickerTests
         var (list, _) = Show(2);
 
         Assert.Equal(["Entity 1", "Entity 2"], Entries(list).Select(entry => entry.Content).ToArray());
+    }
+
+    [AvaloniaFact]
+    public void Show_WithATemplate_ShowsTheTemplateAndSearchesTheTextOfThePath()
+    {
+        var list = new ListPickerSearch
+        {
+            ItemsSource = new[] { new Item("Blur"), new Item("Layer") },
+            TextPath = nameof(Item.Name),
+            ItemTemplate = new FuncDataTemplate<Item>((item, _) => new TextBlock { Text = $"<{item.Name}>" }),
+        };
+        TestWindow.Show(list, 400, 600);
+        var picker = list.GetVisualDescendants().OfType<ListPicker>().Single();
+
+        string?[] Shown() => Entries(picker).Select(entry => entry.GetVisualDescendants().OfType<TextBlock>().Single().Text).ToArray();
+        Assert.Equal(["<Blur>", "<Layer>"], Shown());
+
+        list.SearchText = "blur";
+        Dispatcher.UIThread.RunJobs();
+
+        Assert.Equal(["<Blur>"], Shown());
     }
 
     [AvaloniaFact]

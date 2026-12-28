@@ -36,13 +36,13 @@ public class PreviewSourcesTests
     private int[] UsedOutputs() => sources.Outputs.Where(source => source.IsUsed).Select(source => source.Output).ToArray();
 
     [AvaloniaFact]
-    public void Outputs_NoRootItem_GivesNineUnusedOutputsWithTheNamesOfTheSlots()
+    public void Outputs_NoRootItem_GivesNineUnusedOutputsWithTheirSlots()
     {
         Assert.Equal(Enumerable.Range(1, OutputMappingManager.SlotCount), sources.Outputs.Select(source => source.Output));
         Assert.Empty(UsedOutputs());
-        Assert.Same(project.OutputMappingManager.Items[1].Name, sources.Outputs[1].Name);
+        Assert.Same(project.OutputMappingManager.Items[1], sources.Outputs[1].Slot);
         Assert.Equal("CMiX Output 2", sources.Outputs[1].SenderName);
-        Assert.Null(sources.Preview.Name);
+        Assert.Null(sources.Preview.Slot);
     }
 
     [AvaloniaFact]

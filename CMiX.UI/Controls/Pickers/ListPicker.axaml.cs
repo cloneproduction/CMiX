@@ -52,12 +52,23 @@ public partial class ListPicker : ListPickerBase
         // Only a real move of the mouse counts. An entry that scrolls under a still pointer does not take the highlight.
         entry.PointerMoved += (_, _) => HighlightedItem = item;
 
+        ShowContent(entry, item);
+        return entry;
+    }
+
+    private void ShowContent(Button entry, object item)
+    {
+        if (ItemTemplate is not null)
+        {
+            entry.ContentTemplate = ItemTemplate;
+            entry.Content = item;
+            return;
+        }
+
         if (string.IsNullOrEmpty(TextPath))
             entry.Content = item.ToString();
         else
             entry.Bind(ContentControl.ContentProperty, new Binding(TextPath) { Source = item });
-
-        return entry;
     }
 
     private void ShowHighlight()

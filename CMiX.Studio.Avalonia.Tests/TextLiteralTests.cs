@@ -46,7 +46,6 @@ public class TextLiteralTests
     // A file, or a folder that ends with a slash, and the step of docs/plans/chinese-ui-plan.md that translates it.
     private static readonly (string Place, string Step)[] NotYet =
     [
-        ("CMiX.Studio.Avalonia/Views/Shell/Areas/PanelInspector.axaml", "2.5"),
     ];
 
     private static IEnumerable<(string File, int Line, string Attribute, string Text)> Literals() =>

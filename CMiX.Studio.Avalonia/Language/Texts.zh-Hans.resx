@@ -2646,6 +2646,9 @@
   <data name="Select an entry to remove." xml:space="preserve">
     <value>请选择要移除的条目</value>
   </data>
+  <data name="Select an item in the tree" xml:space="preserve">
+    <value>请在树中选择一个条目</value>
+  </data>
   <data name="Select and open" xml:space="preserve">
     <value>选择并展开</value>
   </data>

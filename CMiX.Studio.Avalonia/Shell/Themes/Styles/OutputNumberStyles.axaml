@@ -1,10 +1,11 @@
 <Styles
     xmlns="https://github.com/avaloniaui"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-    xmlns:ui="https://github.com/cloneproduction/CMiX.UI">
+    xmlns:ui="https://github.com/cloneproduction/CMiX.UI"
+    xmlns:StudioPrefabs="clr-namespace:CMiX.Studio.Avalonia.Prefabs">
 
     <!-- The row of the output slots, in the Output setting and in the bar of the Preview. A list with the class outputs shows the
-         number of each slot, with the name of the slot as its tooltip. An item gives the name as Name.Value. -->
+         number of each slot, with the name of the slot as its tooltip. An item of the Output setting is a slot. An item of the bar gives it as Slot. -->
     <Styles.Resources>
         <DataTemplate x:Key="DataTemplateOutputNumber">
             <TextBlock Text="{Binding $parent[ListBoxItem].(ui:EntryNumber.Value)}" />
@@ -18,8 +19,11 @@
     <Style Selector="ListBox.outputs">
         <Setter Property="ItemTemplate" Value="{StaticResource DataTemplateOutputNumber}" />
     </Style>
-    <Style Selector=".outputs ListBoxItem">
-        <Setter Property="ToolTip.Tip" Value="{Binding Name.Value}" />
+    <Style Selector="ui|ListBoxCaptioned.outputs ListBoxItem">
+        <Setter Property="ToolTip.Tip" Value="{StudioPrefabs:ItemName}" />
+    </Style>
+    <Style Selector="ListBox.outputs ListBoxItem">
+        <Setter Property="ToolTip.Tip" Value="{StudioPrefabs:ItemName Name=Slot.Name.Value, Item=Slot}" />
     </Style>
 
 </Styles>

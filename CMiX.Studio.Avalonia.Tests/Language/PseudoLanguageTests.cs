@@ -50,13 +50,6 @@ public class PseudoLanguageTests : IDisposable
     // The views below Views that still show an English text, and the steps of the plan that translate them.
     private static readonly (string Place, string Steps)[] NotYet =
     [
-        ("Compositing/SettingsOutput", "4.4"),
-        ("Modulation/ListCardModifier", "4.4"),
-        ("Prefabs/ListRepository", "4.4"),
-        ("Rendering/PanelOutputMappings", "4.4"),
-        ("Shell/Areas/PanelInspector", "2.5, 4.4"),
-        ("Shell/Areas/PanelSide", "4.4"),
-        ("Tree/EntryTree", "4.4"),
     ];
 
     // The views that the test does not open, and the reason.

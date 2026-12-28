@@ -17,6 +17,7 @@
             x:Name="PART_List"
             ItemCommand="{Binding ItemCommand, ElementName=listPickerSearch}"
             ItemsSource="{Binding Matches, ElementName=listPickerSearch}"
+            ItemTemplate="{Binding ItemTemplate, ElementName=listPickerSearch}"
             TextPath="{Binding TextPath, ElementName=listPickerSearch}" />
 
         <TextBlock x:Name="PART_NoMatch" Classes="noMatch" IsVisible="False" />
