@@ -32,6 +32,21 @@ public class ITimedModulatorTests
     [InlineData(typeof(LFOModulator))]
     [InlineData(typeof(RandomModulator))]
     [InlineData(typeof(StepModulator))]
+    public void ID_OfATimedModulator_IsTheIDOfTheModulator(Type type)
+    {
+        var modulator = (TimedModulatorBase)TestServiceProviderFactory.Create().GetRequiredService<ControlFactory>().Create(type);
+        modulator.ID = Guid.NewGuid();
+
+        ITimedModulator timed = modulator;
+
+        Assert.Equal(modulator.ID, timed.ID);
+    }
+
+    [Theory]
+    [InlineData(typeof(CurveModulator))]
+    [InlineData(typeof(LFOModulator))]
+    [InlineData(typeof(RandomModulator))]
+    [InlineData(typeof(StepModulator))]
     public void FromModel_OfASavedTimedModulator_KeepsTheTiming(Type type)
     {
         var factory = TestServiceProviderFactory.Create().GetRequiredService<ControlFactory>();
