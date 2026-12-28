@@ -24,15 +24,15 @@ public class StackRules
         this.transactions = transactions;
     }
 
-    // Adds a scene with the name of the content, then the content into it. One undo step.
+    // Adds a scene with the name of the content at the index of the stack, then the content into it. One undo step.
     // A type that no list of a scene holds adds nothing and gives null.
-    public IControl AddItemInNewScene(PrefabManager stack, Type contentType)
+    public IControl AddItemInNewScene(PrefabManager stack, Type contentType, int index)
     {
         if (stack is null || ListOfContent(contentType) is null)
             return null;
 
         IControl content = null;
-        stack.AddItem(typeof(Layer), added =>
+        stack.AddItemAt(typeof(Layer), index, added =>
         {
             var scene = (Layer)added;
             ListOfContent(contentType)(scene).AddItem(contentType, item => content = item);
@@ -82,14 +82,14 @@ public class StackRules
         return newScene;
     }
 
-    // Adds an item to the stack. At the root it gets output 1, in a group output 0. One undo step.
-    public IControl AddItem(PrefabManager stack, Type type)
+    // Adds an item at the index of the stack. At the root it gets output 1, in a group output 0. One undo step.
+    public IControl AddItem(PrefabManager stack, Type type, int index)
     {
         if (stack is null || type is null)
             return null;
 
         IControl item = null;
-        stack.AddItem(type, added =>
+        stack.AddItemAt(type, index, added =>
         {
             item = added;
             WriteOutput(added, IsRoot(stack) ? 1 : 0);

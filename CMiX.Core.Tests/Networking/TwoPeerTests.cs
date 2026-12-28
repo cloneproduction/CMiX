@@ -241,8 +241,8 @@ public class TwoPeerTests
     {
         var (studio, engine) = NewPeers();
         var root = studio.Project.CompositionManager;
-        var group = (Composition)studio.StackRules.AddItem(root, typeof(Composition));
-        var moved = (Composition)studio.StackRules.AddItem(root, typeof(Composition));
+        var group = (Composition)studio.StackRules.AddItem(root, typeof(Composition), 0);
+        var moved = (Composition)studio.StackRules.AddItem(root, typeof(Composition), 1);
         moved.SelectedOutput.Value = 3;
         Assert.Equal(3, RootGroupOf(engine, 1).SelectedOutput.Value);
 
@@ -263,7 +263,7 @@ public class TwoPeerTests
     {
         var (studio, engine) = NewPeers();
         var root = studio.Project.CompositionManager;
-        var group = (Composition)studio.StackRules.AddItem(root, typeof(Composition));
+        var group = (Composition)studio.StackRules.AddItem(root, typeof(Composition), 0);
         group.SelectedOutput.Value = 3;
         group.LayerManager.AddItem(typeof(Layer));
         var from = (Layer)group.LayerManager.ManagerData.Items[0];

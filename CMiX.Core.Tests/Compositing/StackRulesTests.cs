@@ -46,7 +46,7 @@ public class StackRulesTests
         var group = AddGroup(Root, 1);
         undo.Clear();
 
-        var content = rules.AddItemInNewScene(group.LayerManager, typeof(Entity));
+        var content = rules.AddItemInNewScene(group.LayerManager, typeof(Entity), 0);
 
         var scene = Assert.IsType<Layer>(Assert.Single(group.LayerManager.ManagerData.Items));
         Assert.Same(content, Assert.Single(scene.ModelEntityManager.ManagerData.Items));
@@ -60,7 +60,7 @@ public class StackRulesTests
     [Fact]
     public void AddItemInNewScene_ACamera_PutsItInTheCameras()
     {
-        var content = rules.AddItemInNewScene(Root, typeof(Camera));
+        var content = rules.AddItemInNewScene(Root, typeof(Camera), 0);
 
         var scene = Assert.IsType<Layer>(Assert.Single(Root.ManagerData.Items));
         Assert.Same(content, Assert.Single(scene.CameraManager.ManagerData.Items));
@@ -70,7 +70,7 @@ public class StackRulesTests
     [Fact]
     public void AddItemInNewScene_AtTheRoot_GivesOutputOne()
     {
-        rules.AddItemInNewScene(Root, typeof(Entity));
+        rules.AddItemInNewScene(Root, typeof(Entity), 0);
 
         var scene = Assert.IsType<Layer>(Assert.Single(Root.ManagerData.Items));
         Assert.Equal(1, scene.SelectedOutput.Value);
@@ -81,8 +81,8 @@ public class StackRulesTests
     {
         undo.Clear();
 
-        Assert.Null(rules.AddItemInNewScene(Root, typeof(TranslateModifier)));
-        Assert.Null(rules.AddItemInNewScene(Root, typeof(TranslateModifier)));
+        Assert.Null(rules.AddItemInNewScene(Root, typeof(TranslateModifier), 0));
+        Assert.Null(rules.AddItemInNewScene(Root, typeof(TranslateModifier), 0));
 
         Assert.Empty(Root.ManagerData.Items);
         Assert.Equal(0, undo.StepCount);
@@ -258,7 +258,7 @@ public class StackRulesTests
     {
         undo.Clear();
 
-        var scene = Assert.IsType<Layer>(rules.AddItem(Root, typeof(Layer)));
+        var scene = Assert.IsType<Layer>(rules.AddItem(Root, typeof(Layer), 0));
 
         Assert.Same(scene, Assert.Single(Root.ManagerData.Items));
         Assert.Equal(1, scene.SelectedOutput.Value);
@@ -272,10 +272,45 @@ public class StackRulesTests
     {
         var group = AddGroup(Root, 1);
 
-        var nested = Assert.IsType<Composition>(rules.AddItem(group.LayerManager, typeof(Composition)));
+        var nested = Assert.IsType<Composition>(rules.AddItem(group.LayerManager, typeof(Composition), 0));
 
         Assert.Same(nested, Assert.Single(group.LayerManager.ManagerData.Items));
         Assert.Equal(0, nested.SelectedOutput.Value);
+    }
+
+    [Fact]
+    public void AddItem_AtAnIndex_PutsTheItemThere()
+    {
+        var a = AddGroup(Root, 2);
+        var b = AddGroup(Root, 3);
+        undo.Clear();
+
+        var scene = Assert.IsType<Layer>(rules.AddItem(Root, typeof(Layer), 1));
+
+        Assert.Equal(new IControl[] { a, scene, b }, Root.ManagerData.Items);
+        Assert.Equal(1, scene.SelectedOutput.Value);
+        Assert.Equal(1, undo.StepCount);
+    }
+
+    [Fact]
+    public void AddItemInNewScene_AtAnIndex_PutsTheNewSceneThere()
+    {
+        var a = AddGroup(Root, 2);
+        var b = AddGroup(Root, 3);
+        undo.Clear();
+
+        for (var i = 0; i < 2; i++)
+        {
+            var content = rules.AddItemInNewScene(Root, typeof(Entity), 1);
+
+            var scene = Assert.IsType<Layer>(Root.ManagerData.Items[1]);
+            Assert.Equal(new IControl[] { a, scene, b }, Root.ManagerData.Items);
+            Assert.Same(content, Assert.Single(scene.ModelEntityManager.ManagerData.Items));
+            Assert.Equal(1, undo.StepCount);
+
+            undo.Undo();
+            Assert.Equal(new IControl[] { a, b }, Root.ManagerData.Items);
+        }
     }
 
     [Fact]

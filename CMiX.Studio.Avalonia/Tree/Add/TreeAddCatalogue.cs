@@ -130,14 +130,16 @@ public sealed class TreeAddCatalogue
     private IEnumerable<TreeAdd> AddsOf(TreeList list)
     {
         var manager = list.Manager;
+        int EndOfList() => manager.ManagerData.Items.Count;
+
         if (TreeDropRules.IsStack(list))
             return
             [
-                Add(TreeAddIds.Composition, () => stackRules.AddItem(manager, typeof(Composition))),
-                Add(TreeAddIds.Layer, () => stackRules.AddItem(manager, typeof(Layer))),
-                .. TypeAdds(AddableTypes.ForInterface(typeof(ITextureSource)), type => () => stackRules.AddItem(manager, type)),
-                .. TypeAdds(AddableTypes.ForInterface(typeof(ITextureFilter)), type => () => stackRules.AddItem(manager, type)),
-                .. ContentTypes.Select(type => Add(AddableTypes.ContentEntryOf(type).Id, () => stackRules.AddItemInNewScene(manager, type))),
+                Add(TreeAddIds.Composition, () => stackRules.AddItem(manager, typeof(Composition), EndOfList())),
+                Add(TreeAddIds.Layer, () => stackRules.AddItem(manager, typeof(Layer), EndOfList())),
+                .. TypeAdds(AddableTypes.ForInterface(typeof(ITextureSource)), type => () => stackRules.AddItem(manager, type, EndOfList())),
+                .. TypeAdds(AddableTypes.ForInterface(typeof(ITextureFilter)), type => () => stackRules.AddItem(manager, type, EndOfList())),
+                .. ContentTypes.Select(type => Add(AddableTypes.ContentEntryOf(type).Id, () => stackRules.AddItemInNewScene(manager, type, EndOfList()))),
             ];
 
         // The inspector adds the texture of an input.
