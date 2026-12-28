@@ -103,8 +103,8 @@ public static class DrawnGaps
     {
         var edges = surfaces.SelectMany(surface => new[] { surface.Box.Top, surface.Box.Bottom })
             .Where(edge => edge > above.Box.Bottom + Tolerance && edge < below.Box.Top - Tolerance)
-            .Append(above.Box.Bottom).Append(below.Box.Top)
-            .Select(edge => Math.Round(edge, 1)).Order().ToList();
+            .Select(edge => Math.Round(edge, 1)).Distinct()
+            .Append(Math.Round(above.Box.Bottom, 1)).Append(Math.Round(below.Box.Top, 1)).Order().ToList();
         return edges.Zip(edges.Skip(1), (top, bottom) => Math.Round(bottom - top, 1)).ToList();
     }
 
@@ -125,7 +125,7 @@ public static class DrawnGaps
         var gaps = GapsBetween(above, below, surfaces);
         var ending = SectionsEndingBetween(above, below);
         // The padding of the open section, then the gap of two sections, with no edge between them.
-        if (gaps[^1] == 10 && ending == 1 && IsHeader(below))
+        if (gaps[^1] == 10 && ending > 0 && IsHeader(below))
             gaps[^1] = 2;
 
         if (gaps.Any(gap => gap is not (2 or 4 or 8)))
@@ -164,22 +164,59 @@ public static class DrawnGaps
             if (lowest is null || part.Box.Bottom >= lowest.Box.Bottom)
                 lowest = part;
         }
-        return mistakes;
+        return mistakes.Concat(MistakesAtTheEndOfABody(root, parts.Concat(surfaces.Where(IsBoxOfAList)).ToList())).ToList();
     }
 
-    // Opens every section, also the sections that appear in an open section.
+    private static bool IsBoxOfAList(DrawnPart part) => part.Visual.TemplatedParent is ListBox;
+
+    // The space from the last part of an open section or a card to its border is 8. A body that is higher than its content has no end to measure.
+    private static IEnumerable<string> MistakesAtTheEndOfABody(Control root, List<DrawnPart> parts)
+    {
+        foreach (var body in root.GetVisualDescendants().OfType<PanelSectionBody>().Where(body => IsShown(body) && body.Bounds.Height < body.DesiredSize.Height + 1))
+        {
+            var last = parts.Where(part => body.IsVisualAncestorOf(part.Visual)).MaxBy(part => part.Box.Bottom);
+            if (last is null)
+                continue;
+
+            var gap = Math.Round(BoxIn(body, root).Bottom - last.Box.Bottom, 1);
+            if (gap != 8)
+                yield return $"{NameOf(last)}, then the end of {EndOf(body)}: {gap}";
+        }
+    }
+
+    private static string EndOf(PanelSectionBody body)
+    {
+        if (body.TemplatedParent is ExpanderIndented section)
+            return $"\"{section.Header}\"";
+
+        return "a card";
+    }
+
+    // Opens every section and every card, also the ones that appear in an open section.
     public static void OpenEverySection(Control root)
     {
-        while (root.GetVisualDescendants().OfType<ExpanderIndented>().Where(section => !section.IsExpanded).ToList() is { Count: > 0 } closed)
-        {
-            foreach (var body in root.GetVisualDescendants().OfType<PanelCollapse>())
-                body.Transitions = null;
-            foreach (var section in closed)
-                section.IsExpanded = true;
+        while (OpenTheClosedOnes(root))
             TestServiceProviderFactory.Pump();
-        }
+
+        StopTheMoves(root);
+        TestServiceProviderFactory.Pump();
+    }
+
+    private static bool OpenTheClosedOnes(Control root)
+    {
+        StopTheMoves(root);
+        var sections = root.GetVisualDescendants().OfType<ExpanderIndented>().Where(section => !section.IsExpanded).ToList();
+        var cards = root.GetVisualDescendants().OfType<Card>().Where(card => !card.IsExpanded).ToList();
+        foreach (var section in sections)
+            section.IsExpanded = true;
+        foreach (var card in cards)
+            card.IsExpanded = true;
+        return sections.Count + cards.Count > 0;
+    }
+
+    private static void StopTheMoves(Control root)
+    {
         foreach (var body in root.GetVisualDescendants().OfType<PanelCollapse>())
             body.Transitions = null;
-        TestServiceProviderFactory.Pump();
     }
 }

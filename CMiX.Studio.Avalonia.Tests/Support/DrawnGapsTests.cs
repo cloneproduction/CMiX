@@ -69,13 +69,20 @@ public class DrawnGapsTests : IDisposable
     }
 
     [AvaloniaFact]
-    public void MistakesIn_TwoOpenSectionsThatEndTogetherWithNoEdge_FindsIt()
+    public void MistakesIn_TwoOpenSectionsThatEndTogether_FindsNone()
     {
-        var inner = Section(true);
-        inner.Background = Brushes.Transparent;
-        var outer = new ExpanderIndented { Header = "Geometry FX", Background = Brushes.Transparent, Content = new StackPanelSections { Children = { Row(), inner } } };
+        var outer = new ExpanderIndented { Header = "Geometry FX", Content = new StackPanelSections { Children = { Row(), Section(true) } } };
 
-        Assert.Single(MistakesIn(new StackPanelSections { Children = { outer, Section(false) } }));
+        Assert.Empty(MistakesIn(new StackPanelSections { Children = { outer, Section(false) } }));
+    }
+
+    [AvaloniaFact]
+    public void MistakesIn_AWrongSpaceBelowTheLastPartOfASection_FindsIt()
+    {
+        var section = Section(true);
+        section.Padding = new Thickness(8, 8, 8, 16);
+
+        Assert.Equal(["ExpanderIndented, then the end of \"Transform\": 16"], MistakesIn(new StackPanelSections { Children = { section } }));
     }
 
     [AvaloniaFact]
