@@ -39,8 +39,16 @@ public class StudioSettings
 
     public ResolvedSyncOptions Resolve(ICredentialStore store)
     {
-        var name = Redis.UseCredentialManager ? Redis.CredentialName : string.Empty;
-        return ToSyncOptions().WithCredential(name, store, "file");
+        return ToSyncOptions().WithCredential(UsedCredentialName(), store, "file");
+    }
+
+    // Empty when the file gives the user.
+    public string UsedCredentialName()
+    {
+        if (Redis.UseCredentialManager)
+            return Redis.CredentialName;
+
+        return string.Empty;
     }
 
     public static StudioSettings FromSyncOptions(SyncOptions options) => new()

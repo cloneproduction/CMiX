@@ -2,10 +2,12 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 using System.IO;
+using Avalonia.Headless.XUnit;
 using CMiX.Core.Tests;
 using CMiX.Core.Tests.Support;
 using CMiX.Foundation.Networking;
 using CMiX.Foundation.Networking.Credentials;
+using CMiX.Studio.Avalonia.Language;
 using CMiX.Studio.Avalonia.Shell.Networking;
 using CMiX.Studio.Avalonia.Shell.Persistence;
 using CMiX.Studio.Avalonia.Shell.Prompts;
@@ -210,6 +212,30 @@ public class SyncSetupTests
             peer.Dispose();
             TestServiceProviderFactory.RemoveSettingsFolderOf(file);
         }
+    }
+
+    [AvaloniaTheory]
+    [InlineData("", "127.0.0.1:1 db 0, user operator from file", "127.0.0.1:1 数据库 0，用户 operator（来自文件）")]
+    [InlineData("MyRedis", "127.0.0.1:1 db 0, user operator from credential MyRedis", "127.0.0.1:1 数据库 0，用户 operator（来自凭据 MyRedis）")]
+    [InlineData("Other", "127.0.0.1:1 db 0, user operator from file, credential Other not found", "127.0.0.1:1 数据库 0，用户 operator（来自文件，未找到凭据 Other）")]
+    public void EndpointText_LanguageChangedTwoTimes_FollowsAtOnce(string credential, string english, string chinese)
+    {
+        var provider = TestServiceProviderFactory.Create();
+        var viewModel = provider.GetRequiredService<SyncSetup>();
+        var file = provider.GetRequiredService<StudioSettingsFile>();
+        using var peer = provider.GetRequiredService<SyncPeer>();
+        provider.GetRequiredService<LanguageWatcher>().Attach();
+        ((FakeCredentialStore)provider.GetRequiredService<ICredentialStore>()).Add("MyRedis", "operator", "secret");
+        file.Current.Redis.UseCredentialManager = credential.Length > 0;
+        file.Current.Redis.CredentialName = credential;
+        peer.Start(SyncOptions.Defaults with { Port = 1, User = "operator", KeyPrefix = "cmix:test-settingssync" });
+
+        viewModel.ShowEndpointCommand.Execute(null);
+
+        Assert.Equal(english, viewModel.EndpointText);
+        var state = provider.GetRequiredService<InterfaceState>();
+        for (var i = 0; i < 2; i++)
+            LanguageScope.ChangeTwoTimes(state, () => Assert.Equal(chinese, viewModel.EndpointText), () => Assert.Equal(english, viewModel.EndpointText));
     }
 
     [Fact]

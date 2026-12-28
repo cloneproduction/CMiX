@@ -24,6 +24,7 @@
     <ViewsNetworking:SyncPhaseToConnectTextConverter x:Key="SyncPhaseToConnectText" />
     <ViewsNetworking:PeerSyncStateConverter x:Key="PeerSyncState" />
     <ViewsNetworking:PeerErrorToTextConverter x:Key="PeerErrorToText" />
+    <ViewsNetworking:PeerRoleToTextConverter x:Key="PeerRoleToText" />
     <Areas:KeyToPanelChoiceConverter x:Key="KeyToPanelChoice" />
     <ViewsPreview:PreviewProblemToTextConverter x:Key="PreviewProblemToText" />
     <StudioPrefabs:PrefabManagerToReorderTargetConverter x:Key="PrefabManagerToReorderTarget" />

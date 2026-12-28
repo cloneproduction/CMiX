@@ -7,6 +7,7 @@ using System.IO;
 using System.Threading.Tasks;
 using CMiX.Foundation.Networking;
 using CMiX.Foundation.Networking.Credentials;
+using CMiX.Studio.Avalonia.Language;
 using CMiX.Studio.Avalonia.Shell.Persistence;
 using CMiX.Studio.Avalonia.Shell.Settings;
 using CMiX.UI.Language;
@@ -23,12 +24,15 @@ public sealed partial class SyncSetup : ObservableObject
     public const string PortErrorText = "The port must be a whole number above zero.";
     public const string DatabaseErrorText = "The database must be a whole number of zero or more.";
 
-    public SyncSetup(SyncPeer peer, ICredentialStore store, StudioSettingsFile file, ProjectFile projectFile)
+    public SyncSetup(SyncPeer peer, ICredentialStore store, StudioSettingsFile file, ProjectFile projectFile,
+                     LanguageWatcher languageWatcher)
     {
         Peer = peer;
         _store = store;
         _file = file;
         _projectFile = projectFile;
+
+        languageWatcher.Changed += (_, _) => ShowEndpoint();
     }
 
     private readonly ICredentialStore _store;
@@ -107,9 +111,21 @@ public sealed partial class SyncSetup : ObservableObject
     private void ShowEndpoint()
     {
         var options = Peer.Options;
-        EndpointText = options is null
-            ? string.Empty
-            : $"{options.Ip}:{options.Port} db {options.Database}, user {options.User} {_file.Current.Resolve(_store).UserSource}";
+        EndpointText = options is null ? string.Empty : EndpointLineOf(options);
+    }
+
+    // The same three sources as SyncOptions.WithCredential, in the language of the Studio.
+    private string EndpointLineOf(SyncOptions options)
+    {
+        var credential = _file.Current.UsedCredentialName();
+        if (string.IsNullOrEmpty(credential))
+            return UiText.Format("{0}:{1} db {2}, user {3} from file", options.Ip, options.Port, options.Database, options.User);
+
+        if (_store.TryRead(credential, out _, out _))
+            return UiText.Format("{0}:{1} db {2}, user {3} from credential {4}", options.Ip, options.Port, options.Database, options.User, credential);
+
+        return UiText.Format("{0}:{1} db {2}, user {3} from file, credential {4} not found",
+            options.Ip, options.Port, options.Database, options.User, credential);
     }
 
     // The boxes show the file values, never the credential. WithFallbacks gives TextBoxIP a full address.

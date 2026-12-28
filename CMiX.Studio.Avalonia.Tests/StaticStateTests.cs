@@ -53,7 +53,6 @@ public class StaticStateTests
         ("ControlModelJsonConverter", "LegacyTypeNames"),
         ("FactoryPresets", "Lists"),
         ("Icons", "_geometries"),
-        ("ProjectFile", "ProjectFilters"),
         ("ValueExpression", "LogicFunctions"),
     ];
 

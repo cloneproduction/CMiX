@@ -45,7 +45,8 @@ public sealed partial class ProjectFile : ObservableObject
     private readonly Log _log;
     private readonly AutoSaveState _autoSaveState;
     private readonly string _tempFolder;
-    private static readonly List<FileFilter> ProjectFilters = [new FileFilter("CMiX Project", "cmix")];
+
+    private static List<FileFilter> ProjectFilters => [new FileFilter(UiText.Of("CMiX Project"), "cmix")];
 
     private static string OpenAction => UiText.Of("Open Project");
 

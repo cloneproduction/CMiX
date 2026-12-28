@@ -537,6 +537,9 @@
   <data name="Close One Level" xml:space="preserve">
     <value>收起一级</value>
   </data>
+  <data name="CMiX Project" xml:space="preserve">
+    <value>CMiX 项目</value>
+  </data>
   <data name="Coarser Grid" xml:space="preserve">
     <value>更粗的网格</value>
   </data>
@@ -2157,6 +2160,12 @@
   <data name="Peer Name" xml:space="preserve">
     <value>同步端名称</value>
   </data>
+  <data name="PeerRole|engine" xml:space="preserve">
+    <value>渲染引擎</value>
+  </data>
+  <data name="PeerRole|studio" xml:space="preserve">
+    <value>Studio</value>
+  </data>
   <data name="Peers" xml:space="preserve">
     <value>同步端</value>
   </data>
@@ -3446,5 +3455,14 @@
   </data>
   <data name="{0}: {1}: {2}" xml:space="preserve">
     <value>{0}：{1}：{2}</value>
+  </data>
+  <data name="{0}:{1} db {2}, user {3} from credential {4}" xml:space="preserve">
+    <value>{0}:{1} 数据库 {2}，用户 {3}（来自凭据 {4}）</value>
+  </data>
+  <data name="{0}:{1} db {2}, user {3} from file" xml:space="preserve">
+    <value>{0}:{1} 数据库 {2}，用户 {3}（来自文件）</value>
+  </data>
+  <data name="{0}:{1} db {2}, user {3} from file, credential {4} not found" xml:space="preserve">
+    <value>{0}:{1} 数据库 {2}，用户 {3}（来自文件，未找到凭据 {4}）</value>
   </data>
 </root>

@@ -263,6 +263,20 @@ public class ProjectFileTests : IDisposable
     }
 
     [AvaloniaFact]
+    public async Task OpenProjectCommand_InChinese_NamesTheFileTypeInChinese()
+    {
+        using var temp = TempFolder.Create("projectfile");
+        var dialogs = new FakeFileDialogManager(null);
+        var (_, viewModel) = ShowStudioWithCopies(temp, dialogs);
+
+        await LanguageScope.RunInChineseAsync(() => viewModel.ProjectFile.OpenProjectCommand.ExecuteAsync(null));
+        Assert.Equal("CMiX 项目", Assert.Single(dialogs.LastOpenSettings!.Filters).Name);
+
+        await viewModel.ProjectFile.OpenProjectCommand.ExecuteAsync(null);
+        Assert.Equal("CMiX Project", Assert.Single(dialogs.LastOpenSettings!.Filters).Name);
+    }
+
+    [AvaloniaFact]
     public async Task RecoverAutoSaveCommand_ACancelledDialog_ChangesNothing()
     {
         using var temp = TempFolder.Create("projectfile");

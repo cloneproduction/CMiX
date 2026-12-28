@@ -4,10 +4,12 @@
 using Avalonia.Controls;
 using Avalonia.Headless.XUnit;
 using Avalonia.VisualTree;
+using CMiX.Foundation.Networking.Store;
 using CMiX.Studio.Avalonia.Shell.Settings;
 using CMiX.Studio.Avalonia.Shell.Windows;
 using CMiX.Studio.Avalonia.Tests.Support;
 using CMiX.Studio.Avalonia.Views.Shell.Networking;
+using CMiX.UI.Panels;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 
@@ -36,6 +38,24 @@ public class PanelSyncTests : IDisposable
 
         Assert.Empty(panel.GetVisualDescendants().OfType<SettingsSyncConnection>());
         Assert.DoesNotContain(panel.GetVisualDescendants().OfType<TextBox>(), box => box.IsEffectivelyVisible);
+    }
+
+    // The role Camera is also a word of CMiX. No peer has it, so it stays as it is.
+    [AvaloniaTheory]
+    [InlineData("studio", "studio", "Studio")]
+    [InlineData("engine", "engine", "渲染引擎")]
+    [InlineData("Camera", "Camera", "Camera")]
+    public void Role_LanguageChangedTwoTimes_IsTranslatedWhenCMiXKnowsIt(string role, string english, string chinese)
+    {
+        var (main, panel) = Show();
+        var peers = panel.GetVisualDescendants().OfType<ExpanderIndented>().First();
+        peers.IsExpanded = true;
+        main.SettingsSync.Peer.Peers.Add(new PeerInfo("1", "Left wall", role, "PC-1", StreamPosition.Zero, SyncProtocol.Version));
+        TestServiceProviderFactory.Pump();
+
+        Assert.Contains(english, VisibleTexts.Of(peers));
+        for (var i = 0; i < 2; i++)
+            LanguageScope.ChangeTwoTimes(() => Assert.Contains(chinese, VisibleTexts.Of(peers)), () => Assert.Contains(english, VisibleTexts.Of(peers)));
     }
 
     [AvaloniaFact]

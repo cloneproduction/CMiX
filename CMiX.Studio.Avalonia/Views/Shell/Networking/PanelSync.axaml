@@ -59,8 +59,14 @@
                                     Text="{Binding Name}" />
                                 <TextBlock
                                     Grid.Column="1"
-                                    HorizontalAlignment="Center"
-                                    Text="{Binding Role}" />
+                                    HorizontalAlignment="Center">
+                                    <TextBlock.Text>
+                                        <MultiBinding Converter="{StaticResource PeerRoleToText}">
+                                            <Binding Path="Role" />
+                                            <Binding Path="(ui:UiText.Table)" Source="{x:Static Application.Current}" />
+                                        </MultiBinding>
+                                    </TextBlock.Text>
+                                </TextBlock>
                                 <TextBlock
                                     Grid.Column="2"
                                     HorizontalAlignment="Center"
