@@ -163,7 +163,7 @@ public class PanelInspectorSelectionTests : IDisposable
     }
 
     [AvaloniaFact]
-    public void Select_AFilterEntry_KeepsTheRowsOfTheFilterAtTheirPlace()
+    public void Select_AFilterEntry_AlignsItsRowsWithTheRowsOfItsSections()
     {
         var screen = ShowAKaleidoscope(windows);
 
@@ -174,7 +174,7 @@ public class PanelInspectorSelectionTests : IDisposable
         var iterations = folds.GetVisualDescendants().OfType<DragValueModulatable>().First();
         var padding = (Thickness)Application.Current!.FindResource("PaddingSection")!;
 
-        Assert.Equal(0, count.TranslatePoint(new Point(0, 0), screen.Scroller)!.Value.X, 3);
+        Assert.Equal(padding.Left, count.TranslatePoint(new Point(0, 0), screen.Scroller)!.Value.X, 3);
         Assert.Equal(padding.Left, iterations.TranslatePoint(new Point(0, 0), screen.Scroller)!.Value.X, 3);
     }
 
