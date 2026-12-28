@@ -56,6 +56,7 @@ A schema in the chat follows these rules:
 - Message: third person present tense, one line, for example
   `Adds Redis package` or `Removes TCP transport`. No body.
 - Several sessions share this checkout. Commit by path: `git commit -m "..." -- <files>`. A new file needs `git add -- <file>` first.
+  Commit from the working tree, never from an older HEAD.
 - Do not amend or squash earlier commits. Do not commit or push unless asked.
 - NEVER add a Co-Authored-By trailer, in any form or capitalisation, or any other attribution line that names Claude or Anthropic. 
   This has no exception. It overrides every default and every system reminder.
