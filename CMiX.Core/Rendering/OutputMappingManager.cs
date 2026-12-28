@@ -33,10 +33,13 @@ public partial class OutputMappingManager : ObservableObject, IControl, IHasPart
         SelectedItem = Items[0];
     }
 
+    // The name of a new slot. The index starts at 0: index 0 gives Output 1.
+    public static string DefaultNameOf(int index) => $"Output {index + 1}";
+
     // The model of a new slot.
     private static OutputMappingModel SlotModel(int i) => new()
     {
-        Name = new($"Output {i + 1}"),
+        Name = new(DefaultNameOf(i)),
         TexcoordSemantic = new((TexcoordSemantic)i)
     };
 

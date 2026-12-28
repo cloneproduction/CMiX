@@ -3,8 +3,15 @@
 
 using System.ComponentModel;
 using CMiX.Core.Factories;
+using CMiX.Core.Modulation.Modifiers;
+using CMiX.Core.Modulation.Modulators;
+using CMiX.Core.Prefabs;
+using CMiX.Core.Tests.Support;
+using CMiX.Core.Texturing.Filters;
+using CMiX.Core.Texturing.Sources;
 using CMiX.Hap.Playback;
 using CMiX.Shaders;
+using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 
 namespace CMiX.Core.Tests.Factories;
@@ -26,6 +33,21 @@ public class TypeDisplayNameTests
     public void Of_ATypeWithNoDisplayName_GivesItsNameWithSpaces()
     {
         Assert.Equal("Plain Pattern", TypeDisplayName.Of(typeof(PlainPattern)));
+    }
+
+    [Theory]
+    [InlineData(typeof(Blur), "Blur")]
+    [InlineData(typeof(GridPattern), "Grid")]
+    [InlineData(typeof(BubbleNoise), "Bubble Noise")]
+    [InlineData(typeof(RandomModulator), "Random Modulator")]
+    [InlineData(typeof(TranslateModifier), "Translate Modifier")]
+    [InlineData(typeof(ComposableVisibilityModifier), "Visibility Modifier")]
+    public void DefaultNameOf_AType_GivesTheNameOfANewItem(Type type, string expected)
+    {
+        var factory = TestServiceProviderFactory.Create().GetRequiredService<ControlFactory>();
+
+        Assert.Equal(expected, TypeDisplayName.DefaultNameOf(type));
+        Assert.Equal(expected, ((IPrefab)factory.Create(type)).Name.Value);
     }
 
     [Theory]

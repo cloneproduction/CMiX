@@ -17,6 +17,15 @@ public static class TypeDisplayName
     public static string Of(Type type) =>
         type.GetCustomAttribute<DisplayNameAttribute>()?.DisplayName ?? PascalCaseToDisplay(type.Name);
 
+    // The name of a new item of a type, with no number: Blur, Translate Modifier, Visibility Modifier.
+    public static string DefaultNameOf(Type type)
+    {
+        if (LabelOf(type) is { } label)
+            return label + " Modifier";
+
+        return Of(type);
+    }
+
     // The Description of an enum value, else its name with spaces: ColorBurn gives Color Burn.
     public static string OfValue(Enum value)
     {

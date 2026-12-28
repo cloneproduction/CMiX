@@ -67,6 +67,14 @@ public class OutputMappingManagerTests : IDisposable
         }
     }
 
+    [Theory]
+    [InlineData(0, "Output 1")]
+    [InlineData(OutputMappingManager.SlotCount - 1, "Output 9")]
+    public void DefaultNameOf_AnIndex_GivesTheNumberFromOne(int index, string expected)
+    {
+        Assert.Equal(expected, OutputMappingManager.DefaultNameOf(index));
+    }
+
     // A reset gives every slot the values of a new project. The slot instances stay.
     [Fact]
     public void Reset_OfTheManager_RestoresTheDefaultsAndKeepsTheInstances()

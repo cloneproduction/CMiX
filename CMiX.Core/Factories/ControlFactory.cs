@@ -202,8 +202,7 @@ public class ControlFactory
         if (control is not IPrefab prefab)
             return;
 
-        var label = TypeDisplayName.LabelOf(control.GetType());
-        var typeName = label is not null ? label + " Modifier" : TypeDisplayName.Of(control.GetType());
+        var typeName = TypeDisplayName.DefaultNameOf(control.GetType());
 
         _applyingName = true;
 
