@@ -187,13 +187,13 @@ public class TreeDragTests
         var card = scene.LayerNodeOfA(1);
         var holder = (IPrefab)look.HolderNode!.Item!;
         holder.Name.Value = TypeDisplayName.DefaultNameOf(holder.GetType());
-        ((IPrefab)card.Item!).Name.Value = "Layer.001";
+        ((IPrefab)card.Item!).Name.Value = "Scene.001";
 
         LanguageScope.RunInChinese(() =>
         {
-            var word = UiText.Of(holder.Name.Value);
+            var word = UiText.Of("Composition|Group");
             Assert.NotEqual(holder.Name.Value, word);
-            Assert.Equal($"移入{word}。灰色条目不能接收它。按 E 立即展开图层.001。", TreeDragNote.OfNearCard(look, card, "E"));
+            Assert.Equal($"移入{word}。灰色条目不能接收它。按 E 立即展开场景.001。", TreeDragNote.OfNearCard(look, card, "E"));
         });
     }
 

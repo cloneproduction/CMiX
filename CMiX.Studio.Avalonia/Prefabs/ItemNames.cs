@@ -7,6 +7,7 @@ using CMiX.Core.Factories;
 using CMiX.Core.Prefabs;
 using CMiX.Core.Rendering;
 using CMiX.Foundation;
+using CMiX.Studio.Avalonia.Tree.Kinds;
 using CMiX.UI.Language;
 
 namespace CMiX.Studio.Avalonia.Prefabs;
@@ -33,7 +34,16 @@ public static class ItemNames
         if (!CopyNumbers.IsMatch(numbers))
             return name;
 
-        return UiText.Of(defaultName) + numbers;
+        return UiText.Of(TextKeyOf(defaultName, item)) + numbers;
+    }
+
+    // The kind of the item is the context: Composition|Group is the item, Group is the action.
+    private static string TextKeyOf(string defaultName, object? item)
+    {
+        if (item is IControl control && TreeCategories.Of(control) is { } category)
+            return category + "|" + defaultName;
+
+        return defaultName;
     }
 
     private static string? DefaultNameOf(object? item) => item switch

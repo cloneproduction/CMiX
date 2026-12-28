@@ -31,7 +31,7 @@ public class UniqueNameTests
     {
         var (factory, _) = Create();
 
-        Assert.Equal("Layer.001", factory.UniqueName("Layer"));
+        Assert.Equal("Scene.001", factory.UniqueName("Scene"));
     }
 
     [Fact]
@@ -40,8 +40,8 @@ public class UniqueNameTests
         var (factory, layers) = Create();
         layers.AddItem(typeof(Layer));
 
-        Assert.Equal("Layer", ((Layer)layers.ManagerData.Items[0]).Name.Value);
-        Assert.Equal("Layer.002", factory.UniqueName("Layer.001"));
+        Assert.Equal("Scene", ((Layer)layers.ManagerData.Items[0]).Name.Value);
+        Assert.Equal("Scene.002", factory.UniqueName("Scene.001"));
     }
 
     [Fact]
@@ -149,11 +149,11 @@ public class UniqueNameTests
         targetProject.CompositionManager.AddItemFromModel(compositionModel);
 
         var loadedComposition = (Composition)targetProject.CompositionManager.SelectedItem;
-        Assert.Equal("Layer", ((Layer)loadedComposition.LayerManager.ManagerData.Items[0]).Name.Value);
+        Assert.Equal("Scene", ((Layer)loadedComposition.LayerManager.ManagerData.Items[0]).Name.Value);
 
         loadedComposition.LayerManager.AddItem(typeof(Layer));
         var addedLayer = (Layer)loadedComposition.LayerManager.SelectedItem;
 
-        Assert.Equal("Layer.001", addedLayer.Name.Value);
+        Assert.Equal("Scene.001", addedLayer.Name.Value);
     }
 }

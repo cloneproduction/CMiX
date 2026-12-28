@@ -43,7 +43,7 @@ public static class TreeCategories
 
     public static string Label(TreeCategory category, int count) => (category, count == 1) switch
     {
-        (TreeCategory.Composition, true) => "Composable|Group",
+        (TreeCategory.Composition, true) => "Composition|Group",
         (TreeCategory.Composition, false) => "Groups",
         (TreeCategory.Layer, true) => "Scene",
         (TreeCategory.Layer, false) => "Scenes",

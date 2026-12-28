@@ -69,10 +69,10 @@ public class TreeDropTextTests
     {
         var scene = CreateNamedScene();
         ((IPrefab)scene.LayerOfA(0).ModelEntityManager.ManagerData.Items[0]).Name.Value = "Entity";
-        scene.A.Name.Value = "Composition";
-        scene.B.Name.Value = "Composition.001";
-        scene.LayerOfA(0).Name.Value = "Layer";
-        scene.LayerOfA(1).Name.Value = "Layer.001";
+        scene.A.Name.Value = "Group";
+        scene.B.Name.Value = "Group.001";
+        scene.LayerOfA(0).Name.Value = "Scene";
+        scene.LayerOfA(1).Name.Value = "Scene.001";
         return scene;
     }
 
@@ -89,15 +89,15 @@ public class TreeDropTextTests
             var ofEntity = TreeDropText.DescribeBlock(entity, scene.NodeB, DropPosition.Inside, [scene.LayerOfA(1)]);
             var refusal = TreeDropText.DescribeRefusal(source, scene.NodeB, DropPosition.Inside, "X");
 
-            Assert.Equal("\"合成\"不能接收\"合成.001\"", TreeDropText.CannotTake(source.List!, scene.NodeB));
-            Assert.Equal("场景\"图层\"和\"图层.001\"也包含它", TreeDropText.AlsoHeldBy([scene.LayerOfA(0), scene.LayerOfA(1)]));
+            Assert.Equal("\"组\"不能接收\"组.001\"", TreeDropText.CannotTake(source.List!, scene.NodeB));
+            Assert.Equal("场景\"场景\"和\"场景.001\"也包含它", TreeDropText.AlsoHeldBy([scene.LayerOfA(0), scene.LayerOfA(1)]));
             Assert.Contains("\"实体\"", TreeDropText.SharesWithOtherLayers([(IPrefab)entity.Item!]));
-            Assert.Equal("\"图层\"已在\"合成\"中", TreeDropText.AlreadyIn(source, scene.A));
-            Assert.StartsWith("无法将\"图层\"移到\"合成.001\"。\n此场景与\"合成\"的其他场景共用条目：实体。\n", ofScene.ReplaceLineEndings("\n"));
-            Assert.StartsWith("无法将\"实体\"移到\"合成.001\"。\n\"合成\"的其他场景也使用此条目：\"图层.001\"。\n", ofEntity.ReplaceLineEndings("\n"));
-            Assert.StartsWith("无法将\"图层\"移到\"合成.001\"。\n", refusal.ReplaceLineEndings("\n"));
+            Assert.Equal("\"场景\"已在\"组\"中", TreeDropText.AlreadyIn(source, scene.A));
+            Assert.StartsWith("无法将\"场景\"移到\"组.001\"。\n此场景与\"组\"的其他场景共用条目：实体。\n", ofScene.ReplaceLineEndings("\n"));
+            Assert.StartsWith("无法将\"实体\"移到\"组.001\"。\n\"组\"的其他场景也使用此条目：\"场景.001\"。\n", ofEntity.ReplaceLineEndings("\n"));
+            Assert.StartsWith("无法将\"场景\"移到\"组.001\"。\n", refusal.ReplaceLineEndings("\n"));
         });
-        Assert.Equal("\"Layer\" is already in \"Composition\"", TreeDropText.AlreadyIn(source, scene.A));
+        Assert.Equal("\"Scene\" is already in \"Group\"", TreeDropText.AlreadyIn(source, scene.A));
     }
 
     [AvaloniaFact]

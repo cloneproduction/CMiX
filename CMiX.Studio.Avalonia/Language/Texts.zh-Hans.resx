@@ -642,11 +642,11 @@
   <data name="Composable" xml:space="preserve">
     <value>可合成项</value>
   </data>
-  <data name="Composable|Group" xml:space="preserve">
-    <value>组</value>
-  </data>
   <data name="Composition" xml:space="preserve">
     <value>合成</value>
+  </data>
+  <data name="Composition|Group" xml:space="preserve">
+    <value>组</value>
   </data>
   <data name="Cone" xml:space="preserve">
     <value>圆锥体</value>

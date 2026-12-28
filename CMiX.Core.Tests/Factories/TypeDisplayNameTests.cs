@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 using System.ComponentModel;
+using CMiX.Core.Compositing;
 using CMiX.Core.Factories;
 using CMiX.Core.Modulation.Modifiers;
 using CMiX.Core.Modulation.Modulators;
@@ -38,6 +39,8 @@ public class TypeDisplayNameTests
     [Theory]
     [InlineData(typeof(Blur), "Blur")]
     [InlineData(typeof(GridPattern), "Grid")]
+    [InlineData(typeof(Layer), "Scene")]
+    [InlineData(typeof(Composition), "Group")]
     [InlineData(typeof(BubbleNoise), "Bubble Noise")]
     [InlineData(typeof(RandomModulator), "Random Modulator")]
     [InlineData(typeof(TranslateModifier), "Translate Modifier")]

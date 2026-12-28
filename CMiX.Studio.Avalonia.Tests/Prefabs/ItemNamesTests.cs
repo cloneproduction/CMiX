@@ -99,16 +99,16 @@ public class ItemNamesTests
         var stack = TestServiceProviderFactory.Create().GetRequiredService<Project>().CompositionManager;
         stack.AddItem(typeof(Layer));
         var layer = (Layer)stack.ManagerData.Items[^1];
-        layer.Name.Value = "Layer";
+        layer.Name.Value = "Scene";
 
         var first = (Layer)stack.DuplicateItem(layer);
         var second = (Layer)stack.DuplicateItem(first);
 
-        Assert.Equal(["Layer.001", "Layer.002"], [first.Name.Value, second.Name.Value]);
+        Assert.Equal(["Scene.001", "Scene.002"], [first.Name.Value, second.Name.Value]);
         LanguageScope.RunInChinese(() =>
         {
-            var word = UiText.Of("Layer");
-            Assert.NotEqual("Layer", word);
+            var word = UiText.Of("Scene");
+            Assert.NotEqual("Scene", word);
             Assert.Equal([word, word + ".001", word + ".002"], new[] { layer, first, second }.Select(item => ItemNames.Of(item.Name.Value, item)));
         });
     }

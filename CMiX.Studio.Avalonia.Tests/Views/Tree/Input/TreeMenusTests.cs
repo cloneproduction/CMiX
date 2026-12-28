@@ -307,13 +307,13 @@ public class TreeMenusTests : IDisposable
     {
         var screen = Show();
         var node = screen.LayerNode(2);
-        ((IPrefab)node.Item!).Name.Value = "Layer.002";
+        ((IPrefab)node.Item!).Name.Value = "Scene.002";
         Settle(screen.Window);
 
         LanguageScope.RunInChinese(() =>
         {
             screen.Window.RightClick(screen.Window.CenterOf(screen.EntryOf(node)));
-            Assert.Equal("图层.002", MenuTitle(screen));
+            Assert.Equal("场景.002", MenuTitle(screen));
         });
     }
 

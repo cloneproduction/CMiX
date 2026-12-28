@@ -77,9 +77,9 @@ public class TextBoxSearchTreeTests : IDisposable
     {
         var (screen, scene) = Show();
 
-        Search(screen, "Layer");
+        Search(screen, "Scene");
 
-        Assert.Equal("Layer", scene.Tree.SearchText);
+        Assert.Equal("Scene", scene.Tree.SearchText);
         Assert.True(scene.Tree.SearchMatchCount > 0);
         Assert.True(TreeLook.ClearButtonOf(screen.Box).IsVisible);
         Assert.Empty(screen.Box.GetVisualDescendants().OfType<TextBlock>().Where(text => text.Text == scene.Tree.SearchMatchCount.ToString()));
@@ -94,7 +94,7 @@ public class TextBoxSearchTreeTests : IDisposable
     public void FocusSearch_WithAText_GivesTheFieldTheFocusAndSelectsTheText()
     {
         var (screen, scene) = Show();
-        scene.Tree.SearchText = "Layer";
+        scene.Tree.SearchText = "Scene";
         screen.Window.Settle();
 
         scene.Tree.FocusSearch();
@@ -102,14 +102,14 @@ public class TextBoxSearchTreeTests : IDisposable
 
         Assert.True(screen.Input.IsFocused);
         Assert.Equal(0, screen.Input.SelectionStart);
-        Assert.Equal("Layer".Length, screen.Input.SelectionEnd);
+        Assert.Equal("Scene".Length, screen.Input.SelectionEnd);
     }
 
     [AvaloniaFact]
     public void Detach_FromTheWindow_StopsTheSearchFocus()
     {
         var (screen, scene) = Show();
-        scene.Tree.SearchText = "Layer";
+        scene.Tree.SearchText = "Scene";
         screen.Window.Settle();
         screen.Input.SelectionStart = screen.Input.SelectionEnd = 0;
         ((Panel)screen.Box.Parent!).Children.Remove(screen.Box);
@@ -124,7 +124,7 @@ public class TextBoxSearchTreeTests : IDisposable
     public void Escape_InTheField_ClearsTheTextThenGivesTheFocusBackToTheTree()
     {
         var (screen, scene) = Show();
-        Search(screen, "Layer");
+        Search(screen, "Scene");
 
         screen.Window.Press(PhysicalKey.Escape);
 
@@ -143,7 +143,7 @@ public class TextBoxSearchTreeTests : IDisposable
     public void RightClick_InTheField_ClearsTheTextAndGivesTheFocusBackToTheTree()
     {
         var (screen, scene) = Show();
-        Search(screen, "Layer");
+        Search(screen, "Scene");
         var point = screen.Input.TranslatePoint(new Point(screen.Input.Bounds.Width / 2, screen.Input.Bounds.Height / 2), screen.Window)!.Value;
 
         screen.Window.MouseDown(point, MouseButton.Right);
@@ -162,7 +162,7 @@ public class TextBoxSearchTreeTests : IDisposable
     {
         var (screen, scene) = Show();
         scene.Tree.SelectedNode = scene.NodeA;
-        Search(screen, "Layer");
+        Search(screen, "Scene");
         var matches = scene.Tree.SearchMatches.ToList();
         Assert.True(matches.Count >= 3);
         Assert.Same(matches[0], scene.Tree.CursorNode);
@@ -183,7 +183,7 @@ public class TextBoxSearchTreeTests : IDisposable
     {
         var (screen, scene) = Show();
         scene.Tree.SelectedNode = scene.NodeA;
-        Search(screen, "Layer");
+        Search(screen, "Scene");
         var matches = scene.Tree.SearchMatches.ToList();
 
         screen.Window.Press(PhysicalKey.Enter, RawInputModifiers.Shift);
@@ -202,7 +202,7 @@ public class TextBoxSearchTreeTests : IDisposable
         var (screen, scene) = Show();
         scene.ClearUndo();
         scene.Tree.SelectedNode = scene.NodeA;
-        Search(screen, "Layer");
+        Search(screen, "Scene");
         var before = scene.Undo.CanUndo;
 
         screen.Window.Press(PhysicalKey.Enter, modifiers);
@@ -213,7 +213,7 @@ public class TextBoxSearchTreeTests : IDisposable
         Assert.Same(scene.NodeA, scene.Tree.SelectedNode);
         Assert.Equal(before, scene.Undo.CanUndo);
         Assert.True(screen.Input.IsFocused);
-        Assert.Equal("Layer", scene.Tree.SearchText);
+        Assert.Equal("Scene", scene.Tree.SearchText);
     }
 
     [AvaloniaFact]
@@ -242,7 +242,7 @@ public class TextBoxSearchTreeTests : IDisposable
     {
         var (screen, scene) = Show();
         scene.Tree.SelectedNode = scene.NodeA;
-        Search(screen, "Layer");
+        Search(screen, "Scene");
         var cursor = scene.Tree.CursorNode;
 
         screen.Window.Press(PhysicalKey.F3, modifiers);
@@ -257,7 +257,7 @@ public class TextBoxSearchTreeTests : IDisposable
     {
         var (screen, scene) = Show();
         scene.Tree.SelectedNode = scene.NodeA;
-        Search(screen, "Layer");
+        Search(screen, "Scene");
         screen.Window.Press(PhysicalKey.Enter);
         screen.Window.Press(PhysicalKey.Enter);
         var match = scene.Tree.CursorNode!;
@@ -277,7 +277,7 @@ public class TextBoxSearchTreeTests : IDisposable
     public void Click_TheClearButton_EmptiesTheTextAndKeepsTheFocusInTheField()
     {
         var (screen, scene) = Show();
-        Search(screen, "Layer");
+        Search(screen, "Scene");
 
         screen.Window.Click(TreeLook.ClearButtonOf(screen.Box));
         screen.Window.Settle();
@@ -341,13 +341,13 @@ public class TextBoxSearchTreeTests : IDisposable
     public void Focus_TheTreeWithATextInTheField_KeepsTheSearch()
     {
         var (screen, scene) = Show();
-        Search(screen, "Layer");
+        Search(screen, "Scene");
 
         screen.View.Entries.EntryOf(scene.LayerNodeOfA(0))!.Focus();
         screen.Window.Settle();
 
         Assert.False(screen.Input.IsFocused);
-        Assert.Equal("Layer", scene.Tree.SearchText);
+        Assert.Equal("Scene", scene.Tree.SearchText);
         Assert.True(TreeLook.ClearButtonOf(screen.Box).IsVisible);
     }
 
@@ -357,7 +357,7 @@ public class TextBoxSearchTreeTests : IDisposable
     public void BeginDrag_WithASearch_TurnsTheCommandOffAndTheFieldTakesNoText()
     {
         var (screen, scene) = Show();
-        Search(screen, "Layer");
+        Search(screen, "Scene");
         var changes = 0;
         scene.Tree.FocusSearchCommand.CanExecuteChanged += (_, _) => changes++;
 
@@ -371,7 +371,7 @@ public class TextBoxSearchTreeTests : IDisposable
         screen.Input.Focus();
         screen.Window.KeyTextInput("x");
         screen.Window.Settle();
-        Assert.Equal("Layer", scene.Tree.SearchText);
+        Assert.Equal("Scene", scene.Tree.SearchText);
         scene.Tree.EndDrag();
     }
 
@@ -380,7 +380,7 @@ public class TextBoxSearchTreeTests : IDisposable
     {
         var (screen, scene) = Show();
         scene.Tree.SelectedNode = scene.NodeA;
-        Search(screen, "Layer");
+        Search(screen, "Scene");
         var cursor = scene.Tree.CursorNode;
         scene.Tree.BeginDrag(scene.LayerNodeOfA(0));
         screen.Window.Settle();
@@ -411,20 +411,20 @@ public class TextBoxSearchTreeTests : IDisposable
     public void EndDrag_AfterADrag_GivesTheSearchBackWithTheSameText()
     {
         var (screen, scene) = Show();
-        Search(screen, "Layer");
+        Search(screen, "Scene");
         scene.Tree.BeginDrag(scene.LayerNodeOfA(0));
         screen.Window.Settle();
 
         scene.Tree.EndDrag();
         screen.Window.Settle();
 
-        Assert.Equal("Layer", scene.Tree.SearchText);
+        Assert.Equal("Scene", scene.Tree.SearchText);
         Assert.False(screen.Input.IsReadOnly);
         screen.Input.Focus();
         screen.Input.CaretIndex = screen.Input.Text!.Length;
         screen.Window.KeyTextInput(" 0");
         screen.Window.Settle();
-        Assert.Equal("Layer 0", scene.Tree.SearchText);
+        Assert.Equal("Scene 0", scene.Tree.SearchText);
     }
 
     // The field has the focus during a pointer drag of an entry: Escape ends the drag without a drop, as it does in the tree.

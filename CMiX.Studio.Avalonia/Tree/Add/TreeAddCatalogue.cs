@@ -71,7 +71,7 @@ public sealed class TreeAddCatalogue
         [
             new TreeAddGroup("group.add-composable", UiText.Of("Composable"), TreeCategory.Composition,
             [
-                Entry(typeof(Composition), TreeAddIds.Composition, "Group", UiText.Of("Composable|Group"), TreeCategory.Composition),
+                Entry(typeof(Composition), TreeAddIds.Composition, "Group", UiText.Of("Composition|Group"), TreeCategory.Composition),
                 Entry(typeof(Layer), TreeAddIds.Layer, "Scene", UiText.Of("Scene"), TreeCategory.Layer),
             ]) { EnglishHeader = "Composable", IsBasic = true },
             new TreeAddGroup("group.content", UiText.Of("Content"), TreeCategory.Entity, content) { EnglishHeader = "Content", IsBasic = true },

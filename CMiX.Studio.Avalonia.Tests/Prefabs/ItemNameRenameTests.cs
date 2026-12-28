@@ -50,7 +50,7 @@ public sealed class ItemNameRenameTests : IDisposable
 
     private string? Shown => box.FindControl<TextBlock>("textDisplay")!.Text;
 
-    private static string Word => UiText.Of("Layer");
+    private static string Word => UiText.Of("Scene");
 
     private void StartRename()
     {
@@ -85,21 +85,21 @@ public sealed class ItemNameRenameTests : IDisposable
 
         LanguageScope.RunInChinese(() =>
         {
-            Assert.NotEqual("Layer", Word);
+            Assert.NotEqual("Scene", Word);
             for (var i = 0; i < 2; i++)
             {
                 StartRename();
                 Assert.Equal(Word, Input.Text);
                 EndRename(end);
 
-                Assert.Equal("Layer", name);
+                Assert.Equal("Scene", name);
                 Assert.Equal(name, layer.Name.Value);
                 Assert.Equal(steps, undo.StepCount);
                 Assert.Equal(Word, Shown);
             }
         });
 
-        Assert.Equal("Layer", Shown);
+        Assert.Equal("Scene", Shown);
     }
 
     [AvaloniaFact]
@@ -112,15 +112,15 @@ public sealed class ItemNameRenameTests : IDisposable
             StartRename();
             LanguageScope.RunInChinese(() =>
             {
-                Assert.Equal("Layer", Input.Text);
+                Assert.Equal("Scene", Input.Text);
                 EndRename("Enter");
                 Assert.Equal(Word, Shown);
                 StartRename();
             });
             EndRename("Enter");
 
-            Assert.Equal("Layer", Shown);
-            Assert.Equal("Layer", layer.Name.Value);
+            Assert.Equal("Scene", Shown);
+            Assert.Equal("Scene", layer.Name.Value);
             Assert.Equal(steps, undo.StepCount);
         }
     }
@@ -142,9 +142,9 @@ public sealed class ItemNameRenameTests : IDisposable
         Assert.Equal(steps + 1, undo.StepCount);
 
         undo.Undo();
-        Assert.Equal("Layer", layer.Name.Value);
+        Assert.Equal("Scene", layer.Name.Value);
         LanguageScope.RunInChinese(() => Assert.Equal(word, Shown));
-        Assert.Equal("Layer", Shown);
+        Assert.Equal("Scene", Shown);
     }
 
     [AvaloniaFact]
