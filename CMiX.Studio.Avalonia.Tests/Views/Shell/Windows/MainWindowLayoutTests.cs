@@ -476,8 +476,7 @@ public class MainWindowLayoutTests : IDisposable
         sides[1].FindControl<ComboBox>("picker")!.Focus();
         Settle(window);
 
-        window.KeyPressQwerty(PhysicalKey.Escape, RawInputModifiers.None);
-        window.KeyReleaseQwerty(PhysicalKey.Escape, RawInputModifiers.None);
+        window.MouseMove(sides[0].TranslatePoint(new Point(sides[0].Bounds.Width / 2, sides[0].Bounds.Height / 2), window)!.Value);
         Settle(window);
 
         Assert.Same(layerItem, window.FocusManager!.GetFocusedElement());

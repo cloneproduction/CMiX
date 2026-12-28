@@ -55,7 +55,6 @@ public class ShortcutCommandsTests : IDisposable
 
     [Theory]
     [InlineData(ShortcutCommands.TreeCollapseOthers)]
-    [InlineData(ShortcutCommands.WindowNextPanel)]
     [InlineData(ShortcutCommands.TreeInspect)]
     [InlineData("Curve.GridFiner")]
     public void KeyLabelOf_ANameWithNoShortLabel_GivesItsLabel(string name)

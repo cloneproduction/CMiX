@@ -7,6 +7,4 @@ namespace CMiX.Studio.Avalonia.Shell.Areas;
 public sealed class TempoPanelChoice : PanelChoice
 {
     public TempoPanelChoice() : base(key: "Tempo", name: "Tempo", iconKey: "Beat") { }
-
-    public override bool TakesKeysFromPointer => false;
 }

@@ -81,45 +81,58 @@
             <Setter Property="ui:TextState.IsDimmed" Value="True" />
         </Style>    </ControlTheme>
 
+      <!-- The keys of a panel reach the header (see PanelCurrentItem of the Studio). Tab goes from value to value and passes it. -->
       <ControlTheme x:Key="ToggleButtonExpanderIndented" TargetType="ToggleButton">
-        <Setter Property="Focusable" Value="False" />
+        <Setter Property="IsTabStop" Value="False" />
         <Setter Property="Background" Value="{DynamicResource SurfacePanelBrush}" />
         <Setter Property="Foreground" Value="{DynamicResource TextQuietBrush}" />
         <Setter Property="FontSize" Value="{DynamicResource FontSizeMD}" />
         <Setter Property="Template">
           <ControlTemplate>
-            <!-- The header keeps the rest band, open or closed. -->
-            <ui:BorderPositioned
-                Name="mainBorder"
-                Background="{DynamicResource EntryRestBandBrush}"
-                BorderThickness="0"
-                Height="{DynamicResource ControlHeightMD}"
-                VerticalAlignment="Center">
-              <!-- The header draws the content of an entry. The toggles and the suffix stay logical children of the section, so a presenter shows them. -->
-              <ui:EntryContent
-                  Name="PART_Header"
-                  HasDisclosureCell="True"
-                  CanOpen="True"
-                  IsOpen="{Binding IsChecked, RelativeSource={RelativeSource TemplatedParent}, Mode=OneWay}"
-                  IsReadOnly="True"
-                  Text="{Binding Content, RelativeSource={RelativeSource TemplatedParent}, Mode=OneWay}">
-                <ui:EntryContent.Suffix>
-                  <ContentPresenter
-                      Name="PART_Suffix"
-                      VerticalAlignment="Center"
-                      Content="{Binding $parent[ui:ExpanderIndented].Suffix}"
-                      IsVisible="{Binding $parent[ui:ExpanderIndented].Suffix, Converter={x:Static ObjectConverters.IsNotNull}}" />
-                </ui:EntryContent.Suffix>
-                <ui:EntryContent.Toggles>
-                  <ContentPresenter
-                      Name="PART_Toggles"
-                      Content="{Binding $parent[ui:ExpanderIndented].Toggles}" />
-                </ui:EntryContent.Toggles>
-              </ui:EntryContent>
-            </ui:BorderPositioned>
+            <Panel>
+              <!-- The header keeps the rest band, open or closed. -->
+              <ui:BorderPositioned
+                  Name="mainBorder"
+                  Background="{DynamicResource EntryRestBandBrush}"
+                  BorderThickness="0"
+                  Height="{DynamicResource ControlHeightMD}"
+                  VerticalAlignment="Center">
+                <!-- The header draws the content of an entry. The toggles and the suffix stay logical children of the section, so a presenter shows them. -->
+                <ui:EntryContent
+                    Name="PART_Header"
+                    HasDisclosureCell="True"
+                    CanOpen="True"
+                    IsOpen="{Binding IsChecked, RelativeSource={RelativeSource TemplatedParent}, Mode=OneWay}"
+                    IsReadOnly="True"
+                    Text="{Binding Content, RelativeSource={RelativeSource TemplatedParent}, Mode=OneWay}">
+                  <ui:EntryContent.Suffix>
+                    <ContentPresenter
+                        Name="PART_Suffix"
+                        VerticalAlignment="Center"
+                        Content="{Binding $parent[ui:ExpanderIndented].Suffix}"
+                        IsVisible="{Binding $parent[ui:ExpanderIndented].Suffix, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                  </ui:EntryContent.Suffix>
+                  <ui:EntryContent.Toggles>
+                    <ContentPresenter
+                        Name="PART_Toggles"
+                        Content="{Binding $parent[ui:ExpanderIndented].Toggles}" />
+                  </ui:EntryContent.Toggles>
+                </ui:EntryContent>
+              </ui:BorderPositioned>
+              <!-- The frame of the item that has the keys, as the frame of the cursor entry in the tree. A click shows no frame. -->
+              <ui:BorderPositioned
+                  Name="cursorFrame"
+                  ui:PositionedControl.Position="{Binding #mainBorder.(ui:PositionedControl.Position)}"
+                  BorderBrush="{DynamicResource OutlineActiveBrush}"
+                  IsHitTestVisible="False"
+                  IsVisible="False" />
+            </Panel>
           </ControlTemplate>
         </Setter>
 
+        <Style Selector="^:focus-visible /template/ ui|BorderPositioned#cursorFrame">
+          <Setter Property="IsVisible" Value="True" />
+        </Style>
         <!-- Open: the header is the Top of the card. -->
         <Style Selector="^:checked /template/ ui|BorderPositioned#mainBorder">
           <Setter Property="(ui:PositionedControl.Position)" Value="Top" />
@@ -142,7 +155,7 @@
 
     <!-- The header shows the fill of the card, open or closed. Its content is an EntryContent with the chevron cell, as an entry of the tree. -->
     <ControlTheme x:Key="ToggleButtonExpanderItem" TargetType="ToggleButton" BasedOn="{StaticResource ToggleButtonExpanderIndented}">
-        <Setter Property="Focusable" Value="True" />
+        <Setter Property="IsTabStop" Value="True" />
         <Setter Property="Background" Value="Transparent" />
         <Setter Property="Template">
             <ControlTemplate>
@@ -165,6 +178,13 @@
                             RecognizesAccessKey="True"
                             VerticalAlignment="Center" />
                     </ui:BorderPositioned>
+                    <!-- The frame of the item that has the keys, as the frame of the cursor entry in the tree. A click shows no frame. -->
+                    <ui:BorderPositioned
+                        Name="cursorFrame"
+                        ui:PositionedControl.Position="{Binding #mainBorder.(ui:PositionedControl.Position)}"
+                        BorderBrush="{DynamicResource OutlineActiveBrush}"
+                        IsHitTestVisible="False"
+                        IsVisible="False" />
                 </Panel>
             </ControlTemplate>
         </Setter>

@@ -1986,9 +1986,6 @@
   <data name="Next" xml:space="preserve">
     <value>下一个</value>
   </data>
-  <data name="Next Panel" xml:space="preserve">
-    <value>下一个面板</value>
-  </data>
   <data name="No GPU preview in this rendering mode." xml:space="preserve">
     <value>此渲染模式不支持 GPU 预览。</value>
   </data>
@@ -2372,9 +2369,6 @@
   </data>
   <data name="Previous" xml:space="preserve">
     <value>上一个</value>
-  </data>
-  <data name="Previous Panel" xml:space="preserve">
-    <value>上一个面板</value>
   </data>
   <data name="Project" xml:space="preserve">
     <value>项目</value>

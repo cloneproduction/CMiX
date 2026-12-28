@@ -15,8 +15,6 @@ public static class ShortcutCommands
     public const string FileOpen = "File.Open";
     public const string FileSave = "File.Save";
     public const string FileSaveAs = "File.SaveAs";
-    public const string WindowNextPanel = "Window.NextPanel";
-    public const string WindowPreviousPanel = "Window.PreviousPanel";
     public const string WindowMaximizeArea = "Window.MaximizeArea";
     public const string TreeFocus = "Tree.Focus";
     public const string TreeInspect = "Tree.Inspect";
@@ -56,8 +54,6 @@ public static class ShortcutCommands
         [FileOpen] = "Open Project",
         [FileSave] = "Save Project",
         [FileSaveAs] = "Save Project As",
-        [WindowNextPanel] = "Next Panel",
-        [WindowPreviousPanel] = "Previous Panel",
         [WindowMaximizeArea] = "Maximize the Area",
         [TreeFocus] = "Focus the Tree",
         [TreeMenu] = "Context Menu",

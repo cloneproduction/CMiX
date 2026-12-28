@@ -36,10 +36,10 @@ public partial class MainWindow : Window
         KeyDownEvent.AddClassHandler<MainWindow>((window, e) => window.OnKeyDownAfterTextBox(e), RoutingStrategies.Bubble);
     }
 
-    // A class handler runs before the Tab navigation, so Ctrl+Tab in a text box moves the focus to the next panel.
+    // A class handler runs before the Tab navigation, so a window gesture on Tab also works in a text box.
     private void OnKeyDownAfterTextBox(KeyEventArgs e) => textGuard.RunPausedBinding(e);
 
-    // The panel keys of the window (Window.*, Tree.Focus) run its commands. The key bindings read it when the XAML loads.
+    // Tree.Focus runs its command. The key bindings read it when the XAML loads.
     public PanelFocusCycle? PanelFocus { get; }
 
     // The buttons and the double click of the title bar run these commands.

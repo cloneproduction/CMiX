@@ -17,7 +17,7 @@ using static CMiX.Studio.Avalonia.Tests.Support.TreeTestScreen;
 namespace CMiX.Studio.Avalonia.Tests.Views.Shell.Areas;
 
 // The active area shows a white frame all around. The active area is a state: it stays when the focus leaves the panel, and
-// another panel takes it over. The pointer gives a panel the frame. A panel that takes no keys from the pointer shows a subtle frame.
+// another panel takes it over. The pointer gives each panel the frame.
 public class PanelFocusFrameTests : IDisposable
 {
     private sealed record Scene(CMiX.Studio.Avalonia.Views.Shell.Windows.MainWindow Window, Main ViewModel, PanelSide Left, PanelSide Right)
@@ -65,12 +65,6 @@ public class PanelFocusFrameTests : IDisposable
         Assert.Equal((Thickness)host.FindResource("OutlineThickness")!, surface.BorderThickness);
     }
 
-    private static void AssertHover(PanelSide host)
-    {
-        Assert.False(host.Classes.Contains("active"));
-        Assert.Same(host.FindResource("OutlineHoverBrush"), SurfaceOf(host).BorderBrush);
-    }
-
     private static void AssertRest(PanelSide host)
     {
         Assert.False(host.Classes.Contains("active"));
@@ -87,7 +81,7 @@ public class PanelFocusFrameTests : IDisposable
     }
 
     [AvaloniaFact]
-    public void Frame_AfterTheFocusLeavesForTheWindow_StaysAndTheFocusComesBack()
+    public void Frame_AfterTheFocusLeavesForTheWindow_Stays()
     {
         var screen = Show();
         screen.RightPicker.Focus();
@@ -97,7 +91,7 @@ public class PanelFocusFrameTests : IDisposable
         screen.Window.Focus();
         Settle(screen.Window);
 
-        Assert.Same(screen.RightPicker, screen.Window.FocusManager!.GetFocusedElement());
+        Assert.False(screen.RightPicker.IsFocused);
         AssertActive(screen.Right);
         AssertRest(screen.Left);
     }
@@ -115,7 +109,7 @@ public class PanelFocusFrameTests : IDisposable
     }
 
     [AvaloniaFact]
-    public void Frame_PointerOverTheLog_ShowsTheHoverFrameAndKeepsTheActiveFrame()
+    public void Frame_PointerOverTheLog_MovesTheActiveFrame()
     {
         var screen = Show();
         screen.Right.Choice = PanelChoice.Log;
@@ -124,8 +118,8 @@ public class PanelFocusFrameTests : IDisposable
         screen.Window.MouseMove(CenterOf(screen.Right, screen.Window));
         Settle(screen.Window);
 
-        AssertActive(screen.Left);
-        AssertHover(screen.Right);
+        AssertActive(screen.Right);
+        AssertRest(screen.Left);
     }
 
     [AvaloniaFact]
@@ -170,6 +164,6 @@ public class PanelFocusFrameTests : IDisposable
 
         Assert.Null(screen.Right.GetVisualRoot());
         AssertActive(screen.Left);
-        Assert.Same(screen.Left, screen.Window.PanelFocus!.Panels()[0]);
+        Assert.DoesNotContain(screen.Right, screen.Window.PanelFocus!.Panels());
     }
 }

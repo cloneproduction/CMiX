@@ -499,7 +499,7 @@ public class TreeKeyCommandsTests : IDisposable
         TestServiceProviderFactory.Pump();
         viewModel.ProjectTree.SelectedNode = null;
         var before = viewModel.Project.CompositionManager.ManagerData.Items.Count;
-        window.PanelFocus!.NextPanelCommand.Execute(null);
+        window.PanelFocus!.FocusPanel(TestServiceProviderFactory.SidePanelsFromLeftToRight(window)[1]);
         PointBesideTree(window);
 
         window.Press(PhysicalKey.A, RawInputModifiers.Shift);
@@ -605,7 +605,7 @@ public class TreeKeyCommandsTests : IDisposable
     {
         var (_, window, viewModel) = windows.ShowMainWindow();
         TestServiceProviderFactory.Pump();
-        window.PanelFocus!.NextPanelCommand.Execute(null);
+        window.PanelFocus!.FocusPanel(TestServiceProviderFactory.SidePanelsFromLeftToRight(window)[1]);
         PointBesideTree(window);
 
         window.Press(PhysicalKey.W, RawInputModifiers.None);
@@ -667,7 +667,7 @@ public class TreeKeyCommandsTests : IDisposable
         var node = viewModel.ProjectTree.CompositionNodes()[0];
         viewModel.ProjectTree.SelectedNode = node;
         TestServiceProviderFactory.Pump();
-        window.PanelFocus!.NextPanelCommand.Execute(null);
+        window.PanelFocus!.FocusPanel(TestServiceProviderFactory.SidePanelsFromLeftToRight(window)[1]);
         PointBesideTree(window);
 
         window.Press(PhysicalKey.E, RawInputModifiers.None);
@@ -845,7 +845,6 @@ public class TreeKeyCommandsTests : IDisposable
         screen.View.Menu?.Close();
     }
 
-    // Ctrl+Tab gives the keys to the right tree. The pointer rests over the left tree.
     [AvaloniaFact]
     public void Press_WWithTwoTrees_OpensTheMenuOfTheTreeWithTheFocus()
     {
@@ -855,7 +854,7 @@ public class TreeKeyCommandsTests : IDisposable
         Settle(screen.Window);
         var right = screen.Window.GetVisualDescendants().OfType<PanelProjectTree>().Single(view => !ReferenceEquals(view, left));
         screen.Window.Hover(left.Entries.EntryOf(screen.LayerNode(0))!);
-        screen.Window.Press(PhysicalKey.Tab, RawInputModifiers.Control);
+        screen.Window.Hover(right.Entries.EntryOf(screen.LayerNode(0))!);
         Assert.True(right.IsKeyboardFocusWithin);
 
         screen.Window.Press(PhysicalKey.W);

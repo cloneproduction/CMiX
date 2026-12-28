@@ -39,9 +39,6 @@
         <KeyBinding Command="{Binding ProjectFile.OpenProjectCommand}" Gesture="{Binding Shortcuts[File.Open]}" />
         <KeyBinding Command="{Binding ProjectFile.SaveProjectCommand}" Gesture="{Binding Shortcuts[File.Save]}" />
         <KeyBinding Command="{Binding ProjectFile.SaveAsProjectCommand}" Gesture="{Binding Shortcuts[File.SaveAs]}" />
-        <!-- The panel keys move the focus between the side panels (see PanelFocusCycle). They also run with the focus in a text box. -->
-        <KeyBinding Command="{Binding #mainWindow.PanelFocus.NextPanelCommand}" Gesture="{Binding Shortcuts[Window.NextPanel]}" />
-        <KeyBinding Command="{Binding #mainWindow.PanelFocus.PreviousPanelCommand}" Gesture="{Binding Shortcuts[Window.PreviousPanel]}" />
         <KeyBinding Command="{Binding #panelAreas.ToggleMaximizeCommand}" Gesture="{Binding Shortcuts[Window.MaximizeArea]}" />
         <KeyBinding Command="{Binding #mainWindow.PanelFocus.FocusTreeCommand}" Gesture="{Binding Shortcuts[Tree.Focus]}" />
         <KeyBinding Command="{Binding ProjectTree.AddAtTargetCommand}" Gesture="{Binding Shortcuts[List.Add]}" />

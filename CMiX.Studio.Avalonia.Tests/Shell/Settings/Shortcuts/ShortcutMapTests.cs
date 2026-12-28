@@ -25,7 +25,7 @@ public class ShortcutMapTests : IDisposable
         var map = new ShortcutMap(FilePath);
 
         Assert.Equal(
-            [ "Edit.Undo", "Edit.Redo", "Edit.RedoAlt", "File.New", "File.Open", "File.Save", "File.SaveAs", "Window.NextPanel", "Window.PreviousPanel",
+            [ "Edit.Undo", "Edit.Redo", "Edit.RedoAlt", "File.New", "File.Open", "File.Save", "File.SaveAs",
                 "Window.MaximizeArea", "Tree.Focus", "Tree.Inspect", "Tree.Menu", "Tree.Expand", "Tree.CollapseOthers", "Tree.ExpandBranch", "Tree.CloseLevel", "Tree.OpenLevel", "Tree.CollapseAll", "Tree.Search", "Tree.ClearSearch", "Tree.Open", "Tree.Reveal", "Tree.Hide", "Tree.ShowAll", "Tree.Grab", "Tree.Group",
                 "List.Add", "List.Rename", "List.Remove", "List.Duplicate", "List.MoveUp", "List.MoveDown",
                 "List.MoveToTop", "List.MoveToBottom", "List.RemoveEverywhere", "List.SavePreset",
@@ -38,8 +38,6 @@ public class ShortcutMapTests : IDisposable
             Assert.NotNull(map[name]);
         foreach (var name in noDefault)
             Assert.Null(map[name]);
-        Assert.Equal(new KeyGesture(Key.Tab, KeyModifiers.Control), map["Window.NextPanel"]);
-        Assert.Equal(new KeyGesture(Key.Tab, KeyModifiers.Control | KeyModifiers.Shift), map["Window.PreviousPanel"]);
         Assert.Equal(new KeyGesture(Key.Space, KeyModifiers.Control), map["Window.MaximizeArea"]);
         Assert.Equal(new KeyGesture(Key.G, KeyModifiers.Control), map["Tree.Group"]);
 
@@ -284,17 +282,18 @@ public class ShortcutMapTests : IDisposable
         Assert.Equal(new KeyGesture(Key.D2, KeyModifiers.Control), map["Tree.Focus"]);
     }
 
-    // A file saved before the panel keys Ctrl+1 to Ctrl+4 went away still loads. Their names are ignored, and the other names load.
+    // A file saved before the panel keys went away still loads. Their names are ignored, and the other names load.
     [Fact]
     public void Load_AFileWithTheRemovedPanelKeys_IgnoresThemAndLoadsTheRest()
     {
-        WriteFile("{ \"Shortcuts\": { \"Window.FocusPanel1\": \"Ctrl+D1\", \"Window.FocusPanel4\": \"Ctrl+D4\", \"Tree.Focus\": \"Ctrl+D1\" } }");
+        WriteFile("{ \"Shortcuts\": { \"Window.FocusPanel1\": \"Ctrl+D1\", \"Window.NextPanel\": \"Ctrl+Tab\", \"Tree.Focus\": \"Ctrl+D1\" } }");
         var map = new ShortcutMap(FilePath);
 
         map.Load();
 
         Assert.DoesNotContain("Window.FocusPanel1", map.Names);
         Assert.Null(map["Window.FocusPanel1"]);
+        Assert.DoesNotContain("Window.NextPanel", map.Names);
         Assert.Equal(new KeyGesture(Key.D1, KeyModifiers.Control), map["Tree.Focus"]);
         Assert.Empty(map.Conflicts);
     }
@@ -401,14 +400,14 @@ public class ShortcutMapTests : IDisposable
     }
 
     [Fact]
-    public void Conflicts_TreeGestureOnNextPanel_ReportsTheConflict()
+    public void Conflicts_TreeGestureOnMaximizeArea_ReportsTheConflict()
     {
         var map = new ShortcutMap(FilePath);
 
-        map.Set("List.Rename", new KeyGesture(Key.Tab, KeyModifiers.Control));
+        map.Set("List.Rename", new KeyGesture(Key.Space, KeyModifiers.Control));
 
         Assert.True(ShortcutMap.IsGlobalScope("Window"));
-        Assert.Equal(["List.Rename", "Window.NextPanel"], map.Conflicts);
+        Assert.Equal(["List.Rename", "Window.MaximizeArea"], map.Conflicts);
     }
 
     [Fact]

@@ -7,6 +7,4 @@ namespace CMiX.Studio.Avalonia.Shell.Areas;
 public sealed class NetworkPanelChoice : PanelChoice
 {
     public NetworkPanelChoice() : base(key: "Network", name: "Network", iconKey: "Network") { }
-
-    public override bool TakesKeysFromPointer => false;
 }

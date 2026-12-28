@@ -14,7 +14,8 @@
     xmlns:StudioPrefabs="clr-namespace:CMiX.Studio.Avalonia.Prefabs"
     x:CompileBindings="False"
     x:Name="panelSide"
-    Classes="focuspanel">
+    Classes="focuspanel"
+    KeyboardNavigation.TabNavigation="Cycle">
 
     <!-- A panel of the window with a ComboBox at the top. The ComboBox shows the icon of what the panel shows. A click opens the list
          of the choices (a PanelChoice), with the icon and the name of each choice.

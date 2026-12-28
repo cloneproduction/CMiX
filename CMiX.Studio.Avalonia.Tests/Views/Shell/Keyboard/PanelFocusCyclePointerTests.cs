@@ -4,6 +4,7 @@
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Presenters;
+using Avalonia.Controls.Primitives;
 using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
 using Avalonia.Input;
@@ -58,8 +59,8 @@ public class PanelFocusCyclePointerTests : IDisposable
         screen.Tree.SelectedNode = screen.LayerNode(1);
         screen.Tree.Inspect(screen.LayerNode(1));
         screen.Window.Settle();
-        var sides = TestServiceProviderFactory.SidePanelsFromLeftToRight(screen.Window);
-        (left, right) = (sides[0], sides[1]);
+        left = TestServiceProviderFactory.PanelSideAt(screen.Window, PanelSidePosition.Left);
+        right = TestServiceProviderFactory.PanelSideAt(screen.Window, PanelSidePosition.Right);
     }
 
     private PanelProjectTree[] Trees() => screen.Window.GetVisualDescendants().OfType<PanelProjectTree>().ToArray();
@@ -88,21 +89,21 @@ public class PanelFocusCyclePointerTests : IDisposable
         Assert.Same(screen.LayerNode(2), screen.Tree.CursorNode);
     }
 
-    // The first control of the inspector is a button of the title bar. Space must not press it: the item could go dark in a show.
+    // Space on the first item of the inspector must not hide the inspected item in a show.
     [AvaloniaFact]
-    public void PointerMove_IntoAPanelNeverUsed_PicksNoControl()
+    public void PointerMove_IntoAnInspectorNeverUsed_FocusesTheFirstTitle()
     {
         Show(PanelChoice.Inspector, layers: 3);
-        screen.Window.PanelFocus!.FocusPanel(left);
-        screen.Window.Settle();
 
         for (var i = 0; i < 2; i++)
         {
             screen.Window.Hover(PlaceIn(right));
-            Assert.Contains("active", right.Classes);
-            Assert.Null(Focused);
+            AssertKeysIn(right);
+            var title = AssertTitle();
 
+            var before = title.IsChecked;
             screen.Window.Press(PhysicalKey.Space);
+            Assert.NotEqual(before, title.IsChecked);
             Assert.False(screen.LayerNode(1).IsHidden);
 
             screen.Window.Hover(PlaceIn(left));
@@ -110,68 +111,192 @@ public class PanelFocusCyclePointerTests : IDisposable
         }
     }
 
+    [AvaloniaFact]
+    public void ArrowDown_InTheInspector_GoesFromTitleToTitleAndBack()
+    {
+        Show(PanelChoice.Inspector, layers: 3);
+        screen.Window.Hover(PlaceIn(right));
+        var titles = right.GetVisualDescendants().OfType<Control>().Where(control => PanelCurrentItem.IsTitle(control) && PanelCurrentItem.CanFocus(control)).ToList();
+        Assert.True(titles.Count > 1);
+        Assert.Same(titles[0], Focused);
+
+        foreach (var title in titles.Skip(1).Append(titles[^1]))
+        {
+            screen.Window.Press(PhysicalKey.ArrowDown);
+            Assert.Same(title, Focused);
+        }
+
+        foreach (var title in titles.SkipLast(1).Reverse().Append(titles[0]))
+        {
+            screen.Window.Press(PhysicalKey.ArrowUp);
+            Assert.Same(title, Focused);
+        }
+
+        AssertFrameOn(titles[0]);
+    }
+
+    // The list of the panels had the focus last. An arrow after a return of the pointer must not change the panel.
+    [AvaloniaFact]
+    public void PointerMove_BackIntoAnInspectorWithAListLast_FocusesATitle()
+    {
+        Show(PanelChoice.Inspector, layers: 3);
+        screen.Window.Hover(PlaceIn(right));
+        right.FindControl<ComboBox>("picker")!.Focus();
+
+        screen.Window.Hover(PlaceIn(left));
+        screen.Window.Hover(PlaceIn(right));
+
+        AssertTitle();
+    }
+
+    [AvaloniaTheory]
+    [InlineData("Settings")]
+    [InlineData("Assets")]
+    [InlineData("Tabs")]
+    public void PointerMove_IntoAPanelWithItems_FocusesOneOfThem(string key)
+    {
+        Show(PanelChoice.OfAreaKey(key), layers: 3);
+
+        screen.Window.Hover(PlaceIn(right));
+
+        AssertKeysIn(right);
+        Assert.True(PanelCurrentItem.IsItem((Control)Focused!), $"The focus is on {Focused}.");
+    }
+
+    [AvaloniaFact]
+    public void ArrowDown_InTheAssets_GoesFromATitleIntoItsAssetsAndToTheNextTitle()
+    {
+        Show(PanelChoice.Assets, layers: 3);
+        var images = right.GetVisualDescendants().OfType<ListBox>().First(list => list.Name == "imagesListBox");
+        images.ItemsSource = new[] { new Asset("a"), new Asset("b") };
+        screen.Window.Settle();
+
+        screen.Window.Hover(PlaceIn(right));
+        Assert.Same(images.ContainerFromIndex(0), Focused);
+
+        screen.Window.Press(PhysicalKey.ArrowUp);
+        var title = AssertTitle();
+
+        screen.Window.Press(PhysicalKey.ArrowDown);
+        Assert.Same(images.ContainerFromIndex(0), Focused);
+        screen.Window.Press(PhysicalKey.ArrowDown);
+        Assert.Same(images.ContainerFromIndex(1), Focused);
+        screen.Window.Press(PhysicalKey.ArrowDown);
+        Assert.NotSame(title, AssertTitle());
+    }
+
+    private sealed record Asset(string Name)
+    {
+        public string FilePath => Name;
+        public bool IsSelected { get; set; }
+    }
+
+    // These panels have the frame. With no item there is no focus, and no key acts in the tree.
     [AvaloniaTheory]
     [InlineData("Log")]
     [InlineData("Preview")]
     [InlineData("Network")]
     [InlineData("Tempo")]
-    public void PointerMove_OutOverAPanelThatTakesNoKeys_KeepsTheTree(string key)
+    public void PointerMove_IntoAPanelThatShows_TakesTheKeysFromTheTree(string key)
     {
-        ShowWithTheKeysOnTheRight(PanelChoice.Inspector);
-        TestServiceProviderFactory.ShowChoice(screen.Window, PanelChoice.OfAreaKey(key), PanelSidePosition.Right);
-        screen.Window.Settle();
-        screen.Window.Hover(PlaceIn(left));
-        AssertKeysIn(left);
+        Show(PanelChoice.OfAreaKey(key), layers: 3);
+        var children = screen.Tree.CompositionNodes()[0].Children.Count;
 
-        screen.Window.Hover(PlaceIn(right));
-        screen.Window.Hover(PlaceIn(right) + new Vector(40, 0));
-
-        AssertKeysIn(left);
-    }
-
-    [AvaloniaFact]
-    public void PointerMove_ThreePixelsAfterControlTab_TakesNothing()
-    {
-        ShowWithTheKeysOnTheRight(PanelChoice.Inspector);
-        screen.Window.Hover(PlaceIn(left));
-        screen.Window.Press(PhysicalKey.Tab, RawInputModifiers.Control);
-        AssertKeysIn(right);
-
-        screen.Window.Hover(PlaceIn(left) + new Vector(3, 0));
-
-        AssertKeysIn(right);
-    }
-
-    [AvaloniaFact]
-    public void PointerMove_AfterControlTab_TakesTheKeysBack()
-    {
-        ShowWithTheKeysOnTheRight(PanelChoice.Inspector);
-        screen.Window.Hover(PlaceIn(left));
-
-        for (var i = 1; i <= 2; i++)
+        for (var i = 0; i < 2; i++)
         {
-            screen.Window.Press(PhysicalKey.Tab, RawInputModifiers.Control);
-            AssertKeysIn(right);
-
-            screen.Window.Hover(PlaceIn(left) + new Vector(0, i * (PanelFocusCycle.MoveDistance + 1)));
+            screen.Window.Hover(PlaceIn(left));
             AssertKeysIn(left);
+
+            screen.Window.Hover(PlaceIn(right));
+            Assert.Contains("active", right.Classes);
+            Assert.DoesNotContain("active", left.Classes);
+            Assert.True(Focused is not Control item || PanelCurrentItem.IsItem(item), $"The focus is on {Focused}.");
+
+            screen.Window.Press(PhysicalKey.Tab);
+            screen.Window.Press(PhysicalKey.Delete);
+            screen.Window.Press(PhysicalKey.A, RawInputModifiers.Shift);
+            Assert.Equal(children, screen.Tree.CompositionNodes()[0].Children.Count);
+            Assert.False(screen.View.MenuAddPanel.IsOpen);
+            Assert.Contains("active", right.Classes);
         }
     }
 
-    // The pointer rests over the inspector. Escape gives the keys to the tree.
+    // The title bar is over no panel.
     [AvaloniaFact]
-    public void PointerMove_ThreePixelsAfterEscapeToTheTree_TakesNothing()
+    public void PointerMove_OverNoPanel_TakesTheFrameAndTheKeysOff()
     {
         ShowWithTheKeysOnTheRight(PanelChoice.Inspector);
-        screen.Window.Press(PhysicalKey.Escape);
-        AssertKeysIn(left);
+        var children = screen.Tree.CompositionNodes()[0].Children.Count;
 
-        screen.Window.Hover(PlaceIn(right) + new Vector(3, 0));
-        AssertKeysIn(left);
+        for (var i = 0; i < 2; i++)
+        {
+            screen.Window.Hover(PlaceIn(left));
+            AssertKeysIn(left);
 
-        screen.Window.Hover(PlaceIn(right) + new Vector(PanelFocusCycle.MoveDistance + 1, 0));
-        AssertKeysIn(right);
+            screen.Window.Hover(OverNoPanel);
+            AssertNoPanelIsActive();
+            screen.Window.Press(PhysicalKey.Delete);
+            screen.Window.Press(PhysicalKey.Tab);
+            screen.Window.Settle();
+            AssertNoPanelIsActive();
+            Assert.Equal(children, screen.Tree.CompositionNodes()[0].Children.Count);
+        }
     }
+
+    // The operator looks at the output on another screen. The pointer goes over the title bar on its way out.
+    [AvaloniaFact]
+    public void PointerLeave_TheWindowOverNoPanel_GivesTheKeysToTheLastPanel()
+    {
+        ShowWithTheKeysOnTheRight(PanelChoice.Inspector);
+
+        for (var i = 0; i < 2; i++)
+        {
+            screen.Window.Hover(PlaceIn(left));
+            screen.Window.Hover(OverNoPanel);
+            AssertNoPanelIsActive();
+
+            LeaveTheWindow();
+
+            AssertKeysIn(left);
+            Assert.IsType<EntryTree>(Focused);
+        }
+    }
+
+    [AvaloniaFact]
+    public void PointerLeave_TheWindowFromAPanel_KeepsThePanel()
+    {
+        ShowWithTheKeysOnTheRight(PanelChoice.Inspector);
+        screen.Window.Hover(PlaceIn(left));
+
+        LeaveTheWindow();
+
+        AssertKeysIn(left);
+    }
+
+    private Point OverNoPanel => screen.Window.CenterOf(screen.Window.FindControl<Control>("projectName")!);
+
+    private void LeaveTheWindow()
+    {
+        screen.Window.MouseMove(new Point(-50, -50));
+        screen.Window.Settle();
+    }
+
+    private void AssertNoPanelIsActive()
+    {
+        Assert.DoesNotContain("active", left.Classes);
+        Assert.DoesNotContain("active", right.Classes);
+        Assert.Null(Focused);
+    }
+
+    private ToggleButton AssertTitle()
+    {
+        var title = Assert.IsType<ToggleButton>(Focused);
+        Assert.True(PanelCurrentItem.IsTitle(title));
+        return title;
+    }
+
+    private static void AssertFrameOn(Control title) =>
+        Assert.True(title.GetVisualDescendants().OfType<Border>().First(border => border.Name == "cursorFrame").IsVisible);
 
     [AvaloniaFact]
     public void PointerMove_WithATextBoxInEdit_KeepsTheTextBox()
@@ -295,17 +420,15 @@ public class PanelFocusCyclePointerTests : IDisposable
         }
     }
 
-    // The search field had the last focus of the tree panel. The pointer never picks a text box, Ctrl+Tab does.
+    // The search field had the last focus of the tree panel. The pointer never picks a text box.
     [AvaloniaFact]
     public void PointerMove_IntoAPanelWithATextBoxLast_FocusesTheCursorRow()
     {
         ShowWithTheKeysOnTheRight(PanelChoice.Inspector);
         var search = left.GetVisualDescendants().OfType<TextBoxSearchTree>().First().GetVisualDescendants().OfType<TextBox>().First();
         search.Focus();
-        screen.Window.Press(PhysicalKey.Tab, RawInputModifiers.Control);
-        screen.Window.Press(PhysicalKey.Tab, RawInputModifiers.Control);
         Assert.Same(search, Focused);
-        screen.Window.Press(PhysicalKey.Tab, RawInputModifiers.Control);
+        screen.Window.PanelFocus!.FocusPanel(right);
         AssertKeysIn(right);
 
         screen.Window.Hover(PlaceIn(left));

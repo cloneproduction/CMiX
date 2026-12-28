@@ -177,7 +177,7 @@ public class ProjectTreeSearchExitTests : IDisposable
             .First(host => host.IsEffectivelyVisible && !host.GetVisualDescendants().OfType<PanelProjectTree>().Any());
         screen.Window.PanelFocus!.FocusPanel(other);
         Settle(screen.Window);
-        Assert.True(other.IsKeyboardFocusWithin);
+        Assert.False(screen.View.IsKeyboardFocusWithin);
 
         screen.Window.Press(PhysicalKey.F, RawInputModifiers.Alt);
 

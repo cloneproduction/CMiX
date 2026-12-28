@@ -47,12 +47,6 @@ public class PanelChoiceTests
     }
 
     [Fact]
-    public void TakesKeysFromPointer_EveryChoice_IsFalseOnlyForThePanelsThatShow()
-    {
-        Assert.Equal([PanelChoice.Tempo, PanelChoice.Network, PanelChoice.Log, PanelChoice.Preview], PanelChoice.All.Where(choice => !choice.TakesKeysFromPointer));
-    }
-
-    [Fact]
     public void KeyedOr_AnUnknownKey_GivesTheFallback()
     {
         Assert.Same(PanelChoice.Assets, PanelChoice.KeyedOr("Unknown", PanelChoice.Assets));

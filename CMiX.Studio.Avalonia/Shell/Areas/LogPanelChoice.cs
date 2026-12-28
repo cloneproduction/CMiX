@@ -7,6 +7,4 @@ namespace CMiX.Studio.Avalonia.Shell.Areas;
 public sealed class LogPanelChoice : PanelChoice
 {
     public LogPanelChoice() : base(key: "Log", name: "Log", iconKey: "Info") { }
-
-    public override bool TakesKeysFromPointer => false;
 }

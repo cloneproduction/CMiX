@@ -68,15 +68,12 @@ public class MainWindowShortcutTests : IDisposable
     }
 
     [AvaloniaFact]
-    public void KeyBindings_OfTheWindow_HoldThePanelCommands()
+    public void KeyBindings_OfTheWindow_HoldTheTreeFocus()
     {
         var (_, window, viewModel) = windows.ShowMainWindow();
         var panelFocus = window.PanelFocus!;
 
         KeyBinding For(string name) => window.KeyBindings.Single(binding => Equals(binding.Gesture, viewModel.Shortcuts[name]));
-
-        Assert.Same(panelFocus.NextPanelCommand, For("Window.NextPanel").Command);
-        Assert.Same(panelFocus.PreviousPanelCommand, For("Window.PreviousPanel").Command);
 
         // Tree.Focus has no default gesture. Its binding takes the gesture that the user sets.
         var gesture = new KeyGesture(Key.T, KeyModifiers.Control);

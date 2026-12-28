@@ -34,8 +34,6 @@ public sealed class ShortcutMap : ObservableObject
         (ShortcutCommands.FileOpen, "Ctrl+O"),
         (ShortcutCommands.FileSave, "Ctrl+S"),
         (ShortcutCommands.FileSaveAs, "Ctrl+Shift+S"),
-        (ShortcutCommands.WindowNextPanel, "Ctrl+Tab"),
-        (ShortcutCommands.WindowPreviousPanel, "Ctrl+Shift+Tab"),
         (ShortcutCommands.WindowMaximizeArea, "Ctrl+Space"),
         (ShortcutCommands.TreeFocus, ""),
         (ShortcutCommands.TreeInspect, "Space"),

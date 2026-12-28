@@ -7,6 +7,4 @@ namespace CMiX.Studio.Avalonia.Shell.Areas;
 public sealed class PreviewPanelChoice : PanelChoice
 {
     public PreviewPanelChoice() : base(key: "Preview", name: "Preview", iconKey: "Preview") { }
-
-    public override bool TakesKeysFromPointer => false;
 }

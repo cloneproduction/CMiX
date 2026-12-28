@@ -42,7 +42,6 @@ public class ShortcutTableTests : IDisposable
         Assert.Equal([ "List.Add", "List.Rename", "List.Remove", "List.Duplicate", "List.MoveUp", "List.MoveDown",
                 "List.MoveToTop", "List.MoveToBottom", "List.RemoveEverywhere", "List.SavePreset" ],
             settings.Scopes.Single(scope => scope.Name == "List").Entries.Select(entry => entry.Name));
-        Assert.Equal("Next Panel", Entry(settings, "Window.NextPanel").Label);
         Assert.Equal("Focus the Tree", Entry(settings, "Tree.Focus").Label);
         Assert.Equal("Remove Point", Entry(settings, "Curve.Remove").Label);
         Assert.Equal("Finer Grid", Entry(settings, "Curve.GridFiner").Label);
