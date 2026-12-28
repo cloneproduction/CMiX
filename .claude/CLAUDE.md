@@ -257,7 +257,8 @@ The compiler does not check these names. Ask the owner before you change one.
      A new or moved file also runs FolderTests and OneTypePerFileTests.
      A step that changes a `.axaml` file or a panel also runs GapRuleTests, StackGapTests, StitchedSettingsTests and PanelInspectorInsetTests.
      A changed shared control (Card, EntryContent) also runs the tests that name it. A new or removed
-     expander also runs SectionColorTests and ExpanderLookTests.
+     expander also runs SectionColorTests, ExpanderLookTests and ExpanderStateTests.
+     A step that changes a text of the UI also runs TextInCodeTests and StaleWordTests.
      A step that changes only shader files runs only the three shader test classes.
   2. End of a plan: once, only the suites that the changed files can break. Before a push: the same, for all
      the files since the last push. Twice only when a test was flaky in this plan.
