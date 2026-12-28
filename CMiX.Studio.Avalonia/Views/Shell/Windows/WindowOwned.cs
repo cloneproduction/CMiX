@@ -25,6 +25,25 @@ public class WindowOwned : Window
         set => SetValue(IconKeyProperty, value);
     }
 
+    // The first size of the content. The theme gives the default.
+    public static readonly StyledProperty<double> FirstWidthProperty =
+        AvaloniaProperty.Register<WindowOwned, double>(nameof(FirstWidth), double.NaN);
+
+    public double FirstWidth
+    {
+        get => GetValue(FirstWidthProperty);
+        set => SetValue(FirstWidthProperty, value);
+    }
+
+    public static readonly StyledProperty<double> FirstHeightProperty =
+        AvaloniaProperty.Register<WindowOwned, double>(nameof(FirstHeight), double.NaN);
+
+    public double FirstHeight
+    {
+        get => GetValue(FirstHeightProperty);
+        set => SetValue(FirstHeightProperty, value);
+    }
+
     private Border? titleBar;
 
     private Button? closeWindowButton;
@@ -67,6 +86,7 @@ public class WindowOwned : Window
 
         contentPresenter.Width = double.NaN;
         contentPresenter.Height = double.NaN;
+        WindowFit.FitToScreen(this);
     }
 
     private void OnCloseWindowClick(object? sender, RoutedEventArgs e) => Close();

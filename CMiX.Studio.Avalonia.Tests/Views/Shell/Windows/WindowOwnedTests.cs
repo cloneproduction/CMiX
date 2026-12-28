@@ -122,6 +122,25 @@ public class WindowOwnedTests : IDisposable
     }
 
     [AvaloniaFact]
+    public void Show_AWindowOutsideTheScreen_MovesItIntoTheWorkingArea()
+    {
+        var owner = ShowOwner();
+        var area = owner.Screens.Primary!.WorkingArea;
+        var window = windows.Add(new WindowOwned
+        {
+            Content = new Border(),
+            WindowStartupLocation = WindowStartupLocation.Manual,
+            Position = new PixelPoint(area.Right - 100, area.Bottom - 100),
+        });
+
+        window.Show(owner);
+        TestServiceProviderFactory.Pump();
+
+        Assert.Equal(area.Right - window.ClientSize.Width, window.Position.X);
+        Assert.Equal(area.Bottom - window.ClientSize.Height, window.Position.Y);
+    }
+
+    [AvaloniaFact]
     public void Resize_AnOwnedWindowLarger_GrowsItsContent()
     {
         var content = new Border();

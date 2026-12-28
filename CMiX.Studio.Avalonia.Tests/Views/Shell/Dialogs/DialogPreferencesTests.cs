@@ -107,14 +107,14 @@ public class DialogPreferencesTests : IDisposable
     }
 
     [AvaloniaFact]
-    public void Show_TheDialogInItsWindow_ThePagesHaveTheFirstSizeOfAnOwnedWindow()
+    public void Show_TheDialogInItsWindow_ThePagesHaveTheFirstSizeOfPreferences()
     {
         var (_, dialog) = ShowInWindow();
 
         var pages = Pages(dialog);
 
-        Assert.Equal(Token("WindowOwnedWidth"), pages.Bounds.Width);
-        Assert.Equal(Token("WindowOwnedHeight"), pages.Bounds.Height);
+        Assert.Equal(Token("WindowPreferencesWidth"), pages.Bounds.Width);
+        Assert.Equal(Token("WindowPreferencesHeight"), pages.Bounds.Height);
     }
 
     [AvaloniaFact]

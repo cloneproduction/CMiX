@@ -63,6 +63,8 @@ public class GeometryScaleTests
         ["LogEntryMinWidth"] = "owner decision D3: 240, about 30 characters",
         ["WindowOwnedWidth"] = "owner question: 640, the first size of an owned window",
         ["WindowOwnedHeight"] = "owner question: 420, the first size of an owned window",
+        ["WindowPreferencesWidth"] = "owner decision: 1160, the first size of Preferences in the mockup",
+        ["WindowPreferencesHeight"] = "owner decision: 640, the first size of Preferences in the mockup",
         ["TabStripWidth"] = "owner question: 140, a width of a tab strip",
         ["AddPanelWidth"] = "owner question: 240, a width of the Add panel",
         ["PanelSyncPeersMinHeight"] = "owner question: 50, a height of the list of peers",

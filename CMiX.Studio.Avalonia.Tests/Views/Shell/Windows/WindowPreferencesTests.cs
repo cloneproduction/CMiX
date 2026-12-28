@@ -1,7 +1,9 @@
 // SPDX-FileCopyrightText: 2017-2026 CloneProduction Shanghai Company Limited and CMiX contributors
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
+using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Controls.Presenters;
 using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
 using Avalonia.Input;
@@ -90,6 +92,18 @@ public class WindowPreferencesTests : IDisposable
         var dialog = window.GetVisualDescendants().OfType<DialogPreferences>().Single();
 
         Assert.Same(preferences, dialog.DataContext);
+    }
+
+    [AvaloniaFact]
+    public void Show_Preferences_HasItsOwnFirstSize()
+    {
+        var (_, window) = Show();
+
+        var presenter = window.GetVisualDescendants().OfType<ContentPresenter>()
+            .Single(part => part.Name == "PART_ContentPresenter" && part.TemplatedParent == window);
+
+        Assert.Equal((double)Application.Current!.FindResource("WindowPreferencesWidth")!, presenter.Bounds.Width);
+        Assert.Equal((double)Application.Current!.FindResource("WindowPreferencesHeight")!, presenter.Bounds.Height);
     }
 
     [AvaloniaFact]

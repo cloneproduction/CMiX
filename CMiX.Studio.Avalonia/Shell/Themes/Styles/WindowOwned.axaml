@@ -15,6 +15,8 @@
         <Setter Property="ExtendClientAreaChromeHints" Value="NoChrome" />
         <Setter Property="ExtendClientAreaTitleBarHeightHint" Value="-1" />
         <Setter Property="ExtendClientAreaToDecorationsHint" Value="True" />
+        <Setter Property="FirstHeight" Value="{DynamicResource WindowOwnedHeight}" />
+        <Setter Property="FirstWidth" Value="{DynamicResource WindowOwnedWidth}" />
         <Setter Property="ShowInTaskbar" Value="False" />
         <Setter Property="SizeToContent" Value="WidthAndHeight" />
 
@@ -49,8 +51,8 @@
                             <Border Padding="{DynamicResource PaddingPanel}">
                                 <ContentPresenter
                                     Name="PART_ContentPresenter"
-                                    Width="{DynamicResource WindowOwnedWidth}"
-                                    Height="{DynamicResource WindowOwnedHeight}"
+                                    Width="{TemplateBinding FirstWidth}"
+                                    Height="{TemplateBinding FirstHeight}"
                                     Content="{TemplateBinding Content}"
                                     ContentTemplate="{TemplateBinding ContentTemplate}" />
                             </Border>
