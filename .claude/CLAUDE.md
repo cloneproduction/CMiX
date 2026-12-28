@@ -125,7 +125,8 @@ A schema in the chat follows these rules:
   CMiX.Core and CMiX.Foundation.
 - A class ends each subscription to an object that lives longer than itself: in `Dispose`, or when the view leaves
   the visual tree. The handler is a named method, not a lambda.
-- An async command and an `async void` method catch their errors and write them to the `Log`.
+- A failure that can be expected (a file, Redis, the clipboard) is caught where it happens and goes to the `Log` with
+  its own text. `CrashSave` logs each other error of an async command.
 - StackExchange.Redis stays on 2.8.31, the version the vvvv Redis package ships.
 - No boolean flag parameter: two named methods. No optional parameter that changes what a method does.
   No tuple across a method boundary. A test helper may return a tuple.

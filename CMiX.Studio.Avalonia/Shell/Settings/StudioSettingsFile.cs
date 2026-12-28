@@ -48,7 +48,7 @@ public sealed class StudioSettingsFile
         }
         catch (Exception ex) when (JsonSettingsFile.IsFileError(ex))
         {
-            // A disk that refuses the write loses the change, the Studio closes in every case.
+            // A disk that refuses the write throws nothing here. The next call tries again.
         }
     }
 }
