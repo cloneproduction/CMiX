@@ -9,10 +9,13 @@ using CMiX.Core.Compositing;
 using CMiX.Core.Factories;
 using CMiX.Core.Tempo;
 using CMiX.Foundation;
+using CMiX.Foundation.Networking;
+using CMiX.Foundation.Networking.Store;
 using CMiX.Studio.Avalonia.Language;
 using CMiX.Studio.Avalonia.Preview;
 using CMiX.Studio.Avalonia.Shell.Areas;
 using CMiX.Studio.Avalonia.Shell.Logs;
+using CMiX.Studio.Avalonia.Shell.Networking;
 using CMiX.Studio.Avalonia.Shell.Settings;
 using CMiX.Studio.Avalonia.Shell.Windows;
 using CMiX.Studio.Avalonia.Tests.Support;
@@ -21,19 +24,26 @@ using CMiX.Studio.Avalonia.Tree.Badges;
 using CMiX.Studio.Avalonia.Tree.Kinds;
 using CMiX.Studio.Avalonia.Views;
 using CMiX.Studio.Avalonia.Views.Assets.Mesh;
+using CMiX.Studio.Avalonia.Views.Modulation;
+using CMiX.Studio.Avalonia.Views.Presets;
 using CMiX.Studio.Avalonia.Views.Preview;
 using CMiX.Studio.Avalonia.Views.Shell.Dialogs;
+using CMiX.Studio.Avalonia.Views.Shell.Networking;
 using CMiX.Studio.Avalonia.Views.Shell.Windows;
 using CMiX.Studio.Avalonia.Views.Tempo;
+using CMiX.Studio.Avalonia.Views.Texturing;
 using CMiX.Studio.Avalonia.Views.Tree;
 using CMiX.Studio.Avalonia.Views.Tree.Badges;
 using CMiX.UI.Controls.Collection;
+using CMiX.UI.Controls.ColorPicker;
 using CMiX.UI.Controls.Texts;
+using CMiX.UI.Controls.Toggles;
 using CMiX.UI.KeyHints;
 using CMiX.UI.Language;
 using CMiX.UI.Popups.Frames;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
+using Blur = CMiX.Core.Texturing.Filters.Blur;
 using Composition = CMiX.Core.Compositing.Composition;
 using LinkClockState = CMiX.Studio.Avalonia.Views.LinkClockState;
 using MidiClockState = CMiX.Studio.Avalonia.Views.MidiClockState;
@@ -41,7 +51,7 @@ using MidiClockState = CMiX.Studio.Avalonia.Views.MidiClockState;
 namespace CMiX.Studio.Avalonia.Tests.Language;
 
 // A language that writes Play as ⟦Play⟧. A shown text with no ⟦ ⟧ is a text that nobody translates, or a text that ShownTexts misses.
-// The test reads the texts and the tooltips of the views, not the menus and the popups: they open on a press.
+// The test reads the texts and the tooltips of the views. It opens four popups: the color, the texture, the presets and the modulators.
 public class PseudoLanguageTests : IDisposable
 {
     private const string ViewsFolder = "CMiX.Studio.Avalonia/Views/";
@@ -55,13 +65,13 @@ public class PseudoLanguageTests : IDisposable
         ("Compositing/ToolbarComposable", "in the toolbar of the tree, which is always hidden"),
         ("Tree/ToolbarProjectTree", "always hidden"),
         ("Shell/Dialogs/DialogMessage", "opens on a question to the user"),
-        ("Shell/Menus/PanelAddTypes", "the content of a popup"),
         ("Texturing/Texture", "it only picks the view of a texture source, and the test opens each of them"),
     ];
 
     private readonly TestWindows windows = new();
     private readonly HashSet<(string View, string Text)> found = [];
     private readonly HashSet<string> opened = [];
+    private readonly HashSet<string> translated = [];
 
     public void Dispose()
     {
@@ -144,7 +154,14 @@ public class PseudoLanguageTests : IDisposable
 
     private void Read(Control control, string? text)
     {
-        if (text is null || !text.Any(char.IsLetter) || text.Contains('⟦') || StaysInEnglish(control, text))
+        if (text is null || !text.Any(char.IsLetter))
+            return;
+        if (text.Contains('⟦'))
+        {
+            translated.Add(text);
+            return;
+        }
+        if (StaysInEnglish(control, text))
             return;
 
         found.Add((ViewOf(control), text));
@@ -211,6 +228,76 @@ public class PseudoLanguageTests : IDisposable
         Show(new PanelPreview(), provider.GetRequiredService<PreviewReceivers>().ReceiverOf("cmix-test-no-sender"));
     }
 
+    // The names of the peers have no letter, so each other text of the panel is a text of CMiX.
+    private void ShowTheSyncWithTwoPeersAndAnError(IServiceProvider provider)
+    {
+        var setup = provider.GetRequiredService<SyncSetup>();
+        // Port 1 fails at once. The endpoint line keeps the options of the stopped peer.
+        setup.Peer.Start(SyncOptions.Defaults with { Port = 1, KeyPrefix = "cmix:test-pseudo" });
+        setup.Peer.Stop();
+        TestServiceProviderFactory.Pump();
+        setup.Peer.Peers.Add(new PeerInfo("1", "1", "studio", "10.0.0.1", StreamPosition.Zero, SyncProtocol.Version));
+        setup.Peer.Peers.Add(new PeerInfo("2", "2", "engine", "10.0.0.2", StreamPosition.Zero, SyncProtocol.Version));
+        setup.Peer.ErrorMessage = "No connection";
+        Show(new PanelSync(), setup);
+
+        AssertTranslated("⟦studio⟧", "⟦engine⟧", "⟦Sync error: No connection⟧", "⟦127.0.0.1:1 db 0, user default from file⟧");
+    }
+
+    private void ShowThePopups(IServiceProvider provider)
+    {
+        var factory = provider.GetRequiredService<ControlFactory>();
+        ShowOpen(new CMiX.Studio.Avalonia.Views.SolidColor(), factory.Create(typeof(CMiX.Core.Texturing.Sources.SolidColor)),
+            view => view.GetVisualDescendants().OfType<SelectorColor>().First().GetVisualDescendants().OfType<ToggleButtonPopup>().First().Open());
+        ShowOpen(new SelectorTexture(), factory.Create(typeof(CMiX.Core.Texturing.Texture)),
+            view => view.GetVisualDescendants().OfType<ToggleButtonPopup>().First().Open());
+
+        var blur = (Blur)factory.Create(typeof(Blur));
+        blur.ModulatorManager.AddItem(typeof(CMiX.Core.Modulation.Modulators.RandomModulator));
+        ShowOpen(new CMiX.Studio.Avalonia.Views.Blur(), blur, view =>
+        {
+            var button = view.GetVisualDescendants().OfType<ButtonModulatorAssign>().First(assign => assign.IsEffectivelyVisible).FindControl<Button>("assignButton")!;
+            button.Flyout!.ShowAt(button);
+        });
+
+        AssertTranslated("⟦Unassign⟧");
+        Assert.Contains("Shell/Menus/PanelAddTypes", opened);
+    }
+
+    // The texts of a popup are in the window while it is open.
+    private void ShowOpen(Control view, object item, Action<Control> open)
+    {
+        view.DataContext = item;
+        var window = windows.Add(new Window { Content = view, Width = 1200, Height = 900 });
+        window.Show();
+        TestServiceProviderFactory.Pump();
+        var before = window.GetVisualDescendants().OfType<PopupSurface>().Count();
+
+        open(view);
+        TestServiceProviderFactory.Pump();
+
+        Assert.True(window.GetVisualDescendants().OfType<PopupSurface>().Count() > before, $"The popup of {view.GetType().Name} is not open.");
+        Read(window);
+    }
+
+    // The presets of the inspected Blur, with the warning of a name that is not allowed.
+    private void ShowThePresetsWithAWarning(MainWindow window, Main viewModel)
+    {
+        viewModel.ProjectTree.Inspect(viewModel.ProjectTree.VisibleNodes().First(node => node.Item is Blur));
+        TestServiceProviderFactory.Pump();
+        var selector = window.GetVisualDescendants().OfType<SelectorPreset>().First(preset => preset.IsEffectivelyVisible);
+        selector.Toggle.Open();
+        TestServiceProviderFactory.Pump();
+        Assert.False(selector.ShaderPreset!.TrySavePreset("1/2"));
+        Read(window);
+        selector.Toggle.IsChecked = false;
+
+        AssertTranslated("⟦A preset name can not hold \"/\".⟧");
+    }
+
+    // An empty place shows no text, so the test names the texts that must be there.
+    private void AssertTranslated(params string[] texts) => Assert.All(texts, text => Assert.Contains(text, translated));
+
     private static BadgesState FourKindsAndAMissingFile()
     {
         var badges = new BadgesState();
@@ -242,7 +329,7 @@ public class PseudoLanguageTests : IDisposable
         layer.ModelEntityManager.AddItem(typeof(CMiX.Core.Entities.TextEntity));
         layer.CameraManager.AddItem(typeof(CMiX.Core.Rendering.Cameras.Camera));
         layer.LightManager.AddItem(typeof(CMiX.Core.Rendering.Lights.LightEntity));
-        layer.TextureModifierManager.AddItem(typeof(CMiX.Core.Texturing.Filters.Blur));
+        layer.TextureModifierManager.AddItem(typeof(Blur));
         layer.Mask.IsMask.Value = true;
         Read(window);
         TestServiceProviderFactory.ExpandAll(viewModel.ProjectTree);
@@ -253,6 +340,8 @@ public class PseudoLanguageTests : IDisposable
             viewModel.ProjectTree.Inspect(node);
             Read(window);
         }
+
+        ShowThePresetsWithAWarning(window, viewModel);
 
         foreach (var choice in PanelChoice.All.Where(choice => choice != PanelChoice.Inspector && choice != PanelChoice.Tree))
         {
@@ -297,6 +386,8 @@ public class PseudoLanguageTests : IDisposable
 
         ShowTheViewsOfTheCore(provider);
         ShowTheViewsOfAPart(provider);
+        ShowTheSyncWithTwoPeersAndAnError(provider);
+        ShowThePopups(provider);
         ShowTheMainWindow(window, viewModel);
         ShowTheOwnedWindows(window, provider);
 
