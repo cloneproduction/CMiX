@@ -321,19 +321,18 @@ public class ListCardModifierTests : IDisposable
     }
 
     [AvaloniaFact]
-    public void Click_TheTriangleOfACard_OpensAndClosesItAndSelectsNothing()
+    public void Click_TheTriangleOfACard_SelectsThatItemAndOpensAndClosesTheCard()
     {
         var (manager, window, view) = Show(2);
         var first = manager.ManagerData.Items[0];
-        var selected = manager.SelectedItem;
         var panel = Items(view).Single(p => ReferenceEquals(p.DataContext, first));
         var wasExpanded = panel.IsExpanded;
 
         PointerInput.Click(window, TriangleOf(window, panel));
 
         Assert.Equal(!wasExpanded, panel.IsExpanded);
-        Assert.Same(selected, manager.SelectedItem);
-        Assert.DoesNotContain(panel, SelectedCards(view));
+        Assert.Same(first, manager.SelectedItem);
+        Assert.Equal(new[] { panel }, SelectedCards(view));
     }
 
     private static List<Card> SelectedCards(Control view) => Items(view).Where(panel => panel.IsSelected).ToList();
@@ -885,6 +884,21 @@ public class ListCardModifierTests : IDisposable
             Assert.Same(cards.Manager.ManagerData.Items[i], cards.Manager.SelectedItem);
             cards.AssertFocusOnTheSelectedCard();
         }
+    }
+
+    [AvaloniaFact]
+    public void Press_AltDownThenDeleteAfterTheTriangle_ActOnThatCard()
+    {
+        var cards = ShowInspectorCards(4, clicked: 3);
+        var items = cards.Manager.ManagerData.Items.ToArray();
+        cards.Screen.Window.Click(TriangleOf(cards.Screen.Window, Items(cards.View)[0]));
+        Assert.Same(HeaderOf(Items(cards.View)[0]), cards.Focused);
+
+        cards.Press(PhysicalKey.ArrowDown, RawInputModifiers.Alt);
+        Assert.Equal([items[1], items[0], items[2], items[3]], cards.Manager.ManagerData.Items);
+        cards.Press(PhysicalKey.Delete);
+
+        Assert.Equal([items[1], items[2], items[3]], cards.Manager.ManagerData.Items);
     }
 
     [AvaloniaFact]

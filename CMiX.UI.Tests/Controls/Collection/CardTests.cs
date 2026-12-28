@@ -433,7 +433,7 @@ public class CardTests
     }
 
     [AvaloniaFact]
-    public void Click_TheTriangle_OpensAndClosesTheCardAndRaisesNoHeaderClicked()
+    public void Click_TheTriangle_RaisesHeaderClickedAndOpensAndClosesTheCard()
     {
         var item = new Card { Title = "Grid" };
         var clicks = HeaderClicks(item);
@@ -445,7 +445,7 @@ public class CardTests
         PointerInput.Click(window, OnTheTriangle(window, item));
 
         Assert.False(item.IsExpanded);
-        Assert.Empty(clicks);
+        Assert.Equal(new object?[] { "Grid", "Grid" }, clicks);
     }
 
     [AvaloniaFact]

@@ -20,7 +20,7 @@ namespace CMiX.UI.Controls.Collection;
 // It knows nothing about the model: the application sets the properties. A theme chooses which
 // parts of the header exist, so a variant is a theme and not a switch. The default theme has
 // a body that collapses, the IsChecked toggle as an eye and a close button.
-// A press on the header follows EntryPressRules, as an entry of the tree.
+// A press on the header follows EntryPressRules, as an entry of the tree, but a click on each part selects: the header gets the focus.
 public class Card : ContentControl
 {
     private Expander? _expander;
@@ -47,7 +47,7 @@ public class Card : ContentControl
         set => SetValue(IsSelectedProperty, value);
     }
 
-    // A click on the title or on the empty area of the header raises it. A list selects the item on it.
+    // A click on the header raises it, but not a click on its buttons. A list selects the item on it.
     public static readonly RoutedEvent<RoutedEventArgs> HeaderClickedEvent =
         RoutedEvent.Register<Card, RoutedEventArgs>("HeaderClicked", RoutingStrategies.Bubble);
 
@@ -221,13 +221,9 @@ public class Card : ContentControl
     }
 
     // Only the header toggle of this item raises HeaderClickedEvent. The buttons of the header and the items of the body do not.
-    // A click on the triangle only opens and closes. A key on the header has no press, so it selects.
     private void OnClick(RoutedEventArgs e)
     {
         if (!IsHeaderToggle(e.Source))
-            return;
-
-        if (_pressedPart is { } part && !EntryPressRules.ClickSelects(part))
             return;
 
         RaiseEvent(new RoutedEventArgs(HeaderClickedEvent, this));
