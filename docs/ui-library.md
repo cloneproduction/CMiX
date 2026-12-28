@@ -194,7 +194,9 @@ own XAML, for example `Title="{Binding Name.Value}"`. The test
   A section with no body above (the root of a panel, Preferences, the Gallery) keeps `CornerRadiusAll`.
   A body with no side padding gives no inset: the sections inside it take the inset of the body above.
   A view never pads its own root: the body around it gives the inset. The detail of `ListBoxRepository` is a
-  `PanelSectionBody`, and `PanelInspector` has one around every item.
+  `PanelSectionBody`, and `PanelInspector` has one around every item: no kind of item needs a template or a body of its own
+  for its margin. The header of a section has no indent. `PanelInspectorInsetTests` measures every kind of item, and
+  `ViewMarginTests` fails on `PaddingSection` or `PaddingPanel` in a view outside `Views/Shell`.
 - `StackPanelSections` sets the gap between its children: two sections next to each other are `SpacingItem` apart,
   as two entries of the tree. A section, a `ListCard` or a control with `StackPanelSections.IsGroup` is a group: a group and the part next to it are `SpacingMD` apart.
   The gap starts at the lower edge of the section, open or closed: the body of an open section is a surface of its own.

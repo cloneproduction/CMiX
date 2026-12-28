@@ -140,7 +140,7 @@ The numbers of the steps stay the same.
 | 4. The rule for the agents | 2.2, 3.2, 3.3 | Done. 2.3 is not needed: `GapRuleTests` finds a space that is added two times, above and below. The sides are checked only in the inspector (`PanelInspectorInsetTests`) |
 | 5. The proof with a new agent | 4.1, 4.2 | Done. The first run of the checks was green and the agent corrected nothing in its view. A separate measure of each gap, closed and open, found only 2, 4 and 8, and 8 at the two sides. It is one run on a filter, not on a new panel |
 | 6. The problems that the check did not see | 5.1 to 5.6 | Done. The corrections were committed before their checks, so no mistake of today went into the lists of the tests. Each check found its mistakes before the correction |
-| 7. One margin for the inspector | 6.1 to 6.4 | Waits for the go of the owner |
+| 7. One margin for the inspector | 6.1 to 6.4 | Done |
 
 ## Phase 1: fix CMiX now
 
@@ -321,7 +321,7 @@ The inspector has no margin of its own. Each kind of item brings one, and nothin
 
 | Item | Now | Cause |
 |---|---|---|
-| All 46 modifiers | 0 on the left, the right and below the title bar | No template in `PanelInspector`, so the view stands there with no body |
+| All 23 kinds of modifier, measured on each owner that accepts them (32 items) | 0 on the left, the right and below the title bar | No template in `PanelInspector`, so the view stands there with no body |
 | Text, Camera, Light | 0 below the title bar | The same |
 | The headers Mask, Filter, Geometry FX, Displacement and the Transform of the mask | 4 to the right | `Indentation`, written on each of the five |
 | Entity, Fullscreen Quad | 8, by hand | A `Border` with a padding around the Color row |
@@ -353,7 +353,7 @@ In the scratch copy `D:\scratch\CMiX\2af8ba-repo`, with every modifier, filter a
 
 | Claim | Proof |
 |---|---|
-| Every item with rows has 8 on the left, on the right and below the title bar | Measured on 168 items, before and after. Bool and text modifiers show no box that the probe knows (4 items): step 6.1 measures their text |
+| Every item with rows has 8 on the left, on the right and below the title bar | Measured on 168 items, before and after. Two kinds of modifier, Billboard and Char Writer, show nothing: they have no settings and are hidden in the menu |
 | Every header of an expander reaches both sides, with no indent | The same measure |
 | The gaps and the colors do not change | `GapRuleTests` and `SectionColorTests` pass |
 | No other view breaks | 2956 of 2958 tests of the views and the rules passed. Two failed, as they must: one expects the indent of 4, one lists three plain stacks that are gone |
@@ -372,7 +372,7 @@ One commit per step.
 
 | Step | What | Complexity | Proof | The owner looks at |
 |---|---|---|---|---|
-| 6.1 | `PanelInspectorInsetTests` takes every kind of item that the tree can show from the code, and measures left, right and top. The items that are wrong today go into a list with the reason "Step 6.2 corrects it" | 3 | It names the 46 modifiers, Text, Camera and Light | Nothing |
+| 6.1 | `PanelInspectorInsetTests` takes every kind of item that the tree can show from the code, and measures left, right and top. The items that are wrong today go into a list with the reason "Step 6.2 corrects it" | 3 | It names the 23 kinds of modifier, except Billboard and Char Writer, which have no settings, and Text, Camera and Light | Nothing |
 | 6.2 | One body in `PanelInspector`. Out go the bodies of a filter and a texture, the special style, the token `PaddingSectionBelow`, and the padding by hand in `PanelEntity`, `FullscreenQuad` and `PanelComposable` | 4 | 6.1 with an empty list, `GapRuleTests`, `SectionColorTests` | Alpha Modifier, Camera, Entity, Blur, a texture in a stack |
 | 6.3 | The indent goes: the property, the token and the five uses. `Show_FilterAndTransform_HaveTheSameIndentation` measures the place of the two headers in its place | 2 | 6.1 also measures that each header starts at 0 | Entity: Texture with Mask. Geometry with Geometry FX |
 | 6.4 | A test fails when a view outside `Views/Shell` uses `PaddingSection` or `PaddingPanel`. Its message says: the inspector gives the margin. `ui.md` and `ui-library.md` say the same | 2 | The test finds the old Color row of Entity when it is put back | The changed lines of the rule |

@@ -33,7 +33,7 @@ A control never sets the space around itself. Its parent sets it.
   | Fields that are one value, as X, Y and Z. Two settings, as Cull Mode and Transparency, are rows | `StackPanelPositioned`, `DockPanelPositioned` or `UniformGridPositioned`, with no `Spacing` | They share one line |
   | A place that shows the view of an item | `PanelSectionBody`, with no `Padding` | 8 on every side, and only one 8 below sections that end together. A section reaches the sides, with square corners |
   | A list of cards | `ListCard` | 8 between two cards, and 8 above and below the list |
-  | A view | No padding and no margin on its root | The body around it gives the space |
+  | A view | No padding and no margin on its root | The body around it gives the space. The inspector gives one margin to every item: no kind of item needs a template or a body of its own for it. The header of an expander has no indent |
 
 - A control in a header is always at the right end, in `Toggles`. `ContentCaptioned` holds the gap of a
   label and its value. A row of icon buttons is a `DockPanelPositioned` with `HorizontalSpacing`.
@@ -57,8 +57,10 @@ A control never sets the space around itself. Its parent sets it.
   `StackPanel` in a view. Correct the panel that is wrong, not the list `Allowed`: a new entry there is a question for the owner.
   `SizeLiteralTests` fails on a number in a `Margin`, a `Padding`, a `Spacing`, a size (`Width`, `Height`, `Min...`,
   `Max...`), an `Opacity` or a `StrokeThickness` in every `.axaml` file.
+  `PanelInspectorInsetTests` measures the margin of every kind of item in the inspector. `ViewMarginTests` fails on
+  `PaddingSection` or `PaddingPanel` in a view outside `Views/Shell`.
   A UI task is done only when these tests pass:
-  `dotnet test CMiX.Studio.Avalonia.Tests --filter "FullyQualifiedName~SizeLiteralTests|FullyQualifiedName~GapRuleTests|FullyQualifiedName~StackGapTests|FullyQualifiedName~StitchedSettingsTests"`.
+  `dotnet test CMiX.Studio.Avalonia.Tests --filter "FullyQualifiedName~SizeLiteralTests|FullyQualifiedName~GapRuleTests|FullyQualifiedName~StackGapTests|FullyQualifiedName~StitchedSettingsTests|FullyQualifiedName~PanelInspectorInsetTests|FullyQualifiedName~ViewMarginTests"`.
 
 ## Corners
 
