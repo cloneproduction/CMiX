@@ -9,6 +9,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.VisualTree;
 using CMiX.Studio.Avalonia.Tree;
+using CMiX.Studio.Avalonia.Tree.Add;
 using CMiX.Studio.Avalonia.Tree.Drag;
 using CMiX.Studio.Avalonia.Tree.Entries;
 using CMiX.Studio.Avalonia.Tree.Layout;
@@ -69,6 +70,18 @@ public sealed partial class PanelTreeEntries : Panel
     private double ViewHeight => scroller is { Viewport.Height: > 0 } shown ? shown.Viewport.Height : TopLevel.GetTopLevel(this)?.ClientSize.Height ?? 0;
 
     internal TreeSurfaces Surfaces => surfaces;
+
+    internal Func<TreeAddLine?>? AddLineSource
+    {
+        set => surfaces.AddLineSource = value;
+    }
+
+    // Reads the line of the Add menu again. Only a change of the tree that waits makes a rebuild.
+    internal void ShowAddLine()
+    {
+        ApplyTreeChanges();
+        surfaces.ShowAddLine();
+    }
 
     public void ShowDrag(TreeDragLook look)
     {
@@ -211,7 +224,7 @@ public sealed partial class PanelTreeEntries : Panel
         return !TreeWalk.ParentsOf(node).Prepend(node).All(filter.Shows);
     }
 
-    private TreeSearchFilter ShownFilter
+    internal TreeSearchFilter ShownFilter
     {
         get
         {
@@ -251,10 +264,17 @@ public sealed partial class PanelTreeEntries : Panel
     protected override Size ArrangeOverride(Size finalSize)
     {
         foreach (var child in Children)
-            child.Arrange(child is FrameTreeOutline outline ? outline.RectIn(finalSize.Width) : new Rect(0, ArrangeTopOf(child), finalSize.Width, HeightOf(child)));
+            child.Arrange(RectOf(child, finalSize.Width));
 
         return finalSize;
     }
+
+    private Rect RectOf(Control child, double width) => child switch
+    {
+        FrameTreeOutline outline => outline.RectIn(width),
+        FrameTreeAdd line => line.RectIn(width, EntryGap),
+        _ => new Rect(0, ArrangeTopOf(child), width, HeightOf(child))
+    };
 
     private static double TopOf(Control child) => child is FrameTreeCard { Place: { } place } ? place.Y : GetTop(child);
 

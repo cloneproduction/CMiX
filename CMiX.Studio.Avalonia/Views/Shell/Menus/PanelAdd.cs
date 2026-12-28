@@ -116,6 +116,9 @@ public sealed class PanelAdd
 
     public bool IsOpen => flyout.IsOpen;
 
+    // The add of the highlighted entry. Null when no entry is highlighted.
+    public TreeAdd? HighlightedAdd => list.HighlightedItem?.Value as TreeAdd;
+
     public event EventHandler? Opened
     {
         add => flyout.Opened += value;

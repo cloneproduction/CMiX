@@ -25,8 +25,7 @@ public sealed class TreeKindBrushConverter : IValueConverter
         if (value is not TreeNode { Category: { } category } node)
             return Brushes.Transparent;
 
-        palette ??= CategoryPalette.FromApplication();
-        var colors = palette.ForListTree(category, node.ComposableDepth);
+        var colors = ColorsOf(category, node.ComposableDepth);
         return parameter switch
         {
             DropOutline => new ImmutableSolidColorBrush(colors.DropOutline),
@@ -34,6 +33,16 @@ public sealed class TreeKindBrushConverter : IValueConverter
             InspectedHover => new ImmutableSolidColorBrush(colors.InspectedHover),
             _ => Brushes.Transparent
         };
+    }
+
+    // The colour of a row that does not exist yet.
+    public IBrush DropOutlineOf(TreeCategory category, int composableDepth) =>
+        new ImmutableSolidColorBrush(ColorsOf(category, composableDepth).DropOutline);
+
+    private TreeKindColors ColorsOf(TreeCategory category, int composableDepth)
+    {
+        palette ??= CategoryPalette.FromApplication();
+        return palette.ForListTree(category, composableDepth);
     }
 
     public object? ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture) =>

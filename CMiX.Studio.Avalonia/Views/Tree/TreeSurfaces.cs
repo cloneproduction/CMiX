@@ -1,10 +1,12 @@
 // SPDX-FileCopyrightText: 2017-2026 CloneProduction Shanghai Company Limited and CMiX contributors
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
+using System;
 using System.Collections.Generic;
 using System.Collections.Immutable;
 using System.Linq;
 using Avalonia.Controls;
+using CMiX.Studio.Avalonia.Tree.Add;
 using CMiX.Studio.Avalonia.Tree.Drag;
 using CMiX.Studio.Avalonia.Tree.Entries;
 using CMiX.Studio.Avalonia.Tree.Layout;
@@ -21,6 +23,8 @@ internal sealed class TreeSurfaces
     private readonly TreeSpareControls<FrameTreeCard> spareAreas = new();
     private readonly FrameTreeOutline outline = new() { IsHitTestVisible = false, IsVisible = false, ZIndex = TreeLayers.DropOutline };
 
+    private readonly FrameTreeAdd addLine = new() { IsHitTestVisible = false, IsVisible = false, ZIndex = TreeLayers.DropOutline };
+
     private TreeNode? selected;
     private IReadOnlySet<TreeNode> alsoSelected = ImmutableHashSet<TreeNode>.Empty;
     private TreeNode? dropTarget;
@@ -34,6 +38,11 @@ internal sealed class TreeSurfaces
     public IReadOnlyList<FrameTreeCard> Areas => areas;
 
     public FrameTreeOutline Outline => outline;
+
+    public FrameTreeAdd AddLine => addLine;
+
+    // Gives the line of the open Add menu, or null. Each new layout asks again, so the line follows every change of the rows.
+    public Func<TreeAddLine?>? AddLineSource { get; set; }
 
     public TreeNode? DropTarget => dropTarget;
 
@@ -71,6 +80,8 @@ internal sealed class TreeSurfaces
 
         if (!panel.Children.Contains(outline))
             panel.Children.Add(outline);
+        if (!panel.Children.Contains(addLine))
+            panel.Children.Add(addLine);
         ShowMarks();
     }
 
@@ -118,6 +129,15 @@ internal sealed class TreeSurfaces
         foreach (var area in areas)
             area.ShowMarks(marks);
         outline.Show(dropTarget, dropTarget is null ? null : panel.ShownPlaceOf(dropTarget));
+        ShowAddLine();
+    }
+
+    // A drag hides the line, so it never shows with the outline.
+    public void ShowAddLine()
+    {
+        var line = isDragging || dropTarget is not null ? null : AddLineSource?.Invoke();
+        if (addLine.Show(line, line?.PlaceIn(panel.LiveEntries, panel.Layout, panel.Sizes, panel.ShownFilter)))
+            panel.InvalidateArrange();
     }
 
     // An area that stays in the window keeps its control. A card that comes into the window takes a spare control first.

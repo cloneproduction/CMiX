@@ -27,6 +27,7 @@
         <ViewsTreeInputFocus:TreeKeyInput />
         <ViewsTreeInput:TreeLastPointer />
         <ViewsTreeInput:TreeMenus />
+        <ViewsTreeInput:TreeAddScreen />
         <ViewsTreeInput:TreeHints />
         <ViewsTreeInput:TreeFileDropInput />
         <ViewsTreeInputScroll:TreeEntryReveal />

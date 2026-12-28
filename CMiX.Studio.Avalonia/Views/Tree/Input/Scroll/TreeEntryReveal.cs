@@ -50,12 +50,27 @@ internal sealed class TreeEntryReveal : TreeBehavior
     // During a drag the entries show a candidate, so the place comes from its layout and not from an entry control.
     public void RevealPlace(TreePlace place)
     {
+        Context.Scroller.UpdateLayout();
+        Reveal(place.Y, place.EntryHeight);
+    }
+
+    // The line of the Add menu, with its label.
+    public void RevealAddLine()
+    {
+        Context.Scroller.UpdateLayout();
+        var line = Context.Entries.Surfaces.AddLine;
+        if (line.IsVisible)
+            Reveal(line.ShownBounds.Y, line.ShownBounds.Height);
+    }
+
+    // The smallest scroll that shows a part of the entries.
+    private void Reveal(double y, double partHeight)
+    {
         var scroller = Context.Scroller;
-        scroller.UpdateLayout();
-        var top = Context.Entries.Bounds.Y + place.Y;
+        var top = Context.Entries.Bounds.Y + y;
         var offset = scroller.Offset.Y;
         var height = scroller.Viewport.Height;
-        var target = top < offset ? top : top + place.EntryHeight > offset + height ? top + place.EntryHeight - height : offset;
+        var target = top < offset ? top : top + partHeight > offset + height ? top + partHeight - height : offset;
         Context.ScrollTo(target);
     }
 

@@ -22,6 +22,9 @@ public sealed record TreeAdd(string Id, string Header, Action? Execute, TreeCate
     // A scene that holds the existing item. Null for a new item, and for an item that no scene holds.
     public Layer? Scene { get; init; }
 
+    // An existing item goes only to the nearest scene.
+    public bool IsExistingItem { get; init; }
+
     // The kinds of rows to select when the target cannot take the entry.
     public IReadOnlyList<TreeKind> Owners { get; init; } = [];
 

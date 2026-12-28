@@ -48,7 +48,15 @@ public sealed class TreeSearchFilter
         if (toggles.ShowsVisibleOnly && (node.IsHidden || node.IsMutedBySolo))
             return false;
 
-        return node.Category switch
+        return IsKindShownBy(toggles, node.Category);
+    }
+
+    // False when a toggle hides every row of the kind.
+    public bool ShowsKind(TreeCategory category) => toggles is null || IsKindShownBy(toggles, category);
+
+    private static bool IsKindShownBy(TreeViewSettings toggles, TreeCategory? category)
+    {
+        return category switch
         {
             TreeCategory.Filter => toggles.ShowsFilters,
             TreeCategory.Entity => toggles.ShowsEntities,

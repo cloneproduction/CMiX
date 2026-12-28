@@ -39,6 +39,8 @@ internal sealed class TreeMenus : TreeBehavior
     // True while the Add menu adds at the other place. A pick that closes the menu adds later, so the value stays after the close.
     internal bool ShowsOtherPlace { get; private set; }
 
+    internal bool IsAddOpen => addWindow is not null;
+
     // Shift, the highlight or the open state of the Add menu changed.
     internal event EventHandler? ShownPlaceChanged;
 
@@ -133,6 +135,19 @@ internal sealed class TreeMenus : TreeBehavior
         ShownPlaceChanged?.Invoke(this, EventArgs.Empty);
     }
 
+    // The line of the highlighted entry in the rows of now. Null when no entry with a place is highlighted or the menu is closed.
+    internal TreeAddLine? ShownAddLine()
+    {
+        if (!IsAddOpen || tree is not { } active || !ReferenceEquals(active, addTree) || PanelAdd.HighlightedAdd is not { Category: { } category } add)
+            return null;
+
+        var target = addTarget is null ? null : TreeWalk.NearestInTree(addTarget);
+        var places = active.PlacesOf(add, target);
+        return PlaceOf(places) is { } place ? TreeAddLine.Of(place, category) : null;
+    }
+
+    private TreeAddPlace? PlaceOf(TreeAddPlaces places) => ShowsOtherPlace ? places.Other : places.Default;
+
     // Every add of the Add menu. The places are read again here, because a peer can remove the target while the menu is open:
     // then the nearest parent that is still in the tree takes the add. An open menu shows the places from the new row.
     private void AddItem(TreeAdd picked)
@@ -144,8 +159,7 @@ internal sealed class TreeMenus : TreeBehavior
             addTarget = TreeWalk.NearestInTree(addTarget);
 
         var add = active.GetAddGroups(addTarget).SelectMany(group => group.Leaves).FirstOrDefault(add => add.Id == picked.Id);
-        var place = ShowsOtherPlace ? add?.Places.Other : add?.Places.Default;
-        if (add is not null && place is not null && active.AddItemAndSelect(add, place, Context.Entries.IsHiddenByToggle) is { } row)
+        if (add is not null && PlaceOf(add.Places) is { } place && active.AddItemAndSelect(add, place, Context.Entries.IsHiddenByToggle) is { } row)
             addTarget = row;
 
         if (PanelAdd.IsOpen)

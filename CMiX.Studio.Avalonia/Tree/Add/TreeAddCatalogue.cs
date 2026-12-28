@@ -120,6 +120,19 @@ public sealed class TreeAddCatalogue
             .ToList();
     }
 
+    // The places of one entry from the target. Every row can change while a menu is open, so the line of the menu reads them again.
+    public static TreeAddPlaces PlacesOf(TreeAdd add, TreeNode target)
+    {
+        if (add.Type is not { } type || add.Group is not null)
+            return TreeAddPlaces.None;
+
+        if (!add.IsExistingItem)
+            return TreeAddPlaces.For(target, type);
+
+        var place = TreeAddPlaces.InNearestScene(target, ContentCategoryOf(type));
+        return new TreeAddPlaces(place, place);
+    }
+
     // Adds a new item of the type at the place. One undo step.
     public void AddAt(TreeAddPlace place, Type type)
     {
@@ -182,6 +195,7 @@ public sealed class TreeAddCatalogue
         {
             EnglishHeader = (item as IPrefab)?.Name.Value ?? string.Empty,
             Type = item.GetType(),
+            IsExistingItem = true,
             Scene = scene,
             Places = new TreeAddPlaces(place, place)
         };

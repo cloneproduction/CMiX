@@ -119,6 +119,9 @@ public sealed partial class ProjectTree : ObservableObject, IDisposable, ITreeNo
     // No node gives the adds of the root stack.
     public IReadOnlyList<TreeAddGroup> GetAddGroups(TreeNode? node) => adds.GroupsFor(node ?? root);
 
+    // No node gives the places from the root stack.
+    public TreeAddPlaces PlacesOf(TreeAdd add, TreeNode? node) => TreeAddCatalogue.PlacesOf(add, node ?? root);
+
     // Runs the add at one of its places, as one undo step, and selects the new row under the owner row that the add used. A group can have two rows.
     // Gives the new row. When it is hidden, the selection and the cursor stay and the result is null.
     public TreeNode? AddItemAndSelect(TreeAdd add, TreeAddPlace place, Func<TreeNode, bool> isHidden)
