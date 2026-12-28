@@ -35,7 +35,7 @@
     <value>添加</value>
   </data>
   <data name="Add Alpha" xml:space="preserve">
-    <value>添加 Alpha</value>
+    <value>添加透明度</value>
   </data>
   <data name="Add Assets: {0}" xml:space="preserve">
     <value>添加资源：{0}</value>
@@ -112,14 +112,17 @@
   <data name="All Below" xml:space="preserve">
     <value>下方所有层</value>
   </data>
+  <data name="Alpha" xml:space="preserve">
+    <value>透明度</value>
+  </data>
   <data name="Alpha Blend" xml:space="preserve">
-    <value>Alpha 混合</value>
+    <value>透明混合</value>
   </data>
   <data name="Alpha From" xml:space="preserve">
-    <value>Alpha 来源</value>
+    <value>透明度来源</value>
   </data>
   <data name="Alpha Modifier" xml:space="preserve">
-    <value>Alpha 修改器</value>
+    <value>透明度修改器</value>
   </data>
   <data name="AlphaBlend|Add" xml:space="preserve">
     <value>线性减淡</value>
@@ -1123,7 +1126,7 @@
     <value>光泽度</value>
   </data>
   <data name="Glow Alpha" xml:space="preserve">
-    <value>发光 Alpha</value>
+    <value>发光透明度</value>
   </data>
   <data name="Glow Falloff" xml:space="preserve">
     <value>发光衰减</value>
@@ -1363,7 +1366,7 @@
     <value>反转</value>
   </data>
   <data name="Invert Alpha" xml:space="preserve">
-    <value>反转 Alpha</value>
+    <value>反转透明度</value>
   </data>
   <data name="Invert Black" xml:space="preserve">
     <value>反转黑色</value>
@@ -1681,7 +1684,7 @@
     <value>贴图</value>
   </data>
   <data name="Map Alpha" xml:space="preserve">
-    <value>映射 Alpha</value>
+    <value>映射透明度</value>
   </data>
   <data name="Map Blue" xml:space="preserve">
     <value>映射蓝色</value>
@@ -2695,7 +2698,7 @@
     <value>棕褐色</value>
   </data>
   <data name="Set Alpha" xml:space="preserve">
-    <value>设置 Alpha</value>
+    <value>设置透明度</value>
   </data>
   <data name="Settings" xml:space="preserve">
     <value>设置</value>
@@ -2719,7 +2722,7 @@
     <value>形状</value>
   </data>
   <data name="Shape Alpha" xml:space="preserve">
-    <value>影响 Alpha</value>
+    <value>影响透明度</value>
   </data>
   <data name="Shape Angle" xml:space="preserve">
     <value>形状角度</value>
@@ -3181,7 +3184,7 @@
     <value>平移修改器</value>
   </data>
   <data name="Transparency" xml:space="preserve">
-    <value>透明度</value>
+    <value>透明模式</value>
   </data>
   <data name="Tree" xml:space="preserve">
     <value>树</value>
