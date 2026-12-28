@@ -717,14 +717,15 @@ The panels are the side panels of the window, in the reading order of the area t
 
 Every tree shortcut but `Tree.Open`, `Tree.ClearSearch` and `List.Add` has one condition. The keyboard focus comes first: the shortcut works while the tree has the focus, with the pointer anywhere. It also works while the pointer is over the tree and no other panel has the focus, for example after a click on an empty part of the window. While a control of another panel has the focus, the pointer over the tree is not enough: click the tree first. `List.Add` works in that case too: the Add panel opens in the tree under the pointer, but not while a popup is open. No tree shortcut works while a text box has the focus. No tree shortcut works while an entry is dragged, but `Tree.Expand`, which then opens or closes the entry under the pointer. `Tree.Open`, Enter and the arrow keys need the focus in the tree. The file holds every default since its first save, so a default of an earlier version that is still in the file gives the default of now: a `List.Duplicate` of Ctrl+D becomes Shift+D, and a `List.Rename` of F2 becomes Ctrl+R. The six `List` names had the scope `Tree` in earlier versions. A file with an old name gives its gesture to the `List` name, and the next save writes the `List` name. When the file has both names, the `List` name wins.
 
-The Keymap page of Preferences edits the shortcuts and saves each change to the file at once, and a missing file is created on save. A red dot marks a gesture that two commands of one scope have, and its tooltip names the other command.
+The Keymap page of Preferences edits the shortcuts and saves each change to the file at once, and a missing file is created on save. A red "!" marks a gesture that two commands of one scope have, and its tooltip names the other command.
 
 The page draws a keyboard above the lists (`PanelShortcutKeyboard`, with its state in `ShortcutKeyboard`):
 
-- Tree, List or Curve picks the place. The keyboard and the lists show its shortcuts and those that work everywhere. The List keys also work in the tree.
-- A key shows its shortcut for the held modifiers. A click on Ctrl, Shift or Alt locks the modifier. The letters C, S and A mark the shortcuts that need more modifiers.
-- A click on a key, or a press of it, picks the key and lights its lines in the lists. A line under the pointer lights its key and its modifiers.
-- `KeyboardLayout` holds the keys of a US keyboard. A shortcut with another key shows in the lists only. Escape closes the window, and Tab moves the focus, so a press of them picks no key.
+- The box "Show shortcuts for" picks the Project Tree or the Curve Editor. The left list has the shortcuts of that place, and the right list has those that work everywhere. The List keys also work in the tree.
+- A key has the looks of a control: brighter (`SurfaceOn`) with a name when it does something with the shown modifiers, and faded (`OpacityDisabled`) when it has no shortcut. A dot marks a key that has more shortcuts with other modifiers. A red "!" marks a conflict.
+- A key that the user holds, a modifier that is on and the key of the line under the pointer have the white outline (`OutlineActive`). A click on Ctrl, Shift or Alt locks the modifier.
+- A key that the user holds or points at lights its lines in the lists. A press or a click scrolls the lists to the first line. Escape closes the window.
+- `KeyboardLayout` draws the keyboard of the language that Windows has now (`IKeyboardLanguage`). The American keyboard has a sign key beside Enter that gives `\`. Each other keyboard gets the European shape, with an Enter of two rows. A gesture with no key on that keyboard shows in the lists only.
 - A new command needs a short name in `ShortcutCommands.KeyLabelOf` when its label has no room on a key. `PanelShortcutKeyboardTests` fails on a cut name.
 
 The title bar of the main window is one line of `TitleBarHeight` (32): the main menu, the name of the project, the sync status and the window buttons (`TitleBarButtonWidth`, 46). `PanelTitleBar` puts the name in the middle and moves or cuts it when the sides need the room. Below a width of 640 the sync status shows its dot only. A drag of the bar moves the window. A double click maximizes it, or restores it.
@@ -1050,7 +1051,7 @@ It is a window and not a popup, so the user can copy a value from another applic
   title bar moves it. `WindowOwned` gives the title bar, the moves and the first size of the content: `FirstWidth` and `FirstHeight`.
   The theme sets them to `WindowOwnedWidth` and `WindowOwnedHeight`. Preferences sets its own, `WindowPreferencesWidth` and
   `WindowPreferencesHeight`. `WindowFit` keeps the window inside the working area of the screen when it opens.
-  The window has no least size. On the Keymap page only the lists scroll, and in a low window the page scrolls (`PanelRoomLeft`). `WindowOwnedOpener` keeps one window open. `WindowLog` uses the same two types.
+  The window has no least size. On the Keymap page only the lists scroll, and in a low window the keyboard becomes smaller (`PanelKeyboardLists`). `WindowOwnedOpener` keeps one window open. `WindowLog` uses the same two types.
 - The look: the section strip is on `SurfaceWindowBrush`. The class `text` of `TabControlVertical` gives the page
   `SurfacePanelBrush`. Each page groups its settings in `ExpanderIndented` cards on `SurfaceCardBrush`.
 - The load rule of the Sync page: `SyncSetup.LoadConnectionOnce` loads the saved values at the first show of the page.

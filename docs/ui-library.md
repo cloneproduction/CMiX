@@ -405,7 +405,6 @@ Icon     Category Muted  the icon of a category in a muted entry
 | `Accent` | The one hue of the UI: the drop line, a checked check box. |
 | `Status` | The color of a status: good, needs attention, bad. |
 | `Category` | The hue of a kind of item of the project, one for each `TreeCategory`. |
-| `Key` | The hue of a modifier key of the drawn keyboard: `KeyCtrl`, `KeyShift`, `KeyAlt`. |
 
 `Category` is a palette, not a role with places: `CategoryTexture`, `CategoryFilter`, `CategoryComposable0` to `5`.
 
@@ -428,7 +427,6 @@ Icon     Category Muted  the icon of a category in a muted entry
 | `Category` | The icon of a category (icon roles). |
 | `Label` | An icon next to a text: a tab, a menu entry, a section. |
 | `Button` | The icon of an icon button. |
-| `Key` | A modifier key of the drawn keyboard, filled with its hue: `TextKey` is the letter on it. |
 
 The states have the names of the pseudo classes of Avalonia, in the words of CMiX.
 
