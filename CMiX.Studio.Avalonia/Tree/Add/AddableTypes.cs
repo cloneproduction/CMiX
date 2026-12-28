@@ -5,10 +5,13 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
+using CMiX.Core.Entities;
 using CMiX.Core.Factories;
 using CMiX.Core.Modulation.Modifiers;
 using CMiX.Core.Modulation.Modulators;
 using CMiX.Core.Prefabs.Managers;
+using CMiX.Core.Rendering.Cameras;
+using CMiX.Core.Rendering.Lights;
 using CMiX.Core.Texturing.Filters;
 using CMiX.Core.Texturing.Sources;
 using CMiX.Studio.Avalonia.Tree.Kinds;
@@ -20,6 +23,13 @@ namespace CMiX.Studio.Avalonia.Tree.Add;
 
 public static class AddableTypes
 {
+    public static readonly IReadOnlyList<Type> EntityTypes = [typeof(Entity), typeof(FullscreenQuad), typeof(TextEntity)];
+    public static readonly IReadOnlyList<Type> CameraTypes = [typeof(Camera)];
+    public static readonly IReadOnlyList<Type> LightTypes = [typeof(LightEntity)];
+
+    // What a scene holds, in the order of the menu.
+    public static readonly IReadOnlyList<Type> ContentTypes = [.. EntityTypes, .. CameraTypes, .. LightTypes];
+
     private static readonly Dictionary<Type, IReadOnlyList<Type>> cache = [];
 
     public static IReadOnlyList<Type> ForOwner(Type ownerType) =>

@@ -5,11 +5,8 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using CMiX.Core.Compositing;
-using CMiX.Core.Entities;
 using CMiX.Core.Prefabs;
 using CMiX.Core.Prefabs.Managers;
-using CMiX.Core.Rendering.Cameras;
-using CMiX.Core.Rendering.Lights;
 using CMiX.Core.Texturing.Filters;
 using CMiX.Core.Texturing.Sources;
 using CMiX.Foundation;
@@ -25,9 +22,6 @@ namespace CMiX.Studio.Avalonia.Tree.Add;
 // The headers are in the language of the application. The ids come from the English names.
 public sealed class TreeAddCatalogue
 {
-    private static readonly Type[] ContentTypes = [typeof(Entity), typeof(FullscreenQuad), typeof(TextEntity), typeof(Camera), typeof(LightEntity)];
-    private static readonly Type[] EntityTypes = [typeof(Entity), typeof(FullscreenQuad), typeof(TextEntity)];
-
     private readonly ControlRepository repository;
     private readonly StackRules stackRules;
 
@@ -68,7 +62,7 @@ public sealed class TreeAddCatalogue
             return new TreeAddGroup("group.add-" + name.ToLowerInvariant(), UiText.Of(name), kind, categories) { EnglishHeader = name };
         }
 
-        var content = ContentTypes.Select(type =>
+        var content = AddableTypes.ContentTypes.Select(type =>
         {
             var entry = AddableTypes.ContentEntryOf(type);
             return Entry(entry.Id, entry.Label, UiText.Of(entry.Label), ContentCategoryOf(type));
@@ -126,44 +120,29 @@ public sealed class TreeAddCatalogue
         return available;
     }
 
-    // A stack takes groups, scenes, textures and filters. A content goes into a new scene of the stack.
+    // GroupsFor gives the header and the kind.
     private IEnumerable<TreeAdd> AddsOf(TreeList list)
     {
-        var manager = list.Manager;
-        int EndOfList() => manager.ManagerData.Items.Count;
-
-        if (TreeDropRules.IsStack(list))
-            return
-            [
-                Add(TreeAddIds.Composition, () => stackRules.AddItem(manager, typeof(Composition), EndOfList())),
-                Add(TreeAddIds.Layer, () => stackRules.AddItem(manager, typeof(Layer), EndOfList())),
-                .. TypeAdds(AddableTypes.ForInterface(typeof(ITextureSource)), type => () => stackRules.AddItem(manager, type, EndOfList())),
-                .. TypeAdds(AddableTypes.ForInterface(typeof(ITextureFilter)), type => () => stackRules.AddItem(manager, type, EndOfList())),
-                .. ContentTypes.Select(type => Add(AddableTypes.ContentEntryOf(type).Id, () => stackRules.AddItemInNewScene(manager, type, EndOfList()))),
-            ];
-
         // The inspector adds the texture of an input.
         if (list.Group is TextureInputsGroup)
             return [];
 
-        Func<Type, Action> addTo = type => () => manager.AddItem(type);
-        return list.Category switch
-        {
-            TreeCategory.Entity => EntityTypes.Select(type => Add(AddableTypes.ContentEntryOf(type).Id, addTo(type))),
-            TreeCategory.Camera => [Add(TreeAddIds.Camera, addTo(typeof(Camera)))],
-            TreeCategory.Light => [Add(TreeAddIds.Light, addTo(typeof(LightEntity)))],
-            TreeCategory.Texture => TypeAdds(AddableTypes.ForInterface(typeof(ITextureSource)), addTo),
-            TreeCategory.Filter => TypeAdds(AddableTypes.ForInterface(typeof(ITextureFilter)), addTo),
-            TreeCategory.Modifier => TypeAdds(AddableTypes.ForOwner(list.OwnerItem.GetType()), addTo),
-            _ => [],
-        };
+        return TreeAddPlaces.TypesOf(list)
+            .Select(type => new TreeAdd(IdOf(type), string.Empty, () => AddAtEnd(list, type), Category: null, Enabled: true));
     }
 
-    // GroupsFor gives the header and the kind.
-    private static TreeAdd Add(string id, Action execute) => new(id, string.Empty, execute, Category: null, Enabled: true);
+    private static string IdOf(Type type) => TreeKinds.Of(type)?.AddId ?? TreeAddIds.ForType(type);
 
-    private static IEnumerable<TreeAdd> TypeAdds(IEnumerable<Type> types, Func<Type, Action> executeOf) =>
-        types.Select(type => Add(TreeAddIds.ForType(type), executeOf(type)));
+    private void AddAtEnd(TreeList list, Type type)
+    {
+        var manager = list.Manager;
+        if (!TreeDropRules.IsStack(list))
+            manager.AddItem(type);
+        else if (AddableTypes.ContentTypes.Contains(type))
+            stackRules.AddItemInNewScene(manager, type, manager.ManagerData.Items.Count);
+        else
+            stackRules.AddItem(manager, type, manager.ManagerData.Items.Count);
+    }
 
     // The entities, the cameras or the lights of a scene. Null when the target is not a scene.
     private static PrefabManager? SceneListOf(IReadOnlyList<TreeList> lists, TreeCategory category) =>
