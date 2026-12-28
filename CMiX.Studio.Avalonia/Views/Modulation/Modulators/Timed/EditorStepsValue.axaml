@@ -5,6 +5,7 @@
     xmlns:ui="https://github.com/cloneproduction/CMiX.UI"
     xmlns:Modulators="clr-namespace:CMiX.Core.Modulation.Modulators;assembly=CMiX.Core"
     xmlns:Views="clr-namespace:CMiX.Studio.Avalonia.Views"
+    x:CompileBindings="False"
     x:Name="editorStepsValue">
 
     <ui:StackPanelSections>

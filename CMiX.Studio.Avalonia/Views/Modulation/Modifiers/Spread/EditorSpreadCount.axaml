@@ -7,6 +7,7 @@
     xmlns:Modifiers="clr-namespace:CMiX.Core.Modulation.Modifiers;assembly=CMiX.Core"
     x:Name="editorSpreadCount"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    x:CompileBindings="False"
     d:DesignWidth="400">
 
     <Modulation:DragValueIntegerModulatable

@@ -30,8 +30,8 @@ using Xunit;
 
 namespace CMiX.Studio.Avalonia.Tests;
 
-// A binding of a command to a wrong name gives no build error and no exception. The control
-// just has no command. These tests show each view and check that its controls hold the commands of the manager.
+// In a view with x:CompileBindings="False", a binding of a command to a wrong name gives no build error and no exception.
+// The control just has no command. These tests show each view and check that its controls hold the commands of the manager.
 public class CommandBindingTests : IDisposable
 {
     private readonly TestWindows windows = new();

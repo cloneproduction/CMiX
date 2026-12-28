@@ -8,8 +8,7 @@
     xmlns:ViewsTempo="clr-namespace:CMiX.Studio.Avalonia.Views.Tempo"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     d:DesignWidth="600"
-    x:DataType="tempo:MasterBeatTempo"
-    x:CompileBindings="True">
+    x:DataType="tempo:MasterBeatTempo">
 
     <UserControl.Styles>
         <!-- Wide: one line of controls, and the status under it. -->

@@ -2,7 +2,8 @@
     x:Class="CMiX.Studio.Avalonia.Views.Tree.ToolbarProjectTree"
     xmlns="https://github.com/avaloniaui"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-    xmlns:ui="https://github.com/cloneproduction/CMiX.UI">
+    xmlns:ui="https://github.com/cloneproduction/CMiX.UI"
+    x:CompileBindings="False">
 
     <!-- The buttons of the toolbar of the lists of compositions and layers (ToolbarComposable), for the selected node
          of the tree. A button is disabled when the selected node has nothing to do for it. -->

@@ -6,6 +6,7 @@
     xmlns:ViewsCompositing="clr-namespace:CMiX.Studio.Avalonia.Views.Compositing"
     xmlns:ViewsTexturing="clr-namespace:CMiX.Studio.Avalonia.Views.Texturing"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    x:CompileBindings="False"
     d:DesignWidth="400">
 
     <ContentControl.Template>

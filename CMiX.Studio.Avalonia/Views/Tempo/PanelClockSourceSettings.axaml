@@ -4,8 +4,7 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:ui="https://github.com/cloneproduction/CMiX.UI"
     xmlns:tempo="clr-namespace:CMiX.Studio.Avalonia.Tempo"
-    x:DataType="tempo:MasterBeatTempo"
-    x:CompileBindings="True">
+    x:DataType="tempo:MasterBeatTempo">
 
     <!-- The settings of the selected source. The view locator finds the view of its state. -->
     <ui:StackPanelSections>

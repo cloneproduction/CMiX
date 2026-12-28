@@ -6,6 +6,7 @@
     xmlns:ViewsNetworking="clr-namespace:CMiX.Studio.Avalonia.Views.Shell.Networking"
     xmlns:StudioSettings="clr-namespace:CMiX.Studio.Avalonia.Shell.Settings"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    x:CompileBindings="False"
     d:DesignWidth="400"
     d:DesignHeight="600"
     Padding="{DynamicResource PaddingPanel}">

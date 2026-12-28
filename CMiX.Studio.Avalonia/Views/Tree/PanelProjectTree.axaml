@@ -8,7 +8,8 @@
     xmlns:ViewsTreeInputFocus="clr-namespace:CMiX.Studio.Avalonia.Views.Tree.Input.Focus"
     xmlns:ViewsTreeInputScroll="clr-namespace:CMiX.Studio.Avalonia.Views.Tree.Input.Scroll"
     xmlns:i="clr-namespace:Avalonia.Xaml.Interactivity;assembly=Avalonia.Xaml.Interactivity"
-    xmlns:ui="https://github.com/cloneproduction/CMiX.UI">
+    xmlns:ui="https://github.com/cloneproduction/CMiX.UI"
+    x:CompileBindings="False">
 
     <!-- The behaviors watch the tree in this order. -->
     <i:Interaction.Behaviors>

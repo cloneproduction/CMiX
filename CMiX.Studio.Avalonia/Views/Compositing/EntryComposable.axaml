@@ -4,7 +4,8 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:ui="https://github.com/cloneproduction/CMiX.UI"
     xmlns:StudioPrefabs="clr-namespace:CMiX.Studio.Avalonia.Prefabs"
-    xmlns:ViewsCompositing="clr-namespace:CMiX.Studio.Avalonia.Views.Compositing">
+    xmlns:ViewsCompositing="clr-namespace:CMiX.Studio.Avalonia.Views.Compositing"
+    x:CompileBindings="False">
 
     <!-- The entry of a composable: the kind icon when IconKey is set, the name, then the mask toggle and the visibility toggle at the right end.
          The Background takes the press on the empty area. -->

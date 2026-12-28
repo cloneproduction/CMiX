@@ -30,7 +30,8 @@ using Xunit;
 
 namespace CMiX.Studio.Avalonia.Tests;
 
-// A binding to a wrong name gives no error. The views that show an item show its name and its hidden state, and a rename writes back.
+// A binding to a wrong name gives no error in a view with x:CompileBindings="False".
+// The views that show an item show its name and its hidden state, and a rename writes back.
 // ListCardModifierTests, ButtonModulatorAssignTests and TogglesComposableTests hold the tests of the other three views.
 public class ItemBindingTests : IDisposable
 {

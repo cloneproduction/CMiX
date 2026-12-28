@@ -12,6 +12,7 @@
     xmlns:Views="clr-namespace:CMiX.Studio.Avalonia.Views"
     xmlns:StudioAreas="clr-namespace:CMiX.Studio.Avalonia.Shell.Areas"
     xmlns:StudioPrefabs="clr-namespace:CMiX.Studio.Avalonia.Prefabs"
+    x:CompileBindings="False"
     x:Name="panelSide"
     Classes="focuspanel">
 

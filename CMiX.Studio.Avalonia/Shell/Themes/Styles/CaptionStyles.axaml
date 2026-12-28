@@ -4,7 +4,8 @@
     xmlns:Modulation="clr-namespace:CMiX.Studio.Avalonia.Views.Modulation"
     xmlns:Views="clr-namespace:CMiX.Studio.Avalonia.Views"
     xmlns:ViewsText="clr-namespace:CMiX.Studio.Avalonia.Views.Text"
-    xmlns:ui="https://github.com/cloneproduction/CMiX.UI">
+    xmlns:ui="https://github.com/cloneproduction/CMiX.UI"
+    x:CompileBindings="False">
 
     <!-- An editor shows the label of its value. A caption written on the row wins. -->
     <Style Selector=":is(Modulation|UserControlModulatable):not(Modulation|ButtonModulatorAssign)">

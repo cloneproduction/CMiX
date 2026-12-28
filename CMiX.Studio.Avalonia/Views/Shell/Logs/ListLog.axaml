@@ -6,8 +6,7 @@
     xmlns:logs="clr-namespace:CMiX.Studio.Avalonia.Shell.Logs"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     d:DesignWidth="400"
-    x:DataType="logs:Log"
-    x:CompileBindings="True">
+    x:DataType="logs:Log">
 
     <!-- Every second row has a band over the whole width of the list. -->
     <UserControl.Styles>

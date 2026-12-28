@@ -2,7 +2,8 @@
     xmlns="https://github.com/avaloniaui"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:ui="https://github.com/cloneproduction/CMiX.UI"
-    xmlns:ViewsBadges="clr-namespace:CMiX.Studio.Avalonia.Views.Tree.Badges">
+    xmlns:ViewsBadges="clr-namespace:CMiX.Studio.Avalonia.Views.Tree.Badges"
+    x:CompileBindings="False">
 
     <Styles.Resources>
         <ViewsBadges:ModulatableToModulatorsConverter x:Key="ModulatableToModulators" />

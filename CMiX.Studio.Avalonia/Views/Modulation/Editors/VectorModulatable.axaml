@@ -5,6 +5,7 @@
     xmlns:CoreModulation="clr-namespace:CMiX.Core.Modulation;assembly=CMiX.Core"
     xmlns:Modulation="clr-namespace:CMiX.Studio.Avalonia.Views.Modulation"
     xmlns:ui="https://github.com/cloneproduction/CMiX.UI"
+    x:CompileBindings="False"
     x:Name="vectorModulatable">
 
     <ItemsControl

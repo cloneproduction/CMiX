@@ -6,8 +6,7 @@
     xmlns:Settings="clr-namespace:CMiX.Studio.Avalonia.Views.Shell.Settings"
     xmlns:Shortcuts="clr-namespace:CMiX.Studio.Avalonia.Shell.Settings.Shortcuts"
     x:Name="panelShortcutKeyboard"
-    x:DataType="Shortcuts:ShortcutKeyboard"
-    x:CompileBindings="True">
+    x:DataType="Shortcuts:ShortcutKeyboard">
 
     <UserControl.Resources>
         <!-- A drawn key: a surface with its content on it. The styles below give the surface of each state. -->

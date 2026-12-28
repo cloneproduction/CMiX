@@ -4,7 +4,8 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:ui="https://github.com/cloneproduction/CMiX.UI"
     xmlns:ViewsCompositing="clr-namespace:CMiX.Studio.Avalonia.Views.Compositing"
-    xmlns:Compositing="clr-namespace:CMiX.Core.Compositing;assembly=CMiX.Core">
+    xmlns:Compositing="clr-namespace:CMiX.Core.Compositing;assembly=CMiX.Core"
+    x:CompileBindings="False">
 
     <!-- The mask toggle, the solo toggle and the visibility toggle of an item, on three slots of ControlHeightXS, SpacingIcons apart.
          A slot with no button stays empty: the solo and visibility slots of a group and the mask slot of an item that is not an IComposable.

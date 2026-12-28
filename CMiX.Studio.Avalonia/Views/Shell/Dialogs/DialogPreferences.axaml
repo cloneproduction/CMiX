@@ -6,8 +6,7 @@
     xmlns:StudioSettings="clr-namespace:CMiX.Studio.Avalonia.Shell.Settings"
     xmlns:ViewsNetworking="clr-namespace:CMiX.Studio.Avalonia.Views.Shell.Networking"
     xmlns:Settings="clr-namespace:CMiX.Studio.Avalonia.Views.Shell.Settings"
-    x:DataType="StudioSettings:Preferences"
-    x:CompileBindings="True">
+    x:DataType="StudioSettings:Preferences">
 
     <!-- The order of the tabs is the order of PreferencesPage. -->
     <TabControl
