@@ -8,6 +8,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
+using Avalonia.Threading;
 using Avalonia.VisualTree;
 using CMiX.Studio.Avalonia.Shell.Areas;
 using CMiX.Studio.Avalonia.Tree;
@@ -15,25 +16,34 @@ using CMiX.Studio.Avalonia.Views.Shell.Areas;
 using CMiX.Studio.Avalonia.Views.Tree;
 using CMiX.UI.Areas;
 using CMiX.UI.Areas.Tree;
+using CMiX.UI.KeyHints;
 using CommunityToolkit.Mvvm.Input;
 
 namespace CMiX.Studio.Avalonia.Views.Shell.Keyboard;
 
 // Moves the keyboard focus between the panels of the main window (Window.NextPanel, Window.PreviousPanel) and to the tree
 // (Tree.Focus). The panels are the visible side panels (PanelSide), in the reading order of the area tree. A press in a panel
-// gives it the focus. Each panel keeps its last focused control. The focus goes back to that control, else to the first control
-// of the panel that can take the focus.
+// gives it the focus. Each panel has a current item (IFocusTarget): the cursor entry of the tree. A panel with no such part has its
+// last focused control, else its first control that can take the focus.
 // One panel is the active area, as in Cubase: it has the class active. A press in a panel, Ctrl+Tab, Ctrl+Shift+Tab and the focus
-// of a control in a panel make that panel active. The active area stays when the focus goes to a popup or to the window. When the
-// active panel leaves the window, the first panel becomes active.
+// of a control in a panel make that panel active. The active area stays when the focus goes to a popup. When the active panel
+// leaves the window, the first panel becomes active.
+// When no control has the focus, the current item of the active panel gets it. A popup, a temporary mode and another window in
+// front keep the keys.
 public sealed class PanelFocusCycle
 {
     private const string ActiveClass = "active";
 
     private readonly ProjectTree tree;
     private readonly Dictionary<PanelSide, Control> lastFocused = [];
+    private readonly Dictionary<PanelSide, IFocusTarget> lastTargets = [];
     private TopLevel? window;
     private PanelSide? active;
+
+    private bool checkIsPosted;
+
+    // The active panel had nothing to focus. The next control with the focus clears it.
+    private bool foundNoTarget;
 
     public PanelFocusCycle(ProjectTree tree)
     {
@@ -60,10 +70,48 @@ public sealed class PanelFocusCycle
         mainWindow.AddHandler(InputElement.KeyDownEvent, OnKeyDownTunnel, RoutingStrategies.Tunnel, handledEventsToo: true);
         mainWindow.AddHandler(InputElement.KeyDownEvent, OnKeyDownBubble, RoutingStrategies.Bubble);
 
+        mainWindow.LayoutUpdated += OnFocusCanBeLost;
+        if (mainWindow is Window main)
+            main.Activated += OnFocusCanBeLost;
+        if (KeyHintPointer.Of(mainWindow) is { } hints)
+            hints.HeldEnded += CheckTheFocus;
+
         Panels();
         if (active is null)
             ActivateTheFirstPanelAfterLayout();
     }
+
+    private void OnFocusCanBeLost(object? sender, EventArgs e) => CheckTheFocus();
+
+    // The check runs posted: a menu that closes or a row that goes away can still give the focus to a control.
+    private void CheckTheFocus()
+    {
+        if (checkIsPosted || foundNoTarget || HasFocusedControl())
+            return;
+
+        checkIsPosted = true;
+        Dispatcher.UIThread.Post(GiveTheFocusBack, DispatcherPriority.Input);
+    }
+
+    private void GiveTheFocusBack()
+    {
+        checkIsPosted = false;
+        if (HasFocusedControl() || AreKeysHeld() || !IsInFront() || active?.GetVisualRoot() is null)
+            return;
+
+        foundNoTarget = true;
+        FocusCurrentItem(active);
+    }
+
+    private bool HasFocusedControl() =>
+        window?.FocusManager?.GetFocusedElement() is { } focused && !ReferenceEquals(focused, window);
+
+    // A popup is open or a temporary mode runs.
+    private bool AreKeysHeld() => KeyHintPointer.Of(window)?.IsHeld == true;
+
+    // False when the Preferences or another window of the application has the keys.
+    private bool IsInFront() =>
+        window is not Window main || main.IsActive && !main.OwnedWindows.Any(owned => owned.IsActive);
 
     // Unmarks the active panel and marks this panel.
     private void Activate(PanelSide panel)
@@ -176,10 +224,21 @@ public sealed class PanelFocusCycle
 
     private void OnGotFocus(object? sender, GotFocusEventArgs e)
     {
+        if (ReferenceEquals(e.Source, window))
+        {
+            CheckTheFocus();
+            return;
+        }
+
+        foundNoTarget = false;
         if (e.Source is not Control control || PanelOf(control) is not { } panel)
             return;
 
         lastFocused[panel] = control;
+        if (control.FindAncestorOfType<IFocusTarget>(includeSelf: true) is { } target)
+            lastTargets[panel] = target;
+        else
+            lastTargets.Remove(panel);
         Activate(panel);
     }
 
@@ -213,26 +272,47 @@ public sealed class PanelFocusCycle
     public void FocusPanel(PanelSide panel)
     {
         Activate(panel);
-        if (lastFocused.TryGetValue(panel, out var last) && CanFocus(last) && panel.IsVisualAncestorOf(last) && last.Focus(NavigationMethod.Tab))
+        if (LastFocusedOf(panel) is { } last && IsInTextBox(last) && last.Focus(NavigationMethod.Tab))
             return;
 
-        FocusFirst(panel);
+        FocusCurrentItem(panel);
     }
 
-    // The first control of the content of the panel, else of its bar. In a panel of the tree, the focus then goes to the cursor entry.
-    private void FocusFirst(PanelSide panel)
+    // A text box is never the current item: the next key would type into it.
+    private void FocusCurrentItem(PanelSide panel)
     {
-        Visual content = panel.FindControl<ContentControl>("content") is { } found ? found : panel;
-        var first = FirstFocusable(content) ?? FirstFocusable(panel);
-        if (first is null || !first.Focus(NavigationMethod.Tab))
+        var last = LastFocusedOf(panel);
+        if (TargetOf(panel)?.FocusTarget(last) is { } target && target.Focus(NavigationMethod.Tab))
             return;
 
-        if (panel.GetVisualDescendants().OfType<PanelProjectTree>().Any())
-            tree.FocusTree();
+        if (last is not null && !IsInTextBox(last) && last.Focus(NavigationMethod.Tab))
+            return;
+
+        Visual content = panel.FindControl<ContentControl>("content") is { } found ? found : panel;
+        var first = FirstFocusable(content) ?? FirstFocusable(panel);
+        first?.Focus(NavigationMethod.Tab);
+    }
+
+    private Control? LastFocusedOf(PanelSide panel) =>
+        lastFocused.TryGetValue(panel, out var last) && CanFocus(last) && panel.IsVisualAncestorOf(last) ? last : null;
+
+    // The tree of the panel, else the part that held the last focused control.
+    private IFocusTarget? TargetOf(PanelSide panel)
+    {
+        if (panel.GetVisualDescendants().OfType<PanelProjectTree>().FirstOrDefault() is { } shownTree)
+            return shownTree;
+
+        if (lastTargets.TryGetValue(panel, out var target) && target is Visual part && panel.IsVisualAncestorOf(part))
+            return target;
+
+        return null;
     }
 
     private static InputElement? FirstFocusable(Visual root) =>
-        root.GetVisualDescendants().OfType<InputElement>().FirstOrDefault(CanFocus);
+        root.GetVisualDescendants().OfType<InputElement>().FirstOrDefault(element => CanFocus(element) && !IsInTextBox(element));
+
+    private static bool IsInTextBox(Visual element) =>
+        element is TextBox || element.FindAncestorOfType<TextBox>() is not null;
 
     private static bool CanFocus(InputElement element) =>
         element.Focusable && element.IsEffectivelyEnabled && element.IsEffectivelyVisible && element.GetVisualRoot() is not null;

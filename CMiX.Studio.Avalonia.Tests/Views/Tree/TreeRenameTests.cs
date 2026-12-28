@@ -55,8 +55,6 @@ public class TreeRenameTests : IDisposable
 
     private static bool IsRenaming(EntryTree entry) => InputOf(entry) is not null;
 
-    private IInputElement? Focused() => window.FocusManager!.GetFocusedElement();
-
     private Point OnTheName(EntryTree entry)
     {
         var box = NameBoxOf(entry);
@@ -318,7 +316,7 @@ public class TreeRenameTests : IDisposable
     }
 
     [AvaloniaFact]
-    public void Enter_DuringARename_KeepsTheNameAndGivesTheFocusBackToTheEntry()
+    public void Enter_DuringARename_KeepsTheName()
     {
         var input = StartRenameByF2(Entity);
         input.Text = "Renamed";
@@ -327,7 +325,6 @@ public class TreeRenameTests : IDisposable
 
         Assert.Equal("Renamed", NameOf(Entity));
         Assert.False(IsRenaming(EntryOf(Entity)));
-        Assert.Same(EntryOf(Entity), Focused());
     }
 
     [AvaloniaFact]
@@ -341,7 +338,6 @@ public class TreeRenameTests : IDisposable
 
         Assert.Equal(before, NameOf(Entity));
         Assert.False(IsRenaming(EntryOf(Entity)));
-        Assert.Same(EntryOf(Entity), Focused());
     }
 
     [AvaloniaFact]

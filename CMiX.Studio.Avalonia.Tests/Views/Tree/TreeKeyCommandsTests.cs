@@ -491,13 +491,13 @@ public class TreeKeyCommandsTests : IDisposable
     }
 
     [AvaloniaFact]
-    public void Press_ShiftAWithThePointerBesideTheTree_DoesNothing()
+    public void Press_ShiftAWithTheFocusInAnotherPanel_DoesNothing()
     {
         var (_, window, viewModel) = windows.ShowMainWindow();
         TestServiceProviderFactory.Pump();
         viewModel.ProjectTree.SelectedNode = null;
         var before = viewModel.Project.CompositionManager.ManagerData.Items.Count;
-        window.Focus();
+        window.PanelFocus!.NextPanelCommand.Execute(null);
         PointBesideTree(window);
 
         window.Press(PhysicalKey.A, RawInputModifiers.Shift);
@@ -599,11 +599,11 @@ public class TreeKeyCommandsTests : IDisposable
     }
 
     [AvaloniaFact]
-    public void Press_WBesideTheTree_OpensNoMenu()
+    public void Press_WWithTheFocusInAnotherPanel_OpensNoMenu()
     {
         var (_, window, viewModel) = windows.ShowMainWindow();
         TestServiceProviderFactory.Pump();
-        window.Focus();
+        window.PanelFocus!.NextPanelCommand.Execute(null);
         PointBesideTree(window);
 
         window.Press(PhysicalKey.W, RawInputModifiers.None);

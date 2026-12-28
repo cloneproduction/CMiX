@@ -86,7 +86,7 @@ public class PanelFocusFrameTests : IDisposable
     }
 
     [AvaloniaFact]
-    public void Frame_AfterTheFocusLeavesForTheWindow_StaysOnTheActivePanel()
+    public void Frame_AfterTheFocusLeavesForTheWindow_StaysAndTheFocusComesBack()
     {
         var screen = Show();
         screen.RightPicker.Focus();
@@ -96,7 +96,7 @@ public class PanelFocusFrameTests : IDisposable
         screen.Window.Focus();
         Settle(screen.Window);
 
-        Assert.False(screen.Window.FocusManager!.GetFocusedElement() is Visual focused && screen.Right.IsVisualAncestorOf(focused));
+        Assert.Same(screen.RightPicker, screen.Window.FocusManager!.GetFocusedElement());
         AssertActive(screen.Right);
         AssertRest(screen.Left);
     }

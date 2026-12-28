@@ -13,12 +13,13 @@ using CMiX.Studio.Avalonia.Views.Shell.Menus;
 using CMiX.Studio.Avalonia.Views.Tree.Input;
 using CMiX.Studio.Avalonia.Views.Tree.Input.Drag;
 using CMiX.Studio.Avalonia.Views.Tree.Input.Scroll;
+using CMiX.UI.Areas;
 using CMiX.UI.KeyHints;
 
 namespace CMiX.Studio.Avalonia.Views.Tree;
 
 // The screen hub of the tree. Its behaviors do the work. It gives them the context and attaches its hooks to the tree while the view is in the visual tree.
-public partial class PanelProjectTree : UserControl
+public partial class PanelProjectTree : UserControl, IFocusTarget
 {
     // While an entry drag or a grab runs, the view has this class.
     public const string DraggingClass = "dragging";
@@ -67,6 +68,9 @@ public partial class PanelProjectTree : UserControl
             StartRename = node => Requests.StartRename(node),
             ShownEntries = () => Context.Entries.ShownEntries()
         };
+
+    // The cursor entry. The last control does not change it.
+    public Control? FocusTarget(Control? last) => Requests.FocusTarget();
 
     private TreeScreenRequests Requests => Context.Part<TreeScreenRequests>();
 

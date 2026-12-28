@@ -6,7 +6,6 @@ using System.Collections.Generic;
 using System.Linq;
 using Avalonia;
 using Avalonia.Controls;
-using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Controls.Primitives;
 using Avalonia.Input;
 using Avalonia.Interactivity;
@@ -638,11 +637,8 @@ internal sealed class PopupSession : IDisposable
 
         private void FocusOpener()
         {
-            if (openedBy is { IsEffectivelyVisible: true } control && TopLevel.GetTopLevel(control) is not null && control.Focus())
-                return;
-
-            var mainWindow = (Application.Current?.ApplicationLifetime as IClassicDesktopStyleApplicationLifetime)?.MainWindow;
-            mainWindow?.Focus();
+            if (openedBy is { IsEffectivelyVisible: true } control && TopLevel.GetTopLevel(control) is not null)
+                control.Focus();
         }
     }
 }

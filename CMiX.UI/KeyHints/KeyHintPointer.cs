@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2017-2026 CloneProduction Shanghai Company Limited and CMiX contributors
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using Avalonia;
@@ -75,6 +76,9 @@ public sealed class KeyHintPointer
     // True while a temporary mode runs or a popup is open. A tooltip does not count.
     public bool IsHeld => held.Count > 0;
 
+    // The last temporary mode ended, or the last popup closed.
+    public event Action? HeldEnded;
+
     // The owner of a running temporary mode or the content of an open popup. The last hold wins over a pointer outside its owner.
     public HintHold Hold(Control owner, HoldKind kind)
     {
@@ -86,8 +90,10 @@ public sealed class KeyHintPointer
 
     internal void Release(HintHold hold)
     {
-        held.Remove(hold);
+        var isLast = held.Remove(hold) && held.Count == 0;
         Show();
+        if (isLast)
+            HeldEnded?.Invoke();
     }
 
     // The control that the pointer is on. The move handler calls it, and a test calls it for a popup that the window does not see.

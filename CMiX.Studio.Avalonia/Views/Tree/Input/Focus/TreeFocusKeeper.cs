@@ -2,92 +2,33 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 using System;
-using Avalonia;
+using System.Linq;
 using Avalonia.Controls;
 using Avalonia.Input;
-using Avalonia.Interactivity;
 using Avalonia.Threading;
 using CMiX.Studio.Avalonia.Tree;
 using CMiX.Studio.Avalonia.Tree.Nodes;
-using CMiX.UI.VisualTree;
 
 namespace CMiX.Studio.Avalonia.Views.Tree.Input.Focus;
 
-// The focus goes back to an entry of the tree after a rename or a move. TreePressFocus keeps it after a press.
+// Puts the focus on an entry of the tree. PanelFocusCycle gives a lost focus back.
 internal sealed class TreeFocusKeeper : TreeBehavior
 {
-    private ProjectTree? tree;
+    protected override void OnWatch(ProjectTree attached) => Context.Entries.LayoutUpdated += OnLayoutUpdated;
 
-    // Also true when the focus went from the tree to no control, so it can come back (see GiveTheFocusBack).
-    private bool focusIsInTree;
+    protected override void OnUnwatch() => Context.Entries.LayoutUpdated -= OnLayoutUpdated;
 
-    private bool focusCheckPosted;
-
-    protected override void OnWatch(ProjectTree attached)
+    // Only an empty tree takes the focus on its scroller. The first entry then gets the focus from it.
+    private void OnLayoutUpdated(object? sender, EventArgs e)
     {
-        tree = attached;
-        Context.Owner.AddHandler(InputElement.GotFocusEvent, OnGotFocusInTree, RoutingStrategies.Bubble, handledEventsToo: true);
-        Context.Owner.AddHandler(InputElement.LostFocusEvent, OnLostFocusInTree, RoutingStrategies.Bubble, handledEventsToo: true);
-        Context.Entries.LayoutUpdated += OnLayoutUpdated;
-    }
-
-    protected override void OnUnwatch()
-    {
-        Context.Owner.RemoveHandler(InputElement.GotFocusEvent, OnGotFocusInTree);
-        Context.Owner.RemoveHandler(InputElement.LostFocusEvent, OnLostFocusInTree);
-        Context.Entries.LayoutUpdated -= OnLayoutUpdated;
-        focusCheckPosted = false;
-        focusIsInTree = false;
-        tree = null;
-    }
-
-    private void OnGotFocusInTree(object? sender, GotFocusEventArgs e) => focusIsInTree = true;
-
-    // The next focus is known only after the event.
-    private void OnLostFocusInTree(object? sender, RoutedEventArgs e)
-    {
-        var node = EntryTree.Of(e.Source)?.DataContext as TreeNode;
-        Context.Lifetime.Post(() => GiveTheFocusBack(node), DispatcherPriority.Input);
-    }
-
-    // A rebuild takes away the entry that had the focus with no focus event, so the layout shows the lost focus.
-    private void OnLayoutUpdated(object? sender, EventArgs e) => CheckTheLostFocus();
-
-    private void CheckTheLostFocus()
-    {
-        if (!focusIsInTree || focusCheckPosted || FocusedElement() is not null)
+        var scroller = Context.Scroller;
+        var isEmpty = !Context.Entries.RealizedEntries.Any();
+        if (scroller.Focusable == isEmpty)
             return;
 
-        focusCheckPosted = true;
-        Dispatcher.UIThread.Post(() =>
-        {
-            focusCheckPosted = false;
-            if (Context.Lifetime.IsAttached)
-                GiveTheFocusBack(null);
-        }, DispatcherPriority.Input);
-    }
-
-    // A control that the user clicked keeps the focus.
-    private void GiveTheFocusBack(TreeNode? node)
-    {
-        var owner = Context.Owner;
-        if (FocusedElement() is { } focused)
-        {
-            focusIsInTree = focused is Visual visual && VisualContainment.Contains(owner, visual);
-            return;
-        }
-
-        if (focusIsInTree && (node ?? EntryToFocus()) is { } target)
-            Context.Entries.EntryOf(target)?.Focus(NavigationMethod.Tab);
-    }
-
-    // During a search, the filter can hide the selected entry, so the focus goes to the cursor entry.
-    private TreeNode? EntryToFocus()
-    {
-        if (tree is { IsSearchActive: true })
-            return tree.CursorNode;
-
-        return tree?.SelectedNode;
+        scroller.Focusable = isEmpty;
+        if (scroller.IsFocused)
+            Context.Lifetime.Post(() => Part<TreeScreenRequests>().FocusTree(), DispatcherPriority.Input);
     }
 
     public void FocusEntry(TreeNode node)
@@ -100,6 +41,4 @@ internal sealed class TreeFocusKeeper : TreeBehavior
     }
 
     public void FocusEntryLater(TreeNode node, DispatcherPriority priority) => Context.Lifetime.Post(() => FocusEntry(node), priority);
-
-    private IInputElement? FocusedElement() => TopLevel.GetTopLevel(Context.Owner)?.FocusManager?.GetFocusedElement();
 }

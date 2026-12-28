@@ -4,6 +4,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using Avalonia.Controls;
 using Avalonia.Input;
 using CMiX.Studio.Avalonia.Tree;
 using CMiX.Studio.Avalonia.Tree.Nodes;
@@ -52,16 +53,21 @@ internal sealed class TreeScreenRequests : TreeBehavior
 
     public void StartRename(TreeNode node) => Entries.EntryOf(node)?.StartRename();
 
-    public void FocusTree()
+    public void FocusTree() => FocusTarget()?.Focus(NavigationMethod.Tab);
+
+    // The cursor entry, else the first entry. A tree with no entry gives its scroller (see TreeFocusKeeper).
+    public Control? FocusTarget()
     {
         if (tree is not { } active)
-            return;
+            return null;
 
-        var node = active.TargetNode ?? Entries.ShownNodes().FirstOrDefault();
-        if (node is not null && Entries.EntryOf(node) is { } entry && entry.Focus(NavigationMethod.Tab))
-            return;
+        if (active.TargetNode is { } target && Entries.EntryOf(target) is { } entry)
+            return entry;
 
-        Entries.RealizedEntries.FirstOrDefault()?.Focus(NavigationMethod.Tab);
+        if (Entries.ShownNodes().FirstOrDefault() is { } first)
+            return Entries.EntryOf(first);
+
+        return Context.Scroller;
     }
 
     // The first entry in view cannot be the anchor, because it can close away under a parent.

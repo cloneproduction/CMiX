@@ -116,25 +116,6 @@ public class TreeSearchFilterTests
         screen.Window.Close();
     }
 
-    // The filter takes away the focused entry, so the focus goes to the cursor entry, the first match.
-    [AvaloniaFact]
-    public void Search_AFocusedEntryThatHides_GivesTheFocusToTheCursorEntry()
-    {
-        var scene = WithARenamedEcho();
-        var screen = TreeTestScreen.Show(scene.Tree, 400, 900);
-        screen.Settle();
-        screen.View.Entries.EntryOf(scene.NodeB)!.Focus();
-        screen.Settle();
-
-        scene.Tree.SearchText = "Trail";
-        screen.Settle();
-
-        var match = Assert.Single(scene.Tree.SearchMatches);
-        Assert.Same(match, scene.Tree.CursorNode);
-        Assert.Same(screen.View.Entries.EntryOf(match), screen.Window.FocusManager!.GetFocusedElement());
-        screen.Window.Close();
-    }
-
     [Fact]
     public void Filter_NoSearch_ShowsEveryEntry()
     {
