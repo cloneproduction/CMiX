@@ -86,12 +86,21 @@ public class GapRuleTests : IDisposable
         return closed.Union(DrawnGaps.MistakesIn(view)).Select(mistake => $"{name}: {mistake}").ToList();
     }
 
+    // A view of the Shell holds the bodies itself, so nothing around it gives a padding. Each other view is the content of a body.
+    private static PanelSectionBody BodyFor(Control view)
+    {
+        var body = new PanelSectionBody { StartsSurface = true, Content = view };
+        if (view.GetType().Namespace!.StartsWith("CMiX.Studio.Avalonia.Views.Shell", StringComparison.Ordinal))
+            body.Padding = default;
+        return body;
+    }
+
     private List<string> MistakesInAView(Type type, object? data)
     {
         var view = (Control)Activator.CreateInstance(type)!;
         if (data is not null)
             view.DataContext = data;
-        var behind = new Border { Background = (IBrush)Application.Current!.FindResource("SurfacePanelBrush")!, Child = new PanelSectionBody { StartsSurface = true, Content = view } };
+        var behind = new Border { Background = (IBrush)Application.Current!.FindResource("SurfacePanelBrush")!, Child = BodyFor(view) };
         var window = windows.Add(new Window { Content = behind, Width = 440, Height = 6000 });
         window.Show();
         TestServiceProviderFactory.Pump();
