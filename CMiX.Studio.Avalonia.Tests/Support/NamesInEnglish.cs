@@ -9,7 +9,7 @@ internal static class NamesInEnglish
     private static readonly (string Reason, string[] Names)[] NotTranslated =
     [
         ("the name of a product or of a format",
-            ["CMiX", "Redis", "Spout", "HAP", "BlueIOT", "LISA", "RGB", "HSV", "LUT", "FFT", "LFO", "BPM", "FPS", "FOV", "HSL", "CMYK", "CRT", "LED", "sRGB", "Oklab"]),
+            ["CMiX", "Redis", "Spout", "HAP", "BlueIOT", "LISA", "RGB", "HSV", "LUT", "FFT", "LFO", "BPM", "FPS", "HSL", "CMYK", "CRT", "LED", "sRGB", "Oklab"]),
         ("the name of the company, in the line of the copyright", ["© 2026 CloneProduction Shanghai Company Limited"]),
         ("the name of a person or of an algorithm", ["Sobel", "Aie Kick", "Reinhard", "Kuwahara", "Papari"]),
         ("the name of a game console", ["PS1"]),

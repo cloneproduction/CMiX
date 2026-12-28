@@ -1110,6 +1110,9 @@
   <data name="Forward" xml:space="preserve">
     <value>正向</value>
   </data>
+  <data name="FOV" xml:space="preserve">
+    <value>视野</value>
+  </data>
   <data name="Frequency" xml:space="preserve">
     <value>频率</value>
   </data>
