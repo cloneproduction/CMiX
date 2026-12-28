@@ -28,7 +28,7 @@ using LightEntity = CMiX.Core.Rendering.Lights.LightEntity;
 namespace CMiX.Studio.Avalonia.Tests.Views.Shell.Menus;
 
 // The context menu of an entry in the lists of entities, cameras and lights of a layer.
-// It acts on the entry that owns it, as the menu of the layer list does.
+// It acts on the entry that owns it, not on the selected entry.
 public class SlotEntryMenuTests : IDisposable
 {
     public static IEnumerable<object[]> Kinds() =>
@@ -149,6 +149,21 @@ public class SlotEntryMenuTests : IDisposable
 
         Assert.True(MenuOf(entries[0])!.IsOpen);
         Assert.False(entries[0].GetVisualDescendants().OfType<TextBoxEditable>().Single().IsEditing);
+        Assert.Equal(1, UndoCounts.StepsOf(screen.Undo));
+    }
+
+    [AvaloniaTheory]
+    [MemberData(nameof(Kinds))]
+    public void RightClick_TheSelectedEntry_KeepsTheSelectionAndAddsNoUndoStep(Type kind)
+    {
+        var screen = Show(kind);
+        var entry = screen.Entries[2];
+
+        screen.Window.RightClick(screen.Window.CenterOf(entry));
+
+        Assert.Equal(2, screen.Manager.ManagerData.SelectedIndex);
+        Assert.Equal(0, UndoCounts.StepsOf(screen.Undo));
+        Assert.True(MenuOf(entry)!.IsOpen);
     }
 
     [AvaloniaTheory]

@@ -91,15 +91,6 @@ public class ItemNameViewTests : IDisposable
         Assert.Equal(english, shown());
     }
 
-    [AvaloniaFact]
-    public void Show_TheEntryOfAComposable_FollowsTheLanguage()
-    {
-        var layer = TestServiceProviderFactory.Create().GetRequiredService<ControlFactory>().Create(typeof(Layer));
-        var entry = Show(new EntryComposable { DataContext = layer });
-
-        AssertFollowsTheLanguage(NameOf(layer), () => DisplayOf(entry));
-    }
-
     [AvaloniaTheory]
     [MemberData(nameof(ItemBindingTests.EntryTypes), MemberType = typeof(ItemBindingTests))]
     public void Show_TheEntryOfASlot_FollowsTheLanguage(Type type)

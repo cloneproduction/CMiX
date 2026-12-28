@@ -60,23 +60,4 @@ public class EntryKeyHintsTests
 
         Assert.All([hints.Disclosure, hints.KindIcon, hints.Name, hints.Empty], part => Assert.Equal("menu", part[^1].Words));
     }
-
-    [AvaloniaFact]
-    public void OfEntry_AnEntry_SelectsOnTheIconsAndTheEmptyArea()
-    {
-        var hints = EntryKeyHints.OfEntry(new Border(), new EntryContent());
-
-        Assert.Equal(new[] { "select" }, Words(hints.Empty));
-        Assert.Same(hints.Empty, hints.Disclosure);
-        Assert.Same(hints.Empty, hints.KindIcon);
-        Assert.Equal(new[] { "select", "rename" }, Words(hints.Name));
-    }
-
-    [AvaloniaFact]
-    public void OfEntry_AReadOnlyName_HasNoRename()
-    {
-        var hints = EntryKeyHints.OfEntry(new Border(), new EntryContent { IsReadOnly = true });
-
-        Assert.Equal(new[] { "select" }, Words(hints.Name));
-    }
 }

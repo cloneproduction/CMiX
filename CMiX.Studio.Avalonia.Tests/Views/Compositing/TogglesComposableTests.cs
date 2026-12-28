@@ -181,20 +181,4 @@ public class TogglesComposableTests : IDisposable
         Assert.True(mask.TranslatePoint(new Point(mask.Bounds.Width, 0), toggles)!.Value.X <= solo.TranslatePoint(new Point(0, 0), toggles)!.Value.X);
         Assert.True(solo.TranslatePoint(new Point(solo.Bounds.Width, 0), toggles)!.Value.X <= visibility.TranslatePoint(new Point(0, 0), toggles)!.Value.X);
     }
-
-    [AvaloniaFact]
-    public void Show_TheEntryOfALayer_PutsTheVisibilityAtTheFarRightAndTheMaskLeftOfIt()
-    {
-        var entry = new EntryComposable { DataContext = Create(typeof(Layer)) };
-        var window = windows.Add(new Window { Content = entry, Width = 400, Height = 60 });
-        window.Show();
-        Dispatcher.UIThread.RunJobs();
-
-        var toggles = entry.GetVisualDescendants().OfType<ToggleButton>().Where(toggle => toggle.IsEffectivelyVisible).ToList();
-        var visibility = toggles.Single(toggle => ReferenceEquals(toggle.Theme, Application.Current!.FindResource("ToggleButtonVisibility")));
-        var mask = toggles.Single(toggle => ReferenceEquals(toggle.Theme, Application.Current!.FindResource("ToggleButtonMask")));
-
-        Assert.Equal(3, toggles.Count);
-        Assert.True(mask.TranslatePoint(new Point(mask.Bounds.Width, 0), window)!.Value.X <= visibility.TranslatePoint(new Point(0, 0), window)!.Value.X);
-    }
 }

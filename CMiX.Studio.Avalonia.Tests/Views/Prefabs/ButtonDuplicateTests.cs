@@ -3,7 +3,6 @@ using Avalonia.Controls;
 using Avalonia.Headless.XUnit;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
-using CMiX.Core.Compositing;
 using CMiX.Core.Entities;
 using CMiX.Core.Prefabs.Managers;
 using CMiX.Studio.Avalonia.Tests.Support;
@@ -13,7 +12,7 @@ using Xunit;
 
 namespace CMiX.Studio.Avalonia.Tests.Views.Prefabs;
 
-// The Duplicate button sits next to the Add button of the layer and composition list, and before the move buttons of a slot.
+// The Duplicate button of a slot sits after the Add button and before the move buttons.
 public class ButtonDuplicateTests : IDisposable
 {
     private readonly TestWindows windows = new();
@@ -34,53 +33,6 @@ public class ButtonDuplicateTests : IDisposable
     private static double LeftOf(Control control, Control view) => control.TranslatePoint(new Point(0, 0), view)!.Value.X;
 
     private static string? IconOf(Button button) => (button as CMiX.UI.Controls.Buttons.ButtonIcon)?.IconKey;
-
-    [AvaloniaFact]
-    public void ToolbarDuplicateButton_ShowsTheDuplicateIcon_AndIsDisabledWithoutItems()
-    {
-        var manager = CreateManager();
-        var view = new CMiX.Studio.Avalonia.Views.Compositing.ToolbarComposable { DataContext = manager };
-        Show(view);
-        var button = ButtonIn(view, "duplicateButton");
-
-        Assert.Equal("Duplicate", IconOf(button));
-        Assert.False(button.IsEnabled);
-
-        manager.AddItem(typeof(Layer));
-        Dispatcher.UIThread.RunJobs();
-
-        Assert.True(button.IsEnabled);
-    }
-
-    [AvaloniaFact]
-    public void Show_TheDuplicateButtonOfTheToolbar_SitsRightNextToTheAddButton()
-    {
-        var manager = CreateManager();
-        manager.AddItem(typeof(Layer));
-        var view = new CMiX.Studio.Avalonia.Views.Compositing.ToolbarComposable { DataContext = manager };
-        Show(view);
-
-        var add = view.GetVisualDescendants().OfType<Button>().First(button => IconOf(button) == "Add");
-        var duplicate = ButtonIn(view, "duplicateButton");
-        var moveUp = view.GetVisualDescendants().OfType<Button>().First(button => IconOf(button) == "ArrowUp");
-
-        Assert.True(LeftOf(add, view) < LeftOf(duplicate, view));
-        Assert.True(LeftOf(duplicate, view) < LeftOf(moveUp, view));
-    }
-
-    [AvaloniaFact]
-    public void Click_TheDuplicateButtonOfTheToolbar_DuplicatesTheSelectedItem()
-    {
-        var manager = CreateManager();
-        manager.AddItem(typeof(Layer));
-        var view = new CMiX.Studio.Avalonia.Views.Compositing.ToolbarComposable { DataContext = manager };
-        Show(view);
-        var button = ButtonIn(view, "duplicateButton");
-
-        button.Command!.Execute(button.CommandParameter);
-
-        Assert.Equal(2, manager.ManagerData.Items.Count);
-    }
 
     [AvaloniaFact]
     public void SlotDuplicateButton_ShowsTheDuplicateIcon_AndIsDisabledWithoutItems()

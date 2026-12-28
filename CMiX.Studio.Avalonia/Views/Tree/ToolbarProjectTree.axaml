@@ -4,8 +4,7 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:ui="https://github.com/cloneproduction/CMiX.UI">
 
-    <!-- The buttons of the toolbar of the lists of compositions and layers (ToolbarComposable), for the selected node
-         of the tree. A button is disabled when the selected node has nothing to do for it. -->
+    <!-- The buttons that add, duplicate, move and remove the selected node of the tree. A button is disabled when the selected node has nothing to do for it. -->
     <DockPanel Height="{DynamicResource ControlHeightMD}" LastChildFill="False">
 
         <ui:ButtonIcon
