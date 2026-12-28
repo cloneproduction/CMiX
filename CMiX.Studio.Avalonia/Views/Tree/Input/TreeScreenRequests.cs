@@ -55,7 +55,7 @@ internal sealed class TreeScreenRequests : TreeBehavior
 
     public void FocusTree() => FocusTarget()?.Focus(NavigationMethod.Tab);
 
-    // The cursor entry, else the first entry. A tree with no entry gives its scroller (see TreeFocusKeeper).
+    // The cursor entry, else the first entry. A tree with no entry gives its scroller (see TreeCursorFocus).
     public Control? FocusTarget()
     {
         if (tree is not { } active)

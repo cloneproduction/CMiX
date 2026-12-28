@@ -286,6 +286,29 @@ public class TreeMenusTests : IDisposable
     }
 
     [AvaloniaFact]
+    public void ContextMenuKey_AfterADuplicate_OpensTheMenuOfTheCopy()
+    {
+        var screen = Show();
+        screen.Window.Press(PhysicalKey.D, RawInputModifiers.Shift);
+        Settle(screen.Window);
+        var copy = screen.Tree.SelectedNode!;
+        Assert.Same(screen.LayerNode(1), copy);
+
+        screen.Window.Press(PhysicalKey.ContextMenu);
+        Settle(screen.Window);
+
+        AssertMenuOnEntry(screen, copy);
+
+        PrefabEntries(screen).Single(entry => Equals(entry.Header, "Duplicate"))
+            .RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));
+        Settle(screen.Window);
+
+        Assert.Equal(5, screen.Composition.LayerManager.ManagerData.Items.Count);
+        Assert.Same(copy, screen.LayerNode(1));
+        Assert.Same(screen.LayerNode(2), screen.Tree.SelectedNode);
+    }
+
+    [AvaloniaFact]
     public void RightClick_SelectedEntryAfterDown_OpensTheMenuAtThePointerAndMovesTheCursorThere()
     {
         var screen = Show();

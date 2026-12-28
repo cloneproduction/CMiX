@@ -14,7 +14,7 @@
     <i:Interaction.Behaviors>
         <ViewsTreeInput:TreeViewStateInput />
         <ViewsTreeInput:TreeScreenRequests />
-        <ViewsTreeInputFocus:TreeFocusKeeper />
+        <ViewsTreeInputFocus:TreeCursorFocus />
         <ViewsTreeInputFocus:TreePressFocus />
         <ViewsTreeInputFocus:TreeEntryClick />
         <ViewsTreeInputDrag:TreeDragSession />

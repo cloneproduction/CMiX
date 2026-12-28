@@ -62,7 +62,7 @@ internal sealed class TreeKeyInput : TreeBehavior
 
         MoveCursor(cursor, e.Key);
         if (tree.CursorNode is { } node)
-            Part<TreeFocusKeeper>().FocusEntryLater(node, DispatcherPriority.Loaded);
+            Part<TreeCursorFocus>().FocusEntryLater(node, DispatcherPriority.Loaded);
     }
 
     private static bool IsNavigationKey(Key key) =>

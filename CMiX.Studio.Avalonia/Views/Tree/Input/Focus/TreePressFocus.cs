@@ -42,7 +42,7 @@ internal sealed class TreePressFocus : TreeBehavior
         {
             pressWasBesideEntries = false;
             if (tree?.CursorNode is { } cursor)
-                Part<TreeFocusKeeper>().FocusEntryLater(cursor, DispatcherPriority.Input);
+                Part<TreeCursorFocus>().FocusEntryLater(cursor, DispatcherPriority.Input);
             return;
         }
 

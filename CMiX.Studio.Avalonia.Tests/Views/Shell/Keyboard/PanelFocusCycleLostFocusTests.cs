@@ -243,6 +243,33 @@ public class PanelFocusCycleLostFocusTests : IDisposable
     }
 
     [AvaloniaFact]
+    public void Add_FocusInTheRows_FocusesTheNewRow()
+    {
+        Show();
+
+        Run("add, Enter");
+
+        Assert.IsType<Blur>(screen.Tree.SelectedNode!.Item);
+        Assert.Same(RowOf(screen.Tree.SelectedNode), Focused);
+    }
+
+    [AvaloniaFact]
+    public void PeerSelects_FocusInTheInspector_KeepsTheFocus()
+    {
+        Show();
+        screen.Window.PanelFocus!.FocusPanel(SideOf(PanelChoice.Inspector));
+        screen.Window.Settle();
+        var before = Focused;
+        Assert.True(SideOf(PanelChoice.Inspector).IsKeyboardFocusWithin);
+
+        screen.Composition.LayerManager.SelectedItem = screen.Layer(2);
+        TestServiceProviderFactory.Pump();
+        screen.Window.Settle();
+
+        Assert.Same(before, Focused);
+    }
+
+    [AvaloniaFact]
     public void Execute_NewProject_FocusesTheTree()
     {
         Show();

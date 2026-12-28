@@ -148,6 +148,46 @@ public class TreeFocusTests : IDisposable
     }
 
     [AvaloniaFact]
+    public void TargetNodeChanged_FocusOnAnEntry_FocusesTheNewTarget()
+    {
+        FocusEntry(Entity);
+
+        for (var i = 1; i >= 0; i--)
+        {
+            Tree.SelectedNode = Entities[i];
+            window.Settle();
+
+            Assert.Same(EntryOf(Entities[i]), Focused());
+        }
+    }
+
+    [AvaloniaFact]
+    public void TargetNodeChanged_FocusOutsideTheTree_KeepsTheFocus()
+    {
+        outside.Focus();
+        window.Settle();
+
+        Tree.SelectedNode = Entity;
+        window.Settle();
+
+        Assert.Same(outside, Focused());
+    }
+
+    [AvaloniaFact]
+    public void TargetNodeChanged_DuringARename_KeepsTheTextBox()
+    {
+        FocusEntry(Entity);
+        EntryOf(Entity).StartRename();
+        window.Settle();
+        var box = Assert.IsType<TextBox>(Focused());
+
+        Tree.SelectedNode = Entities[1];
+        window.Settle();
+
+        Assert.Same(box, Focused());
+    }
+
+    [AvaloniaFact]
     public void CursorFrame_TheCursorEntry_IsAThinFrameAtFullWidth()
     {
         Tree.CursorNode = Entity;
