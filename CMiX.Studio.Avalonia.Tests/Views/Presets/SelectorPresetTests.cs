@@ -352,6 +352,19 @@ public class SelectorPresetTests : IDisposable
     }
 
     [AvaloniaFact]
+    public void Pick_WithControlInThePresetList_Closes()
+    {
+        var screen = Show(typeof(Mosaic));
+        OpenEntryOf(screen, "Dots");
+        screen.Selector.List.Focus();
+
+        TopLevel.GetTopLevel(screen.Selector.List)!.KeyPress(Key.Enter, RawInputModifiers.Control, PhysicalKey.Enter, null);
+        TestServiceProviderFactory.Pump();
+
+        Assert.False(screen.Selector.Toggle.IsChecked);
+    }
+
+    [AvaloniaFact]
     public void ClickAdd_WithAName_WritesTheFileClosesTheListAndShowsTheName()
     {
         var screen = Show(typeof(Mosaic));

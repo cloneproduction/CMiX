@@ -2,11 +2,13 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 using System;
+using System.Linq;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Interactivity;
 using CMiX.Studio.Avalonia.Prefabs;
 using CMiX.Studio.Avalonia.Tree;
+using CMiX.Studio.Avalonia.Tree.Add;
 using CMiX.Studio.Avalonia.Tree.Nodes;
 using CMiX.Studio.Avalonia.Views.Shell.Menus;
 using CMiX.Studio.Avalonia.Views.Tree.Input.Drag;
@@ -21,6 +23,10 @@ namespace CMiX.Studio.Avalonia.Views.Tree.Input;
 internal sealed class TreeMenus : TreeBehavior
 {
     private ProjectTree? tree;
+
+    // The open Add menu: its tree, and the row that its places come from. No row is the root stack.
+    private ProjectTree? addTree;
+    private TreeNode? addTarget;
 
     private Control Host => Context.Scroller;
 
@@ -52,7 +58,35 @@ internal sealed class TreeMenus : TreeBehavior
             entry = Reveal.ShownEntryOf(node);
 
         var anchor = PopupAnchor.Point(ShortcutPoint(entry), null, Host);
-        PanelAdd.Open(PopupPlace.UnderCursor, anchor, target.GetAddGroups(target.TargetNode), new PanelAddOptions(PanelAdd.Title));
+        OpenAdd(target, PopupPlace.UnderCursor, anchor, new PanelAddOptions(PanelAdd.Title));
+    }
+
+    public void OpenAddUnderButton(ProjectTree target, PopupAnchor button) =>
+        OpenAdd(target, PopupPlace.UnderButton, button, new PanelAddOptions(PanelAdd.Title) { ShowsSearch = false });
+
+    private void OpenAdd(ProjectTree target, PopupPlace place, PopupAnchor anchor, PanelAddOptions options)
+    {
+        addTree = target;
+        addTarget = target.TargetNode;
+        PanelAdd.Open(place, anchor, target.GetAddGroups(addTarget), options with { StaysOpenWithControl = true, Add = AddItem });
+    }
+
+    // Every add of the Add menu. The places are read again here, because a peer can remove the target while the menu is open:
+    // then the nearest parent that is still in the tree takes the add. An open menu shows the places from the new row.
+    private void AddItem(TreeAdd picked)
+    {
+        if (tree is not { } active || !ReferenceEquals(active, addTree))
+            return;
+
+        if (addTarget is not null)
+            addTarget = TreeWalk.NearestInTree(addTarget);
+
+        var add = active.GetAddGroups(addTarget).SelectMany(group => group.Leaves).FirstOrDefault(add => add.Id == picked.Id);
+        if (add is not null && active.AddItemAndSelect(add, Context.Entries.IsHiddenByToggle) is { } row)
+            addTarget = row;
+
+        if (PanelAdd.IsOpen)
+            PanelAdd.ShowGroups(active.GetAddGroups(addTarget));
     }
 
     // A target entry that is not shown opens no menu.

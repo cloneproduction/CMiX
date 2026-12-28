@@ -5,7 +5,7 @@ using Avalonia.Controls;
 using Avalonia.Interactivity;
 using Avalonia.VisualTree;
 using CMiX.Studio.Avalonia.Tree;
-using CMiX.Studio.Avalonia.Views.Shell.Menus;
+using CMiX.Studio.Avalonia.Views.Tree.Input;
 using CMiX.UI.Popups.Input;
 using CMiX.UI.Popups.Placement;
 
@@ -19,14 +19,9 @@ public partial class ToolbarProjectTree : UserControl
         InitializeComponent();
     }
 
-    // The one Add panel of the tree that holds the toolbar, so the key hints of the tree see it.
-    internal PanelAdd? Panel => this.FindAncestorOfType<PanelProjectTree>()?.Context.PanelAdd;
-
     private void OnAddClick(object? sender, RoutedEventArgs e)
     {
-        if (DataContext is not ProjectTree tree || Panel is not { } panel)
-            return;
-
-        panel.Open(PopupPlace.UnderButton, PopupAnchor.Button(addButton), tree.GetAddGroups(tree.TargetNode), new PanelAddOptions(PanelAdd.Title) { ShowsSearch = false });
+        if (DataContext is ProjectTree tree && this.FindAncestorOfType<PanelProjectTree>() is { } view)
+            view.Context.Part<TreeMenus>().OpenAddUnderButton(tree, PopupAnchor.Button(addButton));
     }
 }

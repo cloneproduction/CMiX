@@ -20,7 +20,7 @@ public class PickerKeysTests
         public bool Searching => false;
         public bool IsUsable(int index) => Usable[index];
         public void Highlight(int index) => Highlighted = index;
-        public bool TryActivate(int index) => true;
+        public bool TryActivate(int index, KeyModifiers keyModifiers) => true;
         public void ClearSearch() { }
     }
 

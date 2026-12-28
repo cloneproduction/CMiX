@@ -9,7 +9,10 @@ using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
+using CMiX.Core.Compositing;
 using CMiX.Core.Prefabs;
+using CMiX.Core.Texturing.Filters;
+using CMiX.Foundation.Undo;
 using CMiX.Studio.Avalonia.Shell.Areas;
 using CMiX.Studio.Avalonia.Shell.Settings.Shortcuts;
 using CMiX.Studio.Avalonia.Tests.Support;
@@ -23,9 +26,13 @@ using CMiX.UI.KeyHints;
 using CMiX.UI.Menus;
 using CMiX.UI.Popups.Frames;
 using CMiX.UI.Popups.Placement;
+using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 using static CMiX.Studio.Avalonia.Tests.Support.TreeFixtures;
 using static CMiX.Studio.Avalonia.Tests.Support.TreeTestScreen;
+using Blur = CMiX.Core.Texturing.Filters.Blur;
+using Entity = CMiX.Core.Entities.Entity;
+using Layer = CMiX.Core.Compositing.Layer;
 
 namespace CMiX.Studio.Avalonia.Tests.Views.Tree.Input;
 
@@ -571,5 +578,323 @@ public class TreeMenusTests : IDisposable
         var scene = CreateScene([2], s => AddKinds(s.Layer));
 
         Assert.Equal(EntryMenuKind.Slot, TreeMenuKind.Of(scene.Rows<EntitiesGroup>(0)[0]));
+    }
+
+    // The Add menu opens on the pointer over the tree, with the row as the target.
+    private static void OpenAddAt(Scene screen, TreeNode? row)
+    {
+        screen.Tree.SelectedNode = row;
+        Settle(screen.Window);
+        PointOnTree(screen);
+        screen.Window.Press(PhysicalKey.A, RawInputModifiers.Shift);
+        Settle(screen.Window);
+        Assert.True(screen.View.MenuAddPanel.IsOpen);
+    }
+
+    private static TextBox SearchBoxOf(Scene screen) =>
+        screen.View.MenuAddPanel.List.GetVisualDescendants().OfType<TextBox>().Single(box => box.Name == "PART_Search");
+
+    // Types the text and presses the keys, with no wait between them.
+    private static void TypeAndEnterAtOnce(Scene screen, string text, RawInputModifiers modifiers)
+    {
+        SearchBoxOf(screen).Text = text;
+        screen.Window.KeyPressQwerty(PhysicalKey.Enter, modifiers);
+    }
+
+    private static void TypeAndEnter(Scene screen, string text, RawInputModifiers modifiers)
+    {
+        TypeAndEnterAtOnce(screen, text, modifiers);
+        Settle(screen.Window);
+    }
+
+    private static void AssertOpenWithAnEmptyField(Scene screen)
+    {
+        Assert.True(screen.View.MenuAddPanel.IsOpen);
+        Assert.Equal(string.Empty, SearchBoxOf(screen).Text ?? string.Empty);
+        Assert.True(SearchBoxOf(screen).IsFocused);
+    }
+
+    private static Type[] FiltersOf(Layer scene) => scene.TextureModifierManager.ManagerData.Items.Select(item => item.GetType()).ToArray();
+
+    private static Point PanelPlace(Scene screen) => screen.View.MenuAddPanel.Card.TranslatePoint(default, screen.Window)!.Value;
+
+    private static Entity AddEntityTo(Layer scene, string name)
+    {
+        scene.ModelEntityManager.AddItem(typeof(Entity));
+        var entity = (Entity)scene.ModelEntityManager.ManagerData.SelectedItem!;
+        entity.Name.Value = name;
+        return entity;
+    }
+
+    [AvaloniaFact]
+    public void Pick_WithControlTwice_AddsTwoItemsAndStaysOpen()
+    {
+        var screen = Show();
+        OpenAddAt(screen, screen.LayerNode(0));
+        var place = PanelPlace(screen);
+        screen.Undo.Clear();
+
+        TypeAndEnter(screen, "blur", RawInputModifiers.Control);
+        AssertOpenWithAnEmptyField(screen);
+        Assert.IsType<Blur>(screen.Tree.SelectedNode!.Item);
+        Assert.Equal(1, screen.Undo.StepCount);
+        Assert.Equal(place, PanelPlace(screen));
+
+        TypeAndEnter(screen, "mosaic", RawInputModifiers.Control);
+        AssertOpenWithAnEmptyField(screen);
+        Assert.IsType<Mosaic>(screen.Tree.SelectedNode!.Item);
+        Assert.Equal(2, screen.Undo.StepCount);
+        Assert.Equal(place, PanelPlace(screen));
+
+        Assert.Equal([typeof(Blur), typeof(Mosaic)], FiltersOf(screen.Layer(0)));
+    }
+
+    // The second add goes next to the first new row, not to the end of the list.
+    [AvaloniaFact]
+    public void Pick_WithControlTwiceWithNoWait_AddsTheSecondItemNextToTheFirst()
+    {
+        var screen = Show();
+        var filters = screen.Layer(0).TextureModifierManager;
+        filters.AddItem(typeof(Ascii));
+        filters.AddItem(typeof(Anaglyph));
+        Settle(screen.Window);
+        OpenAddAt(screen, screen.LayerNode(0).Children.Single(row => row.Item is Ascii));
+
+        TypeAndEnterAtOnce(screen, "blur", RawInputModifiers.Control);
+        TypeAndEnterAtOnce(screen, "mosaic", RawInputModifiers.Control);
+        Settle(screen.Window);
+
+        Assert.Equal([typeof(Ascii), typeof(Blur), typeof(Mosaic), typeof(Anaglyph)], FiltersOf(screen.Layer(0)));
+        AssertOpenWithAnEmptyField(screen);
+    }
+
+    [AvaloniaFact]
+    public void Click_WithControl_AddsAndKeepsTheFocusInTheSearchField()
+    {
+        var screen = Show();
+        OpenAddAt(screen, screen.LayerNode(0));
+        SearchBoxOf(screen).Text = "camera";
+        Settle(screen.Window);
+        var at = screen.Window.CenterOf(screen.View.MenuAddPanel.List.EntryVisuals[0]);
+
+        screen.Window.MouseMove(at);
+        screen.Window.MouseDown(at, MouseButton.Left, RawInputModifiers.Control);
+        screen.Window.MouseUp(at, MouseButton.Left, RawInputModifiers.Control);
+        Settle(screen.Window);
+
+        Assert.Single(screen.Layer(0).CameraManager.ManagerData.Items);
+        AssertOpenWithAnEmptyField(screen);
+    }
+
+    // The list of the menu shows what the new row takes: a camera takes Orbit, a scene does not.
+    [AvaloniaFact]
+    public void Pick_WithControl_ShowsTheAddsOfTheNewRow()
+    {
+        var screen = Show();
+        OpenAddAt(screen, screen.LayerNode(0));
+        Assert.DoesNotContain("Orbit", screen.View.MenuAddPanel.List.VisibleTexts);
+
+        TypeAndEnter(screen, "camera", RawInputModifiers.Control);
+
+        Assert.Contains("Orbit", screen.View.MenuAddPanel.List.VisibleTexts);
+    }
+
+    [AvaloniaFact]
+    public void Pick_WithControlFromThePlus_StaysOpen()
+    {
+        var screen = Show();
+        screen.View.GetVisualDescendants().OfType<ToolbarProjectTree>().Single().IsVisible = true;
+        Settle(screen.Window);
+        screen.Window.Click(screen.View.GetVisualDescendants().OfType<Button>().First(button => button.Name == "addButton"));
+        Settle(screen.Window);
+        var before = screen.Composition.LayerManager.ManagerData.Items.Count;
+
+        screen.Window.Press(PhysicalKey.ArrowDown);
+        screen.Window.Press(PhysicalKey.Enter, RawInputModifiers.Control);
+        Settle(screen.Window);
+
+        Assert.True(screen.View.MenuAddPanel.IsOpen);
+        Assert.Equal(before + 1, screen.Composition.LayerManager.ManagerData.Items.Count);
+    }
+
+    [AvaloniaFact]
+    public void ShiftA_AfterAPickByEnter_OpensAgainWithNoClick()
+    {
+        var screen = Show();
+        OpenAddAt(screen, screen.LayerNode(0));
+        TypeAndEnter(screen, "blur", RawInputModifiers.None);
+        Assert.False(screen.View.MenuAddPanel.IsOpen);
+        Assert.IsType<Blur>(screen.Tree.SelectedNode!.Item);
+
+        screen.Window.Press(PhysicalKey.A, RawInputModifiers.Shift);
+        Settle(screen.Window);
+
+        AssertOpenWithAnEmptyField(screen);
+    }
+
+    // The group has a row in the root stack and a row under the entity that wears it.
+    [AvaloniaTheory]
+    [InlineData(RawInputModifiers.None)]
+    [InlineData(RawInputModifiers.Control)]
+    public void Add_InAGroupThatAnEntityWears_SelectsTheRowUnderTheUsedOwner(RawInputModifiers modifiers)
+    {
+        var screen = Show();
+        screen.ViewModel.Project.CompositionManager.AddItem(typeof(Composition));
+        var worn = screen.ViewModel.Project.CompositionManager.ManagerData.Items.OfType<Composition>().Last();
+        AddEntityTo(screen.Layer(0), "Sphere").Texture.DiffuseTexture.TextureManager.AddExistingItem(worn);
+        Settle(screen.Window);
+        var rows = TreeWalk.AllEntries(screen.Tree.Roots).Where(row => ReferenceEquals(row.Item, worn)).ToList();
+        Assert.Equal(2, rows.Count);
+
+        foreach (var row in rows)
+        {
+            OpenAddAt(screen, row);
+            TypeAndEnter(screen, "mosaic", modifiers);
+
+            Assert.IsType<Mosaic>(screen.Tree.SelectedNode!.Item);
+            Assert.Same(row, screen.Tree.SelectedNode.Parent);
+            screen.View.MenuAddPanel.Close();
+            Settle(screen.Window);
+        }
+    }
+
+    [AvaloniaTheory]
+    [InlineData(RawInputModifiers.None)]
+    [InlineData(RawInputModifiers.Control)]
+    public void Add_AModifierWithTheToggleOff_KeepsTheSelectedRow(RawInputModifiers modifiers)
+    {
+        var screen = Show();
+        Assert.False(screen.View.ViewSettings!.ShowsModifiers);
+        var row = screen.LayerNode(0);
+        OpenAddAt(screen, row);
+        screen.Undo.Clear();
+
+        TypeAndEnter(screen, "alpha modifier", modifiers);
+
+        Assert.Single(screen.Layer(0).ModifierManager.ManagerData.Items);
+        Assert.Same(row, screen.Tree.SelectedNode);
+        Assert.Same(row, screen.Tree.TargetNode);
+        Assert.Equal(1, screen.Undo.StepCount);
+
+        // The next add starts from that row.
+        if (modifiers == RawInputModifiers.None)
+            OpenAddAt(screen, row);
+        TypeAndEnter(screen, "blur", modifiers);
+        Assert.Equal([typeof(Blur)], FiltersOf(screen.Layer(0)));
+    }
+
+    [AvaloniaFact]
+    public void Add_AModifierWithTheToggleOn_SelectsTheModifier()
+    {
+        var screen = Show();
+        screen.View.ViewSettings!.ShowsModifiers = true;
+        OpenAddAt(screen, screen.LayerNode(0));
+
+        TypeAndEnter(screen, "alpha modifier", RawInputModifiers.None);
+
+        Assert.Same(screen.Layer(0).ModifierManager.ManagerData.Items[0], screen.Tree.SelectedNode!.Item);
+    }
+
+    [AvaloniaFact]
+    public void Click_AnExistingEntry_KeepsTheFocusInTheSearchField()
+    {
+        var screen = Show();
+        AddEntityTo(screen.Layer(1), "Rock");
+        Settle(screen.Window);
+        OpenAddAt(screen, screen.LayerNode(0));
+
+        screen.Window.Click(AddEntry(screen, "Existing Entity"));
+        Settle(screen.Window);
+
+        Assert.Equal(["Rock"], screen.View.MenuAddPanel.List.VisibleTexts);
+        AssertOpenWithAnEmptyField(screen);
+    }
+
+    // Rock and Tree are in the second scene. The first scene takes them one after the other.
+    [AvaloniaFact]
+    public void Pick_WithControlInTheSubList_StaysInTheSubListWithoutTheAddedItem()
+    {
+        var screen = Show();
+        var rock = AddEntityTo(screen.Layer(1), "Rock");
+        var tree = AddEntityTo(screen.Layer(1), "Tree");
+        Settle(screen.Window);
+        OpenAddAt(screen, screen.LayerNode(0));
+        TypeAndEnter(screen, "existing entity", RawInputModifiers.None);
+        var list = screen.View.MenuAddPanel.List;
+        Assert.Equal(["Rock", "Tree"], list.VisibleTexts);
+
+        TypeAndEnter(screen, "rock", RawInputModifiers.Control);
+        AssertOpenWithAnEmptyField(screen);
+        Assert.Equal("Existing Entity", list.OpenedItem!.Text);
+        Assert.Equal(["Tree"], list.VisibleTexts);
+        Assert.Same(rock, screen.Tree.SelectedNode!.Item);
+
+        TypeAndEnter(screen, string.Empty, RawInputModifiers.Control);
+        Assert.Empty(list.VisibleTexts);
+        Assert.Equal("Existing Entity", list.OpenedItem!.Text);
+        Assert.Equal([rock, tree], screen.Layer(0).ModelEntityManager.ManagerData.Items);
+
+        screen.Window.Press(PhysicalKey.Escape);
+        Assert.Null(list.OpenedItem);
+        Assert.Equal("Existing Entity", list.VisibleTexts[list.HighlightedIndex]);
+    }
+
+    // The scene goes away while the menu is open. Its group takes the add, and the next one.
+    [AvaloniaFact]
+    public void Pick_AfterAPeerRemovedTheTarget_AddsAtTheParent()
+    {
+        var screen = Show();
+        var removed = screen.Layer(0);
+        OpenAddAt(screen, screen.LayerNode(0));
+        using (screen.Provider.GetRequiredService<ChangeOrigins>().Enter(ChangeOrigin.Peer))
+            screen.Composition.LayerManager.RemoveItem(removed);
+        Settle(screen.Window);
+
+        TypeAndEnter(screen, "blur", RawInputModifiers.Control);
+        TypeAndEnter(screen, "mosaic", RawInputModifiers.Control);
+
+        Assert.Empty(removed.TextureModifierManager.ManagerData.Items);
+        Assert.Equal([typeof(Mosaic), typeof(Blur), typeof(Layer), typeof(Layer)], screen.Composition.LayerManager.ManagerData.Items.Select(item => item.GetType()));
+    }
+
+    // With the whole project gone, the root stack takes the add.
+    [AvaloniaTheory]
+    [InlineData(RawInputModifiers.None)]
+    [InlineData(RawInputModifiers.Control)]
+    public void Pick_AfterTheProjectWasCleared_AddsAtTheTopOfTheRoot(RawInputModifiers modifiers)
+    {
+        var screen = Show();
+        var removed = screen.Layer(0);
+        var composition = screen.Composition;
+        OpenAddAt(screen, screen.LayerNode(0));
+        screen.ViewModel.Project.CompositionManager.ClearItems();
+        Settle(screen.Window);
+
+        TypeAndEnter(screen, "blur", modifiers);
+
+        Assert.Empty(removed.TextureModifierManager.ManagerData.Items);
+        Assert.DoesNotContain(composition.LayerManager.ManagerData.Items, item => item is Blur);
+        Assert.IsType<Blur>(Assert.Single(screen.ViewModel.Project.CompositionManager.ManagerData.Items));
+    }
+
+    // The removed scene took the modifier. Its group does not, so the pick adds nothing.
+    [AvaloniaFact]
+    public void Pick_AModifierAfterItsSceneWasRemoved_AddsNothing()
+    {
+        var screen = Show();
+        var removed = screen.Layer(0);
+        AddEntityTo(removed, "Sphere");
+        Settle(screen.Window);
+        var entity = (Entity)removed.ModelEntityManager.ManagerData.Items[0];
+        OpenAddAt(screen, screen.LayerNode(0).Children.Single(row => ReferenceEquals(row.Item, entity)));
+        screen.Composition.LayerManager.RemoveItem(removed);
+        Settle(screen.Window);
+        screen.Undo.Clear();
+
+        TypeAndEnter(screen, "grid modifier", RawInputModifiers.Control);
+
+        Assert.Empty(entity.ModifierManager.ManagerData.Items);
+        Assert.Equal(0, screen.Undo.StepCount);
+        Assert.True(screen.View.MenuAddPanel.IsOpen);
     }
 }

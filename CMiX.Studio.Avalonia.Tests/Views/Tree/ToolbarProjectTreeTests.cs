@@ -62,7 +62,6 @@ public class ToolbarProjectTreeTests : IDisposable
 
         public Button ButtonOf(string name) => View.GetVisualDescendants().OfType<Button>().First(button => button.Name == name);
 
-        public ToolbarProjectTree Toolbar => View.GetVisualDescendants().OfType<ToolbarProjectTree>().First();
         public PanelAdd Panel => View.MenuAddPanel;
 
         public PickerItem[] Items() => Panel.List.Groups!.SelectMany(group => group.Items).ToArray();
@@ -243,7 +242,6 @@ public class ToolbarProjectTreeTests : IDisposable
 
         var origin = button.TranslatePoint(new Point(0, 0), screen.Window)!.Value;
         var box = screen.CardBox();
-        Assert.Same(screen.View.Context.PanelAdd, screen.Toolbar.Panel);
         Assert.True(screen.Panel.IsOpen);
         Assert.Equal(PanelAdd.Title, screen.Panel.ShownTitle);
         Assert.Equal(origin.X, box.X, 0.51);

@@ -602,6 +602,21 @@ public class ListCardModifierTests : IDisposable
         Assert.IsType<Blur>(Assert.Single(manager.ManagerData.Items));
     }
 
+    [AvaloniaFact]
+    public void Pick_WithControlInTheAddPanel_ClosesIt()
+    {
+        var (manager, window, addFilter) = ShowAddFilter();
+        window.Click(addFilter);
+        Dispatcher.UIThread.RunJobs();
+        var panel = PanelAdd.Of(addFilter)!;
+
+        window.Press(PhysicalKey.Enter, RawInputModifiers.Control);
+        Dispatcher.UIThread.RunJobs();
+
+        Assert.False(panel.IsOpen);
+        Assert.Single(manager.ManagerData.Items);
+    }
+
     public static TheoryData<string> Kinds => ["modifier", "modulator", "filter"];
 
     // Two items of the kind in a shown list, and the undo cleared.

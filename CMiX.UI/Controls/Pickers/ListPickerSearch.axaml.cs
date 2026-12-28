@@ -155,7 +155,7 @@ public partial class ListPickerSearch : ListPickerBase, IPickerEntries
 
     void IPickerEntries.ClearSearch() => SearchText = string.Empty;
 
-    bool IPickerEntries.TryActivate(int index)
+    bool IPickerEntries.TryActivate(int index, KeyModifiers keyModifiers)
     {
         if (index < 0 || ItemCommand is not { } command || !command.CanExecute(Matches[index]))
             return false;

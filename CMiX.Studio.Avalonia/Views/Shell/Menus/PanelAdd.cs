@@ -8,6 +8,7 @@ using System.Linq;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
+using Avalonia.Input;
 using Avalonia.Media;
 using Avalonia.Styling;
 using Avalonia.Threading;
@@ -50,6 +51,7 @@ public sealed class PanelAdd
     private readonly ListGroupedSearch list = new() { VisibleEntries = 16 };
     private readonly CategoryToneConverter tone = new();
     private RecentAddsState? recentAdds;
+    private PanelAddOptions options = new(null);
 
     private PanelAdd()
     {
@@ -151,12 +153,14 @@ public sealed class PanelAdd
 
     // Opens the panel at a place of PopupAnchoring. The place and the anchor hold while the panel is open.
     // Only UnderCursor has an anchor entry: under a button, no entry goes on the button.
-    public void Open(PopupPlace place, PopupAnchor anchor, IReadOnlyList<TreeAddGroup> groups, PanelAddOptions options)
+    public void Open(PopupPlace place, PopupAnchor anchor, IReadOnlyList<TreeAddGroup> groups, PanelAddOptions openOptions)
     {
-        if (anchor.Target is not { } target || !Prepare(target, groups, options.Title))
+        if (anchor.Target is not { } target || !Prepare(target, groups, openOptions.Title))
             return;
 
+        options = openOptions;
         list.ShowsSearch = options.ShowsSearch;
+        list.StaysOpenWithControl = options.StaysOpenWithControl;
         hasAnchorEntry = place == PopupPlace.UnderCursor;
         anchoring = PopupAnchoring.Use(flyout, place, anchor);
 
@@ -166,8 +170,7 @@ public sealed class PanelAdd
     private bool Prepare(Control scope, IReadOnlyList<TreeAddGroup> groups, string? header)
     {
         var everyAdd = ItemsOf(groups).ToList();
-        var adds = everyAdd.Where(HasPlace).ToList();
-        if (adds.Count == 0)
+        if (!everyAdd.Any(HasPlace))
             return false;
 
         Close();
@@ -177,9 +180,28 @@ public sealed class PanelAdd
         list.KindIconKey = IconKeyOf;
         list.KindIconBrush = kind => IconBrushOf(tone, kind);
         recentAdds = RecentAddsOf(scope);
-        list.NoMatchText = text => ReasonOf(text, everyAdd);
-        list.Groups = WithRecentFirst([new PickerGroup(string.Empty, adds)], recentAdds, IdOf);
+        ShowItems(everyAdd);
         return true;
+    }
+
+    private void ShowItems(IReadOnlyList<PickerItem> everyAdd)
+    {
+        list.NoMatchText = text => ReasonOf(text, everyAdd);
+        list.Groups = WithRecentFirst([new PickerGroup(string.Empty, everyAdd.Where(HasPlace).ToList())], recentAdds, IdOf);
+    }
+
+    // Shows other groups in the open panel, with an empty search field. The list of the existing items stays when it is open.
+    public void ShowGroups(IReadOnlyList<TreeAddGroup> groups)
+    {
+        var opened = list.OpenedItem;
+        ShowItems(ItemsOf(groups).ToList());
+        list.SearchText = string.Empty;
+        if (opened is null)
+            return;
+
+        var item = list.Groups!.SelectMany(group => group.Items).FirstOrDefault(item => IdOf(item) == IdOf(opened));
+        if (item is not null)
+            list.OpenGroup(item);
     }
 
     // True when the panel marks an entry to go on the point (see AnchorEntry).
@@ -203,16 +225,25 @@ public sealed class PanelAdd
 
     private void OnPicked(object? sender, PickerPickedEventArgs e)
     {
-        var add = e.Item.Value as TreeAdd;
+        if (e.Item.Value is not TreeAdd add)
+            return;
 
         // An existing item is remembered as the entry that opened its list: Existing Camera, not Camera.001.
         if (IdOf(list.OpenedItem ?? e.Item) is { } id)
             recentAdds?.Remember(id);
 
-        Close();
+        if (list.StaysOpenWithControl && e.KeyModifiers.HasFlag(KeyModifiers.Control))
+            options.Add(add);
+        else
+            CloseThenAdd(add);
+    }
 
-        // Posted so the popup is gone before the lists change.
-        Dispatcher.UIThread.Post(() => add?.Execute?.Invoke());
+    // Posted so the popup is gone before the lists change.
+    private void CloseThenAdd(TreeAdd add)
+    {
+        var doAdd = options.Add;
+        Close();
+        Dispatcher.UIThread.Post(() => doAdd(add));
     }
 
     // The basic adds in their order, then every other add from A to Z by its shown name.

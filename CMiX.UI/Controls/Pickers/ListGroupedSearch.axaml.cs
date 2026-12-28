@@ -114,6 +114,9 @@ public partial class ListGroupedSearch : UserControl, IPickerEntries
     // The color of the kind icon of an entry, from the Kind of the group. The icon has the color of its text when it gives null.
     public Func<object?, IBrush?>? KindIconBrush { get; set; }
 
+    // True: a pick with Ctrl raises Picked and leaves the popup open. False (the default): every pick closes the popup.
+    public bool StaysOpenWithControl { get; set; }
+
     // Gives the line that shows when a search of Groups finds no entry, from the search text. The line is No match when it gives null.
     public Func<string, string?>? NoMatchText { get; set; }
 
@@ -206,8 +209,8 @@ public partial class ListGroupedSearch : UserControl, IPickerEntries
         return true;
     }
 
-    // The empty search field shows the name of the entry.
-    private void OpenGroup(PickerItem item)
+    // Shows the group of the item in place of Groups. The empty search field shows the name of the entry.
+    public void OpenGroup(PickerItem item)
     {
         searchTextOfGroups = SearchText;
         openedItem = item;
@@ -215,6 +218,7 @@ public partial class ListGroupedSearch : UserControl, IPickerEntries
         SearchText = string.Empty;
         PART_Scroll.Offset = default;
         Rebuild();
+        TakeFocus();
     }
 
     // Shows Groups again, with their search text and the highlight on the entry. False when no group is open.
@@ -430,32 +434,46 @@ public partial class ListGroupedSearch : UserControl, IPickerEntries
             if (e.Source is Visual source && PopupPressDrag.IsInTrailing(source, entry.Visual))
                 return;
 
-            if (e.InitialPressMouseButton == MouseButton.Left && TryActivateEntry(entry))
+            if (e.InitialPressMouseButton == MouseButton.Left && TryActivateEntry(entry, e.KeyModifiers))
                 e.Handled = true;
         };
         entry.Visual.AddHandler(PopupPressDrag.PickEvent, (_, e) =>
         {
-            if (TryActivateEntry(entry))
+            if (TryActivateEntry(entry, KeyModifiers.None))
                 e.Handled = true;
         });
     }
 
     // A click and the release of a press and drag run an entry that is usable.
-    private bool TryActivateEntry(EntryRef entry)
+    private bool TryActivateEntry(EntryRef entry, KeyModifiers keyModifiers)
     {
         var index = entries.IndexOf(entry);
         if (!IsUsable(index))
             return false;
 
-        Activate(index);
+        Activate(index, keyModifiers);
         return true;
     }
 
     // The popup chain sees the pick first, because a handler of Picked can close the popup that holds the list.
-    internal void Pick(PickerGroup group, PickerItem item)
+    internal void Pick(PickerGroup group, PickerItem item, KeyModifiers keyModifiers)
     {
-        PopupClose.RaisePicked(this);
-        Picked?.Invoke(this, new PickerPickedEventArgs(group, item));
+        var staysOpen = StaysOpenWithControl && keyModifiers.HasFlag(KeyModifiers.Control);
+        if (!staysOpen)
+            PopupClose.RaisePicked(this);
+
+        Picked?.Invoke(this, new PickerPickedEventArgs(group, item, keyModifiers));
+        if (staysOpen)
+            TakeFocus();
+    }
+
+    // A click on an entry can give the focus to the window, so a list that stays open takes it again.
+    private void TakeFocus()
+    {
+        if (ShowsSearch)
+            PART_Search.FocusInput();
+        else
+            Focus();
     }
 
     // An item that is enabled can be highlighted, clicked and picked. A header and an item that is not enabled cannot.
@@ -486,7 +504,7 @@ public partial class ListGroupedSearch : UserControl, IPickerEntries
     }
 
     // Picks the item of an entry, or opens its group. A header and an item that is not enabled do nothing.
-    private void Activate(int index)
+    private void Activate(int index, KeyModifiers keyModifiers)
     {
         if (index < 0 || index >= entries.Count)
             return;
@@ -496,7 +514,7 @@ public partial class ListGroupedSearch : UserControl, IPickerEntries
             return;
 
         if (item.Group is null)
-            Pick(entry.Group, item);
+            Pick(entry.Group, item, keyModifiers);
         else
             OpenGroup(item);
     }
@@ -518,9 +536,9 @@ public partial class ListGroupedSearch : UserControl, IPickerEntries
     void IPickerEntries.ClearSearch() => SearchText = string.Empty;
 
     // Enter is used even on an entry that does nothing.
-    bool IPickerEntries.TryActivate(int index)
+    bool IPickerEntries.TryActivate(int index, KeyModifiers keyModifiers)
     {
-        Activate(index);
+        Activate(index, keyModifiers);
         return true;
     }
 }

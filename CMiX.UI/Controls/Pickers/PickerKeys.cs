@@ -44,7 +44,7 @@ internal sealed class PickerKeys
                 break;
 
             case Key.Enter:
-                e.Handled = entries.TryActivate(entries.Highlighted);
+                e.Handled = entries.TryActivate(entries.Highlighted, e.KeyModifiers);
                 break;
 
             case Key.Home when e.Source is not TextBox:

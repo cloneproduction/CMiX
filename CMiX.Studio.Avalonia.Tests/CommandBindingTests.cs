@@ -408,7 +408,7 @@ public class CommandBindingTests : IDisposable
         Assert.Same(selector.ShaderPreset?.Groups, selector.List.Groups);
         var group = selector.List.Groups!.First();
 
-        selector.List.Pick(group, group.Items.Single(item => item.Text == "Dots"));
+        selector.List.Pick(group, group.Items.Single(item => item.Text == "Dots"), KeyModifiers.None);
         Dispatcher.UIThread.RunJobs();
 
         Assert.Equal("Dots", ((Mosaic)filters.ManagerData.Items[0]).PresetName.Value);

@@ -4,6 +4,7 @@
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
+using System.Linq;
 using CMiX.Core;
 using CMiX.Core.Assets;
 using CMiX.Core.Compositing;
@@ -117,6 +118,44 @@ public sealed partial class ProjectTree : ObservableObject, IDisposable, ITreeNo
 
     // No node gives the adds of the root stack.
     public IReadOnlyList<TreeAddGroup> GetAddGroups(TreeNode? node) => adds.GroupsFor(node ?? root);
+
+    // Runs the add as one undo step and selects the new row under the owner row that the add used. A group can have two rows.
+    // Gives the new row. When it is hidden, the selection and the cursor stay and the result is null.
+    public TreeNode? AddItemAndSelect(TreeAdd add, Func<TreeNode, bool> isHidden)
+    {
+        if (add.Execute is not { } execute || add.Places.Default is not { } place)
+            return null;
+
+        var selected = SelectedNode;
+        var cursor = CursorNode;
+        var rowsBefore = place.Owner.Children.ToHashSet();
+        using (transactions.Begin())
+        {
+            execute();
+            if (NewRowOf(add, place, rowsBefore) is not { } row)
+                return null;
+
+            if (!isHidden(row))
+            {
+                Select(row, SelectionOrigin.Program);
+                return row;
+            }
+
+            Select(selected, SelectionOrigin.Program);
+            CursorNode = cursor;
+            return null;
+        }
+    }
+
+    // A content that came in a new scene is the row inside the new row.
+    private static TreeNode? NewRowOf(TreeAdd add, TreeAddPlace place, IReadOnlySet<TreeNode> rowsBefore)
+    {
+        var added = place.Owner.Children.FirstOrDefault(row => !rowsBefore.Contains(row));
+        if (!place.IsInNewScene)
+            return added;
+
+        return added?.Children.FirstOrDefault(row => row.Item?.GetType() == add.Type);
+    }
 
     private TargetPlace? PlaceOfTarget() => TargetPlace.Of(TargetNode?.Owner, TargetNode?.Item);
 

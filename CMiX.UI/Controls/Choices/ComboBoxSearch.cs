@@ -199,7 +199,7 @@ public static class ComboBoxSearch
         }
 
         // Enter picks the highlighted entry, or the first entry that shows. Enter is used even when no entry shows.
-        bool IPickerEntries.TryActivate(int index)
+        bool IPickerEntries.TryActivate(int index, KeyModifiers keyModifiers)
         {
             var pick = IsShown(index) ? index : Visible().FirstOrDefault(-1);
             if (pick >= 0)

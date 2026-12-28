@@ -824,6 +824,24 @@ public class ListGroupedSearchTests
         Assert.Equal(Opening, list.VisibleTexts);
     }
 
+    [AvaloniaTheory]
+    [InlineData(false, KeyModifiers.Control, 1)]
+    [InlineData(true, KeyModifiers.Control, 0)]
+    [InlineData(true, KeyModifiers.None, 1)]
+    [InlineData(true, KeyModifiers.Shift, 1)]
+    public void Press_EnterWithAKey_ClosesThePopupUnlessItStaysOpenWithControl(bool staysOpen, KeyModifiers modifiers, int closes)
+    {
+        var (_, list, picks) = Show();
+        list.StaysOpenWithControl = staysOpen;
+        var raised = 0;
+        list.AddHandler(PopupClose.PickedEvent, (_, _) => raised++);
+
+        Search(list).RaiseEvent(new KeyEventArgs { RoutedEvent = InputElement.KeyDownEvent, Key = Key.Enter, KeyModifiers = modifiers });
+
+        Assert.Equal(closes, raised);
+        Assert.Equal(modifiers, Assert.Single(picks).KeyModifiers);
+    }
+
     // An entry with no group, then an entry that holds two items.
     private static ListGroupedSearch NewListWithAGroupInside() =>
         new()

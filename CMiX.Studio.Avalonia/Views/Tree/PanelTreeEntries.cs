@@ -201,6 +201,16 @@ public sealed partial class PanelTreeEntries : Panel
         InvalidateMeasure();
     }
 
+    // True when a toggle of the view hides the row or a row above it. The search does not count.
+    public bool IsHiddenByToggle(TreeNode node)
+    {
+        if (ViewSettings is not { } settings)
+            return false;
+
+        var filter = TreeSearchFilter.Of(settings);
+        return !TreeWalk.ParentsOf(node).Prepend(node).All(filter.Shows);
+    }
+
     private TreeSearchFilter ShownFilter
     {
         get

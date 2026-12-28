@@ -49,6 +49,19 @@ public static class TreeWalk
             yield return parent;
     }
 
+    // The entry, or its nearest parent that is still in the tree when the entry or a parent was removed.
+    public static TreeNode NearestInTree(TreeNode node)
+    {
+        var nearest = node;
+        for (var current = node; current.Parent is { } parent; current = parent)
+        {
+            if (!parent.Children.Contains(current))
+                nearest = parent;
+        }
+
+        return nearest;
+    }
+
     public static int DepthOf(TreeNode node) => ParentsOf(node).Count();
 
     public static TreeNode? FindNode(IEnumerable<TreeNode> roots, Func<TreeNode, bool> match)
