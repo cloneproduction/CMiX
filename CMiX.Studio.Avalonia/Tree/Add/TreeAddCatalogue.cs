@@ -38,7 +38,7 @@ public sealed class TreeAddCatalogue
         {
             var places = TreeAddPlaces.For(target, type);
             Action? execute = places.Default is { } place ? () => AddAt(place, type) : null;
-            return new TreeAdd(id, header, execute, category, Enabled: execute is not null) { EnglishHeader = name, Places = places };
+            return new TreeAdd(id, header, execute, category, Enabled: execute is not null) { EnglishHeader = name, Type = type, Places = places };
         }
 
         TreeAdd EntryOfType(Type type, TreeCategory category) =>
@@ -141,11 +141,12 @@ public sealed class TreeAddCatalogue
         var header = ItemNames.Of(item);
         var name = (item as IPrefab)?.Name.Value ?? string.Empty;
         if (place is null || !CanTake(place.Place.List, item))
-            return new TreeAdd(TreeAddIds.ForExistingItem(item), header, Execute: null, category, Enabled: false) { EnglishHeader = name };
+            return new TreeAdd(TreeAddIds.ForExistingItem(item), header, Execute: null, category, Enabled: false) { EnglishHeader = name, Type = item.GetType() };
 
         return new TreeAdd(TreeAddIds.ForExistingItem(item), header, () => place.Place.List.AddExistingItem(item), category, Enabled: true)
         {
             EnglishHeader = name,
+            Type = item.GetType(),
             Places = new TreeAddPlaces(place, place)
         };
     }

@@ -12,6 +12,7 @@ using CMiX.Core.Prefabs;
 using CMiX.Foundation;
 using CMiX.Foundation.Undo;
 using CMiX.Studio.Avalonia.Tests.Support;
+using CMiX.Studio.Avalonia.Tree.Add;
 using CMiX.Studio.Avalonia.Tree.Kinds;
 using CMiX.Studio.Avalonia.Tree.Nodes;
 using CMiX.Studio.Avalonia.Views;
@@ -67,7 +68,7 @@ public class ToolbarProjectTreeTests : IDisposable
         public PickerItem[] Items() => Panel.List.Groups!.SelectMany(group => group.Items).ToArray();
 
         // The kinds in the panel of the Add button, in the order of the enum. A kind that the target cannot take does not show.
-        public TreeCategory[] Kinds() => Items().Select(item => (TreeCategory)item.Kind!).Distinct().Order().ToArray();
+        public TreeCategory[] Kinds() => Items().Select(item => ((TreeAdd)item.Value!).Category!.Value).Distinct().Order().ToArray();
 
         // The box of the card of the panel, in the window.
         public Rect CardBox()

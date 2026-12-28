@@ -236,8 +236,25 @@ public sealed class PanelAdd
             EnglishText = add.EnglishHeader,
             Path = AddSearchPath.Of(top.Header, nearest.Header, top.EnglishHeader, nearest.EnglishHeader),
             TypeLabel = nearest.Header,
-            Kind = add.Category
+            Kind = KindOf(add)
         };
+
+    // A type with a line in TreeKinds has the icon of its row in the tree. Every other type has the icon of its category.
+    private static object? KindOf(TreeAdd add)
+    {
+        if (add.Type is { } type && TreeKinds.Of(type) is { } kind)
+            return kind;
+
+        return add.Category;
+    }
+
+    private static TreeCategory? CategoryOf(object? kind)
+    {
+        if (kind is TreeKind treeKind)
+            return treeKind.Category;
+
+        return kind as TreeCategory?;
+    }
 
     private static string? IdOf(PickerItem item)
     {
@@ -250,6 +267,9 @@ public sealed class PanelAdd
     // The same icons as the kind squares of a collapsed entry, so the two never drift apart.
     internal static string? IconKeyOf(object? kind)
     {
+        if (kind is TreeKind treeKind)
+            return treeKind.IconKey;
+
         if (kind is not TreeCategory category)
             return null;
 
@@ -259,7 +279,7 @@ public sealed class PanelAdd
     // The brush of the icon of a kind, as the tree draws it: the KindSelected tone of its category.
     internal static IBrush? IconBrushOf(CategoryToneConverter tone, object? kind)
     {
-        if (kind is not TreeCategory category)
+        if (CategoryOf(kind) is not { } category)
             return null;
 
         return tone.Convert(category, typeof(IBrush), nameof(ToneRole.KindSelected), CultureInfo.InvariantCulture) as IBrush;

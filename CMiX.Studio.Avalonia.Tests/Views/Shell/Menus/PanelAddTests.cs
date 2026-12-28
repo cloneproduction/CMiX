@@ -389,6 +389,21 @@ public class PanelAddTests : IDisposable
         Assert.All(icons, icon => Assert.Equal(KindSelectedColorOf(TreeCategory.Filter), ((ISolidColorBrush)icon.Foreground!).Color));
     }
 
+    // The menu and a row of the tree show the same icon for the same thing.
+    [AvaloniaFact]
+    public void Open_TheAddPanel_ShowsTheIconOfTheTreeRowOnEveryEntry()
+    {
+        var setup = Show();
+        setup.Scene.LayerOfA(1).ModelEntityManager.AddItem(typeof(CMiX.Core.Entities.TextEntity));
+
+        OpenUnderCursor(setup);
+
+        var icons = ItemsOf(setup).ToDictionary(item => item, item => ((Panel)((ContentControl)setup.Panel.List.EntryOf(item)!).Content!).Children.OfType<CMiX.UI.Controls.Parts.AppIcon>().Single());
+        Assert.Equal(["Composition", "LayerScene", "Geometry", "FullscreenQuad", "TextIcon", "Camera", "MeshLight"], ItemsOf(setup).Take(BasicItems).Select(item => icons[item].IconKey));
+        Assert.Equal("TextIcon", icons[ItemsOf(setup).Single(item => item.TypeLabel == "Existing Entity")].IconKey);
+        Assert.All(ItemsOf(setup), item => Assert.Equal(KindSelectedColorOf(((TreeAdd)item.Value!).Category!.Value), ((ISolidColorBrush)icons[item].Foreground!).Color));
+    }
+
     private static Color KindSelectedColorOf(TreeCategory category) =>
         ((ISolidColorBrush)new CategoryToneConverter().Convert(category, typeof(IBrush), nameof(ToneRole.KindSelected), System.Globalization.CultureInfo.InvariantCulture)!).Color;
 
