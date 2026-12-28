@@ -786,9 +786,6 @@
   <data name="Delete" xml:space="preserve">
     <value>删除</value>
   </data>
-  <data name="Delete All" xml:space="preserve">
-    <value>全部删除</value>
-  </data>
   <data name="Delete Everywhere" xml:space="preserve">
     <value>从所有位置删除</value>
   </data>

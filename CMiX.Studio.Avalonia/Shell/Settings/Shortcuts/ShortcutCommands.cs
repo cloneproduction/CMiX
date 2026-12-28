@@ -116,7 +116,6 @@ public static class ShortcutCommands
         [TreeHide] = "Hide",
         [TreeShowAll] = "Show All",
         [TreeGrab] = "Grab",
-        [ListRemoveEverywhere] = "Delete All",
         ["Curve.Remove"] = "Remove",
         ["Curve.Copy"] = "Copy",
         ["Curve.Paste"] = "Paste",
