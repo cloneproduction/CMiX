@@ -72,9 +72,7 @@ public static class DrawnGaps
         if (IsGlyph(visual))
             source = RowOf(visual, root);
 
-        var box = BoxIn(source, root);
-        foreach (var clip in visual.GetVisualAncestors().TakeWhile(ancestor => ancestor != root).Where(ancestor => ancestor.ClipToBounds))
-            box = box.Intersect(BoxIn(clip, root));
+        var box = SeenBoxOf(visual, BoxIn(source, root), root);
         if (box.Width < 1 || box.Height < 1)
             return null;
 
@@ -171,7 +169,34 @@ public static class DrawnGaps
             if (lowest is null || part.Box.Bottom >= lowest.Box.Bottom)
                 lowest = part;
         }
-        return mistakes.Concat(MistakesAtTheEndOfABody(root, parts.Concat(surfaces.Where(IsBoxOfAList)).ToList())).ToList();
+        return mistakes.Concat(MistakesAtTheEndOfABody(root, parts.Concat(surfaces.Where(IsBoxOfAList)).ToList())).Concat(CutSectionsIn(root)).ToList();
+    }
+
+    // The sections whose header loses its left or right side, because a control around it clips.
+    public static List<string> CutSectionsIn(Control root) =>
+        root.GetVisualDescendants().OfType<ExpanderIndented>().Where(IsShown)
+            .Where(section => IsCutAtASide(HeaderOf(section), root))
+            .Select(section => $"\"{section.Header}\" is cut at its sides").ToList();
+
+    private static Visual HeaderOf(ExpanderIndented section) =>
+        section.GetVisualDescendants().OfType<BorderPositioned>().First(border => border.Name == "mainBorder");
+
+    // A header that is scrolled out of the view is not cut.
+    private static bool IsCutAtASide(Visual header, Visual root)
+    {
+        var box = BoxIn(header, root);
+        var seen = SeenBoxOf(header, box, root);
+        if (seen.Width < 1 || seen.Height < 1)
+            return false;
+
+        return seen.Left > box.Left + Tolerance || seen.Right < box.Right - Tolerance;
+    }
+
+    private static Rect SeenBoxOf(Visual visual, Rect box, Visual root)
+    {
+        foreach (var clip in visual.GetVisualAncestors().TakeWhile(ancestor => ancestor != root).Where(ancestor => ancestor.ClipToBounds))
+            box = box.Intersect(BoxIn(clip, root));
+        return box;
     }
 
     private static bool IsBoxOfAList(DrawnPart part) => part.Visual.TemplatedParent is ListBox;

@@ -5,6 +5,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Headless.XUnit;
 using Avalonia.Media;
+using Avalonia.VisualTree;
 using CMiX.Core.Entities;
 using CMiX.Core.Factories;
 using CMiX.Core.Modulation.Modifiers;
@@ -15,6 +16,7 @@ using CMiX.Core.Texturing.Sources;
 using CMiX.Foundation;
 using CMiX.Core.Prefabs.Managers;
 using CMiX.Studio.Avalonia.Shell.Networking;
+using CMiX.Studio.Avalonia.Shell.Settings;
 using CMiX.Studio.Avalonia.Shell.Windows;
 using CMiX.Studio.Avalonia.Tests.Support;
 using CMiX.Studio.Avalonia.Tree.Nodes;
@@ -46,6 +48,11 @@ public class GapRuleTests : IDisposable
         ["PanelSync: \"Name\", then the end of \"Peers\": 62"] = "The same table.",
         ["PanelSyncManagement: \"Name\", then the end of \"Peers\": 62"] = "The same table.",
         ["SettingsSyncConnection: TextBox, then Button: 48"] = "The place of the error text, so the buttons do not move when it appears.",
+    };
+
+    private static readonly Dictionary<string, string> AllowedInPreferences = new()
+    {
+        ["Sync: TextBox, then Button: 48"] = "The place of the error text, as in SettingsSyncConnection.",
     };
 
     private static List<Type> KindsOf<T>() => typeof(ControlFactory).Assembly.GetTypes()
@@ -153,6 +160,31 @@ public class GapRuleTests : IDisposable
             || ItemTypeOf(view) is { } item && (typeof(ITextureFilter).IsAssignableFrom(item) || typeof(ITextureSource).IsAssignableFrom(item));
 
         AssertOnly(AllowedInViews, Views.Where(view => !IsInTheInspector(view)).SelectMany(view => MistakesInAView(view, DataOf(view))).ToList());
+    }
+
+    // Each card is measured alone, because a page has parts side by side.
+    private static List<string> MistakesInThePage(PreferencesPage page, Window window)
+    {
+        var cards = window.GetVisualDescendants().OfType<ExpanderIndented>()
+            .Where(section => section.IsEffectivelyVisible && section.FindAncestorOfType<ExpanderIndented>() is null);
+        return cards.SelectMany(DrawnGaps.MistakesIn).Union(DrawnGaps.CutSectionsIn(window)).Select(mistake => $"{page}: {mistake}").ToList();
+    }
+
+    [AvaloniaFact]
+    public void OpenPage_EveryPageOfThePreferences_HasTheGapsOfTheRule()
+    {
+        var (_, window, viewModel) = windows.ShowMainWindow();
+        var found = new List<string>();
+        foreach (var page in Enum.GetValues<PreferencesPage>())
+        {
+            viewModel.MainMenu.Preferences.OpenPageCommand.Execute(page);
+            TestServiceProviderFactory.Pump();
+            var preferences = TestWindows.PreferencesOf(window)!;
+            DrawnGaps.OpenEverySection(preferences);
+            found.AddRange(MistakesInThePage(page, preferences));
+        }
+
+        AssertOnly(AllowedInPreferences, found.Distinct().ToList());
     }
 
     [AvaloniaFact]

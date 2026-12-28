@@ -52,7 +52,8 @@ A control never sets the space around itself. Its parent sets it.
   The test checks numbers only. A margin from a token passes it, and it is still a finding on any other part.
 - A view never repeats a value that a style or the default of Avalonia already gives: the `Foreground` and the
   `VerticalAlignment` of a `TextBlock`, `Stretch`, a root `StackPanel` with `SpacingMD`. `StyleCopyTests` fails on a copy.
-- Check: `GapRuleTests` opens every view and every item in the inspector, and measures the gaps that the eye sees, also down to the border.
+- Check: `GapRuleTests` opens every view, every page of the Preferences and every item in the inspector. It measures the gaps that the eye sees,
+  also down to the border, and finds a section that is cut at its sides.
   `StitchedSettingsTests` fails on two settings that share a line. `StackGapTests` fails on a plain vertical
   `StackPanel` in a view. Correct the panel that is wrong, not the list `Allowed`: a new entry there is a question for the owner.
   `SizeLiteralTests` fails on a number in a `Margin`, a `Padding`, a `Spacing`, a size (`Width`, `Height`, `Min...`,

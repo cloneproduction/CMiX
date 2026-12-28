@@ -86,6 +86,20 @@ public class DrawnGapsTests : IDisposable
     }
 
     [AvaloniaFact]
+    public void MistakesIn_ASectionInAPartThatClips_FindsTheCutSides()
+    {
+        var clips = new Border { ClipToBounds = true, Child = Section(false) };
+
+        Assert.Equal(["\"Transform\" is cut at its sides"], MistakesIn(clips));
+    }
+
+    [AvaloniaFact]
+    public void MistakesIn_ASectionInAList_FindsNone()
+    {
+        Assert.Empty(MistakesIn(new ItemsControl { ItemsSource = new[] { Section(false) } }));
+    }
+
+    [AvaloniaFact]
     public void MistakesIn_AnOpenSectionWithAnEmptyList_FindsNone()
     {
         var empty = new ExpanderIndented { Header = "Images", Content = new ListBox() };

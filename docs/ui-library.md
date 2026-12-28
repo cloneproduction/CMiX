@@ -204,8 +204,8 @@ own XAML, for example `Title="{Binding Name.Value}"`. The test
   A view or a nested `StackPanelSections` that shows a section at its edge counts as that section: the last section
   of a filter and the Blend of `PanelFilter` are `SpacingItem` apart.
   A stack that holds sections and rows is a `StackPanelSections`: `StackGapTests` keeps it so.
-  `GapRuleTests` opens every view, and every item in the real inspector. It measures the gaps that the eye sees, over all the panels and
-  down to the border of a section (`DrawnGaps`). `StitchedSettingsTests` keeps two settings out of one `StackPanelPositioned`.
+  `GapRuleTests` opens every view, every page of the Preferences and every item in the real inspector. It measures the gaps that the eye sees, over all the panels and
+  down to the border of a section, and it finds a section that is cut at its sides (`DrawnGaps`). `StitchedSettingsTests` keeps two settings out of one `StackPanelPositioned`.
 - The background of a section comes from `PanelSectionBody.Depth`, the number of bodies above it
   (`ExpanderIndentedDepth.axaml`). Depth 0 is `SurfacePanelBrush`, depth 1 is `SurfaceCardBrush`, depth 2 and more is
   `SurfaceRaisedBrush`. A body with `StartsSurface` starts the depth again at 1: the body of a `Card`. The body of
