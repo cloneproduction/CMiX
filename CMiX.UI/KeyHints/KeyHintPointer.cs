@@ -44,6 +44,7 @@ public sealed class KeyHintPointer
         InputElement.PointerExitedEvent.AddClassHandler<TopLevel>(OnExited, handledEventsToo: true);
         InputElement.KeyDownEvent.AddClassHandler<TopLevel>(OnKeyDown, RoutingStrategies.Tunnel, handledEventsToo: true);
         InputElement.KeyUpEvent.AddClassHandler<TopLevel>(OnKeyUp, RoutingStrategies.Tunnel, handledEventsToo: true);
+        WindowBase.IsActiveProperty.Changed.AddClassHandler<Window>(OnIsActiveChanged);
         KeyHintSource.HintsProperty.Changed.AddClassHandler<Control>(OnHintsChanged);
     }
 
@@ -115,6 +116,13 @@ public sealed class KeyHintPointer
     private static void OnKeyUp(TopLevel topLevel, KeyEventArgs e)
     {
         Of(topLevel)?.window.SetValue(HeldModifiersProperty, e.KeyModifiers & ~ModifierOf(e.Key));
+    }
+
+    // A window that loses the focus gets no key up, so it holds no modifier.
+    private static void OnIsActiveChanged(Window window, AvaloniaPropertyChangedEventArgs e)
+    {
+        if (!window.IsActive)
+            window.SetValue(HeldModifiersProperty, KeyModifiers.None);
     }
 
     private static KeyModifiers ModifierOf(Key key)

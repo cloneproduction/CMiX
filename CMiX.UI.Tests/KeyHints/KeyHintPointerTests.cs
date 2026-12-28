@@ -263,6 +263,52 @@ public class KeyHintPointerTests
         Assert.Equal(KeyModifiers.None, KeyHintPointer.GetHeldModifiers(window));
     }
 
+    // Calls what Windows calls when a window gets or loses the focus. The callbacks are internal to Avalonia.
+    private static void CallPlatform(Window window, string callback)
+    {
+        ((Action)typeof(IWindowBaseImpl).GetProperty(callback)!.GetValue(window.PlatformImpl)!)();
+        Dispatcher.UIThread.RunJobs();
+    }
+
+    [AvaloniaFact]
+    public void Deactivate_WithAltHeld_ClearsTheHeldModifiers()
+    {
+        KeyHintPointer.Start();
+        var box = new TextBox { Width = 200 };
+        var window = TestWindow.Show(box, 400, 200);
+        box.Focus();
+        Dispatcher.UIThread.RunJobs();
+
+        for (var time = 0; time < 2; time++)
+        {
+            CallPlatform(window, "Activated");
+            window.KeyPress(Key.LeftAlt, RawInputModifiers.None, PhysicalKey.AltLeft, null);
+            Dispatcher.UIThread.RunJobs();
+            Assert.True(window.IsActive);
+            Assert.Equal(KeyModifiers.Alt, KeyHintPointer.GetHeldModifiers(window));
+
+            CallPlatform(window, "Deactivated");
+
+            Assert.False(window.IsActive);
+            Assert.Equal(KeyModifiers.None, KeyHintPointer.GetHeldModifiers(window));
+        }
+    }
+
+    [AvaloniaFact]
+    public void Deactivate_AWindowWithNoKeyHintPointer_KeepsTheHeldModifiersOfAnotherWindow()
+    {
+        KeyHintPointer.Start();
+        var held = TestWindow.Show(new TextBox { Width = 200 }, 400, 200);
+        var unused = TestWindow.Show(new Border(), 400, 200);
+        held.KeyPress(Key.LeftShift, RawInputModifiers.None, PhysicalKey.ShiftLeft, null);
+        CallPlatform(unused, "Activated");
+
+        CallPlatform(unused, "Deactivated");
+
+        Assert.Equal(KeyModifiers.None, KeyHintPointer.GetHeldModifiers(unused));
+        Assert.Equal(KeyModifiers.Shift, KeyHintPointer.GetHeldModifiers(held));
+    }
+
     private static readonly IReadOnlyList<KeyHint> GrabHints = [new KeyHint("G", "grab")];
     private static readonly IReadOnlyList<KeyHint> TreeHints = [new KeyHint("Ctrl+F", "search")];
 
