@@ -313,83 +313,28 @@ public class PanelAddTypesTests : IDisposable
     }
 
     [AvaloniaFact]
-    public void Open_AfterAPickOfLfo_ShowsLfoInRecentFirst()
-    {
-        var panel = new PanelAddTypes { Interface = typeof(IModulator) };
-        var toggle = OpenModulatorsInPopup(panel, NewHistory());
-        ClickEntry(toggle, panel.List.EntryVisuals[panel.List.VisibleTexts.ToList().IndexOf("LFO")]);
-
-        toggle.IsChecked = true;
-        Dispatcher.UIThread.RunJobs();
-
-        var recent = panel.List.Groups!.First();
-        Assert.Equal(PanelAdd.RecentHeader, recent.Header);
-        Assert.Equal(["LFO"], recent.Items.Select(item => item.Text));
-        Assert.Equal([PanelAdd.RecentHeader, "LFO"], panel.List.VisibleTexts.Take(2));
-        var starts = panel.List.EntryVisuals
-            .Where(entry => !entry.Classes.Contains("header"))
-            .Select(entry => ((Panel)entry.Content!).Children.OfType<TextBlock>().Last().TranslatePoint(default, panel)!.Value.X)
-            .ToList();
-        Assert.All(starts, start => Assert.Equal(starts[0], start, 0.5));
-    }
-
-    [AvaloniaFact]
-    public void Open_ARecentAddTheTargetCannotTake_LeavesItOut()
+    public void Open_WithAHistory_ShowsNoRecentGroup()
     {
         var recentAdds = NewHistory();
         recentAdds.Remember(TreeAddIds.ForType(typeof(LFOModulator)));
-        recentAdds.Remember(TreeAddIds.ForType(typeof(Blur)));
-
-        var panel = ShowInWindow(typeof(IModulator), recentAdds);
-
-        Assert.Equal(["LFO"], RecentOf(panel)!.Items.Select(item => item.Text));
-    }
-
-    [AvaloniaFact]
-    public void Open_NoRecentAddFits_ShowsNoRecentGroup()
-    {
-        var recentAdds = NewHistory();
-        recentAdds.Remember(TreeAddIds.ForType(typeof(Blur)));
 
         var panel = ShowInWindow(typeof(IModulator), recentAdds);
 
         Assert.Null(RecentOf(panel));
         Assert.DoesNotContain(PanelAdd.RecentHeader, panel.List.VisibleTexts);
+        Assert.Single(panel.List.VisibleTexts, text => text == "LFO");
     }
 
     [AvaloniaFact]
-    public void Type_ARecentAdd_ShowsItOnceAtTheTop()
+    public void Pick_AnEntry_IsStillRemembered()
     {
-        var recentAdds = NewHistory();
-        recentAdds.Remember(TreeAddIds.ForType(typeof(LFOModulator)));
-        var panel = ShowInWindow(typeof(IModulator), recentAdds);
-
-        panel.List.SearchText = "LFO";
-        Dispatcher.UIThread.RunJobs();
-
-        var texts = panel.List.VisibleTexts;
-        Assert.Equal("LFO", texts[0]);
-        Assert.Single(texts, text => text == "LFO");
-    }
-
-    [AvaloniaFact]
-    public void Pick_TheSecondEntryOfARecentAdd_AddsIt()
-    {
-        var recentAdds = NewHistory();
-        recentAdds.Remember(TreeAddIds.ForType(typeof(LFOModulator)));
-        recentAdds.Remember(TreeAddIds.ForType(typeof(RandomModulator)));
+        var file = new StudioSettingsFile(temp.File(StudioSettings.FileName, "{}"));
         var panel = new PanelAddTypes { Interface = typeof(IModulator) };
-        var toggle = OpenModulatorsInPopup(panel, recentAdds);
-        var list = panel.List;
-        var second = list.EntryVisuals.Where((_, index) => list.VisibleTexts[index] == "LFO").ElementAt(1);
-        second.BringIntoView();
-        Dispatcher.UIThread.RunJobs();
+        var toggle = OpenModulatorsInPopup(panel, new RecentAddsState(file));
 
-        ClickEntry(toggle, second);
+        ClickEntry(toggle, panel.List.EntryVisuals[panel.List.VisibleTexts.ToList().IndexOf("LFO")]);
 
-        Assert.Contains(((PrefabManager)toggle.DataContext!).ManagerData.Items, item => item is LFOModulator);
-        var ids = recentAdds.IdsAmong(new HashSet<string> { TreeAddIds.ForType(typeof(LFOModulator)), TreeAddIds.ForType(typeof(RandomModulator)) });
-        Assert.Equal(TreeAddIds.ForType(typeof(LFOModulator)), ids[0]);
+        Assert.Equal([TreeAddIds.ForType(typeof(LFOModulator))], file.Current.Interface!.RecentAdds);
     }
 
     // The popup builds its entries again at each opening.
@@ -416,13 +361,5 @@ public class PanelAddTypesTests : IDisposable
                 Assert.Equal(["步进"], panel.List.VisibleTexts);
             }
         });
-    }
-
-    [AvaloniaFact]
-    public void Open_InAWindowWithNoHistory_ShowsNoRecentGroup()
-    {
-        var panel = ShowInWindow(typeof(IModulator));
-
-        Assert.Null(RecentOf(panel));
     }
 }

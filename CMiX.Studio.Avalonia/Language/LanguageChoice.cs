@@ -40,12 +40,16 @@ public sealed class LanguageChoice
             return TextTable.English;
 
         var files = new ResourceManager(TextsFile, typeof(LanguageChoice).Assembly);
-        var words = files.GetResourceSet(CultureInfo.GetCultureInfo(Code), createIfNotExists: true, tryParents: false);
+        var culture = CultureInfo.GetCultureInfo(Code);
+        var words = files.GetResourceSet(culture, createIfNotExists: true, tryParents: false);
         if (words is null)
             return TextTable.English;
 
         return new TextTable(words.Cast<DictionaryEntry>()
-            .Select(entry => KeyValuePair.Create((string)entry.Key, (string)entry.Value!)));
+            .Select(entry => KeyValuePair.Create((string)entry.Key, (string)entry.Value!)))
+        {
+            Culture = culture
+        };
     }
 
     public override string ToString() => Name;

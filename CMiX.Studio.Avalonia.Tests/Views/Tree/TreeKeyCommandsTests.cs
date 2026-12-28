@@ -477,12 +477,12 @@ public class TreeKeyCommandsTests : IDisposable
         var view = window.GetVisualDescendants().OfType<PanelProjectTree>().Single();
         TestServiceProviderFactory.Pump();
         Assert.True(view.MenuAddPanel.IsOpen);
-        var groups = view.MenuAddPanel.List.Groups!.ToList();
+        var items = view.MenuAddPanel.List.Groups!.SelectMany(group => group.Items).ToList();
 
         // It is the panel of the selected entry (a layer takes modifiers), not of the project, and it has the title Add.
-        Assert.Contains(groups, group => group.Header == "Modifier");
+        Assert.Contains(items, item => item.TypeLabel == "Modifier");
         Assert.Equal("Add", view.MenuAddPanel.ShownTitle);
-        Assert.All(groups.SelectMany(group => group.Items), item => Assert.True(view.MenuAddPanel.List.EntryOf(item)!.IsVisible));
+        Assert.All(items, item => Assert.True(view.MenuAddPanel.List.EntryOf(item)!.IsVisible));
         view.MenuAddPanel.Close();
     }
 
@@ -518,7 +518,7 @@ public class TreeKeyCommandsTests : IDisposable
         var view = window.GetVisualDescendants().OfType<PanelProjectTree>().Single();
         Assert.Equal(before, viewModel.Project.CompositionManager.ManagerData.Items.Count);
         Assert.True(view.MenuAddPanel.IsOpen);
-        Assert.Equal(["Group", "Scene"], view.MenuAddPanel.List.Groups!.Single(group => group.Header == "Composable").Items.Where(item => item.IsEnabled).Select(item => item.Text));
+        Assert.Equal(["Group", "Scene"], view.MenuAddPanel.List.Groups!.SelectMany(group => group.Items).Where(item => item.TypeLabel == "Composable").Select(item => item.Text));
         view.MenuAddPanel.Close();
     }
 

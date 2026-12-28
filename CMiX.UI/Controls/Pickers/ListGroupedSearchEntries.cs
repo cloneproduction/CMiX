@@ -20,7 +20,7 @@ internal sealed class ListGroupedSearchEntries
 {
     // The tokens of the entries.
     // An entry keeps PaddingControl: its parts are not parts of a content panel. An entry with a trailing control ends SpacingIcons after it.
-    private sealed record EntryLook(ControlTheme? Theme, double IconSpacing, double IconSize, double ItemIndent, double SubHeaderIndent, Thickness Padding, Thickness TrailingPadding)
+    private sealed record EntryLook(ControlTheme? Theme, double IconSpacing, double IconSize, double ItemIndent, Thickness Padding, Thickness TrailingPadding)
     {
         // With no kind icons, the text of an item starts one step in from the text of its header.
         public static EntryLook Read(ListGroupedSearch list)
@@ -34,7 +34,6 @@ internal sealed class ListGroupedSearchEntries
                 iconSpacing,
                 ThemeResource.Get(list, "IconSize", 16.0),
                 ThemeResource.Get(list, "SpacingSM", 4.0),
-                ThemeResource.Get(list, "SpacingMD", 8.0),
                 padding,
                 new Thickness(padding.Left, padding.Top, iconsSpacing, padding.Bottom));
         }
@@ -43,7 +42,7 @@ internal sealed class ListGroupedSearchEntries
     private readonly ListGroupedSearch list;
     private readonly EntryLook look;
 
-    // True when a group of the list has a kind icon. Then a group without one keeps an empty cell, so every text starts at the same place.
+    // True when an entry of the list has a kind icon. Then an entry without one keeps an empty cell, so every text starts at the same place.
     private readonly bool hasKindIcons;
 
     private ListGroupedSearchEntries(ListGroupedSearch list, EntryLook look, bool hasKindIcons)
@@ -56,16 +55,13 @@ internal sealed class ListGroupedSearchEntries
     internal static ListGroupedSearchEntries For(ListGroupedSearch list)
     {
         var groups = list.Groups ?? [];
-        return new(list, EntryLook.Read(list), groups.Any(group => HasKindIcon(list, group)));
+        return new(list, EntryLook.Read(list), groups.Any(group => group.Items.Any(item => HasKindIcon(list, KindOf(group, item)))));
     }
 
-    // A header is text only. A sub header is one step in.
+    // A header is text only.
     internal ContentControl HeaderEntry(PickerGroup group)
     {
         var panel = new DockPanel { HorizontalSpacing = look.IconSpacing };
-        if (group.IsSub)
-            panel.Margin = new Thickness(look.SubHeaderIndent, 0, 0, 0);
-
         panel.Children.Add(TextOf(group.Header));
 
         var entry = Entry(panel);
@@ -74,19 +70,21 @@ internal sealed class ListGroupedSearchEntries
         return entry;
     }
 
-    // With kind icons, an entry starts with the kind icon of its group, so its text starts where the text of every other entry starts.
+    // With kind icons, an entry starts with its kind icon, so its text starts where the text of every other entry starts.
     internal ContentControl EntryOfItem(PickerGroup group, PickerItem item)
     {
         if (!hasKindIcons)
             return EntryOfItemIndented(item, look.ItemIndent, null);
 
-        return EntryOfItemIndented(item, 0, KindCellOf(group));
+        return EntryOfItemIndented(item, 0, KindCellOf(KindOf(group, item)));
     }
 
-    // The kind icon of the group, or an empty cell of the same width when the group has no icon.
-    private Control KindCellOf(PickerGroup group)
+    private static object? KindOf(PickerGroup group, PickerItem item) => item.Kind ?? group.Kind;
+
+    // The icon of the kind, or an empty cell of the same width when the kind has no icon.
+    private Control KindCellOf(object? kind)
     {
-        var icon = KindIconOf(list, group);
+        var icon = KindIconOf(list, kind);
         if (icon is not null)
             return icon;
 
@@ -96,26 +94,25 @@ internal sealed class ListGroupedSearchEntries
     private static TextBlock TextOf(string text) =>
         new() { Text = text, VerticalAlignment = VerticalAlignment.Center, TextTrimming = TextTrimming.CharacterEllipsis };
 
-    private static bool HasKindIcon(ListGroupedSearch list, PickerGroup group) => list.KindIconKey?.Invoke(group.Kind) is not null;
+    private static bool HasKindIcon(ListGroupedSearch list, object? kind) => list.KindIconKey?.Invoke(kind) is not null;
 
     // The icon takes the foreground of its entry, as the text does. A brush of the kind is a local value, so it wins over the style of the entry.
-    private static AppIcon? KindIconOf(ListGroupedSearch list, PickerGroup group)
+    private static AppIcon? KindIconOf(ListGroupedSearch list, object? kind)
     {
-        if (!HasKindIcon(list, group))
+        if (!HasKindIcon(list, kind))
             return null;
 
-        var icon = new AppIcon { IconKey = list.KindIconKey!(group.Kind)!, VerticalAlignment = VerticalAlignment.Center };
-        var brush = list.KindIconBrush?.Invoke(group.Kind);
+        var icon = new AppIcon { IconKey = list.KindIconKey!(kind)!, VerticalAlignment = VerticalAlignment.Center };
+        var brush = list.KindIconBrush?.Invoke(kind);
         if (brush is not null)
             icon.Foreground = brush;
 
         return icon;
     }
 
-    // A group with no item is the title of the sub groups after it, so it is not dimmed.
     private static void DimWhenEmpty(ContentControl entry, PickerGroup group)
     {
-        if (group.Items.Count == 0 || group.HasEnabledItems)
+        if (group.HasEnabledItems)
             return;
 
         entry.Classes.Add("dimmed");

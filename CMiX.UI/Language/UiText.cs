@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2017-2026 CloneProduction Shanghai Company Limited and CMiX contributors
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
+using System;
 using System.Globalization;
 using Avalonia;
 using Avalonia.Data;
@@ -18,6 +19,9 @@ public static class UiText
     public static void SetTable(Application application, TextTable table) => application.SetValue(TableProperty, table);
 
     public static string Of(string? english) => CurrentTable().Of(english);
+
+    // Sorts texts from A to Z in the language of the application. Upper and lower case are the same.
+    public static StringComparer Order() => StringComparer.Create(CurrentTable().Culture, ignoreCase: true);
 
     public static string Format(string english, params object?[] values) =>
         string.Format(CultureInfo.CurrentCulture, Of(english), values);

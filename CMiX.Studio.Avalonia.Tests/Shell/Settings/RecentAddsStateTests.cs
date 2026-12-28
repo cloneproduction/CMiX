@@ -20,13 +20,14 @@ public class RecentAddsStateTests : IDisposable
     [Fact]
     public void Remember_AnIdTwice_KeepsItOnceAtTheTop()
     {
-        var state = StateOf("{}");
+        var file = FileOf("{}");
+        var state = new RecentAddsState(file);
 
         state.Remember("a");
         state.Remember("b");
         state.Remember("a");
 
-        Assert.Equal(["a", "b"], state.IdsAmong(new HashSet<string> { "a", "b" }));
+        Assert.Equal(["a", "b"], file.Current.Interface!.RecentAdds);
     }
 
     [Fact]
@@ -52,13 +53,14 @@ public class RecentAddsStateTests : IDisposable
         state.Remember("modulator");
         state.Remember("source");
 
-        Assert.Equal(["source", "filter"], state.IdsAmong(new HashSet<string> { "filter", "source" }));
+        Assert.Equal(new[] { "source", "filter" }.Take(RecentAddsState.Shown), state.IdsAmong(new HashSet<string> { "filter", "source" }));
     }
 
     [Fact]
     public void IdsAmong_MoreThanShown_GivesShown()
     {
-        var state = StateOf("{}");
+        var file = FileOf("{}");
+        var state = new RecentAddsState(file);
         var available = new HashSet<string>();
         for (var index = 0; index < RecentAddsState.Shown + 3; index++)
         {
@@ -68,8 +70,7 @@ public class RecentAddsStateTests : IDisposable
 
         var ids = state.IdsAmong(available);
 
-        Assert.Equal(RecentAddsState.Shown, ids.Count);
-        Assert.Equal("id" + (RecentAddsState.Shown + 2), ids[0]);
+        Assert.Equal(file.Current.Interface!.RecentAdds!.Take(RecentAddsState.Shown), ids);
     }
 
     [Fact]

@@ -163,8 +163,8 @@ public sealed class PanelAdd
 
     private bool Prepare(Control scope, IReadOnlyList<TreeAddGroup> groups, string? header)
     {
-        var shown = groups.Where(group => group.Leaves.Any(item => item.Enabled)).ToList();
-        if (shown.Count == 0)
+        var adds = FlatGroupOf(groups);
+        if (adds.Items.Count == 0)
             return false;
 
         Close();
@@ -174,8 +174,7 @@ public sealed class PanelAdd
         list.KindIconKey = IconKeyOf;
         list.KindIconBrush = kind => IconBrushOf(tone, kind);
         recentAdds = RecentAddsOf(scope);
-        var groupsShown = shown.SelectMany(group => ToPickers(group, showsType: shown.Count > 1)).ToList();
-        list.Groups = WithRecentFirst(groupsShown, recentAdds, IdOf);
+        list.Groups = WithRecentFirst([adds], recentAdds, IdOf);
         return true;
     }
 
@@ -210,47 +209,35 @@ public sealed class PanelAdd
         Dispatcher.UIThread.Post(() => add?.Execute?.Invoke());
     }
 
-    // A group gives its header, its adds, then one sub header per item that holds a group. An add that the target cannot take is left out.
-    // A group with no header gives its categories as top headers. The type label shows when the panel shows more than one top group.
-    private static IEnumerable<PickerGroup> ToPickers(TreeAddGroup group, bool showsType)
+    // One group with no header: the basic adds in their order, then every other add from A to Z by its shown name.
+    // An add that the target cannot take is left out.
+    private static PickerGroup FlatGroupOf(IReadOnlyList<TreeAddGroup> groups)
     {
-        if (string.IsNullOrEmpty(group.Header))
-            return CategoriesOf(group, showsType);
+        var basics = groups.Where(group => group.IsBasic).SelectMany(DirectAddsOf);
+        var others = groups.Where(group => !group.IsBasic).SelectMany(DirectAddsOf)
+            .Concat(groups.SelectMany(HeldAddsOf))
+            .OrderBy(item => item.Text, UiText.Order());
 
-        var typeLabel = showsType ? group.Header : null;
-        var subs = new List<PickerGroup>();
-        foreach (var holder in group.Items.Where(item => item.Group is not null))
-        {
-            var adds = AddsOf(holder.Group!.Leaves, [group.Header, holder.Group.Header, group.EnglishHeader, holder.Group.EnglishHeader], typeLabel);
-            if (adds.Count > 0)
-                subs.Add(new PickerGroup(holder.Group.Header, adds, group.Category) { IsSub = true });
-        }
-
-        var topAdds = AddsOf(group.Items, [group.Header, group.EnglishHeader], typeLabel);
-        if (topAdds.Count == 0 && subs.Count == 0)
-            return [];
-
-        return [new PickerGroup(group.Header, topAdds, group.Category), .. subs];
+        return new PickerGroup(string.Empty, [.. basics, .. others]);
     }
 
-    // The adds of a group with no header, then one top header per item that holds a group.
-    private static List<PickerGroup> CategoriesOf(TreeAddGroup group, bool showsType)
-    {
-        var pickers = new List<PickerGroup>();
-        var adds = AddsOf(group.Items, headers: [], typeLabel: null);
-        if (adds.Count > 0)
-            pickers.Add(new PickerGroup(string.Empty, adds, group.Category));
+    // The adds that the group holds itself. Their label is the header of the group.
+    private static IEnumerable<PickerItem> DirectAddsOf(TreeAddGroup group) =>
+        group.Items.Where(item => item.Group is null && item.Enabled).Select(item => ItemOf(item, group, group));
 
-        foreach (var holder in group.Items.Where(item => item.Group is not null))
+    // The adds in the groups inside the group, for example its categories. Their label is the header of that inner group.
+    private static IEnumerable<PickerItem> HeldAddsOf(TreeAddGroup group) =>
+        group.Items.Select(item => item.Group).OfType<TreeAddGroup>()
+            .SelectMany(inner => inner.Leaves.Where(item => item.Enabled).Select(item => ItemOf(item, group, inner)));
+
+    private static PickerItem ItemOf(TreeAdd add, TreeAddGroup top, TreeAddGroup nearest) =>
+        new(add.Header, add)
         {
-            var header = holder.Group!.Header;
-            var categoryAdds = AddsOf(holder.Group.Leaves, [header, holder.Group.EnglishHeader], showsType ? header : null);
-            if (categoryAdds.Count > 0)
-                pickers.Add(new PickerGroup(header, categoryAdds, group.Category));
-        }
-
-        return pickers;
-    }
+            EnglishText = add.EnglishHeader,
+            Path = AddSearchPath.Of(top.Header, nearest.Header, top.EnglishHeader, nearest.EnglishHeader),
+            TypeLabel = nearest.Header,
+            Kind = add.Category
+        };
 
     private static string? IdOf(PickerItem item)
     {
@@ -259,13 +246,6 @@ public sealed class PanelAdd
 
         return null;
     }
-
-    // The items that add something and that the target can take. The headers are the names above them, in the two languages.
-    private static List<PickerItem> AddsOf(IEnumerable<TreeAdd> items, IReadOnlyList<string> headers, string? typeLabel) =>
-        items
-            .Where(item => item.Group is null && item.Enabled)
-            .Select(item => new PickerItem(item.Header, item) { EnglishText = item.EnglishHeader, Path = AddSearchPath.Of(headers), TypeLabel = typeLabel })
-            .ToList();
 
     // The same icons as the kind squares of a collapsed entry, so the two never drift apart.
     internal static string? IconKeyOf(object? kind)

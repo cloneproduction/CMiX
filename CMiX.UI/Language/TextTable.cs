@@ -4,6 +4,7 @@
 using System;
 using System.Collections.Frozen;
 using System.Collections.Generic;
+using System.Globalization;
 
 namespace CMiX.UI.Language;
 
@@ -21,6 +22,9 @@ public sealed class TextTable
     {
         this.words = words.ToFrozenDictionary(StringComparer.OrdinalIgnoreCase);
     }
+
+    // The language of the words. It gives their order from A to Z.
+    public CultureInfo Culture { get; init; } = CultureInfo.GetCultureInfo("en");
 
     public string Of(string? english)
     {

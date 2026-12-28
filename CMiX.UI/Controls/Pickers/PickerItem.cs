@@ -15,4 +15,7 @@ public sealed record PickerItem(string Text, object? Value = null, bool IsEnable
 
     // The muted label at the right end of the entry, for example "Filter".
     public string? TypeLabel { get; init; }
+
+    // The list gives it to KindIconKey for the kind icon of the entry. Null takes the Kind of the group.
+    public object? Kind { get; init; }
 }

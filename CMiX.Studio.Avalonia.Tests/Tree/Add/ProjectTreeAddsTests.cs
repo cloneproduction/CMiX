@@ -7,6 +7,7 @@ using Avalonia.Interactivity;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using CMiX.Studio.Avalonia.Tests.Support;
+using CMiX.Studio.Avalonia.Tree.Add;
 using CMiX.Studio.Avalonia.Tree;
 using CMiX.Studio.Avalonia.Tree.Nodes;
 using CMiX.Studio.Avalonia.Views;
@@ -81,22 +82,17 @@ public class ProjectTreeAddsTests : IDisposable
             .ToList();
 
     [AvaloniaFact]
-    public void GetAddGroups_ALayerEntry_ListsTheSameGroupsInTheModelAndTheToolbar()
+    public void GetAddGroups_ALayerEntry_ListsTheSameEntriesInTheModelAndTheToolbar()
     {
         var screen = Show();
         var node = screen.LayerNode;
-        var model = screen.Tree.GetAddGroups(node).Single(group => group.Header == "Content").Items.Where(add => add.Enabled).Select(add => add.Header).ToList();
-        var entryGroups = screen.Tree.GetAddGroups(node).Where(group => group.Leaves.Any(add => add.Enabled)).Select(group => group.Header).ToList();
+        var model = screen.Tree.GetAddGroups(node).SelectMany(group => group.Leaves).Where(add => add.Enabled).Select(add => add.Id).ToHashSet();
 
-        // The panel of the toolbar: the same groups, then the project.
         screen.Tree.SelectedNode = node;
         screen.Click(screen.AddButton);
-        var groups = screen.Panel.List.Groups!.Where(group => !group.IsSub).ToList();
 
         Assert.NotEmpty(model);
-        Assert.Equal(new[] { "Composable", "Content", "Texture", "Filter", "Modifier" }, entryGroups);
-        Assert.Equal(entryGroups, groups.Select(group => group.Header));
-        Assert.Equal(model, groups.Single(group => group.Header == "Content").Items.Where(item => item.IsEnabled).Select(item => item.Text));
+        Assert.Equal(model, screen.Panel.List.Groups!.SelectMany(group => group.Items).Select(item => ((TreeAdd)item.Value!).Id).ToHashSet());
     }
 
     [AvaloniaFact]

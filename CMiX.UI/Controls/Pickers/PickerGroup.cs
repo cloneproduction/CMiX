@@ -7,13 +7,10 @@ using System.Linq;
 
 namespace CMiX.UI.Controls.Pickers;
 
-// A group of entries under one header. The list gives Kind to KindIconKey for the kind icon of each entry of the group.
+// A group of entries under one header. The list gives Kind to KindIconKey for the kind icon of each entry with no Kind of its own.
 public sealed record PickerGroup(string Header, IReadOnlyList<PickerItem> Items, object? Kind = null)
 {
-    // True when the header is a sub header: its text is one step in.
-    public bool IsSub { get; init; }
-
-    // True when at least one entry of the group can be picked. The header of a group with none is greyed when it has items.
+    // True when at least one entry of the group can be picked. The header of a group with none is greyed.
     public bool HasEnabledItems => Items.Any(item => item.IsEnabled);
 
     // False when the header is empty. The list then shows no header entry.

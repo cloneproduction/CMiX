@@ -275,35 +275,17 @@ public class ListGroupedSearchTests
     }
 
     [AvaloniaFact]
-    public void Show_ASubHeader_StartsItsTextSpacingMDIn()
+    public void Show_AnItemWithItsOwnKind_ShowsTheIconOfTheItemElseTheIconOfTheGroup()
     {
-        var list = ShowFlat(new PickerGroup("Filter", [], "filter"), Group("Color", ["Dither", "HSCB"], "filter") with { IsSub = true });
+        var list = NewList();
+        list.Groups = [new PickerGroup(string.Empty, [new PickerItem("Blur", "Blur") { Kind = "filter" }, new PickerItem("Orbit", "Orbit")], "modifier")];
+        Show(list);
+        list.UpdateLayout();
 
-        Assert.Equal(Tokens.Get<double>("SpacingMD"), TextStartOf(list, "Color"), 0.01);
-        Assert.Equal(0, TextStartOf(list, "Filter"), 0.01);
-    }
-
-    [AvaloniaFact]
-    public void Show_AnEntryUnderASubHeader_StartsItsTextWhereAnEntryUnderATopHeaderStarts()
-    {
-        var list = ShowFlat(
-            Group("Content", ["Entity"], "content"),
-            new PickerGroup("Filter", [], "filter"),
-            Group("Color", ["Dither"], "filter") with { IsSub = true });
-
-        Assert.Equal(EntryTextStart, TextStartOf(list, "Entity"), 0.01);
-        Assert.Equal(TextStartOf(list, "Entity"), TextStartOf(list, "Dither"), 0.01);
-    }
-
-    [AvaloniaFact]
-    public void Show_AGroupWithNoItem_IsNotDimmed()
-    {
-        var list = ShowFlat(new PickerGroup("Filter", [], "filter"), Group("Color", ["Dither"], "filter") with { IsSub = true });
-
-        var title = EntryWithText(list, "Filter");
-
-        Assert.DoesNotContain("dimmed", title.Classes);
-        Assert.Equal(1, title.Opacity);
+        Assert.Equal(["Blur", "Orbit"], list.VisibleTexts);
+        Assert.Single(((Panel)((ContentControl)EntryWithText(list, "Blur")).Content!).Children.OfType<AppIcon>());
+        Assert.Empty(((Panel)((ContentControl)EntryWithText(list, "Orbit")).Content!).Children.OfType<AppIcon>());
+        Assert.Equal(TextStartOf(list, "Blur"), TextStartOf(list, "Orbit"), 0.01);
     }
 
     [AvaloniaFact]

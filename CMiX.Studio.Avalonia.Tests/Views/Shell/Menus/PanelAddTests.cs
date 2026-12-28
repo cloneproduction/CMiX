@@ -77,10 +77,6 @@ public class PanelAddTests : IDisposable
         return recentAdds;
     }
 
-    // A modifier never goes to a parent, so the panel of a scene leaves it out.
-    private static Type AModifierThatASceneCannotTake =>
-        AddableTypes.AllModifiers().Except(AddableTypes.ForOwner(typeof(Layer))).First();
-
     private static PickerGroup? RecentOf(Shown setup) =>
         setup.Panel.List.Groups!.SingleOrDefault(group => group.Header == PanelAdd.RecentHeader);
 
@@ -111,11 +107,13 @@ public class PanelAddTests : IDisposable
         return new Rect(search.TranslatePoint(default, setup.Window)!.Value, search.Bounds.Size);
     }
 
-    private static PickerGroup GroupOf(Shown setup, string header) =>
-        setup.Panel.List.Groups!.Single(group => group.Header == header);
+    private static PickerItem[] ItemsOf(Shown setup) =>
+        setup.Panel.List.Groups!.SelectMany(group => group.Items).ToArray();
 
-    private static string[] TopHeadersOf(Shown setup) =>
-        setup.Panel.List.Groups!.Where(group => !group.IsSub).Select(group => group.Header).ToArray();
+    private static string[] TextsWithLabel(Shown setup, string label) =>
+        ItemsOf(setup).Where(item => item.TypeLabel == label).Select(item => item.Text).ToArray();
+
+    private const int BasicItems = 7;
 
     // The entries of the adds, in the order of the list. A header is not an add.
     private static Control[] AddEntriesOf(Shown setup)
@@ -157,29 +155,59 @@ public class PanelAddTests : IDisposable
     }
 
     [AvaloniaFact]
-    public void Open_ALayerNode_ShowsItsContentUnderTheContentHeader()
+    public void Open_ALayer_ShowsTheBasicItemsThenTheOthersFromAToZ()
     {
         var setup = Show();
 
         OpenUnderCursor(setup);
 
         Assert.True(setup.Panel.IsOpen);
-        Assert.Equal(["Entity", "Fullscreen Quad", "Text", "Camera", "Light"], GroupOf(setup, "Content").Items.Select(item => item.Text));
+        Assert.Equal(
+            [
+                "Group: Composable", "Scene: Composable", "Entity: Content", "Fullscreen Quad: Content", "Text: Content", "Camera: Content", "Light: Content",
+                "Alpha: Modifier", "Anaglyph: Color", "Ascii: Stylize", "Background Subtraction: Color", "Barrel Blur Chroma: Blur"
+            ],
+            ItemsOf(setup).Take(12).Select(item => $"{item.Text}: {item.TypeLabel}"));
+        var others = setup.Panel.List.VisibleTexts.Skip(BasicItems).ToList();
+        Assert.Equal(others.Order(StringComparer.InvariantCultureIgnoreCase), others);
     }
 
     [AvaloniaFact]
-    public void Open_ALayer_ShowsTheFilterCategoriesAsSubHeaders()
+    public void Open_ALayer_ShowsNoHeader()
     {
         var setup = Show();
 
         OpenUnderCursor(setup);
 
-        var groups = setup.Panel.List.Groups!.ToList();
-        var filter = groups.IndexOf(GroupOf(setup, "Filter"));
-        var subs = groups.Skip(filter + 1).TakeWhile(group => group.IsSub).ToList();
-        Assert.Empty(groups[filter].Items);
-        Assert.Equal(Enum.GetNames<FilterCategory>(), subs.Select(group => group.Header));
-        Assert.All(subs, group => Assert.Equal(TreeCategory.Filter, group.Kind));
+        Assert.DoesNotContain(setup.Panel.List.EntryVisuals, entry => entry.Classes.Contains("header"));
+        Assert.Equal(ItemsOf(setup).Select(item => item.Text), setup.Panel.List.VisibleTexts);
+    }
+
+    [AvaloniaTheory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void Open_AnyNode_HasNoTwoEntriesWithTheSameNameAndLabel(bool inChinese)
+    {
+        var setup = Show();
+        var scene = setup.Scene.LayerOfA(0);
+        scene.ModelEntityManager.AddItem(typeof(CMiX.Core.Entities.Entity));
+        scene.CameraManager.AddItem(typeof(Camera));
+        scene.LightManager.AddItem(typeof(CMiX.Core.Rendering.Lights.LightEntity));
+        Dispatcher.UIThread.RunJobs();
+
+        void Check()
+        {
+            foreach (var node in setup.Scene.All().ToList())
+            {
+                OpenUnderCursor(setup, node: node);
+                Assert.Empty(ItemsOf(setup).GroupBy(item => (item.Text, item.TypeLabel)).Where(pair => pair.Count() > 1).Select(pair => pair.Key));
+            }
+        }
+
+        if (inChinese)
+            LanguageScope.RunInChinese(Check);
+        else
+            Check();
     }
 
     [AvaloniaFact]
@@ -231,13 +259,56 @@ public class PanelAddTests : IDisposable
     }
 
     [AvaloniaFact]
-    public void Open_AtTheRoot_ShowsOnlyTheGroupsItCanTake()
+    public void Open_AtTheRoot_LeavesOutTheModifiers()
     {
         var setup = Show();
 
         OpenUnderCursor(setup, node: setup.Scene.NodeA.Parent);
 
-        Assert.Equal(["Composable", "Content", "Texture", "Filter"], TopHeadersOf(setup));
+        Assert.Empty(TextsWithLabel(setup, "Modifier"));
+        Assert.NotEmpty(TextsWithLabel(setup, "Noise"));
+    }
+
+    // Orbit goes only on a camera.
+    [AvaloniaFact]
+    public void Type_ATypeThatTheTargetCannotTake_FindsNothing()
+    {
+        var setup = Show();
+
+        Assert.Empty(FoundIds(setup, "orbit"));
+        Assert.True(setup.Panel.List.GetVisualDescendants().OfType<Control>().Single(part => part.Name == "PART_NoMatch").IsVisible);
+    }
+
+    [AvaloniaTheory]
+    [InlineData("noise", "Bubble Noise", "Fbm")]
+    [InlineData("filter", "Blur", "Mosaic")]
+    [InlineData("distort", "Lens", "Mirror")]
+    public void Type_ALabelACategoryOrAKind_FindsItsEntriesInTheTwoLanguages(string text, params string[] names)
+    {
+        var setup = Show();
+        OpenUnderCursor(setup);
+        var ids = ItemsOf(setup).Where(item => names.Contains(item.Text)).Select(item => ((TreeAdd)item.Value!).Id).ToList();
+
+        Assert.Equal(names.Length, ids.Count);
+        Assert.Subset(FoundIds(setup, text).ToHashSet(), ids.ToHashSet());
+        LanguageScope.RunInChinese(() => Assert.Subset(FoundIds(setup, text).ToHashSet(), ids.ToHashSet()));
+    }
+
+    [AvaloniaFact]
+    public void Pick_AnExistingCamera_AddsTheSameCameraToTheScene()
+    {
+        var setup = Show();
+        var other = setup.Scene.LayerOfA(1).CameraManager;
+        other.AddItem(typeof(Camera));
+        var camera = (Camera)other.ManagerData.Items[0];
+        camera.Name.Value = "Sky";
+        OpenUnderCursor(setup);
+        Assert.Equal(["Sky"], TextsWithLabel(setup, "Existing Camera"));
+
+        setup.Window.Click(PanelAddEntries.Reveal(setup.Window, setup.Panel, "Sky"));
+        Dispatcher.UIThread.RunJobs();
+
+        Assert.Same(camera, Assert.Single(setup.Scene.Layer.CameraManager.ManagerData.Items));
     }
 
     [AvaloniaFact]
@@ -309,7 +380,7 @@ public class PanelAddTests : IDisposable
         OpenUnderCursor(setup);
 
         var list = setup.Panel.List;
-        var filters = list.Groups!.Where(group => group.Kind is TreeCategory.Filter).SelectMany(group => group.Items).Select(list.EntryOf).ToHashSet();
+        var filters = ItemsOf(setup).Where(item => item.Kind is TreeCategory.Filter).Select(list.EntryOf).ToHashSet();
         var icons = list.EntryVisuals.Where(filters.Contains)
             .Select(entry => ((Panel)((ContentControl)entry).Content!).Children.OfType<CMiX.UI.Controls.Parts.AppIcon>().Single())
             .ToArray();
@@ -351,9 +422,9 @@ public class PanelAddTests : IDisposable
         Assert.IsType<Camera>(Assert.Single(setup.Scene.Layer.CameraManager.ManagerData.Items));
     }
 
-    // The filters of a category show under its sub header, with the path of the category and the label of their type.
+    // The label of a filter is its category. The search reads the path.
     [AvaloniaFact]
-    public void Open_FromShiftA_ShowsTheColorFiltersUnderTheirSubHeader()
+    public void Open_FromShiftA_ShowsTheColorFiltersWithTheLabelColor()
     {
         var setup = Show();
 
@@ -362,11 +433,9 @@ public class PanelAddTests : IDisposable
         var colorFilters = AddableTypes.ForInterface(typeof(ITextureFilter))
             .Where(type => FilterCategoryAttribute.Of(type) == FilterCategory.Color)
             .Select(AddableTypes.LabelOf);
-        var color = GroupOf(setup, "Color");
-        Assert.True(color.IsSub);
-        Assert.Equal(colorFilters, color.Items.Select(item => item.Text));
-        Assert.All(color.Items, item => Assert.Equal("Filter Color", item.Path));
-        Assert.All(color.Items, item => Assert.Equal("Filter", item.TypeLabel));
+        var color = ItemsOf(setup).Where(item => item.TypeLabel == "Color").ToList();
+        Assert.Equal(colorFilters.Order(), color.Select(item => item.Text).Order());
+        Assert.All(color, item => Assert.Equal("Filter Color", item.Path));
     }
 
     [AvaloniaFact]
@@ -513,66 +582,30 @@ public class PanelAddTests : IDisposable
     }
 
     [AvaloniaFact]
-    public void Open_AfterAPickOfBlur_ShowsBlurInRecentFirst()
+    public void Open_WithAHistory_ShowsNoRecentGroup()
     {
         var setup = Show();
-        HistoryOn(setup);
-        var blur = AddableTypes.LabelOf(typeof(Blur));
-        OpenUnderCursor(setup);
-        setup.Window.Click(PanelAddEntries.Reveal(setup.Window, setup.Panel, blur));
-        Dispatcher.UIThread.RunJobs();
-
-        OpenUnderCursor(setup);
-
-        var recent = setup.Panel.List.Groups!.First();
-        Assert.Equal(PanelAdd.RecentHeader, recent.Header);
-        Assert.Equal([blur], recent.Items.Select(item => item.Text));
-        Assert.Equal([PanelAdd.RecentHeader, blur], setup.Panel.List.VisibleTexts.Take(2));
-        var starts = TextStartsOf(setup);
-        Assert.All(starts, start => Assert.Equal(starts[0], start, 0.5));
-    }
-
-    [AvaloniaFact]
-    public void Open_ARecentAddTheTargetCannotTake_LeavesItOut()
-    {
-        var setup = Show();
-        var recentAdds = HistoryOn(setup);
-        recentAdds.Remember(TreeAddIds.ForType(typeof(Blur)));
-        recentAdds.Remember(TreeAddIds.ForType(AModifierThatASceneCannotTake));
-
-        OpenUnderCursor(setup);
-
-        Assert.Equal([AddableTypes.LabelOf(typeof(Blur))], RecentOf(setup)!.Items.Select(item => item.Text));
-    }
-
-    [AvaloniaFact]
-    public void Open_NoRecentAddFits_ShowsNoRecentGroup()
-    {
-        var setup = Show();
-        var recentAdds = HistoryOn(setup);
-        recentAdds.Remember(TreeAddIds.ForType(AModifierThatASceneCannotTake));
+        HistoryOn(setup).Remember(TreeAddIds.ForType(typeof(Blur)));
 
         OpenUnderCursor(setup);
 
         Assert.Null(RecentOf(setup));
-        Assert.DoesNotContain(PanelAdd.RecentHeader, setup.Panel.List.VisibleTexts);
+        Assert.Equal("Group", setup.Panel.List.VisibleTexts[0]);
+        Assert.Single(setup.Panel.List.VisibleTexts, text => text == AddableTypes.LabelOf(typeof(Blur)));
     }
 
     [AvaloniaFact]
-    public void Type_ARecentAdd_ShowsItOnceAtTheTop()
+    public void Pick_AnEntry_IsStillRemembered()
     {
         var setup = Show();
-        var recentAdds = HistoryOn(setup);
-        var blur = AddableTypes.LabelOf(typeof(Blur));
-        recentAdds.Remember(TreeAddIds.ForType(typeof(Blur)));
+        var file = new StudioSettingsFile(temp.File(StudioSettings.FileName, "{}"));
+        setup.Window.SetValue(PanelAdd.RecentAddsProperty, new RecentAddsState(file));
         OpenUnderCursor(setup);
 
-        SearchBoxOf(setup).Text = blur;
+        setup.Window.Click(PanelAddEntries.Reveal(setup.Window, setup.Panel, AddableTypes.LabelOf(typeof(Blur))));
         Dispatcher.UIThread.RunJobs();
 
-        var texts = setup.Panel.List.VisibleTexts;
-        Assert.Equal(blur, texts[0]);
-        Assert.Single(texts, text => text == blur);
+        Assert.Equal([TreeAddIds.ForType(typeof(Blur))], file.Current.Interface!.RecentAdds);
     }
 
     // An open panel keeps its words. The next opening has the words of the new language.
@@ -580,17 +613,20 @@ public class PanelAddTests : IDisposable
     public void Open_AfterAChangeOfLanguage_HasTheNewWords()
     {
         var setup = Show();
-        HistoryOn(setup).Remember(TreeAddIds.ForType(typeof(Blur)));
         OpenUnderCursor(setup);
 
         LanguageScope.RunInChinese(() =>
         {
-            Assert.Equal(["Recent", "Blur"], setup.Panel.List.VisibleTexts.Take(2));
+            Assert.Equal(["Group", "Scene"], setup.Panel.List.VisibleTexts.Take(2));
 
             OpenUnderCursor(setup);
 
-            Assert.Equal(["最近", "模糊"], setup.Panel.List.VisibleTexts.Take(2));
-            Assert.Equal(["最近", "可合成项", "内容", "纹理", "滤镜", "修改器"], TopHeadersOf(setup));
+            Assert.Equal(
+                [
+                    "组: 可合成项", "场景: 可合成项", "实体: 内容", "全屏四边形: 内容", "文本: 内容", "摄像机: 内容", "灯光: 内容",
+                    "白噪波: 噪波", "背景减除: 颜色", "边缘: 风格化", "变换纹理: 扭曲", "变换颜色通道: 颜色"
+                ],
+                ItemsOf(setup).Take(12).Select(item => $"{item.Text}: {item.TypeLabel}"));
         });
     }
 
@@ -606,35 +642,29 @@ public class PanelAddTests : IDisposable
         return list.EntryVisuals.Select(entry => ids[entry]).ToArray();
     }
 
+    // Two entries with the same rank keep the order of the list, and that order follows the language.
     [AvaloniaTheory]
-    [InlineData("blur")]
-    [InlineData("filter blur")]
-    [InlineData("step")]
-    [InlineData("camera")]
-    public void Type_AnEnglishTextInChinese_FindsTheSameEntriesInTheSameOrder(string text)
+    [InlineData("blur", "blur")]
+    [InlineData("filter blur", "filter blur")]
+    [InlineData("滤镜 模糊", "filter blur")]
+    [InlineData("camera", "camera")]
+    public void Type_ATextInChinese_FindsTheEntriesOfTheEnglishSearch(string text, string english)
     {
         var setup = Show();
-        var inEnglish = FoundIds(setup, text);
+        var inEnglish = FoundIds(setup, english);
 
-        LanguageScope.RunInChinese(() => Assert.Equal(inEnglish, FoundIds(setup, text)));
+        Assert.NotEmpty(inEnglish);
+        LanguageScope.RunInChinese(() => Assert.Equal(inEnglish.Order(), FoundIds(setup, text).Order()));
     }
 
     [AvaloniaTheory]
-    [InlineData("blur", "blur")]
-    [InlineData("模糊", "blur")]
-    [InlineData("filter blur", "filter blur")]
-    [InlineData("滤镜 模糊", "filter blur")]
-    public void Type_TheNameOfBlurInChinese_HasTheFirstMatchOfTheEnglishSearch(string text, string english)
+    [InlineData("blur")]
+    [InlineData("模糊")]
+    public void Type_TheNameOfBlurInChinese_FindsBlurFirst(string text)
     {
         var setup = Show();
-        var first = FoundIds(setup, english)[0];
 
-        LanguageScope.RunInChinese(() =>
-        {
-            var found = FoundIds(setup, text);
-            Assert.Equal(first, found[0]);
-            Assert.Contains(TreeAddIds.ForType(typeof(Blur)), found);
-        });
+        LanguageScope.RunInChinese(() => Assert.Equal(TreeAddIds.ForType(typeof(Blur)), FoundIds(setup, text)[0]));
     }
 
     // Camera.001 is a default name, Sky is a name that the user typed.
@@ -656,42 +686,5 @@ public class PanelAddTests : IDisposable
             FoundIds(setup, text);
             Assert.Equal(found, setup.Panel.List.VisibleTexts[0]);
         });
-    }
-
-    [AvaloniaFact]
-    public void Pick_TheSecondEntryOfARecentAdd_AddsIt()
-    {
-        var setup = Show();
-        var recentAdds = HistoryOn(setup);
-        var blur = AddableTypes.LabelOf(typeof(Blur));
-        recentAdds.Remember(TreeAddIds.ForType(typeof(Blur)));
-        recentAdds.Remember(TreeAddIds.Camera);
-        OpenUnderCursor(setup);
-        var list = setup.Panel.List;
-        var second = list.EntryVisuals
-            .Where((entry, index) => list.VisibleTexts[index] == blur && !entry.Classes.Contains("header"))
-            .ElementAt(1);
-        second.BringIntoView();
-        Dispatcher.UIThread.RunJobs();
-        setup.Window.UpdateLayout();
-
-        setup.Window.Click(second);
-        Dispatcher.UIThread.RunJobs();
-
-        Assert.IsType<Blur>(Assert.Single(setup.Scene.Layer.TextureModifierManager.ManagerData.Items));
-        Assert.Equal(TreeAddIds.ForType(typeof(Blur)), recentAdds.IdsAmong(new HashSet<string> { TreeAddIds.ForType(typeof(Blur)), TreeAddIds.Camera })[0]);
-    }
-
-    [AvaloniaFact]
-    public void Open_InAWindowWithNoHistory_ShowsNoRecentGroup()
-    {
-        var setup = Show();
-        OpenUnderCursor(setup);
-        setup.Window.Click(PanelAddEntries.Reveal(setup.Window, setup.Panel, AddableTypes.LabelOf(typeof(Blur))));
-        Dispatcher.UIThread.RunJobs();
-
-        OpenUnderCursor(setup);
-
-        Assert.Null(RecentOf(setup));
     }
 }

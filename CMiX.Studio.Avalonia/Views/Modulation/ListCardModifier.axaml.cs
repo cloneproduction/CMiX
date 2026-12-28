@@ -102,7 +102,7 @@ public partial class ListCardModifier : UserControl
         cards.AddContent = AddContent;
     }
 
-    // Opens the Add panel of the window on the pressed button, with the caption as its title and one row per category.
+    // Opens the Add panel of the window on the pressed button, with the caption as its title. The label of an entry is its category.
     // A pick adds the type to the manager of the list as one undo step.
     private void OnAddRequested(object? sender, RoutedEventArgs e)
     {
@@ -113,7 +113,8 @@ public partial class ListCardModifier : UserControl
             return;
 
         var categories = TreeAddCatalogue.CategoryEntries(AddableTypes.ForInterface(interfaceType), FilterCategoryAttribute.Of, TreeCategory.Filter, type => AddOf(manager, type));
-        var group = new TreeAddGroup("group.add-" + TreeCategories.Label(TreeCategory.Filter, 1).ToLowerInvariant(), string.Empty, TreeCategory.Filter, categories);
+        var name = TreeCategories.Label(TreeCategory.Filter, 1);
+        var group = new TreeAddGroup("group.add-" + name.ToLowerInvariant(), UiText.Of(name), TreeCategory.Filter, categories) { EnglishHeader = name };
         panel.Open(PopupPlace.UnderCursor, PopupAnchor.Button(button), [group], new PanelAddOptions(UiText.Of(Caption)));
     }
 

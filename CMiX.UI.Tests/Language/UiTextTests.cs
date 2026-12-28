@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2017-2026 CloneProduction Shanghai Company Limited and CMiX contributors
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
+using System.Globalization;
 using Avalonia;
 using Avalonia.Headless.XUnit;
 using CMiX.UI.Language;
@@ -91,5 +92,15 @@ public class UiTextTests
     public void Format_Number_UsesTheCurrentCulture()
     {
         CultureScope.Run("fr-FR", () => Assert.Equal("0,5 of 5", UiText.Format("{0} of {1}", 0.5, 5)));
+    }
+
+    // In Chinese the order is the order of the pinyin: bo, mo, zao. The code points give another order.
+    [AvaloniaFact]
+    public void Order_TheLanguageOfTheTable_SortsFromAToZ()
+    {
+        Assert.Equal(["alpha", "Blur", "CRT"], new[] { "CRT", "Blur", "alpha" }.Order(UiText.Order()));
+
+        var chinese = new TextTable([]) { Culture = CultureInfo.GetCultureInfo("zh-Hans") };
+        WithTable(chinese, () => Assert.Equal(["波浪", "模糊", "噪点"], new[] { "噪点", "模糊", "波浪" }.Order(UiText.Order())));
     }
 }

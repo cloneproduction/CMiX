@@ -566,7 +566,7 @@ public class ListCardModifierTests : IDisposable
     }
 
     [AvaloniaFact]
-    public void Press_OnAddFilter_OpensTheAddPanelWithOneHeaderPerCategory()
+    public void Press_OnAddFilter_OpensTheAddPanelWithTheFiltersFromAToZ()
     {
         var (_, window, addFilter) = ShowAddFilter();
         Assert.Empty(window.GetVisualDescendants().OfType<ToggleButtonPopup>().Where(toggle => toggle.IsVisible));
@@ -578,11 +578,12 @@ public class ListCardModifierTests : IDisposable
         Assert.True(panel.IsOpen);
         Assert.Equal("Add Filter", panel.ShownTitle);
         Assert.True(panel.List.ShowsSearch);
-        var groups = panel.List.Groups!;
-        Assert.Equal(Enum.GetNames<FilterCategory>(), groups.Select(group => group.Header));
-        Assert.All(groups, group => Assert.False(group.IsSub));
-        Assert.All(groups, group => Assert.Equal(TreeCategory.Filter, group.Kind));
-        Assert.All(groups.SelectMany(group => group.Items), item => Assert.Null(item.TypeLabel));
+        Assert.DoesNotContain(panel.List.EntryVisuals, entry => entry.Classes.Contains("header"));
+        var items = Assert.Single(panel.List.Groups!).Items;
+        Assert.Equal(AddableTypes.ForInterface(typeof(ITextureFilter)).Count, items.Count);
+        Assert.Equal(items.Select(item => item.Text).Order(StringComparer.InvariantCultureIgnoreCase), items.Select(item => item.Text));
+        Assert.Equal(Enum.GetNames<FilterCategory>().Order(), items.Select(item => item.TypeLabel).Distinct().Order());
+        Assert.All(items, item => Assert.Equal(TreeCategory.Filter, item.Kind));
         panel.Close();
     }
 

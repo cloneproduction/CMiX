@@ -12,10 +12,12 @@ using CMiX.Core.Prefabs;
 using CMiX.Foundation;
 using CMiX.Foundation.Undo;
 using CMiX.Studio.Avalonia.Tests.Support;
+using CMiX.Studio.Avalonia.Tree.Kinds;
 using CMiX.Studio.Avalonia.Tree.Nodes;
 using CMiX.Studio.Avalonia.Views;
 using CMiX.Studio.Avalonia.Views.Shell.Menus;
 using CMiX.Studio.Avalonia.Views.Tree;
+using CMiX.UI.Controls.Pickers;
 using CMiX.UI.Popups.Input;
 using CMiX.UI.Popups.Placement;
 using Microsoft.Extensions.DependencyInjection;
@@ -62,8 +64,10 @@ public class ToolbarProjectTreeTests : IDisposable
         public ToolbarProjectTree Toolbar => View.GetVisualDescendants().OfType<ToolbarProjectTree>().First();
         public PanelAdd Panel => View.MenuAddPanel;
 
-        // The top headers in the panel of the Add button. A group with no entry that the target can take does not show.
-        public string[] GroupHeaders() => Panel.List.Groups!.Where(group => !group.IsSub).Select(group => group.Header).ToArray();
+        public PickerItem[] Items() => Panel.List.Groups!.SelectMany(group => group.Items).ToArray();
+
+        // The kinds in the panel of the Add button, in the order of the enum. A kind that the target cannot take does not show.
+        public TreeCategory[] Kinds() => Items().Select(item => (TreeCategory)item.Kind!).Distinct().Order().ToArray();
 
         // The box of the card of the panel, in the window.
         public Rect CardBox()
@@ -92,6 +96,9 @@ public class ToolbarProjectTreeTests : IDisposable
 
         public void Click(Control control) => Window.Click(control);
     }
+
+    private static readonly TreeCategory[] EveryKind =
+        new[] { TreeCategory.Composable, TreeCategory.Entity, TreeCategory.Camera, TreeCategory.Light, TreeCategory.Texture, TreeCategory.Filter, TreeCategory.Modifier }.Order().ToArray();
 
     private Shown Show(double leftRoom = 0, double topRoom = 0, double height = 900)
     {
@@ -148,7 +155,7 @@ public class ToolbarProjectTreeTests : IDisposable
         screen.Click(screen.ButtonOf("addButton"));
 
         Assert.True(screen.Panel.IsOpen);
-        Assert.Equal(new[] { "Composable", "Content", "Texture", "Filter", "Modifier" }, screen.GroupHeaders());
+        Assert.Equal(EveryKind, screen.Kinds());
         Assert.Equal(PanelAdd.Title, screen.Panel.ShownTitle);
         Assert.Equal(1, screen.Scene.B.LayerManager.ManagerData.Items.Count);
         Assert.Equal(2, screen.Scene.Project.CompositionManager.ManagerData.Items.Count);
@@ -184,7 +191,7 @@ public class ToolbarProjectTreeTests : IDisposable
         screen.Click(screen.ButtonOf("addButton"));
 
         Assert.True(screen.Panel.IsOpen);
-        Assert.Equal(new[] { "Composable", "Content", "Texture", "Filter", "Modifier" }, screen.GroupHeaders());
+        Assert.Equal(EveryKind, screen.Kinds());
         Assert.Equal(2, screen.Scene.Project.CompositionManager.ManagerData.Items.Count);
     }
 
@@ -198,9 +205,9 @@ public class ToolbarProjectTreeTests : IDisposable
         screen.Click(screen.ButtonOf("addButton"));
 
         Assert.True(screen.Panel.IsOpen);
-        Assert.Equal(new[] { "Composable", "Content", "Texture", "Filter", "Modifier" }, screen.GroupHeaders());
+        Assert.Equal(EveryKind, screen.Kinds());
         Assert.Equal(PanelAdd.Title, screen.Panel.ShownTitle);
-        Assert.Equal(["Entity", "Fullscreen Quad", "Text", "Camera", "Light"], screen.Panel.List.Groups!.Single(group => group.Header == "Content").Items.Where(item => item.IsEnabled).Select(item => item.Text));
+        Assert.Equal(["Entity", "Fullscreen Quad", "Text", "Camera", "Light"], screen.Items().Where(item => item.TypeLabel == "Content").Select(item => item.Text));
         Assert.Empty(screen.Scene.LayerOfA(0).ModelEntityManager.ManagerData.Items);
     }
 
@@ -297,7 +304,7 @@ public class ToolbarProjectTreeTests : IDisposable
         screen.Scene.Tree.SelectedNode = screen.Scene.LayerNodeOfA(0);
         ClickAdd(screen, fromTheKeyboard: false);
 
-        // Group is highlighted first. The keys skip the headers, and Camera is the sixth entry.
+        // Group is highlighted first. Camera is the sixth entry.
         for (var i = 0; i < 5; i++)
             PressOnPanelFocus(screen.Panel, Key.Down);
 

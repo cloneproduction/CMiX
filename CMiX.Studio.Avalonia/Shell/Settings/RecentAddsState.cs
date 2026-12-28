@@ -11,7 +11,9 @@ namespace CMiX.Studio.Avalonia.Shell.Settings;
 public sealed class RecentAddsState
 {
     public const int Kept = 20;
-    public const int Shown = 5;
+
+    // 0 shows no Recent group. The adds are still remembered.
+    public const int Shown = 0;
 
     private readonly StudioSettingsFile file;
 

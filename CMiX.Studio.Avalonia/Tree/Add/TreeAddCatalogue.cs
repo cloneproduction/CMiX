@@ -77,16 +77,16 @@ public sealed class TreeAddCatalogue
             [
                 Entry(typeof(Composition), TreeAddIds.Composition, "Group", UiText.Of("Composable|Group"), TreeCategory.Composable),
                 Entry(typeof(Layer), TreeAddIds.Layer, "Scene", UiText.Of("Scene"), TreeCategory.Composable),
-            ]) { EnglishHeader = composable },
-            new TreeAddGroup("group.content", UiText.Of("Content"), TreeCategory.Entity, content) { EnglishHeader = "Content" },
+            ]) { EnglishHeader = composable, IsBasic = true },
+            new TreeAddGroup("group.content", UiText.Of("Content"), TreeCategory.Entity, content) { EnglishHeader = "Content", IsBasic = true },
             ByCategory(TreeCategory.Texture, typeof(ITextureSource), SourceCategoryAttribute.Of),
             ByCategory(TreeCategory.Filter, typeof(ITextureFilter), FilterCategoryAttribute.Of),
             Held(TreeCategory.Modifier, AddableTypes.AllModifiers()),
         ];
     }
 
-    // One entry per category that has a type, in the order of the enum. An entry is a sub header with the types of its
-    // category under it. EntryOf gives the entry of one type. The Add panel of the tree and the Add Filter button of a card share it.
+    // One entry per category that has a type, in the order of the enum. An entry holds the types of its
+    // category. EntryOf gives the entry of one type. The Add panel of the tree and the Add Filter button of a card share it.
     public static IReadOnlyList<TreeAdd> CategoryEntries<TCategory>(IReadOnlyList<Type> types, Func<Type, TCategory> categoryOf, TreeCategory kind, Func<Type, TreeAdd> entryOf)
         where TCategory : struct, Enum
     {
@@ -125,7 +125,7 @@ public sealed class TreeAddCatalogue
     private static bool IsInStack(TreeAddPlace place) =>
         place.Owner.Lists.Any(list => ReferenceEquals(list.Manager, place.Place.List) && TreeDropRules.IsStack(list));
 
-    // The items of the project that the nearest scene can take, under one sub header. Every item of the project is an entry, so every
+    // The items of the project that the nearest scene can take, in one group. Every item of the project is an entry, so every
     // target has the same entries. An item that the scene already holds, or refuses, is greyed. Without a scene every entry is greyed.
     private static TreeAdd Existing(TreeNode target, string id, string name, TreeCategory category, IEnumerable<IControl> items)
     {
