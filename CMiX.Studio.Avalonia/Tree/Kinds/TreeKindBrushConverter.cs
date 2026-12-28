@@ -35,10 +35,6 @@ public sealed class TreeKindBrushConverter : IValueConverter
         };
     }
 
-    // The colour of a row that does not exist yet.
-    public IBrush DropOutlineOf(TreeCategory category) =>
-        new ImmutableSolidColorBrush(ColorsOf(category).DropOutline);
-
     private TreeKindColors ColorsOf(TreeCategory category)
     {
         palette ??= CategoryPalette.FromApplication();

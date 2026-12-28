@@ -136,7 +136,7 @@ internal sealed class TreeSurfaces
     public void ShowAddLine()
     {
         var line = isDragging || dropTarget is not null ? null : AddLineSource?.Invoke();
-        if (addLine.Show(line, line?.PlaceIn(panel.LiveEntries, panel.Layout, panel.Sizes, panel.ShownFilter)))
+        if (addLine.Show(line, line?.TopOfNewRow(panel.LiveEntries, panel.Layout, panel.Sizes, panel.ShownFilter)))
             panel.InvalidateArrange();
     }
 

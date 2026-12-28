@@ -71,7 +71,7 @@ The Add panel (`List.Add`, Shift+A) adds from the target entry: the entry of the
 - An existing item goes at the end of its list in the nearest scene: the target, else the nearest parent that is a scene. It has no other place.
 - Shift gives the other place. When the default is inside the target, it is the first place that is not inside it. Else it is the place inside the target, or the second place when there is none. With one place only, Shift changes nothing.
 
-While the Add panel is open, a line in the tree shows the place of the highlighted entry (`FrameTreeAdd`). It starts at the indent of the new row and has the color of its kind, or the color of a scene when the content comes in a new scene. A label on the line gives the role of a texture input, as Map. When the place is under a closed entry, the line is below the nearest entry that shows. The tree scrolls to the target when the panel opens, and to the line when the highlight or Shift changes it (`TreeAddScreen`).
+While the Add panel is open, a line in the tree shows the place of the highlighted entry (`FrameTreeAdd`). It has the full width of the tree and the color `OutlineActiveBrush` for every kind. A label on the line gives the role of a texture input, as Map. When the place is under a closed entry, the line is below the nearest entry that shows. The tree scrolls to the target when the panel opens, and to the line when the highlight or Shift changes it (`TreeAddScreen`).
 
 What the panel shows and its keys are in [popups.md](popups.md), The Add panel.
 

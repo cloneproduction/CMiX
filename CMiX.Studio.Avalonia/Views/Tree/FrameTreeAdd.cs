@@ -2,41 +2,38 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 using System;
-using System.Globalization;
 using Avalonia;
 using Avalonia.Controls;
-using Avalonia.Media;
 using CMiX.Studio.Avalonia.Tree.Add;
-using CMiX.Studio.Avalonia.Tree.Kinds;
-using CMiX.Studio.Avalonia.Tree.Layout;
 using CMiX.UI.Language;
 
 namespace CMiX.Studio.Avalonia.Views.Tree;
 
-// The line where the highlighted entry of the Add menu puts its item, in the kind colour, from the indent of the new row to the right edge.
+// The line where the highlighted entry of the Add menu puts its item, over the full width of the tree. Every kind has the same line.
 // The bounds are the line. The label is higher than the line, over its right end: it gives the role of an input.
 public sealed class FrameTreeAdd : Panel
 {
     public const string ThicknessKey = "TreeDropLineThickness";
 
-    private readonly TreeKindBrushConverter kindBrush = new();
-    private readonly CategoryToneConverter kindTone = new();
     private readonly TextBlock role = new();
     private readonly Border label = new() { IsVisible = false };
 
     private TreeAddLine? line;
+    private double? top;
 
     public FrameTreeAdd()
     {
+        this.Bind(BackgroundProperty, this.GetResourceObservable("OutlineActiveBrush"));
         label.Child = role;
+        label.Bind(Border.BackgroundProperty, label.GetResourceObservable("SurfacePopupBrush"));
+        label.Bind(Border.BorderBrushProperty, label.GetResourceObservable("OutlineActiveBrush"));
+        label.Bind(Border.BorderThicknessProperty, label.GetResourceObservable("OutlineThickness"));
         label.Bind(HeightProperty, label.GetResourceObservable("TreeKindSquareSize"));
         label.Bind(Border.PaddingProperty, label.GetResourceObservable("PaddingControlTight"));
         label.Bind(Border.CornerRadiusProperty, label.GetResourceObservable("CornerRadiusAll"));
         role.Bind(TextBlock.ForegroundProperty, role.GetResourceObservable("ActiveForegroundBrush"));
         Children.Add(label);
     }
-
-    public TreeLinePlace? Place { get; private set; }
 
     internal Border Label => label;
 
@@ -46,41 +43,30 @@ public sealed class FrameTreeAdd : Panel
     // The line and its label, in the panel of the entries.
     internal Rect ShownBounds => label.IsVisible ? Bounds.Union(label.Bounds.Translate(Bounds.Position)) : Bounds;
 
-    // True when the line has another place or another look.
-    public bool Show(TreeAddLine? shown, TreeLinePlace? place)
+    // True when the line has another place or another label. The top is the one that the new row gets.
+    public bool Show(TreeAddLine? shown, double? topOfNewRow)
     {
-        if (shown == line && place == Place)
+        if (shown == line && topOfNewRow == top)
             return false;
 
         line = shown;
-        Place = place;
-        IsVisible = place is not null;
-        if (shown is not null)
-            ShowLook(shown);
+        top = topOfNewRow;
+        IsVisible = top is not null;
+        label.IsVisible = shown?.Place.Role is not null;
+        if (shown?.Place.Role is { } text)
+            role.Text = UiText.Of(text);
 
         return true;
-    }
-
-    private void ShowLook(TreeAddLine shown)
-    {
-        Background = kindBrush.DropOutlineOf(shown.Category);
-        label.IsVisible = shown.Place.Role is not null;
-        if (shown.Place.Role is not { } text)
-            return;
-
-        role.Text = UiText.Of(text);
-        label.Background = kindTone.Convert(shown.Category, typeof(IBrush), nameof(ToneRole.FillHover), CultureInfo.InvariantCulture) as IBrush;
     }
 
     // In the gap above the row that comes after the line, on whole pixels.
     public Rect RectIn(double width, double gap)
     {
-        if (Place is not { } place)
+        if (top is not { } below)
             return default;
 
         var thickness = TreeResources.Read(this, ThicknessKey, 0.0);
-        var top = place.Below - gap + Math.Floor((gap - thickness) / 2);
-        return new Rect(place.Indent, top, Math.Max(0, width - place.Indent), thickness);
+        return new Rect(0, below - gap + Math.Floor((gap - thickness) / 2), width, thickness);
     }
 
     protected override Size MeasureOverride(Size availableSize)

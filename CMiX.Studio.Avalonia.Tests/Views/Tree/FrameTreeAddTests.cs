@@ -120,20 +120,26 @@ public class FrameTreeAddTests : IDisposable
 
     private double BottomOf(string row) => TopOf(row) + Entries.EntryHeight;
 
-    // The line is in the gap over the top of a row, one pixel high, from the indent to the right edge.
-    private void AssertLine(double below, int depth)
+    // The line is in the gap over the top of a row, one pixel high, over the full width.
+    private void AssertLine(double below)
     {
         Assert.True(Line.IsVisible);
-        Assert.Equal(new Rect(depth * 20, below - 2, Entries.Bounds.Width - depth * 20, 1), Line.Bounds);
+        Assert.Equal(new Rect(0, below - 2, Entries.Bounds.Width, 1), Line.Bounds);
     }
 
-    private static Color KindOf(string key)
+    [AvaloniaFact]
+    public void Show_EveryKind_HasTheColorOfTheOutline()
     {
-        var color = (Color)Application.Current!.FindResource(key)!;
-        return Color.FromArgb(179, color.R, color.G, color.B);
-    }
+        Show();
+        OpenAt("Planet");
 
-    private void AssertColor(string key) => Assert.Equal(KindOf(key), ((ISolidColorBrush)Line.Background!).Color);
+        foreach (var text in new[] { "blur", "camera", "scene", "bubble noise" })
+        {
+            Type(text);
+            Assert.True(Line.IsVisible);
+            Assert.Same(Application.Current!.FindResource("OutlineActiveBrush"), Line.Background);
+        }
+    }
 
     [AvaloniaFact]
     public void Show_AFilterOnATextureOfAStack_IsAboveTheTexture()
@@ -143,8 +149,7 @@ public class FrameTreeAddTests : IDisposable
         OpenAt("Image");
         Type("blur");
 
-        AssertLine(TopOf("Image"), 1);
-        AssertColor("CategoryFilter");
+        AssertLine(TopOf("Image"));
         Assert.Null(Line.Role);
         Assert.Equal(before, TopOf("Displace"));
     }
@@ -156,8 +161,7 @@ public class FrameTreeAddTests : IDisposable
         OpenAt("Own Displace");
         Type("mosaic");
 
-        AssertLine(BottomOf("Own Map") + 2, 2);
-        AssertColor("CategoryFilter");
+        AssertLine(BottomOf("Own Map") + 2);
     }
 
     [AvaloniaFact]
@@ -167,8 +171,7 @@ public class FrameTreeAddTests : IDisposable
         OpenAt("Group");
         Type("group");
 
-        AssertLine(TopOf("Image"), 1);
-        AssertColor("CategoryComposition");
+        AssertLine(TopOf("Image"));
     }
 
     [AvaloniaFact]
@@ -177,16 +180,13 @@ public class FrameTreeAddTests : IDisposable
         Show();
         OpenAt("Planet");
         Type("text");
-        AssertLine(BottomOf("Last entity") + 2, 2);
-        AssertColor("CategoryEntity");
+        AssertLine(BottomOf("Last entity") + 2);
 
         RaiseShift(InputElement.KeyDownEvent);
-        AssertLine(TopOf("Planet"), 1);
-        AssertColor("CategoryLayer");
+        AssertLine(TopOf("Planet"));
 
         RaiseShift(InputElement.KeyUpEvent);
-        AssertLine(BottomOf("Last entity") + 2, 2);
-        AssertColor("CategoryEntity");
+        AssertLine(BottomOf("Last entity") + 2);
     }
 
     // The new row takes the place of the line, also in an empty list between two other lists.
@@ -225,7 +225,7 @@ public class FrameTreeAddTests : IDisposable
             Assert.False(Line.IsVisible);
             var added = All(screen.Tree.Roots).First(row => !rowsBefore.Contains(row));
             Assert.Equal(BoxTopOf(added) - 2, line.Y);
-            Assert.Equal(Entries.ShownPlaceOf(added)!.Indent, line.X);
+            Assert.Equal(new Rect(0, line.Y, Entries.Bounds.Width, 1), line);
         }
     }
 
@@ -237,8 +237,7 @@ public class FrameTreeAddTests : IDisposable
         OpenAt("Empty Displace");
         Type("bubble noise");
 
-        AssertLine(BottomOf("Empty Displace") + 2, 2);
-        AssertColor("CategoryTexture");
+        AssertLine(BottomOf("Empty Displace") + 2);
         Assert.Equal("Map", Line.Role);
         Assert.Equal(Line.Bounds.Width - 8, Line.Label.Bounds.Right);
         Assert.Equal(0.5, Line.Label.Bounds.Center.Y, 1.0);
@@ -259,13 +258,14 @@ public class FrameTreeAddTests : IDisposable
     }
 
     [AvaloniaFact]
-    public void Label_OnEveryKind_KeepsTheTextReadable()
+    public void Label_OfAnInput_KeepsTheTextReadable()
     {
-        var text = ((ISolidColorBrush)Application.Current!.FindResource("ActiveForegroundBrush")!).Color;
-        var palette = CategoryPalette.FromApplication();
+        Show();
+        OpenAt("Empty Displace");
+        Type("bubble noise");
 
-        foreach (var category in Enum.GetValues<TreeCategory>())
-            Assert.True(ColorMix.Contrast(text, palette.For(category, 0).FillHover) >= 4.5, category.ToString());
+        var text = ((ISolidColorBrush)Application.Current!.FindResource("ActiveForegroundBrush")!).Color;
+        Assert.True(ColorMix.Contrast(text, ((ISolidColorBrush)Line.Label.Background!).Color) >= 4.5);
     }
 
     [AvaloniaFact]
@@ -276,8 +276,7 @@ public class FrameTreeAddTests : IDisposable
         OpenAt("Planet");
         Type("camera");
 
-        AssertLine(BottomOf("Planet") + 2, 2);
-        AssertColor("CategoryCamera");
+        AssertLine(BottomOf("Planet") + 2);
     }
 
     // A search keeps Planet for its entity. The filters have no match, so their list is hidden.
@@ -290,7 +289,7 @@ public class FrameTreeAddTests : IDisposable
         OpenAt("Planet");
         Type("mosaic");
 
-        AssertLine(BottomOf("Planet") + 2, 2);
+        AssertLine(BottomOf("Planet") + 2);
     }
 
     [AvaloniaFact]
@@ -302,7 +301,7 @@ public class FrameTreeAddTests : IDisposable
         OpenAt("Planet");
         Type("mosaic");
 
-        AssertLine(BottomOf("Planet") + 2, 2);
+        AssertLine(BottomOf("Planet") + 2);
     }
 
     // The owner is the filter that the toggle hides. Its group is the nearest shown parent.
@@ -317,7 +316,7 @@ public class FrameTreeAddTests : IDisposable
         Assert.Null(Entries.ShownPlaceOf(Row("Empty Displace")));
         Assert.Equal("Map", Line.Role);
 
-        AssertLine(BottomOf("Group") + 2, 1);
+        AssertLine(BottomOf("Group") + 2);
     }
 
     [AvaloniaFact]
@@ -328,7 +327,7 @@ public class FrameTreeAddTests : IDisposable
         Settle(screen.Window);
         OpenAt(null);
 
-        AssertLine(0, 0);
+        AssertLine(0);
     }
 
     [AvaloniaFact]
@@ -341,8 +340,7 @@ public class FrameTreeAddTests : IDisposable
 
         Enter(RawInputModifiers.None);
         Assert.Equal("Existing Entity", Menu.List.OpenedItem!.Text);
-        AssertLine(BottomOf("Last") + 2, 2);
-        AssertColor("CategoryEntity");
+        AssertLine(BottomOf("Last") + 2);
     }
 
     [AvaloniaFact]
@@ -395,7 +393,7 @@ public class FrameTreeAddTests : IDisposable
         var added = screen.Tree.SelectedNode!;
         Assert.IsType<Mosaic>(added.Item);
         Assert.Equal(first.Y + Entries.Sizes.Pitch, Line.Bounds.Y);
-        AssertLine(BoxTopOf(added) + Entries.Sizes.Pitch, 2);
+        AssertLine(BoxTopOf(added) + Entries.Sizes.Pitch);
     }
 
     [AvaloniaFact]
@@ -428,7 +426,7 @@ public class FrameTreeAddTests : IDisposable
             Add<Blur>(filters, "Of the peer");
         Settle(screen.Window);
 
-        AssertLine(BottomOf("Of the peer") + 2, 2);
+        AssertLine(BottomOf("Of the peer") + 2);
     }
 
     [AvaloniaFact]

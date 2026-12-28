@@ -18,13 +18,11 @@ public sealed record TreeAddLine(TreeAddPlace Place, TreeCategory Category)
     public static TreeAddLine Of(TreeAddPlace place, TreeCategory category) =>
         new(place, place.IsInNewScene ? TreeCategory.Layer : category);
 
-    // The entries are the shown rows in tree order. A row that is not shown gives the line to its nearest shown parent.
-    public TreeLinePlace PlaceIn(IReadOnlyList<TreeEntry> entries, TreeLayout layout, TreeSizes sizes, TreeSearchFilter filter)
+    // The top that the new row gets. The entries are the shown rows in tree order. A row that is not shown gives the line to its nearest shown parent.
+    public double TopOfNewRow(IReadOnlyList<TreeEntry> entries, TreeLayout layout, TreeSizes sizes, TreeSearchFilter filter)
     {
         var parent = ShownEntryFrom(Place.Owner, entries);
-        var indent = parent is null ? 0 : (parent.Depth + 1) * sizes.Indent;
-        var below = BelowIn(ShownChildren(parent, entries), parent, layout, sizes, filter) ?? BelowRow(parent, layout, sizes);
-        return new TreeLinePlace(below, indent);
+        return BelowIn(ShownChildren(parent, entries), parent, layout, sizes, filter) ?? BelowRow(parent, layout, sizes);
     }
 
     private static TreeEntry? ShownEntryFrom(TreeNode owner, IReadOnlyList<TreeEntry> entries)
