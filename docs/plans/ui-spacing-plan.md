@@ -139,7 +139,7 @@ The numbers of the steps stay the same.
 | 3. The fixes of everything that the check lists | 1.4 (`FrameMeshShape`), 1.5, 2.1, then the list of the check until it is empty. The owner looks once, at the end | Done. Four entries stay in `Allowed`, each with a reason |
 | 4. The rule for the agents | 2.2, 3.2, 3.3 | Done. 2.3 is not needed: `GapRuleTests` finds a space that is added two times, above and below. The sides are checked only in the inspector (`PanelInspectorInsetTests`) |
 | 5. The proof with a new agent | 4.1, 4.2 | Done. The first run of the checks was green and the agent corrected nothing in its view. A separate measure of each gap, closed and open, found only 2, 4 and 8, and 8 at the two sides. It is one run on a filter, not on a new panel |
-| 6. The problems that the check did not see | 5.1 to 5.6 | Waits for the go of the owner |
+| 6. The problems that the check did not see | 5.1 to 5.6 | 5.3 and 5.1 are done, in this order, so no mistake of today went into the lists of the test. The check found A and B before the correction. 5.4, 5.2, 5.5 and 5.6 are next |
 
 ## Phase 1: fix CMiX now
 
@@ -240,8 +240,8 @@ panel. 62 popups were opened too. The search found the problems below, and no ot
 
 | # | Place | Now | Rule | Cause |
 |---|---|---|---|---|
-| A | Entity and Fullscreen Quad, Mask open: below the last row | 16, then 18 to the next header | 8, an edge, 8 | `Depth="0"` gives Mask the color of the section around it |
-| B | Entity, Geometry FX with an open Filter at its end: above Displacement | 18 | 8, an edge, 8 | Geometry FX, Displacement and the Filter of a texture have `Background="Transparent"` |
+| A | Entity and Fullscreen Quad, Mask open: below the last row | 16, then 18 to the next header | 8 to the border | Mask and the section around it end at the same place, and each gives 8 |
+| B | Entity, Geometry FX with an open Filter at its end: above Displacement | 18 | 8 to the border, then 2 | The same |
 | C | Texture slot, then Mask Channel (Entity, Fullscreen Quad) | 4 | 8 | The slot counts as a row |
 | D | Texture slot, then the Preset of the chosen texture (Texture, Geometry FX, Displacement), and Invert, then that Preset | 4 | 8 | The same |
 | E | Color Palette modifier: the color slot, then Resample | 4 | 8 | The same |
@@ -253,23 +253,30 @@ These drop-downs stay joined, because each pair is one choice: From and To, Addr
 The joined number rows and color rows were listed by their kind only. Nobody judged if each of them is one group.
 A check box is 16 high in a row of 24, so the eye sees 4 more above and below it. This is the same for every check box and stays.
 
+### The rule for A and B
+
+The owner decided on 2026-12-28: there is one 8 between the last part and the next border. An edge in the middle of 16 does not
+help, because the eye still sees 16. So the first idea, a shade of its own for Mask, Geometry FX, Displacement and Filter, is
+dropped, and no color changes.
+
+An open section that is the last part of a body gives the 8, and the body around it gives none. The section reaches the bottom of the
+body, as it reaches the sides. A closed section gives nothing below its header, so there the body gives its 8. While
+the section opens, the body gives the part that the section does not give yet, so nothing jumps.
+When the bottom corners of the body are round, the section at the bottom has the same round corners.
+
+The rule is in `PanelSectionBody`, so every section and every card has it.
+
 ### The trial
 
-A to E were changed in the scratch copy and measured in the real inspector, for an entity, a Fullscreen Quad and every modifier:
+C, D and E were changed in the scratch copy and measured in the real inspector: they are right. A, B, F, G and H were not tried.
 
-- B, C, D and E are right. A gives 8, an edge, then 8 + 2, which question Q2 accepts. `DrawnGaps` must learn this case.
-- Two color tests fail, because they pin the colors of today: `SectionColorTests` (Mask, Geometry FX, Displacement) and
-  `TextureViewTests.Show_TheFilterExpander_HasATransparentBackground`. The new colors need the yes of the owner (Q6).
-- `GapRuleTests` fails in its own frame, because every section from depth 2 has one color there. Step 5.1 must come first.
-- F, G and H were not tried. A texture that is inspected alone was not measured again after the change of its Filter: step 5.3 does it.
+### Decisions of the owner
 
-### Questions for the owner
-
-| # | Question | Recommendation | Blocks |
-|---|---|---|---|
-| Q5 | Are the two drop-down pairs of H separate settings? | Yes, 4 apart | 5.5 for H |
-| Q6 | Mask, Geometry FX, Displacement and the Filter of a texture get a shade of their own, as other sections in a section. Is it accepted? The Filter was made transparent on purpose on 2026-10-30 | Yes. The other way is to keep one color and take one of the two 8 away, but then each such section needs an exception | 5.3 |
-| Q7 | The property that makes a part a group: `StackPanelSections.IsGroup`? | Yes. "Group" is already the word of the rule | 5.4 |
+| # | Question | Decision |
+|---|---|---|
+| Q5 | Are the two drop-down pairs of H separate settings? | Yes, 4 apart |
+| Q6 | A shade of its own for a section in a section? | No. One 8 to the next border, see above |
+| Q7 | The name of the property that makes a part a group | `StackPanelSections.IsGroup` |
 
 ### The steps
 
@@ -278,22 +285,16 @@ passes. Each later step removes its entries.
 
 | Step | What | Complexity | Proof | The owner looks at |
 |---|---|---|---|---|
-| 5.1 | `GapRuleTests` measures the items in the real inspector, with a texture in each slot, a modulator and every modifier. The views that the inspector does not show keep the old frame. `DrawnGaps` also measures the space below the last part of an open section, and accepts 8 + 2 after a section in a section. The work runs in parts, and the target is one minute | 4 | It finds A and B before they are fixed. A planted mistake for each new rule | Nothing |
+| 5.1 | `GapRuleTests` measures the items in the real inspector, with a texture in each slot, a modulator and every modifier. The views that the inspector does not show keep the old frame. `DrawnGaps` also measures the space below the last part of an open section, and it must be 8. The work runs in parts, and the target is one minute | 4 | It finds A and B before they are fixed. A planted mistake for each new rule | Nothing |
 | 5.2 | A test that reads the `.axaml` files: a `StackPanelPositioned` with a `ListBoxCaptioned`, or with a `ComboBoxEnumValue`, fails, unless it is in `Allowed` as one choice | 2 | It finds F, G and H | The list of the pairs that stay joined |
-| 5.3 | A and B: remove `Depth="0"` and the three `Background="Transparent"`. Change the two color tests to the new colors | 2 | 5.1 with no entry for A and B, `SectionColorTests`, `TextureViewTests`, and every texture inspected alone | Entity: Texture, Mask open. Geometry, Geometry FX with Filter open. An Image: Filter open |
+| 5.3 | A and B: `PanelSectionBody` gives no space below an open section that is its last part | 5 | `PanelSectionBodyTests`: 8 below the last row with one, two and three sections that end together, with the last one closed, and closed and opened two times. The round corners. 5.1 with no entry for A and B. `SectionColorTests` does not change | Entity: Texture with Mask open. Geometry, Geometry FX with Filter open |
 | 5.4 | C, D and E: the attached property `IsGroup` on `StackPanelSections`. Set it on the two texture slots, the color slot, the two texture selectors of the mesh, and the stack of Mask Channel and Invert | 3 | `StackPanelSectionsTests`: 8 around a marked part, 4 without the mark. `DrawnGaps` fails on a 4 next to a slot | Entity: Mask, the slot, then Mask Channel. Texture with a Checker Board: the slot, then Preset |
 | 5.5 | F, G and H: take the rows out of `StackPanelPositioned` | 1 | 5.2 with no entry for them | Material: Cull Mode, then Transparency. Blur, Reduce open |
-| 5.6 | `.claude/rules/ui.md` and `docs/ui-library.md`: a slot is a group, two settings are never joined, and a section in a section keeps the shade of its depth | 1 | None, a document | The changed lines |
+| 5.6 | `.claude/rules/ui.md` and `docs/ui-library.md`: a slot is a group, two settings are never joined, and one 8 between the last part and the next border | 1 | None, a document | The changed lines |
 
 Before and after:
 
 ```xml
-<!-- A, before --> <ui:ExpanderIndented ui:PanelSectionBody.Depth="0" Header="{ui:Text Mask}">
-<!-- A, after  --> <ui:ExpanderIndented Header="{ui:Text Mask}">
-
-<!-- B, before --> <ui:ExpanderIndented Background="Transparent" Header="{ui:Text 'Geometry FX'}">
-<!-- B, after  --> <ui:ExpanderIndented Header="{ui:Text 'Geometry FX'}">
-
 <!-- C, before --> <ViewsTexturing:TextureSlot />
 <!-- C, after  --> <ViewsTexturing:TextureSlot ui:StackPanelSections.IsGroup="True" />
 
