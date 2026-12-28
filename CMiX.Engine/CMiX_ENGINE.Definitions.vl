@@ -37679,7 +37679,7 @@
                   <Pin Id="P5ZX4kivmthLbdy3NfhfOO" Name="Output" Kind="OutputPin" IsHidden="true" />
                   <Pin Id="KJ4mjHofJXiQab76PIJDqS" Name="Entity" Kind="OutputPin" />
                 </Node>
-                <ControlPoint Id="Mt0pxCLa2phOC25PXw0ZKG" Bounds="966,351" />
+                <ControlPoint Id="Mt0pxCLa2phOC25PXw0ZKG" Bounds="418,241" />
                 <Pad Id="RxXtEmINPZrLARXeqXnfkZ" Comment="Is Shadow Caster" Bounds="618,460,35,35" ShowValueBox="true" isIOBox="true" Value="False">
                   <p:TypeAnnotation LastCategoryFullName="Primitive" LastDependency="VL.CoreLib.vl">
                     <Choice Kind="ImmutableTypeFlag" Name="Boolean" />
@@ -37751,7 +37751,7 @@
                     <Choice Kind="TypeFlag" Name="LightType" />
                   </p:TypeAnnotation>
                 </Pad>
-                <Node Bounds="944,420,54,19" Id="OdjA2dYSLy0OcTnQJvMsvt">
+                <Node Bounds="396,310,54,19" Id="OdjA2dYSLy0OcTnQJvMsvt">
                   <p:NodeReference LastCategoryFullName="3D.Matrix" LastDependency="VL.CoreLib.vl">
                     <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
                     <CategoryReference Kind="RecordType" Name="Matrix" NeedsToBeDirectParent="true" />
@@ -37762,12 +37762,12 @@
                   <Pin Id="FcuwN5ow72jNyU4rGI9Qlu" Name="Roll" Kind="InputPin" />
                   <Pin Id="RYhg9PnYn4HOqQg7tOR6mR" Name="Result" Kind="OutputPin" />
                 </Node>
-                <Pad Id="MkbMFhqgzsYMFyFeYMzKWY" Comment="Pitch" Bounds="946,390,35,15" ShowValueBox="true" isIOBox="true" Value="0.25">
+                <Pad Id="MkbMFhqgzsYMFyFeYMzKWY" Comment="Pitch" Bounds="398,280,35,15" ShowValueBox="true" isIOBox="true" Value="0.25">
                   <p:TypeAnnotation LastCategoryFullName="Primitive" LastDependency="VL.CoreLib.vl">
                     <Choice Kind="TypeFlag" Name="Float32" />
                   </p:TypeAnnotation>
                 </Pad>
-                <Node Bounds="944,460,25,19" Id="Q5sbOs4a0qhMb1IqDsjwLj">
+                <Node Bounds="396,350,25,19" Id="Q5sbOs4a0qhMb1IqDsjwLj">
                   <p:NodeReference LastCategoryFullName="3D.Matrix" LastDependency="VL.CoreLib.vl">
                     <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
                     <CategoryReference Kind="RecordType" Name="Matrix" />
@@ -37792,6 +37792,33 @@
                     <Choice Kind="TypeFlag" Name="Float32" />
                   </p:TypeAnnotation>
                 </Pad>
+                <ControlPoint Id="AU1IygHb4NoOhnqQjyjFUP" Bounds="968,270" />
+                <Node Bounds="946,339,54,19" Id="C06YIx0PZ2lON7M1QJ8WoJ">
+                  <p:NodeReference LastCategoryFullName="3D.Matrix" LastDependency="VL.CoreLib.vl">
+                    <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
+                    <CategoryReference Kind="RecordType" Name="Matrix" NeedsToBeDirectParent="true" />
+                    <Choice Kind="OperationCallFlag" Name="Rotation" />
+                  </p:NodeReference>
+                  <Pin Id="DglASLXYzK7OnfFyoo4JBk" Name="Pitch" Kind="InputPin" />
+                  <Pin Id="SeRmRUAFRvCP3NUdjRfChA" Name="Yaw" Kind="InputPin" />
+                  <Pin Id="LGpC6h56qCAMN4kMfxY7og" Name="Roll" Kind="InputPin" />
+                  <Pin Id="BDub9lUwDN0M01JuDScyjs" Name="Result" Kind="OutputPin" />
+                </Node>
+                <Pad Id="He9xe85ZJPyLXAPnZWtXMk" Comment="Pitch" Bounds="948,309,35,15" ShowValueBox="true" isIOBox="true" Value="0.25">
+                  <p:TypeAnnotation LastCategoryFullName="Primitive" LastDependency="VL.CoreLib.vl">
+                    <Choice Kind="TypeFlag" Name="Float32" />
+                  </p:TypeAnnotation>
+                </Pad>
+                <Node Bounds="946,379,25,19" Id="RTEJ8vrpA2mNpDwHf2M3gz">
+                  <p:NodeReference LastCategoryFullName="3D.Matrix" LastDependency="VL.CoreLib.vl">
+                    <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
+                    <CategoryReference Kind="RecordType" Name="Matrix" />
+                    <Choice Kind="OperationCallFlag" Name="*" />
+                  </p:NodeReference>
+                  <Pin Id="E6dw08oSZSVPno1re4ezzR" Name="Input" Kind="StateInputPin" />
+                  <Pin Id="ROFdl1UUrolPmcyOoP4V3i" Name="Input 2" Kind="InputPin" />
+                  <Pin Id="HMkgcVZVaruOeUS3gkiVdN" Name="Output" Kind="StateOutputPin" />
+                </Node>
               </Canvas>
               <ProcessDefinition Id="UJh9gmaUE3rLYjU8yMbE11">
                 <Fragment Id="QwxtSCDGV6pNgUJR90gFmA" Patch="JhZL1WUfmm4OTezfHEqyrC" Enabled="true" />
@@ -37853,7 +37880,6 @@
               <Link Id="NEDH60mKYeVN9C47CeWtLp" Ids="JBpUah6q6XZMgQ2P6DXZZS,II30ovKGI8NPYAuD9wIunX" />
               <Link Id="HjY1kwOOWlPPLZyCCsrKjr" Ids="LI0vJKUibVPNAz123fKNnU,P8cw6z5TMIPMIEhVkTwLl3" />
               <Link Id="IyoISHJcAIMQQ5pbfBEJUJ" Ids="MkbMFhqgzsYMFyFeYMzKWY,EtBrezntQFxNrr7bYhfcxz" />
-              <Link Id="P7LzFkkvHyBL9dP69IehKL" Ids="ShzSV4HdrorNEmannj5FXz,L7bBEYtcHwiMLCcX6ZP34Y" />
               <Link Id="QoC4Q9fL4euOMTSfgCchC4" Ids="ShzSV4HdrorNEmannj5FXz,TzJAv3cmm67OKoQhKk8i4V" />
               <Link Id="AubO6eOQfTNQOpIEzuyBNc" Ids="VHB7uVlylrpLREoAiM8RTX,FbQutv4lxkbPGi0tGXMM7z" />
               <Link Id="AhlGxHEU2OQQHBv6zo0CYK" Ids="VHB7uVlylrpLREoAiM8RTX,J3wC1MZ3QetQS5W7cDWwSu" />
@@ -37862,6 +37888,11 @@
               <Link Id="Ef5ZWSpsQx1NAOF7FnCuEx" Ids="IhdbhVG3eANLeIjP5TNRaz,KHLt5ucWD2YOt0fgx8ZYi6" />
               <Link Id="BzcG06JyvsgMxvU8puKhPc" Ids="RYhg9PnYn4HOqQg7tOR6mR,PgWoXhYFeHtM8zRnDPEZqg" />
               <Link Id="FmwMRtVYMo9QMh6SAcddul" Ids="Mt0pxCLa2phOC25PXw0ZKG,S9dWjUULV5CMNjSyISXALd" />
+              <Link Id="EIAy5XPJVgnNnbB72p6ebi" Ids="Fsrt0SZxwd1QLdx0Iev0i3,AU1IygHb4NoOhnqQjyjFUP" IsHidden="true" />
+              <Link Id="IUWi5RWWglENhMQqVQoRwS" Ids="He9xe85ZJPyLXAPnZWtXMk,DglASLXYzK7OnfFyoo4JBk" />
+              <Link Id="Tz89paWCkYdMkvgEyLbyev" Ids="BDub9lUwDN0M01JuDScyjs,E6dw08oSZSVPno1re4ezzR" />
+              <Link Id="GKPAcVY1GYpQR5wldCutcL" Ids="AU1IygHb4NoOhnqQjyjFUP,ROFdl1UUrolPmcyOoP4V3i" />
+              <Link Id="JM82uidIPZmL4A2NZ6lbJG" Ids="HMkgcVZVaruOeUS3gkiVdN,L7bBEYtcHwiMLCcX6ZP34Y" />
             </Patch>
           </Node>
           <!--
@@ -59630,7 +59661,7 @@
                             </p:NodeReference>
                             <Pin Id="QVl2JDtRqjAMCznNPGhOqt" Name="Break" Kind="OutputPin" />
                             <Patch Id="PevjeVxjZjMONQjOVzjzEI" ManuallySortedPins="true">
-                              <Node Bounds="427,660,125,19" Id="PVQzdnkD2WOOIhLvam6qBk">
+                              <Node Bounds="427,660,105,19" Id="PVQzdnkD2WOOIhLvam6qBk">
                                 <p:NodeReference LastCategoryFullName="CMiX.Engine.Rendering.Lights" LastDependency="CMiX_ENGINE.vl">
                                   <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
                                   <Choice Kind="ProcessAppFlag" Name="LightSelector" />

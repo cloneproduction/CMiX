@@ -402,6 +402,17 @@
                 <Pin Id="B8qBhTKjjDhPduAyrd2xGD" Name="Output" Kind="StateOutputPin" />
                 <Pin Id="S2aTdgQ7W15NIIzk3fSr5d" Name="Node Context" Kind="InputPin" IsHidden="true" />
               </Node>
+              <Node Bounds="383,1931,54,26" Id="ITT4OCnXhwmO2ipClbCqNh">
+                <p:NodeReference LastCategoryFullName="CMiX.Engine.Rendering.Lights.LightEntity" LastDependency="CMiX_ENGINE.Definitions.vl">
+                  <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
+                  <CategoryReference Kind="Category" Name="CMiX" />
+                  <CategoryReference Kind="ClassType" Name="LightEntity" />
+                  <Choice Kind="OperationCallFlag" Name="Create" />
+                </p:NodeReference>
+                <Pin Id="JoS5q4IiB5BPm25If9WP29" Name="Node Context" Kind="InputPin" IsHidden="true" />
+                <Pin Id="SIoCWYaTpQ2QNJqMrUO15h" Name="ViewModel" Kind="InputPin" />
+                <Pin Id="BX372lQFGtUOmD86uOY3YK" Name="Output" Kind="StateOutputPin" />
+              </Node>
             </Patch>
           </Node>
           <Node Bounds="218,859,78,19" Id="ACfocfb2zWJL1z3vlegnzx">
