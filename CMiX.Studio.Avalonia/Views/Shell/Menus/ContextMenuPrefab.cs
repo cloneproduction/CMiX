@@ -10,7 +10,6 @@ using Avalonia.VisualTree;
 using CMiX.Core.Prefabs.Managers;
 using CMiX.Foundation;
 using CMiX.Studio.Avalonia.Prefabs;
-using CMiX.Studio.Avalonia.Shell.Settings.Shortcuts;
 using CMiX.Studio.Avalonia.Views.Shell.Windows;
 using CMiX.UI.Controls.Collection;
 using CMiX.UI.Controls.Texts;
@@ -65,7 +64,7 @@ public static class ContextMenuPrefab
     private static ContextMenu Build(Control entry, string menuKey, EntryMenuKind kind, EntryMenuContext context, Func<string> title,
                                      Func<string, KeyGesture?>? gestureOf)
     {
-        var builder = new ContextMenuTitled(entry, menuKey, title, ShortcutCommands.ListDuplicate);
+        var builder = new ContextMenuTitled(entry, menuKey, title);
 
         foreach (var action in EntryMenuActions.Of(kind, context))
         {

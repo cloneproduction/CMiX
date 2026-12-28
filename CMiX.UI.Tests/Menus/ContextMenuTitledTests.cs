@@ -212,7 +212,7 @@ public class ContextMenuTitledTests
     {
         var owner = new Border();
         var window = TestWindow.Show(owner);
-        var builder = new ContextMenuTitled(owner, "test", () => "Owner", "test.replace");
+        var builder = new ContextMenuTitled(owner, "test", () => "Owner");
         var replace = builder.Action("test.replace", "Replace", () => { });
         MenuAnchor.SetReplacesData(replace, true);
         var keep = builder.Action("test.keep", "Keep", () => { });
@@ -327,10 +327,10 @@ public class ContextMenuTitledTests
     }
 
     [AvaloniaFact]
-    public void ContextRequest_ADefaultEntryThatReplacesData_PutsTheNextEntryUnderThePointer()
+    public void ContextRequest_AFirstEntryThatReplacesData_PutsTheNextEntryUnderThePointer()
     {
         var (window, owner) = ShowWideOwner();
-        var builder = new ContextMenuTitled(owner, "test", () => "Owner", "test.replace");
+        var builder = new ContextMenuTitled(owner, "test", () => "Owner");
         var replace = builder.Action("test.replace", "Replace", () => { });
         MenuAnchor.SetReplacesData(replace, true);
         var keep = builder.Action("test.keep", "Keep", () => { });

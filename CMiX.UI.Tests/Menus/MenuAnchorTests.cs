@@ -50,14 +50,14 @@ public class MenuAnchorTests
         editor.ContextMenu!.Items.OfType<MenuItem>().Single(item => Equals(item.Header, header));
 
     [AvaloniaFact]
-    public void Open_TheFirstTime_PutsCopyUnderThePointer()
+    public void Open_TheFirstTime_PutsResetUnderThePointer()
     {
         var box = Box();
         ShowIn(box);
 
         var frame = Open(box);
 
-        Assert.Same(EntryOf(box, "Copy"), MenuAnchor.EntryIn(frame));
+        Assert.Same(EntryOf(box, "Reset"), MenuAnchor.EntryIn(frame));
     }
 
     [AvaloniaFact]
@@ -68,14 +68,14 @@ public class MenuAnchorTests
         ShowIn(first, second);
         Open(first);
 
-        Use(first, "Reset");
+        Use(first, "Copy");
         var frame = Open(second);
 
-        Assert.Same(EntryOf(second, "Reset"), MenuAnchor.EntryIn(frame));
+        Assert.Same(EntryOf(second, "Copy"), MenuAnchor.EntryIn(frame));
     }
 
     [AvaloniaFact]
-    public void Use_ResetAll_IsNotRememberedAndTheMenuOpensOnCopy()
+    public void Use_ResetAll_IsNotRememberedAndTheMenuOpensOnReset()
     {
         var withAll = Box(withResetAll: true);
         var window = ShowIn(withAll);
@@ -86,7 +86,7 @@ public class MenuAnchorTests
 
         Assert.Null(MenuAnchor.GetLastUsed(window, "value"));
         Assert.False(MenuAnchor.GetIsAnchor(EntryOf(withAll, "Reset All")));
-        Assert.Same(EntryOf(withAll, "Copy"), MenuAnchor.EntryIn(frame));
+        Assert.Same(EntryOf(withAll, "Reset"), MenuAnchor.EntryIn(frame));
     }
 
     [AvaloniaFact]
@@ -103,7 +103,7 @@ public class MenuAnchorTests
 
         var frame = Open(second);
 
-        Assert.Same(EntryOf(second, "Copy"), MenuAnchor.EntryIn(frame));
+        Assert.Same(EntryOf(second, "Reset"), MenuAnchor.EntryIn(frame));
     }
 
     [AvaloniaFact]
@@ -115,11 +115,11 @@ public class MenuAnchorTests
         Open(first);
 
         // The label of the entry used last is not the same as in the other menu, as in a translation.
-        EntryOf(first, "Reset").Header = "Réinitialiser";
-        Use(first, "Réinitialiser");
+        EntryOf(first, "Copy").Header = "Copier";
+        Use(first, "Copier");
         var frame = Open(second);
 
-        Assert.Same(EntryOf(second, "Reset"), MenuAnchor.EntryIn(frame));
+        Assert.Same(EntryOf(second, "Copy"), MenuAnchor.EntryIn(frame));
     }
 
     [AvaloniaFact]

@@ -24,10 +24,9 @@ internal static class ValueMenu
     // The context of the name of a preset in the table of words.
     public const string PresetContext = "ValuePreset|";
 
-    // Copy is the entry under the pointer on the first open, so a quick click resets nothing.
     private static ContextMenu Build(Control owner, ICommand resetCommand, ICommand? resetAllCommand)
     {
-        var builder = new ContextMenuTitled(owner, MenuKey, () => ControlTitle.Of(owner), CopyId);
+        var builder = new ContextMenuTitled(owner, MenuKey, () => ControlTitle.Of(owner));
         builder.Add(new MenuAction(ResetId, UiText.Of("Reset"), "Reset", () => resetCommand.Execute(null)) { CanRun = resetCommand.CanExecute(null) });
         if (resetAllCommand is not null)
         {

@@ -80,7 +80,7 @@ on a popup, a flyout or a `ToggleButtonPopup`. On a `ContextMenu` it has no effe
 | Place | Anchor | Where the card goes | Users |
 |---|---|---|---|
 | `UnderButton` | `PopupAnchor.Button` | Joined under the button, its left edge on the left edge of the button (`PopupAnchoring.Alignment` End: the right edges). Up only when there is no room below. With `PopupTip.Shows`, the card is not joined: it keeps its corners and its tip points at the middle of the button. | ComboBox lists, toggle popups, the main menu bar, the + of the tree, the modulator dot and the Shown Rows button of the tree (with a tip) |
-| `UnderCursor` | `PopupAnchor.Point` | The anchor entry on the point. A menu: the entry used last (`MenuAnchor`), else the default entry, else the first entry. An Add popup: always the search field. | Context menus, Shift+A, W, Resolve Sync, the Add popups |
+| `UnderCursor` | `PopupAnchor.Point` | The anchor entry on the point. A menu: the entry used last (`MenuAnchor`), else the first entry. An Add popup: always the search field. | Context menus, Shift+A, W, Resolve Sync, the Add popups |
 | `BesideEntry` | `PopupAnchor.Entry` | Beside the card that holds the entry, the first entry (or the search field) at the height of the entry. Left when there is no room on the right. | Submenus |
 | `CenterOfWindow` | `PopupAnchor.Button` | The middle of the card on the middle of the window of the anchor. For a control in a popup, the window is the window that opened the popup. A press outside closes it and does nothing else (`OutsideClick`). With a title, a drag of the title moves it (`PopupMove`). | The About screen, the error dialog of the Log |
 

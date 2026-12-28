@@ -17,7 +17,7 @@ namespace CMiX.UI.Menus;
 // Builds a context menu in the look of the app: the title of the owner above the entries (see PopupTitle).
 // The menu shows no title row while the title is empty.
 // The menu opens with the entry that the user used last in the menus of its key under the pointer, as in Blender (see MenuAnchor).
-// Before the first use it opens on the default entry, else on the first entry. PopupAnchoring places it UnderCursor.
+// Before the first use it opens on the first entry. PopupAnchoring places it UnderCursor.
 // The title and the anchor are read each time the menu opens, because both can change after the menu is built.
 public sealed class ContextMenuTitled
 {
@@ -35,19 +35,17 @@ public sealed class ContextMenuTitled
     private readonly Control owner;
     private readonly string menuKey;
     private readonly Func<string> title;
-    private readonly string? defaultAnchorId;
     private readonly AvaloniaList<object> items = [];
     private readonly List<MenuItem> actionEntries = [];
     private readonly List<MenuItem> requestedEntries = [];
 
     // The menus with the same key share the entry used last, such as "value" for every value editor.
     // The title is a function, so a rename of the owner shows in the next menu.
-    public ContextMenuTitled(Control owner, string menuKey, Func<string> title, string? defaultAnchorId = null)
+    public ContextMenuTitled(Control owner, string menuKey, Func<string> title)
     {
         this.owner = owner;
         this.menuKey = menuKey;
         this.title = title;
-        this.defaultAnchorId = defaultAnchorId;
     }
 
     // Adds an entry that can open under the pointer. The id has a prefix for its menu, such as "value.copy".
@@ -132,14 +130,13 @@ public sealed class ContextMenuTitled
     private void PlaceUnderCursor(ContextMenu menu, Point point, Control target) =>
         PopupAnchoring.Use(menu, PopupPlace.UnderCursor, PopupAnchor.Point(point, MarkAnchor(), target));
 
-    // The entry with the id used last, if this menu has it. Else the default entry. Else the first entry.
+    // The entry with the id used last, if this menu has it. Else the first entry.
     // An entry that replaces data is never the anchor.
     private MenuItem? MarkAnchor()
     {
         var last = TopLevel.GetTopLevel(owner) is { } window ? MenuAnchor.GetLastUsed(window, menuKey) : null;
         var candidates = actionEntries.Where(entry => !MenuAnchor.GetReplacesData(entry)).ToList();
         var anchor = candidates.FirstOrDefault(entry => MenuAnchor.GetId(entry) == last)
-                     ?? candidates.FirstOrDefault(entry => MenuAnchor.GetId(entry) == defaultAnchorId)
                      ?? candidates.FirstOrDefault();
         foreach (var entry in actionEntries)
             MenuAnchor.SetIsAnchor(entry, entry == anchor);

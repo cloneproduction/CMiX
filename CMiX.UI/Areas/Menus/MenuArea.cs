@@ -70,7 +70,7 @@ internal static class MenuArea
 
     internal static ContextMenu Build(Control owner, List<MenuAction?> entries)
     {
-        var menu = new ContextMenuTitled(owner, "area", () => Title, SplitVerticalId);
+        var menu = new ContextMenuTitled(owner, "area", () => Title);
         foreach (var entry in entries)
         {
             if (entry is null)
