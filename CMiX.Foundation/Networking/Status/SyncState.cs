@@ -12,7 +12,6 @@ namespace CMiX.Foundation.Networking.Status;
 // The status, the positions, the counters and the error text of a peer. It lives as long as the peer.
 internal sealed partial class SyncState : ObservableObject
 {
-    public const string OlderStoreTextOfWriter = "The data in Redis comes from an older CMiX. Send to engine replaces it with the open project.";
     private const string OlderStoreTextOfReader = "The data in Redis comes from an older CMiX. The engine waits until the Studio sends its project.";
 
     private readonly ControlMessenger _messenger;
@@ -120,7 +119,7 @@ internal sealed partial class SyncState : ObservableObject
         get
         {
             if (IsWriter)
-                return OlderStoreTextOfWriter;
+                return SyncPhaseText.OlderStoreOfWriter;
 
             return OlderStoreTextOfReader;
         }

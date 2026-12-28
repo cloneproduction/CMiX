@@ -6,6 +6,7 @@ using Avalonia.Input;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using CMiX.Foundation.Networking;
+using CMiX.Foundation.Networking.Status;
 using CMiX.Foundation.Networking.Store;
 using CMiX.Studio.Avalonia.Shell.Networking;
 using CMiX.Studio.Avalonia.Tests.Support;
@@ -57,7 +58,7 @@ public class SettingsSyncTests
 
     // The detail of another error is technical and stays as it is, also when it holds a | or is a word of CMiX.
     [AvaloniaTheory]
-    [InlineData(SyncPeer.OlderStoreText, SyncPeer.OlderStoreText, "Redis 中的数据来自旧版 CMiX。\"发送到渲染引擎\"会用当前打开的项目替换它。")]
+    [InlineData(SyncPhaseText.OlderStoreOfWriter, SyncPhaseText.OlderStoreOfWriter, "Redis 中的数据来自旧版 CMiX。\"发送到渲染引擎\"会用当前打开的项目替换它。")]
     [InlineData(StoreBehindException.Text, StoreBehindException.Text, "Redis 中的数据较旧。")]
     [InlineData("No connection to 10.0.0.1:6379", "Sync error: No connection to 10.0.0.1:6379", "同步出错：No connection to 10.0.0.1:6379")]
     [InlineData("Timeout | inst: 0 | mgr: 10", "Sync error: Timeout | inst: 0 | mgr: 10", "同步出错：Timeout | inst: 0 | mgr: 10")]

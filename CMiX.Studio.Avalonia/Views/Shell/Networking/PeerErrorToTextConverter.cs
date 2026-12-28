@@ -5,7 +5,7 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using Avalonia.Data.Converters;
-using CMiX.Foundation.Networking;
+using CMiX.Foundation.Networking.Status;
 using CMiX.Foundation.Networking.Store;
 using CMiX.UI.Language;
 
@@ -20,7 +20,7 @@ public sealed class PeerErrorToTextConverter : IMultiValueConverter
         if (values[0] is not string message || message.Length == 0)
             return null;
 
-        if (message is SyncPeer.OlderStoreText or StoreBehindException.Text)
+        if (message is SyncPhaseText.OlderStoreOfWriter or StoreBehindException.Text)
             return UiText.Of(message);
 
         return UiText.Format("Sync error: {0}", message);

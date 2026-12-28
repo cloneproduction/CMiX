@@ -284,7 +284,7 @@ internal static class ShownTexts
         yield return new ShownText(new AutoSaveState().FolderChoices[0].Name, ViewModel, nameof(AutoSaveState));
         yield return new ShownText(SyncSetup.PortErrorText, ViewModel, nameof(SyncSetup));
         yield return new ShownText(SyncSetup.DatabaseErrorText, ViewModel, nameof(SyncSetup));
-        yield return new ShownText(SyncPeer.OlderStoreText, ViewModel, nameof(SyncPeer));
+        yield return new ShownText(SyncPhaseText.OlderStoreOfWriter, ViewModel, nameof(SyncPhaseText));
         yield return new ShownText(StoreBehindException.Text, ViewModel, nameof(SyncPeer));
     }
 
