@@ -18,7 +18,7 @@ A control never sets the space around itself. Its parent sets it.
   Good: `<StackPanel Spacing="{DynamicResource SpacingMD}"><A /><B /></StackPanel>`.
   Bad: `<StackPanel><A Margin="0,8" /><B Margin="0,8" /></StackPanel>`.
 - The parent sets the space around its content with `Padding`, never with a margin on the first or the last child.
-  Good: `<Border Padding="{DynamicResource PaddingSection}">`. Bad: `<Border><StackPanel Margin="8" /></Border>`.
+  Good: `<Border Padding="{DynamicResource PaddingTight}">`. Bad: `<Border><StackPanel Margin="8" /></Border>`.
 - Gaps, small to large: `SpacingXS`, `SpacingSM`, `SpacingMD`, `SpacingLG` (values in `Geometry.axaml`).
   Insides: `PaddingPanel` (root of a panel), `PaddingSection` (content of a card), `PaddingContent` (content of a box
   of 24), `PaddingText` (a text part), `PaddingTight` (4 on every side), `PaddingRule` (around a line).
