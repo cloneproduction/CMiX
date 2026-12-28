@@ -43,7 +43,7 @@ public sealed class EngineMessagesTests : IAsyncLifetime
         {
             _peer.Start(OptionsOf(prefix));
             Assert.Same(_peer.Options, _messages.StartedOptions[^1]);
-            Assert.Equal([$"{prefix}:modulators:ModulatorOutput:", $"{prefix}:beat"], _messages.StartedPrefixes[^1]);
+            Assert.Equal([$"{prefix}:modulators:ModulatorOutput:", $"{prefix}:engine:", $"{prefix}:beat"], _messages.StartedPrefixes[^1]);
             Assert.Null(_engineMessages.Fresh(Name));
 
             var message = Receive(prefix);

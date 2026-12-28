@@ -9,6 +9,9 @@ namespace CMiX.Foundation.Networking;
 // The messages that the engine sends now. They follow the server and the prefix of the peer.
 public sealed class EngineMessages
 {
+    // The channels of the lists of numbers. EngineMessageReader reads them.
+    internal const string NumbersPrefix = "engine:";
+
     private static readonly TimeSpan MaximumAge = TimeSpan.FromSeconds(0.5);
 
     private readonly ILatestMessages _messages;
@@ -58,7 +61,7 @@ public sealed class EngineMessages
     private void StartMessages()
     {
         var options = _peer.Options;
-        _messages.Start(options, [$"{options.KeyPrefix}:modulators:ModulatorOutput:", $"{options.KeyPrefix}:beat"]);
+        _messages.Start(options, [$"{options.KeyPrefix}:modulators:ModulatorOutput:", $"{options.KeyPrefix}:{NumbersPrefix}", $"{options.KeyPrefix}:beat"]);
         _keyPrefix = options.KeyPrefix;
     }
 }
