@@ -21,7 +21,7 @@ namespace CMiX.Studio.Avalonia.Shell.Persistence;
 public sealed class CrashSave : IDisposable
 {
     public const string LogFileName = "cmix-crash.txt";
-    public static readonly TimeSpan UiThreadInterval = TimeSpan.FromSeconds(10);
+    public static readonly TimeSpan SaveInterval = TimeSpan.FromSeconds(10);
 
     private readonly Project _project;
     private readonly StudioSettingsFile _settingsFile;
@@ -33,7 +33,7 @@ public sealed class CrashSave : IDisposable
     private readonly int _processId;
     // Does not keep an exception in memory. The finalizer thread reads it.
     private readonly ConditionalWeakTable<Exception, object> _uiThreadExceptions = new();
-    private long? _lastUiThreadSave;
+    private long? _lastSave;
 
     public CrashSave(Project project, StudioSettingsFile settingsFile, ProjectFile projectFile, AutoSaveState autoSaveState,
                      Log log, TimeProvider time, string tempFolder, int processId)
@@ -65,10 +65,14 @@ public sealed class CrashSave : IDisposable
 
     private void OnDomainException(object sender, UnhandledExceptionEventArgs e) => Handle(e.ExceptionObject);
 
+    // Runs on the finalizer thread. Only the UI thread can read the project.
     private void OnTaskException(object? sender, UnobservedTaskExceptionEventArgs e)
     {
         if (!IsFromUiThread(e.Exception))
-            Handle(e.Exception);
+        {
+            WriteCrashLine(e.Exception);
+            Dispatcher.UIThread.Post(SaveOncePerInterval);
+        }
 
         e.SetObserved();
     }
@@ -100,14 +104,31 @@ public sealed class CrashSave : IDisposable
     // An error that repeats, as in a timer, must not write the project each time.
     private void HandleOncePerInterval(Exception exception)
     {
-        if (_lastUiThreadSave is { } last && _time.GetElapsedTime(last) < UiThreadInterval)
+        if (IsSavedInTheInterval())
             return;
 
-        Handle(exception);
-        _lastUiThreadSave = _time.GetTimestamp();
+        WriteCrashLine(exception);
+        SaveOncePerInterval();
     }
 
+    private void SaveOncePerInterval()
+    {
+        if (IsSavedInTheInterval())
+            return;
+
+        Save();
+        _lastSave = _time.GetTimestamp();
+    }
+
+    private bool IsSavedInTheInterval() => _lastSave is { } last && _time.GetElapsedTime(last) < SaveInterval;
+
     public void Handle(object exception)
+    {
+        WriteCrashLine(exception);
+        Save();
+    }
+
+    private void WriteCrashLine(object exception)
     {
         try
         {
@@ -117,8 +138,6 @@ public sealed class CrashSave : IDisposable
         {
             // The log must never throw during crash handling.
         }
-
-        Save();
     }
 
     private void Save()

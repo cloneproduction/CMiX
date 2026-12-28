@@ -216,7 +216,7 @@ public class CrashSaveTests : IDisposable
         using var crashSave = Install();
         Throw("the error of a timer");
         project.CompositionManager.AddItem(typeof(Composition));
-        MoveTime(CrashSave.UiThreadInterval - TimeSpan.FromSeconds(1));
+        MoveTime(CrashSave.SaveInterval - TimeSpan.FromSeconds(1));
 
         Throw("the error of a timer");
 
@@ -234,7 +234,7 @@ public class CrashSaveTests : IDisposable
         using var crashSave = Install();
         Throw("the first error");
         project.CompositionManager.AddItem(typeof(Composition));
-        MoveTime(CrashSave.UiThreadInterval);
+        MoveTime(CrashSave.SaveInterval);
 
         Throw("the second error");
 
@@ -287,6 +287,44 @@ public class CrashSaveTests : IDisposable
     }
 
     [AvaloniaFact]
+    public void Install_TwoTasksThatFail_ReadTheProjectOnTheUiThread()
+    {
+        using var crashSave = Install();
+
+        for (var call = 1; call <= 2; call++)
+        {
+            FailInATask($"the error of task {call}");
+            CleanMemory();
+            Assert.False(File.Exists(ProcessCopy));
+
+            project.CompositionManager.AddItem(typeof(Composition));
+            Dispatcher.UIThread.RunJobs();
+
+            Assert.Equal(call, CompositionsOfTheCopy());
+            File.Delete(ProcessCopy);
+            MoveTime(CrashSave.SaveInterval);
+        }
+    }
+
+    [AvaloniaFact]
+    public void Install_TwoTasksThatFailWithinTheInterval_GiveTwoLinesAndOneCopy()
+    {
+        using var crashSave = Install();
+
+        for (var call = 1; call <= 2; call++)
+        {
+            FailInATask($"the error of task {call}");
+            CleanMemory();
+            Dispatcher.UIThread.RunJobs();
+            project.CompositionManager.AddItem(typeof(Composition));
+        }
+
+        Assert.NotEqual(0, CrashLines("the error of task 1"));
+        Assert.NotEqual(0, CrashLines("the error of task 2"));
+        Assert.Equal(0, CompositionsOfTheCopy());
+    }
+
+    [AvaloniaFact]
     public void Install_ADialogThatThrowsInOpenProjectTwice_LogsTheErrorAndLeavesTheCommandOn()
     {
         using var crashSave = Install();
@@ -315,7 +353,7 @@ public class CrashSaveTests : IDisposable
         for (var call = 1; call <= 2; call++)
         {
             Throw($"error {call}");
-            MoveTime(CrashSave.UiThreadInterval);
+            MoveTime(CrashSave.SaveInterval);
             AssertTheDispatcherRuns();
         }
     }
