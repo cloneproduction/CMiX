@@ -45,7 +45,7 @@ public class ListPickerBase : UserControl
     public static readonly StyledProperty<IDataTemplate?> ItemTemplateProperty =
         AvaloniaProperty.Register<ListPickerBase, IDataTemplate?>(nameof(ItemTemplate));
 
-    // What an entry shows when it is not the text at TextPath, as a translated name. The search reads TextPath.
+    // What an entry shows when it is not the text at TextPath, as a translated name. ListPickerSearch.ShownTextOf gives it to the search.
     public IDataTemplate? ItemTemplate
     {
         get => GetValue(ItemTemplateProperty);

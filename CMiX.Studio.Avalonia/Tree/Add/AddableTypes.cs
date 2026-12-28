@@ -74,11 +74,8 @@ public static class AddableTypes
     {
         var shownHeader = UiText.Of(header);
 
-        PickerItem ItemOf(Type type)
-        {
-            var label = ShownLabelOf(type);
-            return new PickerItem(label, type) { Path = AddSearchPath.Of(label, LabelOf(type), shownHeader, header) };
-        }
+        PickerItem ItemOf(Type type) =>
+            new(ShownLabelOf(type), type) { EnglishText = LabelOf(type), Path = AddSearchPath.Of(shownHeader, header) };
 
         return new(shownHeader, types.Select(ItemOf).ToList(), kind);
     }

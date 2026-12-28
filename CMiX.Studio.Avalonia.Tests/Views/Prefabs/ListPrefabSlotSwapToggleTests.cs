@@ -10,6 +10,7 @@ using Avalonia.Threading;
 using Avalonia.VisualTree;
 using CMiX.Core.Entities;
 using CMiX.Core.Factories;
+using CMiX.Core.Prefabs;
 using CMiX.Core.Prefabs.Managers;
 using CMiX.Foundation;
 using CMiX.Studio.Avalonia.Tests.Support;
@@ -206,6 +207,28 @@ public class ListPrefabSlotSwapToggleTests : IDisposable
         var popup = view.GetLogicalDescendants().OfType<Popup>().Single();
         var list = popup.Child!.GetVisualDescendants().OfType<ListPickerSearch>().Single();
         return (view, (PrefabManager)view.DataContext!, popup, list);
+    }
+
+    // The first item has its default name, the second item has a name that the user typed.
+    [AvaloniaTheory]
+    [InlineData("entity", 0)]
+    [InlineData("实体", 0)]
+    [InlineData("light", 1)]
+    [InlineData("灯光", -1)]
+    public void Search_InChinese_FindsTheTwoNamesOfADefaultNameAndOnlyTheTypedName(string text, int found)
+    {
+        var (view, _, _, list) = ShowWithOpenPopup(2);
+        var items = view.ItemsSource.Cast<IPrefab>().ToArray();
+        items[0].Name.Value = "Entity.001";
+        items[1].Name.Value = "Light";
+
+        LanguageScope.RunInChinese(() =>
+        {
+            list.SearchText = text;
+            Dispatcher.UIThread.RunJobs();
+
+            Assert.Equal(items.Where((_, index) => index == found), list.Matches);
+        });
     }
 
     [AvaloniaFact]

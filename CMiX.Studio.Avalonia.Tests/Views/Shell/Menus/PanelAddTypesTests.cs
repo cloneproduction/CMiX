@@ -409,10 +409,13 @@ public class PanelAddTypesTests : IDisposable
             Dispatcher.UIThread.RunJobs();
             Assert.Equal("内部", panel.List.VisibleTexts[0]);
 
-            panel.List.SearchText = "step";
-            Dispatcher.UIThread.RunJobs();
+            foreach (var text in new[] { "step", "步进", "internal step", "内部 步进" })
+            {
+                panel.List.SearchText = text;
+                Dispatcher.UIThread.RunJobs();
 
-            Assert.Equal(["步进"], panel.List.VisibleTexts);
+                Assert.Equal(["步进"], panel.List.VisibleTexts);
+            }
         });
     }
 

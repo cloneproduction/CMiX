@@ -4,6 +4,8 @@
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Media;
+using CMiX.Foundation;
+using CMiX.Studio.Avalonia.Prefabs;
 using CMiX.Studio.Avalonia.Views.Shell.Menus;
 
 namespace CMiX.Studio.Avalonia.Views.Prefabs;
@@ -13,6 +15,7 @@ public partial class ListPrefabSlot : ListPrefab
     public ListPrefabSlot()
     {
         InitializeComponent();
+        existingItems.ShownTextOf = item => ItemNames.Of(item as IControl);
         prefabListBox.ContainerPrepared += (_, e) => ContextMenuPrefab.AttachTo(e.Container, EntryMenu);
     }
 

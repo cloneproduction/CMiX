@@ -179,10 +179,11 @@ public sealed class TreeAddCatalogue
     private static TreeAdd ExistingItem(IControl item, TreeCategory category, PrefabManager? sceneList)
     {
         var header = ItemNames.Of(item);
+        var name = (item as IPrefab)?.Name.Value ?? string.Empty;
         if (sceneList is null || !CanTake(sceneList, item))
-            return new TreeAdd(TreeAddIds.ForExistingItem(item), header, Execute: null, category, Enabled: false);
+            return new TreeAdd(TreeAddIds.ForExistingItem(item), header, Execute: null, category, Enabled: false) { EnglishHeader = name };
 
-        return new TreeAdd(TreeAddIds.ForExistingItem(item), header, () => sceneList.AddExistingItem(item), category, Enabled: true);
+        return new TreeAdd(TreeAddIds.ForExistingItem(item), header, () => sceneList.AddExistingItem(item), category, Enabled: true) { EnglishHeader = name };
     }
 
     private static bool CanTake(PrefabManager sceneList, IControl item)

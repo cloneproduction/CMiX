@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2017-2026 CloneProduction Shanghai Company Limited and CMiX contributors
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
+using System;
 using System.Collections.ObjectModel;
 using System.Collections.Specialized;
 using Avalonia;
@@ -42,6 +43,9 @@ public partial class ListPickerSearch : ListPickerBase, IPickerEntries
         get => GetValue(SearchTextProperty);
         set => SetValue(SearchTextProperty, value);
     }
+
+    // Gives the text that ItemTemplate shows for an item, as a translated name. The search reads it besides the text at TextPath.
+    public Func<object, string?>? ShownTextOf { get; set; }
 
     // The items that match the search text, in the order of the source.
     public ObservableCollection<object> Matches { get; } = [];
@@ -108,7 +112,7 @@ public partial class ListPickerSearch : ListPickerBase, IPickerEntries
     }
 
     private bool IsMatch(object item) =>
-        SearchRules.MatchesEveryWord(SearchText, TextOf(item));
+        SearchRules.MatchesEveryWord(SearchText, TextOf(item), ShownTextOf?.Invoke(item));
 
     // The text at the path of the item, such as Name.Value.
     private string TextOf(object item)

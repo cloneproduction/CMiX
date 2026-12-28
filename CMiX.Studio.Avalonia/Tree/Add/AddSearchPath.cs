@@ -6,15 +6,12 @@ using System.Linq;
 
 namespace CMiX.Studio.Avalonia.Tree.Add;
 
-// What the search of an Add popup reads besides the shown name of an entry: its headers in the two languages, and its English name.
+// What the search of an Add popup reads besides the names of an entry: its headers in the two languages.
 public static class AddSearchPath
 {
-    public static string? Of(string shownName, string englishName, params IEnumerable<string> headers)
+    public static string? Of(params IEnumerable<string> headers)
     {
         var names = headers.Where(header => header.Length > 0).Distinct().ToList();
-        if (englishName != shownName)
-            names.Add(englishName);
-
         if (names.Count == 0)
             return null;
 

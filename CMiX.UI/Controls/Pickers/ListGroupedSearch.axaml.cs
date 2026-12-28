@@ -233,7 +233,7 @@ public partial class ListGroupedSearch : UserControl, IPickerEntries
         PART_NoMatch.IsVisible = false;
     }
 
-    // The matches in one level, with no header: the items of a group that ranks first, then the items whose name holds
+    // The matches in one level, with no header: the items of a group that ranks first, then the items whose names hold
     // every word, then the other matches. The order of the groups holds inside one rank. An item shows once, the first wins.
     private void ShowRankedMatches()
     {
@@ -260,7 +260,7 @@ public partial class ListGroupedSearch : UserControl, IPickerEntries
         if (entry.Group.RanksFirst)
             return 0;
 
-        if (SearchRules.MatchesEveryWord(SearchText, entry.Item!.Text))
+        if (SearchRules.MatchesEveryWord(SearchText, entry.Item!.Text, entry.Item.EnglishText))
             return 1;
 
         return 2;
@@ -286,7 +286,7 @@ public partial class ListGroupedSearch : UserControl, IPickerEntries
         }
     }
 
-    private bool Matches(PickerItem item) => !Searching || SearchRules.MatchesEveryWord(SearchText, item.Text, item.Path);
+    private bool Matches(PickerItem item) => !Searching || SearchRules.MatchesEveryWord(SearchText, item.Text, item.EnglishText, item.Path);
 
     private void ClearHighlight()
     {

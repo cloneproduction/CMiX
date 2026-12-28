@@ -7,7 +7,10 @@ namespace CMiX.UI.Controls.Pickers;
 // An entry that is not enabled shows greyed. It cannot be picked, and the keys skip it.
 public sealed record PickerItem(string Text, object? Value = null, bool IsEnabled = true)
 {
-    // The text that the search reads besides the name. It does not show.
+    // The English name of the entry. The search reads it as a name in every language. It does not show.
+    public string? EnglishText { get; init; }
+
+    // The names of the headers above the entry. The search reads them after the names. They do not show.
     public string? Path { get; init; }
 
     // The muted label at the right end of the entry, for example "Filter".

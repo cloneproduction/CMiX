@@ -67,6 +67,7 @@
                 <ui:AppIcon IconKey="Swap" />
                 <ui:ToggleButtonPopup.PopupContent>
                     <ui:ListPickerSearch
+                        x:Name="existingItems"
                         ItemCommand="{Binding DataContext.AddExistingItemCommand, ElementName=listPrefabSlot}"
                         ItemsSource="{Binding ItemsSource, ElementName=listPrefabSlot}"
                         TextPath="Name.Value">

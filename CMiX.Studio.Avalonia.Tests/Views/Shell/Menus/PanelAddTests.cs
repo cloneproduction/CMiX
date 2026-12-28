@@ -590,24 +590,67 @@ public class PanelAddTests : IDisposable
         });
     }
 
-    // The search in the two languages has its own step. The English names work now.
+    // The ids of the entries that a search shows, in order.
+    private static string[] FoundIds(Shown setup, string text)
+    {
+        OpenUnderCursor(setup);
+        SearchBoxOf(setup).Text = text;
+        Dispatcher.UIThread.RunJobs();
+
+        var list = setup.Panel.List;
+        var ids = list.Groups!.SelectMany(group => group.Items).ToDictionary(item => list.EntryOf(item)!, item => ((TreeAdd)item.Value!).Id);
+        return list.EntryVisuals.Select(entry => ids[entry]).ToArray();
+    }
+
     [AvaloniaTheory]
     [InlineData("blur")]
     [InlineData("filter blur")]
-    [InlineData("滤镜 模糊")]
-    public void Type_AnEnglishOrAChineseNameInChinese_FindsTheFilter(string text)
+    [InlineData("step")]
+    [InlineData("camera")]
+    public void Type_AnEnglishTextInChinese_FindsTheSameEntriesInTheSameOrder(string text)
     {
         var setup = Show();
+        var inEnglish = FoundIds(setup, text);
+
+        LanguageScope.RunInChinese(() => Assert.Equal(inEnglish, FoundIds(setup, text)));
+    }
+
+    [AvaloniaTheory]
+    [InlineData("blur")]
+    [InlineData("模糊")]
+    [InlineData("filter blur")]
+    [InlineData("滤镜 模糊")]
+    public void Type_TheNameOfBlurInChinese_HasTheFirstMatchOfTheEnglishSearch(string text)
+    {
+        var setup = Show();
+        var first = FoundIds(setup, "blur")[0];
 
         LanguageScope.RunInChinese(() =>
         {
-            OpenUnderCursor(setup);
+            var found = FoundIds(setup, text);
+            Assert.Equal(first, found[0]);
+            Assert.Contains(TreeAddIds.ForType(typeof(Blur)), found);
+        });
+    }
 
-            SearchBoxOf(setup).Text = text;
-            Dispatcher.UIThread.RunJobs();
+    // Camera.001 is a default name, Sky is a name that the user typed.
+    [AvaloniaTheory]
+    [InlineData("camera.001", "摄像机.001")]
+    [InlineData("摄像机.001", "摄像机.001")]
+    [InlineData("sky", "Sky")]
+    public void Type_AnExistingCameraInChinese_FindsItsTwoNames(string text, string found)
+    {
+        var setup = Show();
+        var cameras = setup.Scene.LayerOfA(1).CameraManager;
+        cameras.AddItem(typeof(Camera));
+        cameras.AddItem(typeof(Camera));
+        ((Camera)cameras.ManagerData.Items[0]).Name.Value = "Camera.001";
+        ((Camera)cameras.ManagerData.Items[1]).Name.Value = "Sky";
 
-            Assert.Contains("模糊", setup.Panel.List.VisibleTexts);
-            Assert.DoesNotContain("灯光", setup.Panel.List.VisibleTexts);
+        LanguageScope.RunInChinese(() =>
+        {
+            FoundIds(setup, text);
+            Assert.Equal(found, setup.Panel.List.VisibleTexts[0]);
         });
     }
 

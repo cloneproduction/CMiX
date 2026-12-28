@@ -87,6 +87,22 @@ public class ListPickerSearchTests
         Assert.Equal(new[] { "Camera Rig" }, Entries(list));
     }
 
+    [AvaloniaTheory]
+    [InlineData("cube", "Cube")]
+    [InlineData("立方体", "Cube")]
+    [InlineData("plane", "Plane")]
+    [InlineData("天空", "")]
+    public void Type_TheTextOrTheShownText_FindsTheItem(string text, string found)
+    {
+        var (_, list, _) = Show();
+        list.ShownTextOf = item => ((Item)item).Name == "Cube" ? "立方体" : ((Item)item).Name;
+
+        Type(list, text);
+
+        Assert.Equal(found, string.Join(' ', Entries(list)));
+        Assert.Equal(found.Length == 0, NoMatch(list).IsVisible);
+    }
+
     [AvaloniaFact]
     public void Type_TheWordsInAnotherOrder_FindsTheItem()
     {

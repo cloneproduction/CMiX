@@ -11,6 +11,6 @@ namespace CMiX.Studio.Avalonia.Tree.Add;
 // The Header is in the language of the application.
 public sealed record TreeAdd(string Id, string Header, Action? Execute, TreeCategory? Category, bool Enabled, TreeAddGroup? Group = null)
 {
-    // The search finds this name in every language. The name of an item is the same as its Header.
+    // The search finds this name in every language. For an existing item it is the name in the project.
     public string EnglishHeader { get; init; } = Header;
 }

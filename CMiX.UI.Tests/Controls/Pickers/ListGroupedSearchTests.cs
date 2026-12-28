@@ -630,6 +630,38 @@ public class ListGroupedSearchTests
         Assert.Equal(["Filter Blur", "Blur"], list.VisibleTexts);
     }
 
+    // Spreading is before Blur in the list, and its path holds the word too.
+    [AvaloniaTheory]
+    [InlineData("blur")]
+    [InlineData("模糊")]
+    [InlineData("filter blur")]
+    [InlineData("滤镜 模糊")]
+    [InlineData("滤镜 blur")]
+    public void Type_ANameInOneOfTheTwoLanguages_ShowsTheNameFirst(string text)
+    {
+        const string path = "滤镜 Filter 模糊 Blur";
+        var list = new ListGroupedSearch
+        {
+            Groups =
+            [
+                new PickerGroup("模糊",
+                [
+                    new PickerItem("扩散", "Spreading") { EnglishText = "Spreading", Path = path },
+                    new PickerItem("滤镜模糊", "Blur") { EnglishText = "Filter Blur", Path = path },
+                    new PickerItem("轨道", "Orbit") { EnglishText = "Orbit" },
+                ]),
+            ],
+            Width = 240,
+        };
+        Show(list);
+        Assert.Equal(["模糊", "扩散", "滤镜模糊", "轨道"], list.VisibleTexts);
+
+        Type(list, text);
+
+        Assert.Equal(["滤镜模糊", "扩散"], list.VisibleTexts);
+        Assert.Equal(0, list.HighlightedIndex);
+    }
+
     // A move drops the pointer over state of an entry, and the highlight comes from the keys and a pointer move only.
     [AvaloniaFact]
     public void Type_AnEntryMovesUnderTheStillPointer_KeepsTheHighlightOnTheFirstMatch()

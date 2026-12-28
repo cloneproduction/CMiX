@@ -264,7 +264,7 @@ public sealed class PanelAdd
     private static List<PickerItem> AddsOf(IEnumerable<TreeAdd> items, IReadOnlyList<string> headers, string? typeLabel) =>
         items
             .Where(item => item.Group is null && item.Enabled)
-            .Select(item => new PickerItem(item.Header, item) { Path = AddSearchPath.Of(item.Header, item.EnglishHeader, headers), TypeLabel = typeLabel })
+            .Select(item => new PickerItem(item.Header, item) { EnglishText = item.EnglishHeader, Path = AddSearchPath.Of(headers), TypeLabel = typeLabel })
             .ToList();
 
     // The same icons as the kind squares of a collapsed entry, so the two never drift apart.
