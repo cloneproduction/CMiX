@@ -1,0 +1,16 @@
+<UserControl
+    x:Class="CMiX.Studio.Avalonia.Tests.Prefabs.ItemNameView"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:StudioPrefabs="clr-namespace:CMiX.Studio.Avalonia.Prefabs;assembly=CMiX.Studio.Avalonia">
+    <UserControl.Styles>
+        <Style Selector="TextBlock.tip">
+            <Setter Property="ToolTip.Tip" Value="{StudioPrefabs:ItemName}" />
+        </Style>
+    </UserControl.Styles>
+    <StackPanel>
+        <TextBlock x:Name="own" Classes="tip" DataContext="{Binding SelectedItem}" Text="{StudioPrefabs:ItemName}" />
+        <TextBlock x:Name="selected" Text="{StudioPrefabs:ItemName Name=SelectedItem.Name.Value, Item=SelectedItem}" />
+        <TextBox x:Name="box" Text="{StudioPrefabs:ItemName Name=SelectedItem.Name.Value, Item=SelectedItem}" />
+    </StackPanel>
+</UserControl>
