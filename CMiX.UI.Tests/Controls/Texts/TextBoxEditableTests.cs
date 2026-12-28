@@ -650,4 +650,134 @@ public class TextBoxEditableTests
         Assert.False(shown.Text.TextLayout.TextLines[0].HasCollapsed);
         Assert.Equal(width, shown.Text.Bounds.Width);
     }
+
+    // The shown name: the box shows 模糊 and Text keeps Blur.
+
+    private static Shown ShowBlur()
+    {
+        var shown = Show("Blur");
+        shown.Box.ShownText = "模糊";
+        Dispatcher.UIThread.RunJobs();
+        return shown;
+    }
+
+    private static void EndEdit(Shown shown, string end)
+    {
+        switch (end)
+        {
+            case "Enter":
+                Press(shown.Window, Key.Enter, PhysicalKey.Enter);
+                break;
+            case "Tab":
+                Press(shown.Window, Key.Tab, PhysicalKey.Tab);
+                break;
+            case "Escape":
+                Press(shown.Window, Key.Escape, PhysicalKey.Escape);
+                break;
+            case "Press outside":
+                PointerInput.Click(shown.Window, shown.Other, MouseButton.Left);
+                break;
+            case "Lost focus":
+                shown.Other.Focus();
+                Dispatcher.UIThread.RunJobs();
+                break;
+            default:
+                throw new ArgumentOutOfRangeException(nameof(end), end, "Not an end of an edit.");
+        }
+    }
+
+    private static void AssertShown(string shownText, Shown shown)
+    {
+        Assert.False(shown.Box.IsEditing);
+        Assert.Equal(shownText, shown.Text.Text);
+        Assert.Equal(shownText, shown.Input.Text);
+    }
+
+    [AvaloniaTheory]
+    [InlineData("Enter")]
+    [InlineData("Tab")]
+    [InlineData("Press outside")]
+    [InlineData("Lost focus")]
+    [InlineData("Escape")]
+    public void ShownText_AnEditWithNoChange_WritesNothing(string end)
+    {
+        var shown = ShowBlur();
+        var writes = 0;
+        shown.Box.PropertyChanged += (_, e) => writes += e.Property == TextBoxEditable.TextProperty ? 1 : 0;
+
+        for (var i = 0; i < 2; i++)
+        {
+            shown.Box.IsEditing = true;
+            Dispatcher.UIThread.RunJobs();
+            Assert.Equal("模糊", shown.Input.Text);
+            Assert.Equal("模糊", shown.Input.SelectedText);
+
+            EndEdit(shown, end);
+
+            AssertShown("模糊", shown);
+            Assert.Equal("Blur", shown.Box.Text);
+            Assert.Equal(0, writes);
+        }
+    }
+
+    [AvaloniaTheory]
+    [InlineData("", "Enter")]
+    [InlineData("  ", "Enter")]
+    [InlineData("", "Lost focus")]
+    [InlineData("Floor", "Escape")]
+    public void ShownText_ATextThatIsNotWritten_PutsBackTheShownText(string typed, string end)
+    {
+        var shown = ShowBlur();
+
+        for (var i = 0; i < 2; i++)
+        {
+            StartEdit(shown, typed);
+            EndEdit(shown, end);
+
+            AssertShown("模糊", shown);
+            Assert.Equal("Blur", shown.Box.Text);
+        }
+    }
+
+    [AvaloniaTheory]
+    [InlineData("Enter")]
+    [InlineData("Tab")]
+    [InlineData("Press outside")]
+    [InlineData("Lost focus")]
+    public void ShownText_ATypedText_IsWritten(string end)
+    {
+        var shown = ShowBlur();
+
+        StartEdit(shown, "背景");
+        EndEdit(shown, end);
+
+        Assert.Equal("背景", shown.Box.Text);
+    }
+
+    // The language changes while the box is open. The box keeps its text, and the end of the edit shows the new language.
+    [AvaloniaTheory]
+    [InlineData("模糊", "Blur", "Enter")]
+    [InlineData("Blur", "模糊", "Enter")]
+    [InlineData("模糊", "Blur", "Lost focus")]
+    [InlineData("Blur", "模糊", "Lost focus")]
+    [InlineData("模糊", "Blur", "Escape")]
+    public void ShownText_ChangedDuringAnEdit_WritesNothingAndShowsAtTheEnd(string atStart, string atEnd, string end)
+    {
+        var shown = Show("Blur");
+
+        for (var i = 0; i < 2; i++)
+        {
+            shown.Box.ShownText = atStart;
+            shown.Box.IsEditing = true;
+            Dispatcher.UIThread.RunJobs();
+
+            shown.Box.ShownText = atEnd;
+            Assert.Equal(atStart, shown.Input.Text);
+
+            EndEdit(shown, end);
+
+            AssertShown(atEnd, shown);
+            Assert.Equal("Blur", shown.Box.Text);
+        }
+    }
 }

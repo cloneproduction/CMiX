@@ -203,4 +203,17 @@ public class EntryContentTests
 
         Assert.Equal(LeftIn(box, content) + box.Bounds.Width / 2, LeftIn(square, content) + square.Bounds.Width / 2, 3);
     }
+
+    [AvaloniaFact]
+    public void ShownText_InTheNameBox_IsShownAndTheTextStays()
+    {
+        var content = ShowACard();
+
+        content.ShownText = "图层 1";
+        Dispatcher.UIThread.RunJobs();
+
+        Assert.Equal("图层 1", TextOf(content).Text);
+        Assert.Equal("Layer 1", content.NameBox!.Text);
+        Assert.Equal("Layer 1", content.Text);
+    }
 }

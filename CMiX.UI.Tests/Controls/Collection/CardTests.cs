@@ -704,4 +704,13 @@ public class CardTests
 
         Assert.Equal(new[] { "select and open" }, WordsAt(window, OnTheEmptyArea(window, item)));
     }
+
+    [AvaloniaFact]
+    public void ShownTitle_InTheHeader_IsShownAndTheTitleStays()
+    {
+        var (_, item) = Show(new Card { Title = "Blur", ShownTitle = "模糊" });
+
+        Assert.Equal("模糊", Parts.Find<TextBlock>(item, "textDisplay").Text);
+        Assert.Equal("Blur", item.Title);
+    }
 }

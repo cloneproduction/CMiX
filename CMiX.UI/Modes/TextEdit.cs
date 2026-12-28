@@ -14,6 +14,7 @@ namespace CMiX.UI.Modes;
 // The typed text of a TextBox goes to Text only on a commit: Enter, a left press outside, Tab or a loss of focus.
 // Escape or a right press anywhere puts back the old text. The box raises Ended after a commit or a cancel.
 // Converter is the converter of the binding: a text that it refuses with DoNothing is not written, and the old text comes back.
+// ShownText is what the box shows when it differs from Text, as a translated name. A text that the user did not change is not written.
 public sealed class TextEdit : IModeTemporary
 {
     public static readonly AttachedProperty<string?> TextProperty =
@@ -30,6 +31,13 @@ public sealed class TextEdit : IModeTemporary
 
     public static void SetConverter(TextBox box, IValueConverter? value) => box.SetValue(ConverterProperty, value);
 
+    public static readonly AttachedProperty<string?> ShownTextProperty =
+        AvaloniaProperty.RegisterAttached<TextEdit, TextBox, string?>("ShownText");
+
+    public static string? GetShownText(TextBox box) => box.GetValue(ShownTextProperty);
+
+    public static void SetShownText(TextBox box, string? value) => box.SetValue(ShownTextProperty, value);
+
     public static readonly RoutedEvent<RoutedEventArgs> EndedEvent =
         RoutedEvent.Register<TextEdit, RoutedEventArgs>("Ended", RoutingStrategies.Bubble);
 
@@ -39,10 +47,13 @@ public sealed class TextEdit : IModeTemporary
     private readonly TextBox _box;
     private PressEndsMode? _press;
     private bool _isEditing;
+    // The ShownText in the box at the start of the edit. The language can change during the edit, and the box keeps this text.
+    private string? _shownAtStart;
 
     static TextEdit()
     {
         TextProperty.Changed.AddClassHandler<TextBox>(OnTextChanged);
+        ShownTextProperty.Changed.AddClassHandler<TextBox>(OnTextChanged);
     }
 
     private TextEdit(TextBox box)
@@ -108,6 +119,7 @@ public sealed class TextEdit : IModeTemporary
             return;
 
         _isEditing = true;
+        _shownAtStart = GetShownText(_box);
         _press?.Dispose();
         _press = PressEndsMode.Start(_box, this);
     }
@@ -138,18 +150,20 @@ public sealed class TextEdit : IModeTemporary
     // A box that leaves the window ends its edit, so its press rule does not stay on the window.
     private void OnDetached(object? sender, VisualTreeAttachmentEventArgs e) => Cancel();
 
-    // The binding writes the text to its source. A text that the converter refuses is not written.
+    // The binding writes the text to its source. An unchanged ShownText and a text that the converter refuses are not written.
     private void Commit()
     {
         if (!_isEditing)
             return;
 
-        if (Accepts(_box.Text))
+        if (!IsUnchangedShownText() && Accepts(_box.Text))
             _box.SetCurrentValue(TextProperty, _box.Text);
         End();
         Show();
         RaiseEnded();
     }
+
+    private bool IsUnchangedShownText() => _shownAtStart is not null && _box.Text == _shownAtStart;
 
     private bool Accepts(string? text)
     {
@@ -179,7 +193,7 @@ public sealed class TextEdit : IModeTemporary
         _press = null;
     }
 
-    private void Show() => _box.Text = GetText(_box);
+    private void Show() => _box.Text = GetShownText(_box) ?? GetText(_box);
 
     private void Leave() => TopLevel.GetTopLevel(_box)?.FocusManager?.ClearFocus();
 }

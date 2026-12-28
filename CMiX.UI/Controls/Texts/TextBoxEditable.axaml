@@ -45,7 +45,6 @@
                     x:Name="textDisplay"
                     Foreground="{Binding Foreground, RelativeSource={RelativeSource FindAncestor, AncestorType=local:TextBoxEditable, Tree=Visual}}"
                     HighlightText="{Binding HighlightText, ElementName=textBoxEditable}"
-                    Text="{Binding Text, ElementName=textBoxEditable}"
                     TextTrimming="{Binding TextTrimming, ElementName=textBoxEditable}" />
             </Border>
             <ContentPresenter
@@ -63,6 +62,7 @@
         <TextBox
             x:Name="inputValue"
             ui:TextEdit.Converter="{StaticResource TextToNotBlank}"
+            ui:TextEdit.ShownText="{Binding ShownText, ElementName=textBoxEditable}"
             ui:TextEdit.Text="{Binding Text, ElementName=textBoxEditable, Mode=TwoWay, Converter={StaticResource TextToNotBlank}}"
             ui:PositionedControl.Position="{Binding (ui:PositionedControl.Position), ElementName=textBoxEditable}"
             MinHeight="0"

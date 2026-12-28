@@ -35,6 +35,15 @@ public partial class TextBoxEditable : UserControl, IModeTemporary
         set => SetValue(TextProperty, value);
     }
 
+    // What the box shows when it differs from Text, as a translated name. Null shows Text. A commit writes only a text that the user changed.
+    public static readonly StyledProperty<string?> ShownTextProperty =
+        AvaloniaProperty.Register<TextBoxEditable, string?>(nameof(ShownText));
+    public string? ShownText
+    {
+        get => GetValue(ShownTextProperty);
+        set => SetValue(ShownTextProperty, value);
+    }
+
     public static readonly StyledProperty<object?> SuffixProperty =
         AvaloniaProperty.Register<TextBoxEditable, object?>(nameof(Suffix));
     public object? Suffix
@@ -102,6 +111,8 @@ public partial class TextBoxEditable : UserControl, IModeTemporary
             textbox.OnSwitchToEditingMode();
         });
 
+        TextProperty.Changed.AddClassHandler<TextBoxEditable>((textbox, _) => textbox.UpdateTextDisplay());
+        ShownTextProperty.Changed.AddClassHandler<TextBoxEditable>((textbox, _) => textbox.UpdateTextDisplay());
         TextTrimmingProperty.Changed.AddClassHandler<TextBoxEditable>((textbox, _) => textbox.UpdateTextColumn());
     }
 
@@ -116,6 +127,8 @@ public partial class TextBoxEditable : UserControl, IModeTemporary
         DoubleTapped += TextBoxEditable_DoubleTapped;
         AddHandler(PointerPressedEvent, TextBoxEditable_PointerPressed, RoutingStrategies.Tunnel);
     }
+
+    private void UpdateTextDisplay() => textDisplay.Text = ShownText ?? Text;
 
     // A text can only trim in a column that is not wider than the box: a star column. An auto column is as wide as its text.
     private void UpdateTextColumn()

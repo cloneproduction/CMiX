@@ -142,4 +142,43 @@ public class TextEditTests
 
         Assert.Equal("Third", scene.Box.Text);
     }
+
+    [AvaloniaFact]
+    public void ShownText_SetAndCleared_ShowsItThenTheText()
+    {
+        var scene = new Scene();
+
+        TextEdit.SetShownText(scene.Box, "第一");
+        Assert.Equal("第一", scene.Box.Text);
+
+        TextEdit.SetShownText(scene.Box, null);
+        Assert.Equal("First", scene.Box.Text);
+        Assert.Equal("First", scene.Model.Name);
+    }
+
+    // The source changes during the edit, as a rename on the other peer. The unchanged text does not write over it.
+    [AvaloniaFact]
+    public void Enter_WithAnUnchangedShownText_LeavesTheNewSource()
+    {
+        var scene = new Scene();
+        TextEdit.SetShownText(scene.Box, "第一");
+        scene.Box.Focus();
+        scene.Model.Name = "Third";
+
+        KeyInput.Press(scene.Box, Key.Enter);
+
+        Assert.Equal("Third", scene.Model.Name);
+    }
+
+    [AvaloniaFact]
+    public void Enter_AfterTypingOverAShownText_CommitsTheText()
+    {
+        var scene = new Scene();
+        TextEdit.SetShownText(scene.Box, "第一");
+        scene.Type("Second");
+
+        KeyInput.Press(scene.Box, Key.Enter);
+
+        Assert.Equal("Second", scene.Model.Name);
+    }
 }

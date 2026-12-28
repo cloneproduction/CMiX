@@ -51,6 +51,16 @@ public class EntryContent : TemplatedControl
         set => SetValue(TextProperty, value);
     }
 
+    public static readonly StyledProperty<string?> ShownTextProperty =
+        AvaloniaProperty.Register<EntryContent, string?>(nameof(ShownText));
+
+    // What the name box shows when it differs from Text, as a translated name.
+    public string? ShownText
+    {
+        get => GetValue(ShownTextProperty);
+        set => SetValue(ShownTextProperty, value);
+    }
+
     public static readonly StyledProperty<bool> IsReadOnlyProperty =
         AvaloniaProperty.Register<EntryContent, bool>(nameof(IsReadOnly));
 

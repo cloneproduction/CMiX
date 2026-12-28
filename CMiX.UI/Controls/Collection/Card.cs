@@ -59,6 +59,16 @@ public class Card : ContentControl
         set => SetValue(TitleProperty, value);
     }
 
+    // What the header shows when it differs from Title, as a translated name.
+    public static readonly StyledProperty<string?> ShownTitleProperty =
+        AvaloniaProperty.Register<Card, string?>(nameof(ShownTitle));
+
+    public string? ShownTitle
+    {
+        get => GetValue(ShownTitleProperty);
+        set => SetValue(ShownTitleProperty, value);
+    }
+
     // The kind icon before the title. No key hides the icon cell.
     public static readonly StyledProperty<string?> IconKeyProperty =
         AvaloniaProperty.Register<Card, string?>(nameof(IconKey));

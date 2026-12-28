@@ -50,6 +50,7 @@
                             VerticalAlignment="Center"
                             HighlightText="{TemplateBinding HighlightText}"
                             IsReadOnly="{TemplateBinding IsReadOnly}"
+                            ShownText="{TemplateBinding ShownText}"
                             Suffix="{TemplateBinding Suffix}"
                             Text="{Binding Text, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay}" />
 

@@ -48,6 +48,7 @@
                             IconKey="{TemplateBinding IconKey}"
                             IconBrush="{TemplateBinding IconBrush}"
                             IsReadOnly="{TemplateBinding IsNameEditable, Converter={x:Static BoolConverters.Not}}"
+                            ShownText="{TemplateBinding ShownTitle}"
                             Text="{Binding Title, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay}"
                             Suffix="{TemplateBinding Suffix}"
                             Toggles="{TemplateBinding Toggles}"

@@ -145,4 +145,13 @@ public class EntryIconTests
         Assert.True(IconState.GetIsMuted(KindIconOf(item)));
         Assert.Equal(Tokens.Color("TextMutedBrush"), ((ISolidColorBrush)name.Foreground!).Color);
     }
+
+    [AvaloniaFact]
+    public void ShownText_InTheNameBox_IsShownAndTheTitleStays()
+    {
+        var item = Show(new EntryIcon { Title = "Blur", ShownText = "模糊" });
+
+        Assert.Equal("模糊", Support.Parts.Find<TextBlock>(item, "textDisplay").Text);
+        Assert.Equal("Blur", item.Title);
+    }
 }

@@ -46,6 +46,16 @@ public partial class EntryIcon : UserControl
         set => SetValue(TitleProperty, value);
     }
 
+    public static readonly StyledProperty<string?> ShownTextProperty =
+        AvaloniaProperty.Register<EntryIcon, string?>(nameof(ShownText));
+
+    // What the name box shows when it differs from Title, as a translated name.
+    public string? ShownText
+    {
+        get => GetValue(ShownTextProperty);
+        set => SetValue(ShownTextProperty, value);
+    }
+
     public static readonly StyledProperty<bool> IsCheckedProperty =
         AvaloniaProperty.Register<EntryIcon, bool>(nameof(IsChecked), false, defaultBindingMode: BindingMode.TwoWay);
 
