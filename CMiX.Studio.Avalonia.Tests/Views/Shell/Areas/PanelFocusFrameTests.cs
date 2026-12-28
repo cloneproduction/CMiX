@@ -6,6 +6,7 @@ using Avalonia.Input;
 using Avalonia.Media;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
+using CMiX.Studio.Avalonia.Shell.Areas;
 using CMiX.Studio.Avalonia.Shell.Windows;
 using CMiX.Studio.Avalonia.Tests.Support;
 using CMiX.Studio.Avalonia.Views.Shell.Areas;
@@ -16,7 +17,7 @@ using static CMiX.Studio.Avalonia.Tests.Support.TreeTestScreen;
 namespace CMiX.Studio.Avalonia.Tests.Views.Shell.Areas;
 
 // The active area shows a white frame all around. The active area is a state: it stays when the focus leaves the panel, and
-// another panel takes it over. The panel under the pointer shows a subtle frame.
+// another panel takes it over. The pointer gives a panel the frame. A panel that takes no keys from the pointer shows a subtle frame.
 public class PanelFocusFrameTests : IDisposable
 {
     private sealed record Scene(CMiX.Studio.Avalonia.Views.Shell.Windows.MainWindow Window, Main ViewModel, PanelSide Left, PanelSide Right)
@@ -102,9 +103,23 @@ public class PanelFocusFrameTests : IDisposable
     }
 
     [AvaloniaFact]
-    public void Frame_PointerOverAnotherPanel_ShowsTheHoverFrameAndKeepsTheActiveFrame()
+    public void Frame_PointerOverAnotherPanel_MovesTheActiveFrame()
     {
         var screen = Show();
+
+        screen.Window.MouseMove(CenterOf(screen.Right, screen.Window));
+        Settle(screen.Window);
+
+        AssertActive(screen.Right);
+        AssertRest(screen.Left);
+    }
+
+    [AvaloniaFact]
+    public void Frame_PointerOverTheLog_ShowsTheHoverFrameAndKeepsTheActiveFrame()
+    {
+        var screen = Show();
+        screen.Right.Choice = PanelChoice.Log;
+        Settle(screen.Window);
 
         screen.Window.MouseMove(CenterOf(screen.Right, screen.Window));
         Settle(screen.Window);

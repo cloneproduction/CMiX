@@ -337,9 +337,11 @@ public class PanelFocusCycleTests : IDisposable
     }
 
     [AvaloniaFact]
-    public void Wheel_OverOtherPanel_KeepsTheFocus()
+    public void Wheel_OverALogPanel_KeepsTheFocus()
     {
         var screen = Show();
+        screen.Right.Choice = PanelChoice.Log;
+        Settle(screen.Window);
         var point = screen.Right.TranslatePoint(new Point(screen.Right.Bounds.Width / 2, screen.Right.Bounds.Height / 2), screen.Window)!.Value;
 
         screen.Window.MouseMove(point);

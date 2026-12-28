@@ -25,13 +25,18 @@ namespace CMiX.Studio.Avalonia.Views.Shell.Keyboard;
 // (Tree.Focus). The panels are the visible side panels (PanelSide), in the reading order of the area tree. A press in a panel
 // gives it the focus. Each panel has a current item (IFocusTarget): the cursor entry of the tree. A panel with no such part has its
 // last focused control, else its first control that can take the focus.
-// One panel is the active area, as in Cubase: it has the class active. A press in a panel, Ctrl+Tab, Ctrl+Shift+Tab and the focus
-// of a control in a panel make that panel active. The active area stays when the focus goes to a popup. When the active panel
-// leaves the window, the first panel becomes active.
+// One panel is the active area, as in Cubase: it has the class active. The pointer that goes into a panel, a press in it, Ctrl+Tab,
+// Ctrl+Shift+Tab and the focus of a control in a panel make that panel active. The active area stays when the focus goes to a popup.
+// When the active panel leaves the window, the first panel becomes active.
+// The last change wins. After a change by a key, the pointer takes the keys back when it goes into a panel or moves more than
+// MoveDistance. A panel can take nothing from the pointer (PanelChoice.TakesKeysFromPointer). The pointer over no panel changes nothing.
 // When no control has the focus, the current item of the active panel gets it. A popup, a temporary mode and another window in
-// front keep the keys.
+// front keep the keys. A text box keeps them from the pointer.
 public sealed class PanelFocusCycle
 {
+    // A shorter move after a key is a shake of the hand.
+    public const double MoveDistance = 12;
+
     private const string ActiveClass = "active";
 
     private readonly ProjectTree tree;
@@ -39,6 +44,11 @@ public sealed class PanelFocusCycle
     private readonly Dictionary<PanelSide, IFocusTarget> lastTargets = [];
     private TopLevel? window;
     private PanelSide? active;
+    private PanelSide? pointed;
+    private Point pointerPlace;
+
+    // The place of the pointer when a key changed the panel. Null when the pointer can take the keys.
+    private Point? placeAtKeyChange;
 
     private bool checkIsPosted;
 
@@ -50,7 +60,7 @@ public sealed class PanelFocusCycle
         this.tree = tree;
         NextPanelCommand = new RelayCommand(() => MoveBy(1));
         PreviousPanelCommand = new RelayCommand(() => MoveBy(-1));
-        FocusTreeCommand = new RelayCommand(tree.FocusTree);
+        FocusTreeCommand = new RelayCommand(FocusTree);
     }
 
     public IRelayCommand NextPanelCommand { get; }
@@ -65,6 +75,7 @@ public sealed class PanelFocusCycle
     {
         window = mainWindow;
         mainWindow.AddHandler(InputElement.GotFocusEvent, OnGotFocus, RoutingStrategies.Bubble, handledEventsToo: true);
+        mainWindow.AddHandler(InputElement.PointerMovedEvent, OnPointerMovedTunnel, RoutingStrategies.Tunnel, handledEventsToo: true);
         mainWindow.AddHandler(InputElement.PointerPressedEvent, OnPointerPressedTunnel, RoutingStrategies.Tunnel, handledEventsToo: true);
         mainWindow.AddHandler(InputElement.PointerPressedEvent, OnPointerPressed, RoutingStrategies.Bubble);
         mainWindow.AddHandler(InputElement.KeyDownEvent, OnKeyDownTunnel, RoutingStrategies.Tunnel, handledEventsToo: true);
@@ -150,6 +161,36 @@ public sealed class PanelFocusCycle
             window.LayoutUpdated -= OnLayoutUpdated;
     }
 
+    private void OnPointerMovedTunnel(object? sender, PointerEventArgs e)
+    {
+        pointerPlace = e.GetPosition(window);
+        if (placeAtKeyChange is { } place && Point.Distance(place, pointerPlace) > MoveDistance)
+            placeAtKeyChange = null;
+
+        if (e.Pointer.Captured is not null || AreKeysHeld() || IsTextBoxFocused() || !IsInFront())
+            return;
+
+        var panel = e.Source is Visual source ? PanelOf(source) : null;
+        var isEntered = !ReferenceEquals(panel, pointed);
+        pointed = panel;
+        if (panel is null || ReferenceEquals(panel, active) || panel.Choice?.TakesKeysFromPointer != true)
+            return;
+
+        if (!isEntered && placeAtKeyChange is not null)
+            return;
+
+        Activate(panel);
+        FocusCurrentItem(panel);
+    }
+
+    private bool IsTextBoxFocused() => window?.FocusManager?.GetFocusedElement() is Visual focused && IsInTextBox(focused);
+
+    private void FocusTree()
+    {
+        placeAtKeyChange = pointerPlace;
+        tree.FocusTree();
+    }
+
     // The pointer of the press is recorded, and the panel of the press becomes active, also when a control handles the press.
     private void OnPointerPressedTunnel(object? sender, PointerPressedEventArgs e)
     {
@@ -177,7 +218,7 @@ public sealed class PanelFocusCycle
         if (!goBack || e.Key != Key.Escape)
             return;
 
-        tree.FocusTree();
+        FocusTree();
         e.Handled = true;
     }
 
@@ -255,6 +296,7 @@ public sealed class PanelFocusCycle
         if (panels.Count == 0 || active is null)
             return;
 
+        placeAtKeyChange = pointerPlace;
         var next = (IndexOf(panels, active) + step + panels.Count) % panels.Count;
         FocusPanel(panels[next]);
     }

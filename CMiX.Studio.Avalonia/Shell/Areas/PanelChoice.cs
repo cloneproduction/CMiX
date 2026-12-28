@@ -26,6 +26,9 @@ public abstract class PanelChoice
     // The key of the icon of the choice.
     public string IconKey { get; }
 
+    // True when the panel becomes active and gets the keys as soon as the pointer goes into it.
+    public virtual bool TakesKeysFromPointer => true;
+
     public static PanelChoice Tree { get; } = new TreePanelChoice();
     public static PanelChoice Tabs { get; } = new TabsPanelChoice();
     public static PanelChoice Assets { get; } = new AssetsPanelChoice();
