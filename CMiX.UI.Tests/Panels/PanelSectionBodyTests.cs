@@ -283,6 +283,24 @@ public class PanelSectionBodyTests
     }
 
     [AvaloniaFact]
+    public void Bleed_ThroughAnItemsControl_IsNotClipped()
+    {
+        var section = Section(new Border { Height = 20 });
+        var list = new ItemsControl { ItemsSource = new[] { section } };
+        var card = new Card { Title = "Card", IsExpanded = true, Content = list };
+        var window = TestWindow.ShowWithoutClips(new StackPanel { Children = { card } }, 300, 400);
+        TestWindow.Render();
+
+        var header = HeaderOf(section);
+        var left = TopLeftIn(header, window);
+        var middleY = left.Y + header.Bounds.Height / 2;
+
+        Assert.Equal(CardBodyOf(card).Bounds.Width, header.Bounds.Width, 3);
+        Assert.Same(header, HeaderAt(window, new Point(left.X + 1, middleY)));
+        Assert.Same(header, HeaderAt(window, new Point(left.X + header.Bounds.Width - 1, middleY)));
+    }
+
+    [AvaloniaFact]
     public void Bleed_PressOnTheOuterBand_OpensTheSection()
     {
         var section = Section(new Border { Height = 20 });

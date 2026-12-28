@@ -145,7 +145,7 @@ public class PanelSectionBody : ContentPresenter
         SetInset(this, new Thickness(Padding.Left, 0, Padding.Right, 0));
     }
 
-    private readonly Style _noClip = new(selector => selector.Is<ContentControl>())
+    private readonly Style _noClip = new(selector => Selectors.Or(selector.Is<ContentControl>(), selector.Is<ItemsControl>()))
     {
         Setters = { new Setter(ClipToBoundsProperty, false) }
     };
