@@ -32,12 +32,13 @@ Down does nothing                        Down goes to the next row
 The rules, in the words of the user:
 
 1. The pointer goes into a panel: the panel gets the white frame and the keys. No click.
-2. The pointer leaves the panel: the panel keeps the keys, also over the log, over the space around it and on another screen.
-3. Ctrl+Tab, Ctrl+Shift+Tab, a click and Escape change the panel too. The last one wins. A pointer that rests takes nothing back.
+2. The pointer over no panel: no panel has the white frame, and no key of a panel works. Outside the window, the last panel keeps the keys.
+3. No key changes the panel. Ctrl+Tab and Ctrl+Shift+Tab are gone, and Escape ends only what runs.
 4. A text box in edit, an open menu, a drag and every other temporary mode keep the keys. So does Preferences in front.
-5. The Log, the Preview, the Network and the Tempo panels take nothing from the pointer. A click and Ctrl+Tab work as today.
-6. Each panel knows its current item. When a menu closes, an edit ends or the item goes away, the keys go to the current item. A pointer
-   into a panel with no current item picks no control.
+5. Every panel follows the same rules, also the Log, the Preview, the Network and the Tempo panels.
+6. Each panel knows its current item. When a menu closes, an edit ends or the item goes away, the keys go to the current item. The
+   current item is never a control that changes the project: it is a row of the tree, a title, an asset or a tab. A panel with no such
+   item gets only the white frame.
 7. An add, a duplicate or a group in the tree shows the new item in the inspector. When the shown item goes away, the inspector
    shows the row that is then selected.
 
@@ -81,7 +82,7 @@ tests the first four. The owner checks the last one.
 ## How other software does it
 
 - **Blender**: a key goes to the region under the pointer. A running mode comes first. With the pointer over no region, the key does nothing
-  there. CMiX differs in rules 2 and 3: the last panel keeps the keys, and Ctrl+Tab works.
+  there. CMiX does the same after the first phases: the owner asked for it.
 - **Unreal** (Dataflow editor): the panel under the pointer takes the focus at the next key, but not from a text box.
 - **WPF**: a focus scope remembers its focused control. A menu gives the focus back to it. This is the pattern of the plan.
 - **WAI-ARIA** (the rules for web lists and trees): a list has one current item, apart from the focus. After a remove, the focus goes to a
@@ -94,9 +95,8 @@ almost that today, so no new framework is needed.
 
 1. **`PanelFocusCycle` is the only part that gives the keys back.** It knows the active panel. The other copies go.
 2. **A panel says where its keys go through one small role.** The tree answers with the cursor row, a card list with the selected card.
-   A panel with no such part gives its last focused control, else its first control. A text box is never picked by the pointer.
-3. **A rest of the hand is not a move.** After Ctrl+Tab, the pointer takes the keys back only when it goes into another panel or moves
-   more than 12 px, as in the mockup. 4 px, the distance of a drag, is a shake of the hand.
+   Each other panel gives an item of `PanelCurrentItem`. A text box is never picked by the pointer.
+3. **Only the pointer changes the panel.** No key does it, so no rule is needed for a pointer that rests after a key.
 4. **The keys move only while the main window is in front.**
 5. **Delete follows the same rule.** This replaces the last sentence of decision 9 in `add-menu-plan.md`.
 6. **After an edit in the inspector, the keys stay in the inspector** until the pointer moves.
@@ -112,8 +112,8 @@ almost that today, so no new framework is needed.
 | `IFocusTarget`, `CMiX.UI/Areas` | New. The owner approved the name | The role of decision 2. `ListCard` is in CMiX.UI, so the role is there too. Other candidates: `IFocusHome`, `IKeyTarget` |
 | `IFocusTarget.FocusTarget(Control? last)` | New | `last` is the control that had the focus last. A card list keeps it, the tree does not read it |
 | `PanelFocusCycle` | Kept | It gets the pointer rule and gives the keys back |
-| `PanelFocusCycle.MoveDistance` | New, 12 | Decision 3 |
-| `PanelChoice.TakesKeysFromPointer` | New, true by default | Rule 5. The Log, Preview, Network and Tempo choices say false |
+| `PanelCurrentItem` | New | Decision 2. The titles, the assets and the tabs that can be the current item |
+| `NextPanelCommand`, `PreviousPanelCommand`, `Window.NextPanel`, `Window.PreviousPanel` | Removed | Rule 3 |
 | `TreeFocusKeeper` becomes `TreeCursorFocus` | Renamed | It no longer gives the focus back. The focus follows the cursor row |
 | `focusIsInTree`, `GiveTheFocusBack`, `CheckTheLostFocus`, `EntryToFocus` | Removed | `PanelFocusCycle` does it for all panels |
 | The main window fallback of `PopupSession.FocusOpener` | Removed | Cause 2 |
