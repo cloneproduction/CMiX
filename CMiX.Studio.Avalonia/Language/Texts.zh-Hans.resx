@@ -1680,9 +1680,6 @@
   <data name="LISA Modulator" xml:space="preserve">
     <value>LISA 调制器</value>
   </data>
-  <data name="List" xml:space="preserve">
-    <value>列表</value>
-  </data>
   <data name="Load from engine" xml:space="preserve">
     <value>从渲染引擎加载</value>
   </data>

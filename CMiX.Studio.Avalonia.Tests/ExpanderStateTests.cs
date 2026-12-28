@@ -41,7 +41,6 @@ public class ExpanderStateTests
         ("Shell/Dialogs/DialogPreferences.axaml", "{ui:Text Connection}", OtherArea),
         ("Shell/Networking/PanelSync.axaml", "{ui:Text Peers}", OtherArea),
         ("Shell/Networking/PanelSync.axaml", "{ui:Text Statistics}", OtherArea),
-        ("Shell/Settings/SettingsShortcut.axaml", "{ui:Text {Binding Name}}", OtherArea),
     ];
 
     private static IEnumerable<(string File, int Line, string Header, bool IsBound)> Expanders()
