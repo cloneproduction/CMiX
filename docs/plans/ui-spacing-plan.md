@@ -138,7 +138,7 @@ The numbers of the steps stay the same.
 | 2. The check for all the views | 3.1a, 3.1b. What is wrong today is in a list of the test, so the test passes and the list gets shorter with each fix | Done: `GapRuleTests` and `DrawnGaps`, 19 seconds |
 | 3. The fixes of everything that the check lists | 1.4 (`FrameMeshShape`), 1.5, 2.1, then the list of the check until it is empty. The owner looks once, at the end | Done. Four entries stay in `Allowed`, each with a reason |
 | 4. The rule for the agents | 2.2, 3.2, 3.3 | Done. 2.3 is not needed: `GapRuleTests` finds a space that is added two times, above and below. The sides are checked only in the inspector (`PanelInspectorInsetTests`) |
-| 5. The proof with a new agent | 4.1, 4.2 | Next |
+| 5. The proof with a new agent | 4.1, 4.2 | Done. The first run of the checks was green and the agent corrected nothing in its view. A separate measure of each gap, closed and open, found only 2, 4 and 8, and 8 at the two sides. It is one run on a filter, not on a new panel |
 
 ## Phase 1: fix CMiX now
 
