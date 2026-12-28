@@ -17,7 +17,7 @@
         IconKey="{Binding Icon, ElementName=entryIcon}"
         IconBrush="{Binding IconBrush, ElementName=entryIcon}"
         ui:EntryState.IsHidden="{Binding IsChecked, ElementName=entryIcon}"
-        ShownText="{Binding ShownText, ElementName=entryIcon}"
+        ShownText="{Binding ShownTitle,ElementName=entryIcon}"
         Text="{Binding Title, ElementName=entryIcon, Mode=TwoWay}">
         <ui:EntryContent.Toggles>
             <ui:StackPanelIcons>

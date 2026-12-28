@@ -147,9 +147,9 @@ public class EntryIconTests
     }
 
     [AvaloniaFact]
-    public void ShownText_InTheNameBox_IsShownAndTheTitleStays()
+    public void ShownTitle_InTheNameBox_IsShownAndTheTitleStays()
     {
-        var item = Show(new EntryIcon { Title = "Blur", ShownText = "模糊" });
+        var item = Show(new EntryIcon { Title = "Blur", ShownTitle = "模糊" });
 
         Assert.Equal("模糊", Support.Parts.Find<TextBlock>(item, "textDisplay").Text);
         Assert.Equal("Blur", item.Title);
