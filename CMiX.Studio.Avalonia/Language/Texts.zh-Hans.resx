@@ -28,6 +28,9 @@
   <data name="Add Alpha" xml:space="preserve">
     <value>添加 Alpha</value>
   </data>
+  <data name="Add Assets: {0}" xml:space="preserve">
+    <value>添加资源：{0}</value>
+  </data>
   <data name="Add Background" xml:space="preserve">
     <value>添加背景</value>
   </data>
@@ -148,6 +151,9 @@
   <data name="Angular" xml:space="preserve">
     <value>角度</value>
   </data>
+  <data name="Another Studio is on this show: {0} on {1}." xml:space="preserve">
+    <value>另一个 Studio 也在此演出中：{1} 上的 {0}。</value>
+  </data>
   <data name="Applied Messages" xml:space="preserve">
     <value>已应用消息</value>
   </data>
@@ -174,6 +180,9 @@
   </data>
   <data name="Auto Save" xml:space="preserve">
     <value>自动保存</value>
+  </data>
+  <data name="Auto Save: {0}" xml:space="preserve">
+    <value>自动保存：{0}</value>
   </data>
   <data name="Average" xml:space="preserve">
     <value>平均</value>
@@ -341,7 +350,7 @@
     <value>无法编组："{0}"与其堆栈中的其他场景共用条目，因此不能离开该堆栈。</value>
   </data>
   <data name="Cannot group: an entity, a camera, a light or a modifier does not go into a group." xml:space="preserve">
-    <value>无法编组：实体、摄像机、灯光和修改器不能放入编组。</value>
+    <value>无法编组：实体、摄像机、灯光和修改器不能放入组。</value>
   </data>
   <data name="Cannot group: no row is selected." xml:space="preserve">
     <value>无法编组：未选择任何行。</value>
@@ -352,12 +361,12 @@
   <data name="Cannot move &quot;{0}&quot; to {1}.&#xA;This item is also used by other scenes of {2}: {3}.&#xA;An item can belong to one group only. Remove the item from the other scenes first, or duplicate it, then move it." xml:space="preserve">
     <value>无法将"{0}"移到{1}。
 {2}的其他场景也使用此条目：{3}。
-一个条目只能属于一个编组。请先从其他场景中移除该条目，或复制副本，然后再移动。</value>
+一个条目只能属于一个组。请先从其他场景中移除该条目，或复制副本，然后再移动。</value>
   </data>
   <data name="Cannot move &quot;{0}&quot; to {1}.&#xA;This scene shares items with other scenes of {2}: {3}.&#xA;An item can belong to one group only. Remove the item from the other scenes first, or duplicate it, then move the scene." xml:space="preserve">
     <value>无法将"{0}"移到{1}。
 此场景与{2}的其他场景共用条目：{3}。
-一个条目只能属于一个编组。请先从其他场景中移除该条目，或复制副本，然后再移动该场景。</value>
+一个条目只能属于一个组。请先从其他场景中移除该条目，或复制副本，然后再移动该场景。</value>
   </data>
   <data name="Cannot move &quot;{0}&quot; to {1}.&#xA;{2}." xml:space="preserve">
     <value>无法将"{0}"移到{1}。
@@ -560,6 +569,9 @@
   </data>
   <data name="Composables" xml:space="preserve">
     <value>可合成项</value>
+  </data>
+  <data name="Composable|Group" xml:space="preserve">
+    <value>组</value>
   </data>
   <data name="Composition" xml:space="preserve">
     <value>合成</value>
@@ -827,6 +839,9 @@
   </data>
   <data name="Error" xml:space="preserve">
     <value>错误</value>
+  </data>
+  <data name="Error evaluating the value: {0}" xml:space="preserve">
+    <value>计算数值时出错：{0}</value>
   </data>
   <data name="Euclid" xml:space="preserve">
     <value>欧几里得</value>
@@ -1458,6 +1473,9 @@
   <data name="Luminance" xml:space="preserve">
     <value>亮度</value>
   </data>
+  <data name="LUT: {0}: {1}" xml:space="preserve">
+    <value>LUT：{0}：{1}</value>
+  </data>
   <data name="LUTs" xml:space="preserve">
     <value>LUT</value>
   </data>
@@ -1692,6 +1710,9 @@
   <data name="Next Panel" xml:space="preserve">
     <value>下一个面板</value>
   </data>
+  <data name="No last session to recover" xml:space="preserve">
+    <value>没有可恢复的上次会话</value>
+  </data>
   <data name="No match" xml:space="preserve">
     <value>无匹配</value>
   </data>
@@ -1787,6 +1808,9 @@
   </data>
   <data name="Open Project" xml:space="preserve">
     <value>打开项目</value>
+  </data>
+  <data name="Opened {0}" xml:space="preserve">
+    <value>已打开 {0}</value>
   </data>
   <data name="Optical Center" xml:space="preserve">
     <value>光学中心</value>
@@ -1986,6 +2010,33 @@
   <data name="Preview" xml:space="preserve">
     <value>预览</value>
   </data>
+  <data name="Preview: cannot open the engine image. Run the engine and the Studio on the same GPU." xml:space="preserve">
+    <value>预览：无法打开渲染引擎的图像。请在同一个 GPU 上运行渲染引擎和 Studio。</value>
+  </data>
+  <data name="Preview: no sender {0}." xml:space="preserve">
+    <value>预览：没有发送端 {0}。</value>
+  </data>
+  <data name="Preview: the GPU device is lost. The preview starts again." xml:space="preserve">
+    <value>预览：GPU 设备已丢失。预览将重新启动。</value>
+  </data>
+  <data name="Preview: the image of {0} shows." xml:space="preserve">
+    <value>预览：正在显示 {0} 的图像。</value>
+  </data>
+  <data name="Preview: the import of the image failed: {0}" xml:space="preserve">
+    <value>预览：导入图像失败：{0}</value>
+  </data>
+  <data name="Preview: the preview fails: {0}" xml:space="preserve">
+    <value>预览：预览出错：{0}</value>
+  </data>
+  <data name="Preview: the Studio cannot copy the engine image ({0} x {1})." xml:space="preserve">
+    <value>预览：Studio 无法复制渲染引擎的图像（{0} x {1}）。</value>
+  </data>
+  <data name="Preview: this GPU cannot show the preview." xml:space="preserve">
+    <value>预览：此 GPU 无法显示预览。</value>
+  </data>
+  <data name="Preview: {0} has a wrong format. Send R8G8B8A8_UNorm or R8G8B8A8_UNorm_SRgb." xml:space="preserve">
+    <value>预览：{0} 的格式不正确。请发送 R8G8B8A8_UNorm 或 R8G8B8A8_UNorm_SRgb。</value>
+  </data>
   <data name="Previous" xml:space="preserve">
     <value>上一个</value>
   </data>
@@ -2066,6 +2117,9 @@
   </data>
   <data name="Recover" xml:space="preserve">
     <value>恢复</value>
+  </data>
+  <data name="Recovered {0}" xml:space="preserve">
+    <value>已恢复 {0}</value>
   </data>
   <data name="Rectangle" xml:space="preserve">
     <value>矩形</value>
@@ -2264,6 +2318,9 @@
   </data>
   <data name="Save Project As" xml:space="preserve">
     <value>项目另存为</value>
+  </data>
+  <data name="Saved {0}" xml:space="preserve">
+    <value>已保存 {0}</value>
   </data>
   <data name="Sawtooth" xml:space="preserve">
     <value>锯齿形</value>
@@ -2637,8 +2694,11 @@
   <data name="The rate of CMiX against the tempo" xml:space="preserve">
     <value>CMiX 相对于速度的倍率</value>
   </data>
+  <data name="The render list is empty." xml:space="preserve">
+    <value>渲染列表为空。</value>
+  </data>
   <data name="the root" xml:space="preserve">
-    <value>根级</value>
+    <value>顶层</value>
   </data>
   <data name="The tempo comes from the external clock" xml:space="preserve">
     <value>速度来自外部时钟</value>
@@ -2978,5 +3038,8 @@
   </data>
   <data name="{0} {1}" xml:space="preserve">
     <value>{0} 个{1}</value>
+  </data>
+  <data name="{0}: {1}: {2}" xml:space="preserve">
+    <value>{0}：{1}：{2}</value>
   </data>
 </root>

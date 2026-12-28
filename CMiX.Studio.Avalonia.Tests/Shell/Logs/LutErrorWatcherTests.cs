@@ -50,6 +50,26 @@ public class LutErrorWatcherTests : IDisposable
         Assert.Equal(1, entry.Count);
     }
 
+    // The detail of the error comes from the Core and stays English.
+    [AvaloniaFact]
+    public async Task FilePath_AMissingFileInChinese_NamesTheFileThenTheError()
+    {
+        using var folder = TempFolder.Create("lut");
+        var (provider, _, viewModel) = windows.ShowMainWindow();
+        var log = provider.GetRequiredService<Log>();
+        var layer = AddLayer(viewModel);
+        layer.TextureModifierManager.AddItem(typeof(ColorEncoderLUTZ));
+        var filter = (ColorEncoderLUTZ)layer.TextureModifierManager.ManagerData.Items.Last();
+
+        await LanguageScope.RunInChineseAsync(async () =>
+        {
+            filter.LutFile.FilePath.Value = folder.PathOf("missing.cube");
+            await WaitUntil(() => log.Latest is not null);
+        });
+
+        Assert.Equal($"LUT：missing.cube：{filter.LutError}", log.Latest?.Text);
+    }
+
     [AvaloniaFact]
     public async Task RemoveItem_AFilter_StopsItsErrors()
     {

@@ -6,6 +6,7 @@ using Avalonia.Threading;
 using CMiX.Core.Engine;
 using CMiX.Core.Prefabs;
 using CMiX.Studio.Avalonia.Shell.Settings;
+using CMiX.UI.Language;
 
 namespace CMiX.Studio.Avalonia.Shell.Logs;
 
@@ -13,8 +14,6 @@ namespace CMiX.Studio.Avalonia.Shell.Logs;
 // A batch of changes gives one read at the next quiet moment of the UI thread, and one entry only when the list differs.
 public sealed class RenderStepLog
 {
-    public const string EmptyText = "The render list is empty.";
-
     private readonly RenderStepProcessor processor;
     private readonly ControlRepository repository;
     private readonly InterfaceState settings;
@@ -93,7 +92,7 @@ public sealed class RenderStepLog
 
         written = text;
         if (text.Length == 0)
-            log.Info(EmptyText);
+            log.Info(UiText.Of("The render list is empty."));
         else
             log.Info(text);
     }

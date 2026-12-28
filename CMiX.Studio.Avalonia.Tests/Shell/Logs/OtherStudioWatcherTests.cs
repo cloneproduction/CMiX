@@ -64,4 +64,18 @@ public class OtherStudioWatcherTests
 
         Assert.Single(WarningsOf(log));
     }
+
+    // The entry is read after the language is English again: a line keeps the language that it had when it was written.
+    [AvaloniaFact]
+    public void Attach_AnotherStudioInChinese_PutsTheHostFirstAndKeepsTheLine()
+    {
+        var provider = TestServiceProviderFactory.Create();
+        var peer = provider.GetRequiredService<SyncPeer>();
+        var log = provider.GetRequiredService<Log>();
+        provider.GetRequiredService<OtherStudioWatcher>().Attach();
+
+        LanguageScope.RunInChinese(() => peer.Peers.Add(PeerOf(Guid.NewGuid().ToString(), "Laptop", "studio")));
+
+        Assert.Equal(["另一个 Studio 也在此演出中：VENUE-PC 上的 Laptop。"], WarningsOf(log));
+    }
 }

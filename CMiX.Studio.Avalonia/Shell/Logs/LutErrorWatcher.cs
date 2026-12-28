@@ -6,6 +6,7 @@ using System.Collections.Specialized;
 using System.ComponentModel;
 using System.IO;
 using CMiX.Core.Prefabs;
+using CMiX.UI.Language;
 using LutFilter = CMiX.Core.Texturing.Filters.ColorEncoderLUTZ;
 
 namespace CMiX.Studio.Avalonia.Shell.Logs;
@@ -87,6 +88,6 @@ public sealed class LutErrorWatcher
         if (string.IsNullOrEmpty(error))
             return;
 
-        log.Error($"LUT: {Path.GetFileName(filter.LutFile.FilePath.Value)}: {error}");
+        log.Error(UiText.Format("LUT: {0}: {1}", Path.GetFileName(filter.LutFile.FilePath.Value), error));
     }
 }

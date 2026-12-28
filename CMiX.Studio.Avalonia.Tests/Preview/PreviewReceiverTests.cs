@@ -241,6 +241,23 @@ public class PreviewReceiverTests : IDisposable
     });
 
     [GpuFact]
+    public Task Tick_TheCopyFailsInChinese_WritesTheWidthThenTheHeight() => OnUiThread(() => LanguageScope.RunInChineseAsync(async () =>
+    {
+        using var sender = SpoutTestSender.Create(64, 32, Unorm, Red)!;
+        using var map = SpoutTestMap.Create(senderName, (uint)sender.Handle, 64, 32, Unorm);
+        var log = new Log(time);
+        var image = new FakePreviewImage { DeviceLuid = DefaultAdapterLuid() };
+        using var receiver = new PreviewReceiver(log, time, image, senderName);
+
+        await receiver.Tick();
+        Assert.True(sender.HoldPreview(image.Handle));
+        sender.AbandonPreview();
+        await receiver.Tick();
+
+        Assert.Equal("预览：Studio 无法复制渲染引擎的图像（64 x 32）。", Assert.Single(log.All).Text);
+    }));
+
+    [GpuFact]
     public Task Tick_ASecondTickWhileOneRuns_ReturnsAtOnce() => OnUiThread(async () =>
     {
         using var sender = SpoutTestSender.Create(64, 64, Unorm, Red)!;

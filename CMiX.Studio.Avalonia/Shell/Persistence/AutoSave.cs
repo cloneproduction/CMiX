@@ -11,6 +11,7 @@ using CMiX.Core.Compositing;
 using CMiX.Core.Persistence;
 using CMiX.Studio.Avalonia.Shell.Logs;
 using CMiX.Studio.Avalonia.Shell.Settings;
+using CMiX.UI.Language;
 
 namespace CMiX.Studio.Avalonia.Shell.Persistence;
 
@@ -118,7 +119,7 @@ public sealed class AutoSave
             return;
 
         hasFailed = true;
-        log.Error($"Auto Save: {ex.Message}");
+        log.Error(UiText.Format("Auto Save: {0}", ex.Message));
     }
 
     private void OnStateChanged(object? sender, PropertyChangedEventArgs e)

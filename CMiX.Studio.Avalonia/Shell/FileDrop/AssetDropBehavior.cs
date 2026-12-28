@@ -11,6 +11,7 @@ using CMiX.Studio.Avalonia.Shell.Logs;
 using CMiX.Studio.Avalonia.Views.Shell.Dialogs;
 using CMiX.Studio.Avalonia.Views.Shell.Windows;
 using CMiX.UI.FileDrop;
+using CMiX.UI.Language;
 
 namespace CMiX.Studio.Avalonia.Shell.FileDrop;
 
@@ -60,7 +61,7 @@ public class AssetDropBehavior : FileDropBehavior
         }
         catch (Exception ex)
         {
-            Log?.ErrorOfAction($"Add Assets: {ex.Message}");
+            Log?.ErrorOfAction(UiText.Format("Add Assets: {0}", ex.Message));
         }
     }
 }

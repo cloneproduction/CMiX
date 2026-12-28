@@ -59,7 +59,6 @@ public class PseudoLanguageTests : IDisposable
         ("Rendering/PanelOutputMappings", "4.4"),
         ("Shell/Areas/PanelInspector", "2.5, 4.4"),
         ("Shell/Areas/PanelSide", "3.6, 4.4"),
-        ("Shell/Logs/", "3.4"),
         ("Shell/Windows/MainWindow", "3.5"),
         ("Tempo/PanelClockSourceSettings", "3.5"),
         ("Tree/EntryTree", "4.4"),

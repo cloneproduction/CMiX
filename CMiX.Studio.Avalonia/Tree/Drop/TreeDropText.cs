@@ -96,7 +96,7 @@ public static class TreeDropText
     private static string KindOf(Type type)
     {
         if (type == typeof(Composition))
-            return UiText.Of("Group");
+            return UiText.Of("Composable|Group");
 
         if (type == typeof(Layer))
             return UiText.Of("Scene");

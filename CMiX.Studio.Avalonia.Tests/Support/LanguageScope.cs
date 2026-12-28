@@ -15,6 +15,19 @@ internal static class LanguageScope
     // With the words of the file of the Studio.
     public static void RunInChinese(Action action) => RunWith(LanguageChoice.Chinese.Table(), action);
 
+    public static async Task RunInChineseAsync(Func<Task> action)
+    {
+        UiText.SetTable(Application.Current!, LanguageChoice.Chinese.Table());
+        try
+        {
+            await action();
+        }
+        finally
+        {
+            UiText.SetTable(Application.Current!, TextTable.English);
+        }
+    }
+
     private static void RunWith(TextTable table, Action action)
     {
         UiText.SetTable(Application.Current!, table);

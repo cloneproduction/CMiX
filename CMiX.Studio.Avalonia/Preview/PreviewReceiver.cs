@@ -6,6 +6,7 @@ using System.Linq;
 using System.Threading.Tasks;
 using Avalonia.Rendering.Composition;
 using CMiX.Studio.Avalonia.Shell.Logs;
+using CMiX.UI.Language;
 using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace CMiX.Studio.Avalonia.Preview;
@@ -97,7 +98,7 @@ public sealed class PreviewReceiver : ObservableObject, IDisposable
 
             FreeGpu();
             if (Problem != PreviewProblem.Failed)
-                log.Warning($"Preview: the preview fails: {e.Message}");
+                log.Warning(UiText.Format("Preview: the preview fails: {0}", e.Message));
             Problem = PreviewProblem.Failed;
         }
         finally
@@ -207,7 +208,7 @@ public sealed class PreviewReceiver : ObservableObject, IDisposable
         {
             image.FreeImage();
             if (Problem != PreviewProblem.Failed)
-                log.Warning($"Preview: the Studio cannot copy the engine image ({info.Width} x {info.Height}).");
+                log.Warning(UiText.Format("Preview: the Studio cannot copy the engine image ({0} x {1}).", info.Width, info.Height));
             Problem = PreviewProblem.Failed;
             return;
         }
@@ -248,7 +249,7 @@ public sealed class PreviewReceiver : ObservableObject, IDisposable
 
             image.FreeImage();
             if (Problem != PreviewProblem.Failed)
-                log.Warning($"Preview: the import of the image failed: {e.Message}");
+                log.Warning(UiText.Format("Preview: the import of the image failed: {0}", e.Message));
             Problem = PreviewProblem.Failed;
             return false;
         }
@@ -261,22 +262,22 @@ public sealed class PreviewReceiver : ObservableObject, IDisposable
         switch (value)
         {
             case PreviewProblem.None:
-                log.Info($"Preview: the image of {senderName} shows.");
+                log.Info(UiText.Format("Preview: the image of {0} shows.", senderName));
                 break;
             case PreviewProblem.NoSender:
-                log.Info($"Preview: no sender {senderName}.");
+                log.Info(UiText.Format("Preview: no sender {0}.", senderName));
                 break;
             case PreviewProblem.WrongFormat:
-                log.Warning($"Preview: {senderName} has a wrong format. Send R8G8B8A8_UNorm or R8G8B8A8_UNorm_SRgb.");
+                log.Warning(UiText.Format("Preview: {0} has a wrong format. Send R8G8B8A8_UNorm or R8G8B8A8_UNorm_SRgb.", senderName));
                 break;
             case PreviewProblem.OtherGpu:
-                log.Warning("Preview: cannot open the engine image. Run the engine and the Studio on the same GPU.");
+                log.Warning(UiText.Of("Preview: cannot open the engine image. Run the engine and the Studio on the same GPU."));
                 break;
             case PreviewProblem.NoGpuPreview:
-                log.Warning("Preview: this GPU cannot show the preview.");
+                log.Warning(UiText.Of("Preview: this GPU cannot show the preview."));
                 break;
             case PreviewProblem.DeviceLost:
-                log.Warning("Preview: the GPU device is lost. The preview starts again.");
+                log.Warning(UiText.Of("Preview: the GPU device is lost. The preview starts again."));
                 break;
         }
     }

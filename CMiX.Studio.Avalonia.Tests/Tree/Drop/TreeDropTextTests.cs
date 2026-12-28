@@ -41,7 +41,7 @@ public class TreeDropTextTests
 
     [AvaloniaTheory]
     [InlineData(typeof(Blur), typeof(Entity), "Cannot put Filter in Entity", "无法将滤镜放入实体")]
-    [InlineData(typeof(Layer), typeof(Composition), "Cannot put Scene in Group", "无法将场景放入编组")]
+    [InlineData(typeof(Layer), typeof(Composition), "Cannot put Scene in Group", "无法将场景放入组")]
     [InlineData(typeof(ZoomModifier), typeof(Layer), "Cannot put Zoom modifier in Scene", "无法将变焦修改器放入场景")]
     public void CannotHold_AnItemAndAnOwner_NamesTheirKinds(Type itemType, Type ownerType, string english, string chinese)
     {
@@ -97,7 +97,7 @@ public class TreeDropTextTests
             var reason = TreeDropText.AlreadyIn(scene.LayerNodeOfA(0), scene.A);
             var text = TreeDropText.DescribeRefusal(scene.LayerNodeOfA(0), scene.NodeB, DropPosition.After, reason);
 
-            Assert.Equal("无法将\"S1\"移到根级。\n\"S1\"已在\"A\"中。", text.ReplaceLineEndings("\n"));
+            Assert.Equal("无法将\"S1\"移到顶层。\n\"S1\"已在\"A\"中。", text.ReplaceLineEndings("\n"));
         });
     }
 }

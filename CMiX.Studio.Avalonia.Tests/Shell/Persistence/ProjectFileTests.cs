@@ -178,6 +178,38 @@ public class ProjectFileTests : IDisposable
     }
 
     [AvaloniaFact]
+    public async Task OpenProjectFromPath_WhenTheLoadFailsInChinese_LogsTheActionTheFileAndTheError()
+    {
+        using var temp = TempFolder.Create("projectfile");
+        var path = WriteProject(temp);
+        var (provider, viewModel) = ShowStudio(services => services.AddSingleton<ISyncTarget, FailingLoadTarget>());
+
+        await LanguageScope.RunInChineseAsync(() => viewModel.ProjectFile.OpenProjectFromPath(path));
+
+        Assert.Equal("打开项目：project.cmix：The apply failed.", provider.GetRequiredService<Log>().Latest?.Text);
+    }
+
+    [AvaloniaFact]
+    public async Task SaveProject_InChinese_LogsTheSavedFileThenTheFailure()
+    {
+        using var temp = TempFolder.Create("projectfile");
+        var path = WriteProject(temp);
+        var badPath = temp.PathOf(Path.Combine("missing", "bad.cmix"));
+        var (provider, viewModel) = ShowStudioWithCopies(temp, new FakeFileDialogManager(badPath));
+        await viewModel.ProjectFile.OpenProjectFromPath(path);
+        var log = provider.GetRequiredService<Log>();
+
+        await LanguageScope.RunInChineseAsync(async () =>
+        {
+            await viewModel.ProjectFile.SaveProjectCommand.ExecuteAsync(null);
+            Assert.Equal("已保存 project.cmix", log.Latest?.Text);
+
+            await viewModel.ProjectFile.SaveAsProjectCommand.ExecuteAsync(null);
+            Assert.StartsWith("保存项目：bad.cmix：", log.Latest?.Text);
+        });
+    }
+
+    [AvaloniaFact]
     public async Task RecoverProjectFromPath_ABrokenFileTwoTimes_KeepsTheProjectAndThePathBothTimes()
     {
         using var temp = TempFolder.Create("projectfile");

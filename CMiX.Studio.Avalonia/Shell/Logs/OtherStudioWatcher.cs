@@ -6,6 +6,7 @@ using System.Collections.Generic;
 using System.Collections.Specialized;
 using CMiX.Foundation.Networking;
 using CMiX.Foundation.Networking.Store;
+using CMiX.UI.Language;
 
 namespace CMiX.Studio.Avalonia.Shell.Logs;
 
@@ -47,7 +48,7 @@ public sealed class OtherStudioWatcher
             if (!warned.Add(info.PeerID))
                 continue;
 
-            log.Warning($"Another Studio is on this show: {info.Name} on {info.Host}.");
+            log.Warning(UiText.Format("Another Studio is on this show: {0} on {1}.", info.Name, info.Host));
         }
     }
 }

@@ -87,6 +87,7 @@ public class ProjectTreeAddGroupsTests
             var chinese = scene.Tree.GetAddGroups(scene.LayerNode);
 
             Assert.Equal(["可合成项", "内容", "纹理", "滤镜", "修改器"], Headers(chinese));
+            Assert.Equal(["组", "场景"], GroupOf(chinese, "可合成项").Items.Select(item => item.Header));
             Assert.Equal(IdsOf(english), IdsOf(chinese));
         });
     }

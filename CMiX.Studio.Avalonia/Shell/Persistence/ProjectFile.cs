@@ -10,6 +10,7 @@ using CMiX.Core.Persistence;
 using CMiX.Studio.Avalonia.Shell.Logs;
 using CMiX.Studio.Avalonia.Shell.Prompts;
 using CMiX.Studio.Avalonia.Shell.Settings;
+using CMiX.UI.Language;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using HanumanInstitute.MvvmDialogs;
@@ -42,8 +43,12 @@ public sealed partial class ProjectFile : ObservableObject
     private readonly AutoSaveState _autoSaveState;
     private readonly string _tempFolder;
     private static readonly List<FileFilter> ProjectFilters = [new FileFilter("CMiX Project", "cmix")];
-    private const string OpenAction = "Open Project";
-    private const string RecoverAction = "Recover";
+
+    private static string OpenAction => UiText.Of("Open Project");
+
+    private static string RecoverAction => UiText.Of("Recover");
+
+    private static string SaveAction => UiText.Of("Save Project");
 
     private string CopiesFolder => AutoSaveFolder.Resolve(_autoSaveState.Folder, _tempFolder);
 
@@ -113,7 +118,7 @@ public sealed partial class ProjectFile : ObservableObject
         if (failure is not null)
             LogFailure(OpenAction, path, failure);
         else
-            _log.Info($"Opened {Path.GetFileName(path)}");
+            _log.Info(UiText.Format("Opened {0}", Path.GetFileName(path)));
     }
 
     // Opens a copy as a project that was never saved: it has no path and unsaved changes.
@@ -132,7 +137,7 @@ public sealed partial class ProjectFile : ObservableObject
         if (failure is not null)
             LogFailure(RecoverAction, path, failure);
         else
-            _log.Info($"Recovered {Path.GetFileName(path)}");
+            _log.Info(UiText.Format("Recovered {0}", Path.GetFileName(path)));
     }
 
     // The loaded project is no longer the file: it has no path and unsaved changes, so Save asks for a place.
@@ -176,7 +181,7 @@ public sealed partial class ProjectFile : ObservableObject
     }
 
     private void LogFailure(string action, string path, Exception ex) =>
-        _log.ErrorOfAction($"{action}: {Path.GetFileName(path)}: {ex.Message}");
+        _log.ErrorOfAction(UiText.Format("{0}: {1}: {2}", action, Path.GetFileName(path), ex.Message));
 
     [RelayCommand]
     private async Task RecoverAutoSave()
@@ -204,7 +209,7 @@ public sealed partial class ProjectFile : ObservableObject
         var path = AutoSaveFolder.QuitFile(CopiesFolder);
         if (!File.Exists(path))
         {
-            _log.Info("No last session to recover");
+            _log.Info(UiText.Of("No last session to recover"));
             return;
         }
 
@@ -265,12 +270,12 @@ public sealed partial class ProjectFile : ObservableObject
             var model = _session.CaptureProject();
             await _session.WriteAsync(model, path);
             _unsavedChanges.MarkSaved(model);
-            _log.Info($"Saved {Path.GetFileName(path)}");
+            _log.Info(UiText.Format("Saved {0}", Path.GetFileName(path)));
             return true;
         }
         catch (Exception ex)
         {
-            _log.ErrorOfAction($"Save Project: {Path.GetFileName(path)}: {ex.Message}");
+            LogFailure(SaveAction, path, ex);
             return false;
         }
     }
