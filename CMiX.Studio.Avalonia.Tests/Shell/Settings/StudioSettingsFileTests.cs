@@ -206,6 +206,28 @@ public class StudioSettingsFileTests
         Assert.False(new StudioSettingsFile(file.FilePath).Load().Interface.ShowKeyHints);
     }
 
+    // A lock on the temporary file stands for a write that fails.
+    [Fact]
+    public void Save_WriteFails_KeepsTheOldFileAndTheNextSaveCurrentWrites()
+    {
+        using var temp = TempFolder.Create("studiosettingsfile");
+        var file = new StudioSettingsFile(temp.PathOf(StudioSettings.FileName));
+        file.Save(new StudioSettings { Redis = new RedisSettings { Ip = "10.0.0.5" } });
+
+        using (File.Open(file.FilePath + ".tmp", FileMode.Create, FileAccess.Write, FileShare.None))
+        {
+            var changed = new StudioSettings { Redis = new RedisSettings { Ip = "10.0.0.6" } };
+            Assert.Throws<IOException>(() => file.Save(changed));
+            file.SaveCurrent();
+            Assert.Equal("10.0.0.5", new StudioSettingsFile(file.FilePath).Load().Redis.Ip);
+        }
+
+        file.SaveCurrent();
+
+        Assert.Equal("10.0.0.6", new StudioSettingsFile(file.FilePath).Load().Redis.Ip);
+        Assert.False(File.Exists(file.FilePath + ".tmp"));
+    }
+
     [Fact]
     public void SaveCurrent_WithoutAChange_WritesNoFile()
     {

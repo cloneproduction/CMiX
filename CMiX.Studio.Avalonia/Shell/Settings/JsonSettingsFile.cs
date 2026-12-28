@@ -4,6 +4,7 @@
 using System;
 using System.IO;
 using System.Text.Json;
+using CMiX.Core.Persistence;
 
 namespace CMiX.Studio.Avalonia.Shell.Settings;
 
@@ -32,14 +33,14 @@ public static class JsonSettingsFile
         }
     }
 
-    // Creates the folder when it is missing.
+    // Creates the folder when it is missing. A write that fails keeps the old file.
     public static void Save<T>(string path, T value)
     {
         var folder = Path.GetDirectoryName(path);
         if (!string.IsNullOrEmpty(folder))
             Directory.CreateDirectory(folder);
 
-        File.WriteAllText(path, Serialize(value));
+        ProjectSerializer.WriteFile(path, Serialize(value));
     }
 
     public static string Serialize<T>(T value) => JsonSerializer.Serialize(value, Options);

@@ -27,11 +27,12 @@ public sealed class StudioSettingsFile
         return current;
     }
 
+    // After a write that fails, the next SaveCurrent tries again.
     public void Save(StudioSettings settings)
     {
         current = settings;
-        lastText = JsonSettingsFile.Serialize(settings);
         JsonSettingsFile.Save(FilePath, settings);
+        lastText = JsonSettingsFile.Serialize(settings);
     }
 
     // A close with no change touches no disk.
