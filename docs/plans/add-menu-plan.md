@@ -120,7 +120,7 @@ Agreed with the owner in the mockup:
 8. **An add clears the search of the tree only when the new item does not match it.** Unity clears its search to show an object, and
    Zotero clears it after an add. In Unreal and Figma a new item stays hidden, and users reported it as a fault.
 9. **Shift+A works while the pointer is over the tree,** also after a click in the inspector, but not while a text field has the
-   focus. There it writes an A. The other tree keys keep their rule: the Delete key would remove a row while the user works on a slider.
+   focus. There it writes an A. See panel-keys-plan.md: all keys follow the pointer.
 10. **The Add buttons of the inspector get the same flat list and the same search order.**
 11. **`TreeMenus` holds the state of the open menu.** It opens the menu today, so there is no new class for it.
 

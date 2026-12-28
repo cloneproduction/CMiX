@@ -8,7 +8,7 @@ menu or a remove must never leave the keys dead.
 
 Mockup: `docs/ui-kit/mockups/panel-keys.html`, the behavior 4. The owner chose it on 2026-12-28, with the Delete key included.
 
-Status: the owner approved it on 2026-12-28. In progress.
+Status: the owner approved it on 2026-12-28. All steps are done.
 
 ## What the owner sees
 
@@ -36,7 +36,8 @@ The rules, in the words of the user:
 3. Ctrl+Tab, Ctrl+Shift+Tab, a click and Escape change the panel too. The last one wins. A pointer that rests takes nothing back.
 4. A text box in edit, an open menu, a drag and every other temporary mode keep the keys. So does Preferences in front.
 5. The Log, the Preview, the Network and the Tempo panels take nothing from the pointer. A click and Ctrl+Tab work as today.
-6. Each panel knows its current item. When a menu closes, an edit ends or the item goes away, the keys go to the current item.
+6. Each panel knows its current item. When a menu closes, an edit ends or the item goes away, the keys go to the current item. A pointer
+   into a panel with no current item picks no control.
 7. An add, a duplicate or a group in the tree shows the new item in the inspector. When the shown item goes away, the inspector
    shows the row that is then selected.
 

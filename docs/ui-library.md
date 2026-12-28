@@ -156,8 +156,9 @@ own XAML, for example `Title="{Binding Name.Value}"`. The test
 - `Card` is an item of a list: a `Title`, a body, a toggle (`IsChecked`) and a close
   button. The header has no drag handle. A press on it follows `EntryPressRules`
   (`CMiX.UI/Entries`), the same table as an entry of the tree (`EntryTree`, through `TreeEntryPressRule`):
-  a press has an `EntryPart` and the table says what it does. One difference: a click anywhere on the header
-  of a `Card` opens and closes it, as a panel header in Blender.
+  a press has an `EntryPart` and the table says what it does. One difference: on a `Card`, a click on the
+  triangle, the kind icon or the empty area opens or closes it, as a panel header in Blender, and also
+  selects it. A click on the name only selects.
 
   | Part | Click | Double click | Drag past the threshold |
   |---|---|---|---|
@@ -172,6 +173,8 @@ own XAML, for example `Title="{Binding Name.Value}"`. The test
   A click on a header raises `Card.HeaderClickedEvent`, the list sets `SelectedItem`, and the
   list sets `Card.IsSelected` of each card (the pseudo class `:selected`). This works when the
   `Card` is the root of the `ItemTemplate`.
+  `ListCard` is an `IFocusTarget`: the keys go to the control that had the focus last, else to the header of
+  the selected card, else of the first card, else to its add control.
 - `ExpanderIndented` is a group with a header. The header is an entry of `ControlHeightMD` that draws
   `EntryContent`, as an entry of the tree and the header of `Card` do: the `Chevron` in the disclosure cell,
   the name (`Header`, a string), the `Suffix` after the name and the `Toggles` at the right end. `Suffix` and
