@@ -8,6 +8,7 @@ internal sealed record MeasureResult
 {
     public required int Calls { get; init; }
     public required TimeSpan Median { get; init; }
+    public required TimeSpan Percentile95 { get; init; }
     public required TimeSpan Slowest { get; init; }
     public required int Collections { get; init; }
     public required long BytesPerCall { get; init; }

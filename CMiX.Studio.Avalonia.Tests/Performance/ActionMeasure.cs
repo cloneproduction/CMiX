@@ -105,6 +105,7 @@ internal sealed class ActionMeasure
         {
             Calls = calls.Count,
             Median = MedianOf(times),
+            Percentile95 = Percentile95Of(times),
             Slowest = times[^1],
             Collections = calls.Sum(call => call.Collections),
             BytesPerCall = calls.Sum(call => call.Bytes) / calls.Count,
@@ -119,14 +120,21 @@ internal sealed class ActionMeasure
         return (sorted[middle - 1] + sorted[middle]) / 2;
     }
 
+    // The shortest measured time that at least 95 % of the calls do not exceed. With less than 20 calls it is the slowest call.
+    private static TimeSpan Percentile95Of(List<TimeSpan> sorted)
+    {
+        var rank = (sorted.Count * 95 + 99) / 100;
+        return sorted[rank - 1];
+    }
+
     private void Write(MeasureResult result, string file)
     {
         Directory.CreateDirectory(Path.GetDirectoryName(file)!);
         if (!File.Exists(file))
-            File.WriteAllText(file, "Project\tAction\tCalls\tMedian ms\tSlowest ms\tCollections\tKB per call" + Environment.NewLine);
+            File.WriteAllText(file, "Project\tAction\tCalls\tMedian ms\t95th percentile ms\tSlowest ms\tCollections\tKB per call" + Environment.NewLine);
 
         var line = string.Create(CultureInfo.InvariantCulture,
-            $"{Project}\t{Name}\t{result.Calls}\t{result.Median.TotalMilliseconds:F3}\t{result.Slowest.TotalMilliseconds:F3}\t{result.Collections}\t{result.BytesPerCall / 1024.0:F1}");
+            $"{Project}\t{Name}\t{result.Calls}\t{result.Median.TotalMilliseconds:F3}\t{result.Percentile95.TotalMilliseconds:F3}\t{result.Slowest.TotalMilliseconds:F3}\t{result.Collections}\t{result.BytesPerCall / 1024.0:F1}");
         File.AppendAllText(file, line + Environment.NewLine);
     }
 

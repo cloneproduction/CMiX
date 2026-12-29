@@ -75,6 +75,33 @@ public class ActionMeasureTests : IDisposable
         Assert.Equal(2.525, result.Median.TotalMilliseconds, 3);
     }
 
+    // The first call is the slowest one, so the times are not in order. The calls take 1 to this number of milliseconds.
+    [AvaloniaTheory]
+    [InlineData(1, 1)]
+    [InlineData(5, 5)]
+    [InlineData(20, 19)]
+    [InlineData(30, 29)]
+    [InlineData(100, 95)]
+    public void RunWithNoWarmUp_CallsOfDifferentTimes_GivesThe95thPercentile(int calls, int milliseconds)
+    {
+        var result = Measure(number => Wait(calls - number)).RunWithNoWarmUp(calls);
+
+        Assert.Equal(milliseconds, result.Percentile95.TotalMilliseconds);
+        Assert.Equal(calls, result.Slowest.TotalMilliseconds);
+    }
+
+    [AvaloniaFact]
+    public void RunWithNoWarmUp_CallsOfDifferentTimes_WritesThe95thPercentileBetweenTheMedianAndTheSlowest()
+    {
+        var measure = Measure(number => Wait(number + 1));
+
+        measure.RunWithNoWarmUp(100);
+
+        var lines = File.ReadAllLines(measure.ResultFile);
+        Assert.Equal("Project\tAction\tCalls\tMedian ms\t95th percentile ms\tSlowest ms\tCollections\tKB per call", lines[0]);
+        Assert.StartsWith("small\twait\t100\t50.500\t95.000\t100.000\t", lines[1]);
+    }
+
     [AvaloniaFact]
     public void Run_WithAPreparationAndACheck_CallsThemInOrderAndDoesNotMeasureThem()
     {
