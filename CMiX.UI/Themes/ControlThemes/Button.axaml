@@ -347,4 +347,49 @@
         </Style>
     </ControlTheme>
 
+    <!-- The name of a column: a text with no box. The text stays at the side of its numbers, and the arrow is at its other side.
+         An arrow that does not show takes no place. -->
+    <ControlTheme x:Key="{x:Type ui:ButtonSort}" TargetType="ui:ButtonSort">
+        <Setter Property="Height" Value="{DynamicResource ControlHeightMD}" />
+        <Setter Property="Foreground" Value="{DynamicResource TextMutedBrush}" />
+        <Setter Property="HorizontalContentAlignment" Value="Right" />
+        <Setter Property="Focusable" Value="False" />
+        <Setter Property="Template">
+            <ControlTemplate>
+                <DockPanel Background="Transparent" HorizontalSpacing="{DynamicResource SpacingContent}">
+                    <TextBlock
+                        Name="caption"
+                        Foreground="{TemplateBinding Foreground}"
+                        Text="{TemplateBinding Content}" />
+                    <ui:AppIcon Name="arrow" />
+                </DockPanel>
+            </ControlTemplate>
+        </Setter>
+
+        <Style Selector="^ /template/ TextBlock#caption">
+            <Setter Property="DockPanel.Dock" Value="Right" />
+        </Style>
+        <Style Selector="^ /template/ ui|AppIcon#arrow">
+            <Setter Property="HorizontalAlignment" Value="Right" />
+            <Setter Property="IconKey" Value="ArrowDown" />
+        </Style>
+        <Style Selector="^[HorizontalContentAlignment=Left] /template/ TextBlock#caption">
+            <Setter Property="DockPanel.Dock" Value="Left" />
+        </Style>
+        <Style Selector="^[HorizontalContentAlignment=Left] /template/ ui|AppIcon#arrow">
+            <Setter Property="HorizontalAlignment" Value="Left" />
+        </Style>
+
+        <Style Selector="^[Direction=None] /template/ ui|AppIcon#arrow">
+            <Setter Property="IsVisible" Value="False" />
+        </Style>
+        <Style Selector="^[Direction=Up] /template/ ui|AppIcon#arrow">
+            <Setter Property="IconKey" Value="ArrowUp" />
+        </Style>
+
+        <Style Selector="^:pointerover, ^[Direction=Down], ^[Direction=Up]">
+            <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
+        </Style>
+    </ControlTheme>
+
 </ResourceDictionary>
