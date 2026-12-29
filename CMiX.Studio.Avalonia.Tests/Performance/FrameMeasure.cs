@@ -17,6 +17,7 @@ internal sealed class FrameMeasure
 
     private readonly List<MeasuredFrame> frames = [];
     private readonly List<FrameStep> steps = [];
+    private readonly List<int> cycleStarts = [];
 
     // The waits and the inner steps of the step that runs.
     private FrameCost excluded;
@@ -53,6 +54,9 @@ internal sealed class FrameMeasure
         excluded += Now() - before;
     }
 
+    // The next frame is the first one of a cycle.
+    public void StartCycle() => cycleStarts.Add(frames.Count);
+
     public void EndFrame()
     {
         frames.Add(new MeasuredFrame(frames.Count, [.. steps]));
@@ -74,16 +78,24 @@ internal sealed class FrameMeasure
             BytesPerFrame = frames.Sum(frame => frame.Cost.Bytes) / frames.Count,
             First = MeanOf(times.Take(tenth).ToList()),
             Last = MeanOf(times.TakeLast(tenth).ToList()),
+            FirstCycle = MedianOf(TimesOfCycle(0)),
+            LastCycle = MedianOf(TimesOfCycle(cycleStarts.Count - 1)),
         };
+    }
+
+    private List<TimeSpan> TimesOfCycle(int cycle)
+    {
+        var end = cycle + 1 < cycleStarts.Count ? cycleStarts[cycle + 1] : frames.Count;
+        return frames.Take(end).Skip(cycleStarts[cycle]).Select(frame => frame.Cost.Time).ToList();
     }
 
     // One line for the scene, one for each of its slowest frames and one for each action.
     public void Write()
     {
         var result = Result();
-        Append("frames", "Project\tScene\tFrames\tMedian ms\tSlowest ms\tFrames over 16 ms\tCollections\tKB per frame\tFirst 10 % ms\tLast 10 % ms",
+        Append("frames", "Project\tScene\tFrames\tMedian ms\tSlowest ms\tFrames over 16 ms\tCollections\tKB per frame\tFirst 10 % ms\tLast 10 % ms\tMedian of the first cycle\tMedian of the last cycle",
             string.Create(CultureInfo.InvariantCulture,
-                $"{result.Frames}\t{Ms(result.Median)}\t{Ms(result.Slowest)}\t{result.FramesOverLimit}\t{result.Collections}\t{result.BytesPerFrame / 1024.0:F0}\t{Ms(result.First)}\t{Ms(result.Last)}"));
+                $"{result.Frames}\t{Ms(result.Median)}\t{Ms(result.Slowest)}\t{result.FramesOverLimit}\t{result.Collections}\t{result.BytesPerFrame / 1024.0:F0}\t{Ms(result.First)}\t{Ms(result.Last)}\t{Ms(result.FirstCycle)}\t{Ms(result.LastCycle)}"));
 
         foreach (var frame in frames.OrderByDescending(frame => frame.Cost.Time).Take(SlowFramesInTheFile))
             Append("slowest-frames", "Project\tScene\tFrame\tMs\tCollections\tActions, with their ms",

@@ -15,6 +15,7 @@ public class FrameMeasureTests : IDisposable
     public FrameMeasureTests()
     {
         measure = new FrameMeasure { Project = "small", Scene = "wait", Time = time, ResultFolder = folder.Path };
+        measure.StartCycle();
     }
 
     public void Dispose() => folder.Dispose();
@@ -78,6 +79,24 @@ public class FrameMeasureTests : IDisposable
         Assert.Equal(4, result.FramesOverLimit);
         Assert.Equal(1.5, Milliseconds(result.First));
         Assert.Equal(19.5, Milliseconds(result.Last));
+    }
+
+    // Two cycles: the frames take 2, 4 and 90 ms, then 3, 5 and 70 ms.
+    [Fact]
+    public void Result_TwoCycles_GivesTheMedianOfEachOne()
+    {
+        Frame(2);
+        Frame(4);
+        Frame(90);
+        measure.StartCycle();
+        Frame(3);
+        Frame(5);
+        Frame(70);
+
+        var result = measure.Result();
+
+        Assert.Equal(4, Milliseconds(result.FirstCycle));
+        Assert.Equal(5, Milliseconds(result.LastCycle));
     }
 
     [Fact]

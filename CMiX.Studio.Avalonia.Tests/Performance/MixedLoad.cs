@@ -91,6 +91,7 @@ internal sealed class MixedLoad : IDisposable
         Screen.Provider.GetRequiredService<MeasuredSyncTarget>().Measure = scene;
         for (var cycle = 0; cycle < cycles; cycle++)
         {
+            scene.StartCycle();
             try
             {
                 playCycle(cycle);

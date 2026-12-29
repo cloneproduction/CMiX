@@ -16,4 +16,8 @@ internal sealed record FrameResult
     // The mean time of the first 10 % and of the last 10 % of the frames.
     public required TimeSpan First { get; init; }
     public required TimeSpan Last { get; init; }
+
+    // These two hold the same actions when the first and the last cycle are the same case.
+    public required TimeSpan FirstCycle { get; init; }
+    public required TimeSpan LastCycle { get; init; }
 }

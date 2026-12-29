@@ -29,7 +29,7 @@ public class MixedLoadMeasureTests
     private const int Modulators = 100;
     private const int ModulatorsOfTheWarmUp = 10;
 
-    // Each scene has 5 cases. The last cycle plays the first case again, so the first and the last frames compare.
+    // Each scene has 5 cases. The last cycle plays the first case again, so the first and the last cycle compare.
     private const int Cases = 5;
     private const int Cycles = Cases + 1;
 
