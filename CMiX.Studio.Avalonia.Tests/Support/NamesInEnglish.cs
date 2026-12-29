@@ -31,12 +31,21 @@ internal static class NamesInEnglish
         "Esc", "Backspace", "Alt Gr", "Caps", "Win", "Menu", "Insert", "Home", "End", "PgUp", "PgDn",
     ];
 
+    private static readonly string[] Units = ["ms", "fps"];
+
     // An enum value writes a format as Hap and Lut.
     public static bool Contains(string text) =>
         NotTranslated.Any(group => group.Names.Contains(text, StringComparer.OrdinalIgnoreCase));
 
     // Call it only for a key hint, a key box or a drawn key: Shift and Delete are also words of CMiX. "Ctrl+A" is a gesture, "Ctrl+Wheel" is not.
     public static bool IsGesture(string text) => text.Split('+').All(IsKey);
+
+    // A number and the sign of its unit, as 20 ms.
+    public static bool IsNumberWithUnit(string text)
+    {
+        var parts = text.Split(' ');
+        return parts.Length == 2 && double.TryParse(parts[0], out _) && Units.Contains(parts[1]);
+    }
 
     private static bool IsKey(string part) => Keys.Contains(part) || part.Length == 1 || IsFunctionKey(part) || part.StartsWith("Oem", StringComparison.Ordinal);
 

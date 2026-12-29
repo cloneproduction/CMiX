@@ -168,7 +168,7 @@ public class PseudoLanguageTests : IDisposable
 
     private static bool StaysInEnglish(Control control, string text)
     {
-        if (NamesInEnglish.Contains(text) || LanguageChoice.All.Any(choice => choice.Name == text))
+        if (NamesInEnglish.IsNumberWithUnit(text) || NamesInEnglish.Contains(text) || LanguageChoice.All.Any(choice => choice.Name == text))
             return true;
 
         // The title of the About screen: the name of the product and its version.
@@ -243,6 +243,19 @@ public class PseudoLanguageTests : IDisposable
         Show(new PanelSync(), setup);
 
         AssertTranslated("⟦studio⟧", "⟦engine⟧", "⟦Sync error: No connection⟧", "⟦127.0.0.1:1 db 0, user default from file⟧");
+    }
+
+    // The name of the engine has no letter.
+    private void ShowAnEngineInEachState()
+    {
+        foreach (var state in Enum.GetValues<EngineState>())
+        {
+            var row = EngineRows.Running("1");
+            row.State = state;
+            Show(new EntryEngine(), row);
+        }
+
+        AssertTranslated("⟦Unknown⟧", "⟦0 s late⟧", "⟦Other version⟧", "⟦Lost 0 s⟧", "⟦Remove from the list⟧");
     }
 
     private void ShowThePopups(IServiceProvider provider)
@@ -390,6 +403,7 @@ public class PseudoLanguageTests : IDisposable
         ShowTheViewsOfTheCore(provider);
         ShowTheViewsOfAPart(provider);
         ShowTheSyncWithTwoPeersAndAnError(provider);
+        ShowAnEngineInEachState();
         ShowThePopups(provider);
         ShowTheMainWindow(window, viewModel);
         ShowTheOwnedWindows(window, provider);

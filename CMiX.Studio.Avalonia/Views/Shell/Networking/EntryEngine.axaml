@@ -1,0 +1,127 @@
+<UserControl
+    x:Class="CMiX.Studio.Avalonia.Views.Shell.Networking.EntryEngine"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:ui="https://github.com/cloneproduction/CMiX.UI"
+    xmlns:conv="clr-namespace:Avalonia.Data.Converters;assembly=Avalonia.Base"
+    xmlns:ShellNetworking="clr-namespace:CMiX.Studio.Avalonia.Shell.Networking"
+    xmlns:ViewsNetworking="clr-namespace:CMiX.Studio.Avalonia.Views.Shell.Networking"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    x:Name="entryEngine"
+    d:DesignWidth="600"
+    x:DataType="ShellNetworking:EngineRow">
+
+    <UserControl.Styles>
+        <Style Selector="ViewsNetworking|GridEngine.unknown">
+            <Setter Property="Opacity" Value="{DynamicResource OpacityDimmed}" />
+        </Style>
+        <!-- A number and a state end at the right side of their place. -->
+        <Style Selector="ViewsNetworking|GridEngine > TextBlock, ui|StackPanelIcons > TextBlock">
+            <Setter Property="HorizontalAlignment" Value="Right" />
+            <Setter Property="Padding" Value="{DynamicResource PaddingText}" />
+        </Style>
+        <!-- These styles are nearer than the ones of a list entry, so a problem keeps its colour under the pointer and in a selected line. -->
+        <Style Selector="TextBlock.warning, ProgressBar.warning /template/ TextBlock#progressText">
+            <Setter Property="Foreground" Value="{DynamicResource StatusWarningBrush}" />
+        </Style>
+        <Style Selector="TextBlock.danger">
+            <Setter Property="Foreground" Value="{DynamicResource StatusDangerBrush}" />
+        </Style>
+        <Style Selector="ProgressBar">
+            <Setter Property="ShowProgressText" Value="True" />
+        </Style>
+    </UserControl.Styles>
+
+    <ViewsNetworking:GridEngine
+        Height="{DynamicResource ControlHeightMD}"
+        Classes.unknown="{Binding IsUnknown}">
+
+        <ui:DockPanelContent ViewsNetworking:GridEngine.Column="Name">
+            <Ellipse
+                x:Name="dot"
+                Width="{DynamicResource IndicatorSize}"
+                Height="{DynamicResource IndicatorSize}"
+                VerticalAlignment="Center"
+                Classes.connected="{Binding !IsLost}"
+                Classes.unsynced="{Binding IsUnsynced}"
+                Classes.connecting="{Binding IsUnknown}"
+                Theme="{StaticResource EllipseSyncConnection}" />
+            <TextBlock
+                x:Name="nameText"
+                Text="{Binding ShownName}"
+                TextTrimming="CharacterEllipsis" />
+        </ui:DockPanelContent>
+
+        <!-- A number that is missing shows no bar, so it never looks like 0. -->
+        <ProgressBar
+            x:Name="gpuBar"
+            ViewsNetworking:GridEngine.Column="GpuPercent"
+            Classes.warning="{Binding IsGpuHigh}"
+            IsVisible="{Binding GpuPercent, Converter={x:Static conv:ObjectConverters.IsNotNull}}"
+            ProgressTextFormat="{}{0:0}"
+            Value="{Binding GpuPercent, Mode=OneWay, TargetNullValue=0}" />
+        <ProgressBar
+            x:Name="vramBar"
+            ViewsNetworking:GridEngine.Column="VramUsed"
+            Classes.warning="{Binding IsVramHigh}"
+            IsVisible="{Binding VramGigabytes, Converter={x:Static conv:ObjectConverters.IsNotNull}}"
+            Maximum="{Binding VramTotalGigabytes, TargetNullValue=0}"
+            ProgressTextFormat="{}{0:0.0}"
+            Value="{Binding VramGigabytes, Mode=OneWay, TargetNullValue=0}" />
+        <ProgressBar
+            x:Name="cpuBar"
+            ViewsNetworking:GridEngine.Column="CpuPercent"
+            Classes.warning="{Binding IsCpuHigh}"
+            IsVisible="{Binding CpuPercent, Converter={x:Static conv:ObjectConverters.IsNotNull}}"
+            ProgressTextFormat="{}{0:0}"
+            Value="{Binding CpuPercent, Mode=OneWay, TargetNullValue=0}" />
+
+        <TextBlock
+            x:Name="slowestFrameText"
+            ViewsNetworking:GridEngine.Column="SlowestFrame"
+            IsVisible="{Binding SlowestFrame, Converter={x:Static conv:ObjectConverters.IsNotNull}}"
+            Text="{Binding SlowestFrame, StringFormat='{}{0:0} ms'}" />
+        <TextBlock
+            x:Name="framesPerSecondText"
+            ViewsNetworking:GridEngine.Column="FramesPerSecond"
+            IsVisible="{Binding FramesPerSecond, Converter={x:Static conv:ObjectConverters.IsNotNull}}"
+            Text="{Binding FramesPerSecond, StringFormat='{}{0:0} fps'}" />
+        <TextBlock
+            x:Name="lateText"
+            ViewsNetworking:GridEngine.Column="FramesPerSecond"
+            Classes="warning"
+            IsVisible="{Binding IsLate}"
+            Text="{ui:Text '{}{0} s late', Value={Binding LateSeconds}}" />
+
+        <TextBlock
+            x:Name="unknownText"
+            ViewsNetworking:GridEngine.CoversNumbers="True"
+            IsVisible="{Binding IsUnknown}"
+            Text="{ui:Text Unknown}" />
+        <TextBlock
+            x:Name="otherVersionText"
+            ViewsNetworking:GridEngine.CoversNumbers="True"
+            Classes="warning"
+            IsVisible="{Binding IsOtherVersion}"
+            Text="{ui:Text 'Other version'}" />
+        <ui:StackPanelIcons
+            x:Name="lostPart"
+            ViewsNetworking:GridEngine.CoversNumbers="True"
+            HorizontalAlignment="Right"
+            IsVisible="{Binding IsLost}">
+            <TextBlock
+                x:Name="lostText"
+                Classes="danger"
+                Text="{ui:Text 'Lost {0} s', Value={Binding LostSeconds}}" />
+            <ui:ButtonIcon
+                x:Name="removeButton"
+                VerticalAlignment="Center"
+                Command="{Binding #entryEngine.RemoveCommand}"
+                CommandParameter="{Binding}"
+                IconKey="Close"
+                Tip="{ui:Text 'Remove from the list'}" />
+        </ui:StackPanelIcons>
+
+    </ViewsNetworking:GridEngine>
+
+</UserControl>

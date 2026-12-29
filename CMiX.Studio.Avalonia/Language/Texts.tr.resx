@@ -1689,6 +1689,9 @@ Bir öğe yalnızca bir gruba ait olabilir. Önce öğeyi diğer sahnelerden kal
   <data name="Loop" xml:space="preserve">
     <value>Döngü</value>
   </data>
+  <data name="Lost {0} s" xml:space="preserve">
+    <value>{0} sn kayıp</value>
+  </data>
   <data name="Low" xml:space="preserve">
     <value>Düşük</value>
   </data>
@@ -2157,6 +2160,9 @@ Bir öğe yalnızca bir gruba ait olabilir. Önce öğeyi diğer sahnelerden kal
   <data name="Other Color" xml:space="preserve">
     <value>Diğer Renk</value>
   </data>
+  <data name="Other version" xml:space="preserve">
+    <value>Farklı sürüm</value>
+  </data>
   <data name="Out High" xml:space="preserve">
     <value>Çıkış Üst</value>
   </data>
@@ -2513,6 +2519,9 @@ Bir öğe yalnızca bir gruba ait olabilir. Önce öğeyi diğer sahnelerden kal
   </data>
   <data name="Remove" xml:space="preserve">
     <value>Kaldır</value>
+  </data>
+  <data name="Remove from the list" xml:space="preserve">
+    <value>Listeden kaldır</value>
   </data>
   <data name="Remove Grain" xml:space="preserve">
     <value>Greni Kaldır</value>
@@ -3560,6 +3569,9 @@ Bir öğe yalnızca bir gruba ait olabilir. Önce öğeyi diğer sahnelerden kal
   </data>
   <data name="{0} running" xml:space="preserve">
     <value>{0} çalışıyor</value>
+  </data>
+  <data name="{0} s late" xml:space="preserve">
+    <value>{0} sn gecikme</value>
   </data>
   <data name="{0} {1}" xml:space="preserve">
     <value>{1}: {0}</value>

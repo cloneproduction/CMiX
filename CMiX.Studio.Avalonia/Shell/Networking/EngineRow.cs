@@ -8,7 +8,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 namespace CMiX.Studio.Avalonia.Shell.Networking;
 
 // One engine of the show. EngineList writes it. It stays the same object when the engine is lost, comes back or restarts.
-public sealed class EngineRow : ObservableObject
+public sealed partial class EngineRow : ObservableObject
 {
     private string name = string.Empty;
     private string host = string.Empty;
@@ -69,28 +69,44 @@ public sealed class EngineRow : ObservableObject
     public EngineState State
     {
         get => state;
-        internal set => SetProperty(ref state, value);
+        internal set
+        {
+            if (SetProperty(ref state, value))
+                NotifyState();
+        }
     }
 
     // The numbers of the last reading. Null when the engine gives none or is not in the reading. A number in it can be null too.
     public EngineReport? Report
     {
         get => report;
-        internal set => SetProperty(ref report, value);
+        internal set
+        {
+            if (SetProperty(ref report, value))
+                NotifyNumbers();
+        }
     }
 
     // How long the engine is behind the stream, at the last reading.
     public TimeSpan Age
     {
         get => age;
-        internal set => SetProperty(ref age, value);
+        internal set
+        {
+            if (SetProperty(ref age, value))
+                OnPropertyChanged(nameof(LateSeconds));
+        }
     }
 
     // The time since the last reading with the engine. It counts while the engine is lost.
     public TimeSpan LostFor
     {
         get => lostFor;
-        internal set => SetProperty(ref lostFor, value);
+        internal set
+        {
+            if (SetProperty(ref lostFor, value))
+                OnPropertyChanged(nameof(LostSeconds));
+        }
     }
 
     // The times are times since the start of EngineList.

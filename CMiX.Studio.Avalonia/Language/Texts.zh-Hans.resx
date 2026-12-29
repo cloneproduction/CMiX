@@ -1689,6 +1689,9 @@
   <data name="Loop" xml:space="preserve">
     <value>循环</value>
   </data>
+  <data name="Lost {0} s" xml:space="preserve">
+    <value>丢失 {0} 秒</value>
+  </data>
   <data name="Low" xml:space="preserve">
     <value>低</value>
   </data>
@@ -2157,6 +2160,9 @@
   <data name="Other Color" xml:space="preserve">
     <value>其他颜色</value>
   </data>
+  <data name="Other version" xml:space="preserve">
+    <value>其他版本</value>
+  </data>
   <data name="Out High" xml:space="preserve">
     <value>输出白场</value>
   </data>
@@ -2513,6 +2519,9 @@
   </data>
   <data name="Remove" xml:space="preserve">
     <value>移除</value>
+  </data>
+  <data name="Remove from the list" xml:space="preserve">
+    <value>从列表中移除</value>
   </data>
   <data name="Remove Grain" xml:space="preserve">
     <value>移除颗粒</value>
@@ -3560,6 +3569,9 @@
   </data>
   <data name="{0} running" xml:space="preserve">
     <value>{0} 运行中</value>
+  </data>
+  <data name="{0} s late" xml:space="preserve">
+    <value>延迟 {0} 秒</value>
   </data>
   <data name="{0} {1}" xml:space="preserve">
     <value>{0} 个{1}</value>

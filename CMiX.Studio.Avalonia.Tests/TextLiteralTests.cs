@@ -34,6 +34,8 @@ public class TextLiteralTests
         ("CMiX.Studio.Avalonia/Views/Texturing/Filters/ColorCurves.axaml", "A", "the letter of a color channel"),
         ("CMiX.Studio.Avalonia/Views/Shell/Dialogs/DialogAbout.axaml", "CMiX", "the name of the product"),
         ("CMiX.Studio.Avalonia/Views/Shell/Dialogs/DialogAbout.axaml", "© 2026 CloneProduction Shanghai Company Limited", "the name of the company"),
+        ("CMiX.Studio.Avalonia/Views/Shell/Networking/EntryEngine.axaml", " ms", "the sign of a unit"),
+        ("CMiX.Studio.Avalonia/Views/Shell/Networking/EntryEngine.axaml", " fps", "the sign of a unit"),
         ("CMiX.Studio.Avalonia/Views/Tempo/PanelTempo.axaml", "BPM", "the name of a unit"),
         ("CMiX.UI/Controls/ColorPicker/ColorPickerSliders.axaml", "HSV", "the name of a format"),
         ("CMiX.UI/Controls/ColorPicker/ColorPickerSliders.axaml", "RGB", "the name of a format"),
