@@ -258,6 +258,15 @@ public class PseudoLanguageTests : IDisposable
         AssertTranslated("⟦Unknown⟧", "⟦0 s late⟧", "⟦Other version⟧", "⟦Lost 0 s⟧", "⟦Remove from the list⟧");
     }
 
+    private void ShowTheNetwork(IServiceProvider provider)
+    {
+        var status = provider.GetRequiredService<NetworkStatus>();
+        status.Tick();
+        Show(new PanelNetwork(), status);
+
+        AssertTranslated("⟦Engines⟧", "⟦Traffic⟧", "⟦0 messages / s⟧", "⟦Primary⟧", "⟦Others⟧", "⟦Frame⟧");
+    }
+
     private void ShowThePopups(IServiceProvider provider)
     {
         var factory = provider.GetRequiredService<ControlFactory>();
@@ -404,6 +413,7 @@ public class PseudoLanguageTests : IDisposable
         ShowTheViewsOfAPart(provider);
         ShowTheSyncWithTwoPeersAndAnError(provider);
         ShowAnEngineInEachState();
+        ShowTheNetwork(provider);
         ShowThePopups(provider);
         ShowTheMainWindow(window, viewModel);
         ShowTheOwnedWindows(window, provider);

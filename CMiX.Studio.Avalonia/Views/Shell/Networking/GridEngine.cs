@@ -31,7 +31,8 @@ public sealed class GridEngine : Panel
     private const double PercentMinWidth = 36;
     private const double VramMinWidth = 40;
 
-    private const double SlowestFrameWidth = 90;
+    // Room for the name Slowest Frame and the arrow of the order.
+    private const double SlowestFrameWidth = 98;
     private const double SlowestFrameWidthNarrow = 48;
     // Room for 120 s late in Turkish, the longest text of this column.
     private const double FramesPerSecondWidth = 86;

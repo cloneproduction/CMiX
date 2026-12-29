@@ -41,7 +41,7 @@ public sealed partial class InterfaceState : ObservableObject
     [ObservableProperty]
     private bool logRenderList = Defaults.LogRenderList;
 
-    // How many engines the list of the Network panel shows. 0 gives the least height.
+    // How many engines the list of the Network panel shows.
     [ObservableProperty]
     private int engineListCount = Defaults.EngineListCount;
 
@@ -74,12 +74,21 @@ public sealed partial class InterfaceState : ObservableObject
         var settings = file.Load().Interface ?? new InterfaceSettings();
         ShowKeyHints = settings.ShowKeyHints;
         LogRenderList = settings.LogRenderList;
-        EngineListCount = Math.Max(0, settings.EngineListCount);
+        EngineListCount = EngineListCountOf(settings);
         SetProperty(ref language, LanguageOf(settings.Language), nameof(Language));
         if (settings.Areas is not null)
             Areas = new AreaTree(settings.Areas.ToNode(PanelChoice.Tree.Key));
         else
             Areas = DefaultTree();
+    }
+
+    // A list shows at least one engine, so 0 and less say that nothing is kept.
+    private static int EngineListCountOf(InterfaceSettings settings)
+    {
+        if (settings.EngineListCount > 0)
+            return settings.EngineListCount;
+
+        return Defaults.EngineListCount;
     }
 
     // No code and an unknown code give English.

@@ -76,6 +76,10 @@ public sealed partial class NetworkStatus : ObservableObject
     [ObservableProperty]
     private string trafficText = string.Empty;
 
+    // For a narrow panel.
+    [ObservableProperty]
+    private string trafficShortText = string.Empty;
+
     // True when edits wait for Redis.
     [ObservableProperty]
     private bool isTrafficWaiting;
@@ -83,6 +87,14 @@ public sealed partial class NetworkStatus : ObservableObject
     // The edits of each of the last 60 seconds.
     [ObservableProperty]
     private IReadOnlyList<double> trafficValues = [];
+
+    // The text in the place of a primary that is not there.
+    [ObservableProperty]
+    private string noPrimaryText = string.Empty;
+
+    // True when engines run and none is primary.
+    [ObservableProperty]
+    private bool isPrimaryMissing;
 
     public NetworkStatus(SyncPeer peer, TimeProvider time, LanguageWatcher languageWatcher, Preferences preferences, Log log)
     {
@@ -99,6 +111,9 @@ public sealed partial class NetworkStatus : ObservableObject
     public SyncPeer Peer { get; }
 
     public EngineList Engines { get; }
+
+    // The height of the list of the engines.
+    public InterfaceState Interface => preferences.Interface;
 
     // The problems of now, in the order of their kinds. A problem that stays is the same object.
     public ObservableCollection<NetworkProblem> Problems { get; } = [];
@@ -285,9 +300,15 @@ public sealed partial class NetworkStatus : ObservableObject
         var waiting = Peer.PendingMessages;
         IsTrafficWaiting = waiting > 0 && (!Peer.IsConnected || IsWaitLong());
         if (IsTrafficWaiting)
+        {
             TrafficText = UiText.Format("{0} messages waiting", waiting);
+            TrafficShortText = UiText.Format("{0} waiting", waiting);
+        }
         else
+        {
             TrafficText = UiText.Format("{0} messages / s", traffic.PerSecond);
+            TrafficShortText = UiText.Format("{0} / s", traffic.PerSecond);
+        }
 
         TrafficValues = traffic.Values;
     }
@@ -354,14 +375,20 @@ public sealed partial class NetworkStatus : ObservableObject
     // With no engine that runs, nothing says who should be primary.
     private void ShowPrimary()
     {
+        IsPrimaryMissing = Engines.RunningCount > 0 && Engines.PrimaryCount == 0;
+        if (Engines.RunningCount is null)
+            NoPrimaryText = UiText.Of("Unknown");
+        else
+            NoPrimaryText = UiText.Of("No primary");
+
         if (Engines.RunningCount is not > 0 || Engines.PrimaryCount == 1)
         {
             Problems.Remove(primary);
             return;
         }
 
-        if (Engines.PrimaryCount == 0)
-            Show(primary, UiText.Of("No primary"));
+        if (IsPrimaryMissing)
+            Show(primary, NoPrimaryText);
         else
             Show(primary, UiText.Format("{0} primaries", Engines.PrimaryCount), Engines.Primary);
     }

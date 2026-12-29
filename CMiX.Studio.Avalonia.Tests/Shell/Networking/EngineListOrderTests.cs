@@ -19,13 +19,13 @@ public class EngineListOrderTests
     private readonly FakeTimeProvider time = new();
     private readonly EngineList list;
 
-    // The changes of the list that the view shows.
+    // The changes of the lines on the screen. A line that gets another engine is no change.
     private readonly List<NotifyCollectionChangedAction> changes = [];
 
     public EngineListOrderTests()
     {
         list = new EngineList(SyncTimings.Default, time);
-        list.Others.CollectionChanged += (_, e) => changes.Add(e.Action);
+        list.Slots.CollectionChanged += (_, e) => changes.Add(e.Action);
     }
 
     private static PeerInfo Engine(string name, EngineReport? report) =>
@@ -60,7 +60,11 @@ public class EngineListOrderTests
         }
     }
 
-    private string Names() => string.Concat(list.Others.Select(row => row.Name));
+    private string Names()
+    {
+        Assert.Equal(list.Others, list.Slots.Select(slot => slot.Engine));
+        return string.Concat(list.Others.Select(row => row.Name));
+    }
 
     [Fact]
     public void Others_AtTheStart_AreInTheOrderOfTheNames()
@@ -259,7 +263,7 @@ public class EngineListOrderTests
             Read(Gpu("A", 30), Gpu("B", 20), Gpu("C", 10));
             Assert.Equal("ABC", Names());
             Assert.Same(row, list.Others[0]);
-            Assert.Equal([NotifyCollectionChangedAction.Move], changes);
+            Assert.Empty(changes);
         }
     }
 
@@ -314,13 +318,12 @@ public class EngineListOrderTests
             changes.Clear();
             Read(Gpu("A", 1), Primary("B"), Gpu("C", 1));
             Assert.Equal("AC", Names());
-            Assert.Equal([NotifyCollectionChangedAction.Remove, NotifyCollectionChangedAction.Add], changes);
+            Assert.Empty(changes);
             Read(Primary("A"), Gpu("B", 1), Gpu("C", 1));
             Assert.Equal("BC", Names());
         }
 
         Assert.All(list.Others, row => Assert.Contains(row, rows));
-        Assert.DoesNotContain(NotifyCollectionChangedAction.Reset, changes);
     }
 
     [Fact]
@@ -336,30 +339,45 @@ public class EngineListOrderTests
         Assert.Equal([NotifyCollectionChangedAction.Remove], changes);
         list.Clear();
         Assert.Empty(list.Others);
+        Assert.Empty(list.Slots);
     }
 
-    // One engine gets hot or cold. The other 42 lines stay.
     [Fact]
-    public void SortBy_WithOneLineOutOfPlace_MovesOnlyThatLine()
+    public void Selected_InANewOrder_StaysWithItsEngine()
     {
-        var engines = Enumerable.Range(0, 43).Select(number => Gpu($"{number:00}", number)).ToArray();
-        Read(engines);
-        list.SortBy(EngineColumn.GpuPercent);
-        Assert.Equal("42", list.Others[0].Name);
+        Read(Gpu("A", 30), Gpu("B", 20), Gpu("C", 10));
+        list.SelectedSlot = list.Slots[0];
+        var row = list.Selected;
+        Assert.Equal("A", row?.Name);
 
-        foreach (var number in new[] { 0, 42, 20 })
+        for (var round = 1; round <= 2; round++)
         {
-            changes.Clear();
-            engines[number] = Gpu($"{number:00}", 21.5 - engines[number].Report!.GpuPercent!.Value * 2);
-            for (var reading = 0; reading < 6; reading++)
-                Read(engines);
-            Assert.Equal([NotifyCollectionChangedAction.Move], changes);
+            list.SortBy(EngineColumn.Name);
+            Assert.Same(row, list.Selected);
+            Assert.Same(list.Slots[Names().IndexOf('A')], list.SelectedSlot);
+        }
+    }
+
+    [Fact]
+    public void Selected_WhenItsEngineLeavesTheList_IsEmpty()
+    {
+        for (var round = 1; round <= 2; round++)
+        {
+            Read(Gpu("A", 1), Gpu("B", 1));
+            list.Selected = list.Others[1];
+            Read(Gpu("A", 1));
+            Assert.Equal("B", list.Selected?.Name);
+
+            list.RemoveLost(list.Others[1]);
+
+            Assert.Null(list.Selected);
+            Assert.Null(list.SelectedSlot);
         }
     }
 
     // Many random orders, with equal numbers and missing ones.
     [Fact]
-    public void SortBy_OfAnyNumbers_MovesTheSameLinesIntoTheOrder()
+    public void SortBy_OfAnyNumbers_KeepsTheLinesAndChangesTheirEngines()
     {
         var random = new Random(1);
         PeerInfo[] NewNumbers() => Enumerable.Range(0, 43)
@@ -379,7 +397,8 @@ public class EngineListOrderTests
                 ? numbers.ThenByDescending(engine => engine.Report!.GpuPercent)
                 : numbers.ThenBy(engine => engine.Report!.GpuPercent);
             Assert.Equal(sorted.ThenBy(engine => engine.Name).Select(engine => engine.Name), list.Others.Select(row => row.Name));
-            Assert.All(changes, change => Assert.Equal(NotifyCollectionChangedAction.Move, change));
+            Assert.Equal(list.Others, list.Slots.Select(slot => slot.Engine));
+            Assert.Empty(changes);
             Assert.True(rows.SetEquals(list.Others));
         }
     }

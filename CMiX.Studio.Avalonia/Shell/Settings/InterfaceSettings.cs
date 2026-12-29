@@ -17,8 +17,8 @@ public class InterfaceSettings
     // The render list in the Log after each change (RenderStepLog).
     public bool LogRenderList { get; set; }
 
-    // How many engines the list of the Network panel shows. 0 gives the least height.
-    public int EngineListCount { get; set; }
+    // How many engines the list of the Network panel shows.
+    public int EngineListCount { get; set; } = 10;
 
     // The code of a LanguageChoice. No key gives English.
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]

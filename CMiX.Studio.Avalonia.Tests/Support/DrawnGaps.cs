@@ -9,6 +9,7 @@ using Avalonia.VisualTree;
 using CMiX.Studio.Avalonia.Views.Prefabs;
 using CMiX.Studio.Avalonia.Views.Texturing;
 using CMiX.UI.Controls.Collection;
+using CMiX.UI.Controls.Graphs;
 using CMiX.UI.Controls.Parts;
 using CMiX.UI.Panels;
 using CMiX.UI.Positioning;
@@ -40,6 +41,7 @@ public static class DrawnGaps
             BorderPositioned positioned => positioned.Background,
             Border border => border.Background,
             Panel panel => panel.Background,
+            PanelSectionBody body => body.Background,
             _ => null
         };
         if (brush is ISolidColorBrush solid && Paints(solid))
@@ -52,9 +54,9 @@ public static class DrawnGaps
         visual is BorderPositioned box && Paints(box.BorderBrush) && box.BorderThickness != default;
 
     private static bool IsGlyph(Visual visual) =>
-        visual is TextBlock text && !string.IsNullOrWhiteSpace(text.Text) || visual is AppIcon or Image;
+        visual is TextBlock text && !string.IsNullOrWhiteSpace(text.Text) || visual is AppIcon or Image or GraphHistory;
 
-    // The box of a text or an icon is the box of its row.
+    // The box of a text, an icon or a graph is the box of its row.
     private static Visual RowOf(Visual glyph, Visual root) =>
         glyph.GetVisualAncestors().OfType<Control>()
             .TakeWhile(control => control != root && control.Bounds.Height <= HighestRow)
@@ -62,6 +64,9 @@ public static class DrawnGaps
 
     // A control places a part on its canvas itself, as the handles of a ramp on the bar.
     private static bool IsOnACanvas(Visual visual) => visual.GetVisualAncestors().OfType<Canvas>().Any();
+
+    // The handle of a list is a part of the list, and it can touch the last line.
+    private static bool IsHandle(Visual visual) => visual.GetVisualAncestors().OfType<Border>().Any(border => border.Name == "resizeBorder");
 
     private static DrawnPart? PartOf(Visual visual, Visual root)
     {
@@ -120,7 +125,7 @@ public static class DrawnGaps
     // Null when the space between the two parts is right.
     private static string? Mistake(DrawnPart above, DrawnPart below, List<DrawnPart> surfaces)
     {
-        if (IsOnACanvas(below.Visual))
+        if (IsOnACanvas(below.Visual) || IsHandle(below.Visual))
             return null;
 
         if (TouchesASurface(below, surfaces) && !IsHeader(below))

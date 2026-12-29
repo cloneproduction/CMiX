@@ -244,6 +244,7 @@ public class NetworkStatusTests : IAsyncLifetime
         Read(Engine("DL-WALL-01"), Engine("DL-WALL-02"));
 
         Assert.Equal(["No primary"], ShownProblems());
+        Assert.True(status.IsPrimaryMissing);
         Assert.False(Problem(NetworkProblemKind.Primary).IsDanger);
         Assert.Null(Problem(NetworkProblemKind.Primary).Target);
         Assert.Equal("2 running", status.EnginesText);
@@ -255,9 +256,12 @@ public class NetworkStatusTests : IAsyncLifetime
         status.Tick();
         AssertNoProblem();
         Assert.Equal("Unknown", status.EnginesText);
+        Assert.Equal("Unknown", status.NoPrimaryText);
 
         Read();
         AssertNoProblem();
+        Assert.Equal("No primary", status.NoPrimaryText);
+        Assert.False(status.IsPrimaryMissing);
         Assert.Equal("0 running", status.EnginesText);
 
         Read(Engine("DL-WALL-01"));
@@ -375,6 +379,7 @@ public class NetworkStatusTests : IAsyncLifetime
             Assert.Equal("Unknown", status.EnginesText);
             Assert.Equal(EngineState.Unknown, Assert.Single(status.Engines.Rows).State);
             Assert.Equal("38 messages waiting", status.TrafficText);
+            Assert.Equal("38 waiting", status.TrafficShortText);
             Assert.True(status.IsTrafficWaiting);
             AssertNoProblem();
 

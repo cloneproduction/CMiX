@@ -123,19 +123,21 @@ public class InterfaceStateTests : IDisposable
     }
 
     [Fact]
-    public void Load_AFileWithNoEngineListCount_GivesZero()
+    public void Load_AFileWithNoEngineListCount_GivesTen()
     {
         var state = LoadFrom("{ \"Interface\": { \"ShowKeyHints\": true } }");
 
-        Assert.Equal(0, state.EngineListCount);
+        Assert.Equal(10, state.EngineListCount);
     }
 
-    [Fact]
-    public void Load_AnEngineListCountBelowZero_GivesZero()
+    [Theory]
+    [InlineData(0)]
+    [InlineData(-3)]
+    public void Load_AnEngineListCountBelowOne_GivesTen(int count)
     {
-        var state = LoadFrom("{ \"Interface\": { \"EngineListCount\": -3 } }");
+        var state = LoadFrom("{ \"Interface\": { \"EngineListCount\": " + count + " } }");
 
-        Assert.Equal(0, state.EngineListCount);
+        Assert.Equal(10, state.EngineListCount);
     }
 
     [Fact]

@@ -171,7 +171,7 @@ public sealed partial class EngineList : ObservableObject
     public void Clear()
     {
         Rows.Clear();
-        Others.Clear();
+        ClearOthers();
         removed.Clear();
         lateness = new EngineLateness(timings);
         lastReading = null;

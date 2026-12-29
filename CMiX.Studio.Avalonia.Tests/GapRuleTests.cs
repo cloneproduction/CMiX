@@ -14,6 +14,8 @@ using CMiX.Core.Texturing;
 using CMiX.Core.Texturing.Filters;
 using CMiX.Core.Texturing.Sources;
 using CMiX.Foundation;
+using CMiX.Foundation.Networking;
+using CMiX.Foundation.Networking.Store;
 using CMiX.Core.Prefabs.Managers;
 using CMiX.Studio.Avalonia.Shell.Networking;
 using CMiX.Studio.Avalonia.Shell.Settings;
@@ -156,6 +158,8 @@ public class GapRuleTests : IDisposable
         {
             if (ItemTypeOf(view) is { } item)
                 return factory.Create(item);
+            if (view == typeof(PanelNetwork))
+                return NetworkWithAFullList(provider);
             if (view.Namespace == typeof(PanelSync).Namespace)
                 return provider.GetRequiredService<SyncSetup>();
             if (view == typeof(TabSettings))
@@ -169,6 +173,13 @@ public class GapRuleTests : IDisposable
             || ItemTypeOf(view) is { } item && (typeof(ITextureFilter).IsAssignableFrom(item) || typeof(ITextureSource).IsAssignableFrom(item));
 
         AssertOnly(AllowedInViews, Views.Where(view => !IsInTheInspector(view)).SelectMany(view => MistakesInAView(view, DataOf(view))).ToList());
+    }
+
+    private static NetworkStatus NetworkWithAFullList(IServiceProvider provider)
+    {
+        var status = provider.GetRequiredService<NetworkStatus>();
+        status.AddReading(new PeersListedEventArgs(PanelNetworkScreen.Engines(20), StreamPosition.Zero));
+        return status;
     }
 
     // Each card is measured alone, because a page has parts side by side.

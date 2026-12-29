@@ -6,6 +6,8 @@ using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Linq;
 using CMiX.UI.Controls.Buttons;
+using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
 
 namespace CMiX.Studio.Avalonia.Shell.Networking;
 
@@ -25,8 +27,12 @@ public sealed partial class EngineList
 
     private TimeSpan lastOrder;
 
-    // A line that changes its place is moved, so the view keeps its control.
-    public ObservableCollection<EngineRow> Others { get; } = [];
+    private readonly List<EngineRow> others = [];
+
+    public IReadOnlyList<EngineRow> Others => others;
+
+    // The lines of the list on the screen, with the engines of Others. A new line is slow to make, so a new order changes only the engines.
+    public ObservableCollection<EngineSlot> Slots { get; } = [];
 
     public EngineColumn SortColumn
     {
@@ -41,7 +47,20 @@ public sealed partial class EngineList
         private set => SetProperty(ref sortDirection, value);
     }
 
+    // The engine that the user selected in the list, or null.
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(SelectedSlot))]
+    private EngineRow? selected;
+
+    // The line of the selected engine, for the list on the screen.
+    public EngineSlot? SelectedSlot
+    {
+        get => Slots.FirstOrDefault(slot => slot.Engine == Selected);
+        set => Selected = value?.Engine;
+    }
+
     // The first press on a column sorts Down. The next press on the same column turns the order.
+    [RelayCommand]
     public void SortBy(EngineColumn column)
     {
         if (SortColumn == column && SortDirection == SortDirection.Down)
@@ -74,20 +93,48 @@ public sealed partial class EngineList
     {
         lastOrder = now;
         isOrderNeeded = false;
-        MoveOthersTo(Others.Order(CurrentOrder()).ToList());
+        var ordered = others.Order(CurrentOrder()).ToList();
+        others.Clear();
+        others.AddRange(ordered);
+        ShowSlots();
+    }
+
+    private void ClearOthers()
+    {
+        others.Clear();
+        ShowSlots();
+    }
+
+    // The selection goes with its engine before a line goes away.
+    private void ShowSlots()
+    {
+        for (var index = 0; index < others.Count; index++)
+        {
+            if (index < Slots.Count)
+                Slots[index].Engine = others[index];
+            else
+                Slots.Add(new EngineSlot(others[index]));
+        }
+
+        if (Selected is not null && !others.Contains(Selected))
+            Selected = null;
+
+        OnPropertyChanged(nameof(SelectedSlot));
+        while (Slots.Count > others.Count)
+            Slots.RemoveAt(Slots.Count - 1);
     }
 
     // Takes in and takes out lines after the primary or the rows changed. The other lines stay where they are.
     private void ShowOthers(IReadOnlyList<EngineRow> returned)
     {
-        foreach (var row in Others.Where(row => row == Primary || !Rows.Contains(row)).ToList())
-            Others.Remove(row);
-
-        foreach (var row in returned.Where(Others.Contains))
+        others.RemoveAll(row => row == Primary || !Rows.Contains(row));
+        foreach (var row in returned.Where(others.Contains))
             PlaceReturned(row);
 
-        foreach (var row in Rows.Where(row => row != Primary && !Others.Contains(row)).ToList())
+        foreach (var row in Rows.Where(row => row != Primary && !others.Contains(row)).ToList())
             PlaceNew(row);
+
+        ShowSlots();
     }
 
     private void PlaceReturned(EngineRow row)
@@ -98,10 +145,8 @@ public sealed partial class EngineList
             return;
         }
 
-        var oldIndex = Others.IndexOf(row);
-        var newIndex = PlaceOf(row);
-        if (newIndex != oldIndex)
-            Others.Move(oldIndex, newIndex);
+        others.Remove(row);
+        others.Insert(PlaceOf(row), row);
     }
 
     // Under the pointer, a new line goes to the end, so no line moves.
@@ -110,74 +155,21 @@ public sealed partial class EngineList
         if (isOrderHeld)
         {
             isOrderNeeded = true;
-            Others.Add(row);
+            others.Add(row);
             return;
         }
 
-        Others.Insert(PlaceOf(row), row);
+        others.Insert(PlaceOf(row), row);
     }
 
-    // The index before the first line that comes after the row. The row itself does not count.
+    // The index before the first line that comes after the row.
     private int PlaceOf(EngineRow row)
     {
         var order = CurrentOrder();
-        var others = Others.Where(other => other != row).ToList();
         var index = others.FindIndex(other => order.Compare(row, other) < 0);
         if (index < 0)
             return others.Count;
 
         return index;
-    }
-
-    // Moves only the lines that must move: each one goes behind the line that comes before it in the new order.
-    private void MoveOthersTo(List<EngineRow> ordered)
-    {
-        var staying = LinesThatStay(ordered);
-        for (var place = 0; place < ordered.Count; place++)
-        {
-            if (staying.Contains(ordered[place]))
-                continue;
-
-            var oldIndex = Others.IndexOf(ordered[place]);
-            var newIndex = 0;
-            if (place > 0)
-                newIndex = Others.IndexOf(ordered[place - 1]) + 1;
-            // The line leaves its old place first.
-            if (oldIndex < newIndex)
-                newIndex--;
-            if (newIndex != oldIndex)
-                Others.Move(oldIndex, newIndex);
-        }
-    }
-
-    // The longest row of lines that are in the new order already.
-    private HashSet<EngineRow> LinesThatStay(List<EngineRow> ordered)
-    {
-        var places = Others.Select(row => ordered.IndexOf(row)).ToArray();
-        var lengths = new int[places.Length];
-        var previous = new int[places.Length];
-        var last = -1;
-        for (var index = 0; index < places.Length; index++)
-        {
-            lengths[index] = 1;
-            previous[index] = -1;
-            for (var before = 0; before < index; before++)
-            {
-                if (places[before] > places[index] || lengths[before] < lengths[index])
-                    continue;
-
-                lengths[index] = lengths[before] + 1;
-                previous[index] = before;
-            }
-
-            if (last < 0 || lengths[index] > lengths[last])
-                last = index;
-        }
-
-        var staying = new HashSet<EngineRow>();
-        for (var index = last; index >= 0; index = previous[index])
-            staying.Add(Others[index]);
-
-        return staying;
     }
 }

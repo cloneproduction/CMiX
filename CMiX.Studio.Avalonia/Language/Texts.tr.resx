@@ -924,6 +924,9 @@ Bir öğe yalnızca bir gruba ait olabilir. Önce öğeyi diğer sahnelerden kal
   <data name="End" xml:space="preserve">
     <value>Bitiş</value>
   </data>
+  <data name="Engines" xml:space="preserve">
+    <value>Motorlar</value>
+  </data>
   <data name="Entities" xml:space="preserve">
     <value>Nesneler</value>
   </data>
@@ -1109,6 +1112,9 @@ Bir öğe yalnızca bir gruba ait olabilir. Önce öğeyi diğer sahnelerden kal
   </data>
   <data name="FOV" xml:space="preserve">
     <value>Görüş Alanı</value>
+  </data>
+  <data name="Frame" xml:space="preserve">
+    <value>Kare</value>
   </data>
   <data name="Frequency" xml:space="preserve">
     <value>Frekans</value>
@@ -1959,6 +1965,9 @@ Bir öğe yalnızca bir gruba ait olabilir. Önce öğeyi diğer sahnelerden kal
   <data name="Network" xml:space="preserve">
     <value>Ağ</value>
   </data>
+  <data name="Network|Response" xml:space="preserve">
+    <value>Yanıt</value>
+  </data>
   <data name="Neutral" xml:space="preserve">
     <value>Nötr</value>
   </data>
@@ -2162,6 +2171,9 @@ Bir öğe yalnızca bir gruba ait olabilir. Önce öğeyi diğer sahnelerden kal
   </data>
   <data name="Other version" xml:space="preserve">
     <value>Farklı sürüm</value>
+  </data>
+  <data name="Others" xml:space="preserve">
+    <value>Diğerleri</value>
   </data>
   <data name="Out High" xml:space="preserve">
     <value>Çıkış Üst</value>
@@ -2381,6 +2393,9 @@ Bir öğe yalnızca bir gruba ait olabilir. Önce öğeyi diğer sahnelerden kal
   </data>
   <data name="Previous" xml:space="preserve">
     <value>Önceki</value>
+  </data>
+  <data name="Primary" xml:space="preserve">
+    <value>Birincil</value>
   </data>
   <data name="Project" xml:space="preserve">
     <value>Proje</value>
@@ -2889,6 +2904,9 @@ Bir öğe yalnızca bir gruba ait olabilir. Önce öğeyi diğer sahnelerden kal
   <data name="Slope Width" xml:space="preserve">
     <value>Eğim Genişliği</value>
   </data>
+  <data name="Slowest Frame" xml:space="preserve">
+    <value>En Yavaş Kare</value>
+  </data>
   <data name="Smooth" xml:space="preserve">
     <value>Yumuşak</value>
   </data>
@@ -3252,6 +3270,9 @@ Bir öğe yalnızca bir gruba ait olabilir. Önce öğeyi diğer sahnelerden kal
   <data name="Tracking Modulator" xml:space="preserve">
     <value>İzleme Modülatörü</value>
   </data>
+  <data name="Traffic" xml:space="preserve">
+    <value>Trafik</value>
+  </data>
   <data name="Transform" xml:space="preserve">
     <value>Dönüşüm</value>
   </data>
@@ -3525,6 +3546,9 @@ Bir öğe yalnızca bir gruba ait olabilir. Önce öğeyi diğer sahnelerden kal
   <data name="^ needs whole numbers." xml:space="preserve">
     <value>^ için tam sayılar gerekir.</value>
   </data>
+  <data name="{0} / s" xml:space="preserve">
+    <value>{0} / sn</value>
+  </data>
   <data name="{0} and {1}" xml:space="preserve">
     <value>{0} ve {1}</value>
   </data>
@@ -3572,6 +3596,9 @@ Bir öğe yalnızca bir gruba ait olabilir. Önce öğeyi diğer sahnelerden kal
   </data>
   <data name="{0} s late" xml:space="preserve">
     <value>{0} sn gecikme</value>
+  </data>
+  <data name="{0} waiting" xml:space="preserve">
+    <value>{0} bekliyor</value>
   </data>
   <data name="{0} {1}" xml:space="preserve">
     <value>{1}: {0}</value>

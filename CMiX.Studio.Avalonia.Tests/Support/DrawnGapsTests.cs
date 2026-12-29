@@ -56,6 +56,16 @@ public class DrawnGapsTests : IDisposable
         Assert.Single(MistakesIn(new StackPanel { Children = { Box(), Box() } }));
     }
 
+    [AvaloniaTheory]
+    [InlineData(8, 0)]
+    [InlineData(12, 1)]
+    public void MistakesIn_TwoBlocks_MeasuresFromTheirEdges(double gap, int mistakes)
+    {
+        static PanelSectionBody Block() => new() { Classes = { "block" }, Content = Row() };
+
+        Assert.Equal(mistakes, MistakesIn(new StackPanel { Spacing = gap, Children = { Block(), Block() } }).Count);
+    }
+
     [AvaloniaFact]
     public void MistakesIn_ARowThatTouchesTheSurfaceOfAnOpenSection_FindsIt()
     {

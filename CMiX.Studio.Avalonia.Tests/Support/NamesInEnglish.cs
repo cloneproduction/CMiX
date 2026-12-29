@@ -10,6 +10,7 @@ internal static class NamesInEnglish
     [
         ("the name of a product or of a format",
             ["CMiX", "Redis", "Spout", "HAP", "BlueIOT", "LISA", "RGB", "HSV", "LUT", "FFT", "LFO", "BPM", "FPS", "HSL", "CMYK", "CRT", "LED", "sRGB", "Oklab"]),
+        ("the name of a number of a computer, with its unit", ["GPU", "GPU %", "VRAM", "VRAM GB", "CPU", "CPU %"]),
         ("the name of the company, in the line of the copyright", ["© 2026 CloneProduction Shanghai Company Limited"]),
         ("the name of a person or of an algorithm", ["Sobel", "Aie Kick", "Reinhard", "Kuwahara", "Papari"]),
         ("the name of a game console", ["PS1"]),

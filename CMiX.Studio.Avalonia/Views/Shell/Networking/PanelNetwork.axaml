@@ -1,0 +1,345 @@
+<UserControl
+    x:Class="CMiX.Studio.Avalonia.Views.Shell.Networking.PanelNetwork"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:ui="https://github.com/cloneproduction/CMiX.UI"
+    xmlns:conv="clr-namespace:Avalonia.Data.Converters;assembly=Avalonia.Base"
+    xmlns:ShellNetworking="clr-namespace:CMiX.Studio.Avalonia.Shell.Networking"
+    xmlns:ViewsNetworking="clr-namespace:CMiX.Studio.Avalonia.Views.Shell.Networking"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    d:DesignWidth="900"
+    x:DataType="ShellNetworking:NetworkStatus">
+
+    <UserControl.Styles>
+        <Style Selector="TextBlock.muted">
+            <Setter Property="Foreground" Value="{DynamicResource TextMutedBrush}" />
+        </Style>
+        <Style Selector="TextBlock.warning">
+            <Setter Property="Foreground" Value="{DynamicResource StatusWarningBrush}" />
+        </Style>
+        <Style Selector="TextBlock.danger">
+            <Setter Property="Foreground" Value="{DynamicResource StatusDangerBrush}" />
+        </Style>
+
+        <!-- A fact is a caption and its value. A fact with no value does not show. -->
+        <Style Selector="DockPanel.facts">
+            <Setter Property="HorizontalSpacing" Value="{DynamicResource SpacingLG}" />
+        </Style>
+        <Style Selector="DockPanel.fact">
+            <Setter Property="HorizontalSpacing" Value="{DynamicResource SpacingSM}" />
+        </Style>
+        <Style Selector="DockPanel.fact.empty, TextBlock.narrow">
+            <Setter Property="IsVisible" Value="False" />
+        </Style>
+
+        <!-- The names of the numbers, in the two lines of names. -->
+        <Style Selector="ViewsNetworking|GridEngine > TextBlock.muted">
+            <Setter Property="HorizontalAlignment" Value="Right" />
+        </Style>
+        <Style Selector="TextBlock.gpu">
+            <Setter Property="Text" Value="{ui:Text 'GPU %'}" />
+        </Style>
+        <Style Selector="TextBlock.vram">
+            <Setter Property="Text" Value="{ui:Text 'VRAM GB'}" />
+        </Style>
+        <Style Selector="TextBlock.cpu">
+            <Setter Property="Text" Value="{ui:Text 'CPU %'}" />
+        </Style>
+        <Style Selector="TextBlock.slowestFrame">
+            <Setter Property="Text" Value="{ui:Text 'Slowest Frame'}" />
+        </Style>
+        <Style Selector="ui|ButtonSort.gpu">
+            <Setter Property="Caption" Value="GPU %" />
+        </Style>
+        <Style Selector="ui|ButtonSort.vram">
+            <Setter Property="Caption" Value="VRAM GB" />
+        </Style>
+        <Style Selector="ui|ButtonSort.cpu">
+            <Setter Property="Caption" Value="CPU %" />
+        </Style>
+        <Style Selector="ui|ButtonSort.slowestFrame">
+            <Setter Property="Caption" Value="Slowest Frame" />
+        </Style>
+        <Style Selector="ui|ButtonSort.sorted">
+            <Setter Property="Direction" Value="{Binding Engines.SortDirection}" />
+        </Style>
+
+        <!-- The panel around this view is 18 wider: OutlineThickness and PaddingPanel at both sides. So this is GridEngine.WideLimit. -->
+        <ContainerQuery Name="network" Query="max-width:682">
+            <Style Selector="DockPanel.facts">
+                <Setter Property="HorizontalSpacing" Value="{DynamicResource SpacingMD}" />
+            </Style>
+            <Style Selector="DockPanel#databaseFact, DockPanel#userFact">
+                <Setter Property="IsVisible" Value="False" />
+            </Style>
+            <Style Selector="TextBlock.gpu">
+                <Setter Property="Text" Value="{ui:Text GPU}" />
+            </Style>
+            <Style Selector="TextBlock.vram">
+                <Setter Property="Text" Value="{ui:Text VRAM}" />
+            </Style>
+            <Style Selector="TextBlock.cpu">
+                <Setter Property="Text" Value="{ui:Text CPU}" />
+            </Style>
+            <Style Selector="TextBlock.slowestFrame">
+                <Setter Property="Text" Value="{ui:Text Frame}" />
+            </Style>
+            <Style Selector="ui|ButtonSort.gpu">
+                <Setter Property="Caption" Value="GPU" />
+            </Style>
+            <Style Selector="ui|ButtonSort.vram">
+                <Setter Property="Caption" Value="VRAM" />
+            </Style>
+            <Style Selector="ui|ButtonSort.cpu">
+                <Setter Property="Caption" Value="CPU" />
+            </Style>
+            <Style Selector="ui|ButtonSort.slowestFrame">
+                <Setter Property="Caption" Value="Frame" />
+            </Style>
+            <!-- A narrow column has no room for the arrow. The bright name shows the sorted column. -->
+            <Style Selector="ui|ButtonSort /template/ ui|AppIcon#arrow">
+                <Setter Property="IsVisible" Value="False" />
+            </Style>
+        </ContainerQuery>
+
+        <!-- A panel of 520. -->
+        <ContainerQuery Name="network" Query="max-width:502">
+            <Style Selector="DockPanel#responseFact, DockPanel#enginesFact.unknown, TextBlock.wide">
+                <Setter Property="IsVisible" Value="False" />
+            </Style>
+            <Style Selector="TextBlock.narrow">
+                <Setter Property="IsVisible" Value="True" />
+            </Style>
+        </ContainerQuery>
+    </UserControl.Styles>
+
+    <ui:StackPanelSections Container.Name="network" Container.Sizing="Width">
+
+        <ui:PanelSectionBody
+            x:Name="factsBlock"
+            ui:StackPanelSections.IsGroup="True"
+            Classes="block">
+            <ui:PanelSectionBody.Content>
+                <ui:StackPanelSections>
+
+                    <Border Height="{DynamicResource ControlHeightMD}" Padding="{DynamicResource PaddingContent}">
+                        <DockPanel x:Name="facts" Classes="facts">
+                            <DockPanel
+                                x:Name="trafficFact"
+                                Classes="fact"
+                                DockPanel.Dock="Right">
+                                <TextBlock Classes="muted" Text="{ui:Text Traffic}" />
+                                <TextBlock
+                                    Classes="wide"
+                                    Classes.warning="{Binding IsTrafficWaiting}"
+                                    Text="{Binding TrafficText}" />
+                                <TextBlock
+                                    Classes="narrow"
+                                    Classes.warning="{Binding IsTrafficWaiting}"
+                                    Text="{Binding TrafficShortText}" />
+                            </DockPanel>
+                            <!-- As wide as its facts. With no room for all, the address of Redis is the one that gets shorter. -->
+                            <DockPanel Classes="facts" HorizontalAlignment="Left">
+                                <DockPanel
+                                    x:Name="enginesFact"
+                                    Classes="fact"
+                                    Classes.unknown="{Binding Engines.RunningCount, Converter={x:Static conv:ObjectConverters.IsNull}}">
+                                    <TextBlock Classes="muted" Text="{ui:Text Engines}" />
+                                    <TextBlock Classes="wide" Text="{Binding EnginesText}" />
+                                    <TextBlock Classes="narrow" Text="{Binding Engines.RunningCount}" />
+                                </DockPanel>
+                                <DockPanel
+                                    x:Name="responseFact"
+                                    Classes="fact"
+                                    Classes.empty="{Binding ResponseText, Converter={x:Static conv:StringConverters.IsNullOrEmpty}}"
+                                    DockPanel.Dock="Right">
+                                    <TextBlock Classes="muted" Text="{ui:Text 'Network|Response'}" />
+                                    <TextBlock Classes.danger="{Binding IsResponseMissing}" Text="{Binding ResponseText}" />
+                                </DockPanel>
+                                <DockPanel
+                                    x:Name="userFact"
+                                    Classes="fact"
+                                    Classes.empty="{Binding UserText, Converter={x:Static conv:StringConverters.IsNullOrEmpty}}"
+                                    DockPanel.Dock="Right">
+                                    <TextBlock Classes="muted" Text="{ui:Text User}" />
+                                    <TextBlock Text="{Binding UserText}" TextTrimming="CharacterEllipsis" />
+                                </DockPanel>
+                                <DockPanel
+                                    x:Name="databaseFact"
+                                    Classes="fact"
+                                    Classes.empty="{Binding DatabaseText, Converter={x:Static conv:StringConverters.IsNullOrEmpty}}"
+                                    DockPanel.Dock="Right">
+                                    <TextBlock Classes="muted" Text="{ui:Text Database}" />
+                                    <TextBlock Text="{Binding DatabaseText}" />
+                                </DockPanel>
+                                <DockPanel
+                                    x:Name="redisFact"
+                                    Classes="fact"
+                                    Classes.empty="{Binding RedisText, Converter={x:Static conv:StringConverters.IsNullOrEmpty}}">
+                                    <TextBlock Classes="muted" Text="{ui:Text Redis}" />
+                                    <TextBlock Text="{Binding RedisText}" TextTrimming="CharacterEllipsis" />
+                                </DockPanel>
+                            </DockPanel>
+                        </DockPanel>
+                    </Border>
+
+                    <!-- The two empty parts give the graph the height of two entries of a list. -->
+                    <Panel>
+                        <UniformGrid Columns="1" RowSpacing="{DynamicResource SpacingItem}">
+                            <Panel Height="{DynamicResource ControlHeightMD}" />
+                            <Panel Height="{DynamicResource ControlHeightMD}" />
+                        </UniformGrid>
+                        <ui:GraphHistory
+                            x:Name="trafficGraph"
+                            MinimumTop="10"
+                            Values="{Binding TrafficValues}" />
+                    </Panel>
+
+                </ui:StackPanelSections>
+            </ui:PanelSectionBody.Content>
+        </ui:PanelSectionBody>
+
+        <ui:PanelSectionBody
+            x:Name="primaryBlock"
+            ui:StackPanelSections.IsGroup="True"
+            Classes="block">
+            <ui:PanelSectionBody.Content>
+                <!-- The lines have the width of the lines of the list below, which leave the room of its scroll bar. -->
+                <Border Padding="{DynamicResource ScrollBarGutter}">
+                    <ui:StackPanelSections>
+
+                        <Border Padding="{DynamicResource GapStartMD}">
+                            <ViewsNetworking:GridEngine x:Name="primaryNames" Height="{DynamicResource ControlHeightMD}">
+                                <TextBlock
+                                    ViewsNetworking:GridEngine.Column="Name"
+                                    Text="{ui:Text Primary}" />
+                                <TextBlock
+                                    ViewsNetworking:GridEngine.Column="GpuPercent"
+                                    Classes="muted gpu" />
+                                <TextBlock
+                                    ViewsNetworking:GridEngine.Column="VramUsed"
+                                    Classes="muted vram" />
+                                <TextBlock
+                                    ViewsNetworking:GridEngine.Column="CpuPercent"
+                                    Classes="muted cpu" />
+                                <TextBlock
+                                    ViewsNetworking:GridEngine.Column="SlowestFrame"
+                                    Classes="muted slowestFrame" />
+                                <TextBlock
+                                    ViewsNetworking:GridEngine.Column="FramesPerSecond"
+                                    Classes="muted"
+                                    Text="{ui:Text FPS}" />
+                            </ViewsNetworking:GridEngine>
+                        </Border>
+
+                        <!-- An entry with no list around it: it has the look and the height of a line of the list. -->
+                        <ListBoxItem x:Name="primaryEntry" Focusable="False">
+                            <Panel>
+                                <ViewsNetworking:EntryEngine
+                                    DataContext="{Binding Engines.Primary}"
+                                    IsVisible="{Binding $parent[ViewsNetworking:PanelNetwork].((ShellNetworking:NetworkStatus)DataContext).Engines.Primary, Converter={x:Static conv:ObjectConverters.IsNotNull}}"
+                                    RemoveCommand="{Binding $parent[ViewsNetworking:PanelNetwork].((ShellNetworking:NetworkStatus)DataContext).RemoveLostCommand}" />
+                                <ui:DockPanelContent
+                                    x:Name="noPrimary"
+                                    IsVisible="{Binding Engines.Primary, Converter={x:Static conv:ObjectConverters.IsNull}}">
+                                    <ui:DockPanelContent.Styles>
+                                        <!-- Nearer than the style of the entry, so the colour stays under the pointer. -->
+                                        <Style Selector="TextBlock.warning">
+                                            <Setter Property="Foreground" Value="{DynamicResource StatusWarningBrush}" />
+                                        </Style>
+                                    </ui:DockPanelContent.Styles>
+                                    <Ellipse
+                                        Width="{DynamicResource IndicatorSize}"
+                                        Height="{DynamicResource IndicatorSize}"
+                                        VerticalAlignment="Center"
+                                        Classes="connected"
+                                        Classes.unsynced="{Binding IsPrimaryMissing}"
+                                        Classes.connecting="{Binding !IsPrimaryMissing}"
+                                        Theme="{StaticResource EllipseSyncConnection}" />
+                                    <TextBlock Classes.warning="{Binding IsPrimaryMissing}" Text="{Binding NoPrimaryText}" />
+                                </ui:DockPanelContent>
+                            </Panel>
+                        </ListBoxItem>
+
+                    </ui:StackPanelSections>
+                </Border>
+            </ui:PanelSectionBody.Content>
+        </ui:PanelSectionBody>
+
+        <ui:PanelSectionBody
+            x:Name="othersBlock"
+            ui:StackPanelSections.IsGroup="True"
+            Classes="block">
+            <ui:PanelSectionBody.Content>
+                <ui:StackPanelSections>
+
+                    <Border Padding="{DynamicResource ScrollBarGutter}">
+                        <Border Padding="{DynamicResource GapStartMD}">
+                            <ViewsNetworking:GridEngine x:Name="othersNames">
+                                <ui:ButtonSort
+                                    ViewsNetworking:GridEngine.Column="Name"
+                                    Caption="Others"
+                                    Classes.sorted="{Binding Engines.SortColumn, Converter={x:Static conv:ObjectConverters.Equal}, ConverterParameter={x:Static ShellNetworking:EngineColumn.Name}}"
+                                    Command="{Binding Engines.SortByCommand}"
+                                    CommandParameter="{x:Static ShellNetworking:EngineColumn.Name}"
+                                    HorizontalContentAlignment="Left" />
+                                <ui:ButtonSort
+                                    ViewsNetworking:GridEngine.Column="GpuPercent"
+                                    Classes="gpu"
+                                    Classes.sorted="{Binding Engines.SortColumn, Converter={x:Static conv:ObjectConverters.Equal}, ConverterParameter={x:Static ShellNetworking:EngineColumn.GpuPercent}}"
+                                    Command="{Binding Engines.SortByCommand}"
+                                    CommandParameter="{x:Static ShellNetworking:EngineColumn.GpuPercent}" />
+                                <ui:ButtonSort
+                                    ViewsNetworking:GridEngine.Column="VramUsed"
+                                    Classes="vram"
+                                    Classes.sorted="{Binding Engines.SortColumn, Converter={x:Static conv:ObjectConverters.Equal}, ConverterParameter={x:Static ShellNetworking:EngineColumn.VramUsed}}"
+                                    Command="{Binding Engines.SortByCommand}"
+                                    CommandParameter="{x:Static ShellNetworking:EngineColumn.VramUsed}" />
+                                <ui:ButtonSort
+                                    ViewsNetworking:GridEngine.Column="CpuPercent"
+                                    Classes="cpu"
+                                    Classes.sorted="{Binding Engines.SortColumn, Converter={x:Static conv:ObjectConverters.Equal}, ConverterParameter={x:Static ShellNetworking:EngineColumn.CpuPercent}}"
+                                    Command="{Binding Engines.SortByCommand}"
+                                    CommandParameter="{x:Static ShellNetworking:EngineColumn.CpuPercent}" />
+                                <ui:ButtonSort
+                                    ViewsNetworking:GridEngine.Column="SlowestFrame"
+                                    Classes="slowestFrame"
+                                    Classes.sorted="{Binding Engines.SortColumn, Converter={x:Static conv:ObjectConverters.Equal}, ConverterParameter={x:Static ShellNetworking:EngineColumn.SlowestFrame}}"
+                                    Command="{Binding Engines.SortByCommand}"
+                                    CommandParameter="{x:Static ShellNetworking:EngineColumn.SlowestFrame}" />
+                                <ui:ButtonSort
+                                    ViewsNetworking:GridEngine.Column="FramesPerSecond"
+                                    Caption="FPS"
+                                    Classes.sorted="{Binding Engines.SortColumn, Converter={x:Static conv:ObjectConverters.Equal}, ConverterParameter={x:Static ShellNetworking:EngineColumn.FramesPerSecond}}"
+                                    Command="{Binding Engines.SortByCommand}"
+                                    CommandParameter="{x:Static ShellNetworking:EngineColumn.FramesPerSecond}" />
+                            </ViewsNetworking:GridEngine>
+                        </Border>
+                    </Border>
+
+                    <ui:ListBoxCMiX
+                        x:Name="engineList"
+                        DetachedFromVisualTree="OnListDetached"
+                        ItemsSource="{Binding Engines.Slots}"
+                        MinItemCount="{DynamicResource ListVisibleItems}"
+                        PointerEntered="OnListPointerEntered"
+                        PointerExited="OnListPointerExited"
+                        SelectedItem="{Binding Engines.SelectedSlot, Mode=TwoWay}"
+                        ShownItemCount="{Binding Interface.EngineListCount, Mode=TwoWay}"
+                        Theme="{StaticResource ListBoxCMiXPlain}">
+                        <ui:ListBoxCMiX.ItemTemplate>
+                            <DataTemplate x:DataType="ShellNetworking:EngineSlot">
+                                <ViewsNetworking:EntryEngine
+                                    DataContext="{Binding Engine}"
+                                    RemoveCommand="{Binding $parent[ViewsNetworking:PanelNetwork].((ShellNetworking:NetworkStatus)DataContext).RemoveLostCommand}" />
+                            </DataTemplate>
+                        </ui:ListBoxCMiX.ItemTemplate>
+                    </ui:ListBoxCMiX>
+
+                </ui:StackPanelSections>
+            </ui:PanelSectionBody.Content>
+        </ui:PanelSectionBody>
+
+    </ui:StackPanelSections>
+
+</UserControl>
