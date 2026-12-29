@@ -11,7 +11,15 @@ namespace CMiX.Foundation.Networking;
 public sealed class MainloopQueue
 {
     private readonly ConcurrentQueue<Action> _queue = new();
+    private readonly FrameTimes _frames;
     private volatile bool _closed;
+
+    public MainloopQueue()
+    {
+    }
+
+    // Each Drain also counts one frame.
+    public MainloopQueue(FrameTimes frames) => _frames = frames;
 
     public int Count => _queue.Count;
 
@@ -30,6 +38,8 @@ public sealed class MainloopQueue
     // Runs the actions in order and returns how many it ran.
     public int Drain()
     {
+        _frames?.CountFrame();
+
         // An action that is posted during the drain waits for the next drain.
         var count = _queue.Count;
         var ran = 0;

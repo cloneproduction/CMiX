@@ -1,3 +1,4 @@
+using CMiX.Core.Tests.Support;
 using CMiX.Foundation.Networking;
 using Xunit;
 
@@ -60,6 +61,41 @@ public class MainloopQueueTests
 
         Assert.Equal(3, queue.Drain());
         Assert.True(thirdRan);
+    }
+
+    [Fact]
+    public void Drain_EachTime_CountsOneFrame()
+    {
+        var time = new FakeTimeProvider();
+        var frames = new FrameTimes(time);
+        var queue = new MainloopQueue(frames);
+        queue.Drain();
+
+        // An empty queue, an action that throws, and two actions.
+        queue.Drain();
+        queue.Post(() => throw new InvalidOperationException("test"));
+        queue.Drain();
+        queue.Post(() => { });
+        queue.Post(() => { });
+        queue.Drain();
+
+        time.Now += time.TimestampFrequency;
+        Assert.Equal(3, frames.Read().FramesPerSecond);
+    }
+
+    [Fact]
+    public void Drain_OfASlowAction_CountsTheFrameFirst()
+    {
+        var time = new FakeTimeProvider();
+        var frames = new FrameTimes(time);
+        var queue = new MainloopQueue(frames);
+        queue.Drain();
+        queue.Post(() => time.Now += time.TimestampFrequency);
+
+        queue.Drain();
+
+        // The frame ended before the action moved the clock.
+        Assert.Equal(new FrameNumbers(1, 0), frames.Read());
     }
 
     [Fact]

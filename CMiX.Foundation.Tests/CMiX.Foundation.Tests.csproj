@@ -26,6 +26,7 @@
     <Compile Include="..\CMiX.Core.Tests\TestNameTests.cs" Link="TestNameTests.cs" />
     <Compile Include="..\CMiX.Core.Tests\Support\FakeCredentialStore.cs" Link="Support\FakeCredentialStore.cs" />
     <Compile Include="..\CMiX.Core.Tests\Support\FakeItemList.cs" Link="Support\FakeItemList.cs" />
+    <Compile Include="..\CMiX.Core.Tests\Support\FakeTimeProvider.cs" Link="Support\FakeTimeProvider.cs" />
     <Compile Include="..\CMiX.Core.Tests\Support\FileNamespace.cs" Link="Support\FileNamespace.cs" />
     <Compile Include="..\CMiX.Core.Tests\Support\InMemorySyncStore.cs" Link="Support\InMemorySyncStore.cs" />
     <Compile Include="..\CMiX.Core.Tests\Support\RedisFixture.cs" Link="Support\RedisFixture.cs" />
