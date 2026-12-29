@@ -10,6 +10,7 @@ using CMiX.Core.Persistence;
 using CMiX.Core.Tests.Support;
 using CMiX.Foundation;
 using CMiX.Foundation.Undo;
+using CMiX.Studio.Avalonia.Presets;
 using CMiX.Studio.Avalonia.Shell.Persistence;
 using CMiX.Studio.Avalonia.Shell.Windows;
 using CMiX.Studio.Avalonia.Tests.Support;
@@ -64,7 +65,9 @@ internal sealed class MeasuredScreen : IDisposable
         var path = project.Save(folder.Path);
 
         var windows = new TestWindows();
-        var (provider, window, viewModel) = windows.ShowMainWindow();
+        // The presets of the user are not a part of the measure. Nothing makes the folder.
+        var presets = TempFolder.PathOnly("presets");
+        var (provider, window, viewModel) = windows.ShowMainWindow(services => services.AddSingleton(_ => new PresetFiles(presets.Path)));
         provider.GetRequiredService<ProjectSession>().LoadProject(ProjectSerializer.Load(path));
         TestServiceProviderFactory.Pump();
         return new MeasuredScreen(windows, project, provider, window, viewModel);

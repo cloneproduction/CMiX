@@ -86,6 +86,18 @@ public class MeasuredInputTests : IDisposable
     }
 
     [AvaloniaFact]
+    public void RightClick_OnAControl_RequestsItsContextMenu()
+    {
+        var requests = 0;
+        counter.ContextRequested += (_, _) => requests++;
+
+        new MeasuredInput(window).RightClick(new Point(50, 50));
+        TestServiceProviderFactory.Pump();
+
+        Assert.Equal(1, requests);
+    }
+
+    [AvaloniaFact]
     public void ShiftClick_OnAControl_HoldsShift()
     {
         var modifiers = new List<KeyModifiers>();

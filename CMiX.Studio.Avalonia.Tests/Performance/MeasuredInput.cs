@@ -52,6 +52,13 @@ internal sealed class MeasuredInput
         release(point, MouseButton.Middle, RawInputModifiers.None);
     }
 
+    // The click that opens a context menu.
+    public void RightClick(Point point)
+    {
+        press(point, MouseButton.Right, RawInputModifiers.None);
+        release(point, MouseButton.Right, RawInputModifiers.None);
+    }
+
     // The click that selects each entry from the selected one to this one.
     public void ShiftClick(Point point)
     {
