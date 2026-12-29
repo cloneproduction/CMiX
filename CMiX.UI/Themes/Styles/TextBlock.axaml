@@ -41,11 +41,6 @@
         <Setter Property="Text" Value="{ui:Text 'No match'}" />
     </Style>
 
-    <!-- The header cell of a table column is centered in its column. -->
-    <Style Selector="TextBlock.columnHeader">
-        <Setter Property="HorizontalAlignment" Value="Center" />
-    </Style>
-
     <!-- A disabled text dims itself, except inside a part that already dims itself: that part sets TextState.IsDimmed. -->
     <Style Selector="TextBlock:disabled:not(TextBlock[(ui|TextState.IsDimmed)=True])">
         <Setter Property="Opacity" Value="{DynamicResource OpacityDisabled}" />

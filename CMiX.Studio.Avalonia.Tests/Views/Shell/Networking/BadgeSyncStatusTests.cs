@@ -22,7 +22,7 @@ using Xunit;
 namespace CMiX.Studio.Avalonia.Tests.Views.Shell.Networking;
 
 // The menu row of the main window shows the state of the connection and the state of the sync, as the Network panel does.
-// The sync dots have the same colors in the main window and in the sync settings.
+// The sync dots have the same colors in the main window, in the Network panel and in Preferences.
 public class BadgeSyncStatusTests : IDisposable
 {
     private readonly TestWindows windows = new();
@@ -38,7 +38,7 @@ public class BadgeSyncStatusTests : IDisposable
         var provider = TestServiceProviderFactory.Create();
         var peer = provider.GetRequiredService<SyncPeer>();
         var indicator = new BadgeSyncStatus { DataContext = peer };
-        var network = new SettingsSync { DataContext = provider.GetRequiredService<SyncSetup>() };
+        var network = new ToolbarNetwork { DataContext = provider.GetRequiredService<NetworkStatus>() };
         windows.Add(new Window { Content = new StackPanel { Children = { indicator, network } }, Width = 400, Height = 600 }).Show();
         Dispatcher.UIThread.RunJobs();
 
@@ -193,23 +193,11 @@ public class BadgeSyncStatusTests : IDisposable
     [InlineData("StatusConnectedBrush")]
     [InlineData("StatusUnsyncedBrush")]
     [InlineData("StatusPendingBrush")]
-    [InlineData("StatusSyncedBrush")]
     public void ADot_OnTheWindowAndOnAPanel_CanBeSeen(string brush)
     {
         var dot = ((ISolidColorBrush)Application.Current!.FindResource(brush)!).Color;
 
         foreach (var surface in new[] { "SurfaceWindow", "SurfaceSide", "SurfacePanel", "SurfaceCard", "SurfaceToolbar" })
             Assert.True(CMiX.UI.ColorMath.ColorMix.Contrast(dot, Token(surface)) >= 3, $"{brush} on {surface}: {CMiX.UI.ColorMath.ColorMix.Contrast(dot, Token(surface)):0.00}");
-    }
-
-    [AvaloniaFact]
-    public void StateDot_IsGrayUntilInSync_ThenGreen()
-    {
-        var dot = Dot("EllipseSyncState");
-        Assert.Equal(Token("IconMuted"), ColorOf(dot));
-
-        dot.Classes.Add("insync");
-
-        Assert.Equal(Token("StatusSuccess"), ColorOf(dot));
     }
 }

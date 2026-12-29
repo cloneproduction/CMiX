@@ -42,7 +42,6 @@ public class TextInCodeTests
         ("CMiX.Studio.Avalonia/Shell/Themes/StudioFonts.cs", "Microsoft YaHei UI, Microsoft YaHei", "the name of a font"),
         ("CMiX.Studio.Avalonia/Shell/Themes/StudioFonts.cs", "U+2E80-303F, U+3400-9FFF, U+F900-FAFF, U+FF00-FFEF", "the letters that a font gives"),
         ("CMiX.Studio.Avalonia/Views/Shell/Dialogs/DialogMessage.axaml.cs", "{item.Result}Button", "the name of a control"),
-        ("CMiX.Studio.Avalonia/Views/Shell/Networking/PeerSyncStateConverter.cs", "{lag} ms", "the sign of a unit"),
         ("CMiX.Studio.Avalonia/Views/Texturing/SelectorTexture.axaml.cs", "Add {role}", "a caption: the control translates it, and ShownTexts reads it for each role"),
     ];
 

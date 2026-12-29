@@ -5,7 +5,6 @@ using Avalonia.Headless.XUnit;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using CMiX.Core.Prefabs;
-using CMiX.Foundation.Networking;
 using CMiX.Studio.Avalonia.Shell.Networking;
 using CMiX.Studio.Avalonia.Tests.Support;
 using CMiX.Studio.Avalonia.Views;
@@ -16,7 +15,7 @@ using Xunit;
 
 namespace CMiX.Studio.Avalonia.Tests.Views.Shell.Networking;
 
-// The menu Resolve Sync of the sync settings closes when the pointer goes far away from it.
+// The menu Resolve Sync of the Network panel closes when the pointer goes far away from it.
 public class FlyoutPointerAwayTests
 {
     private static void MoveFarAway(Window window)
@@ -29,8 +28,9 @@ public class FlyoutPointerAwayTests
     public void MouseMove_FarFromResolveSync_ClosesTheMenu()
     {
         var provider = TestServiceProviderFactory.Create();
-        var peer = provider.GetRequiredService<SyncPeer>();
-        var view = new SettingsSync { DataContext = provider.GetRequiredService<SyncSetup>() };
+        var status = provider.GetRequiredService<NetworkStatus>();
+        status.CanResolveSync = true;
+        var view = new ToolbarNetwork { DataContext = status };
         var window = new Window { Content = view, Width = 1200, Height = 1000 };
         window.Show();
         Dispatcher.UIThread.RunJobs();
@@ -43,7 +43,7 @@ public class FlyoutPointerAwayTests
         MoveFarAway(window);
 
         Assert.False(button.Flyout.IsOpen);
-        peer.Dispose();
+        status.Peer.Dispose();
         window.Close();
     }
 }

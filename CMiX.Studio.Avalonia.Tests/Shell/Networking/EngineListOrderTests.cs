@@ -193,6 +193,32 @@ public class EngineListOrderTests
         }
     }
 
+    // Two panels can show the engines. Each has its own list with the pointer over it or not.
+    [Fact]
+    public void ReleaseOrder_OfOneOfTwoLists_LeavesTheHoldOfTheOther()
+    {
+        Read(Gpu("A", 30), Gpu("B", 20));
+        list.SortBy(EngineColumn.GpuPercent);
+
+        for (var round = 1; round <= 2; round++)
+        {
+            list.HoldOrder();
+            list.HoldOrder();
+            list.ReleaseOrder();
+            for (var number = 0; number < 20; number++)
+                Read(Gpu("A", 10), Gpu("B", 20));
+            Assert.Equal("AB", Names());
+
+            list.ReleaseOrder();
+            TickFor(Second);
+            Assert.Equal("BA", Names());
+
+            Read(Gpu("A", 30), Gpu("B", 20));
+            TickFor(10 * Second);
+            Assert.Equal("AB", Names());
+        }
+    }
+
     [Fact]
     public void SortBy_WhileTheOrderIsHeld_SortsAtOnce()
     {

@@ -67,7 +67,6 @@ public class GeometryScaleTests
         ["WindowPreferencesHeight"] = "owner decision: 640, the first size of Preferences in the mockup",
         ["TabStripWidth"] = "owner question: 140, a width of a tab strip",
         ["AddPanelWidth"] = "owner question: 240, a width of the Add panel",
-        ["PanelSyncPeersMinHeight"] = "owner question: 50, a height of the list of peers",
         ["SettingsSyncErrorMinHeight"] = "owner question: 40, a height of the room of an error",
         ["TempoTapMinWidth"] = "owner question: 64, a width of the Tap slot",
         ["TreeSearchWidth"] = "owner question: 160, a width of the search field of the tree",

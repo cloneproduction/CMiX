@@ -139,6 +139,6 @@ public class Main : ObservableObject
     // The Network panel and its bar show this.
     public NetworkStatus NetworkStatus { get; }
 
-    // The sync panel opens the Sync page of Preferences with this.
+    // The views open the pages of Preferences with this.
     public Preferences Preferences { get; }
 }

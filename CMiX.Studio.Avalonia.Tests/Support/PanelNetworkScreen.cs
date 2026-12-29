@@ -3,22 +3,22 @@
 
 using Avalonia;
 using Avalonia.Controls;
-using Avalonia.Controls.Primitives;
-using Avalonia.Styling;
 using Avalonia.VisualTree;
 using CMiX.Core.Tests.Support;
 using CMiX.Foundation.Networking;
 using CMiX.Foundation.Networking.Store;
+using CMiX.Studio.Avalonia.Shell.Areas;
 using CMiX.Studio.Avalonia.Shell.Networking;
+using CMiX.Studio.Avalonia.Shell.Windows;
+using CMiX.Studio.Avalonia.Views.Shell.Areas;
 using CMiX.Studio.Avalonia.Views.Shell.Networking;
 using CMiX.UI.Controls.Buttons;
 using CMiX.UI.Controls.Collection;
-using CMiX.UI.Positioning;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace CMiX.Studio.Avalonia.Tests.Support;
 
-// The Network panel in the frames of a side panel, with the real NetworkStatus. The clock moves only when a test moves it.
+// The Network panel in a real side panel, with the real NetworkStatus. The clock moves only when a test moves it.
 internal class PanelNetworkScreen
 {
     private static readonly StreamPosition Tail = new(1000, 0);
@@ -26,20 +26,15 @@ internal class PanelNetworkScreen
     private readonly FakeTimeProvider time;
 
     public PanelNetworkScreen(TestWindows windows, double panelWidth, IServiceProvider provider)
-        : this(windows, panelWidth, provider, scroll => new BorderPositioned { Child = scroll })
-    {
-    }
-
-    // The frame gets the panel in its scroll viewer.
-    protected PanelNetworkScreen(TestWindows windows, double panelWidth, IServiceProvider provider, Func<ScrollViewer, Control> frame)
     {
         time = (FakeTimeProvider)provider.GetRequiredService<TimeProvider>();
         Status = provider.GetRequiredService<NetworkStatus>();
-        Panel = new PanelNetwork { DataContext = Status };
-        Scroll = new ScrollViewer { Theme = EngineLinesScreen.Resource<ControlTheme>("ScrollViewerOverlayKeepOffset"), Content = Panel };
-        Window = windows.Add(new Window { Width = panelWidth, Height = 900, Content = frame(Scroll) });
+        var side = new PanelSide { Context = provider.GetRequiredService<Main>(), Choice = PanelChoice.Network };
+        Window = windows.Add(new Window { Width = panelWidth, Height = 900, Content = side });
         Window.Show();
         Window.Settle();
+        Panel = side.GetVisualDescendants().OfType<PanelNetwork>().Single();
+        Scroll = Panel.FindAncestorOfType<ScrollViewer>()!;
     }
 
     public static IServiceProvider CreateProvider() => CreateProvider(_ => { });

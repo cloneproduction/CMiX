@@ -187,7 +187,7 @@ A text of the UI is `{ui:Text ...}` or `UiText.Of`, with its Chinese word and it
 
 ### The order of the words
 
-- A control: the kind first, then what it is for: `ButtonModulatorAssign`, `PanelSync`, `ListBoxEditable`.
+- A control: the kind first, then what it is for: `ButtonModulatorAssign`, `PanelNetwork`, `ListBoxEditable`.
 - The kind is the Avalonia control (Button, ListBox, Slider). Else it is Panel, Card, Tab, List, Editor,
   Selector, Settings, Section, Entry, Frame, Dialog, Window, Toolbar, Badge or Notification.
   Controls, Host, Indicator, Item, View and Manager are not kinds.

@@ -60,7 +60,7 @@
                         </ui:ComboBoxCMiX.ItemTemplate>
                     </ui:ComboBoxCMiX>
 
-                    <!-- The rest of the bar holds the tools of the choice: the search of the tree at the right, the source list of the preview.
+                    <!-- The rest of the bar holds the tools of the choice: the search of the tree at the right, the source list of the preview, the state of the network.
                          The other choices have none. -->
                     <ContentControl
                         Name="barTools"
@@ -151,6 +151,9 @@
                                     </ui:EntryContent>
                                 </DockPanel>
                             </DataTemplate>
+                            <DataTemplate DataType="{x:Type StudioAreas:NetworkPanelChoice}">
+                                <ViewsNetworking:ToolbarNetwork DataContext="{Binding Context.NetworkStatus, ElementName=panelSide}" />
+                            </DataTemplate>
                             <DataTemplate DataType="{x:Type StudioAreas:PanelChoice}">
                                 <Panel />
                             </DataTemplate>
@@ -204,7 +207,7 @@
 
                 <DataTemplate DataType="{x:Type StudioAreas:NetworkPanelChoice}">
                     <ScrollViewer Theme="{StaticResource ScrollViewerOverlayKeepOffset}">
-                        <ViewsNetworking:PanelSyncManagement DataContext="{Binding Context.SettingsSync, ElementName=panelSide}" />
+                        <ViewsNetworking:PanelNetwork DataContext="{Binding Context.NetworkStatus, ElementName=panelSide}" />
                     </ScrollViewer>
                 </DataTemplate>
 

@@ -104,8 +104,8 @@ writes the snapshot again when the store check finds no snapshot, for example
 after a Redis restart without the data.
 
 **Store check.** Every peer writes its own peer key every 2 s with a 6 s TTL. The
-Studio reads the peer list and shows the lag of each peer, the difference
-between the tail and the position of that peer. Engines do not read the list.
+Studio reads the peer list. Its Network panel shows if each engine runs, is late
+or is lost. Engines do not read the list.
 
 **Follower.** After a join or a push that failed, a joined peer reads again. It
 checks the gap first.
@@ -176,7 +176,7 @@ To run two engines for a test, start it twice with two names:
     CMiX.Console --name Engine-1
     CMiX.Console --name Engine-2
 
-Both join, and the peer list of the Studio shows both with lag 0.
+Both join, and the Network panel of the Studio shows both.
 
 ## The tests
 

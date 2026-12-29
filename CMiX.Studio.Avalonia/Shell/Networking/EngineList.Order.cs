@@ -19,8 +19,8 @@ public sealed partial class EngineList
     private EngineColumn sortColumn = EngineColumn.Name;
     private SortDirection sortDirection = SortDirection.Down;
 
-    // True while the pointer is over the list. Then only a press on a column moves the lines.
-    private bool isOrderHeld;
+    // How many lists on the screen have the pointer over them. Then only a press on a column moves the lines.
+    private int orderHolds;
 
     // True when a line is not at its place, so the order does not wait for its interval.
     private bool isOrderNeeded;
@@ -86,17 +86,19 @@ public sealed partial class EngineList
         Order(time.GetElapsedTime(start));
     }
 
-    // The pointer is over the list.
-    public void HoldOrder() => isOrderHeld = true;
+    private bool IsOrderHeld => orderHolds > 0;
 
-    // The pointer left the list. An order that waited comes with the next tick.
-    public void ReleaseOrder() => isOrderHeld = false;
+    // The pointer is over a list. Each list calls ReleaseOrder one time for it.
+    public void HoldOrder() => orderHolds++;
+
+    // The pointer left the list. After the last list, an order that waited comes with the next tick.
+    public void ReleaseOrder() => orderHolds--;
 
     private EngineOrder CurrentOrder() => new(SortColumn, SortDirection);
 
     private void OrderWhenDue(TimeSpan now)
     {
-        if (isOrderHeld)
+        if (IsOrderHeld)
             return;
 
         if (isOrderNeeded || now - lastOrder >= OrderInterval)
@@ -153,7 +155,7 @@ public sealed partial class EngineList
 
     private void PlaceReturned(EngineRow row)
     {
-        if (isOrderHeld)
+        if (IsOrderHeld)
         {
             isOrderNeeded = true;
             return;
@@ -166,7 +168,7 @@ public sealed partial class EngineList
     // Under the pointer, a new line goes to the end, so no line moves.
     private void PlaceNew(EngineRow row)
     {
-        if (isOrderHeld)
+        if (IsOrderHeld)
         {
             isOrderNeeded = true;
             others.Add(row);

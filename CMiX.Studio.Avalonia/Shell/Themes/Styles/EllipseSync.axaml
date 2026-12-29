@@ -8,7 +8,6 @@
     <SolidColorBrush x:Key="StatusConnectedBrush" Color="{DynamicResource StatusSuccess}" />
     <SolidColorBrush x:Key="StatusUnsyncedBrush" Color="{DynamicResource StatusWarning}" />
     <SolidColorBrush x:Key="StatusPendingBrush" Color="{DynamicResource IconMuted}" />
-    <SolidColorBrush x:Key="StatusSyncedBrush" Color="{DynamicResource StatusSuccess}" />
 
     <!-- Four states: disconnected (default, red) means the peer has no store connection. Connected
          (.connected, green) means it is connected to Redis and in sync. Connected and not in sync
@@ -27,14 +26,6 @@
         </Style>
         <Style Selector="^.connecting">
             <Setter Property="Fill" Value="{DynamicResource StatusPendingBrush}" />
-        </Style>
-    </ControlTheme>
-
-    <!-- Same shape as EllipseSyncConnection, different color. -->
-    <ControlTheme x:Key="EllipseSyncState" TargetType="Ellipse">
-        <Setter Property="Fill" Value="{DynamicResource StatusPendingBrush}" />
-        <Style Selector="^.insync">
-            <Setter Property="Fill" Value="{DynamicResource StatusSyncedBrush}" />
         </Style>
     </ControlTheme>
 

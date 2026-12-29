@@ -15,7 +15,6 @@ using CMiX.Core.Factories;
 using CMiX.Core.Modulation;
 using CMiX.Core.Prefabs.Managers;
 using CMiX.Foundation;
-using CMiX.Foundation.Networking;
 using CMiX.Studio.Avalonia.Shell.Areas;
 using CMiX.Studio.Avalonia.Shell.Networking;
 using CMiX.Studio.Avalonia.Tests.Support;
@@ -75,7 +74,7 @@ public class PressReleaseTests : IDisposable
 
     private static readonly string[] OpenerNames =
     [
-        "TreeAdd", "ModulatorDot", "ModulatorDotAssigned", "ResolveSync", "ResolveSyncInTheBar", "ComboBox", "PanelSelector", "ColorPicker",
+        "TreeAdd", "ModulatorDot", "ModulatorDotAssigned", "ResolveSync", "ComboBox", "PanelSelector", "ColorPicker",
         "ToggleButtonPopup", "TempoSettings", "SlotSwap", "Ramp", "MenuMain", "ContextMenu",
     ];
 
@@ -182,7 +181,6 @@ public class PressReleaseTests : IDisposable
         "ModulatorDot" => ShowModulatorDot(_ => { }),
         "ModulatorDotAssigned" => ShowModulatorDot(AssignRandomValue),
         "ResolveSync" => ShowResolveSync(),
-        "ResolveSyncInTheBar" => ShowResolveSyncInTheBar(),
         "ComboBox" => ShowComboBox(),
         "PanelSelector" => ShowPanelSelector(),
         "ColorPicker" => ShowColorPicker(),
@@ -268,31 +266,8 @@ public class PressReleaseTests : IDisposable
         TestServiceProviderFactory.Pump();
     }
 
-    // Resolve Sync of the sync settings. Pull gets a peer of the test, so the pick replaces no project and reads no store.
-    private Shown ShowResolveSync()
-    {
-        var provider = TestServiceProviderFactory.Create();
-        var peer = provider.GetRequiredService<SyncPeer>();
-        closes.Add(peer.Dispose);
-        var view = new SettingsSync { DataContext = provider.GetRequiredService<SyncSetup>() };
-        var window = ShowWindow(view, 400, 600);
-        var button = view.FindControl<Button>("syncButton")!;
-        var pull = ((MenuFlyout)button.Flyout!).Items.OfType<MenuItem>().Single(entry => (string?)entry.Header == "Load from engine");
-        var pulls = 0;
-        pull.DataContext = new { PullCommand = new RelayCommand(() => pulls++), Peer = new { CanPull = true } };
-
-        return new Shown
-        {
-            Window = window,
-            Opener = button,
-            IsOpen = () => button.Flyout.IsOpen,
-            Entries = () => [pull],
-            Picked = () => pulls > 0,
-        };
-    }
-
     // Resolve Sync in the bar of the Network panel. The question about unsaved changes gets the answer Cancel, so the pick replaces no project.
-    private Shown ShowResolveSyncInTheBar()
+    private Shown ShowResolveSync()
     {
         var provider = TestServiceProviderFactory.Create();
         var prompt = provider.GetRequiredService<FakeUnsavedChangesPrompt>();

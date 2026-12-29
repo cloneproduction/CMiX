@@ -78,7 +78,7 @@ public class AreaChoiceMeasureTests
             ShowAfterThePreview<AssetManager>(PanelChoice.Assets, CountOf<ExpanderIndented>),
             ShowAfterThePreview<TabSettings>(PanelChoice.Settings, CountOf<ExpanderIndented>),
             ShowAfterThePreview<PanelTempo>(PanelChoice.Tempo, CountOf<Button>),
-            ShowAfterThePreview<PanelSyncManagement>(PanelChoice.Network, CountOf<ExpanderIndented>),
+            ShowAfterThePreview<PanelNetwork>(PanelChoice.Network, CountOf<ListBoxItem>),
             ShowAfterThePreview<ListLog>(PanelChoice.Log, view =>
             {
                 var rows = view.FindControl<ItemsControl>("rows")!;

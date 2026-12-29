@@ -217,6 +217,7 @@ public class PanelNetworkTests : IDisposable
         var screen = Show(WidePanel, Engines(4));
         var blocks = new[] { "factsBlock", "primaryBlock", "othersBlock" }.Select(name => screen.PlaceOf(screen.Part<Control>(name))).ToList();
         var frame = new Rect(screen.Window.Bounds.Size).Deflate(EngineLinesScreen.Resource<Thickness>("OutlineThickness"));
+        var bar = screen.PlaceOf(screen.Window.GetVisualDescendants().OfType<Border>().Single(border => border.Name == "bar"));
         var facts = screen.PlaceOf((Control)screen.Part<DockPanel>("facts").Parent!);
         var graph = screen.PlaceOf(screen.Part<GraphHistory>("trafficGraph"));
         var primaryNames = screen.PlaceOf(screen.Part<GridEngine>("primaryNames"));
@@ -224,7 +225,7 @@ public class PanelNetworkTests : IDisposable
         var othersNames = screen.PlaceOf(screen.Part<GridEngine>("othersNames"));
         var list = screen.PlaceOf(screen.List);
 
-        Assert.Equal(frame.Top + 8, blocks[0].Top);
+        Assert.Equal(bar.Bottom + 8, blocks[0].Top);
         Assert.All(blocks, block => Assert.Equal((frame.Left + 8, frame.Right - 8), (block.Left, block.Right)));
         Assert.Equal(8, blocks[1].Top - blocks[0].Bottom);
         Assert.Equal(8, blocks[2].Top - blocks[1].Bottom);

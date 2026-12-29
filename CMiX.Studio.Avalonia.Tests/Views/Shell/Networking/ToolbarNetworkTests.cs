@@ -354,18 +354,6 @@ public class ToolbarNetworkTests : IAsyncLifetime
     }
 
     [AvaloniaFact]
-    public async Task MouseMove_FarFromResolveSync_ClosesTheMenu()
-    {
-        var screen = await ShowNotInSyncAsync();
-        OpenMenu(screen);
-
-        screen.Window.MouseMove(new Point(screen.Window.Width - 10, screen.Window.Height - 10));
-        screen.Window.Settle();
-
-        Assert.False(screen.SyncButton.Flyout!.IsOpen);
-    }
-
-    [AvaloniaFact]
     public async Task Send_OfResolveSync_BringsTheProjectsTogether()
     {
         var screen = await ShowNotInSyncAsync();

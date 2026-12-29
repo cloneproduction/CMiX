@@ -565,7 +565,7 @@ are in `.claude/CLAUDE.md`, section Folders and names of the Studio.
   - `Shell/Prompts`: what the Studio asks the user: the save prompt `UnsavedChangesPrompt`.
   - `Shell/Settings`: the files of the user: `studio-settings.json` and, in `Shortcuts`, the shortcut file. `Theme` reads `theme.json`.
   - `Shell/Persistence`: the running project: load, save, unsaved changes, the emergency save.
-  - `Shell/Networking`: the settings of the sync panel (`SyncSetup`), and the engines, the facts and the problems of the network (`NetworkStatus`).
+  - `Shell/Networking`: the connection settings of the sync (`SyncSetup`), and the engines, the facts and the problems of the network (`NetworkStatus`).
   - `Shell/FileDrop`: the files that the user drops from disk: the rules of the tree (`TreeFileDropRules`) and the drop behaviors. The rules of a path (`PathDropRules`) are in `CMiX.Core/Assets`.
   - `Shell/Areas`: what each area of the main window can show (`PanelChoice`).
   - `Shell/Windows`: what the main window and the main menu bind (`Main`, `MainMenu`).
@@ -1084,12 +1084,12 @@ The main window shows a tree of areas, like Blender. The words:
 | Area menu | The Area entries in the context menu of an area. |
 | Maximize | The area under the pointer fills the window. |
 
-At first the Tempo is at the top. Under it, the Tree is on the left and the Inspector is on the right. Right click an edge or an area to split, join, swap, close or maximize. Ctrl+Space maximizes the area under the pointer. Edit > Preferences opens the Preferences window (`Preferences.OpenCommand`). The shortcuts are on its Keymap page. The Connection button of the Sync settings opens it on the Sync page (`Preferences.OpenPageCommand`).
+At first the Tempo is at the top. Under it, the Tree is on the left and the Inspector is on the right. Right click an edge or an area to split, join, swap, close or maximize. Ctrl+Space maximizes the area under the pointer. Edit > Preferences opens the Preferences window (`Preferences.OpenCommand`). The shortcuts are on its Keymap page. The Connection button of the Network panel opens it on the Sync page (`Preferences.OpenPageCommand`).
 
 Each area shows one `PanelChoice`: `Tree`, `Tabs`, `Assets`, `Inspector`, `Settings`, `Tempo`, `Network`, `Log` or `Preview` (`PanelChoice.All`). Each
 choice is its own type, and `PanelSide` picks the view with a data template. To add a choice, add a type, add it to
 `All` and add a data template. The choice Settings has the key `Settings` and the caption Project. It shows the data
-of the project: Output Mappings and Redis Addresses. No menu entry opens it: the user picks it in the area list. The choice Network shows the sync with the peers (`PanelSyncManagement`).
+of the project: Output Mappings and Redis Addresses. No menu entry opens it: the user picks it in the area list. The choice Network shows the engines and the state of the sync (`PanelNetwork`, and `ToolbarNetwork` in the bar).
 
 ### The folders
 

@@ -69,11 +69,11 @@ public class SyncPhaseToIsConnectingConverterTests
     }
 
     [AvaloniaFact]
-    public void SettingsSyncDot_APeerThatConnects_HasTheConnectingClass()
+    public void SettingsSyncStatusDot_APeerThatConnects_HasTheConnectingClass()
     {
         var provider = TestServiceProviderFactory.Create();
         var peer = provider.GetRequiredService<SyncPeer>();
-        var view = new SettingsSync { DataContext = provider.GetRequiredService<SyncSetup>() };
+        var view = new SettingsSyncStatus { DataContext = provider.GetRequiredService<SyncSetup>() };
         var window = new Window { Content = view, Width = 400, Height = 600 };
         window.Show();
         peer.Start(SyncOptions.Defaults with { Port = 1, KeyPrefix = "cmix:test-isconnecting" });

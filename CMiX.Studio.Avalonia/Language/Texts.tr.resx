@@ -193,9 +193,6 @@
   <data name="Another Studio is on this show: {0} on {1}." xml:space="preserve">
     <value>Bu gösteride başka bir Studio var: {0} (bilgisayar: {1}).</value>
   </data>
-  <data name="Applied Messages" xml:space="preserve">
-    <value>Uygulanan İletiler</value>
-  </data>
   <data name="Area" xml:space="preserve">
     <value>Alan</value>
   </data>
@@ -1332,9 +1329,6 @@ Bir öğe yalnızca bir gruba ait olabilir. Önce öğeyi diğer sahnelerden kal
   <data name="Horizontal Split" xml:space="preserve">
     <value>Yatay Böl</value>
   </data>
-  <data name="Host" xml:space="preserve">
-    <value>Ana Bilgisayar</value>
-  </data>
   <data name="HSL to RGB" xml:space="preserve">
     <value>HSL'den RGB'ye</value>
   </data>
@@ -1566,14 +1560,8 @@ Bir öğe yalnızca bir gruba ait olabilir. Önce öğeyi diğer sahnelerden kal
   <data name="Lacunarity" xml:space="preserve">
     <value>Boşlukluluk</value>
   </data>
-  <data name="Lag" xml:space="preserve">
-    <value>Gecikme</value>
-  </data>
   <data name="Language" xml:space="preserve">
     <value>Dil (Language)</value>
-  </data>
-  <data name="Last Applied Id" xml:space="preserve">
-    <value>Son Uygulanan Kimlik</value>
   </data>
   <data name="Last Session" xml:space="preserve">
     <value>Son Oturum</value>
@@ -2235,18 +2223,6 @@ Bir öğe yalnızca bir gruba ait olabilir. Önce öğeyi diğer sahnelerden kal
   <data name="Peer Name" xml:space="preserve">
     <value>Eş Adı</value>
   </data>
-  <data name="PeerRole|engine" xml:space="preserve">
-    <value>motor</value>
-  </data>
-  <data name="PeerRole|studio" xml:space="preserve">
-    <value>Studio</value>
-  </data>
-  <data name="Peers" xml:space="preserve">
-    <value>Eşler</value>
-  </data>
-  <data name="Pending Messages" xml:space="preserve">
-    <value>Bekleyen İletiler</value>
-  </data>
   <data name="Per Instance" xml:space="preserve">
     <value>Örnek Başına</value>
   </data>
@@ -2637,9 +2613,6 @@ Bir öğe yalnızca bir gruba ait olabilir. Önce öğeyi diğer sahnelerden kal
   <data name="Rings" xml:space="preserve">
     <value>Halkalar</value>
   </data>
-  <data name="Role" xml:space="preserve">
-    <value>Rol</value>
-  </data>
   <data name="Rotation" xml:space="preserve">
     <value>Dönüş</value>
   </data>
@@ -2783,9 +2756,6 @@ Bir öğe yalnızca bir gruba ait olabilir. Önce öğeyi diğer sahnelerden kal
   </data>
   <data name="Sending" xml:space="preserve">
     <value>Gönderiliyor</value>
-  </data>
-  <data name="Sent Messages" xml:space="preserve">
-    <value>Gönderilen İletiler</value>
   </data>
   <data name="Separator" xml:space="preserve">
     <value>Ayırıcı</value>
@@ -2982,9 +2952,6 @@ Bir öğe yalnızca bir gruba ait olabilir. Önce öğeyi diğer sahnelerden kal
   <data name="Start" xml:space="preserve">
     <value>Başlangıç</value>
   </data>
-  <data name="Statistics" xml:space="preserve">
-    <value>İstatistikler</value>
-  </data>
   <data name="Status" xml:space="preserve">
     <value>Durum</value>
   </data>
@@ -3035,9 +3002,6 @@ Bir öğe yalnızca bir gruba ait olabilir. Önce öğeyi diğer sahnelerden kal
   </data>
   <data name="Tabs" xml:space="preserve">
     <value>Sekmeler</value>
-  </data>
-  <data name="Tail Id" xml:space="preserve">
-    <value>Son Kimlik</value>
   </data>
   <data name="Tangential Coefficients" xml:space="preserve">
     <value>Teğetsel Katsayılar</value>
@@ -3608,14 +3572,5 @@ Bir öğe yalnızca bir gruba ait olabilir. Önce öğeyi diğer sahnelerden kal
   </data>
   <data name="{0}: {1}: {2}" xml:space="preserve">
     <value>{0}: {1}: {2}</value>
-  </data>
-  <data name="{0}:{1} db {2}, user {3} from credential {4}" xml:space="preserve">
-    <value>{0}:{1} veritabanı {2}, kullanıcı {3} (kimlik bilgisi {4})</value>
-  </data>
-  <data name="{0}:{1} db {2}, user {3} from file" xml:space="preserve">
-    <value>{0}:{1} veritabanı {2}, kullanıcı {3} (dosyadan)</value>
-  </data>
-  <data name="{0}:{1} db {2}, user {3} from file, credential {4} not found" xml:space="preserve">
-    <value>{0}:{1} veritabanı {2}, kullanıcı {3} (dosyadan, kimlik bilgisi {4} bulunamadı)</value>
   </data>
 </root>

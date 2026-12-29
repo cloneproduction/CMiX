@@ -193,9 +193,6 @@
   <data name="Another Studio is on this show: {0} on {1}." xml:space="preserve">
     <value>另一个 Studio 也在此演出中：{1} 上的 {0}。</value>
   </data>
-  <data name="Applied Messages" xml:space="preserve">
-    <value>已应用消息</value>
-  </data>
   <data name="Area" xml:space="preserve">
     <value>区域</value>
   </data>
@@ -1332,9 +1329,6 @@
   <data name="Horizontal Split" xml:space="preserve">
     <value>水平拆分</value>
   </data>
-  <data name="Host" xml:space="preserve">
-    <value>主机</value>
-  </data>
   <data name="HSL to RGB" xml:space="preserve">
     <value>HSL 转 RGB</value>
   </data>
@@ -1566,14 +1560,8 @@
   <data name="Lacunarity" xml:space="preserve">
     <value>间隙度</value>
   </data>
-  <data name="Lag" xml:space="preserve">
-    <value>延迟</value>
-  </data>
   <data name="Language" xml:space="preserve">
     <value>语言 (Language)</value>
-  </data>
-  <data name="Last Applied Id" xml:space="preserve">
-    <value>最后应用的 ID</value>
   </data>
   <data name="Last Session" xml:space="preserve">
     <value>上次会话</value>
@@ -2235,18 +2223,6 @@
   <data name="Peer Name" xml:space="preserve">
     <value>同步端名称</value>
   </data>
-  <data name="PeerRole|engine" xml:space="preserve">
-    <value>渲染引擎</value>
-  </data>
-  <data name="PeerRole|studio" xml:space="preserve">
-    <value>Studio</value>
-  </data>
-  <data name="Peers" xml:space="preserve">
-    <value>同步端</value>
-  </data>
-  <data name="Pending Messages" xml:space="preserve">
-    <value>待处理消息</value>
-  </data>
   <data name="Per Instance" xml:space="preserve">
     <value>逐实例</value>
   </data>
@@ -2637,9 +2613,6 @@
   <data name="Rings" xml:space="preserve">
     <value>环纹</value>
   </data>
-  <data name="Role" xml:space="preserve">
-    <value>角色</value>
-  </data>
   <data name="Rotation" xml:space="preserve">
     <value>旋转</value>
   </data>
@@ -2783,9 +2756,6 @@
   </data>
   <data name="Sending" xml:space="preserve">
     <value>正在发送</value>
-  </data>
-  <data name="Sent Messages" xml:space="preserve">
-    <value>已发送消息</value>
   </data>
   <data name="Separator" xml:space="preserve">
     <value>分隔符</value>
@@ -2982,9 +2952,6 @@
   <data name="Start" xml:space="preserve">
     <value>起点</value>
   </data>
-  <data name="Statistics" xml:space="preserve">
-    <value>统计</value>
-  </data>
   <data name="Status" xml:space="preserve">
     <value>状态</value>
   </data>
@@ -3035,9 +3002,6 @@
   </data>
   <data name="Tabs" xml:space="preserve">
     <value>标签页</value>
-  </data>
-  <data name="Tail Id" xml:space="preserve">
-    <value>末尾 ID</value>
   </data>
   <data name="Tangential Coefficients" xml:space="preserve">
     <value>切向系数</value>
@@ -3608,14 +3572,5 @@
   </data>
   <data name="{0}: {1}: {2}" xml:space="preserve">
     <value>{0}：{1}：{2}</value>
-  </data>
-  <data name="{0}:{1} db {2}, user {3} from credential {4}" xml:space="preserve">
-    <value>{0}:{1} 数据库 {2}，用户 {3}（来自凭据 {4}）</value>
-  </data>
-  <data name="{0}:{1} db {2}, user {3} from file" xml:space="preserve">
-    <value>{0}:{1} 数据库 {2}，用户 {3}（来自文件）</value>
-  </data>
-  <data name="{0}:{1} db {2}, user {3} from file, credential {4} not found" xml:space="preserve">
-    <value>{0}:{1} 数据库 {2}，用户 {3}（来自文件，未找到凭据 {4}）</value>
   </data>
 </root>

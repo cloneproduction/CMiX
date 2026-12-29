@@ -45,10 +45,6 @@ public class GapRuleTests : IDisposable
     // The gaps that are not a mistake, each with its reason.
     private static readonly Dictionary<string, string> AllowedInViews = new()
     {
-        ["PanelSync: \"Lag\", then \"Statistics\": 62 + 2"] = "The table of the peers keeps its height while no peer is there.",
-        ["PanelSyncManagement: \"Lag\", then \"Statistics\": 62 + 2"] = "The same table.",
-        ["PanelSync: \"Name\", then the end of \"Peers\": 62"] = "The same table.",
-        ["PanelSyncManagement: \"Name\", then the end of \"Peers\": 62"] = "The same table.",
         ["SettingsSyncConnection: TextBox, then Button: 48"] = "The place of the error text, so the buttons do not move when it appears.",
     };
 
@@ -160,7 +156,7 @@ public class GapRuleTests : IDisposable
                 return factory.Create(item);
             if (view == typeof(PanelNetwork) || view == typeof(ToolbarNetwork))
                 return NetworkWithAFullList(provider);
-            if (view.Namespace == typeof(PanelSync).Namespace)
+            if (view.Namespace == typeof(SettingsSyncStatus).Namespace)
                 return provider.GetRequiredService<SyncSetup>();
             if (view == typeof(TabSettings))
                 return provider.GetRequiredService<Main>();

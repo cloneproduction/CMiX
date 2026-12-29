@@ -12,7 +12,7 @@ namespace CMiX.Studio.Avalonia.Views.Shell.Networking;
 // The facts of the network, the primary engine and the list of the other engines.
 public partial class PanelNetwork : UserControl
 {
-    // The engines whose order waits for the pointer. The data context can be gone when the list leaves the window.
+    // The engines whose order this list holds. The data context can be gone when the list leaves the window.
     private EngineList? heldEngines;
 
     public PanelNetwork()
@@ -24,6 +24,7 @@ public partial class PanelNetwork : UserControl
 
     private void OnListPointerEntered(object? sender, PointerEventArgs e)
     {
+        ReleaseOrder();
         heldEngines = (DataContext as NetworkStatus)?.Engines;
         heldEngines?.HoldOrder();
     }

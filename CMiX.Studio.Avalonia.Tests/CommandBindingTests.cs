@@ -18,7 +18,6 @@ using CMiX.Foundation.BaseControls;
 using CMiX.Studio.Avalonia.Prefabs;
 using CMiX.Studio.Avalonia.Presets;
 using CMiX.Studio.Avalonia.Shell.Networking;
-using CMiX.Studio.Avalonia.Shell.Settings;
 using CMiX.Studio.Avalonia.Shell.Windows;
 using CMiX.Studio.Avalonia.Tests.Support;
 using CMiX.UI.Controls.Collection;
@@ -321,24 +320,25 @@ public class CommandBindingTests : IDisposable
     }
 
     [AvaloniaFact]
-    public void SettingsSync_ConnectionButton_HoldsTheOpenPageCommandOfPreferencesWithSync()
+    public void ToolbarNetwork_ConnectionButton_HoldsTheOpenSyncPageCommand()
     {
-        var main = TestServiceProviderFactory.Create().GetRequiredService<Main>();
-        var view = new CMiX.Studio.Avalonia.Views.Shell.Networking.SettingsSync { DataContext = main.SettingsSync };
-        windows.Add(new Window { DataContext = main, Content = view, Width = 400, Height = 400 }).Show();
-        Dispatcher.UIThread.RunJobs();
+        var status = TestServiceProviderFactory.Create().GetRequiredService<NetworkStatus>();
+        var view = new CMiX.Studio.Avalonia.Views.Shell.Networking.ToolbarNetwork { DataContext = status };
+        Show(view);
 
         var button = view.FindControl<Button>("connectionButton")!;
 
-        Assert.Same(main.Preferences.OpenPageCommand, button.Command);
-        Assert.Equal(PreferencesPage.Sync, button.CommandParameter);
+        Assert.Same(status.OpenSyncPageCommand, button.Command);
     }
 
     [AvaloniaFact]
-    public void SettingsSync_ResolveSyncEntries_HoldThePushAndPullCommands()
+    public void ToolbarNetwork_ResolveSyncEntries_HoldThePushAndPullCommands()
     {
-        var viewModel = TestServiceProviderFactory.Create().GetRequiredService<SyncSetup>();
-        var view = new CMiX.Studio.Avalonia.Views.Shell.Networking.SettingsSync { DataContext = viewModel };
+        var provider = TestServiceProviderFactory.Create();
+        var viewModel = provider.GetRequiredService<SyncSetup>();
+        var status = provider.GetRequiredService<NetworkStatus>();
+        status.CanResolveSync = true;
+        var view = new CMiX.Studio.Avalonia.Views.Shell.Networking.ToolbarNetwork { DataContext = status };
         Show(view);
         var syncButton = view.FindControl<Button>("syncButton")!;
         syncButton.Flyout!.ShowAt(syncButton);

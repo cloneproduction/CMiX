@@ -9,8 +9,6 @@ using CMiX.Core.Compositing;
 using CMiX.Core.Factories;
 using CMiX.Core.Tempo;
 using CMiX.Foundation;
-using CMiX.Foundation.Networking;
-using CMiX.Foundation.Networking.Store;
 using CMiX.Studio.Avalonia.Language;
 using CMiX.Studio.Avalonia.Preview;
 using CMiX.Studio.Avalonia.Shell.Areas;
@@ -229,20 +227,13 @@ public class PseudoLanguageTests : IDisposable
         Show(new PanelPreview(), provider.GetRequiredService<PreviewReceivers>().ReceiverOf("cmix-test-no-sender"));
     }
 
-    // The names of the peers have no letter, so each other text of the panel is a text of CMiX.
-    private void ShowTheSyncWithTwoPeersAndAnError(IServiceProvider provider)
+    private void ShowTheSyncWithAnError(IServiceProvider provider)
     {
         var setup = provider.GetRequiredService<SyncSetup>();
-        // Port 1 fails at once. The endpoint line keeps the options of the stopped peer.
-        setup.Peer.Start(SyncOptions.Defaults with { Port = 1, KeyPrefix = "cmix:test-pseudo" });
-        setup.Peer.Stop();
-        TestServiceProviderFactory.Pump();
-        setup.Peer.Peers.Add(new PeerInfo("1", "1", "studio", "10.0.0.1", StreamPosition.Zero, SyncProtocol.Version));
-        setup.Peer.Peers.Add(new PeerInfo("2", "2", "engine", "10.0.0.2", StreamPosition.Zero, SyncProtocol.Version));
         setup.Peer.ErrorMessage = "No connection";
-        Show(new PanelSync(), setup);
+        Show(new SettingsSyncStatus(), setup);
 
-        AssertTranslated("⟦studio⟧", "⟦engine⟧", "⟦Sync error: No connection⟧", "⟦127.0.0.1:1 db 0, user default from file⟧");
+        AssertTranslated("⟦Sync error: No connection⟧");
     }
 
     // The name of the engine has no letter.
@@ -412,7 +403,7 @@ public class PseudoLanguageTests : IDisposable
 
         ShowTheViewsOfTheCore(provider);
         ShowTheViewsOfAPart(provider);
-        ShowTheSyncWithTwoPeersAndAnError(provider);
+        ShowTheSyncWithAnError(provider);
         ShowAnEngineInEachState();
         ShowTheNetwork(provider);
         ShowThePopups(provider);

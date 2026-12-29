@@ -413,7 +413,7 @@ public class MainWindowLayoutTests : IDisposable
     [AvaloniaFact]
     public void Show_TheNetworkPanel_SitsOnTheSurfaceOfTheWindow()
     {
-        const string viewName = "PanelSync";
+        const string viewName = "PanelNetwork";
         var (_, window, viewModel) = windows.ShowMainWindow();
         TestServiceProviderFactory.ShowChoice(viewModel, CMiX.Studio.Avalonia.Shell.Areas.PanelChoice.Network, PanelSidePosition.Right);
         TestServiceProviderFactory.Pump();
