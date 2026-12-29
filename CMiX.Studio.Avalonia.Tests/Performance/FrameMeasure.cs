@@ -64,6 +64,9 @@ internal sealed class FrameMeasure
         excluded = default;
     }
 
+    // A frame of another scene.
+    public void Add(MeasuredFrame frame) => frames.Add(frame with { Number = frames.Count });
+
     public FrameResult Result()
     {
         var times = frames.Select(frame => frame.Cost.Time).ToList();

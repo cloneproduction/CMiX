@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2017-2026 CloneProduction Shanghai Company Limited and CMiX contributors
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
+using System.ComponentModel;
 using System.Diagnostics;
 using Avalonia.Threading;
 using CMiX.Core.Tests.Support;
@@ -10,6 +11,7 @@ using CMiX.Foundation.Networking.Messages;
 using CMiX.Foundation.Networking.Status;
 using CMiX.Foundation.Networking.Store;
 using CMiX.Studio.Avalonia.Tests.Support;
+using CommunityToolkit.Mvvm.Input;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 
@@ -81,6 +83,23 @@ internal sealed class MeasuredSync : IDisposable
         return sync;
     }
 
+    // On a store with another project. The peer waits for the push or the pull of the user.
+    public static MeasuredSync StartNotInSync(IServiceProvider provider, InMemorySyncStore store)
+    {
+        var isChecking = false;
+        void OnChanged(object? sender, PropertyChangedEventArgs e) => isChecking |= ((SyncPeer)sender!).Phase == SyncPhase.Checking;
+        provider.GetRequiredService<SyncPeer>().PropertyChanged += OnChanged;
+        var sync = StartPeer(provider, store, SyncTimings.Default.CompactionDelay, null);
+        sync.PumpUntil(() => isChecking);
+        sync.peer.PropertyChanged -= OnChanged;
+
+        // It waits for the end of the start check, and it does nothing for a peer that is not joined.
+        var checkEnds = sync.peer.PushWhenJoinedAsync();
+        sync.PumpUntil(() => checkEnds.IsCompleted);
+        Assert.Equal(SyncPhase.NotInSync, sync.peer.Phase);
+        return sync;
+    }
+
     private static MeasuredSync StartPeer(IServiceProvider provider, InMemorySyncStore store, TimeSpan compactionDelay, MainloopQueue? queue)
     {
         var peer = provider.GetRequiredService<SyncPeer>();
@@ -96,7 +115,13 @@ internal sealed class MeasuredSync : IDisposable
     {
         PumpUntil(() => peer.IsJoined || peer.Phase == SyncPhase.NotInSync);
         if (!peer.IsJoined)
-            peer.PushCommand.Execute(null);
+        {
+            // The peer is also not in sync just before its start check. That check pushes too, so this push can be a second one.
+            // It ends here, else it replaces the project of the store in the measure.
+            var push = peer.PushAsync();
+            PumpUntil(() => push.IsCompleted);
+        }
+
         PumpUntil(() => peer.IsJoined && IsCaughtUp);
     }
 
@@ -109,6 +134,29 @@ internal sealed class MeasuredSync : IDisposable
         peer.PullCommand.Execute(null);
         PumpUntil(() => isPulled && peer.IsJoined && IsCaughtUp);
         peer.SnapshotApplied -= OnSnapshotApplied;
+    }
+
+    // Runs the command of Load from engine to its end. The click is one frame, and so is all the work that waits when the UI thread is free again.
+    public void PullWith(IAsyncRelayCommand pull, FrameMeasure turns)
+    {
+        turns.Step("click Load from engine", () => pull.Execute(null));
+        turns.EndFrame();
+        while (pull.IsRunning)
+        {
+            WaitForJobs();
+            turns.Step("do the work of the UI thread", TestServiceProviderFactory.Pump);
+            turns.EndFrame();
+        }
+    }
+
+    private void WaitForJobs()
+    {
+        var start = Stopwatch.GetTimestamp();
+        while (!Dispatcher.UIThread.HasJobsWithPriority(DispatcherPriority.SystemIdle))
+        {
+            AssertInTime(start);
+            Thread.Yield();
+        }
     }
 
     // Runs the work of the peer on the UI thread, until the peer has every message of the store. The other threads work in the waits.

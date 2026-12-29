@@ -100,6 +100,21 @@ public class FrameMeasureTests : IDisposable
     }
 
     [Fact]
+    public void Add_FramesOfAnotherScene_KeepsTheirStepsAndGivesNewNumbers()
+    {
+        Frame(2);
+        Frame(80);
+        var other = new FrameMeasure { Project = "small", Scene = "slow frames" };
+
+        other.Add(measure.Frames[1]);
+        other.Add(measure.Frames[0]);
+
+        Assert.Equal([0, 1], other.Frames.Select(frame => frame.Number));
+        Assert.Equal([80.0, 2.0], other.Frames.Select(frame => Milliseconds(frame.Cost.Time)));
+        Assert.Equal("work", Assert.Single(other.Frames[0].Steps).Name);
+    }
+
+    [Fact]
     public void Write_ASlowFrame_IsTheFirstSlowFrameWithItsActions()
     {
         Frame(2);

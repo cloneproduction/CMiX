@@ -7,6 +7,7 @@ using CMiX.Core.Prefabs.Managers;
 using CMiX.Core.Tests.Support;
 using CMiX.Core.Texturing.Filters;
 using CMiX.Foundation;
+using CMiX.Foundation.BaseControls;
 using CMiX.Foundation.Undo;
 using CMiX.Studio.Avalonia.Preview;
 using CMiX.Studio.Avalonia.Tests.Support;
@@ -75,6 +76,10 @@ internal sealed class MeasuredOtherStudio : IDisposable
         Own(layer).TextureModifierManager.AddItem(typeof(Blur), item => added = item);
         return added;
     }
+
+    // The same value in the project of this Studio.
+    public GenericValue<float> ValueOf(GenericValue<float> value) =>
+        (GenericValue<float>)provider.GetRequiredService<ControlRegistry>().Find(value.ID);
 
     // An item of this Studio leaves its list, and no undo brings it back.
     public void Remove(IControl item) => Project.CompositionManager.RemoveEverywhere(repository.GetControl(item.ID));

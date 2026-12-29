@@ -9,9 +9,12 @@ using Microsoft.Extensions.DependencyInjection;
 
 namespace CMiX.Studio.Avalonia.Tests.Performance;
 
-// The project of the Studio as the peer sees it. The copy of the project for the store is a step of its own in the measure of the frames.
+// The project of the Studio as the peer sees it. The copy of the project for the store and
+// the change to the project of the store are steps of their own in the measure of the frames.
 internal sealed class MeasuredSyncTarget(ProjectSyncTarget target) : ISyncTarget
 {
+    public const string ReplaceStep = "replace the project";
+
     // Null while no scene runs.
     public FrameMeasure? Measure { get; set; }
 
@@ -31,7 +34,13 @@ internal sealed class MeasuredSyncTarget(ProjectSyncTarget target) : ISyncTarget
         return model;
     }
 
-    public void ApplySnapshot(IControlModel model) => target.ApplySnapshot(model);
+    public void ApplySnapshot(IControlModel model)
+    {
+        if (Measure is null)
+            target.ApplySnapshot(model);
+        else
+            Measure.Step(ReplaceStep, () => target.ApplySnapshot(model));
+    }
 
     public void Apply(IMessage message) => target.Apply(message);
 
