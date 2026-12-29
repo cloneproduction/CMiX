@@ -8,4 +8,11 @@
         <Setter Property="Padding" Value="{DynamicResource PaddingSection}" />
     </Style>
 
+    <!-- A block is a body that stands alone: it has the surface and the corners of a card. -->
+    <Style Selector="ui|PanelSectionBody.block">
+        <Setter Property="StartsSurface" Value="True" />
+        <Setter Property="Background" Value="{DynamicResource SurfaceCardBrush}" />
+        <Setter Property="CornerRadius" Value="{DynamicResource CornerRadiusAll}" />
+    </Style>
+
 </Styles>

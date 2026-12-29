@@ -195,13 +195,11 @@
                 </DataTemplate>
 
                 <DataTemplate DataType="{x:Type StudioAreas:TempoPanelChoice}">
-                    <ui:BorderPositioned
-                        Padding="{DynamicResource PaddingPanel}"
-                        VerticalAlignment="Top"
-                        Background="{DynamicResource SurfaceCardBrush}"
-                        BorderBrush="{DynamicResource OutlinePanelBrush}">
-                        <ViewsTempo:PanelTempo DataContext="{Binding Context.Tempo, ElementName=panelSide}" />
-                    </ui:BorderPositioned>
+                    <ui:PanelSectionBody Classes="block" VerticalAlignment="Top">
+                        <ui:PanelSectionBody.Content>
+                            <ViewsTempo:PanelTempo DataContext="{Binding Context.Tempo, ElementName=panelSide}" />
+                        </ui:PanelSectionBody.Content>
+                    </ui:PanelSectionBody>
                 </DataTemplate>
 
                 <DataTemplate DataType="{x:Type StudioAreas:NetworkPanelChoice}">
