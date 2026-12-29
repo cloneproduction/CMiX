@@ -6,6 +6,7 @@ using System.Linq;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
+using Avalonia.Data;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Media;
@@ -23,6 +24,7 @@ public partial class ListBoxCMiX : ListBox
     static ListBoxCMiX()
     {
         MinItemCountProperty.Changed.AddClassHandler<ListBoxCMiX>((list, _) => list.UpdateHeight());
+        ShownItemCountProperty.Changed.AddClassHandler<ListBoxCMiX>((list, _) => list.UpdateHeight());
     }
 
     // The least number of whole entries that the list shows, for example the token ListVisibleItems. The user
@@ -36,6 +38,17 @@ public partial class ListBoxCMiX : ListBox
         set => SetValue(MinItemCountProperty, value);
     }
 
+    // The number of whole entries that the user gave the list. A resize that is kept writes it. The list never
+    // shows less than MinItemCount. It has no effect when MinItemCount is zero.
+    public static readonly StyledProperty<int> ShownItemCountProperty =
+        AvaloniaProperty.Register<ListBoxCMiX, int>(nameof(ShownItemCount), defaultBindingMode: BindingMode.TwoWay);
+
+    public int ShownItemCount
+    {
+        get => GetValue(ShownItemCountProperty);
+        set => SetValue(ShownItemCountProperty, value);
+    }
+
     // The colour of the icon of each entry. Null keeps the grey icon.
     public static readonly StyledProperty<IBrush?> ItemIconBrushProperty =
         AvaloniaProperty.Register<ListBoxCMiX, IBrush?>(nameof(ItemIconBrush));
@@ -47,18 +60,18 @@ public partial class ListBoxCMiX : ListBox
     }
 
     // The height of an entry, the space between two entries and the space above and below the entries, from the
-    // tokens ControlHeightMD, SpacingItem and ListScrollMargin. Before the list is in a window the tokens
-    // are not found.
+    // tokens ControlHeightMD and SpacingItem and the padding of the scroll viewer of the template. Before the
+    // list has its template there is no scroll viewer.
     private bool TryGetMetrics(out double entryHeight, out double spacing, out double verticalMargin)
     {
         entryHeight = 0;
         spacing = 0;
         verticalMargin = 0;
 
-        if (!ThemeResource.TryGet<double>(this, "ControlHeightMD", out var height))
+        if (ScrollViewer is null)
             return false;
 
-        if (!ThemeResource.TryGet<Thickness>(this, "ListScrollMargin", out var thickness))
+        if (!ThemeResource.TryGet<double>(this, "ControlHeightMD", out var height))
             return false;
 
         if (!ThemeResource.TryGet<double>(this, "SpacingItem", out var gap))
@@ -66,7 +79,7 @@ public partial class ListBoxCMiX : ListBox
 
         entryHeight = height;
         spacing = gap;
-        verticalMargin = thickness.Top + thickness.Bottom;
+        verticalMargin = ScrollViewer.Padding.Top + ScrollViewer.Padding.Bottom;
         return true;
     }
 
@@ -82,7 +95,7 @@ public partial class ListBoxCMiX : ListBox
         MinHeight = HeightOfEntries(MinItemCount, entryHeight, spacing, verticalMargin);
 
         if (Bd is not null)
-            Bd.Height = MinHeight;
+            Bd.Height = HeightOfEntries(Math.Max(MinItemCount, ShownItemCount), entryHeight, spacing, verticalMargin);
     }
 
     // The nearest height that shows a whole number of entries.
@@ -91,12 +104,28 @@ public partial class ListBoxCMiX : ListBox
         if (!TryGetMetrics(out var entryHeight, out var spacing, out var verticalMargin) || entryHeight <= 0)
             return height;
 
-        var entries = (int)Math.Max(0, Math.Round((height - verticalMargin + spacing) / (entryHeight + spacing)));
+        var entries = EntriesIn(height, entryHeight, spacing, verticalMargin);
         return HeightOfEntries(entries, entryHeight, spacing, verticalMargin);
+    }
+
+    // The number of whole entries that is nearest to the height.
+    private static int EntriesIn(double height, double entryHeight, double gap, double padding) =>
+        (int)Math.Max(0, Math.Round((height - padding + gap) / (entryHeight + gap)));
+
+    private void KeepShownItemCount()
+    {
+        if (Bd is null || MinItemCount <= 0)
+            return;
+
+        if (!TryGetMetrics(out var entryHeight, out var spacing, out var verticalMargin) || entryHeight <= 0)
+            return;
+
+        SetCurrentValue(ShownItemCountProperty, EntriesIn(Bd.Height, entryHeight, spacing, verticalMargin));
     }
 
     Border? Border { get; set; }
     Border? Bd { get; set; }
+    ScrollViewer? ScrollViewer { get; set; }
 
     protected override void OnApplyTemplate(TemplateAppliedEventArgs e)
     {
@@ -110,14 +139,15 @@ public partial class ListBoxCMiX : ListBox
 
         Border = e.NameScope.Find<Border>("resizeBorder");
         Bd = e.NameScope.Find<Border>("Bd");
+        ScrollViewer = e.NameScope.Find<ScrollViewer>("PART_ScrollViewer");
 
         if (Border is not null)
             Border.AddHandler(PointerPressedEvent, Border_PointerPressed, RoutingStrategies.Tunnel);
 
         if (Bd is not null)
         {
-            UpdateHeight();
             Bd.Height = Bd.MinHeight;
+            UpdateHeight();
             Bd.AddHandler(PointerWheelChangedEvent, Bd_PointerWheelChanged, RoutingStrategies.Tunnel);
         }
     }
@@ -154,6 +184,6 @@ public partial class ListBoxCMiX : ListBox
         if (Border is null || Bd is null || !e.GetCurrentPoint(this).Properties.IsLeftButtonPressed)
             return;
 
-        ResizeDrag.Start(this, Border, Bd, SnapHeight, e);
+        ResizeDrag.StartAndKeep(this, Border, Bd, SnapHeight, KeepShownItemCount, e);
     }
 }

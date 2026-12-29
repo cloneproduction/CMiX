@@ -27,6 +27,7 @@ public class ResizeDragTests
         public Border Grip { get; } = new() { Height = 16, Background = Brushes.Gray };
         public StackPanel Owner { get; }
         public Window Window { get; }
+        public List<double> KeptHeights { get; } = [];
 
         public Scene()
             : this(height => height)
@@ -34,6 +35,11 @@ public class ResizeDragTests
         }
 
         public Scene(Func<double, double> snapHeight)
+            : this((scene, e) => ResizeDrag.Start(scene.Owner, scene.Grip, scene.Body, snapHeight, e))
+        {
+        }
+
+        private Scene(Action<Scene, PointerPressedEventArgs> start)
         {
             Owner = new StackPanel
             {
@@ -43,10 +49,15 @@ public class ResizeDragTests
             Grip.AddHandler(InputElement.PointerPressedEvent, (_, e) =>
             {
                 if (e.GetCurrentPoint(Owner).Properties.IsLeftButtonPressed)
-                    ResizeDrag.Start(Owner, Grip, Body, snapHeight, e);
+                    start(this, e);
             }, RoutingStrategies.Tunnel);
             Window = TestWindow.ShowWithoutClips(Owner, 400, 800);
         }
+
+        // A scene that writes the height of each resize that is kept.
+        public static Scene ThatKeeps() =>
+            new((scene, e) => ResizeDrag.StartAndKeep(scene.Owner, scene.Grip, scene.Body, height => height,
+                () => scene.KeptHeights.Add(scene.Body.Height), e));
 
         // Presses the grip and moves the pointer by dy. Gives the last point.
         public Point Drag(double dy)
@@ -183,5 +194,65 @@ public class ResizeDragTests
         scene.PressEscape();
 
         Assert.Equal(StartHeight + 50, scene.Body.Height);
+    }
+
+    [AvaloniaFact]
+    public void StartAndKeep_TwoReleases_RunsTheActionOneTimeForEach()
+    {
+        var scene = Scene.ThatKeeps();
+
+        var end = scene.Drag(50);
+        Assert.Empty(scene.KeptHeights);
+        scene.Release(end);
+        Assert.Equal([StartHeight + 50], scene.KeptHeights);
+
+        end = scene.Drag(30);
+        scene.Release(end);
+        Assert.Equal([StartHeight + 50, StartHeight + 80], scene.KeptHeights);
+    }
+
+    [AvaloniaFact]
+    public void StartAndKeep_ALostCapture_RunsTheActionOneTime()
+    {
+        var scene = Scene.ThatKeeps();
+        var pointer = PointerInput.WatchPressedPointer(scene.Grip);
+
+        var end = scene.Drag(50);
+        pointer()!.Capture(null);
+        Dispatcher.UIThread.RunJobs();
+        scene.Release(end);
+
+        Assert.Equal([StartHeight + 50], scene.KeptHeights);
+    }
+
+    [AvaloniaFact]
+    public void StartAndKeep_TwoEscapes_NeverRunsTheAction()
+    {
+        var scene = Scene.ThatKeeps();
+
+        for (var time = 0; time < 2; time++)
+        {
+            var end = scene.Drag(50);
+            scene.PressEscape();
+            scene.Release(end);
+            Assert.Equal(StartHeight, scene.Body.Height);
+        }
+
+        Assert.Empty(scene.KeptHeights);
+    }
+
+    [AvaloniaFact]
+    public void StartAndKeep_ARightPress_NeverRunsTheAction()
+    {
+        var scene = Scene.ThatKeeps();
+        var at = new Point(20, 20);
+
+        scene.Drag(50);
+        scene.Window.MouseDown(at, MouseButton.Right, RawInputModifiers.LeftMouseButton);
+        scene.Window.MouseUp(at, MouseButton.Right, RawInputModifiers.LeftMouseButton);
+        scene.Release(at);
+
+        Assert.Equal(StartHeight, scene.Body.Height);
+        Assert.Empty(scene.KeptHeights);
     }
 }

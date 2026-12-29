@@ -17,6 +17,7 @@ internal sealed class ResizeDrag : IModeTemporary
     private readonly Control grip;
     private readonly Control body;
     private readonly Func<double, double> snapHeight;
+    private readonly Action? keep;
     private readonly IPointer pointer;
     private readonly Point startPoint;
     private readonly double startBoundsHeight;
@@ -24,12 +25,13 @@ internal sealed class ResizeDrag : IModeTemporary
     private PressEndsMode? pressEnds;
     private bool ended;
 
-    private ResizeDrag(Control owner, Control grip, Control body, Func<double, double> snapHeight, IPointer pointer, Point startPoint)
+    private ResizeDrag(Control owner, Control grip, Control body, Func<double, double> snapHeight, Action? keep, IPointer pointer, Point startPoint)
     {
         this.owner = owner;
         this.grip = grip;
         this.body = body;
         this.snapHeight = snapHeight;
+        this.keep = keep;
         this.pointer = pointer;
         this.startPoint = startPoint;
         startBoundsHeight = body.Bounds.Height;
@@ -37,10 +39,17 @@ internal sealed class ResizeDrag : IModeTemporary
     }
 
     // The owner holds the mode and gives the positions. The grip holds the pointer. The body is never lower than its MinHeight.
-    public static void Start(Control owner, Control grip, Control body, Func<double, double> snapHeight, PointerPressedEventArgs e)
+    public static void Start(Control owner, Control grip, Control body, Func<double, double> snapHeight, PointerPressedEventArgs e) =>
+        Begin(owner, grip, body, snapHeight, null, e);
+
+    // As Start. The action keep runs one time when the resize is committed. It does not run after a cancel.
+    public static void StartAndKeep(Control owner, Control grip, Control body, Func<double, double> snapHeight, Action keep, PointerPressedEventArgs e) =>
+        Begin(owner, grip, body, snapHeight, keep, e);
+
+    private static void Begin(Control owner, Control grip, Control body, Func<double, double> snapHeight, Action? keep, PointerPressedEventArgs e)
     {
         e.Pointer.Capture(grip);
-        var resize = new ResizeDrag(owner, grip, body, snapHeight, e.Pointer, e.GetPosition(owner));
+        var resize = new ResizeDrag(owner, grip, body, snapHeight, keep, e.Pointer, e.GetPosition(owner));
         resize.pressEnds = PressEndsMode.StartTakingClick(owner, resize);
         resize.Hook();
     }
@@ -53,6 +62,7 @@ internal sealed class ResizeDrag : IModeTemporary
             return;
 
         End();
+        keep?.Invoke();
     }
 
     public void CancelMode()

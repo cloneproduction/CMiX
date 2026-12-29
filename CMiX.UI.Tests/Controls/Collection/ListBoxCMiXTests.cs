@@ -5,6 +5,7 @@ using System.Linq;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Templates;
+using Avalonia.Data;
 using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
 using Avalonia.Input;
@@ -25,19 +26,53 @@ public class ListBoxCMiXTests
     {
         public ListBoxCMiX List { get; }
         public Window Window { get; }
-        public Border Bd { get; }
+        // The body of the template that the list has now.
+        public Border Bd => List.GetVisualDescendants().OfType<Border>().Single(border => border.Name == "Bd");
         public double HeightAtPress { get; private set; }
 
         public Scene()
+            : this(Tokens.ListVisibleItems)
+        {
+        }
+
+        public Scene(int minItemCount)
         {
             List = new ListBoxCMiX
             {
-                MinItemCount = Tokens.ListVisibleItems,
+                MinItemCount = minItemCount,
                 ItemsSource = Enumerable.Range(1, 30).Select(i => "Item " + i).ToList(),
                 ItemTemplate = new FuncDataTemplate<string>((text, _) => new TextBlock { Text = text }),
             };
             Window = TestWindow.Show(List, 400, 800);
-            Bd = List.GetVisualDescendants().OfType<Border>().Single(border => border.Name == "Bd");
+        }
+
+        // Resizes the list by whole entries and releases the button.
+        public void ResizeAndRelease(int entries)
+        {
+            var end = Resize(Tokens.EntryPitch * entries);
+            Window.MouseUp(end, MouseButton.Left);
+            Dispatcher.UIThread.RunJobs();
+        }
+
+        public void PressEscape()
+        {
+            Window.KeyPressQwerty(PhysicalKey.Escape, RawInputModifiers.LeftMouseButton);
+            Dispatcher.UIThread.RunJobs();
+        }
+
+        // Takes the list out of the window and puts it back with a new template.
+        public void AttachAgain()
+        {
+            var before = Bd;
+            var template = List.Template;
+            List.Template = null;
+            List.ApplyTemplate();
+            Window.Content = null;
+            Dispatcher.UIThread.RunJobs();
+            List.Template = template;
+            Window.Content = List;
+            Dispatcher.UIThread.RunJobs();
+            Assert.NotSame(before, Bd);
         }
 
         private Point HandleAt(double dy)
@@ -50,15 +85,17 @@ public class ListBoxCMiXTests
         // Presses the handle and moves the pointer three entries down.
         public void ResizeThreeEntriesDown() => Resize(Tokens.EntryPitch * 3);
 
-        // Presses the handle and moves the pointer by dy.
-        public void Resize(double dy)
+        // Presses the handle and moves the pointer by dy. Gives the last point.
+        public Point Resize(double dy)
         {
             TestWindow.Render();
             HeightAtPress = Bd.Height;
             Window.MouseMove(HandleAt(0));
             Window.MouseDown(HandleAt(0), MouseButton.Left);
-            Window.MouseMove(HandleAt(dy), RawInputModifiers.LeftMouseButton);
+            var end = HandleAt(dy);
+            Window.MouseMove(end, RawInputModifiers.LeftMouseButton);
             Dispatcher.UIThread.RunJobs();
+            return end;
         }
     }
 
@@ -106,6 +143,111 @@ public class ListBoxCMiXTests
         Dispatcher.UIThread.RunJobs();
 
         Assert.Equal(scene.HeightAtPress, scene.Bd.Height);
+    }
+
+    [AvaloniaFact]
+    public void Resize_TwoTimes_KeepsTheCountAfterANewTemplate()
+    {
+        var scene = new Scene();
+        var count = Tokens.ListVisibleItems;
+
+        for (var time = 0; time < 2; time++)
+        {
+            scene.ResizeAndRelease(3);
+            count += 3;
+            Assert.Equal(count, scene.List.ShownItemCount);
+            Assert.Equal(Tokens.ListHeight(count), scene.Bd.Height);
+
+            scene.AttachAgain();
+            Assert.Equal(count, scene.List.ShownItemCount);
+            Assert.Equal(Tokens.ListHeight(count), scene.Bd.Height);
+        }
+    }
+
+    [AvaloniaFact]
+    public void Escape_TwoTimes_KeepsTheOldCount()
+    {
+        var scene = new Scene();
+        scene.ResizeAndRelease(2);
+        var count = Tokens.ListVisibleItems + 2;
+
+        for (var time = 0; time < 2; time++)
+        {
+            var end = scene.Resize(Tokens.EntryPitch * 3);
+            Assert.Equal(Tokens.ListHeight(count + 3), scene.Bd.Height);
+            scene.PressEscape();
+            scene.Window.MouseUp(end, MouseButton.Left);
+            Dispatcher.UIThread.RunJobs();
+
+            Assert.Equal(count, scene.List.ShownItemCount);
+            Assert.Equal(Tokens.ListHeight(count), scene.Bd.Height);
+        }
+    }
+
+    [AvaloniaFact]
+    public void ShownItemCount_WithABinding_TakesTheValueAndGivesItBack()
+    {
+        var scene = new Scene();
+        var source = new Slider { Maximum = 100, Value = Tokens.ListVisibleItems + 1 };
+        scene.List.Bind(ListBoxCMiX.ShownItemCountProperty, new Binding(nameof(Slider.Value)) { Source = source });
+        Assert.Equal(Tokens.ListHeight(Tokens.ListVisibleItems + 1), scene.Bd.Height);
+
+        scene.ResizeAndRelease(2);
+        Assert.Equal(Tokens.ListVisibleItems + 3, source.Value);
+
+        source.Value = Tokens.ListVisibleItems + 4;
+        Assert.Equal(Tokens.ListHeight(Tokens.ListVisibleItems + 4), scene.Bd.Height);
+
+        scene.ResizeAndRelease(-2);
+        Assert.Equal(Tokens.ListVisibleItems + 2, source.Value);
+    }
+
+    [AvaloniaFact]
+    public void ShownItemCount_BelowMinItemCount_ShowsMinItemCount()
+    {
+        var scene = new Scene();
+
+        scene.List.ShownItemCount = 1;
+
+        Assert.Equal(Tokens.ListHeight(Tokens.ListVisibleItems), scene.Bd.Height);
+        Assert.Equal(Tokens.ListHeight(Tokens.ListVisibleItems), scene.List.MinHeight);
+    }
+
+    [AvaloniaFact]
+    public void ShownItemCount_SetBeforeTheTemplate_GivesTheHeight()
+    {
+        var list = new ListBoxCMiX { ShownItemCount = 7, MinItemCount = 3 };
+        TestWindow.Show(list, 400, 800);
+
+        Assert.Equal(Tokens.ListHeight(7), Support.Parts.Find<Border>(list, "Bd").Height);
+        Assert.Equal(Tokens.ListHeight(3), list.MinHeight);
+    }
+
+    [AvaloniaFact]
+    public void ShownItemCount_WithMinItemCountZero_LeavesTheHeightToMinHeight()
+    {
+        var scene = new Scene(0);
+        scene.List.MinHeight = 100;
+        scene.List.ShownItemCount = 7;
+        scene.AttachAgain();
+        Assert.Equal(100, scene.Bd.Height);
+
+        scene.ResizeAndRelease(3);
+        Assert.True(scene.Bd.Height > 100, $"The body is {scene.Bd.Height} high.");
+        Assert.Equal(7, scene.List.ShownItemCount);
+    }
+
+    // The space above and below the entries comes from the template, so a theme with another padding needs no code.
+    [AvaloniaFact]
+    public void Height_WithAnotherPaddingOfTheScrollViewer_HoldsWholeEntries()
+    {
+        var scene = new Scene();
+        var scroll = Support.Parts.Find<ScrollViewer>(scene.List, "PART_ScrollViewer");
+
+        scroll.Padding = default;
+        scene.List.ShownItemCount = 8;
+
+        Assert.Equal(Tokens.ListHeight(8) - Tokens.ListMargin, scene.Bd.Height);
     }
 
     [AvaloniaFact]
