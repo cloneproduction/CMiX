@@ -6,12 +6,12 @@ using VL.Serialization.MessagePack;
 
 namespace CMiX.Foundation.Networking;
 
-// Reads the lists of numbers that the engine sends by name. Only the UI thread calls it.
+// Reads the messages that the engine sends by name. Only the UI thread calls it.
 public sealed class EngineMessageReader
 {
     private readonly EngineMessages _messages;
     private readonly TimeProvider _time;
-    private readonly Dictionary<string, DecodedMessage> _decoded = [];
+    private readonly Dictionary<(string Name, Type Type), DecodedMessage> _decoded = [];
 
     public EngineMessageReader(EngineMessages messages, TimeProvider time)
     {
@@ -19,37 +19,37 @@ public sealed class EngineMessageReader
         _time = time;
     }
 
-    // The newest numbers of a name, with the age of the message. Null when no fresh message holds a list of numbers.
-    public EngineNumbers Read(string name)
+    // The newest value of a name, with the age of the message. Null when no fresh message holds a value of the type T.
+    public EngineValue<T> Read<T>(string name)
     {
         var message = _messages.Fresh($"{EngineMessages.NumbersPrefix}{name}");
         if (message is null)
             return null;
 
-        var values = ValuesOf(name, message);
-        if (values is null)
+        if (ValueOf<T>(name, message) is not T value)
             return null;
 
-        return new EngineNumbers(values, _time.GetElapsedTime(message.ReceivedAt).TotalMilliseconds);
+        return new EngineValue<T>(value, _time.GetElapsedTime(message.ReceivedAt).TotalMilliseconds);
     }
 
-    // Decodes a message only once, also a bad one.
-    private double[] ValuesOf(string name, LatestMessage message)
+    // Decodes a message only once for each type, also a bad one.
+    private object ValueOf<T>(string name, LatestMessage message)
     {
-        if (_decoded.TryGetValue(name, out var decoded) && ReferenceEquals(decoded.Message, message))
-            return decoded.Values;
+        var key = (name, typeof(T));
+        if (_decoded.TryGetValue(key, out var decoded) && ReferenceEquals(decoded.Message, message))
+            return decoded.Value;
 
-        var values = Decode(message.Payload);
-        _decoded[name] = new DecodedMessage(message, values);
-        return values;
+        var value = Decode<T>(message.Payload);
+        _decoded[key] = new DecodedMessage(message, value);
+        return value;
     }
 
-    // Null for another format.
-    private static double[] Decode(byte[] payload)
+    // Null for damaged bytes and for another type.
+    private static object Decode<T>(byte[] payload)
     {
         try
         {
-            return MessagePackSerialization.Deserialize<double[]>(new ReadOnlyMemory<byte>(payload));
+            return MessagePackSerialization.Deserialize<T>(new ReadOnlyMemory<byte>(payload));
         }
         catch (Exception)
         {
@@ -57,5 +57,5 @@ public sealed class EngineMessageReader
         }
     }
 
-    private sealed record DecodedMessage(LatestMessage Message, double[] Values);
+    private sealed record DecodedMessage(LatestMessage Message, object Value);
 }

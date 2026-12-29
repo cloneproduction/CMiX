@@ -3,5 +3,5 @@
 
 namespace CMiX.Foundation.Networking;
 
-// The numbers of one message of the engine, and the age of the message.
-public sealed record EngineNumbers(double[] Values, double AgeMilliseconds);
+// The value of one message of the engine, and the age of the message.
+public sealed record EngineValue<T>(T Value, double AgeMilliseconds);

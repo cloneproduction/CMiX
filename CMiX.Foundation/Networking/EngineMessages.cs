@@ -9,7 +9,7 @@ namespace CMiX.Foundation.Networking;
 // The messages that the engine sends now. They follow the server and the prefix of the peer.
 public sealed class EngineMessages
 {
-    // The channels of the lists of numbers. EngineMessageReader reads them.
+    // The channels of the messages by name. EngineMessageReader reads them.
     internal const string NumbersPrefix = "engine:";
 
     private static readonly TimeSpan MaximumAge = TimeSpan.FromSeconds(0.5);

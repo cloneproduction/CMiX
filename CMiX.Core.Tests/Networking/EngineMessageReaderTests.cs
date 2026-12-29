@@ -73,7 +73,7 @@ public sealed class EngineMessageReaderTests : IAsyncLifetime
             foreach (var badPayload in badPayloads)
             {
                 Receive(Name, badPayload);
-                Assert.Null(_reader.Read(Name));
+                Assert.Null(_reader.Read<double[]>(Name));
             }
 
             Receive(Name, PayloadOf(0.25, loops));
@@ -82,9 +82,47 @@ public sealed class EngineMessageReaderTests : IAsyncLifetime
     }
 
     [Fact]
+    public void Read_ANumber_IsTheNumberAlsoAfterABadMessage()
+    {
+        AssertReadsAlsoAfterABadMessage(12.5, 1260.25, "text");
+    }
+
+    [Fact]
+    public void Read_AToggle_IsTheToggleAlsoAfterABadMessage()
+    {
+        AssertReadsAlsoAfterABadMessage(true, false, 4.5);
+    }
+
+    [Fact]
+    public void Read_AText_IsTheTextAlsoAfterABadMessage()
+    {
+        AssertReadsAlsoAfterABadMessage("clip A", "clip B", true);
+    }
+
+    [Fact]
+    public void Read_AListOfNumbers_IsTheListAlsoAfterABadMessage()
+    {
+        AssertReadsAlsoAfterABadMessage(new[] { 0.25, 3 }, new[] { 0.5, 4, 1 }, true);
+    }
+
+    [Fact]
+    public void Read_AnotherTypeThanTheMessage_IsNullAndTheRightTypeIsTheValue()
+    {
+        foreach (var text in new[] { "clip A", "clip B" })
+        {
+            Receive(Name, MessagePackSerialization.Serialize(text));
+
+            Assert.Null(_reader.Read<double>(Name));
+            Assert.Null(_reader.Read<bool>(Name));
+            Assert.Null(_reader.Read<double[]>(Name));
+            Assert.Equal(text, _reader.Read<string>(Name).Value);
+        }
+    }
+
+    [Fact]
     public void Read_AfterTheMessagesStopAndComeBack_IsNullThenTheNumbers()
     {
-        Assert.Null(_reader.Read(Name));
+        Assert.Null(_reader.Read<double[]>(Name));
 
         foreach (var loops in new[] { 3, 4 })
         {
@@ -92,7 +130,7 @@ public sealed class EngineMessageReaderTests : IAsyncLifetime
             AssertReads(Name, 0, 0.25, loops);
 
             Wait(501);
-            Assert.Null(_reader.Read(Name));
+            Assert.Null(_reader.Read<double[]>(Name));
         }
     }
 
@@ -115,11 +153,11 @@ public sealed class EngineMessageReaderTests : IAsyncLifetime
         var good = PayloadOf(0.25, 3);
         var payload = new byte[good.Length];
         Receive(Name, payload);
-        Assert.Null(_reader.Read(Name));
+        Assert.Null(_reader.Read<double[]>(Name));
 
         good.CopyTo(payload, 0);
 
-        Assert.Null(_reader.Read(Name));
+        Assert.Null(_reader.Read<double[]>(Name));
     }
 
     [Fact]
@@ -135,12 +173,41 @@ public sealed class EngineMessageReaderTests : IAsyncLifetime
         }
     }
 
+    // The second value comes after a good message, then after a message of another type, then after damaged bytes.
+    private void AssertReadsAlsoAfterABadMessage<T, TOther>(T first, T second, TOther other)
+    {
+        AssertReadsValue(first);
+        AssertReadsValue(second);
+
+        AssertReadsNothing<T>(MessagePackSerialization.Serialize(other));
+        AssertReadsValue(second);
+
+        AssertReadsNothing<T>(MessagePackSerialization.Serialize(first)[..^1]);
+        AssertReadsValue(second);
+    }
+
+    private void AssertReadsValue<T>(T value)
+    {
+        Receive(Name, MessagePackSerialization.Serialize(value));
+
+        Assert.Equal(value, _reader.Read<T>(Name).Value);
+        Assert.Equal(value, _reader.Read<T>(Name).Value);
+    }
+
+    private void AssertReadsNothing<T>(byte[] payload)
+    {
+        Receive(Name, payload);
+
+        Assert.Null(_reader.Read<T>(Name));
+        Assert.Null(_reader.Read<T>(Name));
+    }
+
     private void AssertReads(string name, double ageMilliseconds, params double[] values)
     {
-        var numbers = _reader.Read(name);
+        var numbers = _reader.Read<double[]>(name);
 
         Assert.NotNull(numbers);
-        Assert.Equal(values, numbers.Values);
+        Assert.Equal(values, numbers.Value);
         Assert.Equal(ageMilliseconds, numbers.AgeMilliseconds);
     }
 
