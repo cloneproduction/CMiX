@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2017-2026 CloneProduction Shanghai Company Limited and CMiX contributors
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
+using System.Windows.Input;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Headless;
@@ -147,20 +148,18 @@ internal sealed class MeasuredScreen : IDisposable
         TestWindows.StopPendingTimers();
     }
 
-    // The command of Ctrl+Z, and the layout that it causes.
-    public void Undo()
+    // The command of a key or of a button, and the layout that it causes.
+    public void Run(ICommand command)
     {
-        Assert.True(ViewModel.UndoCommand.CanExecute(null));
-        ViewModel.UndoCommand.Execute(null);
+        Assert.True(command.CanExecute(null));
+        command.Execute(null);
         TestServiceProviderFactory.Pump();
     }
 
-    public void Redo()
-    {
-        Assert.True(ViewModel.RedoCommand.CanExecute(null));
-        ViewModel.RedoCommand.Execute(null);
-        TestServiceProviderFactory.Pump();
-    }
+    // The command of Ctrl+Z.
+    public void Undo() => Run(ViewModel.UndoCommand);
+
+    public void Redo() => Run(ViewModel.RedoCommand);
 
     public void UndoEverything()
     {
