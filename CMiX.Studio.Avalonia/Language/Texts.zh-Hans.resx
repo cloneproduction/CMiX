@@ -3525,6 +3525,12 @@
   <data name="{0} is also the gesture of {1}." xml:space="preserve">
     <value>{0} 也是"{1}"的快捷键。</value>
   </data>
+  <data name="{0} is back." xml:space="preserve">
+    <value>{0} 已恢复。</value>
+  </data>
+  <data name="{0} is lost." xml:space="preserve">
+    <value>{0} 已丢失。</value>
+  </data>
   <data name="{0} late" xml:space="preserve">
     <value>{0} 个延迟</value>
   </data>

@@ -190,7 +190,7 @@ public class EngineListTests
 
         Read(Engine("a", "A"), Engine("b", "B"));
         Assert.Equal(EngineState.Running, StateOf("A"));
-        Assert.NotSame(first, Row("A"));
+        Assert.Same(first, Row("A"));
     }
 
     // The engine is a new peer after a restart.
@@ -760,5 +760,60 @@ public class EngineListTests
         Read(Engine("a", "A") with { Host = "PC-13" }, Engine("b", "B"), Engine("c", "A") with { Host = "PC-12" });
         Assert.Equal("A (PC-13)", row.ShownName);
         Assert.Equal(2, changes);
+    }
+
+    [Fact]
+    public void RemoveLost_OfAnEngineThatRestarts_GivesItsLineBack()
+    {
+        Read(Engine("a", "A"), Engine("b", "B"));
+        var row = Row("B");
+        for (var round = 1; round <= 2; round++)
+        {
+            Read(Engine("a", "A"));
+            list.RemoveLost(row);
+            Read(Engine("a", "A"));
+            Assert.DoesNotContain(row, list.Rows);
+
+            Read(Engine("a", "A"), Engine("restart " + round, "B"));
+            Read(Engine("a", "A"), Engine("restart " + round, "B"));
+            Assert.Same(row, Row("B"));
+            Assert.Contains(row, list.Others);
+            Assert.Equal(EngineState.Running, row.State);
+        }
+    }
+
+    // Two engines with one name on one machine are two engines.
+    [Fact]
+    public void RemoveLost_OfAnEngineThatComesBackWithASecondOne_GivesTheLineToOneOfThem()
+    {
+        Read(Engine("b", "B"));
+        var row = Row("B");
+        Read();
+        list.RemoveLost(row);
+
+        Read(Engine("b", "B"));
+        Read(Engine("b", "B"), Engine("second", "B"));
+        Read(Engine("b", "B"), Engine("second", "B"));
+
+        Assert.Equal(2, list.Rows.Distinct().Count());
+        Assert.Same(row, list.Rows[0]);
+    }
+
+    [Fact]
+    public void RemoveLost_OfTooManyEngines_ForgetsTheFirst()
+    {
+        var engines = Enumerable.Range(0, EngineList.MaxRemoved + 1).Select(number => Engine("id " + number, "E" + number)).ToArray();
+        Read(engines);
+        var rows = list.Rows.ToArray();
+        Read();
+        foreach (var row in rows)
+            list.RemoveLost(row);
+
+        Read(engines);
+        Read(engines);
+
+        Assert.NotSame(rows[0], Row("E0"));
+        Assert.Same(rows[1], Row("E1"));
+        Assert.Same(rows[^1], Row(engines[^1].Name));
     }
 }

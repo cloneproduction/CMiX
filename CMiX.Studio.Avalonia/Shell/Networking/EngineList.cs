@@ -18,9 +18,15 @@ public sealed partial class EngineList : ObservableObject
 {
     private const string EngineRole = "engine";
 
+    // With more, the Studio forgets the engine that was removed first.
+    internal const int MaxRemoved = 100;
+
     private readonly SyncTimings timings;
     private readonly TimeProvider time;
     private readonly long start;
+
+    // The lost engines that the user removed, the oldest first.
+    private readonly List<EngineRow> removed = [];
 
     private EngineLateness lateness;
 
@@ -145,13 +151,17 @@ public sealed partial class EngineList : ObservableObject
     // The keys of the engines can be gone at the next reading. Before the first reading, no engine can be missing.
     public void MarkConnectionLost() => isConnectionLost = lastReading is not null;
 
-    // Takes a lost engine out. It gets a new line when it comes back.
+    // Takes the line of a lost engine out. The same line comes back with the engine.
     public void RemoveLost(EngineRow row)
     {
         if (row.State != EngineState.Lost)
             return;
 
         Rows.Remove(row);
+        removed.Add(row);
+        if (removed.Count > MaxRemoved)
+            removed.RemoveAt(0);
+
         ShowSharedNames();
         ShowPrimary();
         ShowOthers([]);
@@ -162,6 +172,7 @@ public sealed partial class EngineList : ObservableObject
     {
         Rows.Clear();
         Others.Clear();
+        removed.Clear();
         lateness = new EngineLateness(timings);
         lastReading = null;
         isConnectionLost = false;
@@ -191,11 +202,11 @@ public sealed partial class EngineList : ObservableObject
             row.Age = TimeSpan.Zero;
     }
 
-    // A restarted engine takes the line that it left. Else the engine is new.
+    // A restarted engine takes the line that it left, also a line that the user removed. Else the engine is new.
     private void AddEngine(PeerInfo engine, TimeSpan now)
     {
         var left = Rows.Where(row => !IsInLastReading(row) && row.IsSameEngine(engine.Name, engine.Host)).MaxBy(row => row.LastSeenAt);
-        var row = left ?? new EngineRow();
+        var row = left ?? TakeRemoved(engine) ?? new EngineRow();
         row.PeerID = engine.PeerID;
         row.LastAppliedId = engine.LastAppliedId;
         row.AppearedAt = now;
@@ -204,6 +215,15 @@ public sealed partial class EngineList : ObservableObject
         ShowEngine(row, engine, now);
         if (left is null)
             Rows.Add(row);
+    }
+
+    private EngineRow? TakeRemoved(PeerInfo engine)
+    {
+        var row = removed.FindLast(row => row.IsSameEngine(engine.Name, engine.Host));
+        if (row is not null)
+            removed.Remove(row);
+
+        return row;
     }
 
     private void ShowEngine(EngineRow row, PeerInfo engine, TimeSpan now)

@@ -106,6 +106,9 @@ public sealed class EngineRow : ObservableObject
     // The age counts from here at the earliest.
     internal TimeSpan AgeStart { get; set; }
 
+    // True from the line of the Log that says the loss to the one that says the return.
+    internal bool IsLossLogged { get; set; }
+
     internal bool IsPrimary => Report is { IsPrimary: true };
 
     internal bool IsSameEngine(string otherName, string otherHost) => Name == otherName && Host == otherHost;

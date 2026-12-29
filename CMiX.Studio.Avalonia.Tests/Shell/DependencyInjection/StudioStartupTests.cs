@@ -23,7 +23,7 @@ using Xunit;
 namespace CMiX.Studio.Avalonia.Tests.Shell.DependencyInjection;
 
 // The start of the Studio, with an in-memory store, so no test connects to Redis.
-public class StudioStartupTests : IDisposable
+public class StudioStartupTests : IAsyncLifetime
 {
     private readonly FakeTimeProvider time = new();
     private readonly IServiceProvider provider;
@@ -37,11 +37,16 @@ public class StudioStartupTests : IDisposable
         });
     }
 
-    public void Dispose()
+    public Task InitializeAsync() => Task.CompletedTask;
+
+    // A peer that still posts after its test can break the dispatcher of the next test.
+    public async Task DisposeAsync()
     {
         provider.GetRequiredService<AutoSave>().Detach();
         provider.GetRequiredService<NetworkStatus>().Detach();
-        provider.GetRequiredService<SyncPeer>().Stop();
+        var peer = provider.GetRequiredService<SyncPeer>();
+        peer.Stop();
+        await peer.Stopped;
         provider.GetRequiredService<TempFolder>().Dispose();
         TestServiceProviderFactory.RemoveSettingsFolderOf(provider.GetRequiredService<StudioSettingsFile>());
     }

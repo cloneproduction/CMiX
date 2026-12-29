@@ -10,6 +10,7 @@ using CMiX.Foundation.Networking;
 using CMiX.Foundation.Networking.Messages;
 using CMiX.Foundation.Networking.Store;
 using CMiX.Studio.Avalonia.Language;
+using CMiX.Studio.Avalonia.Shell.Logs;
 using CMiX.Studio.Avalonia.Shell.Networking;
 using CMiX.Studio.Avalonia.Shell.Settings;
 using CMiX.Studio.Avalonia.Tests.Support;
@@ -19,7 +20,7 @@ using Xunit;
 namespace CMiX.Studio.Avalonia.Tests.Shell.Networking;
 
 // The clock moves only when a test moves it. The peer runs on an in-memory store, and a short interval makes its readings come fast.
-public class NetworkStatusTests : IDisposable
+public class NetworkStatusTests : IAsyncLifetime
 {
     private const int FirstPort = 7001;
     private const int OtherPort = 7002;
@@ -46,10 +47,14 @@ public class NetworkStatusTests : IDisposable
         status = provider.GetRequiredService<NetworkStatus>();
     }
 
-    public void Dispose()
+    public Task InitializeAsync() => Task.CompletedTask;
+
+    // A peer that still posts after its test can break the dispatcher of the next test.
+    public async Task DisposeAsync()
     {
         status.Detach();
         peer.Stop();
+        await peer.Stopped;
         TestServiceProviderFactory.RemoveSettingsFolderOf(provider.GetRequiredService<StudioSettingsFile>());
         provider.GetRequiredService<TempFolder>().Dispose();
     }
@@ -86,7 +91,7 @@ public class NetworkStatusTests : IDisposable
     private void Read(StreamPosition tail, params PeerInfo[] engines)
     {
         TickFor(2);
-        status.Engines.AddReading(new PeersListedEventArgs(engines, tail));
+        status.AddReading(new PeersListedEventArgs(engines, tail));
         status.Tick();
     }
 
@@ -100,6 +105,8 @@ public class NetworkStatusTests : IDisposable
     }
 
     private static PeerInfo AtTheEnd(PeerInfo engine) => engine with { LastAppliedId = new StreamPosition(1000, 0) };
+
+    private EngineState StateOf(string name) => status.Engines.Rows.Single(row => row.Name == name).State;
 
     private string[] ShownProblems() => status.Problems.Select(problem => problem.Text).ToArray();
 
@@ -153,6 +160,10 @@ public class NetworkStatusTests : IDisposable
             peer.SendMessage(new MessageValueChanged());
         Dispatcher.UIThread.RunJobs();
     }
+
+    // Each line of the Log, with its level. The Log counts an entry that comes again at once.
+    private string[] Lines() =>
+        provider.GetRequiredService<Log>().All.SelectMany(entry => Enumerable.Repeat($"{entry.Level}: {entry.Text}", entry.Count)).ToArray();
 
     private void AssertNoProblem() => Assert.Empty(ShownProblems());
 
@@ -487,6 +498,195 @@ public class NetworkStatusTests : IDisposable
         Assert.Equal(1, opened);
     }
 
+    // The lines of the Log.
+
+    [AvaloniaFact]
+    public void Log_OfAnEngineThatIsLostAndBack_GetsOneLineForEach()
+    {
+        var expected = new List<string>();
+        for (var round = 1; round <= 2; round++)
+        {
+            Read(PrimaryEngine("A"), Engine("B"));
+            Read(PrimaryEngine("A"), Engine("B"));
+            Assert.Equal(expected, Lines());
+
+            Read(PrimaryEngine("A"));
+            Read(PrimaryEngine("A"));
+            Read(PrimaryEngine("A"));
+            expected.Add("Warning: B is lost.");
+            Assert.Equal(expected, Lines());
+
+            Read(PrimaryEngine("A"), Engine("B"));
+            Read(PrimaryEngine("A"), Engine("B"));
+            expected.Add("Info: B is back.");
+            Assert.Equal(expected, Lines());
+        }
+    }
+
+    [AvaloniaFact]
+    public void Log_OfTheEnginesOfOneReading_GetsOneLineForEachEngine()
+    {
+        var engines = Enumerable.Range(1, 43).Select(number => Engine($"DL-WALL-{number:00}")).ToArray();
+        Read(engines);
+        Read(engines);
+
+        Read();
+        Read();
+
+        Assert.Equal(engines.Select(engine => $"Warning: {engine.Name} is lost."), Lines());
+    }
+
+    // Two engines with one name on one machine are two engines.
+    [AvaloniaFact]
+    public void Log_OfTwoEnginesWithOneName_TellsOnlyTheLostOne()
+    {
+        var first = Engine("A") with { PeerID = "first" };
+        var second = Engine("A") with { PeerID = "second" };
+        for (var reading = 0; reading < 6; reading++)
+            Read(first, second);
+
+        Read(first);
+        Read(first);
+        status.RemoveLostCommand.Execute(status.Engines.Rows.Single(row => row.State == EngineState.Lost));
+        Read(first);
+        Read(first);
+
+        Assert.Equal(["Warning: A (PC-A) is lost."], Lines());
+    }
+
+    [AvaloniaFact]
+    public void Log_OfALossWithAnOutageInIt_GetsNoSecondLine()
+    {
+        Read(PrimaryEngine("A"), Engine("B"));
+        Read(PrimaryEngine("A"));
+
+        for (var round = 1; round <= 2; round++)
+        {
+            status.Engines.MarkConnectionLost();
+            Read(PrimaryEngine("A"));
+            Assert.Equal(EngineState.Unknown, StateOf("B"));
+            for (var reading = 0; reading < 12; reading++)
+                Read(PrimaryEngine("A"));
+            Assert.Equal(EngineState.Lost, StateOf("B"));
+        }
+
+        Assert.Equal(["Warning: B is lost."], Lines());
+
+        status.Engines.MarkConnectionLost();
+        Read(PrimaryEngine("A"));
+        Read(PrimaryEngine("A"), Engine("B"));
+        Read(PrimaryEngine("A"), Engine("B"));
+        Assert.Equal(["Warning: B is lost.", "Info: B is back."], Lines());
+    }
+
+    [AvaloniaFact]
+    public void Log_OfAnOutage_GetsALineOnlyForTheEngineThatStaysAway()
+    {
+        for (var round = 1; round <= 2; round++)
+        {
+            Read(PrimaryEngine("A"), Engine("B"), Engine("C" + round));
+            status.Engines.MarkConnectionLost();
+            TickFor(8);
+            Read();
+            Read(PrimaryEngine("A"));
+            Read(PrimaryEngine("A"), Engine("B"));
+            Assert.Equal(round - 1, Lines().Length);
+
+            for (var reading = 0; reading < 10; reading++)
+                Read(PrimaryEngine("A"), Engine("B"));
+            Assert.Equal(Enumerable.Range(1, round).Select(number => $"Warning: C{number} is lost."), Lines());
+        }
+    }
+
+    [AvaloniaFact]
+    public void Log_OfAnEngineThatWasRemoved_SaysThatItIsBack()
+    {
+        for (var round = 1; round <= 2; round++)
+        {
+            Read(PrimaryEngine("A"), Engine("B"));
+            Read(PrimaryEngine("A"));
+            status.RemoveLostCommand.Execute(status.Engines.Rows.Single(row => row.Name == "B"));
+            Read(PrimaryEngine("A"));
+            Read(PrimaryEngine("A"));
+            Assert.Equal(2 * round - 1, Lines().Length);
+
+            // A restart gives the engine a new key.
+            var restarted = Engine("B") with { PeerID = "restart " + round };
+            Read(PrimaryEngine("A"), restarted);
+            Read(PrimaryEngine("A"), restarted);
+            Assert.Equal(2 * round, Lines().Length);
+            Assert.Equal("Info: B is back.", Lines()[^1]);
+        }
+    }
+
+    // The new key comes before the old one ends, or takes the line in the same reading.
+    [AvaloniaFact]
+    public void Log_OfARestartBeforeALoss_GetsNoLine()
+    {
+        for (var round = 1; round <= 2; round++)
+        {
+            var old = Engine("B") with { PeerID = "old " + round };
+            var next = Engine("B") with { PeerID = "next " + round };
+            Read(PrimaryEngine("A"), old);
+            Read(PrimaryEngine("A"), old, next);
+            Read(PrimaryEngine("A"), next);
+            Read(PrimaryEngine("A"), next);
+        }
+
+        Assert.Empty(Lines());
+    }
+
+    [AvaloniaFact]
+    public void Log_OfARestartAfterALoss_SaysThatItIsBack()
+    {
+        Read(PrimaryEngine("A"), Engine("B"));
+        for (var round = 1; round <= 2; round++)
+        {
+            Read(PrimaryEngine("A"));
+            Read(PrimaryEngine("A"));
+            var restarted = Engine("B") with { PeerID = "restart " + round };
+            Read(PrimaryEngine("A"), restarted);
+            Read(PrimaryEngine("A"), restarted);
+        }
+
+        Assert.Equal(["Warning: B is lost.", "Info: B is back.", "Warning: B is lost.", "Info: B is back."], Lines());
+    }
+
+    [AvaloniaTheory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void Log_OfAnotherRedis_ForgetsTheLosses(bool isRemoved)
+    {
+        for (var round = 1; round <= 2; round++)
+        {
+            Read(PrimaryEngine("A"), Engine("B"), Engine("C"));
+            Read(PrimaryEngine("A"), Engine("C"));
+            if (isRemoved)
+                status.RemoveLostCommand.Execute(status.Engines.Rows.Single(row => row.Name == "B"));
+
+            status.Engines.Clear();
+            Read();
+            Read(PrimaryEngine("A"), Engine("B"));
+            Read(PrimaryEngine("A"), Engine("B"));
+
+            Assert.Equal(Enumerable.Repeat("Warning: B is lost.", round), Lines());
+        }
+    }
+
+    [AvaloniaFact]
+    public async Task Log_OfThePeer_GetsTheLines()
+    {
+        await StartInSyncAsync();
+        await WriteEngineAsync(FirstPort, "DL-WALL-23");
+        await UntilAsync(() => status.EnginesText == "1 running");
+
+        await RemoveEngineAsync(FirstPort, "DL-WALL-23");
+        await WriteEngineAsync(FirstPort, "DL-WALL-23");
+        await UntilAsync(() => status.EnginesText == "1 running");
+
+        Assert.Equal(["Warning: DL-WALL-23 is lost.", "Info: DL-WALL-23 is back."], Lines());
+    }
+
     // The start and the stop.
 
     [AvaloniaFact]
@@ -525,7 +725,8 @@ public class NetworkStatusTests : IDisposable
     public void Attach_TheTimer_RepeatsEachSecond()
     {
         var recorder = new PeriodRecorder();
-        var recorded = new NetworkStatus(peer, recorder, provider.GetRequiredService<LanguageWatcher>(), provider.GetRequiredService<Preferences>());
+        var recorded = new NetworkStatus(peer, recorder, provider.GetRequiredService<LanguageWatcher>(),
+            provider.GetRequiredService<Preferences>(), provider.GetRequiredService<Log>());
 
         recorded.Attach();
         recorded.Detach();

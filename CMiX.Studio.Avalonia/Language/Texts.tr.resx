@@ -3525,6 +3525,12 @@ Bir öğe yalnızca bir gruba ait olabilir. Önce öğeyi diğer sahnelerden kal
   <data name="{0} is also the gesture of {1}." xml:space="preserve">
     <value>{0} aynı zamanda şunun kısayoludur: {1}.</value>
   </data>
+  <data name="{0} is back." xml:space="preserve">
+    <value>{0} geri geldi.</value>
+  </data>
+  <data name="{0} is lost." xml:space="preserve">
+    <value>{0} kayıp.</value>
+  </data>
   <data name="{0} late" xml:space="preserve">
     <value>{0} gecikmeli</value>
   </data>

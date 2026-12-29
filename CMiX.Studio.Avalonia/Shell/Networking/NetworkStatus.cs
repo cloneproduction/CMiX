@@ -12,6 +12,7 @@ using Avalonia.Threading;
 using CMiX.Foundation.Networking;
 using CMiX.Foundation.Networking.Status;
 using CMiX.Studio.Avalonia.Language;
+using CMiX.Studio.Avalonia.Shell.Logs;
 using CMiX.Studio.Avalonia.Shell.Settings;
 using CMiX.UI.Language;
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -30,6 +31,7 @@ public sealed partial class NetworkStatus : ObservableObject
     private readonly TimeProvider time;
     private readonly LanguageWatcher languageWatcher;
     private readonly Preferences preferences;
+    private readonly Log log;
     private readonly TrafficHistory traffic = new();
     private readonly NetworkProblem syncError = new(NetworkProblemKind.SyncError);
     private readonly NetworkProblem lost = new(NetworkProblemKind.Lost);
@@ -82,12 +84,13 @@ public sealed partial class NetworkStatus : ObservableObject
     [ObservableProperty]
     private IReadOnlyList<double> trafficValues = [];
 
-    public NetworkStatus(SyncPeer peer, TimeProvider time, LanguageWatcher languageWatcher, Preferences preferences)
+    public NetworkStatus(SyncPeer peer, TimeProvider time, LanguageWatcher languageWatcher, Preferences preferences, Log log)
     {
         Peer = peer;
         this.time = time;
         this.languageWatcher = languageWatcher;
         this.preferences = preferences;
+        this.log = log;
         Engines = new EngineList(peer.Timings, time);
         options = peer.Options;
         Show();
@@ -159,10 +162,30 @@ public sealed partial class NetworkStatus : ObservableObject
             Tick();
     }
 
-    private void OnPeersListed(object? sender, PeersListedEventArgs e)
+    private void OnPeersListed(object? sender, PeersListedEventArgs e) => AddReading(e);
+
+    internal void AddReading(PeersListedEventArgs reading)
     {
-        Engines.AddReading(e);
+        Engines.AddReading(reading);
+        foreach (var row in Engines.Rows)
+            LogChange(row);
+
         Show();
+    }
+
+    // Unknown says nothing: an engine that is lost before and after it is one loss.
+    private void LogChange(EngineRow row)
+    {
+        if (row.State == EngineState.Lost && !row.IsLossLogged)
+        {
+            row.IsLossLogged = true;
+            log.Warning(UiText.Format("{0} is lost.", row.ShownName));
+        }
+        else if (row.State is not (EngineState.Lost or EngineState.Unknown) && row.IsLossLogged)
+        {
+            row.IsLossLogged = false;
+            log.Info(UiText.Format("{0} is back.", row.ShownName));
+        }
     }
 
     private void OnLanguageChanged(object? sender, EventArgs e) => Show();
