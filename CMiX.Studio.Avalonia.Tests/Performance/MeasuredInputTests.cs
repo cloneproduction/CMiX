@@ -85,6 +85,49 @@ public class MeasuredInputTests : IDisposable
         Assert.Equal([PointerUpdateKind.MiddleButtonPressed, PointerUpdateKind.MiddleButtonReleased], buttons);
     }
 
+    [AvaloniaFact]
+    public void ShiftClick_OnAControl_HoldsShift()
+    {
+        var modifiers = new List<KeyModifiers>();
+        counter.PointerPressed += (_, e) => modifiers.Add(e.KeyModifiers);
+        counter.PointerReleased += (_, e) => modifiers.Add(e.KeyModifiers);
+
+        new MeasuredInput(window).ShiftClick(new Point(50, 50));
+        TestServiceProviderFactory.Pump();
+
+        Assert.Equal([KeyModifiers.Shift, KeyModifiers.Shift], modifiers);
+    }
+
+    [AvaloniaFact]
+    public void WheelDown_OverAControl_ReachesItAndDrawsNoFrame()
+    {
+        var steps = new List<Vector>();
+        counter.PointerWheelChanged += (_, e) => steps.Add(e.Delta);
+        var before = counter.Frames;
+
+        new MeasuredInput(window).WheelDown(new Point(50, 50));
+        TestServiceProviderFactory.Pump();
+
+        Assert.Equal([new Vector(0, -1)], steps);
+        Assert.Equal(before, counter.Frames);
+    }
+
+    [AvaloniaFact]
+    public void Type_OnTheFocusedControl_ReachesItAndDrawsNoFrame()
+    {
+        counter.Focus();
+        TreeDragMouse.Render(window);
+        var texts = new List<string?>();
+        counter.TextInput += (_, e) => texts.Add(e.Text);
+        var before = counter.Frames;
+
+        new MeasuredInput(window).Type("a");
+        TestServiceProviderFactory.Pump();
+
+        Assert.Equal(["a"], texts);
+        Assert.Equal(before, counter.Frames);
+    }
+
     // The reason for this class.
     [AvaloniaFact]
     public void MouseMove_OfTheHeadlessExtensions_DrawsAFrame()

@@ -12,7 +12,6 @@ using CMiX.Core.Prefabs;
 using CMiX.Core.Texturing.Filters;
 using CMiX.Foundation;
 using CMiX.Studio.Avalonia.Tests.Support;
-using CMiX.Studio.Avalonia.Tree.Nodes;
 using CMiX.Studio.Avalonia.Views.Texturing;
 using CMiX.UI.Controls.Collection;
 using CMiX.UI.Controls.Parts;
@@ -45,14 +44,8 @@ public class InspectorMeasureTests
 
     private sealed class Measures(MeasuredScreen screen, Action<IReadOnlyList<ActionMeasure>> run)
     {
-        private const double ClickX = 130;
-
-        // Two clicks at one point are a double click, so each click is beside the one before.
-        private const double ClickStep = 10;
-
         private readonly Layer layer = MeasuredScreen.LayersOf(screen.Compositions[0])[0];
         private readonly Layer other = MeasuredScreen.LayersOf(screen.Compositions[0])[1];
-        private int clicks;
 
         private ContentControl Editor => screen.Inspector.FindControl<ContentControl>("editor")!;
 
@@ -106,8 +99,7 @@ public class InspectorMeasureTests
                         Inspect(shown);
                     AssertShows(shown);
                     screen.UndoManager.Clear();
-                    point = PointOf(node);
-                    MoveTo(point);
+                    point = screen.PointAt(node);
                     viewsBefore = screen.Inspector.EditorViewsBuilt;
                 },
                 () =>
@@ -132,7 +124,7 @@ public class InspectorMeasureTests
             var card = CardOf(modulators.ManagerData.Items[1]);
             var name = card.HeaderToggle!.GetVisualDescendants().OfType<TextBlock>().First(text => text.Name == "textDisplay");
             var point = PointInViewOf(name);
-            MoveTo(point);
+            screen.MoveTo(point);
             run([Measure("Click a modulator in the inspector, after another modulator",
                 () =>
                 {
@@ -163,7 +155,7 @@ public class InspectorMeasureTests
             var body = section.GetVisualDescendants().OfType<PanelCollapse>().First();
             CloseAtOnce(section, body);
             var point = PointInViewOf(chevron);
-            MoveTo(point);
+            screen.MoveTo(point);
             run([Measure($"Open {name}",
                 () =>
                 {
@@ -207,27 +199,11 @@ public class InspectorMeasureTests
             AssertShows(item);
         }
 
-        private Point PointOf(TreeNode node)
-        {
-            screen.ScrollToTop(node);
-            screen.Settle();
-            clicks++;
-            var place = screen.View.Entries.Layout.PlaceOf(TreeKeys.Of(node))!;
-            return screen.View.Entries.TranslatePoint(new Point(ClickX + clicks % 2 * ClickStep, place.Y + place.EntryHeight / 2), screen.Window)!.Value;
-        }
-
         private Point PointInViewOf(Control part)
         {
             part.BringIntoView();
             screen.Settle();
             return screen.Window.CenterOf(part);
-        }
-
-        private void MoveTo(Point point)
-        {
-            screen.Input.Move(point);
-            TestServiceProviderFactory.Pump();
-            TestWindows.StopPendingTimers();
         }
 
         private void Settle()

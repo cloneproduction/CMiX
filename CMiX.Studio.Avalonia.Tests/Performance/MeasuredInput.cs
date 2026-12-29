@@ -14,8 +14,10 @@ internal sealed class MeasuredInput
     private readonly Action<Point, RawInputModifiers> move;
     private readonly Action<Point, MouseButton, RawInputModifiers> press;
     private readonly Action<Point, MouseButton, RawInputModifiers> release;
+    private readonly Action<Point, Vector, RawInputModifiers> wheel;
     private readonly Action<Key, RawInputModifiers, PhysicalKey, string?> pressKey;
     private readonly Action<Key, RawInputModifiers, PhysicalKey, string?> releaseKey;
+    private readonly Action<string> type;
 
     public MeasuredInput(Window window)
     {
@@ -23,8 +25,10 @@ internal sealed class MeasuredInput
         move = ActionOf<Action<Point, RawInputModifiers>>(platform, "MouseMove");
         press = ActionOf<Action<Point, MouseButton, RawInputModifiers>>(platform, "MouseDown");
         release = ActionOf<Action<Point, MouseButton, RawInputModifiers>>(platform, "MouseUp");
+        wheel = ActionOf<Action<Point, Vector, RawInputModifiers>>(platform, "MouseWheel");
         pressKey = ActionOf<Action<Key, RawInputModifiers, PhysicalKey, string?>>(platform, "KeyPress");
         releaseKey = ActionOf<Action<Key, RawInputModifiers, PhysicalKey, string?>>(platform, "KeyRelease");
+        type = ActionOf<Action<string>>(platform, "TextInput");
     }
 
     public void Move(Point point) => move(point, RawInputModifiers.None);
@@ -47,6 +51,19 @@ internal sealed class MeasuredInput
         press(point, MouseButton.Middle, RawInputModifiers.None);
         release(point, MouseButton.Middle, RawInputModifiers.None);
     }
+
+    // The click that selects each entry from the selected one to this one.
+    public void ShiftClick(Point point)
+    {
+        press(point, MouseButton.Left, RawInputModifiers.Shift);
+        release(point, MouseButton.Left, RawInputModifiers.Shift);
+    }
+
+    // One step of the wheel towards the user.
+    public void WheelDown(Point point) => wheel(point, new Vector(0, -1), RawInputModifiers.None);
+
+    // The text goes to the focused control.
+    public void Type(string text) => type(text);
 
     public void PressKey(Key key, PhysicalKey physicalKey)
     {

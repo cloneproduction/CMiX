@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2017-2026 CloneProduction Shanghai Company Limited and CMiX contributors
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
+using Avalonia;
 using Avalonia.Headless;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
@@ -26,7 +27,13 @@ namespace CMiX.Studio.Avalonia.Tests.Performance;
 // The main window with an opened fake project: the tree on the left, the inspector on the right. Every entry is closed at the start.
 internal sealed class MeasuredScreen : IDisposable
 {
+    private const double ClickX = 130;
+
+    // Two clicks at one point are a double click, so each click is beside the one before.
+    private const double ClickStep = 10;
+
     private readonly TestWindows windows;
+    private int clicks;
 
     private MeasuredScreen(TestWindows windows, MeasuredProject project, IServiceProvider provider, MainWindow window, Main viewModel)
     {
@@ -102,6 +109,25 @@ internal sealed class MeasuredScreen : IDisposable
         Window.UpdateLayout();
         View.Context.ScrollTo(View.Entries.Bounds.Y + View.Entries.Layout.PlaceOf(TreeKeys.Of(node))!.Y - 2 * View.Entries.Sizes.Pitch);
         Window.UpdateLayout();
+    }
+
+    // The entry is near the top of the view and the pointer is on its name, with no hold timer of an earlier press. Gives the point of the click.
+    public Point PointAt(TreeNode node)
+    {
+        ScrollToTop(node);
+        Settle();
+        clicks++;
+        var place = View.Entries.Layout.PlaceOf(TreeKeys.Of(node))!;
+        var point = View.Entries.TranslatePoint(new Point(ClickX + clicks % 2 * ClickStep, place.Y + place.EntryHeight / 2), Window)!.Value;
+        MoveTo(point);
+        return point;
+    }
+
+    public void MoveTo(Point point)
+    {
+        Input.Move(point);
+        TestServiceProviderFactory.Pump();
+        TestWindows.StopPendingTimers();
     }
 
     // The command of Ctrl+Z, and the layout that it causes.
