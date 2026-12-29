@@ -13,8 +13,8 @@ public class TextsFileTests
 {
     private static readonly Regex Place = new(@"\{(\d+)", RegexOptions.Compiled);
 
-    private static string FileText() =>
-        File.ReadAllText(Path.Combine(SourceTree.Root(), "CMiX.Studio.Avalonia", "Language", "Texts.zh-Hans.resx"));
+    private static string FileText(string file) =>
+        File.ReadAllText(Path.Combine(SourceTree.Root(), "CMiX.Studio.Avalonia", "Language", file));
 
     private static List<(string Key, string Word)> Read(string resx) =>
         XDocument.Parse(resx, LoadOptions.PreserveWhitespace).Root!.Elements("data")
@@ -70,14 +70,16 @@ public class TextsFileTests
         "<root>" + string.Concat(keysAndWords.Chunk(2).Select(entry =>
             $"""<data name="{entry[0]}" xml:space="preserve"><value>{entry[1]}</value></data>""")) + "</root>";
 
-    [Fact]
-    public void Faults_OfTheChineseFile_AreNone()
+    [Theory]
+    [InlineData("Texts.zh-Hans.resx")]
+    [InlineData("Texts.tr.resx")]
+    public void Faults_OfAFileOfTheStudio_AreNone(string file)
     {
-        var text = FileText();
+        var text = FileText(file);
         var faults = Faults(text);
 
         Assert.True(Read(text).Count > 0, "No word was found. The scan is broken.");
-        Assert.True(faults.Count == 0, "Correct these words of Texts.zh-Hans.resx:"
+        Assert.True(faults.Count == 0, $"Correct these words of {file}:"
             + Environment.NewLine + string.Join(Environment.NewLine, faults));
     }
 

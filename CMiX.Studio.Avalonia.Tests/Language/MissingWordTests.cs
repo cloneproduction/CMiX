@@ -2,18 +2,21 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 using System.Security;
+using System.Xml.Linq;
 using Avalonia.Headless.XUnit;
-using CMiX.Studio.Avalonia.Language;
 using CMiX.Studio.Avalonia.Tests.Support;
 using CMiX.UI.Language;
 using Xunit;
 
 namespace CMiX.Studio.Avalonia.Tests.Language;
 
-// Each English text of CMiX has a Chinese word, or it is a name that stays in English.
+// Each English text of CMiX has a word in each other language, or it is a name that stays in English.
 public class MissingWordTests
 {
-    private const string WordsFile = "CMiX.Studio.Avalonia/Language/Texts.zh-Hans.resx";
+    // A word can be the same as in English: Tempo is Tempo in Turkish. So each key gets a word that no text has.
+    private static TextTable KeysOf(string wordsFile) =>
+        new(XDocument.Load(Path.Combine(SourceTree.Root(), wordsFile)).Root!.Elements("data")
+            .Select(data => KeyValuePair.Create(data.Attribute("name")!.Value, "⟦word⟧")));
 
     // The line of the file of words, with an empty place for the word.
     private static string LineToAdd(string text) =>
@@ -34,17 +37,19 @@ public class MissingWordTests
             .OrderBy(group => group.Key, StringComparer.OrdinalIgnoreCase)
             .ToList();
 
-    [AvaloniaFact]
-    public void Words_EveryTextOfCMiX_HasAWord()
+    [AvaloniaTheory]
+    [InlineData("CMiX.Studio.Avalonia/Language/Texts.zh-Hans.resx")]
+    [InlineData("CMiX.Studio.Avalonia/Language/Texts.tr.resx")]
+    public void Words_EveryTextOfCMiX_HasAWord(string wordsFile)
     {
         var texts = ShownTexts.All();
 
-        var missing = Missing(texts, LanguageChoice.Chinese.Table())
+        var missing = Missing(texts, KeysOf(wordsFile))
             .Select(text => $"{LineToAdd(text.Key)}    ({text.First()})")
             .ToList();
 
         Assert.True(texts.Count > 1000, $"Only {texts.Count} texts were found. The search is broken.");
-        Assert.True(missing.Count == 0, $"Add these lines to {WordsFile} in the order of the names, with the Chinese word in <value>. "
+        Assert.True(missing.Count == 0, $"Add these lines to {wordsFile} in the order of the names, with the word in <value>. "
             + "A name that stays in English goes to NamesInEnglish, with its reason:"
             + Environment.NewLine + string.Join(Environment.NewLine, missing));
     }

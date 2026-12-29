@@ -30,8 +30,9 @@ public sealed class LanguageChoice
 
     public static LanguageChoice English { get; } = new("en", "English");
     public static LanguageChoice Chinese { get; } = new("zh-Hans", "简体中文");
+    public static LanguageChoice Turkish { get; } = new("tr", "Türkçe");
 
-    public static IReadOnlyList<LanguageChoice> All { get; } = [English, Chinese];
+    public static IReadOnlyList<LanguageChoice> All { get; } = [English, Chinese, Turkish];
 
     // The words of the language. Another language than English gives TextTable.English only when its file is not there.
     public TextTable Table()

@@ -1,0 +1,3543 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <!-- The Turkish words. The key is the English text. Keep the keys in alphabetical order: TextsFileTests checks it. -->
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms</value>
+  </resheader>
+  <data name="&quot;{0}&quot; cannot take &quot;{1}&quot;" xml:space="preserve">
+    <value>"{0}" şunu alamaz: "{1}"</value>
+  </data>
+  <data name="&quot;{0}&quot; is already in {1}" xml:space="preserve">
+    <value>"{0}" zaten {1} içinde</value>
+  </data>
+  <data name="(Unsaved)" xml:space="preserve">
+    <value>(Kaydedilmedi)</value>
+  </data>
+  <data name="1 device linked" xml:space="preserve">
+    <value>1 cihaz bağlı</value>
+  </data>
+  <data name="a camera" xml:space="preserve">
+    <value>bir kamera</value>
+  </data>
+  <data name="a fullscreen quad" xml:space="preserve">
+    <value>bir tam ekran dörtgeni</value>
+  </data>
+  <data name="a group" xml:space="preserve">
+    <value>bir grup</value>
+  </data>
+  <data name="a light" xml:space="preserve">
+    <value>bir ışık</value>
+  </data>
+  <data name="A preset name can not hold &quot;{0}&quot;." xml:space="preserve">
+    <value>Ön ayar adında "{0}" bulunamaz.</value>
+  </data>
+  <data name="a scene" xml:space="preserve">
+    <value>bir sahne</value>
+  </data>
+  <data name="a text" xml:space="preserve">
+    <value>bir metin</value>
+  </data>
+  <data name="About CMiX" xml:space="preserve">
+    <value>CMiX Hakkında</value>
+  </data>
+  <data name="Add" xml:space="preserve">
+    <value>Ekle</value>
+  </data>
+  <data name="Add Alpha" xml:space="preserve">
+    <value>Alfa Ekle</value>
+  </data>
+  <data name="Add Assets: {0}" xml:space="preserve">
+    <value>Varlık Ekle: {0}</value>
+  </data>
+  <data name="Add Background" xml:space="preserve">
+    <value>Arka Plan Ekle</value>
+  </data>
+  <data name="Add Displacement Map" xml:space="preserve">
+    <value>Yer Değiştirme Haritası Ekle</value>
+  </data>
+  <data name="Add Explode Map" xml:space="preserve">
+    <value>Patlatma Haritası Ekle</value>
+  </data>
+  <data name="Add Filter" xml:space="preserve">
+    <value>Filtre Ekle</value>
+  </data>
+  <data name="Add Flow Map" xml:space="preserve">
+    <value>Akış Haritası Ekle</value>
+  </data>
+  <data name="Add Glyphs" xml:space="preserve">
+    <value>Glif Ekle</value>
+  </data>
+  <data name="Add Hatch" xml:space="preserve">
+    <value>Tarama Ekle</value>
+  </data>
+  <data name="Add Height Map" xml:space="preserve">
+    <value>Yükseklik Haritası Ekle</value>
+  </data>
+  <data name="Add Map" xml:space="preserve">
+    <value>Harita Ekle</value>
+  </data>
+  <data name="Add Mask" xml:space="preserve">
+    <value>Maske Ekle</value>
+  </data>
+  <data name="Add Match" xml:space="preserve">
+    <value>Eşleşme Ekle</value>
+  </data>
+  <data name="Add Modifier" xml:space="preserve">
+    <value>Değiştirici Ekle</value>
+  </data>
+  <data name="Add Modulator" xml:space="preserve">
+    <value>Modülatör Ekle</value>
+  </data>
+  <data name="Add Noise Map" xml:space="preserve">
+    <value>Gürültü Haritası Ekle</value>
+  </data>
+  <data name="Add Other" xml:space="preserve">
+    <value>Diğerini Ekle</value>
+  </data>
+  <data name="Add Texture" xml:space="preserve">
+    <value>Doku Ekle</value>
+  </data>
+  <data name="Additional development: bjorn" xml:space="preserve">
+    <value>Ek geliştirme: bjorn</value>
+  </data>
+  <data name="Additive Subtractive" xml:space="preserve">
+    <value>Toplamalı Çıkarmalı</value>
+  </data>
+  <data name="Addon Halo" xml:space="preserve">
+    <value>Addon Hale</value>
+  </data>
+  <data name="Addon Halo White" xml:space="preserve">
+    <value>Addon Beyaz Hale</value>
+  </data>
+  <data name="Address" xml:space="preserve">
+    <value>Adres</value>
+  </data>
+  <data name="Address U" xml:space="preserve">
+    <value>U Adresleme</value>
+  </data>
+  <data name="Address V" xml:space="preserve">
+    <value>V Adresleme</value>
+  </data>
+  <data name="All Below" xml:space="preserve">
+    <value>Alttakilerin Tümü</value>
+  </data>
+  <data name="Alpha" xml:space="preserve">
+    <value>Alfa</value>
+  </data>
+  <data name="Alpha Blend" xml:space="preserve">
+    <value>Alfa Karıştırma</value>
+  </data>
+  <data name="Alpha From" xml:space="preserve">
+    <value>Alfa Kaynağı</value>
+  </data>
+  <data name="Alpha Modifier" xml:space="preserve">
+    <value>Alfa Değiştiricisi</value>
+  </data>
+  <data name="AlphaBlend|Add" xml:space="preserve">
+    <value>Toplama</value>
+  </data>
+  <data name="AlphaBlend|Multiply" xml:space="preserve">
+    <value>Çarpma</value>
+  </data>
+  <data name="AlphaBlend|Normal" xml:space="preserve">
+    <value>Normal</value>
+  </data>
+  <data name="AlphaBlend|Screen" xml:space="preserve">
+    <value>Ekran</value>
+  </data>
+  <data name="Alternate" xml:space="preserve">
+    <value>Dönüşümlü</value>
+  </data>
+  <data name="Ambient Glow" xml:space="preserve">
+    <value>Ortam Parıltısı</value>
+  </data>
+  <data name="Ambient Glow Height Scale" xml:space="preserve">
+    <value>Ortam Parıltısı Yükseklik Ölçeği</value>
+  </data>
+  <data name="Ambient Light" xml:space="preserve">
+    <value>Ortam Işığı</value>
+  </data>
+  <data name="Ambient Occlusion" xml:space="preserve">
+    <value>Ortam Örtülmesi</value>
+  </data>
+  <data name="Amount" xml:space="preserve">
+    <value>Miktar</value>
+  </data>
+  <data name="Amplitude" xml:space="preserve">
+    <value>Genlik</value>
+  </data>
+  <data name="an entity" xml:space="preserve">
+    <value>bir nesne</value>
+  </data>
+  <data name="Anaglyph" xml:space="preserve">
+    <value>Anaglif</value>
+  </data>
+  <data name="Anchor" xml:space="preserve">
+    <value>Bağlantı Noktası</value>
+  </data>
+  <data name="Angle" xml:space="preserve">
+    <value>Açı</value>
+  </data>
+  <data name="Angular" xml:space="preserve">
+    <value>Açısal</value>
+  </data>
+  <data name="Another Studio is on this show: {0} on {1}." xml:space="preserve">
+    <value>Bu gösteride başka bir Studio var: {0} (bilgisayar: {1}).</value>
+  </data>
+  <data name="Applied Messages" xml:space="preserve">
+    <value>Uygulanan İletiler</value>
+  </data>
+  <data name="Area" xml:space="preserve">
+    <value>Alan</value>
+  </data>
+  <data name="Area menu" xml:space="preserve">
+    <value>Alan menüsü</value>
+  </data>
+  <data name="Arrows" xml:space="preserve">
+    <value>Ok tuşları</value>
+  </data>
+  <data name="Ascii" xml:space="preserve">
+    <value>ASCII Karakterleri</value>
+  </data>
+  <data name="Assets" xml:space="preserve">
+    <value>Varlıklar</value>
+  </data>
+  <data name="Assign" xml:space="preserve">
+    <value>Ata</value>
+  </data>
+  <data name="Assign Modulator" xml:space="preserve">
+    <value>Modülatör Ata</value>
+  </data>
+  <data name="Auto Save" xml:space="preserve">
+    <value>Otomatik Kayıt</value>
+  </data>
+  <data name="Auto Save: {0}" xml:space="preserve">
+    <value>Otomatik Kayıt: {0}</value>
+  </data>
+  <data name="Average" xml:space="preserve">
+    <value>Ortalama</value>
+  </data>
+  <data name="Average Luminance" xml:space="preserve">
+    <value>Ortalama Işıklılık</value>
+  </data>
+  <data name="Background" xml:space="preserve">
+    <value>Arka Plan</value>
+  </data>
+  <data name="Background Color" xml:space="preserve">
+    <value>Arka Plan Rengi</value>
+  </data>
+  <data name="Background Subtraction" xml:space="preserve">
+    <value>Arka Plan Çıkarma</value>
+  </data>
+  <data name="Backward" xml:space="preserve">
+    <value>Geriye</value>
+  </data>
+  <data name="Balance" xml:space="preserve">
+    <value>Denge</value>
+  </data>
+  <data name="Barrel Blur Chroma" xml:space="preserve">
+    <value>Fıçı Renk Bulanıklığı</value>
+  </data>
+  <data name="Bass" xml:space="preserve">
+    <value>Bas</value>
+  </data>
+  <data name="Beats" xml:space="preserve">
+    <value>Vuruş</value>
+  </data>
+  <data name="Beats per bar" xml:space="preserve">
+    <value>Ölçü başına vuruş</value>
+  </data>
+  <data name="Bend" xml:space="preserve">
+    <value>Bükme</value>
+  </data>
+  <data name="Bias" xml:space="preserve">
+    <value>Sapma</value>
+  </data>
+  <data name="Billboard" xml:space="preserve">
+    <value>Kameraya Dönük</value>
+  </data>
+  <data name="Billboard Modifier" xml:space="preserve">
+    <value>Kameraya Dönük Değiştiricisi</value>
+  </data>
+  <data name="Bipolar" xml:space="preserve">
+    <value>Çift Kutuplu</value>
+  </data>
+  <data name="Black" xml:space="preserve">
+    <value>Siyah</value>
+  </data>
+  <data name="Black &amp; White" xml:space="preserve">
+    <value>Siyah Beyaz</value>
+  </data>
+  <data name="Blend" xml:space="preserve">
+    <value>Karıştırma</value>
+  </data>
+  <data name="Blend Mode" xml:space="preserve">
+    <value>Karıştırma Modu</value>
+  </data>
+  <data name="BlendMode|Add" xml:space="preserve">
+    <value>Toplama</value>
+  </data>
+  <data name="BlendMode|Divide" xml:space="preserve">
+    <value>Bölme</value>
+  </data>
+  <data name="BlendMode|Freeze" xml:space="preserve">
+    <value>Dondurma</value>
+  </data>
+  <data name="BlendMode|Glow" xml:space="preserve">
+    <value>Parıltı</value>
+  </data>
+  <data name="BlendMode|Heat" xml:space="preserve">
+    <value>Isıtma</value>
+  </data>
+  <data name="BlendMode|Multiply" xml:space="preserve">
+    <value>Çarpma</value>
+  </data>
+  <data name="BlendMode|Normal" xml:space="preserve">
+    <value>Normal</value>
+  </data>
+  <data name="BlendMode|Reflect" xml:space="preserve">
+    <value>Yansıtma</value>
+  </data>
+  <data name="BlendMode|Screen" xml:space="preserve">
+    <value>Ekran</value>
+  </data>
+  <data name="BlendMode|Value" xml:space="preserve">
+    <value>Değer</value>
+  </data>
+  <data name="Blue" xml:space="preserve">
+    <value>Mavi</value>
+  </data>
+  <data name="Blue Shift" xml:space="preserve">
+    <value>Mavi Kayması</value>
+  </data>
+  <data name="Blur" xml:space="preserve">
+    <value>Bulanıklık</value>
+  </data>
+  <data name="Blur Count" xml:space="preserve">
+    <value>Bulanıklık Sayısı</value>
+  </data>
+  <data name="Blur Directional" xml:space="preserve">
+    <value>Yönlü Bulanıklık</value>
+  </data>
+  <data name="Blur Glow" xml:space="preserve">
+    <value>Bulanık Parıltı</value>
+  </data>
+  <data name="Blur Noise" xml:space="preserve">
+    <value>Gürültülü Bulanıklık</value>
+  </data>
+  <data name="Blur Power" xml:space="preserve">
+    <value>Bulanıklık Üssü</value>
+  </data>
+  <data name="Blur Radial 3D" xml:space="preserve">
+    <value>3B Radyal Bulanıklık</value>
+  </data>
+  <data name="Blur Radial Pass" xml:space="preserve">
+    <value>Radyal Bulanıklık</value>
+  </data>
+  <data name="Blur Radius" xml:space="preserve">
+    <value>Bulanıklık Yarıçapı</value>
+  </data>
+  <data name="Bold" xml:space="preserve">
+    <value>Kalın</value>
+  </data>
+  <data name="Bold Italic" xml:space="preserve">
+    <value>Kalın İtalik</value>
+  </data>
+  <data name="Border" xml:space="preserve">
+    <value>Kenarlık</value>
+  </data>
+  <data name="Border Color" xml:space="preserve">
+    <value>Kenarlık Rengi</value>
+  </data>
+  <data name="Bottom" xml:space="preserve">
+    <value>Alt</value>
+  </data>
+  <data name="Bottom Center" xml:space="preserve">
+    <value>Alt Orta</value>
+  </data>
+  <data name="Bottom Left" xml:space="preserve">
+    <value>Sol Alt</value>
+  </data>
+  <data name="Bottom Right" xml:space="preserve">
+    <value>Sağ Alt</value>
+  </data>
+  <data name="Bounce" xml:space="preserve">
+    <value>Sekme</value>
+  </data>
+  <data name="Box" xml:space="preserve">
+    <value>Kutu</value>
+  </data>
+  <data name="Brightness" xml:space="preserve">
+    <value>Parlaklık</value>
+  </data>
+  <data name="Bubble Noise" xml:space="preserve">
+    <value>Kabarcık Gürültüsü</value>
+  </data>
+  <data name="Bump" xml:space="preserve">
+    <value>Kabartı</value>
+  </data>
+  <data name="Bump Amount" xml:space="preserve">
+    <value>Kabartı Miktarı</value>
+  </data>
+  <data name="Bump Gamma" xml:space="preserve">
+    <value>Kabartı Gaması</value>
+  </data>
+  <data name="Camera" xml:space="preserve">
+    <value>Kamera</value>
+  </data>
+  <data name="Cameras" xml:space="preserve">
+    <value>Kameralar</value>
+  </data>
+  <data name="Cancel" xml:space="preserve">
+    <value>İptal</value>
+  </data>
+  <data name="Cannot group: &quot;{0}&quot; shares items with other scenes of its stack, so it cannot leave the stack." xml:space="preserve">
+    <value>Gruplanamıyor: "{0}" kendi yığınındaki başka sahnelerle ortak öğeler içeriyor, bu yüzden yığından çıkamaz.</value>
+  </data>
+  <data name="Cannot group: an entity, a camera, a light or a modifier does not go into a group." xml:space="preserve">
+    <value>Gruplanamıyor: nesne, kamera, ışık veya değiştirici bir gruba girmez.</value>
+  </data>
+  <data name="Cannot group: no row is selected." xml:space="preserve">
+    <value>Gruplanamıyor: seçili satır yok.</value>
+  </data>
+  <data name="Cannot group: the rows are in two stacks." xml:space="preserve">
+    <value>Gruplanamıyor: satırlar iki ayrı yığında.</value>
+  </data>
+  <data name="Cannot move &quot;{0}&quot; to {1}.&#xA;This item is also used by other scenes of {2}: {3}.&#xA;An item can belong to one group only. Remove the item from the other scenes first, or duplicate it, then move it." xml:space="preserve">
+    <value>"{0}" taşınamıyor. Hedef: {1}.
+Bu öğeyi {2} içindeki başka sahneler de kullanıyor: {3}.
+Bir öğe yalnızca bir gruba ait olabilir. Önce öğeyi diğer sahnelerden kaldırın veya çoğaltın, sonra taşıyın.</value>
+  </data>
+  <data name="Cannot move &quot;{0}&quot; to {1}.&#xA;This scene shares items with other scenes of {2}: {3}.&#xA;An item can belong to one group only. Remove the item from the other scenes first, or duplicate it, then move the scene." xml:space="preserve">
+    <value>"{0}" taşınamıyor. Hedef: {1}.
+Bu sahnenin {2} içindeki başka sahnelerle ortak öğeleri var: {3}.
+Bir öğe yalnızca bir gruba ait olabilir. Önce öğeyi diğer sahnelerden kaldırın veya çoğaltın, sonra sahneyi taşıyın.</value>
+  </data>
+  <data name="Cannot move &quot;{0}&quot; to {1}.&#xA;{2}." xml:space="preserve">
+    <value>"{0}" taşınamıyor. Hedef: {1}.
+{2}.</value>
+  </data>
+  <data name="Cannot open the engine image. Run the engine and the Studio on the same GPU." xml:space="preserve">
+    <value>Motorun görüntüsü açılamıyor. Motoru ve Studio'yu aynı GPU'da çalıştırın.</value>
+  </data>
+  <data name="Cannot put {0} in {1}" xml:space="preserve">
+    <value>Yerleştirilemez: {1} içine {0}</value>
+  </data>
+  <data name="Cartesian To Polar" xml:space="preserve">
+    <value>Kartezyenden Kutupsala</value>
+  </data>
+  <data name="CartesianToPolar|Motion" xml:space="preserve">
+    <value>Hareket</value>
+  </data>
+  <data name="Cartoon" xml:space="preserve">
+    <value>Çizgi Film</value>
+  </data>
+  <data name="Cell" xml:space="preserve">
+    <value>Hücre</value>
+  </data>
+  <data name="Cell ID" xml:space="preserve">
+    <value>Hücre Kimliği</value>
+  </data>
+  <data name="Cell Offset" xml:space="preserve">
+    <value>Hücre Ofseti</value>
+  </data>
+  <data name="Cell Rotation" xml:space="preserve">
+    <value>Hücre Dönüşü</value>
+  </data>
+  <data name="Cell Scale" xml:space="preserve">
+    <value>Hücre Ölçeği</value>
+  </data>
+  <data name="Cell Size" xml:space="preserve">
+    <value>Hücre Boyutu</value>
+  </data>
+  <data name="Cells" xml:space="preserve">
+    <value>Hücreler</value>
+  </data>
+  <data name="Center" xml:space="preserve">
+    <value>Merkez</value>
+  </data>
+  <data name="Center Width" xml:space="preserve">
+    <value>Merkez Genişliği</value>
+  </data>
+  <data name="Change" xml:space="preserve">
+    <value>Değiştir</value>
+  </data>
+  <data name="Channel" xml:space="preserve">
+    <value>Kanal</value>
+  </data>
+  <data name="Channel Factors" xml:space="preserve">
+    <value>Kanal Çarpanları</value>
+  </data>
+  <data name="Channels" xml:space="preserve">
+    <value>Kanallar</value>
+  </data>
+  <data name="Char Writer" xml:space="preserve">
+    <value>Harf Harf Yazma</value>
+  </data>
+  <data name="Char Writer Modifier" xml:space="preserve">
+    <value>Harf Harf Yazma Değiştiricisi</value>
+  </data>
+  <data name="Character" xml:space="preserve">
+    <value>Karakter</value>
+  </data>
+  <data name="Charcoal" xml:space="preserve">
+    <value>Karakalem</value>
+  </data>
+  <data name="Charcoal Tinted" xml:space="preserve">
+    <value>Renkli Karakalem</value>
+  </data>
+  <data name="Chebyshev" xml:space="preserve">
+    <value>Çebişev</value>
+  </data>
+  <data name="Checker Board" xml:space="preserve">
+    <value>Dama Tahtası</value>
+  </data>
+  <data name="Checking" xml:space="preserve">
+    <value>Denetleniyor</value>
+  </data>
+  <data name="Chroma" xml:space="preserve">
+    <value>Kroma</value>
+  </data>
+  <data name="Chroma Blue" xml:space="preserve">
+    <value>Mavi Kroma</value>
+  </data>
+  <data name="Chroma Gamma" xml:space="preserve">
+    <value>Kroma Gaması</value>
+  </data>
+  <data name="Chromatic" xml:space="preserve">
+    <value>Kromatik</value>
+  </data>
+  <data name="Circle" xml:space="preserve">
+    <value>Daire</value>
+  </data>
+  <data name="Circular" xml:space="preserve">
+    <value>Dairesel</value>
+  </data>
+  <data name="Circular Spread" xml:space="preserve">
+    <value>Dairesel Dizilim</value>
+  </data>
+  <data name="Circular Spread Modifier" xml:space="preserve">
+    <value>Dairesel Dizilim Değiştiricisi</value>
+  </data>
+  <data name="Clamp" xml:space="preserve">
+    <value>Sınırla</value>
+  </data>
+  <data name="Clear" xml:space="preserve">
+    <value>Temizle</value>
+  </data>
+  <data name="Clear search" xml:space="preserve">
+    <value>Aramayı temizle</value>
+  </data>
+  <data name="Clear solo" xml:space="preserve">
+    <value>Soloyu kaldır</value>
+  </data>
+  <data name="Clear the Search" xml:space="preserve">
+    <value>Aramayı Temizle</value>
+  </data>
+  <data name="Click" xml:space="preserve">
+    <value>Tıklama</value>
+  </data>
+  <data name="Clock source: {0}" xml:space="preserve">
+    <value>Saat kaynağı: {0}</value>
+  </data>
+  <data name="Close" xml:space="preserve">
+    <value>Kapat</value>
+  </data>
+  <data name="Close Area" xml:space="preserve">
+    <value>Alanı Kapat</value>
+  </data>
+  <data name="Close Level" xml:space="preserve">
+    <value>Düzeyi Kapat</value>
+  </data>
+  <data name="Close One Level" xml:space="preserve">
+    <value>Bir Düzey Kapat</value>
+  </data>
+  <data name="CMiX Project" xml:space="preserve">
+    <value>CMiX Projesi</value>
+  </data>
+  <data name="Coarser Grid" xml:space="preserve">
+    <value>Daha Seyrek Izgara</value>
+  </data>
+  <data name="Collapse All" xml:space="preserve">
+    <value>Tümünü Daralt</value>
+  </data>
+  <data name="Collapse Others" xml:space="preserve">
+    <value>Diğerlerini Daralt</value>
+  </data>
+  <data name="Color" xml:space="preserve">
+    <value>Renk</value>
+  </data>
+  <data name="Color A" xml:space="preserve">
+    <value>Renk A</value>
+  </data>
+  <data name="Color B" xml:space="preserve">
+    <value>Renk B</value>
+  </data>
+  <data name="Color Boost" xml:space="preserve">
+    <value>Renk Güçlendirme</value>
+  </data>
+  <data name="Color Burn" xml:space="preserve">
+    <value>Renk Yakma</value>
+  </data>
+  <data name="Color C" xml:space="preserve">
+    <value>Renk C</value>
+  </data>
+  <data name="Color Curves" xml:space="preserve">
+    <value>Renk Eğrileri</value>
+  </data>
+  <data name="Color D" xml:space="preserve">
+    <value>Renk D</value>
+  </data>
+  <data name="Color Dodge" xml:space="preserve">
+    <value>Renk Soldurma</value>
+  </data>
+  <data name="Color Encoder LUTZ" xml:space="preserve">
+    <value>LUTZ Renk Kodlayıcı</value>
+  </data>
+  <data name="Color Grading" xml:space="preserve">
+    <value>Renk Derecelendirme</value>
+  </data>
+  <data name="Color Matrix" xml:space="preserve">
+    <value>Renk Matrisi</value>
+  </data>
+  <data name="Color Mode" xml:space="preserve">
+    <value>Renk Modu</value>
+  </data>
+  <data name="Color Modifier" xml:space="preserve">
+    <value>Renk Değiştiricisi</value>
+  </data>
+  <data name="Color Palette" xml:space="preserve">
+    <value>Renk Paleti</value>
+  </data>
+  <data name="Color Palette Modifier" xml:space="preserve">
+    <value>Renk Paleti Değiştiricisi</value>
+  </data>
+  <data name="Color Wave Shaper" xml:space="preserve">
+    <value>Renk Dalgası Şekillendirici</value>
+  </data>
+  <data name="Colorama" xml:space="preserve">
+    <value>Renk Döngüsü</value>
+  </data>
+  <data name="Colored" xml:space="preserve">
+    <value>Renkli</value>
+  </data>
+  <data name="ColorGrading|Levels" xml:space="preserve">
+    <value>Seviyeler</value>
+  </data>
+  <data name="Colorize" xml:space="preserve">
+    <value>Renklendir</value>
+  </data>
+  <data name="Combine" xml:space="preserve">
+    <value>Birleştirme</value>
+  </data>
+  <data name="Composable" xml:space="preserve">
+    <value>Birleştirilebilir Öğe</value>
+  </data>
+  <data name="Composition" xml:space="preserve">
+    <value>Kompozisyon</value>
+  </data>
+  <data name="Composition|Group" xml:space="preserve">
+    <value>Grup</value>
+  </data>
+  <data name="Cone" xml:space="preserve">
+    <value>Koni</value>
+  </data>
+  <data name="Confirm" xml:space="preserve">
+    <value>Onayla</value>
+  </data>
+  <data name="Connect" xml:space="preserve">
+    <value>Bağlan</value>
+  </data>
+  <data name="Connected" xml:space="preserve">
+    <value>Bağlı</value>
+  </data>
+  <data name="Connecting" xml:space="preserve">
+    <value>Bağlanıyor</value>
+  </data>
+  <data name="Connecting..." xml:space="preserve">
+    <value>Bağlanıyor...</value>
+  </data>
+  <data name="Connection" xml:space="preserve">
+    <value>Bağlantı</value>
+  </data>
+  <data name="Connection..." xml:space="preserve">
+    <value>Bağlantı...</value>
+  </data>
+  <data name="Content" xml:space="preserve">
+    <value>İçerik</value>
+  </data>
+  <data name="Context Menu" xml:space="preserve">
+    <value>Bağlam Menüsü</value>
+  </data>
+  <data name="Contrast" xml:space="preserve">
+    <value>Kontrast</value>
+  </data>
+  <data name="Control" xml:space="preserve">
+    <value>Kontrol</value>
+  </data>
+  <data name="Convert Color" xml:space="preserve">
+    <value>Rengi Dönüştür</value>
+  </data>
+  <data name="Convert Color Space" xml:space="preserve">
+    <value>Renk Uzayını Dönüştür</value>
+  </data>
+  <data name="Convolution" xml:space="preserve">
+    <value>Evrişim</value>
+  </data>
+  <data name="Copy" xml:space="preserve">
+    <value>Kopyala</value>
+  </data>
+  <data name="Copy / paste" xml:space="preserve">
+    <value>Kopyala / yapıştır</value>
+  </data>
+  <data name="Copy Curve" xml:space="preserve">
+    <value>Eğriyi Kopyala</value>
+  </data>
+  <data name="Corner" xml:space="preserve">
+    <value>Köşe</value>
+  </data>
+  <data name="Cosine" xml:space="preserve">
+    <value>Kosinüs</value>
+  </data>
+  <data name="Count" xml:space="preserve">
+    <value>Sayı</value>
+  </data>
+  <data name="Created by CloneProduction" xml:space="preserve">
+    <value>Yapım: CloneProduction</value>
+  </data>
+  <data name="Credential Name" xml:space="preserve">
+    <value>Kimlik Bilgisi Adı</value>
+  </data>
+  <data name="Crochet" xml:space="preserve">
+    <value>Tığ İşi</value>
+  </data>
+  <data name="Cross Stitch" xml:space="preserve">
+    <value>Kanaviçe</value>
+  </data>
+  <data name="Cubic" xml:space="preserve">
+    <value>Kübik</value>
+  </data>
+  <data name="Cubic B-Spline" xml:space="preserve">
+    <value>Kübik B-Spline</value>
+  </data>
+  <data name="Cubic Catmull-Rom" xml:space="preserve">
+    <value>Kübik Catmull-Rom</value>
+  </data>
+  <data name="Cull Mode" xml:space="preserve">
+    <value>Yüz Ayıklama Modu</value>
+  </data>
+  <data name="CullModeType|Back" xml:space="preserve">
+    <value>Arka</value>
+  </data>
+  <data name="CullModeType|None" xml:space="preserve">
+    <value>Yok</value>
+  </data>
+  <data name="Curve" xml:space="preserve">
+    <value>Eğri</value>
+  </data>
+  <data name="Curve Editor" xml:space="preserve">
+    <value>Eğri Düzenleyici</value>
+  </data>
+  <data name="Curve Modulator" xml:space="preserve">
+    <value>Eğri Modülatörü</value>
+  </data>
+  <data name="CurvePointShape|Hold" xml:space="preserve">
+    <value>Sabit</value>
+  </data>
+  <data name="Custom" xml:space="preserve">
+    <value>Özel</value>
+  </data>
+  <data name="Cut Off" xml:space="preserve">
+    <value>Kesip Çıkarma</value>
+  </data>
+  <data name="Cyan" xml:space="preserve">
+    <value>Camgöbeği</value>
+  </data>
+  <data name="Cycles" xml:space="preserve">
+    <value>Döngü Sayısı</value>
+  </data>
+  <data name="Cylinder" xml:space="preserve">
+    <value>Silindir</value>
+  </data>
+  <data name="Darken" xml:space="preserve">
+    <value>Koyulaştır</value>
+  </data>
+  <data name="Darker Color" xml:space="preserve">
+    <value>Daha Koyu Renk</value>
+  </data>
+  <data name="Database" xml:space="preserve">
+    <value>Veritabanı</value>
+  </data>
+  <data name="Decode" xml:space="preserve">
+    <value>Kod Çözme</value>
+  </data>
+  <data name="Default" xml:space="preserve">
+    <value>Varsayılan</value>
+  </data>
+  <data name="Delete" xml:space="preserve">
+    <value>Sil</value>
+  </data>
+  <data name="Delete Everywhere" xml:space="preserve">
+    <value>Her Yerden Sil</value>
+  </data>
+  <data name="Depth Read" xml:space="preserve">
+    <value>Derinlik Kanalı</value>
+  </data>
+  <data name="Desaturate" xml:space="preserve">
+    <value>Doygunluğu Azalt</value>
+  </data>
+  <data name="Despill" xml:space="preserve">
+    <value>Renk Taşmasını Gider</value>
+  </data>
+  <data name="Diamond" xml:space="preserve">
+    <value>Baklava</value>
+  </data>
+  <data name="Difference" xml:space="preserve">
+    <value>Fark</value>
+  </data>
+  <data name="Dilate" xml:space="preserve">
+    <value>Genişletme</value>
+  </data>
+  <data name="Direction" xml:space="preserve">
+    <value>Yön</value>
+  </data>
+  <data name="Directional Light" xml:space="preserve">
+    <value>Yönlü Işık</value>
+  </data>
+  <data name="Displace" xml:space="preserve">
+    <value>Yer Değiştir</value>
+  </data>
+  <data name="Displacement" xml:space="preserve">
+    <value>Yer Değiştirme</value>
+  </data>
+  <data name="Displacement Map" xml:space="preserve">
+    <value>Yer Değiştirme Haritası</value>
+  </data>
+  <data name="DisplaceMode|Normal" xml:space="preserve">
+    <value>Yüzey Normali</value>
+  </data>
+  <data name="Distance" xml:space="preserve">
+    <value>Mesafe</value>
+  </data>
+  <data name="Distort" xml:space="preserve">
+    <value>Çarpıt</value>
+  </data>
+  <data name="Distort Flow" xml:space="preserve">
+    <value>Akışla Çarpıt</value>
+  </data>
+  <data name="Distort Sin" xml:space="preserve">
+    <value>Sinüsle Çarpıt</value>
+  </data>
+  <data name="Distortion" xml:space="preserve">
+    <value>Çarpıtma</value>
+  </data>
+  <data name="Dither" xml:space="preserve">
+    <value>Titreklik</value>
+  </data>
+  <data name="Do Seek" xml:space="preserve">
+    <value>Konuma Git</value>
+  </data>
+  <data name="Don't Save" xml:space="preserve">
+    <value>Kaydetme</value>
+  </data>
+  <data name="Dot" xml:space="preserve">
+    <value>Nokta</value>
+  </data>
+  <data name="Dot Tolerance" xml:space="preserve">
+    <value>Açı Toleransı</value>
+  </data>
+  <data name="Dots" xml:space="preserve">
+    <value>Noktalar</value>
+  </data>
+  <data name="Double click" xml:space="preserve">
+    <value>Çift tıklama</value>
+  </data>
+  <data name="Drag" xml:space="preserve">
+    <value>Sürükleme</value>
+  </data>
+  <data name="Droste" xml:space="preserve">
+    <value>Droste Etkisi</value>
+  </data>
+  <data name="Duplicate" xml:space="preserve">
+    <value>Çoğalt</value>
+  </data>
+  <data name="E-6 in C-41" xml:space="preserve">
+    <value>Çapraz Banyo (E-6, C-41)</value>
+  </data>
+  <data name="Easing" xml:space="preserve">
+    <value>Yumuşatma</value>
+  </data>
+  <data name="Easy Burn" xml:space="preserve">
+    <value>Yumuşak Yakma</value>
+  </data>
+  <data name="Easy Dodge" xml:space="preserve">
+    <value>Yumuşak Soldurma</value>
+  </data>
+  <data name="Echo" xml:space="preserve">
+    <value>Yankı</value>
+  </data>
+  <data name="Edge" xml:space="preserve">
+    <value>Kenar</value>
+  </data>
+  <data name="Edge Boost" xml:space="preserve">
+    <value>Kenar Güçlendirme</value>
+  </data>
+  <data name="Edge Glow" xml:space="preserve">
+    <value>Kenar Parıltısı</value>
+  </data>
+  <data name="Edge Mip" xml:space="preserve">
+    <value>Kenar Mip Düzeyi</value>
+  </data>
+  <data name="Edge Sharpness" xml:space="preserve">
+    <value>Kenar Keskinliği</value>
+  </data>
+  <data name="Edit" xml:space="preserve">
+    <value>Düzenle</value>
+  </data>
+  <data name="Edit search" xml:space="preserve">
+    <value>Aramayı düzenle</value>
+  </data>
+  <data name="Effect" xml:space="preserve">
+    <value>Efekt</value>
+  </data>
+  <data name="Elastic" xml:space="preserve">
+    <value>Esnek</value>
+  </data>
+  <data name="Electricity" xml:space="preserve">
+    <value>Elektrik</value>
+  </data>
+  <data name="Emboss" xml:space="preserve">
+    <value>Kabartma</value>
+  </data>
+  <data name="Encode" xml:space="preserve">
+    <value>Kodlama</value>
+  </data>
+  <data name="End" xml:space="preserve">
+    <value>Bitiş</value>
+  </data>
+  <data name="Entities" xml:space="preserve">
+    <value>Nesneler</value>
+  </data>
+  <data name="Entity" xml:space="preserve">
+    <value>Nesne</value>
+  </data>
+  <data name="Entity Type" xml:space="preserve">
+    <value>Nesne Türü</value>
+  </data>
+  <data name="Entries" xml:space="preserve">
+    <value>Öğeler</value>
+  </data>
+  <data name="Erode" xml:space="preserve">
+    <value>Aşındırma</value>
+  </data>
+  <data name="Error" xml:space="preserve">
+    <value>Hata</value>
+  </data>
+  <data name="Error evaluating the value: {0}" xml:space="preserve">
+    <value>Değer hesaplanırken hata oluştu: {0}</value>
+  </data>
+  <data name="Euclid" xml:space="preserve">
+    <value>Öklid</value>
+  </data>
+  <data name="Exclusion" xml:space="preserve">
+    <value>Dışlama</value>
+  </data>
+  <data name="Existing Camera" xml:space="preserve">
+    <value>Var Olan Kamera</value>
+  </data>
+  <data name="Existing Entity" xml:space="preserve">
+    <value>Var Olan Nesne</value>
+  </data>
+  <data name="Existing Light" xml:space="preserve">
+    <value>Var Olan Işık</value>
+  </data>
+  <data name="Expand" xml:space="preserve">
+    <value>Genişlet</value>
+  </data>
+  <data name="Expand Branch" xml:space="preserve">
+    <value>Dalı Genişlet</value>
+  </data>
+  <data name="Expand or Collapse" xml:space="preserve">
+    <value>Genişlet veya Daralt</value>
+  </data>
+  <data name="Expand the Branch" xml:space="preserve">
+    <value>Dalı Genişlet</value>
+  </data>
+  <data name="Explode Map" xml:space="preserve">
+    <value>Patlatma Haritası</value>
+  </data>
+  <data name="Expo" xml:space="preserve">
+    <value>Üstel</value>
+  </data>
+  <data name="Exponential" xml:space="preserve">
+    <value>Üstel</value>
+  </data>
+  <data name="Exposure" xml:space="preserve">
+    <value>Pozlama</value>
+  </data>
+  <data name="Extension" xml:space="preserve">
+    <value>Uzantı</value>
+  </data>
+  <data name="External" xml:space="preserve">
+    <value>Harici</value>
+  </data>
+  <data name="Extrude Amount" xml:space="preserve">
+    <value>Kalınlaştırma Miktarı</value>
+  </data>
+  <data name="Factor" xml:space="preserve">
+    <value>Çarpan</value>
+  </data>
+  <data name="Factors" xml:space="preserve">
+    <value>Çarpanlar</value>
+  </data>
+  <data name="Fade" xml:space="preserve">
+    <value>Solma</value>
+  </data>
+  <data name="Falloff" xml:space="preserve">
+    <value>Azalma</value>
+  </data>
+  <data name="Far" xml:space="preserve">
+    <value>Uzak</value>
+  </data>
+  <data name="Fbm" xml:space="preserve">
+    <value>Fraktal Gürültü</value>
+  </data>
+  <data name="Feedback" xml:space="preserve">
+    <value>Geri Besleme</value>
+  </data>
+  <data name="FFT Modulator" xml:space="preserve">
+    <value>FFT Modülatörü</value>
+  </data>
+  <data name="File" xml:space="preserve">
+    <value>Dosya</value>
+  </data>
+  <data name="Filename" xml:space="preserve">
+    <value>Dosya Adı</value>
+  </data>
+  <data name="Files" xml:space="preserve">
+    <value>Dosyalar</value>
+  </data>
+  <data name="Filmic ALU" xml:space="preserve">
+    <value>Film ALU</value>
+  </data>
+  <data name="Filter" xml:space="preserve">
+    <value>Filtre</value>
+  </data>
+  <data name="Filters" xml:space="preserve">
+    <value>Filtreler</value>
+  </data>
+  <data name="Finer Grid" xml:space="preserve">
+    <value>Daha Sık Izgara</value>
+  </data>
+  <data name="Flat" xml:space="preserve">
+    <value>Düz</value>
+  </data>
+  <data name="Flat Normals" xml:space="preserve">
+    <value>Düz Normaller</value>
+  </data>
+  <data name="Flatten" xml:space="preserve">
+    <value>Düzleştir</value>
+  </data>
+  <data name="Flip" xml:space="preserve">
+    <value>Çevir</value>
+  </data>
+  <data name="Flip Modifier" xml:space="preserve">
+    <value>Çevirme Değiştiricisi</value>
+  </data>
+  <data name="Flow" xml:space="preserve">
+    <value>Akış</value>
+  </data>
+  <data name="Flow Map" xml:space="preserve">
+    <value>Akış Haritası</value>
+  </data>
+  <data name="Flow Neutral" xml:space="preserve">
+    <value>Akış Nötr Değeri</value>
+  </data>
+  <data name="Fly" xml:space="preserve">
+    <value>Uçuş</value>
+  </data>
+  <data name="Focal Length" xml:space="preserve">
+    <value>Odak Uzaklığı</value>
+  </data>
+  <data name="Focus" xml:space="preserve">
+    <value>Odak</value>
+  </data>
+  <data name="Focus the Tree" xml:space="preserve">
+    <value>Ağaca Odaklan</value>
+  </data>
+  <data name="Fog" xml:space="preserve">
+    <value>Sis</value>
+  </data>
+  <data name="Fog Color" xml:space="preserve">
+    <value>Sis Rengi</value>
+  </data>
+  <data name="Fog Distance" xml:space="preserve">
+    <value>Sis Mesafesi</value>
+  </data>
+  <data name="Fold Radius" xml:space="preserve">
+    <value>Katlama Yarıçapı</value>
+  </data>
+  <data name="Folds" xml:space="preserve">
+    <value>Katlar</value>
+  </data>
+  <data name="Following the external clock" xml:space="preserve">
+    <value>Harici saat izleniyor</value>
+  </data>
+  <data name="Font Color" xml:space="preserve">
+    <value>Yazı Rengi</value>
+  </data>
+  <data name="Font Family" xml:space="preserve">
+    <value>Yazı Tipi</value>
+  </data>
+  <data name="Font Size" xml:space="preserve">
+    <value>Yazı Boyutu</value>
+  </data>
+  <data name="Footer" xml:space="preserve">
+    <value>Alt Bilgi</value>
+  </data>
+  <data name="Forward" xml:space="preserve">
+    <value>İleriye</value>
+  </data>
+  <data name="FOV" xml:space="preserve">
+    <value>Görüş Alanı</value>
+  </data>
+  <data name="Frequency" xml:space="preserve">
+    <value>Frekans</value>
+  </data>
+  <data name="From" xml:space="preserve">
+    <value>Başlangıç</value>
+  </data>
+  <data name="From File" xml:space="preserve">
+    <value>Dosyadan</value>
+  </data>
+  <data name="Front" xml:space="preserve">
+    <value>Ön</value>
+  </data>
+  <data name="Frost" xml:space="preserve">
+    <value>Buzlu Cam</value>
+  </data>
+  <data name="Fullscreen Quad" xml:space="preserve">
+    <value>Tam Ekran Dörtgeni</value>
+  </data>
+  <data name="Function" xml:space="preserve">
+    <value>İşlev</value>
+  </data>
+  <data name="Gain" xml:space="preserve">
+    <value>Kazanç</value>
+  </data>
+  <data name="Gain Value" xml:space="preserve">
+    <value>Kazanç Değeri</value>
+  </data>
+  <data name="Gamma" xml:space="preserve">
+    <value>Gama</value>
+  </data>
+  <data name="Gamma Value" xml:space="preserve">
+    <value>Gama Değeri</value>
+  </data>
+  <data name="Gate" xml:space="preserve">
+    <value>Kapı</value>
+  </data>
+  <data name="Gaussian" xml:space="preserve">
+    <value>Gauss</value>
+  </data>
+  <data name="Generate Backface" xml:space="preserve">
+    <value>Arka Yüz Oluştur</value>
+  </data>
+  <data name="Geometric Mean" xml:space="preserve">
+    <value>Geometrik Ortalama</value>
+  </data>
+  <data name="Geometries" xml:space="preserve">
+    <value>Geometriler</value>
+  </data>
+  <data name="Geometry" xml:space="preserve">
+    <value>Geometri</value>
+  </data>
+  <data name="Geometry FX" xml:space="preserve">
+    <value>Geometri Efektleri</value>
+  </data>
+  <data name="Global" xml:space="preserve">
+    <value>Genel</value>
+  </data>
+  <data name="Glossiness" xml:space="preserve">
+    <value>Cila</value>
+  </data>
+  <data name="Glow Alpha" xml:space="preserve">
+    <value>Parıltı Alfası</value>
+  </data>
+  <data name="Glow Falloff" xml:space="preserve">
+    <value>Parıltı Azalması</value>
+  </data>
+  <data name="Glow Strength" xml:space="preserve">
+    <value>Parıltı Gücü</value>
+  </data>
+  <data name="Glyph Count" xml:space="preserve">
+    <value>Glif Sayısı</value>
+  </data>
+  <data name="Glyphs" xml:space="preserve">
+    <value>Glifler</value>
+  </data>
+  <data name="GPU device reset. The preview restarts automatically." xml:space="preserve">
+    <value>GPU aygıtı sıfırlandı. Önizleme kendiliğinden yeniden başlar.</value>
+  </data>
+  <data name="Grab" xml:space="preserve">
+    <value>Tut</value>
+  </data>
+  <data name="Grab the Entry" xml:space="preserve">
+    <value>Öğeyi Tut</value>
+  </data>
+  <data name="Gradient" xml:space="preserve">
+    <value>Degrade</value>
+  </data>
+  <data name="Gradient Map" xml:space="preserve">
+    <value>Degrade Haritası</value>
+  </data>
+  <data name="Gradient Mesh" xml:space="preserve">
+    <value>Degrade Ağı</value>
+  </data>
+  <data name="Grain" xml:space="preserve">
+    <value>Gren</value>
+  </data>
+  <data name="Grain Extract" xml:space="preserve">
+    <value>Gren Çıkarma</value>
+  </data>
+  <data name="Grain Merge" xml:space="preserve">
+    <value>Gren Birleştirme</value>
+  </data>
+  <data name="Gray" xml:space="preserve">
+    <value>Gri</value>
+  </data>
+  <data name="Grayscale" xml:space="preserve">
+    <value>Gri Tonlama</value>
+  </data>
+  <data name="Green" xml:space="preserve">
+    <value>Yeşil</value>
+  </data>
+  <data name="Green Shift" xml:space="preserve">
+    <value>Yeşil Kayması</value>
+  </data>
+  <data name="Grid" xml:space="preserve">
+    <value>Izgara</value>
+  </data>
+  <data name="Grid Angle" xml:space="preserve">
+    <value>Izgara Açısı</value>
+  </data>
+  <data name="Grid Modifier" xml:space="preserve">
+    <value>Izgara Değiştiricisi</value>
+  </data>
+  <data name="Grid Rotation" xml:space="preserve">
+    <value>Izgara Dönüşü</value>
+  </data>
+  <data name="Group" xml:space="preserve">
+    <value>Grupla</value>
+  </data>
+  <data name="Groups" xml:space="preserve">
+    <value>Gruplar</value>
+  </data>
+  <data name="Half as fast" xml:space="preserve">
+    <value>Yarı hızda</value>
+  </data>
+  <data name="Halftone" xml:space="preserve">
+    <value>Yarım Ton</value>
+  </data>
+  <data name="Halftone Textured" xml:space="preserve">
+    <value>Dokulu Yarım Ton</value>
+  </data>
+  <data name="HAP only" xml:space="preserve">
+    <value>Yalnızca HAP</value>
+  </data>
+  <data name="Hard Light" xml:space="preserve">
+    <value>Sert Işık</value>
+  </data>
+  <data name="Hard Mix" xml:space="preserve">
+    <value>Sert Karışım</value>
+  </data>
+  <data name="Hatch" xml:space="preserve">
+    <value>Tarama</value>
+  </data>
+  <data name="Hatch Cross" xml:space="preserve">
+    <value>Çapraz Tarama</value>
+  </data>
+  <data name="Hatch Dot" xml:space="preserve">
+    <value>Noktalı Tarama</value>
+  </data>
+  <data name="Hatch From Texture" xml:space="preserve">
+    <value>Dokudan Tarama</value>
+  </data>
+  <data name="Hatch Line" xml:space="preserve">
+    <value>Çizgili Tarama</value>
+  </data>
+  <data name="Hatch Square" xml:space="preserve">
+    <value>Kareli Tarama</value>
+  </data>
+  <data name="Height" xml:space="preserve">
+    <value>Yükseklik</value>
+  </data>
+  <data name="Height Map" xml:space="preserve">
+    <value>Yükseklik Haritası</value>
+  </data>
+  <data name="Height Read" xml:space="preserve">
+    <value>Yükseklik Kanalı</value>
+  </data>
+  <data name="Height Shadows" xml:space="preserve">
+    <value>Yükseklik Gölgeleri</value>
+  </data>
+  <data name="Hex" xml:space="preserve">
+    <value>Altıgen</value>
+  </data>
+  <data name="Hexagonize" xml:space="preserve">
+    <value>Altıgenleştir</value>
+  </data>
+  <data name="Hide" xml:space="preserve">
+    <value>Gizle</value>
+  </data>
+  <data name="Hide or Show" xml:space="preserve">
+    <value>Gizle veya Göster</value>
+  </data>
+  <data name="High" xml:space="preserve">
+    <value>Yüksek</value>
+  </data>
+  <data name="High Pass" xml:space="preserve">
+    <value>Yüksek Geçiren</value>
+  </data>
+  <data name="Higher Mid" xml:space="preserve">
+    <value>Üst Orta</value>
+  </data>
+  <data name="HigherMid" xml:space="preserve">
+    <value>Üst Orta</value>
+  </data>
+  <data name="Highlights" xml:space="preserve">
+    <value>Açık Tonlar</value>
+  </data>
+  <data name="Horizontal" xml:space="preserve">
+    <value>Yatay</value>
+  </data>
+  <data name="Horizontal Alignment" xml:space="preserve">
+    <value>Yatay Hizalama</value>
+  </data>
+  <data name="Horizontal Split" xml:space="preserve">
+    <value>Yatay Böl</value>
+  </data>
+  <data name="Host" xml:space="preserve">
+    <value>Ana Bilgisayar</value>
+  </data>
+  <data name="HSL to RGB" xml:space="preserve">
+    <value>HSL'den RGB'ye</value>
+  </data>
+  <data name="HSV to RGB" xml:space="preserve">
+    <value>HSV'den RGB'ye</value>
+  </data>
+  <data name="Hue" xml:space="preserve">
+    <value>Renk Tonu</value>
+  </data>
+  <data name="Hue Jitter" xml:space="preserve">
+    <value>Renk Tonu Oynaması</value>
+  </data>
+  <data name="Hue Range" xml:space="preserve">
+    <value>Renk Tonu Aralığı</value>
+  </data>
+  <data name="Hue Saturation" xml:space="preserve">
+    <value>Renk Tonu/Doygunluk</value>
+  </data>
+  <data name="Hue Value" xml:space="preserve">
+    <value>Renk Tonu/Değer</value>
+  </data>
+  <data name="Image" xml:space="preserve">
+    <value>Görüntü</value>
+  </data>
+  <data name="Image Sequence" xml:space="preserve">
+    <value>Görüntü Dizisi</value>
+  </data>
+  <data name="Image Sequences" xml:space="preserve">
+    <value>Görüntü Dizileri</value>
+  </data>
+  <data name="Image sequences only" xml:space="preserve">
+    <value>Yalnızca görüntü dizileri</value>
+  </data>
+  <data name="Images" xml:space="preserve">
+    <value>Görüntüler</value>
+  </data>
+  <data name="In High" xml:space="preserve">
+    <value>Giriş Üst</value>
+  </data>
+  <data name="In Low" xml:space="preserve">
+    <value>Giriş Alt</value>
+  </data>
+  <data name="In sync" xml:space="preserve">
+    <value>Eşitlendi</value>
+  </data>
+  <data name="Input port" xml:space="preserve">
+    <value>Giriş bağlantı noktası</value>
+  </data>
+  <data name="Inside" xml:space="preserve">
+    <value>İç</value>
+  </data>
+  <data name="Inside Fade" xml:space="preserve">
+    <value>İç Solma</value>
+  </data>
+  <data name="Inspect" xml:space="preserve">
+    <value>İncele</value>
+  </data>
+  <data name="Inspector" xml:space="preserve">
+    <value>Denetçi</value>
+  </data>
+  <data name="Integer" xml:space="preserve">
+    <value>Tamsayı</value>
+  </data>
+  <data name="Integrator" xml:space="preserve">
+    <value>İntegral</value>
+  </data>
+  <data name="Integrator Modulator" xml:space="preserve">
+    <value>İntegral Modülatörü</value>
+  </data>
+  <data name="Intensity" xml:space="preserve">
+    <value>Yoğunluk</value>
+  </data>
+  <data name="Interface" xml:space="preserve">
+    <value>Arayüz</value>
+  </data>
+  <data name="Internal" xml:space="preserve">
+    <value>Dahili</value>
+  </data>
+  <data name="Interpolation" xml:space="preserve">
+    <value>Ara Değerleme</value>
+  </data>
+  <data name="Inverse" xml:space="preserve">
+    <value>Ters</value>
+  </data>
+  <data name="Invert" xml:space="preserve">
+    <value>Ters Çevir</value>
+  </data>
+  <data name="Invert Alpha" xml:space="preserve">
+    <value>Alfayı Ters Çevir</value>
+  </data>
+  <data name="Invert Black" xml:space="preserve">
+    <value>Siyahı Ters Çevir</value>
+  </data>
+  <data name="Invert Blue" xml:space="preserve">
+    <value>Maviyi Ters Çevir</value>
+  </data>
+  <data name="Invert Cyan" xml:space="preserve">
+    <value>Camgöbeğini Ters Çevir</value>
+  </data>
+  <data name="Invert Green" xml:space="preserve">
+    <value>Yeşili Ters Çevir</value>
+  </data>
+  <data name="Invert Green Blue" xml:space="preserve">
+    <value>Yeşil ve Maviyi Ters Çevir</value>
+  </data>
+  <data name="Invert Hue" xml:space="preserve">
+    <value>Renk Tonunu Ters Çevir</value>
+  </data>
+  <data name="Invert Lightness" xml:space="preserve">
+    <value>Açıklığı Ters Çevir</value>
+  </data>
+  <data name="Invert Lightness RGB" xml:space="preserve">
+    <value>RGB Açıklığını Ters Çevir</value>
+  </data>
+  <data name="Invert Magenta" xml:space="preserve">
+    <value>Macentayı Ters Çevir</value>
+  </data>
+  <data name="Invert Red" xml:space="preserve">
+    <value>Kırmızıyı Ters Çevir</value>
+  </data>
+  <data name="Invert Red Blue" xml:space="preserve">
+    <value>Kırmızı ve Maviyi Ters Çevir</value>
+  </data>
+  <data name="Invert Red Green" xml:space="preserve">
+    <value>Kırmızı ve Yeşili Ters Çevir</value>
+  </data>
+  <data name="Invert RGB" xml:space="preserve">
+    <value>RGB'yi Ters Çevir</value>
+  </data>
+  <data name="Invert Saturation" xml:space="preserve">
+    <value>Doygunluğu Ters Çevir</value>
+  </data>
+  <data name="Invert Value" xml:space="preserve">
+    <value>Değeri Ters Çevir</value>
+  </data>
+  <data name="Invert Yellow" xml:space="preserve">
+    <value>Sarıyı Ters Çevir</value>
+  </data>
+  <data name="InvertChannel|Value" xml:space="preserve">
+    <value>Değer</value>
+  </data>
+  <data name="IP Address" xml:space="preserve">
+    <value>IP Adresi</value>
+  </data>
+  <data name="Is Shadow Caster" xml:space="preserve">
+    <value>Gölge Düşürür</value>
+  </data>
+  <data name="It shares {0} with other scenes" xml:space="preserve">
+    <value>Başka sahnelerle ortak öğeler: {0}</value>
+  </data>
+  <data name="Italic" xml:space="preserve">
+    <value>İtalik</value>
+  </data>
+  <data name="Iteration Zoom" xml:space="preserve">
+    <value>Yineleme Yakınlaştırması</value>
+  </data>
+  <data name="Iterations" xml:space="preserve">
+    <value>Yineleme Sayısı</value>
+  </data>
+  <data name="Jitter" xml:space="preserve">
+    <value>Oynama</value>
+  </data>
+  <data name="Join Down" xml:space="preserve">
+    <value>Aşağıyla Birleştir</value>
+  </data>
+  <data name="Join Left" xml:space="preserve">
+    <value>Solla Birleştir</value>
+  </data>
+  <data name="Join Right" xml:space="preserve">
+    <value>Sağla Birleştir</value>
+  </data>
+  <data name="Join Up" xml:space="preserve">
+    <value>Yukarıyla Birleştir</value>
+  </data>
+  <data name="Joining" xml:space="preserve">
+    <value>Katılıyor</value>
+  </data>
+  <data name="Justified" xml:space="preserve">
+    <value>İki Yana Yasla</value>
+  </data>
+  <data name="Kaleidoscope" xml:space="preserve">
+    <value>Kaleydoskop</value>
+  </data>
+  <data name="Keep Color" xml:space="preserve">
+    <value>Rengi Koru</value>
+  </data>
+  <data name="Kernel" xml:space="preserve">
+    <value>Çekirdek</value>
+  </data>
+  <data name="Key Color" xml:space="preserve">
+    <value>Anahtar Renk</value>
+  </data>
+  <data name="Key Prefix" xml:space="preserve">
+    <value>Anahtar Öneki</value>
+  </data>
+  <data name="Key Value" xml:space="preserve">
+    <value>Ana Değer</value>
+  </data>
+  <data name="KeyHint|fine" xml:space="preserve">
+    <value>ince ayar</value>
+  </data>
+  <data name="KeyHint|open" xml:space="preserve">
+    <value>aç</value>
+  </data>
+  <data name="KeyHint|step" xml:space="preserve">
+    <value>adım</value>
+  </data>
+  <data name="KeyHint|type" xml:space="preserve">
+    <value>yaz</value>
+  </data>
+  <data name="Keying" xml:space="preserve">
+    <value>Anahtarlama</value>
+  </data>
+  <data name="Keying Channel" xml:space="preserve">
+    <value>Kanal Anahtarlama</value>
+  </data>
+  <data name="Keying Luma" xml:space="preserve">
+    <value>Luma Anahtarlama</value>
+  </data>
+  <data name="Keymap" xml:space="preserve">
+    <value>Kısayol Tuşları</value>
+  </data>
+  <data name="Kind" xml:space="preserve">
+    <value>Tür</value>
+  </data>
+  <data name="Kuwahara Square" xml:space="preserve">
+    <value>Kare Kuwahara</value>
+  </data>
+  <data name="Lacunarity" xml:space="preserve">
+    <value>Boşlukluluk</value>
+  </data>
+  <data name="Lag" xml:space="preserve">
+    <value>Gecikme</value>
+  </data>
+  <data name="Language" xml:space="preserve">
+    <value>Dil (Language)</value>
+  </data>
+  <data name="Last Applied Id" xml:space="preserve">
+    <value>Son Uygulanan Kimlik</value>
+  </data>
+  <data name="Last Session" xml:space="preserve">
+    <value>Son Oturum</value>
+  </data>
+  <data name="Lava" xml:space="preserve">
+    <value>Lav</value>
+  </data>
+  <data name="Layer" xml:space="preserve">
+    <value>Katman</value>
+  </data>
+  <data name="LED Panel" xml:space="preserve">
+    <value>LED Paneli</value>
+  </data>
+  <data name="Left" xml:space="preserve">
+    <value>Sol</value>
+  </data>
+  <data name="Lego" xml:space="preserve">
+    <value>Lego Parçaları</value>
+  </data>
+  <data name="Length" xml:space="preserve">
+    <value>Uzunluk</value>
+  </data>
+  <data name="Lens" xml:space="preserve">
+    <value>Mercek</value>
+  </data>
+  <data name="Level" xml:space="preserve">
+    <value>Seviye</value>
+  </data>
+  <data name="Levels" xml:space="preserve">
+    <value>Seviye Sayısı</value>
+  </data>
+  <data name="LFO Modulator" xml:space="preserve">
+    <value>LFO Modülatörü</value>
+  </data>
+  <data name="Lift" xml:space="preserve">
+    <value>Kaldırma</value>
+  </data>
+  <data name="Lift Value" xml:space="preserve">
+    <value>Kaldırma Değeri</value>
+  </data>
+  <data name="Light" xml:space="preserve">
+    <value>Işık</value>
+  </data>
+  <data name="Light Entity" xml:space="preserve">
+    <value>Işık Nesnesi</value>
+  </data>
+  <data name="Lighten" xml:space="preserve">
+    <value>Açıklaştır</value>
+  </data>
+  <data name="Lighter Color" xml:space="preserve">
+    <value>Daha Açık Renk</value>
+  </data>
+  <data name="Lightness" xml:space="preserve">
+    <value>Açıklık</value>
+  </data>
+  <data name="Lights" xml:space="preserve">
+    <value>Işıklar</value>
+  </data>
+  <data name="Line" xml:space="preserve">
+    <value>Çizgi</value>
+  </data>
+  <data name="Line Height" xml:space="preserve">
+    <value>Satır Yüksekliği</value>
+  </data>
+  <data name="Line Sharpness" xml:space="preserve">
+    <value>Çizgi Keskinliği</value>
+  </data>
+  <data name="Linear" xml:space="preserve">
+    <value>Doğrusal</value>
+  </data>
+  <data name="Linear Angle" xml:space="preserve">
+    <value>Doğrusal Açı</value>
+  </data>
+  <data name="Linear Burn" xml:space="preserve">
+    <value>Doğrusal Yakma</value>
+  </data>
+  <data name="Linear Light" xml:space="preserve">
+    <value>Doğrusal Işık</value>
+  </data>
+  <data name="Linear Modifier" xml:space="preserve">
+    <value>Doğrusal Değiştirici</value>
+  </data>
+  <data name="Linear RGB" xml:space="preserve">
+    <value>Doğrusal RGB</value>
+  </data>
+  <data name="Linear Strength" xml:space="preserve">
+    <value>Doğrusal Güç</value>
+  </data>
+  <data name="Linear White" xml:space="preserve">
+    <value>Doğrusal Beyaz</value>
+  </data>
+  <data name="Lines" xml:space="preserve">
+    <value>Çizgiler</value>
+  </data>
+  <data name="Link (not available yet)" xml:space="preserve">
+    <value>Link (henüz kullanılamıyor)</value>
+  </data>
+  <data name="Liquish" xml:space="preserve">
+    <value>Sıvımsı</value>
+  </data>
+  <data name="LISA Modulator" xml:space="preserve">
+    <value>LISA Modülatörü</value>
+  </data>
+  <data name="Load from engine" xml:space="preserve">
+    <value>Motordan yükle</value>
+  </data>
+  <data name="Local Reflection" xml:space="preserve">
+    <value>Yerel Yansıma</value>
+  </data>
+  <data name="Log" xml:space="preserve">
+    <value>Günlük</value>
+  </data>
+  <data name="Logarithmic" xml:space="preserve">
+    <value>Logaritmik</value>
+  </data>
+  <data name="Lomograph" xml:space="preserve">
+    <value>Lomografi</value>
+  </data>
+  <data name="Loop" xml:space="preserve">
+    <value>Döngü</value>
+  </data>
+  <data name="Low" xml:space="preserve">
+    <value>Düşük</value>
+  </data>
+  <data name="Lower Mid" xml:space="preserve">
+    <value>Alt Orta</value>
+  </data>
+  <data name="LowerMid" xml:space="preserve">
+    <value>Alt Orta</value>
+  </data>
+  <data name="Luma" xml:space="preserve">
+    <value>Luma</value>
+  </data>
+  <data name="Luma Dots" xml:space="preserve">
+    <value>Luma Noktaları</value>
+  </data>
+  <data name="Luma Weight" xml:space="preserve">
+    <value>Luma Ağırlığı</value>
+  </data>
+  <data name="Luminance" xml:space="preserve">
+    <value>Işıklılık</value>
+  </data>
+  <data name="LUTs" xml:space="preserve">
+    <value>LUT Dosyaları</value>
+  </data>
+  <data name="Magenta" xml:space="preserve">
+    <value>Macenta</value>
+  </data>
+  <data name="Magnify" xml:space="preserve">
+    <value>Büyüt</value>
+  </data>
+  <data name="Mandala" xml:space="preserve">
+    <value>Mandala</value>
+  </data>
+  <data name="Manhattan" xml:space="preserve">
+    <value>Manhattan</value>
+  </data>
+  <data name="Manual trigger" xml:space="preserve">
+    <value>Elle tetikleme</value>
+  </data>
+  <data name="Map" xml:space="preserve">
+    <value>Harita</value>
+  </data>
+  <data name="Map Alpha" xml:space="preserve">
+    <value>Alfayı Eşle</value>
+  </data>
+  <data name="Map Blue" xml:space="preserve">
+    <value>Maviyi Eşle</value>
+  </data>
+  <data name="Map Color 2D" xml:space="preserve">
+    <value>2B Renk Eşleme</value>
+  </data>
+  <data name="Map Factors" xml:space="preserve">
+    <value>Harita Çarpanları</value>
+  </data>
+  <data name="Map Green" xml:space="preserve">
+    <value>Yeşili Eşle</value>
+  </data>
+  <data name="Map Hue" xml:space="preserve">
+    <value>Renk Tonunu Eşle</value>
+  </data>
+  <data name="Map Luma" xml:space="preserve">
+    <value>Lumayı Eşle</value>
+  </data>
+  <data name="Map Read" xml:space="preserve">
+    <value>Harita Kanalı</value>
+  </data>
+  <data name="Map Red" xml:space="preserve">
+    <value>Kırmızıyı Eşle</value>
+  </data>
+  <data name="Map Saturation" xml:space="preserve">
+    <value>Doygunluğu Eşle</value>
+  </data>
+  <data name="Map Value" xml:space="preserve">
+    <value>Değeri Eşle</value>
+  </data>
+  <data name="MapColor2DMode|Tone" xml:space="preserve">
+    <value>Ton</value>
+  </data>
+  <data name="Mask" xml:space="preserve">
+    <value>Maske</value>
+  </data>
+  <data name="Mask Border" xml:space="preserve">
+    <value>Maske Kenarlığı</value>
+  </data>
+  <data name="Mask Channel" xml:space="preserve">
+    <value>Maske Kanalı</value>
+  </data>
+  <data name="Mask Dark" xml:space="preserve">
+    <value>Maske Koyu</value>
+  </data>
+  <data name="Mask Intensity" xml:space="preserve">
+    <value>Maske Yoğunluğu</value>
+  </data>
+  <data name="Mask Light" xml:space="preserve">
+    <value>Maske Açık</value>
+  </data>
+  <data name="Mask Mode" xml:space="preserve">
+    <value>Maske Modu</value>
+  </data>
+  <data name="MaskChannel|Value" xml:space="preserve">
+    <value>Değer</value>
+  </data>
+  <data name="Master" xml:space="preserve">
+    <value>Ana Kanal</value>
+  </data>
+  <data name="Match" xml:space="preserve">
+    <value>Eşleşme</value>
+  </data>
+  <data name="Match Amount" xml:space="preserve">
+    <value>Eşleşme Miktarı</value>
+  </data>
+  <data name="Match Color" xml:space="preserve">
+    <value>Eşleşme Rengi</value>
+  </data>
+  <data name="Material" xml:space="preserve">
+    <value>Malzeme</value>
+  </data>
+  <data name="Matte" xml:space="preserve">
+    <value>Mat Maske</value>
+  </data>
+  <data name="Max" xml:space="preserve">
+    <value>Maks.</value>
+  </data>
+  <data name="Max Value" xml:space="preserve">
+    <value>Maks. Değer</value>
+  </data>
+  <data name="Maximize" xml:space="preserve">
+    <value>Ekranı Kapla</value>
+  </data>
+  <data name="Maximize the Area" xml:space="preserve">
+    <value>Alanı Büyüt</value>
+  </data>
+  <data name="Media" xml:space="preserve">
+    <value>Medya</value>
+  </data>
+  <data name="Menu" xml:space="preserve">
+    <value>Menü</value>
+  </data>
+  <data name="Metallic" xml:space="preserve">
+    <value>Metalik</value>
+  </data>
+  <data name="Metallica" xml:space="preserve">
+    <value>Metal Kabartma</value>
+  </data>
+  <data name="Metalness" xml:space="preserve">
+    <value>Metallik</value>
+  </data>
+  <data name="Method" xml:space="preserve">
+    <value>Yöntem</value>
+  </data>
+  <data name="Metric" xml:space="preserve">
+    <value>Ölçüt</value>
+  </data>
+  <data name="Middle" xml:space="preserve">
+    <value>Orta</value>
+  </data>
+  <data name="Middle Left" xml:space="preserve">
+    <value>Orta Sol</value>
+  </data>
+  <data name="Middle Right" xml:space="preserve">
+    <value>Orta Sağ</value>
+  </data>
+  <data name="MIDI (not available yet)" xml:space="preserve">
+    <value>MIDI (henüz kullanılamıyor)</value>
+  </data>
+  <data name="Midtones" xml:space="preserve">
+    <value>Orta Tonlar</value>
+  </data>
+  <data name="Min" xml:space="preserve">
+    <value>Min.</value>
+  </data>
+  <data name="Mip" xml:space="preserve">
+    <value>Mip Düzeyi</value>
+  </data>
+  <data name="Mips" xml:space="preserve">
+    <value>Mip Kullan</value>
+  </data>
+  <data name="Mirror" xml:space="preserve">
+    <value>Ayna</value>
+  </data>
+  <data name="Mirror Once" xml:space="preserve">
+    <value>Bir Kez Aynala</value>
+  </data>
+  <data name="Mode" xml:space="preserve">
+    <value>Mod</value>
+  </data>
+  <data name="Modifier" xml:space="preserve">
+    <value>Değiştirici</value>
+  </data>
+  <data name="Modifiers" xml:space="preserve">
+    <value>Değiştiriciler</value>
+  </data>
+  <data name="Modulator" xml:space="preserve">
+    <value>Modülatör</value>
+  </data>
+  <data name="ModulatorOutput|High" xml:space="preserve">
+    <value>Yüksek</value>
+  </data>
+  <data name="ModulatorOutput|Value" xml:space="preserve">
+    <value>Değer</value>
+  </data>
+  <data name="Modulators" xml:space="preserve">
+    <value>Modülatörler</value>
+  </data>
+  <data name="Modulator|Step" xml:space="preserve">
+    <value>Adım</value>
+  </data>
+  <data name="Modulo Shift" xml:space="preserve">
+    <value>Modulo Kaydırma</value>
+  </data>
+  <data name="More with modifiers" xml:space="preserve">
+    <value>Değiştirici tuşlarla daha fazlası</value>
+  </data>
+  <data name="Morph" xml:space="preserve">
+    <value>Biçim Geçişi</value>
+  </data>
+  <data name="Mosaic" xml:space="preserve">
+    <value>Mozaik</value>
+  </data>
+  <data name="Motion" xml:space="preserve">
+    <value>Hareket Bulanıklığı</value>
+  </data>
+  <data name="Motor Saw" xml:space="preserve">
+    <value>Motorlu Testere</value>
+  </data>
+  <data name="Move" xml:space="preserve">
+    <value>Taşı</value>
+  </data>
+  <data name="Move Down" xml:space="preserve">
+    <value>Aşağı Taşı</value>
+  </data>
+  <data name="Move into {0}. Grey entries can not take it." xml:space="preserve">
+    <value>Hedef: {0}. Gri öğeler bunu alamaz.</value>
+  </data>
+  <data name="Move into {0}. Grey entries can not take it. {1} opens {2} now." xml:space="preserve">
+    <value>Hedef: {0}. Gri öğeler bunu alamaz. {1} tuşu şunu hemen açar: {2}.</value>
+  </data>
+  <data name="Move point" xml:space="preserve">
+    <value>Noktayı taşı</value>
+  </data>
+  <data name="Move to Bottom" xml:space="preserve">
+    <value>En Alta Taşı</value>
+  </data>
+  <data name="Move to Top" xml:space="preserve">
+    <value>En Üste Taşı</value>
+  </data>
+  <data name="Move Up" xml:space="preserve">
+    <value>Yukarı Taşı</value>
+  </data>
+  <data name="Muffy" xml:space="preserve">
+    <value>Dalgacık</value>
+  </data>
+  <data name="Name" xml:space="preserve">
+    <value>Ad</value>
+  </data>
+  <data name="Near" xml:space="preserve">
+    <value>Yakın</value>
+  </data>
+  <data name="Nearest Neighbor" xml:space="preserve">
+    <value>En Yakın Komşu</value>
+  </data>
+  <data name="Negation" xml:space="preserve">
+    <value>Olumsuzlama</value>
+  </data>
+  <data name="Network" xml:space="preserve">
+    <value>Ağ</value>
+  </data>
+  <data name="Neutral" xml:space="preserve">
+    <value>Nötr</value>
+  </data>
+  <data name="New" xml:space="preserve">
+    <value>Yeni</value>
+  </data>
+  <data name="New Camera" xml:space="preserve">
+    <value>Yeni Kamera</value>
+  </data>
+  <data name="New Color" xml:space="preserve">
+    <value>Yeni Renk</value>
+  </data>
+  <data name="New Entity" xml:space="preserve">
+    <value>Yeni Nesne</value>
+  </data>
+  <data name="New Light" xml:space="preserve">
+    <value>Yeni Işık</value>
+  </data>
+  <data name="New Preset" xml:space="preserve">
+    <value>Yeni Ön Ayar</value>
+  </data>
+  <data name="New Project" xml:space="preserve">
+    <value>Yeni Proje</value>
+  </data>
+  <data name="New Texture" xml:space="preserve">
+    <value>Yeni Doku</value>
+  </data>
+  <data name="Next" xml:space="preserve">
+    <value>Sonraki</value>
+  </data>
+  <data name="No GPU preview in this rendering mode." xml:space="preserve">
+    <value>Bu işleme modunda GPU önizlemesi yok.</value>
+  </data>
+  <data name="No image from the engine (sender {0})" xml:space="preserve">
+    <value>Motordan görüntü gelmiyor (gönderici {0})</value>
+  </data>
+  <data name="No last session to recover" xml:space="preserve">
+    <value>Kurtarılacak son oturum yok</value>
+  </data>
+  <data name="No match" xml:space="preserve">
+    <value>Eşleşme yok</value>
+  </data>
+  <data name="No Mips" xml:space="preserve">
+    <value>Mip Yok</value>
+  </data>
+  <data name="No other device" xml:space="preserve">
+    <value>Başka cihaz yok</value>
+  </data>
+  <data name="No preset" xml:space="preserve">
+    <value>Ön ayar yok</value>
+  </data>
+  <data name="Noise" xml:space="preserve">
+    <value>Gürültü</value>
+  </data>
+  <data name="Noise Dithering" xml:space="preserve">
+    <value>Gürültülü Titreklik</value>
+  </data>
+  <data name="Noise Map" xml:space="preserve">
+    <value>Gürültü Haritası</value>
+  </data>
+  <data name="Noise Scale" xml:space="preserve">
+    <value>Gürültü Ölçeği</value>
+  </data>
+  <data name="NoiseKind|Gradient" xml:space="preserve">
+    <value>Gradyan</value>
+  </data>
+  <data name="NoiseKind|Value" xml:space="preserve">
+    <value>Değer</value>
+  </data>
+  <data name="NoiseKind|White" xml:space="preserve">
+    <value>Beyaz Gürültü</value>
+  </data>
+  <data name="None" xml:space="preserve">
+    <value>Yok</value>
+  </data>
+  <data name="Normal Glow" xml:space="preserve">
+    <value>Normal Parıltısı</value>
+  </data>
+  <data name="Normal Map" xml:space="preserve">
+    <value>Normal Haritası</value>
+  </data>
+  <data name="Normalize" xml:space="preserve">
+    <value>Normalleştir</value>
+  </data>
+  <data name="Not for an image sequence" xml:space="preserve">
+    <value>Görüntü dizisi için değil</value>
+  </data>
+  <data name="Not in sync" xml:space="preserve">
+    <value>Eşitlenmedi</value>
+  </data>
+  <data name="Not started" xml:space="preserve">
+    <value>Başlatılmadı</value>
+  </data>
+  <data name="Nudge Down" xml:space="preserve">
+    <value>Biraz Aşağı İt</value>
+  </data>
+  <data name="Nudge Left" xml:space="preserve">
+    <value>Biraz Sola İt</value>
+  </data>
+  <data name="Nudge Right" xml:space="preserve">
+    <value>Biraz Sağa İt</value>
+  </data>
+  <data name="Nudge the beat earlier" xml:space="preserve">
+    <value>Vuruşu biraz öne al</value>
+  </data>
+  <data name="Nudge the beat later" xml:space="preserve">
+    <value>Vuruşu biraz geciktir</value>
+  </data>
+  <data name="Nudge Up" xml:space="preserve">
+    <value>Biraz Yukarı İt</value>
+  </data>
+  <data name="Octave Scale" xml:space="preserve">
+    <value>Oktav Ölçeği</value>
+  </data>
+  <data name="Octaves" xml:space="preserve">
+    <value>Oktavlar</value>
+  </data>
+  <data name="Offset" xml:space="preserve">
+    <value>Ofset</value>
+  </data>
+  <data name="Oklab Lightness" xml:space="preserve">
+    <value>Oklab Açıklığı</value>
+  </data>
+  <data name="Old Glass" xml:space="preserve">
+    <value>Eski Cam</value>
+  </data>
+  <data name="Older data in Redis" xml:space="preserve">
+    <value>Redis'teki veriler eski</value>
+  </data>
+  <data name="Once" xml:space="preserve">
+    <value>Bir Kez</value>
+  </data>
+  <data name="Once Then Eject" xml:space="preserve">
+    <value>Bir Kez, Sonra Çıkar</value>
+  </data>
+  <data name="Once Then Hold" xml:space="preserve">
+    <value>Bir Kez, Sonra Beklet</value>
+  </data>
+  <data name="One Below" xml:space="preserve">
+    <value>Bir Alttaki</value>
+  </data>
+  <data name="Only numbers, operators and math functions are allowed." xml:space="preserve">
+    <value>Yalnızca sayılar, işleçler ve matematik işlevleri kullanılabilir.</value>
+  </data>
+  <data name="Opacity" xml:space="preserve">
+    <value>Opaklık</value>
+  </data>
+  <data name="Open" xml:space="preserve">
+    <value>Aç</value>
+  </data>
+  <data name="Open entry" xml:space="preserve">
+    <value>Öğeyi aç</value>
+  </data>
+  <data name="Open File" xml:space="preserve">
+    <value>Dosya Aç</value>
+  </data>
+  <data name="Open Level" xml:space="preserve">
+    <value>Düzeyi Aç</value>
+  </data>
+  <data name="Open One Level" xml:space="preserve">
+    <value>Bir Düzey Aç</value>
+  </data>
+  <data name="Open Project" xml:space="preserve">
+    <value>Proje Aç</value>
+  </data>
+  <data name="Opened {0}" xml:space="preserve">
+    <value>Açıldı: {0}</value>
+  </data>
+  <data name="Optical Center" xml:space="preserve">
+    <value>Optik Merkez</value>
+  </data>
+  <data name="Orbit" xml:space="preserve">
+    <value>Yörünge</value>
+  </data>
+  <data name="Orbit Modifier" xml:space="preserve">
+    <value>Yörünge Değiştiricisi</value>
+  </data>
+  <data name="Orientation" xml:space="preserve">
+    <value>Yönelim</value>
+  </data>
+  <data name="Orthographic" xml:space="preserve">
+    <value>Ortografik</value>
+  </data>
+  <data name="Orthographic Size" xml:space="preserve">
+    <value>Ortografik Boyut</value>
+  </data>
+  <data name="Other" xml:space="preserve">
+    <value>Diğer</value>
+  </data>
+  <data name="Other Amount" xml:space="preserve">
+    <value>Diğer Miktarı</value>
+  </data>
+  <data name="Other Color" xml:space="preserve">
+    <value>Diğer Renk</value>
+  </data>
+  <data name="Out High" xml:space="preserve">
+    <value>Çıkış Üst</value>
+  </data>
+  <data name="Out Low" xml:space="preserve">
+    <value>Çıkış Alt</value>
+  </data>
+  <data name="Output" xml:space="preserve">
+    <value>Çıkış</value>
+  </data>
+  <data name="Output Mapping" xml:space="preserve">
+    <value>Çıkış Eşleme</value>
+  </data>
+  <data name="Output Mappings" xml:space="preserve">
+    <value>Çıkış Eşlemeleri</value>
+  </data>
+  <data name="Outside" xml:space="preserve">
+    <value>Dış</value>
+  </data>
+  <data name="Overlay" xml:space="preserve">
+    <value>Kaplama</value>
+  </data>
+  <data name="P-Norm A" xml:space="preserve">
+    <value>P-Normu A</value>
+  </data>
+  <data name="Paint" xml:space="preserve">
+    <value>Boya</value>
+  </data>
+  <data name="Panel" xml:space="preserve">
+    <value>Panel</value>
+  </data>
+  <data name="Paragraph Alignment" xml:space="preserve">
+    <value>Paragraf Hizalama</value>
+  </data>
+  <data name="ParagraphAlignment|Center" xml:space="preserve">
+    <value>Orta</value>
+  </data>
+  <data name="ParagraphAlignment|Far" xml:space="preserve">
+    <value>Alt</value>
+  </data>
+  <data name="ParagraphAlignment|Near" xml:space="preserve">
+    <value>Üst</value>
+  </data>
+  <data name="Password" xml:space="preserve">
+    <value>Parola</value>
+  </data>
+  <data name="Paste" xml:space="preserve">
+    <value>Yapıştır</value>
+  </data>
+  <data name="Paste Curve" xml:space="preserve">
+    <value>Eğriyi Yapıştır</value>
+  </data>
+  <data name="Pattern" xml:space="preserve">
+    <value>Desen</value>
+  </data>
+  <data name="Pause the beat" xml:space="preserve">
+    <value>Vuruşu duraklat</value>
+  </data>
+  <data name="Peer Name" xml:space="preserve">
+    <value>Eş Adı</value>
+  </data>
+  <data name="PeerRole|engine" xml:space="preserve">
+    <value>motor</value>
+  </data>
+  <data name="PeerRole|studio" xml:space="preserve">
+    <value>Studio</value>
+  </data>
+  <data name="Peers" xml:space="preserve">
+    <value>Eşler</value>
+  </data>
+  <data name="Pending Messages" xml:space="preserve">
+    <value>Bekleyen İletiler</value>
+  </data>
+  <data name="Per Instance" xml:space="preserve">
+    <value>Örnek Başına</value>
+  </data>
+  <data name="Perceptual" xml:space="preserve">
+    <value>Algısal</value>
+  </data>
+  <data name="Periodicity" xml:space="preserve">
+    <value>Periyot Sayısı</value>
+  </data>
+  <data name="Phase" xml:space="preserve">
+    <value>Faz</value>
+  </data>
+  <data name="Phoenix" xml:space="preserve">
+    <value>Anka Kuşu</value>
+  </data>
+  <data name="Photo Film" xml:space="preserve">
+    <value>Fotoğraf Filmi</value>
+  </data>
+  <data name="Pillow" xml:space="preserve">
+    <value>Yastık</value>
+  </data>
+  <data name="Pin" xml:space="preserve">
+    <value>Sabitle</value>
+  </data>
+  <data name="Pin Light" xml:space="preserve">
+    <value>Nokta Işık Karışımı</value>
+  </data>
+  <data name="Ping Pong" xml:space="preserve">
+    <value>Gidiş Dönüş</value>
+  </data>
+  <data name="Pipeline" xml:space="preserve">
+    <value>İşlem Hattı</value>
+  </data>
+  <data name="PipelineType|Constant" xml:space="preserve">
+    <value>Işıksız</value>
+  </data>
+  <data name="Pitch" xml:space="preserve">
+    <value>Yunuslama</value>
+  </data>
+  <data name="Pivot" xml:space="preserve">
+    <value>Pivot</value>
+  </data>
+  <data name="Pixel" xml:space="preserve">
+    <value>Piksel</value>
+  </data>
+  <data name="Pixel Center" xml:space="preserve">
+    <value>Piksel Merkezi</value>
+  </data>
+  <data name="Pixel Sharpness" xml:space="preserve">
+    <value>Piksel Keskinliği</value>
+  </data>
+  <data name="PixelCenter|Half" xml:space="preserve">
+    <value>Yarım</value>
+  </data>
+  <data name="Place" xml:space="preserve">
+    <value>Yerleştir</value>
+  </data>
+  <data name="Plane" xml:space="preserve">
+    <value>Düzlem</value>
+  </data>
+  <data name="Plasma" xml:space="preserve">
+    <value>Plazma</value>
+  </data>
+  <data name="Play" xml:space="preserve">
+    <value>Oynat</value>
+  </data>
+  <data name="Play Mode" xml:space="preserve">
+    <value>Oynatma Modu</value>
+  </data>
+  <data name="Playing" xml:space="preserve">
+    <value>Oynatılıyor</value>
+  </data>
+  <data name="Point Light" xml:space="preserve">
+    <value>Noktasal Işık</value>
+  </data>
+  <data name="Polar To Cartesian" xml:space="preserve">
+    <value>Kutupsaldan Kartezyene</value>
+  </data>
+  <data name="Polynomial" xml:space="preserve">
+    <value>Polinom</value>
+  </data>
+  <data name="Polynomial Weighting" xml:space="preserve">
+    <value>Polinom Ağırlıklandırma</value>
+  </data>
+  <data name="Port" xml:space="preserve">
+    <value>Bağlantı Noktası</value>
+  </data>
+  <data name="Pos" xml:space="preserve">
+    <value>Konum</value>
+  </data>
+  <data name="Position" xml:space="preserve">
+    <value>Konum</value>
+  </data>
+  <data name="Posterize" xml:space="preserve">
+    <value>Posterleştir</value>
+  </data>
+  <data name="Preferences" xml:space="preserve">
+    <value>Tercihler</value>
+  </data>
+  <data name="Premultiply" xml:space="preserve">
+    <value>Alfa ile Ön Çarpma</value>
+  </data>
+  <data name="Preset" xml:space="preserve">
+    <value>Ön Ayar</value>
+  </data>
+  <data name="Preset|Normal" xml:space="preserve">
+    <value>Yüzey Normali</value>
+  </data>
+  <data name="Preset|Value" xml:space="preserve">
+    <value>Değer</value>
+  </data>
+  <data name="Press keys" xml:space="preserve">
+    <value>Tuşlara basın</value>
+  </data>
+  <data name="Preview" xml:space="preserve">
+    <value>Önizleme</value>
+  </data>
+  <data name="Preview: cannot open the engine image. Run the engine and the Studio on the same GPU." xml:space="preserve">
+    <value>Önizleme: motorun görüntüsü açılamıyor. Motoru ve Studio'yu aynı GPU'da çalıştırın.</value>
+  </data>
+  <data name="Preview: no sender {0}." xml:space="preserve">
+    <value>Önizleme: {0} göndericisi yok.</value>
+  </data>
+  <data name="Preview: the GPU device is lost. The preview starts again." xml:space="preserve">
+    <value>Önizleme: GPU aygıtı kayboldu. Önizleme yeniden başlıyor.</value>
+  </data>
+  <data name="Preview: the image of {0} shows." xml:space="preserve">
+    <value>Önizleme: {0} görüntüsü gösteriliyor.</value>
+  </data>
+  <data name="Preview: the import of the image failed: {0}" xml:space="preserve">
+    <value>Önizleme: görüntü içe aktarılamadı: {0}</value>
+  </data>
+  <data name="Preview: the preview fails: {0}" xml:space="preserve">
+    <value>Önizleme: önizleme hata veriyor: {0}</value>
+  </data>
+  <data name="Preview: the Studio cannot copy the engine image ({0} x {1})." xml:space="preserve">
+    <value>Önizleme: Studio, motorun görüntüsünü kopyalayamıyor ({0} x {1}).</value>
+  </data>
+  <data name="Preview: this GPU cannot show the preview." xml:space="preserve">
+    <value>Önizleme: bu GPU önizlemeyi gösteremiyor.</value>
+  </data>
+  <data name="Preview: {0} has a wrong format. Send R8G8B8A8_UNorm or R8G8B8A8_UNorm_SRgb." xml:space="preserve">
+    <value>Önizleme: {0} biçimi yanlış. R8G8B8A8_UNorm veya R8G8B8A8_UNorm_SRgb gönderin.</value>
+  </data>
+  <data name="Previous" xml:space="preserve">
+    <value>Önceki</value>
+  </data>
+  <data name="Project" xml:space="preserve">
+    <value>Proje</value>
+  </data>
+  <data name="Project Tree" xml:space="preserve">
+    <value>Proje Ağacı</value>
+  </data>
+  <data name="Projection Scale" xml:space="preserve">
+    <value>Yansıtma Ölçeği</value>
+  </data>
+  <data name="Pulse" xml:space="preserve">
+    <value>Darbe</value>
+  </data>
+  <data name="Pulse Amber" xml:space="preserve">
+    <value>Kehribar Darbe</value>
+  </data>
+  <data name="PulseChannel|Value" xml:space="preserve">
+    <value>Değer</value>
+  </data>
+  <data name="Quantize" xml:space="preserve">
+    <value>Nicemle</value>
+  </data>
+  <data name="Quart" xml:space="preserve">
+    <value>Dördüncü Derece</value>
+  </data>
+  <data name="Quasi Crystal" xml:space="preserve">
+    <value>Yarı Kristal</value>
+  </data>
+  <data name="Quint" xml:space="preserve">
+    <value>Beşinci Derece</value>
+  </data>
+  <data name="Quit" xml:space="preserve">
+    <value>Çık</value>
+  </data>
+  <data name="Radial" xml:space="preserve">
+    <value>Radyal</value>
+  </data>
+  <data name="Radial Coefficients" xml:space="preserve">
+    <value>Radyal Katsayılar</value>
+  </data>
+  <data name="Radius" xml:space="preserve">
+    <value>Yarıçap</value>
+  </data>
+  <data name="Ramp" xml:space="preserve">
+    <value>Rampa</value>
+  </data>
+  <data name="Ramp down" xml:space="preserve">
+    <value>Azalan rampa</value>
+  </data>
+  <data name="Ramp up" xml:space="preserve">
+    <value>Artan rampa</value>
+  </data>
+  <data name="Random" xml:space="preserve">
+    <value>Rastgele</value>
+  </data>
+  <data name="Random Modifier" xml:space="preserve">
+    <value>Rastgele Değiştirici</value>
+  </data>
+  <data name="Random Modulator" xml:space="preserve">
+    <value>Rastgele Modülatör</value>
+  </data>
+  <data name="Ray Jitter" xml:space="preserve">
+    <value>Işın Oynaması</value>
+  </data>
+  <data name="Ray Length" xml:space="preserve">
+    <value>Işın Uzunluğu</value>
+  </data>
+  <data name="Read" xml:space="preserve">
+    <value>Okunan Kanal</value>
+  </data>
+  <data name="Read|Value" xml:space="preserve">
+    <value>Değer</value>
+  </data>
+  <data name="Recent" xml:space="preserve">
+    <value>Son Kullanılanlar</value>
+  </data>
+  <data name="Reconnecting" xml:space="preserve">
+    <value>Yeniden bağlanıyor</value>
+  </data>
+  <data name="Recover" xml:space="preserve">
+    <value>Kurtar</value>
+  </data>
+  <data name="Recovered {0}" xml:space="preserve">
+    <value>Kurtarıldı: {0}</value>
+  </data>
+  <data name="Rectangle" xml:space="preserve">
+    <value>Dikdörtgen</value>
+  </data>
+  <data name="Red" xml:space="preserve">
+    <value>Kırmızı</value>
+  </data>
+  <data name="Red Blue" xml:space="preserve">
+    <value>Kırmızı/Mavi</value>
+  </data>
+  <data name="Red Shift" xml:space="preserve">
+    <value>Kırmızı Kayması</value>
+  </data>
+  <data name="Redis Addresses" xml:space="preserve">
+    <value>Redis Adresleri</value>
+  </data>
+  <data name="Redis Bool" xml:space="preserve">
+    <value>Redis Mantıksal</value>
+  </data>
+  <data name="Redis Bool Modulator" xml:space="preserve">
+    <value>Redis Mantıksal Modülatörü</value>
+  </data>
+  <data name="Redis Float" xml:space="preserve">
+    <value>Redis Ondalık</value>
+  </data>
+  <data name="Redis Float Modulator" xml:space="preserve">
+    <value>Redis Ondalık Modülatörü</value>
+  </data>
+  <data name="Redis holds older data." xml:space="preserve">
+    <value>Redis'teki veriler eski.</value>
+  </data>
+  <data name="Redis Int" xml:space="preserve">
+    <value>Redis Tamsayı</value>
+  </data>
+  <data name="Redis Int Modulator" xml:space="preserve">
+    <value>Redis Tamsayı Modülatörü</value>
+  </data>
+  <data name="Redo" xml:space="preserve">
+    <value>Yinele</value>
+  </data>
+  <data name="Redo (Alternative)" xml:space="preserve">
+    <value>Yinele (Alternatif)</value>
+  </data>
+  <data name="Reduce" xml:space="preserve">
+    <value>Min./Maks.</value>
+  </data>
+  <data name="Reduce By" xml:space="preserve">
+    <value>Min./Maks. Ölçütü</value>
+  </data>
+  <data name="Reinhard Modified" xml:space="preserve">
+    <value>Uyarlanmış Reinhard</value>
+  </data>
+  <data name="Remove" xml:space="preserve">
+    <value>Kaldır</value>
+  </data>
+  <data name="Remove Grain" xml:space="preserve">
+    <value>Greni Kaldır</value>
+  </data>
+  <data name="Remove Point" xml:space="preserve">
+    <value>Noktayı Kaldır</value>
+  </data>
+  <data name="Rename" xml:space="preserve">
+    <value>Yeniden Adlandır</value>
+  </data>
+  <data name="Render Random Entity" xml:space="preserve">
+    <value>Rastgele Nesne Çiz</value>
+  </data>
+  <data name="Render Random Entity Modifier" xml:space="preserve">
+    <value>Rastgele Nesne Çizme Değiştiricisi</value>
+  </data>
+  <data name="Render Sequence Entity" xml:space="preserve">
+    <value>Sıralı Nesne Çiz</value>
+  </data>
+  <data name="Render Sequence Entity Modifier" xml:space="preserve">
+    <value>Sıralı Nesne Çizme Değiştiricisi</value>
+  </data>
+  <data name="Rendering" xml:space="preserve">
+    <value>İşleme</value>
+  </data>
+  <data name="Repeat" xml:space="preserve">
+    <value>Yinelenen</value>
+  </data>
+  <data name="Repeats" xml:space="preserve">
+    <value>Tekrar Sayısı</value>
+  </data>
+  <data name="Replace" xml:space="preserve">
+    <value>Değiştirme</value>
+  </data>
+  <data name="Resample" xml:space="preserve">
+    <value>Yeniden Örnekle</value>
+  </data>
+  <data name="ResamplingMethod|Point" xml:space="preserve">
+    <value>En Yakın Nokta</value>
+  </data>
+  <data name="Reset" xml:space="preserve">
+    <value>Sıfırla</value>
+  </data>
+  <data name="Reset All" xml:space="preserve">
+    <value>Tümünü Sıfırla</value>
+  </data>
+  <data name="Reset all channels" xml:space="preserve">
+    <value>Tüm kanalları sıfırla</value>
+  </data>
+  <data name="Reset Value" xml:space="preserve">
+    <value>Değeri Sıfırla</value>
+  </data>
+  <data name="Resize" xml:space="preserve">
+    <value>Yeniden Boyutlandır</value>
+  </data>
+  <data name="Resolution" xml:space="preserve">
+    <value>Çözünürlük</value>
+  </data>
+  <data name="Resolve Sync" xml:space="preserve">
+    <value>Eşitlemeyi Çöz</value>
+  </data>
+  <data name="Response" xml:space="preserve">
+    <value>Tepki</value>
+  </data>
+  <data name="Resync: start the bar now" xml:space="preserve">
+    <value>Yeniden hizala: ölçüyü şimdi başlat</value>
+  </data>
+  <data name="Reveal" xml:space="preserve">
+    <value>Göster</value>
+  </data>
+  <data name="Reveal the Selected Entry" xml:space="preserve">
+    <value>Seçili Öğeyi Göster</value>
+  </data>
+  <data name="Revert" xml:space="preserve">
+    <value>Geri Döndür</value>
+  </data>
+  <data name="RGB to HSL" xml:space="preserve">
+    <value>RGB'den HSL'ye</value>
+  </data>
+  <data name="RGB to HSV" xml:space="preserve">
+    <value>RGB'den HSV'ye</value>
+  </data>
+  <data name="Ridged" xml:space="preserve">
+    <value>Sırtlı</value>
+  </data>
+  <data name="Right" xml:space="preserve">
+    <value>Sağ</value>
+  </data>
+  <data name="Right click" xml:space="preserve">
+    <value>Sağ tıklama</value>
+  </data>
+  <data name="Ring Count" xml:space="preserve">
+    <value>Halka Sayısı</value>
+  </data>
+  <data name="Ring Phase" xml:space="preserve">
+    <value>Halka Fazı</value>
+  </data>
+  <data name="Rings" xml:space="preserve">
+    <value>Halkalar</value>
+  </data>
+  <data name="Role" xml:space="preserve">
+    <value>Rol</value>
+  </data>
+  <data name="Rotation" xml:space="preserve">
+    <value>Dönüş</value>
+  </data>
+  <data name="Rotation Modifier" xml:space="preserve">
+    <value>Dönüş Değiştiricisi</value>
+  </data>
+  <data name="Roughness" xml:space="preserve">
+    <value>Pürüzlülük</value>
+  </data>
+  <data name="Roundness" xml:space="preserve">
+    <value>Yuvarlaklık</value>
+  </data>
+  <data name="Row" xml:space="preserve">
+    <value>Satır</value>
+  </data>
+  <data name="Row Height" xml:space="preserve">
+    <value>Satır Yüksekliği</value>
+  </data>
+  <data name="Sample Bias" xml:space="preserve">
+    <value>Örnekleme Sapması</value>
+  </data>
+  <data name="Sample Count" xml:space="preserve">
+    <value>Örnek Sayısı</value>
+  </data>
+  <data name="Sample Mode" xml:space="preserve">
+    <value>Örnekleme Modu</value>
+  </data>
+  <data name="Sample Radius" xml:space="preserve">
+    <value>Örnekleme Yarıçapı</value>
+  </data>
+  <data name="Samples" xml:space="preserve">
+    <value>Örnekler</value>
+  </data>
+  <data name="Saturation" xml:space="preserve">
+    <value>Doygunluk</value>
+  </data>
+  <data name="Saturation Range" xml:space="preserve">
+    <value>Doygunluk Aralığı</value>
+  </data>
+  <data name="Saturation Value" xml:space="preserve">
+    <value>Doygunluk/Değer</value>
+  </data>
+  <data name="Save" xml:space="preserve">
+    <value>Kaydet</value>
+  </data>
+  <data name="Save &amp; Load" xml:space="preserve">
+    <value>Kaydet ve Yükle</value>
+  </data>
+  <data name="Save As" xml:space="preserve">
+    <value>Farklı Kaydet</value>
+  </data>
+  <data name="Save change before closing ?" xml:space="preserve">
+    <value>Kapatmadan önce değişiklikler kaydedilsin mi?</value>
+  </data>
+  <data name="Save Preset" xml:space="preserve">
+    <value>Ön Ayarı Kaydet</value>
+  </data>
+  <data name="Save Project" xml:space="preserve">
+    <value>Projeyi Kaydet</value>
+  </data>
+  <data name="Save Project As" xml:space="preserve">
+    <value>Projeyi Farklı Kaydet</value>
+  </data>
+  <data name="Saved {0}" xml:space="preserve">
+    <value>Kaydedildi: {0}</value>
+  </data>
+  <data name="Saw" xml:space="preserve">
+    <value>Testere Dişi</value>
+  </data>
+  <data name="Sawtooth" xml:space="preserve">
+    <value>Testere Dişi</value>
+  </data>
+  <data name="Scale" xml:space="preserve">
+    <value>Ölçek</value>
+  </data>
+  <data name="Scale Modifier" xml:space="preserve">
+    <value>Ölçek Değiştiricisi</value>
+  </data>
+  <data name="Scanline" xml:space="preserve">
+    <value>Tarama Çizgisi</value>
+  </data>
+  <data name="Scene" xml:space="preserve">
+    <value>Sahne</value>
+  </data>
+  <data name="Scene {0} also holds it" xml:space="preserve">
+    <value>{0} sahnesi de bunu içeriyor</value>
+  </data>
+  <data name="Scenes" xml:space="preserve">
+    <value>Sahneler</value>
+  </data>
+  <data name="Scenes {0} also hold it" xml:space="preserve">
+    <value>{0} sahneleri de bunu içeriyor</value>
+  </data>
+  <data name="Search" xml:space="preserve">
+    <value>Ara</value>
+  </data>
+  <data name="Seconds" xml:space="preserve">
+    <value>Saniye</value>
+  </data>
+  <data name="Sectors" xml:space="preserve">
+    <value>Dilim Sayısı</value>
+  </data>
+  <data name="Seed" xml:space="preserve">
+    <value>Rastgelelik Tohumu</value>
+  </data>
+  <data name="Seek Target" xml:space="preserve">
+    <value>Gidilecek Konum</value>
+  </data>
+  <data name="Select" xml:space="preserve">
+    <value>Seç</value>
+  </data>
+  <data name="Select a file" xml:space="preserve">
+    <value>Dosya seçin</value>
+  </data>
+  <data name="Select a folder" xml:space="preserve">
+    <value>Klasör seçin</value>
+  </data>
+  <data name="Select a point that is not an end." xml:space="preserve">
+    <value>Uç olmayan bir nokta seçin.</value>
+  </data>
+  <data name="Select an entry that can move down." xml:space="preserve">
+    <value>Aşağı taşınabilen bir öğe seçin.</value>
+  </data>
+  <data name="Select an entry that can move up." xml:space="preserve">
+    <value>Yukarı taşınabilen bir öğe seçin.</value>
+  </data>
+  <data name="Select an entry to duplicate." xml:space="preserve">
+    <value>Çoğaltılacak öğeyi seçin.</value>
+  </data>
+  <data name="Select an entry to remove." xml:space="preserve">
+    <value>Kaldırılacak öğeyi seçin.</value>
+  </data>
+  <data name="Select an item in the tree" xml:space="preserve">
+    <value>Ağaçta bir öğe seçin</value>
+  </data>
+  <data name="Select and open" xml:space="preserve">
+    <value>Seç ve aç</value>
+  </data>
+  <data name="Send to engine" xml:space="preserve">
+    <value>Motora gönder</value>
+  </data>
+  <data name="Sending" xml:space="preserve">
+    <value>Gönderiliyor</value>
+  </data>
+  <data name="Sent Messages" xml:space="preserve">
+    <value>Gönderilen İletiler</value>
+  </data>
+  <data name="Separator" xml:space="preserve">
+    <value>Ayırıcı</value>
+  </data>
+  <data name="Sepia" xml:space="preserve">
+    <value>Sepya</value>
+  </data>
+  <data name="Set Alpha" xml:space="preserve">
+    <value>Alfayı Ayarla</value>
+  </data>
+  <data name="Settings" xml:space="preserve">
+    <value>Ayarlar</value>
+  </data>
+  <data name="Settings of the clock source" xml:space="preserve">
+    <value>Saat kaynağının ayarları</value>
+  </data>
+  <data name="Shade" xml:space="preserve">
+    <value>Gölgeleme</value>
+  </data>
+  <data name="Shade Gamma" xml:space="preserve">
+    <value>Gölgeleme Gaması</value>
+  </data>
+  <data name="Shadow" xml:space="preserve">
+    <value>Gölge</value>
+  </data>
+  <data name="Shadows" xml:space="preserve">
+    <value>Gölgeler</value>
+  </data>
+  <data name="Shape" xml:space="preserve">
+    <value>Şekil</value>
+  </data>
+  <data name="Shape Alpha" xml:space="preserve">
+    <value>Alfayı Şekillendir</value>
+  </data>
+  <data name="Shape Angle" xml:space="preserve">
+    <value>Şekil Açısı</value>
+  </data>
+  <data name="Shape Size" xml:space="preserve">
+    <value>Şekil Boyutu</value>
+  </data>
+  <data name="Shape Stretch" xml:space="preserve">
+    <value>Şekil Esnetme</value>
+  </data>
+  <data name="Sharp Edges" xml:space="preserve">
+    <value>Keskin Kenarlar</value>
+  </data>
+  <data name="Sharpen" xml:space="preserve">
+    <value>Keskinleştir</value>
+  </data>
+  <data name="Sharpen 3x3" xml:space="preserve">
+    <value>Keskinleştir 3x3</value>
+  </data>
+  <data name="SharpenCombine|Add" xml:space="preserve">
+    <value>Toplama</value>
+  </data>
+  <data name="SharpenCombine|Multiply" xml:space="preserve">
+    <value>Çarpma</value>
+  </data>
+  <data name="Sharpness" xml:space="preserve">
+    <value>Keskinlik</value>
+  </data>
+  <data name="Shift" xml:space="preserve">
+    <value>Kaydırma</value>
+  </data>
+  <data name="Shift RGB" xml:space="preserve">
+    <value>RGB Kaydırma</value>
+  </data>
+  <data name="Shoulder Strength" xml:space="preserve">
+    <value>Omuz Gücü</value>
+  </data>
+  <data name="Show" xml:space="preserve">
+    <value>Göster</value>
+  </data>
+  <data name="Show All" xml:space="preserve">
+    <value>Tümünü Göster</value>
+  </data>
+  <data name="Show All Entries" xml:space="preserve">
+    <value>Tüm Öğeleri Göster</value>
+  </data>
+  <data name="Show Helper" xml:space="preserve">
+    <value>Yardımcıyı Göster</value>
+  </data>
+  <data name="Show key hints" xml:space="preserve">
+    <value>Tuş ipuçlarını göster</value>
+  </data>
+  <data name="Show the log" xml:space="preserve">
+    <value>Günlüğü göster</value>
+  </data>
+  <data name="Shown Rows" xml:space="preserve">
+    <value>Gösterilen Satırlar</value>
+  </data>
+  <data name="Sides" xml:space="preserve">
+    <value>Kenar Sayısı</value>
+  </data>
+  <data name="Sift HSV" xml:space="preserve">
+    <value>HSV Süzme</value>
+  </data>
+  <data name="Signal lost, last tempo kept" xml:space="preserve">
+    <value>Sinyal kesildi, son tempo korunuyor</value>
+  </data>
+  <data name="Sine" xml:space="preserve">
+    <value>Sinüs</value>
+  </data>
+  <data name="Size" xml:space="preserve">
+    <value>Boyut</value>
+  </data>
+  <data name="Size By" xml:space="preserve">
+    <value>Boyut Ölçütü</value>
+  </data>
+  <data name="Size Response" xml:space="preserve">
+    <value>Boyut Tepkisi</value>
+  </data>
+  <data name="Skew" xml:space="preserve">
+    <value>Eğme</value>
+  </data>
+  <data name="Slope Width" xml:space="preserve">
+    <value>Eğim Genişliği</value>
+  </data>
+  <data name="Smooth" xml:space="preserve">
+    <value>Yumuşak</value>
+  </data>
+  <data name="Snap" xml:space="preserve">
+    <value>Yapış</value>
+  </data>
+  <data name="Soft contrast" xml:space="preserve">
+    <value>Yumuşak kontrast</value>
+  </data>
+  <data name="Soft Light" xml:space="preserve">
+    <value>Yumuşak Işık</value>
+  </data>
+  <data name="Soften" xml:space="preserve">
+    <value>Yumuşat</value>
+  </data>
+  <data name="Softness" xml:space="preserve">
+    <value>Yumuşaklık</value>
+  </data>
+  <data name="Solid Color" xml:space="preserve">
+    <value>Düz Renk</value>
+  </data>
+  <data name="Solo" xml:space="preserve">
+    <value>Solo</value>
+  </data>
+  <data name="Space" xml:space="preserve">
+    <value>Renk Uzayı</value>
+  </data>
+  <data name="Spectral" xml:space="preserve">
+    <value>Spektral</value>
+  </data>
+  <data name="Specular" xml:space="preserve">
+    <value>Speküler</value>
+  </data>
+  <data name="Specularity" xml:space="preserve">
+    <value>Spekülerlik</value>
+  </data>
+  <data name="Speed" xml:space="preserve">
+    <value>Hız</value>
+  </data>
+  <data name="Sphere" xml:space="preserve">
+    <value>Küre</value>
+  </data>
+  <data name="Spin" xml:space="preserve">
+    <value>Kendi Çevresinde Dönme</value>
+  </data>
+  <data name="Split" xml:space="preserve">
+    <value>Böl</value>
+  </data>
+  <data name="Split Modifier" xml:space="preserve">
+    <value>Bölme Değiştiricisi</value>
+  </data>
+  <data name="Sponsored by Refik Anadol Studio" xml:space="preserve">
+    <value>Sponsor: Refik Anadol Studio</value>
+  </data>
+  <data name="Spot Light" xml:space="preserve">
+    <value>Spot Işık</value>
+  </data>
+  <data name="Spreading" xml:space="preserve">
+    <value>Yayılma</value>
+  </data>
+  <data name="Square" xml:space="preserve">
+    <value>Kare</value>
+  </data>
+  <data name="Squeeze" xml:space="preserve">
+    <value>Sıkıştırma</value>
+  </data>
+  <data name="Stagger" xml:space="preserve">
+    <value>Şaşırtma</value>
+  </data>
+  <data name="Star" xml:space="preserve">
+    <value>Yıldız</value>
+  </data>
+  <data name="Start" xml:space="preserve">
+    <value>Başlangıç</value>
+  </data>
+  <data name="Statistics" xml:space="preserve">
+    <value>İstatistikler</value>
+  </data>
+  <data name="Status" xml:space="preserve">
+    <value>Durum</value>
+  </data>
+  <data name="Step" xml:space="preserve">
+    <value>Adım</value>
+  </data>
+  <data name="Step Count" xml:space="preserve">
+    <value>Adım Sayısı</value>
+  </data>
+  <data name="Step Modulator" xml:space="preserve">
+    <value>Adım Modülatörü</value>
+  </data>
+  <data name="Steps" xml:space="preserve">
+    <value>Adımlar</value>
+  </data>
+  <data name="Strands" xml:space="preserve">
+    <value>Kol Sayısı</value>
+  </data>
+  <data name="Strength" xml:space="preserve">
+    <value>Güç</value>
+  </data>
+  <data name="Style" xml:space="preserve">
+    <value>Stil</value>
+  </data>
+  <data name="Stylize" xml:space="preserve">
+    <value>Stilize Et</value>
+  </data>
+  <data name="Subtract" xml:space="preserve">
+    <value>Çıkarma</value>
+  </data>
+  <data name="Super Light" xml:space="preserve">
+    <value>Süper Işık</value>
+  </data>
+  <data name="Swap Areas" xml:space="preserve">
+    <value>Alanları Değiş Tokuş Et</value>
+  </data>
+  <data name="Sync" xml:space="preserve">
+    <value>Eşitleme</value>
+  </data>
+  <data name="Sync error: {0}" xml:space="preserve">
+    <value>Eşitleme hatası: {0}</value>
+  </data>
+  <data name="Sync start and stop" xml:space="preserve">
+    <value>Başlatma ve durdurmayı eşitle</value>
+  </data>
+  <data name="Tabs" xml:space="preserve">
+    <value>Sekmeler</value>
+  </data>
+  <data name="Tail Id" xml:space="preserve">
+    <value>Son Kimlik</value>
+  </data>
+  <data name="Tangential Coefficients" xml:space="preserve">
+    <value>Teğetsel Katsayılar</value>
+  </data>
+  <data name="Tap" xml:space="preserve">
+    <value>Vur</value>
+  </data>
+  <data name="Tap Blend" xml:space="preserve">
+    <value>Kopya Karıştırma</value>
+  </data>
+  <data name="Tap the beat to set the tempo" xml:space="preserve">
+    <value>Tempoyu ayarlamak için ritme vurun</value>
+  </data>
+  <data name="Target" xml:space="preserve">
+    <value>Hedef</value>
+  </data>
+  <data name="Target Modifier" xml:space="preserve">
+    <value>Hedef Değiştiricisi</value>
+  </data>
+  <data name="Tempo" xml:space="preserve">
+    <value>Tempo</value>
+  </data>
+  <data name="Temporary Files" xml:space="preserve">
+    <value>Geçici Dosyalar</value>
+  </data>
+  <data name="Tessellation" xml:space="preserve">
+    <value>Yüzey Bölme</value>
+  </data>
+  <data name="Tex Coord" xml:space="preserve">
+    <value>Doku Koordinatı</value>
+  </data>
+  <data name="Tex Coord Modifier" xml:space="preserve">
+    <value>Doku Koordinatı Değiştiricisi</value>
+  </data>
+  <data name="Texcoord" xml:space="preserve">
+    <value>Doku Koordinatı</value>
+  </data>
+  <data name="Text" xml:space="preserve">
+    <value>Metin</value>
+  </data>
+  <data name="Text Alignment" xml:space="preserve">
+    <value>Metin Hizalama</value>
+  </data>
+  <data name="Text Entity" xml:space="preserve">
+    <value>Metin Nesnesi</value>
+  </data>
+  <data name="TextAlignment|Center" xml:space="preserve">
+    <value>Orta</value>
+  </data>
+  <data name="TextAlignment|Leading" xml:space="preserve">
+    <value>Sola Yaslı</value>
+  </data>
+  <data name="TextAlignment|Trailing" xml:space="preserve">
+    <value>Sağa Yaslı</value>
+  </data>
+  <data name="TextHorizontalAlignment|Center" xml:space="preserve">
+    <value>Orta</value>
+  </data>
+  <data name="TextStyle|Normal" xml:space="preserve">
+    <value>Normal</value>
+  </data>
+  <data name="Texture" xml:space="preserve">
+    <value>Doku</value>
+  </data>
+  <data name="TextureAddressMode|Border" xml:space="preserve">
+    <value>Kenarlık</value>
+  </data>
+  <data name="Textures" xml:space="preserve">
+    <value>Dokular</value>
+  </data>
+  <data name="The clipboard is busy: {0}" xml:space="preserve">
+    <value>Pano meşgul: {0}</value>
+  </data>
+  <data name="The data in Redis comes from an older CMiX. Send to engine replaces it with the open project." xml:space="preserve">
+    <value>Redis'teki veriler daha eski bir CMiX sürümünden geliyor. Motora gönder komutu, bu verileri açık projeyle değiştirir.</value>
+  </data>
+  <data name="The database must be a whole number of zero or more." xml:space="preserve">
+    <value>Veritabanı sıfır veya daha büyük bir tam sayı olmalıdır.</value>
+  </data>
+  <data name="The engine sends a format that the preview cannot show. Send R8G8B8A8." xml:space="preserve">
+    <value>Motor, önizlemenin gösteremediği bir biçim gönderiyor. R8G8B8A8 gönderin.</value>
+  </data>
+  <data name="The expression is empty." xml:space="preserve">
+    <value>İfade boş.</value>
+  </data>
+  <data name="The expression is not valid." xml:space="preserve">
+    <value>İfade geçerli değil.</value>
+  </data>
+  <data name="The LUT file {0} cannot be used: {1}" xml:space="preserve">
+    <value>{0} LUT dosyası kullanılamıyor: {1}</value>
+  </data>
+  <data name="The port must be a whole number above zero." xml:space="preserve">
+    <value>Bağlantı noktası sıfırdan büyük bir tam sayı olmalıdır.</value>
+  </data>
+  <data name="The preset &quot;{0}&quot; exists." xml:space="preserve">
+    <value>"{0}" ön ayarı zaten var.</value>
+  </data>
+  <data name="The preset can not be removed." xml:space="preserve">
+    <value>Ön ayar kaldırılamıyor.</value>
+  </data>
+  <data name="The preset can not be saved." xml:space="preserve">
+    <value>Ön ayar kaydedilemiyor.</value>
+  </data>
+  <data name="The preview stopped on an error. See the Log." xml:space="preserve">
+    <value>Önizleme bir hatada durdu. Günlüğe bakın.</value>
+  </data>
+  <data name="the project" xml:space="preserve">
+    <value>proje</value>
+  </data>
+  <data name="The rate of CMiX against the tempo" xml:space="preserve">
+    <value>CMiX'in tempoya göre hızı</value>
+  </data>
+  <data name="The render list is empty." xml:space="preserve">
+    <value>İşleme listesi boş.</value>
+  </data>
+  <data name="The result is not a finite number." xml:space="preserve">
+    <value>Sonuç sonlu bir sayı değil.</value>
+  </data>
+  <data name="The result is not a number." xml:space="preserve">
+    <value>Sonuç bir sayı değil.</value>
+  </data>
+  <data name="The result is too large." xml:space="preserve">
+    <value>Sonuç çok büyük.</value>
+  </data>
+  <data name="the root" xml:space="preserve">
+    <value>kök</value>
+  </data>
+  <data name="The scene already holds all of them" xml:space="preserve">
+    <value>Sahne bunların tümünü zaten içeriyor</value>
+  </data>
+  <data name="The shortcuts are not saved: {0}" xml:space="preserve">
+    <value>Kısayollar kaydedilmedi: {0}</value>
+  </data>
+  <data name="The sync settings are not saved: {0}" xml:space="preserve">
+    <value>Eşitleme ayarları kaydedilmedi: {0}</value>
+  </data>
+  <data name="The tempo comes from the external clock" xml:space="preserve">
+    <value>Tempo harici saatten geliyor</value>
+  </data>
+  <data name="The tempo is shared with the other devices" xml:space="preserve">
+    <value>Tempo diğer cihazlarla paylaşılıyor</value>
+  </data>
+  <data name="Thermal Printer" xml:space="preserve">
+    <value>Termal Yazıcı</value>
+  </data>
+  <data name="Thickness" xml:space="preserve">
+    <value>Kalınlık</value>
+  </data>
+  <data name="Threshold" xml:space="preserve">
+    <value>Eşik</value>
+  </data>
+  <data name="Tile" xml:space="preserve">
+    <value>Döşeme</value>
+  </data>
+  <data name="Tiles" xml:space="preserve">
+    <value>Karolar</value>
+  </data>
+  <data name="Time" xml:space="preserve">
+    <value>Zaman</value>
+  </data>
+  <data name="Timebase" xml:space="preserve">
+    <value>Zaman Tabanı</value>
+  </data>
+  <data name="Timer (Minutes)" xml:space="preserve">
+    <value>Zamanlayıcı (Dakika)</value>
+  </data>
+  <data name="Tint A" xml:space="preserve">
+    <value>Renk Tonlaması A</value>
+  </data>
+  <data name="Tint B" xml:space="preserve">
+    <value>Renk Tonlaması B</value>
+  </data>
+  <data name="To" xml:space="preserve">
+    <value>Bitiş</value>
+  </data>
+  <data name="To Spread" xml:space="preserve">
+    <value>Dizilime Dönüştür</value>
+  </data>
+  <data name="To tree" xml:space="preserve">
+    <value>Ağaca git</value>
+  </data>
+  <data name="Toe Denominator" xml:space="preserve">
+    <value>Ayak Paydası</value>
+  </data>
+  <data name="Toe Numerator" xml:space="preserve">
+    <value>Ayak Payı</value>
+  </data>
+  <data name="Toe Strength" xml:space="preserve">
+    <value>Ayak Gücü</value>
+  </data>
+  <data name="Toggle Maximize Area" xml:space="preserve">
+    <value>Alanı Büyüt veya Küçült</value>
+  </data>
+  <data name="Tone Mapping" xml:space="preserve">
+    <value>Ton Eşleme</value>
+  </data>
+  <data name="Tone Mapping Channel" xml:space="preserve">
+    <value>Kanal Ton Eşleme</value>
+  </data>
+  <data name="Tone Mapping Drago" xml:space="preserve">
+    <value>Drago Ton Eşleme</value>
+  </data>
+  <data name="Tone Mapping Filmic U2" xml:space="preserve">
+    <value>U2 Film Ton Eşleme</value>
+  </data>
+  <data name="Top" xml:space="preserve">
+    <value>Üst</value>
+  </data>
+  <data name="Top Center" xml:space="preserve">
+    <value>Üst Orta</value>
+  </data>
+  <data name="Top Left" xml:space="preserve">
+    <value>Sol Üst</value>
+  </data>
+  <data name="Top Right" xml:space="preserve">
+    <value>Sağ Üst</value>
+  </data>
+  <data name="Torus" xml:space="preserve">
+    <value>Simit</value>
+  </data>
+  <data name="Touch Blob" xml:space="preserve">
+    <value>Dokunma Noktası</value>
+  </data>
+  <data name="Track Index" xml:space="preserve">
+    <value>Parça Dizini</value>
+  </data>
+  <data name="Tracking" xml:space="preserve">
+    <value>İzleme</value>
+  </data>
+  <data name="Tracking Modulator" xml:space="preserve">
+    <value>İzleme Modülatörü</value>
+  </data>
+  <data name="Transform" xml:space="preserve">
+    <value>Dönüşüm</value>
+  </data>
+  <data name="Transform Color" xml:space="preserve">
+    <value>Renk Dönüşümü</value>
+  </data>
+  <data name="Transform Color Channel" xml:space="preserve">
+    <value>Renk Kanalı Dönüşümü</value>
+  </data>
+  <data name="Transform SRT" xml:space="preserve">
+    <value>SRT Dönüşümü</value>
+  </data>
+  <data name="Transform SRT Modifier" xml:space="preserve">
+    <value>SRT Dönüşümü Değiştiricisi</value>
+  </data>
+  <data name="Transform Texture" xml:space="preserve">
+    <value>Doku Dönüşümü</value>
+  </data>
+  <data name="Translate" xml:space="preserve">
+    <value>Öteleme</value>
+  </data>
+  <data name="Translate Modifier" xml:space="preserve">
+    <value>Öteleme Değiştiricisi</value>
+  </data>
+  <data name="Transparency" xml:space="preserve">
+    <value>Saydamlık</value>
+  </data>
+  <data name="Tree" xml:space="preserve">
+    <value>Ağaç</value>
+  </data>
+  <data name="Tri Color" xml:space="preserve">
+    <value>Üç Renk</value>
+  </data>
+  <data name="Triangle" xml:space="preserve">
+    <value>Üçgen</value>
+  </data>
+  <data name="Trigger" xml:space="preserve">
+    <value>Tetikle</value>
+  </data>
+  <data name="Tunnels" xml:space="preserve">
+    <value>Tüneller</value>
+  </data>
+  <data name="TweenerMode|In" xml:space="preserve">
+    <value>Giriş</value>
+  </data>
+  <data name="TweenerMode|In Out" xml:space="preserve">
+    <value>Giriş Çıkış</value>
+  </data>
+  <data name="TweenerMode|Out" xml:space="preserve">
+    <value>Çıkış</value>
+  </data>
+  <data name="TweenerMode|Out In" xml:space="preserve">
+    <value>Çıkış Giriş</value>
+  </data>
+  <data name="TweenerTransition|Back" xml:space="preserve">
+    <value>Geri Tepme</value>
+  </data>
+  <data name="TweenerTransition|Quad" xml:space="preserve">
+    <value>İkinci Derece</value>
+  </data>
+  <data name="Twice as fast" xml:space="preserve">
+    <value>İki kat hızlı</value>
+  </data>
+  <data name="Twirl" xml:space="preserve">
+    <value>Girdap</value>
+  </data>
+  <data name="Twist" xml:space="preserve">
+    <value>Burma</value>
+  </data>
+  <data name="Twist Speed" xml:space="preserve">
+    <value>Burma Hızı</value>
+  </data>
+  <data name="Type" xml:space="preserve">
+    <value>Tür</value>
+  </data>
+  <data name="Type Writer" xml:space="preserve">
+    <value>Daktilo</value>
+  </data>
+  <data name="Unassign" xml:space="preserve">
+    <value>Atamayı Kaldır</value>
+  </data>
+  <data name="Undistort Open CV" xml:space="preserve">
+    <value>OpenCV Bozulma Düzeltme</value>
+  </data>
+  <data name="Undo" xml:space="preserve">
+    <value>Geri Al</value>
+  </data>
+  <data name="Unexpected error: {0}" xml:space="preserve">
+    <value>Beklenmeyen hata: {0}</value>
+  </data>
+  <data name="Uniform Scale" xml:space="preserve">
+    <value>Eşit Ölçek</value>
+  </data>
+  <data name="Unpremultiply" xml:space="preserve">
+    <value>Alfa Ön Çarpımını Geri Al</value>
+  </data>
+  <data name="Unsharp Mask" xml:space="preserve">
+    <value>Keskinleştirme Maskesi</value>
+  </data>
+  <data name="Update needed" xml:space="preserve">
+    <value>Güncelleme gerekli</value>
+  </data>
+  <data name="Use Composition Resolution" xml:space="preserve">
+    <value>Kompozisyon Çözünürlüğünü Kullan</value>
+  </data>
+  <data name="Use Credential Manager" xml:space="preserve">
+    <value>Kimlik Bilgisi Yöneticisini Kullan</value>
+  </data>
+  <data name="User" xml:space="preserve">
+    <value>Kullanıcı</value>
+  </data>
+  <data name="Valid places" xml:space="preserve">
+    <value>Geçerli yerler</value>
+  </data>
+  <data name="Value" xml:space="preserve">
+    <value>Değer</value>
+  </data>
+  <data name="Value Range" xml:space="preserve">
+    <value>Değer Aralığı</value>
+  </data>
+  <data name="ValuePreset|Fade" xml:space="preserve">
+    <value>Solma</value>
+  </data>
+  <data name="ValuePreset|Steps" xml:space="preserve">
+    <value>Basamaklar</value>
+  </data>
+  <data name="Vector" xml:space="preserve">
+    <value>Vektör</value>
+  </data>
+  <data name="Vertex Noise" xml:space="preserve">
+    <value>Köşe Gürültüsü</value>
+  </data>
+  <data name="Vertical" xml:space="preserve">
+    <value>Dikey</value>
+  </data>
+  <data name="Vertical Split" xml:space="preserve">
+    <value>Dikey Böl</value>
+  </data>
+  <data name="Vibrance" xml:space="preserve">
+    <value>Canlılık</value>
+  </data>
+  <data name="Video" xml:space="preserve">
+    <value>Video</value>
+  </data>
+  <data name="Video In" xml:space="preserve">
+    <value>Video Girişi</value>
+  </data>
+  <data name="Video Player" xml:space="preserve">
+    <value>Video Oynatıcı</value>
+  </data>
+  <data name="Videos" xml:space="preserve">
+    <value>Videolar</value>
+  </data>
+  <data name="Vignette" xml:space="preserve">
+    <value>Vinyet</value>
+  </data>
+  <data name="Vignette Amount" xml:space="preserve">
+    <value>Vinyet Miktarı</value>
+  </data>
+  <data name="Vignette Dodge" xml:space="preserve">
+    <value>Vinyet Soldurma</value>
+  </data>
+  <data name="Vignette Start" xml:space="preserve">
+    <value>Vinyet Başlangıcı</value>
+  </data>
+  <data name="Visibility" xml:space="preserve">
+    <value>Görünürlük</value>
+  </data>
+  <data name="Visibility Modifier" xml:space="preserve">
+    <value>Görünürlük Değiştiricisi</value>
+  </data>
+  <data name="Visible" xml:space="preserve">
+    <value>Görünür</value>
+  </data>
+  <data name="Visible Only" xml:space="preserve">
+    <value>Yalnızca Görünenler</value>
+  </data>
+  <data name="Visitor Data" xml:space="preserve">
+    <value>Ziyaretçi Verileri</value>
+  </data>
+  <data name="Visitor Data Modulator" xml:space="preserve">
+    <value>Ziyaretçi Verileri Modülatörü</value>
+  </data>
+  <data name="Vivid Light" xml:space="preserve">
+    <value>Canlı Işık</value>
+  </data>
+  <data name="Volume" xml:space="preserve">
+    <value>Ses Düzeyi</value>
+  </data>
+  <data name="Voronoi" xml:space="preserve">
+    <value>Voronoi</value>
+  </data>
+  <data name="VoronoiOutput|Border" xml:space="preserve">
+    <value>Sınır</value>
+  </data>
+  <data name="Voronoise" xml:space="preserve">
+    <value>Voronoi Gürültüsü</value>
+  </data>
+  <data name="Warp" xml:space="preserve">
+    <value>Eğip Bükme</value>
+  </data>
+  <data name="Wave" xml:space="preserve">
+    <value>Dalga</value>
+  </data>
+  <data name="Wave Display" xml:space="preserve">
+    <value>Dalga Görünümü</value>
+  </data>
+  <data name="Wave Type" xml:space="preserve">
+    <value>Dalga Türü</value>
+  </data>
+  <data name="Waves" xml:space="preserve">
+    <value>Dalga Sayısı</value>
+  </data>
+  <data name="Weight" xml:space="preserve">
+    <value>Ağırlık</value>
+  </data>
+  <data name="Wheel" xml:space="preserve">
+    <value>Tekerlek</value>
+  </data>
+  <data name="Wheels" xml:space="preserve">
+    <value>Renk Çarkları</value>
+  </data>
+  <data name="White Level" xml:space="preserve">
+    <value>Beyaz Seviyesi</value>
+  </data>
+  <data name="White Noise" xml:space="preserve">
+    <value>Beyaz Gürültü</value>
+  </data>
+  <data name="Width" xml:space="preserve">
+    <value>Genişlik</value>
+  </data>
+  <data name="Window" xml:space="preserve">
+    <value>Pencere</value>
+  </data>
+  <data name="Windows does not allow the name &quot;{0}&quot;." xml:space="preserve">
+    <value>Windows "{0}" adına izin vermiyor.</value>
+  </data>
+  <data name="Windows Temp" xml:space="preserve">
+    <value>Windows Geçici Klasörü</value>
+  </data>
+  <data name="Words" xml:space="preserve">
+    <value>Sözcükler</value>
+  </data>
+  <data name="Worn by" xml:space="preserve">
+    <value>Kullanıldığı yerler</value>
+  </data>
+  <data name="Wrap" xml:space="preserve">
+    <value>Sar</value>
+  </data>
+  <data name="Write the render list to the Log" xml:space="preserve">
+    <value>İşleme listesini Günlüğe yaz</value>
+  </data>
+  <data name="Yaw" xml:space="preserve">
+    <value>Sapma Açısı</value>
+  </data>
+  <data name="Yellow" xml:space="preserve">
+    <value>Sarı</value>
+  </data>
+  <data name="Zoom" xml:space="preserve">
+    <value>Yakınlaştırma</value>
+  </data>
+  <data name="Zoom Modifier" xml:space="preserve">
+    <value>Yakınlaştırma Değiştiricisi</value>
+  </data>
+  <data name="^ needs whole numbers that are not negative." xml:space="preserve">
+    <value>^ için negatif olmayan tam sayılar gerekir.</value>
+  </data>
+  <data name="^ needs whole numbers." xml:space="preserve">
+    <value>^ için tam sayılar gerekir.</value>
+  </data>
+  <data name="{0} and {1}" xml:space="preserve">
+    <value>{0} ve {1}</value>
+  </data>
+  <data name="{0} devices linked" xml:space="preserve">
+    <value>{0} cihaz bağlı</value>
+  </data>
+  <data name="{0} is also the gesture of {1}." xml:space="preserve">
+    <value>{0} aynı zamanda şunun kısayoludur: {1}.</value>
+  </data>
+  <data name="{0} missing asset(s)" xml:space="preserve">
+    <value>{0} eksik varlık</value>
+  </data>
+  <data name="{0} modifier" xml:space="preserve">
+    <value>{0} değiştiricisi</value>
+  </data>
+  <data name="{0} or {1}" xml:space="preserve">
+    <value>{0} veya {1}</value>
+  </data>
+  <data name="{0} {1}" xml:space="preserve">
+    <value>{1}: {0}</value>
+  </data>
+  <data name="{0}: select {1} first" xml:space="preserve">
+    <value>{0}: önce {1} seçin</value>
+  </data>
+  <data name="{0}: {1}: {2}" xml:space="preserve">
+    <value>{0}: {1}: {2}</value>
+  </data>
+  <data name="{0}:{1} db {2}, user {3} from credential {4}" xml:space="preserve">
+    <value>{0}:{1} veritabanı {2}, kullanıcı {3} (kimlik bilgisi {4})</value>
+  </data>
+  <data name="{0}:{1} db {2}, user {3} from file" xml:space="preserve">
+    <value>{0}:{1} veritabanı {2}, kullanıcı {3} (dosyadan)</value>
+  </data>
+  <data name="{0}:{1} db {2}, user {3} from file, credential {4} not found" xml:space="preserve">
+    <value>{0}:{1} veritabanı {2}, kullanıcı {3} (dosyadan, kimlik bilgisi {4} bulunamadı)</value>
+  </data>
+</root>

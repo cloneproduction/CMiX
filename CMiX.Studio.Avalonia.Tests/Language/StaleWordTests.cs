@@ -13,12 +13,10 @@ namespace CMiX.Studio.Avalonia.Tests.Language;
 // Each word of the file is the word of a text that CMiX shows.
 public class StaleWordTests
 {
-    private const string WordsFile = "CMiX.Studio.Avalonia/Language/Texts.zh-Hans.resx";
-
     private static readonly Regex Mark = new(@"⟦(\d+)⟧", RegexOptions.Compiled);
 
-    private static List<string> KeysOfTheFile() =>
-        XDocument.Load(Path.Combine(SourceTree.Root(), WordsFile)).Root!.Elements("data")
+    private static List<string> KeysOf(string wordsFile) =>
+        XDocument.Load(Path.Combine(SourceTree.Root(), wordsFile)).Root!.Elements("data")
             .Select(data => data.Attribute("name")!.Value)
             .ToList();
 
@@ -34,15 +32,17 @@ public class StaleWordTests
         return keys.Where((_, number) => !used.Contains(number)).ToList();
     }
 
-    [AvaloniaFact]
-    public void Words_EveryKeyOfTheFile_IsATextOfCMiX()
+    [AvaloniaTheory]
+    [InlineData("CMiX.Studio.Avalonia/Language/Texts.zh-Hans.resx")]
+    [InlineData("CMiX.Studio.Avalonia/Language/Texts.tr.resx")]
+    public void Words_EveryKeyOfAFile_IsATextOfCMiX(string wordsFile)
     {
-        var keys = KeysOfTheFile();
+        var keys = KeysOf(wordsFile);
 
         var stale = Stale(keys, ShownTexts.All().Select(text => text.English));
 
         Assert.True(keys.Count > 0, "No key was found. The scan is broken.");
-        Assert.True(stale.Count == 0, $"Remove these keys from {WordsFile}, or add their source to ShownTexts:"
+        Assert.True(stale.Count == 0, $"Remove these keys from {wordsFile}, or add their source to ShownTexts:"
             + Environment.NewLine + string.Join(Environment.NewLine, stale));
     }
 

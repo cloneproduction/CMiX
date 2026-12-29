@@ -9,14 +9,16 @@ using Xunit;
 
 namespace CMiX.Studio.Avalonia.Tests.Language;
 
-// The Chinese names of the factory presets.
+// The names of the factory presets in the other languages.
 public class PresetWordTests
 {
-    [Fact]
-    public void Words_ThePresetsOfOneShader_HaveDifferentChineseNames()
+    [Theory]
+    [InlineData("zh-Hans")]
+    [InlineData("tr")]
+    public void Words_ThePresetsOfOneShader_HaveDifferentNames(string code)
     {
         var presets = new FactoryPresets();
-        var table = LanguageChoice.Chinese.Table();
+        var table = LanguageChoice.All.Single(choice => choice.Code == code).Table();
         var shaders = typeof(TextureShaderModel).Assembly.GetTypes()
             .Where(type => !type.IsAbstract && typeof(TextureShaderModel).IsAssignableFrom(type))
             .ToList();

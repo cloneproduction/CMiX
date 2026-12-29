@@ -591,7 +591,7 @@ are in `.claude/CLAUDE.md`, section Folders and names of the Studio.
 
 ## Language
 
-The Studio shows English or 简体中文. The user picks the language on the Interface page of Preferences, and the screen changes at once. The key of a word is the English text. `studio-settings.json` keeps the code of the language (`Interface.Language`).
+The Studio shows English, 简体中文 or Türkçe. The user picks the language on the Interface page of Preferences, and the screen changes at once. The key of a word is the English text. `studio-settings.json` keeps the code of the language (`Interface.Language`).
 
 ### How to write a text
 
@@ -608,20 +608,22 @@ The Studio shows English or 简体中文. The user picks the language on the Int
 
 ### How a word is found
 
-`TextTable` ignores upper and lower case. A key can have a context before a `|`: `BlendMode|Screen`. The table looks for `BlendMode|Screen`, then for `Screen`. Add a context only when one English word needs two Chinese words. With no word, the screen shows the English text without the context. An axis letter or a number at the end stays: `Scale X` uses the word of `Scale`.
+`TextTable` ignores upper and lower case. A key can have a context before a `|`: `BlendMode|Screen`. The table looks for `BlendMode|Screen`, then for `Screen`. Add a context only when one English word needs two words in another language. With no word, the screen shows the English text without the context. An axis letter or a number at the end stays: `Scale X` uses the word of `Scale`.
 
 ### How to add or correct a word
 
-The words are in `CMiX.Studio.Avalonia/Language/Texts.zh-Hans.resx`. To correct a word, change its `<value>`. To add a word, run `MissingWordTests`: it gives the line to add, with an empty `<value>`. Put the line in the order of the names, with no case, and write the word.
+The words are in `CMiX.Studio.Avalonia/Language`: `Texts.zh-Hans.resx` (Chinese) and `Texts.tr.resx` (Turkish). The two files have the same keys. To correct a word, change its `<value>`. To add a word, run `MissingWordTests`: it gives the line to add to each file, with an empty `<value>`. Put the line in the order of the names, with no case, and write the word.
+
+A Turkish word gets no ending after a `{0}`: the ending changes with the name. Write `Hedef: {0}`. Capitals come from `UiText.ToUpper`, because the Turkish capital of i is İ. A search finds a Turkish letter with or without its mark: `isik` finds `Işık`.
 
 | Test | What it keeps |
 |---|---|
 | `MissingWordTests` | Each text of CMiX has a word, or it stays in English |
-| `StaleWordTests` | Each key of the file is a text that CMiX shows |
+| `StaleWordTests` | Each key of a file is a text that CMiX shows |
 | `TextsFileTests` | The order, no double key, no empty word, the same `{0}` places and line breaks, no new space at an end |
 | `TextLiteralTests` | No view writes a text with no `{ui:Text}` |
 | `PseudoLanguageTests` | No view shows a text that did not go through the table. A new view must open in this test |
-| `PresetWordTests` | The factory presets of one shader have different Chinese names (context `Preset\|`) |
+| `PresetWordTests` | The factory presets of one shader have different names in each language (context `Preset\|`) |
 
 ### The name of an item
 
@@ -633,10 +635,10 @@ The names of products and formats, the names of persons and algorithms, the lett
 
 ### How to add a language
 
-Add the file `Texts.<code>.resx` next to the Chinese one. In `LanguageChoice`, add the choice and add it to `All`. The application needs no other change. Also:
+Add the file `Texts.<code>.resx` next to the others. In `LanguageChoice`, add the choice and add it to `All`. The application needs no other change. Also:
 
 - `LanguageChoiceTests` lists the choices, so add the new one there.
-- The tests of the words read the Chinese file only. Extend them, else nothing checks the new file.
+- `MissingWordTests`, `StaleWordTests`, `TextsFileTests` and `PresetWordTests` list the files or the codes. Add the new one there, else nothing checks it.
 - `StudioFonts` gives the Chinese letters a Chinese font. A language with such letters, for example Japanese, needs a look there.
 
 ## The UI library

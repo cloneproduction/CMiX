@@ -3,7 +3,7 @@
 
 namespace CMiX.Studio.Avalonia.Tests.Support;
 
-// The names that stay in English on a Chinese screen.
+// The names that stay in English in every language.
 internal static class NamesInEnglish
 {
     private static readonly (string Reason, string[] Names)[] NotTranslated =
@@ -24,7 +24,7 @@ internal static class NamesInEnglish
         ("the letter of a color channel", ["M", "R", "G", "B", "A"]),
     ];
 
-    // A Chinese keyboard has the same words.
+    // The names of the keys are English in every language.
     private static readonly string[] Keys =
     [
         "Ctrl", "Shift", "Alt", "Escape", "Enter", "Return", "Tab", "Delete", "Space", "Up", "Down", "Left", "Right",

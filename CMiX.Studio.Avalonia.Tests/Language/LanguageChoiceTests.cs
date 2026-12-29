@@ -12,9 +12,9 @@ public class LanguageChoiceTests
     [Fact]
     public void All_TheLanguages_StartWithEnglishAndHaveTheirOwnNames()
     {
-        Assert.Equal([LanguageChoice.English, LanguageChoice.Chinese], LanguageChoice.All);
-        Assert.Equal(["en", "zh-Hans"], LanguageChoice.All.Select(choice => choice.Code));
-        Assert.Equal(["English", "简体中文"], LanguageChoice.All.Select(choice => choice.Name));
+        Assert.Equal([LanguageChoice.English, LanguageChoice.Chinese, LanguageChoice.Turkish], LanguageChoice.All);
+        Assert.Equal(["en", "zh-Hans", "tr"], LanguageChoice.All.Select(choice => choice.Code));
+        Assert.Equal(["English", "简体中文", "Türkçe"], LanguageChoice.All.Select(choice => choice.Name));
     }
 
     [Fact]
@@ -24,6 +24,16 @@ public class LanguageChoiceTests
 
         Assert.Equal("语言 (Language)", table.Of("Language"));
         Assert.Equal("保存与加载", table.Of("Save & Load"));
+    }
+
+    [Fact]
+    public void Table_Turkish_HasTheWordsOfTheFile()
+    {
+        var table = LanguageChoice.Turkish.Table();
+
+        Assert.Equal("Dil (Language)", table.Of("Language"));
+        Assert.Equal("Kaydet ve Yükle", table.Of("Save & Load"));
+        Assert.Equal("tr", table.Culture.Name);
     }
 
     [Fact]
