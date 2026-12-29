@@ -69,6 +69,11 @@ internal sealed class MeasuredInput
     // One step of the wheel towards the user.
     public void WheelDown(Point point) => wheel(point, new Vector(0, -1), RawInputModifiers.None);
 
+    // One step of the wheel that changes the value under the pointer: down selects the next one of a list, up the one before.
+    public void CtrlWheelDown(Point point) => wheel(point, new Vector(0, -1), RawInputModifiers.Control);
+
+    public void CtrlWheelUp(Point point) => wheel(point, new Vector(0, 1), RawInputModifiers.Control);
+
     // The text goes to the focused control.
     public void Type(string text) => type(text);
 

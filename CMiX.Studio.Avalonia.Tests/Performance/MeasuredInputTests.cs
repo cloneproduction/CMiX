@@ -125,6 +125,19 @@ public class MeasuredInputTests : IDisposable
     }
 
     [AvaloniaFact]
+    public void CtrlWheel_OverAControl_HoldsCtrlInBothDirections()
+    {
+        var steps = new List<(Vector Delta, KeyModifiers Modifiers)>();
+        counter.PointerWheelChanged += (_, e) => steps.Add((e.Delta, e.KeyModifiers));
+
+        new MeasuredInput(window).CtrlWheelDown(new Point(50, 50));
+        new MeasuredInput(window).CtrlWheelUp(new Point(50, 50));
+        TestServiceProviderFactory.Pump();
+
+        Assert.Equal([(new Vector(0, -1), KeyModifiers.Control), (new Vector(0, 1), KeyModifiers.Control)], steps);
+    }
+
+    [AvaloniaFact]
     public void Type_OnTheFocusedControl_ReachesItAndDrawsNoFrame()
     {
         counter.Focus();
