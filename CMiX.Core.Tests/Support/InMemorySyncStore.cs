@@ -248,33 +248,12 @@ public class InMemorySyncStore : ISyncStore
                 _peers.Remove(peerId);
 
             IReadOnlyList<PeerInfo> result = _peers
-                .Select(pair => ToPeerInfo(pair.Key, pair.Value.Fields))
+                .Select(pair => PeerInfoFields.Read(pair.Key, PeerInfoFields.Write(pair.Value.Fields)))
                 .ToList();
 
             return Task.FromResult(result);
         }
     }
-
-    private static PeerInfo ToPeerInfo(string peerId, Dictionary<string, string> fields)
-    {
-        var lastAppliedId = StreamPosition.Zero;
-        if (fields.TryGetValue("lastAppliedId", out var raw) && !StreamPosition.TryParse(raw, out lastAppliedId))
-            lastAppliedId = StreamPosition.Zero;
-
-        return new PeerInfo(peerId, Field(fields, "name"), Field(fields, "role"), Field(fields, "host"), lastAppliedId, ProtocolOf(fields));
-    }
-
-    // A missing field or a field that is not a number reads as version 1, as in the Redis store.
-    private static int ProtocolOf(Dictionary<string, string> fields)
-    {
-        if (fields.TryGetValue(SyncProtocol.Field, out var raw) && int.TryParse(raw, out var protocol))
-            return protocol;
-
-        return 1;
-    }
-
-    private static string Field(Dictionary<string, string> fields, string name)
-        => fields.TryGetValue(name, out var value) && value is not null ? value : string.Empty;
 
     public ValueTask DisposeAsync()
     {

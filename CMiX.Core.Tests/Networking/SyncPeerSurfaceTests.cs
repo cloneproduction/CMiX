@@ -81,6 +81,7 @@ public class SyncPeerSurfaceTests
         "Void Dispose()",
         "Void SendMessage(IMessage)",
         "Void SetDispatcher(Action<Action>)",
+        "Void SetReport(Func<EngineReport>)",
         "Void Start(SyncOptions)",
         "Void StartAndJoin(SyncOptions)",
         "Void Stop()",

@@ -3,4 +3,8 @@
 
 namespace CMiX.Foundation.Networking.Store;
 
-public record PeerInfo(string PeerID, string Name, string Role, string Host, StreamPosition LastAppliedId, int Protocol);
+public record PeerInfo(string PeerID, string Name, string Role, string Host, StreamPosition LastAppliedId, int Protocol)
+{
+    // Null for a peer that writes no numbers: a Studio, a Console or an older engine.
+    public EngineReport Report { get; init; }
+}

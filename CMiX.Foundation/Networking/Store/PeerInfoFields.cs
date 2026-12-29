@@ -14,15 +14,56 @@ internal static class PeerInfoFields
     private const string Host = "host";
     private const string LastAppliedId = "lastAppliedId";
 
-    // The fields of this peer. The store takes them as text.
-    public static IReadOnlyDictionary<string, string> Of(string name, string role, StreamPosition lastAppliedId) => new Dictionary<string, string>
+    private const string Primary = "primary";
+    private const string FramesPerSecond = "fps";
+    private const string SlowestFrame = "slowestFrame";
+    private const string Gpu = "gpu";
+    private const string VramUsed = "vramUsed";
+    private const string VramTotal = "vramTotal";
+    private const string Cpu = "cpu";
+
+    private const string Yes = "1";
+    private const string No = "0";
+
+    // The fields of this peer. The store takes them as text. A null report writes no numbers.
+    public static IReadOnlyDictionary<string, string> Of(string name, string role, StreamPosition lastAppliedId, EngineReport report)
     {
-        [Name] = name,
-        [Role] = role,
-        [Host] = Environment.MachineName,
-        [LastAppliedId] = lastAppliedId.ToString(),
-        [SyncProtocol.Field] = SyncProtocol.Version.ToString(CultureInfo.InvariantCulture)
-    };
+        var fields = new Dictionary<string, string>
+        {
+            [Name] = name,
+            [Role] = role,
+            [Host] = Environment.MachineName,
+            [LastAppliedId] = lastAppliedId.ToString(),
+            [SyncProtocol.Field] = SyncProtocol.Version.ToString(CultureInfo.InvariantCulture)
+        };
+        if (report is not null)
+            AddReport(fields, report);
+
+        return fields;
+    }
+
+    private static void AddReport(Dictionary<string, string> fields, EngineReport report)
+    {
+        fields[Primary] = report.IsPrimary ? Yes : No;
+        AddNumber(fields, FramesPerSecond, report.FramesPerSecond);
+        AddNumber(fields, SlowestFrame, report.SlowestFrame);
+        AddNumber(fields, Gpu, report.GpuPercent);
+        AddNumber(fields, VramUsed, report.VramUsed);
+        AddNumber(fields, VramTotal, report.VramTotal);
+        AddNumber(fields, Cpu, report.CpuPercent);
+    }
+
+    private static void AddNumber(Dictionary<string, string> fields, string name, double? number)
+    {
+        if (number is { } value && double.IsFinite(value))
+            fields[name] = value.ToString(CultureInfo.InvariantCulture);
+    }
+
+    private static void AddNumber(Dictionary<string, string> fields, string name, long? number)
+    {
+        if (number is { } value)
+            fields[name] = value.ToString(CultureInfo.InvariantCulture);
+    }
 
     public static HashEntry[] Write(IReadOnlyDictionary<string, string> fields)
         => fields.Select(pair => new HashEntry(pair.Key, pair.Value ?? string.Empty)).ToArray();
@@ -58,6 +99,64 @@ internal static class PeerInfoFields
             }
         }
 
-        return new PeerInfo(peerId, name, role, host, lastAppliedId, protocol);
+        return new PeerInfo(peerId, name, role, host, lastAppliedId, protocol) { Report = ReportOf(entries) };
+    }
+
+    // Null when the peer wrote no field for the primary.
+    private static EngineReport ReportOf(HashEntry[] entries)
+    {
+        var report = new EngineReport();
+        var hasPrimary = false;
+
+        foreach (var entry in entries)
+        {
+            switch ((string)entry.Name)
+            {
+                case Primary:
+                    hasPrimary = true;
+                    report = report with { IsPrimary = (string)entry.Value == Yes };
+                    break;
+                case FramesPerSecond:
+                    report = report with { FramesPerSecond = DoubleOf(entry.Value) };
+                    break;
+                case SlowestFrame:
+                    report = report with { SlowestFrame = DoubleOf(entry.Value) };
+                    break;
+                case Gpu:
+                    report = report with { GpuPercent = DoubleOf(entry.Value) };
+                    break;
+                case VramUsed:
+                    report = report with { VramUsed = LongOf(entry.Value) };
+                    break;
+                case VramTotal:
+                    report = report with { VramTotal = LongOf(entry.Value) };
+                    break;
+                case Cpu:
+                    report = report with { CpuPercent = DoubleOf(entry.Value) };
+                    break;
+            }
+        }
+
+        if (!hasPrimary)
+            return null;
+
+        return report;
+    }
+
+    // Null for a text that is no finite number.
+    private static double? DoubleOf(string text)
+    {
+        if (double.TryParse(text, NumberStyles.Float, CultureInfo.InvariantCulture, out var number) && double.IsFinite(number))
+            return number;
+
+        return null;
+    }
+
+    private static long? LongOf(string text)
+    {
+        if (long.TryParse(text, NumberStyles.Integer, CultureInfo.InvariantCulture, out var number))
+            return number;
+
+        return null;
     }
 }

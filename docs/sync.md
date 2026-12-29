@@ -24,7 +24,7 @@ show its own prefix if several shows share one server.
 | `{prefix}:updates` | stream | one entry per message, field `env` with the MessagePack bytes of a `MessageEnvelope` |
 | `{prefix}:snapshot` | hash | `model` (the MessagePack bytes of the `ProjectModel`), `streamId` (the stream position the model is valid for), `writtenBy` (the peer ID), `writtenAt` (the UTC time), `protocol` (`SyncProtocol.Version` of the writer, 1 when missing). A write replaces the whole hash |
 | `{prefix}:tail` | string | the ID of the newest entry, written in one step with the entry |
-| `{prefix}:peers:{peerId}` | hash with a 6 s TTL | `name`, `role`, `host`, `lastAppliedId`, `protocol`. A write replaces the whole hash and sets the TTL, in one step |
+| `{prefix}:peers:{peerId}` | hash with a 6 s TTL | `name`, `role`, `host`, `lastAppliedId`, `protocol`. An engine can add its numbers: `primary` (`1` or `0`), `fps`, `slowestFrame` (milliseconds), `gpu` and `cpu` (percent), `vramUsed` and `vramTotal` (bytes). A number that is missing has no field. A write replaces the whole hash and sets the TTL, in one step |
 | `{prefix}:wake` | pub/sub channel | an empty message after each append, to wake the readers |
 | `{prefix}:modulators:ModulatorOutput:{modulatorId}:{output}` | pub/sub channel | the outputs of a modulator, sent by the primary engine once per frame. Not a part of the sync, see The outputs of the modulators |
 | `{prefix}:beat` | pub/sub channel | the beats that the primary engine has played, sent once per frame. Not a part of the sync, see The beats of the engine |
@@ -120,6 +120,7 @@ loads only a snapshot of its own version, and it ignores a message of another ve
 a version that it can load. On an
 older one it shows "Older data in Redis": the Studio can push over it and cannot pull, and
 an engine joins by itself after the push.
+The numbers in the key of an engine did not raise the version: a peer skips a field that it does not know, and a missing field is a missing number.
 
 **Type names on the wire.** MessagePack writes assembly-qualified type names. A move of a message type or a model type
 between projects changes the wire. Studio and engine update together, and `SyncProtocol.Version` goes up.

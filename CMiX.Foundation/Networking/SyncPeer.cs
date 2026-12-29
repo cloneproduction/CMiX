@@ -28,6 +28,9 @@ public class SyncPeer : ObservableObject, IMessageSender, IDisposable
     // One Start, Stop or change of the compactor at a time.
     private readonly object _runGate = new();
 
+    // The host sets it on its own thread, and the store check reads it.
+    private volatile Func<EngineReport> _readReport;
+
     // The run of the last Start. Null after a Stop. A caller of an earlier run must change nothing.
     private volatile SyncRun _run;
     private bool _compactionEnabled;
@@ -113,6 +116,9 @@ public class SyncPeer : ObservableObject, IMessageSender, IDisposable
     }
 
     public void SetDispatcher(Action<Action> dispatcher) => _dispatcher.Set(dispatcher);
+
+    // The store check calls the function on its own thread, at each write of the peer key. Null writes no numbers.
+    public void SetReport(Func<EngineReport> read) => _readReport = read;
 
     public bool IsConnected => _state.IsConnected;
 
@@ -288,7 +294,7 @@ public class SyncPeer : ObservableObject, IMessageSender, IDisposable
 
             outgoing = Task.Run(() => _outgoing.RunAsync(run.Store, run.Timings, () => _state.LastAppliedId,
                 id => OnSentAsync(run, id), () => OnDrainedAsync(run), ct), ct);
-            var storeCheckLoop = new StoreCheck(run, _state, _pushPull, _peerId, () => PeerInfoFields.Of(Name, Role, _state.LastAppliedId));
+            var storeCheckLoop = new StoreCheck(run, _state, _pushPull, _peerId, ReadFields);
             storeCheck = Task.Run(() => storeCheckLoop.RunAsync(), ct);
 
             await _pushPull.JoinOnFirstConnectAsync(run).ConfigureAwait(false);
@@ -304,6 +310,22 @@ public class SyncPeer : ObservableObject, IMessageSender, IDisposable
         finally
         {
             await SyncRun.WaitForAsync(outgoing, storeCheck).ConfigureAwait(false);
+        }
+    }
+
+    private IReadOnlyDictionary<string, string> ReadFields() => PeerInfoFields.Of(Name, Role, _state.LastAppliedId, ReadReport());
+
+    // An error must not stop the write of the key: without its key the engine looks lost.
+    private EngineReport ReadReport()
+    {
+        try
+        {
+            return _readReport?.Invoke();
+        }
+        catch (Exception ex)
+        {
+            Debug.WriteLine(ex);
+            return null;
         }
     }
 
