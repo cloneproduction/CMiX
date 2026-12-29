@@ -4,12 +4,15 @@
 using System.Linq;
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Controls.Primitives;
 using Avalonia.Controls.Templates;
 using Avalonia.Data;
 using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
 using Avalonia.Input;
+using Avalonia.Layout;
 using Avalonia.Media;
+using Avalonia.Styling;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using CMiX.UI.Controls.Collection;
@@ -36,14 +39,32 @@ public class ListBoxCMiXTests
         }
 
         public Scene(int minItemCount)
+            : this(minItemCount, Tokens.Theme(typeof(ListBoxCMiX)))
+        {
+        }
+
+        public Scene(int minItemCount, ControlTheme theme)
         {
             List = new ListBoxCMiX
             {
+                Theme = theme,
+                VerticalAlignment = VerticalAlignment.Top,
                 MinItemCount = minItemCount,
                 ItemsSource = Enumerable.Range(1, 30).Select(i => "Item " + i).ToList(),
                 ItemTemplate = new FuncDataTemplate<string>((text, _) => new TextBlock { Text = text }),
             };
             Window = TestWindow.Show(List, 400, 800);
+        }
+
+        public static Scene Plain() => new(Tokens.ListVisibleItems, Tokens.Theme("ListBoxCMiXPlain"));
+
+        public BorderPositioned Frame => Support.Parts.Find<BorderPositioned>(List, "outerBorder");
+
+        // The box of the entry in the list.
+        public Rect BoxOfEntry(int index)
+        {
+            var entry = List.ContainerFromIndex(index)!;
+            return new Rect(entry.Bounds.Size).TransformToAABB(entry.TransformToVisual(List)!.Value);
         }
 
         // Resizes the list by whole entries and releases the button.
@@ -248,6 +269,68 @@ public class ListBoxCMiXTests
         scene.List.ShownItemCount = 8;
 
         Assert.Equal(Tokens.ListHeight(8) - Tokens.ListMargin, scene.Bd.Height);
+    }
+
+    // The default theme: the outline, then ListScrollMargin on every side of the entries.
+    [AvaloniaFact]
+    public void Show_TheDefaultTheme_HasABoxAndAnInsetAroundTheEntries()
+    {
+        var scene = new Scene();
+        var outline = Tokens.Get<Thickness>("OutlineThickness");
+        var inset = Tokens.Get<Thickness>("ListScrollMargin");
+        var entry = scene.BoxOfEntry(0);
+
+        Assert.Equal(Tokens.Color("SurfaceSubBandBrush"), ((ISolidColorBrush)scene.Frame.Background!).Color);
+        Assert.Equal(outline, scene.Frame.BorderThickness);
+        Assert.Equal(new Point(outline.Left + inset.Left, outline.Top + inset.Top), entry.TopLeft);
+        Assert.Equal(scene.List.Bounds.Width - outline.Right - inset.Right, entry.Right);
+        Assert.Equal(Tokens.ListHeight(Tokens.ListVisibleItems), scene.Bd.Bounds.Height);
+    }
+
+    [AvaloniaFact]
+    public void Show_ThePlainTheme_HasNoFillAndNoOutline()
+    {
+        var scene = Scene.Plain();
+
+        Assert.Equal(0, ((ISolidColorBrush)scene.Frame.Background!).Color.A);
+        Assert.Equal(default, scene.Frame.BorderThickness);
+
+        PseudoClassInput.Force(scene.Frame, ":pointerover");
+
+        Assert.Equal(default, scene.Frame.BorderThickness);
+    }
+
+    [AvaloniaFact]
+    public void Show_ThePlainTheme_TheEntriesHaveNoInsetAndLeaveTheRoomOfTheScrollBar()
+    {
+        var scene = Scene.Plain();
+        var bar = scene.List.GetVisualDescendants().OfType<ScrollBar>().Single(part => part.Name == "PART_VerticalScrollBar");
+        var first = scene.BoxOfEntry(0);
+        var last = scene.BoxOfEntry(Tokens.ListVisibleItems - 1);
+
+        Assert.Equal(default, first.TopLeft);
+        Assert.Equal(scene.Bd.Bounds.Height, last.Bottom);
+        Assert.Equal(scene.List.Bounds.Width - Tokens.Get<double>("ScrollBarSize"), first.Right);
+        Assert.True(bar.IsVisible, "The list has no scroll bar.");
+        Assert.True(bar.TranslatePoint(default, scene.List)!.Value.X >= first.Right, "The scroll bar covers an entry.");
+    }
+
+    [AvaloniaFact]
+    public void Resize_ThePlainTheme_HoldsWholeEntries()
+    {
+        var scene = Scene.Plain();
+        var count = Tokens.ListVisibleItems;
+        Assert.Equal(Tokens.ListHeight(count) - Tokens.ListMargin, scene.Bd.Height);
+
+        for (var time = 0; time < 2; time++)
+        {
+            scene.ResizeAndRelease(3);
+            count += 3;
+
+            Assert.Equal(count, scene.List.ShownItemCount);
+            Assert.Equal(Tokens.ListHeight(count) - Tokens.ListMargin, scene.Bd.Height);
+            Assert.Equal(scene.Bd.Bounds.Height, scene.BoxOfEntry(count - 1).Bottom);
+        }
     }
 
     [AvaloniaFact]

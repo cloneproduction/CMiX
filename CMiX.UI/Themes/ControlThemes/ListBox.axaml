@@ -5,6 +5,9 @@
 
     <ControlTheme x:Key="{x:Type ui:ListBoxCMiX}" TargetType="ui:ListBoxCMiX">
         <Setter Property="ItemsPanel" Value="{StaticResource ItemsPanelEntries}" />
+        <Setter Property="Background" Value="{DynamicResource SurfaceSubBandBrush}" />
+        <Setter Property="BorderThickness" Value="{DynamicResource OutlineThickness}" />
+        <Setter Property="Padding" Value="{DynamicResource ListScrollMargin}" />
         <!-- A pick in the list must not scroll the list, or the panels around it. -->
         <Setter Property="AutoScrollToSelectedItem" Value="False" />
         <Setter Property="Template">
@@ -13,7 +16,8 @@
                 <ui:BorderPositioned
                     Name="outerBorder"
                     Theme="{StaticResource BorderOutlined}"
-                    Background="{DynamicResource SurfaceSubBandBrush}">
+                    Background="{TemplateBinding Background}"
+                    BorderThickness="{TemplateBinding BorderThickness}">
                     <DockPanel>
 
                         <Border
@@ -34,7 +38,7 @@
                                 Name="PART_ScrollViewer"
                                 Theme="{DynamicResource ScrollViewerOverlayVertical}"
                                 Focusable="False"
-                                Padding="{DynamicResource ListScrollMargin}"
+                                Padding="{TemplateBinding Padding}"
                                 ui:ScrollStep.ItemHeight="{DynamicResource ControlHeightMD}"
                                 ui:ScrollStep.ItemSpacing="{DynamicResource SpacingItem}"
                                 VerticalScrollBarVisibility="Auto">
@@ -48,6 +52,14 @@
                 </ui:BorderPositioned>
             </ControlTemplate>
         </Setter>
+    </ControlTheme>
+
+    <!-- The same list with its handle and no box: no fill and no outline. An entry starts at the left edge of the list.
+         At the right the entries leave the room of the scroll bar. -->
+    <ControlTheme x:Key="ListBoxCMiXPlain" TargetType="ui:ListBoxCMiX" BasedOn="{StaticResource {x:Type ui:ListBoxCMiX}}">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="Padding" Value="{DynamicResource ScrollBarGutter}" />
     </ControlTheme>
 
     <ControlTheme x:Key="{x:Type ListBox}" TargetType="ListBox">
