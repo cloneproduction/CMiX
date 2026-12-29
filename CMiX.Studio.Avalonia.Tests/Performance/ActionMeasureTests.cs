@@ -176,6 +176,29 @@ public class ActionMeasureTests : IDisposable
     }
 
     [AvaloniaFact]
+    public void RunWithNoWarmUp_OneCall_MeasuresTheFirstCallAndWritesOneLine()
+    {
+        var measure = Measure(number => Wait(number == 0 ? 200 : 1));
+
+        var result = measure.RunWithNoWarmUp(1);
+
+        Assert.Equal(1, result.Calls);
+        Assert.Equal(200, result.Median.TotalMilliseconds);
+        Assert.StartsWith("small\twait\t1\t200.000\t200.000\t", File.ReadAllLines(measure.ResultFile)[1]);
+    }
+
+    [AvaloniaFact]
+    public void RunWithNoWarmUp_SeveralCalls_CallsTheActionThisOften()
+    {
+        var acts = 0;
+
+        var result = Measure(_ => { acts++; Wait(2); }).RunWithNoWarmUp(7);
+
+        Assert.Equal(7, result.Calls);
+        Assert.Equal(7, acts);
+    }
+
+    [AvaloniaFact]
     public void Run_WithNoFolder_FailsBeforeTheAction()
     {
         var acts = 0;

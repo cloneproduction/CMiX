@@ -58,6 +58,15 @@ internal sealed class ActionMeasure
         return results;
     }
 
+    // For an action whose first call counts, or that is slow to prepare: this number of calls, with no warm up and no collection before them.
+    public MeasureResult RunWithNoWarmUp(int calls)
+    {
+        var file = ResultFile;
+        var result = ResultOf(MeasureTurns([this], 0, calls).Select(turn => turn[0]).ToList());
+        Write(result, file);
+        return result;
+    }
+
     // Calls the actions with no result, so their code is fast in the measures after it. A small project is enough.
     public static void WarmUp(IReadOnlyList<ActionMeasure> actions, int turns) => MeasureTurns(actions, 0, turns);
 

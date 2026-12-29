@@ -11,11 +11,12 @@ using CMiX.Studio.Avalonia.Tests.Support;
 using CMiX.Studio.Avalonia.Tree.Add;
 using CMiX.Studio.Avalonia.Views.Shell.Menus;
 using CMiX.UI.Controls.Toggles;
+using CMiX.UI.Popups.Frames;
 using Xunit;
 
 namespace CMiX.Studio.Avalonia.Tests.Performance;
 
-// One add of an item with the Add menu of the tree, or with the Add button of the modulators in the inspector. Enter and Click hold the
+// One add of an item with the Add menu of the tree, or with the Add button of the modulators or the textures in the inspector. Enter and Click hold the
 // pick, the close of the menu, the new item, its row and its inspector, and no drawing of a frame. The other parts are not for the measured time.
 internal sealed class MeasuredTreeAdd
 {
@@ -60,20 +61,26 @@ internal sealed class MeasuredTreeAdd
     public void AssertMenuIsClosed() => Assert.False(Menu.IsOpen);
 
     // The Add button of the modulators of the inspected item opens its panel, with the text in its search field.
-    public void OpenModulatorPanel(PrefabManager modulators, Type type)
+    public void OpenModulatorPanel(PrefabManager modulators, Type type) =>
+        OpenPanel(modulators, type, toggle => Equals(ToolTip.GetTip(toggle), "Add Modulator"));
+
+    // The same for the Add button of the textures of an entity.
+    public void OpenTexturePanel(PrefabManager textures, Type type) =>
+        OpenPanel(textures, type, toggle => PopupTitle.GetText(toggle) == "Add Texture");
+
+    private void OpenPanel(PrefabManager list, Type type, Func<ToggleButtonPopup, bool> isAddButton)
     {
         var button = screen.Window.GetVisualDescendants().OfType<ToggleButtonPopup>()
-            .Single(toggle => ReferenceEquals(toggle.DataContext, modulators) && Equals(ToolTip.GetTip(toggle), "Add Modulator"));
+            .Single(toggle => ReferenceEquals(toggle.DataContext, list) && isAddButton(toggle));
         button.BringIntoView();
         button.IsChecked = true;
         TestServiceProviderFactory.Pump();
 
-        var panel = screen.Window.GetVisualDescendants().OfType<PanelAddTypes>().Single(shown => ReferenceEquals(shown.DataContext, modulators));
+        var panel = screen.Window.GetVisualDescendants().OfType<PanelAddTypes>().Single(shown => ReferenceEquals(shown.DataContext, list));
         var item = panel.List.Groups!.SelectMany(group => group.Items).Single(item => ((TreeAdd)item.Value!).Type == type);
         panel.List.SearchText = item.Text;
         screen.Settle();
-        var entry = panel.List.EntryOf(item)!;
-        picked = entry.TranslatePoint(new Point(entry.Bounds.Width / 2, entry.Bounds.Height / 2), screen.Window)!.Value;
+        picked = screen.PointOn(panel.List.EntryOf(item)!);
         screen.Input.Move(picked);
         screen.Settle();
     }

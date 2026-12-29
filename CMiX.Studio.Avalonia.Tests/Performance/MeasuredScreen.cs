@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 using Avalonia;
+using Avalonia.Controls;
 using Avalonia.Headless;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
@@ -130,6 +131,13 @@ internal sealed class MeasuredScreen : IDisposable
         var point = View.Entries.TranslatePoint(new Point(ClickX + clicks % 2 * ClickStep, place.Y + place.EntryHeight / 2), Window)!.Value;
         MoveTo(point);
         return point;
+    }
+
+    // The middle of what the window shows of the control. A popup of the headless platform can reach out of the window.
+    public Point PointOn(Control control)
+    {
+        var topLeft = control.TranslatePoint(default, Window)!.Value;
+        return new Rect(topLeft, control.Bounds.Size).Intersect(new Rect(Window.Bounds.Size)).Center;
     }
 
     public void MoveTo(Point point)
