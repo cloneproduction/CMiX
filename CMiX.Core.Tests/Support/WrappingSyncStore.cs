@@ -77,6 +77,9 @@ public class WrappingSyncStore : ISyncStore
     // restarts before it applies them.
     public Func<Task> AfterReadBlocking { get; set; }
 
+    // Lets a test fail or hold a write of the peer key.
+    public Func<Task> BeforeWritePeer { get; set; }
+
     // Lets a test fail or hold the replay of a join.
     public Func<Task> BeforeReadRange { get; set; }
 
@@ -204,7 +207,16 @@ public class WrappingSyncStore : ISyncStore
     // Lets a test hold a tail that was read, to check what happens when the tail is old at the store check.
     public Func<Task> AfterReadTail { get; set; }
     public Task TrimAsync(StreamPosition minId, StreamPosition position) { Enter(); TrimCalls.Enqueue(minId); return _inner.TrimAsync(minId, position); }
-    public Task WritePeerAsync(string peerId, IReadOnlyDictionary<string, string> fields, TimeSpan ttl) { Enter(); Interlocked.Increment(ref _peerWrites); return _inner.WritePeerAsync(peerId, fields, ttl); }
+    public async Task WritePeerAsync(string peerId, IReadOnlyDictionary<string, string> fields, TimeSpan ttl)
+    {
+        Enter();
+        Interlocked.Increment(ref _peerWrites);
+        var gate = BeforeWritePeer;
+        if (gate is not null)
+            await gate();
+
+        await _inner.WritePeerAsync(peerId, fields, ttl);
+    }
     public Task<IReadOnlyList<PeerInfo>> ListPeersAsync() { Enter(); return _inner.ListPeersAsync(); }
     public ValueTask DisposeAsync() { _isDisposed = true; return _inner.DisposeAsync(); }
 }

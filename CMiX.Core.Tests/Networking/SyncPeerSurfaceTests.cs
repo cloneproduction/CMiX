@@ -45,6 +45,7 @@ public class SyncPeerSurfaceTests
         ["PullCommand"] = typeof(ICommand),
         ["PushCommand"] = typeof(ICommand),
         ["ReadBatch"] = typeof(int),
+        ["ResponseTime"] = typeof(TimeSpan?),
         ["Role"] = typeof(string),
         ["SentMessages"] = typeof(long),
         ["Status"] = typeof(string),
@@ -69,6 +70,7 @@ public class SyncPeerSurfaceTests
     {
         ["MessageApplied"] = typeof(EventHandler<MessageAppliedEventArgs>),
         ["MessageSent"] = typeof(EventHandler<MessageSentEventArgs>),
+        ["PeersListed"] = typeof(EventHandler<PeersListedEventArgs>),
         ["SnapshotApplied"] = typeof(EventHandler),
     };
 

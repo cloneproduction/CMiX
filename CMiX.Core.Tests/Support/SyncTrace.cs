@@ -9,8 +9,8 @@ namespace CMiX.Core.Tests.Support;
 // The store calls, the target calls, the property changes and the events of one peer, in order.
 public sealed class SyncTrace
 {
-    // These follow from the recorded ones.
-    private static readonly HashSet<string> Derived = ["CanPull", "IsInSync", "Name", "Options", "Role", "Status"];
+    // These follow from the recorded ones. The response time has no fixed place in the order.
+    private static readonly HashSet<string> NotRecorded = ["CanPull", "IsInSync", "Name", "Options", "ResponseTime", "Role", "Status"];
 
     private readonly object _gate = new();
     private readonly List<string> _lines = [];
@@ -53,7 +53,7 @@ public sealed class SyncTrace
 
     private void AddChange(SyncPeer peer, ControlMessenger messenger, string property)
     {
-        if (Derived.Contains(property))
+        if (NotRecorded.Contains(property))
             return;
 
         var value = typeof(SyncPeer).GetProperty(property)?.GetValue(peer);

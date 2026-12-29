@@ -109,6 +109,7 @@ internal sealed class ConnectionWatcher
         _ = _run.DispatchAsync(() =>
         {
             _state.IsConnected = false;
+            _state.ResponseTime = null;
             _state.ShowStoreError(reason);
             _state.NotifyPhase();
         });

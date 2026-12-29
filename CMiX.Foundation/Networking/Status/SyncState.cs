@@ -61,6 +61,10 @@ internal sealed partial class SyncState : ObservableObject
     [ObservableProperty]
     private long _appliedMessages;
 
+    // The time of the last write of the peer key. Null before the first write, after a write that failed, and with no connection.
+    [ObservableProperty]
+    private TimeSpan? _responseTime;
+
     public ObservableCollection<PeerInfo> Peers { get; } = [];
 
     public bool ListPeersEnabled { get; set; }
@@ -145,6 +149,7 @@ internal sealed partial class SyncState : ObservableObject
         LastSentId = StreamPosition.Zero;
         LastAppliedId = StreamPosition.Zero;
         TailId = StreamPosition.Zero;
+        ResponseTime = null;
         IsConnected = false;
         IsJoined = false;
         UpdateSending();

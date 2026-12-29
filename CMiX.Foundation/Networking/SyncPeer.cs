@@ -140,6 +140,10 @@ public class SyncPeer : ObservableObject, IMessageSender, IDisposable
     public long SentMessages => _state.SentMessages;
     public long AppliedMessages => _state.AppliedMessages;
     public int PendingMessages => _state.PendingMessages;
+
+    // The time of the last write of the peer key. Null when the store gave no answer.
+    public TimeSpan? ResponseTime => _state.ResponseTime;
+
     public ObservableCollection<PeerInfo> Peers => _state.Peers;
     public bool IsInSync => _state.IsInSync;
     public bool CanPull => _state.CanPull;
@@ -154,6 +158,9 @@ public class SyncPeer : ObservableObject, IMessageSender, IDisposable
 
     // Raised on the dispatcher thread after the target applied a snapshot.
     public event EventHandler SnapshotApplied;
+
+    // Raised on the dispatcher thread for each reading of the peers, after Peers holds them all.
+    public event EventHandler<PeersListedEventArgs> PeersListed;
 
     // Returns at once. A background task connects, joins when asked, and starts the loops.
     public void Start(SyncOptions options) => StartRun(options, SyncRun.AsWriter);
@@ -294,7 +301,7 @@ public class SyncPeer : ObservableObject, IMessageSender, IDisposable
 
             outgoing = Task.Run(() => _outgoing.RunAsync(run.Store, run.Timings, () => _state.LastAppliedId,
                 id => OnSentAsync(run, id), () => OnDrainedAsync(run), ct), ct);
-            var storeCheckLoop = new StoreCheck(run, _state, _pushPull, _peerId, ReadFields);
+            var storeCheckLoop = new StoreCheck(run, _state, _pushPull, _peerId, ReadFields, OnPeersListed);
             storeCheck = Task.Run(() => storeCheckLoop.RunAsync(), ct);
 
             await _pushPull.JoinOnFirstConnectAsync(run).ConfigureAwait(false);
@@ -348,6 +355,8 @@ public class SyncPeer : ObservableObject, IMessageSender, IDisposable
         run.Compactor = null;
         compactor?.Dispose();
     }
+
+    private void OnPeersListed(PeersListedEventArgs e) => PeersListed?.Invoke(this, e);
 
     private void OnMessageApplied(MessageAppliedEventArgs e)
     {

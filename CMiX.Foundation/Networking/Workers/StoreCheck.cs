@@ -16,6 +16,7 @@ internal sealed class StoreCheck
     private readonly PushPull _pushPull;
     private readonly string _peerId;
     private readonly Func<IReadOnlyDictionary<string, string>> _fields;
+    private readonly Action<PeersListedEventArgs> _peersListed;
 
     // The reaction to the last check. A re-join can take longer than the peer key lives.
     private Task _reaction = Task.CompletedTask;
@@ -23,13 +24,15 @@ internal sealed class StoreCheck
     // The highest position of an engine that the Studio pushed for while joined. A clock that went back gives no higher tail.
     private StreamPosition _pushedFor;
 
-    public StoreCheck(SyncRun run, SyncState state, PushPull pushPull, string peerId, Func<IReadOnlyDictionary<string, string>> fields)
+    public StoreCheck(SyncRun run, SyncState state, PushPull pushPull, string peerId,
+        Func<IReadOnlyDictionary<string, string>> fields, Action<PeersListedEventArgs> peersListed)
     {
         _run = run;
         _state = state;
         _pushPull = pushPull;
         _peerId = peerId;
         _fields = fields;
+        _peersListed = peersListed;
     }
 
     // Ends when the loop and its last reaction have ended. A cancel of the run is the normal end.
@@ -54,7 +57,7 @@ internal sealed class StoreCheck
         {
             try
             {
-                await store.WritePeerAsync(_peerId, _fields(), timings.PeerTimeToLive).ConfigureAwait(false);
+                await WritePeerAsync(store, timings.PeerTimeToLive).ConfigureAwait(false);
                 // One reaction at a time. Until it ends, the loop only keeps the peer key alive.
                 if (_reaction.IsCompleted)
                     await ReadAndReactAsync(store).ConfigureAwait(false);
@@ -65,6 +68,44 @@ internal sealed class StoreCheck
             }
 
             await _run.StoreCheckWake.WaitAsync(timings.StoreCheckInterval, ct).ConfigureAwait(false);
+        }
+    }
+
+    // The time is known right after the write, so it stays true while a long reaction runs.
+    private async Task WritePeerAsync(ISyncStore store, TimeSpan timeToLive)
+    {
+        var fields = _fields();
+        var started = Stopwatch.GetTimestamp();
+        try
+        {
+            await store.WritePeerAsync(_peerId, fields, timeToLive).ConfigureAwait(false);
+        }
+        catch (Exception)
+        {
+            _ = ShowResponseTimeAsync(null);
+            throw;
+        }
+
+        _ = ShowResponseTimeAsync(Stopwatch.GetElapsedTime(started));
+    }
+
+    // The loop does not wait for it: a host that is busy must not delay the next write of the key.
+    private async Task ShowResponseTimeAsync(TimeSpan? time)
+    {
+        try
+        {
+            await _run.DispatchAsync(() =>
+            {
+                // The connection can be lost since the write.
+                if (_run.Store.IsConnected)
+                    _state.ResponseTime = time;
+                else
+                    _state.ResponseTime = null;
+            }).ConfigureAwait(false);
+        }
+        catch (Exception ex)
+        {
+            Debug.WriteLine(ex);
         }
     }
 
@@ -105,6 +146,9 @@ internal sealed class StoreCheck
             // The store lost the snapshot, for example after a restart. The writer makes a new one.
             if (_state.IsJoined && !isDifferent && positions.SnapshotID == StreamPosition.Zero)
                 _run.Compactor?.Request();
+
+            if (peers is not null)
+                RaisePeersListed(new PeersListedEventArgs(peers, positions.Tail));
         }).ConfigureAwait(false);
 
         // A writer can have pushed since the last store check.
@@ -137,6 +181,22 @@ internal sealed class StoreCheck
             await LeaveJoinedAsync().ConfigureAwait(false);
         else
             await _pushPull.RejoinAfterGapAsync(_run).ConfigureAwait(false);
+    }
+
+    // An error of a handler must not stop the store check. A handler of the state can have stopped the run.
+    private void RaisePeersListed(PeersListedEventArgs e)
+    {
+        if (_run.HasEnded)
+            return;
+
+        try
+        {
+            _peersListed(e);
+        }
+        catch (Exception ex)
+        {
+            Debug.WriteLine(ex);
+        }
     }
 
     // An engine that keeps its project on older data joins when the tail is above its position again: the user pushed or pulled.
