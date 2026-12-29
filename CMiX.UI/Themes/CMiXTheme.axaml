@@ -72,6 +72,7 @@
                 <ResourceInclude Source="avares://CMiX.UI/Themes/ControlThemes/EditorRamp.axaml" />
                 <ResourceInclude Source="avares://CMiX.UI/Themes/ControlThemes/EditorCurve.axaml" />
                 <ResourceInclude Source="avares://CMiX.UI/Themes/ControlThemes/EditorSteps.axaml" />
+                <ResourceInclude Source="avares://CMiX.UI/Themes/ControlThemes/GraphHistory.axaml" />
                 <ResourceInclude Source="avares://CMiX.UI/Themes/ControlThemes/Card.axaml" />
                 <ResourceInclude Source="avares://CMiX.UI/Themes/ControlThemes/ContentIconName.axaml" />
                 <ResourceInclude Source="avares://CMiX.UI/Themes/ControlThemes/ContentIconLead.axaml" />

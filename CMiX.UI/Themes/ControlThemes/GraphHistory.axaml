@@ -1,0 +1,15 @@
+<ResourceDictionary
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:ui="https://github.com/cloneproduction/CMiX.UI">
+
+    <!-- The control draws the background and the bars in Render, so it has no template. -->
+    <ControlTheme x:Key="{x:Type ui:GraphHistory}" TargetType="ui:GraphHistory">
+        <Setter Property="Background" Value="{DynamicResource SurfaceInputBrush}" />
+        <Setter Property="Foreground" Value="{DynamicResource IconMutedBrush}" />
+        <Setter Property="CornerRadius" Value="{DynamicResource CornerRadiusAll}" />
+        <Setter Property="Padding" Value="{DynamicResource PaddingTight}" />
+        <Setter Property="IsHitTestVisible" Value="False" />
+    </ControlTheme>
+
+</ResourceDictionary>
