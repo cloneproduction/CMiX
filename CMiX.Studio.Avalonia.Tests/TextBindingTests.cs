@@ -59,6 +59,7 @@ public class TextBindingTests
         ]),
         ("a number",
         [
+            ("CMiX.UI/Themes/ControlThemes/ProgressBar.axaml", "MultiBinding {StaticResource ProgressText}"),
             ("CMiX.Studio.Avalonia/Shell/Themes/Styles/OutputNumberStyles.axaml", "{Binding $parent[ListBoxItem].(ui:EntryNumber.Value)}"),
             (Views + "Modulation/Modulators/Timed/PanelBeat.axaml", "{Binding BPM, StringFormat=F2}"),
             (Views + "Shell/Logs/ListLog.axaml", "{Binding Count, StringFormat='× {0}'}"),

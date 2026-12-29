@@ -1,0 +1,75 @@
+<ResourceDictionary
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:controlConverters="clr-namespace:Avalonia.Controls.Converters;assembly=Avalonia.Controls"
+    xmlns:ui="https://github.com/cloneproduction/CMiX.UI">
+
+    <controlConverters:StringFormatConverter x:Key="ProgressText" />
+
+    <!-- A value that the user cannot change, with the look of a read-only SliderCMiX and few parts: a panel can show more than 100.
+         ProgressTextFormat gives the text. The class warning is for a value near its limit.
+         There is no vertical look and no indeterminate look. -->
+    <ControlTheme x:Key="{x:Type ProgressBar}" TargetType="ProgressBar">
+        <Setter Property="(ui:PositionedControl.Position)" Value="All" />
+        <Setter Property="Height" Value="{DynamicResource ControlHeightMD}" />
+        <Setter Property="Template">
+            <ControlTemplate>
+                <Panel>
+
+                    <ui:BorderPositioned
+                        Name="surface"
+                        ui:PositionedControl.Position="{TemplateBinding (ui:PositionedControl.Position)}"
+                        Background="{DynamicResource SurfaceInputBrush}" />
+
+                    <!-- The control sets the width of this part. -->
+                    <ui:BorderPositioned
+                        Name="PART_Indicator"
+                        ui:PositionedControl.Position="{TemplateBinding (ui:PositionedControl.Position)}"
+                        HorizontalAlignment="Left"
+                        Background="{DynamicResource SliderFillBrush}">
+                        <ui:BorderPositioned.Corners>
+                            <MultiBinding Converter="{StaticResource FillToCornerSide}">
+                                <Binding ElementName="PART_Indicator" Path="Bounds" />
+                                <Binding ElementName="surface" Path="Bounds" />
+                                <Binding ElementName="surface" Path="CornerRadius" />
+                            </MultiBinding>
+                        </ui:BorderPositioned.Corners>
+                    </ui:BorderPositioned>
+
+                    <ui:BorderPositioned
+                        Name="outline"
+                        ui:PositionedControl.Position="{TemplateBinding (ui:PositionedControl.Position)}"
+                        BorderBrush="{DynamicResource OutlineInputBrush}" />
+
+                    <!-- The padding is from the outer edge and holds the outline, as in SliderCMiX. -->
+                    <Border
+                        Name="content"
+                        IsVisible="{TemplateBinding ShowProgressText}"
+                        Padding="{DynamicResource PaddingContent}">
+                        <ui:DockPanelContent>
+                            <TextBlock
+                                Name="progressText"
+                                TextAlignment="Right">
+                                <TextBlock.Text>
+                                    <MultiBinding Converter="{StaticResource ProgressText}">
+                                        <TemplateBinding Property="ProgressTextFormat" />
+                                        <Binding Path="Value" RelativeSource="{RelativeSource TemplatedParent}" />
+                                        <TemplateBinding Property="Percentage" />
+                                        <TemplateBinding Property="Minimum" />
+                                        <TemplateBinding Property="Maximum" />
+                                    </MultiBinding>
+                                </TextBlock.Text>
+                            </TextBlock>
+                        </ui:DockPanelContent>
+                    </Border>
+
+                </Panel>
+            </ControlTemplate>
+        </Setter>
+
+        <Style Selector="^.warning /template/ TextBlock#progressText">
+            <Setter Property="Foreground" Value="{DynamicResource StatusWarningBrush}" />
+        </Style>
+    </ControlTheme>
+
+</ResourceDictionary>

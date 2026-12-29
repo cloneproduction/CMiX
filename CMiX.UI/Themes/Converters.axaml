@@ -20,4 +20,6 @@
 
     <ui:ValueToIconKeyConverter x:Key="ValueToIconKey" />
 
+    <ui:FillToCornerSideConverter x:Key="FillToCornerSide" />
+
 </ResourceDictionary>

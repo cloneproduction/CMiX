@@ -67,6 +67,7 @@
                 <ResourceInclude Source="avares://CMiX.UI/Themes/ControlThemes/NumericInput.axaml" />
                 <ResourceInclude Source="avares://CMiX.UI/Themes/ControlThemes/DragValue.axaml" />
                 <ResourceInclude Source="avares://CMiX.UI/Themes/ControlThemes/Slider.axaml" />
+                <ResourceInclude Source="avares://CMiX.UI/Themes/ControlThemes/ProgressBar.axaml" />
                 <ResourceInclude Source="avares://CMiX.UI/Themes/ControlThemes/ColorPicker.axaml" />
                 <ResourceInclude Source="avares://CMiX.UI/Themes/ControlThemes/EditorRamp.axaml" />
                 <ResourceInclude Source="avares://CMiX.UI/Themes/ControlThemes/EditorCurve.axaml" />
