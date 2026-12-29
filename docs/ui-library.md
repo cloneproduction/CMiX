@@ -37,7 +37,7 @@ come from the value editors of vvvv:
 | `Number` | one number | `DragValue`, `SliderCMiX`, `NumericInput`, `DragValueInteger`, `RangeValue` |
 | `Vectors` | several numbers | `EditorVector2`, `EditorVector3`, `EditorInteger2`, `SelectorAxis3` |
 | `Toggles` | on or off; `ToggleButtonPopup` is a `ToggleButton` that owns its dropdown | `ToggleButtonCaptioned`, `ToggleButtonCMiX`, `ToggleButtonPopup`, `CheckMark` |
-| `Buttons` | a press | `ButtonCaptioned`, `ButtonIcon`, `ButtonMomentary`, `ButtonSurface` |
+| `Buttons` | a press | `ButtonCaptioned`, `ButtonIcon`, `ButtonMomentary`, `ButtonSurface`, `ButtonSort` (the name of a column that sorts; its `Direction` is `None`, `Down` or `Up`) |
 | `Choices` | one item of a fixed list | `ComboBoxCaptioned`, `ComboBoxCMiX`, `ComboBoxSearch`, `ListBoxCaptioned` |
 | `Texts` | text or an address | `TextBoxEditable`, `TextBoxIP`, `TextBoxResizable`, `IpAddressOnly`, `SelectOnFocus`, `TextBlockTrimmed` |
 | `Paths` | a file or a folder | `ComboBoxPath` |
@@ -45,7 +45,7 @@ come from the value editors of vvvv:
 | `ColorRamp` | the stops of a gradient | `EditorRamp`, `RampEdit`, `RampStop` |
 | `Curves` | the points of a curve | `EditorCurve`, `CurveEdit`, `CurvePoint`, `CurveText` |
 | `Steps` | the bars of a step pattern | `EditorSteps`, `StepsEdit`, `StepsText` |
-| `Graphs` | nothing: what the three graph editors share. `EditorGraphBase` watches the data of the editor and holds its `ResetCommand` | `EditorGraphBase`, `GraphFrame`, `GraphBands`, `TimeGrid` |
+| `Graphs` | nothing: what the graphs share. `EditorGraphBase` watches the data of a graph editor and holds its `ResetCommand`. `GraphHistory` is a read-only graph of the last values, and it draws with `GraphFrame` | `EditorGraphBase`, `GraphFrame`, `GraphBands`, `TimeGrid`, `GraphHistory` |
 | `Collection` | a list of items | `Card`, `ListCard`, `EntryIcon`, `ListBoxCMiX`, `ListBoxRepository`, `ListBoxEditable` |
 | `Pickers` | one item of a long list, with a search | `ListPicker`, `ListPickerSearch`, `ListGroupedSearch` |
 | `Parts` | nothing: what every editor is made of | `AppIcon`, `Chevron`, `ContentCaptioned`, `ContentControlSlots`, `ContentIconName`, `ICaptioned`, `SelectorCaptioned`, `UserControlCaptioned` |
@@ -85,7 +85,9 @@ sizes come from the tokens in `Themes/Tokens/Geometry.axaml`:
 
 - `ListBoxCMiX`: `MinItemCount` entries (the token `ListVisibleItems`), the spaces of `SpacingItem` between them, plus the top and the bottom of
   `ListScrollMargin`. The user can drag the strip under the list to make it taller. The height then goes by
-  whole entries, and it never goes below `MinItemCount` entries. There is no largest height.
+  whole entries, and it never goes below `MinItemCount` entries. There is no largest height. `ShownItemCount` is the
+  number of entries that the user chose with the strip. It binds two ways. The default theme draws a box around the
+  list. The theme `ListBoxCMiXPlain` draws no box and keeps room for the scroll bar at the right.
 - `ListBoxEditable`: `ListEditableVisibleItems` entries, the spaces of `SpacingItem` between them, and
   `ListEditablePadding` around them. The list has no scroll viewer, so it grows with its items.
 - `ComboBox`: `ComboBoxVisibleItems` entries.
@@ -94,6 +96,10 @@ The attached property `ScrollStep` does the work for a `ScrollViewer`: `ItemHeig
 `VisibleItemCount` is the number of entries. The wheel goes on to the panel around the list when the list is at
 its start or end. To change how many entries a list shows, change its token. A new list takes its numbers from
 the tokens too.
+
+A list with many lines can build only the visible ones with a `VirtualizingStackPanel`, as the list of the engines in
+`PanelNetwork`. That panel sets no gap, so each line has half of the gap above it and below it. A line that the list
+builds during a scroll costs time.
 
 ## The scale of sizes
 
@@ -200,6 +206,8 @@ own XAML, for example `Title="{Binding Name.Value}"`. The test
   `PanelSectionBody`, and `PanelInspector` has one around every item: no kind of item needs a template or a body of its own
   for its margin. The header of a section has no indent. `PanelInspectorInsetTests` measures every kind of item, and
   `ViewMarginTests` fails on `PaddingSection` or `PaddingPanel` in a view outside `Views/Shell`.
+- A `PanelSectionBody` with the class `block` is a surface with the inset of a section and no header, as in Tempo and
+  Network. Its content goes in the element `PanelSectionBody.Content`.
 - `StackPanelSections` sets the gap between its children: two sections next to each other are `SpacingItem` apart,
   as two entries of the tree. A section, a `ListCard` or a control with `StackPanelSections.IsGroup` is a group: a group and the part next to it are `SpacingMD` apart.
   The gap starts at the lower edge of the section, open or closed: the body of an open section is a surface of its own.
@@ -486,6 +494,12 @@ A toggle shows that it is on in the way that fits its look. There are three fami
   mask toggle of the Studio do this.
 - The opacity is always a style, never a value on the template. A value there beats every style, so the
   on and hover states would not show. `ToggleButtonIconTests` checks this.
+
+## Progress bars
+
+The theme of `ProgressBar` shows a number that the user cannot change, with the look of a slider. The class `warning`
+gives the text the warning color. `ProgressTextFormat` gives the format of the text. Use it, not a read-only
+`SliderCMiX`, for many numbers in a list: it has fewer parts.
 
 ## Scrolling
 

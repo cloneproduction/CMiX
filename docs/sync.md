@@ -104,8 +104,7 @@ writes the snapshot again when the store check finds no snapshot, for example
 after a Redis restart without the data.
 
 **Store check.** Every peer writes its own peer key every 2 s with a 6 s TTL. The
-Studio reads the peer list. Its Network panel shows if each engine runs, is late
-or is lost. Engines do not read the list.
+Studio reads the peer list, see The engines in the Network panel. Engines do not read the list.
 
 **Follower.** After a join or a push that failed, a joined peer reads again. It
 checks the gap first.
@@ -177,6 +176,37 @@ To run two engines for a test, start it twice with two names:
     CMiX.Console --name Engine-2
 
 Both join, and the Network panel of the Studio shows both.
+
+## The engines in the Network panel
+
+**Numbers.** Each engine writes its numbers in its peer key every 2 s. The table of The keys lists the fields.
+`FrameTimes` counts the calls of `Drain`, so `fps` and `slowestFrame` are the numbers of the main loop, not of the output
+window. `MachineLoad` reads the first NVIDIA card with `nvml.dll` of the driver, and the CPU of the whole machine. A
+machine with no NVIDIA card gives no GPU number and no VRAM number.
+
+**Primary.** `EngineHost.IsPrimary` says that the engine is the primary. The patch sets it, and it is false until then.
+When engines run and none says primary, the panel shows `No primary`.
+
+**Late.** `EngineLateness` measures, on the clock of the Studio, the age of the first stream position above the position
+of the engine. An engine is late after two readings in a row with an age above two times the store check interval. An
+engine at the tail is never late.
+
+**Lost.** `EngineList` remembers each engine. An engine that is not in the last reading is lost, 4 to 9 s after it stops.
+A crash and a normal close look the same. An engine that starts again on the same machine with the same name takes its
+line. After an outage of Redis, the engines have some seconds to come back before they are lost (`EngineList.Grace`).
+Until then their state is Unknown. The `Log` gets one line for a loss and one line for the return.
+
+**Other version.** The protocol of the engine differs from the protocol of the Studio, so the engine does not follow the
+project.
+
+**Response.** The time of the last write of the peer key of the Studio (`SyncPeer.ResponseTime`). It is null when the
+store gave no answer.
+
+**A key with no end.** An old build can leave a peer key with no TTL. The Studio shows it as an engine for ever. For such
+a key, `redis-cli TTL` gives -1, and `redis-cli DEL` removes it:
+
+    redis-cli TTL cmix:default:peers:{peerId}
+    redis-cli DEL cmix:default:peers:{peerId}
 
 ## The tests
 
