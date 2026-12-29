@@ -41,6 +41,10 @@ public sealed partial class InterfaceState : ObservableObject
     [ObservableProperty]
     private bool logRenderList = Defaults.LogRenderList;
 
+    // How many engines the list of the Network panel shows. 0 gives the least height.
+    [ObservableProperty]
+    private int engineListCount = Defaults.EngineListCount;
+
     private LanguageChoice language = LanguageChoice.English;
 
     // The language of the Studio. A pick writes its code. Load sets the field, so it writes nothing.
@@ -70,6 +74,7 @@ public sealed partial class InterfaceState : ObservableObject
         var settings = file.Load().Interface ?? new InterfaceSettings();
         ShowKeyHints = settings.ShowKeyHints;
         LogRenderList = settings.LogRenderList;
+        EngineListCount = Math.Max(0, settings.EngineListCount);
         SetProperty(ref language, LanguageOf(settings.Language), nameof(Language));
         if (settings.Areas is not null)
             Areas = new AreaTree(settings.Areas.ToNode(PanelChoice.Tree.Key));
@@ -104,6 +109,8 @@ public sealed partial class InterfaceState : ObservableObject
     partial void OnShowKeyHintsChanged(bool value) => Change(settings => settings.ShowKeyHints = value);
 
     partial void OnLogRenderListChanged(bool value) => Change(settings => settings.LogRenderList = value);
+
+    partial void OnEngineListCountChanged(int value) => Change(settings => settings.EngineListCount = value);
 
     // Changes one key of the current interface settings. The other keys keep their values.
     private void Change(Action<InterfaceSettings> change)

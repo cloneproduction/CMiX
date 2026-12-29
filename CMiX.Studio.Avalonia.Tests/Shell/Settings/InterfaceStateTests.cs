@@ -104,6 +104,38 @@ public class InterfaceStateTests : IDisposable
 
         Assert.Equal(settings.ShowKeyHints, state.ShowKeyHints);
         Assert.Equal(settings.LogRenderList, state.LogRenderList);
+        Assert.Equal(settings.EngineListCount, state.EngineListCount);
+    }
+
+    [Fact]
+    public void EngineListCount_Change_IsSaved()
+    {
+        var file = new StudioSettingsFile(temp.PathOf(StudioSettings.FileName));
+        var state = new InterfaceState(file);
+        state.Load();
+
+        state.EngineListCount = 12;
+        file.SaveCurrent();
+
+        var loaded = new InterfaceState(file);
+        loaded.Load();
+        Assert.Equal(12, loaded.EngineListCount);
+    }
+
+    [Fact]
+    public void Load_AFileWithNoEngineListCount_GivesZero()
+    {
+        var state = LoadFrom("{ \"Interface\": { \"ShowKeyHints\": true } }");
+
+        Assert.Equal(0, state.EngineListCount);
+    }
+
+    [Fact]
+    public void Load_AnEngineListCountBelowZero_GivesZero()
+    {
+        var state = LoadFrom("{ \"Interface\": { \"EngineListCount\": -3 } }");
+
+        Assert.Equal(0, state.EngineListCount);
     }
 
     [Fact]
