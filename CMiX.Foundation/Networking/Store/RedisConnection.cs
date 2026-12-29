@@ -8,6 +8,19 @@ namespace CMiX.Foundation.Networking.Store;
 // The connection of the Redis store: connect, reconnect, the wake channel and dispose.
 internal sealed class RedisConnection : IAsyncDisposable
 {
+    // The wait between two tries to connect grows from the first value to the second.
+    private static readonly TimeSpan MinRetryWait = TimeSpan.FromSeconds(1);
+    private static readonly TimeSpan MaxRetryWait = TimeSpan.FromSeconds(10);
+
+    // The client starts a new try at a heartbeat.
+    private static readonly TimeSpan Heartbeat = TimeSpan.FromSeconds(1);
+
+    private static readonly TimeSpan ConnectTimeout = TimeSpan.FromSeconds(3);
+
+    public static readonly TimeSpan CommandTimeout = TimeSpan.FromSeconds(2);
+
+    public static readonly TimeSpan ReconnectTime = MaxRetryWait + Heartbeat + ConnectTimeout;
+
     private readonly SyncOptions _options;
     private readonly ConfigurationOptions _configuration;
     private readonly RedisChannel _wakeChannel;
@@ -37,12 +50,13 @@ internal sealed class RedisConnection : IAsyncDisposable
         var configuration = new ConfigurationOptions
         {
             AbortOnConnectFail = false,
-            ConnectTimeout = 3000,
+            ConnectTimeout = MillisecondsOf(ConnectTimeout),
             ConnectRetry = 3,
-            SyncTimeout = 2000,
+            SyncTimeout = MillisecondsOf(CommandTimeout),
+            HeartbeatInterval = Heartbeat,
             DefaultDatabase = options.Database,
             User = options.User,
-            ReconnectRetryPolicy = new ExponentialRetry(1000)
+            ReconnectRetryPolicy = new ExponentialRetry(MillisecondsOf(MinRetryWait), MillisecondsOf(MaxRetryWait))
         };
         configuration.EndPoints.Add(options.Ip, options.Port);
 
@@ -54,6 +68,8 @@ internal sealed class RedisConnection : IAsyncDisposable
 
         return configuration;
     }
+
+    private static int MillisecondsOf(TimeSpan time) => (int)time.TotalMilliseconds;
 
     public async Task ConnectAsync(CancellationToken ct)
     {

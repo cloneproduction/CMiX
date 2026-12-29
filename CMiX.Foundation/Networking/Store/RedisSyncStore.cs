@@ -11,6 +11,12 @@ namespace CMiX.Foundation.Networking.Store;
 // projects can share one server.
 public sealed class RedisSyncStore : ISyncStore
 {
+    // The longest time from a server that answers again to a connected client.
+    public static readonly TimeSpan ReconnectTime = RedisConnection.ReconnectTime;
+
+    // How long a command waits for its answer.
+    public static readonly TimeSpan CommandTimeout = RedisConnection.CommandTimeout;
+
     private const string EnvelopeField = "env";
 
     private readonly SyncOptions _options;
