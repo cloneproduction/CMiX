@@ -10,6 +10,7 @@ using CMiX.Foundation.Networking.Credentials;
 using CMiX.Foundation.Networking.Messages;
 using CMiX.Studio.Avalonia.Language;
 using CMiX.Studio.Avalonia.Shell.Logs;
+using CMiX.Studio.Avalonia.Shell.Networking;
 using CMiX.Studio.Avalonia.Shell.Persistence;
 using CMiX.Studio.Avalonia.Shell.Settings;
 using CMiX.Studio.Avalonia.Shell.Settings.Theme;
@@ -31,7 +32,7 @@ public sealed class StudioStartup
         _provider = provider;
     }
 
-    // Starts the sync and the messages of the engine, applies the theme roles to the resources, starts the beat animations and the autosave timer, and creates the main window.
+    // Starts the sync and the messages of the engine, applies the theme roles to the resources, starts the beat animations and the autosave timer, creates the main window, and starts the network status.
     public MainWindow Start(IResourceDictionary resources)
     {
         var settingsFile = Get<StudioSettingsFile>();
@@ -46,7 +47,10 @@ public sealed class StudioStartup
         Get<BeatAnimations>().Attach();
         Get<AutoSave>().Attach();
 
-        return CreateMainWindow();
+        var mainWindow = CreateMainWindow();
+        // Its texts need the words of the language, which CreateMainWindow sets. No reading of the peers comes before: each one is a post.
+        Get<NetworkStatus>().Attach();
+        return mainWindow;
     }
 
     // Sets the language, gives the main window its view model, watches the LUT, expression and clipboard errors, the other Studios and the render list, and activates every control.

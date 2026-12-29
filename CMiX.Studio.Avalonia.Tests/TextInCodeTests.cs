@@ -37,6 +37,7 @@ public class TextInCodeTests
         ("CMiX.Studio.Avalonia/Preview/PreviewReceiver.cs", "CMiX Preview", "the name of a Spout sender"),
         ("CMiX.Studio.Avalonia/Preview/PreviewSource.cs", "CMiX Output {Output}", "the name of a Spout sender"),
         ("CMiX.Studio.Avalonia/Preview/PreviewSource.cs", "Output {Output}", "the layout saves it, and no view shows it"),
+        ("CMiX.Studio.Avalonia/Shell/Networking/NetworkStatus.cs", "{MillisecondsOf(answer)} ms", "the sign of a unit"),
         ("CMiX.Studio.Avalonia/Shell/Settings/Shortcuts/KeyboardLayout.cs", "Alt Gr", "the name that is printed on the key"),
         ("CMiX.Studio.Avalonia/Shell/Themes/StudioFonts.cs", "Microsoft YaHei UI, Microsoft YaHei", "the name of a font"),
         ("CMiX.Studio.Avalonia/Shell/Themes/StudioFonts.cs", "U+2E80-303F, U+3400-9FFF, U+F900-FAFF, U+FF00-FFEF", "the letters that a font gives"),

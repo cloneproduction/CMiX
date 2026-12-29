@@ -32,6 +32,7 @@ public class Main : ObservableObject
                          MainMenu mainMenu,
                          ProjectFile projectFile,
                          SyncSetup settingsSync,
+                         NetworkStatus networkStatus,
                          Preferences preferences,
                          UndoManager undoManager,
                          TransactionManager transactions,
@@ -70,6 +71,7 @@ public class Main : ObservableObject
         MainMenu = mainMenu;
         ProjectFile = projectFile;
         SettingsSync = settingsSync;
+        NetworkStatus = networkStatus;
         Preferences = preferences;
         ControlRepository = controlRepository;
     }
@@ -133,6 +135,9 @@ public class Main : ObservableObject
     public MainMenu MainMenu { get; }
     public ProjectFile ProjectFile { get; }
     public SyncSetup SettingsSync { get; }
+
+    // The Network panel and its bar show this.
+    public NetworkStatus NetworkStatus { get; }
 
     // The sync panel opens the Sync page of Preferences with this.
     public Preferences Preferences { get; }

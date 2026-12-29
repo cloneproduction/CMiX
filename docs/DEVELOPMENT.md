@@ -565,7 +565,7 @@ are in `.claude/CLAUDE.md`, section Folders and names of the Studio.
   - `Shell/Prompts`: what the Studio asks the user: the save prompt `UnsavedChangesPrompt`.
   - `Shell/Settings`: the files of the user: `studio-settings.json` and, in `Shortcuts`, the shortcut file. `Theme` reads `theme.json`.
   - `Shell/Persistence`: the running project: load, save, unsaved changes, the emergency save.
-  - `Shell/Networking`: the settings of the sync panel (`SyncSetup`).
+  - `Shell/Networking`: the settings of the sync panel (`SyncSetup`), and the engines, the facts and the problems of the network (`NetworkStatus`).
   - `Shell/FileDrop`: the files that the user drops from disk: the rules of the tree (`TreeFileDropRules`) and the drop behaviors. The rules of a path (`PathDropRules`) are in `CMiX.Core/Assets`.
   - `Shell/Areas`: what each area of the main window can show (`PanelChoice`).
   - `Shell/Windows`: what the main window and the main menu bind (`Main`, `MainMenu`).

@@ -693,4 +693,72 @@ public class EngineListTests
         Assert.Equal(EngineState.Unknown, StateOf("A"));
         Assert.Equal(1, list.PrimaryCount);
     }
+
+    [Fact]
+    public void RunningCount_OfEachState_CountsTheEnginesOfTheLastReading()
+    {
+        Assert.Null(list.RunningCount);
+
+        Read(Engine("a", "A"), Engine("b", "B"), Engine("c", "C") with { Protocol = SyncProtocol.Version + 1 });
+        Assert.Equal(3, list.RunningCount);
+
+        Read(Engine("a", "A"));
+        Assert.Equal(1, list.RunningCount);
+
+        Read();
+        Assert.Equal(0, list.RunningCount);
+
+        list.Clear();
+        Assert.Null(list.RunningCount);
+    }
+
+    [Fact]
+    public void RunningCount_DuringAnOutage_IsNullUntilAnEngineIsBack()
+    {
+        for (var round = 1; round <= 2; round++)
+        {
+            Read(Engine("a", "A"), Engine("b", "B"));
+            list.MarkConnectionLost();
+            TickFor(6 * Second);
+            Assert.Equal(2, list.RunningCount);
+            TickFor(Second);
+            Assert.Null(list.RunningCount);
+
+            ReadNow();
+            Assert.Null(list.RunningCount);
+            Read(Engine("a", "A"));
+            Assert.Equal(1, list.RunningCount);
+        }
+    }
+
+    [Fact]
+    public void MarkConnectionLost_BeforeTheFirstReading_GivesNoGrace()
+    {
+        for (var round = 1; round <= 2; round++)
+        {
+            list.Clear();
+            list.MarkConnectionLost();
+            Read(Engine("a", "A"));
+            Read();
+            Assert.Equal(EngineState.Lost, StateOf("A"));
+        }
+    }
+
+    [Fact]
+    public void ShownName_OfTwoEnginesWithOneName_HoldsTheMachine()
+    {
+        Read(Engine("a", "A"), Engine("b", "B"));
+        var row = Row("A");
+        var changes = 0;
+        row.PropertyChanged += (_, e) => changes += e.PropertyName == nameof(EngineRow.ShownName) ? 1 : 0;
+        Assert.Equal("A", row.ShownName);
+
+        Read(Engine("a", "A"), Engine("b", "B"), Engine("c", "A") with { Host = "PC-12" });
+        Assert.Equal("A (PC-A)", row.ShownName);
+        Assert.Equal(1, changes);
+
+        Read(Engine("a", "A") with { Host = "PC-13" }, Engine("b", "B"), Engine("c", "A") with { Host = "PC-12" });
+        Assert.Equal("A (PC-13)", row.ShownName);
+        Assert.Equal(2, changes);
+    }
 }

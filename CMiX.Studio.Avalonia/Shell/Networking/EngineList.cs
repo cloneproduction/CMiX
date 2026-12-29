@@ -35,6 +35,7 @@ public sealed partial class EngineList : ObservableObject
 
     private EngineRow? primary;
     private int primaryCount;
+    private int? runningCount;
 
     public EngineList(SyncTimings timings, TimeProvider time)
     {
@@ -60,6 +61,13 @@ public sealed partial class EngineList : ObservableObject
     {
         get => primaryCount;
         private set => SetProperty(ref primaryCount, value);
+    }
+
+    // How many engines run. Null when the Studio does not know it: no reading, an old one, or every engine can still come back.
+    public int? RunningCount
+    {
+        get => runningCount;
+        private set => SetProperty(ref runningCount, value);
     }
 
     // How long an engine has to come back after an outage.
@@ -108,6 +116,7 @@ public sealed partial class EngineList : ObservableObject
         RemoveOldTails(engines);
         ShowSharedNames();
         ShowPrimary();
+        ShowRunning();
         ShowOthers(missing.Where(IsInLastReading).ToList());
     }
 
@@ -127,11 +136,14 @@ public sealed partial class EngineList : ObservableObject
                 row.LostFor = now - row.LastSeenAt;
         }
 
+        if (isReadingOld)
+            RunningCount = null;
+
         OrderWhenDue(now);
     }
 
-    // The keys of the engines can be gone at the next reading.
-    public void MarkConnectionLost() => isConnectionLost = true;
+    // The keys of the engines can be gone at the next reading. Before the first reading, no engine can be missing.
+    public void MarkConnectionLost() => isConnectionLost = lastReading is not null;
 
     // Takes a lost engine out. It gets a new line when it comes back.
     public void RemoveLost(EngineRow row)
@@ -155,6 +167,7 @@ public sealed partial class EngineList : ObservableObject
         isConnectionLost = false;
         graceEnd = TimeSpan.Zero;
         ShowPrimary();
+        RunningCount = null;
     }
 
     private bool IsInLastReading(EngineRow row) => row.LastSeenAt == lastReading;
@@ -285,6 +298,15 @@ public sealed partial class EngineList : ObservableObject
 
         Primary = primaries.FirstOrDefault();
         PrimaryCount = primaries.Count;
+    }
+
+    private void ShowRunning()
+    {
+        var running = Rows.Count(IsInLastReading);
+        if (running == 0 && Rows.Any(row => row.State == EngineState.Unknown))
+            RunningCount = null;
+        else
+            RunningCount = running;
     }
 
     // The engines of the last reading that say primary, by name. The old key of an engine that restarted does not count.

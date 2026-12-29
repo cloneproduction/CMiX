@@ -25,21 +25,45 @@ public sealed class EngineRow : ObservableObject
     public string Name
     {
         get => name;
-        internal set => SetProperty(ref name, value);
+        internal set
+        {
+            if (SetProperty(ref name, value))
+                OnPropertyChanged(nameof(ShownName));
+        }
     }
 
     // The name of the machine.
     public string Host
     {
         get => host;
-        internal set => SetProperty(ref host, value);
+        internal set
+        {
+            if (SetProperty(ref host, value))
+                OnPropertyChanged(nameof(ShownName));
+        }
     }
 
-    // True when another line has the same name, so the line shows the machine too.
+    // True when another line has the same name.
     public bool IsNameShared
     {
         get => isNameShared;
-        internal set => SetProperty(ref isNameShared, value);
+        internal set
+        {
+            if (SetProperty(ref isNameShared, value))
+                OnPropertyChanged(nameof(ShownName));
+        }
+    }
+
+    // The machine follows a name that two lines have: DL-WALL-01 (PC-12).
+    public string ShownName
+    {
+        get
+        {
+            if (IsNameShared)
+                return $"{Name} ({Host})";
+
+            return Name;
+        }
     }
 
     public EngineState State

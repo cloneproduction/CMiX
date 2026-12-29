@@ -1986,6 +1986,9 @@
   <data name="Next" xml:space="preserve">
     <value>下一个</value>
   </data>
+  <data name="No answer" xml:space="preserve">
+    <value>无响应</value>
+  </data>
   <data name="No GPU preview in this rendering mode." xml:space="preserve">
     <value>此渲染模式不支持 GPU 预览。</value>
   </data>
@@ -2006,6 +2009,9 @@
   </data>
   <data name="No preset" xml:space="preserve">
     <value>无预设</value>
+  </data>
+  <data name="No primary" xml:space="preserve">
+    <value>无主引擎</value>
   </data>
   <data name="Noise" xml:space="preserve">
     <value>噪波</value>
@@ -2991,6 +2997,9 @@
   <data name="Sync" xml:space="preserve">
     <value>同步</value>
   </data>
+  <data name="Sync error" xml:space="preserve">
+    <value>同步错误</value>
+  </data>
   <data name="Sync error: {0}" xml:space="preserve">
     <value>同步出错：{0}</value>
   </data>
@@ -3327,6 +3336,9 @@
   <data name="Uniform Scale" xml:space="preserve">
     <value>统一缩放</value>
   </data>
+  <data name="Unknown" xml:space="preserve">
+    <value>未知</value>
+  </data>
   <data name="Unpremultiply" xml:space="preserve">
     <value>取消预乘</value>
   </data>
@@ -3513,6 +3525,18 @@
   <data name="{0} is also the gesture of {1}." xml:space="preserve">
     <value>{0} 也是"{1}"的快捷键。</value>
   </data>
+  <data name="{0} late" xml:space="preserve">
+    <value>{0} 个延迟</value>
+  </data>
+  <data name="{0} lost" xml:space="preserve">
+    <value>{0} 个丢失</value>
+  </data>
+  <data name="{0} messages / s" xml:space="preserve">
+    <value>{0} 条消息/秒</value>
+  </data>
+  <data name="{0} messages waiting" xml:space="preserve">
+    <value>{0} 条消息等待中</value>
+  </data>
   <data name="{0} missing asset(s)" xml:space="preserve">
     <value>缺失 {0} 个资源</value>
   </data>
@@ -3521,6 +3545,15 @@
   </data>
   <data name="{0} or {1}" xml:space="preserve">
     <value>{0}或{1}</value>
+  </data>
+  <data name="{0} other version" xml:space="preserve">
+    <value>{0} 个其他版本</value>
+  </data>
+  <data name="{0} primaries" xml:space="preserve">
+    <value>{0} 个主引擎</value>
+  </data>
+  <data name="{0} running" xml:space="preserve">
+    <value>{0} 运行中</value>
   </data>
   <data name="{0} {1}" xml:space="preserve">
     <value>{0} 个{1}</value>

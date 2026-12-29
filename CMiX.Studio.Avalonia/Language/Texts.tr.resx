@@ -1986,6 +1986,9 @@ Bir öğe yalnızca bir gruba ait olabilir. Önce öğeyi diğer sahnelerden kal
   <data name="Next" xml:space="preserve">
     <value>Sonraki</value>
   </data>
+  <data name="No answer" xml:space="preserve">
+    <value>Yanıt yok</value>
+  </data>
   <data name="No GPU preview in this rendering mode." xml:space="preserve">
     <value>Bu işleme modunda GPU önizlemesi yok.</value>
   </data>
@@ -2006,6 +2009,9 @@ Bir öğe yalnızca bir gruba ait olabilir. Önce öğeyi diğer sahnelerden kal
   </data>
   <data name="No preset" xml:space="preserve">
     <value>Ön ayar yok</value>
+  </data>
+  <data name="No primary" xml:space="preserve">
+    <value>Birincil yok</value>
   </data>
   <data name="Noise" xml:space="preserve">
     <value>Gürültü</value>
@@ -2991,6 +2997,9 @@ Bir öğe yalnızca bir gruba ait olabilir. Önce öğeyi diğer sahnelerden kal
   <data name="Sync" xml:space="preserve">
     <value>Eşitleme</value>
   </data>
+  <data name="Sync error" xml:space="preserve">
+    <value>Eşitleme hatası</value>
+  </data>
   <data name="Sync error: {0}" xml:space="preserve">
     <value>Eşitleme hatası: {0}</value>
   </data>
@@ -3327,6 +3336,9 @@ Bir öğe yalnızca bir gruba ait olabilir. Önce öğeyi diğer sahnelerden kal
   <data name="Uniform Scale" xml:space="preserve">
     <value>Eşit Ölçek</value>
   </data>
+  <data name="Unknown" xml:space="preserve">
+    <value>Bilinmiyor</value>
+  </data>
   <data name="Unpremultiply" xml:space="preserve">
     <value>Alfa Ön Çarpımını Geri Al</value>
   </data>
@@ -3513,6 +3525,18 @@ Bir öğe yalnızca bir gruba ait olabilir. Önce öğeyi diğer sahnelerden kal
   <data name="{0} is also the gesture of {1}." xml:space="preserve">
     <value>{0} aynı zamanda şunun kısayoludur: {1}.</value>
   </data>
+  <data name="{0} late" xml:space="preserve">
+    <value>{0} gecikmeli</value>
+  </data>
+  <data name="{0} lost" xml:space="preserve">
+    <value>{0} kayıp</value>
+  </data>
+  <data name="{0} messages / s" xml:space="preserve">
+    <value>{0} mesaj / sn</value>
+  </data>
+  <data name="{0} messages waiting" xml:space="preserve">
+    <value>{0} mesaj bekliyor</value>
+  </data>
   <data name="{0} missing asset(s)" xml:space="preserve">
     <value>{0} eksik varlık</value>
   </data>
@@ -3521,6 +3545,15 @@ Bir öğe yalnızca bir gruba ait olabilir. Önce öğeyi diğer sahnelerden kal
   </data>
   <data name="{0} or {1}" xml:space="preserve">
     <value>{0} veya {1}</value>
+  </data>
+  <data name="{0} other version" xml:space="preserve">
+    <value>{0} farklı sürüm</value>
+  </data>
+  <data name="{0} primaries" xml:space="preserve">
+    <value>{0} birincil</value>
+  </data>
+  <data name="{0} running" xml:space="preserve">
+    <value>{0} çalışıyor</value>
   </data>
   <data name="{0} {1}" xml:space="preserve">
     <value>{1}: {0}</value>

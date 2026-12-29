@@ -4,11 +4,13 @@
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Headless.XUnit;
+using Avalonia.Threading;
 using CMiX.Core.Compositing;
 using CMiX.Core.Tests.Support;
 using CMiX.Foundation.Networking;
 using CMiX.Foundation.Networking.Store;
 using CMiX.Studio.Avalonia.Shell.DependencyInjection;
+using CMiX.Studio.Avalonia.Shell.Networking;
 using CMiX.Studio.Avalonia.Shell.Persistence;
 using CMiX.Studio.Avalonia.Shell.Settings;
 using CMiX.Studio.Avalonia.Shell.Windows;
@@ -38,6 +40,7 @@ public class StudioStartupTests : IDisposable
     public void Dispose()
     {
         provider.GetRequiredService<AutoSave>().Detach();
+        provider.GetRequiredService<NetworkStatus>().Detach();
         provider.GetRequiredService<SyncPeer>().Stop();
         provider.GetRequiredService<TempFolder>().Dispose();
         TestServiceProviderFactory.RemoveSettingsFolderOf(provider.GetRequiredService<StudioSettingsFile>());
@@ -91,6 +94,30 @@ public class StudioStartupTests : IDisposable
         provider.GetRequiredService<AutoSave>().Detach();
 
         Assert.Equal(timersAfterStart - 1, time.TimerCount);
+    }
+
+    [AvaloniaFact]
+    public void Start_TheStudio_StartsTheNetworkStatusOfTheMainViewModel()
+    {
+        Start();
+        var timersAfterStart = time.TimerCount;
+
+        provider.GetRequiredService<Main>().NetworkStatus.Detach();
+
+        Assert.Equal(timersAfterStart - 1, time.TimerCount);
+    }
+
+    [AvaloniaFact]
+    public void Close_TheMainWindow_StopsTheTimersOfTheAutoSaveAndTheNetworkStatus()
+    {
+        var window = Start();
+        window.Show();
+        var timersAfterStart = time.TimerCount;
+
+        window.Close();
+        Dispatcher.UIThread.RunJobs();
+
+        Assert.Equal(timersAfterStart - 2, time.TimerCount);
     }
 
     [AvaloniaFact]

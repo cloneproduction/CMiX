@@ -51,6 +51,7 @@ public static class StudioServiceCollectionExtensions
                                                           provider.GetRequiredService<LanguageWatcher>(),
                                                           tempFolder));
         services.AddSingleton<SyncSetup>();
+        services.AddSingleton<NetworkStatus>();
         services.AddSingleton<Preferences>();
         services.AddSingleton(ProjectSession.Create);
         services.AddSingleton<UnsavedChanges>();

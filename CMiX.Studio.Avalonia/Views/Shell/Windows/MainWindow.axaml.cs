@@ -11,6 +11,7 @@ using Avalonia.LogicalTree;
 using Avalonia.VisualTree;
 using Avalonia.Xaml.Interactivity;
 using CMiX.Studio.Avalonia.Shell.Logs;
+using CMiX.Studio.Avalonia.Shell.Networking;
 using CMiX.Studio.Avalonia.Shell.Persistence;
 using CMiX.Studio.Avalonia.Shell.Settings;
 using CMiX.Studio.Avalonia.Shell.Windows;
@@ -50,7 +51,7 @@ public partial class MainWindow : Window
     private readonly ClipboardErrorWatcher? clipboardErrors;
 
     public MainWindow(PanelFocusCycle panelFocus, StudioSettingsFile settingsFile, WindowContext context, WindowCloseRules closeRules,
-                      ProjectFile projectFile, AutoSave autoSave, ClipboardErrorWatcher clipboardErrors)
+                      ProjectFile projectFile, AutoSave autoSave, NetworkStatus networkStatus, ClipboardErrorWatcher clipboardErrors)
     {
         PanelFocus = panelFocus;
         this.closeRules = closeRules;
@@ -61,6 +62,7 @@ public partial class MainWindow : Window
         {
             projectFile.WriteLastSession();
             autoSave.Detach();
+            networkStatus.Detach();
             settingsFile.SaveCurrent();
         };
     }
