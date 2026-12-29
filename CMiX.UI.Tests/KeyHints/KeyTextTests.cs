@@ -1,9 +1,11 @@
 // SPDX-FileCopyrightText: 2017-2026 CloneProduction Shanghai Company Limited and CMiX contributors
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
+using System.Globalization;
 using Avalonia.Headless.XUnit;
 using CMiX.UI.Entries;
 using CMiX.UI.KeyHints;
+using CMiX.UI.Language;
 using CMiX.UI.Tests.Support;
 using CMiX.UI.Values;
 using Xunit;
@@ -48,5 +50,14 @@ public class KeyTextTests
     public void Of_TheNameOfAKey_StaysInEnglish(string key)
     {
         LanguageScope.Run(Chinese, () => Assert.Equal(key, KeyText.Of(key)));
+    }
+
+    [AvaloniaFact]
+    public void CapitalsOf_InTurkish_GivesTurkishCapitalsToTheMouseWordsOnly()
+    {
+        var turkish = new TextTable([KeyValuePair.Create("Click", "Tıklama işi")]) { Culture = CultureInfo.GetCultureInfo("tr") };
+        LanguageScope.RunWith(turkish, () => Assert.Equal("SHIFT+TIKLAMA İŞİ", KeyText.CapitalsOf("Shift+Click")));
+
+        Assert.Equal("SHIFT+CLICK", KeyText.CapitalsOf("Shift+Click"));
     }
 }

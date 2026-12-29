@@ -13,6 +13,18 @@ public static class KeyText
 
     public static string Of(string key) => string.Join(Plus, key.Split(Plus).Select(PartOf));
 
+    public static string CapitalsOf(string key) => string.Join(Plus, key.Split(Plus).Select(CapitalsOfPart));
+
+    // The name of a key is English, so it gets the English capitals in every language: SHIFT.
+    private static string CapitalsOfPart(string part)
+    {
+        var shown = PartOf(part);
+        if (shown == part)
+            return part.ToUpperInvariant();
+
+        return UiText.ToUpper(shown);
+    }
+
     // The mouse words. Every other part is the name of a key, also when the table has the word: Shift, Space.
     private static string PartOf(string part) => part switch
     {

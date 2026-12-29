@@ -9,9 +9,11 @@ namespace CMiX.UI.Tests.Support;
 // Runs an action with the words of a language, then puts English back.
 internal static class LanguageScope
 {
-    public static void Run(Dictionary<string, string> words, Action action)
+    public static void Run(Dictionary<string, string> words, Action action) => RunWith(new TextTable(words), action);
+
+    public static void RunWith(TextTable table, Action action)
     {
-        UiText.SetTable(Application.Current!, new TextTable(words));
+        UiText.SetTable(Application.Current!, table);
         try
         {
             action();

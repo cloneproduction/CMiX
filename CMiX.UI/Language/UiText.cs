@@ -23,6 +23,9 @@ public static class UiText
     // Sorts texts from A to Z in the language of the application. Upper and lower case are the same.
     public static StringComparer Order() => StringComparer.Create(CurrentTable().Culture, ignoreCase: true);
 
+    // Capitals in the language of the application: the capital of i is İ in Turkish.
+    public static string ToUpper(string text) => text.ToUpper(CurrentTable().Culture);
+
     public static string Format(string english, params object?[] values) =>
         string.Format(CultureInfo.CurrentCulture, Of(english), values);
 

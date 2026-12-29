@@ -94,6 +94,15 @@ public class UiTextTests
         CultureScope.Run("fr-FR", () => Assert.Equal("0,5 of 5", UiText.Format("{0} of {1}", 0.5, 5)));
     }
 
+    [AvaloniaFact]
+    public void ToUpper_TheLanguageOfTheTable_GivesItsCapitals()
+    {
+        Assert.Equal("LIGHT", UiText.ToUpper("Light"));
+
+        var turkish = new TextTable([]) { Culture = CultureInfo.GetCultureInfo("tr") };
+        WithTable(turkish, () => Assert.Equal("IŞIK DEĞERİ", UiText.ToUpper("Işık değeri")));
+    }
+
     // In Chinese the order is the order of the pinyin: bo, mo, zao. The code points give another order.
     [AvaloniaFact]
     public void Order_TheLanguageOfTheTable_SortsFromAToZ()

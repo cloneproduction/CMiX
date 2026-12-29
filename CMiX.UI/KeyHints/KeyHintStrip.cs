@@ -74,7 +74,7 @@ public class KeyHintStrip : Border
     {
         line.Children.Clear();
         if (!string.IsNullOrEmpty(Content?.Title))
-            line.Children.Add(new TextBlock { Text = Content.Title.ToUpperInvariant() });
+            line.Children.Add(new TextBlock { Text = UiText.ToUpper(Content.Title) });
 
         foreach (var hint in Content?.Hints ?? [])
         {
@@ -106,7 +106,7 @@ public class KeyHintStrip : Border
     private static Binding KeyBinding(string key)
     {
         var binding = UiText.TableBinding();
-        binding.Converter = new FuncValueConverter<TextTable?, string>(_ => KeyText.Of(key).ToUpperInvariant());
+        binding.Converter = new FuncValueConverter<TextTable?, string>(_ => KeyText.CapitalsOf(key));
         return binding;
     }
 
