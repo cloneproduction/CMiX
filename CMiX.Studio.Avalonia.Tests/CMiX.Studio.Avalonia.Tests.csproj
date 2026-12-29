@@ -25,6 +25,7 @@
 
   <ItemGroup>
     <Compile Include="..\CMiX.UI.Tests\Support\PointerInput.cs" Link="Support\PointerInput.cs" />
+    <Compile Include="..\CMiX.UI.Tests\Support\CursorSpy.cs" Link="Support\CursorSpy.cs" />
     <Compile Include="..\CMiX.UI.Tests\Support\PopupFade.cs" Link="Support\PopupFade.cs" />
     <Compile Include="..\CMiX.UI.Tests\Support\ContextMenuRequest.cs" Link="Support\ContextMenuRequest.cs" />
     <Compile Include="..\CMiX.UI.Tests\Support\MenuEntries.cs" Link="Support\MenuEntries.cs" />

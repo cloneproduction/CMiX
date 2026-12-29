@@ -59,7 +59,9 @@ internal sealed class MeasuredScreen : IDisposable
     public IReadOnlyList<Composition> Compositions => ViewModel.Project.CompositionManager.ManagerData.Items.Cast<Composition>().ToList();
 
     // The project comes from a file, as the operator opens it.
-    public static MeasuredScreen Show(MeasuredProject project)
+    public static MeasuredScreen Show(MeasuredProject project) => Show(project, _ => { });
+
+    public static MeasuredScreen Show(MeasuredProject project, Action<IServiceCollection> replace)
     {
         using var folder = TempFolder.Create("measuredscreen");
         var path = project.Save(folder.Path);
@@ -67,7 +69,11 @@ internal sealed class MeasuredScreen : IDisposable
         var windows = new TestWindows();
         // The presets of the user are not a part of the measure. Nothing makes the folder.
         var presets = TempFolder.PathOnly("presets");
-        var (provider, window, viewModel) = windows.ShowMainWindow(services => services.AddSingleton(_ => new PresetFiles(presets.Path)));
+        var (provider, window, viewModel) = windows.ShowMainWindow(services =>
+        {
+            services.AddSingleton(_ => new PresetFiles(presets.Path));
+            replace(services);
+        });
         provider.GetRequiredService<ProjectSession>().LoadProject(ProjectSerializer.Load(path));
         TestServiceProviderFactory.Pump();
         return new MeasuredScreen(windows, project, provider, window, viewModel);
