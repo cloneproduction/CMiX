@@ -71,9 +71,15 @@ internal sealed class MeasuredTreeDrag
 
     public void MoveTo(Point point)
     {
+        MoveWithNoLayout(point);
+        TestServiceProviderFactory.Pump();
+    }
+
+    // For a frame that holds other actions too: the layout comes after all of them.
+    public void MoveWithNoLayout(Point point)
+    {
         last = point;
         screen.Input.Drag(point);
-        TestServiceProviderFactory.Pump();
     }
 
     public void Release()

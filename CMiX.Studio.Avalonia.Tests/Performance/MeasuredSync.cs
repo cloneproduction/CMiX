@@ -26,10 +26,14 @@ internal sealed class MeasuredSync : IDisposable
 
     private readonly ControlMessenger messenger;
 
-    private MeasuredSync(SyncPeer peer, ControlMessenger messenger, InMemorySyncStore store)
+    // The posts of the peer to the UI thread. Null when they go to the dispatcher of Avalonia at once.
+    private readonly MainloopQueue? queue;
+
+    private MeasuredSync(SyncPeer peer, ControlMessenger messenger, InMemorySyncStore store, MainloopQueue? queue)
     {
         this.peer = peer;
         this.messenger = messenger;
+        this.queue = queue;
         Store = store;
     }
 
@@ -37,10 +41,15 @@ internal sealed class MeasuredSync : IDisposable
 
     public StreamPosition SnapshotId => Store.ReadSnapshotIdAsync().Result;
 
-    public StreamPosition LastEntryId => Store.Entries[^1].Id;
+    public StreamPosition LastEntryId => Store.ReadTailAsync().Result;
 
-    // Every message of the peer is in the store and came back to it.
-    public bool IsCaughtUp => peer.PendingMessages == 0 && peer.LastSentId == LastEntryId && peer.LastAppliedId == LastEntryId;
+    // Every message of the peer is in the store, and the peer applied each message of the store.
+    public bool IsCaughtUp => peer.PendingMessages == 0 && peer.LastAppliedId == LastEntryId;
+
+    public bool IsJoined => peer.IsJoined;
+
+    // The error of the last message or of the store. Empty when there is none.
+    public string Error => peer.ErrorMessage ?? string.Empty;
 
     // Two peers with the same store are two Studios.
     public static void UseStore(IServiceCollection services, InMemorySyncStore store) =>
@@ -49,19 +58,78 @@ internal sealed class MeasuredSync : IDisposable
     // On an empty store the peer pushes the project and joins. On a store with other data it waits for the push of the user.
     public static MeasuredSync Start(IServiceProvider provider, InMemorySyncStore store, TimeSpan compactionDelay)
     {
+        var sync = StartPeer(provider, store, compactionDelay, null);
+        sync.JoinWithPush();
+        return sync;
+    }
+
+    // As Start, but the work of the peer for the UI thread waits for CatchUp. So a measure says when it runs.
+    public static MeasuredSync StartOnQueue(IServiceProvider provider, InMemorySyncStore store, TimeSpan compactionDelay)
+    {
+        var sync = StartPeer(provider, store, compactionDelay, new MainloopQueue());
+        sync.JoinWithPush();
+        return sync;
+    }
+
+    // The peer of another Studio: it takes the project of the store. It makes no copy of the project, because that is work of another computer.
+    public static MeasuredSync StartOnQueueAndPull(IServiceProvider provider, InMemorySyncStore store)
+    {
+        var sync = StartPeer(provider, store, SyncTimings.Default.CompactionDelay, new MainloopQueue());
+        sync.peer.CompactionEnabled = false;
+        sync.PumpUntil(() => sync.peer.Phase == SyncPhase.NotInSync);
+        sync.Pull();
+        return sync;
+    }
+
+    private static MeasuredSync StartPeer(IServiceProvider provider, InMemorySyncStore store, TimeSpan compactionDelay, MainloopQueue? queue)
+    {
         var peer = provider.GetRequiredService<SyncPeer>();
         var messenger = provider.GetRequiredService<ControlMessenger>();
         provider.GetRequiredService<EngineMessages>().Attach(peer);
         peer.CompactionDelay = compactionDelay;
-        peer.StartAsStudio(messenger, action => Dispatcher.UIThread.Post(action),
+        peer.StartAsStudio(messenger, queue is null ? action => Dispatcher.UIThread.Post(action) : queue.Post,
             SyncOptions.Defaults with { KeyPrefix = Prefix });
+        return new MeasuredSync(peer, messenger, store, queue);
+    }
 
-        var sync = new MeasuredSync(peer, messenger, store);
-        sync.PumpUntil(() => peer.IsJoined || peer.Phase == SyncPhase.NotInSync);
+    private void JoinWithPush()
+    {
+        PumpUntil(() => peer.IsJoined || peer.Phase == SyncPhase.NotInSync);
         if (!peer.IsJoined)
             peer.PushCommand.Execute(null);
-        sync.PumpUntil(() => peer.IsJoined && sync.IsCaughtUp);
-        return sync;
+        PumpUntil(() => peer.IsJoined && IsCaughtUp);
+    }
+
+    // The project of the store replaces the project of the peer.
+    public void Pull()
+    {
+        var isPulled = false;
+        void OnSnapshotApplied(object? sender, EventArgs e) => isPulled = true;
+        peer.SnapshotApplied += OnSnapshotApplied;
+        peer.PullCommand.Execute(null);
+        PumpUntil(() => isPulled && peer.IsJoined && IsCaughtUp);
+        peer.SnapshotApplied -= OnSnapshotApplied;
+    }
+
+    // Runs the work of the peer on the UI thread, until the peer has every message of the store. The other threads work in the waits.
+    public void CatchUp(Action<Action> wait)
+    {
+        queue!.Drain();
+        while (!IsCaughtUp)
+        {
+            wait(WaitForWork);
+            queue.Drain();
+        }
+    }
+
+    private void WaitForWork()
+    {
+        var start = Stopwatch.GetTimestamp();
+        while (queue!.Count == 0 && !IsCaughtUp)
+        {
+            AssertInTime(start);
+            Thread.Yield();
+        }
     }
 
     // Runs the work that the peer posts to the UI thread, until the condition is true.
@@ -70,11 +138,15 @@ internal sealed class MeasuredSync : IDisposable
         var start = Stopwatch.GetTimestamp();
         while (!condition())
         {
-            Assert.True(Stopwatch.GetElapsedTime(start) < Limit, $"The sync did not get there: {peer.Status} {peer.ErrorMessage}");
+            AssertInTime(start);
+            queue?.Drain();
             Dispatcher.UIThread.RunJobs();
             Thread.Yield();
         }
     }
+
+    private void AssertInTime(long start) =>
+        Assert.True(Stopwatch.GetElapsedTime(start) < Limit, $"The sync did not get there: {peer.Status} {peer.ErrorMessage}");
 
     public void Dispose()
     {
