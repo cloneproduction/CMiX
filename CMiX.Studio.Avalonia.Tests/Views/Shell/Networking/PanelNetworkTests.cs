@@ -386,6 +386,70 @@ public class PanelNetworkTests : IDisposable
         screen.Window.Settle();
     }
 
+    private static void AssertWheelMovesOneLine(PanelNetworkScreen screen)
+    {
+        var line = Math.Round(ScrollOf(screen).Offset.Y / 26);
+        for (var round = 0; round < 2; round++)
+        {
+            foreach (var (delta, lines) in new[] { (1, -1), (1, -2), (-1, -1), (-1, 0), (-1, 1), (-1, 2), (1, 1), (1, 0) })
+            {
+                screen.Window.MouseWheel(screen.Window.CenterOf(screen.List), new Vector(0, delta));
+                screen.Window.Settle();
+                Assert.Equal((line + lines) * 26, ScrollOf(screen).Offset.Y);
+            }
+        }
+    }
+
+    [AvaloniaFact]
+    public void Wheel_AfterADragOfTheScrollBar_MovesOneLine()
+    {
+        var screen = Show(WidePanel, Engines(AllEngines));
+        var thumb = ScrollOf(screen).GetVisualDescendants().OfType<Thumb>().Single(part => part.IsEffectivelyVisible && part.Bounds.Height > part.Bounds.Width);
+
+        foreach (var distance in new[] { 60, 70, -50 })
+        {
+            Drag(screen, thumb, distance);
+            Assert.InRange(ScrollOf(screen).Offset.Y, 3 * 26, 29 * 26);
+            AssertWheelMovesOneLine(screen);
+        }
+    }
+
+    [AvaloniaFact]
+    public void Wheel_AfterAPressOnAProblem_MovesOneLine()
+    {
+        var engines = Engines(AllEngines);
+        var screen = new ToolbarNetworkScreen(windows, WidePanel, provider);
+        screen.Read(engines);
+        screen.Read(engines.Where((_, index) => index != 27).ToArray());
+
+        for (var round = 0; round < 2; round++)
+        {
+            ScrollTo(screen, round * 832);
+            screen.Window.Click(screen.ProblemButton(NetworkProblemKind.Lost));
+            Assert.InRange(ScrollOf(screen).Offset.Y, 3 * 26, 29 * 26);
+            AssertWheelMovesOneLine(screen);
+        }
+    }
+
+    // In an area of 260 the panel scrolls too.
+    [AvaloniaFact]
+    public void Wheel_AtAnEndOfTheList_ScrollsThePanel()
+    {
+        var screen = Show(WidePanel, Engines(AllEngines));
+        screen.Window.Height = 260;
+        screen.Window.Settle();
+
+        foreach (var (offset, delta) in new[] { (832, -1), (0, 1), (832, -1), (0, 1) })
+        {
+            screen.Scroll.Offset = new Vector(0, 150);
+            ScrollTo(screen, offset);
+            screen.Window.MouseWheel(new Point(300, 220), new Vector(0, delta));
+            screen.Window.Settle();
+            Assert.Equal(offset, ScrollOf(screen).Offset.Y);
+            Assert.Equal(-delta, Math.Sign(screen.Scroll.Offset.Y - 150));
+        }
+    }
+
     [AvaloniaFact]
     public void Selection_WhenItsLineLeavesTheViewAndComesBack_Stays()
     {

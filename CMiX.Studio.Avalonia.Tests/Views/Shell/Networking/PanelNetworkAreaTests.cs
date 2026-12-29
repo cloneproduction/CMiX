@@ -146,6 +146,64 @@ public class PanelNetworkAreaTests : IDisposable
         }
     }
 
+    private void ToggleMaximizeRight()
+    {
+        main.Areas.ToggleMaximizeArea(main.Areas.Leaves()[(int)PanelSidePosition.Right]);
+        window.Settle();
+    }
+
+    private void SeekWhileRightIsMaximized(int index)
+    {
+        ToggleMaximizeRight();
+        Engines.Seek(Engines.Others[index]);
+        window.Settle();
+        ToggleMaximizeRight();
+    }
+
+    [AvaloniaFact]
+    public void Seek_WhileAnotherAreaIsMaximized_ShowsTheLineAfterIt()
+    {
+        Read(PanelNetworkScreen.Engines(43));
+        Show(PanelChoice.Network, PanelSidePosition.Left);
+
+        foreach (var index in new[] { 30, 5, 38 })
+        {
+            Assert.Null(ListAt(PanelSidePosition.Left).ContainerFromIndex(index));
+            SeekWhileRightIsMaximized(index);
+            Assert.NotNull(ListAt(PanelSidePosition.Left).ContainerFromIndex(index));
+        }
+    }
+
+    // The list had no line at its last layout.
+    [AvaloniaFact]
+    public void Seek_WhenTheEnginesCameWhileAnotherAreaIsMaximized_ShowsTheLineAfterIt()
+    {
+        Show(PanelChoice.Network, PanelSidePosition.Left);
+        ToggleMaximizeRight();
+        Read(PanelNetworkScreen.Engines(43));
+        Engines.Seek(Engines.Others[30]);
+        window.Settle();
+        ToggleMaximizeRight();
+
+        Assert.NotNull(ListAt(PanelSidePosition.Left).ContainerFromIndex(30));
+    }
+
+    // A panel that was never laid out has no list to scroll yet.
+    [AvaloniaFact]
+    public void Seek_BeforeTheFirstLayoutOfThePanel_KeepsTheTopAndTheNextOneShowsTheLine()
+    {
+        Read(PanelNetworkScreen.Engines(43));
+        ToggleMaximizeRight();
+        Show(PanelChoice.Network, PanelSidePosition.Left);
+        Engines.Seek(Engines.Others[30]);
+        window.Settle();
+        ToggleMaximizeRight();
+        Assert.Equal(0, ListAt(PanelSidePosition.Left).Scroll!.Offset.Y);
+
+        SeekWhileRightIsMaximized(30);
+        Assert.NotNull(ListAt(PanelSidePosition.Left).ContainerFromIndex(30));
+    }
+
     // The pointer holds the order for both lists. The list without the pointer goes away and changes nothing.
     [AvaloniaFact]
     public void Order_WhenTheListWithoutThePointerGoesAway_StillWaits()

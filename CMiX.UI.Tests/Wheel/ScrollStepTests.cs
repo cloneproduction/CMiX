@@ -6,6 +6,8 @@ using Avalonia.Controls.Templates;
 using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
 using Avalonia.Input;
+using Avalonia.Layout;
+using Avalonia.Styling;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using CMiX.UI.Controls.Collection;
@@ -153,6 +155,80 @@ public class ScrollStepTests
         Wheel(scroll, -1);
 
         Assert.True(around.Offset.Y > panelBefore, $"panel {panelBefore} -> {around.Offset.Y}");
+    }
+
+    // A list that builds only its visible entries: each entry has half of the gap above and below it, as in PanelNetwork.
+    private static ListBoxCMiX VirtualizingList()
+    {
+        var half = Tokens.SpacingItem / 2;
+        var list = new ListBoxCMiX
+        {
+            MinItemCount = Tokens.ListVisibleItems,
+            ItemsSource = Enumerable.Range(1, 30).Select(i => "Item " + i).ToList(),
+            ItemTemplate = new FuncDataTemplate<string>((text, _) => new TextBlock { Text = text }),
+            ItemsPanel = new FuncTemplate<Panel?>(() => new VirtualizingStackPanel { Margin = new Thickness(0, -half) }),
+        };
+        list.Styles.Add(new Style(selector => selector.OfType<ListBoxItem>()) { Setters = { new Setter(Layoutable.MarginProperty, new Thickness(0, half)) } });
+        return list;
+    }
+
+    private static void ScrollToEntry(ScrollViewer scroll, int index)
+    {
+        scroll.Offset = new Vector(0, index * EntryPitch);
+        Dispatcher.UIThread.RunJobs();
+    }
+
+    // The list goes to the entry in one jump, so the entries above it are not built.
+    [AvaloniaTheory]
+    [InlineData(0, -1)]
+    [InlineData(13, -1)]
+    [InlineData(13, 1)]
+    [InlineData(25, 1)]
+    public void Wheel_OnAListThatBuildsOnlyItsVisibleEntries_MovesOneEntry(int start, int delta)
+    {
+        var list = VirtualizingList();
+        TestWindow.Show(list, 400, 800);
+        var scroll = ScrollOf(list);
+        Assert.Equal(25 * EntryPitch, scroll.Extent.Height - scroll.Viewport.Height);
+        Assert.True(list.GetRealizedContainers().Count() < 10);
+        ScrollToEntry(scroll, start);
+
+        for (var round = 0; round < 2; round++)
+        {
+            foreach (var (turn, entries) in new[] { (delta, 1), (delta, 2), (-delta, 1), (-delta, 0) })
+            {
+                Assert.True(Wheel(scroll, turn));
+                Assert.Equal((start - delta * entries) * EntryPitch, scroll.Offset.Y);
+            }
+        }
+    }
+
+    [AvaloniaTheory]
+    [InlineData(0, 1)]
+    [InlineData(25, -1)]
+    public void Wheel_AtAnEndOfAListThatBuildsOnlyItsVisibleEntries_ScrollsThePanelAround(int start, int delta)
+    {
+        var list = VirtualizingList();
+        var around = new ScrollViewer
+        {
+            Content = new StackPanel { Children = { new Border { Height = 1500 }, list, new Border { Height = 1500 } } },
+        };
+        TestWindow.Show(around, 400, 400);
+        around.Offset = new Vector(0, 1400);
+        Dispatcher.UIThread.RunJobs();
+        var scroll = ScrollOf(list);
+        ScrollToEntry(scroll, start);
+
+        for (var turn = 0; turn < 2; turn++)
+        {
+            var before = around.Offset.Y;
+            Wheel(scroll, delta);
+            Assert.Equal(-delta, Math.Sign(around.Offset.Y - before));
+            Assert.Equal(start * EntryPitch, scroll.Offset.Y);
+        }
+
+        Wheel(scroll, -delta);
+        Assert.Equal((start + delta) * EntryPitch, scroll.Offset.Y);
     }
 
     private static void CtrlWheel(Control target, double delta)

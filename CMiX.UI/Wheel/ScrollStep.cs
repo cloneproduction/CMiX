@@ -9,6 +9,7 @@ using Avalonia.Controls;
 using Avalonia.Controls.Presenters;
 using Avalonia.Input;
 using Avalonia.Interactivity;
+using Avalonia.VisualTree;
 
 namespace CMiX.UI.Wheel;
 
@@ -99,8 +100,18 @@ public static class ScrollStep
         if (PanelOf(scroll.Content) is not { } panel)
             return [];
 
+        if (panel is VirtualizingPanel)
+            return TopsOfEqualItems(scroll, panel.FindAncestorOfType<ItemsControl>()?.ItemCount ?? 0);
+
         var tops = panel.Children.Where(item => item.IsVisible).Select(item => item.Bounds.Y).ToList();
         return tops.Select(top => top - tops[0]).ToList();
+    }
+
+    // A virtualizing panel has only the items in view as children, in any order. Its items have one height.
+    private static List<double> TopsOfEqualItems(ScrollViewer scroll, int count)
+    {
+        var pitch = GetItemHeight(scroll) + GetItemSpacing(scroll);
+        return Enumerable.Range(0, count).Select(index => index * pitch).ToList();
     }
 
     private static Panel? PanelOf(object? content) => content switch
