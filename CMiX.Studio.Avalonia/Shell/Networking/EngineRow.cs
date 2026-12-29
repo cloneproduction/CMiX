@@ -17,7 +17,6 @@ public sealed partial class EngineRow : ObservableObject
     private EngineReport? report;
     private TimeSpan age;
     private TimeSpan lostFor;
-    private bool isSought;
 
     internal EngineRow()
     {
@@ -75,13 +74,6 @@ public sealed partial class EngineRow : ObservableObject
             if (SetProperty(ref state, value))
                 NotifyState();
         }
-    }
-
-    // True for a moment. Then the line of the engine comes into view.
-    public bool IsSought
-    {
-        get => isSought;
-        internal set => SetProperty(ref isSought, value);
     }
 
     // The numbers of the last reading. Null when the engine gives none or is not in the reading. A number in it can be null too.

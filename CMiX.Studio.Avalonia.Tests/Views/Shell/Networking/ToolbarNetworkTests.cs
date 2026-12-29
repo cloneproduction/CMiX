@@ -399,6 +399,10 @@ public class ToolbarNetworkTests : IAsyncLifetime
         screen.Panel.GetVisualDescendants().OfType<ListBoxItem>()
             .Single(line => line.GetVisualDescendants().OfType<EntryEngine>().Any(entry => entry.DataContext is EngineRow row && row.Name == name));
 
+    // The list builds no line for an engine that is out of view.
+    private static bool ShowsLineOf(ToolbarNetworkScreen screen, string name) =>
+        screen.Entries.Any(entry => entry.DataContext is EngineRow row && row.Name == name) && IsInView(screen, LineOf(screen, name));
+
     // Inside the scroll viewer of the list, or of the panel for the primary.
     private static bool IsInView(ToolbarNetworkScreen screen, ListBoxItem line)
     {
@@ -432,14 +436,14 @@ public class ToolbarNetworkTests : IAsyncLifetime
                 screen.List.Scroll!.Offset = default;
                 screen.Scroll.Offset = default;
                 screen.Window.Settle();
-                Assert.False(IsInView(screen, LineOf(screen, name)));
+                Assert.False(ShowsLineOf(screen, name));
 
                 screen.Window.Click(screen.ProblemButton(kind));
 
                 Assert.Equal(name, screen.Status.Engines.Selected?.Name);
                 Assert.Equal([name], screen.Panel.GetVisualDescendants().OfType<ListBoxItem>()
                     .Where(line => line.IsSelected).Select(line => line.GetVisualDescendants().OfType<EntryEngine>().Single().DataContext).Cast<EngineRow>().Select(row => row.Name));
-                Assert.True(IsInView(screen, LineOf(screen, name)), $"{kind}, press {press + 1}");
+                Assert.True(ShowsLineOf(screen, name), $"{kind}, press {press + 1}");
             }
         }
     }

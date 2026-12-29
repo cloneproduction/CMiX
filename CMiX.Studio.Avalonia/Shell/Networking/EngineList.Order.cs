@@ -65,12 +65,14 @@ public sealed partial class EngineList
 
     public bool IsPrimarySelected => Selected is not null && Selected == Primary;
 
+    // Raised when the line of the selected engine must come into view.
+    public event EventHandler? SeekRequested;
+
     // Selects the engine and brings its line into view, also when it is selected already.
     public void Seek(EngineRow row)
     {
         Selected = row;
-        row.IsSought = true;
-        row.IsSought = false;
+        SeekRequested?.Invoke(this, EventArgs.Empty);
     }
 
     // The first press on a column sorts Down. The next press on the same column turns the order.

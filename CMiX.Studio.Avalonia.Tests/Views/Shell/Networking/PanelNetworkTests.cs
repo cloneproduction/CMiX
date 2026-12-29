@@ -4,6 +4,7 @@
 using System.Diagnostics;
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Controls.Primitives;
 using Avalonia.Controls.Shapes;
 using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
@@ -35,7 +36,8 @@ public class PanelNetworkTests : IDisposable
 {
     private const double WidePanel = 1000;
     private const int AllEngines = 43;
-    private const int MostVisuals = 3000;
+    private const int LinesOfTheList = 10;
+    private const int MostVisuals = 700;
 
     private readonly TestWindows windows = new();
     private readonly IServiceProvider provider = CreateProvider();
@@ -161,7 +163,7 @@ public class PanelNetworkTests : IDisposable
         }
     }
 
-    // The selected engine goes from the top to the bottom, and the list does not scroll.
+    // The selected engine goes from the top to the bottom, and the list does not scroll. The keyboard stays also when the user scrolls.
     [AvaloniaFact]
     public void Selection_AndTheKeyboard_StayWithTheEngineInANewOrder()
     {
@@ -171,8 +173,6 @@ public class PanelNetworkTests : IDisposable
         screen.Window.Click(screen.List.ContainerFromIndex(1)!);
         screen.Window.Hover(screen.PrimaryEntry);
         var selected = screen.Status.Engines.Selected!;
-        var lines = screen.List.GetRealizedContainers().ToList();
-        var scroll = screen.List.GetVisualDescendants().OfType<ScrollViewer>().Single();
         Assert.Equal("DL-WALL-29", selected.Name);
 
         screen.ReadFor(12, EnginesTurned(30));
@@ -180,32 +180,253 @@ public class PanelNetworkTests : IDisposable
         Assert.Equal("DL-WALL-29", screen.Names[27]);
         Assert.Same(selected, screen.Status.Engines.Selected);
         Assert.Equal(27, screen.List.SelectedIndex);
-        Assert.True(((ListBoxItem)screen.List.ContainerFromIndex(27)!).IsSelected);
-        Assert.Equal(lines, screen.List.GetRealizedContainers());
-        Assert.Equal(0, scroll.Offset.Y);
+        Assert.Null(screen.List.ContainerFromIndex(27));
+        Assert.DoesNotContain(VisibleLinesOf(screen), line => line.IsSelected);
+        Assert.Equal(0, ScrollOf(screen).Offset.Y);
 
+        ScrollTo(screen, 200);
         screen.Window.Press(PhysicalKey.ArrowDown);
         Assert.Equal("DL-WALL-30", screen.Status.Engines.Selected!.Name);
+        AssertSelectedLineShows(screen, 28);
         screen.Window.Press(PhysicalKey.ArrowUp);
         Assert.Same(selected, screen.Status.Engines.Selected);
     }
 
-    [AvaloniaFact]
-    public void Keys_InTheList_MoveTheSelection()
+    // In an area of 260 the list is higher than the panel.
+    [AvaloniaTheory]
+    [InlineData(900)]
+    [InlineData(260)]
+    public void Keys_InTheList_MoveTheSelection(double panelHeight)
     {
         var screen = Show(WidePanel, Engines(30));
+        screen.Window.Height = panelHeight;
+        screen.Scroll.Offset = new Vector(0, 100);
+        screen.Window.Settle();
         screen.Window.Click(screen.List.ContainerFromIndex(2)!);
 
         for (var round = 0; round < 2; round++)
         {
             screen.Window.Press(PhysicalKey.End);
-            Assert.Equal(28, screen.List.SelectedIndex);
+            AssertSelectedLineShows(screen, 28);
             screen.Window.Press(PhysicalKey.ArrowUp);
-            Assert.Equal(27, screen.List.SelectedIndex);
+            AssertSelectedLineShows(screen, 27);
             screen.Window.Press(PhysicalKey.Home);
-            Assert.Equal(0, screen.List.SelectedIndex);
-            screen.Window.Press(PhysicalKey.ArrowDown);
-            Assert.Equal(1, screen.List.SelectedIndex);
+            AssertSelectedLineShows(screen, 0);
+            for (var index = 1; index < 13; index++)
+            {
+                screen.Window.Press(PhysicalKey.ArrowDown);
+                AssertSelectedLineShows(screen, index);
+            }
+        }
+    }
+
+    // The list builds only the visible lines.
+
+    private static ScrollViewer ScrollOf(PanelNetworkScreen screen) => screen.List.GetVisualDescendants().OfType<ScrollViewer>().Single();
+
+    private static void ScrollTo(PanelNetworkScreen screen, double offset)
+    {
+        ScrollOf(screen).Offset = new Vector(0, offset);
+        screen.Window.Settle();
+    }
+
+    // The lines that the user sees, from top to bottom.
+    private static List<ListBoxItem> VisibleLinesOf(PanelNetworkScreen screen)
+    {
+        var view = screen.PlaceOf(ScrollOf(screen));
+        return screen.List.GetVisualDescendants().OfType<ListBoxItem>()
+            .Where(line => line.IsVisible && screen.PlaceOf(line).Bottom > view.Top && screen.PlaceOf(line).Top < view.Bottom)
+            .OrderBy(line => screen.PlaceOf(line).Top).ToList();
+    }
+
+    private static EntryEngine EntryOf(Visual line) => line.GetVisualDescendants().OfType<EntryEngine>().Single();
+
+    private static void AssertSelectedLineShows(PanelNetworkScreen screen, int index)
+    {
+        Assert.Equal(index, screen.List.SelectedIndex);
+        var line = Assert.Single(VisibleLinesOf(screen), line => line.IsSelected);
+        Assert.Same(screen.List.ContainerFromIndex(index), line);
+        Assert.Same(screen.Status.Engines.Selected, EntryOf(line).DataContext);
+        Assert.True(line.IsKeyboardFocusWithin);
+        var view = screen.PlaceOf(ScrollOf(screen)).Intersect(screen.PlaceOf(screen.Scroll));
+        Assert.InRange(screen.PlaceOf(line).Top, view.Top, view.Bottom - 24);
+    }
+
+    // The engines of each state, one after the other.
+    private static PeerInfo[] EnginesOfEachState() => Engines(AllEngines).Select((engine, index) => (index % 5) switch
+    {
+        1 => engine with { LastAppliedId = new StreamPosition(1, 0) },
+        2 => engine with { Protocol = SyncProtocol.Version + 1 },
+        3 => engine with { Report = null },
+        _ => engine
+    }).ToArray();
+
+    private static void ReadEachState(PanelNetworkScreen screen)
+    {
+        screen.Read(EnginesOfEachState());
+        screen.ReadFor(10, EnginesOfEachState().Where((_, index) => index % 5 != 4).ToArray());
+        Assert.Equal([EngineState.Running, EngineState.Late, EngineState.OtherVersion, EngineState.Lost],
+            screen.Status.Engines.Others.Select(row => row.State).Distinct().Order());
+    }
+
+    // What the user sees in a line: its texts and bars with their places and colours, the dot and the ×.
+    private static string[] LookOf(EntryEngine entry) => entry.GetVisualDescendants().OfType<Control>()
+        .Where(part => part is TextBlock or ProgressBar or Ellipse or Button && part.IsEffectivelyVisible)
+        .Select(part =>
+        {
+            var look = part switch
+            {
+                TextBlock text => $"{text.Text} {text.Foreground}",
+                ProgressBar bar => $"{bar.Value} {bar.Maximum} {bar.Classes.Contains("warning")}",
+                Ellipse dot => $"{dot.Fill}",
+                _ => string.Empty
+            };
+            return $"{part.Name} {new Rect(part.Bounds.Size).TransformToAABB(part.TransformToVisual(entry)!.Value)} {look}";
+        }).ToArray();
+
+    // The other list builds a line for each engine and uses no line again.
+    [AvaloniaFact]
+    public void Scroll_ThroughEnginesOfEachState_ShowsEachLineAsANewOne()
+    {
+        var screen = Show(WidePanel);
+        ReadEachState(screen);
+        screen.Window.Hover(screen.PrimaryEntry);
+        var rows = screen.Status.Engines.Others.ToArray();
+        var others = new EngineLinesScreen(windows, WidePanel, null, rows.Prepend(screen.Status.Engines.Primary!).ToArray());
+        var expected = others.List.GetVisualDescendants().OfType<EntryEngine>().ToDictionary(entry => entry.DataContext!, LookOf);
+        Assert.Equal(rows.Length, expected.Count);
+
+        foreach (var offset in new double[] { 0, 260, 26, 832, 13, 572, 0 })
+        {
+            ScrollTo(screen, offset);
+            var lines = VisibleLinesOf(screen);
+            Assert.Equal(rows.Skip((int)(offset / 26)).Take(lines.Count), lines.Select(line => EntryOf(line).DataContext));
+            Assert.All(lines, line => Assert.Equal(expected[EntryOf(line).DataContext!], LookOf(EntryOf(line))));
+        }
+    }
+
+    // 42 lines of 24 and the 41 gaps of 2 between them.
+    [AvaloniaFact]
+    public void Scroll_ThroughTheList_KeepsTheHeightAndTheColumns()
+    {
+        var screen = Show(WidePanel);
+        ReadEachState(screen);
+        screen.Scroll.Content = null;
+        screen.Window.Settle();
+        screen.Scroll.Content = screen.Panel;
+        screen.Window.UpdateLayout();
+        var columns = PlacesOfTheColumns(screen.Part<GridEngine>("othersNames"));
+
+        foreach (var offset in new double[] { 0, 26, 300, 832, 417, 0 })
+        {
+            ScrollOf(screen).Offset = new Vector(0, offset);
+            screen.Window.UpdateLayout();
+
+            Assert.Equal(42 * 24 + 41 * 2, ScrollOf(screen).Extent.Height);
+            Assert.Equal(LinesOfTheList * 26 - 2, ScrollOf(screen).Viewport.Height);
+            var top = screen.PlaceOf(ScrollOf(screen)).Top - offset;
+            foreach (var line in VisibleLinesOf(screen))
+            {
+                Assert.Equal((top + 26 * screen.List.IndexFromContainer(line), 24), (screen.PlaceOf(line).Top, line.Bounds.Height));
+                Assert.Equal(columns, PlacesOfTheColumns(line.GetVisualDescendants().OfType<GridEngine>().Single()));
+            }
+        }
+    }
+
+    // Avalonia does not count the padding of the panel as a part of the view, so there the edge of a line can be missing.
+    [AvaloniaFact]
+    public void Scroll_OfALowArea_BuildsEachLineInTheView()
+    {
+        var screen = Show(WidePanel, Engines(AllEngines));
+        screen.Window.Height = 260;
+        ScrollTo(screen, 300);
+
+        for (var offset = 0; offset <= screen.Scroll.Extent.Height - screen.Scroll.Viewport.Height; offset += 3)
+        {
+            screen.Scroll.Offset = new Vector(0, offset);
+            screen.Window.UpdateLayout();
+            var list = screen.PlaceOf(ScrollOf(screen));
+            var view = list.Intersect(screen.PlaceOf(screen.Scroll).Deflate(EngineLinesScreen.Resource<Thickness>("PaddingPanel")));
+            var tops = Enumerable.Range(0, 42).Select(index => list.Top - 300 + 26 * index);
+            Assert.All(tops.Where(top => view.Height > 0 && top + 24 > view.Top && top < view.Bottom),
+                top => Assert.Contains(VisibleLinesOf(screen), line => screen.PlaceOf(line).Top == top));
+        }
+    }
+
+    private static double[] PlacesOfTheColumns(GridEngine line) => Enum.GetValues<EngineColumn>()
+        .Select(column => LayoutInformation.GetPreviousArrangeBounds(line.Children.First(part => GridEngine.GetColumn(part) == column && !GridEngine.GetCoversNumbers(part)))!.Value)
+        .SelectMany(place => new[] { place.Left, place.Right }).ToArray();
+
+    [AvaloniaFact]
+    public void Drag_OfTheScrollBar_GoesToTheLastLineAndBack()
+    {
+        var screen = Show(WidePanel, Engines(AllEngines));
+        var thumb = ScrollOf(screen).GetVisualDescendants().OfType<Thumb>().Single(part => part.IsEffectivelyVisible && part.Bounds.Height > part.Bounds.Width);
+
+        for (var round = 0; round < 2; round++)
+        {
+            Drag(screen, thumb, 400);
+            Assert.Equal(42 * 26 - 2 - 258, ScrollOf(screen).Offset.Y);
+            Assert.Equal("DL-WALL-43", ((EngineRow)EntryOf(VisibleLinesOf(screen)[^1]).DataContext!).Name);
+
+            Drag(screen, thumb, -400);
+            Assert.Equal(0, ScrollOf(screen).Offset.Y);
+            Assert.Equal("DL-WALL-02", ((EngineRow)EntryOf(VisibleLinesOf(screen)[0]).DataContext!).Name);
+        }
+    }
+
+    private static void Drag(PanelNetworkScreen screen, Control handle, double distance)
+    {
+        var start = screen.Window.CenterOf(handle);
+        var end = start + new Point(0, distance);
+        screen.Window.MouseMove(start);
+        screen.Window.MouseDown(start, MouseButton.Left);
+        screen.Window.MouseMove(end, RawInputModifiers.LeftMouseButton);
+        screen.Window.MouseUp(end, MouseButton.Left);
+        screen.Window.Settle();
+    }
+
+    [AvaloniaFact]
+    public void Selection_WhenItsLineLeavesTheViewAndComesBack_Stays()
+    {
+        var screen = Show(WidePanel, Engines(AllEngines));
+        screen.Window.Click(screen.List.ContainerFromIndex(2)!);
+        var selected = screen.Status.Engines.Selected;
+
+        for (var round = 0; round < 2; round++)
+        {
+            ScrollTo(screen, 832);
+            Assert.Same(selected, screen.Status.Engines.Selected);
+            Assert.DoesNotContain(VisibleLinesOf(screen), line => line.IsSelected);
+
+            ScrollTo(screen, 0);
+            AssertSelectedLineShows(screen, 2);
+        }
+    }
+
+    [AvaloniaFact]
+    public void Order_WhileTheListScrollsUnderThePointer_Waits()
+    {
+        var screen = Show(WidePanel, Engines(AllEngines));
+        screen.Status.Engines.SortBy(EngineColumn.GpuPercent);
+        var loads = new[] { EnginesTurned(AllEngines), Engines(AllEngines) };
+
+        for (var round = 0; round < 2; round++)
+        {
+            var before = screen.Names;
+            screen.Window.Hover(screen.List);
+            foreach (var delta in new[] { -3, -3, 2 })
+            {
+                var offset = ScrollOf(screen).Offset.Y;
+                screen.Window.MouseWheel(screen.Window.CenterOf(screen.List), new Vector(0, delta));
+                screen.ReadFor(12, loads[round]);
+                Assert.NotEqual(offset, ScrollOf(screen).Offset.Y);
+                Assert.Equal(before, screen.Names);
+            }
+
+            screen.Window.Hover(screen.PrimaryEntry);
+            screen.TickFor(1);
+            Assert.Equal(before.Reverse(), screen.Names);
         }
     }
 
@@ -568,7 +789,7 @@ public class PanelNetworkTests : IDisposable
 
         var count = screen.Panel.GetSelfAndVisualDescendants().Count();
 
-        Assert.Equal(AllEngines, screen.Entries.Count);
+        Assert.InRange(screen.Entries.Count, 1 + LinesOfTheList, 3 + LinesOfTheList);
         Assert.True(count <= MostVisuals, $"The panel has {count} visuals.");
     }
 
@@ -585,6 +806,9 @@ public class PanelNetworkTests : IDisposable
             screen.Read(Engines(4)[1..]);
             screen.Status.RemoveLostCommand.Execute(screen.Status.Engines.Primary);
             screen.Status.Engines.SortBy(EngineColumn.GpuPercent);
+            screen.Read(Engines(AllEngines));
+            ScrollTo(screen, 832);
+            ScrollTo(screen, 0);
             screen.SetWidth(400);
             screen.Read();
             screen.Read(Engines(4));

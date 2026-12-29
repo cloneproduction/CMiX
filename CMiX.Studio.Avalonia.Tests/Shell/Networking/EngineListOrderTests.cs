@@ -468,13 +468,16 @@ public class EngineListOrderTests
     {
         Read(Gpu("A", 1));
         var asked = 0;
-        list.Rows[0].PropertyChanged += (_, e) => asked += e.PropertyName == nameof(EngineRow.IsSought) && list.Rows[0].IsSought ? 1 : 0;
+        list.SeekRequested += (_, _) =>
+        {
+            Assert.Same(list.Rows[0], list.Selected);
+            asked++;
+        };
 
         list.Seek(list.Rows[0]);
         list.Seek(list.Rows[0]);
 
         Assert.Equal(2, asked);
-        Assert.False(list.Rows[0].IsSought);
     }
 
     // Many random orders, with equal numbers and missing ones.

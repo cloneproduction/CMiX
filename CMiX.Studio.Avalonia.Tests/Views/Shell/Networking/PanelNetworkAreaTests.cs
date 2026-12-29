@@ -122,6 +122,30 @@ public class PanelNetworkAreaTests : IDisposable
         }
     }
 
+    // A panel that is not on the screen does not scroll, and one that comes back does it again.
+    [AvaloniaFact]
+    public void Seek_AfterTheAreaWasHidden_ShowsTheLineInTheNewPanelOnly()
+    {
+        Show(PanelChoice.Network, PanelSidePosition.Left);
+        Read(PanelNetworkScreen.Engines(43));
+
+        for (var round = 0; round < 2; round++)
+        {
+            var hidden = ListAt(PanelSidePosition.Left);
+            Show(PanelChoice.Log, PanelSidePosition.Left);
+            var offset = hidden.Scroll!.Offset;
+            Engines.Seek(Engines.Others[15]);
+            window.Settle();
+            Assert.Equal(offset, hidden.Scroll!.Offset);
+
+            Show(PanelChoice.Network, PanelSidePosition.Left);
+            Assert.Null(ListAt(PanelSidePosition.Left).ContainerFromIndex(30));
+            Engines.Seek(Engines.Others[30]);
+            window.Settle();
+            Assert.NotNull(ListAt(PanelSidePosition.Left).ContainerFromIndex(30));
+        }
+    }
+
     // The pointer holds the order for both lists. The list without the pointer goes away and changes nothing.
     [AvaloniaFact]
     public void Order_WhenTheListWithoutThePointerGoesAway_StillWaits()
