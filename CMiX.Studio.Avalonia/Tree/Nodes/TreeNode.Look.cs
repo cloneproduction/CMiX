@@ -131,12 +131,12 @@ public sealed partial class TreeNode
             names.Add(AddableTypes.ShownLabelOf(Item.GetType()));
         }
 
-        return names.Select(SearchRules.RemoveWhiteSpace).Distinct().ToArray();
+        return names.Select(SearchRules.LettersOf).Distinct().ToArray();
     }
 
     private static bool HoldsText(string[] names, string text)
     {
-        var letters = SearchRules.RemoveWhiteSpace(text);
+        var letters = SearchRules.LettersOf(text);
         foreach (var name in names)
         {
             if (name.Contains(letters, StringComparison.OrdinalIgnoreCase))

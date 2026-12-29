@@ -23,6 +23,31 @@ public class SearchRulesTests
         Assert.True(SearchRules.Matches("blur", "BLUR"));
     }
 
+    [Theory]
+    [InlineData("isik", "Işık")]
+    [InlineData("IŞIK", "Işık")]
+    [InlineData("ışık", "Işık")]
+    [InlineData("ice", "İçe Aktar")]
+    [InlineData("golge", "Yumuşak Gölge")]
+    public void Matches_TurkishLetters_MatchWithAndWithoutTheirMarks(string query, string text)
+    {
+        Assert.True(SearchRules.Matches(query, text));
+        Assert.True(SearchRules.MatchesEveryWord(query, text));
+        Assert.NotEqual(SearchRank.None, SearchRules.RankOf(query, text, null, null));
+    }
+
+    [Fact]
+    public void RankOf_AWholeNameWithTurkishLetters_IsTheWholeName()
+    {
+        Assert.Equal(SearchRank.WholeName, SearchRules.RankOf("isik", "Işık", "Light", null));
+    }
+
+    [Fact]
+    public void MatchIn_TurkishLetters_MarksThePlaceInTheText()
+    {
+        Assert.Equal(new SearchMatch(6, 4), SearchRules.MatchIn("isik", "Yönlü Işık"));
+    }
+
     [Fact]
     public void Matches_ANullText_MatchesOnlyTheEmptyQuery()
     {

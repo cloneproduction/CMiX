@@ -9,12 +9,12 @@ namespace CMiX.UI.Search;
 
 // The rules of the search fields. The project tree looks for the whole query in a text (Matches).
 // The lists and the drop-downs look for each word of the query, in any order (MatchesEveryWord). A list with groups also
-// ranks its entries (RankOf). Case and white space in a text do not count.
+// ranks its entries (RankOf). Case, white space and the marks of the Turkish letters do not count.
 public static class SearchRules
 {
     public static bool Matches(string? query, string? text)
     {
-        if (RemoveWhiteSpace(query).Length == 0)
+        if (LettersOf(query).Length == 0)
             return true;
 
         return MatchIn(query, text).IsFound;
@@ -68,7 +68,7 @@ public static class SearchRules
         if (string.IsNullOrWhiteSpace(name))
             return SearchRank.None;
 
-        var letters = RemoveWhiteSpace(query);
+        var letters = LettersOf(query);
         var nameWords = WordsOf(name);
         var nameLetters = string.Concat(nameWords);
         if (nameLetters.Equals(letters, StringComparison.OrdinalIgnoreCase))
@@ -102,12 +102,13 @@ public static class SearchRules
 
     private static bool StartsWith(string text, string start) => text.StartsWith(start, StringComparison.OrdinalIgnoreCase);
 
-    private static string[] WordsOf(string? text) => (text ?? "").Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries);
+    private static string[] WordsOf(string? text) =>
+        (text ?? "").Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries).Select(LettersOf).ToArray();
 
     // The letters of the text that the query matches, white space inside them included. An empty query marks no letter.
     public static SearchMatch MatchIn(string? query, string? text)
     {
-        var letters = RemoveWhiteSpace(query);
+        var letters = LettersOf(query);
         if (letters.Length == 0 || text is null)
             return SearchMatch.None;
 
@@ -119,7 +120,7 @@ public static class SearchRules
                 continue;
 
             places[compact.Length] = i;
-            compact.Append(text[i]);
+            compact.Append(WithoutMark(text[i]));
         }
 
         var start = compact.ToString().IndexOf(letters, StringComparison.OrdinalIgnoreCase);
@@ -131,8 +132,8 @@ public static class SearchRules
         return new SearchMatch(first, last - first + 1);
     }
 
-    // A list that searches the same texts again and again can keep them with no white space, and then only compare.
-    public static string RemoveWhiteSpace(string? value)
+    // The letters that a search compares. A list that searches the same texts again and again can keep them, and then only compare.
+    public static string LettersOf(string? value)
     {
         if (string.IsNullOrEmpty(value))
             return "";
@@ -141,9 +142,21 @@ public static class SearchRules
         foreach (var letter in value)
         {
             if (!char.IsWhiteSpace(letter))
-                letters.Append(letter);
+                letters.Append(WithoutMark(letter));
         }
 
         return letters.ToString();
     }
+
+    // A keyboard of another language has no ş, and .NET does not see İ and ı as an i.
+    private static char WithoutMark(char letter) => letter switch
+    {
+        'İ' or 'ı' => 'i',
+        'Ş' or 'ş' => 's',
+        'Ğ' or 'ğ' => 'g',
+        'Ç' or 'ç' => 'c',
+        'Ö' or 'ö' => 'o',
+        'Ü' or 'ü' => 'u',
+        _ => letter,
+    };
 }
