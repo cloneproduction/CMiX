@@ -54,7 +54,7 @@ public interface ISyncStore : IAsyncDisposable
     // Removes the entries with an ID lower than minId. Throws StoreBehindException when the tail is below the position.
     Task TrimAsync(StreamPosition minId, StreamPosition position);
 
-    // Writes the peer fields and sets the time to live on them.
+    // Replaces all the fields of the peer and sets the time to live on them, in one step. No fields: writes nothing.
     Task WritePeerAsync(string peerId, IReadOnlyDictionary<string, string> fields, TimeSpan ttl);
 
     Task<IReadOnlyList<PeerInfo>> ListPeersAsync();

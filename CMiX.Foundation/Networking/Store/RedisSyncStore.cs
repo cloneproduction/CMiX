@@ -162,14 +162,18 @@ public sealed class RedisSyncStore : ISyncStore
 
     public async Task WritePeerAsync(string peerId, IReadOnlyDictionary<string, string> fields, TimeSpan ttl)
     {
-        var database = Database();
-        var key = _peerKeyPrefix + peerId;
+        if (fields.Count == 0)
+            return;
 
-        var entries = PeerInfoFields.Write(fields);
-        if (entries.Length > 0)
-            await database.HashSetAsync(key, entries).ConfigureAwait(false);
+        var keys = new RedisKey[] { _peerKeyPrefix + peerId };
+        var values = new List<RedisValue> { (long)ttl.TotalMilliseconds };
+        foreach (var entry in PeerInfoFields.Write(fields))
+        {
+            values.Add(entry.Name);
+            values.Add(entry.Value);
+        }
 
-        await database.KeyExpireAsync(key, ttl).ConfigureAwait(false);
+        await RunAsync(RedisScripts.WritePeer, keys, values.ToArray()).ConfigureAwait(false);
     }
 
     public async Task<IReadOnlyList<PeerInfo>> ListPeersAsync()

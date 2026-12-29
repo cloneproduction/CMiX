@@ -3,7 +3,7 @@
 
 namespace CMiX.Foundation.Networking.Store;
 
-// The writes that Redis runs as one step. Each returns nothing when the tail is below the position of the peer.
+// The writes that Redis runs as one step. A write with a position returns nothing when the tail is below it.
 internal static class RedisScripts
 {
     private const string IsBehind = """
@@ -40,5 +40,13 @@ internal static class RedisScripts
     public const string Trim = IsBehind + """
         if isBehind(KEYS[2], ARGV[1]) then return false end
         return redis.call('XTRIM', KEYS[1], 'MINID', ARGV[2])
+        """;
+
+    // The delete removes the fields of the last write. KEYS: peer. ARGV: time to live in ms, then each field and its value.
+    public const string WritePeer = """
+        redis.call('DEL', KEYS[1])
+        redis.call('HSET', KEYS[1], unpack(ARGV, 2))
+        redis.call('PEXPIRE', KEYS[1], ARGV[1])
+        return 1
         """;
 }

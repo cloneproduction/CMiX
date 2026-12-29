@@ -227,17 +227,11 @@ public class InMemorySyncStore : ISyncStore
     public Task WritePeerAsync(string peerId, IReadOnlyDictionary<string, string> fields, TimeSpan ttl)
     {
         RequireConnection();
+        if (fields.Count == 0)
+            return Task.CompletedTask;
 
         lock (_gate)
-        {
-            if (!_peers.TryGetValue(peerId, out var peer))
-                peer = (new Dictionary<string, string>(), DateTime.UtcNow);
-
-            foreach (var pair in fields)
-                peer.Fields[pair.Key] = pair.Value;
-
-            _peers[peerId] = (peer.Fields, DateTime.UtcNow + ttl);
-        }
+            _peers[peerId] = (new Dictionary<string, string>(fields), DateTime.UtcNow + ttl);
 
         return Task.CompletedTask;
     }

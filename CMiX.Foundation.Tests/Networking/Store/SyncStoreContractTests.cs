@@ -387,6 +387,62 @@ public sealed class SyncStoreContractTests : IClassFixture<RedisFixture>, IAsync
 
     [SkippableTheory]
     [MemberData(nameof(Stores))]
+    public async Task WritePeerAsync_WithoutAnEarlierField_RemovesThatField(string kind)
+    {
+        var store = await ConnectedStore(kind);
+        var all = new Dictionary<string, string> { ["name"] = "Engine", ["host"] = "desk" };
+        var fewer = new Dictionary<string, string> { ["name"] = "Engine" };
+
+        for (var round = 1; round <= 2; round++)
+        {
+            await store.WritePeerAsync("peer-1", all, TimeSpan.FromSeconds(30));
+            Assert.Equal("desk", Assert.Single(await store.ListPeersAsync()).Host);
+
+            await store.WritePeerAsync("peer-1", fewer, TimeSpan.FromSeconds(30));
+            var peer = Assert.Single(await store.ListPeersAsync());
+            Assert.Equal("Engine", peer.Name);
+            Assert.Equal(string.Empty, peer.Host);
+        }
+    }
+
+    [SkippableTheory]
+    [MemberData(nameof(Stores))]
+    public async Task WritePeerAsync_WithNoFields_WritesNothing(string kind)
+    {
+        var store = await ConnectedStore(kind);
+        var none = new Dictionary<string, string>();
+
+        await store.WritePeerAsync("peer-1", none, TimeSpan.FromSeconds(30));
+        Assert.Empty(await store.ListPeersAsync());
+
+        await store.WritePeerAsync("peer-1", new Dictionary<string, string> { ["name"] = "Engine" }, TimeSpan.FromSeconds(30));
+        await store.WritePeerAsync("peer-1", none, TimeSpan.FromSeconds(30));
+        Assert.Equal("Engine", Assert.Single(await store.ListPeersAsync()).Name);
+    }
+
+    [SkippableTheory]
+    [MemberData(nameof(Stores))]
+    public async Task ListPeersAsync_AfterTheTimeToLive_GivesNoPeer(string kind)
+    {
+        var store = await ConnectedStore(kind);
+        var fields = new Dictionary<string, string> { ["name"] = "Engine" };
+
+        for (var round = 1; round <= 2; round++)
+        {
+            await store.WritePeerAsync("peer-1", fields, TimeSpan.FromSeconds(1));
+            Assert.Single(await store.ListPeersAsync());
+
+            var watch = Stopwatch.StartNew();
+            while ((await store.ListPeersAsync()).Count > 0)
+            {
+                Assert.True(watch.Elapsed < TimeSpan.FromSeconds(5), "The peer did not end.");
+                await Task.Delay(50);
+            }
+        }
+    }
+
+    [SkippableTheory]
+    [MemberData(nameof(Stores))]
     public async Task AppendAsync_OnAStoreThatIsNotConnected_Throws(string kind)
     {
         var store = NewStore(kind);

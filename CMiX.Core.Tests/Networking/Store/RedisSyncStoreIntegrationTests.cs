@@ -109,20 +109,31 @@ public sealed class RedisSyncStoreIntegrationTests : IClassFixture<RedisFixture>
         Assert.Equal(SyncProtocol.Version, (await store.ReadSnapshotAsync()).Protocol);
     }
 
-    // SyncStoreContractTests checks the peer list. Only the Redis store sets a time to live on the key.
+    // SyncStoreContractTests checks the peer list. This test reads the key itself, after the first write and after the second.
     [SkippableFact]
-    public async Task WritePeerAsync_WithATimeToLive_SetsItOnThePeerKey()
+    public async Task WritePeerAsync_EachTime_SetsTheFieldsAndTheTimeToLiveOfThePeerKey()
     {
         Skip.IfNot(_fixture.Available, SkipReason);
 
         await using var store = await ConnectedStore();
+        var database = _fixture.Multiplexer.GetDatabase();
+        var peerKey = _prefix + ":peers:peer-1";
 
-        await store.WritePeerAsync("peer-1", new Dictionary<string, string> { ["name"] = "Studio" }, TimeSpan.FromSeconds(30));
+        for (var round = 1; round <= 2; round++)
+        {
+            await store.WritePeerAsync("peer-1", new Dictionary<string, string> { ["name"] = "Studio " + round }, TimeSpan.FromSeconds(30));
 
-        var timeToLive = await _fixture.Multiplexer.GetDatabase().KeyTimeToLiveAsync(_prefix + ":peers:peer-1");
-        Assert.NotNull(timeToLive);
-        Assert.True(timeToLive.Value <= TimeSpan.FromSeconds(30));
-        Assert.True(timeToLive.Value > TimeSpan.Zero);
+            var entry = Assert.Single(await database.HashGetAllAsync(peerKey));
+            Assert.Equal("name", (string)entry.Name);
+            Assert.Equal("Studio " + round, (string)entry.Value);
+
+            var timeToLive = await database.KeyTimeToLiveAsync(peerKey);
+            Assert.NotNull(timeToLive);
+            Assert.InRange(timeToLive.Value, TimeSpan.FromSeconds(1), TimeSpan.FromSeconds(30));
+
+            // An earlier build could leave a key with no end.
+            await database.KeyPersistAsync(peerKey);
+        }
     }
 
     // Runs without a server: the UI thread must never wait for a connect.

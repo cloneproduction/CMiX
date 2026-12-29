@@ -24,7 +24,7 @@ show its own prefix if several shows share one server.
 | `{prefix}:updates` | stream | one entry per message, field `env` with the MessagePack bytes of a `MessageEnvelope` |
 | `{prefix}:snapshot` | hash | `model` (the MessagePack bytes of the `ProjectModel`), `streamId` (the stream position the model is valid for), `writtenBy` (the peer ID), `writtenAt` (the UTC time), `protocol` (`SyncProtocol.Version` of the writer, 1 when missing). A write replaces the whole hash |
 | `{prefix}:tail` | string | the ID of the newest entry, written in one step with the entry |
-| `{prefix}:peers:{peerId}` | hash with a 6 s TTL | `name`, `role`, `host`, `lastAppliedId`, `protocol` |
+| `{prefix}:peers:{peerId}` | hash with a 6 s TTL | `name`, `role`, `host`, `lastAppliedId`, `protocol`. A write replaces the whole hash and sets the TTL, in one step |
 | `{prefix}:wake` | pub/sub channel | an empty message after each append, to wake the readers |
 | `{prefix}:modulators:ModulatorOutput:{modulatorId}:{output}` | pub/sub channel | the outputs of a modulator, sent by the primary engine once per frame. Not a part of the sync, see The outputs of the modulators |
 | `{prefix}:beat` | pub/sub channel | the beats that the primary engine has played, sent once per frame. Not a part of the sync, see The beats of the engine |
@@ -144,7 +144,7 @@ ends the `SyncRun` of the last `Start`. The `Dispose` of the patch must call it.
 
 ## Load
 
-Up to 42 peers give about 275 commands per second while the show is idle, and
+Up to 42 peers send about 255 commands per second while the show is idle, and
 about 3,000 commands per second while the user drags a slider.
 
 The Studio finds the peers with a SCAN over the whole database. Give CMiX its
