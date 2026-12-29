@@ -233,7 +233,10 @@
                         </Border>
 
                         <!-- An entry with no list around it: it has the look and the height of a line of the list. -->
-                        <ListBoxItem x:Name="primaryEntry" Focusable="False">
+                        <ListBoxItem
+                            x:Name="primaryEntry"
+                            Focusable="False"
+                            IsSelected="{Binding Engines.IsPrimarySelected, Mode=OneWay}">
                             <Panel>
                                 <ViewsNetworking:EntryEngine
                                     DataContext="{Binding Engines.Primary}"

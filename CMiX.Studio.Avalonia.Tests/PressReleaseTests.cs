@@ -75,7 +75,7 @@ public class PressReleaseTests : IDisposable
 
     private static readonly string[] OpenerNames =
     [
-        "TreeAdd", "ModulatorDot", "ModulatorDotAssigned", "ResolveSync", "ComboBox", "PanelSelector", "ColorPicker",
+        "TreeAdd", "ModulatorDot", "ModulatorDotAssigned", "ResolveSync", "ResolveSyncInTheBar", "ComboBox", "PanelSelector", "ColorPicker",
         "ToggleButtonPopup", "TempoSettings", "SlotSwap", "Ramp", "MenuMain", "ContextMenu",
     ];
 
@@ -182,6 +182,7 @@ public class PressReleaseTests : IDisposable
         "ModulatorDot" => ShowModulatorDot(_ => { }),
         "ModulatorDotAssigned" => ShowModulatorDot(AssignRandomValue),
         "ResolveSync" => ShowResolveSync(),
+        "ResolveSyncInTheBar" => ShowResolveSyncInTheBar(),
         "ComboBox" => ShowComboBox(),
         "PanelSelector" => ShowPanelSelector(),
         "ColorPicker" => ShowColorPicker(),
@@ -287,6 +288,28 @@ public class PressReleaseTests : IDisposable
             IsOpen = () => button.Flyout.IsOpen,
             Entries = () => [pull],
             Picked = () => pulls > 0,
+        };
+    }
+
+    // Resolve Sync in the bar of the Network panel. The question about unsaved changes gets the answer Cancel, so the pick replaces no project.
+    private Shown ShowResolveSyncInTheBar()
+    {
+        var provider = TestServiceProviderFactory.Create();
+        var prompt = provider.GetRequiredService<FakeUnsavedChangesPrompt>();
+        var status = provider.GetRequiredService<NetworkStatus>();
+        closes.Add(status.Peer.Dispose);
+        status.CanResolveSync = true;
+        var view = new ToolbarNetwork { DataContext = status };
+        var window = ShowWindow(view, 400, 600);
+        var button = view.FindControl<Button>("syncButton")!;
+
+        return new Shown
+        {
+            Window = window,
+            Opener = button,
+            IsOpen = () => button.Flyout!.IsOpen,
+            Entries = () => [((MenuFlyout)button.Flyout!).Items.OfType<MenuItem>().Single(entry => entry.Command == status.Setup.PullCommand)],
+            Picked = () => prompt.TimesAsked > 0,
         };
     }
 

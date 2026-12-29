@@ -47,16 +47,30 @@ public sealed partial class EngineList
         private set => SetProperty(ref sortDirection, value);
     }
 
-    // The engine that the user selected in the list, or null.
+    // The engine that the user selected, or null. It can be the primary.
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(SelectedSlot))]
+    [NotifyPropertyChangedFor(nameof(SelectedSlot), nameof(IsPrimarySelected))]
     private EngineRow? selected;
 
-    // The line of the selected engine, for the list on the screen.
+    // The line of the selected engine, for the list on the screen. The list writes null when the primary is selected.
     public EngineSlot? SelectedSlot
     {
         get => Slots.FirstOrDefault(slot => slot.Engine == Selected);
-        set => Selected = value?.Engine;
+        set
+        {
+            if (value is not null || !IsPrimarySelected)
+                Selected = value?.Engine;
+        }
+    }
+
+    public bool IsPrimarySelected => Selected is not null && Selected == Primary;
+
+    // Selects the engine and brings its line into view, also when it is selected already.
+    public void Seek(EngineRow row)
+    {
+        Selected = row;
+        row.IsSought = true;
+        row.IsSought = false;
     }
 
     // The first press on a column sorts Down. The next press on the same column turns the order.
@@ -116,7 +130,7 @@ public sealed partial class EngineList
                 Slots.Add(new EngineSlot(others[index]));
         }
 
-        if (Selected is not null && !others.Contains(Selected))
+        if (!IsPrimarySelected && Selected is not null && !others.Contains(Selected))
             Selected = null;
 
         OnPropertyChanged(nameof(SelectedSlot));

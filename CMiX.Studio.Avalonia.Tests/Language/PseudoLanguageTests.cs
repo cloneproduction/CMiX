@@ -263,8 +263,9 @@ public class PseudoLanguageTests : IDisposable
         var status = provider.GetRequiredService<NetworkStatus>();
         status.Tick();
         Show(new PanelNetwork(), status);
+        Show(new ToolbarNetwork(), status);
 
-        AssertTranslated("⟦Engines⟧", "⟦Traffic⟧", "⟦0 messages / s⟧", "⟦Primary⟧", "⟦Others⟧", "⟦Frame⟧");
+        AssertTranslated("⟦Engines⟧", "⟦Traffic⟧", "⟦0 messages / s⟧", "⟦Primary⟧", "⟦Others⟧", "⟦Frame⟧", "⟦Not started⟧", "⟦Connection...⟧");
     }
 
     private void ShowThePopups(IServiceProvider provider)

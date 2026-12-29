@@ -59,7 +59,11 @@ public sealed partial class EngineList : ObservableObject
     public EngineRow? Primary
     {
         get => primary;
-        private set => SetProperty(ref primary, value);
+        private set
+        {
+            if (SetProperty(ref primary, value))
+                OnPropertyChanged(nameof(IsPrimarySelected));
+        }
     }
 
     // How many engines are primary. A lost primary that stays counts.
@@ -171,13 +175,13 @@ public sealed partial class EngineList : ObservableObject
     public void Clear()
     {
         Rows.Clear();
+        ShowPrimary();
         ClearOthers();
         removed.Clear();
         lateness = new EngineLateness(timings);
         lastReading = null;
         isConnectionLost = false;
         graceEnd = TimeSpan.Zero;
-        ShowPrimary();
         RunningCount = null;
     }
 

@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2017-2026 CloneProduction Shanghai Company Limited and CMiX contributors
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
+using System.Linq;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Threading;
@@ -49,6 +50,16 @@ public static class BringIntoView
 
     private static void Post(Control control)
     {
-        Dispatcher.UIThread.Post(() => control.BringIntoView(), DispatcherPriority.Background);
+        Dispatcher.UIThread.Post(() => Show(control), DispatcherPriority.Background);
+    }
+
+    // A scroll viewer that scrolls ends the request, so each one around the control gets a request of its own.
+    private static void Show(Control control)
+    {
+        foreach (var _ in control.GetVisualAncestors().OfType<ScrollViewer>().ToList())
+        {
+            control.BringIntoView();
+            control.UpdateLayout();
+        }
     }
 }

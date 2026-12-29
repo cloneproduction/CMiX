@@ -36,10 +36,17 @@ public sealed class NetworkProblem : ObservableObject
         internal set => SetProperty(ref shortText, value);
     }
 
+    // True when a press shows more: the page Sync, or the line of the engine.
+    public bool CanOpen => Kind == NetworkProblemKind.SyncError || Target is not null;
+
     // The first engine with this problem. Null when the problem has no engine.
     public EngineRow? Target
     {
         get => target;
-        internal set => SetProperty(ref target, value);
+        internal set
+        {
+            if (SetProperty(ref target, value))
+                OnPropertyChanged(nameof(CanOpen));
+        }
     }
 }

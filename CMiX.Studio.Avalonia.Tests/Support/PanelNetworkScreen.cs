@@ -19,19 +19,25 @@ using Microsoft.Extensions.DependencyInjection;
 namespace CMiX.Studio.Avalonia.Tests.Support;
 
 // The Network panel in the frames of a side panel, with the real NetworkStatus. The clock moves only when a test moves it.
-internal sealed class PanelNetworkScreen
+internal class PanelNetworkScreen
 {
     private static readonly StreamPosition Tail = new(1000, 0);
 
     private readonly FakeTimeProvider time;
 
     public PanelNetworkScreen(TestWindows windows, double panelWidth, IServiceProvider provider)
+        : this(windows, panelWidth, provider, scroll => new BorderPositioned { Child = scroll })
+    {
+    }
+
+    // The frame gets the panel in its scroll viewer.
+    protected PanelNetworkScreen(TestWindows windows, double panelWidth, IServiceProvider provider, Func<ScrollViewer, Control> frame)
     {
         time = (FakeTimeProvider)provider.GetRequiredService<TimeProvider>();
         Status = provider.GetRequiredService<NetworkStatus>();
         Panel = new PanelNetwork { DataContext = Status };
         Scroll = new ScrollViewer { Theme = EngineLinesScreen.Resource<ControlTheme>("ScrollViewerOverlayKeepOffset"), Content = Panel };
-        Window = windows.Add(new Window { Width = panelWidth, Height = 900, Content = new BorderPositioned { Child = Scroll } });
+        Window = windows.Add(new Window { Width = panelWidth, Height = 900, Content = frame(Scroll) });
         Window.Show();
         Window.Settle();
     }

@@ -158,7 +158,7 @@ public class GapRuleTests : IDisposable
         {
             if (ItemTypeOf(view) is { } item)
                 return factory.Create(item);
-            if (view == typeof(PanelNetwork))
+            if (view == typeof(PanelNetwork) || view == typeof(ToolbarNetwork))
                 return NetworkWithAFullList(provider);
             if (view.Namespace == typeof(PanelSync).Namespace)
                 return provider.GetRequiredService<SyncSetup>();

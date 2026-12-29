@@ -8,6 +8,7 @@
     xmlns:ViewsNetworking="clr-namespace:CMiX.Studio.Avalonia.Views.Shell.Networking"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     x:Name="entryEngine"
+    ui:BringIntoView.When="{Binding IsSought}"
     d:DesignWidth="600"
     x:DataType="ShellNetworking:EngineRow">
 

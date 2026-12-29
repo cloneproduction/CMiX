@@ -110,6 +110,9 @@ public sealed partial class NetworkStatus : ObservableObject
 
     public SyncPeer Peer { get; }
 
+    // Its pull asks about unsaved changes first.
+    public SyncSetup Setup => preferences.Sync;
+
     public EngineList Engines { get; }
 
     // The height of the list of the engines.
@@ -151,6 +154,15 @@ public sealed partial class NetworkStatus : ObservableObject
     // The full text of the sync error is there.
     [RelayCommand]
     private void OpenSyncPage() => preferences.OpenPageCommand.Execute(PreferencesPage.Sync);
+
+    [RelayCommand]
+    private void OpenProblem(NetworkProblem problem)
+    {
+        if (problem.Kind == NetworkProblemKind.SyncError)
+            OpenSyncPage();
+        else if (problem.Target is { } engine)
+            Engines.Seek(engine);
+    }
 
     [RelayCommand]
     private void RemoveLost(EngineRow row)

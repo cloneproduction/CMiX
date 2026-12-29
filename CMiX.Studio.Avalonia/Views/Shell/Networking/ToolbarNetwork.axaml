@@ -1,0 +1,147 @@
+<UserControl
+    x:Class="CMiX.Studio.Avalonia.Views.Shell.Networking.ToolbarNetwork"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:ui="https://github.com/cloneproduction/CMiX.UI"
+    xmlns:ShellNetworking="clr-namespace:CMiX.Studio.Avalonia.Shell.Networking"
+    xmlns:ViewsNetworking="clr-namespace:CMiX.Studio.Avalonia.Views.Shell.Networking"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    d:DesignWidth="900"
+    x:DataType="ShellNetworking:NetworkStatus">
+
+    <UserControl.Resources>
+        <!-- The button and the plain text show the same content at the same place. -->
+        <DataTemplate x:Key="SyncStateContent" x:DataType="ShellNetworking:NetworkStatus">
+            <Border Padding="{DynamicResource PaddingContent}">
+                <ui:DockPanelContent>
+                    <Ellipse
+                        Name="syncDot"
+                        Width="{DynamicResource IndicatorSize}"
+                        Height="{DynamicResource IndicatorSize}"
+                        VerticalAlignment="Center"
+                        Classes.connected="{Binding Peer.IsConnected}"
+                        Classes.unsynced="{Binding !Peer.IsInSync}"
+                        Classes.connecting="{Binding Peer.Phase, Converter={StaticResource SyncPhaseToIsConnecting}}"
+                        Theme="{StaticResource EllipseSyncConnection}" />
+                    <TextBlock Name="syncText" Text="{Binding SyncText}" />
+                </ui:DockPanelContent>
+            </Border>
+        </DataTemplate>
+    </UserControl.Resources>
+
+    <UserControl.Styles>
+        <Style Selector="TextBlock.warning">
+            <Setter Property="Foreground" Value="{DynamicResource StatusWarningBrush}" />
+        </Style>
+        <Style Selector="TextBlock.danger">
+            <Setter Property="Foreground" Value="{DynamicResource StatusDangerBrush}" />
+        </Style>
+        <Style Selector="TextBlock.narrow">
+            <Setter Property="IsVisible" Value="False" />
+        </Style>
+
+        <!-- The panel around this bar is 58 wider: OutlineThickness and PaddingTight at both sides, the panel picker and its gap.
+             So this is GridEngine.WideLimit. -->
+        <ContainerQuery Name="bar" Query="max-width:642">
+            <Style Selector="TextBlock.wide">
+                <Setter Property="IsVisible" Value="False" />
+            </Style>
+            <Style Selector="TextBlock.narrow">
+                <Setter Property="IsVisible" Value="True" />
+            </Style>
+        </ContainerQuery>
+    </UserControl.Styles>
+
+    <!-- The two sides have the same width, so the problems are in the middle of the bar. -->
+    <Grid
+        ColumnSpacing="{DynamicResource SpacingSM}"
+        Container.Name="bar"
+        Container.Sizing="Width"
+        Grid.IsSharedSizeScope="True">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="Auto" SharedSizeGroup="NetworkBarSide" />
+            <ColumnDefinition />
+            <ColumnDefinition Width="Auto" SharedSizeGroup="NetworkBarSide" />
+        </Grid.ColumnDefinitions>
+
+        <Panel HorizontalAlignment="Left">
+            <Button
+                x:Name="syncButton"
+                Content="{Binding}"
+                ContentTemplate="{StaticResource SyncStateContent}"
+                IsVisible="{Binding CanResolveSync}">
+                <!-- Send is the entry under the pointer. Load replaces the open project, so a release on the spot never runs it. -->
+                <Button.Flyout>
+                    <MenuFlyout
+                        ItemContainerTheme="{StaticResource MenuItemContext}"
+                        ui:PopupAnchoring.Place="UnderCursor"
+                        ui:PopupTitle.Text="{ui:Text 'Resolve Sync'}">
+                        <MenuItem
+                            Command="{Binding Peer.PushCommand}"
+                            Header="{ui:Text 'Send to engine'}"
+                            ui:MenuAnchor.IsAnchor="True" />
+                        <MenuItem
+                            Command="{Binding Setup.PullCommand}"
+                            Header="{ui:Text 'Load from engine'}"
+                            IsEnabled="{Binding Peer.CanPull}"
+                            ui:MenuAnchor.ReplacesData="True" />
+                    </MenuFlyout>
+                </Button.Flyout>
+            </Button>
+            <ContentControl
+                x:Name="syncState"
+                Content="{Binding}"
+                ContentTemplate="{StaticResource SyncStateContent}"
+                IsVisible="{Binding !CanResolveSync}" />
+        </Panel>
+
+        <!-- With too little room, the last problem ends with an ellipsis. -->
+        <ItemsControl
+            x:Name="problems"
+            Grid.Column="1"
+            HorizontalAlignment="Center"
+            ItemsSource="{Binding Problems}">
+            <ItemsControl.ItemsPanel>
+                <ItemsPanelTemplate>
+                    <DockPanel HorizontalSpacing="{DynamicResource SpacingSM}" />
+                </ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="ShellNetworking:NetworkProblem">
+                    <!-- With nothing to open, the button is off and looks like plain text. -->
+                    <Button
+                        Height="{DynamicResource ControlHeightMD}"
+                        Command="{Binding $parent[ViewsNetworking:ToolbarNetwork].((ShellNetworking:NetworkStatus)DataContext).OpenProblemCommand}"
+                        CommandParameter="{Binding}"
+                        Focusable="False"
+                        IsEnabled="{Binding CanOpen}"
+                        Theme="{StaticResource ButtonFlat}">
+                        <Border Padding="{DynamicResource PaddingContent}">
+                            <Panel>
+                                <TextBlock
+                                    Classes="warning wide"
+                                    Classes.danger="{Binding IsDanger}"
+                                    Text="{Binding Text}"
+                                    TextTrimming="CharacterEllipsis" />
+                                <TextBlock
+                                    Classes="warning narrow"
+                                    Classes.danger="{Binding IsDanger}"
+                                    Text="{Binding ShortText}"
+                                    TextTrimming="CharacterEllipsis" />
+                            </Panel>
+                        </Border>
+                    </Button>
+                </DataTemplate>
+            </ItemsControl.ItemTemplate>
+        </ItemsControl>
+
+        <!-- The connection fields are on the page Sync of Preferences. -->
+        <Button
+            x:Name="connectionButton"
+            Grid.Column="2"
+            HorizontalAlignment="Right"
+            Command="{Binding OpenSyncPageCommand}"
+            Content="{ui:Text 'Connection...'}" />
+    </Grid>
+
+</UserControl>

@@ -375,6 +375,82 @@ public class EngineListOrderTests
         }
     }
 
+    [Fact]
+    public void Seek_ThePrimary_KeepsItSelectedUntilALineIsSelected()
+    {
+        Read(Primary("A"), Engine("B", null), Engine("C", null));
+        for (var round = 1; round <= 2; round++)
+        {
+            list.Seek(list.Primary!);
+            Assert.True(list.IsPrimarySelected);
+            Assert.Null(list.SelectedSlot);
+
+            // The list on the screen writes the null back.
+            list.SelectedSlot = null;
+            list.SortBy(EngineColumn.Name);
+            Read(Primary("A"), Engine("B", null), Engine("C", null));
+            Assert.Same(list.Primary, list.Selected);
+
+            list.SelectedSlot = list.Slots[1];
+            Assert.False(list.IsPrimarySelected);
+            list.SelectedSlot = null;
+            Assert.Null(list.Selected);
+        }
+    }
+
+    [Fact]
+    public void Selected_WhenThePrimaryChanges_StaysWithItsEngine()
+    {
+        Read(Primary("A"), Engine("B", null));
+        var row = list.Primary!;
+        list.Seek(row);
+        for (var round = 1; round <= 2; round++)
+        {
+            Read(Engine("A", null), Primary("B"));
+            Assert.False(list.IsPrimarySelected);
+            Assert.Same(row, list.SelectedSlot?.Engine);
+
+            Read(Primary("A"), Engine("B", null));
+            Assert.True(list.IsPrimarySelected);
+            Assert.Same(row, list.Selected);
+        }
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void Selected_WhenThePrimaryGoesAway_IsEmpty(bool isRemoved)
+    {
+        for (var round = 1; round <= 2; round++)
+        {
+            Read(Primary("A"), Engine("B", null));
+            Read(Engine("B", null));
+            list.Seek(list.Primary!);
+
+            if (isRemoved)
+                list.RemoveLost(list.Primary!);
+            else
+                list.Clear();
+
+            Assert.Null(list.Selected);
+            Assert.False(list.IsPrimarySelected);
+        }
+    }
+
+    [Fact]
+    public void Seek_TheSameEngineTwoTimes_AsksForItsLineEachTime()
+    {
+        Read(Gpu("A", 1));
+        var asked = 0;
+        list.Rows[0].PropertyChanged += (_, e) => asked += e.PropertyName == nameof(EngineRow.IsSought) && list.Rows[0].IsSought ? 1 : 0;
+
+        list.Seek(list.Rows[0]);
+        list.Seek(list.Rows[0]);
+
+        Assert.Equal(2, asked);
+        Assert.False(list.Rows[0].IsSought);
+    }
+
     // Many random orders, with equal numbers and missing ones.
     [Fact]
     public void SortBy_OfAnyNumbers_KeepsTheLinesAndChangesTheirEngines()

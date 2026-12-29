@@ -46,6 +46,32 @@ public class BringIntoViewTests
     }
 
     [AvaloniaFact]
+    public void When_InAListInsideAPanelThatScrolls_ScrollsBoth()
+    {
+        var target = new Border { Height = 20 };
+        var list = TallStack();
+        list.Children.Add(target);
+        var inner = new ScrollViewer { Height = 200, Content = list };
+        var stack = TallStack();
+        stack.Children.Add(inner);
+        var outer = ScrollerOf(stack);
+
+        for (var round = 0; round < 2; round++)
+        {
+            inner.Offset = default;
+            outer.Offset = default;
+            BringIntoView.SetWhen(target, false);
+            Dispatcher.UIThread.RunJobs();
+
+            BringIntoView.SetWhen(target, true);
+            Dispatcher.UIThread.RunJobs();
+
+            AssertInView(target, inner);
+            AssertInView(target, outer);
+        }
+    }
+
+    [AvaloniaFact]
     public void When_TrueOnAttach_ScrollsTheControlIntoView()
     {
         var stack = TallStack();
