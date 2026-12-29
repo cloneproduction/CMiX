@@ -2,63 +2,100 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 using System.Reactive.Subjects;
+using MessagePack;
+using Microsoft.Extensions.Logging;
 using VL.IO.Redis;
 using VL.Model;
 
 namespace CMiX.Engine.Networking;
 
-// Sends a list of numbers to the Studio under a name, once per call. Sync calls it once per frame. Only the primary engine sends.
+// Sends a message to the Studio, once per call. Sync calls it once per frame. Only the primary engine sends.
 [ProcessNode]
 public sealed class EngineMessagePublisher : IDisposable
 {
-    private readonly Publish<Spread<double>> _publish;
-    private readonly Subject<Spread<double>> _messages = new();
+    private readonly ILogger _logger;
+    private readonly Publish<byte[]> _publish;
+    private readonly Subject<byte[]> _payloads = new();
+    private readonly HashSet<string> _failedNames = [];
 
     private string? _activationSpace;
     private string? _name;
+    private Guid _sourceID;
     private string? _redisChannel;
 
     public EngineMessagePublisher([Pin(Visibility = PinVisibility.Hidden)] NodeContext nodeContext)
     {
-        _publish = new Publish<Spread<double>>(nodeContext);
+        _logger = nodeContext.GetLogger();
+        _publish = new Publish<byte[]>(nodeContext);
     }
 
     public void Dispose()
     {
         _publish.Dispose();
-        _messages.Dispose();
+        _payloads.Dispose();
     }
 
     /// <param name="client">Redis client</param>
     /// <param name="activationSpace">Prefix of the Redis pub/sub channel. Not set or empty: sends nothing</param>
     /// <param name="isPrimary">True on the primary engine, false on the other engines</param>
-    /// <param name="name">Name of the message, the last part of the Redis pub/sub channel. Not set or empty: sends nothing</param>
-    /// <param name="values">The numbers to send. Not set or empty: sends nothing</param>
+    /// <param name="sourceID">ID of the source of the message, the last part of the Redis pub/sub channel. Not set: the message is about the whole engine</param>
+    /// <param name="message">The message to send. Not set or with no name: sends nothing</param>
     public void Update(
         RedisClient? client,
         string? activationSpace,
         bool isPrimary,
-        string? name,
-        Spread<double>? values)
+        Guid sourceID,
+        EngineMessage? message)
     {
-        NameChannel(activationSpace, name);
-        _publish.Update(isPrimary ? client : null, _redisChannel, _messages, new Optional<SerializationFormat>(SerializationFormat.MessagePack));
+        var primaryClient = isPrimary ? client : null;
+        NameChannel(activationSpace, message?.Name, sourceID);
+        _publish.Update(primaryClient, _redisChannel, _payloads, new Optional<SerializationFormat>(SerializationFormat.Raw));
 
-        if (values is null || values.Count == 0)
+        if (primaryClient is null || _redisChannel is null || message is null)
             return;
 
-        _messages.OnNext(values);
+        Send(message);
     }
 
-    private void NameChannel(string? activationSpace, string? name)
+    // An exception here would stop Sync, so a value that MessagePack cannot write goes to the log.
+    private void Send(EngineMessage message)
     {
-        if (activationSpace == _activationSpace && name == _name)
+        byte[] payload;
+        try
+        {
+            payload = message.ToPayload();
+        }
+        catch (MessagePackSerializationException exception)
+        {
+            LogFailure(message.Name, exception);
+            return;
+        }
+
+        _failedNames.Remove(message.Name);
+        _payloads.OnNext(payload);
+    }
+
+    // Logs one time for each name, until a good value of this name goes out.
+    private void LogFailure(string name, MessagePackSerializationException exception)
+    {
+        if (_failedNames.Add(name))
+            _logger.LogError(exception, "EngineMessagePublisher: cannot send the message {Name}", name);
+    }
+
+    private void NameChannel(string? activationSpace, string? name, Guid sourceID)
+    {
+        if (activationSpace == _activationSpace && name == _name && sourceID == _sourceID)
             return;
 
         _activationSpace = activationSpace;
         _name = name;
+        _sourceID = sourceID;
         _redisChannel = null;
-        if (!string.IsNullOrEmpty(activationSpace) && !string.IsNullOrEmpty(name))
-            _redisChannel = $"{activationSpace}:engine:{name}";
+        if (string.IsNullOrEmpty(activationSpace) || string.IsNullOrEmpty(name))
+            return;
+
+        _redisChannel = $"{activationSpace}:engine:{name}";
+        if (sourceID != Guid.Empty)
+            _redisChannel += $":{sourceID}";
     }
 }
