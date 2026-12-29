@@ -72,6 +72,19 @@ public class MeasuredInputTests : IDisposable
         Assert.Equal(before, counter.Frames);
     }
 
+    [AvaloniaFact]
+    public void MiddleClick_OnAControl_PressesAndReleasesTheMiddleButton()
+    {
+        var buttons = new List<PointerUpdateKind>();
+        counter.PointerPressed += (_, e) => buttons.Add(e.GetCurrentPoint(counter).Properties.PointerUpdateKind);
+        counter.PointerReleased += (_, e) => buttons.Add(e.GetCurrentPoint(counter).Properties.PointerUpdateKind);
+
+        new MeasuredInput(window).MiddleClick(new Point(50, 50));
+        TestServiceProviderFactory.Pump();
+
+        Assert.Equal([PointerUpdateKind.MiddleButtonPressed, PointerUpdateKind.MiddleButtonReleased], buttons);
+    }
+
     // The reason for this class.
     [AvaloniaFact]
     public void MouseMove_OfTheHeadlessExtensions_DrawsAFrame()

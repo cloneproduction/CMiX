@@ -41,6 +41,13 @@ internal sealed class MeasuredInput
         Release(point);
     }
 
+    // The click that sends an entry of the tree to the inspector.
+    public void MiddleClick(Point point)
+    {
+        press(point, MouseButton.Middle, RawInputModifiers.None);
+        release(point, MouseButton.Middle, RawInputModifiers.None);
+    }
+
     public void PressKey(Key key, PhysicalKey physicalKey)
     {
         pressKey(key, RawInputModifiers.None, physicalKey, null);
