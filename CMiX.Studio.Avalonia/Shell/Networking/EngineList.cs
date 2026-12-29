@@ -7,13 +7,14 @@ using System.Collections.ObjectModel;
 using System.Linq;
 using CMiX.Foundation.Networking;
 using CMiX.Foundation.Networking.Store;
+using CMiX.UI.Controls.Buttons;
 using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace CMiX.Studio.Avalonia.Shell.Networking;
 
 // Remembers each engine that the Studio saw, and says which one is late, lost or primary. The owner gives it each reading
 // of the peers and a tick. All the calls come on the UI thread.
-public sealed class EngineList : ObservableObject
+public sealed partial class EngineList : ObservableObject
 {
     private const string EngineRole = "engine";
 
@@ -78,6 +79,7 @@ public sealed class EngineList : ObservableObject
         if (IsAfterOutage(now))
             StartGrace(now);
 
+        var missing = Rows.Where(row => !IsInLastReading(row)).ToList();
         lastReading = now;
         lateness.AddReading(reading.Tail, now);
 
@@ -106,6 +108,7 @@ public sealed class EngineList : ObservableObject
         RemoveOldTails(engines);
         ShowSharedNames();
         ShowPrimary();
+        ShowOthers(missing.Where(IsInLastReading).ToList());
     }
 
     // Call it about each second. Only a reading can say that an engine is lost.
@@ -123,6 +126,8 @@ public sealed class EngineList : ObservableObject
             else if (row.State == EngineState.Lost)
                 row.LostFor = now - row.LastSeenAt;
         }
+
+        OrderWhenDue(now);
     }
 
     // The keys of the engines can be gone at the next reading.
@@ -137,12 +142,14 @@ public sealed class EngineList : ObservableObject
         Rows.Remove(row);
         ShowSharedNames();
         ShowPrimary();
+        ShowOthers([]);
     }
 
     // For another Redis: its engines and its stream are other ones.
     public void Clear()
     {
         Rows.Clear();
+        Others.Clear();
         lateness = new EngineLateness(timings);
         lastReading = null;
         isConnectionLost = false;
@@ -285,8 +292,7 @@ public sealed class EngineList : ObservableObject
     {
         var primaries = new List<EngineRow>();
         var candidates = Rows.Where(row => row.IsPrimary)
-            .OrderBy(row => row.Name, StringComparer.OrdinalIgnoreCase)
-            .ThenBy(row => row.Host, StringComparer.OrdinalIgnoreCase)
+            .Order(new EngineOrder(EngineColumn.Name, SortDirection.Down))
             .ThenByDescending(row => row.AppearedAt);
         foreach (var row in candidates)
         {
