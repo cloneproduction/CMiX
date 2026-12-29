@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using CMiX.Core.Compositing;
 using CMiX.Core.DependencyInjection;
 using CMiX.Core.Engine;
@@ -22,9 +23,14 @@ public class EngineHostTests
     // A host with the real graph and an in-memory store, so no test connects to Redis.
     private static EngineHost CreateHost(InMemorySyncStore store) => CreateHost(store, new FakeLatestMessages());
 
-    private static EngineHost CreateHost(InMemorySyncStore store, FakeLatestMessages messages) => new(services =>
+    private static EngineHost CreateHost(InMemorySyncStore store, FakeLatestMessages messages)
+        => CreateHost(store, messages, new FakeGraphicsCard(), TimeProvider.System);
+
+    private static EngineHost CreateHost(InMemorySyncStore store, FakeLatestMessages messages, FakeGraphicsCard card, TimeProvider time) => new(services =>
     {
+        services.AddSingleton(time);
         services.AddSingleton<ILatestMessages>(messages);
+        services.AddSingleton<IGraphicsCard>(card);
         services.AddSingleton<Func<SyncOptions, ISyncStore>>(_ => _ => store);
         services.AddSingleton(provider =>
         {
@@ -184,6 +190,133 @@ public class EngineHostTests
 
         host.Dispose();
         host.Dispose();
+    }
+
+    // The report in the key of this engine. Null before the first write.
+    private static async Task<EngineReport> ReportOfAsync(EngineHost host, InMemorySyncStore store)
+    {
+        // A start connects the store in the background.
+        if (!store.IsConnected)
+            return null;
+
+        var peerId = host.ServiceProvider.GetRequiredService<SyncPeer>().PeerID.ToString();
+        var peers = await store.ListPeersAsync();
+        return peers.FirstOrDefault(peer => peer.PeerID == peerId)?.Report;
+    }
+
+    // Drains as the patch does, until the key holds the expected report.
+    private static async Task<EngineReport> DrainUntilReportAsync(EngineHost host, InMemorySyncStore store, Func<EngineReport, bool> isExpected)
+    {
+        var watch = Stopwatch.StartNew();
+        while (true)
+        {
+            host.MainloopQueue.Drain();
+            var report = await ReportOfAsync(host, store);
+            if (report is not null && isExpected(report))
+                return report;
+
+            Assert.True(watch.Elapsed < TimeSpan.FromSeconds(10), $"The last report is {report}.");
+            await Task.Delay(10);
+        }
+    }
+
+    private static async Task<InMemorySyncStore> ConnectedStoreAsync()
+    {
+        var store = new InMemorySyncStore();
+        await store.ConnectAsync(default);
+        return store;
+    }
+
+    [Fact]
+    public async Task Drain_OfAStartedHost_ReportsTheFramesAndTheMachine()
+    {
+        var store = await ConnectedStoreAsync();
+        using var host = CreateHost(store);
+        host.Start(EngineOptions);
+
+        var report = await DrainUntilReportAsync(host, store,
+            report => report.FramesPerSecond > 0 && report.GpuPercent is not null && report.CpuPercent is not null);
+
+        Assert.False(report.IsPrimary);
+        Assert.True(report.SlowestFrame > 0);
+        Assert.Equal(29, report.GpuPercent);
+        Assert.Equal(2000, report.VramUsed);
+        Assert.Equal(12000, report.VramTotal);
+        Assert.InRange(report.CpuPercent.Value, 0, 100);
+    }
+
+    [Fact]
+    public async Task IsPrimary_BeforeStart_IsInTheReportAndStaysOverANewStart()
+    {
+        var store = await ConnectedStoreAsync();
+        using var host = CreateHost(store);
+        Assert.False(host.IsPrimary);
+        host.IsPrimary = true;
+
+        for (var start = 1; start <= 2; start++)
+        {
+            host.Start(EngineOptions);
+            await DrainUntilReportAsync(host, store, report => report.IsPrimary);
+
+            await StopAsync(host);
+            Assert.True(host.IsPrimary);
+        }
+    }
+
+    [Fact]
+    public async Task IsPrimary_ChangedWhileTheEngineRuns_ChangesTheReport()
+    {
+        var store = await ConnectedStoreAsync();
+        using var host = CreateHost(store);
+        host.Start(EngineOptions);
+        await DrainUntilReportAsync(host, store, report => !report.IsPrimary);
+
+        for (var round = 1; round <= 2; round++)
+        {
+            host.IsPrimary = true;
+            await DrainUntilReportAsync(host, store, report => report.IsPrimary);
+
+            host.IsPrimary = false;
+            await DrainUntilReportAsync(host, store, report => !report.IsPrimary);
+        }
+    }
+
+    [Fact]
+    public async Task Start_AfterADispose_CountsFromNewAndFreesTheCardEachTime()
+    {
+        var store = await ConnectedStoreAsync();
+        var card = new FakeGraphicsCard();
+        var time = new FakeTimeProvider();
+        using var host = CreateHost(store, new FakeLatestMessages(), card, time);
+
+        for (var start = 1; start <= 2; start++)
+        {
+            host.Start(EngineOptions);
+
+            // The clock stands still, so numbers here would be those of the earlier start.
+            var first = await DrainUntilReportAsync(host, store, report => report.GpuPercent is not null);
+            Assert.Null(first.FramesPerSecond);
+
+            time.Now += time.TimestampFrequency;
+            await DrainUntilReportAsync(host, store, report => report.FramesPerSecond > 0);
+            Assert.Equal(start - 1, card.Frees);
+
+            await StopAsync(host);
+            await WaitUntilAsync(() => card.Frees == start);
+        }
+
+        var reads = card.Reads;
+        await SettleAsync();
+        Assert.Equal(reads, card.Reads);
+        Assert.False(card.HasOverlap);
+    }
+
+    // Waits for the end of the peer: it closes the store, and the next start uses the same store.
+    private static async Task StopAsync(EngineHost host)
+    {
+        var peer = host.ServiceProvider.GetRequiredService<SyncPeer>();
+        host.Dispose();
+        await peer.Stopped.WaitAsync(TimeSpan.FromSeconds(5));
     }
 
     [Fact]
