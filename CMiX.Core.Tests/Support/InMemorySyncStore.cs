@@ -3,7 +3,6 @@ using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using CMiX.Foundation.Networking.Store;
-using CMiX.Foundation.Networking.Workers;
 
 namespace CMiX.Core.Tests.Support;
 
@@ -14,7 +13,9 @@ public class InMemorySyncStore : ISyncStore
     private readonly object _gate = new();
     private readonly List<StreamEntry> _entries = [];
     private readonly Dictionary<string, (Dictionary<string, string> Fields, DateTime Expires)> _peers = [];
-    private readonly WakeSignal _wake = new();
+
+    // An append completes it and makes a new one, so it wakes every reader that waits, as the channel of Redis does.
+    private TaskCompletionSource _appended = new(TaskCreationOptions.RunContinuationsAsynchronously);
 
     private Snapshot _snapshot;
     // The last ID given out. A trim does not lower it, like the tail key of the Redis store.
@@ -144,7 +145,14 @@ public class InMemorySyncStore : ISyncStore
 
     private void Wake()
     {
-        _wake.Set();
+        TaskCompletionSource appended;
+        lock (_gate)
+        {
+            appended = _appended;
+            _appended = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        }
+
+        appended.SetResult();
     }
 
     public Task<IReadOnlyList<StreamEntry>> ReadRangeAsync(StreamPosition afterExclusive, int count)
@@ -174,13 +182,23 @@ public class InMemorySyncStore : ISyncStore
     {
         ct.ThrowIfCancellationRequested();
 
+        // The wake comes before the read, so an append between the two is not lost.
+        Task appended;
+        lock (_gate)
+            appended = _appended.Task;
+
         var entries = await ReadRangeAsync(afterExclusive, count);
         if (entries.Count > 0)
             return entries;
 
-        var signaled = await _wake.WaitAsync(timeout, ct);
-        if (!signaled)
+        try
+        {
+            await appended.WaitAsync(timeout, ct);
+        }
+        catch (TimeoutException)
+        {
             return [];
+        }
 
         return await ReadRangeAsync(afterExclusive, count);
     }
