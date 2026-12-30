@@ -252,6 +252,8 @@ public sealed class SyncPeerRedisOutageTests : IAsyncLifetime
             var saved = studio.LastAppliedId;
             server.Save();
 
+            // An equal project is in sync after a second report of the connection.
+            target.Model = ModelWithOneComposition();
             Send(studio, 0, 5);
             await WaitUntilAsync(() => studio.PendingMessages == 0 && studio.IsInSync && studio.LastAppliedId > saved, 15000,
                 () => $"studio={studio.LastAppliedId} pending={studio.PendingMessages}");

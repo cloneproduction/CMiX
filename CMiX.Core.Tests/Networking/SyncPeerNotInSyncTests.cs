@@ -104,6 +104,35 @@ public sealed class SyncPeerNotInSyncTests : IDisposable
         Assert.Equal(CompositionCount + 1, _project.CompositionManager.ManagerData.Items.Count);
     }
 
+    // Redis reports each of its two connections, and the second report can come after the store check.
+    [Theory]
+    [InlineData(true, SyncPhase.Connected)]
+    [InlineData(false, SyncPhase.NotInSync)]
+    public async Task Reconnect_ReportedAgainOnOlderData_IsInSyncOnlyWithAnEqualProject(bool isEqual, SyncPhase expected)
+    {
+        await StartWithCompositionsAsync();
+        var hash = ProjectStateHash.Compute(_project);
+        var saved = _olderModel;
+        if (isEqual)
+            saved = (ProjectModel)_project.ToModel();
+        await WriteEntryAndSnapshotAsync(_older, saved);
+        _store.Replace(_older);
+        await WaitForNotInSyncAsync();
+
+        for (var report = 0; report < 2; report++)
+        {
+            var reads = _store.SnapshotReadCalls;
+            _store.SetFail(false);
+            if (report == 0 || !isEqual)
+                await WaitUntilAsync(() => _store.SnapshotReadCalls > reads);
+            await WaitUntilAsync(() => _studio.Phase == expected, detail: () => $"status={_studio.Status}");
+            await WaitForStoreChecksAsync(3);
+
+            Assert.Equal(expected, _studio.Phase);
+            AssertProject(hash);
+        }
+    }
+
     [Fact]
     public async Task Reconnect_OnTheSameStoreAfterAnEditInTheOutage_SendsTheEdit()
     {
