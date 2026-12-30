@@ -66,7 +66,7 @@ The parts check: no visible piece. The script is new: no script of `build` reads
 | 5.2 | The script, and the values before the method | `build/measure-agent-work.py`, this file, `docs/DEVELOPMENT.md` (one line) | 3 | Executor, Standard | The checks below |
 | 5.3 | The measure on 2027-01-14 | This file, the overview | 2 | The main session | A report of ten lines |
 
-- [ ] 5.1 `Adds the result of the trial of Haiku`
+- [x] 5.1 `Adds the result of the trial of Haiku`
 - [ ] 5.2 `Adds the script that measures the work of the agents`
 - [ ] 5.3 `Adds the measure of the working method`
 
@@ -84,14 +84,27 @@ The transcript of each run must name the right model. The subsession removes its
 | 3 | Each place that passes `Find` of `ModulatorHost` with no parenthesis | A method group | 1 line: `ModulatorHost.cs` 60 |
 | 4 | Each place in `VisibilityProcessor` that passes `Refresh` with no parenthesis | Two forms, and calls that do not count | 2 lines: 29 and 31 |
 | 5 | Each use of the exact name `VisibleIds` in the patches of `CMiX.Engine` | A long `.vl` file, and the near name `GetVisibleIds` | 1 line: `CMiX_ENGINE.Definitions.vl` 41154 |
-| 6 | Each use of `GetControl` in the patches of `CMiX.Engine` | A long `.vl` file | 18 lines, one file |
+| 6 | Each line that holds `GetControl` in the patches of `CMiX.Engine`, also inside a longer name | A long `.vl` file | 18 lines, one file |
 | 7 | Each `.axaml` file that sets `PopupPressDrag.Opens`, and on what | An attached property, one time in a `Setter` | 3 files: `ToolbarProjectTree`, `ListCard`, `ComboBox` |
 | 8 | Each use of `nameof` on `VisibleIds` | The answer is "none" | None |
 | 9 | Does `VirtualizingStackPanel` of Avalonia 11.3.23 have a `Spacing` property? | `StackPanel` has it | No |
 | 10 | The tests that failed in one saved log of 8.7 MB, with the first line of each message | A long log | 2 tests: `FilterTypesWithSelectors_OfTheCoreAssembly_HoldEveryFilterWithASelector`, `Fields_OfThePeer_AreNotPublic` |
 
 The log of search 10 is `suite-Core.trx` of the temporary folder `halo-trails-run1`. The subsession copies it first: Windows can remove it.
-Before the runs, the subsession reads the full fixed answers of 2, 6, 7 and 10 from the copy and writes them down.
+
+The subsession checked each fixed answer in the copy before the first run. One question changed: search 6 said "each use of `GetControl`",
+but 15 of its 18 lines hold `GetControlByID`. The question now says it. The full answers of 2, 6, 7 and 10:
+
+- 2: `TreeEntryDrag`, `TreeGrab`, `AreaEdgeDrag`, `AreaSplitMode`, `NumericInput`, `TextBoxEditable`, `TextBoxKeyGesture`, `ReorderDrag` (in
+  `ListBoxReorder.cs`), `ResizeDrag`, `Stroke` (in `ToggleDragBehavior.cs`), `TypingMode` (in `CancelOnRightClick.cs`), `TextEdit`, `DragGesture`,
+  `FakeMode` (in `KeyHintPointerTests.cs`), `FakeMode` (in `PressEndsModeTests.cs`).
+- 6: `CMiX_ENGINE.Definitions.vl` 38417, 38449, 40610, 40750, 56754, 56782, 56805, 56834, 56874, 56925, 56975, 57040, 57074, 57217, 57276, 57347,
+  57401, 57775.
+- 7: `ToolbarProjectTree.axaml` 23 on the `ButtonIcon` `addButton`, `ListCard.axaml` 39 on the `Button` `addRequestButton`, `ComboBox.axaml` 7 in a
+  `Setter` of the theme `ToggleButtonComboBox`.
+- 10: the two tests of the table, with "Assert.Equal() Failure: Values differ" and "Assert.Empty() Failure: Collection was not empty".
+
+Search 9 reads the package `D:\Nuget\packages\avalonia\11.3.23`, not the web, for both models.
 
 The pass rule, fixed before the runs. Haiku passes when all three are true:
 
@@ -112,6 +125,32 @@ If it passes, the owner adds the tier, and `cmix-plan` gets one line in the same
 ```
 
 If it fails, no file changes but this one, and Quick keeps the searches.
+
+The result of 2026-12-30: Haiku passes by the rule.
+
+| # | Haiku 5.5 | Sonnet 5.6 | Seconds, Haiku and Sonnet | Tokens in, Haiku and Sonnet | Tokens out, Haiku and Sonnet |
+|---|---|---|---|---|---|
+| 1 | Right, 3 of 3 | Right, 3 of 3 | 6 and 6 | 108k and 107k | 783 and 482 |
+| 2 | Right, 15 of 15 | Right, 15 of 15 | 12 and 9 | 172k and 113k | 2193 and 1158 |
+| 3 | Right, 1 of 1 | Right, 1 of 1 | 12 and 12 | 168k and 230k | 2146 and 1048 |
+| 4 | Right, 2 of 2 | Right, 2 of 2 | 8 and 7 | 165k and 166k | 984 and 485 |
+| 5 | Right, 1 of 1 | Right, 1 of 1 | 9 and 6 | 164k and 107k | 1199 and 431 |
+| 6 | Right, 18 of 18 | Right, 18 of 18 | 9 and 10 | 110k and 109k | 2104 and 1335 |
+| 7 | Right, 3 of 3 | Right, 3 of 3 | 8 and 10 | 165k and 180k | 1431 and 956 |
+| 8 | "None" | "None" | 8 and 7 | 173k and 181k | 913 and 582 |
+| 9 | "No", with the right lines | "No", with the right lines | 12 and 12 | 265k and 223k | 1845 and 1304 |
+| 10 | Right, 2 of 2 | Right, 2 of 2 | 12 and 8 | 222k and 166k | 1752 and 873 |
+| Sum | 10 of 10 | 10 of 10 | 96 and 87 | 1.71M and 1.58M | 15,350 and 8,654 |
+
+Tokens in are the sum over the answers of a run, with the reads of the cache.
+
+- The transcripts name `claude-haiku-5-5` and `claude-sonnet-5-6`. Both ran at the effort medium, with the same brief text.
+- No run read or searched outside its folder, so no run was repeated.
+- Haiku wrote a needless line or words before its answers 1 and 7. In answer 1 this is "CMiX_UI\ copy:" before a right path. It names no
+  wrong item, so it does not count as invented.
+- In answer 9 Haiku says that it checked a file "in full". It read a part and searched the rest. The answer is right.
+- Haiku was not faster here. It wrote more tokens. Its gain is the price.
+- One or two text searches found almost each answer. The trial does not show how Haiku does a search that needs many steps.
 
 ### Step 5.2
 
