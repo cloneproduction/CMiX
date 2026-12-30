@@ -666,9 +666,6 @@ Bir öğe yalnızca bir gruba ait olabilir. Önce öğeyi diğer sahnelerden kal
   <data name="Connection" xml:space="preserve">
     <value>Bağlantı</value>
   </data>
-  <data name="Connection..." xml:space="preserve">
-    <value>Bağlantı...</value>
-  </data>
   <data name="Content" xml:space="preserve">
     <value>İçerik</value>
   </data>

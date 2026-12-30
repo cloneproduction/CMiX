@@ -52,8 +52,9 @@
         </ContainerQuery>
     </UserControl.Styles>
 
-    <!-- The two sides have the same width, so the problems are in the middle of the bar. -->
+    <!-- The empty side has the width of the state, so the problems are in the middle of the bar. -->
     <Grid
+        Height="{DynamicResource ControlHeightMD}"
         ColumnSpacing="{DynamicResource SpacingSM}"
         Container.Name="bar"
         Container.Sizing="Width"
@@ -64,7 +65,7 @@
             <ColumnDefinition Width="Auto" SharedSizeGroup="NetworkBarSide" />
         </Grid.ColumnDefinitions>
 
-        <Panel HorizontalAlignment="Left">
+        <Panel Grid.Column="2" HorizontalAlignment="Right">
             <Button
                 x:Name="syncButton"
                 Content="{Binding}"
@@ -134,14 +135,6 @@
                 </DataTemplate>
             </ItemsControl.ItemTemplate>
         </ItemsControl>
-
-        <!-- The connection fields are on the page Sync of Preferences. -->
-        <Button
-            x:Name="connectionButton"
-            Grid.Column="2"
-            HorizontalAlignment="Right"
-            Command="{Binding OpenSyncPageCommand}"
-            Content="{ui:Text 'Connection...'}" />
     </Grid>
 
 </UserControl>

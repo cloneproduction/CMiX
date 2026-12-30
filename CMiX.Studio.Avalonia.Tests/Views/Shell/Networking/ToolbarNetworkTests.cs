@@ -151,7 +151,6 @@ public class ToolbarNetworkTests : IAsyncLifetime
         Assert.Equal(sync, TextOf(SyncPartOf(screen)));
         Assert.Equal(Token(dot), DotOf(screen));
         Assert.Equal(problems, ProblemTexts(screen));
-        Assert.Equal("Connection...", TextOf(screen.ConnectionButton));
         foreach (var button in screen.ProblemButtons)
         {
             var isDanger = TextOf(button).Contains("lost") || TextOf(button) == "Sync error";
@@ -521,7 +520,7 @@ public class ToolbarNetworkTests : IAsyncLifetime
     }
 
     [AvaloniaFact]
-    public void Press_OnSyncErrorAndOnConnection_OpensThePageSync()
+    public void Press_OnSyncError_OpensThePageSync()
     {
         var screen = Show(WidePanel);
         var preferences = provider.GetRequiredService<Preferences>();
@@ -530,16 +529,13 @@ public class ToolbarNetworkTests : IAsyncLifetime
         peer.ErrorMessage = "The project is broken.";
         screen.TickFor(1);
 
-        foreach (var button in new[] { screen.ProblemButton(NetworkProblemKind.SyncError), screen.ConnectionButton })
+        for (var press = 0; press < 2; press++)
         {
-            for (var press = 0; press < 2; press++)
-            {
-                preferences.Page = PreferencesPage.Interface;
-                opened = 0;
-                screen.Window.Click(button);
-                Assert.Equal(PreferencesPage.Sync, preferences.Page);
-                Assert.Equal(1, opened);
-            }
+            preferences.Page = PreferencesPage.Interface;
+            opened = 0;
+            screen.Window.Click(screen.ProblemButton(NetworkProblemKind.SyncError));
+            Assert.Equal(PreferencesPage.Sync, preferences.Page);
+            Assert.Equal(1, opened);
         }
     }
 
@@ -568,10 +564,8 @@ public class ToolbarNetworkTests : IAsyncLifetime
                 var bar = screen.PlaceOf(screen.Bar);
                 var middle = screen.PlaceOf(screen.Problems);
                 Assert.InRange(middle.Center.X - bar.Center.X, -1, 1);
-                Assert.Equal(bar.Left, screen.PlaceOf(SyncPartOf(screen)).Left);
-                Assert.Equal(bar.Right, screen.PlaceOf(screen.ConnectionButton).Right);
+                Assert.Equal(bar.Right, screen.PlaceOf(SyncPartOf(screen)).Right);
                 AssertNotCut(screen.SyncButton.IsVisible ? screen.SyncButton : screen.SyncState);
-                AssertNotCut(screen.ConnectionButton);
                 AssertApart(screen);
             }
         }
@@ -579,9 +573,11 @@ public class ToolbarNetworkTests : IAsyncLifetime
 
     private static void AssertApart(ToolbarNetworkScreen screen)
     {
-        var parts = new[] { SyncPartOf(screen), screen.Problems, screen.ConnectionButton }.Select(screen.PlaceOf).ToList();
-        Assert.True(parts[1].Left >= parts[0].Right + 4, $"The problems {parts[1]} touch the state {parts[0]}.");
-        Assert.True(parts[1].Right <= parts[2].Left - 4, $"The problems {parts[1]} touch the button {parts[2]}.");
+        var bar = screen.PlaceOf(screen.Bar);
+        var problems = screen.PlaceOf(screen.Problems);
+        var state = screen.PlaceOf(SyncPartOf(screen));
+        Assert.True(problems.Left >= bar.Left, $"The problems {problems} leave the bar {bar}.");
+        Assert.True(problems.Right <= state.Left - 4, $"The problems {problems} touch the state {state}.");
     }
 
     private static bool IsCut(TextBlock text) =>
@@ -599,7 +595,6 @@ public class ToolbarNetworkTests : IAsyncLifetime
 
         Assert.Equal(5, screen.ProblemButtons.Count);
         AssertNotCut(SyncPartOf(screen));
-        AssertNotCut(screen.ConnectionButton);
         AssertNotCut(screen.ProblemButtons[0]);
         Assert.True(IsCut(TextsOf(screen.ProblemButtons[1])[0]) || TextOf(screen.ProblemButtons[1]) == "1 lost");
         AssertApart(screen);
@@ -612,7 +607,7 @@ public class ToolbarNetworkTests : IAsyncLifetime
         var screen = await ShowInSyncAsync(WidePanel, Engines(3));
         screen.Read(Without(Engines(3), 2));
         Rect[] Places() => SyncPartOf(screen).GetVisualDescendants().OfType<Control>().Where(part => part is Ellipse or TextBlock)
-            .Concat([SyncPartOf(screen), screen.Problems, screen.ConnectionButton, screen.Bar]).Select(screen.PlaceOf).ToArray();
+            .Concat([SyncPartOf(screen), screen.Problems, screen.Bar]).Select(screen.PlaceOf).ToArray();
         var isButton = screen.SyncButton.IsVisible;
         var before = Places();
 
@@ -633,7 +628,7 @@ public class ToolbarNetworkTests : IAsyncLifetime
     {
         var engines = Engines(8);
         var screen = Show(panelWidth, engines);
-        List<Rect> Places() => new Control[] { screen.Bar, screen.SyncState, screen.ConnectionButton, screen.Panel }.Concat(screen.Entries).Select(screen.PlaceOf).ToList();
+        List<Rect> Places() => new Control[] { screen.Bar, screen.SyncState, screen.Panel }.Concat(screen.Entries).Select(screen.PlaceOf).ToList();
         var before = Places();
         Assert.Equal(24, before[0].Height);
 
@@ -733,12 +728,10 @@ public class ToolbarNetworkTests : IAsyncLifetime
             UiText.SetTable(Application.Current!, LanguageChoice.Turkish.Table());
             screen.TickFor(1);
             Assert.Equal(["1 kayıp: DL-WALL-02"], ProblemTexts(screen));
-            Assert.NotEqual("Connection...", TextOf(screen.ConnectionButton));
 
             UiText.SetTable(Application.Current!, TextTable.English);
             screen.TickFor(1);
             Assert.Equal(["1 lost: DL-WALL-02"], ProblemTexts(screen));
-            Assert.Equal("Connection...", TextOf(screen.ConnectionButton));
         }
     }
 }

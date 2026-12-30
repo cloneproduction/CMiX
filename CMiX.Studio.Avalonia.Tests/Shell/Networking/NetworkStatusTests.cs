@@ -510,19 +510,6 @@ public class NetworkStatusTests : IAsyncLifetime
         Assert.Equal("No answer", status.ResponseText);
     }
 
-    [AvaloniaFact]
-    public void OpenSyncPage_FromAnotherPage_OpensPreferencesOnTheSyncPage()
-    {
-        var preferences = provider.GetRequiredService<Preferences>();
-        var opened = 0;
-        preferences.OpenRequested += (_, _) => opened++;
-
-        status.OpenSyncPageCommand.Execute(null);
-
-        Assert.Equal(PreferencesPage.Sync, preferences.Page);
-        Assert.Equal(1, opened);
-    }
-
     // The lines of the Log.
 
     [AvaloniaFact]

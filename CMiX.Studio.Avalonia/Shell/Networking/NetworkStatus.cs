@@ -152,15 +152,12 @@ public sealed partial class NetworkStatus : ObservableObject
         Show();
     }
 
-    // The full text of the sync error is there.
-    [RelayCommand]
-    private void OpenSyncPage() => preferences.OpenPageCommand.Execute(PreferencesPage.Sync);
-
     [RelayCommand]
     private void OpenProblem(NetworkProblem problem)
     {
+        // The full text of the sync error is on the page Sync.
         if (problem.Kind == NetworkProblemKind.SyncError)
-            OpenSyncPage();
+            preferences.OpenPageCommand.Execute(PreferencesPage.Sync);
         else if (problem.Target is { } engine)
             Engines.Seek(engine);
     }

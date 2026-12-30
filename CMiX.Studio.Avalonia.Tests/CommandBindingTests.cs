@@ -320,18 +320,6 @@ public class CommandBindingTests : IDisposable
     }
 
     [AvaloniaFact]
-    public void ToolbarNetwork_ConnectionButton_HoldsTheOpenSyncPageCommand()
-    {
-        var status = TestServiceProviderFactory.Create().GetRequiredService<NetworkStatus>();
-        var view = new CMiX.Studio.Avalonia.Views.Shell.Networking.ToolbarNetwork { DataContext = status };
-        Show(view);
-
-        var button = view.FindControl<Button>("connectionButton")!;
-
-        Assert.Same(status.OpenSyncPageCommand, button.Command);
-    }
-
-    [AvaloniaFact]
     public void ToolbarNetwork_ResolveSyncEntries_HoldThePushAndPullCommands()
     {
         var provider = TestServiceProviderFactory.Create();

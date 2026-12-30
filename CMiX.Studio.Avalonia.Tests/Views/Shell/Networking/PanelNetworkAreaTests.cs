@@ -332,11 +332,14 @@ public class PanelNetworkAreaTests : IDisposable
     }
 
     [AvaloniaFact]
-    public void Press_OnConnection_OpensThePreferencesWindowOnTheSyncPage()
+    public void Press_OnSyncError_OpensThePreferencesWindowOnTheSyncPage()
     {
         Show(PanelChoice.Network, PanelSidePosition.Left);
 
-        window.Click(PartAt<ToolbarNetwork>(PanelSidePosition.Left).FindControl<Button>("connectionButton")!);
+        main.NetworkStatus.Peer.ErrorMessage = "The project is broken.";
+        Tick();
+
+        window.Click(PartAt<ToolbarNetwork>(PanelSidePosition.Left).FindControl<ItemsControl>("problems")!.GetVisualDescendants().OfType<Button>().Single());
 
         var preferences = TestWindows.PreferencesOf(window);
         Assert.NotNull(preferences);

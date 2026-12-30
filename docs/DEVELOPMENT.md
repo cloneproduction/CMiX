@@ -1084,7 +1084,7 @@ The main window shows a tree of areas, like Blender. The words:
 | Area menu | The Area entries in the context menu of an area. |
 | Maximize | The area under the pointer fills the window. |
 
-At first the Tempo is at the top. Under it, the Tree is on the left and the Inspector is on the right. Right click an edge or an area to split, join, swap, close or maximize. Ctrl+Space maximizes the area under the pointer. Edit > Preferences opens the Preferences window (`Preferences.OpenCommand`). The shortcuts are on its Keymap page. The Connection button of the Network panel opens it on the Sync page (`Preferences.OpenPageCommand`).
+At first the Tempo is at the top. Under it, the Tree is on the left and the Inspector is on the right. Right click an edge or an area to split, join, swap, close or maximize. Ctrl+Space maximizes the area under the pointer. Edit > Preferences opens the Preferences window (`Preferences.OpenCommand`). The shortcuts are on its Keymap page. A press on `Sync error` in the Network panel opens it on the Sync page (`Preferences.OpenPageCommand`).
 
 Each area shows one `PanelChoice`: `Tree`, `Tabs`, `Assets`, `Inspector`, `Settings`, `Tempo`, `Network`, `Log` or `Preview` (`PanelChoice.All`). Each
 choice is its own type, and `PanelSide` picks the view with a data template. To add a choice, add a type, add it to

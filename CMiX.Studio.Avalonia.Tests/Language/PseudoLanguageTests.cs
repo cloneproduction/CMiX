@@ -256,7 +256,7 @@ public class PseudoLanguageTests : IDisposable
         Show(new PanelNetwork(), status);
         Show(new ToolbarNetwork(), status);
 
-        AssertTranslated("⟦Engines⟧", "⟦Traffic⟧", "⟦0 messages / s⟧", "⟦Primary⟧", "⟦Others⟧", "⟦Frame⟧", "⟦Not started⟧", "⟦Connection...⟧");
+        AssertTranslated("⟦Engines⟧", "⟦Traffic⟧", "⟦0 messages / s⟧", "⟦Primary⟧", "⟦Others⟧", "⟦Frame⟧", "⟦Not started⟧");
     }
 
     private void ShowThePopups(IServiceProvider provider)
