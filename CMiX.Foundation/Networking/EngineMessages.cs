@@ -61,7 +61,7 @@ public sealed class EngineMessages
     private void StartMessages()
     {
         var options = _peer.Options;
-        _messages.Start(options, [$"{options.KeyPrefix}:modulators:ModulatorOutput:", $"{options.KeyPrefix}:{NumbersPrefix}", $"{options.KeyPrefix}:beat"]);
+        _messages.Start(options, [$"{options.KeyPrefix}:modulators:ModulatorOutput:", $"{options.KeyPrefix}:{NumbersPrefix}"]);
         _keyPrefix = options.KeyPrefix;
     }
 }

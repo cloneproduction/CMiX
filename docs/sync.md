@@ -274,8 +274,8 @@ An engine without this output sends no playhead, and the modulator runs on the c
 The line of a modulator graph and the BPM pulse of the Studio follow the beat clock of the engine. As the outputs, this
 path is not the sync.
 
-1. The primary engine sends one number on `{prefix}:beat`, each frame: the beats that it has played, with the fraction,
-   as one MessagePack double. The node `MasterBeatPublisher` sends it.
+1. The primary engine sends one number on `{prefix}:engine:beat`, each frame. It is one MessagePack double: the beats that
+   it has played, with the fraction. The node `EngineMessagePublisher` in the patch Sync sends it.
 2. `MasterBeatReader` gets the message from `EngineMessages` and adds the age of the message in beats. In Pause it adds
    no age.
 3. `BeatAnimations` takes this number at each tick. With no fresh message, the clock of the Studio goes on from its last
