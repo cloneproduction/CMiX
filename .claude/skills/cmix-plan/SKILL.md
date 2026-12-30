@@ -1,0 +1,38 @@
+---
+name: cmix-plan
+description: The rules to write, to check and to execute a plan, an audit or a proposal for CMiX. Read it before the first line of a plan, before you ask the owner for the go, and at the start of each phase.
+---
+# A plan of CMiX
+
+A plan is a report. No edit before the owner says go. A plan is a file in `.alta/plans`, with the front matter of CodeAlta: `title`, `status: draft`, `created`, `summary`.
+
+## 1. Write
+- A plan starts with its purpose, in one to three sentences: who uses the feature at Dataland, at which moment of a show, and why.
+- Answer the research gate before the design (`gates.md`).
+- A plan proves its claims before the owner reads it: a failure (an outage, an error, a cancel) with a test or a line of code, a claim about Avalonia or a pixel place with a probe test.
+- A fix of a failure path says what the next tick or the next call does, and its test calls twice.
+- Before a plan names a token, a brush, a type or a control, read its definition and one use. When no part fits the need, propose the new part as a question for the owner.
+- A plan for a refactor lists each name it keeps, changes or adds, with the reason. A class with no test gets a few tests of what it does today first.
+- A plan for a new control compares it, part by part, with the nearest control that exists, and names the parts that they share.
+- A plan that merges copies says what each copy does alone, with a test. No shared part for two uses. The uses of an approved plan count.
+- A plan has phases and steps. Each step has a complexity from 1 to 5, the files that it changes, the lines before and after, and one commit.
+- A step changes eight files at most by hand, in one subject. A change of many files by one command (a move, a rename) is one step, and its brief holds the command.
+- A step of complexity 5 is split. When it cannot be split, it is one session of its own on the tier Complex.
+- Each step names what the owner checks in the Studio, else the test that proves it.
+- A plan over the limit of `large-plan.md` has the form of a large plan.
+- A plan ends with its questions for the owner, each with your advice.
+
+## 2. Check, before the owner reads it
+- Each member that a step changes or removes: `git grep -nw`. The plan names each caller and each test that breaks.
+- A table of cases: walk each row through the rules, in writing. The first step writes one test per row.
+- Answer the review gate (`gates.md`). It gives an advice. Ask the owner for a yes or a no to the review, and wait for the answer.
+
+## 3. Execute
+- One plan per session. One phase per session: at the end of a phase, tick its steps in the plan, write the commit of each, set the status of the plan, say "Phase N is done. Start a new session for the next phase." and stop.
+- The state is in the plan file, never only in the context.
+- One step, one `cmix-step-executor`, one commit. The brief names: the plan and the step, the branch, the complexity, the files, the lines before and after from the plan, the tests.
+- Start each agent with its tier: complexity 1 is Quick, 2 to 4 is Standard. `cmix-plan-reviewer` runs on Complex, `cmix-researcher` on Quick. Never start an agent with no tier.
+- Do not open the files of a step, and do not edit them while its agent runs. A subagent that finds a problem outside its step stops and asks.
+- Check every commit before the next step: the message, no trailer, only the files of the step, no em or en dash, comments in STE.
+- The first word of the report of a step is DONE or STOPPED. After STOPPED, correct the plan or split the step, and start a new agent. Do not send the same brief again.
+- After the last phase, say what went wrong only when it can happen again, with one change that prevents it: a test first, else a rule that replaces or shortens another rule. The owner approves it first. No file.

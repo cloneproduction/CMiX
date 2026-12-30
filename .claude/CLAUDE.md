@@ -78,25 +78,9 @@ A schema in the chat follows these rules:
 ## Plans and execution
 
 - Analyze first and report the findings. An audit reads each file that it names. A search finds candidates only.
-- A plan starts with its purpose, in one to three sentences: who uses the feature at Dataland, at which
-  moment of a show, and why.
-- A plan proves its claims before the owner reads it: a failure (an outage, an error, a cancel) with a test or
-  a line of code, a claim about Avalonia or a pixel place with a probe test.
-- A fix of a failure path says what the next tick or the next call does, and its test calls twice.
-- Before a plan names a token, a brush, a type or a control, read its definition and one use. When no part
-  fits the need, propose the new part as a question for the owner.
-- A plan for a refactor lists each name it keeps, changes or adds, with the reason. A plan for a new control
-  compares it, part by part, with the nearest control that exists, and names the parts that they share.
-- A plan that merges copies says what each copy does alone, with a test. No shared part for two uses.
-- A plan has phases and steps. Each step has a complexity: 1 goes to a Sonnet subagent, 2 to 4 to an Opus
-  subagent, 5 needs the whole context and stays with the main agent. Execute phase by phase.
-- Each step names what the owner checks in the Studio, else the test that proves it.
-- A subagent that finds a problem outside its step stops and asks. The main agent does not edit the files of
-  a step while its subagent runs.
-- The main agent checks every commit before the next step: the message, no trailer, only the files of the
-  step, no em or en dash, comments in STE.
-- After the last phase, say what went wrong only when it can happen again, with one change that prevents it:
-  a test first, else a rule that replaces or shortens another rule. The owner approves it first. No file.
+- Before a plan, an audit or a proposal, and at the start of a phase: read the skill `cmix-plan`.
+- A plan answers its research gate and its review gate in writing.
+- One plan per session, one phase per session. The brief of a step names its complexity.
 
 ## Approval
 
