@@ -226,18 +226,12 @@ Before a rename, a move, or the third use of the same code, read the skill `cmix
   of the `Support` folder of each test project.
 - A view test uses the real model.
 - Tests run in two tiers. Never a full suite before the end of a plan.
-  1. Each step: `--filter FullyQualifiedName~<Type>Tests` for every type that changed, the tests that the brief
-     names, SizeLiteralTests, ColorLiteralTests, CaptionBindingTests, TestNameTests, XmlnsPrefixTests and StaticStateTests.
-     A new or moved file also runs FolderTests and OneTypePerFileTests.
-     A step that changes a `.axaml` file or a panel also runs GapRuleTests, StackGapTests, StitchedSettingsTests and PanelInspectorInsetTests.
-     A changed shared control (Card, EntryContent) also runs the tests that name it. A new or removed
-     expander also runs SectionColorTests, ExpanderLookTests and ExpanderStateTests.
-     A step that changes a text of the UI also runs TextInCodeTests and StaleWordTests.
-     A step that changes only shader files runs only the three shader test classes.
+  1. Each step: run the lines that `build/select-tier1-tests.ps1 -Files <files of the step>` prints, and the tests that the
+     brief names. For each line `NO TEST` or `MANY`, the brief names a test, or the report says why none is needed.
   2. End of a plan: once, only the suites that the changed files can break. Before a push: the same, for all
      the files since the last push. Twice only when a test was flaky in this plan.
      This rule wins over an older plan.
-     - Only documents: no test.
+     - Only documents: the tests that read them, if the script names one.
      - Shader files: the three shader test classes (ShaderRuleTests, ShaderSwitchTests, PresetCoverageTests), no suite.
      - CMiX.UI or the Studio: UI and Studio.
      - CMiX.Core: Core and Studio.

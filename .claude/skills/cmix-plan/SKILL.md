@@ -37,7 +37,7 @@ A plan is a report. No edit before the owner says go. A plan is a file in `.alta
 - At the end of a phase, its subsession ticks the steps in the plan, writes the commit of each, sets the status, and reports in ten lines at most: what changed, the test counts, what the owner checks in the Studio, the questions of the next phase.
 - When the plan is done, ask the owner, then archive the main session with its subsessions.
 - The state is in the plan file, never only in the context.
-- One step, one `cmix-step-executor`, one commit. The brief names: the plan and the step, the branch, the complexity, the files, the lines before and after from the plan, the tests.
+- One step, one `cmix-step-executor`, one commit. The brief names: the plan and the step, the branch, the complexity, the files, the lines before and after from the plan, the tests that the script cannot know.
 - Start each agent with its tier: complexity 1 is Quick, 2 to 4 is Standard. `cmix-plan-reviewer` runs on Complex, `cmix-researcher` on Quick. Never start an agent with no tier.
 - Do not open the files of a step, and do not edit them while its agent runs. A subagent that finds a problem outside its step stops and asks.
 - Check every commit before the next step: the message, no trailer, only the files of the step, no em or en dash, comments in STE.

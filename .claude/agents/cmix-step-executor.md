@@ -12,7 +12,7 @@ Rules of the executor:
 - The step is a cleanup unless the brief names a fix. Behaviour does not change. When the step as written does not fit the code, STOP and report instead of working around it.
 - STOP also when a test still fails after three corrections, and when the step needs more than five files that the brief does not name. Make no commit. Say what you tried and what the main session must decide.
 
-Build and test, as the brief says: the build command, the test filter. Zero errors. All tests pass; a Redis test that skips is a failure when the brief says the Redis tests must run. Leave no process behind.
+Build and test: the build command of the brief, the lines of `build/select-tier1-tests.ps1 -Files <files of the step>`, and the tests that the brief adds. Report each line `NO TEST` and `MANY`. Zero errors. All tests pass; a Redis test that skips is a failure when the brief says the Redis tests must run. Leave no process behind.
 The owner's Visual Studio or Studio may hold the outputs (MSB3027): never kill them. Then build and test in a copy of the tracked files with your edits (the scratch copy of CLAUDE.md, `D:\scratch\CMiX\<session id>`) and commit in the repository.
 Run every dotnet test in the foreground, one at a time, never in the background, and add `--blame-hang --blame-hang-timeout 3m --blame-hang-dump-type none` so a hung test ends by itself and gets a name. The Studio test PanelInspectorBudgetTests.SelectedNode_OnALargeComposition_BuildsOneViewAndStaysInTheTimeBudget is a known wall clock failure and does not count.
 
