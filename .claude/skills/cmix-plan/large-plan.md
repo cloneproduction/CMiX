@@ -12,4 +12,4 @@ A plan is large when it has more than 5 phases or more than 15 steps. A smaller 
 - A session reads the overview and its phase. It does not read the other phases.
 - A decision of the overview changes only with a yes of the owner.
 - At the end of a phase, the session writes what it learned in the overview, three lines at most. It sets the status of the phase. It writes the next phase as a draft, with its two gates answered again from the code of that day. Then it stops.
-- The owner approves the card of the next phase. The phase starts in a new session.
+- The owner approves the card of the next phase. The phase starts in a new subsession of the main session.

@@ -80,7 +80,7 @@ A schema in the chat follows these rules:
 - Analyze first and report the findings. An audit reads each file that it names. A search finds candidates only.
 - Before a plan, an audit or a proposal, and at the start of a phase: read the skill `cmix-plan`.
 - A plan answers its research gate and its review gate in writing.
-- One plan per session, one phase per session. The brief of a step names its complexity.
+- One main session per plan, one subsession per phase. The brief of a step names its complexity.
 
 ## Approval
 

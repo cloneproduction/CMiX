@@ -31,8 +31,11 @@ A plan is a report. No edit before the owner says go. A plan is a file in `.alta
 - Answer the review gate (`gates.md`). It gives an advice. Ask the owner for a yes or a no to the review, and wait for the answer.
 
 ## 3. Execute
-- One plan per session. One phase per session: at the end of a phase, tick its steps in the plan, write the commit of each, set the status of the plan, ask the questions of the next phase, and stop.
-- After a yes of the owner: open the next session with `alta session create --no-parent --tier standard`, send it the next phase and the answers of the owner, give the owner its link, and stop.
+- One main session per plan: the owner talks only there. Each phase is one subsession of it, on the tier Standard. The main session reads no code of a phase.
+- After a yes of the owner, the main session starts the phase: `alta session create --tier standard`, then the phase and the answers of the owner in its brief. Two phases never run at the same time.
+- The subsession of the phase starts the agents of the steps. It never asks the owner: with a question, it stops and reports the question to the main session, which asks the owner and sends the answer back.
+- At the end of a phase, its subsession ticks the steps in the plan, writes the commit of each, sets the status, and reports in ten lines at most: what changed, the test counts, what the owner checks in the Studio, the questions of the next phase.
+- When the plan is done, ask the owner, then archive the main session with its subsessions.
 - The state is in the plan file, never only in the context.
 - One step, one `cmix-step-executor`, one commit. The brief names: the plan and the step, the branch, the complexity, the files, the lines before and after from the plan, the tests.
 - Start each agent with its tier: complexity 1 is Quick, 2 to 4 is Standard. `cmix-plan-reviewer` runs on Complex, `cmix-researcher` on Quick. Never start an agent with no tier.

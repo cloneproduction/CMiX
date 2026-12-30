@@ -40,7 +40,7 @@ BEFORE                                    AFTER
 └───────────────┬───────────────┘                         ▼
                 ▼                         ┌───────────────────────────────┐
 ┌───────────────────────────────┐         │ The owner says go             │
-│ Steps go to an agent on the   │         │ One new session per phase     │
+│ Steps go to an agent on the   │         │ One subsession per phase      │
 │ model of the session          │         │ Each step: the executor, on   │
 └───────────────────────────────┘         │ the tier of its complexity    │
                                           └───────────────────────────────┘
@@ -48,7 +48,7 @@ BEFORE                                    AFTER
 
 | Who | Tier | Model and effort | When |
 |---|---|---|---|
-| Plan session, phase session | Standard | Opus 5.6, medium | One plan. One phase |
+| Main session, subsession of a phase | Standard | Opus 5.6, medium | One plan. One phase |
 | `cmix-researcher` | Quick | Sonnet 5.6, medium | The research gate says yes |
 | `cmix-plan-reviewer` | Complex | Fable 5.2, high | The review gate advises it and the owner says yes |
 | `cmix-step-executor` | Quick for 1, Standard for 2 to 4 | Sonnet 5.6, Opus 5.6 | One step, one commit |
@@ -125,6 +125,8 @@ yes on 5, a rule that leaves CLAUDE.md must have a test or a place in a skill)
 7. Phase 1 has no review.
 8. A plan is large with more than 5 phases or more than 15 steps.
 9. The three persona agents go.
+10. The owner talks in one main session per plan. Each phase is a subsession. The sessions go to the archive together when the plan is done.
+11. The parts reviewer works without jscpd: its proof run found more by reading.
 
 ## Not now
 
