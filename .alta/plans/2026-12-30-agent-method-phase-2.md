@@ -88,7 +88,7 @@ wrong folder, never a fault in a show. The owner decided: no review.
 - [x] 2.2 `Tests that the list of parts is true` (`be1732dd6`)
 - [x] 2.3 `Adds the parts check and the cmix-mockup skill` (`6d890a204`)
 - [x] 2.4 `Adds the cmix-rename skill` (`e0735ad7e`)
-- [x] 2.5 `Adds the script of the structure signs` (`b0c6dc4a4`), `Finds a moved file by its name in the structure signs` (`782796ae0`). Open: the line in `docs/DEVELOPMENT.md`, when another session has committed its change of that file
+- [x] 2.5 `Adds the script of the structure signs` (`b0c6dc4a4`), `Finds a moved file by its name in the structure signs` (`782796ae0`). The line in `docs/DEVELOPMENT.md` came in phase 3 (`d1de37179`)
 - [x] 2.6 `Adds the parts reviewer agent` (`db11f938e`). The proof run passes, without jscpd
 
 ### Step 2.1

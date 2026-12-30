@@ -1,6 +1,6 @@
 ---
 title: "Agent method, phase 3: the guards"
-status: in-progress
+status: done
 created: 2026-12-30
 summary: "A git hook refuses a commit message that breaks the rules. A script picks the tier 1 tests of a step from its changed files, and says which files have no test. Three commits."
 ---
@@ -24,7 +24,7 @@ fault in a view or in the sync is then found at its step, not at the end of a pl
 | 2 | The rule is mostly kept today: 4 of the last 3000 messages have a body, none has a dash. 6 of 7814 have a trailer, the last on 2026-09-17 | `git log` | The hook is a safety, not a repair. It also lets phase 4 shorten the rules of CLAUDE.md |
 | 3 | The list of tier 1 tests in CLAUDE.md has a hole: `TextLiteralTests` is not in it | `87b1d8058` changed a view. That test fails since then, and only the run of the full suite found it (task `2b2n`) | The script adds `TextLiteralTests` for each `.axaml` file |
 | 4 | "`<Type>Tests` for each type that changed" finds nothing for half of the files | Of 719 changed files of the last 300 commits, 355 have a test of their name. 181 more have one to five tests that name the type, or the test of the type without `Model`. 100 have more than five. 83 have none | The script uses the tests that name the type, and says it when there is none |
-| 5 | "Only documents: no test" is not true any more | `ArchitectureNamesTests` reads `ARCHITECTURE.md` and `docs/parts.md`, `PartsListTests` reads `docs/parts.md`, `PresetCoverageTests` reads `docs/plans/preset-coverage.md` | The script runs them for these documents |
+| 5 | "Only documents: no test" is not true any more | `ArchitectureNamesTests` reads `ARCHITECTURE.md` and `docs/parts.md`, `PartsListTests` reads `docs/parts.md`, `PresetCoverageTests` reads `CMiX.Engine/shaders/TextureFX/README.md` | The script runs them for these documents |
 | 6 | Several sessions share the checkout, so "the changed files" of git are not the files of one step | `git status` of today | The script gets the files of the step. It never takes all the changes |
 
 ## The two gates
@@ -70,12 +70,12 @@ The parts check: no visible piece and no large part. `build` has two scripts of 
 | 3.2 | The script that picks the tests | `build/select-tier1-tests.ps1`, `docs/DEVELOPMENT.md` | 3 | Executor, Standard | The table of cases |
 | 3.3 | The rules use the script | `.claude/CLAUDE.md`, `cmix-step-executor.md`, `cmix-plan/SKILL.md` | 1 | The subsession of the phase: the text is below | The next step of a plan runs the lines of the script |
 
-- [ ] 3.1 `Adds the check of the commit message`
-- [ ] 3.2 `Adds the script that picks the tests of a step`
-- [ ] 3.3 `Uses the script for the tests of a step`
+- [x] 3.1 `Adds the check of the commit message` (`833a02bc9`)
+- [x] 3.2 `Adds the script that picks the tests of a step` (`ff82110b0`), `Corrects the document that the preset coverage test reads` (`6ee23c6e1`)
+- [x] 3.3 `Uses the script for the tests of a step` (`f24f33fb6`)
 
-`docs/DEVELOPMENT.md` can have an open change of another session. Then the step leaves it out, and its line comes later.
-The open line of step 2.5 (`structure-signs.ps1`) goes in the same place.
+The lines of `docs/DEVELOPMENT.md` for the hook, this script and `structure-signs.ps1` (step 2.5) are in one commit:
+`Documents the checks of the build folder` (`d1de37179`).
 
 ### Step 3.1
 
@@ -130,7 +130,7 @@ With none of them the script prints how to call it and stops: it never takes all
 | A new or removed line with `Expander` in an `.axaml` file | `SectionColorTests`, `ExpanderLookTests`, `ExpanderStateTests` |
 | A `.resx` file, or a changed line with `UiText.Of` or `{ui:Text` | `TextInCodeTests`, `StaleWordTests`, `TextLiteralTests` |
 | A new control in `CMiX.UI` | `PartsListTests` |
-| `ARCHITECTURE.md`, `docs/parts.md`, `docs/plans/preset-coverage.md` | The test that reads it |
+| `ARCHITECTURE.md`, `docs/parts.md`, `CMiX.Engine/shaders/TextureFX/README.md` | The test that reads it |
 | Only shader files | Only `ShaderRuleTests`, `ShaderSwitchTests`, `PresetCoverageTests` |
 | Only other documents | `NO TEST NEEDED: only documents` |
 
