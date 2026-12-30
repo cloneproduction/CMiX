@@ -94,6 +94,16 @@ server, so composing and rendering can run on separate machines.
     dotnet test CMiX.Studio.Avalonia.Tests\CMiX.Studio.Avalonia.Tests.csproj
     dotnet test CMiX.Hap\CMiX.Hap.Tests\CMiX.Hap.Tests.csproj
 
+## The checks in `build`
+
+- `build/hooks/commit-msg` refuses a commit message with a second line, a trailer or a dash that the rules forbid.
+  Set it one time per clone: `git config core.hooksPath build/hooks`.
+- `build/select-tier1-tests.ps1 -Files <files of the step>` prints the `dotnet test` lines for these files.
+  `NO TEST` names a file or a type that no test covers. `MANY` names a type that more than five test classes name.
+  `-Commit <commit>` does the same for one commit.
+- `build/structure-signs.ps1` prints a warning for each folder or file that no longer fits the structure.
+  Run it one time at the end of a plan. A warning stops nothing.
+
 ## Code style
 
 `.editorconfig` holds the formatting: CRLF, four spaces, a brace on its own line. The rules below make
