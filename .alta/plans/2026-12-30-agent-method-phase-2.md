@@ -89,7 +89,7 @@ wrong folder, never a fault in a show. The owner decided: no review.
 - [x] 2.3 `Adds the parts check and the cmix-mockup skill` (`6d890a204`)
 - [x] 2.4 `Adds the cmix-rename skill` (`e0735ad7e`)
 - [x] 2.5 `Adds the script of the structure signs` (`b0c6dc4a4`), `Finds a moved file by its name in the structure signs` (`782796ae0`). Open: the line in `docs/DEVELOPMENT.md`, when another session has committed its change of that file
-- [ ] 2.6 `Adds the parts reviewer agent` (`db11f938e`). Open: the proof run, and the line about jscpd after a yes of the owner
+- [ ] 2.6 `Adds the parts reviewer agent` (`db11f938e`). The proof run passes. Open: the decision about jscpd
 
 ### Step 2.1
 
@@ -445,6 +445,12 @@ The result of the probe (2026-12-30): it passes.
   copy that starts in the first 8 lines of both files.
 - The PC has no Node on its path. The run used the `npx.cmd` of Visual Studio, in
   `C:\Program Files\Microsoft Visual Studio\18\Community\MSBuild\Microsoft\VisualStudio\NodeJs`. Nothing was installed.
+
+The result of the proof run (2026-12-30), with no jscpd: it passes.
+- The first finding is the texture input, 15 times in 13 files. It holds `SetAlpha`, which jscpd missed, and two places in `Mesh.axaml`.
+- Checked against the code of today: the base record of the filter models (`TextureFilterModel`), the shared Filters section
+  (`SectionsComposable`), the move of `ListCardModifier` and the end of `TextBoxTypeWriter` all came after that day.
+- So the agent finds more by reading and `git grep` than jscpd does. Advice: the agent stays without jscpd.
 
 ## Sources
 
