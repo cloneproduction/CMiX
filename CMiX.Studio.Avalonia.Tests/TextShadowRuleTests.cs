@@ -19,6 +19,9 @@ namespace CMiX.Studio.Avalonia.Tests;
 // The effect costs a layer of the graphics card for each text, so a view uses a TextBlockShadowed.
 public class TextShadowRuleTests
 {
+    // The page Sync of the Preferences has 12, the most of all views.
+    private const int MostEffects = 12;
+
     private static readonly string[] SlowTexts = ["TextBlock", "AccessText", "SelectableTextBlock"];
 
     private static readonly string[] ShadowedParts = ["TextBlockShadowed", "TextBlockHighlighted", "TextBlockTrimmed", "TextOutlined", "AppIcon"];
@@ -109,6 +112,19 @@ public class TextShadowRuleTests
     public void Scan_ALineUnderAText_IsNotFound() =>
         AssertNone(LinesWith(SourceTree.AxamlFiles().Concat(SourceTree.CSharpFiles()), LineUnderAText), "TextShadow draws no shadow for a line under a text. Add it there first:");
 
+    // GapRuleTests opens every view, inspector and page of the Preferences, and calls this for each.
+    internal static void AssertShadows(string name, Control view)
+    {
+        var parts = view.GetVisualDescendants().OfType<Control>()
+            .Where(part => part is TextBlock or TextPresenter or TextOutlined or AppIcon && part.IsEffectivelyVisible)
+            .ToList();
+        var wrong = parts.Where(part => part.Effect is null == TextShadow.GetBrush(part) is null).Select(part => $"{part.GetType().Name} {part.Name}").ToList();
+        var effects = parts.Count(part => part.Effect is not null);
+
+        AssertNone(wrong, $"{name}: these have no shadow or two:");
+        Assert.True(effects <= MostEffects, $"{name}: {effects} texts have the slow effect, and {MostEffects} is the most. Show a string of a list with a TextBlockShadowed in an ItemTemplate.");
+    }
+
     [AvaloniaFact]
     public void Show_TheMainWindow_EveryTextAndIconHasOneShadow()
     {
@@ -116,12 +132,7 @@ public class TextShadowRuleTests
         var shown = windows.ShowMainWindow();
         TestServiceProviderFactory.Pump();
 
-        var parts = shown.Window.GetVisualDescendants().OfType<Control>()
-            .Where(part => part is TextBlock or TextPresenter or TextOutlined or AppIcon && part.IsEffectivelyVisible)
-            .ToList();
-        var wrong = parts.Where(part => part.Effect is null == TextShadow.GetBrush(part) is null).Select(part => $"{part.GetType().Name} {part.Name}").ToList();
-
-        Assert.True(parts.Count > 10, "The scan found almost no text. The scan is broken.");
-        Assert.True(wrong.Count == 0, "These have no shadow or two:" + Environment.NewLine + string.Join(Environment.NewLine, wrong));
+        Assert.True(shown.Window.GetVisualDescendants().OfType<TextBlock>().Count() > 10, "The window shows almost no text. The test is broken.");
+        AssertShadows("MainWindow", shown.Window);
     }
 }

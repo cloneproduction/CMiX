@@ -36,6 +36,7 @@ namespace CMiX.Studio.Avalonia.Tests;
 
 // The gaps that the eye sees: 4 between two rows, 8 around a group, 2 between two sections and 8 to the border below the last part.
 // The items are measured in the real inspector, with every section closed as it starts, then open. It has the real colors, so an edge that the user does not see is no edge here.
+// To open every view takes long, so TextShadowRuleTests checks the shadows of the same views here.
 public class GapRuleTests : IDisposable
 {
     private readonly TestWindows windows = new();
@@ -81,6 +82,7 @@ public class GapRuleTests : IDisposable
     {
         var closed = DrawnGaps.MistakesIn(view);
         DrawnGaps.OpenEverySection(view);
+        TextShadowRuleTests.AssertShadows(name, view);
         return closed.Union(DrawnGaps.MistakesIn(view)).Select(mistake => $"{name}: {mistake}").ToList();
     }
 
@@ -197,6 +199,7 @@ public class GapRuleTests : IDisposable
             TestServiceProviderFactory.Pump();
             var preferences = TestWindows.PreferencesOf(window)!;
             DrawnGaps.OpenEverySection(preferences);
+            TextShadowRuleTests.AssertShadows($"{page}", preferences);
             found.AddRange(MistakesInThePage(page, preferences));
         }
 
