@@ -9,6 +9,8 @@ A plan is a report. No edit before the owner says go. A plan is a file in `.alta
 ## 1. Write
 - A plan starts with its purpose, in one to three sentences: who uses the feature at Dataland, at which moment of a show, and why.
 - Answer the research gate before the design (`gates.md`).
+- The parts check comes before the design. One row for each new visible piece and each new large part (a model, a list, an editor, the commands), with the nearest part of `docs/parts.md` and one answer: use it, extend it, or new, with the reason. Read the part before you trust the row.
+- A second use of the same code is a copy, and adds one line to "Candidates" of `docs/parts.md`. The third use makes the part shared (skill `cmix-rename`).
 - A plan proves its claims before the owner reads it: a failure (an outage, an error, a cancel) with a test or a line of code, a claim about Avalonia or a pixel place with a probe test.
 - A fix of a failure path says what the next tick or the next call does, and its test calls twice.
 - Before a plan names a token, a brush, a type or a control, read its definition and one use. When no part fits the need, propose the new part as a question for the owner.

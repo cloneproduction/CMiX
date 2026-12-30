@@ -224,11 +224,7 @@ The compiler does not check these names. Ask the owner before you change one.
 
 - `docs/ui-kit/` is the HTML copy of the UI, a reference for the mockups. It changes only when the owner asks: an update
   costs too many tokens. Do not offer one, and do not report entries that are out of date.
-- A design mockup is HTML, never code of CMiX: one file in `docs/ui-kit/mockups/`. No C#, no AXAML, no sandbox window,
-  no build and no test. Code in CMiX starts when the owner says go for the mockup.
-- A mockup spends few tokens. It links `tokens.css`, `cmix.css`, `cmix.js` and `icons.js` and copies nothing of them.
-  Read only the entries that it shows. Show only the new part. The main agent writes it, with no subagent.
-  Change it with small edits, not with a rewrite.
+- A design mockup is HTML, never code of CMiX. Before a mockup, read the skill `cmix-mockup`.
 
 ## Tests
 
