@@ -17,6 +17,7 @@ using CMiX.UI.Areas.Layout;
 using CMiX.UI.Areas.Menus;
 using CMiX.UI.Areas.Splitting;
 using CMiX.UI.Areas.Tree;
+using CMiX.UI.Controls.Texts;
 using CMiX.UI.KeyHints;
 using CMiX.UI.Menus;
 using CMiX.UI.Values;
@@ -337,7 +338,7 @@ public class PanelAreas : Panel
         if (LeafTemplate is not null)
             return LeafTemplate.Build(leaf);
 
-        var key = new TextBlock();
+        var key = new TextBlockShadowed();
         key.Bind(TextBlock.TextProperty, new Binding(nameof(AreaLeaf.Key)));
         return key;
     }

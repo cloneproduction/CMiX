@@ -10,6 +10,7 @@ using Avalonia.Layout;
 using Avalonia.Media;
 using Avalonia.Styling;
 using CMiX.UI.Controls.Parts;
+using CMiX.UI.Controls.Texts;
 using CMiX.UI.Popups.Input;
 using CMiX.UI.Themes;
 
@@ -88,7 +89,7 @@ internal sealed class ListGroupedSearchEntries
         return new Control { Width = look.IconSize };
     }
 
-    private static TextBlock TextOf(string text) =>
+    private static TextBlockShadowed TextOf(string text) =>
         new() { Text = text, VerticalAlignment = VerticalAlignment.Center, TextTrimming = TextTrimming.CharacterEllipsis };
 
     private static bool HasKindIcon(ListGroupedSearch list, object? kind) => list.KindIconKey?.Invoke(kind) is not null;
@@ -156,7 +157,7 @@ internal sealed class ListGroupedSearchEntries
 
     private static TextBlock TypeLabelOf(string text)
     {
-        var label = new TextBlock { Text = text, VerticalAlignment = VerticalAlignment.Center };
+        var label = new TextBlockShadowed { Text = text, VerticalAlignment = VerticalAlignment.Center };
         DockPanel.SetDock(label, Dock.Right);
         label.Bind(TextBlock.ForegroundProperty, label.GetResourceObservable("TextMutedBrush"));
         return label;

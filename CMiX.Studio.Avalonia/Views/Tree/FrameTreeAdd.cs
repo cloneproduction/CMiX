@@ -5,6 +5,7 @@ using System;
 using Avalonia;
 using Avalonia.Controls;
 using CMiX.Studio.Avalonia.Tree.Add;
+using CMiX.UI.Controls.Texts;
 using CMiX.UI.Language;
 
 namespace CMiX.Studio.Avalonia.Views.Tree;
@@ -15,7 +16,7 @@ public sealed class FrameTreeAdd : Panel
 {
     public const string ThicknessKey = "TreeDropLineThickness";
 
-    private readonly TextBlock role = new();
+    private readonly TextBlockShadowed role = new();
     private readonly Border label = new() { IsVisible = false };
 
     private TreeAddLine? line;

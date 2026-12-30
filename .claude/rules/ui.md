@@ -46,12 +46,12 @@ A control never sets the space around itself. Its parent sets it.
   The entry ends `SpacingIcons` after the last button. The triangle and the kind icon are parts of the content panel.
   A popup of entries has the inset `PaddingPopup`. A `PopupCard` of text has `PaddingSection`, and its class `entries`
   gives it `PaddingPopup`. The content of a popup sets no padding of its own.
-- The text is `SpacingContent` after an icon, as every part.
+- A text is a `TextBlockShadowed`, never a plain `TextBlock` (`TextShadowRuleTests`). It is `SpacingContent` after an icon, as every part.
 - A part that hides takes its gap with it: a margin on that part, from `GapStartSM`, `GapStartMD`, `GapEndSM` or `GapEndMD`.
 - An exception is a line in `Allowed` of `SizeLiteralTests`, with its reason. There is no other way to keep a number.
   The test checks numbers only. A margin from a token passes it, and it is still a finding on any other part.
 - A view never repeats a value that a style or the default of Avalonia already gives: the `Foreground` and the
-  `VerticalAlignment` of a `TextBlock`, `Stretch`, a root `StackPanel` with `SpacingMD`. `StyleCopyTests` fails on a copy.
+  `VerticalAlignment` of a `TextBlockShadowed`, `Stretch`, a root `StackPanel` with `SpacingMD`. `StyleCopyTests` fails on a copy.
 - Check: `GapRuleTests` opens every view, every page of the Preferences and every item in the inspector. It measures the gaps that the eye sees,
   also down to the border, and finds a section that is cut at its sides.
   `StitchedSettingsTests` fails on two settings that share a line. `StackGapTests` fails on a plain vertical

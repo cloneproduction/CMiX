@@ -17,6 +17,7 @@ using CMiX.UI.Areas.Menus;
 using CMiX.UI.Areas.Splitting;
 using CMiX.UI.Areas.Tree;
 using CMiX.UI.Controls.Number;
+using CMiX.UI.Controls.Texts;
 using CMiX.UI.Converters;
 using CMiX.UI.KeyHints;
 using CMiX.UI.Menus;
@@ -230,7 +231,7 @@ public class PanelAreasTests
     {
         using var areas = Show(0.3);
 
-        var key = Assert.IsType<TextBlock>(areas.HostOf(areas.Tabs).Child);
+        var key = Assert.IsType<TextBlockShadowed>(areas.HostOf(areas.Tabs).Child);
         Assert.Equal("Tabs", key.Text);
 
         areas.Tabs.Key = "Layers";

@@ -39,7 +39,7 @@ come from the value editors of vvvv:
 | `Toggles` | on or off; `ToggleButtonPopup` is a `ToggleButton` that owns its dropdown | `ToggleButtonCaptioned`, `ToggleButtonCMiX`, `ToggleButtonPopup`, `CheckMark` |
 | `Buttons` | a press | `ButtonCaptioned`, `ButtonIcon`, `ButtonMomentary`, `ButtonSurface`, `ButtonSort` (the name of a column that sorts; its `Direction` is `None`, `Down` or `Up`) |
 | `Choices` | one item of a fixed list | `ComboBoxCaptioned`, `ComboBoxCMiX`, `ComboBoxSearch`, `ListBoxCaptioned` |
-| `Texts` | text or an address | `TextBoxEditable`, `TextBoxIP`, `TextBoxResizable`, `IpAddressOnly`, `SelectOnFocus`, `TextBlockTrimmed` |
+| `Texts` | text or an address | `TextBoxEditable`, `TextBoxIP`, `TextBoxResizable`, `IpAddressOnly`, `SelectOnFocus`, `TextBlockShadowed`, `TextBlockTrimmed` |
 | `Paths` | a file or a folder | `ComboBoxPath` |
 | `ColorPicker` | a color | `SelectorColor`, `ColorPickerFull`, `ColorPickerWheel`, `ColorPickerSliders` |
 | `ColorRamp` | the stops of a gradient | `EditorRamp`, `RampEdit`, `RampStop` |
@@ -257,7 +257,12 @@ own XAML, for example `Title="{Binding Name.Value}"`. The test
   a modulator that the pointer is over its panel, because the library panel knows no
   modulator.
 
-Use `TextBlockTrimmed` instead of `TextBlock` for a name that can be long, such as the name
+Use `TextBlockShadowed` for a text, never a plain `TextBlock`. It draws its shadow itself, as a second copy of the letters one
+screen pixel lower (`TextShadow`). `AppIcon` and `TextOutlined` do the same. The other texts, an `AccessText` and the text of a
+`TextBox`, have the shadow as an effect. Each effect costs a layer of the graphics card, and a control that has an effect loses
+the clip of its panel for its children. `TextShadowRuleTests` keeps this rule.
+
+Use `TextBlockTrimmed` instead of `TextBlockShadowed` for a name that can be long, such as the name
 of a file, a folder or a prefab. The text stays on one line and ends with "..." when it does
 not fit. The full text shows on hover, but only while the text is cut. `ToolTipText` replaces
 the hover text, for example with the whole path of a file.

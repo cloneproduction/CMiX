@@ -9,6 +9,7 @@ using Avalonia.Data;
 using Avalonia.Data.Converters;
 using Avalonia.Input;
 using Avalonia.Layout;
+using CMiX.UI.Controls.Texts;
 using CMiX.UI.Language;
 
 namespace CMiX.UI.KeyHints;
@@ -74,7 +75,7 @@ public class KeyHintStrip : Border
     {
         line.Children.Clear();
         if (!string.IsNullOrEmpty(Content?.Title))
-            line.Children.Add(new TextBlock { Text = UiText.ToUpper(Content.Title) });
+            line.Children.Add(new TextBlockShadowed { Text = UiText.ToUpper(Content.Title) });
 
         foreach (var hint in Content?.Hints ?? [])
         {
@@ -92,12 +93,12 @@ public class KeyHintStrip : Border
             for (var i = 0; i < hint.Keys.Count; i++)
             {
                 if (i > 0)
-                    item.Children.Add(Block(new TextBlock { Text = KeySeparator }, wordsBrush));
+                    item.Children.Add(Block(new TextBlockShadowed { Text = KeySeparator }, wordsBrush));
 
-                item.Children.Add(Block(new TextBlock { [!TextBlock.TextProperty] = KeyBinding(hint.Keys[i]) }, keyBrush));
+                item.Children.Add(Block(new TextBlockShadowed { [!TextBlock.TextProperty] = KeyBinding(hint.Keys[i]) }, keyBrush));
             }
 
-            item.Children.Add(Block(new TextBlock { [!TextBlock.TextProperty] = UiText.Binding(WordsContext + hint.Words) }, wordsBrush));
+            item.Children.Add(Block(new TextBlockShadowed { [!TextBlock.TextProperty] = UiText.Binding(WordsContext + hint.Words) }, wordsBrush));
             line.Children.Add(item);
         }
     }
