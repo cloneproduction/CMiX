@@ -55,6 +55,7 @@ Read this before you build something new. Each row says what you need, in the wo
 | The frame of a graph | `GraphFrame`, on `EditorGraphBase` |
 | A graph of the last values, read only | `GraphHistory` |
 | A card of text in a popup | `PopupCard` |
+| A dialog in the middle of the window: an icon, lines of text, a row of buttons | `DialogFrame` |
 | Areas that the user splits | `PanelAreas` |
 | The title bar, the footer, the key hints of a window | `PanelTitleBar`, `PanelFooter`, `KeyHintStrip` |
 

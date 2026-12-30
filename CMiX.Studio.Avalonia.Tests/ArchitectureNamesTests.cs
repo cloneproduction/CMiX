@@ -10,7 +10,7 @@ using Xunit;
 
 namespace CMiX.Studio.Avalonia.Tests;
 
-// Each name in backticks in ARCHITECTURE.md exists in the code. A span with a placeholder, as <Name>Model.cs, is not a name.
+// Each name in backticks in ARCHITECTURE.md and in docs/parts.md exists in the code. A span with a placeholder, as <Name>Model.cs, is not a name.
 public class ArchitectureNamesTests
 {
     private static readonly Regex Span = new("`([^`\r\n]+)`");
@@ -44,15 +44,17 @@ public class ArchitectureNamesTests
 
     private static IEnumerable<string> WordsOf(string text) => Word.Matches(text).Select(match => match.Value);
 
-    [Fact]
-    public void Names_OfTheDocument_ExistInTheCode()
+    [Theory]
+    [InlineData("ARCHITECTURE.md")]
+    [InlineData("docs/parts.md")]
+    public void Names_OfTheDocument_ExistInTheCode(string path)
     {
-        var document = File.ReadAllText(Path.Combine(SourceTree.Root(), "ARCHITECTURE.md"));
+        var document = File.ReadAllText(Path.Combine(SourceTree.Root(), path));
         var words = WordsOfTheCode();
 
         var missing = NamesIn(document).Where(name => !words.Contains(name)).ToList();
 
-        Assert.True(missing.Count == 0, "ARCHITECTURE.md names what the code does not have: " + string.Join(", ", missing));
+        Assert.True(missing.Count == 0, path + " names what the code does not have: " + string.Join(", ", missing));
     }
 
     [Theory]
