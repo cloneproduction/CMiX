@@ -82,6 +82,35 @@ public class UpdateOrderProcessorTests
     }
 
     [Fact]
+    public void OrderedIds_AHiddenModulatorAndAModulatorMutedBySolo_KeepTheirPlace()
+    {
+        var provider = TestServiceProviderFactory.Create();
+        var processor = provider.GetRequiredService<UpdateOrderProcessor>();
+        var visibility = provider.GetRequiredService<VisibilityProcessor>();
+        var repository = provider.GetRequiredService<ControlRepository>();
+        var collectionManager = provider.GetRequiredService<CollectionManager>();
+        var factory = provider.GetRequiredService<ControlFactory>();
+        var modifier = factory.Create(typeof(AlphaModifier));
+        var modulators = new[] { typeof(LFOModulator), typeof(CurveModulator) }
+            .Select(type => (IModulator)factory.Create(type)).ToList();
+        repository.AddControl(modifier, collectionManager);
+        foreach (var modulator in modulators)
+        {
+            collectionManager.ManagerData.Items.Add(modulator);
+            repository.AddControl(modulator, collectionManager);
+        }
+        var before = processor.OrderedIds;
+
+        modulators[0].Hidden.Value = true;
+        Assert.True(visibility.IsHidden(modulators[0].ID));
+        Assert.Equal(before, processor.OrderedIds);
+
+        modulators[0].Solo.Value = true;
+        Assert.True(visibility.IsMutedBySolo(modulators[1].ID));
+        Assert.Equal(before, processor.OrderedIds);
+    }
+
+    [Fact]
     public void OrderedIds_FullscreenQuad_UpdatesAfterItsTextureSources()
     {
         var provider = TestServiceProviderFactory.Create();

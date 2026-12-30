@@ -14,14 +14,13 @@ using CMiX.Foundation;
 namespace CMiX.Core.Engine;
 
 // Keeps the ids of the prefabs that must update, in the order of the update.
-// A control that is no prefab is not in the list. A hidden prefab is not in the list. OrderedIds is a new array after each change, so another thread can read it without a lock.
+// All the modulators come first, so a modifier reads the value of the same frame. A hidden modulator is in the list, because a value can still read it.
+// The other prefabs are in the list when they are not hidden. OrderedIds is a new array after each change, so another thread can read it without a lock.
 public class UpdateOrderProcessor
 {
-    // The first row updates first. The kinds in one row have no order between them.
-    // The modulators update before the modifiers, so a modifier reads the value of the same frame.
+    // The order after the modulators. The first row updates first. The kinds in one row have no order between them.
     private static readonly Type[][] UpdateOrder =
     [
-        [typeof(IModulator)],
         [typeof(IModifier)],
         [typeof(ITextureSource)],
         [typeof(IModelEntity), typeof(LightEntity), typeof(Camera)],
@@ -44,7 +43,7 @@ public class UpdateOrderProcessor
 
     public IReadOnlyList<Guid> OrderedIds { get; private set; } = [];
 
-    // The last row is tested first, so a control that fits two rows gets the later one. A control of no known kind updates first.
+    // The last row is tested first, so a control that fits two rows gets the later one. A control of no known kind updates before the rows.
     private static int Position(IControl control)
     {
         for (var row = UpdateOrder.Length - 1; row >= 0; row--)
@@ -54,11 +53,15 @@ public class UpdateOrderProcessor
         return -1;
     }
 
-    private void Refresh() =>
-        OrderedIds = repository.Controls
-            .OfType<IPrefab>()
+    private void Refresh()
+    {
+        var prefabs = repository.Controls.OfType<IPrefab>().ToList();
+        var modulators = prefabs.OfType<IModulator>().ToList();
+        var shownPrefabs = prefabs
+            .Except(modulators)
             .Where(prefab => !visibility.IsHidden(prefab.ID))
-            .OrderBy(Position)
-            .Select(prefab => prefab.ID)
-            .ToArray();
+            .OrderBy(Position);
+
+        OrderedIds = [.. modulators.Concat(shownPrefabs).Select(prefab => prefab.ID)];
+    }
 }
