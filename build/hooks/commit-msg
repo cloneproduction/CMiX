@@ -1,0 +1,23 @@
+#!/bin/sh
+# Refuses a commit message that breaks the commit rules of .claude/CLAUDE.md.
+subject=$(sed -n 1p "$1")
+body=$(sed 1d "$1" | grep -v '^#' | grep -v '^[[:space:]]*$')
+
+refuse() {
+    echo "commit-msg: $1" >&2
+    echo "Correct it: $2" >&2
+    exit 1
+}
+
+if grep -q -e "$(printf '\342\200\223')" -e "$(printf '\342\200\224')" "$1"; then
+    refuse "The message holds an em dash or an en dash." "Use a comma, a colon or a new sentence."
+fi
+
+case "$subject" in
+    Merge*|Revert*) ;;
+    *) [ -z "$body" ] || refuse "The message has more than one line." "Keep the first line only. No body and no trailer." ;;
+esac
+
+if echo "$body" | grep -qi -- '-by:'; then
+    refuse "The message holds a trailer." "Remove the line. CMiX has no attribution line."
+fi
