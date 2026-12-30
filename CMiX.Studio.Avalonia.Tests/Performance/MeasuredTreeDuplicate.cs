@@ -17,13 +17,10 @@ internal sealed class MeasuredTreeDuplicate(MeasuredScreen screen)
         IReadOnlyList<IControl> before = [.. list.ManagerData.Items];
         return
         [
-            new()
-            {
-                Project = screen.Project.Name,
-                Name = $"Duplicate {name}",
-                Prepare = _ => Ready(item),
-                Act = _ => screen.Run(screen.Tree.DuplicateItemByKeyCommand),
-                Check = _ =>
+            .. ActionMeasure.InTwoParts(screen.Project.Name, $"Duplicate {name}",
+                _ => Ready(item),
+                () => MeasuredScreen.Execute(screen.Tree.DuplicateItemByKeyCommand),
+                _ =>
                 {
                     var copy = Assert.Single(list.ManagerData.Items.Except(before));
                     Assert.Equal(before.ToList().IndexOf(item) + 1, list.ManagerData.Items.IndexOf(copy));
@@ -32,20 +29,15 @@ internal sealed class MeasuredTreeDuplicate(MeasuredScreen screen)
                     Assert.Same(screen.NodeOf(copy), screen.Tree.SelectedNode);
                     Assert.Same(screen.NodeOf(copy), screen.Tree.InspectedNode);
                     screen.AssertShowsTheProject();
-                },
-            },
-            new()
-            {
-                Project = screen.Project.Name,
-                Name = $"Undo the duplicate of {name}",
-                Prepare = _ => screen.Settle(),
-                Act = _ => screen.Undo(),
-                Check = _ =>
+                }),
+            .. ActionMeasure.InTwoParts(screen.Project.Name, $"Undo the duplicate of {name}",
+                _ => screen.Settle(),
+                () => MeasuredScreen.Execute(screen.ViewModel.UndoCommand),
+                _ =>
                 {
                     Assert.Equal(before, list.ManagerData.Items);
                     screen.AssertShowsTheProject();
-                },
-            },
+                }),
         ];
     }
 

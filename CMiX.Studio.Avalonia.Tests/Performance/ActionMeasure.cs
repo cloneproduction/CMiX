@@ -3,6 +3,7 @@
 
 using System.Diagnostics;
 using System.Globalization;
+using Avalonia.Threading;
 using CMiX.Studio.Avalonia.Tests.Support;
 
 namespace CMiX.Studio.Avalonia.Tests.Performance;
@@ -37,6 +38,24 @@ internal sealed class ActionMeasure
             return Path.Combine(ResultFolder, $"measures-{process.StartTime:yyyyMMdd-HHmmss}.tsv");
         }
     }
+
+    // Two lines for one action. The first line ends when the first frame can draw and the next input can run. The second line holds
+    // the work that waits for it, as the bodies of the cards. The action runs no jobs of its own.
+    public static IReadOnlyList<ActionMeasure> InTwoParts(string project, string name, Action<int> prepare, Action act, Action<int> check) =>
+    [
+        new()
+        {
+            Project = project,
+            Name = $"{name}, until the first frame",
+            Prepare = prepare,
+            Act = _ =>
+            {
+                act();
+                Dispatcher.UIThread.RunJobs(DispatcherPriority.Input);
+            },
+        },
+        new() { Project = project, Name = $"{name}, until every card shows", Act = _ => TestServiceProviderFactory.Pump(), Check = check },
+    ];
 
     public MeasureResult Run() => RunInTurn([this])[0];
 

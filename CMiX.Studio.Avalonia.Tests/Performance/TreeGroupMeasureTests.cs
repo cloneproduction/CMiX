@@ -65,7 +65,10 @@ public class TreeGroupMeasureTests
                         Assert.Same(screen.NodeOf(group), screen.Tree.InspectedNode);
                         screen.AssertShowsTheProject();
                     }),
-                Measure($"Undo the group of {grouped.Count} layers", _ => screen.Settle(), screen.Undo, _ => AssertIsBack()),
+                .. ActionMeasure.InTwoParts(screen.Project.Name, $"Undo the group of {grouped.Count} layers",
+                    _ => screen.Settle(),
+                    () => MeasuredScreen.Execute(screen.ViewModel.UndoCommand),
+                    _ => AssertIsBack()),
             ]);
         }
 

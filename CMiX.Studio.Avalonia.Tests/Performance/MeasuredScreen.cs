@@ -151,9 +151,15 @@ internal sealed class MeasuredScreen : IDisposable
     // The command of a key or of a button, and the layout that it causes.
     public void Run(ICommand command)
     {
+        Execute(command);
+        TestServiceProviderFactory.Pump();
+    }
+
+    // The command alone. The layout that it causes waits.
+    public static void Execute(ICommand command)
+    {
         Assert.True(command.CanExecute(null));
         command.Execute(null);
-        TestServiceProviderFactory.Pump();
     }
 
     // The command of Ctrl+Z.

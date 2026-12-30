@@ -47,13 +47,16 @@ public class InspectorMeasureTests
         private readonly Layer layer = MeasuredScreen.LayersOf(screen.Compositions[0])[0];
         private readonly Layer other = MeasuredScreen.LayersOf(screen.Compositions[0])[1];
 
+        private MeasuredScreen Screen => screen;
+
         private ContentControl Editor => screen.Inspector.FindControl<ContentControl>("editor")!;
 
         private ActionMeasure ClickAnEntity => ClickOfTheSameKind("an entity, after another entity", EntityOf(layer), EntityOf(other));
         private ActionMeasure ClickAFilter => ClickOfAnotherKind("a filter, after an entity", EntityOf(other), FilterOf<Blur>(other));
-        private ActionMeasure ClickAFilterWithModulators =>
-            ClickOfTheSameKind("a filter with 2 modulators, after another filter", FilterOf<Blur>(other), FilterOf<Wave>(other));
-        private ActionMeasure ClickALayer => ClickOfAnotherKind("a layer, after a filter with 2 modulators", FilterOf<Wave>(other), other);
+        private IReadOnlyList<ActionMeasure> ClickAFilterWithModulators =>
+            ClickThatShowsCards("a filter with 2 modulators, after another filter", FilterOf<Blur>(other), FilterOf<Wave>(other), 0);
+        private IReadOnlyList<ActionMeasure> ClickALayer =>
+            ClickThatShowsCards("a layer, after a filter with 2 modulators", FilterOf<Wave>(other), other, 1);
         private ActionMeasure ClickAnEntityAfterALayer => ClickOfAnotherKind("an entity, after a layer", other, EntityOf(layer));
 
         public void Run()
@@ -66,7 +69,7 @@ public class InspectorMeasureTests
             }
 
             // Each click starts from the item of the click before it.
-            run([ClickAnEntity, ClickAFilter, ClickAFilterWithModulators, ClickALayer, ClickAnEntityAfterALayer]);
+            run([ClickAnEntity, ClickAFilter, .. ClickAFilterWithModulators, .. ClickALayer, ClickAnEntityAfterALayer]);
             MeasureClickOnAModulator();
             MeasureOpen("the Material section of an entity", EntityOf(layer), () => SectionOf("Material"));
             MeasureOpen("the Transform section of a filter", FilterOf<Blur>(layer), () => SectionOf("Transform"));
@@ -86,34 +89,65 @@ public class InspectorMeasureTests
 
         private ActionMeasure ClickOfAnotherKind(string name, IControl shown, IControl clicked) => Click(name, shown, clicked, 1);
 
-        // An item of the same kind takes the view that shows. Another item gets a new view. Two filters are of one kind: only the view in it is new.
         private ActionMeasure Click(string name, IControl shown, IControl clicked, int newViews)
         {
-            var node = screen.NodeOf(clicked);
-            var viewsBefore = 0;
-            var point = default(Point);
-            return Measure($"Click {name}",
+            var click = new EntryClick(this, shown, clicked, newViews);
+            return Measure($"Click {name}", click.Prepare,
                 () =>
                 {
-                    if (!ReferenceEquals(shown, Editor.Content))
-                        Inspect(shown);
-                    AssertShows(shown);
-                    screen.UndoManager.Clear();
-                    point = screen.PointAt(node);
-                    viewsBefore = screen.Inspector.EditorViewsBuilt;
-                },
-                () =>
-                {
-                    screen.Input.MiddleClick(point);
+                    click.Act();
                     TestServiceProviderFactory.Pump();
-                },
-                () =>
+                }, click.Check);
+        }
+
+        // The item has cards, so the first frame and the bodies of the cards have a line each.
+        private IReadOnlyList<ActionMeasure> ClickThatShowsCards(string name, IControl shown, IControl clicked, int newViews)
+        {
+            var click = new EntryClick(this, shown, clicked, newViews);
+            return ActionMeasure.InTwoParts(screen.Project.Name, $"Click {name}, open tree", _ => click.Prepare(), click.Act,
+                _ =>
                 {
-                    Assert.Same(node, screen.Tree.SelectedNode);
-                    Assert.Same(node, screen.Tree.InspectedNode);
-                    Assert.Equal(viewsBefore + newViews, screen.Inspector.EditorViewsBuilt);
-                    AssertShows(clicked);
+                    click.Check();
+                    AssertShowsTheBodyOfEachCard();
                 });
+        }
+
+        private void AssertShowsTheBodyOfEachCard()
+        {
+            var cards = Editor.GetVisualDescendants().OfType<Card>().ToList();
+            Assert.NotEmpty(cards);
+            Assert.All(cards, card => Assert.Contains(card.GetVisualDescendants().OfType<UserControl>(),
+                view => ReferenceEquals(view.DataContext, card.DataContext) && MeasuredInspector.IsShown(view)));
+        }
+
+        // A middle click on the entry of an item, while the inspector shows another item. An item of the same kind takes the view that shows.
+        // Another item gets a new view. Two filters are of one kind: only the view in it is new.
+        private sealed class EntryClick(Measures measures, IControl shown, IControl clicked, int newViews)
+        {
+            private readonly MeasuredScreen screen = measures.Screen;
+            private int viewsBefore;
+            private Point point;
+
+            public void Prepare()
+            {
+                if (!ReferenceEquals(shown, measures.Editor.Content))
+                    measures.Inspect(shown);
+                measures.AssertShows(shown);
+                screen.UndoManager.Clear();
+                point = screen.PointAt(screen.NodeOf(clicked));
+                viewsBefore = screen.Inspector.EditorViewsBuilt;
+            }
+
+            public void Act() => screen.Input.MiddleClick(point);
+
+            public void Check()
+            {
+                var node = screen.NodeOf(clicked);
+                Assert.Same(node, screen.Tree.SelectedNode);
+                Assert.Same(node, screen.Tree.InspectedNode);
+                Assert.Equal(viewsBefore + newViews, screen.Inspector.EditorViewsBuilt);
+                measures.AssertShows(clicked);
+            }
         }
 
         // A modulator has no entry in the tree. A click on the name of its card selects it in the inspector.
