@@ -1,0 +1,95 @@
+# Find a part
+
+Read this before you build something new. Each row says what you need, in the words of the use.
+`PartsListTests` and `ArchitectureNamesTests` keep the names true.
+
+## A value in a view
+
+| I need | The part |
+|---|---|
+| A number that takes modulators: from 0 to 1, else any other | `SliderModulatable`, `DragValueModulatable`, `DragValueIntegerModulatable` |
+| A vector that takes modulators | `VectorModulatable` |
+| An on or off, or a press, that takes modulators | `ToggleButtonModulatable`, `ButtonMomentaryModulatable` |
+| A number with no modulator | `SliderCMiX`, `DragValue`, `DragValueInteger` |
+| Two numbers on one line, as a start and an end | `RangeValue` |
+| Several numbers with no modulator | `EditorVector2`, `EditorVector3`, `EditorInteger2` |
+| An on or off for each of X, Y and Z | `SelectorAxis3` |
+| A toggle, alone or with a caption | `ToggleButtonCMiX`, `ToggleButtonCaptioned` |
+| One item of a short list | `ComboBoxCaptioned`, `ListBoxCaptioned`, and `ComboBoxCMiX` with no caption |
+| One item of a long list, with a search | `ListPickerSearch`, `ListGroupedSearch` for groups, `ListPicker` with no search |
+| A color | `SelectorColor`, and `ColorPickerFull` for the open picker |
+| A gradient, a curve, a step pattern | `EditorRamp`, `EditorCurve`, `EditorSteps` |
+| A file or a folder | `ComboBoxAssetPath` for an asset, else `ComboBoxPath` |
+| A texture as an input | `SelectorTexture` |
+| A name that the user can edit | `TextBoxEditable` |
+| A text of several lines, an IP address, a key gesture | `TextBoxResizable`, `TextBoxIP`, `TextBoxKeyGesture` |
+| A search field | `TextBoxSearch` |
+
+## A button, a text, an icon
+
+| I need | The part |
+|---|---|
+| A button with a text, with an icon, or held down | `ButtonCaptioned`, `ButtonIcon`, `ButtonMomentary` |
+| The name of a column that sorts | `ButtonSort` |
+| A button that opens a dropdown | `ToggleButtonPopup` |
+| An icon, the triangle that opens a thing | `AppIcon`, `Chevron` |
+| An icon and a name, an icon and a centered content | `ContentIconName`, `ContentIconLead` |
+| A name that can be too long | `TextBlockTrimmed` |
+| A text that shows the letters of a search | `TextBlockHighlighted` |
+| A text with an outline, over a picture | `TextOutlined` |
+
+## The layout
+
+| I need | The part |
+|---|---|
+| A line with a caption and a value | `ContentCaptioned` |
+| A value with a slot at each end | `ContentControlSlots` |
+| Rows, sections and lists of cards with the right gaps | `StackPanelSections` |
+| Fields that are one value and share one line | `StackPanelPositioned`, `DockPanelPositioned`, `UniformGridPositioned` |
+| A surface with the corners of its place | `BorderPositioned` |
+| A body with a background behind rows: in a section, in a card, or alone | `PanelSectionBody`, alone with the class `block` |
+| A section that opens and closes | `ExpanderIndented`, and `PanelCollapse` for the animation only |
+| The parts of a box of 24 | `DockPanelContent` |
+| The content of an entry or of a header | `EntryContent` |
+| The icon buttons at the end of an entry | `StackPanelIcons` |
+| The frame of a graph | `GraphFrame`, on `EditorGraphBase` |
+| A graph of the last values, read only | `GraphHistory` |
+| A card of text in a popup | `PopupCard` |
+| Areas that the user splits | `PanelAreas` |
+| The title bar, the footer, the key hints of a window | `PanelTitleBar`, `PanelFooter`, `KeyHintStrip` |
+
+## A list
+
+| I need | The part |
+|---|---|
+| A list of cards that the user adds, removes and moves | `ListCard` with `Card`, and `ListCardModifier` in the Studio |
+| A list with the detail of the selected item | `ListBoxRepository` with `EntryIcon`, and `ListRepository` in the Studio |
+| A list of values of one type, with buttons on its right | `ListBoxEditable` |
+| A plain list | `ListBoxCMiX` |
+| A drag that moves an item in a list | `ListBoxReorder` |
+
+## In the code
+
+| I need | The part |
+|---|---|
+| A list with add, remove and move as undo steps | `PrefabManager` |
+| A value that a modulator can move | `ModulatableValue` |
+| The time of a thing that plays: beats or seconds | `Timing`, `Timebase` |
+| The master beat | `MasterBeat` |
+| The data of a graph editor and its Core value, kept the same | `EditSync` |
+| The running value of one drag | `DragRun` |
+| A temporary mode that a press outside ends | `IModeTemporary`, `PressEndsMode` |
+| The presets of the user | `PresetFiles` |
+| A message to the user | `Log` |
+
+## Candidates
+
+The same code in two places. The third use makes the part shared (skill `cmix-rename`).
+
+| Since | The code | The places | Uses |
+|---|---|---|---|
+
+## Refused
+
+| Date | The candidate | The reason of the owner |
+|---|---|---|

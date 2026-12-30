@@ -68,8 +68,8 @@ A schema in the chat follows these rules:
 - Documentation goes into docs/DEVELOPMENT.md. Four subjects have their own file in `docs`: `tree.md` (the project tree),
   `ui-library.md` (CMiX.UI), `popups.md` (the menus and the popups) and `sync.md` (the sync over Redis). Read only the
   file of the subject. README.md stays short. The other documentation files are
-  `ARCHITECTURE.md`, `CMiX.Core.Tests/README-redis.md` (the Redis tests), `CMiX.Engine/shaders/TextureFX/README.md`
-  (the shader library), `CMiX.Core/Shaders/README.md` (the enums of the shader pins), `docs/tiled-rendering.md`
+  `ARCHITECTURE.md`, `docs/parts.md` (find a part by its use), `CMiX.Core.Tests/README-redis.md` (the Redis tests),
+  `CMiX.Engine/shaders/TextureFX/README.md` (the shader library), `CMiX.Core/Shaders/README.md` (the enums of the shader pins), `docs/tiled-rendering.md`
   (tiled rendering), and in `CMiX.Hap`: `README.md` (the HAP player), `CMiX.Hap.Nodes/README.md` (its vvvv nodes),
   `CLAUDE.md` (its rules) and `THIRD-PARTY-NOTICES.md` (the notices of its borrowed code).
 - `ARCHITECTURE.md` holds no list of classes and no count of code. It says how to recognize a thing and where the code
