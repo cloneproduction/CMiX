@@ -32,6 +32,7 @@ $testsOfRule = @{
 $testsOfDocument = @{
     'ARCHITECTURE.md'                         = , 'ArchitectureNamesTests'
     'docs/parts.md'                           = 'ArchitectureNamesTests', 'PartsListTests'
+    '.claude/CLAUDE.md'                       = , 'AgentRulesSizeTests'
     'CMiX.Engine/shaders/TextureFX/README.md' = , 'PresetCoverageTests'
 }
 
