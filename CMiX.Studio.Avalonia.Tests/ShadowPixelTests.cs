@@ -7,11 +7,13 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 using Avalonia.Headless.XUnit;
+using Avalonia.Layout;
 using Avalonia.Media;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using CMiX.Studio.Avalonia.Tests.Support;
 using CMiX.UI.Controls.Parts;
+using CMiX.UI.Controls.Texts;
 using CMiX.UI.Entries;
 using Xunit;
 
@@ -25,6 +27,9 @@ public class ShadowPixelTests
     private const string Name = "Layer 1";
     private const int Tolerance = 8;
     private const double LeastCoverage = 0.5;
+
+    // Skia draws the edge of a black letter thinner than the edge of a light letter. A lost row of the shadow gives 32 or more.
+    private const int MostDifference = 26;
 
     private static DropShadowEffect Shadow => (DropShadowEffect)Application.Current!.FindResource("EffectTextShadow")!;
 
@@ -70,8 +75,10 @@ public class ShadowPixelTests
         var hidden = InkFrame.Capture(window);
         part.Opacity = 1;
         part.Effect = null;
+        TextShadow.SetBrush(part, null);
         var glyph = InkFrame.Capture(window);
         part.ClearValue(Visual.EffectProperty);
+        part.ClearValue(TextShadow.BrushProperty);
         var shadowed = InkFrame.Capture(window);
         window.Close();
 
@@ -95,5 +102,79 @@ public class ShadowPixelTests
                 Assert.True(Math.Abs(actual - expected) <= Tolerance, $"{partName}: column {x}, row {shadowRow}, channel {channel} is {actual}, the shadow is {expected:0}. The ink ends at row {lastRow}.");
             }
         }
+    }
+
+    private static Control Sample(string name) => name switch
+    {
+        "Text" => new TextBlockShadowed { Text = "Layer 12, Wave gjpq" },
+        "TwoLines" => new TextBlockShadowed { Text = "Two lines of text that wrap", Width = 100, TextWrapping = TextWrapping.Wrap },
+        "Centred" => new TextBlockShadowed { Text = "gjpq", Width = 100, TextAlignment = TextAlignment.Center },
+        "Padded" => new TextBlockShadowed { Text = "gjpq", Padding = new Thickness(8, 4) },
+        "Disabled" => new TextBlockShadowed { Text = "Layer gjpq", IsEnabled = false },
+        "TransparentInk" => new TextBlockShadowed { Text = "Layer gjpq", Foreground = new SolidColorBrush(Colors.White, 0.5) },
+        "InADimPart" => new Border { Opacity = 0.5, Child = new TextBlockShadowed { Text = "Layer gjpq" } },
+        _ => throw new ArgumentOutOfRangeException(nameof(name), name, null)
+    };
+
+    private static Window WindowOf(Control sample)
+    {
+        sample.Margin = new Thickness(12);
+        sample.HorizontalAlignment = HorizontalAlignment.Left;
+        sample.VerticalAlignment = VerticalAlignment.Top;
+        return new Window { Width = 200, Height = 80, Background = Brushes.Gray, Content = new Panel { Children = { sample } } };
+    }
+
+    private static int LargestDifference(InkFrame one, InkFrame other, double scale) =>
+        Enumerable.Range(0, (int)(200 * scale)).SelectMany(x => Enumerable.Range(0, (int)(80 * scale)).SelectMany(y =>
+            Enumerable.Range(0, 3).Select(channel => Math.Abs(one.Channel(x, y, channel) - other.Channel(x, y, channel))))).Max();
+
+    [AvaloniaTheory]
+    [InlineData("Text", 1)]
+    [InlineData("Text", 1.75)]
+    [InlineData("TwoLines", 1)]
+    [InlineData("TwoLines", 1.75)]
+    [InlineData("Centred", 1)]
+    [InlineData("Padded", 1.75)]
+    [InlineData("Disabled", 1)]
+    [InlineData("TransparentInk", 1)]
+    [InlineData("InADimPart", 1)]
+    [InlineData("InADimPart", 1.75)]
+    public void Render_ADrawnShadow_LooksLikeTheEffect(string name, double scale)
+    {
+        var sample = Sample(name);
+        var window = WindowOf(sample);
+        window.Show();
+        TestWindows.SetScale(window, scale);
+        var drawn = InkFrame.Capture(window);
+
+        var part = sample.GetSelfAndVisualDescendants().OfType<Control>().Single(control => TextShadow.GetBrush(control) is not null);
+        TextShadow.SetBrush(part, null);
+        var none = InkFrame.Capture(window);
+        part.Effect = Shadow;
+        var effect = InkFrame.Capture(window);
+        window.Close();
+
+        Assert.True(LargestDifference(none, effect, scale) > 0, "The effect draws no shadow. The test is broken.");
+        var difference = LargestDifference(drawn, effect, scale);
+        Assert.True(difference <= MostDifference, $"{name} at {scale}: the largest difference is {difference}.");
+    }
+
+    [AvaloniaFact]
+    public void Render_TheScaleChangesWhileTheWindowIsOpen_TheShadowIsOnePixelLower()
+    {
+        const double Scale = 1.75;
+        var changed = WindowOf(Sample("Text"));
+        changed.Show();
+        InkFrame.Capture(changed);
+        TestWindows.SetScale(changed, Scale);
+        var opened = WindowOf(Sample("Text"));
+        TestWindows.SetScale(opened, Scale);
+        opened.Show();
+
+        var difference = LargestDifference(InkFrame.Capture(changed), InkFrame.Capture(opened), Scale);
+        changed.Close();
+        opened.Close();
+
+        Assert.Equal(0, difference);
     }
 }

@@ -15,10 +15,11 @@ using Xunit;
 
 namespace CMiX.UI.Tests.Themes.Styles;
 
-// Every text of the UI has the shadow EffectTextShadow. Without the token, the text has no shadow.
+// Every text of the UI has one shadow: the copy that it draws with TextShadowBrush, else EffectTextShadow. Without the token, the text has no shadow.
 public class TextShadowTests
 {
     private const string Key = "EffectTextShadow";
+    private const string BrushKey = "TextShadowBrush";
 
     private static T Show<T>(T control) where T : Control
     {
@@ -36,6 +37,22 @@ public class TextShadowTests
         Assert.Equal(0, shadow.BlurRadius);
         Assert.Equal(Tokens.Get<Color>("Shade"), shadow.Color);
         Assert.Equal(Tokens.Get<double>("OpacityTextShadow"), shadow.Opacity);
+    }
+
+    private static void AssertDrawsTheTokenShadow(Visual visual)
+    {
+        var shadow = TextShadow.GetBrush(visual);
+
+        Assert.Null(visual.Effect);
+        Assert.Same(Tokens.Get<object>(BrushKey), shadow);
+        Assert.Equal(Tokens.Get<Color>("Shade"), shadow!.Color);
+        Assert.Equal(Tokens.Get<double>("OpacityTextShadow"), shadow.Opacity);
+    }
+
+    [AvaloniaFact]
+    public void Show_ATextBlockShadowed_DrawsTheTokenShadow()
+    {
+        AssertDrawsTheTokenShadow(Show(new TextBlockShadowed { Text = "Layer" }));
     }
 
     [AvaloniaFact]
@@ -94,6 +111,34 @@ public class TextShadowTests
 
         Assert.NotNull(shadowed.Effect);
         Assert.Equal(plain.Bounds.Size, shadowed.Bounds.Size);
+    }
+
+    [AvaloniaFact]
+    public void Show_ATextBlockShadowed_HasTheSizeOfATextBlock()
+    {
+        var shadowed = new TextBlockShadowed { Text = "Layer" };
+        var plain = new TextBlock { Text = "Layer" };
+        TestWindow.Show(new StackPanel { Children = { shadowed, plain } }, 300, 200);
+
+        Assert.Equal(plain.Bounds.Size, shadowed.Bounds.Size);
+    }
+
+    [AvaloniaFact]
+    public void Show_TheBrushIsNull_TheTextBlockShadowedHasNoShadow()
+    {
+        var resources = Application.Current!.Resources;
+        resources[BrushKey] = null;
+        try
+        {
+            var text = Show(new TextBlockShadowed { Text = "Layer" });
+
+            Assert.Null(TextShadow.GetBrush(text));
+            Assert.Null(text.Effect);
+        }
+        finally
+        {
+            resources.Remove(BrushKey);
+        }
     }
 
     [AvaloniaFact]

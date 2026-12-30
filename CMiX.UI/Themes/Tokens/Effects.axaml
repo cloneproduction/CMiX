@@ -12,6 +12,9 @@
         OffsetY="1"
         Opacity="{DynamicResource OpacityTextShadow}" />
 
+    <!-- The same shadow for a control that draws it itself (TextShadow.cs). It costs no layer of the graphics card. -->
+    <SolidColorBrush x:Key="TextShadowBrush" Color="{DynamicResource Shade}" Opacity="{DynamicResource OpacityTextShadow}" />
+
     <!-- The shadow of a popup: Shade at OpacityShadow, 2 down and a blur of 6, so it stays inside ShadowMargin (8) on every side. -->
     <BoxShadows x:Key="ShadowPopup">0 2 6 0 #80000000</BoxShadows>
 

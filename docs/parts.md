@@ -34,6 +34,7 @@ Read this before you build something new. Each row says what you need, in the wo
 | A button that opens a dropdown | `ToggleButtonPopup` |
 | An icon, the triangle that opens a thing | `AppIcon`, `Chevron` |
 | An icon and a name, an icon and a centered content | `ContentIconName`, `ContentIconLead` |
+| A text | `TextBlockShadowed`. A plain `TextBlock` is slow: its shadow is an effect |
 | A name that can be too long | `TextBlockTrimmed` |
 | A text that shows the letters of a search | `TextBlockHighlighted` |
 | A text with an outline, over a picture | `TextOutlined` |
