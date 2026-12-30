@@ -15,6 +15,7 @@ using CMiX.Studio.Avalonia.Tests.Support;
 using CMiX.UI.Controls.Parts;
 using CMiX.UI.Controls.Texts;
 using CMiX.UI.Entries;
+using CMiX.UI.Themes;
 using Xunit;
 
 namespace CMiX.Studio.Avalonia.Tests;
@@ -109,6 +110,12 @@ public class ShadowPixelTests
         "TwoLines" => new TextBlockShadowed { Text = "Two lines of text that wrap", Width = 100, TextWrapping = TextWrapping.Wrap },
         "ColouredRun" => new TextBlockHighlighted { Text = "Layer gjpq", HighlightText = "gj" },
         "Trimmed" => new TextBlockTrimmed { Text = "A long name of a layer that does not fit", Width = 120 },
+        "Outlined" => new TextOutlined { Text = "38", OutlineBrush = Brushes.DarkBlue, OutlineThickness = 2 },
+        "IconOfAGlyph" => new AppIcon { IconKey = "Visible" },
+        "IconOfAGeometry" => new AppIcon { IconKey = Icons.Geometries.Keys.First() },
+        "ChevronOpen" => new Chevron { IsOpen = true },
+        "ChevronClosed" => new Chevron(),
+        "ChevronClosedAfterItsText" => new Chevron { ClosedAngle = 90 },
         "Centred" => new TextBlockShadowed { Text = "gjpq", Width = 100, TextAlignment = TextAlignment.Center },
         "Padded" => new TextBlockShadowed { Text = "gjpq", Padding = new Thickness(8, 4) },
         "Disabled" => new TextBlockShadowed { Text = "Layer gjpq", IsEnabled = false },
@@ -138,6 +145,17 @@ public class ShadowPixelTests
     [InlineData("ColouredRun", 1.75)]
     [InlineData("Trimmed", 1)]
     [InlineData("Trimmed", 1.75)]
+    [InlineData("Outlined", 1)]
+    [InlineData("Outlined", 1.75)]
+    [InlineData("IconOfAGlyph", 1)]
+    [InlineData("IconOfAGlyph", 1.75)]
+    [InlineData("IconOfAGeometry", 1)]
+    [InlineData("IconOfAGeometry", 1.75)]
+    [InlineData("ChevronOpen", 1)]
+    [InlineData("ChevronClosed", 1)]
+    [InlineData("ChevronClosed", 1.75)]
+    [InlineData("ChevronClosedAfterItsText", 1)]
+    [InlineData("ChevronClosedAfterItsText", 1.75)]
     [InlineData("Centred", 1)]
     [InlineData("Padded", 1.75)]
     [InlineData("Disabled", 1)]
@@ -179,6 +197,47 @@ public class ShadowPixelTests
         var difference = LargestDifference(InkFrame.Capture(changed), InkFrame.Capture(opened), Scale);
         changed.Close();
         opened.Close();
+
+        Assert.Equal(0, difference);
+    }
+
+    [AvaloniaTheory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void Render_AChevronTurns_TheShadowStaysUnderIt(bool opens)
+    {
+        var turned = new Chevron { IsOpen = !opens };
+        var turnedWindow = WindowOf(turned);
+        turnedWindow.Show();
+        InkFrame.Capture(turnedWindow);
+        turned.Transitions = null;
+        turned.IsOpen = opens;
+        var openedWindow = WindowOf(new Chevron { IsOpen = opens });
+        openedWindow.Show();
+
+        var difference = LargestDifference(InkFrame.Capture(turnedWindow), InkFrame.Capture(openedWindow), 1);
+        turnedWindow.Close();
+        openedWindow.Close();
+
+        Assert.Equal(0, difference);
+    }
+
+    [AvaloniaFact]
+    public void Render_AnIconChangesItsKeyAndItsSize_TheShadowFollows()
+    {
+        var changed = new AppIcon { IconKey = "Visible" };
+        var changedWindow = WindowOf(changed);
+        changedWindow.Show();
+        InkFrame.Capture(changedWindow);
+        changed.IconKey = "Composition";
+        InkFrame.Capture(changedWindow);
+        changed.Size = 24;
+        var openedWindow = WindowOf(new AppIcon { IconKey = "Composition", Size = 24 });
+        openedWindow.Show();
+
+        var difference = LargestDifference(InkFrame.Capture(changedWindow), InkFrame.Capture(openedWindow), 1);
+        changedWindow.Close();
+        openedWindow.Close();
 
         Assert.Equal(0, difference);
     }

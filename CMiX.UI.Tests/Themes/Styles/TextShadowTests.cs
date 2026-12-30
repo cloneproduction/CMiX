@@ -80,15 +80,15 @@ public class TextShadowTests
     }
 
     [AvaloniaFact]
-    public void Show_ATextOutlined_HasTheTokenShadow()
+    public void Show_ATextOutlined_DrawsTheTokenShadow()
     {
-        AssertHasTheTokenShadow(Show(new TextOutlined { Text = "3" }));
+        AssertDrawsTheTokenShadow(Show(new TextOutlined { Text = "3" }));
     }
 
     [AvaloniaFact]
-    public void Show_AnAppIcon_HasTheTokenShadow()
+    public void Show_AnAppIcon_DrawsTheTokenShadow()
     {
-        AssertHasTheTokenShadow(Show(new AppIcon()));
+        AssertDrawsTheTokenShadow(Show(new AppIcon()));
     }
 
     [AvaloniaFact]

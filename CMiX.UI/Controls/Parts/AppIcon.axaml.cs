@@ -1,10 +1,13 @@
 // SPDX-FileCopyrightText: 2017-2026 CloneProduction Shanghai Company Limited and CMiX contributors
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
+using System.Linq;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Shapes;
 using Avalonia.Media;
+using Avalonia.VisualTree;
+using CMiX.UI.Controls.Texts;
 using CMiX.UI.Themes;
 using Material.Icons.Avalonia;
 
@@ -49,6 +52,7 @@ public partial class AppIcon : UserControl
     static AppIcon()
     {
         IconKeyProperty.Changed.AddClassHandler<AppIcon>((appIcon, e) => appIcon.OnIconKeyChanged(e));
+        AffectsRender<AppIcon>(IconKeyProperty, ForegroundProperty);
         CategoryBrushProperty.Changed.AddClassHandler<AppIcon>((appIcon, _) => appIcon.UpdateRolePseudoClasses());
     }
 
@@ -57,6 +61,27 @@ public partial class AppIcon : UserControl
         base.OnPropertyChanged(change);
         if (change.Property == IconState.IsMutedProperty)
             UpdateRolePseudoClasses();
+    }
+
+    protected override Size ArrangeOverride(Size finalSize)
+    {
+        InvalidateVisual();
+        return base.ArrangeOverride(finalSize);
+    }
+
+    // The control draws before its content, so the shadow is under the icon.
+    public override void Render(DrawingContext context)
+    {
+        base.Render(context);
+        if (TextShadow.GetBrush(this) is not { } shadow || Foreground is not { } ink)
+            return;
+        if (this.GetVisualDescendants().OfType<Path>().FirstOrDefault() is not { RenderedGeometry: { } shape } path)
+            return;
+        if (path.TransformToVisual(this) is not { } place)
+            return;
+
+        using (context.PushTransform(place * TextShadow.OffsetOf(this)))
+            context.DrawGeometry(TextShadow.Of(shadow, ink), null, shape);
     }
 
     private void UpdateRolePseudoClasses()

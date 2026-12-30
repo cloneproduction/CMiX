@@ -82,6 +82,7 @@ public class TextOutlined : Control
     private FormattedText? formatted;
     private Geometry? glyphs;
     private Pen? outline;
+    private Geometry? shape;
 
     static TextOutlined()
     {
@@ -96,10 +97,14 @@ public class TextOutlined : Control
         {
             formatted = null;
             glyphs = null;
+            shape = null;
         }
 
         if (change.Property == OutlineBrushProperty || change.Property == OutlineThicknessProperty)
+        {
             outline = null;
+            shape = null;
+        }
     }
 
     protected override Size MeasureOverride(Size availableSize)
@@ -114,12 +119,33 @@ public class TextOutlined : Control
         if (glyphs is null)
             return;
 
+        DrawShadow(context, glyphs);
         if (OutlineBrush is not null && OutlineThickness > 0)
         {
             outline ??= new Pen(OutlineBrush, OutlineThickness, lineJoin: PenLineJoin.Round);
             context.DrawGeometry(null, outline, glyphs);
         }
         context.DrawGeometry(Foreground, null, glyphs);
+    }
+
+    // One shape for the letters and their outline: two shapes make the shadow darker where they overlap.
+    private void DrawShadow(DrawingContext context, Geometry letters)
+    {
+        if (TextShadow.GetBrush(this) is not { } shadow || (OutlineBrush ?? Foreground) is not { } ink)
+            return;
+
+        shape ??= ShapeOf(letters);
+        using (context.PushTransform(TextShadow.OffsetOf(this)))
+            context.DrawGeometry(TextShadow.Of(shadow, ink), null, shape);
+    }
+
+    private Geometry ShapeOf(Geometry letters)
+    {
+        if (OutlineBrush is null || OutlineThickness <= 0)
+            return letters;
+
+        var widened = letters.GetWidenedGeometry(new Pen(Brushes.Black, OutlineThickness, lineJoin: PenLineJoin.Round));
+        return new CombinedGeometry(GeometryCombineMode.Union, letters, widened);
     }
 
     // The brush only makes the geometry: a null brush gives no geometry.
