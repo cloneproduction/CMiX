@@ -192,6 +192,26 @@ public class CurveModulatorTests
     }
 
     [Fact]
+    public async Task PlayheadAt_OnceWithAMessageFromBeforeThePlay_RunsFromTheStart()
+    {
+        await using var engine = CreateOnceWithTheEngine();
+
+        for (var round = 1; round <= 2; round++)
+        {
+            engine.Wait(1000);
+            engine.Receive(0.9999);
+            Assert.InRange(engine.Playhead, 0.999, 1);
+            engine.Wait(10);
+
+            ((CurveModulator)engine.Modulator).Play.ClickCommand.Execute(null);
+            Assert.Equal(0, engine.Playhead, 6);
+
+            engine.Wait(100);
+            Assert.Equal(0.2, engine.Playhead, 6);
+        }
+    }
+
+    [Fact]
     public async Task PlayheadAt_OnceThatTheEngineHoldsAtTheEnd_StaysAtTheEnd()
     {
         await using var engine = CreateOnceWithTheEngine();

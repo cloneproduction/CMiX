@@ -276,8 +276,8 @@ with two good numbers. A modulator calls it when the graph asks for the place of
 | LFO and Curve in Loop, in Beats | Nothing. They follow the beats of the engine. |
 
 When the messages stop, the last value stays. The line goes on from its place on the clock of the Studio, and a run in Once
-goes to the end and holds. The next message aligns it again. After a Resync with no message, the loops in Seconds and the
-step number start at 0. A Resync does not change a run in Once.
+goes to the end and holds. The next message aligns it again. After a Resync, the loops in Seconds and the step number
+start at 0 until a message comes that is newer than the Resync. A run in Once does the same after a Play, and a Resync does not change it.
 
 An engine that does not have this message sends no playhead, and the modulator runs on the clock of the Studio.
 

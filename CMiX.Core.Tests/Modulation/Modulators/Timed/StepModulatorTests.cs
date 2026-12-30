@@ -145,6 +145,25 @@ public class StepModulatorTests
         }
     }
 
+    [Fact]
+    public async Task PlayheadAt_BeatsWithAMessageFromBeforeTheResync_IsTheStepOfTheBeat()
+    {
+        await using var engine = new FakeEnginePlayheads(typeof(StepModulator));
+
+        for (var round = 1; round <= 2; round++)
+        {
+            engine.Wait(100);
+            PlayBeats(engine, 3.25);
+            engine.Receive(40.25);
+            AssertStepOfCycle(engine, 40);
+
+            engine.Resync();
+            engine.Wait(20);
+            PlayBeats(engine, 0.04);
+            AssertStepOfCycle(engine, 0);
+        }
+    }
+
     // The beat starts again at 0 with no Resync, so the last offset gives a cycle below 0.
     [Theory]
     [InlineData(StepDirection.Forward)]

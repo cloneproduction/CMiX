@@ -147,6 +147,29 @@ public class TimedModulatorBaseTests
     [Theory]
     [InlineData(typeof(LFOModulator))]
     [InlineData(typeof(CurveModulator))]
+    [InlineData(typeof(StepModulator))]
+    public async Task PlayheadAt_SecondsWithAMessageFromBeforeTheResync_StartsAtZero(Type type)
+    {
+        await using var engine = CreateInSeconds(type);
+
+        foreach (var loops in new[] { 3.25, 9.5 })
+        {
+            engine.Wait(100);
+            engine.Receive(loops);
+            AssertPlayed(engine, loops);
+
+            engine.Resync();
+            engine.Wait(20);
+            AssertPlayed(engine, 0.01);
+
+            engine.Wait(400);
+            AssertPlayed(engine, 0.21);
+        }
+    }
+
+    [Theory]
+    [InlineData(typeof(LFOModulator))]
+    [InlineData(typeof(CurveModulator))]
     public async Task PlayheadAt_BeatsWithTheEngine_IsThePhaseOfTheBeat(Type type)
     {
         await using var engine = new FakeEnginePlayheads(type);
@@ -170,7 +193,7 @@ public class TimedModulatorBaseTests
     public async Task PlayheadAt_InPause_AddsNoAge(Type type)
     {
         await using var engine = CreateInSeconds(type);
-        engine.Wait(100);
+        engine.Wait(1000);
         engine.Modulator.MasterBeat.Pause.Value = true;
 
         foreach (var loops in new[] { 3.98, 9.98 })

@@ -60,7 +60,7 @@ public class StepModulator : EasedModulatorBase
     // The two places are a few milliseconds apart, so the difference is a whole number after the round.
     private void TakeCycleOffset(double elapsedMilliseconds, double length)
     {
-        if (EnginePlayhead() is not { } playhead)
+        if (EnginePlayheadSince(ResyncMilliseconds, elapsedMilliseconds) is not { } playhead)
             return;
 
         var engineLoops = playhead.Cycle + playhead.Phase + playhead.AgeMilliseconds / length;

@@ -22,6 +22,8 @@ public class CurveModulator : TimedModulatorBase
         Play.Click += OnPlayClick;
     }
 
+    // The time of the last Play, and the start of the run. A playhead of the engine moves only the start.
+    private double _playedAtMilliseconds = double.NegativeInfinity;
     private double _playStartMilliseconds = double.NaN;
     private bool _playWaitsForClock;
 
@@ -33,7 +35,13 @@ public class CurveModulator : TimedModulatorBase
             _playWaitsForClock = true;
             return;
         }
-        _playStartMilliseconds = AnimatedDouble.ElapsedMilliseconds;
+        StartRun();
+    }
+
+    private void StartRun()
+    {
+        _playedAtMilliseconds = AnimatedDouble.ElapsedMilliseconds;
+        _playStartMilliseconds = _playedAtMilliseconds;
     }
 
     protected override void OnPropertyChanged(PropertyChangedEventArgs e)
@@ -42,7 +50,7 @@ public class CurveModulator : TimedModulatorBase
         if (e.PropertyName != nameof(AnimatedDouble) || AnimatedDouble is null || !_playWaitsForClock)
             return;
         _playWaitsForClock = false;
-        _playStartMilliseconds = AnimatedDouble.ElapsedMilliseconds;
+        StartRun();
     }
 
     // The place of the playhead on the curve, from 0 to 1, at a time of the clock of the Studio.
@@ -58,7 +66,7 @@ public class CurveModulator : TimedModulatorBase
         if (double.IsNaN(length) || length <= 0)
             return double.NaN;
 
-        if (EnginePlayhead() is { } playhead)
+        if (EnginePlayheadSince(_playedAtMilliseconds, elapsedMilliseconds) is { } playhead)
             _playStartMilliseconds = elapsedMilliseconds - playhead.AgeMilliseconds - playhead.Phase * length;
 
         if (double.IsNaN(_playStartMilliseconds))

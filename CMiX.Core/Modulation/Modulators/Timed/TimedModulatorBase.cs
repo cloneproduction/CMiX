@@ -68,7 +68,7 @@ public abstract partial class TimedModulatorBase : ModulatorBase, IDisposable, I
     // A place that the engine gave before the last Resync does not count.
     protected bool IsAfterResync(double takenAtMilliseconds) => takenAtMilliseconds > ResyncMilliseconds;
 
-    private double ResyncMilliseconds => AnimatedDouble?.ResyncMilliseconds ?? 0;
+    protected double ResyncMilliseconds => AnimatedDouble?.ResyncMilliseconds ?? 0;
 
     private void TakeStart(double elapsedMilliseconds)
     {
@@ -76,18 +76,21 @@ public abstract partial class TimedModulatorBase : ModulatorBase, IDisposable, I
             return;
 
         var length = Timing.LengthMilliseconds(AnimatedDouble);
-        if (!(length > 0) || EnginePlayhead() is not { } playhead)
+        if (!(length > 0) || EnginePlayheadSince(ResyncMilliseconds, elapsedMilliseconds) is not { } playhead)
             return;
 
         _startMilliseconds = elapsedMilliseconds - playhead.AgeMilliseconds - (playhead.Cycle + playhead.Phase) * length;
         _startTakenAt = elapsedMilliseconds;
     }
 
-    // The playhead of the engine, or null. In Pause the engine holds, so the age does not count.
-    protected ModulatorPlayhead EnginePlayhead()
+    // The playhead of the engine, or null when its message came before the start. In Pause the engine holds, so the returned age is 0.
+    protected ModulatorPlayhead EnginePlayheadSince(double startMilliseconds, double elapsedMilliseconds)
     {
         var playhead = _playheads.PlayheadOf(ID);
-        if (playhead is null || _masterBeat is not { Pause.Value: true })
+        if (playhead is null || elapsedMilliseconds - playhead.AgeMilliseconds <= startMilliseconds)
+            return null;
+
+        if (_masterBeat is not { Pause.Value: true })
             return playhead;
 
         return playhead with { AgeMilliseconds = 0 };
