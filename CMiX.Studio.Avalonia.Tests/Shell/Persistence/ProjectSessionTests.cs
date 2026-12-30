@@ -1,14 +1,18 @@
 using Avalonia.Headless.XUnit;
+using Avalonia.Threading;
 using CMiX.Core.Compositing;
 using CMiX.Core.Engine;
 using CMiX.Core.Tests.Support;
 using CMiX.Core.Texturing.Sources;
+using CMiX.Foundation.Networking;
 using CMiX.Foundation.Networking.Messages;
+using CMiX.Foundation.Networking.Store;
 using CMiX.Foundation.Undo;
 using CMiX.Studio.Avalonia.Shell.Persistence;
 using CMiX.Studio.Avalonia.Shell.Windows;
 using CMiX.Studio.Avalonia.Tests.Support;
 using Microsoft.Extensions.DependencyInjection;
+using VL.Serialization.MessagePack;
 using Xunit;
 
 namespace CMiX.Studio.Avalonia.Tests.Shell.Persistence;
@@ -170,6 +174,55 @@ public class ProjectSessionTests : IDisposable
 
             Assert.All(CompositionsOf(viewModel), composition => Assert.Contains(composition.ID, visibility.VisibleIds));
         }
+    }
+
+    // One refresh is for the project and one is for the lists of the tabs.
+    [AvaloniaFact]
+    public async Task SnapshotApplied_OverThreeTextures_RefreshesTheVisibilityOneTimeForTheLists()
+    {
+        var store = new InMemorySyncStore();
+        var (provider, _, viewModel) = windows.ShowMainWindow(services => services.AddSingleton<Func<SyncOptions, ISyncStore>>(_ => _ => store));
+        using var peer = provider.GetRequiredService<SyncPeer>();
+        peer.StartAsStudio(provider.GetRequiredService<ControlMessenger>(), action => Dispatcher.UIThread.Post(action), SyncOptions.Defaults);
+        await WaitUntil(() => peer.IsJoined);
+        viewModel.Project.CompositionManager.AddItem(typeof(Composition));
+        var model = provider.GetRequiredService<ProjectSession>().CaptureProject();
+        var visibility = provider.GetRequiredService<VisibilityProcessor>();
+        var raised = 0;
+        visibility.Changed += () => raised++;
+        var raisedAtSnapshots = new List<int>();
+        // The session handles the snapshot before this handler.
+        peer.SnapshotApplied += (_, _) => raisedAtSnapshots.Add(raised);
+
+        for (var call = 1; call <= 2; call++)
+        {
+            for (var i = 0; i < 3; i++)
+                viewModel.TextureManager.AddItem(typeof(CheckerBoard));
+            raised = 0;
+
+            await store.AppendAsync(SnapshotOfAnotherPeer(model));
+            await WaitUntil(() => raisedAtSnapshots.Count == call);
+
+            Assert.Equal(2, raisedAtSnapshots[^1]);
+            Assert.Empty(viewModel.TextureManager.ManagerData.Items);
+            Assert.Equal([viewModel.Project.ID, CompositionsOf(viewModel)[0].ID], visibility.VisibleIds);
+        }
+    }
+
+    private static byte[] SnapshotOfAnotherPeer(ProjectModel model) =>
+        MessagePackSerialization.Serialize(new MessageEnvelope
+        {
+            SenderID = Guid.NewGuid().ToString(),
+            MessageID = Guid.NewGuid(),
+            Protocol = SyncProtocol.Version,
+            Payload = new MessageProjectSnapshot(Guid.NewGuid(), model)
+        });
+
+    private static async Task WaitUntil(Func<bool> condition)
+    {
+        for (var i = 0; i < 1000 && !condition(); i++)
+            await Task.Delay(10);
+        Assert.True(condition());
     }
 
     private static IReadOnlyList<Composition> CompositionsOf(Main viewModel) =>

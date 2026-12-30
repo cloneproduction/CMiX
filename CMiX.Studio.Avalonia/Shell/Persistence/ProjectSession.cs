@@ -94,6 +94,7 @@ public sealed class ProjectSession
     private void OnSnapshotApplied(object? sender, EventArgs e)
     {
         using (_origins.Enter(ChangeOrigin.Load))
+        using (_visibility.Hold())
             ClearLists();
     }
 
