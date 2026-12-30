@@ -71,21 +71,21 @@
                 Content="{Binding}"
                 ContentTemplate="{StaticResource SyncStateContent}"
                 IsVisible="{Binding CanResolveSync}">
-                <!-- Send is the entry under the pointer. Load replaces the open project, so a release on the spot never runs it. -->
+                <!-- The menu never covers its button, so a release on the spot runs no entry. -->
                 <Button.Flyout>
                     <MenuFlyout
                         ItemContainerTheme="{StaticResource MenuItemContext}"
-                        ui:PopupAnchoring.Place="UnderCursor"
+                        ui:PopupAnchoring.Alignment="End"
+                        ui:PopupAnchoring.Place="UnderButton"
+                        ui:PopupTip.Shows="True"
                         ui:PopupTitle.Text="{ui:Text 'Resolve Sync'}">
                         <MenuItem
                             Command="{Binding Peer.PushCommand}"
-                            Header="{ui:Text 'Send to engine'}"
-                            ui:MenuAnchor.IsAnchor="True" />
+                            Header="{ui:Text 'Send to engine'}" />
                         <MenuItem
                             Command="{Binding Setup.PullCommand}"
                             Header="{ui:Text 'Load from engine'}"
-                            IsEnabled="{Binding Peer.CanPull}"
-                            ui:MenuAnchor.ReplacesData="True" />
+                            IsEnabled="{Binding Peer.CanPull}" />
                     </MenuFlyout>
                 </Button.Flyout>
             </Button>

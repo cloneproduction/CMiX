@@ -25,6 +25,7 @@ using CMiX.Studio.Avalonia.Tests.Support;
 using CMiX.Studio.Avalonia.Views.Shell.Networking;
 using CMiX.UI.Language;
 using CMiX.UI.Popups.Frames;
+using CMiX.UI.Popups.Placement;
 using CMiX.UI.Positioning;
 using CMiX.UI.Tests.Support;
 using Microsoft.Extensions.DependencyInjection;
@@ -283,14 +284,9 @@ public class ToolbarNetworkTests : IAsyncLifetime
         screen.Window.GetVisualDescendants().OfType<MenuFlyoutPresenter>().Single();
 
     [AvaloniaFact]
-    public async Task Press_OnNotInSync_OpensResolveSyncWithSendUnderThePointer()
+    public async Task Press_OnNotInSync_OpensResolveSyncUnderTheButtonWithATip()
     {
         var screen = await ShowNotInSyncAsync();
-        var pointer = PointerInput.CenterOf(screen.Window, screen.SyncButton);
-        // The room above the button lets the entry come under the pointer.
-        screen.Window.Content = new Border { Padding = new Thickness(0, 200, 0, 0), Child = Detached(screen) };
-        screen.Window.Settle();
-        pointer += new Point(0, 200);
 
         for (var round = 0; round < 2; round++)
         {
@@ -298,21 +294,20 @@ public class ToolbarNetworkTests : IAsyncLifetime
 
             Assert.Equal("Resolve Sync", PopupTitle.GetText(MenuOf(screen)));
             Assert.Equal([peer.PushCommand, provider.GetRequiredService<SyncSetup>().PullCommand], new[] { send.Command, load.Command });
-            Assert.True(screen.PlaceOf(send).Contains(pointer), $"{pointer} is not on Send to engine: {screen.PlaceOf(send)}.");
-            Assert.False(screen.PlaceOf(load).Contains(pointer));
+            var button = screen.PlaceOf(screen.SyncButton);
+            var card = screen.PlaceOf(PopupSurface.CardOf(MenuOf(screen))!);
+            var tip = MenuOf(screen).GetVisualDescendants().OfType<PopupTip>().Single();
+            Assert.Equal(PopupTip.Depth, card.Top - button.Bottom, 0.51);
+            Assert.Equal(button.Right, card.Right, 0.51);
+            Assert.True(tip.IsVisible);
+            Assert.Equal(PopupSide.Top, tip.Edge);
+            Assert.Equal(button.Center.X, screen.PlaceOf(tip).Center.X, 1.0);
 
             screen.Window.KeyPress(Key.Escape, RawInputModifiers.None, PhysicalKey.Escape, null);
             screen.Window.KeyRelease(Key.Escape, RawInputModifiers.None, PhysicalKey.Escape, null);
             screen.Window.Settle();
             Assert.False(screen.SyncButton.Flyout!.IsOpen);
         }
-    }
-
-    private static Control Detached(ToolbarNetworkScreen screen)
-    {
-        var content = (Control)screen.Window.Content!;
-        screen.Window.Content = null;
-        return content;
     }
 
     [AvaloniaFact]

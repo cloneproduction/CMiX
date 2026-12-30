@@ -6,7 +6,7 @@ using Avalonia.Controls;
 
 namespace CMiX.Studio.Avalonia.Views.Shell.Networking;
 
-// The bar of the Network panel: the sync state, the problems and the way to the connection.
+// The bar of the Network panel: the problems and the sync state.
 public partial class ToolbarNetwork : UserControl
 {
     public ToolbarNetwork()

@@ -79,9 +79,9 @@ A control never sets the space around itself. Its parent sets it.
 
 - A popup, a flyout, a menu and a context menu open with `PopupAnchoring` at one `PopupPlace`:
   - `UnderButton`: a dropdown under its button, as a ComboBox list or the + of the tree. It opens up only when
-    there is no room below. With `PopupTip.Shows` it is a popover, as the modulator dot: the tip points at the
+    there is no room below. With `PopupTip.Shows` it is a popover, as the modulator dot or Resolve Sync: the tip points at the
     button and the popup never covers it.
-  - `UnderCursor`: a menu at the pointer or on the pressed button, as a context menu, Shift+A or Resolve Sync.
+  - `UnderCursor`: a menu at the pointer or on the pressed button, as a context menu or Shift+A.
     A context menu opens on the entry used last, else on its first entry. An Add popup (`PanelAdd`,
     `PanelAddTypes`) always opens on its first item, the search field. An entry that replaces data
     (`MenuAnchor.ReplacesData`) is never under the pointer.
