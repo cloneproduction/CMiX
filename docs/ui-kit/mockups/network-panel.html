@@ -1,0 +1,313 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Network panel</title>
+<!-- Mockup: the Network panel, for 43 engines. No expander: the sync state, the engines with a problem and the connection in the top row, the engine count, Redis and its traffic in the row below, then one line for each engine.
+     Only the engines scroll. The primary has a block of its own, above the list of the other engines. The list is ListBoxCMiX with no box: drag the strip under it to change its height. No information is only in a tooltip, and no line moves when an engine is late or lost.
+     A press on a column name sorts: the worst first, then the other way. The order is made again every 10 s, and never under the pointer.
+     A press on a count of lost or late engines goes to the first of them. All the numbers are examples. It links the kit and copies nothing. -->
+<link rel="stylesheet" href="../tokens.css">
+<link rel="stylesheet" href="../cmix.css">
+<script src="../tokens.js"></script>
+<script src="../icons.js"></script>
+<script src="../cmix.js"></script>
+<style>
+    body { position: relative; margin: 0; padding: 24px; min-height: 100vh; box-sizing: border-box; }
+    .tools { display: flex; align-items: center; gap: 8px; margin-bottom: 24px; color: var(--TextMutedBrush); }
+    main { display: flex; flex-wrap: wrap; gap: 32px 24px; }
+    h2 { margin: 0 0 8px; font-size: 12px; font-weight: 600; }
+
+    .panel { container-type: inline-size; display: flex; flex-direction: column; width: var(--width, 900px); height: var(--height, 560px); background: var(--SurfaceSideBrush);
+             border: 1px solid var(--OutlinePanelBrush); border-radius: var(--CornerRadiusAll); font-variant-numeric: tabular-nums; }
+    /* The two sides have the same width, so the problems are in the middle of the panel. */
+    .bar { flex: none; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: var(--SpacingSM); padding: var(--PaddingTight); }
+    .body { flex: 1; min-height: 0; display: flex; flex-direction: column; padding: 0 0 var(--SpacingMD) var(--SpacingMD); overflow-y: auto; scrollbar-gutter: stable; }
+    .body::-webkit-scrollbar, .scroll::-webkit-scrollbar { width: var(--ScrollBarSize); }
+    .body::-webkit-scrollbar-thumb, .scroll::-webkit-scrollbar-thumb { background: var(--OutlineWidgetBrush); border-radius: 4px; }
+
+    .dot { flex: none; width: var(--IndicatorSize); height: var(--IndicatorSize); border-radius: 50%; background: var(--IconMutedBrush); }
+    .dot.ok { background: var(--StatusSuccessBrush); }
+    .dot.late { background: var(--StatusWarningBrush); }
+    .dot.lost { background: var(--StatusDangerBrush); }
+    .muted { color: var(--TextMutedBrush); }
+    .warning { color: var(--StatusWarningBrush); }
+    .danger { color: var(--StatusDangerBrush); }
+
+    .sync { position: relative; }
+    .sync > .Button, .sync > .state { display: flex; align-items: center; gap: var(--SpacingSM); width: auto; height: var(--ControlHeightMD); padding: 0 8px; }
+    .sync > .ContextMenu { display: none; position: absolute; left: 0; top: calc(100% + 4px); z-index: 5; }
+    .sync.open > .ContextMenu { display: grid; }
+
+    /* One row of a fixed height, with or without a problem. */
+    .line, .problems, .traffic, .count:not(:empty) { display: flex; align-items: center; gap: var(--SpacingLG); white-space: nowrap; }
+    .line { flex: none; height: var(--ControlHeightMD); padding: 0 var(--SpacingSM); }
+    .bar > .start { display: flex; align-items: center; gap: var(--SpacingSM); }
+    .bar > .Button { width: auto; justify-self: end; padding: 0 var(--SpacingMD); }
+
+    .graph { flex: none; display: flex; align-items: flex-end; gap: 1px; height: calc(2 * var(--ControlHeightMD) + var(--SpacingItem)); margin-right: var(--PaddingSection); padding: 4px; background: var(--SurfaceInputBrush); border-radius: var(--CornerRadiusAll); }
+    .graph i { flex: 1; min-width: 0; background: var(--IconMutedBrush); }
+
+    /* Three blocks with the surface of a card: Redis and its traffic, the primary, the other engines. They do not open or close.
+       A block is PanelSectionBody, the body of an expander and of a card, with the surface of a card: PaddingSection inside, SpacingSM between two rows, SpacingMD between two blocks.
+       The bar of the list lies in the right padding, so the columns line up. */
+    .block { flex: none; display: flex; flex-direction: column; gap: var(--SpacingSM); padding: var(--PaddingSection) 0 var(--PaddingSection) var(--PaddingSection); background: var(--SurfaceCardBrush); border-radius: var(--CornerRadiusAll); }
+    .block + .block { margin-top: var(--SpacingMD); }
+    .panel .ListBox, .panel .ListBoxCMiX { flex: none; background: none; }
+    .panel .ListBox { padding: 0 var(--ScrollBarSize) 0 0; }
+    .panel .ListBoxCMiX > .scroll { box-sizing: border-box; min-height: 0; padding: 0; background: none; overflow-y: scroll; }
+    .panel .ListBoxCMiX > .scroll > .items { height: auto; }
+    .panel .ListBoxCMiX > .resizeBorder { background: none; }
+    .columns { flex: none; margin-right: var(--ScrollBarSize); }
+    .engine, .columns { display: grid; grid-template-columns: 8px minmax(140px, 2fr) repeat(3, minmax(0, 3fr)) 90px 60px; align-items: center; gap: var(--SpacingMD); height: var(--ControlHeightMD);
+                        padding: 0 var(--SpacingSM); white-space: nowrap; }
+    .engine { flex: none; border-radius: var(--CornerRadiusAll); background: var(--EntryRestBandBrush); }
+    .engine:hover { background: var(--EntryHoverBrush); }
+    .engine.found { background: var(--EntrySelectedBrush); }
+    .engine.unknown { opacity: var(--OpacityDimmed); }
+    .engine > .name { display: flex; gap: var(--SpacingSM); overflow: hidden; }
+    .engine > .end { text-align: right; }
+    .engine > .wide { grid-column: 3 / -1; display: flex; justify-content: flex-end; align-items: center; gap: var(--SpacingSM); }
+    .engine .ButtonIcon { width: var(--ControlHeightXS); height: var(--ControlHeightXS); }
+
+    .columns { color: var(--TextMutedBrush); }
+    .columns > span { display: flex; justify-content: flex-end; align-items: center; height: 100%; }
+    .columns > :first-child { grid-column: 1 / 3; justify-content: flex-start; }
+    .columns > .title, .columns > [data-sort]:hover, .columns > .sorted { color: var(--TextBrush); }
+
+    /* A number with a bar is the read-only slider of CMiX. The unit is in the name of the column. */
+    .engine > .SliderCMiX { justify-content: flex-end; pointer-events: none; }
+
+    /* Narrow: the short texts, then no response time and no slowest frame, then no CPU. */
+    @container (max-width: 700px) {
+        .long { display: none; }
+        .line, .problems, .traffic, .count { gap: var(--SpacingMD); }
+        .engine, .columns { grid-template-columns: 8px minmax(116px, 2fr) repeat(3, minmax(0, 3fr)) 48px 50px; gap: var(--SpacingSM); }
+    }
+    @container (max-width: 520px) { .wideOnly { display: none; } }
+    @container (max-width: 420px) { .slowest { display: none !important; } .engine, .columns { grid-template-columns: 8px minmax(0, 1fr) 38px 44px 34px 50px; } }
+    @container (max-width: 350px) { .cpu { display: none !important; } .engine, .columns { grid-template-columns: 8px minmax(0, 1fr) 38px 44px 50px; } }
+</style>
+</head>
+<body class="cmix">
+<div class="tools">
+    <label for="width">Panel width</label><input id="width" type="range" min="340" max="1600" value="900"><span id="widthText">900</span>
+    <label for="height">Panel height</label><input id="height" type="range" min="260" max="1040" value="560"><span id="heightText">560</span>
+</div>
+<main id="main"></main>
+<script>
+(function () {
+    var seconds = 60;
+
+    /* 43 engines. problems holds the engines that are not well, by their number. */
+    function engines(problems) {
+        return Array.from({ length: 43 }, function (_, i) {
+            var number = i + 1, spread = number * 7 % 9;
+            var e = { name: 'DL-WALL-' + String(number).padStart(2, '0'), state: 'ok', isPrimary: number === 1,
+                      fps: 60, gpu: 66 + spread, cpu: 9 + spread % 5, memory: 5 + spread / 10, slowest: 17 + spread % 4 };
+            return Object.assign(e, problems[number]);
+        });
+    }
+    function late(seen, gpu) { return { state: 'late', seen: seen, fps: 41, gpu: gpu, memory: 21.6, slowest: 48 }; }
+    function lost(seen) { return { state: 'lost', seen: seen }; }
+
+    var cases = [
+        { title: 'All in sync', dot: 'ok', text: 'In sync', engines: engines({}) },
+        { title: 'One engine late', dot: 'ok', text: 'In sync', engines: engines({ 17: late(4, 97) }) },
+        { title: 'One engine lost', dot: 'ok', text: 'In sync', engines: engines({ 23: lost(12) }) },
+        { title: 'Several problems, sorted by FPS', dot: 'ok', text: 'In sync', sort: 'fps', engines: engines({ 8: late(6, 93), 9: late(4, 95), 23: lost(12), 24: lost(12), 31: late(8, 98) }) },
+        { title: 'No primary engine', dot: 'ok', text: 'In sync', engines: engines({}).slice(1) },
+        { title: 'Redis down', dot: '', text: 'Reconnecting', down: true, waiting: 38, engines: engines({}) },
+        { title: 'Studio not in sync (press the button)', dot: 'late', text: 'Not in sync', action: true, engines: engines({}) }
+    ];
+    cases[5].engines.forEach(function (e) { e.state = 'unknown'; });
+
+    function rate(second) { return Math.max(0, Math.round(26 * Math.pow(Math.sin(second / 7), 2) + 9 * Math.sin(second * 1.7))); }
+    function inState(c, state) { return c.engines.filter(function (e) { return e.state === state; }); }
+
+    /* The engines in words. One engine with a problem shows its name. */
+    function countOf(c, state, kind) {
+        var engines = inState(c, state);
+        if (!engines.length) return '';
+        return '<span class="' + kind + '" data-find="' + state + '">' + engines.length + ' ' + state + (engines.length === 1 ? '<span class="long">: ' + engines[0].name + '</span>' : '') + '</span>';
+    }
+    function problemsOf(c) {
+        if (c.down) return '';
+        return countOf(c, 'lost', 'danger') + countOf(c, 'late', 'warning') + (c.engines.some(function (e) { return e.isPrimary; }) ? '' : '<span class="warning">No primary</span>');
+    }
+    function runningOf(c) {
+        var running = c.engines.length - inState(c, 'lost').length;
+        if (c.down) return '<span class="wideOnly"><span class="muted">Engines</span> Unknown</span>';
+        return '<span><span class="muted">Engines</span> ' + running + '<span class="wideOnly"> running</span></span>';
+    }
+    function redisLineOf(c) {
+        return '<span><span class="muted">Redis</span> 127.0.0.1:6379</span><span class="long"><span class="muted">Database</span> 0</span><span class="long"><span class="muted">User</span> default</span>'
+            + '<span class="wideOnly"><span class="muted">Response</span> ' + (c.down ? '<span class="danger">No answer</span>' : '1 ms') + '</span>';
+    }
+    function trafficLineOf(c) {
+        return '<span><span class="muted">Traffic</span> ' + (c.waiting ? '<span class="warning">' + c.waiting + '<span class="wideOnly"> messages</span> waiting</span>' : '<span>' + c.rates[seconds - 1] + '<span class="wideOnly"> messages</span> / s</span>') + '</span>';
+    }
+    function graphOf(c) {
+        var top = Math.max.apply(null, c.rates.concat(10));
+        return c.rates.map(function (r) { return '<i style="height:' + r / top * 100 + '%"></i>'; }).join('');
+    }
+
+    /* The first press shows the worst first. An engine with no numbers is last, but it is the worst frame rate. */
+    var sorts = {
+        name: { caption: 'Others', of: function (e) { return e.name; } },
+        gpu: { caption: 'GPU<span class="long">&nbsp;%</span>', of: function (e) { return -e.gpu; } },
+        memory: { caption: 'VRAM<span class="long">&nbsp;GB</span>', of: function (e) { return -e.memory; } },
+        cpu: { caption: 'CPU<span class="long">&nbsp;%</span>', of: function (e) { return -e.cpu; } },
+        slowest: { caption: '<span class="long">Slowest&nbsp;</span>Frame', of: function (e) { return -e.slowest; } },
+        fps: { caption: 'FPS', of: function (e) { return e.fps; } }
+    };
+    function hasNumbers(e) { return e.state === 'ok' || e.state === 'late'; }
+    function sort(c) {
+        var of = sorts[c.sort].of, direction = c.isUp ? -1 : 1;
+        c.order = c.engines.slice().sort(function (a, b) {
+            if (c.sort !== 'name' && hasNumbers(a) !== hasNumbers(b)) return (hasNumbers(a) ? -1 : 1) * (c.sort === 'fps' ? -direction : 1);
+            var first = of(a), second = of(b);
+            if (first === second || c.sort !== 'name' && !hasNumbers(a)) return a.name < b.name ? -1 : 1;
+            return (first < second ? -1 : 1) * direction;
+        });
+    }
+
+    function meter(kind, value, part) {
+        return '<span class="SliderCMiX ' + kind + (part >= 0.9 ? ' warning' : '') + '" data-value="' + part + '" data-text="' + value + '"></span>';
+    }
+    function numbersOf(e, i) {
+        if (e.state === 'unknown') return '<span class="wide">Unknown</span>';
+        if (e.state === 'lost') return '<span class="wide danger">Lost ' + e.seen + ' s<button class="ButtonIcon quiet" data-icon-key="Close" data-remove="' + i + '" data-tooltip="Remove from the list"></button></span>';
+        return meter('gpu', e.gpu, e.gpu / 100) + meter('memory', e.memory.toFixed(1), e.memory / 24) + meter('cpu', e.cpu, e.cpu / 100)
+            + '<span class="end slowest">' + e.slowest + ' ms</span>'
+            + (e.state === 'late' ? '<span class="end warning">' + e.seen + ' s late</span>' : '<span class="end">' + e.fps + ' fps</span>');
+    }
+    function rowOf(c, e) {
+        return '<div class="engine ' + e.state + (c.found === e ? ' found' : '') + '"><i class="dot ' + e.state + '"></i><span class="name"><span>' + e.name + '</span>'
+            + '</span>' + numbersOf(e, c.engines.indexOf(e)) + '</div>';
+    }
+    /* The primary is one engine, so its column names do not sort. */
+    function primaryHeadOf() {
+        var columns = Object.keys(sorts).map(function (key) {
+            return key === 'name' ? '<span class="title">Primary</span>' : '<span class="' + key + '">' + sorts[key].caption + '</span>';
+        });
+        return '<div class="columns">' + columns.join('') + '</div>';
+    }
+    function primaryOf(c) {
+        var primary = c.engines.filter(function (e) { return e.isPrimary; });
+        return (primary.length ? rowOf(c, primary[0]) : '<div class="engine"><i class="dot late"></i><span class="warning">No primary</span></div>');
+    }
+    function headOf(c) {
+        function arrow(key) { return key === c.sort ? '<i class="AppIcon" data-icon-key="' + (c.isUp ? 'ArrowUp' : 'ArrowDown') + '"></i>' : ''; }
+        var columns = Object.keys(sorts).map(function (key) {
+            return '<span data-sort="' + key + '" class="' + key + (key === c.sort ? ' sorted' : '') + '">' + (key === 'name' ? sorts[key].caption + arrow(key) : arrow(key) + sorts[key].caption) + '</span>';
+        });
+        return '<div class="columns">' + columns.join('') + '</div>';
+    }
+    function othersOf(c) { return c.order.filter(function (e) { return !e.isPrimary; }).map(function (e) { return rowOf(c, e); }).join(''); }
+
+    function syncOf(c) {
+        var content = '<i class="dot ' + c.dot + '"></i><span>' + c.text + '</span>';
+        if (!c.action) return '<div class="sync"><div class="state">' + content + '</div></div>';
+        return '<div class="sync"><button class="Button" data-sync>' + content + '</button><div class="ContextMenu"><div class="MenuItemContext title">Resolve Sync</div>'
+            + '<div class="MenuItemContext">Send to engine</div><div class="MenuItemContext">Load from engine</div></div></div>';
+    }
+    function panelOf(c, index) {
+        return '<section data-case="' + index + '"><h2>' + c.title + '</h2><div class="panel"><div class="bar"><div class="start">'
+            + '<div class="ComboBox ComboBoxIcon" data-tooltip="Network"><div class="ComboBoxItem"><i class="AppIcon" data-icon-key="Network"></i></div></div>' + syncOf(c) + '</div><div class="problems"></div><button class="Button">Connection...</button></div>'
+            + '<div class="body"><div class="block"><div class="line"><div class="count"></div>' + redisLineOf(c) + '<div class="traffic"></div></div><div class="graph"></div></div><div class="block">'
+            + '<div class="primaryHead">' + primaryHeadOf() + '</div><div class="ListBox"></div></div><div class="block"><div class="listHead"></div><div class="ListBoxCMiX"></div></div></div></div></section>';
+    }
+
+    var main = document.getElementById('main');
+    main.innerHTML = cases.map(panelOf).join('');
+    CMiX.apply(main);
+    main.querySelectorAll('.ListBoxCMiX > .Bd').forEach(function (list) { list.classList.add('scroll'); list.style.height = heightOf(10) + 'px'; });
+
+    /* The height of a whole number of entries: ControlHeightMD and SpacingItem. The list never shows less than ListVisibleItems. */
+    function heightOf(entries) { return entries * 26 - 2; }
+    main.addEventListener('pointerdown', function (e) {
+        var handle = e.target.closest('.resizeBorder');
+        if (!handle) return;
+        var list = handle.previousElementSibling, start = list.offsetHeight - e.clientY;
+        handle.setPointerCapture(e.pointerId);
+        handle.onpointermove = function (move) { list.style.height = heightOf(Math.max(5, Math.round((start + move.clientY + 2) / 26))) + 'px'; };
+        handle.onpointerup = handle.onpointercancel = function () { handle.onpointermove = null; };
+    });
+    function part(index, selector) { return main.querySelector('[data-case="' + index + '"] ' + selector); }
+    function fill(index, selector, html) {
+        var element = part(index, selector);
+        element.innerHTML = html;
+        CMiX.apply(element);
+        /* The slider of CMiX shows three decimals. A number of an engine needs none or one. */
+        element.querySelectorAll('[data-text]').forEach(function (slider) { slider.querySelector('.textDisplay').textContent = slider.dataset.text; });
+    }
+    function show(index) {
+        var c = cases[index];
+        fill(index, '.problems', problemsOf(c));
+        fill(index, '.count', runningOf(c));
+        fill(index, '.traffic', trafficLineOf(c));
+        fill(index, '.graph', graphOf(c));
+        fill(index, '.ListBox > .items', primaryOf(c));
+        fill(index, '.listHead', headOf(c));
+        fill(index, '.scroll > .items', othersOf(c));
+    }
+
+    cases.forEach(function (c, index) {
+        c.rates = Array.from({ length: seconds }, function (_, i) { return c.down && i > 51 ? 0 : rate(i); });
+        c.sort = c.sort || 'name';
+        c.isUp = false;
+        sort(c);
+        show(index);
+    });
+
+    var time = seconds;
+    setInterval(function () {
+        time++;
+        cases.forEach(function (c, index) {
+            c.rates.shift();
+            c.rates.push(c.down ? 0 : rate(time));
+            c.engines.forEach(function (e) {
+                if (e.state === 'lost' || e.state === 'late') e.seen++;
+                var step = (time / 2 + Number(e.name.slice(-2))) % 3 - 1;
+                if (e.state === 'ok' && time % 2 === 0) { e.fps = 60 - step * step; e.gpu += step; }
+            });
+            if (time % 10 === 0 && !part(index, '.scroll').matches(':hover')) sort(c);
+            show(index);
+        });
+    }, 1000);
+
+    main.addEventListener('click', function (e) {
+        var section = e.target.closest('[data-case]');
+        if (!section) return;
+        var index = section.dataset.case, c = cases[index];
+        var column = e.target.closest('[data-sort]'), remove = e.target.closest('[data-remove]');
+        if (column) {
+            c.isUp = c.sort === column.dataset.sort && !c.isUp;
+            c.sort = column.dataset.sort;
+            sort(c);
+        } else if (remove) {
+            c.engines.splice(Number(remove.dataset.remove), 1);
+            sort(c);
+        } else if (e.target.closest('[data-find]')) {
+            c.found = inState(c, e.target.closest('[data-find]').dataset.find)[0];
+        } else return;
+        show(index);
+        var scroll = part(index, '.scroll'), found = scroll.querySelector('.found');
+        if (found && !column && !remove) scroll.scrollTop = found.offsetTop - scroll.offsetTop - scroll.clientHeight / 2;
+    });
+    document.addEventListener('click', function (e) {
+        var button = e.target.closest('[data-sync]');
+        document.querySelectorAll('.sync').forEach(function (s) { s.classList.toggle('open', !!button && s === button.parentElement && !s.classList.contains('open')); });
+    });
+    ['width', 'height'].forEach(function (side) {
+        document.getElementById(side).addEventListener('input', function (e) {
+            main.style.setProperty('--' + side, e.target.value + 'px');
+            document.getElementById(side + 'Text').textContent = e.target.value;
+        });
+    });
+})();
+</script>
+</body>
+</html>
