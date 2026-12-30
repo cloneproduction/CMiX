@@ -80,7 +80,7 @@ a gate the simplest option is good enough: the main session and the executor.
 | 2. The life of a part | A part is found before it is built again. A part becomes shared, gets a new name and a new place by one defined action. The structure follows the code | Done |
 | 3. The guards | The hook keeps the rules of a commit message. A script picks the tier 1 tests | Done |
 | 4. CLAUDE.md, rule by rule | CLAUDE.md goes from 3140 to 2000 words at most, with a test of its size | Done |
-| 5. One trial and the measure | Haiku 5.5 for searches: adopt or not. Eight numbers after two weeks | Not written |
+| 5. One trial and the measure | Haiku 5.5 for searches: adopt or not. Eight numbers after two weeks, on 2027-01-14 | Draft |
 
 Each later phase is written as a draft at the end of the phase before it, from the lines below and from facts
 section 10. Its gates are answered again then.
@@ -109,10 +109,11 @@ yes on 5, a rule that leaves CLAUDE.md must have a test or a place in a skill)
 - 4.2 CLAUDE.md after the table (3)
 - 4.3 `AgentRulesSizeTests`, with a message that says how to correct (2)
 
-**Phase 5. One trial and the measure** (both gates: all no)
+**Phase 5. One trial and the measure** (research gate: all no. Review gate: yes on 5, the script is a measure)
 
 - 5.1 The trial of Haiku 5.5 on ten searches with fixed answers. The pass rule is named before the run (2)
-- 5.2 The measure after two weeks: eight numbers with the values of today, in a report of ten lines (3)
+- 5.2 The script of the measure, with the values before the method (3)
+- 5.3 The measure on 2027-01-14: eight numbers, before and after, in a report of ten lines (2)
 
 ## Decisions of the owner (2026-12-30)
 
