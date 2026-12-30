@@ -811,11 +811,12 @@ public class PanelNetworkTests : IDisposable
         UiText.SetTable(Application.Current!, LanguageChoice.All.Single(choice => choice.Code == language).Table());
         var screen = Show(panelWidth, Engines(2));
         var status = screen.Status;
-        var graphs = new[] { "sentGraph", "receivedGraph" }.Select(name => screen.Part<GraphHistory>(name)).Where(graph => graph.IsEffectivelyVisible).ToList();
+        var graphs = new[] { "sentGraph", "receivedGraph" }.Select(name => screen.Part<GraphHistory>(name)).ToList();
         var before = graphs.Select(screen.PlaceOf).ToList();
-        Assert.Equal(panelWidth > 520 ? 2 : 1, graphs.Count);
-        Assert.Equal(screen.PlaceOf(screen.Part<Grid>("messages")).Right, panelWidth > 520 ? before[1].Right : screen.PlaceOf(screen.Part<DockPanel>("receivedFact")).Right);
-        Assert.True(before[0].Width >= 40, $"The graph of Sent has {before[0].Width}.");
+        Assert.All(graphs, graph => Assert.True(graph.IsEffectivelyVisible));
+        Assert.Equal(screen.PlaceOf(screen.Part<Grid>("messages")).Right, screen.PlaceOf(screen.Part<DockPanel>("receivedFact")).Right);
+        Assert.Equal(before[0].Width, before[1].Width, 1.0);
+        Assert.True(before[0].Width >= (panelWidth < 430 ? 16 : 40), $"The graph of Sent has {before[0].Width}.");
 
         for (var round = 0; round < 2; round++)
         {
@@ -836,15 +837,16 @@ public class PanelNetworkTests : IDisposable
     }
 
     [AvaloniaFact]
-    public void Messages_InAWidePanel_EachHaveTheirGraphAfterTheirNumber()
+    public void Messages_InAWidePanel_AreTwoEqualHalvesWithTheGraphFirst()
     {
         var screen = Show(WidePanel, Engines(2));
 
-        var parts = new[] { "sentFact", "sentGraph", "receivedFact", "receivedGraph" }.Select(name => screen.PlaceOf(screen.Part<Control>(name))).ToList();
+        var parts = new[] { "sentGraph", "sentFact", "receivedGraph", "receivedFact" }.Select(name => screen.PlaceOf(screen.Part<Control>(name))).ToList();
         Assert.Equal("Sent 0 / s Received 0 / s", MessagesOf(screen));
-        Assert.All(parts.Zip(parts.Skip(1)), pair => Assert.True(pair.First.Right <= pair.Second.Left));
-        Assert.All(new[] { parts[1], parts[3] }, graph => Assert.Equal(24, graph.Height));
-        Assert.True(parts[1].Width > 3 * parts[3].Width);
+        Assert.All(parts.Zip(parts.Skip(1)), pair => Assert.Equal(8, pair.Second.Left - pair.First.Right));
+        Assert.All(new[] { parts[0], parts[2] }, graph => Assert.Equal(24, graph.Height));
+        Assert.Equal(parts[0].Width, parts[2].Width, 1.0);
+        Assert.Equal(parts[1].Width, parts[3].Width);
     }
 
     // The primary.

@@ -109,7 +109,7 @@
 
         <!-- A panel of 520. -->
         <ContainerQuery Name="network" Query="max-width:502">
-            <Style Selector="DockPanel#responseFact, DockPanel#enginesFact.unknown, Grid#receivedPlace, TextBlock.wide">
+            <Style Selector="DockPanel#responseFact, DockPanel#enginesFact.unknown, TextBlock.wide">
                 <Setter Property="IsVisible" Value="False" />
             </Style>
             <Style Selector="TextBlock.narrow">
@@ -174,15 +174,20 @@
                         </DockPanel>
                     </Border>
 
-                    <!-- A name and its number have a fixed place, so the graphs do not move: room for five digits in each language. -->
+                    <!-- Two equal halves. The name and the number after a graph have a fixed place, so the graphs do not move: room for five digits in each language. -->
                     <Border Height="{DynamicResource ControlHeightMD}" Padding="{DynamicResource PaddingContent}">
-                        <Grid x:Name="messages" ColumnSpacing="{DynamicResource SpacingSM}">
+                        <Grid x:Name="messages" ColumnSpacing="{DynamicResource SpacingMD}">
                             <Grid.ColumnDefinitions>
+                                <ColumnDefinition />
                                 <ColumnDefinition Width="120" />
                                 <ColumnDefinition />
-                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="120" />
                             </Grid.ColumnDefinitions>
-                            <DockPanel x:Name="sentFact" Classes="fact">
+                            <ui:GraphHistory
+                                x:Name="sentGraph"
+                                MinimumTop="10"
+                                Values="{Binding SentValues}" />
+                            <DockPanel x:Name="sentFact" Grid.Column="1" Classes="fact">
                                 <TextBlock
                                     Classes="muted"
                                     IsVisible="{Binding !IsSentWaiting}"
@@ -194,34 +199,14 @@
                                 <TextBlock Classes.warning="{Binding IsSentWaiting}" Text="{Binding SentText}" />
                             </DockPanel>
                             <ui:GraphHistory
-                                x:Name="sentGraph"
-                                Grid.Column="1"
+                                x:Name="receivedGraph"
+                                Grid.Column="2"
                                 MinimumTop="10"
-                                Values="{Binding SentValues}" />
-                            <Border Grid.Column="2" Padding="{DynamicResource GapStartSM}">
-                                <StackPanel Orientation="Horizontal" Spacing="{DynamicResource SpacingSM}">
-                                    <Grid>
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="102" />
-                                        </Grid.ColumnDefinitions>
-                                        <DockPanel x:Name="receivedFact" Classes="fact">
-                                            <TextBlock Classes="muted" Text="{ui:Text Received}" />
-                                            <TextBlock Text="{Binding ReceivedText}" />
-                                        </DockPanel>
-                                    </Grid>
-                                    <Grid x:Name="receivedPlace">
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="107" />
-                                        </Grid.ColumnDefinitions>
-                                        <!-- The last 20 seconds: enough to see that the messages stop. -->
-                                        <ui:GraphHistory
-                                            x:Name="receivedGraph"
-                                            Count="20"
-                                            MinimumTop="10"
-                                            Values="{Binding ReceivedValues}" />
-                                    </Grid>
-                                </StackPanel>
-                            </Border>
+                                Values="{Binding ReceivedValues}" />
+                            <DockPanel x:Name="receivedFact" Grid.Column="3" Classes="fact">
+                                <TextBlock Classes="muted" Text="{ui:Text Received}" />
+                                <TextBlock Text="{Binding ReceivedText}" />
+                            </DockPanel>
                         </Grid>
                     </Border>
 
