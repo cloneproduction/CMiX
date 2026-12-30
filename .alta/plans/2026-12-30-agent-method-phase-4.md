@@ -1,6 +1,6 @@
 ---
 title: "Agent method, phase 4: CLAUDE.md, rule by rule"
-status: draft
+status: in-progress
 created: 2026-12-30
 summary: "CLAUDE.md goes from 2646 to 1937 words. A rule goes only when a test, the hook, a skill or a rules file keeps it. A test holds the limit of 2000 words. Three commits."
 ---
@@ -79,8 +79,8 @@ Not touched, on purpose: Language, Answers, Approval, Plans and execution, most 
 
 | Name | Keep, change, add | Reason |
 |---|---|---|
-| `.claude/rules/code.md` | Add | Next to `ui.md`. Question 1 |
-| `AgentRulesSizeTests` | Add | The name of the first draft. Question 1 |
+| `.claude/rules/code.md` | Add | Next to `ui.md`. Decision 2 |
+| `AgentRulesSizeTests` | Add | The name of the first draft. Decision 2 |
 
 ## The steps
 
@@ -338,8 +338,9 @@ public class AgentRulesSizeTests
 - That an agent of CodeAlta with another provider than Claude Code loads `code.md`. Only Claude Code is enabled today.
 - That a shorter file gives better work. Phase 5 measures it.
 
-## Questions for the owner
+## Decisions of the owner (2026-12-30)
 
-1. The names `.claude/rules/code.md` and `AgentRulesSizeTests`? Advice: yes.
-2. The limit of 2000 words? After the changes, 63 words are free. Advice: yes. A new rule then takes the place of an old one.
-3. A review of this phase? Advice: no.
+1. Go for the three steps, with the 14 changes of the table.
+2. The names are `.claude/rules/code.md` and `AgentRulesSizeTests`.
+3. The limit is 2000 words.
+4. No review of this phase.
