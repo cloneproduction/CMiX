@@ -40,4 +40,5 @@ A plan is a report. No edit before the owner says go. A plan is a file in `.alta
 - Check every commit before the next step: the message, no trailer, only the files of the step, no em or en dash, comments in STE.
 - The first word of the report of a step is DONE or STOPPED. After STOPPED, correct the plan or split the step, and start a new agent. Do not send the same brief again.
 - At the end of a plan, run `build/structure-signs.ps1` one time. Report each warning in one line. A warning stops nothing.
+- Advise one `cmix-parts-reviewer` after a large plan, or when a sign passes its limit, and not more than one time in two weeks otherwise. It runs on Standard. The owner decides.
 - After the last phase, say what went wrong only when it can happen again, with one change that prevents it: a test first, else a rule that replaces or shortens another rule. The owner approves it first. No file.
