@@ -103,6 +103,8 @@ server, so composing and rendering can run on separate machines.
   `-Commit <commit>` does the same for one commit.
 - `build/structure-signs.ps1` prints a warning for each folder or file that no longer fits the structure.
   Run it one time at the end of a plan. A warning stops nothing.
+- `python build/measure-agent-work.py --from <day> --to <day>` prints eight numbers about the work of the agents in these days.
+  It reads the transcripts of Claude Code on this machine and `git log`. `--list` also prints each session.
 
 ## Code style
 

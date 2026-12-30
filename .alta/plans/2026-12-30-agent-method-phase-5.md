@@ -67,7 +67,7 @@ The parts check: no visible piece. The script is new: no script of `build` reads
 | 5.3 | The measure on 2027-01-14 | This file, the overview | 2 | The main session | A report of ten lines |
 
 - [x] 5.1 `Adds the result of the trial of Haiku`
-- [ ] 5.2 `Adds the script that measures the work of the agents`
+- [x] 5.2 `Adds the script that measures the work of the agents`
 - [ ] 5.3 `Adds the measure of the working method`
 
 ### Step 5.1
@@ -180,8 +180,41 @@ The checks of the script:
 - From 2026-12-20 to 2026-12-27 it finds steps in the folders `subagents`.
 - The two forms never count one session twice.
 
-The values from 2026-12-14 to 2026-12-27 go into the table of this file in the same step. The days from 28 to 30 December count in no
-period: the method changed during them.
+The values before the method, from 2026-12-14 to 2026-12-27. The days from 28 to 30 December count in no period: the method changed
+during them.
+
+| # | Value | How |
+|---|---|---|
+| 1 | 0 of 56 | 53 main and 3 phase sessions |
+| 2 | 1.97 USD | 2418 USD for 1229 commits |
+| 3 | 52 of 478 (10.9%) | |
+| 4 | 18, of 110 on Fable | By reading, see below |
+| 5 | 16 of 635 (2.5%) | 610 steps in the folders `subagents`, 25 as sessions of CodeAlta |
+| 6 | No plan of `.alta/plans` in the period | |
+| 7 | 56, of 77 candidates | By reading, see below |
+| 8 | 5 of 635 (0.8%) by the first word, 26 of 635 (4.1%) by the text search | The search also finds "I did not commit the files of others" |
+
+How number 4 was counted. For each agent on Fable, the last message of the owner before its first answer that names Fable:
+
+- 80 have a request of the owner in the session that started them. One yes for a list of fixes counts for each fix.
+- 18 have none: 12 steps and 6 readers of the session `bce3f3fe`. That session ran on Fable, and its agents took its model.
+- 12 are main sessions. The transcript does not say who chose their model, so they do not count as "no yes".
+
+How number 7 was counted. A message counts when the owner asks for a part, a token or a mechanism that is shared or used again, asks if one
+exists, or chooses the shared solution. 21 do not count: the word had another meaning, as "share this page" or "duplicate the logo", or the
+message only asked for an explanation. A message with none of the words of the script is not found.
+
+What the checks showed:
+
+- The five known runs are there: 2.2 (two runs, complexity 2), 2.5 (3), 3.2 (3) and 4.3 (2). The main sessions `10b98411` and `926d0ca3` are main.
+- From 2026-12-20 to 2026-12-27 there are 352 steps in the folders `subagents`.
+- A second count with other code gives the same 875 sessions, 30,366 answers and 1229 commits. The USD agree, except for the Haiku answers
+  that the second count did not price.
+- The prices agree with the page of Anthropic on 2026-12-30.
+- `select-tier1-tests.ps1` says NO TEST for the script. None is needed: these checks are its proof.
+
+Number 1 cannot get better: it was 0 before the method. The largest contexts of the main sessions were between 366k and 387k. On 2027-01-14
+it only shows if it gets worse.
 
 ### Step 5.3
 
