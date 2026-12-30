@@ -56,6 +56,28 @@ public sealed class MachineLoadTests : IDisposable
         Assert.Equal(new MachineNumbers(17, 3000, 12000, 25), await ReadToTheEndAfterAsync(2));
     }
 
+    // Two store checks can come together when Redis is back. The load of some milliseconds says nothing.
+    [Fact]
+    public async Task Read_TwoTimesTooEarly_KeepsTheLastNumberOfTheProcessor()
+    {
+        await ReadToTheEndAfterAsync(0);
+        await ReadToTheEndAfterAsync(2);
+
+        for (var round = 0; round < 2; round++)
+        {
+            _processor.Idle = 0;
+            Assert.Equal(25, (await ReadToTheEndAfterAsync(0.1)).CpuPercent);
+            Assert.Equal(25, (await ReadToTheEndAfterAsync(0.1)).CpuPercent);
+
+            _processor.Idle = 750;
+            Assert.Equal(25, (await ReadToTheEndAfterAsync(2)).CpuPercent);
+        }
+
+        _processor.Idle = 500;
+        await ReadToTheEndAfterAsync(2);
+        Assert.Equal(50, (await ReadToTheEndAfterAsync(2)).CpuPercent);
+    }
+
     [Fact]
     public async Task Read_WithAMissingDriverTwoTimes_TriesAgainOnlyAfterSixtySeconds()
     {
@@ -194,13 +216,14 @@ public sealed class MachineLoadTests : IDisposable
         Assert.Equal(1, _card.Frees);
     }
 
-    // One quarter of the time is busy between two reads.
+    // With the first value of Idle, one quarter of the time is busy between two reads.
     private sealed class FakeProcessor
     {
         private ProcessorTimes _times = new(0, 0, 0);
 
         public ManualResetEventSlim Open { get; } = new(true);
         public Exception Error { get; set; }
+        public int Idle { get; set; } = 750;
 
         public ProcessorTimes ReadTimes()
         {
@@ -208,7 +231,7 @@ public sealed class MachineLoadTests : IDisposable
             if (Error is not null)
                 throw Error;
 
-            _times = new ProcessorTimes(_times.Idle + 750, _times.Kernel + 800, _times.User + 200);
+            _times = new ProcessorTimes(_times.Idle + Idle, _times.Kernel + 800, _times.User + 200);
             return _times;
         }
     }

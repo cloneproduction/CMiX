@@ -9,6 +9,7 @@ namespace CMiX.Core.Engine;
 internal sealed class MachineLoad : IDisposable
 {
     private static readonly TimeSpan OldestNumbers = TimeSpan.FromSeconds(6);
+    private static readonly TimeSpan ShortestProcessorPeriod = TimeSpan.FromSeconds(0.5);
     private static readonly TimeSpan CardRetryDelay = TimeSpan.FromSeconds(60);
     private static readonly MachineNumbers NoNumbers = new(null, null, null, null);
 
@@ -25,8 +26,10 @@ internal sealed class MachineLoad : IDisposable
     private MachineNumbers _numbers = NoNumbers;
     private long _readAt;
 
-    // Only the task of the read uses these two.
+    // Only the task of the read uses these.
     private ProcessorTimes _lastTimes;
+    private long _processorReadAt;
+    private double? _cpuPercent;
     private long? _cardFailedAt;
 
     public MachineLoad(TimeProvider time, IGraphicsCard card, Func<ProcessorTimes> readProcessor)
@@ -70,17 +73,19 @@ internal sealed class MachineLoad : IDisposable
         }
     }
 
-    // The busy part since the last read. Null at the first read.
+    // The busy part since the last read. Null at the first read. A period that is too short goes on, and the last number comes again.
     private double? ReadProcessor()
     {
         try
         {
             var earlier = _lastTimes;
-            _lastTimes = _readProcessor();
-            if (earlier is null)
-                return null;
+            if (earlier is not null && _time.GetElapsedTime(_processorReadAt) < ShortestProcessorPeriod)
+                return _cpuPercent;
 
-            return _lastTimes.BusyPercentSince(earlier);
+            _lastTimes = _readProcessor();
+            _processorReadAt = _time.GetTimestamp();
+            _cpuPercent = earlier is null ? null : _lastTimes.BusyPercentSince(earlier);
+            return _cpuPercent;
         }
         catch (Exception ex)
         {
