@@ -37,7 +37,7 @@ public class PanelNetworkTests : IDisposable
     private const double WidePanel = 1000;
     private const int AllEngines = 43;
     private const int LinesOfTheList = 10;
-    private const int MostVisuals = 700;
+    private const int MostVisuals = 750;
 
     private readonly TestWindows windows = new();
     private readonly IServiceProvider provider = CreateProvider();
@@ -622,8 +622,8 @@ public class PanelNetworkTests : IDisposable
     [InlineData(700, "Engines 2 running Redis 127.0.0.1:6379 Response 1 ms Traffic 0 messages / s", "GPU,VRAM,CPU,Frame,FPS")]
     [InlineData(521, "Engines 2 running Redis 127.0.0.1:6379 Response 1 ms Traffic 0 messages / s", "GPU,VRAM,CPU,Frame,FPS")]
     [InlineData(520, "Engines 2 Redis 127.0.0.1:6379 Traffic 0 / s", "GPU,VRAM,CPU,Frame,FPS")]
-    [InlineData(420, "Engines 2 Redis 127.0.0.1:6379 Traffic 0 / s", "GPU,VRAM,CPU,FPS")]
-    [InlineData(350, "Engines 2 Redis 127.0.0.1:6379 Traffic 0 / s", "GPU,VRAM,FPS")]
+    [InlineData(440, "Engines 2 Redis 127.0.0.1:6379 Traffic 0 / s", "GPU,VRAM,CPU,FPS")]
+    [InlineData(371, "Engines 2 Redis 127.0.0.1:6379 Traffic 0 / s", "GPU,VRAM,FPS")]
     public void Texts_OfANarrowPanel_AreShortOrGoAway(double panelWidth, string facts, string names)
     {
         var screen = Show(WidePanel, Engines(2));
@@ -813,6 +813,34 @@ public class PanelNetworkTests : IDisposable
             screen.Read(engines);
             Assert.Contains(name, VisibleTexts.Of(screen.Panel));
             Assert.Equal(name == "DL-WALL-01", VisibleTexts.Of(screen.PrimaryEntry).Contains(name));
+        }
+    }
+
+    [AvaloniaFact]
+    public void Surface_OfAnEngine_ShowsOnlyUnderThePointerAndWhenSelected()
+    {
+        var screen = Show(WidePanel, Engines(4));
+        var item = (ListBoxItem)screen.List.ContainerFromIndex(1)!;
+        static Color SurfaceOf(ListBoxItem entry) =>
+            ((ISolidColorBrush)entry.GetVisualDescendants().OfType<Border>().First(border => border.Name == "root").Background!).Color;
+
+        for (var round = 0; round < 2; round++)
+        {
+            Assert.Equal(0, SurfaceOf(item).A);
+            Assert.Equal(0, SurfaceOf(screen.PrimaryEntry).A);
+
+            screen.Window.Hover(item);
+            Assert.Equal(Token("EntryHoverBrush"), SurfaceOf(item));
+
+            screen.Window.Hover(screen.PrimaryEntry);
+            Assert.Equal(Token("EntryHoverBrush"), SurfaceOf(screen.PrimaryEntry));
+
+            screen.List.SelectedIndex = 1;
+            screen.Window.Settle();
+            Assert.Equal(Token("EntrySelectedBrush"), SurfaceOf(item));
+
+            screen.List.SelectedIndex = -1;
+            screen.Window.Hover(screen.Part<GridEngine>("othersNames"));
         }
     }
 

@@ -27,7 +27,7 @@ public class EntryEngineTests : IDisposable
     private const double WidePanel = 1000;
     private const int MostVisuals = 60;
 
-    private static readonly double[] PanelWidths = [340, 352, 360, 421, 430, 530, 701, 710, 1000];
+    private static readonly double[] PanelWidths = [340, 352, 372, 380, 441, 450, 530, 701, 710, 1000];
 
     private readonly TestWindows windows = new();
 
@@ -201,20 +201,49 @@ public class EntryEngineTests : IDisposable
     }
 
     [AvaloniaFact]
-    public void Show_ALostEngine_SaysHowLongAndHasTheButton()
+    public void Show_ALostEngine_SaysHowLongAtTheEndOfTheNumbers()
     {
         var row = EngineRows.Running("DL-WALL-02");
         EngineRows.ShowLost(row, 13);
 
-        var entry = Show(row);
+        var entries = ShowScreen(WidePanel, row).Entries;
+        var entry = entries[1];
 
         Assert.Equal(["DL-WALL-02", "Lost 13 s"], VisibleTexts.Of(entry));
         Assert.Equal(Token("StatusDangerBrush"), DotColor(entry));
         Assert.Equal(Token("StatusDangerBrush"), ColorOfText(entry, "Lost 13 s"));
-        var button = Part<ButtonIcon>(entry, "removeButton");
-        Assert.True(button.IsEffectivelyVisible);
+        Assert.Equal(Part<TextBlock>(entries[0], "framesPerSecondText").Bounds.Right, Part<TextBlock>(entry, "lostText").Bounds.Right);
+    }
+
+    [AvaloniaFact]
+    public void RemoveButton_InEachState_KeepsItsPlaceAndWorksOnlyForALostEngine()
+    {
+        var row = EngineRows.Running("DL-WALL-02");
+        var button = Part<ButtonIcon>(Show(row), "removeButton");
+        var place = button.Bounds;
+        Assert.Equal(EngineLinesScreen.Resource<double>("ControlHeightXS"), place.Width);
         Assert.Equal("Remove from the list", ToolTip.GetTip(button));
-        Assert.Equal(EngineLinesScreen.Resource<double>("ControlHeightXS"), button.Bounds.Width);
+
+        foreach (var state in Enum.GetValues<EngineState>().Concat(Enum.GetValues<EngineState>()))
+        {
+            row.State = state;
+            TestServiceProviderFactory.Pump();
+
+            Assert.True(button.IsEffectivelyVisible);
+            Assert.Equal(place, button.Bounds);
+            Assert.Equal(state == EngineState.Lost, button.IsEffectivelyEnabled);
+        }
+    }
+
+    [AvaloniaFact]
+    public void Click_TheButtonOfARunningEngine_RunsNoCommand()
+    {
+        var removed = new List<EngineRow?>();
+        var screen = new EngineLinesScreen(windows, WidePanel, new RelayCommand<EngineRow>(removed.Add), EngineRows.Running("First"), EngineRows.Running("DL-WALL-02"));
+
+        screen.Window.Click(Part<ButtonIcon>(screen.Entries[1], "removeButton"));
+
+        Assert.Empty(removed);
     }
 
     [AvaloniaFact]
@@ -264,7 +293,7 @@ public class EntryEngineTests : IDisposable
             TestServiceProviderFactory.Pump();
             Assert.Equal(running, VisibleTexts.Of(entry));
             Assert.Equal(Token("StatusSuccessBrush"), DotColor(entry));
-            Assert.False(Part<ButtonIcon>(entry, "removeButton").IsEffectivelyVisible);
+            Assert.False(Part<ButtonIcon>(entry, "removeButton").IsEffectivelyEnabled);
         }
     }
 
@@ -387,7 +416,6 @@ public class EntryEngineTests : IDisposable
     {
         var row = EngineRows.Running("DL-WALL-02");
         var entry = Show(row);
-        var running = ContainerOf(entry).GetVisualDescendants().Count() + 1;
         foreach (var state in Enum.GetValues<EngineState>())
         {
             row.State = state;
@@ -396,8 +424,7 @@ public class EntryEngineTests : IDisposable
 
         var most = ContainerOf(entry).GetVisualDescendants().Count() + 1;
 
-        Assert.True(running < most, "A part of another state has visuals before it shows.");
-        Assert.True(most <= MostVisuals, $"A running line has {running} visuals, and {most} after each state.");
+        Assert.True(most <= MostVisuals, $"A line has {most} visuals after each state.");
     }
 
     [AvaloniaFact]

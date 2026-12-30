@@ -20,8 +20,8 @@ public sealed class GridEngine : Panel
 
     // The panel must be wider than this to show the column.
     internal const double WideLimit = 700;
-    internal const double SlowestFrameLimit = 420;
-    internal const double CpuLimit = 350;
+    internal const double SlowestFrameLimit = 440;
+    internal const double CpuLimit = 371;
 
     // The dot is a part of the name.
     private const double NameMinWidth = 152;
@@ -53,9 +53,16 @@ public sealed class GridEngine : Panel
     public static bool GetCoversNumbers(Control part) => part.GetValue(CoversNumbersProperty);
     public static void SetCoversNumbers(Control part, bool value) => part.SetValue(CoversNumbersProperty, value);
 
+    // True for the icon button at the end of the line. A line with no button keeps the same room.
+    public static readonly AttachedProperty<bool> IsAtEndProperty =
+        AvaloniaProperty.RegisterAttached<GridEngine, Control, bool>("IsAtEnd");
+
+    public static bool GetIsAtEnd(Control part) => part.GetValue(IsAtEndProperty);
+    public static void SetIsAtEnd(Control part, bool value) => part.SetValue(IsAtEndProperty, value);
+
     static GridEngine()
     {
-        AffectsParentMeasure<GridEngine>(ColumnProperty, CoversNumbersProperty);
+        AffectsParentMeasure<GridEngine>(ColumnProperty, CoversNumbersProperty, IsAtEndProperty);
         ClipToBoundsProperty.OverrideDefaultValue<GridEngine>(true);
     }
 
@@ -69,7 +76,7 @@ public sealed class GridEngine : Panel
         var height = 0.0;
         foreach (var part in Children)
         {
-            part.Measure(new Size(PlaceOf(part, places).Width, availableSize.Height));
+            part.Measure(new Size(PlaceOf(part, places, width).Width, availableSize.Height));
             height = Math.Max(height, part.DesiredSize.Height);
         }
 
@@ -80,19 +87,29 @@ public sealed class GridEngine : Panel
     {
         var places = PlacesIn(finalSize.Width);
         foreach (var part in Children)
-            part.Arrange(PlaceOf(part, places).WithHeight(finalSize.Height));
+            part.Arrange(PlaceOf(part, places, finalSize.Width).WithHeight(finalSize.Height));
 
         return finalSize;
     }
 
-    private static Rect PlaceOf(Control part, Rect[] places)
+    private Rect PlaceOf(Control part, Rect[] places, double lineWidth)
     {
+        if (GetIsAtEnd(part))
+            return EndPlaceIn(lineWidth);
+
         if (!GetCoversNumbers(part))
             return places[(int)GetColumn(part)];
 
         var first = places[(int)EngineColumn.GpuPercent];
         var last = places[(int)EngineColumn.FramesPerSecond];
         return new Rect(first.X, 0, last.Right - first.X, 0);
+    }
+
+    // The line ends as an entry with icon buttons does.
+    private Rect EndPlaceIn(double lineWidth)
+    {
+        var size = SpaceOf("ControlHeightXS");
+        return new Rect(lineWidth - SpaceOf("SpacingIcons") - size, 0, size, 0);
     }
 
     // The place of each column in a line, in the order of EngineColumn.
@@ -126,8 +143,7 @@ public sealed class GridEngine : Panel
         var panelWidth = lineWidth + PanelInset;
         var widths = LeastWidthsIn(panelWidth);
         var gaps = gap * (widths.Count(width => width > 0) - 1);
-        // The line ends as an entry with icon buttons does.
-        var free = lineWidth - gaps - SpaceOf("SpacingIcons") - widths.Sum();
+        var free = EndPlaceIn(lineWidth).X - gap - gaps - widths.Sum();
         if (panelWidth > SlowestFrameLimit)
             free -= WidenLoads(widths, free);
 

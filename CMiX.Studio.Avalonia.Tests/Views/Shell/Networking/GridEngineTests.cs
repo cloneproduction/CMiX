@@ -29,7 +29,7 @@ public class GridEngineTests : IDisposable
     private static GridEngine LayOut(double panelWidth)
     {
         var grid = new GridEngine();
-        foreach (var space in new[] { "SpacingSM", "SpacingMD", "SpacingIcons" })
+        foreach (var space in new[] { "SpacingSM", "SpacingMD", "SpacingIcons", "ControlHeightXS" })
             grid.Resources[space] = EngineLinesScreen.Resource<double>(space);
         foreach (var column in AllColumns)
         {
@@ -41,6 +41,9 @@ public class GridEngineTests : IDisposable
         var wide = new Border();
         GridEngine.SetCoversNumbers(wide, true);
         grid.Children.Add(wide);
+        var end = new Border();
+        GridEngine.SetIsAtEnd(end, true);
+        grid.Children.Add(end);
         var size = new Size(panelWidth - GridEngine.PanelInset, LineHeight);
         grid.Measure(size);
         grid.Arrange(new Rect(size));
@@ -81,10 +84,10 @@ public class GridEngineTests : IDisposable
 
     [AvaloniaTheory]
     [InlineData(1000, true, true)]
-    [InlineData(421, true, true)]
-    [InlineData(420, false, true)]
-    [InlineData(351, false, true)]
-    [InlineData(350, false, false)]
+    [InlineData(441, true, true)]
+    [InlineData(440, false, true)]
+    [InlineData(372, false, true)]
+    [InlineData(371, false, false)]
     [InlineData(340, false, false)]
     public void Column_OfAPanelThatGetsNarrow_GoesAwayAtItsLimit(double panelWidth, bool showsSlowestFrame, bool showsCpu)
     {
@@ -99,19 +102,20 @@ public class GridEngineTests : IDisposable
 
     [AvaloniaTheory]
     [InlineData(340, 4)]
-    [InlineData(420, 4)]
-    [InlineData(421, 4)]
+    [InlineData(440, 4)]
+    [InlineData(441, 4)]
     [InlineData(700, 4)]
     [InlineData(701, 8)]
     [InlineData(1000, 8)]
-    public void Columns_ThatShow_HaveOneGapAndEndBeforeTheEndOfTheLine(double panelWidth, double gap)
+    public void Columns_ThatShow_HaveOneGapAndEndBeforeTheButton(double panelWidth, double gap)
     {
         var grid = LayOut(panelWidth);
         var places = ShownColumns(grid).Select(column => BoundsOf(grid, column)).ToList();
 
         Assert.Equal(0, places[0].X);
         Assert.All(places.Zip(places.Skip(1)), pair => Assert.Equal(gap, pair.Second.X - pair.First.Right));
-        Assert.Equal(grid.Bounds.Width - 4, places[^1].Right);
+        var end = grid.Children[^1].Bounds;
+        Assert.Equal((gap, 16, grid.Bounds.Width - 4), (end.X - places[^1].Right, end.Width, end.Right));
     }
 
     [AvaloniaFact]
@@ -149,7 +153,7 @@ public class GridEngineTests : IDisposable
     public void CoversNumbers_OfAPart_GivesItAllThePlaceAfterTheName(double panelWidth)
     {
         var grid = LayOut(panelWidth);
-        var wide = grid.Children[^1].Bounds;
+        var wide = grid.Children[^2].Bounds;
 
         Assert.Equal(BoundsOf(grid, EngineColumn.GpuPercent).X, wide.X);
         Assert.Equal(BoundsOf(grid, EngineColumn.FramesPerSecond).Right, wide.Right);

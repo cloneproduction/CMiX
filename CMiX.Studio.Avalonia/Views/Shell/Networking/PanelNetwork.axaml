@@ -32,6 +32,11 @@
             <Setter Property="IsVisible" Value="False" />
         </Style>
 
+        <!-- An engine has a surface only under the pointer and when it is selected. -->
+        <Style Selector="ListBoxItem">
+            <Setter Property="Background" Value="Transparent" />
+        </Style>
+
         <!-- The names of the numbers, in the two lines of names. -->
         <Style Selector="ViewsNetworking|GridEngine > TextBlock.muted">
             <Setter Property="HorizontalAlignment" Value="Right" />

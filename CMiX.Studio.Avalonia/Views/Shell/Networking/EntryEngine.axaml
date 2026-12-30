@@ -16,7 +16,7 @@
             <Setter Property="Opacity" Value="{DynamicResource OpacityDimmed}" />
         </Style>
         <!-- A number and a state end at the right side of their place. -->
-        <Style Selector="ViewsNetworking|GridEngine > TextBlock, ui|StackPanelIcons > TextBlock">
+        <Style Selector="ViewsNetworking|GridEngine > TextBlock">
             <Setter Property="HorizontalAlignment" Value="Right" />
             <Setter Property="Padding" Value="{DynamicResource PaddingText}" />
         </Style>
@@ -106,23 +106,25 @@
             Classes="warning"
             IsVisible="{Binding IsOtherVersion}"
             Text="{ui:Text 'Other version'}" />
-        <ui:StackPanelIcons
-            x:Name="lostPart"
+        <TextBlock
+            x:Name="lostText"
             ViewsNetworking:GridEngine.CoversNumbers="True"
-            HorizontalAlignment="Right"
-            IsVisible="{Binding IsLost}">
-            <TextBlock
-                x:Name="lostText"
-                Classes="danger"
-                Text="{ui:Text 'Lost {0} s', Value={Binding LostSeconds}}" />
-            <ui:ButtonIcon
-                x:Name="removeButton"
-                VerticalAlignment="Center"
-                Command="{Binding #entryEngine.RemoveCommand}"
-                CommandParameter="{Binding}"
-                IconKey="Close"
-                Tip="{ui:Text 'Remove from the list'}" />
-        </ui:StackPanelIcons>
+            Classes="danger"
+            IsVisible="{Binding IsLost}"
+            Text="{ui:Text 'Lost {0} s', Value={Binding LostSeconds}}" />
+
+        <!-- It is always there, so nothing moves when an engine is lost. -->
+        <ui:ButtonIcon
+            x:Name="removeButton"
+            Width="{DynamicResource ControlHeightXS}"
+            Height="{DynamicResource ControlHeightXS}"
+            ViewsNetworking:GridEngine.IsAtEnd="True"
+            VerticalAlignment="Center"
+            Command="{Binding #entryEngine.RemoveCommand}"
+            CommandParameter="{Binding}"
+            IconKey="Close"
+            IsEnabled="{Binding IsLost}"
+            Tip="{ui:Text 'Remove from the list'}" />
 
     </ViewsNetworking:GridEngine>
 
