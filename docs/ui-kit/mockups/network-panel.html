@@ -7,6 +7,7 @@
 <!-- Mockup: the Network panel, for 43 engines. No expander: the sync state, the engines with a problem and the connection in the top row, the engine count, Redis and its traffic in the row below, then one line for each engine.
      Only the engines scroll. The primary has a block of its own, above the list of the other engines. The list is ListBoxCMiX with no box: drag the strip under it to change its height. No information is only in a tooltip, and no line moves when an engine is late or lost.
      A press on a column name sorts: the worst first, then the other way. The order is made again every 10 s, and never under the pointer.
+     A lost engine stays until it comes back or the user removes it. Each line ends with a cross. It is dim while the engine runs and bright when the engine is lost. Its place is always there, so no text moves.
      A press on a count of lost or late engines goes to the first of them. All the numbers are examples. It links the kit and copies nothing. -->
 <link rel="stylesheet" href="../tokens.css">
 <link rel="stylesheet" href="../cmix.css">
@@ -60,16 +61,17 @@
     .panel .ListBoxCMiX > .scroll > .items { height: auto; }
     .panel .ListBoxCMiX > .resizeBorder { background: none; }
     .columns { flex: none; margin-right: var(--ScrollBarSize); }
-    .engine, .columns { display: grid; grid-template-columns: 8px minmax(140px, 2fr) repeat(3, minmax(0, 3fr)) 90px 60px; align-items: center; gap: var(--SpacingMD); height: var(--ControlHeightMD);
+    .engine, .columns { display: grid; grid-template-columns: 8px minmax(140px, 2fr) repeat(3, minmax(0, 3fr)) 90px 60px var(--ControlHeightXS); align-items: center; gap: var(--SpacingMD); height: var(--ControlHeightMD);
                         padding: 0 var(--SpacingSM); white-space: nowrap; }
-    .engine { flex: none; border-radius: var(--CornerRadiusAll); background: var(--EntryRestBandBrush); }
+    .engine { flex: none; border-radius: var(--CornerRadiusAll); }
     .engine:hover { background: var(--EntryHoverBrush); }
     .engine.found { background: var(--EntrySelectedBrush); }
     .engine.unknown { opacity: var(--OpacityDimmed); }
     .engine > .name { display: flex; gap: var(--SpacingSM); overflow: hidden; }
     .engine > .end { text-align: right; }
-    .engine > .wide { grid-column: 3 / -1; display: flex; justify-content: flex-end; align-items: center; gap: var(--SpacingSM); }
-    .engine .ButtonIcon { width: var(--ControlHeightXS); height: var(--ControlHeightXS); }
+    .engine > .wide { grid-column: 3 / -2; display: flex; justify-content: flex-end; align-items: center; gap: var(--SpacingSM); }
+
+    .engine .ButtonIcon { grid-column: -2 / -1; width: var(--ControlHeightXS); height: var(--ControlHeightXS); }
 
     .columns { color: var(--TextMutedBrush); }
     .columns > span { display: flex; justify-content: flex-end; align-items: center; height: 100%; }
@@ -83,11 +85,11 @@
     @container (max-width: 700px) {
         .long { display: none; }
         .line, .problems, .traffic, .count { gap: var(--SpacingMD); }
-        .engine, .columns { grid-template-columns: 8px minmax(116px, 2fr) repeat(3, minmax(0, 3fr)) 48px 50px; gap: var(--SpacingSM); }
+        .engine, .columns { grid-template-columns: 8px minmax(116px, 2fr) repeat(3, minmax(0, 3fr)) 48px 50px var(--ControlHeightXS); gap: var(--SpacingSM); }
     }
     @container (max-width: 520px) { .wideOnly { display: none; } }
-    @container (max-width: 420px) { .slowest { display: none !important; } .engine, .columns { grid-template-columns: 8px minmax(0, 1fr) 38px 44px 34px 50px; } }
-    @container (max-width: 350px) { .cpu { display: none !important; } .engine, .columns { grid-template-columns: 8px minmax(0, 1fr) 38px 44px 50px; } }
+    @container (max-width: 440px) { .slowest { display: none !important; } .engine, .columns { grid-template-columns: 8px minmax(0, 1fr) 38px 44px 34px 50px var(--ControlHeightXS); } }
+    @container (max-width: 370px) { .cpu { display: none !important; } .engine, .columns { grid-template-columns: 8px minmax(0, 1fr) 38px 44px 50px var(--ControlHeightXS); } }
 </style>
 </head>
 <body class="cmix">
@@ -115,13 +117,16 @@
     var cases = [
         { title: 'All in sync', dot: 'ok', text: 'In sync', engines: engines({}) },
         { title: 'One engine late', dot: 'ok', text: 'In sync', engines: engines({ 17: late(4, 97) }) },
-        { title: 'One engine lost', dot: 'ok', text: 'In sync', engines: engines({ 23: lost(12) }) },
+        { title: 'One engine lost: its cross is bright, the others are dim', dot: 'ok', text: 'In sync', engines: engines({ 5: lost(137) }) },
+        { title: 'Primary lost', dot: 'ok', text: 'In sync', engines: engines({ 1: lost(9) }) },
         { title: 'Several problems, sorted by FPS', dot: 'ok', text: 'In sync', sort: 'fps', engines: engines({ 8: late(6, 93), 9: late(4, 95), 23: lost(12), 24: lost(12), 31: late(8, 98) }) },
         { title: 'No primary engine', dot: 'ok', text: 'In sync', engines: engines({}).slice(1) },
         { title: 'Redis down', dot: '', text: 'Reconnecting', down: true, waiting: 38, engines: engines({}) },
         { title: 'Studio not in sync (press the button)', dot: 'late', text: 'Not in sync', action: true, engines: engines({}) }
     ];
-    cases[5].engines.forEach(function (e) { e.state = 'unknown'; });
+    cases.forEach(function (c) {
+        if (c.down) c.engines.forEach(function (e) { e.state = 'unknown'; });
+    });
 
     function rate(second) { return Math.max(0, Math.round(26 * Math.pow(Math.sin(second / 7), 2) + 9 * Math.sin(second * 1.7))); }
     function inState(c, state) { return c.engines.filter(function (e) { return e.state === state; }); }
@@ -176,16 +181,17 @@
     function meter(kind, value, part) {
         return '<span class="SliderCMiX ' + kind + (part >= 0.9 ? ' warning' : '') + '" data-value="' + part + '" data-text="' + value + '"></span>';
     }
-    function numbersOf(e, i) {
+    function numbersOf(e) {
         if (e.state === 'unknown') return '<span class="wide">Unknown</span>';
-        if (e.state === 'lost') return '<span class="wide danger">Lost ' + e.seen + ' s<button class="ButtonIcon quiet" data-icon-key="Close" data-remove="' + i + '" data-tooltip="Remove from the list"></button></span>';
+        if (e.state === 'lost') return '<span class="wide danger">Lost ' + e.seen + ' s</span>';
         return meter('gpu', e.gpu, e.gpu / 100) + meter('memory', e.memory.toFixed(1), e.memory / 24) + meter('cpu', e.cpu, e.cpu / 100)
             + '<span class="end slowest">' + e.slowest + ' ms</span>'
             + (e.state === 'late' ? '<span class="end warning">' + e.seen + ' s late</span>' : '<span class="end">' + e.fps + ' fps</span>');
     }
     function rowOf(c, e) {
         return '<div class="engine ' + e.state + (c.found === e ? ' found' : '') + '"><i class="dot ' + e.state + '"></i><span class="name"><span>' + e.name + '</span>'
-            + '</span>' + numbersOf(e, c.engines.indexOf(e)) + '</div>';
+            + '</span>' + numbersOf(e)
+            + '<button class="ButtonIcon quiet" data-icon-key="Close" data-remove="' + c.engines.indexOf(e) + '"' + (e.state === 'lost' ? '' : ' disabled') + ' data-tooltip="Remove from the list"></button></div>';
     }
     /* The primary is one engine, so its column names do not sort. */
     function primaryHeadOf() {
