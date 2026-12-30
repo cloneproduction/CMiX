@@ -35,6 +35,8 @@
                     <Binding Path="Timing.Timebase.Value" />
                     <Binding Path="Timing.Seconds.Value" />
                     <Binding Path="AnimatedDouble" />
+                    <Binding Path="AnimatedDouble.Phase" />
+                    <Binding Path="AnimatedDouble.ResyncMilliseconds" />
                 </MultiBinding>
             </ViewsCurves:EditorCurveValue.Playhead>
         </ViewsCurves:EditorCurveValue>

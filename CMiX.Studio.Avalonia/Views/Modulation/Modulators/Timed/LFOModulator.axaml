@@ -33,7 +33,7 @@
                     <Binding Path="Timing.Seconds.Value" />
                 </MultiBinding>
             </ui:EditorCurve.Grid>
-            <!-- The playhead runs on the clock of the Studio. Phase, Timebase, Seconds and the beat clock make it read again when they change. -->
+            <!-- The playhead runs on the clock of the Studio. Phase, Timebase, Seconds and the beat clock make it read again when they change. In Pause the time holds, so a Resync comes with the phase and the time of the Resync. -->
             <ui:EditorCurve.Playhead>
                 <MultiBinding Converter="{StaticResource TimedPlayhead}">
                     <Binding Path="AnimatedDouble.ElapsedMilliseconds" />
@@ -42,6 +42,8 @@
                     <Binding Path="Timing.Timebase.Value" />
                     <Binding Path="Timing.Seconds.Value" />
                     <Binding Path="AnimatedDouble" />
+                    <Binding Path="AnimatedDouble.Phase" />
+                    <Binding Path="AnimatedDouble.ResyncMilliseconds" />
                 </MultiBinding>
             </ui:EditorCurve.Playhead>
         </ui:EditorCurve>
