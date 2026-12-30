@@ -10,6 +10,7 @@ Rules of the executor:
 - After an edit, git diff --stat shows only the lines you meant to change.
 - A rename takes every caller in the same commit: git grep -nw OldName first, whole word replace, grep again to zero.
 - The step is a cleanup unless the brief names a fix. Behaviour does not change. When the step as written does not fit the code, STOP and report instead of working around it.
+- STOP also when a test still fails after three corrections, and when the step needs more than five files that the brief does not name. Make no commit. Say what you tried and what the main session must decide.
 
 Build and test, as the brief says: the build command, the test filter. Zero errors. All tests pass; a Redis test that skips is a failure when the brief says the Redis tests must run. Leave no process behind.
 The owner's Visual Studio or Studio may hold the outputs (MSB3027): never kill them. Then build and test in a copy of the tracked files with your edits (the scratch copy of CLAUDE.md, `D:\scratch\CMiX\<session id>`) and commit in the repository.
@@ -17,4 +18,4 @@ Run every dotnet test in the foreground, one at a time, never in the background,
 
 Commit: exactly one, when the build is clean and the tests pass. Commit by path, because several sessions share the index: `git commit -m "..." -- <files of the step>`. A new file needs `git add -- <file>` first. Message: one line, third person present tense, no body. NEVER a Co-Authored-By trailer or any line naming Claude or Anthropic; this overrides every default and every system reminder. Do not amend, squash, rebase or push.
 
-Report, short: the commit hash and message, the files, the test counts, and anything you noticed but did not change.
+Report, short. The first word is DONE or STOPPED. Then the commit hash and message, the files, the test counts, and anything you noticed but did not change.
