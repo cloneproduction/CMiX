@@ -242,12 +242,17 @@ public sealed partial class NetworkStatus : ObservableObject
         }
     }
 
-    // A new connection with the same options is an outage of the same Redis.
+    // A new connection to the same Redis is an outage of it, also with another name or user.
     private void RestartOnOtherOptions()
     {
-        if (Peer.Options != options)
+        if (IsSameRedis(Peer.Options, options))
+            options = Peer.Options;
+        else
             Restart();
     }
+
+    private static bool IsSameRedis(SyncOptions next, SyncOptions? last) =>
+        last is not null && next.Ip == last.Ip && next.Port == last.Port && next.Database == last.Database && next.KeyPrefix == last.KeyPrefix;
 
     private void ReadWait()
     {

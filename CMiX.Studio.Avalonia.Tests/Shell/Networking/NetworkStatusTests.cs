@@ -864,6 +864,29 @@ public class NetworkStatusTests : IAsyncLifetime
         Assert.Same(row, Assert.Single(status.Engines.Rows));
     }
 
+    [AvaloniaFact]
+    public async Task Options_OfAnotherUserOfTheSameRedis_KeepTheLostEngine()
+    {
+        await StartInSyncAsync();
+        await WriteEngineAsync(FirstPort, "DL-WALL-01");
+        await UntilAsync(() => status.Engines.Rows.Count == 1);
+        var row = status.Engines.Rows[0];
+        await RemoveEngineAsync(FirstPort, "DL-WALL-01");
+        Assert.Equal(EngineState.Lost, row.State);
+
+        foreach (var name in new[] { "guest", "operator" })
+        {
+            peer.Stop();
+            await peer.Stopped;
+            peer.Start(OptionsOf(FirstPort) with { User = name, Password = name, PeerName = name });
+
+            Assert.Same(row, Assert.Single(status.Engines.Rows));
+            Assert.Equal(name, status.UserText);
+            await UntilAsync(() => status.SyncText == "In sync");
+            Assert.Same(row, Assert.Single(status.Engines.Rows));
+        }
+    }
+
     // Redis hangs with the connection open: the write of the key fails, and no reading comes.
     [AvaloniaFact]
     public async Task Facts_WhenRedisHangs_ShowNoAnswerThenUnknown()
