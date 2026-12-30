@@ -98,8 +98,7 @@ its start or end. To change how many entries a list shows, change its token. A n
 the tokens too.
 
 `ListBoxCMiX` builds only the visible entries, with the panel `ItemsPanelEntriesInView` (a `VirtualizingStackPanel`). The entries must
-have one height. That panel sets no gap, so the theme of `ListBoxCMiX` gives each entry the whole gap below it. The list of the engines in
-`PanelNetwork` has its own panel, with half of the gap above and below each line. The layout rounds
+have one height. That panel sets no gap, so the theme of `ListBoxCMiX` gives each entry the whole gap below it. The layout rounds
 these margins to the pixels of the display, so take the step from one entry to the next from `ScrollStep.PitchOfEqualItems`,
 never from the tokens. An entry that the list builds during a scroll costs time. An entry is used again for another item, so an entry
 keeps no state of its item. A list that needs every entry takes the panel `ItemsPanelEntries` and the theme of `ListBoxItem`.

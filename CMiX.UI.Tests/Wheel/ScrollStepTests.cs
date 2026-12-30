@@ -157,7 +157,7 @@ public class ScrollStepTests
         Assert.True(around.Offset.Y > panelBefore, $"panel {panelBefore} -> {around.Offset.Y}");
     }
 
-    // A list that builds only its visible entries: each entry has half of the gap above and below it, as in PanelNetwork.
+    // A list that builds only its visible entries: each entry has half of the gap above and below it.
     private static ListBoxCMiX VirtualizingList()
     {
         var half = Tokens.SpacingItem / 2;

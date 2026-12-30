@@ -335,19 +335,6 @@
                         SelectedItem="{Binding Engines.SelectedSlot, Mode=TwoWay}"
                         ShownItemCount="{Binding Interface.EngineListCount, Mode=TwoWay}"
                         Theme="{StaticResource ListBoxCMiXPlain}">
-                        <!-- Only the visible lines are built, and about one more at each end: the padding of the panel around the list shows a part of it.
-                             This panel sets no gap between its lines, so each line has half of the gap above and below it, and the half gaps
-                             at the two ends go out of the list. -->
-                        <ui:ListBoxCMiX.ItemsPanel>
-                            <ItemsPanelTemplate>
-                                <VirtualizingStackPanel CacheLength="0.1" Margin="{DynamicResource MarginGapHalfOut}" />
-                            </ItemsPanelTemplate>
-                        </ui:ListBoxCMiX.ItemsPanel>
-                        <ui:ListBoxCMiX.Styles>
-                            <Style Selector="ListBoxItem">
-                                <Setter Property="Margin" Value="{Binding Source={StaticResource MarginGapHalfOut}, Converter={x:Static ui:ThicknessConverters.Outward}}" />
-                            </Style>
-                        </ui:ListBoxCMiX.Styles>
                         <ui:ListBoxCMiX.ItemTemplate>
                             <DataTemplate x:DataType="ShellNetworking:EngineSlot">
                                 <ViewsNetworking:EntryEngine
