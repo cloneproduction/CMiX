@@ -30,9 +30,9 @@ $testsOfRule = @{
 }
 
 $testsOfDocument = @{
-    'ARCHITECTURE.md'               = , 'ArchitectureNamesTests'
-    'docs/parts.md'                 = 'ArchitectureNamesTests', 'PartsListTests'
-    'docs/plans/preset-coverage.md' = , 'PresetCoverageTests'
+    'ARCHITECTURE.md'                         = , 'ArchitectureNamesTests'
+    'docs/parts.md'                           = 'ArchitectureNamesTests', 'PartsListTests'
+    'CMiX.Engine/shaders/TextureFX/README.md' = , 'PresetCoverageTests'
 }
 
 function Invoke-Git([string[]]$Arguments) {
