@@ -17,7 +17,8 @@ snapshot. Engines read and apply. An engine never appends and never pushes.
 ## The keys
 
 All keys live under one prefix. The default prefix is `cmix:default`. Give each
-show its own prefix if several shows share one server.
+show its own prefix if several shows share one server. Another Redis database number does not separate them,
+because the pub/sub channels ignore the database number.
 
 | Key | Type | Content |
 |---|---|---|
@@ -27,7 +28,8 @@ show its own prefix if several shows share one server.
 | `{prefix}:peers:{peerId}` | hash with a 6 s TTL | `name`, `role`, `host`, `lastAppliedId`, `protocol`. An engine can add its numbers: `primary` (`1` or `0`), `fps`, `slowestFrame` (milliseconds), `gpu` and `cpu` (percent), `vramUsed` and `vramTotal` (bytes). A number that is missing has no field. A write replaces the whole hash and sets the TTL, in one step |
 | `{prefix}:wake` | pub/sub channel | an empty message after each append, to wake the readers |
 | `{prefix}:modulators:ModulatorOutput:{modulatorId}:{output}` | pub/sub channel | the outputs of a modulator, sent by the primary engine once per frame. Not a part of the sync, see The outputs of the modulators |
-| `{prefix}:beat` | pub/sub channel | the beats that the primary engine has played, sent once per frame. Not a part of the sync, see The beats of the engine |
+| `{prefix}:engine:{name}:{id}` | pub/sub channel | a message of a source, sent by the primary engine once per frame, for example `engine:playhead:{modulatorId}`. Not a part of the sync, see The playheads of the engine |
+| `{prefix}:engine:beat` | pub/sub channel | the beats that the primary engine has played, sent once per frame. It has no ID, because one engine has one beat. Not a part of the sync, see The beats of the engine |
 
 ## The rules
 
@@ -232,8 +234,9 @@ project data, and nothing is stored.
 
 1. The primary engine publishes each output of a `Bound` modulator on its own channel. The message is the MessagePack
    bytes of the time of the engine and the list of numbers.
-2. `RedisLatestMessages` has its own connection to Redis, for the outputs and the beats. It subscribes to two narrow
-   prefixes, `{prefix}:modulators:ModulatorOutput:` and `{prefix}:beat`, and keeps only the newest message of each channel.
+2. `RedisLatestMessages` has its own connection to Redis, for the outputs and the messages of the engine. It
+   subscribes to two narrow prefixes, `{prefix}:modulators:ModulatorOutput:` and `{prefix}:engine:`, and keeps only the
+   newest message of each channel.
 3. `EngineMessages` is the shared reader. It starts the subscription again when the `Options` of the peer change, for
    example with Connect in Preferences. `Attach` takes the peer that it follows. Only the Studio calls `Attach`, so an
    engine opens no connection for these messages. `Fresh` gives the newest message of a name, or null when it is older than 0.5 s.
@@ -247,13 +250,17 @@ does not name its sender.
 
 ## The playheads of the engine
 
-The LFO, the Curve and the Step have one more output, `Playhead`. It uses the channel of the outputs. It is not in the list
-of outputs in the Studio. Its list holds two `Float64` numbers:
+The LFO, the Curve and the Step send the place that the engine plays in their loop. It is the message `playhead`, not an
+output: the user cannot assign it. In the patch, `LFOModulator`, `StepModulator` and `CurveModulator` implement the
+interface `IEngineMessageSource` and give the list `Messages`. A message has a name and a value of any type. One loop in
+the patch Sync sends all the messages, and only the primary engine sends. No modulator knows the network.
+
+The payload of `playhead` is a list of two `Float64` numbers:
 
 1. The place in the loop, from 0 to 1, before the Phase knob. The Studio adds the Phase itself.
 2. The number of loops.
 
-`ModulatorOutputReader.PlayheadOf` gives both numbers and the age of the message, or null when there is no fresh message
+`ModulatorPlayheadReader.PlayheadOf` gives both numbers and the age of the message, or null when there is no fresh message
 with two good numbers. A modulator calls it when the graph asks for the place of the line. In Pause the age does not count.
 
 | Modulator | What the Studio takes from the message |
@@ -267,7 +274,7 @@ When the messages stop, the last value stays. The line goes on from its place on
 goes to the end and holds. The next message aligns it again. After a Resync with no message, the loops in Seconds and the
 step number start at 0. A Resync does not change a run in Once.
 
-An engine without this output sends no playhead, and the modulator runs on the clock of the Studio.
+An engine that does not have this message sends no playhead, and the modulator runs on the clock of the Studio.
 
 ## The beats of the engine
 
@@ -276,21 +283,24 @@ path is not the sync.
 
 1. The primary engine sends one number on `{prefix}:engine:beat`, each frame. It is one MessagePack double: the beats that
    it has played, with the fraction. The node `EngineMessagePublisher` in the patch Sync sends it.
-2. `MasterBeatReader` gets the message from `EngineMessages` and adds the age of the message in beats. In Pause it adds
+2. `MasterBeatReader` reads the message with `EngineMessageReader` and adds the age of the message in beats. In Pause it adds
    no age.
 3. `BeatAnimations` takes this number at each tick. With no fresh message, the clock of the Studio goes on from its last
    place.
 
-An engine without the node sends no beats, and the Studio runs on its own clock.
+An engine that does not have this message sends no beats, and the Studio runs on its own clock.
 
-To add a third value from the engine:
+To add a message:
 
-1. The primary engine publishes it on `{prefix}:{name}`, each frame, because a message is old after 0.5 s.
-2. Add the prefix of the channel to the list in `EngineMessages.StartMessages`. Keep it narrow: do not subscribe to
-   `{prefix}:*`.
-3. Write a reader that calls `EngineMessages.Fresh`, as `MasterBeatReader`. Register it in `AddCMiXStudio`, or in
-   `AddCMiXCore` when a type of CMiX.Core takes it in its constructor, as `ModulatorOutputReader`.
-4. Add the channel to the table of keys above.
+1. In the engine, add it to the `Messages` of its source. For a value of the whole engine, add a publisher in the patch
+   Sync, as for the beat.
+2. In the Studio, call `EngineMessageReader.Read<T>` with the same name and the same type. For a message of a source,
+   the name is `{name}:{id}`.
+
+It needs no new prefix and no new subscription. The message must go out each frame, also when the value is the same,
+because it is old after 0.5 s. Use a message only for a value of each frame. A message can get lost, so an event, for
+example "the clip ended", must not use it. The compiler does not check the name and the type.
+`EngineMessageNamesTests` checks the names of the playhead and the beat.
 
 ## An engine does not write to the stream
 

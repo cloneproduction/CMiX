@@ -25,7 +25,7 @@ server, so composing and rendering can run on separate machines.
     `Modulation/Modifiers` holds the modifiers, their bases (`Modifier`, `ModulatableModifier`, `SpreadModifier`)
     and the labels of a modifier class (`ModifierPanelAttribute`).
     `Modulation/Values` holds the values that a modulator can move (`ModulatableValue` and its vectors).
-    `Modulation/Modulators` holds the modulators, their outputs and `ModulatorOutputReader`.
+    `Modulation/Modulators` holds the modulators, their outputs, `ModulatorOutputReader` and `ModulatorPlayheadReader`.
     The root of `Modulation` holds what joins them: `ModulatorHost`, `IModulatable` and the Redis addresses.
   - In CMiX.Core, `Entities` holds the entities of a layer. `Compositing` holds the project, the compositions and
     the layers. `Tempo` holds the clock, the easing and the quantize. `Colors` holds the colors. `Text` holds the text style.
@@ -926,7 +926,7 @@ The shader [`CMiXColorCurves_TextureFX.sdsl`](../CMiX.Engine/shaders/TextureFX/F
 
 The length of the curve in beats comes from `BeatIndex`: 2 to the power of the index. In Seconds it is the `Seconds` value. [`CurveTimeGridConverter`](../CMiX.Studio.Avalonia/Views/Modulation/Modulators/Timed/CurveTimeGridConverter.cs) gives the editor a [`TimeGrid`](../CMiX.UI/Controls/Graphs/TimeGrid.cs): the length, the band steps, the most bands and the cells of a unit. The graph draws every other band darker, with the start of each band as a label. [`GraphBands`](../CMiX.UI/Controls/Graphs/GraphBands.cs) draws the bands, the cell lines and the labels. The step editor uses it too, with `TimeGrid.Steps(count)`: a band is 4 steps, and it has no labels. `Center` and `Width` scale the output.
 
-The playhead of the editor shows in both modes. In Loop it reads the steady `Phase` of `BeatAnimations` through the animated value of the beat of the modulator. In Once it runs from the last Trigger to the end of the curve and waits there. In Loop in Beats, the playhead follows the beats of the engine (see The beat clock of the Studio). In Seconds and in Once, it follows the output `Playhead` of the engine (see The playheads of the engine in `docs/sync.md`), else the clock of the Studio. Pause of the master beat holds the clock of the Studio, so the pulse of the beat and every playhead hold too.
+The playhead of the editor shows in both modes. In Loop it reads the steady `Phase` of `BeatAnimations` through the animated value of the beat of the modulator. In Once it runs from the last Trigger to the end of the curve and waits there. In Loop in Beats, the playhead follows the beats of the engine (see The beat clock of the Studio). In Seconds and in Once, it follows the message `playhead` of the engine (see The playheads of the engine in `docs/sync.md`), else the clock of the Studio. Pause of the master beat holds the clock of the Studio, so the pulse of the beat and every playhead hold too.
 
 ### The Step modulator
 
@@ -950,13 +950,13 @@ The four directions are Forward, Backward, PingPong and Random. `StepPatternMath
 
 `Bipolar` changes the look only: the bars grow from the middle line. The stored value stays from 0 to 1. The output is `Center + (v - 0.5) * Width`, made in the engine.
 
-The light bar is the step of `PlayheadAt`, from `Timing.LoopsAt`. In Beats it changes with the beat, and `StepModulator` adds the difference between the loops of the engine and the loops of the beat, so the step number is the number of the engine. In Seconds the light bar follows the output `Playhead` of the engine. With no engine, the light bar goes on from its last step.
+The light bar is the step of `PlayheadAt`, from `Timing.LoopsAt`. In Beats it changes with the beat, and `StepModulator` adds the difference between the loops of the engine and the loops of the beat, so the step number is the number of the engine. In Seconds the light bar follows the message `playhead` of the engine. With no engine, the light bar goes on from its last step.
 
 ### The beat clock of the Studio
 
 [`BeatAnimations`](../CMiX.Studio.Avalonia/Tempo/BeatAnimations.cs) counts the beats that were played, with the fraction. At each tick it takes the beats of the engine from [`MasterBeatReader`](../CMiX.Core/Tempo/MasterBeatReader.cs) (see `docs/sync.md`). When the engine sends none, its own clock goes on from the last place. A BPM change keeps that place. A Resync starts at 0. Each animated value gets its loops and its phase from this one number. The pads and the flash of the tempo strip read the same loops, so they count the beats of the engine.
 
-The modulators in Seconds, the step number of a Step modulator and the Curve in Once do not use these beats. They follow the output `Playhead` of the engine (see `docs/sync.md`).
+The modulators in Seconds, the step number of a Step modulator and the Curve in Once do not use these beats. They follow the message `playhead` of the engine (see `docs/sync.md`).
 
 ### Timing, the LFO and the Random
 
