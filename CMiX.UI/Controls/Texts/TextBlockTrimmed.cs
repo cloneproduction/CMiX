@@ -12,7 +12,7 @@ namespace CMiX.UI.Controls.Texts;
 // A TextBlock for a name that can be long, such as the name of a file or a folder. It stays on one line
 // and ends with "..." when it does not fit. The full text shows on hover, but only while it is cut.
 // ToolTipText replaces the hover text, for example with the whole path of a file.
-public class TextBlockTrimmed : TextBlock
+public class TextBlockTrimmed : TextBlockShadowed
 {
     static TextBlockTrimmed()
     {
@@ -20,9 +20,6 @@ public class TextBlockTrimmed : TextBlock
         TextWrappingProperty.OverrideDefaultValue<TextBlockTrimmed>(TextWrapping.NoWrap);
         ToolTipTextProperty.Changed.AddClassHandler<TextBlockTrimmed>((block, e) => block.UpdateToolTip(block.Bounds.Width));
     }
-
-    // The styles of the TextBlock apply to this control as well.
-    protected override Type StyleKeyOverride => typeof(TextBlock);
 
     public static readonly StyledProperty<string?> ToolTipTextProperty =
         AvaloniaProperty.Register<TextBlockTrimmed, string?>(nameof(ToolTipText));

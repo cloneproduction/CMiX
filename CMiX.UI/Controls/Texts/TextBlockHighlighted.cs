@@ -10,7 +10,7 @@ using CMiX.UI.Search;
 namespace CMiX.UI.Controls.Texts;
 
 // A TextBlock that draws the letters of HighlightText in its text in AccentHoverBrush.
-public class TextBlockHighlighted : TextBlock
+public class TextBlockHighlighted : TextBlockShadowed
 {
     private const string HighlightBrushKey = "AccentHoverBrush";
 
@@ -22,9 +22,6 @@ public class TextBlockHighlighted : TextBlock
         get => GetValue(HighlightTextProperty);
         set => SetValue(HighlightTextProperty, value);
     }
-
-    // The styles of the TextBlock apply to this control as well.
-    protected override Type StyleKeyOverride => typeof(TextBlock);
 
     // The run of the highlighted letters, or null when no letter is highlighted. For the tests.
     internal Run? HighlightRun { get; private set; }

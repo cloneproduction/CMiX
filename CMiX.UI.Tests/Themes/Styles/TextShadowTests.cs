@@ -56,6 +56,18 @@ public class TextShadowTests
     }
 
     [AvaloniaFact]
+    public void Show_ATextBlockHighlighted_DrawsTheTokenShadow()
+    {
+        AssertDrawsTheTokenShadow(Show(new TextBlockHighlighted { Text = "Layer", HighlightText = "ay" }));
+    }
+
+    [AvaloniaFact]
+    public void Show_ATextBlockTrimmed_DrawsTheTokenShadow()
+    {
+        AssertDrawsTheTokenShadow(Show(new TextBlockTrimmed { Text = "Layer" }));
+    }
+
+    [AvaloniaFact]
     public void Show_ATextBlock_HasTheTokenShadow()
     {
         AssertHasTheTokenShadow(Show(new TextBlock { Text = "Layer" }));

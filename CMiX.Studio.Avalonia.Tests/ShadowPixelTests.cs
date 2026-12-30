@@ -25,7 +25,6 @@ namespace CMiX.Studio.Avalonia.Tests;
 public class ShadowPixelTests
 {
     private const string Name = "Layer 1";
-    private const int Tolerance = 8;
     private const double LeastCoverage = 0.5;
 
     // Skia draws the edge of a black letter thinner than the edge of a light letter. A lost row of the shadow gives 32 or more.
@@ -99,7 +98,7 @@ public class ShadowPixelTests
                 var alpha = shadow.Opacity * Math.Min(1.0, Total(glyph, hidden, x, lastRow) / (double)strongest);
                 var expected = hidden.Channel(x, shadowRow, channel) * (1 - alpha) + shadow.Color.R * alpha;
                 var actual = shadowed.Channel(x, shadowRow, channel);
-                Assert.True(Math.Abs(actual - expected) <= Tolerance, $"{partName}: column {x}, row {shadowRow}, channel {channel} is {actual}, the shadow is {expected:0}. The ink ends at row {lastRow}.");
+                Assert.True(Math.Abs(actual - expected) <= MostDifference, $"{partName}: column {x}, row {shadowRow}, channel {channel} is {actual}, the shadow is {expected:0}. The ink ends at row {lastRow}.");
             }
         }
     }
@@ -108,6 +107,8 @@ public class ShadowPixelTests
     {
         "Text" => new TextBlockShadowed { Text = "Layer 12, Wave gjpq" },
         "TwoLines" => new TextBlockShadowed { Text = "Two lines of text that wrap", Width = 100, TextWrapping = TextWrapping.Wrap },
+        "ColouredRun" => new TextBlockHighlighted { Text = "Layer gjpq", HighlightText = "gj" },
+        "Trimmed" => new TextBlockTrimmed { Text = "A long name of a layer that does not fit", Width = 120 },
         "Centred" => new TextBlockShadowed { Text = "gjpq", Width = 100, TextAlignment = TextAlignment.Center },
         "Padded" => new TextBlockShadowed { Text = "gjpq", Padding = new Thickness(8, 4) },
         "Disabled" => new TextBlockShadowed { Text = "Layer gjpq", IsEnabled = false },
@@ -133,6 +134,10 @@ public class ShadowPixelTests
     [InlineData("Text", 1.75)]
     [InlineData("TwoLines", 1)]
     [InlineData("TwoLines", 1.75)]
+    [InlineData("ColouredRun", 1)]
+    [InlineData("ColouredRun", 1.75)]
+    [InlineData("Trimmed", 1)]
+    [InlineData("Trimmed", 1.75)]
     [InlineData("Centred", 1)]
     [InlineData("Padded", 1.75)]
     [InlineData("Disabled", 1)]
