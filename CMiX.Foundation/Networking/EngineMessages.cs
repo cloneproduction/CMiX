@@ -10,7 +10,7 @@ namespace CMiX.Foundation.Networking;
 public sealed class EngineMessages
 {
     // The channels of the messages by name. EngineMessageReader reads them.
-    internal const string NumbersPrefix = "engine:";
+    internal const string NamedPrefix = "engine:";
 
     private static readonly TimeSpan MaximumAge = TimeSpan.FromSeconds(0.5);
 
@@ -64,7 +64,7 @@ public sealed class EngineMessages
     private void StartMessages()
     {
         var options = _peer.Options;
-        _messages.Start(options, [$"{options.KeyPrefix}:modulators:ModulatorOutput:", $"{options.KeyPrefix}:{NumbersPrefix}"]);
+        _messages.Start(options, [$"{options.KeyPrefix}:modulators:ModulatorOutput:", $"{options.KeyPrefix}:{NamedPrefix}"]);
         _keyPrefix = options.KeyPrefix;
     }
 }

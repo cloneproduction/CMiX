@@ -22,7 +22,7 @@ public sealed class EngineMessageReader
     // The newest value of a name, with the age of the message. Null when no fresh message holds a value of the type T.
     public EngineValue<T> Read<T>(string name)
     {
-        var message = _messages.Fresh($"{EngineMessages.NumbersPrefix}{name}");
+        var message = _messages.Fresh($"{EngineMessages.NamedPrefix}{name}");
         if (message is null)
             return null;
 
