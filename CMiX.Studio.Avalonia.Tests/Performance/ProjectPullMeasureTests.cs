@@ -106,9 +106,10 @@ public class ProjectPullMeasureTests
                 {
                     Target.Measure = null;
                     AssertShowsThePulledProject();
-                    var stop = turns.Frames.MaxBy(turn => turn.Cost.Time)!;
-                    Assert.Contains(stop.Steps, step => step.Name == MeasuredSyncTarget.ReplaceStep);
-                    stops.Add(stop);
+                    Assert.Single(turns.Frames.SelectMany(turn => turn.Steps), step => step.Name == MeasuredSyncTarget.ReplaceStep);
+
+                    // The click or the replacement of the project is the longest stop.
+                    stops.Add(turns.Frames.MaxBy(turn => turn.Cost.Time)!);
                     foreach (var turn in turns.Frames)
                         allTurns.Add(turn);
                 },
