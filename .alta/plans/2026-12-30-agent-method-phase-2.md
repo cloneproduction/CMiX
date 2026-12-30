@@ -84,12 +84,12 @@ wrong folder, never a fault in a show. The owner decided: no review.
 | 2.5 | The script with the six signs | `build/structure-signs.ps1`, `docs/DEVELOPMENT.md`, `cmix-plan/SKILL.md` | 3 | Executor, Standard | The table of values in the step |
 | 2.6 | The agent | `cmix-parts-reviewer.md`, `cmix-plan/SKILL.md` | 1 | The main session: facts 10.3 | One run that finds the texture input of facts 6.1 on `0cfefa81e` |
 
-- [ ] 2.1 `Adds the list of parts by use`
-- [ ] 2.2 `Tests that the list of parts is true`
-- [ ] 2.3 `Adds the parts check and the cmix-mockup skill`
-- [ ] 2.4 `Adds the cmix-rename skill`
-- [ ] 2.5 `Adds the script of the structure signs`
-- [ ] 2.6 `Adds the parts reviewer agent`
+- [x] 2.1 `Adds the list of parts by use` (`5e483c8b2`)
+- [x] 2.2 `Tests that the list of parts is true` (`be1732dd6`)
+- [x] 2.3 `Adds the parts check and the cmix-mockup skill` (`6d890a204`)
+- [x] 2.4 `Adds the cmix-rename skill` (`e0735ad7e`)
+- [x] 2.5 `Adds the script of the structure signs` (`b0c6dc4a4`), `Finds a moved file by its name in the structure signs` (`782796ae0`). Open: the line in `docs/DEVELOPMENT.md`, when another session has committed its change of that file
+- [ ] 2.6 `Adds the parts reviewer agent` (`db11f938e`). Open: the proof run, and the line about jscpd after a yes of the owner
 
 ### Step 2.1
 
@@ -153,6 +153,7 @@ Read this before you build something new. Each row says what you need, in the wo
 | The frame of a graph | `GraphFrame`, on `EditorGraphBase` |
 | A graph of the last values, read only | `GraphHistory` |
 | A card of text in a popup | `PopupCard` |
+| A dialog in the middle of the window: an icon, lines of text, a row of buttons | `DialogFrame` |
 | Areas that the user splits | `PanelAreas` |
 | The title bar, the footer, the key hints of a window | `PanelTitleBar`, `PanelFooter`, `KeyHintStrip` |
 
@@ -245,14 +246,14 @@ public class PartsListTests
         ["ColorPickerBase"] = "A base class",
         ["ColorPickerSliders"] = "ColorPickerFull shows it",
         ["ColorPickerWheel"] = "ColorPickerFull shows it",
-        ["ContentControlInTurn"] = "ListCardModifier shows it",
+        ["ContentControlInTurn"] = "Only ListCardModifier uses it, for the body of a card",
         ["DropdownFrame"] = "The popups draw it",
         ["ListPickerBase"] = "A base class",
         ["NumericInput"] = "The number editors show it",
-        ["PopupFrame"] = "The popups draw it",
+        ["PopupFrame"] = "The popups and DialogFrame draw it",
         ["PopupSurface"] = "The popups draw it",
         ["PopupTip"] = "The popups draw it",
-        ["ToolTipCard"] = "The tooltips draw it",
+        ["ToolTipCard"] = "The theme of the tooltip draws it",
         ["UserControlCaptioned"] = "A base class",
     };
 
@@ -265,6 +266,8 @@ public class PartsListTests
 ```
 
 The message of a failure says: add a row to `docs/parts.md`, or a line to `NotAPart` with its reason.
+
+This step also adds the row of `DialogFrame` to `docs/parts.md`: the first agent stopped, because `DialogFrame` uses `PopupFrame`.
 
 Brief: complexity 2. The executor reads the use of each entry of `NotAPart` first and corrects a wrong reason. It makes
 each mistake one time (a wrong name in the document, a row removed) and reports the message.
@@ -435,6 +438,14 @@ its report names the texture input of the filter views in three places or more. 
 npx --yes jscpd@5.5.0 . --format "csharp,markup" --formats-exts "markup:axaml" --pattern "**/*.{cs,axaml}" --ignore "**/bin/**,**/obj/**" --min-tokens 50 --min-lines 5 --reporters console --exit-code 0
 ```
 
+The result of the probe (2026-12-30): it passes.
+- It reads 318 `.axaml` files and 938 C# files in 0.6 seconds. With the download the run takes 14 seconds.
+- It finds the texture input in 11 of the 12 filter views that `1cc2409b8` changed. It misses `SetAlpha`.
+- Noise: 94 of its 141 copies in `.axaml` are only the first lines of a view (the `xmlns` lines). The agent leaves out a
+  copy that starts in the first 8 lines of both files.
+- The PC has no Node on its path. The run used the `npx.cmd` of Visual Studio, in
+  `C:\Program Files\Microsoft Visual Studio\18\Community\MSBuild\Microsoft\VisualStudio\NodeJs`. Nothing was installed.
+
 ## Sources
 
 The question: "Which tool finds copies in C# and in XAML, free, from the command line?" The researcher opened the pages and
@@ -442,6 +453,6 @@ ran no tool.
 
 | Source | What it says | What it changes |
 |---|---|---|
-| [jscpd](https://github.com/kucherenko/jscpd/blob/master/README.md), 5.5.0, and its [formats](https://raw.githubusercontent.com/kucherenko/jscpd/master/FORMATS.md) | Reads C# and XML, and maps an extension to a format. MIT | The candidate of step 2.6. The mapping of `.axaml` is not proven |
+| [jscpd](https://github.com/kucherenko/jscpd/blob/master/README.md), 5.5.0, and its [formats](https://raw.githubusercontent.com/kucherenko/jscpd/master/FORMATS.md) | Reads C# and XML, and maps an extension to a format. MIT | The candidate of step 2.6. The probe proved the mapping of `.axaml` |
 | [PMD CPD](https://docs.pmd-code.org/latest/pmd_userdocs_cpd.html), 7.31.0 | Reads C#. Needs Java | Not chosen. Its support of `.axaml` was not found |
 | [dupFinder](https://jetbrains.com/help/rider/2021.2/dupFinder.html), page of 2021.2 | C# and Visual Basic only | Not chosen: no XAML. If it still exists was not found |
