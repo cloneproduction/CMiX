@@ -53,12 +53,14 @@ internal sealed class TreeDragSession : TreeBehavior
     {
         tree = attached;
         Rest.Rested += OnRested;
+        Entries.Rebuilt += OnEntriesRebuilt;
     }
 
     protected override void OnUnwatch()
     {
         Cancel();
         Rest.Rested -= OnRested;
+        Entries.Rebuilt -= OnEntriesRebuilt;
         tree = null;
     }
 
@@ -169,25 +171,46 @@ internal sealed class TreeDragSession : TreeBehavior
 
     private void SetOpen(TreeNode card, bool isOpen)
     {
-        if (drag is not { } running || tree is null)
+        if (drag is null || tree is null)
             return;
 
         card.IsExpanded = isOpen;
         Entries.ApplyTreeChanges();
+    }
+
+    // The places follow each change of the tree. A drag of an item that left the project ends.
+    private void OnEntriesRebuilt(object? sender, EventArgs e)
+    {
+        if (drag is not { } running)
+            return;
+
+        if (running.Nodes.Nodes.Any(node => !TreeWalk.IsInTree(node)))
+        {
+            Cancel();
+            return;
+        }
+
         running.MakeCandidates(Entries.ShownSnapshot());
         ShowAgain(running);
     }
 
+    // The mark of a key stays at its target. When the target left, it goes to the nearest place.
     private void ShowAgain(TreeDrag made)
     {
-        if (keyedSlot is { } slot && made.Candidates.FirstOrDefault(candidate => candidate.Slot == slot) is { } keyed)
-            ShowCandidate(keyed);
-        else
+        if (keyedSlot is not { } slot || made.Look is not { } shown || made.Candidates.Count == 0)
+        {
             Track(lastPoint);
+            return;
+        }
+
+        var kept = made.Candidates.FirstOrDefault(candidate => ReferenceEquals(candidate.Slot.Target, slot.Target) && candidate.Slot.Position == slot.Position);
+        ShowCandidate(kept ?? pick.Nearest(made.Candidates, made.Press, pick.PointerAt(shown.Candidate.Place, made.Press)));
     }
 
     public void Drop()
     {
+        // A rebuild that waits can move the place or end the drag.
+        Entries.ApplyTreeChanges();
         if (!HasDropPlace || drag is not { Look: { } look } ended || tree is not { } project)
             return;
 
@@ -198,6 +221,7 @@ internal sealed class TreeDragSession : TreeBehavior
 
     public void DropOrCancel()
     {
+        Entries.ApplyTreeChanges();
         if (HasDropPlace)
             Drop();
         else

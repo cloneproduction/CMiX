@@ -43,6 +43,9 @@ public sealed partial class PanelTreeEntries : Panel
         rebuildQueue = new TreeRebuildQueue(RebuildWhenAttached);
     }
 
+    // Raised after the entries follow a change of the tree.
+    public event EventHandler? Rebuilt;
+
     public TreeLayout Layout => shown.LiveLayout;
 
     // The shown entries of the live tree, in tree order, with their children.
@@ -212,6 +215,7 @@ public sealed partial class PanelTreeEntries : Panel
         watch.Watch(roots);
         shown.Arrange(roots, Sizes, ShownFilter);
         InvalidateMeasure();
+        Rebuilt?.Invoke(this, EventArgs.Empty);
     }
 
     // True when a toggle of the view hides the row or a row above it. The search does not count.

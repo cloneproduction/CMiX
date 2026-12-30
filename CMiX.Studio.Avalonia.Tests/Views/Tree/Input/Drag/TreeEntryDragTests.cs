@@ -13,8 +13,11 @@ using CMiX.Studio.Avalonia.Tree.Layout;
 using CMiX.Studio.Avalonia.Tree.Move;
 using CMiX.Studio.Avalonia.Tree.Nodes;
 using CMiX.Studio.Avalonia.Views.Tree;
+using CMiX.Studio.Avalonia.Views.Tree.Input.Drag;
 using Xunit;
 using static CMiX.Studio.Avalonia.Tests.Support.TreeFixtures;
+using Entity = CMiX.Core.Entities.Entity;
+using Layer = CMiX.Core.Compositing.Layer;
 
 namespace CMiX.Studio.Avalonia.Tests.Views.Tree.Input.Drag;
 
@@ -382,6 +385,178 @@ public class TreeEntryDragTests : IDisposable
         Assert.True(view.EntryDrag.IsDragging);
         window.Press(PhysicalKey.Escape);
         window.MouseUp(new Point(name.X, name.Y + 8), MouseButton.Left);
+    }
+
+    private static bool IsShownInTheTree(EntryTree entry) => entry.DataContext is not TreeNode node || TreeWalk.IsInTree(node);
+
+    private void AssertShowsAndOffersOnlyWhatIsInTheTree()
+    {
+        Assert.True(view.EntryDrag.IsDragging);
+        Assert.All(Panel.RealizedEntries.Where(entry => entry.IsVisible), entry => Assert.True(IsShownInTheTree(entry)));
+        Assert.All(Drag.Candidates, candidate => Assert.True(TreeWalk.IsInTree(candidate.Slot.Target)));
+        Assert.Contains(Picked, Drag.Candidates);
+        AssertEntriesAt(Drag.Look!.Layout);
+    }
+
+    [AvaloniaFact]
+    public void Track_AnItemRemovedDuringTheDrag_ShowsNoEntryOfItAndOffersNoPlaceAtIt()
+    {
+        Start(Entity(0));
+        MoveTo(InsideOf(scene.LayerNodeOfA(1)));
+
+        scene.A.LayerManager.RemoveItem(scene.LayerOfA(1));
+        TreeTestScreen.Settle(window);
+        AssertShowsAndOffersOnlyWhatIsInTheTree();
+
+        scene.Project.CompositionManager.RemoveItem(scene.B);
+        TreeTestScreen.Settle(window);
+        AssertShowsAndOffersOnlyWhatIsInTheTree();
+    }
+
+    [AvaloniaFact]
+    public void Track_AnItemAddedDuringTheDrag_OffersAPlaceInIt()
+    {
+        Start(Entity(0));
+
+        scene.A.LayerManager.AddItem(typeof(Layer));
+        TreeTestScreen.Settle(window);
+
+        MoveTo(InsideOf(scene.LayerNodeOfA(2)));
+        AssertShowsAndOffersOnlyWhatIsInTheTree();
+        Assert.Same(scene.LayerNodeOfA(2), Picked.Slot.Target);
+    }
+
+    [AvaloniaFact]
+    public void Track_WithNoChangeOfTheTree_MakesNoNewPlaces()
+    {
+        var rebuilds = 0;
+        Start(Entity(0));
+        var candidates = Drag.Candidates;
+        Panel.Rebuilt += (_, _) => rebuilds++;
+
+        foreach (var candidate in candidates)
+            MoveTo(candidate);
+
+        Assert.Same(candidates, Drag.Candidates);
+        Assert.Equal(0, rebuilds);
+    }
+
+    [AvaloniaFact]
+    public void Drop_TheLayerOfTheDropRemovedDuringTheDrag_KeepsTheEntity()
+    {
+        var entity = Entity(0).Item!;
+        Start(Entity(0));
+        MoveTo(InsideOf(scene.LayerNodeOfA(1)));
+
+        scene.A.LayerManager.RemoveItem(scene.LayerOfA(1));
+        TreeTestScreen.Settle(window);
+        var target = Picked.Slot.ListPlace.List;
+        Release();
+        TreeTestScreen.Settle(window);
+
+        Assert.False(scene.Tree.IsDragging);
+        Assert.Contains(entity, target.ManagerData.Items);
+        Assert.NotNull(TreeWalk.FindNode(scene.Tree.Roots, node => ReferenceEquals(node.Item, entity)));
+    }
+
+    // The rebuild after the removal still waits. Without the removed entity the nearest place is the place of the dragged entity itself.
+    [AvaloniaFact]
+    public void DropOrCancel_WhileTheRebuildAfterARemovalWaits_EndsTheDragAndMovesNothing()
+    {
+        var entities = scene.Layer.ModelEntityManager;
+        var entity = Entity(0).Item!;
+        Start(Entity(0));
+        MoveTo(Drag.Candidates.Single(candidate => candidate.Slot.ListPlace == new ListPlace(entities, 2)));
+        Assert.False(Drag.IsAtItsOwnPlace());
+
+        entities.RemoveItem(entities.ManagerData.Items[1]);
+        scene.ClearUndo();
+        view.Context.Part<TreeDragSession>().DropOrCancel();
+
+        Assert.False(view.EntryDrag.IsDragging);
+        Assert.False(scene.Tree.IsDragging);
+        Assert.Equal([entity], entities.ManagerData.Items);
+        Assert.False(scene.Undo.CanUndo);
+    }
+
+    // The button is still down when the drag ends, so its release must do nothing.
+    [AvaloniaFact]
+    public void Track_TheDraggedItemRemoved_EndsTheDragAndTheNextDragWorks()
+    {
+        IPointer? pointer = null;
+        window.AddHandler(InputElement.PointerMovedEvent, (_, e) => pointer = e.Pointer, handledEventsToo: true);
+        var ended = 0;
+        view.Context.Part<TreeDragSession>().Ended += (_, _) => ended++;
+        Start(Entity(0));
+        MoveTo(InsideOf(scene.LayerNodeOfA(1)));
+
+        scene.Layer.ModelEntityManager.RemoveItem(scene.Layer.ModelEntityManager.ManagerData.Items[0]);
+        TreeTestScreen.Settle(window);
+
+        Assert.Equal(1, ended);
+        Assert.False(view.EntryDrag.IsDragging);
+        Assert.False(scene.Tree.IsDragging);
+        Assert.False(view.DragNote.IsVisible);
+        Assert.Null(pointer!.Captured);
+        Assert.DoesNotContain(PanelProjectTree.DraggingClass, view.Classes);
+        AssertEntriesAt(Panel.Layout);
+
+        scene.ClearUndo();
+        MoveTo(PressX, pressY + 60);
+        Release();
+        TreeTestScreen.Settle(window);
+        Assert.False(scene.Undo.CanUndo);
+
+        var next = Entity(0).Item!;
+        Start(Entity(0));
+        MoveTo(InsideOf(scene.LayerNodeOfA(1)));
+        Release();
+        TreeTestScreen.Settle(window);
+        Assert.Equal(2, ended);
+        Assert.Contains(next, scene.LayerOfA(1).ModelEntityManager.ManagerData.Items);
+    }
+
+    [AvaloniaTheory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void Drop_AfterTheUndoKeyDuringTheDrag_KeepsTheEntity(bool movesAfterTheUndo)
+    {
+        using var windows = new TestWindows();
+        var screen = TreeMainScreen.Show(windows, 3, composition => ((Layer)composition.LayerManager.ManagerData.Items[0]).ModelEntityManager.AddItem(typeof(Entity)));
+        screen.Undo.Clear();
+        screen.Composition.LayerManager.AddItem(typeof(Layer));
+        TestServiceProviderFactory.Pump();
+        var entity = screen.Layer(0).ModelEntityManager.ManagerData.Items[0];
+        var layer = screen.LayerNode(3);
+        var entries = screen.View.Entries;
+        Point InMain(double x, double y) => entries.TranslatePoint(new Point(x, y), screen.Window)!.Value;
+
+        screen.Window.Focus();
+        TreeDragMouse.Render(screen.Window);
+        var press = InMain(PressX, entries.Layout.PlaceOf(TreeKeys.Of(screen.LayerNode(0).Rows<EntitiesGroup>()[0]))!.Y + 16);
+        TreeDragMouse.Over(screen.Window, press, press + new Point(0, 8));
+        var drag = Assert.IsType<TreeDrag>(screen.View.EntryDrag.Drag);
+        var place = drag.Candidates.First(candidate => ReferenceEquals(candidate.Slot.Target, layer)).Place;
+        var point = InMain(PressX + (place.Depth - drag.Press.Depth) * PixelsPerLevel, place.Y + drag.Press.GrabOffsetY);
+        TreeDragMouse.MoveTo(screen.Window, point);
+        Assert.Same(layer, drag.Look!.Candidate.Slot.Target);
+
+        while (TreeWalk.IsInTree(layer))
+        {
+            Assert.True(screen.Undo.CanUndo);
+            screen.Window.KeyPressQwerty(PhysicalKey.Z, RawInputModifiers.Control);
+            TestServiceProviderFactory.Pump();
+        }
+
+        Assert.True(TreeWalk.IsInTree(drag.Look!.Candidate.Slot.Target));
+        if (movesAfterTheUndo)
+            TreeDragMouse.MoveTo(screen.Window, point + new Point(0, 1));
+        TreeDragMouse.Release(screen.Window, point);
+        TestServiceProviderFactory.Pump();
+
+        Assert.False(screen.Tree.IsDragging);
+        Assert.DoesNotContain(layer.Item!, screen.Composition.LayerManager.ManagerData.Items);
+        Assert.NotNull(TreeWalk.FindNode(screen.Tree.Roots, node => ReferenceEquals(node.Item, entity)));
     }
 
     private void AssertNoDragFrom(Point press)

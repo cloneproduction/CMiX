@@ -173,6 +173,31 @@ public class TreeBlockDragTests : IDisposable
     }
 
     [AvaloniaFact]
+    public void Track_OneItemOfTheBlockRemoved_EndsTheDragMovesNothingAndTheNextDragWorks()
+    {
+        var block = SelectThreeEntities();
+        Press(EntityAt(1));
+        MoveOnto(Drag.Candidates.First(candidate => IsBefore(candidate, EntityOfLayer2)));
+
+        scene.Layer.ModelEntityManager.RemoveItem(block[2]);
+        window.Settle();
+        Assert.False(view.EntryDrag.IsDragging);
+        Assert.False(Tree.IsDragging);
+
+        Release();
+        Assert.Equal(3, ItemsOfLayer(0).Count);
+        Assert.Single(ItemsOfLayer(1));
+
+        Click(EntityAt(0), RawInputModifiers.None);
+        Click(EntityAt(1), RawInputModifiers.Control);
+        Press(EntityAt(1));
+        Assert.True(Drag.Nodes.IsBlock);
+        MoveOnto(Drag.Candidates.First(candidate => IsBefore(candidate, EntityOfLayer2)));
+        Release();
+        Assert.Equal(block.Take(2), ItemsOfLayer(1).Take(2));
+    }
+
+    [AvaloniaFact]
     public void Confirm_AGrabOfABlock_MovesTheBlockAsOneUndoStep()
     {
         var block = SelectThreeEntities();

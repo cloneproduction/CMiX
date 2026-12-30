@@ -55,5 +55,9 @@ public sealed class TreePick
         return Math.Sqrt(Square((levelX - dx) * numbers.HorizontalWeight) + Square(dy));
     }
 
+    // The pointer that holds the dragged entry exactly at the place.
+    public TreePoint PointerAt(TreePlace place, TreePress press) =>
+        new(press.Pointer.X + (place.Depth - press.Depth) * numbers.PixelsPerLevel, place.Y + press.GrabOffsetY);
+
     private static double Square(double value) => value * value;
 }

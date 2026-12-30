@@ -234,6 +234,35 @@ public class TreeGrabTests : IDisposable
         Assert.Equal(drag.Candidates[start + 1].Place.Y, PanelTreeEntries.GetTop(View.Entries.EntryOf(screen.LayerNode(0))!));
     }
 
+    // The first removal moves the target up in its list. The second one removes the target.
+    [AvaloniaFact]
+    public void Down_ThenRemovalsDuringTheGrab_KeepsTheMarkAtItsTargetThenGoesToTheNearestPlace()
+    {
+        var screen = ShowNewTree();
+        var grabbed = screen.LayerNode(0).Item!;
+        var last = screen.LayerNode(2);
+        GrabFirstLayer(screen);
+        screen.Window.Press(PhysicalKey.ArrowDown);
+        Assert.Same(last, View.Grab.Drag!.Look!.Candidate.Slot.Target);
+
+        screen.Composition.LayerManager.RemoveItem(screen.Layer(1));
+        Settle(screen.Window);
+        Assert.True(View.Grab.IsGrabbing);
+        Assert.Same(last, View.Grab.Drag!.Look!.Candidate.Slot.Target);
+
+        var before = View.Grab.Drag!.Look!.Candidate.Place.Y;
+        screen.Composition.LayerManager.RemoveItem(last.Item!);
+        Settle(screen.Window);
+        var drag = View.Grab.Drag!;
+        Assert.All(drag.Candidates, candidate => Assert.True(TreeWalk.IsInTree(candidate.Slot.Target)));
+        Assert.Equal(drag.Candidates.Min(candidate => Math.Abs(candidate.Place.Y - before)), Math.Abs(drag.Look!.Candidate.Place.Y - before));
+
+        screen.Composition.LayerManager.RemoveItem(grabbed);
+        Settle(screen.Window);
+        Assert.False(View.Grab.IsGrabbing);
+        Assert.False(screen.Tree.IsDragging);
+    }
+
     [AvaloniaFact]
     public void Enter_AfterDown_DropsTheLayerAsOneUndoStepAndSelectsIt()
     {

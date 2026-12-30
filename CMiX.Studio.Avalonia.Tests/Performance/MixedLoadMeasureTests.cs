@@ -11,6 +11,7 @@ using CMiX.Core.Texturing.Filters;
 using CMiX.Foundation;
 using CMiX.Foundation.Undo;
 using CMiX.Studio.Avalonia.Tests.Support;
+using CMiX.Studio.Avalonia.Tree.Layout;
 using CMiX.Studio.Avalonia.Tree.Nodes;
 using CMiX.Studio.Avalonia.Views.Presets;
 using CMiX.UI.Controls.Number;
@@ -209,8 +210,10 @@ public class MixedLoadMeasureTests
             TestWindows.StopPendingTimers();
 
             load.Frame(new FrameAction("start the drag", drag.Start));
-            var landing = drag.PlaceAt(target.ModelEntityManager, 0);
             var scrolled = screen.View.Scroller.Offset.Y;
+            var endsTheDrag = removed is RemovedInADrag.TheDraggedItem or RemovedInADrag.ItsLayer;
+            var isOver = false;
+            IReadOnlyList<Point> points = [];
 
             for (var frame = 1; frame <= 12; frame++)
             {
@@ -228,19 +231,23 @@ public class MixedLoadMeasureTests
                     load.Settle();
                 }
 
-                var places = drag.PlacesInView();
-                var point = drag.PointOf(frame == 12 ? landing : places[frame % places.Count]);
+                // After the end of the drag the mouse moves on over the same points, with the button down.
+                if (!isOver)
+                    points = drag.PlacesInView().Select(drag.PointOf).ToList();
+                var point = frame == 12 && !isOver ? drag.PointOf(LandingPlace()) : points[frame % points.Count];
                 load.Frame(new FrameAction("move the drag", () => drag.MoveWithNoLayout(point)));
-                CheckTheDrag();
+                isOver = endsTheDrag && frame >= 8;
+                CheckTheDragOrItsEnd();
             }
 
-            Assert.Equal(landing, drag.Picked);
+            if (!isOver)
+                Assert.Equal(LandingPlace(), drag.Picked);
 
             // The mouse does not move between the removal of the layer and the drop.
             if (removed == RemovedInADrag.TheLayerOfTheDrop)
                 RemoveInTheDrag(removed, entity, layer, target);
             load.Frame();
-            CheckTheDrag();
+            CheckTheDragOrItsEnd();
 
             var step = screen.UndoManager.LastStep;
             load.Frame(new FrameAction("drop", drag.Release));
@@ -249,6 +256,9 @@ public class MixedLoadMeasureTests
             if (removed is RemovedInADrag.TheDraggedItem or RemovedInADrag.ItsLayer && load.IsInTheProject(entity))
                 load.Error($"The drop brings a removed entity back. The other Studio removed: {removed}");
 
+            if (isOver && !ReferenceEquals(step, screen.UndoManager.LastStep))
+                load.Error($"The release after the end of the drag changes the project. The other Studio removed: {removed}");
+
             if (!ReferenceEquals(step, screen.UndoManager.LastStep))
                 load.Frame(new FrameAction("undo the drop", UndoOwnStep));
             load.OtherStudio("another Studio undoes the removal", other.UndoRemoval);
@@ -256,6 +266,17 @@ public class MixedLoadMeasureTests
             if (removed == RemovedInADrag.TheInspectedFilter)
                 load.Frame(InspectTheModulators());
             load.Frame();
+
+            // The place moves with each change of the tree.
+            TreePlace LandingPlace() => drag.PlaceAt(target.ModelEntityManager, 0);
+
+            void CheckTheDragOrItsEnd()
+            {
+                if (isOver)
+                    CheckTheDragIsOver();
+                else
+                    CheckTheDrag();
+            }
         }
 
         private void RemoveInTheDrag(RemovedInADrag removed, IControl entity, Layer layer, Layer target)
@@ -271,10 +292,22 @@ public class MixedLoadMeasureTests
             load.OtherStudio($"another Studio removes {removed}", () => other.RemoveForNow(item));
         }
 
-        private void CheckTheDrag()
+        private void CheckTheDragIsOver()
         {
             if (!drag.IsRunning)
                 return;
+
+            load.Error("The drag goes on after its item left the project");
+            CheckTheDrag();
+        }
+
+        private void CheckTheDrag()
+        {
+            if (!drag.IsRunning)
+            {
+                load.Error("The drag ended, but its item is in the project");
+                return;
+            }
 
             if (drag.Drag.Nodes.Nodes.Any(node => !load.IsInTheTree(node)))
                 load.Error("The drag still holds a removed item");
