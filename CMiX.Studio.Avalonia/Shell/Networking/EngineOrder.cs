@@ -72,10 +72,10 @@ internal sealed class EngineOrder : IComparer<EngineRow>
         return result;
     }
 
-    // An engine that says Unknown shows no number.
+    // An engine that says Unknown or Other version shows no number.
     private double? NumberOf(EngineRow row)
     {
-        if (row.State == EngineState.Unknown)
+        if (row.State is EngineState.Unknown or EngineState.OtherVersion)
             return null;
 
         return column switch

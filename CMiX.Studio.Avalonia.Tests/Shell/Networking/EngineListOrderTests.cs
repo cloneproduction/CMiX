@@ -116,6 +116,24 @@ public class EngineListOrderTests
         Assert.Equal("ABCDE", Names());
     }
 
+    // B says Other version, so its line shows no number.
+    [Theory]
+    [InlineData(EngineColumn.GpuPercent, "CAB", "ACB")]
+    [InlineData(EngineColumn.FramesPerSecond, "BAC", "CAB")]
+    public void SortBy_WithAnEngineOfAnotherVersion_TakesItAsAnEngineWithNoNumber(EngineColumn column, string down, string up)
+    {
+        Read(Engine("A", ReportWith(column, 10)), Engine("B", ReportWith(column, 30)) with { Protocol = SyncProtocol.Version + 1 },
+            Engine("C", ReportWith(column, 20)));
+
+        for (var round = 1; round <= 2; round++)
+        {
+            list.SortBy(column);
+            Assert.Equal(down, Names());
+            list.SortBy(column);
+            Assert.Equal(up, Names());
+        }
+    }
+
     // The column shows GB, so 6 GB of 24 is above 5 GB of 8.
     [Fact]
     public void SortBy_TheVram_ComparesTheUsedMemory()
