@@ -1,5 +1,6 @@
 using Avalonia.Headless.XUnit;
 using CMiX.Core.Compositing;
+using CMiX.Core.Engine;
 using CMiX.Core.Tests.Support;
 using CMiX.Core.Texturing.Sources;
 using CMiX.Foundation.Networking.Messages;
@@ -95,6 +96,84 @@ public class ProjectSessionTests : IDisposable
         Assert.Empty(recorder.Outgoing);
         Assert.Equal(4, viewModel.Project.CompositionManager.ManagerData.Items.Count);
     }
+
+    [AvaloniaFact]
+    public void ClearAll_OfFourCompositions_RefreshesTheVisibilityOneTime()
+    {
+        var (provider, _, viewModel) = windows.ShowMainWindow();
+        var session = provider.GetRequiredService<ProjectSession>();
+        var visibility = provider.GetRequiredService<VisibilityProcessor>();
+        var raised = 0;
+        visibility.Changed += () => raised++;
+
+        for (var call = 0; call < 2; call++)
+        {
+            AddFourCompositions(viewModel);
+            viewModel.TextureManager.AddItem(typeof(CheckerBoard));
+            raised = 0;
+
+            session.ClearAll();
+
+            Assert.Equal(1, raised);
+            Assert.Equal([viewModel.Project.ID], visibility.VisibleIds);
+        }
+    }
+
+    [AvaloniaFact]
+    public void LoadProject_OverFourCompositions_RefreshesTheVisibilityOneTime()
+    {
+        var (provider, _, viewModel) = windows.ShowMainWindow();
+        var session = provider.GetRequiredService<ProjectSession>();
+        var visibility = provider.GetRequiredService<VisibilityProcessor>();
+        AddFourCompositions(viewModel);
+        CompositionsOf(viewModel)[0].Solo.Value = true;
+        CompositionsOf(viewModel)[1].Hidden.Value = true;
+        var model = session.CaptureProject();
+        var raised = 0;
+        visibility.Changed += () => raised++;
+
+        for (var call = 0; call < 2; call++)
+        {
+            raised = 0;
+
+            session.LoadProject(model);
+
+            Assert.Equal(1, raised);
+            Assert.Equal([false, true, true, true], CompositionsOf(viewModel).Select(composition => visibility.IsHidden(composition.ID)));
+            Assert.Equal([false, true, true, true], viewModel.ProjectTree.Roots.Select(root => root.IsMutedBySolo));
+            Assert.True(viewModel.ProjectTree.IsAnySolo);
+        }
+    }
+
+    [AvaloniaFact]
+    public void LoadProject_AFailedApply_LeavesNoHold()
+    {
+        var (provider, _, viewModel) = windows.ShowMainWindow();
+        var session = provider.GetRequiredService<ProjectSession>();
+        var visibility = provider.GetRequiredService<VisibilityProcessor>();
+        AddFourCompositions(viewModel);
+        var model = session.CaptureProject();
+        model.PreviewItem = null;
+        var raised = 0;
+        visibility.Changed += () => raised++;
+
+        for (var call = 0; call < 2; call++)
+        {
+            raised = 0;
+
+            Assert.ThrowsAny<Exception>(() => session.LoadProject(model));
+
+            Assert.Equal(1, raised);
+            Assert.Equal([viewModel.Project.ID], visibility.VisibleIds);
+
+            AddFourCompositions(viewModel);
+
+            Assert.All(CompositionsOf(viewModel), composition => Assert.Contains(composition.ID, visibility.VisibleIds));
+        }
+    }
+
+    private static IReadOnlyList<Composition> CompositionsOf(Main viewModel) =>
+        viewModel.Project.CompositionManager.ManagerData.Items.Cast<Composition>().ToList();
 
     private static void AddFourCompositions(Main viewModel)
     {

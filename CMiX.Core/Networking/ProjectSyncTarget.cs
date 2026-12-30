@@ -3,6 +3,7 @@
 
 using System.Runtime.ExceptionServices;
 using CMiX.Core.Compositing;
+using CMiX.Core.Engine;
 using CMiX.Core.Persistence;
 using CMiX.Foundation;
 using CMiX.Foundation.Networking;
@@ -18,13 +19,15 @@ public sealed class ProjectSyncTarget : ISyncTarget
     private readonly UndoManager _undoManager;
     private readonly ControlRegistry _registry;
     private readonly ChangeOrigins _origins;
+    private readonly VisibilityProcessor _visibility;
 
-    public ProjectSyncTarget(Project project, UndoManager undoManager, ControlRegistry registry, ChangeOrigins origins)
+    public ProjectSyncTarget(Project project, UndoManager undoManager, ControlRegistry registry, ChangeOrigins origins, VisibilityProcessor visibility)
     {
         _project = project;
         _undoManager = undoManager;
         _registry = registry;
         _origins = origins;
+        _visibility = visibility;
     }
 
     public IControlModel Capture() => _project.ToModel();
@@ -33,6 +36,7 @@ public sealed class ProjectSyncTarget : ISyncTarget
     public void ApplySnapshot(IControlModel model)
     {
         using (_origins.Enter(ChangeOrigin.Load))
+        using (_visibility.Hold())
         {
             _project.ApplySnapshot((ProjectModel)model);
             _undoManager.Clear();

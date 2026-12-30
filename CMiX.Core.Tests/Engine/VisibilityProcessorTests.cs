@@ -288,4 +288,96 @@ public class VisibilityProcessorTests
 
         Assert.True(raised > 0);
     }
+
+    [Fact]
+    public void Hold_ManyItemsAdded_RaisesChangedOneTimeAtTheEnd()
+    {
+        var (processor, project) = CreateProject();
+        var before = processor.VisibleIds;
+        var idsAtChanged = new List<IReadOnlyList<Guid>>();
+        processor.Changed += () => idsAtChanged.Add(processor.VisibleIds);
+        List<IPrefab> layers;
+
+        using (processor.Hold())
+        {
+            layers = Layers(AddComposition(project, 4));
+            layers[0].Solo.Value = true;
+            layers[1].Solo.Value = true;
+            layers[1].Hidden.Value = true;
+
+            Assert.Empty(idsAtChanged);
+            Assert.Same(before, processor.VisibleIds);
+            Assert.True(processor.IsHidden(layers[1].ID));
+        }
+
+        var ids = Assert.Single(idsAtChanged);
+        Assert.Same(ids, processor.VisibleIds);
+        Assert.Equal([layers[0].ID], ids.Intersect(layers.Select(layer => layer.ID)));
+        Assert.Equal([false, false, true, true], layers.Select(layer => processor.IsMutedBySolo(layer.ID)));
+    }
+
+    [Fact]
+    public void Hold_NoChange_RaisesNothing()
+    {
+        var (processor, _) = CreateProject();
+        var raised = 0;
+        processor.Changed += () => raised++;
+
+        processor.Hold().Dispose();
+        processor.Hold().Dispose();
+
+        Assert.Equal(0, raised);
+    }
+
+    [Fact]
+    public void Hold_InAHold_RefreshesAfterTheLastOne()
+    {
+        var (processor, project) = CreateProject();
+        var layers = Layers(AddComposition(project, 2));
+        var raised = 0;
+        processor.Changed += () => raised++;
+
+        using (processor.Hold())
+        {
+            var inner = processor.Hold();
+            layers[0].Hidden.Value = true;
+            inner.Dispose();
+            inner.Dispose();
+
+            Assert.Equal(0, raised);
+        }
+
+        Assert.Equal(1, raised);
+        Assert.DoesNotContain(layers[0].ID, processor.VisibleIds);
+    }
+
+    [Fact]
+    public void Hold_AnErrorInTheHold_TheNextChangeRefreshes()
+    {
+        var (processor, project) = CreateProject();
+        var layers = Layers(AddComposition(project, 2));
+        var raised = 0;
+        processor.Changed += () => raised++;
+
+        void HideAndFail()
+        {
+            using (processor.Hold())
+            {
+                layers[0].Hidden.Value = true;
+                throw new InvalidOperationException();
+            }
+        }
+
+        for (var call = 0; call < 2; call++)
+        {
+            Assert.Throws<InvalidOperationException>(HideAndFail);
+            Assert.Equal(1, raised);
+
+            layers[0].Hidden.Value = false;
+
+            Assert.Equal(2, raised);
+            Assert.Contains(layers[0].ID, processor.VisibleIds);
+            raised = 0;
+        }
+    }
 }

@@ -20,6 +20,8 @@ public class VisibilityProcessor
     private readonly Dictionary<Guid, IPrefab> prefabs = [];
     private readonly HashSet<ManagerData> listenedLists = [];
     private IReadOnlySet<Guid> mutedBySolo = new HashSet<Guid>();
+    private int holds;
+    private bool isStale;
 
     public VisibilityProcessor(ControlRepository repository)
     {
@@ -41,6 +43,23 @@ public class VisibilityProcessor
 
     // True when a sibling is soloed and the control is not. The Hidden of the control does not change.
     public bool IsMutedBySolo(Guid controlId) => mutedBySolo.Contains(controlId);
+
+    // Holds the refresh until the last hold ends, then refreshes one time. VisibleIds and the solo mute keep their old state in a hold.
+    public IDisposable Hold()
+    {
+        holds++;
+        return new HoldScope(this);
+    }
+
+    private void Release()
+    {
+        holds--;
+        if (holds > 0 || !isStale)
+            return;
+
+        isStale = false;
+        Refresh();
+    }
 
     private void Add(IPrefab prefab)
     {
@@ -66,6 +85,12 @@ public class VisibilityProcessor
 
     private void Refresh()
     {
+        if (holds > 0)
+        {
+            isStale = true;
+            return;
+        }
+
         UpdateMutedBySolo();
         VisibleIds = prefabs.Keys.Where(id => !IsHidden(id)).ToArray();
         Changed?.Invoke();
@@ -99,6 +124,23 @@ public class VisibilityProcessor
         {
             if (listenedLists.Add(list))
                 list.Items.CollectionChanged += OnListChanged;
+        }
+    }
+
+    private sealed class HoldScope : IDisposable
+    {
+        private readonly VisibilityProcessor processor;
+        private bool isDisposed;
+
+        public HoldScope(VisibilityProcessor processor) => this.processor = processor;
+
+        public void Dispose()
+        {
+            if (isDisposed)
+                return;
+
+            isDisposed = true;
+            processor.Release();
         }
     }
 }

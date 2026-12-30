@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 using CMiX.Core.Compositing;
+using CMiX.Core.Engine;
 using CMiX.Core.Factories;
 using CMiX.Core.Modulation;
 using CMiX.Core.Modulation.Modifiers;
@@ -219,5 +220,69 @@ public class ProjectSyncTargetTests
         Assert.Equal(3f, value.Value);
         Assert.Empty(sender.Sent);
         Assert.Equal(steps, undo.StepCount);
+    }
+
+    private static ProjectModel ModelWithASoloedAndAHiddenLayer()
+    {
+        var project = TestServiceProviderFactory.Create().GetRequiredService<Project>();
+        project.CompositionManager.AddItem(typeof(Composition));
+        var layers = ((Composition)project.CompositionManager.SelectedItem).LayerManager;
+        for (var i = 0; i < 3; i++)
+            layers.AddItem(typeof(Layer));
+        ((Layer)layers.ManagerData.Items[0]).Solo.Value = true;
+        ((Layer)layers.ManagerData.Items[1]).Hidden.Value = true;
+        return (ProjectModel)project.ToModel();
+    }
+
+    [Fact]
+    public void ApplySnapshot_AProject_RefreshesTheVisibilityOneTime()
+    {
+        var (provider, target) = NewGraph();
+        var project = provider.GetRequiredService<Project>();
+        var visibility = provider.GetRequiredService<VisibilityProcessor>();
+        var origins = provider.GetRequiredService<ChangeOrigins>();
+        var model = ModelWithASoloedAndAHiddenLayer();
+        var raised = 0;
+        visibility.Changed += OnVisibilityChanged;
+
+        // A reader sees the whole project, and its changes send no message and record no step.
+        void OnVisibilityChanged()
+        {
+            raised++;
+            var layers = ((Composition)Assert.Single(project.CompositionManager.ManagerData.Items)).LayerManager.ManagerData.Items;
+            Assert.Equal([false, true, true], layers.Select(layer => visibility.IsHidden(layer.ID)));
+            Assert.Equal([layers[0].ID], visibility.VisibleIds.Intersect(layers.Select(layer => layer.ID)));
+            Assert.False(project.IsLoading);
+            Assert.Equal(ChangeOrigin.Load, origins.Current);
+        }
+
+        target.ApplySnapshot(model);
+        Assert.Equal(1, raised);
+
+        target.ApplySnapshot(model);
+        Assert.Equal(2, raised);
+    }
+
+    [Fact]
+    public void ApplySnapshot_AModelThatFails_TheNextChangeRefreshesTheVisibility()
+    {
+        var (provider, target) = NewGraph();
+        var project = provider.GetRequiredService<Project>();
+        var visibility = provider.GetRequiredService<VisibilityProcessor>();
+        var model = ModelWithASoloedAndAHiddenLayer();
+        model.PreviewItem = null;
+        var raised = 0;
+        visibility.Changed += () => raised++;
+
+        for (var call = 0; call < 2; call++)
+        {
+            Assert.ThrowsAny<Exception>(() => target.ApplySnapshot(model));
+            Assert.Equal(1, raised);
+
+            project.Hidden.Value = !project.Hidden.Value;
+
+            Assert.Equal(2, raised);
+            raised = 0;
+        }
     }
 }

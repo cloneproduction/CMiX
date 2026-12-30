@@ -4,6 +4,7 @@
 using System;
 using System.Threading.Tasks;
 using CMiX.Core.Compositing;
+using CMiX.Core.Engine;
 using CMiX.Core.Networking;
 using CMiX.Core.Persistence;
 using CMiX.Core.Prefabs.Managers;
@@ -23,6 +24,7 @@ public sealed class ProjectSession
     private readonly SyncPeer _sync;
     private readonly ChangeOrigins _origins;
     private readonly TransactionManager _transactions;
+    private readonly VisibilityProcessor _visibility;
     private readonly PrefabManager[] _lists;
 
     public ProjectSession(Project project,
@@ -36,7 +38,8 @@ public sealed class ProjectSession
                           ISyncTarget syncTarget,
                           SyncPeer sync,
                           ChangeOrigins origins,
-                          TransactionManager transactions)
+                          TransactionManager transactions,
+                          VisibilityProcessor visibility)
     {
         _project = project;
         Textures = textures;
@@ -50,6 +53,7 @@ public sealed class ProjectSession
         _sync = sync;
         _origins = origins;
         _transactions = transactions;
+        _visibility = visibility;
         _lists = [textures, entities, cameras, lights, beats, colorPalettes];
     }
 
@@ -102,6 +106,7 @@ public sealed class ProjectSession
     // One message. The undo clear comes last: it releases the removed controls that its commands still hold.
     public void ClearAll()
     {
+        using (_visibility.Hold())
         using (_transactions.Begin())
         {
             _project.CompositionManager.ClearItems();
@@ -115,6 +120,7 @@ public sealed class ProjectSession
     public void LoadProject(ProjectModel model)
     {
         using (_origins.Enter(ChangeOrigin.Load))
+        using (_visibility.Hold())
         {
             ClearAll();
             try
