@@ -28,12 +28,12 @@
                             <ui:StackPanelIcons DockPanel.Dock="Right" VerticalAlignment="Top">
                                 <ui:ButtonIcon Click="OnCopyClick" IconKey="Copy" />
                             </ui:StackPanelIcons>
-                            <TextBlock
+                            <ui:TextBlockShadowed
                                 DockPanel.Dock="Right"
                                 VerticalAlignment="Top"
                                 IsVisible="{Binding Count, Converter={StaticResource CountToBool}}"
                                 Text="{Binding Count, StringFormat='× {0}'}" />
-                            <TextBlock VerticalAlignment="Top" Text="{Binding Text}" TextWrapping="Wrap" />
+                            <ui:TextBlockShadowed VerticalAlignment="Top" Text="{Binding Text}" TextWrapping="Wrap" />
                         </ui:DockPanelContent>
                     </Border>
                 </DataTemplate>

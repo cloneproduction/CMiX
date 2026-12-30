@@ -46,7 +46,7 @@
                 Classes.unsynced="{Binding IsUnsynced}"
                 Classes.connecting="{Binding IsUnknown}"
                 Theme="{StaticResource EllipseSyncConnection}" />
-            <TextBlock
+            <ui:TextBlockShadowed
                 x:Name="nameText"
                 Text="{Binding ShownName}"
                 TextTrimming="CharacterEllipsis" />
@@ -76,37 +76,37 @@
             ProgressTextFormat="{}{0:0}"
             Value="{Binding CpuPercent, Mode=OneWay, TargetNullValue=0}" />
 
-        <TextBlock
+        <ui:TextBlockShadowed
             x:Name="slowestFrameText"
             ViewsNetworking:GridEngine.Column="SlowestFrame"
             Classes.warning="{Binding IsFrozen}"
             IsVisible="{Binding SlowestFrame, Converter={x:Static conv:ObjectConverters.IsNotNull}}"
             Text="{Binding SlowestFrameText}" />
-        <TextBlock
+        <ui:TextBlockShadowed
             x:Name="framesPerSecondText"
             ViewsNetworking:GridEngine.Column="FramesPerSecond"
             Classes.warning="{Binding IsFrozen}"
             IsVisible="{Binding FramesPerSecond, Converter={x:Static conv:ObjectConverters.IsNotNull}}"
             Text="{Binding FramesPerSecond, StringFormat='{}{0:0} fps'}" />
-        <TextBlock
+        <ui:TextBlockShadowed
             x:Name="lateText"
             ViewsNetworking:GridEngine.Column="FramesPerSecond"
             Classes="warning"
             IsVisible="{Binding IsLate}"
             Text="{ui:Text '{}{0} s late', Value={Binding LateSeconds}}" />
 
-        <TextBlock
+        <ui:TextBlockShadowed
             x:Name="unknownText"
             ViewsNetworking:GridEngine.CoversNumbers="True"
             IsVisible="{Binding IsUnknown}"
             Text="{ui:Text Unknown}" />
-        <TextBlock
+        <ui:TextBlockShadowed
             x:Name="otherVersionText"
             ViewsNetworking:GridEngine.CoversNumbers="True"
             Classes="warning"
             IsVisible="{Binding IsOtherVersion}"
             Text="{ui:Text 'Other version'}" />
-        <TextBlock
+        <ui:TextBlockShadowed
             x:Name="lostText"
             ViewsNetworking:GridEngine.CoversNumbers="True"
             Classes="danger"

@@ -18,7 +18,7 @@
             ui:PositionedControl.Position="{Binding (ui:PositionedControl.Position), ElementName=textBoxKeyGesture}" />
         <Border Padding="{DynamicResource PaddingContent}">
             <ui:DockPanelContent>
-                <TextBlock x:Name="gestureText" />
+                <ui:TextBlockShadowed x:Name="gestureText" />
             </ui:DockPanelContent>
         </Border>
     </Panel>

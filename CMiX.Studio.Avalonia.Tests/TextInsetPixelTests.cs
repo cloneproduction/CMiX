@@ -21,6 +21,7 @@ namespace CMiX.Studio.Avalonia.Tests;
 
 // The capitals of the text of a control of height 24 have 7 above and 7 below.
 // A text at the edge of a box starts PaddingContent and SpacingContent from the outer edge, also the text of a text box.
+// The first glyph is at that place within 1: the glyph carries its own air.
 // The test renders each control with its text and without it. The pixels that change are the ink of the text.
 // This needs the real renderer, which TestAppBuilder starts, because only it has the real metrics of the font.
 public class TextInsetPixelTests
@@ -63,7 +64,7 @@ public class TextInsetPixelTests
 
         var space = Measure(entry, entry, () => entry.Content = Capitals, () => entry.Content = null);
 
-        Assert.True(space.Left == TextEdge && space.Top == Expected && space.Bottom == Expected, $"Measured {space}.");
+        Assert.True(Math.Abs(space.Left - TextEdge) <= 1 && space.Top == Expected && space.Bottom == Expected, $"Measured {space}.");
     }
 
     // A text after an icon starts at the end of the icon, SpacingContent and the side of PaddingText.
@@ -77,7 +78,7 @@ public class TextInsetPixelTests
 
         var space = Measure(entry, entry, () => content.Text = Capitals, () => content.Text = string.Empty);
 
-        Assert.True(space.Left == afterIcon && space.Top == Expected && space.Bottom == Expected, $"Measured {space}.");
+        Assert.True(Math.Abs(space.Left - afterIcon) <= 1 && space.Top == Expected && space.Bottom == Expected, $"Measured {space}.");
     }
 
     // A text at the edge of a box starts PaddingContent and SpacingContent from the outer edge, as far in as the ink of an icon.
@@ -112,7 +113,7 @@ public class TextInsetPixelTests
 
         var space = Measure(toggle, toggle, () => toggle.Content = Capitals, () => toggle.Content = string.Empty);
 
-        Assert.True(space.Left == TextEdge && space.Top == Expected && space.Bottom == Expected, $"Measured {space}.");
+        Assert.True(Math.Abs(space.Left - TextEdge) <= 1 && space.Top == Expected && space.Bottom == Expected, $"Measured {space}.");
     }
 
     [AvaloniaFact]
@@ -122,7 +123,7 @@ public class TextInsetPixelTests
 
         var space = Measure(button, button, () => { }, () => button.GetVisualDescendants().OfType<TextBlock>().Single().Opacity = 0);
 
-        Assert.True(space.Left == TextEdge, $"Measured {space}.");
+        Assert.True(Math.Abs(space.Left - TextEdge) <= 1, $"Measured {space}.");
     }
 
     // The first glyph of a text box is at the text edge within 1: the glyph carries its own air.

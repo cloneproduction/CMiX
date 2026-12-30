@@ -19,7 +19,7 @@
                         <ContentPresenter.DataTemplates>
 
                             <DataTemplate DataType="sys:String">
-                                <TextBlock
+                                <ui:TextBlockShadowed
                                     MaxWidth="{DynamicResource TipMaxWidth}"
                                     FontSize="{DynamicResource FontSizeMD}"
                                     FontWeight="Medium"
@@ -31,25 +31,25 @@
                             <DataTemplate DataType="ui:TipContent">
                                 <StackPanel MaxWidth="{DynamicResource TipMaxWidth}" Spacing="{DynamicResource SpacingSM}">
                                     <Grid ColumnDefinitions="*,Auto">
-                                        <TextBlock
+                                        <ui:TextBlockShadowed
                                             FontSize="{DynamicResource FontSizeMD}"
                                             FontWeight="Medium"
                                             Foreground="{DynamicResource ActiveForegroundBrush}"
                                             Text="{Binding Title}"
                                             TextWrapping="Wrap" />
-                                        <TextBlock
+                                        <ui:TextBlockShadowed
                                             Grid.Column="1"
                                             Margin="{DynamicResource GapStartMD}"
                                             IsVisible="{Binding Shortcut, Converter={x:Static ObjectConverters.IsNotNull}}">
                                             <Run Classes="shortcut" Text="{Binding Shortcut}" />
-                                        </TextBlock>
+                                        </ui:TextBlockShadowed>
                                     </Grid>
-                                    <TextBlock
+                                    <ui:TextBlockShadowed
                                         Foreground="{DynamicResource TextQuietBrush}"
                                         IsVisible="{Binding Description, Converter={x:Static ObjectConverters.IsNotNull}}"
                                         Text="{Binding Description}"
                                         TextWrapping="Wrap" />
-                                    <TextBlock
+                                    <ui:TextBlockShadowed
                                         Foreground="{DynamicResource StatusWarningBrush}"
                                         IsVisible="{Binding Reason, Converter={x:Static ObjectConverters.IsNotNull}}"
                                         Text="{Binding Reason}"

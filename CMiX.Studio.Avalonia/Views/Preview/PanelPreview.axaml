@@ -9,21 +9,21 @@
     <!-- The image that the engine sends. The message shows while the receiver has a problem. -->
     <Panel>
         <Panel x:Name="imageHost" />
-        <TextBlock
+        <ui:TextBlockShadowed
             x:Name="message"
             HorizontalAlignment="Center"
             TextAlignment="Center"
             TextWrapping="Wrap"
             Foreground="{DynamicResource TextMutedBrush}"
             IsVisible="{Binding $self.Text, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
-            <TextBlock.Text>
+            <ui:TextBlockShadowed.Text>
                 <MultiBinding Converter="{StaticResource PreviewProblemToText}">
                     <Binding Path="Problem" />
                     <Binding Path="SenderName" />
                     <Binding Path="(ui:UiText.Table)" Source="{x:Static Application.Current}" />
                 </MultiBinding>
-            </TextBlock.Text>
-        </TextBlock>
+            </ui:TextBlockShadowed.Text>
+        </ui:TextBlockShadowed>
     </Panel>
 
 </UserControl>

@@ -28,7 +28,7 @@
         VerticalSpacing="{DynamicResource SpacingMD}">
 
         <DockPanel DockPanel.Dock="Top" HorizontalSpacing="{DynamicResource SpacingMD}" LastChildFill="False">
-            <TextBlock DockPanel.Dock="Left" Text="{ui:Text Area}" />
+            <ui:TextBlockShadowed DockPanel.Dock="Left" Text="{ui:Text Area}" />
             <ui:ComboBoxCMiX
                 x:Name="placeComboBox"
                 DockPanel.Dock="Left"
@@ -36,7 +36,7 @@
                 SelectedItem="{Binding Keyboard.Place, Mode=TwoWay}">
                 <ui:ComboBoxCMiX.ItemTemplate>
                     <DataTemplate>
-                        <TextBlock Text="{ui:Text {Binding Name}}" />
+                        <ui:TextBlockShadowed Text="{ui:Text {Binding Name}}" />
                     </DataTemplate>
                 </ui:ComboBoxCMiX.ItemTemplate>
             </ui:ComboBoxCMiX>
@@ -48,12 +48,12 @@
                 DockPanel.Dock="Right" />
             <!-- The mark is the one on the keys. -->
             <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="{DynamicResource SpacingSM}">
-                <TextBlock Classes="quiet" Text="•" />
-                <TextBlock x:Name="moreText" Classes="quiet" Text="{ui:Text 'More with modifiers'}" />
+                <ui:TextBlockShadowed Classes="quiet" Text="•" />
+                <ui:TextBlockShadowed x:Name="moreText" Classes="quiet" Text="{ui:Text 'More with modifiers'}" />
             </StackPanel>
         </DockPanel>
 
-        <TextBlock
+        <ui:TextBlockShadowed
             x:Name="saveErrorText"
             DockPanel.Dock="Bottom"
             Foreground="{DynamicResource StatusDangerBrush}"
@@ -115,7 +115,7 @@
                                                                     ToolTip.Tip="{Binding ConflictText}">
                                                                     <Grid ColumnDefinitions="Auto,*">
                                                                         <!-- Marks a gesture that another command also has. -->
-                                                                        <TextBlock
+                                                                        <ui:TextBlockShadowed
                                                                             x:Name="conflictMark"
                                                                             Margin="{DynamicResource GapEndSM}"
                                                                             FontWeight="Bold"

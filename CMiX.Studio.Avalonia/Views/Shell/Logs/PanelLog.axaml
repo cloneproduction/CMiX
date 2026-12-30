@@ -37,7 +37,7 @@
                 <Panel>
                     <ui:BorderPositioned x:Name="textBand" Classes="level" Corners="End" Opacity="{DynamicResource OpacityLow}" />
                     <ui:DockPanelContent>
-                        <TextBlock
+                        <ui:TextBlockShadowed
                             x:Name="countText"
                             DockPanel.Dock="Right"
                             IsVisible="{Binding Latest.Count, Converter={StaticResource CountToBool}, FallbackValue=False}"

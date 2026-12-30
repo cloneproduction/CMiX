@@ -135,40 +135,40 @@
                                     x:Name="enginesFact"
                                     Classes="fact"
                                     Classes.unknown="{Binding Engines.RunningCount, Converter={x:Static conv:ObjectConverters.IsNull}}">
-                                    <TextBlock Classes="muted" Text="{ui:Text Engines}" />
-                                    <TextBlock Classes="wide" Text="{Binding EnginesText}" />
-                                    <TextBlock Classes="narrow" Text="{Binding Engines.RunningCount}" />
+                                    <ui:TextBlockShadowed Classes="muted" Text="{ui:Text Engines}" />
+                                    <ui:TextBlockShadowed Classes="wide" Text="{Binding EnginesText}" />
+                                    <ui:TextBlockShadowed Classes="narrow" Text="{Binding Engines.RunningCount}" />
                                 </DockPanel>
                                 <DockPanel
                                     x:Name="responseFact"
                                     Classes="fact"
                                     Classes.empty="{Binding ResponseText, Converter={x:Static conv:StringConverters.IsNullOrEmpty}}"
                                     DockPanel.Dock="Right">
-                                    <TextBlock Classes="muted" Text="{ui:Text 'Network|Response'}" />
-                                    <TextBlock Classes.danger="{Binding IsResponseMissing}" Text="{Binding ResponseText}" />
+                                    <ui:TextBlockShadowed Classes="muted" Text="{ui:Text 'Network|Response'}" />
+                                    <ui:TextBlockShadowed Classes.danger="{Binding IsResponseMissing}" Text="{Binding ResponseText}" />
                                 </DockPanel>
                                 <DockPanel
                                     x:Name="userFact"
                                     Classes="fact"
                                     Classes.empty="{Binding UserText, Converter={x:Static conv:StringConverters.IsNullOrEmpty}}"
                                     DockPanel.Dock="Right">
-                                    <TextBlock Classes="muted" Text="{ui:Text User}" />
-                                    <TextBlock Text="{Binding UserText}" TextTrimming="CharacterEllipsis" />
+                                    <ui:TextBlockShadowed Classes="muted" Text="{ui:Text User}" />
+                                    <ui:TextBlockShadowed Text="{Binding UserText}" TextTrimming="CharacterEllipsis" />
                                 </DockPanel>
                                 <DockPanel
                                     x:Name="databaseFact"
                                     Classes="fact"
                                     Classes.empty="{Binding DatabaseText, Converter={x:Static conv:StringConverters.IsNullOrEmpty}}"
                                     DockPanel.Dock="Right">
-                                    <TextBlock Classes="muted" Text="{ui:Text Database}" />
-                                    <TextBlock Text="{Binding DatabaseText}" />
+                                    <ui:TextBlockShadowed Classes="muted" Text="{ui:Text Database}" />
+                                    <ui:TextBlockShadowed Text="{Binding DatabaseText}" />
                                 </DockPanel>
                                 <DockPanel
                                     x:Name="redisFact"
                                     Classes="fact"
                                     Classes.empty="{Binding RedisText, Converter={x:Static conv:StringConverters.IsNullOrEmpty}}">
-                                    <TextBlock Classes="muted" Text="{ui:Text Redis}" />
-                                    <TextBlock Text="{Binding RedisText}" TextTrimming="CharacterEllipsis" />
+                                    <ui:TextBlockShadowed Classes="muted" Text="{ui:Text Redis}" />
+                                    <ui:TextBlockShadowed Text="{Binding RedisText}" TextTrimming="CharacterEllipsis" />
                                 </DockPanel>
                             </DockPanel>
                         </DockPanel>
@@ -188,15 +188,15 @@
                                 MinimumTop="10"
                                 Values="{Binding SentValues}" />
                             <DockPanel x:Name="sentFact" Grid.Column="1" Classes="fact">
-                                <TextBlock
+                                <ui:TextBlockShadowed
                                     Classes="muted"
                                     IsVisible="{Binding !IsSentWaiting}"
                                     Text="{ui:Text Sent}" />
-                                <TextBlock
+                                <ui:TextBlockShadowed
                                     Classes="warning"
                                     IsVisible="{Binding IsSentWaiting}"
                                     Text="{ui:Text 'Not sent'}" />
-                                <TextBlock Classes.warning="{Binding IsSentWaiting}" Text="{Binding SentText}" />
+                                <ui:TextBlockShadowed Classes.warning="{Binding IsSentWaiting}" Text="{Binding SentText}" />
                             </DockPanel>
                             <ui:GraphHistory
                                 x:Name="receivedGraph"
@@ -204,8 +204,8 @@
                                 MinimumTop="10"
                                 Values="{Binding ReceivedValues}" />
                             <DockPanel x:Name="receivedFact" Grid.Column="3" Classes="fact">
-                                <TextBlock Classes="muted" Text="{ui:Text Received}" />
-                                <TextBlock Text="{Binding ReceivedText}" />
+                                <ui:TextBlockShadowed Classes="muted" Text="{ui:Text Received}" />
+                                <ui:TextBlockShadowed Text="{Binding ReceivedText}" />
                             </DockPanel>
                         </Grid>
                     </Border>
@@ -225,22 +225,22 @@
 
                         <Border Padding="{DynamicResource GapStartMD}">
                             <ViewsNetworking:GridEngine x:Name="primaryNames" Height="{DynamicResource ControlHeightMD}">
-                                <TextBlock
+                                <ui:TextBlockShadowed
                                     ViewsNetworking:GridEngine.Column="Name"
                                     Text="{ui:Text Primary}" />
-                                <TextBlock
+                                <ui:TextBlockShadowed
                                     ViewsNetworking:GridEngine.Column="GpuPercent"
                                     Classes="muted gpu" />
-                                <TextBlock
+                                <ui:TextBlockShadowed
                                     ViewsNetworking:GridEngine.Column="VramUsed"
                                     Classes="muted vram" />
-                                <TextBlock
+                                <ui:TextBlockShadowed
                                     ViewsNetworking:GridEngine.Column="CpuPercent"
                                     Classes="muted cpu" />
-                                <TextBlock
+                                <ui:TextBlockShadowed
                                     ViewsNetworking:GridEngine.Column="SlowestFrame"
                                     Classes="muted slowestFrame" />
-                                <TextBlock
+                                <ui:TextBlockShadowed
                                     ViewsNetworking:GridEngine.Column="FramesPerSecond"
                                     Classes="muted"
                                     Text="{ui:Text FPS}" />
@@ -274,7 +274,7 @@
                                         Classes.unsynced="{Binding IsPrimaryMissing}"
                                         Classes.connecting="{Binding !IsPrimaryMissing}"
                                         Theme="{StaticResource EllipseSyncConnection}" />
-                                    <TextBlock Classes.warning="{Binding IsPrimaryMissing}" Text="{Binding NoPrimaryText}" />
+                                    <ui:TextBlockShadowed Classes.warning="{Binding IsPrimaryMissing}" Text="{Binding NoPrimaryText}" />
                                 </ui:DockPanelContent>
                             </Panel>
                         </ListBoxItem>

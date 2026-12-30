@@ -22,7 +22,7 @@
                         Classes.unsynced="{Binding !Peer.IsInSync}"
                         Classes.connecting="{Binding Peer.Phase, Converter={StaticResource SyncPhaseToIsConnecting}}"
                         Theme="{StaticResource EllipseSyncConnection}" />
-                    <TextBlock Name="syncText" Text="{Binding SyncText}" />
+                    <ui:TextBlockShadowed Name="syncText" Text="{Binding SyncText}" />
                 </ui:DockPanelContent>
             </Border>
         </DataTemplate>

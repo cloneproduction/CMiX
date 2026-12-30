@@ -32,13 +32,13 @@
                                     <ColumnDefinition Width="Auto" SharedSizeGroup="MenuGesture" />
                                     <ColumnDefinition Width="Auto" SharedSizeGroup="MenuArrow" />
                                 </Grid.ColumnDefinitions>
-                                <TextBlock
+                                <ui:TextBlockShadowed
                                     Name="PART_InputGestureText"
                                     Grid.Column="0"
                                     Padding="{DynamicResource PaddingText}"
                                     IsVisible="{TemplateBinding InputGesture, Converter={x:Static ObjectConverters.IsNotNull}}">
                                     <Run Classes="shortcut" Text="{TemplateBinding InputGesture, Converter={StaticResource KeyGestureToText}}" />
-                                </TextBlock>
+                                </ui:TextBlockShadowed>
                                 <ui:Chevron
                                     Name="PART_Arrow"
                                     Grid.Column="1"

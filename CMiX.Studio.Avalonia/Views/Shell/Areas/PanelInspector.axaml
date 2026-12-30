@@ -64,7 +64,7 @@
             </ui:EntryContent>
         </Border>
 
-        <TextBlock
+        <ui:TextBlockShadowed
             Name="placeholder"
             Padding="{DynamicResource PaddingSection}"
             HorizontalAlignment="Center"

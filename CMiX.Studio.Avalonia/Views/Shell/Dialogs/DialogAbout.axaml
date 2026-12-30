@@ -7,17 +7,17 @@
 
     <Dialogs:DialogFrame x:Name="frame" IconKey="Info">
         <Dialogs:DialogFrame.Lines>
-            <TextBlock x:Name="titleText" FontWeight="SemiBold">
+            <ui:TextBlockShadowed x:Name="titleText" FontWeight="SemiBold">
                 <Run Text="CMiX" />
                 <Run
                     x:Name="versionRun"
                     FontWeight="Normal"
                     Foreground="{DynamicResource TextMutedBrush}" />
-            </TextBlock>
-            <TextBlock Text="{ui:Text 'Created by CloneProduction'}" />
-            <TextBlock Text="{ui:Text 'Additional development: bjorn'}" />
-            <TextBlock Text="{ui:Text 'Sponsored by Refik Anadol Studio'}" />
-            <TextBlock Foreground="{DynamicResource TextMutedBrush}" Text="© 2026 CloneProduction Shanghai Company Limited" />
+            </ui:TextBlockShadowed>
+            <ui:TextBlockShadowed Text="{ui:Text 'Created by CloneProduction'}" />
+            <ui:TextBlockShadowed Text="{ui:Text 'Additional development: bjorn'}" />
+            <ui:TextBlockShadowed Text="{ui:Text 'Sponsored by Refik Anadol Studio'}" />
+            <ui:TextBlockShadowed Foreground="{DynamicResource TextMutedBrush}" Text="© 2026 CloneProduction Shanghai Company Limited" />
         </Dialogs:DialogFrame.Lines>
     </Dialogs:DialogFrame>
 

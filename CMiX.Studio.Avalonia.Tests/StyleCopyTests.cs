@@ -82,7 +82,7 @@ public class StyleCopyTests
         if (text == ForegroundCopy)
             return true;
 
-        if (element == "TextBlock" && TextBlockCopies.Contains(text))
+        if (element is "TextBlock" or "TextBlockShadowed" && TextBlockCopies.Contains(text))
             return true;
 
         if (element == "ColumnDefinition" && text == "Width=\"*\"")

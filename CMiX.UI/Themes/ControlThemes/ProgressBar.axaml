@@ -47,10 +47,10 @@
                         IsVisible="{TemplateBinding ShowProgressText}"
                         Padding="{DynamicResource PaddingContent}">
                         <ui:DockPanelContent>
-                            <TextBlock
+                            <ui:TextBlockShadowed
                                 Name="progressText"
                                 TextAlignment="Right">
-                                <TextBlock.Text>
+                                <ui:TextBlockShadowed.Text>
                                     <MultiBinding Converter="{StaticResource ProgressText}">
                                         <TemplateBinding Property="ProgressTextFormat" />
                                         <Binding Path="Value" RelativeSource="{RelativeSource TemplatedParent}" />
@@ -58,8 +58,8 @@
                                         <TemplateBinding Property="Minimum" />
                                         <TemplateBinding Property="Maximum" />
                                     </MultiBinding>
-                                </TextBlock.Text>
-                            </TextBlock>
+                                </ui:TextBlockShadowed.Text>
+                            </ui:TextBlockShadowed>
                         </ui:DockPanelContent>
                     </Border>
 

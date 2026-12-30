@@ -89,7 +89,7 @@
                                 IsVisible="{Binding !IsEditing, RelativeSource={RelativeSource TemplatedParent}}">
                                 <ui:DockPanelContent>
                                     <Border DockPanel.Dock="Left" Padding="{DynamicResource PaddingText}">
-                                        <TextBlock Name="sliderName" Text="{ui:Text {Binding Caption, RelativeSource={RelativeSource TemplatedParent}}}" />
+                                        <ui:TextBlockShadowed Name="sliderName" Text="{ui:Text {Binding Caption, RelativeSource={RelativeSource TemplatedParent}}}" />
                                     </Border>
                                     <Border Padding="{DynamicResource PaddingText}">
                                         <ContentPresenter

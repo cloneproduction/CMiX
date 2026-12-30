@@ -181,7 +181,7 @@
             <!-- The tempo. The look of the field shows who owns it. -->
             <DockPanel HorizontalSpacing="{DynamicResource SpacingSM}">
 
-                <TextBlock
+                <ui:TextBlockShadowed
                     DockPanel.Dock="Right"
                     IsVisible="{Binding RateText, Converter={x:Static conv:StringConverters.IsNotNullOrEmpty}}"
                     Text="{Binding RateText}"
@@ -222,10 +222,10 @@
                             <Panel Width="{DynamicResource IconSize}" DockPanel.Dock="Left" />
                             <Panel Width="{DynamicResource IconSize}" DockPanel.Dock="Right" />
                             <Border DockPanel.Dock="Left" Padding="{DynamicResource PaddingText}">
-                                <TextBlock Text="BPM" />
+                                <ui:TextBlockShadowed Text="BPM" />
                             </Border>
                             <Border HorizontalAlignment="Right" Padding="{DynamicResource PaddingText}">
-                                <TextBlock Text="{Binding BPM, StringFormat={}{0:N3}}" />
+                                <ui:TextBlockShadowed Text="{Binding BPM, StringFormat={}{0:N3}}" />
                             </Border>
                         </ui:DockPanelContent>
                     </Border>
@@ -244,7 +244,7 @@
                 Foreground="{DynamicResource StatusWarningBrush}"
                 IconKey="Warning"
                 IsVisible="{Binding IsSignalLost}" />
-            <TextBlock
+            <ui:TextBlockShadowed
                 Classes="status"
                 Classes.lost="{Binding IsSignalLost}"
                 Text="{Binding StatusText}" />

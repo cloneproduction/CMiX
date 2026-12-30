@@ -75,7 +75,7 @@
                         <!-- The same text part as the entry of a list with no template. -->
                         <ui:ListPickerSearch.ItemTemplate>
                             <DataTemplate>
-                                <TextBlock Padding="{DynamicResource PaddingText}" Text="{StudioPrefabs:ItemName}" />
+                                <ui:TextBlockShadowed Padding="{DynamicResource PaddingText}" Text="{StudioPrefabs:ItemName}" />
                             </DataTemplate>
                         </ui:ListPickerSearch.ItemTemplate>
                     </ui:ListPickerSearch>

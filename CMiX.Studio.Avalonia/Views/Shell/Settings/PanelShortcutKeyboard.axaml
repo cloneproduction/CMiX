@@ -110,14 +110,14 @@
                         Theme="{StaticResource ButtonKeyboard}"
                         ToolTip.Tip="{Binding Tip}">
                         <Panel>
-                            <TextBlock Classes="cap" IsVisible="{Binding IsModifier}" Text="{Binding Key.Text}" />
+                            <ui:TextBlockShadowed Classes="cap" IsVisible="{Binding IsModifier}" Text="{Binding Key.Text}" />
                             <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="{DynamicResource SpacingXS}" IsVisible="{Binding !IsModifier}" RowDefinitions="Auto,*">
-                                <TextBlock Classes="cap" Text="{Binding Key.Text}" />
+                                <ui:TextBlockShadowed Classes="cap" Text="{Binding Key.Text}" />
                                 <!-- Marks a key with a gesture that two commands have. -->
-                                <TextBlock x:Name="conflictMark" Grid.Column="1" Classes="conflict" IsVisible="{Binding IsConflict}" Text="!" />
+                                <ui:TextBlockShadowed x:Name="conflictMark" Grid.Column="1" Classes="conflict" IsVisible="{Binding IsConflict}" Text="!" />
                                 <!-- Marks a key that has more shortcuts, with other modifiers. -->
-                                <TextBlock x:Name="moreMark" Grid.Column="2" Classes="more" IsVisible="{Binding HasMore}" Text="•" />
-                                <TextBlock Grid.Row="1" Grid.ColumnSpan="3" Classes="name" Text="{ui:Text {Binding Label}}" />
+                                <ui:TextBlockShadowed x:Name="moreMark" Grid.Column="2" Classes="more" IsVisible="{Binding HasMore}" Text="•" />
+                                <ui:TextBlockShadowed Grid.Row="1" Grid.ColumnSpan="3" Classes="name" Text="{ui:Text {Binding Label}}" />
                             </Grid>
                         </Panel>
                     </Button>

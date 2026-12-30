@@ -54,7 +54,7 @@
             <StackPanel x:Name="PART_Entries" Spacing="{DynamicResource SpacingItem}" />
         </ScrollViewer>
 
-        <TextBlock x:Name="PART_NoMatch" Classes="noMatch" IsVisible="False" TextWrapping="Wrap" />
+        <ui:TextBlockShadowed x:Name="PART_NoMatch" Classes="noMatch" IsVisible="False" TextWrapping="Wrap" />
 
     </StackPanel>
 

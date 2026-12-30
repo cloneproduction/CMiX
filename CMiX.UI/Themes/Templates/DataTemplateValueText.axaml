@@ -1,11 +1,12 @@
 ﻿<ResourceDictionary
     xmlns="https://github.com/avaloniaui"
-    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:ui="https://github.com/cloneproduction/CMiX.UI">
 
     <!-- The text of a number value: the DragValue and the slider show their value with it. It never shrinks.
          It fills its part. The control aligns the text with TextAlignment, as its edit box aligns the typed text. -->
     <DataTemplate x:Key="DataTemplateValueText">
-        <TextBlock
+        <ui:TextBlockShadowed
             Name="valueDisplay"
             Text="{Binding}" />
     </DataTemplate>

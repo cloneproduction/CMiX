@@ -22,25 +22,25 @@
                         Classes.unsynced="{Binding !Peer.IsInSync}"
                         Classes.connecting="{Binding Peer.Phase, Converter={StaticResource SyncPhaseToIsConnecting}}"
                         Theme="{StaticResource EllipseSyncConnection}" />
-                    <TextBlock
+                    <ui:TextBlockShadowed
                         Text="{ui:Text {Binding Peer.Status}}" />
                 </StackPanel>
             </Border>
         </ui:ContentCaptioned>
 
         <!-- Shows the reason of a failed connection. It stays visible until the peer clears ErrorMessage. -->
-        <TextBlock
+        <ui:TextBlockShadowed
             x:Name="peerErrorText"
             Foreground="{DynamicResource StatusDangerBrush}"
             TextWrapping="Wrap"
             IsVisible="{Binding Peer.ErrorMessage, Converter={x:Static conv:StringConverters.IsNotNullOrEmpty}}">
-            <TextBlock.Text>
+            <ui:TextBlockShadowed.Text>
                 <MultiBinding Converter="{StaticResource PeerErrorToText}">
                     <Binding Path="Peer.ErrorMessage" />
                     <Binding Path="(ui:UiText.Table)" Source="{x:Static Application.Current}" />
                 </MultiBinding>
-            </TextBlock.Text>
-        </TextBlock>
+            </ui:TextBlockShadowed.Text>
+        </ui:TextBlockShadowed>
 
     </ui:StackPanelSections>
 </UserControl>

@@ -15,7 +15,7 @@
                         IsVisible="{TemplateBinding IconKey, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
                         IconKey="{TemplateBinding IconKey}"
                         CategoryBrush="{TemplateBinding IconBrush}" />
-                    <TextBlock
+                    <ui:TextBlockShadowed
                         Name="PART_Name"
                         TextTrimming="CharacterEllipsis"
                         Text="{TemplateBinding Text}" />

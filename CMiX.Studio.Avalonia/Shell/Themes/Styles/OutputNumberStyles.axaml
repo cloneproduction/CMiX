@@ -8,7 +8,7 @@
          number of each slot, with the name of the slot as its tooltip. An item of the Output setting is a slot. An item of the bar gives it as Slot. -->
     <Styles.Resources>
         <DataTemplate x:Key="DataTemplateOutputNumber">
-            <TextBlock Text="{Binding $parent[ListBoxItem].(ui:EntryNumber.Value)}" />
+            <ui:TextBlockShadowed Text="{Binding $parent[ListBoxItem].(ui:EntryNumber.Value)}" />
         </DataTemplate>
     </Styles.Resources>
 

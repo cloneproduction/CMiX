@@ -43,7 +43,7 @@
         </ui:ContentCaptioned>
 
         <!-- Reserves space so the section does not resize when a message appears. -->
-        <TextBlock
+        <ui:TextBlockShadowed
             x:Name="errorText"
             MinHeight="{DynamicResource SettingsSyncErrorMinHeight}"
             Text="{ui:Text {Binding ErrorText}}"

@@ -44,7 +44,7 @@
                                         <DataTemplate DataType="sys:String">
                                             <Border Padding="{DynamicResource PaddingContent}">
                                                 <ui:DockPanelContent>
-                                                    <TextBlock Text="{Binding}" />
+                                                    <ui:TextBlockShadowed Text="{Binding}" />
                                                 </ui:DockPanelContent>
                                             </Border>
                                         </DataTemplate>
@@ -357,7 +357,7 @@
         <Setter Property="Template">
             <ControlTemplate>
                 <DockPanel Background="Transparent" HorizontalSpacing="{DynamicResource SpacingContent}">
-                    <TextBlock
+                    <ui:TextBlockShadowed
                         Name="caption"
                         Foreground="{TemplateBinding Foreground}"
                         Text="{TemplateBinding Content}" />

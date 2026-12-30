@@ -20,7 +20,7 @@
             ItemTemplate="{Binding ItemTemplate, ElementName=listPickerSearch}"
             TextPath="{Binding TextPath, ElementName=listPickerSearch}" />
 
-        <TextBlock x:Name="PART_NoMatch" Classes="noMatch" IsVisible="False" />
+        <ui:TextBlockShadowed x:Name="PART_NoMatch" Classes="noMatch" IsVisible="False" />
 
     </StackPanel>
 

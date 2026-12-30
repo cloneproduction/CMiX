@@ -10,7 +10,7 @@
         <Setter Property="Template">
             <ControlTemplate>
                 <Grid ColumnDefinitions="40*,60*">
-                    <TextBlock
+                    <ui:TextBlockShadowed
                         Grid.Column="0"
                         Margin="{DynamicResource GapEndMD}"
                         HorizontalAlignment="Right"

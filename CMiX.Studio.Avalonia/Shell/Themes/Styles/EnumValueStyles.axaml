@@ -8,12 +8,12 @@
     <Styles.Resources>
         <!-- The name in a combo box, with the padding of a text part. -->
         <DataTemplate x:Key="DataTemplateEnumName" DataType="sys:Enum">
-            <TextBlock Padding="{DynamicResource PaddingText}" Text="{ui:Text {Binding Converter={StaticResource EnumToDisplayName}}}" />
+            <ui:TextBlockShadowed Padding="{DynamicResource PaddingText}" Text="{ui:Text {Binding Converter={StaticResource EnumToDisplayName}}}" />
         </DataTemplate>
 
         <!-- The name in a row of joined buttons. -->
         <DataTemplate x:Key="DataTemplateEnumNameInline" DataType="sys:Enum">
-            <TextBlock Text="{ui:Text {Binding Converter={StaticResource EnumToDisplayName}}}" />
+            <ui:TextBlockShadowed Text="{ui:Text {Binding Converter={StaticResource EnumToDisplayName}}}" />
         </DataTemplate>
 
         <!-- The icon of the value, with the name as its tooltip. -->

@@ -68,7 +68,7 @@
                                                 DockPanel.Dock="Left"
                                                 IsHitTestVisible="False"
                                                 Padding="{DynamicResource PaddingText}">
-                                                <TextBlock Name="captionDisplay" Text="{ui:Text {Binding Caption, RelativeSource={RelativeSource TemplatedParent}}}" />
+                                                <ui:TextBlockShadowed Name="captionDisplay" Text="{ui:Text {Binding Caption, RelativeSource={RelativeSource TemplatedParent}}}" />
                                             </Border>
                                             <Border
                                                 Name="displayBorder"

@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Headless;
@@ -18,6 +19,7 @@ using CMiX.Studio.Avalonia.Views.Shell.Windows;
 using CMiX.UI.Controls.Texts;
 using CMiX.UI.Panels;
 using CMiX.UI.Tests.Support;
+using CMiX.UI.Themes;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 
@@ -443,9 +445,11 @@ public class SettingsShortcutTests : IDisposable
             Assert.InRange(top, 0, scroller.Bounds.Height - line.Bounds.Height + 0.5);
         }
 
+        // The card opens on the clock, so a count of frames ends too early when a frame is fast.
         void Settle()
         {
-            for (var frame = 0; frame < 30; frame++)
+            var time = Stopwatch.StartNew();
+            while (time.Elapsed < 2 * ThemeMotion.Duration)
             {
                 AvaloniaHeadlessPlatform.ForceRenderTimerTick();
                 TestServiceProviderFactory.Pump();

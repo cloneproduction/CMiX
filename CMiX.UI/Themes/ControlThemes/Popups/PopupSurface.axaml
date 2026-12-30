@@ -34,7 +34,7 @@
                                     Spacing="{DynamicResource SpacingItem}"
                                     IsVisible="{TemplateBinding Title, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
                                     <Border Height="{DynamicResource ControlHeightMD}" Padding="{DynamicResource GapEndMD}">
-                                        <TextBlock
+                                        <ui:TextBlockShadowed
                                             Name="PART_TitleText"
                                             Padding="{DynamicResource IconCellMargin}"
                                             Foreground="{DynamicResource TextMutedBrush}"

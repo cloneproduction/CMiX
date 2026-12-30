@@ -55,7 +55,7 @@
                                 VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
                                 VerticalScrollBarVisibility="{TemplateBinding (ScrollViewer.VerticalScrollBarVisibility)}">
                                 <Panel>
-                                    <TextBlock
+                                    <ui:TextBlockShadowed
                                         Name="placeholder"
                                         HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
                                         Opacity="{DynamicResource OpacityPlaceholder}"
@@ -63,7 +63,7 @@
                                         TextAlignment="{TemplateBinding TextAlignment}"
                                         TextWrapping="{TemplateBinding TextWrapping}"
                                         VerticalAlignment="{TemplateBinding VerticalContentAlignment}">
-                                        <TextBlock.IsVisible>
+                                        <ui:TextBlockShadowed.IsVisible>
                                             <MultiBinding Converter="{x:Static BoolConverters.And}">
                                                 <Binding
                                                     Converter="{x:Static StringConverters.IsNullOrEmpty}"
@@ -78,8 +78,8 @@
                                                     Path="IsFocused"
                                                     RelativeSource="{RelativeSource TemplatedParent}" />
                                             </MultiBinding>
-                                        </TextBlock.IsVisible>
-                                    </TextBlock>
+                                        </ui:TextBlockShadowed.IsVisible>
+                                    </ui:TextBlockShadowed>
                                     <TextPresenter
                                         Name="PART_TextPresenter"
                                         CaretBlinkInterval="{TemplateBinding CaretBlinkInterval}"

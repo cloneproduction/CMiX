@@ -34,7 +34,7 @@
                         x:Name="borderPulse"
                         Background="{DynamicResource SurfaceOnBrush}"
                         Opacity="{Binding AnimatedDouble.AnimationPosition}" />
-                    <TextBlock
+                    <ui:TextBlockShadowed
                         HorizontalAlignment="Center"
                         Text="{Binding BPM, StringFormat=F2}" />
                 </Panel>

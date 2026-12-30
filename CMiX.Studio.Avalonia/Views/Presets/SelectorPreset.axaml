@@ -19,7 +19,7 @@
                 ui:PopupWidth.MatchesButton="True"
                 IsTabStop="True">
 
-                <TextBlock x:Name="presetName" Text="{Binding DisplayName}" />
+                <ui:TextBlockShadowed x:Name="presetName" Text="{Binding DisplayName}" />
 
                 <ui:ToggleButtonPopup.PopupContent>
                     <StackPanel Spacing="{DynamicResource SpacingItem}">
@@ -42,7 +42,7 @@
                                 ContextFlyout="{x:Null}"
                                 Text="{Binding NewPresetName}" />
                         </ui:DockPanelPositioned>
-                        <TextBlock
+                        <ui:TextBlockShadowed
                             x:Name="nameWarningLine"
                             Foreground="{DynamicResource StatusWarningBrush}"
                             IsVisible="{Binding NameWarning, Converter={x:Static ObjectConverters.IsNotNull}}"

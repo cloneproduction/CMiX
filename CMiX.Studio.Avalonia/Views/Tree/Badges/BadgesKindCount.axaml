@@ -65,7 +65,7 @@
                     <Binding Path="(ui:UiText.Table)" Source="{x:Static Application.Current}" />
                 </MultiBinding>
             </ToolTip.Tip>
-            <TextBlock
+            <ui:TextBlockShadowed
                 HorizontalAlignment="Center"
                 Foreground="{DynamicResource ActiveForegroundBrush}"
                 Text="{Binding MoreKindsCount, StringFormat='+{0}'}" />
