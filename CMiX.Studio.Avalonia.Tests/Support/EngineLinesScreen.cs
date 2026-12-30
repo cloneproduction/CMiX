@@ -6,6 +6,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Templates;
 using Avalonia.Layout;
+using Avalonia.Markup.Xaml.Templates;
 using Avalonia.Styling;
 using Avalonia.VisualTree;
 using CMiX.Studio.Avalonia.Shell.Networking;
@@ -17,6 +18,7 @@ using CMiX.UI.Positioning;
 namespace CMiX.Studio.Avalonia.Tests.Support;
 
 // The lines of the engines in the frames of a side panel: the column names and the first engine in a block, the other engines in the list of a block.
+// The list builds a line for each engine.
 internal sealed class EngineLinesScreen
 {
     private readonly ListBoxItem firstEntry = new();
@@ -28,6 +30,7 @@ internal sealed class EngineLinesScreen
         {
             Theme = Resource<ControlTheme>("ListBoxCMiXPlain"),
             MinItemCount = 5,
+            ItemsPanel = Resource<ItemsPanelTemplate>("ItemsPanelEntries"),
             ItemsSource = rows.Skip(1).ToList(),
             ItemTemplate = new FuncDataTemplate<EngineRow>((_, _) => new EntryEngine { RemoveCommand = removeCommand })
         };

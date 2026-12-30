@@ -1,10 +1,17 @@
 ﻿<ResourceDictionary
     xmlns="https://github.com/avaloniaui"
-    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:ui="https://github.com/cloneproduction/CMiX.UI">
 
-    <!-- The panel of every list of entries: a list, a menu and a drop down. The entries are SpacingItem apart. -->
+    <!-- The panel of a list, a menu and a drop down that builds every entry. The entries are SpacingItem apart. -->
     <ItemsPanelTemplate x:Key="ItemsPanelEntries">
         <StackPanel Spacing="{DynamicResource SpacingItem}" />
+    </ItemsPanelTemplate>
+
+    <!-- The panel of a list with its own scroll viewer. It builds only the entries in view, and about one more at each end.
+         It sets no gap, so the theme of its list gives each entry SpacingItem below it. The gap of the last entry goes out of the list. -->
+    <ItemsPanelTemplate x:Key="ItemsPanelEntriesInView">
+        <VirtualizingStackPanel CacheLength="0.1" Margin="{Binding Source={StaticResource SpacingItem}, Converter={x:Static ui:ThicknessConverters.GapBelowOut}}" />
     </ItemsPanelTemplate>
 
 </ResourceDictionary>

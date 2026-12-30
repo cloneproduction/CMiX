@@ -286,6 +286,127 @@ public class RepositoryEntryMenuTests : IDisposable
         Assert.True(entry.GetVisualDescendants().OfType<TextBoxEditable>().Single().IsEditing);
     }
 
+    // The list builds only the entries in view and uses an entry again for another item.
+
+    private static void ScrollTo(Scene screen, IControl item)
+    {
+        var scroll = screen.List.GetVisualDescendants().OfType<ScrollViewer>().First();
+        scroll.Offset = new Vector(0, screen.List.Items.IndexOf(item) * (scroll.Extent.Height / screen.List.ItemCount));
+        TestServiceProviderFactory.Pump();
+    }
+
+    private static TextBoxEditable NameBoxOf(Scene screen, IControl item) =>
+        screen.EntryOf(item).GetVisualDescendants().OfType<TextBoxEditable>().Single();
+
+    private static string[] NamesOf(IEnumerable<IControl> items) => items.Cast<IPrefab>().Select(item => item.Name.Value).ToArray();
+
+    [AvaloniaTheory]
+    [MemberData(nameof(Kinds))]
+    public void Menu_AfterAScroll_ActsOnTheItemOfTheEntry(Type kind)
+    {
+        var screen = Show(kind, 30);
+        var items = screen.Manager.ManagerData.Items.ToList();
+
+        foreach (var index in new[] { 20, 3 })
+        {
+            var item = items[index];
+            ScrollTo(screen, item);
+            Assert.True(screen.Entries.Count < 15);
+
+            OpenMenu(screen.EntryOf(item));
+            Assert.Equal(((IPrefab)item).Name.Value, PopupTitle.GetText(MenuOf(screen.EntryOf(item))!));
+            Click(screen.EntryOf(item), "Duplicate");
+            Assert.Equal(31, screen.Manager.ManagerData.Items.Count);
+            Assert.Same(item, screen.Manager.ManagerData.Items[index]);
+            screen.Undo.Undo();
+            TestServiceProviderFactory.Pump();
+            Assert.Equal(items, screen.Manager.ManagerData.Items);
+
+            ScrollTo(screen, item);
+            Click(screen.EntryOf(item), "Delete Everywhere");
+            Assert.Equal(items.Where(other => other != item), screen.Manager.ManagerData.Items);
+            screen.Undo.Undo();
+            TestServiceProviderFactory.Pump();
+            Assert.Equal(items, screen.Manager.ManagerData.Items);
+        }
+    }
+
+    [AvaloniaFact]
+    public void RemoveEverywhere_OfASelectedItemOutOfView_KeepsTheEntriesInViewRight()
+    {
+        var screen = Show(typeof(Entity), 30);
+
+        for (var round = 0; round < 2; round++)
+        {
+            var items = screen.List.Items.Cast<IControl>().ToList();
+            ScrollTo(screen, items[0]);
+            screen.Manager.SelectedItem = items[20];
+            TestServiceProviderFactory.Pump();
+            screen.Manager.RemoveEverywhereCommand.Execute(items[20]);
+            TestServiceProviderFactory.Pump();
+
+            Assert.Equal(29, screen.List.ItemCount);
+            Assert.Equal(items.Take(5), items.Take(5).Select(item => screen.EntryOf(item).DataContext));
+            ScrollTo(screen, items[19]);
+            Assert.Same(items[21], screen.EntryOf(items[21]).DataContext);
+
+            screen.Undo.Undo();
+            TestServiceProviderFactory.Pump();
+            Assert.Equal(30, screen.List.ItemCount);
+            Assert.Contains(items[20], screen.List.Items);
+        }
+    }
+
+    // The name goes only to the item of the edit, whatever takes its entry out of the view. The wheel ends the edit with the typed name.
+    [AvaloniaTheory]
+    [InlineData("wheel")]
+    [InlineData("scroll")]
+    [InlineData("remove")]
+    [InlineData("move")]
+    public void Rename_WhenTheEntryLeavesTheView_ChangesNoOtherItem(string cause)
+    {
+        var screen = Show(typeof(Entity), 30);
+        var items = screen.Manager.ManagerData.Items.ToList();
+        var names = NamesOf(items);
+
+        foreach (var index in new[] { 2, 3 })
+        {
+            ScrollTo(screen, items[0]);
+            screen.Manager.SelectedItem = items[index];
+            Click(screen.EntryOf(items[index]), "Rename");
+            Assert.True(NameBoxOf(screen, items[index]).IsEditing);
+            screen.Window.KeyTextInput("typed");
+
+            if (cause == "wheel")
+            {
+                for (var turn = 0; turn < 10; turn++)
+                    screen.Window.MouseWheel(screen.Window.CenterOf(screen.List), new Vector(0, -1));
+                Assert.Equal("typed", ((IPrefab)items[index]).Name.Value);
+            }
+            else if (cause == "scroll")
+                ScrollTo(screen, items[25]);
+            else if (cause == "remove")
+                screen.Manager.RemoveEverywhereCommand.Execute(items[index]);
+            else
+                screen.Manager.ManagerData.Items.Move(index, 29);
+            TestServiceProviderFactory.Pump();
+
+            screen.Window.KeyTextInput("more");
+            screen.Window.KeyPressQwerty(PhysicalKey.Enter, RawInputModifiers.None);
+            TestServiceProviderFactory.Pump();
+
+            Assert.DoesNotContain(screen.List.GetVisualDescendants().OfType<TextBoxEditable>(), box => box.IsEditing);
+            Assert.Equal(names.Where((_, other) => other != index), NamesOf(items.Where((_, other) => other != index)));
+            ((IPrefab)items[index]).Name.Value = names[index];
+            while (!screen.Manager.ManagerData.Items.SequenceEqual(items) && screen.Undo.CanUndo)
+                screen.Undo.Undo();
+            if (cause == "move")
+                screen.Manager.ManagerData.Items.Move(29, index);
+            TestServiceProviderFactory.Pump();
+            Assert.Equal(items, screen.Manager.ManagerData.Items);
+        }
+    }
+
     [AvaloniaTheory]
     [MemberData(nameof(Kinds))]
     public void RightClick_AnUnselectedEntry_SelectsItAndOpensTheMenuOnThePress(Type kind)

@@ -97,10 +97,12 @@ The attached property `ScrollStep` does the work for a `ScrollViewer`: `ItemHeig
 its start or end. To change how many entries a list shows, change its token. A new list takes its numbers from
 the tokens too.
 
-A list with many lines can build only the visible ones with a `VirtualizingStackPanel`, as the list of the engines in
-`PanelNetwork`. That panel sets no gap, so each line has half of the gap above it and below it. The layout rounds
-these halves to the pixels of the display, so take the step from one line to the next from `ScrollStep.PitchOfEqualItems`,
-never from the tokens. A line that the list builds during a scroll costs time.
+`ListBoxCMiX` builds only the visible entries, with the panel `ItemsPanelEntriesInView` (a `VirtualizingStackPanel`). The entries must
+have one height. That panel sets no gap, so the theme of `ListBoxCMiX` gives each entry the whole gap below it. The list of the engines in
+`PanelNetwork` has its own panel, with half of the gap above and below each line. The layout rounds
+these margins to the pixels of the display, so take the step from one entry to the next from `ScrollStep.PitchOfEqualItems`,
+never from the tokens. An entry that the list builds during a scroll costs time. An entry is used again for another item, so an entry
+keeps no state of its item. A list that needs every entry takes the panel `ItemsPanelEntries` and the theme of `ListBoxItem`.
 
 ## The scale of sizes
 
