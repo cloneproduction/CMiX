@@ -1,6 +1,6 @@
 ---
 title: "Agent method, phase 3: the guards"
-status: draft
+status: in-progress
 created: 2026-12-30
 summary: "A git hook refuses a commit message that breaks the rules. A script picks the tier 1 tests of a step from its changed files, and says which files have no test. Three commits."
 ---
@@ -59,7 +59,7 @@ The parts check: no visible piece and no large part. `build` has two scripts of 
 | Name | Keep, change, add | Reason |
 |---|---|---|
 | `build/hooks/commit-msg` | Add | Git gives the file name. The folder is next to the scripts |
-| `build/select-tier1-tests.ps1` | Add | "Tier 1" is the word of CLAUDE.md. Question 1 |
+| `build/select-tier1-tests.ps1` | Add | "Tier 1" is the word of CLAUDE.md. Decision 2 |
 | `core.hooksPath` | Add, a setting of the clone | It holds for the checkout and for its worktrees. A branch without `build/hooks` has no check |
 
 ## The steps
@@ -203,10 +203,9 @@ the lines before and after from the plan, the tests that the script cannot know.
 - The time that the script saves. Phase 5 measures the steps.
 - Five as the limit of "test classes that name the type". It is a choice: the numbers of row 4 show that it covers 75% of the files.
 
-## Questions for the owner
+## Decisions of the owner (2026-12-30)
 
-1. The name `build/select-tier1-tests.ps1`? The others are `list-tier1-tests` and `tier1-tests`. Advice: `select-tier1-tests`,
-   because it chooses.
-2. Set the commit check for this clone in step 3.1? It then holds for each session and for your own commits, also from Visual
-   Studio. Advice: yes.
-3. A review of this phase? Advice: no.
+1. Go for the three steps.
+2. The name is `build/select-tier1-tests.ps1`.
+3. Step 3.1 sets the check for this clone. It also holds for the commits of the owner.
+4. No review of this phase.

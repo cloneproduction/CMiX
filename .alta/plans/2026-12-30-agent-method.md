@@ -78,7 +78,7 @@ a gate the simplest option is good enough: the main session and the executor.
 |---|---|---|
 | 1. The gates and the agents | A plan answers two gates in writing. Two new agents, the skill `cmix-plan`, tiers, eight old agents go | Done |
 | 2. The life of a part | A part is found before it is built again. A part becomes shared, gets a new name and a new place by one defined action. The structure follows the code | Done, but one line of `docs/DEVELOPMENT.md` |
-| 3. The guards | The hook keeps the rules of a commit message. A script picks the tier 1 tests | Draft, in its file |
+| 3. The guards | The hook keeps the rules of a commit message. A script picks the tier 1 tests | In progress |
 | 4. CLAUDE.md, rule by rule | CLAUDE.md goes from 3140 to 2000 words at most, with a test of its size | Not written |
 | 5. One trial and the measure | Haiku 5.5 for searches: adopt or not. Eight numbers after two weeks | Not written |
 
