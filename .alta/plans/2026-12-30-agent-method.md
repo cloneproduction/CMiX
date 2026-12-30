@@ -79,7 +79,7 @@ a gate the simplest option is good enough: the main session and the executor.
 | 1. The gates and the agents | A plan answers two gates in writing. Two new agents, the skill `cmix-plan`, tiers, eight old agents go | Done |
 | 2. The life of a part | A part is found before it is built again. A part becomes shared, gets a new name and a new place by one defined action. The structure follows the code | Done |
 | 3. The guards | The hook keeps the rules of a commit message. A script picks the tier 1 tests | Done |
-| 4. CLAUDE.md, rule by rule | CLAUDE.md goes from 3140 to 2000 words at most, with a test of its size | In progress |
+| 4. CLAUDE.md, rule by rule | CLAUDE.md goes from 3140 to 2000 words at most, with a test of its size | Done |
 | 5. One trial and the measure | Haiku 5.5 for searches: adopt or not. Eight numbers after two weeks | Not written |
 
 Each later phase is written as a draft at the end of the phase before it, from the lines below and from facts
@@ -160,3 +160,7 @@ Phase 2:
 Phase 3:
 - The table of cases did not find a wrong row of the rules: a case is needed for each document that the script names.
 - A list of names in CLAUDE.md goes out of date in silence. The script stops when a test of its list does not exist.
+
+Phase 4:
+- A moved rule leaves references behind. `git grep` found two that the plan did not name: `docs/DEVELOPMENT.md` (presets) and `ARCHITECTURE.md` (naming rules).
+- A rules file with a list of paths loads with the Read tool, also on the tier Quick. The proof session quoted the rule of the converters.

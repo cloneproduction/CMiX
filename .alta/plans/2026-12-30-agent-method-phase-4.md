@@ -1,6 +1,6 @@
 ---
 title: "Agent method, phase 4: CLAUDE.md, rule by rule"
-status: in-progress
+status: done
 created: 2026-12-30
 summary: "CLAUDE.md goes from 2646 to 1937 words. A rule goes only when a test, the hook, a skill or a rules file keeps it. A test holds the limit of 2000 words. Three commits."
 ---
@@ -90,9 +90,9 @@ Not touched, on purpose: Language, Answers, Approval, Plans and execution, most 
 | 4.2 | Change 14 | `.claude/CLAUDE.md`, `.claude/rules/code.md`, `cmix-step-executor.md`, `ARCHITECTURE.md`, `docs/DEVELOPMENT.md` | 2 | The subsession of the phase | A new session opens a `.cs` file and names the rule of the converters |
 | 4.3 | The test of the size | `CMiX.Studio.Avalonia.Tests/AgentRulesSizeTests.cs`, `build/select-tier1-tests.ps1` | 2 | Executor, Standard | The test fails with a limit of 1936 |
 
-- [ ] 4.1 `Shortens the working rules`
-- [ ] 4.2 `Moves the rules of the folders and the class names to their own file`
-- [ ] 4.3 `Tests the size of the working rules`
+- [x] 4.1 `Shortens the working rules` (`c22cf29e6`). Also `docs/DEVELOPMENT.md`: the names in a preset file point to `cmix-rename`.
+- [x] 4.2 `Moves the rules of the folders and the class names to their own file` (`36ba5e512`)
+- [x] 4.3 `Tests the size of the working rules` (`3db894f96`)
 
 ### Step 4.1
 
