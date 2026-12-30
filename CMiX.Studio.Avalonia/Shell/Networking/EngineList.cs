@@ -91,6 +91,9 @@ public sealed partial class EngineList : ObservableObject
         return RedisSyncStore.ReconnectTime + write + reading;
     }
 
+    // The role is a text that the patch of the engine sets, with or without a capital letter.
+    private static bool IsEngine(PeerInfo peer) => string.Equals(peer.Role, EngineRole, StringComparison.OrdinalIgnoreCase);
+
     public void AddReading(PeersListedEventArgs reading)
     {
         var now = time.GetElapsedTime(start);
@@ -102,7 +105,7 @@ public sealed partial class EngineList : ObservableObject
         lateness.AddReading(reading.Tail, now);
 
         // A scan of Redis can give a key two times.
-        var engines = reading.Peers.Where(peer => peer.Role == EngineRole).DistinctBy(peer => peer.PeerID).ToList();
+        var engines = reading.Peers.Where(IsEngine).DistinctBy(peer => peer.PeerID).ToList();
         var newEngines = new List<PeerInfo>();
         foreach (var engine in engines)
         {

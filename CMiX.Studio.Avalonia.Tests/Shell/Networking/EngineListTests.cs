@@ -96,6 +96,19 @@ public class EngineListTests
         Assert.Equal("PC-A", Row("A").Host);
     }
 
+    // The patch of the engine writes its role with a capital letter.
+    [Fact]
+    public void AddReading_OfAnEngineWithACapitalInItsRole_ShowsTheEngine()
+    {
+        var engine = Engine("a", "A") with { Role = "Engine" };
+
+        Read(engine);
+        Read(engine);
+
+        Assert.Equal(EngineState.Running, Assert.Single(list.Rows).State);
+        Assert.Equal(1, list.RunningCount);
+    }
+
     [Fact]
     public void AddReading_WithTheSameEngineTwoTimes_ShowsOneLine()
     {
