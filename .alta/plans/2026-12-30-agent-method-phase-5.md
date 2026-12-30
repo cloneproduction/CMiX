@@ -233,3 +233,4 @@ or changes, by the rule at the end of `cmix-plan`. Then the plan is done, and th
 1. Go for the steps 5.1 and 5.2 now, and 5.3 on 2027-01-14.
 2. The script is in Python: `build/measure-agent-work.py`.
 3. No review of this phase.
+4. Haiku passed, so the tier Search is added, and `cmix-plan` has its line.

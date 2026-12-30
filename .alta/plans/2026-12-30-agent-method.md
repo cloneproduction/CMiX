@@ -50,6 +50,7 @@ BEFORE                                    AFTER
 |---|---|---|---|
 | Main session, subsession of a phase | Standard | Opus 5.6, medium | One plan. One phase |
 | `cmix-researcher` | Quick | Sonnet 5.6, medium | The research gate says yes |
+| An agent for a large search that only reads | Search | Haiku 5.5, medium | A search in the code or in a log, with no choice of sources and no edit |
 | `cmix-plan-reviewer` | Complex | Fable 5.2, high | The review gate advises it and the owner says yes |
 | `cmix-step-executor` | Quick for 1, Standard for 2 to 4 | Sonnet 5.6, Opus 5.6 | One step, one commit |
 | `parts-reviewer` (phase 2) | Standard | Opus 5.6, medium | After a large plan, or a sign over its limit |
@@ -128,6 +129,7 @@ yes on 5, a rule that leaves CLAUDE.md must have a test or a place in a skill)
 9. The three persona agents go.
 10. The owner talks in one main session per plan. Each phase is a subsession. The sessions go to the archive together when the plan is done.
 11. The parts reviewer works without jscpd: its proof run found more by reading.
+12. Haiku does the large searches that only read, on the tier Search. It never edits. Sonnet keeps the research online.
 
 ## Not now
 
