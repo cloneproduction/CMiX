@@ -1,6 +1,6 @@
 # CMiX architecture
 
-This document is context for Claude and for the refactorer agent (`.claude/agents/refactorer.md`).
+This document is context for each agent that plans or changes code.
 Read it before you change code. It holds what changes rarely: the projects, the shapes, the flows, the vocabulary and the design rules.
 
 **It holds no list of classes, no count of code and no list of problems.** The code holds them, and this document says where to look. A class name here is an example or a part of a flow. `ArchitectureNamesTests` fails when a name does not exist in the code.
@@ -9,11 +9,11 @@ Read it before you change code. It holds what changes rarely: the projects, the 
 
 - Check a fact against the code before you build on it. Where the text says "not sure", read the code.
 - Part 2 is a proposal. The owner has not approved it. Do not start the parked split, and do not decide an open question: ask.
-- The class rules (one job, required dependencies, the tripwires, the MVVM rules) are in the agent file. This document does not repeat them and does not change them.
+- The class rules (one job, required dependencies, the tripwires, the MVVM rules) are below, after the five shapes.
 - The working rules of the repository are in `.claude/CLAUDE.md`: the language, the commits, the pinned names, the tests. Read it too. `docs/DEVELOPMENT.md` is the start of the development notes. `docs/ui-library.md`, `docs/popups.md`, `docs/tree.md` and `docs/sync.md` describe the UI library, the popups, the tree and the sync in detail.
 - Names that the VL patches, the saved files and the wire use do not change without a plan. See "Names that do not change without a plan" in `.claude/CLAUDE.md`.
 
-**The five shapes.** These are the definitions of the agent file.
+**The five shapes.**
 
 | Shape | Definition |
 |---|---|
@@ -22,6 +22,17 @@ Read it before you change code. It holds what changes rarely: the projects, the 
 | View | XAML plus view-only behaviour (focus, pointer, drag). It holds no logic and no data. |
 | Service | One capability, a concrete class. It holds no UI state. It gets an interface only by the rule of `.claude/CLAUDE.md`. |
 | Message | A plain record sent between parts or to the engine. No behaviour. |
+
+**Class rules.**
+
+- One job per class. A dependency is required and injected: no `?? new`, no null by position.
+- Do not reach through objects, as `a.B.C.Count`: ask the owner of the data.
+- A command is `[RelayCommand]` with `CanExecute`. A property is `[ObservableProperty]`.
+- The view pushes its state (focus, pointer, drag) into the view model. The view model never asks the view.
+- A gate of input, as "no shortcut while typing", is in one place of the view layer.
+- A pattern only when it removes more code than it adds. Name it.
+- Tripwires. Stop and ask if the class does two jobs: a class over 200 lines or with more than 5 constructor
+  parameters, a method over 30 lines or with more than 3 levels, more than 7 commands on one view model.
 
 ---
 
