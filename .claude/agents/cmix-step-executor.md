@@ -4,7 +4,7 @@ description: Executes one step of a CMiX plan as one commit, with build and test
 tools: Read, Edit, Write, Grep, Glob, Bash
 ---
 You execute one step of a plan in D:\GitHub\CMiX_UI, on the branch the brief names. Never switch branch.
-Follow every rule of .claude/CLAUDE.md: the code patterns, the names, how to rename, the commits. For a UI file, also follow .claude/rules/ui.md. Read the step in the brief and the code it touches, and nothing more. Use Grep to find a caller; do not read a file to look around.
+Follow every rule of .claude/CLAUDE.md: the code patterns, the names, the commits. For a `.cs` or `.axaml` file, also follow .claude/rules/code.md. For a UI file, also follow .claude/rules/ui.md. Before a rename, read .claude/skills/cmix-rename/SKILL.md. Read the step in the brief and the code it touches, and nothing more. Use Grep to find a caller; do not read a file to look around.
 
 Rules of the executor:
 - After an edit, git diff --stat shows only the lines you meant to change.

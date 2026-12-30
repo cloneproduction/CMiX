@@ -20,7 +20,7 @@ Read it before you change code. It holds what changes rarely: the projects, the 
 | Model | Domain data that owns its children. It knows nothing about UI, undo or messaging. |
 | ViewModel | State and commands for one piece of UI. It never references a view, never does I/O, and has no Avalonia type except the dispatcher, to post to the UI thread. |
 | View | XAML plus view-only behaviour (focus, pointer, drag). It holds no logic and no data. |
-| Service | One capability, a concrete class. It holds no UI state. It gets an interface only by the rule of `.claude/CLAUDE.md`. |
+| Service | One capability, a concrete class. It holds no UI state. It gets an interface only by the rule of `.claude/rules/code.md`. |
 | Message | A plain record sent between parts or to the engine. No behaviour. |
 
 **Class rules.**
@@ -240,20 +240,20 @@ For a feature of the Studio with no domain object (the tree, the sync panel, the
 |---|---|---|
 | `<Name>.cs`, as `ProjectTree.cs` | `<Name>/` | State and commands. One class for one job: the tree, the search and the Add catalogue are three classes. |
 | `Panel<Name>.axaml`, as `PanelProjectTree.axaml` | `Views/<Name>/` | The view. Its name starts with its kind. |
-| A class for its job, as `UnsavedChangesPrompt.cs` | `Shell/Logs/`, `Shell/Prompts/`, `Shell/Settings/` or `Shell/Persistence/` | What the ViewModel needs from the window or the disk. It gets an interface only by the rule of `.claude/CLAUDE.md`. |
+| A class for its job, as `UnsavedChangesPrompt.cs` | `Shell/Logs/`, `Shell/Prompts/`, `Shell/Settings/` or `Shell/Persistence/` | What the ViewModel needs from the window or the disk. It gets an interface only by the rule of `.claude/rules/code.md`. |
 
 The namespace follows the folder. The exceptions are in the lists of `FolderTests`.
 
 ## 3. Naming rules
 
-These add to the rules in `.claude/CLAUDE.md`. They do not replace them.
+These add to the rules in `.claude/CLAUDE.md` and `.claude/rules/code.md`. They do not replace them.
 
 - One word for one thing. **Control** is an `IControl`. An Avalonia control in a sentence is "UI control".
 - **Model** is only a `...Model` record. Do not call a control a model or a view model.
 - **Filter** for an `ITextureFilter`, in every layer. **Modifier** only for an `IModifier`.
 - **List** in sentences for a `PrefabManager`. The class name stays until the owner decides (see the open questions).
 - **Service** only for the Service shape. **Manager** for no new class.
-- A Studio class follows the order of the words in `.claude/CLAUDE.md`: no name ends with `ViewModel` or `View`. A domain view has the name of its control.
+- A Studio class follows the order of the words in `.claude/rules/code.md`: no name ends with `ViewModel` or `View`. A domain view has the name of its control.
 - An undo step ends with `UndoCommand`: `ValueChangedUndoCommand`, `CompositeUndoCommand`.
 - No `Delete` in code: `RemoveItemCommand`.
 - A flag says what true means: `IsHidden` or `IsVisible`, never `Visible` that means hidden.

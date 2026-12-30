@@ -518,7 +518,7 @@ The Studio keeps copies of the project, as Blender does. The screen uses the wor
 
 ## Views and folders
 
-The rules for a folder and its name are in [.claude/CLAUDE.md](../.claude/CLAUDE.md), section Folders and names of the Studio.
+The rules for a folder and its name are in [.claude/rules/code.md](../.claude/rules/code.md), section Folders and names of the Studio.
 
 `ViewModelToViewTemplate` finds the view of a Core class by name. The view has the type
 name of the class, for example `Blur` for the class `Blur`. It looks only at the
@@ -562,13 +562,13 @@ The folders of `Views` are:
 
 The generic controls are in CMiX.UI.
 
-The names of the views and the controls follow the order rule in `.claude/CLAUDE.md`, section Names: the kind first, then the thing.
+The names of the views and the controls follow the order rule in `.claude/rules/code.md`, section The order of the words: the kind first, then the thing.
 
 The `DataContext` of a value editor is the value it edits. On pointer down the editor hands it to `ValueDragSource.BeginDrag`, and the handler maps it to `IDraggable.BeginDrag`.
 The test `EditorDataContextTests` pins this rule. The one exception is the `BPM` editor of `PanelTempo`.
 
 The other folders of CMiX.Studio.Avalonia are below. The rules for a new type
-are in `.claude/CLAUDE.md`, section Folders and names of the Studio.
+are in `.claude/rules/code.md`, section Folders and names of the Studio.
 
 - `Shell`: the parts that run the application. It holds:
   - `Shell/Logs`: what the Studio tells the user: `Log` keeps the latest entry for the footer and the log of the session (`All`, 100 entries), and it has `Info`, `Warning`, `Error` and `ErrorOfAction`.
