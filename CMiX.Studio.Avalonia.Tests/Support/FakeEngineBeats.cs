@@ -46,7 +46,7 @@ internal sealed class FakeEngineBeats : IDisposable
     public BeatAnimations Animations { get; }
 
     public void Receive(double beats) =>
-        Messages.Set($"{Prefix}:beat", new LatestMessage(MessagePackSerialization.Serialize(beats).ToArray(), time.Now));
+        Messages.Set($"{Prefix}:engine:beat", new LatestMessage(MessagePackSerialization.Serialize(beats).ToArray(), time.Now));
 
     public void Advance(double milliseconds) => time.Now += (long)(milliseconds * time.TimestampFrequency / 1000);
 

@@ -29,7 +29,7 @@ public sealed class MasterBeatReaderTests : IAsyncLifetime
         var engineMessages = new EngineMessages(_messages, _time);
         engineMessages.Attach(_peer);
         _peer.Start(SyncWaits.Options("A") with { KeyPrefix = Prefix });
-        _reader = new MasterBeatReader(engineMessages, _masterBeat, _time);
+        _reader = new MasterBeatReader(new EngineMessageReader(engineMessages, _time), _masterBeat);
     }
 
     public Task InitializeAsync() => Task.CompletedTask;
@@ -136,36 +136,21 @@ public sealed class MasterBeatReaderTests : IAsyncLifetime
         }
     }
 
-    // The bytes change after the first read. A second decode would give another result.
     [Fact]
-    public void Beats_TheSameMessageTwice_DecodesItOnce()
+    public void Beats_AFloat32Message_IsTheBeats()
     {
-        var payload = PayloadOf(4.5);
-        Receive(payload);
-        Assert.Equal(4.5, _reader.Beats());
-
-        PayloadOf(1260.25).CopyTo(payload, 0);
-
-        Assert.Equal(4.5, _reader.Beats());
-    }
-
-    [Fact]
-    public void Beats_TheSameBadMessageTwice_DecodesItOnce()
-    {
-        var payload = PayloadOf(double.NaN);
-        Receive(payload);
-        Assert.Null(_reader.Beats());
-
-        PayloadOf(1260.25).CopyTo(payload, 0);
-
-        Assert.Null(_reader.Beats());
+        foreach (var beats in new[] { 4.5f, 1260.25f })
+        {
+            Receive(MessagePackSerialization.Serialize(beats));
+            Assert.Equal(beats, _reader.Beats());
+        }
     }
 
     private void Wait(int milliseconds) => _time.Now += milliseconds * _time.TimestampFrequency / 1000;
 
     private void Receive(double beats) => Receive(PayloadOf(beats));
 
-    private void Receive(byte[] payload) => _messages.Set($"{Prefix}:beat", new LatestMessage(payload, _time.Now));
+    private void Receive(byte[] payload) => _messages.Set($"{Prefix}:engine:beat", new LatestMessage(payload, _time.Now));
 
     private static byte[] PayloadOf(double beats) => MessagePackSerialization.Serialize(beats).ToArray();
 }
