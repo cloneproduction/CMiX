@@ -509,14 +509,15 @@ public class ToolbarNetworkTests : IAsyncLifetime
             Assert.False(button.IsPointerOver);
             Assert.Same(screen.Status.Engines.Others[1], screen.Status.Engines.Selected);
             Assert.Equal(global::Avalonia.Media.Colors.Transparent, ColorOf(button.GetVisualDescendants().OfType<BorderPositioned>().First().Background));
+            Assert.All(button.GetSelfAndVisualDescendants(), part => Assert.Equal(1, part.Opacity));
         }
 
         screen.Read(With(Engines(5), 2, engine => Primary(engine.Name)));
-        Assert.True(screen.ProblemButton(NetworkProblemKind.Primary).IsEffectivelyEnabled);
+        Assert.True(screen.ProblemButton(NetworkProblemKind.Primary).IsHitTestVisible);
         screen.Read(Engines(5)[1..]);
         screen.Status.RemoveLostCommand.Execute(screen.Status.Engines.Primary);
         screen.Window.Settle();
-        Assert.False(screen.ProblemButton(NetworkProblemKind.Primary).IsEffectivelyEnabled);
+        Assert.False(screen.ProblemButton(NetworkProblemKind.Primary).IsHitTestVisible);
     }
 
     [AvaloniaFact]

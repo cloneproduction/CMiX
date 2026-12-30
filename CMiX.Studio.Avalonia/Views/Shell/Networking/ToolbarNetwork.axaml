@@ -108,13 +108,13 @@
             </ItemsControl.ItemsPanel>
             <ItemsControl.ItemTemplate>
                 <DataTemplate x:DataType="ShellNetworking:NetworkProblem">
-                    <!-- With nothing to open, the button is off and looks like plain text. -->
+                    <!-- With nothing to open, the button ignores the pointer and looks like plain text. It is not off, because a button that is off is dim. -->
                     <Button
                         Height="{DynamicResource ControlHeightMD}"
                         Command="{Binding $parent[ViewsNetworking:ToolbarNetwork].((ShellNetworking:NetworkStatus)DataContext).OpenProblemCommand}"
                         CommandParameter="{Binding}"
                         Focusable="False"
-                        IsEnabled="{Binding CanOpen}"
+                        IsHitTestVisible="{Binding CanOpen}"
                         Theme="{StaticResource ButtonFlat}">
                         <Border Padding="{DynamicResource PaddingContent}">
                             <Panel>
