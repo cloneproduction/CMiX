@@ -50,6 +50,25 @@ public class SyncPeerConnectionTests
         await peer.Stopped.WaitAsync(TimeSpan.FromSeconds(5));
     }
 
+    // The error is of the connection that ended, as a wrong address that the user corrects.
+    [Fact]
+    public async Task Stop_AfterAConnectThatThrows_ClearsTheError()
+    {
+        var store = new SilentSyncStore(new InMemorySyncStore()) { ConnectError = new InvalidOperationException("The connect failed.") };
+        using var peer = CreatePeer(new RecordingSyncTarget(), store, isWriter: false);
+
+        for (var round = 0; round < 2; round++)
+        {
+            peer.StartAndJoin(Options("Engine"));
+            await WaitUntilAsync(() => peer.ErrorMessage == "The connect failed.", detail: () => $"error={peer.ErrorMessage}");
+
+            peer.Stop();
+            await peer.Stopped.WaitAsync(TimeSpan.FromSeconds(5));
+
+            Assert.Equal(string.Empty, peer.ErrorMessage);
+        }
+    }
+
     // The test runs the posted actions, so the stop comes before the action of the event.
     [Fact]
     public async Task Stop_BeforeTheActionOfADisconnect_ShowsNoReason()

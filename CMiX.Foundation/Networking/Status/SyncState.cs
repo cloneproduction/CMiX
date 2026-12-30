@@ -154,6 +154,7 @@ internal sealed partial class SyncState : ObservableObject
         IsJoined = false;
         UpdateSending();
         ClearStoreOlder();
+        ErrorMessage = string.Empty;
         Peers.Clear();
         NotifyPhase();
     }
