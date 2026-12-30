@@ -164,6 +164,7 @@ The core has no Avalonia type. Most of it is records and static classes of pure 
 - `TreeDrag` holds one drag: the candidates and the one that the pointer picks. `TreeDragLook` is the tree during the drag: the entries, the layout of the candidate, the light of each entry (`TreeEntryLight`) and the drop target.
 - The entries slide to their places in the moved layout. The dragged entry snaps into its landing place. The entries where the drop can land, and their direct children, stay bright (`TreeBrightEntries`, `TreeLight`). The other entries dim to a fixed grey, never to an opacity. The line under the entries says where the entry goes (`TreeDragNote`).
 - A rest of 500 ms next to a closed card, or the key `Tree.Expand`, opens the card (`TreeNearCard`, `TreeDragRest`). The key closes again a card that this drag opened (`TreeDragSession.ToggleNearCard`). The card stays open after the drop and after a cancel. The mouse wheel scrolls the tree during a drag, and the tree scrolls at its edges.
+- A drag follows a change of the project, as an undo or a message of a peer (`TreeDragSession`, on `PanelTreeEntries.Rebuilt`). A removed item leaves the entries and the places at once. The drag ends when a dragged item leaves the project. When the place of a key leaves, the mark goes to the nearest place.
 - A block: a drag of several selected entries moves them as one block (`TreeBlock`, `TreeDragNodes`). A slot is a candidate only when the drop takes every entry of the block. `TreeDrop.MoveBlock` reads every entry against the target before an entry moves, so a refused entry refuses the whole block. `ProjectTree.DropBlock` is one undo step.
 - The drop selects the moved entries. After a drop that makes a new scene, the selected entry is the row under the new scene (`DropOutcome.NewScene`), also when another scene holds the item too. A dropped card gets back the open state that it had before the drag, and the cards under it too (`TreeCardOpenState`). Escape cancels, and every entry slides back.
 - The keyboard grab (`Tree.Grab`) steps through the same candidates with the keys (`TreeGrabSteps`). A pointer move past a distance gives the mark to the pointer (`TreeGrab.MouseTakeOver`).
@@ -212,7 +213,7 @@ The shared rule of an entry header is `EntryPressRules` in CMiX.UI. The keys of 
 - A click on the chevron of a card opens or closes the card. A double click on the icon of a card opens or closes it. Neither changes the selection. The icons of an item are a part of the empty area.
 - A double click on the name, or `List.Rename` (Ctrl+R), renames in place.
 - A middle click selects and inspects.
-- A right click on an entry outside the selection selects only that entry, then its menu opens (`ProjectTree.SelectByRightClick`). A right click on an entry of the selection keeps the selection and moves the cursor to the entry. So the entry Group of the menu always takes the clicked entry.
+- A right click on an entry outside the selection selects only that entry, then its menu opens (`ProjectTree.SelectByRightClick`). A right click on an entry of the selection keeps the selection and moves the cursor to the entry. So the entry Group of the menu always takes the clicked entry. The menu closes when its item leaves the project.
 
 ## Where to go
 
