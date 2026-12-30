@@ -431,6 +431,58 @@ public class PanelNetworkTests : IDisposable
         }
     }
 
+    // A line has another height when the pixels of the display round its margins.
+
+    [AvaloniaTheory]
+    [InlineData(1)]
+    [InlineData(1.25)]
+    [InlineData(1.5)]
+    [InlineData(1.75)]
+    [InlineData(2)]
+    public void Press_OnAProblemAtADisplayScale_ShowsTheWholeLine(double scale)
+    {
+        var engines = Engines(AllEngines);
+        var screen = new ToolbarNetworkScreen(windows, WidePanel, provider);
+        TestWindows.SetScale(screen.Window, scale);
+
+        foreach (var lost in new[] { 27, 42, 1, 42 })
+        {
+            screen.Read(engines);
+            screen.Read(engines.Where((_, index) => index != lost).ToArray());
+            screen.Window.Click(screen.ProblemButton(NetworkProblemKind.Lost));
+
+            var view = screen.PlaceOf(ScrollOf(screen));
+            var line = screen.PlaceOf(screen.List.ContainerFromIndex(lost - 1)!);
+            Assert.True(line.Top >= view.Top - 0.01 && line.Bottom <= view.Bottom + 0.01, $"The line {lost} at {line} is not in {view}.");
+        }
+    }
+
+    [AvaloniaTheory]
+    [InlineData(1)]
+    [InlineData(1.25)]
+    [InlineData(1.5)]
+    [InlineData(1.75)]
+    [InlineData(2)]
+    public void Wheel_AtADisplayScale_StopsAtTheTopOfALine(double scale)
+    {
+        var screen = Show(WidePanel, Engines(AllEngines));
+        TestWindows.SetScale(screen.Window, scale);
+
+        foreach (var delta in new[] { -1, -1, 1, -1 })
+        {
+            ScrollTo(screen, 600);
+            for (var notch = 0; notch < 3; notch++)
+            {
+                screen.Window.MouseWheel(screen.Window.CenterOf(screen.List), new Vector(0, delta));
+                screen.Window.Settle();
+
+                // After a jump, Avalonia can put the lines one pixel of the display beside their place.
+                var top = screen.PlaceOf(ScrollOf(screen)).Top;
+                Assert.Contains(VisibleLinesOf(screen), line => Math.Abs(screen.PlaceOf(line).Top - top) < 1 / scale + 0.01);
+            }
+        }
+    }
+
     // In an area of 260 the panel scrolls too.
     [AvaloniaFact]
     public void Wheel_AtAnEndOfTheList_ScrollsThePanel()

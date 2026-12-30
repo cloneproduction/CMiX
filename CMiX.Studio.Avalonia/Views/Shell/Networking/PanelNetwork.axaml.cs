@@ -81,7 +81,7 @@ public partial class PanelNetwork : UserControl
             return null;
 
         var height = ScrollStep.GetItemHeight(scroll);
-        var top = index * (height + ScrollStep.GetItemSpacing(scroll));
+        var top = index * ScrollStep.PitchOfEqualItems(scroll);
         var offset = Math.Clamp(scroll.Offset.Y, top + height - scroll.Viewport.Height, top);
         scroll.Offset = new Vector(0, offset);
         scroll.BringIntoView(new Rect(0, top - offset, scroll.Bounds.Width, height));

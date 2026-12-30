@@ -110,8 +110,16 @@ public static class ScrollStep
     // A virtualizing panel has only the items in view as children, in any order. Its items have one height.
     private static List<double> TopsOfEqualItems(ScrollViewer scroll, int count)
     {
-        var pitch = GetItemHeight(scroll) + GetItemSpacing(scroll);
+        var pitch = PitchOfEqualItems(scroll);
         return Enumerable.Range(0, count).Select(index => index * pitch).ToList();
+    }
+
+    // The space from the top of an item of a virtualizing panel to the top of the next one. The margins of an item are its space.
+    // The layout rounds them to the pixels of the display, so only a built item has the real value.
+    public static double PitchOfEqualItems(ScrollViewer scroll)
+    {
+        var item = PanelOf(scroll.Content)?.Children.FirstOrDefault(item => item.IsVisible);
+        return item?.DesiredSize.Height ?? GetItemHeight(scroll) + GetItemSpacing(scroll);
     }
 
     private static Panel? PanelOf(object? content) => content switch

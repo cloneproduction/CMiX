@@ -56,11 +56,16 @@ internal sealed class TestWindows : IDisposable
     public static Window WindowAtScale(Control content, double scale)
     {
         var window = new Window { Content = content, Width = 300, Height = 100 };
+        SetScale(window, scale);
+        return window;
+    }
+
+    public static void SetScale(Window window, double scale)
+    {
         var field = window.PlatformImpl!.GetType().GetField("<RenderScaling>k__BackingField", BindingFlags.Instance | BindingFlags.NonPublic)!;
         field.SetValue(window.PlatformImpl, scale);
         var changed = (Action<double>?)window.PlatformImpl.GetType().GetProperty("ScalingChanged")!.GetValue(window.PlatformImpl);
         changed?.Invoke(scale);
-        return window;
     }
 
     // The Preferences window that a window owns, or null when it is not open.

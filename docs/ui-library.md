@@ -98,8 +98,9 @@ its start or end. To change how many entries a list shows, change its token. A n
 the tokens too.
 
 A list with many lines can build only the visible ones with a `VirtualizingStackPanel`, as the list of the engines in
-`PanelNetwork`. That panel sets no gap, so each line has half of the gap above it and below it. A line that the list
-builds during a scroll costs time.
+`PanelNetwork`. That panel sets no gap, so each line has half of the gap above it and below it. The layout rounds
+these halves to the pixels of the display, so take the step from one line to the next from `ScrollStep.PitchOfEqualItems`,
+never from the tokens. A line that the list builds during a scroll costs time.
 
 ## The scale of sizes
 
