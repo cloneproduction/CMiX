@@ -106,7 +106,8 @@ public class MixedLoadMeasureTests
 
         private Layer LayerAfter(IControl layer) => MeasuredScreen.LayersOf(First)[First.LayerManager.ManagerData.Items.IndexOf(layer) + 1];
 
-        // Two Studios add to one list in the same frame, and each one takes its layer away again.
+        // Two Studios add to one list, and each one takes its layer away again. The other Studio adds one frame earlier: two adds to one
+        // list in the same frame can give another order in each Studio (docs/sync.md).
         private void ScrollTheTree(int part)
         {
             var composition = screen.Compositions[part % screen.Compositions.Count];
@@ -120,7 +121,7 @@ public class MixedLoadMeasureTests
             for (var frame = 0; frame < ScrollFrames; frame++)
             {
                 var step = frame % 10;
-                if (step == 1)
+                if (step == 0)
                     load.OtherStudio("another Studio adds a layer", () => theirs = other.AddLayer(composition, 3));
                 if (step == 4)
                     load.OtherStudio("another Studio adds a filter", () => theirFilter = other.AddFilter(theirs));

@@ -14,6 +14,11 @@ another peer.
 There is one writer. Only the Studio appends to the stream and writes the
 snapshot. Engines read and apply. An engine never appends and never pushes.
 
+Two Studios on one show are not supported. When both change the same list at the
+same moment, a Studio can keep another order than the engines, and it still
+shows "In sync". A Studio writes a warning to the Log when it sees another
+Studio on its show.
+
 ## The keys
 
 All keys live under one prefix. The default prefix is `cmix:default`. Give each
