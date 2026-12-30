@@ -3090,8 +3090,14 @@ Bir öğe yalnızca bir gruba ait olabilir. Önce öğeyi diğer sahnelerden kal
   <data name="The expression is not valid." xml:space="preserve">
     <value>İfade geçerli değil.</value>
   </data>
+  <data name="The item is no longer in the project" xml:space="preserve">
+    <value>Öğe artık projede değil</value>
+  </data>
   <data name="The LUT file {0} cannot be used: {1}" xml:space="preserve">
     <value>{0} LUT dosyası kullanılamıyor: {1}</value>
+  </data>
+  <data name="The place is no longer in the project" xml:space="preserve">
+    <value>Bu konum artık projede değil</value>
   </data>
   <data name="The port must be a whole number above zero." xml:space="preserve">
     <value>Bağlantı noktası sıfırdan büyük bir tam sayı olmalıdır.</value>

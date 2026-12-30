@@ -10,6 +10,7 @@ using CMiX.Foundation;
 using CMiX.Foundation.Undo;
 using CMiX.Studio.Avalonia.Shell.Logs;
 using CMiX.Studio.Avalonia.Tree.Nodes;
+using CMiX.UI.Language;
 
 namespace CMiX.Studio.Avalonia.Tree.Drop;
 
@@ -103,6 +104,9 @@ public sealed class TreeDrop
 
     public DropMove Move(TreeNode root, TreeNode source, TreeNode target, DropPosition position)
     {
+        if (RefusalOfRemoved(source, target) is { } refusal)
+            return new DropMove(refusal, null);
+
         var owner = position == DropPosition.Inside ? target : target.Parent;
         var movedItem = source.Item;
         var outcome = Drop(source, target, position);
@@ -116,6 +120,18 @@ public sealed class TreeDrop
         var landed = outcome.Copy ?? movedItem;
         var moved = TreeWalk.FindNode(holder.Children, node => ReferenceEquals(node.Item, landed));
         return new DropMove(outcome, moved);
+    }
+
+    // The outcome of a drop when the place or the item left the project. Null when both are in the tree.
+    private static DropOutcome? RefusalOfRemoved(TreeNode source, TreeNode target)
+    {
+        if (!TreeWalk.IsInTree(target))
+            return DropOutcome.None with { Reason = UiText.Of("The place is no longer in the project") };
+
+        if (!TreeWalk.IsInTree(source))
+            return DropOutcome.None with { Reason = UiText.Of("The item is no longer in the project") };
+
+        return null;
     }
 
     // The row of the new scene, when the drop made one: another scene of the stack can hold the item too.
@@ -153,8 +169,17 @@ public sealed class TreeDrop
     // Every entry of the block lands in the list of the target, so each entry is read against the target before any entry moves.
     private DropRefusal? RefusalOf(IReadOnlyList<TreeNode> nodes, TreeNode target, DropPosition position) =>
         nodes
-            .Select(source => dropRules.RefusalOf(source, target, position) is { } outcome ? new DropRefusal(source, target, position, outcome) : null)
+            .Select(source => RefusalOf(source, target, position))
             .FirstOrDefault(refusal => refusal is not null);
+
+    private DropRefusal? RefusalOf(TreeNode source, TreeNode target, DropPosition position)
+    {
+        var outcome = RefusalOfRemoved(source, target) ?? dropRules.RefusalOf(source, target, position);
+        if (outcome is null)
+            return null;
+
+        return new DropRefusal(source, target, position, outcome);
+    }
 
     // A drop in the list of the entry that moves nothing and has no reason leaves the entry in its place.
     private static TreeNode? StayingNodeOf(TreeNode source, TreeNode anchor, DropPosition position, DropOutcome outcome)

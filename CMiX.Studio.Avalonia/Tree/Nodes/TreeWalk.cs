@@ -62,6 +62,8 @@ public static class TreeWalk
         return nearest;
     }
 
+    public static bool IsInTree(TreeNode node) => ReferenceEquals(NearestInTree(node), node);
+
     public static int DepthOf(TreeNode node) => ParentsOf(node).Count();
 
     public static TreeNode? FindNode(IEnumerable<TreeNode> roots, Func<TreeNode, bool> match)
