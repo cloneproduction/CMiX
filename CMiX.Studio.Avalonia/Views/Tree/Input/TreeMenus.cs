@@ -29,6 +29,9 @@ internal sealed class TreeMenus : TreeBehavior
 {
     private ProjectTree? tree;
 
+    // The entry of the context menu. The menu of the project has none.
+    private TreeNode? menuNode;
+
     // The open Add menu: its tree, and the row that its places come from. No row is the root stack.
     private ProjectTree? addTree;
     private TreeNode? addTarget;
@@ -68,15 +71,18 @@ internal sealed class TreeMenus : TreeBehavior
     {
         tree = attached;
         Host.AddHandler(Control.ContextRequestedEvent, OnContextRequested, RoutingStrategies.Bubble);
+        Context.Entries.Rebuilt += OnEntriesRebuilt;
     }
 
     // A set menu adds its own handler, so the menu goes too, and the handler of the next watch runs first.
     protected override void OnUnwatch()
     {
         var host = Host;
+        Context.Entries.Rebuilt -= OnEntriesRebuilt;
         host.RemoveHandler(Control.ContextRequestedEvent, OnContextRequested);
         host.ContextMenu?.Close();
         host.ContextMenu = null;
+        menuNode = null;
         StopFollowingAdd();
         addSteps.Clear();
         tree = null;
@@ -276,12 +282,20 @@ internal sealed class TreeMenus : TreeBehavior
             : entry is null && tree is not null ? CreateSpaceMenu(tree)
             : null;
         Host.ContextMenu = menu;
+        menuNode = entry?.DataContext as TreeNode;
         if (menu is null)
             return null;
 
         menu.Opened += OnMenuOpenedOrClosed;
         menu.Closed += OnMenuOpenedOrClosed;
         return menu;
+    }
+
+    // The entries of the menu act on its item, so the menu closes when the item leaves the project.
+    private void OnEntriesRebuilt(object? sender, EventArgs e)
+    {
+        if (menuNode is { } node && Host.ContextMenu is { IsOpen: true } menu && !TreeWalk.IsInTree(node))
+            menu.Close();
     }
 
     private void OnMenuOpenedOrClosed(object? sender, RoutedEventArgs e) => Part<TreeHints>().Update();

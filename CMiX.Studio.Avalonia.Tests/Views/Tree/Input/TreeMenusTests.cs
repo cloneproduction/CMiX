@@ -422,6 +422,62 @@ public class TreeMenusTests : IDisposable
         Assert.Equal("Project", MenuTitle(screen));
     }
 
+    private static void RemoveAsPeer(Scene screen, Layer layer)
+    {
+        using (screen.Provider.GetRequiredService<ChangeOrigins>().Enter(ChangeOrigin.Peer))
+            screen.Composition.LayerManager.RemoveItem(layer);
+        Settle(screen.Window);
+    }
+
+    [AvaloniaFact]
+    public void Rebuild_TheItemOfTheOpenMenuRemoved_ClosesTheMenu()
+    {
+        var screen = Show();
+        for (var time = 0; time < 2; time++)
+        {
+            screen.Window.RightClick(screen.Window.CenterOf(screen.EntryOf(screen.LayerNode(0))));
+            var menu = screen.Menu!;
+            Assert.True(menu.IsOpen);
+
+            RemoveAsPeer(screen, screen.Layer(0));
+
+            Assert.False(menu.IsOpen);
+        }
+    }
+
+    [AvaloniaFact]
+    public void Rebuild_AnotherItemRemoved_KeepsTheMenuOpen()
+    {
+        var screen = Show();
+        screen.Window.RightClick(screen.Window.CenterOf(screen.EntryOf(screen.LayerNode(0))));
+        var title = MenuTitle(screen);
+
+        for (var time = 0; time < 2; time++)
+        {
+            RemoveAsPeer(screen, screen.Layer(1));
+
+            Assert.True(screen.Menu!.IsOpen);
+            Assert.Equal(title, MenuTitle(screen));
+        }
+    }
+
+    // The menu of the project has no item, so no removal closes it.
+    [AvaloniaFact]
+    public void Rebuild_AnItemRemovedUnderTheMenuOfTheProject_KeepsTheMenuOpen()
+    {
+        var screen = Show();
+        var layer = screen.Layer(0);
+        screen.Window.RightClick(screen.Window.CenterOf(screen.EntryOf(screen.LayerNode(0))));
+        screen.Menu!.Close();
+        Settle(screen.Window);
+        RightClickUnderTheEntries(screen);
+        Assert.Equal("Project", MenuTitle(screen));
+
+        RemoveAsPeer(screen, layer);
+
+        Assert.True(screen.Menu!.IsOpen);
+    }
+
     // The entries that ContextMenuPrefab builds: no line, and not the Area entry that every menu gets.
     private static MenuItem[] PrefabEntries(Scene screen) =>
         screen.Menu!.Items.OfType<MenuItem>().Where(item => !Equals(item.Header, "-") && !Equals(item.Header, MenuArea.Title)).ToArray();
