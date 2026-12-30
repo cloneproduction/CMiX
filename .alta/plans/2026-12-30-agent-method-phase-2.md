@@ -1,6 +1,6 @@
 ---
 title: "Agent method, phase 2: the life of a part"
-status: in-progress
+status: done
 created: 2026-12-30
 summary: "A list of parts by use, a check of the parts in each plan and mockup, one defined action that makes a part shared, a script that warns when the structure no longer fits, and one agent that looks for copies. Six commits."
 ---
