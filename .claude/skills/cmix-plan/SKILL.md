@@ -17,7 +17,8 @@ A plan is a report. No edit before the owner says go. A plan is a file in `.alta
 - A plan that merges copies says what each copy does alone, with a test. No shared part for two uses. The uses of an approved plan count.
 - A plan has phases and steps. Each step has a complexity from 1 to 5, the files that it changes, the lines before and after, and one commit.
 - A step changes eight files at most by hand, in one subject. A change of many files by one command (a move, a rename) is one step, and its brief holds the command.
-- A step of complexity 5 is split. When it cannot be split, it is one session of its own on the tier Complex.
+- A step of complexity 5 is split. When it cannot be split, it is one session of its own on the tier Standard, at high effort.
+- Nothing starts on the tier Complex without a yes of the owner, each time.
 - Each step names what the owner checks in the Studio, else the test that proves it.
 - A plan over the limit of `large-plan.md` has the form of a large plan.
 - A plan ends with its questions for the owner, each with your advice.
