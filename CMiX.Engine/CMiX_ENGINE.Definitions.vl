@@ -32814,7 +32814,7 @@
                   <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
                   <Choice Kind="ProcessAppFlag" Name="SceneWindow" />
                 </p:NodeReference>
-                <Pin Id="VdssZB8hNmIPMuXTUVrEHy" Name="Bounds" Kind="InputPin" DefaultValue="-2005.7142, 542.8571, 721.1429, 612.5714" />
+                <Pin Id="VdssZB8hNmIPMuXTUVrEHy" Name="Bounds" Kind="InputPin" DefaultValue="-2054.2856, 403.42856, 721.1429, 612.5714" />
                 <Pin Id="IGcGpovbvqBNOhfB7FdZHK" Name="Bound to Document" Kind="InputPin" />
                 <Pin Id="Ib4bVXz9lfJPo34i1DilME" Name="Dialog If Document Changed" Kind="InputPin" />
                 <Pin Id="UWqEukYrClgNej6cmehjN9" Name="Save Bounds" Kind="InputPin" />
@@ -46988,16 +46988,6 @@
                       <Pin Id="RRBLlvWFxrAPooED7voo2L" Name="Output" Kind="OutputPin" />
                       <Pin Id="SOjh7H1LbjLOyxX39kIfnQ" Name="Input 2" Kind="InputPin" />
                     </Node>
-                    <Node Bounds="414,770,82,26" Id="K35kOuNeqg7Nv2NWC2fdfB">
-                      <p:NodeReference LastCategoryFullName="CMiX.Engine.Tempo.ComputeBeatInfos" LastDependency="CMiX_ENGINE.Definitions.vl">
-                        <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
-                        <CategoryReference Kind="ClassType" Name="ComputeBeatInfos" />
-                        <Choice Kind="OperationCallFlag" Name="Period" />
-                      </p:NodeReference>
-                      <Pin Id="FNNFqxQYsKHMEdGlupXEoh" Name="Input" Kind="StateInputPin" />
-                      <Pin Id="He4utGI9LdCNfca9FGySGs" Name="Output" Kind="StateOutputPin" />
-                      <Pin Id="H5T5tL2adHxOTdL1t7DMY7" Name="Period" Kind="OutputPin" />
-                    </Node>
                   </Patch>
                   <Pin Id="EbFJdTKdZcGPDfLiUiKfiP" Name="Node Context" Kind="InputPin" IsHidden="true" />
                   <Pin Id="B2MQb42FF2uN8XvA1YZi1k" Name="Output" Kind="OutputPin" />
@@ -47043,7 +47033,6 @@
                 </Pad>
                 <Pad Id="BZyQTZP49nXLl1n1iRNBOY" SlotId="ETBNEOuhyH7NTtRSZAq6EB" Bounds="133,709" />
                 <Pad Id="KWIjYuFKYIyOY7ljnGeKrj" SlotId="Fy4IPZdXFnPLBVUxVyccWf" Bounds="257,271" />
-                <Pad Id="JfJ4qbgMDOaOlXVQNuE5dN" SlotId="Fy4IPZdXFnPLBVUxVyccWf" Bounds="416,590" />
                 <ControlPoint Id="RSQbQ4gtdHNPRdjvjuWtLk" Bounds="650,1141" />
                 <Node Bounds="648,1090,39,19" Id="MjAtrwEZFe6QSVp7jHiV5u">
                   <p:NodeReference LastCategoryFullName="Collections.Spread" LastDependency="VL.CoreLib.vl">
@@ -47096,6 +47085,7 @@
                 <Pad Id="NTujgWO8rozPj6IxOazi3m" SlotId="UeVIkAvjRhrM9k3b2LP41U" Bounds="716,960" />
                 <Pad Id="J5eCnSsZbzDNKaQbrdIcNo" SlotId="UeVIkAvjRhrM9k3b2LP41U" Bounds="513,524" />
                 <ControlPoint Id="MzRkGF1m5SEOJAGtPoAjYl" Bounds="460,590" />
+                <ControlPoint Id="HQ8HS7TNTrwQXCJ2rNmnOl" Bounds="483,779" />
               </Canvas>
               <Patch Id="BHh5pjvVLSZLzKz4JGtppJ" Name="Create" ParticipatingElements="OqGRPx8jxPhLu4lJutj1ea">
                 <Pin Id="UQRxiOPq8jAQYN51N5S2Uh" Name="ViewModel" Kind="InputPin" />
@@ -47175,10 +47165,8 @@
               <Link Id="QjRmp1YIIV2PE3mc4JAOnc" Ids="RRBLlvWFxrAPooED7voo2L,HVkfrrHKEE4LWZyxCizZWu" />
               <Link Id="BIaD9trFdVPQMbdvQzaiZF" Ids="IdT5AP2ibguLdA9s5qkZAT,PHJQRVZx98gOJVwnTtzk2q" />
               <Link Id="LfyZmCTfMEnM3sqc7Fjjnd" Ids="BZyQTZP49nXLl1n1iRNBOY,IrsiDqmhPZiNyaWO3OitCg" />
-              <Link Id="HmZS9NtvzfDLF912xG4E7k" Ids="H5T5tL2adHxOTdL1t7DMY7,H6Djs8lal2YPydHEm9alPn" />
               <Slot Id="Fy4IPZdXFnPLBVUxVyccWf" Name="BeatInfos" />
               <Link Id="IZaO4MpnZMfMIqWw5OEb2g" Ids="QkeNr1r8lNiO1z9CvppsYe,KWIjYuFKYIyOY7ljnGeKrj" />
-              <Link Id="TBjB0a4JJPCNEcgEDXKh4t" Ids="JfJ4qbgMDOaOlXVQNuE5dN,FNNFqxQYsKHMEdGlupXEoh" />
               <Patch Id="Ewbky7rU163MnTbaNfCE5M" Name="Messages">
                 <Pin Id="OXGdoRL3dSmNCD6emczyAM" MergeId="45765" Name="Messages" Kind="OutputPin" />
               </Patch>
@@ -47191,6 +47179,7 @@
               <Slot Id="UeVIkAvjRhrM9k3b2LP41U" Name="Playhead" />
               <Link Id="OGgGwnnMdwJM8Qg99c4JLl" Ids="NTujgWO8rozPj6IxOazi3m,QWAeLQ8IKcaPApKYFlQ386" />
               <Link Id="GD8dAirxrRONGlKD8Yy22n" Ids="NqEHeJDI5vxOcgliUl05lh,J5eCnSsZbzDNKaQbrdIcNo" />
+              <Link Id="P8C4rQymSNlLaeOswroNEZ" Ids="GZ826kJVxz8PtamxDH3HYc,HQ8HS7TNTrwQXCJ2rNmnOl,H6Djs8lal2YPydHEm9alPn" />
             </Patch>
           </Node>
           <!--
