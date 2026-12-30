@@ -2442,6 +2442,9 @@ Bir öğe yalnızca bir gruba ait olabilir. Önce öğeyi diğer sahnelerden kal
   <data name="Read|Value" xml:space="preserve">
     <value>Değer</value>
   </data>
+  <data name="Received" xml:space="preserve">
+    <value>Alınan</value>
+  </data>
   <data name="Recent" xml:space="preserve">
     <value>Son Kullanılanlar</value>
   </data>
@@ -2753,6 +2756,9 @@ Bir öğe yalnızca bir gruba ait olabilir. Önce öğeyi diğer sahnelerden kal
   </data>
   <data name="Sending" xml:space="preserve">
     <value>Gönderiliyor</value>
+  </data>
+  <data name="Sent" xml:space="preserve">
+    <value>Gönderilen</value>
   </data>
   <data name="Separator" xml:space="preserve">
     <value>Ayırıcı</value>
@@ -3237,9 +3243,6 @@ Bir öğe yalnızca bir gruba ait olabilir. Önce öğeyi diğer sahnelerden kal
   <data name="Tracking Modulator" xml:space="preserve">
     <value>İzleme Modülatörü</value>
   </data>
-  <data name="Traffic" xml:space="preserve">
-    <value>Trafik</value>
-  </data>
   <data name="Transform" xml:space="preserve">
     <value>Dönüşüm</value>
   </data>
@@ -3539,12 +3542,6 @@ Bir öğe yalnızca bir gruba ait olabilir. Önce öğeyi diğer sahnelerden kal
   </data>
   <data name="{0} lost" xml:space="preserve">
     <value>{0} kayıp</value>
-  </data>
-  <data name="{0} messages / s" xml:space="preserve">
-    <value>{0} mesaj / sn</value>
-  </data>
-  <data name="{0} messages waiting" xml:space="preserve">
-    <value>{0} mesaj bekliyor</value>
   </data>
   <data name="{0} missing asset(s)" xml:space="preserve">
     <value>{0} eksik varlık</value>

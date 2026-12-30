@@ -14,4 +14,7 @@ public interface ILatestMessages : IDisposable
 
     // Null when no message came on the channel since the start.
     LatestMessage Latest(string channel);
+
+    // The count of all the messages that came. A new start does not reset it.
+    long ReceivedMessages { get; }
 }

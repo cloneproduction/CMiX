@@ -241,7 +241,7 @@ project data, and nothing is stored.
    bytes of the time of the engine and the list of numbers.
 2. `RedisLatestMessages` has its own connection to Redis, for the outputs and the messages of the engine. It
    subscribes to two narrow prefixes, `{prefix}:modulators:ModulatorOutput:` and `{prefix}:engine:`, and keeps only the
-   newest message of each channel.
+   newest message of each channel. It counts the messages: the Network panel shows them as Received.
 3. `EngineMessages` is the shared reader. It starts the subscription again when the `Options` of the peer change, for
    example with Connect in Preferences. `Attach` takes the peer that it follows. Only the Studio calls `Attach`, so an
    engine opens no connection for these messages. `Fresh` gives the newest message of a name, or null when it is older than 0.5 s.

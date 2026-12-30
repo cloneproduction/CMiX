@@ -25,6 +25,9 @@ public sealed class EngineMessages
         _time = time;
     }
 
+    // The count of all the messages that came from the engine.
+    public long ReceivedMessages => _messages.ReceivedMessages;
+
     // The host calls it before the peer starts. A second call follows the new peer and leaves the old one.
     public void Attach(SyncPeer peer)
     {

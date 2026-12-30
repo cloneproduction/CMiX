@@ -69,13 +69,17 @@
             <Setter Property="Direction" Value="{Binding Engines.SortDirection}" />
         </Style>
 
-        <!-- The panel around this view is 18 wider: OutlineThickness and PaddingPanel at both sides. So this is GridEngine.WideLimit. -->
+        <!-- The panel around this view is 18 wider: OutlineThickness and PaddingPanel at both sides. So this is a panel of 800. -->
+        <ContainerQuery Name="network" Query="max-width:782">
+            <Style Selector="DockPanel#databaseFact, DockPanel#userFact">
+                <Setter Property="IsVisible" Value="False" />
+            </Style>
+        </ContainerQuery>
+
+        <!-- GridEngine.WideLimit. -->
         <ContainerQuery Name="network" Query="max-width:682">
             <Style Selector="DockPanel.facts">
                 <Setter Property="HorizontalSpacing" Value="{DynamicResource SpacingMD}" />
-            </Style>
-            <Style Selector="DockPanel#databaseFact, DockPanel#userFact">
-                <Setter Property="IsVisible" Value="False" />
             </Style>
             <Style Selector="TextBlock.gpu">
                 <Setter Property="Text" Value="{ui:Text GPU}" />
@@ -107,13 +111,20 @@
             </Style>
         </ContainerQuery>
 
-        <!-- A panel of 520. -->
-        <ContainerQuery Name="network" Query="max-width:502">
+        <!-- A panel of 600. -->
+        <ContainerQuery Name="network" Query="max-width:582">
             <Style Selector="DockPanel#responseFact, DockPanel#enginesFact.unknown, TextBlock.wide">
                 <Setter Property="IsVisible" Value="False" />
             </Style>
             <Style Selector="TextBlock.narrow">
                 <Setter Property="IsVisible" Value="True" />
+            </Style>
+        </ContainerQuery>
+
+        <!-- GridEngine.SlowestFrameLimit. -->
+        <ContainerQuery Name="network" Query="max-width:422">
+            <Style Selector="DockPanel#redisFact">
+                <Setter Property="IsVisible" Value="False" />
             </Style>
         </ContainerQuery>
     </UserControl.Styles>
@@ -129,19 +140,15 @@
 
                     <Border Height="{DynamicResource ControlHeightMD}" Padding="{DynamicResource PaddingContent}">
                         <DockPanel x:Name="facts" Classes="facts">
-                            <DockPanel
-                                x:Name="trafficFact"
-                                Classes="fact"
-                                DockPanel.Dock="Right">
-                                <TextBlock Classes="muted" Text="{ui:Text Traffic}" />
-                                <TextBlock
-                                    Classes="wide"
-                                    Classes.warning="{Binding IsTrafficWaiting}"
-                                    Text="{Binding TrafficText}" />
-                                <TextBlock
-                                    Classes="narrow"
-                                    Classes.warning="{Binding IsTrafficWaiting}"
-                                    Text="{Binding TrafficShortText}" />
+                            <DockPanel Classes="facts" DockPanel.Dock="Right">
+                                <DockPanel x:Name="sentFact" Classes="fact">
+                                    <TextBlock Classes="muted" Text="{ui:Text Sent}" />
+                                    <TextBlock Classes.warning="{Binding IsSentWaiting}" Text="{Binding SentText}" />
+                                </DockPanel>
+                                <DockPanel x:Name="receivedFact" Classes="fact">
+                                    <TextBlock Classes="muted" Text="{ui:Text Received}" />
+                                    <TextBlock Text="{Binding ReceivedText}" />
+                                </DockPanel>
                             </DockPanel>
                             <!-- As wide as its facts. With no room for all, the address of Redis is the one that gets shorter. -->
                             <DockPanel Classes="facts" HorizontalAlignment="Left">
@@ -195,9 +202,9 @@
                             <Panel Height="{DynamicResource ControlHeightMD}" />
                         </UniformGrid>
                         <ui:GraphHistory
-                            x:Name="trafficGraph"
+                            x:Name="sentGraph"
                             MinimumTop="10"
-                            Values="{Binding TrafficValues}" />
+                            Values="{Binding SentValues}" />
                     </Panel>
 
                 </ui:StackPanelSections>

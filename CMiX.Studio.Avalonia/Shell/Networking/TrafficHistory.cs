@@ -6,34 +6,34 @@ using System.Linq;
 
 namespace CMiX.Studio.Avalonia.Shell.Networking;
 
-// The edits that the Studio sent in each of the last seconds. The owner gives the count of all the sent edits at each second.
+// The messages of each of the last seconds, in one direction. The owner gives the count of all the messages at each second.
 public sealed class TrafficHistory
 {
     public const int Seconds = 60;
 
-    private long lastSent;
+    private long lastCount;
 
     // The newest second is the last value. Each second gives a new list, so a graph sees the change.
     public IReadOnlyList<double> Values { get; private set; } = [];
 
-    // The edits of the newest second.
+    // The messages of the newest second.
     public long PerSecond { get; private set; }
 
     // A count that goes down comes from a new peer, so it says nothing of this second.
-    public void AddSecond(long sent)
+    public void AddSecond(long count)
     {
         PerSecond = 0;
-        if (sent > lastSent)
-            PerSecond = sent - lastSent;
+        if (count > lastCount)
+            PerSecond = count - lastCount;
 
-        lastSent = sent;
+        lastCount = count;
         Values = Values.Append(PerSecond).TakeLast(Seconds).ToArray();
     }
 
     // Forgets the seconds. The next second counts from here.
-    public void Restart(long sent)
+    public void Restart(long count)
     {
-        lastSent = sent;
+        lastCount = count;
         PerSecond = 0;
         Values = [];
     }

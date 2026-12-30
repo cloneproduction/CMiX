@@ -28,11 +28,13 @@ public sealed partial class NetworkStatus : ObservableObject
     // Edits that wait for less time are on their way.
     private static readonly TimeSpan LongestWait = TimeSpan.FromSeconds(2);
 
+    private readonly EngineMessages engineMessages;
     private readonly TimeProvider time;
     private readonly LanguageWatcher languageWatcher;
     private readonly Preferences preferences;
     private readonly Log log;
-    private readonly TrafficHistory traffic = new();
+    private readonly TrafficHistory sent = new();
+    private readonly TrafficHistory received = new();
     private readonly NetworkProblem syncError = new(NetworkProblemKind.SyncError);
     private readonly NetworkProblem lost = new(NetworkProblemKind.Lost);
     private readonly NetworkProblem frozen = new(NetworkProblemKind.Frozen);
@@ -75,19 +77,19 @@ public sealed partial class NetworkStatus : ObservableObject
     private bool isResponseMissing;
 
     [ObservableProperty]
-    private string trafficText = string.Empty;
-
-    // For a narrow panel.
-    [ObservableProperty]
-    private string trafficShortText = string.Empty;
+    private string sentText = string.Empty;
 
     // True when edits wait for Redis.
     [ObservableProperty]
-    private bool isTrafficWaiting;
+    private bool isSentWaiting;
 
     // The edits of each of the last 60 seconds.
     [ObservableProperty]
-    private IReadOnlyList<double> trafficValues = [];
+    private IReadOnlyList<double> sentValues = [];
+
+    // The beat, the outputs and the playheads that the primary engine sends.
+    [ObservableProperty]
+    private string receivedText = string.Empty;
 
     // The text in the place of a primary that is not there.
     [ObservableProperty]
@@ -97,9 +99,10 @@ public sealed partial class NetworkStatus : ObservableObject
     [ObservableProperty]
     private bool isPrimaryMissing;
 
-    public NetworkStatus(SyncPeer peer, TimeProvider time, LanguageWatcher languageWatcher, Preferences preferences, Log log)
+    public NetworkStatus(SyncPeer peer, EngineMessages engineMessages, TimeProvider time, LanguageWatcher languageWatcher, Preferences preferences, Log log)
     {
         Peer = peer;
+        this.engineMessages = engineMessages;
         this.time = time;
         this.languageWatcher = languageWatcher;
         this.preferences = preferences;
@@ -147,7 +150,8 @@ public sealed partial class NetworkStatus : ObservableObject
     public void Tick()
     {
         Engines.Tick();
-        traffic.AddSecond(Peer.SentMessages);
+        sent.AddSecond(Peer.SentMessages);
+        received.AddSecond(engineMessages.ReceivedMessages);
         ReadWait();
         Show();
     }
@@ -174,7 +178,8 @@ public sealed partial class NetworkStatus : ObservableObject
     {
         options = Peer.Options;
         Engines.Clear();
-        traffic.Restart(Peer.SentMessages);
+        sent.Restart(Peer.SentMessages);
+        received.Restart(engineMessages.ReceivedMessages);
         waitStart = null;
         ReadWait();
         Show();
@@ -313,19 +318,14 @@ public sealed partial class NetworkStatus : ObservableObject
     private void ShowTraffic()
     {
         var waiting = Peer.PendingMessages;
-        IsTrafficWaiting = waiting > 0 && (!Peer.IsConnected || IsWaitLong());
-        if (IsTrafficWaiting)
-        {
-            TrafficText = UiText.Format("{0} messages waiting", waiting);
-            TrafficShortText = UiText.Format("{0} waiting", waiting);
-        }
+        IsSentWaiting = waiting > 0 && (!Peer.IsConnected || IsWaitLong());
+        if (IsSentWaiting)
+            SentText = UiText.Format("{0} waiting", waiting);
         else
-        {
-            TrafficText = UiText.Format("{0} messages / s", traffic.PerSecond);
-            TrafficShortText = UiText.Format("{0} / s", traffic.PerSecond);
-        }
+            SentText = UiText.Format("{0} / s", sent.PerSecond);
 
-        TrafficValues = traffic.Values;
+        SentValues = sent.Values;
+        ReceivedText = UiText.Format("{0} / s", received.PerSecond);
     }
 
     private bool IsWaitLong() => waitStart is { } start && time.GetElapsedTime(start) >= LongestWait;

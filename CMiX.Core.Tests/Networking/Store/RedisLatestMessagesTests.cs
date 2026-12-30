@@ -141,6 +141,30 @@ public sealed class RedisLatestMessagesTests : IClassFixture<RedisFixture>, IDis
     }
 
     [SkippableFact]
+    public async Task ReceivedMessages_AfterTwoStarts_CountsEveryMessage()
+    {
+        Skip.IfNot(_fixture.Available, SkipReason);
+        Assert.Equal(0, _messages.ReceivedMessages);
+
+        for (var round = 1; round <= 2; round++)
+        {
+            _messages.Start(Options(), [_prefix + ":"]);
+            await PublishUntilReadAsync(_fixture.Multiplexer, _prefix + ":ready", "ready " + round);
+            // The last ready messages can still be on their way.
+            await Task.Delay(200);
+            var before = _messages.ReceivedMessages;
+            Assert.True(before > 100 * (round - 1));
+
+            for (var i = 0; i < 100; i++)
+                await PublishAsync(_fixture.Multiplexer, _prefix + ":a", "message " + i);
+
+            await PublishUntilReadAsync(_fixture.Multiplexer, _prefix + ":a", "message 99");
+            await Task.Delay(200);
+            Assert.InRange(_messages.ReceivedMessages - before, 100, 105);
+        }
+    }
+
+    [SkippableFact]
     public async Task Latest_OfAChannelWithNoMessage_IsNull()
     {
         Skip.IfNot(_fixture.Available, SkipReason);

@@ -2442,6 +2442,9 @@
   <data name="Read|Value" xml:space="preserve">
     <value>亮度</value>
   </data>
+  <data name="Received" xml:space="preserve">
+    <value>接收</value>
+  </data>
   <data name="Recent" xml:space="preserve">
     <value>最近</value>
   </data>
@@ -2753,6 +2756,9 @@
   </data>
   <data name="Sending" xml:space="preserve">
     <value>正在发送</value>
+  </data>
+  <data name="Sent" xml:space="preserve">
+    <value>发送</value>
   </data>
   <data name="Separator" xml:space="preserve">
     <value>分隔符</value>
@@ -3237,9 +3243,6 @@
   <data name="Tracking Modulator" xml:space="preserve">
     <value>跟踪调制器</value>
   </data>
-  <data name="Traffic" xml:space="preserve">
-    <value>流量</value>
-  </data>
   <data name="Transform" xml:space="preserve">
     <value>变换</value>
   </data>
@@ -3539,12 +3542,6 @@
   </data>
   <data name="{0} lost" xml:space="preserve">
     <value>{0} 个丢失</value>
-  </data>
-  <data name="{0} messages / s" xml:space="preserve">
-    <value>{0} 条消息/秒</value>
-  </data>
-  <data name="{0} messages waiting" xml:space="preserve">
-    <value>{0} 条消息等待中</value>
   </data>
   <data name="{0} missing asset(s)" xml:space="preserve">
     <value>缺失 {0} 个资源</value>

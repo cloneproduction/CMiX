@@ -17,6 +17,8 @@ public sealed class FakeLatestMessages : ILatestMessages
 
     public int ReadCount { get; private set; }
 
+    public long ReceivedMessages { get; set; }
+
     public void Set(string channel, LatestMessage message) => _messages[channel] = message;
 
     public void Start(SyncOptions options, IReadOnlyList<string> channelPrefixes)

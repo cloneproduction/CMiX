@@ -14,6 +14,7 @@ public sealed class RedisLatestMessages : ILatestMessages
 
     private readonly TimeProvider _time;
     private Session _session;
+    private long _receivedMessages;
 
     public RedisLatestMessages(TimeProvider time)
     {
@@ -22,7 +23,7 @@ public sealed class RedisLatestMessages : ILatestMessages
 
     public void Start(SyncOptions options, IReadOnlyList<string> channelPrefixes)
     {
-        var session = new Session(options.WithFallbacks(), channelPrefixes.Select(PatternOf).ToArray(), _time);
+        var session = new Session(options.WithFallbacks(), channelPrefixes.Select(PatternOf).ToArray(), _time, CountMessage);
         Replace(session);
         session.Start();
     }
@@ -32,6 +33,10 @@ public sealed class RedisLatestMessages : ILatestMessages
     public void Dispose() => Stop();
 
     public LatestMessage Latest(string channel) => Volatile.Read(ref _session)?.Latest(channel);
+
+    public long ReceivedMessages => Interlocked.Read(ref _receivedMessages);
+
+    private void CountMessage() => Interlocked.Increment(ref _receivedMessages);
 
     private void Replace(Session session) => Interlocked.Exchange(ref _session, session)?.End();
 
@@ -52,14 +57,16 @@ public sealed class RedisLatestMessages : ILatestMessages
         private readonly SyncOptions _options;
         private readonly RedisChannel[] _patterns;
         private readonly TimeProvider _time;
+        private readonly Action _countMessage;
         private readonly CancellationTokenSource _cts = new();
         private readonly ConcurrentDictionary<string, LatestMessage> _messages = new();
 
-        public Session(SyncOptions options, RedisChannel[] patterns, TimeProvider time)
+        public Session(SyncOptions options, RedisChannel[] patterns, TimeProvider time, Action countMessage)
         {
             _options = options;
             _patterns = patterns;
             _time = time;
+            _countMessage = countMessage;
         }
 
         public void Start() => _ = Task.Run(ListenAsync);
@@ -131,8 +138,11 @@ public sealed class RedisLatestMessages : ILatestMessages
             }
         }
 
-        private void Keep(ChannelMessage message) =>
+        private void Keep(ChannelMessage message)
+        {
             _messages[message.Channel.ToString()] = new LatestMessage(message.Message, _time.GetTimestamp());
+            _countMessage();
+        }
 
         // Ends early, with no exception, when the session ends.
         private async Task WaitAsync(TimeSpan delay) =>
