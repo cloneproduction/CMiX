@@ -1,6 +1,6 @@
 ---
 title: "Agent method, phase 5: one trial and the measure"
-status: draft
+status: in-progress
 created: 2026-12-30
 summary: "Ten searches show if Haiku 5.5 can search for us. A script counts eight numbers of the work before the method, and again on 2027-01-14. No edit before the owner says go."
 ---
@@ -156,9 +156,8 @@ or changes, by the rule at the end of `cmix-plan`. Then the plan is done, and th
 - That a reminder of two weeks comes back after a restart of CodeAlta. The date in the overview is the second way.
 - That number 8 compares well: the word STOPPED is new.
 
-## Questions for the owner
+## Decisions of the owner (2026-12-30)
 
-1. Go for the steps 5.1 and 5.2 now, and 5.3 on 2027-01-14? My advice: yes.
-2. Is the script in Python right, with the name `build/measure-agent-work.py`? It would be the first Python file of `build`. My advice: yes.
-   The first measure was in Python, and it read 143 transcripts in 3 seconds.
-3. No review of this phase? My advice: no review.
+1. Go for the steps 5.1 and 5.2 now, and 5.3 on 2027-01-14.
+2. The script is in Python: `build/measure-agent-work.py`.
+3. No review of this phase.
