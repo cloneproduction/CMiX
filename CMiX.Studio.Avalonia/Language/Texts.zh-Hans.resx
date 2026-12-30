@@ -2049,6 +2049,9 @@
   <data name="Not in sync" xml:space="preserve">
     <value>未同步</value>
   </data>
+  <data name="Not sent" xml:space="preserve">
+    <value>未发送</value>
+  </data>
   <data name="Not started" xml:space="preserve">
     <value>未启动</value>
   </data>
@@ -3563,9 +3566,6 @@
   </data>
   <data name="{0} s late" xml:space="preserve">
     <value>延迟 {0} 秒</value>
-  </data>
-  <data name="{0} waiting" xml:space="preserve">
-    <value>{0} 条等待中</value>
   </data>
   <data name="{0} {1}" xml:space="preserve">
     <value>{0} 个{1}</value>

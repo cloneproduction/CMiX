@@ -4,7 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Network panel</title>
-<!-- Mockup: the Network panel, for 43 engines. No expander: the sync state, the engines with a problem and the connection in the top row, the engine count, Redis and its traffic in the row below, then one line for each engine.
+<!-- Mockup: the Network panel, for 43 engines. No expander: the engines with a problem and the sync state in the top row, the engine count and Redis in the row below, then the line of the messages, then one line for each engine.
+     The line of the messages: Sent shows the edits of the last 60 seconds in all the free width. Received shows the messages of the primary engine in the last 20 seconds, in a small graph. Each graph has its own scale and its own number.
      Only the engines scroll. The primary has a block of its own, above the list of the other engines. The list is ListBoxCMiX with no box: drag the strip under it to change its height. No information is only in a tooltip, and no line moves when an engine is late or lost.
      A press on a column name sorts: the worst first, then the other way. The order is made again every 10 s, and never under the pointer.
      A lost engine stays until it comes back or the user removes it. Each line ends with a cross. It is dim while the engine runs and bright when the engine is lost. Its place is always there, so no text moves.
@@ -38,16 +39,22 @@
 
     .sync { position: relative; }
     .sync > .Button, .sync > .state { display: flex; align-items: center; gap: var(--SpacingSM); width: auto; height: var(--ControlHeightMD); padding: 0 8px; }
-    .sync > .ContextMenu { display: none; position: absolute; left: 0; top: calc(100% + 4px); z-index: 5; }
+    .sync > .ContextMenu { display: none; position: absolute; right: 0; top: calc(100% + 4px); z-index: 5; }
     .sync.open > .ContextMenu { display: grid; }
 
     /* One row of a fixed height, with or without a problem. */
-    .line, .problems, .traffic, .count:not(:empty) { display: flex; align-items: center; gap: var(--SpacingLG); white-space: nowrap; }
+    .line, .problems, .count:not(:empty) { display: flex; align-items: center; gap: var(--SpacingLG); white-space: nowrap; }
     .line { flex: none; height: var(--ControlHeightMD); padding: 0 var(--SpacingSM); }
     .bar > .start { display: flex; align-items: center; gap: var(--SpacingSM); }
-    .bar > .Button { width: auto; justify-self: end; padding: 0 var(--SpacingMD); }
+    .bar > .sync { justify-self: end; }
 
-    .graph { flex: none; display: flex; align-items: flex-end; gap: 1px; height: calc(2 * var(--ControlHeightMD) + var(--SpacingItem)); margin-right: var(--PaddingSection); padding: 4px; background: var(--SurfaceInputBrush); border-radius: var(--CornerRadiusAll); }
+    /* Sent takes three parts of the width, and Received takes one. The name and its number have a fixed place before the graph, wide enough for four digits, so the graphs do not move. */
+    .traffic { flex: none; display: flex; align-items: center; gap: var(--SpacingLG); height: var(--ControlHeightMD); margin-right: var(--PaddingSection); padding: 0 var(--SpacingSM); white-space: nowrap; }
+    .traffic > div { flex: 1 1 0; min-width: 0; display: flex; align-items: center; gap: var(--SpacingSM); }
+    .traffic > .sent { flex-grow: 3; }
+    .traffic .rate { flex: none; box-sizing: border-box; width: 88px; }
+    .traffic .received .rate { width: 108px; }
+    .graph { flex: 1; min-width: 0; box-sizing: border-box; display: flex; align-items: flex-end; gap: 1px; height: var(--ControlHeightMD); padding: 4px; background: var(--SurfaceInputBrush); border-radius: var(--CornerRadiusAll); }
     .graph i { flex: 1; min-width: 0; background: var(--IconMutedBrush); }
 
     /* Three blocks with the surface of a card: Redis and its traffic, the primary, the other engines. They do not open or close.
@@ -85,9 +92,10 @@
     @container (max-width: 700px) {
         .long { display: none; }
         .line, .problems, .traffic, .count { gap: var(--SpacingMD); }
+        .traffic .graph { gap: 0; }
         .engine, .columns { grid-template-columns: 8px minmax(116px, 2fr) repeat(3, minmax(0, 3fr)) 48px 50px var(--ControlHeightXS); gap: var(--SpacingSM); }
     }
-    @container (max-width: 520px) { .wideOnly { display: none; } }
+    @container (max-width: 520px) { .wideOnly, .received .graph { display: none !important; } .traffic > .received { flex: none; } }
     @container (max-width: 440px) { .slowest { display: none !important; } .engine, .columns { grid-template-columns: 8px minmax(0, 1fr) 38px 44px 34px 50px var(--ControlHeightXS); } }
     @container (max-width: 370px) { .cpu { display: none !important; } .engine, .columns { grid-template-columns: 8px minmax(0, 1fr) 38px 44px 50px var(--ControlHeightXS); } }
 </style>
@@ -100,7 +108,7 @@
 <main id="main"></main>
 <script>
 (function () {
-    var seconds = 60;
+    var seconds = 60, receivedSeconds = 20;
 
     /* 43 engines. problems holds the engines that are not well, by their number. */
     function engines(problems) {
@@ -118,9 +126,9 @@
         { title: 'All in sync', dot: 'ok', text: 'In sync', engines: engines({}) },
         { title: 'One engine late', dot: 'ok', text: 'In sync', engines: engines({ 17: late(4, 97) }) },
         { title: 'One engine lost: its cross is bright, the others are dim', dot: 'ok', text: 'In sync', engines: engines({ 5: lost(137) }) },
-        { title: 'Primary lost', dot: 'ok', text: 'In sync', engines: engines({ 1: lost(9) }) },
+        { title: 'Primary lost: Received stops', isSilent: true, dot: 'ok', text: 'In sync', engines: engines({ 1: lost(9) }) },
         { title: 'Several problems, sorted by FPS', dot: 'ok', text: 'In sync', sort: 'fps', engines: engines({ 8: late(6, 93), 9: late(4, 95), 23: lost(12), 24: lost(12), 31: late(8, 98) }) },
-        { title: 'No primary engine', dot: 'ok', text: 'In sync', engines: engines({}).slice(1) },
+        { title: 'No primary engine', isSilent: true, dot: 'ok', text: 'In sync', engines: engines({}).slice(1) },
         { title: 'Redis down', dot: '', text: 'Reconnecting', down: true, waiting: 38, engines: engines({}) },
         { title: 'Studio not in sync (press the button)', dot: 'late', text: 'Not in sync', action: true, engines: engines({}) }
     ];
@@ -150,12 +158,15 @@
         return '<span><span class="muted">Redis</span> 127.0.0.1:6379</span><span class="long"><span class="muted">Database</span> 0</span><span class="long"><span class="muted">User</span> default</span>'
             + '<span class="wideOnly"><span class="muted">Response</span> ' + (c.down ? '<span class="danger">No answer</span>' : '1 ms') + '</span>';
     }
-    function trafficLineOf(c) {
-        return '<span><span class="muted">Traffic</span> ' + (c.waiting ? '<span class="warning">' + c.waiting + '<span class="wideOnly"> messages</span> waiting</span>' : '<span>' + c.rates[seconds - 1] + '<span class="wideOnly"> messages</span> / s</span>') + '</span>';
+    function receivedRate(second) { return 240 + Math.round(3 * Math.sin(second * 2.3)); }
+    function graphOf(values) {
+        var top = Math.max.apply(null, values.concat(10));
+        return '<div class="graph">' + values.map(function (value) { return '<i style="height:' + value / top * 100 + '%"></i>'; }).join('') + '</div>';
     }
-    function graphOf(c) {
-        var top = Math.max.apply(null, c.rates.concat(10));
-        return c.rates.map(function (r) { return '<i style="height:' + r / top * 100 + '%"></i>'; }).join('');
+    function trafficOf(c) {
+        var sent = c.waiting ? '<span class="warning">Not sent ' + c.waiting + '</span>' : '<span class="muted">Sent</span> ' + c.rates[seconds - 1] + ' / s';
+        return '<div class="sent"><span class="rate">' + sent + '</span>' + graphOf(c.rates) + '</div>'
+            + '<div class="received"><span class="rate"><span class="muted">Received</span> ' + c.received[receivedSeconds - 1] + ' / s</span>' + graphOf(c.received) + '</div>';
     }
 
     /* The first press shows the worst first. An engine with no numbers is last, but it is the worst frame rate. */
@@ -221,8 +232,8 @@
     }
     function panelOf(c, index) {
         return '<section data-case="' + index + '"><h2>' + c.title + '</h2><div class="panel"><div class="bar"><div class="start">'
-            + '<div class="ComboBox ComboBoxIcon" data-tooltip="Network"><div class="ComboBoxItem"><i class="AppIcon" data-icon-key="Network"></i></div></div>' + syncOf(c) + '</div><div class="problems"></div><button class="Button">Connection...</button></div>'
-            + '<div class="body"><div class="block"><div class="line"><div class="count"></div>' + redisLineOf(c) + '<div class="traffic"></div></div><div class="graph"></div></div><div class="block">'
+            + '<div class="ComboBox ComboBoxIcon" data-tooltip="Network"><div class="ComboBoxItem"><i class="AppIcon" data-icon-key="Network"></i></div></div></div><div class="problems"></div>' + syncOf(c) + '</div>'
+            + '<div class="body"><div class="block"><div class="line"><div class="count"></div>' + redisLineOf(c) + '</div><div class="traffic"></div></div><div class="block">'
             + '<div class="primaryHead">' + primaryHeadOf() + '</div><div class="ListBox"></div></div><div class="block"><div class="listHead"></div><div class="ListBoxCMiX"></div></div></div></div></section>';
     }
 
@@ -253,8 +264,7 @@
         var c = cases[index];
         fill(index, '.problems', problemsOf(c));
         fill(index, '.count', runningOf(c));
-        fill(index, '.traffic', trafficLineOf(c));
-        fill(index, '.graph', graphOf(c));
+        fill(index, '.traffic', trafficOf(c));
         fill(index, '.ListBox > .items', primaryOf(c));
         fill(index, '.listHead', headOf(c));
         fill(index, '.scroll > .items', othersOf(c));
@@ -262,6 +272,7 @@
 
     cases.forEach(function (c, index) {
         c.rates = Array.from({ length: seconds }, function (_, i) { return c.down && i > 51 ? 0 : rate(i); });
+        c.received = Array.from({ length: receivedSeconds }, function (_, i) { return (c.down || c.isSilent) && i > 11 ? 0 : receivedRate(i); });
         c.sort = c.sort || 'name';
         c.isUp = false;
         sort(c);
@@ -274,6 +285,8 @@
         cases.forEach(function (c, index) {
             c.rates.shift();
             c.rates.push(c.down ? 0 : rate(time));
+            c.received.shift();
+            c.received.push(c.down || c.isSilent ? 0 : receivedRate(time));
             c.engines.forEach(function (e) {
                 if (e.state === 'lost' || e.state === 'late') e.seen++;
                 var step = (time / 2 + Number(e.name.slice(-2))) % 3 - 1;

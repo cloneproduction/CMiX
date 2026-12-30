@@ -556,7 +556,7 @@ public class PanelNetworkTests : IDisposable
         var frame = new Rect(screen.Window.Bounds.Size).Deflate(EngineLinesScreen.Resource<Thickness>("OutlineThickness"));
         var bar = screen.PlaceOf(screen.Window.GetVisualDescendants().OfType<Border>().Single(border => border.Name == "bar"));
         var facts = screen.PlaceOf((Control)screen.Part<DockPanel>("facts").Parent!);
-        var graph = screen.PlaceOf(screen.Part<GraphHistory>("sentGraph"));
+        var messages = screen.PlaceOf((Control)screen.Part<Grid>("messages").Parent!);
         var primaryNames = screen.PlaceOf(screen.Part<GridEngine>("primaryNames"));
         var primary = screen.PlaceOf(screen.PrimaryEntry);
         var othersNames = screen.PlaceOf(screen.Part<GridEngine>("othersNames"));
@@ -566,7 +566,7 @@ public class PanelNetworkTests : IDisposable
         Assert.All(blocks, block => Assert.Equal((frame.Left + 8, frame.Right - 8), (block.Left, block.Right)));
         Assert.Equal(8, blocks[1].Top - blocks[0].Bottom);
         Assert.Equal(8, blocks[2].Top - blocks[1].Bottom);
-        foreach (var (block, first, second) in new[] { (blocks[0], facts, graph), (blocks[1], primaryNames, primary), (blocks[2], othersNames, list) })
+        foreach (var (block, first, second) in new[] { (blocks[0], facts, messages), (blocks[1], primaryNames, primary), (blocks[2], othersNames, list) })
         {
             Assert.Equal(8, first.Top - block.Top);
             Assert.Equal(24, first.Height);
@@ -574,8 +574,8 @@ public class PanelNetworkTests : IDisposable
             Assert.Equal(8, block.Bottom - second.Bottom);
         }
 
-        Assert.All([facts, graph, list], part => Assert.Equal((8, 8), (part.Left - blocks[0].Left, blocks[0].Right - part.Right)));
-        Assert.Equal(50, graph.Height);
+        Assert.All([facts, messages, list], part => Assert.Equal((8, 8), (part.Left - blocks[0].Left, blocks[0].Right - part.Right)));
+        Assert.Equal(24, messages.Height);
         Assert.Equal(24, primary.Height);
         var line = screen.PlaceOf(screen.List.ContainerFromIndex(0)!);
         Assert.Equal(list.Top, line.Top);
@@ -664,21 +664,20 @@ public class PanelNetworkTests : IDisposable
     private static string FactsOf(PanelNetworkScreen screen) => string.Join(" ", FactTextsOf(screen).Select(text => text.Text));
 
     // From left to right.
-    private static List<TextBlock> FactTextsOf(PanelNetworkScreen screen) => screen.Part<DockPanel>("facts").GetVisualDescendants().OfType<TextBlock>()
+    private static List<TextBlock> FactTextsOf(PanelNetworkScreen screen) => TextsOf(screen, "facts");
+
+    private static List<TextBlock> TextsOf(PanelNetworkScreen screen, string part) => screen.Part<Control>(part).GetVisualDescendants().OfType<TextBlock>()
         .Where(text => text.IsEffectivelyVisible && !string.IsNullOrEmpty(text.Text))
         .OrderBy(text => screen.PlaceOf(text).X)
         .ToList();
 
     [AvaloniaTheory]
-    [InlineData(801, "Engines 2 running Redis 127.0.0.1:6379 Database 0 User default Response 1 ms Sent 0 / s Received 0 / s", "GPU %,VRAM GB,CPU %,Slowest Frame,FPS")]
-    [InlineData(800, "Engines 2 running Redis 127.0.0.1:6379 Response 1 ms Sent 0 / s Received 0 / s", "GPU %,VRAM GB,CPU %,Slowest Frame,FPS")]
-    [InlineData(701, "Engines 2 running Redis 127.0.0.1:6379 Response 1 ms Sent 0 / s Received 0 / s", "GPU %,VRAM GB,CPU %,Slowest Frame,FPS")]
-    [InlineData(700, "Engines 2 running Redis 127.0.0.1:6379 Response 1 ms Sent 0 / s Received 0 / s", "GPU,VRAM,CPU,Frame,FPS")]
-    [InlineData(601, "Engines 2 running Redis 127.0.0.1:6379 Response 1 ms Sent 0 / s Received 0 / s", "GPU,VRAM,CPU,Frame,FPS")]
-    [InlineData(600, "Engines 2 Redis 127.0.0.1:6379 Sent 0 / s Received 0 / s", "GPU,VRAM,CPU,Frame,FPS")]
-    [InlineData(441, "Engines 2 Redis 127.0.0.1:6379 Sent 0 / s Received 0 / s", "GPU,VRAM,CPU,Frame,FPS")]
-    [InlineData(440, "Engines 2 Sent 0 / s Received 0 / s", "GPU,VRAM,CPU,FPS")]
-    [InlineData(371, "Engines 2 Sent 0 / s Received 0 / s", "GPU,VRAM,FPS")]
+    [InlineData(701, "Engines 2 running Redis 127.0.0.1:6379 Database 0 User default Response 1 ms", "GPU %,VRAM GB,CPU %,Slowest Frame,FPS")]
+    [InlineData(700, "Engines 2 running Redis 127.0.0.1:6379 Response 1 ms", "GPU,VRAM,CPU,Frame,FPS")]
+    [InlineData(521, "Engines 2 running Redis 127.0.0.1:6379 Response 1 ms", "GPU,VRAM,CPU,Frame,FPS")]
+    [InlineData(520, "Engines 2 Redis 127.0.0.1:6379", "GPU,VRAM,CPU,Frame,FPS")]
+    [InlineData(440, "Engines 2 Redis 127.0.0.1:6379", "GPU,VRAM,CPU,FPS")]
+    [InlineData(371, "Engines 2 Redis 127.0.0.1:6379", "GPU,VRAM,FPS")]
     public void Texts_OfANarrowPanel_AreShortOrGoAway(double panelWidth, string facts, string names)
     {
         var screen = Show(WidePanel, Engines(2));
@@ -700,8 +699,8 @@ public class PanelNetworkTests : IDisposable
     private static Control ArrowOf(ButtonSort button) => button.GetVisualDescendants().OfType<Control>().Single(part => part.Name == "arrow");
 
     [AvaloniaTheory]
-    [InlineData(601, "Engines Unknown Sent 0 / s Received 0 / s")]
-    [InlineData(600, "Sent 0 / s Received 0 / s")]
+    [InlineData(521, "Engines Unknown")]
+    [InlineData(520, "")]
     public void Facts_WithNoReadingAndNoRedis_ShowNoCaptionAlone(double panelWidth, string facts)
     {
         var screen = Show(panelWidth);
@@ -727,7 +726,7 @@ public class PanelNetworkTests : IDisposable
     public static TheoryData<double, string> WidthsAndLanguages()
     {
         var data = new TheoryData<double, string>();
-        foreach (var width in new[] { 340.0, 360, 430, 441, 520, 601, 700, 710, 801, 1000 })
+        foreach (var width in new[] { 340.0, 360, 430, 520, 530, 700, 710, 1000 })
         {
             foreach (var language in LanguageChoice.All)
                 data.Add(width, language.Code);
@@ -752,8 +751,6 @@ public class PanelNetworkTests : IDisposable
         var status = screen.Status;
         ShowFacts(status);
         status.ResponseText = UiText.Of("No answer");
-        status.SentText = UiText.Format("{0} waiting", 38);
-        status.ReceivedText = UiText.Format("{0} / s", 9999);
 
         foreach (var column in Enum.GetValues<EngineColumn>())
         {
@@ -775,11 +772,10 @@ public class PanelNetworkTests : IDisposable
         Assert.All(texts.Where(text => text.Text != status.RedisText), AssertNotCut);
         AssertApart(screen, texts);
 
-        status.SentText = UiText.Format("{0} / s", 99);
         status.ResponseText = "99 ms";
         screen.Window.Settle();
         texts = FactTextsOf(screen);
-        Assert.Equal(panelWidth > GridEngine.SlowestFrameLimit, texts.Any(text => text.Text == status.RedisText));
+        Assert.Contains(texts, text => text.Text == status.RedisText);
         Assert.All(texts, AssertNotCut);
         AssertApart(screen, texts);
     }
@@ -792,19 +788,63 @@ public class PanelNetworkTests : IDisposable
     }
 
     [AvaloniaFact]
-    public void Facts_SentAndReceived_AreAtTheRight()
+    public void Facts_InAWidePanel_StartAtTheLeftWithOneGap()
     {
         var screen = Show(WidePanel, Engines(2));
         ShowFacts(screen.Status);
         screen.Window.Settle();
 
-        var facts = screen.PlaceOf(screen.Part<DockPanel>("facts"));
-        Assert.Equal(facts.Right, screen.PlaceOf(screen.Part<DockPanel>("receivedFact")).Right);
-        Assert.Equal(16, screen.PlaceOf(screen.Part<DockPanel>("receivedFact")).Left - screen.PlaceOf(screen.Part<DockPanel>("sentFact")).Right);
-        Assert.Equal(facts.Left, screen.PlaceOf(screen.Part<DockPanel>("enginesFact")).Left);
+        Assert.Equal(screen.PlaceOf(screen.Part<DockPanel>("facts")).Left, screen.PlaceOf(screen.Part<DockPanel>("enginesFact")).Left);
         Assert.Equal(16, screen.PlaceOf(screen.Part<DockPanel>("redisFact")).Left - screen.PlaceOf(screen.Part<DockPanel>("enginesFact")).Right);
         Assert.Equal(Token("TextMutedBrush"), ColorOfText(screen.Part<DockPanel>("enginesFact"), "Engines"));
         Assert.Equal(Token("TextBrush"), ColorOfText(screen.Part<DockPanel>("enginesFact"), "2 running"));
+    }
+
+    // The messages.
+
+    private static string MessagesOf(PanelNetworkScreen screen) => string.Join(" ", TextsOf(screen, "messages").Select(text => text.Text));
+
+    [AvaloniaTheory]
+    [MemberData(nameof(WidthsAndLanguages))]
+    public void Messages_WithTheLongestTexts_AreNotCutAndMoveNoGraph(double panelWidth, string language)
+    {
+        UiText.SetTable(Application.Current!, LanguageChoice.All.Single(choice => choice.Code == language).Table());
+        var screen = Show(panelWidth, Engines(2));
+        var status = screen.Status;
+        var graphs = new[] { "sentGraph", "receivedGraph" }.Select(name => screen.Part<GraphHistory>(name)).Where(graph => graph.IsEffectivelyVisible).ToList();
+        var before = graphs.Select(screen.PlaceOf).ToList();
+        Assert.Equal(panelWidth > 520 ? 2 : 1, graphs.Count);
+        Assert.Equal(screen.PlaceOf(screen.Part<Grid>("messages")).Right, panelWidth > 520 ? before[1].Right : screen.PlaceOf(screen.Part<DockPanel>("receivedFact")).Right);
+        Assert.True(before[0].Width >= 40, $"The graph of Sent has {before[0].Width}.");
+
+        for (var round = 0; round < 2; round++)
+        {
+            foreach (var isWaiting in new[] { true, false })
+            {
+                status.IsSentWaiting = isWaiting;
+                status.SentText = isWaiting ? "99999" : UiText.Format("{0} / s", 99999);
+                status.ReceivedText = UiText.Format("{0} / s", 99999);
+                screen.Window.Settle();
+
+                var texts = TextsOf(screen, "messages");
+                Assert.Equal(4, texts.Count);
+                Assert.All(texts, AssertNotCut);
+                Assert.All(texts, text => Assert.All(graphs, graph => Assert.False(screen.PlaceOf(text).Intersects(screen.PlaceOf(graph)))));
+                Assert.Equal(before, graphs.Select(screen.PlaceOf));
+            }
+        }
+    }
+
+    [AvaloniaFact]
+    public void Messages_InAWidePanel_EachHaveTheirGraphAfterTheirNumber()
+    {
+        var screen = Show(WidePanel, Engines(2));
+
+        var parts = new[] { "sentFact", "sentGraph", "receivedFact", "receivedGraph" }.Select(name => screen.PlaceOf(screen.Part<Control>(name))).ToList();
+        Assert.Equal("Sent 0 / s Received 0 / s", MessagesOf(screen));
+        Assert.All(parts.Zip(parts.Skip(1)), pair => Assert.True(pair.First.Right <= pair.Second.Left));
+        Assert.All(new[] { parts[1], parts[3] }, graph => Assert.Equal(24, graph.Height));
+        Assert.True(parts[1].Width > 3 * parts[3].Width);
     }
 
     // The primary.
@@ -981,13 +1021,14 @@ public class PanelNetworkTests : IDisposable
                 screen.TickFor(1);
                 Assert.Equal(["主引擎", "GPU %", "VRAM GB", "CPU %", "最慢帧", "FPS"], TextsIn(screen.Part<GridEngine>("primaryNames")));
                 Assert.Equal(["其他", "GPU %", "VRAM GB", "CPU %", "最慢帧", "FPS"], TextsIn(screen.Part<GridEngine>("othersNames")));
-                Assert.Equal("渲染引擎 2 运行中 发送 0 条/秒 接收 0 条/秒", FactsOf(screen));
+                Assert.Equal("渲染引擎 2 运行中", FactsOf(screen));
+                Assert.Equal("发送 0 条/秒 接收 0 条/秒", MessagesOf(screen));
             },
             () =>
             {
                 screen.TickFor(1);
                 Assert.Equal(["Others", "GPU %", "VRAM GB", "CPU %", "Slowest Frame", "FPS"], TextsIn(screen.Part<GridEngine>("othersNames")));
-                Assert.Equal("Engines 2 running Sent 0 / s Received 0 / s", FactsOf(screen));
+                Assert.Equal("Engines 2 running", FactsOf(screen));
             });
 
         Assert.Equal("Yanıt", LanguageChoice.Turkish.Table().Of("Network|Response"));
@@ -1022,20 +1063,21 @@ public class PanelNetworkTests : IDisposable
                 screen.TickFor(7);
 
                 Assert.StartsWith("Engines Unknown Redis ", FactsOf(screen));
-                Assert.EndsWith(" Response No answer Sent 2 waiting Received 0 / s", FactsOf(screen));
+                Assert.EndsWith(" Response No answer", FactsOf(screen));
+                Assert.Equal("Not sent 2 Received 0 / s", MessagesOf(screen));
                 Assert.Equal(Token("StatusDangerBrush"), ColorOfText(screen.Panel, "No answer"));
-                Assert.Equal(Token("StatusWarningBrush"), ColorOfText(screen.Panel, "2 waiting"));
+                Assert.Equal(Token("StatusWarningBrush"), ColorOfText(screen.Part<Control>("sentFact"), "Not sent"));
                 screen.SetWidth(520);
                 Assert.StartsWith("Redis ", FactsOf(screen));
-                Assert.EndsWith(" Sent 2 waiting Received 0 / s", FactsOf(screen));
-                Assert.Equal(Token("StatusWarningBrush"), ColorOfText(screen.Panel, "2 waiting"));
+                Assert.Equal("Not sent 2 Received 0 / s", MessagesOf(screen));
+                Assert.Equal(Token("StatusWarningBrush"), ColorOfText(screen.Part<Control>("sentFact"), "Not sent"));
                 screen.SetWidth(WidePanel);
 
                 memory.SimulateReconnect();
                 await UntilAsync(() => screen.Status.SyncText == "In sync" && screen.Status.ResponseText.EndsWith(" ms") && peer.PendingMessages == 0);
                 screen.TickFor(1);
                 Assert.Contains(" ms", FactsOf(screen));
-                Assert.DoesNotContain("waiting", FactsOf(screen));
+                Assert.DoesNotContain("Not sent", MessagesOf(screen));
             }
         }
         finally

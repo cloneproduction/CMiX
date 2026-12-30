@@ -91,6 +91,10 @@ public sealed partial class NetworkStatus : ObservableObject
     [ObservableProperty]
     private string receivedText = string.Empty;
 
+    // The messages of each of the last 60 seconds.
+    [ObservableProperty]
+    private IReadOnlyList<double> receivedValues = [];
+
     // The text in the place of a primary that is not there.
     [ObservableProperty]
     private string noPrimaryText = string.Empty;
@@ -320,12 +324,13 @@ public sealed partial class NetworkStatus : ObservableObject
         var waiting = Peer.PendingMessages;
         IsSentWaiting = waiting > 0 && (!Peer.IsConnected || IsWaitLong());
         if (IsSentWaiting)
-            SentText = UiText.Format("{0} waiting", waiting);
+            SentText = waiting.ToString(CultureInfo.InvariantCulture);
         else
             SentText = UiText.Format("{0} / s", sent.PerSecond);
 
         SentValues = sent.Values;
         ReceivedText = UiText.Format("{0} / s", received.PerSecond);
+        ReceivedValues = received.Values;
     }
 
     private bool IsWaitLong() => waitStart is { } start && time.GetElapsedTime(start) >= LongestWait;

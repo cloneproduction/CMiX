@@ -69,17 +69,13 @@
             <Setter Property="Direction" Value="{Binding Engines.SortDirection}" />
         </Style>
 
-        <!-- The panel around this view is 18 wider: OutlineThickness and PaddingPanel at both sides. So this is a panel of 800. -->
-        <ContainerQuery Name="network" Query="max-width:782">
-            <Style Selector="DockPanel#databaseFact, DockPanel#userFact">
-                <Setter Property="IsVisible" Value="False" />
-            </Style>
-        </ContainerQuery>
-
-        <!-- GridEngine.WideLimit. -->
+        <!-- The panel around this view is 18 wider: OutlineThickness and PaddingPanel at both sides. So this is GridEngine.WideLimit. -->
         <ContainerQuery Name="network" Query="max-width:682">
             <Style Selector="DockPanel.facts">
                 <Setter Property="HorizontalSpacing" Value="{DynamicResource SpacingMD}" />
+            </Style>
+            <Style Selector="DockPanel#databaseFact, DockPanel#userFact">
+                <Setter Property="IsVisible" Value="False" />
             </Style>
             <Style Selector="TextBlock.gpu">
                 <Setter Property="Text" Value="{ui:Text GPU}" />
@@ -111,20 +107,13 @@
             </Style>
         </ContainerQuery>
 
-        <!-- A panel of 600. -->
-        <ContainerQuery Name="network" Query="max-width:582">
-            <Style Selector="DockPanel#responseFact, DockPanel#enginesFact.unknown, TextBlock.wide">
+        <!-- A panel of 520. -->
+        <ContainerQuery Name="network" Query="max-width:502">
+            <Style Selector="DockPanel#responseFact, DockPanel#enginesFact.unknown, Grid#receivedPlace, TextBlock.wide">
                 <Setter Property="IsVisible" Value="False" />
             </Style>
             <Style Selector="TextBlock.narrow">
                 <Setter Property="IsVisible" Value="True" />
-            </Style>
-        </ContainerQuery>
-
-        <!-- GridEngine.SlowestFrameLimit. -->
-        <ContainerQuery Name="network" Query="max-width:422">
-            <Style Selector="DockPanel#redisFact">
-                <Setter Property="IsVisible" Value="False" />
             </Style>
         </ContainerQuery>
     </UserControl.Styles>
@@ -140,16 +129,6 @@
 
                     <Border Height="{DynamicResource ControlHeightMD}" Padding="{DynamicResource PaddingContent}">
                         <DockPanel x:Name="facts" Classes="facts">
-                            <DockPanel Classes="facts" DockPanel.Dock="Right">
-                                <DockPanel x:Name="sentFact" Classes="fact">
-                                    <TextBlock Classes="muted" Text="{ui:Text Sent}" />
-                                    <TextBlock Classes.warning="{Binding IsSentWaiting}" Text="{Binding SentText}" />
-                                </DockPanel>
-                                <DockPanel x:Name="receivedFact" Classes="fact">
-                                    <TextBlock Classes="muted" Text="{ui:Text Received}" />
-                                    <TextBlock Text="{Binding ReceivedText}" />
-                                </DockPanel>
-                            </DockPanel>
                             <!-- As wide as its facts. With no room for all, the address of Redis is the one that gets shorter. -->
                             <DockPanel Classes="facts" HorizontalAlignment="Left">
                                 <DockPanel
@@ -195,17 +174,56 @@
                         </DockPanel>
                     </Border>
 
-                    <!-- The two empty parts give the graph the height of two entries of a list. -->
-                    <Panel>
-                        <UniformGrid Columns="1" RowSpacing="{DynamicResource SpacingItem}">
-                            <Panel Height="{DynamicResource ControlHeightMD}" />
-                            <Panel Height="{DynamicResource ControlHeightMD}" />
-                        </UniformGrid>
-                        <ui:GraphHistory
-                            x:Name="sentGraph"
-                            MinimumTop="10"
-                            Values="{Binding SentValues}" />
-                    </Panel>
+                    <!-- A name and its number have a fixed place, so the graphs do not move: room for five digits in each language. -->
+                    <Border Height="{DynamicResource ControlHeightMD}" Padding="{DynamicResource PaddingContent}">
+                        <Grid x:Name="messages" ColumnSpacing="{DynamicResource SpacingSM}">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="120" />
+                                <ColumnDefinition />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <DockPanel x:Name="sentFact" Classes="fact">
+                                <TextBlock
+                                    Classes="muted"
+                                    IsVisible="{Binding !IsSentWaiting}"
+                                    Text="{ui:Text Sent}" />
+                                <TextBlock
+                                    Classes="warning"
+                                    IsVisible="{Binding IsSentWaiting}"
+                                    Text="{ui:Text 'Not sent'}" />
+                                <TextBlock Classes.warning="{Binding IsSentWaiting}" Text="{Binding SentText}" />
+                            </DockPanel>
+                            <ui:GraphHistory
+                                x:Name="sentGraph"
+                                Grid.Column="1"
+                                MinimumTop="10"
+                                Values="{Binding SentValues}" />
+                            <Border Grid.Column="2" Padding="{DynamicResource GapStartSM}">
+                                <StackPanel Orientation="Horizontal" Spacing="{DynamicResource SpacingSM}">
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="102" />
+                                        </Grid.ColumnDefinitions>
+                                        <DockPanel x:Name="receivedFact" Classes="fact">
+                                            <TextBlock Classes="muted" Text="{ui:Text Received}" />
+                                            <TextBlock Text="{Binding ReceivedText}" />
+                                        </DockPanel>
+                                    </Grid>
+                                    <Grid x:Name="receivedPlace">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="107" />
+                                        </Grid.ColumnDefinitions>
+                                        <!-- The last 20 seconds: enough to see that the messages stop. -->
+                                        <ui:GraphHistory
+                                            x:Name="receivedGraph"
+                                            Count="20"
+                                            MinimumTop="10"
+                                            Values="{Binding ReceivedValues}" />
+                                    </Grid>
+                                </StackPanel>
+                            </Border>
+                        </Grid>
+                    </Border>
 
                 </ui:StackPanelSections>
             </ui:PanelSectionBody.Content>

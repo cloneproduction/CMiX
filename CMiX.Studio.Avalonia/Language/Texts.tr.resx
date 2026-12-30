@@ -2049,6 +2049,9 @@ Bir öğe yalnızca bir gruba ait olabilir. Önce öğeyi diğer sahnelerden kal
   <data name="Not in sync" xml:space="preserve">
     <value>Eşitlenmedi</value>
   </data>
+  <data name="Not sent" xml:space="preserve">
+    <value>Bekleyen</value>
+  </data>
   <data name="Not started" xml:space="preserve">
     <value>Başlatılmadı</value>
   </data>
@@ -3563,9 +3566,6 @@ Bir öğe yalnızca bir gruba ait olabilir. Önce öğeyi diğer sahnelerden kal
   </data>
   <data name="{0} s late" xml:space="preserve">
     <value>{0} sn gecikme</value>
-  </data>
-  <data name="{0} waiting" xml:space="preserve">
-    <value>{0} bekliyor</value>
   </data>
   <data name="{0} {1}" xml:space="preserve">
     <value>{1}: {0}</value>

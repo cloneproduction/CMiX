@@ -391,14 +391,14 @@ public class NetworkStatusTests : IAsyncLifetime
             await UntilAsync(() => status.SyncText == "Reconnecting" && status.ResponseText == "No answer");
             SendEdits(38);
             TickFor(1);
-            Assert.Equal("38 waiting", status.SentText);
+            Assert.Equal("38", status.SentText);
             TickFor(6);
 
             Assert.True(status.IsResponseMissing);
             Assert.False(status.CanResolveSync);
             Assert.Equal("Unknown", status.EnginesText);
             Assert.Equal(EngineState.Unknown, Assert.Single(status.Engines.Rows).State);
-            Assert.Equal("38 waiting", status.SentText);
+            Assert.Equal("38", status.SentText);
             Assert.True(status.IsSentWaiting);
             AssertNoProblem();
 
@@ -937,6 +937,7 @@ public class NetworkStatusTests : IAsyncLifetime
             messages.ReceivedMessages += 240;
             TickFor(1);
             Assert.Equal("240 / s", status.ReceivedText);
+            Assert.Equal([0, 240], status.ReceivedValues.TakeLast(2));
             Assert.All(status.SentValues.Skip(1), value => Assert.Equal(0, value));
         }
     }
@@ -959,7 +960,7 @@ public class NetworkStatusTests : IAsyncLifetime
             Wait(TimeSpan.FromMilliseconds(1));
             TickFor(1);
             Assert.True(status.IsSentWaiting);
-            Assert.Equal("3 waiting", status.SentText);
+            Assert.Equal("3", status.SentText);
 
             stores[FirstPort].BeforeAppend = null;
             gate.SetResult();
