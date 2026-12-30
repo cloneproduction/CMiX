@@ -98,6 +98,13 @@ internal sealed class TreeEntryReveal : TreeBehavior
         if (e.PropertyName != nameof(ProjectTree.SelectedNode) || tree?.SelectedNode is not { } node || !tree.RevealsSelection)
             return;
 
-        Context.Lifetime.Post(() => RevealEntry(node), DispatcherPriority.Loaded);
+        Context.Lifetime.Post(() => RevealSelected(node), DispatcherPriority.Loaded);
+    }
+
+    // Only the entry that is still selected comes into view.
+    private void RevealSelected(TreeNode node)
+    {
+        if (ReferenceEquals(tree?.SelectedNode, node))
+            RevealEntry(node);
     }
 }
