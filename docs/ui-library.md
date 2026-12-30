@@ -46,7 +46,7 @@ come from the value editors of vvvv:
 | `Curves` | the points of a curve | `EditorCurve`, `CurveEdit`, `CurvePoint`, `CurveText` |
 | `Steps` | the bars of a step pattern | `EditorSteps`, `StepsEdit`, `StepsText` |
 | `Graphs` | nothing: what the graphs share. `EditorGraphBase` watches the data of a graph editor and holds its `ResetCommand`. `GraphHistory` is a read-only graph of the last values, and it draws with `GraphFrame` | `EditorGraphBase`, `GraphFrame`, `GraphBands`, `TimeGrid`, `GraphHistory` |
-| `Collection` | a list of items | `Card`, `ListCard`, `EntryIcon`, `ListBoxCMiX`, `ListBoxRepository`, `ListBoxEditable` |
+| `Collection` | a list of items | `Card`, `ListCard`, `ContentControlInTurn`, `EntryIcon`, `ListBoxCMiX`, `ListBoxRepository`, `ListBoxEditable` |
 | `Pickers` | one item of a long list, with a search | `ListPicker`, `ListPickerSearch`, `ListGroupedSearch` |
 | `Parts` | nothing: what every editor is made of | `AppIcon`, `Chevron`, `ContentCaptioned`, `ContentControlSlots`, `ContentIconName`, `ICaptioned`, `SelectorCaptioned`, `UserControlCaptioned` |
 
@@ -182,6 +182,11 @@ own XAML, for example `Title="{Binding Name.Value}"`. The test
   `Card` is the root of the `ItemTemplate`.
   `ListCard` is an `IFocusTarget`: the keys go to the control that had the focus last, else to the header of
   the selected card, else of the first card, else to its add control.
+- `ContentControlInTurn` holds the body of a card in `ListCardModifier`. A new list shows its headers in the first frame, then one body per job
+  of the dispatcher, from the top. A list in a body comes after the bodies of the list around it. The keys and the mouse work between two bodies.
+  A closed card builds no body. A card that the user opens, adds or moves shows its body at once.
+  Until the bodies are in, `ListCard` keeps the height of the list before it, and `PanelInspector` keeps the height of the item before it. So the
+  scroll place stays. A test that reads a body runs the jobs of the dispatcher first (`TestServiceProviderFactory.Pump`).
 - `ExpanderIndented` is a group with a header. The header is an entry of `ControlHeightMD` that draws
   `EntryContent`, as an entry of the tree and the header of `Card` do: the `Chevron` in the disclosure cell,
   the name (`Header`, a string), the `Suffix` after the name and the `Toggles` at the right end. `Suffix` and

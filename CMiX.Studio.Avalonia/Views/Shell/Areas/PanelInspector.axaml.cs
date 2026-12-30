@@ -4,6 +4,7 @@
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Presenters;
+using Avalonia.Threading;
 
 namespace CMiX.Studio.Avalonia.Views.Shell.Areas;
 
@@ -23,6 +24,31 @@ public partial class PanelInspector : UserControl
                 };
         };
     }
+
+    protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
+    {
+        base.OnAttachedToVisualTree(e);
+        editor.PropertyChanged += OnEditorPropertyChanged;
+    }
+
+    protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
+    {
+        editor.PropertyChanged -= OnEditorPropertyChanged;
+        base.OnDetachedFromVisualTree(e);
+    }
+
+    // The bodies of the cards of a new item come in turn (ContentControlInTurn). The editor keeps its height until they are in, so the inspector
+    // keeps its scroll place. ContextIdle is below the priority of the bodies.
+    private void OnEditorPropertyChanged(object? sender, AvaloniaPropertyChangedEventArgs e)
+    {
+        if (e.Property != ContentControl.ContentProperty)
+            return;
+
+        editor.MinHeight = editor.Bounds.Height;
+        Dispatcher.UIThread.Post(ReleaseEditorHeight, DispatcherPriority.ContextIdle);
+    }
+
+    private void ReleaseEditorHeight() => editor.ClearValue(MinHeightProperty);
 
     // The number of editor views that the data templates built. A budget test reads it.
     internal int EditorViewsBuilt { get; private set; }

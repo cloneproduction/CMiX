@@ -1,0 +1,363 @@
+// SPDX-FileCopyrightText: 2017-2026 CloneProduction Shanghai Company Limited and CMiX contributors
+// SPDX-License-Identifier: LGPL-3.0-or-later
+
+using Avalonia;
+using Avalonia.Controls;
+using Avalonia.Headless.XUnit;
+using Avalonia.Input;
+using Avalonia.Layout;
+using Avalonia.Threading;
+using Avalonia.VisualTree;
+using CMiX.Core.Modulation;
+using CMiX.Core.Modulation.Modulators;
+using CMiX.Core.Prefabs;
+using CMiX.Core.Texturing.Filters;
+using CMiX.Core.Texturing.Sources;
+using CMiX.Foundation;
+using CMiX.Studio.Avalonia.Shell.Areas;
+using CMiX.Studio.Avalonia.Tests.Performance;
+using CMiX.Studio.Avalonia.Tests.Support;
+using CMiX.Studio.Avalonia.Tree.Nodes;
+using CMiX.Studio.Avalonia.Views.Shell.Areas;
+using CMiX.UI.Controls.Collection;
+using CMiX.UI.Entries;
+using Xunit;
+using Composition = CMiX.Core.Compositing.Composition;
+using Layer = CMiX.Core.Compositing.Layer;
+
+namespace CMiX.Studio.Avalonia.Tests.Views.Shell.Areas;
+
+// The inspector shows the headers of the cards in the first frame, then their bodies in turn. It keeps its scroll place.
+public class PanelInspectorCardsTests : IDisposable
+{
+    // The headers of a layer with no body are not high enough for this place.
+    private const double Place = 1000;
+
+    private readonly TestWindows windows = new();
+
+    public void Dispose() => windows.Dispose();
+
+    // Two layers with a Blur, a Wave with two modulators and a Mosaic, and one layer with no filter. The inspector shows the first one.
+    private PanelInspectorScreen ShowLayers()
+    {
+        var screen = PanelInspectorScreen.Show(windows);
+        var stack = ((Composition)screen.CompositionNode.Item!).LayerManager;
+        stack.AddItem(typeof(Layer));
+        stack.AddItem(typeof(Layer));
+        AddFilters(LayerAt(screen, 0));
+        AddFilters(LayerAt(screen, 1));
+        TestServiceProviderFactory.Pump();
+        screen.Window.Height = 500;
+        screen.Select(NodeAt(screen, 0));
+        return screen;
+    }
+
+    private static void AddFilters(Layer layer)
+    {
+        layer.TextureModifierManager.AddItem(typeof(Blur));
+        layer.TextureModifierManager.AddItem(typeof(Wave));
+        layer.TextureModifierManager.AddItem(typeof(Mosaic));
+        var modulators = ((IModulatable)FiltersOf(layer)[1]).ModulatorManager;
+        modulators.AddItem(typeof(LFOModulator));
+        modulators.AddItem(typeof(LFOModulator));
+    }
+
+    private static Layer LayerAt(PanelInspectorScreen screen, int index) => (Layer)NodeAt(screen, index).Item!;
+
+    private static TreeNode NodeAt(PanelInspectorScreen screen, int index) => screen.CompositionNode.Children[index];
+
+    private static IReadOnlyList<IControl> FiltersOf(Layer layer) => layer.TextureModifierManager.ManagerData.Items;
+
+    private static IReadOnlyList<IControl> ModulatorsOf(Layer layer) => ((IModulatable)FiltersOf(layer)[1]).ModulatorManager.ManagerData.Items;
+
+    private static List<IControl> EveryCardOf(Layer layer) =>
+        [FiltersOf(layer)[0], FiltersOf(layer)[1], .. ModulatorsOf(layer), FiltersOf(layer)[2]];
+
+    // The change of the inspected item, and the jobs down to the input: the layout is done, and the frame can draw.
+    private static void InspectForOneFrame(PanelInspectorScreen screen, TreeNode node)
+    {
+        screen.Tree.Inspect(node);
+        RunFirstFrame();
+    }
+
+    private static void RunFirstFrame() => Dispatcher.UIThread.RunJobs(DispatcherPriority.Input);
+
+    private static List<Card> Cards(PanelInspectorScreen screen) => screen.Editor.GetVisualDescendants().OfType<Card>().ToList();
+
+    private static List<object?> CardItems(PanelInspectorScreen screen) => Cards(screen).Select(card => card.DataContext).ToList();
+
+    private static List<object?> BodyItems(PanelInspectorScreen screen) =>
+        Cards(screen).Where(card => BodyOf(card) is { IsEffectivelyVisible: true, Bounds.Height: > 0 }).Select(card => card.DataContext).ToList();
+
+    private static ContentControlInTurn? BodyOf(Card card) => card.GetVisualDescendants().OfType<ContentControlInTurn>().FirstOrDefault();
+
+    private static void ScrollTo(PanelInspectorScreen screen, double place)
+    {
+        screen.Scroller.Offset = new Vector(0, place);
+        TestServiceProviderFactory.Pump();
+        Assert.Equal(place, screen.Scroller.Offset.Y);
+    }
+
+    [AvaloniaFact]
+    public void Inspect_ALayerWithFilters_ShowsTheHeadersInTheFirstFrameAndEveryBodyAfterThePump()
+    {
+        var screen = ShowLayers();
+
+        for (var call = 1; call <= 2; call++)
+        {
+            var layer = LayerAt(screen, call % 2);
+            InspectForOneFrame(screen, NodeAt(screen, call % 2));
+            Assert.Equal(FiltersOf(layer), CardItems(screen));
+            Assert.All(Cards(screen), card => Assert.True(card.HeaderToggle!.Bounds.Height > 0));
+            Assert.Empty(BodyItems(screen));
+
+            TestServiceProviderFactory.Pump();
+            Assert.Equal(EveryCardOf(layer), CardItems(screen));
+            Assert.Equal(EveryCardOf(layer), BodyItems(screen));
+        }
+    }
+
+    [AvaloniaFact]
+    public void Inspect_AFilterWithModulators_ShowsTheirBodiesInTurn()
+    {
+        var screen = ShowLayers();
+        var layer = LayerAt(screen, 1);
+
+        InspectForOneFrame(screen, NodeAt(screen, 1).Rows<FiltersGroup>()[1]);
+        Assert.Equal(ModulatorsOf(layer), CardItems(screen));
+        Assert.Empty(BodyItems(screen));
+
+        TestServiceProviderFactory.Pump();
+        Assert.Equal(ModulatorsOf(layer), BodyItems(screen));
+    }
+
+    [AvaloniaFact]
+    public void Inspect_AnotherLayerWhileBodiesWait_ShowsOnlyTheBodiesOfTheNewLayer()
+    {
+        var screen = ShowLayers();
+        InspectForOneFrame(screen, NodeAt(screen, 1));
+        var waiting = Cards(screen).Select(BodyOf).ToList();
+        Assert.Equal(3, waiting.Count);
+
+        screen.Select(NodeAt(screen, 0));
+
+        Assert.All(waiting, body => Assert.False(body!.IsVisible));
+        Assert.All(waiting, body => Assert.Null(body!.Presenter));
+        Assert.Equal(EveryCardOf(LayerAt(screen, 0)), BodyItems(screen));
+    }
+
+    // A layer takes the view of the layer before it. After an entity it gets a new view.
+    [AvaloniaTheory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void Inspect_AnotherLayerWhenScrolledDown_KeepsTheScrollOffset(bool anotherKindBetween)
+    {
+        var screen = ShowLayers();
+        var height = screen.Scroller.Extent.Height;
+        ScrollTo(screen, Place);
+
+        for (var call = 1; call <= 2; call++)
+        {
+            if (anotherKindBetween)
+                InspectForOneFrame(screen, screen.Rows<EntitiesGroup>()[0]);
+            InspectForOneFrame(screen, NodeAt(screen, call % 2));
+            Assert.Equal(Place, screen.Scroller.Offset.Y);
+
+            TestServiceProviderFactory.Pump();
+            Assert.Equal(Place, screen.Scroller.Offset.Y);
+            Assert.Equal(height, screen.Scroller.Extent.Height);
+        }
+    }
+
+    // The second change comes before the first frame, or while the bodies of the first item wait.
+    [AvaloniaTheory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void Inspect_TwoItemsDirectlyOneAfterTheOther_KeepsTheOffsetAndNoHeightOfTheFirst(bool frameBetween)
+    {
+        var screen = ShowLayers();
+        var height = screen.Scroller.Extent.Height;
+        ScrollTo(screen, Place);
+
+        for (var call = 1; call <= 2; call++)
+        {
+            screen.Tree.Inspect(NodeAt(screen, 2));
+            if (frameBetween)
+                RunFirstFrame();
+            InspectForOneFrame(screen, NodeAt(screen, call % 2));
+            Assert.Equal(Place, screen.Scroller.Offset.Y);
+
+            TestServiceProviderFactory.Pump();
+            Assert.Equal(Place, screen.Scroller.Offset.Y);
+            Assert.Equal(height, screen.Scroller.Extent.Height);
+            Assert.False(screen.Editor.IsSet(Layoutable.MinHeightProperty));
+        }
+    }
+
+    [AvaloniaFact]
+    public void Inspect_AShorterItem_LeavesNoSpaceBelowIt()
+    {
+        var screen = ShowLayers();
+        screen.Select(NodeAt(screen, 2));
+        var content = screen.Editor.Presenter!.Child!;
+        var height = content.DesiredSize.Height;
+
+        for (var call = 0; call < 2; call++)
+        {
+            screen.Select(NodeAt(screen, 0));
+            Assert.True(screen.Editor.DesiredSize.Height > height);
+
+            screen.Select(NodeAt(screen, 2));
+            Assert.Equal(height, screen.Editor.DesiredSize.Height);
+        }
+    }
+
+    [AvaloniaFact]
+    public void Inspect_TheSameItemAgain_ChangesNothing()
+    {
+        var screen = ShowLayers();
+        ScrollTo(screen, Place);
+        var cards = Cards(screen);
+
+        for (var call = 0; call < 2; call++)
+        {
+            InspectForOneFrame(screen, NodeAt(screen, 0));
+
+            Assert.False(screen.Editor.IsSet(Layoutable.MinHeightProperty));
+            Assert.Equal(cards, Cards(screen));
+            Assert.Equal(EveryCardOf(LayerAt(screen, 0)), BodyItems(screen));
+            Assert.Equal(Place, screen.Scroller.Offset.Y);
+        }
+    }
+
+    [AvaloniaFact]
+    public void Remove_TheInspectedLayerWhileBodiesWait_GivesNoError()
+    {
+        var screen = ShowLayers();
+        InspectForOneFrame(screen, NodeAt(screen, 1));
+
+        ((Composition)screen.CompositionNode.Item!).LayerManager.RemoveItem(LayerAt(screen, 1));
+        TestServiceProviderFactory.Pump();
+
+        Assert.DoesNotContain(Cards(screen), card => card.IsEffectivelyVisible && BodyOf(card) is { IsVisible: false });
+        screen.Select(NodeAt(screen, 0));
+        Assert.Equal(EveryCardOf(LayerAt(screen, 0)), BodyItems(screen));
+    }
+
+    [AvaloniaFact]
+    public void Press_TheKeysWhileBodiesWait_MovesTheFocusAndKeepsIt()
+    {
+        var screen = ShowLayers();
+        var input = new MeasuredInput(screen.Window);
+        InspectForOneFrame(screen, NodeAt(screen, 1));
+        var cards = Cards(screen);
+        cards[0].HeaderToggle!.Focus(NavigationMethod.Tab);
+
+        input.PressKey(Key.Down, PhysicalKey.ArrowDown);
+        Assert.True(cards[1].HeaderToggle!.IsFocused);
+        input.PressKey(Key.Up, PhysicalKey.ArrowUp);
+        Assert.True(cards[0].HeaderToggle!.IsFocused);
+        input.PressKey(Key.Escape, PhysicalKey.Escape);
+        Assert.True(cards[0].HeaderToggle!.IsFocused);
+
+        // The next stop is a button of the same header.
+        input.PressKey(Key.Tab, PhysicalKey.Tab);
+        var focused = Assert.IsAssignableFrom<Control>(screen.Window.FocusManager!.GetFocusedElement());
+        Assert.True(focused is { IsEffectivelyVisible: true, IsFocused: true });
+        Assert.True(cards[0].IsInHeader(focused.FindAncestorOfType<EntryContent>()));
+        Assert.Empty(BodyItems(screen));
+
+        TestServiceProviderFactory.Pump();
+        Assert.Equal(EveryCardOf(LayerAt(screen, 1)), BodyItems(screen));
+        Assert.True(focused.IsFocused);
+    }
+
+    [AvaloniaFact]
+    public void AddItem_AFilterInTheInspector_ShowsItOpenWithItsRealHeight()
+    {
+        var screen = ShowLayers();
+        var layer = LayerAt(screen, 0);
+
+        layer.TextureModifierManager.AddItem(typeof(Blur));
+        RunFirstFrame();
+        var card = Cards(screen)[^1];
+        var height = card.Bounds.Height;
+        card.BringIntoView();
+        RunFirstFrame();
+
+        Assert.Same(FiltersOf(layer)[^1], card.DataContext);
+        Assert.Contains(card.DataContext, BodyItems(screen));
+        var bottom = card.TranslatePoint(new Point(0, height), screen.Scroller)!.Value.Y;
+        TestServiceProviderFactory.Pump();
+        Assert.Equal(height, card.Bounds.Height);
+        Assert.True(bottom <= screen.Scroller.Bounds.Height, $"The card ends at {bottom} in a view of {screen.Scroller.Bounds.Height}.");
+    }
+
+    [AvaloniaFact]
+    public void MoveItem_AFilterWithModulators_ShowsEveryBodyInTheSameFrame()
+    {
+        var screen = ShowLayers();
+        var layer = LayerAt(screen, 0);
+        var items = EveryCardOf(layer).ToHashSet();
+
+        for (var call = 0; call < 2; call++)
+        {
+            layer.TextureModifierManager.MoveItem(1, 2 * call);
+            RunFirstFrame();
+
+            Assert.Equal(items, BodyItems(screen).Cast<IControl>().ToHashSet());
+        }
+    }
+
+    // The view leaves the window while the bodies wait. It then listens to nothing.
+    [AvaloniaFact]
+    public void Hide_TheInspectorWhileBodiesWait_StopsListening()
+    {
+        var screen = ShowLayers();
+        ScrollTo(screen, Place);
+        InspectForOneFrame(screen, NodeAt(screen, 1));
+        var editor = screen.Editor;
+        var bodies = Cards(screen).Select(BodyOf).ToList();
+
+        TestServiceProviderFactory.ShowChoice(screen.Window, PanelChoice.Settings, PanelSidePosition.Right);
+
+        Assert.Empty(screen.Window.GetVisualDescendants().OfType<PanelInspector>());
+        Assert.All(bodies, body => Assert.Null(body!.Presenter));
+        Assert.False(editor.IsSet(Layoutable.MinHeightProperty));
+        editor.Content = null;
+        Assert.False(editor.IsSet(Layoutable.MinHeightProperty));
+    }
+
+    // The tab Textures has a scroll area of its own.
+    [AvaloniaFact]
+    public void Select_AnotherTextureInItsTabWhenScrolledDown_KeepsTheScrollOffset()
+    {
+        const double place = 500;
+        var (_, window, viewModel) = windows.ShowMainWindow();
+        var textures = viewModel.TextureManager;
+        for (var i = 0; i < 2; i++)
+        {
+            textures.AddItem(typeof(CheckerBoard));
+            for (var j = 0; j < 4; j++)
+                ((CheckerBoard)textures.ManagerData.Items[i]).TextureModifierManager.AddItem(typeof(Blur));
+        }
+        var tabs = TestServiceProviderFactory.MainTabControl(window);
+        tabs.SelectedIndex = 1;
+        TestServiceProviderFactory.Pump();
+        var scroller = tabs.GetVisualDescendants().OfType<ListCard>().First().FindAncestorOfType<ScrollViewer>()!;
+        scroller.Offset = new Vector(0, place);
+        TestServiceProviderFactory.Pump();
+        var height = scroller.Extent.Height;
+
+        for (var i = 0; i < 2; i++)
+        {
+            textures.SelectAt(i);
+            RunFirstFrame();
+            Assert.Equal(place, scroller.Offset.Y);
+
+            TestServiceProviderFactory.Pump();
+            Assert.Equal(place, scroller.Offset.Y);
+            Assert.Equal(height, scroller.Extent.Height);
+        }
+    }
+}

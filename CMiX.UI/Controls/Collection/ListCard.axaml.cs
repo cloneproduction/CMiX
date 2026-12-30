@@ -30,6 +30,7 @@ public partial class ListCard : UserControl, IFocusTarget
 {
     static ListCard()
     {
+        ItemsSourceProperty.Changed.AddClassHandler<ListCard>((list, e) => list.HoldHeight());
         SelectedItemProperty.Changed.AddClassHandler<ListCard>((list, e) => list.OnSelectedItemChanged());
         Card.HeaderClickedEvent.AddClassHandler<ListCard>((list, e) => list.OnHeaderClicked(e));
         AddContentProperty.Changed.AddClassHandler<ListCard>((list, e) => list.UpdateAddControls());
@@ -204,6 +205,18 @@ public partial class ListCard : UserControl, IFocusTarget
 
         return addRequestButton;
     }
+
+    // False while every card is new, as in the first layout after a change of ItemsSource.
+    internal bool ShowsACard => Cards().Any(card => card.IsLoaded);
+
+    // The bodies of the new cards come in turn (ContentControlInTurn). The list keeps its height until they are in, so the panel around it keeps its scroll place.
+    private void HoldHeight()
+    {
+        items.MinHeight = items.Bounds.Height;
+        Dispatcher.UIThread.Post(ReleaseHeight, DispatcherPriority.ContextIdle);
+    }
+
+    private void ReleaseHeight() => items.ClearValue(MinHeightProperty);
 
     private IEnumerable<Card> Cards() =>
         items.GetRealizedContainers().OfType<ContentPresenter>().Select(container => container.Child).OfType<Card>();
