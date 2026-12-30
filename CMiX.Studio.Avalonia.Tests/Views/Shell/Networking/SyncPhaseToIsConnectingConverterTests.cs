@@ -47,16 +47,17 @@ public class SyncPhaseToIsConnectingConverterTests
     [AvaloniaFact]
     public void Dot_APeerThatConnects_HasTheConnectingClass()
     {
-        var peer = TestServiceProviderFactory.Create().GetRequiredService<SyncPeer>();
-        var badge = new BadgeSyncStatus { DataContext = peer };
-        var window = new Window { Content = badge, Width = 300, Height = 100 };
+        var status = TestServiceProviderFactory.Create().GetRequiredService<NetworkStatus>();
+        var peer = status.Peer;
+        var button = new ButtonSyncStatus { DataContext = status };
+        var window = new Window { Content = button, Width = 300, Height = 100 };
         window.Show();
         peer.Start(SyncOptions.Defaults with { Port = 1, KeyPrefix = "cmix:test-isconnecting" });
 
         try
         {
             Dispatcher.UIThread.RunJobs();
-            var dot = badge.GetVisualDescendants().OfType<Ellipse>().Single();
+            var dot = button.GetVisualDescendants().OfType<Ellipse>().Single(ellipse => ellipse.IsEffectivelyVisible);
 
             Assert.Equal(SyncPhase.Connecting, peer.Phase);
             Assert.Contains("connecting", dot.Classes);

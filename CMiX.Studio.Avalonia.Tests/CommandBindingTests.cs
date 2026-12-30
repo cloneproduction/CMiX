@@ -320,13 +320,13 @@ public class CommandBindingTests : IDisposable
     }
 
     [AvaloniaFact]
-    public void ToolbarNetwork_ResolveSyncEntries_HoldThePushAndPullCommands()
+    public void ButtonSyncStatus_ResolveSyncEntries_HoldThePushAndPullCommands()
     {
         var provider = TestServiceProviderFactory.Create();
         var viewModel = provider.GetRequiredService<SyncSetup>();
         var status = provider.GetRequiredService<NetworkStatus>();
         status.CanResolveSync = true;
-        var view = new CMiX.Studio.Avalonia.Views.Shell.Networking.ToolbarNetwork { DataContext = status };
+        var view = new CMiX.Studio.Avalonia.Views.Shell.Networking.ButtonSyncStatus { DataContext = status };
         Show(view);
         var syncButton = view.FindControl<Button>("syncButton")!;
         syncButton.Flyout!.ShowAt(syncButton);

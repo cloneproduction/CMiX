@@ -60,7 +60,7 @@ public class MainWindowTitleBarTests : IDisposable
 
         Assert.Equal(Token("TitleBarHeight"), bar.Height);
         Assert.Equal(bar.Center.Y, BoundsIn(window, Part<MenuMain>(window)).Center.Y, 1.0);
-        Assert.Equal(bar.Center.Y, BoundsIn(window, Part<BadgeSyncStatus>(window)).Center.Y, 1.0);
+        Assert.Equal(bar.Center.Y, BoundsIn(window, Part<ButtonSyncStatus>(window)).Center.Y, 1.0);
         Assert.Equal(bar.Center.Y, name.Center.Y, 1.0);
         Assert.Equal(bar.Center.X, name.Center.X, 1.0);
     }
@@ -119,7 +119,8 @@ public class MainWindowTitleBarTests : IDisposable
     {
         var (provider, window, viewModel) = windows.ShowMainWindow();
         var name = window.FindControl<TextBlockTrimmed>("projectName")!;
-        var status = Part<BadgeSyncStatus>(window).GetVisualDescendants().OfType<TextBlock>().Single(part => part.Name == "connectionText");
+        var status = SyncTextOf(window);
+        viewModel.NetworkStatus.Attach();
 
         LanguageScope.ChangeTwoTimes(provider.GetRequiredService<InterfaceState>(),
             () =>
@@ -144,8 +145,10 @@ public class MainWindowTitleBarTests : IDisposable
     public void Show_AWidth_ShowsTheSyncTextOnlyWhenThereIsRoom(double width, bool shown)
     {
         var window = Show(width);
-        var text = Part<BadgeSyncStatus>(window).GetVisualDescendants().OfType<TextBlock>().Single(part => part.Name == "connectionText");
 
-        Assert.Equal(shown, text.IsEffectivelyVisible);
+        Assert.Equal(shown, SyncTextOf(window).IsEffectivelyVisible);
     }
+
+    private static TextBlock SyncTextOf(MainWindow window) =>
+        Part<ButtonSyncStatus>(window).FindControl<ContentControl>("syncState")!.GetVisualDescendants().OfType<TextBlock>().Single();
 }

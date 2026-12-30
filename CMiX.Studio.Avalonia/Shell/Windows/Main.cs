@@ -6,7 +6,6 @@ using CMiX.Core.Assets;
 using CMiX.Core.Compositing;
 using CMiX.Core.Prefabs;
 using CMiX.Core.Prefabs.Managers;
-using CMiX.Foundation.Networking;
 using CMiX.Foundation.Undo;
 using CMiX.Studio.Avalonia.Preview;
 using CMiX.Studio.Avalonia.Shell.Editing;
@@ -26,7 +25,6 @@ public class Main : ObservableObject
 {
     public Main(Project project,
                          ProjectSession session,
-                         SyncPeer sync,
                          ControlRepository controlRepository,
                          AssetManager assetManager,
                          MainMenu mainMenu,
@@ -66,7 +64,6 @@ public class Main : ObservableObject
             RedoCommand.NotifyCanExecuteChanged();
         };
         ProjectTree = projectTree;
-        Sync = sync;
         AssetManager = assetManager;
         MainMenu = mainMenu;
         ProjectFile = projectFile;
@@ -78,8 +75,6 @@ public class Main : ObservableObject
 
     private readonly ProjectSession _session;
     private readonly UndoManager _undoManager;
-
-    public SyncPeer Sync { get; }
 
     // The tempo strip under the menu.
     public MasterBeatTempo Tempo { get; }
@@ -136,7 +131,7 @@ public class Main : ObservableObject
     public ProjectFile ProjectFile { get; }
     public SyncSetup SettingsSync { get; }
 
-    // The Network panel and its bar show this.
+    // The title bar, the Network panel and its bar show this.
     public NetworkStatus NetworkStatus { get; }
 
     // The views open the pages of Preferences with this.

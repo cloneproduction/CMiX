@@ -276,7 +276,7 @@ public class PressReleaseTests : IDisposable
         status.CanResolveSync = true;
         var view = new ToolbarNetwork { DataContext = status };
         var window = ShowWindow(view, 400, 600);
-        var button = view.FindControl<Button>("syncButton")!;
+        var button = view.FindControl<ButtonSyncStatus>("syncStatus")!.FindControl<Button>("syncButton")!;
 
         return new Shown
         {

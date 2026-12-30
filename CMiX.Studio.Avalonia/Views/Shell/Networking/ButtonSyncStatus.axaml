@@ -1,0 +1,62 @@
+<UserControl
+    x:Class="CMiX.Studio.Avalonia.Views.Shell.Networking.ButtonSyncStatus"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:ui="https://github.com/cloneproduction/CMiX.UI"
+    xmlns:ShellNetworking="clr-namespace:CMiX.Studio.Avalonia.Shell.Networking"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    d:DesignWidth="200"
+    x:DataType="ShellNetworking:NetworkStatus">
+
+    <UserControl.Resources>
+        <!-- The button and the plain text show the same content at the same place. -->
+        <DataTemplate x:Key="SyncStateContent" x:DataType="ShellNetworking:NetworkStatus">
+            <Border Padding="{DynamicResource PaddingContent}">
+                <ui:DockPanelContent>
+                    <Ellipse
+                        Name="syncDot"
+                        Width="{DynamicResource IndicatorSize}"
+                        Height="{DynamicResource IndicatorSize}"
+                        VerticalAlignment="Center"
+                        Classes.connected="{Binding Peer.IsConnected}"
+                        Classes.unsynced="{Binding !Peer.IsInSync}"
+                        Classes.connecting="{Binding Peer.Phase, Converter={StaticResource SyncPhaseToIsConnecting}}"
+                        Theme="{StaticResource EllipseSyncConnection}" />
+                    <TextBlock Name="syncText" Text="{Binding SyncText}" />
+                </ui:DockPanelContent>
+            </Border>
+        </DataTemplate>
+    </UserControl.Resources>
+
+    <Panel Height="{DynamicResource ControlHeightMD}">
+        <Button
+            x:Name="syncButton"
+            Content="{Binding}"
+            ContentTemplate="{StaticResource SyncStateContent}"
+            IsVisible="{Binding CanResolveSync}">
+            <!-- The menu never covers its button, so a release on the spot runs no entry. -->
+            <Button.Flyout>
+                <MenuFlyout
+                    ItemContainerTheme="{StaticResource MenuItemContext}"
+                    ui:PopupAnchoring.Alignment="End"
+                    ui:PopupAnchoring.Place="UnderButton"
+                    ui:PopupTip.Shows="True"
+                    ui:PopupTitle.Text="{ui:Text 'Resolve Sync'}">
+                    <MenuItem
+                        Command="{Binding Peer.PushCommand}"
+                        Header="{ui:Text 'Send to engine'}" />
+                    <MenuItem
+                        Command="{Binding Setup.PullCommand}"
+                        Header="{ui:Text 'Load from engine'}"
+                        IsEnabled="{Binding Peer.CanPull}" />
+                </MenuFlyout>
+            </Button.Flyout>
+        </Button>
+        <ContentControl
+            x:Name="syncState"
+            Content="{Binding}"
+            ContentTemplate="{StaticResource SyncStateContent}"
+            IsVisible="{Binding !CanResolveSync}" />
+    </Panel>
+
+</UserControl>

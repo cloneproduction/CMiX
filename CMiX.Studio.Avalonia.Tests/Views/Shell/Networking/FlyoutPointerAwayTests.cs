@@ -35,7 +35,7 @@ public class FlyoutPointerAwayTests
         window.Show();
         Dispatcher.UIThread.RunJobs();
 
-        var button = view.FindControl<Button>("syncButton")!;
+        var button = view.FindControl<ButtonSyncStatus>("syncStatus")!.FindControl<Button>("syncButton")!;
         button.Flyout!.ShowAt(button);
         TestServiceProviderFactory.Pump();
         Assert.True(button.Flyout.IsOpen);

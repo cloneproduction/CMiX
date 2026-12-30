@@ -70,7 +70,7 @@
     <Window.Styles>
         <!-- Narrow: the sync status keeps its dot only. -->
         <ContainerQuery Name="titleBar" Query="max-width:640">
-            <Style Selector="ViewsNetworking|BadgeSyncStatus TextBlock#connectionText">
+            <Style Selector="ViewsNetworking|ButtonSyncStatus TextBlock#syncText">
                 <Setter Property="IsVisible" Value="False" />
             </Style>
         </ContainerQuery>
@@ -99,9 +99,7 @@
                     ToolTipText="{Binding ProjectPath}" />
 
                 <StackPanel Orientation="Horizontal" Spacing="{DynamicResource SpacingSM}">
-                    <Border Padding="{DynamicResource PaddingContent}">
-                        <ViewsNetworking:BadgeSyncStatus DataContext="{Binding Sync}" />
-                    </Border>
+                    <ViewsNetworking:ButtonSyncStatus DataContext="{Binding NetworkStatus}" />
                     <Windows:ToolbarWindow DataContext="{Binding #mainWindow.WindowCommands}" />
                 </StackPanel>
 

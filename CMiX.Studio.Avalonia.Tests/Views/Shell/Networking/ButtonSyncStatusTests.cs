@@ -5,25 +5,26 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Shapes;
 using Avalonia.Headless.XUnit;
+using Avalonia.LogicalTree;
 using Avalonia.Media;
 using Avalonia.Styling;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
-using CMiX.Foundation.Networking;
 using CMiX.Studio.Avalonia.Shell.Networking;
 using CMiX.Studio.Avalonia.Tests.Support;
 using CMiX.Studio.Avalonia.Views;
 using CMiX.Studio.Avalonia.Views.Shell.Menus;
 using CMiX.Studio.Avalonia.Views.Shell.Networking;
 using CMiX.Studio.Avalonia.Views.Shell.Windows;
+using CMiX.UI.Tests.Support;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 
 namespace CMiX.Studio.Avalonia.Tests.Views.Shell.Networking;
 
-// The menu row of the main window shows the state of the connection and the state of the sync, as the Network panel does.
+// The title bar of the main window shows the sync state with the control of the Network panel.
 // The sync dots have the same colors in the main window, in the Network panel and in Preferences.
-public class BadgeSyncStatusTests : IDisposable
+public class ButtonSyncStatusTests : IDisposable
 {
     private readonly TestWindows windows = new();
 
@@ -32,38 +33,49 @@ public class BadgeSyncStatusTests : IDisposable
     private static IEnumerable<TextBlock> VisibleTexts(Control view) =>
         view.GetVisualDescendants().OfType<TextBlock>().Where(text => text.IsEffectivelyVisible);
 
+    private static ButtonSyncStatus InTitleBar(MainWindow window) =>
+        window.FindControl<Border>("titleBar")!.GetVisualDescendants().OfType<ButtonSyncStatus>().Single();
+
+    // The menu Resolve Sync opens from the title bar too.
     [AvaloniaFact]
-    public void TheIndicator_ShowsTheStatusOfThePeerOnce_LikeTheNetworkPanel()
+    public void Press_OnNotInSyncInTheTitleBar_OpensResolveSyncAndKeepsTheWindow()
     {
-        var provider = TestServiceProviderFactory.Create();
-        var peer = provider.GetRequiredService<SyncPeer>();
-        var indicator = new BadgeSyncStatus { DataContext = peer };
-        var network = new ToolbarNetwork { DataContext = provider.GetRequiredService<NetworkStatus>() };
-        windows.Add(new Window { Content = new StackPanel { Children = { indicator, network } }, Width = 400, Height = 600 }).Show();
-        Dispatcher.UIThread.RunJobs();
+        var (_, window, viewModel) = windows.ShowMainWindow();
+        var status = InTitleBar(window);
+        var button = status.FindControl<Button>("syncButton")!;
+        Assert.False(button.IsVisible);
 
-        var texts = VisibleTexts(indicator).Select(text => text.Text).ToList();
+        viewModel.NetworkStatus.CanResolveSync = true;
+        TestServiceProviderFactory.Pump();
+        Assert.True(button.IsVisible);
+        Assert.Equal(Token<double>("ControlHeightMD"), button.Bounds.Height);
+        PointerInput.Click(window, BoundsIn(window, button).Center);
+        TestServiceProviderFactory.Pump();
+        Assert.True(button.Flyout!.IsOpen);
 
-        Assert.Equal(new[] { peer.Status }, texts);
-        Assert.Contains(peer.Status, VisibleTexts(network).Select(text => text.Text));
-        Assert.Single(indicator.GetVisualDescendants().OfType<Ellipse>());
+        // The title bar ignores a press in a popup of a button. The popup of a headless window sends it no press, so this checks the link.
+        var title = window.GetVisualDescendants().OfType<TextBlock>().Single(text => text.IsEffectivelyVisible && text.Text == "Resolve Sync");
+        Assert.Same(button, title.FindLogicalAncestorOfType<Button>());
+        Assert.Equal(WindowState.Normal, window.WindowState);
 
-        peer.Dispose();
+        viewModel.NetworkStatus.CanResolveSync = false;
+        TestServiceProviderFactory.Pump();
+        Assert.False(button.Flyout.IsOpen);
     }
 
     [AvaloniaFact]
-    public void Show_TheMainWindow_PutsTheBadgeLeftOfTheWindowButtons()
+    public void Show_TheMainWindow_PutsTheSyncStatusLeftOfTheWindowButtons()
     {
         var (_, window, _) = windows.ShowMainWindow();
-        var badge = BoundsIn(window, window.GetVisualDescendants().OfType<BadgeSyncStatus>().Single());
+        var status = BoundsIn(window, InTitleBar(window));
         var menu = BoundsIn(window, window.GetVisualDescendants().OfType<MenuMain>().Single());
         var item = BoundsIn(window, window.GetVisualDescendants().OfType<MenuItem>().First());
 
-        Assert.InRange(badge.Center.Y - item.Center.Y, -1, 1);
+        Assert.InRange(status.Center.Y - item.Center.Y, -1, 1);
         var buttons = BoundsIn(window, window.GetVisualDescendants().OfType<ToolbarWindow>().Single());
 
-        Assert.True(badge.Left >= menu.Right);
-        Assert.Equal(buttons.Left - Token<double>("SpacingSM") - Token<Thickness>("PaddingContent").Right, badge.Right, 3);
+        Assert.True(status.Left >= menu.Right);
+        Assert.Equal(buttons.Left - Token<double>("SpacingSM"), status.Right, 3);
     }
 
     private static Rect BoundsIn(Window window, Control control) =>
@@ -76,19 +88,17 @@ public class BadgeSyncStatusTests : IDisposable
     public void Show_TheTitleBar_HasOneStatusText()
     {
         var (_, window, viewModel) = windows.ShowMainWindow();
-        var bar = window.GetVisualDescendants().OfType<BadgeSyncStatus>().Single();
 
-        var shown = VisibleTexts(bar).Select(text => text.Text).ToList();
+        var shown = VisibleTexts(InTitleBar(window)).Select(text => text.Text).ToList();
 
-        Assert.Equal(new[] { viewModel.Sync.Status }, shown);
+        Assert.Equal(new[] { viewModel.NetworkStatus.SyncText }, shown);
     }
 
     [AvaloniaFact]
-    public void Show_TheMainWindow_HasOneBadgeAndNoNameOfTheProgramOrTheCompany()
+    public void Show_TheMainWindow_HasNoNameOfTheProgramOrTheCompany()
     {
         var (_, window, _) = windows.ShowMainWindow();
 
-        Assert.Single(window.GetVisualDescendants().OfType<BadgeSyncStatus>());
         var texts = window.GetVisualDescendants().OfType<TextBlock>().Select(text => text.Text).ToList();
         Assert.DoesNotContain("CMiX Studio", texts);
         Assert.DoesNotContain("CloneProduction", texts);
@@ -97,11 +107,12 @@ public class BadgeSyncStatusTests : IDisposable
     [AvaloniaFact]
     public void Show_TheDot_FollowsTheConnectionAndTheSyncStateOfThePeer()
     {
-        var peer = TestServiceProviderFactory.Create().GetRequiredService<SyncPeer>();
-        var indicator = new BadgeSyncStatus { DataContext = peer };
-        windows.Add(new Window { Content = indicator, Width = 300, Height = 100 }).Show();
+        var status = TestServiceProviderFactory.Create().GetRequiredService<NetworkStatus>();
+        var peer = status.Peer;
+        var button = new ButtonSyncStatus { DataContext = status };
+        windows.Add(new Window { Content = button, Width = 300, Height = 100 }).Show();
         Dispatcher.UIThread.RunJobs();
-        var dot = indicator.GetVisualDescendants().OfType<Ellipse>().Single();
+        var dot = button.GetVisualDescendants().OfType<Ellipse>().Single(ellipse => ellipse.IsEffectivelyVisible);
 
         Assert.Equal(peer.IsConnected, dot.Classes.Contains("connected"));
         Assert.Equal(!peer.IsInSync, dot.Classes.Contains("unsynced"));

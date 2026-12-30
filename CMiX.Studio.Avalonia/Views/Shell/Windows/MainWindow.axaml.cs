@@ -192,8 +192,9 @@ public partial class MainWindow : Window
             BeginMoveDrag(e);
     }
 
-    // A press in an open menu comes here too: the popup is a logical child of the menu.
+    // A press in an open menu comes here too: the popup is a logical child of the menu, or of the button that opens it.
     private static bool IsInMenuOrButtons(ILogical source) =>
         source.FindLogicalAncestorOfType<MenuMain>(true) is not null
+        || source.FindLogicalAncestorOfType<Button>(true) is not null
         || source.FindLogicalAncestorOfType<ToolbarWindow>(true) is not null;
 }

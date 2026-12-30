@@ -14,9 +14,11 @@ internal sealed class ToolbarNetworkScreen(TestWindows windows, double panelWidt
 {
     public ToolbarNetwork Bar => Window.GetVisualDescendants().OfType<ToolbarNetwork>().Single();
 
-    public Button SyncButton => Bar.FindControl<Button>("syncButton")!;
+    public Button SyncButton => SyncStatus.FindControl<Button>("syncButton")!;
 
-    public ContentControl SyncState => Bar.FindControl<ContentControl>("syncState")!;
+    public ContentControl SyncState => SyncStatus.FindControl<ContentControl>("syncState")!;
+
+    private ButtonSyncStatus SyncStatus => Bar.FindControl<ButtonSyncStatus>("syncStatus")!;
 
     public ItemsControl Problems => Bar.FindControl<ItemsControl>("problems")!;
 
