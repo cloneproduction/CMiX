@@ -8,6 +8,7 @@ public enum NetworkProblemKind
 {
     SyncError,
     Lost,
+    Frozen,
     Late,
     OtherVersion,
     // No engine is primary, or more than one.

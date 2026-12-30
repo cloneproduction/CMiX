@@ -191,6 +191,10 @@ When engines run and none says primary, the panel shows `No primary`.
 of the engine. An engine is late after two readings in a row with an age above two times the store check interval. An
 engine at the tail is never late.
 
+**Frozen.** The main loop of the engine made no frame for 5 s (`EngineRow.FrozenLimit`), but its sync still writes the
+peer key. The picture stands still, and the engine follows no edit. The Frame column shows the time since the last frame.
+A long load of a project can show it too. An engine that is frozen and late shows Frozen.
+
 **Lost.** `EngineList` remembers each engine. An engine that is not in the last reading is lost, 4 to 9 s after it stops.
 A crash and a normal close look the same. An engine that starts again on the same machine with the same name takes its
 line. After an outage of Redis, the engines have some seconds to come back before they are lost (`EngineList.Grace`).

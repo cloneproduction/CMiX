@@ -35,6 +35,7 @@ public sealed partial class NetworkStatus : ObservableObject
     private readonly TrafficHistory traffic = new();
     private readonly NetworkProblem syncError = new(NetworkProblemKind.SyncError);
     private readonly NetworkProblem lost = new(NetworkProblemKind.Lost);
+    private readonly NetworkProblem frozen = new(NetworkProblemKind.Frozen);
     private readonly NetworkProblem late = new(NetworkProblemKind.Late);
     private readonly NetworkProblem otherVersion = new(NetworkProblemKind.OtherVersion);
     private readonly NetworkProblem primary = new(NetworkProblemKind.Primary);
@@ -335,6 +336,7 @@ public sealed partial class NetworkStatus : ObservableObject
             Problems.Remove(syncError);
 
         ShowEngines(lost, EngineState.Lost);
+        ShowEngines(frozen, EngineState.Frozen);
         ShowEngines(late, EngineState.Late);
         ShowEngines(otherVersion, EngineState.OtherVersion);
         ShowPrimary();
@@ -379,6 +381,7 @@ public sealed partial class NetworkStatus : ObservableObject
     private static string CountTextOf(EngineState state, int count) => state switch
     {
         EngineState.Lost => UiText.Format("{0} lost", count),
+        EngineState.Frozen => UiText.Format("{0} frozen", count),
         EngineState.Late => UiText.Format("{0} late", count),
         EngineState.OtherVersion => UiText.Format("{0} other version", count),
         _ => throw new ArgumentOutOfRangeException(nameof(state))

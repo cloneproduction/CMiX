@@ -3519,6 +3519,9 @@
   <data name="{0} devices linked" xml:space="preserve">
     <value>已连接 {0} 台设备</value>
   </data>
+  <data name="{0} frozen" xml:space="preserve">
+    <value>{0} 个卡死</value>
+  </data>
   <data name="{0} is also the gesture of {1}." xml:space="preserve">
     <value>{0} 也是"{1}"的快捷键。</value>
   </data>

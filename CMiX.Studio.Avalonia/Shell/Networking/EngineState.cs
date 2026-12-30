@@ -10,6 +10,8 @@ public enum EngineState
     Unknown,
     Running,
     Late,
+    // The engine writes to Redis, but it draws no frame any more: the picture stands still.
+    Frozen,
     // The engine has another version of the sync, so it does not follow the project.
     OtherVersion,
     Lost,

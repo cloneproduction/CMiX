@@ -79,11 +79,13 @@
         <TextBlock
             x:Name="slowestFrameText"
             ViewsNetworking:GridEngine.Column="SlowestFrame"
+            Classes.warning="{Binding IsFrozen}"
             IsVisible="{Binding SlowestFrame, Converter={x:Static conv:ObjectConverters.IsNotNull}}"
-            Text="{Binding SlowestFrame, StringFormat='{}{0:0} ms'}" />
+            Text="{Binding SlowestFrameText}" />
         <TextBlock
             x:Name="framesPerSecondText"
             ViewsNetworking:GridEngine.Column="FramesPerSecond"
+            Classes.warning="{Binding IsFrozen}"
             IsVisible="{Binding FramesPerSecond, Converter={x:Static conv:ObjectConverters.IsNotNull}}"
             Text="{Binding FramesPerSecond, StringFormat='{}{0:0} fps'}" />
         <TextBlock

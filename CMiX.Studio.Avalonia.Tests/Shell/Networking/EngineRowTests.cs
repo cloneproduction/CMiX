@@ -82,6 +82,18 @@ public class EngineRowTests
         Assert.Equal(73, row.GpuPercent);
     }
 
+    [Theory]
+    [InlineData(20, "20 ms")]
+    [InlineData(4999, "4999 ms")]
+    [InlineData(5000, "5 s")]
+    [InlineData(55405, "55 s")]
+    public void SlowestFrameText_FromTheLimit_IsInSeconds(double milliseconds, string text)
+    {
+        var row = EngineRows.Running("A", EngineRows.Report with { SlowestFrame = milliseconds });
+
+        Assert.Equal(text, row.SlowestFrameText);
+    }
+
     // Each value that follows from the state or the report tells its change.
     [Fact]
     public void PropertyChanged_AfterAStateAndAReport_TellsEachValue()
@@ -92,6 +104,7 @@ public class EngineRowTests
         row.PropertyChanged += (_, e) => told.Add(e.PropertyName);
 
         EngineRows.ShowLate(row, 7);
+        EngineRows.ShowFrozen(row, 55);
         EngineRows.ShowLost(row, 13);
         row.State = EngineState.OtherVersion;
         row.State = EngineState.Unknown;
@@ -101,7 +114,7 @@ public class EngineRowTests
         var changed = typeof(EngineRow).GetProperties().Where(property => !Equals(values[property.Name], property.GetValue(row))).Select(property => property.Name);
         Assert.Subset(told, changed.ToHashSet<string?>());
         Assert.Superset(
-            new HashSet<string?> { nameof(EngineRow.IsLate), nameof(EngineRow.IsLost), nameof(EngineRow.IsUnknown), nameof(EngineRow.IsOtherVersion), nameof(EngineRow.IsUnsynced), nameof(EngineRow.LateSeconds), nameof(EngineRow.LostSeconds) },
+            new HashSet<string?> { nameof(EngineRow.IsLate), nameof(EngineRow.IsFrozen), nameof(EngineRow.SlowestFrameText), nameof(EngineRow.IsLost), nameof(EngineRow.IsUnknown), nameof(EngineRow.IsOtherVersion), nameof(EngineRow.IsUnsynced), nameof(EngineRow.LateSeconds), nameof(EngineRow.LostSeconds) },
             told);
     }
 }

@@ -65,7 +65,7 @@ public class TextBindingTests
             (Views + "Modulation/Modulators/Timed/PanelBeat.axaml", "{Binding BPM, StringFormat=F2}"),
             (Views + "Shell/Logs/ListLog.axaml", "{Binding Count, StringFormat='× {0}'}"),
             (Views + "Shell/Logs/PanelLog.axaml", "{Binding Latest.Count, StringFormat='× {0}'}"),
-            (Views + "Shell/Networking/EntryEngine.axaml", "{Binding SlowestFrame, StringFormat='{}{0:0} ms'}"),
+            (Views + "Shell/Networking/EntryEngine.axaml", "{Binding SlowestFrameText}"),
             (Views + "Shell/Networking/EntryEngine.axaml", "{Binding FramesPerSecond, StringFormat='{}{0:0} fps'}"),
             (Views + "Shell/Networking/PanelNetwork.axaml", "{Binding Engines.RunningCount}"),
             (Views + "Shell/Networking/PanelNetwork.axaml", "{Binding DatabaseText}"),

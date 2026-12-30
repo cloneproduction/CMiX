@@ -28,9 +28,12 @@ internal static class EngineRows
         VramUsed = 24 * Gigabyte,
         VramTotal = 24 * Gigabyte,
         CpuPercent = 100,
-        SlowestFrame = 9999,
+        SlowestFrame = 4999,
         FramesPerSecond = 120
     };
+
+    // The main loop made no frame for this time.
+    public static EngineReport FrozenReport(int seconds) => Report with { SlowestFrame = seconds * 1000, FramesPerSecond = 0 };
 
     // Each load at one part of its limit.
     public static EngineReport LoadedReport(double percent) =>
@@ -51,6 +54,12 @@ internal static class EngineRows
     {
         row.Age = TimeSpan.FromSeconds(seconds);
         row.State = EngineState.Late;
+    }
+
+    public static void ShowFrozen(EngineRow row, int seconds)
+    {
+        row.Report = FrozenReport(seconds);
+        row.State = EngineState.Frozen;
     }
 
     // As EngineList: a lost engine has no report.

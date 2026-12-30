@@ -115,18 +115,28 @@ public class EntryEngineTests : IDisposable
         var other = EngineRows.InState(EngineState.OtherVersion);
         var unknown = EngineRows.InState(EngineState.Unknown);
 
-        var entries = ShowScreen(panelWidth, running, late, lost, other, unknown).Entries;
+        var frozen = EngineRows.Running("DL-WALL-04");
+        EngineRows.ShowFrozen(frozen, 99999);
+
+        var entries = ShowScreen(panelWidth, running, late, lost, other, unknown, frozen).Entries;
 
         List<string> loads = ["100", string.Format("{0:0.0}", 24.0)];
         if (panelWidth > GridEngine.CpuLimit)
             loads.Add("100");
         if (panelWidth > GridEngine.SlowestFrameLimit)
-            loads.Add("9999 ms");
+            loads.Add("4999 ms");
         AssertNoTextIsCut(entries[1], ["DL-WALL-01", .. loads, "120 fps"]);
         AssertNoTextIsCut(entries[2], ["DL-WALL-02", .. loads, UiText.Format("{0} s late", 120)]);
         AssertNoTextIsCut(entries[3], "DL-WALL-03", UiText.Format("Lost {0} s", 9999));
         AssertNoTextIsCut(entries[4], "DL-WALL-01", UiText.Of("Other version"));
         AssertNoTextIsCut(entries[5], "DL-WALL-01", UiText.Of("Unknown"));
+
+        List<string> frozenLoads = ["73", string.Format("{0:0.0}", 5.7)];
+        if (panelWidth > GridEngine.CpuLimit)
+            frozenLoads.Add("11");
+        if (panelWidth > GridEngine.SlowestFrameLimit)
+            frozenLoads.Add("99999 s");
+        AssertNoTextIsCut(entries[6], ["DL-WALL-04", .. frozenLoads, "0 fps"]);
     }
 
     [AvaloniaFact]
@@ -165,6 +175,29 @@ public class EntryEngineTests : IDisposable
         Assert.Equal(Token("StatusWarningBrush"), DotColor(entry));
         Assert.Equal(Token("StatusWarningBrush"), ColorOfText(entry, "7 s late"));
         Assert.Equal(EngineColumn.FramesPerSecond, GridEngine.GetColumn(Part<TextBlock>(entry, "lateText")));
+    }
+
+    [AvaloniaFact]
+    public void Show_AFrozenEngine_SaysTheTimeSinceItsLastFrameInOrange()
+    {
+        var row = EngineRows.Running("DL-WALL-02");
+        var entry = Show(row);
+
+        for (var i = 0; i < 2; i++)
+        {
+            EngineRows.ShowFrozen(row, 55 + i);
+            TestServiceProviderFactory.Pump();
+            Assert.Equal(["DL-WALL-02", "73", string.Format("{0:0.0}", 5.7), "11", $"{55 + i} s", "0 fps"], VisibleTexts.Of(entry));
+            Assert.Equal(Token("StatusWarningBrush"), DotColor(entry));
+            Assert.Equal(Token("StatusWarningBrush"), ColorOfText(entry, $"{55 + i} s"));
+            Assert.Equal(Token("StatusWarningBrush"), ColorOfText(entry, "0 fps"));
+
+            row.Report = EngineRows.Report;
+            row.State = EngineState.Running;
+            TestServiceProviderFactory.Pump();
+            Assert.Equal(Token("StatusSuccessBrush"), DotColor(entry));
+            Assert.NotEqual(Token("StatusWarningBrush"), ColorOfText(entry, "60 fps"));
+        }
     }
 
     [AvaloniaFact]
@@ -335,6 +368,7 @@ public class EntryEngineTests : IDisposable
     [InlineData(EngineState.Unknown)]
     [InlineData(EngineState.Running)]
     [InlineData(EngineState.Late)]
+    [InlineData(EngineState.Frozen)]
     [InlineData(EngineState.OtherVersion)]
     [InlineData(EngineState.Lost)]
     public void Height_InEachState_IsTheHeightOfAControl(EngineState state)

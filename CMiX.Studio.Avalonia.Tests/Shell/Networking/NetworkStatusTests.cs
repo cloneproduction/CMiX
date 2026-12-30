@@ -76,6 +76,8 @@ public class NetworkStatusTests : IAsyncLifetime
 
     private static PeerInfo PrimaryEngine(string name) => Engine(name) with { Report = new EngineReport { IsPrimary = true } };
 
+    private static PeerInfo FrozenEngine(string name) => Engine(name) with { Report = new EngineReport { FramesPerSecond = 0, SlowestFrame = 20000 } };
+
     private void Wait(TimeSpan span) => time.Now += (long)(span.TotalSeconds * time.TimestampFrequency);
 
     private void TickFor(int seconds)
@@ -310,6 +312,24 @@ public class NetworkStatusTests : IAsyncLifetime
     }
 
     [AvaloniaFact]
+    public void Problems_WithFrozenEngines_ShowTheNameOfOneAndTheNumberOfMore()
+    {
+        for (var round = 1; round <= 2; round++)
+        {
+            Read(PrimaryEngine("DL-WALL-01"), FrozenEngine("DL-WALL-07"), Engine("DL-WALL-08"));
+            Assert.Equal(["1 frozen: DL-WALL-07"], ShownProblems());
+            Assert.False(Problem(NetworkProblemKind.Frozen).IsDanger);
+            Assert.Equal("DL-WALL-07", Problem(NetworkProblemKind.Frozen).Target?.Name);
+
+            Read(PrimaryEngine("DL-WALL-01"), FrozenEngine("DL-WALL-07"), FrozenEngine("DL-WALL-08"));
+            Assert.Equal(["2 frozen"], ShownProblems());
+
+            Read(PrimaryEngine("DL-WALL-01"), Engine("DL-WALL-07"), Engine("DL-WALL-08"));
+            Assert.Empty(ShownProblems());
+        }
+    }
+
+    [AvaloniaFact]
     public void Problems_OfAllKinds_ComeInTheirOrder()
     {
         var other = Engine("DL-WALL-12") with { Protocol = SyncProtocol.Version + 1 };
@@ -317,11 +337,11 @@ public class NetworkStatusTests : IAsyncLifetime
         ReadLate(5, [.. primaries, Engine("DL-WALL-08"), other, AtTheEnd(Engine("DL-WALL-23"))]);
         Assert.Equal(["1 late: DL-WALL-08", "1 other version: DL-WALL-12", "2 primaries"], ShownProblems());
 
-        ReadLate(1, [.. primaries, Engine("DL-WALL-08"), other]);
+        ReadLate(1, [.. primaries, Engine("DL-WALL-08"), other, FrozenEngine("DL-WALL-07")]);
         peer.ErrorMessage = "The project is broken.";
         status.Tick();
 
-        Assert.Equal(["Sync error", "1 lost: DL-WALL-23", "1 late: DL-WALL-08", "1 other version: DL-WALL-12", "2 primaries"], ShownProblems());
+        Assert.Equal(["Sync error", "1 lost: DL-WALL-23", "1 frozen: DL-WALL-07", "1 late: DL-WALL-08", "1 other version: DL-WALL-12", "2 primaries"], ShownProblems());
     }
 
     [AvaloniaFact]

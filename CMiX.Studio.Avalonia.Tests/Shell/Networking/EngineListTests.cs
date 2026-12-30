@@ -311,6 +311,69 @@ public class EngineListTests
         Assert.Equal(TimeSpan.Zero, Row("A").Age);
     }
 
+    private static EngineReport Frames(double? framesPerSecond, double? slowestFrame) =>
+        new() { FramesPerSecond = framesPerSecond, SlowestFrame = slowestFrame };
+
+    [Fact]
+    public void State_OfAnEngineWithNoFramesForFiveSeconds_IsFrozenUntilAFrameComes()
+    {
+        for (var round = 1; round <= 2; round++)
+        {
+            Read(Engine("a", "A") with { Report = Frames(0, 4999) });
+            Assert.Equal(EngineState.Running, StateOf("A"));
+            Read(Engine("a", "A") with { Report = Frames(0, 5000) });
+            Assert.Equal(EngineState.Frozen, StateOf("A"));
+            Read(Engine("a", "A") with { Report = Frames(0, 7000) });
+            Assert.Equal(EngineState.Frozen, StateOf("A"));
+            Assert.Equal(1, list.RunningCount);
+
+            // The frame that ended the hang is long, and the engine draws again.
+            Read(Engine("a", "A") with { Report = Frames(30, 8000) });
+            Assert.Equal(EngineState.Running, StateOf("A"));
+        }
+    }
+
+    // CMiX.Console has no main loop, so it gives no frames.
+    [Fact]
+    public void State_OfAnEngineThatGivesNoFrames_IsRunning()
+    {
+        Read(Engine("a", "A") with { Report = Frames(null, null) }, Engine("b", "B") with { Report = null });
+        Read(Engine("a", "A") with { Report = Frames(null, null) }, Engine("b", "B") with { Report = null });
+
+        Assert.All(list.Rows, row => Assert.Equal(EngineState.Running, row.State));
+    }
+
+    [Fact]
+    public void State_OfAFrozenEngineThatIsLateToo_IsFrozenThenLate()
+    {
+        var frozen = Engine("a", "A") with { Report = Frames(0, 20000) };
+        Read(frozen);
+        tail = At(9);
+        for (var number = 0; number < 6; number++)
+        {
+            Read(frozen);
+            Assert.Equal(EngineState.Frozen, StateOf("A"));
+        }
+
+        Read(Engine("a", "A"));
+        Assert.Equal(EngineState.Late, StateOf("A"));
+        Read(Engine("a", "A") with { LastAppliedId = tail });
+        Assert.Equal(EngineState.Running, StateOf("A"));
+    }
+
+    [Fact]
+    public void State_OfAFrozenEngineOfAnotherVersionOrLost_IsTheOtherState()
+    {
+        var frozen = Engine("a", "A") with { Report = Frames(0, 20000) };
+        Read(frozen with { Protocol = SyncProtocol.Version + 1 });
+        Assert.Equal(EngineState.OtherVersion, StateOf("A"));
+
+        Read(frozen);
+        Assert.Equal(EngineState.Frozen, StateOf("A"));
+        Read();
+        Assert.Equal(EngineState.Lost, StateOf("A"));
+    }
+
     // The engine loads the project again, so it says zero for some readings. The tail is one hour old.
     [Fact]
     public void State_OfAPositionThatGoesDown_CountsFromThatReading()

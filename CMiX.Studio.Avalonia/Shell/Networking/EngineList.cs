@@ -258,7 +258,9 @@ public sealed partial class EngineList : ObservableObject
 
         var previousAge = row.Age;
         row.Age = lateness.AgeOf(engine.LastAppliedId, row.AgeStart);
-        if (lateness.IsLate(previousAge, row.Age))
+        if (row.HasNoFrames)
+            ShowState(row, EngineState.Frozen);
+        else if (lateness.IsLate(previousAge, row.Age))
             ShowState(row, EngineState.Late);
         else
             ShowState(row, EngineState.Running);

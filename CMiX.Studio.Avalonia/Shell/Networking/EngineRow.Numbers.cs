@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 using System;
+using System.Globalization;
 using CMiX.Foundation.Networking.Store;
 
 namespace CMiX.Studio.Avalonia.Shell.Networking;
@@ -12,14 +13,17 @@ public sealed partial class EngineRow
     // A load from here on is near the limit of the machine.
     public const double HighLoadPercent = 90;
 
+    // In milliseconds. A frame this long shows in seconds. With no frame for this time, the engine is frozen.
+    public const double FrozenLimit = 5000;
+
     private const double BytesPerGigabyte = 1024.0 * 1024 * 1024;
 
-    // Only an engine that follows the project shows its numbers. The numbers of an old reading say nothing.
+    // A lost engine and an engine of another version show no numbers. The numbers of an old reading say nothing.
     private EngineReport? ShownReport
     {
         get
         {
-            if (State is EngineState.Running or EngineState.Late)
+            if (State is EngineState.Running or EngineState.Late or EngineState.Frozen)
                 return Report;
 
             return null;
@@ -56,6 +60,19 @@ public sealed partial class EngineRow
     // In milliseconds.
     public double? SlowestFrame => ShownReport?.SlowestFrame;
 
+    public string? SlowestFrameText
+    {
+        get
+        {
+            if (SlowestFrame is not { } milliseconds)
+                return null;
+            if (milliseconds >= FrozenLimit)
+                return string.Format(CultureInfo.CurrentCulture, "{0:0} s", milliseconds / 1000);
+
+            return string.Format(CultureInfo.CurrentCulture, "{0:0} ms", milliseconds);
+        }
+    }
+
     // A late engine shows how late it is in this place.
     public double? FramesPerSecond
     {
@@ -76,6 +93,11 @@ public sealed partial class EngineRow
 
     public bool IsUnknown => State == EngineState.Unknown;
 
+    // With no frame, the slowest frame is the time since the last one.
+    internal bool HasNoFrames => Report is { FramesPerSecond: 0, SlowestFrame: >= FrozenLimit };
+
+    public bool IsFrozen => State == EngineState.Frozen;
+
     public bool IsLate => State == EngineState.Late;
 
     public bool IsOtherVersion => State == EngineState.OtherVersion;
@@ -83,7 +105,7 @@ public sealed partial class EngineRow
     public bool IsLost => State == EngineState.Lost;
 
     // The engine runs, and it does not have the last edits of the project.
-    public bool IsUnsynced => IsLate || IsOtherVersion;
+    public bool IsUnsynced => IsLate || IsFrozen || IsOtherVersion;
 
     public int LateSeconds => SecondsOf(Age);
 
@@ -96,6 +118,7 @@ public sealed partial class EngineRow
     {
         OnPropertyChanged(nameof(IsUnknown));
         OnPropertyChanged(nameof(IsLate));
+        OnPropertyChanged(nameof(IsFrozen));
         OnPropertyChanged(nameof(IsOtherVersion));
         OnPropertyChanged(nameof(IsLost));
         OnPropertyChanged(nameof(IsUnsynced));
@@ -109,6 +132,7 @@ public sealed partial class EngineRow
         OnPropertyChanged(nameof(VramTotalGigabytes));
         OnPropertyChanged(nameof(VramGigabytes));
         OnPropertyChanged(nameof(SlowestFrame));
+        OnPropertyChanged(nameof(SlowestFrameText));
         OnPropertyChanged(nameof(FramesPerSecond));
         OnPropertyChanged(nameof(IsGpuHigh));
         OnPropertyChanged(nameof(IsCpuHigh));
