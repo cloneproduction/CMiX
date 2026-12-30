@@ -11,7 +11,7 @@ Read it before you change code. It holds what changes rarely: the projects, the 
 - Part 2 is a proposal. The owner has not approved it. Do not start the parked split, and do not decide an open question: ask.
 - The class rules (one job, required dependencies, the tripwires, the MVVM rules) are below, after the five shapes.
 - The working rules of the repository are in `.claude/CLAUDE.md`: the language, the commits, the pinned names, the tests. Read it too. `docs/DEVELOPMENT.md` is the start of the development notes. `docs/ui-library.md`, `docs/popups.md`, `docs/tree.md` and `docs/sync.md` describe the UI library, the popups, the tree and the sync in detail.
-- Names that the VL patches, the saved files and the wire use do not change without a plan. See "Names that do not change without a plan" in `.claude/CLAUDE.md`.
+- Names that the VL patches, the saved files and the wire use do not change without a plan. The skill `cmix-rename` (`.claude/skills/cmix-rename/SKILL.md`) holds the details.
 
 **The five shapes.**
 

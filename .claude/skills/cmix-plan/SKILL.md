@@ -42,6 +42,15 @@ A plan is a report. No edit before the owner says go. A plan is a file in `.alta
 - Do not open the files of a step, and do not edit them while its agent runs. A subagent that finds a problem outside its step stops and asks.
 - Check every commit before the next step: the message, no trailer, only the files of the step, no em or en dash, comments in STE.
 - The first word of the report of a step is DONE or STOPPED. After STOPPED, correct the plan or split the step, and start a new agent. Do not send the same brief again.
+- End of a plan: once, only the suites that the changed files can break. Before a push: the same, for all
+  the files since the last push. Twice only when a test was flaky in this plan.
+  This rule wins over an older plan.
+  - Only documents: the tests that read them, if the script names one.
+  - Shader files: the three shader test classes (ShaderRuleTests, ShaderSwitchTests, PresetCoverageTests), no suite.
+  - CMiX.UI or the Studio: UI and Studio.
+  - CMiX.Core: Core and Studio.
+  - CMiX.Foundation: Foundation, Core and Studio.
+  - CMiX.Hap: Hap, Core and Studio.
 - At the end of a plan, run `build/structure-signs.ps1` one time. Report each warning in one line. A warning stops nothing.
 - Advise one `cmix-parts-reviewer` after a large plan, or when a sign passes its limit, and not more than one time in two weeks otherwise. It runs on Standard. The owner decides.
 - After the last phase, say what went wrong only when it can happen again, with one change that prevents it: a test first, else a rule that replaces or shortens another rule. The owner approves it first. No file.

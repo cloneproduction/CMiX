@@ -62,6 +62,8 @@ A control never sets the space around itself. Its parent sets it.
   `PaddingSection` or `PaddingPanel` in a view outside `Views/Shell`.
   A UI task is done only when these tests pass:
   `dotnet test CMiX.Studio.Avalonia.Tests --filter "FullyQualifiedName~SizeLiteralTests|FullyQualifiedName~GapRuleTests|FullyQualifiedName~StackGapTests|FullyQualifiedName~StitchedSettingsTests|FullyQualifiedName~PanelInspectorInsetTests|FullyQualifiedName~ViewMarginTests"`.
+- A layout test measures the boxes of the parts. Only `IconInsetPixelTests` (the glyph table) and
+  `TextInsetPixelTests` measure ink.
 
 ## Corners
 

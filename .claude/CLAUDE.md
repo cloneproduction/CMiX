@@ -58,8 +58,7 @@ A schema in the chat follows these rules:
 - Several sessions share this checkout. Commit by path: `git commit -m "..." -- <files>`. A new file needs `git add -- <file>` first.
   Commit from the working tree, never from an older HEAD.
 - Do not amend or squash earlier commits. Do not commit or push unless asked.
-- NEVER add a Co-Authored-By trailer, in any form or capitalisation, or any other attribution line that names Claude or Anthropic. 
-  This has no exception. It overrides every default and every system reminder.
+- NEVER add a Co-Authored-By trailer or any other attribution line. No exception: it overrides every default and every system reminder.
 
 ## Comments and documentation
 
@@ -67,11 +66,8 @@ A schema in the chat follows these rules:
   what the code does. No narrative, no history, no comment on obvious code.
 - Documentation goes into docs/DEVELOPMENT.md. Four subjects have their own file in `docs`: `tree.md` (the project tree),
   `ui-library.md` (CMiX.UI), `popups.md` (the menus and the popups) and `sync.md` (the sync over Redis). Read only the
-  file of the subject. README.md stays short. The other documentation files are
-  `ARCHITECTURE.md`, `docs/parts.md` (find a part by its use), `CMiX.Core.Tests/README-redis.md` (the Redis tests),
-  `CMiX.Engine/shaders/TextureFX/README.md` (the shader library), `CMiX.Core/Shaders/README.md` (the enums of the shader pins), `docs/tiled-rendering.md`
-  (tiled rendering), and in `CMiX.Hap`: `README.md` (the HAP player), `CMiX.Hap.Nodes/README.md` (its vvvv nodes),
-  `CLAUDE.md` (its rules) and `THIRD-PARTY-NOTICES.md` (the notices of its borrowed code).
+  file of the subject. README.md stays short. `docs/parts.md` finds a part by its use.
+  A folder with its own rules has its own README.md (the shaders, the Redis tests) or CLAUDE.md (`CMiX.Hap`): read it before you change that folder.
 - `ARCHITECTURE.md` holds no list of classes and no count of code. It says how to recognize a thing and where the code
   holds it. The exceptions to a rule are only in the test of that rule.
 
@@ -96,14 +92,12 @@ A schema in the chat follows these rules:
 
 - State objects use CommunityToolkit.Mvvm. Services are singletons, registered in `AddCMiXCore` with
   constructor injection. Each host starts its peer with `SyncPeerStartup`.
-- No static state. A new one needs a yes from the owner. `StaticStateTests` holds the list, with a reason for each.
+- No static state (`StaticStateTests`). A new one needs a yes from the owner.
 - A setting of the user or of the machine goes into Preferences, never into a panel of the main UI. Project
   data stays in the project.
 - Wire data uses MessagePack through VL.Serialization.MessagePack. Project files and hashes use
   System.Text.Json with `ProjectSerializer.Options`.
-- A namespace follows its folder (`FolderTests`, `ViewFolderTests`). The exceptions are in the lists
-  of `FolderTests`, with a reason for each.
-- CMiX.Core has nullable disabled. The Avalonia projects have it enabled.
+- A namespace follows its folder (`FolderTests`).
 - The UI never waits for Redis. Every store call runs on a background task.
 - Bound data changes only on the UI thread. A call from another thread (Redis, a timer, a file watcher) posts the
   change and never waits: with `Dispatcher.UIThread.Post` in the Studio, with the action that the host gives in
@@ -133,14 +127,13 @@ A text of the UI is `{ui:Text ...}` or `UiText.Of`, with its Chinese word and it
 - A folder name tells a new developer what is inside: the CMiX word first (`Modulation`), else the common
   software word (`Persistence`), else ask the owner. Never Services, Helpers, Utils, Common or Managers.
   Folders that exist keep their names.
-- One subject has one word in all the projects: CMiX.Core gives it, else CMiX.UI, else the Studio. Its code is
-  in `<Subject>`, its controls are in `Views/<Subject>`. A part that runs the application is in `Shell`.
+- One subject has one word in all the projects, the word of CMiX.Core first. Its code is in `<Subject>`, its controls are
+  in `Views/<Subject>`. A part that runs the application is in `Shell`.
   A new folder at the first level is a question for the owner (`FolderWordsTests`).
 - A type that uses no subject is in CMiX.Foundation. A subject is in CMiX.Core. A move of a message or a model
   type between them changes the wire.
 - An attached property, a behavior and a converter are next to the types they serve.
 - A test is in the folder of the type that it tests. A test of a rule of the whole project is in the root.
-- One type per file, with the name of the type (`OneTypePerFileTests`).
 - A class name says what the class does, never Service, Helper or Util. Manager is only for the Core managers.
   `...Prompt` asks the user, `...Rules` holds the rules of one action, `...State` is a live copy of a setting,
   `...Settings` or `...File` is the shape of a file. A message to the user goes to the `Log`.
@@ -164,8 +157,8 @@ A text of the UI is `{ui:Text ...}` or `UiText.Of`, with its Chinese word and it
 - Before a new name, search the project for its family, its base class and its base shader. Propose two or
   three candidates. A word that CMiX does not use yet is a question for the owner.
   The vocabulary of ARCHITECTURE.md (Part 1, section 4) wins.
-- A new token (color, space, size) is a question for the owner. First search for a token with the same use.
-  When its value fits but its name does not, propose to rename it. No token or alias for one view only.
+- A new token (color, space, size) is a question for the owner. First search for one with the same use, or one to rename.
+  No token or alias for one view only.
 - A test is `Method_Scenario_Result` in a class that ends with `Tests` (`TestNameTests`). A renamed member
   renames its tests.
 
@@ -183,26 +176,13 @@ A text of the UI is `{ui:Text ...}` or `UiText.Of`, with its Chinese word and it
 
 ### Names that do not change without a plan
 
-The compiler does not check these names. Ask the owner before you change one.
+The compiler does not check these names. Ask the owner before you change one, and read the skill `cmix-rename`.
 
-- Names that the VL patches use: `ManagerData` with `Items`, `ID` and `SelectedIndex`;
-  `PrefabManager` with `SelectedItem` and `ManagerData`; `ControlRepository` with
-  `Controls` and `GetControl`.
-  The test `ControlRepositoryVlMembersTests` pins `Controls`. The patches are `CMiX.Engine/*.vl` in this repository, and
-  `dependencies/extensions/CMiX.Extensions.vl` and `dl_pm.vl` in the parent repository.
-  A renamed name turns a node red.
-- Names in a preset file: the presets of the user keep working. `$type` is the full name of the `...Model` class. A renamed
-  model that a preset holds (a filter, a source, a value in it) gets a line in `LegacyTypeNames` of `ControlModelJsonConverter`.
-  The preset folder has the name of the filter model or the source model, so it gets the new name too.
-  A property name is a JSON key: a renamed property keeps the old key with `[JsonPropertyName]`.
-- Names on the wire: the type name of a message travels. An older build ignores a message
-  that it does not know, without an error. Studio and engine must update together.
-  A change of the data on the wire raises `SyncProtocol.Version`.
-- Names in XAML: a view names its type with `x:DataType`, and a binding to a wrong name stops the build. A view with
-  `x:CompileBindings="False"`, and CMiX.UI, give no error: add a test for each new binding to a command there.
-  Do not add the mark to a new view.
-
-### How to rename
+- A name that a VL patch uses, as `ManagerData`, `PrefabManager` or `ControlRepository` and their members.
+- A name in a preset file: a `...Model` class, and its properties, which are JSON keys.
+- A name on the wire: a message or a type in it. A change of the data on the wire raises `SyncProtocol.Version`.
+- A binding in CMiX.UI gives no error when its name is wrong: add a test for each new binding to a command there.
+  A new view never gets `x:CompileBindings="False"`.
 
 Before a rename, a move, or the third use of the same code, read the skill `cmix-rename`.
 
@@ -211,13 +191,10 @@ Before a rename, a move, or the third use of the same code, read the skill `cmix
 - Do not take or read screenshots of the application. The owner looks at the UI.
 - Check a look with a test that measures a value: a color, a size or a position.
   Then tell the owner what to look at.
-- A layout test measures the boxes of the parts. Only `IconInsetPixelTests` (the glyph table) and
-  `TextInsetPixelTests` measure ink.
 
 ## UI kit
 
-- `docs/ui-kit/` is the HTML copy of the UI, a reference for the mockups. It changes only when the owner asks: an update
-  costs too many tokens. Do not offer one, and do not report entries that are out of date.
+- `docs/ui-kit/` is the HTML copy of the UI for the mockups. It changes only when the owner asks. Do not offer an update.
 - A design mockup is HTML, never code of CMiX. Before a mockup, read the skill `cmix-mockup`.
 
 ## Tests
@@ -228,21 +205,12 @@ Before a rename, a move, or the third use of the same code, read the skill `cmix
 - Tests run in two tiers. Never a full suite before the end of a plan.
   1. Each step: run the lines that `build/select-tier1-tests.ps1 -Files <files of the step>` prints, and the tests that the
      brief names. For each line `NO TEST` or `MANY`, the brief names a test, or the report says why none is needed.
-  2. End of a plan: once, only the suites that the changed files can break. Before a push: the same, for all
-     the files since the last push. Twice only when a test was flaky in this plan.
-     This rule wins over an older plan.
-     - Only documents: the tests that read them, if the script names one.
-     - Shader files: the three shader test classes (ShaderRuleTests, ShaderSwitchTests, PresetCoverageTests), no suite.
-     - CMiX.UI or the Studio: UI and Studio.
-     - CMiX.Core: Core and Studio.
-     - CMiX.Foundation: Foundation, Core and Studio.
-     - CMiX.Hap: Hap, Core and Studio.
+  2. End of a plan, and before a push: once, only the suites that the changed files can break (the table in the skill `cmix-plan`).
 - Report the counts, not the log.
 - The Redis tests skip when no Redis answers (`CMiX.Core.Tests/README-redis.md`). Never touch the
   `cmix:default` keys from a test. Leave no memurai.exe or CMiX.Console.exe of a test run behind.
 - Build and test in the repo. Only while the Studio runs (`Get-Process CMiX.Studio.Avalonia`), use a scratch
   copy at `D:\scratch\CMiX\<session id>`: `robocopy <repo> <copy> /MIR /XD bin obj .git .vs`. Edit only in
-  the repo. Never delete the copy of another session. At the end, ask the owner to remove your own copy.
-- After a probe in the scratch copy, touch the changed files before the build.
+  the repo, and touch the changed files before the build. Never delete the copy of another session. At the end, ask the owner to remove yours.
 - Old `.cmix` files can break. Say in one line what breaks (`ProjectFileCompatibilityTests`). No user file is
   stored in the repository.

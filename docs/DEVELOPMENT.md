@@ -495,7 +495,7 @@ A copy in the autosave folder (an autosave copy, the copy of a crash, `quit.cmix
 
 The start check reports "Not in sync" when you open a project on a machine other than the one that pushed the Redis snapshot, because the absolute paths differ. Click Send to engine on that machine.
 
-For now, a project file of an older version can break. A change of a model, a JSON key or a fixed ID needs no upgrade code for a project file. Say in one line what breaks. The presets of the user keep working: see "Names in a preset file" in [.claude/CLAUDE.md](../.claude/CLAUDE.md). The upgrade code that exists stays. The owner says when this rule changes.
+For now, a project file of an older version can break. A change of a model, a JSON key or a fixed ID needs no upgrade code for a project file. Say in one line what breaks. The presets of the user keep working: see "Names in a preset file" in the skill [cmix-rename](../.claude/skills/cmix-rename/SKILL.md). The upgrade code that exists stays. The owner says when this rule changes.
 
 A project file saved before version 1.0.0 stores the Gamma of a gradient, the Frequency and Contrast of a bubble noise and the Cell Count of a checker board as plain values. `ModulatableValueUpgradeJsonConverter` reads that shape into the modulatable shape when the file opens, and the next save writes the new shape. Remove the class, its line in `ProjectSerializer.Options`, its test class and this note when no project file from before that version needs to open.
 
