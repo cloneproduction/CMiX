@@ -127,7 +127,6 @@ internal sealed class EntryCounts
             return;
 
         hiddenCount = count;
-        entry.RaiseHiddenCountChanged();
         entry.Badges.HasHiddenEntries = HasHiddenEntries;
 
         parentCounts?.RecountHidden();

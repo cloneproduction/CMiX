@@ -199,8 +199,6 @@ public sealed partial class TreeSelection : ObservableObject
             oldValue.IsCursor = false;
         if (newValue is not null)
             newValue.IsCursor = true;
-        TreeNode.ClearCursorBranch(oldValue);
-        TreeNode.MarkCursorBranch(newValue);
         OnPropertyChanged(nameof(TargetNode));
     }
 

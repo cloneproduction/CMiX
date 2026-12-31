@@ -24,7 +24,7 @@ public sealed partial class TreeNode
                 InsertChildren(list, start + e.NewStartingIndex, e.NewItems!.Cast<IControl>());
                 break;
             case NotifyCollectionChangedAction.Add:
-                InsertFreshChildren(list, start + e.NewStartingIndex, e.NewItems!.Cast<IControl>());
+                InsertChildren(list, start + e.NewStartingIndex, e.NewItems!.Cast<IControl>());
 
                 // A new item shows at once. A loaded item opens nothing.
                 for (var holder = this; holder is not null; holder = holder.Parent)
@@ -61,16 +61,6 @@ public sealed partial class TreeNode
     {
         foreach (var item in items)
             Children.Insert(index++, CreateItemNode(list, item));
-    }
-
-    private void InsertFreshChildren(TreeList list, int index, IEnumerable<IControl> items)
-    {
-        foreach (var item in items)
-        {
-            var node = CreateItemNode(list, item);
-            node.IsFresh = true;
-            Children.Insert(index++, node);
-        }
     }
 
     private void RemoveChildren(int index, int count)

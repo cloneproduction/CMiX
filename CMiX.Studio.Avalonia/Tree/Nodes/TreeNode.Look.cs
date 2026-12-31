@@ -12,32 +12,14 @@ using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace CMiX.Studio.Avalonia.Tree.Nodes;
 
-// The look of the entry: the fade of a new entry, the cursor, the drag and the search.
+// The look of the entry: the cursor, the drag and the search.
 public sealed partial class TreeNode
 {
-    // An entry that the user added after the load. It fades in.
-    public bool IsFresh { get; private set; }
-
     [ObservableProperty]
     private bool isCursor;
 
     [ObservableProperty]
     private bool isInspected;
-
-    [ObservableProperty]
-    private bool isOnCursorBranch;
-
-    internal static void MarkCursorBranch(TreeNode? cursor)
-    {
-        for (var parent = cursor?.Parent; parent is not null; parent = parent.Parent)
-            parent.IsOnCursorBranch = true;
-    }
-
-    internal static void ClearCursorBranch(TreeNode? cursor)
-    {
-        for (var parent = cursor?.Parent; parent is not null; parent = parent.Parent)
-            parent.IsOnCursorBranch = false;
-    }
 
     // A blocked entry takes the kind but refuses the node by a rule. Its tooltip gives the reason.
     private bool hasDropTargetBelow;
@@ -55,8 +37,6 @@ public sealed partial class TreeNode
         }
     }
 
-    public bool IsDropBlocked => DropBlockReason is not null;
-
     // What the texture of the entry is for in its owner, for example "Map". Null for an entry of another kind of list.
     public string? Role => (List?.Group as TextureInputsGroup)?.Role;
 
@@ -65,11 +45,8 @@ public sealed partial class TreeNode
 
     internal void ShowDragLook(DragLook look)
     {
-        var wasBlocked = IsDropBlocked;
         HasDropTargetBelow = look.HasTargetBelow;
         DropBlockReason = look.BlockReason;
-        if (wasBlocked != IsDropBlocked)
-            OnPropertyChanged(nameof(IsDropBlocked));
     }
 
     internal void ClearDragLook() => ShowDragLook(DragLook.None);

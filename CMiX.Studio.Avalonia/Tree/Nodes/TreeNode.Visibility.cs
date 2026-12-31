@@ -53,8 +53,6 @@ public sealed partial class TreeNode
 
     public int HiddenCount => counts.HiddenCount;
 
-    internal void RaiseHiddenCountChanged() => OnPropertyChanged(nameof(HiddenCount));
-
     private void RaiseUnderHiddenParentChanged()
     {
         foreach (var child in Children)
