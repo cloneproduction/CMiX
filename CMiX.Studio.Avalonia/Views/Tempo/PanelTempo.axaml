@@ -113,7 +113,7 @@
                         x:Name="resyncButton"
                         Width="{DynamicResource ControlHeightMD}"
                         Command="{Binding ResyncCommand}"
-                        ToolTip.Tip="{ui:Text 'Resync: start the bar now'}">
+                        ToolTip.Tip="{Binding ResyncTip}">
                         <ViewsTempo:PanelBeatPhase />
                     </Button>
                     <!-- The flash of a new bar: it lights the outline of the button. -->

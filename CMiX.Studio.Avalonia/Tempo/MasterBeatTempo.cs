@@ -7,6 +7,8 @@ using System.ComponentModel;
 using CMiX.Core.Tempo;
 using CMiX.Foundation.BaseControls;
 using CMiX.Studio.Avalonia.Language;
+using CMiX.UI.Language;
+using CMiX.UI.Popups.Frames;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 
@@ -42,7 +44,7 @@ public sealed class MasterBeatTempo : ObservableObject
         masterBeat.Index.PropertyChanged += (_, _) => OnPropertyChanged(nameof(RateText));
         masterBeat.Pause.PropertyChanged += (_, _) => OnPauseChanged();
         beatAnimations.PropertyChanged += OnBeatAnimationsChanged;
-        languageWatcher.Changed += (_, _) => OnPropertyChanged(nameof(StatusText));
+        languageWatcher.Changed += OnLanguageChanged;
         FollowPulse();
     }
 
@@ -99,6 +101,17 @@ public sealed class MasterBeatTempo : ObservableObject
     // The pulse raises no event in Pause, so this comes from the beat clock.
     public bool IsEngineBeatLost => beatAnimations.IsEngineBeatLost;
 
+    public TipContent ResyncTip
+    {
+        get
+        {
+            if (IsEngineBeatLost)
+                return new TipContent(UiText.Of("Resync"), Reason: UiText.Of("No beat from the engine"));
+
+            return new TipContent(UiText.Of("Resync"));
+        }
+    }
+
     // The beat in the bar of 4 beats, from 0 to 3.
     public int CurrentBeat => beat;
 
@@ -144,8 +157,17 @@ public sealed class MasterBeatTempo : ObservableObject
 
     private void OnBeatAnimationsChanged(object? sender, PropertyChangedEventArgs e)
     {
-        if (e.PropertyName == nameof(BeatAnimations.IsEngineBeatLost))
-            OnPropertyChanged(nameof(IsEngineBeatLost));
+        if (e.PropertyName != nameof(BeatAnimations.IsEngineBeatLost))
+            return;
+
+        OnPropertyChanged(nameof(IsEngineBeatLost));
+        OnPropertyChanged(nameof(ResyncTip));
+    }
+
+    private void OnLanguageChanged(object? sender, EventArgs e)
+    {
+        OnPropertyChanged(nameof(StatusText));
+        OnPropertyChanged(nameof(ResyncTip));
     }
 
     // The master beat changes its animation with the period. The subscription also starts the animation.

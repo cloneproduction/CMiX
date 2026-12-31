@@ -6,6 +6,7 @@ using Avalonia.Headless.XUnit;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using CMiX.Core.Tempo;
+using CMiX.Studio.Avalonia.Language;
 using CMiX.Studio.Avalonia.Shell.Settings;
 using CMiX.Studio.Avalonia.Tempo;
 using CMiX.Studio.Avalonia.Tests.Support;
@@ -13,6 +14,7 @@ using CMiX.Studio.Avalonia.Views.Tempo;
 using CMiX.UI.Controls.Buttons;
 using CMiX.UI.Controls.Parts;
 using CMiX.UI.Controls.Texts;
+using CMiX.UI.Popups.Frames;
 using CMiX.UI.Positioning;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
@@ -156,5 +158,57 @@ public class PanelTempoTests : IDisposable
             Assert.False(status.IsEffectivelyVisible);
             Assert.Equal(height, view.DesiredSize.Height);
         }
+    }
+
+    private static object? ResyncTipOf(PanelTempo view)
+    {
+        Dispatcher.UIThread.RunJobs();
+        return ToolTip.GetTip(view.GetVisualDescendants().OfType<Button>().Single(button => button.Name == "resyncButton"));
+    }
+
+    [AvaloniaFact]
+    public void ResyncTip_BeatLostOnAndOffTwice_ShowsTheReasonOnlyWhileItIsLost()
+    {
+        using var engine = new FakeEngineBeats();
+        var view = ShowPanel(engine.Provider.GetRequiredService<MasterBeatTempo>());
+        Assert.Equal(new TipContent("Resync"), ResyncTipOf(view));
+
+        foreach (var beats in new[] { 1260.3, 7.85 })
+        {
+            engine.Receive(beats);
+            engine.Animations.Tick();
+            Assert.Equal(new TipContent("Resync"), ResyncTipOf(view));
+
+            engine.Advance(1000);
+            engine.Animations.Tick();
+            Assert.Equal(new TipContent("Resync", Reason: "No beat from the engine"), ResyncTipOf(view));
+        }
+
+        engine.Receive(4.5);
+        engine.Animations.Tick();
+        Assert.Equal(new TipContent("Resync"), ResyncTipOf(view));
+    }
+
+    [AvaloniaFact]
+    public void ResyncTip_LanguageChangedTwoTimes_IsInTheNewLanguageAlsoWhileTheBeatIsLost()
+    {
+        using var engine = new FakeEngineBeats();
+        engine.Provider.GetRequiredService<LanguageWatcher>().Attach();
+        var state = engine.Provider.GetRequiredService<InterfaceState>();
+        var view = ShowPanel(engine.Provider.GetRequiredService<MasterBeatTempo>());
+
+        engine.Receive(1260.3);
+        engine.Animations.Tick();
+        LanguageScope.ChangeTwoTimes(
+            state,
+            () => Assert.Equal(new TipContent("重新对齐"), ResyncTipOf(view)),
+            () => Assert.Equal(new TipContent("Resync"), ResyncTipOf(view)));
+
+        engine.Advance(1000);
+        engine.Animations.Tick();
+        LanguageScope.ChangeTwoTimes(
+            state,
+            () => Assert.Equal(new TipContent("重新对齐", Reason: "没有来自渲染引擎的节拍"), ResyncTipOf(view)),
+            () => Assert.Equal(new TipContent("Resync", Reason: "No beat from the engine"), ResyncTipOf(view)));
     }
 }

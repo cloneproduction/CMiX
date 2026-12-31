@@ -1983,6 +1983,9 @@ Bir öğe yalnızca bir gruba ait olabilir. Önce öğeyi diğer sahnelerden kal
   <data name="No answer" xml:space="preserve">
     <value>Yanıt yok</value>
   </data>
+  <data name="No beat from the engine" xml:space="preserve">
+    <value>Motordan vuruş gelmiyor</value>
+  </data>
   <data name="No GPU preview in this rendering mode." xml:space="preserve">
     <value>Bu işleme modunda GPU önizlemesi yok.</value>
   </data>
@@ -2577,8 +2580,8 @@ Bir öğe yalnızca bir gruba ait olabilir. Önce öğeyi diğer sahnelerden kal
   <data name="Response" xml:space="preserve">
     <value>Tepki</value>
   </data>
-  <data name="Resync: start the bar now" xml:space="preserve">
-    <value>Yeniden hizala: ölçüyü şimdi başlat</value>
+  <data name="Resync" xml:space="preserve">
+    <value>Yeniden hizala</value>
   </data>
   <data name="Reveal" xml:space="preserve">
     <value>Göster</value>

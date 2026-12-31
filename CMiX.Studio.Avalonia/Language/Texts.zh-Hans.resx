@@ -1983,6 +1983,9 @@
   <data name="No answer" xml:space="preserve">
     <value>无响应</value>
   </data>
+  <data name="No beat from the engine" xml:space="preserve">
+    <value>没有来自渲染引擎的节拍</value>
+  </data>
   <data name="No GPU preview in this rendering mode." xml:space="preserve">
     <value>此渲染模式不支持 GPU 预览。</value>
   </data>
@@ -2577,8 +2580,8 @@
   <data name="Response" xml:space="preserve">
     <value>响应</value>
   </data>
-  <data name="Resync: start the bar now" xml:space="preserve">
-    <value>重新对齐：现在起小节</value>
+  <data name="Resync" xml:space="preserve">
+    <value>重新对齐</value>
   </data>
   <data name="Reveal" xml:space="preserve">
     <value>定位</value>

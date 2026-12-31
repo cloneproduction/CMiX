@@ -98,6 +98,7 @@ public class TextBindingTests
             (Views + "Shell/Settings/SettingsShortcut.axaml", "{Binding ConflictText}"),
             (Views + "Shell/Settings/SettingsShortcut.axaml", "{Binding SaveError}"),
             (Views + "Shell/Windows/MainWindow.axaml", "{Binding TitleBarText}"),
+            (Views + "Tempo/PanelTempo.axaml", "{Binding ResyncTip}"),
             (Views + "Tempo/PanelTempo.axaml", "{Binding StatusText}"),
             (Views + "Tree/Badges/BadgesKindCount.axaml", "MultiBinding {StaticResource KindCountsToText}"),
         ]),

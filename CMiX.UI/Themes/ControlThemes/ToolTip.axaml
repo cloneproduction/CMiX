@@ -5,7 +5,7 @@
     xmlns:ui="https://github.com/cloneproduction/CMiX.UI">
 
     <!-- A tooltip is a card (see PopupCard) with a tip that points at the pointer (see ToolTipDefaults). A plain string shows as a title.
-         A TipContent shows its lines: the title and the shortcut, the description, and the reason why the control is disabled.
+         A TipContent shows its lines: the title and the shortcut, the description, and the reason: why the control is disabled, or what is wrong now.
          The templates are in the presenter, so no template of a parent changes the look of a tip. -->
     <ControlTheme x:Key="{x:Type ToolTip}" TargetType="ToolTip">
         <Setter Property="Background" Value="Transparent" />

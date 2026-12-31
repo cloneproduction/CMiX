@@ -134,7 +134,7 @@ A view sets `ToolTip.Tip` and nothing else. `ToolTipDefaults` gives the control 
 
 - The tooltip opens 8 pixels from the control and never covers it. It opens at the pointer along the control and its tip points at the pointer. It stays where it opened. Near the edge of the screen it stops 8 pixels from the edge. With no room below, it opens above.
 - A control that has its own `ToolTip.Placement` keeps it. `ToolTipSourceTests` fails when an AXAML file sets the placement or an offset of a tooltip.
-- A plain string shows as a title. A `TipContent` shows a title, a shortcut, a description, and the reason why a control is disabled. A line that is null is not shown. The reason has its own color.
+- A plain string shows as a title. A `TipContent` shows a title, a shortcut, a description, and the reason: why the control is disabled, or what is wrong now. A line that is null is not shown. The reason has its own color.
 - `ButtonIcon` builds the `TipContent` from `Tip`, `TipShortcut` and `DisabledReason`. The reason shows while the button is disabled, also when a command disables it, and the tooltip then shows on a disabled button.
 
 ## The Add panel

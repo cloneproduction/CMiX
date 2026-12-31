@@ -371,6 +371,15 @@ public class PseudoLanguageTests : IDisposable
         }
     }
 
+    // The tooltip of the beat pads changes with the language of Preferences, as the title. The view reads it again with its data.
+    private static void ReadTheTempoAgain(MainWindow window)
+    {
+        var panel = window.GetVisualDescendants().OfType<PanelTempo>().Single();
+        var tempo = panel.DataContext;
+        panel.SetCurrentValue(PanelTempo.DataContextProperty, null);
+        panel.SetCurrentValue(PanelTempo.DataContextProperty, tempo);
+    }
+
     private void ShowTheOwnedWindows(MainWindow window, IServiceProvider provider)
     {
         var preferences = provider.GetRequiredService<Preferences>();
@@ -399,6 +408,7 @@ public class PseudoLanguageTests : IDisposable
         viewModel.ProjectFile.ProjectPath = null;
         // The same for the tooltips of the drawn keys.
         provider.GetRequiredService<ShortcutTable>().Keyboard.Refresh();
+        ReadTheTempoAgain(window);
 
         ShowTheViewsOfTheCore(provider);
         ShowTheViewsOfAPart(provider);
