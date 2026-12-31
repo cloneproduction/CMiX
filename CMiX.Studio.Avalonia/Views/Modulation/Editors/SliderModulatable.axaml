@@ -8,6 +8,7 @@
     x:Name="sliderModulatable">
 
     <ui:SliderCMiX
+        x:Name="slider"
         ui:PositionedControl.Position="{Binding (ui:PositionedControl.Position), ElementName=sliderModulatable}"
         Caption="{Binding Caption, ElementName=sliderModulatable}"
         ui:ControlTitle.Text="{Binding (ui:ControlTitle.Text), ElementName=sliderModulatable}"

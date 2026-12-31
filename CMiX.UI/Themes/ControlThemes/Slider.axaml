@@ -94,7 +94,7 @@
                                     <Border Padding="{DynamicResource PaddingText}">
                                         <ContentPresenter
                                             Name="textDisplay"
-                                            Content="{Binding Value, RelativeSource={RelativeSource TemplatedParent}, Converter={StaticResource DoubleToString}}"
+                                            Content="{Binding DisplayValue, RelativeSource={RelativeSource TemplatedParent}, Converter={StaticResource DoubleToString}}"
                                             ContentTemplate="{StaticResource DataTemplateValueText}" />
                                     </Border>
                                 </ui:DockPanelContent>
@@ -124,7 +124,7 @@
         <Style Selector="^ /template/ Track#PART_Track">
             <Setter Property="Minimum" Value="{TemplateBinding Minimum}" />
             <Setter Property="Maximum" Value="{TemplateBinding Maximum}" />
-            <Setter Property="Value" Value="{TemplateBinding Value, Mode=TwoWay}" />
+            <Setter Property="Value" Value="{TemplateBinding DisplayValue}" />
         </Style>
 
         <!-- The pointer must be over the slider body, mainBorder. The trailing content is outside it, so hovering the

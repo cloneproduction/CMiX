@@ -71,6 +71,18 @@ public class SliderCMiX : Slider, IValueText, ICaptioned, IEditableValue, IDragT
         set => SetValue(ResetCommandProperty, value);
     }
 
+    // The number that the fill and the text show in place of Value. When it is null, they show Value.
+    public static readonly StyledProperty<double?> ShownValueProperty =
+        AvaloniaProperty.Register<SliderCMiX, double?>(nameof(ShownValue), defaultBindingMode: BindingMode.OneWay);
+    public double? ShownValue
+    {
+        get => GetValue(ShownValueProperty);
+        set => SetValue(ShownValueProperty, value);
+    }
+
+    public static readonly DirectProperty<SliderCMiX, double> DisplayValueProperty =
+        AvaloniaProperty.RegisterDirect<SliderCMiX, double>(nameof(DisplayValue), slider => slider.DisplayValue);
+    public double DisplayValue => ShownValue ?? Value;
 
     public static readonly DirectProperty<SliderCMiX, CornerSide> FillCornersProperty =
         AvaloniaProperty.RegisterDirect<SliderCMiX, CornerSide>(nameof(FillCorners), slider => slider.FillCorners);
@@ -148,6 +160,10 @@ public class SliderCMiX : Slider, IValueText, ICaptioned, IEditableValue, IDragT
             UpdateFillCorners();
         if (change.Property == IsEditingProperty || change.Property == IsReadOnlyProperty || change.Property == IsEditableProperty)
             ShowKeyHints();
+        if (change.Property == ValueProperty && ShownValue is null)
+            RaisePropertyChanged(DisplayValueProperty, change.GetOldValue<double>(), DisplayValue);
+        if (change.Property == ShownValueProperty)
+            RaisePropertyChanged(DisplayValueProperty, change.GetOldValue<double?>() ?? Value, DisplayValue);
     }
 
     // The control is the one writer of its key hints.

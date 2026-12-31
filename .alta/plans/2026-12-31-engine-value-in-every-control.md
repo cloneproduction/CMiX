@@ -99,7 +99,7 @@ new ModulatorOutputFollower<int>(this, played => dragValue.ShownValue = played);
 The owner checks: a Blur with an LFO `Cycles` on Samples.
 Commit: `Shows the number of the engine in a modulated whole number`
 
-### Step 4. Sliders. Complexity 3
+### Step 4. Sliders. Complexity 3 (done)
 Files: `SliderCMiX.cs`, `Slider.axaml`, `SliderCMiXTests.cs`, `SliderModulatable.axaml`, `SliderModulatable.axaml.cs`, `SliderModulatableTests.cs`.
 
 ```xml

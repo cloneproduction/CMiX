@@ -73,7 +73,7 @@ public class TextBindingTests
             (Views + "Tempo/PanelTempo.axaml", "{Binding BPM, StringFormat={}{0:N3}}"),
             (Views + "Tree/Badges/BadgesKindCount.axaml", "{Binding Count}"),
             (Views + "Tree/Badges/BadgesKindCount.axaml", "{Binding MoreKindsCount, StringFormat='+{0}'}"),
-            (Templates + "ControlThemes/Slider.axaml", "{Binding Value, RelativeSource={RelativeSource TemplatedParent}, Converter={StaticResource DoubleToString}}"),
+            (Templates + "ControlThemes/Slider.axaml", "{Binding DisplayValue, RelativeSource={RelativeSource TemplatedParent}, Converter={StaticResource DoubleToString}}"),
             (Templates + "Templates/DataTemplateValueText.axaml", "{Binding}"),
         ]),
         ("the property or the converter calls UiText or ItemNames",

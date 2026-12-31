@@ -5,6 +5,7 @@ using Avalonia;
 
 namespace CMiX.Studio.Avalonia.Views.Modulation;
 
+// While the value has a modulator and the control is in the window, the slider shows the number that the engine plays.
 public partial class SliderModulatable : UserControlLimitedModulatable
 {
     static SliderModulatable()
@@ -16,5 +17,6 @@ public partial class SliderModulatable : UserControlLimitedModulatable
     public SliderModulatable()
     {
         InitializeComponent();
+        new ModulatorOutputFollower<float>(this, played => slider.ShownValue = played);
     }
 }
