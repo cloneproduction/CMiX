@@ -2,9 +2,7 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 using System;
-using System.Diagnostics;
 using System.Linq;
-using System.Threading;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
@@ -42,17 +40,6 @@ public class PanelPreviewTests : IDisposable
         {
             AvaloniaHeadlessPlatform.ForceRenderTimerTick();
             Dispatcher.UIThread.RunJobs();
-        }
-    }
-
-    // Avalonia limits the rate of the animation frames, so a new state can need some time.
-    private static void RunFramesUntil(Func<bool> condition)
-    {
-        var clock = Stopwatch.StartNew();
-        while (!condition() && clock.Elapsed < TimeSpan.FromSeconds(5))
-        {
-            RunFrames();
-            Thread.Sleep(5);
         }
     }
 
@@ -193,7 +180,7 @@ public class PanelPreviewTests : IDisposable
         var window = windows.Add(new Window { Content = panel, Width = 400, Height = 300 });
         window.Show();
         image.Import(1, 200, 100);
-        RunFramesUntil(() => Checkerboard(panel).Bounds.Width > 0);
+        AnimationFrames.RunUntil(() => Checkerboard(panel).Bounds.Width > 0);
         return window;
     }
 
@@ -228,7 +215,7 @@ public class PanelPreviewTests : IDisposable
             Assert.True(Checkerboard(panel).IsVisible);
         }
 
-        RunFramesUntil(() => receiver.Problem == PreviewProblem.NoSender && !Checkerboard(panel).IsVisible);
+        AnimationFrames.RunUntil(() => receiver.Problem == PreviewProblem.NoSender && !Checkerboard(panel).IsVisible);
 
         Assert.Equal(PreviewProblem.NoSender, receiver.Problem);
         Assert.False(Checkerboard(panel).IsVisible);
@@ -275,11 +262,11 @@ public class PanelPreviewTests : IDisposable
         var window = ShowImage(panel, image, receiver);
 
         window.Width = 200;
-        RunFramesUntil(() => Checkerboard(panel).Bounds.Width == 200);
+        AnimationFrames.RunUntil(() => Checkerboard(panel).Bounds.Width == 200);
         Assert.Equal(new Rect(0, 100, 200, 100), Checkerboard(panel).Bounds);
 
         image.Import(1, 100, 300);
-        RunFramesUntil(() => Checkerboard(panel).Bounds.Width == 100);
+        AnimationFrames.RunUntil(() => Checkerboard(panel).Bounds.Width == 100);
         Assert.Equal(new Rect(50, 0, 100, 300), Checkerboard(panel).Bounds);
     }
 
@@ -295,7 +282,7 @@ public class PanelPreviewTests : IDisposable
         settings.Zoom.SetScale(1);
 
         TestWindows.SetScale(window, 2);
-        RunFramesUntil(() => Checkerboard(panel).Bounds.Width == 100);
+        AnimationFrames.RunUntil(() => Checkerboard(panel).Bounds.Width == 100);
 
         Assert.Equal(1, settings.Zoom.Scale);
         Assert.Equal(new Size(100, 50), Checkerboard(panel).Bounds.Size);
@@ -318,9 +305,9 @@ public class PanelPreviewTests : IDisposable
 
         window.Content = panel;
         image.Import(1, 200, 100);
-        RunFramesUntil(() => receiver.AttachedCount == 1 && receiver.Problem == PreviewProblem.NoGpuPreview);
+        AnimationFrames.RunUntil(() => receiver.AttachedCount == 1 && receiver.Problem == PreviewProblem.NoGpuPreview);
         settings.Zoom.Fill();
-        RunFramesUntil(() => Checkerboard(panel).Bounds.Width == 600);
+        AnimationFrames.RunUntil(() => Checkerboard(panel).Bounds.Width == 600);
         Assert.Equal(new Rect(-100, 0, 600, 300), Checkerboard(panel).Bounds);
     }
 
@@ -336,7 +323,7 @@ public class PanelPreviewTests : IDisposable
         ShowImage(panel, image, receiver);
 
         panel.ViewSettings = second;
-        RunFramesUntil(() => second.Zoom.Scale > 0);
+        AnimationFrames.RunUntil(() => second.Zoom.Scale > 0);
         first.Zoom.Fill();
         RunFrames();
 
