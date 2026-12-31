@@ -220,8 +220,9 @@ public class PreviewZoomTests
             Assert.Equal(default, zoom.ImageRect);
             Assert.Equal(0, zoom.Scale);
 
-            zoom.Fit();
             zoom.SetScale(2);
+            zoom.ZoomIn();
+            zoom.ZoomOut();
             zoom.ZoomAt(new Point(10, 10), 1.15);
             zoom.PanBy(new Vector(10, 10));
             Assert.Equal(PreviewZoomMode.Fill, zoom.Mode);
@@ -230,6 +231,45 @@ public class PreviewZoomTests
             zoom.Update(Panel, Image, 1);
             Assert.Equal(before, zoom.ImageRect);
         }
+    }
+
+    [Fact]
+    public void FitAndFill_WithNoImageOrNoPanel_GiveTheirModeToTheNextImage()
+    {
+        var zoom = CreateZoom();
+
+        foreach (var (panel, image) in new[] { (Panel, default(PixelSize)), (default(Size), Image) })
+        {
+            zoom.SetScale(2);
+            zoom.PanBy(new Vector(100, 60));
+            zoom.Update(panel, image, 1);
+            zoom.Fill();
+            Assert.Equal(PreviewZoomMode.Fill, zoom.Mode);
+            Assert.Equal(default, zoom.ImageRect);
+            zoom.Update(Panel, Image, 1);
+            Assert.Equal(new Rect(-100, 0, 600, 300), zoom.ImageRect);
+
+            zoom.Update(panel, image, 1);
+            zoom.Fit();
+            Assert.Equal(PreviewZoomMode.Fit, zoom.Mode);
+            Assert.Equal(0, zoom.Scale);
+            zoom.Update(Panel, Image, 1);
+            Assert.Equal(new Rect(0, 50, 400, 200), zoom.ImageRect);
+        }
+    }
+
+    [Fact]
+    public void ZoomInAndZoomOut_FromAScale_ChangeItByOneStep()
+    {
+        var zoom = CreateZoom();
+        zoom.SetScale(2);
+
+        zoom.ZoomIn();
+        Assert.Equal(2 * 1.15, zoom.Scale, 1e-9);
+        zoom.ZoomOut();
+        zoom.ZoomOut();
+        Assert.Equal(2 / 1.15, zoom.Scale, 1e-9);
+        Assert.Equal(PreviewZoomMode.Free, zoom.Mode);
     }
 
     [Fact]

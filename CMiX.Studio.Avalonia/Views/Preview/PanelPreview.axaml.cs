@@ -39,9 +39,6 @@ public partial class PanelPreview : UserControl
         set => SetValue(ZoomProperty, value);
     }
 
-    // One step of the wheel or of a zoom key.
-    internal const double ZoomStep = 1.15;
-
     private PreviewZoom? listenedZoom;
     private PreviewPan? pan;
     private ShortcutMap? listenedShortcuts;
@@ -90,7 +87,7 @@ public partial class PanelPreview : UserControl
     {
         base.OnPointerWheelChanged(e);
         if (e.Delta.Y != 0)
-            listenedZoom?.ZoomAt(e.GetPosition(imageHost), Math.Pow(ZoomStep, e.Delta.Y));
+            listenedZoom?.ZoomAt(e.GetPosition(imageHost), Math.Pow(PreviewZoom.Step, e.Delta.Y));
 
         e.Handled = true;
     }

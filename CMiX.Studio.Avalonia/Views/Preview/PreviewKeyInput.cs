@@ -24,8 +24,8 @@ internal sealed class PreviewKeyInput
     [
         (ShortcutCommands.PreviewFit, (_, area) => area.Zoom.Fit()),
         (ShortcutCommands.PreviewFill, (_, area) => area.Zoom.Fill()),
-        (ShortcutCommands.PreviewZoomIn, (_, area) => ZoomBy(area.Zoom, PanelPreview.ZoomStep)),
-        (ShortcutCommands.PreviewZoomOut, (_, area) => ZoomBy(area.Zoom, 1 / PanelPreview.ZoomStep)),
+        (ShortcutCommands.PreviewZoomIn, (_, area) => area.Zoom.ZoomIn()),
+        (ShortcutCommands.PreviewZoomOut, (_, area) => area.Zoom.ZoomOut()),
         (ShortcutCommands.PreviewZoom100, (_, area) => area.Zoom.SetScale(1)),
         (ShortcutCommands.PreviewZoom50, (_, area) => area.Zoom.SetScale(0.5)),
         (ShortcutCommands.PreviewZoom25, (_, area) => area.Zoom.SetScale(0.25)),
@@ -139,6 +139,4 @@ internal sealed class PreviewKeyInput
     private static ToolbarPreview? ToolbarOf(PanelSide panel) => panel.GetVisualDescendants().OfType<ToolbarPreview>().FirstOrDefault();
 
     private static void ShowOrHideGuides(PreviewGuides guides) => guides.IsHidden = !guides.IsHidden;
-
-    private static void ZoomBy(PreviewZoom zoom, double factor) => zoom.SetScale(zoom.Scale * factor);
 }

@@ -4,12 +4,16 @@
 using System;
 using Avalonia;
 using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
 
 namespace CMiX.Studio.Avalonia.Preview;
 
 // The scale and the place of the image in a Preview panel.
-public sealed class PreviewZoom : ObservableObject
+public sealed partial class PreviewZoom : ObservableObject
 {
+    // One step of the wheel or of a zoom key.
+    public const double Step = 1.15;
+
     private const double SmallestScale = 0.05;
     private const double LargestScale = 16;
 
@@ -56,24 +60,22 @@ public sealed class PreviewZoom : ObservableObject
 
     private double FillScale => Math.Max(panelPixels.Width / image.Width, panelPixels.Height / image.Height);
 
+    // With no image, the next image comes with the mode.
+    [RelayCommand]
     public void Fit()
     {
-        if (!HasImage)
-            return;
-
         Mode = PreviewZoomMode.Fit;
         Refresh();
     }
 
+    [RelayCommand]
     public void Fill()
     {
-        if (!HasImage)
-            return;
-
         Mode = PreviewZoomMode.Fill;
         Refresh();
     }
 
+    [RelayCommand]
     public void SetScale(double scale)
     {
         if (!HasImage)
@@ -83,6 +85,10 @@ public sealed class PreviewZoom : ObservableObject
         Mode = PreviewZoomMode.Free;
         Refresh();
     }
+
+    public void ZoomIn() => SetScale(Scale * Step);
+
+    public void ZoomOut() => SetScale(Scale * (1 / Step));
 
     public void ZoomAt(Point point, double factor)
     {

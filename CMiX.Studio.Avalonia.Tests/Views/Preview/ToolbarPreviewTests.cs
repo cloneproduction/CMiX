@@ -135,15 +135,19 @@ public class ToolbarPreviewTests : IDisposable
     }
 
     [AvaloniaFact]
-    public void Fit_ClickedTwoTimesInFit_StaysOn()
+    public void FitAndPreview_ClickedTwoTimes_StayOn()
     {
         var (window, bar, zoom) = ShowBarWithImage();
+        var previewToggle = Part<RadioButton>(bar, "previewToggle");
 
         for (var click = 0; click < 2; click++)
         {
             ClickFit(window, bar);
+            PopupMouse.Click(window, previewToggle, MouseButton.Left);
             Assert.True(IsFitOn(bar));
             Assert.Equal(PreviewZoomMode.Fit, zoom.Mode);
+            Assert.True(previewToggle.IsChecked);
+            Assert.True(AreaOf(bar).ShowsPreview);
         }
     }
 
@@ -212,14 +216,38 @@ public class ToolbarPreviewTests : IDisposable
     }
 
     [AvaloniaFact]
-    public void Buttons_WithNoImage_ChangeNothing()
+    public void FitAndFill_WithNoImage_GiveTheirModeToTheNextImage()
     {
         var (window, bar, zoom) = ShowBar();
 
         for (var round = 0; round < 2; round++)
         {
-            ClickFit(window, bar);
             Pick(window, bar, "Fill");
+            Assert.False(IsFitOn(bar));
+            Assert.Equal("", PercentOf(bar));
+            zoom.Update(Panel, Image, 1);
+            Assert.Equal(PreviewZoomMode.Fill, zoom.Mode);
+            Assert.Equal("60%", PercentOf(bar));
+
+            zoom.Update(Panel, default, 1);
+            ClickFit(window, bar);
+            Assert.True(IsFitOn(bar));
+            Assert.Equal("", PercentOf(bar));
+            zoom.Update(Panel, Image, 1);
+            Assert.Equal(PreviewZoomMode.Fit, zoom.Mode);
+            Assert.Equal("40%", PercentOf(bar));
+
+            zoom.Update(Panel, default, 1);
+        }
+    }
+
+    [AvaloniaFact]
+    public void FixedZoom_WithNoImage_ChangesNothing()
+    {
+        var (window, bar, zoom) = ShowBar();
+
+        for (var round = 0; round < 2; round++)
+        {
             Pick(window, bar, "200%");
             Assert.True(IsFitOn(bar));
             Assert.Equal(PreviewZoomMode.Fit, zoom.Mode);
@@ -227,18 +255,7 @@ public class ToolbarPreviewTests : IDisposable
         }
 
         zoom.Update(Panel, Image, 1);
-        zoom.Fill();
-        zoom.Update(Panel, default, 1);
-        for (var click = 0; click < 2; click++)
-        {
-            ClickFit(window, bar);
-            Assert.False(IsFitOn(bar));
-            Assert.Equal(PreviewZoomMode.Fill, zoom.Mode);
-        }
-
-        zoom.Update(Panel, Image, 1);
-        ClickFit(window, bar);
-        Assert.True(IsFitOn(bar));
+        Assert.Equal("40%", PercentOf(bar));
     }
 
     private static ToggleButtonPopup ViewToggle(ToolbarPreview bar) => Part<ToggleButtonPopup>(bar, "viewToggle");

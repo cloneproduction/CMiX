@@ -18,7 +18,7 @@
             x:Name="previewToggle"
             Width="{DynamicResource ControlHeightMD}"
             ui:ToggleButtonWheel.IsSteppable="False"
-            Click="OnPreviewToggleClick"
+            Command="{Binding ShowPreviewCommand}"
             DockPanel.Dock="Left"
             Focusable="False"
             IsChecked="{Binding ShowsPreview, Mode=OneWay}"
@@ -50,7 +50,7 @@
                 x:Name="fitToggle"
                 Width="{DynamicResource ControlHeightMD}"
                 ui:ToggleButtonWheel.IsSteppable="False"
-                Click="OnFitToggleClick"
+                Command="{Binding Zoom.FitCommand}"
                 Focusable="False"
                 IsChecked="{Binding Zoom.Mode, Mode=OneWay, Converter={x:Static ObjectConverters.Equal}, ConverterParameter={x:Static preview:PreviewZoomMode.Fit}}"
                 Theme="{DynamicResource ToggleButtonIconBoxed}"
@@ -68,29 +68,29 @@
                         ui:PopupAnchoring.Place="UnderButton"
                         ui:PopupTip.Shows="True"
                         ui:PopupTitle.Text="{ui:Text Zoom}">
-                        <MenuItem Command="{Binding Zoom.Fit}" Header="{ui:Text Fit}" InputGesture="{Binding Shortcuts[Preview.Fit]}" />
-                        <MenuItem Command="{Binding Zoom.Fill}" Header="{ui:Text Fill}" InputGesture="{Binding Shortcuts[Preview.Fill]}" />
-                        <MenuItem Command="{Binding Zoom.SetScale}" Header="25%" InputGesture="{Binding Shortcuts[Preview.Zoom25]}">
+                        <MenuItem Command="{Binding Zoom.FitCommand}" Header="{ui:Text Fit}" InputGesture="{Binding Shortcuts[Preview.Fit]}" />
+                        <MenuItem Command="{Binding Zoom.FillCommand}" Header="{ui:Text Fill}" InputGesture="{Binding Shortcuts[Preview.Fill]}" />
+                        <MenuItem Command="{Binding Zoom.SetScaleCommand}" Header="25%" InputGesture="{Binding Shortcuts[Preview.Zoom25]}">
                             <MenuItem.CommandParameter>
                                 <x:Double>0.25</x:Double>
                             </MenuItem.CommandParameter>
                         </MenuItem>
-                        <MenuItem Command="{Binding Zoom.SetScale}" Header="50%" InputGesture="{Binding Shortcuts[Preview.Zoom50]}">
+                        <MenuItem Command="{Binding Zoom.SetScaleCommand}" Header="50%" InputGesture="{Binding Shortcuts[Preview.Zoom50]}">
                             <MenuItem.CommandParameter>
                                 <x:Double>0.5</x:Double>
                             </MenuItem.CommandParameter>
                         </MenuItem>
-                        <MenuItem Command="{Binding Zoom.SetScale}" Header="100%" InputGesture="{Binding Shortcuts[Preview.Zoom100]}">
+                        <MenuItem Command="{Binding Zoom.SetScaleCommand}" Header="100%" InputGesture="{Binding Shortcuts[Preview.Zoom100]}">
                             <MenuItem.CommandParameter>
                                 <x:Double>1</x:Double>
                             </MenuItem.CommandParameter>
                         </MenuItem>
-                        <MenuItem Command="{Binding Zoom.SetScale}" Header="200%" InputGesture="{Binding Shortcuts[Preview.Zoom200]}">
+                        <MenuItem Command="{Binding Zoom.SetScaleCommand}" Header="200%" InputGesture="{Binding Shortcuts[Preview.Zoom200]}">
                             <MenuItem.CommandParameter>
                                 <x:Double>2</x:Double>
                             </MenuItem.CommandParameter>
                         </MenuItem>
-                        <MenuItem Command="{Binding Zoom.SetScale}" Header="400%" InputGesture="{Binding Shortcuts[Preview.Zoom400]}">
+                        <MenuItem Command="{Binding Zoom.SetScaleCommand}" Header="400%" InputGesture="{Binding Shortcuts[Preview.Zoom400]}">
                             <MenuItem.CommandParameter>
                                 <x:Double>4</x:Double>
                             </MenuItem.CommandParameter>

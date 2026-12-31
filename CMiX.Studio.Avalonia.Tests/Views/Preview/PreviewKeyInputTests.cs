@@ -169,18 +169,19 @@ public sealed class PreviewKeyInputTests : IDisposable
     }
 
     [AvaloniaFact]
-    public void Press_WithNoImage_KeepsTheMode()
+    public void Press_WithNoImage_ChangesTheModeOnlyWithFitAndFill()
     {
         Show(PanelChoice.Tree);
-        Zoom.Fill();
         Zoom.Update(PanelSize, default, 1);
 
-        foreach (var key in new[] { PhysicalKey.F, PhysicalKey.Equal, PhysicalKey.Minus, PhysicalKey.NumPad1 })
-            Press(key);
-        Assert.Equal(0, Zoom.Scale);
-
-        Zoom.Update(PanelSize, Image, 1);
-        Assert.Equal(PreviewZoomMode.Fill, Zoom.Mode);
+        foreach (var (modifiers, mode) in new[] { (RawInputModifiers.Shift, PreviewZoomMode.Fill), (RawInputModifiers.None, PreviewZoomMode.Fit) })
+        {
+            Press(PhysicalKey.F, modifiers);
+            foreach (var key in new[] { PhysicalKey.Equal, PhysicalKey.Minus, PhysicalKey.NumPad1 })
+                Press(key);
+            Assert.Equal(0, Zoom.Scale);
+            Assert.Equal(mode, Zoom.Mode);
+        }
     }
 
     [AvaloniaFact]
