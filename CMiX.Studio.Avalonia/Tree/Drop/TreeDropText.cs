@@ -64,6 +64,10 @@ public static class TreeDropText
     public static string DescribeRefusal(TreeNode source, TreeNode target, DropPosition position, string reason) =>
         UiText.Format("Cannot move \"{0}\" to {1}.\n{2}.", source.ShownName, Quoted(ReceiverOf(target, position)), reason);
 
+    // It does not say "Cannot move": a part of the move can be done.
+    public static string DescribeError(TreeNode source, Exception exception) =>
+        UiText.Format("The move of \"{0}\" stopped on an error: {1}", source.ShownName, exception.Message);
+
     // The item that gets the drop: the target for a drop inside, else the owner of the list of the target.
     private static IControl? ReceiverOf(TreeNode target, DropPosition position)
     {

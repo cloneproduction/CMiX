@@ -3,7 +3,6 @@
 
 using System;
 using System.Collections.Generic;
-using System.Diagnostics;
 using System.Linq;
 using CMiX.Studio.Avalonia.Tree;
 using CMiX.Studio.Avalonia.Tree.Drag;
@@ -37,6 +36,7 @@ internal sealed class TreeDroppedEntries : TreeBehavior
     private static TreeCardOpenState? OpenStateOf(IReadOnlyList<TreeCardOpenState> states, TreeNode node) =>
         states.FirstOrDefault(state => ReferenceEquals(state.Model, TreeEntryKey.ModelOf(node)));
 
+    // An error in a pointer event closes the Studio, and the drag must end, so the error stops here.
     private static void Drop(ProjectTree project, TreeDragNodes nodes, TreeSlot slot)
     {
         try
@@ -48,7 +48,7 @@ internal sealed class TreeDroppedEntries : TreeBehavior
         }
         catch (Exception exception)
         {
-            Debug.WriteLine($"PanelProjectTree: the drop failed. {exception}");
+            project.LogDropError(nodes.Pressed, exception);
         }
     }
 }

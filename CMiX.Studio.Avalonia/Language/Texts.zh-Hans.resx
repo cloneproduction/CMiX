@@ -3102,6 +3102,9 @@
   <data name="The LUT file {0} cannot be used: {1}" xml:space="preserve">
     <value>LUT 文件 {0} 无法使用：{1}</value>
   </data>
+  <data name="The move of &quot;{0}&quot; stopped on an error: {1}" xml:space="preserve">
+    <value>移动"{0}"时出错，操作已停止：{1}</value>
+  </data>
   <data name="The place is no longer in the project" xml:space="preserve">
     <value>目标位置已不在项目中</value>
   </data>

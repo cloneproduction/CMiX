@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2017-2026 CloneProduction Shanghai Company Limited and CMiX contributors
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using CMiX.Studio.Avalonia.Tree.Drop;
@@ -95,6 +96,8 @@ public sealed partial class ProjectTree
         if (move.Refusal is { } refusal)
             drop.LogBlock(refusal.Source, refusal.Target, refusal.Position, refusal.Outcome);
     }
+
+    public void LogDropError(TreeNode source, Exception exception) => drop.LogError(source, exception);
 
     private static TreeNode? MovedNodeOf(DropBlockMove move, object? item) =>
         move.MovedNodes.FirstOrDefault(node => ReferenceEquals(node.Item, item));

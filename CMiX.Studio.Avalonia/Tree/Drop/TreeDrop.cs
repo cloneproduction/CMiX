@@ -205,6 +205,8 @@ public sealed class TreeDrop
         log.Warning(dropRules.DescribeBlock(source, target, position, outcome.Blocking));
     }
 
+    public void LogError(TreeNode source, Exception exception) => log.Error(TreeDropText.DescribeError(source, exception));
+
     private static void OpenHolders(TreeNode? owner)
     {
         for (var holder = owner; holder is not null; holder = holder.Parent)

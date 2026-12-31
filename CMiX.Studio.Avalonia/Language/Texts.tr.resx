@@ -3102,6 +3102,9 @@ Bir öğe yalnızca bir gruba ait olabilir. Önce öğeyi diğer sahnelerden kal
   <data name="The LUT file {0} cannot be used: {1}" xml:space="preserve">
     <value>{0} LUT dosyası kullanılamıyor: {1}</value>
   </data>
+  <data name="The move of &quot;{0}&quot; stopped on an error: {1}" xml:space="preserve">
+    <value>"{0}" taşınırken bir hata oluştu ve işlem durdu: {1}</value>
+  </data>
   <data name="The place is no longer in the project" xml:space="preserve">
     <value>Bu konum artık projede değil</value>
   </data>

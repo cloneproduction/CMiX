@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2017-2026 CloneProduction Shanghai Company Limited and CMiX contributors
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
+using System.Collections.Specialized;
 using Avalonia;
 using Avalonia.Animation;
 using Avalonia.Controls;
@@ -10,6 +11,7 @@ using Avalonia.Input;
 using Avalonia.Media;
 using Avalonia.Styling;
 using Avalonia.VisualTree;
+using CMiX.Studio.Avalonia.Shell.Logs;
 using CMiX.Studio.Avalonia.Tests.Support;
 using CMiX.Studio.Avalonia.Tree.Drag;
 using CMiX.Studio.Avalonia.Tree.Drop;
@@ -17,6 +19,7 @@ using CMiX.Studio.Avalonia.Tree.Move;
 using CMiX.Studio.Avalonia.Tree.Nodes;
 using CMiX.Studio.Avalonia.Views.Tree;
 using CMiX.UI.Themes;
+using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 using static CMiX.Studio.Avalonia.Tests.Support.TreeFixtures;
 using Blur = CMiX.Core.Texturing.Filters.Blur;
@@ -148,5 +151,34 @@ public class TreeEntryDragDropTests : IDisposable
         Assert.Contains(scene.Tree.SelectedNode!.Item!, LayerOfB.TextureModifierManager.ManagerData.Items);
         Assert.True(Scroller.Offset.Y > 0);
         Assert.InRange(top, 0, Scroller.Viewport.Height - entry.Box.Bounds.Height);
+    }
+
+    private static void FailOnChange(object? sender, NotifyCollectionChangedEventArgs e) => throw new InvalidOperationException("The list is broken.");
+
+    [AvaloniaFact]
+    public void Release_ADropThatFails_AddsAnErrorToTheLogAndTheNextDropWorks()
+    {
+        Show(900);
+        var log = scene.Provider.GetRequiredService<Log>();
+        var first = Entity(0);
+        var second = Entity(1);
+        var name = first.ShownName;
+        var next = second.Item!;
+        var target = scene.LayerOfA(1).ModelEntityManager.ManagerData.Items;
+
+        target.CollectionChanged += FailOnChange;
+        DropInside(first, scene.LayerNodeOfA(1));
+        target.CollectionChanged -= FailOnChange;
+
+        var entry = Assert.IsType<LogEntry>(log.Latest);
+        Assert.Equal(LogLevel.Error, entry.Level);
+        Assert.Equal($"The move of \"{name}\" stopped on an error: The list is broken.", entry.Text);
+        Assert.False(scene.Tree.IsDragging);
+
+        DropInside(second, scene.LayerNodeOfB(0));
+
+        Assert.Contains(next, LayerOfB.ModelEntityManager.ManagerData.Items);
+        Assert.DoesNotContain(next, scene.Layer.ModelEntityManager.ManagerData.Items);
+        Assert.Single(log.All);
     }
 }
