@@ -107,6 +107,6 @@ public partial class DragValueModulatable : UserControlLimitedModulatable
         if (followed?.ModulatorID is not { } modulatorID)
             return null;
 
-        return outputs?.FloatOf(modulatorID, followed.BoundOutputName);
+        return outputs?.ValueOf<float>(modulatorID, followed.BoundOutputName);
     }
 }

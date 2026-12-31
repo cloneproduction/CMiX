@@ -39,7 +39,7 @@ public sealed class ModulatorOutputReaderTests : IAsyncLifetime
     }
 
     [Fact]
-    public void FloatOf_AFreshMessage_IsItsFirstNumber()
+    public void ValueOf_AFreshMessage_IsItsFirstNumber()
     {
         AttachAndStart();
 
@@ -49,7 +49,7 @@ public sealed class ModulatorOutputReaderTests : IAsyncLifetime
     }
 
     [Fact]
-    public void FloatOf_TheBytesOfTheEngine_IsTheirFirstNumber()
+    public void ValueOf_TheBytesOfTheEngine_IsTheirFirstNumber()
     {
         AttachAndStart();
 
@@ -59,7 +59,7 @@ public sealed class ModulatorOutputReaderTests : IAsyncLifetime
     }
 
     [Fact]
-    public void FloatOf_AMessageOfAnotherFormat_IsNullUntilTheNextMessage()
+    public void ValueOf_AMessageOfAnotherFormat_IsNullUntilTheNextMessage()
     {
         AttachAndStart();
 
@@ -74,7 +74,7 @@ public sealed class ModulatorOutputReaderTests : IAsyncLifetime
     }
 
     [Fact]
-    public void FloatOf_AnEmptyList_IsNull()
+    public void ValueOf_AnEmptyList_IsNull()
     {
         AttachAndStart();
 
@@ -84,7 +84,7 @@ public sealed class ModulatorOutputReaderTests : IAsyncLifetime
     }
 
     [Fact]
-    public void FloatOf_NoList_IsNull()
+    public void ValueOf_NoList_IsNull()
     {
         AttachAndStart();
 
@@ -94,7 +94,7 @@ public sealed class ModulatorOutputReaderTests : IAsyncLifetime
     }
 
     [Fact]
-    public void FloatOf_AChannelWithNoMessage_IsNull()
+    public void ValueOf_AChannelWithNoMessage_IsNull()
     {
         AttachAndStart();
 
@@ -104,16 +104,16 @@ public sealed class ModulatorOutputReaderTests : IAsyncLifetime
     [Theory]
     [InlineData(null)]
     [InlineData("")]
-    public void FloatOf_NoOutputName_IsNullAndReadsNothing(string outputName)
+    public void ValueOf_NoOutputName_IsNullAndReadsNothing(string outputName)
     {
         AttachAndStart();
 
-        Assert.Null(_reader.FloatOf(ModulatorID, outputName));
+        Assert.Null(_reader.ValueOf<float>(ModulatorID, outputName));
         Assert.Equal(0, _messages.ReadCount);
     }
 
     [Fact]
-    public void FloatOf_AModulator_ReadsTheChannelOfThePatch()
+    public void ValueOf_AModulator_ReadsTheChannelOfThePatch()
     {
         AttachAndStart();
 
@@ -125,7 +125,7 @@ public sealed class ModulatorOutputReaderTests : IAsyncLifetime
 
     // The bytes change after the first read. A second decode would give another result.
     [Fact]
-    public void FloatOf_TheSameMessageTwice_DecodesItOnce()
+    public void ValueOf_TheSameMessageTwice_DecodesItOnce()
     {
         AttachAndStart();
         var payload = PayloadOf(0.25f);
@@ -138,7 +138,7 @@ public sealed class ModulatorOutputReaderTests : IAsyncLifetime
     }
 
     [Fact]
-    public void FloatOf_TheSameBadMessageTwice_DecodesItOnce()
+    public void ValueOf_TheSameBadMessageTwice_DecodesItOnce()
     {
         AttachAndStart();
         var good = PayloadOf(0.25f);
@@ -151,17 +151,82 @@ public sealed class ModulatorOutputReaderTests : IAsyncLifetime
         Assert.Null(Read());
     }
 
+    [Fact]
+    public void ValueOf_AWholeNumber_IsTheNumberOfEachMessage()
+    {
+        AttachAndStart();
+
+        foreach (var number in new[] { 3, 4 })
+        {
+            Receive(PayloadOf(number));
+
+            Assert.Equal(number, Read<int>());
+            Assert.Equal(number, Read<int>());
+        }
+    }
+
+    [Fact]
+    public void ValueOf_AnOnOrOff_IsTheStateOfEachMessage()
+    {
+        AttachAndStart();
+
+        foreach (var isOn in new[] { true, false })
+        {
+            Receive(PayloadOf(isOn));
+
+            Assert.Equal(isOn, Read<bool>());
+            Assert.Equal(isOn, Read<bool>());
+        }
+    }
+
+    [Fact]
+    public void ValueOf_AWrongKind_IsNullForEachMessage()
+    {
+        AttachAndStart();
+
+        for (var i = 0; i < 2; i++)
+        {
+            Receive(PayloadOf(true));
+            Assert.Null(Read<float>());
+            Assert.Null(Read<float>());
+            Assert.Null(Read<int>());
+
+            Receive(PayloadOf(0.25f));
+            Assert.Null(Read<int>());
+            Assert.Null(Read<int>());
+            Assert.Null(Read<bool>());
+        }
+    }
+
+    [Fact]
+    public void ValueOf_OneMessageReadAsTwoTypes_GivesEachTypeItsValue()
+    {
+        AttachAndStart();
+        Receive(PayloadOf(3));
+
+        for (var i = 0; i < 2; i++)
+        {
+            Assert.Equal(3f, Read<float>());
+            Assert.Equal(3, Read<int>());
+            Assert.Null(Read<bool>());
+        }
+    }
+
     private void AttachAndStart()
     {
         _engineMessages.Attach(_peer);
         _peer.Start(SyncWaits.Options("A") with { KeyPrefix = Prefix });
     }
 
-    private float? Read() => _reader.FloatOf(ModulatorID, "Value");
+    private float? Read() => Read<float>();
+
+    private T? Read<T>() where T : struct => _reader.ValueOf<T>(ModulatorID, "Value");
 
     private void Receive(byte[] payload) => _messages.Set(Channel, new LatestMessage(payload, _time.Now));
 
-    // The bytes that the engine sends: its time and the numbers of the output.
-    private static byte[] PayloadOf(params float[] numbers) =>
-        MessagePackSerialization.Serialize((1234.5, Spread.Create(numbers))).ToArray();
+    private static byte[] PayloadOf(params float[] numbers) => PayloadOf<float>(numbers);
+
+    // The bytes that the engine sends: its time and the values of the output.
+    private static byte[] PayloadOf<T>(params T[] values) =>
+        MessagePackSerialization.Serialize((1234.5, Spread.Create(values))).ToArray();
 }

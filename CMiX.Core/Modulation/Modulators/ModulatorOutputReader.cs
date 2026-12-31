@@ -7,20 +7,20 @@ using VL.Serialization.MessagePack;
 
 namespace CMiX.Core.Modulation.Modulators;
 
-// Reads the numbers that the engine plays now for the outputs of a modulator. Only the UI thread calls it.
+// Reads the values that the engine plays now for the outputs of a modulator. Only the UI thread calls it.
 public sealed class ModulatorOutputReader
 {
     private readonly EngineMessages _messages;
-    private readonly Dictionary<string, DecodedMessage> _decoded = [];
+    private readonly Dictionary<(string Name, Type Type), DecodedMessage> _decoded = [];
 
     public ModulatorOutputReader(EngineMessages messages)
     {
         _messages = messages;
     }
 
-    // The first number of a float output. Null when no fresh message holds a number.
-    // Decodes a message only once, also a bad one.
-    public float? FloatOf(Guid modulatorID, string outputName)
+    // The first value of an output. Null when no fresh message holds a value of this type.
+    // Decodes a message only once per type, also a bad one.
+    public T? ValueOf<T>(Guid modulatorID, string outputName) where T : struct
     {
         if (string.IsNullOrEmpty(outputName))
             return null;
@@ -30,24 +30,25 @@ public sealed class ModulatorOutputReader
         if (message is null)
             return null;
 
-        if (_decoded.TryGetValue(name, out var decoded) && ReferenceEquals(decoded.Message, message))
-            return decoded.Number;
+        var key = (name, typeof(T));
+        if (_decoded.TryGetValue(key, out var decoded) && ReferenceEquals(decoded.Message, message))
+            return (T?)decoded.Value;
 
-        var number = FirstNumberOf(message.Payload);
-        _decoded[name] = new DecodedMessage(message, number);
-        return number;
+        var value = FirstValueOf<T>(message.Payload);
+        _decoded[key] = new DecodedMessage(message, value);
+        return value;
     }
 
-    // The payload is the time of the engine and the list of numbers. Null for another format, and for an empty list.
-    private static float? FirstNumberOf(byte[] payload)
+    // The payload is the time of the engine and the list of values. Null for another format, and for an empty list.
+    private static T? FirstValueOf<T>(byte[] payload) where T : struct
     {
         try
         {
-            var (_, numbers) = MessagePackSerialization.Deserialize<(double, float[])>(new ReadOnlyMemory<byte>(payload));
-            if (numbers is not { Length: > 0 })
+            var (_, values) = MessagePackSerialization.Deserialize<(double, T[])>(new ReadOnlyMemory<byte>(payload));
+            if (values is not { Length: > 0 })
                 return null;
 
-            return numbers[0];
+            return values[0];
         }
         catch (Exception)
         {
@@ -55,5 +56,5 @@ public sealed class ModulatorOutputReader
         }
     }
 
-    private sealed record DecodedMessage(LatestMessage Message, float? Number);
+    private sealed record DecodedMessage(LatestMessage Message, object Value);
 }
